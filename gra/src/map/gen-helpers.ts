@@ -12275,13 +12275,18 @@ function generateRiverTree(
       // Farthest-first: ujście najdalsze od istniejących rzek (z lekkim losowaniem).
       let bestM: { q: number; r: number; d: number } | null = null;
       let bestScore = -Infinity;
+      // Wydajność: współrzędne obcych heksów parsujemy raz na iterację (nie raz na ujście).
+      const foreignXY: Array<[number, number]> = [];
+      for (const ok of st.foreign) {
+        const o = parseHexKey(ok);
+        foreignXY.push([o.q, o.r]);
+      }
       for (const m of mouths) {
         const mk = hexKey(m.q, m.r);
         if (failed.has(mk)) continue;
         let dmin = 40;
-        for (const ok of st.foreign) {
-          const o = parseHexKey(ok);
-          const d = hexAxialDistance(m.q, m.r, o.q, o.r);
+        for (const [oq, or] of foreignXY) {
+          const d = hexAxialDistance(m.q, m.r, oq, or);
           if (d < dmin) dmin = d;
           if (dmin < RIVER_TREE_MAIN_SEP) break;
         }

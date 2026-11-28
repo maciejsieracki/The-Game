@@ -2,7 +2,7 @@
 /**
  * Pomiar struktury rzek (R-WEB-MAP-RIVER-GEN-SEP1-Q1):
  *   node tools/river-tree-measure.cjs <w> <h> <seed> [kind]
- * Wypisuje jedną linię JSON: liczby main/medium/tributary, stosunki, udział lądu pod rzekami, czas.
+ * Wypisuje jedną linię JSON: liczby main/medium/tributary, stosunki, udział lądu pod rzekami, najgorszy odstęp ujść, czas.
  */
 const esbuild = require('esbuild');
 const path = require('path');
@@ -13,7 +13,7 @@ const entry = path.join(__dirname, `.river-tree-measure-entry-${tag}.ts`);
 const bundle = path.join(__dirname, `.river-tree-measure-bundle-${tag}.cjs`);
 fs.writeFileSync(entry,
   `export { generateMap } from '../src/map/generator';
-export { assertRiverPathAdjacent } from '../src/map/gen-helpers';`, 'utf8');
+export { assertRiverPathAdjacent, worstMainRiverCoastMouthGapOnMass, oceanConnectedWaterKeys, groupLandMassKeys } from '../src/map/gen-helpers';`, 'utf8');
 esbuild.buildSync({
   entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
   loader: { '.ts': 'ts', '.json': 'json' }, outfile: bundle, absWorkingDir: GRA, logLevel: 'silent',
@@ -48,10 +48,16 @@ const med = kinds.medium || 0;
 const tri = kinds.tributary || 0;
 let adj = 0;
 for (const p of map.riverPaths) if (!M.assertRiverPathAdjacent(p)) adj++;
+let worstGap = 0;
+const ocean = M.oceanConnectedWaterKeys(map.hexes, w, h);
+for (const mass of M.groupLandMassKeys(map.hexes).filter((m) => m.length >= 8)) {
+  const r = M.worstMainRiverCoastMouthGapOnMass(new Set(mass), map.hexes, map.riverPaths, map.riverPathKinds ?? [], w, h, ocean, 7);
+  if (r.worstGap > worstGap) worstGap = r.worstGap;
+}
 console.log(JSON.stringify({
   w, h, seed, kind, ms, main, med, tri, short: kinds.short || 0,
   perMain: main ? +(med / main).toFixed(2) : null,
   perMed: med ? +(tri / med).toFixed(2) : null,
-  riverHexShare: +(hexSet.size / Math.max(1, land)).toFixed(3), land, nonAdj: adj,
+  riverHexShare: +(hexSet.size / Math.max(1, land)).toFixed(3), land, nonAdj: adj, worstMouthGap: worstGap,
 }));
 try { fs.unlinkSync(bundle); fs.unlinkSync(entry); } catch { /* ok */ }
