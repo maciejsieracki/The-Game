@@ -29,7 +29,9 @@
 Skrót:
 
 - **Drzewo 1:4:16 (RIVERS3B seria 2, 2026-11-28; wiążące):** na każdą główną ≥4 średnie, na każdą średnią ≥4 małe;
-  mało głównych (budżet z lądu), gałęzie startują z heksa rodzica; odstęp rzek głównych 1 pole (decyzja 14C).
+  mało głównych (budżet z lądu), gałęzie startują z heksa rodzica. Odstęp rzek głównych: decyzja 14C (1 pole)
+  NIE jest jeszcze wdrożona — w kodzie tryb drzewa używa `RIVER_TREE_MAIN_SEP = 6` (heksów od innej rzeki),
+  tryb stary `MAIN_RIVER_MIN_PATH_SEP = 3`. Wdrożenie 14C = osobny etap (zarzut Evaluatora nr 4).
   Siatka N×N poniżej opisuje stary tryb (przełącznik `isRiverTreeMode`) i nie jest już obietnicą pokrycia.
 - **Siatka (stary tryb):** co **N×N** hex lądu min. 1 **główny nurt** → morze (Normalnie **N=14**; ABC: A=10, B=14, C=18)
 - **Geometria:** tylko **krawędzie** hex (`krawedzie[]`), styl Roblox — bez rzeki przez środek pola

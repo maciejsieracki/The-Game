@@ -5725,7 +5725,10 @@ export const RIVER_HARD_MEANDER_LEN = 8;
 /** Ostatnie N hex trasy — szybkie połączenie z morzem (Maciej 2026-07-05: 5). */
 export const RIVER_MOUTH_TAIL_LEN = 5;
 
-/** Min. odległość (hex) między głównymi nurtami — od ścieżki, nie tylko źródeł (Maciej 2026-08-01). */
+/** Min. odległość (hex) między głównymi nurtami — od ścieżki, nie tylko źródeł.
+ *  Wartość 3 pochodzi z decyzji Maciej 2026-08-01 i dotyczy TYLKO starego trybu generatora (isRiverTreeMode() = false).
+ *  Decyzja 14C (2026-11-26) chce odstępu 1 pole dla rzek głównych — NIE jest jeszcze wdrożona w kodzie
+ *  (etap 2 dispatchu R-WEB-MAP-RIVER-GEN-SEP1-Q1 niewykonany). W trybie drzewa obowiązuje RIVER_TREE_MAIN_SEP = 6. */
 export const MAIN_RIVER_MIN_PATH_SEP = 3;
 
 /** FALA 181: odstęp wzdłuż main (w hexach / bokach) między spawnami średnich dopływów. */

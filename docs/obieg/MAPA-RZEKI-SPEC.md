@@ -18,7 +18,8 @@ a na 168×120 ok. 4–9 (zmierzone; zob. `dyspozycje/analizy/RZEKI-DRZEWO-1-4-16
 
 Kolejność generacji: (a) budżet głównych · (b) ścieżka głównej wyznaczana PIERWSZA (od ujścia) ·
 (c) średnie = gałęzie startujące z heksa-zakrętu ścieżki rodzica, rosnące na zewnątrz · (d) małe = gałęzie ze
-ścieżek średnich · (e) gałąź nie przechodzi przez heksy innych drzew (odstęp 1 pole) · (f) gdy miejsca brak —
+ścieżek średnich · (e) gałąź nie przechodzi przez heksy innych drzew (odstęp z kodu: główne `RIVER_TREE_MAIN_SEP = 6`;
+decyzja 14C „1 pole" jeszcze nie wdrożona) · (f) gdy miejsca brak —
 usuwane są najsłabsze gałęzie/drzewa (mniej głównych), nie proporcja.
 Przełącznik: `isRiverTreeMode()` w `gra/src/map/riverGenSwitch.ts` (domyślnie włączony; wyłączenie służy
 wyłącznie mutacji czerwonej testu `river-tree-proportion-test.cjs`). W trybie drzewa nie działają
