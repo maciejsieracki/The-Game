@@ -580,7 +580,7 @@ Postaw **pierwszy Spichlerz** przed masową rekrutacją — jeden budynek w impe
 
 ### Typowe błędy
 
-- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — głód **−8%** HP/t.
+- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — po 3 turach głodu **−8%** HP/t.
 - Myślenie, że Spichlerz musi być **w tym samym** mieście co armia (efekt **globalny**).
 
 ### 38.6. Trzy suwaki — tabele obliczeń (normal)
@@ -667,7 +667,7 @@ Postaw **pierwszy Spichlerz** przed masową rekrutacją — jeden budynek w impe
 
 ### Typowe błędy
 
-- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — głód **−8%** HP/t.
+- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — po 3 turach głodu **−8%** HP/t.
 - Myślenie, że Spichlerz musi być **w tym samym** mieście co armia (efekt **globalny**).
 
 ### 39.6. Scenariusz SP — pełna ścieżka (decyzja B5)

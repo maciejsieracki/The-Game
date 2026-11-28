@@ -138,7 +138,7 @@ Decyzja **B5:** termin UI to **Spichlerz** (nie „magazyn żywności"). Ze Spic
 
 Gdy zapasy państwa spadną **poniżej zera**:
 
-- Wojsko traci **−8% maksymalnego zdrowia** na turę.
+- Po **3 kolejnych turach** z ujemnym zapasem wojsko traci **−8% maksymalnego zdrowia** na turę (poziom Normalny; Łatwy −6%, Trudny −10%).
 - Jednostka może **paść z głodu** bez walki.
 - Głód **nie blokuje rekrutacji** — możesz werbować, ale karmić musisz od razu.
 
@@ -163,7 +163,7 @@ Gdy zapasy państwa spadną **poniżej zera**:
 ### Przykład liczbowy
 
 Zapas państwa **45/100**, koszt armii **12** 🍞/t → netto **+33**/turę przy nadwyżce **+45**.
-Gdy zapas spadnie **<0**, każda jednostka **−8%** max HP/t (normal) — z **100** HP zostaje **92** po 1 turze głodu.
+Gdy zapas spadnie **<0** na 3 kolejne tury, każda jednostka traci **−8%** max HP/t (normal) — z **100** HP zostaje **92** po 3. turze głodu. Przez pierwsze dwie tury działa tylko osłabienie ×0,75 w walce.
 
 ### Strategia gracza
 
@@ -171,7 +171,7 @@ Postaw **pierwszy Spichlerz** przed masową rekrutacją — jeden budynek w impe
 
 ### Typowe błędy
 
-- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — głód **−8%** HP/t.
+- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — po 3 turach głodu **−8%** HP/t.
 - Myślenie, że Spichlerz musi być **w tym samym** mieście co armia (efekt **globalny**).
 
 ---

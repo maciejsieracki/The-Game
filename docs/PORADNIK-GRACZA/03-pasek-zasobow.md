@@ -341,7 +341,7 @@ Nadwyżka żywności przeznaczona na wojsko **nie rośnie** ponad sufit — stra
 
 ### 21.3. Magazyn pusty
 
-Wojsko w polu: **głód −8% maksymalnego zdrowia na turę** (Część VIII §50). Wzrost miast nadal idzie z **lokalnego bufora**, nie z magazynu państwa.
+Wojsko w polu: po **3 kolejnych turach** bez zapasów — **głód −8% maksymalnego zdrowia na turę** (Część VIII §50). Wzrost miast nadal idzie z **lokalnego bufora**, nie z magazynu państwa.
 
 ### 21.4. Związek z miastami
 
@@ -382,7 +382,7 @@ Postaw **pierwszy Spichlerz** przed masową rekrutacją — jeden budynek w impe
 
 ### Typowe błędy
 
-- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — głód **−8%** HP/t.
+- Rekrutacja **10** jednostek **bez** Spichlerza i bez zapasu — po 3 turach głodu **−8%** HP/t.
 - Myślenie, że Spichlerz musi być **w tym samym** mieście co armia (efekt **globalny**).
 
 ---
