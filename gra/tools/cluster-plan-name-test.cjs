@@ -40,7 +40,11 @@ const pools = require('../data/city-names-pools.json');
 // STARY-PIN (R-WEB-TEST-DEBT-CLUSTERPLAN-Q1): seed 202 przestal dawac odrzucony slot po df32bf05a
 // (sep stolic proporcjonalny + sufit wykonalnosci -> 5). Seed 38 na obecnym generatorze daje
 // odrzucone sloty u obu typow (rzymianie 1/5, inkowie 4/5), wiec test zachowuje swoj cel.
-const seed = 38;
+// STARY-PIN (RIVERS3B seria 2, 2026-11-28): generator rzek w trybie drzewa zmienil strumien losowy
+// (rzeki + pozniejsze etapy), seed 38 na 50x50 nie daje juz odrzuconych slotow (0/5 u obu typow).
+// Przeskanowano ziarna 1-400 (kontynenty 50x50): spelniaja warunek testu 172 (rzymianie 3/5,
+// inkowie 1/5) i 393 (1/5, 1/5); przypiete 172 — cel testu (odrzucony slot nie zjada nazwy) bez zmian.
+const seed = 172;
 const map = M.generateMap(50, 50, seed, 'kontynenty');
 const raw = M.buildClusterSpawnPlan({
   map,
