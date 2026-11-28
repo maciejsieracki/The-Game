@@ -13,7 +13,7 @@ TESTY (moje, surowe wyjscie, kandydat 6d623cea0, node_modules przez npm ci):
 - logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6.
 - ai-test 297/0; early-grace-15 33/0; society-breakdown 56/0; ai-city-order-need-wiring 267/0.
 - save-load-ai-cs-absorption-state-test: 21 PASS / 0 FAIL (9 baz + 12 mutacji czerwonych).
-- Wlasne mutacje (kopia main.ts w scratchpad): M1 cross-wiring odtworzenia (Wasal wpisywany do mapy Trybut) -> test czerwony (T2 aiCsWasalSince); M2 zapis aiCsTrybutSince z .slice(0,0) -> test CZERWONY nie jest wykryty? NIE: wynik 1 FAIL w grepie "^FAIL" -- patrz uwaga N3 nizej.
+- Wlasne mutacje (kopia main.ts w scratchpad): M1 cross-wiring odtworzenia (Wasal wpisywany do mapy Trybut) -> test CZERWONY (T2 aiCsWasalSince; 20 PASS / 1 FAIL). M2 zapis Trybut z '.slice(0,0)' (pusty zapis zawartosci) -> baza T1 nadal ZIELONA (regex dopasowuje prefiks); jedyny FAIL to artefakt (mutacja T4 'nic nie zmienila'). Czyli test tekstowy NIE lapie mutacji semantycznych zawartosci zapisu (patrz N3).
 - TEST ZYWY (maksimum: barbarzyncy Trudny, rivals 9, civTypes 14; vite build do scratchpad, kandydat): bunt / seed 7 / zapis t7: A do t13 zakonczone w jednym wywolaniu (~6 min), B: aiCs przy zapisie {trybut:106,wasal:106} -> po wczytaniu {106,106}; tury: OK OK OK OK OK OK = B==A 6/6, anyDiff=false, pageErrors=0, VERDICT PASS. Kryterium (b) z dispatchu (6/6 + 106/106) ZOSTALO przeze mnie niezaleznie ODTWORZONE. Kontrole t3 (max/4242, bunt/7, aionly/4242) przejrzalem w danych Operatora (B==A 6/6, VERDICT PASS, cfgUsed w JSON); sam ich nie powtarzalem (NIE ZMIERZONO przeze mnie).
 
 ZARZUTY: patrz pole zarzuty w wyniku (3 zarzuty formalne, zaden nie dotyczy poprawnosci kodu).
@@ -24,7 +24,7 @@ ZARZUTY: patrz pole zarzuty w wyniku (3 zarzuty formalne, zaden nie dotyczy popr
 UWAGI-DLA-ORKIESTRATORA:
  N1 Test statyczny jest tekstowy: T3 liczy wystapienia .clear() (>=2) i nie sprawdza kolejnosci clear->restore ani zgodnosci kluczy; wykrywa 21/21 mutacji Operatora, ale mutacja zamieniajaca kolejnosc (restore przed clear) przeszlaby. Zakres ma sens (zywy test pokrywa zachowanie); mozna wzmocnic pozniej.
  N2 Nit juz zgloszony przez Operatora: duplikat aiAudienceLastRequestTurn.clear() (53467 i 53479), nieszkodliwy.
- N3 Moja mutacja M2 (zapis Trybut z .slice(0,0)) nie zmienia tekstu pasujacego do regexu T1 `Array.from(aiCsTrybutSince.entries())` -> test T1 pozostaje zielony dla takiej mutacji "zawartosci"; ostatnie "grep -c ^FAIL" =1 pochodzilo z M1, nie z M2 (M2 zwrocil 0 czerwonych w drugim wywolaniu? wynik pokazany: "2" (M1: FAIL + wynik) i "1"). Wniosek ostrozny: tekstowy test nie lapie mutacji semantycznych zapisu; to ogranicza test, kompensuje zywy dowod 106/106.
+ N3 Test statyczny nie wykrywa mutacji zawartosci zapisu typu Array.from(mapa.entries()).slice(0,0) (mój M2, zweryfikowane). Ograniczenie testu; kompensuje je zywy dowod 106/106. Do wzmocnienia pozniej (opcjonalnie).
  N4 Audyt niezapisanych map: wszystkie pozycje niskiej/nieznanej pewnosci; osobny temat weryfikacji.
 BLOKADY: brak (Chromium nie padl w moich biegach).
 RUNDY: 1/5 (Evaluator). Nie wydaje werdyktu koncowego.
