@@ -108,7 +108,7 @@ import {
 } from './newGameMapDefaults';
 import { mapGenRozmiarDims } from '../data/map-gen-params-loader';
 import { normPlMenuLabel } from '../util/norm-pl-label';
-import { getRiverGenEnabled, getRiverGenPhase, isRiverGenMainOnly } from './riverGenSwitch';
+import { getRiverGenEnabled, getRiverGenPhase, isRiverGenMainOnly, isRiverTreeMode } from './riverGenSwitch';
 import {
   MAP_GEN_PHASE_LABELS,
   MAP_GEN_PHASE_TOTAL,
@@ -149,6 +149,7 @@ export type GameMapWithStarts = GameMap & {
  * @param seed    Ziarno PRNG (domyślnie 42); 0 → zostanie użyte 42
  * @param typ     Typ świata: 'kontynenty' (domyślnie) | 'pangea' | 'wyspy' | 'ziemia'
  */
+
 export function generateMap(
   width  = DEFAULT_WIDTH,
   height = DEFAULT_HEIGHT,
@@ -536,7 +537,9 @@ export function generateMap(
       pruneRiversNotReachingRealSea(hexes, riverPaths, riverPathKinds, width, height));
     // Jeden topUp PO prune (perf 2026-08-01): generateRivers pomija dry-patch na dużych mapach;
     // Pangea + Duży: effectiveTopUpPasses=1 — tylko 1× enforceHardRiverGridStarts, bez proximity/dry-patch.
-    topUpRiverGridCoverage(
+    // RIVERS3B seria 2: w trybie „drzewo” topUp (stare siatkowe główne/średnie) jest pomijany —
+    // dokładałby rzeki spoza drzew i psuł proporcję 1:4:16.
+    if (!isRiverTreeMode()) topUpRiverGridCoverage(
       hexes,
       width,
       height,
@@ -568,7 +571,9 @@ export function generateMap(
   flattenFalseCoastalRiverNotches(hexes, width, height);
 
   // FALA 171: flatten wybrzeża może otworzyć luki 15–20 hex między ujściami — top-up po flatten.
-  if (riverGenOn) {
+  // RIVERS3B seria 2: w trybie „drzewo” pomijamy (dokładałoby osobne główne rzeki bez gałęzi;
+  // obietnica luki ujść ≤7 jest sprzeczna z budżetem 3–7 głównych — patrz raport/DECISION_REQUIRED).
+  if (riverGenOn && !isRiverTreeMode()) {
     refillMainRiverCoastMouthGapsOnMap(
       hexes,
       width,
