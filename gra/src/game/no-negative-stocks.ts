@@ -1,8 +1,9 @@
 /**
  * no-negative-stocks.ts — R-WEB-ECON-NO-NEGATIVE-STOCKS-END-TURN-Q1 (wariant A, decyzja
  * właściciela 2026-11-13): skarbiec (złoto) i spichlerz państwa (żywność) nie mogą zakończyć
- * tury poniżej zera. Czysta logika bez DOM i bez stanu gry — wołający (main.ts) podaje
- * prognozę PO ticku tury.
+ * tury poniżej zera u AI; dla GRACZA blokuje wyłącznie skarbiec (R-WEB-STARVATION-IMPL-Q44A,
+ * FALA 941: brak żywności nie blokuje tury, skutkiem jest głód wojska). Czysta logika bez DOM
+ * i bez stanu gry — wołający (main.ts) podaje prognozę PO ticku tury.
  *
  * Zasady:
  *  - Próg liczony na stanie PO ticku tury (dochód − utrzymanie, zakupy, rekrutacja z kolejki),
@@ -103,7 +104,7 @@ export function evaluateEndTurnStocks(p: NnsProjection): NnsVerdict {
     );
     komunikat =
       'Nie można zakończyć tury: ' + linie.join('; ') +
-      '. Zwiększ podatki, zmniejsz racje albo rozwiąż jednostkę.';
+      '. Zwiększ podatki albo rozwiąż jednostkę (dla żywności także zmniejsz racje).';
   }
   return {
     blokada,

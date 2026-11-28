@@ -26,6 +26,8 @@ Zapis **w środku** bitwy 3D zwykle **nie jest** dostępny — zapisuj przed pot
 
 Gra zapisuje **lokalnie** — nie musisz zarządzać folderami (OneDrive użytkownika nie dotyczy operacji zapisu w UI).
 
+**Blokada zapisu na początku gry:** dopóki nie założysz **pierwszego miasta** (stolicy), zapis jest niedostępny — pojawia się komunikat „Zapis niedostępny przed założeniem pierwszego miasta”. Wczytanie zapisu działa zawsze.
+
 ### 100.3. Migracja starych zapisów
 
 Po **dużej aktualizacji** balansu lub formatu save stare pliki mogą **nie wczytać** się — zobaczysz komunikat o wersji. Dobra praktyka: ręczny zapis przed patchem, jeśli grasz długą partię.
