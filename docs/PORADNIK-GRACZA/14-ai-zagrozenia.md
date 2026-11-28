@@ -186,6 +186,8 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 
 ## 90. Barbarzyńcy
 
+**Okno łaski (tury 1–15):** barbarzyńcy nie wykonują żadnej tury — nie spawnują się, nie ruszają i nie atakują — na każdym poziomie trudności. Po zakończeniu tury 15 ich aktywność wraca (od domknięcia tury 16 działają jak zwykle). Liczba tur okna to 15 (`barbarzyncy_okno_laski_tury` w `ai-params.json`).
+
 ### 90.1. Obozy — spawn i limit
 
 **Barbarzyńcy** to neutralna frakcja wroga — **nie mają miast**, tylko **obozy** na mapie.

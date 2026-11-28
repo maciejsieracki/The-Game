@@ -122,8 +122,10 @@ function proj(turn, skObecny, skPo, spObecny, spPo) {
   const v = M.evaluateEndTurnStocks(proj(12, 5, -20, 0, 0));
   ok(v.blokada === true, '(i) minus skarbca -> evaluateEndTurnStocks blokuje');
   ok(!/kolejk/i.test(v.komunikat), '(i) komunikat evaluateEndTurnStocks NIE zawiera „kolejk” (czerwony na bazie)');
-  ok(/podatk/i.test(v.komunikat) && /racj/i.test(v.komunikat) && /jednost/i.test(v.komunikat),
-    '(i) komunikat wskazuje podatki, racje i jednostki');
+  // R-WEB-WIKI-GRACE-SAVE-TEXT-Q1 (WIKI2) — tabela test|przed|po|powód:
+  // (i) komunikat skarbca | przed: „podatki, racje i jednostki” (zawierał „racje”) | po: „podatki i jednostki”, bez „racji” | powód: kryterium (b) — racje nie są dźwignią skarbca.
+  ok(/podatk/i.test(v.komunikat) && !/racj/i.test(v.komunikat) && /jednost/i.test(v.komunikat),
+    '(i) komunikat skarbca wskazuje podatki i jednostki, bez „racji”');
   const g = M.decideEndTurnGate(proj(12, 5, -20, 0, 0), 30, 0, { podatekSkarbiec: 12.6, suwakZywnosc: 4 });
   ok(g.blokada === true && !/kolejk/i.test(g.komunikat), '(i) komunikat bramki gracza NIE zawiera „kolejk”');
   ok(g.dzwignie.every(d => !/kolejk/i.test(d.id) && !/kolejk/i.test(d.opis)), '(i) żadna dźwignia gracza nie jest kolejką');

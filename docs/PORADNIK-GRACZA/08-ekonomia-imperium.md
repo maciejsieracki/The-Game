@@ -136,6 +136,8 @@ Decyzja **B5:** termin UI to **Spichlerz** (nie „magazyn żywności"). Ze Spic
 
 ### 50.3. Głód wojska (decyzja B5)
 
+**Okno łaski (tury 1–15):** wszystkie jednostki gracza mają w tym czasie utrzymanie **0** (żywność, złoto, surowce) na każdym poziomie trudności; koszt zakupu się nie zmienia. Od tury 16 wraca normalne utrzymanie wojska, więc żywność może spaść poniżej zera.
+
 Gdy zapasy państwa spadną **poniżej zera**:
 
 - Po **3 kolejnych turach** z ujemnym zapasem wojsko traci **−8% maksymalnego zdrowia** na turę (poziom Normalny; Łatwy −6%, Trudny −10%).

@@ -34,7 +34,7 @@ W podmenu **Więcej** znajdziesz: **Kontynuuj** (ostatni zapis automatyczny), **
 
 - **Kontynuuj** — wraca do ostatniego **autosave** (jeśli istnieje).
 - **Wczytaj grę** — lista zapisów ręcznych z datą i nazwą państwa.
-- W trakcie gry zapis możesz wywołać z dolnej belki mapy (jeśli dostępny w buildzie).
+- W trakcie gry zapis możesz wywołać z dolnej belki mapy (jeśli dostępny w buildzie). Dopóki nie założysz pierwszego miasta, zapis jest zablokowany („Zapis niedostępny przed założeniem pierwszego miasta”); wczytanie działa zawsze.
 - Wczytanie **nadpisuje** bieżącą sesję — gra powinna poprosić o potwierdzenie.
 
 **Wskazówka:** Przed aktualizacją buildu zrób ręczny zapis — stare pliki czasem wymagają migracji po dużej zmianie wersji.
