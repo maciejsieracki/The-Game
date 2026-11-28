@@ -8,6 +8,27 @@
 
 ---
 
+## 0. Tryb „drzewo” 1:4:16 (RIVERS3B seria 2, decyzja właściciela 37A/40A, 2026-11-28)
+
+**Stan wiążący (zastępuje siatkę źródeł z §2 dla nowych map):** rzeki to drzewa — na każdą rzekę
+główną co najmniej **4 średnie** gałęzie, na każdą średnią co najmniej **4 małe** (stosunek ≥ 1:4:16 na
+każdej mapie). Liczba rzek głównych jest budżetowana z powierzchni lądu (1 na ok. 140 heksów lądu na masę,
+min. 1 na masę ≥ 60 heksów; suwak gęstości rzek skaluje budżet), więc na 84×60 jest ich ok. 2–7,
+a na 168×120 ok. 4–9 (zmierzone; zob. `dyspozycje/analizy/RZEKI-DRZEWO-1-4-16-2026-11-28.md`).
+
+Kolejność generacji: (a) budżet głównych · (b) ścieżka głównej wyznaczana PIERWSZA (od ujścia) ·
+(c) średnie = gałęzie startujące z heksa-zakrętu ścieżki rodzica, rosnące na zewnątrz · (d) małe = gałęzie ze
+ścieżek średnich · (e) gałąź nie przechodzi przez heksy innych drzew (odstęp 1 pole) · (f) gdy miejsca brak —
+usuwane są najsłabsze gałęzie/drzewa (mniej głównych), nie proporcja.
+Przełącznik: `isRiverTreeMode()` w `gra/src/map/riverGenSwitch.ts` (domyślnie włączony; wyłączenie służy
+wyłącznie mutacji czerwonej testu `river-tree-proportion-test.cjs`). W trybie drzewa nie działają
+`topUpRiverGridCoverage` ani `refillMainRiverCoastMouthGapsOnMap`.
+
+**Konsekwencje (zmierzone, do decyzji właściciela):** pokrycie siatki rzek 5×5 i obietnica luki ujść ≤ 7 heksów
+(§2, FALA 170) NIE są osiągalne przy 2–7 głównych — zob. raport rundy.
+
+---
+
 ## 1. Cel (fair play)
 
 Rzeki dają bonusy (żywność, produkcja). Muszą być **równomiernie** na mapie — żadna cywilizacja nie może startować w „klastrze rzek”, podczas gdy inny kontynent jest pusty.
