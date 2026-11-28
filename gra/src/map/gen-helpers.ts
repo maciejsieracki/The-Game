@@ -11867,7 +11867,7 @@ function ensureMassRiverGridCoverage(
 // ---------------------------------------------------------------------------
 
 /** Ile heksów lądu przypada na jedno drzewo rzeczne (budżet głównych rzek). */
-export const RIVER_TREE_LAND_PER_MAIN = 280;
+export const RIVER_TREE_LAND_PER_MAIN = 140;
 /** Wymagana liczba średnich gałęzi na główną i małych na średnią (reguła 1:4:16). */
 export const RIVER_TREE_MEDIUMS_PER_MAIN = 4;
 export const RIVER_TREE_SMALLS_PER_MEDIUM = 4;
