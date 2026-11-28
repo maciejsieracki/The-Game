@@ -1,5 +1,56 @@
-# ZAPIS-WCZYTANIE-MACIERZ — macierz zapis/wczytanie na MAKSIMUM (R-WEB-SAVE-LOAD-MATRIX-Q1, runda 3, Operator SONNET)
+# ZAPIS-WCZYTANIE-MACIERZ — macierz zapis/wczytanie na MAKSIMUM (R-WEB-SAVE-LOAD-MATRIX-Q1)
 
+## 00. STAN WIĄŻĄCY (runda 4, 2026-11-28, Operator SONNET; sekcje 0A/0B poniżej = archiwum rundy 3, sekcje R2/0/RUNDA 1 = archiwum starsze)
+
+**Kod:** origin/main `1dbd21efc` (FALA 937: poprawka zegarów absorpcji miast-państw AI JUŻ w kodzie). `gra/src` w tej rundzie BEZ ZMIAN. Build `vite build --outDir <scratchpad>` poza repo. Zmieniono tylko narzędzia `gra/tools/save-load-continuity-*.cjs` i dane/dokument.
+**Maksimum użyte WSZĘDZIE** (`dane/r4-READBACK.txt`, `cfgUsed` w każdym JSON): barbarzyńcy Trudny, poziom Trudny, Wysoki ×4, kultura trudny (gracz+AI; wariant `aionly` = tylko AI), dyplomacja trudna, `rivals=9`, `civTypesCount=14`. Porównanie: B vs A per tura, pełny zrzut jednostek+miast, normalizacja `normPP=inert` (martwe pole `podzialPracy`, diagnoza r3 = reprezentacja; wartość efektywna `effPP` porównywana).
+
+### 00.1 Macierz na kodzie PO poprawce (B==A, 6 tur po wczytaniu z pauzy; ścieżka produkcyjna `loadGameFromSlot` przez hak)
+
+| Komórka (cfg / ziarno / zapis po turze) | Wynik | Plik |
+|---|---|---|
+| max / 4242 / t3 | B==A 6/6 (r2, kod przed FALĄ 937; w r4 powtórzone jako klik UI i A==A') | dane r2/r3 |
+| max / 4242 / t10 | B==A 6/6 (r2; render powtórzony w r4: 6/6) | `r4-B-max-4242-t10-render.json` |
+| max / 7 / t3, t10 | B==A 6/6 (r2) | dane r2 |
+| aionly / 4242 / t3 | B==A 6/6 (kontrola AICSFIX) | dane |
+| **aionly / 4242 / t10** | **B==A 6/6 (r4, PO poprawce)** | `r4-B-aionly-4242-t10.json` |
+| aionly / 7 / t3 | B==A 6/6 (kontrola AICSFIX) | dane |
+| **aionly / 7 / t10** | **B==A 6/6 (r4, PO poprawce; A wznowiony — patrz 00.5)** | `r4-B-aionly-7-t10.json` |
+| **bunt / 4242 / t3** | **B==A 6/6 (r4, PO)** | `r4-B-bunt-4242-t3.json` |
+| **bunt / 4242 / t10** | **B==A 6/6 (r4, PO)** | `r4-B-bunt-4242-t10.json` |
+| **bunt / 7 / t3** | **B==A 6/6 (r4, PO)** | `r4-B-bunt-7-t3.json` |
+| **bunt / 7 / t10** | **B==A 6/6 (r4, PO; A wznowiony)** | `r4-B-bunt-7-t10.json` |
+| bunt / 7 / t7 | B==A 6/6, 106/106 par trybut/wasal zachowane (AICSFIX) | dane AICSFIX |
+
+Razem 12/12 komórek macierzy {max, bunt, aionly} × {4242, 7} × {t3, t10} na maksimum: B==A, 0 błędów strony we wszystkich biegach r4. Żadnego nowego B≠A. W r4 w komórkach t3/t10 absorpcja miast-państw jeszcze nie ruszyła (zegary 0/0 przy zapisie i po wczytaniu); jej odtwarzanie dowodzi komórka bunt/7/t7 (106/106).
+
+### 00.2 A==A' (dwa niezależne CIĄGŁE biegi tego samego ziarna/ustawień, zapis t3, zrzuty per tura, bajt w bajt + sha256)
+
+- **max / 4242: 12/12 tur (t4–t15) identyczne bajt w bajt** (`dane/r4-AA-max-4242.txt`, migawki zapisu t3 identyczne).
+- **max / 7: 10/10 tur (t4–t13) identyczne bajt w bajt** (`dane/r4-AA-max-7.txt`).
+- Metoda: `tools/save-load-continuity-aa-compare.cjs` (nowe), porównanie znormalizowanych zrzutów (units+cities+effPP) `JSON.stringify` + sha256; to nie jest hash surowego stanu całej gry.
+
+### 00.3 Klik UI (menu pauzy → Zapisz → Wczytaj; harness `save-load-continuity-ui-live.cjs`, rivals=9, civTypes=14)
+
+- **max / 4242 / t3, 1 tura „brudna” przed wczytaniem: 6/6 tur po wczytaniu klikiem B==A, 0 błędów strony** (`r4-UI-max-4242-t3-d1.json`).
+- **max / 4242 / t3, 3 tury brudne: 4/4 tur OK** po wczytaniu klikiem (kolejne tury nie zmieściły się w limicie 590 s narzędzia; dowód `r4-UI-max-4242-t3-d3.json`; wcześniejsze biegi tej konfiguracji: 4/4 i 3/3, bez rozjazdu).
+- **max / 7 / t3: czysty klik tylko 3/3 tury** (dirty=0, `r4-UI-max-7-t3-d0.json`; dirty=1: 1–3 tury, limit czasu przy obciążeniu maszyny 20–55 s/turę, wczytanie z odbudową mapy trwa 140–170 s). Dopełnienie do 6 tur: migawka stanu po 3. turze po kliku wczytana ścieżką produkcyjną w świeżej sesji, kolejne 3 tury B==A (`r4-UI-max-7-cont-B.json`) = 3 (klik) + 3 (wczytanie ze zrzutu po kliku) = 6/6, **ale NIE 6 tur z rzędu po jednym kliku** — oznaczam to wprost jako częściowe.
+- **Hipoteza „dirty3 = artefakt Math.random” — ROZSTRZYGNIĘTA NEGATYWNIE:** przy 3 turach brudnych strumień Math.random po wczytaniu jest INNY niż przy zapisie (`rngAtSave=126830996`, `rngAfterLoad=1505914484`, brak ponownego zasiewu), a mimo to 4/4 tur B==A. Zatem poprzedni FAIL „dirty3” nie był artefaktem zasiewu; zgodnie z hipotezą orkiestratora jego przyczyną były niezapisywane zegary absorpcji (naprawione FALĄ 937). Szczegół: harness ma opcję `--reseed 1` (przywrócenie strumienia), nieużyta bo niepotrzebna.
+
+### 00.4 Render po wczytaniu (max/4242, zapis t10) — ZNALEZISKO
+
+- Liczniki stanu = liczniki sceny/siatek: miasta 142 (A=B), jednostki 194 (A=B), siatki wiosek 81/81, obozów 0/0, ulepszeń 59/59, `hexCount` 20160, **0 błędów strony i 0 błędów konsoli** (`r4-B-max-4242-t10-render.json`). Po 6 turach: miasta 151, jednostki 244.
+- **ALE sceny NIE są wizualnie zgodne z A:** po wczytaniu z pauzy kamera ląduje na `dist=316` (cel x=196, z=89) zamiast na `dist=22` (cel x=175, z=96) sprzed wczytania (odczyt `__sidePanelLinkTestDebug.cameraTarget()`, `r4-B-cam-probe.json`). Na zrzucie mapa jest maleńką wyspą w czarnej pustce z chmurami (`dane/r4-render-B-max-4242-t10-KAMERA-DALEKO.png`, `r4-ui-max-4242-t3-po-wczytaniu-KAMERA-DALEKO.png`), a w sesji ciągłej A pokazuje się duży widok miasta (`r4-render-A-max-4242-t10.png`). Liczniki rysowania: A 273 wywołań / 1 324 934 trójkątów, B 185 / 372 246 (inny widok). Dotyczy też wczytania klikiem w tej samej grze (zrzut UI po 6 turach nadal daleko).
+- Wniosek: stan gry po wczytaniu jest zgodny, ale WIDOK (kamera) po wczytaniu z menu pauzy NIE jest przywracany/centrowany. To kandydat na błąd gry (wygląd), NIE naprawiony w tej rundzie (poza allowlistą; nie zbadano, czy to zamierzony „podgląd świata”; nie sprawdzono ścieżki z menu głównego ani na GPU, tylko SwiftShader). Rejestracja w UWAGACH dla orkiestratora.
+- NIE ZMIERZONO: liczba obiektów miast/jednostek W SCENIE (nie ma haka; licznik siatek wiosek/obozów/ulepszeń jest, miast i jednostek nie).
+
+### 00.5 Metoda i ograniczenia r4
+
+- Limit narzędzia 590 s wymusił **wznawialny bieg A** (nowa opcja `--resume 1` runnera): migawka punktu zapisu jest w pliku stanu; nowa sesja wczytuje ją produkcyjnym `loadGameFromSlot`, powtarza tury i **porównuje każdą z zapisanymi zrzutami** (nakładka musiała być RÓWNA: aionly/7: 5/5, bunt/7: 4/4), po czym dopisuje brakujące. Dwie komórki (aionly/7/t10, bunt/7/t10) mają więc referencję A „ciągłą do t15/t14 + wznowioną z dowodem zgodności”, nie ciągłą do t16. A==A' (00.2) jest natomiast bez wznowień.
+- Maszyna była obciążona (4 równoległe tematy): 17–57 s/turę, start sesji 90–250 s.
+- Nic poza maksimum nie mierzono.
+
+---
 ## 0A. STAN WIĄŻĄCY (runda 3, 2026-11-28; zastępuje sekcję „R2” niżej, która jest tylko historyczna: rivals=2, NIE maksimum)
 
 **Baza:** `286d594d3` (origin/main `481e0ebf9` = FALA 936 + WIP runnera). Kod gry w tej rundzie zmieniony JEDEN raz (poprawka z pkt 0A.1): `gra/src/main.ts` (+22 linii, tylko zapis/odtworzenie stanu). Build `vite build` do `/tmp` poza repo; zapisy mierzone na dwóch buildach: PRZED poprawką i PO poprawce.

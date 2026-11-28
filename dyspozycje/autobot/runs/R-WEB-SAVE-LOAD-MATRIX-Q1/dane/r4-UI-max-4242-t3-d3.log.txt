@@ -1,0 +1,9 @@
+15:00:16 ui 4242 start gry gotowy
+15:01:47 ui 4242 doszedl do t3, zapis klikiem, rng=126830996
+15:04:40 ui 4242 dirty gotowe t6, wczytanie klikiem
+15:07:07 ui 4242 wczytano, t3
+15:07:31 ui 4242 tura 4 OK
+15:07:54 ui 4242 tura 5 OK
+15:08:19 ui 4242 tura 6 OK
+15:08:42 ui 4242 tura 7 OK
+FATAL Error: page.evaluate: Target page, context or browser has been closed

@@ -1,0 +1,14 @@
+SAVEMAT r4 READBACK ustawien (cfgUsed zapisane w kazdym JSON; rivals=9=MAX_MIAST_PANSTWA, civTypesCount=14 = maksimum Braz, barbarzyncy Trudny, Wysoki x4, kultura trudny, dyplomacja trudna)
+r4-B-aionly-4242-t10.json: cfg=aionly seed=4242 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-B-aionly-7-t10.json: cfg=aionly seed=7 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-B-bunt-4242-t10.json: cfg=bunt seed=4242 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-B-bunt-4242-t3.json: cfg=bunt seed=4242 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-B-bunt-7-t10.json: cfg=bunt seed=7 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-B-bunt-7-t3.json: cfg=bunt seed=7 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-B-cam-probe.json: cfg=max seed=4242 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK
+r4-B-max-4242-t10-render.json: cfg=max seed=4242 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} verdict=PASS pageErrors=0 tury=OK,OK,OK,OK,OK,OK
+r4-UI-max-4242-t3-d1.json: seed=4242 dirty=1 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} tury=OK,OK,OK,OK,OK,OK pageErrors=0 rngAtSave=126830996 rngAfterLoad=undefined
+r4-UI-max-4242-t3-d3.json: seed=4242 dirty=3 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} tury=OK,OK,OK,OK pageErrors=0 rngAtSave=126830996 rngAfterLoad=1505914484
+r4-UI-max-7-cont-B.json: seed=7 dirty=undefined cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} tury= pageErrors=0 rngAtSave=undefined rngAfterLoad=undefined
+r4-UI-max-7-t3-d0.json: seed=7 dirty=0 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} tury=OK,OK,OK pageErrors=0 rngAtSave=-952140881 rngAfterLoad=undefined
+r4-UI-max-7-t3-d1.json: seed=7 dirty=1 cfgUsed={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14} tury=OK pageErrors=0 rngAtSave=-952140881 rngAfterLoad=undefined

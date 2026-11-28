@@ -219,6 +219,39 @@ async function main() {
   const res = { dist: DIST, cfg: CFG, seed: SEED, saves: SAVES, k: K, restore: RESTORE, expect: EXPECT, mode: MODE, pageErrors: [], segments: [],
     normPP: NORM_PP, cfgUsed: CFG === 'default' ? null : { barbariansLevel: MAX_ADV.barbariansLevel, difficulty: MAX_PARAMS.difficulty, rivals: MAX_PARAMS.rivals, civTypesCount: MAX_PARAMS.civTypesCount } };
   const flush = () => fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
+  if (MODE === 'A' && arg('resume', '0') === '1') {
+    // SAVEMAT r4: WZNAWIANIE biegu A po przekroczeniu limitu narzedzia. Stan (--state) zawiera migawke punktu zapisu i
+    // czesciowe zrzuty. Nowa sesja wczytuje migawke (ta sama sciezka produkcyjna co B), powtarza tury od zapisu i
+    // PORWNUJE kazda z juz zapisanym zrzutem (dowod zgodnosci ciaglosci: musi byc rowna), po czym dopisuje brakujace.
+    // Wynik jest oznaczony resumed:true -- to NIE jest bieg ciagly od t1, tylko dowod zgodny z wczesniejszym fragmentem.
+    const st0 = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+    const ref = st0.refs.find((r) => r.save === SAVES[0]);
+    if (!ref || !ref.snap) throw new Error('resume: brak migawki t' + SAVES[0]);
+    const have = ref.dumps.length;
+    const R = await openSession(chromium, res);
+    res.resume = { save: ref.save, haveBefore: have, overlapEqual: [], added: 0 };
+    try {
+      const rp = await R.page.evaluate((a) => window.__detHarness.loadJsonAsPauseLoad(a.s, a.slot), { s: ref.snap, slot: PAUSE_SLOT });
+      res.resume.rebuild = rp.rebuildByMode; await wait(300);
+      for (let i = 0; i < K; i++) {
+        if (BUNT && i === 0) await R.forceBunt();
+        const t = await R.endTurn(); const d = await R.dump();
+        if (i < have) {
+          const diffs = firstDiffs(normPP(ref.dumps[i]), normPP(d), 3);
+          res.resume.overlapEqual.push(diffs.length === 0 && t === ref.turns[i]);
+          log('RESUME nakladka tura ' + t + ' ' + (diffs.length === 0 ? 'ROWNA' : 'ROZNA ' + JSON.stringify(diffs)));
+        } else {
+          ref.turns.push(t); ref.dumps.push(d); res.resume.added++;
+          log('RESUME dopisano tura ' + t);
+          fs.writeFileSync(STATE, JSON.stringify(st0));
+        }
+      }
+    } finally { await R.browser.close(); }
+    fs.writeFileSync(STATE, JSON.stringify(st0));
+    res.done = true; res.verdict = res.resume.overlapEqual.every(Boolean) ? 'PASS' : 'FAIL'; flush();
+    log('RESUME VERDICT ' + res.verdict);
+    return;
+  }
   if (MODE === 'A') {
     // --- sesja A: ciagla gra; migawki w punktach zapisu, zrzuty K tur po kazdej migawce -> plik stanu (--state) ---
     const refs = []; // { save, snap, dumps: [canon per tura 1..K], turns: [] }
@@ -227,7 +260,15 @@ async function main() {
       for (const sv of SAVES) {
         while ((await A.turnNow()) < sv) { const q0 = Date.now(); const q = await A.endTurn(); log('A (dojscie) tura ' + q + ' ' + (Date.now() - q0) + 'ms'); }
         const snap = await A.page.evaluate(() => window.__detHarness.snapshotJson());
-        const ref = { save: sv, snap, dumps: [], turns: [], bunt: null, snapBytes: snap.length, aiCsAtSave: await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; }) };
+        let renderAtSave = null;
+        if (arg('shot-a', '')) {
+          // SAVEMAT r4: stan sceny 3D w sesji A w chwili zapisu (do porownania z sesja B po wczytaniu): liczniki renderera + zrzut ekranu.
+          await wait(1500);
+          renderAtSave = await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); const ri = window.__turnSlowdownTestDebug.renderInfo(); const f = JSON.parse(window.__detHarness.full());
+            return { turn: window.__eraTestDebug.getWorldState().turn, stateCities: f.cities.length, stateUnits: f.units.length, villageMeshes: c.villageMeshes, campMeshes: c.campMeshes, improvementMeshes: c.improvementMeshes, render: ri }; });
+          await A.page.screenshot({ path: arg('shot-a', '') });
+        }
+        const ref = { save: sv, snap, renderAtSave, dumps: [], turns: [], bunt: null, snapBytes: snap.length, aiCsAtSave: await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; }) };
         for (let i = 0; i < K; i++) {
           if (BUNT && i === 0) ref.bunt = await A.forceBunt();
           const tt0 = Date.now(); const t = await A.endTurn(); const tt1 = Date.now();
@@ -269,6 +310,9 @@ async function main() {
     return;
   }
   try {
+    // SAVEMAT r4: sonda kamery (--probe-camera 1): stan kamery i zrzut PRZED wczytaniem (swieza gra po zalozeniu 1. miasta) i PO.
+    const cam = () => B.page.evaluate(() => { try { return window.__sidePanelLinkTestDebug.cameraTarget(); } catch (e) { return String(e).slice(0, 80); } });
+    if (arg('probe-camera', '0') === '1') { await wait(1500); seg.cameraBeforeLoad = await cam(); await B.page.screenshot({ path: arg('probe-shot', OUT + '.before.png') }); log('kamera PRZED wczytaniem ' + JSON.stringify(seg.cameraBeforeLoad)); }
     if (RESTORE === 'plain') {
       await B.page.evaluate((s) => window.__detHarness.restoreJson(s), ref.snap);
     } else {
@@ -276,6 +320,7 @@ async function main() {
       seg.rebuild = rp.rebuildByMode; seg.mapDiffers = rp.mapDiffers;
     }
     await wait(300);
+    if (arg('probe-camera', '0') === '1') { await wait(1500); seg.cameraAfterLoad = await cam(); await B.page.screenshot({ path: arg('probe-shot', OUT + '.before.png').replace('before', 'after') }); log('kamera PO wczytaniu ' + JSON.stringify(seg.cameraAfterLoad)); }
     const collectRender = async (label) => {
       const info = await B.page.evaluate(() => {
         const snap = JSON.parse(window.__detHarness.snapshotJson());
@@ -292,7 +337,25 @@ async function main() {
       seg.render = (seg.render || []).concat([info]);
       log('render ' + JSON.stringify(info));
     };
-    if (arg('render', '0') === '1') { await wait(1500); await collectRender('po-wczytaniu'); if (arg('shot', '')) await B.page.screenshot({ path: arg('shot', '') }); }
+    if (arg('render', '0') === '1') {
+      await wait(1500); await collectRender('po-wczytaniu'); if (arg('shot', '')) await B.page.screenshot({ path: arg('shot', '') });
+      // porownanie z A w chwili zapisu: liczniki sceny + zrzut (odsetek roznych pikseli; pngjs)
+      const rb = seg.render[seg.render.length - 1]; const ra = ref.renderAtSave;
+      if (ra) {
+        seg.renderCompare = { A: ra, B: { turn: rb.turn, stateCities: rb.stateCities, stateUnits: rb.stateUnits, villageMeshes: rb.villageMeshes, campMeshes: rb.campMeshes, improvementMeshes: rb.improvementMeshes, render: rb.render } };
+        seg.renderCompare.countsEqual = ['stateCities', 'stateUnits', 'villageMeshes', 'campMeshes', 'improvementMeshes'].every((k) => ra[k] === rb[k]);
+        seg.renderCompare.drawCallsEqual = ra.render.calls === rb.render.calls && ra.render.triangles === rb.render.triangles;
+        if (arg('shot-a', '') && arg('shot', '')) {
+          try {
+            const { PNG } = require(path.resolve(__dirname, '..', 'node_modules', 'pngjs'));
+            const pa = PNG.sync.read(fs.readFileSync(arg('shot-a', ''))); const pb = PNG.sync.read(fs.readFileSync(arg('shot', '')));
+            let diff = 0; const n = pa.width * pa.height;
+            if (pa.width === pb.width && pa.height === pb.height) { for (let i = 0; i < n; i++) { const o = i * 4; if (Math.abs(pa.data[o] - pb.data[o]) + Math.abs(pa.data[o + 1] - pb.data[o + 1]) + Math.abs(pa.data[o + 2] - pb.data[o + 2]) > 30) diff++; } seg.renderCompare.pixelDiffPct = Math.round(diff / n * 10000) / 100; } else seg.renderCompare.pixelDiffPct = 'rozne-rozmiary';
+          } catch (e) { seg.renderCompare.pixelErr = String(e).slice(0, 150); }
+        }
+        log('renderCompare ' + JSON.stringify(seg.renderCompare));
+      }
+    }
     seg.aiCsAtSave = ref.aiCsAtSave || null;
     seg.aiCsAfterLoad = await B.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; });
     log('aiCs przy zapisie (A) ' + JSON.stringify(seg.aiCsAtSave) + ' | po wczytaniu (B) ' + JSON.stringify(seg.aiCsAfterLoad));

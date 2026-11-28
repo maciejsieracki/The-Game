@@ -1,0 +1,11 @@
+13:56:04 ui 4242 start gry gotowy
+13:57:37 ui 4242 doszedl do t3, zapis klikiem, rng=126830996
+13:59:05 ui 4242 dirty gotowe t4, wczytanie klikiem
+14:01:32 ui 4242 wczytano, t3
+14:01:58 ui 4242 tura 4 OK
+14:02:23 ui 4242 tura 5 OK
+14:02:48 ui 4242 tura 6 OK
+14:03:13 ui 4242 tura 7 OK
+14:03:30 ui 4242 tura 8 OK
+14:03:41 ui 4242 tura 9 OK
+14:03:43 ui 4242 UI wczytanie t3 klikiem: tury OK OK OK OK OK OK pageErrors=0 VERDICT PASS

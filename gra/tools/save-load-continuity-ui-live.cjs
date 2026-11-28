@@ -26,6 +26,8 @@ const K = Number(arg('k', '6'));
 const STATE = path.resolve(arg('state', ''));
 const OUT = path.resolve(arg('out', path.join(DIST, 'ui-continuity.json')));
 const SHOT = arg('shot', '');
+const CHECKPOINT = arg('checkpoint', ''); // r4: po kazdej turze po wczytaniu klikiem zapisz migawke (bieg moze zostac przerwany limitem narzedzia)
+const RESEED = arg('reseed', '0') === '1'; // r4: po wczytaniu przywroc strumien Math.random z chwili zapisu (hipoteza dirty3)
 const PW = process.env.PW_PATH || path.resolve(__dirname, '..', 'node_modules', 'playwright');
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -71,10 +73,18 @@ function canon(v) {
   }
   return v;
 }
-const canonFull = (fullJson) => {
+// SAVEMAT r4: te same funkcje co w save-load-continuity-live.cjs (effPP = wartosc efektywna podzialu Pracy; pole martwe podzialPracy
+// pomijane przy porownaniu, gdy podzialPracyOverride=false -- diagnoza r3: sama reprezentacja).
+const canonFull = (fullJson, effPP) => {
   const o = JSON.parse(fullJson);
-  return { units: canon(o.units || []), cities: canon(o.cities || []) };
+  const cities = (o.cities || []).map((c) => {
+    const d = Object.assign({}, c);
+    if (effPP && effPP[d.id] !== undefined) d.effPP = effPP[d.id];
+    return d;
+  });
+  return { units: canon(o.units || []), cities: canon(cities) };
 };
+const normPP = (d) => ({ units: d.units, cities: (d.cities || []).map((c) => { if (c.podzialPracyOverride) return c; const e = Object.assign({}, c); delete e.podzialPracy; return e; }) });
 
 async function openPause(page, res) {
   await page.click('button.b-menu[data-act="menu"]', { timeout: 15000 });
@@ -118,12 +128,13 @@ async function main() {
   if (!ref) throw new Error('brak punktu zapisu t' + SAVE + ' w ' + STATE);
   const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const page = await browser.newPage({ viewport: { width: Number(arg('vw', '1280')), height: Number(arg('vh', '800')) } });
     page.on('pageerror', (e) => res.pageErrors.push(String(e).slice(0, 300)));
     page.on('console', (m) => { if (m.type() === 'error') res.consoleErrors.push(m.text().slice(0, 200)); });
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.addInitScript((s0) => {
       let s = s0 | 0;
+      window.__rngGet = () => s; window.__rngSet = (v) => { s = v | 0; };
       Math.random = function () {
         s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -157,13 +168,27 @@ async function main() {
       }
     };
     const full = () => page.evaluate(() => window.__detHarness.full());
+    const effPP = () => page.evaluate(() => {
+      const d = window.__hotSeatTestDebug; const o = {};
+      if (!d || !d.snapshotOwnerSettingsForTest) return null;
+      const cache = {};
+      for (const c of JSON.parse(window.__detHarness.full()).cities) {
+        if (cache[c.ownerId] === undefined) { try { const w = d.snapshotOwnerSettingsForTest(c.ownerId).work; cache[c.ownerId] = w ? w.procentBudynki : null; } catch (_) { cache[c.ownerId] = null; } }
+        const pp = c.podzialPracy ? c.podzialPracy.procentBudynki : null;
+        o[c.id] = (c.podzialPracyOverride && pp !== null) ? pp : (cache[c.ownerId] !== null ? cache[c.ownerId] : (pp !== null ? pp : 'FALLBACK'));
+      }
+      return o;
+    });
+    const dump = async () => canonFull(await full(), await effPP());
 
     log('start gry gotowy');
     // gra do tury zapisu (przesuniecie tury hakiem; zapis i wczytanie KLIKIEM ponizej)
     while ((await turnNow()) < SAVE) await endTurn();
     await closeCivWelcome(page);
 
-    log('doszedl do t' + SAVE + ', zapis klikiem');
+    const rngAtSave = await page.evaluate(() => window.__rngGet());
+    res.reseed = RESEED; res.rngAtSave = rngAtSave;
+    log('doszedl do t' + SAVE + ', zapis klikiem, rng=' + rngAtSave);
     // 2. ZAPIS KLIKIEM
     await openPause(page, res);
     await page.click('[data-act="save"]');
@@ -206,6 +231,8 @@ async function main() {
     }, SAVE, { timeout: 300000, polling: 500 });
     await wait(1500);
     res.loadedTurn = await turnNow();
+    res.rngAfterLoadBeforeReseed = await page.evaluate(() => window.__rngGet()); // dowod, ze strumien Math.random po wczytaniu NIE jest ten z chwili zapisu (gdy rozni sie od rngAtSave)
+    if (RESEED) await page.evaluate((v) => window.__rngSet(v), rngAtSave);
     log('wczytano, t' + res.loadedTurn);
 
     // 5. K tur po wczytaniu, porownanie z przebiegiem A
@@ -213,11 +240,16 @@ async function main() {
     for (let i = 0; i < Math.min(K, ref.dumps.length); i++) {
       await closeCivWelcome(page).catch(() => {});
       const t = await endTurn();
-      const cb = canonFull(await full());
-      const diffs = firstDiffs(ref.dumps[i], cb, 6);
+      const cb = await dump();
+      const diffs = firstDiffs(normPP(ref.dumps[i]), normPP(cb), 6);
       const equal = diffs.length === 0 && t === ref.turns[i];
       if (!equal) anyDiff = true;
       res.turns.push({ turn: t, expectedTurn: ref.turns[i], equal, diffs });
+      if (CHECKPOINT) {
+        const snap = await page.evaluate(() => window.__detHarness.snapshotJson());
+        fs.writeFileSync(CHECKPOINT + '.tmp', JSON.stringify({ turnsDone: i + 1, turn: t, snap }));
+        fs.renameSync(CHECKPOINT + '.tmp', CHECKPOINT);
+      }
       log('tura ' + t + (equal ? ' OK' : ' ROZJAZD'));
       flush();
     }

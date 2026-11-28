@@ -1,0 +1,14 @@
+A  = /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/out/AA1-max-7.json
+A' = /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/out/AA2-max-7.json
+zapis t3; migawka A sha=985e75b3d63bc804 A' sha=8445dc042f168989 (rowna: false)
+tura 4 / 4: ROWNE bajtow=88962/88962 sha=07b33f60cc4e6ac8/07b33f60cc4e6ac8
+tura 5 / 5: ROWNE bajtow=88308/88308 sha=11ca7f854b4e3de1/11ca7f854b4e3de1
+tura 6 / 6: ROWNE bajtow=91193/91193 sha=f2e16c834583cd15/f2e16c834583cd15
+tura 7 / 7: ROWNE bajtow=92314/92314 sha=8ffadb8e9ed35f91/8ffadb8e9ed35f91
+tura 8 / 8: ROWNE bajtow=87979/87979 sha=0ac75cdde887946d/0ac75cdde887946d
+tura 9 / 9: ROWNE bajtow=100872/100872 sha=be36f1660a6baba3/be36f1660a6baba3
+tura 10 / 10: ROWNE bajtow=104767/104767 sha=db629071bcce477e/db629071bcce477e
+tura 11 / 11: ROWNE bajtow=106759/106759 sha=1bf05053fc18e93e/1bf05053fc18e93e
+tura 12 / 12: ROWNE bajtow=110010/110010 sha=dbc17009fed23ca5/dbc17009fed23ca5
+tura 13 / 13: ROWNE bajtow=111991/111991 sha=81fe07c9d47f8ce1/81fe07c9d47f8ce1
+WYNIK: 10/10 tur rownych bajt w bajt; PASS (>=10 tur)

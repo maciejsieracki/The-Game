@@ -1,0 +1,8 @@
+14:46:13 ui 7 start gry gotowy
+14:47:48 ui 7 doszedl do t3, zapis klikiem, rng=-952140881
+14:48:59 ui 7 dirty gotowe t3, wczytanie klikiem
+14:50:04 ui 7 wczytano, t3
+14:51:00 ui 7 tura 4 OK
+14:52:06 ui 7 tura 5 OK
+14:53:03 ui 7 tura 6 OK
+FATAL Error: page.evaluate: Target page, context or browser has been closed
