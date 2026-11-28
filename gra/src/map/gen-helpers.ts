@@ -12248,6 +12248,10 @@ function generateRiverTree(
   };
   const totalLand = masses.reduce((a, m) => a + m.length, 0) || 1;
   let doneLand = 0;
+  // Suwak gęstości rzek skaluje budżet drzew (niska < średnia < wysoka).
+  const maxMediums = riverParams.tier === 'low' ? 5 : riverParams.tier === 'high' ? 10 : RIVER_TREE_MAX_MEDIUMS;
+  const maxSmalls = riverParams.tier === 'low' ? 6 : riverParams.tier === 'high' ? 12 : RIVER_TREE_MAX_SMALLS;
+  const treeTierFactor = riverParams.tier === 'low' ? 0.6 : riverParams.tier === 'high' ? 3 : 1;
   const traceBase = {
     hardMeanderLen: riverParams.hardMeanderLen,
     mouthTailLen: riverParams.mouthTailLen,
@@ -12265,7 +12269,7 @@ function generateRiverTree(
     });
     const mouths = collectCoastMouthCandidates(cells, hexes, seaDist, 2);
     if (mouths.length === 0) continue;
-    const want = Math.max(1, Math.round(mass.length / RIVER_TREE_LAND_PER_MAIN));
+    const want = Math.max(1, Math.round((mass.length / RIVER_TREE_LAND_PER_MAIN) * treeTierFactor));
     const failed = new Set<string>();
     let placed = 0;
     let attempts = 0;
@@ -12317,12 +12321,12 @@ function generateRiverTree(
       let treeBest = -Infinity;
       let treeSet: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
       for (let attempt = 0; attempt < RIVER_TREE_BUILD_ATTEMPTS; attempt++) {
-        const meds = riverTreeAddBranches(st, mainIdx, RIVER_TREE_MAX_MEDIUMS, 'medium', 3, centroid);
+        const meds = riverTreeAddBranches(st, mainIdx, maxMediums, 'medium', 3, centroid);
         let score = -1000;
         if (meds >= RIVER_TREE_MEDIUMS_PER_MAIN) {
           for (let mi = base; mi < st.paths.length; mi++) {
             if (st.kinds[mi] !== 'medium' || st.parent[mi] !== mainIdx) continue;
-            riverTreeAddBranches(st, mi, RIVER_TREE_MAX_SMALLS, 'tributary', 2, centroid);
+            riverTreeAddBranches(st, mi, maxSmalls, 'tributary', 2, centroid);
           }
           let smalls = 0;
           for (let k = base; k < st.paths.length; k++) if (st.kinds[k] === 'tributary') smalls++;

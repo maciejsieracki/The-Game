@@ -308,6 +308,8 @@ export function riverMapAreaScale(w: number, h: number): number {
 }
 
 export interface RiverMapParams {
+  /** Tier gęstości rzek (RIVERS3B seria 2: skaluje budżet drzew rzecznych). */
+  tier?: DensityTier;
   areaScale: number;
   minDim: number;
   mainCell: number;
@@ -376,6 +378,7 @@ export function resolveRiverMapParams(tier: DensityTier, w: number, h: number): 
   const minInlandCell = Math.max(4, Math.floor(minLen * 0.35));
 
   return {
+    tier,
     areaScale, minDim, mainCell, tributaryCell, mainGridStride,
     minLen, maxLen, gridTraceMinLen, feederMinLen,
     hardMeanderLen, mouthTailLen, minInlandFromSea,
