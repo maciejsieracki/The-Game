@@ -39,7 +39,7 @@ Zasady dotknięte FALAMI 935–941: okno łaski 15 tur (barbarzyńcy i utrzymani
 - `docs/PORADNIK-GRACZA/06-miasto-spoleczenstwo.md` — „Typowe błędy” ×2 (karencja).
 - `docs/PORADNIK-GRACZA/03-pasek-zasobow.md` — §21.3 (karencja), „Typowe błędy” (karencja).
 - `gra/src/data/wikiBundle.json` — wygenerowany przez `node gra/tools/bundle-wiki-for-game.cjs`; diff = 1 linia (zmieniony tekst spichlerza).
-- Testy: NIE przypinano starych tekstów — żaden test nie wymagał zmiany; żadnego testu nie osłabiano.
+- Testy: żaden istniejący test nie wymagał zmiany; żadnego testu nie osłabiano. Dodano `gra/tools/civpedia-glod-karencja-tekst-guard-test.cjs` (strażnik nowych sformułowań: karencja 3 tury, blokada końca tury wyłącznie przez skarbiec, brak starych fraz). Na bazie `1b08a616c` daje RED 7/8 (mutacja potwierdzona), na kandydacie GREEN 8/0.
 
 ## Nie zmienione — do decyzji orkiestratora (UWAGI)
 1. Pozycja 13 (komunikat „zmniejsz racje” w bramce skarbca) — wymaga warunku w `no-negative-stocks.ts`; zgłoszone, nie wdrażano.
