@@ -1,3 +1,9 @@
+## ROBOCZA 057e339f -- 2026-11-28 -- FALA 942: Poprawione teksty wiki o głodzie wojska i bramce końca tury (testowa)
+
+- wiki i poradnik zgodne z grą po FALACH 935–941: karencja głodu 3 tury, stawki utraty zdrowia 6/8/10%, osłabienie ×0,75, na końcu tury blokuje tylko skarbiec, nie żywność; hasło spichlerza i rozdziały poradnika 03/06/08; bez zmian logiki i liczb
+- Weryfikacja: FC PASS-WITH-NOTES (1f7663702, kod f1c185242); tsc 0; logic 213/213; tech-tree 20/0; research OK; unit-replace 51/0; combat OK; ai-test 297/0; guard tekstów głodu 8/0 (mutacja czerwona); glod-wojska-karencja 40/0; oslabienie-docs-guard 7/0; pr141 data-wiki OK
+- Limity: tooltipy i samouczek w przeglądarce NIE ZMIERZONO; wiki nadal nie opisuje okna łaski 15 tur ani blokady zapisu przed pierwszym miastem (→ WIKI2); komunikat bramki skarbca wspomina racje (→ WIKI2); czerwone nie związane: civpedia-budynki-historia 150/1, civpedia-jednostki-j1 148/14 (też w bazie)
+
 ## ROBOCZA 66d4ecc1 -- 2026-11-28 -- FALA 941: Koniec tury nie jest blokowany z powodu braku żywności (testowa)
 
 - ujemny bilans żywności nie blokuje już przycisku Zakończ turę gracza (decyzje właściciela Q42=C, Q44=A): zostaje istniejący głód wojska (osłabienie w walce, od 3. tury utrata zdrowia jednostek, zapas żywności nie spada poniżej 0); przy próbie zakończenia tury z ujemnym zapasem podpowiedź: Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie; blokada skarbca i ścieżka AI bez zmian
