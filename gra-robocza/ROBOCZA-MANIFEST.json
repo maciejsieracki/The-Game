@@ -1,98 +1,98 @@
 {
   "releaseState": "DEPLOYED TO ROBOCZA AND PUSHED; publication186d0f03b; fresh Git artifact readback PASS",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "057e339f5656fac19fb99700321e0688",
-  "bundleSha256": "c82f37a99a9398d89fdae1a6de0f428784867b4414a25e1beae661cb3be6a516",
-  "bundleBytes": 15051518,
+  "bundleMd5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+  "bundleSha256": "d8c90c4c425b64141b3a81a4909624d99f0b8dac37566a481cfbece608f01ac2",
+  "bundleBytes": 15052737,
   "sourceSnapshot": {
-    "source": "origin/main 1b08a616c + merge FC 1f7663702 (kod f1c185242); Vite direct outDir poza repo",
+    "source": "origin/main f9fef0d81 + merge FC 560039bdc (kod 17d0d760d); Vite direct outDir poza repo",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 942: wiki i poradnik zgodne z grą po FALACH 935–941: karencja głodu 3 tury, stawki utraty zdrowia 6/8/10%, osłabienie ×0,75, na końcu tury blokuje tylko skarbiec, nie żywność; hasło spichlerza i rozdziały poradnika 03/06/08; bez zmian logiki i liczb"
+    "FALA 943: wiki i poradnik opisują okno łaski 15 tur (barbarzyńcy nie działają w turach 1–15, utrzymanie jednostek gracza 0; od domknięcia tury 16 wracają) oraz blokadę zapisu przed pierwszym miastem; komunikat bramki skarbca bez obniżki racji w literale; komentarz nagłówkowy bramki zgodny z FALĄ 941; wikiBundle regenerowany"
   ],
   "verification": [
-    "FC PASS-WITH-NOTES (1f7663702, kod f1c185242); tsc 0; logic 213/213; tech-tree 20/0; research OK; unit-replace 51/0; combat OK; ai-test 297/0; guard tekstów głodu 8/0 (mutacja czerwona); glod-wojska-karencja 40/0; oslabienie-docs-guard 7/0; pr141 data-wiki OK"
+    "FC PASS-WITH-NOTES (560039bdc, kod 17d0d760d); tsc 0; logic 213/213; tech-tree 20/0; research OK; unit-replace 21; combat 6; ai-test 297/0; guard okno-laski-zapis 10/0 (mutacja czerwona); end-turn-gate-levers 34/0; starvation-no-food-gate 31/0; save-block 26/0; glod-wojska-karencja 40/0"
   ],
   "limits": [
-    "tooltipy i samouczek w przeglądarce NIE ZMIERZONO; wiki nadal nie opisuje okna łaski 15 tur ani blokady zapisu przed pierwszym miastem (→ WIKI2); komunikat bramki skarbca wspomina racje (→ WIKI2); czerwone nie związane: civpedia-budynki-historia 150/1, civpedia-jednostki-j1 148/14 (też w bazie)"
+    "lista Pomogą w komunikacie bramki skarbca nadal może wymieniać obniżkę racji żywności w ścieżce gracza (→ TREASMSG); testy wymagające --dist/Chromium i tooltipy na żywo NIE ZMIERZONO; guard nie podpięty do runnera"
   ],
-  "finalControl": "R-WEB-WIKI-FOOD-GRACE-TEXT-Q1 r1 PASS-WITH-NOTES (Operator HAIKU; Evaluator PASS-WITH-NOTES; Obrona; FC PASS-WITH-NOTES)",
+  "finalControl": "R-WEB-WIKI-GRACE-SAVE-TEXT-Q1 r1 PASS-WITH-NOTES (Operator HAIKU; Evaluator PASS-WITH-NOTES; Obrona; FC PASS-WITH-NOTES)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-11-28T20:02:50",
+  "hubGeneratedAt": "2026-11-28T20:15:43",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "057e339f5656fac19fb99700321e0688",
-      "sizeBytes": 15051518
+      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+      "sizeBytes": 15052737
     }
   ],
-  "md5": "057e339f5656fac19fb99700321e0688",
+  "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
   "sizeBytes": 14440421,
   "publisher": "Codex AutoBot",
   "source": "d2ff370e79451de6411641a199bc554473caeb15",

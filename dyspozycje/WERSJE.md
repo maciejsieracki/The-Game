@@ -1,3 +1,9 @@
+## ROBOCZA 9eac5b36 -- 2026-11-28 -- FALA 943: Wiki: okno łaski 15 tur i blokada zapisu; komunikat bramki skarbca (testowa)
+
+- wiki i poradnik opisują okno łaski 15 tur (barbarzyńcy nie działają w turach 1–15, utrzymanie jednostek gracza 0; od domknięcia tury 16 wracają) oraz blokadę zapisu przed pierwszym miastem; komunikat bramki skarbca bez obniżki racji w literale; komentarz nagłówkowy bramki zgodny z FALĄ 941; wikiBundle regenerowany
+- Weryfikacja: FC PASS-WITH-NOTES (560039bdc, kod 17d0d760d); tsc 0; logic 213/213; tech-tree 20/0; research OK; unit-replace 21; combat 6; ai-test 297/0; guard okno-laski-zapis 10/0 (mutacja czerwona); end-turn-gate-levers 34/0; starvation-no-food-gate 31/0; save-block 26/0; glod-wojska-karencja 40/0
+- Limity: lista Pomogą w komunikacie bramki skarbca nadal może wymieniać obniżkę racji żywności w ścieżce gracza (→ TREASMSG); testy wymagające --dist/Chromium i tooltipy na żywo NIE ZMIERZONO; guard nie podpięty do runnera
+
 ## ROBOCZA 057e339f -- 2026-11-28 -- FALA 942: Poprawione teksty wiki o głodzie wojska i bramce końca tury (testowa)
 
 - wiki i poradnik zgodne z grą po FALACH 935–941: karencja głodu 3 tury, stawki utraty zdrowia 6/8/10%, osłabienie ×0,75, na końcu tury blokuje tylko skarbiec, nie żywność; hasło spichlerza i rozdziały poradnika 03/06/08; bez zmian logiki i liczb
