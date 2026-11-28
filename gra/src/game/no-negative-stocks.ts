@@ -13,7 +13,8 @@
  *    Prognoza < 0 po reakcji automatu zarządzania → blokada, o ile istnieje ręczna dźwignia.
  *    Brak dźwigni = brak blokady (bez softlocku). AI równoważy od tury 1
  *    (`NNS_AI_BALANCE_TURN_MIN = 1`, decyzja 2026-11-14).
- *  - Gracz zawsze ma ruch naprawczy (podatek, racje, rozwiązanie jednostki); `czyRuchNaprawczy`
+ *  - Gracz zawsze ma ruch naprawczy na blokadzie skarbca (podatek, rozwiązanie jednostki; suwak
+ *    racji żywności jako dźwignia żywności); brak żywności nie blokuje tury gracza (Q44A). `czyRuchNaprawczy`
  *    sprawdza, czy dostępne dźwignie pokrywają brak. Kolejka produkcji NIE jest dźwignią gracza
  *    (R-WEB-NNS-GATE-REMOVE-QUEUE-LEVER-Q1: prognoza gracza jej nie zawiera; AI ma własny plan).
  *  - AI równoważy się PRZED końcem tury: najpierw tańsze środki (podatki, wstrzymanie
@@ -104,7 +105,7 @@ export function evaluateEndTurnStocks(p: NnsProjection): NnsVerdict {
     );
     komunikat =
       'Nie można zakończyć tury: ' + linie.join('; ') +
-      '. Zwiększ podatki albo rozwiąż jednostkę (dla żywności także zmniejsz racje).';
+      '. Zwiększ podatki albo rozwiąż jednostkę.';
   }
   return {
     blokada,
