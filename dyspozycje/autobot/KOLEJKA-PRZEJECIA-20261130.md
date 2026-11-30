@@ -1,0 +1,49 @@
+# Kolejka przejęcia AutoBot — 30 listopada 2026
+
+Punkt odniesienia: `origin/main 2f2b1a52b`, ROBOCZA FALA 943. Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
+
+## Przejścia kolejki
+
+1. Kontynuować rozpoczęte cztery tematy do następnego kwalifikującego się etapu. Maksymalnie cztery aktywne tematy łącznie. Dla tej samej sprawy role działają kolejno, zawsze z niezależnym Evaluatorem i Final Control. Obrona odpowiada na konkretne zarzuty.
+2. Po każdym wyniku odczytać artefakty i GitHub, uaktualnić status i od razu zlecić następny kwalifikujący się etap. Przy FAIL wrócić do Operatora z listą zarzutów, przy braku niezbędnych danych lub decyzji zapisać blokadę i warunek wznowienia. Raport nie kończy pracy.
+3. Po zwolnieniu slotu wybierać nowe tematy według kolejności tabeli oczekujących. Prowadzić najwyżej jeden nowy temat z tej tabeli naraz do zakończenia lub udokumentowanej blokady. Wtedy przejść do następnego uprawnionego tematu, z zachowaniem limitu czterech.
+4. Po Final Control i zgodzie wynikającej z procesu: integracja `main` (9), ROBOCZA (10), odczyt zdalnej publikacji i artefaktów (11). Dla diagnoz bez zmiany gry zapisać zweryfikowany wynik i dowód zdalnego odczytu. Każdy istotny wynik częściowy zabezpieczać na gałęzi WIP.
+5. Przy braku dostępnego mechanizmu wybudzania kolejkę wykonuje aktywna sesja, po odzyskaniu stanu z GitHuba. Sam plik nie uruchamia procesu.
+
+## Rozpoczęte
+
+| Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
+|---|---|---|
+| TREASMSG — rzeczywiste podpowiedzi przy braku złota | Operator zakończony, Evaluator zlecony (6) | Niezależnie sprawdzić odfiltrowanie dźwigni żywności, ścieżki złota/żywności i regresje. Kandydat [1910dd71](https://github.com/maciejsieracki/The-Game/commit/1910dd71). |
+| SAVEFLAKY — zapis po założeniu stolicy | Operator w toku, diagnoza (2) | Co najmniej 10 rzeczywistych prób po założeniu stolicy z konsolą, statusem zapisu i odczytem IndexedDB. Rozróżnić błąd gry od błędu narzędzia. |
+| SAVEMAT — macierz zapisu i wczytania | Runda 5 Operatora. Ostatni zakończony Evaluator FAIL (6) | Dokończyć prawdziwe maksimum, zachować surowe przebiegi A/A′ w dwóch ziarnach, wykonać co najmniej 6 tur po pojedynczym wczytaniu z UI i potwierdzić scenę 3D. [Raport rundy 4](https://github.com/maciejsieracki/The-Game/commit/341250820) · [Runda 5](https://github.com/maciejsieracki/The-Game/tree/codex/savemat-r5). |
+| RIVVAR — generator rzek 1:4:16, Q40 | Operator mierzy warianty. Poprzedni Final Control (8) wymaga decyzji po pomiarach. | Porównać proporcję na główną rzekę, pokrycie, odstęp ujść i czas, na tych samych mapach. [Wariant drzewa](https://github.com/maciejsieracki/The-Game/commit/9d2430417) · [Drugi kandydat](https://github.com/maciejsieracki/The-Game/commit/74b0ceaa9). |
+
+## Oczekujące na kolejny start
+
+Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania.
+
+| Kolejność | ID | Stan | Zakres i warunek startu |
+|---:|---|---|---|
+| 1 | R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 | WAITING 3/11 | Infrastruktura: dokończyć dostępne drogi między miastami, następnie kolejno stawiać forty/posterunki na własnej granicy z maksymalnym dodatnim przyrostem terytorium. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/c2d449a8). |
+| 2 | R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 | WAITING 3/11 | W narzędziu Droga przeciągnąć od własnego miasta do drugiego, podejrzeć trasę i po zwolnieniu zlecić legalne odcinki według zwykłych kosztów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/c2d449a8). |
+| 3 | R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 | WAITING 3/11 | Ręczną zamianę żywności na podatek przenieść do centralnego Spichlerza imperium. Zachować warunek Targowiska, kurs, podgląd, potwierdzenie, rozliczenia i zamianę Pracy w panelu Praca. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/952845bf). |
+| 4 | R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 | WAITING 3/11 | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Sprawdzić kapitulację i faktyczną przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
+| 5 | R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1 | WAITING 3/11, diagnoza | Egipskie miasta 10 mieszkańców wobec 1–3 u gracza przy asymetrycznym ustawieniu kultury/religii. Porównać miasta w podobnym wieku, na wspólnym ziarnie lub w zapisie gracza. Zmierzyć rzeczywiste racje, Szczęście, Porządek, spichlerze i premie. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/7b1ab103). |
+| 6 | #241 | WAITING, pomiar | Tury 16–30 przy braku żywności, zdrowie wojska, zapis/wczytanie przez interfejs w t3 i t10, zrzuty blokady i gotowej mapy, tooltipy i samouczek. Korzystać z wyników SAVEFLAKY i SAVEMAT, bez powtarzania identycznej próby. Tabela utraty ludności zbędna po Q45=B. |
+| 7 | Weryfikacja po SAVESTATEFIX | WAITING, pomiar | Sprawdzić 6 tur po wczytaniu z aktywnym licznikiem cudu AI i okno zapisu między zamknięciem bitwy a wznowieniem AI. Osiągalność problemu kolejek startowych ustalić na wersji z blokadą zapisu przed stolicą. [Raport](../analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md). |
+| 8 | R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 | WAITING 7/11 | Niezależny Final Control po Obronie. Zgłoszenie dotąd nieodtworzone. Rozstrzygnąć dalszą diagnozę na podstawie zapisu lub kroków odtworzenia. AUTO w oblężeniu pozostaje niezmierzone w pełnym przebiegu. [Obrona](runs/R-BITWA-DEAD-UNIT-DISAPPEARS-Q2/30-obrona-claude.md). |
+
+## Zablokowane i odroczone
+
+| Sprawa | Warunek powrotu |
+|---|---|
+| 24 818 brązu u Inków | Historia zmian zapasu lub zapis umożliwiający odtworzenie. Brak potwierdzonego błędu. |
+| +9 857 do puli Pracy | Stan jednej tury z kolejkami i rozchodami. Brak potwierdzonego błędu. |
+| Duża cywilizacja i odkrywanie mgły klawiszem F | Zweryfikować aktualny status skryptów D-FOG-F i zakres pomiaru po bieżącej kolejce. |
+| REPIN Rust | Osobny dispatch po pracach webowych, z dowodem parytetu oraz odczytem aktualnych wdrożeń. |
+| Osobny model muru ceglanego | Pozycja przyszła z przekazania, bez bieżącego dispatchu. |
+| #201 — nazwy terenów, oznaczenie ×0 przy soli i koniach | Zweryfikować kontrakt zasobu i stan decyzji w aktualnym repozytorium przed zmianą. |
+| Werona — oznaczenie oblegającego | Wstrzymane przez właściciela. Poza kolejką do automatycznego uruchomienia. |
+
+Źródła: [rejestr zgłoszeń](../REJESTR-PROSB-I-ZADAN.md), [rejestr wydań](../WERSJE.md), [wcześniejsza kolejka](KOLEJKA-AKTYWNA-CODEX-20261110.md), [reguły AutoBot](../../docs/decyzje/R-PROC-AUTOBOT.md).
