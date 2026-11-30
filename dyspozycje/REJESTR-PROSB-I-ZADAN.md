@@ -10168,3 +10168,14 @@ DOMAIN: GAME
 Właściciel zleca gest w ręcznym narzędziu „Droga”: lewy przycisk na własnym mieście, przeciągnięcie do drugiego własnego miasta i zwolnienie przycisku nad celem. Podczas przeciągania gra wyznacza i pokazuje trasę podobnie do planowania ruchu jednostki, a po zwolnieniu buduje lub kolejkuje drogę na legalnych heksach zgodnie z obecnym mechanizmem budowy i normalnymi kosztami. Zachować pojedyncze kliknięcie. Gest bez poprawnego celu lub bez legalnej trasy nie zleca budowy. Już zbudowane zgodne odcinki nie wymagają ponownej opłaty. Testy: odcinek własny, objazd, brak trasy, istniejący fragment drogi, niedobór Pracy, puszczenie poza miastem, anulowanie i brak kolizji z przesuwaniem mapy lub trasą jednostki.
 
 Odczyt bazy 2f2b1a52b: deterministyczne ważone wyszukiwanie dróg w `gra/src/game/road-network-plan.ts` planuje sieć wszystkich miast i zwraca posortowane heksy. Sprawdzić możliwość współdzielenia walidacji lub wyszukania pojedynczej trasy między dwoma miastami bez przejmowania kontraktu całej sieci. Ręczna budowa przechodzi przez `applyBuildRequest` i kontrolę terytorium w `gra/src/main.ts`. W tym pliku istnieje podgląd ruchu jednostki. Operator ma użyć tych ścieżek jako punktów odniesienia, zachować zasady legalności i rozliczenia ręcznej budowy oraz sprawdzić gest na żywo.
+
+## 2026-11-30 — R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1
+
+STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+DOMAIN: GAME
+
+[related_to R-WEB-ECONOMY-FOOD-TO-TAX-CONVERSION-Q1]
+
+Właściciel zleca przeniesienie istniejącej ręcznej „Zamiany żywności na podatek” z panelu Praca do centralnego Spichlerza w panelu imperium. Karta Praca nadal zawiera zamianę Pracy na podatek. Przenieść formularz razem z aktualizacją zapasu, limitem ilości, podglądem wyniku, potwierdzeniem i obsługą wysłania. Zachować warunek Targowiska, aktualny kurs, rozliczenie zapasów i sprzedającego właściciela, kolejkę podatku oraz obecne działanie w hot-seat.
+
+Odczyt bazy 2f2b1a52b: `gra/src/ui/empireDetailPanel.ts` zawiera dziś markup `data-food-tax-convert` i obsługę kliknięcia w tej samej sekcji co `data-work-tax-convert` (~1524–1612). Docelowy ekran buduje `renderSpichlerzCentralnySection`, wywoływany w widoku Spichlerza (~4320). Silnik jest już podłączony przez `canConvertOwnerFoodToTax`, `getOwnerFoodTaxRate` i `onConvertOwnerFoodToTax` w `gra/src/main.ts` (~30177). Test `gra/tools/food-to-tax-conversion-test.cjs` obecnie przypina umieszczenie bloku zaraz za Pracą. Zastąpić tę asercję sprawdzeniem obu ekranów, zachować testy rozliczeń i wykonać próbę interfejsu z Targowiskiem i bez, z podglądem i zatwierdzeniem, po przełączeniu paneli oraz z osobnym właścicielem w hot-seat.
