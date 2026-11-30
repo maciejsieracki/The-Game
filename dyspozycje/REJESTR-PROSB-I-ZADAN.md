@@ -10179,3 +10179,16 @@ DOMAIN: GAME
 Właściciel zleca przeniesienie istniejącej ręcznej „Zamiany żywności na podatek” z panelu Praca do centralnego Spichlerza w panelu imperium. Karta Praca nadal zawiera zamianę Pracy na podatek. Przenieść formularz razem z aktualizacją zapasu, limitem ilości, podglądem wyniku, potwierdzeniem i obsługą wysłania. Zachować warunek Targowiska, aktualny kurs, rozliczenie zapasów i sprzedającego właściciela, kolejkę podatku oraz obecne działanie w hot-seat.
 
 Odczyt bazy 2f2b1a52b: `gra/src/ui/empireDetailPanel.ts` zawiera dziś markup `data-food-tax-convert` i obsługę kliknięcia w tej samej sekcji co `data-work-tax-convert` (~1524–1612). Docelowy ekran buduje `renderSpichlerzCentralnySection`, wywoływany w widoku Spichlerza (~4320). Silnik jest już podłączony przez `canConvertOwnerFoodToTax`, `getOwnerFoodTaxRate` i `onConvertOwnerFoodToTax` w `gra/src/main.ts` (~30177). Test `gra/tools/food-to-tax-conversion-test.cjs` obecnie przypina umieszczenie bloku zaraz za Pracą. Zastąpić tę asercję sprawdzeniem obu ekranów, zachować testy rozliczeń i wykonać próbę interfejsu z Targowiskiem i bez, z podglądem i zatwierdzeniem, po przełączeniu paneli oraz z osobnym właścicielem w hot-seat.
+
+## 2026-11-30 — R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 — Przejęcie pierścienia miasta i ulepszeń po podboju
+
+STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+DOMAIN: GAME
+
+[related_to R-WEB-TERRITORY-CITY-FOUNDING-NO-FORT-TAKEOVER-Q1] [related_to R-WEB-TERRITORY-FORT-RING-IMPROVEMENTS-NOT-TRANSFERRED-Q1]
+
+Właściciel zleca, żeby zbrojne zdobycie miasta w wojnie przekazywało zdobywcy wszystkie heksy należące do pierścienia zdobytego miasta wraz z ich ulepszeniami. Pokojowe założenie własnego miasta i budowa fortu przy cudzej granicy nadal podlegają dotychczasowym osłonom. Zmiana dotyczy podboju, więc nie przenosić jej automatycznie na cesję, bunt ani zakładanie miasta.
+
+Odczyt bazy 2f2b1a52b: `gra/src/main.ts` wprost opisuje dotychczasowe ST-2/ST-3 przy `applyCityCaptureToMap` jako przejęcie centrum z pozostawieniem pierścienia. Tą drogą przechodzą bitwa o miasto, szturm oblężniczy i wejście do bronionego terytorium przez puste miasto. Kapitulacja głodowa ma osobną ścieżkę `resolveSiegeSurrender`, którą operator sprawdzi pod kątem tego samego wyniku. Zasięg, rozstrzyganie wpływów i przynależność heksów są w `gra/src/map/territory.ts`, a właściciel ulepszeń ma osobny rejestr `improvementOwnerByHex` w `main.ts`, zapisywany jako `meta.improvementOwners`. Fale 877 i 882 chronią pokojowe zakładanie miasta przed przejmowaniem cudzych fortów i osłoniętych ulepszeń.
+
+Kryteria: odtworzyć podbój miasta z ulepszeniami w jego pierścieniu. Sprawdzić właściciela heksa i ulepszenia po podboju, zapis i odczyt, efekt na mapie i gospodarce, oraz zachowanie pokojowej ochrony. Przy nakładających się zasięgach operator ma ustalić faktyczną przynależność heksów do miasta przed przejęciem i pokazać przypadek heksa rzeczywiście należącego do innego miasta, fortu lub trzeciej strony. Sama odległość geometryczna nie rozstrzyga, czy heks należy do zdobytego miasta. Ewentualny konflikt z istniejącą regułą własności przedstawić do rozstrzygnięcia zamiast rozszerzać zakres podboju.
