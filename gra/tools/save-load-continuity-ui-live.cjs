@@ -26,6 +26,7 @@ const K = Number(arg('k', '6'));
 const STATE = path.resolve(arg('state', ''));
 const OUT = path.resolve(arg('out', path.join(DIST, 'ui-continuity.json')));
 const SHOT = arg('shot', '');
+const SHOT_AFTER_LOAD = arg('shot-after-load', '');
 const BASE_URL = arg('base-url', ''); // optional local HTTP origin for managed Chromium policies that block file://
 const PW = process.env.PW_PATH || path.resolve(__dirname, '..', 'node_modules', 'playwright');
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium';
@@ -210,6 +211,22 @@ async function main() {
     }, SAVE, { timeout: 300000, polling: 500 });
     await wait(1500);
     res.loadedTurn = await turnNow();
+    res.sceneAfterLoad = await page.evaluate(() => {
+      const snap = JSON.parse(window.__detHarness.snapshotJson());
+      const full = JSON.parse(window.__detHarness.full());
+      const ri = window.__turnSlowdownTestDebug.renderInfo();
+      const sceneEntities = window.__turnSlowdownTestDebug.sceneEntityCensus();
+      const ms = snap.mapSnapshot || {};
+      const hexCount = Array.isArray(ms.tiles) ? ms.tiles.length : (ms.q ? Object.keys(ms.q).length : null);
+      const canvas = document.querySelector('canvas');
+      return { turn: window.__eraTestDebug.getWorldState().turn, hexCount, stateCities: full.cities.length,
+        stateUnits: full.units.length, render: ri, sceneEntities,
+        canvas: canvas ? { w: canvas.width, h: canvas.height } : null };
+    });
+    if (SHOT_AFTER_LOAD) {
+      await page.screenshot({ path: path.resolve(SHOT_AFTER_LOAD), fullPage: false });
+      res.shotAfterLoad = path.resolve(SHOT_AFTER_LOAD);
+    }
     log('wczytano, t' + res.loadedTurn);
 
     // 5. K tur po wczytaniu, porownanie z przebiegiem A
@@ -225,6 +242,15 @@ async function main() {
       log('tura ' + t + (equal ? ' OK' : ' ROZJAZD'));
       flush();
     }
+    res.sceneAfterTurns = await page.evaluate(() => {
+      const full = JSON.parse(window.__detHarness.full());
+      const ri = window.__turnSlowdownTestDebug.renderInfo();
+      const sceneEntities = window.__turnSlowdownTestDebug.sceneEntityCensus();
+      const canvas = document.querySelector('canvas');
+      return { turn: window.__eraTestDebug.getWorldState().turn, stateCities: full.cities.length,
+        stateUnits: full.units.length, render: ri, sceneEntities,
+        canvas: canvas ? { w: canvas.width, h: canvas.height } : null };
+    });
     if (SHOT) {
       await page.screenshot({ path: path.resolve(SHOT), fullPage: false });
       res.shot = path.resolve(SHOT);

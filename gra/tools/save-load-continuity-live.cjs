@@ -231,11 +231,14 @@ async function main() {
       for (const sv of SAVES) {
         while ((await A.turnNow()) < sv) { const q0 = Date.now(); const q = await A.endTurn(); log('A (dojscie) tura ' + q + ' ' + (Date.now() - q0) + 'ms'); }
         const snap = await A.page.evaluate(() => window.__detHarness.snapshotJson());
-        const ref = { save: sv, snap, dumps: [], turns: [], bunt: null, snapBytes: snap.length, aiCsAtSave: await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; }) };
+        const ref = { save: sv, snap, dumps: [], rawFullDumps: [], rawSnapshots: [], turns: [], bunt: null, snapBytes: snap.length, aiCsAtSave: await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; }) };
         for (let i = 0; i < K; i++) {
           if (BUNT && i === 0) ref.bunt = await A.forceBunt();
           const tt0 = Date.now(); const t = await A.endTurn(); const tt1 = Date.now();
-          ref.turns.push(t); ref.dumps.push(await A.dump());
+          ref.turns.push(t);
+          ref.rawFullDumps.push(await A.full()); // unnormalized units/cities JSON, retained for independent raw comparison
+          ref.rawSnapshots.push(await A.page.evaluate(() => window.__detHarness.snapshotJson())); // complete raw save state per turn
+          ref.dumps.push(await A.dump());
           log('A tura ' + t + ' endTurn ' + (tt1 - tt0) + 'ms dump ' + (Date.now() - tt1) + 'ms');
           fs.writeFileSync(STATE, JSON.stringify({ cfg: CFG, seed: SEED, k: K, refs: refs.concat([ref]) }));
         }
