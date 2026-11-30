@@ -10146,3 +10146,25 @@ FALA 745 (main 9cbadc54a, ROBOCZA MD5 4e90b36abcee77bde181e33b441ad9e2, Raw MD5 
 - #417 odblokowany: dispatch R-WEB-AI-ECONOMY-MEASURE-HARNESS-Q1 (Haiku) — start po FALI 746.
 
 FALA 746 (main 0e03e9165, ROBOCZA MD5 25a4f1f4fb3895be5188bc52dd2f53c4, Raw MD5 zgodne): R-WEB-UI-RESOURCE-SOURCE-LEDGER-SHOTS-DOCS-PERF-Q1 (część B „Skąd zapasy”, r4; FC PASS-WITH-NOTES, kod 579d36355, raport c8303d4d2, refs/keep/R-WEB-LEDGER-B-r4-*): stan `<details>` karty zachowany przy przerysowaniu (D6/D7, mutacja czerwona), hak `openEmpirePanel` w main.ts za `?civTest=1` (test statyczny H1–H5), dokumentacja (hasło „Skąd zapasy”, poradnik §53a, wikiBundle), pomiar wydajności księgi (5 par sekwencyjnych: mediana Δ średniej −2,15%, próg 10% nieprzekroczony), zrzuty kart soli/ceramiki z prawdziwej gry; diagnoza `endTurn`: bramka NNS w turze 1 = dług harnessu, t57 NIEROZSTRZYGNIĘTE. Testy: tsc 0, logic 213/213, resource-ledger 1030/0, skad-ui 18/0, skad-dom 13/0, hook-gate 6/0. NIE ZMIERZONO: przyczyna t57, pomiar w konfiguracji domyślnej (po #417). #417 (R-WEB-AI-ECONOMY-MEASURE-HARNESS-Q1) wystartował po tej fali.
+
+## 2026-11-30 — R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1
+
+STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+DOMAIN: GAME
+
+[related_to R-WEB-AUTO-FORT-CLAIM-Q1] [related_to R-WEB-AUTO-FORT-DIAG-Q1] [related_to R-WEB-AI-ROADS-CITY-LINKS-ONLY-Q1] [related_to R-WEB-OUTPOST-FORT-TERRITORY-Q1]
+
+Właściciel zgłasza, że automat ulepszeń w trybie „Infrastruktura” stawia forty obok siebie, także gdy nic nie wnoszą, zamiast najpierw ukończyć drogi między miastami. Zakres: wyłącznie kolejność i wybór miejsc w profilu „Infrastruktura”. Najpierw dostępne, zgodne z planem połączenia własnych miast. Jeśli legalny odcinek czeka na Pracę, nadal należy do etapu drogowego. Gdy dostępne połączenia są ukończone, budować kolejno fort lub posterunek na krańcu własnego terytorium. Każdy wybór musi dać rzeczywisty zysk nowych heksów i maksymalizować przyrost względem aktualnego terytorium oraz wcześniejszych wyborów. Brak dodatniego przyrostu oznacza brak budowy. Sprawdzić obowiązujące warunki budowy i istniejącą regułę rozłącznych okręgów, bez osobnego przeliczania mechaniki granic. Nie rozszerzać zmiany na inne profile ani odrębną strategię ekspansji AI.
+
+Odczyt bazy 2f2b1a52b: `gra/src/game/auto-improvements.ts` podaje `posterunek` przed `droga` w `ULEPSZENIA_FOCUS_INFRASTRUKTURA`; wyspecjalizowany `pickFortClaims` jest w ścieżce Zrównoważonej. Jego reguły z FALI 428 obejmują wartościowy teren na granicy, dodatni przyrost i rozłączne okręgi. Istniejący plan dróg łączy miasta tej samej cywilizacji. Operator ma sprawdzić, które wcześniejsze bramki odnoszą się do jawnego profilu „Infrastruktura”. Kryteria regresji: droga przed fortyfikacją, cel drogowy czekający na budżet, istniejące kompletne drogi, brak możliwego połączenia lądowego, zero przyrostu, wybór większego przyrostu i ponowna ocena po postawieniu pierwszej fortyfikacji.
+
+## 2026-11-30 — R-WEB-MANUAL-ROAD-CITY-DRAG-Q1
+
+STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+DOMAIN: GAME
+
+[related_to R-WEB-AI-ROADS-CITY-LINKS-ONLY-Q1]
+
+Właściciel zleca gest w ręcznym narzędziu „Droga”: lewy przycisk na własnym mieście, przeciągnięcie do drugiego własnego miasta i zwolnienie przycisku nad celem. Podczas przeciągania gra wyznacza i pokazuje trasę podobnie do planowania ruchu jednostki, a po zwolnieniu buduje lub kolejkuje drogę na legalnych heksach zgodnie z obecnym mechanizmem budowy i normalnymi kosztami. Zachować pojedyncze kliknięcie. Gest bez poprawnego celu lub bez legalnej trasy nie zleca budowy. Już zbudowane zgodne odcinki nie wymagają ponownej opłaty. Testy: odcinek własny, objazd, brak trasy, istniejący fragment drogi, niedobór Pracy, puszczenie poza miastem, anulowanie i brak kolizji z przesuwaniem mapy lub trasą jednostki.
+
+Odczyt bazy 2f2b1a52b: deterministyczne ważone wyszukiwanie dróg w `gra/src/game/road-network-plan.ts` planuje sieć wszystkich miast i zwraca posortowane heksy. Sprawdzić możliwość współdzielenia walidacji lub wyszukania pojedynczej trasy między dwoma miastami bez przejmowania kontraktu całej sieci. Ręczna budowa przechodzi przez `applyBuildRequest` i kontrolę terytorium w `gra/src/main.ts`. W tym pliku istnieje podgląd ruchu jednostki. Operator ma użyć tych ścieżek jako punktów odniesienia, zachować zasady legalności i rozliczenia ręcznej budowy oraz sprawdzić gest na żywo.
