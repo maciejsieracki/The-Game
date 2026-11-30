@@ -513,7 +513,10 @@ export function decideEndTurnGate(
   }
   const pokryte = czyRuchNaprawczy(brakujeZDzwignia, levers) && brakujeZDzwignia.length === v.brakuje.length;
   const dzwignie: NnsGateLever[] = levers
-    .filter(l => l.zysk > 0)
+    // Pokazuj wyłącznie działania, które wpływają na zasób faktycznie blokujący turę.
+    // Np. racje nie pomagają przy samym długu skarbca. `brakujeZDzwignia` jest po filtrze
+    // ignorujZywnosc, więc ścieżka gracza również nie reklamuje napraw żywności.
+    .filter(l => l.zysk > 0 && brakujeZDzwignia.some(b => b.stock === l.stock))
     .map(l => ({ id: l.id, stock: l.stock, zysk: l.zysk, opis: opisDzwigni(l) }));
   // Pierwszy zasób na minusie (po automacie): skarbiec ma pierwszeństwo w komunikacie.
   const pierwszy = brakujeZDzwignia[0]!;

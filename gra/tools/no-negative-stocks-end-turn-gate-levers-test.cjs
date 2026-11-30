@@ -129,9 +129,15 @@ function proj(turn, skObecny, skPo, spObecny, spPo) {
   const g = M.decideEndTurnGate(proj(12, 5, -20, 0, 0), 30, 0, { podatekSkarbiec: 12.6, suwakZywnosc: 4 });
   ok(g.blokada === true && !/kolejk/i.test(g.komunikat), '(i) komunikat bramki gracza NIE zawiera „kolejk”');
   ok(g.dzwignie.every(d => !/kolejk/i.test(d.id) && !/kolejk/i.test(d.opis)), '(i) żadna dźwignia gracza nie jest kolejką');
-  // dźwignie podatku/racji/jednostki nadal działają po usunięciu kolejki
-  ok(g.dzwignie.some(d => d.id === 'podatek-skarbiec') && g.dzwignie.some(d => d.id === 'suwak-zywnosc') &&
-    g.dzwignie.some(d => d.id === 'rozwiaz-skarbiec'), '(i) podatek, racje i jednostki nadal dźwigniami gracza');
+  // Blokada wyłącznie skarbca nie powinna reklamować napraw żywności.
+  ok(g.dzwignie.some(d => d.id === 'podatek-skarbiec') && g.dzwignie.some(d => d.id === 'rozwiaz-skarbiec') &&
+    !g.dzwignie.some(d => d.id === 'suwak-zywnosc') && !g.dzwignie.some(d => d.id === 'rozwiaz-spichlerz'),
+  '(i) gold-only blocker lists treasury levers, never food levers');
+  const samaZywnosc = M.decideEndTurnGate(proj(12, 100, 100, 3, -8), 0, 0, { suwakZywnosc: 10 });
+  ok(samaZywnosc.dzwignie.some(d => d.id === 'suwak-zywnosc'), '(i) żywność ma swoją dźwignię bez zmian');
+  const obaZasoby = M.decideEndTurnGate(proj(12, 5, -20, 3, -8), 30, 6, { podatekSkarbiec: 12, suwakZywnosc: 10 });
+  ok(obaZasoby.dzwignie.some(d => d.id === 'podatek-skarbiec') && obaZasoby.dzwignie.some(d => d.id === 'suwak-zywnosc'),
+    '(i) oba deficyty pokazują dźwignie obu zasobów');
   const samaRacja = M.decideEndTurnGate(proj(12, 5, -20, 0, 0), 0, 0, { suwakZywnosc: 25 });
   ok(samaRacja.blokada === false, '(i) racje nie pokrywają skarbca (suwak żywności nie działa na złoto) -> brak blokady');
 }

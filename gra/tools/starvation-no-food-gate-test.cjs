@@ -65,6 +65,8 @@ const food = { turn: 16, skarbiecObecny: 100, skarbiecPo: 100, spichlerzObecny: 
 {
   const g = M.decideEndTurnGate({ ...food, skarbiecPo: -20 }, 0, 0, { ...ZYW, podatekSkarbiec: 5 });
   ok(g.blokada === true && g.zasob === 'skarbiec', 'skarbiec<0 nadal blokuje przy ignorujZywnosc');
+  ok(g.dzwignie.every(d => d.stock === 'skarbiec'), 'gold-only blocker nie wyświetla dźwigni żywności');
+  ok(!/racji|żywności|spichlerz/i.test(g.komunikat), 'komunikat gold-only nie wspomina o dźwigniach żywności');
 }
 {
   const g = M.decideEndTurnGate({ ...food, spichlerzPo: 3 }, 0, 0, ZYW);
