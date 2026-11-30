@@ -1,3 +1,9 @@
+## ROBOCZA b2fef6fb -- 2026-12-01 -- FALA 944: Podpowiedzi Skarbca przy blokadzie końca tury (testowa)
+
+- FALA 944: lista podpowiedzi „Pomogą” uwzględnia tylko zasoby rzeczywiście blokujące zakończenie tury.
+- Weryfikacja: Final Control PASS d6447e42 dla 1910dd71. Po integracji tsc PASS, dźwignie 36/0, bramka żywności 33/0, prognoza 49/0, AI 8/0, Vite 1088 modułów.
+- Limity: Interfejs podpowiedzi Skarbca na żywo nie był sprawdzany. SAVEFLAKY to osobny wynik testowy: 10/10 zapisy silnika po stolicy z odczytem IndexedDB. Dawny wynik 2/7, ręczny dialog zapisu i zachowanie przy limicie pamięci pozostają niepotwierdzone.
+
 ## ROBOCZA 9eac5b36 -- 2026-11-28 -- FALA 943: Wiki: okno łaski 15 tur i blokada zapisu; komunikat bramki skarbca (testowa)
 
 - wiki i poradnik opisują okno łaski 15 tur (barbarzyńcy nie działają w turach 1–15, utrzymanie jednostek gracza 0; od domknięcia tury 16 wracają) oraz blokadę zapisu przed pierwszym miastem; komunikat bramki skarbca bez obniżki racji w literale; komentarz nagłówkowy bramki zgodny z FALĄ 941; wikiBundle regenerowany

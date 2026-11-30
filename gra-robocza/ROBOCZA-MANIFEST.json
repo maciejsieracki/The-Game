@@ -1,109 +1,109 @@
 {
-  "releaseState": "DEPLOYED TO ROBOCZA AND PUSHED; publication186d0f03b; fresh Git artifact readback PASS",
+  "releaseState": "ROBOCZA FALA 944; niezależny Final Control PASS",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-  "bundleSha256": "d8c90c4c425b64141b3a81a4909624d99f0b8dac37566a481cfbece608f01ac2",
-  "bundleBytes": 15052737,
+  "bundleMd5": "b2fef6fb218806e6462ff6770cceb530",
+  "bundleSha256": "fc2a0fdb5a715488902ab486121b0646f7988d080f5fe5ccbe8d5abb8dea3586",
+  "bundleBytes": 15052767,
   "sourceSnapshot": {
-    "source": "origin/main f9fef0d81 + merge FC 560039bdc (kod 17d0d760d); Vite direct outDir poza repo",
-    "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
+    "source": "165dcbe44d65c5054f43374cdba147a5c1bf18af",
+    "build": "Vite 5.4.21 direct; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 943: wiki i poradnik opisują okno łaski 15 tur (barbarzyńcy nie działają w turach 1–15, utrzymanie jednostek gracza 0; od domknięcia tury 16 wracają) oraz blokadę zapisu przed pierwszym miastem; komunikat bramki skarbca bez obniżki racji w literale; komentarz nagłówkowy bramki zgodny z FALĄ 941; wikiBundle regenerowany"
+    "FALA 944: lista podpowiedzi „Pomogą” uwzględnia tylko zasoby rzeczywiście blokujące zakończenie tury."
   ],
   "verification": [
-    "FC PASS-WITH-NOTES (560039bdc, kod 17d0d760d); tsc 0; logic 213/213; tech-tree 20/0; research OK; unit-replace 21; combat 6; ai-test 297/0; guard okno-laski-zapis 10/0 (mutacja czerwona); end-turn-gate-levers 34/0; starvation-no-food-gate 31/0; save-block 26/0; glod-wojska-karencja 40/0"
+    "Final Control PASS d6447e42 dla 1910dd71. Po integracji tsc PASS, dźwignie 36/0, bramka żywności 33/0, prognoza 49/0, AI 8/0, Vite 1088 modułów."
   ],
   "limits": [
-    "lista Pomogą w komunikacie bramki skarbca nadal może wymieniać obniżkę racji żywności w ścieżce gracza (→ TREASMSG); testy wymagające --dist/Chromium i tooltipy na żywo NIE ZMIERZONO; guard nie podpięty do runnera"
+    "Interfejs podpowiedzi Skarbca na żywo nie był sprawdzany. SAVEFLAKY to osobny wynik testowy: 10/10 zapisy silnika po stolicy z odczytem IndexedDB. Dawny wynik 2/7, ręczny dialog zapisu i zachowanie przy limicie pamięci pozostają niepotwierdzone."
   ],
-  "finalControl": "R-WEB-WIKI-GRACE-SAVE-TEXT-Q1 r1 PASS-WITH-NOTES (Operator HAIKU; Evaluator PASS-WITH-NOTES; Obrona; FC PASS-WITH-NOTES)",
+  "finalControl": "R-WEB-STARVATION-IMPL-Q44A: TREASMSG FC PASS d6447e42",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-11-28T20:15:43",
+  "hubGeneratedAt": "2026-11-30T23:56:48",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-      "sizeBytes": 15052737
+      "md5": "b2fef6fb218806e6462ff6770cceb530",
+      "sizeBytes": 15052767
     }
   ],
-  "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-  "sizeBytes": 14440421,
+  "md5": "b2fef6fb218806e6462ff6770cceb530",
+  "sizeBytes": 15052767,
   "publisher": "Codex AutoBot",
-  "source": "d2ff370e79451de6411641a199bc554473caeb15",
+  "source": "165dcbe44d65c5054f43374cdba147a5c1bf18af",
   "immediatePreviousRelease": {
-    "wave": 618,
-    "md5": "14336eb5393bb01aef84047308564eb5",
-    "backupRestoreCheck": "previous bundle restored to isolated file; MD5 verified"
+    "wave": 943,
+    "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
+    "publicationCommit": "2f2b1a52bca38e976260a27bb4c1d537e4972097"
   },
   "rollbackPlan": {
-    "method": "Restore wave608 artifacts from ab7507706; revert source8109fb8e9 and98e0ad9e9 ifsource rollbackrequired.",
-    "previousPublicationCommit": "ab7507706d712f1ae675e6fef57459083399191b"
+    "method": "Restore the previous ROBOCZA artifacts or revert the publication commit.",
+    "previousPublicationCommit": "2f2b1a52bca38e976260a27bb4c1d537e4972097"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1274,13 +1274,12 @@
     }
   },
   "publishPlan": {
-    "status": "PUSHED; three artifacts byte-identical after fresh fetch",
+    "status": "READY_FOR_DEPLOY; remote readback recorded separately",
     "target": "origin/main",
-    "publicationCommit": "186d0f03b",
-    "sourceCommit": "d2ff370e79451de6411641a199bc554473caeb15"
+    "sourceCommit": "165dcbe44d65c5054f43374cdba147a5c1bf18af"
   },
-  "publishedAt": "2026-11-11T09:11:27.525193+01:00",
-  "buildStamp": "2026-11-05 23:42",
+  "publishedAt": "2026-12-01T00:56:48+01:00",
+  "buildStamp": "2026-11-30 23:56",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -1288,7 +1287,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA619: Stone and brick wall tiers and persistent alliance war calls",
+  "releaseScope": "FALA 944: lista podpowiedzi „Pomogą” uwzględnia tylko zasoby rzeczywiście blokujące zakończenie tury.",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1306,6 +1305,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 619,
-  "sha256": "59e0c10852549583a58f4c763145efebc4b450b39b9a6c14afa30fe6ac286f63"
+  "wave": 944,
+  "sha256": "fc2a0fdb5a715488902ab486121b0646f7988d080f5fe5ccbe8d5abb8dea3586"
 }
