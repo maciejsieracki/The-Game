@@ -37,6 +37,7 @@ const EXPECT = arg('expect', 'equal');
 const OUT = path.resolve(arg('out', path.join(DIST, 'continuity.json')));
 const MODE = arg('mode', 'A');
 const STATE = path.resolve(arg('state', path.join(DIST, 'continuity-state.json')));
+const BASE_URL = arg('base-url', ''); // optional local HTTP origin for managed Chromium policies that block file://
 const PW = process.env.PW_PATH || path.resolve(__dirname, '..', 'node_modules', 'playwright');
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium';
 const BUNT = CFG === 'bunt';
@@ -159,7 +160,10 @@ async function openSession(chromium, res) {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }, (0x9e3779b9 ^ SEED) | 0);
-  await page.goto('file://' + path.join(DIST, 'index.html') + `?civTest=1&civSeed=${SEED}`, { waitUntil: 'load', timeout: 180000 });
+  const gameUrl = BASE_URL
+    ? new URL(`index.html?civTest=1&civSeed=${SEED}`, BASE_URL.endsWith('/') ? BASE_URL : BASE_URL + '/').href
+    : 'file://' + path.join(DIST, 'index.html') + `?civTest=1&civSeed=${SEED}`;
+  await page.goto(gameUrl, { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => !!window.__settingsLive && !!window.__eraTestDebug && !!window.__detHarness
     && !!window.__aiTradeWiringTestDebug && !!window.__nnsMeasureDebug && !!window.__rebelProtectionTestDebug, null, { timeout: 180000 });
   await page.evaluate((p) => window.__settingsLive.startNewGame(p), Object.assign({ seed: SEED }, cfgParams()));
@@ -283,9 +287,10 @@ async function main() {
         const full = JSON.parse(window.__detHarness.full());
         const c = window.__turnSlowdownTestDebug.collections();
         const ri = window.__turnSlowdownTestDebug.renderInfo();
+        const sceneEntities = window.__turnSlowdownTestDebug.sceneEntityCensus();
         const tiles = Array.isArray(ms.tiles) ? ms.tiles.length : (ms.q ? Object.keys(ms.q).length : null);
         return { turn: window.__eraTestDebug.getWorldState().turn, mapSnapshotKeys: Object.keys(ms).slice(0, 8), hexCount: tiles, stateCities: full.cities.length, stateUnits: full.units.length,
-          villageMeshes: c.villageMeshes, campMeshes: c.campMeshes, improvementMeshes: c.improvementMeshes, render: ri,
+          villageMeshes: c.villageMeshes, campMeshes: c.campMeshes, improvementMeshes: c.improvementMeshes, render: ri, sceneEntities,
           canvas: (() => { const cv = document.querySelector('canvas'); return cv ? { w: cv.width, h: cv.height } : null; })() };
       });
       info.label = label; info.pageErrors = res.pageErrors.length; info.consoleErrors = res.consoleErrors.length;

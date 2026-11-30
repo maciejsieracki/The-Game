@@ -26,6 +26,7 @@ const K = Number(arg('k', '6'));
 const STATE = path.resolve(arg('state', ''));
 const OUT = path.resolve(arg('out', path.join(DIST, 'ui-continuity.json')));
 const SHOT = arg('shot', '');
+const BASE_URL = arg('base-url', ''); // optional local HTTP origin for managed Chromium policies that block file://
 const PW = process.env.PW_PATH || path.resolve(__dirname, '..', 'node_modules', 'playwright');
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -129,7 +130,10 @@ async function main() {
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }, (0x9e3779b9 ^ SEED) | 0);
-    await page.goto('file://' + path.join(DIST, 'index.html') + `?civTest=1&civSeed=${SEED}`, { waitUntil: 'load', timeout: 180000 });
+    const gameUrl = BASE_URL
+      ? new URL(`index.html?civTest=1&civSeed=${SEED}`, BASE_URL.endsWith('/') ? BASE_URL : BASE_URL + '/').href
+      : 'file://' + path.join(DIST, 'index.html') + `?civTest=1&civSeed=${SEED}`;
+    await page.goto(gameUrl, { waitUntil: 'load', timeout: 180000 });
     await page.waitForFunction(() => !!window.__settingsLive && !!window.__eraTestDebug && !!window.__detHarness
       && !!window.__aiTradeWiringTestDebug && !!window.__nnsMeasureDebug && !!window.__rebelProtectionTestDebug, null, { timeout: 180000 });
     await page.evaluate((p) => window.__settingsLive.startNewGame(p), Object.assign({ seed: SEED }, MAX_PARAMS));

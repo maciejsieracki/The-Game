@@ -1,0 +1,3 @@
+FATAL Error: page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/savemat-r5-dist/index.html?civTest=1&civSeed=4242
+Call log:
+  - navigating to "file:///tmp/savemat-r5-dist/index.html?civTest=1&civSeed=4242", waiting until "load"

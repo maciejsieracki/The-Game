@@ -35379,6 +35379,20 @@ async function boot(): Promise<void> {
         points: renderer.info.render.points,
         lines: renderer.info.render.lines,
       }),
+      /** SAVEMAT r5: read-only census of registered city/unit 3D render objects and the scene graph. */
+      sceneEntityCensus: (): { cityModels: number; unitTokens: number; sceneObjects: number; meshObjects: number; instancedMeshes: number } => {
+        const cityModels = (cityRenderer as unknown as { models: Map<string, THREE.Group> }).models;
+        const unitTokens = (unitRenderer as unknown as { tokens: Map<string, THREE.Object3D> }).tokens;
+        let sceneObjects = 0;
+        let meshObjects = 0;
+        let instancedMeshes = 0;
+        scene.traverse((obj) => {
+          sceneObjects++;
+          if (obj instanceof THREE.InstancedMesh) instancedMeshes++;
+          else if (obj instanceof THREE.Mesh) meshObjects++;
+        });
+        return { cityModels: cityModels.size, unitTokens: unitTokens.size, sceneObjects, meshObjects, instancedMeshes };
+      },
       /**
        * Runda 2 (zarzut 1): liczba miast per owner — bramka sprawdza, że pamięć P2
        * (per miasto) była ćwiczona przy ≥ 2 miastach jednego gracza AI. Tylko odczyt.
