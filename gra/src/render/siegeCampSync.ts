@@ -26,12 +26,12 @@ export function machinesByCampHex(
   return out;
 }
 
-/** hexKey -> ownerId atakującego (pierwsza jednostka na tym heksie). */
+/** hexKey -> ownerId atakującego (pierwsza uprawniona jednostka na tym heksie). */
 export function campOwnerByHex(
   campHexes: string[],
   units: ReadonlyArray<{ q: number; r: number; ownerId: number }>,
   keyOf: (q: number, r: number) => string,
-  cityOwnerId: number,
+  canRepresentCamp: (ownerId: number) => boolean,
 ): Map<string, number> {
   const out = new Map<string, number>();
   for (const hk of campHexes) {
@@ -40,7 +40,7 @@ export function campOwnerByHex(
     const q = parseInt(parts[0]!, 10);
     const r = parseInt(parts[1]!, 10);
     if (isNaN(q) || isNaN(r)) continue;
-    const u = units.find(u => u.q === q && u.r === r && u.ownerId !== cityOwnerId);
+    const u = units.find(u => u.q === q && u.r === r && canRepresentCamp(u.ownerId));
     if (u) out.set(hk, u.ownerId);
   }
   return out;

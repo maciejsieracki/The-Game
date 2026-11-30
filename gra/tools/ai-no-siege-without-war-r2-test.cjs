@@ -21,6 +21,7 @@ fs.writeFileSync(entry, `
 export { decideAITurn } from ${JSON.stringify(path.join(root, 'src/game/ai'))};
 export { isCityUnderSiege } from ${JSON.stringify(path.join(root, 'src/game/city-siege-state'))};
 export { siegeAllowedBetween, isSiegeStillValid, detectWarAutoSiegeOnCity } from ${JSON.stringify(path.join(root, 'src/game/diplomacy-siege-war-gate'))};
+export { campOwnerByHex } from ${JSON.stringify(path.join(root, 'src/render/siegeCampSync'))};
 export { warPartnerIdsForOwner } from ${JSON.stringify(path.join(root, 'src/game/diplomacy-pair-summary'))};
 `, 'utf8');
 esbuild.buildSync({
@@ -136,6 +137,28 @@ t('H1: karta "Wojny:" pomija partnera bez kontaktu (mgla) — to NIE znaczy brak
   assert.deepStrictEqual(noContact, [], 'bez kontaktu gracza z Egiptem karta pokazuje "brak"');
   const withContact = api.warPartnerIdsForOwner(relations, 5, id => id === 0 || id === 2 || id === 5);
   assert.deepStrictEqual(withContact, [2]);
+});
+
+t('Obóz pod Weroną bierze kolor Egiptu, gdy Harappa stoi na tym samym heksie i nie prowadzi wojny z Rzymem', () => {
+  const egypt = 1;
+  const harappa = 2;
+  const rome = 3;
+  const hex = '7,6';
+  const units = [
+    { ownerId: harappa, q: 7, r: 6 },
+    { ownerId: egypt, q: 7, r: 6 },
+  ];
+  const relations = new Map([['1_3', { status: 'wojna' }]]);
+  const keyOf = (q, r) => `${q},${r}`;
+  const campOwner = () => api.campOwnerByHex([hex], units, keyOf, owner =>
+    api.warPartnerIdsForOwner(relations, owner).includes(rome));
+
+  assert.strictEqual(campOwner().get(hex), egypt);
+  assert.deepStrictEqual(api.warPartnerIdsForOwner(relations, harappa), []);
+  relations.set('2_3', { status: 'wojna' });
+  assert.strictEqual(campOwner().get(hex), harappa);
+  relations.clear();
+  assert.strictEqual(campOwner().size, 0);
 });
 
 // ---- Straznicy statyczni main.ts ----

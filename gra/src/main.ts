@@ -19008,7 +19008,7 @@ async function boot(): Promise<void> {
           const prev = allMachinesByCamp.get(hk) ?? [];
           allMachinesByCamp.set(hk, [...prev, ...kinds]);
         }
-        for (const [hk, oid] of campOwnerByHex(camps, units, keyOf, c.ownerId)) {
+        for (const [hk, oid] of campOwnerByHex(camps, units, keyOf, ownerId => areEnemyOwners(ownerId, c.ownerId))) {
           allCampOwners.set(hk, oid);
           ownerColorById.set(oid, civColorFn(oid));
         }
@@ -19069,6 +19069,13 @@ async function boot(): Promise<void> {
         el.innerHTML = '<span style="font-size:18px">\u2694</span> OB\u0141\u0118\u017bENIE<br><small>' + city.name + '</small>'
           + '<br><small class="civ-siege-surrender" data-siege-surrender="1" style="color:#ffd9a0;pointer-events:auto;cursor:help"></small>';
         const badge = el.querySelector('.civ-siege-surrender') as HTMLElement;
+        const besiegerId = city.oblegajacyOwnerId ?? siegeBesiegerByCity.get(city.id);
+        if (besiegerId !== undefined && siegeAllowedBetween(besiegerId, city.ownerId, areEnemyOwners)
+          && (isMe(besiegerId) || getDiplomaticContacts().has(besiegerId))) {
+          const besiegerLabel = document.createElement('small');
+          besiegerLabel.textContent = 'Oblega: ' + ownerDiploLabel(besiegerId);
+          badge.before(besiegerLabel, document.createElement('br'));
+        }
         const sb = siegeSurrenderBadgeFor(city);
         badge.textContent = sb.text;
         el.title = sb.title;
