@@ -14,14 +14,14 @@ Punkt odniesienia: `origin/main 2f2b1a52b`, ROBOCZA FALA 943. Ten plik zbiera pr
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| TREASMSG — rzeczywiste podpowiedzi przy braku złota | Operator zakończony, Evaluator zlecony (6) | Niezależnie sprawdzić odfiltrowanie dźwigni żywności, ścieżki złota/żywności i regresje. Kandydat [1910dd71](https://github.com/maciejsieracki/The-Game/commit/1910dd71). |
-| SAVEFLAKY — zapis po założeniu stolicy | Operator w toku, diagnoza (2) | Co najmniej 10 rzeczywistych prób po założeniu stolicy z konsolą, statusem zapisu i odczytem IndexedDB. Rozróżnić błąd gry od błędu narzędzia. |
-| SAVEMAT — macierz zapisu i wczytania | Runda 5 Operatora. Ostatni zakończony Evaluator FAIL (6) | Dokończyć prawdziwe maksimum, zachować surowe przebiegi A/A′ w dwóch ziarnach, wykonać co najmniej 6 tur po pojedynczym wczytaniu z UI i potwierdzić scenę 3D. [Raport rundy 4](https://github.com/maciejsieracki/The-Game/commit/341250820) · [Runda 5](https://github.com/maciejsieracki/The-Game/tree/codex/savemat-r5). |
-| RIVVAR — generator rzek 1:4:16, Q40 | Operator mierzy warianty. Poprzedni Final Control (8) wymaga decyzji po pomiarach. | Porównać proporcję na główną rzekę, pokrycie, odstęp ujść i czas, na tych samych mapach. [Wariant drzewa](https://github.com/maciejsieracki/The-Game/commit/9d2430417) · [Drugi kandydat](https://github.com/maciejsieracki/The-Game/commit/74b0ceaa9). |
+| TREASMSG — rzeczywiste podpowiedzi przy braku złota | Evaluator PASS (6), niezależny Final Control rozpoczęty (8) | Final Control ma sprawdzić [kandydata 1910dd71](https://github.com/maciejsieracki/The-Game/commit/1910dd71), testy regresji oraz zachowanie bramki przy deficycie złota i żywności. |
+| SAVEFLAKY — zapis po założeniu stolicy | Operator PASS-WITH-NOTES (5), Evaluator rozpoczęty (6) | [Kandydat 777c0db0](https://github.com/maciejsieracki/The-Game/commit/777c0db0): 10/10 zapisów ścieżką produkcyjnego zapisu wywołaną z haka, potwierdzonych w IndexedDB. Ocenić zakres dowodu, zwłaszcza kliknięcia UI i większe zapisy, których nie zmierzono. |
+| SAVEMAT — macierz zapisu i wczytania | Runda 5 Operatora trwa. Ostatni zakończony Evaluator FAIL (6) | [Stan prac 0fdf2ec6](https://github.com/maciejsieracki/The-Game/commit/0fdf2ec6) zachowuje przebiegi maksimum. Dokończyć porównania, wczytanie przez UI przez co najmniej 6 tur i sprawdzenie sceny 3D. [Raport rundy 4](https://github.com/maciejsieracki/The-Game/commit/341250820). |
+| RIVVAR — generator rzek 1:4:16, Q40 | WSTRZYMANY na etapie testów Operatora (5), oczekuje wyłącznego okna pomiarowego | [Wstępne porównanie fda2f6ec](https://github.com/maciejsieracki/The-Game/commit/fda2f6ec) zawiera wyniki poprawności. Wznowić od pomiarów czasu, gdy Chromium SAVEMAT zwolni środowisko. Poprzedni Final Control (8) pozostawił decyzję produktową po pomiarach. |
 
 ## Oczekujące na kolejny start
 
-Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania.
+Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania. Najbliższy kwalifikujący się nowy temat po zwolnieniu slotu to Infrastruktura (pozycja 1).
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
