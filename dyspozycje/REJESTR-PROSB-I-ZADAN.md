@@ -10203,3 +10203,23 @@ DOMAIN: GAME
 Właściciel zgłasza jednego generała w epoce Żelaza i brak możliwości zrekrutowania drugiego. Na `main 2f2b1a52b` limit epoki to 3 dowódców, a wykorzystanie to suma żywych i opłaconych w kolejkach wszystkich własnych miast. Wódz i generał korzystają z tego samego limitu. Akademia wojskowa nadaje tytuł Generał i jest uznawana jako ulepszenie Koszar. W Żelazie oferta dowódcy powstaje wyłącznie w stolicy i z najsilniejszej dostępnej jednostki typu Mount z wyłączeniem rydwanów. Aktualne jednostki tego rodzaju wymagają Sztuki wojennej oraz Koszar lub ich ulepszenia w stolicy. Wejście w Żelazo przez Hutnictwo żelaza samo nie spełnia tych wymagań. Do zakupu potrzebne są też środki w skarbcu, rekruci, wymagany surowiec i miejsce w stosie miasta. Oblężenie blokuje rekrutację. Zwykła Konnica i Jeździec chiński zużywają 25 brązu, a asyryjskie i słowiański wariant 25 żelaza.
 
 Punkty kodu: `gra/src/game/generals.ts` (limit), `bestGeneralUnitForOwner`, `generalRecruitmentOfferForCity` i `purchaseRecruitmentUnit` w `gra/src/main.ts` (model/oferta i zakup), `mountGeneralRecruitmentCardForArmy` w `gra/src/ui/cityPanel.ts` (gdy brak modelu, tylko ogólny komunikat o rekrutacji w stolicy). Sama obserwacja jednego dowódcy nie rozstrzyga przyczyny. Operator ma odtworzyć Żelazo z jednym dowódcą przed i po Sztuce wojennej, sprawdzić stolicę z Koszarami/Akademią i bez, rezerwacje w kolejkach, obciążenie skarbca i surowców, komunikat oraz zakup drugiego i trzeciego w dostępnym stanie. Do powiązania z przypadkiem właściciela potrzebny zapis lub zrzut karty wraz z nazwą cywilizacji. Zmieniać tylko potwierdzoną nieprawidłowość.
+
+## 2026-11-30 — R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 — Premie wzrostu ludności według cywilizacji, epoki i trudności
+
+STATUS: WAITING (kolejka, etap 3/11 — zaakceptowany zakres, gotowy do podjęcia po zwolnieniu slotu)
+DOMAIN: GAME
+
+[related_to R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1] [Audyt Egiptu](https://github.com/maciejsieracki/The-Game/commit/7b1ab103)
+
+Właściciel zaakceptował dwie grupy dodatnich premii cywilizacyjnych do szansy wzrostu ludności, przed uwzględnieniem reguły epoki. Kolumny to trudność Łatwa / Normalna / Trudna, a liczby to punkty procentowe:
+
+| Cywilizacje | Łatwa | Normalna | Trudna |
+|---|---:|---:|---:|
+| Asyria, Celtowie, Fenicjanie, Germanie, Grecy, Hetyci, Rzymianie, Słowianie, Zulusi | +1 | +1 | +2 |
+| Babilonia, Chińczycy, Egipt, Harappa, Inkowie, Sumerowie | +1 | +2 | +3 |
+
+Bez kar cywilizacyjnych. Uzupełnienie właściciela: „Jeżeli cywilizacja ma +1 p.p. w Brązie, w Kamieniu ma +0 p.p. Premia jest dostępna od Brązu”. W implementacji zapisać ten warunek jawnie. Tabela i warunek nie przypisują samodzielnie wartości kamiennej dla komórek, w których wartość brązowa wynosi +2/+3 p.p., ani nie rozstrzygają osobnego nadpisania tabeli w Żelazie. Operator ma potwierdzić dokładne mapowanie epok i trudności, jeśli istniejąca decyzja nie rozstrzyga tych przypadków, i przedstawić otwarte komórki do rozstrzygnięcia zamiast uzupełniać je domyślnie.
+
+Do premii cywilizacyjnej doliczyć osobny bonus człowieka za trudność: +2/+1/0 p.p. na Łatwej/Normalnej/Trudnej. Dotyczy każdego z dwóch ludzkich graczy w hot-seat według właściwej wybranej trudności. Premia działa wyłącznie w nakarmionych miastach. AI dostaje tylko premię cywilizacji i epoki. Nie zmieniać limitów mieszkańców ani zasad ustalania, czy miasto jest nakarmione.
+
+Punkty odniesienia: `gra/data/civs.json`, rozliczenie wzrostu i odczyt tych samych liczb w `gra/src/game/turn-economy.ts` oraz istniejące testy m.in. `population-civ-matrix-wiring-test.cjs` i `population-growth-v85-bonus-test.cjs`. Sprawdzić wszystkie 15 cywilizacji we właściwych epokach i trudnościach, gracza/AI i obu właścicieli hot-seat, miasto nakarmione i nienakarmione, oraz granicę limitu populacji. Porównanie pomiarowe prowadzić przy tym samym wieku miasta, racjach i budynkach. Zachować osobną diagnozę zgłoszenia Egiptu i porównanie przed/po.
