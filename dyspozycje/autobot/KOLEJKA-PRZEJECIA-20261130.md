@@ -1,6 +1,6 @@
 # Kolejka przejęcia AutoBot — 30 listopada 2026
 
-Punkt odniesienia: `origin/main 2f2b1a52b`, ROBOCZA FALA 943. Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
+Punkt odniesienia: `origin/main 380e9de7`, ROBOCZA FALA 944 (`23bb9946`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
 
 ## Przejścia kolejki
 
@@ -14,10 +14,13 @@ Punkt odniesienia: `origin/main 2f2b1a52b`, ROBOCZA FALA 943. Ten plik zbiera pr
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| TREASMSG — rzeczywiste podpowiedzi przy braku złota | Final Control PASS (8), rozpoczęto integrację i publikację ROBOCZEJ | [Wynik Final Control d6447e42](https://github.com/maciejsieracki/The-Game/commit/d6447e42). Przed zamknięciem sprawdzić aktualny main, opublikowane artefakty i odczyt z GitHuba. |
-| SAVEFLAKY — zapis po założeniu stolicy | Final Control PASS-WITH-SCOPE-LIMITS (8), zlecono integrację dowodów i narzędzia testowego | [Kontrola końcowa c3edda8d](https://github.com/maciejsieracki/The-Game/commit/c3edda8d). Integracja wyłącznie testu i dowodów, bez zmiany kodu gry i osobnej publikacji. |
 | SAVEMAT — macierz zapisu i wczytania | Runda 5 Operatora (5). Ostatnia zakończona ocena rundy 4: FAIL (6) | [Próba wczytania UI 88e04ccb](https://github.com/maciejsieracki/The-Game/commit/88e04ccb) zakończyła się przekroczeniem czasu oczekiwania na okno wczytania. Uruchomiono próbę B z bezpośrednim wczytaniem i liczeniem obiektów sceny 3D. [Dowody A2/A3](https://github.com/maciejsieracki/The-Game/commit/75f1c40f): 10/10 zgodności znormalizowanych jednostek i miast, 0/10 zgodności bajtowej. Pozostają test wczytania przez UI i drugi seed. |
 | R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 — drogi przed fortami | Operator przedstawił kandydata (5), rozpoczęto niezależną ocenę (6) | [Kandydat 3a9d5de6](https://github.com/maciejsieracki/The-Game/commit/3a9d5de6). Sprawdzić pierwszeństwo dróg własnych miast i dodatni zysk terytorium dla każdej zaplanowanej fortyfikacji. |
+
+## Zakończone i potwierdzone zdalnym odczytem
+
+- **TREASMSG (11/11)**. Final Control PASS [d6447e42](https://github.com/maciejsieracki/The-Game/commit/d6447e42). Opublikowano w [FALI 944, 23bb9946](https://github.com/maciejsieracki/The-Game/commit/23bb9946) i potwierdzono zdalny odczyt. Bieżący [main 380e9de7](https://github.com/maciejsieracki/The-Game/commit/380e9de7) zawiera wpis potwierdzający publikację.
+- **SAVEFLAKY**. Integracja i odczyt potwierdzone na [main 380e9de7](https://github.com/maciejsieracki/The-Game/commit/380e9de7). [Final Control c3edda8d](https://github.com/maciejsieracki/The-Game/commit/c3edda8d): PASS-WITH-SCOPE-LIMITS dla zapisu zaplecza po założeniu stolicy. Do main trafiły wyłącznie narzędzie testowe, raporty i wyniki, bez zmiany kodu gry ani osobnej publikacji. Test nie potwierdza obsługi ręcznego okna zapisu, późnej rozgrywki ani limitów IndexedDB. Wrócić tylko po odtworzeniu błędu w warunkach zgłoszenia.
 
 ## Oczekujące na kolejny start
 
