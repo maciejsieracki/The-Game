@@ -45986,6 +45986,8 @@ async function boot(): Promise<void> {
                   playerEra: empireEpochForOwner(hOid),
                   // R-WEB-AUTO-FORT-CLAIM-Q1: forty/posterunki z automatu dopiero po wyczerpaniu limitu miast.
                   cityLimitExhausted: isCityLimitExhausted(cities.filter(c => c.ownerId === hOid), _menuCityLimitBase, empireEpochForOwner(hOid)),
+                  // Infrastructure for human owners: planned links before frontier claims; AI keeps its own strategy.
+                  playerInfrastructureRoadsFirst: true,
                   isImprovementAllowedForCiv: (key, civ) => isImprovementAllowedForCiv(key, civ),
                   getFocus: c => ulepszeniaEmpireForOwner((c as City).ownerId).focus,
                   // R-PRACA-JEDEN-PODZIAL-Q1 (runda 2, F1): silnik NIE podaje juz

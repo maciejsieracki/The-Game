@@ -503,6 +503,8 @@ export interface PickAutoImprovementsOpts {
    * Wylicza go wołający (`isCityLimitExhausted`): gracz — main.ts, AI — `planCityImprovements` w ai.ts.
    */
   cityLimitExhausted?: boolean;
+  /** Player-only infrastructure order: finish planned city links before claiming frontier territory with forts. */
+  playerInfrastructureRoadsFirst?: boolean;
   /**
    * R-WEB-AI-TERRITORY-RACE-FORTS-IMPL-Q1 (AI only): ustawia WYŁĄCZNIE `planCityImprovements` (ai.ts) dla AI z
    * wyczerpanym limitem miast. Brak = ścieżka gracza i zachowanie sprzed tematu (próg 1, bez udziału puli).
@@ -941,9 +943,27 @@ function roadPlanHexes(
 /** Cache planow drog: obiekt mapy -> wlasciciel -> {podpis wejscia, plan}. */
 const ROAD_PLAN_CACHE = new WeakMap<GameMap, Map<number, { sig: string; plan: ReadonlySet<string> }>>();
 
+function fortClaimNewHexes(pick: AutoImprovementPick, nodes: readonly TerritoryNode[], map: GameMap): number {
+  const radius = fortKeyRadius(pick.key);
+  let gain = 0;
+  for (const hk of hexKeysWithinRadius(pick.q, pick.r, radius, map)) {
+    const hex = map.hexes[hk];
+    if (!hex || hex.terenBazowy === TerenBazowy.Morze || hex.terenBazowy === TerenBazowy.PlytkieMorze) continue;
+    const [q, r] = hk.split(',').map(Number);
+    if (territoryOwnerAt(q, r, nodes) === null) gain++;
+  }
+  return gain;
+}
+
 function pickAutoImprovementsStaged(opts: PickAutoImprovementsOpts): AutoImprovementPick[] {
+  // The player's explicit Infrastructure profile has a distinct, narrow order: complete the
+  // existing own-city road plan (including a legal road waiting for Work) before considering
+  // the existing frontier-claim selector. Other profiles and AI retain their established paths.
+  const infrastructureCities = opts.playerInfrastructureRoadsFirst
+    ? opts.cities.filter(city => (opts.getFocus?.(city) ?? city.ulepszeniaFocus ?? DEFAULT_ULEPSZENIA_FOCUS) === 'infrastruktura')
+    : [];
   const stagedCities = opts.cities.filter(city => isFoodStageCity(opts, city));
-  if (stagedCities.length === 0 || !opts.territoryNodes) {
+  if ((stagedCities.length === 0 && infrastructureCities.length === 0) || !opts.territoryNodes) {
     return pickAutoImprovementsSinglePass(opts);
   }
   const otherCities = opts.cities.filter(city => !isFoodStageCity(opts, city));
@@ -997,6 +1017,44 @@ function pickAutoImprovementsStaged(opts: PickAutoImprovementsOpts): AutoImprove
     pracaSurplusThreshold: 0,
     surplusReport: undefined,
   });
+
+  if (infrastructureCities.length > 0) {
+    const roadOpts: PickAutoImprovementsOpts = {
+      ...opts,
+      cities: infrastructureCities,
+      priorityOverride: ROAD_KEYS,
+      roadsPass: true,
+      fortClaimPass: false,
+      surplusReport: undefined,
+    };
+    const roads = pickAutoImprovementsSinglePass(roadOpts);
+    if (roads.length > 0) return roads;
+    // A valid city-link segment still owns this stage when its cost exceeds today's pool.
+    if (pickAutoImprovementsSinglePass(unlimitedBudgetProbe(roadOpts)).length > 0) return [];
+    if (opts.cityLimitExhausted !== true) return [];
+    const frontierCandidates = infrastructureCities.flatMap(city => pickAutoImprovementsSinglePass({
+      ...opts,
+      cities: [city],
+      priorityOverride: undefined,
+      roadsPass: false,
+      fortClaimPass: true,
+      surplusReport: undefined,
+    }));
+    // The existing selector still chooses each city's best legal claim. Compare those marginal gains
+    // across the player's Infrastructure cities and return one fortification; the next end turn
+    // recalculates against territory expanded by this pick.
+    const nodes = opts.territoryNodes ?? [];
+    let best: AutoImprovementPick | null = null;
+    let bestGain = 0;
+    for (const pick of frontierCandidates) {
+      const gain = fortClaimNewHexes(pick, nodes, opts.map);
+      if (gain > bestGain || (gain === bestGain && best !== null && (pick.q < best.q || (pick.q === best.q && pick.r < best.r)))) {
+        best = pick;
+        bestGain = gain;
+      }
+    }
+    return best ? [best] : [];
+  }
 
   // KROK 1 (K2/K3): brakujący surowiec — jego ulepszenie NA PRZÓD. K1 („zywnosc”) tu nie wchodzi.
   const deficitKeys = opts.demandDriven === true ? deficitImprovementKeys(opts.resourceDeficitKeys) : [];

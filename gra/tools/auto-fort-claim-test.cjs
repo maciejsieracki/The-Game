@@ -465,6 +465,36 @@ console.log('Q. koszt wg EPOKI WLASCICIELA w sciezkach pickera (playerEra) i AI 
     `AI civEra 3: ten sam fort kosztuje ${COST3} -> w puli ${poolA} NIE stawiany (ai.ts czyta opts.civEra)`);
 }
 
+console.log('R. player Infrastructure builds roads before frontier forts');
+{
+  const infraCities = [
+    { ...CITY, ulepszeniaFocus: 'infrastruktura' },
+    { ...CITY2, ulepszeniaFocus: 'infrastruktura' },
+  ];
+  const map = makeMap({ mountains: [[CQ + 5, CR]] });
+  const placed = new Map();
+  const infra = (extra, pool) => callK2(map, {
+    cities: infraCities,
+    territoryNodes: mkTN2(),
+    focus: 'infrastruktura',
+    placed,
+    pool,
+    extra: { playerInfrastructureRoadsFirst: true, foodImprovementStages: () => false, ...extra },
+  });
+  const first = infra({});
+  const roads = first.filter(p => p.key === 'droga' || p.key === 'droga_brukowana');
+  ok(roads.length > 0 && roads.length === first.length,
+    `roads from the own-city plan are picked before forts (got ${JSON.stringify(first.map(p => p.key))})`);
+  const roadCost = getImprovementMeta('droga', 3).kosztPraca;
+  const lowPool = infra({}, 30 + roadCost - 1);
+  ok(lowPool.length === 0,
+    `a planned road waiting for Work blocks forts (road cost ${roadCost}, got ${JSON.stringify(lowPool.map(p => p.key))})`);
+  for (const p of roads) placed.set(K(p.q, p.r), [p.key]);
+  const afterRoads = infra({});
+  ok(forts(afterRoads).length === 1,
+    `frontier fort is considered after the road plan completes (got ${JSON.stringify(afterRoads.map(p => p.key))})`);
+}
+
 console.log(`\nauto-fort-claim-test: ${passed} passed, ${failed} failed`);
 try { fs.rmSync(temp, { recursive: true, force: true }); } catch (_) { /* ignore */ }
 process.exit(failed === 0 ? 0 : 1);
