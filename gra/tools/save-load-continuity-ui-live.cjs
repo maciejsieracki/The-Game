@@ -79,13 +79,13 @@ const canonFull = (fullJson) => {
 };
 
 async function openPause(page, res) {
-  await page.click('button.b-menu[data-act="menu"]', { timeout: 15000 });
+  await page.click('button.b-menu[data-act="menu"]', { timeout: 30000, noWaitAfter: true });
   res.clicks.push('hud:button.b-menu');
   await page.waitForSelector('[data-act="save"]', { state: 'visible', timeout: 15000 });
 }
 async function closePause(page, res) {
   const r = await page.$('[data-act="resume"]');
-  if (r) { await r.click(); res.clicks.push('pause[data-act=resume]'); }
+  if (r) { await r.click({ noWaitAfter: true }); res.clicks.push('pause[data-act=resume]'); }
 }
 
 function firstDiffs(a, b, max) {
@@ -171,13 +171,13 @@ async function main() {
     log('doszedl do t' + SAVE + ', zapis klikiem');
     // 2. ZAPIS KLIKIEM
     await openPause(page, res);
-    await page.click('[data-act="save"]');
+    await page.click('[data-act="save"]', { noWaitAfter: true });
     res.clicks.push('pause[data-act=save]');
     await page.waitForSelector('#civ-sl-name', { state: 'visible', timeout: 15000 });
     await page.fill('#civ-sl-name', 'UI-SAVEMAT-t' + SAVE);
     res.clicks.push('saveDialog:#civ-sl-name=UI-SAVEMAT');
     const saveBtn = page.locator('.civ-sl button', { hasText: 'Zapisz' }).first();
-    await saveBtn.click();
+    await saveBtn.click({ noWaitAfter: true });
     res.clicks.push('saveDialog:Zapisz');
     await wait(4000);
     const hasDialogLeft = await page.$('#civ-sl-name');
@@ -194,16 +194,16 @@ async function main() {
     await openPause(page, res);
     const loadEnabled = await page.$eval('[data-act="load"]', (b) => !b.disabled);
     res.loadEnabled = loadEnabled;
-    await page.click('[data-act="load"]');
+    await page.click('[data-act="load"]', { noWaitAfter: true });
     res.clicks.push('pause[data-act=load]');
     await page.waitForSelector('.civ-sl-row', { state: 'visible', timeout: 20000 });
     const rowLabel = await page.$$eval('.civ-sl-row', (rs) => rs.map((r) => (r.textContent || '').trim().slice(0, 80)));
     res.loadRows = rowLabel;
     const row = page.locator('.civ-sl-row', { hasText: 'UI-SAVEMAT-t' + SAVE }).first();
     if ((await row.count()) === 0) throw new Error('brak wiersza UI-SAVEMAT w dialogu wczytania: ' + rowLabel.join(' | '));
-    await row.click();
+    await row.click({ noWaitAfter: true });
     res.clicks.push('loadDialog:row=UI-SAVEMAT');
-    await page.locator('.civ-sl button', { hasText: 'Wczytaj' }).first().click();
+    await page.locator('.civ-sl button', { hasText: 'Wczytaj' }).first().click({ noWaitAfter: true });
     res.clicks.push('loadDialog:Wczytaj');
     // czekamy az wczytanie sie zakonczy: tura wraca do SAVE i brak trwajacej tury
     await page.waitForFunction((sv) => {

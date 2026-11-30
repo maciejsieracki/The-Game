@@ -1,0 +1,6 @@
+23:34:34 ui 4242 start gry gotowy
+23:37:23 ui 4242 doszedl do t3, zapis klikiem
+23:42:56 ui 4242 dirty gotowe t6, wczytanie klikiem
+FATAL TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('.civ-sl-row') to be visible[22m
