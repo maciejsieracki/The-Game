@@ -1,0 +1,13 @@
+19:51:08 max 4242 A (dojscie) tura 2 152618ms
+19:53:38 max 4242 A (dojscie) tura 3 147985ms
+19:55:20 max 4242 A tura 4 endTurn 89826ms dump 8307ms
+19:57:19 max 4242 A tura 5 endTurn 114801ms dump 3657ms
+19:58:42 max 4242 A tura 6 endTurn 80531ms dump 2644ms
+20:00:01 max 4242 A tura 7 endTurn 75561ms dump 2651ms
+20:00:52 max 4242 A tura 8 endTurn 49294ms dump 2290ms
+20:01:28 max 4242 A tura 9 endTurn 32027ms dump 3401ms
+20:02:03 max 4242 A tura 10 endTurn 34178ms dump 1309ms
+20:02:35 max 4242 A tura 11 endTurn 29719ms dump 2218ms
+20:03:07 max 4242 A tura 12 endTurn 29610ms dump 2263ms
+20:03:40 max 4242 A tura 13 endTurn 29638ms dump 2313ms
+20:03:40 max 4242 A zapis po t3 snapBytes=2269008 zrzuty t4,5,6,7,8,9,10,11,12,13

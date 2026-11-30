@@ -1,0 +1,26 @@
+{
+ "dist": "/tmp/savemat-r5-dist",
+ "cfg": "max",
+ "seed": 4242,
+ "saves": [
+  3
+ ],
+ "k": 10,
+ "restore": "pause",
+ "expect": "equal",
+ "mode": "A",
+ "pageErrors": [],
+ "segments": [],
+ "normPP": "raw",
+ "cfgUsed": {
+  "barbariansLevel": "trudny",
+  "difficulty": "Trudny",
+  "rivals": "9",
+  "civTypesCount": 14
+ },
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)"
+ ],
+ "done": true
+}

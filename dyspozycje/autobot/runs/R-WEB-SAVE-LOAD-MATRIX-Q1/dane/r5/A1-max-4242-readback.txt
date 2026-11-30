@@ -1,0 +1,7 @@
+baseBuildCommit=e06f7140
+cfg={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14}
+seed=4242; save=3; postSaveTurns=4,5,6,7,8,9,10,11,12,13 (10)
+pageErrors=0; consoleErrors=2
+stateBytes=3501815
+
+Stored A dumps are canonFull units/cities with --norm-pp raw (podzialPracy retained, stackGroupId/default normalization still applies); raw full snapshots not yet captured in A1.

@@ -1,0 +1,5 @@
+baseBuildCommit=e06f7140
+cfg={"barbariansLevel":"trudny","difficulty":"Trudny","rivals":"9","civTypesCount":14}
+seed=4242; save=3; mode=A; postSaveTurns=t4..t13 (10)
+pageErrors=0; consoleErrors=2 (missing favicon 404s)
+rawFullDumps=10; rawSnapshots=10; normPP=raw
