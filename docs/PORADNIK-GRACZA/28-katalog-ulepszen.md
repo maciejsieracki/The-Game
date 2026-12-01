@@ -15,7 +15,7 @@ Ulepszenia stawiasz z lewego panelu mapy (**Budowa**) na heksach w **swoim** ter
 | Kamieniołom | Kamień | 22 | +1 praca, +1 kamień | Wzgórza, Góry (kamień) | Murarstwo | [Kamieniołom](../encyklopedia/ulepszenia/kamieniolom.md) |
 | Kopalnia | Kamień | 25 | +2 praca | Wzgórza, Góry, złoże Rudy | Murarstwo | [Kopalnia](../encyklopedia/ulepszenia/kopalnia.md) |
 | Lama | Kamień | 20 | +1 żywność, +3 praca | Łąka, Równina, Wzgórza | Oswojenie zwierząt | [Lama](../encyklopedia/ulepszenia/lama.md) |
-| Obóz łowiecki | Kamień | 18 | +1 żywność, +1 podatek | Las / dzika zwierzyna | Łowiectwo | [Obóz łowiecki](../encyklopedia/ulepszenia/oboz_lowiecki.md) |
+| Obóz łowiecki | Kamień | 5 | +1 żywność, +1 podatek | Las (dowolny teren bazowy) | Łowiectwo | [Obóz łowiecki](../encyklopedia/ulepszenia/oboz_lowiecki.md) |
 | Owce | Kamień | 20 | +1 żywność, +2 praca | Wzgórza | Oswojenie zwierząt | [Owce](../encyklopedia/ulepszenia/owce.md) |
 | Tartak | Kamień | 25 | +3 praca | Ląd w terytorium (łąka, lasy, wzgórza…) | Obróbka drewna | [Tartak](../encyklopedia/ulepszenia/tartak.md) |
 | Wycinka | Kamień | 0 (wycinka) | — | Las | — | [Wycinka](../encyklopedia/ulepszenia/wyrab.md) |
@@ -79,7 +79,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 
 ### Obóz łowiecki
 
-**Obóz łowiecki** (epoka **Kamień**) kosztuje **18** pracy i wymaga technologii **Łowiectwo**. Daje: **+1 żywność, +1 podatek**.
+**Obóz łowiecki** (epoka **Kamień**) kosztuje **5** pracy (**10** w Brązie, **20** w Żelazie) i wymaga technologii **Łowiectwo** oraz ukończonego Tartaku na tym samym własnym heksie z nakładką Las. Działa na lesie niezależnie od terenu bazowego. Daje: **+1 żywność, +1 podatek**.
 Dozwolony teren: Las / dzika zwierzyna.
 **Warunek:** dzika zwierzyna
 

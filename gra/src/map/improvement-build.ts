@@ -1254,6 +1254,9 @@ function createQualifier(state: ImprovementBuildState, opts: ImprovementQualifie
       // „nie chcemy marnować pola na obóz łowiecki […] stawiamy obozy tylko tam, gdzie już są
       // tartaki". Tartak na polu lasu BEZ obozu zostaje bez zmian budowalny (ten warunek
       // dotyczy wyłącznie `oboz_lowiecki`, nigdy `tartak`).
+      // R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1: nie dodawać tu whitelisty terenu
+      // bazowego — ręczna budowa dopuszcza obóz na każdej nakładce Las niezależnie od podłoża;
+      // globalne bramki własności, istniejących warstw i Tartaku pozostają aktywne.
       case 'oboz_lowiecki':
         terrainOk = inPlayerTerritory(q, r) && nakladka === Nakladka.Las
           && existing.includes('tartak');
