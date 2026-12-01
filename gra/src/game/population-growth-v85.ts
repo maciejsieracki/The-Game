@@ -21,6 +21,7 @@ import { refreshManpowerAfterPopChange, civManpowerMults, civManpowerMatrixMults
 import { R_STAWKI_KOSZT_MULT } from './r-stawki-strojenie';
 import { citizenConsumptionEraMultiplier } from './citizen-consumption-era';
 import type { GameDifficulty } from './difficulty-cost';
+import { applyPopulationGrowthPace, WZROST_LUDNOSCI_PACE, type WzrostLudnosciPace } from './population-growth-tempo';
 import growthBonusParams from '../../data/population-growth-civ-bonuses.json';
 
 /** Poziom suwaka Wyżywienie: 0 … 6 co 0,5 (koszt żywności na mieszkańca = ta wartość). */
@@ -244,6 +245,10 @@ export function computeCityRationCost(
 
 export interface GrowthPercentBreakdown {
   total: number;
+  /** Selected global population-growth pace and its change to the final positive rate. */
+  paceMultiplier?: number;
+  paceDelta?: number;
+  paceBaseTotal?: number;
   racje: number;
   maleMiasto: number;
   spichlerz: number;
@@ -469,6 +474,8 @@ export interface PostCentralGrowthOpts {
   ownerEraByOwner?: ReadonlyMap<number, number>;
   /** Trudność bieżącej rozgrywki dla skali wkładu macierzy cywilizacyjnej. */
   difficulty?: GameDifficulty;
+  /** Active game pace, shared by human players and AI on every difficulty. */
+  growthPace?: WzrostLudnosciPace;
   /** Human seats; all other owners receive only their civilization/era value. */
   humanOwnerIds?: readonly number[];
   /** Test fixture hook; production resolves values from ownerCivByOwnerId. */
@@ -524,6 +531,7 @@ export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): v
     ownerCivByOwnerId, spichlerzByCity, happinessByCityId, builtByCity,
     ownerEraByOwner, difficulty = 'normal', humanOwnerIds = [0], populationMatrixByOwnerId,
     civBonusyByOwner, manpowerMaxMultByOwnerId, orderGrowthMultByCity, citizenGrowthPctByCityId,
+    growthPace = 'wysoki',
     onCityPopulationChanged, excludeHexKeysByCity,
   } = opts;
 
@@ -569,13 +577,21 @@ export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): v
         populationMatrix,
       });
       const rawOrderGrowthMult = orderGrowthMultByCity?.get(city.id) ?? 1;
-      const adjustedGrowthPercent = growthPercentWithOrderMultiplier(
+      const orderAdjustedGrowthPercent = growthPercentWithOrderMultiplier(
         baseBreakdown.total,
         rawOrderGrowthMult,
       );
-      const breakdown = adjustedGrowthPercent === baseBreakdown.total
+      const paceMultiplier = WZROST_LUDNOSCI_PACE[growthPace];
+      const adjustedGrowthPercent = applyPopulationGrowthPace(orderAdjustedGrowthPercent, growthPace);
+      const breakdown = adjustedGrowthPercent === baseBreakdown.total && paceMultiplier === 1
         ? baseBreakdown
-        : { ...baseBreakdown, total: adjustedGrowthPercent };
+        : {
+          ...baseBreakdown,
+          total: adjustedGrowthPercent,
+          paceMultiplier,
+          paceDelta: adjustedGrowthPercent - orderAdjustedGrowthPercent,
+          paceBaseTotal: orderAdjustedGrowthPercent,
+        };
       row.wzrostProcent = breakdown.total;
       row.breakdown = breakdown;
       row.nakarmione = fed;

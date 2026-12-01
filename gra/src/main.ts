@@ -45919,6 +45919,7 @@ async function boot(): Promise<void> {
                 rationParams: efParamsGrowth.rationParams,
                 difficulty: _menuDifficulty,
                 humanOwnerIds: humanSeats.humanOwnerIds,
+                growthPace: player.wzrostLudnosciPace ?? 'wysoki',
                 ownerCivByOwnerId: ownerCivMap,
                 orderGrowthMultByCity: growthMultMap,
                 manpowerMaxMultByOwnerId,

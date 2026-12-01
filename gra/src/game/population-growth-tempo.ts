@@ -1,41 +1,42 @@
 /**
- * population-growth-tempo.ts
- * Globalny mnoznik progu wzrostu ludnosci (zywnosc w buforze na +1 mieszkanca).
- *
- * Uzywanie:
- *   Gracz wybiera Wzrost ludnosci (Wysoki/Normalny/Wolny) w zaawansowanych opcjach kreatora.
- *   Wartosc zapisuje sie w stanie gry (player.wzrostLudnosciPace).
- *   economy.ts / turn-economy.ts wywoluja applyGrowthThresholdPace() na progu 20 + N × wsp.
- *   NIE dotyka cap Akweduktu (parametr akwedukt_max_ludnosci, 20) — tylko koszt wzrostu w buforze zywnosci.
- *
- * Maciej 2026-07-07: bazowy prog (Wysoki) = x1; Normalny x2; Wolny x4.
- * Dotyczy wszystkich graczy rowno (globalne tempo rozgrywki).
- *
- * Przyklad (pop 3 → 4, normal difficulty, wsp=16):
- *   bazowy prog = 20 + 3×16 = 68
- *   applyGrowthThresholdPace(68, 'wysoki')    // => 68
- *   applyGrowthThresholdPace(68, 'normalny')   // => 136
- *   applyGrowthThresholdPace(68, 'wolny')      // => 272
+ * Globalny mnoznik dodatniego przyrostu ludnosci wybrany w kreatorze.
+ * Tempo stosuje sie po dotychczasowych modyfikatorach, tuz przed dodaniem do
+ * ulamkowego bufora. Nie zmienia glodu, progow wyzywienia ani limitow populacji.
  */
 
 export const WZROST_LUDNOSCI_PACE = {
+  wolny: 0.5,
+  normalny: 1.0,
+  wysoki: 1.5,
+} as const;
+
+export type WzrostLudnosciPace = keyof typeof WZROST_LUDNOSCI_PACE;
+
+/** Old threshold semantics are kept for non-active legacy consumers. */
+export const LEGACY_WZROST_LUDNOSCI_THRESHOLD_PACE = {
   wysoki: 1.0,
   normalny: 2.0,
   wolny: 4.0,
 } as const;
 
-export type WzrostLudnosciPace = keyof typeof WZROST_LUDNOSCI_PACE;
-
-/**
- * Zwraca prog bufora wzrostu po zastosowaniu tempa z kreatora.
- *
- * @param bazowyProg  20 + N × progWzrostuWspolczynnik (bez mnoznika tempa).
- * @param pace        Klucz WzrostLudnosciPace lub mnoznik liczbowy.
- */
+/** Legacy helper: keep the original food-threshold behavior for old callers. */
 export function applyGrowthThresholdPace(
-  bazowyProg: number,
+  baseThreshold: number,
   pace: WzrostLudnosciPace | number,
 ): number {
-  const mnoznik = typeof pace === 'number' ? pace : WZROST_LUDNOSCI_PACE[pace];
-  return Math.max(1, Math.round(bazowyProg * mnoznik));
+  const multiplier = typeof pace === 'number'
+    ? pace
+    : LEGACY_WZROST_LUDNOSCI_THRESHOLD_PACE[pace];
+  return Math.max(1, Math.round(baseThreshold * multiplier));
+}
+
+/** Skaluje wyłącznie dodatni przyrost po wszystkich wcześniejszych modyfikatorach. */
+export function applyPopulationGrowthPace(
+  growthPercent: number,
+  pace: WzrostLudnosciPace | number,
+): number {
+  const multiplier = typeof pace === 'number' ? pace : WZROST_LUDNOSCI_PACE[pace];
+  if (!Number.isFinite(growthPercent) || growthPercent <= 0) return growthPercent;
+  const safeMultiplier = Number.isFinite(multiplier) ? Math.max(0, multiplier) : 1;
+  return growthPercent * safeMultiplier;
 }

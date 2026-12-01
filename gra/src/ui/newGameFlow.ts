@@ -1938,7 +1938,7 @@ function advancedSettingRows(): AdvSettingRow[] {
     {
       key: 'wzrostLudnosciPace',
       lbl: 'Wzrost ludności',
-      hint: 'Mnożnik progu 🍞 na +1 mieszkańca — bazowy = Wysoki (×1).',
+      hint: 'Mnożnik dodatniego przyrostu po wyżywieniu i premiach: Wolny ×0,50, Normalny ×1,00, Wysoki ×1,50. Dotyczy gracza i AI; głód i limity ludności pozostają bez zmian.',
       opts: ['Wysoki', 'Normalny', 'Wolny'],
       getIdx: () => {
         if (advOpts.wzrostLudnosciPace === 'normalny') return 1;
@@ -2370,10 +2370,10 @@ function renderGenStep(host: HTMLElement): void {
         ? 'Wysoki (×4)'
         : 'Niski (×1)';
     const growthPaceLabel = p.advanced.wzrostLudnosciPace === 'normalny'
-      ? 'Normalny (×2 próg)'
+      ? 'Normalny (×1,00 przyrost)'
       : p.advanced.wzrostLudnosciPace === 'wolny'
-        ? 'Wolny (×4 próg)'
-        : 'Wysoki (×1 próg)';
+        ? 'Wolny (×0,50 przyrost)'
+        : 'Wysoki (×1,50 przyrost)';
     const ruchSwiataLabel = p.advanced.ruchSwiataPace === 'normalny'
       ? 'Normalny (×3)'
       : p.advanced.ruchSwiataPace === 'dlugi'

@@ -162,6 +162,7 @@ import {
   type GrowthPercentBreakdown,
   type PoziomRacji,
 } from '../game/population-growth-v85';
+import { applyPopulationGrowthPace, WZROST_LUDNOSCI_PACE } from '../game/population-growth-tempo';
 import {
   cityHasSpichlerzBuilding,
   filterRuntimeActiveBuiltIds,
@@ -1457,7 +1458,7 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
     // return paths, so `resolveCitizenResourceCoverage(...)` here never actually ran; `!` because
     // the field is optional only in the `OrderState` TYPE (back-compat), not in practice here.
     const citizenUpkeep = ordState.citizenUpkeep!;
-    const growthBreakdown = computeGrowthPercentV85({
+    const rawGrowthBreakdown = computeGrowthPercentV85({
       population: city.population,
       poziomRacji,
       zdrowie,
@@ -1471,6 +1472,16 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
       rationParams,
       citizenResourceGrowthPct: citizenUpkeep.growthPctDelta,
     });
+    const growthPace = cfg.getWzrostLudnosciPace?.() ?? 'wysoki';
+    const growthPaceMultiplier = WZROST_LUDNOSCI_PACE[growthPace];
+    const pacedGrowthTotal = applyPopulationGrowthPace(rawGrowthBreakdown.total, growthPace);
+    const growthBreakdown = {
+      ...rawGrowthBreakdown,
+      total: pacedGrowthTotal,
+      paceMultiplier: growthPaceMultiplier,
+      paceDelta: pacedGrowthTotal - rawGrowthBreakdown.total,
+      paceBaseTotal: rawGrowthBreakdown.total,
+    };
     // B3 (R-SPICHLERZ-CAP-LUDNOSCI-ETAP runda 2): "bez Akweduktu" musi liczyć AKTUALNY
     // cap uwzględniający Spichlerz tego miasta (5 albo 8) — NIE sztywny param 5, bo dla
     // miasta z Akweduktem I Spichlerzem to dawało fałszywe "bez niego max 5" (realnie 8).
@@ -1658,8 +1669,10 @@ function clampedGrowthBreakdown(view: CityView, maxSafe?: number): GrowthPercent
   const effectiveLevel = Math.min(view.poziomRacji, maxSafe);
   if (effectiveLevel >= view.poziomRacji) return bd;
   const racje = rationGrowthPercent(effectiveLevel);
-  const total = bd.total - bd.racje + racje;
-  return { ...bd, racje, total };
+  const paceBaseTotal = (bd.paceBaseTotal ?? bd.total) - bd.racje + racje;
+  const paceMultiplier = bd.paceMultiplier ?? 1;
+  const total = applyPopulationGrowthPace(paceBaseTotal, paceMultiplier);
+  return { ...bd, racje, total, paceBaseTotal, paceDelta: total - paceBaseTotal };
 }
 
 function wyzwienieSummaryLabel(level: PoziomRacji, params: ReturnType<typeof buildRationParams>, ownerEra = 1): string {
@@ -5719,6 +5732,7 @@ function renderMagazyn(mount: HTMLElement, city: City, view: CityView | null): v
   growBlock.innerHTML =
     `<div class="growth-bd-hd">WZROST ludności</div>` +
     `<div class="growth-bd-total">Łącznie ${fed ? wzrostProcentUi : 0}%${fed ? '' : ' <span class="muted">(brak — głód)</span>'}</div>` +
+    `<div class="growth-bd-row muted"><span>Tempo ×${formatLiczbaPl(bd.paceMultiplier ?? 1)}</span><span>wpływ ${signedPl(bd.paceDelta ?? 0)}%</span></div>` +
     growthBreakdownRow('Wyżywienie', bd.racje, true) +
     growthBreakdownRow('Małe miasto', bd.maleMiasto) +
     growthBreakdownRow('Spichlerz', bd.spichlerz) +
