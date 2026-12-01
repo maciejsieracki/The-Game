@@ -1,0 +1,210 @@
+{
+  "task": 241,
+  "bundle": "FALA947",
+  "sha256": "98c23918d14ab05b4eb5c3da903ef7c0a124a2817b76955e9b07f837e11c9d1e",
+  "steps": [
+    "FALA947 loaded",
+    "Map ready",
+    {
+      "step": "First city founded",
+      "hookResult": true,
+      "awaitingFirstCity": false
+    },
+    {
+      "step": "welcome popup buttons",
+      "buttons": [
+        {
+          "text": "AUDIENCJA",
+          "aria": null
+        },
+        {
+          "text": "ZAMKNIJ",
+          "aria": null
+        }
+      ]
+    },
+    {
+      "step": "dismiss welcome",
+      "n": 1,
+      "label": "Odkryłeś nową cywilizację: Rzymianie"
+    },
+    {
+      "step": "dismiss welcome",
+      "n": 2,
+      "label": "Odkryłeś nową cywilizację: Rzymianie"
+    },
+    {
+      "step": "Pause menu opened by MENU",
+      "buttons": [
+        {
+          "text": "CIVPEDIA",
+          "act": "wiki",
+          "disabled": false,
+          "title": "Civpedia — poradnik i encyklopedia"
+        },
+        {
+          "text": "MENU",
+          "act": "menu",
+          "disabled": false,
+          "title": "Menu główne"
+        },
+        {
+          "text": "−",
+          "act": "zoom-out",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "+",
+          "act": "zoom-in",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "⛶",
+          "act": "fullscreen",
+          "disabled": false,
+          "title": "Pełny ekran"
+        },
+        {
+          "text": "Dyplomacja\n0",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Ważne\n0",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Inne\n0",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "OTWÓRZ →",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Pokaż →",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "WYKONAJ\n1",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "ZAKOŃCZ TURĘ",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Wróć do gry",
+          "act": "resume",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Zapisz grę",
+          "act": "save",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Wczytaj grę",
+          "act": "load",
+          "disabled": true,
+          "title": "Brak zapisu"
+        },
+        {
+          "text": "Rozpocznij nową grę",
+          "act": "new",
+          "disabled": false,
+          "title": ""
+        },
+        {
+          "text": "Przejdź do menu głównego",
+          "act": "main",
+          "disabled": false,
+          "title": ""
+        }
+      ]
+    },
+    {
+      "step": "Save via production menu",
+      "dialogs": [
+        {
+          "aria": "Civpedia",
+          "text": ""
+        },
+        {
+          "aria": "Menu gry",
+          "text": "Menu gry\n\nGra jest wstrzymana. Wybierz akcję lub wróć do rozgrywki.\n\nMuzyka\nOdgłosy natury\nOdgłosy jednostek\nAutozapis co N tur\nRotacja: 10 ostatnich autozapisów wstecz (autosave-1…10).\nWróć do gry\nZapisz grę\nWczytaj grę\nRozpocznij nową grę\nPrzejdź do menu głównego"
+        },
+        {
+          "aria": "Zapisz grę",
+          "text": "Zapisz grę\n\nPodaj nazwę sejwu. Każda nowa nazwa tworzy osobny zapis — inne gry się nie nadpisują. Ta sama nazwa co istniejący sejw = nadpisanie wyłącznie tego slotu (potwierdzenie).\n\nNAZWA ZAPISU\nAnuluj\nZapisz"
+        }
+      ],
+      "toast": "Gra zapisana: «Q241 po stolicy» (tura 1)",
+      "localStorageKeys": [
+        "civ-last-perf-filename",
+        "thegame.save._lastPlayed",
+        "civ-last-perf-report"
+      ]
+    },
+    {
+      "step": "Load dialog lists slots",
+      "rows": [
+        "Q241 po stolicy\nTura 1 · 1.12.2026, 16:06 · ostatnio grane\nMaly · Kontynenty · rzymianie · 12 jednostek / 9 miast · seed 4242\n✕"
+      ]
+    },
+    {
+      "step": "Selected target row",
+      "buttons": [
+        {
+          "text": "✕",
+          "disabled": false
+        },
+        {
+          "text": "Anuluj",
+          "disabled": false
+        },
+        {
+          "text": "Wczytaj",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "step": "Loaded through production menu",
+      "awaitingFirstCity": false,
+      "dialogs": [
+        "Civpedia"
+      ],
+      "cityText": [
+        "Rzym"
+      ],
+      "toast": "Wczytano: «Q241 po stolicy» (tura 1)Maly · Kontynenty · rzymianie · 12 jednostek / 9 miast · seed 4242",
+      "rowsNow": [
+        {
+          "name": "thegame-fsa",
+          "version": 1
+        },
+        {
+          "name": "thegame-saves",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "http404": [
+    "http://127.0.0.1:4173/audio-pack-1.js",
+    "http://127.0.0.1:4173/audio-pack-2.js",
+    "http://127.0.0.1:4173/audio-pack-3.js"
+  ]
+}
