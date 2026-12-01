@@ -343,6 +343,14 @@ export interface SaveGame {
   tura: number;
 
   /**
+   * R-WEB-POPULATION-GROWTH-PACE-V85-Q1: explicit V85 pace for new games.
+   * Missing means a pre-V85 save, whose old pace choices were informational only
+   * and whose actual growth rate was 100%; restore migrates it to `normalny`.
+   * Optional so existing v3 saves remain loadable without a format-version bump.
+   */
+  wzrostLudnosciPaceV85?: WzrostLudnosciPace;
+
+  /**
    * Map generation seed.  Optional only for forward flexibility; in practice
    * it should always be present so the map can be regenerated on load.
    */
@@ -734,6 +742,11 @@ export function deserializeGame(json: string): SaveGame {
   const save: SaveGame = {
     wersja: ver,
     tura: typeof obj.tura === 'number' ? obj.tura : 1,
+    wzrostLudnosciPaceV85: obj2.wzrostLudnosciPaceV85 === 'wolny'
+      || obj2.wzrostLudnosciPaceV85 === 'normalny'
+      || obj2.wzrostLudnosciPaceV85 === 'wysoki'
+      ? obj2.wzrostLudnosciPaceV85
+      : undefined,
     seed: typeof obj.seed === 'number' ? obj.seed : undefined,
     units: Array.isArray(obj.units) ? (obj.units as RuntimeUnit[]) : [],
     cities: Array.isArray(obj.cities) ? (obj.cities as City[]) : [],

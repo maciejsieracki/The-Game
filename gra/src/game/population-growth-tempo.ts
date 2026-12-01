@@ -12,6 +12,13 @@ export const WZROST_LUDNOSCI_PACE = {
 
 export type WzrostLudnosciPace = keyof typeof WZROST_LUDNOSCI_PACE;
 
+/** Old saves lack the V85 marker and used the unchanged 100% growth rate. */
+export function resolvePopulationGrowthPaceFromSave(value: unknown): WzrostLudnosciPace {
+  return value === 'wolny' || value === 'normalny' || value === 'wysoki'
+    ? value
+    : 'normalny';
+}
+
 /** Old threshold semantics are kept for non-active legacy consumers. */
 export const LEGACY_WZROST_LUDNOSCI_THRESHOLD_PACE = {
   wysoki: 1.0,
