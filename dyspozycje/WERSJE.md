@@ -1,3 +1,10 @@
+## ROBOCZA 94df9eeb -- 2026-12-01 -- FALA 946: Wzrost ludności i formularz w Spichlerzu (testowa)
+
+- Wzrost ludności: premie cywilizacji według epoki oraz osobna premia gracza za trudność.
+- Zamiana żywności na podatek jest w Spichlerzu imperium. Zamiana Pracy pozostaje w panelu Praca.
+- Final Control PASS-WITH-NOTES: wzrost 3c77a748, Spichlerz 0b668870. Po integracji TypeScript i testy 66/66, 71/71, 20/20, 7/7, 122/122, 489/489 i 75/75. Vite PASS, trzy pakiety audio identyczne z FALĄ 945.
+- Interfejs na żywo nie był sprawdzany. Warianty playtestowe w START zachowują dotychczasową konfigurację.
+
 ## ROBOCZA 23cb725a -- 2026-12-01 -- FALA 945: Drogi przed fortami w Infrastrukturze (testowa)
 
 - FALA 945 — Infrastruktura najpierw łączy miasta drogami. Następnie wybiera pojedyncze forty lub posterunki dające największy przyrost terytorium.

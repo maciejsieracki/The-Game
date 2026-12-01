@@ -1,39 +1,40 @@
 {
-  "releaseState": "ROBOCZA FALA 945 — Final Control PASS",
+  "releaseState": "ROBOCZA FALA 946 — Final Control PASS-WITH-NOTES",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "23cb725a8557965f283f83882be5695a",
-  "bundleSha256": "61856885122bd5cadb5c02bdc1bc9e28ba4047685f6f08888140b1262e0da5f6",
-  "bundleBytes": 15054034,
+  "bundleMd5": "94df9eeb55ee02b0d150ac70d5b3921c",
+  "bundleSha256": "244a5f5b661e471e842d1dab22eb4b4f6a26a256bab56e830e0439d2bcd161d5",
+  "bundleBytes": 15055498,
   "sourceSnapshot": {
-    "source": "ffe12981fc5ebdb84d48427301a9dc220f177c5a",
+    "source": "f768a4f2aacd62ccae2c51c6e0b527e34a65d165",
     "build": "Vite 5.4.21 direct, ROBOCZA stamp"
   },
   "scope": [
-    "FALA 945 — Infrastruktura najpierw łączy miasta drogami. Następnie wybiera pojedyncze forty lub posterunki dające największy przyrost terytorium."
+    "Wzrost ludności: premie cywilizacji według epoki oraz osobna premia gracza za trudność.",
+    "Zamiana żywności na podatek jest w Spichlerzu imperium. Zamiana Pracy pozostaje w panelu Praca."
   ],
   "verification": [
-    "Final Control PASS c813ef5ad; po integracji TypeScript PASS, forty 72/72, zgodność budowy 17/17, połączenia miast 57/57, spójność dróg 99/99, dojście do miast 24/24."
+    "Final Control PASS-WITH-NOTES: wzrost 3c77a748, Spichlerz 0b668870. Po integracji TypeScript i testy 66/66, 71/71, 20/20, 7/7, 122/122, 489/489 i 75/75. Vite PASS, trzy pakiety audio identyczne z FALĄ 945."
   ],
   "limits": [
-    "Nie sprawdzano zachowania interfejsu na żywo. Warianty playtestowe wymienione wcześniej w START zachowują dotychczasową konfigurację."
+    "Interfejs na żywo nie był sprawdzany. Warianty playtestowe w START zachowują dotychczasową konfigurację."
   ],
-  "finalControl": "R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 FC PASS c813ef5ad",
+  "finalControl": "R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 3c77a748; R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 0b668870",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-01T04:26:01",
+  "hubGeneratedAt": "2026-12-01T10:41:25",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "23cb725a8557965f283f83882be5695a",
-      "sizeBytes": 15054034
+      "md5": "94df9eeb55ee02b0d150ac70d5b3921c",
+      "sizeBytes": 15055498
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "23cb725a8557965f283f83882be5695a",
-      "sizeBytes": 15054034
+      "md5": "94df9eeb55ee02b0d150ac70d5b3921c",
+      "sizeBytes": 15055498
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -92,18 +93,18 @@
       "sizeBytes": 15052767
     }
   ],
-  "md5": "23cb725a8557965f283f83882be5695a",
-  "sizeBytes": 15054034,
+  "md5": "94df9eeb55ee02b0d150ac70d5b3921c",
+  "sizeBytes": 15055498,
   "publisher": "Codex AutoBot",
-  "source": "ffe12981fc5ebdb84d48427301a9dc220f177c5a",
+  "source": "f768a4f2aacd62ccae2c51c6e0b527e34a65d165",
   "immediatePreviousRelease": {
-    "wave": 944,
-    "md5": "b2fef6fb218806e6462ff6770cceb530",
-    "publicationCommit": "23bb994603c039ee115e8637c14e92e85137a7a8"
+    "wave": 945,
+    "md5": "23cb725a8557965f283f83882be5695a",
+    "publicationCommit": "80d466161ac85e880083711bdd8d7062397759a8"
   },
   "rollbackPlan": {
     "method": "Restore the previous ROBOCZA artifacts or revert the publication commit.",
-    "previousPublicationCommit": "23bb994603c039ee115e8637c14e92e85137a7a8"
+    "previousPublicationCommit": "80d466161ac85e880083711bdd8d7062397759a8"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
