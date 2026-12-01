@@ -1,39 +1,39 @@
 {
-  "releaseState": "ROBOCZA FALA 944; niezależny Final Control PASS",
+  "releaseState": "ROBOCZA FALA 945 — Final Control PASS",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "b2fef6fb218806e6462ff6770cceb530",
-  "bundleSha256": "fc2a0fdb5a715488902ab486121b0646f7988d080f5fe5ccbe8d5abb8dea3586",
-  "bundleBytes": 15052767,
+  "bundleMd5": "23cb725a8557965f283f83882be5695a",
+  "bundleSha256": "61856885122bd5cadb5c02bdc1bc9e28ba4047685f6f08888140b1262e0da5f6",
+  "bundleBytes": 15054034,
   "sourceSnapshot": {
-    "source": "165dcbe44d65c5054f43374cdba147a5c1bf18af",
-    "build": "Vite 5.4.21 direct; ROBOCZA stamp"
+    "source": "ffe12981fc5ebdb84d48427301a9dc220f177c5a",
+    "build": "Vite 5.4.21 direct, ROBOCZA stamp"
   },
   "scope": [
-    "FALA 944: lista podpowiedzi „Pomogą” uwzględnia tylko zasoby rzeczywiście blokujące zakończenie tury."
+    "FALA 945 — Infrastruktura najpierw łączy miasta drogami. Następnie wybiera pojedyncze forty lub posterunki dające największy przyrost terytorium."
   ],
   "verification": [
-    "Final Control PASS d6447e42 dla 1910dd71. Po integracji tsc PASS, dźwignie 36/0, bramka żywności 33/0, prognoza 49/0, AI 8/0, Vite 1088 modułów."
+    "Final Control PASS c813ef5ad; po integracji TypeScript PASS, forty 72/72, zgodność budowy 17/17, połączenia miast 57/57, spójność dróg 99/99, dojście do miast 24/24."
   ],
   "limits": [
-    "Interfejs podpowiedzi Skarbca na żywo nie był sprawdzany. SAVEFLAKY to osobny wynik testowy: 10/10 zapisy silnika po stolicy z odczytem IndexedDB. Dawny wynik 2/7, ręczny dialog zapisu i zachowanie przy limicie pamięci pozostają niepotwierdzone."
+    "Nie sprawdzano zachowania interfejsu na żywo. Warianty playtestowe wymienione wcześniej w START zachowują dotychczasową konfigurację."
   ],
-  "finalControl": "R-WEB-STARVATION-IMPL-Q44A: TREASMSG FC PASS d6447e42",
+  "finalControl": "R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 FC PASS c813ef5ad",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-11-30T23:56:48",
+  "hubGeneratedAt": "2026-12-01T04:26:01",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "23cb725a8557965f283f83882be5695a",
+      "sizeBytes": 15054034
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "23cb725a8557965f283f83882be5695a",
+      "sizeBytes": 15054034
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -92,18 +92,18 @@
       "sizeBytes": 15052767
     }
   ],
-  "md5": "b2fef6fb218806e6462ff6770cceb530",
-  "sizeBytes": 15052767,
+  "md5": "23cb725a8557965f283f83882be5695a",
+  "sizeBytes": 15054034,
   "publisher": "Codex AutoBot",
-  "source": "165dcbe44d65c5054f43374cdba147a5c1bf18af",
+  "source": "ffe12981fc5ebdb84d48427301a9dc220f177c5a",
   "immediatePreviousRelease": {
-    "wave": 943,
-    "md5": "9eac5b3634ef6a8933d49e0e6b79b5e6",
-    "publicationCommit": "2f2b1a52bca38e976260a27bb4c1d537e4972097"
+    "wave": 944,
+    "md5": "b2fef6fb218806e6462ff6770cceb530",
+    "publicationCommit": "23bb994603c039ee115e8637c14e92e85137a7a8"
   },
   "rollbackPlan": {
     "method": "Restore the previous ROBOCZA artifacts or revert the publication commit.",
-    "previousPublicationCommit": "2f2b1a52bca38e976260a27bb4c1d537e4972097"
+    "previousPublicationCommit": "23bb994603c039ee115e8637c14e92e85137a7a8"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1276,10 +1276,10 @@
   "publishPlan": {
     "status": "READY_FOR_DEPLOY; remote readback recorded separately",
     "target": "origin/main",
-    "sourceCommit": "165dcbe44d65c5054f43374cdba147a5c1bf18af"
+    "sourceCommit": "ffe12981fc5ebdb84d48427301a9dc220f177c5a"
   },
-  "publishedAt": "2026-12-01T00:56:48+01:00",
-  "buildStamp": "2026-11-30 23:56",
+  "publishedAt": "2026-12-01T05:26:01+01:00",
+  "buildStamp": "2026-12-01 04:26",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -1287,7 +1287,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 944: lista podpowiedzi „Pomogą” uwzględnia tylko zasoby rzeczywiście blokujące zakończenie tury.",
+  "releaseScope": "FALA 945 — Infrastruktura najpierw łączy miasta drogami. Następnie wybiera pojedyncze forty lub posterunki dające największy przyrost terytorium.",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1305,6 +1305,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 944,
-  "sha256": "fc2a0fdb5a715488902ab486121b0646f7988d080f5fe5ccbe8d5abb8dea3586"
+  "wave": 945,
+  "sha256": "61856885122bd5cadb5c02bdc1bc9e28ba4047685f6f08888140b1262e0da5f6"
 }

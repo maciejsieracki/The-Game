@@ -1,3 +1,9 @@
+## ROBOCZA 23cb725a -- 2026-12-01 -- FALA 945: Drogi przed fortami w Infrastrukturze (testowa)
+
+- FALA 945 — Infrastruktura najpierw łączy miasta drogami. Następnie wybiera pojedyncze forty lub posterunki dające największy przyrost terytorium.
+- Final Control PASS c813ef5ad; po integracji TypeScript PASS, forty 72/72, zgodność budowy 17/17, połączenia miast 57/57, spójność dróg 99/99, dojście do miast 24/24.
+- Nie sprawdzano zachowania interfejsu na żywo. Warianty playtestowe wymienione wcześniej w START zachowują dotychczasową konfigurację.
+
 ## ROBOCZA b2fef6fb -- 2026-12-01 -- FALA 944: Podpowiedzi Skarbca przy blokadzie końca tury (testowa)
 
 - FALA 944: lista podpowiedzi „Pomogą” uwzględnia tylko zasoby rzeczywiście blokujące zakończenie tury.
