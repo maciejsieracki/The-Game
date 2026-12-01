@@ -1,3 +1,15 @@
+## ROBOCZA 88e358be -- 2026-12-02 -- FALA 949: Tempo wzrostu ludności, podgląd drogi i obóz łowiecki (testowa)
+
+- Tempo dodatniego wzrostu ludności gracza i AI wynosi 50%, 100% albo 150%. Starsze zapisy zachowują 100%.
+- Podczas przeciągania drogi z własnego miasta podglądu nie zasłania dymek niedozwolonego pojedynczego odcinka.
+- Obóz łowiecki kosztuje 5, 10 lub 20 pracy zależnie od epoki. Ręczna budowa wymaga lasu i ukończonego tartaku na tym samym polu. Poradnik i encyklopedia pokazują plony zgodne z modelem.
+- Final Control: wzrost PASS (d77325cc), podgląd drogi PASS-WITH-NOTES i obóz PASS po korekcie (c66aa486).
+- Po integracji: wzrost V85 86/86, tempo 20/20, migracja zapisów 10/10, wskaźnik miasta 38/38; przeciąganie drogi PASS, parytet 17/17, połączenia miast 57/57; koszty właściciela 53/53, skala epok 144/144, obóz 33/33 i karty 103/103. TypeScript i build Vite PASS.
+- Trzy pakiety audio identyczne bajtowo z FALĄ 948.
+- Dymek znika już po ruchu 2 px przed progiem przeciągania. Zwolnienie pozostaje kliknięciem pojedynczego pola.
+- Test separatora: 25/26, z identycznym wynikiem na bazie.
+- **Playtest — na co patrzeć:** Porównaj wzrost miasta przy różnych tempach, przeciągnij drogę między własnymi miastami i sprawdź koszt obozu na leśnym polu z tartakiem.
+
 ## ROBOCZA 85204766 -- 2026-12-01 -- FALA 948: Przejęcie terenów i ulepszeń po podboju miasta (testowa)
 
 - Po zdobyciu miasta wszystkie pola rzeczywiście należące do jego dotychczasowego pierścienia przechodzą pod kontrolę zdobywcy wraz z ulepszeniami pokonanego właściciela. Obejmuje szturm, zajęcie pustego miasta i kapitulację z głodu.

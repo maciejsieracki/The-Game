@@ -1,39 +1,44 @@
 {
-  "releaseState": "ROBOCZA FALA 948 — Final Control PASS-WITH-NOTES",
+  "releaseState": "ROBOCZA FALA 949 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "852047669174ecf61f48cd9a8d7b60db",
-  "bundleSha256": "2902f1734c142dc4c952a1111368fd54bdb8e98d0e166b0f23a7d9f6486aeb1c",
-  "bundleBytes": 15058970,
+  "bundleMd5": "88e358be6828f4a9c99d93795cbeb3c0",
+  "bundleSha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1",
+  "bundleBytes": 15060830,
   "sourceSnapshot": {
-    "source": "8dffb5d799227a2f16d497d3700244a198837556",
-    "build": "Vite 5.4.21 direct, ROBOCZA stamp"
+    "source": "b3b4ce20ef2de8225a195045cc6d777020cb18bd",
+    "build": "Vite 5.4.21 (npm run build), ROBOCZA stamp"
   },
   "scope": [
-    "Po zdobyciu miasta wszystkie pola rzeczywiście należące do jego dotychczasowego pierścienia przechodzą pod kontrolę zdobywcy wraz z ulepszeniami pokonanego właściciela. Obejmuje szturm, zajęcie pustego miasta i kapitulację z głodu."
+    "Tempo dodatniego wzrostu ludności gracza i AI wynosi 50%, 100% albo 150%. Starsze zapisy zachowują 100%.",
+    "Podczas przeciągania drogi z własnego miasta podglądu nie zasłania dymek niedozwolonego pojedynczego odcinka.",
+    "Obóz łowiecki kosztuje 5, 10 lub 20 pracy zależnie od epoki. Ręczna budowa wymaga lasu i ukończonego tartaku na tym samym polu. Poradnik i encyklopedia pokazują plony zgodne z modelem."
   ],
   "verification": [
-    "Final Control PASS-WITH-NOTES 7a9355ea. Po integracji testy 27/27, 34/34, 6/6, 29/29, 32/32, 29/29 i 8/8; TypeScript i Vite PASS. Pakiety audio identyczne z FALĄ 947."
+    "Final Control: wzrost PASS (d77325cc), podgląd drogi PASS-WITH-NOTES i obóz PASS po korekcie (c66aa486).",
+    "Po integracji: wzrost V85 86/86, tempo 20/20, migracja zapisów 10/10, wskaźnik miasta 38/38; przeciąganie drogi PASS, parytet 17/17, połączenia miast 57/57; koszty właściciela 53/53, skala epok 144/144, obóz 33/33 i karty 103/103. TypeScript i build Vite PASS.",
+    "Trzy pakiety audio identyczne bajtowo z FALĄ 948."
   ],
   "limits": [
-    "Zachowany promień stanowi trwałe minimum przypisane miastu (maks. 15 heksów), także po późniejszym spadku ludności, cesji lub buncie. Późniejsze zmiany właściciela i pełny scenariusz w przeglądarce nie były testowane. RF-18b odtwarza się też na bazie."
+    "Dymek znika już po ruchu 2 px przed progiem przeciągania. Zwolnienie pozostaje kliknięciem pojedynczego pola.",
+    "Test separatora: 25/26, z identycznym wynikiem na bazie."
   ],
-  "finalControl": "R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 7a9355ea",
+  "finalControl": "Wzrost PASS d77325cc; podgląd PASS-WITH-NOTES, obóz PASS c66aa486",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-01T16:43:39+01:00",
+  "hubGeneratedAt": "2026-12-02T00:12:50+01:00",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "852047669174ecf61f48cd9a8d7b60db",
-      "sizeBytes": 15058970
+      "md5": "88e358be6828f4a9c99d93795cbeb3c0",
+      "sizeBytes": 15060830
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "852047669174ecf61f48cd9a8d7b60db",
-      "sizeBytes": 15058970
+      "md5": "88e358be6828f4a9c99d93795cbeb3c0",
+      "sizeBytes": 15060830
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -92,18 +97,18 @@
       "sizeBytes": 15052767
     }
   ],
-  "md5": "852047669174ecf61f48cd9a8d7b60db",
-  "sizeBytes": 15058970,
+  "md5": "88e358be6828f4a9c99d93795cbeb3c0",
+  "sizeBytes": 15060830,
   "publisher": "Codex AutoBot",
-  "source": "8dffb5d799227a2f16d497d3700244a198837556",
+  "source": "b3b4ce20ef2de8225a195045cc6d777020cb18bd",
   "immediatePreviousRelease": {
-    "wave": 947,
-    "md5": "1b998fd1bb600ab85da48a137b8b3519",
-    "publicationCommit": "73c8d66626660e5425f631995862e242e70f3f20"
+    "wave": 948,
+    "md5": "852047669174ecf61f48cd9a8d7b60db",
+    "publicationCommit": "a7d2375c50028dffaf64ce88d87d39ab5ef39231"
   },
   "rollbackPlan": {
     "method": "Restore the previous ROBOCZA artifacts or revert the publication commit.",
-    "previousPublicationCommit": "73c8d66626660e5425f631995862e242e70f3f20"
+    "previousPublicationCommit": "a7d2375c50028dffaf64ce88d87d39ab5ef39231"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1274,12 +1279,11 @@
     }
   },
   "publishPlan": {
-    "status": "READY_FOR_DEPLOY; remote readback recorded separately",
+    "status": "PREPARED; publication gate pending",
     "target": "origin/main",
-    "sourceCommit": "ffe12981fc5ebdb84d48427301a9dc220f177c5a"
+    "sourceCommit": "b3b4ce20ef2de8225a195045cc6d777020cb18bd"
   },
-  "publishedAt": "2026-12-01T05:26:01+01:00",
-  "buildStamp": "2026-12-01 04:26",
+  "buildStamp": "2026-12-01 23:12",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -1287,7 +1291,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 948 — Przejęcie terenów i ulepszeń po podboju miasta",
+  "releaseScope": "FALA 949 — Tempo wzrostu ludności, podgląd drogi i obóz łowiecki",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1305,6 +1309,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 948,
-  "sha256": "2902f1734c142dc4c952a1111368fd54bdb8e98d0e166b0f23a7d9f6486aeb1c"
+  "wave": 949,
+  "sha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1"
 }
