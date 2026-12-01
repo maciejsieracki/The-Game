@@ -434,9 +434,6 @@ function difficultyBehavior(parameterId: string, status: CivMatrixConsumerStatus
   ) {
     return 'Panel etykiet używa wyłącznie tożsamości Normal; brak deklarowanego efektu Easy/Hard.';
   }
-  if (parameterId === 'lud_wzrost_proc') {
-    return 'Normal ×1.00; aktywny konsument wzrostu stosuje Easy ×0.50 i Hard ×1.50 do wkładu cywilizacji.';
-  }
   if (
     parameterId === 'lud_spadek_proc'
     || parameterId === 'lud_zdrowie_proc'
