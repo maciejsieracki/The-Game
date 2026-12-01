@@ -1,0 +1,112 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 4544cc0c7..138332ac9 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -34840,6 +34840,57 @@ async function boot(): Promise<void> {
+       };
+       (window as any).__aiEconomyMeasure = {
+         schemaVersion: 1,
++        /** R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1 (lokalny build diagnostyczny):
++         *  migawka WYŁĄCZNIE do odczytu po każdej turze. Umożliwia odtworzenie zmian populacji
++         *  po cityId oraz korelację puli Pracy, badań i ulepszeń. Nie ustawia stanu gry. */
++        growthWorkAuditSnapshot: () => {
++          const ownerIds = [...new Set<number>([0, ...cities.map(c => c.ownerId)])].filter(o => o >= 0).sort((a, b) => a - b);
++          const ownerRows = ownerIds.map(owner => {
++            const techs = ownerResearchedTechs(owner);
++            return {
++              owner,
++              era: empireEpochForOwner(owner),
++              work: {
++                pool: ownerPracaPool(owner),
++                lastPraca: ownerLastPraca(owner),
++                rate: ownerLastPracaRate(owner),
++                upkeep: ownerLastPracaUpkeep(owner),
++                autoImprovementCost: ownerLastPracaAutoUlepszeniaKoszt(owner),
++                wonderCost: ownerLastPracaCudaKoszt(owner),
++              },
++              science: {
++                pool: ownerNaukaPool(owner),
++                target: isHuman(owner) ? (playerStateByHuman.get(owner)?.badana ?? null) : (aiBadanaByOwner.get(owner) ?? null),
++                completed: [...techs].sort(),
++              },
++            };
++          });
++          const cityRows = cities.map(city => {
++            const row = city as any;
++            const q = Number(row.q), r = Number(row.r);
++            const ring = Object.entries(map.hexes).flatMap(([key, hex]) => {
++              const parts = key.split(',');
++              const hq = Number(parts[0]), hr = Number(parts[1]);
++              if (!hex || !Number.isFinite(hq) || !Number.isFinite(hr) || axialDistance(q, r, hq, hr) > 1) return [];
++              const h = hex as any;
++              return [{ q: hq, r: hr, terrain: h.terenBazowy ?? null, overlay: h.nakladka ?? null,
++                improvement: h.ulepszenie ?? null, river: h.rzeka ?? null, village: h.wioska ?? null }];
++            }).sort((a, b) => a.q - b.q || a.r - b.r);
++            return {
++              cityId: String(row.id), owner: Number(row.ownerId), q, r, population: Number(row.population) || 0,
++              foodBuffer: Number(row.magazynZywnosci) || 0,
++              buildings: [...(cityBuilt.get(String(row.id)) ?? [])].sort(),
++              neighborhood: ring,
++            };
++          }).sort((a, b) => a.owner - b.owner || a.cityId.localeCompare(b.cityId));
++          const irrigation = [...placedImprovements.entries()].flatMap(([key, layers]) => {
++            if (!layers.includes('irygacja')) return [];
++            const [q, r] = key.split(',').map(Number);
++            return [{ q, r, owner: improvementOwnerByHex.get(key) ?? null, layers: [...layers] }];
++          }).sort((a, b) => Number(a.q) - Number(b.q) || Number(a.r) - Number(b.r));
++          return { turn, growthPace: gamePopulationGrowthPace, playerAutopilot: playerAiAutopilotForTest,
++            owners: ownerRows, cities: cityRows, irrigation };
++        },
+         /** R-WEB-ECONOMY-MEASURE-PLAYER-AUTOPILOT-Q1 (tylko ?civTest=1, domyślnie OFF): gracz (0) wykonuje w fazie AI
+          *  te same decyzje co cywilizacje AI (pętla ownerLoop). Zasady gracza bez zmian (brak automatycznej wojny). */
+         setPlayerAiAutopilotForTest: (on: boolean): void => { playerAiAutopilotForTest = on === true; },
+diff --git a/gra/tools/ai-economy-measure-run.cjs b/gra/tools/ai-economy-measure-run.cjs
+index 1230af5c3..5fbcce0eb 100644
+--- a/gra/tools/ai-economy-measure-run.cjs
++++ b/gra/tools/ai-economy-measure-run.cjs
+@@ -265,7 +265,7 @@ async function launch(chromium, profileDir) {
+  *  `playtest` = scenariusz ?playtest=mapa (ustawia podzialPracy miasta, ktorego zapis gry nie zachowuje). */
+ const START = arg('start', 'newgame');
+ function gameUrl() {
+-  const base = 'file://' + path.join(DIST, 'index.html');
++  const base = process.env.GROWTH_AUDIT_BASE_URL || ('file://' + path.join(DIST, 'index.html'));
+   return START === 'playtest' ? base + '?playtest=mapa&civTest=1&civSeed=' + SEED : base + '?civTest=1&civSeed=' + SEED;
+ }
+ 
+@@ -276,6 +276,14 @@ function attachDiagnostics(page) {
+   page.on('crash', () => log('crash', 'strona przegladarki padla'));
+   page.on('close', () => log('close', 'strona zamknieta'));
+   page.on('console', m => { if (m.type() === 'error') log('console-error', m.text()); });
++  // Lokalna sonda R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1: zachowaj tylko
++  // istniejące komunikaty silnika o zakupach ulepszeń i ukończeniu badań.
++  page.on('console', m => {
++    const text = m.text();
++    if (/^\[AI \d+\] (?:Ulepszenie:|Zbadano:)/.test(text)) {
++      try { fs.appendFileSync(path.join(OUT, `seed${SEED}.growth-events.jsonl`), JSON.stringify({ at: new Date().toISOString(), text }) + '\n'); } catch (_) {}
++    }
++  });
+   require('./measure-close-modals.cjs').attachEndTurnBlockLog(page, log); // R-WEB-MEASURE-STALL-T72-T80-Q1: powody blokady „Zakoncz ture”
+   page.on('framenavigated', f => { if (f === page.mainFrame()) log('navigate', f.url().slice(0, 120)); });
+ }
+@@ -433,8 +441,9 @@ async function playOneTurn(page, ctxState) {
+     // proba zakonczenia tury (leczenie kolejki) od razu zakonczyla ture -- zapisz rekord jak zwykla tura
+     const afterH = await turnOf(page);
+     const mH = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
++    const growthAuditH = await page.evaluate(() => window.__aiEconomyMeasure.growthWorkAuditSnapshot());
+     const recH = { seed: SEED, turn: afterH, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, stuckQueueHealEndedTurn: true,
+-      modalClosedThisTurn: modalDelta(),
++      modalClosedThisTurn: modalDelta(), growthAudit: growthAuditH,
+       owners: mH.owners, diag: mH.diag, niezmierzone: mH.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+       aiOffersRejected: offersRec.confirmed, aiOffersRejectAttempts: offersRec.attempts };
+     if (UNIT_FLOW) recH.unitFlow = await page.evaluate(() => window.__aiEconomyMeasure.unitFlowTurn());
+@@ -468,8 +477,9 @@ async function playOneTurn(page, ctxState) {
+   }
+   const after = await turnOf(page);
+   const m = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
++  const growthAudit = await page.evaluate(() => window.__aiEconomyMeasure.growthWorkAuditSnapshot());
+   const rec = {
+-    seed: SEED, turn: after, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, modalClosedThisTurn: modalDelta(),
++    seed: SEED, turn: after, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, modalClosedThisTurn: modalDelta(), growthAudit,
+     offersRejectedTotal: ctxState.aiOffersRejected || 0, owners: m.owners, terytorium: m.terytorium, diag: m.diag, niezmierzone: m.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+     load1: Math.round(os.loadavg()[0] * 100) / 100,
+     ledgerRecording: LEDGER_OFF ? 'off' : 'on',
