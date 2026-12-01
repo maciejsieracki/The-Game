@@ -272,6 +272,10 @@ async function main() {
   let anyDiff = false;
   const B = await openSession(chromium, res);
   const seg = { save: ref.save, restore: RESTORE, rebuild: null, turns: [], legacy: LEGACY };
+  // Keep the active B segment attached so each per-turn flush is a recoverable
+  // checkpoint, and a timeout preserves the turns already compared.
+  res.segments.push(seg);
+  flush();
   if (LEGACY) {
     // Zgodnosc wsteczna: zapis bez mapSnapshot musi sie wczytac bez bledu, nie odbudowywac mapy i dac grywalny stan (rownosci z A NIE oczekujemy).
     try {
@@ -282,7 +286,6 @@ async function main() {
       const t = await B.endTurn();
       seg.legacyTurn = t; seg.legacyOk = seg.rebuild === false && t === ref.turns[0];
     } finally { await B.browser.close(); }
-    res.segments.push(seg);
     res.verdict = seg.legacyOk && res.pageErrors.length === 0 ? 'PASS' : 'FAIL';
     res.done = true; flush();
     log('LEGACY rebuild=' + seg.rebuild + ' turn=' + seg.legacyTurn + ' pageErrors=' + res.pageErrors.length + ' VERDICT ' + res.verdict);
@@ -295,6 +298,7 @@ async function main() {
     } else {
       const rp = await B.page.evaluate((a) => window.__detHarness.loadJsonAsPauseLoad(a.s, a.slot), { s: ref.snap, slot: PAUSE_SLOT });
       seg.rebuild = rp.rebuildByMode; seg.mapDiffers = rp.mapDiffers;
+      flush();
     }
     await wait(300);
     const collectRender = async (label) => {
@@ -332,7 +336,6 @@ async function main() {
     }
     if (arg('render', '0') === '1') { try { await collectRender('po-ostatniej-turze'); } catch (e) { seg.renderErr = String(e).slice(0, 200); } }
   } finally { await B.browser.close(); }
-  res.segments.push(seg);
   log('B zapis t' + ref.save + ' rebuild=' + seg.rebuild + ' tury: ' + seg.turns.map((x) => (x.equal ? 'OK' : 'ROZJAZD')).join(' '));
   res.anyDiff = anyDiff;
   res.verdict = (EXPECT === 'equal' ? !anyDiff : anyDiff) ? 'PASS' : 'FAIL';
