@@ -10149,7 +10149,7 @@ FALA 746 (main 0e03e9165, ROBOCZA MD5 25a4f1f4fb3895be5188bc52dd2f53c4, Raw MD5 
 
 ## 2026-11-30 — R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1
 
-STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+STATUS: ZDEPLOYOWANE 11/11, ROBOCZA FALA 945. Final Control c813ef5a, publikacja 80d46616, zdalny odczyt 9c67e2e7. Bez pomiaru interfejsu na żywo.
 DOMAIN: GAME
 
 [related_to R-WEB-AUTO-FORT-CLAIM-Q1] [related_to R-WEB-AUTO-FORT-DIAG-Q1] [related_to R-WEB-AI-ROADS-CITY-LINKS-ONLY-Q1] [related_to R-WEB-OUTPOST-FORT-TERRITORY-Q1]
@@ -10160,7 +10160,7 @@ Odczyt bazy 2f2b1a52b: `gra/src/game/auto-improvements.ts` podaje `posterunek` p
 
 ## 2026-11-30 — R-WEB-MANUAL-ROAD-CITY-DRAG-Q1
 
-STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+STATUS: OPERATOR AKTYWNY, etap 3/11. Oczekuje kandydata i niezależnej oceny.
 DOMAIN: GAME
 
 [related_to R-WEB-AI-ROADS-CITY-LINKS-ONLY-Q1]
@@ -10171,7 +10171,7 @@ Odczyt bazy 2f2b1a52b: deterministyczne ważone wyszukiwanie dróg w `gra/src/ga
 
 ## 2026-11-30 — R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1
 
-STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+STATUS: OPERATOR AKTYWNY, etap 3/11. Oczekuje kandydata i niezależnej oceny.
 DOMAIN: GAME
 
 [related_to R-WEB-ECONOMY-FOOD-TO-TAX-CONVERSION-Q1]
@@ -10206,20 +10206,44 @@ Punkty kodu: `gra/src/game/generals.ts` (limit), `bestGeneralUnitForOwner`, `gen
 
 ## 2026-11-30 — R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 — Premie wzrostu ludności według cywilizacji, epoki i trudności
 
-STATUS: WAITING (kolejka, etap 3/11 — zaakceptowany zakres, gotowy do podjęcia po zwolnieniu slotu)
+STATUS: OPERATOR AKTYWNY, etap 3/11. Zakres zaktualizowany decyzją właściciela z 2026-12-01.
 DOMAIN: GAME
 
 [related_to R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1] [Audyt Egiptu](https://github.com/maciejsieracki/The-Game/commit/7b1ab103)
 
-Właściciel zaakceptował dwie grupy dodatnich premii cywilizacyjnych do szansy wzrostu ludności, przed uwzględnieniem reguły epoki. Kolumny to trudność Łatwa / Normalna / Trudna, a liczby to punkty procentowe:
+Decyzja właściciela z 2026-12-01 zastępuje wcześniejszą tabelę trudności i ogólny warunek Kamień–Brąz. Premie cywilizacji według epoki, w punktach procentowych:
 
-| Cywilizacje | Łatwa | Normalna | Trudna |
+| Cywilizacje | Kamień | Brąz | Żelazo |
 |---|---:|---:|---:|
-| Asyria, Celtowie, Fenicjanie, Germanie, Grecy, Hetyci, Rzymianie, Słowianie, Zulusi | +1 | +1 | +2 |
-| Babilonia, Chińczycy, Egipt, Harappa, Inkowie, Sumerowie | +1 | +2 | +3 |
-
-Bez kar cywilizacyjnych. Uzupełnienie właściciela: „Jeżeli cywilizacja ma +1 p.p. w Brązie, w Kamieniu ma +0 p.p. Premia jest dostępna od Brązu”. W implementacji zapisać ten warunek jawnie. Tabela i warunek nie przypisują samodzielnie wartości kamiennej dla komórek, w których wartość brązowa wynosi +2/+3 p.p., ani nie rozstrzygają osobnego nadpisania tabeli w Żelazie. Operator ma potwierdzić dokładne mapowanie epok i trudności, jeśli istniejąca decyzja nie rozstrzyga tych przypadków, i przedstawić otwarte komórki do rozstrzygnięcia zamiast uzupełniać je domyślnie.
+| Asyria, Babilonia, Celtowie, Fenicjanie, Germanie, Grecy, Hetyci, Inkowie, Rzymianie, Słowianie, Zulusi | +1 | +2 | +3 |
+| Egipt, Chińczycy, Harappa, Sumerowie | +2 | +3 | +4 |
 
 Do premii cywilizacyjnej doliczyć osobny bonus człowieka za trudność: +2/+1/0 p.p. na Łatwej/Normalnej/Trudnej. Dotyczy każdego z dwóch ludzkich graczy w hot-seat według właściwej wybranej trudności. Premia działa wyłącznie w nakarmionych miastach. AI dostaje tylko premię cywilizacji i epoki. Nie zmieniać limitów mieszkańców ani zasad ustalania, czy miasto jest nakarmione.
 
 Punkty odniesienia: `gra/data/civs.json`, rozliczenie wzrostu i odczyt tych samych liczb w `gra/src/game/turn-economy.ts` oraz istniejące testy m.in. `population-civ-matrix-wiring-test.cjs` i `population-growth-v85-bonus-test.cjs`. Sprawdzić wszystkie 15 cywilizacji we właściwych epokach i trudnościach, gracza/AI i obu właścicieli hot-seat, miasto nakarmione i nienakarmione, oraz granicę limitu populacji. Porównanie pomiarowe prowadzić przy tym samym wieku miasta, racjach i budynkach. Zachować osobną diagnozę zgłoszenia Egiptu i porównanie przed/po.
+
+## 2026-11-30 — R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1
+
+STATUS: WAITING — diagnoza wstępna, bez zmiany kodu gry. Zgłoszenie właściciela: Egipt miał na początku niektóre miasta o ludności 10, gdy pierwszych dziesięć miast gracza miało ludność 1–3. Kultura i religia: Duży wpływ dla graczy, Mały wpływ dla AI. Dokładna tura, ziarno, cywilizacja gracza, startowa epoka, trudność ogólna i zapis nie są jeszcze znane.
+
+Na main 2f2b1a52b Egipt ma +5 p.p. wzrostu na Normalnym (+3 p.p. na Łatwym i +8 p.p. na Trudnym) i +2 limitu ludności, czyli ze Spichlerzem I 10 zamiast 8. Duży wpływ w Kamieniu oznacza dla człowieka od −20 do 0 pkt na linię kultury/religii, a AI na Małym wpływie dostaje od −10 do +10. Szczęście netto i Porządek wpływają na wzrost pośrednio. Dodatkowo automatyczne podnoszenie racji wymaga nadwyżki produkcji u człowieka, a AI może korzystać z zapasu. Każde świeżo założone miasto ma 1 mieszkańca. Wcześniejsze biegi po FALI 930 w t30: Egipt 82 mieszkańców/10 miast (ziarno 7) i 83–84/11 (4242); zmiana tylko poziomu kultury AI dała odpowiednio 0 i 1 mieszkańca różnicy. Biegi rozpoczynały się w Brązie i porównują imperium AI z jedną stolicą człowieka.
+
+Następny krok: odtworzyć z zapisu albo na wspólnym ziarnie i konfiguracji, porównać miasta w podobnym wieku z wymianą cywilizacji gracz/AI. Zmierzyć tury założenia/podboju, racje faktycznie przyjęte do rozliczenia, bilans żywności, Szczęście netto, Porządek, premię Egiptu, Spichlerz i przyrost per tura. Zmienić wyłącznie potwierdzony błąd po reprodukcji. Dane porównawcze: `dyspozycje/autobot/runs/R-WEB-AI-CULT-BALANCE-MEASURE-Q1/dane/`.
+
+## 2026-12-01 — R-WEB-MAP-RIVER-HYBRID-Q40
+
+STATUS: OPERATOR AKTYWNY, etap 3/11.
+DOMAIN: GAME
+
+Decyzja właściciela: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię głównych i średnich rzek oraz dopływów z poprawioną gęstością ujść i zachowaniem pokrycia mapy. [Dispatch i kryteria](https://github.com/maciejsieracki/The-Game/commit/95fc78a8). [Pomiary wariantów](https://github.com/maciejsieracki/The-Game/commit/38ee463d). [Niezależna ocena wariantów wyjściowych](https://github.com/maciejsieracki/The-Game/commit/95b41708). Bramka: kandydat hybrydowy z pomiarem hierarchii, pokrycia i ujść, następnie niezależna ocena i kontrola końcowa.
+
+## 2026-12-01 — R-WEB-SAVE-LOAD-MATRIX-Q1 (SAVEMAT)
+
+STATUS: WSTRZYMANY, etap 6/11, niezależny Evaluator FAIL w rundzie 5/5.
+DOMAIN: GAME
+
+[Werdykt](https://github.com/maciejsieracki/The-Game/commit/f3cc9830). Zgodność bajtowa A/A′ na ziarnie 4242: 0/10. Nie ma pary na ziarnie 7 i ścieżki UI na ustawieniach maksimum z sześcioma turami po wczytaniu. Zachowano [render oraz ograniczone 6/6 po bezpośrednim wczytaniu zapisu maksimum ze zredukowanego startu](https://github.com/maciejsieracki/The-Game/commit/c7b6ace07). Zwykła kolejna runda jest wyczerpana. Kolejny cykl lub zmiana kryteriów wymaga jawnej decyzji zgodnie z C-053. Pojedynczy werdykt nie zamyka wymagania trzech niezależnych głosów dla zapisu i wczytania.
+
+## 2026-12-01 — Rejestr przejęcia kolejki AutoBot
+
+Kolejka obejmuje także przejęcie pierścienia miasta, analizę Egiptu, diagnozę drugiego generała, #241, sprawdzenie SAVESTATEFIX i niezależną kontrolę znikania jednostek. Werona pozostaje wstrzymana na polecenie właściciela. [Kolejka przejęcia](autobot/KOLEJKA-PRZEJECIA-20261130.md) · [Raport w dziesięciu kategoriach](autobot/RAPORT-AUTOBOT-20261201.md).

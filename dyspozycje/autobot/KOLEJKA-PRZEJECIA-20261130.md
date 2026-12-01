@@ -14,9 +14,10 @@ Punkt odniesienia: `origin/main 9c67e2e7`, ROBOCZA FALA 945 (`80d46616`). Ten pl
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| RIVVAR — generator rzek 1:4:16, Q40 | Decyzja właściciela zaakceptowana, Operator wariantu łączonego zlecony | Właściciel: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię RIVERTREE2 z gęstszymi ujściami i ochroną pokrycia z RIVERS3B. [Dispatch i kryteria 95fc78a8](https://github.com/maciejsieracki/The-Game/commit/95fc78a8). [Porównanie](https://github.com/maciejsieracki/The-Game/commit/38ee463d) · [Niezależna ocena](https://github.com/maciejsieracki/The-Game/commit/95b41708). Następnie niezależna ocena, kontrola końcowa, integracja i wydanie. |
-| R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 — ręczna droga między miastami | Operator zlecony | Po FALI 945. W narzędziu Droga przeciągnąć od własnego miasta do drugiego, podejrzeć trasę i po zwolnieniu zlecić legalne odcinki według zwykłych kosztów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/c2d449a8). |
+| RIVVAR — generator rzek 1:4:16, Q40 | Decyzja właściciela zaakceptowana, Operator wariantu łączonego aktywny, etap 3/11 | Właściciel: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię RIVERTREE2 z gęstszymi ujściami i ochroną pokrycia z RIVERS3B. [Dispatch i kryteria 95fc78a8](https://github.com/maciejsieracki/The-Game/commit/95fc78a8). [Porównanie](https://github.com/maciejsieracki/The-Game/commit/38ee463d) · [Niezależna ocena](https://github.com/maciejsieracki/The-Game/commit/95b41708). Następnie niezależna ocena, kontrola końcowa, integracja i wydanie. |
+| R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 — ręczna droga między miastami | Operator aktywny, etap 3/11 | Po FALI 945. W narzędziu Droga przeciągnąć od własnego miasta do drugiego, podejrzeć trasę i po zwolnieniu zlecić legalne odcinki według zwykłych kosztów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/c2d449a8). |
 | R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 — wzrost ludności | Zakres zaakceptowany (3/11), Operator uruchomiony | Zatwierdzona matryca zastępuje wcześniejsze grupy i niepełną regułę epok. Kamień/Brąz/Żelazo: +1/+2/+3 p.p. dla 11 cywilizacji, +2/+3/+4 p.p. dla Egiptu, Chin, Harappy i Sumeru. Oddzielna premia człowieka na Łatwym/Normalnym/Trudnym: +2/+1/0 p.p., także hot-seat i tylko w wyżywionych miastach. Zachować limity populacji. Kolejny etap: kandydat i pomiary Operatora. |
+| R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 — zamiana żywności na podatek w Spichlerzu | Operator aktywny, etap 3/11 | Ręczną zamianę żywności na podatek przenieść do centralnego Spichlerza imperium. Zachować Targowisko, kurs, podgląd, potwierdzenie, rozliczenia i zamianę Pracy w panelu Praca. [Zakres](https://github.com/maciejsieracki/The-Game/commit/952845bf). Kolejna bramka to kandydat i niezależna ocena. |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
@@ -26,11 +27,10 @@ Punkt odniesienia: `origin/main 9c67e2e7`, ROBOCZA FALA 945 (`80d46616`). Ten pl
 
 ## Oczekujące na kolejny start
 
-Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania. Operator ręcznej drogi między miastami został zlecony po zakończeniu Infrastruktury. Następny oczekujący temat kwalifikuje się po zakończeniu lub udokumentowanej blokadzie ręcznych dróg.
+Cztery aktywne tematy zajmują cztery sloty. Następną pozycją jest przejęcie pierścienia miasta po podboju. Start po zwolnieniu slotu i sprawdzeniu bramek. Pozostałe pozycje uruchamiać według kolejności tabeli.
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
-| 2 | R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 | WAITING 3/11 | Ręczną zamianę żywności na podatek przenieść do centralnego Spichlerza imperium. Zachować warunek Targowiska, kurs, podgląd, potwierdzenie, rozliczenia i zamianę Pracy w panelu Praca. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/952845bf). |
 | 3 | R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 | WAITING 3/11 | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Sprawdzić kapitulację i faktyczną przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
 | 4 | R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1 | WAITING 3/11, diagnoza | Egipskie miasta 10 mieszkańców wobec 1–3 u gracza przy asymetrycznym ustawieniu kultury/religii. Porównać miasta w podobnym wieku, na wspólnym ziarnie lub w zapisie gracza. Zmierzyć rzeczywiste racje, Szczęście, Porządek, spichlerze i premie. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/7b1ab103). |
 | 5 | R-WEB-IRON-COMMANDER-SECOND-RECRUIT-AUDIT-Q1 | WAITING 3/11, diagnoza | Żelazo, jeden dowódca i brak możliwości zakupu kolejnego. Zweryfikować model w stolicy, Sztukę wojenną, Koszary lub ulepszenie, zasoby, kolejki oraz komunikat. [Rejestr](../REJESTR-PROSB-I-ZADAN.md#2026-11-30--r-web-iron-commander-second-recruit-audit-q1--brak-drugiego-generała-w-żelazie). |
@@ -49,6 +49,6 @@ Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z p
 | REPIN Rust | Osobny dispatch po pracach webowych, z dowodem parytetu oraz odczytem aktualnych wdrożeń. |
 | Osobny model muru ceglanego | Pozycja przyszła z przekazania, bez bieżącego dispatchu. |
 | #201 — nazwy terenów, oznaczenie ×0 przy soli i koniach | Zweryfikować kontrakt zasobu i stan decyzji w aktualnym repozytorium przed zmianą. |
-| Werona — oznaczenie oblegającego | Wstrzymane przez właściciela. Poza kolejką do automatycznego uruchomienia. |
+| Werona — oznaczenie oblegającego | Wstrzymane przez właściciela. Poza kolejką do automatycznego uruchomienia, w tym mimo archiwalnego statusu „zaplanowane”. |
 
 Źródła: [rejestr zgłoszeń](../REJESTR-PROSB-I-ZADAN.md), [rejestr wydań](../WERSJE.md), [wcześniejsza kolejka](KOLEJKA-AKTYWNA-CODEX-20261110.md), [reguły AutoBot](../../docs/decyzje/R-PROC-AUTOBOT.md).
