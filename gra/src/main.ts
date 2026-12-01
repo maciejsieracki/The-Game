@@ -1618,6 +1618,7 @@ import {
   ULEPSZENIA_ZYWNOSCIOWE,
   type AutoImprovementSurplusReport,
 } from './game/auto-improvements';
+import { planManualRoadRoute } from './game/road-network-plan';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
 import { showMainMenu, hideMainMenu, isMainMenuOpen, getMenuAudioVolumes } from './ui/mainMenu';
 import { showPerfTestPanel } from './ui/perfTestPanel';
@@ -16701,6 +16702,9 @@ async function boot(): Promise<void> {
     // --- D1B build mode (A4) + improvement placement ---
     let buildModeOpen = false;
     let activeImprovementKey: ImprovementKey | null = null;
+    let roadDragStartCity: { id: string; q: number; r: number } | null = null;
+    let roadDragPreviewEndId: string | null = null;
+    let roadDragPreviewRoute: Array<{ q: number; r: number }> | null = null;
     let activeWonderId: string | null = null;
     /** Miasto wybrane w HUD auto-ulepszeń (build mode). */
     let ulepszeniaHudCityId: string | null = null;
@@ -17234,6 +17238,48 @@ async function boot(): Promise<void> {
       lastGhostCityKey = newKey;
     }
 
+    function manualRoadRouteBetweenCities(
+      from: { id: string; q: number; r: number },
+      to: { id: string; q: number; r: number },
+    ): Array<{ q: number; r: number }> | null {
+      const nodes = buildAllTerritoryNodes();
+      const cityHexes = new Set(cities.map(c => keyOf(c.q, c.r)));
+      const endpoints = new Set([keyOf(from.q, from.r), keyOf(to.q, to.r)]);
+      return planManualRoadRoute(from, to, map, {
+        isTraversable: (q, r) => {
+          const key = keyOf(q, r);
+          if (cityHexes.has(key) && !endpoints.has(key)) return false;
+          if (!map.hexes[key]) return false;
+          if (nodes.length > 0) return isTerritoryHexOwnedBy(q, r, 0, nodes);
+          return isPlayerTerritoryHex(q, r, playerCityNodes(), nodes, 0);
+        },
+      });
+    }
+
+    function updateManualRoadDragPreview(q: number, r: number): void {
+      if (!roadDragStartCity || activeImprovementKey !== 'droga') return;
+      const destination = cities.find(c => c.q === q && c.r === r && isMe(c.ownerId));
+      if (!destination || destination.id === roadDragStartCity.id) {
+        roadDragPreviewEndId = null;
+        roadDragPreviewRoute = null;
+        unitRenderer.clearPathRoute();
+        return;
+      }
+      if (roadDragPreviewEndId === destination.id) return;
+      roadDragPreviewEndId = destination.id;
+      roadDragPreviewRoute = manualRoadRouteBetweenCities(roadDragStartCity, destination);
+      if (roadDragPreviewRoute) unitRenderer.setPathRoute(roadDragPreviewRoute);
+      else unitRenderer.clearPathRoute();
+    }
+
+    function clearManualRoadDrag(): void {
+      const hadRoadDrag = roadDragStartCity !== null || roadDragPreviewRoute !== null;
+      roadDragStartCity = null;
+      roadDragPreviewEndId = null;
+      roadDragPreviewRoute = null;
+      if (hadRoadDrag) unitRenderer.clearPathRoute();
+    }
+
     function handleBuildModeHover(e: MouseEvent): void {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
@@ -17247,6 +17293,7 @@ async function boot(): Promise<void> {
         return;
       }
       lastBHex = { q: hit.q, r: hit.r };
+      updateManualRoadDragPreview(hit.q, hit.r);
       if (foundCityMode) {
         removeGhostImprovement();
         if (isInStartReveal(hit.q, hit.r)) {
@@ -17934,6 +17981,7 @@ async function boot(): Promise<void> {
       // playerEverOwnedCityByOwner.add(ME()) PRZED wywołaniem exitBuildMode, więc poprawne zamknięcie
       // po założeniu działa (isAwaitingFirstPlayerCity() już false).
       if (isAwaitingFirstPlayerCity()) return;
+      clearManualRoadDrag();
       buildModeOpen = false;
       foundCityMode = false;
       activeImprovementKey = null;
@@ -37290,6 +37338,19 @@ async function boot(): Promise<void> {
     canvas.addEventListener('mousedown', (e: MouseEvent) => {
       mouseDownX = e.clientX;
       mouseDownY = e.clientY;
+      roadDragStartCity = null;
+      roadDragPreviewEndId = null;
+      roadDragPreviewRoute = null;
+      if (e.button === 0 && buildModeOpen && activeImprovementKey === 'droga') {
+        const start = pickMapTarget(e.clientX, e.clientY);
+        if (start) {
+          const city = cities.find(c => c.q === start.q && c.r === start.r && isMe(c.ownerId));
+          if (city) roadDragStartCity = { id: city.id, q: city.q, r: city.r };
+        }
+      }
+    });
+    window.addEventListener('mouseup', (e: MouseEvent) => {
+      if (e.target !== canvas) clearManualRoadDrag();
     });
 
     canvas.addEventListener('contextmenu', (e: MouseEvent) => {
@@ -37428,6 +37489,7 @@ async function boot(): Promise<void> {
 
     canvas.addEventListener('mouseup', (e: MouseEvent) => {
       if (e.button !== 0) {
+        clearManualRoadDrag();
         if (e.button === 2) {
           if (buildModeOpen) { exitBuildMode(); return; }
           dismissPlayerUnitSelectionIfAny();
@@ -37439,7 +37501,10 @@ async function boot(): Promise<void> {
       const dy = e.clientY - mouseDownY;
       const moveDist = Math.sqrt(dx * dx + dy * dy);
       const placementClick = foundCityMode || (buildModeOpen && (activeImprovementKey || activeWonderId));
-      if (moveDist >= DRAG_THRESHOLD && !placementClick) return; // was a drag -- skip click logic
+      const manualRoadDrag = roadDragStartCity !== null
+        && activeImprovementKey === 'droga'
+        && moveDist >= DRAG_THRESHOLD;
+      if (moveDist >= DRAG_THRESHOLD && !placementClick && !manualRoadDrag) return; // was a drag -- skip click logic
 
       // Gallery mode: disable all unit interaction.
       if (galleryOn) return;
@@ -37459,6 +37524,31 @@ async function boot(): Promise<void> {
 
       // Treat as a click at (e.clientX, e.clientY)
       const hit = pickMapTarget(e.clientX, e.clientY);
+      if (manualRoadDrag && hit) {
+        const destination = cities.find(c => c.q === hit.q && c.r === hit.r && isMe(c.ownerId));
+        if (destination && destination.id !== roadDragStartCity!.id) {
+          const route = roadDragPreviewEndId === destination.id
+            ? roadDragPreviewRoute
+            : manualRoadRouteBetweenCities(roadDragStartCity!, destination);
+          if (!route) {
+            showHintMessage('Nie ma legalnej drogi lądowej między tymi miastami', 3000);
+          } else if (route.length <= 2) {
+            showHintMessage('Te miasta już sąsiadują — nie ma odcinków drogi do budowy', 2500);
+          } else {
+            let queued = 0;
+            for (const segment of route.slice(1, -1)) {
+              const request = buildApi?.createBuildRequest('droga', segment.q, segment.r);
+              if (!request) continue;
+              applyBuildRequest(request);
+              queued++;
+            }
+            if (queued === 0) showHintMessage('Ta trasa ma już wszystkie możliwe drogi', 2500);
+          }
+          clearManualRoadDrag();
+          return;
+        }
+      }
+      clearManualRoadDrag();
       if (!hit) {
         if (foundCityMode) {
           showHintMessage('Kliknij w heks lądu (podświetlony obszar startu)', 2500);
