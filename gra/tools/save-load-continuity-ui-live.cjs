@@ -125,6 +125,7 @@ async function main() {
     page.on('console', (m) => { if (m.type() === 'error') res.consoleErrors.push(m.text().slice(0, 200)); });
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.addInitScript((s0) => {
+      window.__civPhaseLog = [];
       let s = s0 | 0;
       Math.random = function () {
         s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -179,9 +180,16 @@ async function main() {
     const saveBtn = page.locator('.civ-sl button', { hasText: 'Zapisz' }).first();
     await saveBtn.click({ noWaitAfter: true });
     res.clicks.push('saveDialog:Zapisz');
-    await wait(4000);
-    const hasDialogLeft = await page.$('#civ-sl-name');
-    if (hasDialogLeft) { res.clicks.push('saveDialog:still-open-after-wait'); }
+    // Wait for the real async IndexedDB write + dialog close. The old fixed
+    // sleep could let the run continue after a failed or unfinished save.
+    await page.waitForFunction(() => !document.querySelector('#civ-sl-name'), null, { timeout: 30000 });
+    await wait(250);
+    res.afterSave = await page.evaluate(async () => ({
+      dialogs: Array.from(document.querySelectorAll('[role="dialog"]')).map(d => (d.textContent || '').trim().slice(0, 300)),
+      bodyText: (document.body.innerText || '').slice(-1000),
+      indexedDbNames: typeof indexedDB.databases === 'function' ? (await indexedDB.databases()).map(x => x.name) : null,
+    }));
+    flush();
     // przesuniecie tury po zapisie (dirty)
     await closePause(page, res);
     await wait(300);
@@ -196,7 +204,21 @@ async function main() {
     res.loadEnabled = loadEnabled;
     await page.click('[data-act="load"]', { noWaitAfter: true });
     res.clicks.push('pause[data-act=load]');
-    await page.waitForSelector('.civ-sl-row', { state: 'visible', timeout: 20000 });
+    try {
+      await page.waitForSelector('.civ-sl-row', { state: 'visible', timeout: 20000 });
+    } catch (e) {
+      res.loadDialogDiagnostic = await page.evaluate(() => ({
+        dialogs: Array.from(document.querySelectorAll('[role="dialog"]')).map(d => (d.textContent || '').trim().slice(0, 500)),
+        emptyMessage: document.querySelector('.civ-sl-empty')?.textContent || null,
+        pauseMenu: !!document.querySelector('.civ-pause'),
+        hints: Array.from(document.querySelectorAll('[class*="hint"]')).map(x => (x.textContent || '').trim()).filter(Boolean).slice(-5),
+        bodyTail: (document.body.innerText || '').slice(-1000),
+      }));
+      res.loadDialogDiagnostic.error = String(e).slice(0, 200);
+      flush();
+      throw e;
+    }
+    flush();
     const rowLabel = await page.$$eval('.civ-sl-row', (rs) => rs.map((r) => (r.textContent || '').trim().slice(0, 80)));
     res.loadRows = rowLabel;
     const row = page.locator('.civ-sl-row', { hasText: 'UI-SAVEMAT-t' + SAVE }).first();

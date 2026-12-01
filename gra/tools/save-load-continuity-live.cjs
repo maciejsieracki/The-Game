@@ -154,6 +154,9 @@ async function openSession(chromium, res) {
   page.on('console', (m) => { if (m.type() === 'error') res.consoleErrors.push(m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
   await page.addInitScript((s0) => {
+    // SAVEMAT r5 resume diagnosis: keep the engine's existing phase markers so
+    // a stalled post-load turn can be identified without profiling overhead.
+    window.__civPhaseLog = [];
     let s = s0 | 0;
     Math.random = function () {
       s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -189,7 +192,18 @@ async function openSession(chromium, res) {
     for (;;) {
       const s = await page.evaluate(() => ({ ip: window.__eraTestDebug.isEndTurnInProgress(), turn: window.__eraTestDebug.getWorldState().turn }));
       if (!s.ip && s.turn > before) return s.turn;
-      if (Date.now() - t1 > 400000) throw new Error('endTurn timeout at turn ' + before);
+        if (Date.now() - t1 > 400000) {
+          const diag = await page.evaluate(() => ({
+            turn: window.__eraTestDebug.getWorldState().turn,
+            inProgress: window.__eraTestDebug.isEndTurnInProgress(),
+            phaseMarks: (window.__civPhaseLog || []).slice(-80),
+            pendingTrades: window.__aiTradeWiringTestDebug?.state?.()?.pending?.length ?? null,
+            counters: window.__detHarness?.counters?.() ?? null,
+          })).catch(e => ({ diagnosticError: String(e).slice(0, 200) }));
+          res.postLoadStall = { beforeTurn: before, elapsedMs: Date.now() - t1, ...diag };
+          flush();
+          throw new Error('endTurn timeout at turn ' + before);
+        }
       await wait(300);
     }
   };
