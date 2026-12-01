@@ -16,7 +16,8 @@ Opublikowano wzrost ludności i Spichlerz w FALI 946 oraz ręczne drogi w FALI 9
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 — pierścień miasta po podboju | Lokalny raport Operatora `a3ca3b05f` i kod `d0bc42258` na `CAPTURE-RING-wip/operator`. Przy odczycie nie było zdalnego refa tej gałęzi. | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Zabezpieczyć lokalny kandydat na GitHubie i zlecić niezależną ocenę po potwierdzonym odczycie. Sprawdzić kapitulację i przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
+| R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 — pierścień miasta po podboju | Operator PASS-WITH-NOTES 5/11. Raport `a3ca3b05f` i kod `d0bc42258` na `CAPTURE-RING-wip/operator` potwierdzone zdalnie. Niezależny Evaluator uruchomiony. | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Ocenić kandydat po potwierdzonym odczycie. Sprawdzić kapitulację i przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
+| R-WEB-MANUAL-ROAD-CITY-DRAG-LIVE-Q1 — ręczne drogi na żywo | Operator uruchomiony, ostatni potwierdzony etap 3/11. | Na ROBOCZEJ 947 lub nowszej z tą zmianą sprawdzić przeciągnięcie LPM między własnymi miastami, podgląd, kolejność i koszt odcinków po zwolnieniu, częściowy początek trasy przy braku Pracy oraz brak regresji zwykłego kliknięcia i nieprawidłowego celu. Zachować ślad odtworzenia. [Potwierdzenie wydania](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md). |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
@@ -30,7 +31,7 @@ Opublikowano wzrost ludności i Spichlerz w FALI 946 oraz ręczne drogi w FALI 9
 
 ## Oczekujące na kolejny start
 
-Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyników odczytem gałęzi na GitHubie. Pierścień miasta po podboju ma zapisany lokalnie raport Operatora. Kolejną gotową pozycję wybrać po zwolnieniu slotu i spełnieniu bramek.
+Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyników odczytem gałęzi na GitHubie. Pierścień miasta po podboju ma potwierdzony zdalnie raport Operatora. Kolejną gotową pozycję wybrać po zwolnieniu slotu i spełnieniu bramek.
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
@@ -39,7 +40,6 @@ Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyni
 | 7 | #241 | WAITING, pomiar | Tury 16–30 przy braku żywności, zdrowie wojska, zapis/wczytanie przez interfejs w t3 i t10, zrzuty blokady i gotowej mapy, tooltipy i samouczek. W t3 i t10 potwierdzić na żywo ręczne okna zapisu i wczytania po założeniu stolicy, w tym zapis i odczyt wybranego slotu. Próby zapisu silnika z wcześniejszego SAVEFLAKY nie zaliczają tego kryterium. Wykorzystać ograniczone wyniki SAVEMAT bez otwierania jego wyczerpanej rundy i bez uznawania tego pomiaru za test pełnego maksimum. Tabela utraty ludności zbędna po Q45=B. |
 | 8 | Weryfikacja po SAVESTATEFIX | WAITING, pomiar | Sprawdzić 6 tur po wczytaniu z aktywnym licznikiem cudu AI i okno zapisu między zamknięciem bitwy a wznowieniem AI. Osiągalność problemu kolejek startowych ustalić na wersji z blokadą zapisu przed stolicą. [Raport](../analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md). |
 | 9 | R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 | WAITING 7/11 | Niezależny Final Control po Obronie. Zgłoszenie dotąd nieodtworzone. Rozstrzygnąć dalszą diagnozę na podstawie zapisu lub kroków odtworzenia. AUTO w oblężeniu pozostaje niezmierzone w pełnym przebiegu. [Obrona](runs/R-BITWA-DEAD-UNIT-DISAPPEARS-Q2/30-obrona-claude.md). |
-| 10 | R-WEB-MANUAL-ROAD-CITY-DRAG-LIVE-Q1 | WAITING 3/11, pomiar uzupełniający | Na ROBOCZEJ 947 lub nowszej z tą zmianą sprawdzić przeciągnięcie LPM między własnymi miastami, podgląd, kolejność i koszt odcinków po zwolnieniu, częściowy początek trasy przy braku Pracy oraz brak regresji zwykłego kliknięcia i nieprawidłowego celu. Zachować ślad odtworzenia. [Potwierdzenie wydania](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md). |
 
 ## Zablokowane i odroczone
 

@@ -10182,7 +10182,7 @@ Odczyt bazy 2f2b1a52b: `gra/src/ui/empireDetailPanel.ts` zawiera dziś markup `d
 
 ## 2026-11-30 — R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 — Przejęcie pierścienia miasta i ulepszeń po podboju
 
-STATUS: WAITING (kolejka, etap 3/11 — zakres zapisany, implementacja po zwolnieniu slotu)
+STATUS: OPERATOR PASS-WITH-NOTES 5/11, niezależny Evaluator uruchomiony. [Potwierdzony kandydat](https://github.com/maciejsieracki/The-Game/commit/a3ca3b05f).
 DOMAIN: GAME
 
 [related_to R-WEB-TERRITORY-CITY-FOUNDING-NO-FORT-TAKEOVER-Q1] [related_to R-WEB-TERRITORY-FORT-RING-IMPROVEMENTS-NOT-TRANSFERRED-Q1]
@@ -10250,7 +10250,7 @@ Kolejka obejmuje także przejęcie pierścienia miasta, analizę Egiptu, diagnoz
 
 ## 2026-12-01 — R-WEB-MANUAL-ROAD-CITY-DRAG-LIVE-Q1
 
-STATUS: WAITING, etap 3/11. Weryfikacja uzupełniająca po wydaniu ROBOCZEJ FALI 947.
+STATUS: OPERATOR URUCHOMIONY, ostatni potwierdzony etap 3/11. Weryfikacja uzupełniająca po wydaniu ROBOCZEJ FALI 947.
 
 [related_to R-WEB-MANUAL-ROAD-CITY-DRAG-Q1]
 
