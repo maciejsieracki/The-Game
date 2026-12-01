@@ -1,3 +1,9 @@
+## ROBOCZA 1b998fd1 -- 2026-12-01 -- FALA 947: Ręczne wyznaczanie drogi między miastami (testowa)
+
+- Ręczne wyznaczanie drogi: przeciągnięcie lewym przyciskiem między własnymi miastami w trybie Droga wyświetla trasę. Zwolnienie przycisku zleca budowę odcinków według zwykłych zasad.
+- Final Control PASS-WITH-NOTES ef793076. Po integracji test gestu na poziomie planera i powiązania z kodem PASS, parzystość budowy 17/17, spójność dróg 99/99, TypeScript i Vite PASS. Trzy pakiety audio są identyczne z FALĄ 946.
+- Gestu i widoczności podglądu nie potwierdzono na żywo w grze. Warianty playtestowe w START zachowują dotychczasową konfigurację.
+
 ## ROBOCZA 94df9eeb -- 2026-12-01 -- FALA 946: Wzrost ludności i formularz w Spichlerzu (testowa)
 
 - Wzrost ludności: premie cywilizacji według epoki oraz osobna premia gracza za trudność.
