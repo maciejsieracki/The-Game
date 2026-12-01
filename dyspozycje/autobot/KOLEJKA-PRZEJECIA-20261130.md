@@ -46,6 +46,8 @@ Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyni
 | 9 | R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 | WAITING 7/11 | Niezależny Final Control po Obronie. Zgłoszenie dotąd nieodtworzone. Rozstrzygnąć dalszą diagnozę na podstawie zapisu lub kroków odtworzenia. AUTO w oblężeniu pozostaje niezmierzone w pełnym przebiegu. [Obrona](runs/R-BITWA-DEAD-UNIT-DISAPPEARS-Q2/30-obrona-claude.md). |
 | 11 | #241 — głód i pomiary po t16 | Pozostały otwarte | Sprawdzić przejście tur 16–30 przy braku żywności i zmianę zdrowia wojska tura po turze. Tabela utraty ludności zbędna po Q45=B. |
 | 12 | #241 — dowody interfejsu | Pozostały otwarte | Sprawdzić zrzut blokady zapisu i gotowej mapy po wczytaniu oraz zaktualizowane tooltipy i samouczek. Korzystać z już zabezpieczonych dowodów, jeśli obejmują dany przypadek. |
+| 13 | R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1 | READY 3/11 | Obóz łowiecki kosztuje 5/10/20 Pracy w kolejnych epokach. Ręczna budowa na każdym lesie, niezależnie od terenu pod jego nakładką. Zachować Łowiectwo, własność, Tartak, plon i utrzymanie. Automat gracza i AI zachowuje bieżącą kwalifikację i wybór pól, z nowym wspólnym kosztem. Testy: trzy epoki, ręczny wariant dotąd blokowanego podłoża, brak lasu i wymagania, oraz regresja selekcji automatu. |
+
 
 ## Zablokowane i odroczone
 

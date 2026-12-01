@@ -10259,3 +10259,8 @@ W żywej grze odtworzyć przeciągnięcie lewym przyciskiem między dwoma własn
 ## 2026-12-01 — R-WEB-MANUAL-ROAD-PREVIEW-DENIED-TOAST-Q1 — komunikat podczas podglądu ręcznej drogi
 
 W dowodzie FALI 947 [996d1cfc](https://github.com/maciejsieracki/The-Game/commit/996d1cfcc) Evaluator zwrócił uwagę na widoczny toast „Niedozwolone” podczas poprawnego podglądu trasy. Możliwe jest, że komunikat pozostał z wcześniejszej akcji. Odtworzyć na świeżej sesji. Sprawdzić kolejność, treść i źródło komunikatu przed gestem, podczas podglądu oraz po puszczeniu LPM. W razie potwierdzenia zarejestrować właściwą poprawkę z dowodem. Zakres bieżącego wpisu obejmuje diagnozę. Etap 3/11, oczekuje.
+
+
+## 2026-12-01 — R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1 — koszt i ręczna budowa Obozu łowieckiego
+
+[related_to R-ULEPSZENIA-OBOZ-LOWIECKI-TYLKO-LAS-Q1, R-WEB-HUNTING-CAMP-HILL-NO-FLATTEN-Q1] Decyzja właściciela: koszt budowy Obozu łowieckiego 5 Pracy w Kamieniu i proporcjonalnie 10 w Brązie oraz 20 w Żelazie. Ręczna budowa na każdym lesie niezależnie od terenu pod lasem. Zachować pozostałe wymagania, w tym własność, Łowiectwo i ukończony Tartak. Automat gracza i AI zachowuje dotychczasowe zasady legalności i wyboru pola, korzystając z nowego kosztu. Plon i utrzymanie bez zmian. Stan: 3/11, zakres zarejestrowany, oczekuje na Operatora. Baza odczytana: `b6e86da1d` (FALA 948).
