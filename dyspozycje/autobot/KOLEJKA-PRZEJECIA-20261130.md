@@ -48,6 +48,8 @@ Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyni
 | 12 | #241 — dowody interfejsu | Pozostały otwarte | Sprawdzić zrzut blokady zapisu i gotowej mapy po wczytaniu oraz zaktualizowane tooltipy i samouczek. Korzystać z już zabezpieczonych dowodów, jeśli obejmują dany przypadek. |
 | 13 | R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1 | READY 3/11 | Obóz łowiecki kosztuje 5/10/20 Pracy w kolejnych epokach. Ręczna budowa na każdym lesie, niezależnie od terenu pod jego nakładką. Zachować Łowiectwo, własność, Tartak, plon i utrzymanie. Automat gracza i AI zachowuje bieżącą kwalifikację i wybór pól, z nowym wspólnym kosztem. Testy: trzy epoki, ręczny wariant dotąd blokowanego podłoża, brak lasu i wymagania, oraz regresja selekcji automatu. |
 
+| 14 | R-WEB-STONE-ERA-WAR-TURN-60-Q1 | READY 3/11 | Próg Kamienia 40 → 60 w istniejącej konwencji `currentTurn >= próg`. Bez zmiany kwalifikacji, progów Brązu i Żelaza ani naturalnych wojen. Test granicy t59/t60, starych zapisów z aktywną lub jeszcze nierozpoczętą wojną oraz opisów/UI. |
+
 
 ## Zablokowane i odroczone
 

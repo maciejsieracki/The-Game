@@ -10264,3 +10264,8 @@ W dowodzie FALI 947 [996d1cfc](https://github.com/maciejsieracki/The-Game/commit
 ## 2026-12-01 — R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1 — koszt i ręczna budowa Obozu łowieckiego
 
 [related_to R-ULEPSZENIA-OBOZ-LOWIECKI-TYLKO-LAS-Q1, R-WEB-HUNTING-CAMP-HILL-NO-FLATTEN-Q1] Decyzja właściciela: koszt budowy Obozu łowieckiego 5 Pracy w Kamieniu i proporcjonalnie 10 w Brązie oraz 20 w Żelazie. Ręczna budowa na każdym lesie niezależnie od terenu pod lasem. Zachować pozostałe wymagania, w tym własność, Łowiectwo i ukończony Tartak. Automat gracza i AI zachowuje dotychczasowe zasady legalności i wyboru pola, korzystając z nowego kosztu. Plon i utrzymanie bez zmian. Stan: 3/11, zakres zarejestrowany, oczekuje na Operatora. Baza odczytana: `b6e86da1d` (FALA 948).
+
+
+## 2026-12-01 — R-WEB-STONE-ERA-WAR-TURN-60-Q1 — najwcześniejsza tura wojny epoki Kamienia
+
+[related_to R-WEB-ERA-WAR-40-TURNS-NONOVERLAP-Q1] Decyzja właściciela: przesunąć najwcześniejszą turę rozpoczęcia wymuszonej wojny epoki Kamienia na 60. Obecny próg Kamienia wynosi 40 i silnik sprawdza `currentTurn >= próg`. Zachować tę konwencję, pozostałe warunki kwalifikacji, aktualne progi Brązu i Żelaza (po 0), naturalne wojny i obsługę już rozpoczętych wojen w starszych zapisach. Sprawdzić t59/t60 i kolejne tury, brak retroaktywnego wycofania po wczytaniu i zgodność opisów/UI. Status 3/11, zakres zarejestrowany. Baza odczytana: `b6e86da1d` (FALA 948).
