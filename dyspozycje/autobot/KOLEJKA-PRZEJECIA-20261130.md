@@ -124,3 +124,8 @@ Właściciel tych tematów: koordynator dróg, ulepszeń i gospodarki AI. Baza o
 - Komunikat podglądu: Evaluator R2 FAIL z powodu dowodów live i powiązania dispatchu. Następny etap: Operator rundy 2 odpowiada na zarzuty i uzupełnia dowody.
 - Wzrost Egiptu: zapisano ocenę obserwacji FALI 947. Następny etap: niezależna kontrola zakresu dowodu po rozpatrzeniu uwag Evaluatora. FALA 948 i przyczyna przewagi AI pozostają otwarte.
 - Obóz łowiecki: Operator w toku, weryfikuje także opisy w CivPedii.
+
+## Wyniki dalszych ocen
+
+- Obóz: kandydat 6c2b13719. Ocena zgłosiła stare wymaganie i cenę w poradniku oraz CivPedii. Wraca do Operatora.
+- Droga do obcego miasta: ocena potwierdziła odmowę, ale zrzuty pokazują Pracę 0 przy raporcie 120. Wraca do Operatora.
