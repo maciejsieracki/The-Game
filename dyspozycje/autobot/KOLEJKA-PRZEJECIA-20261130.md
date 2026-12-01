@@ -1,6 +1,6 @@
 # Kolejka przejęcia AutoBot — 30 listopada 2026
 
-Punkt odniesienia: `origin/main 380e9de7`, ROBOCZA FALA 944 (`23bb9946`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
+Punkt odniesienia: `origin/main 38ffaeaf`, ROBOCZA FALA 945 (`80d46616`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
 
 ## Przejścia kolejki
 
@@ -14,17 +14,17 @@ Punkt odniesienia: `origin/main 380e9de7`, ROBOCZA FALA 944 (`23bb9946`). Ten pl
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 — drogi przed fortami | Final Control PASS (8), integracja i wydanie ROBOCZEJ zlecone | [Kontrola c813ef5a](https://github.com/maciejsieracki/The-Game/commit/c813ef5ad): testy 72/17/57/99/24 oraz typecheck PASS. [Integracja przygotowana na gałęzi wydania w ffe12981](https://github.com/maciejsieracki/The-Game/commit/ffe12981), bez potwierdzonej publikacji na main. Pozostają bramki i odczyt wydania. |
 | RIVVAR — generator rzek 1:4:16, Q40 | Decyzja właściciela zaakceptowana, Operator wariantu łączonego zlecony | Właściciel: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię RIVERTREE2 z gęstszymi ujściami i ochroną pokrycia z RIVERS3B. [Porównanie](https://github.com/maciejsieracki/The-Game/commit/38ee463d) · [Niezależna ocena](https://github.com/maciejsieracki/The-Game/commit/95b41708). Następnie niezależna ocena, kontrola końcowa, integracja i wydanie. |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
 - **TREASMSG (11/11)**. Final Control PASS [d6447e42](https://github.com/maciejsieracki/The-Game/commit/d6447e42). Opublikowano w [FALI 944, 23bb9946](https://github.com/maciejsieracki/The-Game/commit/23bb9946) i potwierdzono zdalny odczyt. Bieżący [main 380e9de7](https://github.com/maciejsieracki/The-Game/commit/380e9de7) zawiera wpis potwierdzający publikację.
 - **SAVEFLAKY**. Integracja i odczyt potwierdzone na [main 380e9de7](https://github.com/maciejsieracki/The-Game/commit/380e9de7). [Final Control c3edda8d](https://github.com/maciejsieracki/The-Game/commit/c3edda8d): PASS-WITH-SCOPE-LIMITS dla zapisu zaplecza po założeniu stolicy. Do main trafiły wyłącznie narzędzie testowe, raporty i wyniki, bez zmiany kodu gry ani osobnej publikacji. Test nie potwierdza obsługi ręcznego okna zapisu, późnej rozgrywki ani limitów IndexedDB. Wrócić tylko po odtworzeniu błędu w warunkach zgłoszenia.
+- **Drogi przed fortami (11/11)**. [Final Control c813ef5a](https://github.com/maciejsieracki/The-Game/commit/c813ef5ad), integracja `ffe12981`, [ROBOCZA FALA 945, 80d46616](https://github.com/maciejsieracki/The-Game/commit/80d46616), [potwierdzenie wydania na main, 38ffaeaf](https://github.com/maciejsieracki/The-Game/commit/38ffaeaf). Manifest potwierdza MD5 `23cb725a8557965f283f83882be5695a`. Nie sprawdzano interfejsu na żywo.
 
 ## Oczekujące na kolejny start
 
-Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania. Następny nowy temat to ręczna droga między miastami. Start po zakończeniu albo udokumentowanej blokadzie rozpoczętej Infrastruktury i przy wolnym slocie.
+Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania. Następny nowy temat to ręczna droga między miastami. Infrastruktura jest zakończona, ręczne drogi kwalifikują się do startu przy wolnym slocie.
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
