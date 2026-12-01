@@ -14,8 +14,7 @@ Punkt odniesienia: `origin/main 380e9de7`, ROBOCZA FALA 944 (`23bb9946`). Ten pl
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| SAVEMAT — macierz zapisu i wczytania | Runda 5: wynik częściowy Operatora (5), niezależny Evaluator zlecony | [Wynik c7b6ace0](https://github.com/maciejsieracki/The-Game/commit/c7b6ace07): t4–t9, 6/6 zgodnych tur po bezpośrednim wczytaniu zapisu maksimum A2 ze zredukowanego startu (1 rywal, 4 cywilizacje), bez błędów strony. Pełne maksimum przez UI, drugie ziarno i pełna zgodność surowych zapisów pozostają niepotwierdzone. [Próba UI 88e04ccb](https://github.com/maciejsieracki/The-Game/commit/88e04ccb) przekroczyła czas oczekiwania na dialog. |
-| R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 — drogi przed fortami | Final Control PASS (8), integracja i wydanie ROBOCZEJ zlecone | [Kontrola c813ef5a](https://github.com/maciejsieracki/The-Game/commit/c813ef5ad): testy 72/17/57/99/24 oraz typecheck PASS. Zintegrować na świeżym main i ponowić bramki oraz odczyt artefaktów. |
+| R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 — drogi przed fortami | Final Control PASS (8), integracja i wydanie ROBOCZEJ zlecone | [Kontrola c813ef5a](https://github.com/maciejsieracki/The-Game/commit/c813ef5ad): testy 72/17/57/99/24 oraz typecheck PASS. [Integracja przygotowana na gałęzi wydania w ffe12981](https://github.com/maciejsieracki/The-Game/commit/ffe12981), bez potwierdzonej publikacji na main. Pozostają bramki i odczyt wydania. |
 | RIVVAR — generator rzek 1:4:16, Q40 | Decyzja właściciela zaakceptowana, Operator wariantu łączonego zlecony | Właściciel: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię RIVERTREE2 z gęstszymi ujściami i ochroną pokrycia z RIVERS3B. [Porównanie](https://github.com/maciejsieracki/The-Game/commit/38ee463d) · [Niezależna ocena](https://github.com/maciejsieracki/The-Game/commit/95b41708). Następnie niezależna ocena, kontrola końcowa, integracja i wydanie. |
 
 ## Zakończone i potwierdzone zdalnym odczytem
@@ -43,6 +42,7 @@ Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z p
 
 | Sprawa | Warunek powrotu |
 |---|---|
+| SAVEMAT — macierz zapisu i wczytania | ZABLOKOWANY; niezależny Evaluator FAIL w rundzie 5/5 ([raport f3cc9830](https://github.com/maciejsieracki/The-Game/commit/f3cc9830)). Brak zgodności bajtowej dla 4242 (0/10), brak pary dla ziarna 7 i pełnego UI maksimum z 6 turami po wczytaniu. Zachować [render i ograniczony dowód 6/6](https://github.com/maciejsieracki/The-Game/commit/c7b6ace07) oraz surowe dane. Obrona może odpowiedzieć w obecnych kryteriach. Zwykła kolejna runda wyczerpana; dalsza próba albo zmiana kryteriów wymaga jawnej decyzji zgodnie z C-053. Pojedynczy głos ani wynik częściowy nie stanowi akceptacji. |
 | 24 818 brązu u Inków | Historia zmian zapasu lub zapis umożliwiający odtworzenie. Brak potwierdzonego błędu. |
 | +9 857 do puli Pracy | Stan jednej tury z kolejkami i rozchodami. Brak potwierdzonego błędu. |
 | Duża cywilizacja i odkrywanie mgły klawiszem F | Zweryfikować aktualny status skryptów D-FOG-F i zakres pomiaru po bieżącej kolejce. |
