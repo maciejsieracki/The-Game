@@ -10255,3 +10255,7 @@ STATUS: OPERATOR URUCHOMIONY, ostatni potwierdzony etap 3/11. Weryfikacja uzupe�
 [related_to R-WEB-MANUAL-ROAD-CITY-DRAG-Q1]
 
 W żywej grze odtworzyć przeciągnięcie lewym przyciskiem między dwoma własnymi miastami, widoczny podgląd, kolejność zlecania odcinków i rzeczywisty koszt Pracy. Powtórzyć przy środkach wystarczających na część trasy. Sprawdzić zwykłe kliknięcie i nieprawidłowy cel. Zachować kroki i dowody. Zgłoszenie jest weryfikacją zakresu niezmierzonego w [potwierdzeniu wydania](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md).
+
+## 2026-12-01 — R-WEB-MANUAL-ROAD-PREVIEW-DENIED-TOAST-Q1 — komunikat podczas podglądu ręcznej drogi
+
+W dowodzie FALI 947 [996d1cfc](https://github.com/maciejsieracki/The-Game/commit/996d1cfcc) Evaluator zwrócił uwagę na widoczny toast „Niedozwolone” podczas poprawnego podglądu trasy. Możliwe jest, że komunikat pozostał z wcześniejszej akcji. Odtworzyć na świeżej sesji. Sprawdzić kolejność, treść i źródło komunikatu przed gestem, podczas podglądu oraz po puszczeniu LPM. W razie potwierdzenia zarejestrować właściwą poprawkę z dowodem. Zakres bieżącego wpisu obejmuje diagnozę. Etap 3/11, oczekuje.
