@@ -2034,7 +2034,9 @@ if (process.env.WIRING_A_ATTACK_ORDER_STEPS) {
 // (`blockadeActive = false`; w ciele czesc B #422), `siegeWallCol = -1` (oblezenie reczne = r3). Wejscie sceny
 // (`inputs`) jest w formacie `vectors.json`, wiec test Rust buduje te sama scene przez `SiegeBattleSession::prepare_scene`
 // i NADPISUJE stan (pozycje, flagi, zajetosc, doktryna) z migawki. Zapis: `manual_body_step_vectors.json` (`WIRING_A_OUT`).
-if (process.env.WIRING_A_MANUAL_BODY_STEPS) {
+// WIRING_A_MANUAL_BODY_CLIMB=1: osobne wektory wejścia na mur w trybie ręcznym.
+const manualBodyClimb = !!process.env.WIRING_A_MANUAL_BODY_CLIMB;
+if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
   const tS = Date.now();
   let seed = 0x417417;
   const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -2174,6 +2176,7 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS) {
         base: boardName, label, unit: key(ru), side: ru.side, order: orderJson(order),
         playerSide: bs._deployPlayerSideOpt, wallCol: bs.siegeWallCol, wallEverBreached: !!bs.wallEverBreached,
         units: { atk: bs.atk.map(uj), def: bs.def.map(uj) },
+        ...(manualBodyClimb ? { towerRows: [...bs.towerAtWallRows], moveLeft: ru.moveLeft } : {}),
         groupMeta: [...bs._groupMeta.entries()].map(([k, m]) => [k, { doctrine: m.doctrine, autoPlay: m.autoPlay }]),
         occ: [...bs.occByKey.entries()].map(([k, u]) => [...k.split(',').map(Number), key(u)]),
       };
@@ -2199,6 +2202,10 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS) {
               def: bs.def.map((u) => [u.q, u.r, bs.occByKey.get(ck(u.q, u.r)) === u]),
             },
             occSize: bs.occByKey.size,
+            ...(manualBodyClimb ? {
+              climb: { onWallWalkway: !!ru.onWallWalkway, moveLeft: ru.moveLeft,
+                wallEverBreached: !!bs.wallEverBreached, log: [...bs.log] },
+            } : {}),
           },
         });
         ok = true;
@@ -2206,6 +2213,44 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS) {
       rec = null;
       return ok;
     };
+    if (manualBodyClimb) {
+      // Ten sam stan wejściowy dla rozkazów ataku, auto-piechoty i kontroli hold.
+      // Wykonuje się pełne _activateUnit → _performPlayerOrder → _trySiegeTowerClimb.
+      bs.siegeWallCol = wallCol0;
+      bs._generalSettings.blockadeActive = false;
+      bs._deployPlayerSideOpt = 'atk';
+      const ru = bs.atk[0];
+      const foe = bs.def[0];
+      const rows = [...bs.wallTileHp.keys()];
+      const row = rows.find((r) =>
+        rows.includes(r + 1) && !bs.occByKey.has(ck(wallCol0, r)) &&
+        !bs.occByKey.has(ck(wallCol0 - 2, r)) && bs._passableForUnit(ru, wallCol0 - 2, r) &&
+        !bs.occByKey.has(ck(wallCol0 - 1, r)) && bs._passableForUnit(ru, wallCol0 - 1, r));
+      if (row === undefined) throw new Error('brak pasa do wspinaczki: ' + base.name);
+      for (const [label, order, breached, dc, dr] of [
+        ['climb-attack', { type: 'attack', targetId: foe.bu.id }, false, -2, 0],
+        ['climb-attackMove', { type: 'attackMove', col: wallCol0 + 1, row }, true, -1, 1],
+        ['climb-none', { type: 'none' }, false, -1, 1],
+        ['climb-hold', { type: 'hold' }, false, -2, 0],
+      ]) {
+        bs.occByKey.delete(ck(ru.q, ru.r));
+        [ru.q, ru.r] = [wallCol0 + dc, row];
+        bs.occByKey.set(ck(ru.q, ru.r), ru);
+        ru.onWallWalkway = false;
+        ru.moveLeft = 4;
+        ru.unitDoctrine = 'steady';
+        bs._groupMeta = new Map();
+        bs.towerAtWallRows = new Set([row + dr]);
+        bs.wallEverBreached = breached;
+        bs.log.length = 0;
+        if (!runCase(ru, order, label, base.name)) throw new Error('odrzucony przypadek: ' + label);
+        const e = cases.at(-1).expect;
+        if (e.doneCalls !== 1 || e.ret !== true || e.climb.onWallWalkway !== (order.type !== 'hold')) {
+          throw new Error('niespodziewana gałąź: ' + base.name + ' ' + label + ' ' + JSON.stringify(e));
+        }
+      }
+      continue;
+    }
     const blockGreedy = (ru, tc, tr) => {
       const dc = Math.sign(tc - ru.q);
       const dr = Math.sign(tr - ru.r);
@@ -2349,7 +2394,8 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS) {
   const shaS = hash.digest('hex');
   if (shaS !== EXPECTED_SHA256) throw new Error('straznik SHA-256 pinu: ' + shaS + ' != ' + EXPECTED_SHA256);
   const txt = JSON.stringify({ pin: PIN, pinSha256: shaS, bfCols: BF_COLS_PIN, bfRows: BF_ROWS_PIN, dropped, inputs, cases }) + '\n';
-  const outPath = process.env.WIRING_A_OUT ?? join(here, 'p6_k5loop_wiring_a_pin_vectors', 'manual_body_step_vectors.json');
+  const outPath = process.env.WIRING_A_OUT ?? join(here, 'p6_k5loop_wiring_a_pin_vectors',
+    manualBodyClimb ? 'manual_body_climb_vectors.json' : 'manual_body_step_vectors.json');
   writeFileSync(outPath, txt);
   console.log(createHash('md5').update(txt).digest('hex') + '  ' + outPath);
   process.exit(0);

@@ -31,6 +31,7 @@ use civ_engine::domain::siege_battle_session::{
     SceneInput, SessionData, SiegeBattleSession, TerrainRangeRow, DEF_ID_BASE,
 };
 use civ_engine::domain::siege_prod_manual::ManualRun;
+use civ_engine::domain::siege_tactics_actions::BattleAction;
 use civ_engine::domain::siege_tactics_autobatch::cell_key;
 use civ_engine::domain::siege_tactics_blow_env::TerrainRow;
 use civ_engine::domain::siege_tactics_doctrine_state::GroupDoctrine;
@@ -43,6 +44,8 @@ use civ_engine::domain::siege_tactics_turnseq::UnitRef;
 use serde_json::Value;
 
 const VECTORS: &str = include_str!("p6_k5loop_wiring_a_pin_vectors/manual_body_step_vectors.json");
+const CLIMB_VECTORS: &str =
+    include_str!("p6_k5loop_wiring_a_pin_vectors/manual_body_climb_vectors.json");
 const PIN_DATA: &str = include_str!("p6_k5loop_wiring_a_pin_vectors/pin_data.json");
 const PIN: &str = "07d2fbd72f758705f8e1d59cc4968027ffbafe75";
 const PIN_SHA256: &str = "3eeeb760bc0efdbb8108ac3dcf36efe5a202a8f1bec5583ede354abc0d4da34d";
@@ -319,6 +322,7 @@ fn run_case(
         .iter()
         .position(|n| n == actor_name)
         .ok_or("aktor spoza rosteru")?;
+    let climb = c["expect"].get("climb");
     let actor = UnitRef {
         side: actor_side,
         idx: actor_ix,
@@ -395,6 +399,10 @@ fn run_case(
         body.wall_ever_breached = c["wallEverBreached"] == true;
         env.wall_ever_breached = body.wall_ever_breached;
     }
+    if let Some(rows) = c["towerRows"].as_array() {
+        body.tower_at_wall_rows = rows.iter().map(int).collect();
+        st.atk[actor_ix].c.move_left = f(&c["moveLeft"]);
+    }
     st.manual_mode = true;
     st.player_side = player_side;
     body.enable_manual_exec(player_side);
@@ -438,7 +446,8 @@ fn run_case(
     );
     body.set_now(1000.0);
     let before = body.manual.records.len();
-    let _dur = body.start(actor, st);
+    let actions_before = body.pending_actions().len();
+    let dur = body.start(actor, st);
     if body.manual.records.len() != before + 1 {
         return Err(format!(
             "brak decyzji rozkazu gracza (tagi {:?}, ślad {:?})",
@@ -451,6 +460,49 @@ fn run_case(
     // (`_schedule(STEP_GAP_MS)`) to osobne wywołania pinu i NIE są tu domykane.
     let timers = body.take_timers();
     let had_timer = !timers.is_empty();
+    if let Some(e) = climb {
+        let stepped = e["onWallWalkway"] == true;
+        assert_eq!(c["expect"]["ret"], true);
+        assert_eq!(c["expect"]["doneCalls"], 1);
+        assert_eq!(
+            run,
+            if stepped {
+                ManualRun::SiegeClimb
+            } else {
+                ManualRun::Done
+            }
+        );
+        assert_eq!(dur.to_bits(), 0.0_f64.to_bits());
+        assert!(!had_timer, "wejście na mur jest synchroniczne");
+        assert!(body.unported.is_empty(), "{:?}", body.unported);
+        body.complete(actor, st);
+        assert_eq!(body.units[0][actor_ix].activate.on_wall_walkway, stepped);
+        assert_eq!(
+            st.atk[actor_ix].c.move_left.to_bits(),
+            f(&e["moveLeft"]).to_bits()
+        );
+        assert_eq!(body.wall_ever_breached, e["wallEverBreached"] == true);
+
+        let mut actions = Vec::new();
+        for action in &body.pending_actions()[actions_before..] {
+            match &action.action {
+                BattleAction::Log { text } => actions.push(serde_json::json!(text)),
+                BattleAction::ClimbWall { unit, from, to } => {
+                    assert_eq!(
+                        (*unit, *from, *to),
+                        (actor, pos0, pair(&c["expect"]["pos"]))
+                    );
+                    actions.push(serde_json::json!(["climb"]));
+                }
+                other => panic!("nieoczekiwana akcja wspinaczki: {other:?}"),
+            }
+        }
+        let mut expected = e["log"].as_array().unwrap().clone();
+        if stepped {
+            expected.push(serde_json::json!(["climb"]));
+        }
+        assert_eq!(actions, expected);
+    }
     for (_, id) in timers {
         body.fire_timer(id, st);
     }
@@ -464,6 +516,7 @@ fn run_case(
     );
     let (kind, step, attack) = match run {
         ManualRun::Done => ("done", None, None),
+        ManualRun::SiegeClimb if climb.is_some() => ("done", None, None),
         ManualRun::Attack(t) => ("attack", None, Some(t)),
         // Odmowa bramki muru (`_doMove` `:8689-8693`): decyzja `move`, ale jednostka stoi.
         ManualRun::Move { .. } if pos == pos0 => ("done", None, None),
@@ -850,4 +903,29 @@ fn tryb_reczny_ciala_marsz_atomowy_zgodny_z_pinem() {
         cases.len(),
         &fails[..fails.len().min(10)]
     );
+}
+
+/// Wektory z pełnego `_activateUnit` pinu. Generacja:
+/// `WIRING_A_MANUAL_BODY_CLIMB=1 node rust-port/engine/tests/p6_k5loop_wiring_a_gen.mjs`.
+#[test]
+fn tryb_reczny_wejscie_na_mur_po_wiezy_zgodne_z_pinem() {
+    let v: Value = serde_json::from_str(CLIMB_VECTORS).unwrap();
+    assert_eq!(v["pin"], PIN);
+    assert_eq!(v["pinSha256"], PIN_SHA256);
+    let data = pin_session_data();
+    let cases = v["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 12);
+    for c in cases {
+        for atomic in [false, true] {
+            let got = run_case(c, &v["inputs"], &data, atomic)
+                .unwrap_or_else(|e| panic!("{} {}: {e}", c["base"], c["label"]));
+            let differences = diff(&got, &expected(c));
+            assert!(
+                differences.is_empty(),
+                "{} {}: {differences:?}",
+                c["base"],
+                c["label"]
+            );
+        }
+    }
 }
