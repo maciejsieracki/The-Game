@@ -1,6 +1,6 @@
 'use strict';
 
-// Focused end-of-turn population behavior receipt for the five lud_* fields.
+// Focused end-of-turn population behavior receipt for the still-active matrix lud_* fields.
 // Run from gra/: node tools/pr141-population-behavior-test.cjs
 // Synthetic fixture profiles perturb one raw field at a time; production data is read-only.
 const fs = require('fs');
@@ -78,7 +78,7 @@ const rationParams = {
   racjeWzrostProc1: 3, racjeWzrostProc2: 5, racjeWzrostProc3: 7,
 };
 const fields = [
-  'lud_wzrost_proc', 'lud_spadek_proc', 'lud_zdrowie_proc',
+  'lud_spadek_proc', 'lud_zdrowie_proc',
   'lud_zadowolenie_bazowe', 'lud_limit_populacji',
 ];
 let passed = 0;
@@ -164,7 +164,6 @@ equal(baseline[11].population, 6, 'neutral target baseline population');
 equal(baseline[11].frac, baseline[22].frac, 'neutral target/control baseline state parity');
 
 const cases = [
-  { field: 'lud_wzrost_proc', value: 0.10, setup: { population: 6, builtIds: ['akwedukt'] }, fed: { 11: true } },
   { field: 'lud_spadek_proc', value: 1, setup: { population: 4, poziomRacji: 1.5 }, fed: { 11: false } },
   { field: 'lud_zdrowie_proc', value: 1, setup: { population: 6, builtIds: ['akwedukt'] }, fed: { 11: true } },
   { field: 'lud_zadowolenie_bazowe', value: 20, setup: { population: 6, builtIds: ['akwedukt'] }, fed: { 11: true } },
@@ -201,14 +200,6 @@ const lowFloor = runTurn({
   'fixture-target': { ...defaults, lud_spadek_proc: 2 }, 'fixture-control': { ...defaults },
 }, { 11: { population: 1, poziomRacji: 1.5 }, 22: { population: 1, poziomRacji: 1.5 } }, { 11: false, 22: false });
 equal(lowFloor[11].population, 1, 'hunger loss preserves minimum population one');
-const growthRoundingLow = runTurn({
-  'fixture-target': { ...defaults, lud_wzrost_proc: 0.004 }, 'fixture-control': { ...defaults },
-}, { 11: { population: 6, wzrostUlamkowy: 0, builtIds: ['akwedukt'] }, 22: { population: 6, wzrostUlamkowy: 0, builtIds: ['akwedukt'] } });
-const growthRoundingHalf = runTurn({
-  'fixture-target': { ...defaults, lud_wzrost_proc: 0.005 }, 'fixture-control': { ...defaults },
-}, { 11: { population: 6, wzrostUlamkowy: 0, builtIds: ['akwedukt'] }, 22: { population: 6, wzrostUlamkowy: 0, builtIds: ['akwedukt'] } });
-equal(Number((growthRoundingHalf[11].frac - growthRoundingLow[11].frac).toFixed(8)), 0.06,
-  'growth contribution rounds at the half percentage-point boundary (0.5 p.p. -> 1 p.p.)');
 const hardCap = runTurn({
   'fixture-target': Object.fromEntries(fields.map(k => [
     k, matrix.cywilizacje.find(r => r.ikonaId === 'chinczycy')?.params[k] ?? matrix.defaults[k] ?? 0,
@@ -219,7 +210,8 @@ const hardCap = runTurn({
   22: { population: 13, wzrostUlamkowy: 0.8, poziomRacji: 6, builtIds: ['akwedukt'] },
 });
 equal(hardCap[11].population, 14, 'Chinese +2 delta and Aqueduct cap stop attempted 13-to-15 growth at 14');
-check(hardCap[11].frac >= 1, '14 cap prevents consuming the remaining attempted growth beyond 14', hardCap[11]);
+check(hardCap[11].frac >= 0 && hardCap[11].frac < 1,
+  'growth buffer remains normalized after the unchanged cap blocks further growth', hardCap[11]);
 
 fs.rmSync(TEMP, { recursive: true, force: true });
 console.log('per-field final state:', JSON.stringify(observed));

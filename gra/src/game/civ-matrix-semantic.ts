@@ -88,7 +88,7 @@ const PARAMETER_IDS = Object.keys(DATA.paramDefs);
 const CIVILIZATION_ROWS = DATA.cywilizacje;
 
 const PROVEN_CONSUMERS: Readonly<Record<string, string>> = {
-  lud_wzrost_proc: 'population-growth-v85.ts:230–232 — wkład wzrostu ludności; trudność ×0.50/×1.00/×1.50',
+  lud_wzrost_proc: 'Retired by R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1: runtime values are in gra/data/population-growth-civ-bonuses.json; legacy civ-matrix cells are neutral.',
   lud_spadek_proc: 'population-growth-v85.ts:339–365, 490–528 — centralny głód skaluje istniejący ubytek liniowo przez bufor ułamkowy; minimum populacji zachowane',
   lud_zdrowie_proc: 'population-growth-v85.ts:248–255, 496–503 — centralny growthPct skaluje raz istniejący wkład floor(max(0, zdrowie)/10); raw health i legacy healthModifier bez zmian',
   lud_zadowolenie_bazowe: 'main.ts:32134–32149 + population-growth-v85.ts:248–255, 496–503 — jeden resolved bonus ownerCivMap trafia do Order/rewolty i bounded happiness-to-growth',
@@ -165,7 +165,6 @@ const PROVEN_CONSUMERS: Readonly<Record<string, string>> = {
 };
 
 const REAL_GAMEPLAY = new Set([
-  'lud_wzrost_proc',
   'lud_spadek_proc',
   'lud_zdrowie_proc',
   'lud_zadowolenie_bazowe',
@@ -237,6 +236,7 @@ const REAL_GAMEPLAY = new Set([
 ]);
 
 const UI_ONLY = new Set([
+  'lud_wzrost_proc',
   'dip_sklonnosc_sojusze',
   'dip_lojalnosc',
   'dip_prog_wojny',
@@ -433,9 +433,6 @@ function difficultyBehavior(parameterId: string, status: CivMatrixConsumerStatus
     || status === 'DECISION_REQUIRED'
   ) {
     return 'Panel etykiet używa wyłącznie tożsamości Normal; brak deklarowanego efektu Easy/Hard.';
-  }
-  if (parameterId === 'lud_wzrost_proc') {
-    return 'Normal ×1.00; aktywny konsument wzrostu stosuje Easy ×0.50 i Hard ×1.50 do wkładu cywilizacji.';
   }
   if (
     parameterId === 'lud_spadek_proc'

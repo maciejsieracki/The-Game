@@ -7890,7 +7890,7 @@ async function boot(): Promise<void> {
               orderMultMap, empireEpochForOwner, unlockedTechSetForOwner, tradeRouteBuildingBonusByCity,
               ctx.tradeIncomeByCity, ctx.territoryNodes, cityRelig, buildWonderCityYieldsByOwnerMap([oid]),
               ctx.zlotoAccess, makeOwnerRuntimeActiveLabelsResolver(), makeOwnerEmpireStockResolver(),
-              splitMap, ownerDefaultPodzialPracy, ctx.maritimeTradeIncomeByCity, new Map(),
+              splitMap, ownerDefaultPodzialPracy, ctx.maritimeTradeIncomeByCity, new Map(), humanSeats.humanOwnerIds,
             );
             const eu = rows.filter(r => !removed.has(r.u.id)).map(r => r.e);
             const upk = previewOwnerUpkeep(
@@ -23399,6 +23399,7 @@ async function boot(): Promise<void> {
         makeOwnerEmpireStockResolver(),
         ownerDefaultPodzialHandlu,
         ownerDefaultPodzialPracy,
+        new Map(), new Map(), humanSeats.humanOwnerIds,
       );
       const efParams = buildEmpireFoodParams(data.econParams, _menuDifficulty);
       const foodSt = empireFoodStates.get(0) ?? freshEmpireFoodState();
@@ -23617,6 +23618,7 @@ async function boot(): Promise<void> {
         makeOwnerEmpireStockResolver(),
         ownerDefaultPodzialHandlu,
         ownerDefaultPodzialPracy,
+        new Map(), new Map(), humanSeats.humanOwnerIds,
       );
       const solCityIds = new Set<string>();
       let uchwalaSolSpichlerzIICount = 0;
@@ -23833,6 +23835,7 @@ async function boot(): Promise<void> {
         ownerDefaultPodzialPracy,
         maritimeTradeIncomeByCityPreview,
         manualWorkTaxPreviewByCity,
+        humanSeats.humanOwnerIds,
       );
       const playerEcon = sumEconomyForPlayerCities(preview, cities);
       _lastPieniadzRate = playerEcon.pieniadz;
@@ -23920,6 +23923,7 @@ async function boot(): Promise<void> {
             buildWonderCityYieldsByOwnerMap([0]), makeOwnerZlotoAccessResolver(),
             makeOwnerRuntimeActiveLabelsResolver(), makeOwnerEmpireStockResolver(),
             ownerDefaultPodzialHandlu, ownerDefaultPodzialPracy, maritimeTradeIncomeByCityPreview, manualWorkTaxPreviewByCity,
+            humanSeats.humanOwnerIds,
           );
           const econPrzed = previewDomyslny();
           const spichlerzByCityProj = new Map<string, import('./game/building-resource-gate').SpichlerzCityBonusState>();
@@ -24028,6 +24032,7 @@ async function boot(): Promise<void> {
             buildWonderCityYieldsByOwnerMap([0]), makeOwnerZlotoAccessResolver(),
             makeOwnerRuntimeActiveLabelsResolver(), makeOwnerEmpireStockResolver(),
             splitMap, ownerDefaultPodzialPracy, maritimeTradeIncomeByCityPreview, manualWorkTaxPreviewByCity,
+            humanSeats.humanOwnerIds,
           );
           const meSplit = ownerDefaultPodzialHandlu.get(ME()) ?? DEFAULT_PODZIAL_HANDLU;
           const altSplit = normalizePodzialHandlu({
@@ -35728,6 +35733,7 @@ async function boot(): Promise<void> {
       data,
       isMe: (ownerId: number) => isMe(ownerId),
       difficulty: _menuDifficulty,
+      humanOwnerIds: humanSeats.humanOwnerIds,
       getCities: () => cities,
       getTradeRoutes: () => tradeRoutes,
       getTradeIncomeByCity: (cityId: string) => {
@@ -44174,7 +44180,7 @@ async function boot(): Promise<void> {
             // cityStateDifficulty (osobny suwak), AI wg trudności menu, gracz wg menu.
             (oid: number) => effectiveGameDifficultyForOwner(oid),
             stateAdmByOwner,
-            { kosztJednostekPace: kosztJednostekPaceUtrzymania() },
+            { kosztJednostekPace: kosztJednostekPaceUtrzymania(), humanOwnerIds: humanSeats.humanOwnerIds },
           );
           // R-WEB-UI-RESOURCE-SOURCE-LEDGER-SKAD-ZAPASY-Q1 (partia 2b): pobory poza tickiem (budowa, rekrutacja)
           // z okna pending wchodzą do rekordu tej tury; okno czyszczone.
@@ -45796,6 +45802,7 @@ async function boot(): Promise<void> {
                 econParams: buildEconParams(data, _menuDifficulty),
                 rationParams: efParamsGrowth.rationParams,
                 difficulty: _menuDifficulty,
+                humanOwnerIds: humanSeats.humanOwnerIds,
                 ownerCivByOwnerId: ownerCivMap,
                 orderGrowthMultByCity: growthMultMap,
                 manpowerMaxMultByOwnerId,
@@ -50771,6 +50778,7 @@ async function boot(): Promise<void> {
         data,
         isMe: (ownerId: number) => isMe(ownerId),
         difficulty: _menuDifficulty,
+        humanOwnerIds: humanSeats.humanOwnerIds,
         getCities: () => cities,
         getTradeRoutes: () => tradeRoutes,
         getOwnerLabel: (ownerId: number) => ownerDiploLabel(ownerId),

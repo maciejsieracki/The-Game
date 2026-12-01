@@ -342,6 +342,8 @@ export interface GarrisonUnit {
 export interface CityPanelConfig {
   data?: GameData;
   difficulty?: Difficulty;
+  /** Human-controlled owners; used for the human-only population growth bonus. */
+  humanOwnerIds?: readonly number[];
   getCities?: () => City[];
   getEpoch?: (ownerId: number) => number;
   getUnlockedTechs?: (ownerId: number) => string[];
@@ -1463,6 +1465,8 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
       wealthPoziom: ws.poziom ?? 0,
       spichlerzState,
       civKey: cfg.getCivKey?.(city.ownerId) ?? null,
+      ownerEra: cfg.getEpoch?.(city.ownerId) ?? 1,
+      isHumanOwner: cfg.humanOwnerIds?.includes(city.ownerId) ?? city.ownerId === 0,
       difficulty: cfg.getDifficulty?.() ?? 'normal',
       rationParams,
       citizenResourceGrowthPct: citizenUpkeep.growthPctDelta,
@@ -5721,6 +5725,7 @@ function renderMagazyn(mount: HTMLElement, city: City, view: CityView | null): v
     growthBreakdownRow('Zdrowie', bd.zdrowie) +
     growthBreakdownRow('Szczęście', bd.szczescie) +
     growthBreakdownRow('Cywilizacja', bd.cywilizacja) +
+    growthBreakdownRow('Trudność gracza', bd.trudnoscGracza) +
     growthBreakdownRow('Zaopatrzenie obywateli', bd.zaopatrzenie) +
     `<div class="growth-progress-block">${growthUi.progressHtml}${growthUi.etaHtml}</div>`;
   mount.appendChild(growBlock);
@@ -5788,6 +5793,7 @@ function buildRacjeWzrostDetailCard(
   gridDetailRow(g2, 'Zdrowie', `${signed(bd.zdrowie)}%`);
   gridDetailRow(g2, 'Szczęście', `${signed(bd.szczescie)}%`);
   gridDetailRow(g2, 'Cywilizacja', `${signed(bd.cywilizacja)}%`);
+  gridDetailRow(g2, 'Trudność gracza', `${signed(bd.trudnoscGracza)}%`);
   // R-ZUZYCIE-SUROWCOW-OBYWATELE (Maciej 2026-08-10): 7. składnik WZROST% — kara za surowce
   // budowlane obywateli brakujące w magazynie centralnym (-1%/surowiec, ECHO Q3=A). Musi być
   // wypisany tu, inaczej „Łącznie” niżej zsumowałaby coś, czego karta nie pokazuje.

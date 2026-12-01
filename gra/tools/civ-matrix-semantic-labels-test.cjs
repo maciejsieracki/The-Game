@@ -119,7 +119,7 @@ equal(M.civMatrixSemanticPolarity('prod_rush_koszt_proc'), 'harmful', 'positive 
 equal(M.civMatrixSemanticPolarity('walka_atak_piechota'), 'beneficial', 'attack has beneficial polarity');
 equal(M.civMatrixSemanticPolarity('ai_agresywnosc'), 'neutral/not-applicable', 'AI profile remains neutral badge');
 equal(M.civMatrixSemanticPolarity('dip_handlowosc_archetyp'), 'neutral/not-applicable', 'relation profile remains neutral badge');
-equal(M.civMatrixConsumerStatus('lud_wzrost_proc'), 'REAL_GAMEPLAY', 'growth has a proven gameplay consumer');
+equal(M.civMatrixConsumerStatus('lud_wzrost_proc'), 'UI_ONLY', 'retired matrix growth cells are no longer gameplay inputs');
 const POPULATION_GAMEPLAY_IDS = [
   'lud_limit_populacji',
 ];
@@ -235,7 +235,7 @@ const NEW_ACCEPTED_IDS = [
   'prod_rush_koszt_proc',
 ];
 const BASELINE_REAL_GAMEPLAY_IDS = [
-  'lud_wzrost_proc','lud_spadek_proc','lud_zdrowie_proc','lud_zadowolenie_bazowe','lud_limit_populacji','meta_mnoznik_waluta',
+  'lud_spadek_proc','lud_zdrowie_proc','lud_zadowolenie_bazowe','lud_limit_populacji','meta_mnoznik_waluta',
   'walka_atak_morska','walka_atak_kawaleria','walka_atak_rydwany','walka_atak_obleczenie','walka_obrona_morska',
   'walka_atak_piechota_teren_plytkie_morze','walka_obrona_piechota_teren_plytkie_morze','walka_dystans_rydwany','walka_obrona_piechota_teren_las',
   'walka_uderzenie_piechota','walka_uderzenie_kawaleria','walka_atak_piechota_teren_las','walka_obrona_piechota_terytorium_wlasne',
@@ -272,7 +272,7 @@ assert(rushEvidence[0].includes('R-PR141-CODEX-F04-RUSH-DECISION-20261018.md')
   && rushEvidence[0].includes('pr141-f04-rush-activation-test.cjs'), 'rush evidence ties owner decision, actual-source quote/payment test and bounded receipt');
 assert(matrix.cywilizacje.every(row => row.params.prod_rush_koszt_proc === 0), 'rush promotion does not alter any of the 15 approved zero source cells');
 equal(statusCounts.REAL_GAMEPLAY, expectedGameplayIds.length * matrix.cywilizacje.length - 1, 'gameplay cell count derives from accepted IDs less Egypt general-movement exclusion');
-equal(statusCounts.UI_ONLY, 5 * matrix.cywilizacje.length, 'five UI-only parameter classifications are preserved');
+equal(statusCounts.UI_ONLY, 6 * matrix.cywilizacje.length, 'six UI-only classifications include the retired matrix growth field');
 equal(statusCounts.DECISION_REQUIRED || 0, 0, 'both accepted DIP parameters leave decision-required status');
 equal(statusCounts.BLOCKED || 0, 1, 'only Egypt general battle movement is blocked by approved 1B precedence');
 equal(statusCounts.DEAD_UNWIRED, 19 * matrix.cywilizacje.length, 'all 19 dead-unwired combat/siege/fortification IDs remain unchanged');

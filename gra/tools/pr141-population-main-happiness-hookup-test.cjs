@@ -191,6 +191,7 @@ let M;
       const cid = city.id;
       const cityContext = {
         city, cid, cities, cityOrderState, populationMatrixByOwnerId, ownerCivMap,
+        isHuman: ownerId => ownerId === 11,
         data, econ, cityBuilt, difficulty: 'normal', ownerEraForUpkeep: 1,
         sumBuildingHappinessFromBuiltIds: () => 0,
         buildingLevelForEpoch: () => 1,
@@ -224,6 +225,7 @@ let M;
       buildEconParams: () => ({ akweduktProgLudnosci: 5, spichlerzProgLudnosci: 8, akweduktMaxLudnosci: 12 }),
       data, _menuDifficulty: 'normal', efParamsGrowth: { rationParams },
       ownerCivMap, manpowerMaxMultByOwnerId: new Map(), populationMatrixByOwnerId,
+      humanSeats: { humanOwnerIds: [11] },
       // This happiness-focused fixture keeps the newly extracted Order growth input neutral.
       growthMultMap: new Map(cities.map(city => [city.id, 1])),
       spichlerzByCity: new Map(), happinessByCityId,

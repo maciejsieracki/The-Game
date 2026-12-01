@@ -200,7 +200,7 @@ export interface EmpireGlobalDefaultsUiConfig {
   getOwnerWorkTaxRate?: (ownerId: number) => number;
   previewOwnerWorkTaxEffect?: (ownerId: number, tax: number) => { skarb: number; nauka: number } | null;
   onConvertOwnerWorkToTax?: (ownerId: number, amount: number) => number;
-  // R-WEB-ECONOMY-FOOD-TO-TAX-CONVERSION-Q1: zamiana Zywnosci z zapasu imperium na Podatek (obok Pracy).
+  // R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1: zamiana Żywności z zapasu imperium na Podatek, renderowana w Spichlerzu.
   getOwnerFoodReserve?: (ownerId: number) => number;
   canConvertOwnerFoodToTax?: (ownerId: number) => boolean;
   getOwnerFoodTaxRate?: (ownerId: number) => number;
@@ -1553,65 +1553,70 @@ function renderPracaSection(
       });
     });
   }
-  // R-WEB-ECONOMY-FOOD-TO-TAX-CONVERSION-Q1: ten sam wzorzec co Praca, obok niej. Podglad efektu
-  // silnika reuzywa previewOwnerWorkTaxEffect (kolejka podatku jest wspolna).
-  if (empireGlobalDefaultsUi.canConvertOwnerFoodToTax?.(ownerId)) {
-    // Wartosci czytane NA ZYWO (zapas i kurs), nie z domkniecia z chwili renderu:
-    // po zamianie panel pokazuje aktualny zapas, a limit ilosci jest zawsze wzgledem biezacego zapasu.
-    const liveFoodMax = (): number => Math.max(0, Math.floor(empireGlobalDefaultsUi.getOwnerFoodReserve?.(ownerId) ?? 0));
-    const liveFoodRate = (): number => empireGlobalDefaultsUi.getOwnerFoodTaxRate?.(ownerId) ?? 1;
-    const foodPreviewText = (food: number, withEffect: boolean): string => {
-      const tax = Math.floor(food * liveFoodRate());
-      const base = `${food} Żywności → ${tax} Podatku`;
-      if (!withEffect || tax < 1) return base;
-      const eff = empireGlobalDefaultsUi.previewOwnerWorkTaxEffect?.(ownerId, tax);
-      return eff
-        ? `${base} · na koniec tury: +${Math.max(0, Math.round(eff.skarb))} do Skarbca, +${Math.max(0, Math.round(eff.nauka))} do Nauki (wg silnika: suwak, korupcja, Mennica)`
-        : base;
-    };
-    const foodMax0 = liveFoodMax();
-    h += `<div class="civ-emp-box civ-emp-work-tax" data-food-tax-convert>`
-      + '<div class="k">ZAMIANA ŻYWNOŚCI NA PODATEK</div>'
-      + `<div class="v" data-food-tax-stock>Pozostały zapas: ${foodMax0} Żywności · 1 Żywność → ${liveFoodRate()} Podatku</div>`
-      + `<div class="civ-emp-work-tax-controls">`
-      + `<input type="number" min="0" step="1" value="0" data-food-tax-amount aria-label="Żywność do zamiany na podatek" />`
-      + `<button type="button" data-food-tax-submit${foodMax0 < 1 ? ' disabled' : ''}>Zamień na podatek</button></div>`
-      + `<div class="civ-emp-foot" data-food-tax-preview>${foodPreviewText(0, false)}</div>`
-      + '<div class="civ-emp-foot">Jednorazowo, ręcznie: zamiana zmniejsza zapas Żywności imperium i trafia do podatku stolicy na koniec tury (tak jak zamiana Pracy). Nie schodzi poniżej 0. Wymaga Targowiska. Niewykorzystana Żywność zostaje w zapasie.</div></div>';
-    queueMicrotask(() => {
-      const host = document.querySelector<HTMLElement>('[data-food-tax-convert]');
-      const input = host?.querySelector<HTMLInputElement>('[data-food-tax-amount]');
-      const button = host?.querySelector<HTMLButtonElement>('[data-food-tax-submit]');
-      const clampAmount = (): number => Math.max(0, Math.min(liveFoodMax(), Math.floor(Number(input?.value) || 0)));
-      input?.addEventListener('input', () => {
-        const preview = host?.querySelector<HTMLElement>('[data-food-tax-preview]');
-        if (preview) preview.textContent = foodPreviewText(clampAmount(), false);
-      });
-      input?.addEventListener('change', () => {
-        const preview = host?.querySelector<HTMLElement>('[data-food-tax-preview]');
-        if (preview) preview.textContent = foodPreviewText(clampAmount(), true);
-      });
-      button?.addEventListener('click', () => {
-        if (!input) return;
-        const amount = clampAmount();
-        const tax = Math.floor(amount * liveFoodRate());
-        // Pusta/zerowa ilosc lub kurs dajacy 0 podatku: silnik pokazuje komunikat powodu.
-        if (amount >= 1 && tax >= 1 && !window.confirm(`Zamienić ${amount} Żywności na ${tax} Podatku?`)) return;
-        empireGlobalDefaultsUi.onConvertOwnerFoodToTax?.(ownerId, amount);
-        // Odswiezenie od razu z wartosci zywych, niezaleznie od updateHud.
-        const stock = host?.querySelector<HTMLElement>('[data-food-tax-stock]');
-        const left = liveFoodMax();
-        if (stock) stock.textContent = `Pozostały zapas: ${left} Żywności · 1 Żywność → ${liveFoodRate()} Podatku`;
-        if (button) button.disabled = left < 1;
-        input.value = '0';
-        input.max = String(left);
-        const preview = host?.querySelector<HTMLElement>('[data-food-tax-preview]');
-        if (preview) preview.textContent = foodPreviewText(0, false);
-      });
-    });
-  }
   h += '</div>';
   return h;
+}
+
+/**
+ * R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1: ręczna zamiana żywności jest częścią Spichlerza,
+ * obok stanu centralnego magazynu. Logika zapasu, kursu, podglądu i akcji pozostaje bez zmian.
+ */
+function renderFoodTaxConvertSection(): string {
+  const ownerId = empireGlobalDefaultsUi.getActiveOwnerId?.() ?? 0;
+  if (!empireGlobalDefaultsUi.canConvertOwnerFoodToTax?.(ownerId)) return '';
+  // Wartości czytane na żywo: zapas i kurs mogą zmienić się po renderze panelu.
+  const liveFoodMax = (): number => Math.max(0, Math.floor(empireGlobalDefaultsUi.getOwnerFoodReserve?.(ownerId) ?? 0));
+  const liveFoodRate = (): number => empireGlobalDefaultsUi.getOwnerFoodTaxRate?.(ownerId) ?? 1;
+  const foodPreviewText = (food: number, withEffect: boolean): string => {
+    const tax = Math.floor(food * liveFoodRate());
+    const base = `${food} Żywności → ${tax} Podatku`;
+    if (!withEffect || tax < 1) return base;
+    const eff = empireGlobalDefaultsUi.previewOwnerWorkTaxEffect?.(ownerId, tax);
+    return eff
+      ? `${base} · na koniec tury: +${Math.max(0, Math.round(eff.skarb))} do Skarbca, +${Math.max(0, Math.round(eff.nauka))} do Nauki (wg silnika: suwak, korupcja, Mennica)`
+      : base;
+  };
+  const foodMax0 = liveFoodMax();
+  const html = `<div class="civ-emp-box civ-emp-work-tax" data-food-tax-convert>`
+    + '<div class="k">ZAMIANA ŻYWNOŚCI NA PODATEK</div>'
+    + `<div class="v" data-food-tax-stock>Pozostały zapas: ${foodMax0} Żywności · 1 Żywność → ${liveFoodRate()} Podatku</div>`
+    + `<div class="civ-emp-work-tax-controls">`
+    + `<input type="number" min="0" step="1" value="0" data-food-tax-amount aria-label="Żywność do zamiany na podatek" />`
+    + `<button type="button" data-food-tax-submit${foodMax0 < 1 ? ' disabled' : ''}>Zamień na podatek</button></div>`
+    + `<div class="civ-emp-foot" data-food-tax-preview>${foodPreviewText(0, false)}</div>`
+    + '<div class="civ-emp-foot">Jednorazowo, ręcznie: zamiana zmniejsza zapas Żywności imperium i trafia do podatku stolicy na koniec tury (tak jak zamiana Pracy). Nie schodzi poniżej 0. Wymaga Targowiska. Niewykorzystana Żywność zostaje w zapasie.</div></div>';
+  queueMicrotask(() => {
+    const host = document.querySelector<HTMLElement>('[data-food-tax-convert]');
+    const input = host?.querySelector<HTMLInputElement>('[data-food-tax-amount]');
+    const button = host?.querySelector<HTMLButtonElement>('[data-food-tax-submit]');
+    const clampAmount = (): number => Math.max(0, Math.min(liveFoodMax(), Math.floor(Number(input?.value) || 0)));
+    input?.addEventListener('input', () => {
+      const preview = host?.querySelector<HTMLElement>('[data-food-tax-preview]');
+      if (preview) preview.textContent = foodPreviewText(clampAmount(), false);
+    });
+    input?.addEventListener('change', () => {
+      const preview = host?.querySelector<HTMLElement>('[data-food-tax-preview]');
+      if (preview) preview.textContent = foodPreviewText(clampAmount(), true);
+    });
+    button?.addEventListener('click', () => {
+      if (!input) return;
+      const amount = clampAmount();
+      const tax = Math.floor(amount * liveFoodRate());
+      // Zerowa ilość lub kurs bez podatku: silnik pokazuje komunikat powodu.
+      if (amount >= 1 && tax >= 1 && !window.confirm(`Zamienić ${amount} Żywności na ${tax} Podatku?`)) return;
+      empireGlobalDefaultsUi.onConvertOwnerFoodToTax?.(ownerId, amount);
+      // Odświeżenie stanu i podglądu w Spichlerzu nie czeka na updateHud.
+      const stock = host?.querySelector<HTMLElement>('[data-food-tax-stock]');
+      const left = liveFoodMax();
+      if (stock) stock.textContent = `Pozostały zapas: ${left} Żywności · 1 Żywność → ${liveFoodRate()} Podatku`;
+      if (button) button.disabled = left < 1;
+      input.value = '0';
+      input.max = String(left);
+      const preview = host?.querySelector<HTMLElement>('[data-food-tax-preview]');
+      if (preview) preview.textContent = foodPreviewText(0, false);
+    });
+  });
+  return html;
 }
 
 /**
@@ -3449,6 +3454,7 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
     + `Kolejność: dopłaty do miast → wojsko → zmiana zapasów. Wzrost ludności zależy od racji i bonusów lokalnych — nie z nadwyżki centralnej.</div>`;
   // R-USTAWIENIA-GLOBALNE-LOKALNE (grupa "Żywność", Maciej 2026-08-10): globalny
   // poziom Wyżywienia imperium — w tej samej sekcji co reszta „Żywności" (Spichlerz).
+  h += renderFoodTaxConvertSection();
   h += renderDefaultPoziomRacjiSection();
   h += `</div>`;
   return h;

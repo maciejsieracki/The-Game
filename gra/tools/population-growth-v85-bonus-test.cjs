@@ -15,6 +15,8 @@ const BUNDLE = path.resolve(__dirname, '.population-growth-v85-bonus-bundle.cjs'
 fs.writeFileSync(ENTRY, `
 export {
   computeGrowthPercentV85,
+  populationGrowthCivEraBonus,
+  humanPopulationGrowthDifficultyBonus,
   buildRationParams,
   computeCityRationCost,
 } from '../src/game/population-growth-v85';
@@ -107,11 +109,17 @@ console.log('--- Q4 Spichlerz ---');
   eq(M.spichlerzGrowthBonusPercent(fullII), 2, 'Spichlerz II pełny → +2%');
 }
 
-// Q5: Chiny lud_wzrost_proc +0.05 → +5 p.p.
+// Q5: civilization/era and human-only difficulty bonuses.
 console.log('--- Q5 cywilizacja addytywnie ---');
 {
-  const bd = M.computeGrowthPercentV85(baseInput({ civKey: 'chinczycy' }));
-  eq(bd.cywilizacja, 5, 'Chiny +0.05 → +5 p.p. cywilizacja');
+  const bd = M.computeGrowthPercentV85(baseInput({ civKey: 'chinczycy', ownerEra: 1 }));
+  eq(bd.cywilizacja, 2, 'Chiny Stone → +2 p.p.');
+  eq(M.populationGrowthCivEraBonus('chinczycy', 2), 3, 'Chiny Bronze → +3 p.p.');
+  eq(M.populationGrowthCivEraBonus('chinczycy', 3), 4, 'Chiny Iron → +4 p.p.');
+  eq(M.humanPopulationGrowthDifficultyBonus(true, 'easy'), 2, 'human Easy → +2 p.p.');
+  eq(M.humanPopulationGrowthDifficultyBonus(true, 'normal'), 1, 'human Normal → +1 p.p.');
+  eq(M.humanPopulationGrowthDifficultyBonus(true, 'hard'), 0, 'human Hard → 0 p.p.');
+  eq(M.humanPopulationGrowthDifficultyBonus(false, 'easy'), 0, 'AI difficulty bonus → 0 p.p.');
   eq(bd.total, bd.racje + bd.maleMiasto + bd.spichlerz + bd.zdrowie + bd.szczescie + bd.cywilizacja,
     'total = suma składników breakdown');
 }
@@ -125,11 +133,12 @@ console.log('--- Q8 brak capa ---');
     poziomRacji: 6,
     spichlerzState: fullII,
     civKey: 'chinczycy',
+    ownerEra: 3,
     zdrowie: 35,
   }));
-  // racje 7 + maleMiasto 5 + spichlerz 2 + zdrowie 3 + cywilizacja 5 = 22
+  // racje 7 + maleMiasto 5 + spichlerz 2 + zdrowie 3 + civilization/era 4 = 21
   ok(bd.total > 20, 'suma WZROST% >20% bez capa (got=' + bd.total + ')');
-  eq(bd.total, 22, 'total = 22% (7+5+2+3+5)');
+  eq(bd.total, 21, 'total = 21% (7+5+2+3+4)');
 }
 
 // Q9: zdrowie 25 → floor(25/10)×1% = +2%
@@ -145,7 +154,7 @@ console.log('--- Q9 Zdrowie → wzrost% ---');
   eq(bd.racje, 4.5, 'Wyżywienie 4 → +4.5%');
   eq(bd.maleMiasto, 3, 'maleMiasto pop=3 → max(0,6-3)=3');
   ok(
-    ['total', 'racje', 'maleMiasto', 'spichlerz', 'zdrowie', 'szczescie', 'cywilizacja']
+    ['total', 'racje', 'maleMiasto', 'spichlerz', 'zdrowie', 'szczescie', 'cywilizacja', 'trudnoscGracza']
       .every(k => typeof bd[k] === 'number'),
     'GrowthPercentBreakdown ma wszystkie pola nazwane',
   );
