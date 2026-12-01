@@ -38,9 +38,9 @@ Droga brukowana wymagająca wcześniejszej Drogi).
 
 **Budowa:** **5 pracy** w Kamieniu, **10** w Brązie, **20** w Żelazie. Przy **8 pracy/t** w Kamieniu → około **1 tury**.
 
-**Po ukończeniu:** heks daje +1 żywności/t, +1 podatku/t (oprócz plonu bazowego terenu).
+**Po ukończeniu, oprócz plonu bazowego terenu:** w Kamieniu heks daje +1 żywności/t, +1 pracy/t i +3 podatku/t; w Brązie +2 żywności/t, +2 pracy/t i +5 podatku/t; w Żelazie +3 żywności/t, +3 pracy/t i +7 podatku/t.
 
-**Zwrot pracy (uproszczenie):** czysty zysk **+1**/t vs bez ulepszenia → **5 tur** na „odrobienie" kosztu w Kamieniu (ignorując bazę pola).
+Każdy z tych przyrostów skaluje się z liczbą przypisanych pól i rośnie wraz z epoką właściciela.
 
 **Przykład:** łąka daje 1 żywność/t; **Obóz łowiecki** +1 → **2 żywności/t** z tego heksu dla miasta właściciela.
 

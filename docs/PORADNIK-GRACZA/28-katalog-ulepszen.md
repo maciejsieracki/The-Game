@@ -15,7 +15,7 @@ Ulepszenia stawiasz z lewego panelu mapy (**Budowa**) na heksach w **swoim** ter
 | Kamieniołom | Kamień | 22 | +1 praca, +1 kamień | Wzgórza, Góry (kamień) | Murarstwo | [Kamieniołom](../encyklopedia/ulepszenia/kamieniolom.md) |
 | Kopalnia | Kamień | 25 | +2 praca | Wzgórza, Góry, złoże Rudy | Murarstwo | [Kopalnia](../encyklopedia/ulepszenia/kopalnia.md) |
 | Lama | Kamień | 20 | +1 żywność, +3 praca | Łąka, Równina, Wzgórza | Oswojenie zwierząt | [Lama](../encyklopedia/ulepszenia/lama.md) |
-| Obóz łowiecki | Kamień | 5 | +1 żywność, +1 podatek | Las (dowolny teren bazowy) | Łowiectwo | [Obóz łowiecki](../encyklopedia/ulepszenia/oboz_lowiecki.md) |
+| Obóz łowiecki | Kamień | 5 | +1 żywność, +1 praca, +3 podatek | Las (dowolny teren bazowy) | Łowiectwo | [Obóz łowiecki](../encyklopedia/ulepszenia/oboz_lowiecki.md) |
 | Owce | Kamień | 20 | +1 żywność, +2 praca | Wzgórza | Oswojenie zwierząt | [Owce](../encyklopedia/ulepszenia/owce.md) |
 | Tartak | Kamień | 25 | +3 praca | Ląd w terytorium (łąka, lasy, wzgórza…) | Obróbka drewna | [Tartak](../encyklopedia/ulepszenia/tartak.md) |
 | Wycinka | Kamień | 0 (wycinka) | — | Las | — | [Wycinka](../encyklopedia/ulepszenia/wyrab.md) |
@@ -79,7 +79,10 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 
 ### Obóz łowiecki
 
-**Obóz łowiecki** (epoka **Kamień**) kosztuje **5** pracy (**10** w Brązie, **20** w Żelazie) i wymaga technologii **Łowiectwo** oraz ukończonego Tartaku na tym samym własnym heksie z nakładką Las. Działa na lesie niezależnie od terenu bazowego. Daje: **+1 żywność, +1 podatek**.
+**Obóz łowiecki** kosztuje **5** pracy w Kamieniu (**10** w Brązie, **20** w Żelazie) i wymaga technologii **Łowiectwo** oraz ukończonego Tartaku na tym samym własnym heksie z nakładką Las. Działa na lesie niezależnie od terenu bazowego. Daje:
+- **Kamień:** +1 żywność, +1 praca, +3 podatek.
+- **Brąz:** +2 żywności, +2 pracy, +5 podatku.
+- **Żelazo:** +3 żywności, +3 pracy, +7 podatku.
 Dozwolony teren: nakładka Las na dowolnym terenie bazowym.
 **Warunek:** technologia Łowiectwo i ukończony Tartak na tym samym własnym heksie z nakładką Las.
 
@@ -87,7 +90,7 @@ Dozwolony teren: nakładka Las na dowolnym terenie bazowym.
 ### Przykład liczbowy
 
 Koszt **5** pracy w Kamieniu, **10** w Brązie i **20** w Żelazie. Przy **7** pracy/t na budynki (70%) w Kamieniu → **~1** tura budowy.
-Bonus **+1 żywność, +1 podatek** — przy **4** polach w okolicy suma skalowana liniowo z przypisaniem pól.
+Bonus na pole rośnie z epoką: **+1/+2/+3 żywności**, **+1/+2/+3 pracy** i **+3/+5/+7 podatku** w Kamieniu/Brązie/Żelazie. Przy **4** polach w okolicy suma skaluje się liniowo z przypisaniem pól.
 Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarbca.
 → [`docs/encyklopedia/ulepszenia/oboz_lowiecki.md`](../encyklopedia/ulepszenia/oboz_lowiecki.md)
 
