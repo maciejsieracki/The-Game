@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const esbuild = require(path.resolve(__dirname, '..', 'node_modules', 'esbuild'));
 
 const root = path.resolve(__dirname, '..');
@@ -17,7 +18,6 @@ esbuild.buildSync({
   nodePaths: [path.resolve(root, 'node_modules')],
 });
 const { planManualRoadRoute } = require(bundle);
-fs.rmSync(temp, { recursive: true, force: true });
 
 const key = (q, r) => `${q},${r}`;
 const mapOf = (width, height, overrides = {}) => {
@@ -51,16 +51,48 @@ assert.equal(planManualRoadRoute(from, to, mapOf(6, 5), { isTraversable: (q, r) 
 assert.equal(planManualRoadRoute(from, { ...from, id: 'same' }, mapOf(6, 5)), null,
   'a city cannot route to itself');
 
-const main = fs.readFileSync(path.join(root, 'src/main.ts'), 'utf8');
+const mainSourcePath = process.env.MANUAL_ROAD_MAIN_SOURCE || path.join(root, 'src/main.ts');
+const main = fs.readFileSync(mainSourcePath, 'utf8');
 assert.match(main, /roadDragStartCity\s*=\s*\{\s*id:\s*city\.id/,
   'only a dragged owned city arms manual road routing');
 assert.match(main, /updateManualRoadDragPreview\(hit\.q, hit\.r\)/,
   'the road route is previewed during build-mode hover');
-assert.match(main, /updateManualRoadDragPreview\(hit\.q, hit\.r\);[\s\S]*?if \(roadDragStartCity && activeImprovementKey === 'droga'\) \{[\s\S]*?ghostChipHex = null;[\s\S]*?ghostChip\.style\.display = 'none';[\s\S]*?return;[\s\S]*?if \(foundCityMode\)/,
-  'the ordinary single-hex warning is hidden while a city-to-city road drag is active');
+const previewCallAt = main.indexOf('updateManualRoadDragPreview(hit.q, hit.r);');
+const ordinaryHoverAt = main.indexOf('if (foundCityMode)', previewCallAt);
+assert.ok(previewCallAt >= 0 && ordinaryHoverAt > previewCallAt,
+  'the road-drag preview precedes ordinary hover handling');
+const guardedBlock = main.slice(previewCallAt, ordinaryHoverAt);
+assert.match(guardedBlock,
+  /updateManualRoadDragPreview\(hit\.q, hit\.r\);\s*\/\/[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(roadDragStartCity && activeImprovementKey === 'droga'\) \{\s*removeGhostImprovement\(\);\s*ghostChipHex = null;\s*ghostChip\.style\.display = 'none';\s*return;\s*\}\s*$/,
+  'the exact road-drag guard hides the ordinary single-hex chip and returns before ordinary hover handling');
 assert.match(main, /buildApi\?\.createBuildRequest\('droga', segment\.q, segment\.r\)[\s\S]*?applyBuildRequest\(request\)/,
   'release submits each path segment through the ordinary build request path');
 assert.match(main, /moveDist >= DRAG_THRESHOLD && !placementClick && !manualRoadDrag/,
   'unit and camera drags keep the existing non-placement guard');
 
+if (process.env.MANUAL_ROAD_SKIP_MUTATION_CHECK !== '1') {
+  const mutatedSourcePath = path.join(temp, 'main-without-road-chip-hide.ts');
+  const guardAt = main.indexOf("if (roadDragStartCity && activeImprovementKey === 'droga') {");
+  const chipHideAt = main.indexOf("ghostChip.style.display = 'none';", guardAt);
+  const returnAt = main.indexOf('return;', chipHideAt);
+  assert.ok(guardAt >= 0 && chipHideAt > guardAt && returnAt > chipHideAt,
+    'the guarded chip-hide instruction was found for mutation');
+  const chipHideEnd = main.indexOf('\n', chipHideAt);
+  const mutated = main.slice(0, chipHideAt) + main.slice(chipHideEnd + 1);
+  fs.writeFileSync(mutatedSourcePath, mutated);
+  const mutation = spawnSync(process.execPath, [__filename], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      MANUAL_ROAD_MAIN_SOURCE: mutatedSourcePath,
+      MANUAL_ROAD_SKIP_MUTATION_CHECK: '1',
+    },
+  });
+  assert.notEqual(mutation.status, 0, 'removing the guarded chip-hide instruction makes this test fail');
+  assert.match(mutation.stderr, /the exact road-drag guard hides the ordinary single-hex chip/,
+    'the mutation fails specifically at the road-drag chip-hide contract');
+  console.log('mutation guard: PASS (removing the guarded display:none fails the targeted assertion)');
+}
+
 console.log('manual-road-city-drag: PASS (route geometry, territory/water blocks, owned endpoints, ordinary build wiring)');
+fs.rmSync(temp, { recursive: true, force: true });
