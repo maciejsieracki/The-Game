@@ -1,10 +1,10 @@
 # Evaluator receipt — Military city capture ring
 
 STATUS: PASS-WITH-NOTES — candidate meets the frozen functional checks; persistent captured radius has a deliberate, wider lifetime than the one-turn capture event and should remain visible in Final Control
-DOMAIN: GAME  
-ID: R-WEB-MILITARY-CITY-CAPTURE-RING-Q1  
-EVALUATOR: Codex, `gpt-6-luna` / high  
-BASE: `9b1d15444b0a08234eacdf72dfbc4eab0abd854f`  
+DOMAIN: GAME
+ID: R-WEB-MILITARY-CITY-CAPTURE-RING-Q1
+EVALUATOR: Codex, `gpt-6-luna` / high
+BASE: `9b1d15444b0a08234eacdf72dfbc4eab0abd854f`
 CANDIDATE: `a3ca3b05f14a99f116d94f7722ff363227629abc`
 
 ## Independent checks
