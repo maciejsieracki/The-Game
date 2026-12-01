@@ -1,0 +1,24 @@
+{
+  "commit": "9b1d15444b0a08234eacdf72dfbc4eab0abd854f",
+  "checks": 45,
+  "controlled": [
+    {
+      "era": 1,
+      "egypt": 12.5,
+      "greece": 11.5,
+      "delta": 1
+    },
+    {
+      "era": 2,
+      "egypt": 13.5,
+      "greece": 12.5,
+      "delta": 1
+    },
+    {
+      "era": 3,
+      "egypt": 14.5,
+      "greece": 13.5,
+      "delta": 1
+    }
+  ]
+}
