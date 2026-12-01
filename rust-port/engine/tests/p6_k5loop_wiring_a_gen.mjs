@@ -2034,7 +2034,7 @@ if (process.env.WIRING_A_ATTACK_ORDER_STEPS) {
 // (`blockadeActive = false`; w ciele czesc B #422), `siegeWallCol = -1` (oblezenie reczne = r3). Wejscie sceny
 // (`inputs`) jest w formacie `vectors.json`, wiec test Rust buduje te sama scene przez `SiegeBattleSession::prepare_scene`
 // i NADPISUJE stan (pozycje, flagi, zajetosc, doktryna) z migawki. Zapis: `manual_body_step_vectors.json` (`WIRING_A_OUT`).
-// WIRING_A_MANUAL_BODY_CLIMB=1: osobne wektory wejścia na mur w trybie ręcznym.
+// WIRING_A_MANUAL_BODY_CLIMB=1: osobne wektory wejścia na mur i ruchu wieży w trybie ręcznym.
 const manualBodyClimb = !!process.env.WIRING_A_MANUAL_BODY_CLIMB;
 if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
   const tS = Date.now();
@@ -2048,6 +2048,7 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
     { name: 'st_rzeka', built: ['palisada'], world: { baza: 'Równina', las: false, rzeka: true }, atk: [MO_W, MO_K, MO_K, MO_L, MO_W, MO_W, MO_F, MO_W], def: [MO_W, MO_L, MO_L, MO_S, MO_W, MO_K] },
     { name: 'st_las', teren: 'Las', built: ['mury', 'baszta'], world: { baza: 'Las', las: true, rzeka: false }, atk: [MO_W, MO_W, MO_L, MO_K, MO_W, MO_S, MO_W, MO_L], def: [MO_W, MO_W, MO_L, MO_L, MO_K, MO_W] },
   ];
+  if (manualBodyClimb) BASES[0].atk.push(['Wieża oblężnicza', 'obleznicza']);
   const DOCS = [null, 'steady', 'skirmish', 'aggressive', 'defensive', 'manual'];
   const N = {
     hold: Number(process.env.WIRING_A_MANUAL_BODY_NH ?? 60),
@@ -2091,10 +2092,16 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
     const eIdx = (ru, e) => { const i = rosterOf(ru).indexOf(e); if (i < 0) throw new Error('cel spoza rosteru wroga'); return i; };
     if (bs._manualMode !== true) throw new Error('_manualMode sceny != true');
     let rec = null;
+    const originalMove = bs._doMove;
     bs._doMove = function (ru, c, r, cb) {
       rec.exec.push('move');
       // Drugie wykonanie w jednej aktywacji (rekurencja callbackow jazdy): przypadek odrzucany, bez dalszej rekurencji.
       if (rec.exec.length > 1) return;
+      if (rec.towerWalk) {
+        rec.kind = 'move';
+        rec.step = [c, r];
+        return originalMove.call(this, ru, c, r, cb);
+      }
       // Odmowa bramki muru (`:8689-8693`): jednostka stoi, `moveLeft = 0`, callback wolany od razu (ruch nie nastepuje).
       if (this.siegeWallCol >= 0 && this._siegeMoveRefused(ru, c, r)) { ru.moveLeft = 0; rec.refused = true; if (cb) cb(); return; }
       if (rec.kind === 'done') { rec.kind = 'move'; rec.step = [c, r]; }
@@ -2170,7 +2177,7 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
     });
     const orderJson = (o) => ({ ...o });
     const live = () => all.filter((u) => !u.dead && !u.fadingOut && !u.removed && !u.routed && bs.occByKey.get(ck(u.q, u.r)) === u);
-    const runCase = (ru, order, label, boardName) => {
+    const runCase = (ru, order, label, boardName, towerWalk = false) => {
       ru.playerOrder = order;
       const before = {
         base: boardName, label, unit: key(ru), side: ru.side, order: orderJson(order),
@@ -2180,9 +2187,23 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
         groupMeta: [...bs._groupMeta.entries()].map(([k, m]) => [k, { doctrine: m.doctrine, autoPlay: m.autoPlay }]),
         occ: [...bs.occByKey.entries()].map(([k, u]) => [...k.split(',').map(Number), key(u)]),
       };
-      rec = { kind: 'done', step: null, attack: null, exec: [], ret: null, refused: false };
+      rec = { kind: 'done', step: null, attack: null, exec: [], ret: null, refused: false, towerWalk };
       let doneCalls = 0;
-      bs._activateUnit(ru, () => { doneCalls += 1; });
+      let now = 0;
+      let doneAt = null;
+      if (towerWalk) {
+        rafQ = [];
+        bs._now = () => now;
+        bs._raf = (cb) => rafQ.push(cb);
+      }
+      bs._activateUnit(ru, () => { doneCalls += 1; doneAt = now; });
+      if (towerWalk) {
+        while (rafQ.length > 0) {
+          if (now >= 1000) throw new Error('niedomknięta animacja wieży');
+          now += 16;
+          for (const cb of rafQ.splice(0)) cb();
+        }
+      }
       const ex = rec.exec;
       let ok = false;
       if (ex.some((x) => x === 'ranged' || x === 'melee')) dropped.inne += 1;
@@ -2202,8 +2223,9 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
               def: bs.def.map((u) => [u.q, u.r, bs.occByKey.get(ck(u.q, u.r)) === u]),
             },
             occSize: bs.occByKey.size,
+            ...(towerWalk ? { towerRows: [...bs.towerAtWallRows], doneAt } : {}),
             ...(manualBodyClimb ? {
-              climb: { onWallWalkway: !!ru.onWallWalkway, moveLeft: ru.moveLeft,
+              siege: { onWallWalkway: !!ru.onWallWalkway, moveLeft: ru.moveLeft,
                 wallEverBreached: !!bs.wallEverBreached, log: [...bs.log] },
             } : {}),
           },
@@ -2245,8 +2267,28 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
         bs.log.length = 0;
         if (!runCase(ru, order, label, base.name)) throw new Error('odrzucony przypadek: ' + label);
         const e = cases.at(-1).expect;
-        if (e.doneCalls !== 1 || e.ret !== true || e.climb.onWallWalkway !== (order.type !== 'hold')) {
+        if (e.doneCalls !== 1 || e.ret !== true || e.siege.onWallWalkway !== (order.type !== 'hold')) {
           throw new Error('niespodziewana gałąź: ' + base.name + ' ' + label + ' ' + JSON.stringify(e));
+        }
+      }
+      if (base === BASES[0]) {
+        // Jedno wejście wieży na pole przed murem, bez podmiany kroków ani kosztu terenu.
+        const tower = bs.atk.at(-1);
+        bs.occByKey.delete(ck(ru.q, ru.r));
+        [ru.q, ru.r] = [wallCol0 - 4, row];
+        bs.occByKey.set(ck(ru.q, ru.r), ru);
+        bs.occByKey.delete(ck(tower.q, tower.r));
+        [tower.q, tower.r] = [wallCol0 - 2, row];
+        bs.occByKey.set(ck(tower.q, tower.r), tower);
+        tower.moveLeft = 4;
+        bs.towerAtWallRows.clear();
+        bs.log.length = 0;
+        const order = { type: 'attackMove', col: wallCol0 + 1, row };
+        if (!runCase(tower, order, 'tower-walk', base.name, true)) throw new Error('odrzucony marsz wieży');
+        const e = cases.at(-1).expect;
+        if (!e.ret || e.doneCalls !== 1 || e.kind !== 'move' || e.pos[0] !== wallCol0 - 1 ||
+            e.pos[1] !== row || e.towerRows.length !== 1 || e.towerRows[0] !== row) {
+          throw new Error('niespodziewany wynik marszu wieży: ' + JSON.stringify(e));
         }
       }
       continue;

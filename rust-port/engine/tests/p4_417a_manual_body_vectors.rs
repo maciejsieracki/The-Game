@@ -322,7 +322,8 @@ fn run_case(
         .iter()
         .position(|n| n == actor_name)
         .ok_or("aktor spoza rosteru")?;
-    let climb = c["expect"].get("climb");
+    let siege = c["expect"].get("siege");
+    let tower_walk = c["expect"].get("towerRows");
     let actor = UnitRef {
         side: actor_side,
         idx: actor_ix,
@@ -460,7 +461,7 @@ fn run_case(
     // (`_schedule(STEP_GAP_MS)`) to osobne wywołania pinu i NIE są tu domykane.
     let timers = body.take_timers();
     let had_timer = !timers.is_empty();
-    if let Some(e) = climb {
+    if let Some(e) = siege.filter(|_| tower_walk.is_none()) {
         let stepped = e["onWallWalkway"] == true;
         assert_eq!(c["expect"]["ret"], true);
         assert_eq!(c["expect"]["doneCalls"], 1);
@@ -503,8 +504,68 @@ fn run_case(
         }
         assert_eq!(actions, expected);
     }
-    for (_, id) in timers {
-        body.fire_timer(id, st);
+    if let Some(rows) = tower_walk {
+        let e = &c["expect"];
+        assert_eq!(e["ret"], true);
+        assert_eq!(e["doneCalls"], 1);
+        assert_eq!(run, ManualRun::SiegeRamTower);
+        assert!(body.unported.is_empty(), "{:?}", body.unported);
+        let done_at = f(&e["doneAt"]);
+        if atomic {
+            assert_eq!(dur.to_bits(), done_at.to_bits());
+            assert!(!had_timer);
+        } else {
+            assert_eq!(dur.to_bits(), 0.0_f64.to_bits());
+            assert!(body.march_pending(actor));
+            assert!(body.tower_at_wall_rows.is_empty(), "wieża jeszcze w ruchu");
+            let [(delay, id)] = timers.as_slice() else {
+                panic!("oczekiwano jednego końca kroku: {timers:?}");
+            };
+            assert_eq!(delay.to_bits(), done_at.to_bits());
+            body.set_now(1000.0 + delay);
+            body.fire_timer(*id, st);
+            let (done_unit, delay) = body.take_march_done().expect("koniec marszu wieży");
+            assert_eq!(done_unit, actor);
+            assert_eq!(delay.to_bits(), 0.0_f64.to_bits());
+            assert!(!body.march_pending(actor));
+            assert!(body.take_timers().is_empty());
+        }
+        body.complete(actor, st);
+        assert_eq!(
+            body.tower_at_wall_rows,
+            rows.as_array().unwrap().iter().map(int).collect()
+        );
+        assert_eq!(
+            st.atk[actor_ix].c.move_left.to_bits(),
+            f(&e["siege"]["moveLeft"]).to_bits()
+        );
+        assert_eq!(
+            body.wall_ever_breached,
+            e["siege"]["wallEverBreached"] == true
+        );
+        assert!(!body.units[0][actor_ix].activate.on_wall_walkway);
+        let mut moves = Vec::new();
+        for action in &body.pending_actions()[actions_before..] {
+            match &action.action {
+                BattleAction::Facing { .. } => {}
+                BattleAction::Move {
+                    unit,
+                    from,
+                    to,
+                    arrive_at,
+                } => {
+                    moves.push((*unit, *from, *to));
+                    assert_eq!(action.t0.to_bits(), 1000.0_f64.to_bits());
+                    assert_eq!(arrive_at.to_bits(), (1000.0 + done_at).to_bits());
+                }
+                other => panic!("nieoczekiwana akcja wieży: {other:?}"),
+            }
+        }
+        assert_eq!(moves, [(actor, pos0, pair(&e["step"]))]);
+    } else {
+        for (_, id) in timers {
+            body.fire_timer(id, st);
+        }
     }
     let blows_before = body.blows.len();
     if matches!(run, ManualRun::Doctrine(_)) && !had_timer {
@@ -516,7 +577,8 @@ fn run_case(
     );
     let (kind, step, attack) = match run {
         ManualRun::Done => ("done", None, None),
-        ManualRun::SiegeClimb if climb.is_some() => ("done", None, None),
+        ManualRun::SiegeClimb if siege.is_some() => ("done", None, None),
+        ManualRun::SiegeRamTower if tower_walk.is_some() => ("move", Some(pos), None),
         ManualRun::Attack(t) => ("attack", None, Some(t)),
         // Odmowa bramki muru (`_doMove` `:8689-8693`): decyzja `move`, ale jednostka stoi.
         ManualRun::Move { .. } if pos == pos0 => ("done", None, None),
@@ -914,8 +976,8 @@ fn tryb_reczny_wejscie_na_mur_po_wiezy_zgodne_z_pinem() {
     assert_eq!(v["pinSha256"], PIN_SHA256);
     let data = pin_session_data();
     let cases = v["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 12);
-    for c in cases {
+    assert_eq!(cases.len(), 13);
+    for c in cases.iter().filter(|c| c["label"] != "tower-walk") {
         for atomic in [false, true] {
             let got = run_case(c, &v["inputs"], &data, atomic)
                 .unwrap_or_else(|e| panic!("{} {}: {e}", c["base"], c["label"]));
@@ -927,5 +989,33 @@ fn tryb_reczny_wejscie_na_mur_po_wiezy_zgodne_z_pinem() {
                 c["label"]
             );
         }
+    }
+}
+
+#[test]
+fn tryb_reczny_marsz_wiezy_zgodny_z_pinem() {
+    let v: Value = serde_json::from_str(CLIMB_VECTORS).unwrap();
+    assert_eq!(v["pin"], PIN);
+    assert_eq!(v["pinSha256"], PIN_SHA256);
+    let data = pin_session_data();
+    let cases: Vec<_> = v["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|c| c["label"] == "tower-walk")
+        .collect();
+    let [c] = cases.as_slice() else {
+        panic!("oczekiwano jednego wektora marszu wieży");
+    };
+    for atomic in [false, true] {
+        let got = run_case(c, &v["inputs"], &data, atomic)
+            .unwrap_or_else(|e| panic!("{} {}: {e}", c["base"], c["label"]));
+        let differences = diff(&got, &expected(c));
+        assert!(
+            differences.is_empty(),
+            "{} {}: {differences:?}",
+            c["base"],
+            c["label"]
+        );
     }
 }
