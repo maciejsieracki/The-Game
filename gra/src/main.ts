@@ -17316,6 +17316,15 @@ async function boot(): Promise<void> {
       }
       lastBHex = { q: hit.q, r: hit.r };
       updateManualRoadDragPreview(hit.q, hit.r);
+      // R-WEB-MANUAL-ROAD-DRAG-TOOLTIP-Q1: podczas przeciągania podgląd dotyczy
+      // całej trasy między miastami, nie pojedynczego heksa pod kursorem. Zwykły
+      // chip kwalifikacji heksa błędnie oznaczał cel miasta jako niedozwolony.
+      if (roadDragStartCity && activeImprovementKey === 'droga') {
+        removeGhostImprovement();
+        ghostChipHex = null;
+        ghostChip.style.display = 'none';
+        return;
+      }
       if (foundCityMode) {
         removeGhostImprovement();
         if (isInStartReveal(hit.q, hit.r)) {

@@ -56,6 +56,8 @@ assert.match(main, /roadDragStartCity\s*=\s*\{\s*id:\s*city\.id/,
   'only a dragged owned city arms manual road routing');
 assert.match(main, /updateManualRoadDragPreview\(hit\.q, hit\.r\)/,
   'the road route is previewed during build-mode hover');
+assert.match(main, /updateManualRoadDragPreview\(hit\.q, hit\.r\);[\s\S]*?if \(roadDragStartCity && activeImprovementKey === 'droga'\) \{[\s\S]*?ghostChipHex = null;[\s\S]*?ghostChip\.style\.display = 'none';[\s\S]*?return;[\s\S]*?if \(foundCityMode\)/,
+  'the ordinary single-hex warning is hidden while a city-to-city road drag is active');
 assert.match(main, /buildApi\?\.createBuildRequest\('droga', segment\.q, segment\.r\)[\s\S]*?applyBuildRequest\(request\)/,
   'release submits each path segment through the ordinary build request path');
 assert.match(main, /moveDist >= DRAG_THRESHOLD && !placementClick && !manualRoadDrag/,
