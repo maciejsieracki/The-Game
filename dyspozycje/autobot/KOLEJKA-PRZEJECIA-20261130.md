@@ -14,8 +14,9 @@ Punkt odniesienia: `origin/main 380e9de7`, ROBOCZA FALA 944 (`23bb9946`). Ten pl
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| SAVEMAT — macierz zapisu i wczytania | Runda 5 Operatora (5). Ostatnia zakończona ocena rundy 4: FAIL (6) | [Próba wczytania UI 88e04ccb](https://github.com/maciejsieracki/The-Game/commit/88e04ccb) zakończyła się przekroczeniem czasu oczekiwania na okno wczytania. Uruchomiono próbę B z bezpośrednim wczytaniem i liczeniem obiektów sceny 3D. [Dowody A2/A3](https://github.com/maciejsieracki/The-Game/commit/75f1c40f): 10/10 zgodności znormalizowanych jednostek i miast, 0/10 zgodności bajtowej. Pozostają test wczytania przez UI i drugi seed. |
-| R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 — drogi przed fortami | Operator przedstawił kandydata (5), rozpoczęto niezależną ocenę (6) | [Kandydat 3a9d5de6](https://github.com/maciejsieracki/The-Game/commit/3a9d5de6). Sprawdzić pierwszeństwo dróg własnych miast i dodatni zysk terytorium dla każdej zaplanowanej fortyfikacji. |
+| SAVEMAT — macierz zapisu i wczytania | WSTRZYMANY, diagnoza rundy 5 Operatora (5). Ocena rundy 4: FAIL (6) | [Próba UI](https://github.com/maciejsieracki/The-Game/commit/88e04ccb) nie dotarła do odczytu zapisu. [Próba B 7c1bd926](https://github.com/maciejsieracki/The-Game/commit/7c1bd926) zapisała zrzut i pomiar sceny po wczytaniu t3: 141 modeli miast i 5 tokenów jednostek, stan gry 141 miast i 52 jednostki. Pierwszy koniec tury nie ukończył się przez ponad 400 s. Wznowić po pomiarze rzek od diagnozy opóźnienia i ścieżki UI. [A2/A3](https://github.com/maciejsieracki/The-Game/commit/75f1c40f): 10/10 zgodności po normalizacji, 0/10 bajtowo. Pozostają porównanie B z A, UI i drugie ziarno. |
+| R-WEB-AUTO-INFRA-ROADS-FIRST-FRONTIER-FORTS-Q1 — drogi przed fortami | Evaluator FAIL (6); poprawka zlecona Operatorowi | [Raport 56dfa59c](https://github.com/maciejsieracki/The-Game/commit/56dfa59c): pięć zestawów testów zaliczonych, typecheck TS2345 w `fortClaimNewHexes`. Poprawić zawężenie współrzędnych oraz sprawdzić przypadek mieszanych profili miast, potem wrócić do Evaluatora. [Kandydat 3a9d5de6](https://github.com/maciejsieracki/The-Game/commit/3a9d5de6). |
+| RIVVAR — generator rzek 1:4:16, Q40 | Wznowione pomiary Operatora (5) | [Wstępne porównanie fda2f6ec](https://github.com/maciejsieracki/The-Game/commit/fda2f6ec) zawiera wyniki poprawności. Po zatrzymaniu próby SAVEMAT przydzielono wyłączne okno do pomiarów czasu. Po pomiarach pozostaje decyzja produktowa zgodnie z wcześniejszym Final Control. |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
@@ -42,7 +43,6 @@ Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z p
 
 | Sprawa | Warunek powrotu |
 |---|---|
-| RIVVAR — generator rzek 1:4:16, Q40 | WSTRZYMANY na etapie testów Operatora (5), oczekuje wyłącznego okna pomiarowego. [Wstępne porównanie fda2f6ec](https://github.com/maciejsieracki/The-Game/commit/fda2f6ec) zawiera wyniki poprawności. Wznowić od pomiarów czasu, gdy Chromium SAVEMAT zwolni środowisko i będzie wolny slot. Poprzedni Final Control (8) pozostawił decyzję produktową po pomiarach. |
 | 24 818 brązu u Inków | Historia zmian zapasu lub zapis umożliwiający odtworzenie. Brak potwierdzonego błędu. |
 | +9 857 do puli Pracy | Stan jednej tury z kolejkami i rozchodami. Brak potwierdzonego błędu. |
 | Duża cywilizacja i odkrywanie mgły klawiszem F | Zweryfikować aktualny status skryptów D-FOG-F i zakres pomiaru po bieżącej kolejce. |
