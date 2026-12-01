@@ -1,0 +1,146 @@
+{
+  "release": "FALA948",
+  "seed": 4242,
+  "bundleMd5": "852047669174ecf61f48cd9a8d7b60db",
+  "bundleSha256": "2902f1734c142dc4c952a1111368fd54bdb8e98d0e166b0f23a7d9f6486aeb1c",
+  "setup": {
+    "mapSize": "Maly",
+    "epochId": "kamien",
+    "civTypes": 15,
+    "cityStates": 6,
+    "difficulty": "normal",
+    "kulturaReligiaLevel": "trudny",
+    "kulturaReligiaLevelAI": "latwy"
+  },
+  "mapProgress": [
+    {
+      "elapsedMs": 274,
+      "overlay": "Tworzenie świata Maly · Kontynenty Przygotowanie… Upłynęło: 0:00",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 5490,
+      "overlay": "Tworzenie świata Maly · Kontynenty 3/10 · Ląd i ocean Upłynęło: 0:05",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 10504,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:10",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 15573,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:15",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 20603,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:20",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 25757,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:25",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 30879,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:31",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 35963,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:36",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 41007,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:41",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 46063,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:46",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 51098,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:51",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 56109,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 0:56",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 61156,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 1:01",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 66255,
+      "overlay": "Tworzenie świata Maly · Kontynenty 6/10 · Rzeki — główne Upłynęło: 1:06",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 71269,
+      "overlay": "Tworzenie świata Maly · Kontynenty 7/10 · Rzeki — uzupełnianie Upłynęło: 1:11",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 76293,
+      "overlay": "Tworzenie świata Maly · Kontynenty 7/10 · Rzeki — uzupełnianie Upłynęło: 1:16",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 81401,
+      "overlay": "Tworzenie świata Maly · Kontynenty Budowanie sceny — heksy… Upłynęło: 1:21",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    },
+    {
+      "elapsedMs": 86463,
+      "overlay": "Tworzenie świata Maly · Kontynenty Budowanie sceny — rzeki… Upłynęło: 1:26",
+      "awaitingFirstCity": true,
+      "turn": 1,
+      "cities": 0
+    }
+  ],
+  "turns": [],
+  "stopReason": "INFRA_MAP_GENERATION_TIMEOUT",
+  "elapsedMs": 130858
+}
