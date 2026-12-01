@@ -1,0 +1,570 @@
+diff --git a/gra/data/war-rules-params.json b/gra/data/war-rules-params.json
+index 6782c0e0e..688261e43 100644
+--- a/gra/data/war-rules-params.json
++++ b/gra/data/war-rules-params.json
+@@ -1,8 +1,8 @@
+ {
+   "_opis": "R-WEB-WAR-RULES-MULTIWAR-Q1 r3 (regula TYMCZASOWA, flaga WAR_RULES_MULTIWAR_ENABLED w src/game/war-rules-multiwar.ts). Progi wojen w JSON, nie w kodzie. R-WEB-ERA-WAR-COUNTER-Q1: globalny limit wojen epoki (maxEraForcedWarsPerEra) zniesiony (null); zamiast niego licznik per (cywilizacja, epoka) -- maxEraForcedWarsPerCivPerEra=1 (także gracz; napastnik i cel liczeni). enabledForcedWarEras: Kamień, Brąz, Żelazo (R-WEB-ERA-ENABLE-Q1 r1; wcześniej tylko Kamień, kod zostaje).",
+   "delayInterCivWarsUntilTurn": 40,
+-  "_opisEraDelay": "R-WEB-ERA-WAR-40-TURNS-NONOVERLAP-Q1: Stone forced era wars wait 40 turns from that owner's entry into the era. Bronze and Iron forced era wars (R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, decyzja wlasciciela 2026-11-25) start at the owner's entry turn (threshold 0); a running war of another era still defers them until its peace. Ordinary declarations keep their existing rules.",
+-  "eraForcedWarStartTurnsFromEra": { "stone": 40, "bronze": 0, "iron": 0 },
++  "_opisEraDelay": "R-WEB-STONE-ERA-WAR-TURN-60-Q1: Stone forced era wars wait 60 turns from that owner's entry into the era (for Stone, from game start). Bronze and Iron forced era wars (R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, decyzja wlasciciela 2026-11-25) start at the owner's entry turn (threshold 0); a running war of another era still defers them until its peace. Ordinary declarations keep their existing rules.",
++  "eraForcedWarStartTurnsFromEra": { "stone": 60, "bronze": 0, "iron": 0 },
+   "eraForcedWarIgnoreR1": ["bronze", "iron"],
+   "maxConcurrentWarsStone": 1,
+   "maxConcurrentWarsFromBronze": null,
+diff --git a/gra/src/game/forced-war-stone.ts b/gra/src/game/forced-war-stone.ts
+index a0309283c..8b9487733 100644
+--- a/gra/src/game/forced-war-stone.ts
++++ b/gra/src/game/forced-war-stone.ts
+@@ -9,12 +9,8 @@ import {
+ } from './forced-war-common';
+ import { WAR_RULES_PARAMS } from './war-rules-multiwar';
+ 
+-/**
+- * R-WOJNA-WYMUSZONA-REGULY-Q1 (Część A): ochrona startowa mierzona turą gry —
+- * podniesiona z 20 na 25 na jawne życzenie właściciela ("zmieńmy czas wybuchu wojny
+- * na 25 tur od początku epoki, zarówno dla kamienia, jak i dla brązu"). Dla Kamienia
+- * "tura gry" i "tura od początku epoki" są tożsame, bo każda cywilizacja zaczyna grę
+- * w Kamieniu w turze 0 — zero zmiany mechanizmu, wyłącznie wartość stałej.
++/** Stone starts at game start, so its era-entry delay is measured from the global turn 0.
++ * The current threshold is configured in `gra/data/war-rules-params.json`.
+  */
+ export const WOJNA_KAMIEN_WYMUSZONA_START_TURY: number = WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone;
+ export const WOJNA_KAMIEN_WYMUSZONA_MAX_MIASTA_ZDOBYTE_LUB_STRACONE = 2;
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 37b86e440..286f3611e 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -2591,8 +2591,8 @@ async function boot(): Promise<void> {
+     const pendingForcedPeaceTreaties: PendingForcedPeaceTreaty[] = [];
+     /**
+      * R-EPOKA-KAMIEN-WYMUSZONA-WOJNA: osobny rejestr od Brązu. Ochrona startowa
+-     * kończy się po 20 turach gry; dalej cykl działa według tych samych reguł
+-     * odpoczynku, cooldownu pary i progu miast, ale nie miesza się ze stanem Brązu.
++     * trwa do `WOJNA_KAMIEN_WYMUSZONA_START_TURY` (60, z danych); dalej cykl działa
++     * według tych samych reguł odpoczynku, cooldownu pary i progu miast.
+      */
+     const stoneForceWarPendingOwners = new Set<number>();
+     const stoneForceWarCycleOwners = new Set<number>();
+@@ -46644,6 +46644,10 @@ async function boot(): Promise<void> {
+             if (playerEpochNow === 3) backfillMissingEraEntryTurns(ironEraEnterTurnByOwner, new Map([[0, playerEpochNow]]), turn);
+             // R-WEB-ERA-WAR-PLAYER-IN-ALL-ERAS-AND-MEASURE-Q1: ta sama bramka puli gracza (próg tur od
+             // wejścia w epokę) steruje też jego udziałem jako wolnego celu fallbacku (freeTargetCandidates).
++            // Stone uses its own t60 floor; Bronze/Iron and other player eras keep the global R1 floor t40.
++            const playerPoolStartTurn = playerEraTagNow === 'stone'
++              ? WOJNA_KAMIEN_WYMUSZONA_START_TURY
++              : WAR_RULES_PARAMS.delayInterCivWarsUntilTurn;
+             const playerEraPoolEligible = !!playerCity
+               && isPlayerEligibleForEraWarPool({
+                 currentTurn: turn,
+@@ -46651,7 +46655,7 @@ async function boot(): Promise<void> {
+                 activeForcedWarsTotal: totalActiveForcedWarsByOwner(0),
+                 activeForcedWarsInPlayerEra: playerActiveForcedWarsInEra,
+                 eraEnterTurn: playerEraTagNow === 'iron' ? ironEraEnterTurnByOwner.get(0) : bronzeEraEnterTurnByOwner.get(0),
+-                poolStartTurn: WOJNA_KAMIEN_WYMUSZONA_START_TURY,
++                poolStartTurn: playerPoolStartTurn,
+               }, WAR_RULES_PARAMS);
+             if (playerCity && playerEraPoolEligible) {
+               triggeredSubjects.push({ ownerId: 0, q: playerCity.q, r: playerCity.r });
+@@ -47887,8 +47891,8 @@ async function boot(): Promise<void> {
+                   forcedWarOwnAssignment?.era === 'stone' ? forcedWarOwnAssignment.targetId : undefined;
+                 let ironForceWarTargetId: number | undefined =
+                   forcedWarOwnAssignment?.era === 'iron' ? forcedWarOwnAssignment.targetId : undefined;
+-                // R-EPOKA-KAMIEN-WYMUSZONA-WOJNA (Q1=A): po 20 turach od startu
+-                // gry główna cywilizacja AI pozostająca w Kamieniu dostaje
++                // R-EPOKA-KAMIEN-WYMUSZONA-WOJNA: po progu `WOJNA_KAMIEN_WYMUSZONA_START_TURY`
++                // główna cywilizacja AI pozostająca w Kamieniu dostaje
+                 // jednorazowy wpis pending. Wpis nie jest konsumowany przy samej
+                 // próbie — dzięki temu wojna czeka, jeśli owner jest chwilowo w
+                 // innej wojnie albo wszystkie cele są zablokowane. NIETKNIĘTE tą naprawą --
+diff --git a/gra/tools/era-war-bronze-player-target-test.cjs b/gra/tools/era-war-bronze-player-target-test.cjs
+index 47eba4b11..cf13919a7 100644
+--- a/gra/tools/era-war-bronze-player-target-test.cjs
++++ b/gra/tools/era-war-bronze-player-target-test.cjs
+@@ -80,7 +80,8 @@ function runWave(world) {
+   let playerInPool = false;
+   const poolOk = M.isPlayerEligibleForEraWarPool({
+     currentTurn: turn, playerEpoch: playerEra, activeForcedWarsTotal: totalActive(0),
+-    activeForcedWarsInPlayerEra: playerInEra, eraEnterTurn: playerEraEnterTurn, poolStartTurn: M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone,
++    activeForcedWarsInPlayerEra: playerInEra, eraEnterTurn: playerEraEnterTurn,
++    poolStartTurn: playerEra === 1 ? M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone : M.WAR_RULES_PARAMS.delayInterCivWarsUntilTurn,
+   }, M.WAR_RULES_PARAMS);
+   if (poolOk && playerEpochWarEnabled) { subjects.push({ ownerId: 0, q: playerCapital.q, r: playerCapital.r }); playerInPool = true; }
+   const isEraWarExhausted = (oid) => !M.canCivJoinEraForcedWar(counts, oid, epochOf(oid), M.WAR_RULES_PARAMS);
+diff --git a/gra/tools/era-war-delays-test.cjs b/gra/tools/era-war-delays-test.cjs
+index a1511b5c8..d29ae288f 100644
+--- a/gra/tools/era-war-delays-test.cjs
++++ b/gra/tools/era-war-delays-test.cjs
+@@ -4,7 +4,7 @@
+  * Uruchamianie z gra/:  node tools/era-war-delays-test.cjs
+  *
+  * Reguły:
+- *  - Kamień, Brąz i Żelazo: wojna wymaga 40 tur od wejścia TEGO ownera w epokę.
++ *  - Kamień: wymaga 60 tur od startu gry; Brąz i Żelazo: próg od wejścia wynosi 0.
+  *  - Kamień zachowuje R1 (tura globalna 40); Brąz i Żelazo omijają R1.
+  *  - Brąz i Żelazo: wojna wybucha 40 tur po wejściu TEGO ownera w epokę, NIEZALEŻNIE od
+  *    tury gry (bramka R1 nie obowiązuje dla tagów bronze/iron).
+@@ -62,7 +62,9 @@ function main() {
+ 
+   console.log('--- P: parametry w data/war-rules-params.json ---');
+   eq(M.WAR_RULES_PARAMS.delayInterCivWarsUntilTurn, 40, 'R1 zostaje: delayInterCivWarsUntilTurn = 40');
+-  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 40, 'próg Kamienia = 40 (z JSON)');
++  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 60, 'próg Kamienia = 60 (z JSON)');
++  const paramsText = fs.readFileSync(path.join(GRA_ROOT, 'data', 'war-rules-params.json'), 'utf8');
++  assert(paramsText.includes('Stone forced era wars wait 60 turns'), 'opis parametru podaje próg Kamienia 60');
+   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.bronze, 0, 'próg Brązu = 0 (z JSON; R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, było 40)');
+   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.iron, 0, 'próg Żelaza = 0 (z JSON; R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, było 40)');
+   eq(JSON.stringify(M.WAR_RULES_PARAMS.eraForcedWarIgnoreR1), '["bronze","iron"]', 'eraForcedWarIgnoreR1 = [bronze, iron]');
+diff --git a/gra/tools/era-war-start-at-entry-test.cjs b/gra/tools/era-war-start-at-entry-test.cjs
+index 8e144ac70..633ddcc2a 100644
+--- a/gra/tools/era-war-start-at-entry-test.cjs
++++ b/gra/tools/era-war-start-at-entry-test.cjs
+@@ -6,7 +6,7 @@
+  * Reguły:
+  *  - Brąz i Żelazo: wojna epoki może wybuchnąć w PIERWSZEJ turze po wejściu właściciela w epokę
+  *    (próg `eraForcedWarStartTurnsFromEra.bronze/iron` = 0, z JSON), nie po 40 turach.
+- *  - Kamień bez zmian: próg 40 od wejścia w epokę.
++ *  - Kamień: próg 60 od startu gry (Stone is the starting era).
+  *  - Podmiot w aktywnej wojnie epoki (np. Kamienia) w chwili wejścia w Brąz: wojna Brązu NIE startuje
+  *    równolegle; pending zostaje i startuje w PIERWSZEJ turze po pokoju tamtej wojny (nie przepada).
+  *  - Mutacja: przywrócenie progu 40 dla Brązu czerwi asercje (A1/A2 oblewają).
+@@ -57,7 +57,7 @@ function main() {
+   console.log('--- P: progi w JSON (R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1) ---');
+   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.bronze, 0, 'Brąz = 0 tur od wejścia (JSON)');
+   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.iron, 0, 'Żelazo = 0 tur od wejścia (JSON)');
+-  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 40, 'Kamień bez zmian = 40 (JSON)');
++  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 60, 'Kamień próg = 60 (JSON)');
+   eq(M.WOJNA_WYMUSZONA_START_TURY_OD_EPOKI, 0, 'stała Brązu czyta JSON = 0');
+   eq(M.WOJNA_ZELAZO_WYMUSZONA_START_TURY_OD_EPOKI, 0, 'stała Żelaza czyta JSON = 0');
+ 
+@@ -81,10 +81,10 @@ function main() {
+     'cel w Brązie od tury wejścia = OK');
+   eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 2, bronzeEnterTurn: 60, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
+     'cel: tura przed wejściem = NIE');
+-  eq(M.isEraWarTargetDelayOk({ turn: 79, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
+-    'Kamień od startu gry: 79 >= 40 -> OK (bez zmian)');
+-  eq(M.isEraWarTargetDelayOk({ turn: 39, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
+-    'Kamień: tura 39 < 40 -> NIE (bez zmian)');
++  eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
++    'Kamień: tura 59 < 60 -> NIE');
++  eq(M.isEraWarTargetDelayOk({ turn: 60, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
++    'Kamień od startu gry: tura 60 >= 60 -> OK');
+ 
+   console.log('--- A4: gracz w Brązie od tury wejścia -> w puli ---');
+   eq(M.isPlayerEligibleForEraWarPool({
+@@ -92,6 +92,14 @@ function main() {
+     eraEnterTurn: 50, poolStartTurn: 40,
+   }, M.WAR_RULES_PARAMS), true, 'gracz: wejście t50 -> w puli t50');
+ 
++  console.log('--- A5: próg puli gracza w Kamieniu dokładnie t59/t60 ---');
++  const stonePlayerPool = (currentTurn) => M.isPlayerEligibleForEraWarPool({
++    currentTurn, playerEpoch: 1, activeForcedWarsTotal: 0, activeForcedWarsInPlayerEra: 0,
++    eraEnterTurn: undefined, poolStartTurn: M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone,
++  }, M.WAR_RULES_PARAMS);
++  eq(stonePlayerPool(59), false, 'gracz w Kamieniu: t59 jeszcze poza pulą');
++  eq(stonePlayerPool(60), true, 'gracz w Kamieniu: t60 w puli');
++
+   console.log('--- D1: wojna Kamienia w chwili wejścia w Brąz -> Brąz czeka na pokój, nie przepada ---');
+   // Model main.ts: podmiot w aktywnej wojnie epoki (dowolnej) jest wyłączony z parowania
+   // (isEraWarExhausted = isOwnerInActiveEraWar || limit). Pending Brązu zostaje nietknięty.
+@@ -110,9 +118,11 @@ function main() {
+   assert(afterPeace && afterPeace.era === 'bronze' && afterPeace.targetId === 3,
+     `D1b: pierwsza tura po pokoju Kamienia -> Brąz startuje (cel 3), got ${JSON.stringify(afterPeace)}`);
+ 
+-  console.log('--- D2: Kamień nadal 40 (wejście gracza w Kamień nie zmienia progu Kamienia) ---');
+-  eq(M.isEraWarTargetDelayOk({ turn: 40, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
+-    'D2: Kamień t40 OK');
++  console.log('--- D2: Kamień próg 60 (liczony od startu gry) ---');
++  eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
++    'D2a: Kamień t59 nadal zablokowany');
++  eq(M.isEraWarTargetDelayOk({ turn: 60, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
++    'D2b: Kamień t60 otwarty');
+ 
+   console.log('--- D3: GRACZ w wojnie Kamienia przy wejściu w Brąz -> Brąz czeka na pokój (nie równolegle, nie przepada) ---');
+   // Gracz (0) jest w puli subjectów z era 'bronze' (próg 0 od wejścia; licznik tylko tej epoki = 0).
+diff --git a/gra/tools/forced-war-reguly-multi-turn-simulation-test.cjs b/gra/tools/forced-war-reguly-multi-turn-simulation-test.cjs
+index f76c22491..0696e9afe 100644
+--- a/gra/tools/forced-war-reguly-multi-turn-simulation-test.cjs
++++ b/gra/tools/forced-war-reguly-multi-turn-simulation-test.cjs
+@@ -27,7 +27,7 @@
+  *   K3 — Normalny: gracz z 1 aktywną wojną wymuszoną NIE dostaje drugiej; Trudny: dostaje.
+  *   K4 — Łatwy: mechanizm Kamienia/Brązu w ogóle się nie uruchamia przez wiele tur;
+  *        inny powód wojny (gracz sam wypowiada) działa normalnie.
+- *   K5 — próg startu: Kamień od tury 25 (nie 20); Brąz 25 tur PO wejściu w epokę,
++ *   K5 — próg startu: Kamień od tury 60; Brąz startuje na swoim progu bez zmiany,
+  *        zmierzone NIEZALEŻNIE dla dwóch cywilizacji wchodzących w Brąz w różnych turach.
+  *   K6 — aktywna wojna bez zdobyczy terytorialnych -> auto-pokój dokładnie po 20 turach.
+  *   K7 — próg miastowy kończy wojnę WCZEŚNIEJ niż limit czasu, gdy miasto zmienia
+@@ -377,15 +377,15 @@ console.log('\n--- K4: Łatwy -- zero wypowiedzeń z mechanizmu wymuszonego prze
+ }
+ 
+ // =============================================================================
+-// K5: próg startu -- Kamień od tury 25 (nie 20); Brąz 25 tur PO wejściu w epokę,
++// K5: próg startu -- Kamień od tury 60; Brąz 25 tur PO wejściu w epokę,
+ // zmierzone niezależnie dla dwóch cywilizacji wchodzących w różnych turach.
+ // =============================================================================
+-console.log('\n--- K5: próg startu -- Kamień tura 25, Brąz 25 tur od WŁASNEGO wejścia w epokę ---');
++console.log('\n--- K5: próg startu -- Kamień tura 60, Brąz 25 tur od WŁASNEGO wejścia w epokę ---');
+ {
+-  eq(WOJNA_KAMIEN_WYMUSZONA_START_TURY, 40, 'K5: stała Kamienia = 40 (z war-rules-params.json)');
++  eq(WOJNA_KAMIEN_WYMUSZONA_START_TURY, 60, 'K5: stała Kamienia = 60 (z war-rules-params.json)');
+   // Kamień: DWIE cywilizacje (1,4), OBIE triggered razem od tury 1 (dispatch krok 1 wymaga
+   // WZAJEMNEGO triggered partnera w puli -- świadoma różnica vs stary per-owner
+-  // coordinated-pick, patrz komentarz K1 wyżej) -- SEDNO testu (próg 25 tur) mierzy się
++  // coordinated-pick, patrz komentarz K1 wyżej) -- SEDNO testu (próg 60 tur) mierzy się
+   // niezależnie od tego, kto jest partnerem.
+   const worldStone = makeWorld({ 1: { q: 0, r: 0 }, 4: { q: 1, r: 0 } });
+   const stonePending = new Set([1, 4]);
+@@ -395,9 +395,13 @@ console.log('\n--- K5: próg startu -- Kamień tura 25, Brąz 25 tur od WŁASNEG
+     const { picks } = runForcedWarTurnStep(worldStone, [1, 4], turn, {
+       stonePendingOwners: stonePending, stoneActiveByPairKey: stoneActive, poziomTrudnosci: 2, candidateOwnerIds: [],
+     });
++    if (turn === 59) {
++      assert(!picks.has(1), 'K5: owner nie szuka celu w t59');
++      assert(stonePending.has(1), 'K5: pending survives do progu');
++    }
+     if (picks.has(1)) stoneFiredAtTurn = turn;
+   }
+-  eq(stoneFiredAtTurn, 40, 'K5: Kamień -- pierwsze wypowiedzenie wojny wymuszonej dokładnie w turze 40, przy przejściu tura-po-turze od tury 1');
++  eq(stoneFiredAtTurn, 60, 'K5: Kamień -- pierwsze wypowiedzenie wojny wymuszonej dokładnie w turze 60, przy przejściu tura-po-turze od tury 1');
+ 
+   // Brąz: DWIE PARY cywilizacji wchodzące w epokę Brąz w RÓŻNYCH turach gry (10 i 40) --
+   // próg 25 tur liczy się NIEZALEŻNIE od KAŻDEJ z tych dwóch tur, nie od startu gry. Civ 6
+@@ -477,7 +481,7 @@ console.log('\n--- K8: wczytanie starego zapisu (brak pola startTurn) -- bezpiec
+ {
+   // Stary zapis: activeByPairKey BEZ pola startTurn (dokładnie jak JSON sprzed tej naprawy).
+   const oldSaveJson = {
+-    pendingOwners: [], cycleOwners: [], restUntilByOwner: [],
++    pendingOwners: [3], cycleOwners: [3], restUntilByOwner: [],
+     activeByPairKey: [['1_2', { attackerId: 1, targetId: 2, capturedByAttacker: 0, capturedByDefender: 0 }]],
+   };
+   let restored;
+@@ -490,6 +494,11 @@ console.log('\n--- K8: wczytanie starego zapisu (brak pola startTurn) -- bezpiec
+   assert(!threw, 'K8: restoreStoneForcedWarState na starym zapisie NIE wywala się (brak wyjątku)');
+   const st = restored.activeByPairKey.get('1_2');
+   assert(st !== undefined, 'K8: para wojny ze starego zapisu jest odtworzona');
++  assert(restored.pendingOwners.has(3), 'K8: pending owner ze starego zapisu zostaje odtworzony');
++  assert(!isEligibleForStoneForcedWar({ isMainAiCiv: true, isStoneEra: true, currentTurn: 59, isAlreadyAtWarAnyRole: false })
++    && restored.pendingOwners.has(3), 'K8: legacy pending Stone war remains pending before t60');
++  assert(isEligibleForStoneForcedWar({ isMainAiCiv: true, isStoneEra: true, currentTurn: 60, isAlreadyAtWarAnyRole: false })
++    && restored.pendingOwners.has(3), 'K8: legacy pending Stone war becomes eligible at t60 without being discarded');
+   eq(st.startTurn, undefined, 'K8: startTurn faktycznie brakuje w surowym odczycie (dowód, że to realny stary kształt, nie spreparowany)');
+   // main.ts backfilluje PRZY WCZYTANIU (restoreGameFromSave): { ...st, startTurn: st.startTurn ?? turn }.
+   const loadTurn = 77;
+diff --git a/gra/tools/forced-war-stone-test.cjs b/gra/tools/forced-war-stone-test.cjs
+index 6e5ea040b..0ff2ec68a 100644
+--- a/gra/tools/forced-war-stone-test.cjs
++++ b/gra/tools/forced-war-stone-test.cjs
+@@ -71,15 +71,13 @@ try {
+   } = api;
+ 
+   console.log('--- kontrakt Q1/Q3, R-WOJNA-WYMUSZONA-REGULY-Q1 Część A/C ---');
+-  // KANDYDAT R-WEB-STONE-ERA-ENTRY-40 (R-WEB-TEST-DEBT-Q13): pin tury wejscia w epoke Kamienia = 40 zgodnie z
+-  // war-rules-params.json (decyzja 2026-11-10); osobny temat R-WEB-* ma rozstrzygnac, czy kod (tura globalna) ma byc zgodny z decyzja.
+-  eq(startTurn, 40, 'R-WOJNA-WYMUSZONA-REGULY-Q1 (Część A): start po 40 turach (z war-rules-params.json)');
++  eq(startTurn, 60, 'R-WEB-STONE-ERA-WAR-TURN-60-Q1: start po 60 turach (z war-rules-params.json)');
+   eq(cityLimit, 2, 'pokój po 2 miastach');
+   eq(restTurns, 20, 'odpoczynek 20 tur');
+   eq(cooldownTurns, 20, 'cooldown tej samej cywilizacji 20 tur');
+   eq(maxDurationTurns, 20, 'R-WOJNA-WYMUSZONA-REGULY-Q1 (Część C): limit czasu trwania pary = 20 tur');
+ 
+-  console.log('--- trigger po turn 25 i guardy ownera (R-WOJNA-WYMUSZONA-REGULY-Q1 Część A) ---');
++  console.log('--- trigger t59/t60 i guardy ownera (R-WEB-STONE-ERA-WAR-TURN-60-Q1) ---');
+   const eligibility = (currentTurn, overrides = {}) => isEligibleForStoneForcedWar({
+     isMainAiCiv: true,
+     isAlreadyAtWarAnyRole: false,
+@@ -87,12 +85,12 @@ try {
+     isStoneEra: true,
+     ...overrides,
+   });
+-  assert(!eligibility(39), 'brak wojny przed turn 40');
+-  assert(eligibility(40), 'wojna dostępna od turn 40');
+-  assert(eligibility(41), 'wojna nadal dostępna po turn 40');
+-  assert(!eligibility(40, { isMainAiCiv: false }), 'brak dla player/miasta-państwa/barbarzyńcy');
+-  assert(!eligibility(40, { isAlreadyAtWarAnyRole: true }), 'brak dla ownera już w wojnie');
+-  assert(!eligibility(40, { isStoneEra: false }), 'brak dla ownera poza epoką Kamienia');
++  assert(!eligibility(59), 't59: Kamień zablokowany');
++  assert(eligibility(60), 't60: Kamień otwarty (inclusive threshold)');
++  assert(eligibility(61), 't61: Kamień pozostaje otwarty');
++  assert(!eligibility(60, { isMainAiCiv: false }), 'brak dla player/miasta-państwa/barbarzyńcy');
++  assert(!eligibility(60, { isAlreadyAtWarAnyRole: true }), 'brak dla ownera już w wojnie');
++  assert(!eligibility(60, { isStoneEra: false }), 'brak dla ownera poza epoką Kamienia');
+ 
+   console.log('--- R-WEB-PEACE-RULES-R8R9-Q1 R9: brak automatycznego końca wojny Kamienia (czas / 2 miasta) ---');
+   {
+@@ -181,7 +179,7 @@ try {
+   const cycle = new Set([2]);
+   const restUntil = new Map([[2, 55]]);
+   const active = new Map([
+-    ['2_7', { attackerId: 2, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 }],
++    ['3_7', { attackerId: 3, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 }],
+   ]);
+   const save = JSON.parse(JSON.stringify(
+     serializeStoneForcedWarState(pending, cycle, restUntil, active),
+@@ -191,14 +189,17 @@ try {
+   deepEq([...loaded.cycleOwners], [2], 'cycle przetrwał save/load');
+   deepEq([...loaded.restUntilByOwner.entries()], [[2, 55]], 'restUntil przetrwał save/load');
+   deepEq(
+-    loaded.activeByPairKey.get('2_7'),
+-    { attackerId: 2, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 },
++    loaded.activeByPairKey.get('3_7'),
++    { attackerId: 3, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 },
+     'licznik aktywnej wojny przetrwał save/load',
+   );
+-  loaded.activeByPairKey.get('2_7').capturedByAttacker++;
++  assert(loaded.activeByPairKey.has('3_7'), 'saved active Stone war remains active after restore');
++  assert(!eligibility(59) && loaded.pendingOwners.has(2), 'pending owner loaded from save remains pending but cannot start at t59');
++  assert(eligibility(60) && loaded.pendingOwners.has(2), 'pending owner loaded from save becomes eligible at t60 without being discarded');
++  loaded.activeByPairKey.get('3_7').capturedByAttacker++;
+   loaded.pendingOwners.delete(2);
+   loaded.restUntilByOwner.set(2, 75);
+-  assert(loaded.activeByPairKey.get('2_7').capturedByAttacker === 2, 'mutacja licznika działa');
++  assert(loaded.activeByPairKey.get('3_7').capturedByAttacker === 2, 'mutacja licznika działa');
+   assert(!loaded.pendingOwners.has(2), 'mutacja pending działa');
+   eq(loaded.restUntilByOwner.get(2), 75, 'mutacja odpoczynku działa');
+   const oldSave = restoreStoneForcedWarState(undefined);
+diff --git a/gra/tools/stone-war-turn-60-test.cjs b/gra/tools/stone-war-turn-60-test.cjs
+new file mode 100644
+index 000000000..3e6efd0b4
+--- /dev/null
++++ b/gra/tools/stone-war-turn-60-test.cjs
+@@ -0,0 +1,80 @@
++'use strict';
++/**
++ * Focused threshold and legacy-state regression for R-WEB-STONE-ERA-WAR-TURN-60-Q1.
++ * Run from gra/: node tools/stone-war-turn-60-test.cjs
++ */
++const fs = require('fs');
++const path = require('path');
++const esbuild = require(path.resolve(__dirname, '..', 'node_modules', 'esbuild'));
++
++const GRA_ROOT = path.resolve(__dirname, '..');
++const SRC = path.resolve(GRA_ROOT, 'src');
++const entry = path.resolve(__dirname, '.stone-war-turn-60-entry.ts');
++const bundle = path.resolve(__dirname, '.stone-war-turn-60-bundle.cjs');
++const J = (p) => JSON.stringify(path.join(SRC, p));
++
++fs.writeFileSync(entry, `
++export { WAR_RULES_PARAMS, isEraWarTargetDelayOk, isPlayerEligibleForEraWarPool } from ${J('game/war-rules-multiwar')};
++export { WOJNA_KAMIEN_WYMUSZONA_START_TURY, isEligibleForStoneForcedWar,
++  serializeStoneForcedWarState, restoreStoneForcedWarState } from ${J('game/forced-war-stone')};
++`, 'utf8');
++
++let passed = 0;
++let failed = 0;
++function eq(actual, expected, message) {
++  if (actual === expected) passed++;
++  else { failed++; console.error(`FAIL: ${message} (got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)})`); }
++}
++function assert(value, message) {
++  if (value) passed++;
++  else { failed++; console.error(`FAIL: ${message}`); }
++}
++
++try {
++  esbuild.buildSync({ entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18', outfile: bundle, logLevel: 'silent' });
++  const M = require(bundle);
++  const params = JSON.parse(fs.readFileSync(path.join(GRA_ROOT, 'data', 'war-rules-params.json'), 'utf8'));
++
++  console.log('--- Stone threshold and unchanged adjacent rules ---');
++  eq(M.WOJNA_KAMIEN_WYMUSZONA_START_TURY, 60, 'Stone threshold comes from JSON and is 60');
++  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 60, 'AI target-delay threshold is 60');
++  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.bronze, 0, 'Bronze threshold remains 0');
++  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.iron, 0, 'Iron threshold remains 0');
++  eq(M.WAR_RULES_PARAMS.delayInterCivWarsUntilTurn, 40, 'ordinary declaration R1 remains 40');
++  assert(params._opisEraDelay.includes('Stone forced era wars wait 60 turns'), 'parameter description states the 60-turn Stone wait');
++
++  console.log('--- inclusive t59/t60 boundary for AI, candidates, and player pool ---');
++  const aiEligible = (currentTurn) => M.isEligibleForStoneForcedWar({
++    isMainAiCiv: true, isStoneEra: true, currentTurn, isAlreadyAtWarAnyRole: false,
++  });
++  eq(aiEligible(59), false, 'AI cannot start in t59');
++  eq(aiEligible(60), true, 'AI can start in t60');
++  eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 1 }, M.WAR_RULES_PARAMS), false, 'Stone AI is not a valid target in t59');
++  eq(M.isEraWarTargetDelayOk({ turn: 60, ownerId: 3, epoch: 1 }, M.WAR_RULES_PARAMS), true, 'Stone AI is a valid target in t60');
++  const playerInPool = (currentTurn) => M.isPlayerEligibleForEraWarPool({
++    currentTurn, playerEpoch: 1, activeForcedWarsTotal: 0, activeForcedWarsInPlayerEra: 0,
++    eraEnterTurn: undefined, poolStartTurn: 60,
++  }, M.WAR_RULES_PARAMS);
++  eq(playerInPool(59), false, 'player stays out of Stone pool in t59');
++  eq(playerInPool(60), true, 'player enters Stone pool in t60');
++
++  console.log('--- legacy save retains active war and pending Stone trigger ---');
++  const legacySave = {
++    pendingOwners: [3], cycleOwners: [3], restUntilByOwner: [],
++    activeByPairKey: [['1_2', { attackerId: 1, targetId: 2, capturedByAttacker: 0, capturedByDefender: 0 }]],
++  };
++  const restored = M.restoreStoneForcedWarState(legacySave);
++  assert(restored.activeByPairKey.has('1_2'), 'active Stone war survives legacy restore');
++  assert(restored.pendingOwners.has(3), 'pending owner survives legacy restore');
++  assert(!aiEligible(59) && restored.pendingOwners.has(3), 'pending trigger remains queued before t60');
++  assert(aiEligible(60) && restored.pendingOwners.has(3), 'pending trigger is eligible at t60 without being discarded');
++  const roundTrip = M.restoreStoneForcedWarState(JSON.parse(JSON.stringify(M.serializeStoneForcedWarState(
++    restored.pendingOwners, restored.cycleOwners, restored.restUntilByOwner, restored.activeByPairKey,
++  ))));
++  assert(roundTrip.activeByPairKey.has('1_2') && roundTrip.pendingOwners.has(3), 'active and pending state also survive a legacy save round-trip');
++
++  console.log(`RESULT: ${passed} passed / ${failed} failed`);
++  if (failed) process.exitCode = 1;
++} finally {
++  for (const file of [entry, bundle]) { try { fs.unlinkSync(file); } catch {} }
++}
+diff --git a/gra/tools/wojna-wymuszona-prog-tury-gracz-test.cjs b/gra/tools/wojna-wymuszona-prog-tury-gracz-test.cjs
+index e0336c429..83c9afdf8 100644
+--- a/gra/tools/wojna-wymuszona-prog-tury-gracz-test.cjs
++++ b/gra/tools/wojna-wymuszona-prog-tury-gracz-test.cjs
+@@ -3,17 +3,13 @@
+  * wojna-wymuszona-prog-tury-gracz-test.cjs — R-WOJNA-WYMUSZONA-PROG-TURY-GRACZ-Q1.
+  *
+  * "REGULA PRZECIW SAMOOSZUKIWANIU" dispatchu zakazuje uznania progu tury gracza za
+- * działający bez REALNEJ symulacji tur 1-30 (nie tylko odczytu kodu). main.ts nie jest
++ * działający bez REALNEJ symulacji granic (nie tylko odczytu kodu). main.ts nie jest
+  * bundlowalny wprost (monolityczny skrypt spięty z DOM), więc ta bramka:
+  *
+- *   (A) Tekstowym guardem wiąże Krok C w main.ts z dokładnie tym warunkiem: gracz
+- *       dołącza do `triggeredSubjects` WYŁĄCZNIE gdy `turn >= WOJNA_KAMIEN_WYMUSZONA_START_TURY`
+- *       ORAZ `totalActiveForcedWarsByOwner(0) === 0` (dowód że kod naprawdę tak wygląda).
+- *   (B) Symulacją PRAWDZIWEGO importu `WOJNA_KAMIEN_WYMUSZONA_START_TURY` (esbuild z
+- *       `forced-war-stone.ts`, ZERO literału 25 zreimplementowanego ręcznie) replikuje
+- *       DOKŁADNIE ten sam warunek (odczytany w (A)) i przechodzi turę po turze 1..30,
+- *       sprawdzając: zero dołączeń gracza do puli przed progiem, poprawne dołączenie
+- *       od progu (przy zero aktywnych wojen gracza).
++ *   (A) Guard tekstowy potwierdza, że próg t60 stosuje się wyłącznie w Kamieniu,
++ *       a inne epoki zachowują globalny floor R1=t40.
++ *   (B) Wywołuje PRAWDZIWY `isPlayerEligibleForEraWarPool` dla t59/t60 Kamienia oraz
++ *       t39/t40 Brązu i Żelaza, łącznie z aktywną wojną i wejściem właściciela w epokę.
+  *
+  * Uruchamianie z gra/: node tools/wojna-wymuszona-prog-tury-gracz-test.cjs
+  */
+@@ -39,9 +35,7 @@ function check(label, condition) {
+ 
+ console.log('R-WOJNA-WYMUSZONA-PROG-TURY-GRACZ-Q1 — prog tury gracza (Krok C)');
+ 
+-// (A) Guard tekstowy: Krok C w main.ts naprawdę bramkuje dołączenie gracza progiem tury
+-// WSPÓLNYM ze stałą stone (liczoną od startu gry, nie od wejścia w epokę -- gracz nie ma
+-// odrębnego "wejścia w epokę").
++// (A) Guard tekstowy: Krok C uses the Stone start only for Stone, retaining R1 for other eras.
+ const krokCStart = main.indexOf('// Krok C:');
+ // R-WEB-ERA-WAR-PLAYER-POOL-DESPITE-STONE-WAR-Q1: okno kończy się na wejściu do triggeredSubjects
+ // (zamiast stałego 900/4200 znaków); kryteria progu i „brak wojny" żyją w isPlayerEligibleForEraWarPool.
+@@ -53,8 +47,9 @@ check(
+   /if \(\s*\n?\s*playerCity[\s\S]{0,600}triggeredSubjects\.push\(\{ ownerId: 0/.test(krokCSlice),
+ );
+ check(
+-  'warunek zawiera próg turn >= WOJNA_KAMIEN_WYMUSZONA_START_TURY (jako poolStartTurn; porównanie w helperze)',
+-  /poolStartTurn: WOJNA_KAMIEN_WYMUSZONA_START_TURY/.test(krokCSlice)
++  'Krok C wybiera próg t60 tylko w Kamieniu, a dla pozostałych epok zachowuje R1=t40',
++  /const playerPoolStartTurn = playerEraTagNow === 'stone'\s*\?\s*WOJNA_KAMIEN_WYMUSZONA_START_TURY\s*:\s*WAR_RULES_PARAMS\.delayInterCivWarsUntilTurn/.test(krokCSlice)
++    && /poolStartTurn: playerPoolStartTurn/.test(krokCSlice)
+     && /currentTurn < inp\.poolStartTurn\) return false/.test(warRulesMultiwarSrc),
+ );
+ check(
+@@ -63,8 +58,8 @@ check(
+     && /inp\.activeForcedWarsTotal === 0/.test(warRulesMultiwarSrc),
+ );
+ check(
+-  'literał 25 NIE jest zreimplementowany ręcznie w Kroku C (używana jest nazwana stała)',
+-  !/turn >= 25/.test(krokCSlice) && !/poolStartTurn: 25\b/.test(krokCSlice),
++  'literał progu NIE jest zreimplementowany ręcznie w Kroku C',
++  !/turn >= (40|60)\b/.test(krokCSlice) && !/poolStartTurn: (40|60)\b/.test(krokCSlice),
+ );
+ 
+ // (B) Symulacja realna, prawdziwy import stałej progu (ZERO reimplementacji formuły).
+@@ -72,6 +67,7 @@ const entry = path.resolve(__dirname, '.wojna-wymuszona-prog-tury-gracz-entry.ts
+ const bundle = path.resolve(__dirname, '.wojna-wymuszona-prog-tury-gracz-bundle.cjs');
+ fs.writeFileSync(entry, `
+ export { WOJNA_KAMIEN_WYMUSZONA_START_TURY } from ${JSON.stringify(GRA_ROOT + '/src/game/forced-war-stone')};
++export { WAR_RULES_PARAMS, isPlayerEligibleForEraWarPool } from ${JSON.stringify(GRA_ROOT + '/src/game/war-rules-multiwar')};
+ `, 'utf8');
+ 
+ try {
+@@ -84,61 +80,46 @@ try {
+     logLevel: 'silent',
+   });
+   delete require.cache[require.resolve(bundle)];
+-  const { WOJNA_KAMIEN_WYMUSZONA_START_TURY } = require(bundle);
++  const { WOJNA_KAMIEN_WYMUSZONA_START_TURY, WAR_RULES_PARAMS, isPlayerEligibleForEraWarPool } = require(bundle);
+ 
+   check(
+-    'stała progu wyeksportowana i równa 40 (ta sama wartość co AI; R-WEB-ERA-WAR-40-TURNS-NONOVERLAP-Q1)',
+-    WOJNA_KAMIEN_WYMUSZONA_START_TURY === 40,
++    'stała progu Stone równa 60',
++    WOJNA_KAMIEN_WYMUSZONA_START_TURY === 60,
+   );
++  check('globalny floor R1 pozostaje równy 40', WAR_RULES_PARAMS.delayInterCivWarsUntilTurn === 40);
+ 
+-  // Replika DOKŁADNIE warunku potwierdzonego w (A): playerCity istnieje (zawsze w tej
+-  // symulacji), totalActiveForcedWarsByOwner(0) === 0 (gracz bez aktywnej wojny — worst
+-  // case dla przedwczesnego dołączenia), turn >= próg.
+-  function joinsTriggeredPool(turn, playerHasActiveForcedWar) {
+-    const playerCity = true; // gracz zawsze ma miasto w tej symulacji
+-    const totalActiveForcedWarsByOwner0 = playerHasActiveForcedWar ? 1 : 0;
+-    return Boolean(
+-      playerCity
+-      && turn >= WOJNA_KAMIEN_WYMUSZONA_START_TURY
+-      && totalActiveForcedWarsByOwner0 === 0,
+-    );
++  function joinsTriggeredPool(turn, playerEpoch, eraEnterTurn, playerHasActiveForcedWar = false) {
++    const poolStartTurn = playerEpoch === 1
++      ? WOJNA_KAMIEN_WYMUSZONA_START_TURY
++      : WAR_RULES_PARAMS.delayInterCivWarsUntilTurn;
++    return isPlayerEligibleForEraWarPool({
++      currentTurn: turn,
++      playerEpoch,
++      activeForcedWarsTotal: playerHasActiveForcedWar ? 1 : 0,
++      activeForcedWarsInPlayerEra: playerHasActiveForcedWar ? 1 : 0,
++      eraEnterTurn,
++      poolStartTurn,
++    }, WAR_RULES_PARAMS);
+   }
+ 
+-  let prematureJoin = false;
+-  let firstJoinTurn = null;
++  let firstStoneJoinTurn = null;
+   for (let turn = 1; turn <= 60; turn++) {
+-    const joined = joinsTriggeredPool(turn, false);
+-    if (joined && turn < WOJNA_KAMIEN_WYMUSZONA_START_TURY) prematureJoin = true;
+-    if (joined && firstJoinTurn === null) firstJoinTurn = turn;
++    if (joinsTriggeredPool(turn, 1, undefined) && firstStoneJoinTurn === null) firstStoneJoinTurn = turn;
+   }
+   check(
+-    'symulacja tur 1-30: ZERO przedwczesnych dołączeń gracza przed progiem',
+-    prematureJoin === false,
++    'Stone pool: player remains out at t59',
++    joinsTriggeredPool(59, 1, undefined) === false,
+   );
+   check(
+-    `symulacja: pierwsze dołączenie gracza dokładnie w turze ${WOJNA_KAMIEN_WYMUSZONA_START_TURY} (przy zero aktywnych wojen gracza)`,
+-    firstJoinTurn === WOJNA_KAMIEN_WYMUSZONA_START_TURY,
++    `Stone pool: first player entry exactly t${WOJNA_KAMIEN_WYMUSZONA_START_TURY}`,
++    firstStoneJoinTurn === WOJNA_KAMIEN_WYMUSZONA_START_TURY,
+   );
+-
+-  // Kontrola: jeśli gracz MA aktywną wojnę wymuszoną, nie dołącza nawet po progu.
+-  let joinsWithActiveWar = false;
+-  for (let turn = WOJNA_KAMIEN_WYMUSZONA_START_TURY; turn <= 30; turn++) {
+-    if (joinsTriggeredPool(turn, true)) joinsWithActiveWar = true;
++  check('Stone player with active forced war stays out at t60', joinsTriggeredPool(60, 1, undefined, true) === false);
++  for (const [label, epoch] of [['Bronze', 2], ['Iron', 3]]) {
++    check(`${label} player already in era stays under R1 floor at t39`, joinsTriggeredPool(39, epoch, 10) === false);
++    check(`${label} player already in era joins at global R1 t40`, joinsTriggeredPool(40, epoch, 10) === true);
++    check(`${label} player cannot join with an active forced war at t40`, joinsTriggeredPool(40, epoch, 40, true) === false);
+   }
+-  check(
+-    'symulacja: gracz z aktywną wojną wymuszoną NIE dołącza ponownie nawet po progu',
+-    joinsWithActiveWar === false,
+-  );
+-
+-  // Kontrola tur przed progiem 1..24 z aktywną wojną -- też brak dołączenia (podwójna blokada).
+-  let joinsBeforeThresholdWithActiveWar = false;
+-  for (let turn = 1; turn < WOJNA_KAMIEN_WYMUSZONA_START_TURY; turn++) {
+-    if (joinsTriggeredPool(turn, true)) joinsBeforeThresholdWithActiveWar = true;
+-  }
+-  check(
+-    'symulacja: tury 1..24 z aktywną wojną -- też brak dołączenia',
+-    joinsBeforeThresholdWithActiveWar === false,
+-  );
+ } finally {
+   try { fs.unlinkSync(entry); } catch (e) {}
+   try { fs.unlinkSync(bundle); } catch (e) {}

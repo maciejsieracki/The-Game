@@ -1,0 +1,1 @@
+Gałąź dowodowa AutoBot. Kod kandydata pozostaje w lokalnym commicie `f9a21b7bd`; pełny diff kodu i testów zapisano jako `stone-war-turn-60.patch`. Gałąź zawiera raporty Evaluatora i Final Control, a jej drzewo gry pozostaje na bazie wskazanej w patchu.
