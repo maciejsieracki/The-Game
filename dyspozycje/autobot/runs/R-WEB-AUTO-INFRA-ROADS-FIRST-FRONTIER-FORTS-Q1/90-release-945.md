@@ -3,11 +3,11 @@
 STATUS: DEPLOYED AND VERIFIED
 
 - Zakres: tryb Infrastruktura najpierw łączy miasta drogami. Po ukończeniu planu wybiera po jednym forcie lub posterunku, kierując się największym przyrostem terytorium. Pozostałe profile miast działają niezależnie.
-- Implementacja , niezależna ocena PASS , niezależny Final Control PASS .
-- Źródło po integracji: . Publikacja: .
+- Implementacja `7488ebd7a`, niezależna ocena PASS `d8fcf2455`, niezależny Final Control PASS `c813ef5ad`.
+- Źródło po integracji: `ffe12981fc5ebdb84d48427301a9dc220f177c5a`. Publikacja: `80d466161ac85e880083711bdd8d7062397759a8`.
 - Po integracji: TypeScript PASS, forty 72/72, zgodność budowy 17/17, połączenia miast 57/57, spójność dróg 99/99, dojście do miast 24/24. Vite: 1088 modułów. Trzy pliki audio identyczne z poprzednim wydaniem.
 - Ograniczenia: bez testu interfejsu na żywo. Standardowy stempel zgłasza ostrzeżenie o własnej sumie po osadzeniu. Sumy całego pliku z manifestu, Git i GitHub Raw są rozstrzygające.
-- Bundle MD5: .
+- Bundle MD5: `23cb725a8557965f283f83882be5695a`.
 
 | Artefakt | SHA-256 potwierdzone zdalnie |
 | --- | --- |
