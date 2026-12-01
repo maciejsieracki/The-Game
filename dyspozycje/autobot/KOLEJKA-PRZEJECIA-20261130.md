@@ -101,3 +101,5 @@ Nie uruchamiac nowych etapow do dyspozycji wznowienia. Biezace stany i dokladne 
 ## Nowe zgłoszenie do wznowienia
 
 - **R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1 — Przewaga rozwoju AI: ludność, Praca, badania i irygacja.** READY 3/11. Diagnoza w żywej grze, bez uruchamiania przed wznowieniem. [Zakres](runs/R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1/00-dispatch.md)
+
+- **R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1 — aktualizacja zgłoszenia.** Zakres obejmuje wszystkie cywilizacje AI i osobno miasta-państwa. Porównać wersje i rozdzielić wpływ masowych lub tanich ulepszeń od dodatkowego wzrostu ludności. Przykłady ze zrzutów i próby kontrolne zapisane w dyspozycji zadania.

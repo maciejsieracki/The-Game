@@ -18,3 +18,10 @@ Właściciel zgłasza maksymalne ustawienia wzrostu i żywności, dużo ulepsze�
 5. Zapisać wersję, ustawienia, surowe dane tura po turze i pierwszy odtwarzalny rozjazd w łańcuchu populacja → produkcja, Praca i Nauka → ulepszenia i badania → wyżywienie i wzrost. Brak odtworzenia opisać wraz z brakującymi danymi. Nie zmieniać balansu na podstawie samych zrzutów.
 
 Właściciel polecił zabezpieczyć zgłoszenie na GitHubie dla kolejnego agenta. Wstrzymanie uruchamiania ról pozostaje w mocy.
+
+
+### Rozszerzenie zgłoszenia o kolejne cywilizacje AI
+
+Zgłaszający obserwuje problem u wszystkich cywilizacji AI i wskazuje, że wcześniej go nie widział. Nowe zrzuty pokazują m.in. Memfis, Sais i Abydos na poziomie 10, Rzym, Ostię i Tarent na 10, Uruk, Ur i Lagasz na 9 oraz Cusco i Pisac na 9. Widoczne miasta-państwa mają m.in. poziomy 8–10. W zgłoszeniu porównano je z Atenami na poziomie 3 i pozostałymi pokazanymi miastami gracza na poziomie 1, przy maksymalnych ustawieniach żywności i wzrostu.
+
+W próbie porównać obecną i wcześniejszą wersję na tym samym ziarnie i ustawieniach, objąć wszystkie cywilizacje AI oraz osobno miasta-państwa. Ustalić pierwszą turę rozbieżności względem miast gracza o porównywalnym wieku i warunkach. Porównać liczbę ulepszeń, naliczone koszty, źródła i saldo Pracy oraz ewentualne ścieżki bez pobrania kosztu. W miarę możliwości powtórzyć próbę z identycznym stanem ulepszeń i bez nowych budów. Sprawdzić rzeczywisty przyrost ludności przed pierwszym ulepszeniem i po nim, racje, premie startowe i modyfikatory AI oraz ewentualne wielokrotne naliczanie wzrostu. Dla irygacji odnotować źródło ulepszenia, pierwszą turę budowy oraz technologię i turę jej odblokowania. Obie hipotezy wymagają weryfikacji w grze.
