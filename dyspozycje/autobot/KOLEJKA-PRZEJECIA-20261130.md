@@ -145,3 +145,8 @@ Osobny audyt wszystkich AI: raport Operatora a959b3f2 odczytany na codex/ai-deve
 ## R-WEB-ELIMINATION-SPECTACLE-VIEWPORT-SCROLL-Q1 — przewijanie okna eliminacji
 
 Okno po eliminacji Miletu wychodzi poza dolną krawędź i blokuje akcje. Ograniczyć wysokość, przewijać treść wewnątrz i zachować dostęp do zamknięcia. Dispatch zapisany. Oczekuje na przyjęcie przez koordynatora wojska i zapisów po sprawdzeniu wspólnego limitu.
+
+
+## Aktualizacja tablicy — tempo wzrostu ludności
+
+Operator zakończony. Kandydat 12c5a0ee na codex/population-growth-pace-v85 potwierdzony zdalnie wraz z raportem. Build, typecheck oraz testy wzrostu, zapisu i UI zaliczone. Jedna asercja testu panelu zawodzi również na bazowym main według Operatora. Uruchomiono niezależnego Evaluatora. Oczekuje na raport etapu.
