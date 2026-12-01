@@ -4,7 +4,7 @@
 
 ## Stan i pochodzenie
 
-- Ponowny odczyt zdalnych refów: `main` = `9c67e2e7037861cf6b953dc3c83bf0a2bb45b9bc`, intake `codex/auto-infra-roads-frontier-intake` = `a531841e986455551fe60d42a16058feac28ac21`, kandydat `R-WEB-MANUAL-ROAD-CITY-DRAG-Q1` = `57cf297b05bc579c790c4d76a5e31ddf12b9082c`.
+- Ponowny odczyt zdalnych refów: `main` = `9c67e2e7037861cf6b953dc3c83bf0a2bb45b9bc`, intake `codex/auto-infra-roads-frontier-intake` = `c371a48cb2de4a5b29a4a8747b682bb57f8c5024`, kandydat `R-WEB-MANUAL-ROAD-CITY-DRAG-Q1` = `57cf297b05bc579c790c4d76a5e31ddf12b9082c`.
 - Kandydat ma rodzica implementacyjnego `0e286793087a71ee16b789049b6611d1637a372a`, zgodnego z checkpointem w raporcie Evaluatora. W odczytanych zdalnych refach nie ma nowszego raportu Final Control dla tego tematu.
 - Raport Evaluatora `11-evaluator.md` ma werdykt PASS-WITH-NOTES i zgłasza znane ograniczenie braku testu live. Nie wykonywałem integracji ani publikacji.
 - Rola i effort zadeklarowane w dispatchu: Codex `gpt-6-luna/high`.
