@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 
 use civ_engine::domain::player_order_move::PlayerOrder;
 use civ_engine::domain::player_order_queue::{
-    execute_units_immediate, on_order_done, OrderQueueEvent,
+    execute_units_immediate, on_order_done, on_timer, OrderQueueEvent,
 };
 use civ_engine::domain::siege_prod_manual::{ManualRun, ManualState};
 use civ_engine::domain::siege_tactics_activate::{ActivateScene, ActivateUnit};
@@ -483,27 +483,63 @@ fn kolejka_wykonuje_rozkaz_i_oznacza_acted() {
     assert_eq!(orders.len(), 2);
 }
 
-/// Busy-gate (`:18600-18603`): zajęta scena odracza rozkaz o 40 ms, jednostka nie rusza i nie jest `acted`.
+/// Busy-gate (`:18600-18603`): zajęta scena odracza rozkaz, a callback wznawia go po 40 ms.
 #[test]
-fn kolejka_busy_gate_odracza() {
+fn kolejka_busy_gate_wznawia_po_40_ms_i_czeka_na_done() {
     let (mut b, mut st) = setup(&[(10, 10)], &[(40, 40)], -1, true);
     b.set_player_order(A0, PlayerOrder::Move { col: 12, row: 10 });
     st.busy = true;
     let mut clock: VirtualClock<usize> = VirtualClock::new();
     let ids = vec!["1".to_string()];
-    let (_, step) = {
+    let (queue, step) = {
         let mut q = ManualQueue {
             body: &mut b,
             st: &mut st,
         };
         execute_units_immediate(&mut q, &mut clock, &ids, false)
     };
-    assert!(step
-        .events
-        .iter()
-        .any(|e| matches!(e, OrderQueueEvent::Defer { ms } if (*ms - 40.0).abs() < f64::EPSILON)));
+    assert_eq!(
+        step.events,
+        [
+            OrderQueueEvent::ClearAutoBattleSuspended,
+            OrderQueueEvent::Defer { ms: 40.0 },
+        ]
+    );
+    assert_eq!(step.awaiting, None);
     assert_eq!(pos(&b, A0), (10, 10));
     assert!(!st.atk[0].c.acted);
+
+    st.busy = false;
+    clock.advance_v_clock(1.0);
+    clock.advance_v_clock(40.0);
+    assert_eq!(clock.drain_timers(|_, _| unreachable!()), 0);
+    clock.advance_v_clock(41.0);
+    let fired = clock.drain_timers(|clock, idx| {
+        assert_eq!(idx, 0);
+        let mut q = ManualQueue {
+            body: &mut b,
+            st: &mut st,
+        };
+        let resumed = on_timer(&mut q, clock, &queue, idx, false);
+        assert_eq!(resumed.awaiting, Some(0));
+        assert!(matches!(
+            resumed.events.as_slice(),
+            [OrderQueueEvent::Order(_)]
+        ));
+    });
+    assert_eq!(fired, 1);
+    assert!(!st.atk[0].c.acted);
+
+    b.complete(A0, &mut st);
+    let mut q = ManualQueue {
+        body: &mut b,
+        st: &mut st,
+    };
+    let done = on_order_done(&mut q, &mut clock, &queue, 0, false);
+    assert_eq!(done.awaiting, None);
+    assert_eq!(done.events, [OrderQueueEvent::RefreshQueuedOrderVisuals]);
+    assert!(st.atk[0].c.acted);
+    assert_eq!(pos(&b, A0), (11, 10));
 }
 
 /// Jednostka już `acted` albo w `_queuedOrderUnitIds` jest pomijana przez filtr startowy (`:18580-18583`).
