@@ -93,3 +93,7 @@ Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyni
 
 - Ręczne drogi na żywo: [Evaluator 2f4b23e6](https://github.com/maciejsieracki/The-Game/commit/2f4b23e6) PASS-WITH-NOTES. Dowód braku budowy przy obcym celu i 0 Pracy nie izoluje blokady własności. Zapisany test uzupełniający: powtórzyć gest do obcego miasta przy dodatniej puli Pracy, odnotować brak podglądu, budowy i wydatku. Wznowić po uruchomieniu tematu generała lub zwolnieniu slotu.
 - Komunikat podglądu drogi: zgłoszone przez Final Control FAIL, oczekuje na zdalny zapis raportu. Test ma wykrywać mutację usuwającą `display: none`. Powiązać kanoniczny dispatch z kandydatem i zweryfikować zachowanie w grze. Następny etap po zdalnym odczycie to korekta Operatora, następnie niezależne sprawdzenie; brak podstaw do integracji teraz.
+
+## Wstrzymanie przed limitem
+
+Nie uruchamiac nowych etapow do dyspozycji wznowienia. Biezace stany i dokladne bramki zapisano w [raporcie](RAPORT-AUTOBOT-20261201-WSTRZYMANIE.md).
