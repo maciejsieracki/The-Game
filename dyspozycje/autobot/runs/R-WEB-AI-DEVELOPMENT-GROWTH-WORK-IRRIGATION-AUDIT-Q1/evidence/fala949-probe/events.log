@@ -1,0 +1,4 @@
+2026-12-01T23:29:26.855Z navigate http://127.0.0.1:8765/index.html?civTest=1&civSeed=4242
+2026-12-01T23:29:31.820Z console-error Failed to load resource: the server responded with a status of 404 (File not found)
+2026-12-01T23:29:35.119Z console-error Failed to load resource: the server responded with a status of 404 (File not found)
+2026-12-01T23:32:01.169Z close strona zamknieta
