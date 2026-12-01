@@ -27,6 +27,7 @@ export {
   WYZYWIENIE_GROWTH_PCT,
   migrateLegacyRationLevel,
 } from '../src/game/population-growth-v85';
+export { applyPopulationGrowthPace } from '../src/game/population-growth-tempo';
 export {
   advanceEmpireFood,
   buildEmpireFoodParams,
@@ -71,6 +72,63 @@ const upkeep = { jednostkaUtrzymanieStd: 1, zywnoscJednostkaRuch: 1, zywnoscJedn
     id: 'c1', ownerId: 0, q: 0, r: 0, name: 'Test', population: 5,
     poziomRacji: 4, wzrostUlamkowy: 0, turyBezDoplaty: 0, rationMigratedV114: true,
   };
+
+// V85 owner-selected pace is applied after difficulty/civilization modifiers,
+// equally to human and AI cities, and only after food has been resolved.
+for (const difficulty of ['easy', 'normal', 'hard']) {
+  for (const pace of ['wolny', 'normalny', 'wysoki']) {
+    const human = {
+      id: `human-${difficulty}-${pace}`, ownerId: 0, q: 0, r: 0, name: 'Human', population: 2,
+      poziomRacji: 6, wzrostUlamkowy: 0, turyBezDoplaty: 0, rationMigratedV114: true,
+    };
+    const ai = {
+      id: `ai-${difficulty}-${pace}`, ownerId: 1, q: 1, r: 0, name: 'AI', population: 2,
+      poziomRacji: 6, wzrostUlamkowy: 0, turyBezDoplaty: 0, rationMigratedV114: true,
+    };
+    const cities = [human, ai];
+    const perCityRows = cities.map(city => ({ cityId: city.id }));
+    const econ = {
+      perCity: cities.map(city => ({
+        cityId: city.id, ownerId: city.ownerId, oblegany: false, zdrowie: 0,
+        ludnoscPrzed: city.population, ludnoscPo: city.population,
+      })),
+      growth: 0,
+      starved: 0,
+    };
+    const efResult = {
+      perOwner: [{
+        perCityRows,
+        fedByCityId: new Map(cities.map(city => [city.id, true])),
+      }],
+    };
+    const baseFor = city => M.computeGrowthPercentV85({
+      population: city.population,
+      poziomRacji: city.poziomRacji,
+      zdrowie: 0,
+      szczescieNetto: 0,
+      wealthPoziom: 1,
+      spichlerzState: {},
+      civKey: null,
+      ownerEra: 1,
+      isHumanOwner: city.ownerId === 0,
+      difficulty,
+      rationParams,
+    });
+    M.applyPostCentralPopulationGrowth({
+      cities, econ, efResult, map: { hexes: {} }, territoryNodes: [], econParams, rationParams,
+      difficulty, humanOwnerIds: [0], growthPace: pace,
+      builtByCity: new Map(cities.map(city => [city.id, []])),
+    });
+    for (const [index, city] of cities.entries()) {
+      const base = baseFor(city).total;
+      const expected = M.applyPopulationGrowthPace(base, pace);
+      ok(Math.abs(perCityRows[index].wzrostProcent - expected) < 1e-9,
+        `${difficulty}/${pace}/${city.ownerId === 0 ? 'human' : 'AI'}: active growth rate uses selected pace after difficulty`);
+      ok(Math.abs(city.wzrostUlamkowy - (city.population * expected / 100)) < 1e-9,
+        `${difficulty}/${pace}/${city.ownerId === 0 ? 'human' : 'AI'}: fed fractional growth uses paced rate`);
+    }
+  }
+}
   const econ = {
     perCity: [{
       cityId: 'c1', ownerId: 0, oblegany: false,

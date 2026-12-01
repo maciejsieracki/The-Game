@@ -80,6 +80,10 @@ same(M.getImprovementMeta('kopalnia_zlota', 2)?.kosztPraca, 44, 'kopalnia zlota 
 same(M.getImprovementMeta('farma', 3)?.kosztPraca, 80, 'farma (epoka ulepszenia 1) u wlasciciela Zelaza = 80');
 same(M.getImprovementMeta('fort', 1)?.kosztPraca, 25, 'fort (baza 25 -> FALA2 50) u wlasciciela Kamien = 25 (0,5x)');
 same(M.getImprovementMeta('fort', 3)?.kosztPraca, 100, 'fort u wlasciciela Zelaza = 100 (2x)');
+same(DATA.oboz_lowiecki.koszt_praca, 5, 'oboz lowiecki ma bazowy koszt pracy 5');
+same(M.getImprovementMeta('oboz_lowiecki', 1)?.kosztPraca, 5, 'oboz lowiecki: wlasciciel Kamien = 5');
+same(M.getImprovementMeta('oboz_lowiecki', 2)?.kosztPraca, 10, 'oboz lowiecki: wlasciciel Braz = 10');
+same(M.getImprovementMeta('oboz_lowiecki', 3)?.kosztPraca, 20, 'oboz lowiecki: wlasciciel Zelazo = 20');
 
 // 5. brak epoki wlasciciela -> 1 (Kamien), tak jak reszta kodu (?? 1)
 same(M.getImprovementMeta('farma')?.kosztPraca, 20, 'brak ownerEra -> Kamien (20)');

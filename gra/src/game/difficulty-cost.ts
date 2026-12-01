@@ -22,7 +22,7 @@
 
 import { applyTempoKoszt, type TempoGry } from './tech-tempo';
 import {
-  WZROST_LUDNOSCI_PACE,
+  LEGACY_WZROST_LUDNOSCI_THRESHOLD_PACE,
   type WzrostLudnosciPace,
 } from './population-growth-tempo';
 import {
@@ -120,7 +120,7 @@ export function getPopulationGrowthThresholdMultiplier(
   pace: WzrostLudnosciPace | number,
   difficulty: GameDifficulty,
 ): number {
-  const paceMult = typeof pace === 'number' ? pace : WZROST_LUDNOSCI_PACE[pace];
+  const paceMult = typeof pace === 'number' ? pace : LEGACY_WZROST_LUDNOSCI_THRESHOLD_PACE[pace];
   return paceMult * getPopulationGrowthDifficultyMultiplier(ownerId, difficulty);
 }
 

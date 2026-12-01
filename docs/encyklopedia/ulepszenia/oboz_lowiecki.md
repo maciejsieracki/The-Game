@@ -15,14 +15,14 @@
 
 ## Wiki‑S
 
-**Obóz łowiecki** (Kamień): koszt **18** pracy, bonus na heksie. Tech: Łowiectwo.
+**Obóz łowiecki**: koszt **5** pracy w Kamieniu, **10** w Brązie i **20** w Żelazie. Tech: Łowiectwo.
 
 ---
 
 ## Wiki‑M
 
 ### Co robi
-Ulepszenie **Obóz łowiecki** na polu w **twoim terytorium**. Teren: nakładka Las.
+Ulepszenie **Obóz łowiecki** na polu w **twoim terytorium**. Teren: nakładka Las, niezależnie od terenu bazowego.
 **Warunek:** na tym samym heksie musi już stać ukończony **Tartak** — bez niego opcja budowy
 obozu jest niedostępna (R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1, ten sam wzorzec co
 Droga brukowana wymagająca wcześniejszej Drogi).
@@ -36,11 +36,11 @@ Droga brukowana wymagająca wcześniejszej Drogi).
 
 ## Przykład liczbowy
 
-**Budowa:** **18 pracy** jednorazowo. Przy **8 pracy/t** z puli imperium → ok. **3 tur**.
+**Budowa:** **5 pracy** w Kamieniu, **10** w Brązie, **20** w Żelazie. Przy **8 pracy/t** w Kamieniu → około **1 tury**.
 
-**Po ukończeniu:** heks daje +1 żywności/t, +1 podatku/t (oprócz plonu bazowego terenu).
+**Po ukończeniu, oprócz plonu bazowego terenu:** w Kamieniu heks daje +1 żywności/t, +1 pracy/t i +3 podatku/t; w Brązie +2 żywności/t, +2 pracy/t i +5 podatku/t; w Żelazie +3 żywności/t, +3 pracy/t i +7 podatku/t.
 
-**Zwrot pracy (uproszczenie):** czysty zysk **+1**/t vs bez ulepszenia → **18 tur** na „odrobienie" 18 pracy (ignorując bazę pola).
+Każdy z tych przyrostów skaluje się z liczbą przypisanych pól i rośnie wraz z epoką właściciela.
 
 **Przykład:** łąka daje 1 żywność/t; **Obóz łowiecki** +1 → **2 żywności/t** z tego heksu dla miasta właściciela.
 

@@ -175,7 +175,7 @@ for (const f of ['28-katalog-ulepszen.md', '45-katalog-budynkow.md']) {
   const hits = [...wb.matchAll(/.{0,60}\+\d+ złot(?:a|o)\b.{0,40}/g)].map((m) => m[0]);
   const WYJATEK_B = /(każde miasto|Piramidy|Zamiast 40% zamożności|zamiast 40% zamożności)/;
   check('[A] wikiBundle.json: każde „+N złoto/złota” to wyjątek klasy B (cuda × miasto / suwak zamożności)', hits.every((h) => WYJATEK_B.test(h)), hits.filter((h) => !WYJATEK_B.test(h)));
-  check('[A] wikiBundle.json: Obóz łowiecki i Warzelnia soli dają podatek', /Daje: \*\*\+1 żywność, \+1 podatek\*\*/.test(wb) && /Daje: \*\*\+1 podatek, \+1 żywność\*\*/.test(wb));
+  check('[A] wikiBundle.json: Obóz łowiecki pokazuje plony dla trzech epok, a Warzelnia soli daje podatek', /\*\*Kamień:\*\* \+1 żywność, \+1 praca, \+3 podatek/.test(wb) && /\*\*Brąz:\*\* \+2 żywności, \+2 pracy, \+5 podatku/.test(wb) && /\*\*Żelazo:\*\* \+3 żywności, \+3 pracy, \+7 podatku/.test(wb) && /Daje: \*\*\+1 podatek, \+1 żywność\*\*/.test(wb));
 }
 // [A] r4b: produkcja budynków/ulepszeń/cech nie może mówić „pieniądz” (klasa A → podatek). Wzorce bez okna znaków,
 // żeby nie łapać wyjątków klasy C (cuda: „+200 Pieniądza przy ukończeniu cudu”, „+3 Pieniądz/turę” w Piramidach) ani klasy B (Mennica, skarbiec).

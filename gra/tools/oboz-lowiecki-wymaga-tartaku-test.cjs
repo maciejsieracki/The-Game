@@ -140,6 +140,42 @@ async function main() {
     ok(qual('oboz_lowiecki', 3, 0) === true,
       'las na wzgórzu Z tartakiem -> obóz DOSTĘPNY');
 
+    // R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1: manualna budowa ma działać na
+    // każdej nakładce Las niezależnie od terenu bazowego. Tartak jest już na tym samym
+    // heksie; automat i jego wybór pól pozostają sprawdzane osobno poniżej.
+    const allLandUnderlays = [
+      TerenBazowy.Laka, TerenBazowy.Rownina, TerenBazowy.Wzgorza,
+      TerenBazowy.Gory, TerenBazowy.Pustynia, TerenBazowy.Polarny,
+    ];
+    const allForestMap = synthMap(allLandUnderlays.map(teren => ({ teren, nakladka: Nakladka.Las })));
+    const allForestTartaks = new Map(allLandUnderlays.map((_, i) => [`${i},0`, ['tartak']]));
+    const allForestState = stateForWholeMap(allForestMap, { placedImprovements: allForestTartaks });
+    const allForestQualifier = M.buildImprovementQualifier(allForestState);
+    const allForestApi = M.createImprovementBuildApi(allForestState, { activeKey: 'oboz_lowiecki' });
+    for (let i = 0; i < allLandUnderlays.length; i++) {
+      ok(allForestQualifier('oboz_lowiecki', i, 0) && allForestApi.canBuild('oboz_lowiecki', i, 0),
+        `manualna budowa: las na podłożu ${allLandUnderlays[i]} z Tartakiem jest dozwolony`);
+    }
+    for (const [era, cost] of [[1, 5], [2, 10], [3, 20]]) {
+      const eraApi = M.createImprovementBuildApi(
+        { ...allForestState, playerEra: era },
+        { activeKey: 'oboz_lowiecki' },
+      );
+      const request = eraApi.createBuildRequest('oboz_lowiecki', 0, 0);
+      ok(request?.kosztPraca === cost && eraApi.getWorkCost('oboz_lowiecki') === cost,
+        `manualny build request: koszt epoki ${era} = ${cost} Pracy`);
+    }
+    const noHuntingApi = M.createImprovementBuildApi({
+      ...allForestState,
+      researchedTechs: new Set(['obrobka drewna', 'Obróbka drewna']),
+    });
+    ok(noHuntingApi.createBuildRequest('oboz_lowiecki', 0, 0) === null,
+      'manualny build request nadal wymaga technologii Łowiectwo');
+    const noForestMap = synthMap([{ teren: TerenBazowy.Rownina, nakladka: Nakladka.Brak }]);
+    const noForestState = stateForWholeMap(noForestMap, { placedImprovements: new Map([['0,0', ['tartak']]]) });
+    ok(!M.buildImprovementQualifier(noForestState)('oboz_lowiecki', 0, 0),
+      'manualna budowa nadal wymaga nakładki Las');
+
     // commit — drugi, niezależny gate w computeImprovementBuildImpact (analogia do
     // hard-blocku Las wyżej w tej samej funkcji).
     ok(M.computeImprovementBuildImpact('oboz_lowiecki', smap.hexes['0,0'], []) === null,
@@ -172,6 +208,21 @@ async function main() {
       'K1 tooltip: las bez tartaku -> Obóz łowiecki NIE jest na liście (identycznie jak droga_brukowana bez drogi)');
     ok(tooltipAllows(1, ['tartak']) === true,
       'K2 tooltip: las z tartakiem -> Obóz łowiecki JEST na liście');
+    for (const teren of [
+      TerenBazowy.Laka, TerenBazowy.Rownina, TerenBazowy.Wzgorza,
+      TerenBazowy.Gory, TerenBazowy.Pustynia, TerenBazowy.Polarny,
+    ]) {
+      const hex = {
+        coords: { q: 0, r: 0 }, terenBazowy: teren, nakladka: Nakladka.Las,
+        ulepszenia: ['tartak'], rzeka: { obecna: false },
+      };
+      const html = M.buildHexContextTooltipHtml({
+        q: 0, r: 0, hex, esc: value => String(value), currentEra: 99,
+        map: { hexes: { '0,0': hex }, riverPaths: [] },
+      });
+      ok(typeof html === 'string' && html.includes('Obóz łowiecki'),
+        `tooltip: las na podłożu ${teren} z Tartakiem pokazuje Obóz łowiecki`);
+    }
   }
 
   console.log('\n=== CZĘŚĆ 3 — TEKST WARUNKU (CivPedia, data/terrain-improvements.json) ===');

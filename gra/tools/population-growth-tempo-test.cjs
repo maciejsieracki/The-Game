@@ -20,7 +20,7 @@ const ENTRY_FILE  = path.resolve(__dirname, '.population-growth-tempo-entry.ts')
 const BUNDLE_FILE = path.resolve(__dirname, '.population-growth-tempo-bundle.cjs');
 const SRC = process.env.PGT_SRC_DIR || path.resolve(__dirname, '..', 'src');
 const ENTRY_TS = `
-export { WZROST_LUDNOSCI_PACE, applyGrowthThresholdPace } from ${JSON.stringify(SRC + '/game/population-growth-tempo')};
+export { WZROST_LUDNOSCI_PACE, applyPopulationGrowthPace, applyGrowthThresholdPace } from ${JSON.stringify(SRC + '/game/population-growth-tempo')};
 export { populationGrowth } from ${JSON.stringify(SRC + '/game/economy')};
 export {
   getPopulationGrowthThresholdMultiplier,
@@ -47,6 +47,7 @@ try {
 
 const {
   WZROST_LUDNOSCI_PACE,
+  applyPopulationGrowthPace,
   applyGrowthThresholdPace,
   populationGrowth,
   getPopulationGrowthThresholdMultiplier,
@@ -66,12 +67,18 @@ function assert(cond, msg) {
 
 console.log('\n[population-growth-tempo-test] Uruchamiam testy...\n');
 
-// Tempo kreatora (pop 3 -> 4, bazowy prog 34)
-eq(applyGrowthThresholdPace(34, 'wysoki'), 34, 'wysoki x1: prog 34 -> 34');
-eq(applyGrowthThresholdPace(34, 'normalny'), 68, 'normalny x2: prog 34 -> 68');
-eq(applyGrowthThresholdPace(34, 'wolny'), 136, 'wolny x4: prog 34 -> 136');
-eq(applyGrowthThresholdPace(1, 'wolny'), 4, 'minimum po zaokragleniu: 1*4 -> 4');
-eq(WZROST_LUDNOSCI_PACE.wysoki, 1.0, 'WZROST_LUDNOSCI_PACE.wysoki === 1.0');
+// Tempo scales only positive growth after its other modifiers.
+eq(WZROST_LUDNOSCI_PACE.wolny, 0.5, 'wolny = ×0,50');
+eq(WZROST_LUDNOSCI_PACE.normalny, 1.0, 'normalny = ×1,00');
+eq(WZROST_LUDNOSCI_PACE.wysoki, 1.5, 'wysoki = ×1,50');
+eq(applyPopulationGrowthPace(4, 'wolny'), 2, 'wolny halves positive growth');
+eq(applyPopulationGrowthPace(4, 'normalny'), 4, 'normalny preserves positive growth');
+eq(applyPopulationGrowthPace(4, 'wysoki'), 6, 'wysoki multiplies positive growth by 1.5');
+eq(applyPopulationGrowthPace(0, 'wysoki'), 0, 'zero growth stays zero');
+eq(applyPopulationGrowthPace(-4, 'wysoki'), -4, 'negative growth is unchanged');
+eq(applyGrowthThresholdPace(34, 'wysoki'), 34, 'legacy high threshold remains ×1');
+eq(applyGrowthThresholdPace(34, 'normalny'), 68, 'legacy normal threshold remains ×2');
+eq(applyGrowthThresholdPace(34, 'wolny'), 136, 'legacy slow threshold remains ×4');
 
 const params = {
   progWzrostuWspolczynnik: 8,
@@ -91,7 +98,7 @@ const withAq = { ...atCap, maAkwedukt: true, ludnosc: 15 };
 const rCapAq = populationGrowth(withAq, 200, params, 1);
 assert(!rCapAq.wzrost && rCapAq.nowaLudnosc === 15, 'cap 15 z akweduktem — brak wzrostu do 16');
 
-// Normalny + trudna: gracz x4, AI x1 (przyklad Macieja)
+// Diff threshold helper remains available for legacy callers; pace values use the new scale.
 eq(getPopulationGrowthThresholdMultiplier(0, 'normalny', 'hard'), 4, 'hard gracz: normalny tempo x4');
 eq(getPopulationGrowthThresholdMultiplier(5, 'normalny', 'hard'), 1, 'hard AI: normalny tempo x1');
 
@@ -107,7 +114,7 @@ const multAiEasy = getPopulationGrowthThresholdMultiplier(3, 'normalny', 'easy')
 eq(multAiEasy, 4, 'easy AI: normalny x4');
 const cityAiEasy = { ludnosc: 1, zdrowie: 0, maSpichlerz: false, maAkwedukt: false, magazynZywnosci: 50 };
 const rNoGrowAi = populationGrowth(cityAiEasy, 5, params, multAiEasy);
-assert(!rNoGrowAi.wzrost, 'easy AI: 50+5 < 72 — brak wzrostu');
+assert(!rNoGrowAi.wzrost, 'easy AI: food below the difficulty-adjusted threshold');
 
 eq(applyPopulationGrowthThreshold(18, 0, 'wysoki', 'normal'), 18, 'normalna trudnosc symetria');
 

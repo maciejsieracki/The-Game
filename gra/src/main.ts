@@ -61,6 +61,7 @@ import { humanizeId, nazwaCywilizacji, nazwaWyswietlana } from './game/text-name
 import { nazwaMiastaDyplomacji, setDiplomacyCityNameResolver } from './game/diplomacy-city-name';
 import { TEREN_LABEL_PL } from './map/terrain-names';
 import { normalizeDetDigestStackGroups } from './game/det-digest-normalize';
+import { resolvePopulationGrowthPaceFromSave, type WzrostLudnosciPace } from './game/population-growth-tempo';
 import { AMBUSH_BLOCK_MESSAGES, canSetAmbush, cancelAmbush, isStackAmbushed, isUnitVisibleToViewer, resolveAmbushTrigger, setAmbush, truncatePathAtAmbush } from './game/ambush';
 import { buildBarbarianAmbushAttack, makeAmbushPathCutter, planBarbarianStep, planPlayerAmbushMove, planSplitAgainstHiddenAmbush, reconcileAmbushInWorld, releaseAmbushOnMoveOrder, resolveAmbushAfterMove, unitsForPlanner, unitsForViewer } from './game/ambushMove';
 import * as THREE from 'three';
@@ -10205,7 +10206,7 @@ async function boot(): Promise<void> {
         },
         getBuildingCostPace: () => player.buildingCostPace ?? 'niski',
         getKosztJednostekPace: () => player.kosztJednostekPace ?? 'niski',
-        getWzrostLudnosciPace: () => player.wzrostLudnosciPace ?? 'wysoki',
+        getWzrostLudnosciPace: () => gamePopulationGrowthPace,
         getDifficulty: (): GameDifficulty => _menuDifficulty,
       };
     }
@@ -15028,6 +15029,9 @@ async function boot(): Promise<void> {
     // this object after each economy tick, and auto-research spends the science.
     // See src/game/playerState.ts for the banking + research semantics.
     const player: PlayerState = createPlayerState();
+    // One game-wide pace keeps the turn engine, city panel and save snapshot aligned.
+    // v3 saves without the explicit V85 field restore at 100% (Normalny).
+    let gamePopulationGrowthPace: WzrostLudnosciPace = 'normalny';
     // R-WEB-ECONOMY-UNIT-UPKEEP-COST-PACE-MULT-Q1: tempo „Koszty jednostek" gry dla utrzymania jednostek
     // (Pieniądz, surowce, żywność) — jedno źródło dla silnika, kart, HUD i AI; brak = Niski (×1).
     kosztJednostekPaceUtrzymania = (): KosztJednostekPace => (player.kosztJednostekPace ?? 'niski');
@@ -17316,6 +17320,15 @@ async function boot(): Promise<void> {
       }
       lastBHex = { q: hit.q, r: hit.r };
       updateManualRoadDragPreview(hit.q, hit.r);
+      // R-WEB-MANUAL-ROAD-DRAG-TOOLTIP-Q1: podczas przeciągania podgląd dotyczy
+      // całej trasy między miastami, nie pojedynczego heksa pod kursorem. Zwykły
+      // chip kwalifikacji heksa błędnie oznaczał cel miasta jako niedozwolony.
+      if (roadDragStartCity && activeImprovementKey === 'droga') {
+        removeGhostImprovement();
+        ghostChipHex = null;
+        ghostChip.style.display = 'none';
+        return;
+      }
       if (foundCityMode) {
         removeGhostImprovement();
         if (isInStartReveal(hit.q, hit.r)) {
@@ -40336,7 +40349,7 @@ async function boot(): Promise<void> {
         tempoGry: player.tempoGry,
         buildingCostPace: player.buildingCostPace,
         kosztJednostekPace: player.kosztJednostekPace,
-        wzrostLudnosciPace: player.wzrostLudnosciPace,
+        wzrostLudnosciPace: gamePopulationGrowthPace,
         ruchSwiataPace: player.ruchSwiataPace,
         civType: aiOwnerCivMap.get(ownerId) ?? 'grecy',
         rakietaWystrzelona: false,
@@ -42859,7 +42872,7 @@ async function boot(): Promise<void> {
           tempoGry: ps.tempoGry,
           buildingCostPace: ps.buildingCostPace,
           kosztJednostekPace: ps.kosztJednostekPace,
-          wzrostLudnosciPace: ps.wzrostLudnosciPace,
+          wzrostLudnosciPace: gamePopulationGrowthPace,
           ruchSwiataPace: ps.ruchSwiataPace,
         }] as [number, GraczSaveV3],
       );
@@ -42878,6 +42891,7 @@ async function boot(): Promise<void> {
         gracze: graczeSave,
         humanOwnerIds: humanSeats.humanOwnerIds.slice(),
         activeHumanOwnerId: humanSeats.activeHumanOwnerId,
+        wzrostLudnosciPaceV85: gamePopulationGrowthPace,
         autoMarch: marchSave.autoMarch,
         plannedMarches: marchSave.plannedMarches,
         recruitFollowGeneralDefault,
@@ -44261,7 +44275,7 @@ async function boot(): Promise<void> {
             cities, map, data, _menuDifficulty, econUnits, growthMultMap, cityBuilt,
             player.era, player.zbadane, ownerCivMap, orderMultMap,
             empireEpochForOwner, unlockedTechSetForOwner,
-            player.wzrostLudnosciPace ?? 'wysoki',
+            gamePopulationGrowthPace,
             tradeRouteBuildingBonusByCity, tradeIncomeByCity,
             cityRelig,
             // CUDA-EKON-01: dotyczy gracza I AI (ownerId-agnostic) — patrz raport C-CUDA-BONUS=A.
@@ -45919,6 +45933,7 @@ async function boot(): Promise<void> {
                 rationParams: efParamsGrowth.rationParams,
                 difficulty: _menuDifficulty,
                 humanOwnerIds: humanSeats.humanOwnerIds,
+                growthPace: gamePopulationGrowthPace,
                 ownerCivByOwnerId: ownerCivMap,
                 orderGrowthMultByCity: growthMultMap,
                 manpowerMaxMultByOwnerId,
@@ -50872,6 +50887,7 @@ async function boot(): Promise<void> {
       player.buildingCostPace = params.advanced?.buildingCostPace ?? 'niski';
       player.kosztJednostekPace = params.advanced?.kosztJednostekPace ?? 'niski';
       player.wzrostLudnosciPace = params.advanced?.wzrostLudnosciPace ?? 'wysoki';
+      gamePopulationGrowthPace = player.wzrostLudnosciPace;
       player.ruchSwiataPace = params.advanced?.ruchSwiataPace ?? 'krotki';
       _menuAdvanced = params.advanced ? { ...params.advanced } : undefined;
       _currentRenderOptions = mapRenderOptionsFromParams(params);
@@ -52662,6 +52678,7 @@ async function boot(): Promise<void> {
 
     /** Wspólna ścieżka wczytywania zapisu — Ctrl+L i doLoadGame (Grupa F: migracja podziału). */
     function restoreGameFromSave(saved: SaveGame): void {
+      gamePopulationGrowthPace = resolvePopulationGrowthPaceFromSave(saved.wzrostLudnosciPaceV85);
       applyRenderOptionsFromSave(saved);
       const savedBattleModeVersion = saved.meta?.battleModeSettingVersion;
       _battleModeSettingVersion = savedBattleModeVersion === BATTLE_MODE_SETTING_VERSION
@@ -52910,9 +52927,7 @@ async function boot(): Promise<void> {
         ps.kosztJednostekPace = g.kosztJednostekPace
           ?? (saved.meta?.newGameParams as NewGameParams | undefined)?.advanced?.kosztJednostekPace
           ?? 'niski';
-        ps.wzrostLudnosciPace = g.wzrostLudnosciPace
-          ?? (saved.meta?.newGameParams as NewGameParams | undefined)?.advanced?.wzrostLudnosciPace
-          ?? 'wysoki';
+        ps.wzrostLudnosciPace = gamePopulationGrowthPace;
         // RUCH-SWIATA-TEMPO: stary zapis bez pola -> 'krotki' (x1, zero zmiany zachowania).
         ps.ruchSwiataPace = g.ruchSwiataPace
           ?? (saved.meta?.newGameParams as NewGameParams | undefined)?.advanced?.ruchSwiataPace
