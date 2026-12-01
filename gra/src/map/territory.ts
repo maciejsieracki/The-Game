@@ -10,7 +10,7 @@
  * SILNIK importuje bezpośrednio: import { isInTerritory, CityNode } from './map/territory'.
  */
 
-import { cityRangeForPopulation } from '../game/okolica';
+import { cityRangeForPopulation, CITY_RANGE_CAP } from '../game/okolica';
 
 // ============================================================
 // INTERFEJS WĘZŁA MIASTA / POSTERUNKU / FORTU
@@ -24,6 +24,10 @@ import { cityRangeForPopulation } from '../game/okolica';
 export interface CityNode {
   q: number;
   r: number;
+  /** Stable id used when a specific captured city transfers its own territory. */
+  cityId?: string;
+  /** Persisted radius floor earned by conquest before the capture population loss. */
+  captureTerritoryRadius?: number;
   isOutpost?: boolean;
   isFort?: boolean;
   /** Populacja — wyznacza zasięg terytorium (radius = pop, cap 15) */
@@ -96,7 +100,11 @@ export const OUTPOST_TERRITORY_RADIUS = 3;
 export function cityTerritoryRadius(node: CityNode): number {
   if (node.isFort)    return FORT_TERRITORY_RADIUS;
   if (node.isOutpost) return OUTPOST_TERRITORY_RADIUS;
-  return cityRangeForPopulation(node.pop);
+  const populationRadius = cityRangeForPopulation(node.pop);
+  const captureRadius = Number.isFinite(node.captureTerritoryRadius)
+    ? Math.max(0, Math.min(CITY_RANGE_CAP, Math.floor(node.captureTerritoryRadius!)))
+    : 0;
+  return Math.max(populationRadius, captureRadius);
 }
 
 // ============================================================
@@ -119,25 +127,25 @@ export function isInTerritory(q: number, r: number, nodes: CityNode[]): boolean 
 }
 
 /**
- * Właściciel terytorium w heksie (q,r), lub null gdy poza wszystkimi zasięgami.
+ * Zwycięski węzeł terytorium w heksie (q,r), lub null gdy poza wszystkimi zasięgami.
  *
  * Gdy kilka węzłów obejmuje ten sam heks — wygrywa **najbliższy** w promieniu
  * (mniejszy axialDistance do centrum węzła). Przy remisie odległości — **pierwszy**
  * węzeł w tablicy `nodes`. Węzły miast mają pierwszeństwo przed fortami/posterunkami.
  * Spór fortów (R3, Q-B=B): gdy oba węzły fortu mają `order` — wygrywa WCZEŚNIEJ zbudowany.
  */
-export function territoryOwnerAt(
+export function territoryNodeAt(
   q: number,
   r: number,
   nodes: readonly TerritoryNode[],
-): number | null {
-  let bestCityOwner: number | null = null;
+): TerritoryNode | null {
+  let bestCityNode: TerritoryNode | null = null;
   let bestCityDist = Infinity;
-  let bestFortOwner: number | null = null;
+  let bestFortNode: TerritoryNode | null = null;
   let bestFortDist = Infinity;
   let bestFortOrder: { turn: number; seq: number } | undefined;
   let bestFortShields: ((q: number, r: number, fortOwnerId: number) => boolean) | undefined;
-  let centreFortOwner: number | null = null;
+  let centreFortNode: TerritoryNode | null = null;
 
   for (const node of nodes) {
     const radius = cityTerritoryRadius(node);
@@ -147,19 +155,19 @@ export function territoryOwnerAt(
       // R-WEB-TERRITORY-CITY-FOUNDING-NO-FORT-TAKEOVER-Q1 (zarzut 1): heks SAMEGO fortu/posterunku
       // (dist 0) nalezy do jego wlasciciela — jak centrum miasta (dist 0 wygrywa z dalszym wezlem).
       // / EN: a fort/outpost centre hex stays with its owner even inside a foreign city radius.
-      if (dist === 0 && centreFortOwner === null) centreFortOwner = node.ownerId;
+      if (dist === 0 && centreFortNode === null) centreFortNode = node;
       // Q-B=B (R3): oba wezly z `order` -> wygrywa wczesniejszy fort; inaczej najblizszy (stary mechanizm).
       const o = node.order;
       let better: boolean;
-      if (bestFortOwner !== null && o && bestFortOrder) {
+      if (bestFortNode !== null && o && bestFortOrder) {
         better = o.turn !== bestFortOrder.turn ? o.turn < bestFortOrder.turn : o.seq < bestFortOrder.seq;
       } else {
         better = dist < bestFortDist;
       }
-      if (better) { bestFortDist = dist; bestFortOwner = node.ownerId; bestFortOrder = o; bestFortShields = node.shieldsHex; }
+      if (better) { bestFortDist = dist; bestFortNode = node; bestFortOrder = o; bestFortShields = node.shieldsHex; }
     } else if (dist < bestCityDist) {
       bestCityDist = dist;
-      bestCityOwner = node.ownerId;
+      bestCityNode = node;
     }
   }
 
@@ -168,14 +176,45 @@ export function territoryOwnerAt(
   // zajmuje tylko teren wolny od miast — nie odbiera heksow sasiedniemu miastu.
   // / EN: a hex inside any city radius is decided by cities only; forts/outposts
   // claim only city-free land.
-  if (centreFortOwner !== null) return centreFortOwner;
+  if (centreFortNode !== null) return centreFortNode;
   // R-WEB-TERRITORY-FORT-RING-IMPROVEMENTS-NOT-TRANSFERRED-Q1: heks z ulepszeniem w pierscieniu fortu/posterunku
   // zostaje przy wlascicielu fortu, takze gdy wygralby go cudze miasto (miasto<->miasto bez zmian).
   // / EN: an improved hex inside a fort/outpost ring stays with the fort owner even against a foreign city.
-  if (bestFortOwner !== null && bestCityOwner !== null && bestCityOwner !== bestFortOwner
-    && bestFortShields !== undefined && bestFortShields(q, r, bestFortOwner)) return bestFortOwner;
-  if (bestCityOwner !== null) return bestCityOwner;
-  return bestFortOwner;
+  if (bestFortNode !== null && bestCityNode !== null && bestCityNode.ownerId !== bestFortNode.ownerId
+    && bestFortShields !== undefined && bestFortShields(q, r, bestFortNode.ownerId)) return bestFortNode;
+  if (bestCityNode !== null) return bestCityNode;
+  return bestFortNode;
+}
+
+/** Właściciel zwycięskiego węzła lub null poza terytorium; uses the same resolver as territoryNodeAt. */
+export function territoryOwnerAt(
+  q: number,
+  r: number,
+  nodes: readonly TerritoryNode[],
+): number | null {
+  return territoryNodeAt(q, r, nodes)?.ownerId ?? null;
+}
+
+/**
+ * Hexes actually claimed by one city at the instant of capture. This follows the
+ * full city/fort overlap and shield rules, rather than treating every geometric
+ * hex in the city's radius as its property.
+ */
+export function cityClaimedHexKeys(
+  cityId: string,
+  hexKeys: readonly string[],
+  nodes: readonly TerritoryNode[],
+): Set<string> {
+  const claimed = new Set<string>();
+  for (const key of hexKeys) {
+    const comma = key.indexOf(',');
+    if (comma < 0) continue;
+    const q = Number(key.slice(0, comma));
+    const r = Number(key.slice(comma + 1));
+    if (!Number.isFinite(q) || !Number.isFinite(r)) continue;
+    if (territoryNodeAt(q, r, nodes)?.cityId === cityId) claimed.add(key);
+  }
+  return claimed;
 }
 
 // ============================================================

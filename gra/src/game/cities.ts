@@ -851,6 +851,11 @@ export interface City {
   r: number;
   name: string;
   population: number;
+  /**
+   * Radius of this city's pre-capture territory, retained when conquest loss
+   * reduces population across a range threshold. Optional for legacy saves.
+   */
+  captureTerritoryRadius?: number;
   magazynZywnosci?: number;
   /**
    * E1 Zadanie 2: magazyn PER-MIASTO surowcow logistycznych zasilajacych converters
