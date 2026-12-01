@@ -1,6 +1,6 @@
 # Kolejka przejęcia AutoBot — 30 listopada 2026
 
-Punkt odniesienia: `origin/main d4dc0c13`, ROBOCZA FALA 946 (`2fda42f7`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
+Punkt odniesienia: `origin/main 9b1d1544`, ROBOCZA FALA 947 (`73c8d666`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
 
 ## Przejścia kolejki
 
@@ -12,12 +12,11 @@ Punkt odniesienia: `origin/main d4dc0c13`, ROBOCZA FALA 946 (`2fda42f7`). Ten pl
 
 ## Rozpoczęte
 
-Po wznowieniu kontroli opublikowano wspólne wydanie wzrostu ludności i Spichlerza w ROBOCZEJ FALI 946. Ręczne drogi przeszły Final Control. Q40 pozostaje wstrzymane na decyzję właściciela, a pierścień miasta po podboju jest u Operatora. Przed następnym uruchomieniem potwierdzić bieżący stan i najnowszy zdalny zapis WIP.
+Opublikowano wzrost ludności i Spichlerz w FALI 946 oraz ręczne drogi w FALI 947. Q40 pozostaje wstrzymane na decyzję właściciela. Przed następnym uruchomieniem potwierdzić bieżący stan i najnowszy zdalny zapis WIP.
 
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 — ręczna droga między miastami | Final Control PASS-WITH-NOTES, 8/11. Zlecono integrację i publikację ROBOCZEJ. | [Raport ef793076](https://github.com/maciejsieracki/The-Game/commit/ef793076), [zdalna gałąź kandydata i Evaluatora 57cf297b](https://github.com/maciejsieracki/The-Game/commit/57cf297b). Test planera, statyczne sprawdzenie interakcji, TypeScript i diff-check przeszły. Gest i podgląd w grze pozostają niezweryfikowane. Potwierdzić integrację z aktualnym main, pakiet i zdalny odczyt. |
-| R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 — pierścień miasta po podboju | Ostatni potwierdzony etap 3/11. Operator w toku. | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Sprawdzić kapitulację i przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
+| R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 — pierścień miasta po podboju | Lokalny raport Operatora `a3ca3b05f` i kod `d0bc42258` na `CAPTURE-RING-wip/operator`. Przy odczycie nie było zdalnego refa tej gałęzi. | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Zabezpieczyć lokalny kandydat na GitHubie i zlecić niezależną ocenę po potwierdzonym odczycie. Sprawdzić kapitulację i przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
@@ -27,17 +26,20 @@ Po wznowieniu kontroli opublikowano wspólne wydanie wzrostu ludności i Spichle
 - **Wzrost ludności (11/11)**. [Final Control 3c77a748](https://github.com/maciejsieracki/The-Game/commit/3c77a748). Kamień/Brąz/Żelazo +1/+2/+3 p.p. dla 11 cywilizacji, +2/+3/+4 p.p. dla Egiptu, Chin, Harappy i Sumeru. Premia człowieka Łatwy/Normalny/Trudny +2/+1/0 p.p. także hot-seat i tylko dla wyżywionych miast. Zachowano limity populacji. Wydano w [ROBOCZEJ FALI 946, 2fda42f7](https://github.com/maciejsieracki/The-Game/commit/2fda42f7). [Potwierdzenie na main](https://github.com/maciejsieracki/The-Game/blob/d4dc0c13/dyspozycje/autobot/runs/R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1/90-release-946.md).
 - **Zamiana żywności na podatek w Spichlerzu (11/11)**. [Final Control 0b668870](https://github.com/maciejsieracki/The-Game/commit/0b668870): test 75/75 i TypeScript. Formularz pracy pozostaje w Pracy, a działanie konwersji zachowano. Bez sprawdzenia live Chromium. Wydano w [ROBOCZEJ FALI 946, 2fda42f7](https://github.com/maciejsieracki/The-Game/commit/2fda42f7). [Potwierdzenie na main](https://github.com/maciejsieracki/The-Game/blob/d4dc0c13/dyspozycje/autobot/runs/R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1/90-release-946.md).
 
+- **Ręczna droga między miastami (11/11)**. Final Control `ef793076`, publikacja [FALA 947, 73c8d666](https://github.com/maciejsieracki/The-Game/commit/73c8d666), [potwierdzenie wydania](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md). Test planera i powiązania z interfejsem przeszedł, a gest, podgląd i koszt w żywej grze mają osobny pomiar uzupełniający poniżej.
+
 ## Oczekujące na kolejny start
 
-Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyników odczytem gałęzi na GitHubie. Pierścień miasta po podboju ma przydzielonego Operatora. Kolejną gotową pozycję wybrać po zwolnieniu slotu i spełnieniu bramek.
+Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyników odczytem gałęzi na GitHubie. Pierścień miasta po podboju ma zapisany lokalnie raport Operatora. Kolejną gotową pozycję wybrać po zwolnieniu slotu i spełnieniu bramek.
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
-| 4 | R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1 | WAITING 3/11, diagnoza | Egipskie miasta 10 mieszkańców wobec 1–3 u gracza przy asymetrycznym ustawieniu kultury/religii. Porównać miasta w podobnym wieku, na wspólnym ziarnie lub w zapisie gracza. Zmierzyć rzeczywiste racje, Szczęście, Porządek, spichlerze i premie. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/7b1ab103). |
+| 4 | R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1 | WAITING 3/11, diagnoza | Egipskie miasta 10 mieszkańców wobec 1–3 u gracza przy asymetrycznym ustawieniu kultury/religii. Porównać miasta w podobnym wieku, na wspólnym ziarnie lub w zapisie gracza. Zmierzyć rzeczywiste racje, Szczęście, Porządek, spichlerze i premie. Powtórzyć na FALI 947 z bilansem wzrostu opublikowanym w FALI 946. Dane sprzed wydania służą wyłącznie jako punkt odniesienia. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/7b1ab103). |
 | 5 | R-WEB-IRON-COMMANDER-SECOND-RECRUIT-AUDIT-Q1 | WAITING 3/11, diagnoza | Żelazo, jeden dowódca i brak możliwości zakupu kolejnego. Zweryfikować model w stolicy, Sztukę wojenną, Koszary lub ulepszenie, zasoby, kolejki oraz komunikat. [Rejestr](../REJESTR-PROSB-I-ZADAN.md#2026-11-30--r-web-iron-commander-second-recruit-audit-q1--brak-drugiego-generała-w-żelazie). |
-| 7 | #241 | WAITING, pomiar | Tury 16–30 przy braku żywności, zdrowie wojska, zapis/wczytanie przez interfejs w t3 i t10, zrzuty blokady i gotowej mapy, tooltipy i samouczek. Korzystać z wyników SAVEFLAKY i SAVEMAT, bez powtarzania identycznej próby. Tabela utraty ludności zbędna po Q45=B. |
+| 7 | #241 | WAITING, pomiar | Tury 16–30 przy braku żywności, zdrowie wojska, zapis/wczytanie przez interfejs w t3 i t10, zrzuty blokady i gotowej mapy, tooltipy i samouczek. W t3 i t10 potwierdzić na żywo ręczne okna zapisu i wczytania po założeniu stolicy, w tym zapis i odczyt wybranego slotu. Próby zapisu silnika z wcześniejszego SAVEFLAKY nie zaliczają tego kryterium. Wykorzystać ograniczone wyniki SAVEMAT bez otwierania jego wyczerpanej rundy i bez uznawania tego pomiaru za test pełnego maksimum. Tabela utraty ludności zbędna po Q45=B. |
 | 8 | Weryfikacja po SAVESTATEFIX | WAITING, pomiar | Sprawdzić 6 tur po wczytaniu z aktywnym licznikiem cudu AI i okno zapisu między zamknięciem bitwy a wznowieniem AI. Osiągalność problemu kolejek startowych ustalić na wersji z blokadą zapisu przed stolicą. [Raport](../analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md). |
 | 9 | R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 | WAITING 7/11 | Niezależny Final Control po Obronie. Zgłoszenie dotąd nieodtworzone. Rozstrzygnąć dalszą diagnozę na podstawie zapisu lub kroków odtworzenia. AUTO w oblężeniu pozostaje niezmierzone w pełnym przebiegu. [Obrona](runs/R-BITWA-DEAD-UNIT-DISAPPEARS-Q2/30-obrona-claude.md). |
+| 10 | R-WEB-MANUAL-ROAD-CITY-DRAG-LIVE-Q1 | WAITING 3/11, pomiar uzupełniający | Na ROBOCZEJ 947 lub nowszej z tą zmianą sprawdzić przeciągnięcie LPM między własnymi miastami, podgląd, kolejność i koszt odcinków po zwolnieniu, częściowy początek trasy przy braku Pracy oraz brak regresji zwykłego kliknięcia i nieprawidłowego celu. Zachować ślad odtworzenia. [Potwierdzenie wydania](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md). |
 
 ## Zablokowane i odroczone
 

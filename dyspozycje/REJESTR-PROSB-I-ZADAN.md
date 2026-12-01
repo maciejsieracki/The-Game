@@ -10160,7 +10160,7 @@ Odczyt bazy 2f2b1a52b: `gra/src/game/auto-improvements.ts` podaje `posterunek` p
 
 ## 2026-11-30 — R-WEB-MANUAL-ROAD-CITY-DRAG-Q1
 
-STATUS: OPERATOR AKTYWNY, etap 3/11. Oczekuje kandydata i niezależnej oceny.
+STATUS: WDROŻONY 11/11, ROBOCZA FALA 947. [Potwierdzenie](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md). Weryfikacja gestu w interfejsie jest zadaniem uzupełniającym.
 DOMAIN: GAME
 
 [related_to R-WEB-AI-ROADS-CITY-LINKS-ONLY-Q1]
@@ -10171,7 +10171,7 @@ Odczyt bazy 2f2b1a52b: deterministyczne ważone wyszukiwanie dróg w `gra/src/ga
 
 ## 2026-11-30 — R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1
 
-STATUS: OPERATOR AKTYWNY, etap 3/11. Oczekuje kandydata i niezależnej oceny.
+STATUS: WDROŻONY 11/11, ROBOCZA FALA 946. [Potwierdzenie](https://github.com/maciejsieracki/The-Game/blob/d4dc0c13/dyspozycje/autobot/runs/R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1/90-release-946.md).
 DOMAIN: GAME
 
 [related_to R-WEB-ECONOMY-FOOD-TO-TAX-CONVERSION-Q1]
@@ -10206,7 +10206,7 @@ Punkty kodu: `gra/src/game/generals.ts` (limit), `bestGeneralUnitForOwner`, `gen
 
 ## 2026-11-30 — R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 — Premie wzrostu ludności według cywilizacji, epoki i trudności
 
-STATUS: OPERATOR AKTYWNY, etap 3/11. Zakres zaktualizowany decyzją właściciela z 2026-12-01.
+STATUS: WDROŻONY 11/11, ROBOCZA FALA 946. [Potwierdzenie](https://github.com/maciejsieracki/The-Game/blob/d4dc0c13/dyspozycje/autobot/runs/R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1/90-release-946.md).
 DOMAIN: GAME
 
 [related_to R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1] [Audyt Egiptu](https://github.com/maciejsieracki/The-Game/commit/7b1ab103)
@@ -10232,7 +10232,7 @@ Następny krok: odtworzyć z zapisu albo na wspólnym ziarnie i konfiguracji, po
 
 ## 2026-12-01 — R-WEB-MAP-RIVER-HYBRID-Q40
 
-STATUS: OPERATOR AKTYWNY, etap 3/11.
+STATUS: WSTRZYMANY 5/11. Wyjątek dla małych wysp wymaga decyzji właściciela. [Raport](https://github.com/maciejsieracki/The-Game/commit/098484ff).
 DOMAIN: GAME
 
 Decyzja właściciela: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię głównych i średnich rzek oraz dopływów z poprawioną gęstością ujść i zachowaniem pokrycia mapy. [Dispatch i kryteria](https://github.com/maciejsieracki/The-Game/commit/95fc78a8). [Pomiary wariantów](https://github.com/maciejsieracki/The-Game/commit/38ee463d). [Niezależna ocena wariantów wyjściowych](https://github.com/maciejsieracki/The-Game/commit/95b41708). Bramka: kandydat hybrydowy z pomiarem hierarchii, pokrycia i ujść, następnie niezależna ocena i kontrola końcowa.
@@ -10247,3 +10247,11 @@ DOMAIN: GAME
 ## 2026-12-01 — Rejestr przejęcia kolejki AutoBot
 
 Kolejka obejmuje także przejęcie pierścienia miasta, analizę Egiptu, diagnozę drugiego generała, #241, sprawdzenie SAVESTATEFIX i niezależną kontrolę znikania jednostek. Werona pozostaje wstrzymana na polecenie właściciela. [Kolejka przejęcia](autobot/KOLEJKA-PRZEJECIA-20261130.md) · [Raport w dziesięciu kategoriach](autobot/RAPORT-AUTOBOT-20261201.md).
+
+## 2026-12-01 — R-WEB-MANUAL-ROAD-CITY-DRAG-LIVE-Q1
+
+STATUS: WAITING, etap 3/11. Weryfikacja uzupełniająca po wydaniu ROBOCZEJ FALI 947.
+
+[related_to R-WEB-MANUAL-ROAD-CITY-DRAG-Q1]
+
+W żywej grze odtworzyć przeciągnięcie lewym przyciskiem między dwoma własnymi miastami, widoczny podgląd, kolejność zlecania odcinków i rzeczywisty koszt Pracy. Powtórzyć przy środkach wystarczających na część trasy. Sprawdzić zwykłe kliknięcie i nieprawidłowy cel. Zachować kroki i dowody. Zgłoszenie jest weryfikacją zakresu niezmierzonego w [potwierdzeniu wydania](https://github.com/maciejsieracki/The-Game/blob/9b1d1544/dyspozycje/autobot/runs/R-WEB-MANUAL-ROAD-CITY-DRAG-Q1/90-release-947.md).
