@@ -58,3 +58,15 @@ Stan potwierdzony na GitHubie: `main 9c67e2e7`, ROBOCZA **FALA 945**, publikacja
 ### Jawny routing ról Codex
 
 Obowiązujący §1a wskazuje jawne `gpt-6-luna / high` dla Operatora, Evaluatora i Final Control, bez narzucania ustawień orkiestratorowi lub zmiany routingu Obrony. Raporty ról `c813ef5ad`, `d8fcf2455`, `f3cc9830` oraz dokument dispatchu `95fc78a8` potwierdzają rolę i stan pracy, ale same nie potwierdzają parametrów wywołania ani efektywnego modelu. Weryfikacja ustawień poszczególnych ról wymaga śladu każdego jawnego wywołania. [Reguły §1a](https://github.com/maciejsieracki/The-Game/blob/9c67e2e7/docs/decyzje/R-PROC-AUTOBOT.md#1a-jawny-model-dispatchu-codex)
+
+Odczyt jawnych wywołań przez orkiestratora potwierdza ustawienie `gpt-6-luna / high` dla następujących ról Codex:
+
+| Rola | Wywołania z jawnym ustawieniem |
+| --- | --- |
+| Operator | Cztery pierwsze tematy: zapis po stolicy, podpowiedzi Skarbca, macierz zapisu i wczytania, pomiary wariantów rzek. Trzy aktywne tematy raportu: hybryda rzek, ręczne drogi, premie wzrostu. |
+| Evaluator | Ponowna ocena dróg przed fortami, ocena zapisu po stolicy, ocena rundy 5 macierzy, ocena wariantów rzek oraz ponowne uruchomienie oceny podpowiedzi Skarbca. |
+| Final Control | Drogi przed fortami, zapis po stolicy i podpowiedzi Skarbca. |
+
+Pierwsze wywołanie Evaluatora Skarbca odziedziczyło konfigurację. Zostało przerwane przed werdyktem, a niezależną ocenę wykonano po uruchomieniu z jawnym ustawieniem. Subagenci odczytu i raportu, rejestracji, analizy Egiptu oraz publikacji odziedziczyli konfigurację. Brak danych do potwierdzenia ich faktycznego modelu.
+
+Przekazanie z poprzedniej sesji wskazuje czterech Operatorów Haiku. To deklaracja z przekazania. Nie ustala modelu Evaluatorów lub Final Control poprzedniej sesji. Powyższy odczyt dotyczy ustawień wywołań Codex. Brakuje niezależnej telemetrii wykonania modelu dla poszczególnych przebiegów.
