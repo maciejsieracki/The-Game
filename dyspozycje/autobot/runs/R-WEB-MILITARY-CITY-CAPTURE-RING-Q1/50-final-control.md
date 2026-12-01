@@ -33,4 +33,4 @@ IMPLEMENTATION: `d0bc42258d6d9a90879ecc7376ae250b5f32e662`
 
 No functional defect was found against the frozen capture goal and listed gates. **PASS-WITH-NOTES**: the permanent city-scoped radius floor is the main lifecycle consequence to carry into integration notes; RF-18b remains independently reproduced baseline test debt. The candidate is ready for the orchestrator's integration decision after review of that note. This stage made no merge, deploy, or main update.
 
-FC report is being committed and pushed to the existing WIP branch for durable readback. `DEPLOY/PUSH`: game deploy **not performed**; report push only, with remote readback pending.
+FC report commit `4cc7795acca19f91d3d0a36bd386f52b23acb61c` was pushed to the existing WIP branch. Remote readback confirmed that SHA on `CAPTURE-RING-wip/operator` and confirmed `main` remains `9b1d15444b0a08234eacdf72dfbc4eab0abd854f`. `DEPLOY/PUSH`: game deploy **not performed**; report push and readback completed.
