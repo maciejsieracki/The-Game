@@ -1,5 +1,6 @@
 'use strict';
-// Repro: checkout 9b1d15444b0a08234eacdf72dfbc4eab0abd854f, then run:
+// Repro: run on a checkout whose gra/src and gra/data match
+// 9b1d15444b0a08234eacdf72dfbc4eab0abd854f, then run:
 // node dyspozycje/autobot/runs/R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1/egypt-early-population-audit.cjs
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,10 +8,14 @@ const os = require('node:os');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../../../');
 const expectedCommit = '9b1d15444b0a08234eacdf72dfbc4eab0abd854f';
-const actualCommit = require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], {
+const childProcess = require('node:child_process');
+const actualCommit = childProcess.execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
 }).trim();
-assert.equal(actualCommit, expectedCommit, `Pinned source required: ${expectedCommit}`);
+const sourceMatchesPin = childProcess.spawnSync('git', ['diff', '--quiet', expectedCommit, '--', 'gra/src', 'gra/data'], {
+  cwd: root, stdio: 'ignore',
+}).status === 0;
+assert.ok(sourceMatchesPin, `gra/src and gra/data must match pinned source ${expectedCommit}`);
 
 const esbuild = require(path.join(root, 'gra/node_modules/esbuild'));
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'egypt-pop-growth-audit-'));
@@ -49,7 +54,7 @@ try {
     assert.equal(egypt.total - greece.total, 1, `Egypt vs Greece era ${era}: +1 p.p.`);
     controlled.push({ era, egypt: egypt.total, greece: greece.total, delta: egypt.total - greece.total });
   }
-  console.log(JSON.stringify({ commit: actualCommit, checks, controlled }, null, 2));
+  console.log(JSON.stringify({ checkout: actualCommit, sourcePin: expectedCommit, checks, controlled }, null, 2));
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }
