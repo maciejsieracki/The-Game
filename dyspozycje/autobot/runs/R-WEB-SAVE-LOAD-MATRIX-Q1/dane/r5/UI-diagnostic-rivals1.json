@@ -1,0 +1,137 @@
+{
+ "dist": "/tmp/savemat-r5-dist-census",
+ "seed": 4242,
+ "save": 3,
+ "dirty": 0,
+ "k": 1,
+ "mode": "UI",
+ "pageErrors": [],
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 404 (File not found)",
+  "Failed to load resource: the server responded with a status of 404 (File not found)"
+ ],
+ "clicks": [
+  "hud:button.b-menu",
+  "pause[data-act=save]",
+  "saveDialog:#civ-sl-name=UI-SAVEMAT",
+  "saveDialog:Zapisz",
+  "pause[data-act=resume]",
+  "hud:button.b-menu",
+  "pause[data-act=load]",
+  "loadDialog:row=UI-SAVEMAT",
+  "loadDialog:Wczytaj"
+ ],
+ "turns": [
+  {
+   "turn": 4,
+   "expectedTurn": 4,
+   "equal": false,
+   "diffs": [
+    {
+     "path": "units[diffbonus_1_0_rlmoyj].q",
+     "A": "69",
+     "B": "71"
+    },
+    {
+     "path": "units[diffbonus_1_0_rlmoyj].r",
+     "A": "64",
+     "B": "45"
+    },
+    {
+     "path": "units[diffbonus_1_0_1rb7upz].q",
+     "A": "69",
+     "B": "71"
+    },
+    {
+     "path": "units[diffbonus_1_0_1rb7upz].r",
+     "A": "64",
+     "B": "45"
+    },
+    {
+     "path": "units[diffbonus_1_131_1sv5c9x]",
+     "A": "{\"category\":\"miecznik\",\"hp\":22,\"hpMax\":22,\"id\":\"diffbonus_1_131_1sv5c9x\",\"ownerId\":131,\"q\":68,\"r\":60,\"ruch\":2,\"ruchLeft\"",
+     "B": "(brak)"
+    },
+    {
+     "path": "units[diffbonus_1_132_17kqzeu]",
+     "A": "{\"category\":\"miecznik\",\"hp\":22,\"hpMax\":22,\"id\":\"diffbonus_1_132_17kqzeu\",\"ownerId\":132,\"q\":71,\"r\":67,\"ruch\":2,\"ruchLeft\"",
+     "B": "(brak)"
+    }
+   ]
+  }
+ ],
+ "cfgUsed": {
+  "barbariansLevel": "trudny",
+  "difficulty": "Trudny",
+  "rivals": "1",
+  "civTypesCount": 4
+ },
+ "afterSave": {
+  "dialogs": [
+   "",
+   "Menu gryGra jest wstrzymana. Wybierz akcję lub wróć do rozgrywki.MuzykaOdgłosy naturyOdgłosy jednostekAutozapis co N turRotacja: 10 ostatnich autozapisów wstecz (autosave-1…10). Wróć do gry Zapisz grę Wczytaj grę Rozpocznij nową grę Przejdź do menu głównego"
+  ],
+  "bodyText": "Skarbiec\n3\n+1\n/\n+1\nPraca\n7\n+3\n/\n+3\nSpichlerz\n2\n+1\n/\n+1\nHandel\n0\n/\n0\nNauka\n7\n+3\n/\n+3\nSurowce\n+9\n/\n+8\nEpoka brązu\n2k (1)\n1224\nMOC\n2\n+1\n1\n0\n1\n0\n0\n0\n1\n0\nCIVPEDIA\nMENU\n−\n100%\n+\n⛶\n1 WYMAGA DECYZJI\nDyplomacja\n0\nWażne\n0\nInne\n0\nWYMAGA DECYZJI\nProdukcja: Rzym\nKolejka pusta — wybierz budynek\nOTWÓRZ →\n1 karta wymaga decyzji. Pokaż →\nBLOKUJĄ ZAKOŃCZENIE TURY\n1 karta wymaga decyzji. Kliknij Wykonaj, aby przejść do pierwszej.\nWYKONAJ\n1\nZAKOŃCZ TURĘ\nTURA 3 · 3900 P.N.E.\nMenu gry\n\nGra jest wstrzymana. Wybierz akcję lub wróć do rozgrywki.\n\nMuzyka\nOdgłosy natury\nOdgłosy jednostek\nAutozapis co N tur\nRotacja: 10 ostatnich autozapisów wstecz (autosave-1…10).\nWróć do gry\nZapisz grę\nWczytaj grę\nRozpocznij nową grę\nPrzejdź do menu głównego",
+  "indexedDbNames": [
+   "thegame-fsa",
+   "thegame-saves"
+  ]
+ },
+ "dirtyTurn": 3,
+ "loadEnabled": true,
+ "loadRows": [
+  "UI-SAVEMAT-t3Tura 3 · 1.12.2026, 03:23 · ostatnio graneStandardowy · Kontynenty ",
+  "Autozapis · Rzym · rok 3900 p.n.e. · tura 3 · Standardowy · TrudnyTura 3 · 1.12.",
+  "Autozapis · Rzym · rok 3950 p.n.e. · tura 2 · Standardowy · TrudnyTura 2 · 1.12."
+ ],
+ "loadedTurn": 3,
+ "sceneAfterLoad": {
+  "turn": 3,
+  "hexCount": 20160,
+  "stateCities": 8,
+  "stateUnits": 12,
+  "render": {
+   "calls": 159,
+   "triangles": 1320534,
+   "points": 0,
+   "lines": 24
+  },
+  "sceneEntities": {
+   "cityModels": 8,
+   "unitTokens": 3,
+   "sceneObjects": 4932,
+   "meshObjects": 2623,
+   "instancedMeshes": 30
+  },
+  "canvas": {
+   "w": 1280,
+   "h": 800
+  }
+ },
+ "shotAfterLoad": "/workspace/work/SAVEMAT-wip/r5/dyspozycje/autobot/runs/R-WEB-SAVE-LOAD-MATRIX-Q1/dane/r5/UI-diagnostic-rivals1-after-load.png",
+ "sceneAfterTurns": {
+  "turn": 4,
+  "stateCities": 8,
+  "stateUnits": 14,
+  "render": {
+   "calls": 159,
+   "triangles": 1320534,
+   "points": 0,
+   "lines": 24
+  },
+  "sceneEntities": {
+   "cityModels": 8,
+   "unitTokens": 3,
+   "sceneObjects": 4932,
+   "meshObjects": 2623,
+   "instancedMeshes": 30
+  },
+  "canvas": {
+   "w": 1280,
+   "h": 800
+  }
+ },
+ "anyDiff": true,
+ "verdict": "FAIL",
+ "done": true
+}

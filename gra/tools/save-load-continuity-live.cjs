@@ -63,7 +63,7 @@ const MAX_PARAMS = {
   civId: 'rzymianie', civName: 'Rzymianie', epoch: 'Epoka Brazu', epochId: 'braz', difficulty: 'Trudny',
   mapSize: 'Standardowy', rivals: String(arg('rivals', String(MAX_RIVALS))), speed: 'Normalna', worldType: 'Kontynenty', typSwiata: 'kontynenty',
   mapQualityLabel: 'Wysoka', mapQuality: 'high', renderQualityLabel: 'Wysoka', mapDetailQualityLabel: 'Wysoka',
-  renderQuality: 'high', mapDetailQuality: 'high', civTypesCount: MAX_CIV_TYPES_BRAZ, cityStatesCount: Number(arg('rivals', String(MAX_RIVALS))),
+  renderQuality: 'high', mapDetailQuality: 'high', civTypesCount: Number(arg('civtypes', String(MAX_CIV_TYPES_BRAZ))), cityStatesCount: Number(arg('rivals', String(MAX_RIVALS))),
   worldDensityLabels: { resources: 'Normalnie', rivers: 'Normalnie', desert: 'Normalnie', forest: 'Normalnie', relief: 'Normalnie' },
   advanced: MAX_ADV,
   villageRewardsEnabled: true,
