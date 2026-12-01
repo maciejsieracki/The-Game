@@ -1,6 +1,6 @@
 # Kolejka przejęcia AutoBot — 30 listopada 2026
 
-Punkt odniesienia: `origin/main 38ffaeaf`, ROBOCZA FALA 945 (`80d46616`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
+Punkt odniesienia: `origin/main 9c67e2e7`, ROBOCZA FALA 945 (`80d46616`). Ten plik zbiera pracę rozpoczętą, nowe zgłoszenia i odroczone pozycje z przekazania. Statusy opisują ostatni zaobserwowany stan; przed uruchomieniem etapu sprawdzić aktualny `origin/main`, gałąź, wyniki i wolne sloty.
 
 ## Przejścia kolejki
 
@@ -15,20 +15,20 @@ Punkt odniesienia: `origin/main 38ffaeaf`, ROBOCZA FALA 945 (`80d46616`). Ten pl
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
 | RIVVAR — generator rzek 1:4:16, Q40 | Decyzja właściciela zaakceptowana, Operator wariantu łączonego zlecony | Właściciel: „Połącz rozwiązanie dwa i trzy i wdroż je”. Połączyć hierarchię RIVERTREE2 z gęstszymi ujściami i ochroną pokrycia z RIVERS3B. [Porównanie](https://github.com/maciejsieracki/The-Game/commit/38ee463d) · [Niezależna ocena](https://github.com/maciejsieracki/The-Game/commit/95b41708). Następnie niezależna ocena, kontrola końcowa, integracja i wydanie. |
+| R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 — ręczna droga między miastami | Operator zlecony | Po FALI 945. W narzędziu Droga przeciągnąć od własnego miasta do drugiego, podejrzeć trasę i po zwolnieniu zlecić legalne odcinki według zwykłych kosztów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/c2d449a8). |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
 - **TREASMSG (11/11)**. Final Control PASS [d6447e42](https://github.com/maciejsieracki/The-Game/commit/d6447e42). Opublikowano w [FALI 944, 23bb9946](https://github.com/maciejsieracki/The-Game/commit/23bb9946) i potwierdzono zdalny odczyt. Bieżący [main 380e9de7](https://github.com/maciejsieracki/The-Game/commit/380e9de7) zawiera wpis potwierdzający publikację.
 - **SAVEFLAKY**. Integracja i odczyt potwierdzone na [main 380e9de7](https://github.com/maciejsieracki/The-Game/commit/380e9de7). [Final Control c3edda8d](https://github.com/maciejsieracki/The-Game/commit/c3edda8d): PASS-WITH-SCOPE-LIMITS dla zapisu zaplecza po założeniu stolicy. Do main trafiły wyłącznie narzędzie testowe, raporty i wyniki, bez zmiany kodu gry ani osobnej publikacji. Test nie potwierdza obsługi ręcznego okna zapisu, późnej rozgrywki ani limitów IndexedDB. Wrócić tylko po odtworzeniu błędu w warunkach zgłoszenia.
-- **Drogi przed fortami (11/11)**. [Final Control c813ef5a](https://github.com/maciejsieracki/The-Game/commit/c813ef5ad), integracja `ffe12981`, [ROBOCZA FALA 945, 80d46616](https://github.com/maciejsieracki/The-Game/commit/80d46616), [potwierdzenie wydania na main, 38ffaeaf](https://github.com/maciejsieracki/The-Game/commit/38ffaeaf). Manifest potwierdza MD5 `23cb725a8557965f283f83882be5695a`. Nie sprawdzano interfejsu na żywo.
+- **Drogi przed fortami (11/11)**. [Final Control c813ef5a](https://github.com/maciejsieracki/The-Game/commit/c813ef5ad), integracja `ffe12981`, [ROBOCZA FALA 945, 80d46616](https://github.com/maciejsieracki/The-Game/commit/80d46616), [potwierdzenie wydania na main, 9c67e2e7](https://github.com/maciejsieracki/The-Game/commit/9c67e2e7). Manifest potwierdza MD5 `23cb725a8557965f283f83882be5695a`. Nie sprawdzano interfejsu na żywo.
 
 ## Oczekujące na kolejny start
 
-Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania. Następny nowy temat to ręczna droga między miastami. Infrastruktura jest zakończona, ręczne drogi kwalifikują się do startu przy wolnym slocie.
+Kolejność poniżej odzwierciedla przyjęcie nowych zgłoszeń, potem prace z przekazania. Operator ręcznej drogi między miastami został zlecony po zakończeniu Infrastruktury. Następny oczekujący temat kwalifikuje się po zakończeniu lub udokumentowanej blokadzie ręcznych dróg.
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
-| 1 | R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 | WAITING 3/11 | W narzędziu Droga przeciągnąć od własnego miasta do drugiego, podejrzeć trasę i po zwolnieniu zlecić legalne odcinki według zwykłych kosztów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/c2d449a8). |
 | 2 | R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 | WAITING 3/11 | Ręczną zamianę żywności na podatek przenieść do centralnego Spichlerza imperium. Zachować warunek Targowiska, kurs, podgląd, potwierdzenie, rozliczenia i zamianę Pracy w panelu Praca. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/952845bf). |
 | 3 | R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 | WAITING 3/11 | Zbrojny podbój miasta ma przekazać heksy należące do jego pierścienia wraz z ulepszeniami. Pokojowe osłony pozostają aktywne. Sprawdzić kapitulację i faktyczną przynależność nakładających się heksów. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/a9540b16). |
 | 4 | R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1 | WAITING 3/11, diagnoza | Egipskie miasta 10 mieszkańców wobec 1–3 u gracza przy asymetrycznym ustawieniu kultury/religii. Porównać miasta w podobnym wieku, na wspólnym ziarnie lub w zapisie gracza. Zmierzyć rzeczywiste racje, Szczęście, Porządek, spichlerze i premie. [Rejestr](https://github.com/maciejsieracki/The-Game/commit/7b1ab103). |
