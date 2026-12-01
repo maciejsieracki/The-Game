@@ -81,3 +81,19 @@ export function isRiverGenMainOnly(): boolean {
 export function isRiverGenFull(): boolean {
   return getRiverGenPhase() === 'all';
 }
+
+/**
+ * RIVERS3B seria 2 (decyzja właściciela 37A/40A, 2026-11-28): tryb „drzewo” — rzeki jako drzewa
+ * (główna → ≥4 średnie → ≥4 małe na średnią). Wyłącznik testowy służy mutacji czerwonej testu
+ * proporcji (stary generator MUSI łamać proporcję 1:4:16).
+ */
+let _treeOverride: boolean | null = null;
+
+export function setRiverTreeModeOverride(enabled: boolean | null): void {
+  _treeOverride = enabled;
+}
+
+export function isRiverTreeMode(): boolean {
+  if (_treeOverride !== null) return _treeOverride;
+  return true;
+}
