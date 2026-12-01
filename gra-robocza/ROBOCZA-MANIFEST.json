@@ -1,39 +1,39 @@
 {
-  "releaseState": "ROBOCZA FALA 947 — Final Control PASS-WITH-NOTES",
+  "releaseState": "ROBOCZA FALA 948 — Final Control PASS-WITH-NOTES",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "1b998fd1bb600ab85da48a137b8b3519",
-  "bundleSha256": "98c23918d14ab05b4eb5c3da903ef7c0a124a2817b76955e9b07f837e11c9d1e",
-  "bundleBytes": 15057641,
+  "bundleMd5": "852047669174ecf61f48cd9a8d7b60db",
+  "bundleSha256": "2902f1734c142dc4c952a1111368fd54bdb8e98d0e166b0f23a7d9f6486aeb1c",
+  "bundleBytes": 15058970,
   "sourceSnapshot": {
-    "source": "6e9eef9148887381c1f8b094949429f122235436",
+    "source": "8dffb5d799227a2f16d497d3700244a198837556",
     "build": "Vite 5.4.21 direct, ROBOCZA stamp"
   },
   "scope": [
-    "Ręczne wyznaczanie drogi: przeciągnięcie lewym przyciskiem między własnymi miastami w trybie Droga wyświetla trasę. Zwolnienie przycisku zleca budowę odcinków według zwykłych zasad."
+    "Po zdobyciu miasta wszystkie pola rzeczywiście należące do jego dotychczasowego pierścienia przechodzą pod kontrolę zdobywcy wraz z ulepszeniami pokonanego właściciela. Obejmuje szturm, zajęcie pustego miasta i kapitulację z głodu."
   ],
   "verification": [
-    "Final Control PASS-WITH-NOTES ef793076. Po integracji test gestu na poziomie planera i powiązania z kodem PASS, parzystość budowy 17/17, spójność dróg 99/99, TypeScript i Vite PASS. Trzy pakiety audio są identyczne z FALĄ 946."
+    "Final Control PASS-WITH-NOTES 7a9355ea. Po integracji testy 27/27, 34/34, 6/6, 29/29, 32/32, 29/29 i 8/8; TypeScript i Vite PASS. Pakiety audio identyczne z FALĄ 947."
   ],
   "limits": [
-    "Gestu i widoczności podglądu nie potwierdzono na żywo w grze. Warianty playtestowe w START zachowują dotychczasową konfigurację."
+    "Zachowany promień stanowi trwałe minimum przypisane miastu (maks. 15 heksów), także po późniejszym spadku ludności, cesji lub buncie. Późniejsze zmiany właściciela i pełny scenariusz w przeglądarce nie były testowane. RF-18b odtwarza się też na bazie."
   ],
-  "finalControl": "R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 ef793076",
+  "finalControl": "R-WEB-MILITARY-CITY-CAPTURE-RING-Q1 7a9355ea",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-01T10:45:20",
+  "hubGeneratedAt": "2026-12-01T16:43:39+01:00",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "1b998fd1bb600ab85da48a137b8b3519",
-      "sizeBytes": 15057641
+      "md5": "852047669174ecf61f48cd9a8d7b60db",
+      "sizeBytes": 15058970
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "1b998fd1bb600ab85da48a137b8b3519",
-      "sizeBytes": 15057641
+      "md5": "852047669174ecf61f48cd9a8d7b60db",
+      "sizeBytes": 15058970
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -92,18 +92,18 @@
       "sizeBytes": 15052767
     }
   ],
-  "md5": "1b998fd1bb600ab85da48a137b8b3519",
-  "sizeBytes": 15057641,
+  "md5": "852047669174ecf61f48cd9a8d7b60db",
+  "sizeBytes": 15058970,
   "publisher": "Codex AutoBot",
-  "source": "6e9eef9148887381c1f8b094949429f122235436",
+  "source": "8dffb5d799227a2f16d497d3700244a198837556",
   "immediatePreviousRelease": {
-    "wave": 946,
-    "md5": "94df9eeb55ee02b0d150ac70d5b3921c",
-    "publicationCommit": "2fda42f70e8ecd6d09cc787c5bd9ccf337e3dc3c"
+    "wave": 947,
+    "md5": "1b998fd1bb600ab85da48a137b8b3519",
+    "publicationCommit": "73c8d66626660e5425f631995862e242e70f3f20"
   },
   "rollbackPlan": {
     "method": "Restore the previous ROBOCZA artifacts or revert the publication commit.",
-    "previousPublicationCommit": "2fda42f70e8ecd6d09cc787c5bd9ccf337e3dc3c"
+    "previousPublicationCommit": "73c8d66626660e5425f631995862e242e70f3f20"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1287,7 +1287,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 945 — Infrastruktura najpierw łączy miasta drogami. Następnie wybiera pojedyncze forty lub posterunki dające największy przyrost terytorium.",
+  "releaseScope": "FALA 948 — Przejęcie terenów i ulepszeń po podboju miasta",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1305,6 +1305,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 945,
-  "sha256": "61856885122bd5cadb5c02bdc1bc9e28ba4047685f6f08888140b1262e0da5f6"
+  "wave": 948,
+  "sha256": "2902f1734c142dc4c952a1111368fd54bdb8e98d0e166b0f23a7d9f6486aeb1c"
 }

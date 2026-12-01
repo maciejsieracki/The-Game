@@ -1,3 +1,10 @@
+## ROBOCZA 85204766 -- 2026-12-01 -- FALA 948: Przejęcie terenów i ulepszeń po podboju miasta (testowa)
+
+- Po zdobyciu miasta wszystkie pola rzeczywiście należące do jego dotychczasowego pierścienia przechodzą pod kontrolę zdobywcy wraz z ulepszeniami pokonanego właściciela. Obejmuje szturm, zajęcie pustego miasta i kapitulację z głodu.
+- Final Control PASS-WITH-NOTES 7a9355ea. Po integracji testy 27/27, 34/34, 6/6, 29/29, 32/32, 29/29 i 8/8; TypeScript i Vite PASS. Pakiety audio identyczne z FALĄ 947.
+- Zachowany promień stanowi trwałe minimum przypisane miastu (maks. 15 heksów), także po późniejszym spadku ludności, cesji lub buncie. Późniejsze zmiany właściciela i pełny scenariusz w przeglądarce nie były testowane. RF-18b odtwarza się też na bazie.
+- **Playtest — na co patrzeć:** Po podboju sprawdź, czy pola i ulepszenia zdobytego miasta zmieniły właściciela, a sąsiednie pola innych miast zachowały właściciela.
+
 ## ROBOCZA 1b998fd1 -- 2026-12-01 -- FALA 947: Ręczne wyznaczanie drogi między miastami (testowa)
 
 - Ręczne wyznaczanie drogi: przeciągnięcie lewym przyciskiem między własnymi miastami w trybie Droga wyświetla trasę. Zwolnienie przycisku zleca budowę odcinków według zwykłych zasad.
