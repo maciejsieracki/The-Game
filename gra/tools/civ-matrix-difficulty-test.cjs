@@ -20,7 +20,8 @@ export {
   applyPostCentralPopulationGrowth,
   buildRationParams,
   computeGrowthPercentV85,
-  CIV_MATRIX_GROWTH_DIFFICULTY_MULT,
+  populationGrowthCivEraBonus,
+  humanPopulationGrowthDifficultyBonus,
 } from '../src/game/population-growth-v85';
 `, 'utf8');
 
@@ -64,7 +65,7 @@ function ok(condition, msg) {
     console.error('FAIL:', msg);
   }
 }
-function growthBreakdown(civKey, difficulty) {
+function growthBreakdown(civKey, difficulty, ownerEra = 1, isHumanOwner = false) {
   return M.computeGrowthPercentV85({
     population: 3,
     poziomRacji: 4,
@@ -78,54 +79,58 @@ function growthBreakdown(civKey, difficulty) {
       maSpichlerzIIPop: false,
     },
     civKey,
+    ownerEra,
+    isHumanOwner,
     difficulty,
     rationParams,
   });
 }
 
 console.log('\n[civ-matrix-difficulty-test]\n');
-console.log('--- declared consumer scale ---');
-eq(M.CIV_MATRIX_GROWTH_DIFFICULTY_MULT.easy, 0.5, 'Easy coefficient is ×0.50');
-eq(M.CIV_MATRIX_GROWTH_DIFFICULTY_MULT.normal, 1, 'Normal coefficient is ×1.00');
-eq(M.CIV_MATRIX_GROWTH_DIFFICULTY_MULT.hard, 1.5, 'Hard coefficient is ×1.50');
+console.log('--- fixed civilization/era and player difficulty bonuses ---');
+const matrix = require('../data/civ-matrix.json');
+for (const row of matrix.cywilizacje) {
+  const expected = ['egipt', 'chinczycy', 'harappa', 'sumer'].includes(row.ikonaId) ? [2, 3, 4] : [1, 2, 3];
+  for (let era = 1; era <= 3; era++) {
+    eq(M.populationGrowthCivEraBonus(row.ikonaId, era), expected[era - 1], `${row.ikonaId} era ${era} = +${expected[era - 1]} p.p.`);
+  }
+}
+eq(M.populationGrowthCivEraBonus('city-state', 3), 0, 'unlisted city-state owner receives no civilization bonus');
+eq(M.populationGrowthCivEraBonus('barbarian', 3), 0, 'unlisted barbarian owner receives no civilization bonus');
+eq(M.humanPopulationGrowthDifficultyBonus(true, 'easy'), 2, 'human Easy bonus = +2 p.p.');
+eq(M.humanPopulationGrowthDifficultyBonus(true, 'normal'), 1, 'human Normal bonus = +1 p.p.');
+eq(M.humanPopulationGrowthDifficultyBonus(true, 'hard'), 0, 'human Hard bonus = 0 p.p.');
+eq(M.humanPopulationGrowthDifficultyBonus(false, 'easy'), 0, 'AI gets no difficulty bonus');
 
 console.log('--- pure REAL_GAMEPLAY consumer ---');
-const easy = growthBreakdown('chinczycy', 'easy');
-const normal = growthBreakdown('chinczycy', 'normal');
-const hard = growthBreakdown('chinczycy', 'hard');
-eq(easy.cywilizacja, 3, 'Easy: China +0.05 becomes +3 p.p.');
-eq(normal.cywilizacja, 5, 'Normal: China +0.05 remains +5 p.p.');
-eq(hard.cywilizacja, 8, 'Hard: China +0.05 becomes +8 p.p.');
-ok(easy.cywilizacja < normal.cywilizacja && normal.cywilizacja < hard.cywilizacja,
-  'positive matrix contribution is monotonic Easy < Normal < Hard');
-const negativeEasy = growthBreakdown('zulusi', 'easy');
-const negativeNormal = growthBreakdown('zulusi', 'normal');
-const negativeHard = growthBreakdown('zulusi', 'hard');
-ok(negativeEasy.cywilizacja > negativeNormal.cywilizacja
-  && negativeNormal.cywilizacja > negativeHard.cywilizacja,
-'negative matrix contribution is monotonic in gameplay direction');
-const neutralEasy = growthBreakdown('grecy', 'easy');
-const neutralNormal = growthBreakdown('grecy', 'normal');
-const neutralHard = growthBreakdown('grecy', 'hard');
-eq(neutralEasy.cywilizacja, 0, 'Greece neutral row remains 0 p.p. on Easy');
-eq(neutralNormal.cywilizacja, 0, 'Greece neutral row remains 0 p.p. on Normal');
-eq(neutralHard.cywilizacja, 0, 'Greece neutral row remains 0 p.p. on Hard');
+const easy = growthBreakdown('chinczycy', 'easy', 1, true);
+const normal = growthBreakdown('chinczycy', 'normal', 1, true);
+const hard = growthBreakdown('chinczycy', 'hard', 1, true);
+eq(easy.cywilizacja, 2, 'China Stone bonus is +2 p.p. on every difficulty');
+eq(normal.cywilizacja, 2, 'China Stone bonus is not multiplied on Normal');
+eq(hard.cywilizacja, 2, 'China Stone bonus is not multiplied on Hard');
+eq(easy.trudnoscGracza, 2, 'human Easy adds +2 p.p.');
+eq(normal.trudnoscGracza, 1, 'human Normal adds +1 p.p.');
+eq(hard.trudnoscGracza, 0, 'human Hard adds 0 p.p.');
+const aiEasy = growthBreakdown('chinczycy', 'easy', 1, false);
+const aiHard = growthBreakdown('chinczycy', 'hard', 1, false);
+eq(aiEasy.total, aiHard.total, 'AI civilization growth is difficulty-independent');
 
 console.log('--- post-central production path ---');
-function runPostCentral(difficulty) {
+function runPostCentral(difficulty, ownerId = 0, humanOwnerIds = [0], ownerEra = 1, fed = true) {
   const city = {
-    id: 'difficulty-city', ownerId: 0, q: 0, r: 0, name: 'Difficulty',
+    id: 'difficulty-city', ownerId, q: 0, r: 0, name: 'Difficulty',
     population: 3, poziomRacji: 4, wzrostUlamkowy: 0,
   };
   const tick = {
-    cityId: city.id, ownerId: 0, oblegany: false, zdrowie: 0,
+    cityId: city.id, ownerId, oblegany: false, zdrowie: 0,
     spichlerzCeramika: false, spichlerzSol: false,
   };
   const efResult = {
     perOwner: [{
-      ownerId: 0,
-      perCityRows: [{ cityId: city.id, ownerId: 0 }],
-      fedByCityId: new Map([[city.id, true]]),
+      ownerId,
+      perCityRows: [{ cityId: city.id, ownerId }],
+      fedByCityId: new Map([[city.id, fed]]),
     }],
   };
   M.applyPostCentralPopulationGrowth({
@@ -141,7 +146,9 @@ function runPostCentral(difficulty) {
     },
     rationParams,
     difficulty,
-    ownerCivByOwnerId: new Map([[0, 'chinczycy']]),
+    ownerCivByOwnerId: new Map([[ownerId, 'chinczycy']]),
+    ownerEraByOwner: new Map([[ownerId, ownerEra]]),
+    humanOwnerIds,
     builtByCity: new Map([[city.id, []]]),
   });
   return { growth: tick.wzrostProcent, fractional: city.wzrostUlamkowy };
@@ -149,14 +156,20 @@ function runPostCentral(difficulty) {
 const postEasy = runPostCentral('easy');
 const postNormal = runPostCentral('normal');
 const postHard = runPostCentral('hard');
-eq(postEasy.growth, 10.5, 'production Easy applies +3 p.p. matrix contribution');
-eq(postNormal.growth, 12.5, 'production Normal applies +5 p.p. matrix contribution');
-eq(postHard.growth, 15.5, 'production Hard applies +8 p.p. matrix contribution');
-ok(postEasy.fractional < postNormal.fractional && postNormal.fractional < postHard.fractional,
-  'production fractional growth is monotonic Easy < Normal < Hard');
+eq(postEasy.growth, 11.5, 'production Easy adds civilization +2 and human +2 p.p.');
+eq(postNormal.growth, 10.5, 'production Normal adds civilization +2 and human +1 p.p.');
+eq(postHard.growth, 9.5, 'production Hard adds civilization +2 and human +0 p.p.');
+ok(postEasy.fractional > postNormal.fractional && postNormal.fractional > postHard.fractional,
+  'human difficulty bonus is Easy > Normal > Hard');
 
 const equivalent = postNormal.growth === normal.total;
 ok(equivalent, 'production Normal total equals pure consumer total');
+const hotseat = runPostCentral('easy', 7, [0, 7], 2);
+const aiWithHumanSeat = runPostCentral('easy', 8, [0, 7], 2);
+const unfedHuman = runPostCentral('easy', 7, [0, 7], 2, false);
+eq(hotseat.growth, 12.5, 'hotseat human owner 7 gets Bronze +3 plus Easy +2 p.p.');
+eq(aiWithHumanSeat.growth, 10.5, 'AI owner outside human seats gets Bronze +3 only');
+eq(unfedHuman.fractional, 0, 'unfed human city receives no fractional population growth');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed > 0 ? 1 : 0);

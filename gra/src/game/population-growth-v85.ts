@@ -21,6 +21,7 @@ import { refreshManpowerAfterPopChange, civManpowerMults, civManpowerMatrixMults
 import { R_STAWKI_KOSZT_MULT } from './r-stawki-strojenie';
 import { citizenConsumptionEraMultiplier } from './citizen-consumption-era';
 import type { GameDifficulty } from './difficulty-cost';
+import growthBonusParams from '../../data/population-growth-civ-bonuses.json';
 
 /** Poziom suwaka Wyżywienie: 0 … 6 co 0,5 (koszt żywności na mieszkańca = ta wartość). */
 export type PoziomRacji = number;
@@ -99,24 +100,26 @@ export interface RationParams {
 type Difficulty = GameDifficulty;
 interface RawParamRow { easy?: number; normal?: number; hard?: number; }
 
-/**
- * Skala jedynego realnego konsumenta macierzy cywilizacyjnej.
- *
- * `lud_wzrost_proc` jest tożsamością cywilizacji zapisaną jako ułamek (np. 0.05
- * = +5 p.p. wzrostu), więc trudność skaluje wyłącznie ten wkład, a nie bazową
- * tabelę Racji ani inne składniki wzrostu. Normal pozostaje dokładnie neutralny;
- * zakres ±50% jest jawny i wspólny dla tego konsumenta.
- */
-export const CIV_MATRIX_GROWTH_DIFFICULTY_MULT: Readonly<Record<GameDifficulty, number>> = {
-  easy: 0.5,
-  normal: 1,
-  hard: 1.5,
+type GrowthBonusParams = {
+  difficultyBonus: Record<GameDifficulty, number>;
+  civilizations: Record<string, readonly number[]>;
 };
+const GROWTH_BONUS_PARAMS = growthBonusParams as GrowthBonusParams;
 
-export function civMatrixGrowthDifficultyMultiplier(
+/** Fixed civilization bonus (percentage points) by owner era; unknown factions get none. */
+export function populationGrowthCivEraBonus(civKey: string | null | undefined, ownerEra: number): number {
+  if (!civKey || !Number.isFinite(ownerEra)) return 0;
+  const eraIndex = Math.floor(ownerEra) - 1;
+  if (eraIndex < 0 || eraIndex > 2) return 0;
+  return GROWTH_BONUS_PARAMS.civilizations[civKey.toLowerCase()]?.[eraIndex] ?? 0;
+}
+
+/** Human-seat difficulty bonus in percentage points; civilization bonuses are never scaled. */
+export function humanPopulationGrowthDifficultyBonus(
+  isHumanOwner: boolean,
   difficulty: GameDifficulty = 'normal',
 ): number {
-  return CIV_MATRIX_GROWTH_DIFFICULTY_MULT[difficulty];
+  return isHumanOwner ? GROWTH_BONUS_PARAMS.difficultyBonus[difficulty] : 0;
 }
 
 /** Resolved central population values; difficulty does not scale these fields. */
@@ -247,6 +250,8 @@ export interface GrowthPercentBreakdown {
   zdrowie: number;
   szczescie: number;
   cywilizacja: number;
+  /** Difficulty bonus for a human-controlled owner; AI/city-states/barbarians receive 0. */
+  trudnoscGracza: number;
   /** R-ZUZYCIE-SUROWCOW-OBYWATELE: suma kary Rozwoju za brakujące surowce budowlane obywateli. */
   zaopatrzenie: number;
 }
@@ -259,7 +264,11 @@ export interface GrowthPercentInput {
   wealthPoziom: number;
   spichlerzState: SpichlerzCityBonusState;
   civKey?: string | null;
-  /** Trudność skaluje tylko realny wkład `lud_wzrost_proc` z macierzy. */
+  /** Era cywilizacji właściciela (1 = Stone, 2 = Bronze, 3 = Iron). */
+  ownerEra?: number;
+  /** True only for a human seat, including hotseat seats. */
+  isHumanOwner?: boolean;
+  /** Difficulty affects only the human-only bonus, never the civilization/era bonus. */
   difficulty?: GameDifficulty;
   rationParams: RationParams;
   /**
@@ -287,12 +296,11 @@ export function computeGrowthPercentV85(input: GrowthPercentInput): GrowthPercen
   // szczescieNetto (ordPct.sz.netto / happinessByCityId) already includes Wealth via haWealth
   // (wealthZadowolenie). wealthPoziom stays in GrowthPercentInput for API/save compatibility only.
   const szczescie = Math.floor(Math.max(0, input.szczescieNetto) / 10);
-  const civRaw = input.civKey ? civMatrixParam(input.civKey, 'lud_wzrost_proc') : 0;
-  const civDifficultyMult = civMatrixGrowthDifficultyMultiplier(input.difficulty);
-  const cywilizacja = Math.round(civRaw * civDifficultyMult * 100);
+  const cywilizacja = populationGrowthCivEraBonus(input.civKey, input.ownerEra ?? 1);
+  const trudnoscGracza = humanPopulationGrowthDifficultyBonus(input.isHumanOwner ?? false, input.difficulty);
   const zaopatrzenie = input.citizenResourceGrowthPct ?? 0;
-  const total = racje + maleMiasto + spichlerz + zdrowie + szczescie + cywilizacja + zaopatrzenie;
-  return { total, racje, maleMiasto, spichlerz, zdrowie, szczescie, cywilizacja, zaopatrzenie };
+  const total = racje + maleMiasto + spichlerz + zdrowie + szczescie + cywilizacja + trudnoscGracza + zaopatrzenie;
+  return { total, racje, maleMiasto, spichlerz, zdrowie, szczescie, cywilizacja, trudnoscGracza, zaopatrzenie };
 }
 
 export interface FractionalGrowthResult {
@@ -461,6 +469,8 @@ export interface PostCentralGrowthOpts {
   ownerEraByOwner?: ReadonlyMap<number, number>;
   /** Trudność bieżącej rozgrywki dla skali wkładu macierzy cywilizacyjnej. */
   difficulty?: GameDifficulty;
+  /** Human seats; all other owners receive only their civilization/era value. */
+  humanOwnerIds?: readonly number[];
   /** Test fixture hook; production resolves values from ownerCivByOwnerId. */
   populationMatrixByOwnerId?: ReadonlyMap<number, PopulationMatrixResolved>;
   civBonusyByOwner?: ReadonlyMap<number, readonly CivEconomyBonus[]>;
@@ -512,7 +522,7 @@ export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): v
   const {
     cities, econ, efResult, map, territoryNodes, econParams, rationParams,
     ownerCivByOwnerId, spichlerzByCity, happinessByCityId, builtByCity,
-    ownerEraByOwner, difficulty = 'normal', populationMatrixByOwnerId,
+    ownerEraByOwner, difficulty = 'normal', humanOwnerIds = [0], populationMatrixByOwnerId,
     civBonusyByOwner, manpowerMaxMultByOwnerId, orderGrowthMultByCity, citizenGrowthPctByCityId,
     onCityPopulationChanged, excludeHexKeysByCity,
   } = opts;
@@ -551,6 +561,8 @@ export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): v
         wealthPoziom: city.wealthState?.poziom ?? 1,
         spichlerzState: spichlerz,
         civKey: ownerCivByOwnerId?.get(city.ownerId) ?? null,
+        ownerEra: ownerEraByOwner?.get(city.ownerId) ?? 1,
+        isHumanOwner: humanOwnerIds.includes(city.ownerId),
         difficulty,
         rationParams,
         citizenResourceGrowthPct: citizenGrowthPct,

@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "decision": "R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1",
+    "unit": "percentage-points-per-turn",
+    "eraOrder": ["stone", "bronze", "iron"],
+    "difficultyRule": "civilization-era bonuses do not scale with difficulty",
+    "unlistedOwners": "no civilization-era bonus"
+  },
+  "difficultyBonus": {
+    "easy": 2,
+    "normal": 1,
+    "hard": 0
+  },
+  "civilizations": {
+    "grecy": [1, 2, 3],
+    "rzymianie": [1, 2, 3],
+    "chinczycy": [2, 3, 4],
+    "inkowie": [1, 2, 3],
+    "zulusi": [1, 2, 3],
+    "egipt": [2, 3, 4],
+    "sumer": [2, 3, 4],
+    "celtowie": [1, 2, 3],
+    "germanie": [1, 2, 3],
+    "harappa": [2, 3, 4],
+    "hetyci": [1, 2, 3],
+    "slowianie": [1, 2, 3],
+    "babilonia": [1, 2, 3],
+    "asyria": [1, 2, 3],
+    "fenicjanie": [1, 2, 3]
+  }
+}

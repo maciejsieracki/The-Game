@@ -2202,6 +2202,8 @@ export function previewCityEconomy(
   maritimeTradeIncomeByCity: ReadonlyMap<string, number> = new Map(),
   /** One-shot owner-selected Work tax. Distinct from route income. */
   additionalTaxByCity: ReadonlyMap<string, number> = new Map(),
+  /** Human-controlled owners (hotseat included) for the difficulty-only growth bonus. */
+  humanOwnerIds: readonly number[] = [0],
 ): Pick<EconomyTickResult, 'perCity'> {
   // R-WEB-RESOURCE-BUILDING-ENABLE-TOGGLE-Q1: wylaczone (City.wylaczoneBudynki) budynki produkcyjne
   // nie biora udzialu w ekonomii -- brak produkcji/zuzycia wejsc/utrzymania/plonu z budynku.
@@ -2485,6 +2487,8 @@ export function previewCityEconomy(
       wealthPoziom: wt.poziom,
       spichlerzState,
       civKey: ownerCivByOwnerId.get(city.ownerId) ?? null,
+      ownerEra: resolveOwnerEra?.(city.ownerId) ?? playerEra,
+      isHumanOwner: humanOwnerIds.includes(city.ownerId),
       difficulty,
       rationParams,
     });
@@ -2687,6 +2691,8 @@ export function advanceCityEconomy(
     utilizationOut?: Map<string, Record<string, ConverterBuildingUtilization>>;
     /** R-WEB-ECONOMY-UNIT-UPKEEP-COST-PACE-MULT-Q1: tempo „Koszty jednostek" dla utrzymania jednostek (Pieniądz/surowce). */
     kosztJednostekPace?: KosztJednostekPace;
+    /** Human-controlled owners (hotseat included) for the difficulty-only growth bonus. */
+    humanOwnerIds?: readonly number[];
   },
 ): EconomyTickResult {
   // R-WEB-RESOURCE-BUILDING-ENABLE-TOGGLE-Q1: wylaczone (City.wylaczoneBudynki) budynki produkcyjne
@@ -3210,6 +3216,8 @@ export function advanceCityEconomy(
       wealthPoziom: wt.poziom,
       spichlerzState,
       civKey: ownerCivKey ?? null,
+      ownerEra,
+      isHumanOwner: options?.humanOwnerIds?.includes(city.ownerId) ?? city.ownerId === 0,
       difficulty,
       rationParams,
     });
