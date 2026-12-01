@@ -12,12 +12,14 @@ Punkt odniesienia: `origin/main 9c67e2e7`, ROBOCZA FALA 945 (`80d46616`). Ten pl
 
 ## Rozpoczęte
 
+Odczyt 1 grudnia 2026 r. potwierdził cztery gałęzie WIP i trzy raporty Evaluatorów. Poprzednie uruchomienia nie pozostawiły aktywnych procesów testowych. Przebieg wznowienia uruchomił kontrolę ręcznych dróg. Dostępne miejsce na dysku przy odczycie wynosiło 24 MB, a w pamięci tymczasowej 1,2 GB. Odczyt gałęzi nie wymagał pełnego klonowania.
+
 | Temat | Stan przy zapisie kolejki | Następna czynność i dowód |
 |---|---|---|
-| RIVVAR — generator rzek 1:4:16, Q40 | Częściowy kandydat Operatora, etap 5/11. | [Kandydat cb6fa462](https://github.com/maciejsieracki/The-Game/commit/cb6fa462): test hierarchii per-gałąź 37/37. Nadal potrzeba pomiarów ujść, pokrycia i wydajności na dużych mapach. Właściciel: „Połącz rozwiązanie dwa i trzy i wdroż je”. [Kryteria](https://github.com/maciejsieracki/The-Game/commit/95fc78a8). |
-| R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 — ręczna droga między miastami | Kandydat Operatora zapisany, etap 5/11. Niezależna ocena w toku (6/11). | [Kandydat 0e286793](https://github.com/maciejsieracki/The-Game/commit/0e286793). Ocenić podgląd i prawidłowość przeciągnięcia, walidację odcinków, koszty i możliwość regresji zwykłej budowy. |
-| R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 — wzrost ludności | Zakres zaakceptowany (3/11), Operator uruchomiony | Zatwierdzona matryca zastępuje wcześniejsze grupy i niepełną regułę epok. Kamień/Brąz/Żelazo: +1/+2/+3 p.p. dla 11 cywilizacji, +2/+3/+4 p.p. dla Egiptu, Chin, Harappy i Sumeru. Oddzielna premia człowieka na Łatwym/Normalnym/Trudnym: +2/+1/0 p.p., także hot-seat i tylko w wyżywionych miastach. Zachować limity populacji. Prace Operatora w toku. Przy pierwszym zapisie wystąpił brak miejsca. Lokalna proweniencja robocza jest pod `/dev/shm`; brak potwierdzonego commita zmian gry. Kolejny etap: bezpieczny zapis kandydata, testy i niezależna ocena. |
-| R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 — zamiana żywności na podatek w Spichlerzu | Kandydat Operatora zapisany, etap 5/11. Niezależna ocena w toku (6/11). | [Kandydat 7569d706](https://github.com/maciejsieracki/The-Game/commit/7569d706). Ocenić przeniesienie formularza, zachowanie Targowiska, kursu, podglądu i rozliczeń oraz niezależność zamiany Pracy. |
+| RIVVAR — generator rzek 1:4:16, Q40 | Operator, etap 5/11. Warunek ujść niezaliczony. | [19857428](https://github.com/maciejsieracki/The-Game/commit/19857428): hierarchia 37/37, zagęszczenie 2/2; najgorsze odstępy ujść 112 i 28 heksów wobec limitu 7. Brak wyłącznego pomiaru wydajności nowej hybrydy. Następna czynność: poprawić współdziałanie drzew i uzupełniania ujść, następnie powtórzyć testy na dużych mapach. Decyzja właściciela: „Połącz rozwiązanie dwa i trzy i wdroż je”. [95fc78a8](https://github.com/maciejsieracki/The-Game/commit/95fc78a8). |
+| R-WEB-MANUAL-ROAD-CITY-DRAG-Q1 — ręczna droga między miastami | Evaluator PASS-WITH-NOTES, 6/11. Final Control ponownie uruchomiona. | [57cf297b](https://github.com/maciejsieracki/The-Game/commit/57cf297b): test planera i ścieżki budowy. Sprawdzić gest, podgląd, koszty, częściową budowę i zachowanie innych kliknięć w pełnym interfejsie. |
+| R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1 — wzrost ludności | Evaluator PASS-WITH-NOTES, 6/11. Gotowy do Final Control. | [37c0ad08](https://github.com/maciejsieracki/The-Game/commit/37c0ad08): Kamień/Brąz/Żelazo +1/+2/+3 p.p. dla 11 cywilizacji, +2/+3/+4 p.p. dla Egiptu, Chin, Harappy i Sumeru. Oddzielna premia człowieka Łatwy/Normalny/Trudny +2/+1/0 p.p., także hot-seat i tylko wyżywione miasta. Zachowane limity populacji. Testy i typowanie przeszły. Przed integracją wykonać kontrolę końcową i poprawić format notatki decyzji. |
+| R-WEB-UI-FOOD-TO-TAX-SPICHLERZ-Q1 — zamiana żywności na podatek w Spichlerzu | Evaluator PASS-WITH-NOTES, 6/11. Gotowy do Final Control. | [ee1abf75](https://github.com/maciejsieracki/The-Game/commit/ee1abf75): 75/75 i TypeScript. Kontrola końcowa ma domknąć sprawdzenie interakcji i wizualne w Chromium. |
 
 ## Zakończone i potwierdzone zdalnym odczytem
 
@@ -27,7 +29,7 @@ Punkt odniesienia: `origin/main 9c67e2e7`, ROBOCZA FALA 945 (`80d46616`). Ten pl
 
 ## Oczekujące na kolejny start
 
-Cztery aktywne tematy zajmują cztery sloty. Następną pozycją jest przejęcie pierścienia miasta po podboju. Start po zwolnieniu slotu i sprawdzeniu bramek. Pozostałe pozycje uruchamiać według kolejności tabeli.
+Cztery rozpoczęte tematy są rozliczane w pierwszej kolejności. Aktywność subagenta potwierdzać odczytem stanu bieżącej sesji, a zapis wyników odczytem gałęzi na GitHubie. Następną pozycją jest przejęcie pierścienia miasta po podboju. Start po zwolnieniu slotu i sprawdzeniu bramek. Pozostałe pozycje uruchamiać według kolejności tabeli.
 
 | Kolejność | ID | Stan | Zakres i warunek startu |
 |---:|---|---|---|
