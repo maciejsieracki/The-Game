@@ -107,3 +107,13 @@ Nie uruchamiac nowych etapow do dyspozycji wznowienia. Biezace stany i dokladne 
 ## Synchronizacja pracy dwóch agentów
 
 Obaj agenci stosują [reguły Git](REGULY-GIT-DWA-AGENTY.md) przed edycją, przed zapisem na GitHubie i po nim.
+
+## Wznowienie tematów dróg, ulepszeń i gospodarki AI
+
+Właściciel tych tematów: koordynator dróg, ulepszeń i gospodarki AI. Baza odczytana przed uruchomieniem: main b6e86da1. Zapisy i wojsko obsługuje drugi koordynator. Limit czterech aktywnych tematów jest wspólny.
+
+- Ręczne drogi do obcego miasta: Operator jest w toku. Weryfikuje dodatnią pulę Pracy i brak wydatku. Nie uruchamiać ponownie bez sprawdzenia jego wyniku.
+- Komunikat podglądu: dowód Operatora 18ab0b7ea na R-WEB-MANUAL-ROAD-DRAG-TOOLTIP-Q1-op-r2, zdalnie odczytany. Test mutacji przeszedł, próba live dwóch miast pozostaje otwarta. Uruchomiono niezależnego Evaluatora.
+- Obóz łowiecki: dispatch 592c9732. Wznowiono Operatora na osobnej gałęzi codex/hunting-camp-cost-manual-forest. Oczekuje na commit i dowody.
+- Wzrost Egiptu: zapisano i odczytano 7982c886 i rodzica 83e1c47d na codex/egypt-early-population-audit. Próba FALI 947 objęła 25 tur, porównanie jest obserwacyjne. FALA 948 zatrzymała się przed rozgrywką. Uruchomiono niezależnego Evaluatora.
+- Audyt wszystkich AI: dispatch gotowy. Uruchomić Operatora po zwolnieniu slotu i sprawdzeniu aktywnych tematów obu koordynatorów. Wykorzystać dowody Egiptu zgodnie z ich zakresem.
