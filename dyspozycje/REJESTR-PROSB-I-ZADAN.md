@@ -10269,3 +10269,7 @@ W dowodzie FALI 947 [996d1cfc](https://github.com/maciejsieracki/The-Game/commit
 ## 2026-12-01 — R-WEB-STONE-ERA-WAR-TURN-60-Q1 — najwcześniejsza tura wojny epoki Kamienia
 
 [related_to R-WEB-ERA-WAR-40-TURNS-NONOVERLAP-Q1] Decyzja właściciela: przesunąć najwcześniejszą turę rozpoczęcia wymuszonej wojny epoki Kamienia na 60. Obecny próg Kamienia wynosi 40 i silnik sprawdza `currentTurn >= próg`. Zachować tę konwencję, pozostałe warunki kwalifikacji, aktualne progi Brązu i Żelaza (po 0), naturalne wojny i obsługę już rozpoczętych wojen w starszych zapisach. Sprawdzić t59/t60 i kolejne tury, brak retroaktywnego wycofania po wczytaniu i zgodność opisów/UI. Status 3/11, zakres zarejestrowany. Baza odczytana: `b6e86da1d` (FALA 948).
+
+## 2026-12-01 — R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1
+
+[related_to R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1] Właściciel zgłasza miasta AI 9–10 wobec własnych 1–3 mimo maksymalnych ustawień wzrostu i wyżywienia, dużą liczbę ulepszeń AI i irygacje przed odkryciem technologii przez gracza. Potrzebny pomiar rozgrywki porównujący rzeczywisty wzrost, bilans Pracy i pochodzenie irygacji. [Dispatch](autobot/runs/R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1/00-dispatch.md)
