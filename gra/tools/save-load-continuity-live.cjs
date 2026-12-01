@@ -18,6 +18,7 @@
  *   B (swieza gra + wczytanie migawki z --state dla JEDNEGO punktu zapisu, K tur, porownanie z A):
  *     node tools/save-load-continuity-live.cjs --mode B --dist <abs> --cfg max --seed 4242 --saves 3 --k 6 --state <abs.json> --out <abs.json>
  *   [--restore pause|plain] [--expect equal|diff]   (--expect diff = tryb mutacji: PASS tylko gdy znaleziono rozjazd)
+ *   [--require-wonder-counter 1] wymaga aktywnego (>0) aiWonderStuckTurnsByOwner przy punkcie zapisu i raportuje rownosc po load.
  *   Tryby A i B sa osobnymi wywolaniami (jedna sesja Chromium na wywolanie; limit czasu narzedzi ~10 min).
  * Konfiguracje (--cfg): max (maksimum ustawien: Trudny, dyplomacja trudna, Wysoki x4, kultura trudny/AI trudny), default
  * (kultura domyslna), aionly (tylko kultura AI trudny), bunt (max + bunt stolicy AI w 1. turze po zapisie, jak savedigest-run).
@@ -42,6 +43,7 @@ const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium';
 const BUNT = CFG === 'bunt';
 const PAUSE_SLOT = 'civtest-savefix-pause-load'; // slot, przez ktory produkcyjne loadGameFromSlot(slot, true) czyta zapis
 const LEGACY = arg('legacy', '0') === '1'; // zapis legacy: migawka BEZ mapSnapshot (zgodnosc wsteczna)
+const REQUIRE_WONDER_COUNTER = arg('require-wonder-counter', '0') === '1';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), CFG, SEED, ...a);
 const { closeCivWelcome, prepareEndTurnGate } = require('./_live-ready.cjs');
@@ -141,6 +143,19 @@ function rawDiffSummary(a, b) {
   return { count: all.length, fields, effPPdiffs: effDiff };
 }
 
+// SAVESTATEFIX: stan licznika musi byc widoczny w snapshotcie. Zapisujemy tylko dodatnie wpisy
+// do werdyktu aktywnego licznika, ale rownosc load sprawdzamy dla calej mapy (takze wpisow 0).
+function wonderCounters(snapshotJson) {
+  try {
+    const raw = JSON.parse(snapshotJson)?.meta?.aiWonderStuckTurnsByOwner;
+    if (!Array.isArray(raw)) return null;
+    return raw.filter(e => Array.isArray(e) && e.length >= 2)
+      .map(([owner, turns]) => [Number(owner), Number(turns)])
+      .sort((a, b) => a[0] - b[0]);
+  } catch (_) { return null; }
+}
+const hasActiveWonderCounter = (entries) => Array.isArray(entries) && entries.some(([, turns]) => turns > 0);
+
 // --- sesja przegladarki ----------------------------------------------------------------------------------------
 async function openSession(chromium, res) {
   const browser = await chromium.launch({
@@ -227,7 +242,10 @@ async function main() {
       for (const sv of SAVES) {
         while ((await A.turnNow()) < sv) { const q0 = Date.now(); const q = await A.endTurn(); log('A (dojscie) tura ' + q + ' ' + (Date.now() - q0) + 'ms'); }
         const snap = await A.page.evaluate(() => window.__detHarness.snapshotJson());
-        const ref = { save: sv, snap, dumps: [], turns: [], bunt: null, snapBytes: snap.length, aiCsAtSave: await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; }) };
+        const wonderAtSave = wonderCounters(snap);
+        const ref = { save: sv, snap, dumps: [], turns: [], bunt: null, snapBytes: snap.length, wonderAtSave,
+          wonderActiveAtSave: hasActiveWonderCounter(wonderAtSave),
+          aiCsAtSave: await A.page.evaluate(() => { const c = window.__turnSlowdownTestDebug.collections(); return { fail: c.aiCsFailCount, trybut: c.aiCsTrybutSince, wasal: c.aiCsWasalSince }; }) };
         for (let i = 0; i < K; i++) {
           if (BUNT && i === 0) ref.bunt = await A.forceBunt();
           const tt0 = Date.now(); const t = await A.endTurn(); const tt1 = Date.now();
@@ -236,11 +254,15 @@ async function main() {
           fs.writeFileSync(STATE, JSON.stringify({ cfg: CFG, seed: SEED, k: K, refs: refs.concat([ref]) }));
         }
         refs.push(ref);
-        log('A zapis po t' + sv + ' snapBytes=' + snap.length + ' zrzuty t' + ref.turns.join(','));
+        log('A zapis po t' + sv + ' snapBytes=' + snap.length + ' wonder=' + JSON.stringify(wonderAtSave) + ' zrzuty t' + ref.turns.join(','));
       }
     } finally { await A.browser.close(); }
     fs.writeFileSync(STATE, JSON.stringify({ cfg: CFG, seed: SEED, k: K, refs }));
+    res.wonderRequirementMet = refs.some(r => r.wonderActiveAtSave);
+    res.wonderRequirement = REQUIRE_WONDER_COUNTER;
+    res.verdict = REQUIRE_WONDER_COUNTER && !res.wonderRequirementMet ? 'FAIL' : 'PASS';
     res.done = true; flush();
+    if (res.verdict === 'FAIL') process.exitCode = 1;
     return;
   }
   // --- sesja B: swieza gra + wczytanie migawki; K tur; porownanie per tura z zapisanym przebiegiem A ---
@@ -251,6 +273,8 @@ async function main() {
   let anyDiff = false;
   const B = await openSession(chromium, res);
   const seg = { save: ref.save, restore: RESTORE, rebuild: null, turns: [], legacy: LEGACY };
+  seg.wonderAtSave = ref.wonderAtSave ?? wonderCounters(ref.snap);
+  seg.wonderActiveAtSave = hasActiveWonderCounter(seg.wonderAtSave);
   if (LEGACY) {
     // Zgodnosc wsteczna: zapis bez mapSnapshot musi sie wczytac bez bledu, nie odbudowywac mapy i dac grywalny stan (rownosci z A NIE oczekujemy).
     try {
@@ -276,6 +300,10 @@ async function main() {
       seg.rebuild = rp.rebuildByMode; seg.mapDiffers = rp.mapDiffers;
     }
     await wait(300);
+    const loadedSnapshot = await B.page.evaluate(() => window.__detHarness.snapshotJson());
+    seg.wonderAfterLoad = wonderCounters(loadedSnapshot);
+    seg.wonderRestored = JSON.stringify(seg.wonderAfterLoad) === JSON.stringify(seg.wonderAtSave);
+    log('wonder counter at save=' + JSON.stringify(seg.wonderAtSave) + ' after load=' + JSON.stringify(seg.wonderAfterLoad) + ' restored=' + seg.wonderRestored);
     const collectRender = async (label) => {
       const info = await B.page.evaluate(() => {
         const snap = JSON.parse(window.__detHarness.snapshotJson());
@@ -312,11 +340,14 @@ async function main() {
   } finally { await B.browser.close(); }
   res.segments.push(seg);
   log('B zapis t' + ref.save + ' rebuild=' + seg.rebuild + ' tury: ' + seg.turns.map((x) => (x.equal ? 'OK' : 'ROZJAZD')).join(' '));
-  res.anyDiff = anyDiff;
-  res.verdict = (EXPECT === 'equal' ? !anyDiff : anyDiff) ? 'PASS' : 'FAIL';
+  const wonderDiff = !seg.wonderRestored || (REQUIRE_WONDER_COUNTER && !seg.wonderActiveAtSave);
+  res.anyDiff = anyDiff || wonderDiff;
+  res.wonderRequirement = REQUIRE_WONDER_COUNTER;
+  res.wonderRequirementMet = seg.wonderActiveAtSave;
+  res.verdict = (EXPECT === 'equal' ? !res.anyDiff : res.anyDiff) ? 'PASS' : 'FAIL';
   res.done = true;
   flush();
-  log('VERDICT ' + res.verdict + ' (expect=' + EXPECT + ', anyDiff=' + anyDiff + ', pageErrors=' + res.pageErrors.length + ')');
+  log('VERDICT ' + res.verdict + ' (expect=' + EXPECT + ', anyDiff=' + res.anyDiff + ', wonderRequirementMet=' + res.wonderRequirementMet + ', pageErrors=' + res.pageErrors.length + ')');
   process.exitCode = res.verdict === 'PASS' ? 0 : 1;
 }
 

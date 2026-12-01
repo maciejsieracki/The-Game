@@ -1,0 +1,217 @@
+{
+  "topic": "R-WEB-SAVE-STATE-FIX-Q1 follow-up",
+  "measuredAt": "2026-12-01T21:52:26.883Z",
+  "refs": {
+    "currentMain": "b6e86da1de42c81195bbaddede6d403653ea1f42",
+    "savestatefixCandidate": "c6e5ea55fae7461162705263755486abc3535c65",
+    "releaseSourceSnapshot": "8dffb5d799227a2f16d497d3700244a198837556",
+    "candidateAncestorOfReleaseSnapshot": true
+  },
+  "bundle": {
+    "file": "Gra-ROBOCZA.html",
+    "sha256": "2902f1734c142dc4c952a1111368fd54bdb8e98d0e166b0f23a7d9f6486aeb1c",
+    "md5": "852047669174ecf61f48cd9a8d7b60db",
+    "bytes": 15058970,
+    "matchesFala948Manifest": true
+  },
+  "wonderCounterContinuity": {
+    "config": {
+      "difficulty": "Trudny",
+      "rivals": 9,
+      "civTypes": 14,
+      "seed": 4242,
+      "saveTurn": 3,
+      "turnsAfterLoad": 6
+    },
+    "requireActiveCounter": true,
+    "counterAtSave": [
+      [
+        1,
+        2
+      ],
+      [
+        11,
+        2
+      ],
+      [
+        21,
+        2
+      ],
+      [
+        31,
+        2
+      ],
+      [
+        41,
+        2
+      ],
+      [
+        51,
+        2
+      ],
+      [
+        61,
+        2
+      ],
+      [
+        71,
+        2
+      ],
+      [
+        81,
+        2
+      ],
+      [
+        91,
+        2
+      ],
+      [
+        101,
+        2
+      ],
+      [
+        111,
+        2
+      ],
+      [
+        121,
+        0
+      ]
+    ],
+    "active": true,
+    "A": {
+      "verdict": "PASS",
+      "turns": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "B": {
+      "verdict": "PASS",
+      "restore": "pause",
+      "wonderAfterLoad": [
+        [
+          1,
+          2
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          21,
+          2
+        ],
+        [
+          31,
+          2
+        ],
+        [
+          41,
+          2
+        ],
+        [
+          51,
+          2
+        ],
+        [
+          61,
+          2
+        ],
+        [
+          71,
+          2
+        ],
+        [
+          81,
+          2
+        ],
+        [
+          91,
+          2
+        ],
+        [
+          101,
+          2
+        ],
+        [
+          111,
+          2
+        ],
+        [
+          121,
+          0
+        ]
+      ],
+      "wonderRestoredExactly": true,
+      "perTurnEqual": [
+        {
+          "turn": 4,
+          "equal": true,
+          "diffs": 0
+        },
+        {
+          "turn": 5,
+          "equal": true,
+          "diffs": 0
+        },
+        {
+          "turn": 6,
+          "equal": true,
+          "diffs": 0
+        },
+        {
+          "turn": 7,
+          "equal": true,
+          "diffs": 0
+        },
+        {
+          "turn": 8,
+          "equal": true,
+          "diffs": 0
+        },
+        {
+          "turn": 9,
+          "equal": true,
+          "diffs": 0
+        }
+      ],
+      "pageErrors": 0
+    }
+  },
+  "postBattleResumeSaveWindow": {
+    "setup": {
+      "turn": 1,
+      "canEndBefore": true,
+      "humanCities": 1
+    },
+    "forcedPendingResumeState": {
+      "canEnd": false,
+      "battleSceneVisible": false
+    },
+    "productionSaveAccepted": true,
+    "productionLoadReturned": true,
+    "afterProductionLoad": {
+      "canEnd": true,
+      "turn": 1
+    },
+    "pageErrors": 0,
+    "limitation": "Forced aiTurnAwaitingBattle+battleUiResolving state; no real battle scene or non-null aiCmdResume callback was created. Natural post-battle timing remains unmeasured."
+  },
+  "checks": {
+    "node --check gra/tools/save-load-continuity-live.cjs": "PASS",
+    "node gra/tools/save-load-ai-state-fields-test.cjs": "29 PASS / 0 FAIL",
+    "node --check gra/tools/save-state-battle-resume-window-live-test.cjs": "PASS",
+    "save-load-continuity-live A": "PASS",
+    "save-load-continuity-live B": "PASS",
+    "save-state-battle-resume-window-live-test": "PASS"
+  },
+  "notRun": [
+    "Full battle scene -> post-battle handoff -> AI resume callback (fixture only forces pending flags).",
+    "A source rebuild: used only the established ROBOCZA FALA 948 single-file bundle; no npm install/build."
+  ]
+}
