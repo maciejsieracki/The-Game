@@ -231,7 +231,7 @@ if (!CHILD) {
   runMutant('kurs z fallbackiem zawsze 0', "return typeof rate === 'number' && Number.isFinite(rate) && rate >= 0 ? rate : 1;",
     "return typeof rate === 'number' && Number.isFinite(rate) && rate >= 0 ? rate : 0;");
 
-  // --- (I) sondy zrodlowe: wiring w main.ts i panel obok Pracy -------------------------------------
+  // --- (I) sondy zrodlowe: wiring w main.ts i placement in Spichlerz -------------------------------------
   const main = fs.readFileSync(path.join(SRC, 'main.ts'), 'utf8');
   const start = main.indexOf('onConvertOwnerFoodToTax: (ownerId, requested) =>');
   const end = main.indexOf('getOwnerDefaultPodzialPracy:', start);
@@ -245,11 +245,29 @@ if (!CHILD) {
   ok(/resolveFoodTaxRate\(\s*\(data\.econParams[^)]*\)\.budynki,\s*_menuDifficulty\)/.test(main),
     'kurs Zywnosci czytany z econ-params przez resolveFoodTaxRate per trudnosc');
   const panel = fs.readFileSync(path.join(SRC, 'ui', 'empireDetailPanel.ts'), 'utf8');
-  const workIdx = panel.indexOf('data-work-tax-convert');
-  const foodIdx = panel.indexOf('data-food-tax-convert');
-  ok(workIdx > 0 && foodIdx > workIdx, 'panel: blok Zywnosci umieszczony ZA blokiem Pracy (obok)');
+  const workFnIdx = panel.indexOf('function renderPracaSection(');
+  const foodFnIdx = panel.indexOf('function renderFoodTaxConvertSection(');
+  const spichlerzFnIdx = panel.indexOf('function renderSpichlerzCentralnySection(');
+  const spichlerzFnEnd = panel.indexOf('\nfunction ', spichlerzFnIdx + 1);
+  const workSection = workFnIdx >= 0 && foodFnIdx > workFnIdx ? panel.slice(workFnIdx, foodFnIdx) : '';
+  const spichlerzSection = spichlerzFnIdx >= 0 && spichlerzFnEnd > spichlerzFnIdx
+    ? panel.slice(spichlerzFnIdx, spichlerzFnEnd) : '';
+  ok(workSection.includes('data-work-tax-convert') && !workSection.includes('data-food-tax-convert'),
+    'panel: Praca zawiera konwersję Pracy, bez formularza Żywności');
+  ok(foodFnIdx > workFnIdx && spichlerzFnIdx > foodFnIdx && spichlerzSection.includes('renderFoodTaxConvertSection()'),
+    'panel: formularz Żywności jest renderowany wyłącznie w sekcji Spichlerz');
   ok(/liveFoodMax\(\)/.test(panel) && !/max="\$\{foodMax/.test(panel),
     'panel: limit ilosci liczony na zywo (brak zamrozonego max w HTML)');
+  const foodRenderer = foodFnIdx >= 0 && spichlerzFnIdx > foodFnIdx ? panel.slice(foodFnIdx, spichlerzFnIdx) : '';
+  ok(/data-food-tax-stock/.test(foodRenderer) && /data-food-tax-preview/.test(foodRenderer)
+      && /onConvertOwnerFoodToTax\?\.\(ownerId, amount\)/.test(foodRenderer),
+    'panel: formularz Spichlerza zachowuje zapas, podgląd i submit dla aktywnego właściciela');
+  ok(/addEventListener\('input'/.test(foodRenderer) && /addEventListener\('change'/.test(foodRenderer)
+      && /addEventListener\('click'/.test(foodRenderer),
+    'panel: standardowe wpisanie, podgląd efektu i zatwierdzenie zachowane');
+  ok(/const left = liveFoodMax\(\)/.test(foodRenderer) && /input\.max = String\(left\)/.test(foodRenderer)
+      && /foodPreviewText\(0, false\)/.test(foodRenderer),
+    'panel: po konwersji odświeża zapas, limit oraz wyzerowany podgląd');
   const params = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'econ-params.json'), 'utf8'));
   const k = params.budynki && params.budynki.targowisko_zywnosc_na_podatek_kurs;
   // Decyzja wlasciciela 2026-11-19 (A): kurs Zywnosc -> Podatek = 0,2 we wszystkich trudnosciach.
