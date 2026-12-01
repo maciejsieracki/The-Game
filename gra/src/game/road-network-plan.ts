@@ -38,6 +38,57 @@ export interface RoadNetworkPlan {
   disconnected: number;
 }
 
+/**
+ * Deterministic road path for one explicit pair of cities (manual drag tool).
+ * Returns endpoints and the intervening non-city road hexes in construction order.
+ * Existing city/network planning remains unchanged; callers provide ownership/build
+ * constraints through `isTraversable` and still validate each build request normally.
+ */
+export function planManualRoadRoute(
+  from: RoadPlanCity,
+  to: RoadPlanCity,
+  map: GameMap,
+  opts: RoadNetworkPlanOpts = {},
+): Array<{ q: number; r: number }> | null {
+  if (from.id === to.id || (from.q === to.q && from.r === to.r)) return null;
+  const plan = planRoadNetwork([from, to], map, opts);
+  if (plan.disconnected > 0) return null;
+
+  const routeKeys = new Set(plan.hexes);
+  const fromKey = kOf(from.q, from.r);
+  const toKey = kOf(to.q, to.r);
+  const allowed = new Set<string>([fromKey, toKey, ...routeKeys]);
+  const parent = new Map<string, string>();
+  const queue = [fromKey];
+  const seen = new Set(queue);
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]] as const;
+
+  for (let i = 0; i < queue.length && !seen.has(toKey); i++) {
+    const key = queue[i]!;
+    const [q = 0, r = 0] = key.split(',').map(Number);
+    for (const [dq, dr] of dirs) {
+      const next = kOf(q + dq, r + dr);
+      if (!allowed.has(next) || seen.has(next)) continue;
+      seen.add(next);
+      parent.set(next, key);
+      queue.push(next);
+    }
+  }
+  if (!seen.has(toKey)) return null;
+
+  const reversed: string[] = [toKey];
+  for (let key = toKey; key !== fromKey;) {
+    const prev = parent.get(key);
+    if (prev === undefined) return null;
+    key = prev;
+    reversed.push(key);
+  }
+  return reversed.reverse().map(key => {
+    const [q = 0, r = 0] = key.split(',').map(Number);
+    return { q, r };
+  });
+}
+
 const DIRS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
 const LAND = new Set<string>([
   TerenBazowy.Laka, TerenBazowy.Rownina, TerenBazowy.Wzgorza, TerenBazowy.Gory, TerenBazowy.Pustynia,
