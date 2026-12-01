@@ -12,7 +12,7 @@ WERYFIKACJA:
 - Test zawiera asercje lokalizacji formularzy i zachowania powyższych elementów; sprawdza także mutacje bramki, limitu, kursu, zapisu zapasu i kolejki podatku.
 
 TESTY:
-- Kandidatowy `gra/tools/food-to-tax-conversion-test.cjs`, z plikiem UI pobranym dokładnie z commitu kandydata i zależnościami zgodnymi z bazą: **75 PASS / 0 FAIL**.
+- Kandydacki `gra/tools/food-to-tax-conversion-test.cjs`, z plikiem UI pobranym dokładnie z commitu kandydata i zależnościami zgodnymi z bazą: **75 PASS / 0 FAIL**.
 - `node node_modules/typescript/bin/tsc --noEmit` z kandydatowym `empireDetailPanel.ts` w lekkim scratch tree i kompletnym źródłem projektu podlinkowanym z checkoutu: **exit 0**.
 - Operator zapisał `git diff --check: PASS`; nie stwierdziłem problemu w przeglądanym patchu.
 
