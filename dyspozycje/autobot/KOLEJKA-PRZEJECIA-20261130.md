@@ -159,3 +159,11 @@ Operator zakończony. Kandydat 12c5a0ee na codex/population-growth-pace-v85 potw
 - Obóz: Final Control PASS-WITH-NOTES, opisy plonów wymagają uzgodnienia z modelem. Kolejny etap Operatora po zwolnieniu slotu.
 - Wzrost Egiptu: zamknięta ograniczona obserwacja FALI 947. Audyt wszystkich AI: raport a959b3f2, blokada ustalenia przyczyny bez właściwego zapisu lub dopasowanego pomiaru.
 - Okno eliminacji: zarejestrowane w 36e579d2, przyjęcie przez koordynatora wojska i zapisów.
+
+## Odczyt kontroli końcowych
+
+- Tempo wzrostu: 8/11 PASS, raport d77325cc. Kandydat d71f4cd5.
+- Komunikat podglądu: 8/11 PASS-WITH-NOTES, kandydat 38b075c31. Krawędź ruchu 2 px pozostaje w raporcie.
+- Obóz łowiecki: 8/11 PASS po korekcie a4004e7d. Trzy zestawy testów 103/103, 144/144 i 33/33.
+- Droga do obcego miasta: 11/11 dla obserwacji wydanej funkcji. 120 Pracy przed i po, bez budowy; dokładna przesłanka odmowy poza zakresem. Raport odczytany na GitHubie wraz z tym wpisem.
+- Trzy zmiany kodu kwalifikują się do etapu 9 po weryfikacji wspólnej bazy i integracji. Publikacja ROBOCZEJ i readback pozostają odrębnymi bramkami.
