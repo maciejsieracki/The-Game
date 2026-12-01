@@ -1,0 +1,19 @@
+{
+  "checkout": "9b1d15444b0a08234eacdf72dfbc4eab0abd854f",
+  "sourcePin": "9b1d15444b0a08234eacdf72dfbc4eab0abd854f",
+  "fixture": "equal city inputs; Egypt AI vs Roman human; same era and game difficulty",
+  "checks": 45,
+  "comparisons": 9,
+  "results": [
+    { "era": "Stone", "difficulty": "easy", "egyptAi": 12.5, "romeHuman": 13.5, "deltaEgyptMinusPlayer": -1 },
+    { "era": "Stone", "difficulty": "normal", "egyptAi": 12.5, "romeHuman": 12.5, "deltaEgyptMinusPlayer": 0 },
+    { "era": "Stone", "difficulty": "hard", "egyptAi": 12.5, "romeHuman": 11.5, "deltaEgyptMinusPlayer": 1 },
+    { "era": "Bronze", "difficulty": "easy", "egyptAi": 13.5, "romeHuman": 14.5, "deltaEgyptMinusPlayer": -1 },
+    { "era": "Bronze", "difficulty": "normal", "egyptAi": 13.5, "romeHuman": 13.5, "deltaEgyptMinusPlayer": 0 },
+    { "era": "Bronze", "difficulty": "hard", "egyptAi": 13.5, "romeHuman": 12.5, "deltaEgyptMinusPlayer": 1 },
+    { "era": "Iron", "difficulty": "easy", "egyptAi": 14.5, "romeHuman": 15.5, "deltaEgyptMinusPlayer": -1 },
+    { "era": "Iron", "difficulty": "normal", "egyptAi": 14.5, "romeHuman": 14.5, "deltaEgyptMinusPlayer": 0 },
+    { "era": "Iron", "difficulty": "hard", "egyptAi": 14.5, "romeHuman": 13.5, "deltaEgyptMinusPlayer": 1 }
+  ],
+  "cultureReligionSetting": "not an input to computeGrowthPercentV85; any effect must be visible through actual city inputs such as happiness/order or food"
+}

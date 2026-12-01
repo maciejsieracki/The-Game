@@ -48,13 +48,25 @@ try {
       maSpichlerzPop: false, maSpichlerzIIPop: false },
     civKey, ownerEra: 1, isHumanOwner: false, difficulty: 'normal', rationParams });
   const controlled = [];
+  const humanVsEgypt = [];
   for (let era = 1; era <= 3; era++) {
     const egypt = M.computeGrowthPercentV85({ ...input('egipt'), ownerEra: era });
     const greece = M.computeGrowthPercentV85({ ...input('grecy'), ownerEra: era });
     assert.equal(egypt.total - greece.total, 1, `Egypt vs Greece era ${era}: +1 p.p.`);
     controlled.push({ era, egypt: egypt.total, greece: greece.total, delta: egypt.total - greece.total });
+
+    for (const difficulty of ['easy', 'normal', 'hard']) {
+      const egyptAi = M.computeGrowthPercentV85({ ...input('egipt'), ownerEra: era,
+        isHumanOwner: false, difficulty });
+      const romeHuman = M.computeGrowthPercentV85({ ...input('rzymianie'), ownerEra: era,
+        isHumanOwner: true, difficulty });
+      const delta = egyptAi.total - romeHuman.total;
+      const expected = difficulty === 'easy' ? -1 : difficulty === 'normal' ? 0 : 1;
+      assert.equal(delta, expected, `Egypt AI vs Roman human era ${era}, difficulty ${difficulty}`);
+      humanVsEgypt.push({ era, difficulty, egyptAi: egyptAi.total, romeHuman: romeHuman.total, delta });
+    }
   }
-  console.log(JSON.stringify({ checkout: actualCommit, sourcePin: expectedCommit, checks, controlled }, null, 2));
+  console.log(JSON.stringify({ checkout: actualCommit, sourcePin: expectedCommit, checks, controlled, humanVsEgypt }, null, 2));
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }
