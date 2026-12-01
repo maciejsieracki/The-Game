@@ -1,0 +1,5 @@
+# Tempo wzrostu ludności w aktywnym rozliczeniu V85
+
+Baza: b6e86da1de42c81195bbaddede6d403653ea1f42. Właściciel: koordynator gospodarki AI. Gałąź: codex/population-growth-pace-v85.
+
+Decyzja właściciela: Wolny ×0,50, Normalny ×1,00 i Wysoki ×1,50 dla gracza oraz AI na każdym poziomie trudności. Normalny zachowuje obecny wynik. Skalować dodatni przyrost po dotychczasowych modyfikatorach, przed zapisem ułamka. Zachować głód, limity, zasady Spichlerza i premie trudności oraz cywilizacji. W kreatorze opisać faktyczne działanie, a w panelu miasta pokazać wynik i wpływ tempa. Starsze zapisy zachowują dotychczasowe tempo, nowe zapisują aktywną opcję i stosują ją po wczytaniu. Zakres: kod webowego kreatora, aktywnego wzrostu, UI oraz kompatybilnego zapisu i testy. Operator ustala listę plików przed edycją. Sprawdzić trzy tryby, każdy poziom trudności, gracza i AI, nakarmienie i głód, limit oraz zapis/wczytanie starej i nowej gry. Role Operator, Evaluator, Final Control: gpt-6-luna / high. Raport i natychmiastowy meldunek koordynatorowi po każdym etapie.
