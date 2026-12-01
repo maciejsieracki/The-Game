@@ -135,3 +135,9 @@ Właściciel tych tematów: koordynator dróg, ulepszeń i gospodarki AI. Baza o
 Każdy dispatch wymaga zapisanego raportu i natychmiastowej wiadomości do koordynatora przez collaboration.send_message z werdyktem, SHA lub informacją o braku commita, ścieżką raportu, wynikami testów i blokadami. Koordynator odbiera wynik w aktywnej sesji, odczytuje i zabezpiecza dowody oraz po weryfikacji zleca następną kwalifikowaną rolę. Dotyczy także FAIL, BLOCK i TIMEOUT. Godzinny heartbeat wznawia kolejkę po przerwie.
 
 Wzrost Egiptu: Final Control ograniczonej obserwacji FALA 947 zapisany i odczytany w 3685e118. FALA 948 pozostaje zablokowana dla tej próby, a przyczyna przewagi otwarta. Zwolniony slot zajął Operator audytu wszystkich AI. Obóz łowiecki: obrona a66feded7 zapisana i odczytana, trwa Final Control. Ręczna droga do obcego miasta i komunikat podglądu: Operatorzy uzupełniają dowody po uwagach Evaluatorów.
+
+## R-WEB-POPULATION-GROWTH-PACE-V85-Q1 — tempo wzrostu ludności
+
+Właściciel zatwierdził wdrożenie Wolny 50%, Normalny 100%, Wysoki 150% w aktywnym rozliczeniu V85. Właściciel zadania: koordynator gospodarki AI. Baza b6e86da1, gałąź codex/population-growth-pace-v85. Operator uruchomiony po odczycie dispatchu 0fe76567. Dotyczy wszystkich poziomów trudności oraz gracza i AI. Starsze zapisy zachowują 100%.
+
+Osobny audyt wszystkich AI: raport Operatora a959b3f2 odczytany na codex/ai-development-growth-irrigation-audit-q1. Atrybucja przyczyny zablokowana do pomiaru na odpowiednim stanie gry.
