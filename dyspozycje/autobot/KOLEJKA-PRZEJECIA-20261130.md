@@ -117,3 +117,10 @@ Właściciel tych tematów: koordynator dróg, ulepszeń i gospodarki AI. Baza o
 - Obóz łowiecki: dispatch 592c9732. Wznowiono Operatora na osobnej gałęzi codex/hunting-camp-cost-manual-forest. Oczekuje na commit i dowody.
 - Wzrost Egiptu: zapisano i odczytano 7982c886 i rodzica 83e1c47d na codex/egypt-early-population-audit. Próba FALI 947 objęła 25 tur, porównanie jest obserwacyjne. FALA 948 zatrzymała się przed rozgrywką. Uruchomiono niezależnego Evaluatora.
 - Audyt wszystkich AI: dispatch gotowy. Uruchomić Operatora po zwolnieniu slotu i sprawdzeniu aktywnych tematów obu koordynatorów. Wykorzystać dowody Egiptu zgodnie z ich zakresem.
+
+## Odczyt wyników Operatora i Evaluatorów
+
+- Ręczna droga do obcego miasta: Operator zakończył próbę przy 120 Pracy i cenie 30. Zapisano raport i zrzuty. Następny etap: niezależny Evaluator uzupełniającej próby.
+- Komunikat podglądu: Evaluator R2 FAIL z powodu dowodów live i powiązania dispatchu. Następny etap: Operator rundy 2 odpowiada na zarzuty i uzupełnia dowody.
+- Wzrost Egiptu: zapisano ocenę obserwacji FALI 947. Następny etap: niezależna kontrola zakresu dowodu po rozpatrzeniu uwag Evaluatora. FALA 948 i przyczyna przewagi AI pozostają otwarte.
+- Obóz łowiecki: Operator w toku, weryfikuje także opisy w CivPedii.
