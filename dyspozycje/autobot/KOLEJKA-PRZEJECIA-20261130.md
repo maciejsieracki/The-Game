@@ -167,3 +167,9 @@ Operator zakończony. Kandydat 12c5a0ee na codex/population-growth-pace-v85 potw
 - Obóz łowiecki: 8/11 PASS po korekcie a4004e7d. Trzy zestawy testów 103/103, 144/144 i 33/33.
 - Droga do obcego miasta: 11/11 dla obserwacji wydanej funkcji. 120 Pracy przed i po, bez budowy; dokładna przesłanka odmowy poza zakresem. Raport odczytany na GitHubie wraz z tym wpisem.
 - Trzy zmiany kodu kwalifikują się do etapu 9 po weryfikacji wspólnej bazy i integracji. Publikacja ROBOCZEJ i readback pozostają odrębnymi bramkami.
+
+## ROBOCZA FALA 949 — 11/11
+
+Tempo wzrostu 50/100/150%, komunikat podglądu drogi i obóz łowiecki zamknięte. Integracja main b3b4ce20 i raport cca3ad91. Publikacja ROBOCZEJ a0639978. Zdalny GitHub Raw potwierdził SHA-256 HTML 52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1, START 7c68b86366a7bfd0148ece3d50d191da005837a358f4a5ca6d520dce6a2e440b i manifestu 345cb87ab4dd32a98c7bfbb95c48c45e2e6f035785a8ce7102cb255e32751522. MD5 gry 88e358be6828f4a9c99d93795cbeb3c0. Trzy audio identyczne z FALĄ 948. Uwagi: separator panelu ma tę samą pojedynczą porażkę na bazie; podgląd drogi ma odnotowaną krawędź ruchu 2 px; odziedziczone linki do osobnych paczek playtest nie były częścią wydania.
+
+Cel AutoBot pozostaje aktywny. Audyt przyczyny przewagi AI pozostaje zablokowany bez zapisu lub dopasowanego pomiaru. Przewijanie okna eliminacji nadal jest przydzielone do przyjęcia przez koordynatora wojska i zapisów.

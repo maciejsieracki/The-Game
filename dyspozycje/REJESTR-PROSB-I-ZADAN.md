@@ -9,3 +9,9 @@ Właściciel zatwierdził wdrożenie Wolny 50%, Normalny 100%, Wysoki 150% w akt
 ## R-WEB-ELIMINATION-SPECTACLE-VIEWPORT-SCROLL-Q1 — przewijanie okna eliminacji
 
 Okno po eliminacji Miletu wychodzi poza dolną krawędź i blokuje akcje. Ograniczyć wysokość, przewijać treść wewnątrz i zachować dostęp do zamknięcia. Dispatch zapisany. Oczekuje na przyjęcie przez koordynatora wojska i zapisów po sprawdzeniu wspólnego limitu.
+
+## ROBOCZA FALA 949 — 11/11
+
+Tempo wzrostu 50/100/150%, komunikat podglądu drogi i obóz łowiecki zamknięte. Integracja main b3b4ce20 i raport cca3ad91. Publikacja ROBOCZEJ a0639978. Zdalny GitHub Raw potwierdził SHA-256 HTML 52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1, START 7c68b86366a7bfd0148ece3d50d191da005837a358f4a5ca6d520dce6a2e440b i manifestu 345cb87ab4dd32a98c7bfbb95c48c45e2e6f035785a8ce7102cb255e32751522. MD5 gry 88e358be6828f4a9c99d93795cbeb3c0. Trzy audio identyczne z FALĄ 948. Uwagi: separator panelu ma tę samą pojedynczą porażkę na bazie; podgląd drogi ma odnotowaną krawędź ruchu 2 px; odziedziczone linki do osobnych paczek playtest nie były częścią wydania.
+
+Cel AutoBot pozostaje aktywny. Audyt przyczyny przewagi AI pozostaje zablokowany bez zapisu lub dopasowanego pomiaru. Przewijanie okna eliminacji nadal jest przydzielone do przyjęcia przez koordynatora wojska i zapisów.
