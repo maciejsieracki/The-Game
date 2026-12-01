@@ -288,6 +288,7 @@ import {
   type UlepszeniaEmpirePolicy,
   type EffectiveUlepszeniaSettings,
 } from './game/cities';
+import { applyCityCaptureTerritory as applyCityCaptureTerritoryState, snapshotCityCaptureTerritory as planCityCaptureTerritorySnapshot } from './game/city-capture-territory';
 import {
   type FortNode,
   nextFortSeq,
@@ -6050,7 +6051,26 @@ async function boot(): Promise<void> {
     function cityNodesForOwner(ownerId: number): CityNode[] {
       return cities
         .filter(c => c.ownerId === ownerId)
-        .map(c => ({ q: c.q, r: c.r, pop: c.population, level: 1 }));
+        .map(c => ({ q: c.q, r: c.r, pop: c.population, level: 1, captureTerritoryRadius: c.captureTerritoryRadius }));
+    }
+
+    /** Resolve the captured city's actual pre-capture territory, including overlap and fort shields. */
+    function snapshotCityCaptureTerritory(city: City) {
+      const radius = cityTerritoryRadius({
+        q: city.q, r: city.r, pop: city.population, level: 1,
+        captureTerritoryRadius: city.captureTerritoryRadius,
+      });
+      return planCityCaptureTerritorySnapshot(city, hexKeysWithinRadius(city.q, city.r, radius, map), buildAllTerritoryNodes());
+    }
+
+    /** Keep the pre-loss city ring under the new owner and transfer its own improvements. */
+    function applyCapturedCityTerritory(
+      city: City,
+      oldOwner: number,
+      newOwner: number,
+      snapshot: ReturnType<typeof planCityCaptureTerritorySnapshot>,
+    ): void {
+      applyCityCaptureTerritoryState(city, oldOwner, newOwner, snapshot, placedImprovements, improvementOwnerByHex);
     }
 
     function buildAllTerritoryNodes(): TerritoryNode[] {
@@ -6060,6 +6080,8 @@ async function boot(): Promise<void> {
         pop: c.population,
         level: 1,
         ownerId: c.ownerId,
+        cityId: c.id,
+        captureTerritoryRadius: c.captureTerritoryRadius,
       }));
       // R-WEB-OUTPOST-FORT-TERRITORY-Q1 (decyzja wlasciciela 2026-10-31, zastepuje Q2=B
       // z 2026-08-09): posterunek (r=3) i fort (r=5) = TWARDE terytorium jak miasto.
@@ -17660,7 +17682,7 @@ async function boot(): Promise<void> {
     function playerCityNodes(): CityNode[] {
       return cities
         .filter(c => c.ownerId === ME())
-        .map(c => ({ q: c.q, r: c.r, pop: c.population, level: 1 }));
+        .map(c => ({ q: c.q, r: c.r, pop: c.population, level: 1, captureTerritoryRadius: c.captureTerritoryRadius }));
     }
 
     /**
@@ -19228,6 +19250,7 @@ async function boot(): Promise<void> {
           endMapSiege(cityId);
           return;
         }
+        const captureTerritory = snapshotCityCaptureTerritory(city);
         // R-MIASTA-LIMIT-PODBOJ-PROWENIENCJA-CYWILIZACJA-Q1: odczyt PRZED gaszeniem flagi (cities.ts).
         const wasIndependentCityState = wasIndependentCityStateBeforeCapture(city);
         // R-MIASTA-REBELIA-OCHRONA-20-TUR-Q1: odczyt PRZED applyPostCaptureLawOnCapture,
@@ -19248,6 +19271,7 @@ async function boot(): Promise<void> {
         // LOSS-COUNTERS: utrata miasta gracza (poddanie/przejęcie przez kapitulację).
         lossCounters = recordCityLoss(lossCounters, oldOwner, newOwner);
         city.ownerId = newOwner;
+        applyCapturedCityTerritory(city, oldOwner, newOwner, captureTerritory);
         noteCityOwnerChangeForTest(city, oldOwner, newOwner, 'resolveSiegeSurrender'); // PLRREVOLT: instrumentacja
         recordOwnersStockDeltaToPending(ledgerCaptureBefore, o => ownerResourceStockAll(cities, o), `przejecie-miasta|${city.id}`,
           o => (o === newOwner ? { kind: 'przejecie_miasta', label: 'Zdobycie miasta' } : { kind: 'przejecie_miasta', label: 'Oddanie miasta' }));
@@ -41562,7 +41586,7 @@ async function boot(): Promise<void> {
       });
     }
 
-    /** ST-2/ST-3: przejęcie miasta — tylko obrońca na centrum (B); pierścień zostaje. */
+    /** R-WEB-MILITARY-CITY-CAPTURE-RING-Q1: snapshot pierścienia poprzedza stratę ludności. */
     /** `eliminatedCivLabel`/`eliminatedDetails` — patrz komentarz `runCapitalCapturePlunder`:
      * niepuste WYŁĄCZNIE gdy to przejęcie eliminuje ostatnie miasto danej cywilizacji I
      * zdobywcą jest gracz. */
@@ -41579,6 +41603,7 @@ async function boot(): Promise<void> {
       reportRows: CaptureReportRow[];
     } {
       const oldOwner = city.ownerId;
+      const captureTerritory = snapshotCityCaptureTerritory(city);
       noteCityCapture(civChronicleByOwner, oldOwner, atkOwner, turn); // R-WEB-ELIMINATION-SCREEN-SPECTACULAR-Q1
       // R-MIASTA-REBELIA-OCHRONA-20-TUR-Q1: odczyt PRZED applyCityCaptureAfterBattle, które
       // (post-battle-map.ts, gdy !isBarbarian(atkOwner)) woła applyPostCaptureLawOnCapture i
@@ -41621,6 +41646,7 @@ async function boot(): Promise<void> {
           },
         },
       );
+      applyCapturedCityTerritory(city, oldOwner, city.ownerId, captureTerritory);
       settleWonderTransfer(wonderWatchCapture);
       noteCityOwnerChangeForTest(city, oldOwner, city.ownerId, 'applyCityCaptureToMap'); // PLRREVOLT: instrumentacja (stack = wolajacy: bitwa/szturm/puste miasto)
       triggerRebelProtectionWarConsequence(wasProtectedRebel, rebelPrevOwnerSnapshot, atkOwner);
@@ -53931,6 +53957,7 @@ async function boot(): Promise<void> {
       {
         const cityOnly: TerritoryNode[] = cities.map(c => ({
           q: c.q, r: c.r, pop: c.population, level: 1, ownerId: c.ownerId,
+          cityId: c.id, captureTerritoryRadius: c.captureTerritoryRadius,
         }));
         for (const [hk, layers] of placedImprovements) {
           for (const k of layers) {
