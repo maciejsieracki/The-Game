@@ -1,0 +1,40 @@
+{
+  "mode": "B",
+  "restore": "pause",
+  "loadPath": "__detHarness.loadJsonAsPauseLoad",
+  "cfg": "max",
+  "seed": 4242,
+  "saveTurn": 3,
+  "loadedTurn": 3,
+  "sourceCommit": "75f1c40f1bed344bf6a0c4853061fa703b7a94e7",
+  "hexCount": 20160,
+  "stateCities": 141,
+  "stateUnits": 52,
+  "villageMeshes": 123,
+  "campMeshes": 0,
+  "improvementMeshes": 0,
+  "render": {
+    "calls": 273,
+    "triangles": 1309546,
+    "points": 0,
+    "lines": 48
+  },
+  "sceneEntities": {
+    "cityModels": 141,
+    "unitTokens": 5,
+    "sceneObjects": 7777,
+    "meshObjects": 4791,
+    "instancedMeshes": 30
+  },
+  "canvas": {
+    "w": 1280,
+    "h": 800
+  },
+  "pageErrors": 0,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "screenshot": "B-max-4242-after-load.png",
+  "sixTurnComparison": "not completed; first post-load endTurn exceeded available runtime and was stopped"
+}
