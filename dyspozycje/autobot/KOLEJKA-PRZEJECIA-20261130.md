@@ -150,3 +150,12 @@ Okno po eliminacji Miletu wychodzi poza dolną krawędź i blokuje akcje. Ograni
 ## Aktualizacja tablicy — tempo wzrostu ludności
 
 Operator zakończony. Kandydat 12c5a0ee na codex/population-growth-pace-v85 potwierdzony zdalnie wraz z raportem. Build, typecheck oraz testy wzrostu, zapisu i UI zaliczone. Jedna asercja testu panelu zawodzi również na bazowym main według Operatora. Uruchomiono niezależnego Evaluatora. Oczekuje na raport etapu.
+ 
+## Przegląd etapów po odebraniu raportów
+
+- Tempo wzrostu: poprawka migracji d71f4cd5 odczytana zdalnie. Niezależny Final Control rozpoczęty.
+- Podgląd drogi: uzupełnione dowody 38b075c31 i ocena PASS-WITH-NOTES. Następna bramka Final Control i rozstrzygnięcie małego ruchu 2 px.
+- Droga do obcego miasta: ponowiona próba pokazuje 120 Pracy zarówno w HUD, jak i w stanie gry. Oczekuje niezależna weryfikacja nowego dowodu.
+- Obóz: Final Control PASS-WITH-NOTES, opisy plonów wymagają uzgodnienia z modelem. Kolejny etap Operatora po zwolnieniu slotu.
+- Wzrost Egiptu: zamknięta ograniczona obserwacja FALI 947. Audyt wszystkich AI: raport a959b3f2, blokada ustalenia przyczyny bez właściwego zapisu lub dopasowanego pomiaru.
+- Okno eliminacji: zarejestrowane w 36e579d2, przyjęcie przez koordynatora wojska i zapisów.

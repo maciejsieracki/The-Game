@@ -1,0 +1,17 @@
+{
+  "session": "isolated headless Chromium; independent context; local gra-robocza/Gra-ROBOCZA.html",
+  "url": "?skipMenuRedirect=1&civTest=1&civSeed=4242",
+  "build": "FALA 948, gra-robocza bundle",
+  "turn": 1,
+  "playerOwnerId": 0,
+  "foreignTarget": {"name": "Ostia", "ownerId": 15, "q": 31, "r": 52},
+  "playerCity": {"name": "Rzym", "ownerId": 0, "q": 29, "r": 49},
+  "pracaBefore": {"runtime": 120, "hudSnapshot": 120, "visibleHud": 120},
+  "roadCostLabel": "30 P",
+  "attempts": [
+    {"sourcePx": [720,475], "destinationPx": [1040,670], "runtimeWorkBefore": 120, "runtimeWorkAfter": 120, "hudBefore": 120, "hudAfter": 120},
+    {"sourcePx": [675,457], "destinationPx": [1036,670], "runtimeWorkBefore": 120, "runtimeWorkAfter": 120, "hudBefore": 120, "hudAfter": 120}
+  ],
+  "result": {"routePreview": false, "toast": "Niedozwolone — Droga musi łączyć się z miastem lub już istniejącą drogą", "visibleRoadBuild": false},
+  "mutation": "none observed: same runtime pool and city owner records before/after"
+}
