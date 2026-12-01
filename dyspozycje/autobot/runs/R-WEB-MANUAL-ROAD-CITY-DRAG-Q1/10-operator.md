@@ -29,3 +29,7 @@ W trybie budowania ulepszenia Droga gracz może przeciągnąć lewym przyciskiem
 ## Pozostałe bramki
 
 Brak merge do `main`, publikacji Roboczej ani integracji. Oczekuje na niezależnego Evaluatora i Final Control. WIP commit: `adf3d7e6f`.
+
+## Zdalny checkpoint Operatora
+
+Gałąź WIP wypchnięta i odczytana z GitHub: `R-WEB-MANUAL-ROAD-CITY-DRAG-Q1` → `9498abe9f117855ea9ace9639b9f88edea8d0e0b`; `main` pozostaje `9c67e2e7037861cf6b953dc3c83bf0a2bb45b9bc`. To potwierdza zapis etapu Operatora, nie integrację ani wydanie.
