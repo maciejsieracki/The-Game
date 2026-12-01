@@ -485,6 +485,22 @@ console.log('R. player Infrastructure builds roads before frontier forts');
   const roads = first.filter(p => p.key === 'droga' || p.key === 'droga_brukowana');
   ok(roads.length > 0 && roads.length === first.length,
     `roads from the own-city plan are picked before forts (got ${JSON.stringify(first.map(p => p.key))})`);
+  const mixedCities = [
+    { ...CITY, ulepszeniaFocus: 'infrastruktura' },
+    { ...CITY2, ulepszeniaFocus: 'infrastruktura' },
+    { ...CITY, id: 'c2', q: CQ + 12, ulepszeniaFocus: 'zrownowazone' },
+  ];
+  const mixed = callK2(makeMap(), {
+    cities: mixedCities,
+    territoryNodes: [...mkTN2(), { q: CQ + 12, r: CR, ownerId: 0, cityId: 'c2', pop: 5, level: 1 }],
+    extra: {
+      playerInfrastructureRoadsFirst: true,
+      getFocus: city => city.ulepszeniaFocus,
+      foodImprovementStages: city => city.ulepszeniaFocus === 'zrownowazone',
+    },
+  });
+  ok(mixed.some(p => p.key !== 'droga' && p.key !== 'droga_brukowana' && p.key !== 'fort' && p.key !== 'posterunek'),
+    `a balanced city still receives its own profile picks while Infrastructure roads are being placed (got ${JSON.stringify(mixed.map(p => p.key))})`);
   const roadCost = getImprovementMeta('droga', 3).kosztPraca;
   const lowPool = infra({}, 30 + roadCost - 1);
   ok(lowPool.length === 0,

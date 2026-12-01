@@ -949,7 +949,11 @@ function fortClaimNewHexes(pick: AutoImprovementPick, nodes: readonly TerritoryN
   for (const hk of hexKeysWithinRadius(pick.q, pick.r, radius, map)) {
     const hex = map.hexes[hk];
     if (!hex || hex.terenBazowy === TerenBazowy.Morze || hex.terenBazowy === TerenBazowy.PlytkieMorze) continue;
-    const [q, r] = hk.split(',').map(Number);
+    const comma = hk.indexOf(',');
+    if (comma <= 0) continue;
+    const q = Number(hk.slice(0, comma));
+    const r = Number(hk.slice(comma + 1));
+    if (!Number.isFinite(q) || !Number.isFinite(r)) continue;
     if (territoryOwnerAt(q, r, nodes) === null) gain++;
   }
   return gain;
@@ -1028,12 +1032,35 @@ function pickAutoImprovementsStaged(opts: PickAutoImprovementsOpts): AutoImprove
       surplusReport: undefined,
     };
     const roads = pickAutoImprovementsSinglePass(roadOpts);
-    if (roads.length > 0) return roads;
+    record(roads);
+    let combined = [...roads];
+    let spent = sum(roads);
+
+    // Infrastructure owns the road/fort ordering, not the whole empire turn. Cities on
+    // other profiles must keep progressing while an infrastructure road is being built
+    // or is waiting for Work.
+    const nonInfrastructureCities = opts.cities.filter(city => !infrastructureCities.includes(city));
+    if (nonInfrastructureCities.length > 0) {
+      const otherPicks = pickAutoImprovementsStaged({
+        ...after(spent, {
+          cities: nonInfrastructureCities,
+          playerInfrastructureRoadsFirst: false,
+        }),
+      });
+      record(otherPicks);
+      combined = [...combined, ...otherPicks];
+      spent += sum(otherPicks);
+    }
+
+    // Keep the original stage boundary: any road order advances only this stage;
+    // frontier forts are considered on a later call after the network is complete.
+    if (roads.length > 0) return combined;
+
     // A valid city-link segment still owns this stage when its cost exceeds today's pool.
-    if (pickAutoImprovementsSinglePass(unlimitedBudgetProbe(roadOpts)).length > 0) return [];
-    if (opts.cityLimitExhausted !== true) return [];
+    const roadPending = pickAutoImprovementsSinglePass(unlimitedBudgetProbe(roadOpts)).length > 0;
+    if (roadPending || opts.cityLimitExhausted !== true) return combined;
     const frontierCandidates = infrastructureCities.flatMap(city => pickAutoImprovementsSinglePass({
-      ...opts,
+      ...after(spent, {}),
       cities: [city],
       priorityOverride: undefined,
       roadsPass: false,
@@ -1053,7 +1080,7 @@ function pickAutoImprovementsStaged(opts: PickAutoImprovementsOpts): AutoImprove
         bestGain = gain;
       }
     }
-    return best ? [best] : [];
+    return best ? [...combined, best] : combined;
   }
 
   // KROK 1 (K2/K3): brakujący surowiec — jego ulepszenie NA PRZÓD. K1 („zywnosc”) tu nie wchodzi.
