@@ -1,0 +1,60 @@
+RUN start=2026-12-01T01:14:04Z variant=base sha=2f2b1a52bca38e976260a27bb4c1d537e4972097 map=kontynenty seed=42 rep=1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=41 terrain=134 landSea=1713 relief=1582 coast=259 riversMain=50247 riversFill=5962 forest=99 deposits=120 starts=1201 total=61359
+{"type":"kontynenty","seed":42,"ms":61360,"rivers":73,"main":45,"medium":16,"short":0,"tributary":12}
+RUN end=2026-12-01T01:15:06Z variant=base map=kontynenty seed=42 rep=1
+RUN start=2026-12-01T01:15:07Z variant=tree sha=9d24304172fda3450910fe6550bc5a48343d8d2f map=kontynenty seed=42 rep=1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=11 terrain=151 landSea=1211 relief=1427 coast=188 riversMain=5106 riversFill=332 forest=82 deposits=177 starts=889 total=9573
+{"type":"kontynenty","seed":42,"ms":9576,"rivers":90,"main":4,"medium":16,"short":0,"tributary":70}
+RUN end=2026-12-01T01:15:17Z variant=tree map=kontynenty seed=42 rep=1
+RUN start=2026-12-01T01:15:17Z variant=rivers sha=74b0ceaa913cbcda49957d90bec3edbe13db6666 map=kontynenty seed=42 rep=1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=59 landSea=741 relief=910 coast=98 riversMain=31943 riversFill=2630 forest=79 deposits=186 starts=1027 total=37680
+{"type":"kontynenty","seed":42,"ms":37685,"rivers":115,"main":102,"medium":13,"short":0,"tributary":0}
+RUN end=2026-12-01T01:15:55Z variant=rivers map=kontynenty seed=42 rep=1
+RUN start=2026-12-01T01:15:56Z variant=base sha=2f2b1a52bca38e976260a27bb4c1d537e4972097 map=pangea seed=7 rep=1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=176 landSea=1696 relief=1904 coast=669 riversMain=7042 riversFill=1387 forest=87 deposits=190 starts=1417 total=14570
+{"type":"pangea","seed":7,"ms":14571.1,"rivers":34,"main":23,"medium":11,"short":0,"tributary":0}
+RUN end=2026-12-01T01:16:11Z variant=base map=pangea seed=7 rep=1
+RUN start=2026-12-01T01:16:11Z variant=tree sha=9d24304172fda3450910fe6550bc5a48343d8d2f map=pangea seed=7 rep=1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=214 landSea=2003 relief=1819 coast=716 riversMain=11037 riversFill=561 forest=148 deposits=291 starts=1507 total=18297
+{"type":"pangea","seed":7,"ms":18298.8,"rivers":264,"main":7,"medium":40,"short":0,"tributary":217}
+RUN end=2026-12-01T01:16:30Z variant=tree map=pangea seed=7 rep=1
+RUN start=2026-12-01T01:16:30Z variant=rivers sha=74b0ceaa913cbcda49957d90bec3edbe13db6666 map=pangea seed=7 rep=1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=137 landSea=2273 relief=1802 coast=601 riversMain=5971 riversFill=1450 forest=73 deposits=180 starts=1025 total=13513
+{"type":"pangea","seed":7,"ms":13514.6,"rivers":35,"main":21,"medium":14,"short":0,"tributary":0}
+RUN end=2026-12-01T01:16:45Z variant=rivers map=pangea seed=7 rep=1
+RUN start=2026-12-01T01:16:45Z variant=rivers sha=74b0ceaa913cbcda49957d90bec3edbe13db6666 map=kontynenty seed=42 rep=2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=18 terrain=119 landSea=1587 relief=1681 coast=300 riversMain=39792 riversFill=2496 forest=81 deposits=160 starts=1140 total=47376
+{"type":"kontynenty","seed":42,"ms":47377.1,"rivers":115,"main":102,"medium":13,"short":0,"tributary":0}
+RUN end=2026-12-01T01:17:33Z variant=rivers map=kontynenty seed=42 rep=2
+RUN start=2026-12-01T01:17:33Z variant=tree sha=9d24304172fda3450910fe6550bc5a48343d8d2f map=kontynenty seed=42 rep=2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=59 landSea=679 relief=724 coast=104 riversMain=3499 riversFill=227 forest=67 deposits=115 starts=885 total=6370
+{"type":"kontynenty","seed":42,"ms":6371.2,"rivers":90,"main":4,"medium":16,"short":0,"tributary":70}
+RUN end=2026-12-01T01:17:40Z variant=tree map=kontynenty seed=42 rep=2
+RUN start=2026-12-01T01:17:40Z variant=base sha=2f2b1a52bca38e976260a27bb4c1d537e4972097 map=kontynenty seed=42 rep=2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=14 terrain=92 landSea=1112 relief=1284 coast=200 riversMain=29621 riversFill=4399 forest=180 deposits=142 starts=1081 total=38126
+{"type":"kontynenty","seed":42,"ms":38128.1,"rivers":73,"main":45,"medium":16,"short":0,"tributary":12}
+RUN end=2026-12-01T01:18:19Z variant=base map=kontynenty seed=42 rep=2
+RUN start=2026-12-01T01:18:19Z variant=rivers sha=74b0ceaa913cbcda49957d90bec3edbe13db6666 map=pangea seed=7 rep=2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=177 landSea=1618 relief=2359 coast=652 riversMain=6247 riversFill=1742 forest=181 deposits=207 starts=900 total=14085
+{"type":"pangea","seed":7,"ms":14086.8,"rivers":35,"main":21,"medium":14,"short":0,"tributary":0}
+RUN end=2026-12-01T01:18:34Z variant=rivers map=pangea seed=7 rep=2
+RUN start=2026-12-01T01:18:34Z variant=tree sha=9d24304172fda3450910fe6550bc5a48343d8d2f map=pangea seed=7 rep=2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=165 landSea=1608 relief=1695 coast=700 riversMain=8686 riversFill=348 forest=100 deposits=399 starts=877 total=14580
+{"type":"pangea","seed":7,"ms":14581,"rivers":264,"main":7,"medium":40,"short":0,"tributary":217}
+RUN end=2026-12-01T01:18:49Z variant=tree map=pangea seed=7 rep=2
+RUN start=2026-12-01T01:18:50Z variant=base sha=2f2b1a52bca38e976260a27bb4c1d537e4972097 map=pangea seed=7 rep=2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=127 landSea=1719 relief=2787 coast=557 riversMain=5696 riversFill=899 forest=41 deposits=162 starts=1425 total=13415
+{"type":"pangea","seed":7,"ms":13418.4,"rivers":34,"main":23,"medium":11,"short":0,"tributary":0}
+RUN end=2026-12-01T01:19:04Z variant=base map=pangea seed=7 rep=2
