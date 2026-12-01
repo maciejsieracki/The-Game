@@ -108,6 +108,8 @@ Nie uruchamiac nowych etapow do dyspozycji wznowienia. Biezace stany i dokladne 
 
 Obaj agenci stosują [reguły Git](REGULY-GIT-DWA-AGENTY.md) przed edycją, przed zapisem na GitHubie i po nim.
 
+Każdy dispatch obejmuje [meldunek końcowy, odczyt dowodów i przekazanie do następnego etapu](REGULY-GIT-DWA-AGENTY.md#przekazanie-etapu-i-kontrola-aktywnych-tematów). W aktywnej sesji koordynator sprawdza stan po każdym meldunku i co około minutę w czasie oczekiwania.
+
 ## Wznowienie tematów dróg, ulepszeń i gospodarki AI
 
 Właściciel tych tematów: koordynator dróg, ulepszeń i gospodarki AI. Baza odczytana przed uruchomieniem: main b6e86da1. Zapisy i wojsko obsługuje drugi koordynator. Limit czterech aktywnych tematów jest wspólny.
