@@ -129,3 +129,9 @@ Właściciel tych tematów: koordynator dróg, ulepszeń i gospodarki AI. Baza o
 
 - Obóz: kandydat 6c2b13719. Ocena zgłosiła stare wymaganie i cenę w poradniku oraz CivPedii. Wraca do Operatora.
 - Droga do obcego miasta: ocena potwierdziła odmowę, ale zrzuty pokazują Pracę 0 przy raporcie 120. Wraca do Operatora.
+
+## Przekazanie wyniku etapu
+
+Każdy dispatch wymaga zapisanego raportu i natychmiastowej wiadomości do koordynatora przez collaboration.send_message z werdyktem, SHA lub informacją o braku commita, ścieżką raportu, wynikami testów i blokadami. Koordynator odbiera wynik w aktywnej sesji, odczytuje i zabezpiecza dowody oraz po weryfikacji zleca następną kwalifikowaną rolę. Dotyczy także FAIL, BLOCK i TIMEOUT. Godzinny heartbeat wznawia kolejkę po przerwie.
+
+Wzrost Egiptu: Final Control ograniczonej obserwacji FALA 947 zapisany i odczytany w 3685e118. FALA 948 pozostaje zablokowana dla tej próby, a przyczyna przewagi otwarta. Zwolniony slot zajął Operator audytu wszystkich AI. Obóz łowiecki: obrona a66feded7 zapisana i odczytana, trwa Final Control. Ręczna droga do obcego miasta i komunikat podglądu: Operatorzy uzupełniają dowody po uwagach Evaluatorów.
