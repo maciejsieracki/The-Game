@@ -8,16 +8,20 @@
 //! Runda 5 (domkniecie zarzutu FC): dodane bazy +Infinity/-Infinity/NaN i relacja NaN (3276 wektorow z weba).
 //! Wartosci nieskonczone sa zapisane jako stringi "Infinity"/"-Infinity"/"NaN" (JSON.stringify daje null).
 
-use civ_engine::domain::diplomacy_ai_forced_peace::PeaceBalanceShape;
+use civ_engine::domain::diplomacy_ai_forced_peace::{
+    is_ai_ai_peace_balance_allowed, PeaceBalanceShape, AI_AI_PEACE_MIN_BALANCE,
+};
 use civ_engine::domain::diplomacy_war_weariness_tick::*;
 use serde_json::Value;
 
 const BALANCE: &str = include_str!("p6_dyplo_multiwar2_balance_data/balance.json");
+const QUOTE_TO_FIXED: &str = include_str!("p6_dyplo_multiwar2_balance_data/quote-to-fixed.json");
 
 fn num(v: &Value) -> f64 {
     match v {
         Value::Number(n) => n.as_f64().expect("liczba"),
         Value::String(s) => match s.as_str() {
+            "-0" => -0.0,
             "NaN" => f64::NAN,
             "Infinity" => f64::INFINITY,
             "-Infinity" => f64::NEG_INFINITY,
@@ -39,6 +43,52 @@ fn difficulty(s: &str) -> WebDifficulty {
 fn same(actual: f64, expected: f64, ctx: &str) {
     let ok = (actual.is_nan() && expected.is_nan()) || actual == expected;
     assert!(ok, "{ctx}: rust={actual} web={expected}");
+}
+
+#[test]
+fn quote_to_fixed_matches_current_web_pin() {
+    let vectors: Value = serde_json::from_str(QUOTE_TO_FIXED).unwrap();
+    let quote = &vectors["quote"];
+    let base = num(&quote["base"]);
+    let relation = num(&quote["total"]);
+    assert_eq!(web_rel_mod_pct(relation), num(&quote["modifier"]));
+    assert_eq!(
+        web_effective_treaty_pn_required(base, relation),
+        num(&quote["effective"])
+    );
+
+    let price = PeacePriceQuote::from_web_ai_ai(
+        base,
+        relation,
+        difficulty(quote["effectiveDifficulty"].as_str().unwrap()),
+    );
+    assert_eq!(price.required_pn, num(&quote["required"]));
+    assert_eq!(price.tolerance_pn, num(&quote["tolerance"]));
+    assert_eq!(AI_AI_PEACE_MIN_BALANCE, num(&quote["minBalance"]));
+    for point in quote["points"].as_array().unwrap() {
+        let covered = num(&point["covered"]);
+        let receiver = price.balance_for(covered);
+        // These integer vectors use the symmetric relation and opposite cash flow.
+        let payer = web_balance_for(base, relation, -covered);
+        assert_eq!(receiver, num(&point["receiver"]), "receiver at {covered}");
+        assert_eq!(payer, num(&point["payer"]), "payer at {covered}");
+        assert_eq!(
+            is_ai_ai_peace_balance_allowed(receiver, Some(payer), AI_AI_PEACE_MIN_BALANCE),
+            point["allowed"].as_bool().unwrap(),
+            "balance gate at {covered}"
+        );
+    }
+
+    for point in vectors["modifiers"].as_array().unwrap() {
+        let total = num(&point["total"]);
+        let expected = num(&point["modifier"]);
+        let actual = web_rel_mod_pct(total);
+        if expected.is_nan() {
+            assert!(actual.is_nan(), "relation total {total}");
+        } else {
+            assert_eq!(actual.to_bits(), expected.to_bits(), "relation total {total}");
+        }
+    }
 }
 
 #[test]

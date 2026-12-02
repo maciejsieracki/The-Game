@@ -1,0 +1,61 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "quote": {
+    "base": 500,
+    "total": 10.15,
+    "modifier": -89.8,
+    "effective": 51,
+    "effectiveDifficulty": "normal",
+    "required": 0,
+    "tolerance": 5,
+    "minBalance": 0,
+    "points": [
+      {
+        "covered": 449,
+        "receiver": 898,
+        "payer": 0,
+        "allowed": true
+      },
+      {
+        "covered": 450,
+        "receiver": 899,
+        "payer": -1,
+        "allowed": false
+      }
+    ]
+  },
+  "modifiers": [
+    {
+      "total": 0,
+      "modifier": -90
+    },
+    {
+      "total": 20,
+      "modifier": -80
+    },
+    {
+      "total": 99.96,
+      "modifier": "-0"
+    },
+    {
+      "total": 100,
+      "modifier": 0
+    },
+    {
+      "total": 100.04,
+      "modifier": 0
+    },
+    {
+      "total": 180,
+      "modifier": 80
+    },
+    {
+      "total": 200,
+      "modifier": 90
+    },
+    {
+      "total": "NaN",
+      "modifier": "NaN"
+    }
+  ]
+}
