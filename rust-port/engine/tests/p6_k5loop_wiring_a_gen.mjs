@@ -2213,6 +2213,7 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb || manualBodySiege
       ammo: u.ammoLeft > 0, rangedBase: !!u.rangedBase, range: u.range, formationRank: u.formationRank ?? null,
       unitDoctrine: u.unitDoctrine ?? null, groupId: u.groupId ?? null,
       lastAutoMoveFrom: u.lastAutoMoveFrom ? [u.lastAutoMoveFrom.q, u.lastAutoMoveFrom.r] : null,
+      ...(manualBodySiege ? { onWallWalkway: !!u.onWallWalkway } : {}),
     });
     const orderJson = (o) => ({ ...o });
     const live = () => all.filter((u) => !u.dead && !u.fadingOut && !u.removed && !u.routed && bs.occByKey.get(ck(u.q, u.r)) === u);

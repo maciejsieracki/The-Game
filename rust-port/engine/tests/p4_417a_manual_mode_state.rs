@@ -1194,7 +1194,7 @@ mod prod_body_queue {
             }
 
             let mut queue = Vec::new();
-            let mut awaiting = None;
+            let mut awaiting: Option<usize> = None;
             let mut clock: VirtualClock<usize> = VirtualClock::new();
             for (driver, expected) in case.timeline.iter().zip(case.expect) {
                 clock.advance_v_clock(driver.at);
@@ -1228,7 +1228,7 @@ mod prod_body_queue {
                     }
                     "done" => {
                         let idx = awaiting.expect("aktywacja czekająca na done");
-                        body.complete(unit_ref(&queue[idx]), &mut st);
+                        body.complete(unit_ref(queue[idx].as_str()), &mut st);
                         let mut exec = ManualQueue {
                             body: &mut body,
                             st: &mut st,

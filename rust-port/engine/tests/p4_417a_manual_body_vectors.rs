@@ -347,6 +347,10 @@ fn run_case(
             let pu = &mut body.units[six(side)][i];
             pu.activate.q = int(&u["q"]);
             pu.activate.r = int(&u["r"]);
+            if siege_r3.is_some() {
+                // Przeliczenie zasięgu obrońcy czyta flagę migawki po przestawieniu z korony muru.
+                pu.activate.on_wall_walkway = u["onWallWalkway"].as_bool().expect("onWallWalkway");
+            }
             su[i].c.dead = u["dead"] == true;
             su[i].c.fading_out = u["fadingOut"] == true;
             su[i].c.routed = u["routed"] == true;
