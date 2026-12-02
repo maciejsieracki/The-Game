@@ -41,3 +41,9 @@ Z odczytu 2026-11-27 wynika kolejność dalszych tematów 3D po #422: #418 → #
 
 - Kandydat `c0af50d3`, ten sam silnik co lokalny `3a8451ff`: celowane 5/5 wektorów ciała i 42/42 stanu oraz kolejki. `fmt --all -- --check` i `clippy --all-targets -- -D warnings` mają EXIT 0. Pełne `test --all-targets --no-fail-fast` nadal trwało przy tym odczycie. Zdalny czubek `parity-v2` pozostaje na r2 `ab7071b61`.
 - #422: w `src-tauri/tauri.conf.json` ścieżka `frontendDist` wskazuje `frontend`. Jej `main.js` korzysta z komendy `engine_command`, a `src-tauri/src/lib.rs` przekazuje żądanie do `EngineBridge`. Most ma krok bitwy i regulację prędkości, lecz zakres ręcznych rozkazów jest nadal otwarty. `SiegeBattleSession` inicjalizuje `manual_mode: false`, a wybrany bezpieczny cel w `ProdBody` zostawia tag `reczny-oblezenie-bezpieczne-podejscie`. Wpięcie będzie wymagało produkcyjnego wykonania kroku, przekazania rozkazów i zakończenia kolejki przez rzeczywistą ścieżkę sesji. Dowód z `frontend-v2` wymaga sprawdzenia, czy jest wejściem skonfigurowanym do wydania. Odczyt nie otwiera etapu implementacji przed integracją #417A.
+
+## Weryfikacja gałęzi historycznych P6
+
+- Zdalne FC pipeline W8 r3 `95bbf99d7`, r4 `0b5fc5fb9`, r5 `74c8456ff`, POP `d11c995e6`, STORES `9164ab7d7` i R7K7 `fb7ac73d1` są przodkami `parity-v2` `ab7071b61`.
+- Rozbieżny ref #106 `240dd99f5` jest wcześniejszym wariantem z zaległymi decyzjami. Zrealizowane wpięcie udokumentowano i włączono przez `e5e1979f3` → `2e64878b0`. Na bieżącej bazie `PlayableGame` wywołuje `apply_dipl_deltas_to_state`. Rejestr wskazuje 220 wektorów D3 i pełną bramkę integracji. Brak testu kolejności faz całej tury pozostaje odrębnym długiem.
+- Rozbieżny ref zwarcia `265ee6e09` ma równoważne dla `combat.rs` i testów tematu drzewo w zintegrowanym `5e8b116e8`. W obszarze rozmieszczania wywołań nadal otwarte jest użycie `resolve_ranged_phase` przez właściwy produkcyjny resolver.
