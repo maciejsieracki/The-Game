@@ -1,0 +1,9 @@
+# #310 D3 · trwałe ustawienia miasta i wejścia produkcyjnego tyku
+
+Runda 1/5, rozpoznanie bez Cargo. Baza Rust `b6f6a999bd1983dd638644f68e1479c56cbb9539`, pin WEB `07d2fbd72f758705f8e1d59cc4968027ffbafe75`. Niezależne D1, D2 i D6 zakończone. Zdalny odczyt nie wykazał aktywnego D3 o tym zakresie. Osobne #420 i REPIN łodzi zachowują własne sloty. D3 nie zgłasza Cargo.
+
+**Cel.** Dla N4–N7 planu #310 prześledzić realne `save/load → restore defaults/override → advanceCityEconomy`. Ustalić, jakie fakty należą do konkretnego miasta, co ma osobnego właściciela, a co jest pochodne w chwili tyku. Powiązać ze stanem Rust i istniejącymi helperami wejść. Zakres: żywność miasta, podział pracy i handlu, poziom racji, trzy fokuse i ich tryby. Nie ustalać nowego formatu, nie implementować #304 i nie analizować aktywów W7.
+
+**Dowód i kryterium.** Przypięty rzeczywisty Node, minimum dwa miasta tego samego właściciela o identycznych zasobach i różniące się faktem zapisanym w N4–N7. Użyć rzeczywistego parsera i funkcji runtime lub dokładnego wycinka z nazwaniem granicy. Porównać co najmniej zapisane ustawienie aktywne, identyczną liczbę przy wyłączonym override, oraz starszy zapis bez pola. Wykazać różnicę w rzeczywistym konsumencie, np. podział naliczony w tyku albo zmiana logiczna podczas dziedziczenia racji. Mutacja podmieniająca fakt zachowany w save na jakąś pochodną/domysł musi zmienić wynik sprawdzanej próby. Status każdej N4–N7 źródłowo i zaznaczyć, które były wykonane, a które tylko odczytane. Roszczenia o #304 lub poprawę Rust poza zakresem. Raport, SHA dowodów, niezależny Evaluator i Final Control, Obrona wyłącznie warunkowo.
+
+**Allowlista.** Tymczasowe pliki poza checkoutem, zdalnie tylko `dyspozycje/autobot/runs/R-RUSTPORT-P6-310-CITY-ECON-INPUTS-ROZP-Q1/` na kolejce Rust. Bez Cargo, źródeł, locków, workflow CI, `main`, `gra/` i wydań WEB.
