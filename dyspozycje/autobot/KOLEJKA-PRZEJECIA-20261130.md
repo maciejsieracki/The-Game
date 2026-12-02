@@ -249,3 +249,7 @@ Raport Operatora 87cffc0d i ocena 561d3382 odczytane z GitHuba. Próby A i B utw
 ## Auto-Żywienie AI — parytet z graczem, 2 grudnia 2026
 
 Właściciel wybrał zastosowanie bieżącej reguły gracza do AI. Zadanie R-WEB-AUTO-RATIONS-AI-PARITY-Q1 dla koordynatora gospodarki AI. Ujednolicić kryteria automatycznej zmiany racji, w tym bieżący nieujemny bilans po utrzymaniu armii i warunek nadwyżki przy podnoszeniu. Sprawdzić ścieżki podglądu/rozliczenia, zasoby i granice lokalne; zachować możliwość ręcznego ustawienia u gracza. Zmierzyć identyczne dane wejściowe z zapasem i z niedoborem, pokazać rzeczywiste racje i wzrost. Osobna gałąź i niezależne bramki AutoBot. Przed startem sprawdzić wspólny limit i brak duplikatu.
+
+## ECHO Auto-Żywienie — wybór korzystania z zapasów, priorytet
+
+Właściciel zatwierdził drugi przełącznik „Korzystaj z zapasów” obok „Włącz Auto-Żywienie”. Zastępuje wcześniejszy kierunek narzucenia reguły gracza AI. Wyłączony zachowuje bieżące kryteria gracza; włączony pozwala automatycznie utrzymać lub podnieść racje przy ujemnym bilansie pokrywanym z zapasów i dostosowuje racje, gdy magazyn nie wystarcza. Dotyczy tylko automatycznych racji gracza. Utrzymać dotychczasowe zasady AI i ręczne ustawienia miast; przełącznik domyślnie wyłączony, także w starszych zapisach. Izolowana gałąź codex/auto-rations-stockpile-choice, baza main a0639978. Niezależne bramki i publikacja wyłącznie ROBOCZEJ.
