@@ -274,6 +274,21 @@ impl Occupancy {
         self.pos.contains_key(&(c, r))
     }
 
+    pub(crate) fn get(&self, col: i64, row: i64) -> Option<(Side, usize)> {
+        self.pos
+            .get(&(col, row))
+            .map(|&index| self.entries[index].1)
+    }
+
+    pub(crate) fn remove(&mut self, col: i64, row: i64) {
+        if let Some(index) = self.pos.remove(&(col, row)) {
+            self.entries.remove(index);
+            for (shift, &(cell, _)) in self.entries[index..].iter().enumerate() {
+                self.pos.insert(cell, index + shift);
+            }
+        }
+    }
+
     /// `occByKey.set(cellKey(c, r), ru)`.
     pub fn set(&mut self, c: i64, r: i64, v: (Side, usize)) {
         if let Some(&p) = self.pos.get(&(c, r)) {

@@ -113,6 +113,7 @@ pub mod siege_battle_adapter_body;
 pub mod siege_battle_adapter_playable;
 pub mod siege_battle_adapter_unit;
 pub mod siege_battle_apply;
+mod siege_battle_deploy;
 pub mod siege_battle_session;
 pub mod siege_capital_plunder;
 pub mod siege_capture_events;

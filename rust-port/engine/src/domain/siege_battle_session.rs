@@ -41,6 +41,7 @@ use crate::domain::combat::unit_building_bonuses::{
 };
 use crate::domain::playable::PlayableState;
 use crate::domain::player_order_move::PlayerOrder;
+use crate::domain::player_order_move_gate::{GroupDoctrine, GroupMeta};
 use crate::domain::rng::Rng;
 use crate::domain::siege_battle_adapter::{
     collect_siege_rosters_for_play, stat_rows_from_json, unit_def_index, AdapterError, MachineKind,
@@ -57,6 +58,7 @@ use crate::domain::siege_battle_adapter_unit::{
     spawn_fields, unit_blow_template, AdapterBattleUnit, CounterRow, OwnerContext, RosterBattleCtx,
     SpawnEnv, SpawnSlot, StartingMoraleParams, UnitBlowTemplate, UnitDefFallback,
 };
+use crate::domain::siege_battle_deploy::default_siege_deploy;
 use crate::domain::siege_no_breach::siege_no_breach_max_rounds_from_data;
 use crate::domain::siege_tactics_actions::{BattleAction, TimedAction, BLOW_HIT_T};
 use crate::domain::siege_tactics_blow::{DefenderState, HitArc, RollSource};
@@ -867,19 +869,25 @@ impl SiegeBattleSession {
         let layout = siege.layout.clone();
         // W scenie szturmu dowódca otwiera rozstawienie po stronie atakującego (`main.ts:36985`).
         let deploy = atk_bu.iter().any(|u| u.is_army_commander);
-        let placement = place_units_on_field(
+        let atk_setup = atk_bu
+            .iter()
+            .map(AdapterBattleUnit::setup_unit)
+            .collect::<Vec<_>>();
+        let mut placement = place_units_on_field(
             &field,
             deploy,
             Side::Atk,
-            &atk_bu
-                .iter()
-                .map(AdapterBattleUnit::setup_unit)
-                .collect::<Vec<_>>(),
+            &atk_setup,
             &def_bu
                 .iter()
                 .map(AdapterBattleUnit::setup_unit)
                 .collect::<Vec<_>>(),
         );
+        let groups = if deploy {
+            default_siege_deploy(&field.map, layout.wall_col, &atk_setup, &mut placement)
+        } else {
+            Vec::new()
+        };
         // `this.atk` / `this.def` w kolejności rozstawienia.
         let ordered = |placed: &[crate::domain::battle_setup_units::PlacedUnit],
                        bus: &[AdapterBattleUnit]| {
@@ -998,6 +1006,43 @@ impl SiegeBattleSession {
         )
         .with_terrain(Box::new(move_terrain));
         install_body_inputs(&mut body, &scene, [&atk_in, &def_in])?;
+        if deploy {
+            let runtime_index = [&placement.atk, &placement.def].map(|list| {
+                list.iter()
+                    .enumerate()
+                    .map(|(i, unit)| (unit.index, i))
+                    .collect::<BTreeMap<_, _>>()
+            });
+            body.set_occupancy(placement.occupancy.entries().iter().map(
+                |&(cell, (side, roster_index))| {
+                    let (side, indices) = match side {
+                        Side::Atk => (BattleSide::Attacker, &runtime_index[0]),
+                        Side::Def => (BattleSide::Defender, &runtime_index[1]),
+                    };
+                    (
+                        cell,
+                        UnitRef {
+                            side,
+                            idx: indices[&roster_index],
+                        },
+                    )
+                },
+            ));
+        }
+        for (index, group) in groups.into_iter().enumerate() {
+            let group_id = (index + 1).to_string();
+            body.group_meta.insert(
+                group_id.clone(),
+                GroupMeta {
+                    doctrine: GroupDoctrine::Steady,
+                    auto_play: true,
+                },
+            );
+            for (unit, offset) in group {
+                body.doctrine[0][unit].group_id = Some(group_id.clone());
+                body.formation_offset[0][unit] = Some(offset);
+            }
+        }
         for (s, list) in [&atk, &def].iter().enumerate() {
             for (i, (p, bu, _)) in list.iter().enumerate() {
                 body.formation_rank[s][i] = p.formation_rank.map(|r| r as f64);

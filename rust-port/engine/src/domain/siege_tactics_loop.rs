@@ -2157,6 +2157,8 @@ pub struct ProdBody<R: RollSource> {
     /// `_compactAttackAllowsStep` jako `?? 0`, `:8141`, `:8156`). Domyślnie `None` (brak pola); spawn szyku ustawia je
     /// adapterem (`:5452`, `:17229`).
     pub formation_rank: [Vec<Option<f64>>; 2],
+    /// `ru.formationOffset` ustalone przez domyślne grupy deploy.
+    pub formation_offset: [Vec<Option<(i64, i64)>>; 2],
     /// K5LOOP-CLOSE (D-K5C-4): `this._groupMeta` (mapa `groupId -> { doctrine, autoPlay }`), czytana przez
     /// `_getEffectiveDoctrine` (`:17612`) i `_shouldAvoidAutoBacktrack` (`:8191`). Pin: pusta mapa na starcie bitwy.
     pub group_meta: HashMap<String, GroupMeta>,
@@ -2901,6 +2903,7 @@ impl<R: RollSource> ProdBody<R> {
             (0..units[1].len()).map(|i| format!("def{i}")).collect(),
         ];
         let formation_rank = [vec![None; units[0].len()], vec![None; units[1].len()]];
+        let formation_offset = [vec![None; units[0].len()], vec![None; units[1].len()]];
         let siege_machine_range = [vec![None; units[0].len()], vec![None; units[1].len()]];
         let siege_stats = [vec![None; units[0].len()], vec![None; units[1].len()]];
         let range_base_of = |list: &[ProdUnit]| -> Vec<f64> {
@@ -2920,6 +2923,7 @@ impl<R: RollSource> ProdBody<R> {
         Self {
             occ_by_key: seed_occupancy(&units),
             formation_rank,
+            formation_offset,
             group_meta: HashMap::new(),
             attack_direction: [
                 vec![AttackDirection::Front; units[0].len()],
@@ -4823,8 +4827,8 @@ impl<R: RollSource> ProdBody<R> {
     }
 
     /// K5DOC-T8: decyzja `_executeGroupDoctrineStep(ru, meta, done)` ([`execute_group_doctrine_step`]) dla jednostki
-    /// ciała. `ru.formationOffset` = `null` (spawn pinu `:4575`; ustawia go wyłącznie UI szyku grupy, którego ciało nie
-    /// niesie); `this._generalSettings` blokady = wartości startowe pinu (`blockadeActive: false`, `:2335-2340`; zmienia
+    /// ciała. `ru.formationOffset` pochodzi z rozstawienia (spawn pinu `:4575` domyślnie ustawia `null`).
+    /// `this._generalSettings` blokady = wartości startowe pinu (`blockadeActive: false`, `:2335-2340`; zmienia
     /// je wyłącznie panel gracza).
     fn plan_doctrine_step(
         &self,
@@ -4847,7 +4851,7 @@ impl<R: RollSource> ProdBody<R> {
             ranged_base: self.ranged_base[ix][unit.idx],
             range: pu.range,
             move_left: st.unit(unit).c.move_left,
-            formation_offset: None,
+            formation_offset: self.formation_offset[ix][unit.idx],
         };
         let me = self.combatant(unit, st);
         let en = self.combatants(opposite(unit.side), st);
