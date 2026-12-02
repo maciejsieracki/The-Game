@@ -1,3 +1,8 @@
+## ROBOCZA 5380b5b9 -- 2026-12-02 -- FALA 950: Wojna epoki Kamienia od tury 60 (testowa)
+
+- W epoce Kamienia wojna epoki rozpoczyna się od tury 60.
+- Final Control PASS 364a072b. Siedem zestawów 255/255, TypeScript, Vite i kontrola bundla. Trzy pakiety audio identyczne z FALĄ 949.
+
 ## ROBOCZA 88e358be -- 2026-12-02 -- FALA 949: Tempo wzrostu ludności, podgląd drogi i obóz łowiecki (testowa)
 
 - Tempo dodatniego wzrostu ludności gracza i AI wynosi 50%, 100% albo 150%. Starsze zapisy zachowują 100%.

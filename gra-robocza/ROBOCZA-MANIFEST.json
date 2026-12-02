@@ -1,44 +1,39 @@
 {
-  "releaseState": "ROBOCZA FALA 949 — opublikowana",
+  "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "88e358be6828f4a9c99d93795cbeb3c0",
-  "bundleSha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1",
-  "bundleBytes": 15060830,
+  "bundleMd5": "5380b5b9c78f036d06304e172d5f6baa",
+  "bundleSha256": "a067a0e47703bd7c0ca066c110f04452be923f75c06372a219111fe081fa7909",
+  "bundleBytes": 15060881,
   "sourceSnapshot": {
-    "source": "b3b4ce20ef2de8225a195045cc6d777020cb18bd",
+    "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
     "build": "Vite 5.4.21 (npm run build), ROBOCZA stamp"
   },
   "scope": [
-    "Tempo dodatniego wzrostu ludności gracza i AI wynosi 50%, 100% albo 150%. Starsze zapisy zachowują 100%.",
-    "Podczas przeciągania drogi z własnego miasta podglądu nie zasłania dymek niedozwolonego pojedynczego odcinka.",
-    "Obóz łowiecki kosztuje 5, 10 lub 20 pracy zależnie od epoki. Ręczna budowa wymaga lasu i ukończonego tartaku na tym samym polu. Poradnik i encyklopedia pokazują plony zgodne z modelem."
+    "W epoce Kamienia wojna epoki rozpoczyna się od tury 60."
   ],
   "verification": [
-    "Final Control: wzrost PASS (d77325cc), podgląd drogi PASS-WITH-NOTES i obóz PASS po korekcie (c66aa486).",
-    "Po integracji: wzrost V85 86/86, tempo 20/20, migracja zapisów 10/10, wskaźnik miasta 38/38; przeciąganie drogi PASS, parytet 17/17, połączenia miast 57/57; koszty właściciela 53/53, skala epok 144/144, obóz 33/33 i karty 103/103. TypeScript i build Vite PASS.",
-    "Trzy pakiety audio identyczne bajtowo z FALĄ 948."
+    "Final Control PASS 364a072b. Siedem zestawów 255/255, TypeScript, Vite i kontrola bundla. Trzy pakiety audio identyczne z FALĄ 949."
   ],
   "limits": [
-    "Dymek znika już po ruchu 2 px przed progiem przeciągania. Zwolnienie pozostaje kliknięciem pojedynczego pola.",
-    "Test separatora: 25/26, z identycznym wynikiem na bazie."
+    "Starsze zapisy sprawdzono w testach stanu zapisu i wczytania."
   ],
-  "finalControl": "Wzrost PASS d77325cc; podgląd PASS-WITH-NOTES, obóz PASS c66aa486",
+  "finalControl": "PASS 364a072b",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-02T00:12:50+01:00",
+  "hubGeneratedAt": "2026-12-02T22:42:34+01:00",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "88e358be6828f4a9c99d93795cbeb3c0",
-      "sizeBytes": 15060830
+      "md5": "5380b5b9c78f036d06304e172d5f6baa",
+      "sizeBytes": 15060881
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "88e358be6828f4a9c99d93795cbeb3c0",
-      "sizeBytes": 15060830
+      "md5": "5380b5b9c78f036d06304e172d5f6baa",
+      "sizeBytes": 15060881
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -97,18 +92,18 @@
       "sizeBytes": 15052767
     }
   ],
-  "md5": "88e358be6828f4a9c99d93795cbeb3c0",
-  "sizeBytes": 15060830,
+  "md5": "5380b5b9c78f036d06304e172d5f6baa",
+  "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
-  "source": "b3b4ce20ef2de8225a195045cc6d777020cb18bd",
+  "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
   "immediatePreviousRelease": {
-    "wave": 948,
-    "md5": "852047669174ecf61f48cd9a8d7b60db",
-    "publicationCommit": "a7d2375c50028dffaf64ce88d87d39ab5ef39231"
+    "wave": 949,
+    "md5": "88e358be6828f4a9c99d93795cbeb3c0",
+    "publicationCommit": "a063997827f7bed2082529a408fa369f571c8442"
   },
   "rollbackPlan": {
-    "method": "Restore the previous ROBOCZA artifacts or revert the publication commit.",
-    "previousPublicationCommit": "a7d2375c50028dffaf64ce88d87d39ab5ef39231"
+    "method": "Revert the ROBOCZA publication commit",
+    "previousPublicationCommit": "a063997827f7bed2082529a408fa369f571c8442"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1279,11 +1274,11 @@
     }
   },
   "publishPlan": {
-    "status": "PREPARED; publication gate pending",
+    "status": "ROBOCZA only",
     "target": "origin/main",
-    "sourceCommit": "b3b4ce20ef2de8225a195045cc6d777020cb18bd"
+    "sourceCommit": "0e7b6400bfd67a491abba0dfbb82c735af39d608"
   },
-  "buildStamp": "2026-12-01 23:12",
+  "buildStamp": "2026-12-02 22:42",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -1291,7 +1286,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 949 — Tempo wzrostu ludności, podgląd drogi i obóz łowiecki",
+  "releaseScope": "FALA 950 — Wojna epoki Kamienia od tury 60",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1309,6 +1304,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 949,
-  "sha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1"
+  "wave": 950,
+  "sha256": "a067a0e47703bd7c0ca066c110f04452be923f75c06372a219111fe081fa7909"
 }
