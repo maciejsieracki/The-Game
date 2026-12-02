@@ -1,0 +1,1 @@
+{"case":"active siege restored without a wall","offered":false,"anchor":7002,"error":{"code":"adapter","detail":"CityWithoutWall(\"900\")"},"battleOpened":false}
