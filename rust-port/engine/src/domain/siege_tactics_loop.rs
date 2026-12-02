@@ -43,7 +43,10 @@ use crate::domain::player_order_move_gate::{
     BacktrackUnit, BlockadeSettings, CompactStepUnit, GroupDoctrine as GateDoctrine, GroupMeta,
     LineMember,
 };
-use crate::domain::player_order_queue::{OrderOutcome, PlayerOrderExec, PlayerUnitFlags};
+use crate::domain::player_order_queue::{
+    self, OrderOutcome, OrderQueueClock, OrderQueueEvent, PlayerOrderExec, PlayerUnitFlags,
+    BUSY_RETRY_MS,
+};
 use crate::domain::player_order_siege_manual::{
     siege_manual_order_step, SiegeEnemy, SiegeManualEnv, SiegeManualScene, SiegeManualUnit,
 };
@@ -153,6 +156,19 @@ pub trait LoopBody {
     /// R-RUSTPORT-P4-417A: `u.playerOrder.type === 'none' && !this._isUnitDoctrineAuto(u)` (`battleScene.ts:6020-6025`,
     /// bezczynna jednostka gracza nie zużywa tury). Domyślnie `false` (ciało bez trybu ręcznego).
     fn player_unit_idle(&self, _unit: UnitRef) -> bool {
+        false
+    }
+    /// Wykonanie rozkazu ręcznego w kolejce poza zwykłą aktywacją.
+    fn run_manual_queue(
+        &mut self,
+        _st: &mut TurnSeqState,
+        _clock: &mut VirtualClock<LoopTimer>,
+        _queue: &mut Vec<String>,
+        _step: ManualQueueStep<'_>,
+    ) -> ManualQueueProgress {
+        ManualQueueProgress::default()
+    }
+    fn live_manual_exec(&self) -> bool {
         false
     }
     /// Start ciała jednostki. Zwraca czas trwania (ms), po którym sterownik planuje zakończenie.
@@ -338,6 +354,30 @@ pub enum LoopTimer {
     /// Obrona r2 (E2-1b): `done()` aktywacji po ogonie ciała ([`LoopBody::take_tail`]): koniec lunge + `BLOW_SETTLE_MS`
     /// po ciosie albo `RANGED_GAP_MS` po trafieniu strzału.
     BodyTail(UnitRef),
+    ManualQueueRetry(usize),
+}
+
+pub enum ManualQueueStep<'a> {
+    Start(&'a [String]),
+    Retry(usize),
+    Done(usize),
+}
+
+#[derive(Default)]
+pub struct ManualQueueProgress {
+    active: bool,
+    direct: Option<(UnitRef, f64, usize)>,
+    refresh: bool,
+}
+
+impl OrderQueueClock for VirtualClock<LoopTimer> {
+    fn retry_when_busy(&mut self, idx: usize, planning: bool) -> ScheduleOutcome<usize> {
+        match self.schedule(BUSY_RETRY_MS, LoopTimer::ManualQueueRetry(idx), planning) {
+            ScheduleOutcome::Queued => ScheduleOutcome::Queued,
+            ScheduleOutcome::Dropped => ScheduleOutcome::Dropped,
+            ScheduleOutcome::RunNow(_) => ScheduleOutcome::RunNow(idx),
+        }
+    }
 }
 
 /// Web `stagger += 180` (`battleScene.ts:4216`): odstęp między wystrzałami kolejnych wież.
@@ -720,6 +760,11 @@ impl<B: LoopBody> TurnSeqEnv for SiegeEnv<B> {
 pub struct SiegeLoop<B: LoopBody> {
     pub st: TurnSeqState,
     pub env: SiegeEnv<B>,
+    manual_ids: Vec<String>,
+    manual_active: bool,
+    manual_direct: Option<(UnitRef, usize)>,
+    manual_delayed_step: Option<SeqStep>,
+    manual_refresh_count: u64,
     /// Ślad zdarzeń w kolejności pinu: `turn:N`, `check:<miejsce>:<wynik>`, `act:<jednostka>@<vNow>`.
     pub trace: Vec<String>,
     /// Zwycięzca po zakończeniu bitwy (`None` gdy jeszcze trwa).
@@ -789,6 +834,11 @@ impl<B: LoopBody> SiegeLoop<B> {
         Self {
             st,
             env,
+            manual_ids: Vec::new(),
+            manual_active: false,
+            manual_direct: None,
+            manual_delayed_step: None,
+            manual_refresh_count: 0,
             trace: Vec::new(),
             winner: None,
             unsupported: None,
@@ -1135,12 +1185,85 @@ impl<B: LoopBody> SiegeLoop<B> {
         )
     }
 
+    pub fn manual_queue_active(&self) -> bool {
+        self.manual_active && !self.st.finished
+    }
+
+    pub fn manual_refresh_count(&self) -> u64 {
+        self.manual_refresh_count
+    }
+
+    pub fn execute_manual_queue(
+        &mut self,
+        clock: &mut VirtualClock<LoopTimer>,
+        ids: &[String],
+    ) -> bool {
+        if self.st.finished || self.manual_active || !self.env.body.live_manual_exec() {
+            return false;
+        }
+        self.run_manual_queue(clock, ManualQueueStep::Start(ids));
+        true
+    }
+
+    fn run_manual_queue(&mut self, clock: &mut VirtualClock<LoopTimer>, step: ManualQueueStep<'_>) {
+        self.env.body.set_now(clock.v_now);
+        let progress =
+            self.env
+                .body
+                .run_manual_queue(&mut self.st, clock, &mut self.manual_ids, step);
+        self.manual_active = progress.active;
+        if progress.refresh {
+            self.manual_refresh_count += 1;
+        }
+        if let Some((unit, dur, index)) = progress.direct {
+            self.manual_direct = Some((unit, index));
+            self.st.busy = true;
+            self.drain_body();
+            self.schedule_body_timers(clock);
+            if !self.env.body.march_pending(unit) {
+                let _ = self.schedule_body(
+                    clock,
+                    dur,
+                    LoopTimer::BodyDone(unit),
+                    RafPlanKey::Done(unit),
+                    false,
+                );
+            }
+        } else {
+            self.drain_body();
+            self.schedule_body_timers(clock);
+        }
+        if self.manual_direct.is_none() {
+            if let Some(step) = self.manual_delayed_step.take() {
+                let _ = clock.schedule(0.0, LoopTimer::Step(step), false);
+            }
+        }
+    }
+
+    fn body_activation_done(
+        &mut self,
+        clock: &mut VirtualClock<LoopTimer>,
+        unit: UnitRef,
+        out: &mut Vec<SeqEvent>,
+    ) {
+        if self.env.body.live_manual_exec() {
+            self.st.busy = false;
+        }
+        if let Some((direct, index)) = self.manual_direct {
+            if direct == unit {
+                self.manual_direct = None;
+                self.run_manual_queue(clock, ManualQueueStep::Done(index));
+                return;
+            }
+        }
+        activation_done(&mut self.st, &mut self.env, unit, out);
+    }
+
     fn apply(&mut self, clock: &mut VirtualClock<LoopTimer>, events: Vec<SeqEvent>) {
         for ev in events {
             match ev {
-                SeqEvent::CounterBudgetBeginTurn
-                | SeqEvent::Banner { .. }
-                | SeqEvent::RefreshQueuedVisuals => {}
+                SeqEvent::CounterBudgetBeginTurn | SeqEvent::Banner { .. } => {}
+                SeqEvent::RefreshQueuedVisuals => self.manual_refresh_count += 1,
                 // P4-1I3: `hint.textContent = 'Tura ' + roundNo` (`_beginTurn`) = akcja tury.
                 SeqEvent::SetHint { round_no } => {
                     self.emit(clock.v_now, BattleAction::Turn { round_no });
@@ -1199,6 +1322,9 @@ impl<B: LoopBody> SiegeLoop<B> {
                     self.env.body.set_now(clock.v_now);
                     let dur = self.env.body.start(u, &self.st);
                     self.env.body.after_start(u, &mut self.st);
+                    if self.env.body.live_manual_exec() {
+                        self.st.busy = true;
+                    }
                     self.drain_body();
                     // K5LOOP-SIEGE-ATK-B: `_schedule` z wnętrza ciała przed `done()` (np. `_attackWallTile` `:7555`).
                     self.schedule_body_timers(clock);
@@ -1227,6 +1353,12 @@ impl<B: LoopBody> SiegeLoop<B> {
     fn fire(&mut self, clock: &mut VirtualClock<LoopTimer>, timer: LoopTimer) {
         let mut out = Vec::new();
         match timer {
+            LoopTimer::Step(step) if self.manual_direct.is_some() => {
+                self.manual_delayed_step = Some(step);
+            }
+            LoopTimer::ManualQueueRetry(index) => {
+                self.run_manual_queue(clock, ManualQueueStep::Retry(index));
+            }
             LoopTimer::Step(SeqStep::BeginTurn) => {
                 begin_turn(&mut self.st, &mut self.env, &mut out);
             }
@@ -1249,11 +1381,11 @@ impl<B: LoopBody> SiegeLoop<B> {
                     );
                 } else {
                     let _ = self.env.body.take_raf_plan(RafPlanKey::Tail(u));
-                    activation_done(&mut self.st, &mut self.env, u, &mut out);
+                    self.body_activation_done(clock, u, &mut out);
                 }
             }
             LoopTimer::BodyTail(u) => {
-                activation_done(&mut self.st, &mut self.env, u, &mut out);
+                self.body_activation_done(clock, u, &mut out);
             }
             LoopTimer::BodyTimer(id) => {
                 self.env.body.set_now(clock.v_now);
@@ -2079,6 +2211,7 @@ pub struct ProdBody<R: RollSource> {
     /// Domyślnie wyłączony ([`ManualState::exec`] = `false`): tag `tryb-reczny` jak dotąd.
     pub manual: ManualState,
     manual_siege_walk: bool,
+    manual_pending_direct: Option<(UnitRef, f64)>,
     /// Zagrożenia zamknięte w predykacie `safe` do końca tego marszu (pin `:8108–8134`).
     safe_walk: Option<(UnitRef, Vec<Threat>)>,
     /// R-RUSTPORT-P4-417A: wywołanie `_performPlayerOrder` poza aktywacją (`_executeUnitsImmediate`, `:18608`): bez
@@ -2781,6 +2914,7 @@ impl<R: RollSource> ProdBody<R> {
             walk_deferred: None,
             manual: ManualState::new([units[0].len(), units[1].len()]),
             manual_siege_walk: false,
+            manual_pending_direct: None,
             safe_walk: None,
             direct_order: false,
             terrain: None,
@@ -5862,6 +5996,55 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
     fn set_ff_active(&mut self, ff_active: bool) {
         self.ff_active = ff_active;
     }
+    fn live_manual_exec(&self) -> bool {
+        self.manual_siege_walk
+    }
+
+    fn run_manual_queue(
+        &mut self,
+        st: &mut TurnSeqState,
+        clock: &mut VirtualClock<LoopTimer>,
+        queue: &mut Vec<String>,
+        step: ManualQueueStep<'_>,
+    ) -> ManualQueueProgress {
+        let mut exec = ManualQueue { body: self, st };
+        let result = match step {
+            ManualQueueStep::Start(ids) => {
+                exec.st.auto_battle_suspended = false;
+                let (accepted, result) =
+                    player_order_queue::execute_units_immediate(&mut exec, clock, ids, false);
+                *queue = accepted;
+                result
+            }
+            ManualQueueStep::Retry(index) => {
+                player_order_queue::on_timer(&mut exec, clock, queue, index, false)
+            }
+            ManualQueueStep::Done(index) => {
+                player_order_queue::on_order_done(&mut exec, clock, queue, index, false)
+            }
+        };
+        let refresh = result
+            .events
+            .iter()
+            .any(|e| matches!(e, OrderQueueEvent::RefreshQueuedOrderVisuals));
+        let deferred = result
+            .events
+            .iter()
+            .any(|e| matches!(e, OrderQueueEvent::Defer { .. }));
+        let direct = result
+            .awaiting
+            .zip(self.manual_pending_direct.take())
+            .map(|(index, (unit, dur))| (unit, dur, index));
+        if refresh {
+            queue.clear();
+        }
+        ManualQueueProgress {
+            active: deferred || direct.is_some(),
+            direct,
+            refresh,
+        }
+    }
+
     fn take_actions(&mut self) -> Vec<TimedAction> {
         std::mem::take(&mut self.actions)
     }
@@ -8810,8 +8993,13 @@ impl<R: RollSource> ProdBody<R> {
         let dur = LoopBody::start(self, unit, &*st);
         self.direct_order = false;
         let completed = dur <= 0.0 && !self.march_pending(unit);
+        if self.manual_siege_walk {
+            LoopBody::after_start(self, unit, st);
+        }
         if completed {
             LoopBody::complete(self, unit, st);
+        } else if self.manual_siege_walk {
+            self.manual_pending_direct = Some((unit, dur));
         }
         DirectOrder { dur, completed }
     }

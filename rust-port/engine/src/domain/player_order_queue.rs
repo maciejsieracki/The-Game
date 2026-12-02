@@ -23,6 +23,17 @@ use crate::domain::siege_tactics_clock::{ScheduleOutcome, VirtualClock};
 /// Web `this._schedule(40, ...)` w busy-gate (`battleScene.ts:18601`).
 pub const BUSY_RETRY_MS: f64 = 40.0;
 
+/// Zegar kolejki może współdzielić kolejkę timerów całej sceny.
+pub trait OrderQueueClock {
+    fn retry_when_busy(&mut self, idx: usize, planning: bool) -> ScheduleOutcome<usize>;
+}
+
+impl OrderQueueClock for VirtualClock<usize> {
+    fn retry_when_busy(&mut self, idx: usize, planning: bool) -> ScheduleOutcome<usize> {
+        self.schedule(BUSY_RETRY_MS, idx, planning)
+    }
+}
+
 /// Pola jednostki gracza czytane przez `_executeUnitsImmediate` (web `RuntimeBattleUnit`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct PlayerUnitFlags {
@@ -80,7 +91,7 @@ pub struct StepResult<E> {
 /// Zwraca kolejke po filtrze startowym (`:18580-18583`) i wynik pierwszego przebiegu `runNext(0)`.
 pub fn execute_units_immediate<X: PlayerOrderExec>(
     exec: &mut X,
-    clock: &mut VirtualClock<usize>,
+    clock: &mut impl OrderQueueClock,
     unit_ids: &[String],
     planning: bool,
 ) -> (Vec<String>, StepResult<X::Event>) {
@@ -101,7 +112,7 @@ pub fn execute_units_immediate<X: PlayerOrderExec>(
 /// Wznowienie po odroczeniu busy-gate: web `this._schedule(40, () => runNext(idx))`, timer z [`VirtualClock`].
 pub fn on_timer<X: PlayerOrderExec>(
     exec: &mut X,
-    clock: &mut VirtualClock<usize>,
+    clock: &mut impl OrderQueueClock,
     queue: &[String],
     idx: usize,
     planning: bool,
@@ -112,7 +123,7 @@ pub fn on_timer<X: PlayerOrderExec>(
 /// Callback `done` z `_performPlayerOrder` wywolany asynchronicznie dla `queue[idx]`: `u.acted = true`, potem `runNext(idx + 1)`.
 pub fn on_order_done<X: PlayerOrderExec>(
     exec: &mut X,
-    clock: &mut VirtualClock<usize>,
+    clock: &mut impl OrderQueueClock,
     queue: &[String],
     idx: usize,
     planning: bool,
@@ -124,7 +135,7 @@ pub fn on_order_done<X: PlayerOrderExec>(
 /// Web `runNext(idx)` (`battleScene.ts:18585-18611`) z lancuchem wywolan synchronicznych.
 fn run_from<X: PlayerOrderExec>(
     exec: &mut X,
-    clock: &mut VirtualClock<usize>,
+    clock: &mut impl OrderQueueClock,
     queue: &[String],
     start: usize,
     planning: bool,
@@ -152,7 +163,7 @@ fn run_from<X: PlayerOrderExec>(
         }
         // Busy-gate: `if (this.busy) { this._schedule(40, () => runNext(idx)); return; }`
         if exec.is_busy() {
-            match clock.schedule(BUSY_RETRY_MS, idx, planning) {
+            match clock.retry_when_busy(idx, planning) {
                 ScheduleOutcome::RunNow(next) => {
                     idx = next;
                     continue;
