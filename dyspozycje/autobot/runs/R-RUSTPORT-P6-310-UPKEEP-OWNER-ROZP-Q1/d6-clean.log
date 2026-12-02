@@ -1,0 +1,7 @@
+{"pin":"07d2fbd72f758705f8e1d59cc4968027ffbafe75","node":"v24.22.3","typescript":"5.9.3","sourceFiles":110,"sourceDigest":"68f6c1f408480a65d29383eb3365e89c2ca5bafc539bc8d0b4da4d68dc3a978a","lines":[44361,9557,38356,38393,9573,44709,46490],"mutant":false}
+{"case":"menu-easy_cs-hard","menu":"easy","cs":"hard","csVsPlayer":"hard","owners":[0,2,7],"levels":["easy","easy","hard"],"legacyGold":[4,4,8],"noResolverGold":[4,4,4],"realGold":[4,4,4],"campFood":[1.52,1.52,1.24]}
+{"case":"menu-hard_cs-normal","menu":"hard","cs":"normal","csVsPlayer":"normal","owners":[0,2,7],"levels":["hard","hard","normal"],"legacyGold":[8,8,4],"noResolverGold":[8,8,8],"realGold":[4,4,4],"campFood":[1.24,1.24,2]}
+{"case":"equal-normal","menu":"normal","cs":"normal","csVsPlayer":"normal","owners":[0,2,7],"levels":["normal","normal","normal"],"legacyGold":[4,4,4],"noResolverGold":[4,4,4],"realGold":[4,4,4],"campFood":[2,2,2]}
+{"case":"saved-legacy-no-override","menu":"hard","cs":"easy","csVsPlayer":"hard","owners":[0,2,7],"levels":["hard","hard","easy"],"legacyGold":[8,8,4],"noResolverGold":[8,8,8],"realGold":[4,4,4],"campFood":[1.24,1.24,1.52]}
+D6 PASS
+clean exit=0
