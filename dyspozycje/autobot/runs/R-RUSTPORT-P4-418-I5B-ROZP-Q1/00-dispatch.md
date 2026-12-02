@@ -1,0 +1,7 @@
+# #418 — stan I5b i zakres dalszego BATTLE-ACTIONS-SIEGE
+
+**Runda 1/5, tylko odczyt.** Rust integracja `c77fe18d4d091815ccdefce060122fd2ce8ba542`. Pin WEB `07d2fbd72f758705f8e1d59cc4968027ffbafe75` wyłącznie do odczytu. Źródło `KOLEJKA-RUST.md` oraz `REJESTR-RUST.md` ok. 3987–4009. #422 i W7 wstrzymane na niedostępnym wykonawcy. #418 to jedyny aktualnie działający temat 3D i nie wymaga Cargo. Odczyt refs nie wykazał kandydata o tym ID. Historyczne I5a `24c8f3b75` i I5b `a22257a91` są przodkami bazy. `related_to` I5b i #369/#423, `blocks` #419 i #424 zgodnie z kolejką.
+
+**Cel.** Odróżnij na aktualnej bazie już obecne warianty DTO i konsumenta od brakujących wywołań produkcyjnych oraz wektorów. Zmapuj proces od `ProdBody` przez `actions_to_dto` i `siege_battle_apply::payload` do rzeczywistej powierzchni aplikacji, z rozróżnieniem klienta Rust i powłoki Tauri. Rozlicz jedenaście wariantów I5b, wcześniejsze długi `FC-U3-MISS`, E20 `rubble`, `PLAYBACK-OVERLAP` i `SHOT-LAND-AT-RENDER` tylko w zakresie weryfikowalnym w aktualnych źródłach/testach. Wyznacz najmniejszy kwalifikowany następny zakres dla #419/#423/#424 albo dowód istniejącej integracji. Nie udawaj wykonania nowych testów lub potwierdzenia renderera z samego istnienia typu.
+
+**Bramka rozpoznania.** Wynik zawiera trwałe ścieżki, linie lub SHA, rozróżnia pomiar źródłowy od bramki wywołania. Żadnych zmian w kodzie i brak uruchomień silnika. Raporty na gałęzi kolejki. Operator → Evaluator → warunkowa Obrona → niezależny Final Control. Bez zmian `main`, `gra/`, WEB i wydań.
