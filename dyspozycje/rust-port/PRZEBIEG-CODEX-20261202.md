@@ -297,3 +297,8 @@ Clippy na połączonym `af9d159` wykazał dwa zbędne rzutowania i64 w nowej ase
 
 - Przywrócono lokalny toolchain `rustc 1.97.0 (2d8144b78)`, `cargo 1.97.0 (c980f4866)`, rustfmt i Clippy z archiwów zgodnych z SHA-256 manifestu. Pomiar przed wznowieniem: 18 152 022 016 B wolnego. Ponowny odczyt refs: #422 `045f50afbc`, baza W9 `dc287e5411`; brak oddzielnego zdalnego refa W9 i działającego Cargo w tym środowisku.
 - Odrębny Operator Codex (Luna/high) wznowił W9 A w tej samej rundzie 1/5 według `d0a94b32`. To jedyny aktywny temat 3D i jedyna rezerwacja Cargo. Pierwszy krok to odtworzenie czerwonego wyniku `NoDefendersWallIntact` zapisanego w `32374753`. D4 pozostaje odrębnym rozpoznaniem bez Cargo.
+
+## D4 r1 · odtworzony pomiar i punkt kontrolny W9 A
+
+- #310 D4 Operator odtworzył pomiar z przypiętym TypeScript 5.9.3 i WEB `07d2fbd72`. Clean EXIT 0; mutacja Steli odtworzyła zmianę kultury z 1 na 2 w `advanceCityEconomy`, a kontrola parytetu zwróciła EXIT 1. Sonda, logi i raport w [katalogu D4](../autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/01-operator-r1.md). Oczekuje niezależna ocena; #304 nadal otwarte.
+- W9 A: świeży czerwony test mostu EXIT 101. Taran 7099 w składzie ataku, pusta lista Ready, brak obrońców. Start zwrócił `NoDefendersWallIntact { city_id: 900 }` zamiast `NoDefendersCaptureRequested { city_id: 900 }`. Lokalny `a5195509c39f328a68e6fa9eb1c2e432bc0500e2` i zdalny `375be031791f74d919567911a43452cb48291ce6` na `codex/rust-w9-a-wip` mają identyczny blob testu `3af3c628efd685eb36cd1bde4039d67bf6a9f3d3`. Dowód SHA-256 `a7a0d19969d9dde14152338c9643d15e09a04a02eb12f45da5dd43a5a3193960`. Runda 1 trwa przy tym samym ID i jednym slocie 3D.
