@@ -102,6 +102,7 @@ jobs:
           rustup show active-toolchain
 
       - name: Format check
+        # Python batches avoid Windows' command-line limit while preserving cargo fmt targets.
         run: python ../../.github/scripts/check-rustfmt-batches.py Cargo.toml
 
       - name: Public parity and golden vectors
