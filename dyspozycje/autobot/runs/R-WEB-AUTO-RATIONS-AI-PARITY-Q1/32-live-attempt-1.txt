@@ -1,0 +1,12 @@
+locator.check: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('checkbox', { name: 'Korzystaj z zapasów' })[22m
+[2m    - locator resolved to <input type="checkbox" data-autofeed-stockpile=""/>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+
+    at /dev/shm/ration-int-github/dyspozycje/autobot/runs/R-WEB-AUTO-RATIONS-AI-PARITY-Q1/32-integrated-live-runner.cjs:70:20
