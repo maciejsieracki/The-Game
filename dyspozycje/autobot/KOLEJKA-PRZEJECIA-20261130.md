@@ -229,3 +229,7 @@ Zatwierdzone Q40=C obejmuje masy 8–56. Kolejny Operator czeka na oddzielną de
 ## ECHO Q40-geometria=B — 2 grudnia 2026
 
 Właściciel wybrał B. Wznawiamy Operatora od 52bc1b7d na izolowanej gałęzi Q40, baza main a0639978. Dostosować długości i rozstaw wszystkich poziomów do geometrii końcowej masy oraz planować pokrycie wspólnie. Zachować maskę lądu, pełne 1:4:16 od 57, wyjątek krótkich rzek 8–56 i limit ujść 7. Oddzielne próby 57–59, mas 83/145/265, Continents s42 i Pangea s7. Następnie pełne bramki, deterministyczność i wydajność. Ponowna niezależna ocena po zapisaniu dowodów Operatora.
+
+## Q40-geometria=B — kalibracja i niezależna ocena
+
+Operator zapisał próby w f6bf1ddd, Evaluator potwierdził BLOCK ocenianej kalibracji w 937773373. Oba wyniki odczytano z GitHuba z gałęzi codex/q40-c-small-streams. TypeScript i mała bramka 68/68 zaliczone. Duża bramka ujść FAIL (Continents s42 11 mas, luka 112; Pangea s7 1 masa, luka 22). Brak pełnego drzewa w badanych klasach na 83/145/265. Zakres prób nie dowodzi niemożliwości B. Operator wznowiony od 937773373 z prototypem wspólnego planowania koryta i wszystkich gałęzi, począwszy od 83. Integracja i ROBOCZA oczekują na kwalifikujący wynik i bramki.
