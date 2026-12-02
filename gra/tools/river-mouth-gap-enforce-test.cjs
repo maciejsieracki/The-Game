@@ -59,8 +59,10 @@ const cases = [
   { w: 168, h: 120, seed: 42, typ: 'kontynenty', landFraction: 0.3 },
   { w: 168, h: 120, seed: 7, typ: 'pangea', landFraction: 0.35 },
 ];
+const onlyPangea = process.argv.includes('--pangea-only');
+const selectedCases = onlyPangea ? cases.filter((testCase) => testCase.typ === 'pangea') : cases;
 
-for (const { w, h, seed, typ, landFraction } of cases) {
+for (const { w, h, seed, typ, landFraction } of selectedCases) {
   const map = M.generateMap(w, h, seed, typ, {
     mapSizeMenuLabel: 'Standardowy',
     landFraction,

@@ -25,6 +25,11 @@ const W = 168, H = 120, MAP_SEED = 42, TARGET_MASS = 83;
 const snapshotArg = process.argv.find((arg) => arg.startsWith('--snapshot='));
 const capArg = process.argv.find((arg) => arg.startsWith('--max-nodes='));
 const searchCap = capArg ? Number(capArg.slice('--max-nodes='.length)) : 1_000_000;
+const targetArg = process.argv.find((arg) => arg.startsWith('--collect-length='));
+const collectLen = targetArg ? Number(targetArg.slice('--collect-length='.length)) : null;
+const limitArg = process.argv.find((arg) => arg.startsWith('--collect-limit='));
+const collectLimit = limitArg ? Number(limitArg.slice('--collect-limit='.length)) : 0;
+const collectedRoutes = [];
 let hexes;
 if (snapshotArg) {
   const snapshot = JSON.parse(fs.readFileSync(snapshotArg.slice('--snapshot='.length), 'utf8'));
@@ -99,6 +104,10 @@ let pathKeys = new Set();
 function dfs(path) {
   expanded++;
   if (path.length > maxLength) { maxLength = path.length; longestPath = path.slice(); }
+  if (collectLen != null && path.length >= collectLen) {
+    if (path.length === collectLen && collectedRoutes.length < collectLimit) collectedRoutes.push(path.slice());
+    return false;
+  }
   if (path.length >= minLen) { foundPath = path.slice(); return true; }
   if (expanded >= searchCap) return false;
   pathKeys = new Set(path.map((p) => `${p.q},${p.r}`));
@@ -150,6 +159,7 @@ const report = {
   pathEndsAtSea: route.length > 0 && M.pathEndsAtSea(hexes, routeInlandToMouth, W, H),
   pathUnique: routeKeys.size === route.length,
   routeMouthToInland: route,
+  ...(collectLen != null ? { collectedRoutes, collectLen, collectLimit } : {}),
   distanceProfile,
   theoreticalLandBudget: {
     main: mainLandCells, mediumBranchTails: mediumTailCells, tributaryTails: tributaryTailCells,

@@ -49,9 +49,11 @@ function countKinds(kinds) {
 const W = 168, H = 120, MAP_SEED = 42;
 const oldInfo = console.info, oldWarn = console.warn;
 console.info = () => {}; console.warn = () => {};
+const snapshotArg = process.argv.find((arg) => arg.startsWith('--snapshot='));
 let map;
 try {
-  map = M.generateMap(W, H, MAP_SEED, 'kontynenty', {
+  map = snapshotArg ? JSON.parse(fs.readFileSync(snapshotArg.slice('--snapshot='.length), 'utf8'))
+    : M.generateMap(W, H, MAP_SEED, 'kontynenty', {
     mapSizeMenuLabel: 'Standardowy', landFraction: 0.3,
     worldDensity: { rivers: 'medium', forest: 'medium', desert: 'medium', relief: 'medium' },
   });
@@ -59,6 +61,11 @@ try {
 const masses = M.groupLandMassKeys(map.hexes).sort((a, b) => b.length - a.length);
 const targets = masses.map((keys, index) => ({ keys, size: keys.length, rank: index + 1 }))
   .filter((m) => [265, 145, 83].includes(m.size));
+const massArg = process.argv.find((arg) => arg.startsWith('--mass='));
+const requestedMass = massArg ? Number(massArg.slice('--mass='.length)) : null;
+if (requestedMass != null) {
+  for (let i = targets.length - 1; i >= 0; i--) if (targets[i].size !== requestedMass) targets.splice(i, 1);
+}
 console.log(`source map=continents 168x120 seed=42; target masses=${targets.map(m => `${m.size}(rank${m.rank})`).join(', ')}`);
 const paramsBase = M.resolveRiverMapParams('medium', W, H);
 console.log(`resolved medium main minLen=${paramsBase.minLen}, maxLen=${paramsBase.maxLen}`);
@@ -76,6 +83,27 @@ for (const target of targets) {
   }
   // One paired parameter diagnosis, same deterministic RNG, to expose main-length gating.
   runs.push({ rep: 0, name: 'main-minLen-12', branchTrials: 12, buildAttempts: 6, minLen: 12 });
+  if (process.argv.includes('--compact-classes')) {
+    // Controlled calibration classes. Defaults preserve production geometry; these overrides
+    // are passed only into the isolated mass fixture by setRiverTreeSearchTuningOverride.
+    const minLen = target.size === 83 ? 19 : paramsBase.minLen;
+    runs.push({ rep: 0, name: `compact-main${minLen}-medium6-small2`, branchTrials: 12, buildAttempts: 6,
+      minLen, mediumNet: [6, 6], smallNet: [2, 2], mediumSameGap: 4, mediumOppGap: 2,
+      maxMainCandidates: Number.MAX_SAFE_INTEGER, backtrackBudget: 2048, backtrackBudgetPerMain: 512, replaceGreedy: true });
+    runs.push({ rep: 0, name: `compact-main${minLen}-medium5-small2`, branchTrials: 12, buildAttempts: 6,
+      minLen, mediumNet: [5, 5], smallNet: [2, 2], mediumSameGap: 3, mediumOppGap: 1,
+      mediumAnchorSeaDist: 2, maxMainCandidates: Number.MAX_SAFE_INTEGER, backtrackBudget: 2048, backtrackBudgetPerMain: 512, replaceGreedy: true });
+    runs.push({ rep: 0, name: `compact-main${minLen}-medium3-small1`, branchTrials: 12, buildAttempts: 6,
+      minLen, mediumNet: [3, 3], smallNet: [1, 1], mediumSameGap: 2, mediumOppGap: 0,
+      smallSameGap: 1, smallOppGap: 0, mediumAnchorSeaDist: 1,
+      maxMainCandidates: Number.MAX_SAFE_INTEGER, backtrackBudget: 2048, backtrackBudgetPerMain: 512, replaceGreedy: true });
+  }
+  if (process.argv.includes('--deep-compact') && target.size === 265) {
+    runs.push({ rep: 0, name: 'deep-compact-main25-medium3-small1-gap2/0-anchor1', branchTrials: 12, buildAttempts: 6,
+      minLen: paramsBase.minLen, mediumNet: [3, 3], smallNet: [1, 1], mediumSameGap: 2, mediumOppGap: 0,
+      smallSameGap: 1, smallOppGap: 0, mediumAnchorSeaDist: 1,
+      maxMainCandidates: Number.MAX_SAFE_INTEGER, backtrackBudget: 8192, backtrackBudgetPerMain: 2048, replaceGreedy: true });
+  }
   if (backtrack && target.size === 265) {
     runs.push({
       rep: 0, name: 'backtracking-512-per-main', branchTrials: 12, buildAttempts: 6,
@@ -101,8 +129,12 @@ for (const target of targets) {
     M.setRiverTreeSearchTuningOverride({
       branchTrials: run.branchTrials, buildAttempts: run.buildAttempts,
       maxMainCandidates: run.maxMainCandidates,
-      backtrackBudget: run.backtrackBudget, replaceGreedy: run.replaceGreedy,
-      backtrackBudgetPerMain: run.backtrackBudgetPerMain,
+      mediumNet: run.mediumNet, smallNet: run.smallNet,
+      mediumSameGap: run.mediumSameGap, mediumOppGap: run.mediumOppGap,
+      mediumAnchorSeaDist: run.mediumAnchorSeaDist,
+      smallSameGap: run.smallSameGap, smallOppGap: run.smallOppGap,
+      backtrackBudget: run.backtrackBudget, backtrackBudgetPerMain: run.backtrackBudgetPerMain,
+      replaceGreedy: run.replaceGreedy,
     });
     const diagnostics = [];
     const params = { ...paramsBase, minLen: run.minLen };
