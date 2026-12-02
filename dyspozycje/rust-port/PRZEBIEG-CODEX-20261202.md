@@ -60,3 +60,9 @@ Odczyt logu potwierdził `mutations exit=0` i pięć mutantów wykrytych przez t
 
 - `c77fe18d4d091815ccdefce060122fd2ce8ba542` potwierdzony na `rust-port/parity-v2` i kopii `rust-port-wip/417a-r4-verified-fc`. Pełna bramka dotyczy identycznego drzewa silnika `10be131e`. Po odczycie usunięto 4,6 GiB odtwarzalnych plików buildu #417A i wygenerowany Cargo.lock. Raporty są na zdalnym Gicie.
 - Jeden aktywny temat 3D: #422. Role #417A zakończone. Zgłoszenie zostało sprawdzone pod kątem duplikatów po nazwach z kolejki i refs. Dispatch `a90c938b6948923a8cf529382af55e904f9c859f` zapisano przed startem Operatora.
+
+## Pierwszy checkpoint #422 i natywny preflight
+
+- Zdalny `d253a0dbe39ddcc6125b30ede0463ff44d2278ab` na `codex/rust-422-wip` ma to samo drzewo co lokalne `9b2d6100476f809f47603319bf9775af6258a1ce` (`fe62b01949352ca2ea36a63da11eeb4aa38c6c7c`). WIP zmienia część wykonania marszu w dwóch plikach silnika. Jawny cel i migawka zagrożeń trafiają do zwykłego marszu oblężniczego. Celowany test kompatybilności wcześniejszych wektorów r3 EXIT 0. Kontrakt sesji/mostu i dowód nowego zachowania pozostają w implementacji.
+- Podpisany snapshot Debiana z 2026-11-30 posłużył do odtworzenia zależności w lokalnym sysroocie przez pobranie i ekstrakcję paczek. `pkg-config` rozwiązał GTK 3.24.49, WebKitGTK/JavaScriptCore 2.54.3 i Soup 3.6.5. Prosty test C z GTK i WebKitGTK skompilował i zlinkował się, EXIT 0. Jest to dowód dostępności kompilacji zależności, kompilacja Tauri jeszcze NIE_ZMIERZONO.
+- Próba Xvfb zakończyła się błędem utworzenia lokalnego gniazda X11. Niezależny odczyt `socket(AF_UNIX)` zwrócił `EPERM`. Natywne uruchomienie okna na tym runnerze pozostaje zablokowane. Wpięcie silnika, kontrakt i testy ścieżki produkcyjnej poza natywnym oknem są nadal kwalifikowane.
