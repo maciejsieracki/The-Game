@@ -20,7 +20,7 @@ use civ_engine::domain::playable::{
     PlayableState, PlayableTerrain, PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::siege_battle_apply::{
-    self, SiegeBattleError, SiegeBattlePayload, SiegeBattlePhaseDto,
+    self, SiegeBattleError, SiegeBattleErrorDto, SiegeBattlePayload, SiegeBattlePhaseDto,
 };
 use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
 use civ_view_model::battle::{BattleActionKindDto, BattleWinner};
@@ -164,6 +164,33 @@ fn step(ms: f64) -> EngineCommand {
     EngineCommand::StepSiegeBattle {
         wall_ms: WallMs(ms),
     }
+}
+
+fn save_text(b: &mut EngineBridge<CivEngineAdapter>) -> String {
+    send(b, EngineCommand::SaveGame)
+        .expect("SaveGame")
+        .response
+        .save_game
+        .expect("SaveGame niesie tekst snapshotu")
+}
+
+fn siege_battles_started(save: &str) -> u64 {
+    serde_json::from_str::<serde_json::Value>(save)
+        .expect("SaveGame JSON")
+        .get("playable")
+        .and_then(|playable| playable.get("siegeBattlesStarted"))
+        .and_then(serde_json::Value::as_u64)
+        .expect("SaveGame zawiera licznik siegeBattlesStarted")
+}
+
+fn assert_no_active_siege_battle(b: &mut EngineBridge<CivEngineAdapter>, context: &str) {
+    let err = send(b, step(16.0)).expect_err(context);
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected, "{context}");
+    assert_eq!(
+        err.siege_battle,
+        Some(SiegeBattleErrorDto::NoActiveBattle),
+        "{context}"
+    );
 }
 
 /// Obrona r1 (Z1): kontrakt konsumenta `renderer/src/battle/playback.rs` — `push_actions(actions)` (wszystko albo nic,
@@ -560,6 +587,111 @@ fn bramki_startu_wg_launch_siege_storm() {
     let e = send(&mut b, start()).expect_err("mur nienaruszony");
     assert_eq!(e.code, BridgeErrorCode::EngineRejected);
     assert_eq!(b.adapter().state(), &empty);
+}
+
+#[test]
+fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
+    let mut st = state_for(&scn_quick());
+    st.units.retain(|u| u.owner_id.get() != ENEMY);
+    st.siege_machines_ready.clear();
+    add_unit(&mut st, 7099, HUMAN, (CITY_POS.0 + 1, CITY_POS.1), "Taran");
+
+    let mut b = bridge_for(st.clone());
+    let capture = SiegeBattleErrorDto::NoDefendersCaptureRequested { city_id: CITY };
+    let wall = SiegeBattleErrorDto::NoDefendersWallIntact { city_id: CITY };
+    let capture_save_before = save_text(&mut b);
+    assert_eq!(siege_battles_started(&capture_save_before), 0);
+    for attempt in 0..2 {
+        let err = send(&mut b, start()).expect_err("start bez obroncow jest odmowiony");
+        assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+        assert_eq!(err.siege_battle, Some(capture.clone()), "proba {attempt}");
+        assert_eq!(
+            b.adapter().state(),
+            &st,
+            "odmowa zachowuje stan, proba {attempt}"
+        );
+        assert_no_active_siege_battle(
+            &mut b,
+            &format!("odmowa przejecia nie tworzy sesji, proba {attempt}"),
+        );
+        assert_eq!(
+            b.adapter().state(),
+            &st,
+            "StepSiegeBattle po odmowie nie zmienia mapy, proba {attempt}"
+        );
+    }
+    let capture_save_after = save_text(&mut b);
+    assert_eq!(capture_save_after, capture_save_before);
+    assert_eq!(siege_battles_started(&capture_save_after), 0);
+
+    let mut without_machine = st.clone();
+    without_machine.units.retain(|u| u.id.get() != 7099);
+    let mut b = bridge_for(without_machine.clone());
+    let wall_save_before = save_text(&mut b);
+    assert_eq!(siege_battles_started(&wall_save_before), 0);
+    for attempt in 0..2 {
+        let err = send(&mut b, start()).expect_err("brak machiny pozostawia mur");
+        assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+        assert_eq!(err.siege_battle, Some(wall.clone()), "proba {attempt}");
+        assert_eq!(
+            b.adapter().state(),
+            &without_machine,
+            "odmowa zachowuje stan, proba {attempt}"
+        );
+        assert_no_active_siege_battle(
+            &mut b,
+            &format!("odmowa nienaruszonego muru nie tworzy sesji, proba {attempt}"),
+        );
+        assert_eq!(
+            b.adapter().state(),
+            &without_machine,
+            "StepSiegeBattle po odmowie nie zmienia mapy, proba {attempt}"
+        );
+    }
+    let wall_save_after = save_text(&mut b);
+    assert_eq!(wall_save_after, wall_save_before);
+    assert_eq!(siege_battles_started(&wall_save_after), 0);
+
+    let mut outside_roster = without_machine.clone();
+    add_unit(
+        &mut outside_roster,
+        7100,
+        HUMAN,
+        (CITY_POS.0 + 4, CITY_POS.1),
+        "Taran",
+    );
+    let mut b = bridge_for(outside_roster.clone());
+    let err = send(&mut b, start()).expect_err("machina poza rosterem nie kwalifikuje");
+    assert_eq!(err.siege_battle, Some(wall.clone()));
+    assert_eq!(b.adapter().state(), &outside_roster);
+
+    let mut foreign = without_machine.clone();
+    foreign.players.push(PlayablePlayer {
+        id: PlayerId::new(ALLY),
+        name: "sojusznik".into(),
+        civilization: "grecy".into(),
+        is_human: false,
+    });
+    add_unit(
+        &mut foreign,
+        7101,
+        ALLY,
+        (CITY_POS.0 + 1, CITY_POS.1),
+        "Taran",
+    );
+    let mut b = bridge_for(foreign.clone());
+    let err = send(&mut b, start()).expect_err("obca machina poza rosterem nie kwalifikuje");
+    assert_eq!(err.siege_battle, Some(wall.clone()));
+    assert_eq!(b.adapter().state(), &foreign);
+
+    let mut with_ready = without_machine.clone();
+    with_ready
+        .siege_machines_ready
+        .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Taran]);
+    let mut b = bridge_for(with_ready.clone());
+    let err = send(&mut b, start()).expect_err("gotowa machina kwalifikuje przejecie");
+    assert_eq!(err.siege_battle, Some(capture));
+    assert_eq!(b.adapter().state(), &with_ready);
 }
 
 #[test]
