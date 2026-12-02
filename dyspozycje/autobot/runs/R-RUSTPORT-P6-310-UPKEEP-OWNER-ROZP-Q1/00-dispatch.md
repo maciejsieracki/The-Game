@@ -1,0 +1,9 @@
+# #310 D6 · trudność utrzymania w tyku ekonomii
+
+Runda 1/5, rozpoznanie bez Cargo. Baza Rust `98136c80b643fb256f6fa012386961586722b147`, pin WEB `07d2fbd72f758705f8e1d59cc4968027ffbafe75`. Plan #310 pozostawił wprost niemierzony wybór trudności per właściciel w D6. Żaden odczytany ref ani raport nie prowadzi tego rozpoznania. #420 zachowuje jedyny aktywny slot 3D, W7 zachowuje jedyny Cargo.
+
+**Cel.** Ustalić obserwowany kontrakt kodu pinu dla D6 przed wdrożeniem #310 i podłączeniem #304. Prześledzić z produkcyjnego wywołania advanceCityEconomy pochodzenie poziomu menu i poziomu miasta-państwa, obsługę gracza, pełnego AI, miasta-państwa, brak osobnej wartości w starszej konfiguracji i odczyt save/load w zakresie, w jakim dotyczy selektora. Oddzielić wyraźnie konsumentów tego selektora w tyku od danych wycenianych według menu. Sprawdzić rzeczywiste istniejące pola oraz konsumentów Rust na wskazanej bazie. Ustalić, których danych brakuje do drogi produkcyjnej. Pozostałe decyzje i wdrożenie poza zakresem.
+
+**Dowód i kryterium.** Wykonać rzeczywisty test/sondę Node z przypiętych deklaracji i danych WEB na co najmniej dwóch różnych parach poziomów, z graczami/pełnym AI/miastem-państwem i wariantem równym, bez przepisywania wzoru. Zmierzyć co najmniej jedną różnicę w rzeczywistych danych utrzymania budynków albo jednostek oraz związać wywołanie z produkcyjnym callsite. Pokazać, że sonda wykrywa zamianę poziomu miasta-państwa na menu. Podać konkretne funkcje, linie, refy, hash logu i to, których przypadków nie wykonano. Raport nie może uznać samego callbacku za produkcyjne wpięcie Rust, całego #310 ani #304 za wykonane. Niezależny Evaluator i Final Control, Obrona tylko przy technicznym zarzucie.
+
+**Allowlista.** Tymczasowe pliki poza checkoutem, zdalnie tylko `dyspozycje/autobot/runs/R-RUSTPORT-P6-310-UPKEEP-OWNER-ROZP-Q1/` na kolejce Rust. Bez zmian źródeł, locków, workflow CI, `main`, `gra/` i wydań WEB.
