@@ -1,0 +1,11 @@
+afb1ef5cd Rust: zapisz kontrolę D4, licznik prób i dispatch r3
+18d1be3ea #310 D4: zapisz niezależną ocenę r1 i dowody powtórzenia
+87fb13799 Rust: zapisz wyniki Operatora D4 i czerwony punkt W9 A
+465e10ebc Rust: zapisz odzyskanie Cargo i wznowienie W9 A r1
+6009c9d3d Rust: zapisz odczyt blokady Z1 i wznowienie D4 r1
+79250b646 Rust: zapisz kontrolę D5 i punkt wznowienia D4
+1cc8d73bd Rust: zabezpiecz punkty wznowienia po utracie wykonawcy
+fa66c0638 #310 D4: zapisz częściowy dowód i awarię środowiska
+8b2482e7b #310 D5: zapisz przekazany niezależny Final Control PASS
+32374753a W9 A: zapisz odtworzony czerwony test i przerwę środowiska
+cad211cef #310 D5: zapisz niezależną ocenę epoki i odtworzenia technologii

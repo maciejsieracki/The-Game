@@ -1,0 +1,7 @@
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/01-operator-r3.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/r3/catalog-parity-r3.cjs
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/r3/catalog-parity-r3.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/r3/d4-clean.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/r3/d4-mutant.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/r3/probe-d4.cjs
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/r3/run-status.txt

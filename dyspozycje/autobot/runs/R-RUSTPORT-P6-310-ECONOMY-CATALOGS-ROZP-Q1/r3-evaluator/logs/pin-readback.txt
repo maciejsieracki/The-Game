@@ -1,0 +1,20 @@
+Independent WEB/Rust pin readback, read-only.
+
+WEB terrain improvement flow:
+- terrain-improvements.ts statically imports ../../data/terrain-improvements.json and casts it as IMPROVEMENTS.
+- applyImprovementBonus reads IMPROVEMENTS[key]?.bonus; applyImprovementBonuses loops keys and invokes the singular helper.
+- economy.ts imports applyImprovementBonuses; tileYield derives tile improvement keys then invokes applyImprovementBonuses(out, impKeys, tile.wlascicielEra).
+- WEB JSON lodzie_rybackie.bonus = food 6, work 6, trade 6.
+
+Rust representation:
+- Rust JSON lodzie_rybackie.bonus = food 2, work 3, trade 3.
+- terrain_map.rs has include_str! for terrain-improvements.json; loader.rs declares the typed field.
+- improvements.rs lazily parses the static JSON through improvement_catalog() and apply_improvement_bonus_era reads catalog rows. improvement_build.rs also reads improvement_catalog().row(...).
+- These are evidence of Rust static parser/domain consumers. They do not prove GameEconomyContext is wired into ordinary AdvanceTurn; earlier independent read found no production context construction in engine/src.
+
+Save/restore:
+- SaveGame.mapSnapshot is a snapshot of map state. serializeMapForSave stores string dictionary indices for terrain/overlay/improvement keys and optional improvement layers. buildGameMapFromSnapshot restores those keys from the dictionary; loadMapForSave picks snapshot when valid.
+- Thus save carries placed improvement keys / instances, while definitions and bonuses continue to be loaded from static catalog files. The probe did not open an existing save file or claim a save-load roundtrip.
+
+Attempt counter:
+- History shows initial attempt commit fa66c063 (infra/partial artifact), second attempt operator commit 87fb137 with evaluator evidence at 18d1be3. Dispatch r3 at afb1ef5 explains 2/5 as completed attempts before starting the third numbered round. This is internally consistent: next run is r3, prior attempt count is 2 of maximum 5.

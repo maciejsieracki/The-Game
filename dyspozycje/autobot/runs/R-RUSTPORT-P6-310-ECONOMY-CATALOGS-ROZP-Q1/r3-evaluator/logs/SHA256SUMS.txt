@@ -1,0 +1,14 @@
+fe93f94b6b55ca6be0de17af6bc2153cb2040f5562d9c4717a346404e1a84cd3  d4-r3-evaluator/probe-d4.cjs
+5964386811a7ba3268d6b279deb2fad1f964d882ba68fa218fd1cee825beeaa5  d4-r3-evaluator/catalog-parity-r3.cjs
+a5016f4e15ec9ea38de368dea317b2c0418d183ad4d92baf02cdc4f1602e9728  d4-r3-evaluator/catalog-parity-r3.log
+01ee15394bef6967eda3ba7a6bb6d0d4ba21af26fec64a9239906e18b2481a16  d4-r3-evaluator/d4-clean.log
+0bc8c8bef4ee51c2b973850896b916434cd078e84cdb8408311ac7906d14fdd0  d4-r3-evaluator/d4-mutant.log
+475bc8cce1c9f7c70a37f661ed9ad711c6a364ab8b2927fca0b1d1e9347abfb4  d4-r3-evaluator/logs/SHA256SUMS.txt
+1e56a1419feafa1cd3d6d92d8d7ef2e2d4f8b344a259a37fdfe3d708531746db  d4-r3-evaluator/logs/attempt-history.txt
+bd9e99778d0e8c73a44c3a37b71e8844f04332a0a23c18087e78e80048cd71f8  d4-r3-evaluator/logs/candidate-scope.txt
+a5016f4e15ec9ea38de368dea317b2c0418d183ad4d92baf02cdc4f1602e9728  d4-r3-evaluator/logs/catalog-parity-rerun.log
+92bc5d744207f409c5bc08239a605683f9c55bb996b0c5beaca6deb376e472b4  d4-r3-evaluator/logs/pin-readback.txt
+01ee15394bef6967eda3ba7a6bb6d0d4ba21af26fec64a9239906e18b2481a16  d4-r3-evaluator/logs/probe-clean-rerun.log
+efafbb1389f66db26a15057f8b1ed36c797c25001f226349ed9e0a6dafe092e0  d4-r3-evaluator/logs/probe-mutant-rerun.log
+1142624eed91ba97feb143ebf506d4c76e212cfab6fcce44e6eae01bb2e96c1e  d4-r3-evaluator/logs/runtime-integrity.txt
+9dd3019fa0af223c50a23755ca8edfff1397c64aebe9a5ca211de04da2217e14  d4-r3-evaluator/logs/runtime-rerun.txt
