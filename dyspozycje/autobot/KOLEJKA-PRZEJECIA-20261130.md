@@ -191,3 +191,7 @@ Użytkownik zlecił nową partię bez autopilota gracza. Operator porównuje roz
 ## Wynik ręcznej partii FALA 949 do tury 20
 
 Operator 6d4bcf7d i niezależna ocena c18d1e3e potwierdzone zdalnie na gałęzi audytu. Autopilot gracza wyłączony. Rzym i Kapua miały w turach 4, 13 i 20 odpowiednio 1, 2 i 4 mieszkańców. T20 czterej obserwowani właściciele AI z jednym miastem mieli 6, 6, 5 i 5. Dane nie przypisują przyczyny. Wydana gra nie udostępnia procentów wzrostu per miasto AI ani księgi kosztów AI. Operator uzupełnia pomiar w odizolowanym buildzie diagnostycznym.
+
+## Ręczna rozgrywka i pomiary AI — 11/11
+
+Final Control zamyka ręczną próbę wydanej FALI 949 do T20 oraz osobny pomiar diagnostyczny T2–T11. Dane i niezależna ocena na gałęzi audytu 4c65d22d. Rzym i Kapua po 4 na T20, cztery próbki właścicieli AI po 5–6. Diagnostyka potwierdziła 32 farmy po 20 Pracy i 2 tartaki po 25 oraz 98 badań po 20 Nauki. Bez irygacji. Przyczyna przewagi w pierwotnej partii i pełne koszty AI poza tymi zakupami pozostają nieustalone. Brak zmian w grze.
