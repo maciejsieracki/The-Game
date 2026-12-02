@@ -253,3 +253,11 @@ Właściciel wybrał zastosowanie bieżącej reguły gracza do AI. Zadanie R-WEB
 ## ECHO Auto-Żywienie — wybór korzystania z zapasów, priorytet
 
 Właściciel zatwierdził drugi przełącznik „Korzystaj z zapasów” obok „Włącz Auto-Żywienie”. Zastępuje wcześniejszy kierunek narzucenia reguły gracza AI. Wyłączony zachowuje bieżące kryteria gracza; włączony pozwala automatycznie utrzymać lub podnieść racje przy ujemnym bilansie pokrywanym z zapasów i dostosowuje racje, gdy magazyn nie wystarcza. Dotyczy tylko automatycznych racji gracza. Utrzymać dotychczasowe zasady AI i ręczne ustawienia miast; przełącznik domyślnie wyłączony, także w starszych zapisach. Izolowana gałąź codex/auto-rations-stockpile-choice, baza main a0639978. Niezależne bramki i publikacja wyłącznie ROBOCZEJ.
+
+## Odzysk zadań drugiego koordynatora
+
+- Wojna Kamienia od T60: zatwierdzony patch odzyskany z 3938b289, odtworzony na main a0639978 i odczytany z GitHuba w 4e65dbcc. Operator PASS, 255/255 i TypeScript. Niezależny Evaluator uruchomiony; publikacja po bramkach.
+- SAVESTATEFIX: 3e99b98c dokumentuje starszy pomiar 6/6 po wczytaniu. Pola cudu i mapy garnizonu są już na main. Brak odzyskanego commita nowszego wznowienia tury AI i naturalnego dowodu niepustego aiCmdResume. Zweryfikować aktualny kod i odtworzyć kwalifikowaną próbę przed decyzją o integracji.
+- #241: odzyskano 0b72efbc dla tur 3/10. Brak przekazanego pomiaru tur 16–30. Operator odtwarza go w Chromium na FALI 949. Pierwszy zapis/wczytanie T16 zaliczył 5/5, dalszy przebieg obsługuje zwykłe bramki decyzji.
+- Drugi generał i znikanie jednostek Q2: udokumentowane blokady 8/11, odzyskano odpowiednio 14b3f04c i f65ccad2. Do pierwotnej odmowy rekrutacji potrzebny zapis lub stan stolicy i komunikat. Dla Q2 zapis albo dokładne kroki, tryb oraz obiekt widoczny po zabiciu.
+- Q40: zdalny checkpoint pełnego przeglądu tras f591d8d1. Przywrócony Operator liczy rozłączne pakiety. Brak podstaw do integracji.
