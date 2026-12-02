@@ -97,7 +97,6 @@ use crate::domain::siege_battle_session::{
 use crate::domain::siege_city_fortification::CityFortificationKind;
 use crate::domain::siege_tactics_actions::{actions_to_dto, TimedAction};
 use crate::domain::siege_tactics_breach::WallState;
-use crate::domain::siege_tactics_classify::{is_siege_unit, ClassifyUnit};
 use crate::domain::siege_tactics_end::BattleSide;
 use crate::domain::siege_tactics_frame::{battle_frame, FrameInput, FrameUnitPose};
 use crate::domain::siege_tactics_inputs_unit::UVal;
@@ -1109,17 +1108,13 @@ fn attacker_roster_has_siege_unit(
         let row = defs
             .get(&unit.type_id)
             .and_then(|index| unit_rows.get(*index));
-        let string = |key: &str| {
-            row.and_then(|r| r.get(key)).and_then(|value| match value {
-                UVal::Str(s) => Some(s.clone()),
+        let role = row
+            .and_then(|r| r.get("Rola (linia)"))
+            .and_then(|value| match value {
+                UVal::Str(s) => Some(s.as_str()),
                 _ => None,
-            })
-        };
-        is_siege_unit(&ClassifyUnit {
-            typ: string("Typ"),
-            jednostka: string("Jednostka").or_else(|| Some(unit.type_id.clone())),
-            nazwa: string("Nazwa"),
-        })
+            });
+        crate::domain::brake_power_army::is_siege_unit(role)
     })
 }
 

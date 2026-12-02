@@ -1,0 +1,30 @@
+   Compiling civ-engine v0.1.0 (/workspace/scratch/62ccd77a6698/run-w9-a-20261202/rust-port/engine)
+warning: unused variable: `has_siege_unit`
+    --> src/domain/siege_battle_apply.rs:1040:17
+     |
+1040 |             let has_siege_unit = attacker_roster_has_siege_unit(&inp, unit_id, &data.unit_rows);
+     |                 ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_has_siege_unit`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `civ-engine` (lib) generated 1 warning (run `cargo fix --lib -p civ-engine` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 52.88s
+     Running tests/p6_k5loop_wiring_b.rs (/workspace/scratch/62ccd77a6698/w9-a-artifacts/target/debug/deps/p6_k5loop_wiring_b-0f0d06ea4078e31d)
+
+running 1 test
+
+thread 'puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most' (71) panicked at tests/p6_k5loop_wiring_b.rs:578:9:
+assertion `left == right` failed: proba 0
+  left: Some(NoDefendersWallIntact { city_id: 900 })
+ right: Some(NoDefendersCaptureRequested { city_id: 900 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most ... FAILED
+
+failures:
+
+failures:
+    puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test p6_k5loop_wiring_b`

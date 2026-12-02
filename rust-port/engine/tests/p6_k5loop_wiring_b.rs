@@ -587,8 +587,40 @@ fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
     without_machine.units.retain(|u| u.id.get() != 7099);
     let mut b = bridge_for(without_machine.clone());
     let err = send(&mut b, start()).expect_err("brak machiny pozostawia mur");
-    assert_eq!(err.siege_battle, Some(wall));
+    assert_eq!(err.siege_battle, Some(wall.clone()));
     assert_eq!(b.adapter().state(), &without_machine);
+
+    let mut outside_roster = without_machine.clone();
+    add_unit(
+        &mut outside_roster,
+        7100,
+        HUMAN,
+        (CITY_POS.0 + 4, CITY_POS.1),
+        "Taran",
+    );
+    let mut b = bridge_for(outside_roster.clone());
+    let err = send(&mut b, start()).expect_err("machina poza rosterem nie kwalifikuje");
+    assert_eq!(err.siege_battle, Some(wall.clone()));
+    assert_eq!(b.adapter().state(), &outside_roster);
+
+    let mut foreign = without_machine.clone();
+    foreign.players.push(PlayablePlayer {
+        id: PlayerId::new(ALLY),
+        name: "sojusznik".into(),
+        civilization: "grecy".into(),
+        is_human: false,
+    });
+    add_unit(
+        &mut foreign,
+        7101,
+        ALLY,
+        (CITY_POS.0 + 1, CITY_POS.1),
+        "Taran",
+    );
+    let mut b = bridge_for(foreign.clone());
+    let err = send(&mut b, start()).expect_err("obca machina poza rosterem nie kwalifikuje");
+    assert_eq!(err.siege_battle, Some(wall.clone()));
+    assert_eq!(b.adapter().state(), &foreign);
 
     let mut with_ready = without_machine.clone();
     with_ready

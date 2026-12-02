@@ -1,0 +1,5 @@
+# W9 A r2/5 · parytet klasyfikacji machiny
+
+Lokalny kandydat `f102aae85c2975ef11a8c037026c0f2bfbb2ef1b`. Pierwsza próba Operatora została przerwana (dowód `32374753`, brak procesu po utracie wykonawcy). Aktywny Operator pracuje w faktycznej rundzie 2/5. Niektóre nazwy logów zachowują techniczną numerację uruchomień.
+
+Sonda pinu `07d2fbd72` odtwarza `main.ts::fortifiedCityCaptureBlocked` i rzeczywiste `unit-power.ts::isSiegeUnit` rozpoznające `Rola (linia) = Oblężnicza`, SHA-256 `2000d82127558ac87fe02cd9ae00005792eb5e7b5543d3fdd870cb45556a8b97`. Rust używa istniejącej klasyfikacji z wiersza katalogu dla właściwego składu atakujących. Próba celowana na realnym moście EXIT 0 (`bccc57691825d05abeb5b7dd67f41459534022fc4aa4a5c15915a84e93c18a15`), mutacja starej bramki EXIT 101 (`f711d0fd7a0a650ef8e3d0247519045e1f4877b51348bf7d5e9461a882ee1c8e`). Poprzedni checkpoint używał innego klasyfikatora; ten kandydat go zastępuje. Nadal trwa bramka silnika poprawionego drzewa, wymagane Clippy/raport i odrębna ocena. Bez integracji.

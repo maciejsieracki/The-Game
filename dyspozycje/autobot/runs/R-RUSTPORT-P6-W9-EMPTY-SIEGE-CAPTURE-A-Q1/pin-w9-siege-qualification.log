@@ -1,0 +1,32 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "sourceSha256": {
+    "unitPower": "9626503c2053b724144904a36604108d98100a16a3dfd5d47d18f654991bd0a0",
+    "main": "e80f9cb41d513b92846972a19f2760e08eb4247d6a9b344526d8bc71bd7d5f19",
+    "units": "7b509817d1c613a526ea0e8066a62f340f46a29fedd6f79f0c647195727bc6d7"
+  },
+  "categories": {
+    "Taran": {
+      "category": "Oblężnicza",
+      "isSiegeUnit": true
+    },
+    "Wojownik": {
+      "category": "Wręcz",
+      "isSiegeUnit": false
+    }
+  },
+  "sceneRuleOnFortifiedEmptyCity": {
+    "attackerRosterWithTaran": {
+      "blocked": false,
+      "expected": false
+    },
+    "attackerRosterWithoutMachine": {
+      "blocked": true,
+      "expected": true
+    },
+    "offRosterMachine": {
+      "blocked": true,
+      "expected": true
+    }
+  }
+}
