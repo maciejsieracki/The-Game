@@ -1,0 +1,30 @@
+base=98136c80b643fb256f6fa012386961586722b147
+engine_source_tree=cf3a9b40823d9a622af161a21bed5c7273484eb3
+
+[route refresh callsites]
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/trade.rs:1169:    refresh_trade_routes_with_options(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/p6_trade_pin.rs:396:            let got = refresh_trade_routes_with_options(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/trade.rs:215:    let no_treaty = refresh_trade_routes(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/trade.rs:227:    let with_treaty = refresh_trade_routes(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/trade.rs:243:    let at_war = refresh_trade_routes(
+
+[economy turn callsites]
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/turn_economy_wire.rs:234:pub fn run_economy_tick_for_game(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/turn_economy_wire.rs:241:    run_economy_tick_for_game_with_food(cities, extras, grace, ctx, heal, None)
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/turn_economy_wire.rs:246:pub fn run_economy_tick_for_game_with_food(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/p6_adv_q6_wire.rs:667:    let wire = run_economy_tick_for_game(&mut cities, &mut extras, &mut grace, &gctx, heal);
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/p6_empirefood_e2e.rs:970:    let wire = run_economy_tick_for_game_with_food(
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/p6_order_lane.rs:1499:        let out = run_economy_tick_for_game(&mut cs, &mut extras, &mut grace, &gctx, None);
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/tests/p6_state_src.rs:483:    let out = run_economy_tick_for_game(&mut cities, &mut extras, &mut grace, &gctx, None);
+
+[save, parser and playable route fields]
+route-key grep exit=1 (1 = no matches)
+
+[route producer gap]
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/render_frame.rs:349:        field: "overlays.tradeRoutes",
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/render_frame.rs:351:        reason: "stan nie ma tradeRoutes (main.ts:3454); web bez tras rysuje pusta warstwe",
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/render_frame.rs:1085:        trade_routes: trade_routes_view(
+
+[route consumer]
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/turn_economy_wire.rs:199:    pub trade_routes: &'a [TradeRoute],
+98136c80b643fb256f6fa012386961586722b147:rust-port/engine/src/domain/turn_economy_wire.rs:287:        build_trade_tick_inputs(ctx.trade_routes, &income_params, &wonder_trade, &targowisko);

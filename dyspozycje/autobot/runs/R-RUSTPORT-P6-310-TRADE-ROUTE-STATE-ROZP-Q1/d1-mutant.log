@@ -1,0 +1,33 @@
+{"pin":"07d2fbd72f758705f8e1d59cc4968027ffbafe75","node":"v24.22.3","typescript":"5.9.3","blobs":101,"sourceDigest":"c2759797098b56d58daaca22f82be4a58790b8b7b0a645812b5345b4283bc9ab","lines":{"snapshot":37252,"restore":46289,"loadBonus":46144,"loadGrants":46146,"recompute":18649,"refreshCall":18668,"notify":18704,"grants":5789},"mutant":true}
+{"control":"two independently valid equal routes","ids":["p->z-old:lad","p->a-new:lad"],"incomes":[3,3],"playerSlots":1}
+{"name":"mutation discards restored list","restored":[],"loadDerived":{"bonus":{},"grants":[]},"routes":[{"id":"p->a-new:lad","fromCityId":"p","toCityId":"a-new","ownerId":0,"toOwnerId":2,"medium":"lad","dystans":3,"status":"polaczony","budynekOdblokowany":false}],"income":{"p":3,"a-new":3},"bonuses":{},"grants":[{"ownerId":0,"resourceKey":"cegla","viaOwnerId":2,"viaCityId":"p","routeId":"p->a-new:lad"}],"events":[],"eventCities":{},"toasts":[]}
+node:assert:152
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: D1 saved tie must preserve valid route
++ actual - expected
+
+  [
++   'a-new'
+-   'z-old'
+  ]
+
+    at Object.<anonymous> (/workspace/scratch/62ccd77a6698/310-d1-operator/probe-d1.cjs:163:8)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ 'a-new' ],
+  expected: [ 'z-old' ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+mutant exit=1
