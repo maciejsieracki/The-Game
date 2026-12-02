@@ -237,3 +237,7 @@ Operator zapisał próby w f6bf1ddd, Evaluator potwierdził BLOCK ocenianej kali
 ## Q40-geometria=B — udokumentowana blokada modelu kompaktowego
 
 Operator 48e1a3aa oraz niezależna ocena 6a62a62b odczytane z GitHuba. Bieżący model wymaga co najmniej dwóch pełnych systemów na masach 83 i 145, a dostępnych jest 49/59 wewnętrznych heksów wobec minimum 56/62. Dla 265 wynik nierozstrzygający. Dalsze próby w tym samym modelu nie usuną wykazanej blokady. Status 6/11. Następny eksperyment wymaga decyzji właściciela o dopuszczeniu gałęzi na heksach lądowych bezpośrednio przy morzu i ewentualnie zmianie reguł węzłów. Limit ujść 7, pełne 1:4:16 od 57 i wyjątek 8–56 pozostają wymaganiami. Brak integracji i publikacji.
+
+## ECHO Q40 A+B — 2 grudnia 2026
+
+Właściciel zatwierdził A+B. Najpierw dopuścić gałęzie na lądowych heksach bezpośrednio przy morzu, zachowując reguły węzłów. Jeśli próba nie da pełnych systemów, sprawdzić minimalną zmianę reguł węzłów i udokumentować oba wyniki. Zachować maskę, hierarchię 1:4:16 od 57, wyjątek 8–56 oraz odstęp ujść do 7. Wznowienie Operatora od 6a62a62b na izolowanej gałęzi Q40. Bramka publikacji pozostaje otwarta.
