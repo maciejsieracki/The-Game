@@ -778,11 +778,21 @@ function setOptions(select, entries) {
   if (entries.some(([value]) => String(value) === previous)) select.value = previous;
 }
 
-function canOfferAdjacentSiege(state, unit, city) {
-  if (unit.movement <= 0) return false;
-  const dq = unit.position.x - city.position.x;
-  const dr = unit.position.y - city.position.y;
-  if (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr) !== 2) return false;
+function adjacentHex(a, b) {
+  const dq = a.x - b.x;
+  const dr = a.y - b.y;
+  return Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr) === 2;
+}
+
+function canOfferSiege(state, unit, city) {
+  if (unit.ownerId === city.ownerId) return false;
+  if (state.oblegane?.includes(city.id)) {
+    // StartSiegeStorm uses the first adjacent unit in roster order as the anchor.
+    const anchor = state.units.find((candidate) => candidate.ownerId !== city.ownerId
+      && adjacentHex(candidate.position, city.position));
+    if (anchor) return anchor.id === unit.id;
+  }
+  if (unit.movement <= 0 || !adjacentHex(unit.position, city.position)) return false;
   const pair = `${Math.min(unit.ownerId, city.ownerId)}_${Math.max(unit.ownerId, city.ownerId)}`;
   const relation = state.war?.rustDiplomacyState?.relations?.[pair];
   const buildings = state.stores?.buildingsByCity?.[city.id] ?? [];
@@ -790,10 +800,8 @@ function canOfferAdjacentSiege(state, unit, city) {
 }
 
 function renderSiegeEntry(state, selectedUnit) {
-  const besieged = state.oblegane ?? [];
   const cities = selectedUnit && !siege
-    ? state.cities.filter((city) => city.ownerId !== selectedUnit.ownerId
-      && (besieged.includes(city.id) || canOfferAdjacentSiege(state, selectedUnit, city)))
+    ? state.cities.filter((city) => canOfferSiege(state, selectedUnit, city))
     : [];
   const ids = cities.map((city) => city.id);
   if (ids.length !== siegeCityIds.length || ids.some((id, idx) => id !== siegeCityIds[idx])) {
