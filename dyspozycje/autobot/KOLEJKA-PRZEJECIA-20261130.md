@@ -195,3 +195,7 @@ Operator 6d4bcf7d i niezależna ocena c18d1e3e potwierdzone zdalnie na gałęzi 
 ## Ręczna rozgrywka i pomiary AI — 11/11
 
 Final Control zamyka ręczną próbę wydanej FALI 949 do T20 oraz osobny pomiar diagnostyczny T2–T11. Dane i niezależna ocena na gałęzi audytu 4c65d22d. Rzym i Kapua po 4 na T20, cztery próbki właścicieli AI po 5–6. Diagnostyka potwierdziła 32 farmy po 20 Pracy i 2 tartaki po 25 oraz 98 badań po 20 Nauki. Bez irygacji. Przyczyna przewagi w pierwotnej partii i pełne koszty AI poza tymi zakupami pozostają nieustalone. Brak zmian w grze.
+
+## Weryfikacja D-FOG-F i decyzja Q40
+
+Skrypty F są na main; pełny pomiar dużej mapy nadal otwarty. Raport odczytu w runie R-WEB-D-FOG-F-MEASUREMENT-SCRIPTS-Q1. Q40 czeka na decyzję o najmniejszych wyspach. Pytanie po turnieju zapisane w runie R-WEB-MAP-RIVER-HYBRID-Q40/40-abc-wyspy.md.
