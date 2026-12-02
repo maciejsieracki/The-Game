@@ -105,7 +105,9 @@ let activeMain=null,blockedMaskActive=0n;
 function routeForOrder(first,second){
  const m1=first.path.map(key),m2=second.path.map(key),m1set=new Set(m1),m2set=new Set(m2);
  if(m1.some(k=>m2set.has(k)))return null;
- const g1=generatePackages(m1,bit(m1set)|bit(m2set));
+ const pairMask=bit(m1set)|bit(m2set);
+ const g1=generatePackages(m1,pairMask);
+ let g2;
  const packageCounts1=g1.map(g=>g.packs.length);
  const stats={order:[first.mouth,second.mouth],mainLengths:[m1.length,m2.length],groupCounts:[g1.length],packageCounts:[packageCounts1.reduce((a,b)=>a+b,0)],
    packageExpansionsStart:packageExpansions,leafChoicesStart:leafChoices,firstTreeNodes:0,secondTreeNodes:0,compatibleSecondPackages:0,completeFirstTrees:0,validFirstTrees:0,invalidFirstTrees:0,maxFirstTreeDegree:0,completePairPlans:0,
@@ -127,7 +129,7 @@ function routeForOrder(first,second){
    const t1mask=packs.reduce((v,p)=>v|p.cellMask,bit(m1set));
    const halo1=new Set();for(const k of [...m1set,...packs.flatMap(p=>p.cells)]){halo1.add(k);for(const n of neighbors(k))halo1.add(n);}
    const forbidden2=bit(halo1)|bit(m2set);
-   const g2=generatePackages(m2,bit(m1set)|bit(m2set));
+   g2??=generatePackages(m2,pairMask);
    const f2=g2.map(g=>({...g,packs:g.packs.filter(p=>!(p.cellMask&forbidden2))}));
    stats.compatibleSecondPackages+=f2.reduce((n,g)=>n+g.packs.length,0);
    const plan2=(s2,sel2,used2,ps2)=>{
@@ -177,11 +179,15 @@ function routeForOrder(first,second){
 // Find and exact-score the witnessed route pair before expanding branches.
 const pairs=[];
 const routeAIndex=arg('route-a-index',-1),routeBIndex=arg('route-b-index',-1);
+const candidateFile=process.argv.find(x=>x.startsWith('--candidates='))?.slice(13);
 const candidatesA=routeAIndex>=0?[routeData.routes[routeAIndex]]:routeData.routes.filter(r=>r.mouth===pairWitness.first&&r.path.length===pairWitness.lengths[0]);
 const candidatesB=routeBIndex>=0?[routeData.routes[routeBIndex]]:routeData.routes.filter(r=>r.mouth===pairWitness.second&&r.path.length===pairWitness.lengths[1]);
-for(const x of candidatesA)for(const y of candidatesB){
-  const gapAB=M.worstMainRiverCoastMouthGapOnMass(massSet,hexes,[x.path,y.path],['main','main'],W,H,ocean,maxGap,sea).worstGap;
-  const gapBA=M.worstMainRiverCoastMouthGapOnMass(massSet,hexes,[y.path,x.path],['main','main'],W,H,ocean,maxGap,sea).worstGap;
+const prescribedPairs=candidateFile
+ ? JSON.parse(fs.readFileSync(candidateFile,'utf8')).candidates.map(({first,second})=>[routeData.routes[first],routeData.routes[second]])
+ : candidatesA.flatMap(first=>candidatesB.map(second=>[first,second]));
+for(const [x,y] of prescribedPairs){
+  const gapAB=M.worstMainRiverCoastMouthGapOnMass(massSet,hexes,[x.path.map(p=>coord(key(p))),y.path.map(p=>coord(key(p)))],['main','main'],W,H,ocean,maxGap,sea).worstGap;
+  const gapBA=M.worstMainRiverCoastMouthGapOnMass(massSet,hexes,[y.path.map(p=>coord(key(p))),x.path.map(p=>coord(key(p)))],['main','main'],W,H,ocean,maxGap,sea).worstGap;
  if(x&&y&&gapAB<=maxGap&&gapBA<=maxGap)pairs.push({x,y,gapAB,gapBA,routeIndexes:[routeData.routes.indexOf(x),routeData.routes.indexOf(y)]});
  }
 const pairResults=[];let passing=null;
