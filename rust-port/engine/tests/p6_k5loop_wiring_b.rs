@@ -166,6 +166,33 @@ fn step(ms: f64) -> EngineCommand {
     }
 }
 
+fn save_text(b: &mut EngineBridge<CivEngineAdapter>) -> String {
+    send(b, EngineCommand::SaveGame)
+        .expect("SaveGame")
+        .response
+        .save_game
+        .expect("SaveGame niesie tekst snapshotu")
+}
+
+fn siege_battles_started(save: &str) -> u64 {
+    serde_json::from_str::<serde_json::Value>(save)
+        .expect("SaveGame JSON")
+        .get("playable")
+        .and_then(|playable| playable.get("siegeBattlesStarted"))
+        .and_then(serde_json::Value::as_u64)
+        .expect("SaveGame zawiera licznik siegeBattlesStarted")
+}
+
+fn assert_no_active_siege_battle(b: &mut EngineBridge<CivEngineAdapter>, context: &str) {
+    let err = send(b, step(16.0)).expect_err(context);
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected, "{context}");
+    assert_eq!(
+        err.siege_battle,
+        Some(SiegeBattleErrorDto::NoActiveBattle),
+        "{context}"
+    );
+}
+
 /// Obrona r1 (Z1): kontrakt konsumenta `renderer/src/battle/playback.rs` — `push_actions(actions)` (wszystko albo nic,
 /// `t0` niemalejące od `last_queued`), potem `push_frame(frame)` (`vNow >= last_queued`); `last_queued` żyje przez całą
 /// bitwę (`check_order`, `playback.rs:584-625`). Odwzorowanie testu Evaluatora `eval_playback_kontrakt_*`.
@@ -572,6 +599,8 @@ fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
     let mut b = bridge_for(st.clone());
     let capture = SiegeBattleErrorDto::NoDefendersCaptureRequested { city_id: CITY };
     let wall = SiegeBattleErrorDto::NoDefendersWallIntact { city_id: CITY };
+    let capture_save_before = save_text(&mut b);
+    assert_eq!(siege_battles_started(&capture_save_before), 0);
     for attempt in 0..2 {
         let err = send(&mut b, start()).expect_err("start bez obroncow jest odmowiony");
         assert_eq!(err.code, BridgeErrorCode::EngineRejected);
@@ -581,14 +610,47 @@ fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
             &st,
             "odmowa zachowuje stan, proba {attempt}"
         );
+        assert_no_active_siege_battle(
+            &mut b,
+            &format!("odmowa przejecia nie tworzy sesji, proba {attempt}"),
+        );
+        assert_eq!(
+            b.adapter().state(),
+            &st,
+            "StepSiegeBattle po odmowie nie zmienia mapy, proba {attempt}"
+        );
     }
+    let capture_save_after = save_text(&mut b);
+    assert_eq!(capture_save_after, capture_save_before);
+    assert_eq!(siege_battles_started(&capture_save_after), 0);
 
     let mut without_machine = st.clone();
     without_machine.units.retain(|u| u.id.get() != 7099);
     let mut b = bridge_for(without_machine.clone());
-    let err = send(&mut b, start()).expect_err("brak machiny pozostawia mur");
-    assert_eq!(err.siege_battle, Some(wall.clone()));
-    assert_eq!(b.adapter().state(), &without_machine);
+    let wall_save_before = save_text(&mut b);
+    assert_eq!(siege_battles_started(&wall_save_before), 0);
+    for attempt in 0..2 {
+        let err = send(&mut b, start()).expect_err("brak machiny pozostawia mur");
+        assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+        assert_eq!(err.siege_battle, Some(wall.clone()), "proba {attempt}");
+        assert_eq!(
+            b.adapter().state(),
+            &without_machine,
+            "odmowa zachowuje stan, proba {attempt}"
+        );
+        assert_no_active_siege_battle(
+            &mut b,
+            &format!("odmowa nienaruszonego muru nie tworzy sesji, proba {attempt}"),
+        );
+        assert_eq!(
+            b.adapter().state(),
+            &without_machine,
+            "StepSiegeBattle po odmowie nie zmienia mapy, proba {attempt}"
+        );
+    }
+    let wall_save_after = save_text(&mut b);
+    assert_eq!(wall_save_after, wall_save_before);
+    assert_eq!(siege_battles_started(&wall_save_after), 0);
 
     let mut outside_roster = without_machine.clone();
     add_unit(

@@ -1,0 +1,25 @@
+    Finished `test` profile [unoptimized] target(s) in 0.01s
+     Running tests/p6_k5loop_wiring_b.rs (/workspace/scratch/62ccd77a6698/w9-a-r3-artifacts/target/debug/deps/p6_k5loop_wiring_b-190592a811cccaa1)
+
+running 16 tests
+test bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test bramki_startu_wg_launch_siege_storm ... ok
+test bramki_wejscia_szturmu_wg_pinu ... ok
+test producent_wejscia_sesji_wg_pinu ... ok
+test puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most ... ok
+test create_session_porzuca_trwajaca_bitwe ... ok
+test sojusz_z_umowy_d_adp_11 ... ok
+test klony_gry_nie_dziela_sesji_z_pamieci_podrecznej ... ok
+test odpowiedz_bitwy_json_i_kontrakt_addytywny ... ok
+test most_start_krok_pomin_koniec_stosuje_wynik ... ok
+test druga_bitwa_w_grze_ma_numer_2 ... ok
+test komendy_poza_faza_to_jawne_bledy_bez_zmiany_stanu ... ok
+test odtworzenie_z_zapisu_rowne_sesji_zywej ... ok
+test ziarno_gry_wchodzi_do_rng_bitwy ... ok
+test czas_rzeczywisty_niezalezny_od_podzialu_i_deterministyczny ... ok
+test strumien_przyjmuje_konsument_playback ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.38s
+
+
+EXIT_CODE=0
