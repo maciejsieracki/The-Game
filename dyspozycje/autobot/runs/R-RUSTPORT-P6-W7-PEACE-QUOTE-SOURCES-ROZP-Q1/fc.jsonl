@@ -1,0 +1,6 @@
+{"id":"split-components","total":10.15,"modifier":-89.8,"modeledModifier":-89.9,"effective":51,"modeledEffective":50,"points":[[448,897,1,true],[449,898,0,true],[450,899,-1,false],[451,900,-2,false]],"modeledAt450":[900,0,true]}
+{"id":"cap-peace","total":29,"pair":true,"kind":"pokoj","base":500,"effective":145,"points":[[0,355,355,true],[355,710,0,true],[356,711,-1,false]]}
+{"id":"cap-truce","total":29,"pair":true,"kind":"rozejm","base":200,"defaultTruce":10,"truceBasesAt5And15":[200,200],"effective":58,"points":[[0,142,142,true],[142,284,0,true],[143,285,-1,false]]}
+{"id":"neutral-diagnostic-plus-tie","total":100.25,"modifier":0.3,"effective":501,"required":1,"points":[[0,-1,-1,false],[2,1,-3,false]]}
+{"id":"nan-payer","total":"NaN","points":[[0,"NaN","NaN",false]]}
+{"id":"bilateral-ieee-order","receiverBits":"4076f33333333334","linearReceiverBits":"4076f33333333333","payerBits":"406e7ccccccccccc","linearPayerBits":"406e7ccccccccccd","points":[[12.2,367.20000000000005,342.8,true],[111.1,466.1,243.89999999999998,true]]}
