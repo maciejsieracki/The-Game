@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized] target(s) in 0.03s
+     Running tests/p6_m16_doc.rs (/workspace/scratch/62ccd77a6698/w9-a-r3-artifacts/target/debug/deps/p6_m16_doc-c936b058e861751c)
+
+running 1 test
+test document_has_a_status_row_for_every_web_symbol ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+EXIT_CODE=0
