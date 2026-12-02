@@ -1,0 +1,31 @@
+8780b0b5b88675eef07a38e92b7bbf4d417b105b
+e63c2a5e06fc2ddc17abd84e9faa3f074a4c475e
+ .../engine/src/domain/diplomacy_war_weariness_tick.rs     | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+536840b617ca2e5b6c25765893873a3614a9369b1e1b637bbaced28b848b6f5c  rust-port/engine/src/domain/diplomacy_war_weariness_tick.rs
+   Compiling civ-engine v0.1.0 (/workspace/scratch/62ccd77a6698/rust-w7/rust-port/engine)
+    Finished `test` profile [unoptimized] target(s) in 50.07s
+     Running tests/p6_dyplo_multiwar2_balance.rs (/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/p6_dyplo_multiwar2_balance-1942e093b5d96834)
+
+running 1 test
+test quote_to_fixed_matches_current_web_pin ... FAILED
+
+failures:
+
+---- quote_to_fixed_matches_current_web_pin stdout ----
+
+thread 'quote_to_fixed_matches_current_web_pin' (106) panicked at tests/p6_dyplo_multiwar2_balance.rs:54:5:
+assertion `left == right` failed
+  left: -89.9
+ right: -89.8
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    quote_to_fixed_matches_current_web_pin
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test p6_dyplo_multiwar2_balance`
+
+mutation exit=101

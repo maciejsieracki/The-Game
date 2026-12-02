@@ -1,0 +1,9 @@
+v24.22.3
+(node:24) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+fixture node rerun/cmp exit=0
+d8d16f7d5815f838381eb6d38bc7427259075e946e88a89b508baaeffd57e9ed  rust-port/engine/tests/p6_dyplo_multiwar2_balance_data/gen-quote-to-fixed.mjs
+75422bce5b01cb4289d0d5941f024e4d947e41f501cd1050b85a7d8cbbf70b8a  rust-port/engine/tests/p6_dyplo_multiwar2_balance_data/quote-to-fixed.json
+e221b2a6d1003ea2764db4d66f75b30599c4326cc7bc7b42d8a4d022ac5641c9  rust-port/engine/tests/p6_dyplo_multiwar2_balance_data/balance.json

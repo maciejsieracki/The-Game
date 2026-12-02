@@ -1,0 +1,46 @@
+6a2f764d85eca86febf63b73903f92bcdedde901
+601e5628e06665a4d66ca57fea540160ebb2bcd2
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling syn v2.0.119
+   Compiling serde_json v1.0.154
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.36
+   Compiling tracing-attributes v0.1.31
+   Compiling pin-project-lite v0.2.18
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling tracing v0.1.44
+   Compiling civ-view-model v0.1.0 (/workspace/scratch/62ccd77a6698/rust-w7/rust-port/view-model)
+   Compiling civ-engine v0.1.0 (/workspace/scratch/62ccd77a6698/rust-w7/rust-port/engine)
+    Finished `test` profile [unoptimized] target(s) in 1m 03s
+     Running tests/p6_dyplo_multiwar2_balance.rs (/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/p6_dyplo_multiwar2_balance-1942e093b5d96834)
+
+running 1 test
+test quote_to_fixed_matches_current_web_pin ... FAILED
+
+failures:
+
+---- quote_to_fixed_matches_current_web_pin stdout ----
+
+thread 'quote_to_fixed_matches_current_web_pin' (507) panicked at tests/p6_dyplo_multiwar2_balance.rs:54:5:
+assertion `left == right` failed
+  left: -89.9
+ right: -89.8
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    quote_to_fixed_matches_current_web_pin
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test p6_dyplo_multiwar2_balance`
+
+red exit=101

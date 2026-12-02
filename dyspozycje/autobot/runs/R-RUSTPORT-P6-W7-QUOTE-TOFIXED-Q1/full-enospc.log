@@ -1,0 +1,8 @@
+   Compiling civ-engine v0.1.0 (/workspace/scratch/62ccd77a6698/rust-w7/rust-port/engine)
+rustc-LLVM ERROR: IO failure on output stream: No space left on device
+error: could not compile `civ-engine` (test "p6_repin_dyplomacja_dane_sojusz_era")
+
+Caused by:
+  process didn't exit successfully: `/workspace/scratch/62ccd77a6698/rust-tools/rustup/toolchains/1.97.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name p6_repin_dyplomacja_dane_sojusz_era --edition=2021 tests/p6_repin_dyplomacja_dane_sojusz_era.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --emit=dep-info,link -C embed-bitcode=no --test --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=496318d00b8293cb -C extra-filename=-7d746f4fcd8ae40f --out-dir /workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps -C strip=debuginfo -L dependency=/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps --extern civ_engine=/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/libciv_engine-657cda6e95930f6c.rlib --extern civ_view_model=/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/libciv_view_model-5a30a4b2531f2d0e.rlib --extern serde=/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/libserde-dd24b50f961ff425.rlib --extern serde_json=/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/libserde_json-440022f968818c4d.rlib --extern tracing=/workspace/scratch/62ccd77a6698/target-w7-quote/debug/deps/libtracing-b76e58403d847428.rlib` (exit status: 101)
+
+full exit=101
