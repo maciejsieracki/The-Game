@@ -245,3 +245,7 @@ Właściciel zatwierdził A+B. Najpierw dopuścić gałęzie na lądowych heksac
 ## Q40 A+B — ocena prób i kolejna praca Operatora
 
 Raport Operatora 87cffc0d i ocena 561d3382 odczytane z GitHuba. Próby A i B utworzyły pojedyncze pełne drzewa na masie 83, ale żaden pełny układ nie zaliczył limitu ujść. Evaluator wykazał zbyt restrykcyjne symetryczne halo i wskazał 14 955 par koryt, które mieszczą się w budżecie i zaliczają miarę pokrycia. Operator wznowiony od 561d3382, testuje obie kolejności budowy dla par i wspólny dobór gałęzi przy rzeczywistym stopniu do 4. Integracja i ROBOCZA oczekują na dowód pełnego układu i bramki.
+
+## Auto-Żywienie AI — parytet z graczem, 2 grudnia 2026
+
+Właściciel wybrał zastosowanie bieżącej reguły gracza do AI. Zadanie R-WEB-AUTO-RATIONS-AI-PARITY-Q1 dla koordynatora gospodarki AI. Ujednolicić kryteria automatycznej zmiany racji, w tym bieżący nieujemny bilans po utrzymaniu armii i warunek nadwyżki przy podnoszeniu. Sprawdzić ścieżki podglądu/rozliczenia, zasoby i granice lokalne; zachować możliwość ręcznego ustawienia u gracza. Zmierzyć identyczne dane wejściowe z zapasem i z niedoborem, pokazać rzeczywiste racje i wzrost. Osobna gałąź i niezależne bramki AutoBot. Przed startem sprawdzić wspólny limit i brak duplikatu.
