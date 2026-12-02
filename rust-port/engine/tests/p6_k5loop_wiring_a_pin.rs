@@ -2736,6 +2736,79 @@ fn rozkaz_ruchu_doktryny_bitwy_wektory_pinu_bajt_w_bajt() {
 }
 
 #[test]
+fn domyslne_rozstawienie_szturmu_zgodne_z_pinem() {
+    let vectors = grouped_siege_vectors();
+    for vector in vectors["vectors"].as_array().unwrap() {
+        let session =
+            SiegeBattleSession::prepare_scene(&scene_input(vector), &pin_session_data()).unwrap();
+        let expected = vector
+            .get("deploy")
+            .unwrap_or(&vector["manualTrace"]["deploy"]);
+        assert_eq!(
+            deploy_snapshot(&session),
+            *expected,
+            "stan po rozstawieniu: {}",
+            vector["name"]
+        );
+    }
+}
+
+fn deploy_snapshot(session: &SiegeBattleSession) -> Value {
+    use civ_engine::domain::player_order_move_gate::GroupDoctrine;
+    use serde_json::json;
+
+    let body = &session.battle_loop().env.body;
+    let mut ids = BTreeMap::new();
+    let units = ["atk", "def"].map(|side| {
+        let s = usize::from(side == "def");
+        session.roster_ids()[s]
+            .iter()
+            .enumerate()
+            .map(|(i, id)| {
+                ids.insert(format!("{side}{i}"), id);
+                let unit = &body.units[s][i].activate;
+                json!([
+                    id,
+                    unit.q as i64,
+                    unit.r as i64,
+                    body.doctrine[s][i].group_id,
+                    body.formation_offset[s][i],
+                    body.formation_rank[s][i].map(|rank| rank as i64),
+                ])
+            })
+            .collect::<Vec<_>>()
+    });
+    let mut groups: Vec<_> = body.group_meta.iter().collect();
+    groups.sort_by_key(|(id, _)| id.parse::<usize>().unwrap());
+    let groups: Vec<_> = groups
+        .into_iter()
+        .map(|(id, meta)| {
+            assert_eq!(meta.doctrine, GroupDoctrine::Steady);
+            json!([id, "steady", meta.auto_play])
+        })
+        .collect();
+    let occupancy: BTreeMap<_, _> = body
+        .occ_by_key()
+        .iter()
+        .map(|(&(col, row), tag)| {
+            let cell = format!("{},{}", f64::from_bits(col), f64::from_bits(row));
+            (cell, ids[tag])
+        })
+        .collect();
+    json!({"units": units, "groups": groups, "occupancy": occupancy})
+}
+
+fn grouped_siege_vectors() -> Value {
+    let doc: Value = serde_json::from_str(include_str!(
+        "p6_k5loop_wiring_a_pin_vectors/manual_siege_group_deploy_vectors.json"
+    ))
+    .unwrap();
+    assert_eq!(doc["pin"], PIN);
+    assert_eq!(doc["pinSha256"], PIN_SHA256);
+    doc
+}
+
+#[test]
 fn reczna_kolejka_i_wynik_pelnego_szturmu_zgodne_z_pinem() {
     use civ_engine::domain::player_order_move::PlayerOrder;
     use civ_engine::domain::siege_battle_session::{SiegeControl, SiegeOrderRequest};
@@ -2750,16 +2823,22 @@ fn reczna_kolejka_i_wynik_pelnego_szturmu_zgodne_z_pinem() {
     .unwrap();
     assert_eq!(doc["pin"], PIN);
     assert_eq!(doc["pinSha256"], PIN_SHA256);
-    for (vector, incremental) in doc["vectors"]
+    let grouped = grouped_siege_vectors();
+    let vectors = doc["vectors"]
         .as_array()
         .unwrap()
         .iter()
-        .flat_map(|vector| [(vector, true), (vector, false)])
-    {
+        .chain(grouped["vectors"].as_array().unwrap())
+        .filter(|vector| vector.get("manualTrace").is_some());
+    for (vector, incremental) in vectors.flat_map(|vector| [(vector, true), (vector, false)]) {
         let trace = &vector["manualTrace"];
         let mut session =
             SiegeBattleSession::prepare_scene(&scene_input(vector), &pin_session_data()).unwrap();
-        session.battle_loop_mut().env.body.march_incremental = incremental;
+        let body = &mut session.battle_loop_mut().env.body;
+        body.march_incremental = incremental;
+        if trace.get("deploy").is_none() {
+            assert!(body.group_meta.is_empty(), "po jednej jednostce na rolę");
+        }
         session.play();
         assert!(session.battle_loop().st.awaiting_orders);
         assert!(session.commander_available());

@@ -1027,19 +1027,14 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
         ManualControlError::InvalidTarget,
     );
 
-    // Ten wojownik jest zamknięty między trzema swoimi oddziałami a granicą planszy.
-    let blocked = payload
+    // Rozstawienie daje temu wojownikowi drogę do bezpiecznego podejścia. Rozkaz na
+    // własne pole sprawdza zakończenie bez ruchu z aktualnego stanu rozstawienia.
+    let stationary = payload
         .units
         .iter()
         .find(|u| u.unit_id == "7003")
         .unwrap()
         .battle_id;
-    let denied = send(&mut live, submit(blocked, attack, false)).unwrap();
-    let denied = battle(&denied);
-    assert!(!denied
-        .actions
-        .iter()
-        .any(|a| matches!(a.action, BattleActionKindDto::Move { id, .. } if id.get() == blocked)));
     let pose = |frame: &SiegeBattlePayload| {
         let u = frame
             .frame
@@ -1047,12 +1042,22 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
             .unwrap()
             .units
             .iter()
-            .find(|u| u.id.get() == blocked)
+            .find(|u| u.id.get() == stationary)
             .unwrap();
         (u.col, u.row)
     };
-    assert_eq!(pose(denied), pose(payload));
-    assert_eq!(denied.manual.as_ref().unwrap().refresh_count, 1);
+    let (col, row) = pose(payload);
+    let own_tile = PlayerOrder::Move {
+        col: i64::from(col),
+        row: i64::from(row),
+    };
+    let unchanged = send(&mut live, submit(stationary, own_tile, false)).unwrap();
+    let unchanged = battle(&unchanged);
+    assert!(!unchanged.actions.iter().any(
+        |a| matches!(a.action, BattleActionKindDto::Move { id, .. } if id.get() == stationary)
+    ));
+    assert_eq!(pose(unchanged), pose(payload));
+    assert_eq!(unchanged.manual.as_ref().unwrap().refresh_count, 1);
 
     let staged = send(&mut live, submit(subject, attack, true)).unwrap();
     assert_eq!(
@@ -1103,12 +1108,12 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
         if acted {
             assert!(!manual.queue_active && !manual.busy);
             assert_eq!(manual.refresh_count, 2);
-            completed = Some(p.frame.as_ref().unwrap().v_now);
+            completed = Some(p.frame.as_ref().unwrap().clone());
             break;
         }
         assert!(manual.queue_active);
     }
-    assert!(completed.is_some(), "kolejka nie otrzymała done");
+    let completed = completed.expect("kolejka nie otrzymała done");
     assert!(!movement.is_empty(), "brak akcji produkcyjnego marszu");
     assert!(movement
         .iter()
@@ -1120,6 +1125,9 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
     siege_battle_apply::clear_live_session_cache();
     let rebuilt = send(&mut live, step(0.0)).unwrap();
     assert_eq!(battle(&rebuilt).manual.as_ref().unwrap().refresh_count, 2);
+    let cold_frame = battle(&rebuilt).frame.as_ref().unwrap();
+    assert_eq!(cold_frame.units, completed.units);
+    assert_eq!(cold_frame.v_now, completed.v_now);
     assert_eq!(state_of(&rebuilt), &state);
     let skipped = send(&mut live, EngineCommand::SkipSiegeBattle).unwrap();
     assert_eq!(battle(&skipped).phase, SiegeBattlePhaseDto::Finished);

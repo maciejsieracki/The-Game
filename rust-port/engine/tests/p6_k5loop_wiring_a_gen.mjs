@@ -291,6 +291,18 @@ const f64hex = (x) => {
 };
 const MAX_FRAMES = 3_000_000;
 
+function deploySnapshot(bs) {
+  return {
+    units: [bs.atk, bs.def].map((roster) => roster.map((u) => [
+      u.bu.id, u.q, u.r, u.groupId ?? null,
+      u.formationOffset ? [u.formationOffset.dc, u.formationOffset.dr] : null,
+      u.formationRank ?? null,
+    ])),
+    groups: [...bs._groupMeta].map(([id, meta]) => [id, meta.doctrine, meta.autoPlay]),
+    occupancy: Object.fromEntries([...bs.occByKey].map(([cell, u]) => [cell, u.bu.id])),
+  };
+}
+
 function runScenario(sc) {
   modCache = new Map();
   rafQ = [];
@@ -306,7 +318,8 @@ function runScenario(sc) {
   const attacker = A(sc.atk);
   const defender = D(sc.def);
   const manualOrder = sc.manualSiegeOrder;
-  if (manualOrder) {
+  const deploy = !!manualOrder || sc.deployOnly === 'manual';
+  if (deploy) {
     attacker[0].isArmyCommander = true;
     attacker[0].nazwa = 'Wódz';
   }
@@ -316,16 +329,28 @@ function runScenario(sc) {
     teren: sc.teren ?? 'Równina',
     worldTerrain: sc.world,
     data: { units, counters, terrainCombat },
-    deploy: !!manualOrder,
+    deploy,
     deployPlayerSide: 'atk',
-    manualControlAllowed: !!manualOrder,
+    manualControlAllowed: deploy,
     siege: { defCiv: sc.defCiv ?? 'rzym', builtBuildingIds: sc.built },
     attackerCivBonusy: [],
     defenderCivBonusy: [],
     attackerEra: sc.attackerEra ?? 1,
     defenderEra: sc.defenderEra ?? 1,
   };
+  const input = {
+    teren: opts.teren, worldTerrain: sc.world ?? null, builtBuildingIds: sc.built, defCiv: opts.siege.defCiv,
+    defenderEra: opts.defenderEra, attacker, defender,
+  };
   const bs = new BattleScene(opts);
+  if (sc.deployOnly) {
+    if (deploy) {
+      bs.play(() => {});
+      bs._endDeployPhase();
+      if (!bs._battleAwaitingOrders) throw new Error('dowódca nie otworzył trybu ręcznego');
+    }
+    return { name: sc.name, seed: sc.seed, battleIndex: sc.battleIndex ?? 0, input, deploy: deploySnapshot(bs) };
+  }
   // R-RUSTPORT-P4-404 (K5EXEC-T3, D-404-3): doktryna jednostek PRZED `play()` (`sc.doctrine = { atk, def }`, wartosc albo
   // lista per indeks rostera). Stan = pole `ru.unitDoctrine` (to samo pole co `_setUnitsDoctrine` `:17666-17671`;
   // `playerOrder` jest juz `{ type: 'none' }` ze spawnu, flagi `_applySkirmishFlagsForUnit` `:17656-17660` NIE sa
@@ -757,6 +782,7 @@ function runScenario(sc) {
     if (!shooter) throw new Error('brak strzelca na murze');
     const target = { col: shooter.q, row: shooter.r };
     manualTrace = { unit: manualOrder.unit, target, start: [manualSubject.q, manualSubject.r], steps: [], doneAt: null };
+    if (manualOrder.recordDeploy) manualTrace.deploy = deploySnapshot(bs);
     const walk = bs._siegeWalkTo;
     bs._siegeWalkTo = function (unit, goal, done, safe) {
       if (unit === manualSubject && manualTrace.doneAt === null) manualTrace.safe = typeof safe === 'function';
@@ -857,10 +883,7 @@ function runScenario(sc) {
     ...(sc.doctrine ? { doctrine: sc.doctrine } : {}),
     seed: sc.seed,
     battleIndex: sc.battleIndex ?? 0,
-    input: {
-      teren: opts.teren, worldTerrain: sc.world ?? null, builtBuildingIds: sc.built, defCiv: opts.siege.defCiv,
-      defenderEra: opts.defenderEra, attacker, defender,
-    },
+    input,
     expect: {
       winner: bs._endWinner,
       resultWinner: res ? res.winner : null,
@@ -2967,7 +2990,22 @@ const manual422 = {
   atk: [W, L], def: [L, L],
   manualSiegeOrder: { unit: 'a0' },
 };
-const extra0 = process.env.WIRING_A_MANUAL_ORDER_422 ? [manual422]
+const mixed422 = {
+  ...manual422,
+  name: 'rozstawienie_uklad_mieszany', manualSiegeOrder: undefined, deployOnly: 'manual',
+  atk: [L, MO_K, W, ['Oszczepnik', 'oszczepnik'], MO_T, W, MO_K], def: [L, L, W, W, MO_K, MO_K],
+};
+const group422 = [
+  {
+    ...manual422,
+    name: 'reczny_szturm_domyslne_grupy', atk: [W, W, W, W, W, L, MO_T],
+    manualSiegeOrder: { unit: 'a3', recordDeploy: true },
+  },
+  mixed422,
+  { ...mixed422, name: 'rozstawienie_auto_bez_dowodcy', deployOnly: 'auto' },
+];
+const extra0 = process.env.WIRING_A_MANUAL_GROUP_422 ? group422
+  : process.env.WIRING_A_MANUAL_ORDER_422 ? [manual422]
   : process.env.WIRING_A_EXTRA ? JSON.parse(readFileSync(process.env.WIRING_A_EXTRA, 'utf8')) : null;
 // FQ-SPEED-Q1 (pomiar, NIE wektory): `WIRING_A_SWEEP_FRAME=<ms>` liczy scenariusze (kandydatow `WIRING_A_EXTRA` albo
 // wbudowane `SCENARIOS`) przy jednej klatce pinu, wynik WYLACZNIE do `WIRING_A_OUT`. `ms >= 16`: `speedMul = ms / 16`
@@ -2990,7 +3028,11 @@ for (const sc0 of extra ?? SCENARIOS) {
   if (process.env.WIRING_A_TRACE && process.env.WIRING_A_TRACE !== sc.name) continue;
   const v = runScenario(sc);
   vectors.push(v);
-  console.error(`${sc.name}: ${v.expect.winner} tura ${v.expect.roundNo} wylom ${v.expect.wallEverBreached} rzuty ${v.expect.rollsDrawn} inne ${v.expect.otherRandom} (${Date.now() - t0} ms)`);
+  if (v.expect) {
+    console.error(`${sc.name}: ${v.expect.winner} tura ${v.expect.roundNo} wylom ${v.expect.wallEverBreached} rzuty ${v.expect.rollsDrawn} inne ${v.expect.otherRandom} (${Date.now() - t0} ms)`);
+  } else {
+    console.error(`${sc.name}: grupy ${JSON.stringify(v.deploy.groups)} (${Date.now() - t0} ms)`);
+  }
 }
 const sha = hash.digest('hex');
 if (sha !== EXPECTED_SHA256) {
@@ -3001,7 +3043,8 @@ if (sha !== EXPECTED_SHA256) {
 if (process.env.WIRING_A_TRACE) process.exit(0);
 if (extra) {
   if (!process.env.WIRING_A_OUT) throw new Error('WIRING_A_EXTRA wymaga WIRING_A_OUT');
-  writeFileSync(process.env.WIRING_A_OUT, JSON.stringify({ pin: PIN, pinSha256: sha, frameMs: 16, vectors }, null, 1) + '\n');
+  writeFileSync(process.env.WIRING_A_OUT, JSON.stringify({ pin: PIN, pinSha256: sha, frameMs: 16, vectors }, null,
+    process.env.WIRING_A_MANUAL_GROUP_422 ? 0 : 1) + '\n');
   process.exit(0);
 }
 const outDir = join(here, 'p6_k5loop_wiring_a_pin_vectors');
