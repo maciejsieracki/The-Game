@@ -8,17 +8,18 @@
 //! * `peace`  - [`run_ai_ai_peace_turn`] vs `runAiAiPeaceTick` z bundla web z `peaceAllowed` (300 przypadkow);
 //! * `pairs`  - [`ai_ai_war_pairs`] vs transkrypcja petli `tickAiAiWarWeariness` (200 przypadkow).
 //!
-//! Poza wektorami: bramki `peace_tick_should_run` / `weariness_tick_should_run` i wejscie bez par nie wola
-//! zadnych zaleznosci (testy z paniki-closurami). `run_ai_ai_weariness_turn` z niepusta para jest pokryty
-//! posrednio przez `run_war_weariness_tick` (`p6_repin_wojna_*`); tu sprawdzany tylko kontrakt bramki.
+//! Poza wektorami: bramki wejścia bez par i aktywny wrapper zmęczenia z wektorami
+//! `p6_wire_w7_weariness_vectors.json` z tego samego pinu.
 
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 
 use civ_engine::domain::diplomacy_multiwar_peace::{
-    PeaceAsset, PeacePaymentPlan, WarWearinessStore,
+    PeaceAsset, PeaceAssetKind, PeacePaymentPlan, WarWearinessPairState, WarWearinessStore,
 };
 use civ_engine::domain::diplomacy_war_weariness_tick::{
-    AssetsFn, PeacePriceQuote as WearinessPriceQuote, WearinessTickEnv, WearinessWarInfo,
+    AssetsFn, PeacePriceQuote as WearinessPriceQuote, WearinessAction, WearinessTickEnv,
+    WearinessTickEnvV2, WearinessWarInfo, WebDifficulty,
 };
 use civ_engine::domain::siege_starvation::{SiegeGarrisonUnit, SiegeStarvationCity};
 use civ_engine::domain::siege_turn::{siege_city_turn, SiegeTurnDecision};
@@ -26,7 +27,7 @@ use civ_engine::domain::war_turn_ai_ai::{
     ai_ai_war_pairs, peace_allowed_for_turns, run_ai_ai_weariness_turn, weariness_tick_should_run,
     PEACE_PROPOSAL_MIN_WAR_TURNS,
 };
-use serde_json::Value;
+use serde_json::{json, Value};
 
 const DATA: &str = include_str!("p6_wire_war_siege_aiai_vectors/vectors.json");
 
@@ -192,13 +193,17 @@ fn weariness_entry_gate_skips_closures_when_no_pairs_and_no_store() {
         city_cession_ok: &cco,
         battle_pending: false,
     };
+    let active_env = WearinessTickEnvV2 {
+        base: env,
+        loser_balance_for: &|_, _, _| panic!("nie wolano"),
+    };
     let no_war = |_: i64, _: i64| false;
     let out = run_ai_ai_weariness_turn(
         &mut store,
         12.0,
         &[0, 1, 2],
         &no_war,
-        &env,
+        &active_env,
         |_: i64, _: i64, _: &PeacePaymentPlan| {},
         |_: i64, _: i64, _: f64| {},
         |_: &str| {},
@@ -210,4 +215,190 @@ fn weariness_entry_gate_skips_closures_when_no_pairs_and_no_store() {
 fn peace_allowed_threshold_matches_web_constant() {
     assert_eq!(PEACE_PROPOSAL_MIN_WAR_TURNS, 10.0);
     assert!(peace_allowed_for_turns(PEACE_PROPOSAL_MIN_WAR_TURNS));
+}
+
+#[test]
+fn weariness_ai_ai_quotes_require_nonnegative_receiver_balance() {
+    let historical = WearinessPriceQuote::from_web(10.0, 200.0, WebDifficulty::Hard);
+    let active = WearinessPriceQuote::from_web_ai_ai(10.0, 200.0, WebDifficulty::Hard);
+    assert_eq!(historical.required_pn, 7.0);
+    assert_eq!(active.required_pn, 9.0);
+    assert_eq!(active.balance_for(active.required_pn), 0.0);
+    assert!(
+        WearinessPriceQuote::from_web_ai_ai(10.0, f64::NAN, WebDifficulty::Easy)
+            .required_pn
+            .is_nan()
+    );
+}
+
+fn weariness_number(value: &Value) -> f64 {
+    if value == "NaN" {
+        f64::NAN
+    } else {
+        value.as_f64().expect("liczba z wektora zmęczenia")
+    }
+}
+
+fn weariness_scalar(number: f64) -> Value {
+    if number.is_nan() {
+        json!("NaN")
+    } else {
+        json!(number)
+    }
+}
+
+fn weariness_state(value: &Value) -> WarWearinessPairState {
+    WarWearinessPairState {
+        war_start: weariness_number(&value["warStart"]),
+        peak: weariness_number(&value["peak"]),
+        stage: value["stage"].as_i64().unwrap(),
+        rejected_offers: value["rejectedOffers"].as_i64().unwrap(),
+        last_offer_turn: weariness_number(&value["lastOfferTurn"]),
+    }
+}
+
+fn weariness_state_json(state: &WarWearinessPairState) -> Value {
+    json!({
+        "warStart": weariness_scalar(state.war_start),
+        "peak": weariness_scalar(state.peak),
+        "stage": state.stage,
+        "rejectedOffers": state.rejected_offers,
+        "lastOfferTurn": weariness_scalar(state.last_offer_turn),
+    })
+}
+
+fn same_weariness_json(actual: &Value, expected: &Value) -> bool {
+    match (actual, expected) {
+        (Value::Number(a), Value::Number(b)) => {
+            (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() < 1e-12
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same_weariness_json(a, b))
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .all(|(k, a)| b.get(k).is_some_and(|b| same_weariness_json(a, b)))
+        }
+        _ => actual == expected,
+    }
+}
+
+#[test]
+fn weariness_turn_agrees_with_pinned_protection_and_bilateral_balances() {
+    let vectors: Value =
+        serde_json::from_str(include_str!("p6_wire_w7_weariness_vectors.json")).unwrap();
+    assert_eq!(vectors["pin"], "07d2fbd72f758705f8e1d59cc4968027ffbafe75");
+    let mut mismatches = Vec::new();
+    for vector in vectors["vectors"].as_array().unwrap() {
+        let input = &vector["input"];
+        let mut store = WarWearinessStore::new();
+        if !input["prior"].is_null() {
+            store.insert("2-3".to_owned(), weariness_state(&input["prior"]));
+        }
+        let unexpected = WarWearinessPairState {
+            war_start: 7.0,
+            peak: 0.0,
+            stage: 0,
+            rejected_offers: 0,
+            last_offer_turn: -1.0,
+        };
+        store.insert("stale".to_owned(), unexpected);
+        let shares = Cell::new(0);
+        let prices = RefCell::new(Vec::new());
+        let giver = RefCell::new(Vec::new());
+        let mut paid = Vec::new();
+        let mut finalized = Vec::new();
+        let env = WearinessTickEnv {
+            pair_key: &|a, b| format!("{a}-{b}"),
+            war_info: &|a, b| {
+                assert_eq!((a, b), (2, 3));
+                WearinessWarInfo {
+                    war_start: weariness_number(&input["warStart"]),
+                    turns_at_war: weariness_number(&input["turns"]),
+                    lost_a: weariness_number(&input["lostA"]),
+                    lost_b: weariness_number(&input["lostB"]),
+                    turns_since_city_change: weariness_number(&input["turns"]),
+                }
+            },
+            share_of: &|_, _| {
+                shares.set(shares.get() + 1);
+                weariness_number(&input["share"])
+            },
+            city_count_of: &|_| weariness_number(&input["cities"]),
+            price: &|winner, loser| {
+                prices.borrow_mut().push((winner, loser));
+                WearinessPriceQuote {
+                    required_pn: weariness_number(&input["required"]),
+                    tolerance_pn: 5.0,
+                    balance0: weariness_number(&input["winner0"]),
+                    slope: 1.0,
+                }
+            },
+            assets: &|_, _, _| {
+                let gold = weariness_number(&input["gold"]);
+                vec![PeaceAsset {
+                    kind: PeaceAssetKind::Zloto,
+                    id: "zloto".to_owned(),
+                    amount: gold,
+                    pn: gold,
+                    forbidden: false,
+                }]
+            },
+            city_cession_ok: &|_, _, _| panic!("nieoczekiwana cesja"),
+            battle_pending: false,
+        };
+        let active_env = WearinessTickEnvV2 {
+            base: env,
+            loser_balance_for: &|winner, loser, covered| {
+                assert_eq!(
+                    prices.borrow().last(),
+                    Some(&(winner, loser)),
+                    "perspektywa dawcy w \"{}\"",
+                    vector["id"].as_str().unwrap()
+                );
+                giver.borrow_mut().push(covered);
+                weariness_number(&input["loser0"]) - covered
+            },
+        };
+        let out = run_ai_ai_weariness_turn(
+            &mut store,
+            200.0,
+            &[3, 2],
+            &|_, _| true,
+            &active_env,
+            |loser, winner, plan| paid.push((loser, winner, plan.covered_pn)),
+            |loser, winner, lock| finalized.push((loser, winner, lock)),
+            |_| {},
+        );
+        let [out] = out.as_slice() else {
+            panic!("{}: jeden wynik pary, otrzymano {out:?}", vector["id"]);
+        };
+        let action = match out.action {
+            WearinessAction::None => "none",
+            WearinessAction::MutualPeace => "mutual_peace",
+            WearinessAction::OfferAccepted => "offer_accepted",
+            WearinessAction::OfferRejected => "offer_rejected",
+        };
+        let actual = json!({
+            "action": action,
+            "level": weariness_scalar(out.level),
+            "stage": out.stage,
+            "covered": out.plan.as_ref().map(|plan| plan.covered_pn),
+            "state": store.get("2-3").map(weariness_state_json),
+            "stalePurged": !store.contains_key("stale"),
+            "calls": {
+                "shares": shares.get(),
+                "prices": prices.into_inner(),
+                "giver": giver.into_inner(),
+                "paid": paid,
+                "finalized": finalized,
+            },
+        });
+        let expected = &vector["expected"];
+        if !same_weariness_json(&actual, expected) {
+            mismatches.push(format!("{}: {actual} != {expected}", vector["id"]));
+        }
+    }
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
 }

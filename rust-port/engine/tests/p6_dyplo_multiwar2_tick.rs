@@ -1,4 +1,4 @@
-//! R-RUSTPORT-P6-DYPLOMACJA-MULTIWAR-2-Q1 (runda 3, partia B): zgodnosc `run_war_weariness_tick` z URUCHOMIONYM
+//! R-RUSTPORT-P6-DYPLOMACJA-MULTIWAR-2-Q1 (runda 3, partia B): zgodnosc `run_war_weariness_tick_legacy` z URUCHOMIONYM
 //! webem (origin/main 5dd53e60f, `runWarWearinessTick` w gra/src/game/war-weariness.ts).
 //! Wektory: `tests/p6_dyplo_multiwar2_tick_data/tick.json`, generator
 //! `dyspozycje/autobot/runs/R-RUSTPORT-P6-DYPLOMACJA-MULTIWAR-2-Q1/gen-weariness-tick.mts`.
@@ -213,7 +213,7 @@ fn run_war_weariness_tick_matches_web() {
             let mut pays: Vec<(i64, i64, Vec<String>, f64)> = Vec::new();
             let mut fins: Vec<(i64, i64, f64)> = Vec::new();
             let mut logs = 0usize;
-            let outs = run_war_weariness_tick(
+            let outs = run_war_weariness_tick_legacy(
                 &mut store,
                 turn,
                 &pairs,
@@ -383,7 +383,7 @@ fn offer_threshold_boundaries_n_minus_1_n_n_plus_1() {
             city_cession_ok: &ok,
             battle_pending: false,
         };
-        let outs = run_war_weariness_tick(
+        let outs = run_war_weariness_tick_legacy(
             &mut store,
             0.0,
             &[(1, 2)],
@@ -441,7 +441,7 @@ fn cooldown_boundary_n_minus_1_n() {
             city_cession_ok: &ok,
             battle_pending: false,
         };
-        run_war_weariness_tick(
+        run_war_weariness_tick_legacy(
             &mut store,
             turn,
             &[(1, 2)],
@@ -507,7 +507,7 @@ fn one_offer(balance0: f64, slope: f64) -> (WearinessAction, Vec<(i64, i64, f64)
         battle_pending: false,
     };
     let mut fins = Vec::new();
-    let outs = run_war_weariness_tick(
+    let outs = run_war_weariness_tick_legacy(
         &mut store,
         30.0,
         &[(1, 2)],
@@ -582,7 +582,7 @@ fn nan_share_selects_b_as_loser() {
         city_cession_ok: &ok,
         battle_pending: false,
     };
-    let outs = run_war_weariness_tick(
+    let outs = run_war_weariness_tick_legacy(
         &mut store,
         200.0,
         &[(1, 2)],

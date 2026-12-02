@@ -5,13 +5,13 @@
 //! * `tickAiAiWarWeariness(battlePending)` - pary glownych AI w `wojna` (posortowane), bramka
 //!   `pairs.length === 0 && store.size === 0`, potem `runWarWearinessTick`.
 //!
-//! Logika ticka (`diplomacy_ai_forced_peace.rs`, `diplomacy_war_weariness_tick.rs`) jest portowana osobno
-//! i NIE jest tu zmieniana. Ten modul dodaje dwie rzeczy, ktorych brakuje w czystym porcie ticka:
+//! Wrapper składa czyste tiki `diplomacy_ai_forced_peace.rs` i `diplomacy_war_weariness_tick.rs`:
 //! * [`run_ai_ai_peace_turn`] przekazuje wpisy do wariantu V2 ticka (`run_ai_ai_peace_tick_v2`), ktory
 //!   egzekwuje web `peaceAllowed` (`turnsAtWar >= PEACE_PROPOSAL_MIN_WAR_TURNS`) i regule nieujemnego
 //!   bilansu AI-AI. Wpis z zakazem zostaje w kolejce z akcja `wait` (web: `out.push({action:'wait'})`
 //!   BEZ `delete`); `pairEligible` / `isStillLosing` sa sprawdzane PRZED `peaceAllowed` (web kolejnosc).
 //! * [`ai_ai_war_pairs`] = web zbieranie par wojny glownych AI (sort rosnaco, pary `i<j`).
+//! * [`run_ai_ai_weariness_turn`] przekazuje wycenę obu stron do aktywnego ticka zmęczenia.
 //!
 //! Uwaga o zakresie: `runWarWearinessTick` w webie zapisuje zmeczenie i wywoluje `pay`/`finalize` przez
 //! `main.ts`; tu te callbacki sa przekazywane z zewnatrz (W8 - podpiecie do petli tury).
@@ -25,11 +25,10 @@ use crate::domain::diplomacy_ai_forced_peace::{
 };
 use crate::domain::diplomacy_multiwar_peace::{PeaceAsset, PeacePaymentPlan, WarWearinessStore};
 use crate::domain::diplomacy_war_weariness_tick::{
-    run_war_weariness_tick, WearinessOutcome, WearinessTickEnv,
+    run_war_weariness_tick, WearinessOutcome, WearinessTickEnvV2,
 };
 
-/// Web `PEACE_PROPOSAL_MIN_WAR_TURNS` (`gra/src/game/diplomacy-peace-proposal-timing.ts:2`).
-pub const PEACE_PROPOSAL_MIN_WAR_TURNS: f64 = 10.0;
+pub use crate::domain::diplomacy_ai_forced_peace::PEACE_PROPOSAL_MIN_WAR_TURNS;
 
 /// Web `peaceAllowed(loser, winner)`: `diploWarStateFor(loser, winner).turnsAtWar >= PEACE_PROPOSAL_MIN_WAR_TURNS`.
 pub fn peace_allowed_for_turns(turns_at_war: f64) -> bool {
@@ -170,7 +169,7 @@ pub fn run_ai_ai_weariness_turn<P, F, L>(
     turn: f64,
     majors: &[i64],
     at_war: &dyn Fn(i64, i64) -> bool,
-    env: &WearinessTickEnv<'_>,
+    env: &WearinessTickEnvV2<'_>,
     pay: P,
     finalize: F,
     log: L,
