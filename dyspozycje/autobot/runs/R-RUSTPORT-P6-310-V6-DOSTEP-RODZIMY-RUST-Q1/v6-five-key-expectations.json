@@ -1,0 +1,932 @@
+{
+  "webPin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "webVectorCommit": "34175f8d856ad2168313bb9df9d607769932294a",
+  "range": {
+    "minimum": 5,
+    "cap": 15
+  },
+  "cities": [
+    {
+      "id": "A",
+      "q": 0,
+      "r": 0,
+      "population": 6,
+      "ownerId": 0,
+      "surowce": {
+        "zelazo": 1
+      }
+    },
+    {
+      "id": "B",
+      "q": 12,
+      "r": 0,
+      "population": 6,
+      "ownerId": 1,
+      "surowce": {}
+    }
+  ],
+  "cases": [
+    {
+      "name": "braz-positive",
+      "key": "braz",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_miedzi"
+          ]
+        ],
+        "built": {
+          "A": [
+            "odlewnia_brazu"
+          ]
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": true,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "braz-noMine",
+      "key": "braz",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [],
+        "built": {
+          "A": [
+            "odlewnia_brazu"
+          ]
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "braz-noBuilding",
+      "key": "braz",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_miedzi"
+          ]
+        ],
+        "built": {
+          "A": []
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "braz-foreignMine",
+      "key": "braz",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "12,0",
+            "kopalnia_miedzi"
+          ]
+        ],
+        "built": {
+          "A": [
+            "odlewnia_brazu"
+          ]
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zelazo-positive",
+      "key": "zelazo",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_zelaza"
+          ]
+        ],
+        "built": {
+          "A": [
+            "odlewnia_zelaza"
+          ]
+        },
+        "hexes": {
+          "1,0": {
+            "zloze": "zelazo",
+            "wlasciciel": "0"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": true,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zelazo-wrongDeposit",
+      "key": "zelazo",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_zelaza"
+          ]
+        ],
+        "built": {
+          "A": [
+            "odlewnia_zelaza"
+          ]
+        },
+        "hexes": {
+          "1,0": {
+            "zloze": "braz",
+            "wlasciciel": "0"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zelazo-noStock",
+      "key": "zelazo",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {}
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_zelaza"
+          ]
+        ],
+        "built": {
+          "A": [
+            "odlewnia_zelaza"
+          ]
+        },
+        "hexes": {
+          "1,0": {
+            "zloze": "zelazo",
+            "wlasciciel": "0"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zelazo-noBuilding",
+      "key": "zelazo",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_zelaza"
+          ]
+        ],
+        "built": {
+          "A": []
+        },
+        "hexes": {
+          "1,0": {
+            "zloze": "zelazo",
+            "wlasciciel": "0"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zelazo-foreignMine",
+      "key": "zelazo",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "12,0",
+            "kopalnia_zelaza"
+          ]
+        ],
+        "built": {
+          "A": [
+            "odlewnia_zelaza"
+          ]
+        },
+        "hexes": {
+          "12,0": {
+            "zloze": "zelazo",
+            "wlasciciel": "1"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "cegla-positive",
+      "key": "cegla",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "glinianka"
+          ]
+        ],
+        "built": {
+          "A": [
+            "cegielnia"
+          ]
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": true,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "cegla-noBuilding",
+      "key": "cegla",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "glinianka"
+          ]
+        ],
+        "built": {
+          "A": []
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "cegla-foreignMine",
+      "key": "cegla",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "12,0",
+            "glinianka"
+          ]
+        ],
+        "built": {
+          "A": [
+            "cegielnia"
+          ]
+        },
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zloto-positive",
+      "key": "zloto",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "kopalnia_zlota"
+          ]
+        ],
+        "built": {},
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": true,
+        "kon": false
+      }
+    },
+    {
+      "name": "zloto-noMine",
+      "key": "zloto",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [],
+        "built": {},
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "zloto-foreignMine",
+      "key": "zloto",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "12,0",
+            "kopalnia_zlota"
+          ]
+        ],
+        "built": {},
+        "hexes": {}
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "kon-positive",
+      "key": "kon",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "stadnina"
+          ]
+        ],
+        "built": {},
+        "hexes": {
+          "1,0": {
+            "zloze": "konie",
+            "wlasciciel": "0"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": true
+      }
+    },
+    {
+      "name": "kon-wrongDeposit",
+      "key": "kon",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "1,0",
+            "stadnina"
+          ]
+        ],
+        "built": {},
+        "hexes": {
+          "1,0": {
+            "zloze": "zelazo",
+            "wlasciciel": "0"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    },
+    {
+      "name": "kon-foreignMine",
+      "key": "kon",
+      "input": {
+        "cities": [
+          {
+            "id": "A",
+            "q": 0,
+            "r": 0,
+            "population": 6,
+            "ownerId": 0,
+            "surowce": {
+              "zelazo": 1
+            }
+          },
+          {
+            "id": "B",
+            "q": 12,
+            "r": 0,
+            "population": 6,
+            "ownerId": 1,
+            "surowce": {}
+          }
+        ],
+        "placements": [
+          [
+            "12,0",
+            "stadnina"
+          ]
+        ],
+        "built": {},
+        "hexes": {
+          "12,0": {
+            "zloze": "konie",
+            "wlasciciel": "1"
+          }
+        }
+      },
+      "expectedNative": {
+        "braz": false,
+        "zelazo": false,
+        "cegla": false,
+        "zloto": false,
+        "kon": false
+      }
+    }
+  ],
+  "measured": {
+    "braz": {
+      "positive": true,
+      "noMine": false,
+      "noBuilding": false,
+      "foreignMine": false
+    },
+    "zelazo": {
+      "positive": true,
+      "wrongDeposit": false,
+      "noStock": false,
+      "noBuilding": false,
+      "foreignMine": false
+    },
+    "cegla": {
+      "positive": true,
+      "noBuilding": false,
+      "foreignMine": false
+    },
+    "zloto": {
+      "positive": true,
+      "noMine": false,
+      "foreignMine": false
+    },
+    "kon": {
+      "positive": true,
+      "wrongDeposit": false,
+      "foreignMine": false
+    }
+  },
+  "expected": {
+    "braz": {
+      "positive": true,
+      "noMine": false,
+      "noBuilding": false,
+      "foreignMine": false
+    },
+    "zelazo": {
+      "positive": true,
+      "wrongDeposit": false,
+      "noStock": false,
+      "noBuilding": false,
+      "foreignMine": false
+    },
+    "cegla": {
+      "positive": true,
+      "noBuilding": false,
+      "foreignMine": false
+    },
+    "zloto": {
+      "positive": true,
+      "noMine": false,
+      "foreignMine": false
+    },
+    "kon": {
+      "positive": true,
+      "wrongDeposit": false,
+      "foreignMine": false
+    }
+  },
+  "mutations": {
+    "foreignOwnerFilter": {
+      "coveredBy": "probe-gold-territory.mjs",
+      "exit": 1
+    }
+  },
+  "sourceBlobs": {
+    "gold": "f4c813bbadf76f147199ccbdda9803dea97cc82b",
+    "improvement": "3aa0b82ff889f0bd8024d44b808669a1ecd75bb7",
+    "main": "79f83d76a5cfffa06ba2327dc7bb58e4c9885c60",
+    "territory": "89d9220b9530a811ca20d9fdab54db128032254b",
+    "okolica": "0be482fb53db0665e22b2f9c1e80d15db0750f80",
+    "cache": "4fcee7803442a8294f1b43aa806dbb5d7cf28029",
+    "braz": "1622341d6ec326d913352805f3391a5da55c0873",
+    "iron": "b04c86a3778e53d3bb73c5080be85c9f65f85895",
+    "livestock": "941b2fb8a4f2f61948882249bbc429f257868a1f",
+    "goods": "4c6b71c6f39c3cb75672dcb11bd799b369968805",
+    "params": "8157d5955b8c1480e11bad73787a5981f875373c",
+    "improvementData": "98a9b591f8ec123e1ca6637aa942bbf3681d7bd8"
+  },
+  "sourceSha256": {
+    "gold": "164d8af718e2fff30177a8a218d76b3b47895b99830179f2b6c90b2014eeb23a",
+    "improvement": "ce231fb95584ccc699227d7af11fbffdc22239ed3c1dc2d086b965083177711b",
+    "main": "e80f9cb41d513b92846972a19f2760e08eb4247d6a9b344526d8bc71bd7d5f19",
+    "territory": "d9ae2659fa9755422b60df183524c4f6a037372d64bd9035caed722900637e85",
+    "okolica": "6cb21115ecb6cd39e0a000acae4e610b753803b70801a159a816404a8a3cfb62",
+    "cache": "56a654df9121deddecd51ac242ee4ce50ccf8b4f7ea918973a7119a5099d9224",
+    "braz": "97f4c4d3daf36e1ca3b2562ac29021d8140ae4335acf6a4eca6975d7a19da7a0",
+    "iron": "7e50d095083dc82055effcfb2bb652119ee09c610543496b66147c2af726f6f9",
+    "livestock": "6d22de1c5c7cadc2674c0e488077d86a14e280120d347bcf5ed3e574d63f5983",
+    "goods": "e0bf060824860e9c20e312db2101476f8210b54581fd579f7e483c20fa4d42ea",
+    "params": "baf418d64cc93943b9e4b185f7b92a8621425eefef8eb5f0673300a620afd0b8",
+    "improvementData": "4146751698371020b38039df974ef665200d1c71c69f27626901b9c31c523b4f"
+  }
+}

@@ -42,6 +42,7 @@ use civ_engine::domain::PlayerId;
 use serde_json::Value;
 
 const VECTORS: &str = include_str!("p6_state_src_vectors/state_src.json");
+const V6_WEB_VECTORS: &str = include_str!("p6_state_src_vectors/v6_native_access_web.json");
 const ECON: &str = include_str!("../data/econ-params.json");
 const SOCIETY: &str = include_str!("../data/society-params.json");
 const UNITS: &str = include_str!("../data/units.json");
@@ -573,4 +574,98 @@ fn zelazo_key_matrix_e2e_kopalnia_odlewnia_zapas() {
         n += 1;
     }
     assert_eq!(n, 18, "macierz zelazo: oczekiwano 18 scenariuszy");
+}
+
+#[test]
+fn native_access_matches_v6_web_vectors_and_population_boundary() {
+    let d: Value = serde_json::from_str(V6_WEB_VECTORS).expect("v6 native access vectors");
+    assert_eq!(
+        d["webVectorCommit"],
+        "34175f8d856ad2168313bb9df9d607769932294a"
+    );
+    assert_eq!(d["webPin"], "07d2fbd72f758705f8e1d59cc4968027ffbafe75");
+
+    let cases = d["cases"].as_array().expect("cases");
+    assert_eq!(cases.len(), 18, "WEB vector set must contain all 18 cases");
+    let mut checks = 0usize;
+    for case in cases {
+        let name = s(&case["name"]);
+        let key = s(&case["key"]);
+        let expected = case["expectedNative"]
+            .as_object()
+            .expect("five WEB expectations");
+        assert_eq!(
+            expected.len(),
+            KEYS.len(),
+            "{name}: expected exactly five pin results"
+        );
+        let w = build_world(&case["in"]);
+        let view = world_view(&w);
+        for query_key in KEYS {
+            assert!(
+                expected.contains_key(query_key),
+                "{name}: missing WEB key {query_key}"
+            );
+            assert_eq!(
+                owner_has_native_resource_access(&view, 0, query_key),
+                expected[query_key].as_bool().unwrap(),
+                "{name}: native owner 0 {query_key}"
+            );
+            checks += 1;
+        }
+        assert!(
+            KEYS.contains(&key.as_str()),
+            "{name}: unexpected case key {key}"
+        );
+    }
+    assert_eq!(checks, 90, "18 scenarios × 5 pin-executed keys");
+
+    let boundary = d["boundary"].as_array().expect("boundary");
+    assert_eq!(boundary.len(), 2, "exactly two population boundary cases");
+    let mut observed_owners = BTreeSet::new();
+    let mut observed_gold = Vec::new();
+    for case in boundary {
+        let name = s(&case["name"]);
+        let w = build_world(&case["in"]);
+        assert_eq!(
+            w.cities[0].population,
+            case["population"].as_f64().unwrap(),
+            "{name}: population must retain fraction"
+        );
+        let view = world_view(&w);
+        let mine = ("6,0".to_string(), vec!["kopalnia_zlota".to_string()]);
+        let own = placed_improvements_for_owner(&view, 0);
+        let rival = placed_improvements_for_owner(&view, 1);
+        let observed_owner = if own.contains(&mine) {
+            Some(0)
+        } else if rival.contains(&mine) {
+            Some(1)
+        } else {
+            None
+        };
+        let expected_owner = case["ownerAtMine"].as_i64().expect("WEB ownerAtMine");
+        assert_eq!(
+            observed_owner,
+            Some(expected_owner),
+            "{name}: contested mine owner"
+        );
+        observed_owners.insert(expected_owner);
+        let native_gold = owner_has_native_resource_access(&view, 0, "zloto");
+        assert_eq!(
+            native_gold,
+            case["expectedOwner0NativeGold"].as_bool().unwrap(),
+            "{name}: native gold follows WEB mine ownership"
+        );
+        observed_gold.push(native_gold);
+    }
+    assert_eq!(
+        observed_owners,
+        BTreeSet::from([0, 1]),
+        "WEB boundary cases must differ in mine owner"
+    );
+    assert_eq!(
+        observed_gold,
+        vec![false, true],
+        "WEB boundary cases must differ in owner 0 access"
+    );
 }
