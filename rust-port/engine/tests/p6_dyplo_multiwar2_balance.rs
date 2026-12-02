@@ -86,7 +86,11 @@ fn quote_to_fixed_matches_current_web_pin() {
         if expected.is_nan() {
             assert!(actual.is_nan(), "relation total {total}");
         } else {
-            assert_eq!(actual.to_bits(), expected.to_bits(), "relation total {total}");
+            assert_eq!(
+                actual.to_bits(),
+                expected.to_bits(),
+                "relation total {total}"
+            );
         }
     }
 }
