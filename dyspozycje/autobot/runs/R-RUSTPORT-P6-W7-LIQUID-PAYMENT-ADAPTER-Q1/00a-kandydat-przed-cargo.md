@@ -1,0 +1,7 @@
+# W7 adapter płynnych aktywów · kandydat przed Cargo
+
+Stan: kandydat źródłowy w izolowanym worktree `rust-w7-liquid`. Lokalny commit `7376b259c716b739e9ed4428344e39772c10195d`, root tree `7edd40a796d92f08dac948ae4389cbeb389d8015`, engine tree `93161570f7dd4a85b4b04517c15fa0a2c0a1cfa0`. Baza `dc287e5411a1547a474e63bb9e00416fd304275d`, pin `07d2fbd72`. Zdalny ref `codex/rust-w7-liquid-adapter-wip` utworzony na bazie i wciąż wskazuje bazę.
+
+Node 24.22.3 dwukrotnie odtworzył cztery wektory przypiętych faktycznych funkcji WEB. `cmp` 0, SHA-256 JSON `c025a87a691bb1a21e7dcef2ba5a2251175c03b2ef060e3909302ef693b602b6`, generator `833c0e6c62a4314e7ad65b7fc7783bf75bfd5295189e7f0ab7dad166007e5bed`. Sprawdzenie standalone rustfmt i `git diff --check` 0; bez Cargo i bez wyniku czerwonej ani pełnej bramki Rust. Adapter wymaga jawnie rozwiązanego skarbca. Przypadek bez magazynu używa pustej mapy zgodnej z istniejącym producentem. Scenariusze zawierają glinę z dwóch własnych miast przed krokiem, zasób obcego właściciela, osobny pieniądz i surowiec złoto oraz wykorzystanie prawdziwego planera.
+
+Autorecenzja zatrzymała zapis pełnego blobu `diplomacy.rs` do repozytorium. Powód to duży plik z kodem projektu oraz zgłoszony brak jednoznacznego dopuszczenia tego ładunku i miejsca zapisu. Nie ponowiono operacji. Opis załączono bez kodu kandydata. #424 A utrzymuje priorytet Cargo. Po jego zakończeniu bieżący odczyt bazy i wolumenu przed wykonaniem niezależnych od publikacji prób lokalnych.
