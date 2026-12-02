@@ -1,0 +1,125 @@
+T 136832 r50 WALK _fleeStep a0@37,65 ml=2
+T 136832 r50 MOVE a0 37,65->36,65
+T 137152 r50 WALK _fleeStep a0@36,65 ml=1
+T 137152 r50 MOVE a0 36,65->35,65
+T 137552 r50 ACT d0
+T 137712 r50 BLOW d0@40,65f3->a1@39,65f1 ranged=false dmg=0
+T 137712 r50 BLOW a1@39,65f1->d0@40,65f3 ranged=false dmg=0
+T 138208 r50 ACT a1
+T 138208 r50 WALK _advanceStep a1@39,65 ml=4
+T 138368 r50 BLOW a1@39,65f1->d0@40,65f3 ranged=false dmg=0
+T 138368 r50 BLOW d0@40,65f3->a1@39,65f1 ranged=false dmg=0
+T 138864 r50 ACT d1
+T 139072 r50 TOWER Wieza strzelnicza (rzad 66) strzela do Wojownik. | a0@35,65:15R a1@39,65:22 a2@39,84:22 a3@41,74:700 a4@34,75:250 a5@39,81:16
+T 139248 r50 CHECKROUT a2{hp=20 m=40.90909090909091 mx=50 fl=22} terr=Plaskie (rownina/laka)@39,84 => ok
+T 139248 r50 OUTCOME d1->a2 dmg=2 extra=0 ratioA=0.8717948717948718 ratioD=0.7360269360269361 a2{hp=20 m=50 mx=50 fl=22} => a2{hp=20 m=40.90909090909091 mx=50 fl=22} att=d1{hp=16 m=45 mx=60 fl=25}
+T 139248 r50 BLOW d1@40,89f0->a2@39,84f2 ranged=true dmg=2
+T 139248 r50 DMG a2 2
+T 139440 r50 TOWER Wieza strzelnicza (rzad 74) strzela do Taran. | a0@35,65:15R a1@39,65:22 a2@39,84:20 a3@41,74:700 a4@34,75:250 a5@39,81:16
+T 139456 r50 BLOW wieza:66@40,66f3->a1@39,65f1 ranged=true dmg=0
+T 139728 r50 ACT a2
+T 139728 r50 WALK _advanceStep a2@39,84 ml=4
+T 139728 r50 MOVE a2 39,84->39,85
+T 139792 r50 TOWER Wieza strzelnicza (rzad 82) strzela do Łucznik. | a0@35,65:15R a1@39,65:22 a2@39,85:20 a3@41,74:700 a4@34,75:250 a5@39,81:16
+T 139824 r50 CHECKROUT a3{hp=697 m=91.57142857142857 mx=100 fl=25} terr=Plaskie (rownina/laka)@41,74 => ok
+T 139824 r50 OUTCOME wieza:74->a3 dmg=3 extra=8 ratioA=0.8484848484848484 ratioD=0.7360269360269361 a3{hp=697 m=100 mx=100 fl=25} => a3{hp=697 m=91.57142857142857 mx=100 fl=25} att=wieza:74{hp=20 m=0 mx=0 fl=undefined D}
+T 139824 r50 BLOW wieza:74@40,74f3->a3@41,74f0 ranged=true dmg=3
+T 139824 r50 DMG a3 3
+T 139984 r50 TOWER Wieza strzelnicza (rzad 86) strzela do Wojownik. | a0@35,65:15R a1@39,65:22 a2@39,85:20 a3@41,74:697 a4@34,75:250 a5@39,81:16
+T 140048 r50 WALK _advanceStep a2@39,85 ml=3
+T 140048 r50 MOVE a2 39,85->39,86
+T 140176 r50 BLOW wieza:82@40,82f3->a5@39,81f2 ranged=true dmg=0
+T 145424 r51 OUTCOME a1->d0 dmg=3 extra=0 ratioA=0.791908091908092 ratioD=0.635016835016835 d0{hp=13 m=40.727272727272734 mx=75 fl=22} => d0{hp=13 m=27.0909090909091 mx=75 fl=22} att=a1{hp=19 m=36.36363636363637 mx=50 fl=22}
+T 145424 r51 BLOW a1@39,65f1->d0@40,65f3 ranged=false dmg=3
+T 145424 r51 DMG d0 3
+T 145424 r51 CHECKROUT a1{hp=16 m=22.727272727272734 mx=50 fl=22} terr=Plaskie (rownina/laka)@39,65 => ok
+T 145424 r51 OUTCOME d0->a1 dmg=3 extra=0 ratioA=0.791908091908092 ratioD=0.534006734006734 a1{hp=16 m=36.36363636363637 mx=50 fl=22} => a1{hp=16 m=22.727272727272734 mx=50 fl=22} att=d0{hp=13 m=27.0909090909091 mx=75 fl=22}
+T 145424 r51 BLOW d0@40,65f3->a1@39,65f1 ranged=false dmg=3
+T 145424 r51 DMG a1 3
+T 145920 r51 ACT d1
+T 146128 r51 TOWER Wieza strzelnicza (rzad 66) strzela do Wojownik. | a0@31,65:15R a1@39,65:16 a2@39,88:20 a3@41,72:697 a4@34,75:250 a5@39,84:16
+T 146304 r51 CHECKROUT a2{hp=18 m=31.818181818181813 mx=50 fl=22} terr=Plaskie (rownina/laka)@39,88 => ok
+T 146304 r51 OUTCOME d1->a2 dmg=2 extra=0 ratioA=0.7569430569430569 ratioD=0.534006734006734 a2{hp=18 m=40.90909090909091 mx=50 fl=22} => a2{hp=18 m=31.818181818181813 mx=50 fl=22} att=d1{hp=16 m=45 mx=60 fl=25}
+T 146304 r51 BLOW d1@40,89f3->a2@39,88f1 ranged=true dmg=2
+T 146304 r51 DMG a2 2
+T 146512 r51 ROUT a1
+T 146512 r51 GAIN 5 d0{hp=13 m=27.0909090909091 mx=75 fl=22} => d0{hp=13 m=32.0909090909091 mx=75 fl=22}
+T 146512 r51 CHECKROUT a1{hp=14 m=13.636363636363642 mx=50 fl=22} terr=Plaskie (rownina/laka)@39,65 => ROUT
+T 146512 r51 GAIN 6 wieza:66{hp=20 m=0 mx=0 fl=undefined D} => wieza:66{hp=20 m=0 mx=0 fl=undefined D}
+T 146512 r51 OUTCOME wieza:66->a1 dmg=2 extra=0 ratioA=0.7336330336330337 ratioD=0.534006734006734 a1{hp=14 m=22.727272727272734 mx=50 fl=22} => a1{hp=14 m=13.636363636363642 mx=50 fl=22 R} att=wieza:66{hp=20 m=0 mx=0 fl=undefined D}
+T 146512 r51 BLOW wieza:66@40,66f3->a1@39,65f3 ranged=true dmg=2
+T 146512 r51 DMG a1 2
+T 146784 r51 ACT a2
+T 146784 r51 WALK _advanceStep a2@39,88 ml=4
+T 146784 r51 MOVE a2 39,88->39,89
+T 147184 r51 ACT a3
+T 147184 r51 WALK _advanceStep a3@41,72 ml=2
+T 147184 r51 MOVE a3 41,72->41,71
+T 147216 r51 TOWER Wieza strzelnicza (rzad 90) strzela do Wojownik. | a0@31,65:15R a1@39,65:14R a2@39,89:18 a3@41,71:697 a4@34,75:250 a5@39,84:16
+T 147504 r51 WALK _advanceStep a3@41,71 ml=1
+T 147504 r51 MOVE a3 41,71->41,70
+T 147600 r51 CHECKROUT a2{hp=16 m=22.72727272727272 mx=50 fl=22} terr=Plaskie (rownina/laka)@39,89 => ok
+T 147600 r51 OUTCOME wieza:90->a2 dmg=2 extra=0 ratioA=0.6753579753579753 ratioD=0.571043771043771 a2{hp=16 m=31.818181818181813 mx=50 fl=22} => a2{hp=16 m=22.72727272727272 mx=50 fl=22} att=wieza:90{hp=20 m=0 mx=0 fl=undefined D}
+T 147600 r51 BLOW wieza:90@40,90f3->a2@39,89f1 ranged=true dmg=2
+T 147600 r51 DMG a2 2
+T 147904 r51 ACT a4
+T 148064 r51 ACT a5
+T 148064 r51 WALK _rangedForwardStep a5@39,84 ml=3
+T 148064 r51 MOVE a5 39,84->39,85
+T 148384 r51 WALK _rangedForwardStep a5@39,85 ml=2
+T 148384 r51 MOVE a5 39,85->39,86
+T 148704 r51 WALK _rangedForwardStep a5@39,86 ml=1
+T 148704 r51 MOVE a5 39,86->39,87
+T 149328 r51 BLOW a5@39,87f2->d1@40,89f3 ranged=true dmg=0
+T 150048 r52 ACT a0
+T 150048 r52 WALK _fleeStep a0@31,65 ml=4
+T 150048 r52 MOVE a0 31,65->30,65
+T 150368 r52 WALK _fleeStep a0@30,65 ml=3
+T 150368 r52 MOVE a0 30,65->29,65
+T 150688 r52 WALK _fleeStep a0@29,65 ml=2
+T 150688 r52 MOVE a0 29,65->28,65
+T 151008 r52 WALK _fleeStep a0@28,65 ml=1
+T 151008 r52 MOVE a0 28,65->27,65
+T 154400 r52 OUTCOME wieza:90->a2 dmg=2 extra=0 ratioA=0.6304362304362304 ratioD=0.571043771043771 a2{hp=14 m=22.72727272727272 mx=50 fl=22} => a2{hp=14 m=13.636363636363628 mx=50 fl=22 R} att=wieza:90{hp=20 m=0 mx=0 fl=undefined D}
+T 154400 r52 BLOW wieza:90@40,90f3->a2@39,89f3 ranged=true dmg=2
+T 154400 r52 DMG a2 2
+T 154448 r52 ACT a3
+T 154448 r52 WALK _advanceStep a3@41,70 ml=2
+T 154448 r52 MOVE a3 41,70->41,69
+T 154768 r52 WALK _advanceStep a3@41,69 ml=1
+T 154768 r52 MOVE a3 41,69->41,68
+T 155168 r52 ACT a4
+T 155328 r52 ACT a5
+T 155712 r52 BLOW a5@39,87f2->d1@40,89f3 ranged=true dmg=0
+T 156432 r53 ACT a0
+T 156432 r53 WALK _fleeStep a0@27,65 ml=4
+T 156432 r53 MOVE a0 27,65->26,65
+T 156752 r53 WALK _fleeStep a0@26,65 ml=3
+T 156752 r53 MOVE a0 26,65->25,65
+T 157072 r53 WALK _fleeStep a0@25,65 ml=2
+T 157072 r53 MOVE a0 25,65->24,65
+T 157392 r53 WALK _fleeStep a0@24,65 ml=1
+T 157392 r53 MOVE a0 24,65->23,65
+T 157792 r53 ACT d0
+T 157952 r53 ACT a1
+T 157952 r53 WALK _fleeStep a1@35,65 ml=4
+T 157952 r53 MOVE a1 35,65->34,65
+T 158272 r53 WALK _fleeStep a1@34,65 ml=3
+T 158272 r53 MOVE a1 34,65->33,65
+T 158592 r53 WALK _fleeStep a1@33,65 ml=2
+T 158592 r53 MOVE a1 33,65->32,65
+T 158912 r53 WALK _fleeStep a1@32,65 ml=1
+T 158912 r53 MOVE a1 32,65->31,65
+T 159312 r53 ACT d1
+T 159696 r53 BLOW d1@40,89f0->a5@39,87f2 ranged=true dmg=0
+T 160176 r53 ACT a2
+T 160176 r53 WALK _fleeStep a2@39,89 ml=4
+T 160176 r53 MOVE a2 39,89->38,89
+T 160224 r53 TOWER Wieza strzelnicza (rzad 86) strzela do Łucznik. | a0@23,65:15R a1@31,65:14R a2@38,89:14R a3@41,68:694 a4@34,75:250 a5@39,87:16
+T 160496 r53 WALK _fleeStep a2@38,89 ml=3
+T 160496 r53 MOVE a2 38,89->37,89
+T 160608 r53 BLOW wieza:86@40,86f3->a5@39,87f2 ranged=true dmg=0
+T 160816 r53 WALK _fleeStep a2@37,89 ml=2
+T 160816 r53 MOVE a2 37,89->36,89
+T 161136 r53 WALK _fleeStep a2@36,89 ml=1
+T 161136 r53 MOVE a2 36,89->35,89
