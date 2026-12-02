@@ -1,0 +1,14 @@
+{"id":"nan","total":"NaN","signed":"NaN","modifier":"NaN"}
+{"id":"negative-infinity","total":"-Infinity","signed":"-100","modifier":"-90"}
+{"id":"positive-infinity","total":"Infinity","signed":"100","modifier":"90"}
+{"id":"negative-zero-total","total":"-0","signed":"-100","modifier":"-90"}
+{"id":"lower-clamp-border","total":"10","signed":"-90","modifier":"-90"}
+{"id":"upper-clamp-border","total":"190","signed":"90","modifier":"90"}
+{"id":"negative-half-prev","total":"99.94999999999999","signed":"-0.05000000000001137","modifier":"-0.1"}
+{"id":"negative-half","total":"99.95","signed":"-0.04999999999999716","modifier":"-0"}
+{"id":"negative-half-next","total":"99.95000000000002","signed":"-0.04999999999998295","modifier":"-0"}
+{"id":"zero","total":"100","signed":"0","modifier":"0"}
+{"id":"positive-half-prev","total":"100.04999999999998","signed":"0.04999999999998295","modifier":"0"}
+{"id":"positive-half","total":"100.05","signed":"0.04999999999999716","modifier":"0"}
+{"id":"positive-half-next","total":"100.05000000000001","signed":"0.05000000000001137","modifier":"0.1"}
+{"id":"pin-precision-regression","total":"10.15","signed":"-89.85","modifier":"-89.8"}
