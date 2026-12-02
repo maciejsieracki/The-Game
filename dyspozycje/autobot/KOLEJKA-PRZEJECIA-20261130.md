@@ -207,3 +207,7 @@ Na bazie a0639978 przebieg Duży 240×168 z opcją F miał DONE=ok, od t1 do t5 
 ## D-FOG-F — zamknięcie wąskiego pomiaru
 
 11/11 dla obserwacji Duży 240×168 do t5 (cztery zakończone tury, średnio 4,48 s). Final Control PASS WITH NOTES; potwierdzono ustawienie F i wysłanie klawisza. Bez bezpośredniego odczytu stanu mgły na Dużej i bez podstaw do wniosków o 100 turach lub wycieku pamięci. Raport i dowody zdalne w runie R-WEB-D-FOG-F-MEASUREMENT-SCRIPTS-Q1. Bez zmian gry.
+
+## ECHO Q40=C — 2 grudnia 2026
+
+Właściciel: „q40c”. Na masach lądu 8–56 heksów dopuszczamy samodzielne krótkie rzeki z ujściami. Limit odstępu 7 heksów pozostaje dla mas od 8 heksów. Masy 57–59 sprawdzić osobno bez automatycznego rozszerzania wyjątku. Na większych masach zachować hierarchię 1:4:16. Wznowienie Operatora od RIVVAR-wip/hybrid-q40 098484ff; sprawdzić aktualną bazę main i bramki wydajności, hierarchii i ujść także na dużych mapach.
