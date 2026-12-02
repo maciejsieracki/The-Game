@@ -1,0 +1,6 @@
+Command: cargo fetch --manifest-path /workspace/scratch/62ccd77a6698/run-w9-a-r3-20261202/rust-port/engine/Cargo.toml
+Environment: Cargo 1.97.0; CARGO_HOME=/workspace/scratch/62ccd77a6698/w9-a-r3-artifacts/cargo-home; CARGO_HTTP_MULTIPLEXING=false
+Observed exit: 0
+Observed output: crates.io index updated; locked 18 compatible packages; crate downloads completed successfully.
+Generated lock: /workspace/scratch/62ccd77a6698/run-w9-a-r3-20261202/rust-port/engine/Cargo.lock
+Lock SHA-256: 1f1ba9f71c20bc55ac7ebbfc76224251cc7ed7bf43df536f7171858fc5191564
