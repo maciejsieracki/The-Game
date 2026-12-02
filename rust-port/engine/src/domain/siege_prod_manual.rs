@@ -56,6 +56,15 @@ pub enum ManualRun {
     MissingTerrain,
 }
 
+/// Wynik portu `_siegeSafeApproach` przed wykonaniem marszu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SafeApproachDecision {
+    /// Cel przekazany przez rozkaz.
+    pub requested: (i64, i64),
+    /// Najbliższy osiągalny cel poza zasięgiem ostrzału, jeżeli taki istnieje.
+    pub goal: Option<(i64, i64)>,
+}
+
 /// Zapis jednej decyzji rozkazu gracza (obserwacja dla testów; odpowiednik śladu `orders` generatora wektorów).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ManualRecord {
@@ -65,6 +74,8 @@ pub struct ManualRecord {
     pub order_before: PlayerOrder,
     pub order_after: PlayerOrder,
     pub run: ManualRun,
+    /// Decyzja podejścia przy murze, jeżeli zostało sprawdzone w tej aktywacji.
+    pub safe_approach: Option<SafeApproachDecision>,
 }
 
 /// Stan trybu ręcznego gracza w ciele: flaga wykonania, strona gracza i `ru.playerOrder` każdej jednostki.

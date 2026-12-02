@@ -46,6 +46,8 @@ use serde_json::Value;
 const VECTORS: &str = include_str!("p6_k5loop_wiring_a_pin_vectors/manual_body_step_vectors.json");
 const CLIMB_VECTORS: &str =
     include_str!("p6_k5loop_wiring_a_pin_vectors/manual_body_climb_vectors.json");
+const SIEGE_VECTORS: &str =
+    include_str!("p6_k5loop_wiring_a_pin_vectors/manual_body_siege_vectors.json");
 const PIN_DATA: &str = include_str!("p6_k5loop_wiring_a_pin_vectors/pin_data.json");
 const PIN: &str = "07d2fbd72f758705f8e1d59cc4968027ffbafe75";
 const PIN_SHA256: &str = "3eeeb760bc0efdbb8108ac3dcf36efe5a202a8f1bec5583ede354abc0d4da34d";
@@ -324,6 +326,7 @@ fn run_case(
         .ok_or("aktor spoza rosteru")?;
     let siege = c["expect"].get("siege");
     let tower_walk = c["expect"].get("towerRows");
+    let siege_r3 = c["expect"].get("siegeStep");
     let actor = UnitRef {
         side: actor_side,
         idx: actor_ix,
@@ -404,6 +407,10 @@ fn run_case(
         body.tower_at_wall_rows = rows.iter().map(int).collect();
         st.atk[actor_ix].c.move_left = f(&c["moveLeft"]);
     }
+    if siege_r3.is_some() {
+        body.gate_hp = f(&c["gateHp"]);
+        body.scene.gate_open = c["gateOpen"] == true;
+    }
     st.manual_mode = true;
     st.player_side = player_side;
     body.enable_manual_exec(player_side);
@@ -456,7 +463,8 @@ fn run_case(
             body.trace.last()
         ));
     }
-    let run = body.manual.records.last().expect("decyzja").run;
+    let record = *body.manual.records.last().expect("decyzja");
+    let run = record.run;
     // Callback końca kroku (`done()` po `_doMove`, pin: `cb` w `p >= 1`) = jeden zegar marszu krokowego; kolejne kroki
     // (`_schedule(STEP_GAP_MS)`) to osobne wywołania pinu i NIE są tu domykane.
     let timers = body.take_timers();
@@ -562,6 +570,19 @@ fn run_case(
             }
         }
         assert_eq!(moves, [(actor, pos0, pair(&e["step"]))]);
+    } else if let Some(e) = siege_r3 {
+        verify_siege_r3(
+            body,
+            st,
+            actor,
+            c,
+            e,
+            record,
+            dur,
+            &timers,
+            atomic,
+            actions_before,
+        );
     } else {
         for (_, id) in timers {
             body.fire_timer(id, st);
@@ -579,6 +600,17 @@ fn run_case(
         ManualRun::Done => ("done", None, None),
         ManualRun::SiegeClimb if siege.is_some() => ("done", None, None),
         ManualRun::SiegeRamTower if tower_walk.is_some() => ("move", Some(pos), None),
+        ManualRun::SiegeRamTower
+        | ManualRun::SiegeInfantry
+        | ManualRun::SiegeSafeApproach { .. }
+            if siege_r3.is_some() =>
+        {
+            if pos == pos0 {
+                ("done", None, None)
+            } else {
+                ("move", Some(pos), None)
+            }
+        }
         ManualRun::Attack(t) => ("attack", None, Some(t)),
         // Odmowa bramki muru (`_doMove` `:8689-8693`): decyzja `move`, ale jednostka stoi.
         ManualRun::Move { .. } if pos == pos0 => ("done", None, None),
@@ -628,6 +660,97 @@ fn run_case(
             })
             .collect(),
     })
+}
+
+/// Sprawdza faktyczny skutek r3 i granicę planowania bezpiecznego marszu.
+#[allow(clippy::too_many_arguments)]
+fn verify_siege_r3<R: civ_engine::domain::siege_tactics_blow::RollSource>(
+    body: &mut ProdBody<R>,
+    st: &mut civ_engine::domain::siege_tactics_turnseq::TurnSeqState,
+    actor: UnitRef,
+    case: &Value,
+    step: &Value,
+    record: civ_engine::domain::siege_prod_manual::ManualRecord,
+    dur: f64,
+    timers: &[(f64, u64)],
+    atomic: bool,
+    actions_before: usize,
+) {
+    use civ_engine::domain::siege_prod_manual::SafeApproachDecision;
+
+    let safe = &step["safe"];
+    let goal = opt_pair(&step["goal"]);
+    let run = match step["branch"].as_str() {
+        Some("ram") => ManualRun::SiegeRamTower,
+        Some("infantry") => ManualRun::SiegeInfantry,
+        None if safe.is_object() => ManualRun::SiegeSafeApproach {
+            stepped: safe["selected"] == true,
+        },
+        None => ManualRun::Done,
+        Some(other) => panic!("nieznana gałąź {other}"),
+    };
+    assert_eq!(record.run, run, "{} {}", case["base"], case["label"]);
+    assert_eq!(
+        record.safe_approach,
+        safe.is_object().then(|| SafeApproachDecision {
+            requested: pair(&safe["target"]),
+            goal,
+        })
+    );
+    let done_at = f(&step["doneAt"]);
+    if case["expect"]["kind"] == "move" && !atomic {
+        assert_eq!(dur.to_bits(), 0.0_f64.to_bits());
+        assert!(body.march_pending(actor));
+        let [(delay, id)] = timers else {
+            panic!("oczekiwano jednego kroku: {timers:?}");
+        };
+        assert_eq!(delay.to_bits(), done_at.to_bits());
+        body.set_now(1000.0 + delay);
+        body.fire_timer(*id, st);
+        let (unit, remaining) = body.take_march_done().expect("koniec marszu");
+        assert_eq!(unit, actor);
+        assert_eq!(remaining.to_bits(), 0.0_f64.to_bits());
+        assert!(!body.march_pending(actor));
+        assert!(body.take_timers().is_empty());
+    } else {
+        assert_eq!(dur.to_bits(), done_at.to_bits());
+        assert!(timers.is_empty());
+    }
+    body.complete(actor, st);
+    let hp = f(&step["gateHp"]);
+    assert_eq!(body.gate_hp.to_bits(), hp.to_bits());
+    assert_eq!(body.scene.gate_open, step["gateOpen"] == true);
+    assert_eq!(body.wall_ever_breached, step["wallEverBreached"] == true);
+    assert_eq!(
+        st.unit(actor).c.move_left.to_bits(),
+        f(&step["moveLeft"]).to_bits()
+    );
+    let damage: Vec<_> = body.pending_actions()[actions_before..]
+        .iter()
+        .filter_map(|timed| match timed.action {
+            BattleAction::GateDamage { dmg, hp_after } => Some((dmg.to_bits(), hp_after.to_bits())),
+            _ => None,
+        })
+        .collect();
+    let before = f(&case["gateHp"]);
+    if hp < before {
+        // Przy wyłomie HP jest obcinane do zera, a akcja zachowuje pełne obrażenia.
+        assert_eq!(damage.len(), 1);
+        assert_eq!(damage[0].1, hp.to_bits());
+        if hp > 0.0 {
+            assert_eq!(damage[0].0, (before - hp).to_bits());
+        }
+    } else {
+        assert!(damage.is_empty());
+    }
+    if goal.is_some() {
+        assert_eq!(
+            body.unported,
+            [(actor, "reczny-oblezenie-bezpieczne-podejscie")]
+        );
+    } else {
+        assert!(body.unported.is_empty(), "{:?}", body.unported);
+    }
 }
 
 fn expected(c: &Value) -> Outcome {
@@ -1017,5 +1140,35 @@ fn tryb_reczny_marsz_wiezy_zgodny_z_pinem() {
             c["base"],
             c["label"]
         );
+    }
+}
+
+/// Wektory r3 wykonują pełne `_activateUnit` z pinu przez taran, piechotę i bezpieczne podejście.
+#[test]
+fn tryb_reczny_efekty_oblezenia_r3_zgodne_z_pinem() {
+    let v: Value = serde_json::from_str(SIEGE_VECTORS).unwrap();
+    assert_eq!(v["pin"], PIN);
+    assert_eq!(v["pinSha256"], PIN_SHA256);
+    assert_eq!(v["dropped"], serde_json::json!({ "drugie": 0, "inne": 0 }));
+    let data = pin_session_data();
+    let cases = v["cases"].as_array().unwrap();
+    let mut coverage = BTreeMap::new();
+    for c in cases {
+        *coverage.entry(c["label"].as_str().unwrap()).or_insert(0) += 1;
+        for atomic in [false, true] {
+            let got = run_case(c, &v["inputs"], &data, atomic)
+                .unwrap_or_else(|e| panic!("{} {}: {e}", c["base"], c["label"]));
+            let differences = diff(&got, &expected(c));
+            assert!(
+                differences.is_empty(),
+                "{} {} atomic={atomic}: {differences:?}",
+                c["base"],
+                c["label"]
+            );
+        }
+    }
+    assert_eq!(coverage.len(), 9);
+    for (case, n) in coverage {
+        assert_eq!(n, 3, "każdy teren: {case}");
     }
 }

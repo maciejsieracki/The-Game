@@ -52,6 +52,7 @@ use crate::domain::siege_city_fortification::{melee_blocked_by_wall, MeleeWallCo
 use crate::domain::siege_no_breach::RoundCapVerdict;
 use crate::domain::siege_prod_manual::{
     run_of_attack, run_of_move, run_of_siege, ManualRecord, ManualRun, ManualState,
+    SafeApproachDecision,
 };
 use crate::domain::siege_tactics_actions::{
     actions_to_dto, arc_tag, check_end_logs, clash_line, eliminated_log, ff_round_cap_logs,
@@ -8445,7 +8446,17 @@ impl<R: RollSource> ProdBody<R> {
         let pu = self.units[ix][unit.idx].activate.clone();
         let order = self.manual.settle(unit, pos_of(&pu));
         let od = self.order_doctrine_of(unit);
-        let (run, new_order) = self.decide_manual(unit, st, wall_col, atk_plan, order, od, &pu);
+        let mut safe_approach = None;
+        let (run, new_order) = self.decide_manual(
+            unit,
+            st,
+            wall_col,
+            atk_plan,
+            order,
+            od,
+            &pu,
+            &mut safe_approach,
+        );
         if let Some(o) = new_order {
             self.manual.set_order(unit, o);
         }
@@ -8456,6 +8467,7 @@ impl<R: RollSource> ProdBody<R> {
             order_before: order,
             order_after,
             run,
+            safe_approach,
         });
         debug_assert!(perform_player_order_returns(order));
         run
@@ -8471,6 +8483,7 @@ impl<R: RollSource> ProdBody<R> {
         order: PlayerOrder,
         od: OrderDoctrine,
         pu: &ActivateUnit,
+        safe_approach: &mut Option<SafeApproachDecision>,
     ) -> (ManualRun, Option<PlayerOrder>) {
         let ix = side_ix(unit.side);
         let opp = opposite(unit.side);
@@ -8586,6 +8599,12 @@ impl<R: RollSource> ProdBody<R> {
                         }
                     },
                 );
+                if !missing.get() {
+                    *safe_approach = Some(SafeApproachDecision {
+                        requested: (tc, tr),
+                        goal,
+                    });
+                }
                 env.safe = goal.is_some();
                 env.safe_requested = None;
                 step = siege_manual_order_step(&su, scene, order, od, &enemies, &mut env);

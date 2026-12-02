@@ -2036,7 +2036,8 @@ if (process.env.WIRING_A_ATTACK_ORDER_STEPS) {
 // i NADPISUJE stan (pozycje, flagi, zajetosc, doktryna) z migawki. Zapis: `manual_body_step_vectors.json` (`WIRING_A_OUT`).
 // WIRING_A_MANUAL_BODY_CLIMB=1: osobne wektory wejścia na mur i ruchu wieży w trybie ręcznym.
 const manualBodyClimb = !!process.env.WIRING_A_MANUAL_BODY_CLIMB;
-if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
+const manualBodySiege = !!process.env.WIRING_A_MANUAL_BODY_SIEGE;
+if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb || manualBodySiege) {
   const tS = Date.now();
   let seed = 0x417417;
   const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -2049,6 +2050,7 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
     { name: 'st_las', teren: 'Las', built: ['mury', 'baszta'], world: { baza: 'Las', las: true, rzeka: false }, atk: [MO_W, MO_W, MO_L, MO_K, MO_W, MO_S, MO_W, MO_L], def: [MO_W, MO_W, MO_L, MO_L, MO_K, MO_W] },
   ];
   if (manualBodyClimb) BASES[0].atk.push(['Wieża oblężnicza', 'obleznicza']);
+  if (manualBodySiege) for (const base of BASES) base.atk.push(MO_T);
   const DOCS = [null, 'steady', 'skirmish', 'aggressive', 'defensive', 'manual'];
   const N = {
     hold: Number(process.env.WIRING_A_MANUAL_BODY_NH ?? 60),
@@ -2120,6 +2122,43 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
     bs._doRangedAttack = function () { rec.exec.push('ranged'); };
     bs._doMeleeAttack = function () { rec.exec.push('melee'); };
     bs._refreshQueuedOrderVisuals = function () {};
+    if (manualBodySiege) {
+      // Instrumentacja decyzji przy zachowaniu pracy ram/tower i piechoty z pinu.
+      for (const [name, decision] of [
+        ['_siegeRamTowerStep', 'ram'],
+        ['_siegeInfantryToTowerStep', 'infantry'],
+        ['_siegeSafeApproach', 'safe'],
+      ]) {
+        const original = bs[name];
+        bs[name] = function (...args) {
+          const selected = original.apply(this, args);
+          if (decision === 'safe') rec.safe = { target: args.slice(1, 3), selected };
+          else if (selected) rec.siegeBranch = decision;
+          return selected;
+        };
+      }
+      const safe = bs._siegeSafeApproach;
+      let measuringSafe = false;
+      bs._siegeSafeApproach = function (...args) {
+        measuringSafe = true;
+        try { return safe.apply(this, args); }
+        finally { measuringSafe = false; }
+      };
+      const walk = bs._siegeWalkTo;
+      bs._siegeWalkTo = function (u, goal, done, ...args) {
+        if (!measuringSafe) return walk.call(this, u, goal, done, ...args);
+        // Zapisujemy dokładny predykat celu wybieranego w pinie. Sam marsz = #422.
+        for (let c = 0; c < BF_COLS_PIN; c++) for (let r = 0; r < BF_ROWS_PIN; r++) {
+          if (!goal(c, r)) continue;
+          if (rec.safeGoal) throw new Error('dwa cele bezpiecznego podejścia');
+          rec.safeGoal = [c, r];
+        }
+        if (!rec.safeGoal) throw new Error('brak celu bezpiecznego podejścia w granicach pola');
+        done();
+      };
+      bs._animateRam = function () {};
+      bs._sfxRamImpact = function () {};
+    }
     const oPPO = bs._performPlayerOrder;
     bs._performPlayerOrder = function (...a) { const out = oPPO.apply(this, a); rec.ret = out; return out; };
     const layout = () => {
@@ -2183,23 +2222,24 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
         base: boardName, label, unit: key(ru), side: ru.side, order: orderJson(order),
         playerSide: bs._deployPlayerSideOpt, wallCol: bs.siegeWallCol, wallEverBreached: !!bs.wallEverBreached,
         units: { atk: bs.atk.map(uj), def: bs.def.map(uj) },
-        ...(manualBodyClimb ? { towerRows: [...bs.towerAtWallRows], moveLeft: ru.moveLeft } : {}),
+        ...(manualBodyClimb || manualBodySiege ? { towerRows: [...bs.towerAtWallRows], moveLeft: ru.moveLeft } : {}),
+        ...(manualBodySiege ? { gateHp: bs.gateHp, gateOpen: !!bs.gateOpen } : {}),
         groupMeta: [...bs._groupMeta.entries()].map(([k, m]) => [k, { doctrine: m.doctrine, autoPlay: m.autoPlay }]),
         occ: [...bs.occByKey.entries()].map(([k, u]) => [...k.split(',').map(Number), key(u)]),
       };
-      rec = { kind: 'done', step: null, attack: null, exec: [], ret: null, refused: false, towerWalk };
+      rec = { kind: 'done', step: null, attack: null, exec: [], ret: null, refused: false, towerWalk: towerWalk || manualBodySiege };
       let doneCalls = 0;
       let now = 0;
       let doneAt = null;
-      if (towerWalk) {
+      if (towerWalk || manualBodySiege) {
         rafQ = [];
         bs._now = () => now;
         bs._raf = (cb) => rafQ.push(cb);
       }
       bs._activateUnit(ru, () => { doneCalls += 1; doneAt = now; });
-      if (towerWalk) {
+      if (towerWalk || manualBodySiege) {
         while (rafQ.length > 0) {
-          if (now >= 1000) throw new Error('niedomknięta animacja wieży');
+          if (now >= 1000) throw new Error('niedomknięta animacja oblężenia');
           now += 16;
           for (const cb of rafQ.splice(0)) cb();
         }
@@ -2224,6 +2264,11 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
             },
             occSize: bs.occByKey.size,
             ...(towerWalk ? { towerRows: [...bs.towerAtWallRows], doneAt } : {}),
+            ...(manualBodySiege ? { siegeStep: {
+              branch: rec.siegeBranch ?? null, safe: rec.safe ?? null, goal: rec.safeGoal ?? null, doneAt,
+              gateHp: bs.gateHp, gateOpen: !!bs.gateOpen,
+              wallEverBreached: !!bs.wallEverBreached, moveLeft: ru.moveLeft,
+            } } : {}),
             ...(manualBodyClimb ? {
               siege: { onWallWalkway: !!ru.onWallWalkway, moveLeft: ru.moveLeft,
                 wallEverBreached: !!bs.wallEverBreached, log: [...bs.log] },
@@ -2235,6 +2280,127 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
       rec = null;
       return ok;
     };
+    if (manualBodySiege) {
+      const start = all.map(u => ({
+        q: u.q, r: u.r, range: u.range, ammoLeft: u.ammoLeft,
+        morale: u.morale, moveLeft: u.moveLeft,
+      }));
+      const gateHp = bs.gateHp;
+      const tiles = bs.terrainMap.tiles.slice();
+      const inf = bs.atk[0];
+      const ram = bs.atk.at(-1);
+      const reset = () => {
+        for (const [i, u] of all.entries()) Object.assign(u, start[i], {
+          dead: false, fadingOut: false, routed: false, removed: false, acted: false, onWallWalkway: false,
+          playerOrder: { type: 'none' }, unitDoctrine: 'manual', groupId: null,
+        });
+        bs.occByKey = new Map(all.map(u => [ck(u.q, u.r), u]));
+        bs.siegeWallCol = wallCol0;
+        bs.gateHp = gateHp;
+        bs.gateOpen = false;
+        bs.wallEverBreached = false;
+        bs.towerAtWallRows.clear();
+        bs.terrainMap.tiles = tiles.slice();
+        bs._groupMeta = new Map();
+        bs._generalSettings.blockadeActive = false;
+        bs._deployPlayerSideOpt = 'atk';
+      };
+      const place = (u, c, r) => {
+        if (bs.occByKey.has(ck(c, r))) throw new Error('zajęte pole scenariusza ' + ck(c, r));
+        bs.occByKey.delete(ck(u.q, u.r));
+        u.q = c;
+        u.r = r;
+        u.moveLeft = 4;
+        bs.occByKey.set(ck(c, r), u);
+      };
+      const free = (u, c, r) => !bs.occByKey.has(ck(c, r)) && bs._passableForUnit(u, c, r);
+      const run = (u, c, r, label) => {
+        if (!runCase(u, { type: 'attackMove', col: c, row: r }, label, base.name)) {
+          throw new Error('odrzucony scenariusz ' + label);
+        }
+        const { expect } = cases.at(-1);
+        if (!expect.ret || expect.doneCalls !== 1) throw new Error('nieukończony scenariusz ' + label);
+        return expect;
+      };
+
+      reset();
+      const g = bs.siegeGateRow;
+      if (free(ram, wallCol0 - 1, g)) {
+        place(ram, wallCol0 - 1, g);
+        const hit = run(ram, wallCol0, g, 'ram-hit');
+        if (hit.siegeStep.branch !== 'ram' || hit.siegeStep.gateHp >= gateHp || hit.siegeStep.gateOpen) {
+          throw new Error('taran nie uszkodził zamkniętej bramy');
+        }
+        reset();
+        if (free(ram, wallCol0 - 2, g)) {
+          place(ram, wallCol0 - 2, g);
+          const roll = run(ram, wallCol0, g, 'ram-walk');
+          if (roll.siegeStep.branch !== 'ram' || roll.kind !== 'move' || roll.siegeStep.gateHp !== gateHp) {
+            throw new Error('nieoczekiwany marsz taranu');
+          }
+        }
+        reset();
+        place(ram, wallCol0 - 1, g);
+        bs.gateHp = 1;
+        const breach = run(ram, wallCol0, g, 'ram-breach');
+        if (!breach.siegeStep.gateOpen || !breach.siegeStep.wallEverBreached) throw new Error('brak wyłomu');
+        reset();
+        place(ram, wallCol0 - 1, g);
+        bs.gateOpen = true;
+        bs.wallEverBreached = true;
+        const open = run(ram, ram.q, ram.r, 'ram-gate-open');
+        if (open.siegeStep.branch || open.siegeStep.gateHp !== gateHp) throw new Error('cios w otwartą bramę');
+      }
+
+      reset();
+      const infantryRow = [...bs.wallTileHp.keys()].find(r =>
+        [0, -1, 1].every(d => free(inf, wallCol0 - 3, r + d)) &&
+        free(inf, wallCol0 - 4, r) && free(inf, wallCol0 - 2, r) &&
+        !bs.occByKey.has(ck(wallCol0, r)));
+      if (infantryRow === undefined) throw new Error('brak pasa piechoty: ' + base.name);
+      place(inf, wallCol0 - 3, infantryRow);
+      bs.towerAtWallRows.add(infantryRow);
+      const walk = run(inf, wallCol0, infantryRow, 'infantry-walk');
+      if (walk.siegeStep.branch !== 'infantry' || walk.kind !== 'move') throw new Error('brak marszu pod wieżę');
+      reset();
+      place(inf, wallCol0 - 3, infantryRow);
+      bs.towerAtWallRows.add(infantryRow);
+      const encircle = () => {
+        const [c, r] = [inf.q, inf.r];
+        [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]
+          .forEach(([c, r], i) => place(bs.atk[i + 1], c, r));
+      };
+      encircle();
+      const blocked = run(inf, inf.q, inf.r, 'infantry-blocked');
+      if (blocked.siegeStep.branch || blocked.kind !== 'done') throw new Error('piechota przeszła przez pierścień');
+
+      reset();
+      const safeCol = wallCol0 - 10;
+      const safeRow = [...bs.wallTileHp.keys()].find(r =>
+        [0, -1, 1].every(d => free(inf, safeCol, r + d)) &&
+        free(inf, safeCol - 1, r) && free(inf, safeCol + 1, r));
+      if (safeRow === undefined) throw new Error('brak pasa bezpiecznego podejścia: ' + base.name);
+      place(inf, safeCol, safeRow);
+      const approach = run(inf, wallCol0 - 4, safeRow, 'safe-route');
+      if (!approach.siegeStep.safe?.selected || !approach.siegeStep.goal) throw new Error('brak bezpiecznej drogi');
+      reset();
+      place(inf, safeCol, safeRow);
+      encircle();
+      const trapped = run(inf, wallCol0 - 4, safeRow, 'safe-blocked');
+      if (trapped.siegeStep.safe?.selected !== false || trapped.siegeStep.goal) throw new Error('nieoczekiwany cel');
+
+      reset();
+      place(inf, safeCol, safeRow);
+      const shooter = bs.def.find(u => u.rangedBase && u.ammoLeft > 0);
+      if (!shooter) throw new Error('brak strzelca w scenie');
+      place(shooter, wallCol0 - 3, safeRow);
+      const guarded = run(inf, wallCol0 - 4, safeRow, 'safe-guarded-target');
+      if (!guarded.siegeStep.safe?.selected || !guarded.siegeStep.goal ||
+          guarded.siegeStep.goal.join() === guarded.siegeStep.safe.target.join()) {
+        throw new Error('strzelec nie ograniczył wybranego celu ' + JSON.stringify(guarded.siegeStep));
+      }
+      continue;
+    }
     if (manualBodyClimb) {
       // Ten sam stan wejściowy dla rozkazów ataku, auto-piechoty i kontroli hold.
       // Wykonuje się pełne _activateUnit → _performPlayerOrder → _trySiegeTowerClimb.
@@ -2437,7 +2603,8 @@ if (process.env.WIRING_A_MANUAL_BODY_STEPS || manualBodyClimb) {
   if (shaS !== EXPECTED_SHA256) throw new Error('straznik SHA-256 pinu: ' + shaS + ' != ' + EXPECTED_SHA256);
   const txt = JSON.stringify({ pin: PIN, pinSha256: shaS, bfCols: BF_COLS_PIN, bfRows: BF_ROWS_PIN, dropped, inputs, cases }) + '\n';
   const outPath = process.env.WIRING_A_OUT ?? join(here, 'p6_k5loop_wiring_a_pin_vectors',
-    manualBodyClimb ? 'manual_body_climb_vectors.json' : 'manual_body_step_vectors.json');
+    manualBodySiege ? 'manual_body_siege_vectors.json' :
+      manualBodyClimb ? 'manual_body_climb_vectors.json' : 'manual_body_step_vectors.json');
   writeFileSync(outPath, txt);
   console.log(createHash('md5').update(txt).digest('hex') + '  ' + outPath);
   process.exit(0);
