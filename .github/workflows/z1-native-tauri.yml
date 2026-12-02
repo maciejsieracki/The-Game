@@ -1,0 +1,112 @@
+name: Z1 native Tauri siege on Windows
+
+"on":
+  push:
+    branches: [codex/z1-windows-422]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: z1-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_TARGET_DIR: ${{ runner.temp }}/z1-target
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: "1.97.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Record pinned candidate and tools
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'z1-evidence'
+          New-Item -ItemType Directory -Force $output | Out-Null
+          "head=$(git rev-parse HEAD)" | Set-Content "$output/provenance.txt"
+          "parent=$(git rev-parse HEAD^)" | Add-Content "$output/provenance.txt"
+          "src-tauri=$(git rev-parse HEAD:src-tauri)" | Add-Content "$output/provenance.txt"
+          "engine=$(git rev-parse HEAD:rust-port/engine)" | Add-Content "$output/provenance.txt"
+          rustc --version | Add-Content "$output/provenance.txt"
+          cargo --version | Add-Content "$output/provenance.txt"
+          node --version | Add-Content "$output/provenance.txt"
+
+      - name: Export a fixture using the existing engine test scenario
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = 'rust-port/engine/tests/p6_k5loop_wiring_b.rs'
+          $probe = 'rust-port/engine/tests/z1_fixture_export.rs'
+          $env:Z1_FIXTURE = Join-Path $env:RUNNER_TEMP 'z1-fixture.json'
+          $source = Get-Content -Raw -LiteralPath $src
+          $export = @'
+
+          #[test]
+          fn export_z1_fixture() {
+              let mut scene = scn_quick();
+              scene.def = vec!["Łucznik", "Łucznik"];
+              let mut state = state_for(&scene);
+              state.stores.generals.insert(ANCHOR);
+              let mut bridge = bridge_for(state);
+              let dispatch = send(&mut bridge, EngineCommand::SaveGame).expect("fixture save");
+              let save = dispatch.response.save_game.expect("serialized fixture");
+              std::fs::write(std::env::var_os("Z1_FIXTURE").expect("output path"), save)
+                  .expect("write fixture");
+          }
+          '@
+          try {
+            Set-Content -LiteralPath $probe -Encoding utf8 -Value ($source + $export)
+            cargo test --manifest-path rust-port/engine/Cargo.toml --test z1_fixture_export -- --exact export_z1_fixture
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path $env:Z1_FIXTURE)) { throw 'Fixture export failed' }
+          } finally {
+            Remove-Item -LiteralPath $probe -ErrorAction SilentlyContinue
+          }
+          Get-FileHash $env:Z1_FIXTURE -Algorithm SHA256 |
+            Format-List | Out-String | Add-Content "$env:RUNNER_TEMP/z1-evidence/provenance.txt"
+
+      - name: Build native Tauri application without an installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = Join-Path $env:RUNNER_TEMP 'z1-evidence'
+          cargo build --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol
+          $buildExit = $LASTEXITCODE
+          git diff -- src-tauri/Cargo.lock | Set-Content "$output/local-lockfile-diff.txt"
+          if ($buildExit -ne 0) { exit $buildExit }
+          $exe = Join-Path $env:CARGO_TARGET_DIR 'debug/civ-desktop.exe'
+          Get-FileHash $exe -Algorithm SHA256 |
+            Format-List | Out-String | Add-Content "$output/provenance.txt"
+
+      - name: Run Z1 in native WebView2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $deps = Join-Path $env:RUNNER_TEMP 'z1-deps'
+          npm install --prefix $deps --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.58.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:NODE_PATH = Join-Path $deps 'node_modules'
+          node .github/scripts/z1-native-tauri.cjs "$env:CARGO_TARGET_DIR/debug/civ-desktop.exe" "$env:RUNNER_TEMP/z1-fixture.json" "$env:RUNNER_TEMP/z1-evidence" "$env:RUNNER_TEMP/z1-webview"
+          exit $LASTEXITCODE
+
+      - name: Upload native Z1 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: z1-native-tauri-evidence
+          path: ${{ runner.temp }}/z1-evidence/
+          if-no-files-found: warn
+          retention-days: 14
