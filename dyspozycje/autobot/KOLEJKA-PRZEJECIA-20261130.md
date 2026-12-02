@@ -219,3 +219,9 @@ Kandydat 7782cfae na codex/q40-c-small-streams odczytany zdalnie. TypeScript PAS
 ## Q40=C — ocena i odpowiedź Operatora
 
 Evaluator c8550f39 potwierdził FAIL bramki ujść. Odtwarzalna odpowiedź Operatora 527e9bdd odczytana zdalnie na codex/q40-c-small-streams. Masa 265: 0/12 pełnych drzew przy obecnych limitach i 0/12 przy poszerzonym losowaniu. Masy 83 oraz 145: odrzucanie głównych tras na minimum długości w badanej próbie. Operator wykonuje ograniczony prototyp przeszukiwania konstrukcji z zachowaniem 1:4:16, limitu 7 i wyjątku 8–56. Brak gotowości do integracji. Main bez zmian.
+
+## Q40=C — blokada geometrii po ocenie, 2 grudnia 2026
+
+Status 6/11, Evaluator FAIL i niezależna kontrola wykonalności zakończona. Na masie 83 heksów wyczerpujące sprawdzenie 59 startów i 22 955 stanów dało najdłuższe legalne koryto główne 19 heksów przy wymaganym minimum 25. Dla pozostałych badanych mas dowody są częściowe. [Raport Operatora i dowód](https://github.com/maciejsieracki/The-Game/commit/52bc1b7df3ab54f95b329d8bc7e0da293e7b0785).
+
+Zatwierdzone Q40=C obejmuje masy 8–56. Kolejny Operator czeka na oddzielną decyzję „Q40-geometria A/B/C” z [raportu ABC](https://github.com/maciejsieracki/The-Game/commit/b9aef81711bcf98937ef6c64f6e7ed703ba5e557). Bramka ujść pozostaje FAIL. Integracja i publikacja ROBOCZEJ oczekują na rozwiązanie i ponowną ocenę. Baza main a0639978, FALA 949.
