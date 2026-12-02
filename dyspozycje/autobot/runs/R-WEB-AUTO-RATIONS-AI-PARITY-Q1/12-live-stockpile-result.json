@@ -1,0 +1,84 @@
+{
+  "setup": {
+    "turn": 1,
+    "cities": 8,
+    "awaiting": false
+  },
+  "setting": {
+    "off": true,
+    "on": true,
+    "reloadedSetting": true
+  },
+  "previewLines": [
+    "Wyżywienie",
+    "Miasta z lokalnym limitem Spichlerza poniżej tego poziomu i tak obniżą go automatycznie na koniec tury (bez zmiany globalnego ustawienia)."
+  ],
+  "previewDelta": null,
+  "preFood": {
+    "state": {
+      "gate": {
+        "blokada": false,
+        "komunikat": "",
+        "dzwignie": [],
+        "zasob": null,
+        "prognoza": null,
+        "propozycjaPodatku": null,
+        "automatPoprawil": false,
+        "niewystarczajace": false
+      },
+      "canEnd": true,
+      "turn": 1,
+      "forecast": {
+        "turn": 1,
+        "skarbiecObecny": 0,
+        "skarbiecPo": 3,
+        "spichlerzObecny": 0,
+        "spichlerzPo": 0
+      },
+      "treasury": 0,
+      "granary": 0,
+      "podatekPunkty": 0,
+      "podatekZysk": 0,
+      "racjeZysk": 0,
+      "autoSpichlerzDelta": null,
+      "taxSteps": []
+    },
+    "text": "Rzymianie\nSPICHLERZ CENTRALNY\n0\n/ 1000\nZapełnienie 0%\n0 → 0\nPodsumowanie tury pojawi się po zakończeniu pierwszej tury.\nMagazyn centralny: nadwyżki miast trafiają do puli, niedobory są pokrywane stamtąd. Kolejność: dopłaty do miast → wojsko → zmiana zapasów. Wzrost ludności zależy od racji i bonusów lokalnych — nie z nadwyżki centralnej.\nDOMYŚLNE WYŻYWIENIE\nNowe miasta (i te bez własnego „Indywidualne”) dziedziczą ten poziom Racji.\nWyżywienie\n6\nMiasta z lokalnym limitem Spichlerza poniżej tego poziomu i tak obniżą go automatycznie na koniec tury (bez zmiany globalnego ustawienia).\nWłącz Auto-Żywienie  Korzystaj z zapasów"
+  },
+  "before": {
+    "turn": 1,
+    "granary": 0,
+    "forecast": {
+      "turn": 1,
+      "skarbiecObecny": 0,
+      "skarbiecPo": 3,
+      "spichlerzObecny": 0,
+      "spichlerzPo": 0
+    },
+    "autoDelta": null,
+    "spForecast": 0
+  },
+  "after": {
+    "turn": 2,
+    "granary": 0,
+    "delta": 0,
+    "forecast": {
+      "turn": 2,
+      "skarbiecObecny": 3,
+      "skarbiecPo": 6,
+      "spichlerzObecny": 0,
+      "spichlerzPo": 0
+    },
+    "diff": 0
+  },
+  "loadState": {
+    "turn": 2,
+    "pause": false,
+    "dialog": false
+  },
+  "indexed": [
+    "thegame-fsa",
+    "thegame-saves"
+  ],
+  "errors": []
+}
