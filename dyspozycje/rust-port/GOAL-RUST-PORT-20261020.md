@@ -17,7 +17,7 @@
 | 4 | DYSTANS-PĘTLA | Zakres pierwotny zintegrowany w `a4087f332`. Odrębny krok to podłączenie resolvera do produkcyjnej walki. |
 | 5 | W6 — hamulec wojny | Zintegrowane w `351a378df`. |
 | 6 | W7 — zmęczenie i pokój AI–AI | Korekta zmęczenia zintegrowana w `98136c80`, korekta zaokrąglenia w `b6f6a999` po pełnej bramce i niezależnym Final Control. Otwarte są obustronna wycena i wpięcie do tury AI. |
-| 7 | W8 — pętla tury | Wojna i oblężenia są wpięte. Ekonomia #304 zależy od danych z #310. Rozpoznanie D6 zamknięte w `3dd854140`; D1 w rozpoznaniu od `e46a519c`. |
+| 7 | W8 — pętla tury | Wojna i oblężenia są wpięte. Ekonomia #304 zależy od danych z #310. Rozpoznania D6 i D1 zamknięte w `3dd854140` i `d74ead16c`. D2 w rozpoznaniu od `5def218b`. |
 | 8 | Długi integracyjne | Rozpoznania #418, #419 i #423 zamknięte. #420 (oś czasu pocisku) zamknął rozpoznanie w `2e97c99a0`. Dispatch `75b11d0cd` otwiera część A, test klienta z rzeczywistym strzałem w locie podczas zmiany prędkości. W kolejce są też #424 (rzeczywiste pudło i trafienie) i #421 (porządek rejestru po zadaniach wykonawczych). W9 obejmuje przejęcie miasta bez obrońców. Pozostają także konflikt zegara morale i wymiana jednostek w turze AI. |
 | 9 | REPIN ekonomii Rust | Zmierzono rozbieżności w korupcji, rybołówstwie, brązie i handlu. Otwarta wspólna aktualizacja i ponowne przeliczenie testów. |
 | 10 | P7 / #410 — integracja Rust z Tauri | Most potwierdzony w #422. Otwarte są docelowe zależności Tauri i wykonanie scenariusza w natywnym oknie. |
