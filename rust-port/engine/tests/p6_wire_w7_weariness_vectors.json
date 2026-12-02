@@ -1,0 +1,910 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "vectors": [
+    {
+      "id": "protected-9",
+      "input": {
+        "turns": 9,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 20,
+        "winner0": 0,
+        "loser0": 0
+      },
+      "expected": {
+        "action": "none",
+        "level": 0.075,
+        "stage": 0,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": 0.075,
+          "stage": 0,
+          "rejectedOffers": 0,
+          "lastOfferTurn": -1
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 0,
+          "prices": [],
+          "giver": [],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "protected-10",
+      "input": {
+        "turns": 10,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 20,
+        "winner0": 0,
+        "loser0": 0
+      },
+      "expected": {
+        "action": "offer_accepted",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 0,
+        "state": null,
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [
+            [
+              2,
+              3,
+              0
+            ]
+          ],
+          "finalized": [
+            [
+              2,
+              3,
+              100
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "mutual-loser-negative",
+      "input": {
+        "turns": 180,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": -1
+      },
+      "expected": {
+        "action": "none",
+        "level": 1,
+        "stage": 0,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 0,
+          "rejectedOffers": 0,
+          "lastOfferTurn": -1
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "mutual-winner-negative",
+      "input": {
+        "turns": 180,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": -1,
+        "loser0": 0
+      },
+      "expected": {
+        "action": "none",
+        "level": 1,
+        "stage": 0,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 0,
+          "rejectedOffers": 0,
+          "lastOfferTurn": -1
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "mutual-both-zero",
+      "input": {
+        "turns": 180,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": 0
+      },
+      "expected": {
+        "action": "mutual_peace",
+        "level": 1,
+        "stage": 0,
+        "covered": null,
+        "state": null,
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": [
+            [
+              2,
+              3,
+              40
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "protected-payment-loser-negative",
+      "input": {
+        "turns": 10,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 2,
+        "gold": 20,
+        "winner0": 0,
+        "loser0": 2
+      },
+      "expected": {
+        "action": "offer_rejected",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 4,
+        "state": {
+          "warStart": 7,
+          "peak": 0.08,
+          "stage": 2,
+          "rejectedOffers": 1,
+          "lastOfferTurn": 200
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            4
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "protected-payment-winner-negative",
+      "input": {
+        "turns": 10,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 2,
+        "gold": 20,
+        "winner0": -5,
+        "loser0": 4
+      },
+      "expected": {
+        "action": "offer_rejected",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 4,
+        "state": {
+          "warStart": 7,
+          "peak": 0.08,
+          "stage": 2,
+          "rejectedOffers": 1,
+          "lastOfferTurn": 200
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            4
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "protected-payment-both-zero",
+      "input": {
+        "turns": 10,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 2,
+        "gold": 20,
+        "winner0": -4,
+        "loser0": 4
+      },
+      "expected": {
+        "action": "offer_accepted",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 4,
+        "state": null,
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            4
+          ],
+          "paid": [
+            [
+              2,
+              3,
+              4
+            ]
+          ],
+          "finalized": [
+            [
+              2,
+              3,
+              100
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "protected-B-loser",
+      "input": {
+        "turns": 10,
+        "share": 0.9,
+        "lostA": 0,
+        "lostB": 1,
+        "warStart": 7,
+        "cities": 3,
+        "required": 2,
+        "gold": 20,
+        "winner0": -4,
+        "loser0": 4
+      },
+      "expected": {
+        "action": "offer_accepted",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 4,
+        "state": null,
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              2,
+              3
+            ]
+          ],
+          "giver": [
+            4
+          ],
+          "paid": [
+            [
+              3,
+              2,
+              4
+            ]
+          ],
+          "finalized": [
+            [
+              3,
+              2,
+              100
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "protected-payment-loser-NaN",
+      "input": {
+        "turns": 10,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 2,
+        "gold": 20,
+        "winner0": -4,
+        "loser0": "NaN"
+      },
+      "expected": {
+        "action": "offer_rejected",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 4,
+        "state": {
+          "warStart": 7,
+          "peak": 0.08,
+          "stage": 2,
+          "rejectedOffers": 1,
+          "lastOfferTurn": 200
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            4
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "protected-payment-winner-NaN",
+      "input": {
+        "turns": 10,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 2,
+        "gold": 20,
+        "winner0": "NaN",
+        "loser0": 4
+      },
+      "expected": {
+        "action": "offer_rejected",
+        "level": 0.08,
+        "stage": 2,
+        "covered": 4,
+        "state": {
+          "warStart": 7,
+          "peak": 0.08,
+          "stage": 2,
+          "rejectedOffers": 1,
+          "lastOfferTurn": 200
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            4
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "mutual-loser-NaN",
+      "input": {
+        "turns": 180,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": "NaN"
+      },
+      "expected": {
+        "action": "none",
+        "level": 1,
+        "stage": 0,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 0,
+          "rejectedOffers": 0,
+          "lastOfferTurn": -1
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "mutual-winner-NaN",
+      "input": {
+        "turns": 180,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": "NaN",
+        "loser0": 0
+      },
+      "expected": {
+        "action": "none",
+        "level": 1,
+        "stage": 0,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 0,
+          "rejectedOffers": 0,
+          "lastOfferTurn": -1
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "mutual-just-below",
+      "input": {
+        "turns": 9.999999999999998,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": 0,
+        "prior": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 6,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "none",
+        "level": 1,
+        "stage": 3,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 6,
+          "lastOfferTurn": 139
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 0,
+          "prices": [],
+          "giver": [],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "mutual-exactly-ten",
+      "input": {
+        "turns": 10,
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": 0,
+        "prior": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 6,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "mutual_peace",
+        "level": 1,
+        "stage": 3,
+        "covered": null,
+        "state": null,
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": [
+            [
+              2,
+              3,
+              40
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "age-NaN",
+      "input": {
+        "turns": "NaN",
+        "share": 0.5,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 7,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": 0,
+        "prior": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 6,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "none",
+        "level": "NaN",
+        "stage": 3,
+        "covered": null,
+        "state": {
+          "warStart": 7,
+          "peak": "NaN",
+          "stage": 3,
+          "rejectedOffers": 6,
+          "lastOfferTurn": 139
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [],
+          "giver": [],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "changed-war-start",
+      "input": {
+        "turns": 9,
+        "share": 0.1,
+        "lostA": 1,
+        "lostB": 0,
+        "warStart": 8,
+        "cities": 3,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": 0,
+        "prior": {
+          "warStart": 7,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 6,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "none",
+        "level": 0.075,
+        "stage": 0,
+        "covered": null,
+        "state": {
+          "warStart": 8,
+          "peak": 0.075,
+          "stage": 0,
+          "rejectedOffers": 0,
+          "lastOfferTurn": -1
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 0,
+          "prices": [],
+          "giver": [],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "exhausted-loser-negative",
+      "input": {
+        "turns": 199,
+        "share": 0.1,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 1,
+        "cities": 8,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": -1,
+        "prior": {
+          "warStart": 1,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 10,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "offer_rejected",
+        "level": 1,
+        "stage": 3,
+        "covered": 0,
+        "state": {
+          "warStart": 1,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 11,
+          "lastOfferTurn": 200
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "exhausted-winner-negative",
+      "input": {
+        "turns": 199,
+        "share": 0.1,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 1,
+        "cities": 8,
+        "required": 0,
+        "gold": 0,
+        "winner0": -1,
+        "loser0": 0,
+        "prior": {
+          "warStart": 1,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 10,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "offer_rejected",
+        "level": 1,
+        "stage": 3,
+        "covered": 0,
+        "state": {
+          "warStart": 1,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 11,
+          "lastOfferTurn": 200
+        },
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [],
+          "finalized": []
+        }
+      }
+    },
+    {
+      "id": "exhausted-both-zero",
+      "input": {
+        "turns": 199,
+        "share": 0.1,
+        "lostA": 0,
+        "lostB": 0,
+        "warStart": 1,
+        "cities": 8,
+        "required": 0,
+        "gold": 0,
+        "winner0": 0,
+        "loser0": 0,
+        "prior": {
+          "warStart": 1,
+          "peak": 1,
+          "stage": 3,
+          "rejectedOffers": 10,
+          "lastOfferTurn": 139
+        }
+      },
+      "expected": {
+        "action": "offer_accepted",
+        "level": 1,
+        "stage": 3,
+        "covered": 0,
+        "state": null,
+        "stalePurged": true,
+        "calls": {
+          "shares": 1,
+          "prices": [
+            [
+              3,
+              2
+            ]
+          ],
+          "giver": [
+            0
+          ],
+          "paid": [
+            [
+              2,
+              3,
+              0
+            ]
+          ],
+          "finalized": [
+            [
+              2,
+              3,
+              40
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

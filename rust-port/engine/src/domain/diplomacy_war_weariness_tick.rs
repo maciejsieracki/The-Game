@@ -1,5 +1,5 @@
-//! R-RUSTPORT-P6-DYPLOMACJA-MULTIWAR-2-Q1 (runda 3, partia B): port 1:1 z webem funkcji
-//! `runWarWearinessTick` (`gra/src/game/war-weariness.ts`, pin `origin/main` 5dd53e60f).
+//! `runWarWearinessTick` (`gra/src/game/war-weariness.ts`, aktywny pin 07d2fbd72).
+//! Historyczny korpus z pinu 5dd53e60f korzysta z osobnego wejścia `run_war_weariness_tick_legacy`.
 //!
 //! Tick AI<->AI: dla kazdej pary w wojnie liczy poziom zmeczenia (szczyt pamietany w `WarWearinessStore`),
 //! wyczerpanie (pokoj bez zaplaty), albo - dla wyraznie przegrywajacego - eskalowana oferte pokoju
@@ -16,7 +16,10 @@
 //!
 //! JS-SEMANTYKA: `Math.max/min` propaguja NaN (`js_max`, `js_min`); porownania z NaN sa fałszywe jak w JS.
 
-use super::diplomacy_ai_forced_peace::js_round;
+use super::diplomacy_ai_forced_peace::{
+    ai_ai_peace_required_pn, is_ai_ai_peace_balance_allowed, js_round, AI_AI_PEACE_MIN_BALANCE,
+    PEACE_PROPOSAL_MIN_WAR_TURNS,
+};
 use super::diplomacy_multiwar::{
     despair_stage, is_war_weary, js_max, js_min, loser_despair, offer_multiplier, stage_city_limit,
     war_weariness_level, WAR_WEARINESS_PARAMS,
@@ -169,6 +172,17 @@ impl PeacePriceQuote {
         }
     }
 
+    /// Cena odbiorcy dla bieżącego pokoju AI↔AI (`main.ts`, `tickAiAiWarWeariness`).
+    pub fn from_web_ai_ai(base_pn: f64, rel_total: f64, d: WebDifficulty) -> Self {
+        let mut quote = Self::from_web(base_pn, rel_total, d);
+        quote.required_pn = ai_ai_peace_required_pn(
+            quote.required_pn,
+            quote.balance_for(0.0),
+            AI_AI_PEACE_MIN_BALANCE,
+        );
+        quote
+    }
+
     /// Web `balanceFor(coveredPn)`. Przy `slope == 0` wynik to `balance0` także dla NaN (jak web: stała 0).
     pub fn balance_for(&self, covered_pn: f64) -> f64 {
         if self.slope == 0.0 {
@@ -193,6 +207,45 @@ pub struct WearinessTickEnv<'a> {
     pub assets: &'a AssetsFn<'a>,
     pub city_cession_ok: &'a dyn Fn(&str, i64, i64) -> bool,
     pub battle_pending: bool,
+}
+
+/// Bilans dawcy w jego własnej perspektywie: (odbiorca, dawca, pokrycie PW).
+pub type WearinessLoserBalanceFn<'a> = dyn Fn(i64, i64, f64) -> f64 + 'a;
+
+/// Na aktywnym pinie obie strony muszą mieć wycenę dla tej samej kwoty.
+pub struct WearinessTickEnvV2<'a> {
+    /// `price` zwraca cenę odbiorcy po `aiAiPeaceRequiredPn`.
+    pub base: WearinessTickEnv<'a>,
+    pub loser_balance_for: &'a WearinessLoserBalanceFn<'a>,
+}
+
+#[derive(Clone, Copy)]
+enum WearinessRules<'a> {
+    Legacy,
+    Pinned(&'a WearinessLoserBalanceFn<'a>),
+}
+
+impl WearinessRules<'_> {
+    fn is_within_protected_turns(self, turns: f64) -> bool {
+        matches!(self, Self::Pinned(_)) && turns < PEACE_PROPOSAL_MIN_WAR_TURNS
+    }
+
+    fn allows_balance(
+        self,
+        receiver_balance: impl FnOnce() -> f64,
+        winner: i64,
+        loser: i64,
+        covered_pn: f64,
+    ) -> bool {
+        match self {
+            Self::Legacy => true,
+            Self::Pinned(loser_balance_for) => is_ai_ai_peace_balance_allowed(
+                receiver_balance(),
+                Some(loser_balance_for(winner, loser, covered_pn)),
+                AI_AI_PEACE_MIN_BALANCE,
+            ),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -234,7 +287,62 @@ pub fn run_war_weariness_tick<P, F, L>(
     store: &mut WarWearinessStore,
     turn: f64,
     pairs: &[(i64, i64)],
+    env: &WearinessTickEnvV2<'_>,
+    pay: P,
+    finalize: F,
+    log: L,
+) -> Vec<WearinessOutcome>
+where
+    P: FnMut(i64, i64, &PeacePaymentPlan),
+    F: FnMut(i64, i64, f64),
+    L: FnMut(&str),
+{
+    tick(
+        store,
+        turn,
+        pairs,
+        &env.base,
+        WearinessRules::Pinned(env.loser_balance_for),
+        pay,
+        finalize,
+        log,
+    )
+}
+
+/// Historyczny `runWarWearinessTick` z pinu 5dd53e60f, sprzed bramek ochrony i obu bilansów.
+pub fn run_war_weariness_tick_legacy<P, F, L>(
+    store: &mut WarWearinessStore,
+    turn: f64,
+    pairs: &[(i64, i64)],
     env: &WearinessTickEnv<'_>,
+    pay: P,
+    finalize: F,
+    log: L,
+) -> Vec<WearinessOutcome>
+where
+    P: FnMut(i64, i64, &PeacePaymentPlan),
+    F: FnMut(i64, i64, f64),
+    L: FnMut(&str),
+{
+    tick(
+        store,
+        turn,
+        pairs,
+        env,
+        WearinessRules::Legacy,
+        pay,
+        finalize,
+        log,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tick<P, F, L>(
+    store: &mut WarWearinessStore,
+    turn: f64,
+    pairs: &[(i64, i64)],
+    env: &WearinessTickEnv<'_>,
+    rules: WearinessRules<'_>,
     mut pay: P,
     mut finalize: F,
     mut log: L,
@@ -262,6 +370,16 @@ where
         step_pair_state(store, &key, w.war_start, level);
         let lvl = store[&key].peak;
 
+        if rules.is_within_protected_turns(w.turns_at_war) {
+            out.push(outcome(
+                &key,
+                WearinessAction::None,
+                lvl,
+                store[&key].stage,
+                None,
+            ));
+            continue;
+        }
         let share_a = (env.share_of)(a, b);
         let loser = if share_a <= 0.5 { a } else { b };
         let winner = if loser == a { b } else { a };
@@ -281,7 +399,14 @@ where
                 continue;
             }
             // Równowaga sił: wzajemne wyczerpanie - pokój bez zapłaty.
-            if lvl >= o.prog_wzajemny_pokoj {
+            if lvl >= o.prog_wzajemny_pokoj
+                && rules.allows_balance(
+                    || (env.price)(winner, loser).balance_for(0.0),
+                    winner,
+                    loser,
+                    0.0,
+                )
+            {
                 log(&format!(
                     "pokój z wyczerpania {a}-{b} (zmęczenie {lvl}, tury wojny {})",
                     w.turns_at_war
@@ -397,7 +522,10 @@ where
         // Symetria: zmęczenie obniża wymagania zwycięzcy.
         let tol =
             quote.tolerance_pn + js_max(0.0, o.tolerancja_zmeczenia) * lvl * js_max(0.0, required);
-        if must_accept || exhausted || quote.balance_for(plan.covered_pn) >= -tol {
+        let receiver_balance = || quote.balance_for(plan.covered_pn);
+        if rules.allows_balance(receiver_balance, winner, loser, plan.covered_pn)
+            && (must_accept || exhausted || receiver_balance() >= -tol)
+        {
             pay(loser, winner, &plan);
             log(&format!(
                 "pokój AI{loser}↔AI{winner} za cenę (stopień {new_stage}); {}/{} PW",

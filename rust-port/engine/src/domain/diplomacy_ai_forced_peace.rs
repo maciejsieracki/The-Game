@@ -427,6 +427,9 @@ pub struct AiPeaceTickOutcome {
 /// Test `p6_aipeace_balans` sprawdza zgodnosc tej stalej z plikiem danych.
 pub const AI_AI_PEACE_MIN_BALANCE: f64 = 0.0;
 
+/// Web `PEACE_PROPOSAL_MIN_WAR_TURNS` (`gra/src/game/diplomacy-peace-proposal-timing.ts:2`).
+pub const PEACE_PROPOSAL_MIN_WAR_TURNS: f64 = 10.0;
+
 /// Web `isAiAiPeaceBalanceAllowed(winner, loser|undefined, min)`: bilans zwyciezcy >= min ORAZ (gdy podany)
 /// bilans przegranego >= min. NaN w ktorymkolwiek miejscu = blokada (porownania z NaN sa falszywe).
 pub fn is_ai_ai_peace_balance_allowed(
