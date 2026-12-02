@@ -20,7 +20,7 @@ use civ_engine::domain::playable::{
     PlayableState, PlayableTerrain, PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::siege_battle_apply::{
-    self, SiegeBattleError, SiegeBattlePayload, SiegeBattlePhaseDto,
+    self, SiegeBattleError, SiegeBattleErrorDto, SiegeBattlePayload, SiegeBattlePhaseDto,
 };
 use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
 use civ_view_model::battle::{BattleActionKindDto, BattleWinner};
@@ -560,6 +560,40 @@ fn bramki_startu_wg_launch_siege_storm() {
     let e = send(&mut b, start()).expect_err("mur nienaruszony");
     assert_eq!(e.code, BridgeErrorCode::EngineRejected);
     assert_eq!(b.adapter().state(), &empty);
+}
+
+#[test]
+fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
+    let mut st = state_for(&scn_quick());
+    st.units.retain(|u| u.owner_id.get() != ENEMY);
+    st.siege_machines_ready.clear();
+    add_unit(&mut st, 7099, HUMAN, (CITY_POS.0 + 1, CITY_POS.1), "Taran");
+
+    let mut b = bridge_for(st.clone());
+    let capture = SiegeBattleErrorDto::NoDefendersCaptureRequested { city_id: CITY };
+    let wall = SiegeBattleErrorDto::NoDefendersWallIntact { city_id: CITY };
+    for attempt in 0..2 {
+        let err = send(&mut b, start()).expect_err("start bez obroncow jest odmowiony");
+        assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+        assert_eq!(err.siege_battle, Some(capture.clone()), "proba {attempt}");
+        assert_eq!(b.adapter().state(), &st, "odmowa zachowuje stan, proba {attempt}");
+    }
+
+    let mut without_machine = st.clone();
+    without_machine.units.retain(|u| u.id.get() != 7099);
+    let mut b = bridge_for(without_machine.clone());
+    let err = send(&mut b, start()).expect_err("brak machiny pozostawia mur");
+    assert_eq!(err.siege_battle, Some(wall));
+    assert_eq!(b.adapter().state(), &without_machine);
+
+    let mut with_ready = without_machine.clone();
+    with_ready
+        .siege_machines_ready
+        .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Taran]);
+    let mut b = bridge_for(with_ready.clone());
+    let err = send(&mut b, start()).expect_err("gotowa machina kwalifikuje przejecie");
+    assert_eq!(err.siege_battle, Some(capture));
+    assert_eq!(b.adapter().state(), &with_ready);
 }
 
 #[test]

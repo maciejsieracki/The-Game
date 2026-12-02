@@ -1,0 +1,3 @@
+# W9 A r1 · odtworzony czerwony test
+
+Baza `dc287e5411a1547a474e63bb9e00416fd304275d`. Lokalny commit Operatora `a5195509c39f328a68e6fa9eb1c2e432bc0500e2`. `cargo test --test p6_k5loop_wiring_b` dla testu `puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most` z `--exact` zakończył się EXIT 101. Taran 7099 w składzie ataku, zero obrońców, pusta lista Ready. Rzeczywisty most zwrócił `NoDefendersWallIntact { city_id: 900 }`; wynik oczekiwany `NoDefendersCaptureRequested { city_id: 900 }`. Log SHA-256 `a7a0d19969d9dde14152338c9643d15e09a04a02eb12f45da5dd43a5a3193960`. Punkt kontrolny zawiera test i dowód przed poprawką. Nie kwalifikuje się do integracji.
