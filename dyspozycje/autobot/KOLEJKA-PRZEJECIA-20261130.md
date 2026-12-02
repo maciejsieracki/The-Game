@@ -186,4 +186,4 @@ Operator zakończył oba przebiegi FALI 949 do t25. W control city0 gracza miał
 
 ## Audyt AI — nowa partia z ręcznym prowadzeniem gracza
 
-Użytkownik zlecił nową partię bez autopilota gracza. Operator porównuje rozwój z AI, zapisuje decyzje gracza,  0 czynniki wzrostu oraz zasoby, technologie i rzeczywiste wydatki na ulepszenia. Baza ROBOCZA FALA 949 . Wykorzystać diagnostykę odczytową. Nie jest potrzebny zapis pierwotnej partii do rozpoczęcia nowej próby.
+Użytkownik zlecił nową partię bez autopilota gracza. Operator porównuje rozwój z AI, zapisuje decyzje gracza, procenty i czynniki wzrostu oraz zasoby, technologie i rzeczywiste wydatki na ulepszenia. Baza ROBOCZA FALA 949 a063997827f7bed2082529a408fa369f571c8442. Wykorzystać diagnostykę odczytową. Nie jest potrzebny zapis pierwotnej partii do rozpoczęcia nowej próby.
