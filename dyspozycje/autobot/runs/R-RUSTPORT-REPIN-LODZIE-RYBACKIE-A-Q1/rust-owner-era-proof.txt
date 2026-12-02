@@ -1,0 +1,17 @@
+Basis Rust: b6f6a999bd1983dd638644f68e1479c56cbb9539
+
+Read-only reproduction commands:
+git -C the-game show b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_economy_advance.rs | nl -ba | sed -n '143,150p'
+git -C the-game show b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_economy_loop.rs | nl -ba | sed -n '585,595p'
+
+Observed owner_era_for:
+143 /// Web resolveOwnerEra ? resolveOwnerEra(ownerId) : (ownerId === 0 ? playerEra : 1).
+144 pub fn owner_era_for(input, owner_id) {
+145     match input.resolvers.owner_era {
+146         Some(f) => f(owner_id),
+147         None if owner_id == 0 => input.player_era,
+148         None => 1.0,
+149     }
+150 }
+
+Observed tick input sets WorkedTileImpInput.wlasciciel_era to Some(owner_era_for(input, owner_id)). For the proposed owner_id=7, era=3 only occurs when AdvanceResolvers.owner_era explicitly resolves that owner to 3; without it the code uses 1.0.
