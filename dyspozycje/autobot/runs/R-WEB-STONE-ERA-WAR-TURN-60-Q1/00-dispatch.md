@@ -1,6 +1,6 @@
 # R-WEB-STONE-ERA-WAR-TURN-60-Q1 — wznowienie odzyskanego wydania
 
-RUNDA 1/5 odzyskania, poprzednie oceny zachowane w 3938b289 i raportach 31–34.
+RUNDA 5/5, licznik ciągły bez resetu. R1: pierwotna kwalifikacja 3938b289. R2: odtworzenie i ocena 31–32. R3: jawny routing 33–35. R4: bieg po zapisaniu dispatchu, raporty 36–38. R5 uzupełnia wyłącznie dowody kwalifikacji, kod bez zmian.
 Data 2026-12-02. GAME, ścieżka B. Operator, Evaluator i Final Control gpt-6-luna/high.
 
 ## Wyzwalacz i status
