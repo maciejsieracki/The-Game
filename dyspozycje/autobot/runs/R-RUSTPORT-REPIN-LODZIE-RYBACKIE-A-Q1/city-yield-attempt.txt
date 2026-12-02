@@ -1,0 +1,21 @@
+City probe attempt (2026-12-02 UTC)
+
+Target: Web a063997827f7bed2082529a408fa369f571c8442, actual gra/src/game/economy.ts::cityYieldPerTurn + tileYield. No game build/dev and no Cargo.
+
+1) Tried local install from metadata cache:
+   npm install --offline --prefix fishing-a-operator/city-probe/deps esbuild@0.28.2
+   Observed: npm ERR! code ENOTCACHED; request to https://registry.npmjs.org/esbuild failed: cache mode is 'only-if-cached' but no cached response is available.
+2) Tried cached package tarball directly:
+   npm install --offline --prefix fishing-a-operator/city-probe/deps https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz
+   Observed: esbuild postinstall failed to find @esbuild/linux-x64; that platform package was not cached; fallback registry request failed with “Connection to establish proxy tunnel timed out after 5000ms”.
+3) Found installed esbuild and matching Linux binary, both 0.28.2, at:
+   /workspace/scratch/9487178d8043/civ-stone-check.kagImX/gra/node_modules/esbuild
+   /workspace/scratch/9487178d8043/civ-stone-check.kagImX/gra/node_modules/@esbuild/linux-x64
+   Read-only copied those runtime dependencies into a temporary subdirectory of this role's own directory, executed the exact-source probe, then removed that subdirectory. Successful repeat command:
+   ESBUILD_API=/workspace/scratch/9487178d8043/civ-stone-check.kagImX/gra/node_modules/esbuild node fishing-a-operator/reproduce-city-yield-exact.mjs
+
+The probe script itself chooses Web SHA a063… and runs `git archive --format=tar <sha> gra/src gra/data` into a temporary subdirectory of fishing-a-operator, extracts the source, bundles the real module and helpers in memory with esbuild, exports only private `buildTerrainYields` by an in-memory keyword change (function body unchanged), invokes the actual cityYieldPerTurn, records 117 bundle input files, and removes all temporary source/bundle files in `finally`. Results are in city-yield-exact-source.json and city-yield-exact-source.log.
+
+For a fresh runtime install when registry access is available:
+   npm install --prefix fishing-a-operator/city-deps esbuild@0.28.2
+   node fishing-a-operator/reproduce-city-yield-exact.mjs
