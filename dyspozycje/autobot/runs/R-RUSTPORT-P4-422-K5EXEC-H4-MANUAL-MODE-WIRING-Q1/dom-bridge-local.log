@@ -1,0 +1,2 @@
+FRESH playable create_session: foreign cities=0, oblegane=0, generals=0, siege entry hidden
+{"fixture":"real bridge SaveGame → DOM Load Game → selected map tile → StartSiegeStorm → submit → execute_queued → StepSiegeBattle","transport":"stdio stand-in for Tauri invoke; no native window","unit":{"battleId":3,"side":"atk","unitId":"7004"},"start":[11,77],"end":[13,77],"virtualMs":1248,"refreshCount":1,"actionsMatchingShape":4,"rejected":0}

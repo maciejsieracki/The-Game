@@ -1,0 +1,9 @@
+{"name":"_placeUnits","before":[],"after":[[10,78,null]],"omitted":false}
+{"name":"_applyFormationToUnits","before":[[10,78,"1"]],"after":[[14,78,"1"]],"omitted":false}
+{"name":"_applyGroupFormation","before":[[10,78,"1"]],"after":[[14,78,"1"]],"omitted":false}
+{"name":"_setGroupDoctrine","before":[[10,78,"1"]],"after":[[14,78,"1"]],"omitted":false}
+{"name":"_groupSelected","before":[[10,78,null]],"after":[[14,78,"1"]],"omitted":false}
+{"name":"_autoGroupDeployByKind","before":[[10,78,null]],"after":[[14,78,"1"]],"omitted":false}
+{"name":"_initDeployUI","before":[[10,78,null]],"after":[[14,78,"1"]],"omitted":false}
+{"name":"_endDeployPhase","before":[[14,78,"1"]],"after":[[14,78,"1"]],"omitted":false}
+reczny_szturm_rozkaz_przed_tura: atakujacy tura 48 wylom true rzuty 63 inne 0 (8470 ms)

@@ -1,0 +1,16 @@
+{"name":"_placeUnits","before":[],"after":[[10,78,null]],"omitted":false}
+{"name":"_autoGroupDeployByKind","before":[[10,78,null]],"after":[[10,78,null]],"omitted":true}
+{"name":"_initDeployUI","before":[[10,78,null]],"after":[[10,78,null]],"omitted":false}
+{"name":"_endDeployPhase","before":[[10,78,null]],"after":[[10,78,null]],"omitted":false}
+file:///workspace/scratch/62ccd77a6698/422-evaluator/deploy-probe.mjs:799
+    if (!manualTrace.safe || !bs.busy || manualSubject.acted) throw new Error('brak rzeczywistego marszu z predykatem');
+                                                                    ^
+
+Error: brak rzeczywistego marszu z predykatem
+    at runScenario (file:///workspace/scratch/62ccd77a6698/422-evaluator/deploy-probe.mjs:799:69)
+    at file:///workspace/scratch/62ccd77a6698/422-evaluator/deploy-probe.mjs:3007:13
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3
