@@ -8,6 +8,7 @@ pub use civ_engine::domain::dto_bridge::RenderLayersPayload;
 pub use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
 use civ_engine::domain::siege_battle_apply::SiegeBattleError;
 pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattlePayload, WallMs};
+pub use civ_engine::domain::siege_battle_session::SiegeControl;
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use serde::{Deserialize, Serialize};
@@ -118,6 +119,8 @@ pub enum EngineCommand {
         #[serde(default)]
         clamp: bool,
     },
+    /// Submit and execute manual orders in the current siege battle.
+    ControlSiegeBattle { control: SiegeControl },
     /// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save the session (web `buildSaveGameSnapshot`, `main.ts:37171` @
     /// `07d2fbd72`). Answered with `State` (unchanged state) plus `saveGame` (the snapshot JSON text,
     /// `PlayableGame::save_json`); no `StateChanged`. Rejected during a siege battle (debt DL-SLB-1). Additive:
@@ -136,6 +139,7 @@ impl EngineCommand {
             self,
             Self::StartSiegeStorm { .. }
                 | Self::StepSiegeBattle { .. }
+                | Self::ControlSiegeBattle { .. }
                 | Self::SkipSiegeBattle
                 | Self::FinishSiegeBattle
                 | Self::AbortSiegeBattle
@@ -420,6 +424,7 @@ fn siege_battle_on_game(
             game.start_siege_storm(*city_id, *unit_id)
         }
         EngineCommand::StepSiegeBattle { wall_ms } => game.step_siege_battle(wall_ms.0),
+        EngineCommand::ControlSiegeBattle { control } => game.control_siege_battle(control),
         EngineCommand::SkipSiegeBattle => game.skip_siege_battle(),
         EngineCommand::FinishSiegeBattle => game.finish_siege_battle(),
         EngineCommand::AbortSiegeBattle => abort_siege_battle(game),
@@ -671,6 +676,7 @@ impl EnginePort for CivEngineAdapter {
             }
             EngineCommand::StartSiegeStorm { .. }
             | EngineCommand::StepSiegeBattle { .. }
+            | EngineCommand::ControlSiegeBattle { .. }
             | EngineCommand::SkipSiegeBattle
             | EngineCommand::FinishSiegeBattle
             | EngineCommand::AbortSiegeBattle
@@ -851,6 +857,7 @@ impl EnginePort for MockEngineAdapter {
             }
             EngineCommand::StartSiegeStorm { .. }
             | EngineCommand::StepSiegeBattle { .. }
+            | EngineCommand::ControlSiegeBattle { .. }
             | EngineCommand::SkipSiegeBattle
             | EngineCommand::FinishSiegeBattle
             | EngineCommand::AbortSiegeBattle

@@ -1569,6 +1569,7 @@ pub fn apply_storm_capture(
             let uid = u.id.get();
             state.units.remove(i);
             state.economy.units.remove(&uid);
+            state.stores.generals.remove(&uid);
             out.removed_unit_ids.push(uid);
         }
     }
@@ -1944,6 +1945,7 @@ pub fn apply_siege_capitulation(
             let uid = u.id.get();
             state.units.remove(i);
             state.economy.units.remove(&uid);
+            state.stores.generals.remove(&uid);
             state.oblega_city_by_unit.remove(&UnitId::new(uid));
             removed.push(uid);
         }

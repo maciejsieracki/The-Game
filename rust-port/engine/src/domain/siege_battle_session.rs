@@ -10,9 +10,8 @@
 //! * przewijanie ([`SiegeBattleSession::skip`]): `skip()` (`:3680-3707`) po starcie = `_runFastForward` (`:9415-9437`),
 //!   `_ffActive = true`; przed startem (`_skipInstantFallback`, `:3698`) = jawny błąd (R7, do #167).
 //!
-//! Zakres trybu (D-WIR-2): AUTO bez generała atakującego (`deploy = false`, `manualControlAllowed = false`,
-//! `_manualMode = !gate || hasCommander` = `false`, `:3567-3570`). Generał atakującego = [`SessionError::ManualModeNotPorted`]
-//! (bez cichego przejścia na AUTO). Zastosowanie wyniku do `PlayableState` i zdobycie miasta: część B / #354, nie tu;
+//! Bez generała atakującego scena zaczyna się w AUTO. Żywy dowódca otwiera planowanie ręczne (`:3567-3589`).
+//! Zastosowanie wyniku do `PlayableState` i zdobycie miasta: część B / #354;
 //! [`SiegeBattleSession::finish`] zwraca wynik jako DANE.
 //!
 //! RNG (D-WIR-5): [`SessionRolls`] = `domain/rng.rs` (LCG) z ziarnem pochodnym `PlayableState.params.seed` i numeru bitwy;
@@ -41,9 +40,10 @@ use crate::domain::combat::unit_building_bonuses::{
     merge_building_bonus_into_stat_multipliers, BuildingCombatBonus, StatMultipliersLike,
 };
 use crate::domain::playable::PlayableState;
+use crate::domain::player_order_move::PlayerOrder;
 use crate::domain::rng::Rng;
 use crate::domain::siege_battle_adapter::{
-    collect_siege_rosters, stat_rows_from_json, unit_def_index, AdapterError, MachineKind,
+    collect_siege_rosters_for_play, stat_rows_from_json, unit_def_index, AdapterError, MachineKind,
     MilitiaParams, RosterUnit, SiegeRosterInput, BATTLE_MAX_PER_SIDE,
 };
 use crate::domain::siege_battle_adapter_body::clamp_era;
@@ -75,11 +75,12 @@ use crate::domain::siege_tactics_inputs_unit::CombatUnitModel;
 use crate::domain::siege_tactics_inputs_unit::{StatRow, ToCombatUnitOpts};
 use crate::domain::siege_tactics_inputs_wall::{wall_defense_totals, MiastoWallParamValues};
 use crate::domain::siege_tactics_loop::{
-    tower_shooter_cu, BlowComposer, BlowSite, LoopTimer, LoopWinner, ProdBody, ProdUnit, SiegeEnv,
-    SiegeLoop, TowerBlowSite,
+    tower_shooter_cu, BlowComposer, BlowSite, LoopBody, LoopTimer, LoopWinner, ProdBody, ProdUnit,
+    SiegeEnv, SiegeLoop, TowerBlowSite,
 };
 use crate::domain::siege_tactics_turnseq::{SeqUnit, TurnSeqState, UnitRef};
 use crate::domain::siege_tactics_unit::CombatUnit;
+use serde::{Deserialize, Serialize};
 
 /// Sufit iteracji przewijania na jedno wywołanie [`SiegeBattleSession::skip`] (zamiast budżetu 40 ms ściennych pinu,
 /// `:9422`). Pin wraca do pętli w kolejnej klatce; sesja wykonuje kolejne porcje aż do końca bitwy, więc sufit chroni
@@ -88,6 +89,37 @@ pub const SKIP_STEP_BUDGET: u32 = 2_000_000;
 
 /// Przesunięcie identyfikatorów obrońców w [`TurnSeqState`] (`SeqUnit::id`): atakujący `i`, obrońca `DEF_ID_BASE + i`.
 pub const DEF_ID_BASE: u64 = 1 << 32;
+
+/// Sterowanie graczem przekazywane w obrębie jednej trwającej bitwy.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+pub enum SiegeControl {
+    Submit {
+        orders: Vec<SiegeOrderRequest>,
+        deferred: bool,
+    },
+    ExecuteQueued,
+    Continue,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SiegeOrderRequest {
+    pub unit_id: u64,
+    pub order: PlayerOrder,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "reason", content = "unitId", rename_all = "snake_case")]
+pub enum ManualControlError {
+    CommanderRequired,
+    QueueRunning,
+    NotAwaitingOrders,
+    EmptyOrders,
+    DuplicateUnit(u64),
+    UnitUnavailable(u64),
+    InvalidTarget,
+}
 
 /// Błędy sesji (jawne, bez cichych wartości domyślnych).
 #[derive(Debug, Clone, PartialEq)]
@@ -100,6 +132,7 @@ pub enum SessionError {
     },
     /// R7: `skip()` przed `started` = `_skipInstantFallback` (`:3698`) wymaga `resolveCombat` z wejściami #135/#167.
     SkipBeforeStartNotPorted,
+    ManualControl(ManualControlError),
     /// Wywołanie po zakończeniu bitwy (`step`/`skip`) albo `finish` przed końcem.
     NotFinished,
     AlreadyFinished,
@@ -705,6 +738,7 @@ pub struct SiegeBattleSession {
     /// R-RUSTPORT-P4-FQ-SPEED-Q1: `speedIdx` sceny (`battleScene.ts:2554`, start 0 = 1x; `:3370` ustawia go od nowa przy
     /// budowie sceny).
     speed_idx: usize,
+    queued_manual_ids: Vec<u64>,
 }
 
 fn entries(rows: &[TerrainRow]) -> Vec<TerrainEntry<'_>> {
@@ -752,7 +786,7 @@ impl SiegeBattleSession {
         if !inp.units.iter().any(|u| u.id == anchor) {
             return Err(SessionError::AnchorNotFound(input.anchor_unit_id));
         }
-        let rosters = collect_siege_rosters(&SiegeRosterInput {
+        let rosters = collect_siege_rosters_for_play(&SiegeRosterInput {
             city: &inp.city,
             anchor_id: &anchor,
             units: &inp.units,
@@ -831,10 +865,11 @@ impl SiegeBattleSession {
             .as_ref()
             .ok_or_else(|| SessionError::InvalidData("pole bez muru przy szturmie".into()))?;
         let layout = siege.layout.clone();
-        // Rozstawienie (T5b): `_placeUnits(attackers, defenders, siegeMode = true)`, `deploy = false`, strona gracza `atk`.
+        // W scenie szturmu dowódca otwiera rozstawienie po stronie atakującego (`main.ts:36985`).
+        let deploy = atk_bu.iter().any(|u| u.is_army_commander);
         let placement = place_units_on_field(
             &field,
-            false,
+            deploy,
             Side::Atk,
             &atk_bu
                 .iter()
@@ -966,6 +1001,7 @@ impl SiegeBattleSession {
         for (s, list) in [&atk, &def].iter().enumerate() {
             for (i, (p, bu, _)) in list.iter().enumerate() {
                 body.formation_rank[s][i] = p.formation_rank.map(|r| r as f64);
+                body.is_army_commander[s][i] = bu.is_army_commander;
                 body.army_leader_bonus_frac[s][i] = bu.army_leader_morale_bonus_frac;
                 let mut plain = bu.clone();
                 plain.army_leader_morale_bonus_frac = 0.0;
@@ -1107,6 +1143,13 @@ impl SiegeBattleSession {
                 })
                 .collect::<Vec<_>>()
         };
+        let manual_mode = atk
+            .iter()
+            .any(|(_, u, _)| u.is_army_commander && u.hp > 0.0);
+        if deploy {
+            body.enable_live_manual_exec(BattleSide::Attacker);
+            body.scene.manual_mode = manual_mode;
+        }
         let st = TurnSeqState {
             atk: seq(&atk_in, &atk_units, 0),
             def: seq(&def_in, &def_units, DEF_ID_BASE),
@@ -1114,10 +1157,10 @@ impl SiegeBattleSession {
             turn_idx: 0,
             round_no: 0,
             siege_wall_col: layout.wall_col,
-            manual_mode: false,
+            manual_mode,
             player_side: BattleSide::Attacker,
             finished: false,
-            awaiting_orders: false,
+            awaiting_orders: manual_mode,
             auto_battle_suspended: false,
             busy: false,
             auto_batch_planning: false,
@@ -1161,6 +1204,7 @@ impl SiegeBattleSession {
             ready_machines: sc.ready_machines.clone(),
             field,
             speed_idx: 0,
+            queued_manual_ids: Vec::new(),
         })
     }
 
@@ -1181,6 +1225,125 @@ impl SiegeBattleSession {
     #[must_use]
     pub fn phase(&self) -> SessionPhase {
         self.phase
+    }
+
+    pub fn commander_available(&self) -> bool {
+        self.lp.env.body.live_manual_commander(&self.lp.st)
+    }
+
+    pub fn queued_manual_ids(&self) -> impl Iterator<Item = u64> + '_ {
+        self.queued_manual_ids
+            .iter()
+            .copied()
+            .filter(|id| self.lp.st.queued_order_ids.contains(id))
+    }
+
+    pub fn control(&mut self, control: &SiegeControl) -> Result<Vec<TimedAction>, SessionError> {
+        if self.phase != SessionPhase::Running {
+            return Err(SessionError::AlreadyFinished);
+        }
+        let invalid = SessionError::ManualControl;
+        if !self.lp.st.manual_mode || !self.commander_available() {
+            return Err(invalid(ManualControlError::CommanderRequired));
+        }
+        if self.lp.manual_queue_active() {
+            return Err(invalid(ManualControlError::QueueRunning));
+        }
+        match control {
+            SiegeControl::Submit { orders, deferred } => {
+                if orders.is_empty() {
+                    return Err(invalid(ManualControlError::EmptyOrders));
+                }
+                let mut units = BTreeSet::new();
+                let mut prepared = Vec::with_capacity(orders.len());
+                for request in orders {
+                    let id = request.unit_id;
+                    if !units.insert(id) {
+                        return Err(invalid(ManualControlError::DuplicateUnit(id)));
+                    }
+                    let idx = self
+                        .lp
+                        .st
+                        .atk
+                        .iter()
+                        .position(|u| {
+                            u.id == id
+                                && !(u.c.acted
+                                    || u.c.dead
+                                    || u.c.fading_out
+                                    || u.c.removed
+                                    || u.c.routed)
+                        })
+                        .ok_or(invalid(ManualControlError::UnitUnavailable(id)))?;
+                    if !self.manual_target_valid(request.order) {
+                        return Err(invalid(ManualControlError::InvalidTarget));
+                    }
+                    prepared.push((
+                        UnitRef {
+                            side: BattleSide::Attacker,
+                            idx,
+                        },
+                        id,
+                        request.order,
+                    ));
+                }
+                for (unit, id, order) in prepared {
+                    self.lp.env.body.set_player_order(unit, order);
+                    if *deferred && self.lp.st.queued_order_ids.insert(id) {
+                        self.queued_manual_ids.push(id);
+                    }
+                }
+                if !deferred {
+                    for id in &units {
+                        self.lp.st.queued_order_ids.remove(id);
+                    }
+                    self.queued_manual_ids.retain(|id| !units.contains(id));
+                    let ids = orders
+                        .iter()
+                        .map(|order| order.unit_id.to_string())
+                        .collect::<Vec<_>>();
+                    self.lp.execute_manual_queue(&mut self.clock, &ids);
+                }
+            }
+            SiegeControl::ExecuteQueued => {
+                let ids = self
+                    .queued_manual_ids()
+                    .map(|id| id.to_string())
+                    .collect::<Vec<_>>();
+                if ids.is_empty() {
+                    return Err(invalid(ManualControlError::EmptyOrders));
+                }
+                self.queued_manual_ids.clear();
+                self.lp.st.queued_order_ids.clear();
+                self.lp.execute_manual_queue(&mut self.clock, &ids);
+            }
+            SiegeControl::Continue => {
+                if !self.lp.st.awaiting_orders {
+                    return Err(invalid(ManualControlError::NotAwaitingOrders));
+                }
+                self.lp.st.awaiting_orders = false;
+                self.lp.st.auto_battle_suspended = false;
+                self.lp.start(&mut self.clock);
+            }
+        }
+        self.after_drive()?;
+        Ok(self.lp.take_actions())
+    }
+
+    fn manual_target_valid(&self, order: PlayerOrder) -> bool {
+        use crate::domain::battle_setup::{PLAY_COL0, PLAY_COL1, PLAY_ROW0, PLAY_ROW1};
+        match order {
+            PlayerOrder::Move { col, row } | PlayerOrder::AttackMove { col, row } => {
+                (PLAY_COL0..=PLAY_COL1).contains(&col) && (PLAY_ROW0..=PLAY_ROW1).contains(&row)
+            }
+            PlayerOrder::Attack { target_id } => self
+                .lp
+                .st
+                .def
+                .iter()
+                .any(|u| u.id == target_id && !(u.c.dead || u.c.fading_out || u.c.removed)),
+            PlayerOrder::None | PlayerOrder::Hold => true,
+        }
     }
 
     /// Czas rzeczywisty (D-WIR-3, D-WIRA-3): `wall_delta_ms` czasu ściennego klienta dzielone na klatki

@@ -348,7 +348,13 @@ pub fn move_order_step<G: MoveGrid + ?Sized, B: MoveOrderGates + ?Sized>(
 }
 
 /// Rozkaz jednostki `ru.playerOrder` (T3 + T4).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
 pub enum PlayerOrder {
     /// `{ type: 'none' }`.
     None,

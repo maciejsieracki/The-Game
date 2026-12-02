@@ -946,3 +946,145 @@ fn producent_wejscia_sesji_wg_pinu() {
         SiegeBattleError::NoDefendersCaptureRequested { city_id: CITY }
     );
 }
+
+#[test]
+fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
+    use bridge::{SiegeBattleErrorDto, SiegeControl};
+    use civ_engine::domain::player_order_move::PlayerOrder;
+    use civ_engine::domain::siege_battle_session::{ManualControlError, SiegeOrderRequest};
+
+    let mut scene = scn_quick();
+    scene.def = vec!["Łucznik", "Łucznik"];
+    let mut state = state_for(&scene);
+    let command = |control| EngineCommand::ControlSiegeBattle { control };
+    let submit = |id, order, deferred| {
+        command(SiegeControl::Submit {
+            orders: vec![SiegeOrderRequest { unit_id: id, order }],
+            deferred,
+        })
+    };
+    let error = |actual: BridgeError, expected| {
+        assert_eq!(
+            actual.siege_battle,
+            Some(SiegeBattleErrorDto::ManualControl { error: expected })
+        );
+    };
+
+    let mut auto = bridge_for(state.clone());
+    assert!(battle(&send(&mut auto, start()).unwrap()).manual.is_none());
+    error(
+        send(&mut auto, command(SiegeControl::Continue)).unwrap_err(),
+        ManualControlError::CommanderRequired,
+    );
+
+    state.stores.generals.insert(ANCHOR);
+    let mut live = bridge_for(state.clone());
+    let started = send(&mut live, start()).unwrap();
+    let payload = battle(&started);
+    let manual = payload.manual.as_ref().unwrap();
+    assert!(manual.enabled && manual.commander_available && manual.awaiting_orders);
+    assert!(started.events.is_empty());
+    let subject = payload
+        .units
+        .iter()
+        .find(|u| u.unit_id == "7004")
+        .unwrap()
+        .battle_id;
+    let defender = payload
+        .units
+        .iter()
+        .find(|u| u.side == "def")
+        .unwrap()
+        .battle_id;
+    let attack = PlayerOrder::AttackMove { col: 40, row: 65 };
+    error(
+        send(&mut live, submit(defender, attack, false)).unwrap_err(),
+        ManualControlError::UnitUnavailable(defender),
+    );
+    error(
+        send(
+            &mut live,
+            submit(
+                subject,
+                PlayerOrder::Move {
+                    col: i64::MAX,
+                    row: 0,
+                },
+                false,
+            ),
+        )
+        .unwrap_err(),
+        ManualControlError::InvalidTarget,
+    );
+
+    let staged = send(&mut live, submit(subject, attack, true)).unwrap();
+    assert_eq!(
+        battle(&staged).manual.as_ref().unwrap().queued_unit_ids,
+        [subject]
+    );
+    let running = send(&mut live, command(SiegeControl::ExecuteQueued)).unwrap();
+    let running = battle(&running);
+    let manual = running.manual.as_ref().unwrap();
+    assert!(manual.busy && manual.queue_active, "{manual:?}");
+    assert_eq!(manual.executing_unit_id, Some(subject));
+    assert!(
+        !manual
+            .units
+            .iter()
+            .find(|u| u.battle_id == subject)
+            .unwrap()
+            .acted
+    );
+    assert!(manual.queued_unit_ids.is_empty());
+    let mut movement: Vec<_> = running
+        .actions
+        .iter()
+        .filter_map(|a| match a.action {
+            BattleActionKindDto::Move {
+                id, to_col, to_row, ..
+            } if id.get() == subject => Some((to_col, to_row)),
+            _ => None,
+        })
+        .collect();
+    let mut completed = None;
+    for _ in 0..220 {
+        let d = send(&mut live, step(16.0)).unwrap();
+        let p = battle(&d);
+        movement.extend(p.actions.iter().filter_map(|a| match a.action {
+            BattleActionKindDto::Move {
+                id, to_col, to_row, ..
+            } if id.get() == subject => Some((to_col, to_row)),
+            _ => None,
+        }));
+        let manual = p.manual.as_ref().unwrap();
+        let acted = manual
+            .units
+            .iter()
+            .find(|u| u.battle_id == subject)
+            .unwrap()
+            .acted;
+        if acted {
+            assert!(!manual.queue_active && !manual.busy);
+            assert_eq!(manual.refresh_count, 1);
+            completed = Some(p.frame.as_ref().unwrap().v_now);
+            break;
+        }
+        assert!(manual.queue_active);
+    }
+    assert!(completed.is_some(), "kolejka nie otrzymała done");
+    assert!(!movement.is_empty(), "brak akcji produkcyjnego marszu");
+    assert!(movement
+        .iter()
+        .all(|&(col, _)| i64::from(col) < civ_engine::domain::battle_setup::DEF_FRONT_COL + 4));
+
+    // Odroczony callback był częścią odtwarzalnej sesji. Zapis podczas bitwy jest nadal odrzucany.
+    let reject = send(&mut live, EngineCommand::SaveGame).unwrap_err();
+    assert_eq!(reject.code, BridgeErrorCode::EngineRejected);
+    siege_battle_apply::clear_live_session_cache();
+    let rebuilt = send(&mut live, step(0.0)).unwrap();
+    assert_eq!(battle(&rebuilt).manual.as_ref().unwrap().refresh_count, 1);
+    assert_eq!(state_of(&rebuilt), &state);
+    let skipped = send(&mut live, EngineCommand::SkipSiegeBattle).unwrap();
+    assert_eq!(battle(&skipped).phase, SiegeBattlePhaseDto::Finished);
+    assert!(send(&mut live, command(SiegeControl::Continue)).is_err());
+}

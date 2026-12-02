@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 19] = [
+const COMMAND_KINDS: [&str; 20] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -51,6 +51,7 @@ const COMMAND_KINDS: [&str; 19] = [
     "save_game",
     "load_game",
     "set_siege_battle_speed",
+    "control_siege_battle",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -76,6 +77,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::SaveGame => 16,
         EngineCommand::LoadGame { .. } => 17,
         EngineCommand::SetSiegeBattleSpeed { .. } => 18,
+        EngineCommand::ControlSiegeBattle { .. } => 19,
     }
 }
 
@@ -145,6 +147,9 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::SetSiegeBattleSpeed {
             idx: 3,
             clamp: false,
+        },
+        EngineCommand::ControlSiegeBattle {
+            control: bridge::SiegeControl::Continue,
         },
     ]
 }
@@ -250,6 +255,9 @@ fn siege_battle_commands_have_a_fixed_wire_shape_and_old_responses_are_unchanged
         EngineCommand::SetSiegeBattleSpeed {
             idx: 3,
             clamp: false,
+        },
+        EngineCommand::ControlSiegeBattle {
+            control: bridge::SiegeControl::Continue,
         },
     ] {
         let error = bridge

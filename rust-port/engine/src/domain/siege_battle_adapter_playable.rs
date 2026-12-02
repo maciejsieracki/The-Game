@@ -9,7 +9,7 @@
 //! * relacje: wojna/sojusz z `war.diplomacy` (`areEnemyOwners` `main.ts:13129-13133`, `hasAllianceDealBetween`);
 //! * gotowe machiny: `siege_machines_ready` miasta.
 //!
-//! Luki stanu (jawnie, bez wartosci domyslnych udajacych dane): `PlayableState` nie ma generalow (`isGeneral`),
+//! Luki stanu (jawnie, bez wartosci domyslnych udajacych dane): `PlayableState` nie ma
 //! licznika `city.garnizon`, `militiaRegenAtTurn`, `ufortyfikowanyWPolu`/`inGarnizon` ani `pancerzBonusProc` — w stanie te
 //! byty nie istnieja, wiec mapowanie daje ich brak (`false` / `None`) zgodny z modelem stanu, a nie zgadywanie. Epoka
 //! wlasciciela (`ownerEra`) i kontekst wlascicieli (`OwnerContext`) podaje wolajacy (producent epoki W8 r6).
@@ -76,6 +76,7 @@ pub fn siege_inputs_from_playable(
                 i64::from(rj.q),
                 i64::from(rj.r),
             );
+            ru.is_general = state.stores.generals.contains(&u.id.get());
             ru.hp = rep.and_then(|r| r.hp);
             ru.battles_survived = rep.and_then(|r| r.battles_survived);
             ru.parametry_bonus_proc = rep.and_then(|r| r.parametry_bonus_proc);

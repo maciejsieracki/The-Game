@@ -804,6 +804,9 @@ pub struct PlayableStores {
     /// stan miasta wyprowadza `resolveCityReligionState` (religia cywilizacji wlasciciela x populacja).
     #[serde(default)]
     pub religion_by_city: BTreeMap<u64, BTreeMap<String, u32>>,
+    /// Jednostki ze znacznikiem `isGeneral` z zapisu (bramka dowódcy w bitwie).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub generals: BTreeSet<u64>,
 }
 
 impl PlayableStores {
@@ -1451,6 +1454,17 @@ impl PlayableGame {
         Ok(payload)
     }
 
+    pub fn control_siege_battle(
+        &mut self,
+        control: &super::siege_battle_session::SiegeControl,
+    ) -> Result<SiegeBattlePayload, SiegeBattleError> {
+        let battle = self
+            .siege_battle
+            .as_mut()
+            .ok_or(SiegeBattleError::NoActiveBattle)?;
+        siege_battle_apply::control(battle, control)
+    }
+
     /// Komenda `StepSiegeBattle { wall_ms }`: krok czasu rzeczywistego (D-WIR-3).
     pub fn step_siege_battle(
         &mut self,
@@ -2030,7 +2044,10 @@ pub fn playable_state_projection(
             let kind = match u.kind {
                 PlayableUnitKind::Warrior => UnitKindDto::Warrior,
             };
-            UnitDto::new(u.id, u.owner_id, kind, u.position)
+            UnitDto::new(u.id, u.owner_id, kind, u.position).map(|mut projected| {
+                projected.set_general(state.stores.generals.contains(&u.id.get()));
+                projected
+            })
         })
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| err(&e))?;
@@ -2118,6 +2135,13 @@ impl PlayableGame {
             .ok_or(PlayableSaveError::MissingPlayableSession)?;
         let mut state = body.state.clone();
         state.war = snapshot.war_turn_state().clone();
+        state.stores.generals = snapshot
+            .state()
+            .units()
+            .iter()
+            .filter(|u| u.is_general() && state.units.iter().any(|live| live.id == u.id()))
+            .map(|u| u.id().get())
+            .collect();
         for id in &migration.moved_units {
             let moved = snapshot.state().units().iter().find(|u| u.id() == *id);
             let unit = state.units.iter_mut().find(|u| u.id == *id);

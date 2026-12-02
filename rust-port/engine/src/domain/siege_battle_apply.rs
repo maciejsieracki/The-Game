@@ -81,7 +81,7 @@ use crate::domain::playable::{
     MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState, PlayableTerrain,
 };
 use crate::domain::siege_battle_adapter::{
-    collect_siege_rosters, is_civilian_unit, unit_def_index, AdapterError, RosterUnit,
+    collect_siege_rosters_for_play, is_civilian_unit, unit_def_index, AdapterError, RosterUnit,
     SiegeRosterInput, BATTLE_MAX_PER_SIDE,
 };
 use crate::domain::siege_battle_adapter_body::clamp_era;
@@ -92,7 +92,8 @@ use crate::domain::siege_battle_adapter_unit::{
     roster_to_battle_units, AdapterBattleUnit, OwnerContext, RosterBattleCtx,
 };
 use crate::domain::siege_battle_session::{
-    SessionData, SessionError, SessionOutcome, SessionPhase, SiegeBattleSession, SiegeSessionInput,
+    ManualControlError, SessionData, SessionError, SessionOutcome, SessionPhase,
+    SiegeBattleSession, SiegeControl, SiegeSessionInput,
 };
 use crate::domain::siege_city_fortification::CityFortificationKind;
 use crate::domain::siege_tactics_actions::{actions_to_dto, TimedAction};
@@ -269,6 +270,8 @@ pub enum SiegeBattleErrorDto {
     NoDefendersCaptureRequested { city_id: u64 },
     /// `SiegeBattleError::Session(SessionError::NotFinished)`: `Finish` przed końcem bitwy.
     NotFinished,
+    /// Odrzucony ręczny rozkaz (bez zmiany stanu sesji).
+    ManualControl { error: ManualControlError },
     /// Inny błąd sesji (`detail` = opis `SessionError`).
     Session { detail: String },
     /// [`SiegeBattleError::Adapter`] (`detail` = opis `AdapterError`).
@@ -321,6 +324,9 @@ impl From<&SiegeBattleError> for SiegeBattleErrorDto {
                 Self::NoDefendersCaptureRequested { city_id: *city_id }
             }
             SiegeBattleError::Session(SessionError::NotFinished) => Self::NotFinished,
+            SiegeBattleError::Session(SessionError::ManualControl(error)) => {
+                Self::ManualControl { error: *error }
+            }
             SiegeBattleError::Session(s) => Self::Session {
                 detail: s.to_string(),
             },
@@ -416,6 +422,9 @@ impl SiegeBattleErrorDto {
                 city_id: *city_id,
                 reason: reason.clone(),
             },
+            Self::ManualControl { error } => {
+                SiegeBattleError::Session(SessionError::ManualControl(*error))
+            }
             Self::AbortRequested => SiegeBattleError::AbortRequested,
             Self::AbortNotAllowed { city_id } => {
                 SiegeBattleError::AbortNotAllowed { city_id: *city_id }
@@ -552,6 +561,31 @@ pub struct SiegeBattlePayload {
     /// odpowiedź tej komendy.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed_mul: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub manual: Option<SiegeManualStateDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SiegeManualStateDto {
+    pub enabled: bool,
+    pub commander_available: bool,
+    pub awaiting_orders: bool,
+    pub busy: bool,
+    pub queue_active: bool,
+    pub executing_unit_id: Option<u64>,
+    pub queued_unit_ids: Vec<u64>,
+    pub refresh_count: u64,
+    pub units: Vec<SiegeManualUnitDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SiegeManualUnitDto {
+    pub battle_id: u64,
+    pub name: String,
+    pub acted: bool,
+    pub available: bool,
 }
 
 /// Strzelec wieży (`_fireOneTower` `:4133-4147`): pola wiersza `towerShooterRow` czytane przez `projectileKind`
@@ -582,6 +616,7 @@ impl SiegeBattlePayload {
             tower_shooter: None,
             speed_idx: None,
             speed_mul: None,
+            manual: None,
         }
     }
 }
@@ -591,9 +626,10 @@ impl SiegeBattlePayload {
 impl Eq for SiegeBattlePayload {}
 
 /// Operacja sterownika sesji zapisana do powtórki (D-WIRB-1).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 enum DriverOp {
     Step(f64),
+    Control(SiegeControl),
     Skip,
     /// R-RUSTPORT-P4-407-FQ-SPEED-BRIDGE-Q1 (D-407-2): `_setSpeedIdx` w trakcie bitwy; zapisany ROZSTRZYGNIĘTY indeks
     /// `SPEED_STEPS` (po zawinięciu / przycięciu), więc powtórka nie zależy od reguły `clamp`.
@@ -754,6 +790,9 @@ impl ActiveSiegeBattle {
             match op {
                 DriverOp::Step(ms) => {
                     s.step(*ms)?;
+                }
+                DriverOp::Control(control) => {
+                    s.control(control)?;
                 }
                 DriverOp::Skip => {
                     s.skip()?;
@@ -1022,7 +1061,7 @@ pub fn prepare_storm_with_eras(
             });
         }
     }
-    let rosters = match collect_siege_rosters(&SiegeRosterInput {
+    let rosters = match collect_siege_rosters_for_play(&SiegeRosterInput {
         city: &inp.city,
         anchor_id: &unit_id.to_string(),
         units: &inp.units,
@@ -1147,6 +1186,47 @@ pub fn session_units(s: &SiegeBattleSession) -> Vec<SiegeBattleUnitRefDto> {
     out
 }
 
+fn manual_state(s: &SiegeBattleSession) -> Option<SiegeManualStateDto> {
+    use crate::domain::siege_tactics_loop::LoopBody;
+    let lp = s.battle_loop();
+    if !lp.env.body.live_manual_exec() {
+        return None;
+    }
+    let commander_available = s.commander_available();
+    let enabled = lp.st.manual_mode && commander_available && !lp.st.finished;
+    let units = lp
+        .st
+        .atk
+        .iter()
+        .enumerate()
+        .map(|(idx, unit)| SiegeManualUnitDto {
+            battle_id: unit.id,
+            name: lp.env.body.unit_name(UnitRef {
+                side: BattleSide::Attacker,
+                idx,
+            }),
+            acted: unit.c.acted,
+            available: enabled
+                && !(unit.c.dead
+                    || unit.c.fading_out
+                    || unit.c.removed
+                    || unit.c.routed
+                    || unit.c.acted),
+        })
+        .collect();
+    Some(SiegeManualStateDto {
+        enabled,
+        commander_available,
+        awaiting_orders: lp.st.awaiting_orders,
+        busy: lp.st.busy,
+        queue_active: lp.manual_queue_active(),
+        executing_unit_id: lp.manual_order_in_flight().map(|unit| lp.st.unit(unit).id),
+        queued_unit_ids: s.queued_manual_ids().collect(),
+        refresh_count: lp.manual_refresh_count(),
+        units,
+    })
+}
+
 /// Stabilne sortowanie po `t0` (remisy w kolejności emisji / wstrzymania).
 fn sort_by_t0(v: &mut [BattleActionDto]) {
     v.sort_by(|a, b| a.t0.partial_cmp(&b.t0).unwrap_or(std::cmp::Ordering::Equal));
@@ -1188,6 +1268,7 @@ fn payload(
         tower_shooter: None,
         speed_idx: None,
         speed_mul: None,
+        manual: manual_state(s),
     })
 }
 
@@ -1226,7 +1307,7 @@ fn scene_battle_units(
     data: &SessionData,
 ) -> Result<BTreeMap<(usize, String), AdapterBattleUnit>, SiegeBattleError> {
     let inp = siege_inputs_with_deals(state, input.city_id, input.owner_era)?;
-    let rosters = collect_siege_rosters(&SiegeRosterInput {
+    let rosters = collect_siege_rosters_for_play(&SiegeRosterInput {
         city: &inp.city,
         anchor_id: &input.anchor_unit_id.to_string(),
         units: &inp.units,
@@ -1455,6 +1536,19 @@ pub fn step(
     out
 }
 
+/// Wykonuje polecenie ręczne w żywej sesji i dodaje je do odtwarzalnej historii.
+pub fn control(
+    battle: &mut ActiveSiegeBattle,
+    control: &SiegeControl,
+) -> Result<SiegeBattlePayload, SiegeBattleError> {
+    let mut s = take_session(battle)?;
+    let actions = s.control(control)?;
+    let out = payload(&s, battle.city_id, &mut battle.pending, &actions, false)?;
+    battle.ops.push(DriverOp::Control(control.clone()));
+    keep_session(battle, s);
+    Ok(out)
+}
+
 /// `SkipSiegeBattle`: przewijanie do końca bitwy (`skip()` po starcie, `:3680-3707`).
 ///
 /// # Errors
@@ -1502,6 +1596,7 @@ pub fn set_speed(
         tower_shooter: None,
         speed_idx: Some(speed_idx as u64),
         speed_mul: Some(speed_mul),
+        manual: manual_state(&s),
     };
     keep_session(battle, s);
     Ok(out)
@@ -1525,6 +1620,7 @@ fn remove_unit(state: &mut PlayableState, id: &str, removed: &mut Vec<u64>) {
         let uid = state.units[i].id.get();
         state.units.remove(i);
         state.economy.units.remove(&uid);
+        state.stores.generals.remove(&uid);
         removed.push(uid);
     }
 }
@@ -2118,6 +2214,7 @@ pub fn finish(
         tower_shooter: None,
         speed_idx: None,
         speed_mul: None,
+        manual: None,
     })
 }
 

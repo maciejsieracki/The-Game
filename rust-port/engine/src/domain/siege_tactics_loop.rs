@@ -171,6 +171,10 @@ pub trait LoopBody {
     fn live_manual_exec(&self) -> bool {
         false
     }
+    fn live_manual_commander(&self, _st: &TurnSeqState) -> bool {
+        false
+    }
+    fn leave_manual_mode(&mut self, _st: &TurnSeqState) {}
     /// Start ciała jednostki. Zwraca czas trwania (ms), po którym sterownik planuje zakończenie.
     fn start(&mut self, unit: UnitRef, st: &TurnSeqState) -> f64;
     /// Zakończenie ciała jednostki: efekt na stanie, przed callbackiem `_activateUnit`.
@@ -355,6 +359,7 @@ pub enum LoopTimer {
     /// po ciosie albo `RANGED_GAP_MS` po trafieniu strzału.
     BodyTail(UnitRef),
     ManualQueueRetry(usize),
+    CheckManualCommander,
 }
 
 pub enum ManualQueueStep<'a> {
@@ -765,6 +770,7 @@ pub struct SiegeLoop<B: LoopBody> {
     manual_direct: Option<(UnitRef, usize)>,
     manual_delayed_step: Option<SeqStep>,
     manual_refresh_count: u64,
+    commander_check_pending: bool,
     /// Ślad zdarzeń w kolejności pinu: `turn:N`, `check:<miejsce>:<wynik>`, `act:<jednostka>@<vNow>`.
     pub trace: Vec<String>,
     /// Zwycięzca po zakończeniu bitwy (`None` gdy jeszcze trwa).
@@ -839,6 +845,7 @@ impl<B: LoopBody> SiegeLoop<B> {
             manual_direct: None,
             manual_delayed_step: None,
             manual_refresh_count: 0,
+            commander_check_pending: false,
             trace: Vec::new(),
             winner: None,
             unsupported: None,
@@ -1077,6 +1084,9 @@ impl<B: LoopBody> SiegeLoop<B> {
         // etykiety obrażeń są wtedy pomijane (`_spawnDamageLabel` `:9943`).
         self.env.body.set_ff_active(true);
         let mut ff = std::mem::take(&mut self.ff);
+        if self.env.body.live_manual_exec() && self.st.manual_mode {
+            ff.pending_auto = true;
+        }
         let stop = run_fast_forward(clock, &mut ff, self, max_steps);
         self.ff = ff;
         stop
@@ -1189,6 +1199,10 @@ impl<B: LoopBody> SiegeLoop<B> {
         self.manual_active && !self.st.finished
     }
 
+    pub fn manual_order_in_flight(&self) -> Option<UnitRef> {
+        self.manual_direct.map(|(unit, _)| unit)
+    }
+
     pub fn manual_refresh_count(&self) -> u64 {
         self.manual_refresh_count
     }
@@ -1202,6 +1216,7 @@ impl<B: LoopBody> SiegeLoop<B> {
             return false;
         }
         self.run_manual_queue(clock, ManualQueueStep::Start(ids));
+        self.check_manual_commander(clock);
         true
     }
 
@@ -1236,6 +1251,36 @@ impl<B: LoopBody> SiegeLoop<B> {
         if self.manual_direct.is_none() {
             if let Some(step) = self.manual_delayed_step.take() {
                 let _ = clock.schedule(0.0, LoopTimer::Step(step), false);
+            }
+        }
+    }
+
+    fn check_manual_commander(&mut self, clock: &mut VirtualClock<LoopTimer>) {
+        if self.st.manual_mode
+            && self.env.body.live_manual_exec()
+            && !self.commander_check_pending
+            && !self.env.body.live_manual_commander(&self.st)
+            && !self.st.finished
+        {
+            self.commander_check_pending = true;
+            let _ = clock.schedule(0.0, LoopTimer::CheckManualCommander, false);
+        }
+    }
+
+    fn leave_manual_mode(&mut self, clock: &mut VirtualClock<LoopTimer>) {
+        self.st.manual_mode = false;
+        self.st.auto_battle_suspended = false;
+        self.env.body.leave_manual_mode(&self.st);
+        if !self.st.queued_order_ids.is_empty() {
+            self.st.queued_order_ids.clear();
+            self.manual_refresh_count += 1;
+        }
+        if self.st.awaiting_orders {
+            self.st.awaiting_orders = false;
+            if self.manual_direct.is_some() {
+                self.manual_delayed_step = Some(SeqStep::BeginTurn);
+            } else {
+                self.start(clock);
             }
         }
     }
@@ -1359,6 +1404,12 @@ impl<B: LoopBody> SiegeLoop<B> {
             LoopTimer::ManualQueueRetry(index) => {
                 self.run_manual_queue(clock, ManualQueueStep::Retry(index));
             }
+            LoopTimer::CheckManualCommander => {
+                self.commander_check_pending = false;
+                if self.st.manual_mode && !self.env.body.live_manual_commander(&self.st) {
+                    self.leave_manual_mode(clock);
+                }
+            }
             LoopTimer::Step(SeqStep::BeginTurn) => {
                 begin_turn(&mut self.st, &mut self.env, &mut out);
             }
@@ -1418,6 +1469,7 @@ impl<B: LoopBody> SiegeLoop<B> {
             }
         }
         self.apply(clock, out);
+        self.check_manual_commander(clock);
         // P4-1I2: ramka po każdym odpaleniu (tylko odczyt). `take` pozwala przekazać `&self` obserwatorowi.
         // Kolejność przy zagnieżdżonym `RunNow`: zob. [`FireObserver`].
         if let Some(mut obs) = self.fire_observer.take() {
@@ -1538,7 +1590,7 @@ impl<B: LoopBody> FfHost<LoopTimer, ()> for SiegeLoop<B> {
     }
 
     fn busy(&self) -> bool {
-        self.st.busy
+        self.st.busy || self.manual_queue_active()
     }
 
     fn event(
@@ -1568,10 +1620,14 @@ impl<B: LoopBody> FfHost<LoopTimer, ()> for SiegeLoop<B> {
                 self.finish(clock, w, logs);
             }
             FfEvent::EnterAuto => {
-                self.halt_unsupported(
-                    clock,
-                    "sterownik K5-LOOP nie wchodzi w AUTO z przewijania (pending_auto zawsze false)",
-                );
+                if self.env.body.live_manual_exec() {
+                    self.leave_manual_mode(clock);
+                } else {
+                    self.halt_unsupported(
+                        clock,
+                        "sterownik K5-LOOP nie wchodzi w AUTO z przewijania bez trybu ręcznego",
+                    );
+                }
             }
             FfEvent::TickProjectiles(_) | FfEvent::TickFades(_) => {}
         }
@@ -5998,6 +6054,28 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
     }
     fn live_manual_exec(&self) -> bool {
         self.manual_siege_walk
+    }
+
+    fn live_manual_commander(&self, st: &TurnSeqState) -> bool {
+        let side = st.player_side;
+        let units = match side {
+            BattleSide::Attacker => &st.atk,
+            BattleSide::Defender => &st.def,
+        };
+        units
+            .iter()
+            .zip(&self.is_army_commander[side_ix(side)])
+            .any(|(u, commander)| {
+                *commander && !(u.c.dead || u.c.fading_out || u.c.removed || u.c.routed)
+            })
+    }
+
+    fn leave_manual_mode(&mut self, st: &TurnSeqState) {
+        self.scene.manual_mode = false;
+        let side = st.player_side;
+        for idx in 0..self.units[side_ix(side)].len() {
+            self.set_player_order(UnitRef { side, idx }, PlayerOrder::None);
+        }
     }
 
     fn run_manual_queue(

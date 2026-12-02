@@ -663,6 +663,20 @@ pub struct SiegeRosters {
 /// Rostery szturmu jak `launchSiegeStormFromMap` przed `new BattleScene` (`main.ts:36808-36835`, `:36920-36937`).
 /// Bledy: miasto bez muru, brak kotwicy, brak obroncow (zdobycie bez bitwy), general atakujacego (D-WIR-2).
 pub fn collect_siege_rosters(inp: &SiegeRosterInput<'_>) -> Result<SiegeRosters, AdapterError> {
+    collect_rosters(inp, false)
+}
+
+/// Roster producenta sesji obsługującej dowódcę i tryb ręczny.
+pub(crate) fn collect_siege_rosters_for_play(
+    inp: &SiegeRosterInput<'_>,
+) -> Result<SiegeRosters, AdapterError> {
+    collect_rosters(inp, true)
+}
+
+fn collect_rosters(
+    inp: &SiegeRosterInput<'_>,
+    supports_general: bool,
+) -> Result<SiegeRosters, AdapterError> {
     let city = inp.city;
     let anchor = inp
         .units
@@ -709,7 +723,7 @@ pub fn collect_siege_rosters(inp: &SiegeRosterInput<'_>) -> Result<SiegeRosters,
     if !city_has_defenders(city, inp.units, &inp.def_opts, inp.militia) || def.roster.is_empty() {
         return Err(AdapterError::NoDefenders(city.id.clone()));
     }
-    if let Some(g) = atk.iter().find(|u| u.is_general) {
+    if let Some(g) = atk.iter().find(|u| !supports_general && u.is_general) {
         return Err(AdapterError::AttackerHasGeneral(g.id.clone()));
     }
     Ok(SiegeRosters {
