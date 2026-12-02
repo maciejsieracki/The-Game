@@ -1,0 +1,10 @@
+{"case":"active siege restored without a wall","offered":true,"anchor":7002,"error":{"code":"adapter","detail":"CityWithoutWall(\"900\")"},"battleOpened":false}
+AssertionError [ERR_ASSERTION]: offered unwalled active siege
+    at run (/workspace/scratch/62ccd77a6698/422-r2-final-control/active-unwalled.cjs:86:10) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
