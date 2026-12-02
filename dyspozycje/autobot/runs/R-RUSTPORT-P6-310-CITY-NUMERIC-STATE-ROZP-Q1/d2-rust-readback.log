@@ -1,0 +1,88 @@
+METHOD=git-show/grep/source-only; Cargo not run
+b6f6a999bd1983dd638644f68e1479c56cbb9539
+910b87341b37115b2548be56a883891b82bb26e2
+
+PATH playable.rs 591e3d95876fde655057def605b05aaeace5c887
+367:pub struct PlayableCity {
+376:    #[serde(default = "default_city_population")]
+377:    pub population: u32,
+381:    pub culture: u32,
+387:fn default_city_population() -> u32 {
+602:    pub cities: Vec<PlayableCity>,
+1221:            population: FOUNDING_CITY_POPULATION,
+1222:            culture: 0,
+1754:    pub fn advance_turn(&mut self) -> Result<(), PlayableError> {
+1782:                if let Err(error) = self.run_diplomacy_war_phase() {
+1795:                let report = crate::domain::siege_surrender::run_siege_turn(&mut self.state);
+1862:    fn run_diplomacy_war_phase(&mut self) -> Result<(), PlayableError> {
+2023:        .map(|c| CityDto::new(c.id, c.owner_id, c.name.clone(), c.position, c.population))
+2053:    pub fn save_snapshot(&self) -> Result<SaveSnapshot, PlayableSaveError> {
+2086:        .with_playable_session(Some(SavedPlayableSession {
+2100:    pub fn load_json(text: &str) -> Result<(Self, PlayableLoadReport), PlayableSaveError> {
+2101:        let (snapshot, migration) = super::zapis_loader::load_save_snapshot(text)
+2112:    pub fn from_save_snapshot(
+2119:        let mut state = body.state.clone();
+2343:            population: FOUNDING_CITY_POPULATION,
+2344:            culture: 0,
+2418:            population: FOUNDING_CITY_POPULATION,
+2419:            culture: 0,
+2937:            culture: 0,
+
+PATH save_load.rs af8df6b5f888fa30f983dd4268d396a985ccff21
+140:pub struct SaveSnapshot {
+197:    playable: Option<SavedPlayableSession>,
+209:pub struct SavedPlayableSession {
+211:    pub state: PlayableState,
+732:struct SnapshotWire {
+773:    playable: Option<SavedPlayableSession>,
+1428:pub(crate) struct RawSnapshot(SaveSnapshot);
+1442:        let wire = SnapshotWire::deserialize(deserializer)?;
+1518:            .with_playable_session(wire.playable);
+
+PATH zapis_loader.rs 43dae39e537491d5282afdccdbd0d460b2926326
+43:pub fn load_save_snapshot(text: &str) -> Result<(SaveSnapshot, LoadMigrationReport), LoadError> {
+44:    let raw: RawSnapshot = serde_json::from_str(text).map_err(LoadError::Json)?;
+46:    let report = snapshot.migrate_on_load();
+
+PATH order_effects_culture.rs 2e398d4a71320b9c4e4c47178e59a3e70250abb5
+144:pub fn city_border_radius(culture_points: f64, params: &CultureParams) -> u8 {
+158:pub fn culture_accrual_with_modifier(per_turn: f64, modifier: f64) -> f64 {
+178:pub fn accumulate_culture(
+180:    per_turn: f64,
+
+PATH order_effects_lane.rs 5df6d3bb32271c3f1ffa77b829fd73c720124c37
+298:pub struct OrderLaneCity {
+306:    pub kultura: f64,
+335:    pub kultura: f64,
+383:pub struct OrderLaneCityReport {
+503:        let kultura_tick = econ.map_or(0.0, |e| e.kultura);
+551:        let culture_gain = culture_accrual_with_modifier(kultura_tick, culture_modifier);
+552:        let acc = accumulate_culture(cities[idx].kultura, culture_gain, &cp);
+553:        cities[idx].kultura = acc.kultura_skumulowana;
+
+PATH state.rs 9c6517d4c08d055492f862d03bdb0c0358dab413
+1046:    pub struct PlayerVisibilityCity {
+1333:                        population: f64::from(c.population),
+1334:                        kultura: Some(f64::from(c.culture)),
+
+PATH turn_war_inputs.rs 8f7d91957688b4b107cacdad99a7d6fff9c1b999
+225:                f64::from(c.population),
+237:            kultura_skumulowana: f64::from(c.culture),
+287:            population: f64::from(c.population),
+423:                f64::from(c.population),
+643:            f64::from(c.population),
+
+PATH turn_economy_post.rs fa9ad4734cd77deefc17848ea8bd07b3f0851e7f
+321:    apply_post_central_population_growth_ext(
+
+PATH city_capture_apply.rs 5fda89942f49aa27c09457f5718b5c9eeca2b006
+1267:        .map(|(k, v)| (k.clone(), *v as u32))
+1454:pub fn apply_storm_capture(
+1558:    let pop_after = loss.population.max(0.0) as u32;
+1614:        c.population = pop_after;
+1897:    let pop_after_loss = loss.population.max(0.0) as u32;
+1906:        c.population = pop_after_loss;
+1929:    let pop_final = surrender_population_after(f64::from(pop_after_loss)) as u32;
+
+Search for float city growth / culture from the production PlayableGame entry points
+NO MATCH in playable.rs
