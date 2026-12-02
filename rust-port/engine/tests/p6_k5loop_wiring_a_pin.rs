@@ -2734,3 +2734,86 @@ fn rozkaz_ruchu_doktryny_bitwy_wektory_pinu_bajt_w_bajt() {
         );
     }
 }
+
+#[test]
+fn reczna_kolejka_i_wynik_pelnego_szturmu_zgodne_z_pinem() {
+    use civ_engine::domain::player_order_move::PlayerOrder;
+    use civ_engine::domain::siege_battle_session::{SiegeControl, SiegeOrderRequest};
+    use civ_engine::domain::siege_tactics_actions::BattleAction;
+    use civ_engine::domain::siege_tactics_end::BattleSide;
+    use civ_engine::domain::siege_tactics_turnseq::UnitRef;
+    use serde_json::json;
+
+    let doc: Value = serde_json::from_str(include_str!(
+        "p6_k5loop_wiring_a_pin_vectors/manual_siege_full_vectors.json"
+    ))
+    .unwrap();
+    assert_eq!(doc["pin"], PIN);
+    assert_eq!(doc["pinSha256"], PIN_SHA256);
+    for vector in doc["vectors"].as_array().unwrap() {
+        let trace = &vector["manualTrace"];
+        let mut session =
+            SiegeBattleSession::prepare_scene(&scene_input(vector), &pin_session_data()).unwrap();
+        session.play();
+        assert!(session.battle_loop().st.awaiting_orders);
+        assert!(session.commander_available());
+        let idx = session.roster_ids()[0]
+            .iter()
+            .position(|id| id == trace["unit"].as_str().unwrap())
+            .unwrap();
+        let unit = UnitRef {
+            side: BattleSide::Attacker,
+            idx,
+        };
+        let id = session.battle_loop().st.atk[idx].id;
+        let activation = &session.battle_loop().env.body.units[0][idx].activate;
+        assert_eq!(
+            json!([activation.q, activation.r]),
+            trace["start"],
+            "rozstawienie aktora"
+        );
+        session
+            .control(&SiegeControl::Submit {
+                orders: vec![SiegeOrderRequest {
+                    unit_id: id,
+                    order: PlayerOrder::AttackMove {
+                        col: trace["target"]["col"].as_i64().unwrap(),
+                        row: trace["target"]["row"].as_i64().unwrap(),
+                    },
+                }],
+                deferred: true,
+            })
+            .unwrap();
+        let mut actions = session.control(&SiegeControl::ExecuteQueued).unwrap();
+        assert!(!session.battle_loop().st.unit(unit).c.acted);
+        for _ in 0..1000 {
+            if !session.battle_loop().manual_queue_active() {
+                break;
+            }
+            actions.extend(session.step(FRAME_MS).unwrap().actions);
+        }
+        assert!(session.battle_loop().st.unit(unit).c.acted);
+        assert_eq!(session.battle_loop().manual_refresh_count(), 1);
+        let steps: Vec<_> = actions
+            .into_iter()
+            .filter_map(|timed| match timed.action {
+                BattleAction::Move {
+                    unit: actor,
+                    to: (col, row),
+                    ..
+                } if actor == unit => Some(json!([timed.t0 as i64, col, row])),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(trace["safe"], true);
+        assert_eq!(
+            json!(steps),
+            trace["steps"],
+            "produkcyjny marsz z predykatem"
+        );
+        assert_eq!(session.clock().now(), f(&trace["doneAt"]));
+        assert!(session.skip().unwrap().finished);
+        let mismatches = diff(vector, &session.finish().unwrap());
+        assert!(mismatches.is_empty(), "{}: {mismatches:?}", vector["name"]);
+    }
+}

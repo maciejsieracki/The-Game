@@ -305,15 +305,20 @@ function runScenario(sc) {
   const { BattleScene } = load(SCENE);
   const attacker = A(sc.atk);
   const defender = D(sc.def);
+  const manualOrder = sc.manualSiegeOrder;
+  if (manualOrder) {
+    attacker[0].isArmyCommander = true;
+    attacker[0].nazwa = 'Wódz';
+  }
   const opts = {
     attacker: JSON.parse(JSON.stringify(attacker)),
     defender: JSON.parse(JSON.stringify(defender)),
     teren: sc.teren ?? 'Równina',
     worldTerrain: sc.world,
     data: { units, counters, terrainCombat },
-    deploy: false,
+    deploy: !!manualOrder,
     deployPlayerSide: 'atk',
-    manualControlAllowed: false,
+    manualControlAllowed: !!manualOrder,
     siege: { defCiv: sc.defCiv ?? 'rzym', builtBuildingIds: sc.built },
     attackerCivBonusy: [],
     defenderCivBonusy: [],
@@ -741,6 +746,42 @@ function runScenario(sc) {
   }
   if (sc.probe2) globalThis.__probe2Log = { moves, lunges, calls: probe2Calls };
   bs.play((r) => { res = r; });
+  let manualTrace = null;
+  let manualSubject = null;
+  if (manualOrder) {
+    bs._endDeployPhase();
+    if (!bs._manualMode || !bs._battleAwaitingOrders) throw new Error('dowódca nie otworzył trybu ręcznego');
+    manualSubject = bs.atk.find((unit) => unit.bu.id === manualOrder.unit);
+    if (!manualSubject) throw new Error('brak wykonawcy rozkazu ręcznego');
+    const shooter = bs.def.find((unit) => unit.onWallWalkway && unit.rangedBase);
+    if (!shooter) throw new Error('brak strzelca na murze');
+    const target = { col: shooter.q, row: shooter.r };
+    manualTrace = { unit: manualOrder.unit, target, start: [manualSubject.q, manualSubject.r], steps: [], doneAt: null };
+    const walk = bs._siegeWalkTo;
+    bs._siegeWalkTo = function (unit, goal, done, safe) {
+      if (unit === manualSubject && manualTrace.doneAt === null) manualTrace.safe = typeof safe === 'function';
+      return walk.call(this, unit, goal, done, safe);
+    };
+    const move = bs._doMove;
+    bs._doMove = function (unit, col, row, ...rest) {
+      const from = [unit.q, unit.r];
+      const result = move.call(this, unit, col, row, ...rest);
+      if (unit === manualSubject && manualTrace.doneAt === null && (unit.q !== from[0] || unit.r !== from[1])) {
+        manualTrace.steps.push([this.vNow, unit.q, unit.r]);
+      }
+      return result;
+    };
+    bs._makeOrderArrow = () => makeStub('orderArrow');
+    const refresh = bs._refreshQueuedOrderVisuals;
+    bs._refreshQueuedOrderVisuals = function (...args) {
+      if (manualTrace.doneAt === null && manualSubject.acted) manualTrace.doneAt = this.vNow;
+      return refresh.apply(this, args);
+    };
+    manualSubject.playerOrder = { type: 'attackMove', ...target };
+    bs._queuedOrderUnitIds.add(manualOrder.unit);
+    bs._executeQueuedOrders();
+    if (!manualTrace.safe || !bs.busy || manualSubject.acted) throw new Error('brak rzeczywistego marszu z predykatem');
+  }
   if (mode === 'skip') bs.skip();
   let t = 0;
   let frames = 0;
@@ -754,6 +795,11 @@ function runScenario(sc) {
   if (ffStep != null) BattleScene.BATTLE_FRAME_WALL_MS = ffStep;
   const stopRound = traced && process.env.WIRING_A_STOP_ROUND ? Number(process.env.WIRING_A_STOP_ROUND) : Infinity;
   while (!bs.finished && frames < MAX_FRAMES) {
+    if (manualSubject && manualTrace.doneAt !== null) {
+      if (!manualSubject.acted || bs.busy) throw new Error('niespójny stan po done rozkazu ręcznego');
+      manualSubject = null;
+      bs.skip();
+    }
     if (bs.roundNo > stopRound) { console.error(`STOP r${bs.roundNo}`); process.exit(0); }
     if (sc.speedAt != null && !speedAtDone && bs.roundNo >= sc.speedAt.round) {
       speedAtDone = true;
@@ -806,6 +852,7 @@ function runScenario(sc) {
     ...(changes.length ? { speedChanges: applied, speedChangesWanted: changes.length, frames } : {}),
     ...(events ? { events } : {}),
     ...(order ? { towerOrder: order } : {}),
+    ...(manualTrace ? { manualTrace } : {}),
     ...(orders ? { orders } : {}),
     ...(sc.doctrine ? { doctrine: sc.doctrine } : {}),
     seed: sc.seed,
@@ -2914,7 +2961,14 @@ if (process.env.WIRING_A_SIEGE_MANUAL_STEPS) {
 
 // PIN2-PROBE-Q1: kandydaci scenariuszy (diagnostyka, np. przy szukaniu wektorow zabijajacych mutanty): `WIRING_A_EXTRA`
 // = plik JSON z lista scenariuszy w formacie `SCENARIOS`, wynik do `WIRING_A_OUT` (NIE do katalogu wektorow).
-const extra0 = process.env.WIRING_A_EXTRA ? JSON.parse(readFileSync(process.env.WIRING_A_EXTRA, 'utf8')) : null;
+const manual422 = {
+  name: 'reczny_szturm_rozkaz_przed_tura', mode: 'realtime', seed: 11, battleIndex: 1,
+  teren: 'Rownina', world: { baza: 'Rownina', las: false, rzeka: false }, built: ['palisada'],
+  atk: [W, L], def: [L, L],
+  manualSiegeOrder: { unit: 'a0' },
+};
+const extra0 = process.env.WIRING_A_MANUAL_ORDER_422 ? [manual422]
+  : process.env.WIRING_A_EXTRA ? JSON.parse(readFileSync(process.env.WIRING_A_EXTRA, 'utf8')) : null;
 // FQ-SPEED-Q1 (pomiar, NIE wektory): `WIRING_A_SWEEP_FRAME=<ms>` liczy scenariusze (kandydatow `WIRING_A_EXTRA` albo
 // wbudowane `SCENARIOS`) przy jednej klatce pinu, wynik WYLACZNIE do `WIRING_A_OUT`. `ms >= 16`: `speedMul = ms / 16`
 // z `SPEED_STEPS` (`_setSpeedIdx`, model produkcyjny przycisku predkosci; wlasny krok bliźniaka `ffStepMs` pominiety);

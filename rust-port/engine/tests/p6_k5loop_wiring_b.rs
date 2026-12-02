@@ -978,6 +978,16 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
     );
 
     state.stores.generals.insert(ANCHOR);
+    let mut source = bridge_for(state.clone());
+    let saved = send(&mut source, EngineCommand::SaveGame)
+        .unwrap()
+        .response
+        .save_game
+        .unwrap();
+    let mut loaded = bridge_for(state_for(&scene));
+    let restored = send(&mut loaded, EngineCommand::LoadGame { save: saved }).unwrap();
+    assert_eq!(state_of(&restored).stores.generals, state.stores.generals);
+
     let mut live = bridge_for(state.clone());
     let started = send(&mut live, start()).unwrap();
     let payload = battle(&started);
