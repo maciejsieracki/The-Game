@@ -1,0 +1,60 @@
+{
+  "bundle": {
+    "version": "FALA949",
+    "sourceCommit": "a063997827f7bed2082529a408fa369f571c8442",
+    "sha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1"
+  },
+  "diagnosticBase": "f48da8df837d67563a14c32ac0c17ec5195d1baa",
+  "game": {
+    "seed": 949,
+    "player": "Romans",
+    "map": "Small / Continents",
+    "speed": "Standard",
+    "difficulty": "Normal",
+    "ai": "Standard",
+    "playerAutopilot": false,
+    "rivals": "six civs and six city-state rivals selected in UI",
+    "userSaveLoaded": false
+  },
+  "humanDecisions": [
+    {"turn": 1, "action": "Founded Rome via map UI"},
+    {"turn": 1, "action": "Set city-specific rations: Auto 6 to 5"},
+    {"turn": 1, "action": "Selected Palace in Rome; UI cost 64 Work"},
+    {"turn": 1, "action": "Left work split at 50% buildings / 50% empire pool"},
+    {"turn": 1, "action": "Selected Agriculture in research UI"},
+    {"turn": 6, "action": "Selected Woodworking in research UI"}
+  ],
+  "turns": [
+    {"turn":1,"population":1,"gold":0,"work":0,"science":0,"food":0,"clay":0,"foodRate":2,"ownerSamples":[1,1,1,1]},
+    {"turn":2,"population":1,"gold":3,"work":3,"science":5,"food":2,"clay":13,"foodRate":2,"ownerSamples":[1,1,1,1]},
+    {"turn":3,"population":1,"gold":6,"work":6,"science":10,"food":4,"clay":26,"foodRate":2,"ownerSamples":[1,1,1,1]},
+    {"turn":4,"population":1,"gold":9,"work":9,"science":15,"food":6,"foodRate":2,"clay":39,"clayGrossRate":14,"clayNetRate":13,"ownerSamples":[1,1,1,1],"palace":"11/64 Work","growthPercent":11.5,"growthBreakdown":{"rations":5.5,"smallCity":5,"happiness":2,"civilization":1,"difficulty":1,"citizenSupplies":-3}},
+    {"turn":5,"population":1,"gold":12,"work":12,"science":0,"food":8,"clay":52,"ownerSamples":[1,1,1,1],"techObservation":"Agriculture complete"},
+    {"turn":6,"population":1,"gold":15,"work":15,"science":5,"food":10,"clay":65,"ownerSamples":[1,1,1,1]},
+    {"turn":7,"population":1,"gold":18,"work":18,"science":10,"food":12,"clay":78,"ownerSamples":[1,1,1,1]},
+    {"turn":8,"population":1,"gold":21,"work":21,"science":15,"food":14,"clay":91,"ownerSamples":[1,1,1,1]},
+    {"turn":9,"population":2,"gold":24,"work":24,"science":0,"food":16,"foodRate":-2,"clay":104,"clayGrossRate":21,"clayNetRate":20,"ownerSamples":[2,2,2,2],"techObservation":"Woodworking complete; UI then showed Hunting research"},
+    {"turn":10,"population":2,"gold":28,"work":29,"science":9,"food":16,"foodRate":0,"clay":123,"clayGrossRate":21,"clayNetRate":19,"ownerSamples":[2,2,2,2]},
+    {"turn":11,"population":2,"gold":32,"work":34,"science":18,"food":16,"foodRate":0,"clay":142,"clayGrossRate":21,"clayNetRate":19,"ownerSamples":[2,2,2,2]},
+    {"turn":12,"population":2,"gold":36,"work":39,"science":7,"food":16,"foodRate":0,"clay":161,"clayGrossRate":21,"clayNetRate":19,"ownerSamples":[2,2,2,2]},
+    {"turn":13,"population":2,"gold":40,"work":44,"science":16,"food":16,"foodRate":0,"clay":180,"clayGrossRate":21,"clayNetRate":19,"ownerSamples":[3,3,3,3]},
+    {"turn":14,"population":3,"gold":44,"work":49,"science":5,"food":16,"foodRate":-3,"clay":199,"clayGrossRate":28,"clayNetRate":26,"ownerSamples":[3,3,3,3],"techObservation":"Animal Husbandry detail observed"},
+    {"turn":15,"population":3,"gold":50,"work":55,"science":16,"food":16,"foodRate":0,"clay":224,"clayGrossRate":28,"clayNetRate":25,"ownerSamples":[3,3,3,3],"palace":"63/64 Work"},
+    {"turn":16,"population":3,"gold":56,"goldNetRate":-6,"work":67,"science":27,"food":16,"foodRate":-8,"clay":249,"clayGrossRate":28,"clayNetRate":25,"ownerSamples":[4,4,4,4],"palaceComplete":true,"buildings":{"palac":1},"palaceMaintenanceGoldRate":4,"garrisonMaintenanceGoldRate":8,"unitMaintenanceGoldRate":8},
+    {"turn":17,"population":3,"gold":50,"goldNetRate":-6,"work":80,"science":38,"food":8,"foodRate":-8,"clay":274,"clayGrossRate":28,"clayNetRate":25,"woodNetRate":-6,"ownerSamples":[4,4,4,4]},
+    {"turn":18,"population":4,"gold":44,"goldNetRate":-5,"work":93,"science":49,"food":0,"foodRate":-8,"clay":299,"clayGrossRate":35,"clayNetRate":32,"woodNetRate":-6,"ownerSamples":[4,5,4,4]},
+    {"turn":19,"population":4,"gold":39,"goldNetRate":-5,"work":110,"science":64,"food":0,"foodRate":-6,"clay":330,"clayGrossRate":35,"clayNetRate":31,"woodNetRate":-6,"ownerSamples":[5,5,5,5],"armyFoodShortage":true,"armyShortagePenaltyPercent":25},
+    {"turn":20,"population":4,"gold":34,"goldNetRate":-5,"work":127,"science":79,"food":0,"foodRate":-6,"clay":361,"clayGrossRate":35,"clayNetRate":31,"woodNetRate":-6,"ownerSamples":[6,6,5,5],"research":"Garncarstwo 79/160 PN, +15 PN/t, plan 0/4"}
+  ],
+  "nearbyKapua": [
+    {"turn":4,"population":1},
+    {"turn":13,"population":2},
+    {"turn":20,"population":4}
+  ],
+  "limits": [
+    "Owner rows are aggregate and have no fixed city IDs; ownerSamples are not matched to Kapua.",
+    "No AI city growth percentage, per-city allocation, or technology completion turn is exposed by the UI hook.",
+    "AI upgrade spending ledger is unavailable; the only completed human build observed was Palace, cost 64 Work, upkeep 4 gold/t.",
+    "No irrigation was built."
+  ]
+}
