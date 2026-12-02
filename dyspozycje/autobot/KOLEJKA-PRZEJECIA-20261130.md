@@ -178,3 +178,7 @@ Cel AutoBot pozostaje aktywny. Audyt przyczyny przewagi AI pozostaje zablokowany
 ## Audyt AI — porównanie po zamianie właścicieli
 
 Operator zakończył oba przebiegi FALI 949 do t25. W control city0 gracza miało 1 mieszkańca, city12 AI 7. Po zamianie city0 AI miało 9, city12 gracza 1. Obie strony działały automatycznie, brak irygacji. Wynik nie przypisuje przyczyny. Raport i przebiegi 51b7c3419 na codex/ai-development-growth-irrigation-audit-q1 potwierdzone na GitHubie. Evaluator analizuje dowody i zakres następnej próby.
+
+## Zamknięcie części diagnostycznej audytu AI FALA 949
+
+11/11 w zakresie dowodów diagnostycznych bez publikacji gry. Final Control odtworzył wynik helperów f48da8df oraz analizę archiwów 51b7c341. W próbie do t25 większa populacja podążała za właścicielem AI, lecz obie strony miały autopilot. Test helperów rozróżnił wpływ racji i progi technologii/budżetu irygacji. Atrybucja pierwotnej sesji pozostaje BLOCK do uzyskania zapisu albo odtwarzalnego ziarna, wersji i ustawień. Raport 40-final-control.md w katalogu zadania.
