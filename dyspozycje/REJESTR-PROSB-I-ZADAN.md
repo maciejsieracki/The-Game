@@ -23,3 +23,7 @@ Cel AutoBot pozostaje aktywny. Audyt przyczyny przewagi AI pozostaje zablokowany
 ## Ręczna rozgrywka i pomiary AI — 11/11
 
 Final Control zamyka ręczną próbę wydanej FALI 949 do T20 oraz osobny pomiar diagnostyczny T2–T11. Dane i niezależna ocena na gałęzi audytu 4c65d22d. Rzym i Kapua po 4 na T20, cztery próbki właścicieli AI po 5–6. Diagnostyka potwierdziła 32 farmy po 20 Pracy i 2 tartaki po 25 oraz 98 badań po 20 Nauki. Bez irygacji. Przyczyna przewagi w pierwotnej partii i pełne koszty AI poza tymi zakupami pozostają nieustalone. Brak zmian w grze.
+
+## D-FOG-F — zamknięcie wąskiego pomiaru
+
+11/11 dla obserwacji Duży 240×168 do t5 (cztery zakończone tury, średnio 4,48 s). Final Control PASS WITH NOTES; potwierdzono ustawienie F i wysłanie klawisza. Bez bezpośredniego odczytu stanu mgły na Dużej i bez podstaw do wniosków o 100 turach lub wycieku pamięci. Raport i dowody zdalne w runie R-WEB-D-FOG-F-MEASUREMENT-SCRIPTS-Q1. Bez zmian gry.

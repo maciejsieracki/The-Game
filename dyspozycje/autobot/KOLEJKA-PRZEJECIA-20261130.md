@@ -203,3 +203,7 @@ Skrypty F są na main; pełny pomiar dużej mapy nadal otwarty. Raport odczytu w
 ## D-FOG-F — wąski pomiar na dużej mapie
 
 Na bazie a0639978 przebieg Duży 240×168 z opcją F miał DONE=ok, od t1 do t5 (cztery przejścia). Zapisano raw JSONL oraz raport. Nie mierzono 100 tur ani bezpośrednio stanu mgły po klawiszu w tej próbie. Następna niezależna ocena. Raport przekazania tematów wojska i zapisów: RAPORT-PRZEKAZANIE-WOJSKO-ZAPISY-20261202.md (d21f6a47).
+
+## D-FOG-F — zamknięcie wąskiego pomiaru
+
+11/11 dla obserwacji Duży 240×168 do t5 (cztery zakończone tury, średnio 4,48 s). Final Control PASS WITH NOTES; potwierdzono ustawienie F i wysłanie klawisza. Bez bezpośredniego odczytu stanu mgły na Dużej i bez podstaw do wniosków o 100 turach lub wycieku pamięci. Raport i dowody zdalne w runie R-WEB-D-FOG-F-MEASUREMENT-SCRIPTS-Q1. Bez zmian gry.
