@@ -33,3 +33,7 @@ Zamiast wydłużać te same przebiegi, przygotować fixture tylko-testowy, któr
 - Zweryfikowano SHA-256 wszystkich ośmiu głównych artefaktów crossover-long (control/swapped baseline, turns, growth-events, summary) i `comparison.json`; zgadzają się z sumami zadeklarowanymi w README. Sumy: control baseline `ab4b3642…ca6307c8`, turns `42ae1c9b…a861c409b`, events `6ea6b157…3babf10d`; swapped baseline `76fac0a6…1234676`, turns `3e72c90d…773a05b5`, events `5b45b232…bae57fbf`; comparison `0b9d82ca…3c4099e`.
 - Kontrole wykonane: odczyt/przegląd archiwów, SHA-256, odtworzenie ścieżek populacji i wyszukiwanie irygacji/zdarzeń badań w skompresowanych JSONL.
 - Testy gry/buildu: nie uruchamiano (brak zmian, audyt artefaktów). Brak push. Raport zapisano poza katalogiem danych read-only.
+
+## Późniejszy, ograniczony pomiar helperów
+
+Dodano odrębny deterministyczny test-only fixture po weryfikacji crossoveru: `30-controlled-measurement.md`. Wykorzystuje produkcyjne helpery wzrostu racji i pickera ulepszeń, bez zmian produktu, grantów ani zmian poprzednich wyników. Potwierdza tech gate przed/po `Gospodarka wodna` przy tej samej puli i 33% budżecie oraz osobno kontroluje nieosiągalny koszt przy mniejszej puli. Zakres pozostaje wąski — nie jest to pełna tura ani reprodukcja oryginalnego zapisu; **BLOCK** dla pierwotnej atrybucji utrzymuje się.

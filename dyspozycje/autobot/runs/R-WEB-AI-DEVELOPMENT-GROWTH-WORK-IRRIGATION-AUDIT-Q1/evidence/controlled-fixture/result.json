@@ -1,0 +1,89 @@
+{
+  "source": {
+    "graDir": "/dev/shm/growth-audit-test/gra",
+    "productionHelpers": [
+      "population-growth-v85.ts",
+      "auto-improvements.ts",
+      "improvement-tech.ts"
+    ],
+    "fixtureSeed": 42,
+    "noMidRunGrant": true,
+    "helperModulesReadOnly": true,
+    "thisMeasurementModifiedProductionFiles": false
+  },
+  "rationGrowthPolicy": {
+    "note": "same pop=5 and bonuses=0; computes ration cost/growth independently of map and work spending",
+    "ration4": {
+      "rationLevel": 4,
+      "rationFoodCostPerTurn": 40,
+      "growthBreakdown": {
+        "total": 5.5,
+        "racje": 4.5,
+        "maleMiasto": 1,
+        "spichlerz": 0,
+        "zdrowie": 0,
+        "szczescie": 0,
+        "cywilizacja": 0,
+        "trudnoscGracza": 0,
+        "zaopatrzenie": 0
+      },
+      "nextPopulation": 5,
+      "nextFraction": 0.275
+    },
+    "ration6": {
+      "rationLevel": 6,
+      "rationFoodCostPerTurn": 60,
+      "growthBreakdown": {
+        "total": 8,
+        "racje": 7,
+        "maleMiasto": 1,
+        "spichlerz": 0,
+        "zdrowie": 0,
+        "szczescie": 0,
+        "cywilizacja": 0,
+        "trudnoscGracza": 0,
+        "zaopatrzenie": 0
+      },
+      "nextPopulation": 5,
+      "nextFraction": 0.4
+    },
+    "decision": "PASS"
+  },
+  "irrigationSpendingBoundary": {
+    "note": "same pre-existing farm, river, city, pool and budget; only Gospodarka wodna unlock differs",
+    "irrigationCostAtOwnerEra2": 60,
+    "beforeTech": {
+      "unlocked": false,
+      "pool": 200,
+      "budgetPercent": 33,
+      "budgetCap": 66,
+      "picks": [],
+      "irrigationPicks": 0
+    },
+    "afterTech": {
+      "unlocked": true,
+      "pool": 200,
+      "budgetPercent": 33,
+      "budgetCap": 66,
+      "picks": [
+        {
+          "key": "irygacja",
+          "cost": 60,
+          "q": 13,
+          "r": 12
+        }
+      ],
+      "irrigationPicks": 1
+    },
+    "afterTechInsufficientBudget": {
+      "unlocked": true,
+      "pool": 150,
+      "budgetPercent": 33,
+      "budgetCap": 49.5,
+      "picks": [],
+      "irrigationPicks": 0
+    },
+    "budgetComparable": true,
+    "decision": "PASS"
+  }
+}
