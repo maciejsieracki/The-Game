@@ -1,0 +1,88 @@
+{
+  "pins": {
+    "web": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+    "rust": "dc287e5411a1547a474e63bb9e00416fd304275d"
+  },
+  "catalogs": [
+    {
+      "file": "units.json",
+      "webBytes": 259129,
+      "webSha256": "7b509817d1c613a526ea0e8066a62f340f46a29fedd6f79f0c647195727bc6d7",
+      "rustBytes": 259168,
+      "rustSha256": "59c325be324ede5232cee79df397399cd3d3fe8cd5f60cdfb8479b31e3ceb650",
+      "byteIdentical": false
+    },
+    {
+      "file": "buildings.json",
+      "webBytes": 130443,
+      "webSha256": "755e45846c4e74db2f93545a926b9714547f6c115bc41580f1d88800e76beb89",
+      "rustBytes": 128553,
+      "rustSha256": "e390417e1801ce9808c19f2dae14df7f146ec1a88c972f4d734af2bf265910d8",
+      "byteIdentical": false
+    },
+    {
+      "file": "econ-params.json",
+      "webBytes": 49403,
+      "webSha256": "2cc4f89c7c34114782b41c497940b81c6c0a5e434f00143f8be5c1a068c7bd6e",
+      "rustBytes": 49544,
+      "rustSha256": "09ba95c1492a0c7e4ebf18716c12ee7cc08c31236ed2b48f0ca54e8c3c115944",
+      "byteIdentical": false
+    },
+    {
+      "file": "civ-matrix.json",
+      "webBytes": 70801,
+      "webSha256": "fec373e79d1c388e17c8bbdc268ab94e42ef5ea9d821827dc72c90d319a36ee4",
+      "rustBytes": 70801,
+      "rustSha256": "fec373e79d1c388e17c8bbdc268ab94e42ef5ea9d821827dc72c90d319a36ee4",
+      "byteIdentical": true
+    },
+    {
+      "file": "wonders.json",
+      "webBytes": 51703,
+      "webSha256": "97921a1150d8461d0f08819e6bf48af135e50ba06ade7db97f11fb2e706060f8",
+      "rustBytes": 51703,
+      "rustSha256": "97921a1150d8461d0f08819e6bf48af135e50ba06ade7db97f11fb2e706060f8",
+      "byteIdentical": true
+    },
+    {
+      "file": "society-params.json",
+      "webBytes": 40937,
+      "webSha256": "34968dcc3b7295785b034fc5d8c8941954d77526c1fd7328f1ab69163f81a109",
+      "rustBytes": 40937,
+      "rustSha256": "34968dcc3b7295785b034fc5d8c8941954d77526c1fd7328f1ab69163f81a109",
+      "byteIdentical": true
+    },
+    {
+      "file": "terrain-improvements.json",
+      "webBytes": 48204,
+      "webSha256": "4146751698371020b38039df974ef665200d1c71c69f27626901b9c31c523b4f",
+      "rustBytes": 47162,
+      "rustSha256": "75026d1909fe65c74cb90bf64a6d7cfc7b2d8ef6b65732de63bec8edd7bf6950",
+      "byteIdentical": false
+    }
+  ],
+  "provenance": {
+    "webStandaloneFile": "gra/data/terrain-improvements.json",
+    "webImporter": "gra/src/game/terrain-improvements.ts",
+    "webImporterIsSeparateFromGameDataLoader": true,
+    "rustStaticFile": "rust-port/engine/data/terrain-improvements.json",
+    "rustInclude": "rust-port/engine/src/data/terrain_map.rs",
+    "rustLoaderField": "rust-port/engine/src/data/loader.rs",
+    "rustHasImprovementCatalogParser": true,
+    "rustCatalogUsedByEngineFunctions": true
+  },
+  "semanticExample": {
+    "key": "lodzie_rybackie.bonus",
+    "web": {
+      "zywnosc": 6,
+      "praca": 6,
+      "handel": 6
+    },
+    "rust": {
+      "zywnosc": 2,
+      "praca": 3,
+      "handel": 3
+    },
+    "equal": false
+  }
+}

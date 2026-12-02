@@ -1,0 +1,3 @@
+clean_exit=0
+mutant_exit=1
+parity_exit=0
