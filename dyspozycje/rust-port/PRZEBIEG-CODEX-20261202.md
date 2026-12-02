@@ -47,3 +47,7 @@ Z odczytu 2026-11-27 wynika kolejność dalszych tematów 3D po #422: #418 → #
 - Zdalne FC pipeline W8 r3 `95bbf99d7`, r4 `0b5fc5fb9`, r5 `74c8456ff`, POP `d11c995e6`, STORES `9164ab7d7` i R7K7 `fb7ac73d1` są przodkami `parity-v2` `ab7071b61`.
 - Rozbieżny ref #106 `240dd99f5` jest wcześniejszym wariantem z zaległymi decyzjami. Zrealizowane wpięcie udokumentowano i włączono przez `e5e1979f3` → `2e64878b0`. Na bieżącej bazie `PlayableGame` wywołuje `apply_dipl_deltas_to_state`. Rejestr wskazuje 220 wektorów D3 i pełną bramkę integracji. Brak testu kolejności faz całej tury pozostaje odrębnym długiem.
 - Rozbieżny ref zwarcia `265ee6e09` ma równoważne dla `combat.rs` i testów tematu drzewo w zintegrowanym `5e8b116e8`. W obszarze rozmieszczania wywołań nadal otwarte jest użycie `resolve_ranged_phase` przez właściwy produkcyjny resolver.
+
+## Pełna bramka silnika w rundzie 4
+
+Na lokalnym `3a8451ff11b595f439ecc0741e1f6ab9a9724ee8`, równoważnym zdalnemu `c0af50d35df96a1d7eb50ceacb3258c1a2735b72` dla drzewa engine `10be131e015213a8ad131983015aec0613f91ff1`, testy celowane, fmt, Clippy i pełne `cargo +1.97.0 test --offline --all-targets --no-fail-fast` miały EXIT 0. Pełny przebieg: 563 zestawy, 4436 zaliczonych, 0 błędów, 1 istniejący ignored. Początkowe wolne miejsce 8 822 370 304 B. Niezależnie sprawdzony SHA-256 wycinka kończącego się na markerze pełnego testu: `c9928c87cdd6321fb132a0e1ae8d86f9c4240b2bd1c706081e1c74fbf8a056da`. Mutacje Operatora nadal w toku. Kolejne role i integracja otwarte.
