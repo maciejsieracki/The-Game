@@ -5,6 +5,26 @@
 **Pełny plan:** `dyspozycje/rust-port/PLAN-PORT-RUST-TAURI-20261020.md`
 **Ledger rund:** `dyspozycje/rust-port/LEDGER.md`
 
+## Aktywna kolejka Rust — 2 grudnia 2026
+
+**Decyzja właściciela:** prowadzić AutoBot w pętli i realizować w pierwszej kolejności kwalifikujące się zadania 3D portu Rust. Po zakończeniu etapu zweryfikować raport, SHA i wynik bramek, a następnie od razu przejść do następnego odblokowanego etapu. Jeden aktywny temat 3D naraz. Temat z udokumentowaną blokadą wraca do wykonania po jej usunięciu. Rozpoczęte próby bezpieczeństwa zmian i weryfikacje mogą zakończyć bieżący etap.
+
+| Lp. | Zadanie | Ostatni potwierdzony stan i warunek dalszej pracy |
+|---:|---|---|
+| 1 | #417A r2 — tryb ręczny | Zintegrowane w `ab7071b61`. |
+| 2 | #417A r3 — kolejka i szturm | Zintegrowane po rundzie 4 w `c77fe18d`. |
+| 3 | #422 / #417B — produkcyjny ręczny szturm | Priorytet 3D. Obrona r2 zapisana w `4ff3355b67`. Zweryfikować korekty w niezależnej kontroli. Otwarte wykonanie w natywnym oknie Tauri. |
+| 4 | DYSTANS-PĘTLA | Zakres pierwotny zintegrowany w `a4087f332`. Odrębny krok to podłączenie resolvera do produkcyjnej walki. |
+| 5 | W6 — hamulec wojny | Zintegrowane w `351a378df`. |
+| 6 | W7 — zmęczenie i pokój AI–AI | Korekta zmęczenia zintegrowana w `98136c80`. Otwarte są weryfikacja korekty zaokrąglenia, obustronna wycena i wpięcie do tury AI. |
+| 7 | W8 — pętla tury | Wojna i oblężenia są wpięte. Ekonomia #304 zależy od danych z #310. |
+| 8 | Długi integracyjne | Rozpoznania #418, #419 i #423 zamknięte. W kolejce 3D pozostają #420 (oś czasu pocisku), #424 (rzeczywiste pudło i trafienie) i #421 (porządek rejestru po zadaniach wykonawczych). W9 obejmuje przejęcie miasta bez obrońców. Pozostają także konflikt zegara morale i wymiana jednostek w turze AI. |
+| 9 | REPIN ekonomii Rust | Zmierzono rozbieżności w korupcji, rybołówstwie, brązie i handlu. Otwarta wspólna aktualizacja i ponowne przeliczenie testów. |
+| 10 | P7 / #410 — integracja Rust z Tauri | Most potwierdzony w #422. Otwarte są docelowe zależności Tauri i wykonanie scenariusza w natywnym oknie. |
+| 11 | P8–P11 — dalsze fazy | P8 po P6 i P7, następnie P9 i P10. Pakowanie i wydanie P11 po osobnej zgodzie właściciela. |
+
+Kolejność gotowych kroków 3D wynika z `KOLEJKA-RUST.md`, aktualnych raportów i zależności. Bieżące ustalenia i wyniki zapisuję w `PRZEBIEG-CODEX-20261202.md` i kolejnych zapisach przebiegu. Przed podjęciem tematu sprawdzić, czy inny wykonawca już go prowadzi. Po zakończeniu kolejki wygasić wznowienia AutoBot.
+
 ## GOAL
 
 Ukończyć funkcjonalny i wizualny port gry webowej `maciejsieracki/The-Game` (`gra/**`) do aplikacji Rust/Tauri, zachowując zachowanie 1:1 (UI, dane, reguły gameplayu, komunikaty). Wydajność jest ostatnią bramą (P10), nie substytutem parytetu (P8). Packaging/dostarczenie (P11) dopiero po osobnej, jawnej zgodzie właściciela.
