@@ -20,10 +20,10 @@ jobs:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_TARGET_DIR: ${{ runner.temp }}/z1-target
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
@@ -35,12 +35,21 @@ jobs:
       - name: Record pinned candidate and tools
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          "CARGO_TARGET_DIR=$(Join-Path $env:RUNNER_TEMP 'z1-target')" |
+            Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
           $output = Join-Path $env:RUNNER_TEMP 'z1-evidence'
           New-Item -ItemType Directory -Force $output | Out-Null
           "head=$(git rev-parse HEAD)" | Set-Content "$output/provenance.txt"
-          "parent=$(git rev-parse HEAD^)" | Add-Content "$output/provenance.txt"
-          "src-tauri=$(git rev-parse HEAD:src-tauri)" | Add-Content "$output/provenance.txt"
-          "engine=$(git rev-parse HEAD:rust-port/engine)" | Add-Content "$output/provenance.txt"
+          "parent=$(git rev-parse 'HEAD^')" | Add-Content "$output/provenance.txt"
+          $tauri = git rev-parse HEAD:src-tauri
+          $engine = git rev-parse HEAD:rust-port/engine
+          "src-tauri=$tauri" | Add-Content "$output/provenance.txt"
+          "engine=$engine" | Add-Content "$output/provenance.txt"
+          if ($tauri -ne 'a87e5a663ae7ff91c8fc85d8030dd4a6bf4b50d6' -or
+              $engine -ne 'f6b160c45314b8e612959ad2deff597e0529570c') {
+            throw 'Test branch drifted from the pinned #422 source trees'
+          }
           rustc --version | Add-Content "$output/provenance.txt"
           cargo --version | Add-Content "$output/provenance.txt"
           node --version | Add-Content "$output/provenance.txt"
