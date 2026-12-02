@@ -1,0 +1,390 @@
+{
+  "control": {
+    "summary": {
+      "seed": 4242,
+      "startTurn": 1,
+      "endTurn": 25,
+      "stop": null,
+      "counters": {
+        "gateActiveTurns": 1,
+        "bypassApplied": 1,
+        "stuckQueueHeals": 0,
+        "battlesAuto": 0,
+        "diploAudienceClosed": 0,
+        "armyMergeClosed": 2,
+        "techNoticeClosed": 0,
+        "aiOffersRejected": 1,
+        "aiOffersRejectAttempts": 1,
+        "forcedPeaceAccepted": 0
+      },
+      "wallSec": 101,
+      "resumed": false,
+      "rebalance": null,
+      "unitCostPace": "normalny",
+      "crossoverFixture": {
+        "swap": false,
+        "civ": "rzymianie",
+        "aiOwner": 10,
+        "cityIds": [
+          "city0",
+          "city12"
+        ],
+        "ownersAfter": [
+          {
+            "cityId": "city0",
+            "owner": 0
+          },
+          {
+            "cityId": "city12",
+            "owner": 10
+          }
+        ],
+        "civsAfter": [
+          {
+            "owner": 0,
+            "civ": "rzymianie"
+          },
+          {
+            "owner": 10,
+            "civ": "rzymianie"
+          }
+        ]
+      },
+      "playerAiAutopilot": true
+    },
+    "selectedTurns": {
+      "2": {
+        "selectedCities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "5": {
+        "selectedCities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "10": {
+        "selectedCities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 2,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "15": {
+        "selectedCities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 4,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": [
+              "farma"
+            ]
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "20": {
+        "selectedCities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 6,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": [
+              "farma"
+            ]
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "25": {
+        "selectedCities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 7,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": [
+              "farma"
+            ]
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      }
+    }
+  },
+  "swapped": {
+    "summary": {
+      "seed": 4242,
+      "startTurn": 1,
+      "endTurn": 25,
+      "stop": null,
+      "counters": {
+        "gateActiveTurns": 1,
+        "bypassApplied": 1,
+        "stuckQueueHeals": 0,
+        "battlesAuto": 0,
+        "diploAudienceClosed": 0,
+        "armyMergeClosed": 1,
+        "techNoticeClosed": 0,
+        "aiOffersRejected": 13,
+        "aiOffersRejectAttempts": 13,
+        "forcedPeaceAccepted": 0
+      },
+      "wallSec": 110,
+      "resumed": false,
+      "rebalance": null,
+      "unitCostPace": "normalny",
+      "crossoverFixture": {
+        "swap": true,
+        "civ": "rzymianie",
+        "aiOwner": 10,
+        "cityIds": [
+          "city0",
+          "city12"
+        ],
+        "ownersAfter": [
+          {
+            "cityId": "city0",
+            "owner": 10
+          },
+          {
+            "cityId": "city12",
+            "owner": 0
+          }
+        ],
+        "civsAfter": [
+          {
+            "owner": 0,
+            "civ": "rzymianie"
+          },
+          {
+            "owner": 10,
+            "civ": "rzymianie"
+          }
+        ]
+      },
+      "playerAiAutopilot": true
+    },
+    "selectedTurns": {
+      "2": {
+        "selectedCities": {
+          "city0": {
+            "owner": 10,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "5": {
+        "selectedCities": {
+          "city0": {
+            "owner": 10,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "10": {
+        "selectedCities": {
+          "city0": {
+            "owner": 10,
+            "population": 3,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "15": {
+        "selectedCities": {
+          "city0": {
+            "owner": 10,
+            "population": 5,
+            "buildings": [
+              "palac",
+              "stolarnia"
+            ],
+            "improvementsInNeighborhood": [
+              "farma"
+            ]
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "20": {
+        "selectedCities": {
+          "city0": {
+            "owner": 10,
+            "population": 7,
+            "buildings": [
+              "palac",
+              "stolarnia",
+              "studnia"
+            ],
+            "improvementsInNeighborhood": [
+              "farma"
+            ]
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      },
+      "25": {
+        "selectedCities": {
+          "city0": {
+            "owner": 10,
+            "population": 9,
+            "buildings": [
+              "garncarnia",
+              "kamieniarski",
+              "palac",
+              "spichlerz",
+              "stolarnia",
+              "studnia"
+            ],
+            "improvementsInNeighborhood": [
+              "farma"
+            ]
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "buildings": [
+              "palac"
+            ],
+            "improvementsInNeighborhood": []
+          }
+        },
+        "irrigation": [],
+        "playerAutopilot": true,
+        "growthPace": "wysoki"
+      }
+    }
+  }
+}

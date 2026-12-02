@@ -1,0 +1,583 @@
+{
+  "seed": 4242,
+  "turns": [
+    2,
+    5
+  ],
+  "setup": {
+    "control": {
+      "swap": false,
+      "civ": "rzymianie",
+      "aiOwner": 10,
+      "cityIds": [
+        "city0",
+        "city12"
+      ],
+      "ownersAfter": [
+        {
+          "cityId": "city0",
+          "owner": 0
+        },
+        {
+          "cityId": "city12",
+          "owner": 10
+        }
+      ],
+      "civsAfter": [
+        {
+          "owner": 0,
+          "civ": "rzymianie"
+        },
+        {
+          "owner": 10,
+          "civ": "rzymianie"
+        }
+      ]
+    },
+    "swapped": {
+      "swap": true,
+      "civ": "rzymianie",
+      "aiOwner": 10,
+      "cityIds": [
+        "city0",
+        "city12"
+      ],
+      "ownersAfter": [
+        {
+          "cityId": "city0",
+          "owner": 10
+        },
+        {
+          "cityId": "city12",
+          "owner": 0
+        }
+      ],
+      "civsAfter": [
+        {
+          "owner": 0,
+          "civ": "rzymianie"
+        },
+        {
+          "owner": 10,
+          "civ": "rzymianie"
+        }
+      ]
+    },
+    "samePopulationPace": true,
+    "baselineAllCityStatesEqualExceptOwner": true,
+    "baselineAllOwnerRowsEqual": true,
+    "selectedCityNeighborhoodsEqual": true,
+    "cityCount": [
+      42,
+      42
+    ],
+    "baselineIrrigation": [
+      0,
+      0
+    ]
+  },
+  "rows": [
+    {
+      "turn": 2,
+      "control": {
+        "cities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 7,
+            "workRate": 7,
+            "lastWork": 7,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 5,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 3.3000000000000003,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 56,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      },
+      "swapped": {
+        "cities": {
+          "city0": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 6,
+            "workRate": 6,
+            "lastWork": 6,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 5,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 3.3000000000000003,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 6,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      }
+    },
+    {
+      "turn": 3,
+      "control": {
+        "cities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 14,
+            "workRate": 7,
+            "lastWork": 14,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 10,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 6.6000000000000005,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 62,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      },
+      "swapped": {
+        "cities": {
+          "city0": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 11,
+            "workRate": 5,
+            "lastWork": 11,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 9.5,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 6.6000000000000005,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 12,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 3
+      }
+    },
+    {
+      "turn": 4,
+      "control": {
+        "cities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 21,
+            "workRate": 3,
+            "lastWork": 21,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 15,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 9.9,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 68,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      },
+      "swapped": {
+        "cities": {
+          "city0": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 16,
+            "workRate": 2,
+            "lastWork": 16,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 14,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 9.9,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 18,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      }
+    },
+    {
+      "turn": 5,
+      "control": {
+        "cities": {
+          "city0": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 24,
+            "workRate": 3,
+            "lastWork": 24,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 20,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 13.200000000000001,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 124,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      },
+      "swapped": {
+        "cities": {
+          "city0": {
+            "owner": 10,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          },
+          "city12": {
+            "owner": 0,
+            "population": 1,
+            "foodBuffer": 0,
+            "buildings": []
+          }
+        },
+        "owners": {
+          "0": {
+            "workPool": 18,
+            "workRate": 2,
+            "lastWork": 18,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 18.5,
+            "researchTarget": "Jeździectwo",
+            "completedTechCount": 12
+          },
+          "10": {
+            "workPool": 13.200000000000001,
+            "workRate": 0,
+            "lastWork": 0,
+            "workUpkeep": 0,
+            "autoImprovementCost": 0,
+            "wonderCost": 0,
+            "sciencePool": 74,
+            "researchTarget": "Wojskowość",
+            "completedTechCount": 12
+          }
+        },
+        "irrigationCount": 0,
+        "gateBlocked": false,
+        "bypass": {
+          "gold": 0,
+          "food": 0,
+          "applied": false
+        },
+        "offersRejected": 0
+      }
+    }
+  ],
+  "totals": {
+    "control": {
+      "seed": 4242,
+      "startTurn": 1,
+      "endTurn": 5,
+      "stop": null,
+      "counters": {
+        "gateActiveTurns": 0,
+        "bypassApplied": 0,
+        "stuckQueueHeals": 0,
+        "battlesAuto": 0,
+        "diploAudienceClosed": 0,
+        "armyMergeClosed": 0,
+        "techNoticeClosed": 0,
+        "aiOffersRejected": 0,
+        "aiOffersRejectAttempts": 0,
+        "forcedPeaceAccepted": 0
+      },
+      "wallSec": 15,
+      "resumed": false,
+      "rebalance": null,
+      "unitCostPace": "normalny",
+      "crossoverFixture": {
+        "swap": false,
+        "civ": "rzymianie",
+        "aiOwner": 10,
+        "cityIds": [
+          "city0",
+          "city12"
+        ],
+        "ownersAfter": [
+          {
+            "cityId": "city0",
+            "owner": 0
+          },
+          {
+            "cityId": "city12",
+            "owner": 10
+          }
+        ],
+        "civsAfter": [
+          {
+            "owner": 0,
+            "civ": "rzymianie"
+          },
+          {
+            "owner": 10,
+            "civ": "rzymianie"
+          }
+        ]
+      },
+      "playerAiAutopilot": true
+    },
+    "swapped": {
+      "seed": 4242,
+      "startTurn": 1,
+      "endTurn": 5,
+      "stop": null,
+      "counters": {
+        "gateActiveTurns": 0,
+        "bypassApplied": 0,
+        "stuckQueueHeals": 0,
+        "battlesAuto": 0,
+        "diploAudienceClosed": 0,
+        "armyMergeClosed": 0,
+        "techNoticeClosed": 0,
+        "aiOffersRejected": 3,
+        "aiOffersRejectAttempts": 3,
+        "forcedPeaceAccepted": 0
+      },
+      "wallSec": 16,
+      "resumed": false,
+      "rebalance": null,
+      "unitCostPace": "normalny",
+      "crossoverFixture": {
+        "swap": true,
+        "civ": "rzymianie",
+        "aiOwner": 10,
+        "cityIds": [
+          "city0",
+          "city12"
+        ],
+        "ownersAfter": [
+          {
+            "cityId": "city0",
+            "owner": 10
+          },
+          {
+            "cityId": "city12",
+            "owner": 0
+          }
+        ],
+        "civsAfter": [
+          {
+            "owner": 0,
+            "civ": "rzymianie"
+          },
+          {
+            "owner": 10,
+            "civ": "rzymianie"
+          }
+        ]
+      },
+      "playerAiAutopilot": true
+    }
+  }
+}

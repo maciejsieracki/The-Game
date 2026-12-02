@@ -1,0 +1,52 @@
+{
+  "seed": 4242,
+  "startTurn": 1,
+  "endTurn": 5,
+  "stop": null,
+  "counters": {
+    "gateActiveTurns": 0,
+    "bypassApplied": 0,
+    "stuckQueueHeals": 0,
+    "battlesAuto": 0,
+    "diploAudienceClosed": 0,
+    "armyMergeClosed": 0,
+    "techNoticeClosed": 0,
+    "aiOffersRejected": 0,
+    "aiOffersRejectAttempts": 0,
+    "forcedPeaceAccepted": 0
+  },
+  "wallSec": 15,
+  "resumed": false,
+  "rebalance": null,
+  "unitCostPace": "normalny",
+  "crossoverFixture": {
+    "swap": false,
+    "civ": "rzymianie",
+    "aiOwner": 10,
+    "cityIds": [
+      "city0",
+      "city12"
+    ],
+    "ownersAfter": [
+      {
+        "cityId": "city0",
+        "owner": 0
+      },
+      {
+        "cityId": "city12",
+        "owner": 10
+      }
+    ],
+    "civsAfter": [
+      {
+        "owner": 0,
+        "civ": "rzymianie"
+      },
+      {
+        "owner": 10,
+        "civ": "rzymianie"
+      }
+    ]
+  },
+  "playerAiAutopilot": true
+}

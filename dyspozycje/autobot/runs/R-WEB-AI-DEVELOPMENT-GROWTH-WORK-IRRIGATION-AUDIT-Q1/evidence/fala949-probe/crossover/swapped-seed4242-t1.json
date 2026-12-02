@@ -1,0 +1,6993 @@
+{
+  "turn": 1,
+  "growthPace": "wysoki",
+  "playerAutopilot": true,
+  "owners": [
+    {
+      "owner": 0,
+      "role": "player",
+      "civ": "rzymianie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 7,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 1,
+      "role": "major-ai",
+      "civ": "fenicjanie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 2,
+      "role": "defensive-copy",
+      "civ": "fenicjanie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 3,
+      "role": "defensive-copy",
+      "civ": "fenicjanie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 4,
+      "role": "major-ai",
+      "civ": "egipt",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 5,
+      "role": "defensive-copy",
+      "civ": "egipt",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 6,
+      "role": "defensive-copy",
+      "civ": "egipt",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 7,
+      "role": "major-ai",
+      "civ": "hetyci",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 8,
+      "role": "defensive-copy",
+      "civ": "hetyci",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 9,
+      "role": "defensive-copy",
+      "civ": "hetyci",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 10,
+      "role": "major-ai",
+      "civ": "rzymianie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 11,
+      "role": "defensive-copy",
+      "civ": "germanie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 12,
+      "role": "defensive-copy",
+      "civ": "germanie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 13,
+      "role": "major-ai",
+      "civ": "harappa",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 14,
+      "role": "defensive-copy",
+      "civ": "harappa",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 15,
+      "role": "defensive-copy",
+      "civ": "harappa",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 16,
+      "role": "major-ai",
+      "civ": "chinczycy",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 17,
+      "role": "defensive-copy",
+      "civ": "chinczycy",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 18,
+      "role": "defensive-copy",
+      "civ": "chinczycy",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 19,
+      "role": "major-ai",
+      "civ": "asyria",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 20,
+      "role": "defensive-copy",
+      "civ": "asyria",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 21,
+      "role": "defensive-copy",
+      "civ": "asyria",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 22,
+      "role": "major-ai",
+      "civ": "babilonia",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 23,
+      "role": "defensive-copy",
+      "civ": "babilonia",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 24,
+      "role": "defensive-copy",
+      "civ": "babilonia",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 25,
+      "role": "major-ai",
+      "civ": "celtowie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 26,
+      "role": "defensive-copy",
+      "civ": "celtowie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 27,
+      "role": "defensive-copy",
+      "civ": "celtowie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 28,
+      "role": "major-ai",
+      "civ": "zulusi",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 29,
+      "role": "defensive-copy",
+      "civ": "zulusi",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 30,
+      "role": "defensive-copy",
+      "civ": "zulusi",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 31,
+      "role": "major-ai",
+      "civ": "sumer",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 32,
+      "role": "defensive-copy",
+      "civ": "sumer",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 33,
+      "role": "defensive-copy",
+      "civ": "sumer",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 34,
+      "role": "major-ai",
+      "civ": "grecy",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 35,
+      "role": "defensive-copy",
+      "civ": "grecy",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 36,
+      "role": "defensive-copy",
+      "civ": "grecy",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 37,
+      "role": "major-ai",
+      "civ": "inkowie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 38,
+      "role": "defensive-copy",
+      "civ": "inkowie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 39,
+      "role": "defensive-copy",
+      "civ": "inkowie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 40,
+      "role": "defensive-copy",
+      "civ": "rzymianie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    },
+    {
+      "owner": 41,
+      "role": "defensive-copy",
+      "civ": "rzymianie",
+      "difficulty": "normal",
+      "era": 2,
+      "work": {
+        "pool": 0,
+        "lastPraca": 0,
+        "rate": 0,
+        "upkeep": 0,
+        "autoImprovementCost": 0,
+        "wonderCost": 0
+      },
+      "science": {
+        "pool": 0,
+        "target": null,
+        "completed": [
+          "Brązownictwo",
+          "Garncarstwo",
+          "Gospodarka wodna",
+          "Koło",
+          "Mistycyzm",
+          "Murarstwo",
+          "Obróbka drewna",
+          "Oswojenie zwierząt",
+          "Rolnictwo",
+          "Wymiana",
+          "Łowiectwo",
+          "Łucznictwo"
+        ]
+      }
+    }
+  ],
+  "cities": [
+    {
+      "cityId": "city12",
+      "owner": 0,
+      "q": 132,
+      "r": 35,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 131,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 131,
+          "r": 36,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 132,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 132,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 132,
+          "r": 36,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 133,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 133,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city3",
+      "owner": 1,
+      "q": 95,
+      "r": 65,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 94,
+          "r": 65,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 94,
+          "r": 66,
+          "terrain": "rownina",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 95,
+          "r": 64,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 95,
+          "r": 65,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 95,
+          "r": 66,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 96,
+          "r": 64,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 96,
+          "r": 65,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city4",
+      "owner": 2,
+      "q": 90,
+      "r": 65,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 89,
+          "r": 65,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 66,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 64,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 65,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 66,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 91,
+          "r": 64,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 91,
+          "r": 65,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city5",
+      "owner": 3,
+      "q": 90,
+      "r": 70,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 89,
+          "r": 70,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 71,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 69,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 70,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 71,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 91,
+          "r": 69,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 91,
+          "r": 70,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city6",
+      "owner": 4,
+      "q": 71,
+      "r": 45,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 70,
+          "r": 45,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 46,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 44,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 45,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 46,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 72,
+          "r": 44,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 72,
+          "r": 45,
+          "terrain": "gory",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city7",
+      "owner": 5,
+      "q": 66,
+      "r": 46,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 65,
+          "r": 46,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 65,
+          "r": 47,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 45,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              4,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 46,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 47,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 45,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 46,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city8",
+      "owner": 6,
+      "q": 70,
+      "r": 41,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 69,
+          "r": 41,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              4,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 69,
+          "r": 42,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 40,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 41,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 42,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 40,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 41,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city9",
+      "owner": 7,
+      "q": 88,
+      "r": 55,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 87,
+          "r": 55,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 87,
+          "r": 56,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 54,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 55,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 56,
+          "terrain": "gory",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 54,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              4,
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 55,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              4,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city10",
+      "owner": 8,
+      "q": 88,
+      "r": 50,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 87,
+          "r": 50,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 87,
+          "r": 51,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 49,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 50,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 51,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 49,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              1,
+              0,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 50,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city11",
+      "owner": 9,
+      "q": 89,
+      "r": 59,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 88,
+          "r": 59,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 88,
+          "r": 60,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 58,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 59,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 89,
+          "r": 60,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 58,
+          "terrain": "gory",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 90,
+          "r": 59,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city0",
+      "owner": 10,
+      "q": 69,
+      "r": 64,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 68,
+          "r": 64,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 68,
+          "r": 65,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              0,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 69,
+          "r": 63,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 69,
+          "r": 64,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              4,
+              0,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 69,
+          "r": 65,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 63,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              4,
+              0,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 64,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city13",
+      "owner": 11,
+      "q": 127,
+      "r": 35,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 126,
+          "r": 35,
+          "terrain": "gory",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 126,
+          "r": 36,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 34,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 35,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 36,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 35,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city14",
+      "owner": 12,
+      "q": 127,
+      "r": 40,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 126,
+          "r": 40,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 126,
+          "r": 41,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 39,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 40,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 41,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 39,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2,
+              4,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 40,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": true,
+            "ludnosc": 1
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city15",
+      "owner": 13,
+      "q": 36,
+      "r": 80,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 35,
+          "r": 80,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 81,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 79,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 80,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": true,
+            "ludnosc": 1
+          }
+        },
+        {
+          "q": 36,
+          "r": 81,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 37,
+          "r": 79,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 37,
+          "r": 80,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city16",
+      "owner": 14,
+      "q": 31,
+      "r": 80,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 30,
+          "r": 80,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 30,
+          "r": 81,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 31,
+          "r": 79,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 31,
+          "r": 80,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 31,
+          "r": 81,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 32,
+          "r": 79,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 32,
+          "r": 80,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city17",
+      "owner": 15,
+      "q": 31,
+      "r": 85,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 30,
+          "r": 85,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 30,
+          "r": 86,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 31,
+          "r": 84,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 31,
+          "r": 85,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 31,
+          "r": 86,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 32,
+          "r": 84,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 32,
+          "r": 85,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city18",
+      "owner": 16,
+      "q": 132,
+      "r": 87,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 131,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 131,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 132,
+          "r": 86,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 132,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 132,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 133,
+          "r": 86,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 133,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city19",
+      "owner": 17,
+      "q": 127,
+      "r": 87,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 126,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 126,
+          "r": 88,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 86,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 87,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 86,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city20",
+      "owner": 18,
+      "q": 127,
+      "r": 92,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 126,
+          "r": 92,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 126,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 91,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 92,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 127,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 91,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 128,
+          "r": 92,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city21",
+      "owner": 19,
+      "q": 39,
+      "r": 32,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 38,
+          "r": 32,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 38,
+          "r": 33,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 39,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 39,
+          "r": 32,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 39,
+          "r": 33,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              1,
+              0,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 40,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 40,
+          "r": 32,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city22",
+      "owner": 20,
+      "q": 34,
+      "r": 32,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 33,
+          "r": 32,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 33,
+          "r": 33,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 34,
+          "r": 31,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 34,
+          "r": 32,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 34,
+          "r": 33,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 32,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city23",
+      "owner": 21,
+      "q": 34,
+      "r": 37,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 33,
+          "r": 37,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 33,
+          "r": 38,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 34,
+          "r": 36,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 34,
+          "r": 37,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 34,
+          "r": 38,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 36,
+          "terrain": "gory",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 37,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city24",
+      "owner": 22,
+      "q": 116,
+      "r": 78,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 115,
+          "r": 78,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 115,
+          "r": 79,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 116,
+          "r": 77,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 116,
+          "r": 78,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 116,
+          "r": 79,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 117,
+          "r": 77,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 117,
+          "r": 78,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city25",
+      "owner": 23,
+      "q": 111,
+      "r": 78,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 110,
+          "r": 78,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 110,
+          "r": 79,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 111,
+          "r": 77,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 111,
+          "r": 78,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 111,
+          "r": 79,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 112,
+          "r": 77,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 112,
+          "r": 78,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city26",
+      "owner": 24,
+      "q": 111,
+      "r": 83,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 110,
+          "r": 83,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 110,
+          "r": 84,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 111,
+          "r": 82,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 111,
+          "r": 83,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 111,
+          "r": 84,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 112,
+          "r": 82,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 112,
+          "r": 83,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city27",
+      "owner": 25,
+      "q": 119,
+      "r": 30,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 118,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 118,
+          "r": 31,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 119,
+          "r": 29,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 119,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 119,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": true,
+            "ludnosc": 1
+          }
+        },
+        {
+          "q": 120,
+          "r": 29,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 120,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city28",
+      "owner": 26,
+      "q": 114,
+      "r": 30,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 113,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 113,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 114,
+          "r": 29,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 114,
+          "r": 30,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 114,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 115,
+          "r": 29,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 115,
+          "r": 30,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city29",
+      "owner": 27,
+      "q": 114,
+      "r": 35,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 113,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 113,
+          "r": 36,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 114,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 114,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              4,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 114,
+          "r": 36,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 115,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 115,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city30",
+      "owner": 28,
+      "q": 71,
+      "r": 88,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 70,
+          "r": 88,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 89,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 89,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 72,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 72,
+          "r": 88,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city31",
+      "owner": 29,
+      "q": 66,
+      "r": 88,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 65,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 65,
+          "r": 89,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 87,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 89,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city32",
+      "owner": 30,
+      "q": 66,
+      "r": 93,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 65,
+          "r": 93,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 65,
+          "r": 94,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 92,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 66,
+          "r": 94,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 92,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city33",
+      "owner": 31,
+      "q": 60,
+      "r": 30,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 59,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 59,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 60,
+          "r": 29,
+          "terrain": "gory",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 60,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 60,
+          "r": 31,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 61,
+          "r": 29,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 61,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city34",
+      "owner": 32,
+      "q": 55,
+      "r": 30,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 54,
+          "r": 30,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 54,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 55,
+          "r": 29,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 55,
+          "r": 30,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 55,
+          "r": 31,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 56,
+          "r": 29,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 56,
+          "r": 30,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city35",
+      "owner": 33,
+      "q": 55,
+      "r": 35,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 54,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 54,
+          "r": 36,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": true,
+            "ludnosc": 1
+          }
+        },
+        {
+          "q": 55,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 55,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 55,
+          "r": 36,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 56,
+          "r": 34,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 56,
+          "r": 35,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              4,
+              0,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city36",
+      "owner": 34,
+      "q": 41,
+      "r": 52,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 40,
+          "r": 52,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 40,
+          "r": 53,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 41,
+          "r": 51,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 41,
+          "r": 52,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 41,
+          "r": 53,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 42,
+          "r": 51,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              0,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 42,
+          "r": 52,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city37",
+      "owner": 35,
+      "q": 36,
+      "r": 52,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 35,
+          "r": 52,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 53,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 51,
+          "terrain": "rownina",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 52,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 53,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 37,
+          "r": 51,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 37,
+          "r": 52,
+          "terrain": "rownina",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city38",
+      "owner": 36,
+      "q": 36,
+      "r": 57,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 35,
+          "r": 57,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 35,
+          "r": 58,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 56,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 57,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 36,
+          "r": 58,
+          "terrain": "plytkie_morze",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 37,
+          "r": 56,
+          "terrain": "laka",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2,
+              5,
+              1,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 37,
+          "r": 57,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city39",
+      "owner": 37,
+      "q": 49,
+      "r": 88,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 48,
+          "r": 88,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 48,
+          "r": 89,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 49,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 49,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 49,
+          "r": 89,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 50,
+          "r": 87,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 50,
+          "r": 88,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city40",
+      "owner": 38,
+      "q": 44,
+      "r": 89,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 43,
+          "r": 89,
+          "terrain": "rownina",
+          "overlay": "zloze_konia",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 43,
+          "r": 90,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 44,
+          "r": 88,
+          "terrain": "gory",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 44,
+          "r": 89,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 44,
+          "r": 90,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 45,
+          "r": 88,
+          "terrain": "wzgorza",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 45,
+          "r": 89,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city41",
+      "owner": 39,
+      "q": 45,
+      "r": 93,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 44,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 44,
+          "r": 94,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 45,
+          "r": 92,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 45,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              3,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 45,
+          "r": 94,
+          "terrain": "rownina",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 46,
+          "r": 92,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0,
+              4,
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 46,
+          "r": 93,
+          "terrain": "laka",
+          "overlay": "las",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              2
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city1",
+      "owner": 40,
+      "q": 68,
+      "r": 60,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 67,
+          "r": 60,
+          "terrain": "pustynia",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5,
+              2,
+              4,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 67,
+          "r": 61,
+          "terrain": "rownina",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4,
+              2,
+              3
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 68,
+          "r": 59,
+          "terrain": "pustynia",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 68,
+          "r": 60,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 68,
+          "r": 61,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 69,
+          "r": 59,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 69,
+          "r": 60,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    },
+    {
+      "cityId": "city2",
+      "owner": 41,
+      "q": 71,
+      "r": 67,
+      "population": 1,
+      "foodBuffer": 0,
+      "buildings": [],
+      "neighborhood": [
+        {
+          "q": 70,
+          "r": 67,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              5
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 70,
+          "r": 68,
+          "terrain": "rownina",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              0,
+              2,
+              1
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 66,
+          "terrain": "rownina",
+          "overlay": "zloze_konia",
+          "improvement": "brak",
+          "river": {
+            "obecna": false,
+            "krawedzie": []
+          },
+          "village": {
+            "istnieje": true,
+            "ludnosc": 1
+          }
+        },
+        {
+          "q": 71,
+          "r": 67,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 71,
+          "r": 68,
+          "terrain": "wzgorza",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              3,
+              5,
+              4
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 72,
+          "r": 66,
+          "terrain": "rownina",
+          "overlay": "brak",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        },
+        {
+          "q": 72,
+          "r": 67,
+          "terrain": "rownina",
+          "overlay": "zloze_gliny",
+          "improvement": "brak",
+          "river": {
+            "obecna": true,
+            "krawedzie": [
+              1,
+              5,
+              0
+            ]
+          },
+          "village": {
+            "istnieje": false,
+            "ludnosc": 0
+          }
+        }
+      ]
+    }
+  ],
+  "irrigation": []
+}
