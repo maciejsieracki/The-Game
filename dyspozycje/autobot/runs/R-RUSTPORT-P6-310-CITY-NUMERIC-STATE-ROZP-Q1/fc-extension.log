@@ -1,0 +1,11 @@
+pin {"pin":"07d2fbd72f758705f8e1d59cc4968027ffbafe75","node":"v24.22.3","typescript":"5.9.3","blobs":129,"sourceDigest":"07e5bff13dba52b6b3754d26adefd678cdcbdcac6264547995bffaaab2d93081","mutant":false,"mainLines":{"tick":39263,"accrual":39296,"snapshot":37238,"restore":46291,"panel":8916}}
+culture {"civsWithoutAccrualModifier":15,"neutralGain":1,"orderBand":"niepokoj","orderTier":"neutral","porPct":35,"unrestFactor":0.9,"threshold":100,"first":{"kulturaTick":0.9,"cultureModifier":0,"cultureGain":0.9,"total":99.9,"rings":0,"haKult":4},"savedTotal":99.9,"loadedTotal":99.9,"unusedAliasPreserved":7.25,"second":{"kulturaTick":0.9,"cultureModifier":0,"cultureGain":0.9,"total":100.80000000000001,"rings":1,"haKult":4},"panel":{"borderRadius":1}}
+population {"founding":{"tile":1,"settler":1,"village":1},"pendingGrowth":{"before":3,"after":3,"fed":true,"carryBefore":0,"carryAfter":0.225,"hungerDebt":0,"growthPct":7.5},"spentGrowth":{"before":3,"after":4,"fed":true,"carryBefore":0.99,"carryAfter":0.21500000000000008,"hungerDebt":0,"growthPct":7.5},"hunger":{"before":4,"after":3,"fed":false,"carryBefore":0,"carryAfter":0,"hungerDebt":0,"growthPct":6.5},"capture":[10,9,9],"ownerChanges":[1,0,1],"minimumCapture":[1,1]}
+legacy-authored-json {"version":3,"input":3.5,"parsed":3.5,"restored":3.5,"rewrittenVersion":3,"rewritten":3.5}
+CULTURE-PARITY-PASS
+evaluator-fog-edge {"lines":[12951,12968],"exact":{"stored":100,"alias":999,"rings":1,"innerHex":true,"boundaryHex":true,"ownsBoundaryHex":false},"below":{"stored":99.9,"alias":999,"rings":0,"innerHex":true,"boundaryHex":false,"ownsBoundaryHex":false},"resumed":{"stored":100.80000000000001,"alias":7.25,"rings":1,"innerHex":true,"boundaryHex":true,"ownsBoundaryHex":false}}
+evaluator-legacy-edge {"legacyGrowth":{"before":3.5,"after":4.5,"fed":true,"carryBefore":0.99,"carryAfter":0.23499999999999988},"legacyHunger":{"before":3.5,"after":2.5,"fed":false,"carryBefore":0,"carryAfter":0}}
+fc-round-early-visibility {"exact":{"stored":99.9,"alias":777,"rings":0,"innerHex":true,"boundaryHex":false,"ownsBoundaryHex":false},"roundAtSnapshot":{"stored":100,"alias":777,"rings":1,"innerHex":true,"boundaryHex":true,"ownsBoundaryHex":false}}
+fc-legacy-fractional-capture {"input":3.5,"after":2.5,"owner":0,"saved":2.5,"loaded":2.5}
+D2 FINAL CONTROL EXTENSION PASS
+EXIT=0
