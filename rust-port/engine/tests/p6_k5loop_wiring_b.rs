@@ -948,6 +948,128 @@ fn producent_wejscia_sesji_wg_pinu() {
 }
 
 #[test]
+fn reczny_szturm_przez_most_odmawia_marszu_z_otoczonego_pola() {
+    use bridge::SiegeControl;
+    use civ_engine::domain::battle_setup_terrain::bterrain::PLAINS;
+    use civ_engine::domain::player_order_move::PlayerOrder;
+    use civ_engine::domain::siege_battle_session::SiegeOrderRequest;
+    use civ_engine::domain::siege_tactics_inputs_pos::DIR_DELTA;
+
+    let mut scene = scn_quick();
+    scene.atk = vec!["Wojownik", "Wojownik", "Wojownik", "Łucznik", "Łucznik"];
+    scene.def = vec!["Łucznik", "Łucznik"];
+    let mut state = state_for(&scene);
+    state.stores.generals.insert(ANCHOR);
+    let mut live = bridge_for(state);
+    let started = send(&mut live, start()).unwrap();
+    let payload = battle(&started);
+    let frame = payload.frame.as_ref().unwrap();
+    let grid = &payload.setup.as_ref().unwrap().grid;
+    let id_of = |roster_id| {
+        payload
+            .units
+            .iter()
+            .find(|u| u.unit_id == roster_id)
+            .unwrap()
+            .battle_id
+    };
+    let blocked = id_of("7002");
+    let open = id_of("7001");
+    let pose = |id| frame.units.iter().find(|u| u.id.get() == id).unwrap();
+    let tile = |col, row| grid.tiles[(row * grid.cols + col) as usize];
+    let actor = pose(blocked);
+    let position = (actor.col, actor.row);
+    assert_eq!(position, (14, 77));
+    let living_at = |col, row| {
+        frame
+            .units
+            .iter()
+            .find(|u| (u.col, u.row) == (col, row) && !u.dead && !u.removed)
+    };
+    // Po domyślnym deploy cztery pierwsze kroki są przechodnią równiną,
+    // lecz każdy zajmuje inny żywy oddział atakujący.
+    for (dx, dy) in DIR_DELTA {
+        let (col, row) = (position.0 + dx, position.1 + dy);
+        assert_eq!(tile(col, row), PLAINS);
+        let occupant = living_at(col, row).expect("sąsiednie pole musi być zajęte");
+        assert!(payload
+            .units
+            .iter()
+            .any(|u| u.battle_id == occupant.id.get() && u.side == "atk"));
+    }
+    let control = pose(open);
+    assert!(DIR_DELTA.iter().any(|&(dx, dy)| {
+        let (col, row) = (control.col + dx, control.row + dy);
+        tile(col, row) == PLAINS && living_at(col, row).is_none()
+    }));
+    let shooter = pose(id_of("8001"));
+    assert!(shooter.on_wall_walkway && !shooter.dead && !shooter.removed && shooter.hp > 0.0);
+    assert!(shooter.ammo_left.unwrap_or(f64::INFINITY) > 0.0);
+    let attack = PlayerOrder::AttackMove {
+        col: i64::from(shooter.col),
+        row: i64::from(shooter.row),
+    };
+    let submit = |unit_id| EngineCommand::ControlSiegeBattle {
+        control: SiegeControl::Submit {
+            orders: vec![SiegeOrderRequest {
+                unit_id,
+                order: attack,
+            }],
+            deferred: true,
+        },
+    };
+    let execute = || EngineCommand::ControlSiegeBattle {
+        control: SiegeControl::ExecuteQueued,
+    };
+    let staged = send(&mut live, submit(blocked)).unwrap();
+    let manual = battle(&staged).manual.as_ref().unwrap();
+    assert_eq!(manual.queued_unit_ids, [blocked]);
+    assert!(manual
+        .units
+        .iter()
+        .any(|u| u.battle_id == blocked && !u.acted && u.available));
+
+    let denied = send(&mut live, execute()).unwrap();
+    let next = send(&mut live, step(48.0)).unwrap();
+    for response in [&denied, &next] {
+        let result = battle(response);
+        let manual = result.manual.as_ref().unwrap();
+        assert!(manual.awaiting_orders && !manual.queue_active && !manual.busy);
+        assert_eq!(manual.executing_unit_id, None);
+        assert!(manual.queued_unit_ids.is_empty());
+        assert_eq!(manual.refresh_count, 1);
+        assert!(manual
+            .units
+            .iter()
+            .any(|u| u.battle_id == blocked && u.acted && !u.available));
+        let after = result
+            .frame
+            .as_ref()
+            .unwrap()
+            .units
+            .iter()
+            .find(|u| u.id.get() == blocked)
+            .unwrap();
+        assert_eq!((after.col, after.row), position);
+        assert!(!result.actions.iter().any(
+            |a| matches!(a.action, BattleActionKindDto::Move { id, .. } if id.get() == blocked)
+        ));
+    }
+
+    // Ten sam cel i most. Oddział z wolnym pierwszym krokiem rozpoczyna marsz.
+    send(&mut live, submit(open)).unwrap();
+    let running = send(&mut live, execute()).unwrap();
+    let running = battle(&running);
+    let manual = running.manual.as_ref().unwrap();
+    assert!(manual.queue_active && manual.busy);
+    assert_eq!(manual.executing_unit_id, Some(open));
+    assert!(running
+        .actions
+        .iter()
+        .any(|a| matches!(a.action, BattleActionKindDto::Move { id, .. } if id.get() == open)));
+}
+
+#[test]
 fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
     use bridge::{SiegeBattleErrorDto, SiegeControl};
     use civ_engine::domain::player_order_move::PlayerOrder;
@@ -1027,38 +1149,6 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
         ManualControlError::InvalidTarget,
     );
 
-    // Rozstawienie daje temu wojownikowi drogę do bezpiecznego podejścia. Rozkaz na
-    // własne pole sprawdza zakończenie bez ruchu z aktualnego stanu rozstawienia.
-    let stationary = payload
-        .units
-        .iter()
-        .find(|u| u.unit_id == "7003")
-        .unwrap()
-        .battle_id;
-    let pose = |frame: &SiegeBattlePayload| {
-        let u = frame
-            .frame
-            .as_ref()
-            .unwrap()
-            .units
-            .iter()
-            .find(|u| u.id.get() == stationary)
-            .unwrap();
-        (u.col, u.row)
-    };
-    let (col, row) = pose(payload);
-    let own_tile = PlayerOrder::Move {
-        col: i64::from(col),
-        row: i64::from(row),
-    };
-    let unchanged = send(&mut live, submit(stationary, own_tile, false)).unwrap();
-    let unchanged = battle(&unchanged);
-    assert!(!unchanged.actions.iter().any(
-        |a| matches!(a.action, BattleActionKindDto::Move { id, .. } if id.get() == stationary)
-    ));
-    assert_eq!(pose(unchanged), pose(payload));
-    assert_eq!(unchanged.manual.as_ref().unwrap().refresh_count, 1);
-
     let staged = send(&mut live, submit(subject, attack, true)).unwrap();
     assert_eq!(
         battle(&staged).manual.as_ref().unwrap().queued_unit_ids,
@@ -1107,7 +1197,7 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
             .acted;
         if acted {
             assert!(!manual.queue_active && !manual.busy);
-            assert_eq!(manual.refresh_count, 2);
+            assert_eq!(manual.refresh_count, 1);
             completed = Some(p.frame.as_ref().unwrap().clone());
             break;
         }
@@ -1124,7 +1214,7 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
     assert_eq!(reject.code, BridgeErrorCode::EngineRejected);
     siege_battle_apply::clear_live_session_cache();
     let rebuilt = send(&mut live, step(0.0)).unwrap();
-    assert_eq!(battle(&rebuilt).manual.as_ref().unwrap().refresh_count, 2);
+    assert_eq!(battle(&rebuilt).manual.as_ref().unwrap().refresh_count, 1);
     let cold_frame = battle(&rebuilt).frame.as_ref().unwrap();
     assert_eq!(cold_frame.units, completed.units);
     assert_eq!(cold_frame.v_now, completed.v_now);
