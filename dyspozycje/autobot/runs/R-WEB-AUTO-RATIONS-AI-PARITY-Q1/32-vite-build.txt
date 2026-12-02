@@ -1,0 +1,29 @@
+
+> the-game@0.1.0 prebuild
+> node tools/bundle-wiki-for-game.cjs
+
+wikiBundle.json: 22 rozdz. + 185 haseł (~1336 KB)
+
+> the-game@0.1.0 build
+> vite build --outDir /dev/shm/ration-integration-output
+
+vite v5.4.21 building for production...
+
+(!) outDir /dev/shm/ration-integration-output is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 1090 modules transformed.
+rendering chunks...
+[plugin vite:singlefile]
+
+[plugin vite:singlefile] Inlining: index-_0TakzUS.js
+computing gzip size...
+
+[civ-audio-sidecar] pliki wyjsciowe (4), razem 106420911 B:
+  audio-pack-1.js: 39803262 B
+  audio-pack-2.js: 39999512 B
+  audio-pack-3.js: 11556324 B
+  index.html: 15061813 B
+../../ration-integration-output/index.html  15,061.80 kB │ gzip: 6,929.53 kB
+✓ built in 2m 42s

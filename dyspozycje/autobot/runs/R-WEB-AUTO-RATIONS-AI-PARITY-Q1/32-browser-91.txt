@@ -1,0 +1,95 @@
+PASS: (A) „Auto Wyżywienie" oznacza OBA stany (active/off), nie tylko włączony
+PASS: (A) „Indywidualne" oznacza OBA stany (active/off), nie tylko włączony
+PASS: (A) w źródle nie został stary, jednostronny zapis dla „Auto Wyżywienie"
+PASS: (A) w źródle nie został stary, jednostronny zapis dla „Indywidualne"
+PASS: (A) arkusz panelu miasta niesie regułę wygaszenia .civ-cs .hbtn.off
+PASS: (A) logika przełączania NIETKNIĘTA — auto nadal woła onCityAutoWyzywienieChange z negacją
+PASS: (A) logika przełączania NIETKNIĘTA — „Indywidualne" nadal woła onToggle()
+PASS: (A) INWENTARYZACJA: appendIndywidualneToggle ma DOKŁADNIE 3 miejsca wywołania
+PASS: (A) INWENTARYZACJA: wywołanie grupy Żywność przekazuje własne `indywidualne-row-zywnosc`
+PASS: (A) INWENTARYZACJA: grupa Żywność nadal wpięta we własny hook `onPoziomRacjiOverrideToggle`
+PASS: (A) INWENTARYZACJA: wywołanie grupy Skarbiec+Nauka przekazuje własne `indywidualne-row-handlu`
+PASS: (A) INWENTARYZACJA: grupa Skarbiec+Nauka nadal wpięta we własny hook `onPodzialHandluOverrideToggle`
+PASS: (A) INWENTARYZACJA: wywołanie grupy Praca przekazuje własne `indywidualne-row-praca`
+PASS: (A) INWENTARYZACJA: grupa Praca nadal wpięta we własny hook `onPodzialPracyOverrideToggle`
+PASS: (A) INWENTARYZACJA: „Auto Wyżywienie" renderowany dokładnie raz w całym UI
+[autowyzywienie-stan-przycisku-test] domyślny Chromium niedostępny, fallback na /usr/bin/chromium
+PASS: Spichlerz: przełącznik zapasów można włączyć/wyłączyć bez zmiany drugiego fotela
+PASS: boot: panel miasta i sekcja Spichlerza wyrenderowane bez błędu strony
+PASS: boot: obie połówki przełącznika istnieją w wyrenderowanym panelu miasta
+PASS: boot: pozostałe DWA wywołania wspólnego komponentu też się wyrenderowały (Skarbiec+Nauka, Praca) — dowód nie może pokrywać 1 z 3
+PASS: (B) tryb auto: „Auto Wyżywienie" ŚWIECI (active), tryb indywidualny: NIE
+PASS: (B) tryb indywidualny: „Auto Wyżywienie" WYGASZONY (off), tryb auto: NIE
+PASS: (B) data-stan „Auto Wyżywienie" przełącza się wl -> wyl
+PASS: (B) aria-pressed „Auto Wyżywienie" przełącza się true -> false
+PASS: (C) tryb indywidualny: „Indywidualne" ŚWIECI (active), tryb auto: NIE
+PASS: (C) tryb auto: „Indywidualne" WYGASZONY (off), tryb indywidualny: NIE
+PASS: (C) data-stan „Indywidualne" przełącza się wyl -> wl
+PASS: (C2) Skarbiec+Nauka: „Indywidualne" ŚWIECI (active) tylko przy włączonym override
+PASS: (C2) Skarbiec+Nauka: „Indywidualne" WYGASZONY (off) tylko przy wyłączonym override
+PASS: (C2) Skarbiec+Nauka: data-stan przełącza się wyl -> wl
+PASS: (C2) Skarbiec+Nauka: aria-pressed przełącza się false -> true
+PASS: (C2) Praca: „Indywidualne" ŚWIECI (active) tylko przy włączonym override
+PASS: (C2) Praca: „Indywidualne" WYGASZONY (off) tylko przy wyłączonym override
+PASS: (C2) Praca: data-stan przełącza się wyl -> wl
+PASS: (C2) Praca: aria-pressed przełącza się false -> true
+PASS: (D) tryb auto / Auto Wyżywienie: dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) tryb auto / Indywidualne: dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) tryb indywidualny / Auto Wyżywienie: dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) tryb indywidualny / Indywidualne: dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) override WYŁ / Indywidualne (Skarbiec+Nauka): dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) override WŁ / Indywidualne (Skarbiec+Nauka): dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) override WYŁ / Indywidualne (Praca): dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) override WŁ / Indywidualne (Praca): dokładnie jedna z klas active/off (nigdy obie, nigdy żadna)
+PASS: (D) w trybie auto ŚWIECI dokładnie JEDNA połówka przełącznika
+PASS: (D) w trybie indywidualnym ŚWIECI dokładnie JEDNA połówka przełącznika
+PASS: (E) kolor tekstu RÓŻNI SIĘ między stanem WŁ a WYŁ
+PASS: (E) stan WŁ ma poświatę (box-shadow), stan WYŁ jej NIE ma
+PASS: (E) tło RÓŻNI SIĘ między stanem WŁ a WYŁ
+PASS: (E) „Indywidualne": kolor tekstu RÓŻNI SIĘ między stanem WŁ a WYŁ
+PASS: (E) „Indywidualne": poświata tylko w stanie WŁ
+PASS: (E) SEDNO: stan WYŁ jest WYGASZONY wobec zwykłego .hbtn — inny kolor tekstu
+PASS: (E) SEDNO: stan WYŁ jest WYGASZONY wobec zwykłego .hbtn — inne tło
+PASS: (E) SEDNO: „Indywidualne" w stanie WYŁ też wygaszony wobec zwykłego .hbtn
+PASS: (E) SEDNO Skarbiec+Nauka: stan WYŁ wygaszony wobec zwykłego .hbtn (kolor tekstu)
+PASS: (E) SEDNO Skarbiec+Nauka: stan WYŁ wygaszony wobec zwykłego .hbtn (tło)
+PASS: (E) Skarbiec+Nauka: poświata tylko w stanie WŁ
+PASS: (E) SEDNO Praca: stan WYŁ wygaszony wobec zwykłego .hbtn (kolor tekstu)
+PASS: (E) SEDNO Praca: stan WYŁ wygaszony wobec zwykłego .hbtn (tło)
+PASS: (E) Praca: poświata tylko w stanie WŁ
+PASS: (E) odniesienie jest naprawdę neutralne (bez active/off) — pomiar ma sens
+PASS: (F) mutacja: predykat (B) auto: active przełącza się między trybami — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (B) auto: active przełącza się między trybami — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (B) auto: data-stan przełącza wl -> wyl — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (B) auto: data-stan przełącza wl -> wyl — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (C) Indywidualne: active/off przełączają się między trybami — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (C) Indywidualne: active/off przełączają się między trybami — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (C) Indywidualne: data-stan przełącza wyl -> wl — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (C) Indywidualne: data-stan przełącza wyl -> wl — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (D) XOR active/off w każdym z czterech stanów — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (D) XOR active/off w każdym z czterech stanów — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (E) SEDNO: stan WYŁ wygaszony wobec zwykłego .hbtn (kolor tekstu) — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (E) SEDNO: stan WYŁ wygaszony wobec zwykłego .hbtn (kolor tekstu) — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (E) SEDNO: stan WYŁ wygaszony wobec zwykłego .hbtn (tło) — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (E) SEDNO: stan WYŁ wygaszony wobec zwykłego .hbtn (tło) — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (E) SEDNO: „Indywidualne" w stanie WYŁ wygaszony wobec zwykłego .hbtn — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (E) SEDNO: „Indywidualne" w stanie WYŁ wygaszony wobec zwykłego .hbtn — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (C2) Skarbiec+Nauka: active/off przełączają się między stanami override — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (C2) Skarbiec+Nauka: active/off przełączają się między stanami override — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (C2) Skarbiec+Nauka: stan WYŁ wygaszony wobec zwykłego .hbtn — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (C2) Skarbiec+Nauka: stan WYŁ wygaszony wobec zwykłego .hbtn — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (C2) Praca: active/off przełączają się między stanami override — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (C2) Praca: active/off przełączają się między stanami override — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja: predykat (C2) Praca: stan WYŁ wygaszony wobec zwykłego .hbtn — PRAWDA po poprawce
+PASS: (F) mutacja: predykat (C2) Praca: stan WYŁ wygaszony wobec zwykłego .hbtn — FAŁSZ bez poprawki (nietautologiczny)
+PASS: (F) mutacja realnie cofa poprawkę: bez niej stan WYŁ nie ma ŻADNEGO oznaczenia
+PASS: (F) mutacja: bez poprawki stan WYŁ wyglądał jak zwykły, w pełni aktywny przycisk
+PASS: (F) poprawka NIE rusza stanu WŁ — świecenie było i jest identyczne
+PASS: (G) sekcja „DOMYŚLNE WYŻYWIENIE" ma DOKŁADNIE JEDEN przycisk
+PASS: (G) ten przycisk to jednorazowa AKCJA „Włącz Auto-Żywienie", nie przełącznik stanu
+PASS: (G) w panelu Spichlerza NIE MA przełącznika auto/indywidualne (brak aria-pressed, brak active/off, brak data-stan)
+PASS: (G) POWÓD (kotwica na przyszłość): EmpireFoodCityUiRow nie niesie autoWyzywienie, więc stan per-miasto nie dociera do panelu Spichlerza
+PASS: (G) sekcja Spichlerza NIETKNIĘTA przez ten temat — nadal jednorazowa akcja w źródle
+
+OK — pass 91, fail 0
+zrzuty: /dev/shm/ration-int-github/dyspozycje/autobot/runs/R-WEB-AUTO-RATIONS-AI-PARITY-Q1/32-browser-shots
