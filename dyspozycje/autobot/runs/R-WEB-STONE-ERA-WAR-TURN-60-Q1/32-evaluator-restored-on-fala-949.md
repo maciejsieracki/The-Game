@@ -1,0 +1,9 @@
+# Evaluator — odzyskana wojna epoki Kamienia od tury 60
+
+**Werdykt PASS z uwagą.** Zdalny kandydat 4e65dbcc1f3141556d8abe7bacbed3612de5f78b na codex/civ-stone-war-60-restored. Bezpośredni rodzic jest aktualnym zdalnym main a063997827f7bed2082529a408fa369f571c8442 (FALA 949) w chwili odczytu. Zatwierdzony materiał upstream odczytano z codex/civ-stone-war-60, 3938b2896b7a1b6fbd4ff37155335dcc9636f379, wraz z jego raportem Final Control. SHA-256 źródłowego patcha 9262188193a5cb35f0d1cc281816458dd05a33bcc5d89f322b90c76f724050bc. Niezależnie porównano stable patch-id zmian w gra/ i zatwierdzonego patcha: oba 6ad08e1a8de2d831fdc24f07d68d52cf44ba7e85. Różnice nagłówków diff wynikają z nowszej bazy. Reverse apply --check i git diff --check PASS.
+
+Produkcja odczytuje Kamień 60 z JSON. Strażnicy AI i puli gracza oraz kryteria celu potwierdzają granicę T59/T60. Brąz i Żelazo mają nadal próg epoki 0, przy czym pula gracza poza Kamieniem zachowuje globalne minimum 40. Aktywna wojna i kolejka oczekujących z legacy-shaped zapisu przechodzą serializację i odtworzenie oraz kontrolę granicy T59/T60.
+
+Niezależnie uruchomiono siedem zestawów na przypiętym czystym checkoutcie: stone-war-turn-60 17/17, era-war-delays 56/56, era-war-start-at-entry 35/35, wojna-wymuszona-prog-tury-gracz 15/15, era-war-bronze-player-target 45/45, forced-war-stone 34/34, forced-war-reguly-multi-turn-simulation 53/53. Razem 255/255. TSC --noEmit zakończył się kodem 0. Surowe logi /dev/shm/stone-eval-*.log. Testy obejmują produkcyjne helpery, symulację i sprawdzenie okablowania w main.ts. Nie przeprowadzano sesji przeglądarkowej ani publikacji.
+
+Uwaga nieblokująca: opis testu K5 nadal mówi o 25 turach Brązu, podczas gdy asercje i JSON sprawdzają próg 0. Brak blokady do niezależnego Final Control i dalszych bramek. Gałąź robocza bez zmian, brak push.
