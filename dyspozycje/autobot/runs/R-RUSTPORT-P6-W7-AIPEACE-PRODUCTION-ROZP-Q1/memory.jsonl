@@ -1,0 +1,2 @@
+{"belowThresholdPreservesStore":true,"newWarResetsStore":{"warStart":190,"peak":0.075,"stage":0,"rejectedOffers":0,"lastOfferTurn":-1},"staleStorePurged":true}
+{"exhaustedDenied":{"action":"offer_rejected","pays":0,"finishes":0,"state":{"warStart":1,"peak":1,"stage":3,"rejectedOffers":11,"lastOfferTurn":200}},"exhaustedZero":{"action":"offer_accepted","pays":1,"finishes":1}}
