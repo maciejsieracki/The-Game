@@ -1,0 +1,81 @@
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -14968,6 +14968,12 @@
+       cmdIdx: number;
+     };
+     let aiCmdResume: AiCmdResume | null = null;
++    // Isolated test-build observer. The optional sink is absent in product builds.
++    const savestatefixObserve = (type: string, details: Record<string, unknown>, line: number): void => {
++      if (!isCivTestEnabled(window.location.search)) return;
++      try { (window as any).__savestatefixObserver?.emit({ type, details, source: { file: 'gra/src/main.ts', line } }); }
++      catch { /* telemetry must not affect game behavior */ }
++    };
+     let aiTurnAwaitingBattle = false;
+     /** P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE, F1 (Evaluator FAIL 136fefbb, runda 3,
+      *  Maciej 2026-08-14): true WYŁĄCZNIE w synchronicznym oknie wewnątrz
+@@ -43232,6 +43238,8 @@
+       }
+       try {
+         const result = await saveToLocal(slotId, buildSaveGameSnapshot(label));
++        savestatefixObserve('production-save-result', { slotId, ok: result.ok, reason: result.reason ?? null }, 43241);
++        savestatefixObserve(result.ok ? 'production-save-success' : 'production-save-failure', { slotId, ok: result.ok }, 43241);
+         if (result.ok) {
+           setLastPlayedSlotId(slotId);
+           savePresence.markPresent(); // R-WEB-LOAD-GAME-REGRESSION-Q1: udany zapis = zapis istnieje
+@@ -46353,6 +46361,7 @@
+         // RESUME-FLUSH-END
+         try {
+           const runAiPhase = async (): Promise<void> => {
++            savestatefixObserve('ai-phase-enter', { turn }, 46365);
+             aiTurnAwaitingBattle = false;
+             // C-DYP-Q1=A: sprzątanie nieaktualnych wpisów stołu RAZ na świeżą turę —
+             // NIE przy wznowieniu po animacji bitwy (aiCmdResume wtedy niepuste).
+@@ -46373,6 +46382,7 @@
+             const startOi = aiCmdResume?.ownerIdx ?? 0;
+             const resumeCommands = aiCmdResume?.commands;
+             const resumeCmdIdx = aiCmdResume?.cmdIdx ?? 0;
++            savestatefixObserve('resume-tuple-read', { present: aiCmdResume !== null, ownerIdx: startOi, cmdIdx: resumeCmdIdx, ownerList: aiOwnerListResumed }, 46384);
+             aiCmdResume = null;
+ 
+             const vassalizedCsOwnerIds = (() => {
+@@ -48661,6 +48671,7 @@
+ 
+             for (let ci = cmdStart; ci < commands.length; ci++) {
+               const cmd = commands[ci]!;
++              savestatefixObserve('ai-command-dispatch', { ownerId, ownerIdx: oi, cmdIdx: ci, commandType: cmd.type, commandId: JSON.stringify(cmd) }, 48672);
+               try {
+                 if (cmd.type === 'endTurn') {
+                   // Nothing to do -- AI player signals end of its turn.
+@@ -48890,12 +48901,14 @@
+                   const teren: string = hexObj ? (hexObj.terenBazowy as string) : 'Rownina';
+                   const structBonusAI = structureDefenseBonusFor(defender.q, defender.r);
+                   if (defRoster.some(u => u.ownerId === 0)) {
++                    savestatefixObserve('ai-attack-dispatch', { ownerId, defenderOwnerId: defender.ownerId, commandType: cmd.type, commandId: JSON.stringify(cmd), turn }, 48902);
+                     aiCmdResume = {
+                       ownerList: ownerLoopList,
+                       ownerIdx: oi,
+                       commands,
+                       cmdIdx: ci + 1,
+                     };
++                    savestatefixObserve('resume-tuple-write', { ownerIdx: oi, cmdIdx: ci + 1, ownerList: ownerLoopList, manualWrites: 0 }, 48908);
+                     aiTurnAwaitingBattle = true;
+                     // The battle canvas may cover the map until the player returns;
+                     // synchronize founded cities before handing control to it.
+@@ -52587,6 +52600,7 @@
+         startGameMusic('mapa');
+         startRenderLoop();
+         const label = (saved.meta?.label as string) || slotId;
++        savestatefixObserve('production-load-success', { slotId, turn, fromInGamePause }, 52592);
+         showHintMessage(
+           `Wczytano: «${label}» (tura ${turn})<br><span style="opacity:.85;font-size:11px">${saveContextLine(saved)}</span>`,
+           4500,
+--- a/gra/src/ui/preBattle.ts
++++ b/gra/src/ui/preBattle.ts
+@@ -959,6 +959,7 @@
+     dismiss();
+   });
+   overlay.querySelector('[data-act="save"]')?.addEventListener('click', () => {
++    try { (window as any).__savestatefixObserver?.emit({ type: 'save-control-click', details: { via: 'dom-event-listener', selector: '.pb-overlay [data-act="save"]' }, source: { file: 'gra/src/ui/preBattle.ts', line: 961 } }); } catch { /* telemetry only */ }
+     if (!cb.onSave) return;
+     void (async () => {
+       const ok = await cb.onSave!();
