@@ -52,6 +52,32 @@ export interface RenderUiParams {
 
 // ─── EngineCommand: 19 wariantów (bridge.rs:30-130) ─────────────────────────
 
+export type SiegePlayerOrder =
+  | { type: 'none' | 'hold' }
+  | { type: 'move' | 'attack_move'; col: number; row: number }
+  | { type: 'attack'; targetId: number };
+
+export type SiegeControl =
+  | { action: 'submit'; orders: { unitId: number; order: SiegePlayerOrder }[]; deferred: boolean }
+  | { action: 'execute_queued' }
+  | { action: 'continue' };
+
+export type SiegeManualError =
+  | { reason: 'commander_required' | 'queue_running' | 'not_awaiting_orders' | 'empty_orders' | 'invalid_target' }
+  | { reason: 'duplicate_unit' | 'unit_unavailable'; unitId: number };
+
+export interface SiegeManualStateDto {
+  enabled: boolean;
+  commanderAvailable: boolean;
+  awaitingOrders: boolean;
+  busy: boolean;
+  queueActive: boolean;
+  executingUnitId: number | null;
+  queuedUnitIds: number[];
+  refreshCount: number;
+  units: { battleId: number; name: string; acted: boolean; available: boolean }[];
+}
+
 export type EngineCommand =
   /** `CreateSession { #[serde(default)] params }`. */
   | { kind: 'create_session'; params?: StartGameParams }
@@ -90,6 +116,7 @@ export type EngineCommand =
    * liczbą CAŁKOWITĄ w JSON (serde `i64` odrzuca `3.0`/`3.5`) — patrz `setSiegeBattleSpeed` (D-411-2).
    */
   | { kind: 'set_siege_battle_speed'; idx: number; clamp?: boolean }
+  | { kind: 'control_siege_battle'; control: SiegeControl }
   /** `SaveGame` → `State` + `saveGame` (tekst JSON zapisu). */
   | { kind: 'save_game' }
   /** `LoadGame { save: String }` (tekst JSON zapisu; emituje `StateChanged`). */
@@ -107,7 +134,8 @@ export type SiegeBattleCommand = Extract<
       | 'skip_siege_battle'
       | 'finish_siege_battle'
       | 'abort_siege_battle'
-      | 'set_siege_battle_speed';
+      | 'set_siege_battle_speed'
+      | 'control_siege_battle';
   }
 >;
 
@@ -182,11 +210,12 @@ export interface SiegeBattlePayload {
   towerShooter?: SiegeTowerShooterDto;
   speedIdx?: number;
   speedMul?: number;
+  manual?: SiegeManualStateDto;
 }
 
 /**
  * `SiegeBattleErrorDto` (`siege_battle_apply.rs:253`): `tag = "code"`, kody snake_case,
- * pola camelCase (`rename_all_fields`). 20 wariantów.
+ * pola camelCase (`rename_all_fields`). 21 wariantów.
  */
 export type SiegeBattleErrorDto =
   | { code: 'no_active_battle' }
@@ -198,6 +227,7 @@ export type SiegeBattleErrorDto =
   | { code: 'no_defenders_wall_intact'; cityId: number }
   | { code: 'no_defenders_capture_requested'; cityId: number }
   | { code: 'not_finished' }
+  | { code: 'manual_control'; error: SiegeManualError }
   | { code: 'session'; detail: string }
   | { code: 'adapter'; detail: string }
   | { code: 'producer'; detail: string }

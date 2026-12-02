@@ -43,6 +43,8 @@ import type {
   SiegeBattlePhaseDto,
   SiegeBattleResultDto,
   SiegeBattleUnitRefDto,
+  SiegeManualError,
+  SiegeManualStateDto,
   SiegeTowerShooterDto,
   SiegeUnitHpDto,
   StartGameParams,
@@ -89,11 +91,12 @@ const RUST_COMMAND_KINDS = [
   'save_game',
   'load_game',
   'set_siege_battle_speed',
+  'control_siege_battle',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _NineteenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 19>>;
+export type _TwentyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 20>>;
 
-/** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
+/** `is_siege_battle` (`bridge.rs:134-144`): 7 komend. */
 export type _SiegeCommands = Expect<
   Equal<
     SiegeBattleCommand['kind'],
@@ -103,6 +106,7 @@ export type _SiegeCommands = Expect<
     | 'finish_siege_battle'
     | 'abort_siege_battle'
     | 'set_siege_battle_speed'
+    | 'control_siege_battle'
   >
 >;
 
@@ -137,6 +141,10 @@ export const COMMAND_FIXTURES = {
     { kind: 'get_render_frame', ui: {} },
   ],
   // bridge_contract.rs:162
+  control_siege_battle: [
+    { kind: 'control_siege_battle', control: { action: 'execute_queued' } },
+    { kind: 'control_siege_battle', control: { action: 'submit', orders: [{ unitId: 2, order: { type: 'attack_move', col: 40, row: 65 } }], deferred: true } },
+  ],
   start_siege_storm: [{ kind: 'start_siege_storm', city_id: 1, unit_id: 7 }],
   // bridge_contract.rs:168
   step_siege_battle: [{ kind: 'step_siege_battle', wall_ms: 16.5 }],
@@ -254,7 +262,7 @@ export const BAD_SPEED_SNAKE = { cityId: 1, phase: 'running', actions: [], speed
 
 // ─── 3. Błędy bitwy (BridgeError.siegeBattle) ────────────────────────────────
 
-/** p4_1i6_dlugi.rs:573-664 (`kazdy_wariant_bledu_ma_kod_i_ten_sam_tekst`): wszystkie 20 kodów. */
+/** p4_1i6_dlugi.rs:573-664 (`kazdy_wariant_bledu_ma_kod_i_ten_sam_tekst`): kod błędu trybu ręcznego uzupełnia dotychczasowe kody. */
 export const SIEGE_ERROR_FIXTURES = [
   { code: 'no_active_battle' },
   { code: 'battle_in_progress', cityId: 3 },
@@ -265,6 +273,7 @@ export const SIEGE_ERROR_FIXTURES = [
   { code: 'no_defenders_wall_intact', cityId: 8 },
   { code: 'no_defenders_capture_requested', cityId: 9 },
   { code: 'not_finished' },
+  { code: 'manual_control', error: { reason: 'unit_unavailable', unitId: 12 } },
   { code: 'session', detail: 'AlreadyFinished' },
   { code: 'adapter', detail: 'x' },
   { code: 'producer', detail: 'p' },
@@ -494,10 +503,11 @@ export type _Payload = Expect<
       towerShooter?: SiegeTowerShooterDto;
       speedIdx?: number;
       speedMul?: number;
+      manual?: SiegeManualStateDto;
     }
   >
 >;
-/** Wszystkie 20 wariantów błędu z polami (siege_battle_apply.rs:253, `rename_all_fields = camelCase`). */
+/** Wszystkie 21 wariantów błędu z polami (siege_battle_apply.rs:253, `rename_all_fields = camelCase`). */
 export type _SiegeError = Expect<
   Equal<
     SiegeBattleErrorDto,
@@ -510,6 +520,7 @@ export type _SiegeError = Expect<
     | { code: 'no_defenders_wall_intact'; cityId: number }
     | { code: 'no_defenders_capture_requested'; cityId: number }
     | { code: 'not_finished' }
+    | { code: 'manual_control'; error: SiegeManualError }
     | { code: 'session'; detail: string }
     | { code: 'adapter'; detail: string }
     | { code: 'producer'; detail: string }

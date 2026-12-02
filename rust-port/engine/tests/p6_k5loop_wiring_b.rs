@@ -1017,6 +1017,33 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
         ManualControlError::InvalidTarget,
     );
 
+    // Ten wojownik jest zamknięty między trzema swoimi oddziałami a granicą planszy.
+    let blocked = payload
+        .units
+        .iter()
+        .find(|u| u.unit_id == "7003")
+        .unwrap()
+        .battle_id;
+    let denied = send(&mut live, submit(blocked, attack, false)).unwrap();
+    let denied = battle(&denied);
+    assert!(!denied
+        .actions
+        .iter()
+        .any(|a| matches!(a.action, BattleActionKindDto::Move { id, .. } if id.get() == blocked)));
+    let pose = |frame: &SiegeBattlePayload| {
+        let u = frame
+            .frame
+            .as_ref()
+            .unwrap()
+            .units
+            .iter()
+            .find(|u| u.id.get() == blocked)
+            .unwrap();
+        (u.col, u.row)
+    };
+    assert_eq!(pose(denied), pose(payload));
+    assert_eq!(denied.manual.as_ref().unwrap().refresh_count, 1);
+
     let staged = send(&mut live, submit(subject, attack, true)).unwrap();
     assert_eq!(
         battle(&staged).manual.as_ref().unwrap().queued_unit_ids,
@@ -1065,7 +1092,7 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
             .acted;
         if acted {
             assert!(!manual.queue_active && !manual.busy);
-            assert_eq!(manual.refresh_count, 1);
+            assert_eq!(manual.refresh_count, 2);
             completed = Some(p.frame.as_ref().unwrap().v_now);
             break;
         }
@@ -1082,9 +1109,30 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
     assert_eq!(reject.code, BridgeErrorCode::EngineRejected);
     siege_battle_apply::clear_live_session_cache();
     let rebuilt = send(&mut live, step(0.0)).unwrap();
-    assert_eq!(battle(&rebuilt).manual.as_ref().unwrap().refresh_count, 1);
+    assert_eq!(battle(&rebuilt).manual.as_ref().unwrap().refresh_count, 2);
     assert_eq!(state_of(&rebuilt), &state);
     let skipped = send(&mut live, EngineCommand::SkipSiegeBattle).unwrap();
     assert_eq!(battle(&skipped).phase, SiegeBattlePhaseDto::Finished);
     assert!(send(&mut live, command(SiegeControl::Continue)).is_err());
+
+    let mut busy = bridge_for(state);
+    send(&mut busy, start()).unwrap();
+    let continued = send(&mut busy, command(SiegeControl::Continue)).unwrap();
+    assert!(battle(&continued).manual.as_ref().unwrap().busy);
+    let pending = send(&mut busy, submit(subject, attack, false)).unwrap();
+    let pending = battle(&pending).manual.as_ref().unwrap();
+    assert!(pending.busy && pending.queue_active);
+    assert_eq!(pending.executing_unit_id, None);
+    let early = send(&mut busy, step(48.0)).unwrap();
+    let early = battle(&early);
+    assert_eq!(early.frame.as_ref().unwrap().v_now, 32.0);
+    assert!(early.manual.as_ref().unwrap().queue_active);
+    assert_eq!(early.manual.as_ref().unwrap().executing_unit_id, None);
+    let retry = send(&mut busy, step(16.0)).unwrap();
+    let retry = battle(&retry);
+    assert_eq!(retry.frame.as_ref().unwrap().v_now, 48.0);
+    assert_eq!(
+        retry.manual.as_ref().unwrap().executing_unit_id,
+        Some(subject)
+    );
 }

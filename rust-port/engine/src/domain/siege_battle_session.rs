@@ -1331,10 +1331,10 @@ impl SiegeBattleSession {
     }
 
     fn manual_target_valid(&self, order: PlayerOrder) -> bool {
-        use crate::domain::battle_setup::{PLAY_COL0, PLAY_COL1, PLAY_ROW0, PLAY_ROW1};
         match order {
             PlayerOrder::Move { col, row } | PlayerOrder::AttackMove { col, row } => {
-                (PLAY_COL0..=PLAY_COL1).contains(&col) && (PLAY_ROW0..=PLAY_ROW1).contains(&row)
+                (0..i64::from(self.field.map.cols())).contains(&col)
+                    && (0..i64::from(self.field.map.rows())).contains(&row)
             }
             PlayerOrder::Attack { target_id } => self
                 .lp
