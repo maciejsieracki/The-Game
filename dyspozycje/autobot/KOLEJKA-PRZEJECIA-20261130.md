@@ -187,3 +187,7 @@ Operator zakończył oba przebiegi FALI 949 do t25. W control city0 gracza miał
 ## Audyt AI — nowa partia z ręcznym prowadzeniem gracza
 
 Użytkownik zlecił nową partię bez autopilota gracza. Operator porównuje rozwój z AI, zapisuje decyzje gracza, procenty i czynniki wzrostu oraz zasoby, technologie i rzeczywiste wydatki na ulepszenia. Baza ROBOCZA FALA 949 a063997827f7bed2082529a408fa369f571c8442. Wykorzystać diagnostykę odczytową. Nie jest potrzebny zapis pierwotnej partii do rozpoczęcia nowej próby.
+
+## Wynik ręcznej partii FALA 949 do tury 20
+
+Operator 6d4bcf7d i niezależna ocena c18d1e3e potwierdzone zdalnie na gałęzi audytu. Autopilot gracza wyłączony. Rzym i Kapua miały w turach 4, 13 i 20 odpowiednio 1, 2 i 4 mieszkańców. T20 czterej obserwowani właściciele AI z jednym miastem mieli 6, 6, 5 i 5. Dane nie przypisują przyczyny. Wydana gra nie udostępnia procentów wzrostu per miasto AI ani księgi kosztów AI. Operator uzupełnia pomiar w odizolowanym buildzie diagnostycznym.
