@@ -134,3 +134,23 @@ Zdalne porównania potwierdzają trzy wcześniej zintegrowane zakresy w `parity-
 Wspólna bramka CI ma istniejące wykonanie na gałęzi `codex/taurus-ci-gates-preflight-20261202`. [Przebieg 818](https://github.com/maciejsieracki/The-Game/actions/runs/46946182056) potwierdza formatowanie i golden vectors na Windows. Pełne testy Windows zatrzymały się na `assets_manifest` (1 PASS, 12 FAIL), job Linux został anulowany. [Kandydat naprawczy `7e85bb70`](https://github.com/maciejsieracki/The-Game/commit/7e85bb701c2cfd3a71a0ec021e468793481dd4aa) dodaje tolerancję CRLF parsera i wyłącza konwersję assetów przy checkout na Windows. Na tym dokładnym SHA [przebieg 819](https://github.com/maciejsieracki/The-Game/actions/runs/46950994899) jest w toku. Następny dowód to końcowy wynik istniejącego przebiegu, osobno dla Windows i Linuksa.
 
 Odczytano wspólną kolejkę i [kolejkę Rust `6f7e324f`](https://github.com/maciejsieracki/The-Game/commit/6f7e324fe296912d71951442c7c5ea5cf9a4ba1a). W9 B r1 ma ostatni odczyt 16/16 mostu, z otwartą bramką klienta, rollbacku, restore i pełnych testów. W7 i V6 mają zapisane checkpointy. W dostępnym wykonawcy nie wykryto lokalnego Cargo ani roli dla tych tematów. Brak wspólnego potwierdzenia wolnego slotu obu koordynatorów. Odczyt istniejących dowodów wykonano bez nowej roli i bez ponownego uruchomienia CI.
+
+### Końcowy odczyt CI 819 i kandydat r3 — 2 grudnia 2026
+
+[Przebieg 819](https://github.com/maciejsieracki/The-Game/actions/runs/46950994899) dla `7e85bb701c2cfd3a71a0ec021e468793481dd4aa` zakończył się bez pełnej bramki. Format i golden vectors przeszły na obu systemach. Odczyt logów kroku `All engine targets`:
+
+| System | Ostatni wynik | Dowód |
+|---|---|---|
+| Windows | `assets_manifest` **14/14 PASS**. Przed anulowaniem 242 zakończone zestawy, 2 233 PASS, 0 FAIL, 0 pominiętych. | Anulowanie po 45 minutach czasu joba. Ostatni otwarty zestaw to `p6_k5loop_wiring_a_pin`. [Log Windows](https://github.com/maciejsieracki/The-Game/actions/runs/46950994899/job/143711858957) |
+| Linux | 460 zakończonych zestawów, 3 715 PASS, 1 FAIL, 1 pominięty. | `dir_mutant_selftest_wykrywa_zamiane_kierunkow` w `p6_siege_tactics_loop_body_pin`: checkout miał `--depth=1`, a generator wymaga `git show 07d2fbd72:gra/src/battle/battleScene.ts`. Exit 101. [Log Linux](https://github.com/maciejsieracki/The-Game/actions/runs/46950994899/job/143711859584) |
+
+Clippy i benchmarki pominięto w obu jobach. Odczyt Git potwierdził obecność historycznej ścieżki pod `07d2fbd72f758705f8e1d59cc4968027ffbafe75` i osiągalność tego commita z `main a063997827f7bed2082529a408fa369f571c8442`. Istniejący Operator r3 ma już zdalny commit [`08a6f719`](https://github.com/maciejsieracki/The-Game/commit/08a6f7195c00b1bf912cff8f96b64b5c0aca3ccc) na `codex/taurus-ci-gates-preflight-20261202`. Diff workflow potwierdza pełną historię checkout i limit 90 min obu jobów, z zachowaniem `core.autocrlf=false` na Windows. Odczyt Actions dla tego SHA zwrócił pustą listę przebiegów. Następny krok istniejącego właściciela CI to niezależna ocena i Final Control, następnie jeden przebieg dla zatwierdzonego SHA. Odczyt nie zmienia werdyktu CI ani nie uruchamia równoległej poprawki.
+
+| Zakres | Ostatnia potwierdzona bramka | Blokada i następny krok |
+|---|---|---|
+| #417A r2 | 8/11 PASS, `ab7071b61` w parity, fmt/Clippy PASS i 4 432 testy. | Zatwierdzona podstawa portu oblężenia i pełna bramka integracyjna na `main`. |
+| #417A r3/r4 | 8/11 PASS, `c77fe18d` w parity, fmt/Clippy PASS i 4 436 testów. | Integracja po podstawie r2. Wydanie produkcyjnego ręcznego szturmu wymaga też bramek #422. |
+| #422 r3 | 8/11 BLOCK/INFRA, GAME PASS w `b3d66a0a`. Natywne Z1 PASS na zamrożonym `045f50af`, 4 442 zaliczone testy silnika na tym kandydacie. | Niezależne rozstrzygnięcie dowodu Z1 po potwierdzeniu slotu. Następnie uzgodnić wspólne pliki z W9 B i powtórzyć Z1 oraz pełną bramkę na złożonym kodzie. |
+| DYSTANS-PĘTLA r1 | 8/11 PASS-WITH-NOTES, `a4087f332` w parity. Po integracji Rust 2 609 PASS, 0 FAIL, 1 pominięty. | Wydzielić zatwierdzone formuły i dane oraz przejść pełną regresję na `main`. |
+
+Refy `main a0639978`, `parity-v2 c8fd76cf`, `codex/rust-422-wip 045f50af` i kolejka Rust `6f7e324f` bez zmian. W9 B ma zarejestrowany slot 3D i 16/16 mostu, a W7 i V6 mają zapisane checkpointy. W lokalnym wykonawcy nie zaobserwowano procesu tych ról. Brak wspólnego potwierdzenia wolnego slotu obu koordynatorów. Etapy 9–11 wszystkich czterech pozycji są otwarte.
