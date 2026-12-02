@@ -11915,11 +11915,19 @@ const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
 const RIVER_TREE_TRIALS = 12;
 /** Ile razy rozbudowujemy tę samą główną, szukając drzewa z bilansem ≥ 1:4:16. */
 const RIVER_TREE_BUILD_ATTEMPTS = 6;
-let riverTreeSearchTuningOverride: { branchTrials: number; buildAttempts: number } | null = null;
+type RiverTreeSearchTuning = {
+  branchTrials: number;
+  buildAttempts: number;
+  maxMainCandidates?: number;
+  backtrackBudget?: number;
+  backtrackBudgetPerMain?: number;
+  replaceGreedy?: boolean;
+};
+let riverTreeSearchTuningOverride: RiverTreeSearchTuning | null = null;
 
 /** Test-only override for measuring search breadth; null restores production defaults. */
 export function setRiverTreeSearchTuningOverride(
-  tuning: { branchTrials: number; buildAttempts: number } | null,
+  tuning: RiverTreeSearchTuning | null,
 ): void {
   riverTreeSearchTuningOverride = tuning;
 }
@@ -12174,6 +12182,73 @@ function riverTreeAddBranches(
 }
 
 /**
+ * Bounded, deterministic backtracking prototype. Each accepted medium must first receive four
+ * tributaries; only then can it count toward the main's four-medium minimum. All production
+ * geometry filters in riverTreeTryBranch remain in force. This is enabled only by a test override.
+ */
+function riverTreeBuildCompleteSubtreeBacktracking(
+  st: RiverTreeState,
+  mainIdx: number,
+  center: { q: number; r: number } | null,
+  maxExpansions: number,
+): { success: boolean; expansions: number } {
+  let expansions = 0;
+  const canExpand = () => expansions < maxExpansions;
+  const canUseAnchor = (
+    taken: Array<{ i: number; side: number }>, i: number, side: number,
+    sameGap: number, oppGap: number,
+  ) => !taken.some((t) => Math.abs(t.i - i) < (t.side === side ? sameGap : oppGap));
+
+  const addFourTributaries = (
+    mediumIdx: number, taken: Array<{ i: number; side: number }>,
+  ): boolean => {
+    if (taken.length >= RIVER_TREE_SMALLS_PER_MEDIUM) return true;
+    const parentLen = st.paths[mediumIdx]!.length;
+    for (let i = 1; i < parentLen - 1; i++) {
+      const point = st.paths[mediumIdx]![i]!;
+      if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999) < 2) continue;
+      for (const side of [1, -1]) {
+        if (!canUseAnchor(taken, i, side, 1, 1)) continue;
+        if (!canExpand()) return false;
+        expansions++;
+        const base = st.paths.length;
+        const branch = riverTreeTryBranch(st, mediumIdx, i, side, 'tributary', center);
+        if (!branch) continue;
+        if (addFourTributaries(mediumIdx, [...taken, { i, side }])) return true;
+        riverTreeRollback(st, base);
+        if (!canExpand()) return false;
+      }
+    }
+    return false;
+  };
+
+  const addFourMediums = (taken: Array<{ i: number; side: number }>): boolean => {
+    if (taken.length >= RIVER_TREE_MEDIUMS_PER_MAIN) return true;
+    const parentLen = st.paths[mainIdx]!.length;
+    for (let i = 1; i < parentLen - 1; i++) {
+      const point = st.paths[mainIdx]![i]!;
+      if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999) < 3) continue;
+      for (const side of [1, -1]) {
+        if (!canUseAnchor(taken, i, side, 5, 2)) continue;
+        if (!canExpand()) return false;
+        expansions++;
+        const base = st.paths.length;
+        const branch = riverTreeTryBranch(st, mainIdx, i, side, 'medium', center);
+        if (!branch) continue;
+        const mediumIdx = st.paths.length - 1;
+        if (addFourTributaries(mediumIdx, [])
+          && addFourMediums([...taken, { i, side }])) return true;
+        riverTreeRollback(st, base);
+        if (!canExpand()) return false;
+      }
+    }
+    return false;
+  };
+
+  return { success: addFourMediums([]), expansions };
+}
+
+/**
  * Enforce the actual per-parent contract. Aggregate totals can hide a medium with too few
  * tributaries, so discard every medium below its own four-child minimum, then discard every
  * main that has fewer than four surviving mediums. This intentionally reduces the number of
@@ -12375,6 +12450,8 @@ export type RiverTreeMassDiagnostics = {
   failedFullTrees: number; bestMeds: number; bestValidMeds: number;
   bestChildrenPerMedium: number; maxMainPathLength: number; bestTributaries: number;
   buildAttempts: number; buildMs: number;
+  backtrackExpansions: number; backtrackingSuccesses: number;
+  acceptedMainCandidates: Array<{ mouth: string; length: number }>;
 };
 
 /**
@@ -12440,8 +12517,12 @@ function generateRiverTree(
     let bestTributaries = 0;
     let buildAttempts = 0;
     let buildMs = 0;
+    let backtrackExpansions = 0;
+    let backtrackingSuccesses = 0;
+    let remainingBacktrackBudget = riverTreeSearchTuningOverride?.backtrackBudget ?? 0;
+    const acceptedMainCandidates: Array<{ mouth: string; length: number }> = [];
     const treeBuildAttemptCount = riverTreeSearchTuningOverride?.buildAttempts ?? RIVER_TREE_BUILD_ATTEMPTS;
-    const maxAttempts = want * 6 + 10;
+    const maxAttempts = riverTreeSearchTuningOverride?.maxMainCandidates ?? want * 6 + 10;
     while (placed < want && attempts < maxAttempts) {
       attempts++;
       // Priorytet: ujście w najdalszej brakującej luce wybrzeża; rozstaw od istniejących rzek
@@ -12503,6 +12584,7 @@ function generateRiverTree(
       if (onMassDiagnostics) {
         mainsTraced++;
         maxMainPathLength = Math.max(maxMainPathLength, main.length);
+        acceptedMainCandidates.push({ mouth: hexKey(bestM.q, bestM.r), length: main.length });
       }
       const mainIdx = st.paths.length;
       riverTreeCommit(st, main, 'main', -1);
@@ -12510,6 +12592,33 @@ function generateRiverTree(
       // Kilka podejść do rozbudowy tej samej głównej; zostaje podejście z najlepszym bilansem
       // (nadwyżka małych nad 4·średnie, przy ≥4 średnich).
       const base = st.paths.length;
+      if (riverTreeSearchTuningOverride?.replaceGreedy
+        && riverTreeSearchTuningOverride.backtrackBudget != null) {
+        const perMainBudget = riverTreeSearchTuningOverride.backtrackBudgetPerMain
+          ?? riverTreeSearchTuningOverride.backtrackBudget;
+        const allocatedBudget = Math.min(perMainBudget, remainingBacktrackBudget);
+        const search = riverTreeBuildCompleteSubtreeBacktracking(
+          st, mainIdx, centroid, allocatedBudget,
+        );
+        remainingBacktrackBudget -= search.expansions;
+        if (onMassDiagnostics) backtrackExpansions += search.expansions;
+        if (!search.success) {
+          st.curTree = -1;
+          riverTreeRollback(st, mainIdx);
+          continue;
+        }
+        const treeSet = st.paths.slice(base).map((path, i) => ({
+          path, kind: st.kinds[base + i]!, parent: st.parent[base + i]!,
+        }));
+        riverTreeRollback(st, base);
+        for (const branch of treeSet) riverTreeCommit(st, branch.path, branch.kind, branch.parent);
+        backtrackingSuccesses++;
+        placed++;
+        st.curTree = -1;
+        riverTreeRebuild(st);
+        report(Math.min(95, (doneLand / totalLand) * 95));
+        continue;
+      }
       let treeBest = -Infinity;
       let treeSet: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
       for (let attempt = 0; attempt < treeBuildAttemptCount; attempt++) {
@@ -12586,6 +12695,8 @@ function generateRiverTree(
       finalizeRejected, mainsTraced, fullTrees: placed,
       failedFullTrees, bestMeds, bestValidMeds, bestChildrenPerMedium, maxMainPathLength,
       bestTributaries, buildAttempts, buildMs,
+      backtrackExpansions, backtrackingSuccesses,
+      acceptedMainCandidates,
     });
   }
   if (!onlyMain) riverTreePruneToRatio(st);

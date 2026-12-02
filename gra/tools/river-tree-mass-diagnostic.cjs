@@ -4,6 +4,9 @@
  * It builds one Continents 168x120 s42 map, then repeats tree-only generation on isolated copies
  * of final land masses. `--full-sweep` runs 12 default and 12 wider-search trials for mass 265,
  * plus four default trials for 145 and 83; default mode runs one deterministic case per setting.
+ * `--backtrack` adds a 512-expansion-per-main complete-subtree search, capped at 2048 expansions
+ * per mass, for mass 265.
+ * `--all-main-candidates` tests every ranked outlet once at minLen=25 for masses 145 and 83.
  */
 const esbuild = require('esbuild');
 const fs = require('fs');
@@ -60,6 +63,8 @@ console.log(`source map=continents 168x120 seed=42; target masses=${targets.map(
 const paramsBase = M.resolveRiverMapParams('medium', W, H);
 console.log(`resolved medium main minLen=${paramsBase.minLen}, maxLen=${paramsBase.maxLen}`);
 const fullSweep = process.argv.includes('--full-sweep');
+const backtrack = process.argv.includes('--backtrack');
+const allMainCandidates = process.argv.includes('--all-main-candidates');
 for (const target of targets) {
   const runs = [];
   const repeats = fullSweep ? (target.size === 265 ? 12 : 4) : 1;
@@ -71,9 +76,34 @@ for (const target of targets) {
   }
   // One paired parameter diagnosis, same deterministic RNG, to expose main-length gating.
   runs.push({ rep: 0, name: 'main-minLen-12', branchTrials: 12, buildAttempts: 6, minLen: 12 });
+  if (backtrack && target.size === 265) {
+    runs.push({
+      rep: 0, name: 'backtracking-512-per-main', branchTrials: 12, buildAttempts: 6,
+      minLen: paramsBase.minLen, maxMainCandidates: 22,
+      backtrackBudget: 2048, backtrackBudgetPerMain: 512, replaceGreedy: true,
+    });
+  }
+  if (backtrack && target.size === 145) {
+    runs.push({
+      rep: 0, name: 'backtracking-512-per-main', branchTrials: 12, buildAttempts: 6,
+      minLen: paramsBase.minLen, maxMainCandidates: Number.MAX_SAFE_INTEGER,
+      backtrackBudget: 2048, backtrackBudgetPerMain: 512, replaceGreedy: true,
+    });
+  }
+  if (allMainCandidates && (target.size === 145 || target.size === 83)) {
+    runs.push({
+      rep: 0, name: 'all-ranked-main-candidates', branchTrials: 12, buildAttempts: 6,
+      minLen: paramsBase.minLen, maxMainCandidates: Number.MAX_SAFE_INTEGER,
+    });
+  }
   for (const run of runs) {
     const hexes = cloneIsolated(map.hexes, target.keys);
-    M.setRiverTreeSearchTuningOverride({ branchTrials: run.branchTrials, buildAttempts: run.buildAttempts });
+    M.setRiverTreeSearchTuningOverride({
+      branchTrials: run.branchTrials, buildAttempts: run.buildAttempts,
+      maxMainCandidates: run.maxMainCandidates,
+      backtrackBudget: run.backtrackBudget, replaceGreedy: run.replaceGreedy,
+      backtrackBudgetPerMain: run.backtrackBudgetPerMain,
+    });
     const diagnostics = [];
     const params = { ...paramsBase, minLen: run.minLen };
     const seed = (MAP_SEED + 1) * 1000 + target.size * 10 + run.rep;
