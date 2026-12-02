@@ -193,6 +193,7 @@ export {
   recomputeCityFoodBalancesInEcon, militaryFoodConsumptionWithSpichlerz,
   spichlerzSolArmyBonusActive,
 } from '../src/game/turn-economy';
+export { applyPopulationGrowthPace } from '../src/game/population-growth-tempo';
 export { buildEmpireFoodParams, freshEmpireFoodState } from '../src/game/empire-food';
 export { WYZYWIENIE_MAX, WYZYWIENIE_MIN } from '../src/game/population-growth-v85';
 // R-AUTO-WYZYWIENIE-KRYTERIUM-Q1=A: getMaxSafePoziomRacjiForPlayerCity (Część 9 niżej) liczy
@@ -237,11 +238,13 @@ function runScenario({ cityOverrides, econRow, rationParams }) {
   const fn = new Function(
     'cities', 'isCityAutoWyzywienieEnabled', 'ensureCityRationDefaults',
     'getCityRationLevel', 'markCityStateDirty', 'getMaxSafePoziomRacjiForPlayerCity', 'cityId',
+    'isHuman', 'HUMAN_OWNER_PRIMARY', 'autoRationsStockpileOwners', 'humanSeats',
     fnBody,
   );
   fn(
     ctx.cities, ctx.isCityAutoWyzywienieEnabled, ctx.ensureCityRationDefaults,
     ctx.getCityRationLevel, ctx.markCityStateDirty, ctx.getMaxSafePoziomRacjiForPlayerCity, city.id,
+    ownerId => ownerId === 0, 0, new Set(), { humanOwnerIds: [0] },
   );
   return { city, dirtyCalls };
 }
@@ -381,8 +384,8 @@ const cgbBody = sliceFunctionBody(cityPanelSrc, cgbSig);
 ok(cgbBody !== null, 'znaleziono ciało clampedGrowthBreakdown w cityPanel.ts');
 
 function runClampedGrowthBreakdown(view, maxSafe) {
-  const fn = new Function('view', 'maxSafe', 'rationGrowthPercent', cgbBody);
-  return fn(view, maxSafe, M.rationGrowthPercent);
+  const fn = new Function('view', 'maxSafe', 'rationGrowthPercent', 'applyPopulationGrowthPace', cgbBody);
+  return fn(view, maxSafe, M.rationGrowthPercent, M.applyPopulationGrowthPace);
 }
 
 const bdRaw = {
@@ -494,7 +497,7 @@ const gmsBody = gmsBodyTs
   : null;
 
 function runGetMaxSafePoziomRacjiForPlayerCity({
-  cityId, cities, previewPerCity, zapasyPrzed, units: unitsOverride,
+  cityId, cities, previewPerCity, zapasyPrzed, units: unitsOverride, stockpileOwners = [], humanOwnerIds = [0],
 }) {
   const previewCityEconomy = () => ({ perCity: previewPerCity });
   const player = { civType: 'grecy', era: 'kamien', zbadane: new Set() };
@@ -512,7 +515,7 @@ function runGetMaxSafePoziomRacjiForPlayerCity({
   const makeOwnerEmpireStockResolver = () => (() => 0);
   const ownerDefaultPodzialHandlu = 0.5;
   const ownerDefaultPodzialPracy = 0.5;
-  const empireFoodStates = new Map([[0, { zapasyPanstwa: zapasyPrzed, turyUjemnychZapasow: 0 }]]);
+  const empireFoodStates = new Map(humanOwnerIds.map(ownerId => [ownerId, { zapasyPanstwa: zapasyPrzed, turyUjemnychZapasow: 0 }]));
   const _maxSafeRationCache = new Map();
   // R-AUTO-WYZYWIENIE-KRYTERIUM-Q1=A: ciało teraz liczy kosztArmii inline (patrz komentarz przy
   // ENTRY wyżej). `units` domyślnie [] -- scenariusze E/F (blokada 2, oblężenie/insolvent) nie
@@ -536,7 +539,7 @@ function runGetMaxSafePoziomRacjiForPlayerCity({
     'loadUpkeepParams', 'militaryFoodConsumptionWithSpichlerz', 'spichlerzSolArmyBonusActive',
     'units', 'unitFoodTbl', 'cityAtUnit', 'isCampingForFoodDiscount', 'territoryOwnerAt',
     'buildEconParams', 'cityPopulationCap', 'resolvePopulationCapMatrixDelta', 'cityHasSpichlerzBuilding',
-    'kosztJednostekPaceUtrzymania',
+    'kosztJednostekPaceUtrzymania', 'isHuman', 'playerStateByHuman', 'autoRationsStockpileOwners', 'humanSeats', 'HUMAN_OWNER_PRIMARY',
     gmsBody,
   );
   const result = fn(
@@ -550,7 +553,7 @@ function runGetMaxSafePoziomRacjiForPlayerCity({
     units, unitFoodTbl, cityAtUnit, isCampingForFoodDiscount, territoryOwnerAt,
     M.buildEconParams, M.cityPopulationCap, M.resolvePopulationCapMatrixDelta, M.cityHasSpichlerzBuilding,
     // R-WEB-TEST-DEBT-Q13 r5: UPKEEPPACE (FALA 887) -- ciało czyta tempo kosztów jednostek; domyślne w main = 'niski'.
-    () => 'niski',
+    () => 'niski', ownerId => humanOwnerIds.includes(ownerId), new Map(), new Set(stockpileOwners), { humanOwnerIds }, 0,
   );
   return { result, _maxSafeRationCache };
 }
@@ -637,6 +640,22 @@ if (gmsBody) {
     `Scenariusz G (N2): koszt armii FAKTYCZNIE obniża "Limit Spichlerza" dla tego samego ` +
     `miasta/danych (armia=${scenGArmy.result} < pusta=${scenGEmpty.result}) -- dowód, że ` +
     `wiązanie kosztArmii w main.ts jest wykonywane, nie tylko obecne w kodzie martwym`);
+}
+
+if (gmsBody) {
+  function stockpileLimit(ownerId, stockpileOwners, autoWyzywienie) {
+    const city = { id: 'managed', ownerId, population: 2, poziomRacji: 2, rationMigratedV114: true, autoWyzywienie };
+    const econ = { cityId: city.id, ownerId, oblegany: false, zywnoscBrutto: 8, kosztRacji: 8, bilansLokalny: 0 };
+    return runGetMaxSafePoziomRacjiForPlayerCity({
+      cityId: city.id, cities: [city], previewPerCity: [econ], zapasyPrzed: 4,
+      stockpileOwners, humanOwnerIds: [0, 7],
+    }).result;
+  }
+  ok(stockpileLimit(0, [], true) === 2, 'Podgląd: domyślny tryb gracza chroni zapasy');
+  ok(stockpileLimit(0, [0], true) === 3, 'Podgląd: automat może pokryć niedobór 4 z zapasów');
+  ok(stockpileLimit(0, [0], false) === 2, 'Podgląd: ustawienie nie zmienia ręcznych racji');
+  ok(stockpileLimit(7, [7], true) === 3, 'Podgląd: tryb działa dla drugiego fotela');
+  ok(stockpileLimit(0, [7], true) === 2, 'Podgląd: ustawienie drugiego fotela jest niezależne');
 }
 
 // Sprzątanie plików tymczasowych esbuild.

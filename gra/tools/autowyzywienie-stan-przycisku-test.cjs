@@ -70,7 +70,7 @@ const GRA = path.resolve(__dirname, '..');
 const ENTRY = path.resolve(__dirname, '.autowyz-stan-entry.ts');
 const OUT_PO = path.resolve(__dirname, '.autowyz-stan-bundle.cjs');
 const OUT_PRZED = path.resolve(__dirname, '.autowyz-stan-bundle-przed.cjs');
-const FALLBACK_CHROME = '/opt/pw-browsers/chromium';
+const FALLBACK_CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? '/opt/pw-browsers/chromium';
 const CITY_PANEL = path.resolve(GRA, 'src', 'ui', 'cityPanel.ts');
 const EMPIRE_PANEL = path.resolve(GRA, 'src', 'ui', 'empireDetailPanel.ts');
 const BRAND_DIR = path.resolve(GRA, 'src', 'ui', 'icons', 'brand');
@@ -328,7 +328,19 @@ async function renderAndRead(browser, bundleFile, shotPrefix) {
     };
     window.__renderTryb('auto');
 
+    const stockpileEnabled = new Set();
+    let activeOwnerId = 0;
+    window.__showRationsForOwner = ownerId => {
+      activeOwnerId = ownerId;
+      empStage.innerHTML = window.__renderRacjeSection();
+    };
     window.__configureEmpireGlobalDefaults({
+      getActiveOwnerId: () => activeOwnerId,
+      getOwnerAutoRationsStockpile: ownerId => stockpileEnabled.has(ownerId),
+      onOwnerAutoRationsStockpileChange: (ownerId, enabled) => {
+        if (enabled) stockpileEnabled.add(ownerId);
+        else stockpileEnabled.delete(ownerId);
+      },
       getOwnerDefaultPoziomRacji: () => 4,
       onOwnerDefaultPoziomRacjiChange: () => {},
       onOwnerSetAutoWyzywienieForAll: () => {},
@@ -376,8 +388,22 @@ async function renderAndRead(browser, bundleFile, shotPrefix) {
   });
   if (shotPrefix) await page.locator('#emp-stage').screenshot({ path: shotPrefix + 'spichlerz.png' });
 
+  const stockpileControl = page.getByRole('checkbox', { name: 'Korzystaj z zapasów' });
+  const primaryOff = !(await stockpileControl.isChecked());
+  await page.evaluate(() => window.__showRationsForOwner(7));
+  const secondOff = !(await stockpileControl.isChecked());
+  await stockpileControl.check();
+  await page.evaluate(() => window.__showRationsForOwner(0));
+  const primaryStillOff = !(await stockpileControl.isChecked());
+  await page.evaluate(() => window.__showRationsForOwner(7));
+  const secondStillOn = await stockpileControl.isChecked();
+  await stockpileControl.uncheck();
+  await page.evaluate(() => window.__showRationsForOwner(7));
+  const secondAgainOff = !(await stockpileControl.isChecked());
+
   await page.close();
-  return { boot, ref, autoMode, indMode, spichlerz, pageErrors };
+  return { boot, ref, autoMode, indMode, spichlerz, pageErrors,
+    stockpile: { primaryOff, secondOff, primaryStillOff, secondStillOn, secondAgainOff } };
 }
 
 async function main() {
@@ -460,6 +486,8 @@ async function main() {
     await browser.close();
   }
 
+  check('Spichlerz: przełącznik zapasów można włączyć/wyłączyć bez zmiany drugiego fotela',
+    Object.values(po.stockpile).every(Boolean), po.stockpile);
   check('boot: panel miasta i sekcja Spichlerza wyrenderowane bez błędu strony',
     !po.boot.error && po.pageErrors.length === 0, { boot: po.boot, err: po.pageErrors });
   check('boot: obie połówki przełącznika istnieją w wyrenderowanym panelu miasta',
