@@ -71,15 +71,13 @@ try {
   } = api;
 
   console.log('--- kontrakt Q1/Q3, R-WOJNA-WYMUSZONA-REGULY-Q1 Część A/C ---');
-  // KANDYDAT R-WEB-STONE-ERA-ENTRY-40 (R-WEB-TEST-DEBT-Q13): pin tury wejscia w epoke Kamienia = 40 zgodnie z
-  // war-rules-params.json (decyzja 2026-11-10); osobny temat R-WEB-* ma rozstrzygnac, czy kod (tura globalna) ma byc zgodny z decyzja.
-  eq(startTurn, 40, 'R-WOJNA-WYMUSZONA-REGULY-Q1 (Część A): start po 40 turach (z war-rules-params.json)');
+  eq(startTurn, 60, 'R-WEB-STONE-ERA-WAR-TURN-60-Q1: start po 60 turach (z war-rules-params.json)');
   eq(cityLimit, 2, 'pokój po 2 miastach');
   eq(restTurns, 20, 'odpoczynek 20 tur');
   eq(cooldownTurns, 20, 'cooldown tej samej cywilizacji 20 tur');
   eq(maxDurationTurns, 20, 'R-WOJNA-WYMUSZONA-REGULY-Q1 (Część C): limit czasu trwania pary = 20 tur');
 
-  console.log('--- trigger po turn 25 i guardy ownera (R-WOJNA-WYMUSZONA-REGULY-Q1 Część A) ---');
+  console.log('--- trigger t59/t60 i guardy ownera (R-WEB-STONE-ERA-WAR-TURN-60-Q1) ---');
   const eligibility = (currentTurn, overrides = {}) => isEligibleForStoneForcedWar({
     isMainAiCiv: true,
     isAlreadyAtWarAnyRole: false,
@@ -87,12 +85,12 @@ try {
     isStoneEra: true,
     ...overrides,
   });
-  assert(!eligibility(39), 'brak wojny przed turn 40');
-  assert(eligibility(40), 'wojna dostępna od turn 40');
-  assert(eligibility(41), 'wojna nadal dostępna po turn 40');
-  assert(!eligibility(40, { isMainAiCiv: false }), 'brak dla player/miasta-państwa/barbarzyńcy');
-  assert(!eligibility(40, { isAlreadyAtWarAnyRole: true }), 'brak dla ownera już w wojnie');
-  assert(!eligibility(40, { isStoneEra: false }), 'brak dla ownera poza epoką Kamienia');
+  assert(!eligibility(59), 't59: Kamień zablokowany');
+  assert(eligibility(60), 't60: Kamień otwarty (inclusive threshold)');
+  assert(eligibility(61), 't61: Kamień pozostaje otwarty');
+  assert(!eligibility(60, { isMainAiCiv: false }), 'brak dla player/miasta-państwa/barbarzyńcy');
+  assert(!eligibility(60, { isAlreadyAtWarAnyRole: true }), 'brak dla ownera już w wojnie');
+  assert(!eligibility(60, { isStoneEra: false }), 'brak dla ownera poza epoką Kamienia');
 
   console.log('--- R-WEB-PEACE-RULES-R8R9-Q1 R9: brak automatycznego końca wojny Kamienia (czas / 2 miasta) ---');
   {
@@ -181,7 +179,7 @@ try {
   const cycle = new Set([2]);
   const restUntil = new Map([[2, 55]]);
   const active = new Map([
-    ['2_7', { attackerId: 2, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 }],
+    ['3_7', { attackerId: 3, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 }],
   ]);
   const save = JSON.parse(JSON.stringify(
     serializeStoneForcedWarState(pending, cycle, restUntil, active),
@@ -191,14 +189,17 @@ try {
   deepEq([...loaded.cycleOwners], [2], 'cycle przetrwał save/load');
   deepEq([...loaded.restUntilByOwner.entries()], [[2, 55]], 'restUntil przetrwał save/load');
   deepEq(
-    loaded.activeByPairKey.get('2_7'),
-    { attackerId: 2, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 },
+    loaded.activeByPairKey.get('3_7'),
+    { attackerId: 3, targetId: 7, capturedByAttacker: 1, capturedByDefender: 0 },
     'licznik aktywnej wojny przetrwał save/load',
   );
-  loaded.activeByPairKey.get('2_7').capturedByAttacker++;
+  assert(loaded.activeByPairKey.has('3_7'), 'saved active Stone war remains active after restore');
+  assert(!eligibility(59) && loaded.pendingOwners.has(2), 'pending owner loaded from save remains pending but cannot start at t59');
+  assert(eligibility(60) && loaded.pendingOwners.has(2), 'pending owner loaded from save becomes eligible at t60 without being discarded');
+  loaded.activeByPairKey.get('3_7').capturedByAttacker++;
   loaded.pendingOwners.delete(2);
   loaded.restUntilByOwner.set(2, 75);
-  assert(loaded.activeByPairKey.get('2_7').capturedByAttacker === 2, 'mutacja licznika działa');
+  assert(loaded.activeByPairKey.get('3_7').capturedByAttacker === 2, 'mutacja licznika działa');
   assert(!loaded.pendingOwners.has(2), 'mutacja pending działa');
   eq(loaded.restUntilByOwner.get(2), 75, 'mutacja odpoczynku działa');
   const oldSave = restoreStoneForcedWarState(undefined);

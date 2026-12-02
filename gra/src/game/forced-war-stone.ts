@@ -9,12 +9,8 @@ import {
 } from './forced-war-common';
 import { WAR_RULES_PARAMS } from './war-rules-multiwar';
 
-/**
- * R-WOJNA-WYMUSZONA-REGULY-Q1 (Część A): ochrona startowa mierzona turą gry —
- * podniesiona z 20 na 25 na jawne życzenie właściciela ("zmieńmy czas wybuchu wojny
- * na 25 tur od początku epoki, zarówno dla kamienia, jak i dla brązu"). Dla Kamienia
- * "tura gry" i "tura od początku epoki" są tożsame, bo każda cywilizacja zaczyna grę
- * w Kamieniu w turze 0 — zero zmiany mechanizmu, wyłącznie wartość stałej.
+/** Stone starts at game start, so its era-entry delay is measured from the global turn 0.
+ * The current threshold is configured in `gra/data/war-rules-params.json`.
  */
 export const WOJNA_KAMIEN_WYMUSZONA_START_TURY: number = WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone;
 export const WOJNA_KAMIEN_WYMUSZONA_MAX_MIASTA_ZDOBYTE_LUB_STRACONE = 2;

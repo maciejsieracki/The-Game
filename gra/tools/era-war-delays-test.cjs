@@ -4,7 +4,7 @@
  * Uruchamianie z gra/:  node tools/era-war-delays-test.cjs
  *
  * Reguły:
- *  - Kamień, Brąz i Żelazo: wojna wymaga 40 tur od wejścia TEGO ownera w epokę.
+ *  - Kamień: wymaga 60 tur od startu gry; Brąz i Żelazo: próg od wejścia wynosi 0.
  *  - Kamień zachowuje R1 (tura globalna 40); Brąz i Żelazo omijają R1.
  *  - Brąz i Żelazo: wojna wybucha 40 tur po wejściu TEGO ownera w epokę, NIEZALEŻNIE od
  *    tury gry (bramka R1 nie obowiązuje dla tagów bronze/iron).
@@ -62,7 +62,9 @@ function main() {
 
   console.log('--- P: parametry w data/war-rules-params.json ---');
   eq(M.WAR_RULES_PARAMS.delayInterCivWarsUntilTurn, 40, 'R1 zostaje: delayInterCivWarsUntilTurn = 40');
-  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 40, 'próg Kamienia = 40 (z JSON)');
+  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 60, 'próg Kamienia = 60 (z JSON)');
+  const paramsText = fs.readFileSync(path.join(GRA_ROOT, 'data', 'war-rules-params.json'), 'utf8');
+  assert(paramsText.includes('Stone forced era wars wait 60 turns'), 'opis parametru podaje próg Kamienia 60');
   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.bronze, 0, 'próg Brązu = 0 (z JSON; R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, było 40)');
   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.iron, 0, 'próg Żelaza = 0 (z JSON; R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1, było 40)');
   eq(JSON.stringify(M.WAR_RULES_PARAMS.eraForcedWarIgnoreR1), '["bronze","iron"]', 'eraForcedWarIgnoreR1 = [bronze, iron]');

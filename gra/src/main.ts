@@ -2592,8 +2592,8 @@ async function boot(): Promise<void> {
     const pendingForcedPeaceTreaties: PendingForcedPeaceTreaty[] = [];
     /**
      * R-EPOKA-KAMIEN-WYMUSZONA-WOJNA: osobny rejestr od Brązu. Ochrona startowa
-     * kończy się po 20 turach gry; dalej cykl działa według tych samych reguł
-     * odpoczynku, cooldownu pary i progu miast, ale nie miesza się ze stanem Brązu.
+     * trwa do `WOJNA_KAMIEN_WYMUSZONA_START_TURY` (60, z danych); dalej cykl działa
+     * według tych samych reguł odpoczynku, cooldownu pary i progu miast.
      */
     const stoneForceWarPendingOwners = new Set<number>();
     const stoneForceWarCycleOwners = new Set<number>();
@@ -46659,6 +46659,10 @@ async function boot(): Promise<void> {
             if (playerEpochNow === 3) backfillMissingEraEntryTurns(ironEraEnterTurnByOwner, new Map([[0, playerEpochNow]]), turn);
             // R-WEB-ERA-WAR-PLAYER-IN-ALL-ERAS-AND-MEASURE-Q1: ta sama bramka puli gracza (próg tur od
             // wejścia w epokę) steruje też jego udziałem jako wolnego celu fallbacku (freeTargetCandidates).
+            // Stone uses its own t60 floor; Bronze/Iron and other player eras keep the global R1 floor t40.
+            const playerPoolStartTurn = playerEraTagNow === 'stone'
+              ? WOJNA_KAMIEN_WYMUSZONA_START_TURY
+              : WAR_RULES_PARAMS.delayInterCivWarsUntilTurn;
             const playerEraPoolEligible = !!playerCity
               && isPlayerEligibleForEraWarPool({
                 currentTurn: turn,
@@ -46666,7 +46670,7 @@ async function boot(): Promise<void> {
                 activeForcedWarsTotal: totalActiveForcedWarsByOwner(0),
                 activeForcedWarsInPlayerEra: playerActiveForcedWarsInEra,
                 eraEnterTurn: playerEraTagNow === 'iron' ? ironEraEnterTurnByOwner.get(0) : bronzeEraEnterTurnByOwner.get(0),
-                poolStartTurn: WOJNA_KAMIEN_WYMUSZONA_START_TURY,
+                poolStartTurn: playerPoolStartTurn,
               }, WAR_RULES_PARAMS);
             if (playerCity && playerEraPoolEligible) {
               triggeredSubjects.push({ ownerId: 0, q: playerCity.q, r: playerCity.r });
@@ -47902,8 +47906,8 @@ async function boot(): Promise<void> {
                   forcedWarOwnAssignment?.era === 'stone' ? forcedWarOwnAssignment.targetId : undefined;
                 let ironForceWarTargetId: number | undefined =
                   forcedWarOwnAssignment?.era === 'iron' ? forcedWarOwnAssignment.targetId : undefined;
-                // R-EPOKA-KAMIEN-WYMUSZONA-WOJNA (Q1=A): po 20 turach od startu
-                // gry główna cywilizacja AI pozostająca w Kamieniu dostaje
+                // R-EPOKA-KAMIEN-WYMUSZONA-WOJNA: po progu `WOJNA_KAMIEN_WYMUSZONA_START_TURY`
+                // główna cywilizacja AI pozostająca w Kamieniu dostaje
                 // jednorazowy wpis pending. Wpis nie jest konsumowany przy samej
                 // próbie — dzięki temu wojna czeka, jeśli owner jest chwilowo w
                 // innej wojnie albo wszystkie cele są zablokowane. NIETKNIĘTE tą naprawą --

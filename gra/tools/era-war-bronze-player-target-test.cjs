@@ -80,7 +80,8 @@ function runWave(world) {
   let playerInPool = false;
   const poolOk = M.isPlayerEligibleForEraWarPool({
     currentTurn: turn, playerEpoch: playerEra, activeForcedWarsTotal: totalActive(0),
-    activeForcedWarsInPlayerEra: playerInEra, eraEnterTurn: playerEraEnterTurn, poolStartTurn: M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone,
+    activeForcedWarsInPlayerEra: playerInEra, eraEnterTurn: playerEraEnterTurn,
+    poolStartTurn: playerEra === 1 ? M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone : M.WAR_RULES_PARAMS.delayInterCivWarsUntilTurn,
   }, M.WAR_RULES_PARAMS);
   if (poolOk && playerEpochWarEnabled) { subjects.push({ ownerId: 0, q: playerCapital.q, r: playerCapital.r }); playerInPool = true; }
   const isEraWarExhausted = (oid) => !M.canCivJoinEraForcedWar(counts, oid, epochOf(oid), M.WAR_RULES_PARAMS);

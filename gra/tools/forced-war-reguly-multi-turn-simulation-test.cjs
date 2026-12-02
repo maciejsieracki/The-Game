@@ -27,7 +27,7 @@
  *   K3 — Normalny: gracz z 1 aktywną wojną wymuszoną NIE dostaje drugiej; Trudny: dostaje.
  *   K4 — Łatwy: mechanizm Kamienia/Brązu w ogóle się nie uruchamia przez wiele tur;
  *        inny powód wojny (gracz sam wypowiada) działa normalnie.
- *   K5 — próg startu: Kamień od tury 25 (nie 20); Brąz 25 tur PO wejściu w epokę,
+ *   K5 — próg startu: Kamień od tury 60; Brąz startuje na swoim progu bez zmiany,
  *        zmierzone NIEZALEŻNIE dla dwóch cywilizacji wchodzących w Brąz w różnych turach.
  *   K6 — aktywna wojna bez zdobyczy terytorialnych -> auto-pokój dokładnie po 20 turach.
  *   K7 — próg miastowy kończy wojnę WCZEŚNIEJ niż limit czasu, gdy miasto zmienia
@@ -377,15 +377,15 @@ console.log('\n--- K4: Łatwy -- zero wypowiedzeń z mechanizmu wymuszonego prze
 }
 
 // =============================================================================
-// K5: próg startu -- Kamień od tury 25 (nie 20); Brąz 25 tur PO wejściu w epokę,
+// K5: próg startu -- Kamień od tury 60; Brąz 25 tur PO wejściu w epokę,
 // zmierzone niezależnie dla dwóch cywilizacji wchodzących w różnych turach.
 // =============================================================================
-console.log('\n--- K5: próg startu -- Kamień tura 25, Brąz 25 tur od WŁASNEGO wejścia w epokę ---');
+console.log('\n--- K5: próg startu -- Kamień tura 60, Brąz 25 tur od WŁASNEGO wejścia w epokę ---');
 {
-  eq(WOJNA_KAMIEN_WYMUSZONA_START_TURY, 40, 'K5: stała Kamienia = 40 (z war-rules-params.json)');
+  eq(WOJNA_KAMIEN_WYMUSZONA_START_TURY, 60, 'K5: stała Kamienia = 60 (z war-rules-params.json)');
   // Kamień: DWIE cywilizacje (1,4), OBIE triggered razem od tury 1 (dispatch krok 1 wymaga
   // WZAJEMNEGO triggered partnera w puli -- świadoma różnica vs stary per-owner
-  // coordinated-pick, patrz komentarz K1 wyżej) -- SEDNO testu (próg 25 tur) mierzy się
+  // coordinated-pick, patrz komentarz K1 wyżej) -- SEDNO testu (próg 60 tur) mierzy się
   // niezależnie od tego, kto jest partnerem.
   const worldStone = makeWorld({ 1: { q: 0, r: 0 }, 4: { q: 1, r: 0 } });
   const stonePending = new Set([1, 4]);
@@ -395,9 +395,13 @@ console.log('\n--- K5: próg startu -- Kamień tura 25, Brąz 25 tur od WŁASNEG
     const { picks } = runForcedWarTurnStep(worldStone, [1, 4], turn, {
       stonePendingOwners: stonePending, stoneActiveByPairKey: stoneActive, poziomTrudnosci: 2, candidateOwnerIds: [],
     });
+    if (turn === 59) {
+      assert(!picks.has(1), 'K5: owner nie szuka celu w t59');
+      assert(stonePending.has(1), 'K5: pending survives do progu');
+    }
     if (picks.has(1)) stoneFiredAtTurn = turn;
   }
-  eq(stoneFiredAtTurn, 40, 'K5: Kamień -- pierwsze wypowiedzenie wojny wymuszonej dokładnie w turze 40, przy przejściu tura-po-turze od tury 1');
+  eq(stoneFiredAtTurn, 60, 'K5: Kamień -- pierwsze wypowiedzenie wojny wymuszonej dokładnie w turze 60, przy przejściu tura-po-turze od tury 1');
 
   // Brąz: DWIE PARY cywilizacji wchodzące w epokę Brąz w RÓŻNYCH turach gry (10 i 40) --
   // próg 25 tur liczy się NIEZALEŻNIE od KAŻDEJ z tych dwóch tur, nie od startu gry. Civ 6
@@ -477,7 +481,7 @@ console.log('\n--- K8: wczytanie starego zapisu (brak pola startTurn) -- bezpiec
 {
   // Stary zapis: activeByPairKey BEZ pola startTurn (dokładnie jak JSON sprzed tej naprawy).
   const oldSaveJson = {
-    pendingOwners: [], cycleOwners: [], restUntilByOwner: [],
+    pendingOwners: [3], cycleOwners: [3], restUntilByOwner: [],
     activeByPairKey: [['1_2', { attackerId: 1, targetId: 2, capturedByAttacker: 0, capturedByDefender: 0 }]],
   };
   let restored;
@@ -490,6 +494,11 @@ console.log('\n--- K8: wczytanie starego zapisu (brak pola startTurn) -- bezpiec
   assert(!threw, 'K8: restoreStoneForcedWarState na starym zapisie NIE wywala się (brak wyjątku)');
   const st = restored.activeByPairKey.get('1_2');
   assert(st !== undefined, 'K8: para wojny ze starego zapisu jest odtworzona');
+  assert(restored.pendingOwners.has(3), 'K8: pending owner ze starego zapisu zostaje odtworzony');
+  assert(!isEligibleForStoneForcedWar({ isMainAiCiv: true, isStoneEra: true, currentTurn: 59, isAlreadyAtWarAnyRole: false })
+    && restored.pendingOwners.has(3), 'K8: legacy pending Stone war remains pending before t60');
+  assert(isEligibleForStoneForcedWar({ isMainAiCiv: true, isStoneEra: true, currentTurn: 60, isAlreadyAtWarAnyRole: false })
+    && restored.pendingOwners.has(3), 'K8: legacy pending Stone war becomes eligible at t60 without being discarded');
   eq(st.startTurn, undefined, 'K8: startTurn faktycznie brakuje w surowym odczycie (dowód, że to realny stary kształt, nie spreparowany)');
   // main.ts backfilluje PRZY WCZYTANIU (restoreGameFromSave): { ...st, startTurn: st.startTurn ?? turn }.
   const loadTurn = 77;

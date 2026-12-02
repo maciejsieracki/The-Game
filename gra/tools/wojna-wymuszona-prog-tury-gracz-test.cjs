@@ -3,17 +3,13 @@
  * wojna-wymuszona-prog-tury-gracz-test.cjs — R-WOJNA-WYMUSZONA-PROG-TURY-GRACZ-Q1.
  *
  * "REGULA PRZECIW SAMOOSZUKIWANIU" dispatchu zakazuje uznania progu tury gracza za
- * działający bez REALNEJ symulacji tur 1-30 (nie tylko odczytu kodu). main.ts nie jest
+ * działający bez REALNEJ symulacji granic (nie tylko odczytu kodu). main.ts nie jest
  * bundlowalny wprost (monolityczny skrypt spięty z DOM), więc ta bramka:
  *
- *   (A) Tekstowym guardem wiąże Krok C w main.ts z dokładnie tym warunkiem: gracz
- *       dołącza do `triggeredSubjects` WYŁĄCZNIE gdy `turn >= WOJNA_KAMIEN_WYMUSZONA_START_TURY`
- *       ORAZ `totalActiveForcedWarsByOwner(0) === 0` (dowód że kod naprawdę tak wygląda).
- *   (B) Symulacją PRAWDZIWEGO importu `WOJNA_KAMIEN_WYMUSZONA_START_TURY` (esbuild z
- *       `forced-war-stone.ts`, ZERO literału 25 zreimplementowanego ręcznie) replikuje
- *       DOKŁADNIE ten sam warunek (odczytany w (A)) i przechodzi turę po turze 1..30,
- *       sprawdzając: zero dołączeń gracza do puli przed progiem, poprawne dołączenie
- *       od progu (przy zero aktywnych wojen gracza).
+ *   (A) Guard tekstowy potwierdza, że próg t60 stosuje się wyłącznie w Kamieniu,
+ *       a inne epoki zachowują globalny floor R1=t40.
+ *   (B) Wywołuje PRAWDZIWY `isPlayerEligibleForEraWarPool` dla t59/t60 Kamienia oraz
+ *       t39/t40 Brązu i Żelaza, łącznie z aktywną wojną i wejściem właściciela w epokę.
  *
  * Uruchamianie z gra/: node tools/wojna-wymuszona-prog-tury-gracz-test.cjs
  */
@@ -39,9 +35,7 @@ function check(label, condition) {
 
 console.log('R-WOJNA-WYMUSZONA-PROG-TURY-GRACZ-Q1 — prog tury gracza (Krok C)');
 
-// (A) Guard tekstowy: Krok C w main.ts naprawdę bramkuje dołączenie gracza progiem tury
-// WSPÓLNYM ze stałą stone (liczoną od startu gry, nie od wejścia w epokę -- gracz nie ma
-// odrębnego "wejścia w epokę").
+// (A) Guard tekstowy: Krok C uses the Stone start only for Stone, retaining R1 for other eras.
 const krokCStart = main.indexOf('// Krok C:');
 // R-WEB-ERA-WAR-PLAYER-POOL-DESPITE-STONE-WAR-Q1: okno kończy się na wejściu do triggeredSubjects
 // (zamiast stałego 900/4200 znaków); kryteria progu i „brak wojny" żyją w isPlayerEligibleForEraWarPool.
@@ -53,8 +47,9 @@ check(
   /if \(\s*\n?\s*playerCity[\s\S]{0,600}triggeredSubjects\.push\(\{ ownerId: 0/.test(krokCSlice),
 );
 check(
-  'warunek zawiera próg turn >= WOJNA_KAMIEN_WYMUSZONA_START_TURY (jako poolStartTurn; porównanie w helperze)',
-  /poolStartTurn: WOJNA_KAMIEN_WYMUSZONA_START_TURY/.test(krokCSlice)
+  'Krok C wybiera próg t60 tylko w Kamieniu, a dla pozostałych epok zachowuje R1=t40',
+  /const playerPoolStartTurn = playerEraTagNow === 'stone'\s*\?\s*WOJNA_KAMIEN_WYMUSZONA_START_TURY\s*:\s*WAR_RULES_PARAMS\.delayInterCivWarsUntilTurn/.test(krokCSlice)
+    && /poolStartTurn: playerPoolStartTurn/.test(krokCSlice)
     && /currentTurn < inp\.poolStartTurn\) return false/.test(warRulesMultiwarSrc),
 );
 check(
@@ -63,8 +58,8 @@ check(
     && /inp\.activeForcedWarsTotal === 0/.test(warRulesMultiwarSrc),
 );
 check(
-  'literał 25 NIE jest zreimplementowany ręcznie w Kroku C (używana jest nazwana stała)',
-  !/turn >= 25/.test(krokCSlice) && !/poolStartTurn: 25\b/.test(krokCSlice),
+  'literał progu NIE jest zreimplementowany ręcznie w Kroku C',
+  !/turn >= (40|60)\b/.test(krokCSlice) && !/poolStartTurn: (40|60)\b/.test(krokCSlice),
 );
 
 // (B) Symulacja realna, prawdziwy import stałej progu (ZERO reimplementacji formuły).
@@ -72,6 +67,7 @@ const entry = path.resolve(__dirname, '.wojna-wymuszona-prog-tury-gracz-entry.ts
 const bundle = path.resolve(__dirname, '.wojna-wymuszona-prog-tury-gracz-bundle.cjs');
 fs.writeFileSync(entry, `
 export { WOJNA_KAMIEN_WYMUSZONA_START_TURY } from ${JSON.stringify(GRA_ROOT + '/src/game/forced-war-stone')};
+export { WAR_RULES_PARAMS, isPlayerEligibleForEraWarPool } from ${JSON.stringify(GRA_ROOT + '/src/game/war-rules-multiwar')};
 `, 'utf8');
 
 try {
@@ -84,61 +80,46 @@ try {
     logLevel: 'silent',
   });
   delete require.cache[require.resolve(bundle)];
-  const { WOJNA_KAMIEN_WYMUSZONA_START_TURY } = require(bundle);
+  const { WOJNA_KAMIEN_WYMUSZONA_START_TURY, WAR_RULES_PARAMS, isPlayerEligibleForEraWarPool } = require(bundle);
 
   check(
-    'stała progu wyeksportowana i równa 40 (ta sama wartość co AI; R-WEB-ERA-WAR-40-TURNS-NONOVERLAP-Q1)',
-    WOJNA_KAMIEN_WYMUSZONA_START_TURY === 40,
+    'stała progu Stone równa 60',
+    WOJNA_KAMIEN_WYMUSZONA_START_TURY === 60,
   );
+  check('globalny floor R1 pozostaje równy 40', WAR_RULES_PARAMS.delayInterCivWarsUntilTurn === 40);
 
-  // Replika DOKŁADNIE warunku potwierdzonego w (A): playerCity istnieje (zawsze w tej
-  // symulacji), totalActiveForcedWarsByOwner(0) === 0 (gracz bez aktywnej wojny — worst
-  // case dla przedwczesnego dołączenia), turn >= próg.
-  function joinsTriggeredPool(turn, playerHasActiveForcedWar) {
-    const playerCity = true; // gracz zawsze ma miasto w tej symulacji
-    const totalActiveForcedWarsByOwner0 = playerHasActiveForcedWar ? 1 : 0;
-    return Boolean(
-      playerCity
-      && turn >= WOJNA_KAMIEN_WYMUSZONA_START_TURY
-      && totalActiveForcedWarsByOwner0 === 0,
-    );
+  function joinsTriggeredPool(turn, playerEpoch, eraEnterTurn, playerHasActiveForcedWar = false) {
+    const poolStartTurn = playerEpoch === 1
+      ? WOJNA_KAMIEN_WYMUSZONA_START_TURY
+      : WAR_RULES_PARAMS.delayInterCivWarsUntilTurn;
+    return isPlayerEligibleForEraWarPool({
+      currentTurn: turn,
+      playerEpoch,
+      activeForcedWarsTotal: playerHasActiveForcedWar ? 1 : 0,
+      activeForcedWarsInPlayerEra: playerHasActiveForcedWar ? 1 : 0,
+      eraEnterTurn,
+      poolStartTurn,
+    }, WAR_RULES_PARAMS);
   }
 
-  let prematureJoin = false;
-  let firstJoinTurn = null;
+  let firstStoneJoinTurn = null;
   for (let turn = 1; turn <= 60; turn++) {
-    const joined = joinsTriggeredPool(turn, false);
-    if (joined && turn < WOJNA_KAMIEN_WYMUSZONA_START_TURY) prematureJoin = true;
-    if (joined && firstJoinTurn === null) firstJoinTurn = turn;
+    if (joinsTriggeredPool(turn, 1, undefined) && firstStoneJoinTurn === null) firstStoneJoinTurn = turn;
   }
   check(
-    'symulacja tur 1-30: ZERO przedwczesnych dołączeń gracza przed progiem',
-    prematureJoin === false,
+    'Stone pool: player remains out at t59',
+    joinsTriggeredPool(59, 1, undefined) === false,
   );
   check(
-    `symulacja: pierwsze dołączenie gracza dokładnie w turze ${WOJNA_KAMIEN_WYMUSZONA_START_TURY} (przy zero aktywnych wojen gracza)`,
-    firstJoinTurn === WOJNA_KAMIEN_WYMUSZONA_START_TURY,
+    `Stone pool: first player entry exactly t${WOJNA_KAMIEN_WYMUSZONA_START_TURY}`,
+    firstStoneJoinTurn === WOJNA_KAMIEN_WYMUSZONA_START_TURY,
   );
-
-  // Kontrola: jeśli gracz MA aktywną wojnę wymuszoną, nie dołącza nawet po progu.
-  let joinsWithActiveWar = false;
-  for (let turn = WOJNA_KAMIEN_WYMUSZONA_START_TURY; turn <= 30; turn++) {
-    if (joinsTriggeredPool(turn, true)) joinsWithActiveWar = true;
+  check('Stone player with active forced war stays out at t60', joinsTriggeredPool(60, 1, undefined, true) === false);
+  for (const [label, epoch] of [['Bronze', 2], ['Iron', 3]]) {
+    check(`${label} player already in era stays under R1 floor at t39`, joinsTriggeredPool(39, epoch, 10) === false);
+    check(`${label} player already in era joins at global R1 t40`, joinsTriggeredPool(40, epoch, 10) === true);
+    check(`${label} player cannot join with an active forced war at t40`, joinsTriggeredPool(40, epoch, 40, true) === false);
   }
-  check(
-    'symulacja: gracz z aktywną wojną wymuszoną NIE dołącza ponownie nawet po progu',
-    joinsWithActiveWar === false,
-  );
-
-  // Kontrola tur przed progiem 1..24 z aktywną wojną -- też brak dołączenia (podwójna blokada).
-  let joinsBeforeThresholdWithActiveWar = false;
-  for (let turn = 1; turn < WOJNA_KAMIEN_WYMUSZONA_START_TURY; turn++) {
-    if (joinsTriggeredPool(turn, true)) joinsBeforeThresholdWithActiveWar = true;
-  }
-  check(
-    'symulacja: tury 1..24 z aktywną wojną -- też brak dołączenia',
-    joinsBeforeThresholdWithActiveWar === false,
-  );
 } finally {
   try { fs.unlinkSync(entry); } catch (e) {}
   try { fs.unlinkSync(bundle); } catch (e) {}

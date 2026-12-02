@@ -6,7 +6,7 @@
  * Reguły:
  *  - Brąz i Żelazo: wojna epoki może wybuchnąć w PIERWSZEJ turze po wejściu właściciela w epokę
  *    (próg `eraForcedWarStartTurnsFromEra.bronze/iron` = 0, z JSON), nie po 40 turach.
- *  - Kamień bez zmian: próg 40 od wejścia w epokę.
+ *  - Kamień: próg 60 od startu gry (Stone is the starting era).
  *  - Podmiot w aktywnej wojnie epoki (np. Kamienia) w chwili wejścia w Brąz: wojna Brązu NIE startuje
  *    równolegle; pending zostaje i startuje w PIERWSZEJ turze po pokoju tamtej wojny (nie przepada).
  *  - Mutacja: przywrócenie progu 40 dla Brązu czerwi asercje (A1/A2 oblewają).
@@ -57,7 +57,7 @@ function main() {
   console.log('--- P: progi w JSON (R-WEB-ERA-WAR-START-AT-ERA-ENTRY-Q1) ---');
   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.bronze, 0, 'Brąz = 0 tur od wejścia (JSON)');
   eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.iron, 0, 'Żelazo = 0 tur od wejścia (JSON)');
-  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 40, 'Kamień bez zmian = 40 (JSON)');
+  eq(M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone, 60, 'Kamień próg = 60 (JSON)');
   eq(M.WOJNA_WYMUSZONA_START_TURY_OD_EPOKI, 0, 'stała Brązu czyta JSON = 0');
   eq(M.WOJNA_ZELAZO_WYMUSZONA_START_TURY_OD_EPOKI, 0, 'stała Żelaza czyta JSON = 0');
 
@@ -81,16 +81,24 @@ function main() {
     'cel w Brązie od tury wejścia = OK');
   eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 2, bronzeEnterTurn: 60, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
     'cel: tura przed wejściem = NIE');
-  eq(M.isEraWarTargetDelayOk({ turn: 79, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
-    'Kamień od startu gry: 79 >= 40 -> OK (bez zmian)');
-  eq(M.isEraWarTargetDelayOk({ turn: 39, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
-    'Kamień: tura 39 < 40 -> NIE (bez zmian)');
+  eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
+    'Kamień: tura 59 < 60 -> NIE');
+  eq(M.isEraWarTargetDelayOk({ turn: 60, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
+    'Kamień od startu gry: tura 60 >= 60 -> OK');
 
   console.log('--- A4: gracz w Brązie od tury wejścia -> w puli ---');
   eq(M.isPlayerEligibleForEraWarPool({
     currentTurn: 50, playerEpoch: 2, activeForcedWarsTotal: 0, activeForcedWarsInPlayerEra: 0,
     eraEnterTurn: 50, poolStartTurn: 40,
   }, M.WAR_RULES_PARAMS), true, 'gracz: wejście t50 -> w puli t50');
+
+  console.log('--- A5: próg puli gracza w Kamieniu dokładnie t59/t60 ---');
+  const stonePlayerPool = (currentTurn) => M.isPlayerEligibleForEraWarPool({
+    currentTurn, playerEpoch: 1, activeForcedWarsTotal: 0, activeForcedWarsInPlayerEra: 0,
+    eraEnterTurn: undefined, poolStartTurn: M.WAR_RULES_PARAMS.eraForcedWarStartTurnsFromEra.stone,
+  }, M.WAR_RULES_PARAMS);
+  eq(stonePlayerPool(59), false, 'gracz w Kamieniu: t59 jeszcze poza pulą');
+  eq(stonePlayerPool(60), true, 'gracz w Kamieniu: t60 w puli');
 
   console.log('--- D1: wojna Kamienia w chwili wejścia w Brąz -> Brąz czeka na pokój, nie przepada ---');
   // Model main.ts: podmiot w aktywnej wojnie epoki (dowolnej) jest wyłączony z parowania
@@ -110,9 +118,11 @@ function main() {
   assert(afterPeace && afterPeace.era === 'bronze' && afterPeace.targetId === 3,
     `D1b: pierwsza tura po pokoju Kamienia -> Brąz startuje (cel 3), got ${JSON.stringify(afterPeace)}`);
 
-  console.log('--- D2: Kamień nadal 40 (wejście gracza w Kamień nie zmienia progu Kamienia) ---');
-  eq(M.isEraWarTargetDelayOk({ turn: 40, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
-    'D2: Kamień t40 OK');
+  console.log('--- D2: Kamień próg 60 (liczony od startu gry) ---');
+  eq(M.isEraWarTargetDelayOk({ turn: 59, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), false,
+    'D2a: Kamień t59 nadal zablokowany');
+  eq(M.isEraWarTargetDelayOk({ turn: 60, ownerId: 3, epoch: 1, bronzeEnterTurn: undefined, ironEnterTurn: undefined }, M.WAR_RULES_PARAMS), true,
+    'D2b: Kamień t60 otwarty');
 
   console.log('--- D3: GRACZ w wojnie Kamienia przy wejściu w Brąz -> Brąz czeka na pokój (nie równolegle, nie przepada) ---');
   // Gracz (0) jest w puli subjectów z era 'bronze' (próg 0 od wejścia; licznik tylko tej epoki = 0).
