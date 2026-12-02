@@ -10151,3 +10151,7 @@ FALA 746 (main 0e03e9165, ROBOCZA MD5 25a4f1f4fb3895be5188bc52dd2f53c4, Raw MD5 
 
 - DECYZJA WŁAŚCICIELA: wdrożyć zatwierdzoną macierz wzrostu: wszystkie 15 cywilizacji +1/+2/+3 p.p. w Kamieniu/Brązie/Żelazie, z wyjątkiem Egiptu, Chin, Harappy i Sumeru +2/+3/+4 p.p.; bez ujemnych wartości i bez mnożenia przez trudność. Gracz ludzki (każdy fotel hotseat) otrzymuje dodatkowo +2/+1/0 p.p. na Łatwej/Normalnej/Trudnej. AI otrzymuje tylko wartość cywilizacja/epoka. Nieznane typy ownera nie dostają bonusu cywilizacyjnego. Limity bez zmian.
 - Runda 1: Operator `dde1b1846` + korekta opisu `c2b90a28a`; niezależny Evaluator `37c0ad089` (PASS-WITH-NOTES, bez ponumerowanych zarzutów). Final Control: `37c0ad089` zweryfikowany względem aktualnego `origin/main` `9c67e2e70`; testy 66/66, 71/71, 20/20, 7/7, 122/122, 489/489, TypeScript exit 0. Werdykt FC: PASS-WITH-NOTES; brak zarzutów do GOAL ani działania, nie wykonano live visual readback panelu. Raport: `50-final-control.md`. Kandydat pozostaje do osobnej kontroli integracyjnej; FC nie scala ani nie publikuje.
+
+## 2026-12-02 — R-WEB-AUTO-RATIONS-AI-PARITY-Q1
+
+ECHO 0d827eba: priorytetowy przełącznik „Korzystaj z zapasów”. WIP 0abb2475, 304/304 asercji w testach raportu Operatora. Kontynuacja od kanonicznego dispatchu, przed pełnym testem końca tury i zapisem przez menu. AI i ręczne racje zachowują reguły.
