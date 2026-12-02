@@ -1,0 +1,9 @@
+vite v5.4.21 building for production...
+✓ 1090 modules transformed.
+[civ-audio-sidecar] 4 pliki wyjściowe, razem 106427490 B:
+  audio-pack-1.js: 39803262 B
+  audio-pack-2.js: 39999512 B
+  audio-pack-3.js: 11556324 B
+  index.html: 15068392 B
+../dist/index.html  15,068.38 kB; gzip 6,931.33 kB
+✓ built in 28.25s

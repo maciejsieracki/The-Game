@@ -1,0 +1,64 @@
+{
+  "base": "a063997827f7bed2082529a408fa369f571c8442",
+  "seed": 4242,
+  "mapLabel": "Duży",
+  "mapMode": "kontynenty",
+  "worldReadyUtc": "2026-12-02T15:07:17.913Z",
+  "initialSnap": {
+    "turn": 1,
+    "units": 81,
+    "cities": 72,
+    "heapBytes": 304182833,
+    "heapGCBytes": 226053198,
+    "dom": 846,
+    "listenersNet": 442
+  },
+  "measuredTurns": [
+    {
+      "turn": 2,
+      "units": 81,
+      "cities": 72,
+      "turnMs": 4127,
+      "aiMs": 212,
+      "dipMs": 47,
+      "heapBytes": 267684805
+    },
+    {
+      "turn": 3,
+      "units": 82,
+      "cities": 72,
+      "turnMs": 5761,
+      "aiMs": 289,
+      "dipMs": 41,
+      "heapBytes": 279716076
+    },
+    {
+      "turn": 4,
+      "units": 94,
+      "cities": 72,
+      "turnMs": 4455,
+      "aiMs": 493,
+      "dipMs": 41,
+      "heapBytes": 322721620
+    },
+    {
+      "turn": 5,
+      "units": 102,
+      "cities": 72,
+      "turnMs": 3575,
+      "aiMs": 461,
+      "dipMs": 33,
+      "heapBytes": 347573943
+    }
+  ],
+  "lastSnap": {
+    "turn": 5,
+    "units": 102,
+    "cities": 72,
+    "heapBytes": 347573943,
+    "heapGCBytes": 239550104,
+    "dom": 844,
+    "listenersNet": 893
+  },
+  "done": "ok"
+}

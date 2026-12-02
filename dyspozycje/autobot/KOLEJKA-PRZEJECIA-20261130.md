@@ -199,3 +199,7 @@ Final Control zamyka ręczną próbę wydanej FALI 949 do T20 oraz osobny pomiar
 ## Weryfikacja D-FOG-F i decyzja Q40
 
 Skrypty F są na main; pełny pomiar dużej mapy nadal otwarty. Raport odczytu w runie R-WEB-D-FOG-F-MEASUREMENT-SCRIPTS-Q1. Q40 czeka na decyzję o najmniejszych wyspach. Pytanie po turnieju zapisane w runie R-WEB-MAP-RIVER-HYBRID-Q40/40-abc-wyspy.md.
+
+## D-FOG-F — wąski pomiar na dużej mapie
+
+Na bazie a0639978 przebieg Duży 240×168 z opcją F miał DONE=ok, od t1 do t5 (cztery przejścia). Zapisano raw JSONL oraz raport. Nie mierzono 100 tur ani bezpośrednio stanu mgły po klawiszu w tej próbie. Następna niezależna ocena. Raport przekazania tematów wojska i zapisów: RAPORT-PRZEKAZANIE-WOJSKO-ZAPISY-20261202.md (d21f6a47).
