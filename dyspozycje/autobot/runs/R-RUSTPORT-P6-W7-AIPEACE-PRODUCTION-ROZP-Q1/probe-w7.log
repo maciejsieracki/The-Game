@@ -1,0 +1,8 @@
+{"id":"protected-9","action":"none","peak":0.075,"stage":0,"covered":null,"prices":0,"shares":0,"stored":true,"lastOffer":-1,"rejects":0,"paid":[],"finalized":[]}
+{"id":"protected-10","action":"offer_accepted","peak":0.08,"stage":2,"covered":0,"prices":1,"shares":1,"stored":false,"lastOffer":null,"rejects":null,"paid":[[2,3,0]],"finalized":[[2,3,100]]}
+{"id":"mutual-loser-negative","action":"none","peak":1,"stage":0,"covered":null,"prices":1,"shares":1,"stored":true,"lastOffer":-1,"rejects":0,"paid":[],"finalized":[]}
+{"id":"mutual-winner-negative","action":"none","peak":1,"stage":0,"covered":null,"prices":1,"shares":1,"stored":true,"lastOffer":-1,"rejects":0,"paid":[],"finalized":[]}
+{"id":"mutual-both-zero","action":"mutual_peace","peak":1,"stage":0,"covered":null,"prices":1,"shares":1,"stored":false,"lastOffer":null,"rejects":null,"paid":[],"finalized":[[2,3,40]]}
+{"id":"protected-payment-loser-negative","action":"offer_rejected","peak":0.08,"stage":2,"covered":4,"prices":1,"shares":1,"stored":true,"lastOffer":200,"rejects":1,"paid":[],"finalized":[]}
+{"id":"protected-payment-winner-negative","action":"offer_rejected","peak":0.08,"stage":2,"covered":4,"prices":1,"shares":1,"stored":true,"lastOffer":200,"rejects":1,"paid":[],"finalized":[]}
+{"id":"protected-payment-both-zero","action":"offer_accepted","peak":0.08,"stage":2,"covered":4,"prices":1,"shares":1,"stored":false,"lastOffer":null,"rejects":null,"paid":[[2,3,4]],"finalized":[[2,3,100]]}
