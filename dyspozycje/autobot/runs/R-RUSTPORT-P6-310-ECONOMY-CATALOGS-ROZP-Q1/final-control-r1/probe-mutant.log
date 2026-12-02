@@ -1,0 +1,63 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "base": "dc287e5411a1547a474e63bb9e00416fd304275d",
+  "mode": "mutant-fixture-cap",
+  "loadGameData": true,
+  "cityId": "city0",
+  "building": {
+    "id": "stela",
+    "kulturaBase": 2
+  },
+  "unit": {
+    "id": "Wojownik",
+    "upkeep": 1
+  },
+  "econParamExample": {
+    "easy": 1000,
+    "normal": 1000,
+    "hard": 1000,
+    "jednostka": "🍞",
+    "opis": "PYTANIE-85-Q6: baza capu centralnego magazynu żywności imperium (+ Spichlerze lokalne +100/+150, Magazyn +100). Podniesione 500→1000 (Maciej 2026-07-28)."
+  },
+  "observed": {
+    "before": {
+      "culture": 1,
+      "unitUpkeep": 4
+    },
+    "after": {
+      "culture": 2,
+      "unitUpkeep": 4
+    }
+  },
+  "sha256": {
+    "loader": "bcf339a7ef0b24f436edad04ed493f50a5ee5cbb36ecdfb7009fef18e3f72f0f",
+    "economy": "3e39ef0b6a90f6d07aaabcc9e0c44d0bb55ef8781b12f89ffe68395627ab46be",
+    "buildings": "755e45846c4e74db2f93545a926b9714547f6c115bc41580f1d88800e76beb89",
+    "econParams": "2cc4f89c7c34114782b41c497940b81c6c0a5e434f00143f8be5c1a068c7bd6e"
+  }
+}
+node:assert:152
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: D4-CATALOG-CAP-PARITY-FAIL: test-only building catalog mutation changed pinned baseline culture
+
+2 !== 1
+
+    at Object.<anonymous> (/workspace/scratch/62ccd77a6698/d4-final/probe-d4-rerun.cjs:49:8)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
