@@ -1,0 +1,9 @@
+# #310 D4 · rzeczywiste katalogi ekonomii i granica sesji
+
+Runda 1/5, rozpoznanie bez Cargo. Baza `dc287e5411a1547a474e63bb9e00416fd304275d`, WEB `07d2fbd72f758705f8e1d59cc4968027ffbafe75`. Niezależny od aktywnego D5: D5 mierzy bieżące fakty właściciela, D4 tylko statyczne dane i ich pochodzenie. Nie znaleziono aktywnego D4 przy zdalnym odczycie. W9 A zachowuje priorytet 3D i rezerwację Cargo.
+
+**Cel.** Wskazać rzeczywiste pochodzenie `data.econParams`, jednostek, budynków, ulepszeń, macierzy, cudów i parametrów społecznych pinu oraz czy te obiekty pochodzą z zapisu. Odczytać istniejące producenty danych w Rust, granice `PlayableGame`, `EngineBridge` i `GameEconomyContext`. Powiązać ze źródłami faktycznie wywoływanymi lub zdefiniowanymi/testowymi. Nie wybierać nowego formatu, nie dodawać wstrzykiwania i nie łączyć #304.
+
+**Dowód i kryterium.** Przypięty rzeczywisty Node, faktyczny `loadGameData` z danymi pinu i co najmniej dwa obserwowalne wejścia z katalogu w ekonomii, np. stawka lub parametry budynku i dane oddzielnego katalogu. Zmierzyć rzeczywistą zmianę jednej wartości po użyciu wyłącznie testowej kopii rozpoznanej danej, bez zastępowania producenta ustaloną tabelą. Związać z rzeczywistym callsite i rzeczywistym odczytem zapisu albo nazwanym statycznym dowodem granicy. Porównać bajty lub konsekwencję schematu odpowiedników Rust; nie uznać samego `include_str!`, definicji parsera, serii testów ani parametrów innych ścieżek (np. oblężenia) za wpięcie `GameEconomyContext` w zwykłą turę. Oznaczyć ograniczenia wykonania Rust. Podaj SHA i własną odtwarzalną sondę. Operator → Evaluator → warunkowa Obrona → niezależny Final Control.
+
+**Allowlista.** Tymczasowe pliki poza checkoutem, zdalnie tylko `dyspozycje/autobot/runs/R-RUSTPORT-P6-310-ECONOMY-CATALOGS-ROZP-Q1/` na kolejce Rust. Bez Cargo, źródeł, locków, workflow CI, `main`, `gra/` i wydań WEB.
