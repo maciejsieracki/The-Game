@@ -1,0 +1,51 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "associations": [
+    {
+      "shot": {
+        "t0": 138864,
+        "attacker": "Defender[1]",
+        "target": "Attacker[2]",
+        "landAt": 139248
+      },
+      "blow": {
+        "index": 4,
+        "attacker": "Defender[1]",
+        "target": "Attacker[2]",
+        "missed": false,
+        "hitPct": 39,
+        "roll": 16.185780870728195,
+        "dmg": 2,
+        "hpAfter": 20,
+        "arc": "Front"
+      },
+      "callbackDamageAtLand": [
+        {
+          "t0": 139248,
+          "target": "Attacker[2]",
+          "dmg": 2
+        }
+      ]
+    },
+    {
+      "shot": {
+        "t0": 148944,
+        "attacker": "Attacker[5]",
+        "target": "Defender[1]",
+        "landAt": 149328
+      },
+      "blow": {
+        "index": 8,
+        "attacker": "Attacker[5]",
+        "target": "Defender[1]",
+        "missed": true,
+        "hitPct": 40,
+        "roll": 61.068209051154554,
+        "dmg": 0,
+        "hpAfter": 16,
+        "arc": "Flank"
+      },
+      "callbackDamageAtLand": []
+    }
+  ]
+}

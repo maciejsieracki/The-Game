@@ -1,0 +1,64 @@
+producer pin=07d2fbd72f758705f8e1d59cc4968027ffbafe75 scenario="rt_mur_machiny_wylom" phase=Finished rolls=70
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 0 } missed=true hit_pct=42 roll=42.379700392484665 dmg=0 hp_after=22 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 0 } target=UnitRef { side: Defender, idx: 0 } missed=false hit_pct=32 roll=25.421472708694637 dmg=3 hp_after=19 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 1 } missed=true hit_pct=42 roll=43.04508732166141 dmg=0 hp_after=22 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 1 } target=UnitRef { side: Defender, idx: 0 } missed=true hit_pct=32 roll=97.45556751731783 dmg=0 hp_after=19 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 2 } missed=false hit_pct=39 roll=16.185780870728195 dmg=2 hp_after=20 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 1 } missed=false hit_pct=40 roll=32.918518083170056 dmg=3 hp_after=19 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 1 } target=UnitRef { side: Defender, idx: 0 } missed=false hit_pct=32 roll=6.5544151701033115 dmg=3 hp_after=13 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 2 } missed=false hit_pct=39 roll=12.121362751349807 dmg=2 hp_after=18 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 5 } target=UnitRef { side: Defender, idx: 1 } missed=true hit_pct=40 roll=61.068209051154554 dmg=0 hp_after=16 arc=Flank
+BLOW attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 2 } missed=true hit_pct=39 roll=84.27767031826079 dmg=0 hp_after=16 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 2 } target=UnitRef { side: Defender, idx: 1 } missed=true hit_pct=40 roll=91.82880250737071 dmg=0 hp_after=16 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 5 } target=UnitRef { side: Defender, idx: 1 } missed=true hit_pct=40 roll=61.77385088521987 dmg=0 hp_after=16 arc=Flank
+BLOW attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 5 } missed=true hit_pct=41 roll=42.75151789188385 dmg=0 hp_after=16 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 5 } target=UnitRef { side: Defender, idx: 1 } missed=true hit_pct=37 roll=41.300104232504964 dmg=0 hp_after=16 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 5 } missed=true hit_pct=41 roll=50.18290104344487 dmg=0 hp_after=16 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=true hit_pct=46 roll=83.3957017865032 dmg=0 hp_after=694 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 3 } target=UnitRef { side: Defender, idx: 0 } missed=false hit_pct=28 roll=23.062225594185293 dmg=1 hp_after=12 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=true hit_pct=44 roll=49.22690505627543 dmg=0 hp_after=694 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 3 } target=UnitRef { side: Defender, idx: 0 } missed=false hit_pct=28 roll=2.0816172938793898 dmg=1 hp_after=11 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=true hit_pct=44 roll=62.95618303120136 dmg=0 hp_after=687 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 3 } target=UnitRef { side: Defender, idx: 0 } missed=true hit_pct=28 roll=87.01590283308178 dmg=0 hp_after=11 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=false hit_pct=44 roll=24.849024857394397 dmg=4 hp_after=683 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 3 } target=UnitRef { side: Defender, idx: 0 } missed=true hit_pct=28 roll=62.382796220481396 dmg=0 hp_after=11 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=true hit_pct=44 roll=48.544743144884706 dmg=0 hp_after=680 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 3 } target=UnitRef { side: Defender, idx: 0 } missed=true hit_pct=28 roll=94.110197853297 dmg=0 hp_after=11 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=true hit_pct=44 roll=66.92735862452537 dmg=0 hp_after=673 arc=Front
+BLOW attacker=UnitRef { side: Attacker, idx: 3 } target=UnitRef { side: Defender, idx: 0 } missed=true hit_pct=28 roll=83.6422443157062 dmg=0 hp_after=11 arc=Front
+BLOW attacker=UnitRef { side: Defender, idx: 0 } target=UnitRef { side: Attacker, idx: 3 } missed=false hit_pct=44 roll=3.44746308401227 dmg=4 hp_after=665 arc=Front
+DAMAGE t0=125984 target=UnitRef { side: Attacker, idx: 0 } dmg=2
+DAMAGE t0=127504 target=UnitRef { side: Attacker, idx: 0 } dmg=2
+DAMAGE t0=130496 target=UnitRef { side: Defender, idx: 0 } dmg=3
+DAMAGE t0=130496 target=UnitRef { side: Attacker, idx: 0 } dmg=3
+SHOT t0=138864 attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 2 } land_at=139248
+DAMAGE t0=139248 target=UnitRef { side: Attacker, idx: 2 } dmg=2
+DAMAGE t0=139824 target=UnitRef { side: Attacker, idx: 3 } dmg=3
+DAMAGE t0=144768 target=UnitRef { side: Attacker, idx: 1 } dmg=3
+DAMAGE t0=144768 target=UnitRef { side: Defender, idx: 0 } dmg=3
+DAMAGE t0=145424 target=UnitRef { side: Defender, idx: 0 } dmg=3
+DAMAGE t0=145424 target=UnitRef { side: Attacker, idx: 1 } dmg=3
+SHOT t0=145920 attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 2 } land_at=146304
+DAMAGE t0=146304 target=UnitRef { side: Attacker, idx: 2 } dmg=2
+DAMAGE t0=146512 target=UnitRef { side: Attacker, idx: 1 } dmg=2
+DAMAGE t0=147600 target=UnitRef { side: Attacker, idx: 2 } dmg=2
+SHOT t0=148944 attacker=UnitRef { side: Attacker, idx: 5 } target=UnitRef { side: Defender, idx: 1 } land_at=149328
+SHOT t0=152928 attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 2 } land_at=153312
+DAMAGE t0=153504 target=UnitRef { side: Attacker, idx: 3 } dmg=3
+DAMAGE t0=154400 target=UnitRef { side: Attacker, idx: 2 } dmg=2
+SHOT t0=155328 attacker=UnitRef { side: Attacker, idx: 5 } target=UnitRef { side: Defender, idx: 1 } land_at=155712
+SHOT t0=159312 attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 5 } land_at=159696
+SHOT t0=162416 attacker=UnitRef { side: Attacker, idx: 5 } target=UnitRef { side: Defender, idx: 1 } land_at=162800
+SHOT t0=166400 attacker=UnitRef { side: Defender, idx: 1 } target=UnitRef { side: Attacker, idx: 5 } land_at=166784
+DAMAGE t0=167696 target=UnitRef { side: Attacker, idx: 5 } dmg=3
+DAMAGE t0=174480 target=UnitRef { side: Defender, idx: 0 } dmg=1
+DAMAGE t0=179680 target=UnitRef { side: Attacker, idx: 3 } dmg=3
+DAMAGE t0=181152 target=UnitRef { side: Defender, idx: 0 } dmg=1
+DAMAGE t0=181152 target=UnitRef { side: Attacker, idx: 3 } dmg=4
+DAMAGE t0=188880 target=UnitRef { side: Attacker, idx: 3 } dmg=4
+DAMAGE t0=191824 target=UnitRef { side: Attacker, idx: 3 } dmg=3
+DAMAGE t0=196848 target=UnitRef { side: Attacker, idx: 3 } dmg=4
+DAMAGE t0=197296 target=UnitRef { side: Attacker, idx: 3 } dmg=3
+DAMAGE t0=200640 target=UnitRef { side: Attacker, idx: 3 } dmg=4
+DAMAGE t0=202896 target=UnitRef { side: Attacker, idx: 3 } dmg=4
+DAMAGE t0=202896 target=UnitRef { side: Defender, idx: 0 } dmg=1

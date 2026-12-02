@@ -1,0 +1,41 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "fragmentSha256": "fb878df9ff05f36b298eaf878895124104edeb95d5ac38e73fd08548bd5e12e3",
+  "formula": "hitPct=clamp(TW.hit_base+atkShootAcc-defFinalObrona,hit_min,hit_max); miss iff roll>=hitPct; hit computes rangeDamage then callback path",
+  "cases": [
+    {
+      "name": "MISS",
+      "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+      "r01": 0.99,
+      "hitPct": 70,
+      "roll": 99,
+      "result": 0,
+      "hpAfter": 20,
+      "callbacks": [],
+      "log": [
+        "Archer chybia w Target (99>=70%)."
+      ]
+    },
+    {
+      "name": "HIT",
+      "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+      "r01": 0.1,
+      "hitPct": 70,
+      "roll": 10,
+      "result": 58,
+      "hpAfter": 0,
+      "callbacks": [
+        {
+          "cb": "UpdateHpBar"
+        },
+        {
+          "cb": "ResolveBlow",
+          "dmg": 58
+        }
+      ],
+      "log": [
+        "Archer trafia Target za 58 (HP 0/20)."
+      ]
+    }
+  ]
+}
