@@ -40,11 +40,16 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
+      # Hundreds of integration-test binaries exceed the hosted runner disk
+      # with full symbols. This keeps test semantics and debug assertions.
+      CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
+          persist-credentials: true
 
       - name: Install parity Rust with quality tools
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
@@ -84,11 +89,14 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
+      CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
+          persist-credentials: true
         env:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: core.autocrlf
