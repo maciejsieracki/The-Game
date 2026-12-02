@@ -1,0 +1,259 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "file": "gra/src/battle/battleScene.ts",
+  "fragment_lines": [
+    18578,
+    18614
+  ],
+  "fragment_sha256": "db40eb37544c98982858347cb3f60165ce79dc1ce66151938f77e37dc76c76cf",
+  "generator": "rust-port/engine/tests/p6_player_order_queue_gen.mjs",
+  "scenarios": [
+    {
+      "name": "dwa odroczenia i asynchroniczne zakończenie",
+      "units": [
+        {
+          "id": "1",
+          "order": "move"
+        },
+        {
+          "id": "2"
+        }
+      ],
+      "ids": [
+        "1",
+        "2"
+      ],
+      "queued": [],
+      "timeline": [
+        {
+          "op": "start",
+          "at": 1,
+          "busy": true
+        },
+        {
+          "op": "tick",
+          "at": 40,
+          "busy": true
+        },
+        {
+          "op": "tick",
+          "at": 41,
+          "busy": true
+        },
+        {
+          "op": "tick",
+          "at": 80,
+          "busy": false
+        },
+        {
+          "op": "tick",
+          "at": 81,
+          "busy": false
+        },
+        {
+          "op": "done",
+          "at": 82,
+          "busy": false
+        }
+      ],
+      "expect": [
+        {
+          "events": [
+            "suspend:false",
+            "schedule:40"
+          ],
+          "acted": [],
+          "awaiting": null
+        },
+        {
+          "events": [],
+          "acted": [],
+          "awaiting": null
+        },
+        {
+          "events": [
+            "schedule:40"
+          ],
+          "acted": [],
+          "awaiting": null
+        },
+        {
+          "events": [],
+          "acted": [],
+          "awaiting": null
+        },
+        {
+          "events": [
+            "perform:1"
+          ],
+          "acted": [],
+          "awaiting": "1"
+        },
+        {
+          "events": [
+            "perform:2",
+            "refresh"
+          ],
+          "acted": [
+            "1",
+            "2"
+          ],
+          "awaiting": null
+        }
+      ]
+    },
+    {
+      "name": "odfiltrowanie i zachowanie kolejności",
+      "units": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2",
+          "acted": true
+        },
+        {
+          "id": "3",
+          "dead": true
+        },
+        {
+          "id": "4",
+          "removed": true
+        },
+        {
+          "id": "5",
+          "routed": true
+        },
+        {
+          "id": "6"
+        },
+        {
+          "id": "7"
+        }
+      ],
+      "ids": [
+        "7",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "999",
+        "1",
+        "7"
+      ],
+      "queued": [
+        "6"
+      ],
+      "timeline": [
+        {
+          "op": "start",
+          "at": 1,
+          "busy": false
+        }
+      ],
+      "expect": [
+        {
+          "events": [
+            "suspend:false",
+            "perform:7",
+            "perform:1",
+            "refresh"
+          ],
+          "acted": [
+            "1",
+            "2",
+            "7"
+          ],
+          "awaiting": null
+        }
+      ]
+    },
+    {
+      "name": "zmiana stanu w oczekiwaniu na zakończenie",
+      "units": [
+        {
+          "id": "1",
+          "order": "move"
+        },
+        {
+          "id": "2"
+        },
+        {
+          "id": "3"
+        }
+      ],
+      "ids": [
+        "1",
+        "2",
+        "3"
+      ],
+      "queued": [],
+      "timeline": [
+        {
+          "op": "start",
+          "at": 1,
+          "busy": false
+        },
+        {
+          "op": "done",
+          "at": 2,
+          "busy": false,
+          "route": "2"
+        }
+      ],
+      "expect": [
+        {
+          "events": [
+            "suspend:false",
+            "perform:1"
+          ],
+          "acted": [],
+          "awaiting": "1"
+        },
+        {
+          "events": [
+            "perform:3",
+            "refresh"
+          ],
+          "acted": [
+            "1",
+            "3"
+          ],
+          "awaiting": null
+        }
+      ]
+    },
+    {
+      "name": "pusta kolejka odświeża bez odroczenia",
+      "units": [
+        {
+          "id": "1",
+          "removed": true
+        }
+      ],
+      "ids": [
+        "1",
+        "999"
+      ],
+      "queued": [],
+      "timeline": [
+        {
+          "op": "start",
+          "at": 1,
+          "busy": true
+        }
+      ],
+      "expect": [
+        {
+          "events": [
+            "suspend:false",
+            "refresh"
+          ],
+          "acted": [],
+          "awaiting": null
+        }
+      ]
+    }
+  ]
+}

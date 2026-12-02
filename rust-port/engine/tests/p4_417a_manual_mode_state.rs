@@ -1085,3 +1085,188 @@ fn attack_move_cel_rowny_pozycji() {
     assert_eq!(b.player_order(A0), PlayerOrder::None);
     assert_eq!(pos(&b, A0), (10, 10));
 }
+
+mod prod_body_queue {
+    use super::*;
+    use civ_engine::domain::player_order_queue::StepResult;
+    use civ_engine::domain::siege_prod_manual::ManualRecord;
+    use serde::Deserialize;
+
+    #[derive(Deserialize)]
+    struct Vectors {
+        pin: String,
+        fragment_sha256: String,
+        scenarios: Vec<Scenario>,
+    }
+
+    #[derive(Deserialize)]
+    struct Scenario {
+        name: String,
+        units: Vec<Unit>,
+        ids: Vec<String>,
+        queued: Vec<String>,
+        timeline: Vec<DriverStep>,
+        expect: Vec<Snapshot>,
+    }
+
+    #[derive(Deserialize)]
+    struct Unit {
+        id: String,
+        order: Option<String>,
+        #[serde(default)]
+        acted: bool,
+        #[serde(default)]
+        dead: bool,
+        #[serde(default)]
+        routed: bool,
+        #[serde(default)]
+        removed: bool,
+    }
+
+    #[derive(Deserialize)]
+    struct DriverStep {
+        op: String,
+        at: f64,
+        busy: bool,
+        route: Option<String>,
+    }
+
+    #[derive(Debug, Deserialize, PartialEq, Eq)]
+    struct Snapshot {
+        events: Vec<String>,
+        acted: Vec<String>,
+        awaiting: Option<String>,
+    }
+
+    fn unit_ref(id: &str) -> UnitRef {
+        UnitRef {
+            side: BattleSide::Attacker,
+            idx: id.parse::<usize>().unwrap() - 1,
+        }
+    }
+
+    fn event_label(event: OrderQueueEvent<ManualRecord>, state: &TurnSeqState) -> String {
+        match event {
+            OrderQueueEvent::ClearAutoBattleSuspended => "suspend:false".into(),
+            OrderQueueEvent::Order(record) => format!("perform:{}", state.unit(record.unit).id),
+            OrderQueueEvent::Defer { ms } => format!("schedule:{ms}"),
+            OrderQueueEvent::RefreshQueuedOrderVisuals => "refresh".into(),
+        }
+    }
+
+    #[test]
+    fn kolejka_prod_body_odtwarza_slad_pinu() {
+        let vectors: Vectors =
+            serde_json::from_str(include_str!("p6_player_order_queue_vectors/prod_body.json"))
+                .unwrap();
+        assert_eq!(vectors.pin, "07d2fbd72f758705f8e1d59cc4968027ffbafe75");
+        assert_eq!(
+            vectors.fragment_sha256,
+            "db40eb37544c98982858347cb3f60165ce79dc1ce66151938f77e37dc76c76cf"
+        );
+        assert_eq!(vectors.scenarios.len(), 4);
+        for case in vectors.scenarios {
+            assert_eq!(case.timeline.len(), case.expect.len(), "{}", case.name);
+            let origins: Vec<_> = (0..case.units.len())
+                .map(|idx| (10, 10 + i64::try_from(idx).unwrap() * 4))
+                .collect();
+            let (mut body, mut st) = setup(&origins, &[(40, 40)], -1, true);
+            st.queued_order_ids = case.queued.iter().map(|id| id.parse().unwrap()).collect();
+            for u in &case.units {
+                let actor = unit_ref(&u.id);
+                let c = &mut st.atk[actor.idx].c;
+                c.acted = u.acted;
+                c.dead = u.dead;
+                c.routed = u.routed;
+                c.removed = u.removed;
+                let unit = &mut body.units[0][actor.idx].activate;
+                unit.dead = u.dead;
+                unit.routed = u.routed;
+                let order = if u.order.as_deref() == Some("move") {
+                    PlayerOrder::Move {
+                        col: origins[actor.idx].0 + 2,
+                        row: origins[actor.idx].1,
+                    }
+                } else {
+                    PlayerOrder::Hold
+                };
+                body.set_player_order(actor, order);
+            }
+
+            let mut queue = Vec::new();
+            let mut awaiting = None;
+            let mut clock: VirtualClock<usize> = VirtualClock::new();
+            for (driver, expected) in case.timeline.iter().zip(case.expect) {
+                clock.advance_v_clock(driver.at);
+                st.busy = driver.busy;
+                if let Some(id) = &driver.route {
+                    let actor = unit_ref(id);
+                    st.atk[actor.idx].c.routed = true;
+                    body.units[0][actor.idx].activate.routed = true;
+                }
+                let mut out: Option<StepResult<ManualRecord>> = None;
+                match driver.op.as_str() {
+                    "start" => {
+                        let mut exec = ManualQueue {
+                            body: &mut body,
+                            st: &mut st,
+                        };
+                        let (ids, first) =
+                            execute_units_immediate(&mut exec, &mut clock, &case.ids, false);
+                        queue = ids;
+                        out = Some(first);
+                    }
+                    "tick" => {
+                        clock.drain_timers(|clock, idx| {
+                            assert!(out.is_none(), "maksymalnie jedno wznowienie na klatkę");
+                            let mut exec = ManualQueue {
+                                body: &mut body,
+                                st: &mut st,
+                            };
+                            out = Some(on_timer(&mut exec, clock, &queue, idx, false));
+                        });
+                    }
+                    "done" => {
+                        let idx = awaiting.expect("aktywacja czekająca na done");
+                        body.complete(unit_ref(&queue[idx]), &mut st);
+                        let mut exec = ManualQueue {
+                            body: &mut body,
+                            st: &mut st,
+                        };
+                        out = Some(on_order_done(&mut exec, &mut clock, &queue, idx, false));
+                    }
+                    op => panic!("nieznany krok sterownika kolejki {op}"),
+                }
+                let mut events = Vec::new();
+                if let Some(out) = out {
+                    awaiting = out.awaiting;
+                    events.extend(out.events.into_iter().map(|event| event_label(event, &st)));
+                }
+                let actual = Snapshot {
+                    events,
+                    acted: st
+                        .atk
+                        .iter()
+                        .filter(|u| u.c.acted)
+                        .map(|u| u.id.to_string())
+                        .collect(),
+                    awaiting: awaiting.map(|idx| queue[idx].clone()),
+                };
+                assert_eq!(
+                    actual, expected,
+                    "{} {} @{}",
+                    case.name, driver.op, driver.at
+                );
+            }
+            for (u, &(col, row)) in case.units.iter().zip(&origins) {
+                let steps = i64::from(u.order.as_deref() == Some("move"));
+                assert_eq!(
+                    pos(&body, unit_ref(&u.id)),
+                    (col + steps, row),
+                    "{}",
+                    case.name
+                );
+            }
+        }
+    }
+}
