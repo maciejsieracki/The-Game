@@ -789,6 +789,8 @@ function canOfferSiege(state, unit, city) {
   const pair = `${Math.min(unit.ownerId, city.ownerId)}_${Math.max(unit.ownerId, city.ownerId)}`;
   const relation = state.war?.rustDiplomacyState?.relations?.[pair];
   if (relation?.status !== 'wojna') return false;
+  const buildings = state.stores?.buildingsByCity?.[city.id] ?? [];
+  if (!buildings.some((id) => SIEGE_WALL_BUILDINGS.has(id))) return false;
   if (state.oblegane?.includes(city.id)) {
     // StartSiegeStorm uses the first adjacent unit in roster order as the anchor.
     const anchor = state.units.find((candidate) => candidate.ownerId !== city.ownerId
@@ -796,8 +798,7 @@ function canOfferSiege(state, unit, city) {
     if (anchor) return anchor.id === unit.id;
   }
   if (unit.movement <= 0 || !adjacentHex(unit.position, city.position)) return false;
-  const buildings = state.stores?.buildingsByCity?.[city.id] ?? [];
-  return buildings.some((id) => SIEGE_WALL_BUILDINGS.has(id));
+  return true;
 }
 
 function renderSiegeEntry(state, selectedUnit) {

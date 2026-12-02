@@ -1,0 +1,1 @@
+{"scenario":"active","actor":7002,"movement":0,"rejectedNonAnchor":{"besiegerId":7002,"code":"not_siege_anchor","unitId":7001},"start":{"kind":"start_siege_storm","city_id":900,"unit_id":7002},"accepted":true}
