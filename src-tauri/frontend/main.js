@@ -33,6 +33,33 @@ const menuPanelTitle = document.querySelector('#menu-panel-title');
 const menuPanelCopy = document.querySelector('#menu-panel-copy');
 const menuPanelClose = document.querySelector('#menu-panel-close');
 
+const battle = {
+  panel: document.querySelector('#battle-panel'),
+  map: document.querySelector('#map-region'),
+  field: document.querySelector('#battle-field'),
+  state: document.querySelector('#battle-state'),
+  error: document.querySelector('#battle-error'),
+  form: document.querySelector('#battle-order'),
+  fields: document.querySelector('#battle-order-fields'),
+  unit: document.querySelector('#battle-unit'),
+  order: document.querySelector('#battle-order-type'),
+  coords: document.querySelector('#battle-coords'),
+  col: document.querySelector('#battle-col'),
+  row: document.querySelector('#battle-row'),
+  targetLabel: document.querySelector('#battle-target-label'),
+  target: document.querySelector('#battle-target'),
+  execute: document.querySelector('#battle-execute'),
+  continue: document.querySelector('#battle-continue'),
+  skip: document.querySelector('#battle-skip'),
+  finish: document.querySelector('#battle-finish'),
+  abort: document.querySelector('#battle-abort'),
+  entry: document.querySelector('#siege-entry'),
+  city: document.querySelector('#siege-city'),
+  start: document.querySelector('#siege-start'),
+};
+const loadGame = document.querySelector('#load-game');
+const loadGameFile = document.querySelector('#load-game-file');
+
 const STEPS = [
   { id: 'intro', label: 'Wprowadzenie' },
   { id: 'epoch', label: 'Epoka' },
@@ -210,6 +237,11 @@ const wizard = {
 let requestNumber = 0;
 let gameState = null;
 let commandInFlight = false;
+let siege = null;
+let siegeTimer;
+let siegeClockAt = 0;
+let siegeStepInFlight;
+let siegeCityIds = [];
 
 function requestId() {
   requestNumber += 1;
@@ -641,7 +673,7 @@ function entityAt(entities, position) {
 }
 
 function onTileClick(position) {
-  if (!gameState || commandInFlight) return;
+  if (!gameState || commandInFlight || siege) return;
   const unit = entityAt(gameState.units, position);
   if (unit) {
     runGameCommand({ kind: 'select_unit', unit_id: unit.id }, 'Wybrano jednostkę.')
@@ -706,7 +738,9 @@ function renderSidebar(state) {
     ? `<strong>⚔ Wojownik #${selectedUnit.id}</strong><small>Pozycja: ${selectedUnit.position.x}, ${selectedUnit.position.y}<br />Ruch: ${selectedUnit.movement}/${selectedUnit.movementMax}</small>`
     : '<strong>Jednostka</strong><small>Kliknij ⚔ na mapie, aby ją wybrać.</small>';
   runtimeNote.textContent = `Stan v${state.stateVersion} · sesja ${state.sessionId} · kliknij sąsiedni heks, aby wykonać ruch.`;
-  endTurn.disabled = commandInFlight;
+  endTurn.disabled = commandInFlight || siege !== null;
+  returnMenu.disabled = commandInFlight || siege !== null;
+  renderSiegeEntry(state, selectedUnit);
 }
 
 function renderGameState(state) {
@@ -715,23 +749,263 @@ function renderGameState(state) {
   renderSidebar(state);
 }
 
-async function sendCommand(command) {
+async function invokeEngine(command) {
   if (!tauri?.core?.invoke) {
     throw new Error('Tauri runtime unavailable; open this page from the desktop bundle.');
   }
-  const response = await tauri.core.invoke(TAURI_COMMAND, {
+  return tauri.core.invoke(TAURI_COMMAND, {
     request: {
       contractVersion: CONTRACT_VERSION,
       requestId: requestId(),
       command,
     },
   });
+}
+
+async function sendCommand(command) {
+  const response = await invokeEngine(command);
   const state = response?.result?.state;
   if (!state) throw new Error('Bridge returned no game state.');
   gameState = state;
   renderGameState(state);
   return state;
 }
+
+function setOptions(select, entries) {
+  const previous = select.value;
+  select.replaceChildren(...entries.map(([value, name]) => new Option(name, String(value))));
+  if (entries.some(([value]) => String(value) === previous)) select.value = previous;
+}
+
+function renderSiegeEntry(state, selectedUnit) {
+  const besieged = state.oblegane ?? [];
+  const cities = selectedUnit && !siege
+    ? state.cities.filter((city) => city.ownerId !== selectedUnit.ownerId && besieged.includes(city.id))
+    : [];
+  const ids = cities.map((city) => city.id);
+  if (ids.length !== siegeCityIds.length || ids.some((id, idx) => id !== siegeCityIds[idx])) {
+    siegeCityIds = ids;
+    setOptions(battle.city, cities.map((city) => [city.id, city.name]));
+  }
+  battle.entry.hidden = !ids.length;
+  battle.start.disabled = commandInFlight || !ids.length;
+}
+
+function renderOrderFields() {
+  const type = battle.order.value;
+  const coordinates = type === 'move' || type === 'attack_move';
+  battle.coords.hidden = !coordinates;
+  battle.col.disabled = battle.row.disabled = !coordinates;
+  battle.targetLabel.hidden = type !== 'attack';
+  battle.target.disabled = type !== 'attack';
+  battle.target.required = type === 'attack';
+}
+
+function drawSiegeField() {
+  const grid = siege?.setup?.grid;
+  const frame = siege?.frame;
+  const context = battle.field.getContext('2d');
+  if (!grid || !frame || !context) return;
+  const cellWidth = battle.field.width / grid.cols;
+  const cellHeight = battle.field.height / grid.rows;
+  const wallRows = new Set(frame.wall.tileHp.map((tile) => tile.row));
+  const palette = ['#63644b', '#455b3d', '#82795f', '#3c6475', '#637d80', '#454750', '#c5b49b', '#9c6a4d'];
+  grid.tiles.forEach((value, i) => {
+    const col = i % grid.cols;
+    const row = Math.floor(i / grid.cols);
+    const opened = (value === 6 && !wallRows.has(row)) || (value === 7 && frame.wall.gateOpen);
+    context.fillStyle = palette[opened ? 0 : value] ?? palette[0];
+    context.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
+  });
+  const friendly = new Set(siege.units.filter((unit) => unit.side === 'atk').map((unit) => unit.battleId));
+  for (const unit of frame.units) {
+    if (unit.dead || unit.removed) continue;
+    context.fillStyle = String(unit.id) === battle.unit.value ? '#fff4b8' : friendly.has(unit.id) ? '#f5cb5c' : '#f38c78';
+    context.fillRect(unit.col * cellWidth - 1, unit.row * cellHeight - 1, cellWidth + 2, cellHeight + 2);
+  }
+  if (battle.col.value !== '' && battle.row.value !== '') {
+    context.strokeStyle = '#fff4b8';
+    context.strokeRect(Number(battle.col.value) * cellWidth - 2, Number(battle.row.value) * cellHeight - 2, cellWidth + 4, cellHeight + 4);
+  }
+}
+
+function renderSiege() {
+  battle.panel.hidden = siege === null;
+  battle.map.hidden = siege !== null;
+  if (!siege) return;
+  const manual = siege.manual;
+  const running = siege.phase === 'running';
+  const locked = !running || commandInFlight;
+  const controls = running && manual?.enabled;
+  const ready = controls && !commandInFlight && !manual.queueActive;
+  const eligible = manual?.units.filter((unit) => unit.available) ?? [];
+  const unitEntries = eligible.map((unit) => [unit.battleId, unit.name]);
+  if (battle.unit.options.length !== unitEntries.length || unitEntries.some(([id], index) => battle.unit.options[index]?.value !== String(id))) {
+    setOptions(battle.unit, unitEntries);
+  }
+  const enemies = siege.units.filter((unit) => unit.side === 'def' && siege.frame?.units.some((pose) => pose.id === unit.battleId && !pose.dead && !pose.removed));
+  if (battle.target.options.length !== enemies.length || enemies.some((unit, index) => battle.target.options[index]?.value !== String(unit.battleId))) {
+    setOptions(battle.target, enemies.map((unit) => [unit.battleId, `Obrońca ${unit.unitId}`]));
+  }
+  battle.form.hidden = !controls;
+  battle.fields.disabled = !ready || !eligible.length;
+  battle.execute.hidden = !controls;
+  battle.execute.disabled = !ready || !manual?.queuedUnitIds.length;
+  battle.continue.hidden = !controls || !manual?.awaitingOrders;
+  battle.continue.disabled = !ready;
+  battle.skip.hidden = !running;
+  battle.skip.disabled = locked;
+  battle.finish.hidden = running;
+  battle.finish.disabled = commandInFlight;
+  battle.abort.hidden = !running;
+  battle.abort.disabled = locked;
+  const round = siege.frame?.roundNo ?? 0;
+  if (!running) {
+    battle.state.textContent = 'Bitwa zakończona. Zastosuj wynik, aby wrócić na mapę.';
+  } else if (!manual?.enabled) {
+    battle.state.textContent = `Tura ${round} · AUTO · bez dostępnego dowódcy`;
+  } else if (manual.queueActive) {
+    battle.state.textContent = manual.executingUnitId === null ? 'Kolejka czeka na zakończenie ruchu.' : 'Oddział wykonuje rozkaz.';
+  } else {
+    battle.state.textContent = `${manual.awaitingOrders ? 'Wydaj rozkazy przed rozpoczęciem tury' : `Tura ${round}`} · w kolejce ${manual.queuedUnitIds.length}`;
+  }
+  drawSiegeField();
+}
+
+function acceptSiegeResponse(response) {
+  const payload = response?.siegeBattle;
+  if (!payload || !response?.result?.state) throw new Error('Silnik nie zwrócił stanu szturmu.');
+  gameState = response.result.state;
+  if (payload.phase === 'applied' || payload.phase === 'aborted') {
+    siege = null;
+    renderGameState(gameState);
+    gameStatus.textContent = payload.phase === 'applied' ? 'Zastosowano wynik szturmu.' : 'Powrót z pola bitwy.';
+    return;
+  }
+  if (!siege) {
+    battle.col.value = '';
+    battle.row.value = '';
+    siegeClockAt = performance.now();
+  }
+  siege = {
+    ...siege,
+    ...payload,
+    frame: payload.frame ?? siege?.frame,
+    units: payload.units ?? siege?.units ?? [],
+    setup: payload.setup ?? siege?.setup,
+    manual: payload.manual ?? siege?.manual,
+  };
+}
+
+function scheduleSiegeStep() {
+  clearTimeout(siegeTimer);
+  if (commandInFlight || siege?.phase !== 'running' || (siege.manual?.awaitingOrders && !siege.manual?.queueActive)) return;
+  siegeTimer = setTimeout(() => {
+    const now = performance.now();
+    const elapsed = Math.min(256, Math.max(0, now - siegeClockAt));
+    siegeClockAt = now;
+    siegeStepInFlight = invokeEngine({ kind: 'step_siege_battle', wall_ms: elapsed })
+      .then(acceptSiegeResponse)
+      .catch((error) => {
+        battle.error.textContent = prettyError(error);
+        siegeClockAt = performance.now();
+        return false;
+      }).then((result) => {
+        siegeStepInFlight = undefined;
+        renderSiege();
+        if (result !== false) scheduleSiegeStep();
+      });
+  }, 64);
+}
+
+async function runSiegeCommand(command) {
+  if (commandInFlight) return;
+  clearTimeout(siegeTimer);
+  commandInFlight = true;
+  battle.error.textContent = '';
+  try {
+    renderSidebar(gameState);
+    renderSiege();
+    await siegeStepInFlight;
+    acceptSiegeResponse(await invokeEngine(command));
+  } catch (error) {
+    const message = prettyError(error);
+    if (siege) battle.error.textContent = message;
+    else gameStatus.textContent = message;
+  } finally {
+    commandInFlight = false;
+    siegeClockAt = performance.now();
+    endTurn.disabled = siege !== null;
+    returnMenu.disabled = siege !== null;
+    renderSiegeEntry(gameState, gameState.units.find((unit) => unit.selected));
+    renderSiege();
+    scheduleSiegeStep();
+  }
+}
+
+function controlSiege(control) {
+  return runSiegeCommand({ kind: 'control_siege_battle', control });
+}
+
+battle.start.addEventListener('click', () => {
+  if (gameState?.selectedUnitId == null || !battle.city.value) return;
+  runSiegeCommand({ kind: 'start_siege_storm', city_id: Number(battle.city.value), unit_id: gameState.selectedUnitId });
+});
+battle.order.addEventListener('change', renderOrderFields);
+battle.unit.addEventListener('change', drawSiegeField);
+battle.col.addEventListener('input', drawSiegeField);
+battle.row.addEventListener('input', drawSiegeField);
+battle.field.addEventListener('click', (event) => {
+  if (battle.fields.disabled || !siege?.setup?.grid) return;
+  const { cols, rows } = siege.setup.grid;
+  const bounds = battle.field.getBoundingClientRect();
+  battle.col.value = Math.min(cols - 1, Math.max(0, Math.floor((event.clientX - bounds.left) * cols / bounds.width)));
+  battle.row.value = Math.min(rows - 1, Math.max(0, Math.floor((event.clientY - bounds.top) * rows / bounds.height)));
+  drawSiegeField();
+});
+battle.form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (battle.fields.disabled || battle.unit.value === '') return;
+  const type = battle.order.value;
+  const order = { type };
+  if (type === 'move' || type === 'attack_move') {
+    order.col = battle.col.valueAsNumber;
+    order.row = battle.row.valueAsNumber;
+    if (!Number.isInteger(order.col) || !Number.isInteger(order.row)) return;
+  } else if (type === 'attack') {
+    if (battle.target.value === '') return;
+    order.targetId = Number(battle.target.value);
+  }
+  controlSiege({
+    action: 'submit',
+    orders: [{ unitId: Number(battle.unit.value), order }],
+    deferred: event.submitter?.dataset.deferred === 'true',
+  });
+});
+battle.execute.addEventListener('click', () => controlSiege({ action: 'execute_queued' }));
+battle.continue.addEventListener('click', () => controlSiege({ action: 'continue' }));
+battle.skip.addEventListener('click', () => runSiegeCommand({ kind: 'skip_siege_battle' }));
+battle.finish.addEventListener('click', () => runSiegeCommand({ kind: 'finish_siege_battle' }));
+battle.abort.addEventListener('click', () => runSiegeCommand({ kind: 'abort_siege_battle' }));
+renderOrderFields();
+
+loadGame.disabled = !tauri?.core?.invoke;
+loadGame.addEventListener('click', () => loadGameFile.click());
+loadGameFile.addEventListener('change', async () => {
+  const file = loadGameFile.files[0];
+  loadGameFile.value = '';
+  if (!file) return;
+  loadGame.disabled = true;
+  try {
+    await sendCommand({ kind: 'load_game', save: await file.text() });
+    closeMoreMenu();
+    showScreen(screens.game);
+  } catch (error) {
+    setMenuStatus(`Nie udało się wczytać zapisu: ${prettyError(error)}`);
+  } finally {
+    loadGame.disabled = false;
+  }
+});
 
 async function runGameCommand(command, successMessage) {
   commandInFlight = true;

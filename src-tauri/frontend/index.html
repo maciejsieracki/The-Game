@@ -157,6 +157,17 @@
       .tile.selected { box-shadow: inset 0 0 0 3px var(--gold); }
       .tile-marker { display: block; margin-top: 0.4rem; font-size: 1.2rem; }
       .tile-coord { position: absolute; right: 0.55rem; bottom: 0.48rem; color: rgba(255,255,255,0.62); font-size: 0.52rem; }
+      .battle-panel[hidden], .battle-panel [hidden], .map-region[hidden], .siege-entry[hidden] { display: none; }
+      .battle-panel { display: grid; grid-template-columns: minmax(10rem, 0.75fr) minmax(12rem, 1fr); gap: 1rem; }
+      .battle-panel canvas { width: 100%; max-height: 65vh; aspect-ratio: 68 / 156; object-fit: fill; border: 1px solid var(--border-soft); }
+      .battle-controls, .battle-controls form, .siege-entry { display: grid; align-content: start; gap: 0.6rem; }
+      .battle-controls label, .siege-entry label { display: grid; gap: 0.25rem; }
+      .battle-controls fieldset { display: grid; gap: 0.6rem; border: 1px solid var(--border-soft); border-radius: 0.5rem; }
+      .battle-controls select, .battle-controls input, .siege-entry select { min-width: 0; border: 1px solid var(--border-soft); border-radius: 0.35rem; padding: 0.45rem; color: var(--gold); background: var(--bg-deep); }
+      .battle-coords { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+      .battle-message { min-height: 2rem; color: var(--muted); }
+      .battle-message.error { color: #ffadaa; }
+      @media (max-width: 540px) { .battle-panel { grid-template-columns: 1fr; } }
       .game-sidebar { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
       .state-status { min-height: 4.4rem; padding: 0.8rem; border-left: 2px solid var(--gold); background: rgba(232, 216, 138, 0.06); color: var(--muted); line-height: 1.5; }
       .entity-card { padding: 0.8rem; border: 1px solid var(--border-soft); border-radius: 0.5rem; background: rgba(255,255,255,0.03); }
@@ -199,10 +210,8 @@
             Więcej <span aria-hidden="true">▾</span>
           </button>
           <div id="more-menu" class="menu-more" hidden>
-            <button id="load-game" class="menu-button" type="button" disabled>
-              Wczytaj grę
-              <span class="menu-hint">Brak zapisów</span>
-            </button>
+            <button id="load-game" class="menu-button" type="button" disabled>Wczytaj grę</button>
+            <input id="load-game-file" type="file" accept=".json,application/json" hidden />
             <button id="about-game" class="menu-button" type="button">O grze</button>
           </div>
           <button id="exit-game" class="menu-button" type="button">
@@ -240,13 +249,51 @@
       </header>
       <div class="game-body">
         <section class="map-panel" aria-labelledby="map-title">
-          <h2 id="map-title" class="panel-title">Mapa świata · kliknij jednostkę, potem sąsiedni heks</h2>
-          <div id="game-map" class="game-map" role="grid" aria-label="Mapa świata"></div>
+          <div id="map-region" class="map-region">
+            <h2 id="map-title" class="panel-title">Mapa świata · kliknij jednostkę, potem sąsiedni heks</h2>
+            <div id="game-map" class="game-map" role="grid" aria-label="Mapa świata"></div>
+          </div>
+          <section id="battle-panel" class="battle-panel" aria-labelledby="battle-title" hidden>
+            <canvas id="battle-field" width="272" height="624" aria-label="Pole oblężenia. Cel można też wpisać w formularzu rozkazów."></canvas>
+            <div class="battle-controls">
+              <h2 id="battle-title" class="panel-title">Szturm</h2>
+              <p id="battle-state" class="battle-message"></p>
+              <form id="battle-order">
+                <fieldset id="battle-order-fields">
+                  <legend>Rozkaz ręczny</legend>
+                  <label>Oddział <select id="battle-unit" required></select></label>
+                  <label>Rozkaz <select id="battle-order-type">
+                    <option value="attack_move">Nacieraj na pole</option>
+                    <option value="move">Idź na pole</option>
+                    <option value="attack">Atakuj jednostkę</option>
+                    <option value="hold">Utrzymaj pozycję</option>
+                  </select></label>
+                  <div id="battle-coords" class="battle-coords">
+                    <label>Kolumna <input id="battle-col" type="number" step="1" required /></label>
+                    <label>Wiersz <input id="battle-row" type="number" step="1" required /></label>
+                  </div>
+                  <label id="battle-target-label" hidden>Cel <select id="battle-target"></select></label>
+                  <button class="wizard-button primary" type="submit" data-deferred="false">Wykonaj teraz</button>
+                  <button class="wizard-button" type="submit" data-deferred="true">Dodaj do kolejki</button>
+                </fieldset>
+              </form>
+              <button id="battle-execute" class="wizard-button" type="button">Wykonaj kolejkę</button>
+              <button id="battle-continue" class="wizard-button" type="button">Rozpocznij turę</button>
+              <button id="battle-skip" class="wizard-button" type="button">Przewiń do wyniku</button>
+              <button id="battle-finish" class="wizard-button primary" type="button" hidden>Zastosuj wynik</button>
+              <button id="battle-abort" class="wizard-button" type="button">Wycofaj się z bitwy</button>
+              <p id="battle-error" class="battle-message error" role="status"></p>
+            </div>
+          </section>
         </section>
         <aside class="game-sidebar">
           <div id="game-status" class="state-status" aria-live="polite">Ładowanie stanu…</div>
           <div id="capital-card" class="entity-card"></div>
           <div id="unit-card" class="entity-card"></div>
+          <div id="siege-entry" class="siege-entry entity-card" hidden>
+            <label>Oblężone miasto <select id="siege-city"></select></label>
+            <button id="siege-start" class="wizard-button" type="button">Rozpocznij szturm</button>
+          </div>
           <div class="game-actions">
             <button id="end-turn" class="wizard-button primary" type="button">Zakończ turę</button>
             <button id="return-menu" class="wizard-button" type="button">Wróć do menu</button>
