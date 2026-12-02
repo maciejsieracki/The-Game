@@ -21,3 +21,21 @@ Ten plik przypina zadania do celu. Bieżące dowody, aktywność i decyzje zapis
 ## Ochrona pracy innych agentów
 
 Stosować [reguły Git obu agentów](REGULY-GIT-DWA-AGENTY.md), w tym bramkę publikacji kolejnej FALI. Przed przygotowaniem FALI odczytać z jednego zdalnego SHA: main, numer poprzedniej FALI, WERSJE, START, manifest i sumę pakietu. Tuż przed pushem odczytać ponownie SHA bazy i celu oraz poprzednią FALĘ. Przy rozbieżności zachować lokalną pracę, wstrzymać push, sprawdzić nowe zmiany i ustalić numer ponownie. Zmiana wejść buildu wymaga przebudowy i ponownej weryfikacji. Wysyłać z jawnym celem zwykłym pushem, bez wymuszania, z potwierdzonym zdalnym HEAD jako rodzicem commita publikacji. Po wysłaniu ponownie odczytać SHA i sumy opublikowanych plików. Wspólne pliki zachowują najnowsze wpisy drugiego agenta.
+
+## Sprawdzenia po rejestracji
+
+### Wojna Kamienia od 60. tury
+
+Etap 8/11 PASS-WITH-NOTES. Weryfikacja przed integracją, 2 grudnia 2026.
+
+- Baza zdalna main: a063997827f7bed2082529a408fa369f571c8442.
+- Final Control i patch: 3938b2896b7a1b6fbd4ff37155335dcc9636f379.
+- SHA-256 patcha: 9262188193a5cb35f0d1cc281816458dd05a33bcc5d89f322b90c76f724050bc.
+- Patch nakłada się czysto na bazę. git diff --check PASS.
+- Siedem zestawów: stone-war-turn-60 17/17, era-war-delays 56/56, era-war-start-at-entry 35/35, era-war-bronze-player-target 45/45, wojna-wymuszona-prog-tury-gracza 15/15, forced-war-stone 34/34, forced-war-reguly-multi-turn-simulation 53/53. Razem 255/255. TypeScript noEmit PASS.
+- Obie szersze bramki niewykonane w starszym sparse checkout przeszły na tej bazie.
+- Kandydat przed integracją. Przed zapisem do main sprawdzić aktualną bazę, poprzednią FALĘ i brak nakładania się pracy koordynatorów.
+
+### #422 r3
+
+Niezależna ocena rundy 3 zapisana przez koordynatora Rust w [55b41a3b](https://github.com/maciejsieracki/The-Game/commit/55b41a3b). Etap rundy 5/11, natywne okno Z1 nadal BLOCK/INFRA. Bieżące przejście prowadzi istniejący koordynator. Odczyt tego wyniku nie uruchamia drugiego procesu na tym temacie.
