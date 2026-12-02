@@ -1,0 +1,17 @@
+candidate root 37915f8b7517b1541f986389f146929b4e17ce4a engine 2a8dbe80c165399e5abe7c90e02739c84eb9bb62
+candidate paths {"rust-port/engine/src/domain/diplomacy_war_weariness_tick.rs": "M", "rust-port/engine/tests/p6_dyplo_multiwar2_balance.rs": "M", "rust-port/engine/tests/p6_dyplo_multiwar2_balance_data/gen-quote-to-fixed.mjs": "A", "rust-port/engine/tests/p6_dyplo_multiwar2_balance_data/quote-to-fixed.json": "A"}
+evaluator vs candidate reports only 16
+red/base production file 536840b617ca2e5b6c25765893873a3614a9369b1e1b637bbaced28b848b6f5c
+green/candidate production file 6438aefa6ec6a20edf720461204727a22a97d3d8dd102ece8c3fd446ab2ef698
+historical fixture sha256 e221b2a6d1003ea2764db4d66f75b30599c4326cc7bc7b42d8a4d022ac5641c9
+historical fixture count [('rows', 3276)]
+01-operator-r1.md b071b1f3ea617f2e6b8ebda431b88d337d3e5872f1ff04facba32b523a79afba
+operator local sums 18
+published operator files verified 12
+groups and counts 563 [4438, 0, 1, 0, 0] operator full exit=0
+fmt 0
+clippy 0
+green 0
+red 101
+mutation 101
+exact regenerated PIN fixture 75422bce5b01cb4289d0d5941f024e4d947e41f501cd1050b85a7d8cbbf70b8a
