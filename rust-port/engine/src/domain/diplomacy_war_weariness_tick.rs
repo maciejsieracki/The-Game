@@ -16,6 +16,7 @@
 //!
 //! JS-SEMANTYKA: `Math.max/min` propaguja NaN (`js_max`, `js_min`); porownania z NaN sa fałszywe jak w JS.
 
+use super::civ_matrix::js_compat::js_to_fixed;
 use super::diplomacy_ai_forced_peace::{
     ai_ai_peace_required_pn, is_ai_ai_peace_balance_allowed, js_round, AI_AI_PEACE_MIN_BALANCE,
     PEACE_PROPOSAL_MIN_WAR_TURNS,
@@ -120,19 +121,13 @@ pub fn web_balance_for(base_pn: f64, rel_total: f64, covered_pn: f64) -> f64 {
 }
 
 /// Web `relationPnModPct(relationSignedFromTotal(relTotal))`: clamp(-100,100) potem clamp(-90,90), `toFixed(1)`.
-/// NaN propaguje (Math.max/min), a `toFixed(1)` zaokragla polowki od zera (jak JS dla |x|).
+/// Konwersja wyniku `toFixed(1)` zachowuje NaN i znak zaokrąglonego zera.
 pub fn web_rel_mod_pct(rel_total: f64) -> f64 {
     let signed = js_max(-100.0, js_min(100.0, rel_total - 100.0));
     let clamped = js_max(-90.0, js_min(90.0, signed));
-    if clamped.is_nan() {
-        return f64::NAN;
-    }
-    let r = (clamped.abs() * 10.0 + 0.5).floor() / 10.0;
-    if clamped < 0.0 {
-        -r
-    } else {
-        r
-    }
+    js_to_fixed(clamped, 1)
+        .parse()
+        .expect("js_to_fixed returns a decimal number or NaN")
 }
 
 /// Web `effectiveTreatyPnRequired(basePn, relTotal)`: `basePn <= 0` -> 0; inaczej `max(0, round(base*(1+mod/100)))`.
