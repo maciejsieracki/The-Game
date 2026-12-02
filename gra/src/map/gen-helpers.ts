@@ -11928,6 +11928,7 @@ type RiverTreeSearchTuning = {
   mediumSameGap?: number;
   mediumOppGap?: number;
   mediumAnchorSeaDist?: number;
+  smallAnchorSeaDist?: number;
   smallSameGap?: number;
   smallOppGap?: number;
 };
@@ -12218,7 +12219,8 @@ function riverTreeBuildCompleteSubtreeBacktracking(
     const parentLen = st.paths[mediumIdx]!.length;
     for (let i = 1; i < parentLen - 1; i++) {
       const point = st.paths[mediumIdx]![i]!;
-      if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999) < 2) continue;
+      if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999)
+        < (riverTreeSearchTuningOverride?.smallAnchorSeaDist ?? 2)) continue;
       for (const side of [1, -1]) {
         if (!canUseAnchor(taken, i, side,
           riverTreeSearchTuningOverride?.smallSameGap ?? 1,
@@ -12244,7 +12246,9 @@ function riverTreeBuildCompleteSubtreeBacktracking(
       if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999)
         < (riverTreeSearchTuningOverride?.mediumAnchorSeaDist ?? 3)) continue;
       for (const side of [1, -1]) {
-        if (!canUseAnchor(taken, i, side, 5, 2)) continue;
+        if (!canUseAnchor(taken, i, side,
+          riverTreeSearchTuningOverride?.mediumSameGap ?? 5,
+          riverTreeSearchTuningOverride?.mediumOppGap ?? 2)) continue;
         if (!canExpand()) return false;
         expansions++;
         const base = st.paths.length;
@@ -12266,7 +12270,8 @@ function riverTreeBuildCompleteSubtreeBacktracking(
 /** Test-only one-main fixture for compact-geometry calibration; never used by map generation. */
 export function testBuildCompleteRiverTreeForMain(
   hexes: Record<string, Hex>, main: RiverCoord[], seed: number, maxExpansions: number,
-): { success: boolean; expansions: number; paths: RiverCoord[][]; kinds: RiverPathKind[] } {
+  existing?: { paths: RiverCoord[][]; kinds: RiverPathKind[]; parent: number[]; tree: number[] },
+): { success: boolean; expansions: number; paths: RiverCoord[][]; kinds: RiverPathKind[]; parent: number[]; tree: number[] } {
   const mass = groupLandMassKeys(hexes).find((m) => m.includes(hexKey(main[0]!.q, main[0]!.r))) ?? [];
   const massSet = new Set(mass);
   const st: RiverTreeState = {
@@ -12278,9 +12283,16 @@ export function testBuildCompleteRiverTreeForMain(
     occupied: new Set<string>(), foreign: new Set<string>(),
   };
   const center = mass.length ? computeLandMassCentroid(hexes, massSet) : null;
+  if (existing) {
+    st.paths = existing.paths.map((path) => path.map((p) => ({ ...p })));
+    st.kinds = existing.kinds.slice();
+    st.parent = existing.parent.slice();
+    st.tree = existing.tree.slice();
+    riverTreeRebuild(st);
+  }
   riverTreeCommit(st, main, 'main', -1);
-  const search = riverTreeBuildCompleteSubtreeBacktracking(st, 0, center, maxExpansions);
-  return { ...search, paths: st.paths, kinds: st.kinds };
+  const search = riverTreeBuildCompleteSubtreeBacktracking(st, st.paths.length - 1, center, maxExpansions);
+  return { ...search, paths: st.paths, kinds: st.kinds, parent: st.parent, tree: st.tree };
 }
 
 /**
