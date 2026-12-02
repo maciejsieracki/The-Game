@@ -1,0 +1,37 @@
+run additions only ef92bc19ba17eb3521bb4bc38b38c2159153ae64 1
+run additions only 87d28efede301d66041572ddb386eb9f1987c450 10
+run additions only 2b3b130316c9e0de8d3ed59e75f12a4b4a62c699 5
+274eed778aae05272b6b8aa87ba8ebda0e2e0ee58ecfe9cefc7e9584c44d4cb3  rust-port/engine/src/domain/diplomacy.rs
+39dc16a297031001a84badc7884a89ba896dcb454fdb8a6f7de5cacc040a7d1c  rust-port/engine/src/domain/building_costs.rs
+66fa68954b8d7471aeff8eb29753e5d24e2fda7618e32456bcd5f699bc9a936c  rust-port/engine/src/domain/playable.rs
+b702cabc170362cec04779808e1a3c38cffa6805159a3b0cc214e1eb3334e5e6  rust-port/engine/src/domain/turn_war_inputs.rs
+cab7a915f0da75b402d629ea4b0d4e8919e9c222e96c2c73dc1c6c2eec587221  rust-port/engine/src/domain/turn_war_pipeline.rs
+3d34ffa9f3343eebac53821e8201257a25c81efb856ebb410d6a71dea3e776ea  rust-port/engine/src/domain/turn_war_dipl_steps.rs
+c8d30bd54bd41a481e5bec4e46bf324230f3b92a8f81caf0cf2331be375ac39a  rust-port/engine/src/domain/war_turn_ai_ai.rs
+e59398d5e74832f369378072976910d36dbfedc4b690d3ac5b0f5c466104f890  rust-port/engine/src/domain/diplomacy_multiwar_peace.rs
+86a4a5a3833caf9b4dccf06907b1f396e7c334956b7d3f840f47ef80cbbac231  rust-port/engine/src/domain/diplomacy_ai_forced_peace.rs
+6438aefa6ec6a20edf720461204727a22a97d3d8dd102ece8c3fd446ab2ef698  rust-port/engine/src/domain/diplomacy_war_weariness_tick.rs
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:22618:    function buildDiploTreasury() {
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:23968:    function ownerResourceStock(ownerId: number, key: string): number {
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:34864:    function ownerTreasury(ownerId: number): number {
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:35821:    function aiPeacePaymentAssets(loserId: number, winnerId: number, skipCityIds: ReadonlySet<string>): PeaceAsset[] {
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:35884:        assets: aiPeacePaymentAssets,
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:35952:        assets: aiPeacePaymentAssets,
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:38978:              aiSkarbiecByOwner.set(oid, aiSkarb);
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:43035:              tickAiAiPeaceRequests(aiTurnAwaitingBattle);
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:43041:              tickAiAiWarWeariness(aiTurnAwaitingBattle);
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:652:    impl StockCitySource for City {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:675:    impl StockCitySource for StockCity {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:698:    pub fn owner_resource_stock_all<T: StockCitySource>(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:721:    pub fn owner_resource_stock<T: StockCitySource>(cities: &[T], owner_id: i64, key: &str) -> f64 {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy.rs:2015:pub fn normalize_resource_quantity(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy.rs:2041:pub fn quantity_resource_pn_with_catalog(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/order_effects_lane.rs:317:impl StockCitySource for OrderLaneCity {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/playable.rs:1593:        self.state.economy.city_stock.insert(city_id, stock);
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/playable.rs:1729:                self.state.economy.city_stock.insert(city_id, city.pool);
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_dipl_steps.rs:1129:    state.economy.ai_treasury_by_owner.extend(new_ai_treasury);
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_inputs.rs:718:pub fn dipl_steps_inputs(state: &PlayableState) -> Result<DiplStepsInputs, WarInputsError> {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_inputs.rs:748:                    r.resources = stock.clone();
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:83:pub fn run_ai_ai_peace_turn(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:111:            let v = (base.assets)(l, w, skip);
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:167:pub fn run_ai_ai_weariness_turn<P, F, L>(

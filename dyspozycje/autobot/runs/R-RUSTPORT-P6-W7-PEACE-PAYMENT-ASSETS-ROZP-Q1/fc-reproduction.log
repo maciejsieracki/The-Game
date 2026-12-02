@@ -1,0 +1,47 @@
+v24.22.3
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-CITY-NUMERIC-STATE-ROZP-Q1/01-operator-r1.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-CITY-NUMERIC-STATE-ROZP-Q1/d2-clean.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-CITY-NUMERIC-STATE-ROZP-Q1/d2-mutant.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-CITY-NUMERIC-STATE-ROZP-Q1/d2-rust-readback.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-310-CITY-NUMERIC-STATE-ROZP-Q1/probe-d2.cjs
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/01-operator-r1.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/02-evaluator-r1.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/SHA256SUMS
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/check-own-edge.mjs
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/check-rust-catalog.py
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/no-floor.jsonl
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/own-edge.jsonl
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/pieces.jsonl
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/pin.jsonl
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/probe-payment-assets.mjs
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/reproduction.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/rust-catalog.json
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/rust-sources.sha256
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/source-links.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/verification.log
+A	dyspozycje/autobot/runs/R-RUSTPORT-REPIN-DRYFT-LODZIE-RYBACKIE-ROZP-Q1/03a-final-control-uzupelnienie-r1.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-REPIN-LODZIE-RYBACKIE-A-Q1/00-dispatch.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-REPIN-LODZIE-RYBACKIE-A-Q1/01-operator-r1.md
+A	dyspozycje/autobot/runs/R-RUSTPORT-REPIN-LODZIE-RYBACKIE-A-Q1/reproduce-tile-oracle.mjs
+A	dyspozycje/autobot/runs/R-RUSTPORT-REPIN-LODZIE-RYBACKIE-A-Q1/web-tile-oracle.json
+M	dyspozycje/rust-port/GOAL-RUST-PORT-20261020.md
+M	dyspozycje/rust-port/PRZEBIEG-CODEX-20261202.md
+2b3b130316c9e0de8d3ed59e75f12a4b4a62c699:dyspozycje/autobot/runs/R-RUSTPORT-P6-W7-PEACE-PAYMENT-ASSETS-ROZP-Q1/02-evaluator-r1.md:3:**Evaluator r1/5 · PASS rozpoznania. Zarzuty `[]`.** Zakres kwalifikuje się do niezależnego Final Control.
+2a8dbe80c165399e5abe7c90e02739c84eb9bb62
+fc04ed4b1b54ce6e6fc388acb0c68a022885a760
+01-operator-r1.md: OK
+probe-payment-assets.mjs: OK
+pin.jsonl: OK
+pieces.jsonl: OK
+no-floor.jsonl: OK
+rust-sources.sha256: OK
+check-rust-catalog.py: OK
+rust-catalog.json: OK
+verification.log: OK
+pin exit=0
+pieces exit=1
+no-floor exit=1
+{"webCatalog": 15, "rustCatalog": 15, "rustStepTen": 13, "samePriceAndStep": true, "sameEngineJsonNormalRows": true, "sameCompleteEconJson": false}
+b171eb62259057cc0b4b482032f53074bf6acee3e3a17851abd884ce0df147d0  w7-payment-assets-final-control/pin.jsonl
+74f5511a73d02fd8528262dfb7cb560aac8c1878ccdacfef5f3adf72d31ef73c  w7-payment-assets-final-control/pieces.jsonl
+fa034f9bca35dff7939bf53511a89cbc7e8b45987d6b4b33ee4dae4a72c4df32  w7-payment-assets-final-control/no-floor.jsonl
