@@ -46,6 +46,7 @@ pub mod diplomacy_multiwar;
 pub mod diplomacy_multiwar_gate;
 pub mod diplomacy_multiwar_peace;
 pub mod diplomacy_nap_trust;
+pub mod diplomacy_peace_payment_assets;
 pub mod diplomacy_player_war;
 pub mod diplomacy_rejection_cooldown;
 pub mod diplomacy_siege_war_gate;
