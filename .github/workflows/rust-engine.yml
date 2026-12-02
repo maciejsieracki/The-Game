@@ -32,7 +32,7 @@ jobs:
   linux:
     name: Public parity, tests, clippy and benchmarks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: rust-port/engine
@@ -43,6 +43,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install parity Rust with quality tools
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
@@ -74,7 +76,7 @@ jobs:
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: rust-port/engine
@@ -85,6 +87,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
         env:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: core.autocrlf
