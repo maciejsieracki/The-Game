@@ -1,0 +1,252 @@
+{
+  "pin": "a063997827f7bed2082529a408fa369f571c8442",
+  "source": "exact Web tileYield and helper function bodies; actual a063 JSON inputs",
+  "fixture": {
+    "terrain": "plytkie_morze",
+    "dataLabel": "Wybrzeże",
+    "baseRow": {
+      "Teren": "Wybrzeże",
+      "Żywność": 3,
+      "Praca": 2,
+      "Podatek": 2,
+      "Drewno": 0,
+      "Kamień": 0,
+      "Glina": 0,
+      "Suma": 7,
+      "Uwagi": "Teren morski przy lądzie (osobny od rzeki); pod port"
+    }
+  },
+  "effectiveFlag": {
+    "_opis": "R-WEB-ECONOMY-ERA-REBALANCE-FLAG-Q1 + R-WEB-ECONOMY-ERA-REBALANCE-ENABLE-Q1 + R-WEB-ECONOMY-UNIT-UPKEEP-EXTRA-MULT-AND-FOOD-TAX-RATE-Q1 (Dodatek 1, decyzje wlasciciela 2026-11-19): rebalans ekonomii wg epok DOMYSLNIE WLACZONY (eraRebalansAktywny=true). Cofniecie: ustaw eraRebalansAktywny=false (gra wraca do wartosci legacy). Surowce i ulepszenia bez wzrostu co epoke (wartosci epoki 1). Zywnosc wojska (utrzymanie zywnosci/ture) wg epoki JEDNOSTKI: geometria x4 na epoke (jednostkiZywnoscMnoznikNaEpoke; Kamien x1 / Braz x4 / Zelazo x16 przed R_STAWKI). Fala 875 (x1/x2/x4 dla zywnosci) ANULOWANA. Pieniadz i surowce utrzymania jednostek: legacy x1/x2/x4 wg epoki (scaleCostByEpoch, bez zmian). Racje obywateli m(e)=2^(e-1) (1/2/4/8/16).",
+    "eraRebalansAktywny": true,
+    "przychodyUlepszenStałeEpoka1": true,
+    "jednostkiZywnoscMnoznikNaEpoke": 4,
+    "racjeObywateliMnoznikNaEpoke": 2
+  },
+  "cases": [
+    {
+      "era": 1,
+      "growthSetting": "missing/legacy-save",
+      "flat": true,
+      "base": {
+        "zywnosc": 3,
+        "praca": 2,
+        "handel": 2,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "improved": {
+        "zywnosc": 9,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "delta": {
+        "zywnosc": 6,
+        "praca": 6,
+        "handel": 6,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      }
+    },
+    {
+      "era": 2,
+      "growthSetting": "missing/legacy-save",
+      "flat": true,
+      "base": {
+        "zywnosc": 3,
+        "praca": 2,
+        "handel": 2,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "improved": {
+        "zywnosc": 9,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "delta": {
+        "zywnosc": 6,
+        "praca": 6,
+        "handel": 6,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      }
+    },
+    {
+      "era": 3,
+      "growthSetting": "missing/legacy-save",
+      "flat": true,
+      "base": {
+        "zywnosc": 3,
+        "praca": 2,
+        "handel": 2,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "improved": {
+        "zywnosc": 9,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "delta": {
+        "zywnosc": 6,
+        "praca": 6,
+        "handel": 6,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      }
+    },
+    {
+      "era": 1,
+      "growthSetting": true,
+      "flat": false,
+      "base": {
+        "zywnosc": 3,
+        "praca": 2,
+        "handel": 2,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "improved": {
+        "zywnosc": 9,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "delta": {
+        "zywnosc": 6,
+        "praca": 6,
+        "handel": 6,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      }
+    },
+    {
+      "era": 2,
+      "growthSetting": true,
+      "flat": false,
+      "base": {
+        "zywnosc": 3,
+        "praca": 2,
+        "handel": 2,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "improved": {
+        "zywnosc": 10,
+        "praca": 9,
+        "handel": 9,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "delta": {
+        "zywnosc": 7,
+        "praca": 7,
+        "handel": 7,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      }
+    },
+    {
+      "era": 3,
+      "growthSetting": true,
+      "flat": false,
+      "base": {
+        "zywnosc": 3,
+        "praca": 2,
+        "handel": 2,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "improved": {
+        "zywnosc": 11,
+        "praca": 10,
+        "handel": 10,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "delta": {
+        "zywnosc": 8,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      }
+    }
+  ],
+  "sensitivity": {
+    "sourceFoodBonus": 6,
+    "mutatedFoodBonus": 7,
+    "outputDelta": {
+      "zywnosc": 1,
+      "praca": 0,
+      "handel": 0,
+      "drewno": 0,
+      "kamien": 0,
+      "glina": 0,
+      "ruda": 0,
+      "ruda_zelaza": 0
+    }
+  }
+}
