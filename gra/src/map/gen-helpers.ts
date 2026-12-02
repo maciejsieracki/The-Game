@@ -11915,6 +11915,14 @@ const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
 const RIVER_TREE_TRIALS = 12;
 /** Ile razy rozbudowujemy tę samą główną, szukając drzewa z bilansem ≥ 1:4:16. */
 const RIVER_TREE_BUILD_ATTEMPTS = 6;
+let riverTreeSearchTuningOverride: { branchTrials: number; buildAttempts: number } | null = null;
+
+/** Test-only override for measuring search breadth; null restores production defaults. */
+export function setRiverTreeSearchTuningOverride(
+  tuning: { branchTrials: number; buildAttempts: number } | null,
+): void {
+  riverTreeSearchTuningOverride = tuning;
+}
 
 function riverTreeHexNearRiver(
   q: number, r: number, occupied: Set<string>, allow?: Set<string>,
@@ -12130,7 +12138,8 @@ function riverTreeAddBranches(
   const oppGap = kind === 'medium' ? 2 : 1;
   let bestCount = 0;
   let bestPaths: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
-  for (let trial = 0; trial < RIVER_TREE_TRIALS; trial++) {
+  const trialCount = riverTreeSearchTuningOverride?.branchTrials ?? RIVER_TREE_TRIALS;
+  for (let trial = 0; trial < trialCount; trial++) {
     const order: number[] = [];
     for (let i = 1; i < parentLen - 1; i++) order.push(i);
     for (let a = order.length - 1; a > 0; a--) {
@@ -12360,6 +12369,13 @@ export function enforceRiverTreeParentRatio(
 }
 
 export type RiverTreeResult = GenerateRiversResult & { mainsPlaced: number };
+export type RiverTreeMassDiagnostics = {
+  massSize: number; mouthCandidates: number; mainCandidates: number;
+  rawTooShort: number; finalizeRejected: number; mainsTraced: number; fullTrees: number;
+  failedFullTrees: number; bestMeds: number; bestValidMeds: number;
+  bestChildrenPerMedium: number; maxMainPathLength: number; bestTributaries: number;
+  buildAttempts: number; buildMs: number;
+};
 
 /**
  * Generator rzek w trybie „drzewo”. Kolejność wyniku: główna, jej średnie, ich małe, …
@@ -12376,6 +12392,7 @@ function generateRiverTree(
   fieldCache: { seaDist: Map<string, number>; oceanConnected: Set<string>; openOceanDist: Map<string, number> },
   onlyMain: boolean,
   report: (pct: number) => void,
+  onMassDiagnostics?: (entry: RiverTreeMassDiagnostics) => void,
 ): RiverTreeResult {
   const { seaDist, oceanConnected, openOceanDist } = fieldCache;
   const st: RiverTreeState = {
@@ -12411,6 +12428,19 @@ function generateRiverTree(
     const failed = new Set<string>();
     let placed = 0;
     let attempts = 0;
+    let mainsTraced = 0;
+    let mainCandidates = 0;
+    let rawTooShort = 0;
+    let finalizeRejected = 0;
+    let failedFullTrees = 0;
+    let bestMeds = 0;
+    let bestValidMeds = 0;
+    let bestChildrenPerMedium = 0;
+    let maxMainPathLength = 0;
+    let bestTributaries = 0;
+    let buildAttempts = 0;
+    let buildMs = 0;
+    const treeBuildAttemptCount = riverTreeSearchTuningOverride?.buildAttempts ?? RIVER_TREE_BUILD_ATTEMPTS;
     const maxAttempts = want * 6 + 10;
     while (placed < want && attempts < maxAttempts) {
       attempts++;
@@ -12450,6 +12480,7 @@ function generateRiverTree(
         if (s > bestScore) { bestScore = s; bestM = m; }
       }
       if (!bestM) break;
+      if (onMassDiagnostics) mainCandidates++;
       failed.add(hexKey(bestM.q, bestM.r));
       const raw = traceRiverFromCoast(
         hexes, bestM.q, bestM.r, riverParams.maxLen,
@@ -12460,9 +12491,19 @@ function generateRiverTree(
           ...traceBase,
         },
       );
-      if (raw.length < riverParams.minLen) continue;
+      if (raw.length < riverParams.minLen) {
+        if (onMassDiagnostics) rawTooShort++;
+        continue;
+      }
       const main = finalizeMainRiverPath(hexes, raw, width, height, oceanConnected);
-      if (!main || main.length < riverParams.minLen) continue;
+      if (!main || main.length < riverParams.minLen) {
+        if (onMassDiagnostics) finalizeRejected++;
+        continue;
+      }
+      if (onMassDiagnostics) {
+        mainsTraced++;
+        maxMainPathLength = Math.max(maxMainPathLength, main.length);
+      }
       const mainIdx = st.paths.length;
       riverTreeCommit(st, main, 'main', -1);
       if (onlyMain) { placed++; st.curTree = -1; riverTreeRebuild(st); continue; }
@@ -12471,9 +12512,14 @@ function generateRiverTree(
       const base = st.paths.length;
       let treeBest = -Infinity;
       let treeSet: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
-      for (let attempt = 0; attempt < RIVER_TREE_BUILD_ATTEMPTS; attempt++) {
+      for (let attempt = 0; attempt < treeBuildAttemptCount; attempt++) {
+        const buildT0 = onMassDiagnostics ? Date.now() : 0;
+        if (onMassDiagnostics) buildAttempts++;
         const meds = riverTreeAddBranches(st, mainIdx, maxMediums, 'medium', 3, centroid);
+        if (onMassDiagnostics) bestMeds = Math.max(bestMeds, meds);
         let score = -1000;
+        let validMedsCount = 0;
+        let tributariesCount = 0;
         if (meds >= RIVER_TREE_MEDIUMS_PER_MAIN) {
           const mediumIndices: number[] = [];
           for (let mi = base; mi < st.paths.length; mi++) {
@@ -12486,8 +12532,14 @@ function generateRiverTree(
             for (let k = base; k < st.paths.length; k++) {
               if (st.kinds[k] === 'tributary' && st.parent[k] === mi) smalls++;
             }
+            if (onMassDiagnostics) bestChildrenPerMedium = Math.max(bestChildrenPerMedium, smalls);
             return smalls >= RIVER_TREE_SMALLS_PER_MEDIUM;
           });
+          if (onMassDiagnostics) {
+            validMedsCount = validMeds.length;
+            tributariesCount = validMeds.reduce((sum, mi) => sum + st.kinds.reduce((n, kind, i) =>
+              n + (kind === 'tributary' && st.parent[i] === mi ? 1 : 0), 0), 0);
+          }
           // Prefer a fully valid parent tree, then maximize the number of valid medium parents.
           // Aggregate small/medium totals alone can hide a failing medium branch.
           if (validMeds.length >= RIVER_TREE_MEDIUMS_PER_MAIN) {
@@ -12506,10 +12558,17 @@ function generateRiverTree(
             treeSet.push({ path: st.paths[k]!, kind: st.kinds[k]!, parent: st.parent[k]! });
           }
         }
+        if (onMassDiagnostics && (validMedsCount > bestValidMeds
+          || (validMedsCount === bestValidMeds && tributariesCount > bestTributaries))) {
+          bestValidMeds = validMedsCount;
+          bestTributaries = tributariesCount;
+        }
         riverTreeRollback(st, base);
+        if (onMassDiagnostics) buildMs += Date.now() - buildT0;
         if (treeBest >= 0 && treeBest >= RIVER_TREE_MEDIUMS_PER_MAIN * 1000) break;
       }
       if (treeBest <= -1000) {
+        if (onMassDiagnostics) failedFullTrees++;
         st.curTree = -1;
         riverTreeRollback(st, mainIdx);
         continue;
@@ -12522,6 +12581,12 @@ function generateRiverTree(
       riverTreeRebuild(st);
       report(Math.min(95, (doneLand / totalLand) * 95));
     }
+    onMassDiagnostics?.({
+      massSize: mass.length, mouthCandidates: mouths.length, mainCandidates, rawTooShort,
+      finalizeRejected, mainsTraced, fullTrees: placed,
+      failedFullTrees, bestMeds, bestValidMeds, bestChildrenPerMedium, maxMainPathLength,
+      bestTributaries, buildAttempts, buildMs,
+    });
   }
   if (!onlyMain) riverTreePruneToRatio(st);
   // Kolejność: poddrzewa razem (główna, średnia, jej małe) — stabilna dla późniejszych etapów.
@@ -12549,6 +12614,8 @@ export function generateRivers(
     riverParams?: RiverMapParams;
     /** 0–100 w obrębie etapu głównych rzek (faza 6). */
     onProgress?: (localPct: number) => void;
+    /** Test-only telemetry: per-land-mass tree build attempt counts and costs. */
+    onTreeDiagnostics?: (entry: RiverTreeMassDiagnostics) => void;
   } = {},
 ): GenerateRiversResult {
   const _genT0 = RIVER_PROFILE_ON ? rpNow() : 0;
@@ -12576,6 +12643,7 @@ export function generateRivers(
       hexes, width, height, rand, masses, riverParams, riversTier,
       { seaDist, oceanConnected, openOceanDist }, mainOnly,
       (localPct) => { opts.onProgress?.(Math.max(0, Math.min(100, localPct))); },
+      opts.onTreeDiagnostics,
     );
     if (RIVER_PROFILE_ON) rpEnsure().generateRiversMs += rpNow() - _genT0;
     return { paths: tree.paths, kinds: tree.kinds };
