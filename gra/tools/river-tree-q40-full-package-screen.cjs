@@ -89,6 +89,37 @@ function genPackages(main,blocked){
 }
 function hasFour(groups,blocked){
  let nodes=0,hit=false,checks=0;const clash=(picked,g)=>picked.some(x=>Math.abs(x.i-g.i)<(x.side===g.side?2:0));
+ if(process.argv.includes('--mrv')){
+  // Enumerate compatible anchor sets, then solve each fixed set as a four-variable
+  // disjoint-set CSP. Pick the remaining anchor with the fewest live bitset options.
+  let answer=false;const picked=[];
+  const assign=(chosen,remaining,used)=>{
+   nodes++;if(nodes>=dfsBudget){hit=true;return false;}
+   if((nodes&255)===0&&(Date.now()-start>=timeLimit*1000||process.memoryUsage.rss()/1048576>rssLimit)){hit=true;return false;}
+   if(!remaining.length)return true;
+   let best=-1,bestOpts=null;
+   for(let ri=0;ri<remaining.length;ri++){
+    const opts=[];for(const p of remaining[ri].packs){checks++;if(!(p&used)&&!(p&blocked))opts.push(p);}
+    if(!opts.length)return false;
+    if(bestOpts===null||opts.length<bestOpts.length){best=ri;bestOpts=opts;if(opts.length===1)break;}
+   }
+   const next=remaining.filter((_,i)=>i!==best);
+   for(const p of bestOpts){if(assign(chosen,next,used|p))return true;if(hit)return false;}
+   return false;
+  };
+  const choose=(from,used)=>{
+   nodes++;if(nodes>=dfsBudget){hit=true;return false;}
+   if((nodes&255)===0&&(Date.now()-start>=timeLimit*1000||process.memoryUsage.rss()/1048576>rssLimit)){hit=true;return false;}
+   if(picked.length===4)return assign(picked,picked,0n);
+   const need=4-picked.length;if(groups.length-from<need)return false;
+   for(let i=from;i<=groups.length-need;i++){
+    const g=groups[i];if(clash(picked,g))continue;
+    picked.push(g);if(choose(i+1,used))return true;picked.pop();if(hit)return false;
+   }
+   return false;
+  };
+  answer=choose(0,0n);dfsNodes+=nodes;return {ok:answer,hit,nodes,checks,solver:'mrv'};
+ }
  const count=(from,picked,used)=>{let n=0;for(let i=from;i<groups.length;i++){const g=groups[i];if(clash(picked,g))continue;let ok=false;for(const p of g.packs){checks++;if((checks&1023)===0&&(Date.now()-start>=timeLimit*1000||process.memoryUsage.rss()/1048576>rssLimit)){hit=true;return n;}if(!(p&used)&&!(p&blocked)){ok=true;break;}}if(ok)n++;}return n;};
  const walk=(from,picked,used)=>{nodes++;if(nodes>=dfsBudget){hit=true;return false;}if(nodes%256===0&&(Date.now()-start>=timeLimit*1000||process.memoryUsage.rss()/1048576>rssLimit)){hit=true;return false;}const need=4-picked.length;if(!need)return true;
   if(count(from,picked,used)<need)return false;
