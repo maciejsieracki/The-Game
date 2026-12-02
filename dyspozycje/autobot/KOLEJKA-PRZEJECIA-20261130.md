@@ -261,3 +261,12 @@ Właściciel zatwierdził drugi przełącznik „Korzystaj z zapasów” obok �
 - #241: odzyskano 0b72efbc dla tur 3/10. Brak przekazanego pomiaru tur 16–30. Operator odtwarza go w Chromium na FALI 949. Pierwszy zapis/wczytanie T16 zaliczył 5/5, dalszy przebieg obsługuje zwykłe bramki decyzji.
 - Drugi generał i znikanie jednostek Q2: udokumentowane blokady 8/11, odzyskano odpowiednio 14b3f04c i f65ccad2. Do pierwotnej odmowy rekrutacji potrzebny zapis lub stan stolicy i komunikat. Dla Q2 zapis albo dokładne kroki, tryb oraz obiekt widoczny po zabiciu.
 - Q40: zdalny checkpoint pełnego przeglądu tras f591d8d1. Przywrócony Operator liczy rozłączne pakiety. Brak podstaw do integracji.
+
+## Kolejka aktywna po odzyskaniu — cztery tematy
+
+Limit łącznie czterech. Po zdalnym odczycie zakończonego tematu posprzątać jego katalog roboczy po sprawdzeniu lokalnych zmian i kompletności zabezpieczenia, następnie przyjąć kolejne zadanie. Operator, Evaluator i Final Control jawnie gpt-6-luna/high; raport każdej roli poprzedza zlecenie następnej.
+
+- T60: kontrola produktu PASS, wcześniejsza Final Control BLOCK procesu z powodu kolejności dispatchu. 00-dispatch i rejestr zapisane w f1e9f576, ponowny Operator po tym commicie PASS 255/255 i TSC, zdalny 741cec59. Działa niezależny Evaluator po dispatchu. Po nim niezależna Final Control.
+- Zapas żywności: WIP 2c0a2460 zawiera dispatch, ocenę dotychczasowych 304 asercji i rejestr. Operator pełnej próby sprawdza realny koniec tury i zapis/wczytanie przez menu. Priorytet, osobne bramki.
+- Q40: zdalny b71e6b9a zawiera niezależną ocenę pełnego solo-screen. Dalszy Operator sprawdza pary, nadal bez bramki integracji.
+- #241: po T16 5/5 retry w rzeczywistym UI rozpatruje ofertę handlową Greków, która blokuje koniec T20. Do zabezpieczenia wyniki po zakończeniu biegu. SAVESTATEFIX oczekuje na zwolnienie slotu. Generał i Q2 zablokowane zgodnie z wpisem odzyskania; Werona wstrzymana.
