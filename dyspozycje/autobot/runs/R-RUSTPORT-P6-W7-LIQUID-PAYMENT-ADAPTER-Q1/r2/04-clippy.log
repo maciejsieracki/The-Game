@@ -1,0 +1,15 @@
+start 2026-12-02T13:01:33Z
+    Checking serde_core v1.0.229
+    Checking once_cell v1.21.4
+    Checking tracing-core v0.1.36
+    Checking zmij v1.0.23
+    Checking memchr v2.8.3
+    Checking pin-project-lite v0.2.18
+    Checking itoa v1.0.19
+    Checking tracing v0.1.44
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+    Checking civ-view-model v0.1.0 (/workspace/scratch/62ccd77a6698/run-w7-liquid-20261202/rust-port/view-model)
+    Checking civ-engine v0.1.0 (/workspace/scratch/62ccd77a6698/run-w7-liquid-20261202/rust-port/engine)
+    Finished `dev` profile [unoptimized] target(s) in 1m 43s
+exit=0

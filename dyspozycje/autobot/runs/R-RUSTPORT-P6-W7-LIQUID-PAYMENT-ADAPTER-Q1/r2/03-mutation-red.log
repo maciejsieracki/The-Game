@@ -1,0 +1,26 @@
+start 2026-12-02T13:00:33Z
+   Compiling civ-engine v0.1.0 (/workspace/scratch/62ccd77a6698/run-w7-liquid-20261202/rust-port/engine)
+    Finished `test` profile [unoptimized] target(s) in 48.16s
+     Running tests/p6_w7_liquid_payment_assets.rs (w7-liquid-artifacts/target/debug/deps/p6_w7_liquid_payment_assets-15cdbf00b5d27aa0)
+
+running 1 test
+test liquid_payment_assets_and_plans_match_current_web_pin ... FAILED
+
+failures:
+
+---- liquid_payment_assets_and_plans_match_current_web_pin stdout ----
+
+thread 'liquid_payment_assets_and_plans_match_current_web_pin' (58) panicked at tests/p6_w7_liquid_payment_assets.rs:56:9:
+assertion `left == right` failed: sum-before-step: assets
+  left: [PeaceAsset { kind: Zloto, id: "zloto", amount: 397.9, pn: 397.9, forbidden: false }, PeaceAsset { kind: SurowiecIlosc, id: "glina", amount: 10.0, pn: 2.0, forbidden: false }, PeaceAsset { kind: SurowiecIlosc, id: "zloto", amount: 1.0, pn: 50.0, forbidden: false }]
+ right: [PeaceAsset { kind: Zloto, id: "zloto", amount: 397.0, pn: 397.0, forbidden: false }, PeaceAsset { kind: SurowiecIlosc, id: "glina", amount: 10.0, pn: 2.0, forbidden: false }, PeaceAsset { kind: SurowiecIlosc, id: "zloto", amount: 1.0, pn: 50.0, forbidden: false }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    liquid_payment_assets_and_plans_match_current_web_pin
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test p6_w7_liquid_payment_assets`
+expected_mutation_exit=101
