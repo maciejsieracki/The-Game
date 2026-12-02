@@ -113,11 +113,13 @@ function routeForOrder(first,second){
    packageExpansionsStart:packageExpansions,leafChoicesStart:leafChoices,firstTreeNodes:0,secondTreeNodes:0,compatibleSecondPackages:0,completeFirstTrees:0,validFirstTrees:0,invalidFirstTrees:0,maxFirstTreeDegree:0,completePairPlans:0,
    forwardPrunesFirst:0,forwardPrunesSecond:0,routePairDisjoint:true};
  const maxTreeNodes=arg('tree-node-budget',250000),maxPairs=arg('pair-budget',50000);let found=null;
+ const useMrv=process.argv.includes('--mrv'),seen1=new Set(),seen2=new Set();
+ g1.forEach((g,i)=>g._id=i);
  const anchorClash=(selected,g)=>selected.some(s=>Math.abs(s.i-g.i)<(s.side===g.side?2:0));
  const possibleCount=(groups,start,selected,used,forbidden)=>{
   let c=0;for(let i=start;i<groups.length;i++)if(!anchorClash(selected,groups[i])&&groups[i].packs.some(p=>!(p.cellMask&used)&&!(p.cellMask&forbidden)))c++;return c;
  };
- const plan1=(start,selected,used,packs)=>{
+ const plan1=(start,selected,used,packs,excluded1=new Set())=>{
   if(found||stats.firstTreeNodes+stats.secondTreeNodes>=maxTreeNodes)return;
   stats.firstTreeNodes++;
   const need=4-selected.length;
@@ -132,7 +134,7 @@ function routeForOrder(first,second){
    g2??=generatePackages(m2,pairMask);
    const f2=g2.map(g=>({...g,packs:g.packs.filter(p=>!(p.cellMask&forbidden2))}));
    stats.compatibleSecondPackages+=f2.reduce((n,g)=>n+g.packs.length,0);
-   const plan2=(s2,sel2,used2,ps2)=>{
+   const plan2=(s2,sel2,used2,ps2,excluded2=new Set())=>{
     if(found||stats.firstTreeNodes+stats.secondTreeNodes>=maxTreeNodes||stats.completePairPlans>=maxPairs)return;
     stats.secondTreeNodes++;
     const rem=4-sel2.length;
@@ -151,6 +153,20 @@ function routeForOrder(first,second){
     }
     if(possibleCount(f2,s2,sel2,used2,forbidden2)<rem){stats.forwardPrunesSecond++;return;}
     let free=0n;for(let k=0;k<mass.length;k++){const mask=1n<<BigInt(k);if(!(forbidden2&mask)&&!(used2&mask))free|=mask;}if(pop(free)<rem*7){stats.forwardPrunesSecond++;return;}
+    if(useMrv){
+     // Package groups are optional variables: MRV branches on each compatible
+     // package and on skipping that group, so this ordering remains exhaustive.
+     f2.forEach((g,i)=>g._id=i);
+     const state=sel2.map((g,i)=>`${g._id}:${g.packs.indexOf(ps2[i])}`).sort().join(',')+`|${[...excluded2].sort((a,b)=>a-b)}|${used2}`;
+     if(seen2.has(state))return;seen2.add(state);
+     const choices=[];
+     for(const g of f2){if(excluded2.has(g._id)||anchorClash(sel2,g))continue;const opts=g.packs.filter(p=>!(p.cellMask&used2));if(opts.length)choices.push({g,opts});}
+     choices.sort((a,b)=>a.opts.length-b.opts.length||a.g._id-b.g._id);
+     const next=choices[0];if(!next){stats.forwardPrunesSecond++;return;}
+     for(const p of next.opts){plan2(0,[...sel2,next.g],used2|p.cellMask,[...ps2,p],excluded2);if(found||stats.firstTreeNodes+stats.secondTreeNodes>=maxTreeNodes||stats.completePairPlans>=maxPairs)return;}
+     const skipped=new Set(excluded2);skipped.add(next.g._id);plan2(0,sel2,used2,ps2,skipped);
+     return;
+    }
     for(let gi=s2;gi<f2.length;gi++){
      const g=f2[gi];if(anchorClash(sel2,g))continue;
      const opts=g.packs.filter(p=>!(p.cellMask&used2));
@@ -158,10 +174,22 @@ function routeForOrder(first,second){
      for(const p of opts){plan2(gi+1,[...sel2,g],used2|p.cellMask,[...ps2,p]);if(found||stats.firstTreeNodes+stats.secondTreeNodes>=maxTreeNodes||stats.completePairPlans>=maxPairs)return;}
     }
    };
-   plan2(0,[],0n,[]);return;
+   seen2.clear();plan2(0,[],0n,[]);return;
   }
   if(possibleCount(g1,start,selected,used,bit(m2set))<need){stats.forwardPrunesFirst++;return;}
   let free=0n;for(let k=0;k<mass.length;k++){const mask=1n<<BigInt(k);if(!(mask&bit(m1set))&&!(mask&bit(m2set))&&!(mask&used))free|=mask;}if(pop(free)<need*7){stats.forwardPrunesFirst++;return;}
+  if(useMrv){
+   // The first tree uses the same choose/skip domain to preserve all 4-group sets.
+   const state=selected.map((g,i)=>`${g._id}:${g.packs.indexOf(packs[i])}`).sort().join(',')+`|${[...excluded1].sort((a,b)=>a-b)}|${used}`;
+   if(seen1.has(state))return;seen1.add(state);
+   const choices=[];
+   for(const g of g1){if(excluded1.has(g._id)||anchorClash(selected,g))continue;const opts=g.packs.filter(p=>!(p.cellMask&used)&&!(p.cellMask&bit(m2set)));if(opts.length)choices.push({g,opts});}
+   choices.sort((a,b)=>a.opts.length-b.opts.length||a.g._id-b.g._id);
+   const next=choices[0];if(!next){stats.forwardPrunesFirst++;return;}
+   for(const p of next.opts){plan1(0,[...selected,next.g],used|p.cellMask,[...packs,p],excluded1);if(found||stats.firstTreeNodes+stats.secondTreeNodes>=maxTreeNodes)return;}
+   const skipped=new Set(excluded1);skipped.add(next.g._id);plan1(0,selected,used,packs,skipped);
+   return;
+  }
   for(let gi=start;gi<g1.length;gi++){
    const g=g1[gi];if(anchorClash(selected,g))continue;
    const opts=g.packs.filter(p=>!(p.cellMask&used));
@@ -174,6 +202,7 @@ function routeForOrder(first,second){
  stats.pairBudgetHit=stats.completePairPlans>=maxPairs;
  stats.packageExpansions=packageExpansions-stats.packageExpansionsStart;
  stats.leafChoices=leafChoices-stats.leafChoicesStart;
+ stats.solver=useMrv?'joint-mrv':'ordered';stats.uniqueStates=[seen1.size,seen2.size];
  return {stats,found};
 }
 // Find and exact-score the witnessed route pair before expanding branches.
@@ -196,7 +225,8 @@ for(let i=0;i<pairs.length;i++){
  pairResults.push({pairIndex:i,routes:{first:p.x.path.map(key),second:p.y.path.map(key)},gaps:[p.gapAB,p.gapBA],AB:ab,BA:ba});
  if(ab?.found||ba?.found){passing=pairResults.at(-1);break;}
 }
-console.log(JSON.stringify({mass:83,coastal:34,maxGap,pairWitness,routeIndexes:pairs.map(p=>p.routeIndexes),pairCandidates:pairs.length,pairsTried:pairResults.length,
+const mem=process.memoryUsage(),memory={rssMb:Math.round(mem.rss/1048576),heapUsedMb:Math.round(mem.heapUsed/1048576),heapTotalMb:Math.round(mem.heapTotal/1048576)};
+console.log(JSON.stringify({mass:83,coastal:34,maxGap,pairWitness,memory,routeIndexes:pairs.map(p=>p.routeIndexes),pairCandidates:pairs.length,pairsTried:pairResults.length,
  packageModel:{mediumNet:3,smallNet:1,mediumAnchorGaps:[2,0],smallAnchorGaps:[1,0],branchSeaDistMin:1,maxDegree:4},
  packageSearchTotals:{mediumPathExpansions:packageExpansions,leafAssignments:leafChoices,packages:packagesGenerated},
  pairResults,passing,budgets:{treeNodePerOrder:arg('tree-node-budget',250000),pairPlansPerOrder:arg('pair-budget',50000)}},null,2));
