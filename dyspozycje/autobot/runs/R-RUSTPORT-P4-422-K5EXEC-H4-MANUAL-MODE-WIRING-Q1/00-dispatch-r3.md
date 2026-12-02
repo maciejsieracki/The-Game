@@ -1,0 +1,11 @@
+# #422 / #417B · Dodatek r3/5
+
+**ID:** R-RUSTPORT-P4-422-K5EXEC-H4-MANUAL-MODE-WIRING-Q1. **Domena:** port Rust/Tauri, 3D. **Wyzwalacz:** niezależny Final Control r2 `3f01be129cc46d586f4920056545173371cdfca0` potwierdził Z7 i udokumentował Z1. Podstawa robocza to ten commit na `codex/rust-422-wip`. Producent sesji i zasady mostu zachowują dotychczasowe zachowanie.
+
+**GOAL.** Akcja ręcznego szturmu w natywnej aplikacji jest niedostępna, jeśli miasto nie ma fortyfikacji, również przy wczytanym wpisie aktywnego oblężenia i prawidłowej jednostce kotwiczącej. Zachować poprawny start z legalnej kotwicy i start sąsiadujący.
+
+**PRAWDA/FAŁSZ.** Na tym samym poprawnym zapisie usunąć tylko fortyfikacje miasta. Czerwony kandydat r2 pokazuje akcję i rzeczywisty most odrzuca ją błędem `CityWithoutWall`. Po zmianie akcja jest ukryta, kliknięcie nie wywołuje komendy, a wymuszona komenda nadal jest odrzucona. Powtórzyć też Z5 bez wojny, Z4 z prawidłową kotwicą mimo ruchu 0, odrzucenie niewłaściwej kotwicy i legalny start przy sąsiedztwie bez aktywnego wpisu, w tym pełny ręczny marsz. Sprawdzić składnię JS i `git diff --check`. Użyć tego samego silnika i gotowych binarek. Pokryte Z2–Z6 zachowują swoje dowody, jeśli dotyczą identycznego drzewa silnika i niezmienionych danych. Z1 wymaga osobnego, autoryzowanego wykonania z faktycznego okna Tauri i żądania `engine_command`; test łączący DOM z mostem stanowi bramkę Z7.
+
+**Allowlista.** Istniejący predykat dostępności szturmu w `src-tauri/frontend/main.js` oraz skrypty odtworzenia, raporty i krótkie dowody w katalogu tego przebiegu. Bez zmian silnika, zależności, zapisu, pakowania oraz publikacji aplikacji. Artefakt Operatora to wąski diff, czerwony/zielony ślad i `01-operator-r3.md`.
+
+**Przejście.** Wznowienie tego samego ID po zamknięciu FC r2. Operator → niezależny Evaluator → warunkowa Obrona → niezależny Final Control. Dopiero po pozytywnych dowodach Z7 i Z1 możliwa integracja. Gdy jedyną przeszkodą jest brak wykonawcy GUI, zachować gotowy kandydat jako BLOCK/INFRA i zwolnić slot 3D bez rozpoczynania kolejnej rundy. Potwierdzony błąd produktu → ponowny odczyt i, przy rundzie poniżej 5, korekta w tym samym ID. Raport, SHA, wynik i blokadę wysłać niezwłocznie koordynatorowi po każdej roli, by wznowił następny etap. Model Codex ról `gpt-5.6-luna`, effort `high`.
