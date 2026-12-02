@@ -1,0 +1,348 @@
+{
+  "task": 241,
+  "scenario": "T16/T20/T25/T30 menu save, dirty by one real turn, then load",
+  "steps": [
+    {
+      "step": "pinned release and hooks loaded"
+    },
+    {
+      "step": "dismiss first-contact screen",
+      "index": 1,
+      "label": "Odkryłeś nową cywilizację: Rzymianie"
+    },
+    {
+      "step": "dismiss first-contact screen",
+      "index": 2,
+      "label": "Odkryłeś nową cywilizację: Rzymianie"
+    },
+    {
+      "step": "capital founded",
+      "state": {
+        "turn": 1,
+        "cities": 9,
+        "units": 12,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 1,
+      "after": {
+        "turn": 2,
+        "cities": 9,
+        "units": 12,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 2,
+      "after": {
+        "turn": 3,
+        "cities": 9,
+        "units": 12,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 3,
+      "after": {
+        "turn": 4,
+        "cities": 9,
+        "units": 13,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 4,
+      "after": {
+        "turn": 5,
+        "cities": 9,
+        "units": 14,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 5,
+      "after": {
+        "turn": 6,
+        "cities": 9,
+        "units": 19,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 6,
+      "after": {
+        "turn": 7,
+        "cities": 9,
+        "units": 19,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 7,
+      "after": {
+        "turn": 8,
+        "cities": 9,
+        "units": 20,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 8,
+      "after": {
+        "turn": 9,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 9,
+      "after": {
+        "turn": 10,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 10,
+      "after": {
+        "turn": 11,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 11,
+      "after": {
+        "turn": 12,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 12,
+      "after": {
+        "turn": 13,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 13,
+      "after": {
+        "turn": 14,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 14,
+      "after": {
+        "turn": 15,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 15,
+      "after": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu save",
+      "label": "Q241 tura 16",
+      "savedAt": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Gra zapisana: «Q241 tura 16» (tura 16)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 16,
+      "after": {
+        "turn": 17,
+        "cities": 9,
+        "units": 27,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu load",
+      "label": "Q241 tura 16",
+      "listedRows": [
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Normalny\nTura 17 · 2.12.2026, 22:57 · ostatnio grane\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 16\nTura 16 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3250 p.n.e. · tura 16 · Maly · Normalny\nTura 16 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3300 p.n.e. · tura 15 · Maly · Normalny\nTura 15 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3350 p.n.e. · tura 14 · Maly · Normalny\nTura 14 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3400 p.n.e. · tura 13 · Maly · Normalny\nTura 13 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3450 p.n.e. · tura 12 · Maly · Normalny\nTura 12 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3500 p.n.e. · tura 11 · Maly · Normalny\nTura 11 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3550 p.n.e. · tura 10 · Maly · Normalny\nTura 10 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3600 p.n.e. · tura 9 · Maly · Normalny\nTura 9 · 2.12.2026, 22:56\nMaly · Kontynenty · rzymianie · 20 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3650 p.n.e. · tura 8 · Maly · Normalny\nTura 8 · 2.12.2026, 22:55\nMaly · Kontynenty · rzymianie · 19 jednostek / 9 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "actualState": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Wczytano: «Q241 tura 16» (tura 16)Maly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 16,
+      "after": {
+        "turn": 17,
+        "cities": 9,
+        "units": 27,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 17,
+      "after": {
+        "turn": 18,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 18,
+      "after": {
+        "turn": 19,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "dismiss first-contact screen",
+      "index": 1,
+      "label": "Odkryłeś nową cywilizację: Grecy"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 19,
+      "after": {
+        "turn": 20,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu save",
+      "label": "Q241 tura 20",
+      "savedAt": {
+        "turn": 20,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Gra zapisana: «Q241 tura 20» (tura 20)"
+    },
+    {
+      "step": "resolve AI offer through player-facing UI",
+      "turn": 20,
+      "diplomacyText": "Dyplomacja: Grecy Rozpatrz →",
+      "offerId": "negot-umowa_handlowa-0-1-t20-1",
+      "offers": [
+        {
+          "id": "negot-umowa_handlowa-0-1-t20-1",
+          "text": "PREZENT OD NICH Dar / prezent OFERUJĄ 5 ¤ jednorazowo wygasa za 5 tur Usuń"
+        }
+      ],
+      "action": "reject-package",
+      "via": "visible Diplomacy Audience reject button"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 20,
+      "after": {
+        "turn": 21,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    }
+  ],
+  "pageErrors": [],
+  "unexpected404": [],
+  "release": {
+    "html": "/dev/shm/q241-recovery/index.html",
+    "sha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1",
+    "label": "FALA949 a0639978"
+  },
+  "endTurnWarnings": [
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza"
+  ],
+  "outcome": "FAIL",
+  "failure": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[role=\"dialog\"][aria-label=\"Menu gry\"]') to be visible\u001b[22m\n\n    at openPauseMenu (/dev/shm/q241-recovery/retry/menu-test-t16-t30.cjs:131:64)\n    at async loadViaMenu (/dev/shm/q241-recovery/retry/menu-test-t16-t30.cjs:148:3)\n    at async main (/dev/shm/q241-recovery/retry/menu-test-t16-t30.cjs:221:7)",
+  "finishedAt": "2026-12-02T21:59:28.194Z"
+}
