@@ -215,3 +215,7 @@ Właściciel: „q40c”. Na masach lądu 8–56 heksów dopuszczamy samodzielne
 ## Q40=C — checkpoint Operatora
 
 Kandydat 7782cfae na codex/q40-c-small-streams odczytany zdalnie. TypeScript PASS, małe testy 68/68, duża hierarchia 27/27. Bramka ujść na dużych mapach FAIL: Continents s42 11 mas z luką do 112, Pangea s7 jedna z luką 22, limit 7. Brak integracji. Niezależny Evaluator sprawdza możliwość korekty bez osłabiania reguł.
+
+## Q40=C — ocena i odpowiedź Operatora
+
+Evaluator c8550f39 potwierdził FAIL bramki ujść. Odtwarzalna odpowiedź Operatora 527e9bdd odczytana zdalnie na codex/q40-c-small-streams. Masa 265: 0/12 pełnych drzew przy obecnych limitach i 0/12 przy poszerzonym losowaniu. Masy 83 oraz 145: odrzucanie głównych tras na minimum długości w badanej próbie. Operator wykonuje ograniczony prototyp przeszukiwania konstrukcji z zachowaniem 1:4:16, limitu 7 i wyjątku 8–56. Brak gotowości do integracji. Main bez zmian.
