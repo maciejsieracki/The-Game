@@ -1,0 +1,23 @@
+Independent review evidence (all reads via git show/grep; no product checkout writes)
+Dispatch: 6b8193531586e0ffac7b13c78d108666e919a247
+WEB: 07d2fbd72f758705f8e1d59cc4968027ffbafe75
+Rust base: dc287e5411a1547a474e63bb9e00416fd304275d
+
+WEB loader declarations:
+- gra/src/data/loader.ts imports units.json, buildings.json, econ-params.json, civ-matrix.json, wonders.json, society-params.json (among other game catalogs), then returns them as GameData fields.
+- BuildingDef has upgradeFrom and related building-level upgrade/type fields; no separate upgrades.json is imported. Upgrade definitions are part of buildings.json.
+- The loader types UnitDef, BuildingDef, EconParamDef and the GameData catalog fields.
+- gra/src/main.ts calls loadGameData() at startup and calls advanceCityEconomy(cities, map, data, ...) in normal web economy flow.
+
+Persistence boundary:
+- gra/src/game/save.ts SaveGame fields serialize units, cities, and optional cityBuilt IDs; deserializeGame normalizes/restores those instance/state fields.
+- gra/src/main.ts restoreGameFromSave restores saved.units and other snapshot state. Catalog definitions are not SaveGame fields; loadGameData is a separate startup operation.
+
+Rust static boundary:
+- data include_str! declarations exist for buildings, wonders, civ matrix, society params, econ params, and units.
+- turn_economy_wire.rs defines GameEconomyContext with econ_params, matrix, buildings, unit_rows, society_params, wonders and runtime inputs.
+- run_economy_tick_for_game consumes that context. Search found GameEconomyContext struct literals in Rust test modules (p6_adv_q6_wire.rs, p6_empirefood_e2e.rs, p6_order_lane.rs, p6_state_src.rs); none under rust-port/engine/src.
+- bridge.rs EngineCommand::AdvanceTurn calls PlayableGame::advance_turn. PlayableGame::advance_turn processes its phase queue; this review found no production GameEconomyContext constructor/wiring in engine/src. No Rust execution or compile attempted.
+
+Type check boundary:
+- Fresh Node runner uses TypeScript 5.9.3 transpileModule for executable TypeScript module loading. This transpiles but does not perform semantic tsc type-checking. No product TS changed; dispatch is a read-only reconnaissance probe, not a tsc gate.

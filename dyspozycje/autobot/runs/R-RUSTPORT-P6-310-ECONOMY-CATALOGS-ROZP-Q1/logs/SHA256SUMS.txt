@@ -1,0 +1,8 @@
+cc48b414452b209a7f5d032ada68990c51b77d8477c1c2b9ebf3d33ebae4e29f  d4-evaluator/probe-d4-rerun.cjs
+f8e3e0c12404fd3d1b9a609e19fddedeb4e8a02bb61c9c41097a9eed7d4879f7  d4-evaluator/catalog-parity-rerun.cjs
+8ccf65d3f31e97b11ec384e44502886dad578a3315a32742fc6918aaf1829a8e  d4-evaluator/logs/SHA256SUMS.txt
+9f9f57deb491c793402e3fb943001942410b6c1a6d58c460b3d8f89a85edc23f  d4-evaluator/logs/catalog-parity-rerun.log
+93146521ef5b97839826e0b131743c1b3e6214295d394db77f361482ae064b3b  d4-evaluator/logs/probe-clean.log
+7a302b7555d770081d4445d20a737ffdfb9beb5d746e41c24a4c399506a6f2ef  d4-evaluator/logs/probe-mutant.log
+360263f745088790470f5b036e0f2feb87f9acf83c16bc65c79fbeab323adffa  d4-evaluator/logs/runtime-integrity.txt
+0bcddb050dbb29ccad63e526784a224d24dd45faba38e0cd07135bc122d2cc44  d4-evaluator/logs/static-scope-rust-review.txt
