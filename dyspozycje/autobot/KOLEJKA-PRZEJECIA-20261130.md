@@ -241,3 +241,7 @@ Operator 48e1a3aa oraz niezależna ocena 6a62a62b odczytane z GitHuba. Bieżący
 ## ECHO Q40 A+B — 2 grudnia 2026
 
 Właściciel zatwierdził A+B. Najpierw dopuścić gałęzie na lądowych heksach bezpośrednio przy morzu, zachowując reguły węzłów. Jeśli próba nie da pełnych systemów, sprawdzić minimalną zmianę reguł węzłów i udokumentować oba wyniki. Zachować maskę, hierarchię 1:4:16 od 57, wyjątek 8–56 oraz odstęp ujść do 7. Wznowienie Operatora od 6a62a62b na izolowanej gałęzi Q40. Bramka publikacji pozostaje otwarta.
+
+## Q40 A+B — ocena prób i kolejna praca Operatora
+
+Raport Operatora 87cffc0d i ocena 561d3382 odczytane z GitHuba. Próby A i B utworzyły pojedyncze pełne drzewa na masie 83, ale żaden pełny układ nie zaliczył limitu ujść. Evaluator wykazał zbyt restrykcyjne symetryczne halo i wskazał 14 955 par koryt, które mieszczą się w budżecie i zaliczają miarę pokrycia. Operator wznowiony od 561d3382, testuje obie kolejności budowy dla par i wspólny dobór gałęzi przy rzeczywistym stopniu do 4. Integracja i ROBOCZA oczekują na dowód pełnego układu i bramki.
