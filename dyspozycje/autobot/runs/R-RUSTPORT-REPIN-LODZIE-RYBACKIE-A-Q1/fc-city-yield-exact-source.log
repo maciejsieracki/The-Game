@@ -1,0 +1,89 @@
+{
+  "outPath": "/workspace/scratch/62ccd77a6698/fishing-a-final-control/city-yield-exact-source.json",
+  "cases": [
+    {
+      "setting": "missing/legacy-save",
+      "flat": true,
+      "tile": {
+        "zywnosc": 9,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "city": {
+        "zywnoscBrutto": 9,
+        "pracaTerenu": 8,
+        "handelBrutto": 8,
+        "praca": 8,
+        "nauka": 5,
+        "pieniadz": 2
+      }
+    },
+    {
+      "setting": false,
+      "flat": true,
+      "tile": {
+        "zywnosc": 9,
+        "praca": 8,
+        "handel": 8,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "city": {
+        "zywnoscBrutto": 9,
+        "pracaTerenu": 8,
+        "handelBrutto": 8,
+        "praca": 8,
+        "nauka": 5,
+        "pieniadz": 2
+      }
+    },
+    {
+      "setting": true,
+      "flat": false,
+      "tile": {
+        "zywnosc": 11,
+        "praca": 10,
+        "handel": 10,
+        "drewno": 0,
+        "kamien": 0,
+        "glina": 0,
+        "ruda": 0,
+        "ruda_zelaza": 0
+      },
+      "city": {
+        "zywnoscBrutto": 11,
+        "pracaTerenu": 10,
+        "handelBrutto": 10,
+        "praca": 10,
+        "nauka": 6,
+        "pieniadz": 3
+      }
+    }
+  ],
+  "delta": {
+    "praca": 2,
+    "pieniadz": 1,
+    "zywnosc": 2,
+    "nauka": 1,
+    "luksus": 0,
+    "kultura": 0,
+    "zywnoscBrutto": 2,
+    "handelBrutto": 2,
+    "pracaTerenu": 2,
+    "pracaBudynkow": 0,
+    "pieniadzBudynkow": 0,
+    "drewnoTerenu": 0,
+    "kamienTerenu": 0,
+    "glinaTerenu": 0,
+    "rudaTerenu": 0,
+    "rudaZelazaTerenu": 0
+  }
+}
