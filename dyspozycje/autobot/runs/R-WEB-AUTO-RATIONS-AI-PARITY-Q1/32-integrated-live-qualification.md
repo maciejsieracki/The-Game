@@ -17,4 +17,8 @@ Poprzedni checkpoint potwierdza 304/304 asercji celowanych (213 bez Chromium + 9
 
 Próba 1 na zintegrowanym buildzie osiągnęła działającą grę, otworzyła Spichlerz i potwierdziła, że checkbox startuje jako OFF. Playwright `locator.check()` przekroczył domyślne 30 s podczas rzeczywistego kliknięcia/odświeżania UI; bieg zakończył się przed potwierdzeniem ON, końcem tury i menu save/load. Log: `32-live-attempt-1.txt`.
 
-Dozwolona jest jedna diagnostyczna ponowna próba: runner zapisuje jawne markery faz, wydłuża timeout samej interakcji checkboxa do 120 s i nadal wymaga obserwowalnego OFF→ON. Wynik tej próby zostanie zapisany poniżej; nie ma dodatkowego automatycznego retry.
+Dozwolona próba diagnostyczna 2 zapisała jawne markery faz i wydłużyła timeout checkboxa do 120 s. Gra ponownie osiągnęła T1/8 miast (`GAME_READY`), ale kliknięcie rzeczywistego chipu Spichlerza przekroczyło domyślne 30 s, zanim panel się otworzył. Log etapów: `32-live-attempt-2.txt`; podsumowanie maszynowe: `32-integrated-live-result.json`. Po dwóch nieudanych interakcjach produkcyjnych nie wykonano kolejnych prób.
+
+## Werdykt
+
+Build i 91/91 asercji Chromium są PASS. Pełny live end-turn oraz menu save/load pozostają **BLOCKED/niezakwalifikowane**: gra startuje poprawnie, ale produktowa interakcja UI timeoutuje przed checkboxem w próbie 2 (w próbie 1 panel się otworzył, checkbox był OFF, ale jego kliknięcie timeoutowało). Brak dowodu ON po reloadzie, końca tury, zapisu i wczytania w tej powtórce. Nie twierdzę, że UI toggle lub zapis są zaliczone.

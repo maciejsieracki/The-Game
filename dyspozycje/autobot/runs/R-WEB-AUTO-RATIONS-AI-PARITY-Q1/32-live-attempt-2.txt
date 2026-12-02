@@ -1,0 +1,5 @@
+2026-12-02T23:08:04.016Z START {"build":"/dev/shm/ration-integration-output"}
+2026-12-02T23:08:06.355Z BROWSER_READY
+2026-12-02T23:08:51.856Z PAGE_LOADED
+2026-12-02T23:12:21.864Z GAME_READY {"turn":1,"cities":8,"awaiting":false}
+2026-12-02T23:12:54.951Z FAIL {"message":"locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Spichlerz/ }).first()\u001b[22m\n\u001b[2m    - locator resolved to <span tabindex=\"0\" role=\"button\" data-act=\"spichlerz\" class=\"civ-hud-chip civ-hud-chip-cell civ-hud-chip-click\" title=\"Spichlerz — magazyn centralny żywności · W magazynie: 0 / 1000 🍞 · BRUTTO (nadwyżka miast → centrala): 0 🍞/turę → NETTO (po deficytach miast i armii, zmiana magazynu): 0 🍞/turę · Deficyty miast pokryte z magazynu: 0 🍞/turę · Nadwyżka miast → centrala: 0 🍞/turę · Koszt armii: 0 🍞/turę · Kliknij po szczegóły. · Przyrost: pierwsza liczba = BRUTTO (przychód przed kosztami), druga = NETT…>…</span>\u001b[22m\n"}

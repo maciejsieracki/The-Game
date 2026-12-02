@@ -1,0 +1,18 @@
+{
+  "testedProductSha": "2063cf0ae1e87626c52077f11bb9206df8cdee61",
+  "reportBranchShaAtStart": "8963306fe1a4d736acf5e83843911709538cfdcf",
+  "buildDir": "/dev/shm/ration-integration-output",
+  "attempt1": {
+    "setup": { "turn": 1, "cities": 8, "awaiting": false },
+    "checkboxInitial": "off",
+    "result": "FAIL: locator.check timed out at 30s while clicking stockpile checkbox; did not confirm ON or run EOT/menu"
+  },
+  "attempt2": {
+    "setup": { "turn": 1, "cities": 8, "awaiting": false },
+    "result": "FAIL: Spichlerz HUD role=button click timed out at 30s before opening panel; no checkbox/EOT/menu assertions"
+  },
+  "chromiumAttempts": 2,
+  "parallelChromium": 0,
+  "pageErrors": null,
+  "verdict": "BLOCKED: game start succeeded, but live UI interaction timed out before end-turn and save/load"
+}
