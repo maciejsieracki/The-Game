@@ -81,8 +81,8 @@ use crate::domain::playable::{
     MovementPoints, PlayableReplaceUnit, PlayableSiegeMachineKind, PlayableState, PlayableTerrain,
 };
 use crate::domain::siege_battle_adapter::{
-    collect_siege_rosters, is_civilian_unit, unit_def_index, AdapterError, RosterUnit,
-    SiegeRosterInput, BATTLE_MAX_PER_SIDE,
+    collect_atk_roster_near_city, collect_siege_rosters, is_civilian_unit, unit_def_index,
+    AdapterError, RosterUnit, SiegeRosterInput, BATTLE_MAX_PER_SIDE,
 };
 use crate::domain::siege_battle_adapter_body::clamp_era;
 use crate::domain::siege_battle_adapter_playable::{
@@ -97,8 +97,10 @@ use crate::domain::siege_battle_session::{
 use crate::domain::siege_city_fortification::CityFortificationKind;
 use crate::domain::siege_tactics_actions::{actions_to_dto, TimedAction};
 use crate::domain::siege_tactics_breach::WallState;
+use crate::domain::siege_tactics_classify::{is_siege_unit, ClassifyUnit};
 use crate::domain::siege_tactics_end::BattleSide;
 use crate::domain::siege_tactics_frame::{battle_frame, FrameInput, FrameUnitPose};
+use crate::domain::siege_tactics_inputs_unit::UVal;
 use crate::domain::siege_tactics_loop::LoopWinner;
 use crate::domain::siege_tactics_turnseq::UnitRef;
 use crate::domain::turn_war_epoch::{
@@ -1036,11 +1038,12 @@ pub fn prepare_storm_with_eras(
         Ok(r) => r,
         // Pin `:36825-36834`: bez obrońców — mur nienaruszony bez machin (komunikat), z machinami zdobycie bez bitwy.
         Err(AdapterError::NoDefenders(_)) => {
-            return Err(if inp.ready_machines.is_empty() {
+            let has_siege_unit = attacker_roster_has_siege_unit(&inp, unit_id, &data.unit_rows);
+            return Err(if inp.ready_machines.is_empty() && !has_siege_unit {
                 SiegeBattleError::NoDefendersWallIntact { city_id }
             } else {
                 SiegeBattleError::NoDefendersCaptureRequested { city_id }
-            })
+            });
         }
         Err(e) => return Err(e.into()),
     };
@@ -1077,6 +1080,46 @@ pub fn prepare_storm_with_eras(
         pending: Vec::new(),
         live_key: next_live_key(),
         abort_requested: AtomicBool::new(false),
+    })
+}
+
+fn attacker_roster_has_siege_unit(
+    inp: &PlayableSiegeInputs,
+    anchor_id: u64,
+    unit_rows: &[crate::domain::siege_tactics_inputs_unit::StatRow],
+) -> bool {
+    let Some(anchor) = inp.units.iter().find(|u| u.id == anchor_id.to_string()) else {
+        return false;
+    };
+    let owners = crate::domain::diplomacy_siege_war_gate::siege_battle_side_owners(
+        anchor.owner_id,
+        inp.city.owner_id,
+        inp.units.iter().map(|u| u.owner_id),
+        |a, b| inp.relations.are_enemies(a, b),
+        |a, b| inp.relations.allied(a, b),
+    );
+    let roster = collect_atk_roster_near_city(
+        (inp.city.q, inp.city.r),
+        anchor,
+        &inp.units,
+        Some(&owners.attacker),
+    );
+    let defs = unit_def_index(unit_rows);
+    roster.iter().any(|unit| {
+        let row = defs
+            .get(&unit.type_id)
+            .and_then(|index| unit_rows.get(*index));
+        let string = |key: &str| {
+            row.and_then(|r| r.get(key)).and_then(|value| match value {
+                UVal::Str(s) => Some(s.clone()),
+                _ => None,
+            })
+        };
+        is_siege_unit(&ClassifyUnit {
+            typ: string("Typ"),
+            jednostka: string("Jednostka").or_else(|| Some(unit.type_id.clone())),
+            nazwa: string("Nazwa"),
+        })
     })
 }
 

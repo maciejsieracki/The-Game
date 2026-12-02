@@ -576,7 +576,11 @@ fn puste_miasto_kwalifikuje_machiny_z_faktycznego_rosteru_przez_most() {
         let err = send(&mut b, start()).expect_err("start bez obroncow jest odmowiony");
         assert_eq!(err.code, BridgeErrorCode::EngineRejected);
         assert_eq!(err.siege_battle, Some(capture.clone()), "proba {attempt}");
-        assert_eq!(b.adapter().state(), &st, "odmowa zachowuje stan, proba {attempt}");
+        assert_eq!(
+            b.adapter().state(),
+            &st,
+            "odmowa zachowuje stan, proba {attempt}"
+        );
     }
 
     let mut without_machine = st.clone();

@@ -1,0 +1,3 @@
+# W9 A r1 · kandydat po próbie celowanej
+
+Lokalny kandydat `8e8a5cba12e58016c5cd6a95f329f22b73adafc3`: bramka Start uwzględnia machinę w rzeczywistym składzie ataku. Celowany test mostu EXIT 0, SHA-256 `f4269a75cc044e7ad15ae272c657ff56191ae8dc199c229709df9026c8555e91`. Mutacja rozłączenia warunku składu od bramki EXIT 101, SHA-256 `b89e715a71fcfb9dcc9c6a01847b750c5fa3f4c23093f81db4544adca5d05267`. Fmt EXIT 0. Pełna bramka silnika w toku po dołączeniu brakującego wejścia fixture renderera do sparse checkoutu. Przed oceną wymagane pełne testy, Clippy, dowód pinu i raport Operatora. Bez integracji.
