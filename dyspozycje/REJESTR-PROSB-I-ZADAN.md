@@ -10159,3 +10159,7 @@ Odzyskano patch 3938b289 i odtworzono go w 4e65dbcc na main a0639978. Operator i
 ### R-WEB-STONE-ERA-WAR-TURN-60-K5-COMMENT-Q1
 
 Osobna nieblokująca uwaga dokumentacyjna. Komentarz K5 podaje poprzedni próg Brązu 25, podczas gdy aktualne dane i asercje potwierdzają 0. Status kolejka, bez wpływu na wydanie T60.
+
+## 2026-12-02 — R-WEB-AUTO-RATIONS-AI-PARITY-Q1
+
+ECHO 0d827eba: priorytetowy przełącznik „Korzystaj z zapasów”. Operator potwierdził rzeczywistą turę i zapis/wczytanie przez menu (51eb2718), Evaluator bez zarzutów, Final Control izolowanego WIP PASS z uwagami (3d45db99). Testy funkcjonalne obejmują deficyt, żywa próba miała bilans zero. Połączenie lokalne z FALĄ 950 wymaga ponownego potwierdzenia zintegrowanego SHA.

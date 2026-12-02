@@ -423,7 +423,7 @@ function ownerCitiesForAutoAdjust(
 ): City[] {
   const ownerCities = cities.filter(c => c.ownerId === ownerId);
   if (!onlyAutoManaged) return ownerCities;
-  return ownerCities.filter(c => isCityAutoWyzywienieEnabled(c));
+  return ownerCities.filter(c => isCityAutoWyzywienieEnabled(c, undefined, [ownerId]));
 }
 
 export interface AutoRationCityChange {
@@ -989,6 +989,7 @@ export function maxSafePoziomRacjiForCity(opts: {
   /** R-HOTSEAT-ETAP6C-ECONOMY-Q1: fotele człowieka (domyślnie `[0]`, zachowanie identyczne
    *  jak przed tą zmianą dla wołających, którzy go nie podają) -- zastępuje zaszyty literał `0`. */
   humanOwnerIds?: readonly number[];
+  allowStockpile?: boolean;
 }): PoziomRacji {
   const {
     cityId, ownerId, cities, econ, zapasyPrzed, rationParams, spichlerzByCity, kosztArmii = 0,
@@ -1020,11 +1021,12 @@ export function maxSafePoziomRacjiForCity(opts: {
   // giving no real protection. For the player maxSafe must be the highest level at which THIS
   // turn's flow (nadwyzka) is non-negative. Every current caller in main.ts passes ownerId=0 only
   // (grep-confirmed in the Operator report) — the gate is explicit for any future AI caller.
-  const requireFlowBalance = humanOwnerIds.includes(ownerId);
+  const requireFlowBalance = humanOwnerIds.includes(ownerId) && !opts.allowStockpile;
 
   for (const level of WYZYWIENIE_LEVELS) {
     city.poziomRacji = level;
     for (const c of others) {
+      if (opts.allowStockpile && !isCityAutoWyzywienieEnabled(c, undefined, [ownerId])) continue;
       const cap = popCapByCityId?.get(c.id);
       // Miasto na limicie bierze „potrzebe", ale — tak samo jak w `resolveEqualGrowthRationPlan`
       // — nigdy wiecej niz miasta rosnace w tym kontrfaktyku.
