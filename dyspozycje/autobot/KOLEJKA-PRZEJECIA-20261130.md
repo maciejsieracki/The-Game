@@ -270,3 +270,9 @@ Limit łącznie czterech. Po zdalnym odczycie zakończonego tematu posprzątać 
 - Zapas żywności: WIP 2c0a2460 zawiera dispatch, ocenę dotychczasowych 304 asercji i rejestr. Operator pełnej próby sprawdza realny koniec tury i zapis/wczytanie przez menu. Priorytet, osobne bramki.
 - Q40: zdalny b71e6b9a zawiera niezależną ocenę pełnego solo-screen. Dalszy Operator sprawdza pary, nadal bez bramki integracji.
 - #241: po T16 5/5 retry w rzeczywistym UI rozpatruje ofertę handlową Greków, która blokuje koniec T20. Do zabezpieczenia wyniki po zakończeniu biegu. SAVESTATEFIX oczekuje na zwolnienie slotu. Generał i Q2 zablokowane zgodnie z wpisem odzyskania; Werona wstrzymana.
+
+## Kolejne etapy po kontroli limitu
+
+- T60: runda 5/5 bez resetu; dispatch i historyczny FAIL licznika w 897b98b7. Operator 38773872 i Evaluator fbf21588 PASS, po 255/255 i TSC; ocena bez zarzutów. Niezależna Final Control zlecona po readback. Main a0639978.
+- Q40: ostatnie porównanie MRV i niezależna ocena są zdalnie w f6befb25. Brak pełnej pary M83. Od ECHO A+B odbyło się pięć prób Operatora udokumentowanych w 19, 21, 24, 26 i 28; LIMIT-5-EXCEEDED dla dalszego automatycznego dispatchu po BLOCK. Ewentualny nowy cykl wymaga jawnego wznowienia z zachowaniem ID i historii. Ocena 29 opisuje ograniczony wspólny CSP jako możliwy eksperyment dla nowego cyklu. Brak integracji.
+- Przełącznik zapasów: realna tura T1→T2 i przełączenie off→on potwierdzone w próbie Operatora; porównanie podglądu/rozliczenia oraz menu save/load niezaliczone. Chromium oddano #241, potem wrócić do próby priorytetowej. Dowody komponentowe pozostają w 2c0a2460.
