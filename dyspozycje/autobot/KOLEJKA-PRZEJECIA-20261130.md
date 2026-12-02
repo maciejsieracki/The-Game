@@ -211,3 +211,7 @@ Na bazie a0639978 przebieg Duży 240×168 z opcją F miał DONE=ok, od t1 do t5 
 ## ECHO Q40=C — 2 grudnia 2026
 
 Właściciel: „q40c”. Na masach lądu 8–56 heksów dopuszczamy samodzielne krótkie rzeki z ujściami. Limit odstępu 7 heksów pozostaje dla mas od 8 heksów. Masy 57–59 sprawdzić osobno bez automatycznego rozszerzania wyjątku. Na większych masach zachować hierarchię 1:4:16. Wznowienie Operatora od RIVVAR-wip/hybrid-q40 098484ff; sprawdzić aktualną bazę main i bramki wydajności, hierarchii i ujść także na dużych mapach.
+
+## Q40=C — checkpoint Operatora
+
+Kandydat 7782cfae na codex/q40-c-small-streams odczytany zdalnie. TypeScript PASS, małe testy 68/68, duża hierarchia 27/27. Bramka ujść na dużych mapach FAIL: Continents s42 11 mas z luką do 112, Pangea s7 jedna z luką 22, limit 7. Brak integracji. Niezależny Evaluator sprawdza możliwość korekty bez osłabiania reguł.
