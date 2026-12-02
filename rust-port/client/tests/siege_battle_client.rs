@@ -141,6 +141,15 @@ fn siege_state(seed: u32) -> PlayableState {
     st
 }
 
+/// Deterministic production ranged path used by the #422 witness: two
+/// defending archers, an active siege, and the same mixed attacker roster.
+fn ranged_siege_state(seed: u32) -> PlayableState {
+    let mut st = siege_state(seed);
+    st.economy.units.get_mut(&8001).expect("defender").type_id = Some("Łucznik".to_owned());
+    add_unit(&mut st, 8002, ENEMY, CITY_POS, "Łucznik");
+    st
+}
+
 // ------------------------------------------------------------ source
 
 /// What the source saw (independent of the client's own counters).
@@ -1653,6 +1662,166 @@ fn fq_speed_bridge_e2e_klatka_playbacku_po_zmianie() {
         steps_at[1].1 < steps_at[2].1,
         "64x ends in fewer wall frames than 1x: {steps_at:?}"
     );
+}
+
+/// R-RUSTPORT-P4-420-SHOT-LAND-AT-RENDER-A-Q1 (#420 A): a projectile emitted
+/// by the real engine/bridge remains in flight while the client changes speed.
+/// The `Shot.land_at` was quantized on the old 1x grid; the damage callback is
+/// emitted on the next (2x) engine frame, with its own `Damage.t0`.  This is a
+/// deliberately narrow stream case: the target had no earlier damage and no
+/// competing shot is allowed between the selected launch and the speed call.
+#[test]
+fn fq_speed_bridge_strzal_w_locie_i_callback_obrazen() {
+    let mut c = client_for(ranged_siege_state(11));
+    c.start_siege_storm(CITY, ANCHOR, true).expect("start");
+    assert_eq!(speed_of(&c), (0, 1.0, 16.0), "old 1x grid");
+
+    // Let the real session produce a deterministic ranged shot.  We choose
+    // it only once it is still in flight and close enough for one 2x frame to
+    // deliver its callback.  The client has already played the launch here.
+    let mut chosen: Option<(BattleActionDto, usize)> = None;
+    for _ in 0..3_000 {
+        c.step_siege_battle(64.0).expect("step before speed change");
+        let actions = &c.source().seen.actions;
+        let frame = c
+            .siege_battle()
+            .and_then(|b| b.last_frame())
+            .expect("frame after step");
+
+        // A 2x frame advances virtual time by 32 ms.  Keep the shot on the
+        // old grid and select it while it is alive in the current snapshot.
+        // Scan the whole delivered stream: the launch is usually several
+        // 1x frames before the callback becomes imminent.
+        for (index, action) in actions.iter().enumerate() {
+            let BattleActionKindDto::Shot {
+                target, land_at, ..
+            } = action.action
+            else {
+                continue;
+            };
+            let target_alive = frame
+                .units
+                .iter()
+                .find(|u| u.id == target)
+                .is_some_and(|u| u.hp > 0.0 && !u.dead && !u.removed);
+            let no_earlier_damage = !actions[..index].iter().any(|a| {
+                matches!(a.action, BattleActionKindDto::Damage { target: t, .. } if t == target)
+            });
+            let no_competing_action = !actions[index + 1..].iter().any(|a| {
+                matches!(
+                    a.action,
+                    BattleActionKindDto::Shot { target: t, .. }
+                        | BattleActionKindDto::Damage { target: t, .. }
+                        if t == target
+                )
+            });
+            if target_alive
+                && no_earlier_damage
+                && no_competing_action
+                && land_at > frame.v_now
+                && land_at <= frame.v_now + 32.0
+            {
+                chosen = Some((action.clone(), index));
+                break;
+            }
+        }
+        if chosen.is_some() {
+            break;
+        }
+        assert_eq!(
+            c.siege_battle().expect("battle").phase(),
+            SiegeBattlePhaseDto::Running,
+            "deterministic scenario still has a flight candidate"
+        );
+    }
+    let (shot, shot_index) = chosen.expect("a live 1x-grid shot in flight");
+    let (shot_t0, target, shot_land_at) = match shot.action {
+        BattleActionKindDto::Shot {
+            target, land_at, ..
+        } => (shot.t0, target, land_at),
+        _ => unreachable!("selected shot is a Shot action"),
+    };
+    let frame_before_speed = c
+        .siege_battle()
+        .and_then(|b| b.last_frame())
+        .cloned()
+        .expect("frame before speed");
+    let answers_before_speed = c.siege_battle().expect("battle").answers();
+    let wall_before_speed = c.siege_battle().expect("battle").wall_clock();
+    let actions_before_speed = c.source().seen.actions.len();
+    let frames_before_speed = c.source().seen.frames.len();
+    assert!(shot_index < actions_before_speed);
+    assert!(
+        shot_land_at > frame_before_speed.v_now,
+        "projectile is in flight"
+    );
+
+    // The SetSpeed response itself is not a stream item: no action, frame,
+    // wall time, or answer count may be introduced by the control command.
+    c.set_siege_battle_speed(1, false)
+        .expect("speed change while target is alive");
+    assert_eq!(speed_of(&c), (1, 2.0, 32.0));
+    assert_eq!(c.source().seen.actions.len(), actions_before_speed);
+    assert_eq!(c.source().seen.frames.len(), frames_before_speed);
+    assert_eq!(
+        c.siege_battle().expect("battle").answers(),
+        answers_before_speed
+    );
+    assert_eq!(
+        c.siege_battle().expect("battle").wall_clock(),
+        wall_before_speed
+    );
+    assert_eq!(
+        c.siege_battle().and_then(|b| b.last_frame()),
+        Some(&frame_before_speed),
+        "SetSpeed does not replace the current frame"
+    );
+
+    // The next real engine step invokes the selected shot's authentic
+    // callback.  There is exactly one target damage and no competing target
+    // shot in this answer, so the association cannot be inferred from a
+    // neighboring event.
+    let actions_before_callback = c.source().seen.actions.len();
+    c.step_siege_battle(16.0)
+        .expect("next step has no playback error");
+    let next = &c.source().seen.actions[actions_before_callback..];
+    let damages: Vec<_> = next
+        .iter()
+        .filter_map(|a| match a.action {
+            BattleActionKindDto::Damage { target: t, dmg } if t == target => Some((a.t0, dmg)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        damages.len(),
+        1,
+        "one authentic callback damage for the shot"
+    );
+    assert_eq!(
+        next.iter()
+            .filter(
+                |a| matches!(a.action, BattleActionKindDto::Shot { target: t, .. } if t == target)
+            )
+            .count(),
+        0,
+        "no competing shot targets the selected unit in the callback answer"
+    );
+    let (damage_t0, damage) = damages[0];
+    assert!(damage > 0.0);
+    assert!(damage_t0 > shot_t0);
+    assert_ne!(
+        shot_land_at, damage_t0,
+        "old-grid Shot.land_at differs from the callback Damage.t0"
+    );
+    let wall_after_callback = c.siege_battle().expect("battle").wall_clock();
+    assert_eq!(wall_after_callback, wall_before_speed + 16.0);
+    let (_, playback) = c.siege_battle().expect("battle").scene().expect("scene");
+    let label = playback
+        .labels()
+        .iter()
+        .find(|label| label.target == target)
+        .expect("damage callback created a 3D label");
+    assert_eq!(label.label.start, wall_after_callback);
 }
 
 /// Kryterium 2: the change in the MIDDLE of the battle (after 1x steps) and the scene buttons: `cycle` wraps 512x -> 1x,
