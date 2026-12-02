@@ -10154,7 +10154,7 @@ FALA 746 (main 0e03e9165, ROBOCZA MD5 25a4f1f4fb3895be5188bc52dd2f53c4, Raw MD5 
 
 ## 2026-12-02 — R-WEB-STONE-ERA-WAR-TURN-60-Q1
 
-Odzyskano patch 3938b289 i odtworzono go w 4e65dbcc na main a0639978. Operator i Evaluator gpt-6-luna/high potwierdzili 255/255 i TypeScript. Final Control wskazała braki śladu; uzupełnione w runie, do ponownego odczytu. Integracja i ROBOCZA przed nami.
+Odzyskano patch 3938b289 i odtworzono go w 4e65dbcc na main a0639978. Operator i Evaluator gpt-6-luna/high potwierdzili 255/255 i TypeScript. Final Control rundy 5 PASS, dopuszczona integracja. ROBOCZA oczekuje na bramkę publikacji.
 
 ### R-WEB-STONE-ERA-WAR-TURN-60-K5-COMMENT-Q1
 
