@@ -1,0 +1,133 @@
+METHOD=git-show/grep/source-only; Cargo not run
+b6f6a999bd1983dd638644f68e1479c56cbb9539
+910b87341b37115b2548be56a883891b82bb26e2
+
+PATH playable.rs 591e3d95876fde655057def605b05aaeace5c887
+367:pub struct PlayableCity {
+533:pub struct PlayableReplaceEconomy {
+596:pub struct PlayableState {
+602:    pub cities: Vec<PlayableCity>,
+618:    pub economy: PlayableReplaceEconomy,
+727:    pub siege_city: BTreeMap<CityId, crate::domain::siege_surrender::PlayableCitySiege>,
+1754:    pub fn advance_turn(&mut self) -> Result<(), PlayableError> {
+1795:                let report = crate::domain::siege_surrender::run_siege_turn(&mut self.state);
+2053:    pub fn save_snapshot(&self) -> Result<SaveSnapshot, PlayableSaveError> {
+2061:        let mut body = self.state.clone();
+2086:        .with_playable_session(Some(SavedPlayableSession {
+2112:    pub fn from_save_snapshot(
+2119:        let mut state = body.state.clone();
+
+PATH save_load.rs af8df6b5f888fa30f983dd4268d396a985ccff21
+209:pub struct SavedPlayableSession {
+211:    pub state: PlayableState,
+326:pub struct SavedCitySiege {
+1001:    pub fn with_playable_siege_wonders(mut self, state: &PlayableState) -> Self {
+1016:    pub fn restore_siege_wonders(&self, state: &mut PlayableState) -> SiegeWonderRestoreReport {
+
+PATH state.rs 9c6517d4c08d055492f862d03bdb0c0358dab413
+1888:        pub enum OkolicaFocus {
+1918:        pub enum OkolicaTryb {
+1942:        pub enum BudowaFocus {
+1979:        pub enum BudowaTryb {
+2012:        pub enum UlepszeniaFocus {
+2042:        pub enum UlepszeniaTryb {
+2085:        pub enum FoodBuffer {
+2096:        pub struct City {
+2103:            pub magazyn_zywnosci: Option<FoodBuffer>,
+2105:            pub podzial_handlu_override: Option<bool>,
+2106:            pub podzial_handlu: Option<CityPodzialHandlu>,
+2107:            pub podzial_pracy_override: Option<bool>,
+2108:            pub podzial_pracy: Option<CityPodzialPracy>,
+2109:            pub poziom_racji: Option<f64>,
+2110:            pub poziom_racji_override: Option<bool>,
+2116:            pub okolica_focus: Option<OkolicaFocus>,
+2117:            pub okolica_focus_override: Option<bool>,
+2118:            pub okolica_tryb: Option<OkolicaTryb>,
+2121:            pub okolica_reczne: Option<crate::domain::okolica::Reczne>,
+2122:            pub budowa_focus: Option<BudowaFocus>,
+2123:            pub budowa_tryb: Option<BudowaTryb>,
+2124:            pub budowa_focus_override: Option<bool>,
+2125:            pub budowa_priorytet_typow: Option<Vec<BudowaFocus>>,
+2126:            pub budowa_lista: Option<Vec<String>>,
+2127:            pub ulepszenia_override: Option<bool>,
+2128:            pub ulepszenia_focus: Option<UlepszeniaFocus>,
+2129:            pub ulepszenia_tryb: Option<UlepszeniaTryb>,
+2132:            pub ulepszenia_praca_percent: Option<f64>,
+2519:        pub fn is_auto_budowa_tryb(t: Option<BudowaTryb>) -> bool {
+2666:        pub fn resolve_effective_ulepszenia(
+2901:        pub fn ensure_city_save_defaults(city: &mut City, deps: &mut SaveDefaultsDeps<'_>) {
+3376:        pub fn resolve_city_podzial_pracy(
+3402:            pub podzial_pracy: Option<CityPodzialPracy>,
+3403:            pub podzial_pracy_override: bool,
+3430:        pub fn migrate_podzial_pracy_on_load(
+3495:        pub fn resolve_city_okolica_focus(
+3510:        pub fn broadcast_okolica_focus_to_owner_cities(
+3524:        pub fn migrate_okolica_focus_on_load(
+3579:            pub budowa_focus: BudowaFocus,
+3580:            pub budowa_tryb: BudowaTryb,
+3589:        pub fn resolve_city_budowa_profil(
+3611:        pub fn broadcast_budowa_profil_to_owner_cities(
+3626:        pub fn migrate_budowa_profil_on_load(
+3762:        pub fn resolve_city_poziom_racji(city: &City, owner_default: Option<f64>) -> f64 {
+3774:        pub fn broadcast_poziom_racji_to_owner_cities(
+3788:        pub fn broadcast_auto_wyzywienie_to_owner_cities(cities: &mut [City], owner_id: i64) {
+3798:        pub fn migrate_poziom_racji_on_load(
+
+PATH turn_economy.rs b1e59ba2ce43f5ac871e08199861e19b23778e37
+1151:    pub fn read_city_food_buffer(input: FoodBuffer) -> f64 {
+
+PATH turn_economy_tick.rs 8591752841f3442b32f9c5c7711496398bcc3eb7
+270:pub fn advance_city_economy<'a>(
+271:    cities: &mut [City],
+280:    let city_loop = advance_city_economy_loop(cities, extras, terrain, input, upkeep_extra, lp);
+
+PATH turn_economy_loop.rs 2be23ed40543f22b3f02c7181cc4a67b3896977c
+125:pub struct CityLoopMaps<'a> {
+133:    pub owner_default_podzial_handlu_by_owner: &'a BTreeMap<i64, CityPodzialHandlu>,
+134:    pub owner_default_podzial_pracy_by_owner: &'a BTreeMap<i64, CityPodzialPracy>,
+182:    pub wzrost_ulamkowy_po: Option<f64>,
+298:pub fn resolve_city_podzial_handlu(
+419:    let assigned = resolve_worked_tiles(
+475:pub fn advance_city_economy_loop(
+626:        let poziom_racji = get_city_ration_level(&cities[i]);
+633:        let podzial_handlu = resolve_city_podzial_handlu(
+638:        let podzial_pracy = resolve_city_podzial_pracy(
+854:        let split = split_praca(yld.praca, podzial_pracy.procent_budynki / 100.0);
+866:            let przed = read_city_food_buffer(econ_food_buffer(cities[i].magazyn_zywnosci));
+867:            let po_turze = js_max(0.0, przed - zuzycie);
+869:            cities[i].magazyn_zywnosci = Some(FoodBuffer::Number(po_turze));
+906:                wzrost_ulamkowy_po: None,
+969:        let magazyn_po_turze = cities[i].wzrost_ulamkowy.unwrap_or(0.0);
+1009:            wzrost_ulamkowy_po: Some(cities[i].wzrost_ulamkowy.unwrap_or(0.0)),
+
+PATH turn_economy_territory.rs 44a11ab9ff6ffbbb246e72a0582cf266698b3ec5
+77:pub fn okolica_city_of(c: &City) -> OkolicaCity {
+84:        focus: c.okolica_focus,
+85:        tryb: c.okolica_tryb,
+86:        reczne: c.okolica_reczne.clone(),
+
+PATH turn_economy_inputs_podzial.rs 27db4d87005f3060b872c15705d2baf44e69ca56
+38:pub fn init_owner_default_podzial_handlu(
+59:pub fn init_owner_default_podzial_pracy(
+81:pub fn seed_city_owner_defaults_podzial(
+
+PATH city_growth.rs a54b7249eb7c7fdade97382d2abe783c9494fe91
+1154:        pub fn get_city_ration_level(city: &City) -> PoziomRacji {
+1211:        pub fn compute_city_ration_cost(
+1917:        pub struct EmpireFoodState {
+2246:        pub fn advance_empire_food(
+
+PATH siege_surrender.rs c299f0d43a30ff245643a382c5dda5b8bb491a91
+246:pub struct PlayableCitySiege {
+258:    pub magazyn_zywnosci: Option<f64>,
+281:pub fn city_food_of(fields: Option<&PlayableCitySiege>) -> f64 {
+509:        let food = city_food_of(Some(&fields));
+
+Search for direct city economy invocation from production session
+NO MATCH in playable.rs
+
+Writes of city food fields in domain sources
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/siege_surrender.rs:258:    pub magazyn_zywnosci: Option<f64>,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/state.rs:2103:            pub magazyn_zywnosci: Option<FoodBuffer>,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/state.rs:2986:                city.magazyn_zywnosci = Some(FoodBuffer::Number(buf));
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_economy_loop.rs:869:            cities[i].magazyn_zywnosci = Some(FoodBuffer::Number(po_turze));
