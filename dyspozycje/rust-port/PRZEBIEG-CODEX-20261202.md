@@ -71,3 +71,7 @@ Odczyt logu potwierdził `mutations exit=0` i pięć mutantów wykrytych przez t
 
 - Zdalny `c20b4f2f` odtwarza lokalne `f95b0842`: `SiegeLoop` używa kolejki na wirtualnym zegarze, w tym 40 ms i callbacku done po ruchu. `cargo check --offline` EXIT 0 dla tego checkpointu.
 - Zdalny `9ba39fb1063da4cc959658bd202b122cb34e1197` odtwarza lokalne `6610e9b4aacd3bead7b05d9891a74c7cc7481cdb`. Drzewo silnika `de1b1710e9d739bcd666379f02ddc4d84100a8c2`. `bridge_contract` 10/10 i rzeczywisty test `reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz` 1/1. Dowód obejmuje kanoniczną flagę generała, odrzucone obce ID i błędny cel, ruch przed murem, `acted` po `done`, odświeżenie, odbudowę cache i ograniczenie zapisu w bitwie. Natywny E2E i pełna bramka #422 pozostają otwarte. Operator przeszedł do właściwego frontendu Tauri.
+
+## Checkpoint skonfigurowanego UI #422
+
+- Zdalny `8b0eb5a8b7bc68d3058c93482844eb2c2fa1ac87` odtwarza lokalne `c8c47dcf6cfeee6e542427af4061fab797fc0366`, drzewo `8041dce35d5a69f8064ef04a00289360bb6d372e`. Zmiany w faktycznie konfigurowanym `src-tauri/frontend`: polskie ręczne rozkazy, kolejka i przełączanie trybu przez `engine_command`, pole i roster z odpowiedzi silnika, wczytanie przez istniejący `LoadGame`. `node --check` i `git diff --check` EXIT 0. Dowód działania mostu pochodzi z poprzedniego checkpointu `9ba39fb1`. Dowód natywnego okna pozostaje otwarty z opisanym EPERM. Operator nadal mierzy regresje i kontrakt typów.
