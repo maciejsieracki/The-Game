@@ -1,0 +1,16 @@
+# #418 · Rozpoznanie I5b · Operator r1/5
+
+**PASS-WITH-NOTES.** Odczyt bazy Rust `c77fe18d4d091815ccdefce060122fd2ce8ba542` i pinu WEB `07d2fbd72f758705f8e1d59cc4968027ffbafe75`. Bramka rozpoznania wykonana zdalnie. Nowych testów Cargo ani natywnego uruchomienia Tauri nie wykonywano. [Dispatch](https://github.com/maciejsieracki/The-Game/commit/93e45e5daa2111457697c33c4464d5c23b255694)
+
+## Stan integracji
+
+- I5a `24c8f3b75` i I5b `a22257a91` są przodkami bazy, odpowiednio 293/0 i 281/0 commitów ahead/behind. Wszystkie 11 akcji I5b ma mapowanie i konsumenta: `Leave`, `Shaken`, `ClimbWall`, `Boulder`, `WallDamage`, `Ram`, `GateDamage`, `WallBreach`, `GateBreach`, `TowerDestroyed`, `LeaveField`. Test `wszystkie_warianty_i5b_maja_dto_1do1` sprawdza ich kontrakt. Odczyty `siege_tactics_actions.rs:615–669`, `renderer/src/battle/playback.rs:992–1129`, `p4_1i5b_siege_actions.rs:148`.
+- `SiegeLoop` odbiera akcje `ProdBody` w `drain_body`, sesja przekazuje je w `StepReport`, a `payload` konwertuje DTO, stabilnie sortuje i wstrzymuje `t0 > vNow`. `RenderClient::feed` podaje akcje i ramkę do `BattlePlayback`. Test klienta z rzeczywistym `EngineBridge<CivEngineAdapter>` obejmuje pełną bitwę, również przy nieregularnych krokach. Powłoka Tauri rejestruje `engine_command` i zależy od `civ-engine`. Skonfigurowany `frontendDist=frontend` na bazie obsługuje zwykły stan gry. Kandydat #422 obsługuje `siegeBattle` i ramki, a wpięcie `RenderClient` pozostaje długiem #410. Odczyty `siege_tactics_loop.rs:904–917`, `siege_battle_apply.rs:1159–1185`, `client/tests/siege_battle_client.rs:480–550`, `src-tauri/Cargo.toml:15–18`, kandydat `7b2beacb:src-tauri/frontend/main.js:896–918`.
+
+## Pozostałe długi i kolejka
+
+- **FC-U3-MISS.** Korpus r3 zawiera 1040 scenariuszy i 328 zapisów strzałów. Atrapa `_singleBlow` zwraca stałe `0` i zapisuje wywołanie bez wyniku obrażeń. Warunek braku `Damage` w teście Rust używa wyniku Rust. Potrzebny jest wektor prawdziwej formuły pinu z pudłem i trafieniem kontrolnym. Odczyty `p6_k5loop_close_r3_gen.mjs:239–241`, `p6_k5loop_close_r3.rs:1057–1096`.
+- **E20 i PLAYBACK-OVERLAP.** Liczbę gruzu przy istniejącym murze porównuje test renderera. Helper przy `wall=None` oddaje pusty gruz i etykietę. Osiągalność tej kombinacji w produkcyjnym setupie pozostaje niezmierzona. Dwa kroki w jednej klatce mają test zastąpienia animacji, a historyczny FC opisuje łańcuch `done()` w pinie. Wznowienie długu ruchu wymaga dowodu nakładania w normalnym strumieniu. Odczyty `renderer/src/battle/dynamics.rs:717–742`, `renderer/tests/battle_playback_move_shot.rs:694–739`.
+- **SHOT-LAND-AT-RENDER.** Aktualna walidacja `Shot.land_at` korzysta z klatki sesji. Testy obejmują 16, 256 i 512 ms. Przed #420 zweryfikować pozostały ślad lotu i etykiety względem rzeczywistego pinu, bez ponawiania poprawki walidatora. Odczyty `playback.rs:958–985`, `battle_playback_move_shot.rs:958–1017`.
+
+Po ocenie #418 kwalifikuje się #419 jako audyt osiągalności tagów przez rzeczywisty adapter i sesję. #423 wymaga wskazania konkretnej luki względem zintegrowanych `2e5bf370` i `7cb14bf7`. #424 powinien objąć wyłącznie dowiedzioną brakującą akcję lub wektor po #419/#423, z uwzględnieniem odrębnego długu #410.
