@@ -57,7 +57,7 @@
                        commands,
                        cmdIdx: ci + 1,
                      };
-+                    savestatefixObserve('resume-tuple-write', { ownerIdx: oi, cmdIdx: ci + 1, ownerList: ownerLoopList, manualWrites: 0 }, 48908);
++                    savestatefixObserve('resume-tuple-write', { ownerId, ownerIdx: oi, cmdIdx: ci + 1, commandId: JSON.stringify(cmd), ownerList: ownerLoopList, origin: 'production-attack-branch' }, 48908);
                      aiTurnAwaitingBattle = true;
                      // The battle canvas may cover the map until the player returns;
                      // synchronize founded cities before handing control to it.
