@@ -1,6 +1,7 @@
 const CONTRACT_VERSION = 1;
 const EVENT_STATE_CHANGED = 'engine_state_changed';
 const TAURI_COMMAND = 'engine_command';
+const SIEGE_WALL_BUILDINGS = new Set(['mury', 'mury_kamienne', 'fort', 'palisada']);
 
 const tauri = window.__TAURI__;
 const screens = {
@@ -777,10 +778,22 @@ function setOptions(select, entries) {
   if (entries.some(([value]) => String(value) === previous)) select.value = previous;
 }
 
+function canOfferAdjacentSiege(state, unit, city) {
+  if (unit.movement <= 0) return false;
+  const dq = unit.position.x - city.position.x;
+  const dr = unit.position.y - city.position.y;
+  if (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr) !== 2) return false;
+  const pair = `${Math.min(unit.ownerId, city.ownerId)}_${Math.max(unit.ownerId, city.ownerId)}`;
+  const relation = state.war?.rustDiplomacyState?.relations?.[pair];
+  const buildings = state.stores?.buildingsByCity?.[city.id] ?? [];
+  return relation?.status === 'wojna' && buildings.some((id) => SIEGE_WALL_BUILDINGS.has(id));
+}
+
 function renderSiegeEntry(state, selectedUnit) {
   const besieged = state.oblegane ?? [];
   const cities = selectedUnit && !siege
-    ? state.cities.filter((city) => city.ownerId !== selectedUnit.ownerId && besieged.includes(city.id))
+    ? state.cities.filter((city) => city.ownerId !== selectedUnit.ownerId
+      && (besieged.includes(city.id) || canOfferAdjacentSiege(state, selectedUnit, city)))
     : [];
   const ids = cities.map((city) => city.id);
   if (ids.length !== siegeCityIds.length || ids.some((id, idx) => id !== siegeCityIds[idx])) {
