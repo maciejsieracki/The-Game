@@ -233,3 +233,7 @@ Właściciel wybrał B. Wznawiamy Operatora od 52bc1b7d na izolowanej gałęzi Q
 ## Q40-geometria=B — kalibracja i niezależna ocena
 
 Operator zapisał próby w f6bf1ddd, Evaluator potwierdził BLOCK ocenianej kalibracji w 937773373. Oba wyniki odczytano z GitHuba z gałęzi codex/q40-c-small-streams. TypeScript i mała bramka 68/68 zaliczone. Duża bramka ujść FAIL (Continents s42 11 mas, luka 112; Pangea s7 1 masa, luka 22). Brak pełnego drzewa w badanych klasach na 83/145/265. Zakres prób nie dowodzi niemożliwości B. Operator wznowiony od 937773373 z prototypem wspólnego planowania koryta i wszystkich gałęzi, począwszy od 83. Integracja i ROBOCZA oczekują na kwalifikujący wynik i bramki.
+
+## Q40-geometria=B — udokumentowana blokada modelu kompaktowego
+
+Operator 48e1a3aa oraz niezależna ocena 6a62a62b odczytane z GitHuba. Bieżący model wymaga co najmniej dwóch pełnych systemów na masach 83 i 145, a dostępnych jest 49/59 wewnętrznych heksów wobec minimum 56/62. Dla 265 wynik nierozstrzygający. Dalsze próby w tym samym modelu nie usuną wykazanej blokady. Status 6/11. Następny eksperyment wymaga decyzji właściciela o dopuszczeniu gałęzi na heksach lądowych bezpośrednio przy morzu i ewentualnie zmianie reguł węzłów. Limit ujść 7, pełne 1:4:16 od 57 i wyjątek 8–56 pozostają wymaganiami. Brak integracji i publikacji.
