@@ -286,3 +286,7 @@ Wojna Kamienia od T60 **11/11**. Final Control PASS 364a072b; integracja 0e7b640
 - Zapas żywności: readback 51eb2718. Produkcyjna tura T1→T2 i zapis/wczytanie przez menu PASS, checkbox zachowany, bez błędów JS. Próba żywa nie zawierała deficytu; zachowano dowód testów ukierunkowanych. Niezależny Evaluator sprawdza dowody i aktualizację bazy do main 0cdf93d0.
 - #241: runner i raport odzysku odczytane w 28523055. Rzeczywista próba pojedynczym Chromium wznowiona po zapasach. T16 wcześniej 5/5, dalszy zakres nadal do przyjęcia po wyniku.
 - SAVESTATEFIX: 80b8af18 zawiera odczytany raport Evaluatora. Gra dopuszcza zapis z widocznego okna przedbitewnego w trakcie tury AI; snapshot nie zapisuje aiCmdResume. To wynik analizy kodu, weryfikacja live oczekuje. Operator przygotowuje reprodukcję bez równoległego Chromium.
+
+## Wznowienie po rozłączeniu Cloud
+
+Main 0cdf93d0 i FALA 950 potwierdzone zdalnie. Po restarcie Cloud utracono katalogi tymczasowe w shm. Przełącznik zapasów na zintegrowanym produkcie 2063cf0a: 304/304 (w tym Chromium 91/91), 66 regresji T60, TypeScript i Vite PASS. Checkpoint 91248cda odczytany z GitHuba. Pełna bramka tury i menu zapisu/wczytania przerwana przez Cloud; Operator odtwarza izolowany build, posiada jedyny slot Chromium. #241 readback 1dc4f0d6 potwierdza T20→T21 przez rzeczywisty interfejs, późniejsze wczytanie niepotwierdzone; odtwarzany runner oczekuje na slot. SAVESTATEFIX readback 1a2c5e1e zawiera ocenę walidatora, praca odtworzeniowa bez Chromium. Q40 pozostaje na limicie rund. Brak nowej publikacji.
