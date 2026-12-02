@@ -276,3 +276,7 @@ Limit łącznie czterech. Po zdalnym odczycie zakończonego tematu posprzątać 
 - T60: runda 5/5 bez resetu; dispatch i historyczny FAIL licznika w 897b98b7. Operator 38773872 i Evaluator fbf21588 PASS, po 255/255 i TSC; ocena bez zarzutów. Niezależna Final Control zlecona po readback. Main a0639978.
 - Q40: ostatnie porównanie MRV i niezależna ocena są zdalnie w f6befb25. Brak pełnej pary M83. Od ECHO A+B odbyło się pięć prób Operatora udokumentowanych w 19, 21, 24, 26 i 28; LIMIT-5-EXCEEDED dla dalszego automatycznego dispatchu po BLOCK. Ewentualny nowy cykl wymaga jawnego wznowienia z zachowaniem ID i historii. Ocena 29 opisuje ograniczony wspólny CSP jako możliwy eksperyment dla nowego cyklu. Brak integracji.
 - Przełącznik zapasów: realna tura T1→T2 i przełączenie off→on potwierdzone w próbie Operatora; porównanie podglądu/rozliczenia oraz menu save/load niezaliczone. Chromium oddano #241, potem wrócić do próby priorytetowej. Dowody komponentowe pozostają w 2c0a2460.
+
+## Zakończenie T60 i kolejny temat
+
+Wojna Kamienia od T60 **11/11**. Final Control PASS 364a072b; integracja 0e7b6400; FALA 950 371f8969; zdalny odbiór i rejestr na main 0cdf93d0. Porównanie bajtowe gry, START i manifestu, 255/255, TSC, Vite PASS. Usunięto zabezpieczony scratch T60 i katalog buildu, odzyskano ponad 1 GB w shm. Zwolniony slot przyjmuje SAVESTATEFIX — odzysk i pomiar rzeczywistego wznowienia tury, osobny dispatch. #241 oczekuje na Chromium po priorytetowej próbie zapasów. Q40 pozostaje na limicie pięciu rund.
