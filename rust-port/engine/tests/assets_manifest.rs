@@ -43,15 +43,17 @@ fn assets_dir() -> PathBuf {
 
 /// Parsuje manifest; zwraca wpisy danych (bez nagłówka). Błąd przy złym nagłówku lub kolumnach.
 fn parse_manifest(text: &str) -> Result<Vec<Entry>, String> {
-    // Dopuszczalny wyłącznie jeden końcowy '\n'; każda inna pusta linia jest błędem.
+    // Dopuszczalny wyłącznie jeden końcowy newline; Windows checkout może użyć CRLF.
     let body = text.strip_suffix('\n').unwrap_or(text);
     let mut lines = body.split('\n');
-    let header = lines.next().ok_or("manifest pusty")?;
+    let raw_header = lines.next().ok_or("manifest pusty")?;
+    let header = raw_header.strip_suffix('\r').unwrap_or(raw_header);
     if header != MANIFEST_HEADER {
         return Err(format!("zły nagłówek: {header:?}"));
     }
     let mut out = Vec::new();
-    for (i, line) in lines.enumerate() {
+    for (i, raw_line) in lines.enumerate() {
+        let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
         if line.is_empty() {
             return Err(format!("wiersz {}: pusta linia", i + 2));
         }
@@ -234,7 +236,8 @@ fn sha1_matches_known_vectors() {
 #[test]
 fn manifest_has_header_and_428_data_rows() {
     let text = fs::read_to_string(manifest_path()).expect("MANIFEST.tsv czytelny");
-    let first = text.split('\n').next().expect("pierwszy wiersz");
+    let raw_first = text.split('\n').next().expect("pierwszy wiersz");
+    let first = raw_first.strip_suffix('\r').unwrap_or(raw_first);
     assert_eq!(first, MANIFEST_HEADER, "nagłówek manifestu");
     let entries = parse_manifest(&text).expect("parse");
     assert_eq!(
@@ -441,6 +444,21 @@ fn negative_validator_rejects_wrong_sha() {
         "zły SHA musi dać dokładnie 1 błąd: {errors:?}"
     );
     assert!(errors[0].starts_with("sha mismatch"), "{errors:?}");
+}
+
+#[test]
+fn parser_accepts_crlf() {
+    let crlf = format!("{MANIFEST_HEADER}\r\nabc\t1\tsrc\tdst\r\n");
+    let entries = parse_manifest(&crlf).expect("CRLF parsuje się");
+    assert_eq!(
+        entries.len(),
+        1,
+        "checkout Windows z CRLF musi zachować jeden wpis"
+    );
+    assert_eq!(
+        entries[0].dst, "dst",
+        "CR nie może zostać w ostatniej kolumnie"
+    );
 }
 
 #[test]
