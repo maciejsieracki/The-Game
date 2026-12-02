@@ -1,0 +1,5 @@
+[pkg-config]
+gtk+-3.0=missing exit=1
+webkit2gtk-4.1=missing exit=1
+[af-unix]
+EPERM: listen EPERM: operation not permitted /tmp/civ-r3-final-control.sock
