@@ -4,15 +4,23 @@ name: Rust engine (Linux + Windows parity)
   pull_request:
     paths:
       - "rust-port/engine/**"
+      - "rust-port/view-model/**"
       - ".github/workflows/rust-engine.yml"
+      - ".github/scripts/check-rustfmt-batches.py"
   push:
     paths:
       - "rust-port/engine/**"
+      - "rust-port/view-model/**"
       - ".github/workflows/rust-engine.yml"
+      - ".github/scripts/check-rustfmt-batches.py"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  # The golden diacritics vectors are checked against Unicode 17 casing.
+  RUST_PARITY_TOOLCHAIN: "1.97.0"
 
 concurrency:
   group: rust-engine-${{ github.workflow }}-${{ github.ref }}
@@ -36,9 +44,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install parity Rust with quality tools
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
+          toolchain: ${{ env.RUST_PARITY_TOOLCHAIN }}
           components: rustfmt, clippy
 
       - name: Format check
@@ -77,9 +86,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install parity Rust with quality tools
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
+          toolchain: ${{ env.RUST_PARITY_TOOLCHAIN }}
           components: rustfmt, clippy
 
       - name: Windows runner and toolchain readback
@@ -92,7 +102,7 @@ jobs:
           rustup show active-toolchain
 
       - name: Format check
-        run: cargo fmt --all -- --check
+        run: python ../../.github/scripts/check-rustfmt-batches.py Cargo.toml
 
       - name: Public parity and golden vectors
         run: cargo test --test parity_suite
