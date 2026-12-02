@@ -1,0 +1,19 @@
+v24.22.3
+pin exit=0 cmp=0
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  code: 'ERR_ASSERTION',
+pieces exit=1 cmp=0
+AssertionError [ERR_ASSERTION]: under-step cash and resources must stay out
+  code: 'ERR_ASSERTION',
+no-floor exit=1 cmp=0
+rust catalog exit=0 cmp=0
+rust-port/engine/src/domain/diplomacy.rs OK
+rust-port/engine/src/domain/building_costs.rs OK
+rust-port/engine/src/domain/playable.rs OK
+rust-port/engine/src/domain/turn_war_inputs.rs OK
+rust-port/engine/src/domain/turn_war_pipeline.rs OK
+rust-port/engine/src/domain/turn_war_dipl_steps.rs OK
+rust-port/engine/src/domain/war_turn_ai_ai.rs OK
+rust-port/engine/src/domain/diplomacy_multiwar_peace.rs OK
+rust-port/engine/src/domain/diplomacy_ai_forced_peace.rs OK
+rust-port/engine/src/domain/diplomacy_war_weariness_tick.rs OK

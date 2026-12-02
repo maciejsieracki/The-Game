@@ -1,0 +1,36 @@
+b6f6a999bd1983dd638644f68e1479c56cbb9539
+07d2fbd72f758705f8e1d59cc4968027ffbafe75
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:316:    pub type StockRecord = BTreeMap<String, f64>;
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:652:    impl StockCitySource for City {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:675:    impl StockCitySource for StockCity {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:698:    pub fn owner_resource_stock_all<T: StockCitySource>(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/building_costs.rs:721:    pub fn owner_resource_stock<T: StockCitySource>(cities: &[T], owner_id: i64, key: &str) -> f64 {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy.rs:2522:pub struct CityResourceState {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/order_effects_lane.rs:317:impl StockCitySource for OrderLaneCity {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/playable.rs:1878:        apply_dipl_deltas_to_state(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_dipl_steps.rs:894:pub fn run_dipl_steps(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_dipl_steps.rs:1063:pub fn apply_dipl_deltas_to_state(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_inputs.rs:718:pub fn dipl_steps_inputs(state: &PlayableState) -> Result<DiplStepsInputs, WarInputsError> {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_inputs.rs:785:        inputs.dipl = dipl_steps_inputs(state)?;
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_inputs.rs:810:    inputs.dipl = dipl_steps_inputs(state)?;
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/turn_war_pipeline.rs:370:    report.dipl = run_dipl_steps(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy_ai_forced_peace.rs:277:/// (dawniej robilo to obejscie w `war_turn_ai_ai.rs::run_ai_ai_peace_turn`; usuniete w R-RUSTPORT-P6-AIPEACE-V2-MIGRACJA-Q1).
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy_ai_forced_peace.rs:533:pub struct AiPeaceTickEnvV2<'a> {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy_ai_forced_peace.rs:729:/// DEPRECATED (R-RUSTPORT-P6-AIPEACE-V2-MIGRACJA-Q1): produkcja (`war_turn_ai_ai::run_ai_ai_peace_turn`)
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy_ai_forced_peace.rs:760:    env: &AiPeaceTickEnvV2,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy_war_weariness_tick.rs:211:pub struct WearinessTickEnvV2<'a> {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/diplomacy_war_weariness_tick.rs:285:    env: &WearinessTickEnvV2<'_>,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:9://! * [`run_ai_ai_peace_turn`] przekazuje wpisy do wariantu V2 ticka (`run_ai_ai_peace_tick_v2`), ktory
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:14://! * [`run_ai_ai_weariness_turn`] przekazuje wycenę obu stron do aktywnego ticka zmęczenia.
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:24:    AiPeaceRequestStore, AiPeaceTickEnv, AiPeaceTickEnvV2, AiPeaceTickOutcomeV2,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:28:    run_war_weariness_tick, WearinessOutcome, WearinessTickEnvV2,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:83:pub fn run_ai_ai_peace_turn(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:85:    env: &AiPeaceTickEnvV2,
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:129:        let entry_env = AiPeaceTickEnvV2 {
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:167:pub fn run_ai_ai_weariness_turn<P, F, L>(
+b6f6a999bd1983dd638644f68e1479c56cbb9539:rust-port/engine/src/domain/war_turn_ai_ai.rs:172:    env: &WearinessTickEnvV2<'_>,
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:35884:        assets: aiPeacePaymentAssets,
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:35952:        assets: aiPeacePaymentAssets,
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:38978:              aiSkarbiecByOwner.set(oid, aiSkarb);
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:43035:              tickAiAiPeaceRequests(aiTurnAwaitingBattle);
+07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/main.ts:43041:              tickAiAiWarWeariness(aiTurnAwaitingBattle);
