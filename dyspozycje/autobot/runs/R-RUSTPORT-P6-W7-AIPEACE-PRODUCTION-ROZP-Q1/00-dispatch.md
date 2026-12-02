@@ -1,0 +1,9 @@
+# W7 — produkcyjne wpięcie pokoju i zmęczenia wojną AI–AI
+
+**Runda 1/5.** Zakres to rozpoznanie tylko do odczytu. Baza Rust `c77fe18d4d091815ccdefce060122fd2ce8ba542`. Pin WEB `07d2fbd72f758705f8e1d59cc4968027ffbafe75` odczytywany z obiektów Git. Raporty trafiają na gałąź kolejki. 
+
+**Powiązania.** `related_to: R-RUSTPORT-P6-WIRE-WAR-SIEGE-AIAI-TURN-Q1` (#4, zintegrowane `83ac67875`) i `R-RUSTPORT-P6-AIPEACE-V2-MIGRACJA-Q1` (#26, zintegrowane `88b05d029`). Rejestr i `AUDYT-PARYTET-9a71caf8a.md` wskazują brak produkcyjnego wołającego. Odczyt aktualnych refs znalazł historyczne gałęzie i brak osobnego aktywnego kandydata produkcyjnego pokoju AI–AI. Wcześniejsza obrona `e3d37948` jest bezkodowym zapisem blokady przed wspomnianą integracją. Trwa #422 jako jeden temat 3D i jeden build Cargo. Ten temat pokrywa dyplomację strategiczną, zajmuje drugi z czterech slotów i nie uruchamia Cargo.
+
+**Rezultat.** Opisz po kolei na wykonywalnej ścieżce pinu moment rejestracji, późny AI tick próśb, tick zmęczenia i skan oblężeń, wraz z zapisem i wczytaniem. Zmapuj wymagane przez istniejące funkcje Rust `run_ai_ai_peace_turn` i `run_ai_ai_weariness_turn` prawdziwe źródła par/właścicieli, bilansu, aktywów, płatności, finalizacji i stanu. Dla każdej wartości wskaż działającego producenta lub brak z dowodem. Sprawdź, czy istnieje mniejszy kolejny węzeł implementacyjny bez pustych callbacków, stałych domysłów i dublowania W6, W7, W8, #106 ani systemu ekonomii #304/#310. Podaj dokładne ścieżki/linie i propozycję dwóch celowanych pomiarów pinu. Brakujące dane, decyzje lub produkty są wynikiem pomiaru.
+
+**Kryterium oceny.** Raport odróżnia definicję od wywołania, oddziela istniejący zapis od braków runtime i wskazuje faktycznie kwalifikowany następny etap. Bez zmian kodu, kontraktów, `main`, `gra/`, WEB i bez buildów. Operator → niezależny Evaluator → warunkowa Obrona → niezależny Final Control. Wynik rozpoznania z readbackiem w rejestrze kolejki.
