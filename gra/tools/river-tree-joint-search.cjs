@@ -18,9 +18,13 @@ const candidateCap=opt('route-candidates',massSize===83?5000:400),branchBudget=o
 const perMain=opt('per-main',massSize===83?64:128),maxTrees=opt('max-trees',3),mainMin=opt('min-main',3),mainMax=opt('max-main',25);
 const perMouthNodeBudget=opt('per-mouth-nodes',massSize===83?50000:1000),perMouthRouteBudget=opt('per-mouth-routes',massSize===83?100000:100);
 const variantsPerMouth=opt('variants-per-mouth',3);
+const mediumMin=opt('medium-min',3),smallMin=opt('small-min',1);
 const compact={branchTrials:1,buildAttempts:1,replaceGreedy:true,
- mediumNet:[3,3],smallNet:[1,1],mediumSameGap:2,mediumOppGap:0,
- mediumAnchorSeaDist:1,smallAnchorSeaDist:1,smallSameGap:1,smallOppGap:0};
+ mediumNet:[mediumMin,mediumMin],smallNet:[smallMin,smallMin],
+ mediumSameGap:opt('medium-gap-same',2),mediumOppGap:opt('medium-gap-opposite',0),
+ mediumAnchorSeaDist:opt('medium-anchor-sea',1),smallAnchorSeaDist:opt('small-anchor-sea',1),
+ smallSameGap:opt('small-gap-same',1),smallOppGap:opt('small-gap-opposite',0),
+ branchMinSeaDist:opt('branch-sea-min',1),maxJunctionEdges:opt('max-junction-edges',4)};
 const map=JSON.parse(fs.readFileSync(snapshot,'utf8')),hexes=map.hexes;M.clearRiverMarks(hexes);
 const W=168,H=120,masses=M.groupLandMassKeys(hexes).sort((a,b)=>b.length-a.length),mass=masses.find(x=>x.length===massSize);
 if(!mass)throw new Error(`mass ${massSize} not found`);
@@ -65,6 +69,8 @@ for(const mouth of mouths){routeNodesForMouth=0;routeCountForMouth=0;limitThisMo
 const routes=[...byMouth.values()].flat();
 for(const route of routes)route.gap=M.worstMainRiverCoastMouthGapOnMass(massSet,hexes,[route.path],['main'],W,H,ocean,maxGap,seaDist).worstGap;
 routes.sort((a,b)=>a.gap-b.gap||b.coverage-a.coverage||b.anchors-a.anchors||a.mouth.localeCompare(b.mouth)||b.path.length-a.path.length);
+const routesOut=process.argv.find(x=>x.startsWith('--routes-out='))?.split('=').slice(1).join('=');
+if(routesOut)fs.writeFileSync(routesOut,JSON.stringify({mass:massSize,routes}));
 M.setRiverTreeSearchTuningOverride(compact);
 let tried=0,treeNodes=0,complete=0,perMainCapHits=0,plan=null,best=null,bestGap=Infinity;
 const completions=[];

@@ -11929,6 +11929,10 @@ type RiverTreeSearchTuning = {
   mediumOppGap?: number;
   mediumAnchorSeaDist?: number;
   smallAnchorSeaDist?: number;
+  /** Test-only A/B calibration: let branch path cells reach coastal land (seaDist 1). */
+  branchMinSeaDist?: number;
+  /** Test-only B calibration for junction capacity; production retains four edges. */
+  maxJunctionEdges?: number;
   smallSameGap?: number;
   smallOppGap?: number;
 };
@@ -12000,7 +12004,8 @@ function growRiverTreeBranch(
       // Źródło w górach/wzgórzach jest dozwolone, ale tylko jako ostatni heks gałęzi.
       const reliefEnd = isReliefTerrain(nh.terenBazowy);
       if (reliefEnd && path.length < minNet) continue;
-      if ((seaDist.get(nk) ?? 999) < RIVER_MIN_INLAND_FROM_SEA) continue;
+      if ((seaDist.get(nk) ?? 999)
+        < (riverTreeSearchTuningOverride?.branchMinSeaDist ?? RIVER_MIN_INLAND_FROM_SEA)) continue;
       // Gałąź nie przechodzi przez heksy żadnej rzeki; od rzek INNYCH drzew trzyma odstęp 1 pole.
       // Wewnątrz własnego drzewa sąsiedztwo jest dozwolone (limit krawędzi pilnuje trimRiverPathRings).
       if (occupied.has(nk)) continue;
@@ -12102,7 +12107,8 @@ function riverTreeTryBranch(
   const prev = parent[i - 1]!;
   const next = parent[i + 1]!;
   // Heks z 4 krawędziami rzeki nie przyjmie kolejnej (limit junctionu) — tylko heksy-zakręty.
-  if ((st.hexes[hexKey(J.q, J.r)]?.rzeka?.krawedzie?.length ?? 0) >= 4) return null;
+  if ((st.hexes[hexKey(J.q, J.r)]?.rzeka?.krawedzie?.length ?? 0)
+    >= (riverTreeSearchTuningOverride?.maxJunctionEdges ?? 4)) return null;
   const [targetNet, minNet] = kind === 'medium'
     ? (riverTreeSearchTuningOverride?.mediumNet ?? RIVER_TREE_MEDIUM_NET)
     : (riverTreeSearchTuningOverride?.smallNet ?? RIVER_TREE_SMALL_NET);
