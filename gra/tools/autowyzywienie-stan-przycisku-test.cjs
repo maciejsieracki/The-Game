@@ -313,7 +313,7 @@ async function renderAndRead(browser, bundleFile, shotPrefix) {
 
     const empStage = document.createElement('div');
     empStage.id = 'emp-stage';
-    empStage.className = 'civ-emp-panel';
+    empStage.className = 'civ-emp-panel open';
     document.body.appendChild(empStage);
 
     // TRYB „auto"          -> autoWyzywienie WL,  Indywidualne WYL
