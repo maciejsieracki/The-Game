@@ -1367,15 +1367,19 @@ impl<B: LoopBody> SiegeLoop<B> {
                     self.env.body.set_now(clock.v_now);
                     let dur = self.env.body.start(u, &self.st);
                     self.env.body.after_start(u, &mut self.st);
-                    if self.env.body.live_manual_exec() {
-                        self.st.busy = true;
-                    }
                     self.drain_body();
                     // K5LOOP-SIEGE-ATK-B: `_schedule` z wnętrza ciała przed `done()` (np. `_attackWallTile` `:7555`).
                     self.schedule_body_timers(clock);
                     // MARCH-INCREMENTAL-Q1 (D-MI-1): marsz krok po kroku zgłasza `done()` później
                     // ([`LoopBody::take_march_done`]).
-                    if !self.env.body.march_pending(u) {
+                    let marching = self.env.body.march_pending(u);
+                    let live_manual = self.env.body.live_manual_exec() && self.st.manual_mode;
+                    if live_manual && (marching || dur > 0.0) {
+                        self.st.busy = true;
+                    }
+                    if live_manual && !marching && dur <= 0.0 {
+                        self.fire(clock, LoopTimer::BodyDone(u));
+                    } else if !marching {
                         let _ = self.schedule_body(
                             clock,
                             dur,

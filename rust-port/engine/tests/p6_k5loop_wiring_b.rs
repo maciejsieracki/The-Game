@@ -1125,24 +1125,95 @@ fn reczny_szturm_przez_most_odracza_i_konczy_bezpieczny_marsz() {
     assert_eq!(battle(&skipped).phase, SiegeBattlePhaseDto::Finished);
     assert!(send(&mut live, command(SiegeControl::Continue)).is_err());
 
-    let mut busy = bridge_for(state);
-    send(&mut busy, start()).unwrap();
+    let mut small = scene;
+    small.atk = vec!["Wojownik", "Łucznik"];
+    small.machines.clear();
+    let mut busy_state = state_for(&small);
+    busy_state.stores.generals.insert(ANCHOR);
+    let mut idle = bridge_for(busy_state.clone());
+    let idle_start = send(&mut idle, start()).unwrap();
+    let idle_leader = battle(&idle_start)
+        .units
+        .iter()
+        .find(|u| u.unit_id == "7001")
+        .unwrap()
+        .battle_id;
+    send(&mut idle, submit(idle_leader, PlayerOrder::Hold, true)).unwrap();
+    let continued = send(&mut idle, command(SiegeControl::Continue)).unwrap();
+    assert!(!battle(&continued).manual.as_ref().unwrap().busy);
+
+    let mut busy = bridge_for(busy_state);
+    let setup = send(&mut busy, start()).unwrap();
+    let setup = battle(&setup);
+    let id_of = |roster_id| {
+        setup
+            .units
+            .iter()
+            .find(|u| u.unit_id == roster_id)
+            .unwrap()
+            .battle_id
+    };
+    let leader = id_of("7001");
+    let archer = id_of("7002");
+    let frame = setup.frame.as_ref().unwrap();
+    let grid = &setup.setup.as_ref().unwrap().grid;
+    let actor = frame.units.iter().find(|u| u.id.get() == leader).unwrap();
+    let (col, row) = [
+        (actor.col + 1, actor.row),
+        (actor.col, actor.row - 1),
+        (actor.col, actor.row + 1),
+    ]
+    .into_iter()
+    .find(|&(col, row)| {
+        matches!(grid.tiles[(row * grid.cols + col) as usize], 0 | 1 | 2 | 4)
+            && !frame.units.iter().any(|u| u.col == col && u.row == row)
+    })
+    .unwrap();
+    send(
+        &mut busy,
+        submit(
+            leader,
+            PlayerOrder::Move {
+                col: i64::from(col),
+                row: i64::from(row),
+            },
+            true,
+        ),
+    )
+    .unwrap();
     let continued = send(&mut busy, command(SiegeControl::Continue)).unwrap();
-    assert!(battle(&continued).manual.as_ref().unwrap().busy);
-    let pending = send(&mut busy, submit(subject, attack, false)).unwrap();
+    let continued = battle(&continued);
+    assert!(
+        continued.manual.as_ref().unwrap().busy,
+        "from={},{} to={col},{row}, actions={:?}",
+        actor.col,
+        actor.row,
+        continued.actions
+    );
+    assert!(continued.actions.iter().any(|a| matches!(a.action, BattleActionKindDto::Move { id, arrive_at, .. } if id.get() == leader && arrive_at == 240.0)));
+    let pending = send(&mut busy, submit(archer, PlayerOrder::Hold, false)).unwrap();
     let pending = battle(&pending).manual.as_ref().unwrap();
     assert!(pending.busy && pending.queue_active);
     assert_eq!(pending.executing_unit_id, None);
-    let early = send(&mut busy, step(48.0)).unwrap();
+    let archer_acted = |manual: &civ_engine::domain::siege_battle_apply::SiegeManualStateDto| {
+        manual
+            .units
+            .iter()
+            .find(|u| u.battle_id == archer)
+            .unwrap()
+            .acted
+    };
+    let early = send(&mut busy, step(288.0)).unwrap();
     let early = battle(&early);
-    assert_eq!(early.frame.as_ref().unwrap().v_now, 32.0);
-    assert!(early.manual.as_ref().unwrap().queue_active);
-    assert_eq!(early.manual.as_ref().unwrap().executing_unit_id, None);
+    assert_eq!(early.frame.as_ref().unwrap().v_now, 272.0);
+    let early = early.manual.as_ref().unwrap();
+    assert!(early.queue_active);
+    assert!(!early.busy && !archer_acted(early));
     let retry = send(&mut busy, step(16.0)).unwrap();
     let retry = battle(&retry);
-    assert_eq!(retry.frame.as_ref().unwrap().v_now, 48.0);
-    assert_eq!(
-        retry.manual.as_ref().unwrap().executing_unit_id,
-        Some(subject)
-    );
+    assert_eq!(retry.frame.as_ref().unwrap().v_now, 288.0);
+    let retry = retry.manual.as_ref().unwrap();
+    assert!(archer_acted(retry));
+    assert!(!retry.queue_active && !retry.busy);
+    assert_eq!(retry.refresh_count, 2);
 }
