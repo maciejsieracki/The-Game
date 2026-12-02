@@ -85,3 +85,11 @@ Budżet r2 ≈ 2,5 h (4 role). Zakazy i bramki jak w dispatchu głównym (fmt/cl
 5. Raport Operatora z dokładnym SHA, plikami, licznikami, pozostałymi odchyleniami i mapą dla #422. Sprawdź każdy efekt portu na bazie przed zmianą. Zmiany produkcyjne ogranicz do udowodnionej luki z tego dispatchu.
 
 **Allowlista** — pierwotna dla #417A i dozwolona w dodatku r2. W r3 także `rust-port/engine/tests/p6_player_order_queue_gen.mjs`, nowa fixtura tych kroków i celowany konsument `rust-port/engine/tests/p4_417a_manual_queue_vectors.rs`, jeżeli użycie istniejącego konsumenta wymagałoby mieszania odrębnych kontraktów. Istniejące fixtury i tryby generatorów zachowują sygnatury oraz wyniki. Zakres zmian ograniczony do `rust-port/engine` i raportu runu. Przed przekazaniem kolejnej roli odczyt raportu i SHA.
+
+## DODATEK r4 — kwalifikacja zakresu r3 po wyniku kompilacji (2026-12-02)
+
+**Wyzwalacz** — po przywróceniu zasobów zdalny kandydat `d013ce101673db788d3c6ae63d5b0135213d1d6c`, drzewo engine `0a42f32778ef7e6dc06a28d049354e6629a0aeec`, ma format i pobranie zależności EXIT 0. Uruchomienie `cargo +1.97.0 test --offline --test p4_417a_manual_body_vectors --test p4_417a_manual_mode_state --no-fail-fast` zakończyło się EXIT 101, `E0271` w `p4_417a_manual_mode_state.rs:1231`. Indeksowanie `queue[idx]` w wywołaniu `unit_ref` wymaga jednoznacznego typu indeksu i konwersji do `&str`. Bramka wystartowała przy 14 837 751 808 B wolnych.
+
+**BAZA i licznik** — wznów istniejącą gałąź tematu na `d013ce10`. Zakończono r3/5 bez kwalifikacji, więc korekta Operatora liczy się jako r4/5. Merytoryczny zakres r3 i jego allowlista pozostają wiążące. Użyj sekwencji Operator → Evaluator → warunkowa Obrona → niezależny Final Control.
+
+**GOAL i kryterium** — doprowadzić dokładnie ten zakres do kompilacji i zielonych zestawów, zachowując istniejące wektory i zachowanie AUTO. Potwierdź E0271 i popraw typowanie testu. Jeżeli po kompilacji wystąpią inne realne rozbieżności, napraw je według wykonania pinu i dowodu produkcyjnego. Nie osłabiaj asercji. Domknij fmt, testy celowane, Clippy, pełny test i mutacje wymienione w raporcie Operatora. Zachowuj wyniki, dokładne SHA i jawny opis rozbieżności. Produkcyjne UI, sesja, SiegeLoop i marsz bezpiecznego podejścia należą do #422. Jeden build, minimum 8 GB przed startem Cargo.
