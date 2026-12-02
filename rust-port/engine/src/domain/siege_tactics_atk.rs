@@ -64,6 +64,8 @@ pub struct AtkUnitFlags {
 /// Predykat `isGoal` marszu (`_bfsFirstStep` / `_siegeWalkTo`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AtkGoal {
+    /// Dokładny kafel wybrany przez `_siegeSafeApproach` (`:8132–8134`).
+    SafeCell { col: i64, row: i64 },
     /// Taran do bramy (`:8030`): `c === wallCol - 1 && (r === gLo || r === gHi)`.
     GateApproach { wall_col: i64, lo: i64, hi: i64 },
     /// Wieża pod mur (`:8042-8043`): `c === wallBase && !towerAtWallRows.has(r) && wallTileHp.has(r) &&
@@ -84,6 +86,7 @@ pub fn goal_holds<O: Fn(i64, i64) -> bool>(
     r: i64,
 ) -> bool {
     match goal {
+        AtkGoal::SafeCell { col, row } => (c, r) == (col, row),
         AtkGoal::GateApproach { wall_col, lo, hi } => c == wall_col - 1 && (r == lo || r == hi),
         AtkGoal::TowerBase {
             wall_base,

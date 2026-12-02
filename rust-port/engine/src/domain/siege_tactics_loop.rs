@@ -67,7 +67,8 @@ use crate::domain::siege_tactics_advance::{
 };
 use crate::domain::siege_tactics_approach::{
     siege_approach_restricted, siege_move_refused, siege_safe_approach_goal, siege_shooter_threats,
-    ApproachUnit, ApproachWallState, ShooterDefender, SiegeTowerRef, Threat, BF_COLS, BF_ROWS,
+    threat_slack, ApproachUnit, ApproachWallState, ShooterDefender, SiegeTowerRef, Threat, BF_COLS,
+    BF_ROWS,
 };
 use crate::domain::siege_tactics_atk::{
     advance_toward_pick, attacker_wall_entry_is_breach, goal_holds, infantry_to_tower_plan,
@@ -2077,6 +2078,9 @@ pub struct ProdBody<R: RollSource> {
     /// R-RUSTPORT-P4-417A (H4, część A): stan trybu ręcznego gracza (flaga wykonania, strona gracza, `ru.playerOrder`).
     /// Domyślnie wyłączony ([`ManualState::exec`] = `false`): tag `tryb-reczny` jak dotąd.
     pub manual: ManualState,
+    manual_siege_walk: bool,
+    /// Zagrożenia zamknięte w predykacie `safe` do końca tego marszu (pin `:8108–8134`).
+    safe_walk: Option<(UnitRef, Vec<Threat>)>,
     /// R-RUSTPORT-P4-417A: wywołanie `_performPlayerOrder` poza aktywacją (`_executeUnitsImmediate`, `:18608`): bez
     /// `_applyTerrainRange` i bez bramki `scene.manual_mode` ([`Self::perform_order_direct`]).
     direct_order: bool,
@@ -2776,6 +2780,8 @@ impl<R: RollSource> ProdBody<R> {
             march_done: None,
             walk_deferred: None,
             manual: ManualState::new([units[0].len(), units[1].len()]),
+            manual_siege_walk: false,
+            safe_walk: None,
             direct_order: false,
             terrain: None,
             units,
@@ -6322,7 +6328,8 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
         let mut doctrine_plan = doctrine_plan;
         let mut manual_doctrine = false;
         if is_player && res.branches.contains(&"U7.0-manual") && skipped.is_empty() {
-            match self.plan_manual_order(unit, st, wall_col, atk_plan.as_ref()) {
+            let (run, safe) = self.plan_manual_order(unit, st, wall_col, atk_plan.as_ref());
+            match run {
                 ManualRun::Done => {
                     self.pending[ix][unit.idx] = Some(pend);
                     return 0.0;
@@ -6346,19 +6353,14 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
                     doctrine = true;
                     manual_doctrine = true;
                 }
-                ManualRun::SiegeSafeApproach { stepped } => {
-                    // `_siegeSafeApproach` bez celu = `done()`; z celem marsz `_siegeWalkTo(..., safe)` (część B).
-                    if stepped {
-                        self.unported
-                            .push((unit, "reczny-oblezenie-bezpieczne-podejscie"));
-                    }
-                    self.pending[ix][unit.idx] = Some(pend);
-                    return 0.0;
-                }
-                run @ (ManualRun::SiegeRamTower
+                run @ (ManualRun::SiegeSafeApproach { .. }
+                | ManualRun::SiegeRamTower
                 | ManualRun::SiegeClimb
                 | ManualRun::SiegeInfantry) => {
                     let run = match (run, atk_plan.as_ref()) {
+                        (ManualRun::SiegeSafeApproach { stepped }, _) => {
+                            self.manual_safe_walk(unit, st, wall_col, stepped, safe, &enemies)
+                        }
                         (ManualRun::SiegeClimb, _) => self.siege_atk_climb(unit, wall_col),
                         (ManualRun::SiegeInfantry, Some(plan)) => {
                             self.siege_atk_infantry(unit, st, wall_col, plan, &enemies)
@@ -6700,6 +6702,13 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
     }
 
     fn complete(&mut self, unit: UnitRef, st: &mut TurnSeqState) {
+        if self
+            .safe_walk
+            .as_ref()
+            .is_some_and(|(mover, _)| *mover == unit)
+        {
+            self.safe_walk = None;
+        }
         let ix = side_ix(unit.side);
         self.shot_done_timer[ix][unit.idx] = false;
         let Some(pend) = self.pending[ix][unit.idx].take() else {
@@ -7626,6 +7635,13 @@ impl<R: RollSource> WalkWorld for ProdSiegeWalk<'_, R> {
         }
     }
 
+    fn allow_tile(&self, col: i64, row: i64) -> bool {
+        !matches!(self.goal, AtkGoal::SafeCell { .. })
+            || self.body.safe_walk.as_ref().is_some_and(|(unit, threats)| {
+                *unit == self.unit && threat_slack(threats, col as f64, row as f64) > 0.0
+            })
+    }
+
     fn pref_row(&self) -> Option<i64> {
         self.pref_row
     }
@@ -8395,7 +8411,52 @@ fn pos_of(a: &ActivateUnit) -> (i64, i64) {
     (a.q, a.r)
 }
 
+/// Ten sam wynik zasila wykonanie i diagnostyczny `ManualRecord`.
+struct ManualSafeWalk {
+    decision: SafeApproachDecision,
+    threats: Vec<Threat>,
+}
+
 impl<R: RollSource> ProdBody<R> {
+    /// Produkcyjna sesja wykonuje zarówno rozkaz, jak i wybrany marsz przy murze.
+    pub fn enable_live_manual_exec(&mut self, player_side: BattleSide) {
+        self.enable_manual_exec(player_side);
+        self.manual_siege_walk = true;
+    }
+
+    fn manual_safe_walk(
+        &mut self,
+        unit: UnitRef,
+        st: &TurnSeqState,
+        wall_col: i64,
+        stepped: bool,
+        plan: Option<ManualSafeWalk>,
+        enemies: &[EnemyRef],
+    ) -> AtkRun {
+        if !stepped {
+            return AtkRun::idle();
+        }
+        if !self.manual_siege_walk {
+            return AtkRun::tagged("reczny-oblezenie-bezpieczne-podejscie");
+        }
+        let Some(plan) = plan else {
+            return AtkRun::idle();
+        };
+        let Some((col, row)) = plan.decision.goal else {
+            return AtkRun::idle();
+        };
+        self.safe_walk = Some((unit, plan.threats));
+        self.siege_atk_walk(
+            unit,
+            st,
+            wall_col,
+            AtkGoal::SafeCell { col, row },
+            None,
+            None,
+            enemies,
+        )
+    }
+
     /// Włącza wykonanie rozkazów gracza (tryb ręczny, `_manualMode`): strona gracza i flaga ([`ManualState::exec`]).
     /// Dalej `scene.manual_mode` steruje bramką `_activateUnit` `:6067`. Domyślnie wyłączone.
     pub fn enable_manual_exec(&mut self, player_side: BattleSide) {
@@ -8441,7 +8502,7 @@ impl<R: RollSource> ProdBody<R> {
         st: &TurnSeqState,
         wall_col: i64,
         atk_plan: Option<&ProdAtkPlan>,
-    ) -> ManualRun {
+    ) -> (ManualRun, Option<ManualSafeWalk>) {
         let ix = side_ix(unit.side);
         let pu = self.units[ix][unit.idx].activate.clone();
         let order = self.manual.settle(unit, pos_of(&pu));
@@ -8467,10 +8528,10 @@ impl<R: RollSource> ProdBody<R> {
             order_before: order,
             order_after,
             run,
-            safe_approach,
+            safe_approach: safe_approach.as_ref().map(|plan| plan.decision),
         });
         debug_assert!(perform_player_order_returns(order));
-        run
+        (run, safe_approach)
     }
 
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
@@ -8483,7 +8544,7 @@ impl<R: RollSource> ProdBody<R> {
         order: PlayerOrder,
         od: OrderDoctrine,
         pu: &ActivateUnit,
-        safe_approach: &mut Option<SafeApproachDecision>,
+        safe_approach: &mut Option<ManualSafeWalk>,
     ) -> (ManualRun, Option<PlayerOrder>) {
         let ix = side_ix(unit.side);
         let opp = opposite(unit.side);
@@ -8600,9 +8661,12 @@ impl<R: RollSource> ProdBody<R> {
                     },
                 );
                 if !missing.get() {
-                    *safe_approach = Some(SafeApproachDecision {
-                        requested: (tc, tr),
-                        goal,
+                    *safe_approach = Some(ManualSafeWalk {
+                        decision: SafeApproachDecision {
+                            requested: (tc, tr),
+                            goal,
+                        },
+                        threats,
                     });
                 }
                 env.safe = goal.is_some();
