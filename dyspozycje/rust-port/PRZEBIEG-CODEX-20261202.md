@@ -51,3 +51,7 @@ Z odczytu 2026-11-27 wynika kolejność dalszych tematów 3D po #422: #418 → #
 ## Pełna bramka silnika w rundzie 4
 
 Na lokalnym `3a8451ff11b595f439ecc0741e1f6ab9a9724ee8`, równoważnym zdalnemu `c0af50d35df96a1d7eb50ceacb3258c1a2735b72` dla drzewa engine `10be131e015213a8ad131983015aec0613f91ff1`, testy celowane, fmt, Clippy i pełne `cargo +1.97.0 test --offline --all-targets --no-fail-fast` miały EXIT 0. Pełny przebieg: 563 zestawy, 4436 zaliczonych, 0 błędów, 1 istniejący ignored. Początkowe wolne miejsce 8 822 370 304 B. Niezależnie sprawdzony SHA-256 wycinka kończącego się na markerze pełnego testu: `c9928c87cdd6321fb132a0e1ae8d86f9c4240b2bd1c706081e1c74fbf8a056da`. Mutacje Operatora nadal w toku. Kolejne role i integracja otwarte.
+
+## Próby mutacyjne na kandydacie c0af50d3
+
+Odczyt logu potwierdził `mutations exit=0` i pięć mutantów wykrytych przez testy po kompilacji. Osobne przypadki zmieniały cel bezpiecznego podejścia, pomijały marsz piechoty, pomijały uszkodzenie bramy, opóźniały wznowienie kolejki z 40 ms do 41 ms i przedwcześnie zapisywały `acted` przed `done`. Każdy wariant zakończył się asercją FAIL (EXIT 101). Źródła odtworzono, `git diff` względem kandydata jest pusty. Pełny przebieg czystego kandydata na `10be131e` pozostaje PASS. Kolejną rolą po zapisie raportu Operatora jest niezależny Evaluator.
