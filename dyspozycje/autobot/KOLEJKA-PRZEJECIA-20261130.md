@@ -225,3 +225,7 @@ Evaluator c8550f39 potwierdził FAIL bramki ujść. Odtwarzalna odpowiedź Opera
 Status 6/11, Evaluator FAIL i niezależna kontrola wykonalności zakończona. Na masie 83 heksów wyczerpujące sprawdzenie 59 startów i 22 955 stanów dało najdłuższe legalne koryto główne 19 heksów przy wymaganym minimum 25. Dla pozostałych badanych mas dowody są częściowe. [Raport Operatora i dowód](https://github.com/maciejsieracki/The-Game/commit/52bc1b7df3ab54f95b329d8bc7e0da293e7b0785).
 
 Zatwierdzone Q40=C obejmuje masy 8–56. Kolejny Operator czeka na oddzielną decyzję „Q40-geometria A/B/C” z [raportu ABC](https://github.com/maciejsieracki/The-Game/commit/b9aef81711bcf98937ef6c64f6e7ed703ba5e557). Bramka ujść pozostaje FAIL. Integracja i publikacja ROBOCZEJ oczekują na rozwiązanie i ponowną ocenę. Baza main a0639978, FALA 949.
+
+## ECHO Q40-geometria=B — 2 grudnia 2026
+
+Właściciel wybrał B. Wznawiamy Operatora od 52bc1b7d na izolowanej gałęzi Q40, baza main a0639978. Dostosować długości i rozstaw wszystkich poziomów do geometrii końcowej masy oraz planować pokrycie wspólnie. Zachować maskę lądu, pełne 1:4:16 od 57, wyjątek krótkich rzek 8–56 i limit ujść 7. Oddzielne próby 57–59, mas 83/145/265, Continents s42 i Pangea s7. Następnie pełne bramki, deterministyczność i wydajność. Ponowna niezależna ocena po zapisaniu dowodów Operatora.
