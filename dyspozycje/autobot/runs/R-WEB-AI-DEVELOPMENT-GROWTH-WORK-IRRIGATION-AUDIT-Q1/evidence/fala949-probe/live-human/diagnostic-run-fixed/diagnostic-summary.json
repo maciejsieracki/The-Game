@@ -1,0 +1,1478 @@
+{
+  "run": "fresh seeded FALA949; local diagnostic build; standard speed, small map; normal difficulty; player autopilot false",
+  "instrumentation": "read-only window hook mirrors perCityRows after applyPostCentralPopulationGrowth; no state writes",
+  "turnsCaptured": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "playerAutopilotAllSnapshotsFalse": true,
+  "rationsCity0": 4,
+  "humanChoices": "Founded Rome through UI; Palace queued (64 Work); individual ration level 4; left allocations/research default. Target initially Woodworking; no player research selection recorded in this diagnostic run.",
+  "comparison": [
+    {
+      "turn": 2,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.135,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 13.5,
+          "breakdown": {
+            "total": 13.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 2,
+          "lastPraca": 2,
+          "rate": 2,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 3,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.13,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 3.3000000000000003,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 6,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.145,
+        "rationLevel": 5,
+        "growth": {
+          "growthPercent": 14.5,
+          "breakdown": {
+            "total": 14.5,
+            "racje": 5.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 10,
+          "rationCost": 10,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 5.5,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 7,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 3,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.27,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 13.5,
+          "breakdown": {
+            "total": 13.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 5,
+          "lastPraca": 5,
+          "rate": 3,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 6,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.26,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 6.6000000000000005,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 12,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.29,
+        "rationLevel": 5,
+        "growth": {
+          "growthPercent": 14.5,
+          "breakdown": {
+            "total": 14.5,
+            "racje": 5.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 10,
+          "rationCost": 10,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 8.5,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 14,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 4,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.405,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 13.5,
+          "breakdown": {
+            "total": 13.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 8,
+          "lastPraca": 8,
+          "rate": 3,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 9,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.39,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 9.9,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 18,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.43999999999999995,
+        "rationLevel": 5.5,
+        "growth": {
+          "growthPercent": 15,
+          "breakdown": {
+            "total": 15,
+            "racje": 6,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 11,
+          "rationCost": 11,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 12.9,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 0,
+          "target": "Rolnictwo",
+          "completed": [
+            "Obróbka drewna"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 5,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.54,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 13.5,
+          "breakdown": {
+            "total": 13.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 11,
+          "lastPraca": 11,
+          "rate": 3,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 12,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.52,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 13.200000000000001,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 4,
+          "target": "Rolnictwo",
+          "completed": [
+            "Obróbka drewna"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.59,
+        "rationLevel": 5.5,
+        "growth": {
+          "growthPercent": 15,
+          "breakdown": {
+            "total": 15,
+            "racje": 6,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 11,
+          "rationCost": 11,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 17.3,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 11,
+          "target": "Łowiectwo",
+          "completed": [
+            "Obróbka drewna",
+            "Rolnictwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 6,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.675,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 13.5,
+          "breakdown": {
+            "total": 13.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 14,
+          "lastPraca": 14,
+          "rate": 3,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 15,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.65,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 16.5,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 15,
+          "target": "Łowiectwo",
+          "completed": [
+            "Obróbka drewna",
+            "Rolnictwo"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.74,
+        "rationLevel": 5.5,
+        "growth": {
+          "growthPercent": 15,
+          "breakdown": {
+            "total": 15,
+            "racje": 6,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 11,
+          "rationCost": 11,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 1.7000000000000028,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 2,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 7,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.8,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 12.5,
+          "breakdown": {
+            "total": 12.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 17,
+          "lastPraca": 17,
+          "rate": 3,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 18,
+          "target": "Obróbka drewna",
+          "completed": []
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.78,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 19.8,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 1,
+          "target": "Oswojenie zwierząt",
+          "completed": [
+            "Obróbka drewna",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.9,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 16,
+          "breakdown": {
+            "total": 16,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 14,
+          "rationCost": 12,
+          "foodBalance": 2
+        },
+        "buildings": [],
+        "work": {
+          "pool": 6.200000000000003,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 10,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 8,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.925,
+        "rationLevel": 4,
+        "growth": {
+          "growthPercent": 12.5,
+          "breakdown": {
+            "total": 12.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 20,
+          "lastPraca": 20,
+          "rate": 3,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 1,
+          "target": "Rolnictwo",
+          "completed": [
+            "Obróbka drewna"
+          ]
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 1,
+        "fractionalGrowthBuffer": 0.91,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 12,
+          "rationCost": 12,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 3.1000000000000014,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 7,
+          "target": "Oswojenie zwierząt",
+          "completed": [
+            "Obróbka drewna",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.06000000000000005,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 16,
+          "breakdown": {
+            "total": 16,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 14,
+          "rationCost": 12,
+          "foodBalance": 2
+        },
+        "buildings": [],
+        "work": {
+          "pool": 8.200000000000003,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 68,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 9,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.050000000000000044,
+        "rationLevel": 3,
+        "growth": {
+          "growthPercent": 12.5,
+          "breakdown": {
+            "total": 12.5,
+            "racje": 4.5,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 8,
+          "rationCost": 8,
+          "foodBalance": 0
+        },
+        "buildings": [],
+        "work": {
+          "pool": 23,
+          "lastPraca": 23,
+          "rate": 5,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 4,
+          "target": "Rolnictwo",
+          "completed": [
+            "Obróbka drewna"
+          ]
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.040000000000000036,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 13,
+          "breakdown": {
+            "total": 13,
+            "racje": 7,
+            "maleMiasto": 5,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 15,
+          "rationCost": 12,
+          "foodBalance": 3
+        },
+        "buildings": [],
+        "work": {
+          "pool": 7.600000000000001,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 15,
+          "target": "Oswojenie zwierząt",
+          "completed": [
+            "Obróbka drewna",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.36000000000000004,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 15,
+          "breakdown": {
+            "total": 15,
+            "racje": 7,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 20,
+          "rationCost": 24,
+          "foodBalance": -4
+        },
+        "buildings": [
+          "palac"
+        ],
+        "work": {
+          "pool": 14.900000000000004,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 79,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 10,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.26,
+        "rationLevel": 3,
+        "growth": {
+          "growthPercent": 10.5,
+          "breakdown": {
+            "total": 10.5,
+            "racje": 3.5,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 13,
+          "rationCost": 12,
+          "foodBalance": 1
+        },
+        "buildings": [],
+        "work": {
+          "pool": 28,
+          "lastPraca": 28,
+          "rate": 5,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 9,
+          "target": "Rolnictwo",
+          "completed": [
+            "Obróbka drewna"
+          ]
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.28,
+        "rationLevel": 6,
+        "growth": {
+          "growthPercent": 12,
+          "breakdown": {
+            "total": 12,
+            "racje": 7,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 21,
+          "rationCost": 24,
+          "foodBalance": -3
+        },
+        "buildings": [
+          "palac"
+        ],
+        "work": {
+          "pool": 16.1,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 6,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.6300000000000001,
+        "rationLevel": 5,
+        "growth": {
+          "growthPercent": 13.5,
+          "breakdown": {
+            "total": 13.5,
+            "racje": 5.5,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 20,
+          "rationCost": 20,
+          "foodBalance": 0
+        },
+        "buildings": [
+          "palac"
+        ],
+        "work": {
+          "pool": 1.600000000000005,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 90,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    },
+    {
+      "turn": 11,
+      "rome": {
+        "owner": 0,
+        "role": "player",
+        "civ": "rzymianie",
+        "cityId": "city0",
+        "q": 49,
+        "r": 33,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.47,
+        "rationLevel": 3,
+        "growth": {
+          "growthPercent": 10.5,
+          "breakdown": {
+            "total": 10.5,
+            "racje": 3.5,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 1,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 13,
+          "rationCost": 12,
+          "foodBalance": 1
+        },
+        "buildings": [],
+        "work": {
+          "pool": 33,
+          "lastPraca": 33,
+          "rate": 5,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 14,
+          "target": "Rolnictwo",
+          "completed": [
+            "Obróbka drewna"
+          ]
+        }
+      },
+      "nearestMajorAiByCoordinates": {
+        "owner": 1,
+        "role": "major-ai",
+        "civ": "zulusi",
+        "cityId": "city7",
+        "q": 60,
+        "r": 44,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.49,
+        "rationLevel": 5,
+        "growth": {
+          "growthPercent": 10.5,
+          "breakdown": {
+            "total": 10.5,
+            "racje": 5.5,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 2,
+            "cywilizacja": 1,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -2
+          },
+          "fed": true,
+          "production": 21,
+          "rationCost": 20,
+          "foodBalance": 1
+        },
+        "buildings": [
+          "palac"
+        ],
+        "work": {
+          "pool": 4.400000000000002,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 17,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "aiChina": {
+        "owner": 15,
+        "role": "major-ai",
+        "civ": "chinczycy",
+        "cityId": "city21",
+        "q": 84,
+        "r": 56,
+        "population": 2,
+        "fractionalGrowthBuffer": 0.9100000000000001,
+        "rationLevel": 5.5,
+        "growth": {
+          "growthPercent": 14,
+          "breakdown": {
+            "total": 14,
+            "racje": 6,
+            "maleMiasto": 4,
+            "spichlerz": 0,
+            "zdrowie": 0,
+            "szczescie": 3,
+            "cywilizacja": 2,
+            "trudnoscGracza": 0,
+            "zaopatrzenie": -1
+          },
+          "fed": true,
+          "production": 23,
+          "rationCost": 22,
+          "foodBalance": 1
+        },
+        "buildings": [
+          "palac"
+        ],
+        "work": {
+          "pool": 9.500000000000005,
+          "lastPraca": 0,
+          "rate": 0,
+          "upkeep": 0,
+          "autoImprovementCost": 0,
+          "wonderCost": 0
+        },
+        "science": {
+          "pool": 103,
+          "target": "Garncarstwo",
+          "completed": [
+            "Obróbka drewna",
+            "Oswojenie zwierząt",
+            "Rolnictwo",
+            "Łowiectwo"
+          ]
+        }
+      },
+      "irrigationCount": 0,
+      "autopilot": false
+    }
+  ],
+  "aiActionEvents": {
+    "count": 132,
+    "technologyBuys": {
+      "count": 98,
+      "totalScience": 1960,
+      "byTechnology": {
+        "Obróbka drewna (20 science)": 41,
+        "Oswojenie zwierząt (20 science)": 6,
+        "Rolnictwo (20 science)": 36,
+        "Łowiectwo (20 science)": 15
+      }
+    },
+    "improvements": {
+      "count": 34,
+      "totalWork": 690,
+      "byType": {
+        "farma (20 Work)": 32,
+        "tartak (25 Work)": 2
+      }
+    },
+    "eventsJsonTurnField": "unavailable: runner serializes a pending page.evaluate Promise; event texts are preserved, event chronology available only from session stdout; no turn attribution claimed"
+  },
+  "irrigation": "none placed in all snapshots",
+  "build": {
+    "sourceBranch": "local test worktree /dev/shm/growth-audit-test",
+    "sourceHead": "c43bb3b279115395fd41adaa9c7f0f7174e213a2",
+    "testBundleSha256": "dc22f93094de23f0fd0a53196bde5477e913122c49beb8bec0fd7deedc137545",
+    "patchPath": "local-diagnostic.patch",
+    "publishedBundleUnchanged": "yes; diagnostic bundle served only on localhost:8766"
+  },
+  "limits": [
+    "AI owners have distinct civs, difficulty-neutral environments and map locations; AI China is a representative trajectory, not matched terrain/civ control.",
+    "Major AI owner 1 is nearest major AI to Rome by hex distance 22; the nearest other simulated Roman defensive-copy owner is distance 5 and is not a major AI.",
+    "No irrigation observed.",
+    "No technology purchase turns are claimed from ai-events.jsonl due its missing turn field; exact research targets/completed tech sets are available in per-turn snapshots.",
+    "Only T2-T11 have valid per-city growth rows in this fresh diagnostic run; first local run was discarded for growth-row hook scope error after T2."
+  ]
+}

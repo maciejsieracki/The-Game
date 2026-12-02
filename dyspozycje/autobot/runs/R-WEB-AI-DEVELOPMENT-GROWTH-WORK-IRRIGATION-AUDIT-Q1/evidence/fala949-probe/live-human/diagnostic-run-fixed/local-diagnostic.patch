@@ -1,0 +1,252 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 4544cc0c7..28099df71 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -34838,8 +34838,92 @@ async function boot(): Promise<void> {
+           };
+         }),
+       };
++      // Local audit-only mirror of the exact per-city rows computed by
++      // applyPostCentralPopulationGrowth. Populated once after each central food
++      // tick; snapshots never recompute, mutate, or advance game state.
++      (window as any).__growthAuditLastRowsByCity = new Map<string, {
++        growthPercent: number;
++        breakdown: Record<string, unknown> | null;
++        fed: boolean;
++        production: number;
++        rationCost: number;
++        foodBalance: number;
++      }>();
+       (window as any).__aiEconomyMeasure = {
+         schemaVersion: 1,
++        /** R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1 (lokalny build diagnostyczny):
++         *  migawka WYŁĄCZNIE do odczytu po każdej turze. Umożliwia odtworzenie zmian populacji
++         *  po cityId oraz korelację puli Pracy, badań i ulepszeń. Nie ustawia stanu gry. */
++        growthWorkAuditSnapshot: () => {
++          const ownerIds = [...new Set<number>([0, ...cities.map(c => c.ownerId)])].filter(o => o >= 0).sort((a, b) => a - b);
++          const ownerRows = ownerIds.map(owner => {
++            const techs = ownerResearchedTechs(owner);
++            return {
++              owner,
++              role: isHuman(owner) ? 'player' : aiOwnerKindFor(owner),
++              civ: civKeyForOwnerId(owner) || null,
++              difficulty: effectiveGameDifficultyForOwner(owner),
++              era: empireEpochForOwner(owner),
++              work: {
++                pool: ownerPracaPool(owner),
++                lastPraca: ownerLastPraca(owner),
++                rate: ownerLastPracaRate(owner),
++                upkeep: ownerLastPracaUpkeep(owner),
++                autoImprovementCost: ownerLastPracaAutoUlepszeniaKoszt(owner),
++                wonderCost: ownerLastPracaCudaKoszt(owner),
++              },
++              science: {
++                pool: ownerNaukaPool(owner),
++                target: isHuman(owner) ? (playerStateByHuman.get(owner)?.badana ?? null) : (aiBadanaByOwner.get(owner) ?? null),
++                completed: [...techs].sort(),
++              },
++            };
++          });
++          const cityRows = cities.map(city => {
++            const row = city as any;
++            const q = Number(row.q), r = Number(row.r);
++            const ring = Object.entries(map.hexes).flatMap(([key, hex]) => {
++              const parts = key.split(',');
++              const hq = Number(parts[0]), hr = Number(parts[1]);
++              if (!hex || !Number.isFinite(hq) || !Number.isFinite(hr) || axialDistance(q, r, hq, hr) > 1) return [];
++              const h = hex as any;
++              return [{ q: hq, r: hr, terrain: h.terenBazowy ?? null, overlay: h.nakladka ?? null,
++                improvement: h.ulepszenie ?? null, river: h.rzeka ?? null, village: h.wioska ?? null }];
++            }).sort((a, b) => a.q - b.q || a.r - b.r);
++            return {
++              cityId: String(row.id), owner: Number(row.ownerId), q, r, population: Number(row.population) || 0,
++              foodBuffer: Number(row.magazynZywnosci) || 0,
++              fractionalGrowthBuffer: Number(row.wzrostUlamkowy) || 0,
++              hungerLossBuffer: Number(row.hungerLossUlamkowy) || 0,
++              turnsWithoutFood: Number(row.turyBezDoplaty) || 0,
++              rationLevel: getCityRationLevel(row),
++              growth: ((window as any).__growthAuditLastRowsByCity as Map<string, unknown> | undefined)?.get(String(row.id)) ?? null,
++              buildings: [...(cityBuilt.get(String(row.id)) ?? [])].sort(),
++              neighborhood: ring,
++            };
++          }).sort((a, b) => a.owner - b.owner || a.cityId.localeCompare(b.cityId));
++          const irrigation = [...placedImprovements.entries()].flatMap(([key, layers]) => {
++            if (!layers.includes('irygacja')) return [];
++            const [q, r] = key.split(',').map(Number);
++            return [{ q, r, owner: improvementOwnerByHex.get(key) ?? null, layers: [...layers] }];
++          }).sort((a, b) => Number(a.q) - Number(b.q) || Number(a.r) - Number(b.r));
++          return { turn, growthPace: gamePopulationGrowthPace, playerAutopilot: playerAiAutopilotForTest,
++            owners: ownerRows, cities: cityRows, irrigation };
++        },
++        /** Local test setup only: place both sides on the same civ before crossover measurement. */
++        setFixtureOwnerCivForTest: (owner: number, civId: string): { owner: number; civ: string } => {
++          if (!Number.isInteger(owner) || !civId || !data.civs.cywilizacje.some(c => c.ikonaId === civId)) {
++            throw new Error('invalid fixture civ assignment');
++          }
++          if (isHuman(owner)) {
++            _menuCivIdByOwner.set(owner, civId);
++            playerCivTypeByHuman.set(owner, civId);
++            if (owner === HUMAN_OWNER_PRIMARY) player.civType = civId;
++          } else {
++            aiOwnerCivMap.set(owner, civId);
++          }
++          return { owner, civ: civKeyForOwnerId(owner) };
++        },
+         /** R-WEB-ECONOMY-MEASURE-PLAYER-AUTOPILOT-Q1 (tylko ?civTest=1, domyślnie OFF): gracz (0) wykonuje w fazie AI
+          *  te same decyzje co cywilizacje AI (pętla ownerLoop). Zasady gracza bez zmian (brak automatycznej wojny). */
+         setPlayerAiAutopilotForTest: (on: boolean): void => { playerAiAutopilotForTest = on === true; },
+@@ -45950,6 +46034,18 @@ async function boot(): Promise<void> {
+                 // wzrostu (patrz NOTA A wyżej i pętla poniżej).
+                 onCityPopulationChanged: cityId => grownCityIdsForLiveRation.add(cityId),
+               });
++              // Preserve the actual row values produced by this turn's growth
++              // calculation. The external test hook only serializes this mirror.
++              (window as any).__growthAuditLastRowsByCity = new Map(lastEfTickResult.perOwner.flatMap(ownerTick =>
++                ownerTick.perCityRows.map(row => [row.cityId, {
++                  growthPercent: row.wzrostProcent,
++                  breakdown: row.breakdown ? { ...row.breakdown } : null,
++                  fed: row.nakarmione,
++                  production: row.produkcja,
++                  rationCost: row.kosztRacji,
++                  foodBalance: row.bilans,
++                }] as const),
++              ));
+               // NOTA A: zbiorcze przeliczenie PO zakończeniu applyPostCentralPopulationGrowth
+               // -- applyLiveSafeRationForCity no-opuje sama dla miast AI (city.ownerId !== 0),
+               // więc wołanie tu jest bezpieczne dla wszystkich właścicieli zebranych w Set.
+diff --git a/gra/tools/ai-economy-measure-run.cjs b/gra/tools/ai-economy-measure-run.cjs
+index 1230af5c3..e0ec3e21f 100644
+--- a/gra/tools/ai-economy-measure-run.cjs
++++ b/gra/tools/ai-economy-measure-run.cjs
+@@ -76,6 +76,12 @@ const SAVE_AT = parseInt(arg('save-at', '40'), 10);
+ const MUTANT = arg('mutant', '0') === '1';
+ /** R-WEB-ECONOMY-MEASURE-PLAYER-AUTOPILOT-Q1: --player-ai 1 = gracz (0) sterowany autopilotem AI (hak, domyślnie 0). */
+ const PLAYER_AI = arg('player-ai', '0') === '1';
++/** Local crossover fixture only: comma-separated cityId:ownerId reassignment via existing civTest setup hook. */
++const OWNER_SWAP = arg('owner-swap', '');
++const CROSSOVER = arg('crossover', '0') === '1';
++const SWAP_CROSSOVER = arg('swap-crossover', '0') === '1';
++const FIXTURE_CIV = arg('fixture-civ', '');
++let CROSSOVER_FIXTURE = null;
+ /** --reject-offers 1|0: 1 = odrzucanie wiszacych ofert AI->gracz przed canEnd (JEDNA wspolna implementacja z
+  * measure-reject-offers.cjs); domyslnie 1 (bez tego biegi staja w t18/t36 na wiszacej ofercie); 0 = wylaczone (wsteczna zgodnosc). */
+ const REJECT_OFFERS = arg('reject-offers', '1') !== '0';
+@@ -265,7 +271,7 @@ async function launch(chromium, profileDir) {
+  *  `playtest` = scenariusz ?playtest=mapa (ustawia podzialPracy miasta, ktorego zapis gry nie zachowuje). */
+ const START = arg('start', 'newgame');
+ function gameUrl() {
+-  const base = 'file://' + path.join(DIST, 'index.html');
++  const base = process.env.GROWTH_AUDIT_BASE_URL || ('file://' + path.join(DIST, 'index.html'));
+   return START === 'playtest' ? base + '?playtest=mapa&civTest=1&civSeed=' + SEED : base + '?civTest=1&civSeed=' + SEED;
+ }
+ 
+@@ -276,6 +282,14 @@ function attachDiagnostics(page) {
+   page.on('crash', () => log('crash', 'strona przegladarki padla'));
+   page.on('close', () => log('close', 'strona zamknieta'));
+   page.on('console', m => { if (m.type() === 'error') log('console-error', m.text()); });
++  // Lokalna sonda R-WEB-AI-DEVELOPMENT-GROWTH-WORK-IRRIGATION-AUDIT-Q1: zachowaj tylko
++  // istniejące komunikaty silnika o zakupach ulepszeń i ukończeniu badań.
++  page.on('console', m => {
++    const text = m.text();
++    if (/^\[AI \d+\] (?:Ulepszenie:|Zbadano:)/.test(text)) {
++      try { fs.appendFileSync(path.join(OUT, `seed${SEED}.growth-events.jsonl`), JSON.stringify({ at: new Date().toISOString(), text }) + '\n'); } catch (_) {}
++    }
++  });
+   require('./measure-close-modals.cjs').attachEndTurnBlockLog(page, log); // R-WEB-MEASURE-STALL-T72-T80-Q1: powody blokady „Zakoncz ture”
+   page.on('framenavigated', f => { if (f === page.mainFrame()) log('navigate', f.url().slice(0, 120)); });
+ }
+@@ -308,6 +322,52 @@ async function openGame(ctx, { fresh }) {
+     const ok = await page.evaluate(() => window.__aiTradeWiringTestDebug.foundFirstCity());
+     if (!ok) throw new Error('nie udalo sie zalozyc miasta gracza (foundFirstCity=false)');
+   }
++  if (OWNER_SWAP) {
++    const assignments = OWNER_SWAP.split(',').map(s => {
++      const [cityId, rawOwner] = s.split(':');
++      const ownerId = Number(rawOwner);
++      if (!cityId || !Number.isInteger(ownerId)) throw new Error('invalid --owner-swap item: ' + s);
++      return { cityId, ownerId };
++    });
++    const state = await page.evaluate(items => {
++      const h = window.__aiWojnyZwykleCapTestDebug;
++      if (!h || typeof h.resetCityOwnerForTest !== 'function') throw new Error('brak testowego setter ownera miasta');
++      for (const item of items) h.resetCityOwnerForTest(item.cityId, item.ownerId);
++      return window.__aiEconomyMeasure.growthWorkAuditSnapshot().cities.map(c => ({ cityId: c.cityId, owner: c.owner }));
++    }, assignments);
++    console.log('[econ] fixture owner swap=' + JSON.stringify(state));
++  }
++  if (CROSSOVER) {
++    const fixture = await page.evaluate(({ swap, civ }) => {
++      const snap = window.__aiEconomyMeasure.growthWorkAuditSnapshot();
++      const humanCity = snap.cities.find(c => c.owner === 0);
++      const major = snap.owners.filter(o => o.role === 'major-ai').map(o => ({ owner: o.owner,
++        cities: snap.cities.filter(c => c.owner === o.owner) })).filter(x => x.cities.length > 0)
++        .sort((a, b) => String(a.cities[0].cityId).localeCompare(String(b.cities[0].cityId)))[0];
++      if (!humanCity || !major) throw new Error('crossover fixture requires human city0 and at least one major-ai city');
++      const aiCity = major.cities[0];
++      if (swap) {
++        const h = window.__aiWojnyZwykleCapTestDebug;
++        if (!h || typeof h.resetCityOwnerForTest !== 'function') throw new Error('crossover: missing owner test hook');
++        h.resetCityOwnerForTest(humanCity.cityId, major.owner);
++        h.resetCityOwnerForTest(aiCity.cityId, 0);
++      }
++      if (civ) {
++        const setCiv = window.__aiEconomyMeasure.setFixtureOwnerCivForTest;
++        if (typeof setCiv !== 'function') throw new Error('crossover: missing civ test hook');
++        setCiv(0, civ); setCiv(major.owner, civ);
++      }
++      const after = window.__aiEconomyMeasure.growthWorkAuditSnapshot();
++      const picked = [humanCity.cityId, aiCity.cityId].map(cityId => after.cities.find(c => c.cityId === cityId));
++      return { swap, civ: civ || null, aiOwner: major.owner, cityIds: [humanCity.cityId, aiCity.cityId],
++        ownersAfter: picked.map(c => ({ cityId: c.cityId, owner: c.owner })),
++        civsAfter: after.owners.filter(o => [0, major.owner].includes(o.owner)).map(o => ({ owner: o.owner, civ: o.civ })) };
++    }, { swap: SWAP_CROSSOVER, civ: FIXTURE_CIV });
++    if (fixture.ownersAfter[0].owner === fixture.ownersAfter[1].owner) throw new Error('crossover setup failed: both selected cities have same owner');
++    if (FIXTURE_CIV && fixture.civsAfter.some(x => x.civ !== FIXTURE_CIV)) throw new Error('crossover civ assignment failed: ' + JSON.stringify(fixture));
++    CROSSOVER_FIXTURE = fixture;
++    console.log('[econ] crossover fixture=' + JSON.stringify(fixture));
++  }
+   await suppressVictory(page);
+   if (PLAYER_AI) {
+     await page.evaluate(() => window.__aiEconomyMeasure.setPlayerAiAutopilotForTest(true));
+@@ -433,8 +493,9 @@ async function playOneTurn(page, ctxState) {
+     // proba zakonczenia tury (leczenie kolejki) od razu zakonczyla ture -- zapisz rekord jak zwykla tura
+     const afterH = await turnOf(page);
+     const mH = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
++    const growthAuditH = await page.evaluate(() => window.__aiEconomyMeasure.growthWorkAuditSnapshot());
+     const recH = { seed: SEED, turn: afterH, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, stuckQueueHealEndedTurn: true,
+-      modalClosedThisTurn: modalDelta(),
++      modalClosedThisTurn: modalDelta(), growthAudit: growthAuditH,
+       owners: mH.owners, diag: mH.diag, niezmierzone: mH.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+       aiOffersRejected: offersRec.confirmed, aiOffersRejectAttempts: offersRec.attempts };
+     if (UNIT_FLOW) recH.unitFlow = await page.evaluate(() => window.__aiEconomyMeasure.unitFlowTurn());
+@@ -468,8 +529,9 @@ async function playOneTurn(page, ctxState) {
+   }
+   const after = await turnOf(page);
+   const m = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
++  const growthAudit = await page.evaluate(() => window.__aiEconomyMeasure.growthWorkAuditSnapshot());
+   const rec = {
+-    seed: SEED, turn: after, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, modalClosedThisTurn: modalDelta(),
++    seed: SEED, turn: after, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, modalClosedThisTurn: modalDelta(), growthAudit,
+     offersRejectedTotal: ctxState.aiOffersRejected || 0, owners: m.owners, terytorium: m.terytorium, diag: m.diag, niezmierzone: m.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+     load1: Math.round(os.loadavg()[0] * 100) / 100,
+     ledgerRecording: LEDGER_OFF ? 'off' : 'on',
+@@ -536,6 +598,10 @@ async function runSeries(ctx, { resumeFromSlot, stopAt }) {
+   }
+   const startTurn = await turnOf(page);
+   RUN_START_TURN = startTurn;
++  if (!resumeFromSlot) {
++    const baseline = await page.evaluate(() => window.__aiEconomyMeasure.growthWorkAuditSnapshot());
++    fs.writeFileSync(path.join(OUT, `seed${SEED}.baseline.json`), JSON.stringify(baseline, null, 2));
++  }
+   // Linia bazowa licznika przyrostu jednostek (po starcie lub wczytaniu slotu): delta pierwszej tury liczona od tego punktu.
+   if (UNIT_FLOW) await page.evaluate(() => window.__aiEconomyMeasure.unitFlowTurn());
+   let slotOk = !!resumeFromSlot;
+@@ -610,7 +676,7 @@ async function main() {
+   const resume = !!(st && st.lastTurn > 0 && st.saved === true && st.slot);
+   const res = await runSeries(ctx, { resumeFromSlot: resume, stopAt: STOP_AT });
+   await ctx.close();
+-  const summary = { seed: SEED, startTurn: res.startTurn, endTurn: res.endTurn, stop: res.stop, counters: res.counters, wallSec: res.wallSec, resumed: resume, rebalance: REBALANCE_FLAG_STATE, unitCostPace: PACE };
++  const summary = { seed: SEED, startTurn: res.startTurn, endTurn: res.endTurn, stop: res.stop, counters: res.counters, wallSec: res.wallSec, resumed: resume, rebalance: REBALANCE_FLAG_STATE, unitCostPace: PACE, crossoverFixture: CROSSOVER_FIXTURE, playerAiAutopilot: PLAYER_AI };
+   fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 2));
+   console.log('[econ] PODSUMOWANIE ' + JSON.stringify(summary));
+ }
