@@ -280,3 +280,9 @@ Limit łącznie czterech. Po zdalnym odczycie zakończonego tematu posprzątać 
 ## Zakończenie T60 i kolejny temat
 
 Wojna Kamienia od T60 **11/11**. Final Control PASS 364a072b; integracja 0e7b6400; FALA 950 371f8969; zdalny odbiór i rejestr na main 0cdf93d0. Porównanie bajtowe gry, START i manifestu, 255/255, TSC, Vite PASS. Usunięto zabezpieczony scratch T60 i katalog buildu, odzyskano ponad 1 GB w shm. Zwolniony slot przyjmuje SAVESTATEFIX — odzysk i pomiar rzeczywistego wznowienia tury, osobny dispatch. #241 oczekuje na Chromium po priorytetowej próbie zapasów. Q40 pozostaje na limicie pięciu rund.
+
+## Zapas żywności, #241 i SAVESTATEFIX — dowody po FALI 950
+
+- Zapas żywności: readback 51eb2718. Produkcyjna tura T1→T2 i zapis/wczytanie przez menu PASS, checkbox zachowany, bez błędów JS. Próba żywa nie zawierała deficytu; zachowano dowód testów ukierunkowanych. Niezależny Evaluator sprawdza dowody i aktualizację bazy do main 0cdf93d0.
+- #241: runner i raport odzysku odczytane w 28523055. Rzeczywista próba pojedynczym Chromium wznowiona po zapasach. T16 wcześniej 5/5, dalszy zakres nadal do przyjęcia po wyniku.
+- SAVESTATEFIX: 80b8af18 zawiera odczytany raport Evaluatora. Gra dopuszcza zapis z widocznego okna przedbitewnego w trakcie tury AI; snapshot nie zapisuje aiCmdResume. To wynik analizy kodu, weryfikacja live oczekuje. Operator przygotowuje reprodukcję bez równoległego Chromium.
