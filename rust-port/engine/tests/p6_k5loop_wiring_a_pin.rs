@@ -2769,8 +2769,8 @@ fn deploy_snapshot(session: &SiegeBattleSession) -> Value {
                 let unit = &body.units[s][i].activate;
                 json!([
                     id,
-                    unit.q as i64,
-                    unit.r as i64,
+                    unit.q,
+                    unit.r,
                     body.doctrine[s][i].group_id,
                     body.formation_offset[s][i],
                     body.formation_rank[s][i].map(|rank| rank as i64),
