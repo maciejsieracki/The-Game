@@ -2750,10 +2750,16 @@ fn reczna_kolejka_i_wynik_pelnego_szturmu_zgodne_z_pinem() {
     .unwrap();
     assert_eq!(doc["pin"], PIN);
     assert_eq!(doc["pinSha256"], PIN_SHA256);
-    for vector in doc["vectors"].as_array().unwrap() {
+    for (vector, incremental) in doc["vectors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|vector| [(vector, true), (vector, false)])
+    {
         let trace = &vector["manualTrace"];
         let mut session =
             SiegeBattleSession::prepare_scene(&scene_input(vector), &pin_session_data()).unwrap();
+        session.battle_loop_mut().env.body.march_incremental = incremental;
         session.play();
         assert!(session.battle_loop().st.awaiting_orders);
         assert!(session.commander_available());
@@ -2809,9 +2815,10 @@ fn reczna_kolejka_i_wynik_pelnego_szturmu_zgodne_z_pinem() {
         assert_eq!(
             json!(steps),
             trace["steps"],
-            "produkcyjny marsz z predykatem"
+            "produkcyjny marsz z predykatem, przyrostowy={incremental}"
         );
         assert_eq!(session.clock().now(), f(&trace["doneAt"]));
+        session.battle_loop_mut().env.body.march_incremental = true;
         assert!(session.skip().unwrap().finished);
         let mismatches = diff(vector, &session.finish().unwrap());
         assert!(mismatches.is_empty(), "{}: {mismatches:?}", vector["name"]);

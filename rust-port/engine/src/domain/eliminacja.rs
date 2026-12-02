@@ -70,6 +70,7 @@ pub fn eliminate_owner(
         .collect();
     for uid in &rozwiazane {
         state.economy.units.remove(uid);
+        state.stores.generals.remove(uid);
     }
     state.units.retain(|u| Some(u.owner_id) != pid);
     let usuniete_jednostki = jednostki_przed - state.units.len();

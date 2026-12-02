@@ -449,6 +449,7 @@ fn apply_attrition(
         state.units.retain(|u| !destroyed.contains(&u.id.get()));
         for d in &destroyed {
             state.economy.units.remove(d);
+            state.stores.generals.remove(d);
             state.oblega_city_by_unit.remove(&UnitId::new(*d));
         }
     }
