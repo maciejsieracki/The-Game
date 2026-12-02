@@ -29,5 +29,11 @@ DEPLOY/PUSH: NIE WYKONANO
 Nie zmieniono kodu Rust, komend testów, runnerów, toolchainu, timeoutów,
 Clippy ani benchmarków. Nie kasowano katalogów systemowych runnera.
 
-BLOKADY: Linux ENOSPC; dokładny lokalny SHA ma inną linię niż zdalny head
-NASTĘPNY KROK: czysta rekonstrukcja na `08a6f719`, Evaluator r4, Final Control r4
+## Czysta rekonstrukcja
+
+Kandydat workflow `197da5c0178b6e4eeae2c14b540edbfe5e017853` ma rodzica
+`08a6f7195c00b1bf912cff8f96b64b5c0aca3ccc`. Compare potwierdza `ahead 1`,
+`behind 0` i wyłącznie dwie dozwolone ścieżki: workflow oraz ten raport.
+
+BLOKADY: brak wyniku CI dla r4
+NASTĘPNY KROK: ponowny Evaluator r4, Final Control r4, FF z lease i jeden run
