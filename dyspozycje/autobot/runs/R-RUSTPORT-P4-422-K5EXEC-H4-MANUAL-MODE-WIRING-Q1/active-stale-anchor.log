@@ -1,0 +1,3 @@
+FRESH playable create_session: foreign cities=0, oblegane=0, generals=0, siege entry hidden
+{"scenario":"far","offered":true,"retainedCitySiege":true,"userClick":true,"enteredBattle":false}
+{"scenario":"far","eligible":false,"engineRejection":{"besiegerId":7002,"code":"not_siege_anchor","unitId":7001}}
