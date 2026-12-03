@@ -8438,6 +8438,22 @@ export function stripRiverMarksFromOpenSea(hexes: Record<string, Hex>): number {
 }
 
 /** Czyści wszystkie krawędzie rzeki przed finalnym generowaniem (po zmianie wybrzeża). */
+/**
+ * Zloze gliny wymaga rzeki (DEPOSIT_RULES glina.allowedOn). Przebiegi rzek po placeDeposits
+ * (np. enforceRiverTreeParentRatio) mogą zdjąć znacznik rzeki spod zloza — wtedy zdejmujemy
+ * samo zloze, zamiast łamać regułę terenową.
+ */
+export function clearOrphanGlinaDeposits(hexes: Record<string, Hex>): number {
+  let cleared = 0;
+  for (const hex of Object.values(hexes)) {
+    if (hex.nakladka === Nakladka.ZlozeGliny && hex.rzeka?.obecna !== true) {
+      hex.nakladka = Nakladka.Brak;
+      cleared++;
+    }
+  }
+  return cleared;
+}
+
 export function clearRiverMarks(hexes: Record<string, Hex>): void {
   for (const hex of Object.values(hexes)) {
     if (hex.rzeka?.obecna) hex.rzeka = { obecna: false, krawedzie: [] };

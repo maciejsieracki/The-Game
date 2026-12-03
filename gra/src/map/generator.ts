@@ -95,7 +95,7 @@ import {
   type StartPosition,
   type TypSwiata,
 } from './gen-helpers';
-import { enforceRiverTreeParentRatio, pruneOrphanRiverPaths, pruneRiversNotReachingRealSea, flattenFalseCoastalRiverNotches, ensureRiverOutlets, purgeOpenOceanLandSpecksAndReconcileRivers, refillMainRiverCoastMouthGapsOnMap } from './gen-helpers';
+import { enforceRiverTreeParentRatio, clearOrphanGlinaDeposits, pruneOrphanRiverPaths, pruneRiversNotReachingRealSea, flattenFalseCoastalRiverNotches, ensureRiverOutlets, purgeOpenOceanLandSpecksAndReconcileRivers, refillMainRiverCoastMouthGapsOnMap } from './gen-helpers';
 import { placeVillages, targetVillageHutCount, expectedStartCityCount } from './villages';
 import {
   resolveWorldGenNumbers,
@@ -748,6 +748,8 @@ export function generateMap(
     ({ paths: riverPaths, kinds: riverPathKinds } =
       enforceRiverTreeParentRatio(hexes, riverPaths, riverPathKinds));
   }
+  // Zloze gliny wymaga rzeki: przebiegi rzek powyżej mogły zdjąć znacznik rzeki spod złoża.
+  clearOrphanGlinaDeposits(hexes);
 
   // ── Przebieg 4-fairplay-final: ostatni pierścień wybrzeża / bramka ujść mogły rozdrobnić
   // masy lądu lub skasować las/złoża — fair-play-grid-test i relief-grid-coverage-test
