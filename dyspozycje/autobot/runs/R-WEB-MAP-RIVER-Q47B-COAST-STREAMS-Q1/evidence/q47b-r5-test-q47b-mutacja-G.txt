@@ -1,0 +1,17 @@
+PASS: A: dodatkowe krótkie rzeki na lądach 57+ (liczba 13)
+PASS: B: długość 2–8 heksów dla wszystkich dodatkowych krótkich rzek (złe 0)
+PASS: B2: stały limit długości cieku = 8 (wartość 8)
+PASS: B: sąsiednie kroki co 1 heks (złe kroki 0)
+PASS: B: koniec na morzu i start na lądzie masy (złe 0)
+PASS: C: brak wejścia na pola drzew głównych (sąsiedztwo dozwolone) (złe 0)
+PASS: C2: dodatkowe krótkie rzeki biegną na sąsiedztwie drzew głównych (liczba 3)
+PASS: D: heksy dodatkowych krótkich rzek nie nachodzą na inne rzeki (wspólnych 0)
+PASS: E: determinizm — dwa generowania tej samej mapy identyczne
+PASS: F: mutacja (wariant B wyłączony) — dodatkowych krótkich rzek na lądach 57+: 0
+  G 168x120 kontynenty s42: sieroty 524, hexy rzek 2575, krótkie 57+ 47
+  G 168x120 ziemia s7: sieroty 441, hexy rzek 970, krótkie 57+ 22
+  G 168x120 pangea s7: sieroty 155, hexy rzek 3277, krótkie 57+ 9
+PASS: G0: na mapach 168x120 jest co najmniej jedna krótka rzeka B na lądzie 57+ (78)
+FAIL: G: 0 sierot sieci rzecznej na 3 mapach 168x120 z wariantem B (sieroty 1120)
+
+river-coast-streams-q47b-test: 11 pass, 1 fail

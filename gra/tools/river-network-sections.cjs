@@ -58,7 +58,7 @@ function pangeaShapeMetrics(map) {
   };
 }
 if (section === 'net') {
-  for (const rivers of ['medium', 'high']) {
+  for (const rivers of (process.env.RIVERS ? process.env.RIVERS.split(',') : ['medium', 'high'])) {
     for (const seed of SEEDS) {
       for (const typ of TYPES) {
         const t0 = Date.now();
