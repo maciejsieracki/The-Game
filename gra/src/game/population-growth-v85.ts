@@ -153,6 +153,34 @@ export function resolvePopulationMatrixForCiv(
   };
 }
 
+/**
+ * R-WEB-CITYSTATE-NEUTRAL-GROWTH-IMPL-Q1 (decyzja Q52=A): miasta-państwa „tego samego typu” co cywilizacja
+ * gracza zachowują swoją cywilizację w warstwie nazw i wyglądu (ownerCivMap bez zmian), ale WZROST ludności
+ * i LIMIT populacji liczone są jak dla cywilizacji BEZ premii (brak wpisu = klucz null = wartości neutralne
+ * `resolvePopulationMatrixForCiv(null)` i `populationGrowthCivEraBonus(null)` = 0).
+ *
+ * Zwraca mapę ownerId -> civKey UŻYTĄ WYŁĄCZNIE do wzrostu/limitu: właściciele ludzcy i inne cywilizacje AI
+ * zostają bez zmian; właściciel nie-ludzki, którego cywilizacja jest cywilizacją któregoś fotela człowieka,
+ * jest pomijany (neutralny). Czysta funkcja -- bez zmian formatu zapisu (typ rywala wynika z istniejących danych).
+ */
+export function growthCivMapForSameTypeRivals(
+  ownerCivByOwnerId: ReadonlyMap<number, string>,
+  humanOwnerIds: readonly number[],
+): Map<number, string> {
+  const humanCivKeys = new Set<string>();
+  for (const oid of humanOwnerIds) {
+    const civ = ownerCivByOwnerId.get(oid);
+    if (civ) humanCivKeys.add(civ.toLowerCase());
+  }
+  const out = new Map<number, string>();
+  for (const [oid, civ] of ownerCivByOwnerId) {
+    const sameTypeRival = !humanOwnerIds.includes(oid) && humanCivKeys.has(civ.toLowerCase());
+    if (sameTypeRival) continue;
+    out.set(oid, civ);
+  }
+  return out;
+}
+
 function pick(row: RawParamRow | undefined, d: Difficulty, fallback: number): number {
   if (!row) return fallback;
   const v = row[d];

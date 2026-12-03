@@ -1207,6 +1207,7 @@ import {
   getCityRationLevel,
   rationGrowthPercent,
   resolvePopulationMatrixForCiv,
+  growthCivMapForSameTypeRivals,
   WYZYWIENIE_MAX,
   type PoziomRacji,
 } from './game/population-growth-v85';
@@ -44224,6 +44225,14 @@ async function boot(): Promise<void> {
           for (const [oid, civ] of ownerCivMap) {
             populationMatrixByOwnerId.set(oid, resolvePopulationMatrixForCiv(civ));
           }
+          // R-WEB-CITYSTATE-NEUTRAL-GROWTH-IMPL-Q1 (Q52=A): WZROST i LIMIT populacji miast-państw tego samego
+          // typu co gracz liczone jak dla cywilizacji bez premii (nazwy/wygląd -- ownerCivMap bez zmian).
+          // Mapa wzrostu/limitu jest osobna; szczęście (populationMatrixByOwnerId) zostaje jak dotąd.
+          const growthCivMap = growthCivMapForSameTypeRivals(ownerCivMap, humanSeats.humanOwnerIds);
+          const growthPopulationMatrixByOwnerId = new Map<number, ReturnType<typeof resolvePopulationMatrixForCiv>>();
+          for (const [oid, civ] of growthCivMap) {
+            growthPopulationMatrixByOwnerId.set(oid, resolvePopulationMatrixForCiv(civ));
+          }
           // R-HOTSEAT-ETAP6C-ECONOMY-Q1: `humanOwnerId` (nie zaszyty `0`) -- musi zgadzać się z
           // filtrem "po" tego samego cache w `_lastLudnoscRate` niżej (już podłączonym na
           // `humanOwnerId` przez Etap 6b), inaczej różnica populacji byłaby liczona między
@@ -44410,7 +44419,8 @@ async function boot(): Promise<void> {
               const builtIds = cityBuilt.get(city.id) ?? [];
               const maAkwedukt = builtIds.includes('akwedukt');
               const maSpichlerzBuilding = cityHasSpichlerzBuilding(builtIds);
-              const civKey = ownerCivMap.get(city.ownerId) ?? null;
+              // R-WEB-CITYSTATE-NEUTRAL-GROWTH-IMPL-Q1: limit populacji rywali tego samego typu = neutralny.
+              const civKey = growthCivMap.get(city.ownerId) ?? null;
               popCapByCityId.set(city.id, cityPopulationCap(
                 maAkwedukt, maSpichlerzBuilding, econParamsForPopCap,
                 resolvePopulationCapMatrixDelta(civKey),
@@ -45964,10 +45974,10 @@ async function boot(): Promise<void> {
                 difficulty: _menuDifficulty,
                 humanOwnerIds: humanSeats.humanOwnerIds,
                 growthPace: gamePopulationGrowthPace,
-                ownerCivByOwnerId: ownerCivMap,
+                ownerCivByOwnerId: growthCivMap,
                 orderGrowthMultByCity: growthMultMap,
                 manpowerMaxMultByOwnerId,
-                populationMatrixByOwnerId,
+                populationMatrixByOwnerId: growthPopulationMatrixByOwnerId,
                 spichlerzByCity,
                 happinessByCityId,
                 citizenGrowthPctByCityId,
