@@ -1,0 +1,17 @@
+20:32:32 START rzymianie-s4242-T25-wwysoki control
+20:38:18 DONE rzymianie-s4242-T25-wwysoki control tury=25,26,27,28,29,30,31,world0
+20:38:18 START rzymianie-s4242-T25-wwysoki save
+20:45:37 DONE rzymianie-s4242-T25-wwysoki save tury=25,26,27,28,29,30,31,world0
+20:45:37 START egipt-s4242-T25-wwysoki control
+20:51:34 DONE egipt-s4242-T25-wwysoki control tury=25,26,27,28,29,30,31,world0
+20:51:34 START egipt-s4242-T25-wwysoki save
+20:58:03 DONE egipt-s4242-T25-wwysoki save tury=25,26,27,28,29,30,31,world0
+20:58:03 START rzymianie-s1-T25-wwysoki control
+21:03:58 DONE rzymianie-s1-T25-wwysoki control tury=25,26,27,28,29,30,31,world0
+21:03:58 START rzymianie-s1-T25-wwysoki save
+21:11:55 DONE rzymianie-s1-T25-wwysoki save tury=25,26,27,28,29,30,31,world0
+21:11:55 START egipt-s1-T25-wwysoki control
+21:21:55 DONE egipt-s1-T25-wwysoki control tury=25,26,27,28,29,30,31,world0
+21:21:55 START egipt-s1-T25-wwysoki save
+21:35:47 DONE egipt-s1-T25-wwysoki save tury=25,26,27,28,29,30,31,world0
+21:35:47 ALL CELLS DONE

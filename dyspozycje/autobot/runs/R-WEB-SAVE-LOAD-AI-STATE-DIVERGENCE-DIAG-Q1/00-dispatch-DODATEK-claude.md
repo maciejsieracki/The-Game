@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1 (Claude, 2026-12-03)
+BAZA: origin/main dc4149b7037d5f6e1d639f82aeb4b228c5def46c (po FALACH 955–958). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach w kontekście (np. Q52, Q53) nie zmieniają zadania. Runner z r3 w refs/keep/SAVEMATQ2-r3-fc = 4242d50bf (gra/tools/saveload-matrix-q2-runner.cjs; MATRIX_TOPUP=300 doładowuje skarbiec gracza, bo przy ujemnej prognozie skarbca tura nie może się zakończyć).

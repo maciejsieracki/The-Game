@@ -1,0 +1,9 @@
+20:10:38 START rzymianie-s1-T3-wwysoki control
+20:12:12 DONE rzymianie-s1-T3-wwysoki control tury=3,4,world0
+20:12:12 START rzymianie-s1-T3-wwysoki control2
+20:14:48 DONE rzymianie-s1-T3-wwysoki control2 tury=3,4,world0
+20:14:48 START rzymianie-s1-T3-wwysoki save
+20:19:24 DONE rzymianie-s1-T3-wwysoki save tury=3,4,world0
+20:19:24 START rzymianie-s1-T3-wwysoki save2
+20:24:56 DONE rzymianie-s1-T3-wwysoki save2 tury=3,4,world0
+20:24:56 ALL CELLS DONE

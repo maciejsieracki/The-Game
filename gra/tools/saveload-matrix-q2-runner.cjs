@@ -22,7 +22,7 @@ const { resolveChromePath } = require('./_chrome-path.cjs');
 
 const DIST = process.env.SAVESTATE_DIST || '/tmp/sq2-dist';
 const ORIGIN = 'http://measure.local';
-const N_AFTER = 6;
+const N_AFTER = Number(process.env.MATRIX_NAFTER || 6);
 const OUT_DIR = process.argv[2];
 const BUDGET_MS = Number(process.argv[3] || 420) * 1000;
 const T_START = Date.now();
@@ -41,6 +41,11 @@ CELLS.push({ civ: 'egipt', seed: 1, T: 10, pace: 'wysoki' });
 CELLS.push({ civ: 'grecy', seed: 4242, T: 3, pace: 'wolny' });
 CELLS.push({ civ: 'grecy', seed: 4242, T: 3, pace: 'wysoki' });
 
+if (process.env.MATRIX_CELLS) {
+  // MATRIX_CELLS="civ:seed:T:pace,..." zastepuje domyslny plan (diagnoza K1/K2, runda 3)
+  CELLS.length = 0;
+  for (const tok of process.env.MATRIX_CELLS.split(',')) { const [civ, seed, T, pace] = tok.split(':'); CELLS.push({ civ, seed: Number(seed), T: Number(T), pace: pace || 'wysoki' }); }
+}
 const cellId = (c) => `${c.civ}-s${c.seed}-T${c.T}-w${c.pace}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -52,7 +57,7 @@ const MAX_PARAMS = (c) => ({
   renderQuality: 'high', mapDetailQuality: 'high', civTypesCount: 14, cityStatesCount: 2,
   worldDensityLabels: { resources: 'Normalnie', rivers: 'Dużo', desert: 'Normalnie', forest: 'Normalnie', relief: 'Normalnie' },
   advanced: {
-    barbariansLevel: 'trudny', battleAlwaysManual: false, victoryMode: 'moc_i_dominacja', buildingCostPace: 'niski',
+    barbariansLevel: 'trudny', battleAlwaysManual: false, victoryMode: 'moc_i_dominacja', buildingCostPace: process.env.MATRIX_BCP || 'wysoki',
     kosztJednostekPace: 'wysoki', wzrostLudnosciPace: c.pace, ruchSwiataPace: 'krotki', landFractionPercent: 30,
     landFractionCustom: false, cityStateDifficultyOverride: 'normal', cityLimitBase: 10,
     diplomacyWarLevel: 'trudna', kulturaReligiaLevel: 'trudny', kulturaReligiaLevelAI: 'trudny',
@@ -131,9 +136,12 @@ async function dismissBlockers(page, att) {
 async function endTurnOnce(page) {
   let att = 0;
   for (;;) {
-    const r = await page.evaluate(() => new Promise((resolve) => {
+    const r = await page.evaluate((topup) => new Promise((resolve) => {
       const dbg = window.__eraTestDebug; const diag = window.__truceTestDebug;
       const turn0 = dbg.getWorldState().turn; const t0 = performance.now();
+      // Harness (K2, runda 3): runner nie prowadzi ekonomii gracza; regula gry "prognoza skarbca < 0 blokuje koniec tury"
+      // zatrzymuje partie w t17-20. Gdy MATRIX_TOPUP=1: skarbiec gracza (owner 0) doladowany do 300, JEDNAKOWO w kontroli i zapisie.
+      if (topup) { try { const g = window.__settingsLive.ownerTreasuryLive(0); if (g < topup) window.__ledgerRealPathDebug.setTreasury(0, topup); } catch (e) { /* */ } }
       dbg.endTurn(); let saw = dbg.isEndTurnInProgress(); let aw = false;
       const tick = () => {
         try { aw = diag.wearDiagForTest(0, 1).awaiting === true; } catch (e) { /* */ }
@@ -144,7 +152,7 @@ async function endTurnOnce(page) {
         setTimeout(tick, 2);
       };
       setTimeout(tick, 0);
-    }));
+    }), Number(process.env.MATRIX_TOPUP || 0));
     if (r.status === 'await') {
       // Okno przedbitewne (w bazie nie powinno się trafić bez wojny): rozstrzygnij przyciskiem Auto.
       for (let i = 0; i < 40; i++) {
@@ -178,23 +186,48 @@ const snap = (page) => page.evaluate(() => {
   return { turn: st.turn, cities: st.cities, units: st.units, treasury, food, owners, awaiting: window.__truceTestDebug.wearDiagForTest(0, 1).awaiting, endTurnInProgress: window.__eraTestDebug.isEndTurnInProgress() };
 });
 
+async function blockDiag(page) {
+  return page.evaluate(() => {
+    const vis = (el) => el.offsetParent !== null || el.getClientRects().length > 0;
+    const buttons = [...document.querySelectorAll('button')].filter(vis).map((b) => b.innerText.trim().slice(0, 40)).filter(Boolean).slice(0, 25);
+    const dbg = window.__eraTestDebug;
+    let aw = null; try { aw = window.__truceTestDebug.wearDiagForTest(0, 1); } catch (e) { /* */ }
+    const st = window.__cityStateStartUnitsTestDebug.dumpState();
+    const msgs = [...document.querySelectorAll('.toast, .hint, [class*=toast], [class*=hint], [class*=modal], [class*=overlay], [class*=dialog]')].filter(vis).map((e) => (e.className + ': ' + (e.innerText || '').slice(0, 160)));
+    return { turn: st.turn, endTurnInProgress: dbg.isEndTurnInProgress(), wearDiag: aw, awaitingFirstPlayerCity: st.awaitingFirstPlayerCity, buttons, msgs: msgs.slice(0, 12),
+      ownCities: st.cities.filter((c) => c.ownerId === 0).length, ownUnits: st.units.filter((u) => u.ownerId === 0).length,
+      bodyHead: (document.body.innerText || '').slice(0, 600) };
+  });
+}
+
 async function runOne(browser, c, withSave) {
   const g = await openGame(browser, c);
-  const perTurn = {}; let saveInfo = null;
+  const perTurn = {}; let saveInfo = null; let pre = null; let post = null; let diag = null; const consoleErrs = [];
+  const consoleSave = [];
+  g.page.on('console', (m) => { const t = m.text(); if (/zapis|save|SAVE|blok|block/i.test(t) && !/triggerPlayerEndTurn/.test(t) && consoleSave.length < 40) consoleSave.push(t.slice(0, 220)); if (m.type() === 'error' || m.type() === 'warning') consoleErrs.push(t.slice(0, 200)); });
   try {
     let s = await snap(g.page);
-    while (s.turn < c.T) { await endTurnOnce(g.page); s = await snap(g.page); }
-    if (withSave) {
-      const rt = await g.page.evaluate(() => window.__settingsLive.saveRoundTrip());
-      saveInfo = { saved: rt.saved, turnAtSave: s.turn };
+    perTurn.world0 = s;
+    try {
+      while (s.turn < c.T) { await endTurnOnce(g.page); s = await snap(g.page); }
+      pre = s;
+      if (withSave) {
+        const rt = await g.page.evaluate(() => window.__settingsLive.saveRoundTrip());
+        saveInfo = { saved: rt.saved, turnAtSave: s.turn };
+        post = await snap(g.page);
+      } else { post = await snap(g.page); }
+      await g.page.evaluate((sd) => window.__measureReseed(sd), (c.seed * 7919 + c.T) | 0);
+      s = await snap(g.page);
+      perTurn[s.turn] = s;
+      for (let i = 0; i < N_AFTER; i++) {
+        await endTurnOnce(g.page); s = await snap(g.page); perTurn[s.turn] = s;
+      }
+    } catch (e) {
+      diag = await blockDiag(g.page).catch((x) => ({ diagError: String(x).slice(0, 200) }));
+      diag.error = String((e && e.message) || e).slice(0, 300); diag.consoleErrs = consoleErrs.slice(-15);
+      try { await g.page.screenshot({ path: path.join(OUT_DIR, `diag-${cellId(c)}-${withSave ? 'save' : 'control'}-${s.turn}.png`) }); } catch (x) { /* */ }
     }
-    await g.page.evaluate((sd) => window.__measureReseed(sd), (c.seed * 7919 + c.T) | 0);
-    s = await snap(g.page);
-    perTurn[s.turn] = s;
-    for (let i = 0; i < N_AFTER; i++) {
-      await endTurnOnce(g.page); s = await snap(g.page); perTurn[s.turn] = s;
-    }
-    return { perTurn, saveInfo, settings: g.settings, errors: g.errors.slice(0, 10) };
+    return { perTurn, pre, post, saveInfo, diag, settings: g.settings, errors: g.errors.slice(0, 10), consoleErrs: consoleErrs.slice(0, 15), consoleSave };
   } finally { await g.context.close(); }
 }
 
@@ -225,12 +258,13 @@ async function main() {
         log('START', id, run);
         let res;
         try {
-          res = await runOne(browser, c, run === 'save');
+          res = await runOne(browser, c, run.startsWith('save'));
         } catch (e) {
           // Przebieg zakonczony bledem (np. tura nie przechodzi) = NIE_ZMIERZONO z powodem; zapisane jako checkpoint.
           res = { perTurn: {}, saveInfo: null, errors: [], error: String((e && e.message) || e).slice(0, 400) };
           log('BLAD-PRZEBIEGU', id, run, res.error);
         }
+        if (!res.error && res.diag) res.error = 'przebieg przerwany: ' + res.diag.error;
         fs.writeFileSync(file, JSON.stringify({ cell: c, run, ...res }, null, 1));
         log('DONE', id, run, 'tury=' + Object.keys(res.perTurn).join(','));
       }
@@ -247,7 +281,7 @@ function summary() {
     const fc = path.join(OUT_DIR, `${id}-control.json`); const fs2 = path.join(OUT_DIR, `${id}-save.json`);
     if (!fs.existsSync(fc) || !fs.existsSync(fs2)) { rows.push({ id, wynik: 'BRAK' }); continue; }
     const A = JSON.parse(fs.readFileSync(fc, 'utf8')); const B = JSON.parse(fs.readFileSync(fs2, 'utf8'));
-    const turns = Object.keys(A.perTurn).filter((k) => B.perTurn[k]).map(Number);
+    const turns = Object.keys(A.perTurn).filter((k) => /^\d+$/.test(k) && B.perTurn[k]).map(Number);
     const diffs = {}; let firstDiff = null;
     for (const t of turns) {
       const d = cmpFields(A.perTurn[t], B.perTurn[t]);
