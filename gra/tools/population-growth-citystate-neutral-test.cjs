@@ -105,5 +105,21 @@ console.log('\n=== Okablowanie w main.ts: wzrost i limit czytają mapę neutraln
     'macierz populacji w naliczeniu tury liczona z growthCivMap');
 }
 
+console.log('\n=== Podgląd (previewCityEconomy / advanceCityEconomy): wzrost jak ścieżka rzeczywista ===');
+{
+  // R-WEB-CITYSTATE-NEUTRAL-GROWTH-PREVIEW-Q1: wzrostProcent w podglądzie i w wyniku tury liczony z tej
+  // samej mapy wzrostu co naliczenie w main.ts (growthCivMapForSameTypeRivals), nie z ownerCivMap.
+  // Test okablowania źródła (bundle turn-economy wymaga pełnego zestawu danych gry).
+  const teSrc = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'game', 'turn-economy.ts'), 'utf8');
+  eq(teSrc.includes('growthCivMapForSameTypeRivals(ownerCivByOwnerId, humanOwnerIds)'), true,
+    'previewCityEconomy buduje mapę wzrostu z ownerCivByOwnerId i humanOwnerIds');
+  eq(teSrc.includes('growthCivMapForSameTypeRivals(ownerCivByOwnerId, options?.humanOwnerIds ?? [0])'), true,
+    'advanceCityEconomy buduje mapę wzrostu z ownerCivByOwnerId i options.humanOwnerIds');
+  eq((teSrc.match(/civKey: growthCivByOwner\.get\(city\.ownerId\) \?\? null,/g) || []).length, 2,
+    'oba miejsca computeGrowthPercentV85 (podgląd i tura) czytają civKey z mapy wzrostu');
+  eq(teSrc.includes('civKey: ownerCivByOwnerId.get(city.ownerId) ?? null,\n      ownerEra: resolveOwnerEra'), false,
+    'podgląd nie czyta już civKey wprost z ownerCivByOwnerId');
+}
+
 console.log('\n--- wynik: ' + passed + ' pass, ' + failed + ' fail ---\n');
 process.exit(failed > 0 ? 1 : 0);
