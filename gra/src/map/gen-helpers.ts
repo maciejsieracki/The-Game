@@ -11927,7 +11927,8 @@ const RIVER_TREE_SMALL_NET: readonly [number, number] = [3, 2];
 const RIVER_TREE_MIN_MASS = 57;
 /** Q40=C: samodzielny ciek jest dozwolony wyłącznie na finalnych masach 8–56 hexów. */
 export const RIVER_TREE_SHORT_STREAM_MAX_MASS = 56;
-const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
+/** Q40=C/Q47=B: limit długości samodzielnego cieku (heksy), eksportowany dla testu limitu. */
+export const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
 /** Ile prób (losowa kolejność punktów odgałęzienia) na jednego rodzica. */
 const RIVER_TREE_TRIALS = 12;
 /** Ile razy rozbudowujemy tę samą główną, szukając drzewa z bilansem ≥ 1:4:16. */

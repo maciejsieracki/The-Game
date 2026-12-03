@@ -20,7 +20,7 @@ const BUNDLE = path.resolve(__dirname, '.river-coast-streams-q47b-test-bundle.cj
 fs.writeFileSync(
   ENTRY,
   `export { generateMap } from '../src/map/generator';
-export { groupLandMassKeys, HEX_DIRECTIONS, oceanConnectedWaterKeys, pathEndsAtSea } from '../src/map/gen-helpers';
+export { groupLandMassKeys, HEX_DIRECTIONS, oceanConnectedWaterKeys, pathEndsAtSea, RIVER_TREE_SHORT_STREAM_MAX_LEN } from '../src/map/gen-helpers';
 export { setRiverCoastStreamsLargeOverride } from '../src/map/riverGenSwitch';
 export { TerenBazowy } from '../src/types/hex';`,
   'utf8',
@@ -119,6 +119,9 @@ for (const { path: p, mass } of a.large) {
   if (p.some((c) => a.treeHalo.has(a.key(c)))) haloBad++;
 }
 ok(lenBad === 0, `B: długość 2–8 heksów dla wszystkich dodatkowych krótkich rzek (złe ${lenBad})`);
+// B2: limit długości generatora (przed przycięciem) = 8 — test jednostkowy zabijający mutację limitu (np. 8→14),
+// która nie zmienia długości po przycięciu, a zmienia liczbę rzek.
+ok(M.RIVER_TREE_SHORT_STREAM_MAX_LEN === 8, `B2: stały limit długości cieku = 8 (wartość ${M.RIVER_TREE_SHORT_STREAM_MAX_LEN})`);
 ok(stepBad === 0, `B: sąsiednie kroki co 1 heks (złe kroki ${stepBad})`);
 ok(seaBad === 0, `B: koniec na morzu i start na lądzie masy (złe ${seaBad})`);
 ok(haloBad === 0, `C: brak wejścia na pola drzew głównych (sąsiedztwo dozwolone) (złe ${haloBad})`);
