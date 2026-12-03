@@ -1,0 +1,371 @@
+{
+  "base": "d6752ee5c",
+  "era": null,
+  "praca": 100,
+  "variants": {
+    "V1-baza-1zywy-0kolejka": {
+      "steps": [
+        {
+          "label": "zakup #2 (żywi 1, kolejka 0)",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 0",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 0 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 1000000 ¤ · 0 rekrutów / 36000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nEvocat",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 0,
+            "gold": 1000000
+          },
+          "after": {
+            "queued": 1,
+            "gold": 999824
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        },
+        {
+          "label": "zakup #3 (żywi 1, kolejka 1)",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 1",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 1 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 999824 ¤ · 0 rekrutów / 32000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 1\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nEvocati",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 1,
+            "gold": 999824
+          },
+          "after": {
+            "queued": 2,
+            "gold": 999648
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        },
+        {
+          "label": "zakup #4 (żywi 1, kolejka 2) — oczekiwany limit",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 2",
+            "btnFound": true,
+            "btnDisabled": true,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": false,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 2 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 999648 ¤ · 0 rekrutów / 28000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 2\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nEvocati",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 2,
+            "gold": 999648
+          },
+          "after": {
+            "queued": 2,
+            "gold": 999648
+          },
+          "accepted": false,
+          "goldSpent": 0,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        },
+        {
+          "label": "zakup po zrodzeniu (żywi 3 lub mniej, po turach)",
+          "card": {
+            "summary": "Wódz: 2 / 3 · w kolejce 1",
+            "btnFound": true,
+            "btnDisabled": true,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": false,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 2 — Konnica (48,31)\n★\nWódz 1 — Konnica (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 1 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 999650 ¤ · 0 rekrutów / 28972 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 1\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w kosz",
+              "n": 0
+            },
+            "alive": 2,
+            "queued": 1,
+            "gold": 999650
+          },
+          "after": {
+            "queued": 1,
+            "gold": 999650
+          },
+          "accepted": false,
+          "goldSpent": 0,
+          "toast": "Zakończ ekran bitwy, potem zakończ turę."
+        }
+      ],
+      "errs": [],
+      "meEra": null,
+      "aliveStart": 1,
+      "aliveAfterTurns": 2,
+      "queuedAfterTurns": 1
+    },
+    "V2-zapis-wczytanie": {
+      "steps": [
+        {
+          "label": "zakup przed zapisem (żywi 1, kolejka 0)",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 0",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 0 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 1000000 ¤ · 0 rekrutów / 36000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nEvocat",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 0,
+            "gold": 1000000
+          },
+          "after": {
+            "queued": 1,
+            "gold": 999824
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        },
+        {
+          "label": "zakup po wczytaniu",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 1",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 1 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 999824 ¤ · 0 rekrutów / 32000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 1\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nEvocati",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 1,
+            "gold": 999824
+          },
+          "after": {
+            "queued": 2,
+            "gold": 999648
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "Wczytano: «auto-recruit-general-live-test» (tura 1)Maly · Kontynenty · rzymianie · 4 jednostki / 2 miasta · seed 271828 · PLAYTEST"
+        }
+      ],
+      "errs": [],
+      "meEra": null,
+      "aliveStart": 1,
+      "saved": true,
+      "afterLoad": {
+        "alive": 1,
+        "queued": 1,
+        "meEra": null
+      }
+    },
+    "V3-stolica-oblezona": {
+      "steps": [
+        {
+          "label": "zakup w oblężonej stolicy",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 0",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 0 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 1000000 ¤ · 0 rekrutów / 36000 dostępnych\nKonnica\nMiasto jest oblężone — rekrutacja zablokowana\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\nMiasto jest oblężone — rekrutacja zablokowana\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\nMiasto jest oblężone ",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 0,
+            "gold": 1000000
+          },
+          "after": {
+            "queued": 0,
+            "gold": 1000000
+          },
+          "accepted": false,
+          "goldSpent": 0,
+          "toast": "Miasto jest oblężone — rekrutacja zablokowana"
+        }
+      ],
+      "errs": [],
+      "meEra": null,
+      "aliveStart": 1
+    },
+    "V4-pelny-stos-stolica": {
+      "steps": [
+        {
+          "label": "zakup przy pełnym stosie (30 jednostek)",
+          "card": {
+            "summary": "Wódz: 1 / 3 · w kolejce 0",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 0 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 1000000 ¤ · 0 rekrutów / 36000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nEvocat",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 0,
+            "gold": 1000000
+          },
+          "after": {
+            "queued": 1,
+            "gold": 999824
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        }
+      ],
+      "errs": [],
+      "meEra": null,
+      "aliveStart": 1
+    },
+    "V5-brak-koszar": {
+      "steps": [
+        {
+          "label": "zakup bez Koszar",
+          "card": {
+            "summary": null,
+            "hint": null,
+            "btnFound": false,
+            "hostText": "Dowódca jest rekrutowany w stolicy, gdy dostępna jest jednostka do werbunku."
+          },
+          "clicked": false,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\n★\nWódz 1 — Hastati (50,31)\nrekrutuje\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 0 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 1000000 ¤ · 0 rekrutów / 36000 dostępnych\nBrak dostępnych jednostek wojskowych.",
+              "n": 0
+            },
+            "alive": 1,
+            "queued": 0,
+            "gold": 1000000
+          },
+          "after": {
+            "queued": 0,
+            "gold": 1000000
+          },
+          "accepted": false,
+          "goldSpent": 0,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        }
+      ],
+      "errs": [],
+      "meEra": null,
+      "aliveStart": 1
+    },
+    "V6-po-zabiciu-generala": {
+      "steps": [
+        {
+          "label": "zakup po zabiciu (żywi 0, kolejka 0)",
+          "card": {
+            "summary": "Wódz: 0 / 3 · w kolejce 0",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\nBrak generała — zrekrutuj generała (w stolicy), aby włączyć rekrutację z tego panelu.\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 0 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 1000000 ¤ · 0 rekrutów / 36000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kole",
+              "n": 0
+            },
+            "alive": 0,
+            "queued": 0,
+            "gold": 1000000
+          },
+          "after": {
+            "queued": 1,
+            "gold": 999824
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "Generał rekrutujący zginął — wybierz nowego w panelu Rekrutacja."
+        },
+        {
+          "label": "zakup #2 po zabiciu (żywi 0, kolejka 1)",
+          "card": {
+            "summary": "Wódz: 0 / 3 · w kolejce 1",
+            "btnFound": true,
+            "btnDisabled": false,
+            "btnAria": "Rekrutuj",
+            "rowText": "Wódz\n4k\n176\n100 \n100 \n−20 \n/t\nKonnica · Żelazo\nRekrutuj\nIlość\n−\n+"
+          },
+          "clicked": true,
+          "before": {
+            "panelDump": {
+              "cls": "civ-emp-erp-host",
+              "txt": "Rekrutacja — cała cywilizacja\nRekrutuj wszystkie\nZamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. Pojedyncze „Rekrutuj” nie zeruje licznika. „Rekrutuj wszystkie” zamawia każdy typ z licznikiem > 0 i zeruje przyjęte pozycje.\nGenerał rekrutujący\nBrak generała — zrekrutuj generała (w stolicy), aby włączyć rekrutację z tego panelu.\nNowe jednostki z tego panelu idą do wybranego generała.\nJuż w kolejkach: 1 · Wybrane w koszyku: 0\nKoszyk: 0 ¤ / 999824 ¤ · 0 rekrutów / 32000 dostępnych\nKonnica\n176 ¤ · miasta: 1/1\nw kolejkach: 1\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nTriari\n0 ¤ · miasta: 1/1\nw kolejkach: 0\nwybrane w koszyku: 0\n−\n+\nRekrutuj\nHastati\n144 ¤ · miasta: 1/1\nw kolej",
+              "n": 0
+            },
+            "alive": 0,
+            "queued": 1,
+            "gold": 999824
+          },
+          "after": {
+            "queued": 2,
+            "gold": 999648
+          },
+          "accepted": true,
+          "goldSpent": 176,
+          "toast": "Generał rekrutujący zginął — wybierz nowego w panelu Rekrutacja."
+        }
+      ],
+      "errs": [],
+      "meEra": null,
+      "aliveStart": 1,
+      "killedId": "u0",
+      "aliveAfterKill": 0
+    }
+  },
+  "fatal": "page.evaluate: TypeError: window.__civTest[f] is not a function\n    at eval (eval at evaluate (:303:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:305:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at C (/home/user/The-Game/.claude/worktrees/wf_05bb1443-e2d-1/gra/tools/iron-commander-second-recruit-live-audit.cjs:38:38)\n    at variant (/home/user/The-Game/.claude/worktrees/wf_05bb1443-e2d-1/gra/tools/iron-commander-second-recruit-live-audit.cjs:101:25)\n    at async /home/user/The-Game/.claude/worktrees/wf_05bb1443-e2d-1/gra/tools/iron-commander-second-recruit-live-audit.cjs:114:5",
+  "notMeasured": {
+    "V7-generał-w-kolejce-innego-miasta": "NIE_ZMIERZONO: brak hooka do zamówienia generała poza stolicą (oferta jest tylko w stolicy); kolejka generała w innym mieście nie da się ustawić bez zmian kodu testu.",
+    "poziomy-trudnosci-i-kosztow-jednostek": "NIE_ZMIERZONO: poziom trudności (Trudny) i koszty jednostek (Wysoki x4), rzek 9 i liczby cywilizacji 14 ustawiane są w kreatorze nowej gry; tryb playtest=mapa startuje na domyślnym Normalnym. Nie znaleziono hooka ustawiającego je w biegu."
+  }
+}
