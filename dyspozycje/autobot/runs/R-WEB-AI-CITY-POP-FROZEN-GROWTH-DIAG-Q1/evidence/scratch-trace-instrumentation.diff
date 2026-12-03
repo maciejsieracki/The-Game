@@ -1,0 +1,92 @@
+--- /home/user/The-Game/.claude/worktrees/wf_36c77203-e04-1/gra/src/game/population-growth-v85.ts	2026-12-03 12:34:09.099632856 +0000
++++ /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/growth-audit/gra/src/game/population-growth-v85.ts	2026-12-03 12:36:44.718756695 +0000
+@@ -597,6 +597,7 @@
+       row.nakarmione = fed;
+
+       const before = city.population;
++      const __f0 = city.wzrostUlamkowy;
+       const cityWithHungerBuffer = city as City & { hungerLossUlamkowy?: number };
+       const hunger = applyHungerPenaltyV85(
+         city.population,
+@@ -621,6 +622,7 @@
+       );
+       city.population = growth.nowaLudnosc;
+       city.wzrostUlamkowy = growth.wzrostUlamkowy;
++      ((globalThis as any).__popTrace ??= []).push({ t:"grow", cityId: city.id, owner: city.ownerId, fed, pct: breakdown.total, racja: getCityRationLevel(city), popPrzed: before, popPoHunger: hunger.nowaLudnosc, popPo: growth.nowaLudnosc, fracPrzed: __f0, fracPo: growth.wzrostUlamkowy, wzrost: growth.wzrost, ubytek: growth.ubytek, hungerUb: hunger.ubytek, turyBez: hunger.turyBezDoplaty, debt: hunger.hungerLossUlamkowy, mult: populationMatrix.hungerLossMultiplier, maAkw: maAkwedukt, maSp: maSpichlerzBuilding, maSpII: builtIds.includes("spichlerz_ii"), capDelta: populationMatrix.populationCapDelta, cap: cityPopulationCap(maAkwedukt, maSpichlerzBuilding, econParams, populationMatrix.populationCapDelta, builtIds.includes("spichlerz_ii")), ulam: undefined });
+
+       tick.ludnoscPo = city.population;
+       tick.wzrost = growth.wzrost;
+--- /home/user/The-Game/.claude/worktrees/wf_36c77203-e04-1/gra/src/main.ts	2026-12-03 12:34:09.135632857 +0000
++++ /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/growth-audit/gra/src/main.ts	2026-12-03 12:36:40.243638261 +0000
+@@ -30606,6 +30606,30 @@
+       },
+       hasOwnCityAt: (q: number, r: number): boolean => hasOwnCityAt(cities, q, r, 0),
+     };
++    // AUDYT-WZROSTU (test-only, kopia poza repo): zrzut stanu miast, Nauki i puli Pracy do pomiaru tura po turze.
++    (window as any).__growthAudit = {
++      dump: () => ({
++        trace: ((globalThis as any).__popTrace ?? []).splice(0),
++        cities: cities.map((c: any) => ({
++          id: c.id, ownerId: c.ownerId, name: c.name, q: c.q, r: c.r, pop: c.population,
++          poziomRacji: c.poziomRacji ?? null, poziomRacjiOverride: !!c.poziomRacjiOverride,
++          wzrostUlamkowy: c.wzrostUlamkowy ?? 0, magazyn: c.magazynZywnosci ?? null,
++          foundedTurn: c.foundedTurn ?? null, startCityState: !!c.startCityState,
++          ulepszeniaFocus: c.ulepszeniaFocus ?? null, ulepszeniaPracaPercent: c.ulepszeniaPracaPercent ?? null,
++          rebel: !!c.rebelState, ownerNow: c.ownerId,
++        })),
++        placed: [...placedImprovements.entries()].map(([k, v]: any) => [k, Array.from(v as any)]),
++        nauka: (player as any).nauka ?? null,
++        zbadane: Array.from((player as any).zbadane ?? []),
++        aiPraca: [...aiPracaPoolByOwner.entries()],
++        rationDefaults: [...ownerDefaultPoziomRacji.entries()],
++      }),
++      setOwnerRation: (ownerId: number, level: number) => {
++        ownerDefaultPoziomRacji.set(ownerId, level as any);
++        broadcastPoziomRacjiToOwnerCities(cities, ownerId, level as any);
++        return [...ownerDefaultPoziomRacji.entries()];
++      },
++    };
+     (window as any).__eraTestDebug = {
+       prepareOneTechFromBronze: (): { remaining: string; era1Count: number } => {
+         const era1 = data.tech.filter(t => t.Epoka === 'Kamień');
+@@ -35344,7 +35368,7 @@
+        * z recon D dispatchu), którym tamten hak nie steruje — a jest własnością innego,
+        * zamkniętego tematu i nie wolno zmieniać mu domyślnego świata.
+        */
+-      startNewGame: (opts: { rivals?: string; cityStates?: number; civTypes?: number; seed?: number }): void => {
++      startNewGame: (opts: { rivals?: string; cityStates?: number; civTypes?: number; seed?: number; difficulty?: string; mapSize?: string; civId?: string }): void => {
+         const mqTier = mapQualityTierFromQuery('high');
+         const mqBundle = bundledMapQualityPreset(mqTier);
+         const advanced: NewGameAdvancedOptions = {
+@@ -35361,12 +35385,12 @@
+           cityLimitBase: 10,
+         };
+         void doStartGame({
+-          civId: 'rzymianie',
++          civId: opts.civId ?? 'rzymianie',
+           civName: 'Rzymianie',
+           epoch: 'Epoka Brązu',
+           epochId: 'braz',
+-          difficulty: 'Normalny',
+-          mapSize: 'Maly',
++          difficulty: opts.difficulty ?? 'Normalny',
++          mapSize: opts.mapSize ?? 'Maly',
+           rivals: opts.rivals ?? '6',
+           speed: 'Normalna',
+           worldType: 'Kontynenty',
+@@ -45620,6 +45644,7 @@
+                 if (targetId) {
+                   const target = cities.find(c => c.id === targetId);
+                   if (target && city.population > 1) {
++                    ((globalThis as any).__popTrace ??= []).push({ t: "bunt", turn, from: city.id, to: target.id, fromOwner: city.ownerId, toOwner: target.ownerId });
+                     city.population -= 1;
+                     target.population += 1;
+                     buntFlag = true;
+@@ -45828,6 +45853,7 @@
+                   recMpMults.maxMult, recMpMults.costMult,
+                 );
+               prodFinal = recResult.prod;
++              if (recResult.population !== city.population) ((globalThis as any).__popTrace ??= []).push({ t: "recruit", turn, cityId: city.id, owner: city.ownerId, before: city.population, after: recResult.population, completed: recResult.completed.map((x: any) => x.id) });
+               city.population = recResult.population;
+               city.manpower = recResult.manpower;
+               cityProd.set(cid, prodFinal);
