@@ -319,3 +319,7 @@ Ocena adaptera 24a8d93e i próba Chromium 3dc40ff3 odczytane zdalnie. Test dotar
 - Q2: zintegrowano raport i narzędzia diagnostyczne (FC fce3a620e). Zjawiska nie odtworzono w zmierzonych trybach. Ręczna bitwa bez pomijania pozostała bez końcowego werdyktu. Do zgłoszenia pierwotnego wrócić po uzyskaniu zapisu albo kroków odtworzenia.
 - FALA 952 (1082463436) obejmuje przewijanie karty eliminacji i dostęp do zapisu w oknie przedbitewnym. SHA-256 pliku Gra-ROBOCZA.html zgodny z manifestem. W manifeście pole releaseState nadal wskazuje FALĘ 950 mimo opisu FALI 952. Właściciel wydania powinien sprawdzić metadane.
 - SAVESTATEFIX, Q40 i drugi generał bez nowych dowodów rozstrzygających w tym odczycie. Werona nadal wstrzymana.
+
+## Odczyt FALI 953
+
+Na zdalnym main 4aadd3f019 opublikowano przycisk „Wróć na mapę” po porażce i zaktualizowano komunikat po kliknięciu „Zakończ turę” po zakończeniu gry. Odczytane raporty Final Control 1299ad57e i 9b9de8075 mają werdykt PASS-WITH-NOTES. Manifest przytacza testy Chromium 34/0 dla powrotu i menu oraz 19/0 dla komunikatu i zachowania stanu na trzech rozmiarach okna. SHA-256 pliku Gra-ROBOCZA.html pobranego z GitHuba zgadza się z manifestem: 7a5c5f5d9976742759363d21f2c7d98f17cbfbbeaf2532f7cbb96b698c14e95d. Pole releaseState nadal wskazuje FALĘ 950. Właściciel wydania powinien sprawdzić metadane. Brak zmian na gałęziach wznowienia SAVESTATEFIX, Q40 i drugiego generała.
