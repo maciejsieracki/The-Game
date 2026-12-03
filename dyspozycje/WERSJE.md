@@ -1,3 +1,9 @@
+## ROBOCZA 0733c8b9 -- 2026-12-03 -- FALA 957: Komunikat i stan przycisku przy pełnym stosie stolicy (generał) (testowa)
+
+- Gdy pole stolicy ma pełny stos (500 jednostek), przycisk „Rekrutuj generała” jest wyszarzony z widocznym powodem w tekście (nie tylko podpowiedź); opłacony generał czekający na miejsce w stosie ma stały komunikat pod kartą; zakup przy 1 wolnym miejscu daje jednorazowy toast. Reguły zakupu i narodzin generała bez zmian (decyzja właściciela Q48=A). Powód blokady pokazuje się też przy limicie 3 generałów.
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; iron-commander-stack-wait ALL PASS; generals-limit-invariant ALL PASS; test żywy w Chromium 22/22 (pełny stos, zwolnienie miejsca, stos normalny, limit 3 generałów, 498 bez toastu) — czerwony na bazie 3/12, mutacja czerwona, zrzut obejrzany; po scaleniu z FALAMI 955/956: tsc 0, logic 213/213, testy tematu zielone.
+- Limity: Nie zmierzono: trudność i koszty x4 (nie wpływają na komunikat), część testów generałów (generals-purchase-runtime, ai-general-war-campaign-live: timeout/brak bundla); hook removeAt tylko przy ?civTest=1.
+
 ## ROBOCZA 9692c9a3 -- 2026-12-03 -- FALA 956: Miasta-państwa tego samego typu rosną jak cywilizacja bez premii (testowa)
 
 - Miasta-państwa tego samego typu co cywilizacja gracza zachowują nazwy i wygląd, ale ich wzrost ludności i limit populacji są liczone jak dla cywilizacji bez premii (decyzja właściciela Q52=A); własne miasta gracza i szczęście bez zmian. Wyrównuje tempo miast-państw w grze Egiptem (zmierzone: ziarno 4242, tura 16: 9 do 9, wcześniej 15 do 12).
