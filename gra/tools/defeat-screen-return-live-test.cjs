@@ -9,6 +9,9 @@
  *  R3. Klik „Wróć na mapę” chowa overlay; gameOver zostaje true (reguła przegranej bez zmian).
  *  R4. Po powrocie na mapę endTurn jest zablokowany (tura się nie zmienia).
  *  R5. Po powrocie środek ekranu nie trafia w overlay porażki.
+ *  R4. (patrz wyżej) Po powrocie endTurn zablokowany.
+ *  M1. Po powrocie menu pauzy (HUD „Menu”) się otwiera; „Zapisz grę” aktywne.
+ *  M2. „Zapisz grę” z menu pauzy otwiera dialog zapisu.
  *  C.  Zero pageerror / console.error.
  *
  * Usage (z gra/): node tools/defeat-screen-return-live-test.cjs [scratchDirAbs]
@@ -150,6 +153,22 @@ async function runSize(browser, errors, [vw, vh]) {
     const endAgain = await endTurnAndSettle(page, 8000);
     assert(`${label} R4 endTurn po powrocie na mapę zablokowany (tura bez zmian)`,
       endAgain.turnAfter === endAgain.turnBefore, endAgain);
+    // M1/M2: po powrocie na mapę menu pauzy (HUD „Menu”) się otwiera, „Zapisz grę” jest aktywne
+    // i otwiera dialog zapisu. (Dostęp do menu po porażce to cel tematu; test to zabezpiecza.)
+    await page.locator('[data-act="menu"]').first().click();
+    await wait(400);
+    const menu = await page.evaluate(() => {
+      const box = document.querySelector('.civ-pause-box');
+      const labels = box ? Array.from(box.querySelectorAll('button')).map((b) => (b.textContent || '').trim()) : [];
+      const saveBtn = box ? box.querySelector('[data-act="save"]') : null;
+      return { open: !!box, labels, saveEnabled: !!saveBtn && !saveBtn.disabled };
+    });
+    assert(`${label} M1 menu pauzy otwiera się po „Wróć na mapę” i ma „Zapisz grę” aktywne`,
+      menu.open && menu.saveEnabled && menu.labels.some((l) => l.includes('Zapisz grę')), menu);
+    await page.locator('.civ-pause-box [data-act="save"]').first().click();
+    await wait(400);
+    const saveDialogOpen = (await page.locator('.civ-sl-box').count()) > 0;
+    assert(`${label} M2 „Zapisz grę” z menu pauzy otwiera dialog zapisu`, saveDialogOpen);
     console.log(`      ${label} przyciski=${JSON.stringify(btnTexts)} fit=${JSON.stringify(fit)} po=${JSON.stringify(after)}`);
   } finally {
     await page.close();
