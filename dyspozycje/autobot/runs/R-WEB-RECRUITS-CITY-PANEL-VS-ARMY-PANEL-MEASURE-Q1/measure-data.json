@@ -1,0 +1,425 @@
+{
+  "maxLevel": "difficulty=Trudny, kosztJednostekPace=wysoki(x4), rivers=Dużo, civTypesCount=14, barbarzyńcy/dyplomacja/kultura=trudne (helper start maxLevel=true)",
+  "effectiveSettings": {
+    "difficulty": "hard",
+    "kosztJednostekPace": "wysoki"
+  },
+  "steps": [
+    {
+      "endTurn": 1,
+      "snapshot": {
+        "turn": 3,
+        "general": {
+          "id": "rec_2_city0_1ptncb3",
+          "q": 22,
+          "r": 9,
+          "typeId": "Wojownik"
+        },
+        "units": [
+          {
+            "id": "diffbonus_1_0_1vliyt6",
+            "typeId": "Zwiadowca",
+            "q": 22,
+            "r": 12,
+            "followGeneral": null,
+            "march": null
+          },
+          {
+            "id": "diffbonus_1_0_1i7xezs",
+            "typeId": "Wojownik",
+            "q": 22,
+            "r": 12,
+            "followGeneral": null,
+            "march": null
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-0_txzgd4",
+            "typeId": "Wojownik",
+            "q": 26,
+            "r": 4,
+            "followGeneral": true,
+            "march": {
+              "destQ": 22,
+              "destR": 9,
+              "generalTargetId": "rec_2_city0_1ptncb3"
+            }
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-1_1kwhbmg",
+            "typeId": "Wojownik",
+            "q": 19,
+            "r": 7,
+            "followGeneral": true,
+            "march": {
+              "destQ": 22,
+              "destR": 9,
+              "generalTargetId": "rec_2_city0_1ptncb3"
+            }
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-2_a9jv54",
+            "typeId": "Wojownik",
+            "q": 18,
+            "r": 8,
+            "followGeneral": true,
+            "march": {
+              "destQ": 22,
+              "destR": 9,
+              "generalTargetId": "rec_2_city0_1ptncb3"
+            }
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-3_w1edw4",
+            "typeId": "Wojownik",
+            "q": 27,
+            "r": 8,
+            "followGeneral": false,
+            "march": null
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-4_4xm8o2",
+            "typeId": "Wojownik",
+            "q": 17,
+            "r": 9,
+            "followGeneral": false,
+            "march": null
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-5_1airesa",
+            "typeId": "Wojownik",
+            "q": 17,
+            "r": 10,
+            "followGeneral": false,
+            "march": null
+          }
+        ],
+        "queues": {
+          "city0": 0,
+          "army-panel-eot-city-0": 0,
+          "army-panel-eot-city-1": 0,
+          "army-panel-eot-city-2": 0,
+          "army-panel-eot-city-3": 0,
+          "army-panel-eot-city-4": 0,
+          "army-panel-eot-city-5": 0
+        },
+        "cities": [
+          {
+            "id": "city0",
+            "q": 22,
+            "r": 12
+          },
+          {
+            "id": "army-panel-eot-city-0",
+            "q": 26,
+            "r": 4
+          },
+          {
+            "id": "army-panel-eot-city-1",
+            "q": 19,
+            "r": 7
+          },
+          {
+            "id": "army-panel-eot-city-2",
+            "q": 18,
+            "r": 8
+          },
+          {
+            "id": "army-panel-eot-city-3",
+            "q": 27,
+            "r": 8
+          },
+          {
+            "id": "army-panel-eot-city-4",
+            "q": 17,
+            "r": 9
+          },
+          {
+            "id": "army-panel-eot-city-5",
+            "q": 17,
+            "r": 10
+          }
+        ]
+      }
+    },
+    {
+      "endTurn": 2,
+      "snapshot": {
+        "turn": 4,
+        "general": {
+          "id": "rec_2_city0_1ptncb3",
+          "q": 22,
+          "r": 9,
+          "typeId": "Wojownik"
+        },
+        "units": [
+          {
+            "id": "diffbonus_1_0_1vliyt6",
+            "typeId": "Zwiadowca",
+            "q": 22,
+            "r": 12,
+            "followGeneral": null,
+            "march": null
+          },
+          {
+            "id": "diffbonus_1_0_1i7xezs",
+            "typeId": "Wojownik",
+            "q": 22,
+            "r": 12,
+            "followGeneral": null,
+            "march": null
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-0_txzgd4",
+            "typeId": "Wojownik",
+            "q": 23,
+            "r": 7,
+            "followGeneral": true,
+            "march": {
+              "destQ": 22,
+              "destR": 9,
+              "generalTargetId": "rec_2_city0_1ptncb3"
+            }
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-1_1kwhbmg",
+            "typeId": "Wojownik",
+            "q": 21,
+            "r": 9,
+            "followGeneral": true,
+            "march": {
+              "destQ": 22,
+              "destR": 9,
+              "generalTargetId": "rec_2_city0_1ptncb3"
+            }
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-2_a9jv54",
+            "typeId": "Wojownik",
+            "q": 21,
+            "r": 10,
+            "followGeneral": true,
+            "march": {
+              "destQ": 22,
+              "destR": 9,
+              "generalTargetId": "rec_2_city0_1ptncb3"
+            }
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-3_w1edw4",
+            "typeId": "Wojownik",
+            "q": 27,
+            "r": 8,
+            "followGeneral": false,
+            "march": null
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-4_4xm8o2",
+            "typeId": "Wojownik",
+            "q": 17,
+            "r": 9,
+            "followGeneral": false,
+            "march": null
+          },
+          {
+            "id": "rec_3_army-panel-eot-city-5_1airesa",
+            "typeId": "Wojownik",
+            "q": 17,
+            "r": 10,
+            "followGeneral": false,
+            "march": null
+          }
+        ],
+        "queues": {
+          "city0": 0,
+          "army-panel-eot-city-0": 0,
+          "army-panel-eot-city-1": 0,
+          "army-panel-eot-city-2": 0,
+          "army-panel-eot-city-3": 0,
+          "army-panel-eot-city-4": 0,
+          "army-panel-eot-city-5": 0
+        },
+        "cities": [
+          {
+            "id": "city0",
+            "q": 22,
+            "r": 12
+          },
+          {
+            "id": "army-panel-eot-city-0",
+            "q": 26,
+            "r": 4
+          },
+          {
+            "id": "army-panel-eot-city-1",
+            "q": 19,
+            "r": 7
+          },
+          {
+            "id": "army-panel-eot-city-2",
+            "q": 18,
+            "r": 8
+          },
+          {
+            "id": "army-panel-eot-city-3",
+            "q": 27,
+            "r": 8
+          },
+          {
+            "id": "army-panel-eot-city-4",
+            "q": 17,
+            "r": 9
+          },
+          {
+            "id": "army-panel-eot-city-5",
+            "q": 17,
+            "r": 10
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "generalPurchaseAccepted": true,
+  "generalMoved": {
+    "general": {
+      "id": "rec_2_city0_1ptncb3",
+      "q": 22,
+      "r": 9
+    },
+    "capital": {
+      "q": 22,
+      "r": 12
+    }
+  },
+  "purchases": {
+    "A_army_panel": [
+      {
+        "cityId": "army-panel-eot-city-0",
+        "accepted": true,
+        "queued": 1,
+        "koszt": 20
+      },
+      {
+        "cityId": "army-panel-eot-city-1",
+        "accepted": true,
+        "queued": 1,
+        "koszt": 20
+      },
+      {
+        "cityId": "army-panel-eot-city-2",
+        "accepted": true,
+        "queued": 1,
+        "koszt": 20
+      }
+    ],
+    "B_city_panel": [
+      {
+        "accepted": true,
+        "cost": 20,
+        "queued": 1
+      },
+      {
+        "accepted": true,
+        "cost": 20,
+        "queued": 1
+      },
+      {
+        "accepted": true,
+        "cost": 20,
+        "queued": 1
+      }
+    ],
+    "cityA": [
+      "army-panel-eot-city-0",
+      "army-panel-eot-city-1",
+      "army-panel-eot-city-2"
+    ],
+    "cityB": [
+      "army-panel-eot-city-3",
+      "army-panel-eot-city-4",
+      "army-panel-eot-city-5"
+    ]
+  },
+  "afterPurchase": {
+    "turn": 2,
+    "general": {
+      "id": "rec_2_city0_1ptncb3",
+      "q": 22,
+      "r": 9,
+      "typeId": "Wojownik"
+    },
+    "units": [
+      {
+        "id": "diffbonus_1_0_1vliyt6",
+        "typeId": "Zwiadowca",
+        "q": 22,
+        "r": 12,
+        "followGeneral": null,
+        "march": null
+      },
+      {
+        "id": "diffbonus_1_0_1i7xezs",
+        "typeId": "Wojownik",
+        "q": 22,
+        "r": 12,
+        "followGeneral": null,
+        "march": null
+      }
+    ],
+    "queues": {
+      "city0": 0,
+      "army-panel-eot-city-0": 1,
+      "army-panel-eot-city-1": 1,
+      "army-panel-eot-city-2": 1,
+      "army-panel-eot-city-3": 1,
+      "army-panel-eot-city-4": 1,
+      "army-panel-eot-city-5": 1
+    },
+    "cities": [
+      {
+        "id": "city0",
+        "q": 22,
+        "r": 12
+      },
+      {
+        "id": "army-panel-eot-city-0",
+        "q": 26,
+        "r": 4
+      },
+      {
+        "id": "army-panel-eot-city-1",
+        "q": 19,
+        "r": 7
+      },
+      {
+        "id": "army-panel-eot-city-2",
+        "q": 18,
+        "r": 8
+      },
+      {
+        "id": "army-panel-eot-city-3",
+        "q": 27,
+        "r": 8
+      },
+      {
+        "id": "army-panel-eot-city-4",
+        "q": 17,
+        "r": 9
+      },
+      {
+        "id": "army-panel-eot-city-5",
+        "q": 17,
+        "r": 10
+      }
+    ]
+  },
+  "cityGroup": {
+    "army-panel-eot-city-0": "A",
+    "army-panel-eot-city-1": "A",
+    "army-panel-eot-city-2": "A",
+    "army-panel-eot-city-3": "B",
+    "army-panel-eot-city-4": "B",
+    "army-panel-eot-city-5": "B"
+  },
+  "pageErrors": []
+}

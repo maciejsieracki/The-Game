@@ -1,0 +1,23 @@
+STATUS: FAIL
+DOMAIN: GAME
+TEMAT: R-WEB-RECRUITS-CITY-PANEL-VS-ARMY-PANEL-MEASURE-Q1
+GOAL: zmierzyć prawdziwymi kliknięciami UI zachowanie rekrutów z panelu MIASTA vs ARMII, opisać co widzi gracz, werdykt pod ewentualne pytanie ABC.
+ZMIANY-COMMIT: oceniany kandydat 346daf182 (baza dc4149b70). Allowlista OK: diff = 10-operator-claude.md, measure-data.json, screen-end1/2.png, gra/tools/recruits-panels-measure.cjs, gra/tools/generals-purchase-runtime-recruits.vite.config.ts (pasuje do wzorca generals-purchase-runtime*.ts). Zero zmian w gra/src, gra/data, WERSJE.md. Brak osłabionych testów (żaden istniejący test nie zmieniony).
+TESTY (własne, surowe wyjścia, worktree na 346daf182):
+  - npx tsc --noEmit: exit 0, 0 błędów.
+  - logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0 (wszystkie exit 0).
+  - Ponowne uruchomienie node tools/recruits-panels-measure.cjs: exit 0, errors 0, wynik identyczny z measure-data.json (A: fg=true + march do rec_2_city0_1ptncb3 po obu końcach tury; B: fg=false, march=null, stoją).
+  - Własna mutacja: gra/src/game/production.ts:163 recruitFollowGeneralForOrder -> "return true" (cofnięta, git status czysty). Efekt: kohorta B w measure-data.json dostaje followGeneral=true (6/6 jednostek true) -> dane dowodowe realnie reagują na regułę gry. Uwaga: skrypt pomiarowy nie ma asercji (to pomiar), więc "mutacja" potwierdza tylko czułość danych, nie czerwień testu.
+  - Poziom maksymalny: effectiveSettings = hard + wysoki (x4) potwierdzone odczytem; rzeki Dużo i civTypesCount 14 NIEZWERYFIKOWANE odczytem (Operator sam to przyznaje).
+ZARZUTY:
+ 1. Kryterium binarne niespełnione: dispatch wymaga "prawdziwych kliknięć UI" (krok 1-2) i "zrzutów OBEJRZANYCH". Zakupy wykonano wywołaniami window.__generalRuntime.queueArmyRallyBatch/buyOrdinary (recruits-panels-measure.cjs:62-63; sonda w vite.config), nie kliknięciami w panel armii/karty miasta. Nie dowodzi to, że faktyczne callbacki UI (main.ts:5393 oraz ścieżka panelu miasta ~4863/5133) przekazują origin/rallyGeneralId tak jak sonda je symuluje.
+ 2. Brak danych UI wymaganych w pkt 2 i 3 dispatchu: napisy karty miasta, lista armii, komunikaty, podpowiedzi, możliwość ręcznego dołączenia i JAK (kliknięcie). Raport przyznaje NIE_ZMIERZONO. Zrzut screen-end1.png (obejrzany) pokazuje wyłącznie modal "Odkryłeś nową cywilizację – Rzymianie" zasłaniający wszystko (częściowo widać tylko przycisk "IDŹ DO WODZA" w panelu jednostki); screen-end2.png wg raportu tak samo. Zrzuty więc nie dokumentują niczego z tematu, a kroku zamknięcia modala nie dodano.
+ 3. Werdykt "różnica widoczna dla gracza" nie ma podstawy w pomiarze UI: różnicę udowodniono tylko w danych silnika (followGeneral/plannedMarches). To, co WIDZI gracz (opis w prostych słowach, wymagany w pkt 3) jest wyprowadzone z kodu, nie z gry; zdanie "Gracz nie musi nic robić" i opis ręcznego dołączenia ("general-follow" main.ts ~28920) nie zostały zmierzone.
+ 4. Odstępstwo od dispatchu (scenariusze A i B jednocześnie w jednej partii, w 6 sztucznych miastach "army-panel-eot-city-N" wstrzykniętych przez harness oraz generał przeniesiony teleportem w kodzie, nie w grze) - Operator je zadeklarował, ale to nie jest "zwykła produkcja/zakup w panelu miasta" prawdziwego miasta; miasta A i B leżą w różnych odległościach od generała (np. A: 26,4/19,7/18,8; B: 27,8/17,9/17,10), więc porównanie liczby tur dojścia nie jest równoważne (tylko flaga/marsz jest porównywalna).
+ 5. Niezgodność drobna w raporcie: tabela podaje "w drodze" dla army-eot-city-1/2 po końcu tury 2, a dane (21,9 i 21,10 przy generale 22,9) pokazują jednostki sąsiadujące z generałem; nazewnictwo w raporcie (army-eot-city-N) różni się od ID w danych (army-panel-eot-city-N). Brak współrzędnych miast w raporcie (jest w JSON). Pomijalne, ale zgłaszam.
+ 6. Raport sam deklaruje STATUS: PASS-WITH-NOTES mimo własnych BLOKAD "NIE_ZMIERZONO" na elementach kryterium binarnego; powinien być BLOCK/częściowy. (Etykieta, nie błąd gry.)
+UWAGI-DLA-ORKIESTRATORA: dane silnika są powtarzalne i poprawne (reguła production.ts:162-164 potwierdzona; main.ts:4863 daje 'city' -> false, 5256/5393 'army' -> globalny przełącznik recruitFollowGeneralDefault=true domyślnie, main.ts:2447). Wniosek częściowy do wykorzystania: różnica w silnie jest realna; brakuje wyłącznie warstwy UI. Zalecenie: runda 2 z Playwright klikającym UI (zamknięcie modala, klik w panel Armii/Rekrutacja oraz kartę miasta, odczyt DOM-tekstów) lub formalna zmiana kryterium na "pomiar danych silnika" po decyzji orkiestratora.
+BLOKADY: brak infrastrukturalnych.
+RUNDY: ocena Evaluatora dla rundy 1/5
+NASTĘPNY KROK: obrona Operatora (zarzuty 1-6), potem Final Control.
+DEPLOY-PUSH: NIE WYKONANO
