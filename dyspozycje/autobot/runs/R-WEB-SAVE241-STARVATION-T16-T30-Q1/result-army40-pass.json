@@ -1,0 +1,1456 @@
+{
+  "task": "R-WEB-SAVE241-STARVATION-T16-T30-Q1",
+  "scenario": "T16/T20/T25/T30 menu save at starving state, then load",
+  "start": {
+    "civId": "rzymianie",
+    "civName": "Rzymianie",
+    "epoch": "Epoka Brązu",
+    "epochId": "braz",
+    "difficulty": "Trudny",
+    "mapSize": "Maly",
+    "rivals": "2",
+    "speed": "Normalna",
+    "worldType": "Kontynenty",
+    "typSwiata": "kontynenty",
+    "seed": 4242,
+    "mapQualityLabel": "Niska",
+    "mapQuality": "low",
+    "renderQualityLabel": "Niska",
+    "mapDetailQualityLabel": "Niska",
+    "renderQuality": "low",
+    "mapDetailQuality": "low",
+    "civTypesCount": 14,
+    "cityStatesCount": 0,
+    "worldDensity": {
+      "resources": "medium",
+      "rivers": "high",
+      "desert": "medium",
+      "forest": "medium",
+      "relief": "medium"
+    },
+    "worldDensityLabels": {
+      "resources": "Normalnie",
+      "rivers": "Dużo",
+      "desert": "Normalnie",
+      "forest": "Normalnie",
+      "relief": "Normalnie"
+    },
+    "advanced": {
+      "barbariansLevel": "trudny",
+      "cityLimitBase": 10,
+      "kosztJednostekPace": "wysoki",
+      "kulturaReligiaLevel": "trudny",
+      "kulturaReligiaLevelAI": "trudny",
+      "diplomacyWarLevel": "trudna"
+    },
+    "kosztJednostekPace": "wysoki",
+    "villageRewardsEnabled": true
+  },
+  "army": 40,
+  "steps": [
+    {
+      "step": "starvation setup: granary 0 + army",
+      "unitsBefore": 2,
+      "spawn": {
+        "added": 40,
+        "typeId": "Wojownik",
+        "upkeepEach": 16
+      },
+      "unitsAfterSpawn": 42
+    },
+    {
+      "step": "real engine end turn",
+      "before": 1,
+      "after": {
+        "turn": 2,
+        "cities": 42,
+        "units": 81,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 1,
+        "treasury": 1,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 2,
+      "after": {
+        "turn": 3,
+        "cities": 42,
+        "units": 81,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 2,
+        "treasury": 2,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 3,
+      "after": {
+        "turn": 4,
+        "cities": 42,
+        "units": 88,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 3,
+        "treasury": 3,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 4,
+      "after": {
+        "turn": 5,
+        "cities": 42,
+        "units": 99,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 4,
+        "treasury": 4,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 5,
+      "after": {
+        "turn": 6,
+        "cities": 42,
+        "units": 106,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 5,
+        "treasury": 5,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 6,
+      "after": {
+        "turn": 7,
+        "cities": 42,
+        "units": 116,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 6,
+        "treasury": 6,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 7,
+      "after": {
+        "turn": 8,
+        "cities": 42,
+        "units": 119,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 7,
+        "treasury": 7,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 8,
+      "after": {
+        "turn": 9,
+        "cities": 45,
+        "units": 135,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 8,
+        "treasury": 8,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 9,
+      "after": {
+        "turn": 10,
+        "cities": 49,
+        "units": 144,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 9,
+        "treasury": 9,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 10,
+      "after": {
+        "turn": 11,
+        "cities": 58,
+        "units": 151,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 10,
+        "treasury": 12,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 11,
+      "after": {
+        "turn": 12,
+        "cities": 67,
+        "units": 155,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 11,
+        "treasury": 15,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 12,
+      "after": {
+        "turn": 13,
+        "cities": 70,
+        "units": 167,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 12,
+        "treasury": 18,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "resolve AI offer through player-facing UI",
+      "turn": 13,
+      "diplomacyText": "Dyplomacja: Harappa Rozpatrz →",
+      "offerId": "negot-umowa_handlowa-0-1-t13-1",
+      "offers": [
+        {
+          "id": "negot-umowa_handlowa-0-1-t13-1",
+          "text": "PREZENT OD NICH Dar / prezent OFERUJĄ 1 ¤ jednorazowo wygasa za 5 tur Usuń"
+        }
+      ],
+      "action": "reject-package",
+      "via": "visible Diplomacy Audience reject button"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 13,
+      "after": {
+        "turn": 14,
+        "cities": 74,
+        "units": 180,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 13,
+        "treasury": 21,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 14,
+      "after": {
+        "turn": 15,
+        "cities": 84,
+        "units": 184,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 14,
+        "treasury": 24,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 15,
+      "after": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "production menu save",
+      "label": "Q242 tura 16",
+      "savedAt": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      },
+      "toast": "Gra zapisana: «Q242 tura 16» (tura 16)"
+    },
+    {
+      "step": "resolve AI offer through player-facing UI",
+      "turn": 16,
+      "diplomacyText": "Dyplomacja: Babilonia Rozpatrz →",
+      "offerId": "negot-umowa_handlowa-0-13-t16-2",
+      "offers": [
+        {
+          "id": "negot-umowa_handlowa-0-13-t16-2",
+          "text": "PREZENT OD NICH Dar / prezent OFERUJĄ 1 ¤ jednorazowo wygasa za 5 tur Usuń"
+        }
+      ],
+      "action": "reject-package",
+      "via": "visible Diplomacy Audience reject button"
+    },
+    {
+      "step": "resolve production gate through player UI",
+      "turn": 16,
+      "gate": "WYMAGA DECYZJI Produkcja: Rzym Kolejka pusta — wybierz budynek OTWÓRZ →",
+      "chosenRow": "Pałac Kup Buduj",
+      "via": "city panel Buduj (can-build), real UI"
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 16,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 625. Pomogą: podatek złota: +8 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 16,
+      "after": {
+        "turn": 17,
+        "cities": 94,
+        "units": 208,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1375,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "production menu load",
+      "label": "Q242 tura 16",
+      "listedRows": [
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Trudny\nTura 17 · 3.12.2026, 08:32 · ostatnio grane\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕",
+        "Q242 tura 16\nTura 16 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3250 p.n.e. · tura 16 · Maly · Trudny\nTura 16 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 184 jednostki / 84 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3300 p.n.e. · tura 15 · Maly · Trudny\nTura 15 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 180 jednostek / 74 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3350 p.n.e. · tura 14 · Maly · Trudny\nTura 14 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 167 jednostek / 70 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3400 p.n.e. · tura 13 · Maly · Trudny\nTura 13 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 155 jednostek / 67 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3450 p.n.e. · tura 12 · Maly · Trudny\nTura 12 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 151 jednostek / 58 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3500 p.n.e. · tura 11 · Maly · Trudny\nTura 11 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 144 jednostki / 49 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3550 p.n.e. · tura 10 · Maly · Trudny\nTura 10 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 135 jednostek / 45 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3600 p.n.e. · tura 9 · Maly · Trudny\nTura 9 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 119 jednostek / 42 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3650 p.n.e. · tura 8 · Maly · Trudny\nTura 8 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 116 jednostek / 42 miasta · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      },
+      "actualState": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      },
+      "equal": true,
+      "hunger": [
+        "Skarbiec 27 +4 / −652 Praca 108 +13 / +13 Spichlerz 15 0 / −656 Handel 0 / 0 Nauka 57 +8 / +8 Surowce ⚠ +41 / −463 Epoka brązu 6k (3) 3964 MOC 42 +3 1 0 3 0 0 0 1 0 CIVPEDIA MENU − 100% + ⛶ 2 WYMAGAJĄ"
+      ],
+      "toast": "Wczytano: «Q242 tura 16» (tura 16)\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242"
+    },
+    {
+      "step": "resolve AI offer through player-facing UI",
+      "turn": 16,
+      "diplomacyText": "Dyplomacja: Babilonia Rozpatrz →",
+      "offerId": "negot-umowa_handlowa-0-13-t16-2",
+      "offers": [
+        {
+          "id": "negot-umowa_handlowa-0-13-t16-2",
+          "text": "PREZENT OD NICH Dar / prezent OFERUJĄ 1 ¤ jednorazowo wygasa za 5 tur Usuń"
+        }
+      ],
+      "action": "reject-package",
+      "via": "visible Diplomacy Audience reject button"
+    },
+    {
+      "step": "resolve production gate through player UI",
+      "turn": 16,
+      "gate": "WYMAGA DECYZJI Produkcja: Rzym Kolejka pusta — wybierz budynek OTWÓRZ →",
+      "chosenRow": "Pałac Kup Buduj",
+      "via": "city panel Buduj (can-build), real UI"
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 16,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 625. Pomogą: podatek złota: +8 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 16,
+      "after": {
+        "turn": 17,
+        "cities": 94,
+        "units": 208,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1375,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "real engine end turn",
+      "before": 17,
+      "after": {
+        "turn": 18,
+        "cities": 107,
+        "units": 219,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 723,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 18,
+      "after": {
+        "turn": 19,
+        "cities": 110,
+        "units": 231,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 71,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 19,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 581. Pomogą: podatek złota: +8 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 19,
+      "after": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "production menu save",
+      "label": "Q242 tura 20",
+      "savedAt": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      },
+      "toast": "Gra zapisana: «Q242 tura 20» (tura 20)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 20,
+      "after": {
+        "turn": 21,
+        "cities": 122,
+        "units": 270,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 767,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "production menu load",
+      "label": "Q242 tura 20",
+      "listedRows": [
+        "Autozapis · Rzym · rok 3000 p.n.e. · tura 21 · Maly · Trudny\nTura 21 · 3.12.2026, 08:33 · ostatnio grane\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242\n✕",
+        "Q242 tura 20\nTura 20 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3050 p.n.e. · tura 20 · Maly · Trudny\nTura 20 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 231 jednostek / 110 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3100 p.n.e. · tura 19 · Maly · Trudny\nTura 19 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 219 jednostek / 107 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3150 p.n.e. · tura 18 · Maly · Trudny\nTura 18 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 208 jednostek / 94 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Trudny\nTura 17 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Trudny\nTura 17 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕",
+        "Q242 tura 16\nTura 16 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3250 p.n.e. · tura 16 · Maly · Trudny\nTura 16 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 184 jednostki / 84 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3300 p.n.e. · tura 15 · Maly · Trudny\nTura 15 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 180 jednostek / 74 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3350 p.n.e. · tura 14 · Maly · Trudny\nTura 14 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 167 jednostek / 70 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3400 p.n.e. · tura 13 · Maly · Trudny\nTura 13 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 155 jednostek / 67 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      },
+      "actualState": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      },
+      "equal": true,
+      "hunger": [],
+      "toast": "Wczytano: «Q242 tura 20» (tura 20)\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 20,
+      "after": {
+        "turn": 21,
+        "cities": 122,
+        "units": 270,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 767,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 21,
+      "after": {
+        "turn": 22,
+        "cities": 125,
+        "units": 279,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 114,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 22,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 539. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 22,
+      "after": {
+        "turn": 23,
+        "cities": 127,
+        "units": 300,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1461,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "battle summary dismissed via KONTYNUUJ (real mouse click)",
+      "box": {
+        "x": 720,
+        "y": 833.5,
+        "w": 1440,
+        "h": 53,
+        "tag": "BUTTON"
+      }
+    },
+    {
+      "step": "resolve pre-battle through player UI",
+      "turn": 23,
+      "battleWindow": "Broni się: Atak barbarzyńców · obrona miasta Rzym",
+      "action": "AUTO",
+      "via": "visible battle window AUTO button (real UI)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 23,
+      "after": {
+        "turn": 24,
+        "cities": 139,
+        "units": 305,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 822,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "real engine end turn",
+      "before": 24,
+      "after": {
+        "turn": 25,
+        "cities": 141,
+        "units": 318,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 169,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "battle summary dismissed via KONTYNUUJ (real mouse click)",
+      "box": {
+        "x": 720,
+        "y": 833.5,
+        "w": 1440,
+        "h": 53,
+        "tag": "BUTTON"
+      }
+    },
+    {
+      "step": "resolve pre-battle through player UI",
+      "turn": "pause-menu",
+      "battleWindow": "Broni się: Atak barbarzyńców · obrona miasta Rzym",
+      "action": "AUTO",
+      "via": "visible battle window AUTO button (real UI)"
+    },
+    {
+      "step": "production menu save",
+      "label": "Q242 tura 25",
+      "savedAt": {
+        "turn": 25,
+        "cities": 141,
+        "units": 317,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 183,
+        "humanUnits": 42
+      },
+      "toast": "Gra zapisana: «Q242 tura 25» (tura 25)"
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 25,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 470. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 25,
+      "after": {
+        "turn": 26,
+        "cities": 144,
+        "units": 335,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1530,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "production menu load",
+      "label": "Q242 tura 25",
+      "listedRows": [
+        "Autozapis · Rzym · rok 2750 p.n.e. · tura 26 · Maly · Trudny\nTura 26 · 3.12.2026, 08:34 · ostatnio grane\nMaly · Kontynenty · rzymianie · 317 jednostek / 141 miast · seed 4242\n✕",
+        "Q242 tura 25\nTura 25 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 317 jednostek / 141 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2800 p.n.e. · tura 25 · Maly · Trudny\nTura 25 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 305 jednostek / 139 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2850 p.n.e. · tura 24 · Maly · Trudny\nTura 24 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 299 jednostek / 127 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2900 p.n.e. · tura 23 · Maly · Trudny\nTura 23 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 279 jednostek / 125 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2950 p.n.e. · tura 22 · Maly · Trudny\nTura 22 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 270 jednostek / 122 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3000 p.n.e. · tura 21 · Maly · Trudny\nTura 21 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3000 p.n.e. · tura 21 · Maly · Trudny\nTura 21 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242\n✕",
+        "Q242 tura 20\nTura 20 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3050 p.n.e. · tura 20 · Maly · Trudny\nTura 20 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 231 jednostek / 110 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3100 p.n.e. · tura 19 · Maly · Trudny\nTura 19 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 219 jednostek / 107 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3150 p.n.e. · tura 18 · Maly · Trudny\nTura 18 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 208 jednostek / 94 miasta · seed 4242\n✕",
+        "Q242 tura 16\nTura 16 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 25,
+        "cities": 141,
+        "units": 317,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 183,
+        "humanUnits": 42
+      },
+      "actualState": {
+        "turn": 25,
+        "cities": 141,
+        "units": 317,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 183,
+        "humanUnits": 42
+      },
+      "equal": true,
+      "hunger": [],
+      "toast": "Wczytano: «Q242 tura 25» (tura 25)\nMaly · Kontynenty · rzymianie · 317 jednostek / 141 miast · seed 4242"
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 25,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 470. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 25,
+      "after": {
+        "turn": 26,
+        "cities": 144,
+        "units": 335,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1530,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "real engine end turn",
+      "before": 26,
+      "after": {
+        "turn": 27,
+        "cities": 152,
+        "units": 348,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 873,
+        "humanUnits": 42
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "battle summary dismissed via KONTYNUUJ (real mouse click)",
+      "box": {
+        "x": 720,
+        "y": 833.5,
+        "w": 1440,
+        "h": 53,
+        "tag": "BUTTON"
+      }
+    },
+    {
+      "step": "resolve pre-battle through player UI",
+      "turn": 27,
+      "battleWindow": "Broni się: Atak barbarzyńców · obrona miasta Rzym",
+      "action": "AUTO",
+      "via": "visible battle window AUTO button (real UI)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 27,
+      "after": {
+        "turn": 28,
+        "cities": 155,
+        "units": 337,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 248,
+        "humanUnits": 27
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "GOLD-ONLY gate cleared by hook grantPlayerGold (boundary: not food)",
+      "turn": 28,
+      "granted": 2000,
+      "gate": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 169. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +416 złota/turę. Nawet maksymalny podatek nie wystar"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 28,
+      "after": {
+        "turn": 29,
+        "cities": 155,
+        "units": 328,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1831,
+        "humanUnits": 3
+      },
+      "nnsGateBlockedBefore": true
+    },
+    {
+      "step": "real engine end turn",
+      "before": 29,
+      "after": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "production menu save",
+      "label": "Q242 tura 30",
+      "savedAt": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      },
+      "toast": "Gra zapisana: «Q242 tura 30» (tura 30)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 30,
+      "after": {
+        "turn": 31,
+        "cities": 160,
+        "units": 339,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1765,
+        "humanUnits": 3
+      },
+      "nnsGateBlockedBefore": false
+    },
+    {
+      "step": "production menu load",
+      "label": "Q242 tura 30",
+      "listedRows": [
+        "Autozapis · Rzym · rok 2500 p.n.e. · tura 31 · Maly · Trudny\nTura 31 · 3.12.2026, 08:35 · ostatnio grane\nMaly · Kontynenty · rzymianie · 336 jednostek / 160 miast · seed 4242\n✕",
+        "Q242 tura 30\nTura 30 · 3.12.2026, 08:35\nMaly · Kontynenty · rzymianie · 336 jednostek / 160 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2550 p.n.e. · tura 30 · Maly · Trudny\nTura 30 · 3.12.2026, 08:35\nMaly · Kontynenty · rzymianie · 328 jednostek / 155 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2600 p.n.e. · tura 29 · Maly · Trudny\nTura 29 · 3.12.2026, 08:35\nMaly · Kontynenty · rzymianie · 337 jednostek / 155 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2650 p.n.e. · tura 28 · Maly · Trudny\nTura 28 · 3.12.2026, 08:35\nMaly · Kontynenty · rzymianie · 346 jednostek / 152 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2700 p.n.e. · tura 27 · Maly · Trudny\nTura 27 · 3.12.2026, 08:35\nMaly · Kontynenty · rzymianie · 335 jednostek / 144 miasta · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2750 p.n.e. · tura 26 · Maly · Trudny\nTura 26 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 317 jednostek / 141 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2750 p.n.e. · tura 26 · Maly · Trudny\nTura 26 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 317 jednostek / 141 miast · seed 4242\n✕",
+        "Q242 tura 25\nTura 25 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 317 jednostek / 141 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2800 p.n.e. · tura 25 · Maly · Trudny\nTura 25 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 305 jednostek / 139 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2850 p.n.e. · tura 24 · Maly · Trudny\nTura 24 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 299 jednostek / 127 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2900 p.n.e. · tura 23 · Maly · Trudny\nTura 23 · 3.12.2026, 08:34\nMaly · Kontynenty · rzymianie · 279 jednostek / 125 miast · seed 4242\n✕",
+        "Q242 tura 20\nTura 20 · 3.12.2026, 08:33\nMaly · Kontynenty · rzymianie · 263 jednostki / 112 miast · seed 4242\n✕",
+        "Q242 tura 16\nTura 16 · 3.12.2026, 08:32\nMaly · Kontynenty · rzymianie · 188 jednostek / 91 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      },
+      "actualState": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      },
+      "equal": true,
+      "hunger": [],
+      "toast": "Wczytano: «Q242 tura 30» (tura 30)\nMaly · Kontynenty · rzymianie · 336 jednostek / 160 miast · seed 4242"
+    }
+  ],
+  "checkpoints": [
+    {
+      "target": 16,
+      "label": "Q242 tura 16",
+      "before": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      },
+      "hunger": [],
+      "savedAt": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      },
+      "loadedEqual": true,
+      "loadedState": {
+        "turn": 16,
+        "cities": 91,
+        "units": 188,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 15,
+        "treasury": 27,
+        "humanUnits": 42
+      }
+    },
+    {
+      "target": 20,
+      "label": "Q242 tura 20",
+      "before": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      },
+      "hunger": [],
+      "savedAt": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      },
+      "loadedEqual": true,
+      "loadedState": {
+        "turn": 20,
+        "cities": 112,
+        "units": 263,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1419,
+        "humanUnits": 42
+      }
+    },
+    {
+      "target": 25,
+      "label": "Q242 tura 25",
+      "before": {
+        "turn": 25,
+        "cities": 141,
+        "units": 318,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 169,
+        "humanUnits": 42
+      },
+      "hunger": [],
+      "savedAt": {
+        "turn": 25,
+        "cities": 141,
+        "units": 317,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 183,
+        "humanUnits": 42
+      },
+      "loadedEqual": true,
+      "loadedState": {
+        "turn": 25,
+        "cities": 141,
+        "units": 317,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 183,
+        "humanUnits": 42
+      }
+    },
+    {
+      "target": 30,
+      "label": "Q242 tura 30",
+      "before": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      },
+      "hunger": [],
+      "savedAt": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      },
+      "loadedEqual": true,
+      "loadedState": {
+        "turn": 30,
+        "cities": 160,
+        "units": 336,
+        "playerCities": 1,
+        "awaitingFirstCity": false,
+        "granary": 0,
+        "treasury": 1798,
+        "humanUnits": 3
+      }
+    }
+  ],
+  "pageErrors": [],
+  "unexpected404": [],
+  "hungerTexts": [
+    {
+      "turn": 2,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 3,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 4,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 5,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 6,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 7,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 8,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 9,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 10,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 11,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 12,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 13,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 14,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 15,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 16,
+      "hunger": [],
+      "toast": "Miasto Rzym założone!"
+    },
+    {
+      "turn": 17,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 17,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 18,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 19,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 20,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 21,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 21,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 22,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 23,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 24,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 25,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 26,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 26,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 27,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 28,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 29,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 30,
+      "hunger": [
+        "Zapewniali sobie żywność dzięki nawadnianiu pól, a pismo klinowe służyło do prowadzenia rachunków, umów i zapisów literackich."
+      ],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    {
+      "turn": 31,
+      "hunger": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    }
+  ],
+  "endTurnWarnings": [
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: preBattleOpen {pending: false}",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)"
+  ],
+  "release": {
+    "html": "/tmp/save241-op/index.html",
+    "sha256": "d90d4d1ad99be636a8db2bffd8e341d3741d3e61f9a03aaf6a644a7eb5e480f3"
+  },
+  "settingsSeen": {
+    "diplomacyWarLevel": "trudna",
+    "kulturaReligiaLevel": "trudny",
+    "kulturaReligiaLevelAI": "trudny",
+    "wzrostSurowcowZEpoka": false,
+    "kosztJednostekPace": "wysoki",
+    "difficulty": "hard"
+  },
+  "gateAtBlock": {
+    "turn": 28,
+    "can": false,
+    "nnsGateBlocked": true,
+    "diplomacyCards": [],
+    "gateInfo": {
+      "gate": {
+        "blokada": true,
+        "komunikat": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 169. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +416 złota/turę. Nawet maksymalny podatek nie wystarczy — zmniejsz wydatki (rozwiąż jednostki).",
+        "dzwignie": [
+          {
+            "id": "podatek-skarbiec",
+            "stock": "skarbiec",
+            "zysk": 7,
+            "opis": "podatek złota: +7 złota/turę"
+          },
+          {
+            "id": "rozwiaz-skarbiec",
+            "stock": "skarbiec",
+            "zysk": 416,
+            "opis": "rozwiązanie jednostek (złoto): +416 złota/turę"
+          }
+        ],
+        "zasob": "skarbiec",
+        "prognoza": -169,
+        "propozycjaPodatku": null,
+        "automatPoprawil": false,
+        "niewystarczajace": true
+      },
+      "canEnd": false,
+      "turn": 28,
+      "forecast": {
+        "turn": 28,
+        "skarbiecObecny": 248,
+        "skarbiecPo": -169,
+        "spichlerzObecny": 0,
+        "spichlerzPo": -400
+      },
+      "treasury": 248,
+      "granary": 0,
+      "podatekPunkty": 60,
+      "podatekZysk": 7,
+      "racjeZysk": 0,
+      "autoSpichlerzDelta": null,
+      "taxSteps": [
+        {
+          "pkt": 10,
+          "delta": 1
+        },
+        {
+          "pkt": 20,
+          "delta": 3
+        },
+        {
+          "pkt": 30,
+          "delta": 4
+        },
+        {
+          "pkt": 40,
+          "delta": 5
+        },
+        {
+          "pkt": 50,
+          "delta": 6
+        },
+        {
+          "pkt": 60,
+          "delta": 7
+        }
+      ]
+    },
+    "ui": {
+      "endTurnTitle": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 169. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +416 złota/turę. Nawet maksymalny podatek nie wystarczy — zmniejsz wydatki (rozwiąż jednostki).",
+      "endTurnText": "ZAKOŃCZ TURĘ",
+      "wykonaj": [
+        "WYKONAJ disabled=true"
+      ],
+      "blocking": [],
+      "toast": "Brak żywności: wojsko słabnie w walce, od 3. tury z rzędu jednostki tracą zdrowie."
+    },
+    "battle": {
+      "preBattleOpen": false,
+      "pendingAuto": false,
+      "sceneOpen": false,
+      "summaryOpen": false,
+      "resolving": false
+    },
+    "visibleButtons": [
+      "Skarbiec 248 +3 / −417",
+      "Praca 204 +15 / +15",
+      "Spichlerz 0 +16 / −400",
+      "Handel 0 / 0",
+      "Nauka 146 +7 / +7",
+      "Surowce ⚠ +51 / −449",
+      "27 0",
+      "1 0",
+      "3 0",
+      "10 +5",
+      "1 0",
+      "CIVPEDIA",
+      "MENU",
+      "−",
+      "+",
+      "⛶",
+      "Dyplomacja 0",
+      "Ważne 0",
+      "Inne 0",
+      "WYKONAJ",
+      "ZAKOŃCZ TURĘ"
+    ]
+  },
+  "outcome": "PASS",
+  "finishedAt": "2026-12-03T08:36:10.513Z"
+}
