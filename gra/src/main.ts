@@ -14506,13 +14506,18 @@ async function boot(): Promise<void> {
      * `triggerRebelProtectionWarConsequence` (patrz niżej). */
     function ownerDeclareWarOn(attackerId: number, defenderId: number, force = false, cause?: WarCause): void {
       if (attackerId === defenderId) return;
+      // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: AI jako deklarujący podlega limitowi wojen naturalnych.
+      // R-WEB-WAR-LIMIT-REBEL-PROTECTION-RESPECT-LIMIT-Q1 (Q50=B): limit obowiązuje TAKŻE przy force=true
+      // (wojna wymuszona z ochrony rebeliantów) — bez tego zdobywca AI przekraczał limit o 1 wojnę.
+      // Przejęcie miasta nie zależy od tej bramki (wołający ignoruje wynik), więc przejęcie zostaje.
+      // Bramka stoi PRZED czyszczeniem peaceUntilTurn: gdy limit blokuje wojnę, nie ma wojny i karencja
+      // pokoju tej pary zostaje nietknięta (skutek uboczny z przeglądu Evaluatora).
+      if (!isMe(attackerId) && !warLimitAllowsDeclaration(attackerId, defenderId, 'naturalna')) return;
       if (force) {
         setDiploPairMeta(attackerId, defenderId, { ...getDiploPairMeta(attackerId, defenderId), peaceUntilTurn: undefined });
       } else if (isPeaceLockedBetween(attackerId, defenderId)) {
         return;
       }
-      // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: AI jako deklarujący (bez wymuszenia) podlega limitowi wojen naturalnych.
-      if (!force && !isMe(attackerId) && !warLimitAllowsDeclaration(attackerId, defenderId, 'naturalna')) return;
       // R-WEB-TRUCE-Q1 r3 (N1): złamanie rozejmu — czytane PRZED chargeWarDeclarationCredibility (która go zrywa).
       const truceBreachNow = chargeWarDeclarationCredibility(attackerId, defenderId);
       breakTreatiesOnWar(attackerId, defenderId, isMe(attackerId));
