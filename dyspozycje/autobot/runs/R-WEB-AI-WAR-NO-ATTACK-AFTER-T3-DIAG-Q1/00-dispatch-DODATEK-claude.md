@@ -1,2 +1,4 @@
 # DODATEK — R-WEB-AI-WAR-NO-ATTACK-AFTER-T3-DIAG-Q1 (Claude, 2026-12-03)
 BAZA: origin/main dc4149b7037d5f6e1d639f82aeb4b228c5def46c (po FALACH 955–958). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach (Q55, Q56 itp.) w kontekście nie zmieniają zadania. Harness: gra/tools/save-block-live-verify-q2.cjs w refs/keep/SAVEVERIFY-r2-fc (f3c51dd92); helper maksimum ustawień: gra/tools/generals-max-level.cjs w refs/keep/GENTESTDEBT-fc (69ab52d2b). Wcześniejsza diagnoza garnizonu AI: runs/R-WEB-AI-GENERAL-CAMPAIGN-T6-FIELD-UNITS-DIAG-Q1 (garnizon miasta nie idzie do armii).
+
+NOTA (restart kontenera 2026-12-04 ~00:00 UTC): poprzedni przebieg rundy 1 przerwany bez wyniku. Odzyskane niezacommitowane narzędzia: runs/R-WEB-AI-WAR-NO-ATTACK-AFTER-T3-DIAG-Q1/salvage-r1-lost/{ai-war-noattack-diag-live.cjs,ai-war-noattack-patch-bundle.cjs} (gałąź dispatchów) — punkt wyjścia, nie dowód. Runda 1/5 uruchamiana PONOWNIE; COMMITUJ po każdej grupie wyników.
