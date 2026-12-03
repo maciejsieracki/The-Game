@@ -1,0 +1,72 @@
+{
+ "schema": "fortring-perf-run-v1",
+ "variant": "on",
+ "seed": 4242,
+ "turnsRequested": 60,
+ "turnsDone": 59,
+ "maxSettings": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": false,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny"
+ },
+ "difficulty": "Trudny",
+ "civTypesCount": 14,
+ "ringOff": false,
+ "msMedian": 713.9,
+ "msP95": 976.2,
+ "msMax": 1024,
+ "msTotal": 41232.80000000001,
+ "fortsFirst": 1,
+ "fortsLast": 1,
+ "fortsMax": 1,
+ "hashes": [
+  {
+   "turn": 30,
+   "sha256": "eb09ed8efaff91ea4ec2caf14ec7f8932bfe7ccc72af895f379cf28137c9b3a5"
+  },
+  {
+   "turn": 60,
+   "sha256": "0c1db32d4b3dae2bb2828d431e8270383e9d674a51d628441f591bd6c48db9e0"
+  }
+ ],
+ "roundTrip": [
+  {
+   "kind": "roundtrip",
+   "turn": 30,
+   "saved": true,
+   "shaBefore": "eb09ed8efaff91ea4ec2caf14ec7f8932bfe7ccc72af895f379cf28137c9b3a5",
+   "shaAfter": "0d79a5c15bf5101708a6ec394bbd6bf40e297038a5f2ae4ddc73fb09d1289153",
+   "identical": false,
+   "fortsBefore": 1,
+   "fortsAfter": 1
+  },
+  {
+   "kind": "roundtrip",
+   "turn": 60,
+   "saved": true,
+   "shaBefore": "0c1db32d4b3dae2bb2828d431e8270383e9d674a51d628441f591bd6c48db9e0",
+   "shaAfter": "0c1db32d4b3dae2bb2828d431e8270383e9d674a51d628441f591bd6c48db9e0",
+   "identical": true,
+   "fortsBefore": 1,
+   "fortsAfter": 1
+  }
+ ],
+ "counters": {
+  "gateBypass": 1,
+  "battlesAuto": 0,
+  "offersRejected": 0,
+  "forcedPeaceAccepted": 0
+ },
+ "resumedChunks": 0,
+ "pageErrors": []
+}

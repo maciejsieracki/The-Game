@@ -1,0 +1,81 @@
+{
+ "schema": "fortring-perf-run-v1",
+ "variant": "on",
+ "seed": 4242,
+ "turnsRequested": 60,
+ "turnsDone": 59,
+ "maxSettings": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": false,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny"
+ },
+ "difficulty": "Trudny",
+ "civTypesCount": 14,
+ "ringOff": false,
+ "msMedian": 1559,
+ "msP95": 2571,
+ "msMax": 2651.1,
+ "msTotal": 75862.49999999999,
+ "fortsFirst": 1,
+ "fortsLast": 1,
+ "fortsMax": 1,
+ "hashes": [
+  {
+   "turn": 30,
+   "sha256": "17cf22a7f5f655839037df8684e7b2d15cb4815bb77dc68776913f49b2a440a0"
+  },
+  {
+   "turn": 60,
+   "sha256": "2d5c24c15a88b68a7d32ce1cd44ed0ac0b6b38c5b11c6e8f70e5a5740c90e459"
+  }
+ ],
+ "roundTrip": [
+  {
+   "kind": "roundtrip",
+   "turn": 30,
+   "saved": true,
+   "shaBefore": "17cf22a7f5f655839037df8684e7b2d15cb4815bb77dc68776913f49b2a440a0",
+   "shaAfter": "b0f7a8df221b21ccb9183cd23fabd60a149f77711fd0462a34b0318c7e8b6716",
+   "identical": false,
+   "fortsBefore": 1,
+   "fortsAfter": 1,
+   "diff": [
+    {
+     "key": "cities",
+     "firstDiffAt": 778,
+     "beforeCtx": "\"manpower\":2000,\"kultura\":0,\"religionPressurePct\":{},\"revoltGraceRemaining\":null}]",
+     "afterCtx": "\"manpower\":2000,\"kultura\":0,\"religionPressurePct\":{},\"revoltGraceRemaining\":null,\"podzialPracy\":{\"procentBudynki\":50}}]"
+    }
+   ]
+  },
+  {
+   "kind": "roundtrip",
+   "turn": 60,
+   "saved": true,
+   "shaBefore": "2d5c24c15a88b68a7d32ce1cd44ed0ac0b6b38c5b11c6e8f70e5a5740c90e459",
+   "shaAfter": "2d5c24c15a88b68a7d32ce1cd44ed0ac0b6b38c5b11c6e8f70e5a5740c90e459",
+   "identical": true,
+   "fortsBefore": 1,
+   "fortsAfter": 1,
+   "diff": []
+  }
+ ],
+ "counters": {
+  "gateBypass": 1,
+  "battlesAuto": 0,
+  "offersRejected": 0,
+  "forcedPeaceAccepted": 0
+ },
+ "resumedChunks": 0,
+ "pageErrors": []
+}
