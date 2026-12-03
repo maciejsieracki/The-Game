@@ -1,0 +1,252 @@
+
+######## seed 4242
+== wariant gracza egipt: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=21 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.188
+T3: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.375
+T4: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.563
+T5: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.750
+T6: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.938
+T7: city0 pop=2 racja=1.5 wzr=15 nakarm=true ulamek=0.125
+T8: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.395
+T9: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.665
+T10: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.935
+T11: city0 pop=3 racja=1.5 wzr=12 nakarm=true ulamek=0.205
+T12: city0 pop=3 racja=1.5 wzr=12 nakarm=true ulamek=0.565
+T13: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.770
+T14: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.975
+T15: city0 pop=4 racja=1.5 wzr=9 nakarm=true ulamek=0.179
+T16: city0 pop=4 racja=1.5 wzr=7.5 nakarm=true ulamek=0.374
+T17: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.491
+T18: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.608
+T19: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.725
+T20: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.842
+T21: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.959
+T22: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.076
+T23: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.174
+T24: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.271
+T25: city0 pop=5 racja=1 wzr=0 nakarm=true ulamek=0.271
+T26: city0 pop=5 racja=1 wzr=0 nakarm=true ulamek=0.271
+T27: city0 pop=5 racja=1 wzr=0 nakarm=true ulamek=0.271
+T28: city0 pop=5 racja=1 wzr=0 nakarm=true ulamek=0.271
+T29: city0 pop=5 racja=1 wzr=0 nakarm=true ulamek=0.271
+T30: city0 pop=5 racja=1 wzr=0 nakarm=true ulamek=0.271
+== wariant gracza grecy: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=19.5 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.172
+T3: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.345
+T4: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.517
+T5: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.690
+T6: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.862
+T7: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.035
+T8: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.275
+T9: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.515
+T10: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.755
+T11: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.995
+T12: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.235
+T13: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.410
+T14: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.586
+T15: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.761
+T16: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.937
+T17: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.054
+T18: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.132
+T19: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.210
+T20: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.288
+T21: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.366
+T22: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.444
+T23: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.522
+T24: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.600
+T25: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.678
+T26: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.756
+T27: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.795
+T28: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.834
+T29: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.873
+T30: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.912
+-- (B,C) miasta-panstwa wg ownerId 9,10,11, pop/kultura tura po turze
+egipt T1: own9(Teby) pop=1 kult=NaN | own10(Heliopolis) pop=1 kult=NaN | own11(Abydos) pop=1 kult=NaN | suma pop=3
+egipt T2: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T3: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T4: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T5: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T6: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=6
+egipt T7: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=6
+egipt T8: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=6
+egipt T9: own9(Teby) pop=3 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=7
+egipt T10: own9(Teby) pop=3 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=3 kult=0 | suma pop=8
+egipt T11: own9(Teby) pop=3 kult=5 | own10(Heliopolis) pop=3 kult=4 | own11(Abydos) pop=3 kult=5 | suma pop=9
+egipt T12: own9(Teby) pop=4 kult=10 | own10(Heliopolis) pop=3 kult=9 | own11(Abydos) pop=4 kult=10 | suma pop=11
+egipt T13: own9(Teby) pop=4 kult=15 | own10(Heliopolis) pop=4 kult=14 | own11(Abydos) pop=4 kult=15 | suma pop=12
+egipt T14: own9(Teby) pop=5 kult=20 | own10(Heliopolis) pop=4 kult=19 | own11(Abydos) pop=5 kult=20 | suma pop=14
+egipt T15: own9(Teby) pop=5 kult=25 | own10(Heliopolis) pop=5 kult=24 | own11(Abydos) pop=5 kult=25 | suma pop=15
+egipt T16: own9(Teby) pop=5 kult=30 | own10(Heliopolis) pop=5 kult=29 | own11(Abydos) pop=6 kult=30 | suma pop=16
+egipt T17: own9(Teby) pop=6 kult=35 | own10(Heliopolis) pop=6 kult=34 | own11(Abydos) pop=6 kult=35 | suma pop=18
+egipt T18: own9(Teby) pop=6 kult=40 | own10(Heliopolis) pop=6 kult=39 | own11(Abydos) pop=6 kult=40 | suma pop=18
+egipt T19: own9(Teby) pop=6 kult=45 | own10(Heliopolis) pop=6 kult=44 | own11(Abydos) pop=6 kult=45 | suma pop=18
+egipt T20: own9(Teby) pop=6 kult=49 | own10(Heliopolis) pop=6 kult=49 | own11(Abydos) pop=6 kult=50 | suma pop=18
+egipt T21: own9(Teby) pop=6 kult=54 | own10(Heliopolis) pop=6 kult=54 | own11(Abydos) pop=6 kult=55 | suma pop=18
+egipt T22: own9(Teby) pop=6 kult=58 | own10(Heliopolis) pop=6 kult=59 | own11(Abydos) pop=6 kult=60 | suma pop=18
+egipt T23: own9(Teby) pop=6 kult=63 | own10(Heliopolis) pop=6 kult=64 | own11(Abydos) pop=6 kult=65 | suma pop=18
+egipt T24: own9(Teby) pop=6 kult=67 | own10(Heliopolis) pop=6 kult=69 | own11(Abydos) pop=6 kult=70 | suma pop=18
+egipt T25: own9(Teby) pop=6 kult=71 | own10(Heliopolis) pop=6 kult=74 | own11(Abydos) pop=7 kult=75 | suma pop=19
+egipt T26: own9(Teby) pop=6 kult=76 | own10(Heliopolis) pop=6 kult=79 | own11(Abydos) pop=9 kult=80 | suma pop=21
+egipt T27: own9(Teby) pop=6 kult=80 | own10(Heliopolis) pop=6 kult=84 | own11(Abydos) pop=10 kult=87 | suma pop=22
+egipt T28: own9(Teby) pop=6 kult=85 | own10(Heliopolis) pop=6 kult=89 | own11(Abydos) pop=10 kult=96 | suma pop=22
+egipt T29: own9(Teby) pop=6 kult=89 | own10(Heliopolis) pop=6 kult=94 | own11(Abydos) pop=10 kult=105 | suma pop=22
+egipt T30: own9(Teby) pop=6 kult=93 | own10(Heliopolis) pop=6 kult=99 | own11(Abydos) pop=10 kult=114 | suma pop=22
+grecy T1: own9(Sparta) pop=1 kult=NaN | own10(Korynt) pop=1 kult=NaN | own11(Teby) pop=1 kult=NaN | suma pop=3
+grecy T2: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T3: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T4: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T5: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T6: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T7: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=6
+grecy T8: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=6
+grecy T9: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=6
+grecy T10: own9(Sparta) pop=3 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=7
+grecy T11: own9(Sparta) pop=3 kult=0 | own10(Korynt) pop=3 kult=0 | own11(Teby) pop=3 kult=5 | suma pop=9
+grecy T12: own9(Sparta) pop=3 kult=5 | own10(Korynt) pop=3 kult=4 | own11(Teby) pop=3 kult=10 | suma pop=9
+grecy T13: own9(Sparta) pop=4 kult=10 | own10(Korynt) pop=3 kult=9 | own11(Teby) pop=3 kult=15 | suma pop=10
+grecy T14: own9(Sparta) pop=4 kult=15 | own10(Korynt) pop=4 kult=14 | own11(Teby) pop=4 kult=20 | suma pop=12
+grecy T15: own9(Sparta) pop=5 kult=20 | own10(Korynt) pop=4 kult=19 | own11(Teby) pop=5 kult=25 | suma pop=14
+grecy T16: own9(Sparta) pop=5 kult=25 | own10(Korynt) pop=4 kult=24 | own11(Teby) pop=5 kult=30 | suma pop=14
+grecy T17: own9(Sparta) pop=5 kult=30 | own10(Korynt) pop=5 kult=29 | own11(Teby) pop=5 kult=35 | suma pop=15
+grecy T18: own9(Sparta) pop=5 kult=35 | own10(Korynt) pop=5 kult=34 | own11(Teby) pop=5 kult=40 | suma pop=15
+grecy T19: own9(Sparta) pop=5 kult=40 | own10(Korynt) pop=5 kult=39 | own11(Teby) pop=5 kult=45 | suma pop=15
+grecy T20: own9(Sparta) pop=5 kult=45 | own10(Korynt) pop=5 kult=44 | own11(Teby) pop=5 kult=50 | suma pop=15
+grecy T21: own9(Sparta) pop=5 kult=50 | own10(Korynt) pop=5 kult=49 | own11(Teby) pop=5 kult=55 | suma pop=15
+grecy T22: own9(Sparta) pop=5 kult=55 | own10(Korynt) pop=5 kult=54 | own11(Teby) pop=5 kult=60 | suma pop=15
+grecy T23: own9(Sparta) pop=5 kult=60 | own10(Korynt) pop=5 kult=59 | own11(Teby) pop=5 kult=65 | suma pop=15
+grecy T24: own9(Sparta) pop=5 kult=65 | own10(Korynt) pop=5 kult=64 | own11(Teby) pop=5 kult=70 | suma pop=15
+grecy T25: own9(Sparta) pop=5 kult=70 | own10(Korynt) pop=5 kult=69 | own11(Teby) pop=5 kult=75 | suma pop=15
+grecy T26: own9(Sparta) pop=5 kult=75 | own10(Korynt) pop=5 kult=74 | own11(Teby) pop=5 kult=80 | suma pop=15
+grecy T27: own9(Sparta) pop=5 kult=80 | own10(Korynt) pop=5 kult=79 | own11(Teby) pop=5 kult=85 | suma pop=15
+grecy T28: own9(Sparta) pop=5 kult=85 | own10(Korynt) pop=5 kult=84 | own11(Teby) pop=5 kult=90 | suma pop=15
+grecy T29: own9(Sparta) pop=5 kult=90 | own10(Korynt) pop=5 kult=89 | own11(Teby) pop=6 kult=95 | suma pop=16
+grecy T30: own9(Sparta) pop=5 kult=95 | own10(Korynt) pop=5 kult=94 | own11(Teby) pop=6 kult=100 | suma pop=16
+
+######## seed 1337
+== wariant gracza egipt: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=21 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.188
+T3: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.375
+T4: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.563
+T5: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.750
+T6: city0 pop=1 racja=2 wzr=18.75 nakarm=true ulamek=0.938
+T7: city0 pop=2 racja=1.5 wzr=15 nakarm=true ulamek=0.125
+T8: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.395
+T9: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.665
+T10: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.935
+T11: city0 pop=3 racja=1.5 wzr=12 nakarm=true ulamek=0.205
+T12: city0 pop=3 racja=1.5 wzr=12 nakarm=true ulamek=0.565
+T13: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.770
+T14: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.975
+T15: city0 pop=4 racja=1.5 wzr=9 nakarm=true ulamek=0.179
+T16: city0 pop=4 racja=1.5 wzr=7.5 nakarm=true ulamek=0.374
+T17: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.491
+T18: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.608
+T19: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.725
+T20: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.842
+T21: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.959
+T22: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.076
+T23: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.174
+T24: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.271
+T25: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.369
+T26: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.466
+T27: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.564
+T28: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.661
+T29: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.759
+T30: city0 pop=5 racja=1 wzr=3 nakarm=true ulamek=0.856
+== wariant gracza grecy: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=19.5 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.172
+T3: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.345
+T4: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.517
+T5: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.690
+T6: city0 pop=1 racja=2 wzr=17.25 nakarm=true ulamek=0.862
+T7: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true ulamek=0.035
+T8: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.275
+T9: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.515
+T10: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.755
+T11: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.995
+T12: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.235
+T13: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.410
+T14: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.586
+T15: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.761
+T16: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.937
+T17: city0 pop=4 racja=1 wzr=4.5 nakarm=true ulamek=0.054
+T18: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.132
+T19: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.210
+T20: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.288
+T21: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.366
+T22: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.444
+T23: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.522
+T24: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.600
+T25: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.678
+T26: city0 pop=4 racja=1 wzr=3 nakarm=true ulamek=0.756
+T27: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.795
+T28: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.834
+T29: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.873
+T30: city0 pop=4 racja=1 wzr=1.5 nakarm=true ulamek=0.912
+-- (B,C) miasta-panstwa wg ownerId 9,10,11, pop/kultura tura po turze
+egipt T1: own9(Teby) pop=1 kult=NaN | own10(Heliopolis) pop=1 kult=NaN | own11(Abydos) pop=1 kult=NaN | suma pop=3
+egipt T2: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T3: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T4: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T5: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=1 kult=0 | own11(Abydos) pop=1 kult=0 | suma pop=3
+egipt T6: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=5
+egipt T7: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=5
+egipt T8: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=2 kult=0 | own11(Abydos) pop=2 kult=0 | suma pop=5
+egipt T9: own9(Teby) pop=1 kult=0 | own10(Heliopolis) pop=3 kult=0 | own11(Abydos) pop=3 kult=0 | suma pop=7
+egipt T10: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=3 kult=0 | own11(Abydos) pop=3 kult=0 | suma pop=8
+egipt T11: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=3 kult=5 | own11(Abydos) pop=4 kult=5 | suma pop=9
+egipt T12: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=4 kult=10 | own11(Abydos) pop=4 kult=10 | suma pop=10
+egipt T13: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=4 kult=15 | own11(Abydos) pop=4 kult=15 | suma pop=10
+egipt T14: own9(Teby) pop=2 kult=0 | own10(Heliopolis) pop=5 kult=20 | own11(Abydos) pop=5 kult=20 | suma pop=12
+egipt T15: own9(Teby) pop=3 kult=0 | own10(Heliopolis) pop=5 kult=25 | own11(Abydos) pop=5 kult=25 | suma pop=13
+egipt T16: own9(Teby) pop=3 kult=0 | own10(Heliopolis) pop=5 kult=30 | own11(Abydos) pop=6 kult=30 | suma pop=14
+egipt T17: own9(Teby) pop=3 kult=0 | own10(Heliopolis) pop=6 kult=35 | own11(Abydos) pop=6 kult=35 | suma pop=15
+egipt T18: own9(Teby) pop=3 kult=5 | own10(Heliopolis) pop=6 kult=40 | own11(Abydos) pop=6 kult=40 | suma pop=15
+egipt T19: own9(Teby) pop=4 kult=10 | own10(Heliopolis) pop=6 kult=45 | own11(Abydos) pop=6 kult=45 | suma pop=16
+egipt T20: own9(Teby) pop=4 kult=15 | own10(Heliopolis) pop=7 kult=50 | own11(Abydos) pop=6 kult=50 | suma pop=17
+egipt T21: own9(Teby) pop=4 kult=20 | own10(Heliopolis) pop=7 kult=55 | own11(Abydos) pop=6 kult=55 | suma pop=17
+egipt T22: own9(Teby) pop=5 kult=25 | own10(Heliopolis) pop=8 kult=60 | own11(Abydos) pop=6 kult=60 | suma pop=19
+egipt T23: own9(Teby) pop=5 kult=30 | own10(Heliopolis) pop=9 kult=65 | own11(Abydos) pop=6 kult=65 | suma pop=20
+egipt T24: own9(Teby) pop=5 kult=35 | own10(Heliopolis) pop=9 kult=70 | own11(Abydos) pop=6 kult=70 | suma pop=20
+egipt T25: own9(Teby) pop=5 kult=40 | own10(Heliopolis) pop=10 kult=75 | own11(Abydos) pop=6 kult=75 | suma pop=21
+egipt T26: own9(Teby) pop=6 kult=45 | own10(Heliopolis) pop=10 kult=80 | own11(Abydos) pop=6 kult=80 | suma pop=22
+egipt T27: own9(Teby) pop=6 kult=50 | own10(Heliopolis) pop=10 kult=85 | own11(Abydos) pop=6 kult=85 | suma pop=22
+egipt T28: own9(Teby) pop=6 kult=55 | own10(Heliopolis) pop=10 kult=90 | own11(Abydos) pop=6 kult=90 | suma pop=22
+egipt T29: own9(Teby) pop=6 kult=60 | own10(Heliopolis) pop=10 kult=95 | own11(Abydos) pop=6 kult=95 | suma pop=22
+egipt T30: own9(Teby) pop=6 kult=65 | own10(Heliopolis) pop=10 kult=100 | own11(Abydos) pop=6 kult=100 | suma pop=22
+grecy T1: own9(Sparta) pop=1 kult=NaN | own10(Korynt) pop=1 kult=NaN | own11(Teby) pop=1 kult=NaN | suma pop=3
+grecy T2: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T3: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T4: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T5: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T6: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=1 kult=0 | own11(Teby) pop=1 kult=0 | suma pop=3
+grecy T7: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=5
+grecy T8: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=5
+grecy T9: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=2 kult=0 | suma pop=5
+grecy T10: own9(Sparta) pop=1 kult=0 | own10(Korynt) pop=2 kult=0 | own11(Teby) pop=3 kult=0 | suma pop=6
+grecy T11: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=3 kult=0 | own11(Teby) pop=3 kult=0 | suma pop=8
+grecy T12: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=3 kult=0 | own11(Teby) pop=3 kult=5 | suma pop=8
+grecy T13: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=3 kult=5 | own11(Teby) pop=4 kult=10 | suma pop=9
+grecy T14: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=4 kult=10 | own11(Teby) pop=4 kult=15 | suma pop=10
+grecy T15: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=4 kult=15 | own11(Teby) pop=4 kult=20 | suma pop=10
+grecy T16: own9(Sparta) pop=2 kult=0 | own10(Korynt) pop=4 kult=20 | own11(Teby) pop=5 kult=25 | suma pop=11
+grecy T17: own9(Sparta) pop=3 kult=0 | own10(Korynt) pop=5 kult=25 | own11(Teby) pop=5 kult=30 | suma pop=13
+grecy T18: own9(Sparta) pop=3 kult=0 | own10(Korynt) pop=5 kult=30 | own11(Teby) pop=5 kult=35 | suma pop=13
+grecy T19: own9(Sparta) pop=3 kult=5 | own10(Korynt) pop=5 kult=35 | own11(Teby) pop=5 kult=40 | suma pop=13
+grecy T20: own9(Sparta) pop=3 kult=10 | own10(Korynt) pop=5 kult=40 | own11(Teby) pop=5 kult=45 | suma pop=13
+grecy T21: own9(Sparta) pop=4 kult=15 | own10(Korynt) pop=5 kult=45 | own11(Teby) pop=5 kult=50 | suma pop=14
+grecy T22: own9(Sparta) pop=4 kult=20 | own10(Korynt) pop=5 kult=50 | own11(Teby) pop=5 kult=55 | suma pop=14
+grecy T23: own9(Sparta) pop=4 kult=25 | own10(Korynt) pop=5 kult=55 | own11(Teby) pop=5 kult=60 | suma pop=14
+grecy T24: own9(Sparta) pop=4 kult=30 | own10(Korynt) pop=5 kult=60 | own11(Teby) pop=5 kult=65 | suma pop=14
+grecy T25: own9(Sparta) pop=4 kult=35 | own10(Korynt) pop=5 kult=65 | own11(Teby) pop=5 kult=70 | suma pop=14
+grecy T26: own9(Sparta) pop=5 kult=40 | own10(Korynt) pop=5 kult=70 | own11(Teby) pop=5 kult=75 | suma pop=15
+grecy T27: own9(Sparta) pop=5 kult=45 | own10(Korynt) pop=5 kult=75 | own11(Teby) pop=5 kult=80 | suma pop=15
+grecy T28: own9(Sparta) pop=5 kult=50 | own10(Korynt) pop=5 kult=80 | own11(Teby) pop=5 kult=85 | suma pop=15
+grecy T29: own9(Sparta) pop=5 kult=55 | own10(Korynt) pop=5 kult=85 | own11(Teby) pop=5 kult=90 | suma pop=15
+grecy T30: own9(Sparta) pop=5 kult=60 | own10(Korynt) pop=5 kult=90 | own11(Teby) pop=5 kult=95 | suma pop=15
+
+wrote dyspozycje/autobot/runs/R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1/evidence/compare-summary.json

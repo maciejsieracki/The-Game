@@ -1,0 +1,161 @@
+
+######## seed 4242
+== wariant gracza egipt: done=true error=- owners=[0,53,54,55,1,3,4,5,7,8,9,11,12,13,15,16,17,18,20,21,23,24,25,27,28,29,30,33,35,36,37,39,40,41,43,44,45,47,48,49,51,52]
+T1: city0 pop=1 racja=6 wzr=18 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.180
+T3: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.360
+T4: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.540
+T5: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.720
+T6: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.900
+T7: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.080
+T8: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.320
+T9: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.560
+T10: city0 pop=2 racja=1.5 wzr=12 nakarm=true ulamek=0.800
+T11: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.040
+T12: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.215
+T13: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.391
+T14: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.566
+T15: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.742
+T16: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.917
+T17: city0 pop=3 racja=0 wzr=-4 nakarm=true ulamek=0.839
+T18: city0 pop=3 racja=0 wzr=-4 nakarm=true ulamek=0.761
+T19: city0 pop=3 racja=0 wzr=-4 nakarm=true ulamek=0.683
+T20: city0 pop=3 racja=0 wzr=-4 nakarm=true ulamek=0.605
+== wariant gracza grecy: done=true error=- owners=[0,53,54,55,1,3,4,5,7,8,9,11,12,13,15,16,17,18,20,21,23,24,25,27,28,29,30,33,35,36,37,39,40,41,43,44,45,47,48,49,51,52]
+T1: city0 pop=1 racja=6 wzr=16.5 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.165
+T3: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.330
+T4: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.495
+T5: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.660
+T6: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.825
+T7: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.990
+T8: city0 pop=2 racja=1.5 wzr=10.5 nakarm=true ulamek=0.155
+T9: city0 pop=2 racja=1.5 wzr=10.5 nakarm=true ulamek=0.365
+T10: city0 pop=2 racja=1.5 wzr=10.5 nakarm=true ulamek=0.575
+T11: city0 pop=2 racja=1.5 wzr=10.5 nakarm=true ulamek=0.785
+T12: city0 pop=2 racja=1.5 wzr=10.5 nakarm=true ulamek=0.995
+T13: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.205
+T14: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.351
+T15: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.497
+T16: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.644
+T17: city0 pop=3 racja=0 wzr=-5 nakarm=true ulamek=0.546
+T18: city0 pop=3 racja=0 wzr=-5 nakarm=true ulamek=0.449
+T19: city0 pop=3 racja=0 wzr=-5 nakarm=true ulamek=0.351
+T20: city0 pop=3 racja=0 wzr=-5 nakarm=true ulamek=0.254
+-- (B,C) miasta-panstwa wg ownerId 9,10,11, pop/kultura tura po turze
+egipt T1: own9(Hattusa) pop=1 kult=NaN | own10 - | own11(Kanesz) pop=1 kult=NaN | suma pop=3
+egipt T2: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+egipt T3: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+egipt T4: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+egipt T5: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+egipt T6: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+egipt T7: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+egipt T8: own9(Hattusa) pop=2 kult=0 | own10 - | own11 - | suma pop=5
+egipt T9: own9(Hattusa) pop=2 kult=0 | own10 - | own11 - | suma pop=5
+egipt T10: own9(Hattusa) pop=2 kult=0 | own10 - | own11 - | suma pop=5
+egipt T11: own9(Hattusa) pop=2 kult=5 | own10 - | own11 - | suma pop=8
+egipt T12: own9(Hattusa) pop=2 kult=10 | own10 - | own11 - | suma pop=8
+egipt T13: own9(Hattusa) pop=2 kult=15 | own10 - | own11 - | suma pop=8
+egipt T14: own9(Hattusa) pop=2 kult=20 | own10 - | own11 - | suma pop=9
+egipt T15: own9(Hattusa) pop=2 kult=25 | own10 - | own11 - | suma pop=11
+egipt T16: own9(Hattusa) pop=2 kult=30 | own10 - | own11 - | suma pop=11
+egipt T17: own9(Hattusa) pop=2 kult=35 | own10 - | own11 - | suma pop=12
+egipt T18: own9(Hattusa) pop=2 kult=40 | own10 - | own11 - | suma pop=13
+egipt T19: own9(Hattusa) pop=2 kult=45 | own10 - | own11 - | suma pop=15
+egipt T20: own9(Hattusa) pop=2 kult=50 | own10 - | own11 - | suma pop=16
+grecy T1: own9(Hattusa) pop=1 kult=NaN | own10 - | own11(Kanesz) pop=1 kult=NaN | suma pop=3
+grecy T2: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+grecy T3: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+grecy T4: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+grecy T5: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+grecy T6: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+grecy T7: own9(Hattusa) pop=1 kult=0 | own10 - | own11(Kanesz) pop=1 kult=0 | suma pop=3
+grecy T8: own9(Hattusa) pop=2 kult=0 | own10 - | own11 - | suma pop=5
+grecy T9: own9(Hattusa) pop=2 kult=0 | own10 - | own11 - | suma pop=5
+grecy T10: own9(Hattusa) pop=2 kult=0 | own10 - | own11 - | suma pop=5
+grecy T11: own9(Hattusa) pop=2 kult=5 | own10 - | own11 - | suma pop=8
+grecy T12: own9(Hattusa) pop=2 kult=10 | own10 - | own11 - | suma pop=8
+grecy T13: own9(Hattusa) pop=2 kult=15 | own10 - | own11 - | suma pop=8
+grecy T14: own9(Hattusa) pop=2 kult=20 | own10 - | own11 - | suma pop=9
+grecy T15: own9(Hattusa) pop=2 kult=25 | own10 - | own11 - | suma pop=11
+grecy T16: own9(Hattusa) pop=2 kult=30 | own10 - | own11 - | suma pop=11
+grecy T17: own9(Hattusa) pop=2 kult=35 | own10 - | own11 - | suma pop=12
+grecy T18: own9(Hattusa) pop=2 kult=40 | own10 - | own11 - | suma pop=13
+grecy T19: own9(Hattusa) pop=2 kult=45 | own10 - | own11 - | suma pop=15
+grecy T20: own9(Hattusa) pop=2 kult=50 | own10 - | own11 - | suma pop=16
+
+######## seed 1337
+== wariant gracza egipt: done=true error=- owners=[0,53,54,55,1,3,4,5,7,8,9,11,12,13,15,16,17,19,20,21,23,24,25,28,29,31,32,33,35,36,37,39,40,41,43,44,45,47,48,49,51,52]
+T1: city0 pop=1 racja=6 wzr=18 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.180
+T3: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.360
+T4: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.540
+T5: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.720
+T6: city0 pop=1 racja=2.5 wzr=18 nakarm=true ulamek=0.900
+T7: city0 pop=2 racja=2 wzr=14.25 nakarm=true ulamek=0.080
+T8: city0 pop=2 racja=2 wzr=14.25 nakarm=true ulamek=0.365
+T9: city0 pop=2 racja=2 wzr=14.25 nakarm=true ulamek=0.650
+T10: city0 pop=2 racja=2 wzr=14.25 nakarm=true ulamek=0.935
+T11: city0 pop=3 racja=1.5 wzr=10.5 nakarm=true ulamek=0.220
+T12: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.395
+T13: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.542
+T14: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.688
+T15: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.834
+T16: city0 pop=4 racja=1.5 wzr=7.5 nakarm=true ulamek=0.010
+T17: city0 pop=4 racja=0.5 wzr=-1 nakarm=true ulamek=-0.016
+T18: city0 pop=4 racja=0.5 wzr=-1 nakarm=true ulamek=-0.042
+T19: city0 pop=4 racja=0.5 wzr=-1 nakarm=true ulamek=-0.068
+T20: city0 pop=4 racja=0.5 wzr=-1 nakarm=true ulamek=-0.094
+== wariant gracza grecy: done=false error=Error: tura nie przechodzi: {"ms":2182.5999999996275,"turn0":14,"turn1":14}
+    at main (/home/user/The-Game/.claude/worktrees/wf_47fbaf0e-9f9-3/gra/tools/egypt-growth-audit-run.cjs:129:34) owners=[0,53,54,55,1,3,4,5,7,8,9,11,12,13,15,16,17,19,20,21,23,24,25,28,29,31,32,33,35,36,37,39,40,41,43,44,45,47,48,49,51,52]
+T1: city0 pop=1 racja=6 wzr=16.5 nakarm=false ulamek=0.000
+T2: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.165
+T3: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.330
+T4: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.495
+T5: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.660
+T6: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.825
+T7: city0 pop=1 racja=2.5 wzr=16.5 nakarm=true ulamek=0.990
+T8: city0 pop=2 racja=2 wzr=12.75 nakarm=true ulamek=0.155
+T9: city0 pop=2 racja=2 wzr=12.75 nakarm=true ulamek=0.410
+T10: city0 pop=2 racja=2 wzr=12.75 nakarm=true ulamek=0.665
+T11: city0 pop=2 racja=2 wzr=12.75 nakarm=true ulamek=0.920
+T12: city0 pop=3 racja=1.5 wzr=9 nakarm=true ulamek=0.175
+T13: city0 pop=3 racja=1.5 wzr=7.5 nakarm=true ulamek=0.321
+T14: city0 pop=3 racja=1.5 wzr=6 nakarm=true ulamek=0.438
+-- (B,C) miasta-panstwa wg ownerId 9,10,11, pop/kultura tura po turze
+egipt T1: own9(uMgungundlovu) pop=1 kult=NaN | own10 - | own11(Ulundi) pop=1 kult=NaN | suma pop=3
+egipt T2: own9(uMgungundlovu) pop=1 kult=0 | own10 - | own11(Ulundi) pop=1 kult=0 | suma pop=3
+egipt T3: own9(uMgungundlovu) pop=1 kult=0 | own10 - | own11(Ulundi) pop=1 kult=0 | suma pop=3
+egipt T4: own9(uMgungundlovu) pop=1 kult=0 | own10 - | own11(Ulundi) pop=1 kult=0 | suma pop=3
+egipt T5: own9(uMgungundlovu) pop=1 kult=0 | own10 - | own11(Ulundi) pop=1 kult=0 | suma pop=3
+egipt T6: own9(uMgungundlovu) pop=1 kult=0 | own10 - | own11(Ulundi) pop=1 kult=0 | suma pop=3
+egipt T7: own9(uMgungundlovu) pop=2 kult=0 | own10 - | own11(Ulundi) pop=1 kult=0 | suma pop=5
+egipt T8: own9(uMgungundlovu) pop=2 kult=0 | own10 - | own11 - | suma pop=8
+egipt T9: own9(uMgungundlovu) pop=2 kult=0 | own10 - | own11 - | suma pop=8
+egipt T10: own9(uMgungundlovu) pop=2 kult=5 | own10 - | own11 - | suma pop=11
+egipt T11: own9(uMgungundlovu) pop=2 kult=10 | own10 - | own11 - | suma pop=11
+egipt T12: own9(uMgungundlovu) pop=2 kult=15 | own10 - | own11 - | suma pop=12
+egipt T13: own9(uMgungundlovu) pop=2 kult=20 | own10 - | own11 - | suma pop=13
+egipt T14: own9(uMgungundlovu) pop=2 kult=25 | own10 - | own11 - | suma pop=14
+egipt T15: own9(uMgungundlovu) pop=2 kult=30 | own10 - | own11 - | suma pop=15
+egipt T16: own9(uMgungundlovu) pop=2 kult=35 | own10 - | own11 - | suma pop=18
+egipt T17: own9(uMgungundlovu) pop=2 kult=40 | own10 - | own11 - | suma pop=19
+egipt T18: own9(uMgungundlovu) pop=3 kult=45 | own10 - | own11 - | suma pop=23
+egipt T19: own9(uMgungundlovu) pop=2 kult=50 | own10 - | own11 - | suma pop=25
+egipt T20: own9(uMgungundlovu) pop=3 kult=55 | own10 - | own11 - | suma pop=30
+grecy T1: own9(Memfis) pop=1 kult=NaN | own10 - | own11(Abydos) pop=1 kult=NaN | suma pop=3
+grecy T2: own9(Memfis) pop=1 kult=0 | own10 - | own11(Abydos) pop=1 kult=0 | suma pop=3
+grecy T3: own9(Memfis) pop=1 kult=0 | own10 - | own11(Abydos) pop=1 kult=0 | suma pop=3
+grecy T4: own9(Memfis) pop=1 kult=0 | own10 - | own11(Abydos) pop=1 kult=0 | suma pop=3
+grecy T5: own9(Memfis) pop=1 kult=0 | own10 - | own11(Abydos) pop=1 kult=0 | suma pop=3
+grecy T6: own9(Memfis) pop=2 kult=0 | own10 - | own11(Abydos) pop=1 kult=0 | suma pop=5
+grecy T7: own9(Memfis) pop=2 kult=0 | own10 - | own11(Abydos) pop=2 kult=0 | suma pop=6
+grecy T8: own9(Memfis) pop=2 kult=0 | own10 - | own11 - | suma pop=8
+grecy T9: own9(Memfis) pop=3 kult=0 | own10 - | own11 - | suma pop=11
+grecy T10: own9(Memfis) pop=2 kult=5 | own10 - | own11 - | suma pop=12
+grecy T11: own9(Memfis) pop=3 kult=10 | own10 - | own11 - | suma pop=14
+grecy T12: own9(Memfis) pop=3 kult=15 | own10 - | own11 - | suma pop=15
+grecy T13: own9(Memfis) pop=4 kult=20 | own10 - | own11 - | suma pop=18
+grecy T14: own9(Memfis) pop=4 kult=25 | own10 - | own11 - | suma pop=21
+
+wrote dyspozycje/autobot/runs/R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1/evidence/max/compare-summary.json

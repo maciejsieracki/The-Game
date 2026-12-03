@@ -1,0 +1,41 @@
+== egipt seed 4242: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=21 nakarm=false zapas=0 ulamek=0
+T5: city0 pop=1 racja=2 wzr=18.75 nakarm=true zapas=0 ulamek=0.75
+T10: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true zapas=0 ulamek=0.935
+T15: city0 pop=4 racja=1.5 wzr=9 nakarm=true zapas=0 ulamek=0.17925000000000013
+T20: city0 pop=4 racja=1 wzr=4.5 nakarm=true zapas=0 ulamek=0.8422500000000002
+T25: city0 pop=5 racja=1 wzr=0 nakarm=true zapas=0 ulamek=0.27125000000000016
+T30: city0 pop=5 racja=1 wzr=0 nakarm=true zapas=0 ulamek=0.27125000000000016
+== grecy seed 4242: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=19.5 nakarm=false zapas=0 ulamek=0
+T5: city0 pop=1 racja=2 wzr=17.25 nakarm=true zapas=0 ulamek=0.69
+T10: city0 pop=2 racja=1.5 wzr=12 nakarm=true zapas=0 ulamek=0.7549999999999999
+T15: city0 pop=3 racja=1.5 wzr=9 nakarm=true zapas=0 ulamek=0.7614999999999998
+T20: city0 pop=4 racja=1 wzr=3 nakarm=true zapas=0 ulamek=0.28799999999999987
+T25: city0 pop=4 racja=1 wzr=3 nakarm=true zapas=0 ulamek=0.6779999999999999
+T30: city0 pop=4 racja=1 wzr=1.5 nakarm=true zapas=0 ulamek=0.9120000000000001
+== egipt seed 1337: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=21 nakarm=false zapas=0 ulamek=0
+T5: city0 pop=1 racja=2 wzr=18.75 nakarm=true zapas=0 ulamek=0.75
+T10: city0 pop=2 racja=1.5 wzr=13.5 nakarm=true zapas=0 ulamek=0.935
+T15: city0 pop=4 racja=1.5 wzr=9 nakarm=true zapas=0 ulamek=0.17925000000000013
+T20: city0 pop=4 racja=1 wzr=4.5 nakarm=true zapas=0 ulamek=0.8422500000000002
+T25: city0 pop=5 racja=1 wzr=3 nakarm=true zapas=0 ulamek=0.36875000000000013
+T30: city0 pop=5 racja=1 wzr=3 nakarm=true zapas=0 ulamek=0.8562500000000003
+== grecy seed 1337: done=true error=- owners=[0,9,10,11,1,3,4,5,7,8]
+T1: city0 pop=1 racja=6 wzr=19.5 nakarm=false zapas=0 ulamek=0
+T5: city0 pop=1 racja=2 wzr=17.25 nakarm=true zapas=0 ulamek=0.69
+T10: city0 pop=2 racja=1.5 wzr=12 nakarm=true zapas=0 ulamek=0.7549999999999999
+T15: city0 pop=3 racja=1.5 wzr=9 nakarm=true zapas=0 ulamek=0.7614999999999998
+T20: city0 pop=4 racja=1 wzr=3 nakarm=true zapas=0 ulamek=0.28799999999999987
+T25: city0 pop=4 racja=1 wzr=3 nakarm=true zapas=0 ulamek=0.6779999999999999
+T30: city0 pop=4 racja=1 wzr=1.5 nakarm=true zapas=0 ulamek=0.9120000000000001
+
+== WIEK: populacja wg wieku miasta (tura od pierwszego widzenia), kolumny = wariant gracza
+-- wariant gracza egipt, seed 4242:
+   grecy: wiek0=pop[1,1,1] wiek5=pop[1,1,1] wiek10=pop[3,2,2] wiek15=pop[5,5,4] wiek20=pop[8]
+-- wariant gracza grecy, seed 4242:
+-- wariant gracza egipt, seed 1337:
+   grecy: wiek0=pop[1,1,1] wiek5=pop[1,1,1] wiek10=pop[2,3,3] wiek15=pop[5,6,6] wiek20=pop[8]
+-- wariant gracza grecy, seed 1337:
+wrote /home/user/The-Game/.claude/worktrees/wf_47fbaf0e-9f9-1/dyspozycje/autobot/runs/R-WEB-EGYPT-EARLY-POPULATION-GROWTH-AUDIT-Q1/evidence/compare-summary.json

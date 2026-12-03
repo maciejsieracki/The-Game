@@ -1,0 +1,26 @@
+{
+ "1337": {
+  "egipt": {
+   "lastTurn": 20,
+   "csPopSum": 30,
+   "csKulturaSum": null
+  },
+  "grecy": {
+   "lastTurn": 14,
+   "csPopSum": 21,
+   "csKulturaSum": 60
+  }
+ },
+ "4242": {
+  "egipt": {
+   "lastTurn": 20,
+   "csPopSum": 16,
+   "csKulturaSum": 98.80000000000001
+  },
+  "grecy": {
+   "lastTurn": 20,
+   "csPopSum": 16,
+   "csKulturaSum": 98.80000000000001
+  }
+ }
+}
