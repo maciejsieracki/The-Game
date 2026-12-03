@@ -8770,7 +8770,9 @@ export function buildOceanReachableRiverHexKeys(
     if (!path?.length || !pathEndsAtSea(hexes, path, width, height, ocean)) continue;
     const eligibleShort = kind === 'short' && path.some((p) => {
       const size = finalMassByKey.get(hexKey(p.q, p.r));
-      return size != null && size >= 8 && size <= RIVER_TREE_SHORT_STREAM_MAX_MASS;
+      // Q47=B: krótkie cieki do morza liczą się na lądach od 8 pól wzwyż (także 57+), jak w coveredCoastalKeysFromMainRivers.
+      return size != null && size >= 8
+        && (isRiverCoastStreamsLarge() || size <= RIVER_TREE_SHORT_STREAM_MAX_MASS);
     });
     if (kind !== 'main' && !eligibleShort) continue;
     for (const p of path) seed(hexKey(p.q, p.r));
