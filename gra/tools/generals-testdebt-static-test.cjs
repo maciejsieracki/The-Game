@@ -25,11 +25,19 @@ function removeAtGatedByCivTest(src) {
     // Druga, niestrzezona instalacja __frozenTestDebug = niedopuszczalna.
     if (src.split('__frozenTestDebug = {').length !== 2) return false;
   }
-  const removeAt = src.indexOf('removeAt: (q: number, r: number, n: number)');
-  if (removeAt < 0) return false;
-  if (src.split('removeAt: (q: number, r: number, n: number)').length !== 2) return false;
-  const nextGuard = src.indexOf('if (isCivTestEnabled', guardAt + GUARD.length);
-  return removeAt > guardAt && (nextGuard < 0 || removeAt < nextGuard);
+  // Niezaleznie od sygnatury: KAZDE wystapienie identyfikatora removeAt (definicja, skrot metody,
+  // wywolanie) musi lezec wewnatrz domknietego bloku { ... } po bramce; zero wystapien = regula pusta.
+  const open = guardAt + GUARD.length - 1; // indeks '{' otwierajacego blok
+  let depth = 0;
+  let close = -1;
+  for (let k = open; k < src.length; k++) {
+    if (src[k] === '{') depth++;
+    else if (src[k] === '}') { depth--; if (depth === 0) { close = k; break; } }
+  }
+  if (close < 0) return false;
+  const occurrences = [...src.matchAll(/\bremoveAt\b/g)].map(m => m.index);
+  if (occurrences.length === 0) return false;
+  return occurrences.every(i => i > open && i < close);
 }
 
 // (6) obie sciezki onPurchaseGeneral (dwa configureCityPanel) wolaja helper po zakupie.
@@ -63,6 +71,12 @@ expect('pkt 5 mutacja: bez bramki isCivTestEnabled regula pada',
 // Wyciek: druga, niestrzezona definicja removeAt przed bramka ?civTest=1 -> regula musi paść.
 expect('pkt 5 mutacja: niestrzezona druga definicja removeAt przed bramka pada',
   !removeAtGatedByCivTest(MAIN.replace(GUARD, 'const __leak = { removeAt: (q: number, r: number, n: number): number => 0 };\n' + GUARD)));
+// Wyciek o INNEJ sygnaturze (sama nazwa w innej postaci) -> regula musi paść.
+expect('pkt 5 mutacja: wyciek removeAt o innej sygnaturze przed bramka pada',
+  !removeAtGatedByCivTest(MAIN.replace(GUARD, 'const __leak2 = { removeAt(q: number): number { return q; } };\n' + GUARD)));
+// Wywolanie removeAt poza blokiem (np. w dowolnym miejscu po bramce) -> regula musi paść.
+expect('pkt 5 mutacja: wywolanie removeAt poza blokiem pada',
+  !removeAtGatedByCivTest(MAIN + '\nconst __callLeak = (globalThis as any).removeAt?.(0, 0, 1);\n'));
 
 expect('pkt 6 (zywy): obie sciezki onPurchaseGeneral wołają notifyGeneralPurchaseStackWarning',
   bothGeneralPurchasePathsNotify(MAIN));

@@ -1,6 +1,7 @@
 'use strict';
 
 const { TMPDIR_RUN_ID } = require('./_tmp-unique.cjs');
+const { applyMaxLevel, readLevel } = require('./generals-max-level.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
@@ -34,6 +35,10 @@ async function main() {
     await new Promise(resolve => setTimeout(resolve, 500));
     await page.goto('http://127.0.0.1:18741/', { waitUntil: 'load', timeout: 180000 });
     await page.waitForFunction(() => window.__generalRuntime?.ready, undefined, { timeout: 30000 });
+    await applyMaxLevel(page);
+    const level = await readLevel(page);
+    check('test runs at maximum level (difficulty Trudny, unit cost Wysoki x4)',
+      level.difficulty === 'Trudny' && level.kosztJednostekPace === 'wysoki', level);
     await page.evaluate(() => window.__generalRuntime.start(981041));
     await page.waitForFunction(() => window.__generalRuntime && document.querySelector('canvas'), undefined, { timeout: 180000 });
     const founded = await page.evaluate(() => window.__generalRuntime.foundCity());
