@@ -1,0 +1,2 @@
+# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — pomiar na żywo: wznowienie tury AI po wczytaniu gry
+Analiza kodu (Codex, raport dyspozycje/analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md i runy SAVESTATEFIX na gałęzi origin/codex/auto-infra-roads-frontier-intake): gra dopuszcza zapis z widocznego okna przedbitewnego w trakcie tury AI, a snapshot nie zapisuje aiCmdResume — po wczytaniu AI może nie wznowić tury. Pola cudu i mapy garnizonu są już w main (SAVESTATEFIX 3e99b98c: wcześniejszy pomiar 6/6). Nie odzyskano naturalnego dowodu niepustego aiCmdResume. Zadanie: zmierzyć na żywo.

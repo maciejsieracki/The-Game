@@ -1,0 +1,2 @@
+# R-WEB-BATTLE-WINDOW-COVERS-SAVE-MENU-Q1 — okno bitwy rysowane nad Menu gry zasłania przycisk Zapisz
+Obserwacja z pomiaru R-WEB-SAVE241-STARVATION-T16-T30-Q1 (raport 10-operator-claude.md, uwaga (a)): okno bitwy barbarzyńskiej rysowane nad Menu gry przysłania przycisk Zapisz, więc gracz nie może zapisać gry w trakcie bitwy. Zadanie: potwierdzić na żywo i naprawić, jeśli to błąd. Dowody: runs/R-WEB-SAVE241-STARVATION-T16-T30-Q1 (na gałęzi dispatchów, refs/keep/STARVSAVE-fc).
