@@ -11836,3 +11836,11 @@ R-WEB-MAP-ISLANDS-ORPHAN-FIX-Q1 (wf_d7ad9b86-4bd; Operator Haiku → Evaluator S
 
 ## 2026-12-02 ~06:50 UTC — Q46 rzeki (R-WEB-MAP-RIVER-TREE-DECISION-Q46): CZEKA NA WŁAŚCICIELA
 Turniej C-018 wykonany (wf_85bcffe2; 2 projekty Haiku + Sędzia Sonnet, synteza po poprawce błędnych liczb; tekst: runs/R-WEB-MAP-RIVER-TREE-DECISION-Q46/TURNIEJ-C018-SEDZIA.md). AskUserQuestion przerwany restartem — pytanie zadane ponownie w czacie. Warianty: A dołożyć krótkie rzeki do morza (Rekomendowane), B zaakceptować układ jak jest, C więcej dużych rzek. Do odpowiedzi literą kod RIVERTREE2 (FC 9d2430417) NIE jest integrowany. Stan main: a06399782 (FALA 949, wdrażają właściciel i Codex).
+
+## 2026-12-03 — przejęcie tematów od Codex AutoBot (koordynator Claude)
+Właściciel (2026-12-03): „Bierz najpierw 1, 3, 4, 6, 8, resztę w taski na później; 15 (Rust) zostaje poza mną.” Właściciel tematów: koordynator Claude; gałąź dispatchów `claude/sprawdzenie-funkcjonalnosci-ek4ra0`; baza kodu `origin/main` d6752ee5c (FALA 950). Zadanie zaplanowane Codexa dla tych tematów należy wyłączyć (ryzyko podwójnego startu i kolizji numeru FALI). Q46 (rzeki) ZASTĄPIONE przez ECHO Q40=C.
+- [1] R-WEB-AUTO-RATIONS-AI-PARITY-Q1 — „Korzystaj z zapasów” → integracja z T60 + żywy test zapisu/wczytania → FALA 951. STATUS: DISPATCH ZAPISANY, runda 1/5.
+- [3] R-WEB-IRON-COMMANDER-SECOND-RECRUIT-AUDIT-Q1 — próba odtworzenia na żywo. STATUS: DISPATCH ZAPISANY, runda 1/5.
+- [4] R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 — domknięcie niezbadanych trybów (auto:siege, ręczna bitwa bez skip). STATUS: DISPATCH ZAPISANY, runda 1/5.
+- [6] R-WEB-SAVE241-STARVATION-T16-T30-Q1 — zapis/wczytanie T16–T30 przy głodzie. STATUS: DISPATCH ZAPISANY, runda 1/5.
+- [8] R-WEB-ELIMINATION-SPECTACLE-VIEWPORT-SCROLL-Q1 — weryfikacja żywa wariantu spectacle (poprzednia poprawka w main). STATUS: DISPATCH ZAPISANY, start gdy zwolni się slot (max 4).

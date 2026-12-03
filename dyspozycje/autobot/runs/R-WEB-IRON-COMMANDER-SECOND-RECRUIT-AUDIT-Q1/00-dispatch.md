@@ -1,0 +1,2 @@
+# R-WEB-IRON-COMMANDER-SECOND-RECRUIT-AUDIT-Q1 — drugi generał w epoce Żelaza
+Zgłoszenie właściciela: w epoce Żelaza nie da się zwerbować drugiego generała, choć limit powinien na to pozwalać (limit generałów w Żelazie = 3). Wcześniejsza diagnoza Codexa (raporty 10/20/30 na gałęzi origin/codex/civ-iron-commander): helper limitu poprawny; przypadek właściciela NIE_ODTWORZONO (brak zapisu). Zadanie: spróbować odtworzyć w ŻYWEJ grze.

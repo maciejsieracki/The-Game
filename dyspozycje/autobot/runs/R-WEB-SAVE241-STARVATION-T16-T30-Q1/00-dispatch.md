@@ -1,0 +1,2 @@
+# R-WEB-SAVE241-STARVATION-T16-T30-Q1 — zapis/wczytanie w turach 16–30 przy głodzie
+Kontynuacja #241: Codex dowiódł zapis/wczytanie na żywo w T16/T20/T25/T30 dla zdrowego scenariusza (Rzymianie, małe Kontynenty, seed 4242; dowody w runs/R-WEB-SAVE241-RECOVERY-Q1 na main). NIEzbadane: scenariusze głodu/braku żywności. Zadanie: te same zapisy/wczytania, gdy państwo głoduje (głód wojska, ujemny bilans żywności, zapas wyczerpany).
