@@ -1,0 +1,2 @@
+# R-WEB-DEFEAT-END-TURN-FEEDBACK-Q1 — po porażce przycisk „Zakończ turę” po cichu nic nie robi
+Z oceny R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1 (zarzut 4, refs/keep/DEFEATMAP-fc): po „Wróć na mapę” przycisk „Zakończ turę” pozostaje klikalny, ale blokada gameOver (gra/src/main.ts, ok. l. 43916, „blocked: gameOver”) tylko loguje console.warn — gracz nie widzi żadnego komunikatu. Zadanie: potwierdzić na żywo i dodać minimalny komunikat dla gracza (toast), spójny z innymi komunikatami blokady końca tury; bez zmiany reguł porażki.
