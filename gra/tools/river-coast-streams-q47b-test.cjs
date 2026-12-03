@@ -7,6 +7,8 @@
  *  C. żaden heks nie leży na polu drzewa głównego (main/medium/tributary); sąsiedztwo dozwolone (Q53=A),
  *  D. żaden heks nie należy do innej rzeki (brak nachodzenia na siebie),
  *  E. determinizm: dwa generowania tej samej mapy dają identyczne ścieżki,
+ *  G. regresja weryfikatora sieci (r5): 0 sierot na 3 mapach 168x120 z wariantem B (czerwone, gdy
+ *     buildOceanReachableRiverHexKeys nie uznaje krótkich rzek lądów 57+ — warunek isRiverCoastStreamsLarge()),
  *  F. mutacja: z wyłączonym wariantem B (baza) liczba dodatkowych krótkich rzek na lądach 57+ = 0.
  */
 
@@ -20,7 +22,7 @@ const BUNDLE = path.resolve(__dirname, '.river-coast-streams-q47b-test-bundle.cj
 fs.writeFileSync(
   ENTRY,
   `export { generateMap } from '../src/map/generator';
-export { groupLandMassKeys, HEX_DIRECTIONS, oceanConnectedWaterKeys, pathEndsAtSea, RIVER_TREE_SHORT_STREAM_MAX_LEN } from '../src/map/gen-helpers';
+export { groupLandMassKeys, HEX_DIRECTIONS, oceanConnectedWaterKeys, pathEndsAtSea, RIVER_TREE_SHORT_STREAM_MAX_LEN, verifyRiverNetworkConnectivity } from '../src/map/gen-helpers';
 export { setRiverCoastStreamsLargeOverride } from '../src/map/riverGenSwitch';
 export { TerenBazowy } from '../src/types/hex';`,
   'utf8',
@@ -157,6 +159,30 @@ const mapBase = gen();
 M.setRiverCoastStreamsLargeOverride(null);
 const baseLarge = analyse(mapBase).large.length;
 ok(baseLarge === 0, `F: mutacja (wariant B wyłączony) — dodatkowych krótkich rzek na lądach ${LARGE_MIN}+: ${baseLarge}`);
+
+// G: regresja weryfikatora sieci rzek (r5). Bez warunku isRiverCoastStreamsLarge() w
+// buildOceanReachableRiverHexKeys krótkie rzeki B na lądach 57+ liczyły się jako sieroty.
+const G_CASES = [
+  { w: 168, h: 120, seed: 42, typ: 'kontynenty', landFraction: 0.3 },
+  { w: 168, h: 120, seed: 7, typ: 'ziemia', landFraction: 0.3 },
+  { w: 168, h: 120, seed: 7, typ: 'pangea', landFraction: 0.35 },
+];
+let orphanTotal = 0;
+let shortLargeTotal = 0;
+for (const c of G_CASES) {
+  const m = M.generateMap(c.w, c.h, c.seed, c.typ, {
+    mapSizeMenuLabel: 'Standardowy',
+    landFraction: c.landFraction,
+    worldDensity: DENSITY,
+  });
+  const net = M.verifyRiverNetworkConnectivity(m.hexes, m.riverPaths ?? [], m.riverPathKinds ?? [], c.w, c.h);
+  const nShort = analyse(m).large.length;
+  shortLargeTotal += nShort;
+  orphanTotal += net.orphanCount;
+  console.log(`  G ${c.w}x${c.h} ${c.typ} s${c.seed}: sieroty ${net.orphanCount}, hexy rzek ${net.riverHexCount}, krótkie 57+ ${nShort}`);
+}
+ok(shortLargeTotal >= 1, `G0: na mapach 168x120 jest co najmniej jedna krótka rzeka B na lądzie 57+ (${shortLargeTotal})`);
+ok(orphanTotal === 0, `G: 0 sierot sieci rzecznej na ${G_CASES.length} mapach 168x120 z wariantem B (sieroty ${orphanTotal})`);
 
 console.log(`\nriver-coast-streams-q47b-test: ${pass} pass, ${fail} fail`);
 process.exit(fail > 0 ? 1 : 0);
