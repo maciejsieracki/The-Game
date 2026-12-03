@@ -183,6 +183,7 @@ import {
   computeCityRationCost,
   computeGrowthPercentV85,
   getCityRationLevel,
+  growthCivMapForSameTypeRivals,
   type RationParams,
 } from './population-growth-v85';
 import { pickOsiedlePopBonus, osiedlePopLabel } from './society-breakdown';
@@ -2205,6 +2206,9 @@ export function previewCityEconomy(
   /** Human-controlled owners (hotseat included) for the difficulty-only growth bonus. */
   humanOwnerIds: readonly number[] = [0],
 ): Pick<EconomyTickResult, 'perCity'> {
+  // R-WEB-CITYSTATE-NEUTRAL-GROWTH-PREVIEW-Q1: podgląd wzrostu = ścieżka rzeczywistego wzrostu (main.ts
+  // growthCivMap): miasta-państwa tego samego typu co gracz liczone bez premii cywilizacji.
+  const growthCivByOwner = growthCivMapForSameTypeRivals(ownerCivByOwnerId, humanOwnerIds);
   // R-WEB-RESOURCE-BUILDING-ENABLE-TOGGLE-Q1: wylaczone (City.wylaczoneBudynki) budynki produkcyjne
   // nie biora udzialu w ekonomii -- brak produkcji/zuzycia wejsc/utrzymania/plonu z budynku.
   // Nadal stoja (prereq, odblokowania techow, zapis -- po stronie main.ts, bez zmian).
@@ -2486,7 +2490,7 @@ export function previewCityEconomy(
       ),
       wealthPoziom: wt.poziom,
       spichlerzState,
-      civKey: ownerCivByOwnerId.get(city.ownerId) ?? null,
+      civKey: growthCivByOwner.get(city.ownerId) ?? null,
       ownerEra: resolveOwnerEra?.(city.ownerId) ?? playerEra,
       isHumanOwner: humanOwnerIds.includes(city.ownerId),
       difficulty,
@@ -2695,6 +2699,9 @@ export function advanceCityEconomy(
     humanOwnerIds?: readonly number[];
   },
 ): EconomyTickResult {
+  // R-WEB-CITYSTATE-NEUTRAL-GROWTH-PREVIEW-Q1: wynik perCity.wzrostProcent = ścieżka rzeczywistego wzrostu
+  // (main.ts growthCivMap); ten sam mechanizm co w previewCityEconomy.
+  const growthCivByOwner = growthCivMapForSameTypeRivals(ownerCivByOwnerId, options?.humanOwnerIds ?? [0]);
   // R-WEB-RESOURCE-BUILDING-ENABLE-TOGGLE-Q1: wylaczone (City.wylaczoneBudynki) budynki produkcyjne
   // nie biora udzialu w ekonomii -- brak produkcji/zuzycia wejsc/utrzymania/plonu z budynku.
   // Nadal stoja (prereq, odblokowania techow, zapis -- po stronie main.ts, bez zmian).
@@ -3215,7 +3222,7 @@ export function advanceCityEconomy(
       ),
       wealthPoziom: wt.poziom,
       spichlerzState,
-      civKey: ownerCivKey ?? null,
+      civKey: growthCivByOwner.get(city.ownerId) ?? null,
       ownerEra,
       isHumanOwner: options?.humanOwnerIds?.includes(city.ownerId) ?? city.ownerId === 0,
       difficulty,
