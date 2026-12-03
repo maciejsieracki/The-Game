@@ -1,0 +1,14 @@
+{
+  "schema": "savestatefix-instrumentation-manifest-v1",
+  "sourceCommit": "1a2c5e1ee25a26c7da6dd485b8b7bd6f86382f09",
+  "baseSourceSha256": {
+    "gra/src/main.ts": "1550ffd996a1b8368043ca0cca993b517477bdec35c0ea64705c6355bc937c76",
+    "gra/src/ui/preBattle.ts": "f54cfca3f755e0431196da3df47b1b792aea1f88ba9bf9f1d87098ab2a1a7d53"
+  },
+  "instrumentedSourceSha256": {
+    "gra/src/main.ts": "8cce713024806dc2402015db5d4b503581f311e7f61b9252d1e419adf69b12e5",
+    "gra/src/ui/preBattle.ts": "46ec5b5437dc3ddf71cddb43ef9cc425ded2e9cb66feadc776cb37b91b139602"
+  },
+  "patchSha256": "451a77c21dabe67694b1a642f6ec2f2f06f524b2170b4406bd6768faf35ce4a8",
+  "runnerSha256": "2260626f7da26e12b7cb5c57cc48b207a002aac4f90bafcaaca179866dba22b2"
+}

@@ -1,0 +1,6 @@
+started_utc=2026-12-03T00:44:41Z
+phase=control-then-roundtrip
+seed=4242
+transport=http://127.0.0.1:18765
+finished_utc=2026-12-03T00:44:54Z
+exit_code=1

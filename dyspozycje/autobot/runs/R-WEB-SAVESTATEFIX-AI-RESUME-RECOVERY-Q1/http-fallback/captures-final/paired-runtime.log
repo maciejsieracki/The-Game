@@ -1,0 +1,6 @@
+page.evaluate: TypeError: Cannot read properties of undefined (reading 'find')
+    at eval (eval at evaluate (:303:30), <anonymous>:1:67)
+    at UtilityScript.evaluate (<anonymous>:305:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at one (/dev/shm/savestatefix-test24/http-fallback/natural-resume-runner.cjs:31:26)
+    at async main (/dev/shm/savestatefix-test24/http-fallback/natural-resume-runner.cjs:42:16)
