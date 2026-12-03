@@ -1,0 +1,231 @@
+{
+  "scenariusz": "wojna wymuszona z ochrony rebeliantow vs limit wojen naturalnych",
+  "ustawienia": {
+    "maxWojenNaturalnych": 1,
+    "maxWojenEpoki": 1,
+    "flagaLimitu": "limitWojenAktywny=true (dane)",
+    "trudnosc": "NIE_ZMIENIANA (domyslne ustawienia sandboksa playtest=mapa)"
+  },
+  "ids": {
+    "X_zdobywca_syntetyczny": 1001,
+    "A_wlasciciel_miasta": 1,
+    "gracz": 0,
+    "miasto": "city_enemy_1"
+  },
+  "ochrona_przed": {
+    "ownerId": -99,
+    "rebelState": true,
+    "rebelPreviousOwnerId": 1,
+    "rebelProtectionTurnsRemaining": 20
+  },
+  "ochrona_po": {
+    "ownerId": 1001,
+    "rebelState": false
+  },
+  "miasto_wlasciciel_po": 1001,
+  "snapshots": [
+    {
+      "matrix0": {
+        "label": "S0-macierz-przed-setup",
+        "pary": [
+          [
+            0,
+            1,
+            "wojna"
+          ],
+          [
+            0,
+            1001,
+            "neutralni"
+          ],
+          [
+            1,
+            1001,
+            "neutralni"
+          ],
+          [
+            -99,
+            0,
+            "neutralni"
+          ],
+          [
+            -99,
+            1,
+            "neutralni"
+          ],
+          [
+            -99,
+            1001,
+            "neutralni"
+          ]
+        ]
+      }
+    },
+    {
+      "matrix1": {
+        "label": "S0b-po-pokoju-gracz-A",
+        "pary": [
+          [
+            0,
+            1,
+            "pokoj"
+          ],
+          [
+            0,
+            1001,
+            "neutralni"
+          ],
+          [
+            1,
+            1001,
+            "neutralni"
+          ],
+          [
+            -99,
+            0,
+            "neutralni"
+          ],
+          [
+            -99,
+            1,
+            "neutralni"
+          ],
+          [
+            -99,
+            1001,
+            "neutralni"
+          ]
+        ]
+      }
+    },
+    {
+      "label": "S0c-start-X",
+      "turn": 1,
+      "pairs": [
+        {
+          "other": 0,
+          "key": "0_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": 1,
+          "key": "1_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": -99,
+          "key": "-99_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        }
+      ],
+      "warsTotal": 0,
+      "warsNaturalne": 0,
+      "warsEpoki": 0
+    },
+    {
+      "label": "S1-naturalna-X-gracz",
+      "turn": 1,
+      "pairs": [
+        {
+          "other": 0,
+          "key": "0_1001",
+          "status": "wojna",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": 1,
+          "key": "1_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": -99,
+          "key": "-99_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        }
+      ],
+      "warsTotal": 1,
+      "warsNaturalne": 1,
+      "warsEpoki": 0
+    },
+    {
+      "label": "S2-kontrola-niewymuszona-X-A",
+      "turn": 1,
+      "pairs": [
+        {
+          "other": 0,
+          "key": "0_1001",
+          "status": "wojna",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": 1,
+          "key": "1_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": -99,
+          "key": "-99_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        }
+      ],
+      "warsTotal": 1,
+      "warsNaturalne": 1,
+      "warsEpoki": 0
+    },
+    {
+      "label": "S3-po-zdobyciu-zbuntowanego-miasta",
+      "turn": 1,
+      "pairs": [
+        {
+          "other": 0,
+          "key": "0_1001",
+          "status": "wojna",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": 1,
+          "key": "1_1001",
+          "status": "wojna",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        },
+        {
+          "other": -99,
+          "key": "-99_1001",
+          "status": "neutralni",
+          "typWojny": "naturalna",
+          "peaceLocked": false
+        }
+      ],
+      "warsTotal": 2,
+      "warsNaturalne": 2,
+      "warsEpoki": 0
+    }
+  ],
+  "werdykt": {
+    "natural_X_po_S1": 1,
+    "kontrola_S2_para_XA_w_wojnie": false,
+    "natural_X_po_wymuszeniu_S3": 2,
+    "limit_przekroczony": true
+  },
+  "consoleErrors": [
+    "[debug] [war-limit] tura 1: odmowa wojny naturalna 1001->1 (limit wojen)"
+  ]
+}
