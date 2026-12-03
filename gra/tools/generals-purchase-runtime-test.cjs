@@ -17,7 +17,8 @@ function check(label, ok, detail) {
 }
 
 async function main() {
-  execFileSync('node', ['./node_modules/vite/bin/vite.js', 'build', '--config', 'tools/generals-purchase-runtime.vite.config.ts'], {
+  // --outDir: serwujemy DIST z sufiksem TMPDIR_RUN_ID; config ma stala sciezke, wiec nadpisujemy ja tu.
+  execFileSync('node', ['./node_modules/vite/bin/vite.js', 'build', '--config', 'tools/generals-purchase-runtime.vite.config.ts', '--outDir', DIST], {
     cwd: ROOT, stdio: 'inherit',
   });
   const browser = await chromium.launch({
@@ -102,13 +103,14 @@ async function main() {
     // Sprzatanie stanu hooka: testowy rekrut (z marszem do wodza) nie moze wplywac na scenariusz batch nizej.
     await page.evaluate(id => window.__generalRuntime.dropRecruitThroughRuntime(id), 'runtime-recruit-follow-test');
 
-    const batchSetup = await page.evaluate(id => window.__generalRuntime.prepareRoutableRecruitmentCities(id, 'Taran', 3), capitalId);
+    // Taran (Typ 'Siege') nie jest kupowalny poza panelem oblężenia (bramka w purchaseRecruitmentUnit) — fixture bierze jednostkę zwykłą.
+    const batchSetup = await page.evaluate(id => window.__generalRuntime.prepareRoutableRecruitmentCities(id, 'Wojownik', 3), capitalId);
     check('real map has three separated recruitment cities with routable multi-turn paths to the General',
       batchSetup.cityIds?.length === 3 && batchSetup.routes?.length === 3
         && batchSetup.routes.every(route => route.length > 0), batchSetup);
     const batchPurchases = await page.evaluate(args => window.__generalRuntime.queueArmyPanelBatchAcrossCities(
       args.cityIds, args.unit,
-    ), { cityIds: batchSetup.cityIds ?? [], unit: 'Taran' });
+    ), { cityIds: batchSetup.cityIds ?? [], unit: 'Wojownik' });
     check('Army-panel purchase callback queues one paid unit at each of three cities',
       batchPurchases.length === 3 && batchPurchases.every(x => x.accepted && x.queued === 1), batchPurchases);
     await page.evaluate(() => window.__generalRuntime.completeProductionTurn());

@@ -19,8 +19,9 @@ function check(label, ok, detail) {
 
 async function main() {
   const startedAt = Date.now();
-  execFileSync('node', ['./node_modules/vite/bin/vite.js', 'build', '--config', 'tools/ai-general-war-campaign-live.vite.config.ts'], {
-    cwd: ROOT, stdio: 'inherit', timeout: 120000,
+  // --outDir: serwujemy DIST z sufiksem TMPDIR_RUN_ID; config ma stala sciezke, wiec nadpisujemy ja tu.
+  execFileSync('node', ['./node_modules/vite/bin/vite.js', 'build', '--config', 'tools/ai-general-war-campaign-live.vite.config.ts', '--outDir', DIST], {
+    cwd: ROOT, stdio: 'inherit', timeout: 300000,
   });
   const browser = await chromium.launch({
     headless: true,
