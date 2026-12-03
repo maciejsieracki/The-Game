@@ -1,3 +1,9 @@
+## ROBOCZA 2c1a7b7a -- 2026-12-03 -- FALA 951: Korzystaj z zapasów w Auto-Żywieniu (testowa)
+
+- Nowa opcja per fotel (domyślnie wyłączona) w panelu państwa: „Korzystaj z zapasów” — Auto-Żywienie może utrzymać lub podnieść racje, gdy niedobór pokrywają zapasy państwa; stan opcji zapisuje się i wczytuje; AI i ręczne racje bez zmian. Poprawka testów bramki znikania zabitych jednostek (harness).
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; Auto-Żywienie flow-balance 24/0, live-recalc 65/0, stan-przycisku 93/0, population-growth 42/0; wojna Kamienia t60 17/0; żywy test w Chromium: opcja OFF→ON, tura, zapis z menu, OFF, tura, wczytanie → tura 2 i opcja ON, zero błędów strony.
+- Limity: Nie zmierzono: poziom maksymalny ustawień (hak startu) i hotseat >0 z włączoną opcją; zapis flagi pokryty testem, żywy round-trip wykonał Evaluator.
+
 ## ROBOCZA 5380b5b9 -- 2026-12-02 -- FALA 950: Wojna epoki Kamienia od tury 60 (testowa)
 
 - W epoce Kamienia wojna epoki rozpoczyna się od tury 60.

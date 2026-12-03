@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "5380b5b9c78f036d06304e172d5f6baa",
-  "bundleSha256": "a067a0e47703bd7c0ca066c110f04452be923f75c06372a219111fe081fa7909",
-  "bundleBytes": 15060881,
+  "bundleMd5": "2c1a7b7a4424f3127678ad8b64f4e425",
+  "bundleSha256": "551c691ab51d016683847bbb6e66d68e037506d127fb2ee1f05e9abb72c2b19a",
+  "bundleBytes": 15062272,
   "sourceSnapshot": {
-    "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
-    "build": "Vite 5.4.21 (npm run build), ROBOCZA stamp"
+    "source": "main d6752ee5c + RATIONS FC 38cadc61d (ffe511300) + poprawka testów DEADUNIT fce3a620e",
+    "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "W epoce Kamienia wojna epoki rozpoczyna się od tury 60."
+    "FALA 951: Nowa opcja per fotel (domyślnie wyłączona) w panelu państwa: „Korzystaj z zapasów” — Auto-Żywienie może utrzymać lub podnieść racje, gdy niedobór pokrywają zapasy państwa; stan opcji zapisuje się i wczytuje; AI i ręczne racje bez zmian. Poprawka testów bramki znikania zabitych jednostek (harness)."
   ],
   "verification": [
-    "Final Control PASS 364a072b. Siedem zestawów 255/255, TypeScript, Vite i kontrola bundla. Trzy pakiety audio identyczne z FALĄ 949."
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; Auto-Żywienie flow-balance 24/0, live-recalc 65/0, stan-przycisku 93/0, population-growth 42/0; wojna Kamienia t60 17/0; żywy test w Chromium: opcja OFF→ON, tura, zapis z menu, OFF, tura, wczytanie → tura 2 i opcja ON, zero błędów strony."
   ],
   "limits": [
-    "Starsze zapisy sprawdzono w testach stanu zapisu i wczytania."
+    "Nie zmierzono: poziom maksymalny ustawień (hak startu) i hotseat >0 z włączoną opcją; zapis flagi pokryty testem, żywy round-trip wykonał Evaluator."
   ],
-  "finalControl": "PASS 364a072b",
+  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-AUTO-RATIONS-AI-PARITY-Q1 i R-BITWA-DEAD-UNIT-DISAPPEARS-Q2)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-02T22:42:34+01:00",
+  "hubGeneratedAt": "2026-12-03T11:35:56",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "5380b5b9c78f036d06304e172d5f6baa",
-      "sizeBytes": 15060881
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "5380b5b9c78f036d06304e172d5f6baa",
-      "sizeBytes": 15060881
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "b2fef6fb218806e6462ff6770cceb530",
-      "sizeBytes": 15052767
+      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+      "sizeBytes": 15062272
     }
   ],
-  "md5": "5380b5b9c78f036d06304e172d5f6baa",
+  "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
