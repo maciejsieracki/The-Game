@@ -1,3 +1,9 @@
+## ROBOCZA 7dfc6f7b -- 2026-12-03 -- FALA 958: Prognoza i podgląd ekonomii miast-państw jak rzeczywisty wzrost (testowa)
+
+- Podgląd ekonomii i wynik tury (turn-economy) liczą wzrost miast-państw tego samego typu co gracz z tej samej neutralnej mapy cywilizacji co rzeczywisty wzrost (dokończenie decyzji właściciela Q52=A); wcześniej podgląd liczył wg cywilizacji właściciela (np. 8,5 zamiast 4,5 wzrostu rywala-Egipcjanina). Miasta gracza, wartości balansu i szczęście bez zmian.
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; population-growth-citystate-neutral 25/0 (z testem na prawdziwym silniku; mutacja turn-economy z bazy 19/6); v85 86/0; v85-bonus 71/0; civ-bonusy 56/0; pace-save-migration 10/0; pomiar Evaluatora na prawdziwym silniku (ziarno 9191, Trudny, era 3, Egipt-Egipt): baza podgląd 8,5 / wynik tury 6,5, po zmianie 4,5 w obu, miasto gracza bez zmian (11).
+- Limity: Nie zmierzono: żywa gra w przeglądarce; panele limitu populacji w main.ts dotyczą tylko miast gracza (bez zmian).
+
 ## ROBOCZA 0733c8b9 -- 2026-12-03 -- FALA 957: Komunikat i stan przycisku przy pełnym stosie stolicy (generał) (testowa)
 
 - Gdy pole stolicy ma pełny stos (500 jednostek), przycisk „Rekrutuj generała” jest wyszarzony z widocznym powodem w tekście (nie tylko podpowiedź); opłacony generał czekający na miejsce w stosie ma stały komunikat pod kartą; zakup przy 1 wolnym miejscu daje jednorazowy toast. Reguły zakupu i narodzin generała bez zmian (decyzja właściciela Q48=A). Powód blokady pokazuje się też przy limicie 3 generałów.

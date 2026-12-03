@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-  "bundleSha256": "fa1bba037809de1864d208b474ebb720a7e6e661322fd8a217dc059f4f6b4885",
-  "bundleBytes": 15065396,
+  "bundleMd5": "7dfc6f7bcdff19344a4cea09e70a433a",
+  "bundleSha256": "49162d097bca8de79f4773b926b025cab036d8388f9a9e1e1cc7633439bf9303",
+  "bundleBytes": 15065333,
   "sourceSnapshot": {
-    "source": "main 63eb95cce + STACKMSG FC 8ba88dd97",
+    "source": "main 997c3d643 + CSNEUTRALPREV FC ea9546fa2",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 957: Gdy pole stolicy ma pełny stos (500 jednostek), przycisk „Rekrutuj generała” jest wyszarzony z widocznym powodem w tekście (nie tylko podpowiedź); opłacony generał czekający na miejsce w stosie ma stały komunikat pod kartą; zakup przy 1 wolnym miejscu daje jednorazowy toast. Reguły zakupu i narodzin generała bez zmian (decyzja właściciela Q48=A). Powód blokady pokazuje się też przy limicie 3 generałów."
+    "FALA 958: Podgląd ekonomii i wynik tury (turn-economy) liczą wzrost miast-państw tego samego typu co gracz z tej samej neutralnej mapy cywilizacji co rzeczywisty wzrost (dokończenie decyzji właściciela Q52=A); wcześniej podgląd liczył wg cywilizacji właściciela (np. 8,5 zamiast 4,5 wzrostu rywala-Egipcjanina). Miasta gracza, wartości balansu i szczęście bez zmian."
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; iron-commander-stack-wait ALL PASS; generals-limit-invariant ALL PASS; test żywy w Chromium 22/22 (pełny stos, zwolnienie miejsca, stos normalny, limit 3 generałów, 498 bez toastu) — czerwony na bazie 3/12, mutacja czerwona, zrzut obejrzany; po scaleniu z FALAMI 955/956: tsc 0, logic 213/213, testy tematu zielone."
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; population-growth-citystate-neutral 25/0 (z testem na prawdziwym silniku; mutacja turn-economy z bazy 19/6); v85 86/0; v85-bonus 71/0; civ-bonusy 56/0; pace-save-migration 10/0; pomiar Evaluatora na prawdziwym silniku (ziarno 9191, Trudny, era 3, Egipt-Egipt): baza podgląd 8,5 / wynik tury 6,5, po zmianie 4,5 w obu, miasto gracza bez zmian (11)."
   ],
   "limits": [
-    "Nie zmierzono: trudność i koszty x4 (nie wpływają na komunikat), część testów generałów (generals-purchase-runtime, ai-general-war-campaign-live: timeout/brak bundla); hook removeAt tylko przy ?civTest=1."
+    "Nie zmierzono: żywa gra w przeglądarce; panele limitu populacji w main.ts dotyczą tylko miast gracza (bez zmian)."
   ],
-  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1)",
+  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-CITYSTATE-NEUTRAL-GROWTH-PREVIEW-Q1)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-03T19:40:56",
+  "hubGeneratedAt": "2026-12-03T19:44:21",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
-      "sizeBytes": 15065396
+      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+      "sizeBytes": 15065333
     }
   ],
-  "md5": "0733c8b99ee64f6f5dfdcd93ca7e68a6",
+  "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
