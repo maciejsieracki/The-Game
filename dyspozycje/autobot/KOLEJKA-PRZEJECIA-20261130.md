@@ -323,3 +323,7 @@ Ocena adaptera 24a8d93e i próba Chromium 3dc40ff3 odczytane zdalnie. Test dotar
 ## Odczyt FALI 953
 
 Na zdalnym main 4aadd3f019 opublikowano przycisk „Wróć na mapę” po porażce i zaktualizowano komunikat po kliknięciu „Zakończ turę” po zakończeniu gry. Odczytane raporty Final Control 1299ad57e i 9b9de8075 mają werdykt PASS-WITH-NOTES. Manifest przytacza testy Chromium 34/0 dla powrotu i menu oraz 19/0 dla komunikatu i zachowania stanu na trzech rozmiarach okna. SHA-256 pliku Gra-ROBOCZA.html pobranego z GitHuba zgadza się z manifestem: 7a5c5f5d9976742759363d21f2c7d98f17cbfbbeaf2532f7cbb96b698c14e95d. Pole releaseState nadal wskazuje FALĘ 950. Właściciel wydania powinien sprawdzić metadane. Brak zmian na gałęziach wznowienia SAVESTATEFIX, Q40 i drugiego generała.
+
+## Odczyt FALI 954
+
+Na zdalnym main 269a985da FALA 954 wdraża Q50=B: przejęcie zbuntowanego miasta przez AI zachodzi mimo wyczerpanego limitu wojen naturalnych, bez nowej wymuszonej wojny i z zachowaniem karencji pokoju pary. Final Control 8acb73cf7 PASS-WITH-NOTES: trzy scenariusze Chromium przeszły, scenariusz limitu czerwony na bazie. Wojny epoki i pełnej próby ochrony rebeliantów nie zmierzono. SHA-256 Gra-ROBOCZA.html pobranego z GitHuba zgodny z manifestem. Pole releaseState nadal wskazuje FALĘ 950. Bez nowego wyniku na gałęziach Q40, SAVESTATEFIX i drugiego generała.
