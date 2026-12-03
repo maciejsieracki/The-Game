@@ -1,0 +1,25 @@
+# FAKTY — R-WEB-MAP-RIVER-Q40C-LARGE-MASS-DECISION-Q47 (rzeki: co zrobić na większych lądach po decyzji Q40=C)
+
+Źródła (jedyne): raporty Operatora i Evaluatora Codexa na gałęzi `codex/q40-c-small-streams` w runie `R-WEB-MAP-RIVER-HYBRID-Q40` (raporty 00-decision, 11-operator-q40c-report, 19-operator-q40-ab-coastal-branches, 28-operator-q40-mrv-paired-search, 29-evaluator-mrv) oraz wcześniejsze pomiary generatora w `RZEKI-DRZEWO-1-4-16-2026-11-28.md` i `RZEKI-WARIANTY-B-C-2026-11-28.md` (inna, wcześniejsza implementacja — oznaczone niżej jako „wcześniejszy pomiar”). Wszystkie liczby to pomiary na generatorze map; w żywej grze w przeglądarce NIE zmierzono. Kod Codexa bazuje na starszym stanie gry i NIE jest w grze.
+
+## Co właściciel już zdecydował (nie podważać)
+- Wcześniej: rzeki mają mieć układ „drzewo”: jedna duża rzeka ma mieć co najmniej 4 średnie dopływy, a każdy średni co najmniej 4 małe (proporcja 1:4:16).
+- Q40=C (2 grudnia): na lądach o wielkości 8–56 pól dopuszczone są samodzielne krótkie rzeki do morza (2–8 pól); limit odstępu ujść rzek wzdłuż wybrzeża (najwyżej 7 pól bez ujścia) zostaje dla lądów od 8 pól; lądy 57–59 pól sprawdzać osobno, bez automatycznego rozszerzania wyjątku; na większych lądach zachować hierarchię 1:4:16.
+
+## Co zrobiono i co wyszło (wynik po 5 rundach pracy, na starszej bazie gry)
+- Krótkie rzeki na lądach 8–56 pól działają; testy hierarchii 1:4:16 są zielone (małe mapy 84×60: 68 z 68; duże mapy 168×120: 27 z 27); testy małych ujść zielone.
+- Duży test odstępu ujść (limit 7 pól) jest CZERWONY na dużych mapach (2 zaliczone, 2 niezaliczone). Mapa 168×120 „kontynenty”, ziarno 42: 11 lądów nie spełnia limitu; najgorszy odstęp 112 pól (ląd 265 pól, brzeg 112 pól, bez żadnej rzeki głównej). Inne lądy tej mapy: odstępy m.in. 86, 49, 107, 82, 76, 65, 34 pola; największy ląd (2005 pól) 30 pól; ląd 1011 pól — 43 pola; ląd 810 pól — 27 pól; kilka lądów od 83 do 590 pól ma 0 rzek głównych. Mapa 168×120 „pangea”, ziarno 7: jeden ląd 7056 pól, brzeg 313 pól, 12 drzew rzecznych, najgorszy odstęp 22 pola.
+- Ląd 83 pól (brzeg 34 pola, mapa kontynenty 168×120, ziarno 42): w ograniczonych przeszukiwaniach (m.in. 492 warianty tras, 50 000 rozwinięć na wariant) nie znaleziono pary drzew spełniającej jednocześnie hierarchię 1:4:16 i limit 7 pól; najlepsze pojedyncze drzewo miało odstęp 12 pól. To są wyniki negatywne w ograniczonym budżecie, NIE dowód, że rozwiązanie nie istnieje. Dla lądów 145 i 265 pól w ograniczonym przeszukiwaniu nie znaleziono nawet pełnego drzewa.
+- Ocena niezależna (Evaluator) po raporcie 28: ostatnia propozycja to jeszcze jeden ograniczony eksperyment (wspólne przeszukiwanie obu drzew naraz); jeśli się nie uda — poprosić właściciela o decyzję o dalszym budżecie lub zakresie; nie rozluźniać reguł po cichu.
+- Nie zmierzono: wygląd i odczucie w żywej grze; zgodność z aktualną bazą gry (od czasu pracy gra zmieniła się); wydajność generowania na dużych mapach po Q40=C; lądy 145 i 265 pól poza ograniczonym przeszukiwaniem.
+
+## Wcześniejszy pomiar innej implementacji (ten sam problem, nie ten sam kod)
+- Układ drzewa 1:4:16 bez dodatków dawał na mapach 84×60 „kontynenty” 2–4 duże rzeki zamiast 40–47, pokrycie mapy rzekami 0,35–0,64 zamiast 0,97–1,0 i największą lukę między ujściami 47–84 pola zamiast 9–20; generowanie mapy 75–85% krótsze na kontynentach, na pangei 84×60 o 40–52% dłuższe.
+- Prototyp „dołożyć krótkie rzeki do morza w pustych obszarach”: pokrycie 0,85–0,92 na kontynentach, luka ujść spadała do 14–40 pól (nadal ponad 7), około 9–108 dodatkowych rzek na mapę; dodatkowe rzeki krótkie i bez dopływów; na mapie Ziemi bez efektu (przyczyna nie zbadana).
+- Wariant „większy budżet dużych rzek”: pokrycie tylko 0,46–0,58, luka ujść prawie bez zmiany (56–112), czas generowania +10–50%.
+- Żaden wariant nie spełnił jednocześnie: pokrycie nie gorsze niż dziś, luka ≤ 7 pól, czas ≤ +20%.
+
+## Trzy możliwe kierunki dla lądów od 57 pól wzwyż (różnią się SKUTKIEM dla gracza)
+**A — zaakceptować: zostaje hierarchia 1:4:16, limit odstępu ujść 7 pól obowiązuje tylko na lądach 8–56 (gdzie go spełniają krótkie rzeki).** Na większych lądach ujścia mogą być daleko od siebie (w pomiarach 22–112 pól), niektóre lądy 83–590 pól bez rzeki. Praca: zmiana kontraktu testu ujść i dokończenie integracji; bez dalszych poszukiwań.
+**B — dołożyć krótkie rzeki do morza także na lądach od 57 pól (poza hierarchią, tylko te dodatkowe rzeki), tak aby zbliżyć się do limitu 7 pól.** Wyjątek od proporcji rozszerzony z lądów 8–56 na wszystkie lądy, ale tylko dla dodatkowych krótkich rzek; rzeki główne zachowują 1:4:16. Wcześniejszy prototyp dał pokrycie 0,85–0,92, ale odstęp 14–40 pól, więc osiągnięcie 7 NIE jest wykazane; dla dużych lądów algorytm nie został napisany i zmierzony na obecnym kodzie.
+**C — kontynuować poszukiwanie rozwiązania dokładnego (1:4:16 + limit 7 pól razem) na lądach od 57 pól, z ustalonym budżetem pracy.** Gracz nie widzi zmian, dopóki się nie uda; dla lądu 83 pól bounded poszukiwania nie dały rozwiązania; koszt: dalsze rundy pracy bez gwarancji wyniku.
