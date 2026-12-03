@@ -145,40 +145,69 @@ async function main() {
     snaps.push({ matrix1: await matrix('S0b-po-pokoju-gracz-A') });
     snaps.push(await warSnapshot(page, X, others, 'S0c-start-X'));
 
-    // S1: realna natural-wojna X->gracz (bez force). X ma 0 wojen, gracz 0 -> limit przepuszcza.
-    await page.evaluate(({ x }) => window.__truceTestDebug.declareWar(x, 0), { x: X });
-    snaps.push(await warSnapshot(page, X, others, 'S1-naturalna-X-gracz'));
+    // Scenariusze (WARLIMIT_SCEN):
+    //  limit  (domyślny, Q50=B): X ma 1 wojnę naturalną (limit wyczerpany) -> zdobycie miasta A
+    //         NIE tworzy drugiej wojny X-A; miasto przejęte; wojna naturalna X zostaje 1.
+    //  bez_wojny (a): X bez wojny naturalnej -> zdobycie zbuntowanego miasta WYBUCHA wojna X-A (1 naturalna).
+    //  gracz (d): gracz (0) zdobywa zbuntowane miasto A -> wojna 0-A wybucha (limit nie dotyczy gracza).
+    // Kontrola (c) = S2 w scenariuszu 'limit': zwykłe wypowiedzenie drugiej wojny X-A odrzucone.
+    const SCEN = process.env.WARLIMIT_SCEN || 'limit';
+    if (!['limit', 'bez_wojny', 'gracz'].includes(SCEN)) throw new Error('WARLIMIT_SCEN nieznany: ' + SCEN);
+    const ATK = SCEN === 'gracz' ? PLAYER : X; // zdobywca miasta
 
-    // S2: KONTROLA niewymuszonego wypowiedzenia X->A przy osiągniętym limicie X.
-    await page.evaluate(({ x, a }) => window.__truceTestDebug.declareWar(x, a), { x: X, a: A });
-    snaps.push(await warSnapshot(page, X, others, 'S2-kontrola-niewymuszona-X-A'));
+    if (SCEN === 'limit') {
+      // S1: realna natural-wojna X->gracz (bez force). X ma 0 wojen, gracz 0 -> limit przepuszcza.
+      await page.evaluate(({ x }) => window.__truceTestDebug.declareWar(x, 0), { x: X });
+      snaps.push(await warSnapshot(page, X, others, 'S1-naturalna-X-gracz'));
 
-    // S3: miasto A zbuntowane (okno ochrony 20 tur, prev=A), zdobyte przez X lejkiem 2
-    // (captureCityWithoutBattle). Lejek oblężniczy (resolveSiegeSurrender) wymaga wojny X z
+      // S2: KONTROLA (c) niewymuszonego wypowiedzenia X->A przy osiągniętym limicie X.
+      await page.evaluate(({ x, a }) => window.__truceTestDebug.declareWar(x, a), { x: X, a: A });
+      snaps.push(await warSnapshot(page, X, others, 'S2-kontrola-niewymuszona-X-A'));
+    }
+
+    // S3: miasto A zbuntowane (okno ochrony 20 tur, prev=A), zdobyte przez ATK lejkiem 2
+    // (captureCityWithoutBattle). Lejek oblężniczy (resolveSiegeSurrender) wymaga wojny z
     // rebeliantami (areEnemyOwners), a jej tu nie ma.
     await page.evaluate(({ cityId, prev }) => window.__rebelProtectionTestDebug.stageRebelCity(cityId, prev, 20), { cityId, prev: A });
     const protBefore = await page.evaluate((cid) => window.__rebelProtectionTestDebug.getCityProtectionState(cid), cityId);
-    await page.evaluate(({ cityId, atk }) => window.__rebelProtectionTestDebug.captureViaBattle(cityId, atk), { cityId, atk: X });
+    await page.evaluate(({ cityId, atk }) => window.__rebelProtectionTestDebug.captureViaBattle(cityId, atk), { cityId, atk: ATK });
     const protAfter = await page.evaluate((cid) => window.__rebelProtectionTestDebug.getCityProtectionState(cid), cityId);
-    snaps.push(await warSnapshot(page, X, others, 'S3-po-zdobyciu-zbuntowanego-miasta'));
+    const othersS3 = [PLAYER, A, X].filter((o) => o !== ATK);
+    snaps.push(await warSnapshot(page, ATK, othersS3, 'S3-po-zdobyciu-zbuntowanego-miasta'));
 
     const after = snaps[snaps.length - 1];
     const s1 = snaps.find((x) => x.label === 'S1-naturalna-X-gracz');
     const s2 = snaps.find((x) => x.label === 'S2-kontrola-niewymuszona-X-A');
+    const pairAtkA = after.pairs.find((p) => p.other === A).status === 'wojna';
+    const miastoPrzejete = !!protAfter && protAfter.ownerId === ATK;
+    const werdykt = {
+      scenariusz: SCEN,
+      natural_X_po_S1: s1 ? s1.warsNaturalne : null,
+      kontrola_S2_para_XA_w_wojnie: s2 ? s2.pairs.find((p) => p.other === A).status === 'wojna' : null,
+      wojna_zdobywca_A_po_S3: pairAtkA,
+      natural_zdobywca_po_S3: after.warsNaturalne,
+      miasto_przejete: miastoPrzejete,
+      limit_przekroczony: after.warsNaturalne > 1 || after.warsEpoki > 1,
+    };
+    // Kryteria binarne (wynik == oczekiwany), każde z osobna:
+    if (SCEN === 'limit') {
+      werdykt.pass = s1.warsNaturalne === 1 && werdykt.kontrola_S2_para_XA_w_wojnie === false
+        && after.warsNaturalne === 1 && pairAtkA === false && miastoPrzejete && werdykt.limit_przekroczony === false;
+    } else if (SCEN === 'bez_wojny') {
+      werdykt.pass = pairAtkA === true && after.warsNaturalne === 1 && miastoPrzejete;
+    } else {
+      werdykt.pass = pairAtkA === true && miastoPrzejete;
+    }
     result = {
       scenariusz: 'wojna wymuszona z ochrony rebeliantow vs limit wojen naturalnych',
+      scenariusz_kod: SCEN,
       ustawienia: { maxWojenNaturalnych: 1, maxWojenEpoki: 1, flagaLimitu: 'limitWojenAktywny=true (dane)', trudnosc: 'NIE_ZMIENIANA (domyslne ustawienia sandboksa playtest=mapa)' },
-      ids: { X_zdobywca_syntetyczny: X, A_wlasciciel_miasta: A, gracz: PLAYER, miasto: cityId },
+      ids: { X_syntetyczny_AI: X, A_wlasciciel_miasta: A, gracz: PLAYER, zdobywca: ATK, miasto: cityId },
       ochrona_przed: protBefore,
       ochrona_po: protAfter,
       miasto_wlasciciel_po: protAfter && protAfter.ownerId,
       snapshots: snaps,
-      werdykt: {
-        natural_X_po_S1: s1.warsNaturalne,
-        kontrola_S2_para_XA_w_wojnie: s2.pairs.find((p) => p.other === A).status === 'wojna',
-        natural_X_po_wymuszeniu_S3: after.warsNaturalne,
-        limit_przekroczony: after.warsNaturalne > 1 || after.warsEpoki > 1,
-      },
+      werdykt,
       consoleErrors: consoleErrors.slice(0, 20),
     };
   } finally {
@@ -187,7 +216,8 @@ async function main() {
   fs.writeFileSync(RESULT_PATH, JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result.werdykt, null, 2));
   console.log('RESULT_PATH=' + RESULT_PATH);
-  process.exit(0);
+  // Bramka automatyczna: exit 1 gdy kryterium scenariusza nie spełnione (przegląd Evaluatora, zarzut 2).
+  process.exit(result.werdykt.pass ? 0 : 1);
 }
 
 main().catch((e) => { console.error('FAIL', e && e.stack || e); process.exit(1); });
