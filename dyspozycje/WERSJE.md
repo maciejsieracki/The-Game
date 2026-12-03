@@ -1,3 +1,9 @@
+## ROBOCZA 7df04f0c -- 2026-12-03 -- FALA 952: Okna eliminacji i bitwy: przewijanie i dostęp do Zapisz (testowa)
+
+- Dwie poprawki układu okien: (1) nowa karta eliminacji cywilizacji ma stałą maksymalną wysokość (wysokość widoku minus margines) i przewija się wewnątrz zamiast wychodzić poza ekran; (2) przy otwartym oknie przedbitewnym menu gry z pozycją „Zapisz grę” jest nad oknem — wcześniej na oknach 1280x720 i 1366x768 przycisk Zapisz był zasłonięty.
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; elimination-spectacle 84/0; elimination-full-spoils 114/0; elimination-toast-merge 56/0; elimination-window-scroll 136/0 (czerwony na bazie 16 błędów); load-fail-toast-zindex 15/0; test dostępu Zapisz w oknie bitwy: czerwony na bazie, zielony po poprawce na 3 rozmiarach okna (żywy Chromium, Final Control).
+- Limity: Nie zmierzono: pełna aplikacja i zdobycie ostatniego miasta miasta-państwa (zgłoszenie Milet t32 nie odtworzone), okno bitwy w trakcie walki, wczytanie gry z okna przedbitewnego; poziom maksymalny ustawień częściowo.
+
 ## ROBOCZA 2c1a7b7a -- 2026-12-03 -- FALA 951: Korzystaj z zapasów w Auto-Żywieniu (testowa)
 
 - Nowa opcja per fotel (domyślnie wyłączona) w panelu państwa: „Korzystaj z zapasów” — Auto-Żywienie może utrzymać lub podnieść racje, gdy niedobór pokrywają zapasy państwa; stan opcji zapisuje się i wczytuje; AI i ręczne racje bez zmian. Poprawka testów bramki znikania zabitych jednostek (harness).

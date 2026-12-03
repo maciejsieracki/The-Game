@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "2c1a7b7a4424f3127678ad8b64f4e425",
-  "bundleSha256": "551c691ab51d016683847bbb6e66d68e037506d127fb2ee1f05e9abb72c2b19a",
-  "bundleBytes": 15062272,
+  "bundleMd5": "7df04f0cb409b3090d4f39ecb416f789",
+  "bundleSha256": "892778491758d733bc1ebc36b9c28e77ad909895d99969293f287b3385ad2818",
+  "bundleBytes": 15062769,
   "sourceSnapshot": {
-    "source": "main d6752ee5c + RATIONS FC 38cadc61d (ffe511300) + poprawka testów DEADUNIT fce3a620e",
+    "source": "main 554a62e45 + ELIMSCROLL FC adfc899a0 (2df8118be) + BTLSAVEMENU FC b747aea9b (c49607810)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 951: Nowa opcja per fotel (domyślnie wyłączona) w panelu państwa: „Korzystaj z zapasów” — Auto-Żywienie może utrzymać lub podnieść racje, gdy niedobór pokrywają zapasy państwa; stan opcji zapisuje się i wczytuje; AI i ręczne racje bez zmian. Poprawka testów bramki znikania zabitych jednostek (harness)."
+    "FALA 952: Dwie poprawki układu okien: (1) nowa karta eliminacji cywilizacji ma stałą maksymalną wysokość (wysokość widoku minus margines) i przewija się wewnątrz zamiast wychodzić poza ekran; (2) przy otwartym oknie przedbitewnym menu gry z pozycją „Zapisz grę” jest nad oknem — wcześniej na oknach 1280x720 i 1366x768 przycisk Zapisz był zasłonięty."
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; Auto-Żywienie flow-balance 24/0, live-recalc 65/0, stan-przycisku 93/0, population-growth 42/0; wojna Kamienia t60 17/0; żywy test w Chromium: opcja OFF→ON, tura, zapis z menu, OFF, tura, wczytanie → tura 2 i opcja ON, zero błędów strony."
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; elimination-spectacle 84/0; elimination-full-spoils 114/0; elimination-toast-merge 56/0; elimination-window-scroll 136/0 (czerwony na bazie 16 błędów); load-fail-toast-zindex 15/0; test dostępu Zapisz w oknie bitwy: czerwony na bazie, zielony po poprawce na 3 rozmiarach okna (żywy Chromium, Final Control)."
   ],
   "limits": [
-    "Nie zmierzono: poziom maksymalny ustawień (hak startu) i hotseat >0 z włączoną opcją; zapis flagi pokryty testem, żywy round-trip wykonał Evaluator."
+    "Nie zmierzono: pełna aplikacja i zdobycie ostatniego miasta miasta-państwa (zgłoszenie Milet t32 nie odtworzone), okno bitwy w trakcie walki, wczytanie gry z okna przedbitewnego; poziom maksymalny ustawień częściowo."
   ],
-  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-AUTO-RATIONS-AI-PARITY-Q1 i R-BITWA-DEAD-UNIT-DISAPPEARS-Q2)",
+  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-ELIMINATION-SPECTACLE-VIEWPORT-SCROLL-Q1 i R-WEB-BATTLE-WINDOW-COVERS-SAVE-MENU-Q1)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-03T11:35:56",
+  "hubGeneratedAt": "2026-12-03T12:36:20",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
-      "sizeBytes": 15062272
+      "md5": "7df04f0cb409b3090d4f39ecb416f789",
+      "sizeBytes": 15062769
     }
   ],
-  "md5": "2c1a7b7a4424f3127678ad8b64f4e425",
+  "md5": "7df04f0cb409b3090d4f39ecb416f789",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
