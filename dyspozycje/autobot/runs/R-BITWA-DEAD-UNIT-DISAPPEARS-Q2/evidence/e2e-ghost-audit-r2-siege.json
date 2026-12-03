@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-03T07:45:09.936Z",
+  "exe": "/usr/bin/google-chrome",
+  "results": [
+    {
+      "mode": "auto",
+      "siege": true,
+      "done": true,
+      "finished": true,
+      "roundNo": 150,
+      "stats": {
+        "frames": 9911,
+        "maxDeadSeen": 8,
+        "orphanMax": 0,
+        "checks": 9912,
+        "hp0Alive": 0,
+        "deadVisible": 0,
+        "deadAttached": 0
+      },
+      "kills": 8,
+      "violations": [],
+      "nViolations": 0,
+      "alive": [
+        22,
+        26
+      ],
+      "roster": [
+        28,
+        28
+      ],
+      "sceneChildren": 10769,
+      "winner": "remis",
+      "logTail": [
+        "  -> Archer ZALAMUJE MORALE i ucieka z pola!",
+        "Archer chybia w Phalanx (79>=15%).",
+        "Archer chybia w Phalanx (69>=15%).",
+        "Archer chybia w Archer (88>=43.78%).",
+        "=== PAT: 150 tur bez rozstrzygniecia -- SZTURM ODPARTY (remis): brak wylomu w murze/palisadzie, atakujacy sie wycofuja, miasto zostaje przy obroncy ===",
+        "=== Koniec bitwy: REMIS ==="
+      ],
+      "timedOut": false,
+      "ms": 166101,
+      "errors": []
+    }
+  ]
+}

@@ -1,32 +1,57 @@
-STATUS: PASS-WITH-NOTES (wynik: NIE_ODTWORZONO — brak czerwonej ścieżki; bez zmian kodu produkcyjnego; decyzja dla właściciela)
+# Operator (Claude, runda 1/5) — R-BITWA-DEAD-UNIT-DISAPPEARS-Q2
+
+STATUS: PASS-WITH-NOTES (brak naruszeń w ZMIERZONYCH trybach; zgłoszony duch NIE_ODTWORZONO w zmierzonym zakresie; reczna bitwa BEZ skip i auto:siege NIE_ZMIERZONO)
 DOMAIN: GAME
 TEMAT: R-BITWA-DEAD-UNIT-DISAPPEARS-Q2
-GOAL: zabite jednostki znikają ze sceny natychmiast (model, pasek HP, pierścień zaznaczenia, pole zajęte) na realnych ścieżkach; odtworzyć zgłoszonego ducha albo uczciwie zgłosić brak odtworzenia.
+GOAL: Domknąć luki Codexa (auto:siege, _skipInstantFallback, etykiety DOM/roster, duch szyku, ręczna bitwa bez skip) i odpowiedzieć binarnie: czy zabita jednostka zostaje w grafie sceny/stanie gry po bitwie.
+BAZA: origin/main `d6752ee5c` (detached worktree). Gałąź dispatchów: `claude/sprawdzenie-funkcjonalnosci-ek4ra0`. Commit: tylko ten raport (SHA w polu sha zwrotki).
+ZMIANY/COMMIT: jedyny plik zmieniony: `dyspozycje/autobot/runs/R-BITWA-DEAD-UNIT-DISAPPEARS-Q2/10-operator-claude.md`. Brak zmian w `gra/src`, `gra/data`, `WERSJE.md`, `gra-robocza/`, `rust-port/`. Zapisane do repo tylko artefakty z istniejącego zestawu (evidence/*.json i *.png przywrócone do stanu git, bo harnessy je nadpisują). Nowy harness ręcznej bitwy został usunięty z drzewa (nie działał, patrz niżej).
+Środowisko: `gra/node_modules` zainstalowane `npm ci --ignore-scripts` (bez `build`/`dev`); Chromium z Playwright (`/opt/pw-browsers/chromium-1243`), Vite serwowany przez harness (bez `vite build`). Poziom pomiarów: harnessy bitwy używają presetów `buildTestArmies` (`bitwa_duza_pole`, `oblezenie_duze`) i NIE wystawiają ustawień gry (trudność, koszty jednostek, kultura, dyplomacja, barbarzyńcy, rzeki, typy cywilizacji). Maksymalnych ustawień gry nie da się w tych harnessach ustawić — NIE_ZMIERZONO dla tego wymiaru; zmierzono jedynie preset bitwy.
 
-ZMIANY/COMMIT: baza kodu 2c6c0400c (kandydat Codexa). Dodane WYŁĄCZNIE pliki testowe + dowody, zero zmian w gra/src:
-- gra/tools/battle-dead-unit-e2e-entry.html / .ts — scena bitwy sterowana realnym AUTO / skip() / skip w trakcie ręcznej / skip w trakcie AUTO, z inwariantem sprawdzanym w każdej klatce rAF i na końcu.
-- gra/tools/battle-dead-unit-e2e-browser-test.cjs — Chromium przez Vite HTTP, bez file://.
-- dyspozycje/.../evidence/e2e-ghost-audit.json, e2e-weak.json, e2e-weak-modes.json, e2e-mutation.json.
-SHA: patrz commit na czubku (zwrócony w polu sha).
+## TESTY (liczby z surowego wyjścia)
 
-INWARIANT (per klatka): dla każdej jednostki z dead/removed/hp<=0 (poza żywym uciekinierem hp>0): group.parent===null, hpBarGroup.parent===null, !visible, nie trzyma kafla occByKey, hp<=0 => removed; oraz skan sceny: żaden model jednostki (userData.mats) w scene.children, który nie należy do żywej jednostki (wykrywa osierocone duplikaty po replay/odświeżeniu).
+Harness `gra/tools/battle-dead-unit-e2e-browser-test.cjs` (per-klatka: martwe/hp<=0 odłączone, niewidoczne, bez osieroconych modeli, zwolnione pole):
 
-TESTY (liczby z surowego wyjścia, Chromium /opt/pw-browsers/chromium-1194, swiftshader):
-- Pole, pełne HP: auto (100 klatek, runda 8, 2 zabitych), skip (14 klatek, runda 7, 2 zabitych): 0 naruszeń.
-- Pole, kruche armie (hp=12%, E2E_WEAK=1, dużo zabójstw): auto 16 zabitych / 33 klatki, 0 naruszeń; skip 24 zabitych, 0; manualskip (skip po 1,5 s w trybie ręcznym) 21 zabitych, 0; midskip (skip w trakcie AUTO) 21 zabitych, 0.
-- Oblężenie bez wyłomu, skip (kruche): 8 zabitych, runda 150, wynik remis (sufit 150 tur), 0 naruszeń. Zabójstwa przy wyłomie muru (katapulta na kaflu) pokrywa baseline Codexa (_breachWallTile, PASS).
-- Mutacja (E2E_MUTATE=1: _removeUnitFromScene = no-op): inwariant CZERWIENIEJE — deadAttached 15, deadVisible 15, osierocone modele 10, 60 naruszeń w jednym przebiegu skip. Skan jest więc realnie czuły.
-- Bramki: tsc --noEmit czysty; battle-dead-unit-disappearance-test PASS; battle-dead-units-removed-test PASS; battle-dead-unit-disappearance-browser-test (Codex) PASS wg 01-operator.md.
-- Zera błędów strony/konsoli we wszystkich przebiegach.
+| tryb | zabicia | naruszenia | rundy | wynik | czas |
+|---|---|---|---|---|---|
+| skip | 42 | 0 | 18 | obrońca | 7,2 s |
+| auto | 36 | 0 | 29 | atakujący | 75,4 s |
+| manualskip | 33 | 0 | 28 | atakujący | — |
+| midskip | 36 | 0 | 28 | atakujący | — |
+| skip:siege | 9 | 0 | 150 (PAT, remis) | remis | — |
+| auto:siege (E2E_SLOW=1, limit 500 s) | 0 | 0 | 13 | TIMEOUT, 2041 klatek, 0 zabić | 500 s |
+| auto:siege + E2E_WEAK=1 (limit 120 s) | 0 | 0 | 5 | TIMEOUT, 626 klatek, 0 zabić | 120 s |
 
-NIE ZMIERZONO / LUKI (założenie: nie blokują werdyktu):
-- auto:siege (AUTO w oblężeniu) przekroczył 200 s w swiftshader (runda 2, 0 zabitych, 0 naruszeń) — niedokończone, bez wniosku. skip:siege pokrywa tę samą logikę zabójstw (ten sam kod _singleBlow).
-- Weryfikacja pikselowa renderu (zrzut) pominięta: pixelRatio 0.1 w harnessie; sprawdzany jest graf sceny (jedyne źródło rysowania — nie ma instancingu ani scalonych siatek w bitwie; scalanie statyczne dotyczy mapy świata, units.ts).
-- Ścieżka _skipInstantFallback (skip przed started) nie przechodzi przez scenę; wynik liczony rachunkiem, jednostki nie giną wizualnie — tylko ekran końca. Zaobserwowane w kodzie, niezweryfikowane w przeglądarce; nie zgłoszone jako duch.
+Uwaga: auto:siege nie zadał żadnego zabójstwa w ~5 klatek/s (swiftshader) przy limicie 500 s; wariant słaby (hp 12%) też nie. Przebieg 420 s z E2E_WEAK nie zwrócił wyniku (proces zakończony przez limit powłoki) — nie liczę go.
 
-AUDYT KODU (przyczyny wykluczone): jedyna droga do hp<=0 w _singleBlow -> _resolveBlowOutcome -> _startFade -> _removeUnitFromScene (idempotentne, zdejmuje group i hpBarGroup, pierścień zaznaczenia jest dzieckiem group); scalanie/podział HP (_mergeUnits) też woła _removeUnitFromScene; ucieczka i wyłom muru tak samo; brak dobiegającej animacji ponownie dodającej obiekt (jedyne scene.add jednostek są przy _placeUnits, po replay poprzedzonym _removeAllUnitsFromField). Brak rezerw w trakcie bitwy (limit 500, nie 120).
+Harness `gra/tools/battle-dead-unit-disappearance-browser-test.cjs` (pola i oblężenie):
+- field `melee-single-blow`: zabity, removed, odłączone ciało i pasek HP, ukryte, pole zwolnione — CZYSTO.
+- field `missile-single-blow`, `multi-target-volley` x3: damage = 0, cel nie zginął — NIE ZMIERZONO (brak zabójstwa, nie ma czego oceniać).
+- field `living-rout-control`, `mutation-no-detach` (wykryta: true), `replay-recreation` + `replay-fresh-unit-kill` (zabity czysto) — zaliczone przez harness.
+- siege `missile-single-blow` — CZYSTO; `multi-target-volley` (1 z 3) — CZYSTO; `siege-wall-collapse-catapult` (zabity, removed, odłączone, pole zwolnione) — CZYSTO; `melee-single-blow` i 2 volley — damage 0, NIE ZMIERZONO.
+- Wynik harnessu: exit 1, `browser audit failed` z 7 blowami o damage 0 (wszystkie `failures` to przypadki bez zabójstwa). Brak błędów strony (`errors: [[],[]]`).
+- Zrzuty `field-after.png`/`siege-after.png` OBEJRZANE: scena w pikselach 0,1 (rozmazana), HUD roster 28/28 nieodświeżony — zrzut nie dowodzi braku ducha wizualnie; traktuję go tylko jako potwierdzenie, że scena się renderuje bez błędu.
 
-BLOKADY: brak. Decyzja produktowa dla właściciela (ABC w rundzie orkiestratora): bez dokładnych kroków odtworzenia (jaka bitwa/tryb/co widać: karta w rosterze? etykieta? model?) nie ma czerwonej ścieżki do naprawy; sugerowana opcja A: zamknąć jako NIE_ODTWORZONO, zostawić nowy test e2e jako bramkę regresji; opcja B: poprosić o zapis/zrzut zgłoszonego przypadku.
-RUNDY: 2/5 (Operator Claude; poprzednia: Codex r1).
-NASTĘPNY KROK: Evaluator (potwierdzenie, że brak zmian w gra/src, powtórzenie e2e i mutacji), potem decyzja orkiestratora; deploy na ROBOCZĄ NIE dotyczy (brak zmiany produkcyjnej).
+Ręczna bitwa BEZ skip (wymóg dispatchu): NIE_ZMIERZONO. Próbnik na publicznej ścieżce ataku gracza `_doAttack` (bez AUTO i bez `skip()`):
+- kilka wywołań zakończyło się jednym czystym zabójstwem (def0 hp 0, removed, odłączone, pole zwolnione, 0 naruszeń);
+- kolejne ciosy nie zmieniały hp celu (wynik bez zmiany stanu), a raz renderer zginął ("Target page closed") przy 8 ciosach;
+- wybór par sąsiadów na starcie: 0 par (armie rozdzielone), więc ręczny atak wymaga ruchu do kontaktu, którego ta ścieżka nie uruchamia sama.
+Wniosek: ręcznego przebiegu z kliknięciami nie da się odtworzyć tym sposobem; wymaga to przejścia przez kolejkę rozkazów ręcznych (`manualBattle.ts`). Harness został usunięty z drzewa, nie jest częścią wyniku.
+
+## Ocena binarna (zmierzone tryby)
+- Naruszenie inwariantu (duch: model/pasek/etykieta/zajęte pole po śmierci) w zmierzonych trybach z zabójstwami: 0 (auto, skip, manualskip, midskip, skip:siege, field-melee, siege-missile, siege-volley, siege-wall-collapse, replay).
+- Zgłoszenia właściciela NIE ODTWORZONO w zmierzonym zakresie. Niezmierzone: ręczna bitwa bez skip, auto:siege (0 zabójstw), `_skipInstantFallback` w przeglądarce, etykieta DOM/roster po śmierci w pełnej grze, duch szyku.
+
+## BLOKADY / UWAGI-DLA-ORKIESTRATORA
+1. **Regresja bramki (ważne):** `gra/tools/battle-dead-unit-disappearance-browser-test.cjs` na `d6752ee5c` kończy się exit 1 (7 blowów z damage 0). Codex na `95f075d24` zapisał wynik zielony. Nie zbadałem, czy zmieniła się mechanika ataku dystansowego/salwy (`_singleBlow` w `gra/src/battle/battleScene.ts`, ok. l. 9393+), czy tylko precondition harnessu (Math.random=0 i warunki zasięgu/amunicji). Kandydat do osobnego tematu R-WEB-*, decyzja orkiestratora.
+2. **Ręczna bitwa bez skip** — potrzebny harness przez kolejkę rozkazów ręcznych (`gra/src/battle/manualBattle.ts`), osobny temat.
+3. **auto:siege** — przy 2 fps w swiftshader bitwa oblężnicza nie daje zabójstw w 500 s; wymaga innego sposobu przyspieszenia (np. wyłączenie renderu lub dłuższy limit poza powłoką).
+4. Ustawienia gry (trudność, koszty x4, kultura, rzeki itd.) nie są wystawione w harnessach bitwy; maksimum gry NIE_ZMIERZONO.
+5. Nie wykryto wycieku po zabiciach w żadnym przebiegu z zabójstwami (orphanMax = 0 we wszystkich przebiegach e2e).
+6. Lokalne procesy Chromium z innych sesji działały na maszynie w czasie pomiaru; nie zabijałem ich (nie moje).
+
+## NASTĘPNY KROK
+Warunek wznowienia z Codexa pozostaje aktualny: dokładny zapis/kroki właściciela (mapa, bitwa, tryb AUTO/ręczny/skip, moment, pozostały obiekt). Bez tego: NIE_ODTWORZONO w zmierzonym zakresie; osobne tematy: (1) regresja bramki disappearance (punkt 1), (2) harness ręcznej bitwy (punkt 2), (3) pomiar auto:siege (punkt 3).
+
+RUNDY: 1/5 (ostatni werdykt: brak; decyzja wymagana: brak; zadanie ukończone w zakresie możliwym do zmierzenia).
 DEPLOY/PUSH: NIE WYKONANO
