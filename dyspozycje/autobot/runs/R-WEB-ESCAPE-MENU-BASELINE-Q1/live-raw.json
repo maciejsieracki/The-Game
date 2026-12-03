@@ -1,0 +1,100 @@
+{
+  "rows": [
+    {
+      "state": "a: zwykła partia, Escape",
+      "before": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      },
+      "after": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      },
+      "menuOpened": false
+    },
+    {
+      "state": "b: menu pauzy otwarte, Escape",
+      "before": {
+        "pauseBox": 1,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BUTTON"
+      },
+      "after": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BUTTON"
+      },
+      "menuClosed": true
+    },
+    {
+      "state": "c: modal zapisu otwarty, Escape",
+      "before": {
+        "pauseBox": 1,
+        "saveDialog": 1,
+        "victoryLoseOverlay": 0,
+        "activeTag": "INPUT"
+      },
+      "after": {
+        "pauseBox": 1,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      }
+    },
+    {
+      "state": "c2: drugi Escape po zamknięciu modalu",
+      "after": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      },
+      "menuOpened": false
+    },
+    {
+      "state": "d: po porażce, przed powrotem",
+      "before": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 1,
+        "activeTag": "BODY"
+      }
+    },
+    {
+      "state": "d: po „Wróć na mapę”",
+      "after": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      }
+    },
+    {
+      "state": "d: po powrocie, Escape",
+      "before": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      },
+      "after": {
+        "pauseBox": 0,
+        "saveDialog": 0,
+        "victoryLoseOverlay": 0,
+        "activeTag": "BODY"
+      },
+      "menuOpened": false
+    },
+    {
+      "state": "d-kontrola: przycisk Menu po powrocie",
+      "pauseBoxAfterButton": 1
+    }
+  ],
+  "errors": []
+}
