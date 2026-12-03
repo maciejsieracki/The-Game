@@ -29223,6 +29223,11 @@ async function boot(): Promise<void> {
         notifySaveBlockedByBattle();
         return;
       }
+      // R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1: menu pauzy w oknie ataku AI.
+      if (isSaveBlockedByAiAttackWindow()) {
+        notifySaveBlockedByAiAttackWindow();
+        return;
+      }
       // R-WEB-SAVE-BLOCK-PRE-CAPITAL-Q43B: menu pauzy / przycisk zapisu przed stolicą.
       if (isSaveBlockedByFirstCity()) {
         notifySaveBlockedByFirstCity();
@@ -29248,6 +29253,9 @@ async function boot(): Promise<void> {
           } else if (isSaveBlockedByFirstCity()) {
             // R-WEB-SAVE-BLOCK-PRE-CAPITAL-Q43B: dialog otwarty, zapis przed stolicą -- komunikat o stolicy.
             notifySaveBlockedByFirstCity();
+          } else if (isSaveBlockedByAiAttackWindow()) {
+            // R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1: dialog otwarty, zapis w oknie ataku AI.
+            notifySaveBlockedByAiAttackWindow();
           } else {
             // P-ZAPIS-CICHY-BLAD-QUOTA-MYLACY-KOMUNIKAT: przy 'quota' pokaż
             // prawdziwą przyczynę (brak MIEJSCA, nie brak API) -- ten sam ton
@@ -38894,6 +38902,7 @@ async function boot(): Promise<void> {
           hidePreBattle();
         },
         onSave: () => doQuickSave(false),
+        saveBlockedNote: preBattleSaveBlockedNote,
       }, {
         defaultAction: 'manual',
         manualControlAllowed: atkRosterRef.some(u => u.isGeneral === true),
@@ -39711,6 +39720,7 @@ async function boot(): Promise<void> {
           finishIncomingBattleUi();
         },
         onSave: () => doQuickSave(false),
+        saveBlockedNote: preBattleSaveBlockedNote,
       }, {
         defaultAction: 'manual',
         manualControlAllowed: defRosterRef.some(u => u.isGeneral === true),
@@ -42715,6 +42725,7 @@ async function boot(): Promise<void> {
           showSiegeMapPanel(ctx, siegePanelActions, siegeTurnByCity.get(city.id) ?? 1);
         },
         onSave: () => doQuickSave(false),
+        saveBlockedNote: preBattleSaveBlockedNote,
       }, {
         defaultAction: 'manual',
         manualControlAllowed: atkRosterRef.some(u => u.isGeneral === true),
@@ -43253,6 +43264,24 @@ async function boot(): Promise<void> {
     function notifySaveBlockedByFirstCity(): void {
       showHintMessage('Zapis niedostępny przed założeniem pierwszego miasta', 3000, undefined, true);
     }
+    // R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1 (decyzja Q51=A): zapis niedostępny w oknie
+    // przedbitewnym ataku komputera, czyli gdy tura AI czeka na rozstrzygnięcie bitwy
+    // (aiTurnAwaitingBattle lub zaplanowane wznowienie aiCmdResume). Wznowienie tury AI po
+    // wczytaniu gubi resztę tury AI i bitwę, więc zapis w tym stanie jest odrzucany.
+    // Po rozstrzygnięciu bitwy flagi są zerowane i zapis działa ponownie.
+    // / EN: saving is blocked while the AI attack pre-battle window is open (AI turn waiting
+    // for the battle to resolve). Cleared after the battle resolves.
+    function isSaveBlockedByAiAttackWindow(): boolean {
+      return aiTurnAwaitingBattle || aiCmdResume != null;
+    }
+    const AI_ATTACK_SAVE_NOTE = 'Zapis niedostępny w trakcie ataku — zapisz po rozstrzygnięciu bitwy';
+    function notifySaveBlockedByAiAttackWindow(): void {
+      showHintMessage(AI_ATTACK_SAVE_NOTE, 3000, undefined, true);
+    }
+    /** Komunikat dla przycisku Zapisz w oknie przedbitewnym (null = zapis dostępny). */
+    function preBattleSaveBlockedNote(): string | null {
+      return isSaveBlockedByAiAttackWindow() ? AI_ATTACK_SAVE_NOTE : null;
+    }
 
     // Zwraca pełny wynik zapisu (ok + reason), nie goły boolean -- wołający musi
     // znać powód niepowodzenia (np. 'quota'), żeby pokazać trafny komunikat
@@ -43272,6 +43301,11 @@ async function boot(): Promise<void> {
       // (stolicy) żadna ścieżka zapisu nie zapisuje (menu, Ctrl+S, dialog, hooki testowe).
       if (isSaveBlockedByFirstCity()) {
         notifySaveBlockedByFirstCity();
+        return { ok: false, reason: 'other' };
+      }
+      // R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1: twarda bramka -- okno ataku AI otwarte.
+      if (isSaveBlockedByAiAttackWindow()) {
+        notifySaveBlockedByAiAttackWindow();
         return { ok: false, reason: 'other' };
       }
       try {
@@ -43305,6 +43339,11 @@ async function boot(): Promise<void> {
       // R-WEB-SAVE-BLOCK-PRE-CAPITAL-Q43B: Ctrl+S przed stolicą -- komunikat, bez zapisu.
       if (isSaveBlockedByFirstCity()) {
         notifySaveBlockedByFirstCity();
+        return false;
+      }
+      // R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1: Ctrl+S / przycisk w oknie ataku AI.
+      if (isSaveBlockedByAiAttackWindow()) {
+        notifySaveBlockedByAiAttackWindow();
         return false;
       }
       // LOSS-COUNTERS (obrona r2, zarzut 5): po porażce szybki zapis nie idzie do slotu autosave
@@ -43442,6 +43481,11 @@ async function boot(): Promise<void> {
       // R-WEB-SAVE-BLOCK-PRE-CAPITAL-Q43B: autozapis nie zapisuje przed założeniem stolicy.
       if (isSaveBlockedByFirstCity()) {
         console.warn('[Autosave] pomijam -- przed założeniem pierwszego miasta, tura=' + turn);
+        return;
+      }
+      // R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1: autozapis nie zapisuje w oknie ataku AI.
+      if (isSaveBlockedByAiAttackWindow()) {
+        console.warn('[Autosave] pomijam -- okno ataku AI otwarte, tura=' + turn);
         return;
       }
       // N3: pomiń tę turę, jeśli poprzedni zapis (na dysk, potencjalnie wolny)

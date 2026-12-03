@@ -157,6 +157,10 @@ export interface PreBattleCallbacks {
   /** Zwraca true gdy zapis się powiódł (toast na overlay).
    * MIGRACJA IDB: Promise -- doQuickSave (main.ts) zapisuje teraz do IndexedDB. */
   onSave?: () => Promise<boolean>;
+  /** R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1: komunikat, gdy zapis jest chwilowo
+   * niedostępny (np. okno ataku AI); przycisk Zapisz wtedy wyszarzony z wyjaśnieniem.
+   * / EN: when non-null the Save button is greyed out with this explanation. */
+  saveBlockedNote?: () => string | null;
 }
 
 export interface PreBattleOptions {
@@ -845,6 +849,7 @@ function buildDeployPanel(
   defaultManual: boolean,
   hasSave: boolean,
   manualControlAllowed: boolean,
+  saveBlockedNote: string | null = null,
 ): HTMLElement {
   const defenderCanRetreat = info.defenderCanRetreat === true;
   const showRetreat = canRetreat || defenderCanRetreat;
@@ -875,7 +880,9 @@ function buildDeployPanel(
   // manualControlAllowed ogranicza dopiero sterowanie na polu bitwy (BattleScene).
   btns.push('<button type="button" class="pb-btn pb-primary" data-act="deploy">' + deployIcon + esc(deployLabel) + '</button>');
   if (hasSave) {
-    btns.push('<button type="button" class="pb-btn" data-act="save">Zapisz</button>');
+    btns.push(saveBlockedNote === null
+      ? '<button type="button" class="pb-btn" data-act="save">Zapisz</button>'
+      : '<button type="button" class="pb-btn" data-act="save" disabled>Zapisz</button>');
   }
 
   const noRetreatBar = showRetreat
@@ -891,11 +898,14 @@ function buildDeployPanel(
   const enterLabel = defaultManual ? deployLabel : 'Auto';
   const keysParts: string[] = ['<b>Enter</b> = ' + esc(enterLabel)];
   if (showRetreat) keysParts.push('<b>Esc</b> = Wycofaj');
-  if (hasSave) keysParts.push('<b>Zapisz</b> dostępny przed bitwą');
+  if (hasSave && saveBlockedNote === null) keysParts.push('<b>Zapisz</b> dostępny przed bitwą');
   const keys = '<div class="pb-keys">' + keysParts.join(' · ') + '</div>';
 
   const prognoza = info.prognoza
     ? '<div class="pb-note">' + esc(info.prognoza) + '</div>'
+    : '';
+  const saveNoteHtml = hasSave && saveBlockedNote !== null
+    ? '<div class="pb-note">' + esc(saveBlockedNote) + '</div>'
     : '';
   const commanderNote = manualControlAllowed
     ? ''
@@ -913,6 +923,7 @@ function buildDeployPanel(
     oddsHtml(info, canRetreat) +
     modPillsHtml(allMods) +
     prognoza +
+    saveNoteHtml +
     commanderNote +
     '<div class="pb-btns">' + btns.join('') + '</div>' +
     noRetreatBar +
@@ -949,7 +960,7 @@ function buildOverlay(info: PreBattleInfo, cb: PreBattleCallbacks, opts?: PreBat
     rosterHtml(info.atakujacy, 'atk', isYouAtk) +
     rosterHtml(info.obronca, 'def', isYouDef);
 
-  overlay.appendChild(buildDeployPanel(info, canRetreat, defaultManual, !!cb.onSave, manualControlAllowed));
+  overlay.appendChild(buildDeployPanel(info, canRetreat, defaultManual, !!cb.onSave, manualControlAllowed, cb.saveBlockedNote?.() ?? null));
 
   const dismiss = (): void => hidePreBattle();
   overlay.querySelector('[data-act="cancel"]')?.addEventListener('click', () => { cb.onCancel(); dismiss(); });
