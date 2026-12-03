@@ -1,0 +1,1036 @@
+{
+ "tag": "S777-default",
+ "seed": 777,
+ "battle": "default",
+ "turns": 8,
+ "startedAt": "2026-12-03T23:05:41.607Z",
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": false,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "wysoki",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "records": [
+  {
+   "kind": "window-channels",
+   "turn": 3,
+   "rec": {
+    "label": "window",
+    "turn": 3,
+    "window": true,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": true,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Zapis niedostępny w trakcie bitwy"
+     ],
+     "diff": {
+      "added": [],
+      "changed": []
+     },
+     "saved": false
+    },
+    "pbSave": {
+     "clicked": null,
+     "hints": [],
+     "diff": {
+      "added": [],
+      "changed": []
+     },
+     "saved": false
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 6210,
+     "dialogInput": "brak-dialogu",
+     "dialogCloseMs": 0,
+     "hints": [],
+     "diff": {
+      "added": [],
+      "changed": []
+     },
+     "saved": false,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": true,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 3,
+   "turn1": 4,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 0,
+    "aiNearCapital": 36,
+    "aiUnitsTotal": 39
+   },
+   "seenAwait": true,
+   "awaitInfo": {
+    "turn0": 3,
+    "preBattleOpen": false
+   },
+   "sceneSeen": true,
+   "awSeen": true,
+   "samples": 103,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339289643,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    },
+    {
+     "t": 1796339291932,
+     "aw": true,
+     "pb": false,
+     "scene": false,
+     "summary": true,
+     "res": false,
+     "pend": false
+    },
+    {
+     "t": 1796339292676,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": true,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-3",
+     "label": "Autozapis · Rzym · rok 3850 p.n.e. · tura 4 · Standardowy · Trudny",
+     "tura": 4,
+     "savedAt": "2026-12-03T23:08:10.035Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 4,
+   "rec": {
+    "label": "boundary",
+    "turn": 4,
+    "window": false,
+    "kontynuuj": true,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 4)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3850 p.n.e. · tura 4 · Standardowy · Trudny",
+        "tura": 4,
+        "savedAt": "2026-12-03T23:08:34.081Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 1493,
+     "dialogInput": "klik",
+     "dialogCloseMs": 2282,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T4 boundary 17367» (tura 4)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t4-boundary-17367-mx861uwt",
+        "label": "Q2 S777-default T4 boundary 17367",
+        "tura": 4,
+        "savedAt": "2026-12-03T23:08:41.021Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 4,
+   "turn1": 5,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 1,
+    "aiNearCapital": 54,
+    "aiUnitsTotal": 58
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 18,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339325710,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-4",
+     "label": "Autozapis · Rzym · rok 3800 p.n.e. · tura 5 · Standardowy · Trudny",
+     "tura": 5,
+     "savedAt": "2026-12-03T23:08:46.318Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 5,
+   "rec": {
+    "label": "boundary",
+    "turn": 5,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 5)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3800 p.n.e. · tura 5 · Standardowy · Trudny",
+        "tura": 5,
+        "savedAt": "2026-12-03T23:08:54.178Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 2174,
+     "dialogInput": "klik",
+     "dialogCloseMs": 2661,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T5 boundary 36577» (tura 5)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t5-boundary-36577-mx862adh",
+        "label": "Q2 S777-default T5 boundary 36577",
+        "tura": 5,
+        "savedAt": "2026-12-03T23:09:01.061Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 5,
+   "turn1": 6,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 2,
+    "aiNearCapital": 72,
+    "aiUnitsTotal": 76
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 16,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339346284,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-5",
+     "label": "Autozapis · Rzym · rok 3750 p.n.e. · tura 6 · Standardowy · Trudny",
+     "tura": 6,
+     "savedAt": "2026-12-03T23:09:06.789Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 6,
+   "rec": {
+    "label": "boundary",
+    "turn": 6,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 6)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3750 p.n.e. · tura 6 · Standardowy · Trudny",
+        "tura": 6,
+        "savedAt": "2026-12-03T23:09:14.853Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 2412,
+     "dialogInput": "klik",
+     "dialogCloseMs": 2865,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T6 boundary 57940» (tura 6)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t6-boundary-57940-mx862rmt",
+        "label": "Q2 S777-default T6 boundary 57940",
+        "tura": 6,
+        "savedAt": "2026-12-03T23:09:23.429Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 6,
+   "turn1": 7,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 3,
+    "aiNearCapital": 90,
+    "aiUnitsTotal": 96
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 17,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339367731,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-6",
+     "label": "Autozapis · Rzym · rok 3700 p.n.e. · tura 7 · Standardowy · Trudny",
+     "tura": 7,
+     "savedAt": "2026-12-03T23:09:28.258Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 7,
+   "rec": {
+    "label": "boundary",
+    "turn": 7,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 7)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3700 p.n.e. · tura 7 · Standardowy · Trudny",
+        "tura": 7,
+        "savedAt": "2026-12-03T23:09:36.092Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 2760,
+     "dialogInput": "klik",
+     "dialogCloseMs": 3478,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T7 boundary 78913» (tura 7)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t7-boundary-78913-mx8638bm",
+        "label": "Q2 S777-default T7 boundary 78913",
+        "tura": 7,
+        "savedAt": "2026-12-03T23:09:45.059Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 7,
+   "turn1": 8,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 4,
+    "aiNearCapital": 108,
+    "aiUnitsTotal": 114
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 14,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339389852,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-7",
+     "label": "Autozapis · Rzym · rok 3650 p.n.e. · tura 8 · Standardowy · Trudny",
+     "tura": 8,
+     "savedAt": "2026-12-03T23:09:50.265Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 8,
+   "rec": {
+    "label": "boundary",
+    "turn": 8,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 8)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3650 p.n.e. · tura 8 · Standardowy · Trudny",
+        "tura": 8,
+        "savedAt": "2026-12-03T23:09:56.770Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 3471,
+     "dialogInput": "klik",
+     "dialogCloseMs": 3858,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T8 boundary 99925» (tura 8)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t8-boundary-99925-mx863pgr",
+        "label": "Q2 S777-default T8 boundary 99925",
+        "tura": 8,
+        "savedAt": "2026-12-03T23:10:07.275Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 8,
+   "turn1": 9,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 5,
+    "aiNearCapital": 126,
+    "aiUnitsTotal": 132
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 14,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339411481,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-8",
+     "label": "Autozapis · Rzym · rok 3600 p.n.e. · tura 9 · Standardowy · Trudny",
+     "tura": 9,
+     "savedAt": "2026-12-03T23:10:11.864Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 9,
+   "rec": {
+    "label": "boundary",
+    "turn": 9,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 9)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3600 p.n.e. · tura 9 · Standardowy · Trudny",
+        "tura": 9,
+        "savedAt": "2026-12-03T23:10:18.789Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 2963,
+     "dialogInput": "klik",
+     "dialogCloseMs": 4600,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T9 boundary 21495» (tura 9)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t9-boundary-21495-mx8645zo",
+        "label": "Q2 S777-default T9 boundary 21495",
+        "tura": 9,
+        "savedAt": "2026-12-03T23:10:28.692Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 9,
+   "turn1": 10,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 6,
+    "aiNearCapital": 144,
+    "aiUnitsTotal": 151
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 11,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339434098,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-9",
+     "label": "Autozapis · Rzym · rok 3550 p.n.e. · tura 10 · Standardowy · Trudny",
+     "tura": 10,
+     "savedAt": "2026-12-03T23:10:34.639Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 10,
+   "rec": {
+    "label": "boundary",
+    "turn": 10,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 10)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3550 p.n.e. · tura 10 · Standardowy · Trudny",
+        "tura": 10,
+        "savedAt": "2026-12-03T23:10:42.613Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 4744,
+     "dialogInput": "klik",
+     "dialogCloseMs": 4634,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T10 boundary 45569» (tura 10)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t10-boundary-45569-mx864qcs",
+        "label": "Q2 S777-default T10 boundary 45569",
+        "tura": 10,
+        "savedAt": "2026-12-03T23:10:55.085Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "turn0": 10,
+   "turn1": 11,
+   "diplo": {
+    "status": "wojna",
+    "turnsAtWar": 7,
+    "aiNearCapital": 162,
+    "aiUnitsTotal": 169
+   },
+   "seenAwait": false,
+   "awaitInfo": null,
+   "sceneSeen": false,
+   "awSeen": false,
+   "samples": 13,
+   "bareSamples": 0,
+   "transitions": [
+    {
+     "t": 1796339459557,
+     "aw": false,
+     "pb": false,
+     "scene": false,
+     "summary": false,
+     "res": false,
+     "pend": false
+    }
+   ],
+   "probes": [],
+   "eotAutosave": [
+    {
+     "key": "idb:autosave-10",
+     "label": "Autozapis · Rzym · rok 3500 p.n.e. · tura 11 · Standardowy · Trudny",
+     "tura": 11,
+     "savedAt": "2026-12-03T23:10:59.995Z"
+    }
+   ],
+   "eotQuickChanged": false,
+   "awaitingAtEnd": false,
+   "endTurnInProgressAtEnd": false
+  },
+  {
+   "kind": "boundary-channels",
+   "turn": 11,
+   "rec": {
+    "label": "boundary",
+    "turn": 11,
+    "window": false,
+    "kontynuuj": false,
+    "stateBefore": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    },
+    "ctrlS": {
+     "hints": [
+      "Szybki zapis (tura 11)"
+     ],
+     "diff": {
+      "added": [],
+      "changed": [
+       {
+        "key": "idb:autosave",
+        "label": "Szybki zapis · Rzym · rok 3500 p.n.e. · tura 11 · Standardowy · Trudny",
+        "tura": 11,
+        "savedAt": "2026-12-03T23:11:07.970Z"
+       }
+      ]
+     },
+     "saved": true
+    },
+    "menu": {
+     "menuOpened": true,
+     "saveItem": true,
+     "dialogWaitMs": 2858,
+     "dialogInput": "klik",
+     "dialogCloseMs": 5537,
+     "hints": [
+      "Gra zapisana: «Q2 S777-default T11 boundary 70535» (tura 11)"
+     ],
+     "diff": {
+      "added": [
+       {
+        "key": "idb:q2-s777-default-t11-boundary-70535-mx8658jb",
+        "label": "Q2 S777-default T11 boundary 70535",
+        "tura": 11,
+        "savedAt": "2026-12-03T23:11:18.647Z"
+       }
+      ],
+      "changed": []
+     },
+     "saved": true,
+     "close": "resume"
+    },
+    "stateAfter": {
+     "aw": false,
+     "pb": false,
+     "pend": false,
+     "scene": false,
+     "summary": false,
+     "res": false
+    }
+   }
+  }
+ ],
+ "settingsAfterStart": {
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny",
+  "wzrostSurowcowZEpoka": false,
+  "kosztJednostekPace": "wysoki",
+  "difficulty": "hard"
+ },
+ "war": {
+  "target": 19,
+  "aiTypes": [
+   "Zwiadowca",
+   "Wojownik"
+  ],
+  "placedIds": 18,
+  "type": "Wojownik",
+  "playerType": "Zwiadowca",
+  "playerPlaced": 0
+ },
+ "preWarTurn": 3,
+ "warReplaced": [
+  {
+   "turn": 3,
+   "placed": 18
+  },
+  {
+   "turn": 4,
+   "placed": 18
+  },
+  {
+   "turn": 5,
+   "placed": 18
+  },
+  {
+   "turn": 6,
+   "placed": 18
+  },
+  {
+   "turn": 7,
+   "placed": 18
+  },
+  {
+   "turn": 8,
+   "placed": 18
+  },
+  {
+   "turn": 9,
+   "placed": 18
+  },
+  {
+   "turn": 10,
+   "placed": 18
+  }
+ ],
+ "errors": [
+  "[console] [Autosave] rotacyjny slot=autosave-1 tura=2",
+  "[console] [Autosave] rotacyjny slot=autosave-2 tura=3",
+  "[console] [Autosave] rotacyjny slot=autosave-3 tura=4",
+  "[console] [EndTurn] Clearing stale AI battle resume flags",
+  "[console] [Save] autosave tura=4",
+  "[console] [Save] slot=q2-s777-default-t4-boundary-17367-mx861uwt label=Q2 S777-default T4 boundary 17367 tura=4",
+  "[console] [Autosave] rotacyjny slot=autosave-4 tura=5",
+  "[console] [Save] autosave tura=5",
+  "[console] [Save] slot=q2-s777-default-t5-boundary-36577-mx862adh label=Q2 S777-default T5 boundary 36577 tura=5",
+  "[console] [Autosave] rotacyjny slot=autosave-5 tura=6",
+  "[console] [Save] autosave tura=6",
+  "[console] [Save] slot=q2-s777-default-t6-boundary-57940-mx862rmt label=Q2 S777-default T6 boundary 57940 tura=6",
+  "[console] [Autosave] rotacyjny slot=autosave-6 tura=7",
+  "[console] [Save] autosave tura=7",
+  "[console] [Save] slot=q2-s777-default-t7-boundary-78913-mx8638bm label=Q2 S777-default T7 boundary 78913 tura=7",
+  "[console] [Autosave] rotacyjny slot=autosave-7 tura=8",
+  "[console] [Save] autosave tura=8",
+  "[console] [Save] slot=q2-s777-default-t8-boundary-99925-mx863pgr label=Q2 S777-default T8 boundary 99925 tura=8",
+  "[console] [Autosave] rotacyjny slot=autosave-8 tura=9",
+  "[console] [Save] autosave tura=9",
+  "[console] [Save] slot=q2-s777-default-t9-boundary-21495-mx8645zo label=Q2 S777-default T9 boundary 21495 tura=9",
+  "[console] [Autosave] rotacyjny slot=autosave-9 tura=10",
+  "[console] [Save] autosave tura=10",
+  "[console] [Save] slot=q2-s777-default-t10-boundary-45569-mx864qcs label=Q2 S777-default T10 boundary 45569 tura=10",
+  "[console] [Autosave] rotacyjny slot=autosave-10 tura=11",
+  "[console] [Save] autosave tura=11",
+  "[console] [Save] slot=q2-s777-default-t11-boundary-70535-mx8658jb label=Q2 S777-default T11 boundary 70535 tura=11"
+ ],
+ "finishedAt": "2026-12-03T23:11:22.226Z"
+}
