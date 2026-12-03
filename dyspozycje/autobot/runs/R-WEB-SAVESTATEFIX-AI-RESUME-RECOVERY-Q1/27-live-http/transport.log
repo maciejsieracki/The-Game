@@ -1,0 +1,7 @@
+HTTP server 127.0.0.1:18765, document root /dev/shm/savestatefix-test24/gra/dist. Server log clock was UTC+01:00.
+2026-12-03 02:45:36Z GET /index.html?civTest=1&civSeed=4242 -> 200
+2026-12-03 02:45:36Z GET /audio-pack-1.js -> 200
+2026-12-03 02:45:36Z GET /audio-pack-3.js -> 200
+2026-12-03 02:45:36Z GET /audio-pack-2.js -> 200
+2026-12-03 02:45:39Z GET /index.html -> 200
+2026-12-03 02:45:43Z GET /favicon.ico -> 404 (non-blocking)

@@ -1,0 +1,11 @@
+started_utc=2026-12-03T02:45:36Z (first HTTP request; process launch time not recorded)
+finished_utc=2026-12-03T02:45:45Z
+phase=control-fixture-setup
+seed=4242
+transport=http://127.0.0.1:18765
+chromium=/usr/bin/chromium
+runner_sha256=2260626f7da26e12b7cb5c57cc48b207a002aac4f90bafcaaca179866dba22b2
+manifest_sha256=8f287eafcd92c76c1ce7612919be887dcc526d46ebf1281065809dc8c75e29dc
+exit_code=1
+classification=UNQUALIFIED_ATTEMPT
+reason=fixture lacks player unit/AI city; combined guard makes missing predicate(s) indistinguishable
