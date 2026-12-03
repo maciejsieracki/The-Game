@@ -12435,15 +12435,13 @@ export function enforceRiverTreeParentRatio(
   const resultPaths = nextPaths.slice();
   const resultKinds = nextKinds.slice();
   const occupied = collectPathHexKeysForKinds(resultPaths, resultKinds, ['main', 'medium', 'tributary', 'short']);
-  // Q47=B: na lądach 57+ krótki ciek nie może wejść na drzewa główne ani ich sąsiedztwo (halo).
+  // Q47=B (Q53=A): na lądach 57+ krótki ciek nie może wejść na pola drzew głównych (main/medium/tributary).
+  // Sąsiedztwo tych pól NIE jest zablokowane — krótka rzeka może biec obok dużej rzeki.
   const treeHalo = new Set<string>();
   for (let i = 0; i < resultPaths.length; i++) {
     const kind = resultKinds[i];
     if (kind !== 'main' && kind !== 'medium' && kind !== 'tributary') continue;
-    for (const c of resultPaths[i] ?? []) {
-      treeHalo.add(hexKey(c.q, c.r));
-      for (const [dq, dr] of HEX_DIRECTIONS) treeHalo.add(hexKey(c.q + dq, c.r + dr));
-    }
+    for (const c of resultPaths[i] ?? []) treeHalo.add(hexKey(c.q, c.r));
   }
   const deterministicRand = () => 0.5;
   for (const mass of groupLandMassKeys(hexes)) {

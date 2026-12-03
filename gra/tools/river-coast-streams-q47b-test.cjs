@@ -4,7 +4,7 @@
  * Asercje (mapa 84x60, kontynenty, ziarno 42, rivers=high):
  *  A. są dodatkowe krótkie rzeki (kind 'short') na lądach 57+ (czerwone bez wariantu B),
  *  B. każda ma 2–8 heksów, sąsiednie kroki, kończy się na morzu i startuje na lądzie tej masy,
- *  C. żaden heks nie leży na drzewie głównym (main/medium/tributary) ani w jego sąsiedztwie,
+ *  C. żaden heks nie leży na polu drzewa głównego (main/medium/tributary); sąsiedztwo dozwolone (Q53=A),
  *  D. żaden heks nie należy do innej rzeki (brak nachodzenia na siebie),
  *  E. determinizm: dwa generowania tej samej mapy dają identyczne ścieżki,
  *  F. mutacja: z wyłączonym wariantem B (baza) liczba dodatkowych krótkich rzek na lądach 57+ = 0.
@@ -44,6 +44,7 @@ const SEED = 42;
 const TYP = 'kontynenty';
 const DENSITY = { rivers: 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
 const LARGE_MIN = 57;
+const HEX_NEIGH = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
 const SHORT_MIN_LEN = 2;
 const SHORT_MAX_LEN = 8;
 
@@ -79,7 +80,6 @@ function analyse(map) {
     if (kinds[i] !== 'main' && kinds[i] !== 'medium' && kinds[i] !== 'tributary') continue;
     for (const c of paths[i] ?? []) {
       treeHalo.add(key(c));
-      for (const [dq, dr] of M.HEX_DIRECTIONS) treeHalo.add(`${c.q + dq},${c.r + dr}`);
     }
   }
   const large = [];
@@ -121,7 +121,13 @@ for (const { path: p, mass } of a.large) {
 ok(lenBad === 0, `B: długość 2–8 heksów dla wszystkich dodatkowych krótkich rzek (złe ${lenBad})`);
 ok(stepBad === 0, `B: sąsiednie kroki co 1 heks (złe kroki ${stepBad})`);
 ok(seaBad === 0, `B: koniec na morzu i start na lądzie masy (złe ${seaBad})`);
-ok(haloBad === 0, `C: brak wejścia na drzewa główne i ich sąsiedztwo (złe ${haloBad})`);
+ok(haloBad === 0, `C: brak wejścia na pola drzew głównych (sąsiedztwo dozwolone) (złe ${haloBad})`);
+// C2: sąsiedztwo drzew głównych jest dozwolone — co najmniej jedna dodatkowa krótka rzeka biegnie obok drzewa (dowód, że reguła nie blokuje sąsiadów).
+let nearTree = 0;
+for (const { path: p } of a.large) {
+  if (p.some((c) => HEX_NEIGH.some(([dq, dr]) => a.treeHalo.has(`${c.q + dq},${c.r + dr}`)))) nearTree++;
+}
+ok(nearTree >= 1, `C2: dodatkowe krótkie rzeki biegną na sąsiedztwie drzew głównych (liczba ${nearTree})`);
 
 // D: heksy dodatkowych krótkich rzek nie należą do żadnej innej ścieżki (drzewa dzielą heksy rodzica celowo).
 const largeIdx = new Set(a.large.map((x) => x.idx));
