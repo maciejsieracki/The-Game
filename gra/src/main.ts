@@ -1080,7 +1080,7 @@ import {
 } from './game/capital-capture';
 import { cityPopulationCap, loadEconParams, resolvePopulationCapMatrixDelta, sumBuildingHappinessFromBuiltIds } from './game/economy';
 import { civMatrixBonusyForCivKey } from './game/civ-bonuses';
-import { attemptGeneralPurchase, canRecruitGeneral, canSpawnQueuedGeneral, planGeneralLimitDemotions, shouldAiBuyGeneral, generalFollowDestination, generalLimitForEra, nearestLivingGeneral, planDeferredGeneralMarchBatch, stoneGeneralUnitId } from './game/generals';
+import { attemptGeneralPurchase, canRecruitGeneral, canSpawnQueuedGeneral, planGeneralLimitDemotions, shouldAiBuyGeneral, generalFollowDestination, generalLimitForEra, nearestLivingGeneral, planDeferredGeneralMarchBatch, stoneGeneralUnitId, generalBirthWaitsForStack, generalPurchaseNeedsStackWarning, generalStackFullReason, generalStackWaitNote, generalStackWarningToast } from './game/generals';
 import { promoteAiUnitForEra } from './game/ai-era-unit-promotion';
 import { executeUnitReplace, type UnitReplaceExecuteDeps } from './game/unit-replace-execute';
 import { aiUnitReplaceCap, loadAiUnitReplaceMaxFraction, planAiUnitReplaceOrder, aiReplaceKeepsArmyClass, aiReplaceReserveOk } from './game/ai-unit-replace-plan';
@@ -8408,6 +8408,8 @@ async function boot(): Promise<void> {
       limit: number;
       title: ReturnType<typeof armyLeaderTitle>;
       disabledReason?: string;
+      /** R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: stały komunikat, gdy opłacony generał czeka na miejsce w stosie stolicy. */
+      stackWaitNote?: string;
     } | null {
       const city = cities.find(c => c.id === cityId);
       if (!city || city.id !== capitalCityIdForOwner(city.ownerId)) return null;
@@ -8416,6 +8418,9 @@ async function boot(): Promise<void> {
         .reduce((sum, c) => sum + (cityProd.get(c.id)?.rekrutacja ?? []).filter(item => item.isGeneral === true).length, 0);
       const limit = generalLimitForEra(empireEpochForOwner(city.ownerId));
       const best = bestGeneralUnitForOwner(city.ownerId);
+      const stackLimit = armyStackLimit();
+      const freeSlots = stackFreeSlots(units, city.ownerId, city.q, city.r, stackLimit);
+      const stackWaits = generalBirthWaitsForStack(queued, freeSlots);
       return {
         // Keep the offer's base unit name raw; cityPanel adds the visible General prefix once.
         item: best ? { ...best, isGeneral: true } : null,
@@ -8423,10 +8428,21 @@ async function boot(): Promise<void> {
         alive,
         queued,
         limit,
-        disabledReason: canRecruitGeneral(empireEpochForOwner(city.ownerId), { alive, queued })
-          ? undefined
-          : `Limit generałów epoki osiągnięty (${alive + queued}/${limit})`,
+        disabledReason: !canRecruitGeneral(empireEpochForOwner(city.ownerId), { alive, queued })
+          ? `Limit generałów epoki osiągnięty (${alive + queued}/${limit})`
+          : freeSlots <= 0 ? generalStackFullReason(stackLimit) : undefined,
+        stackWaitNote: stackWaits ? generalStackWaitNote(stackLimit) : undefined,
       };
+    }
+
+    /** R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: jednorazowy toast po zakupie generala (wspolny dla obu paneli). */
+    function notifyGeneralPurchaseStackWarning(cityId: string, accepted: boolean): void {
+      const city = cities.find(c => c.id === cityId);
+      if (!accepted || !city) return;
+      if (city.ownerId === ME() && city.id === capitalCityIdForOwner(city.ownerId)
+        && generalPurchaseNeedsStackWarning(stackFreeSlots(units, city.ownerId, city.q, city.r, armyStackLimit()))) {
+        showHintMessage(generalStackWarningToast(), 4200);
+      }
     }
 
     /** Existing Generals keep the live combat/model type of their owner's strongest available unit. */
@@ -30563,6 +30579,16 @@ async function boot(): Promise<void> {
         syncUnitsRender();
         return ids;
       },
+      /** R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1 (tylko test ?civTest=1): usuwa n jednostek gracza z pola. */
+      removeAt: (q: number, r: number, n: number): number => {
+        let left = n;
+        for (let i = units.length - 1; i >= 0 && left > 0; i--) {
+          const u = units[i];
+          if (u && u.q === q && u.r === r && u.ownerId === 0 && u.isGeneral !== true) { units.splice(i, 1); left--; }
+        }
+        syncUnitsRender();
+        return n - left;
+      },
       /** Test-only (R-WEB-ROSTER-SPACE-NEXT-ACTIVE-UNIT-Q1): ustaw flagę `oblegane` miasta. */
       setCityBesieged: (cityId: string, on: boolean): boolean => {
         const c = cities.find(x => x.id === cityId);
@@ -36043,9 +36069,10 @@ async function boot(): Promise<void> {
       getGeneralRecruitmentOffer: (cityId: string) => generalRecruitmentOfferForCity(cityId),
       onPurchaseGeneral: (cityId: string, itemId: string, koszt: number, origin: RecruitOrigin = 'city') => {
         const city = cities.find(c => c.id === cityId);
-        return city
-          ? purchaseRecruitmentUnit(cityId, itemId, koszt, city.ownerId, 1, { isGeneral: true, origin })
-          : false;
+        if (!city) return false;
+        const accepted = purchaseRecruitmentUnit(cityId, itemId, koszt, city.ownerId, 1, { isGeneral: true, origin });
+        notifyGeneralPurchaseStackWarning(cityId, accepted);
+        return accepted;
       },
       onCancelRecruitment: (cityId: string, itemId: string, koszt: number) => {
         const city = cities.find(c => c.id === cityId);
@@ -51149,9 +51176,10 @@ async function boot(): Promise<void> {
         getGeneralRecruitmentOffer: (cityId: string) => generalRecruitmentOfferForCity(cityId),
         onPurchaseGeneral: (cityId: string, itemId: string, koszt: number, origin: RecruitOrigin = 'city') => {
           const city = cities.find(c => c.id === cityId);
-          return city
-            ? purchaseRecruitmentUnit(cityId, itemId, koszt, city.ownerId, 1, { isGeneral: true, origin })
-            : false;
+          if (!city) return false;
+          const accepted = purchaseRecruitmentUnit(cityId, itemId, koszt, city.ownerId, 1, { isGeneral: true, origin });
+          notifyGeneralPurchaseStackWarning(cityId, accepted);
+          return accepted;
         },
         getCivBonusy: (ownerId: number) => civBonusyForOwnerId(ownerId),
         getCivKey: (ownerId: number) => civKeyForOwnerId(ownerId),

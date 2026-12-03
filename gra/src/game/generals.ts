@@ -151,3 +151,35 @@ export function planDeferredGeneralMarchBatch(
   if (marchingIds.length > 0) enqueue(marchingIds);
   return marchingIds;
 }
+
+/**
+ * R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1 (Q48=A): czy opłacony generał w kolejce stolicy czeka na
+ * wolne miejsce w stosie. Narodziny wstrzymuje pełny stos na polu stolicy (R-WEB-ARMY-STACK-LIMIT-Q1, bez
+ * zmian reguł); ta funkcja wyłącznie decyduje, czy gracz ma zobaczyć komunikat o czekaniu.
+ */
+export function generalBirthWaitsForStack(queuedGenerals: number, freeSlotsInCapital: number): boolean {
+  return Math.max(0, Math.floor(queuedGenerals)) > 0 && Math.max(0, Math.floor(freeSlotsInCapital)) <= 0;
+}
+
+/**
+ * R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: ostrzeżenie po zakupie generała, gdy pole stolicy ma
+ * co najwyżej jedno wolne miejsce (jedna jednostka więcej zapełni stos i narodziny się wstrzymają).
+ */
+export function generalPurchaseNeedsStackWarning(freeSlotsAfterPurchase: number): boolean {
+  return Math.max(0, Math.floor(freeSlotsAfterPurchase)) <= 1;
+}
+
+/** Powód blokady przycisku „Rekrutuj” generała, gdy pole stolicy jest pełne (zakup odrzucany przed opłatą). */
+export function generalStackFullReason(limit: number): string {
+  return `Pole stolicy jest pełne (${limit} jednostek) — zakup generała możliwy, gdy zwolni się miejsce w stosie`;
+}
+
+/** Stały komunikat w karcie generała: opłacony generał czeka na wolne miejsce w stolicy. */
+export function generalStackWaitNote(limit: number): string {
+  return `Generał czeka na wolne miejsce w stolicy — pole jest pełne (${limit} jednostek). Narodziny wstrzymane do zwolnienia miejsca.`;
+}
+
+/** Jednorazowy komunikat po zakupie generała przy zapełniającym się polu stolicy. */
+export function generalStackWarningToast(): string {
+  return 'Generał zamówiony. Jeśli stos w stolicy się zapełni, generał będzie czekał na wolne miejsce.';
+}
