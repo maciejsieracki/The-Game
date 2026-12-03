@@ -1,0 +1,12 @@
+2026-12-03T00:37:12.009Z START {"build":"/dev/shm/ration-integration-output","activation":"HTMLElement.click(), isTrusted=false"}
+2026-12-03T00:37:13.191Z BROWSER_READY
+2026-12-03T00:37:18.684Z PAGE_LOADED
+2026-12-03T00:38:36.389Z GAME_READY {"turn":1,"cities":8,"awaiting":false}
+2026-12-03T00:38:39.893Z DOM_CLICK_BEGIN {"label":"HUD Spichlerz"}
+2026-12-03T00:38:47.830Z DOM_CLICK_DONE {"label":"HUD Spichlerz","isTrusted":false,"tagName":"SPAN","type":null}
+2026-12-03T00:39:01.182Z DOM_CLICK_BEGIN {"label":"checkbox Korzystaj z zapasow"}
+2026-12-03T00:39:09.946Z DOM_CLICK_DONE {"label":"checkbox Korzystaj z zapasow","isTrusted":false,"tagName":"INPUT","type":"checkbox"}
+2026-12-03T00:39:11.287Z STOCKPILE_TOGGLED_OFF_TO_ON
+2026-12-03T00:39:14.402Z DOM_CLICK_BEGIN {"label":"Spichlerz close"}
+2026-12-03T00:39:20.950Z DOM_CLICK_DONE {"label":"Spichlerz close","isTrusted":false,"tagName":"BUTTON","type":"button"}
+2026-12-03T00:39:39.095Z FAIL {"message":"locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[data-act=\"end\"]') to be visible\u001b[22m\n","lastCompletedClick":{"label":"Spichlerz close","isTrusted":false,"tagName":"BUTTON","type":"button"}}

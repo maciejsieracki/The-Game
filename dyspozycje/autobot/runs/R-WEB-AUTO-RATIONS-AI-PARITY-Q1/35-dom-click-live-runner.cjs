@@ -13,9 +13,9 @@ const http = require('node:http');
 const ROOT = path.resolve(__dirname, '../../../../');
 const BUILD = process.env.RATION_BUILD_DIR || '/dev/shm/ration-integration-output';
 const PORT = Number(process.env.RATION_HTTP_PORT || 8765);
-const OUT_JSON = path.join(__dirname, '34-dom-click-live-result.json');
-const OUT_SHOT = path.join(__dirname, '34-dom-click-live-after-load.png');
-const OUT_LOG = path.join(__dirname, '34-dom-click-live.log');
+const OUT_JSON = path.join(__dirname, '35-dom-click-live-result.json');
+const OUT_SHOT = path.join(__dirname, '35-dom-click-live-after-load.png');
+const OUT_LOG = path.join(__dirname, '35-dom-click-live-run.log');
 const clickEvidence = [];
 const mark = (name, data) => {
   const line = `${new Date().toISOString()} ${name}${data === undefined ? '' : ' ' + JSON.stringify(data)}\n`;
@@ -122,7 +122,7 @@ async function domClick(locator, label) {
       backdropOpen: document.querySelector('.civ-emp-backdrop')?.classList.contains('open') ?? null,
     }));
     assert.deepEqual(panelClosed, { panelOpen: false, backdropOpen: false }, 'Spichlerz close must clear the visible panel/backdrop state');
-    const eot = page.locator('button[data-act="end"]');
+    const eot = page.locator('.civ-bottom-bar button[data-end]');
     await domClick(eot, 'HUD end turn');
     await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t + 1 && !window.__eraTestDebug.isEndTurnInProgress(), turn0, { timeout: 240000 });
     const afterTurn = await page.evaluate(() => ({ turn: window.__eraTestDebug.getWorldState().turn, progress: window.__eraTestDebug.isEndTurnInProgress(), gate: window.__nnsMeasureDebug.gateInfo() }));
@@ -130,7 +130,7 @@ async function domClick(locator, label) {
     assert.equal(afterTurn.progress, false, 'end-turn progress must clear');
     mark('REAL_HUD_EOT_DONE', { from: turn0, to: afterTurn.turn, progress: afterTurn.progress });
 
-    await domClick(page.locator('button[data-act="menu"]').first(), 'HUD pause menu');
+    await domClick(page.locator('.civ-hud button[data-act="menu"]'), 'HUD pause menu');
     const pause = page.locator('.civ-pause');
     await pause.waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await pause.isVisible(), true, 'pause menu must visibly open');
@@ -159,13 +159,13 @@ async function domClick(locator, label) {
       const panel = document.querySelector('.civ-emp-panel');
       return !!panel && !panel.classList.contains('open');
     }, undefined, { timeout: 15000 });
-    await domClick(page.locator('button[data-act="end"]'), 'HUD end turn before load');
+    await domClick(page.locator('.civ-bottom-bar button[data-end]'), 'HUD end turn before load');
     await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t + 1 && !window.__eraTestDebug.isEndTurnInProgress(), savedTurn, { timeout: 240000 });
     const beforeLoadState = await page.evaluate(() => ({ turn: window.__eraTestDebug.getWorldState().turn, progress: window.__eraTestDebug.isEndTurnInProgress() }));
     assert.equal(beforeLoadState.turn, savedTurn + 1, 'pre-load turn must differ from the saved turn');
     assert.equal(beforeLoadState.progress, false, 'pre-load end-turn progress must clear');
     mark('PRE_LOAD_DIVERGED_STATE', { ...beforeLoadState, stockpile: beforeLoadSetting, savedTurn });
-    await domClick(page.locator('button[data-act="menu"]').first(), 'HUD pause menu before load');
+    await domClick(page.locator('.civ-hud button[data-act="menu"]'), 'HUD pause menu before load');
     await pause.waitFor({ state: 'visible', timeout: 15000 });
 
     await domClick(page.locator('.civ-pause [data-act="load"]'), 'pause menu load');
