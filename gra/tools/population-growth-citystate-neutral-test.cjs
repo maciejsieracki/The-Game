@@ -121,5 +121,105 @@ console.log('\n=== Podgląd (previewCityEconomy / advanceCityEconomy): wzrost ja
     'podgląd nie czyta już civKey wprost z ownerCivByOwnerId');
 }
 
+// ---------------------------------------------------------------------------
+// BEHAWIORALNIE (PRAWDZIWY silnik): podgląd (previewCityEconomy) i wynik tury (advanceCityEconomy)
+// dla miasta-państwa tego samego typu co gracz (owner 9, civ 'grecy' = civ gracza owner 0) muszą dawać
+// wzrostProcent identyczny jak dla miasta bez wpisu civ (ścieżka neutralna z growthCivMapForSameTypeRivals).
+// Test żyje w tym samym pliku co okablowanie, żeby pokrywać allowlistę populacja-growth-*.cjs.
+// ---------------------------------------------------------------------------
+console.log('\n=== Zachowanie (previewCityEconomy / advanceCityEconomy, silnik prawdziwy, poziom TRUDNY, tempo WYSOKIE) ===');
+{
+  const esb = require(path.resolve(__dirname, '..', 'node_modules', 'esbuild'));
+  const ENTRY2 = path.resolve(__dirname, '.population-growth-citystate-neutral-behav-entry.ts');
+  const BUNDLE2 = path.resolve(__dirname, '.population-growth-citystate-neutral-behav-bundle.cjs');
+  fs.writeFileSync(ENTRY2, `
+import { generateMap, DEFAULT_WIDTH, DEFAULT_HEIGHT } from '../src/map/generator';
+import { computeStartPlacements } from '../src/units/setup';
+import { foundCity, cityName } from '../src/game/cities';
+import { loadGameData } from '../src/data/loader';
+import { previewCityEconomy, advanceCityEconomy } from '../src/game/turn-economy';
+export { generateMap, DEFAULT_WIDTH, DEFAULT_HEIGHT, computeStartPlacements, foundCity, cityName, loadGameData, previewCityEconomy, advanceCityEconomy };
+`, 'utf8');
+  let B;
+  try {
+    esb.buildSync({
+      entryPoints: [ENTRY2], bundle: true, platform: 'node', format: 'cjs', outfile: BUNDLE2,
+      loader: { '.json': 'json', '.ts': 'ts' }, target: ['node16'], logLevel: 'warning',
+    });
+    B = require(BUNDLE2);
+  } catch (e) {
+    console.error('[behav] bundle failed:', e.message || e);
+    failed++;
+    B = null;
+  } finally {
+    try { fs.unlinkSync(ENTRY2); } catch {}
+    try { fs.unlinkSync(BUNDLE2); } catch {}
+  }
+  if (B) {
+    const data = B.loadGameData();
+    const map = B.generateMap(B.DEFAULT_WIDTH, B.DEFAULT_HEIGHT, 9191);
+    const start = B.computeStartPlacements(map, data);
+    const aiStart = start.aiStarts[0];
+    const settler = {
+      id: 'csneutral_behav_settler', ownerId: 9, typeId: 'Osadnik', category: 'osadnik',
+      q: aiStart.q, r: aiStart.r, ruch: 2, ruchLeft: 2,
+    };
+    const city = B.foundCity(settler, [], map, B.cityName(9));
+    eq(city !== null, true, 'fixture: miasto-państwo (owner 9) założone na prawdziwej mapie');
+    if (city) {
+      const cities = [city];
+      const pid = city.id;
+      const prev = (ownerCiv, humanIds) => {
+        const r = B.previewCityEconomy(
+          cities, map, data, 'hard', new Map(), 1, new Set(), ownerCiv, new Map(),
+          undefined, undefined, new Map(), new Map(), undefined, new Map(), new Map(),
+          undefined, undefined, undefined, new Map(), new Map(), new Map(), new Map(), humanIds,
+        );
+        const t = r.perCity.find(x => x.cityId === pid);
+        return t ? t.wzrostProcent : undefined;
+      };
+      const adv = (ownerCiv) => {
+        // Układ 24 argumentów zgodny z ai-nauka-podzial-tura1-seed-test.cjs (advanceArgs).
+        const r = B.advanceCityEconomy(
+          cities,            //  1 cities
+          map,               //  2 map
+          data,              //  3 data
+          'hard',            //  4 difficulty
+          [],                //  5 econUnits
+          new Map(),         //  6 growthMultByCity
+          new Map(),         //  7 builtByCity
+          1,                 //  8 playerEra
+          new Set(),         //  9 playerZbadane
+          ownerCiv,          // 10 ownerCivByOwnerId
+          new Map(),         // 11 orderMultByCity
+          undefined,         // 12 resolveOwnerEra
+          undefined,         // 13 resolveOwnerTech
+          'wysoki',          // 14 wzrostLudnosciPace
+          undefined, undefined, undefined, undefined, undefined, undefined, undefined, // 15-21
+          new Map(),         // 22 ownerDefaultPodzialHandluByOwner
+          undefined,         // 23 manpowerHeal
+          new Map(),         // 24 ownerDefaultPodzialPracyByOwner
+        );
+        const t = r.perCity.find(x => x.cityId === pid);
+        return t ? t.wzrostProcent : undefined;
+      };
+      const sameTypeMap = new Map([[0, 'grecy'], [9, 'grecy']]);   // miasto-państwo tego samego typu co gracz
+      const neutralMap = new Map([[0, 'grecy']]);                  // ta sama sytuacja, miasto-państwo bez civ (ścieżka neutralna)
+      const foreignMap = new Map([[0, 'grecy'], [9, 'chinczycy']]);// kontrola: inna cywilizacja, premia zostaje
+      const pSame = prev(sameTypeMap, [0]);
+      const pNeutral = prev(neutralMap, [0]);
+      const pForeign = prev(foreignMap, [0]);
+      console.log(`  [info] podgląd wzrostProcent: same-type=${pSame} neutral=${pNeutral} foreign-civ=${pForeign}`);
+      eq(typeof pSame === 'number' && Number.isFinite(pSame), true, 'podgląd: miasto-państwo ma policzony wzrostProcent');
+      eq(pSame, pNeutral, 'podgląd (silnik prawdziwy): miasto-państwo tego samego typu co gracz = wzrost bez premii cywilizacji');
+      eq(pForeign !== pNeutral, true, 'kontrola: miasto-państwo INNEJ cywilizacji zachowuje premię (wynik różny od neutralnego)');
+      const aSame = adv(sameTypeMap);
+      const aNeutral = adv(neutralMap);
+      console.log(`  [info] tura wzrostProcent: same-type=${aSame} neutral=${aNeutral}`);
+      eq(aSame, aNeutral, 'wynik tury (silnik prawdziwy): miasto-państwo tego samego typu = wzrost bez premii cywilizacji');
+    }
+  }
+}
+
 console.log('\n--- wynik: ' + passed + ' pass, ' + failed + ' fail ---\n');
 process.exit(failed > 0 ? 1 : 0);
