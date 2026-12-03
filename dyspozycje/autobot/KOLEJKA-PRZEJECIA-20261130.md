@@ -327,3 +327,9 @@ Na zdalnym main 4aadd3f019 opublikowano przycisk „Wróć na mapę” po poraż
 ## Odczyt FALI 954
 
 Na zdalnym main 269a985da FALA 954 wdraża Q50=B: przejęcie zbuntowanego miasta przez AI zachodzi mimo wyczerpanego limitu wojen naturalnych, bez nowej wymuszonej wojny i z zachowaniem karencji pokoju pary. Final Control 8acb73cf7 PASS-WITH-NOTES: trzy scenariusze Chromium przeszły, scenariusz limitu czerwony na bazie. Wojny epoki i pełnej próby ochrony rebeliantów nie zmierzono. SHA-256 Gra-ROBOCZA.html pobranego z GitHuba zgodny z manifestem. Pole releaseState nadal wskazuje FALĘ 950. Bez nowego wyniku na gałęziach Q40, SAVESTATEFIX i drugiego generała.
+
+## Odczyt FAL 955 i 956
+
+- FALA 955 f04667894 wdraża Q51=A i blokuje zapis w oczekującym oknie ataku AI. Final Control bc9e7cb1f PASS-WITH-NOTES. Chromium na ziarnach 4242 i 777 potwierdził odrzucenie zapisu w oknie i możliwość zapisu po bitwie. Menu i Ctrl+S w oknie nie zostały zmierzone na żywo. To zabezpieczenie przed utworzeniem problematycznego zapisu; nie dostarcza pomiaru odtwarzania dawnych zapisów SAVESTATEFIX.
+- FALA 956 63eb95cce wdraża Q52=A. Miasta-państwa typu gracza zachowują nazwy i wygląd, a wzrost i limit populacji liczą bez premii cywilizacji. Final Control według manifestu PASS-WITH-NOTES. Dla ziarna 4242 w T16 wynik 9:9 zamiast 15:12. T30 i ziarno 1337 niezmierzone. Podglądy i prognoza AI wymagają osobnego tematu.
+- Sumy SHA-256 obu plików gry pobranych z GitHuba zgodne z manifestami. Pole releaseState w obu nadal wskazuje FALĘ 950. Gałęzie wznowienia Q40, SAVESTATEFIX i drugiego generała bez nowego wyniku.
