@@ -110,7 +110,18 @@ async function domClick(locator, label) {
     const turn0 = setup.turn;
     const closePanel = page.locator('.civ-emp-close[data-close]');
     await domClick(closePanel, 'Spichlerz close');
-    await page.locator('.civ-emp-panel').waitFor({ state: 'hidden', timeout: 15000 });
+    // This panel stays mounted while closed; product visibility is represented by
+    // removal of `.open` (CSS translates it out of view and disables pointer input).
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('.civ-emp-panel');
+      const backdrop = document.querySelector('.civ-emp-backdrop');
+      return !!panel && !panel.classList.contains('open') && !!backdrop && !backdrop.classList.contains('open');
+    }, undefined, { timeout: 15000 });
+    const panelClosed = await page.evaluate(() => ({
+      panelOpen: document.querySelector('.civ-emp-panel')?.classList.contains('open') ?? null,
+      backdropOpen: document.querySelector('.civ-emp-backdrop')?.classList.contains('open') ?? null,
+    }));
+    assert.deepEqual(panelClosed, { panelOpen: false, backdropOpen: false }, 'Spichlerz close must clear the visible panel/backdrop state');
     const eot = page.locator('button[data-act="end"]');
     await domClick(eot, 'HUD end turn');
     await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t + 1 && !window.__eraTestDebug.isEndTurnInProgress(), turn0, { timeout: 240000 });

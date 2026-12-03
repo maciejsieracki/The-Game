@@ -1,0 +1,12 @@
+2026-12-03T00:03:42.169Z START {"build":"/dev/shm/ration-integration-output","activation":"HTMLElement.click(), isTrusted=false"}
+2026-12-03T00:03:43.636Z BROWSER_READY
+2026-12-03T00:03:48.939Z PAGE_LOADED
+2026-12-03T00:04:58.097Z GAME_READY {"turn":1,"cities":8,"awaiting":false}
+2026-12-03T00:05:00.778Z DOM_CLICK_BEGIN {"label":"HUD Spichlerz"}
+2026-12-03T00:05:05.880Z DOM_CLICK_DONE {"label":"HUD Spichlerz","isTrusted":false,"tagName":"SPAN","type":null}
+2026-12-03T00:05:13.389Z DOM_CLICK_BEGIN {"label":"checkbox Korzystaj z zapasow"}
+2026-12-03T00:05:18.063Z DOM_CLICK_DONE {"label":"checkbox Korzystaj z zapasow","isTrusted":false,"tagName":"INPUT","type":"checkbox"}
+2026-12-03T00:05:18.787Z STOCKPILE_TOGGLED_OFF_TO_ON
+2026-12-03T00:05:21.970Z DOM_CLICK_BEGIN {"label":"Spichlerz close"}
+2026-12-03T00:05:27.069Z DOM_CLICK_DONE {"label":"Spichlerz close","isTrusted":false,"tagName":"BUTTON","type":"button"}
+2026-12-03T00:05:42.082Z FAIL {"message":"locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.civ-emp-panel') to be hidden\u001b[22m\n\u001b[2m    8 × locator resolved to visible <div class=\"civ-emp-panel\">…</div>\u001b[22m\n","lastCompletedClick":{"label":"Spichlerz close","isTrusted":false,"tagName":"BUTTON","type":"button"}}

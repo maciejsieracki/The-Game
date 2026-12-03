@@ -1,0 +1,32 @@
+{
+  "testedProductSha": "2063cf0ae1e87626c52077f11bb9206df8cdee61",
+  "reportBranchShaAtRunStart": "67c48716056ca7abe052a1457772de5668cdf0ef",
+  "buildDir": "/dev/shm/ration-integration-output",
+  "activation": "HTMLElement.click() on rendered product elements; isTrusted=false",
+  "status": "BLOCKED_NOT_QUALIFIED",
+  "preflight": {
+    "liveChromiumProcess": false,
+    "onlyDefunctChromiumChildren": true,
+    "firstLaunch": "ENOSPC creating /tmp/playwright-artifacts-*; browser not created",
+    "rootOverlay": { "size": "7.9G", "available": "0", "use": "100%" }
+  },
+  "authorizedRun": {
+    "tmpDir": "/dev/shm/ration-integrated-browser-tmp",
+    "browserReady": true,
+    "pageLoaded": true,
+    "gameReady": { "turn": 1, "cities": 8, "awaiting": false },
+    "domClicks": [
+      { "label": "HUD Spichlerz", "isTrusted": false, "target": "SPAN", "observedEffect": "Spichlerz panel visible" },
+      { "label": "checkbox Korzystaj z zapasow", "isTrusted": false, "target": "INPUT[type=checkbox]", "observedEffect": "OFF to ON; assertion passed" },
+      { "label": "Spichlerz close", "isTrusted": false, "target": "BUTTON", "observedEffect": "not captured; runner timed out waiting for locator hidden" }
+    ],
+    "failure": "15s timeout waiting for .civ-emp-panel hidden; panel remains mounted and uses .open CSS transform for closed state",
+    "runnerCorrectedAfterRun": "Wait/assert .open cleared on panel and backdrop",
+    "repeatAfterGameReady": false,
+    "turnAdvance": "not reached",
+    "pauseMenuSaveLoad": "not reached",
+    "pageErrors": "not assessed",
+    "successScreenshot": "not created"
+  },
+  "endTurnDebugHookUsed": false
+}
