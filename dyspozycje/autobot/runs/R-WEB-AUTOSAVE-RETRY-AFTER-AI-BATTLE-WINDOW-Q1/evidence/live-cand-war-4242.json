@@ -1,0 +1,93 @@
+{
+ "dist": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/dist-cand",
+ "seed": 4242,
+ "scen": "war",
+ "maxTurns": 8,
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": true,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "turns": [
+  {
+   "turnAfter": 2,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-1 tura=2"
+   ]
+  },
+  {
+   "turnAfter": 3,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=3"
+   ]
+  },
+  {
+   "turnAfter": 4,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=4"
+   ]
+  },
+  {
+   "turnAfter": 5,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=5"
+   ]
+  },
+  {
+   "turnAfter": 6,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=6"
+   ]
+  },
+  {
+   "turnAfter": 7,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=7"
+   ]
+  },
+  {
+   "turnAfter": 8,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=8"
+   ]
+  },
+  {
+   "turnAfter": 9,
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=9"
+   ]
+  }
+ ],
+ "placed": {
+  "target": 7,
+  "type": "Wojownik",
+  "placed": 18
+ },
+ "windows": [
+  {
+   "turn": 1
+  }
+ ],
+ "allLogs": [
+  "[Autosave] rotacyjny slot=autosave-1 tura=2",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=3",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=4",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=5",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=6",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=7",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=8",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=9"
+ ],
+ "errors": []
+}

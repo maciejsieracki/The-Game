@@ -1,0 +1,84 @@
+{
+ "dist": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/dist-cand",
+ "seed": 4242,
+ "scen": "control",
+ "maxTurns": 8,
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": true,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "turns": [
+  {
+   "turnAfter": 2,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-1 tura=2"
+   ]
+  },
+  {
+   "turnAfter": 3,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-2 tura=3"
+   ]
+  },
+  {
+   "turnAfter": 4,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-3 tura=4"
+   ]
+  },
+  {
+   "turnAfter": 5,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-4 tura=5"
+   ]
+  },
+  {
+   "turnAfter": 6,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-5 tura=6"
+   ]
+  },
+  {
+   "turnAfter": 7,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-6 tura=7"
+   ]
+  },
+  {
+   "turnAfter": 8,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-7 tura=8"
+   ]
+  },
+  {
+   "turnAfter": 9,
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-8 tura=9"
+   ]
+  }
+ ],
+ "windows": [],
+ "allLogs": [
+  "[Autosave] rotacyjny slot=autosave-1 tura=2",
+  "[Autosave] rotacyjny slot=autosave-2 tura=3",
+  "[Autosave] rotacyjny slot=autosave-3 tura=4",
+  "[Autosave] rotacyjny slot=autosave-4 tura=5",
+  "[Autosave] rotacyjny slot=autosave-5 tura=6",
+  "[Autosave] rotacyjny slot=autosave-6 tura=7",
+  "[Autosave] rotacyjny slot=autosave-7 tura=8",
+  "[Autosave] rotacyjny slot=autosave-8 tura=9"
+ ],
+ "errors": []
+}
