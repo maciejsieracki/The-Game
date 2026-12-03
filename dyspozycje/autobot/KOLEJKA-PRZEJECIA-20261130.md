@@ -312,3 +312,10 @@ SAVESTATEFIX: 0efe3dc0 zachowuje nierozstrzygnięte próby zakończone przed AI 
 ## SAVESTATEFIX — przypięta próba HTTP
 
 Ocena adaptera 24a8d93e i próba Chromium 3dc40ff3 odczytane zdalnie. Test dotarł do gry, lecz przed fazą AI nie spełnił warunku obecności jednostki gracza i miasta AI. Strażnik raportuje je łącznie, więc nie rozstrzyga, którego zabrakło. Brak pary control/roundtrip. Wynik UNQUALIFIED_ATTEMPT, bez wniosku o produkcie i bez wdrożenia. Następny cykl musi osobno odczekać i udokumentować gotowość obu warunków przed konfiguracją pozycji. Nie powtarzać tej samej próby, zachować licznik i dowody. Chromium próbny zamknięty, oryginalny osierocony profil zapasów pozostawiono bez zmian. Main d6752ee5, ROBOCZA FALA 950.
+
+## Odczyt zdalnego main po FALACH 951 i 952
+
+- Zapas żywności: drugi koordynator zintegrował niezależny kandydat z Final Control 38cadc61d i opublikował go w FALI 951 (554a62e45). FALA 952 dziedziczy tę zmianę. Raport FC potwierdza testy logiki i przytacza próbę Evaluatora w Chromium, w której wczytanie przywróciło turę 2 i włączony przełącznik. Najwyższe ustawienia i drugi fotel hotseat pozostają niezmierzone. Wstrzymać osobny kandydat fde42512 jako zastąpiony.
+- Q2: zintegrowano raport i narzędzia diagnostyczne (FC fce3a620e). Zjawiska nie odtworzono w zmierzonych trybach. Ręczna bitwa bez pomijania pozostała bez końcowego werdyktu. Do zgłoszenia pierwotnego wrócić po uzyskaniu zapisu albo kroków odtworzenia.
+- FALA 952 (1082463436) obejmuje przewijanie karty eliminacji i dostęp do zapisu w oknie przedbitewnym. SHA-256 pliku Gra-ROBOCZA.html zgodny z manifestem. W manifeście pole releaseState nadal wskazuje FALĘ 950 mimo opisu FALI 952. Właściciel wydania powinien sprawdzić metadane.
+- SAVESTATEFIX, Q40 i drugi generał bez nowych dowodów rozstrzygających w tym odczycie. Werona nadal wstrzymana.
