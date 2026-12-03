@@ -1,0 +1,2 @@
+# R-WEB-ESCAPE-MENU-BASELINE-Q1 — czy klawisz Escape otwiera menu gry w zwykłej partii i po powrocie z ekranu porażki
+Z oceny R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1 (zarzut 5, refs/keep/DEFEATMAP-fc): po „Wróć na mapę” klawisz Escape nie otwiera menu pauzy (menu otwiera się tylko przyciskiem „Menu” w HUD). NIE zmierzono, czy Escape otwiera menu w zwykłej grze (bez porażki) — więc nie wiadomo, czy to regresja. Zadanie: zmierzyć wzorzec w zwykłej grze i po porażce; podać, czy zachowanie jest spójne.
