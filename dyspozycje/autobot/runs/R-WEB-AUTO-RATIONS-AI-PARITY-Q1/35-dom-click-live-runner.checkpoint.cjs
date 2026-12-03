@@ -13,9 +13,9 @@ const http = require('node:http');
 const ROOT = path.resolve(__dirname, '../../../../');
 const BUILD = process.env.RATION_BUILD_DIR || '/dev/shm/ration-integration-output';
 const PORT = Number(process.env.RATION_HTTP_PORT || 8765);
-const OUT_JSON = path.join(__dirname, '34-dom-click-live-result.json');
-const OUT_SHOT = path.join(__dirname, '34-dom-click-live-after-load.png');
-const OUT_LOG = path.join(__dirname, '34-dom-click-live.log');
+const OUT_JSON = path.join(__dirname, '35-dom-click-live-result.json');
+const OUT_SHOT = path.join(__dirname, '35-dom-click-live-after-load.png');
+const OUT_LOG = path.join(__dirname, '35-dom-click-live-run.log');
 const clickEvidence = [];
 const mark = (name, data) => {
   const line = `${new Date().toISOString()} ${name}${data === undefined ? '' : ' ' + JSON.stringify(data)}\n`;
@@ -47,6 +47,22 @@ async function domClick(locator, label) {
   clickEvidence.push({ label, ...event });
   mark('DOM_CLICK_DONE', { label, ...event });
   return event;
+}
+
+// The panel remains mounted when closed. Require both product `.open` classes
+// before reading or changing the stockpile checkbox so visible() alone cannot
+// pass against an off-screen control.
+async function assertEmpirePanelOpen(page, label) {
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('.civ-emp-panel');
+    const backdrop = document.querySelector('.civ-emp-backdrop');
+    return !!panel && panel.classList.contains('open') && !!backdrop && backdrop.classList.contains('open');
+  }, undefined, { timeout: 30000 });
+  const state = await page.evaluate(() => ({
+    panelOpen: document.querySelector('.civ-emp-panel')?.classList.contains('open') ?? null,
+    backdropOpen: document.querySelector('.civ-emp-backdrop')?.classList.contains('open') ?? null,
+  }));
+  assert.deepEqual(state, { panelOpen: true, backdropOpen: true }, `${label}: Spichlerz panel and backdrop must both be open`);
 }
 
 (async () => {
@@ -95,8 +111,7 @@ async function domClick(locator, label) {
 
     const spichlerz = page.getByRole('button', { name: /Spichlerz/ }).first();
     await domClick(spichlerz, 'HUD Spichlerz');
-    await page.locator('.civ-emp-panel').waitFor({ state: 'visible', timeout: 30000 });
-    assert.equal(await page.locator('.civ-emp-panel').isVisible(), true, 'Spichlerz panel must become visible');
+    await assertEmpirePanelOpen(page, 'initial Spichlerz open');
     const checkbox = page.getByRole('checkbox', { name: 'Korzystaj z zapasów' });
     await checkbox.waitFor({ state: 'visible', timeout: 15000 });
     const initial = await checkbox.isChecked();
@@ -122,7 +137,7 @@ async function domClick(locator, label) {
       backdropOpen: document.querySelector('.civ-emp-backdrop')?.classList.contains('open') ?? null,
     }));
     assert.deepEqual(panelClosed, { panelOpen: false, backdropOpen: false }, 'Spichlerz close must clear the visible panel/backdrop state');
-    const eot = page.locator('button[data-act="end"]');
+    const eot = page.locator('.civ-bottom-bar button[data-end]');
     await domClick(eot, 'HUD end turn');
     await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t + 1 && !window.__eraTestDebug.isEndTurnInProgress(), turn0, { timeout: 240000 });
     const afterTurn = await page.evaluate(() => ({ turn: window.__eraTestDebug.getWorldState().turn, progress: window.__eraTestDebug.isEndTurnInProgress(), gate: window.__nnsMeasureDebug.gateInfo() }));
@@ -130,7 +145,7 @@ async function domClick(locator, label) {
     assert.equal(afterTurn.progress, false, 'end-turn progress must clear');
     mark('REAL_HUD_EOT_DONE', { from: turn0, to: afterTurn.turn, progress: afterTurn.progress });
 
-    await domClick(page.locator('button[data-act="menu"]').first(), 'HUD pause menu');
+    await domClick(page.locator('.civ-hud button[data-act="menu"]'), 'HUD pause menu');
     const pause = page.locator('.civ-pause');
     await pause.waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await pause.isVisible(), true, 'pause menu must visibly open');
@@ -143,7 +158,30 @@ async function domClick(locator, label) {
     await domClick(saveDialog.getByRole('button', { name: 'Zapisz' }), 'save dialog confirm');
     await page.waitForFunction(() => !document.querySelector('.civ-sl[aria-label="Zapisz grę"]'), undefined, { timeout: 30000 });
     assert.equal(await pause.isVisible(), true, 'pause menu must remain visible after save dialog closes');
-    mark('SAVE_COMPLETE');
+    const savedTurn = turn0 + 1;
+    mark('SAVE_COMPLETE', { turn: savedTurn, stockpile: true });
+
+    await domClick(page.locator('.civ-pause [data-act="resume"]'), 'pause menu resume');
+    await domClick(page.getByRole('button', { name: /Spichlerz/ }).first(), 'HUD Spichlerz before load');
+    await assertEmpirePanelOpen(page, 'Spichlerz open before load');
+    const beforeLoadCheckbox = page.getByRole('checkbox', { name: 'Korzystaj z zapasów' });
+    assert.equal(await beforeLoadCheckbox.isChecked(), true, 'saved stockpile setting must be ON before deliberate divergence');
+    await domClick(beforeLoadCheckbox, 'checkbox Korzystaj z zapasow ON to OFF before load');
+    const beforeLoadSetting = await beforeLoadCheckbox.isChecked();
+    assert.equal(beforeLoadSetting, false, 'stockpile must be OFF before loading the saved ON state');
+    await domClick(page.locator('.civ-emp-close[data-close]'), 'Spichlerz close before load');
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('.civ-emp-panel');
+      return !!panel && !panel.classList.contains('open');
+    }, undefined, { timeout: 15000 });
+    await domClick(page.locator('.civ-bottom-bar button[data-end]'), 'HUD end turn before load');
+    await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t + 1 && !window.__eraTestDebug.isEndTurnInProgress(), savedTurn, { timeout: 240000 });
+    const beforeLoadState = await page.evaluate(() => ({ turn: window.__eraTestDebug.getWorldState().turn, progress: window.__eraTestDebug.isEndTurnInProgress() }));
+    assert.equal(beforeLoadState.turn, savedTurn + 1, 'pre-load turn must differ from the saved turn');
+    assert.equal(beforeLoadState.progress, false, 'pre-load end-turn progress must clear');
+    mark('PRE_LOAD_DIVERGED_STATE', { ...beforeLoadState, stockpile: beforeLoadSetting, savedTurn });
+    await domClick(page.locator('.civ-hud button[data-act="menu"]'), 'HUD pause menu before load');
+    await pause.waitFor({ state: 'visible', timeout: 15000 });
 
     await domClick(page.locator('.civ-pause [data-act="load"]'), 'pause menu load');
     const loadDialog = page.getByRole('dialog', { name: 'Wczytaj grę' });
@@ -153,16 +191,21 @@ async function domClick(locator, label) {
     await domClick(page.locator('.civ-sl-row').filter({ hasText: 'Auto-racje integrated DOM click qualification' }), 'load dialog selected save');
     const loadConfirm = loadDialog.getByRole('button').filter({ hasText: /Wczytaj/ });
     await domClick(loadConfirm, 'load dialog confirm');
-    await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t, turn0 + 1, { timeout: 120000 });
+    // Before loading the game is on savedTurn + 1. Wait for restoration to move
+    // the independently observed turn back to the saved value; dialog closure
+    // alone is synchronous and does not prove loadGameFromSlot has completed.
+    await page.waitForFunction(t => window.__eraTestDebug.getWorldState().turn === t && !window.__eraTestDebug.isEndTurnInProgress(), savedTurn, { timeout: 120000 });
     await page.locator('.civ-sl[aria-label="Wczytaj grę"]').waitFor({ state: 'hidden', timeout: 30000 });
     await wait(1000);
     await domClick(page.getByRole('button', { name: /Spichlerz/ }).first(), 'HUD Spichlerz after load');
-    await page.locator('.civ-emp-panel').waitFor({ state: 'visible', timeout: 30000 });
+    await assertEmpirePanelOpen(page, 'Spichlerz open after load');
     const afterLoad = await page.getByRole('checkbox', { name: 'Korzystaj z zapasów' }).isChecked();
     const loadState = await page.evaluate(() => ({ turn: window.__eraTestDebug.getWorldState().turn, pause: !!document.querySelector('.civ-pause'), dialog: !!document.querySelector('.civ-sl[aria-label="Wczytaj grę"]') }));
     const indexed = await page.evaluate(() => indexedDB.databases().then(d => d.map(x => x.name)));
-    assert.equal(afterLoad, true, 'stockpile setting must survive product menu save/load');
-    assert.equal(loadState.turn, turn0 + 1, 'loaded game must retain exactly the advanced turn');
+    assert.equal(beforeLoadSetting, false, 'stockpile must be OFF immediately before loading');
+    assert.equal(afterLoad, true, 'stockpile must restore to the saved ON state after product menu load');
+    assert.equal(loadState.turn, savedTurn, 'loaded game must restore the saved turn');
+    assert.notEqual(beforeLoadState.turn, loadState.turn, 'load must restore a turn value that differed immediately before load');
     assert.deepEqual(errors, [], 'no pageerror during live run');
     assert.ok(clickEvidence.length >= 10, 'all expected product DOM controls should have DOM-click evidence');
     assert.ok(clickEvidence.every(x => x.isTrusted === false), 'every recorded click must be explicitly untrusted');
@@ -174,9 +217,10 @@ async function domClick(locator, label) {
       buildDir: BUILD,
       activation: 'native HTMLElement.click() on visible production elements; isTrusted=false',
       setup,
-      setting: { initial, afterClick, afterLoad },
+      setting: { initial, afterClick, saved: true, beforeLoad: beforeLoadSetting, afterLoad },
       before: { turn: turn0, granary: before.granary, forecast: before.forecast, autoDelta: before.autoSpichlerzDelta },
       afterTurn: { turn: afterTurn.turn, progress: afterTurn.progress, granary: afterTurn.gate.granary, forecast: afterTurn.gate.forecast },
+      beforeLoadState,
       loadState,
       indexed,
       clickEvidence,

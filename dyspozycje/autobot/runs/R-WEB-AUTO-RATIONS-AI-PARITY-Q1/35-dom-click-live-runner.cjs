@@ -49,6 +49,22 @@ async function domClick(locator, label) {
   return event;
 }
 
+// The panel remains mounted when closed. Require both product `.open` classes
+// before reading or changing the stockpile checkbox so visible() alone cannot
+// pass against an off-screen control.
+async function assertEmpirePanelOpen(page, label) {
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('.civ-emp-panel');
+    const backdrop = document.querySelector('.civ-emp-backdrop');
+    return !!panel && panel.classList.contains('open') && !!backdrop && backdrop.classList.contains('open');
+  }, undefined, { timeout: 30000 });
+  const state = await page.evaluate(() => ({
+    panelOpen: document.querySelector('.civ-emp-panel')?.classList.contains('open') ?? null,
+    backdropOpen: document.querySelector('.civ-emp-backdrop')?.classList.contains('open') ?? null,
+  }));
+  assert.deepEqual(state, { panelOpen: true, backdropOpen: true }, `${label}: Spichlerz panel and backdrop must both be open`);
+}
+
 (async () => {
   let server;
   let browser;
@@ -95,8 +111,7 @@ async function domClick(locator, label) {
 
     const spichlerz = page.getByRole('button', { name: /Spichlerz/ }).first();
     await domClick(spichlerz, 'HUD Spichlerz');
-    await page.locator('.civ-emp-panel').waitFor({ state: 'visible', timeout: 30000 });
-    assert.equal(await page.locator('.civ-emp-panel').isVisible(), true, 'Spichlerz panel must become visible');
+    await assertEmpirePanelOpen(page, 'initial Spichlerz open');
     const checkbox = page.getByRole('checkbox', { name: 'Korzystaj z zapasów' });
     await checkbox.waitFor({ state: 'visible', timeout: 15000 });
     const initial = await checkbox.isChecked();
@@ -148,7 +163,7 @@ async function domClick(locator, label) {
 
     await domClick(page.locator('.civ-pause [data-act="resume"]'), 'pause menu resume');
     await domClick(page.getByRole('button', { name: /Spichlerz/ }).first(), 'HUD Spichlerz before load');
-    await page.locator('.civ-emp-panel').waitFor({ state: 'visible', timeout: 30000 });
+    await assertEmpirePanelOpen(page, 'Spichlerz open before load');
     const beforeLoadCheckbox = page.getByRole('checkbox', { name: 'Korzystaj z zapasów' });
     assert.equal(await beforeLoadCheckbox.isChecked(), true, 'saved stockpile setting must be ON before deliberate divergence');
     await domClick(beforeLoadCheckbox, 'checkbox Korzystaj z zapasow ON to OFF before load');
@@ -183,7 +198,7 @@ async function domClick(locator, label) {
     await page.locator('.civ-sl[aria-label="Wczytaj grę"]').waitFor({ state: 'hidden', timeout: 30000 });
     await wait(1000);
     await domClick(page.getByRole('button', { name: /Spichlerz/ }).first(), 'HUD Spichlerz after load');
-    await page.locator('.civ-emp-panel').waitFor({ state: 'visible', timeout: 30000 });
+    await assertEmpirePanelOpen(page, 'Spichlerz open after load');
     const afterLoad = await page.getByRole('checkbox', { name: 'Korzystaj z zapasów' }).isChecked();
     const loadState = await page.evaluate(() => ({ turn: window.__eraTestDebug.getWorldState().turn, pause: !!document.querySelector('.civ-pause'), dialog: !!document.querySelector('.civ-sl[aria-label="Wczytaj grę"]') }));
     const indexed = await page.evaluate(() => indexedDB.databases().then(d => d.map(x => x.name)));
