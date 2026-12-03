@@ -32717,3 +32717,9 @@ Pytanie: co ma tracić gracz, gdy w państwie zabraknie żywności po zdjęciu b
 ## R-WEB-STARVATION-CITIES-Q45 (2026-11-28 17:57 UTC, pytanie 45, turniej C-018 zakończony) · STATUS: **ZAMKNIĘTE — odpowiedź właściciela B (ECHO 19:50 UTC, rejestr): zostaje jak jest, miasto z własnym niedoborem traci 1 mieszkańca na turę przy pustym zapasie; zero zmian kodu**
 
 Pytanie: czy miasto z własnym niedoborem żywności ma tracić mieszkańca (−1 na turę), gdy zapas państwa jest wyczerpany (po zdjęciu blokady końca tury): A mieszkańcy chronieni, tylko wzrost stoi (Rekomendowane); B zostaje jak jest; C utrata lżejsza i rzadsza (odstęp do ustalenia po pomiarze). Pełny tekst: dyspozycje/autobot/runs/R-WEB-STARVATION-CITIES-Q45/PYTANIE-ABC-Q45.md; turniej: TURNIEJ-C018.md; fakty: FAKTY.md.
+
+## R-WEB-MAP-RIVER-HALO-VS-MOUTH-GAP-DECISION-Q53 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-03
+Pas ochronny wokół dużych rzek vs limit 7 pól między ujściami. Turniej C-018 wykonany (Sędzia: SYNTEZA); pytanie wysłane właścicielowi w czacie; rekomendacja A (zawęzić pas do samego pola rzeki). Katalog: dyspozycje/autobot/runs/R-WEB-MAP-RIVER-HALO-VS-MOUTH-GAP-DECISION-Q53/. Powiązany temat: R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1 (BLOCK r2).
+
+## R-WEB-MAP-GEN-TIME-COST-DECISION-Q54 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-03
+Koszt czasu generowania map po dodaniu krótkich rzek. Turniej C-018 wykonany (Sędzia: Projekt 1 z poprawkami); pytanie wysłane właścicielowi w czacie; rekomendacja A (zaakceptować dłuższe czekanie). Katalog: dyspozycje/autobot/runs/R-WEB-MAP-GEN-TIME-COST-DECISION-Q54/.
