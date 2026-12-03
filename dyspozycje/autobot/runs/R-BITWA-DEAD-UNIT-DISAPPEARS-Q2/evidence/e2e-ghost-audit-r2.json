@@ -1,0 +1,206 @@
+{
+  "generatedAt": "2026-12-03T07:42:15.309Z",
+  "exe": "/usr/bin/google-chrome",
+  "results": [
+    {
+      "mode": "auto",
+      "siege": false,
+      "done": true,
+      "finished": true,
+      "roundNo": 16,
+      "stats": {
+        "frames": 264,
+        "maxDeadSeen": 39,
+        "orphanMax": 0,
+        "checks": 265,
+        "hp0Alive": 0,
+        "deadVisible": 0,
+        "deadAttached": 0
+      },
+      "kills": 39,
+      "violations": [],
+      "nViolations": 0,
+      "alive": [
+        0,
+        17
+      ],
+      "roster": [
+        28,
+        28
+      ],
+      "sceneChildren": 10664,
+      "winner": "obronca",
+      "logTail": [
+        "Phalanx trafia Hastati za 4 (HP 0/38).",
+        "  -> Hastati wyeliminowany",
+        "  -> Phalanx uciekl z pola bitwy",
+        "  -> Archer uciekl z pola bitwy",
+        "  -> Archer uciekl z pola bitwy",
+        "=== Koniec bitwy: zwyciestwo OBRONCY ==="
+      ],
+      "timedOut": false,
+      "ms": 41625,
+      "errors": []
+    },
+    {
+      "mode": "skip",
+      "siege": false,
+      "done": true,
+      "finished": true,
+      "roundNo": 31,
+      "stats": {
+        "frames": 50,
+        "maxDeadSeen": 38,
+        "orphanMax": 0,
+        "checks": 51,
+        "hp0Alive": 0,
+        "deadVisible": 0,
+        "deadAttached": 0
+      },
+      "kills": 38,
+      "violations": [],
+      "nViolations": 0,
+      "alive": [
+        18,
+        0
+      ],
+      "roster": [
+        28,
+        28
+      ],
+      "sceneChildren": 10666,
+      "winner": "atakujacy",
+      "logTail": [
+        "Archer trafia Phalanx za 1 (HP 29/40).",
+        "Hastati chybia w Phalanx (89>=44.83%).",
+        "Archer trafia Phalanx za 1 (HP 28/40).",
+        "Hastati chybia w Phalanx (51>=41.05%).",
+        "  -> Hastati uciekl z pola bitwy",
+        "=== Koniec bitwy: zwyciestwo ATAKUJACEGO ==="
+      ],
+      "timedOut": false,
+      "ms": 10526,
+      "errors": []
+    },
+    {
+      "mode": "manualskip",
+      "siege": false,
+      "done": true,
+      "finished": true,
+      "roundNo": 28,
+      "stats": {
+        "frames": 42,
+        "maxDeadSeen": 34,
+        "orphanMax": 0,
+        "checks": 43,
+        "hp0Alive": 0,
+        "deadVisible": 0,
+        "deadAttached": 0
+      },
+      "kills": 34,
+      "violations": [],
+      "nViolations": 0,
+      "alive": [
+        22,
+        0
+      ],
+      "roster": [
+        28,
+        28
+      ],
+      "sceneChildren": 10674,
+      "winner": "atakujacy",
+      "logTail": [
+        "Archer trafia Phalanx [FLANKA -50% obrony] za 1 (HP 7/40).",
+        "Hastati chybia w Phalanx (49>=34.75%).",
+        "Hastati trafia Phalanx [FLANKA -50% obrony] za 3 (HP 4/40).",
+        "Horseman chybia w Phalanx (71>=47.349999999999994%).",
+        "  -> Hastati uciekl z pola bitwy",
+        "=== Koniec bitwy: zwyciestwo ATAKUJACEGO ==="
+      ],
+      "timedOut": false,
+      "ms": 9792,
+      "errors": []
+    },
+    {
+      "mode": "midskip",
+      "siege": false,
+      "done": true,
+      "finished": true,
+      "roundNo": 27,
+      "stats": {
+        "frames": 61,
+        "maxDeadSeen": 32,
+        "orphanMax": 0,
+        "checks": 62,
+        "hp0Alive": 0,
+        "deadVisible": 0,
+        "deadAttached": 0
+      },
+      "kills": 32,
+      "violations": [],
+      "nViolations": 0,
+      "alive": [
+        24,
+        0
+      ],
+      "roster": [
+        28,
+        28
+      ],
+      "sceneChildren": 10678,
+      "winner": "atakujacy",
+      "logTail": [
+        "Hastati chybia w Phalanx (36>=34.75%).",
+        "Hastati trafia Phalanx [FLANKA -50% obrony] za 3 (HP 7/40).",
+        "Horseman trafia Phalanx [TYL -80% obrony] za 18 (HP 0/40).",
+        "  -> Phalanx wyeliminowany",
+        "  -> Hastati uciekl z pola bitwy",
+        "=== Koniec bitwy: zwyciestwo ATAKUJACEGO ==="
+      ],
+      "timedOut": false,
+      "ms": 13990,
+      "errors": []
+    },
+    {
+      "mode": "skip",
+      "siege": true,
+      "done": true,
+      "finished": true,
+      "roundNo": 150,
+      "stats": {
+        "frames": 33,
+        "maxDeadSeen": 8,
+        "orphanMax": 0,
+        "checks": 34,
+        "hp0Alive": 0,
+        "deadVisible": 0,
+        "deadAttached": 0
+      },
+      "kills": 8,
+      "violations": [],
+      "nViolations": 0,
+      "alive": [
+        21,
+        27
+      ],
+      "roster": [
+        28,
+        28
+      ],
+      "sceneChildren": 10769,
+      "winner": "remis",
+      "logTail": [
+        "  -> Archer ZALAMUJE MORALE i ucieka z pola!",
+        "Archer chybia w Phalanx (55>=15%).",
+        "Archer trafia Archer [TYL -80% obrony] za 6 (HP 4/10).",
+        "Archer chybia w Phalanx (51>=15%).",
+        "=== PAT: 150 tur bez rozstrzygniecia -- SZTURM ODPARTY (remis): brak wylomu w murze/palisadzie, atakujacy sie wycofuja, miasto zostaje przy obroncy ===",
+        "=== Koniec bitwy: REMIS ==="
+      ],
+      "timedOut": false,
+      "ms": 5828,
+      "errors": []
+    }
+  ]
+}

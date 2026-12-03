@@ -22,7 +22,7 @@ async function runCase(browser, server, c) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/battle-dead-unit-e2e-entry.html?mode=${c.mode}${c.siege ? '&siege=1' : ''}${process.env.E2E_WEAK ? '&weak=1' : ''}${process.env.E2E_MUTATE ? '&mutate=1' : ''}`;
+  const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/battle-dead-unit-e2e-entry.html?mode=${c.mode}${c.siege ? '&siege=1' : ''}${process.env.E2E_WEAK ? '&weak=1' : ''}${process.env.E2E_MUTATE ? '&mutate=1' : ''}${process.env.E2E_NORENDER ? '&norender=1' : ''}`;
   await page.goto(url, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => window.__e2e?.ready === true, undefined, { timeout: 60000 });
   const t0 = Date.now();

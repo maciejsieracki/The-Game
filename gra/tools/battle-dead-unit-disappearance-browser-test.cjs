@@ -23,6 +23,10 @@ async function runScene(browser, siege) {
     if (!s.atk.length || !s.def.length) throw new Error(`empty browser armies ${JSON.stringify({atk:s.atk.length,def:s.def.length,siege:isSiege})}`);
     const observations = [];
     const oldRandom = Math.random;
+    // R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 r2: _singleBlow rolls the hit via this._combatRng (captured at construction,
+    // NOT Math.random), so forcing Math.random=0 left the blow able to MISS (damage 0). Pin the combat roll too.
+    const oldCombatRng = s._combatRng;
+    s._combatRng = () => 0;
     const verifyDetached = (kind, d, damage) => ({
       kind, damage, hp: d.bu.hp, dead: d.dead, removed: d.removed,
       bodyDetached: d.group.parent === null, hpBarDetached: d.hpBarGroup.parent === null,
@@ -101,7 +105,7 @@ async function runScene(browser, siege) {
       }
       observations.push(replayObservation);
       return { siege: isSiege, expectedRoster: [28, isSiege ? 29 : 28], roster: [s.atk.length, s.def.length], observations };
-    } finally { Math.random = oldRandom; }
+    } finally { Math.random = oldRandom; s._combatRng = oldCombatRng; }
   }, siege);
   await page.screenshot({ path: path.join(evidence, `${kind}-after.png`), timeout: 20000 });
   await page.close();
