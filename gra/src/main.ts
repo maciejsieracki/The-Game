@@ -39308,6 +39308,9 @@ async function boot(): Promise<void> {
             onCancel: () => pokazEkranPorazki(screenData),
           });
         })();
+      }, () => {
+        // R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1: overlay już schowany; gameOver zostaje true
+        // (reguła przegranej bez zmian), tury nie ruszają, mapa i menu są dostępne.
       });
     }
 
