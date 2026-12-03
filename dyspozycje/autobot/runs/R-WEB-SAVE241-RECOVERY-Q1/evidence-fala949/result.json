@@ -1,0 +1,620 @@
+{
+  "task": 241,
+  "scenario": "T16/T20/T25/T30 menu save, dirty by one real turn, then load",
+  "steps": [
+    {
+      "step": "pinned release and hooks loaded"
+    },
+    {
+      "step": "dismiss first-contact screen",
+      "index": 1,
+      "label": "Odkryłeś nową cywilizację: Rzymianie"
+    },
+    {
+      "step": "dismiss first-contact screen",
+      "index": 2,
+      "label": "Odkryłeś nową cywilizację: Rzymianie"
+    },
+    {
+      "step": "capital founded",
+      "state": {
+        "turn": 1,
+        "cities": 9,
+        "units": 12,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 1,
+      "after": {
+        "turn": 2,
+        "cities": 9,
+        "units": 12,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 2,
+      "after": {
+        "turn": 3,
+        "cities": 9,
+        "units": 12,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 3,
+      "after": {
+        "turn": 4,
+        "cities": 9,
+        "units": 13,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 4,
+      "after": {
+        "turn": 5,
+        "cities": 9,
+        "units": 14,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 5,
+      "after": {
+        "turn": 6,
+        "cities": 9,
+        "units": 19,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 6,
+      "after": {
+        "turn": 7,
+        "cities": 9,
+        "units": 19,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 7,
+      "after": {
+        "turn": 8,
+        "cities": 9,
+        "units": 20,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 8,
+      "after": {
+        "turn": 9,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 9,
+      "after": {
+        "turn": 10,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 10,
+      "after": {
+        "turn": 11,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 11,
+      "after": {
+        "turn": 12,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 12,
+      "after": {
+        "turn": 13,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 13,
+      "after": {
+        "turn": 14,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 14,
+      "after": {
+        "turn": 15,
+        "cities": 9,
+        "units": 24,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 15,
+      "after": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu save",
+      "label": "Q241 tura 16",
+      "savedAt": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Gra zapisana: «Q241 tura 16» (tura 16)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 16,
+      "after": {
+        "turn": 17,
+        "cities": 9,
+        "units": 27,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu load",
+      "label": "Q241 tura 16",
+      "listedRows": [
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Normalny\nTura 17 · 3.12.2026, 00:52 · ostatnio grane\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 16\nTura 16 · 3.12.2026, 00:52\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3250 p.n.e. · tura 16 · Maly · Normalny\nTura 16 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3300 p.n.e. · tura 15 · Maly · Normalny\nTura 15 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3350 p.n.e. · tura 14 · Maly · Normalny\nTura 14 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3400 p.n.e. · tura 13 · Maly · Normalny\nTura 13 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3450 p.n.e. · tura 12 · Maly · Normalny\nTura 12 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3500 p.n.e. · tura 11 · Maly · Normalny\nTura 11 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3550 p.n.e. · tura 10 · Maly · Normalny\nTura 10 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3600 p.n.e. · tura 9 · Maly · Normalny\nTura 9 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 20 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3650 p.n.e. · tura 8 · Maly · Normalny\nTura 8 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 19 jednostek / 9 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "actualState": {
+        "turn": 16,
+        "cities": 9,
+        "units": 25,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Wczytano: «Q241 tura 16» (tura 16)Maly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 16,
+      "after": {
+        "turn": 17,
+        "cities": 9,
+        "units": 27,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 17,
+      "after": {
+        "turn": 18,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 18,
+      "after": {
+        "turn": 19,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "dismiss first-contact screen",
+      "index": 1,
+      "label": "Odkryłeś nową cywilizację: Grecy"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 19,
+      "after": {
+        "turn": 20,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu save",
+      "label": "Q241 tura 20",
+      "savedAt": {
+        "turn": 20,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Gra zapisana: «Q241 tura 20» (tura 20)"
+    },
+    {
+      "step": "resolve AI offer through player-facing UI",
+      "turn": 20,
+      "diplomacyText": "Dyplomacja: Grecy Rozpatrz →",
+      "offerId": "negot-umowa_handlowa-0-1-t20-1",
+      "offers": [
+        {
+          "id": "negot-umowa_handlowa-0-1-t20-1",
+          "text": "PREZENT OD NICH Dar / prezent OFERUJĄ 5 ¤ jednorazowo wygasa za 5 tur Usuń"
+        }
+      ],
+      "action": "reject-package",
+      "via": "visible Diplomacy Audience reject button"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 20,
+      "after": {
+        "turn": 21,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu load",
+      "label": "Q241 tura 20",
+      "listedRows": [
+        "Autozapis · Rzym · rok 3000 p.n.e. · tura 21 · Maly · Normalny\nTura 21 · 3.12.2026, 00:54 · ostatnio grane\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 20\nTura 20 · 3.12.2026, 00:54\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3050 p.n.e. · tura 20 · Maly · Normalny\nTura 20 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3100 p.n.e. · tura 19 · Maly · Normalny\nTura 19 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3150 p.n.e. · tura 18 · Maly · Normalny\nTura 18 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 27 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Normalny\nTura 17 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3200 p.n.e. · tura 17 · Maly · Normalny\nTura 17 · 3.12.2026, 00:52\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 16\nTura 16 · 3.12.2026, 00:52\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3250 p.n.e. · tura 16 · Maly · Normalny\nTura 16 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3300 p.n.e. · tura 15 · Maly · Normalny\nTura 15 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3350 p.n.e. · tura 14 · Maly · Normalny\nTura 14 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3400 p.n.e. · tura 13 · Maly · Normalny\nTura 13 · 3.12.2026, 00:51\nMaly · Kontynenty · rzymianie · 24 jednostki / 9 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 20,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "actualState": {
+        "turn": 20,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Wczytano: «Q241 tura 20» (tura 20)Maly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242"
+    },
+    {
+      "step": "resolve AI offer through player-facing UI",
+      "turn": 20,
+      "diplomacyText": "Dyplomacja: Grecy Rozpatrz →",
+      "offerId": "negot-umowa_handlowa-0-1-t20-1",
+      "offers": [
+        {
+          "id": "negot-umowa_handlowa-0-1-t20-1",
+          "text": "PREZENT OD NICH Dar / prezent OFERUJĄ 5 ¤ jednorazowo wygasa za 5 tur Usuń"
+        }
+      ],
+      "action": "reject-package",
+      "via": "visible Diplomacy Audience reject button"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 20,
+      "after": {
+        "turn": 21,
+        "cities": 9,
+        "units": 29,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 21,
+      "after": {
+        "turn": 22,
+        "cities": 9,
+        "units": 23,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 22,
+      "after": {
+        "turn": 23,
+        "cities": 10,
+        "units": 27,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 23,
+      "after": {
+        "turn": 24,
+        "cities": 11,
+        "units": 28,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 24,
+      "after": {
+        "turn": 25,
+        "cities": 12,
+        "units": 28,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu save",
+      "label": "Q241 tura 25",
+      "savedAt": {
+        "turn": 25,
+        "cities": 12,
+        "units": 28,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Gra zapisana: «Q241 tura 25» (tura 25)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 25,
+      "after": {
+        "turn": 26,
+        "cities": 13,
+        "units": 31,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu load",
+      "label": "Q241 tura 25",
+      "listedRows": [
+        "Autozapis · Rzym · rok 2750 p.n.e. · tura 26 · Maly · Normalny\nTura 26 · 3.12.2026, 00:57 · ostatnio grane\nMaly · Kontynenty · rzymianie · 28 jednostek / 12 miast · seed 4242\n✕",
+        "Q241 tura 25\nTura 25 · 3.12.2026, 00:57\nMaly · Kontynenty · rzymianie · 28 jednostek / 12 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2800 p.n.e. · tura 25 · Maly · Normalny\nTura 25 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 28 jednostek / 11 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2850 p.n.e. · tura 24 · Maly · Normalny\nTura 24 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 27 jednostek / 10 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2900 p.n.e. · tura 23 · Maly · Normalny\nTura 23 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2950 p.n.e. · tura 22 · Maly · Normalny\nTura 22 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3000 p.n.e. · tura 21 · Maly · Normalny\nTura 21 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3000 p.n.e. · tura 21 · Maly · Normalny\nTura 21 · 3.12.2026, 00:54\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 20\nTura 20 · 3.12.2026, 00:54\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3050 p.n.e. · tura 20 · Maly · Normalny\nTura 20 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3100 p.n.e. · tura 19 · Maly · Normalny\nTura 19 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 3150 p.n.e. · tura 18 · Maly · Normalny\nTura 18 · 3.12.2026, 00:53\nMaly · Kontynenty · rzymianie · 27 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 16\nTura 16 · 3.12.2026, 00:52\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 25,
+        "cities": 12,
+        "units": 28,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "actualState": {
+        "turn": 25,
+        "cities": 12,
+        "units": 28,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Wczytano: «Q241 tura 25» (tura 25)Maly · Kontynenty · rzymianie · 28 jednostek / 12 miast · seed 4242"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 25,
+      "after": {
+        "turn": 26,
+        "cities": 13,
+        "units": 31,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 26,
+      "after": {
+        "turn": 27,
+        "cities": 13,
+        "units": 30,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 27,
+      "after": {
+        "turn": 28,
+        "cities": 13,
+        "units": 35,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 28,
+      "after": {
+        "turn": 29,
+        "cities": 13,
+        "units": 38,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "real engine end turn",
+      "before": 29,
+      "after": {
+        "turn": 30,
+        "cities": 13,
+        "units": 41,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu save",
+      "label": "Q241 tura 30",
+      "savedAt": {
+        "turn": 30,
+        "cities": 13,
+        "units": 41,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Gra zapisana: «Q241 tura 30» (tura 30)"
+    },
+    {
+      "step": "real engine end turn",
+      "before": 30,
+      "after": {
+        "turn": 31,
+        "cities": 13,
+        "units": 42,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      }
+    },
+    {
+      "step": "production menu load",
+      "label": "Q241 tura 30",
+      "listedRows": [
+        "Autozapis · Rzym · rok 2500 p.n.e. · tura 31 · Maly · Normalny\nTura 31 · 3.12.2026, 01:00 · ostatnio grane\nMaly · Kontynenty · rzymianie · 41 jednostek / 13 miast · seed 4242\n✕",
+        "Q241 tura 30\nTura 30 · 3.12.2026, 01:00\nMaly · Kontynenty · rzymianie · 41 jednostek / 13 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2550 p.n.e. · tura 30 · Maly · Normalny\nTura 30 · 3.12.2026, 00:59\nMaly · Kontynenty · rzymianie · 38 jednostek / 13 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2600 p.n.e. · tura 29 · Maly · Normalny\nTura 29 · 3.12.2026, 00:59\nMaly · Kontynenty · rzymianie · 35 jednostek / 13 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2650 p.n.e. · tura 28 · Maly · Normalny\nTura 28 · 3.12.2026, 00:59\nMaly · Kontynenty · rzymianie · 30 jednostek / 13 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2700 p.n.e. · tura 27 · Maly · Normalny\nTura 27 · 3.12.2026, 00:59\nMaly · Kontynenty · rzymianie · 31 jednostek / 13 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2750 p.n.e. · tura 26 · Maly · Normalny\nTura 26 · 3.12.2026, 00:59\nMaly · Kontynenty · rzymianie · 28 jednostek / 12 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2750 p.n.e. · tura 26 · Maly · Normalny\nTura 26 · 3.12.2026, 00:57\nMaly · Kontynenty · rzymianie · 28 jednostek / 12 miast · seed 4242\n✕",
+        "Q241 tura 25\nTura 25 · 3.12.2026, 00:57\nMaly · Kontynenty · rzymianie · 28 jednostek / 12 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2800 p.n.e. · tura 25 · Maly · Normalny\nTura 25 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 28 jednostek / 11 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2850 p.n.e. · tura 24 · Maly · Normalny\nTura 24 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 27 jednostek / 10 miast · seed 4242\n✕",
+        "Autozapis · Rzym · rok 2900 p.n.e. · tura 23 · Maly · Normalny\nTura 23 · 3.12.2026, 00:56\nMaly · Kontynenty · rzymianie · 23 jednostki / 9 miast · seed 4242\n✕",
+        "Q241 tura 20\nTura 20 · 3.12.2026, 00:54\nMaly · Kontynenty · rzymianie · 29 jednostek / 9 miast · seed 4242\n✕",
+        "Q241 tura 16\nTura 16 · 3.12.2026, 00:52\nMaly · Kontynenty · rzymianie · 25 jednostek / 9 miast · seed 4242\n✕"
+      ],
+      "expectedState": {
+        "turn": 30,
+        "cities": 13,
+        "units": 41,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "actualState": {
+        "turn": 30,
+        "cities": 13,
+        "units": 41,
+        "playerCities": 1,
+        "awaitingFirstCity": false
+      },
+      "toast": "Wczytano: «Q241 tura 30» (tura 30)Maly · Kontynenty · rzymianie · 41 jednostek / 13 miast · seed 4242"
+    }
+  ],
+  "pageErrors": [],
+  "unexpected404": [],
+  "release": {
+    "html": "/dev/shm/q241-recovery/index-FALA949.html",
+    "sha256": "52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1",
+    "label": "FALA949 a0639978"
+  },
+  "endTurnWarnings": [
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza",
+    "[EndTurn] blocked: oferta handlowa AI czeka na decyzję gracza"
+  ],
+  "outcome": "PASS",
+  "finishedAt": "2026-12-03T00:02:28.682Z"
+}
