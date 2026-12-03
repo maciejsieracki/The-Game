@@ -1,64 +1,48 @@
-# 30-obrona-claude — R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1 (obrona, runda 1/5)
+# 30-obrona-claude — R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1 (obrona, runda 4/5)
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1
-GOAL: Wariant B (decyzja Q47=B): krótkie rzeki do morza na lądach (wg ECHO właściciela: wszystkie lądy od 8 pól) poza hierarchią 1:4:16; limit odstępu ujść 7 pól nie osłabiany.
-ZMIANY-COMMIT: poprawka regresji logic-test (złoże gliny bez rzeki). Pliki: `gra/src/map/gen-helpers.ts` (nowa funkcja `clearOrphanGlinaDeposits`), `gra/src/map/generator.ts` (wywołanie po przebiegu drzew rzek, poza blokiem `isRiverTreeMode`), ten raport. Baza obrony: kandydat `00a04e200`; kod operatora `41858759e` bez zmian.
-SHA: czubek commita obrony (podany w odpowiedzi Operatora).
+GOAL: Usunięcie regresji „0 sierot w sieci” przy Q47=B i odpowiedź na zarzuty Evaluatora r4 (kandydat 9f76d15e9, baza 1f45ba729).
+ZMIANY/COMMIT: `5ca830bf3` — `gra/src/map/gen-helpers.ts` (jedna zmiana: `buildOceanReachableRiverHexKeys`, asercja `eligibleShort`, ok. l. 8773). Nic poza tym ścieżkowym plikiem. Generator, hierarchia 1:4:16, limit 7 i testy nie zmienione.
 
-## Odpowiedzi na zarzuty Evaluatora
+## Odpowiedzi na zarzuty
 
-1. Regresja logic-test (glina na polarnym bez rzeki, seed 42, heksy 8,3 / 9,3 / 11,3) — PRZYJMUJĘ, NAPRAWIONO.
-   Przyczyna (zmierzona): `placeDeposits` w `generator.ts` (ok. l.651) wołane jest PRZED `enforceRiverTreeParentRatio` (ok. l.749). Ten przebieg wywołuje `clearRiverMarks` i ponownie stawia tylko przycięte ścieżki, więc część heksów ze złożem gliny traci `rzeka.obecna`. Reguła `glina.allowedOn` wymaga `rzeka.obecna === true`, więc złoże łamie regułę. Poprawka: `clearOrphanGlinaDeposits(hexes)` zdejmuje złoże gliny (nakladka → Brak) z heksów bez rzeki; wołane po wszystkich przebiegach rzek, poza blokiem drzewa.
-   Dowód: `node tools/logic-test.cjs` przed poprawką: `LOGIC FAIL (212/213)`. Po poprawce: `LOGIC OK (213/213)`.
-   Uwaga: zmienia to liczbę złóż gliny (tylko tych, które łamały regułę). Wpływu na rozkład złóż w pomiarach tabeli operatora nie zmierzono.
+1. **BLOKUJĄCY — weryfikator sieci: PRZYJMUJĘ, naprawione.** Potwierdzam diagnozę Evaluatora: `buildOceanReachableRiverHexKeys` (l. 8773) uznawała cieki `short` za podłączone tylko na masach 8..56 pól, bez `isRiverCoastStreamsLarge()`. Analogiczny warunek w `coveredCoastalKeysFromMainRivers` (l. ~9719) to robi, więc weryfikator był niespójny z generatorem. Poprawka: `size >= 8 && (isRiverCoastStreamsLarge() || size <= RIVER_TREE_SHORT_STREAM_MAX_MASS)`.
+   Dowód (budowa z dwóch kopii `src/`, ten sam seed, `generujSwiat` jak w `map-gen-regression-test.cjs`, DENSITY medium, 168×120, kontynenty):
+   - seed 42, przed poprawką (9f76d15e9): rivers 371, short 87, riverHexes 2259, **orphans 395**, tribViolations 0
+   - seed 42, po poprawce (5ca830bf3): rivers 371, short 87, riverHexes 2259, **orphans 0**, tribViolations 0
+   - seed 7, przed: rivers 360, short 106, riverHexes 2313, **orphans 531** (zgodne z evidence r4 `q47b-r4-siec-r3-1f45ba729.jsonl`)
+   - seed 7, po: rivers 360, short 106, riverHexes 2313, **orphans 0**
+   Liczba rzek i heksów przed i po jest identyczna, więc poprawka dotyka wyłącznie liczenia sierot, nie wyniku generatora (dla seedów 42 i 7). Dla pozostałych seedów parzystość generacji NIE_ZMIERZONO.
+   Uwaga: w pierwszej próbie pomiaru wynik „0 przed poprawką” był błędem mojej kopii buildu (źle wskazany plik `gen-helpers`), nie realnym wynikiem; poprawny pomiar powtórzony po przebudowie, jak wyżej.
+   Test mutacyjny weryfikatora (dodatkowa asercja w teście) NIE dodany w tej rundzie. Dowód to powtórzony pomiar przed i po.
 
-2. Limit odstępu ujść 7 pól nie osiągnięty — PRZYJMUJĘ, NIE NAPRAWIONO w tej rundzie.
-   Ponowny pomiar `river-mouth-gap-enforce-test.cjs` (168x120): `2 pass, 2 fail`; kontynenty s42: masy 2005/199/128/4/8 (odstęp 8) i 1011/183/94/2/13 (odstęp 13); pangea s7: 7056/313/172/12/13 (odstęp 13). Zgodne z raportem operatora. Test NIE został osłabiony.
-   Przyczyna: NIE_ZMIERZONO. Wariantu bez halo nie zbadano. Przyczyny nie podaję jako ustalonej.
+2. **Zrzuty z Chromium NIE wykonane: PRZYJMUJĘ.** W tej rundzie NIE_ZMIERZONO. Nie zbudowałem bundla do `/tmp` ani nie uruchomiłem gry w przeglądarce. Zrzuty schematyczne z r4 nie spełniają kryterium dispatchu i nie są dowodem czytelności rzek. Ocena czytelności pozostaje otwarta.
 
-3. Zakres szerszy niż wariant B (limit 56 zdjęty dla wszystkich mas 8+) — ODRZUCAM z dowodem; konflikt zaznaczony w dispatchu.
-   Dowód: w `00-dispatch.md` (ECHO właściciela, 2026-12-03) jest zdanie: „Lądy 57–59 pól: wyjątek rozszerzony na dodatkowe krótkie rzeki dla WSZYSTKICH lądów od 8 pól.” Zakres 8+ wynika więc z ECHO. Treść ZADANIA w tym samym dispatchu mówi natomiast „na lądach od 57 pól”. To sprzeczność w dispatchu, nie w kodzie. Rozstrzygnięcie należy do orkiestratora/FC.
-   Jeśli FC uzna zakres 57+: zmiana jest wąska (w `coveredCoastalKeysFromMainRivers` przywrócić górną granicę 56 dla krótkich cieków poza wariantem B; w `enforceRiverTreeParentRatio` ograniczyć dodawanie do mas ≥57). Nie wprowadzono jej, bo wymagałaby zmiany kontraktu testu proporcji i ponownych pomiarów.
+3. **Sprzeczność w raporcie operatora r4: PRZYJMUJĘ.** Poprzednie „pełny przebieg zakończony” w §5 było błędne; przebieg nie został zakończony. Nie powtarzam go jako wyniku. Bramki wymienione w r4 jako NIE_ZMIERZONO (logic 213, tech-tree 20, research 33, unit-replace, combat, unit-power) nadal NIE_ZMIERZONO w tej rundzie.
 
-4. Dowód mutacyjny częściowy — PRZYJMUJĘ w części, z pomiarem.
-   Wykonane mutacje (plik przywrócony z kopii, `cmp` potwierdzone):
-   - M-D (usunięcie warunku `occupied.has(k)` w akceptacji ścieżki): `FAIL: D: ... (wspólnych 29)`, `7 pass, 1 fail`. D jest zabijane.
-   - M-B (usunięcie ponownego sprawdzenia „koniec na morzu” po `trimRiverPathRings`): `8 pass, 0 fail`. Mutacja PRZEŻYWA. Test nie zawiera przypadku, w którym przycięcie zrywa dojście do morza. Ten strażnik w kodzie jest nieprzetestowany. Nie dopisano testu (wymagałby osobnego fixtura; czy taki przypadek występuje w realnych mapach: NIE_ZMIERZONO).
-   - Mutacja F (przełącznik `setRiverCoastStreamsLargeOverride`) — potwierdzona przez test F.
-   - Mutacji dla E (determinizm) i C (halo) nie wykonano w tej rundzie; C zmierzył Evaluator (3 złe, 7 pass / 1 fail).
+4. **Pangea nieregularna FAIL 4/5 bez porównania z bazą: PRZYJMUJĘ.** NIE_ZMIERZONO. Brak uruchomienia sekcji pangei na bazie i na kandydacie. Jeśli ma to być bramka wdrożenia, FC musi wymagać tego pomiaru.
 
-5. Commit `41858759e` bez opisu — PRZYJMUJĘ, NIE NAPRAWIONO.
-   Zmiana historii zmieniłaby SHA kodu operatora. Opis zawiera raport `10-operator-claude.md`.
+5. **Brak metryki „najdalszy ląd od rzeki”: PRZYJMUJĘ jako notę.** NIE_ZMIERZONO. Mechanizm spadku pokrycia (identyczne drzewa główne, mniej krótkich rzek) jest zgodny z liczbami rzek i sierot. Nie rozstrzygam tu wpływu na gracza.
 
-6. Pomiar czasu niejednoznaczny — PRZYJMUJĘ jako NIE_ZMIERZONO.
-   Nie ponawiano pomiaru base vs B. Świeże dane z tej rundy to pojedyncze przebiegi: `total=8052` ms i `total=7302` ms (84x60, tier `medium`, test Q47B) oraz `total=64832` ms i `total=38875` ms (168x120, test mouth-gap). To nie są porównania base/B i nie są dowodem kosztu ani zysku.
+6. **Higiena evidence: PRZYJMUJĘ.** W tej rundzie nic nie dodałem do `evidence/` ani do `gra/tools/`. Commit `5ca830bf3` zawiera wyłącznie `gra/src/map/gen-helpers.ts`. Pliki pomocnicze są poza repo w `scratchpad`.
 
-## Pozostałe bramki (surowe wyniki w tej rundzie)
+## Bramki w tej rundzie (liczby z surowego wyjścia)
+- `river-coast-streams-q47b-test.cjs`: **10 pass, 0 fail** (w tym B2, C, C2, D, E determinizm, F mutacja wyłączonego wariantu B).
+- `river-tree-proportion-test.cjs --quick`: **68 pass / 0 fail**.
+- `tsc --noEmit -p gra`: brak wyjścia (brak błędów). Kodu wyjścia nie przechwyciłem poprawnie, więc to ustalenie oparte na pustym wyjściu.
+- NIE_ZMIERZONO w tej rundzie: pozostałe 5 bramek referencyjnych, logic 213, tech-tree 20, research 33, unit-replace, combat, unit-power, `river-mouth-gap-enforce-test`, `map-gen-regression-test` (pełny i sekcja „Sieć rzek + dopływy” baza vs kandydat), czas generowania, zgodność zapisów, zrzuty Chromium.
 
-- `npx tsc --noEmit`: exit 0.
-- `node tools/logic-test.cjs`: `LOGIC OK (213/213)`.
-- `node tools/river-tree-proportion-test.cjs --quick`: `68 pass / 0 fail` (exit 0).
-- `node tools/river-coast-streams-q47b-test.cjs`: `river-coast-streams-q47b-test: 8 pass, 0 fail` (exit 0). E (determinizm): PASS. F (wariant B wyłączony): 0 dodatkowych rzek na lądach 57+.
-- `node tools/river-mouth-gap-enforce-test.cjs`: `2 pass, 2 fail` (CZERWONY, zgodnie z dispatchem).
-- Pozostałe bramki referencyjne z dispatchu nie były ponawiane w obronie: NIE_ZMIERZONO.
+## Ograniczenia i uczciwość
+- Poprawka weryfikatora ma pokrycie w dwóch seedach (42, 7) na jednej wielkości mapy. Dla reszty NIE_ZMIERZONO.
+- Brak testu regresji weryfikatora w `river-coast-streams-q47b-test.cjs`. Dodanie go wymaga osobnej rundy.
+- Npm install w worktree wykonany wyłącznie w `gra/node_modules` (`npm ci --ignore-scripts`). Brak `npm run build`/`dev`.
 
-## BLOKADY
+## Przykładowe pliki do audytu
+- `gra/src/map/gen-helpers.ts` (diff: `git show 5ca830bf3`)
+- `dyspozycje/autobot/runs/R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1/30-obrona-claude.md` (ten raport)
 
-1. Limit 7 pól nie spełniony na 168x120 (kontynenty s42: odstęp 13; pangea s7: odstęp 13). Temat NIE przechodzi bramki ujść. Przyczyna nieustalona.
-2. Sprzeczność w dispatchu co do zakresu mas (57+ vs 8+). Wymaga decyzji orkiestratora/FC.
-3. Test mutacyjny nie zabija usunięcia strażnika „koniec na morzu” po przycięciu (M-B).
-4. Opis commita `41858759e` pusty (tylko tytuł).
-
-## RUNDY
-
-Runda obrony 1/5 (po Evaluatorze, w ramach tematu R1). Ostatni werdykt Evaluatora: zarzuty 1–6; ten raport odpowiada na wszystkie.
-
-## NASTĘPNY KROK
-
-Evaluator (SONNET) i Final Control (SONNET) na commicie obrony (czubek) oraz `41858759e`. Orkiestrator rozstrzyga sprzeczność zakresu (zarzut 3) i decyduje o residualnych odstępach ujść (zarzut 2) przed integracją.
-
-## DEPLOY/PUSH
-
-NIE WYKONANO
+RUNDY: 4/5 (ta runda), ostatni werdykt Evaluatora: BLOCK/FAIL zarzuty 1–6 wyżej.
+NASTĘPNY KROK: Evaluator uruchamia `river-coast-streams-q47b-test.cjs` i porównanie orphans na seedach 42 i 7 oraz wykonuje bramki z listy NIE_ZMIERZONO; Final Control ocenia pozostałe luki (zrzuty, pangea, pomiar czasu).
+DEPLOY/PUSH: NIE WYKONANO
