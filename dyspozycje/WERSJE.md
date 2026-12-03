@@ -1,3 +1,9 @@
+## ROBOCZA 9692c9a3 -- 2026-12-03 -- FALA 956: Miasta-państwa tego samego typu rosną jak cywilizacja bez premii (testowa)
+
+- Miasta-państwa tego samego typu co cywilizacja gracza zachowują nazwy i wygląd, ale ich wzrost ludności i limit populacji są liczone jak dla cywilizacji bez premii (decyzja właściciela Q52=A); własne miasta gracza i szczęście bez zmian. Wyrównuje tempo miast-państw w grze Egiptem (zmierzone: ziarno 4242, tura 16: 9 do 9, wcześniej 15 do 12).
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; population-growth-citystate-neutral 16/0 (12/4 po podstawieniu main.ts z bazy); population-growth-v85 86/0; v85-bonus 71/0; civ-bonusy 56/0; pace-save-migration 10/0; żywy Chromium (ziarno 4242, Egipt vs Grecy, poziom maksymalny harnessu): różnica miast-państw znika w T11 i T16; zmiana złączona z FALĄ 955 bez konfliktów (tsc 0, logic 213/213).
+- Limity: Nie zmierzono: tura 30 i ziarno 1337 (harness urywa przebiegi w turach 14-21); podglądy ekonomii i prognoza AI nadal liczą wzrost miast-państw według cywilizacji właściciela (osobny temat); wyjątek presetów playtestu.
+
 ## ROBOCZA a07d531e -- 2026-12-03 -- FALA 955: Blokada zapisu w oknie ataku komputera (testowa)
 
 - Gdy komputer atakuje gracza i czeka okno przed bitwą (ręczne bitwy), zapis gry jest niedostępny: Ctrl+S, menu pauzy, przycisk Zapisz w oknie (wyszarzony z wyjaśnieniem) i autozapis (pomijany w tym oknie). Po rozstrzygnięciu bitwy zapis działa normalnie. Zapobiega to utracie reszty tury komputera i okna bitwy po wczytaniu (decyzja właściciela Q51=A). Format zapisu bez zmian.

@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "a07d531efdf2899a467661c0e20e7719",
-  "bundleSha256": "1f023b9f5090acaa8c42e64f68528fc27278e12a0f92380595cb782b3ae11716",
-  "bundleBytes": 15063702,
+  "bundleMd5": "9692c9a3196b1c52fc325cd76d06ab29",
+  "bundleSha256": "0efa884be2f7fde4118598b7e86d93916d723eec321ac79b98bf9aa41d770639",
+  "bundleBytes": 15063977,
   "sourceSnapshot": {
-    "source": "main 269a985da + SAVEBLOCK FC bc9e7cb1f (kod 89743f323)",
+    "source": "main f04667894 + CSNEUTRAL FC f9add7506 (kod bed419e2b)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 955: Gdy komputer atakuje gracza i czeka okno przed bitwą (ręczne bitwy), zapis gry jest niedostępny: Ctrl+S, menu pauzy, przycisk Zapisz w oknie (wyszarzony z wyjaśnieniem) i autozapis (pomijany w tym oknie). Po rozstrzygnięciu bitwy zapis działa normalnie. Zapobiega to utracie reszty tury komputera i okna bitwy po wczytaniu (decyzja właściciela Q51=A). Format zapisu bez zmian."
+    "FALA 956: Miasta-państwa tego samego typu co cywilizacja gracza zachowują nazwy i wygląd, ale ich wzrost ludności i limit populacji są liczone jak dla cywilizacji bez premii (decyzja właściciela Q52=A); własne miasta gracza i szczęście bez zmian. Wyrównuje tempo miast-państw w grze Egiptem (zmierzone: ziarno 4242, tura 16: 9 do 9, wcześniej 15 do 12)."
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; battle-save-disabled 8/0; pre-battle-save OK; save-block-pre-capital 26/0; nowy test save-block-ai-attack-window REAL_FAIL=0 MUTANT_FAIL=0 (8 mutacji czerwonych); żywy Chromium (tryb war, ziarna 4242 i 777, ręczne bitwy, Trudny): w oknie ataku zapis odrzucony (saved=false), po bitwie zapis działa (saved=true, stan identyczny), zrzut przycisku wyszarzonego obejrzany."
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; population-growth-citystate-neutral 16/0 (12/4 po podstawieniu main.ts z bazy); population-growth-v85 86/0; v85-bonus 71/0; civ-bonusy 56/0; pace-save-migration 10/0; żywy Chromium (ziarno 4242, Egipt vs Grecy, poziom maksymalny harnessu): różnica miast-państw znika w T11 i T16; zmiana złączona z FALĄ 955 bez konfliktów (tsc 0, logic 213/213)."
   ],
   "limits": [
-    "Nie zmierzono: Menu->Zapisz i Ctrl+S na żywo w oknie, zapis poza oknem ataku, tryb domyślny (bitwy automatyczne); autozapis w oknie jest pomijany bez ponowienia (jedna tura może nie mieć autozapisu)."
+    "Nie zmierzono: tura 30 i ziarno 1337 (harness urywa przebiegi w turach 14-21); podglądy ekonomii i prognoza AI nadal liczą wzrost miast-państw według cywilizacji właściciela (osobny temat); wyjątek presetów playtestu."
   ],
-  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1)",
+  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-CITYSTATE-NEUTRAL-GROWTH-IMPL-Q1)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-03T18:16:47",
+  "hubGeneratedAt": "2026-12-03T18:19:41",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "a07d531efdf2899a467661c0e20e7719",
-      "sizeBytes": 15063702
+      "md5": "9692c9a3196b1c52fc325cd76d06ab29",
+      "sizeBytes": 15063977
     }
   ],
-  "md5": "a07d531efdf2899a467661c0e20e7719",
+  "md5": "9692c9a3196b1c52fc325cd76d06ab29",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
