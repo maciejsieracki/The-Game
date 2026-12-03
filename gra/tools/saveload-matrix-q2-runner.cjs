@@ -175,7 +175,13 @@ async function endTurnOnce(page) {
 }
 
 // Snapshot pól macierzy: miasta, jednostki, skarb i zapas żywności każdego właściciela.
-const snap = (page) => page.evaluate(() => {
+// MATRIX_AIDIAG=1: do zrzutu dopisywany stan map AI (window.__aiStateDiagTest.dump, diagnoza AISAVEDIV).
+const snap = async (page) => {
+  const s = await snapBase(page);
+  if (process.env.MATRIX_AIDIAG === '1') s.aidiag = await page.evaluate(() => window.__aiStateDiagTest.dump());
+  return s;
+};
+const snapBase = (page) => page.evaluate(() => {
   const st = window.__cityStateStartUnitsTestDebug.dumpState();
   const owners = [...new Set(st.cities.map((c) => c.ownerId).concat(st.units.map((u) => u.ownerId)))].sort((a, b) => a - b);
   const treasury = {}; const food = {};
