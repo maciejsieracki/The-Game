@@ -214,6 +214,8 @@ export interface EmpireGlobalDefaultsUiConfig {
   // WSZYSTKICH miast ownera BEZ poziomRacjiOverride ustawia city.autoWyzywienie = true.
   // Nie jest stanem trwałym/toggle (spójne z broadcastPoziomRacjiToOwnerCities).
   onOwnerSetAutoWyzywienieForAll?: (ownerId: number) => void;
+  getOwnerAutoRationsStockpile?: (ownerId: number) => boolean;
+  onOwnerAutoRationsStockpileChange?: (ownerId: number, enabled: boolean) => void;
   // R-HOTSEAT-USTAWIENIA-KOPIOWANE-Q1: patrz komentarz przy tym samym polu w
   // EmpireHandelSplitUiConfig wyżej — identyczna wada, identyczna naprawa. Bez tego
   // hooka renderDefaultPoziomRacjiSection/renderEmpirePracaBudgetSplitSection czytały i
@@ -271,6 +273,11 @@ function renderDefaultPoziomRacjiSection(): string {
       + `title="${esc(autofeedTip).replace(/"/g, '&quot;')}">`
       + `Włącz Auto-Żywienie</button>`;
   }
+  if (empireGlobalDefaultsUi.getOwnerAutoRationsStockpile && empireGlobalDefaultsUi.onOwnerAutoRationsStockpileChange) {
+    const checked = empireGlobalDefaultsUi.getOwnerAutoRationsStockpile(ownerId) ? ' checked' : '';
+    h += ` <label title="Auto-Żywienie może pokryć niedobór tej tury z zapasów Spichlerza.">`
+      + `<input type="checkbox" data-autofeed-stockpile${checked} /> Korzystaj z zapasów</label>`;
+  }
   h += `</div>`;
   queueMicrotask(() => wireDefaultPoziomRacjiInputs(ownerId, onChange, onSetAutoWyzywienieForAll));
   return h;
@@ -287,6 +294,10 @@ function wireDefaultPoziomRacjiInputs(
   if (autofeedBtn && onSetAutoWyzywienieForAll) {
     autofeedBtn.addEventListener('click', () => onSetAutoWyzywienieForAll(ownerId));
   }
+  const stockpile = host.querySelector<HTMLInputElement>('input[data-autofeed-stockpile]');
+  stockpile?.addEventListener('change', () => {
+    empireGlobalDefaultsUi.onOwnerAutoRationsStockpileChange?.(ownerId, stockpile.checked);
+  });
   const inp = host.querySelector<HTMLInputElement>('input[data-racje-key="poziom"]');
   if (!inp) return;
   const minSteps = WYZYWIENIE_MIN / WYZYWIENIE_STEP;
