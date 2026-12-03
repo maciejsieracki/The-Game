@@ -605,6 +605,8 @@ export interface CityPanelConfig {
     limit: number;
     title?: 'Wódz' | 'Generał';
     disabledReason?: string;
+    /** Stały komunikat: opłacony generał czeka na wolne miejsce w stosie stolicy. */
+    stackWaitNote?: string;
   } | null;
   onPurchaseGeneral?: (cityId: string, itemId: string, koszt: number, origin?: RecruitOrigin) => boolean | void;
   /** B11-A: anulowanie opłaconej pozycji w kolejce rekrutacji — pełny zwrot kosztu. */
@@ -8741,6 +8743,15 @@ export function mountGeneralRecruitmentCardForArmy(cityId: string, host: HTMLEle
   });
   generalRow.dataset.generalRecruit = 'true';
   host.appendChild(generalRow);
+  // R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: gdy pole stolicy jest pełne, opłacony generał czeka
+  // (stały komunikat pod kartą, do zwolnienia miejsca w stosie; znika po narodzinach).
+  if (offer.stackWaitNote) {
+    const waitNote = el('div', 'unit-recruit-pool');
+    waitNote.dataset.generalStackWait = 'true';
+    waitNote.setAttribute('role', 'status');
+    waitNote.textContent = offer.stackWaitNote;
+    host.appendChild(waitNote);
+  }
   return true;
 }
 
