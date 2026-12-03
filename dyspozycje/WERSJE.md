@@ -1,3 +1,9 @@
+## ROBOCZA 67c9d856 -- 2026-12-03 -- FALA 954: Limit wojen przy przejęciu zbuntowanego miasta (testowa)
+
+- Wojna wymuszona po przejęciu zbuntowanego miasta w okresie ochrony respektuje teraz limit wojen (decyzja właściciela Q50=B): gdy zdobywca (cywilizacja AI) ma już wojnę naturalną, miasto zostaje przejęte bez nowej wojny ze stroną objętą ochroną; gdy nie ma wojny naturalnej, wojna wybucha jak dotąd. Gracz jako zdobywca bez zmian. Karencja pokoju pary zostaje, gdy limit blokuje wojnę.
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; testy limitu wojen 57/0, 17/0, 15/0, 19/0; test żywy w Chromium (scenariusze limit, bez wojny naturalnej, gracz): czerwony na bazie (zdobywca 2 wojny naturalne), zielony po poprawce (1); mutacja czerwona.
+- Limity: Nie zmierzono: scenariusz wojny epoki, istniejący test ochrony rebeliantów (15 końców tury, za długi bez GPU), poziomy ustawień (bramka ich nie czyta); brak komunikatu dla gracza przy odmowie limitu (tylko wpis w konsoli).
+
 ## ROBOCZA 32c69d5f -- 2026-12-03 -- FALA 953: Ekran porażki: Wróć na mapę i jasny komunikat (testowa)
 
 - Ekran porażki ma przycisk „Wróć na mapę”: zamyka okno bez cofania porażki i bez wznawiania tur, a menu (Zapisz grę, Wczytaj, Nowa gra) pozostaje dostępne z przycisku Menu. Po porażce kliknięcie „Zakończ turę” pokazuje neutralny komunikat „Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.” (wcześniej tekst odsyłał do nieistniejącego przycisku, bez polskich znaków; gameOver jest też po zwycięstwie, więc tekst jest neutralny).

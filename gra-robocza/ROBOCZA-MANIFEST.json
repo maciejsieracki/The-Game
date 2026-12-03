@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-  "bundleSha256": "7a5c5f5d9976742759363d21f2c7d98f17cbfbbeaf2532f7cbb96b698c14e95d",
-  "bundleBytes": 15063045,
+  "bundleMd5": "67c9d856505660c74b40308a22634e93",
+  "bundleSha256": "ba03ac516dcb2bfe45e9cc5ca410d29951187c4bbb7b7a888332f25f4610bd42",
+  "bundleBytes": 15063032,
   "sourceSnapshot": {
-    "source": "main 108246343 + DEFEATMAP c7e2e1701 (ekran porażki) + ENDTURNMSG 1dcde17c5 (komunikat)",
+    "source": "main 4aadd3f01 + WARRESPECT FC 8acb73cf7 (ddb8af9b0)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 953: Ekran porażki ma przycisk „Wróć na mapę”: zamyka okno bez cofania porażki i bez wznawiania tur, a menu (Zapisz grę, Wczytaj, Nowa gra) pozostaje dostępne z przycisku Menu. Po porażce kliknięcie „Zakończ turę” pokazuje neutralny komunikat „Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.” (wcześniej tekst odsyłał do nieistniejącego przycisku, bez polskich znaków; gameOver jest też po zwycięstwie, więc tekst jest neutralny)."
+    "FALA 954: Wojna wymuszona po przejęciu zbuntowanego miasta w okresie ochrony respektuje teraz limit wojen (decyzja właściciela Q50=B): gdy zdobywca (cywilizacja AI) ma już wojnę naturalną, miasto zostaje przejęte bez nowej wojny ze stroną objętą ochroną; gdy nie ma wojny naturalnej, wojna wybucha jak dotąd. Gracz jako zdobywca bez zmian. Karencja pokoju pary zostaje, gdy limit blokuje wojnę."
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; defeat-screen-summary 25/0; victory-screen 11/0; defeat-last-city 14/0; load-fail-toast-zindex 15/0; żywy Chromium na 3 rozmiarach okna: test przycisku Wróć na mapę 28/0 (34/0 z asercjami menu), test komunikatu 19/0; testy czerwone bez zmian (mutacje); defeat-screen-summary-live 51/0."
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; testy limitu wojen 57/0, 17/0, 15/0, 19/0; test żywy w Chromium (scenariusze limit, bez wojny naturalnej, gracz): czerwony na bazie (zdobywca 2 wojny naturalne), zielony po poprawce (1); mutacja czerwona."
   ],
   "limits": [
-    "Nie zmierzono: poziom maksymalny ustawień (zmiany tylko w interfejsie), pełny test komunikatu na samej bazie; Escape po powrocie na mapę nie otwiera menu (nie wiadomo, czy regresja)."
+    "Nie zmierzono: scenariusz wojny epoki, istniejący test ochrony rebeliantów (15 końców tury, za długi bez GPU), poziomy ustawień (bramka ich nie czyta); brak komunikatu dla gracza przy odmowie limitu (tylko wpis w konsoli)."
   ],
-  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1 i R-WEB-DEFEAT-END-TURN-FEEDBACK-Q1)",
+  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-WAR-LIMIT-REBEL-PROTECTION-RESPECT-LIMIT-Q1)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-03T13:55:49",
+  "hubGeneratedAt": "2026-12-03T17:18:43",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
-      "sizeBytes": 15063045
+      "md5": "67c9d856505660c74b40308a22634e93",
+      "sizeBytes": 15063032
     }
   ],
-  "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+  "md5": "67c9d856505660c74b40308a22634e93",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
