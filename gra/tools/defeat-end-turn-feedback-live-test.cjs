@@ -7,7 +7,8 @@
  *  R1. Barbarzyńcy zdobywają jedyne miasto gracza; realny endTurn -> ekran porażki.
  *  F0. Po „Wróć na mapę” przycisk „Zakończ turę” jest pod kursorem (klik myszą).
  *  F1. Klik „Zakończ turę” po porażce pokazuje komunikat w DOM (#civ-hint-toast), widoczny, o treści
- *      „Gra zakończona — porażka. Otwórz Menu, aby zapisać grę lub rozpocząć nową.”
+ *      „Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.” (tekst neutralny: gameOver
+ *      jest ustawiane też po zwycięstwie)
  *  F2. Ten klik nie zmienia tury ani stanu porażki (gameOver pozostaje true).
  *  C.  Zero pageerror / console.error.
  *
@@ -149,7 +150,7 @@ async function runSize(browser, errors, [vw, vh]) {
         toastOpacity: t ? getComputedStyle(t).opacity : null,
       };
     });
-    const TOAST_EXPECT = 'Gra zakończona — porażka. Otwórz Menu, aby zapisać grę lub rozpocząć nową.';
+    const TOAST_EXPECT = 'Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.';
     assert(`${label} F1 klik „Zakończ turę” po porażce pokazuje komunikat (DOM, widoczny)`,
       after.toastText === TOAST_EXPECT && after.toastVisible, after);
     assert(`${label} F2 klik po porażce nie zmienia tury ani stanu porażki`,

@@ -43993,7 +43993,9 @@ async function boot(): Promise<void> {
       if (gameOver) {
         // R-WEB-DEFEAT-END-TURN-FEEDBACK-Q1: tekst wskazywał „Nowa gra” (brak takiego przycisku
         // na ekranie porażki; w Menu jest „Rozpocznij nową grę”) i był bez polskich znaków.
-        showHintMessage('Gra zakończona — porażka. Otwórz Menu, aby zapisać grę lub rozpocząć nową.', 3500);
+        // Tekst neutralny: gameOver jest ustawiane także po zwycięstwie (checkVictory), więc
+        // komunikat nie może mówić wyłącznie o porażce.
+        showHintMessage('Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.', 3500);
         return;
       }
       if (endTurnInProgress) {
