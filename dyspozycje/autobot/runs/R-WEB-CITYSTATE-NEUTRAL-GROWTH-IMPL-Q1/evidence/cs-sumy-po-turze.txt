@@ -1,0 +1,8 @@
+out-base/run-egipt-4242.json T1:cs=3(n3) me=1 T6:cs=4(n3) me=1 T11:cs=8(n3) me=3 T16:cs=15(n3) me=3 T20:cs=18(n3) me=3
+out-base/run-grecy-4242.json T1:cs=3(n3) me=1 T6:cs=3(n3) me=1 T11:cs=7(n3) me=2 T16:cs=12(n3) me=3 T21:cs=17(n3) me=3
+out-after/run-egipt-4242.json T1:cs=3(n3) me=1 T6:cs=3(n3) me=1 T11:cs=6(n3) me=3 T16:cs=9(n3) me=3 T20:cs=11(n3) me=3
+out-after/run-grecy-4242.json T1:cs=3(n3) me=1 T6:cs=3(n3) me=1 T11:cs=6(n3) me=2 T16:cs=9(n3) me=3 T21:cs=12(n3) me=3
+out-base/run-egipt-1337.json T1:cs=3(n3) me=1 T6:cs=4(n3) me=1 T11:cs=9(n3) me=3 T16:cs=16(n3) me=3 T20:cs=18(n3) me=3
+out-base/run-grecy-1337.json T1:cs=3(n3) me=1 T6:cs=3(n3) me=1 T11:cs=8(n3) me=2 T16:cs=13(n3) me=3 T21:cs=15(n3) me=3
+out-after/run-egipt-1337.json T1:cs=3(n3) me=1 T6:cs=3(n3) me=1 T11:cs=6(n3) me=3 T16:cs=10(n3) me=3 T20:cs=12(n3) me=3
+out-after/run-grecy-1337.json T1:cs=3(n3) me=1 T6:cs=3(n3) me=1 T11:cs=3(n3) me=2 T14:cs=6(n3) me=3
