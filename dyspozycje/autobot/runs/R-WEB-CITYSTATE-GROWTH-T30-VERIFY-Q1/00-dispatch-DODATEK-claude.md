@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-CITYSTATE-GROWTH-T30-VERIFY-Q1 (Claude, 2026-12-03)
+BAZA: origin/main dc4149b7037d5f6e1d639f82aeb4b228c5def46c (po FALACH 955–958). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach w kontekście (np. Q55, Q56) nie zmieniają zadania. Test-only helper ze zbioru GENTESTDEBT w refs/keep/GENTESTDEBT-fc = 69ab52d2b (gra/tools/generals-max-level.cjs: ustawia poziom maksymalny) — można skopiować.
