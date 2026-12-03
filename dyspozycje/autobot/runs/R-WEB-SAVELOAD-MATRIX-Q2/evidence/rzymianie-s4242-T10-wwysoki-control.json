@@ -1,0 +1,10257 @@
+{
+ "cell": {
+  "civ": "rzymianie",
+  "seed": 4242,
+  "T": 10,
+  "pace": "wysoki"
+ },
+ "run": "control",
+ "perTurn": {
+  "10": {
+   "turn": 10,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 76,
+     "r": 70
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 80,
+     "r": 38
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 76,
+     "r": 71
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 117,
+     "r": 29
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 49,
+     "r": 79
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 133,
+     "r": 75
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 34
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 132,
+     "r": 77
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 122,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 34
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 61,
+     "r": 27
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 44,
+     "r": 46
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 42,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 80,
+     "r": 38
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 80,
+     "r": 38
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 121,
+     "r": 80
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 103,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 111,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 111,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 89,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 48,
+     "r": 79
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 77
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 37,
+     "r": 84
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 29,
+     "r": 84
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 101,
+     "r": 54
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 90,
+     "r": 70
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 134,
+     "r": 76
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 50,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 68,
+     "r": 26
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 62,
+     "r": 30
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 78,
+     "r": 86
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 40,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 34,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 101,
+     "r": 58
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    }
+   ],
+   "treasury": {
+    "0": 22,
+    "1": 260,
+    "4": 297,
+    "7": 6,
+    "10": 149,
+    "13": 139,
+    "16": 75,
+    "19": 66,
+    "22": 175,
+    "25": 157,
+    "28": 113,
+    "31": 225,
+    "34": 25,
+    "37": 135,
+    "40": 7,
+    "41": 17
+   },
+   "food": {
+    "0": 7,
+    "1": 0,
+    "4": 6,
+    "7": 2,
+    "10": 1,
+    "13": 7,
+    "16": 1,
+    "19": 3,
+    "22": 1,
+    "25": 3,
+    "28": 11,
+    "31": 7,
+    "34": 10,
+    "37": 3,
+    "40": 6,
+    "41": 1
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  },
+  "11": {
+   "turn": 11,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city49",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 99,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city50",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 75,
+     "r": 36,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city51",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city52",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 82,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city53",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city54",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 31,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city55",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 75,
+     "r": 87,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city56",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 65,
+     "r": 28,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city57",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 47,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city58",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 54,
+     "r": 86,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 73,
+     "r": 71
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 81,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 74,
+     "r": 70
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 116,
+     "r": 27
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 50,
+     "r": 81
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 136,
+     "r": 74
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 37
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 135,
+     "r": 76
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 119,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 114,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 58,
+     "r": 28
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 44,
+     "r": 46
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 39,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 81,
+     "r": 35
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 81,
+     "r": 35
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 124,
+     "r": 80
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 103,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 110,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 110,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 92,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 48,
+     "r": 78
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 47,
+     "r": 74
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 36,
+     "r": 87
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 29,
+     "r": 86
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 101,
+     "r": 51
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 90,
+     "r": 73
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 137,
+     "r": 73
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 53,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 28
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 62,
+     "r": 33
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 76,
+     "r": 86
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 38,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 99,
+     "r": 60
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_11_city12_1ul0ywv",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 89,
+     "r": 59
+    },
+    {
+     "id": "rec_11_city19_pmxptc",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_11_city22_g0bkdz",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city23_1h94uje",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 35,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city24_1tsfdmx",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 34,
+     "r": 37
+    }
+   ],
+   "treasury": {
+    "0": 26,
+    "1": 327,
+    "4": 266,
+    "7": 16,
+    "10": 142,
+    "13": 104,
+    "16": 88,
+    "19": 75,
+    "22": 152,
+    "25": 178,
+    "28": 59,
+    "31": 182,
+    "34": 43,
+    "37": 106,
+    "40": 5,
+    "41": 17
+   },
+   "food": {
+    "0": 7,
+    "1": 0,
+    "4": 0,
+    "7": 6,
+    "10": 9,
+    "13": 3,
+    "16": 5,
+    "19": 4,
+    "22": 0,
+    "25": 6,
+    "28": 8,
+    "31": 14,
+    "34": 0,
+    "37": 4,
+    "40": 9,
+    "41": 3
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  },
+  "12": {
+   "turn": 12,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city49",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 99,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city50",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 75,
+     "r": 36,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city51",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city52",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 82,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city53",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city54",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 31,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city55",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 75,
+     "r": 87,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city56",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 65,
+     "r": 28,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city57",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 47,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city58",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 54,
+     "r": 86,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city59",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 79,
+     "r": 35,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city60",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 92,
+     "r": 51,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city61",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city62",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 41,
+     "r": 75,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city63",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 137,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city64",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 34,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city65",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 74,
+     "r": 83,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city66",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 62,
+     "r": 32,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city67",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 46,
+     "r": 48,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city68",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 92,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 72,
+     "r": 71
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 33
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 71,
+     "r": 71
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 115,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 51,
+     "r": 83
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 138,
+     "r": 72
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 37
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 138,
+     "r": 73
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 116,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 114,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 61,
+     "r": 26
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 45,
+     "r": 48
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 36,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 33
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 33
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 126,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 106,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 108,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 108,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 77
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 47,
+     "r": 73
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 33,
+     "r": 88
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 29,
+     "r": 88
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 99,
+     "r": 50
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 91,
+     "r": 75
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 33
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 140,
+     "r": 71
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 54,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 72,
+     "r": 26
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 33
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 74,
+     "r": 87
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 97,
+     "r": 62
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_11_city12_1ul0ywv",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 89,
+     "r": 59
+    },
+    {
+     "id": "rec_11_city19_pmxptc",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_11_city22_g0bkdz",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city23_1h94uje",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 35,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city24_1tsfdmx",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 34,
+     "r": 37
+    },
+    {
+     "id": "rec_12_city6_n0ybkk",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city7_dehsc",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 67,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city8_1z0uno3",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 70,
+     "r": 41
+    },
+    {
+     "id": "rec_12_city13_1eh8wy4",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_12_city19_1d5jpa3",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_12_city25_o80tkb",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_12_city27_vnba6s",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 111,
+     "r": 83
+    },
+    {
+     "id": "rec_12_city31_1ia78f",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_12_city33_uw51gl",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 66,
+     "r": 93
+    },
+    {
+     "id": "rec_12_city34_tga3ax",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_12_city40_5rgn0d",
+     "ownerId": 37,
+     "typeId": "Wojownik z maczugą (Chaska)",
+     "q": 49,
+     "r": 88
+    }
+   ],
+   "treasury": {
+    "0": 30,
+    "1": 378,
+    "4": 241,
+    "7": 26,
+    "10": 124,
+    "13": 215,
+    "16": 69,
+    "19": 51,
+    "22": 115,
+    "25": 156,
+    "28": 68,
+    "31": 133,
+    "34": 28,
+    "37": 89,
+    "40": 3,
+    "41": 17
+   },
+   "food": {
+    "0": 7,
+    "1": 6,
+    "4": 6,
+    "7": 5,
+    "10": 7,
+    "13": 5,
+    "16": 8,
+    "19": 3,
+    "22": 7,
+    "25": 14,
+    "28": 3,
+    "31": 7,
+    "34": 11,
+    "37": 9,
+    "40": 12,
+    "41": 5
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  },
+  "13": {
+   "turn": 13,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city49",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 99,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city50",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 75,
+     "r": 36,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city51",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city52",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 82,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city53",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city54",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 31,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city55",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 75,
+     "r": 87,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city56",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 65,
+     "r": 28,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city57",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 47,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city58",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 54,
+     "r": 86,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city59",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 79,
+     "r": 35,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city60",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 92,
+     "r": 51,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city61",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city62",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 41,
+     "r": 75,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city63",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 137,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city64",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 34,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city65",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 74,
+     "r": 83,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city66",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 62,
+     "r": 32,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city67",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 46,
+     "r": 48,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city68",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 92,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city69",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 80,
+     "r": 38,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city70",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 131,
+     "r": 39,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city71",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 133,
+     "r": 90,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city72",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 26,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city73",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 84,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city74",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 33,
+     "r": 51,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city75",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 83,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 72
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 33
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 68,
+     "r": 72
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 114,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 52,
+     "r": 85
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 140,
+     "r": 70
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 37
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 139,
+     "r": 70
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 116,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 114,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 62,
+     "r": 28
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 43,
+     "r": 47
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 36,
+     "r": 85
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 33
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 33
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 129,
+     "r": 80
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 109,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 47,
+     "r": 74
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 47,
+     "r": 73
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 31,
+     "r": 89
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 27,
+     "r": 91
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 98,
+     "r": 48
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 88,
+     "r": 76
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 33
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 140,
+     "r": 70
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 55,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 74,
+     "r": 26
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 64,
+     "r": 33
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 72,
+     "r": 87
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 96,
+     "r": 64
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_11_city12_1ul0ywv",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 89,
+     "r": 59
+    },
+    {
+     "id": "rec_11_city19_pmxptc",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_11_city22_g0bkdz",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city23_1h94uje",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 35,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city24_1tsfdmx",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 34,
+     "r": 37
+    },
+    {
+     "id": "rec_12_city6_n0ybkk",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city7_dehsc",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 67,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city8_1z0uno3",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 70,
+     "r": 41
+    },
+    {
+     "id": "rec_12_city13_1eh8wy4",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_12_city19_1d5jpa3",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_12_city25_o80tkb",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_12_city27_vnba6s",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 111,
+     "r": 83
+    },
+    {
+     "id": "rec_12_city31_1ia78f",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_12_city33_uw51gl",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 66,
+     "r": 93
+    },
+    {
+     "id": "rec_12_city34_tga3ax",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_12_city40_5rgn0d",
+     "ownerId": 37,
+     "typeId": "Wojownik z maczugą (Chaska)",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_13_city13_1n5inxe",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_13_city34_olo0b3",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city35_142oyt9",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 56,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city44_ui2e06",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 132,
+     "r": 31
+    },
+    {
+     "id": "rec_13_city55_shovsa",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 75,
+     "r": 87
+    }
+   ],
+   "treasury": {
+    "0": 35,
+    "1": 447,
+    "4": 175,
+    "7": 39,
+    "10": 181,
+    "13": 210,
+    "16": 47,
+    "19": 53,
+    "22": 117,
+    "25": 135,
+    "28": 39,
+    "31": 159,
+    "34": 50,
+    "37": 71,
+    "40": 0,
+    "41": 17
+   },
+   "food": {
+    "0": 10,
+    "1": 1,
+    "4": 0,
+    "7": 9,
+    "10": 2,
+    "13": 8,
+    "16": 17,
+    "19": 12,
+    "22": 2,
+    "25": 12,
+    "28": 10,
+    "31": 18,
+    "34": 11,
+    "37": 1,
+    "40": 3,
+    "41": 7
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  },
+  "14": {
+   "turn": 14,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city49",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 99,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city50",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 75,
+     "r": 36,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city51",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city52",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 82,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city53",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city54",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 31,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city55",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 75,
+     "r": 87,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city56",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 65,
+     "r": 28,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city57",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 47,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city58",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 54,
+     "r": 86,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city59",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 79,
+     "r": 35,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city60",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 92,
+     "r": 51,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city61",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city62",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 41,
+     "r": 75,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city63",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 137,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city64",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 34,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city65",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 74,
+     "r": 83,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city66",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 62,
+     "r": 32,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city67",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 46,
+     "r": 48,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city68",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 92,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city69",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 80,
+     "r": 38,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city70",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 131,
+     "r": 39,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city71",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 133,
+     "r": 90,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city72",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 26,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city73",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 84,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city74",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 33,
+     "r": 51,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city75",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city76",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 78,
+     "r": 42,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city77",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 26,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city78",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 135,
+     "r": 83,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city79",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 73,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city80",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 113,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city81",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 92,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city82",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 30,
+     "r": 50,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city83",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 44,
+     "r": 85,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 68,
+     "r": 73
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 86,
+     "r": 33
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 67,
+     "r": 73
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 112,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 52,
+     "r": 85
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 138,
+     "r": 69
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 37
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 138,
+     "r": 68
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 114,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 114,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 65,
+     "r": 26
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 47
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 35,
+     "r": 83
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 86,
+     "r": 33
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 86,
+     "r": 33
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 132,
+     "r": 77
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 112,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 74
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 73
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 34,
+     "r": 89
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 26,
+     "r": 93
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 98,
+     "r": 46
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 76
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 33
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 138,
+     "r": 69
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 56,
+     "r": 31
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 75,
+     "r": 26
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 65,
+     "r": 33
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_11_city12_1ul0ywv",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 89,
+     "r": 59
+    },
+    {
+     "id": "rec_11_city19_pmxptc",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_11_city22_g0bkdz",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city23_1h94uje",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 35,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city24_1tsfdmx",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 34,
+     "r": 37
+    },
+    {
+     "id": "rec_12_city6_n0ybkk",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city7_dehsc",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 67,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city8_1z0uno3",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 70,
+     "r": 41
+    },
+    {
+     "id": "rec_12_city13_1eh8wy4",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_12_city19_1d5jpa3",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_12_city25_o80tkb",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_12_city27_vnba6s",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 111,
+     "r": 83
+    },
+    {
+     "id": "rec_12_city31_1ia78f",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_12_city33_uw51gl",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 66,
+     "r": 93
+    },
+    {
+     "id": "rec_12_city34_tga3ax",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_12_city40_5rgn0d",
+     "ownerId": 37,
+     "typeId": "Wojownik z maczugą (Chaska)",
+     "q": 47,
+     "r": 90
+    },
+    {
+     "id": "rec_13_city13_1n5inxe",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_13_city34_olo0b3",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city35_142oyt9",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 56,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city44_ui2e06",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 132,
+     "r": 31
+    },
+    {
+     "id": "rec_13_city55_shovsa",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 75,
+     "r": 87
+    },
+    {
+     "id": "rec_14_city3_chheww",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_14_city6_8l6ahb",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_14_city16_11zjz3m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_14_city50_9b4mkr",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 75,
+     "r": 36
+    },
+    {
+     "id": "rec_14_city53_791uuf",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 39,
+     "r": 27
+    },
+    {
+     "id": "rec_14_city59_1y6lunz",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 79,
+     "r": 35
+    },
+    {
+     "id": "rec_14_city62_bbb5py",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 41,
+     "r": 75
+    },
+    {
+     "id": "rec_14_city65_n7gswr",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 74,
+     "r": 83
+    }
+   ],
+   "treasury": {
+    "0": 39,
+    "1": 490,
+    "4": 148,
+    "7": 16,
+    "10": 249,
+    "13": 233,
+    "16": 68,
+    "19": 23,
+    "22": 82,
+    "25": 156,
+    "28": 61,
+    "31": 187,
+    "34": 39,
+    "37": 94,
+    "40": 5,
+    "41": 18
+   },
+   "food": {
+    "0": 13,
+    "1": 11,
+    "4": 14,
+    "7": 11,
+    "10": 21,
+    "13": 13,
+    "16": 8,
+    "19": 7,
+    "22": 3,
+    "25": 14,
+    "28": 11,
+    "31": 3,
+    "34": 8,
+    "37": 10,
+    "40": 5,
+    "41": 7
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  },
+  "15": {
+   "turn": 15,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city49",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 99,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city50",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 75,
+     "r": 36,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city51",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city52",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 82,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city53",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city54",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 31,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city55",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 75,
+     "r": 87,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city56",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 65,
+     "r": 28,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city57",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 47,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city58",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 54,
+     "r": 86,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city59",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 79,
+     "r": 35,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city60",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 92,
+     "r": 51,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city61",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city62",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 41,
+     "r": 75,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city63",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 137,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city64",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 34,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city65",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 74,
+     "r": 83,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city66",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 62,
+     "r": 32,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city67",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 46,
+     "r": 48,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city68",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 92,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city69",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 80,
+     "r": 38,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city70",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 131,
+     "r": 39,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city71",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 133,
+     "r": 90,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city72",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 26,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city73",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 84,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city74",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 33,
+     "r": 51,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city75",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city76",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 78,
+     "r": 42,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city77",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 26,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city78",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 135,
+     "r": 83,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city79",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 73,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city80",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 113,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city81",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 92,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city82",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 30,
+     "r": 50,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city83",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 44,
+     "r": 85,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city84",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 97,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city85",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 76,
+     "r": 39,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city86",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 137,
+     "r": 26,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city87",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 138,
+     "r": 79,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city88",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 43,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city89",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 38,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city90",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 76,
+     "r": 78,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city91",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 69,
+     "r": 25,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city92",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 26,
+     "r": 49,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city93",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 80,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 67,
+     "r": 74
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 34
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 66,
+     "r": 74
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 111,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 52,
+     "r": 85
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 137,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 37
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 136,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 117,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 114,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 66,
+     "r": 28
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 43,
+     "r": 47
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 34,
+     "r": 81
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 47,
+     "r": 90
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 34
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 85,
+     "r": 34
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 132,
+     "r": 74
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 115,
+     "r": 83
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 47,
+     "r": 73
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 72
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 37,
+     "r": 89
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 26,
+     "r": 93
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 47,
+     "r": 90
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 97,
+     "r": 45
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 82,
+     "r": 76
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 33
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 137,
+     "r": 67
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 59,
+     "r": 29
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 76,
+     "r": 25
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 68,
+     "r": 31
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_11_city12_1ul0ywv",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 89,
+     "r": 59
+    },
+    {
+     "id": "rec_11_city19_pmxptc",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_11_city22_g0bkdz",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city23_1h94uje",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 35,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city24_1tsfdmx",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 34,
+     "r": 37
+    },
+    {
+     "id": "rec_12_city6_n0ybkk",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city7_dehsc",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 67,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city8_1z0uno3",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 70,
+     "r": 41
+    },
+    {
+     "id": "rec_12_city13_1eh8wy4",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_12_city19_1d5jpa3",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_12_city25_o80tkb",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_12_city27_vnba6s",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 111,
+     "r": 83
+    },
+    {
+     "id": "rec_12_city31_1ia78f",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_12_city33_uw51gl",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 66,
+     "r": 93
+    },
+    {
+     "id": "rec_12_city34_tga3ax",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_12_city40_5rgn0d",
+     "ownerId": 37,
+     "typeId": "Wojownik z maczugą (Chaska)",
+     "q": 46,
+     "r": 92
+    },
+    {
+     "id": "rec_13_city13_1n5inxe",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_13_city34_olo0b3",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city35_142oyt9",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 56,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city44_ui2e06",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 132,
+     "r": 31
+    },
+    {
+     "id": "rec_13_city55_shovsa",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 75,
+     "r": 87
+    },
+    {
+     "id": "rec_14_city3_chheww",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_14_city6_8l6ahb",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_14_city16_11zjz3m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_14_city50_9b4mkr",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 75,
+     "r": 36
+    },
+    {
+     "id": "rec_14_city53_791uuf",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 39,
+     "r": 27
+    },
+    {
+     "id": "rec_14_city59_1y6lunz",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 79,
+     "r": 35
+    },
+    {
+     "id": "rec_14_city62_bbb5py",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 41,
+     "r": 75
+    },
+    {
+     "id": "rec_14_city65_n7gswr",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 74,
+     "r": 83
+    },
+    {
+     "id": "rec_15_city6_1ldhsa9",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_15_city7_1dxdjh2",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 45
+    },
+    {
+     "id": "rec_15_city9_4rrrxf",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_15_city25_9e22op",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_15_city60_txjxbn",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 92,
+     "r": 51
+    },
+    {
+     "id": "rec_15_city69_4z7mps",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 80,
+     "r": 38
+    }
+   ],
+   "treasury": {
+    "0": 43,
+    "1": 548,
+    "4": 163,
+    "7": 20,
+    "10": 321,
+    "13": 210,
+    "16": 60,
+    "19": 33,
+    "22": 14,
+    "25": 186,
+    "28": 72,
+    "31": 179,
+    "34": 76,
+    "37": 48,
+    "40": 1,
+    "41": 19
+   },
+   "food": {
+    "0": 16,
+    "1": 10,
+    "4": 8,
+    "7": 13,
+    "10": 18,
+    "13": 5,
+    "16": 18,
+    "19": 3,
+    "22": 10,
+    "25": 13,
+    "28": 10,
+    "31": 12,
+    "34": 6,
+    "37": 22,
+    "40": 7,
+    "41": 7
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  },
+  "16": {
+   "turn": 16,
+   "cities": [
+    {
+     "id": "city0",
+     "ownerId": 0,
+     "startCityState": false,
+     "q": 69,
+     "r": 64,
+     "civTypeId": null
+    },
+    {
+     "id": "city1",
+     "ownerId": 40,
+     "startCityState": true,
+     "q": 68,
+     "r": 60,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city2",
+     "ownerId": 41,
+     "startCityState": true,
+     "q": 71,
+     "r": 67,
+     "civTypeId": "rzymianie"
+    },
+    {
+     "id": "city3",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 95,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city4",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 91,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city5",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 90,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city6",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 71,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city7",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 67,
+     "r": 45,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city8",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 70,
+     "r": 41,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city9",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 55,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city10",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 84,
+     "r": 57,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city11",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 88,
+     "r": 50,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city12",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 89,
+     "r": 59,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city13",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city14",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 128,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city15",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 127,
+     "r": 40,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city16",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 36,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city17",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 32,
+     "r": 80,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city18",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 31,
+     "r": 85,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city19",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city20",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 128,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city21",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 127,
+     "r": 92,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city22",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city23",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 35,
+     "r": 32,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city24",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 34,
+     "r": 37,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city25",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city26",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 112,
+     "r": 78,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city27",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 111,
+     "r": 83,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city28",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 119,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city29",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 115,
+     "r": 30,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city30",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 114,
+     "r": 35,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city31",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 71,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city32",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 67,
+     "r": 88,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city33",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 66,
+     "r": 93,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city34",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 60,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city35",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 56,
+     "r": 30,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city36",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 55,
+     "r": 35,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city37",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 41,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city38",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 37,
+     "r": 52,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city39",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 36,
+     "r": 57,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city40",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city41",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 88,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city42",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 93,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city43",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 59,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city44",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city45",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city46",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 63,
+     "r": 26,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city47",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 55,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city48",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 53,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city49",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 99,
+     "r": 65,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city50",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 75,
+     "r": 36,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city51",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 31,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city52",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 132,
+     "r": 82,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city53",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 39,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city54",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 123,
+     "r": 31,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city55",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 75,
+     "r": 87,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city56",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 65,
+     "r": 28,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city57",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 43,
+     "r": 47,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city58",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 54,
+     "r": 86,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city59",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 79,
+     "r": 35,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city60",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 92,
+     "r": 51,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city61",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 136,
+     "r": 35,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city62",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 41,
+     "r": 75,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city63",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 137,
+     "r": 87,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city64",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 34,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city65",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 74,
+     "r": 83,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city66",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 62,
+     "r": 32,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city67",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 46,
+     "r": 48,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city68",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 92,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city69",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 80,
+     "r": 38,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city70",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 131,
+     "r": 39,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city71",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 133,
+     "r": 90,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city72",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 26,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city73",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 84,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city74",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 33,
+     "r": 51,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city75",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 49,
+     "r": 83,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city76",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 78,
+     "r": 42,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city77",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 132,
+     "r": 26,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city78",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 135,
+     "r": 83,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city79",
+     "ownerId": 22,
+     "startCityState": false,
+     "q": 116,
+     "r": 73,
+     "civTypeId": "babilonia"
+    },
+    {
+     "id": "city80",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 113,
+     "r": 27,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city81",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 70,
+     "r": 92,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city82",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 30,
+     "r": 50,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city83",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 44,
+     "r": 85,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city84",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 97,
+     "r": 70,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city85",
+     "ownerId": 4,
+     "startCityState": false,
+     "q": 76,
+     "r": 39,
+     "civTypeId": "egipt"
+    },
+    {
+     "id": "city86",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 137,
+     "r": 26,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city87",
+     "ownerId": 16,
+     "startCityState": false,
+     "q": 138,
+     "r": 79,
+     "civTypeId": "chinczycy"
+    },
+    {
+     "id": "city88",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 43,
+     "r": 27,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city89",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 118,
+     "r": 38,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city90",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 76,
+     "r": 78,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city91",
+     "ownerId": 31,
+     "startCityState": false,
+     "q": 69,
+     "r": 25,
+     "civTypeId": "sumer"
+    },
+    {
+     "id": "city92",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 26,
+     "r": 49,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city93",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 45,
+     "r": 80,
+     "civTypeId": "inkowie"
+    },
+    {
+     "id": "city94",
+     "ownerId": 1,
+     "startCityState": false,
+     "q": 93,
+     "r": 71,
+     "civTypeId": "fenicjanie"
+    },
+    {
+     "id": "city95",
+     "ownerId": 7,
+     "startCityState": false,
+     "q": 93,
+     "r": 54,
+     "civTypeId": "hetyci"
+    },
+    {
+     "id": "city96",
+     "ownerId": 10,
+     "startCityState": false,
+     "q": 140,
+     "r": 28,
+     "civTypeId": "germanie"
+    },
+    {
+     "id": "city97",
+     "ownerId": 13,
+     "startCityState": false,
+     "q": 35,
+     "r": 76,
+     "civTypeId": "harappa"
+    },
+    {
+     "id": "city98",
+     "ownerId": 19,
+     "startCityState": false,
+     "q": 42,
+     "r": 33,
+     "civTypeId": "asyria"
+    },
+    {
+     "id": "city99",
+     "ownerId": 25,
+     "startCityState": false,
+     "q": 111,
+     "r": 25,
+     "civTypeId": "celtowie"
+    },
+    {
+     "id": "city100",
+     "ownerId": 28,
+     "startCityState": false,
+     "q": 79,
+     "r": 73,
+     "civTypeId": "zulusi"
+    },
+    {
+     "id": "city101",
+     "ownerId": 34,
+     "startCityState": false,
+     "q": 47,
+     "r": 53,
+     "civTypeId": "grecy"
+    },
+    {
+     "id": "city102",
+     "ownerId": 37,
+     "startCityState": false,
+     "q": 41,
+     "r": 82,
+     "civTypeId": "inkowie"
+    }
+   ],
+   "units": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "ownerId": 0,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "ownerId": 0,
+     "typeId": "Wojownik",
+     "q": 69,
+     "r": 64
+    },
+    {
+     "id": "diffbonus_1_40_1sv5c9x",
+     "ownerId": 40,
+     "typeId": "Wojownik",
+     "q": 68,
+     "r": 60
+    },
+    {
+     "id": "diffbonus_1_41_17kqzeu",
+     "ownerId": 41,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 67
+    },
+    {
+     "id": "diffbonus_1_1_s2ak3y",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 67,
+     "r": 72
+    },
+    {
+     "id": "diffbonus_1_1_9xtpo",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_1_13hmf5b",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_4_e4ve4r",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 36
+    },
+    {
+     "id": "diffbonus_1_4_1fjohpr",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_4_uixcg8",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "diffbonus_1_7_16ndj0q",
+     "ownerId": 7,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 75
+    },
+    {
+     "id": "diffbonus_1_7_9081a",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_7_gitx8b",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "diffbonus_1_10_ztlqml",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 110,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_10_1rbu9yx",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_10_phra6n",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_13_nm64bp",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 52,
+     "r": 85
+    },
+    {
+     "id": "diffbonus_1_13_1q1bhjv",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_13_21jc0m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "diffbonus_1_16_e97xrd",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 136,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_16_naic4z",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_16_1neuc8t",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "diffbonus_1_19_i0aoo1",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 60,
+     "r": 37
+    },
+    {
+     "id": "diffbonus_1_19_1qfgkf9",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_19_1mrh5mu",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "diffbonus_1_22_ebtm3f",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 139,
+     "r": 65
+    },
+    {
+     "id": "diffbonus_1_22_1ps2q58",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_22_8jb0h9",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "diffbonus_1_25_1bt3gi3",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 115,
+     "r": 25
+    },
+    {
+     "id": "diffbonus_1_25_ejf4uj",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 119,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_25_hvh1j4",
+     "ownerId": 25,
+     "typeId": "Wojownik",
+     "q": 114,
+     "r": 35
+    },
+    {
+     "id": "diffbonus_1_28_1opm59z",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 82
+    },
+    {
+     "id": "diffbonus_1_28_gaqlzw",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_28_8xi722",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_31_74dhqd",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 26
+    },
+    {
+     "id": "diffbonus_1_31_1t1h1q2",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_31_1ofscee",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 60,
+     "r": 30
+    },
+    {
+     "id": "diffbonus_1_34_c6hvsv",
+     "ownerId": 34,
+     "typeId": "Zwiadowca",
+     "q": 46,
+     "r": 47
+    },
+    {
+     "id": "diffbonus_1_34_yyiq88",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_34_u31gni",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "diffbonus_1_37_1167iyb",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 33,
+     "r": 81
+    },
+    {
+     "id": "diffbonus_1_37_11e56hh",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 49,
+     "r": 88
+    },
+    {
+     "id": "diffbonus_1_37_158jjld",
+     "ownerId": 37,
+     "typeId": "Wojownik",
+     "q": 46,
+     "r": 91
+    },
+    {
+     "id": "rec_4_city6_150cihk",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 36
+    },
+    {
+     "id": "rec_4_city7_10s01ds",
+     "ownerId": 4,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 36
+    },
+    {
+     "id": "rec_4_city10_jj5rff",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 84,
+     "r": 57
+    },
+    {
+     "id": "rec_4_city17_kpfxut",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "id": "rec_4_city26_hh14hf",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 112,
+     "r": 78
+    },
+    {
+     "id": "rec_4_city38_npbe99",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 37,
+     "r": 52
+    },
+    {
+     "id": "wioska_4_44_46_12qlgvv",
+     "ownerId": 34,
+     "typeId": "Włócznik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "rec_5_city25_3z7txl",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 135,
+     "r": 72
+    },
+    {
+     "id": "rec_5_city26_wa0tlk",
+     "ownerId": 22,
+     "typeId": "Zwiadowca",
+     "q": 118,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city28_1dpv8qb",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city29_1bbefn6",
+     "ownerId": 25,
+     "typeId": "Zwiadowca",
+     "q": 107,
+     "r": 25
+    },
+    {
+     "id": "rec_5_city31_eselhv",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 93,
+     "r": 81
+    },
+    {
+     "id": "rec_5_city32_1cyp7ep",
+     "ownerId": 28,
+     "typeId": "Zwiadowca",
+     "q": 63,
+     "r": 82
+    },
+    {
+     "id": "rec_5_city40_60c4uq",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 47,
+     "r": 73
+    },
+    {
+     "id": "rec_5_city41_od7swl",
+     "ownerId": 37,
+     "typeId": "Zwiadowca",
+     "q": 43,
+     "r": 73
+    },
+    {
+     "id": "rec_6_city16_bhky8b",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 40,
+     "r": 89
+    },
+    {
+     "id": "rec_6_city17_1p3t9xc",
+     "ownerId": 13,
+     "typeId": "Zwiadowca",
+     "q": 26,
+     "r": 93
+    },
+    {
+     "id": "rec_6_city37_1rkbf9p",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_6_46_84_kisz82",
+     "ownerId": 37,
+     "typeId": "Włócznik",
+     "q": 46,
+     "r": 91
+    },
+    {
+     "id": "rec_7_city3_18u2viu",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 96,
+     "r": 44
+    },
+    {
+     "id": "rec_7_city4_1q2fjg7",
+     "ownerId": 1,
+     "typeId": "Zwiadowca",
+     "q": 84,
+     "r": 73
+    },
+    {
+     "id": "rec_7_city9_ch8i0l",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_7_city13_ywa62f",
+     "ownerId": 10,
+     "typeId": "Zwiadowca",
+     "q": 141,
+     "r": 33
+    },
+    {
+     "id": "rec_7_city19_w0x7c1",
+     "ownerId": 16,
+     "typeId": "Zwiadowca",
+     "q": 136,
+     "r": 65
+    },
+    {
+     "id": "rec_7_city22_fxkhol",
+     "ownerId": 19,
+     "typeId": "Zwiadowca",
+     "q": 61,
+     "r": 30
+    },
+    {
+     "id": "rec_7_city34_1b7o7nh",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 77,
+     "r": 25
+    },
+    {
+     "id": "rec_7_city35_1yi5w8q",
+     "ownerId": 31,
+     "typeId": "Zwiadowca",
+     "q": 69,
+     "r": 31
+    },
+    {
+     "id": "wioska_7_85_86_3tlr4o",
+     "ownerId": 28,
+     "typeId": "Włócznik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_8_city37_cva8kh",
+     "ownerId": 34,
+     "typeId": "Wojownik",
+     "q": 41,
+     "r": 52
+    },
+    {
+     "id": "wioska_8_44_80_dwympq",
+     "ownerId": 13,
+     "typeId": "Włócznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city3_7u4hba",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city4_k8myg5",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 91,
+     "r": 65
+    },
+    {
+     "id": "rec_9_city11_15uzpyz",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 88,
+     "r": 50
+    },
+    {
+     "id": "rec_9_city14_1cm0q4v",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 35
+    },
+    {
+     "id": "rec_9_city15_qaut83",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 40
+    },
+    {
+     "id": "rec_9_city17_xbz0wt",
+     "ownerId": 13,
+     "typeId": "Łucznik",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "id": "rec_9_city18_1f1obt0",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 31,
+     "r": 85
+    },
+    {
+     "id": "rec_9_city20_11zux87",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 128,
+     "r": 87
+    },
+    {
+     "id": "rec_9_city21_bhe0ml",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 127,
+     "r": 92
+    },
+    {
+     "id": "rec_9_city22_was580",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_9_city31_1fterf5",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city32_bn66gs",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 67,
+     "r": 88
+    },
+    {
+     "id": "rec_9_city39_181v5rv",
+     "ownerId": 34,
+     "typeId": "Oszczepnik",
+     "q": 36,
+     "r": 57
+    },
+    {
+     "id": "wioska_9_102_56_1s0axmx",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_10_city9_1aann4y",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_10_city16_gyqxds",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 35,
+     "r": 80
+    },
+    {
+     "id": "rec_10_city31_1de8iku",
+     "ownerId": 28,
+     "typeId": "Oszczepnik Zulu (Izijula)",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_11_city12_1ul0ywv",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 89,
+     "r": 59
+    },
+    {
+     "id": "rec_11_city19_pmxptc",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_11_city22_g0bkdz",
+     "ownerId": 19,
+     "typeId": "Wojownik",
+     "q": 39,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city23_1h94uje",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 35,
+     "r": 32
+    },
+    {
+     "id": "rec_11_city24_1tsfdmx",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 34,
+     "r": 37
+    },
+    {
+     "id": "rec_12_city6_n0ybkk",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city7_dehsc",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 67,
+     "r": 45
+    },
+    {
+     "id": "rec_12_city8_1z0uno3",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 70,
+     "r": 41
+    },
+    {
+     "id": "rec_12_city13_1eh8wy4",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_12_city19_1d5jpa3",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_12_city25_o80tkb",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_12_city27_vnba6s",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 111,
+     "r": 83
+    },
+    {
+     "id": "rec_12_city31_1ia78f",
+     "ownerId": 28,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 88
+    },
+    {
+     "id": "rec_12_city33_uw51gl",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 66,
+     "r": 93
+    },
+    {
+     "id": "rec_12_city34_tga3ax",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 62,
+     "r": 28
+    },
+    {
+     "id": "rec_12_city40_5rgn0d",
+     "ownerId": 37,
+     "typeId": "Wojownik z maczugą (Chaska)",
+     "q": 45,
+     "r": 93
+    },
+    {
+     "id": "rec_13_city13_1n5inxe",
+     "ownerId": 10,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 35
+    },
+    {
+     "id": "rec_13_city34_olo0b3",
+     "ownerId": 31,
+     "typeId": "Wojownik",
+     "q": 62,
+     "r": 28
+    },
+    {
+     "id": "rec_13_city35_142oyt9",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 56,
+     "r": 30
+    },
+    {
+     "id": "rec_13_city44_ui2e06",
+     "ownerId": 10,
+     "typeId": "Oszczepnik",
+     "q": 132,
+     "r": 31
+    },
+    {
+     "id": "rec_13_city55_shovsa",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 75,
+     "r": 87
+    },
+    {
+     "id": "rec_14_city3_chheww",
+     "ownerId": 1,
+     "typeId": "Wojownik",
+     "q": 95,
+     "r": 65
+    },
+    {
+     "id": "rec_14_city6_8l6ahb",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_14_city16_11zjz3m",
+     "ownerId": 13,
+     "typeId": "Wojownik",
+     "q": 35,
+     "r": 80
+    },
+    {
+     "id": "rec_14_city50_9b4mkr",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 75,
+     "r": 36
+    },
+    {
+     "id": "rec_14_city53_791uuf",
+     "ownerId": 19,
+     "typeId": "Oszczepnik",
+     "q": 39,
+     "r": 27
+    },
+    {
+     "id": "rec_14_city59_1y6lunz",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 79,
+     "r": 35
+    },
+    {
+     "id": "rec_14_city62_bbb5py",
+     "ownerId": 13,
+     "typeId": "Oszczepnik",
+     "q": 41,
+     "r": 75
+    },
+    {
+     "id": "rec_14_city65_n7gswr",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 74,
+     "r": 83
+    },
+    {
+     "id": "rec_15_city6_1ldhsa9",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_15_city7_1dxdjh2",
+     "ownerId": 4,
+     "typeId": "Wojownik",
+     "q": 71,
+     "r": 45
+    },
+    {
+     "id": "rec_15_city9_4rrrxf",
+     "ownerId": 7,
+     "typeId": "Wojownik",
+     "q": 88,
+     "r": 55
+    },
+    {
+     "id": "rec_15_city25_9e22op",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_15_city60_txjxbn",
+     "ownerId": 7,
+     "typeId": "Oszczepnik",
+     "q": 92,
+     "r": 51
+    },
+    {
+     "id": "rec_15_city69_4z7mps",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 80,
+     "r": 38
+    },
+    {
+     "id": "rec_16_city5_1bz75og",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 90,
+     "r": 70
+    },
+    {
+     "id": "rec_16_city19_frx06i",
+     "ownerId": 16,
+     "typeId": "Wojownik",
+     "q": 132,
+     "r": 87
+    },
+    {
+     "id": "rec_16_city25_1luxfuf",
+     "ownerId": 22,
+     "typeId": "Wojownik",
+     "q": 116,
+     "r": 78
+    },
+    {
+     "id": "rec_16_city26_1j2kart",
+     "ownerId": 22,
+     "typeId": "Łucznik",
+     "q": 114,
+     "r": 78
+    },
+    {
+     "id": "rec_16_city27_t7rtux",
+     "ownerId": 22,
+     "typeId": "Łucznik",
+     "q": 113,
+     "r": 81
+    },
+    {
+     "id": "rec_16_city36_141mbku",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 55,
+     "r": 35
+    },
+    {
+     "id": "rec_16_city41_19xtlax",
+     "ownerId": 37,
+     "typeId": "Łucznik",
+     "q": 45,
+     "r": 88
+    },
+    {
+     "id": "rec_16_city42_1fo3f3g",
+     "ownerId": 37,
+     "typeId": "Wojownik z maczugą (Chaska)",
+     "q": 45,
+     "r": 93
+    },
+    {
+     "id": "rec_16_city43_iv39l2",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 59,
+     "r": 26
+    },
+    {
+     "id": "rec_16_city46_1nxs81t",
+     "ownerId": 31,
+     "typeId": "Oszczepnik",
+     "q": 63,
+     "r": 26
+    },
+    {
+     "id": "rec_16_city49_po0hhl",
+     "ownerId": 1,
+     "typeId": "Oszczepnik",
+     "q": 99,
+     "r": 65
+    },
+    {
+     "id": "rec_16_city52_zh8t2n",
+     "ownerId": 16,
+     "typeId": "Oszczepnik",
+     "q": 132,
+     "r": 82
+    },
+    {
+     "id": "rec_16_city73_1cvjk86",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 70,
+     "r": 84
+    },
+    {
+     "id": "rec_16_city76_1wkz5nw",
+     "ownerId": 4,
+     "typeId": "Oszczepnik",
+     "q": 78,
+     "r": 42
+    },
+    {
+     "id": "rec_16_city79_wpx1sb",
+     "ownerId": 22,
+     "typeId": "Oszczepnik",
+     "q": 116,
+     "r": 73
+    },
+    {
+     "id": "rec_16_city81_1solw6a",
+     "ownerId": 28,
+     "typeId": "Łucznik",
+     "q": 70,
+     "r": 92
+    },
+    {
+     "id": "wioska_16_96_44_qm117p",
+     "ownerId": 1,
+     "typeId": "Włócznik",
+     "q": 95,
+     "r": 44
+    },
+    {
+     "id": "wioska_16_136_65_1cobdrv",
+     "ownerId": 16,
+     "typeId": "Włócznik",
+     "q": 135,
+     "r": 65
+    }
+   ],
+   "treasury": {
+    "0": 47,
+    "1": 656,
+    "4": 124,
+    "7": 25,
+    "10": 389,
+    "13": 239,
+    "16": 67,
+    "19": 43,
+    "22": 19,
+    "25": 205,
+    "28": 89,
+    "31": 214,
+    "34": 114,
+    "37": 68,
+    "40": 0,
+    "41": 21
+   },
+   "food": {
+    "0": 19,
+    "1": 10,
+    "4": 25,
+    "7": 15,
+    "10": 14,
+    "13": 11,
+    "16": 1,
+    "19": 1,
+    "22": 6,
+    "25": 19,
+    "28": 4,
+    "31": 20,
+    "34": 5,
+    "37": 0,
+    "40": 1,
+    "41": 5
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19,
+    22,
+    25,
+    28,
+    31,
+    34,
+    37,
+    40,
+    41
+   ],
+   "awaiting": false,
+   "endTurnInProgress": false
+  }
+ },
+ "saveInfo": null,
+ "settings": {
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny",
+  "wzrostSurowcowZEpoka": false,
+  "kosztJednostekPace": "wysoki",
+  "difficulty": "hard"
+ },
+ "errors": []
+}

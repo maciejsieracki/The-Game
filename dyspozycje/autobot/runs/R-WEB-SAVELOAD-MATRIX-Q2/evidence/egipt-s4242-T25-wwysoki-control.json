@@ -1,0 +1,13 @@
+{
+ "cell": {
+  "civ": "egipt",
+  "seed": 4242,
+  "T": 25,
+  "pace": "wysoki"
+ },
+ "run": "control",
+ "perTurn": {},
+ "saveInfo": null,
+ "errors": [],
+ "error": "tura nie przechodzi: {\"status\":\"done\",\"turn0\":20,\"turn1\":20}"
+}

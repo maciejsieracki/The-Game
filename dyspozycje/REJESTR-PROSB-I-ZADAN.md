@@ -11946,3 +11946,6 @@ Kandydat fe933e554 (halo tylko pola drzew, Q53=A) + obrona odzyskana z niezacomm
 
 ## 2026-12-03 — start R-WEB-SAVE-BLOCK-AI-WINDOW-LIVE-VERIFY-Q1
 Weryfikacja na żywo wdrożonej FALI 955: Menu→Zapisz i Ctrl+S w oknie ataku AI, zapis poza oknem i w trybie domyślnym, zgodność 6 tur po wczytaniu. Ryzyko regresji zwykłego zapisu; poprawka tylko jeśli pomiar wykaże błąd.
+
+## 2026-12-03 — R-WEB-SAVELOAD-MATRIX-Q2 runda 2: FC FAIL, ale 12/18 zmierzone; runda 3 = diagnoza
+Zmierzone 12 z 18 komórek (rzymianie/egipcjanie/grecy × T3/T10/T25 × ziarna 4242 i 1; poziom wysoki, 7 tur po wczytaniu): 9 zgodnych, 3 RÓŻNE (K1: rzymianie s1 T3, T10, grecy s1 T10 — miasta (pozycje, id), jednostki, skarb i zapas żywności różnią się od kontroli już w pierwszym odczycie po wczytaniu; kontrola2 identyczna). K2: 6 komórek T25 niezmierzone (tura staje w 17–20; gra lub harness). refs/keep/SAVEMATQ2-r2-fc = d2daec85e; kandydat cbeccb60d. Wymiar funkcji FAL 947–953, zrzuty i maksimum kosztu niezmierzone. K1 to kandydat BŁĘDU GRY (zapis/wczytanie zmienia stan) albo niedeterminizm przebiegu — runda 3 (Operator SONNET po 2 nieudanych rundach Haiku) rozstrzyga pomiarem.

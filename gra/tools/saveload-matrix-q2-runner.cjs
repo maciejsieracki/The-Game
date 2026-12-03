@@ -211,14 +211,26 @@ const cmpFields = (a, b) => {
 async function main() {
   const browser = await chromium.launch({ headless: true, executablePath: resolveChromePath() || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
+    // Opcje diagnostyczne (domyslnie wylaczone): MATRIX_CELL=<id> ogranicza do jednej komorki,
+    // MATRIX_RUNS=control2 uruchamia tylko powtorzona kontrole (test determinizmu kontroli kontrola-kontrola).
+    const onlyCell = process.env.MATRIX_CELL || null;
+    const runsList = process.env.MATRIX_RUNS ? process.env.MATRIX_RUNS.split(',') : ['control', 'save'];
     for (const c of CELLS) {
       const id = cellId(c);
-      for (const run of ['control', 'save']) {
+      if (onlyCell && id !== onlyCell) continue;
+      for (const run of runsList) {
         const file = path.join(OUT_DIR, `${id}-${run}.json`);
         if (fs.existsSync(file)) continue;
         if (Date.now() - T_START > BUDGET_MS) { log('budzet wyczerpany, wznow kolejnym wywolaniem'); return; }
         log('START', id, run);
-        const res = await runOne(browser, c, run === 'save');
+        let res;
+        try {
+          res = await runOne(browser, c, run === 'save');
+        } catch (e) {
+          // Przebieg zakonczony bledem (np. tura nie przechodzi) = NIE_ZMIERZONO z powodem; zapisane jako checkpoint.
+          res = { perTurn: {}, saveInfo: null, errors: [], error: String((e && e.message) || e).slice(0, 400) };
+          log('BLAD-PRZEBIEGU', id, run, res.error);
+        }
         fs.writeFileSync(file, JSON.stringify({ cell: c, run, ...res }, null, 1));
         log('DONE', id, run, 'tury=' + Object.keys(res.perTurn).join(','));
       }

@@ -1,0 +1,93 @@
+17:41:53 START rzymianie-s1-T3-wwysoki save
+17:47:50 DONE rzymianie-s1-T3-wwysoki save tury=3,4,5,6,7,8,9
+17:47:50 START rzymianie-s1-T10-wwysoki control
+17:54:31 DONE rzymianie-s1-T10-wwysoki control tury=10,11,12,13,14,15,16
+17:54:31 START rzymianie-s1-T10-wwysoki save
+17:58:24 DONE rzymianie-s1-T10-wwysoki save tury=10,11,12,13,14,15,16
+17:58:24 START rzymianie-s1-T25-wwysoki control
+18:05:40 BLAD-PRZEBIEGU rzymianie-s1-T25-wwysoki control tura nie przechodzi: {"status":"done","turn0":19,"turn1":19}
+18:05:40 DONE rzymianie-s1-T25-wwysoki control tury=
+18:05:40 START rzymianie-s1-T25-wwysoki save
+18:11:42 BLAD-PRZEBIEGU rzymianie-s1-T25-wwysoki save tura nie przechodzi: {"status":"done","turn0":19,"turn1":19}
+18:11:42 DONE rzymianie-s1-T25-wwysoki save tury=
+18:11:42 START egipt-s4242-T3-wwysoki control
+18:13:44 DONE egipt-s4242-T3-wwysoki control tury=3,4,5,6,7,8,9
+18:13:44 START egipt-s4242-T3-wwysoki save
+18:16:43 DONE egipt-s4242-T3-wwysoki save tury=3,4,5,6,7,8,9
+18:16:43 START egipt-s4242-T10-wwysoki control
+18:20:30 DONE egipt-s4242-T10-wwysoki control tury=10,11,12,13,14,15,16
+18:20:30 START egipt-s4242-T10-wwysoki save
+18:24:34 DONE egipt-s4242-T10-wwysoki save tury=10,11,12,13,14,15,16
+18:24:34 START egipt-s4242-T25-wwysoki control
+18:30:41 BLAD-PRZEBIEGU egipt-s4242-T25-wwysoki control tura nie przechodzi: {"status":"done","turn0":20,"turn1":20}
+18:30:41 DONE egipt-s4242-T25-wwysoki control tury=
+18:30:41 START egipt-s4242-T25-wwysoki save
+18:36:44 BLAD-PRZEBIEGU egipt-s4242-T25-wwysoki save tura nie przechodzi: {"status":"done","turn0":20,"turn1":20}
+18:36:44 DONE egipt-s4242-T25-wwysoki save tury=
+18:36:44 START egipt-s1-T3-wwysoki control
+18:39:53 DONE egipt-s1-T3-wwysoki control tury=3,4,5,6,7,8,9
+18:39:53 START egipt-s1-T3-wwysoki save
+18:42:58 DONE egipt-s1-T3-wwysoki save tury=3,4,5,6,7,8,9
+18:42:58 START egipt-s1-T10-wwysoki control
+18:48:23 DONE egipt-s1-T10-wwysoki control tury=10,11,12,13,14,15,16
+18:48:23 START egipt-s1-T10-wwysoki save
+18:53:16 DONE egipt-s1-T10-wwysoki save tury=10,11,12,13,14,15,16
+18:53:16 START egipt-s1-T25-wwysoki control
+19:00:22 BLAD-PRZEBIEGU egipt-s1-T25-wwysoki control tura nie przechodzi: {"status":"done","turn0":19,"turn1":19}
+19:00:22 DONE egipt-s1-T25-wwysoki control tury=
+19:00:22 START egipt-s1-T25-wwysoki save
+19:05:39 BLAD-PRZEBIEGU egipt-s1-T25-wwysoki save tura nie przechodzi: {"status":"done","turn0":17,"turn1":17}
+19:05:39 DONE egipt-s1-T25-wwysoki save tury=
+19:05:39 START grecy-s4242-T3-wwysoki control
+19:07:43 DONE grecy-s4242-T3-wwysoki control tury=3,4,5,6,7,8,9
+19:07:43 START grecy-s4242-T3-wwysoki save
+19:10:12 DONE grecy-s4242-T3-wwysoki save tury=3,4,5,6,7,8,9
+19:10:12 START grecy-s4242-T10-wwysoki control
+19:13:07 DONE grecy-s4242-T10-wwysoki control tury=10,11,12,13,14,15,16
+19:13:07 START grecy-s4242-T10-wwysoki save
+19:16:51 DONE grecy-s4242-T10-wwysoki save tury=10,11,12,13,14,15,16
+19:16:51 START grecy-s4242-T25-wwysoki control
+19:22:58 BLAD-PRZEBIEGU grecy-s4242-T25-wwysoki control tura nie przechodzi: {"status":"done","turn0":20,"turn1":20}
+19:22:58 DONE grecy-s4242-T25-wwysoki control tury=
+19:22:58 START grecy-s4242-T25-wwysoki save
+19:28:29 BLAD-PRZEBIEGU grecy-s4242-T25-wwysoki save tura nie przechodzi: {"status":"done","turn0":20,"turn1":20}
+19:28:29 DONE grecy-s4242-T25-wwysoki save tury=
+19:28:29 START grecy-s1-T3-wwysoki control
+19:30:52 DONE grecy-s1-T3-wwysoki control tury=3,4,5,6,7,8,9
+19:30:52 START grecy-s1-T3-wwysoki save
+19:35:18 DONE grecy-s1-T3-wwysoki save tury=3,4,5,6,7,8,9
+19:35:18 START grecy-s1-T10-wwysoki control
+19:40:38 DONE grecy-s1-T10-wwysoki control tury=10,11,12,13,14,15,16
+19:40:38 START grecy-s1-T10-wwysoki save
+19:45:48 DONE grecy-s1-T10-wwysoki save tury=10,11,12,13,14,15,16
+19:45:48 START grecy-s1-T25-wwysoki control
+19:53:11 BLAD-PRZEBIEGU grecy-s1-T25-wwysoki control tura nie przechodzi: {"status":"done","turn0":20,"turn1":20}
+19:53:11 DONE grecy-s1-T25-wwysoki control tury=
+19:53:11 START grecy-s1-T25-wwysoki save
+19:58:43 BLAD-PRZEBIEGU grecy-s1-T25-wwysoki save tura nie przechodzi: {"status":"done","turn0":17,"turn1":17}
+19:58:43 DONE grecy-s1-T25-wwysoki save tury=
+19:58:43 START rzymianie-s4242-T10-wwolny control
+19:58:54 BLAD-PRZEBIEGU rzymianie-s4242-T10-wwolny control page.evaluate: Target page, context or browser has been closed
+19:58:54 DONE rzymianie-s4242-T10-wwolny control tury=
+19:58:54 START rzymianie-s4242-T10-wwolny save
+19:58:55 BLAD-PRZEBIEGU rzymianie-s4242-T10-wwolny save browser.newContext: Target page, context or browser has been closed
+Browser logs:
+
+[pid=18985][err] ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+[pid=18985][err] ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+[pid=18985][err] ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[pid=1898
+19:58:55 DONE rzymianie-s4242-T10-wwolny save tury=
+19:58:55 START egipt-s1-T10-wwolny control
+19:58:55 BLAD-PRZEBIEGU egipt-s1-T10-wwolny control browser.newContext: Target page, context or browser has been closed
+19:58:55 DONE egipt-s1-T10-wwolny control tury=
+19:58:55 START egipt-s1-T10-wwolny save
+19:58:55 BLAD-PRZEBIEGU egipt-s1-T10-wwolny save browser.newContext: Target page, context or browser has been closed
+19:58:55 DONE egipt-s1-T10-wwolny save tury=
+19:58:55 START grecy-s4242-T3-wwolny control
+19:58:55 BLAD-PRZEBIEGU grecy-s4242-T3-wwolny control browser.newContext: Target page, context or browser has been closed
+19:58:55 DONE grecy-s4242-T3-wwolny control tury=
+19:58:55 START grecy-s4242-T3-wwolny save
+19:58:55 BLAD-PRZEBIEGU grecy-s4242-T3-wwolny save browser.newContext: Target page, context or browser has been closed
+19:58:55 DONE grecy-s4242-T3-wwolny save tury=
+19:58:55 ALL CELLS DONE

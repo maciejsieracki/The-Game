@@ -1,0 +1,353 @@
+[
+ {
+  "id": "rzymianie-s4242-T3-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "rzymianie-s4242-T10-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "rzymianie-s4242-T25-wwysoki",
+  "tury": 0,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": null
+ },
+ {
+  "id": "rzymianie-s1-T3-wwysoki",
+  "tury": 7,
+  "zgodne": false,
+  "roznice": {
+   "3": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "4": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "5": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "6": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "7": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "8": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "9": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ]
+  },
+  "pierwszaRoznica": 3,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "rzymianie-s1-T10-wwysoki",
+  "tury": 7,
+  "zgodne": false,
+  "roznice": {
+   "10": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "11": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "12": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "13": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "14": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "15": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "16": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ]
+  },
+  "pierwszaRoznica": 10,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "rzymianie-s1-T25-wwysoki",
+  "tury": 0,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": null
+ },
+ {
+  "id": "egipt-s4242-T3-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "egipt-s4242-T10-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "egipt-s4242-T25-wwysoki",
+  "tury": 0,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": null
+ },
+ {
+  "id": "egipt-s1-T3-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "egipt-s1-T10-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "egipt-s1-T25-wwysoki",
+  "tury": 0,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": null
+ },
+ {
+  "id": "grecy-s4242-T3-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "grecy-s4242-T10-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "grecy-s4242-T25-wwysoki",
+  "tury": 0,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": null
+ },
+ {
+  "id": "grecy-s1-T3-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "grecy-s1-T10-wwysoki",
+  "tury": 7,
+  "zgodne": false,
+  "roznice": {
+   "10": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "11": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "12": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "13": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "14": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "15": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ],
+   "16": [
+    "miasta",
+    "jednostki",
+    "skarb",
+    "zapas-zywnosci"
+   ]
+  },
+  "pierwszaRoznica": 10,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "grecy-s1-T25-wwysoki",
+  "tury": 0,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": null
+ },
+ {
+  "id": "rzymianie-s4242-T10-wwolny",
+  "wynik": "BRAK"
+ },
+ {
+  "id": "rzymianie-s4242-T10-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "egipt-s1-T10-wwolny",
+  "wynik": "BRAK"
+ },
+ {
+  "id": "egipt-s1-T10-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ },
+ {
+  "id": "grecy-s4242-T3-wwolny",
+  "wynik": "BRAK"
+ },
+ {
+  "id": "grecy-s4242-T3-wwysoki",
+  "tury": 7,
+  "zgodne": true,
+  "roznice": {},
+  "pierwszaRoznica": null,
+  "errorsControl": [],
+  "errorsSave": [],
+  "saved": true
+ }
+]
