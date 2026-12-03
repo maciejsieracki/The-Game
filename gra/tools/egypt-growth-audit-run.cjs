@@ -28,6 +28,7 @@ const TURNS = Number(arg('turns', '30'));
 const CHROME = arg('chrome', '/usr/bin/google-chrome');
 const CIV_NAME = { egipt: 'Egipt', grecy: 'Grecy' }[CIV] || CIV;
 const RATION_MAX = 6;
+const TOPUP = Number(arg('topup', '300')); // skarbiec gracza (owner 0) doladowany do tej wartosci przed kazdym endTurn (0 = bez doladowania)
 const PRACA_MAX = 100;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), CIV, 'seed', SEED, ...a);
@@ -110,10 +111,13 @@ async function main() {
       let r = null;
       let retries = 0;
       for (;;) {
-        r = await page.evaluate(() => new Promise((resolve) => {
+        r = await page.evaluate((topup) => new Promise((resolve) => {
           const dbg = window.__eraTestDebug;
           const turn0 = dbg.getWorldState().turn;
           const t0 = performance.now();
+          // Doladowanie skarbca gracza (owner 0) do TOPUP przed kazdym koncem tury, jak MATRIX_TOPUP w runnerze macierzy
+          // (reguła gry: ujemna prognoza skarbca blokuje koniec tury). Jednakowo dla obu cywilizacji i ziaren.
+          try { const g = window.__settingsLive.ownerTreasuryLive(0); if (g < topup) window.__ledgerRealPathDebug.setTreasury(0, topup); } catch (e) { /* brak haka */ }
           dbg.endTurn();
           let saw = dbg.isEndTurnInProgress();
           const tick = () => {
@@ -124,7 +128,7 @@ async function main() {
             setTimeout(tick, 4);
           };
           setTimeout(tick, 0);
-        }));
+        }), TOPUP);
         if (r.turn1 > r.turn0) break;
         if (++retries > 6) throw new Error('tura nie przechodzi: ' + JSON.stringify(r));
         // Diagnostyka zatrzymania (obrona r1): zapisz widoczne przyciski i teksty nakladek, zeby bylo wiadomo, co blokuje.

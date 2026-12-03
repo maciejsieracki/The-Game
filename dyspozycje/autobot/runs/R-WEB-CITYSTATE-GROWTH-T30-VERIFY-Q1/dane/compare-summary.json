@@ -1,0 +1,1560 @@
+{
+ "1337": {
+  "egipt": {
+   "stalls": 0,
+   "actions": [],
+   "error": null,
+   "rows": [
+    {
+     "turn": 1,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=6 wzr=18 nakarm=false"
+     ]
+    },
+    {
+     "turn": 2,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 3,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 4,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 5,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 6,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 7,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 34,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=2 wzr=14.25 nakarm=true"
+     ]
+    },
+    {
+     "turn": 8,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 3,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=2 wzr=14.25 nakarm=true"
+     ]
+    },
+    {
+     "turn": 9,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 3,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=2 wzr=14.25 nakarm=true"
+     ]
+    },
+    {
+     "turn": 10,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 3,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=2 wzr=14.25 nakarm=true"
+     ]
+    },
+    {
+     "turn": 11,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 3,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 12,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 13,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 14,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 15,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 16,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 17,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 8,
+     "sameCount": 3,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 18,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 19,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 20,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 21,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 22,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 23,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 24,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 25,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 26,
+     "menuCivId": "egipt",
+     "csCount": 2,
+     "csPop": 8,
+     "sameCount": 2,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 27,
+     "menuCivId": "egipt",
+     "csCount": 2,
+     "csPop": 8,
+     "sameCount": 2,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 28,
+     "menuCivId": "egipt",
+     "csCount": 2,
+     "csPop": 8,
+     "sameCount": 2,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 29,
+     "menuCivId": "egipt",
+     "csCount": 2,
+     "csPop": 8,
+     "sameCount": 2,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    },
+    {
+     "turn": 30,
+     "menuCivId": "egipt",
+     "csCount": 2,
+     "csPop": 8,
+     "sameCount": 2,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 4,
+     "mineDetail": [
+      "Memfis pop=4 racja=0.5 wzr=-1 nakarm=true"
+     ]
+    }
+   ]
+  },
+  "grecy": {
+   "stalls": 0,
+   "actions": [],
+   "error": null,
+   "rows": [
+    {
+     "turn": 1,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=6 wzr=16.5 nakarm=false"
+     ]
+    },
+    {
+     "turn": 2,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 3,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 4,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 5,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 6,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 30,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 7,
+     "menuCivId": "grecy",
+     "csCount": 29,
+     "csPop": 37,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 8,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 4,
+     "sameCount": 3,
+     "samePop": 4,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 9,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 10,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 11,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 12,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 13,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 14,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 8,
+     "sameCount": 3,
+     "samePop": 8,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 15,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 10,
+     "sameCount": 3,
+     "samePop": 10,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 16,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 10,
+     "sameCount": 3,
+     "samePop": 10,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 17,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 10,
+     "sameCount": 3,
+     "samePop": 10,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 18,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 19,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 20,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 21,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 22,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 23,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 24,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 25,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 26,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 27,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 28,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 29,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 30,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    }
+   ]
+  }
+ },
+ "4242": {
+  "egipt": {
+   "stalls": 0,
+   "actions": [],
+   "error": null,
+   "rows": [
+    {
+     "turn": 1,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=6 wzr=18 nakarm=false"
+     ]
+    },
+    {
+     "turn": 2,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 3,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 4,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 5,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 6,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Memfis pop=1 racja=2.5 wzr=18 nakarm=true"
+     ]
+    },
+    {
+     "turn": 7,
+     "menuCivId": "egipt",
+     "csCount": 28,
+     "csPop": 32,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=1.5 wzr=12 nakarm=true"
+     ]
+    },
+    {
+     "turn": 8,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 4,
+     "sameCount": 3,
+     "samePop": 4,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=1.5 wzr=12 nakarm=true"
+     ]
+    },
+    {
+     "turn": 9,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 4,
+     "sameCount": 3,
+     "samePop": 4,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=1.5 wzr=12 nakarm=true"
+     ]
+    },
+    {
+     "turn": 10,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 5,
+     "sameCount": 3,
+     "samePop": 5,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Memfis pop=2 racja=1.5 wzr=12 nakarm=true"
+     ]
+    },
+    {
+     "turn": 11,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 12,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 13,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 14,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 15,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 16,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 17,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=0 wzr=-4 nakarm=true"
+     ]
+    },
+    {
+     "turn": 18,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 10,
+     "sameCount": 3,
+     "samePop": 10,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=0 wzr=-4 nakarm=true"
+     ]
+    },
+    {
+     "turn": 19,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=0 wzr=-4 nakarm=true"
+     ]
+    },
+    {
+     "turn": 20,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=0 wzr=-4 nakarm=true"
+     ]
+    },
+    {
+     "turn": 21,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=0 wzr=-4 nakarm=true"
+     ]
+    },
+    {
+     "turn": 22,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 13,
+     "sameCount": 3,
+     "samePop": 13,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Memfis pop=3 racja=0 wzr=-4 nakarm=true"
+     ]
+    },
+    {
+     "turn": 23,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 14,
+     "sameCount": 3,
+     "samePop": 14,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 24,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 15,
+     "sameCount": 3,
+     "samePop": 15,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 25,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 15,
+     "sameCount": 3,
+     "samePop": 15,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 26,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 15,
+     "sameCount": 3,
+     "samePop": 15,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 27,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 17,
+     "sameCount": 3,
+     "samePop": 17,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 28,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 17,
+     "sameCount": 3,
+     "samePop": 17,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 29,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 19,
+     "sameCount": 3,
+     "samePop": 19,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 30,
+     "menuCivId": "egipt",
+     "csCount": 3,
+     "csPop": 19,
+     "sameCount": 3,
+     "samePop": 19,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    }
+   ]
+  },
+  "grecy": {
+   "stalls": 0,
+   "actions": [],
+   "error": null,
+   "rows": [
+    {
+     "turn": 1,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=6 wzr=16.5 nakarm=false"
+     ]
+    },
+    {
+     "turn": 2,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 3,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 4,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 5,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 28,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 6,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 29,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 7,
+     "menuCivId": "grecy",
+     "csCount": 28,
+     "csPop": 32,
+     "sameCount": 3,
+     "samePop": 3,
+     "mineCount": 1,
+     "minePop": 1,
+     "mineDetail": [
+      "Ateny pop=1 racja=2.5 wzr=16.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 8,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 4,
+     "sameCount": 3,
+     "samePop": 4,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 9,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 4,
+     "sameCount": 3,
+     "samePop": 4,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 10,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 5,
+     "sameCount": 3,
+     "samePop": 5,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 11,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 6,
+     "sameCount": 3,
+     "samePop": 6,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 12,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 2,
+     "mineDetail": [
+      "Ateny pop=2 racja=1.5 wzr=10.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 13,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=9 nakarm=true"
+     ]
+    },
+    {
+     "turn": 14,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 7,
+     "sameCount": 3,
+     "samePop": 7,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 15,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 16,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=1.5 wzr=7.5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 17,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 9,
+     "sameCount": 3,
+     "samePop": 9,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 18,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 10,
+     "sameCount": 3,
+     "samePop": 10,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 19,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 20,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 11,
+     "sameCount": 3,
+     "samePop": 11,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 21,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 12,
+     "sameCount": 3,
+     "samePop": 12,
+     "mineCount": 1,
+     "minePop": 3,
+     "mineDetail": [
+      "Ateny pop=3 racja=0 wzr=-5 nakarm=true"
+     ]
+    },
+    {
+     "turn": 22,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 13,
+     "sameCount": 3,
+     "samePop": 13,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 23,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 13,
+     "sameCount": 3,
+     "samePop": 13,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 24,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 15,
+     "sameCount": 3,
+     "samePop": 15,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 25,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 16,
+     "sameCount": 3,
+     "samePop": 16,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 26,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 17,
+     "sameCount": 3,
+     "samePop": 17,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 27,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 18,
+     "sameCount": 3,
+     "samePop": 18,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 28,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 18,
+     "sameCount": 3,
+     "samePop": 18,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 29,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 18,
+     "sameCount": 3,
+     "samePop": 18,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    },
+    {
+     "turn": 30,
+     "menuCivId": "grecy",
+     "csCount": 3,
+     "csPop": 19,
+     "sameCount": 3,
+     "samePop": 19,
+     "mineCount": 0,
+     "minePop": 0,
+     "mineDetail": []
+    }
+   ]
+  }
+ }
+}

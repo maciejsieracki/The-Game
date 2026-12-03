@@ -44,11 +44,13 @@ once("barbariansLevel: 'normalny',", "barbariansLevel: 'trudny',", 'startNewGame
 once('cityLimitBase: 10,', "cityLimitBase: 10, kulturaReligiaLevel: 'trudny', kulturaReligiaLevelAI: 'trudny',", 'startNewGame: (');
 once('civTypesCount: 3,', 'civTypesCount: 14,', 'startNewGame: (');
 const hook = `    (window as any).__growthAudit = {
-      dump: () => ({ turn, cities: cities.map((c: any) => { const g = cityGrowthLive(c, map); const o: any = {};
+      dump: () => ({ turn, menuCivId: _menuCivId, cities: cities.map((c: any) => { const g = cityGrowthLive(c, map); const o: any = {};
         for (const k of Object.keys(c)) { const v = c[k]; if (v === null || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') o[k] = v;
           else if (Array.isArray(v) && v.every((x: any) => typeof x === 'string')) o[k] = v; }
         o.wzrostProcent = g ? g.procentNaTure : null; o.nakarmione = g ? g.nakarmione : null;
-        o.poziomRacjiOverride = c.poziomRacjiOverride === true; return o; }) }),
+        o.poziomRacjiOverride = c.poziomRacjiOverride === true;
+        // Klasyfikacja miasta-panstwa (zrodlo prawdy silnika, a nie stale ID wlascicieli): isCityStateOwner + typ cywilizacji.
+        o.csOwner = isCityStateOwner(c.ownerId) === true; o.civTypeId = aiOwnerCivMap.get(c.ownerId) ?? null; return o; }) }),
       setOwnerRation: (oid: number, lvl: number) => { const k = clampPoziomRacji(lvl); ownerDefaultPoziomRacji.set(oid, k); broadcastPoziomRacjiToOwnerCities(cities, oid, k); markCityStateDirty(); },
     };
 `;

@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-RECRUITS-CITY-PANEL-VS-ARMY-PANEL-MEASURE-Q1 (Claude, 2026-12-03)
+BAZA: origin/main dc4149b7037d5f6e1d639f82aeb4b228c5def46c (po FALACH 955–958). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach (Q55, Q56 itp.) w kontekście nie zmieniają zadania. Harness poprawiony w refs/keep/RECRMARCH-fc = ae2b4147b (gra/tools/generals-purchase-runtime-test.cjs i .vite.config.ts); helper maksimum ustawień: gra/tools/generals-max-level.cjs w refs/keep/GENTESTDEBT-fc (69ab52d2b) i refs/keep/AICAMP6-fc.
