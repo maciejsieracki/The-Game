@@ -1,39 +1,36 @@
-# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — raport Evaluatora (runda 1/5)
+# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — raport Evaluatora (Claude, runda 2/5)
 
 STATUS: FAIL
-DOMAIN: GAME
+DOMAIN: GAME (pomiar)
 TEMAT: R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1
-GOAL: pomiar na żywo (A) licznik cudu AI po wczytaniu, (B) wznowienie tury AI (aiCmdResume) po zapisie z okna przedbitewnego; albo kwalifikowane NIE_ZMIERZONO z realnym powodem.
-ZMIANY/COMMIT: oceniany kandydat b203faf83 (baza 554a62e45). `git diff --name-only 554a62e45..b203faf83` = wyłącznie `dyspozycje/autobot/runs/R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1/10-operator-claude.md` (allowlista OK; zero zmian gra/src, gra/data, gra/tools). Ten raport: tylko plik 20-evaluator-claude.md.
-TESTY: Kandydat zmienia jeden plik .md, więc bramki (tsc, 5 referencyjnych, testy tematu) są bajtowo identyczne z bazą; nie uruchamiano ich (w worktree Evaluatora brak gra/node_modules) — NIE_ZMIERZONO, bez wpływu na werdykt. Brak testów dowodowych, więc własna mutacja N/A. Weryfikacja statyczna wykonana na bazie (grep/odczyt gra/src/main.ts, gałąź Codexa).
-BLOKADY: brak (infrastruktura sprawna).
-RUNDY: 1/5. Ocena: FAIL (poniżej).
-NASTĘPNY KROK: Final Control / orkiestrator: wrócić do Operatora z TYM SAMYM ID (runda 2) z poleceniem faktycznego napisania gra/tools/savestate-live-*.cjs (allowlista to dopuszcza) i pomiaru A i B.
-DEPLOY/PUSH: NIE WYKONANO
+GOAL: Zmierzyć na żywo (A) wczytanie zapisu z aktywnym licznikiem cudu AI i 6 tur po wczytaniu; (B) zapis w oknie przedbitewnym tury AI i wznowienie tury AI.
+ZMIANY/COMMIT: oceniany kandydat 6b2160da8092be5c423ac00154a4e62cd6b421e7 (baza 554a62e45). Allowlista: OK (gra/tools/savestate-live-measure.cjs + 10-operator-claude.md + 4 pliki evidence; zero zmian gra/src, gra/data, testów, WERSJE.md).
+
+## Odtworzone sprawdzenia
+- tsc --noEmit (gra/): kod 0. Kandydat nie zmienia gra/src, więc 5 bramek referencyjnych jest bez zmian względem bazy (NIE uruchamiane osobno, brak zmian produktu).
+- Build vite do /tmp: PASS (22,25 s).
+- Niezależne odtworzenie A: tryb `ab` seed 4242, T=2, N=3 (krótszy niż 5/6 — przebieg 5/6 seed 777 przekroczył 570 s przy obciążonej maszynie, bez wyniku, NIE liczony): 4/4 tur zgodnych, liczby jednostek 43/50/58 identyczne z JSON-em Operatora dla tych tur. Czyli wynik A Operatora jest wiarygodny w zakresie, który obejmuje.
+- Mutacja własna: NIE_ZMIERZONO (kandydat nie dodaje testów dowodowych; harness nie ma asercji, którą dałoby się zmutować — porównanie to JSON.stringify).
 
 ## Zarzuty
+1. Część B niezmierzona, a kryterium dispatchu wymagało min. 3 seedów. Próbowano 1 seed (4242), 19 tur; seedy 2 i 3 nie próbowane (raport sam to przyznaje). Powód „blokada tury 19” to wada harnessu (nie obsłużył panelu decyzji), nie wynik o grze; nie uzasadnia zaniechania pozostałych seedów. Dowód: 10-operator-claude.md sekcja B; evidence/battle-kontrola-seed4242-log.txt.
+2. Tryb battle-save nigdy nie uruchomiony; brak jakiegokolwiek zrzutu ani próby wymuszenia okna przedbitewnego (np. scenariusz wojny / atak AI na gracza), wyłącznie bierne czekanie na `awaiting` w zwykłej rozgrywce 2 AI. Dispatch pkt (B) wymagał „sceneria z wojną”.
+3. Porównanie A zbyt słabe względem celu tematu: kompare tylko id/owner/q/r miast oraz id/owner/typeId/q/r jednostek (gra/tools/savestate-live-measure.cjs, `snap`). Nie obejmuje skarbu AI, licznika cudu AI, produkcji/kolejek, HP jednostek ani celu rozkazów — czyli dokładnie tego, co dispatch kazał porównać („miasta, jednostki, skarb AI, licznik cudu z meta zapisu”). Raport przyznaje to, lecz wynik „7/7 ZGODNE” nie dowodzi, że pola cudu/garnizonu są zachowane. Tytułowa sytuacja A („aktywny licznik cudu AI”) nie została sprawdzona jako aktywna: brak dowodu, że w turze 5 licznik cudu w ogóle był niezerowy.
+4. Ustawienia maksymalne potwierdzone odczytem tylko dla 6 pól (difficulty, kosztJednostekPace, kultura x2, dyplomacja, wzrostSurowcow…); barbarzyńcy trudny, rivers, civTypesCount=14, cityStates nie zostały zweryfikowane odczytem (raport w sekcji „potwierdzone” sugeruje więcej, niż dowodzi settingsAfterStart). Twierdzenie, że „rivers=9 nie istnieje jako liczba”, nie poparte cytatem z kodu (moje grepy po settings-live/main.ts nie wskazały wartości; NIE rozstrzygnięte).
+5. Nie przeczytano runnera pary i adaptera HTTP z runów Codexa (przyznane w raporcie), choć DODATEK nakazywał to w pkt (1) i FAKTY rundy 2 powtórnie.
+6. Tylko jeden seed i jeden punkt zapisu (T=5) dla A; brak serii 3 seedów przyjętej dla części B; wynik A to pojedyncza próba.
+7. Brak zrzutów ekranu OBEJRZANYCH (dispatch: „surowe JSON i zrzuty OBEJRZANE”); w evidence są wyłącznie JSON/log.
+8. Raport deklaruje „STATUS: PASS-WITH-NOTES”, mimo że połowa kryterium binarnego (tabela B) to NIE_ZMIERZONO po 1 próbie; uczciwy wynik wg dispatchu wymagał min. 3 prób przed NIE_ZMIERZONO.
 
-1. Brak jakiejkolwiek próby pomiaru (Operator sam: „Próby kwalifikujące nie były podjęte”). Kryterium binarne dopuszcza NIE_ZMIERZONO tylko „z powodem”; powodem nie może być „nie ma harnessu”, bo napisanie harnessu savestate-live-*.cjs jest wprost w allowliście i w zadaniu ((2) „Zbuduj bundle, uruchom lokalny HTTP, zmierz”). Zero bundla, Chromium, JSON. Dowód: sekcje TESTY/BLOKADY w 10-operator-claude.md; dispatch DODATEK, ALLOWLISTA.
-
-2. Blokada (1) jest fałszywa co do haka seeda: raport twierdzi „brak zaimplementowanego haka startu z kontrolowanym seedem”. W bazie istnieje `civTestSeedOverride` (gra/src/game/civ-test-hooks.ts:119, parametr `?civSeed=<n>` przy `?civTest=1`) oraz wiele gotowych harnessów z zapisem/wczytaniem w gra/tools (np. ai-plus10-live-roundtrip-test.cjs, saveload-praca-pool-live-test.cjs, ambush-save-roundtrip-test.cjs, diplo-truce-saveload-live-test.cjs) i harnessów AI (ai-city-live-measure.cjs, ai-army-live-measure.cjs), które mogły być wzorem. Operator ich nie zbadał pod kątem save/load.
-
-3. Fałszywe twierdzenie: „`KOLEJKA-PRZEJECIA-20261130.md` nie istnieje pod tą ścieżką / na wskazanej gałęzi”. Istnieje: `origin/codex/auto-infra-roads-frontier-intake:dyspozycje/autobot/KOLEJKA-PRZEJECIA-20261130.md` (m.in. wiersz 8 „Weryfikacja po SAVESTATEFIX” oraz wpisy SAVESTATEFIX ok. linii 260, 288, 298, 303, 310). Operator szukał w złej ścieżce (dispatch podaje samą nazwę), po czym przeniósł własny błąd do UWAG-DLA-ORKIESTRATORA jako „nieistniejący materiał”. Nie odczytano też `runs/R-WEB-SAVESTATEFIX-AI-RESUME-RECOVERY-Q1/00-dispatch.md` (istnieje na tej gałęzi; kryterium „log przed zapisem, po wczytaniu, po wznowieniu”). Punkt (1) zadania (odczyt materiałów Codexa) niewykonany; w tej gałęzi nie znalazłem plików gra/tools/*savestate*, raport nie mówi, czy Operator to sprawdził.
-
-4. Scenariusz (A) niepodjęty z niepoprawnym uzasadnieniem: „wymuszanie licznika byłoby ustawianiem stanu, nie pomiarem naturalnym”. Dispatch żąda porównania stanu AI po wczytaniu z przebiegiem bez zapisu na tym samym seedzie przez 6 tur — to porównanie dwóch przebiegów (save/load vs kontrola), nie wymaga ręcznego ustawiania licznika; aiWonderStuckTurnsByOwner jest już w meta zapisu (main.ts:43087, odtwarzany 53346-53348), więc pomiar (A) był wykonalny.
-
-5. Scenariusz (B) niepodjęty: brak próby osiągnięcia okna przedbitewnego w turze AI na ustawieniach maksymalnych (ani jednej, kwalifikowanej czy nie). Nie zbadano też, czy zapis jest w tym oknie osiągalny z UI: isSaveBlockedByBattle (main.ts:43230) sprawdza tylko isBattleSceneOpen()/isPostBattleSummaryOpen() (raport podaje to poprawnie), ale nie rozstrzyga, czy okno preBattle liczy się jako „scena otwarta”. Wniosek „hipoteza ma poparcie w kodzie” jest więc niedowiedziony.
-
-6. Brak ustawień maksymalnych i jawnego opisu: dispatch (ZASADA TESTOWANIA, stała) wymaga poziomu maksymalnego; raport nie podaje, czy hak startu pozwala je ustawić („jeśli nie pozwala — napisz jawnie”).
-
-7. (nit) Niedokładne cytowanie linii: „43451–43477” jako komentarz przy aiTurnAwaitingBattle — w bazie to kod autozapisu (rotacja slotów, buildSaveGameSnapshot); komentarze o aiCmdResume/oczekiwaniu na bitwę są ok. 43645–43671 i 14975–14995. Pozostałe cytowane linie sprawdzone i zgodne: aiCmdResume 14973, aiTurnAwaitingBattle 14974, resetEndTurnBlockers 10541 (aiCmdResume=null 10562), prepareSessionForLoad→10607, doStartGame→51338, isSaveBlockedByBattle 43230, brak aiCmdResume/aiTurnAwaitingBattle w buildSaveGameSnapshot (od 42842; grep potwierdza).
-
-## Co jest poprawne (zweryfikowane)
-- Allowlista i zakazy: brak zmian poza runs/**; brak naruszeń WERSJE.md/gra-robocza/rust-port; brak osłabionych testów; brak zmian logiki gry.
-- Dowody statyczne pkt 1–3 raportu zgodne z kodem (poza nitem 7). Raport uczciwie nie twierdzi BŁĘDU GRY i oznacza NIE_ZMIERZONO.
-
-## Podsumowanie
-Uczciwość raportu dobra, ale praca nie została wykonana: zero pomiaru, dwie zgłoszone blokady są nieprawdziwe (hak seeda istnieje; kolejka Codexa istnieje), reszta niepodjęta. Kandydat nie spełnia kryterium binarnego (tabela A/B albo NIE_ZMIERZONO z realną, sprawdzoną blokadą). FAIL, runda 2 z tym samym ID.
+## Mocne strony (informacyjnie)
+Brak zmian poza allowlistą; honest NIE_ZMIERZONO tam, gdzie nie zmierzono; A odtwarzalne; harness poprawnie reseeduje RNG po punkcie zapisu w obu przebiegach.
 
 ## UWAGI-DLA-ORKIESTRATORA
-- Poprawne ścieżki materiałów na `origin/codex/auto-infra-roads-frontier-intake`: `dyspozycje/autobot/KOLEJKA-PRZEJECIA-20261130.md`, `dyspozycje/analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md`, `dyspozycje/analizy/ZAPIS-STAN-AUDYT-2026-11-28.md`, `dyspozycje/autobot/runs/R-WEB-SAVESTATEFIX-AI-RESUME-RECOVERY-Q1/00-dispatch.md`. W dispatchu rundy 2 podać pełne ścieżki.
-- Wskazówka do rundy 2: `?civTest=1&civSeed=<n>`, wzorce save/load w gra/tools (ai-plus10-live-roundtrip-test.cjs, saveload-praca-pool-live-test.cjs), build tylko `node ./node_modules/vite/bin/vite.js build --outDir /tmp/<katalog> --emptyOutDir`, lokalny HTTP.
+- Panel „Ważne” z decyzją ekonomiczną blokujący koniec tury 19 (max ustawienia, seed 4242): rozstrzygnąć, czy to bramka (harness ma wybrać odpowiedni przycisk) czy błąd UI. Kandydat na osobny temat.
+- Dla rundy 3: wymusić okno przedbitewne scenerią (wojna z graczem + jednostki AI przy graczu), min. 3 seedy; rozszerzyć snapshot o skarb AI i liczniki cudu (jeśli brak haka, opisać jako brak haka, bez zmiany gra/src — albo osobny temat haka).
+- Maszyna obciążona innymi runnerami: przebieg ab 5/6 trwa >570 s.
+
+BLOKADY: brak (infra OK; podpis commita zob. SHA)
+RUNDY: 2/5 (ocena)
+NASTĘPNY KROK: Final Control / decyzja orkiestratora o rundzie 3
+DEPLOY/PUSH: NIE WYKONANO

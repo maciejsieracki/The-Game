@@ -1,0 +1,26 @@
+{
+ "mode": "smoke",
+ "seed": 4242,
+ "T": 3,
+ "N": 0,
+ "startedAt": "2026-12-03T11:54:10.929Z",
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": false,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "smokeMs": 13195,
+ "errors": [],
+ "finishedAt": "2026-12-03T11:55:27.937Z"
+}

@@ -1,0 +1,170 @@
+{
+ "mode": "battle-control",
+ "seed": 4242,
+ "T": 20,
+ "N": 6,
+ "startedAt": "2026-12-03T13:37:02.973Z",
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": false,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "openMs": 95793,
+ "windows": [],
+ "errorsCollected": [
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: START tura 1",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: DONE tura 2",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: START tura 2",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: DONE tura 3",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: START tura 3",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: DONE tura 4",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: START tura 4",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: DONE tura 5",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: START tura 5",
+  "[endturn-gate] [EndTurn] triggerPlayerEndTurn: DONE tura 6"
+ ],
+ "trace": [
+  {
+   "turn": 2,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 3,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 4,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 5,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 6,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 7,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 8,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 9,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 10,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 11,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 12,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 13,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 14,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 15,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 16,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 17,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 18,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 19,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 19,
+   "awaitingAfter": false,
+   "seenAwait": false
+  },
+  {
+   "turn": 20,
+   "awaitingAfter": false,
+   "seenAwait": false
+  }
+ ],
+ "noProgress": [
+  {
+   "turn": 19,
+   "vis": {
+    "buttons": [
+     "CIVPEDIA",
+     "MENU",
+     "−",
+     "+",
+     "⛶",
+     "Zamknij wszystkie informacyjne",
+     "Dyplomacja\n0",
+     "Ważne\n1",
+     "Inne\n0",
+     "OTWÓRZ →",
+     "Zwiększ podatek do 50%",
+     "Zmienię sam",
+     "WYKONAJ\n1",
+     "ZAKOŃCZ TURĘ",
+     "AUDIENCJA",
+     "ZAMKNIJ"
+    ],
+    "dom": [],
+    "awaiting": false,
+    "endInProgress": false,
+    "panel": "Zwiększ podatek do 50%\nZmienię sam"
+   }
+  }
+ ],
+ "finalTurn": 20,
+ "finishedAt": "2026-12-03T13:41:05.308Z"
+}

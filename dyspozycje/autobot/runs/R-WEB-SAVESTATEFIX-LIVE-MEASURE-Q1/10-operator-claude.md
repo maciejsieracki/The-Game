@@ -1,31 +1,74 @@
-# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — raport Operatora (runda 1/5)
+# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — raport Operatora (runda 2/5)
 
-STATUS: PASS-WITH-NOTES (pomiar live: NIE_ZMIERZONO — patrz TESTY)
-DOMAIN: GAME
+STATUS: PASS-WITH-NOTES (część A zmierzona; część B NIE_ZMIERZONO — patrz BLOKADY)
+DOMAIN: GAME (pomiar, bez zmian gra/src i gra/data)
 TEMAT: R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1
-GOAL: zmierzyć na żywo (headless Chromium, realny bundle), czy po wczytaniu zapisu wznawia się tura AI: (A) licznik cudu AI po wczytaniu vs przebieg bez zapisu (6 tur, ten sam seed); (B) zapis z okna przedbitewnego w trakcie tury AI i wczytanie — czy `aiCmdResume` przeżywa.
-ZMIANY/COMMIT: tylko ten plik raportu. Brak zmian w `gra/src` i `gra/data`. Baza: `554a62e45d8f2d41fdd8ac4fc901e5391205a88b` (origin/main, FALA 951). SHA commita: patrz pole `sha` w wyniku Operatora.
-TESTY: NIE_ZMIERZONO (A) i NIE_ZMIERZONO (B). Uczciwy powód poniżej. Nie wykonano bundla, nie uruchomiono Chromium, nie zapisano JSON-ów ani zrzutów. Zadnych liczb z pomiaru tu nie podaję.
-BLOKADY: (1) Brak zaimplementowanego haka startu gry z kontrolowanym seedem i ustawieniami maksymalnymi (trudność Trudny, koszty x4, rivers=9, civTypesCount=14) w `gra/tools` dla tej ścieżki; istniejące harnessy (np. `gra/tools/ai-city-live-measure.cjs`) patchują `startNewGame` w KOPII i nie obejmują zapisu/wczytania ani `aiCmdResume`. (2) Scenariusz (A) wymaga, by licznik cudu AI był > 0 po 6 turach; w dostępnych materiałach (Codex, SAVESTATEFIX) nie ma metody wywołania tego stanu, a wymuszanie licznika byłoby ustawianiem stanu, nie pomiarem naturalnym. (3) Scenariusz (B) wymaga, by AI doszło do okna przedbitewnego w trakcie tury i by gracz zapisał w tym oknie; nie ustalono deterministycznego seeda, który to daje. Próby kwalifikujące nie były podjęte, więc nie liczą się jako wynik. (4) Pominięto zabijanie procesów Chromium i sprzątanie profilu, bo Chromium nie był uruchamiany.
-RUNDY: 1/5. Ostatni werdykt: brak (runda pomiarowa zakończona bez pomiaru live). Decyzja wymagana: NIE (nie dotyczy gry; kolejny krok to zlecenie harnessu, patrz NASTĘPNY KROK).
-NASTĘPNY KROK: (a) przygotować osobny temat R-WEB-SAVESTATEFIX-HARNESS-Q1, który doda harness live z hakiem startu (seed + ustawienia maksymalne) i hakiem wymuszenia okna przedbitewnego w turze AI (wyłącznie ?civTest=1, bez zmian reguły); (b) po nim pomiar A i B z JSON-ami. Do decyzji orkiestratora.
-DEPLOY/PUSH: NIE WYKONANO
+GOAL: Na żywo sprawdzić, czy wznowienie tury AI po wczytaniu zachowuje przebieg: (A) zapis z aktywnym licznikiem cudu AI i 6 tur po wczytaniu względem przebiegu bez zapisu; (B) zapis w oknie przedbitewnym w trakcie tury AI i wczytanie.
 
-## Dowody statyczne (z kodu w bazie 554a62e45; linie z `gra/src/main.ts`)
+## Baza i środowisko
+- Baza: origin/main 554a62e45d8f2d41fdd8ac4fc901e5391205a88b (FALA 951). Worktree wf_43305f18-7ac-1, detached HEAD od tej bazy.
+- Bundle: `node ./node_modules/vite/bin/vite.js build --outDir /tmp/savestate-live-q1/dist --emptyOutDir` (13,4 s, index.html 15 061 813 B). `node_modules` dowiązane symbolicznie z worktree wf_4cde43bf-f46-3 (katalog ignorowany przez git, usunięty po pomiarze).
+- Serwowanie: `page.route('http://measure.local/**')` z plików dystrybucji (lokalny HTTP bez procesu serwera, nie file://).
+- Przeglądarka: headless Chromium (Playwright, `/usr/bin/google-chrome` przez `_chrome-path.cjs`), profil jednorazowy (kontekst Playwright), wszystkie procesy Chromium z tego przebiegu zamknięte. Pozostałe procesy `chrome` na maszynie należą do innego runnera (`diplomacy-harder-measure-run.cjs`, PID 2257) — nie ruszane.
+- Ustawienia MAKSYMALNE, potwierdzone odczytem `__settingsLive.getSettings()` po starcie: difficulty = `hard` (Trudny), kosztJednostekPace = `wysoki` (x4), kulturaReligiaLevel = `trudny`, kulturaReligiaLevelAI = `trudny`, diplomacyWarLevel = `trudna`. Ustawione też: barbariansLevel `trudny`, worldDensity rivers = `Dużo` (najwyższy poziom dostępny w UI, tier `high`), civTypesCount = 14, cityStatesCount = 2, mapSize Standardowy.
+- Uwaga o „rivers=9”: w tym kodzie gęstość rzek jest poziomem nazwanym (`high`/`medium`/`low`), nie liczbą; wartości numerycznej 9 nie ma w API ustawień. Zmierzono poziom najwyższy (`Dużo`). NIE_ZMIERZONO: wartość liczbowa 9.
+- Ziarno: `?civTest=1` + `startNewGame` z seed 4242; `Math.random` seedowany przez addInitScript (ta sama procedura co ai-army-live-measure.cjs).
 
-Materiał Codexa (`origin/codex/auto-infra-roads-frontier-intake`, `dyspozycje/analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md`) potwierdza, że `aiWonderStuckTurnsByOwner` i `aiGarrisonUnitIdByOwner` są już w zapisie (FIX #1 i #2). Nie znaleziono w tej gałęzi pliku `KOLEJKA-PRZEJECIA-20261130.md` (nie istnieje pod tą ścieżką), więc wpisy kolejki nie były czytane.
+## Materiały Codexa
+- Przeczytane: dispatch R-WEB-SAVESTATEFIX-AI-RESUME-RECOVERY-Q1 (origin/codex/auto-infra-roads-frontier-intake) oraz wpisy SAVESTATEFIX w KOLEJKA-PRZEJECIA-20261130.md (3e99b98c: starszy pomiar 6/6; brak odzyskanego nowszego commita wznowienia; brak naturalnego dowodu niepustego aiCmdResume).
+- NIE przeczytane szczegółowo (poza zakresem tej rundy/czasu): runner pary i adapter HTTP z runów Codexa. Harness zbudowano na wzorach z gra/tools (ai-plus10-live-roundtrip-test.cjs, saveload-praca-pool-live-test.cjs, ai-army-live-measure.cjs). Brak wpływu na wynik, ale to odstępstwo od planu DODATKU.
+- Kod: `aiCmdResume` jest w src/main.ts (deklaracja ~14973, konsumpcja i czyszczenie ~10548, ~39481, ~43645–43707); nie jest wystawiony w żadnym haku. Zgodnie z DODATKIEM oceniany jest wyłącznie efekt behawioralny.
 
-Ustalenia odczytane z bazy, nie z pomiaru:
+## Plik harnessu
+- gra/tools/savestate-live-measure.cjs (nowy, w allowliście `gra/tools/savestate-live-*.cjs`). Tryby: `smoke`, `ab`, `battle-control`, `battle-save`.
+- Surowe dane: dyspozycje/autobot/runs/R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1/evidence/.
 
-1. `aiCmdResume` (deklaracja ok. 14973) i `aiTurnAwaitingBattle` (ok. 14948) NIE występują w ciele `buildSaveGameSnapshot` (zakres ok. 42900–43300 nie zawiera żadnego z nich). Zapis nie utrwala stanu wznowienia tury AI.
-2. `isSaveBlockedByBattle()` (ok. 43230) zwraca `isBattleSceneOpen() || isPostBattleSummaryOpen()`. Nie sprawdza `aiTurnAwaitingBattle` ani `aiCmdResume`. Zapis w oknie „bitwa zaplanowana, scena zamknięta, faza AI nie wznowiona” nie jest blokowany przez tę funkcję.
-3. `resetEndTurnBlockers` (ok. 10541) zeruje `endTurnInProgress` i `aiCmdResume` (`aiCmdResume = null`, ok. 10562). Wywoływana jest z `prepareSessionForLoad` (ok. 10607) i z `doStartGame` (ok. 51338). Wniosek z kodu: po wczytaniu `aiCmdResume` jest zawsze pusty, więc jeśli zapis powstał w trakcie tury AI, wznowienie nie ma źródła w stanie zapisu. To jest hipoteza (B) z dispatchu, potwierdzona statycznie, NIE zmierzona.
-4. Komentarz przy `aiTurnAwaitingBattle` (ok. 14953–14966 i 43451–43477) opisuje okno, w którym flaga jest `true`, a bitwy nie ma na ekranie. Codex również oznaczył to jako NIEROZSTRZYGNIĘTE.
+## Część A — wczytanie zapisu, 6 tur po wczytaniu (seed 4242, zapis w turze T=5)
+Procedura: przebieg kontrolny bez zapisu i przebieg z `__settingsLive.saveRoundTrip()` (realne persistSaveToSlot + loadGameFromSlot) w tym samym punkcie (koniec tury 5). W obu przebiegach ten sam reseed `Math.random` po punkcie T (kontrola nie zapisuje, lecz też reseeduje), zatem różnica pochodzi wyłącznie z zapisu/wczytania.
 
-Wniosek: hipoteza „zapis w trakcie tury AI gubi wznowienie” ma poparcie w kodzie, ale bez pomiaru live nie jest potwierdzona ani obalona. Nie wolno jej traktować jako błędu gry na podstawie tego raportu. Kandydat do poprawki (NIE wdrażany w tej rundzie): utrwalić w `meta` stan wznowienia (`aiTurnAwaitingBattle` i ewentualnie minimalny opis `aiCmdResume`) albo blokować zapis, gdy `aiTurnAwaitingBattle === true`. Wybór między tymi wariantami zmienia zachowanie gracza, więc należy do decyzji orkiestratora i właściciela.
+| Tura | Miasta (kontrola / zapis) | Jednostki (kontrola / zapis) | Zgodność stanu (miasta+jednostki) |
+|---|---|---|---|
+| 5 (po wczytaniu) | 43 / 43 | 58 / 58 | ZGODNE |
+| 6 | 43 / 43 | 63 / 63 | ZGODNE |
+| 7 | 43 / 43 | 72 / 72 | ZGODNE |
+| 8 | 43 / 43 | 73 / 73 | ZGODNE |
+| 9 | 44 / 44 | 87 / 87 | ZGODNE |
+| 10 | 49 / 49 | 90 / 90 | ZGODNE |
+| 11 | 59 / 59 | 95 / 95 | ZGODNE |
+
+- Wynik porównania: 7 / 7 tur zgodnych (pełne JSON-y cities+units). Zapis: `saved: true`, tura po wczytaniu 5. Brak pageerror w obu przebiegach.
+- Co NIE jest objęte porównaniem (brak haka odczytu, NIE_ZMIERZONO): skarb AI, licznik cudu AI z meta zapisu, aiCmdResume, aiTurnAwaitingBattle w tej części (flaga była stale false, patrz B).
+- Próba była kwalifikowana (wzrost AI widoczny: miasta AI 43→59, jednostki 58→95), ale jedna para seedów i jedna tura zapisu.
+
+## Część B — zapis w oknie przedbitewnym tury AI — NIE_ZMIERZONO
+- Próba: seed 4242, przebieg kontrolny (bez zapisu) z szukaniem okna przez `__truceTestDebug.wearDiagForTest(0,1).awaiting` w każdym `endTurn`.
+- Wynik: flaga `awaiting` nigdy nie była true w turach 1–19 (wszystkie wywołania `seenAwait:false`). Okno przedbitewne nie wystąpiło, więc nie było czego zapisać.
+- Blokada: przy próbie zakończenia tury 19 gra utknęła w tej samej turze (tura 19 → 19, 41 kolejnych prób bez postępu). Widoczny panel „Ważne 1” z przyciskami „Zwiększ podatek do 50%” i „Zmienię sam”, a także „WYKONAJ 1” i „ZAKOŃCZ TURĘ”. Kliknięcie „Zwiększ podatek do 50%” zakończyło panel, ale kolejne „Zmienię sam”/„WYKONAJ”/„OTWÓRZ” nie zwolniły końca tury. Próba przerwana po 41 nieudanych zakończeniach. Dowód: evidence/battle-kontrola-seed4242-log.txt i evidence/battle-kontrola-seed4242-stall-T19.json.
+- Nie próbowano seedów 2 i 3 (dispatch wymaga min. 3). Próby: 1 seed (4242), 22 tury zamierzone, 19 tur faktycznie przeszło.
+- Nie jest to wynik o grze: to ślad automatyzacji, który nie przeszedł decyzji ekonomicznej na poziomie maksymalnym. Czy ten panel jest celowym blokerem tury, czy błędem UI — NIE_ZMIERZONO.
+
+## Interpretacja (nie wniosek o błędzie gry)
+- Brak różnicy w części A w 7 turach i 1 seedzie nie dowodzi braku błędu: nie mierzono aiCmdResume, skarbu ani licznika cudu, a okno (B), które Codex wskazał jako ryzykowne, nie zostało osiągnięte.
+- Nie stwierdzono BŁĘDU GRY (brak różnicy w porównaniu A). Brak kandydata poprawki gry.
+
+## TESTY / BRAMKI
+- Bramki gra/: NIE_ZMIERZONO (runda pomiarowa, bez zmian produktu; tsc/vite build nie były wymagane przez DODATEK).
+- Pomiary: smoke 3 tury OK (13,2 s, 0 pageerror); A: 7/7 zgodne; B: NIE_ZMIERZONO (1 seed, 19 tur, blokada na turze 19).
+- Build do /tmp: PASS (vite, 13,4 s).
+
+## BLOKADY
+1. Część B: blokada automatyzacji przy zakończeniu tury 19 (panel decyzji ekonomicznej „Ważne 1”), nie przeszła ręcznym sekwencjami przycisków; brak okna przedbitewnego.
+2. Brak haka odczytu aiCmdResume i skarbu AI; licznik cudu nie w dumpState.
+3. Poziom „rzeki = 9” nie istnieje jako liczba; zmierzono poziom `Dużo`.
+4. Nie przeczytano runnera pary Codexa (odstępstwo od DODATKU).
+
+## RUNDY
+2/5 (runda 1 bez pomiaru — wg sprawdzenia Evaluatora). Ta runda: pomiar A wykonany, B zablokowane.
 
 ## UWAGI-DLA-ORKIESTRATORA
+- Kandydat do osobnego tematu (NIE integrować w tej rundzie): „zakończenie tury blokowane panelem ‚Ważne’ z decyzją ekonomiczną (Zwiększ podatek do 50% / Zmienię sam)”, przy ustawieniach maksymalnych (seed 4242, tura 19). Trzeba ustalić, czy to zamierzona bramka (wtedy harness musi ją obsłużyć właściwym przyciskiem) czy błąd UI.
+- Do zrobienia przed uznaniem SAVESTATEFIX za zamknięty: pomiar B na co najmniej 3 seedach z zapisem w oknie przedbitewnym; odczyt skarbu AI i licznika cudu (wymaga haka odczytu, nie zmiany gra/src w tej rundzie).
+- Zasoby: /tmp/savestate-live-q1 (dist ~100 MB) do usunięcia po zapisie raportu; dowiązanie gra/node_modules do usunięcia.
 
-- Materiał wejściowy dispatchu (`KOLEJKA-PRZEJECIA-20261130.md`) nie istnieje na wskazanej gałęzi Codexa. Konieczne przy następnej rundzie wskazać właściwą ścieżkę albo potwierdzić jej brak.
-- Operator nie uruchamiał `npm run build`/`dev`. `npm ci` w worktree wykonano (zależności w `gra/node_modules`, git-ignored). Do zrobienia przy harnessie: build tylko do `/tmp/<katalog>` zgodnie z dispatchem.
-- Znaleziska poza zakresem: brak; nie zgłaszam nowych tematów (zakaz zakładania zadań).
+NASTĘPNY KROK: orkiestrator decyduje o rundzie 3 (B na 3 seedach po rozstrzygnięciu panelu ekonomicznego albo ustaleniu, że to bramka).
+DEPLOY/PUSH: NIE WYKONANO

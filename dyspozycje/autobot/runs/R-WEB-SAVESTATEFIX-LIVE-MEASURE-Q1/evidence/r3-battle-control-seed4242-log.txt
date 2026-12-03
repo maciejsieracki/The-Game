@@ -1,0 +1,145 @@
+13:31:44 battle-control 4242 endTurn {"ms":5410.0999999996275,"turn0":1,"turn1":2,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:31:51 battle-control 4242 endTurn {"ms":6798.799999999814,"turn0":2,"turn1":3,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:31:58 battle-control 4242 endTurn {"ms":5774,"turn0":3,"turn1":4,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:06 battle-control 4242 endTurn {"ms":7345.600000000559,"turn0":4,"turn1":5,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:12 battle-control 4242 endTurn {"ms":6008.799999999814,"turn0":5,"turn1":6,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:18 battle-control 4242 endTurn {"ms":5319.4000000003725,"turn0":6,"turn1":7,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:24 battle-control 4242 endTurn {"ms":6265,"turn0":7,"turn1":8,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:30 battle-control 4242 endTurn {"ms":4955.700000000186,"turn0":8,"turn1":9,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:35 battle-control 4242 endTurn {"ms":5260.199999999255,"turn0":9,"turn1":10,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:41 battle-control 4242 endTurn {"ms":4963.799999999814,"turn0":10,"turn1":11,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:48 battle-control 4242 endTurn {"ms":6741.4000000003725,"turn0":11,"turn1":12,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:32:55 battle-control 4242 endTurn {"ms":7089.399999999441,"turn0":12,"turn1":13,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:02 battle-control 4242 endTurn {"ms":6366.700000000186,"turn0":13,"turn1":14,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:10 battle-control 4242 endTurn {"ms":7473.100000000559,"turn0":14,"turn1":15,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:18 battle-control 4242 endTurn {"ms":7602.9000000003725,"turn0":15,"turn1":16,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:26 battle-control 4242 endTurn {"ms":7675.9000000003725,"turn0":16,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:37 battle-control 4242 endTurn {"ms":9832.5,"turn0":17,"turn1":18,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:47 battle-control 4242 endTurn {"ms":10740.399999999441,"turn0":18,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:50 battle-control 4242 endTurn {"ms":2201.7000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:33:50 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n1","Inne\n0","OTWÓRZ →","Zwiększ podatek do 50%","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"awaiting":false,"endInProgress":false,"panel":"Zwiększ podatek do 50%\nZmienię sam"}
+13:33:51 battle-control 4242 recovery tax ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+13:34:03 battle-control 4242 endTurn {"ms":11230.5,"turn0":19,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:06 battle-control 4242 endTurn {"ms":2070.7999999998137,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:06 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n1","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+13:34:07 battle-control 4242 recovery wykonaj []
+13:34:10 battle-control 4242 endTurn {"ms":2106.5,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:10 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:12 battle-control 4242 recovery wykonaj []
+13:34:14 battle-control 4242 endTurn {"ms":2089.2999999998137,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:14 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:15 battle-control 4242 recovery wykonaj []
+13:34:18 battle-control 4242 endTurn {"ms":2144.7000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:18 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:19 battle-control 4242 recovery wykonaj []
+13:34:22 battle-control 4242 endTurn {"ms":2261.5,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:22 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:24 battle-control 4242 recovery wykonaj []
+13:34:26 battle-control 4242 endTurn {"ms":2021.7000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:26 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:28 battle-control 4242 recovery wykonaj []
+13:34:30 battle-control 4242 endTurn {"ms":2154.2000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:30 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:32 battle-control 4242 recovery wykonaj []
+13:34:34 battle-control 4242 endTurn {"ms":2145.699999999255,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:35 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:36 battle-control 4242 recovery wykonaj []
+13:34:39 battle-control 4242 endTurn {"ms":2132,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:39 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:40 battle-control 4242 recovery wykonaj []
+13:34:43 battle-control 4242 endTurn {"ms":2083.4000000003725,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:43 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:44 battle-control 4242 recovery wykonaj []
+13:34:47 battle-control 4242 endTurn {"ms":2276.5,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:47 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:48 battle-control 4242 recovery wykonaj []
+13:34:51 battle-control 4242 endTurn {"ms":2116.100000000559,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:51 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:52 battle-control 4242 recovery wykonaj []
+13:34:55 battle-control 4242 endTurn {"ms":2204.399999999441,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:55 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:34:56 battle-control 4242 recovery wykonaj []
+13:34:59 battle-control 4242 endTurn {"ms":2047.9000000003725,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:34:59 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:00 battle-control 4242 recovery wykonaj []
+13:35:03 battle-control 4242 endTurn {"ms":2207.7000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:03 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:04 battle-control 4242 recovery wykonaj []
+13:35:07 battle-control 4242 endTurn {"ms":2022,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:07 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:08 battle-control 4242 recovery wykonaj []
+13:35:11 battle-control 4242 endTurn {"ms":2243.7000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:12 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:13 battle-control 4242 recovery wykonaj []
+13:35:16 battle-control 4242 endTurn {"ms":2044,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:16 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:17 battle-control 4242 recovery wykonaj []
+13:35:20 battle-control 4242 endTurn {"ms":2097,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:20 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:21 battle-control 4242 recovery wykonaj []
+13:35:24 battle-control 4242 endTurn {"ms":2221.0999999996275,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:24 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:26 battle-control 4242 recovery wykonaj []
+13:35:29 battle-control 4242 endTurn {"ms":2265,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:29 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:30 battle-control 4242 recovery wykonaj []
+13:35:32 battle-control 4242 endTurn {"ms":2009.9000000003725,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:32 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:33 battle-control 4242 recovery wykonaj []
+13:35:36 battle-control 4242 endTurn {"ms":2322,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:37 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:38 battle-control 4242 recovery wykonaj []
+13:35:41 battle-control 4242 endTurn {"ms":2286.2000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:41 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:42 battle-control 4242 recovery wykonaj []
+13:35:45 battle-control 4242 endTurn {"ms":2049.2999999998137,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:45 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:46 battle-control 4242 recovery wykonaj []
+13:35:49 battle-control 4242 endTurn {"ms":2262,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:49 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:50 battle-control 4242 recovery wykonaj []
+13:35:53 battle-control 4242 endTurn {"ms":2112.199999999255,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:53 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:54 battle-control 4242 recovery wykonaj []
+13:35:57 battle-control 4242 endTurn {"ms":2301,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:35:57 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:35:58 battle-control 4242 recovery wykonaj []
+13:36:01 battle-control 4242 endTurn {"ms":2131.2999999998137,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:01 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:02 battle-control 4242 recovery wykonaj []
+13:36:05 battle-control 4242 endTurn {"ms":2305.899999999441,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:05 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:06 battle-control 4242 recovery wykonaj []
+13:36:09 battle-control 4242 endTurn {"ms":2052.100000000559,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:09 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:10 battle-control 4242 recovery wykonaj []
+13:36:13 battle-control 4242 endTurn {"ms":2264.5,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:13 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:15 battle-control 4242 recovery wykonaj []
+13:36:18 battle-control 4242 endTurn {"ms":2270.2000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:18 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:19 battle-control 4242 recovery wykonaj []
+13:36:22 battle-control 4242 endTurn {"ms":2310.2999999998137,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:22 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:24 battle-control 4242 recovery wykonaj []
+13:36:26 battle-control 4242 endTurn {"ms":2076.399999999441,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:26 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:28 battle-control 4242 recovery wykonaj []
+13:36:30 battle-control 4242 endTurn {"ms":2040.8999999994412,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:30 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:32 battle-control 4242 recovery wykonaj []
+13:36:34 battle-control 4242 endTurn {"ms":2033.5,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:34 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:35 battle-control 4242 recovery wykonaj []
+13:36:38 battle-control 4242 endTurn {"ms":2059.2000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:38 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:40 battle-control 4242 recovery wykonaj []
+13:36:42 battle-control 4242 endTurn {"ms":2036.7000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:42 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:43 battle-control 4242 recovery wykonaj []
+13:36:46 battle-control 4242 endTurn {"ms":2109.7000000001863,"turn0":20,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+13:36:46 battle-control 4242 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+12\n+12\n(187)","Żywność\n+21\n+5\n(39)","Skarbiec\n+6,4\n-10\n(1)","‹","›","Garnizon\n2","Nauka\n+6,2\n+5\n(131)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"awaiting":false,"endInProgress":false,"panel":null}
+13:36:47 battle-control 4242 recovery wykonaj []
+BLAD Error: stall: 20
+    at modeBattle (/home/user/The-Game/.claude/worktrees/wf_43305f18-7ac-3/gra/tools/savestate-live-measure.cjs:236:47)
+    at async main (/home/user/The-Game/.claude/worktrees/wf_43305f18-7ac-3/gra/tools/savestate-live-measure.cjs:262:7)

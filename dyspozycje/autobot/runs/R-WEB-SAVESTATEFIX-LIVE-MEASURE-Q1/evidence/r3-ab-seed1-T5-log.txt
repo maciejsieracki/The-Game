@@ -1,0 +1,13 @@
+14:00:35 ab 1 control T6 units=64
+14:00:41 ab 1 control T7 units=73
+14:00:47 ab 1 control T8 units=76
+14:00:53 ab 1 control T9 units=88
+14:00:58 ab 1 control T10 units=93
+14:01:04 ab 1 control T11 units=96
+14:04:02 ab 1 save T6 units=64
+14:04:07 ab 1 save T7 units=73
+14:04:13 ab 1 save T8 units=76
+14:04:19 ab 1 save T9 units=88
+14:04:25 ab 1 save T10 units=93
+14:04:30 ab 1 save T11 units=96
+RESULT {"porownanie":7,"zgodne":7}

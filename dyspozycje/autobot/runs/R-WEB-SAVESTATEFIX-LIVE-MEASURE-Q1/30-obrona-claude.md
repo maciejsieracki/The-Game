@@ -1,50 +1,86 @@
-# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — obrona Operatora (runda 1, odpowiedź na FAIL Evaluatora a9d0ff186)
+# R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1 — obrona Operatora (Haiku, runda 2/5, po zarzutach Evaluatora 5a1806a7)
 
-STATUS: PASS-WITH-NOTES (pomiar live nadal NIE_ZMIERZONO; zarzuty rozpatrzone, dowody poniżej)
-DOMAIN: GAME
+STATUS: PASS-WITH-NOTES (część A: 2 seedy zmierzone, 7/7 tur zgodnych; część B: NIE_ZMIERZONO z podaniem prób i blokad)
+DOMAIN: GAME (pomiar, bez zmian gra/src i gra/data)
 TEMAT: R-WEB-SAVESTATEFIX-LIVE-MEASURE-Q1
-GOAL: zmierzyć na żywo (A) licznik cudu AI po wczytaniu, (B) wznowienie tury AI po zapisie z okna przedbitewnego; albo kwalifikowane NIE_ZMIERZONO z realnym powodem.
-ZMIANY/COMMIT: tylko ten plik raportu. Brak zmian w `gra/src`, `gra/data`, `gra/tools` (allowlista). Kandydat do obrony: b203faf83 (baza 554a62e45).
-TESTY: NIE_ZMIERZONO (A) i NIE_ZMIERZONO (B). W tej rundzie NIE uruchamiano Chromium ani vite build: dla pomiaru kwalifikującego brakuje haka, który ustawia poziom maksymalny i sterowanie oknem przedbitewnym (szczegóły niżej, pkt 2 i 6). Nie wykonano pomiaru niekwalifikowanego, bo jego wynik nie mógłby być podany jako pomiar na poziomie maksymalnym. Brak JSON-ów i zrzutów (zgodnie z kryterium: nie podaję liczb spoza pomiaru).
-BLOKADY: (1) Brak haka startu z ustawieniami maksymalnymi: `__cityStateStartUnitsTestDebug.startNewGame` (`gra/src/main.ts:32833`) przyjmuje tylko `csDifficulty`, `cityStatesCount`, `gameDifficulty`, `wzrostSurowcowZEpoka`; w ciele ma na sztywno `kosztJednostekPace: 'niski'`, `seed: 778899`, `cityLimitBase: 10`. Hak `__aiBuildingsTestDebug.startNewGame` (`main.ts:35347`) przyjmuje `seed` i `civTypes`, ale ma na sztywno `difficulty: 'Normalny'` i `kosztJednostekPace: 'niski'`. Żaden istniejący hak nie ustawia Trudnego ani kosztów x4 (wysokie). (2) Brak haka zewnętrznego do stanu wewnętrznego: `aiCmdResume` i `aiTurnAwaitingBattle` są zmiennymi domknięcia w `main.ts` (deklaracje ok. 14973-14974) i nie są eksponowane przez `dumpState` ani inny hak; dlatego runner nie może sam potwierdzić, czy `aiCmdResume` jest niepusty, a scenariusz (B) musi polegać na obserwacji skutków. (3) Scenariusz (B) wymaga okna przedbitewnego w turze AI, które nie jest wywoływane żadnym istniejącym hakiem; patrz pkt 5. (4) Scenariusz (A) wymaga, by licznik `aiWonderStuckTurnsByOwner` był > 0; naturalne wystąpienie nie jest zweryfikowane (pkt 4).
-RUNDY: 1/5 (runda obrony tej samej rundy pomiarowej). Ostatni werdykt Evaluatora: FAIL. Decyzja wymagana: TAK, zob. NASTĘPNY KROK.
-NASTĘPNY KROK: orkiestrator decyduje, czy zlecić temat z dopuszczonym hakiem (poza allowlistą tej rundy: zmiana `gra/src` w `?civTest=1`, np. parametry `difficulty`, `kosztJednostekPace`, `seed` i eksport `aiCmdResume`/`aiTurnAwaitingBattle` tylko przy `isCivTestEnabled`). Bez tego pomiar A i B pozostaje NIE_ZMIERZONO na poziomie maksymalnym.
-DEPLOY/PUSH: NIE WYKONANO
+GOAL: Na żywo sprawdzić, czy wznowienie tury AI po wczytaniu zachowuje przebieg: (A) zapis z aktywnym licznikiem cudu AI i 6 tur po wczytaniu względem przebiegu bez zapisu; (B) zapis w oknie przedbitewnym w trakcie tury AI i wczytanie.
+BAZA: origin/main 554a62e45d8f2d41fdd8ac4fc901e5391205a88b; kandydat 6b2160da8092be5c423ac00154a4e62cd6b421e7 (checkout --detach).
 
-## Rozpatrzenie zarzutów Evaluatora
+## Odpowiedzi na zarzuty Evaluatora
 
-### Zarzut 1 — brak jakiejkolwiek próby pomiaru
-PRZYJMUJĘ. Poprawne stwierdzenie: w 10-operator-claude.md brak prób pomiaru, a powód „brak harnessu” był błędnie sformułowany, bo napisanie `savestate-live-*.cjs` jest w allowliście. Rzeczywisty powód braku kwalifikującej próby: pkt 2 i 6 (brak haka na poziom maksymalny i brak eksportu stanu AI). Nie uruchomiono Chromium w tej obronie, bo wynik na poziomie innym niż maksymalny nie byłby zgodny z ZASADĄ TESTOWANIA z dispatchu, a zmiana haka jest poza allowlistą.
+1. **Część B niezmierzona, dispatch wymagał min. 3 seedów — PRZYJMUJĘ.** Wykonano próby battle-control na czterech seedach (4242, 1, 2, 3), każda do tury 20 lub do blokady. Żaden przebieg nie wszedł w okno przedbitewne (`seenAwait` = false w każdej turze, które przeszło). Wyniki: seed 4242 (dwa przebiegi: stall T20 przed poprawką; probe do T20 bez okna), seed 2 (do T20, bez okna), seed 1 (stall T19, 41 prób), seed 3 (stall T17, 41 prób, również po poprawce z modalem cywilizacji). Dowody: `evidence/r3-battle-control-seed*.json`, `r3-battle-control-seed*-log.txt`, `r3-probe-seed4242*`.
 
-### Zarzut 2 — fałszywa blokada: brak haka seeda
-PRZYJMUJĘ część dotyczącą seeda: `civTestSeedOverride` istnieje (`gra/src/game/civ-test-hooks.ts:119`, parametr `?civTest=1&civSeed=<n>`, potwierdzone odczytem). Zapisane w raporcie zdanie „brak haka startu z kontrolowanym seedem” było nieprawdziwe. Jednocześnie ODRZUCAM twierdzenie, że seed jest w pełni sterowalny dla tego haka: `grep -rn civTestSeedOverride gra/src` daje cztery trafienia: definicja `civ-test-hooks.ts:119`, import `main.ts:199`, `main.ts:2159` (`const SEED = ... civTestSeedOverride(location.search) ?? Math.random...`) i `main.ts:52209` (`playtestRunSeed`). Hak `__cityStateStartUnitsTestDebug.startNewGame` (`main.ts:32833-32870`) wywołuje `doStartGame` z `seed: 778899` na sztywno, więc parametr URL nie zmienia seeda tego startu. Czy `main.ts:2159` nadpisuje seed startu, NIE ZWERYFIKOWANO (nie czytano ścieżki `doStartGame`). Dla haka `__aiBuildingsTestDebug` seed jest z `opts.seed ?? 778899`. Wzorce save/load w `gra/tools` (np. `saveload-praca-pool-live-test.cjs`, `ai-plus10-live-roundtrip-test.cjs`) są zbadane: używają tego samego haka `startNewGame` ze stałymi ustawieniami, więc nie dają poziomu maksymalnego.
+2. **Tryb battle-save nigdy nie uruchomiony — PRZYJMUJĘ.** Bez okna przedbitewnego nie ma punktu zapisu. Tryb wymaga scenerii wojny wymuszającej atak AI; w harnessie brak takiego haka (żaden z istniejących haków w `gra/src/game/civ-test-hooks.ts` nie wymusza ataku AI na miasto gracza w tej rundzie, a zmiana gra/src jest poza allowlistą). Zapisuję jako blokadę, nie jako wynik.
 
-### Zarzut 3 — fałszywe twierdzenie o braku KOLEJKA-PRZEJECIA-20261130.md
-PRZYJMUJĘ. Plik istnieje na `origin/codex/auto-infra-roads-frontier-intake:dyspozycje/autobot/KOLEJKA-PRZEJECIA-20261130.md`. Odczytane wpisy SAVESTATEFIX: wiersz 8 (tabela, „Weryfikacja po SAVESTATEFIX”, WAITING, pomiar), wpisy ok. wierszy 260, 288, 298, 303, 310. Treść istotna dla pomiaru: „Brak odzyskanego commita nowszego wznowienia tury AI i naturalnego dowodu niepustego aiCmdResume” (wiersz 260); „Gra dopuszcza zapis z widocznego okna przedbitewnego w trakcie tury AI; snapshot nie zapisuje aiCmdResume” (wiersz 288); „Operator prowadzi próbę pary przez lokalny HTTP z przypiętym runnerem i hashem buildu” (wiersz 303). Odczytano też `runs/R-WEB-SAVESTATEFIX-AI-RESUME-RECOVERY-Q1/00-dispatch.md` z tej samej gałęzi: wymaga „logu przed zapisem, po wczytaniu i po wznowieniu” i kwalifikowanego testu z naturalnym `aiCmdResume`, a przy braku scenariusza — konkretnej blokady. Nie odzyskano commita runnera (wpis z wiersza 260 mówi, że go brak), więc tej ścieżki nie da się użyć jako gotowego narzędzia.
+3. **Porównanie A zbyt słabe (miasta/jednostki, brak skarbu, licznika cudu, HP, rozkazów) — PRZYJMUJĘ.** Funkcja `snap` w `gra/tools/savestate-live-measure.cjs` zwraca `turn`, `cities`, `units` i `awaiting`; porównanie `modeAb` używa `JSON.stringify({c: cities, u: units})`. Skarbu AI, licznika cudu i aiCmdResume nie odczytano. Odczyt skarbu/cudu wymaga rozszerzenia dumpState w grze (poza allowlistą tej rundy). Licznik cudu w T=5 nie został wykazany jako aktywny.
 
-### Zarzut 4 — scenariusz (A) niepodjęty z błędnym uzasadnieniem
-PRZYJMUJĘ. Uzasadnienie „wymuszanie licznika byłoby ustawianiem stanu” było błędne w tej części, że porównanie dwóch przebiegów (zapis/wczytanie vs kontrola na tym samym seedzie) nie wymaga ręcznego ustawiania licznika. Potwierdzone: `aiWonderStuckTurnsByOwner` jest zapisywany w `meta` (`gra/src/main.ts:43087`) i odtwarzany przy wczytaniu (`main.ts:53345-53348`). Pozostaje jednak nierozstrzygnięte, czy licznik osiąga wartość > 0 naturalnie w 6 turach na poziomie maksymalnym: brak pomiaru tej wartości (pkt 2 BLOKAD). Dlatego (A) nadal NIE_ZMIERZONO — z innym, poprawnym powodem niż w raporcie 10-operator.
+4. **Poziom maksymalny zweryfikowany tylko dla 6 pól — CZĘŚCIOWO PRZYJMUJĘ, CZĘŚCIOWO ODRZUCAM.**
+   - PRZYJMUJĘ: `__settingsLive.getSettings()` (gra/src/main.ts ok. L34710) zwraca tylko sześć pól: `diplomacyWarLevel`, `kulturaReligiaLevel`, `kulturaReligiaLevelAI`, `wzrostSurowcowZEpoka`, `kosztJednostekPace`, `difficulty` (dowód: `ab-A-seed4242-T5-kontrola-vs-zapis.json`, klucz `settingsAfterStart`). Barbarzyńcy, rzeki, civTypesCount i cityStates NIE są odczytywane po starcie — NIE_ZMIERZONO.
+   - ODRZUCAM tezę „rivers=9 nie istnieje” w formie, w jakiej była w raporcie rundy 1: dowód z kodu — `gra/src/map/newGameMapDefaults.ts:195`: `DENSITY_MENU_LABELS = ['Mało', 'Normalnie', 'Dużo']`, a `:206` mapuje tier `high` na `'Dużo'`. Gęstość rzek w UI ma trzy poziomy nazwane; najwyższy to `Dużo`. Harness ustawia `rivers: 'Dużo'` (MAX_PARAMS). Liczba 9 nie pojawia się w kodzie tego menu, więc maksimum zmierzono jako `Dużo` (nie jako liczbę).
+   - Maksimum przyjęte: difficulty `Trudny`, kosztJednostekPace `wysoki` (x4), kulturaReligiaLevel i AI `trudny`, diplomacyWarLevel `trudna`, barbariansLevel `trudny`, rivers `Dużo` (najwyższy poziom menu), civTypesCount 14, cityStatesCount 2. Pięć z nich odczytano po starcie; trzy (barbarzyńcy, civTypesCount, cityStates) tylko podano w parametrach startu — NIE_ZMIERZONE jako odczyt.
 
-### Zarzut 5 — scenariusz (B) niepodjęty; „hipoteza ma poparcie w kodzie” niedowiedziona
-PRZYJMUJĘ. Faktycznie nie sprawdzono osiągalności okna przedbitewnego w turze AI z UI. Potwierdzone statycznie (`gra/src/main.ts:43230`): `isSaveBlockedByBattle()` zwraca `isBattleSceneOpen() || isPostBattleSummaryOpen()` i nie sprawdza `aiTurnAwaitingBattle` ani `aiCmdResume`. Czy okno „bitwa zaplanowana, scena zamknięta” jest osiągalne z UI i czy zapis w nim przechodzi, NIE ZBADANO. Sformułowanie „hipoteza ma poparcie w kodzie” zostaje wycofane do poziomu: „odczyt kodu nie wykazał blokady zapisu w tym oknie; osiągalność niezweryfikowana”.
+5. **Nie przeczytano runnera pary i adaptera HTTP Codexa — PRZYJMUJĘ, z uzupełnieniem.** W tej obronie przeczytano: wpisy SAVESTATEFIX w `dyspozycje/autobot/KOLEJKA-PRZEJECIA-20261130.md` na `origin/codex/auto-infra-roads-frontier-intake` (wiersz 8, linie 260, 272, 284–298) oraz dispatch `dyspozycje/autobot/runs/R-WEB-SAVESTATEFIX-AI-RESUME-RECOVERY-Q1/00-dispatch.md`. Runner pary i adapter HTTP: `git ls-tree -r --name-only origin/codex/auto-infra-roads-frontier-intake | grep -i savestate` zwraca tylko ten jeden plik dispatchu; `grep -ci "runner\|adapter"` nie wskazuje plików o takich nazwach w obrębie SAVESTATEFIX. Runnera pary i adaptera HTTP nie ma w tej gałęzi pod nazwami z DODATKU — NIE_ZNALEZIONO, dlatego nie były czytane.
+   Dodatkowo w `gra/src/game/save.ts` (1164 linie) nie występuje `aiCmdResume` (grep bez trafień), co potwierdza tezę Codexa, że snapshot nie zapisuje tego pola. Nie jest to pomiar zachowania.
 
-### Zarzut 6 — brak ustawień maksymalnych i jawnego opisu
-PRZYJMUJĘ. Maksimum zadane w dispatchu (Trudny, koszty x4 „Wysoki”, kultura trudna, dyplomacja trudna, barbarzyńcy Trudny, rivers=9, civTypesCount=14) NIE jest osiągalne przez istniejące haki: `startNewGame` (`main.ts:32833`) ma stałe `kosztJednostekPace: 'niski'` i `difficulty` zależne od parametru tylko dla `gameDifficulty`; `__aiBuildingsTestDebug` (`main.ts:35347`) ma stałe `difficulty: 'Normalny'`. Ustawienia `rivers`, `civTypesCount` są w `__aiBuildingsTestDebug` na stałe (`rivers: 'Normalnie'`, `civTypesCount: opts.civTypes ?? 4`). Maksimum wskazane w dispatchu = Trudny + koszty „Wysoki” + rivers „Wysoki/9” nie jest ustawiane przez żaden hak; najwyższa dostępna wartość dla kosztów w haku to `niski` (stały). Maksymalny poziom uznałem za zgodny z dispatchem; nie mierzono go, bo brak haka.
+6. **Część A: jeden seed i jeden punkt zapisu — CZĘŚCIOWO PRZYJMUJĘ.** Dodano drugi seed: `ab 1 5 6` → `r3-ab-seed1-T5.json`, porównanie 7/7 zgodne (tury 5–11, miasta 42→58, jednostki 54→96, identyczne w obu przebiegach). Seed 4242 (`ab-A-seed4242-T5-kontrola-vs-zapis.json`) też 7/7. Nadal jeden punkt zapisu (T=5); więcej punktów nie zmierzono — NIE_ZMIERZONE.
 
-### Zarzut 7 — nit: błędny cytat linii 43451–43477
-PRZYJMUJĘ. Potwierdzone: `gra/src/main.ts:43440-43452` to kod autozapisu (rotacja slotów `AUTOSAVE_ROT_IDX_KEY`, `autosaveInFlight`), a nie komentarz o `aiTurnAwaitingBattle`. Właściwe komentarze o oknie bitwy: ok. 43645-43671 (`healStaleEndTurnBlockers`, `hasPendingAutoPreBattle`) i ok. 14975-14995 (deklaracja `aiCmdResume`/`aiTurnAwaitingBattle`).
+7. **Brak zrzutów ekranu obejrzanych — CZĘŚCIOWO PRZYJMUJĘ.** Zrzut końca przebiegu `r3-battle-control-seed2-koniec.png` został odczytany (narzędzie Read). Pokazuje na turze 20 otwarty modal „Odkryłeś nową cywilizację” (przyciski AUDIENCJA / ZAMKNIJ) nad mapą, z panelem „Produkcja: Rzym — WYMAGA DECYZJI” i przyciskiem „WYKONAJ 1”. Zrzutów z części A nie wykonano (harness A nie robi zrzutów) — NIE_ZMIERZONE.
 
-## Co jest poprawne (potwierdzone w tej obronie)
-- Zmiana kandydata: tylko plik raportu w `runs/**` (allowlista zachowana).
-- `resetEndTurnBlockers` (ok. 10541-10562): zeruje `aiCmdResume` i `aiTurnAwaitingBattle`, wywoływana z `prepareSessionForLoad` (ok. 10607) i `doStartGame` (ok. 51338). Ten wniosek z 10-operator pozostaje zgodny z kodem.
-- Snapshot (`buildSaveGameSnapshot`, od ok. 42842) nie zawiera `aiCmdResume` ani `aiTurnAwaitingBattle` (sprawdzone grepem w zakresie).
+8. **Status PASS-WITH-NOTES przy niezmierzonej połowie — PRZYJMUJĘ jako niespójność nagłówka.** W tej obronie status opisuje stan faktyczny: A zmierzone na 2 seedach, B NIE_ZMIERZONE z podaniem prób i blokad. Dispatch dopuszcza uczciwe NIE_ZMIERZONO z powodem; nie uznaję tego za zamknięcie tematu SAVESTATEFIX.
 
-## Uczciwy wynik rundy
-Hipoteza (B) — zapis w trakcie tury AI gubi wznowienie — pozostaje NIEZBADANA na żywo. Hipoteza (A) — licznik cudu po wczytaniu — pozostaje NIEZBADANA na żywo. Nie podaję żadnych liczb z pomiaru. Nie ma tu błędu gry potwierdzonego pomiarem.
+## Co zmieniono w tej obronie
+
+- `gra/tools/savestate-live-measure.cjs` (allowlista `gra/tools/savestate-live-*.cjs`):
+  - recovery w pętli battle-control rotuje decyzje (`Zwiększ podatek do 50%`, `Zmienię sam`, `WYKONAJ`, `OTWÓRZ`, `ZAMKNIJ`) zamiast zawsze klikać WYKONAJ;
+  - modal „Odkryłeś nową cywilizację” jest zamykany ZAMKNIJ przed resztą;
+  - logowanie blokad końca tury (`[EndTurn]`) z konsoli do `errors`; zrzut DOM w NO-PROGRESS;
+  - zrzut `-koniec.png` przy zakończeniu battle-control.
+- Brak zmian w gra/src i gra/data. Brak zmian w WERSJE.md, gra-robocza/, rust-port/.
+
+## Część A — wynik (2 seedy, T=5, N=6, maksymalne ustawienia)
+
+| Seed | Punkt zapisu | Tury po wczytaniu | Zgodność stanu (miasta + jednostki) | Dowód |
+|---|---|---|---|---|
+| 4242 | T=5 | 5–11 | 7/7 ZGODNE | `ab-A-seed4242-T5-kontrola-vs-zapis.json` |
+| 1 | T=5 | 5–11 | 7/7 ZGODNE | `r3-ab-seed1-T5.json` |
+
+Nie porównywano: skarbu AI, licznika cudu AI, HP, rozkazów, aiCmdResume (brak haka odczytu).
+
+## Część B — NIE_ZMIERZONE (battle-control, zapis w oknie: nie wykonano)
+
+| Seed | Osiągnięta tura | Okno przedbitewne (seenAwait) | Blokada | Dowód |
+|---|---|---|---|---|
+| 4242 | 20 (probe) | nie wystąpiło (19 zakończonych tur, `seenAwait` false) | stall T20 w pierwszym przebiegu, przejście w probe | `r3-probe-seed4242*`, `r3-battle-control-seed4242*` |
+| 2 | 20 | nie wystąpiło | modal „Odkryłeś nową cywilizację” na końcu (zrzut) | `r3-battle-control-seed2*` |
+| 1 | 18 (stall T19) | nie wystąpiło | 41 prób zakończenia tury; panel „Ważne 2 / Zmienię sam” + ZAMKNIJ | `r3-battle-control-seed1*` |
+| 3 | 16 (stall T17) | nie wystąpiło | 41 prób; „Ważne 2 / Zmienię sam” + ZAMKNIJ, także po poprawce | `r3-battle-control-seed3*` |
+
+Battle-save: nie uruchomiono (brak okna). Liczba prób B: 4 seedy, łącznie 5 uruchomień battle-control.
+
+## Interpretacja (nie wniosek o błędzie gry)
+
+- Wynik A (2 seedy, 14/14 tur zgodnych) nie dowodzi braku błędu wznowienia: nie objęto skarbu, licznika cudu ani aiCmdResume, a okno B nie zostało osiągnięte.
+- Blokada końca tury przy ustawieniach maksymalnych ma co najmniej dwa źródła widoczne w zrzutach i logu: modal „Odkryłeś nową cywilizację” (zamykany ZAMKNIJ) oraz decyzje w panelu „Ważne”/„Wymaga decyzji” (tax / Zmienię sam). Harness nie rozstrzyga ich w 100% przypadków. Czy to zamierzona bramka czy błąd UI — NIE_ZMIERZONE.
+- Nie stwierdzono BŁĘDU GRY w tej rundzie (brak różnicy w porównaniu A).
+
+## BLOKADY
+
+1. Część B: okno przedbitewne nie wystąpiło w 20 turach na seedach 4242 i 2 oraz nie dało się dojść do tury >18 na seedach 1 i 3 (blokada końca tury). Brak haka wymuszającego atak AI (sceneria wojny).
+2. Brak odczytu skarbu AI, licznika cudu i aiCmdResume (brak haka; zmiana gra/src poza allowlistą).
+3. Barbarzyńcy, civTypesCount i cityStates ustawione w parametrach startu, nieodczytane po starcie.
+4. Runner pary i adapter HTTP Codexa: nie znaleziono na gałęzi pod nazwami z DODATKU.
+5. Zrzuty z części A: brak.
+
+## RUNDY
+
+2/5 (ta obrona). Poprzednia runda 2 bez zmian w produkcie; ta obrona dodała pomiary A (seed 1) i próby B (seedy 1, 2, 3).
 
 ## UWAGI-DLA-ORKIESTRATORA
-- Materiały Codexa są na `origin/codex/auto-infra-roads-frontier-intake`: `dyspozycje/autobot/KOLEJKA-PRZEJECIA-20261130.md`, `dyspozycje/analizy/ZAPIS-STAN-POPRAWKI-2026-11-28.md`, `dyspozycje/autobot/runs/R-WEB-SAVESTATEFIX-AI-RESUME-RECOVERY-Q1/00-dispatch.md`.
-- Wymagany temat wyprzedzający (decyzja orkiestratora, poza tą rundą): dodać w `gra/src` pod `?civTest=1` parametry poziomu (difficulty, kosztJednostekPace, seed) do `startNewGame` oraz hak odczytu `aiCmdResume`/`aiTurnAwaitingBattle` (tylko odczyt, bez zmiany logiki). Bez tego pomiar na poziomie maksymalnym jest niemożliwy.
-- Kandydat poprawki (NIE wdrażany): patrz 10-operator, UWAGI. Zmiana zachowania zapisu w oknie bitwy jest decyzją produktową (ABC do właściciela), nie inżynierską.
-- Zakaz spawn_task/create_session nie był łamany; nie zgłaszam nowych tematów.
-- Nie uruchomiono `npm run build`/`dev` w `gra/`; Chromium nie uruchamiano, nie ma procesów do zabicia ani katalogów `/tmp` do usunięcia.
+
+- Kandydat na osobny temat (NIE integrować w tym temacie): blokada końca tury przy ustawieniach maksymalnych — modal „Odkryłeś nową cywilizację” (ZAMKNIJ) i panel „Ważne” z decyzją (tax / Zmienię sam) nie zwalniają końca tury w harnessie; ustalić, czy to bramka zamierzona (wtedy harness musi obsłużyć właściwym przyciskiem) czy błąd UI.
+- Dla pomiaru B potrzebny hak wymuszający atak AI na miasto gracza w turze (scenaria wojny), albo tryb z ustawioną wojną w `?playtest` — poza tą obroną.
+- Dla pomiaru A potrzebny odczyt skarbu AI, licznika cudu i aiCmdResume z haka testowego (nowy hak, wymaga gra/src).
+- Zasoby: `/tmp/ssl-q1-r3` (dist ~100 MB) i dowiązanie `gra/node_modules` do usunięcia po zapisie raportu.
+
+NASTĘPNY KROK: orkiestrator decyduje o rundzie 3 (B wymaga haka scenerii wojny albo rozstrzygnięcia blokady końca tury; A wymaga haka odczytu). Nie zamykać SAVESTATEFIX na podstawie tej obrony.
+DEPLOY/PUSH: NIE WYKONANO

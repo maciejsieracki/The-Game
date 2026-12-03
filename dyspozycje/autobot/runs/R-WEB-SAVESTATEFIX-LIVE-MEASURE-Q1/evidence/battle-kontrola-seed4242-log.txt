@@ -1,0 +1,100 @@
+12:46:54 battle-control 4242 endTurn {"ms":5420.0999999996275,"turn0":1,"turn1":2,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:00 battle-control 4242 endTurn {"ms":5816.0999999996275,"turn0":2,"turn1":3,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:05 battle-control 4242 endTurn {"ms":4541.299999999814,"turn0":3,"turn1":4,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:10 battle-control 4242 endTurn {"ms":4668.200000000186,"turn0":4,"turn1":5,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:14 battle-control 4242 endTurn {"ms":4545.0999999996275,"turn0":5,"turn1":6,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:19 battle-control 4242 endTurn {"ms":4251.4000000003725,"turn0":6,"turn1":7,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:24 battle-control 4242 endTurn {"ms":4307.5,"turn0":7,"turn1":8,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:28 battle-control 4242 endTurn {"ms":3646.7000000001863,"turn0":8,"turn1":9,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:32 battle-control 4242 endTurn {"ms":4448.5999999996275,"turn0":9,"turn1":10,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:37 battle-control 4242 endTurn {"ms":4194.600000000559,"turn0":10,"turn1":11,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:42 battle-control 4242 endTurn {"ms":4958.0999999996275,"turn0":11,"turn1":12,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:48 battle-control 4242 endTurn {"ms":5480.300000000745,"turn0":12,"turn1":13,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:47:54 battle-control 4242 endTurn {"ms":5616,"turn0":13,"turn1":14,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:00 battle-control 4242 endTurn {"ms":6339.9000000003725,"turn0":14,"turn1":15,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:07 battle-control 4242 endTurn {"ms":6418.0999999996275,"turn0":15,"turn1":16,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:16 battle-control 4242 endTurn {"ms":8561.5,"turn0":16,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:24 battle-control 4242 endTurn {"ms":7613.5,"turn0":17,"turn1":18,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:34 battle-control 4242 endTurn {"ms":9258.600000000559,"turn0":18,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:36 battle-control 4242 endTurn {"ms":2324,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:36 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n1","Inne\n0","OTWÓRZ →","Zwiększ podatek do 50%","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"awaiting":false,"endInProgress":false,"panel":"Zwiększ podatek do 50%\nZmienię sam"}
+12:48:40 battle-control 4242 endTurn {"ms":2240.9000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:40 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:48:43 battle-control 4242 endTurn {"ms":2225.800000000745,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:43 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:48:46 battle-control 4242 endTurn {"ms":2046.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:46 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:48:50 battle-control 4242 endTurn {"ms":2103,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:50 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:48:53 battle-control 4242 endTurn {"ms":2362.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:53 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:48:57 battle-control 4242 endTurn {"ms":2413.7000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:48:57 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:00 battle-control 4242 endTurn {"ms":2013.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:01 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:04 battle-control 4242 endTurn {"ms":2053.699999999255,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:04 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:07 battle-control 4242 endTurn {"ms":2084.7000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:07 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:10 battle-control 4242 endTurn {"ms":2007.2000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:10 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:14 battle-control 4242 endTurn {"ms":2220.100000000559,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:14 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:17 battle-control 4242 endTurn {"ms":2028.7000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:17 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:20 battle-control 4242 endTurn {"ms":2025.9000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:21 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:24 battle-control 4242 endTurn {"ms":2251.7000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:24 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:27 battle-control 4242 endTurn {"ms":2026.0999999996275,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:27 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:31 battle-control 4242 endTurn {"ms":2257.800000000745,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:31 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:34 battle-control 4242 endTurn {"ms":2223.5999999996275,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:34 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:37 battle-control 4242 endTurn {"ms":2068.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:37 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:41 battle-control 4242 endTurn {"ms":2187.2000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:41 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:44 battle-control 4242 endTurn {"ms":2121.2999999998137,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:44 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:47 battle-control 4242 endTurn {"ms":2060.600000000559,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:47 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:50 battle-control 4242 endTurn {"ms":2004,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:51 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:54 battle-control 4242 endTurn {"ms":2193.9000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:54 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:49:57 battle-control 4242 endTurn {"ms":2264.100000000559,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:49:57 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:01 battle-control 4242 endTurn {"ms":2110.7999999998137,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:01 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:04 battle-control 4242 endTurn {"ms":2012.7999999998137,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:04 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:07 battle-control 4242 endTurn {"ms":2014.300000000745,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:08 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:11 battle-control 4242 endTurn {"ms":2092.0999999996275,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:11 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:14 battle-control 4242 endTurn {"ms":2356.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:14 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:18 battle-control 4242 endTurn {"ms":2279.4000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:19 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:22 battle-control 4242 endTurn {"ms":2368.9000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:22 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:26 battle-control 4242 endTurn {"ms":2080.4000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:26 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:29 battle-control 4242 endTurn {"ms":2088.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:30 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:33 battle-control 4242 endTurn {"ms":2357.5999999996275,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:33 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:36 battle-control 4242 endTurn {"ms":2199.7000000001863,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:36 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:40 battle-control 4242 endTurn {"ms":2074.9000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:40 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:43 battle-control 4242 endTurn {"ms":2187,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:43 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:47 battle-control 4242 endTurn {"ms":2266.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:47 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:50 battle-control 4242 endTurn {"ms":2199.5,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:51 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}
+12:50:54 battle-control 4242 endTurn {"ms":2215.4000000003725,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+12:50:54 battle-control 4242 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Dyplomacja\n0","Ważne\n0","Inne\n0","OTWÓRZ →","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"awaiting":false,"endInProgress":false,"panel":null}

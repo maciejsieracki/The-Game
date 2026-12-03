@@ -1,0 +1,142 @@
+14:17:49 battle-control 3 endTurn {"ms":6600.5999999996275,"turn0":1,"turn1":2,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:17:55 battle-control 3 endTurn {"ms":5427.9000000003725,"turn0":2,"turn1":3,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:02 battle-control 3 endTurn {"ms":6714.799999998882,"turn0":3,"turn1":4,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:07 battle-control 3 endTurn {"ms":4978.200000001118,"turn0":4,"turn1":5,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:12 battle-control 3 endTurn {"ms":4668.0999999996275,"turn0":5,"turn1":6,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:19 battle-control 3 endTurn {"ms":5819.699999999255,"turn0":6,"turn1":7,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:27 battle-control 3 endTurn {"ms":7522.60000000149,"turn0":7,"turn1":8,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:33 battle-control 3 endTurn {"ms":5605.800000000745,"turn0":8,"turn1":9,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:39 battle-control 3 endTurn {"ms":5499.0999999996275,"turn0":9,"turn1":10,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:46 battle-control 3 endTurn {"ms":6752.5,"turn0":10,"turn1":11,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:18:54 battle-control 3 endTurn {"ms":6863.9000000003725,"turn0":11,"turn1":12,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:02 battle-control 3 endTurn {"ms":7951.4000000003725,"turn0":12,"turn1":13,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:10 battle-control 3 endTurn {"ms":7307,"turn0":13,"turn1":14,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:19 battle-control 3 endTurn {"ms":8466.800000000745,"turn0":14,"turn1":15,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:28 battle-control 3 endTurn {"ms":8897.400000000373,"turn0":15,"turn1":16,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:40 battle-control 3 endTurn {"ms":11588.300000000745,"turn0":16,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:42 battle-control 3 endTurn {"ms":2081.9000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:42 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:19:43 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:19:46 battle-control 3 endTurn {"ms":2160,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:46 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:19:47 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:19:50 battle-control 3 endTurn {"ms":2068.5999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:50 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:19:51 battle-control 3 recovery wykonaj []
+14:19:54 battle-control 3 endTurn {"ms":2056.4000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:54 battle-control 3 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:19:56 battle-control 3 recovery otworz []
+14:19:59 battle-control 3 endTurn {"ms":2332.0999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:19:59 battle-control 3 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:20:00 battle-control 3 recovery zamknij ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:03 battle-control 3 endTurn {"ms":2056.2000000011176,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:03 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:05 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:08 battle-control 3 endTurn {"ms":2467.4000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:08 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:10 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:13 battle-control 3 endTurn {"ms":2273.4000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:13 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:14 battle-control 3 recovery wykonaj []
+14:20:17 battle-control 3 endTurn {"ms":2347.4000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:17 battle-control 3 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:20:18 battle-control 3 recovery otworz []
+14:20:21 battle-control 3 endTurn {"ms":2375.5999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:21 battle-control 3 NO-PROGRESS {"buttons":["⛶","AUDIENCJA","ZAMKNIJ","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:20:23 battle-control 3 recovery zamknij ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:26 battle-control 3 endTurn {"ms":2003.9000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:26 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:28 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:30 battle-control 3 endTurn {"ms":2056,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:31 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:32 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:35 battle-control 3 endTurn {"ms":2477.10000000149,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:36 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:37 battle-control 3 recovery wykonaj []
+14:20:41 battle-control 3 endTurn {"ms":2536.10000000149,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:41 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:20:42 battle-control 3 recovery otworz []
+14:20:45 battle-control 3 endTurn {"ms":2217.800000000745,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:45 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:20:46 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:49 battle-control 3 endTurn {"ms":2117.5,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:50 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:51 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:54 battle-control 3 endTurn {"ms":2046.0999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:54 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:20:56 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:20:59 battle-control 3 endTurn {"ms":2135.199999999255,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:20:59 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:01 battle-control 3 recovery wykonaj []
+14:21:04 battle-control 3 endTurn {"ms":2239.60000000149,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:04 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:21:06 battle-control 3 recovery otworz []
+14:21:09 battle-control 3 endTurn {"ms":2027.7000000011176,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:09 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:21:11 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:21:14 battle-control 3 endTurn {"ms":2445.0999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:15 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:16 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:21:19 battle-control 3 endTurn {"ms":2293.4000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:20 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:21 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:21:25 battle-control 3 endTurn {"ms":2339.5999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:25 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:27 battle-control 3 recovery wykonaj []
+14:21:30 battle-control 3 endTurn {"ms":2227.199999999255,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:30 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:21:31 battle-control 3 recovery otworz []
+14:21:34 battle-control 3 endTurn {"ms":2124.10000000149,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:34 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:21:36 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:21:38 battle-control 3 endTurn {"ms":2010,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:39 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:40 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:21:43 battle-control 3 endTurn {"ms":2135.7000000011176,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:43 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:45 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:21:48 battle-control 3 endTurn {"ms":2438.5,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:48 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:21:50 battle-control 3 recovery wykonaj []
+14:21:52 battle-control 3 endTurn {"ms":2027.2000000011176,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:53 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:21:54 battle-control 3 recovery otworz []
+14:21:57 battle-control 3 endTurn {"ms":2212.7999999988824,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:21:57 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:21:59 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:02 battle-control 3 endTurn {"ms":2147.2999999988824,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:02 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:03 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:05 battle-control 3 endTurn {"ms":2028.7000000011176,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:06 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:07 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:10 battle-control 3 endTurn {"ms":2262.300000000745,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:10 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:11 battle-control 3 recovery wykonaj []
+14:22:13 battle-control 3 endTurn {"ms":2003.199999999255,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:14 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:22:15 battle-control 3 recovery otworz []
+14:22:19 battle-control 3 endTurn {"ms":2486,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:19 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:22:21 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:24 battle-control 3 endTurn {"ms":2333.9000000003725,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:24 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:26 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:29 battle-control 3 endTurn {"ms":2007.6000000014901,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:29 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:30 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:33 battle-control 3 endTurn {"ms":2187.199999999255,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:33 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:35 battle-control 3 recovery wykonaj []
+14:22:38 battle-control 3 endTurn {"ms":2015.0999999996275,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:38 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:22:40 battle-control 3 recovery otworz []
+14:22:43 battle-control 3 endTurn {"ms":2254.5,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:43 battle-control 3 NO-PROGRESS {"buttons":["⛶","Praca\n+3\n+3\n(49)","Żywność\n+9\n-7\n(8)","Skarbiec\n+1,6\n-15\n(1)","‹","›","Garnizon\n2","Nauka\n+3,5\n+3\n(56)","Kultura\n0\n(0)","Religia\n0\n(1)","Lista","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj","Kup","Buduj"],"dom":["|civ-v-exit-foot-hint|Esc — szybkie wyjście"],"awaiting":false,"endInProgress":false,"panel":null}
+14:22:45 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:22:48 battle-control 3 endTurn {"ms":2332.7999999988824,"turn0":17,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:22:48 battle-control 3 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n2","Inne\n0","OTWÓRZ →","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zmienię sam"}
+14:22:49 battle-control 3 recovery own ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+BLAD Error: stall: 17
+    at modeBattle (/home/user/The-Game/.claude/worktrees/wf_43305f18-7ac-3/gra/tools/savestate-live-measure.cjs:244:47)
+    at async main (/home/user/The-Game/.claude/worktrees/wf_43305f18-7ac-3/gra/tools/savestate-live-measure.cjs:271:7)

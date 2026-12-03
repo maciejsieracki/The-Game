@@ -1,0 +1,5 @@
+{
+ "mode": "battle-control",
+ "seed": 3,
+ "error": "Error: stall: 17\n    at modeBattle (/home/user/The-Game/.claude/worktrees/wf_43305f18-7ac-3/gra/tools/savestate-live-measure.cjs:244:47)\n    at async main (/home/user/The-Game/.claude/worktrees/wf_43305f18-7ac-3/gra/tools/savestate-live-measure.cjs:271:7)"
+}

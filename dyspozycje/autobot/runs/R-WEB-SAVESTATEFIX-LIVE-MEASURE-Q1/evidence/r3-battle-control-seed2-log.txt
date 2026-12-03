@@ -1,0 +1,23 @@
+14:07:24 battle-control 2 endTurn {"ms":6604.800000000745,"turn0":1,"turn1":2,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:07:30 battle-control 2 endTurn {"ms":5428.699999999255,"turn0":2,"turn1":3,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:07:37 battle-control 2 endTurn {"ms":6529.39999999851,"turn0":3,"turn1":4,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:07:45 battle-control 2 endTurn {"ms":6544,"turn0":4,"turn1":5,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:07:51 battle-control 2 endTurn {"ms":6701.5,"turn0":5,"turn1":6,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:07:57 battle-control 2 endTurn {"ms":5356.300000000745,"turn0":6,"turn1":7,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:03 battle-control 2 endTurn {"ms":5131.39999999851,"turn0":7,"turn1":8,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:09 battle-control 2 endTurn {"ms":5807.89999999851,"turn0":8,"turn1":9,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:17 battle-control 2 endTurn {"ms":7258.9000000003725,"turn0":9,"turn1":10,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:23 battle-control 2 endTurn {"ms":6282.5999999996275,"turn0":10,"turn1":11,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:30 battle-control 2 endTurn {"ms":6359.5999999996275,"turn0":11,"turn1":12,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:38 battle-control 2 endTurn {"ms":7764.699999999255,"turn0":12,"turn1":13,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:45 battle-control 2 endTurn {"ms":6400.800000000745,"turn0":13,"turn1":14,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:08:54 battle-control 2 endTurn {"ms":8085.5,"turn0":14,"turn1":15,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:09:01 battle-control 2 endTurn {"ms":7330.5999999996275,"turn0":15,"turn1":16,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:09:10 battle-control 2 endTurn {"ms":7987.5,"turn0":16,"turn1":17,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:09:19 battle-control 2 endTurn {"ms":9321.200000001118,"turn0":17,"turn1":18,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:09:29 battle-control 2 endTurn {"ms":9446,"turn0":18,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:09:32 battle-control 2 endTurn {"ms":2034.7000000011176,"turn0":19,"turn1":19,"seenAwait":false,"saveRes":null,"pendingSave":false}
+14:09:32 battle-control 2 NO-PROGRESS {"buttons":["CIVPEDIA","MENU","−","+","⛶","Zamknij wszystkie informacyjne","Dyplomacja\n0","Ważne\n1","Inne\n0","OTWÓRZ →","Zwiększ podatek do 50%","Zmienię sam","WYKONAJ\n1","ZAKOŃCZ TURĘ","AUDIENCJA","ZAMKNIJ"],"dom":[],"awaiting":false,"endInProgress":false,"panel":"Zwiększ podatek do 50%\nZmienię sam"}
+14:09:33 battle-control 2 recovery tax ["WYKONAJ\n1","ZAKOŃCZ TURĘ"]
+14:09:43 battle-control 2 endTurn {"ms":9987.699999999255,"turn0":19,"turn1":20,"seenAwait":false,"saveRes":null,"pendingSave":false}
+RESULT []
