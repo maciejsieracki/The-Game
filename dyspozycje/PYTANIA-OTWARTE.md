@@ -32725,3 +32725,9 @@ Pas ochronny wokół dużych rzek vs limit 7 pól między ujściami. Turniej C-0
 Koszt czasu generowania map po dodaniu krótkich rzek. Turniej C-018 wykonany (Sędzia: Projekt 1 z poprawkami); pytanie wysłane właścicielowi w czacie; rekomendacja A (zaakceptować dłuższe czekanie). Katalog: dyspozycje/autobot/runs/R-WEB-MAP-GEN-TIME-COST-DECISION-Q54/.
 
 ECHO 2026-12-03: R-WEB-MAP-RIVER-HALO-VS-MOUTH-GAP-DECISION-Q53 · STATUS: ROZSTRZYGNIĘTE — właściciel: „Q53 a” (zawęzić pas do samego pola rzeki głównej). R-WEB-MAP-GEN-TIME-COST-DECISION-Q54 · STATUS: ROZSTRZYGNIĘTE — właściciel: „Q54 a” (zaakceptować dłuższe generowanie). Realizacja: [5] RIVERQ47B runda 3 (ten sam ID).
+
+## R-WEB-MAP-RIVER-SMALL-LAND-DENSITY-DECISION-Q55 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-03
+Gęstość rzek na małych lądach/wyspach po Q40=C (około 3× mniej rzek, 5–6× mniej pól wody; same krótkie). Turniej C-018 wykonany (Sędzia: SYNTEZA); pytanie wysłane w czacie; rekomendacja A (więcej krótkich rzek na małych lądach). Katalog: runs/R-WEB-MAP-RIVER-SMALL-LAND-DENSITY-DECISION-Q55/. Blokuje wdrożenie [5] (FALA 959).
+
+## R-WEB-MAP-RIVER-INTERIOR-COVERAGE-DECISION-Q56 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-03
+Pokrycie wnętrz dużych lądów po spełnieniu limitu 7 pól (Ziemia 168×120: 11,6% lądu dalej niż 5 pól od rzeki). Turniej C-018 wykonany (Sędzia: SYNTEZA); pytanie wysłane w czacie; rekomendacja A (dokładać krótkie rzeki przy zachowanym limicie 7). Katalog: runs/R-WEB-MAP-RIVER-INTERIOR-COVERAGE-DECISION-Q56/. Blokuje wdrożenie [5] (FALA 959).
