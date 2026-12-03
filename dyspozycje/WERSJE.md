@@ -1,3 +1,9 @@
+## ROBOCZA a07d531e -- 2026-12-03 -- FALA 955: Blokada zapisu w oknie ataku komputera (testowa)
+
+- Gdy komputer atakuje gracza i czeka okno przed bitwą (ręczne bitwy), zapis gry jest niedostępny: Ctrl+S, menu pauzy, przycisk Zapisz w oknie (wyszarzony z wyjaśnieniem) i autozapis (pomijany w tym oknie). Po rozstrzygnięciu bitwy zapis działa normalnie. Zapobiega to utracie reszty tury komputera i okna bitwy po wczytaniu (decyzja właściciela Q51=A). Format zapisu bez zmian.
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; battle-save-disabled 8/0; pre-battle-save OK; save-block-pre-capital 26/0; nowy test save-block-ai-attack-window REAL_FAIL=0 MUTANT_FAIL=0 (8 mutacji czerwonych); żywy Chromium (tryb war, ziarna 4242 i 777, ręczne bitwy, Trudny): w oknie ataku zapis odrzucony (saved=false), po bitwie zapis działa (saved=true, stan identyczny), zrzut przycisku wyszarzonego obejrzany.
+- Limity: Nie zmierzono: Menu->Zapisz i Ctrl+S na żywo w oknie, zapis poza oknem ataku, tryb domyślny (bitwy automatyczne); autozapis w oknie jest pomijany bez ponowienia (jedna tura może nie mieć autozapisu).
+
 ## ROBOCZA 67c9d856 -- 2026-12-03 -- FALA 954: Limit wojen przy przejęciu zbuntowanego miasta (testowa)
 
 - Wojna wymuszona po przejęciu zbuntowanego miasta w okresie ochrony respektuje teraz limit wojen (decyzja właściciela Q50=B): gdy zdobywca (cywilizacja AI) ma już wojnę naturalną, miasto zostaje przejęte bez nowej wojny ze stroną objętą ochroną; gdy nie ma wojny naturalnej, wojna wybucha jak dotąd. Gracz jako zdobywca bez zmian. Karencja pokoju pary zostaje, gdy limit blokuje wojnę.
