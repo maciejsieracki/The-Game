@@ -681,6 +681,14 @@ async function main() {
   check('(G) sekcja Spichlerza NIETKNIĘTA przez ten temat — nadal jednorazowa akcja w źródle',
     /Akcja jednorazowa — ustawia stan teraz, nie jest trwałym przełącznikiem\./.test(empSrc));
 
+  // (H) Trwałość flagi „Korzystaj z zapasów” w zapisie gry (sonda źródła main.ts): zapis i odczyt
+  // zbioru właścicieli. Usunięcie któregokolwiek wiersza psuje wczytanie flagi po zapisie.
+  const mainSrc = fs.readFileSync(path.resolve(GRA, 'src', 'main.ts'), 'utf8');
+  check('(H) zapis gry zawiera flagę autoRationsStockpileOwners (Array.from(...))',
+    /autoRationsStockpileOwners:\s*Array\.from\(autoRationsStockpileOwners\)/.test(mainSrc));
+  check('(H) odczyt gry przywraca flagę autoRationsStockpileOwners z zapisu',
+    /savedStockpileOwners\.includes\(ownerId\)\)\s*autoRationsStockpileOwners\.add\(ownerId\)/.test(mainSrc));
+
   for (const f of [ENTRY, OUT_PO, OUT_PRZED]) fs.rmSync(f, { force: true });
 
   console.log('\n' + (fail === 0 ? 'OK' : 'FAILED') + ` — pass ${pass}, fail ${fail}`);
