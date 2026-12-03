@@ -59,3 +59,46 @@ Niezależna kontrola: **PASS, bez zmiany werdyktu Taurus**.
 - blob readbacku FALI 950 jest identyczny przed i po tym commicie (`ff988decccf05815b0504ed14ca330c1680d071b`);
 - bramki #417A r2/r3-r4, #422 i DYSTANS zachowują poprzedni status na swoich SHA; żadna nie awansuje;
 - stan W9 B bez zmiany: brak zdalnego `5e13622a`, klient/rollback/restore/pełne bramki otwarte, slot 3D nadal zarezerwowany.
+
+
+## Odczyt FALI 951–952 na `main 10824634` — 3 grudnia 2026
+
+Po `d6752ee5` opublikowano dwa kolejne przyrosty WEB:
+
+1. `d6752ee5..554a62e4` — 9 commitów, 29 ścieżek. Runtime dodaje per fotel człowieka opcję Auto-Żywienia „Korzystaj z zapasów” w:
+   - `gra/src/game/empire-food.ts`,
+   - `gra/src/main.ts`,
+   - `gra/src/ui/empireDetailPanel.ts`.
+   Zmiana jest domyślnie wyłączona, zapisywana w metadanych i może wpływać na przepływ racje → głód armii → statystyki wejściowe walki.
+2. `554a62e4..108246343613a9e4519b89226d21f4dd3304b286` — 9 commitów, 20 ścieżek. Runtime zmienia wyłącznie CSS WEB:
+   - przewijanie karty eliminacji w `gra/src/ui/civElimNotice.ts`,
+   - menu pauzy nad oknem przedbitewnym w `gra/src/ui/gamePauseMenu.ts`.
+
+W obu przyrostach:
+
+- 0 zmian w `rust-port/**`, `src-tauri/**` i `gra/data/**`;
+- #417A r2 `ab7071b61`, #417A r3/r4 `c77fe18d`, #422 frozen `045f50af` i DYSTANS `a4087f332` zachowują historyczne wyniki wyłącznie na swoich SHA;
+- nie ma podstaw do awansu ponad 8/11;
+- etap 9 nadal wymaga pełnej regresji złożonego headu;
+- #422 nadal wymaga porównania pięciu wspólnych ścieżek po potwierdzonym W9 B, pełnych bramek i nowego natywnego Z1;
+- W9 B nadal ma jedyny slot 3D; brak zdalnego `5e13622a`, klient/rollback/restore/pełne bramki otwarte.
+
+Dla DYSTANS izolowany generator wywołuje bezpośrednio `resolveCombat` i `fieldPower`, podstawiając własne statystyki i RNG. Jego źródła, generator, dane i wektory nie zmieniły się. FALA 951 tworzy jednak nową zależność pośrednią pełnej rozgrywki przez racje i głód armii; świeża kwalifikacja wymaga regeneracji/porównania wektorów oraz pełnej regresji złożonego drzewa.
+
+### Niespójność integralności ROBOCZA
+
+`dyspozycje/WERSJE.md` rejestruje:
+
+- FALĘ 951: `2c1a7b7a`,
+- FALĘ 952: `7df04f0c`.
+
+Na `main 10824634` pliki `START.html`, `sourceSnapshot` oraz pola `bundle*` odpowiadają najnowszemu bundlowi, ale top-level `gra-robocza/ROBOCZA-MANIFEST.json` nadal zachowuje dane FALI 950:
+
+- `wave` i `releaseState`,
+- `source` oraz `publishPlan.sourceCommit` = `0e7b6400...`,
+- `releaseScope` i `buildStamp`,
+- `sizeBytes` i `sha256`, sprzeczne z nowymi `bundleBytes` i `bundleSha256`.
+
+Niezależna kontrola: **PASS dla statycznego odczytu, BLOCK dla awansu Taurus i BLOCK dla potwierdzenia integralności publikacji FALI 952**. Niespójność manifestu nie unieważnia historycznych bramek Taurus i nie dowodzi awarii bundla, ale uniemożliwia użycie manifestu jako jednoznacznego dowodu pochodzenia aktualnej publikacji. Nie poprawiano manifestu — zakres WEB i publikacja wymagają odrębnej autoryzacji.
+
+Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
