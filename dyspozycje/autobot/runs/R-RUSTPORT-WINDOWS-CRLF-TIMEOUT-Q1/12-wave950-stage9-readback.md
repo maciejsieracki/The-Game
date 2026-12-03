@@ -102,3 +102,25 @@ Na `main 10824634` pliki `START.html`, `sourceSnapshot` oraz pola `bundle*` odpo
 Niezależna kontrola: **PASS dla statycznego odczytu, BLOCK dla awansu Taurus i BLOCK dla potwierdzenia integralności publikacji FALI 952**. Niespójność manifestu nie unieważnia historycznych bramek Taurus i nie dowodzi awarii bundla, ale uniemożliwia użycie manifestu jako jednoznacznego dowodu pochodzenia aktualnej publikacji. Nie poprawiano manifestu — zakres WEB i publikacja wymagają odrębnej autoryzacji.
 
 Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
+
+
+## Odczyt FALI 953 na `main 4aadd3f0` — 3 grudnia 2026
+
+Przyrost `10824634..4aadd3f019be81610f315391e6a8477006969167` obejmuje 9 commitów i 14 ścieżek. Runtime WEB zmienia wyłącznie:
+
+- `gra/src/ui/victoryScreen.ts` — przycisk „Wróć na mapę” na ekranie porażki;
+- `gra/src/main.ts` — callback zamykający ekran porażki bez zdejmowania `gameOver` oraz jaśniejszy komunikat po próbie zakończenia tury.
+
+Mapa i menu stają się dostępne po porażce, ale blokada kolejnych tur pozostaje aktywna. Brak zmian w `rust-port/**`, `src-tauri/**` i `gra/data/**`.
+
+Niezależny Evaluator i Final Control: **PASS dla statycznego odczytu, BLOCK dla awansu Taurus**.
+
+- #417A r2/r3-r4, #422 frozen i DYSTANS zachowują historyczne wyniki na swoich SHA;
+- delta FALI 953 nie dodaje nowej zależności mechanicznej dla czterech zakresów;
+- pozostaje zależność pośrednia DYSTANS wprowadzona w FALI 951 przez racje, głód armii i statystyki walki;
+- etap 9 nadal wymaga pełnej regresji złożonego headu;
+- #422 nadal wymaga pełnych bramek i nowego natywnego Z1 po W9 B.
+
+`dyspozycje/WERSJE.md` rejestruje FALĘ 953 `32c69d5f`. Niespójność `ROBOCZA-MANIFEST.json` utrzymuje się już przez trzecią publikację: `sourceSnapshot` i `bundle*` są nowe, ale `wave`, `releaseState`, `source`, `publishPlan`, `releaseScope`, `buildStamp`, `sizeBytes` i `sha256` nadal wskazują FALĘ 950. Potwierdzenie integralności FALI 953 pozostaje **BLOCK** do uzgodnienia metadanych i odczytu zwrotnego artefaktu.
+
+Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
