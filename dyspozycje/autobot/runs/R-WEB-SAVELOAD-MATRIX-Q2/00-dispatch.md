@@ -1,0 +1,2 @@
+# R-WEB-SAVELOAD-MATRIX-Q2 — macierz zapisu i wczytania (następca SAVEMAT, zadanie [7])
+SAVEMAT (R-WEB-SAVE-LOAD-MATRIX-Q1) utknął po 5/5 rund FAIL; w międzyczasie powstał działający harness pomiarowy (gra/tools/savestate-live-r3.cjs, refs/keep/SAVESTATE-r3-fc) oraz pomiar A2 (zapis w T5/T10, 6 tur po wczytaniu, seedy 4242/1/2: 42/42 tur zgodnych). Zadanie: zmierzyć szerszą macierz stanów gry, które mogą gubić się przy zapisie i wczytaniu — ze szczególnym uwzględnieniem nowych funkcji z FAL 951–953.
