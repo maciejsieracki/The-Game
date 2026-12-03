@@ -1,0 +1,26 @@
+STATUS: FAIL
+DOMAIN: GAME
+TEMAT: R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1
+GOAL: ustalic zrodlo roznic swiata (ziarno 1, rzymianie, T3, po zalozeniu stolicy) miedzy przebiegami kontroli; naprawa gdy blad gry
+ZMIANY-COMMIT: oceniany kandydat 081b52f4b (baza dc4149b70). `git diff --name-only` baza..kandydat = tylko runs/R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1/10-operator-claude.md (59 linii dodanych). Allowlista OK, zero zmian gra/src i gra/data, zero oslabionych testow (nie ma zmian testow).
+TESTY (wlasne odtworzenie, build kandydata: vite build do /tmp, 17 s; runner = 4242d50bf bez zmian; Chromium /usr/bin/google-chrome headless, rzymianie, ziarno 1, T3, Trudny, koszty Wysoki, rivers Duzo, civTypesCount 14, MATRIX_NAFTER=0):
+- Proces 1 (zimny start): r1..r5 world0 md5(miasta id/wlasciciel/q/r/civTypeId + jednostki) = 22bbecf8 w kazdym z 5 przebiegow (42 miasta, 43 jednostki); r6 przerwany (zamkniecie przegladarki przez limit czasu mojej komendy).
+- Proces 2 (zimny start): r1..r5 = 22bbecf8; r6 = 4ae440f3 (ROZJAZD). Roznice r1 vs r6: 39 miast (np. city3 wl.1 q73 r56 babilonia -> egipt; city4, city5 tak samo) i 27 jednostek.
+- Razem 11 pelnych przebiegow: 10 x wariant A, 1 x wariant B. Rozjazd ODTWORZONY (Operator: 7/19; ja: 1/11), wystepuje tez po 5 identycznych przebiegach w tym samym procesie, czyli nie jest "tylko pierwszy po zimnym starcie" (hipoteza 1 obalona zgodnie z Operatorem).
+- Bramki tsc / logic 213 / tech-tree 20 / research 33: NIE uruchamiano; dispatch wymaga ich "po zmianie kodu gry", zmian kodu brak (akceptowalne).
+- Mutacje: wlasnej mutacji dowodowej nie dalo sie wykonac, bo kandydat nie zawiera zadnego testu dowodowego ani poprawki do zmutowania. Mutacje Operatora (generateUUID bez Math.random) NIE odtworzono (kod diag-runnera nie jest w commicie).
+Sprawdzenie zrodel: scene.ts:1459 `const C3_CHUNK_TIME_BUDGET_MS = 14` (wartosc, ktora Operator zapisal jako NIE_ZMIERZONO, jest trywialna do odczytu); yieldy czasowe w scene.ts:1361, 2699, 2852, 2998 potwierdzone.
+
+ZARZUTY:
+1. [10-operator, TESTY/ZMIANY] Narzedzia i dowody nie sa w commicie. Raport sam przyznaje: gra/tools/saveload-matrix-q2-rng-diag.cjs i kopia runnera "niezacommitowane", a dane surowe /tmp/wf-sq1-* usuniete po raporcie. Dispatch: "niezacommitowana praca = FAIL", "COMMITUJ po kazdej grupie wynikow"; allowlista wprost dopuszcza gra/tools/saveload-matrix-q2-*.cjs i runs/<ID>/**. Skutek: licznik Math.random (572286 vs 598394), mutacja generateUUID i tabela 19 przebiegow sa niewerifikowalne z repo; ja odtworzylem tylko sam fakt rozjazdu, nie te liczby. Dowod: git diff --name-only baza..kandydat = jeden plik.
+2. [10-operator, KRYTERIUM BINARNE] Niespelnione: dispatch wymaga "werdykt zrodla POTWIERDZONY pomiarem i dowodem mutacyjnym/eliminacja; naprawa albo poprawiony runner". Raport: "Zrodlo rozjazdu: NIE_ZMIERZONO co do pliku:linii", naprawa NIE wykonana, runner nie poprawiony, STATUS: BLOCK. Operator sam wskazal hipoteze (budzet czasowy sceny) i jej nie sprawdzil, mimo ze jest tania do sprawdzenia (np. mutacja C3_CHUNK_TIME_BUDGET_MS = 0 / Infinity w kopii bundla i powtorka 8+ przebiegow A/B, albo rejestr kolejnosci zdarzen budowy A vs B).
+3. [10-operator, BRAK PRACY W ZAKRESIE] Pkt 3 zadania (przeglad zrodel: Date.now generator.ts:869, performance.now, kolejnosc async/asset loading, lazy init cache) wykonany tylko czesciowo; Date.now wprost "nie sprawdzono"; wartosc stalej budzetu "nie sprawdzono" (scene.ts:1459 = 14). Brak eliminacji tych kandydatow.
+4. [10-operator, WNIOSEK] Stwierdzenie "skutek dla gracza: TAK" i czestosc ok. 37% sa zbyt mocne: moj pomiar na tym samym runnerze/buildzie daje 1/11 (~9%), a sam raport przyznaje "nie potwierdzono przy zwyklym uruchomieniu" (headless swiftshader, zamockowany Math.random runnera). Rozjazd dotyczy w obserwowanym przypadku civTypeId wszystkich miast (babilonia->egipt: przesuniecie przydzialu/etykiet) i czesci pozycji; raport nie rozstrzyga, czy to gra czy harness.
+5. [10-operator, SPOJNOSC] Tabela zawiera przebiegi d1-d4, e1-e4, m1-m4 w "tym samym procesie" bez podania, ktore sa kolejnymi przebiegami ktorego procesu; z tabeli nie da sie sprawdzic wniosku "pierwszy przebieg bywa A / rozjazd w 2-4" poza podanymi grupami (drobne, nie blokujace samo w sobie).
+Elementy prawidlowe: brak zmian logiki gry poza zakresem, uczciwe NIE_ZMIERZONO i BLOCK, rozjazd potwierdzony niezaleznie, hipoteza Math.random jako przyczyna nieobalona przeze mnie ani potwierdzona (mutacja nieodtwarzalna).
+
+BLOKADY: brak zrodla (plik:linia) i brak naprawy/poprawionego runnera; dowody niezacommitowane.
+RUNDY: ocena Evaluatora dla rundy 1/5
+NASTEPNY KROK: Obrona/Final Control; kolejna runda Operatora (ten sam ID): zacommitowac diag-runner i dane, wykonac mutacje budzetu czasowego sceny (C3_CHUNK_TIME_BUDGET_MS 0/Infinity) z >=8 przebiegami na wariant i rejestr kolejnosci budowy, wskazac plik:linia, potem poprawka z testem czerwony->zielony lub poprawka runnera.
+DEPLOY-PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: czestosc rozjazdu zalezy od srodowiska (7/19 vs 1/11); wazne dla SEED1ND/AISAVEDIV: grupowac przebiegi po wariancie A/B (md5 world0). Moje dane w /tmp/wf-ev-out2 (usuniete po raporcie): A=22bbecf8, B=4ae440f3 (md5 skrotu miast+jednostek, inna definicja niz md5 Operatora 8ec3b3e6/b38439db).
