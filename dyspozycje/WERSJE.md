@@ -1,3 +1,9 @@
+## ROBOCZA 32c69d5f -- 2026-12-03 -- FALA 953: Ekran porażki: Wróć na mapę i jasny komunikat (testowa)
+
+- Ekran porażki ma przycisk „Wróć na mapę”: zamyka okno bez cofania porażki i bez wznawiania tur, a menu (Zapisz grę, Wczytaj, Nowa gra) pozostaje dostępne z przycisku Menu. Po porażce kliknięcie „Zakończ turę” pokazuje neutralny komunikat „Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.” (wcześniej tekst odsyłał do nieistniejącego przycisku, bez polskich znaków; gameOver jest też po zwycięstwie, więc tekst jest neutralny).
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; defeat-screen-summary 25/0; victory-screen 11/0; defeat-last-city 14/0; load-fail-toast-zindex 15/0; żywy Chromium na 3 rozmiarach okna: test przycisku Wróć na mapę 28/0 (34/0 z asercjami menu), test komunikatu 19/0; testy czerwone bez zmian (mutacje); defeat-screen-summary-live 51/0.
+- Limity: Nie zmierzono: poziom maksymalny ustawień (zmiany tylko w interfejsie), pełny test komunikatu na samej bazie; Escape po powrocie na mapę nie otwiera menu (nie wiadomo, czy regresja).
+
 ## ROBOCZA 7df04f0c -- 2026-12-03 -- FALA 952: Okna eliminacji i bitwy: przewijanie i dostęp do Zapisz (testowa)
 
 - Dwie poprawki układu okien: (1) nowa karta eliminacji cywilizacji ma stałą maksymalną wysokość (wysokość widoku minus margines) i przewija się wewnątrz zamiast wychodzić poza ekran; (2) przy otwartym oknie przedbitewnym menu gry z pozycją „Zapisz grę” jest nad oknem — wcześniej na oknach 1280x720 i 1366x768 przycisk Zapisz był zasłonięty.

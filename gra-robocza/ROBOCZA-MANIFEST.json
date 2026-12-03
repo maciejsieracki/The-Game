@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "7df04f0cb409b3090d4f39ecb416f789",
-  "bundleSha256": "892778491758d733bc1ebc36b9c28e77ad909895d99969293f287b3385ad2818",
-  "bundleBytes": 15062769,
+  "bundleMd5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+  "bundleSha256": "7a5c5f5d9976742759363d21f2c7d98f17cbfbbeaf2532f7cbb96b698c14e95d",
+  "bundleBytes": 15063045,
   "sourceSnapshot": {
-    "source": "main 554a62e45 + ELIMSCROLL FC adfc899a0 (2df8118be) + BTLSAVEMENU FC b747aea9b (c49607810)",
+    "source": "main 108246343 + DEFEATMAP c7e2e1701 (ekran porażki) + ENDTURNMSG 1dcde17c5 (komunikat)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 952: Dwie poprawki układu okien: (1) nowa karta eliminacji cywilizacji ma stałą maksymalną wysokość (wysokość widoku minus margines) i przewija się wewnątrz zamiast wychodzić poza ekran; (2) przy otwartym oknie przedbitewnym menu gry z pozycją „Zapisz grę” jest nad oknem — wcześniej na oknach 1280x720 i 1366x768 przycisk Zapisz był zasłonięty."
+    "FALA 953: Ekran porażki ma przycisk „Wróć na mapę”: zamyka okno bez cofania porażki i bez wznawiania tur, a menu (Zapisz grę, Wczytaj, Nowa gra) pozostaje dostępne z przycisku Menu. Po porażce kliknięcie „Zakończ turę” pokazuje neutralny komunikat „Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.” (wcześniej tekst odsyłał do nieistniejącego przycisku, bez polskich znaków; gameOver jest też po zwycięstwie, więc tekst jest neutralny)."
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; elimination-spectacle 84/0; elimination-full-spoils 114/0; elimination-toast-merge 56/0; elimination-window-scroll 136/0 (czerwony na bazie 16 błędów); load-fail-toast-zindex 15/0; test dostępu Zapisz w oknie bitwy: czerwony na bazie, zielony po poprawce na 3 rozmiarach okna (żywy Chromium, Final Control)."
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; defeat-screen-summary 25/0; victory-screen 11/0; defeat-last-city 14/0; load-fail-toast-zindex 15/0; żywy Chromium na 3 rozmiarach okna: test przycisku Wróć na mapę 28/0 (34/0 z asercjami menu), test komunikatu 19/0; testy czerwone bez zmian (mutacje); defeat-screen-summary-live 51/0."
   ],
   "limits": [
-    "Nie zmierzono: pełna aplikacja i zdobycie ostatniego miasta miasta-państwa (zgłoszenie Milet t32 nie odtworzone), okno bitwy w trakcie walki, wczytanie gry z okna przedbitewnego; poziom maksymalny ustawień częściowo."
+    "Nie zmierzono: poziom maksymalny ustawień (zmiany tylko w interfejsie), pełny test komunikatu na samej bazie; Escape po powrocie na mapę nie otwiera menu (nie wiadomo, czy regresja)."
   ],
-  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-ELIMINATION-SPECTACLE-VIEWPORT-SCROLL-Q1 i R-WEB-BATTLE-WINDOW-COVERS-SAVE-MENU-Q1)",
+  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1 i R-WEB-DEFEAT-END-TURN-FEEDBACK-Q1)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-03T12:36:20",
+  "hubGeneratedAt": "2026-12-03T13:55:49",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "7df04f0cb409b3090d4f39ecb416f789",
-      "sizeBytes": 15062769
+      "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
+      "sizeBytes": 15063045
     }
   ],
-  "md5": "7df04f0cb409b3090d4f39ecb416f789",
+  "md5": "32c69d5f11de6f5d6e0a44a6edda5f04",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
