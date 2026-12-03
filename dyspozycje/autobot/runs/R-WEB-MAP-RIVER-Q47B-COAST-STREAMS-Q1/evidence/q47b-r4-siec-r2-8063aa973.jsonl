@@ -1,0 +1,9 @@
+{"rivers":"medium","seed":42,"typ":"kontynenty","orphans":599,"tribJunctionViolations":0,"rivers_n":411}
+{"rivers":"medium","seed":42,"typ":"ziemia","orphans":538,"tribJunctionViolations":0,"rivers_n":106}
+{"rivers":"medium","seed":7,"typ":"kontynenty","orphans":759,"tribJunctionViolations":0,"rivers_n":416}
+{"rivers":"medium","seed":7,"typ":"ziemia","orphans":538,"tribJunctionViolations":0,"rivers_n":110}
+{"rivers":"high","seed":42,"typ":"kontynenty","orphans":690,"tribJunctionViolations":0,"rivers_n":425}
+{"rivers":"high","seed":42,"typ":"ziemia","orphans":703,"tribJunctionViolations":0,"rivers_n":146}
+{"rivers":"high","seed":7,"typ":"kontynenty","orphans":721,"tribJunctionViolations":0,"rivers_n":424}
+{"rivers":"high","seed":7,"typ":"ziemia","orphans":1037,"tribJunctionViolations":0,"rivers_n":148}
+{"SUMA_orphans":5585,"SUMA_tribJunction":0}
