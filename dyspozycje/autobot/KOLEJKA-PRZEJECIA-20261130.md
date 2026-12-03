@@ -302,3 +302,9 @@ Main 0cdf93d0 i FALA 950 potwierdzone zdalnie. Po restarcie Cloud utracono katal
 - Zapasy: test 35 zatrzymał się na selektorze starszego HUD przed końcem tury, zapisem i odczytem. Kontrola 36 (aaa051d71) potwierdziła obecny przycisk bottom bar i ścieżkę menu. Ostatni przygotowany checkpoint 37 (567aebae) wymaga faktycznego otwarcia panelu i zachowuje save ON → OFF oraz T3 → load → T2/ON. Produkt 2063cf0a niezmieniony. Operator czeka na wolny Chromium; nie liczyć poprawki harnessu jako PASS live.
 - SAVESTATEFIX: raport buildu 773cc01b odczytany z GitHuba. Zbudowano izolowany bundle obserwatora; reguły naturalnego ataku i UI zachowane. Próba file URI zablokowana przez przeglądarkę przed grą. Operator prowadzi próbę pary przez lokalny HTTP z przypiętym runnerem i hashem buildu; slot Chromium przydzielony tylko do tej próby.
 - Main d6752ee5, wydanie ROBOCZA nadal FALA 950. #241 11/11 dokumentacyjnie. Blokady Q40, generała i Q2 nadal obowiązują. Werona wstrzymana.
+
+## Przerwany końcowy przebieg zapasów
+
+Na zintegrowanym buildzie potwierdzono realne tury T1→T2→T3, zapis ON w T2 i przed wczytaniem stan OFF w T3. Ślad urwał się po aktywowaniu pozycji Wczytaj, przed wyborem slotu; brak JSON potwierdzającego przywrócenie. Odczyt zdalny a9c2f724. Operator odzyskania fde42512 nie znalazł trwałego wpisu IndexedDB w dostępnych artefaktach pozostawionego profilu; brak dowodu odczytu. Status przerwany po ostatniej dozwolonej próbie, brak publikacji. Do wznowienia pełnego testu potrzebna zgoda na nowy cykl lub kwalifikowany odzysk tej samej sesji.
+
+SAVESTATEFIX: 0efe3dc0 zachowuje nierozstrzygnięte próby zakończone przed AI phase oraz poprawiony adapter HTTP. Niezależny Evaluator prowadzi kontrolę bez Chromium. Main d6752ee5, ROBOCZA FALA 950, statusy pozostałych tematów bez zmian.
