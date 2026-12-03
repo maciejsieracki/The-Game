@@ -1,0 +1,1126 @@
+{
+  "task": "R-WEB-BATTLE-WINDOW-COVERS-SAVE-MENU-Q1",
+  "start": {
+    "civId": "rzymianie",
+    "civName": "Rzymianie",
+    "epoch": "Epoka Brązu",
+    "epochId": "braz",
+    "difficulty": "Trudny",
+    "mapSize": "Maly",
+    "rivals": "2",
+    "speed": "Normalna",
+    "worldType": "Kontynenty",
+    "typSwiata": "kontynenty",
+    "seed": 4242,
+    "mapQualityLabel": "Niska",
+    "mapQuality": "low",
+    "renderQualityLabel": "Niska",
+    "mapDetailQualityLabel": "Niska",
+    "renderQuality": "low",
+    "mapDetailQuality": "low",
+    "civTypesCount": 14,
+    "cityStatesCount": 0,
+    "worldDensity": {
+      "resources": "medium",
+      "rivers": "high",
+      "desert": "medium",
+      "forest": "medium",
+      "relief": "medium"
+    },
+    "worldDensityLabels": {
+      "resources": "Normalnie",
+      "rivers": "Dużo",
+      "desert": "Normalnie",
+      "forest": "Normalnie",
+      "relief": "Normalnie"
+    },
+    "advanced": {
+      "barbariansLevel": "trudny",
+      "cityLimitBase": 10,
+      "kosztJednostekPace": "wysoki",
+      "kulturaReligiaLevel": "trudny",
+      "kulturaReligiaLevelAI": "trudny",
+      "diplomacyWarLevel": "trudna"
+    },
+    "kosztJednostekPace": "wysoki",
+    "villageRewardsEnabled": true
+  },
+  "army": 40,
+  "maxTurns": 40,
+  "steps": [
+    {
+      "at": "2026-12-03T11:58:16.221Z",
+      "step": "city founded; starvation setup (granary 0, army +40)"
+    },
+    {
+      "at": "2026-12-03T11:58:17.618Z",
+      "step": "advance",
+      "iter": 0,
+      "result": "ok",
+      "turn": 2,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:18.671Z",
+      "step": "advance",
+      "iter": 1,
+      "result": "ok",
+      "turn": 3,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:19.813Z",
+      "step": "advance",
+      "iter": 2,
+      "result": "ok",
+      "turn": 4,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:20.900Z",
+      "step": "advance",
+      "iter": 3,
+      "result": "ok",
+      "turn": 5,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:22.005Z",
+      "step": "advance",
+      "iter": 4,
+      "result": "ok",
+      "turn": 6,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:22.723Z",
+      "step": "advance",
+      "iter": 5,
+      "result": "ok",
+      "turn": 7,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:23.967Z",
+      "step": "advance",
+      "iter": 6,
+      "result": "ok",
+      "turn": 8,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:25.345Z",
+      "step": "advance",
+      "iter": 7,
+      "result": "ok",
+      "turn": 9,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:26.768Z",
+      "step": "advance",
+      "iter": 8,
+      "result": "ok",
+      "turn": 10,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:28.204Z",
+      "step": "advance",
+      "iter": 9,
+      "result": "ok",
+      "turn": 11,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:29.959Z",
+      "step": "advance",
+      "iter": 10,
+      "result": "ok",
+      "turn": 12,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:31.905Z",
+      "step": "advance",
+      "iter": 11,
+      "result": "ok",
+      "turn": 13,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:34.988Z",
+      "step": "production gate resolved via city panel Buduj (real UI)"
+    },
+    {
+      "at": "2026-12-03T11:58:39.269Z",
+      "step": "AI diplomacy offer rejected via Diplomacy Audience (real UI)"
+    },
+    {
+      "at": "2026-12-03T11:58:39.909Z",
+      "step": "advance",
+      "iter": 12,
+      "result": "ok",
+      "turn": 13,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:41.659Z",
+      "step": "advance",
+      "iter": 13,
+      "result": "ok",
+      "turn": 14,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:43.545Z",
+      "step": "advance",
+      "iter": 14,
+      "result": "ok",
+      "turn": 15,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:46.037Z",
+      "step": "advance",
+      "iter": 15,
+      "result": "ok",
+      "turn": 16,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:50.269Z",
+      "step": "AI diplomacy offer rejected via Diplomacy Audience (real UI)"
+    },
+    {
+      "at": "2026-12-03T11:58:50.908Z",
+      "step": "gate blocked; diagnostics",
+      "gateInfo": {
+        "gate": {
+          "blokada": true,
+          "komunikat": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 625. Pomogą: podatek złota: +8 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystarczy — zmniejsz wydatki (rozwiąż jednostki).",
+          "dzwignie": [
+            {
+              "id": "podatek-skarbiec",
+              "stock": "skarbiec",
+              "zysk": 8,
+              "opis": "podatek złota: +8 złota/turę"
+            },
+            {
+              "id": "rozwiaz-skarbiec",
+              "stock": "skarbiec",
+              "zysk": 656,
+              "opis": "rozwiązanie jednostek (złoto): +656 złota/turę"
+            }
+          ],
+          "zasob": "skarbiec",
+          "prognoza": -625,
+          "propozycjaPodatku": null,
+          "automatPoprawil": true,
+          "niewystarczajace": true
+        },
+        "canEnd": false,
+        "turn": 16,
+        "forecast": {
+          "turn": 16,
+          "skarbiecObecny": 27,
+          "skarbiecPo": -625,
+          "spichlerzObecny": 15,
+          "spichlerzPo": -641
+        },
+        "treasury": 27,
+        "granary": 15,
+        "podatekPunkty": 60,
+        "podatekZysk": 8,
+        "racjeZysk": 0,
+        "autoSpichlerzDelta": 18,
+        "taxSteps": [
+          {
+            "pkt": 10,
+            "delta": 1
+          },
+          {
+            "pkt": 20,
+            "delta": 3
+          },
+          {
+            "pkt": 30,
+            "delta": 4
+          },
+          {
+            "pkt": 40,
+            "delta": 5
+          },
+          {
+            "pkt": 50,
+            "delta": 7
+          },
+          {
+            "pkt": 60,
+            "delta": 8
+          }
+        ]
+      },
+      "blockingCards": [],
+      "nnsBlocked": true
+    },
+    {
+      "at": "2026-12-03T11:58:50.908Z",
+      "step": "gold-only grant (same as runner #241)"
+    },
+    {
+      "at": "2026-12-03T11:58:53.289Z",
+      "step": "advance",
+      "iter": 16,
+      "result": "ok",
+      "turn": 17,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:56.039Z",
+      "step": "advance",
+      "iter": 17,
+      "result": "ok",
+      "turn": 18,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:59.222Z",
+      "step": "advance",
+      "iter": 18,
+      "result": "ok",
+      "turn": 19,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:58:59.238Z",
+      "step": "gate blocked; diagnostics",
+      "gateInfo": {
+        "gate": {
+          "blokada": true,
+          "komunikat": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 581. Pomogą: podatek złota: +8 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystarczy — zmniejsz wydatki (rozwiąż jednostki).",
+          "dzwignie": [
+            {
+              "id": "podatek-skarbiec",
+              "stock": "skarbiec",
+              "zysk": 8,
+              "opis": "podatek złota: +8 złota/turę"
+            },
+            {
+              "id": "rozwiaz-skarbiec",
+              "stock": "skarbiec",
+              "zysk": 656,
+              "opis": "rozwiązanie jednostek (złoto): +656 złota/turę"
+            }
+          ],
+          "zasob": "skarbiec",
+          "prognoza": -581,
+          "propozycjaPodatku": null,
+          "automatPoprawil": false,
+          "niewystarczajace": true
+        },
+        "canEnd": false,
+        "turn": 19,
+        "forecast": {
+          "turn": 19,
+          "skarbiecObecny": 71,
+          "skarbiecPo": -581,
+          "spichlerzObecny": 0,
+          "spichlerzPo": -638
+        },
+        "treasury": 71,
+        "granary": 0,
+        "podatekPunkty": 60,
+        "podatekZysk": 8,
+        "racjeZysk": 0,
+        "autoSpichlerzDelta": null,
+        "taxSteps": [
+          {
+            "pkt": 10,
+            "delta": 1
+          },
+          {
+            "pkt": 20,
+            "delta": 3
+          },
+          {
+            "pkt": 30,
+            "delta": 4
+          },
+          {
+            "pkt": 40,
+            "delta": 5
+          },
+          {
+            "pkt": 50,
+            "delta": 7
+          },
+          {
+            "pkt": 60,
+            "delta": 8
+          }
+        ]
+      },
+      "blockingCards": [],
+      "nnsBlocked": true
+    },
+    {
+      "at": "2026-12-03T11:58:59.239Z",
+      "step": "gold-only grant (same as runner #241)"
+    },
+    {
+      "at": "2026-12-03T11:59:02.355Z",
+      "step": "advance",
+      "iter": 19,
+      "result": "ok",
+      "turn": 20,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:59:06.066Z",
+      "step": "advance",
+      "iter": 20,
+      "result": "ok",
+      "turn": 21,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:59:10.022Z",
+      "step": "advance",
+      "iter": 21,
+      "result": "ok",
+      "turn": 22,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:59:10.035Z",
+      "step": "gate blocked; diagnostics",
+      "gateInfo": {
+        "gate": {
+          "blokada": true,
+          "komunikat": "Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 539. Pomogą: podatek złota: +7 złota/turę; rozwiązanie jednostek (złoto): +656 złota/turę. Nawet maksymalny podatek nie wystarczy — zmniejsz wydatki (rozwiąż jednostki).",
+          "dzwignie": [
+            {
+              "id": "podatek-skarbiec",
+              "stock": "skarbiec",
+              "zysk": 7,
+              "opis": "podatek złota: +7 złota/turę"
+            },
+            {
+              "id": "rozwiaz-skarbiec",
+              "stock": "skarbiec",
+              "zysk": 656,
+              "opis": "rozwiązanie jednostek (złoto): +656 złota/turę"
+            }
+          ],
+          "zasob": "skarbiec",
+          "prognoza": -539,
+          "propozycjaPodatku": null,
+          "automatPoprawil": false,
+          "niewystarczajace": true
+        },
+        "canEnd": false,
+        "turn": 22,
+        "forecast": {
+          "turn": 22,
+          "skarbiecObecny": 114,
+          "skarbiecPo": -539,
+          "spichlerzObecny": 0,
+          "spichlerzPo": -640
+        },
+        "treasury": 114,
+        "granary": 0,
+        "podatekPunkty": 60,
+        "podatekZysk": 7,
+        "racjeZysk": 0,
+        "autoSpichlerzDelta": null,
+        "taxSteps": [
+          {
+            "pkt": 10,
+            "delta": 1
+          },
+          {
+            "pkt": 20,
+            "delta": 3
+          },
+          {
+            "pkt": 30,
+            "delta": 4
+          },
+          {
+            "pkt": 40,
+            "delta": 5
+          },
+          {
+            "pkt": 50,
+            "delta": 6
+          },
+          {
+            "pkt": 60,
+            "delta": 7
+          }
+        ]
+      },
+      "blockingCards": [],
+      "nnsBlocked": true
+    },
+    {
+      "at": "2026-12-03T11:59:10.036Z",
+      "step": "gold-only grant (same as runner #241)"
+    },
+    {
+      "at": "2026-12-03T11:59:14.187Z",
+      "step": "advance",
+      "iter": 22,
+      "result": "ok",
+      "turn": 23,
+      "battleState": {
+        "preBattleOpen": true,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:59:14.193Z",
+      "step": "battle window reached",
+      "found": {
+        "preBattleOpen": true,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-03T11:59:21.729Z",
+      "step": "pre-battle resolved via AUTO (real click)"
+    }
+  ],
+  "measures": [
+    {
+      "label": "battle-open",
+      "w": 1280,
+      "h": 720,
+      "probe": {
+        "battleState": {
+          "preBattleOpen": true,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "menuBtnFound": true,
+        "viewport": [
+          1280,
+          720
+        ],
+        "menuRect": [
+          1158,
+          80,
+          102,
+          42
+        ],
+        "menuCenter": [
+          1209,
+          101
+        ],
+        "elAtMenuCenter": {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "",
+          "text": "MENU"
+        },
+        "menuReachable": true,
+        "fixedFullscreenLayers": [
+          {
+            "id": "",
+            "cls": "",
+            "z": "auto",
+            "pe": "auto"
+          },
+          {
+            "id": "",
+            "cls": "civ-hud",
+            "z": "310",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "civ-emp-backdrop",
+            "z": "449",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "pb-map-scrim",
+            "z": "9899",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "pb-overlay",
+            "z": "9900",
+            "pe": "none"
+          }
+        ]
+      },
+      "click": {
+        "menuOpenedByRealClick": true,
+        "saveHit": {
+          "rect": [
+            485,
+            499,
+            310,
+            42
+          ],
+          "center": [
+            640,
+            520
+          ],
+          "reachable": false,
+          "elTag": "DIV",
+          "elCls": "pb-bd"
+        }
+      }
+    },
+    {
+      "label": "battle-open",
+      "w": 1366,
+      "h": 768,
+      "probe": {
+        "battleState": {
+          "preBattleOpen": true,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "menuBtnFound": true,
+        "viewport": [
+          1366,
+          768
+        ],
+        "menuRect": [
+          1244,
+          80,
+          102,
+          42
+        ],
+        "menuCenter": [
+          1295,
+          101
+        ],
+        "elAtMenuCenter": {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "",
+          "text": "MENU"
+        },
+        "menuReachable": true,
+        "fixedFullscreenLayers": [
+          {
+            "id": "",
+            "cls": "",
+            "z": "auto",
+            "pe": "auto"
+          },
+          {
+            "id": "",
+            "cls": "civ-hud",
+            "z": "310",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "civ-emp-backdrop",
+            "z": "449",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "pb-map-scrim",
+            "z": "9899",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "pb-overlay",
+            "z": "9900",
+            "pe": "none"
+          }
+        ]
+      },
+      "click": {
+        "menuOpenedByRealClick": true,
+        "saveHit": {
+          "rect": [
+            528,
+            523,
+            310,
+            42
+          ],
+          "center": [
+            683,
+            544
+          ],
+          "reachable": false,
+          "elTag": "SPAN",
+          "elCls": "pb-ter"
+        }
+      }
+    },
+    {
+      "label": "battle-open",
+      "w": 1920,
+      "h": 1080,
+      "probe": {
+        "battleState": {
+          "preBattleOpen": true,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "menuBtnFound": true,
+        "viewport": [
+          1920,
+          1080
+        ],
+        "menuRect": [
+          1798,
+          80,
+          102,
+          42
+        ],
+        "menuCenter": [
+          1849,
+          101
+        ],
+        "elAtMenuCenter": {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "",
+          "text": "MENU"
+        },
+        "menuReachable": true,
+        "fixedFullscreenLayers": [
+          {
+            "id": "",
+            "cls": "",
+            "z": "auto",
+            "pe": "auto"
+          },
+          {
+            "id": "",
+            "cls": "civ-hud",
+            "z": "310",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "civ-emp-backdrop",
+            "z": "449",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "pb-map-scrim",
+            "z": "9899",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "pb-overlay",
+            "z": "9900",
+            "pe": "none"
+          }
+        ]
+      },
+      "click": {
+        "menuOpenedByRealClick": true,
+        "saveHit": {
+          "rect": [
+            805,
+            679,
+            310,
+            42
+          ],
+          "center": [
+            960,
+            700
+          ],
+          "reachable": true,
+          "elTag": "BUTTON",
+          "elCls": ""
+        },
+        "saveDialogOpenedByRealClick": true
+      }
+    },
+    {
+      "label": "control-after-battle",
+      "w": 1280,
+      "h": 720,
+      "probe": {
+        "battleState": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "menuBtnFound": true,
+        "viewport": [
+          1280,
+          720
+        ],
+        "menuRect": [
+          1158,
+          80,
+          102,
+          42
+        ],
+        "menuCenter": [
+          1209,
+          101
+        ],
+        "elAtMenuCenter": {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "",
+          "text": "MENU"
+        },
+        "menuReachable": true,
+        "fixedFullscreenLayers": [
+          {
+            "id": "",
+            "cls": "",
+            "z": "auto",
+            "pe": "auto"
+          },
+          {
+            "id": "",
+            "cls": "civ-hud",
+            "z": "310",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "civ-emp-backdrop",
+            "z": "449",
+            "pe": "none"
+          }
+        ]
+      },
+      "click": {
+        "menuOpenedByRealClick": true,
+        "saveHit": {
+          "rect": [
+            485,
+            499,
+            310,
+            42
+          ],
+          "center": [
+            640,
+            520
+          ],
+          "reachable": true,
+          "elTag": "BUTTON",
+          "elCls": ""
+        },
+        "saveDialogOpenedByRealClick": true
+      }
+    },
+    {
+      "label": "control-after-battle",
+      "w": 1366,
+      "h": 768,
+      "probe": {
+        "battleState": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "menuBtnFound": true,
+        "viewport": [
+          1366,
+          768
+        ],
+        "menuRect": [
+          1244,
+          80,
+          102,
+          42
+        ],
+        "menuCenter": [
+          1295,
+          101
+        ],
+        "elAtMenuCenter": {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "",
+          "text": "MENU"
+        },
+        "menuReachable": true,
+        "fixedFullscreenLayers": [
+          {
+            "id": "",
+            "cls": "",
+            "z": "auto",
+            "pe": "auto"
+          },
+          {
+            "id": "",
+            "cls": "civ-hud",
+            "z": "310",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "civ-emp-backdrop",
+            "z": "449",
+            "pe": "none"
+          }
+        ]
+      },
+      "click": {
+        "menuOpenedByRealClick": true,
+        "saveHit": {
+          "rect": [
+            528,
+            523,
+            310,
+            42
+          ],
+          "center": [
+            683,
+            544
+          ],
+          "reachable": true,
+          "elTag": "BUTTON",
+          "elCls": ""
+        },
+        "saveDialogOpenedByRealClick": true
+      }
+    },
+    {
+      "label": "control-after-battle",
+      "w": 1920,
+      "h": 1080,
+      "probe": {
+        "battleState": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "menuBtnFound": true,
+        "viewport": [
+          1920,
+          1080
+        ],
+        "menuRect": [
+          1798,
+          80,
+          102,
+          42
+        ],
+        "menuCenter": [
+          1849,
+          101
+        ],
+        "elAtMenuCenter": {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "",
+          "text": "MENU"
+        },
+        "menuReachable": true,
+        "fixedFullscreenLayers": [
+          {
+            "id": "",
+            "cls": "",
+            "z": "auto",
+            "pe": "auto"
+          },
+          {
+            "id": "",
+            "cls": "civ-hud",
+            "z": "310",
+            "pe": "none"
+          },
+          {
+            "id": "",
+            "cls": "civ-emp-backdrop",
+            "z": "449",
+            "pe": "none"
+          }
+        ]
+      },
+      "click": {
+        "menuOpenedByRealClick": true,
+        "saveHit": {
+          "rect": [
+            805,
+            679,
+            310,
+            42
+          ],
+          "center": [
+            960,
+            700
+          ],
+          "reachable": true,
+          "elTag": "BUTTON",
+          "elCls": ""
+        },
+        "saveDialogOpenedByRealClick": true
+      }
+    }
+  ],
+  "pageErrors": [],
+  "unexpected404": [],
+  "outcome": "RED_SAVE_NOT_REACHABLE",
+  "assertFailures": [
+    "battle-open 1280x720",
+    "battle-open 1366x768"
+  ]
+}

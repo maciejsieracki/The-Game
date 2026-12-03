@@ -56,6 +56,10 @@ function ensureStyles(): void {
   const css = `
 .civ-pause{position:fixed;inset:0;z-index:480;display:flex;align-items:center;justify-content:center;
   background:rgba(8,10,18,0.72);font-family:var(--civ-font-ui, 'Segoe UI',Tahoma,sans-serif);color:#e8ebf0;}
+/* Okno przedbitewne (.pb-overlay, z-index 9900) przykrywa menu pauzy przy mniejszych oknach (1280x720, 1366x768),
+   wiec przycisk Zapisz w menu jest niedostepny. Gdy okno przedbitewne jest w DOM, menu pauzy ma byc nad nim.
+   Okno bitwy (z-index 9999) pozostaje nad menu, bo przycisk Menu i tak nie jest tam dostepny. */
+body:has(.pb-overlay) .civ-pause{z-index:9950;}
 .civ-pause-box{min-width:280px;max-width:360px;width:min(92vw,360px);
   background:linear-gradient(165deg,rgba(22,26,36,0.98),rgba(12,14,22,0.98));
   border:1px solid rgba(224,178,74,0.45);border-radius:12px;padding:22px 24px 18px;
