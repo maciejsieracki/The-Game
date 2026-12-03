@@ -308,3 +308,7 @@ Main 0cdf93d0 i FALA 950 potwierdzone zdalnie. Po restarcie Cloud utracono katal
 Na zintegrowanym buildzie potwierdzono realne tury T1→T2→T3, zapis ON w T2 i przed wczytaniem stan OFF w T3. Ślad urwał się po aktywowaniu pozycji Wczytaj, przed wyborem slotu; brak JSON potwierdzającego przywrócenie. Odczyt zdalny a9c2f724. Operator odzyskania fde42512 nie znalazł trwałego wpisu IndexedDB w dostępnych artefaktach pozostawionego profilu; brak dowodu odczytu. Status przerwany po ostatniej dozwolonej próbie, brak publikacji. Do wznowienia pełnego testu potrzebna zgoda na nowy cykl lub kwalifikowany odzysk tej samej sesji.
 
 SAVESTATEFIX: 0efe3dc0 zachowuje nierozstrzygnięte próby zakończone przed AI phase oraz poprawiony adapter HTTP. Niezależny Evaluator prowadzi kontrolę bez Chromium. Main d6752ee5, ROBOCZA FALA 950, statusy pozostałych tematów bez zmian.
+
+## SAVESTATEFIX — przypięta próba HTTP
+
+Ocena adaptera 24a8d93e i próba Chromium 3dc40ff3 odczytane zdalnie. Test dotarł do gry, lecz przed fazą AI nie spełnił warunku obecności jednostki gracza i miasta AI. Strażnik raportuje je łącznie, więc nie rozstrzyga, którego zabrakło. Brak pary control/roundtrip. Wynik UNQUALIFIED_ATTEMPT, bez wniosku o produkcie i bez wdrożenia. Następny cykl musi osobno odczekać i udokumentować gotowość obu warunków przed konfiguracją pozycji. Nie powtarzać tej samej próby, zachować licznik i dowody. Chromium próbny zamknięty, oryginalny osierocony profil zapasów pozostawiono bez zmian. Main d6752ee5, ROBOCZA FALA 950.
