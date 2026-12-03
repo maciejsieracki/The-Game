@@ -1,0 +1,27 @@
+seed 4242 target 7
+  after1 turn 4 4 units 65 67 cities 43 43 skarb 16 7 identyczne False
+  k2 turn 5 5 units 65 65 cities 43 43 skarb 22 22 identyczne False
+  k3 turn 6 6 units 77 65 cities 43 43 skarb 14 14 identyczne False
+  k4 turn 7 7 units 88 83 cities 43 43 skarb 22 22 identyczne False
+  k5 turn 8 8 units 88 85 cities 43 43 skarb 1 1 identyczne False
+  k6 turn 9 9 units 106 99 cities 44 43 skarb 5 1 identyczne False
+  k7 turn 10 10 units 110 114 cities 49 46 skarb 15 11 identyczne False
+  k8 turn 11 11 units 115 116 cities 59 56 skarb 5 9 identyczne False
+seed 1 target 25
+  after1 turn 4 4 units 68 70 cities 42 42 skarb 19 10 identyczne False
+  k2 turn 5 5 units 68 68 cities 42 42 skarb 26 26 identyczne False
+  k3 turn 6 6 units 80 77 cities 42 42 skarb 3 3 identyczne False
+  k4 turn 7 7 units 90 92 cities 42 42 skarb 12 12 identyczne False
+  k5 turn 8 8 units 93 95 cities 42 42 skarb 3 3 identyczne False
+  k6 turn 9 9 units 105 106 cities 43 43 skarb 13 13 identyczne False
+  k7 turn 10 10 units 109 113 cities 49 49 skarb 0 0 identyczne False
+  k8 turn 11 11 units 113 117 cities 57 57 skarb 6 6 identyczne False
+seed 2 target 1
+  after1 turn 4 4 units 65 67 cities 43 43 skarb 9.4 0.4 identyczne False
+  k2 turn 5 5 units 67 66 cities 43 43 skarb 10.8 10.8 identyczne False
+  k3 turn 6 6 units 78 68 cities 43 43 skarb 46.2 46.2 identyczne False
+  k4 turn 7 7 units 89 84 cities 43 43 skarb 81.6 81.6 identyczne False
+  k5 turn 8 8 units 98 96 cities 43 43 skarb 105 85 identyczne False
+  k6 turn 9 9 units 108 105 cities 44 43 skarb 111.6 92.6 identyczne False
+  k7 turn 10 10 units 109 110 cities 52 50 skarb 154.2 78.2 identyczne False
+  k8 turn 11 11 units 114 114 cities 61 60 skarb 190.8 138.8 identyczne False

@@ -1,0 +1,39 @@
+=== seed 4242 target 7 placed 18 Wojownik
+control atWindow turn 4 awaiting True units 67 | after phase turn 4 units 65 awaiting False
+ save: clickedSaveBtn True toast ['Zapisano · tura 4'] roundTrip {'saved': True}
+ before {'turn': 4, 'awaiting': True, 'endTurnInProgress': False, 'units': 67}
+ after  {'turn': 4, 'awaiting': False, 'endTurnInProgress': False, 'units': 67, 'preBattleOpen': False}
+ CONTROL okno->koniec fazy AI (wlasciciel:przesuniete/nowe/znikle): {0: (0, 0, 2), 7: (3, 0, 0)}
+ SAVE    okno->po wczytaniu                                      : {}
+ skarb delta control {'7': 9}
+ skarb delta save    {}
+ miasta (43, 43) (43, 43)
+ jednostki-atakujace po wczytaniu: 18 / 18 | control po fazie: 18
+ okna save [3, 4] control [3]
+ pageerror save []
+=== seed 1 target 25 placed 18 Wojownik
+control atWindow turn 4 awaiting True units 70 | after phase turn 4 units 68 awaiting False
+ save: clickedSaveBtn True toast ['Zapisano · tura 4'] roundTrip {'saved': True}
+ before {'turn': 4, 'awaiting': True, 'endTurnInProgress': False, 'units': 70}
+ after  {'turn': 4, 'awaiting': False, 'endTurnInProgress': False, 'units': 70, 'preBattleOpen': False}
+ CONTROL okno->koniec fazy AI (wlasciciel:przesuniete/nowe/znikle): {0: (0, 0, 2), 25: (3, 0, 0)}
+ SAVE    okno->po wczytaniu                                      : {}
+ skarb delta control {'25': 9}
+ skarb delta save    {}
+ miasta (42, 42) (42, 42)
+ jednostki-atakujace po wczytaniu: 18 / 18 | control po fazie: 18
+ okna save [3, 4] control [3]
+ pageerror save []
+=== seed 2 target 1 placed 18 Wojownik
+control atWindow turn 4 awaiting True units 67 | after phase turn 4 units 65 awaiting False
+ save: clickedSaveBtn True toast ['Zapisano · tura 4'] roundTrip {'saved': True}
+ before {'turn': 4, 'awaiting': True, 'endTurnInProgress': False, 'units': 67}
+ after  {'turn': 4, 'awaiting': False, 'endTurnInProgress': False, 'units': 67, 'preBattleOpen': False}
+ CONTROL okno->koniec fazy AI (wlasciciel:przesuniete/nowe/znikle): {0: (0, 0, 2), 1: (3, 0, 0)}
+ SAVE    okno->po wczytaniu                                      : {}
+ skarb delta control {'1': 9.0}
+ skarb delta save    {}
+ miasta (43, 43) (43, 43)
+ jednostki-atakujace po wczytaniu: 18 / 18 | control po fazie: 18
+ okna save [3, 4] control [3]
+ pageerror save []
