@@ -1,0 +1,1250 @@
+{
+  "base": "108246343613a9e4519b89226d21f4dd3304b286",
+  "era": 3,
+  "praca": 100,
+  "variants": {
+    "a1-stos-30-przed-zakupem": {
+      "steps": [
+        {
+          "label": "zakup #2 przy stosie 30",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-2-przy-stosie-30-1.png"
+        },
+        {
+          "label": "a1 tura+1",
+          "turn": 2,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 34,
+          "unitsOnCapitalHex": 32,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a1 tura+2",
+          "turn": 3,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 35,
+          "unitsOnCapitalHex": 32,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "a1 tura+3",
+          "turn": 4,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 36,
+          "unitsOnCapitalHex": 32,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a1 tura+4",
+          "turn": 5,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 36,
+          "unitsOnCapitalHex": 32,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "mergePanelClosed": true
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "a1 tura+5",
+          "turn": 6,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 36,
+          "unitsOnCapitalHex": 32,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a1 tura+6",
+          "turn": 7,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 36,
+          "unitsOnCapitalHex": 32,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 34,
+        "unitsOnCapitalHex": 31,
+        "logs": []
+      }
+    },
+    "a3-stos-500-przed-zakupem": {
+      "steps": [
+        {
+          "label": "zakup #2 przy pełnym stosie 500",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 0
+          },
+          "accepted": false,
+          "toast": "Armia nie może mieć więcej niż 500 jednostek (limit bitwy).",
+          "shot": "shots/zakup-zakup-2-przy-pe-nym-stosie-500-0.png"
+        },
+        {
+          "label": "a3 tura+1",
+          "turn": 2,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 503,
+          "unitsOnCapitalHex": 500,
+          "logs": [
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a3 tura+2",
+          "turn": 3,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 503,
+          "unitsOnCapitalHex": 500,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "a3 tura+3",
+          "turn": 4,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 504,
+          "unitsOnCapitalHex": 500,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a3 tura+4",
+          "turn": 5,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 504,
+          "unitsOnCapitalHex": 500,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      },
+      "stackAdded": 499,
+      "stackOnCapitalBeforeBuy": 500,
+      "finalShot": "shots/a3-po-turach.png"
+    },
+    "a4-stos-500-po-zakupie": {
+      "steps": [
+        {
+          "label": "zakup #2 przed stosem 500",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-2-przed-stosem-500-1.png"
+        },
+        {
+          "label": "a4 tura+1",
+          "turn": 2,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 503,
+          "unitsOnCapitalHex": 500,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a4 tura+2",
+          "turn": 3,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 503,
+          "unitsOnCapitalHex": 500,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "a4 tura+3",
+          "turn": 4,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 504,
+          "unitsOnCapitalHex": 500,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a4 tura+4",
+          "turn": 5,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 504,
+          "unitsOnCapitalHex": 500,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      },
+      "stackAdded": 499,
+      "stackOnCapitalBeforeTurns": 500,
+      "finalShot": "shots/a4-po-turach.png"
+    },
+    "a2-pelny-stos-po-zakupie": {
+      "steps": [
+        {
+          "label": "zakup #2 przed stosem",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-2-przed-stosem-1.png"
+        },
+        {
+          "label": "a2 tura+1",
+          "turn": 2,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 35,
+          "unitsOnCapitalHex": 32,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)",
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "a2 tura+2",
+          "turn": 3,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 35,
+          "unitsOnCapitalHex": 32,
+          "logs": [
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "a2 tura+3",
+          "turn": 4,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 36,
+          "unitsOnCapitalHex": 32,
+          "logs": [],
+          "advanced": false,
+          "clearedBattles": 0,
+          "clearedStates": [],
+          "blockedState": {
+            "preBattleOpen": false,
+            "pendingAuto": false,
+            "sceneOpen": false,
+            "summaryOpen": false,
+            "resolving": false
+          },
+          "blockedToast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość)."
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      },
+      "stackAdded": 30
+    },
+    "b2-oblezenie-przed-zakupem": {
+      "steps": [
+        {
+          "label": "zakup w oblężonej stolicy",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 0
+          },
+          "accepted": false,
+          "toast": "Miasto jest oblężone — rekrutacja zablokowana",
+          "shot": "shots/zakup-zakup-w-obl-onej-stolicy-0.png"
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      }
+    },
+    "d1-zapis-wczytanie-w-kolejce": {
+      "steps": [
+        {
+          "label": "zakup #2 przed zapisem",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-2-przed-zapisem-1.png"
+        },
+        {
+          "label": "d1-przed-wczytaniem tura+1",
+          "turn": 2,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 4,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "po wczytaniu",
+          "turn": 1,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 4,
+          "unitsOnCapitalHex": 1,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)"
+          ]
+        },
+        {
+          "label": "d1-po-wczytaniu tura+1",
+          "turn": 2,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 4,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "mergePanelClosed": true
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "d1-po-wczytaniu tura+2",
+          "turn": 3,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 5,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "d1-po-wczytaniu tura+3",
+          "turn": 4,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 2,
+          "logs": [],
+          "advanced": false,
+          "clearedBattles": 0,
+          "clearedStates": [],
+          "blockedState": {
+            "preBattleOpen": false,
+            "pendingAuto": false,
+            "sceneOpen": false,
+            "summaryOpen": false,
+            "resolving": false
+          },
+          "blockedToast": "Konnica — osobno, wróciła na (48,31), ruch zwrócony"
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      },
+      "saved": true
+    },
+    "e1-dwa-naraz-1-zywy": {
+      "steps": [
+        {
+          "label": "zakup #2 (żywi 1, kolejka 0)",
+          "summary": "Wódz: 1 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 1
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-2-ywi-1-kolejka-0--1.png"
+        },
+        {
+          "label": "zakup #3 (żywi 1, kolejka 1)",
+          "summary": "Wódz: 1 / 3 · w kolejce 1",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 1,
+            "alive": 1
+          },
+          "after": {
+            "queued": 2
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-3-ywi-1-kolejka-1--2.png"
+        },
+        {
+          "label": "zakup #4 (żywi 1, kolejka 2) — oczekiwany odmowa",
+          "summary": "Wódz: 1 / 3 · w kolejce 2",
+          "btnFound": true,
+          "btnDisabled": true,
+          "before": {
+            "queued": 2,
+            "alive": 1
+          },
+          "after": {
+            "queued": 2
+          },
+          "accepted": false,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-4-ywi-1-kolejka-2-oczekiwany-odmow-2.png"
+        },
+        {
+          "label": "e1 tura+1",
+          "turn": 2,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "u0"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 4,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "e1 tura+2",
+          "turn": 3,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 7,
+          "unitsOnCapitalHex": 3,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Testpolis: Konnica gotowa @ (48,31)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "e1 tura+3",
+          "turn": 4,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 7,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 4,
+          "clearedStates": [
+            {
+              "mergePanelClosed": true
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "e1 tura+4",
+          "turn": 5,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 7,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "e1 tura+5",
+          "turn": 6,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 7,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "e1 tura+6",
+          "turn": 7,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna",
+            "u0"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 7,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      }
+    },
+    "g1-2-zywych-1-zamowiony": {
+      "steps": [
+        {
+          "label": "zakup #3 (żywi 2, kolejka 0)",
+          "summary": "Wódz: 2 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 2
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-3-ywi-2-kolejka-0--1.png"
+        },
+        {
+          "label": "zakup #4 (żywi 2, kolejka 1) — oczekiwana odmowa",
+          "summary": "Wódz: 2 / 3 · w kolejce 1",
+          "btnFound": true,
+          "btnDisabled": true,
+          "before": {
+            "queued": 1,
+            "alive": 2
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": false,
+          "toast": "PLAYTEST MAPA: 3× Hastati · Ateny: Łucznik · szturm = preBattle · Ctrl+F5 = restart · ?density=low|medium|high (E2 gęstość).",
+          "shot": "shots/zakup-zakup-4-ywi-2-kolejka-1-oczekiwana-odmow-1.png"
+        },
+        {
+          "label": "g1 tura+1",
+          "turn": 2,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0",
+            "u1"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 4,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "g1 tura+2",
+          "turn": 3,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0",
+            "u1"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 5,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "preBattleOpen": true,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": true,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "g1 tura+3",
+          "turn": 4,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0",
+            "u1"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 2,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 2,
+          "clearedStates": [
+            {
+              "mergePanelClosed": true
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "g1 tura+4",
+          "turn": 5,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0",
+            "u1"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 2,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "g1 tura+5",
+          "turn": 6,
+          "aliveGenerals": 3,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "u0",
+            "u1"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 2,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 2,
+        "generalIds": [
+          "u0",
+          "u1"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      }
+    },
+    "f1-zabity-1-zamowiony-kolejny": {
+      "steps": [
+        {
+          "label": "zakup po zabiciu (żywi 0, kolejka 0)",
+          "summary": "Wódz: 0 / 3 · w kolejce 0",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 0,
+            "alive": 0
+          },
+          "after": {
+            "queued": 1
+          },
+          "accepted": true,
+          "toast": "Generał rekrutujący zginął — wybierz nowego w panelu Rekrutacja.",
+          "shot": "shots/zakup-zakup-po-zabiciu-ywi-0-kolejka-0--1.png"
+        },
+        {
+          "label": "zakup #2 po zabiciu (żywi 0, kolejka 1)",
+          "summary": "Wódz: 0 / 3 · w kolejce 1",
+          "btnFound": true,
+          "btnDisabled": false,
+          "before": {
+            "queued": 1,
+            "alive": 0
+          },
+          "after": {
+            "queued": 2
+          },
+          "accepted": true,
+          "toast": "Generał rekrutujący zginął — wybierz nowego w panelu Rekrutacja.",
+          "shot": "shots/zakup-zakup-2-po-zabiciu-ywi-0-kolejka-1--2.png"
+        },
+        {
+          "label": "f1 tura+1",
+          "turn": 2,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "rec_2_city0_1amsu1k"
+          ],
+          "queuedInCapital": 1,
+          "totalUnits": 3,
+          "unitsOnCapitalHex": 2,
+          "logs": [
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Rekrutacja] Testpolis: Konnica oplacone 176 — kolejka x1 (−4000 MP)",
+            "[Produkcja] Tura 2 Testpolis: budynek stolarnia",
+            "[Rekrutacja] Tura 2 Testpolis: Konnica gotowa @ (48,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "f1 tura+2",
+          "turn": 3,
+          "aliveGenerals": 1,
+          "generalIds": [
+            "rec_2_city0_1amsu1k"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 4,
+          "unitsOnCapitalHex": 3,
+          "logs": [
+            "[Rekrutacja] Ateny: Zwiadowca oplacone 4 — kolejka x1 (−0 MP)",
+            "[Rekrutacja] Tura 3 Testpolis: Konnica gotowa @ (48,31)",
+            "[Rekrutacja] Tura 3 Ateny: Zwiadowca gotowa @ (51,31)"
+          ],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "f1 tura+3",
+          "turn": 4,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 4,
+          "clearedStates": [
+            {
+              "mergePanelClosed": true
+            },
+            {
+              "preBattleOpen": false,
+              "pendingAuto": false,
+              "sceneOpen": false,
+              "summaryOpen": false,
+              "resolving": false
+            }
+          ]
+        },
+        {
+          "label": "f1 tura+4",
+          "turn": 5,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "f1 tura+5",
+          "turn": 6,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        },
+        {
+          "label": "f1 tura+6",
+          "turn": 7,
+          "aliveGenerals": 2,
+          "generalIds": [
+            "rec_2_city0_1amsu1k",
+            "rec_3_city0_qyklna"
+          ],
+          "queuedInCapital": 0,
+          "totalUnits": 6,
+          "unitsOnCapitalHex": 3,
+          "logs": [],
+          "advanced": true,
+          "clearedBattles": 0,
+          "clearedStates": []
+        }
+      ],
+      "errs": [],
+      "turnStart": 1,
+      "startSnap": {
+        "label": "start",
+        "turn": 1,
+        "aliveGenerals": 1,
+        "generalIds": [
+          "u0"
+        ],
+        "queuedInCapital": 0,
+        "totalUnits": 4,
+        "unitsOnCapitalHex": 1,
+        "logs": []
+      },
+      "killedId": "u0",
+      "aliveAfterKill": 0
+    }
+  },
+  "notMeasured": {
+    "c1-generał-zamówiony-w-innym-mieście": "NIE_ZMIERZONO (kod): attemptGeneralPurchase (gra/src/game/generals.ts l. 87-93) przyjmuje tylko request.cityId === request.capitalCityId; zakup generała poza stolicą nie istnieje w grze.",
+    "b1-oblezenie-po-zakupie": "NIE_ZMIERZONO: hak setCityBesieged zdejmowany przez gre po turze (bez realnego oblegajacego); wariant usuniety z harnessu w rundzie 2.",
+    "poziomy-trudnosci-i-kosztow": "NIE_ZMIERZONO: poziom trudności i koszty jednostek ustawiane w kreatorze nowej gry; playtest=mapa startuje na Normalnym, brak hooka w biegu."
+  },
+  "victorySuppressed": true
+}
