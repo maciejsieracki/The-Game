@@ -163,8 +163,9 @@ async function main() {
     assert('L1 Straty: „Utracone miasta” pokazuje liczbę 1 (nie „Wszystkie”)', !!lossM && lossM[1] === '1' && !overlayText.includes('Wszystkie'), overlayText.slice(0, 400));
     assert('L1 Straty: „Utracone jednostki” pokazuje liczbę 0 (brak bitwy)', !!lossU && lossU[1] === '0', overlayText.slice(0, 400));
     const btnTexts = await page.locator(`${OVERLAY_LOSE} button`).evaluateAll((ns) => ns.map((n) => (n.textContent || '').trim()));
-    assert('L1 dokładnie dwa przyciski: Wczytaj grę, Rozpocznij od nowa',
-      btnTexts.length === 2 && btnTexts[0] === 'Wczytaj grę' && btnTexts[1] === 'Rozpocznij od nowa',
+    // R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1: dodano „Wróć na mapę” między Wczytaj a Rozpocznij.
+    assert('L1 trzy przyciski: Wczytaj grę, Wróć na mapę, Rozpocznij od nowa',
+      btnTexts.length === 3 && btnTexts[0] === 'Wczytaj grę' && btnTexts[1] === 'Wróć na mapę' && btnTexts[2] === 'Rozpocznij od nowa',
       btnTexts);
     // Nazwa cywilizacji dla gracza (nie surowy klucz civType): pierwsza litera wielka, brak „—”.
     const civCard = await page.locator(`${OVERLAY_LOSE} .vsc-card-accent .vsc-card-val`).evaluate((n) => (n.textContent || '').trim());

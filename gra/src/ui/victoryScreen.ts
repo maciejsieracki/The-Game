@@ -370,6 +370,7 @@ function buildOverlay(
   data: VictoryScreenData,
   onNewGame: () => void,
   onLoadGame?: () => void,
+  onReturnToMap?: () => void,
 ): HTMLDivElement {
   ensureStyles();
   const win = isVictoryRodzaj(data.rodzaj);
@@ -401,6 +402,11 @@ function buildOverlay(
     (!win && onLoadGame)
       ? '<button type="button" class="vsc-btn-secondary" id="vsc-load-game">Wczytaj grę</button>'
       : '',
+    // R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1: porażka nie blokuje mapy. Przycisk tylko chowa overlay;
+    // stan porażki (gameOver) i reguły przegranej zostają bez zmian.
+    (!win && onReturnToMap)
+      ? '<button type="button" class="vsc-btn-secondary" id="vsc-return-map">Wróć na mapę</button>'
+      : '',
     `<button type="button" class="vsc-btn-primary" id="vsc-new-game">${esc(primaryButtonLabel(data.rodzaj))}</button>`,
     '</div>',
     '</div>',
@@ -415,18 +421,24 @@ function buildOverlay(
   el.querySelector('#vsc-load-game')?.addEventListener('click', () => {
     onLoadGame?.();
   });
+  el.querySelector('#vsc-return-map')?.addEventListener('click', () => {
+    hideVictoryScreen();
+    onReturnToMap?.();
+  });
 
   return el;
 }
 
-/** Pełnoekranowy ekran końca gry. Dla przegranej `onLoadGame` dodaje przycisk „Wczytaj grę”. */
+/** Pełnoekranowy ekran końca gry. Dla przegranej `onLoadGame` dodaje przycisk „Wczytaj grę”,
+ *  a `onReturnToMap` przycisk „Wróć na mapę” (tylko zamyka overlay; nie cofa porażki). */
 export function showVictoryScreen(
   data: VictoryScreenData,
   onNewGame: () => void,
   onLoadGame?: () => void,
+  onReturnToMap?: () => void,
 ): void {
   hideVictoryScreen();
-  overlayEl = buildOverlay(data, onNewGame, onLoadGame);
+  overlayEl = buildOverlay(data, onNewGame, onLoadGame, onReturnToMap);
   document.body.appendChild(overlayEl);
 }
 

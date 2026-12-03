@@ -39308,6 +39308,9 @@ async function boot(): Promise<void> {
             onCancel: () => pokazEkranPorazki(screenData),
           });
         })();
+      }, () => {
+        // R-WEB-DEFEAT-SCREEN-RETURN-TO-MAP-Q1: overlay już schowany; gameOver zostaje true
+        // (reguła przegranej bez zmian), tury nie ruszają, mapa i menu są dostępne.
       });
     }
 
@@ -43988,7 +43991,11 @@ async function boot(): Promise<void> {
         return;
       }
       if (gameOver) {
-        showHintMessage('Gra zakonczona. Kliknij "Nowa gra" by zagrac ponownie.', 3000);
+        // R-WEB-DEFEAT-END-TURN-FEEDBACK-Q1: tekst wskazywał „Nowa gra” (brak takiego przycisku
+        // na ekranie porażki; w Menu jest „Rozpocznij nową grę”) i był bez polskich znaków.
+        // Tekst neutralny: gameOver jest ustawiane także po zwycięstwie (checkVictory), więc
+        // komunikat nie może mówić wyłącznie o porażce.
+        showHintMessage('Gra zakończona. Otwórz Menu, aby zapisać grę lub rozpocząć nową.', 3500);
         return;
       }
       if (endTurnInProgress) {
