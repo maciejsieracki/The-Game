@@ -11943,3 +11943,6 @@ Kandydat fe933e554 (halo tylko pola drzew, Q53=A) + obrona odzyskana z niezacomm
 ## 2026-12-03 — WDROŻENIA: FALA 957 i FALA 958 na ROBOCZĄ (zgoda właściciela: „Tak, wdrażaj FALĘ 957 i 958 na ROBOCZĄ”)
 - **FALA 957** (komunikat i stan przycisku przy pełnym stosie stolicy, Q48=A): main 997c3d643d5af44d75e1057dfd94e9a150154774; ROBOCZA MD5 0733c8b99ee64f6f5dfdcd93ca7e68a6 (GitHub Raw zgodny); sidecary audio zgodne. Merge FC 8ba88dd97 na 63eb95cce (auto-merge main.ts); gates: tsc 0, logic 213/213, iron-commander-stack-wait ALL PASS, generals-limit-invariant ALL PASS.
 - **FALA 958** (prognoza i podgląd ekonomii miast-państw jak rzeczywisty wzrost, dokończenie Q52=A): main dc4149b7037d5f6e1d639f82aeb4b228c5def46c; ROBOCZA MD5 7dfc6f7bcdff19344a4cea09e70a433a (GitHub Raw zgodny); sidecary zgodne. Merge FC ea9546fa2 na 997c3d643; gates: tsc 0, logic 213/213, population-growth-citystate-neutral 25/0, v85 86/0, v85-bonus 71/0, civ-bonusy 56/0, pace-save-migration 10/0.
+
+## 2026-12-03 — start R-WEB-SAVE-BLOCK-AI-WINDOW-LIVE-VERIFY-Q1
+Weryfikacja na żywo wdrożonej FALI 955: Menu→Zapisz i Ctrl+S w oknie ataku AI, zapis poza oknem i w trybie domyślnym, zgodność 6 tur po wczytaniu. Ryzyko regresji zwykłego zapisu; poprawka tylko jeśli pomiar wykaże błąd.

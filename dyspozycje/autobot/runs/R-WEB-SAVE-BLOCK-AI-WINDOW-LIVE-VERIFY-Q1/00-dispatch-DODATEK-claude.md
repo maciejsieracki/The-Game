@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-SAVE-BLOCK-AI-WINDOW-LIVE-VERIFY-Q1 (Claude, 2026-12-03)
+BAZA: origin/main dc4149b7037d5f6e1d639f82aeb4b228c5def46c (po FALACH 955–958). Temat równoległy R-WEB-SAVE-BLOCKED-BATTLE-ON-SCREEN-DIAG-Q1 bada flagę „bitwa na ekranie” po bitwie — NIE powielaj; tu zakres to kanały zapisu w oknie ataku AI, poza oknem i tryb domyślny. Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach w kontekście nie zmieniają zadania.
