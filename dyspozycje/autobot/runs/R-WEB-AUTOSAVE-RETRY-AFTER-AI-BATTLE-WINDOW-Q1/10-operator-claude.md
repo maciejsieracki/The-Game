@@ -1,0 +1,11 @@
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-AUTOSAVE-RETRY-AFTER-AI-BATTLE-WINDOW-Q1
+GOAL: autozapis rotacyjny pominięty w oknie ataku AI ponawia się raz po zamknięciu okna (bez podwójnego zapisu, bez zmiany formatu zapisu, ręczny zapis nietknięty).
+ZMIANY/COMMIT: gra/src/main.ts (flaga autosaveRetryPendingTurn, retryPendingAutosaveAfterAiWindow(), ustawienie flagi przy pominięciu przez okno w doRotatingAutosave, kasowanie przy starcie zapisu i w resetEndTurnBlockers, hooki: po wznowionej fazie AI (.then), po czyszczeniach okna bez wznowienia (healStale, force-clear, kolejka 8 s)); gra/tools/autosave-retry-ai-window-test.cjs (nowy, strukturalny); gra/tools/save-block-ai-attack-window-test.cjs (mutant dopasowany do nowej linii w bloku autozapisu); runs/R-WEB-AUTOSAVE-RETRY-AFTER-AI-BATTLE-WINDOW-Q1/10-operator-claude.md. Baza 63eb95cce.
+TESTY: tsc --noEmit rc=0; logic-test LOGIC OK 213/213; tech-tree-test 20 pass 0 fail; research-test ALL GREEN; unit-replace-test 21/21; combat-test passed; unit-power-test 6/0; battle-save-disabled-test 8 PASS / 0 FAIL; pre-battle-save-test OK; save-block-pre-capital-test PASS=26 FAIL=0; save-block-ai-attack-window-test REAL_FAIL=0 MUTANT_FAIL=0; autosave-retry-ai-window-test (nowy) OK, 10 sprawdzeń realnych + 6 mutacji wszystkie czerwone. NIE_ZMIERZONO: test ŻYWY w Chromium (harness savestate-live-r3.cjs, tryb war, ziarno 4242/777, battleAlwaysManual, Trudny/Wysoki/civTypesCount=14) NIE został uruchomiony w tej rundzie; kryterium „żywy czerwony→zielony” niespełnione.
+BLOKADY: brak testu żywego (opisany wyżej). Zakres: pominięcie w oknie wraca do pierwszej okazji po zamknięciu okna (po wznowionej fazie AI albo po czyszczeniu okna bez wznowienia); flaga przepada przy zmianie tury, przy starcie zapisu tej tury oraz przy nowej grze/wczytaniu.
+RUNDY: 1/5; ostatni werdykt: brak (Operator, runda 1).
+NASTĘPNY KROK: runda 2: test żywy (savestate-live-r3.cjs, tryb war, Trudny, koszty Wysoki, civTypesCount=14, battleAlwaysManual=true) na bazie 63eb95cce (czerwony) i na poprawce (zielony), plus mutacja usunięcia wykonania ponowienia (czerwona); potem Evaluator.
+DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: brak. Zmiana nie dotyka zapisu na dysk ani formatu zapisu.
