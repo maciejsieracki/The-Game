@@ -81,3 +81,35 @@ export function isRiverGenMainOnly(): boolean {
 export function isRiverGenFull(): boolean {
   return getRiverGenPhase() === 'all';
 }
+
+/**
+ * RIVERS3B seria 2 (decyzja właściciela 37A/40A, 2026-11-28): tryb „drzewo” — rzeki jako drzewa
+ * (główna → ≥4 średnie → ≥4 małe na średnią). Wyłącznik testowy służy mutacji czerwonej testu
+ * proporcji (stary generator MUSI łamać proporcję 1:4:16).
+ */
+let _treeOverride: boolean | null = null;
+
+export function setRiverTreeModeOverride(enabled: boolean | null): void {
+  _treeOverride = enabled;
+}
+
+export function isRiverTreeMode(): boolean {
+  if (_treeOverride !== null) return _treeOverride;
+  return true;
+}
+
+/**
+ * Q47=B (decyzja właściciela 2026-12-03, ECHO „Q40C-LARGE-MASS-DECISION-Q47 - b”): na lądach
+ * od 57 pól wzwyż dokładane są dodatkowe krótkie rzeki do morza (poza hierarchią 1:4:16).
+ * Wyłącznik służy pomiarowi bazy (wyłączony = jak przed Q47=B) i mutacji testu.
+ */
+let _coastStreamsLargeOverride: boolean | null = null;
+
+export function setRiverCoastStreamsLargeOverride(enabled: boolean | null): void {
+  _coastStreamsLargeOverride = enabled;
+}
+
+export function isRiverCoastStreamsLarge(): boolean {
+  if (_coastStreamsLargeOverride !== null) return _coastStreamsLargeOverride;
+  return true;
+}
