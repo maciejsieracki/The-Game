@@ -124,3 +124,25 @@ Niezależny Evaluator i Final Control: **PASS dla statycznego odczytu, BLOCK dla
 `dyspozycje/WERSJE.md` rejestruje FALĘ 953 `32c69d5f`. Niespójność `ROBOCZA-MANIFEST.json` utrzymuje się już przez trzecią publikację: `sourceSnapshot` i `bundle*` są nowe, ale `wave`, `releaseState`, `source`, `publishPlan`, `releaseScope`, `buildStamp`, `sizeBytes` i `sha256` nadal wskazują FALĘ 950. Potwierdzenie integralności FALI 953 pozostaje **BLOCK** do uzgodnienia metadanych i odczytu zwrotnego artefaktu.
 
 Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
+
+
+## Odczyt FALI 954 na `main 269a985d` — 3 grudnia 2026
+
+Przyrost `4aadd3f0..269a985da36e88231d90d223afe563d06bd4cc0c` obejmuje 5 commitów i 9 ścieżek. Jedyna zmiana produkcyjna to 7 dodanych i 2 usunięte linie w `gra/src/main.ts`:
+
+- `ownerDeclareWarOn` sprawdza teraz limit wojen naturalnych AI również przy `force=true`;
+- gdy limit blokuje wymuszoną deklarację po zdobyciu chronionego zbuntowanego miasta, zdobycie pozostaje skuteczne, wojna nie wybucha, a `peaceUntilTurn` nie jest czyszczone;
+- gracz oraz deklaracja dopuszczona przez limit zachowują dotychczasowe zachowanie.
+
+Brak zmian w `rust-port/**`, `src-tauri/**` i `gra/data/**`.
+
+Niezależny Evaluator i Final Control: **PASS dla statycznego odczytu, BLOCK dla awansu Taurus**.
+
+- #417A r2/r3-r4, #422 frozen i DYSTANS zachowują historyczne wyniki na swoich SHA;
+- generatory, przypięte źródła, formuły i wektory są poza deltą;
+- pełna regresja etapu 9 musi uwzględnić przejęcie chronionego miasta z limitem i bez limitu, zachowanie karencji, udział gracza oraz niezmierzone w FC scenariusze wojny epoki i pełnej ochrony rebelii;
+- #422 nadal wymaga pełnych bramek i nowego natywnego Z1 po W9 B.
+
+`dyspozycje/WERSJE.md` rejestruje FALĘ 954 `67c9d856`. Niespójność `ROBOCZA-MANIFEST.json` utrzymuje się już przez czwartą publikację: `sourceSnapshot` i `bundle*` są aktualne, lecz top-level `wave`, `releaseState`, `source`, `publishPlan`, `releaseScope`, `buildStamp`, `sizeBytes` i `sha256` nadal wskazują FALĘ 950. Potwierdzenie integralności FALI 954 pozostaje **BLOCK** do uzgodnienia metadanych i odczytu zwrotnego artefaktu.
+
+Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
