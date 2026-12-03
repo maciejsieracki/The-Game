@@ -8743,6 +8743,14 @@ export function mountGeneralRecruitmentCardForArmy(cityId: string, host: HTMLEle
   });
   generalRow.dataset.generalRecruit = 'true';
   host.appendChild(generalRow);
+  // R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: powod blokady widoczny w tekscie (nie tylko w tooltipie).
+  if (offer.disabledReason) {
+    const reason = el('div', 'unit-recruit-pool');
+    reason.dataset.generalDisabledReason = 'true';
+    reason.setAttribute('role', 'status');
+    reason.textContent = offer.disabledReason;
+    host.appendChild(reason);
+  }
   // R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: gdy pole stolicy jest pełne, opłacony generał czeka
   // (stały komunikat pod kartą, do zwolnienia miejsca w stosie; znika po narodzinach).
   if (offer.stackWaitNote) {

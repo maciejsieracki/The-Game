@@ -8434,6 +8434,16 @@ async function boot(): Promise<void> {
       };
     }
 
+    /** R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: jednorazowy toast po zakupie generala (wspolny dla obu paneli). */
+    function notifyGeneralPurchaseStackWarning(cityId: string, accepted: boolean): void {
+      const city = cities.find(c => c.id === cityId);
+      if (!accepted || !city) return;
+      if (city.ownerId === ME() && city.id === capitalCityIdForOwner(city.ownerId)
+        && generalPurchaseNeedsStackWarning(stackFreeSlots(units, city.ownerId, city.q, city.r, armyStackLimit()))) {
+        showHintMessage(generalStackWarningToast(), 4200);
+      }
+    }
+
     /** Existing Generals keep the live combat/model type of their owner's strongest available unit. */
     function syncGeneralFormsForOwner(ownerId: number): void {
       const best = bestGeneralUnitForOwner(ownerId);
@@ -30560,6 +30570,16 @@ async function boot(): Promise<void> {
         syncUnitsRender();
         return ids;
       },
+      /** R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1 (tylko test ?civTest=1): usuwa n jednostek gracza z pola. */
+      removeAt: (q: number, r: number, n: number): number => {
+        let left = n;
+        for (let i = units.length - 1; i >= 0 && left > 0; i--) {
+          const u = units[i];
+          if (u && u.q === q && u.r === r && u.ownerId === 0 && u.isGeneral !== true) { units.splice(i, 1); left--; }
+        }
+        syncUnitsRender();
+        return n - left;
+      },
       /** Test-only (R-WEB-ROSTER-SPACE-NEXT-ACTIVE-UNIT-Q1): ustaw flagę `oblegane` miasta. */
       setCityBesieged: (cityId: string, on: boolean): boolean => {
         const c = cities.find(x => x.id === cityId);
@@ -36042,11 +36062,7 @@ async function boot(): Promise<void> {
         const city = cities.find(c => c.id === cityId);
         if (!city) return false;
         const accepted = purchaseRecruitmentUnit(cityId, itemId, koszt, city.ownerId, 1, { isGeneral: true, origin });
-        // R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: jednorazowy komunikat, gdy pole stolicy zapełnia się.
-        if (accepted && city.ownerId === ME() && city.id === capitalCityIdForOwner(city.ownerId)
-          && generalPurchaseNeedsStackWarning(stackFreeSlots(units, city.ownerId, city.q, city.r, armyStackLimit()))) {
-          showHintMessage(generalStackWarningToast(), 4200);
-        }
+        notifyGeneralPurchaseStackWarning(cityId, accepted);
         return accepted;
       },
       onCancelRecruitment: (cityId: string, itemId: string, koszt: number) => {
@@ -51108,11 +51124,7 @@ async function boot(): Promise<void> {
           const city = cities.find(c => c.id === cityId);
           if (!city) return false;
           const accepted = purchaseRecruitmentUnit(cityId, itemId, koszt, city.ownerId, 1, { isGeneral: true, origin });
-          // R-WEB-IRON-COMMANDER-FULL-STACK-FEEDBACK-IMPL-Q1: jednorazowy komunikat, gdy pole stolicy zapełnia się.
-          if (accepted && city.ownerId === ME() && city.id === capitalCityIdForOwner(city.ownerId)
-            && generalPurchaseNeedsStackWarning(stackFreeSlots(units, city.ownerId, city.q, city.r, armyStackLimit()))) {
-            showHintMessage(generalStackWarningToast(), 4200);
-          }
+          notifyGeneralPurchaseStackWarning(cityId, accepted);
           return accepted;
         },
         getCivBonusy: (ownerId: number) => civBonusyForOwnerId(ownerId),
