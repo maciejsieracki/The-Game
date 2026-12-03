@@ -10159,3 +10159,7 @@ Odzyskano patch 3938b289 i odtworzono go w 4e65dbcc na main a0639978. Operator i
 ### R-WEB-STONE-ERA-WAR-TURN-60-K5-COMMENT-Q1
 
 Osobna nieblokująca uwaga dokumentacyjna. Komentarz K5 podaje poprzedni próg Brązu 25, podczas gdy aktualne dane i asercje potwierdzają 0. Status kolejka, bez wpływu na wydanie T60.
+
+## 2026-12-03 — #241, ręczny zapis i wczytanie z menu T16–T30
+
+Operator 2afd9fec, Evaluator 32b50677 i Final Control dba530c6 PASS z uwagami. ROBOCZA FALA 949, seed 4242, rzymska cywilizacja i małe Kontynenty. Zapis i wczytanie przez menu w T16/T20/T25/T30, po jednej rzeczywistej turze, 20/20 zgodnych pól. Brak błędów JS i nieoczekiwanych 404. Integracja wyłącznie dowodów i runnera; deploy N/A. Przebieg nie rozstrzyga pełnej macierzy SAVEMAT ani scenariusza braku żywności. Raporty w R-WEB-SAVE241-RECOVERY-Q1.

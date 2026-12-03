@@ -1,0 +1,3 @@
+# Parametry odtworzenia #241 na FALI 949
+
+Runner: retry-menu-test-recovered.cjs, SHA-256 00754781575fe347f2b8cb27ecce71f3f0c453dcf7fd0de07ee36b6b78fb9e28. Ustaw SBQ_HTML na pobrany Gra-ROBOCZA.html z a063997827f7bed2082529a408fa369f571c8442, SBQ_EXPECTED_SHA256 na 52220645faf63cf9edb24ff585494d9e12d4a35715203b3d1dfbb234ea3d57d1, SBQ_RELEASE na FALA949, SBQ_OUT na osobny katalog i TMPDIR na istniejący katalog z wolnym miejscem. Runner używa małych Kontynentów, Rzymu i ziarna 4242. Test dotyczy zapisu/wczytania przez widoczne menu; jedna tura po zapisie wykorzystuje produkcyjny silnik przez hook testowy.
