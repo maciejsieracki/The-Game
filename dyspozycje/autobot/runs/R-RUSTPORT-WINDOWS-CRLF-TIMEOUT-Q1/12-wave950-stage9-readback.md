@@ -146,3 +146,34 @@ Niezależny Evaluator i Final Control: **PASS dla statycznego odczytu, BLOCK dla
 `dyspozycje/WERSJE.md` rejestruje FALĘ 954 `67c9d856`. Niespójność `ROBOCZA-MANIFEST.json` utrzymuje się już przez czwartą publikację: `sourceSnapshot` i `bundle*` są aktualne, lecz top-level `wave`, `releaseState`, `source`, `publishPlan`, `releaseScope`, `buildStamp`, `sizeBytes` i `sha256` nadal wskazują FALĘ 950. Potwierdzenie integralności FALI 954 pozostaje **BLOCK** do uzgodnienia metadanych i odczytu zwrotnego artefaktu.
 
 Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
+
+
+## Odczyt FALI 955–957 na `main 997c3d64` — 3 grudnia 2026
+
+Przyrost `269a985d..997c3d643d5af44d75e1057dfd94e9a150154774` obejmuje 14 commitów i 36 ścieżek. Pięć zmienionych plików produkcyjnych to:
+
+- `gra/src/main.ts`,
+- `gra/src/ui/preBattle.ts`,
+- `gra/src/game/population-growth-v85.ts`,
+- `gra/src/game/generals.ts`,
+- `gra/src/ui/cityPanel.ts`.
+
+Brak zmian w `rust-port/**`, `src-tauri/**` i `gra/data/**`.
+
+### Zakres fal
+
+- **FALA 955 `a07d531e`** — zapis jest blokowany, gdy atak AI oczekuje w oknie przedbitewnym: przycisk, menu, Ctrl+S i autozapis. Po rozstrzygnięciu bitwy zapis wraca. Format zapisu bez zmian.
+- **FALA 956 `9692c9a3`** — miasta-państwa o kluczu cywilizacji zgodnym z fotelem gracza liczą wzrost i limit populacji jak cywilizacja neutralna, bez premii gracza. Podglądy ekonomii i prognoza AI pozostają rozbieżne i są osobnym długiem.
+- **FALA 957 `0733c8b9`** — komunikaty i stan przycisku rekrutacji generała przy pełnym stosie; reguły zakupu, spawnu i kryterium ręcznego sterowania w przedbitwie bez zmian.
+
+Niezależny Evaluator i Final Control: **PASS dla statycznego odczytu, BLOCK dla awansu Taurus**.
+
+- #417A i #422 wymagają w regresji: atak AI, własną przedbitwę i oblężenie, blokadę zapisu podczas oczekiwania, wznowienie tury, zapis/odczyt po bitwie oraz przypadki bez generała, z generałem i z generałem czekającym na miejsce;
+- DYSTANS zachowuje izolowane formuły i wektory, lecz pełna regresja musi porównać rzeczywiste tury po zmianie wzrostu miast-państw, bilansu żywności, głodu armii i statystyk wejściowych walki;
+- #417A r2/r3-r4, #422 frozen i DYSTANS zachowują historyczne wyniki wyłącznie na swoich SHA;
+- etap 9 nadal wymaga pełnej regresji złożonego headu;
+- #422 nadal wymaga pełnych bramek i nowego natywnego Z1 po W9 B.
+
+`ROBOCZA-MANIFEST.json` pozostaje niespójny już przez fale 951–957. Dla FALI 957 `sourceSnapshot` i `bundle*` są aktualne, lecz top-level `wave`, `releaseState`, `source`, `publishPlan`, `releaseScope`, `buildStamp`, `sizeBytes` i `sha256` nadal wskazują FALĘ 950. Potwierdzenie integralności FALI 957 pozostaje **BLOCK** do uzgodnienia metadanych i odczytu zwrotnego artefaktu.
+
+Odczyt bez testów, Cargo, integracji, ponownego dispatchu i publikacji.
