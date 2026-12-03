@@ -45,3 +45,17 @@ Niezależna kontrola: **PASS dla zapisu stanu, BLOCK dla awansu**.
 - Nie wykonano porównania pięciu nakładających się ścieżek W9 B z #422, ponieważ zdalny kandydat W9 B nie został potwierdzony.
 - W tej rozmowie oraz w sprawdzonych Goalach/PRZEBIEGU nie ma ECHO dla `R-RUSTPORT-P7-410-TAURI-Z1-INFRA-Q1`. Natywne Z1 #422 nie jest ECHO dla pytania #410. Pytanie nie blokuje niniejszego odczytu ani innych odblokowanych prac.
 - Brak zgody na integrację, publikację, produkcyjne wydanie lub pakowanie P11.
+
+
+## Dodatkowy odczyt `main d6752ee5` — 3 grudnia 2026
+
+Po powyższym raporcie `main` przesunął się z `0cdf93d0f0d5e9495ad39152ad150ab79c100ff4` do `d6752ee5cb59b3f9742c5d161e695f50378ca169` jednym commitem: [Integrate verified #241 manual save evidence](https://github.com/maciejsieracki/The-Game/commit/d6752ee5cb59b3f9742c5d161e695f50378ca169).
+
+Niezależna kontrola: **PASS, bez zmiany werdyktu Taurus**.
+
+- 16 ścieżek, wszystkie w `dyspozycje/**`;
+- 0 zmian w `rust-port/**`, `src-tauri/**` i `gra/**`;
+- zmiana obejmuje wyłącznie rejestr oraz raporty, obrazy, JSON i odtwarzacz dowodu ręcznego odzyskania zapisu #241;
+- blob readbacku FALI 950 jest identyczny przed i po tym commicie (`ff988decccf05815b0504ed14ca330c1680d071b`);
+- bramki #417A r2/r3-r4, #422 i DYSTANS zachowują poprzedni status na swoich SHA; żadna nie awansuje;
+- stan W9 B bez zmiany: brak zdalnego `5e13622a`, klient/rollback/restore/pełne bramki otwarte, slot 3D nadal zarezerwowany.
