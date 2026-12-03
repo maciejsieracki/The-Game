@@ -251,6 +251,40 @@ console.log('\n-- C3. maxSafePoziomRacjiForCity (gracz): backstop zwraca ten sam
   ok(maxSafe === 2, `backstop gracz: maxSafe=2 (flow-based, nie 2,5 jak stary stock-based z zapasyPrzed=5) (got ${maxSafe})`);
 }
 
+// Ścieżka ON („Korzystaj z zapasów”, allowStockpile): ten sam scenariusz co C3, ale zapas
+// pokrywa niedobór przepływu — backstop ma wtedy zwrócić poziom stock-based (2,5), a bez flagi
+// flow-based (2). Chroni przed usunięciem `&& !opts.allowStockpile` z requireFlowBalance.
+console.log('\n-- C3b. maxSafePoziomRacjiForCity: ścieżka ON (allowStockpile) vs OFF --');
+{
+  const city = { id: 'c5s', ownerId: 0, name: 'BackstopZapas', population: 2, poziomRacji: 2, rationMigratedV114: true };
+  const econ = buildEconForCity(city, 8);
+  const base = { cityId: 'c5s', ownerId: 0, cities: [city], econ, zapasyPrzed: 5, rationParams: RATION_PARAMS };
+  const off = maxSafePoziomRacjiForCity(base);
+  const on = maxSafePoziomRacjiForCity({ ...base, allowStockpile: true });
+  ok(off === 2, `ON/OFF: bez flagi maxSafe=2 (flow-based) (got ${off})`);
+  // Stock-based: zapas 5 + brutto 8 = 13 >= koszt przy poziomie 3 (2*3*2=12), a przy 3,5 nie —
+  // więc poprawny wynik z flagą to 3 (pula >= 0), a nie 2.
+  ok(on === 3, `ON/OFF: z flagą maxSafe=3 (zapas pokrywa niedobór do poziomu 3) (got ${on})`);
+}
+
+{
+  const ownerId = 7;
+  const manual = { id: 'manual', ownerId, name: 'Ręczne', population: 2, poziomRacji: 2, rationMigratedV114: true };
+  const managed = { ...manual, id: 'managed', name: 'Auto', autoWyzywienie: true };
+  const cities = [manual, managed];
+  const econ = { perCity: cities.map(c => ({ cityId: c.id, ownerId, zywnoscBrutto: 8, oblegany: false })) };
+  const opts = { ownerId, cities, econ, rationParams: RATION_PARAMS, onlyAutoManaged: true, kosztArmii: 2 };
+  recomputeCityFoodBalancesInEcon(econ.perCity, cities, RATION_PARAMS);
+  autoRaiseRationsForGrowth({ ...opts, zapasyPrzed: 6 });
+  ok(managed.poziomRacji === 3, 'Zapas pokrywa koszt armii 2 i niedobór miasta 4');
+  ok(manual.poziomRacji === 2, 'Automat drugiego fotela nie zmienia ręcznego miasta');
+  ok(computeEmpireCityFoodNadwyzka(econ.perCity, ownerId) - opts.kosztArmii === -6,
+    'Tryb z magazynem może zaakceptować ujemny bilans');
+  autoBalanceRationsToSolvency({ ...opts, zapasyPrzed: 0 });
+  ok(managed.poziomRacji === 1.5, 'Po zużyciu zapasu poziom obniża się z uwzględnieniem wojska');
+  ok(manual.poziomRacji === 2, 'Ręczne miasto nadal pozostaje przy poziomie 2');
+}
+
 console.log(`\nauto-wyzywienie-flow-balance-test: ${passed} pass, ${failed} fail`);
 
 try { fs.unlinkSync(ENTRY); } catch (_e) { /* noop */ }

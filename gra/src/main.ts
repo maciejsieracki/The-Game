@@ -6010,6 +6010,7 @@ async function boot(): Promise<void> {
      * miejscach silnika przez getCityRationLevel).
      */
     const ownerDefaultPoziomRacji = new Map<number, PoziomRacji>();
+    const autoRationsStockpileOwners = new Set<number>();
     const ulepszeniaEmpireByOwner = new Map<number, UlepszeniaEmpirePolicy>();
     /** R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik niewydanego budżetu (gracz; liczony na EOT). */
     let playerUnspentBudgetWarning: UnspentBudgetWarning | null = null;
@@ -6676,6 +6677,7 @@ async function boot(): Promise<void> {
       for (const ownerId of humanOwnerIds) {
         ownerDefaultBudowaProfil.set(ownerId, freshOwnerDefaultBudowaProfilForOwner(0, isBarbarian));
       }
+      autoRationsStockpileOwners.clear();
       ownerDefaultPoziomRacji.clear();
       for (const ownerId of humanOwnerIds) {
         ownerDefaultPoziomRacji.set(ownerId, freshOwnerDefaultPoziomRacji());
@@ -23457,19 +23459,23 @@ async function boot(): Promise<void> {
     /** R-AUTO-RACJE-RAISE-Q3=A: cap suwaka Wyżywienia — max bezpieczny poziom Spichlerza. */
     function getMaxSafePoziomRacjiForPlayerCity(cityId: string): PoziomRacji {
       const city = cities.find(c => c.id === cityId);
-      if (!city || city.ownerId !== 0) return WYZYWIENIE_MAX;
-      const playerCities = cities.filter(c => c.ownerId === 0 && !c.oblegane);
+      if (!city || !isHuman(city.ownerId)) return WYZYWIENIE_MAX;
+      const ownerId = city.ownerId;
+      if (ownerId !== HUMAN_OWNER_PRIMARY
+        && (!autoRationsStockpileOwners.has(ownerId) || city.autoWyzywienie !== true)) return WYZYWIENIE_MAX;
+      const playerForOwner = playerStateByHuman.get(ownerId) ?? player;
+      const playerCities = cities.filter(c => c.ownerId === ownerId && !c.oblegane);
       if (playerCities.length === 0) return WYZYWIENIE_MAX;
       const ownerCivMap = new Map<number, string>();
-      ownerCivMap.set(0, (player.civType as string) || 'grecy');
+      ownerCivMap.set(ownerId, (playerForOwner.civType as string) || 'grecy');
       const preview = previewCityEconomy(
         playerCities,
         map,
         data,
         _menuDifficulty,
         cityBuilt,
-        player.era,
-        player.zbadane,
+        playerForOwner.era,
+        playerForOwner.zbadane,
         ownerCivMap,
         orderMultMap,
         empireEpochForOwner,
@@ -23478,7 +23484,7 @@ async function boot(): Promise<void> {
         undefined,
         buildAllTerritoryNodes(),
         undefined,
-        buildWonderCityYieldsByOwnerMap([0]),
+        buildWonderCityYieldsByOwnerMap([ownerId]),
         makeOwnerZlotoAccessResolver(),
         makeOwnerRuntimeActiveLabelsResolver(),
         makeOwnerEmpireStockResolver(),
@@ -23487,10 +23493,10 @@ async function boot(): Promise<void> {
         new Map(), new Map(), humanSeats.humanOwnerIds,
       );
       const efParams = buildEmpireFoodParams(data.econParams, _menuDifficulty);
-      const foodSt = empireFoodStates.get(0) ?? freshEmpireFoodState();
+      const foodSt = empireFoodStates.get(ownerId) ?? freshEmpireFoodState();
       const spichlerzByCity = new Map<string, import('./game/building-resource-gate').SpichlerzCityBonusState>();
       for (const tk of preview.perCity) {
-        if (tk.ownerId !== 0) continue;
+        if (tk.ownerId !== ownerId) continue;
         spichlerzByCity.set(tk.cityId, {
           ceramikaActive: tk.spichlerzCeramika ?? false,
           solActive: tk.spichlerzSol ?? false,
@@ -23500,8 +23506,7 @@ async function boot(): Promise<void> {
       }
       // R-EKONOMIA-ZYWNOSC-NADWYZKA-PO-LIMICIE: patrz komentarz przy budowie `popCapByCityId`
       // w triggerPlayerEndTurn (SPICH-AUTO-Q1) -- ten sam strukturalny limit, ten sam wzór, tu
-      // policzony TYLKO dla `playerCities` (gracz, ownerId 0), bo to jedyny właściciel, którego
-      // ta funkcja HUD-owa obsługuje (early return `ownerId !== 0` na górze funkcji).
+      // liczony dla miast właściciela, którego ustawienia pokazuje panel.
       const econParamsForPopCapHud = buildEconParams(data, _menuDifficulty);
       const popCapByCityIdHud = new Map<string, number>();
       for (const pc of playerCities) {
@@ -23510,12 +23515,11 @@ async function boot(): Promise<void> {
           builtIds.includes('akwedukt'),
           cityHasSpichlerzBuilding(builtIds),
           econParamsForPopCapHud,
-          resolvePopulationCapMatrixDelta(ownerCivMap.get(0) ?? null),
+          resolvePopulationCapMatrixDelta(ownerCivMap.get(ownerId) ?? null),
           builtIds.includes('spichlerz_ii'),
         ));
       }
-      // R-AUTO-WYZYWIENIE-KRYTERIUM-Q1=A (2026-08-13): "bezpieczny poziom" = przyrost zapasów
-      // (Nadwyżka miast − kosztArmii) ≥0, nie sama Nadwyżka miast (dawne zachowanie). Ten sam
+      // Granica racji uwzględnia koszt żywności armii w obu trybach. Ten sam
       // wzorzec liczenia kosztu armii co `projectPlayerFoodProjection` niżej w tym pliku, ale
       // ZAMIERZENIE zduplikowany tutaj (nie wyodrębniony do wspólnej funkcji): ciało tej funkcji
       // jest w całości wycinane i wykonywane samodzielnie przez
@@ -23535,13 +23539,13 @@ async function boot(): Promise<void> {
       const territoryNodesForArmyCost = buildAllTerritoryNodes();
       const solCityIdsForArmy = new Set<string>();
       for (const tk of preview.perCity) {
-        if (tk.ownerId !== 0 || !tk.spichlerzSol) continue;
+        if (tk.ownerId !== ownerId || !tk.spichlerzSol) continue;
         solCityIdsForArmy.add(tk.cityId);
       }
-      const uchwalaSolAktywnaForArmy = solCityIdsForArmy.size > 0 || spichlerzSolArmyBonusActive(0);
+      const uchwalaSolAktywnaForArmy = solCityIdsForArmy.size > 0 || spichlerzSolArmyBonusActive(ownerId);
       const playerUnitsForArmy: (EconUnit & { inGarnizon?: boolean; garrisonCityId?: string })[] =
         units
-          .filter(u => u.ownerId === 0)
+          .filter(u => u.ownerId === ownerId)
           .map(u => ({
             ownerId: u.ownerId,
             typeId: u.typeId,
@@ -23552,7 +23556,7 @@ async function boot(): Promise<void> {
           }));
       const kosztArmiiForMaxSafe = militaryFoodConsumptionWithSpichlerz(
         playerUnitsForArmy,
-        0,
+        ownerId,
         upkeepParamsForArmy,
         unitFoodTbl,
         { solArmyOverride: uchwalaSolAktywnaForArmy, solCityIdsOverride: solCityIdsForArmy, kosztJednostekPace: kosztJednostekPaceUtrzymania() },
@@ -23579,7 +23583,8 @@ async function boot(): Promise<void> {
       for (const pc of playerCities) {
         const maxSafeForCity = maxSafePoziomRacjiForCity({
           cityId: pc.id,
-          ownerId: 0,
+          ownerId,
+          humanOwnerIds: humanSeats.humanOwnerIds,
           cities,
           econ: preview,
           zapasyPrzed: foodSt.zapasyPanstwa,
@@ -23587,6 +23592,7 @@ async function boot(): Promise<void> {
           spichlerzByCity,
           kosztArmii: kosztArmiiForMaxSafe,
           popCapByCityId: popCapByCityIdHud,
+          allowStockpile: autoRationsStockpileOwners.has(ownerId) && pc.autoWyzywienie === true,
         });
         _maxSafeRationCache.set(pc.id, maxSafeForCity);
         if (pc.id === cityId) { maxSafe = maxSafeForCity; foundInPlayerCities = true; }
@@ -23609,7 +23615,8 @@ async function boot(): Promise<void> {
       if (!foundInPlayerCities) {
         maxSafe = maxSafePoziomRacjiForCity({
           cityId,
-          ownerId: 0,
+          ownerId,
+          humanOwnerIds: humanSeats.humanOwnerIds,
           cities,
           econ: preview,
           zapasyPrzed: foodSt.zapasyPanstwa,
@@ -23617,6 +23624,7 @@ async function boot(): Promise<void> {
           spichlerzByCity,
           kosztArmii: kosztArmiiForMaxSafe,
           popCapByCityId: popCapByCityIdHud,
+          allowStockpile: autoRationsStockpileOwners.has(ownerId) && city.autoWyzywienie === true,
         });
       }
       return maxSafe;
@@ -23649,8 +23657,9 @@ async function boot(): Promise<void> {
      */
     function applyLiveSafeRationForCity(cityId: string): void {
       const city = cities.find(c => c.id === cityId);
-      if (!city || city.ownerId !== 0) return;
-      if (!isCityAutoWyzywienieEnabled(city)) return;
+      if (!city || !isHuman(city.ownerId)) return;
+      if (city.ownerId !== HUMAN_OWNER_PRIMARY && !autoRationsStockpileOwners.has(city.ownerId)) return;
+      if (!isCityAutoWyzywienieEnabled(city, undefined, humanSeats.humanOwnerIds)) return;
       ensureCityRationDefaults(city);
       const maxSafe = getMaxSafePoziomRacjiForPlayerCity(cityId);
       if (getCityRationLevel(city) > maxSafe) {
@@ -24038,6 +24047,7 @@ async function boot(): Promise<void> {
             playerEconUnitsForUpkeep, ME(), nnsUpkeepParams, unitFoodTbl,
             { kosztJednostekPace: kosztJednostekPaceUtrzymania() },
           );
+          const allowStockpile = autoRationsStockpileOwners.has(ME());
           const autoRes = autoBalanceRationsToSolvency({
             ownerId: ME(),
             cities: playerCities,
@@ -24046,7 +24056,7 @@ async function boot(): Promise<void> {
             rationParams: nnsEfParams.rationParams,
             spichlerzByCity: spichlerzByCityProj,
             onlyAutoManaged: true,
-            requireFlowBalance: true,
+            requireFlowBalance: !allowStockpile,
             kosztArmii: kosztArmiiProj,
             popCapByCityId: popCapProj,
           });
@@ -24058,7 +24068,7 @@ async function boot(): Promise<void> {
             zapasyPrzed: empireFoodStates.get(ME())?.zapasyPanstwa ?? 0,
             rationParams: nnsEfParams.rationParams,
             spichlerzByCity: spichlerzByCityProj,
-            requireProductionSurplus: true,
+            requireProductionSurplus: !allowStockpile,
             onlyAutoManaged: true,
             kosztArmii: kosztArmiiProj,
             popCapByCityId: popCapProj,
@@ -24072,6 +24082,8 @@ async function boot(): Promise<void> {
           }
           let clampedProj = false;
           for (const c of playerCities) {
+            // The stockpile-enabled automatic planner already checked the full empire budget.
+            if (allowStockpile && c.autoWyzywienie === true) continue;
             const maxSafeProj = maxSafePoziomRacjiForCity({
               cityId: c.id, ownerId: ME(), cities: playerCities,
               econ: econPrzed as unknown as Parameters<typeof maxSafePoziomRacjiForCity>[0]['econ'],
@@ -30297,6 +30309,15 @@ async function boot(): Promise<void> {
           updateHud();
         },
         getOwnerDefaultPoziomRacji: (ownerId) => ownerDefaultPoziomRacji.get(ownerId) ?? null,
+        getOwnerAutoRationsStockpile: (ownerId) => autoRationsStockpileOwners.has(ownerId),
+        onOwnerAutoRationsStockpileChange: (ownerId, enabled) => {
+          if (!isMe(ownerId)) return;
+          if (enabled) autoRationsStockpileOwners.add(ownerId);
+          else autoRationsStockpileOwners.delete(ownerId);
+          markCityStateDirty();
+          updateHud();
+          refreshCityPanelIfOpen();
+        },
         onOwnerDefaultPoziomRacjiChange: (ownerId, poziom) => {
           if (!isMe(ownerId)) return;
           const clamped = clampPoziomRacji(poziom);
@@ -42935,6 +42956,7 @@ async function boot(): Promise<void> {
           // R-USTAWIENIA-GLOBALNE-LOKALNE (Żywność, Maciej 2026-08-10): serializacja
           // globalnego domyślnego poziomu Racji, wzorem trzy pola wyżej.
           ownerDefaultPoziomRacji: Array.from(ownerDefaultPoziomRacji.entries()),
+          autoRationsStockpileOwners: Array.from(autoRationsStockpileOwners),
           ulepszeniaEmpireByOwner: Array.from(ulepszeniaEmpireByOwner.entries()),
           mennicaZlotoGrace: serializeMennicaZlotoGrace(mennicaZlotoGraceState),
           playerPracaPool,
@@ -44418,13 +44440,8 @@ async function boot(): Promise<void> {
                 rationParams: efParams.rationParams,
                 spichlerzByCity: spichlerzByCityForAuto,
                 onlyAutoManaged: isHuman(ownerId),
-                // R-AUTO-WYZYWIENIE-CEL-BILANS-NIEUJEMNY (gracz, rozpoznanie #4): cel to flow
-                // tej tury >=0, nie tylko stock-based pokrycie rezerwą — WYŁĄCZNIE fotele
-                // człowieka (R-HOTSEAT-ETAP6C-ECONOMY-Q1: isHuman, nie tylko ownerId 0), AI
-                // zostaje przy dawnym zachowaniu (empire-food.ts:isRationBalanceTargetMet).
-                // EN: human-seats-only (finding #4): target is this turn's flow >=0, not just
-                // stock-based reserve coverage — AI keeps prior behavior.
-                requireFlowBalance: isHuman(ownerId),
+                // Gracz ustala, czy jego automat może finansować racje z magazynu.
+                requireFlowBalance: isHuman(ownerId) && !autoRationsStockpileOwners.has(ownerId),
                 kosztArmii: kosztArmiiForOwner,
                 popCapByCityId,
               });
@@ -44443,7 +44460,7 @@ async function boot(): Promise<void> {
                   zapasyPrzed: foodSt.zapasyPanstwa,
                   rationParams: efParams.rationParams,
                   spichlerzByCity: spichlerzByCityForAuto,
-                  requireProductionSurplus: isHuman(ownerId),
+                  requireProductionSurplus: isHuman(ownerId) && !autoRationsStockpileOwners.has(ownerId),
                   onlyAutoManaged: isHuman(ownerId),
                   kosztArmii: kosztArmiiForOwner,
                   popCapByCityId,
@@ -44468,6 +44485,7 @@ async function boot(): Promise<void> {
                 const foodSt0 = empireFoodStates.get(hOid) ?? freshEmpireFoodState();
                 for (const city of cities) {
                   if (city.ownerId !== hOid) continue;
+                  if (autoRationsStockpileOwners.has(hOid) && city.autoWyzywienie === true) continue;
                   const maxSafe = maxSafePoziomRacjiForCity({
                     cityId: city.id,
                     ownerId: hOid,
@@ -53537,6 +53555,13 @@ async function boot(): Promise<void> {
       ownerDefaultPoziomRacji.clear();
       const savedPoziomRacji = saved.meta?.ownerDefaultPoziomRacji as Array<[number, PoziomRacji]> | undefined;
       migratePoziomRacjiOnLoad(cities, ownerDefaultPoziomRacji, savedPoziomRacji);
+      autoRationsStockpileOwners.clear();
+      const savedStockpileOwners: unknown = saved.meta?.autoRationsStockpileOwners;
+      if (Array.isArray(savedStockpileOwners)) {
+        for (const ownerId of humanSeats.humanOwnerIds) {
+          if (savedStockpileOwners.includes(ownerId)) autoRationsStockpileOwners.add(ownerId);
+        }
+      }
       ulepszeniaEmpireByOwner.clear();
       // R-AUTO-PRACA-BUDZET-PROCENT-Q1=B: `pol` może pochodzić ze starego zapisu (pole `perTurn`,
       // 1|2|3) LUB z nowego (`pracaAutoPercent`, 0-100) — typujemy surowo (Record) i migrujemy

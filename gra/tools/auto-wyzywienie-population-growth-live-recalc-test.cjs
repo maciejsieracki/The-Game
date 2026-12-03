@@ -290,12 +290,12 @@ if (fnBody && M.applyPostCentralPopulationGrowth) {
     };
     const fn = new Function(
       'cities', 'isCityAutoWyzywienieEnabled', 'ensureCityRationDefaults',
-      'getCityRationLevel', 'markCityStateDirty', 'getMaxSafePoziomRacjiForPlayerCity', 'cityId',
+      'getCityRationLevel', 'markCityStateDirty', 'getMaxSafePoziomRacjiForPlayerCity', 'cityId', 'isHuman', 'HUMAN_OWNER_PRIMARY', 'autoRationsStockpileOwners', 'humanSeats',
       fnBody,
     );
     fn(
       ctx.cities, ctx.isCityAutoWyzywienieEnabled, ctx.ensureCityRationDefaults,
-      ctx.getCityRationLevel, ctx.markCityStateDirty, ctx.getMaxSafePoziomRacjiForPlayerCity, cityId,
+      ctx.getCityRationLevel, ctx.markCityStateDirty, ctx.getMaxSafePoziomRacjiForPlayerCity, cityId, (oid) => oid === 0, 0, new Set(), { humanOwnerIds: [0] },
     );
   }
 
@@ -486,12 +486,12 @@ if (fnBody && M.applyPostCentralPopulationGrowth) {
         };
         const fn = new Function(
           'cities', 'isCityAutoWyzywienieEnabled', 'ensureCityRationDefaults',
-          'getCityRationLevel', 'markCityStateDirty', 'getMaxSafePoziomRacjiForPlayerCity', 'cityId',
+          'getCityRationLevel', 'markCityStateDirty', 'getMaxSafePoziomRacjiForPlayerCity', 'cityId', 'isHuman', 'HUMAN_OWNER_PRIMARY', 'autoRationsStockpileOwners', 'humanSeats',
           fnBody,
         );
         fn(
           ctx.cities, ctx.isCityAutoWyzywienieEnabled, ctx.ensureCityRationDefaults,
-          ctx.getCityRationLevel, ctx.markCityStateDirty, ctx.getMaxSafePoziomRacjiForPlayerCity, cityId,
+          ctx.getCityRationLevel, ctx.markCityStateDirty, ctx.getMaxSafePoziomRacjiForPlayerCity, cityId, (oid) => oid === 0, 0, new Set(), { humanOwnerIds: [0] },
         );
       };
       const runLoop = new Function(
