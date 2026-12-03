@@ -8,6 +8,7 @@ import terrainCombat from '../data/terrain-combat.json';
 
 const q = new URLSearchParams(location.search);
 const siege = q.has('siege');
+const MAX_DIFF_COMBAT_MULT = 1 + 0.05; // ai-params.json trudnosc_poziom3_bonus_walka (Trudny), max level
 const mode = q.get('mode') ?? 'auto';
 const armies = buildTestArmies(units, siege ? 'oblezenie_duze' : 'bitwa_duza_pole');
 if (q.has('weak')) {
@@ -20,9 +21,15 @@ const scene: any = new BattleScene({
   attacker: armies.attacker, defender: armies.defender, teren: armies.teren,
   data: { units, counters, terrainCombat, cywilizacje: [] },
   attackerCivLabel: 'Rzym', defenderCivLabel: 'Grecja',
+  // R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 r2: MAX AI difficulty = Trudny (trudnosc_poziom3_bonus_walka 0.05 -> x1.05),
+  // applied to both sides so the battle runs at the highest combat multiplier the game can produce.
+  attackerDifficultyCombatMult: MAX_DIFF_COMBAT_MULT, defenderDifficultyCombatMult: MAX_DIFF_COMBAT_MULT,
   ...(siege ? { siege: { defCiv: 'grecy' as const, builtBuildingIds: ['mury'] } } : {}),
 } as any);
 scene.renderer.setPixelRatio(0.1);
+// norender: the invariant reads the scene graph, not pixels; skipping the GL draw keeps swiftshader from
+// starving the siege battle (auto:siege produced 0 kills in 500 s with drawing on).
+if (q.has('norender')) scene.renderer.render = () => {};
 
 const violations: string[] = [];
 const stats = { frames: 0, maxDeadSeen: 0, orphanMax: 0, checks: 0, hp0Alive: 0, deadVisible: 0, deadAttached: 0 };
@@ -56,8 +63,26 @@ function check(tag: string): void {
 const api: any = { scene, logTail: () => scene.log.slice(-6), endWinner: () => scene._endWinner, violations, stats, mode, siege, done: false, ready: true, check, seenKill };
 (window as any).__e2e = api;
 
+// manualnoskip: NO skip() and NO AI toggle. Every player-style command goes through the same public entry
+// points a click uses: _doAttack on an adjacent enemy, otherwise one _doMove step toward the nearest enemy.
+// One command per idle moment (scene not busy), for both sides, until the scene finishes on its own.
+function driveManual(): void {
+  const live = (arr: any[]) => arr.filter((u: any) => !u.dead && !u.removed && u.bu.hp > 0);
+  for (const ru of [...live(scene.atk), ...live(scene.def)] as any[]) {
+    const foes = live(ru.side === 'atk' ? scene.def : scene.atk) as any[];
+    if (!foes.length) return;
+    const adj = scene._adjacentEnemy(ru);
+    if (adj) { scene._doAttack(ru, adj, () => {}); return; }
+    let near = foes[0];
+    for (const f of foes) { if (Math.abs(f.q - ru.q) + Math.abs(f.r - ru.r) < Math.abs(near.q - ru.q) + Math.abs(near.r - ru.r)) near = f; }
+    const key: string | null = scene._stepToward(ru, near);
+    if (key) { const [c, r] = key.split(',').map(Number); scene._doMove(ru, c, r, () => {}); return; }
+  }
+}
+
 function loop(): void {
   stats.frames++;
+  if (mode === 'manualnoskip' && !scene.busy && !scene.finished) driveManual();
   if (violations.length < 50) check('frame' + stats.frames);
   if (scene.finished) { if (violations.length < 50) check('final'); api.done = true; return; }
   requestAnimationFrame(loop);
@@ -73,6 +98,8 @@ if (mode === 'auto') {
   if (scene._manualMode) scene._toggleManualMode();
 } else if (mode === 'skip') {
   scene.skip();
+} else if (mode === 'manualnoskip') {
+  // manual mode stays on; the driver below issues the commands
 } else if (mode === 'manualskip') {
   setTimeout(() => scene.skip(), 1500);
 } else if (mode === 'midskip') {

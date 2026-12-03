@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-11T08:27:10.250Z",
+  "generatedAt": "2026-12-03T07:40:06.228Z",
   "results": [
     {
       "siege": false,
@@ -26,7 +26,7 @@
         },
         {
           "kind": "missile-single-blow",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -38,7 +38,7 @@
         },
         {
           "kind": "multi-target-volley",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -50,7 +50,7 @@
         },
         {
           "kind": "multi-target-volley",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -62,7 +62,7 @@
         },
         {
           "kind": "multi-target-volley",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -134,7 +134,7 @@
         },
         {
           "kind": "missile-single-blow",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -146,7 +146,7 @@
         },
         {
           "kind": "multi-target-volley",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -158,7 +158,7 @@
         },
         {
           "kind": "multi-target-volley",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,
@@ -170,7 +170,7 @@
         },
         {
           "kind": "multi-target-volley",
-          "damage": 2,
+          "damage": 4,
           "hp": 0,
           "dead": true,
           "removed": true,

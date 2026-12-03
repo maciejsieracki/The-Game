@@ -32,6 +32,8 @@ const opts = {
   data: { units, counters, terrainCombat, cywilizacje: [] },
   attackerCivLabel: 'Rzym',
   defenderCivLabel: 'Grecja',
+  // Max AI difficulty (Trudny, trudnosc_poziom3_bonus_walka 0.05) on both sides.
+  attackerDifficultyCombatMult: 1.05, defenderDifficultyCombatMult: 1.05,
   ...(siege ? { siege: { defCiv: 'grecy' as const, builtBuildingIds: ['mury'] } } : {}),
 };
 const scene = new BattleScene(opts);
