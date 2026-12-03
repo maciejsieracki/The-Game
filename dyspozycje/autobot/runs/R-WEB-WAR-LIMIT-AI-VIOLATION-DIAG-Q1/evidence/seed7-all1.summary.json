@@ -1,0 +1,41 @@
+{
+  "seed": 7,
+  "diploLevel": null,
+  "harder": 1,
+  "allFlags": 1,
+  "playerAi": 1,
+  "graczAdnotacja": "gracz = autopilot",
+  "turnsRequested": 67,
+  "every": 1,
+  "endTurn": 67,
+  "rows": 1,
+  "stop": null,
+  "segment": true,
+  "stopAt": 67,
+  "resumed": true,
+  "slot": "dipl-measure-seed7-all1",
+  "flagi": {
+    "harder": true,
+    "napTor": false,
+    "sojuszTor": true,
+    "koalicja": true,
+    "zeroZaufania": true,
+    "wojnaSilaSojuszu": true,
+    "limitWojen": true
+  },
+  "counters": {
+    "gateActiveTurns": 0,
+    "bypassApplied": 0,
+    "stuckQueueHeals": 0,
+    "battlesAuto": 0,
+    "diploAudienceClosed": 0,
+    "armyMergeClosed": 8,
+    "techNoticeClosed": 2,
+    "aiOffersRejected": 5,
+    "aiOffersRejectAttempts": 5,
+    "forcedPeaceAccepted": 0
+  },
+  "aiOffersRejected": 5,
+  "aiOffersRejectAttempts": 5,
+  "wallSec": 567
+}
