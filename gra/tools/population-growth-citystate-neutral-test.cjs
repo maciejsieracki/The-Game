@@ -90,5 +90,20 @@ console.log('\n=== Wzrost: ten sam rywal, różny klucz cywilizacji ===');
   eq(withEgypt.total > neutral.total, true, 'premia Egiptu daje wyższy wzrost niż wartości neutralne');
 }
 
+console.log('\n=== Okablowanie w main.ts: wzrost i limit czytają mapę neutralną (nie ownerCivMap) ===');
+{
+  // Test okablowania: sprawdza źródło main.ts, bo sama funkcja czysta nie dowodzi, że ścieżka tury
+  // z niej korzysta. Na bazie (bez zmiany) te asercje są czerwone.
+  const mainSrc = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'main.ts'), 'utf8');
+  eq(mainSrc.includes('growthCivMapForSameTypeRivals(ownerCivMap, humanSeats.humanOwnerIds)'), true,
+    'main.ts buduje growthCivMap z ownerCivMap i humanSeats.humanOwnerIds');
+  eq(mainSrc.includes('ownerCivByOwnerId: growthCivMap,'), true,
+    'naliczenie tury (applyPostCentralPopulationGrowth) dostaje growthCivMap');
+  eq(mainSrc.includes('const civKey = growthCivMap.get(city.ownerId) ?? null;'), true,
+    'wzrost miasta (computeGrowthPercentV85) czyta civKey z growthCivMap');
+  eq(mainSrc.includes('populationMatrixByOwnerId: growthPopulationMatrixByOwnerId,'), true,
+    'macierz populacji w naliczeniu tury liczona z growthCivMap');
+}
+
 console.log('\n--- wynik: ' + passed + ' pass, ' + failed + ' fail ---\n');
 process.exit(failed > 0 ? 1 : 0);
