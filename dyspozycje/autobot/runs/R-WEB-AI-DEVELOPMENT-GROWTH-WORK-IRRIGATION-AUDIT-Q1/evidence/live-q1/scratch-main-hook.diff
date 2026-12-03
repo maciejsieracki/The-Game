@@ -1,0 +1,57 @@
+--- /home/user/The-Game/.claude/worktrees/wf_b0a6e236-f1c-1/gra/src/main.ts	2026-12-03 12:08:44.623578336 +0000
++++ /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/growth-audit/gra/src/main.ts	2026-12-03 12:11:16.095583753 +0000
+@@ -30606,6 +30606,29 @@
+       },
+       hasOwnCityAt: (q: number, r: number): boolean => hasOwnCityAt(cities, q, r, 0),
+     };
++    // AUDYT-WZROSTU (test-only, kopia poza repo): zrzut stanu miast, Nauki i puli Pracy do pomiaru tura po turze.
++    (window as any).__growthAudit = {
++      dump: () => ({
++        cities: cities.map((c: any) => ({
++          id: c.id, ownerId: c.ownerId, name: c.name, q: c.q, r: c.r, pop: c.population,
++          poziomRacji: c.poziomRacji ?? null, poziomRacjiOverride: !!c.poziomRacjiOverride,
++          wzrostUlamkowy: c.wzrostUlamkowy ?? 0, magazyn: c.magazynZywnosci ?? null,
++          foundedTurn: c.foundedTurn ?? null, startCityState: !!c.startCityState,
++          ulepszeniaFocus: c.ulepszeniaFocus ?? null, ulepszeniaPracaPercent: c.ulepszeniaPracaPercent ?? null,
++          rebel: !!c.rebelState, ownerNow: c.ownerId,
++        })),
++        placed: [...placedImprovements.entries()].map(([k, v]: any) => [k, Array.from(v as any)]),
++        nauka: (player as any).nauka ?? null,
++        zbadane: Array.from((player as any).zbadane ?? []),
++        aiPraca: [...aiPracaPoolByOwner.entries()],
++        rationDefaults: [...ownerDefaultPoziomRacji.entries()],
++      }),
++      setOwnerRation: (ownerId: number, level: number) => {
++        ownerDefaultPoziomRacji.set(ownerId, level as any);
++        broadcastPoziomRacjiToOwnerCities(cities, ownerId, level as any);
++        return [...ownerDefaultPoziomRacji.entries()];
++      },
++    };
+     (window as any).__eraTestDebug = {
+       prepareOneTechFromBronze: (): { remaining: string; era1Count: number } => {
+         const era1 = data.tech.filter(t => t.Epoka === 'Kamień');
+@@ -35344,7 +35367,7 @@
+        * z recon D dispatchu), którym tamten hak nie steruje — a jest własnością innego,
+        * zamkniętego tematu i nie wolno zmieniać mu domyślnego świata.
+        */
+-      startNewGame: (opts: { rivals?: string; cityStates?: number; civTypes?: number; seed?: number }): void => {
++      startNewGame: (opts: { rivals?: string; cityStates?: number; civTypes?: number; seed?: number; difficulty?: string; mapSize?: string; civId?: string }): void => {
+         const mqTier = mapQualityTierFromQuery('high');
+         const mqBundle = bundledMapQualityPreset(mqTier);
+         const advanced: NewGameAdvancedOptions = {
+@@ -35361,12 +35384,12 @@
+           cityLimitBase: 10,
+         };
+         void doStartGame({
+-          civId: 'rzymianie',
++          civId: opts.civId ?? 'rzymianie',
+           civName: 'Rzymianie',
+           epoch: 'Epoka Brązu',
+           epochId: 'braz',
+-          difficulty: 'Normalny',
+-          mapSize: 'Maly',
++          difficulty: opts.difficulty ?? 'Normalny',
++          mapSize: opts.mapSize ?? 'Maly',
+           rivals: opts.rivals ?? '6',
+           speed: 'Normalna',
+           worldType: 'Kontynenty',
