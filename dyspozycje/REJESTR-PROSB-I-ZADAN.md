@@ -11920,3 +11920,7 @@ R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1 r2/5: FC BLOCK (kandydat d3de7d9bd = kod 8
 
 ## 2026-12-03 — ECHO Q53=A, Q54=A; zgoda na FALĘ 955 i 956
 Właściciel: „Q53 a, Q54 a, wdrażaj FALĘ 955 i 956 na ROBOCZĄ”. Q53=A: pas ochronny rzek głównych zawężony do pola rzeki; Q54=A: dłuższe generowanie map zaakceptowane (czas nie jest bramką). [5] RIVERQ47B runda 3/5 (kod bazowy 8063aa973). FALA 955 = SAVEBLOCK (Q51=A), FALA 956 = CSNEUTRAL (Q52=A), każda osobno.
+
+## 2026-12-03 — WDROŻENIA: FALA 955 i FALA 956 na ROBOCZĄ (zgoda właściciela: „wdrażaj FALĘ 955 i 956 na ROBOCZĄ”)
+- **FALA 955** (blokada zapisu w oknie ataku komputera, Q51=A): main f04667894f80ddf74d8c38bdfda496e015bdb5bb; ROBOCZA MD5 a07d531efdf2899a467661c0e20e7719 (GitHub Raw zgodny); sidecary audio-pack-1/2/3 zgodne (5b990bc3…, 0a9a1047…, 9e88be9f…). Merge FC bc9e7cb1f (kod 89743f323) na 269a985da; gates: tsc 0, logic 213/213, test tematu REAL_FAIL=0/MUTANT_FAIL=0, battle-save-disabled 8/0, pre-battle-save OK, save-block-pre-capital 26/0.
+- **FALA 956** (miasta-państwa jak cywilizacja bez premii, Q52=A): main 63eb95cce910b7fe304a3b366c0d98d4d0d3a789; ROBOCZA MD5 9692c9a3196b1c52fc325cd76d06ab29 (GitHub Raw zgodny); sidecary bez zmian i zgodne. Merge FC f9add7506 (kod bed419e2b) na f04667894 bez konfliktów; gates: tsc 0, logic 213/213, population-growth-citystate-neutral 16/0, v85 86/0, v85-bonus 71/0, civ-bonusy 56/0, pace-save-migration 10/0. NIE ZMIERZONO: T30, ziarno 1337, podglądy ekonomii/prognoza AI.
