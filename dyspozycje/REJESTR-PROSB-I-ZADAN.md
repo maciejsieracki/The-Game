@@ -11917,3 +11917,6 @@ Właściciel: „Q52: R-WEB-CITYSTATE-INHERIT-PLAYER-CIV-DECISION-Q52 a”. Decy
 
 ## 2026-12-03 18:2x UTC — [5] Rzeki Q47=B runda 2: FC BLOCK (decyzje właściciela)
 R-WEB-MAP-RIVER-Q47B-COAST-STREAMS-Q1 r2/5: FC BLOCK (kandydat d3de7d9bd = kod 8063aa973 + raporty; refs/keep/RIVERQ47B-r2-fc = c14653dc0). Kod bez zmian. Zmierzono: (a) czas generowania >+20% (mediana +52…+376% na 6 z 7 map; głównie Q40=C, B dokłada +30% tylko na 168×120 kontynenty s42; maszyna obciążona); (b) przyczyna luk ujść = reguła otoczki drzew głównych — bez niej limit 7 spełniony na 4/4 map (168×120 kont./pangea/Ziemia: 16/15/16→7; 84×60 kont.: 14→7); (c) zapis z siatką mapy wczytuje identyczne rzeki (2/2), stare zapisy bez siatki dostają inną sieć; (d) map-gen-regression nie zakończony w 30 min (kand. i baza); mutacja M-B przeżywa. NIE WDRAŻAĆ. Pytania do właściciela (przez turniej C-018): Q53 (otoczka vs limit 7), Q54 (koszt czasu generowania).
+
+## 2026-12-03 — ECHO Q53=A, Q54=A; zgoda na FALĘ 955 i 956
+Właściciel: „Q53 a, Q54 a, wdrażaj FALĘ 955 i 956 na ROBOCZĄ”. Q53=A: pas ochronny rzek głównych zawężony do pola rzeki; Q54=A: dłuższe generowanie map zaakceptowane (czas nie jest bramką). [5] RIVERQ47B runda 3/5 (kod bazowy 8063aa973). FALA 955 = SAVEBLOCK (Q51=A), FALA 956 = CSNEUTRAL (Q52=A), każda osobno.

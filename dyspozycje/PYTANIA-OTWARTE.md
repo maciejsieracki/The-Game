@@ -32723,3 +32723,5 @@ Pas ochronny wokół dużych rzek vs limit 7 pól między ujściami. Turniej C-0
 
 ## R-WEB-MAP-GEN-TIME-COST-DECISION-Q54 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-03
 Koszt czasu generowania map po dodaniu krótkich rzek. Turniej C-018 wykonany (Sędzia: Projekt 1 z poprawkami); pytanie wysłane właścicielowi w czacie; rekomendacja A (zaakceptować dłuższe czekanie). Katalog: dyspozycje/autobot/runs/R-WEB-MAP-GEN-TIME-COST-DECISION-Q54/.
+
+ECHO 2026-12-03: R-WEB-MAP-RIVER-HALO-VS-MOUTH-GAP-DECISION-Q53 · STATUS: ROZSTRZYGNIĘTE — właściciel: „Q53 a” (zawęzić pas do samego pola rzeki głównej). R-WEB-MAP-GEN-TIME-COST-DECISION-Q54 · STATUS: ROZSTRZYGNIĘTE — właściciel: „Q54 a” (zaakceptować dłuższe generowanie). Realizacja: [5] RIVERQ47B runda 3 (ten sam ID).
