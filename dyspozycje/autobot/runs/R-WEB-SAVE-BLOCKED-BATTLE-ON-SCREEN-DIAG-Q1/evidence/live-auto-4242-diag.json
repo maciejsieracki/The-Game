@@ -1,0 +1,214 @@
+{
+ "dist": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/dist-battleflag",
+ "seed": 4242,
+ "scen": "war",
+ "variant": "auto",
+ "maxTurns": 3,
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": true,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "turns": [
+  {
+   "turnAfter": 2,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     }
+    ]
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     },
+     {
+      "cls": "DIV",
+      "z": "10100",
+      "btns": [
+       "KONTYNUUJ"
+      ],
+      "text": "Hetyci\nSKŁAD (9) · ATAKUJĄCY\nRzymianie\nSKŁAD (2) · OBROŃCA\nWOJSKA AI · 9\nPo walc"
+     }
+    ]
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-1 tura=2"
+   ]
+  },
+  {
+   "turnAfter": 3,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     },
+     {
+      "cls": "DIV",
+      "z": "10100",
+      "btns": [
+       "KONTYNUUJ"
+      ],
+      "text": "Hetyci\nSKŁAD (9) · ATAKUJĄCY\nRzymianie\nSKŁAD (2) · OBROŃCA\nWOJSKA AI · 9\nPo walc"
+     }
+    ]
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     },
+     {
+      "cls": "DIV",
+      "z": "10100",
+      "btns": [
+       "KONTYNUUJ"
+      ],
+      "text": "Hetyci\nSKŁAD (9) · ATAKUJĄCY\nRzymianie\nSKŁAD (2) · OBROŃCA\nWOJSKA AI · 9\nPo walc"
+     }
+    ]
+   },
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=3"
+   ]
+  },
+  {
+   "turnAfter": 4,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     },
+     {
+      "cls": "DIV",
+      "z": "10100",
+      "btns": [
+       "KONTYNUUJ"
+      ],
+      "text": "Hetyci\nSKŁAD (9) · ATAKUJĄCY\nRzymianie\nSKŁAD (2) · OBROŃCA\nWOJSKA AI · 9\nPo walc"
+     }
+    ]
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     },
+     {
+      "cls": "DIV",
+      "z": "10100",
+      "btns": [
+       "KONTYNUUJ"
+      ],
+      "text": "Hetyci\nSKŁAD (9) · ATAKUJĄCY\nRzymianie\nSKŁAD (2) · OBROŃCA\nWOJSKA AI · 9\nPo walc"
+     },
+     {
+      "cls": "civ-turn-transition",
+      "z": "100400",
+      "btns": [],
+      "text": "PRZEJŚCIE · TURA 4\n\nTeraz gra: Gracz\n\nTura 4 — twoja kolej"
+     }
+    ]
+   },
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=4"
+   ]
+  }
+ ],
+ "placed": {
+  "target": 7,
+  "type": "Wojownik",
+  "placed": 18
+ },
+ "windows": [
+  {
+   "turn": 1
+  }
+ ],
+ "trace": [
+  {
+   "turn": 1,
+   "poll": 3,
+   "click": "auto"
+  }
+ ],
+ "allLogs": [
+  "[Autosave] rotacyjny slot=autosave-1 tura=2",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=3",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=4"
+ ],
+ "errors": []
+}

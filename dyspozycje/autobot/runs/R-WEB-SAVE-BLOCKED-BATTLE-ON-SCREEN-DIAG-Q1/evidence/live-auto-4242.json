@@ -1,0 +1,140 @@
+{
+ "dist": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/dist-battleflag",
+ "seed": 4242,
+ "scen": "war",
+ "variant": "auto",
+ "maxTurns": 5,
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": true,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "turns": [
+  {
+   "turnAfter": 2,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-1 tura=2"
+   ]
+  },
+  {
+   "turnAfter": 3,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=3"
+   ]
+  },
+  {
+   "turnAfter": 4,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=4"
+   ]
+  },
+  {
+   "turnAfter": 5,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=5"
+   ]
+  },
+  {
+   "turnAfter": 6,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false
+   },
+   "logs": [
+    "[Autosave] pomijam -- bitwa na ekranie, tura=6"
+   ]
+  }
+ ],
+ "placed": {
+  "target": 7,
+  "type": "Wojownik",
+  "placed": 18
+ },
+ "windows": [
+  {
+   "turn": 1
+  }
+ ],
+ "trace": [
+  {
+   "turn": 1,
+   "poll": 2,
+   "click": "auto"
+  }
+ ],
+ "allLogs": [
+  "[Autosave] rotacyjny slot=autosave-1 tura=2",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=3",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=4",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=5",
+  "[Autosave] pomijam -- bitwa na ekranie, tura=6"
+ ],
+ "errors": []
+}

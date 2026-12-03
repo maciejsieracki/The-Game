@@ -1,0 +1,218 @@
+{
+ "dist": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/dist-battleflag",
+ "seed": 777,
+ "scen": "war",
+ "variant": "manual",
+ "maxTurns": 5,
+ "params": {
+  "barbariansLevel": "trudny",
+  "battleAlwaysManual": true,
+  "victoryMode": "moc_i_dominacja",
+  "buildingCostPace": "niski",
+  "kosztJednostekPace": "wysoki",
+  "wzrostLudnosciPace": "wysoki",
+  "ruchSwiataPace": "krotki",
+  "landFractionPercent": 30,
+  "landFractionCustom": false,
+  "cityStateDifficultyOverride": "normal",
+  "cityLimitBase": 10,
+  "diplomacyWarLevel": "trudna",
+  "kulturaReligiaLevel": "trudny",
+  "kulturaReligiaLevelAI": "trudny"
+ },
+ "turns": [
+  {
+   "turnAfter": 2,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": true,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "DIV",
+      "z": "9650",
+      "btns": [
+       "AUDIENCJA",
+       "ZAMKNIJ"
+      ],
+      "text": "ODKRYŁEŚ NOWĄ CYWILIZACJĘ\nRzymianie\nofensywna piechota + inżynieria · Legion (Le"
+     }
+    ]
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": []
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-1 tura=2"
+   ]
+  },
+  {
+   "turnAfter": 3,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": []
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "civ-turn-transition",
+      "z": "100400",
+      "btns": [],
+      "text": "PRZEJŚCIE · TURA 3\n\nTeraz gra: Gracz\n\nTura 3 — twoja kolej"
+     }
+    ]
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-2 tura=3"
+   ]
+  },
+  {
+   "turnAfter": 4,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": []
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "civ-turn-transition",
+      "z": "100400",
+      "btns": [],
+      "text": "PRZEJŚCIE · TURA 4\n\nTeraz gra: Gracz\n\nTura 4 — twoja kolej"
+     }
+    ]
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-3 tura=4"
+   ]
+  },
+  {
+   "turnAfter": 5,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "civ-turn-transition",
+      "z": "100400",
+      "btns": [],
+      "text": "PRZEJŚCIE · TURA 4\n\nTeraz gra: Gracz\n\nTura 4 — twoja kolej"
+     }
+    ]
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": [
+     {
+      "cls": "civ-turn-transition",
+      "z": "100400",
+      "btns": [],
+      "text": "PRZEJŚCIE · TURA 5\n\nTeraz gra: Gracz\n\nTura 5 — twoja kolej"
+     }
+    ]
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-4 tura=5"
+   ]
+  },
+  {
+   "turnAfter": 6,
+   "uiBefore": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": []
+   },
+   "uiAfter": {
+    "preBattle": false,
+    "scene": false,
+    "summary": false,
+    "hint": false,
+    "overlays": []
+   },
+   "logs": [
+    "[Autosave] rotacyjny slot=autosave-5 tura=6"
+   ]
+  }
+ ],
+ "placed": {
+  "target": 19,
+  "type": "Wojownik",
+  "placed": 18
+ },
+ "windows": [
+  {
+   "turn": 1
+  }
+ ],
+ "trace": [
+  {
+   "turn": 1,
+   "poll": 0,
+   "click": "close"
+  },
+  {
+   "turn": 1,
+   "poll": 1,
+   "click": "close"
+  },
+  {
+   "turn": 1,
+   "poll": 3,
+   "click": "deploy"
+  },
+  {
+   "turn": 1,
+   "poll": 4,
+   "click": "skip"
+  },
+  {
+   "turn": 1,
+   "poll": 5,
+   "click": "close"
+  },
+  {
+   "turn": 1,
+   "poll": 11,
+   "click": "close"
+  },
+  {
+   "turn": 1,
+   "poll": 12,
+   "click": "close"
+  }
+ ],
+ "allLogs": [
+  "[Autosave] rotacyjny slot=autosave-1 tura=2",
+  "[Autosave] rotacyjny slot=autosave-2 tura=3",
+  "[Autosave] rotacyjny slot=autosave-3 tura=4",
+  "[Autosave] rotacyjny slot=autosave-4 tura=5",
+  "[Autosave] rotacyjny slot=autosave-5 tura=6"
+ ],
+ "errors": []
+}
