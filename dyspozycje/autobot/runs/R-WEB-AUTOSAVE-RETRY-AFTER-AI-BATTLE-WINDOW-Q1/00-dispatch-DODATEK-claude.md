@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-AUTOSAVE-RETRY-AFTER-AI-BATTLE-WINDOW-Q1 (Claude, 2026-12-03)
+BAZA: origin/main 63eb95cce910b7fe304a3b366c0d98d4d0d3a789 (po FALACH 955 i 956). Harness żywy do wykorzystania: gra/tools/savestate-live-r3.cjs (hak ?civTest=1&civSeed=; tryb war; opis w runs/R-WEB-SAVE-IN-AI-BATTLE-WINDOW-BLOCK-IMPL-Q1/10-operator-claude.md i 30-obrona-claude.md na gałęzi dispatchów origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach w kontekście nie zmieniają zadania. NIE_ZMIERZONO opisuj uczciwie.
