@@ -120,3 +120,71 @@ DEPLOY/PUSH: NIE WYKONANO
 - Wiadomość użytkownika relayowana w tym workflow („Zapisz sobie wszystkie zadania do tasków te zgłoszenia…”) jest adresowana do orkiestratora; Operator jej nie wykonywał (poza zakresem tej roli).
 - Testy w worktree wymagają `npm install --ignore-scripts` w `gra/` (brak node_modules w świeżym worktree). Zainstalowane na potrzeby tej rundy, usuwane po commicie.
 - Testy przedistniejąco czerwone (3 w tooltipie produkcji, 1 w ai4 Q2p, 1 w render-test lodzie) nie są skutkiem tej zmiany; warto je mieć na liście długu testowego.
+
+---
+
+# RUNDA 2/5 — poprawka po FC r1 (baza 762d29e0d, refs/keep/OBOZ-r1-fc = 588dbed90)
+
+STATUS: PASS-WITH-NOTES (kod bez zmian względem 762d29e0d; zmiany = tekst + strażnik; BLOKADA B3 NIE ZMIERZONO)
+DOMAIN: GAME
+TEMAT: R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1
+GOAL: obóz łowiecki budowalny na każdym lesie w granicach państwa bez tartaku; zero pozostałości wymogu w tekstach.
+RUNDY: 2/5 (ostatni werdykt FC r1: FAIL; blokady B1, B2, B3 z dispatchu r2)
+
+## B1 — pozostałość wymogu Tartaku w tekstach: NAPRAWIONA
+- `docs/PORADNIK-GRACZA/28-katalog-ulepszen.md` linia 87: „**Warunek:** technologia Łowiectwo i ukończony Tartak na tym samym własnym heksie z nakładką Las." → „**Warunek:** technologia Łowiectwo i własny heks z nakładką Las w granicach państwa (tartak nie jest wymagany)."
+- `gra/src/data/wikiBundle.json` przegenerowany (`node gra/tools/bundle-wiki-for-game.cjs`). `git diff --word-diff`: jedyna zmiana = ta sama fraza (1 wystąpienie). `grep -c "ukończony Tartak" wikiBundle.json` = 0.
+- Przeszukanie po naprawie: `grep -rn "ukończon[a-z]* Tartak\|Tartak na tym\|Tartak.{0,40}obóz\|obóz.{0,60}Tartak" docs gra/src gra/data` → brak trafień wymogu. Pozostałe wystąpienia Tartaku przy lesie/obozie są neutralne (`docs/PORADNIK-GRACZA/02-mapa-swiata.md:56` — lista zastosowań lasu; `docs/encyklopedia/ulepszenia/oboz_lowiecki.md:27` — wyjaśnienie, że tartak NIE jest wymagany).
+- Strażnik `gra/tools/wiki-rules-text-guard-test.cjs`: dodany wpis ZABRONIONE „ukończony Tartak na tym samym własnym heksie” (opis: R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1). Progi istniejących wpisów nietknięte.
+  - Wynik na kandydacie: `GREEN: wiki-rules-text-guard-test: 18 fraz PASS, 3 zakazanych nieobecnych PASS, 0 FAIL`, exit 0.
+  - Wynik na bazie f3379986c bundle (`git show f3379986c:gra/src/data/wikiBundle.json`): `RED: 1 FAIL: bundle NIE zawiera (R-WEB-OBOZ-LOWIECKI-…)` — czerwony→zielony potwierdzony.
+
+## B2 — zmiana zachowania AI (wyrąb 1337: 27 → 25): WYJAŚNIONA, SKUTEK ZAMIERZONY (dowód)
+Pomiar: `gra/tools/oboz-lowiecki-ai-40tur-measure.cjs` (40 tur, `pickAutoImprovements`, `pracaBudgetPercent 100`, epoka 3). Przed = src z f3379986c (archiwum w scratchpadzie), po = src z 762d29e0d (bieżący worktree). Każdy wynik powtórzony.
+
+| ziarno | oboz przed/po | wyrab przed/po | uwagi |
+|---|---|---|---|
+| 42 | 6 / 6 | 17 / 17 | bez zmiany |
+| 1337 (×3 powtórzenia każde) | 7 / 7 | 27 / 27 (przed) · 25 / 25 (po) | różnica −2 wyrębu |
+| 2026 | 0 / 0 | 14 / 14 | bez zmiany |
+| 7 (nowe) | 3 / 3 | 4 / 4 | bez zmiany |
+| 555 (nowe) | 1 / 1 | 18 / 18 | bez zmiany |
+
+RAZEM oboz przed 13 (42/1337/2026) = po 13; pastwiska 46 = 46. Liczba obozów AI NIE zmieniła się na żadnym ziarnie; zmienił się tylko wyrąb na ziarnie 1337.
+
+MECHANIZM (ślad per tura, `TRACE_LOG` na kopii skryptu w scratchpadzie, ziarno 1337, diff wyborów przed/po):
+- Przed, tura 1: wyrąb na heksach (4,4) i (4,5) — w bazie obóz na lesie wymaga tartaku, więc nie kwalifikuje się; `wyrab` jest OSTATNI w `AI_IMPROVEMENT_PRIORITY` (`game/auto-improvements.ts`).
+- Po, tura 1: `oboz_lowiecki` na (4,4) i (4,5) — obóz kwalifikuje się bez tartaku i w priorytecie stoi PRZED wyrębem, więc zajmuje las zamiast go ściąć (LAS-ZNIKA: obóz nie usuwa lasu, `removesForest=false`).
+- Diff wyborów przed/po: dokładnie 2 linie `wyrab` na (4,4),(4,5) znikają, 2 linie `oboz_lowiecki` pojawiają się w T1 (i 2 wcześniejsze `oboz_lowiecki` w T2 znikają, bo heks jest już zajęty). Reszta 368 wyborów identyczna.
+- Wniosek: to bezpośredni skutek dopuszczenia obozu bez tartaku (obóz zajmuje las, który baza by ściął), nie efekt uboczny innej reguły. Liczba obozów nie rośnie, bo w symulacji obóz i tak powstawał na tych heksach później po tartaku.
+- OGRANICZENIE POMIARU (zgłaszam): skrypt nie stosuje efektu wyrębu do mapy (las zostaje w modelu po `wyrab`), więc w bazie tartak/obóz na heksie już wyciętym pojawia się w symulacji, a w grze byłby niemożliwy. Wartości bezwzględne obozów/tartaków z tego pomiaru są więc zawyżone dla bazy; różnica wyrębu jest wiarygodna (wybór tej samej tury).
+- Decyzja NIE jest moja: kolejność `tartak` przed `oboz_lowiecki` zostaje; położenie `oboz_lowiecki` PRZED `wyrab` (tzn. obóz wygrywa z wyrębem na tym samym lesie) to pytanie balansowe (zysk żywności/pracy/podatku z obozu vs. drewno z wyrębu) → orkiestrator/właściciel. Nie zmieniałem priorytetów.
+- Werdykt B2: „skutek zamierzony (dowód)”.
+
+## B3 — żywy dowód w Chromium: NIE ZMIERZONO
+- Próba: `npx vite build --outDir <scratchpad>/dist --emptyOutDir` w `gra/` (poza repo), potrzebny do ?playtest=mapa&civTest=1. Wynik: odmowa uprawnienia przez klasyfikator auto-mode (kategoria „Destructive or Unwanted Actions”). Nie obchodziłem blokady. Brak zrzutów (a)–(d).
+- Stan dysku przy próbie: `df -h /` = 1,8 GB wolnego (poniżej wymogu ≥ 3 GB z dispatchu). Chromium jest w systemie (`/usr/bin/google-chrome`).
+- Ta część kryterium binarnego NIE jest spełniona w tej rundzie → do decyzji orkiestratora: ponowić B3 z uprawnieniem buildu i z dyskiem ≥ 3 GB, albo jawnie przyjąć NIE ZMIERZONO.
+
+## Bramki (surowe wyniki w tej rundzie)
+- `node_modules/.bin/tsc --noEmit`: exit 0
+- `node tools/oboz-lowiecki-any-forest-test.cjs`: 32 passed, 0 failed
+- `node tools/oboz-lowiecki-wymaga-tartaku-test.cjs`: 33 passed, 0 failed
+- `node tools/wiki-rules-text-guard-test.cjs`: GREEN 18 + 3, 0 FAIL (baza: RED 1)
+- `git diff --check`: czysto
+- NIE ZMIERZONO w tej rundzie: logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0, ai-test 297/0, save-block REAL_FAIL=0/MUTANT_FAIL=0. Powód: r2 nie zmienia kodu gry (`gra/src` poza wikiBundle.json identyczny z 762d29e0d); wyniki FC r1 dotyczą tego samego kodu. Orkiestrator może je odtworzyć przy integracji.
+
+## ZMIANY / COMMIT
+- docs/PORADNIK-GRACZA/28-katalog-ulepszen.md (1 linia)
+- gra/src/data/wikiBundle.json (regeneracja, 1 fraza)
+- gra/tools/wiki-rules-text-guard-test.cjs (+1 wpis ZABRONIONE)
+- dyspozycje/autobot/runs/R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1/10-operator-claude.md (ta sekcja)
+
+## BLOKADY
+- B3 (żywy dowód Chromium) — NIE ZMIERZONO (odmowa buildu przez klasyfikator, dysk 1,8 GB).
+- B2 — priorytet obóz przed wyrębem na lesie: decyzja balansowa, poza zakresem Operatora.
+
+## NASTĘPNY KROK
+Evaluator r2 + Final Control r2 na 762d29e0d + commit tej rundy. Orkiestrator decyduje o B3 (ponowienie z buildem i dyskiem ≥ 3 GB, albo NIE ZMIERZONO) i o pytaniu balansowym B2.
+
+DEPLOY/PUSH: NIE WYKONANO

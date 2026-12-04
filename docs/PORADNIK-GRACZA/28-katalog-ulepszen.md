@@ -84,7 +84,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 - **Brąz:** +2 żywności, +2 pracy, +5 podatku.
 - **Żelazo:** +3 żywności, +3 pracy, +7 podatku.
 Dozwolony teren: nakładka Las na dowolnym terenie bazowym.
-**Warunek:** technologia Łowiectwo i ukończony Tartak na tym samym własnym heksie z nakładką Las.
+**Warunek:** technologia Łowiectwo i własny heks z nakładką Las w granicach państwa (tartak nie jest wymagany).
 
 
 ### Przykład liczbowy

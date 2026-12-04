@@ -53,6 +53,7 @@ const WYMAGANE = [
 
 const ZABRONIONE = [
   { opis: 'R28 notatka techniczna usunięta z poradnika', frag: 'Status v1 — verify w buildzie' },
+  { opis: 'R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1: obóz łowiecki nie wymaga już ukończonego tartaku', frag: 'ukończony Tartak na tym samym własnym heksie' },
   { opis: 'R08 stare zdanie bez wyjątku nie może zostać', frag: 'Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. Slot' },
 ];
 
