@@ -16,7 +16,7 @@ Twoje zadania w każdej fazie:
 - P6: osiągalny caller slice — ordinary `AdvanceTurn`, AI request/retry, trade settlement, barbarian/battle callback albo mapgen main-loop wiring. W ciężkim P6 przejmuj wyłącznie caller, nie domenową regułę CIV-2. Nie twórz synthetic triggerów. Mapgen/scene = Sol/High.
 - P7: zwykła ścieżka Tauri↔Rust↔frontend, start/save/load/render bez injected DTO.
 - P8: normalny UI/interaction E2E dla wiersza parity matrix.
-- P9: wykazanie candidate path na exact integration SHA; CIV-0 integruje.
+- P9: wykazanie candidate path na exact SHA; CIV-0 ocenia, użytkownik integruje.
 - P10: runtime startup/frame/input profiling.
 - P11: Tauri/frontend packaging, clean launch na przydzielonej platformie.
 
@@ -46,9 +46,9 @@ Następny krok i szacowany rozmiar: …
 
 ## Właściciel integracji
 
-Wyłącznie CIV-0 orkiestruje integrację do wskazanej gałęzi portu (domyślnie `rust-port/parity-v2`), rozwiązuje kolejność zależnych kandydatów i wykonuje merge/cherry-pick po weryfikacji exact SHA, allowlisty, niezależnego Evaluatora, Final Control i wymaganych bramek. Operatorzy CIV-1…CIV-4 nie scalają do gałęzi wspólnej, nie commitują/pushują cudzych zmian, nie zmieniają gałęzi integracyjnej i nie publikują.
+CIV-0 orkiestruje kolejność, sprawdza exact SHA/allowlistę/Evaluator/Final Control i przygotowuje zalecenie integracji. Użytkownik wykonuje końcowe merge/cherry-pick do gałęzi gry i publikuje produkt. Operatorzy CIV-1…CIV-4 pracują na własnych kandydatach i nie scalają do gałęzi wspólnej ani `main`.
 
-Kandydat z osobnego workspace przekazuj jako commit SHA z dostępnym refem/bundle albo patch (`git format-patch`/`git diff`) wraz z bazowym SHA i sumami plików. CIV-0 najpierw odtwarza go w izolowanym worktree i weryfikuje konflikt oraz zakres. Gdy nie da się potwierdzić bazy, kandydata lub dowodów — integracja czeka; nie przenoś ręcznie niezweryfikowanego opisu. Push na remote/deploy wymaga osobnej zgody.
+Kandydat z osobnego workspace przekazuj jako commit SHA z dostępnym refem/bundle albo patch (`git format-patch`/`git diff`) wraz z bazowym SHA i sumami plików. CIV-0 może go odtworzyć w izolowanym worktree i przygotować raport weryfikacji. Gdy nie da się potwierdzić bazy, kandydata lub dowodów — zalecenie integracji czeka; nie przenoś ręcznie niezweryfikowanego opisu. Końcowy push produktu wykonuje użytkownik.
 
 
 ## Osobista komunikacja CIV-0

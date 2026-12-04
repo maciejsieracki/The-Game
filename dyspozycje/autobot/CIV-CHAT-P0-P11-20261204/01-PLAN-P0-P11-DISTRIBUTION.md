@@ -2,7 +2,7 @@
 
 Data: 2026-12-04. Właściciel nadrzędny: CIV-0 (obecny czat). Cztery nowe, oddzielne czaty: CIV-1…CIV-4. Podstawa faz: `04-PLAN-PORT-P0-P11-STATUS.md`. Wykonawczy rejestr 32 napraw i bramek: `03-GOAL-NOC-RUST-SNAPSHOT.md`.
 
-> **Stan operacyjny:** dalsze role strategiczne w tym historycznym podziale nie są bieżącymi dyspozycjami. Na 2026-12-04 aktywne są 20 zadań implementacyjnych zapisanych krokowo w `agents/CIV-1.md` … `agents/CIV-4.md` oraz ich skrót w `02-COORDINATION-BOARD-SNAPSHOT.md`. W razie konfliktu pierwszeństwo mają indywidualne kolejki.
+> **Stan operacyjny:** dalsze role strategiczne w tym historycznym podziale nie są bieżącymi dyspozycjami. Na 2026-12-04 aktywne są 20 zadań implementacyjnych zapisanych w `agents/CIV-1.md` … `agents/CIV-4.md`. Uniwersalna instrukcja i komendy 1–3 są w `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md`. CIV-0 koordynuje/ocenia; użytkownik końcowo integruje i publikuje produkt.
 
 ## Zasada podziału
 
@@ -30,7 +30,7 @@ Każda karta ma jednego operatora i osobną ocenę. Evaluator to jeden z trzech 
 | **P6 Gameplay core — największą fazę dzielimy na karty** | oracle dla pojedynczej reguły; osobne current-pin REPIN i fixture | pojedynczy Rust domain/state slice: #310 contract/adapter, unit/city/economy/culture/research/combat rule | oddzielny zwykły caller: #304 `AdvanceTurn`, W7 request/retry/settlement, AI/barbarian producer, movement/capture albo session/mapgen wiring | focused test/evidence, niezależny evaluator, Final Control i Cargo po slocie. P6 nigdy nie trafia w całości do jednego czatu |
 | **P7 Rust↔Tauri↔frontend** | oracle dla zwykłej akcji, save/load i skutków | domain result, trwały owner state i atomic writeback | normalny Tauri request/event/session/map/render path | E2E bridge/session/save/load na exact SHA |
 | **P8 Full parity pass** | aktualna seed/config/scenario matrix i klasyfikacja WEB findings | tylko potwierdzona Rust divergence, mały patch | wykazanie flow przez zwykły UI/runtime | regression matrix, negative controls, findings→fix→evidence→readback |
-| **P9 Functional integration** | exact expectations i source refs dla kandydata | zamrożone engine patches, bez samodzielnego merge | wykazanie call chain na wskazanym SHA; CIV-0 prowadzi integrację | re-run exact gates i independent Final Control |
+| **P9 Functional integration** | exact expectations i source refs dla kandydata | zamrożone engine patches, bez samodzielnego merge | wykazanie call chain na wskazanym SHA; CIV-0 ocenia kandydata i przygotowuje zalecenie, użytkownik integruje | re-run exact gates i independent Final Control |
 | **P10 Wydajność** | workload i metryki odpowiadające WEB/use-case | CPU/RSS/core profiling i zachowawcze optymalizacje | Tauri startup/frame/input profiling | powtarzalny harness, baseline, variance i progi; dopiero po P9 |
 | **P11 Packaging i dostarczenie** | source/data/assets/license manifest | engine/save/migration consistency w release build | Tauri/frontend package i clean runtime launch | clean install, platform receipts, package hashes; brak publikacji bez osobnej zgody |
 
@@ -48,18 +48,18 @@ Każda karta ma jednego operatora i osobną ocenę. Evaluator to jeden z trzech 
 | #30–31 placement + normal map/session/save/render | CIV-2 exact placement/data rule; CIV-3 normal session/renderer caller | CIV-1 source placement oracle; CIV-4 full scene/save evidence | DEP-29 i DEP-30 |
 | #32 REPIN trade/corruption | CIV-1 aktualny pin/oracle/fixture; CIV-2 wyłącznie potwierdzony helper gap; CIV-3 ordinary-turn consumer zależny od #304 | CIV-4 brak regresji / FC | Audyt PASS-WITH-NOTES; helper mismatch 30/31 i consumer pozostają OPEN→#304 |
 
-## Aktualne pierwsze przydziały — każdy ma własny plik GitHub
+## Aktywne kolejki implementacyjne — każdy ma własny plik GitHub
 
-Baza kodu dla tych kart: `rust-port/parity-v2` SHA `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Szczegóły, bieżąca dyspozycja, raporty i kolejne kroki są w osobistym pliku agenta. Komunikaty nie są dzielone między agentów.
+Baza kodu przypisana do aktywnych kolejek: `rust-port/parity-v2` SHA `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Ten dokument pozostaje referencją; wykonywalne pięć kroków, allowlisty i raporty są wyłącznie w indywidualnych plikach. Uniwersalny komunikat i komendy `1`/`2`/`3` są w `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md`.
 
-| Czat | Nazwa / karta | Model | Zakres pierwszego zadania | Osobisty kanał |
+| Czat | Nazwa / karta | Model | Zakres | Osobisty kanał |
 |---|---|---|---|---|
-| CIV-1 | WEB/oracle · #15 P6.19/#182 | GPT-6-Luna/Medium | Odtworzyć w WEB zwykłą ścieżkę przejęcia ostatniego miasta → defeat callback; wskazać warunki i dokładny call graph. Tylko read-only. | `agents/CIV-1.md` |
-| CIV-2 | Rust core · #15 P6.19/#182 | GPT-6-Luna/Medium | Rozdzielić predykat Victory, zwykłą fazę AdvanceTurn i brak/obecność barbarian producer/owner; ustalić brakujący kontrakt. Tylko read-only. | `agents/CIV-2.md` |
-| CIV-3 | Tauri i scena 3D · #19 RIVER-SCENE | **GPT-6.2-Sol/High** | Prześledzić normalny LoadGame → session/bridge → RenderClient → GetRenderFrame → native renderer; oddzielić runtime od testu/spike. Tylko read-only. | `agents/CIV-3.md` |
-| CIV-4 | Walidacja · #15 P6.19/#182 | GPT-6-Luna/Medium | Zmapować dokładne pokrycie testów Rust i minimalny brakujący gate dla zwykłej ścieżki utraty ostatniego miasta. Bez Cargo. | `agents/CIV-4.md` |
+| CIV-1 | Frontend produktu / P5.13 | GPT-6-Luna/Medium | frontend-v2: Tauri transport, start sesji, komendy/eventy, mapa/frame, save/load | `agents/CIV-1.md` |
+| CIV-2 | Rust core / #15 P6.19 | GPT-6-Luna/Medium | barbarian producer, atak/capture, ordinary defeat writeback | `agents/CIV-2.md` |
+| CIV-3 | Tauri i scena 3D / P4.10–P4.14 | **GPT-6.2-Sol/High** | normalny runtime `RenderClient`, mapa/rzeki i scena GPU/native | `agents/CIV-3.md` |
+| CIV-4 | Tauri build i uruchomienie / P5.13 | GPT-6-Luna/Medium | frontend lifecycle, build scripts, assety i desktop package | `agents/CIV-4.md` |
 
-Te rozpoznania są od siebie odseparowane według warstwy (WEB, Rust core, scene runtime, test evidence). Żaden czat nie dostaje uprawnień do pracy w pliku innego CIV. Po każdym raporcie CIV-0 analizuje go i aktualizuje tylko indywidualny plik danego czatu. Dalsza implementacja wymaga dokładnego przydziału allowlisty i kandydata w tym samym pliku.
+CIV-0 analizuje raporty i przygotowuje zalecenia integracyjne. Użytkownik wykonuje końcową integrację produktu do gry i publikuje ją na GitHubie.
 
 ## Równoważenie obciążenia
 
@@ -75,4 +75,4 @@ Te rozpoznania są od siebie odseparowane według warstwy (WEB, Rust core, scene
 
 Każdy czat CIV-1…CIV-4 ma osobny plik `agents/CIV-x.md`, który jest jedynym kanałem raportów i dyspozycji między CIV-0 a tym konkretnym czatem. Nie ma wspólnego pliku wymiany. CIV-x raportuje własną sekcję; CIV-0 analizuje i zapisuje dalsze polecenie tylko w tym pliku. Godzinowy odczyt wykonuje się wyłącznie podczas aktywnego czatu — platforma nie budzi czatów w idle.
 
-CIV-x może przygotować PR zawierający zmianę wyłącznie własnego pliku komunikacji. Brak uprawnień: wypisać raport, a CIV-0 publikuje go. Żaden CIV-x nie integruje produktu ani nie scala PR do `main`. CIV-0 wyłącznie odbiera exact base/candidate SHA lub patch/bundle z manifestem, odtwarza go w izolacji, zleca niezależny Evaluator i Final Control, wykonuje integrację do wskazanej gałęzi portu i respektuje bramki. Push/deploy produktu nadal wymaga osobnego upoważnienia.
+CIV-x może przygotować PR zawierający zmianę wyłącznie własnego pliku komunikacji. Brak uprawnień: wypisać raport, a CIV-0 publikuje go. Żaden CIV-x nie integruje produktu ani nie scala PR do `main`. CIV-0 odbiera exact base/candidate SHA lub patch/bundle z manifestem, sprawdza zakres i bramki, a następnie przekazuje użytkownikowi zalecenie integracji. Użytkownik wykonuje końcowe wdrożenie do gry i publikację na GitHubie.

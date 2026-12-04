@@ -11,7 +11,7 @@ Stan: 2026-12-04. CIV-0 jest głównym orkiestratorem; CIV-1…CIV-4 to oddzieln
    - CIV-3: `handoffs/03-CIV-3-CALLERY-TAURI-3D.md` + `agents/CIV-3.md`
    - CIV-4: `handoffs/04-CIV-4-WALIDACJA.md` + `agents/CIV-4.md`
 3. Wspólne pliki niżej są **referencjami tylko do odczytu**, nie kanałem komunikacji. Czytaj statusy i plan w wersji opublikowanej na tej gałęzi. Nie odwołuj się do lokalnego `/workspace` ani scratch CIV-0.
-4. Wykonuj kolejkę z sekcji `Kolejka` we własnym `agents/CIV-x.md` od razu i po kolei. Raportuj po każdym wdrożonym kroku; nie kończ kartą read-only ani nie czekaj na kolejne polecenie.
+4. Wykonuj kolejkę z sekcji `Kolejka` we własnym `agents/CIV-x.md` od razu i po kolei. Obsługuj komendy `1`/`sprawdź`, `2`/`plan`, `3`/`sprzątnij` zgodnie z częścią wspólną instrukcji. Raportuj po każdym wdrożonym kroku.
 5. Raport i dalsze polecenia zapisuj wyłącznie w swoim `agents/CIV-x.md`. Nie czytaj ani nie edytuj plików komunikacji innych CIV.
 
 ## Pliki referencyjne na GitHubie
@@ -28,4 +28,4 @@ Repo i kod: `https://github.com/maciejsieracki/The-Game`. Koordynacja/personalne
 
 Każdy plik `agents/CIV-x.md` jest prywatnym kanałem CIV-0 z jednym czatem CIV-x. Raporty wpisuje wyłącznie jego właściciel lub CIV-0. Gdy agent nie ma prawa pushować, wkleja gotowy blok raportu do swojego czatu, a CIV-0 aktualizuje tylko ten indywidualny plik i publikuje commit na gałęzi koordynacyjnej. Nie przenosimy raportów do wspólnego pliku.
 
-Heartbeat jest proceduralny: odczyt własnego pliku przy starcie i raz na godzinę tylko podczas aktywnego czatu. Żaden scheduler nie budzi bezczynnego czatu. Jedynie CIV-0 integruje kod do gałęzi portu/main. Agent pracuje na swojej gałęzi kandydującej, przekazuje exact candidate SHA lub patch; nie scala produktu.
+Heartbeat jest proceduralny: odczyt własnego pliku przy starcie i raz na godzinę tylko podczas aktywnego czatu. Żaden scheduler nie budzi bezczynnego czatu. CIV-0 analizuje raporty i przygotowuje zalecenia integracyjne; użytkownik kończy integrację do gry i publikuje ją na GitHubie. Agent przekazuje exact candidate SHA lub patch; nie scala produktu.

@@ -19,7 +19,7 @@ Każdy czat ma pięć konkretnych zadań w kolejce (łącznie 20). Aktywna kolej
 
 CIV-4 zakończył wcześniej mapę luk testowych #15; jej wynik został zachowany jako historia. Użytkownik wskazał, że priorytetem jest implementacja, dlatego CIV-4 nie wraca do mapy testów. Współdzielone pliki planu są kontekstem tylko do odczytu. Dokładne kroki, allowlisty, kryteria i raporty są wyłącznie w indywidualnych plikach powyżej.
 
-Tylko CIV-0 integruje kod do `rust-port/parity-v2` / `main`. Kandydaci pozostają na osobnych gałęziach i nie edytują wspólnych ścieżek. Kolejki są rozłączne po plikach, by prace mogły toczyć się równolegle.
+CIV-0 analizuje kandydatów, zapisuje następną dyspozycję w osobnym pliku i przygotowuje zalecenie integracji. Użytkownik kończy integrację do gry i publikuje produkt na GitHubie. Kandydaci pozostają na osobnych gałęziach; kolejki rozdzielono po plikach.
 
 ## Stan prac i blokady
 
@@ -30,11 +30,15 @@ Tylko CIV-0 integruje kod do `rust-port/parity-v2` / `main`. Kandydaci pozostaj�
 
 Pełny backlog 32 pozycji i status faz P0–P11 są w `03-GOAL-NOC-RUST-SNAPSHOT.md` i `04-PLAN-PORT-P0-P11-STATUS.md`. Te dwa pliki są snapshotami, nie kanałami komunikacji ani nowszymi dyspozycjami.
 
+## Komendy operacyjne
+
+Komendy `1`/`sprawdź`, `2`/`plan` i `3`/`sprzątnij` są zdefiniowane w jednym miejscu: `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md`. Obowiązują CIV-0 i wszystkie CIV-x.
+
 ## Reguły koordynacji
 
 - Cztery osobne pliki `agents/CIV-1.md`…`agents/CIV-4.md` są jedynymi kanałami raportów/dyspozycji: CIV-0 ↔ dokładnie jeden czat.
 - Nie ma wspólnego pliku wymiany. CIV-0 publikuje analizę i następną dyspozycję w pliku konkretnego agenta.
 - Wspólne plan/goal/board są read-only; nie pozwalają agentowi czytać ani pisać prywatnej sekcji innego CIV.
 - Raporty mogą być aktualizowane PR-em zmieniającym tylko własny plik komunikacji. Brak uprawnień GitHub: agent wkleja raport do swojego czatu, CIV-0 publikuje go w jego pliku.
-- Tylko CIV-0 integruje kod do `rust-port/parity-v2`. Żaden czat nie scala produktu ani PR do `main`.
+- CIV-0 koordynuje ocenę kandydatów; końcową integrację i publikację produktu robi użytkownik. Żaden czat CIV ani CIV-0 nie scala produktu do `main`.
 - Heartbeat godzinowy jest wykonywany, gdy czat jest aktywny; idle nie jest automatycznie wybudzany.
