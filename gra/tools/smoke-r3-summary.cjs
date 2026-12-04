@@ -4,6 +4,8 @@
  * Tylko ODCZYT. Wejscie: katalog <root> z podkatalogami `<kand|base>-<ziarno>` (wyjscie smoke-maxsettings-driver.cjs
  * = ai-economy-measure-run.cjs: seed<S>.jsonl / .summary.json / .events.log / .console.json / .probe.jsonl / .settings-readback.json).
  * Uzycie: node smoke-r3-summary.cjs <root> [--json <plik>] [--seeds 4242,1337,7,2026]
+ * UWAGA (obrona r3, zarzut 5): dowody w evidence/r3 sa ZACOMMITOWANE jako *.gz. Przed uruchomieniem
+ * rozpakuj je na KOPII katalogu (np. `gunzip -k -r <kopia>`); na plikach .gz narzedzie zwraca BRAK i puste kolumny.
  */
 const fs = require('fs');
 const path = require('path');

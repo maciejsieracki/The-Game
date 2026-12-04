@@ -1,6 +1,6 @@
 # R-WEB-FULL-GAME-SMOKE-60T-MAX — obrona Operatora (runda 2/5)
 
-STATUS: PASS-WITH-NOTES
+STATUS: BLOCK (korekta obrony r3: wcześniejszy PASS-WITH-NOTES nie uwzględniał luki maksimum, zarzut 1 i 6)
 DOMAIN: GAME (pomiar; zero zmian gra/src i gra/data)
 TEMAT: R-WEB-FULL-GAME-SMOKE-60T-MAX
 GOAL: odpowiedzieć na zarzuty Evaluatora (aa31d4c1e) z dowodem; poprawić raport i dowody; ustalić, które ustawienia były naprawdę maksymalne.
@@ -159,3 +159,59 @@ BLOKADY: pomiar 8 partii na maksimach nie wykonany (zarzuty 1, 2, 5b–8); anoma
 RUNDY: 3/5 (obrona). Ostatni werdykt FC r1: FAIL. Decyzja wymagana: przydział kolejnej rundy na pomiar live (hak ustawień maksimów + logi zdarzeń przejęcia).
 NASTĘPNY KROK: osobna runda 4 z hakiem ustawień i przejęcia miasta; alternatywnie orkiestrator może zdecydować o zamknięciu tematu z wynikiem „zarzuty kodowe przyjęte, pomiar NIE ZMIERZONO”.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+# OBRONA r3 — odpowiedź na zarzuty Evaluatora (commit a99a4fe45)
+
+STATUS: BLOCK
+DOMAIN: GAME (pomiar; zero zmian gra/src i gra/data)
+TEMAT: R-WEB-FULL-GAME-SMOKE-60T-MAX
+GOAL: odpowiedź na zarzuty 1–6 z dowodem; korekta statusu; bez nowych pomiarów w tej rundzie.
+ZMIANY/COMMIT: `gra/tools/smoke-r3-summary.cjs` (nagłówek: instrukcja rozpakowania .gz, zarzut 5); ten raport. Kod gry bez zmian. Commit NIE wykonany: próba commitu została odrzucona przez regułę uprawnień (zob. niżej).
+TESTY: `node --check gra/tools/smoke-r3-summary.cjs` = OK (składnia). Brak nowych partii (zarzut 1).
+BLOKADY: maksimum NIE osiągnięte dla „automatu ulepszeń” i „Administratorów” (zarzut 1); skutek Q57=C w pełnej partii NIE ZMIERZONY (zarzut 4); T32 ziarna 2026 NIE WYJAŚNIONE (zarzut 3); commit odrzucony przez uprawnienia.
+RUNDY: 3/5 (obrona w tej samej rundzie, bez nowej rundy Operatora).
+NASTĘPNY KROK: osobna runda Operatora z driverem ustawiającym `administratorsEnabled=true`, zatrudnienie administratora i `pracaAutoPercent=100` przez haki civTest (zarzut 1), potem 8 partii; Evaluator ponownie. Commit tej obrony: orkiestrator.
+DEPLOY/PUSH: NIE WYKONANO
+
+## Zarzut 1 — PRZYJMUJĘ (maksimum automatu i Administratorów NIE ustawione)
+
+Trafny zarzut. `buildMaxParams` w `gra/tools/smoke-maxsettings-driver.cjs` ma `administratorsEnabled: false`, a `pracaAutoPercent` nie jest ustawiany. Mój wcześniejszy zapis „brak ścieżki bez Administratorów” był wnioskiem bez próby; przyjmuję zarzut.
+
+Ścieżka istnieje (odczyt kodu, nie uruchomiona):
+- `gra/src/ui/newGameFlow.ts:187` i `:2299` — opcja kreatora `administratorsEnabled`, domyślnie wyłączona.
+- `gra/src/game/civ-test-hooks.ts:220` — hak `setAutoBuild(v)` → `gra/src/main.ts:33121` (tylko ?civTest=1) ustawia `administratorsEnabled`.
+- `gra/src/game/civ-test-hooks.ts:228` — hak `setPolicy(ownerId, {pracaAutoPercent: 100})`; zakres 0–100 (`gra/src/game/cities.ts:219`), domyślnie 33 (`:230`).
+- Automat działa tylko z zatrudnionym administratorem (`gra/src/ui/administratorPanel.ts:369`, `gra/src/main.ts:11081`), więc driver musi też zatrudnić administratora (`hireCityAdministratorForPlayer`, `gra/src/main.ts:11078`; koszt ze skarbca).
+- Wniosek: wyniki r3 dotyczą konfiguracji BEZ automatu ulepszeń (zerowy wkład), nie maksimum.
+
+Nie zmierzono: 8 partii z nowym driverem wymaga bundle (w tym worktree brak `node_modules`), ok. 2–3 h przebiegów przy load ~10 na 4 rdzeniach oraz nowego pliku runnera. Status BLOCK.
+
+## Zarzut 2 — PRZYJMUJĘ jako uwagę
+
+Miasta-państwa 2, mapa Standardowy, świat Kontynenty nie są dowiedzionym maksimum. Wzrost „wysoki” (×1,5) jest najszybszym wzrostem, ale dla gracza łatwiejszym — rozstrzygnięcie dla orkiestratora. Trudność miast-państw, limit miast, tryb trafień: tylko echo parametrów, NIE ZMIERZONO.
+
+## Zarzut 3 — PRZYJMUJĘ
+
+T32 (ziarno 2026) w r3 nie powtórzono na maksimach; odpowiedź „klasa zdarzenia” jest hipotezą. Status: NIE WYJAŚNIONE. Ziarno 7 T25 (r1) pozostaje NIE USTALONE.
+
+## Zarzut 4 — PRZYJMUJĘ
+
+Zdarzenie „AI zajmuje puste miasto gracza” nie wystąpiło w 8 partiach; test jednostkowy 14/0 nie zastępuje pomiaru w pełnej partii. Dwie partie scenariuszowe NIE wykonane. Status: NIE ZMIERZONO.
+
+## Zarzut 5 — PRZYJMUJĘ (poprawiono)
+
+W nagłówku `gra/tools/smoke-r3-summary.cjs` dodano uwagę: dowody w `evidence/r3` są zacommitowane jako `*.gz`; przed analizą rozpakować na kopii (`gunzip -k -r <kopia>`). Logika skryptu bez zmian; `node --check` OK.
+
+## Zarzut 6 — PRZYJMUJĘ
+
+Poprzedni PASS-WITH-NOTES był zbyt łagodny wobec luki z zarzutu 1 (ta sama klasa co FAIL r1/r2). Status = BLOCK. Wyniki 8 partii (T60, równy mapHash, 0 błędów konsoli typu error) dotyczą konfiguracji „trudny + koszty jednostek wysokie + reszta jak w r3”.
+
+## Podsumowanie dla Evaluatora
+
+- Zarzut 1: PRZYJĘTY, nienaprawiony w tej rundzie (wymaga pomiaru; ścieżka zlokalizowana).
+- Zarzuty 2–4: PRZYJĘTE jako NIE ZMIERZONO / NIE WYJAŚNIONE.
+- Zarzut 5: PRZYJĘTY, poprawiony.
+- Zarzut 6: PRZYJĘTY, STATUS = BLOCK.
+- Żaden zarzut nie odrzucony z dowodem.
