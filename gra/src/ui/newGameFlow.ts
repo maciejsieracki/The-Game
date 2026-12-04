@@ -1819,7 +1819,7 @@ function mainGridExtraRows(): AdvSettingRow[] {
     {
       key: 'cityStateDifficulty',
       lbl: 'Trudność miast-państw',
-      hint: 'Zaufanie startowe, próg sojuszu sióstr i posiłki obronne miast-państw — niezależnie od głównej trudności gry. Domyślnie: Normalny. Wyłączone = pełne wyłączenie generacji miast-państw, mapa ma tylko cywilizacje.',
+      hint: 'Zaufanie startowe, próg sojuszu sióstr i posiłki obronne miast-państw — niezależnie od głównej trudności gry. Domyślnie: Normalny. Wzrost i limit ludności miast-państw: miasto-państwo tej samej cywilizacji co gracz rośnie bez premii cywilizacyjnych (wartości neutralne), pozostałe według swojej cywilizacji. Wyłączone = pełne wyłączenie generacji miast-państw, mapa ma tylko cywilizacje.',
       opts: ['Łatwy', 'Normalny', 'Trudny', 'Wyłączone'],
       getIdx: () => {
         if (advOpts.cityStateDifficultyOverride === 'easy') return 0;
