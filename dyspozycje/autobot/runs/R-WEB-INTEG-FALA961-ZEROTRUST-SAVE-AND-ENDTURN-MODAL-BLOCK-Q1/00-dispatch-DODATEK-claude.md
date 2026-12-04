@@ -1,0 +1,2 @@
+# DODATEK (runda 1/5)
+Źródła: runs/R-WEB-INTEG-AISAVEDIV-ZEROTRUST-SAVE-Q1/ (FC 5826853b1, refs/keep/INTEGSAVE-r1-fc), runs/R-WEB-ENDTURN-MODAL-BLOCK-FIX-Q1/ (FC 10a08724b, refs/keep/MODALFIX-r1-fc), decyzje: runs/R-WEB-SAVE-LOAD-ZERO-TRUST-COUNTER-IN-SAVE-DECISION-Q58/, runs/R-WEB-ENDTURN-MODAL-KEYBOARD-END-TURN-DECISION-Q62/. Równolegle trwa LIVEZT (pomiar na żywo kandydata dc57a8395… osobno) — nie zmieniaj jego plików ani katalogów w /tmp. W dispatchu SHA podano pełne i sprawdzone (git rev-parse).
