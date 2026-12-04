@@ -8,9 +8,9 @@
  * Jawne wyjątki BEZ wspólnego prefiksu: hodowla solo (bydło/owce/lama — stoją na kopcu),
  * kamieniołom (R-KAMIEN-RELIEF), tartak (R-TARTAK-WZGÓRZE-LAS: tartak na zalesionym
  * wzgórzu zachowuje kopiec oraz nakładkę Las; sektor modelu trafia na powierzchnię stoku)
- * i obóz łowiecki (R-WEB-HUNTING-CAMP-HILL-NO-FLATTEN-Q1: obóz wymaga na tym samym heksie
- * wcześniejszego tartaku, więc warstwy to ['tartak','oboz_lowiecki']; bez wpisu obozu
- * `preservesHillRelief` (every) zwracało false i render chował kopiec oraz las).
+ * i obóz łowiecki (R-WEB-HUNTING-CAMP-HILL-NO-FLATTEN-Q1: obóz na lesie wzgórza zachowuje kopiec
+ * oraz nakładkę Las — wymóg tartaku na tym heksie zniesiony 2026-12-04, R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1;
+ * bez wpisu obozu `preservesHillRelief` (every) zwracało false i render chował kopiec oraz las).
  *
  * PREFIKS "kopalnia" / "kopalnia_*" (decyzja właściciela R-KAMIEN-FUTURE-Q1=C, 2026-08-06,
  * doprecyzowanie decyzji nadrzędnej R-KAMIEN-RELIEF-FOLLOWUP-Q1):

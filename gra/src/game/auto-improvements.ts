@@ -78,13 +78,10 @@ export interface AutoImprovementPick {
 /**
  * Kolejność priorytetów AI / profil Zrównoważone (determinizm A=B).
  *
- * R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1: `tartak` PRZED `oboz_lowiecki` — obóz
- * wymaga teraz w `qualifies()` (map/improvement-build.ts) WCZEŚNIEJ zbudowanego tartaku na
- * TYM SAMYM heksie lasu. Było odwrotnie (`oboz_lowiecki` przed `tartak`): AI próbowałoby
- * najpierw obozu, ten byłby zablokowany przez nowy gate, a pętla FAZA 1 idzie po priorytecie
- * RAZ na heks w tej samej iteracji — więc bez tej zmiany kolejności obóz nigdy nie doczekałby
- * się budowy w rozsądnym czasie na danym polu (dopiero po tym, jak inny mechanizm postawi
- * tartak). Kolejność wewnątrz reszty listy bez zmian.
+ * `tartak` PRZED `oboz_lowiecki` — kolejność z R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1
+ * (2026-09-03). Gate tartaku zniesiony 2026-12-04 (R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1):
+ * obóz nie wymaga już tartaku na heksie, więc kolejność nie jest już wymagana; ZOSTAJE bez zmian
+ * (zmiana kolejności zmieniałaby wybór ulepszeń AI poza zakresem tematu). Reszta listy bez zmian.
  */
 export const AI_IMPROVEMENT_PRIORITY: readonly ImprovementKey[] = [
   'farma', 'bydlo', 'owce', 'lama', 'tarasy', 'tartak', 'oboz_lowiecki', 'lodzie_rybackie',
@@ -117,8 +114,8 @@ const FOREST_BUILDING_KEYS: ReadonlySet<ImprovementKey> = new Set<ImprovementKey
 /**
  * R3, ABC-B=B (K2/K3, jedna wspólna logika): lista „samej żywności” przy braku niedoboru = żywność K1 +
  * `oboz_lowiecki`. Tartak NIE jest żywnością i powstaje wyłącznie przy niedoborze drewna (krok „brakujący
- * surowiec”); obóz łowiecki `qualifies()` dopuszcza tylko na heksie z JUŻ istniejącym tartakiem
- * (improvement-build.ts:641), więc nie powoduje budowy nowego tartaku.
+ * surowiec”); obóz łowiecki `qualifies()` dopuszcza każdy las (bez wymogu tartaku od 2026-12-04),
+ * a sam obóz nie powoduje budowy tartaku.
  */
 const ULEPSZENIA_FOOD_ONLY_ZROWNOWAZONE: readonly ImprovementKey[] = [
   ...ULEPSZENIA_FOCUS_ZYWNOSC, 'oboz_lowiecki',

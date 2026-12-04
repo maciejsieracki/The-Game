@@ -650,14 +650,6 @@ export function computeImprovementBuildImpact(
   if (key === 'oboz_lowiecki' && hex.nakladka !== Nakladka.Las) {
     return null;
   }
-  // R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1: obóz łowiecki wymaga WCZEŚNIEJ zbudowanego
-  // tartaku na TYM SAMYM heksie — wzorzec identyczny z `droga_brukowana` wymagającej `droga`
-  // (~929-936 w qualifies() niżej). Ten sam drugi, niezależny gate za `qualifies()`/`canBuild`
-  // co gałąź Lasu wyżej — `applyBuildRequest` nie powtarza `qualifies()`, więc bez tego obóz
-  // dałoby się zacommitować ścieżką pomijającą panel budowy nawet bez tartaku na heksie.
-  if (key === 'oboz_lowiecki' && !existing.includes('tartak')) {
-    return null;
-  }
 
   const removedImprovements = improvementsReplacedByBuild(key, existing);
   const after = existingAfterSimulatedRemoval(existing, removedImprovements);
@@ -1248,18 +1240,15 @@ function createQualifier(state: ImprovementBuildState, opts: ImprovementQualifie
       // `normTerrain('Plaskie (rownina/laka)')` zawiera podciąg „las" (udowodniony błąd,
       // combat.ts:638-646). Bramka tematu: tools/oboz-lowiecki-las-test.cjs.
       //
-      // R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1: dodatkowo wymaga WCZEŚNIEJ zbudowanego,
-      // ukończonego `tartak` na TYM SAMYM heksie — dokładnie wzorzec `droga_brukowana`
-      // wymagającej `existing.includes('droga')` (~929-936 wyżej w tej funkcji). Właściciel:
-      // „nie chcemy marnować pola na obóz łowiecki […] stawiamy obozy tylko tam, gdzie już są
-      // tartaki". Tartak na polu lasu BEZ obozu zostaje bez zmian budowalny (ten warunek
-      // dotyczy wyłącznie `oboz_lowiecki`, nigdy `tartak`).
+      // R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1 (decyzja właściciela 2026-12-04): wymóg
+      // wcześniejszego tartaku na tym heksie ZNIESIONY — obóz łowiecki buduje się na każdym lesie
+      // w granicach państwa gracza (warunki: las + terytorium + tech Łowiectwo + koszt Pracy).
+      // Tartak na polu lasu nadal budowalny bez zmian; obóz i tartak mogą stać na tym samym heksie.
       // R-WEB-HUNTING-CAMP-WORK-COST-MANUAL-FOREST-Q1: nie dodawać tu whitelisty terenu
       // bazowego — ręczna budowa dopuszcza obóz na każdej nakładce Las niezależnie od podłoża;
       // globalne bramki własności, istniejących warstw i Tartaku pozostają aktywne.
       case 'oboz_lowiecki':
-        terrainOk = inPlayerTerritory(q, r) && nakladka === Nakladka.Las
-          && existing.includes('tartak');
+        terrainOk = inPlayerTerritory(q, r) && nakladka === Nakladka.Las;
         break;
       case 'warzelnia_soli':
         terrainOk = inPlayerTerritory(q, r)
