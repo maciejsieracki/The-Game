@@ -70,6 +70,8 @@ function staticChecks(panelSrc) {
     /\.civ-emp-stock:has\(\.civ-emp-stock-input:focus-visible\)\{outline/.test(panelSrc));
   check('(S) CSS: stan WYŁ wygaszony (przerywany obrys) reguła :not(:checked)',
     /\.civ-emp-stock:has\(\.civ-emp-stock-input:not\(:checked\)\)\{border-style:dashed/.test(panelSrc));
+  check('(S) CSS: hover stanu WYŁ (zielona ramka) ma wyższą specyficzność niż reguła WYŁ',
+    /\.civ-emp-stock:has\(\.civ-emp-stock-input:not\(:checked\)\):hover\{border-color:#4e9a3f/.test(panelSrc));
   check('(S) zmiana nie dodaje emoji w etykiecie (ikona SVG brandu)',
     !/Korzystaj z zapasów[^<]*[\u{1F300}-\u{1FAFF}]/u.test(panelSrc));
 }
@@ -268,13 +270,26 @@ async function liveRun(browser, bundleSrc, shotDir) {
   check('(L) kontrast opisu >= 4,5:1 (WCAG AA, mały tekst)', contrast.desc >= 4.5, contrast);
   check('(L) kontrast nazwy >= 4,5:1', contrast.name >= 4.5, contrast);
 
-  // Hover: ramka zmienia kolor.
+  // Hover: ramka zmienia kolor w OBU stanach (WŁ i WYŁ); WYŁ ma wygaszony obrys, ale hover musi
+  // dać zieloną ramkę jak .civ-emp-autofeed-btn:hover (#4e9a3f = rgb(78, 154, 63)).
   await render(606);
   const borderBefore = (await styleOf('.civ-emp-stock')).border;
   await page.locator('label.civ-emp-stock').hover();
   await page.waitForTimeout(250);
   const borderHover = (await styleOf('.civ-emp-stock')).border;
-  check('(L) hover zmienia ramkę kafelka', borderHover !== borderBefore, { borderBefore, borderHover });
+  check('(L) hover zmienia ramkę kafelka (WŁ)', borderHover !== borderBefore, { borderBefore, borderHover });
+  await page.evaluate(() => { window.__state.on = false; });
+  await render(606);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(120);
+  const borderOffIdle = (await styleOf('.civ-emp-stock')).border;
+  await page.locator('label.civ-emp-stock').hover();
+  await page.waitForTimeout(250);
+  const borderOffHover = (await styleOf('.civ-emp-stock')).border;
+  check('(L) hover zmienia ramkę kafelka (WYŁ)', borderOffHover !== borderOffIdle, { borderOffIdle, borderOffHover });
+  check('(L) hover w stanie WYŁ daje zieloną ramkę rgb(78, 154, 63)', borderOffHover.includes('78, 154, 63'), borderOffHover);
+  await page.evaluate(() => { window.__state.on = true; });
+  await render(606);
 
   // Fokus klawiaturowy: outline widoczny (realny Tab, nie klik).
   await page.mouse.click(5, 5);
@@ -307,8 +322,16 @@ async function liveRun(browser, bundleSrc, shotDir) {
       await page.waitForTimeout(250);
       await page.locator('#emp-stage').screenshot({ path: path.join(shotDir, tag + '-hover.png') });
       await page.mouse.move(0, 0);
+      // Fokus jawnie na przełączniku „Korzystaj z zapasów” (nie na suwaku Wyżywienie):
+      // Tab aż activeElement = input[data-autofeed-stockpile], potem zrzut.
       await page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
-      await page.keyboard.press('Tab');
+      for (let i = 0; i < 8; i++) {
+        await page.keyboard.press('Tab');
+        const onInput = await page.evaluate(() => document.activeElement && document.activeElement.matches('input[data-autofeed-stockpile]'));
+        if (onInput) break;
+      }
+      const onStock = await page.evaluate(() => document.activeElement && document.activeElement.matches('input[data-autofeed-stockpile]'));
+      check('(Z) zrzut focus: fokus na przełączniku (' + tag + ')', onStock === true);
       await page.waitForTimeout(80);
       await page.locator('#emp-stage').screenshot({ path: path.join(shotDir, tag + '-focus.png') });
     }

@@ -490,6 +490,7 @@ ${RESOURCE_CHIP_CSS}
   box-shadow:0 0 0 1px rgba(232,216,138,0.45);}
 .civ-emp-stock:has(.civ-emp-stock-input:checked) .civ-emp-stock-pill::after{transform:translateX(16px);background:#f4ecc4;}
 .civ-emp-stock:has(.civ-emp-stock-input:not(:checked)){border-style:dashed;border-color:#262e3b;}
+.civ-emp-stock:has(.civ-emp-stock-input:not(:checked)):hover{border-color:#4e9a3f;background:rgba(78,154,63,0.14);}
 .civ-emp-resp{margin:12px 0 4px;padding:11px 14px;border-radius:8px;background:#1c2431;
   border:1px solid #2b3543;font-size:12.5px;color:#cfd5de;}
 .civ-emp-resp b{color:#e8ebf0;}
