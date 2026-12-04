@@ -1,0 +1,223 @@
+# 10-operator-claude — R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1 (Operator, runda 1/5)
+
+STATUS: DECISION_REQUIRED
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56 = A (ECHO 2026-12-04): po spełnieniu limitu odstępu ujść dokładać krótkie rzeki do morza na dużych lądach (57+), celując w pola najdalsze od rzek, aż pokrycie wnętrz osiągnie cel (≤4% lądu dalej niż 5 pól od rzeki, średnia ≤1,6); limit odstępu ujść 7 bez zmian.
+BAZA: 21dcf8f42d880b0a5837dc5293ecc0325a79abf0 (kandydat RIVQ55C r1, detached). Kod: commit tematu (SHA w polu sha wyniku).
+
+## ZMIANY / COMMIT
+- `gra/src/map/gen-helpers.ts`:
+  - nowe stałe: `RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE = 0.04`, `RIVER_INTERIOR_GOAL_MAX_AVG_DIST = 1.6`, bezpieczniki `RIVER_INTERIOR_EXTRA_ROUNDS = 24`, `RIVER_INTERIOR_TRIES_PER_ROUND = 12`;
+  - nowe funkcje: `riverDistanceField` (BFS po siatce heksów od wszystkich pól rzek), `interiorCoverageForMass` (odsetek >5, średnia, najdalsze pole; deterministyczna kolejność kluczy);
+  - refaktor: dołożenie jednej krótkiej rzeki wydzielone do domknięcia `commitShortStream` (ta sama logika co wcześniej; faza limitu ujść działa bez zmian);
+  - NOWE: po pętli limitu ujść, tylko dla mas 57+ (`isLargeMass`), pętla pokrycia: w każdej rundzie najdalsze od rzek pole lądu jest celem, ujścia są sortowane wg odległości do celu, a ciek jest prowadzony ku celowi (`landCentroid`). Próby ujść są pamiętane (`coverTried`), więc nieudane ujście nie jest powtarzane. Dokładanie nie zwiększa odstępów ujść (pokrycie wybrzeża tylko rośnie).
+- `gra/tools/river-interior-coverage-measure.cjs` (nowy): pomiar metryk pokrycia (odległość pola lądu od najbliższego pola rzeki, średnia, >5, >8, najdalsze pole), liczba rzek według rodzaju, łamania limitu ujść, czas mediany.
+- `gra/tools/river-interior-coverage-test.cjs` (nowy): asercje A (0 łamań limitu), B1/B2 (cel pokrycia), C (determinizm). Uruchamia pomiar jako proces potomny.
+- `dyspozycje/autobot/runs/R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1/10-operator-claude.md` (ten raport).
+- Poza allowlistą: nic. Nie zmieniono `maxMouthGapForLandSize` (zostaje wzór RIVQ55C), nie zmieniono `riverGenSwitch.ts`, WERSJE.md, gra/data.
+
+## POMIARY
+Parametry: rivers=high, forest/desert/relief=medium, Standard, udział lądu 0,3, po jednym biegu na ziarno. Baza = ten sam kod z wyłączoną fazą pokrycia (`isLargeMass && false`), wynik z matrycy `base.jsonl`; nowa = `new.jsonl` (scratchpad `q56a/`). Liczby z surowego wyjścia narzędzia.
+
+| mapa | ziarno | baza: ścieżki (krótkie) | nowa: ścieżki (krótkie) | baza: >5 / śr. / najdalsze | nowa: >5 / śr. / najdalsze | łamania ujść baza/nowa |
+|---|---|---|---|---|---|---|
+| Kontynenty 84×60 | 42 | 102 (29) | 119 (46) | 1,26% / 1,68 / 11 | 0,33% / 1,43 / 11 | 0 / 0 |
+| Kontynenty 84×60 | 7 | 120 (29) | 138 (47) | 1,52% / 1,53 / 6 | 0,00% / 1,16 / 5 | 0 / 0 |
+| Kontynenty 84×60 | 777 | 64 (33) | 89 (58) | 7,77% / 2,57 / 8 | 3,65% / 1,99 / 8 | 0 / 0 |
+| Wyspy 84×60 | 42 | 57 (57) | 93 (93) | 4,37% / 2,65 / 9 | 0,66% / 1,72 / 9 | 0 / 0 |
+| Wyspy 84×60 | 7 | 67 (67) | 96 (96) | 2,86% / 2,47 / 8 | 0,73% / 1,79 / 8 | 0 / 0 |
+| Wyspy 84×60 | 777 | 69 (69) | 92 (92) | 1,13% / 2,25 / 9 | 0,93% / 1,77 / 9 | 0 / 0 |
+| Ziemia 168×120 | 42 | 128 (44) | 129 (45) | 3,96% / 1,92 / 9 | 3,96% / 1,90 / 9 | 0 / 0 |
+| Ziemia 168×120 | 7 | 102 (43) | 103 (44) | 12,67% / 2,59 / 9 | 12,67% / 2,57 / 9 | 0 / 0 |
+| Ziemia 168×120 | 777 | 122 (44) | 125 (47) | 15,24% / 2,73 / 13 | 14,29% / 2,64 / 13 | 0 / 0 |
+
+Uwagi do tabeli:
+- Wyspy: liczby krótkich rzek rosną, bo na lądach 57+ (w wyspach są takie maski) działa nowa faza. Małe lądy (<57) nie są zmieniane.
+- Baza Ziemi 42 (3,96%/1,92) i nowa różnią się tylko o 1 krótką rzekę; faza pokrycia prawie nie działa na Ziemi.
+- Czas (mediana, ms) — NIE ZMIERZONO uczciwie: maszyna miała load average ~8 na 4 rdzeniach, czasy baz z wcześniejszej serii (Ziemia 33,7 s / 52,2 s / 26,9 s; Kontynenty 6,4–7,9 s) nie są porównywalne z serią nową (Ziemia 45,7 s / 74,4 s / 31,9 s; Kontynenty 9,6–13,4 s).
+  - Uczciwe porównanie przeplatane (ta sama chwila, Kontynenty 84×60, faza wyłączona vs włączona): ziarno 42: 10 395 ms vs 10 288 ms; ziarno 777: 8 194 ms vs 8 438 ms → różnica w szumie (−1% do +3%).
+  - Ziemia: NIE ZMIERZONO przeplatanie (brak czasu); zakładam, że przy słabym efekcie pokrycia koszt też jest mały, ale to hipoteza.
+- Maksimum poziomu (ZASADA TESTOWANIA 2026-11-26): pomiary na rivers=high (najwyższy suwak rzek) i Standard; udział lądu 0,3 (przyjęty jak w Q55C, NIE zweryfikowano, czy to maksimum dla „Ziemi”). Ziemia używa stałego szablonu, więc parametr ten może być ignorowany — NIE ZMIERZONO.
+
+## TESTY
+- `node tools/river-interior-coverage-test.cjs`: **WYNIK: 13 pass / 6 fail**.
+  - Zielone: A (0 łamań limitu ujść na 6 mapach), B1 i B2 dla Kontynentów 42 i 7, B1 dla Kontynentów 777, C (determinizm: 119/119 ścieżek, 1,427/1,427 średnia).
+  - Czerwone (cel niespełniony): B2 Kontynenty 777 (średnia 1,99 > 1,6); Ziemia 42 (B2: 1,90); Ziemia 7 (B1: 12,67%, B2: 2,57); Ziemia 777 (B1: 14,29%, B2: 2,64).
+  - Test czerwony→zielony NIE OSIĄGNIĘTY (kryterium (c) z dispatchu niespełnione).
+- Istniejące testy rzek (zielone, na tym samym kodzie):
+  - `river-mouth-gap-scaled-test.cjs`: **10 pass / 0 fail**.
+  - `river-mouth-gap-enforce-test.cjs`: **4 pass / 0 fail**.
+  - `river-coast-streams-q47b-test.cjs`: **12 pass / 0 fail**.
+  - `river-sea-buffer-test.cjs`: **9 pass / 0 fail**.
+  - `river-tree-proportion-test.cjs`: **88 pass / 0 fail** (dispatch podawał 68/0; liczba z surowego wyjścia to 88 — aktualizacja wpisu w dispatchu po stronie orkiestratora).
+- `npx tsc --noEmit -p tsconfig.json`: **exit 0, 0 linii błędów**.
+- Bramki gry (logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0): **NIE ZMIERZONO** — zmiana dotyczy wyłącznie generatora rzek; nie uruchomiłem tych skryptów w tej rundzie (brak czasu, brak pewności co do poleceń w package.json).
+- Determinizm: C zielony (ziarno 42, Kontynenty).
+
+## WYNIK (dla decyzji właściciela)
+Faza pokrycia działa i jest bezpieczna dla limitu ujść, ale NIE dochodzi do celu na Ziemi (wszystkie 3 ziarna) i na Kontynentach ziarno 777:
+- Dla Kontynentów 42 i 7 cel spełniony (≤4% >5 pól, średnia ≤1,6).
+- Na Ziemi nowa faza dokłada 1–3 krótkie rzeki. Przyczyna NIE ZMIERZONA dokładnie. Hipoteza: krótki ciek do morza ma max 8 pól (RIVER_TREE_SHORT_STREAM_MAX_LEN = 8) i startuje z ujścia, więc nie dosięga głębi dużego kontynentu. Diagnoza na Kontynentach 42 (tymczasowa, usunięta) pokazała, że nieobjęte pola to głównie pola PRZY BRZEGU (dystans do morza 1), oddalone od rzek o 9–11 pól; więc nie tylko głębia, ale też nieudane ujścia (zajęte, za blisko rzek drzewa, nieudany ślad). Dokładna przyczyna dla Ziemi: NIE ZMIERZONO.
+- Dla celu na Ziemi potrzebne są decyzje, nie tylko kod: (a) dłuższe krótkie rzeki dla mas 57+ w fazie pokrycia (zmiana RIVER_TREE_SHORT_STREAM_MAX_LEN dla tej fazy; wpływ na wygląd map i czas NIE ZMIERZONO); (b) dopuszczenie krótkich rzek wchodzących na pola drzew głównych (dziś zakazane przez Q47=B/Q53=A); (c) zaakceptowanie częściowego celu (Kontynenty tak, Ziemia nie) i zmiana kryterium.
+
+## BLOKADY
+1. Kryterium (c) nie spełnione: 6 z 19 asercji testu czerwone (wszystkie na Ziemi i Kontynentach 777). Test nie został zmieniony, by to ukryć.
+2. Wybór wariantu dla Ziemi (a/b/c powyżej) wymaga decyzji właściciela: to zmiana zasad generowania (długość krótkich rzek, zakaz wejścia na drzewa), nie parametr testu. Pytanie ABC do właściciela przygotuje orkiestrator (turniej C-018) — Operator nie pyta właściciela.
+3. Czas na Ziemi: NIE ZMIERZONO uczciwie (obciążenie maszyny).
+4. Konflikt z RIVQ55C r2 / RIVSLOW / SEED1ND (wszystkie dotykają gen-helpers.ts): integracja po stronie orkiestratora; kandydat jest na bazie 21dcf8f42.
+
+## ZAŁOŻENIA
+- Metryka „pokrycie wnętrza”: BFS po siatce heksów (6 sąsiadów) od wszystkich pól rzek (dowolny rodzaj), ląd = wszystko poza morzem i płytkim morzem.
+- Cel = ≤4% lądu dalej niż 5 pól od rzeki ORAZ średnia ≤1,6 (progi z dispatchu, do potwierdzenia przez właściciela).
+- Faza pokrycia dotyczy tylko mas 57+ (dispatch: „na DUŻYCH lądach"); mniejsze lądy bez zmian.
+- Budżet: 24 rundy × 12 prób ujść na masę; nieudane ujścia pamiętane w obrębie masy (`coverTried`).
+- Cel w sprawie per masa: warunek liczony osobno dla każdej masy 57+.
+
+## RUNDY
+RUNDY: 1/5 — ostatni werdykt: brak (pierwsza runda Operatora). Decyzja wymagana: TAK (zob. WYNIK i BLOKADY 2).
+
+## NASTĘPNY KROK
+Orkiestrator: (1) pytanie ABC do właściciela o wariant Ziemi (a/b/c) i o kryterium częściowe — turniej C-018 przed pokazaniem; (2) po decyzji runda 2/5 z wybranym wariantem, pomiar Ziemi przeplatany z bazą (czas), dopisanie testu czerwony→zielony dla Ziemi; (3) integracja z RIVQ55C r2 (gen-helpers.ts).
+
+DEPLOY/PUSH: NIE WYKONANO
+
+---
+## RUNDA 2/5 (ten sam ID; Operator HAIKU; baza kandydata 4fea4b076 = r1 obrona, kod bez zmian)
+
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56=A — pokrycie wnętrz dużych lądów wraca do dawnego poziomu (dc4149b70, z tolerancją 10%) przy limicie ujść 7.
+ZMIANY/COMMIT: brak zmian kodu w gra/src ani gra/tools (żadna z dwóch prób naprawy nie zmieniła wyniku, zob. DIAGNOZA). Commitowany jest tylko ten raport. Bramki gry i testy rzek w tej rundzie NIE ZMIERZONO (zob. BLOKADY).
+Dodatek: `gra/node_modules` zainstalowane w worktree (`npm ci`, ignorowane przez git); scratch i kopie w scratchpad (nie w repo).
+
+### 1. POMIAR DAWNEGO POZIOMU (dc4149b70, ROBOCZA) vs kandydat 4fea4b076
+Narzędzie: `gra/tools/river-interior-coverage-measure.cjs`, tryb CUR, rivers=high, forest/desert/relief=medium, Standard, udział lądu 0,3, po 1 biegu na ziarno (42, 7, 777). Wiersze z surowego wyjścia (`scratchpad/q56r2/base.jsonl`, `cand.jsonl`).
+Uwaga metodologiczna: dc4149b70 nie eksportuje `maxMouthGapForLandSize` (to RIVQ55C), więc kolumna „viol” bazy liczy łamania względem stałego limitu `mainRiverCoastMouthMaxGapForDims`. Nie jest to porównywalne z 0 łamań kandydata; NIE ZMIERZONO jako dowód.
+
+| mapa | ziarno | DAWNY (dc4149b70): >5 % / śr. / najdalsze / main | KANDYDAT (4fea4b076): >5 % / śr. / najdalsze / main | Cel (dawny ±10 % względem) |
+|---|---|---|---|---|
+| Kontynenty 84×60 | 42 | 0,00 % / 0,755 / 5 / 42 | 0,33 % / 1,427 / 11 / 3 | śr. ≤ ~0,83 |
+| Kontynenty 84×60 | 7 | 0,00 % / 0,826 / 4 / 36 | 0,00 % / 1,164 / 5 / 3 | śr. ≤ ~0,91 |
+| Kontynenty 84×60 | 777 | 0,27 % / 0,792 / 9 / 39 | 3,65 % / 1,992 / 8 / 1 | śr. ≤ ~0,87; >5 ≤ ~0,3 % |
+| Wyspy 84×60 | 42 | 1,19 % / 0,910 / 8 / 58 | 0,66 % / 1,717 / 9 / 0 | śr. ≤ ~1,0 |
+| Wyspy 84×60 | 7 | 1,00 % / 0,949 / 8 / 54 | 0,73 % / 1,793 / 7 / 0 | śr. ≤ ~1,04 |
+| Wyspy 84×60 | 777 | 0,07 % / 0,906 / 6 / 54 | 0,93 % / 1,769 / 8 / 0 | śr. ≤ ~1,0 |
+| Ziemia 168×120 | 42 | 1,62 % / 1,500 / 15 / 50 | 3,96 % / 1,898 / 9 / 2 | >5 ≤ ~1,8 %; śr. ≤ ~1,65 |
+| Ziemia 168×120 | 7 | 2,44 % / 1,525 / 14 / 52 | 12,67 % / 2,570 / 9 / 2 | >5 ≤ ~2,7 %; śr. ≤ ~1,68 |
+| Ziemia 168×120 | 777 | 2,89 % / 1,592 / 14 / 51 | 14,29 % / 2,637 / 13 / 2 | >5 ≤ ~3,2 %; śr. ≤ ~1,75 |
+
+Wnioski z tabeli:
+- Kandydat jest GORSZY od dawnego poziomu na wszystkich 9 mapach, także na Kontynentach/Wyspach, gdzie faza pokrycia działa (r1 tabela). Średnia odległość 1,16–2,64 wobec 0,76–1,59 dawniej.
+- Przyczyna nie leży w fazie pokrycia. Kandydat ma inną strukturę rzek: na Ziemi ścieżki `main` 2 (dawniej 50–52), `tributary` 48–71 (dawniej 8–13); na Wyspach `main` 0 i wszystkie 92–96 ścieżek to `short` (dawniej 54–58 main). Liczba heksów rzek też inna: Kontynenty 42 — 518 (kandydat) vs 824 (dawniej); Ziemia 42 — 743 vs 665. Kandydat (21dcf8f42 = RIVQ55C r1) nie jest na dc4149b70. Różnica pochodzi z reguł Q40/Q47/Q55 (drzewo rzek od masy 57, krótkie rzeki na małych lądach), nie z kodu Q56.
+- Uwaga o etykietach: `kinds.main` jest nieporównywalne między gałęziami (kandydat może oznaczać główne jako tributary). Porównanie powinno iść po heksach rzek i długościach, nie po rodzaju.
+- Wniosek dla decyzji: osiągnięcie „dawnego poziomu” z kandydata RIVQ55C NIE jest dostępne samą fazą pokrycia (zob. DIAGNOZA). Najpierw trzeba rozstrzygnąć, czy RIVQ55C ma zostać porównany z dc4149b70 (integracja z main) — to decyzja orkiestratora (Q55/Q61), nie Operatora.
+
+### 2. DIAGNOZA ZIEMI (instrumentacja w kopii `scratchpad/q56r2/diag`, nie w repo)
+Pomiar: Ziemia 168×120, ziarno 7, 9 mas (≥8), w fazie pokrycia (wywołania `commitShortStream` z celem, `guideSquare === null`):
+- Rozkład powodów odrzucenia (25 prób): `noSeaRaw` 24, OK 1, pozostałe 0. Czyli `traceRiverFromCoast` prawie zawsze nie zwraca ścieżki do morza, a awaryjne `[źródło, ujście]` też nie kończy się w morzu.
+- Pętla pokrycia kończy się na pierwszej rundzie bez umieszczenia (`noPlace`) po 12 próbach — dla dwóch z trzech mas, które w ogóle dochodzą do pętli; trzecia: 1 próba, OK, cel osiągnięty.
+- Test pamięci nieudanych prób (klucz = ujście): zmiana klucza na (ujście, cel) NIE zmienia wyniku (Q56V=1) — pamięć nie jest przyczyną.
+- Test limitu długości (krótka rzeka 8 → 14 w fazie pokrycia, Q56V=2): NIE zmienia wyniku (trace 14: 1, reszta bez zmian) — limit długości nie jest przyczyną.
+- Zatem twardym wąskim gardłem jest `growRiverFromCoastInland` (wzrost od ujścia w głąb z kierunkiem ku centroidowi celu): dla większości ujść kończy się bez ścieżki do morza. NIE ZBADANO dalej: filtry `collectCoastInlandGrowCandidates` (haloty, minPathSep, blockRiverKeys, relaxSeaBuffer) — wymaga osobnej rundy diagnostycznej.
+- Czas: w tym przebiegu riversFill = 77–90 s na Ziemi 7 (pod obciążeniem maszyny ~11). To znana patologia RIVSLOW (nie mierzone jako regresja tego tematu).
+
+Dlaczego to ważne dla decyzji: hipoteza „zbyt krótki limit 8” (z r1, obrona) została obalona; prawdziwa przyczyna siedzi w wzroście ścieżki, co oznacza, że „dłuższe krótkie rzeki” nie wystarczą.
+
+### 3. NAPRAWA
+Nie wykonana. Dwie dozwolone dźwignie (luzowanie limitu długości w fazie pokrycia; pamięć per cel) zmierzone i NIE dają efektu. Luzowanie haloty i inne filtry wzrostu nie zostały przetestowane (wymagają zmiany w growRiverFromCoastInland / collectCoastInlandGrowCandidates, poza wąskim zakresem tego tematu bez decyzji). Limit odstępu ujść 7 i proporcja 1:4:16 NIE były ruszane.
+
+### 4. CZAS (NIE ZMIERZONO wiarygodnie)
+Pomiar przeplatany CPU (process.cpuUsage) nie został wykonany: maszyna miała load average 9–11 na 4 rdzeniach (inne sesje). Mediany ścienne z obu serii (matrix) nie są porównywalne: Kontynenty 13–16 s (kand.) vs 16–18 s (dawny) — w szumie; Ziemia 68–128 s (kand.) vs 94–124 s (dawny) — nieporównywalne przez obciążenie. Kryterium ≤ +25 % CPU: NIE ZMIERZONO.
+
+### 5. TESTY I BRAMKI
+- Nie uruchomiono ponownie w tej rundzie (NIE ZMIERZONO): tsc, logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0, river-mouth-gap-scaled 10/0, river-mouth-gap-enforce 4/0, river-coast-streams-q47b 12/0, river-sea-buffer 9/0, river-tree-proportion 88/0 (r1: liczby z r1 nie były dziś powtórzone).
+- Test czerwony→zielony nie był zmieniany (river-interior-coverage-test: r1 13/6, bez zmian).
+
+### BLOKADY
+1. Brak działającej naprawy: diagnoza wskazuje wzrost ścieżki w growRiverFromCoastInland, nie limit i nie pamięć prób.
+2. Porównanie z dawnym poziomem jest zakłócone przez inną strukturę rzek kandydata (zob. §1). Bez decyzji, czy porównujemy z dc4149b70 czy z integracją main, cel liczbowy nie jest jednoznaczny.
+3. Czas i bramki: NIE ZMIERZONO (obciążenie maszyny; brak czasu).
+
+### RUNDY
+2/5 — zużyta na pomiar dawnego poziomu i diagnozę. Ostatni werdykt: FAIL r1 (Evaluator/FC), decyzja: DECISION_REQUIRED w r1 (obrona). Decyzja wymagana w tej rundzie: orkiestrator — zob. NASTĘPNY KROK.
+
+### NASTĘPNY KROK
+- Orkiestrator decyduje: (a) czy RIVQ55C zostaje bazą i temat czeka na integrację z main (wtedy porównujemy z dc4149b70 po integracji i trzeba ponowić §1), czy (b) zamiast Q56A zlecić osobny temat diagnostyczny na growRiverFromCoastInland / collectCoastInlandGrowCandidates (pytanie ABC do właściciela tylko jeśli cel liczbowy ma się zmienić — Q56 mówi „dawny poziom”, nie progi 4 %/1,6).
+- Jeśli wybrane (b): Operator r3 z zakresem `gra/src/map/gen-helpers.ts` (growRiverFromCoastInland, collectCoastInlandGrowCandidates) i instrumentacją z tego raportu; bez zmian limitu ujść.
+DEPLOY/PUSH: NIE WYKONANO
+
+---
+## RUNDA 3/5 (ten sam ID; Operator SONNET po dwóch nieudanych rundach Haiku; baza 61e8b9c00 = r2-cand)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56=A — pokrycie wnętrz lądu rzekami wraca do dawnego poziomu (dc4149b70, tolerancja 10%) przy limicie ujść 7.
+ZMIANY/COMMIT: `gra/src/map/gen-helpers.ts` (faza pokrycia przepisana: BFS od pola docelowego do morza), `gra/tools/river-interior-coverage-measure.cjs` (strojenie env RIV_*, diagnostyka, podział wg wielkości mas), `gra/tools/river-interior-coverage-test.cjs` (asercje względem dawnego poziomu). Commity: e22be5f83, 15616db13, 28deafa39 + commit końcowy (instrumentacja diagnostyczna + raport). `maxMouthGapForLandSize`, limit ujść 7 i proporcja drzewa nietknięte.
+
+### 1. Diagnoza (instrumentacja zacommitowana: `setRiverInteriorCoverTuning({onAttempt})` + `RIV_DIAG=1` w narzędziu)
+Powody prób fazy pokrycia, STARY algorytm r1/r2 („grow”), rivers=high:
+- Ziemia 42: ok 4, noSeaRaw 36, occupied 10 (wynik >5 3,96% / śr. 1,88)
+- Ziemia 7: ok 5, noSeaRaw 40, occupied 16 (12,67% / 2,55)
+- Ziemia 777: ok 6, noSeaRaw 42, occupied 9 (14,13% / 2,58)
+- Kontynenty 777: ok 26(+5 mid), noSeaRaw 113, occupied 54(+3 mid) (3,65% / 1,94)
+Wniosek: 75–85% prób odpada na `noSeaRaw` (wzrost od ujścia nie wraca do morza w ≤8 polach; ujście wybierane wg odległości do celu, nie wg możliwości dojścia) i `occupied`. To wada algorytmu, nie limit długości ani halo (limit 8→24 nie zmienia wyniku; „halo” drzew = same pola ścieżek drzewa, zakaz wejścia Q47/Q53 zostaje).
+Nowy algorytm BFS: cover ok 107–168 na Ziemi; odrzucenia: noSeaBfs (cel otoczony polami zajętymi: 18–170, cel pomijany), trimShort (limit krawędzi na heksie: 1–141), tooShort (pole przy morzu — rozwiązane dołożeniem sąsiada w głąb).
+
+### 2. Wersje (a)–(d) (rivers=high, Standard, ląd 0,3, cel: śr. ≤0,8 i brak pól >5; `/tmp/q56r3/var.jsonl`); kolumny: Kont 777 / Wyspy 42 / Ziemia 7 jako >5 / śr.
+- r2-cand i (a) „grow” len 8: 3,65% / 1,94 | 0,53% / 1,20 | 12,67% / 2,55
+- (a) „grow” len 24: identycznie jak len 8 (dłuższe rzeki nic nie dają)
+- (b) halo: n/d — krótkie rzeki nie mają halo poza polami drzew (zakaz wejścia = reguła Q47/Q53, nie luzowana); w BFS sąsiedztwo dozwolone, blokuje tylko zajęcie pola
+- (c) „bfs” len 8 (DOMYŚLNY): 0,00% / 0,80 | 0,73% / 0,91 | 0,94% / 0,95
+- (c) „bfs” len 14: 0,00% / 0,80 | 0,73% / 0,91 | 0,00% / 0,81
+- (d) „bfs” len 24: j.w. len 14
+Łamania ujść 0 we wszystkich. Wybrano (c) z limitem długości 8: len 24 łamie test „short ma 2–8 heksów” (85/3), len 8 zostawia go bez zmian (88/0).
+Algorytm: cel = pole masy najdalsze od jakiejkolwiek rzeki (remis po kluczu); BFS po wolnych polach lądu od celu do pola przy otwartym oceanie; ścieżka przycięta do 8 pól od ujścia; `trimRiverPathRings` liczony od ujścia; wymóg `pathEndsAtSea`; nieudany cel do `skipTargets`; pole odległości liczone przyrostowo; budżet 240 rund/masę. Zakres: masy ≥ 8 (`RIVER_INTERIOR_COVER_MIN_MASS`). Cel: średnia ≤ 0,8 i 0 pól >5 na masie.
+
+### 3. Tabela 9 map (rivers=high). DAWNY (dc4149b70) >5/śr. | BAZA (faza wyłączona RIV_ALGO=off) >5/śr. | NOWA >5/śr./najdalsze | ścieżki baza→nowa | łamania ujść | tolerancja 10%
+- Kontynenty 42: 0,00%/0,755 | 1,26%/1,68 | 0,33%/0,814/11 | 102→181 | 0 | OK (próg śr. 0,83)
+- Kontynenty 7: 0,00%/0,826 | 1,52%/1,53 | 0,00%/0,752/5 | 120→206 | 0 | OK
+- Kontynenty 777: 0,27%/0,792 | 7,77%/2,57 | 0,00%/0,804/5 | 64→221 | 0 | OK (próg 0,871)
+- Wyspy 42: 1,19%/0,910 | 4,37%/2,65 | 0,73%/0,906/8 | 57→215 | 0 | OK
+- Wyspy 7: 1,00%/0,949 | 2,86%/2,47 | 0,40%/0,860/7 | 67→227 | 0 | OK
+- Wyspy 777: 0,07%/0,906 | 1,13%/2,25 | 0,53%/0,890/8 | 69→215 | 0 | OK
+- Ziemia 42: 1,62%/1,500 | 3,96%/1,92 | 0,03%/0,764/6 | 128→296 | 0 | OK
+- Ziemia 7: 2,44%/1,525 | 12,67%/2,59 | 0,94%/0,950/7 | 102→229 | 0 | OK
+- Ziemia 777: 2,89%/1,592 | 15,24%/2,73 | 0,78%/1,012/7 | 122→209 | 0 | OK
+Uwagi: (1) pozostałe 0,33% na Kontynentach 42 = 5 pól na masie <8 pól (bez rzek, poza zakresem; mieści się w luzie 0,5 pp). (2) „dawny” ma inną strukturę (36–58 rzek głównych) i sam łamał limit 7 — porównanie dotyczy tylko metryki pokrycia. (3) liczba ścieżek rośnie 2–4× (krótkie ≤8 pól) — do oceny wizualnej. Wyspy 42 wg mas: 57+ śr. 0,76; 8–56 śr. 0,68; <8 śr. 3,5.
+
+### 4. Czas — CPU procesu (process.cpuUsage), PRZEPLATANE off/on, 5 powtórzeń (`/tmp/q56r3/cpu2.jsonl`)
+- Kontynenty 84×60 s42: off mediana 9198 ms (8955/9304/8890/9198/9428), on 9095 ms (9095/9024/9132/9658/9075): −1,1%.
+- Ziemia 168×120 s42: off 35591 ms (36279/40820/35062/35025/35591), on 36289 ms (36289/35332/34671/36713/37617): +2,0%.
+- Seria z limitem 24: Kontynenty +2,5%, Ziemia +1,5%. Kryterium ≤ +25% SPEŁNIONE. Maszyna obciążona (load ~9) — dlatego CPU.
+
+### 5. rivers=medium (off→on): ścieżki | >5 | śr. | najdalsze | CPU ms | łamania
+- Kontynenty 42: 95→218 | 5,16%→0,33% | 2,12→0,81 | 10→10 | 10279→11746 | 0
+- Kontynenty 7: 62→221 | 10,12%→0,00% | 2,66→0,83 | 8→5 | 10847→10890 | 0
+- Kontynenty 777: 81→211 | 4,98%→0,20% | 2,20→0,82 | 8→8 | 11204→11580 | 0
+- Wyspy 42: 58→218 | 5,89%→1,32% | 2,73→0,94 | 9→8 | 9889→10462 | 0
+Dawnego poziomu dla medium NIE ZMIERZONO (tylko high).
+
+### 6. Testy i bramki
+- river-interior-coverage-test: 40 pass / 0 fail (A: 0 łamań na 9 mapach; B1/B2 informacyjne 4%/1,6; B3a/B3b względem dawnego poziomu z stałych OLD_LEVEL w teście; C determinizm 181/181). Na bazie (RIV_ALGO=off): 14 pass / 26 fail → czerwony→zielony.
+- river-mouth-gap-scaled 10/0, river-mouth-gap-enforce 4/0, river-coast-streams-q47b 12/0, river-sea-buffer 9/0, river-tree-proportion 88/0.
+- tsc --noEmit: 0 błędów. logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, unit-power 6/0 (uruchomione przy limicie 24; późniejsza zmiana limitu na 8 i instrumentacja dotyczą tylko generatora rzek, testy rzek powtórzone).
+- Determinizm: bez rand(), BFS po kluczach, remisy po kluczu.
+
+### UWAGI-DLA-ORKIESTRATORA
+1. Kod na bazie RIVQ55C r1 (gen-helpers.ts zmieniany też przez RIVQ55C r2/RIVSLOW/SEED1ND) — integracja osobną rundą; faza w jednym bloku po pętli limitu ujść (komentarz „Q56=A”) + riverDistanceField/relaxRiverDistanceField/interiorCoverageForMass.
+
+### ZAŁOŻENIA DO POTWIERDZENIA PRZEZ WŁAŚCICIELA
+1. Zakres fazy: masy ≥ 8 pól (nie tylko 57+). Na Wyspach (dominują masy 8–56) samo 57+ daje śr. 1,27–1,45 (dawny 0,91–0,95); od 8 daje 0,86–0,91. Stała RIVER_INTERIOR_COVER_MIN_MASS=57 przywraca wąski zakres (test B3 dla Wysp wtedy czerwony). Dotyka obszaru Q55/Q61.
+2. Cel: średnia ≤ 0,8 i 0 pól >5 na masie; nie gorszy niż dawny na 9 mapach, ale Ziemia (dawniej 1,5–1,6) jest gęstsza (0,76–1,01). Łagodniejszy cel = mniej rzek.
+3. Tolerancja testu: śr. ≤ dawna×1,1; >5 ≤ dawny×1,1 + 0,5 pp (luz bezwzględny, bo dawny odsetek to 0–1 pole).
+4. Masy <8 pól bez rzek (Kontynenty 42: 5 pól >5).
+5. Gęstość rzek 2–4× większa; wygląd NIE zmierzono w przeglądarce (pomiar generatora).
+6. Poziom maksymalny: rivers=high, ląd 0,3 (nie zweryfikowano maksimum dla Ziemi — szablon stały); medium dodatkowo.
+
+BLOKADY: brak.
+RUNDY: 3/5 — poprzedni werdykt FC FAIL (r2).
+NASTĘPNY KROK: Evaluator r3, potem Obrona i Final Control; integracja z RIVQ55C r2/RIVSLOW/SEED1ND osobną rundą orkiestratora.
+DEPLOY/PUSH: NIE WYKONANO

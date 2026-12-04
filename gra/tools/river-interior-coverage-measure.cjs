@@ -11,7 +11,7 @@
  * Ląd = wszystko poza morzem i płytkim morzem (jak w river-q55c-measure.cjs).
  *
  * Użycie: node tools/river-interior-coverage-measure.cjs <w> <h> <seed> <typ> <landFraction> <reps> <mode>
- *   mode: "CUR"  = kod z drzewa roboczego (domyślne ustawienia gry: krótkie rzeki na lądach 8+ wł., drzewo od 57)
+ *   mode: "CUR"  = kod z drzewa roboczego (domyślne ustawienia gry: faza pokrycia na lądach 57+, krótkie rzeki wł., drzewo od 57)
  *   Wypisuje jedną linię JSON (metryki, limit ujść, czas mediany w ms).
  *   Limit ujść per ląd = maxMouthGapForLandSize(rozmiar lądu) — łamania liczone po masach 8+.
  */
@@ -33,6 +33,7 @@ export {
   groupLandMassKeys,
   oceanConnectedWaterKeys,
   HEX_DIRECTIONS,
+  setRiverInteriorCoverTuning,
 } from '../src/map/gen-helpers';
 export { setRiverCoastStreamsLargeOverride, setRiverTreeMinMassOverride, setRiverTreeModeOverride } from '../src/map/riverGenSwitch';
 export { TerenBazowy } from '../src/types/hex';`,
@@ -116,6 +117,25 @@ if (require.main === module) {
 
   // RIV_DENSITY (Operator r3): gęstość rzek; domyślnie 'high' (jak dotąd), 'medium' do pomiaru wariantu medium.
   const density = { rivers: process.env.RIV_DENSITY || 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
+  // Q56A r3: strojenie fazy pokrycia z env (RIV_ALGO=bfs|off, RIV_MAXLEN, RIV_ROUNDS, RIV_GOAL_OVER5, RIV_GOAL_AVG, RIV_GOAL_MAXD);
+  // RIV_DIAG=1 → rozkład powodów odrzucenia prób fazy pokrycia (pole "diag" w wyniku).
+  const E = process.env;
+  const attemptReasons = {};
+  const tuning = {};
+  if (E.RIV_ALGO) tuning.algo = E.RIV_ALGO;
+  if (E.RIV_MAXLEN) tuning.maxLen = Number(E.RIV_MAXLEN);
+  if (E.RIV_MINMASS) tuning.minMass = Number(E.RIV_MINMASS);
+  if (E.RIV_ROUNDS) tuning.rounds = Number(E.RIV_ROUNDS);
+  if (E.RIV_GOAL_OVER5) tuning.goalOver5Share = Number(E.RIV_GOAL_OVER5);
+  if (E.RIV_GOAL_AVG) tuning.goalAvgDist = Number(E.RIV_GOAL_AVG);
+  if (E.RIV_GOAL_MAXD) tuning.goalMaxDist = Number(E.RIV_GOAL_MAXD);
+  if (E.RIV_DIAG) {
+    tuning.onAttempt = (i) => {
+      const k = `${i.target ? 'cover' : 'gap'}:${i.massSize >= 57 ? 'big' : 'mid'}:${i.reason}`;
+      attemptReasons[k] = (attemptReasons[k] || 0) + 1;
+    };
+  }
+  M.setRiverInteriorCoverTuning(tuning);
   const times = [];
   const cpuTimes = [];
   let map = null;
@@ -168,6 +188,30 @@ if (require.main === module) {
   }
 
   const cov = interiorCoverageMetrics(map.hexes, W, H, paths);
+  // Podział wg wielkości masy lądu: duże (57+, zakres Q56) vs małe (8–56, zakres Q55) vs <8 (bez rzek).
+  const byClass = (() => {
+    const dist = new Map();
+    const queue = [];
+    for (const p of paths) for (const c of p ?? []) { const k = `${c.q},${c.r}`; if (!dist.has(k)) { dist.set(k, 0); queue.push(k); } }
+    for (let i = 0; i < queue.length; i++) {
+      const k = queue[i]; const d = dist.get(k); const [q, r] = k.split(',').map(Number);
+      for (const [dq, dr] of M.HEX_DIRECTIONS) {
+        const nq = q + dq, nr = r + dr;
+        if (nq < 0 || nr < 0 || nq >= W || nr >= H) continue;
+        const nk = `${nq},${nr}`;
+        if (dist.has(nk)) continue;
+        dist.set(nk, d + 1); queue.push(nk);
+      }
+    }
+    const acc = { big: [0, 0, 0], mid: [0, 0, 0], tiny: [0, 0, 0] };
+    for (const mass of M.groupLandMassKeys(map.hexes)) {
+      const a = acc[mass.length >= 57 ? 'big' : mass.length >= 8 ? 'mid' : 'tiny'];
+      for (const k of mass) { const d = dist.has(k) ? dist.get(k) : 99; a[0]++; a[1] += d; if (d > 5) a[2]++; }
+    }
+    const out = {};
+    for (const [n, a] of Object.entries(acc)) out[n] = { land: a[0], avg: a[0] ? +(a[1] / a[0]).toFixed(3) : null, over5: a[2] };
+    return out;
+  })();
   let waterFields = 0;
   for (const k of Object.keys(map.hexes)) {
     const hex = map.hexes[k];
@@ -185,6 +229,9 @@ if (require.main === module) {
     limitViolations,
     worstExcess,
     ...cov,
+    byClass,
+    tuning: { algo: tuning.algo ?? 'default', maxLen: tuning.maxLen ?? null },
+    diag: E.RIV_DIAG ? attemptReasons : undefined,
     medianMs,
     timesMs: times,
   }));
