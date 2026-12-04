@@ -1,67 +1,83 @@
-# R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 — obrona Operatora (runda 2/5)
+# R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 — obrona Operatora (runda 2/5, odpowiedź na zarzuty Evaluatora)
 
 STATUS: BLOCK
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1
-GOAL: (1) zmierzyć ruch boczny na żywo, (2) bisect, (3) przyczyna plik:linia, (4) naprawa z testem czerwony→zielony.
-BAZA: f16ad04fd (kandydat r1), gałąź detached; kod gry NIE zmieniony w tej rundzie (zmiany tylko w gra/tools/battle-sideways-*).
+GOAL: (1) zmierzyć ruch boczny/oscylacje na żywo, (2) bisect, (3) przyczyna plik:linia, (4) naprawa z testem czerwony→zielony.
+BAZA: 0885f589c (kandydat r2, gałąź detached). Commit z poprawkami r2: `851893d13` (tylko `gra/tools/battle-sideways-entry.ts` i `gra/tools/battle-sideways-probe.cjs`). Kod gry (`gra/src/**`) NIE zmieniony.
 
-## Odpowiedzi na zarzuty (nr 1–9)
+## Odpowiedzi na zarzuty (1–8)
 
-1. PRZYJMUJĘ. Bisect NIE WYKONANO. Powód: w chwili startu rundy `df /` pokazywało 1,7 GB wolnego (96%), a w worktree nie było `gra/node_modules`. Bisect wymaga kilku worktree i bundla vite na commit, czego nie zrobiono. Dowiązanie `gra/node_modules` z cudzego worktree (`wf_49da37df-c08-1`, tylko odczyt) wystarczyło do pomiaru, nie do bisectu.
-2. PRZYJMUJĘ. Naprawa NIE WYKONANA: przyczyna nie jest jeszcze ustalona przez bisect (pkt 1), więc nie ma podstawy do poprawki ani testu czerwony→zielony. Nie napisano też testu.
-3. PRZYJMUJĘ. Bramki z dispatchu NIE URUCHOMIONO. Zmiany w tej rundzie dotyczą tylko `gra/tools/battle-sideways-*` (narzędzie pomiarowe, poza kodem gry), więc nie ma zmian, które bramki miałyby sprawdzać. Pełny zestaw bramek (tsc, logic, tech-tree, research, unit-replace, combat, unit-power, ai-test, testy bitwy, vite build) NIE ZMIERZONO.
-4. PRZYJMUJĘ, CZĘŚCIOWO NAPRAWIONE. Stosy były zbierane tylko w pierwszych 40 próbkach (błąd narzędzia). Zmieniono na limit 12 próbek na rodzaj jednostki, ze stosem dla pierwszych 4. Piechota atakująca ma teraz stosy (16 próbek ze stosem na każdy z 3 presetów). Przyczyna piechoty atakującej (patrz sekcja „Przyczyna (wstępna)”).
-5. PRZYJMUJĘ. Klasyfikację zmieniono z „luki kolumnowej q” na odległość manhattan do najbliższego żywego wroga przed i po kroku: mniejsza = DO PRZODU, większa = DO TYŁU, równa = BOCZNY. Stara reguła błędnie liczyła boczne kroki, które zbliżały do wroga, i pomijała kroki wstecz. Liczby z poprzedniej rundy (38–51% bocznych) są więc NIEWIARYGODNE — patrz wyniki poniżej.
-6. PRZYJMUJĘ, CZĘŚCIOWO ZBADANE. Dodano seedowany generator `Math.random` (mulberry32) w `battle-sideways-entry.ts` i parametr `SW_SEED` w probe. Przy stałym ziarnie 5 powtórzeń daje IDENTYCZNE wyniki na wszystkich 3 presetach (patrz tabela). Rozrzut 23–51% z r1 był więc najpewniej skutkiem niezaziarnionego `Math.random`. Nie zbadano, czy pozostałe źródła (timery, pacing klatek) mają wpływ na wynik, ani czy `Math.random` pochodzi z samej gry (28 wystąpień w `gra/src/battle/*.ts`) — to do sprawdzenia w bisectcie.
-7. PRZYJMUJĘ, CZĘŚCIOWO. Zmierzono 3 presety (`bitwa_duza_pole`, `konnica`, `rzym_grecja`), po 5 powtórzeń każdy (seed 1). Nie zmierzono innych presetów (`maly`, `duzy`, `oblezenie`, `maciej_playtest`, `oblezenie_duze`) i trybu ręcznego. Scenariusz zasadzki — nie zmierzono.
-8. PRZYJMUJĘ, SKORYGOWANE. Numery linii: `_cavManeuverStep` = linie 6784–6830; `if (!best) return false;` = linia **6813** (r1 podał 6823 — błąd). Cytat dokumentacji (linie 6781–6782): „FALSE if no improving spear-clear step exists”. Kod (6797–6813) NIE sprawdza poprawy odległości: wybiera kandydata o największym `score`, także gdy poprawy nie ma, a zwraca `false` tylko, gdy nie ma żadnego kandydata przechodzącego filtry. Komentarz w linii 6805 („if front blocked, allow flank/lateral”) pokazuje, że boczny ruch był ZAMIERZONY — teza „sprzeczności” jest więc prawdziwa co do dokumentacji, ale wskazuje też na możliwy zamierzony projekt. „Nie z ostatnich FAL” r1 to nieudowodnione — bez bisectu nie wolno tego twierdzić.
-9. PRZYJMUJĘ. Warianty A/B/C i pytanie do właściciela z r1 WYCOFANE jako przedwczesne. Nic nie zostało wysłane do właściciela. DECISION_REQUIRED nie wystawiam, bo nie ustalono, czy to regres, czy zamierzone zachowanie.
+1. PRZYJMUJĘ, CZĘŚCIOWO WYKONANE. Bisect wykonany na 7 commitach z listy dispatchu (tabela niżej) w jednej kopii roboczej (`git checkout --detach`, sondy kopiowane do `gra/tools`, bez bundla vite). Pełnego bisectu do pierwszego złego commita NIE wykonano — patrz wniosek przy zarzucie 3.
+2. PRZYJMUJĘ, WDROŻONE. Dodano metrykę trajektorii per jednostka (`battle-sideways-entry.ts`, `battle-sideways-probe.cjs`):
+   - cel USTALONY na pierwszym ruchu jednostki (najbliższy żywy wróg w tym momencie); po jego śmierci — przeliczenie celu (`przeloz_cel` = liczba przeliczeń po śmierci celu, nie zmiana w żywym marszu);
+   - każdy krok klasyfikowany względem tego celu, dystansem manhattan: zbliżenie / brak zmiany / oddalenie (`do_celu`, `flat`, `od_celu`);
+   - oscylacja: cel kroku = jeden z 4 poprzednich heksów jednostki (A→B→A w ≤4 krokach) (`osc`);
+   - `zmiana_najblizszego` = ile razy najbliższy żywy wróg zmieniał tożsamość między kolejnymi ruchami jednostki (zmiana celu w marszu, w innym sensie niż `przeloz_cel`);
+   - czas do kontaktu: liczba własnych kroków do pierwszego ruchu z dystansem ≤1 do wroga (`kontakt_med_kroki`), oraz numer rundy w JSON (`contactRound`).
+   Metryka per rodzaj jednostki i stronę (piechota/konnica/łucznik × atk/def). Rodzaj: `konnica` = mounted, `lucznik` = attackRange ≥ 2, reszta = `piechota`.
+3. PRZYJMUJĘ. Bisect NIE dał czystego wniosku. Tabela (preset `bitwa_duza_pole`, seed 1, 5 powtórzeń; powtórzenia identyczne, pliki JSON w `scratchpad/bis/`):
 
-## Wyniki pomiaru (ta runda, nowa klasyfikacja manhattan, 5 powtórzeń, seed 1, trudność 1.05/1.05, prędkość 9)
+| commit | data | kroki | do_celu | od_celu | osc | przeloz_cel | kontakt med (kroki) |
+|---|---|---|---|---|---|---|---|
+| 7ac79dafb (rodzic 009ffe559) | 2026-11-15 | 9695 | 34,3% | 64,5% | 17,5% | 160 | 3 |
+| 009ffe559 (ARBITRAŻ piechota pierwsza) | 2026-11-15 | 9695 | 34,3% | 64,5% | 17,5% | 160 | 3 |
+| a52a198c0 (rozkaz ręczny = pełny ruch) | 2026-11-16 | 9695 | 34,3% | 64,5% | 17,5% | 160 | 3 |
+| 76e1c5cfe (arbitraż niewybranych) | 2026-11-16 | 9695 | 34,3% | 64,5% | 17,5% | 160 | 3 |
+| 1c452ec35 (rodzic 98a26bce6) | 2026-11-17 | 16290 | 33,0% | 66,3% | 14,0% | 145 | 3 |
+| 014173a8c (ambush, obrona r2) | 2026-11-17 | 16290 | 33,0% | 66,3% | 14,0% | 145 | 3 |
+| 171df12b2 (flee-manual) | 2026-11-19 | 10485 | 41,2% | 57,7% | 20,7% | 210 | 3 |
+| 851893d13 (ten kandydat, r2) | 2026-12-04 | 10485 | 41,2% | 57,7% | 20,7% | 210 | 3 |
 
-Pliki JSON: `scratchpad/sw-r2/<preset>-seed1-reps5.json` (poza repo).
+Wnioski z tabeli, bez nadinterpretacji:
+- Commity 009ffe559, a52a198c0, 76e1c5cfe i ich rodzic 7ac79dafb dają IDENTYCZNE statystyki (wszystkie pola): w tym scenariuszu nie zmieniają mierzonej trajektorii.
+- Zmiany wyniku są między 76e1c5cfe a 1c452ec35 oraz między 014173a8c a 171df12b2. Kierunek NIE jest monotoniczny: od_celu 64,5 → 66,3 → 57,7 (dane z tabeli); osc 17,5 → 14,0 → 20,7.
+- Wzorzec „oddalenie od celu” i oscylacje są obecne już w NAJSTARSZYM zmierzonym commicie (7ac79dafb, przed arbitrażem z 2026-11-15). Nie ma więc dowodu, że ostatnie zmiany arbitrażu wprowadziły ten wzorzec. Nie ma też dowodu, że był on obecny „zawsze”: commity przed 2026-11-15 nie były mierzone.
+- Dlatego bisect NIE wskazuje pierwszego złego commita. Nie wskazuje też jednoznacznie „zachowanie stare”: brak dowodu regresu w zmierzonym zakresie to nie to samo co dowód, że zachowanie jest zamierzone.
+4. PRZYJMUJĘ, NIE WYKONANE w tej rundzie. Log decyzji piechoty atakującej (cel, kandydaci heksów, wybór, powód) NIE został dodany. Dostępne są tylko stosy wywołań (rundy r2, 12 próbek na rodzaj); z tą metryką dla `piechota/atk` w presecie `konnica` wynik to: do_celu 30,0%, od_celu 68,6%, osc 6,4% (2020 kroków, 120 jednostek). Ta liczba jest mocnym sygnałem do zbadania, ale bez logu decyzji nie rozstrzyga przyczyny.
+5. PRZYJMUJĘ, CZĘŚCIOWO. Zmierzono w trybie AUTO: presety `bitwa_duza_pole`, `konnica`, `rzym_grecja` (5 powtórzeń, seed 1) oraz `bitwa_duza_pole` seed 2 i 3 (po 5 powtórzeń). NIE zmierzono: trybu ręcznego (`_manualMode` wyłączony w sondzie), scenariuszy `maly`, `duzy`, `oblezenie`, `maciej_playtest`, `oblezenie_duze`, zasadzki. NIE rozróżniono jednostek uciekających (FLEEPURSUER) — flaga ucieczki nie jest w tej metryce, więc część „oddalenia” może być ucieczką.
+6. PRZYJMUJĘ. Stara liczba „do tyłu” NIE jest już wynikiem. Nowe `od_celu` (cel stały) to także nie wynik końcowy: 57–69% kroków oddala od celu ustalonego na starcie w każdym presecie. Przy tym liczba oddaleń może być zawyżona przez ucieczkę i przeliczanie celu po śmierci (`przeloz_cel`). Stąd „do tyłu” nie jest liczbą do decyzji.
+7. PRZYJMUJĘ. Bramki (tsc, logic, tech-tree, research, unit-replace, combat, unit-power, ai-test, testy bitwy, vite build) NIE URUCHOMIONO. Powód: w tej rundzie zmieniono wyłącznie pliki narzędzia `gra/tools/battle-sideways-*` (poza kodem gry); bisect checkoutował starsze commity w tej samej kopii, ale tylko w celu pomiaru i po pomiarze przywrócono `851893d13` (`git status` czysty). Brak zmian w `gra/src` oznacza, że bramki nie mają czego sprawdzać. Nie jest to dowód zielonych bramek.
+8. PRZYJMUJĘ. Wniosek „zachowanie stare, nie regres” NIE jest wystawiony (dane powyżej nie wykazują ani braku pogorszenia w całym zakresie, ani jego obecności w zakresie od 2026-11-05 do 2026-11-19). DECISION_REQUIRED NIE wystawiam: pytanie do właściciela musi wynikać z ustalonego faktu (zamierzone czy nie), a tego jeszcze nie ma. Status: BLOCK.
 
-| preset | kroki przed kontaktem | boczne | do przodu | do tyłu | powtórzenia identyczne |
-|---|---|---|---|---|---|
-| bitwa_duza_pole | 1824 | 4,7% | 52% | 43,1% | tak (5/5) |
-| konnica | 5833 | 7,9% | 56% | 35,7% | tak (5/5) |
-| rzym_grecja | 7926 | 7,2% | 61% | 31,4% | tak (5/5) |
+## Wyniki pomiaru (kandydat 851893d13, tryb AUTO, seed 1, 5 powtórzeń, trudność 1,05/1,05, prędkość 9)
 
-Podział wg roli (bitwa_duza_pole): piechota atk 5,5% boczne / 33,1% tyłu; konnica atk 3,1% / 75,1%; piechota def 4,8% / 30,3%; konnica def 5,2% / 44,6%.
-Ziarna 2 i 3 (1 powtórzenie, bitwa_duza_pole): boczne 5,2% i 5,4%; tyłu 41,9% i 31,4%.
+Pliki: `scratchpad/sw-r3b/*.json` (poza repo). Liczby z surowego wyjścia `agg.py`:
 
-Zastrzeżenie metodyczne (ważne): klasyfikacja porównuje odległość do najbliższego wroga PRZED i PO kroku. Gdy po kroku najbliższym wrogiem jest inna jednostka, odległość może wzrosnąć lub zmaleć bez prawdziwego ruchu wstecz. Stąd „do tyłu” 31–75% może być w dużej części artefaktem zmiany celu. Metryka boczna (4–8%) jest więc dolną granicą, a nie wynikiem. Wniosek: NIE MAMY jeszcze wiarygodnej liczby ruchu bocznego; stara liczba 38–51% jest odrzucona.
+| preset | jednostki | kroki | do_celu | flat | od_celu | osc | przeloz_cel | zmiana_najblizszego | kontakt med (kroki) | bez kontaktu |
+|---|---|---|---|---|---|---|---|---|---|---|
+| bitwa_duza_pole (seed 1) | 540 | 10485 | 41,2% | 1,1% | 57,7% | 20,7% | 210 | 5135 | 3 | 325 |
+| konnica (seed 1) | 835 | 32610 | 43,7% | 0,4% | 56,0% | 15,8% | 265 | 11895 | 4 | 495 |
+| rzym_grecja (seed 1) | 1735 | 44270 | 42,0% | 1,0% | 57,0% | 20,8% | 510 | 24905 | 3 | 1190 |
+| bitwa_duza_pole (seed 2+3) | 1085 | 19790 | 44,0% | 1,1% | 54,8% | 18,2% | 345 | 9285 | 3 | 715 |
 
-## Przyczyna (wstępna, z dowodem stosu)
+Podział per rola (`bitwa_duza_pole` seed 1): `konnica/atk` 20,4% do celu / 78,6% od celu / osc 26,8%; `konnica/def` 40,2% / 59,2% / 22,7%; `lucznik/atk` 40,5% / 59,0% / 9,1%; `lucznik/def` 41,2% / 55,8% / 23,8%; `piechota/def` 60,1% / 39,1% / 20,7%. (Presety `konnica` i `rzym_grecja` — w pliku JSON.)
 
-- Piechota atakująca (rola `piech/inne/atk`) — boczne kroki z `BattleScene._rangedForwardStep` (`gra/src/battle/battleScene.ts:7108`), krok z BFS-fallbacku `_firstStepAlongPathToAttack` (linia 7131), gdy prosty krok naprzód jest zablokowany przez sojusznika (dowód: sąsiedztwo `ally` na kierunku do przodu w próbkach `atk60`, `atk79`). To jest zaprojektowany objazd (R-WEB-BATTLE-FULL-MOVE-RESIDUAL-INFANTRY-Q2), a nie oczywisty błąd. Czy to regres — nieustalone.
-- Konnica atakująca: `_cavManeuverStep` (linie 6784–6830, `if (!best) return false;` w linii 6813) — patrz pkt 8.
-- Nie zbadano `_cavalryTarget` (cel wg priorytetu, linia ~6641).
+Uwaga o kontakcie: „bez kontaktu” = jednostki, które nigdy nie zrobiły kroku z dystansem ≤1 do wroga (w tym jednostki, których wróg zszedł do nich). Liczba jest zawyżona przez tę definicję; NIE jest czasem do kontaktu w sensie zgłoszenia.
+
+Zastrzeżenie metodyczne: oscylacja A→B→A może być też efektem blokady przez sojusznika (dispatch r1 pkt 3), a nie błędem sterowania. Nie rozstrzygnięte.
 
 ## Co zostaje (runda 3)
 
-1. Bisect na `gra/src/battle/**` od 76e1c5cfe do e3463095e z tym samym probe i `SW_SEED=1` (5 powtórzeń × commity). Wymaga ≥3 GB wolnego miejsca i własnych worktree.
-2. Ustalić, czy `Math.random` w `gra/src/battle/*.ts` jest tym samym źródłem co dawny rozrzut (w pomiarze już wiadomo, że seed go eliminuje).
-3. Naprawa i test czerwony→zielony dopiero po bisectcie; jeśli zmiana dotyczy zachowania (objazd, flank) — DECISION_REQUIRED.
+1. Dokończyć bisect poza 7 commitami: commity 2026-11-05 … 2026-11-15 (przed 7ac79dafb) — żeby ustalić, czy wzorzec „od celu” pojawia się przed arbitrażem. Metoda gotowa (`scratchpad/bisect.sh`, kopie sond w `scratchpad/sw-entry/`).
+2. Log decyzji piechoty atakującej (rola `piechota/atk`, preset `konnica`) — cel, kandydaci, wybór, powód (zamiast samych stosów).
+3. Tryb ręczny i dodatkowe presety; rozdzielenie ucieczki (FLEEPURSUER) w metryce (flaga ucieczki z modelu jednostki).
+4. Naprawa tylko po wskazaniu commita; test czerwony→zielony przy progu z dobrego commita.
 
 ## Zmiany w tej rundzie (pliki)
 
-- `gra/tools/battle-sideways-entry.ts` — seedowany Math.random, klasyfikacja manhattan, limit stosów na rodzaj jednostki.
-- `gra/tools/battle-sideways-probe.cjs` — parametr `SW_SEED`, bez obcinania próbek do 8, nazwa pliku wyniku z ziarnem i liczbą powtórzeń.
-- `dyspozycje/autobot/runs/R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1/30-obrona-claude.md` (ten plik).
-
-## Bramki
-
-NIE URUCHOMIONO (zmiany tylko w narzędziu pomiarowym poza grą; pełne bramki wymagają bisectu/naprawy). Pomiar: Chromium headless (`/usr/bin/google-chrome`), vite z `gra/`.
-
-NASTĘPNY KROK: runda 3 — bisect (wymaga ≥3 GB wolnego miejsca; teraz wolne ok. 3,6 GB przy 91% użycia).
+- `gra/tools/battle-sideways-entry.ts` — metryka trajektorii per jednostka (cel stały, oscylacje, kontakt, zmiany celu).
+- `gra/tools/battle-sideways-probe.cjs` — eksport `units`, podsumowanie JSON.
+- Commit kodu narzędzia: `851893d13`. Ten plik raportu: osobny commit po nim.
+- `gra/node_modules` w tej kopii to dowiązanie tylko do odczytu do `wf_e3e14131-8af-1/gra/node_modules` (poza repo, nie commitowane).
 
 ## Uwagi dla orkiestratora
 
-- `gra/node_modules` w tym worktree to dowiązanie do `wf_49da37df-c08-1/gra/node_modules` (tylko odczyt). Usunięto dowiązanie przed commitem; nie kasowano cudzych plików.
-- Sekcja `Warianty dla decyzji właściciela` z r1 jest wycofana.
+- Bisect wymagał checkoutu starszych commitów w tym worktree. Po pomiarze przywrócono `851893d13`. Nie usuwano cudzych plików.
+- Usunięcie katalogu `sw-r3` (stary wynik) nie zostało wykonane — zablokowała je zasada bezpieczeństwa `rm` na zmiennej; pliki z tej rundy leżą w `sw-r3` (stary wariant etykiet ról) i `sw-r3b` (wynik właściwy). Dla rund 3+ używać nowych nazw katalogów.
+- Dla decyzji właściciela: przy obecnych danych NIE da się jeszcze sformułować pytania ABC (nie wiadomo, czy zachowanie jest zamierzone). Najbliższy sensowny krok to bisect z commitami sprzed 2026-11-15.
 
 STATUS: BLOCK
-RUNDY: 2/5 (ostatni werdykt: BLOCK — bisect i naprawa nie wykonane; zarzuty 1–9 rozpatrzone)
+RUNDY: 2/5 (ostatni werdykt: BLOCK — bisect niepełny, przyczyna nieustalona; zarzuty 1–8 rozpatrzone)
+NASTĘPNY KROK: runda 3 — bisect dla commitów 2026-11-05…2026-11-15, log decyzji piechoty atakującej, tryb ręczny.
 DEPLOY/PUSH: NIE WYKONANO
