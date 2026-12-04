@@ -341,7 +341,7 @@ Nadwyżka żywności przeznaczona na wojsko **nie rośnie** ponad sufit — stra
 
 ### 21.3. Magazyn pusty
 
-Wojsko w polu: po **3 kolejnych turach** bez zapasów — **głód −8% maksymalnego zdrowia na turę** (Część VIII §50). Wzrost miast nadal idzie z **lokalnego bufora**, nie z magazynu państwa.
+Wojsko w polu: po **3 kolejnych turach** bez zapasów — **głód −8% maksymalnego zdrowia na turę** (Część VIII §50). Wzrost miast nadal idzie z **lokalnego bufora żywności**. Osobno brak **surowców budowlanych obywateli** (drewno, glina, ceramika; od Brązu także kamień; od Żelaza także cegła) w **magazynie państwa** obniża **Rozwój** każdego miasta imperium o **1 pkt %** za każdy brakujący surowiec.
 
 ### 21.4. Związek z miastami
 

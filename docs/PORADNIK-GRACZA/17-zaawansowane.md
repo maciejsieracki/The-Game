@@ -11,7 +11,7 @@ Ten rozdział jest dla graczy, którzy znają już podstawy (Części 0–III), 
 
 ### 100.1. Quick save z preBattle
 
-Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. **Wyjątek:** gdy to komputer zaatakował i tura AI czeka na rozstrzygnięcie bitwy (okno ataku), zapis jest zablokowany — pojawia się komunikat „Zapis niedostępny w trakcie ataku — zapisz po rozstrzygnięciu bitwy”. Slot quick zwykle **nadpisuje** ostatni szybki zapis — nie polegaj na wielu wersjach w jednym slocie.
+Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. **Wyjątek:** gdy to komputer zaatakował i tura AI czeka na rozstrzygnięcie bitwy (okno ataku), zapis jest zablokowany — pojawia się komunikat „Zapis niedostępny w trakcie ataku — zapisz po rozstrzygnięciu bitwy”. Slot quick **nadpisuje** ostatni szybki zapis — nie polegaj na wielu wersjach w jednym slocie.
 
 Zapis **w trakcie bitwy** jest **niedostępny**: dotyczy sceny bitwy (w tym oblężenia i bitwy taktycznej 3D) oraz ekranu podsumowania bitwy, aż do jego zamknięcia. Komunikat: „Zapis niedostępny w trakcie bitwy”. Zapisuj przed potwierdzeniem wejścia do taktyki.
 

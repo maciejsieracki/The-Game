@@ -48,6 +48,7 @@ const WYMAGANE = [
   { opis: 'R24 limit łącznej kary −6', frag: 'nie więcej niż −6' },
   { opis: 'R27 opcja testowa klawisza F', frag: 'Odkrywanie mapy klawiszem F (tryb testowy)' },
   { opis: 'R28 autozapis co 1 turę zamiast notatki technicznej', frag: 'Co **1** turę (domyślnie)' },
+  { opis: 'R16 brak surowców obywateli w magazynie państwa obniża Rozwój o 1 pkt %', frag: 'obniża **Rozwój** każdego miasta imperium o **1 pkt %** za każdy brakujący surowiec' },
 ];
 
 const ZABRONIONE = [
@@ -60,6 +61,7 @@ const ZABRONIONE = [
 const UI_PLIK = path.resolve(GRA_DIR, 'src/ui/newGameFlow.ts');
 const UI_WYMAGANE = [
   { opis: 'R14 podpowiedź miast-państw opisuje wzrost bez premii cywilizacyjnych', frag: 'rośnie bez premii cywilizacyjnych (wartości neutralne)' },
+  { opis: 'R14/R-LIMIT podpowiedź obejmuje wzrost i limit ludności miast-państw', frag: 'Wzrost i limit ludności miast-państw' },
 ];
 
 function main() {
