@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "7dfc6f7bcdff19344a4cea09e70a433a",
-  "bundleSha256": "49162d097bca8de79f4773b926b025cab036d8388f9a9e1e1cc7633439bf9303",
-  "bundleBytes": 15065333,
+  "bundleMd5": "e912ea71401f0cf143335c013c45407e",
+  "bundleSha256": "159b71cb9158d9b98deae12ac5268029b04cf76598ea594faa3fcf3e87bc36a6",
+  "bundleBytes": 15070993,
   "sourceSnapshot": {
-    "source": "main 997c3d643 + CSNEUTRALPREV FC ea9546fa2",
+    "source": "main dc4149b70 + kandydat FALI 959 e2c45b6ab (TXTFIX2 + TXTFIX3 + AIEMPTYCITY)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 958: Podgląd ekonomii i wynik tury (turn-economy) liczą wzrost miast-państw tego samego typu co gracz z tej samej neutralnej mapy cywilizacji co rzeczywisty wzrost (dokończenie decyzji właściciela Q52=A); wcześniej podgląd liczył wg cywilizacji właściciela (np. 8,5 zamiast 4,5 wzrostu rywala-Egipcjanina). Miasta gracza, wartości balansu i szczęście bez zmian."
+    "FALA 959: Poradnik i encyklopedia: zapis przed bitwą także przy ataku AI, zerwanie umowy handlowej i NAP po 5 turach zerowego zaufania, hinty miast-państw, brak surowców obywateli obniża Rozwój o 1 pkt % (stopka panelu imperium i spis treści); AI zajmuje puste miasto gracza od razu także w fazie zbiórki generała (Q57=C)"
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; unit-power 6/0; population-growth-citystate-neutral 25/0 (z testem na prawdziwym silniku; mutacja turn-economy z bazy 19/6); v85 86/0; v85-bonus 71/0; civ-bonusy 56/0; pace-save-migration 10/0; pomiar Evaluatora na prawdziwym silniku (ziarno 9191, Trudny, era 3, Egipt-Egipt): baza podgląd 8,5 / wynik tury 6,5, po zmianie 4,5 w obu, miasto gracza bez zmian (11)."
+    "tsc 0, logic 213/213, wiki-rules-text-guard-test 18/0, ai-gathering-empty-city-capture-test 14/0, merge FC e2c45b6ab na origin/main dc4149b70 bez konfliktów; scenariusz na żywo: stolica gracza zajęta w T5 zamiast po T13"
   ],
   "limits": [
-    "Nie zmierzono: żywa gra w przeglądarce; panele limitu populacji w main.ts dotyczą tylko miast gracza (bez zmian)."
+    "Skutek Q57=C w pełnej partii 60 tur NIE ZMIERZONO w chwili wdrożenia (SMOKE w toku); AI zajmuje puste miasto szybciej — gra może się kończyć wcześniej niż dotąd"
   ],
-  "finalControl": "PASS-WITH-NOTES (Final Control Sonnet, R-WEB-CITYSTATE-NEUTRAL-GROWTH-PREVIEW-Q1)",
+  "finalControl": "Final Control PASS (INTEG1 51116a758, TXTFIX3 529155f66)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-03T19:44:21",
+  "hubGeneratedAt": "2026-12-04T18:34:09",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
-      "sizeBytes": 15065333
+      "md5": "e912ea71401f0cf143335c013c45407e",
+      "sizeBytes": 15070993
     }
   ],
-  "md5": "7dfc6f7bcdff19344a4cea09e70a433a",
+  "md5": "e912ea71401f0cf143335c013c45407e",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",

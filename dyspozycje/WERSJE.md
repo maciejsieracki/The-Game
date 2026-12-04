@@ -1,3 +1,9 @@
+## ROBOCZA e912ea71 -- 2026-12-04 -- FALA 959: Teksty zgodne z regułami, AI przejmuje puste miasto gracza od razu, teza o wzroście (testowa)
+
+- Poradnik i encyklopedia: zapis przed bitwą także przy ataku AI, zerwanie umowy handlowej i NAP po 5 turach zerowego zaufania, hinty miast-państw, brak surowców obywateli obniża Rozwój o 1 pkt % (stopka panelu imperium i spis treści); AI zajmuje puste miasto gracza od razu także w fazie zbiórki generała (Q57=C)
+- Weryfikacja: tsc 0, logic 213/213, wiki-rules-text-guard-test 18/0, ai-gathering-empty-city-capture-test 14/0, merge FC e2c45b6ab na origin/main dc4149b70 bez konfliktów; scenariusz na żywo: stolica gracza zajęta w T5 zamiast po T13
+- Limity: Skutek Q57=C w pełnej partii 60 tur NIE ZMIERZONO w chwili wdrożenia (SMOKE w toku); AI zajmuje puste miasto szybciej — gra może się kończyć wcześniej niż dotąd
+
 ## ROBOCZA 7dfc6f7b -- 2026-12-03 -- FALA 958: Prognoza i podgląd ekonomii miast-państw jak rzeczywisty wzrost (testowa)
 
 - Podgląd ekonomii i wynik tury (turn-economy) liczą wzrost miast-państw tego samego typu co gracz z tej samej neutralnej mapy cywilizacji co rzeczywisty wzrost (dokończenie decyzji właściciela Q52=A); wcześniej podgląd liczył wg cywilizacji właściciela (np. 8,5 zamiast 4,5 wzrostu rywala-Egipcjanina). Miasta gracza, wartości balansu i szczęście bez zmian.
