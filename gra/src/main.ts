@@ -68,6 +68,7 @@ import * as THREE from 'three';
 import { loadGameData } from './data/loader';
 import { generateMap, DEFAULT_WIDTH, DEFAULT_HEIGHT, rozmiarFromMenuLabel } from './map/generator';
 import { generujSwiatAsync } from './map/mapGenAsync';
+import { getRiverGenEnabled, getRiverGenPhase } from './map/riverGenSwitch';
 import type { TypSwiata } from './map/gen-helpers';
 import { isAiAiTreatyTickEnabled, setAiAiTreatyTickEnabledForTest, planAiAiNapTreatyTickFull, applyAiAiNapBreachRelacja, aiAiNapBreachRelacjaDelta, type AiAiWarStatus } from './game/ai-ai-treaty-tick';
 import { isAiAiAllianceTickEnabled, setAiAiAllianceTickEnabledForTest, planAiAiAllianceTickFull, aiAiMaxSojuszyNaCywilizacje, type AiAiAllianceProbaDetal } from './game/ai-ai-alliance-tick';
@@ -51506,6 +51507,14 @@ async function boot(): Promise<void> {
       let newMap;
       let mapGenHandoffMs = 0;
       const mapGenWallT0 = performance.now();
+      seedDiagPush({
+        ev: 'beforeMapGen', newSeed, rozmiar, typ: _menuTypSwiata, worldDensity: _menuWorldDensity,
+        mapSizeMenuLabel: _menuMapSize, landFractionPercent: params.landFractionPercent ?? 30,
+        difficulty: _menuDifficulty, civTypesCount: _menuCivTypesCount, cityStatesCount: _menuCityStates,
+        villageRewardsEnabled: params.villageRewardsEnabled ?? true,
+        riverGenEnabled: getRiverGenEnabled(), riverGenPhase: getRiverGenPhase(),
+        t: Math.round(performance.now()),
+      });
       try {
         newMap = await generujSwiatAsync(newSeed, rozmiar, _menuTypSwiata, {
           worldDensity: _menuWorldDensity,

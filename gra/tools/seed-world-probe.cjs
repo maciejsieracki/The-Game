@@ -79,6 +79,9 @@ async function probeOnce(browser) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('[pageerror] ' + String(e).slice(0, 300)));
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  // r3: komunikaty konsoli istotne dla ustalenia sciezki generacji (worker vs fallback main thread)
+  const consoleLines = [];
+  page.on('console', (m) => { const t = m.text(); if (/mapGenAsync|Worker|worker|\[clusters\]|\[ClusterStart\]/.test(t) && consoleLines.length < 40) consoleLines.push(t.slice(0, 200)); });
   // NO_RESEED=1: bez nadpisania Math.random (tryb naturalny, zgodny z zwykla gra w przegladarce)
   if (process.env.NO_RESEED !== '1') await page.addInitScript(SEED_SCRIPT, (0x9e3779b9 ^ SEED) | 0);
   await page.route(ORIGIN + '/**', (route) => {
@@ -117,7 +120,7 @@ async function probeOnce(browser) {
     const canon = JSON.stringify(world);
     // r3: dziennik diagnostyczny gry (window.__seedDiag; hash mapy po generacji + wejscia/wyniki planu klastra)
     const diag = await page.evaluate(() => window.__seedDiag || null);
-    return { md5: crypto.createHash('md5').update(canon).digest('hex'), nCities: world.cities.length, nUnits: world.units.length, world, diag, errors: errors.slice(0, 10) };
+    return { md5: crypto.createHash('md5').update(canon).digest('hex'), nCities: world.cities.length, nUnits: world.units.length, world, diag, consoleLines, errors: errors.slice(0, 10) };
   } finally { await context.close(); }
 }
 
