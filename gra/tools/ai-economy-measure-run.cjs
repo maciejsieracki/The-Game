@@ -36,11 +36,18 @@
  *
  * Limity: pojedyncze polecenie Bash < 590 s; przebieg dzielimy na kilka wywolan --stop-at (zapis slotu co --every tur).
  */
+const { TMPDIR_RUN_ID } = require('./_tmp-unique.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
+const { TECH_SIDE_CLOSE_SEL, TECH_MAIN_CLOSE_SEL } = require('./measure-close-modals.cjs'); // R-WEB-MEASURE-STALL-T72-T80-Q1: jedno źródło selektorów karty technologii
+const TECH_SEL = { side: TECH_SIDE_CLOSE_SEL, main: TECH_MAIN_CLOSE_SEL };
+// R-WEB-MEASURE-RUNNERS-REJECT-AI-OFFERS-Q1: wspolne odrzucanie wiszacych ofert AI->gracz (przed sprawdzeniem canEnd).
+const { rejectAwaitingAiOffers } = require('./measure-reject-offers.cjs');
+// R-WEB-MEASURE-STALL-FORCED-PEACE-Q1: pasywny gracz akceptuje wiszacy pokoj wymuszony (przed sprawdzeniem canEnd).
+const { acceptForcedPeace } = require('./measure-forced-peace.cjs');
 
 const GRA_DIR = path.resolve(__dirname, '..');
 
@@ -60,15 +67,43 @@ const RESUME_TEST = arg('resume-test', '0') === '1';
 const HASH = arg('hash', '0') === '1' || RESUME_TEST;
 const FAST = arg('fast', '1') !== '0';
 const LEDGER_OFF = arg('ledger-off', '0') === '1';
-const DIST = path.resolve(arg('dist', path.join(os.tmpdir(), 'ai-economy-dist')));
-const PROFILE = path.resolve(arg('profile', path.join(os.tmpdir(), 'ai-economy-profile')));
+const DIST = path.resolve(arg('dist', path.join(os.tmpdir(), `ai-economy-dist-${TMPDIR_RUN_ID}`)));
+const PROFILE = path.resolve(arg('profile', path.join(os.tmpdir(), `ai-economy-profile-${TMPDIR_RUN_ID}`)));
+console.log('[tmpdir] TMPDIR_RUN_ID=' + TMPDIR_RUN_ID + ' DIST=' + DIST + ' PROFILE=' + PROFILE + ' (konsument recznie: TMPDIR_RUN_ID=<id> albo --dist/--profile)');
 const OUT = path.resolve(arg('out', path.join(GRA_DIR, 'ai-economy-out')));
 const PW_DIR = path.resolve(arg('pw', GRA_DIR));
 const SAVE_AT = parseInt(arg('save-at', '40'), 10);
 const MUTANT = arg('mutant', '0') === '1';
+/** R-WEB-ECONOMY-MEASURE-PLAYER-AUTOPILOT-Q1: --player-ai 1 = gracz (0) sterowany autopilotem AI (hak, domyślnie 0). */
+const PLAYER_AI = arg('player-ai', '0') === '1';
+/** --reject-offers 1|0: 1 = odrzucanie wiszacych ofert AI->gracz przed canEnd (JEDNA wspolna implementacja z
+ * measure-reject-offers.cjs); domyslnie 1 (bez tego biegi staja w t18/t36 na wiszacej ofercie); 0 = wylaczone (wsteczna zgodnosc). */
+const REJECT_OFFERS = arg('reject-offers', '1') !== '0';
+/** R-WEB-LIVE-HARNESS-ENDTURN-BLOCKS-Q1: --endturn-helper 1 = koniec tury przez wspolny pomocnik advanceTurn
+ * (live-harness-endturn.cjs: oferty, pokoj wymuszony, bramka NNS, okna modalne, bitwy; z logiem blokad). Domyslnie 0 = dotychczasowa sciezka bez zmian. */
+const ENDTURN_HELPER = arg('endturn-helper', '0') === '1';
+const { advanceTurn } = require('./live-harness-endturn.cjs');
+/** R-WEB-ECONOMY-ERA-REBALANCE-FLAG-Q1: --rebalance 0|1 = ustawia flagę rebalansu epok przez hak civTest
+ * (`__econRebalanceMeasure.setEnabled`). Brak opcji = hak nie jest ruszany (zachowanie sprzed zmiany).
+ * Stan flagi (odczyt po ustawieniu) zapisywany w każdym rekordzie tury (`ecoRebalance`) i w summary (`rebalance`). */
+const REBALANCE_ARG = process.argv.indexOf('--rebalance') >= 0 ? arg('rebalance', '0') === '1' : null;
+/** R-WEB-VERIFY-LIVE-A-UNIT-COSTS-AI-MEASURE-Q1: --pace niski|normalny|wysoki = tempo „Koszty jednostek" gracza
+ * (player.kosztJednostekPace, ustawiane hakiem ?civTest=1 PRZED pierwsza tura). Domyslnie normalny = domyslne ustawienie nowej gry. */
+const PACE = arg('pace', 'normalny');
+/** R-WEB-VERIFY-LIVE-A2-UNIT-COST-DISBAND-COUNTER-SEED7-Q1: --unit-flow 1 = w kazdym wierszu tury pole `unitFlow`
+ * (hak __aiEconomyMeasure.unitFlowTurn: przyrost id jednostek + przyczyny zejscia per wlasciciel). Domyslnie 0 (zachowanie bez zmian). */
+const UNIT_FLOW = arg('unit-flow', '0') === '1';
+if (!['niski', 'normalny', 'wysoki'].includes(PACE)) throw new Error('--pace: dozwolone niski|normalny|wysoki (podano ' + PACE + ')');
+/** R-WEB-LIVE-HARNESS-ENDTURN-BLOCKS-Q1 (obrona r1, zarzut 4): --difficulty latwy|normalny|trudny = poziom gry przekazany do
+ * __nnsMeasureDebug.startGame (difficulty). Domyslnie trudny = MAKSIMUM (zasada testowania 2026-11-26). */
+const DIFFICULTY = arg('difficulty', 'trudny');
+if (!['latwy', 'normalny', 'trudny'].includes(DIFFICULTY)) throw new Error('--difficulty: dozwolone latwy|normalny|trudny (podano ' + DIFFICULTY + ')');
+/** Hasz mapy startowej (mapSnapshot z zapisu, ten sam format co zapis gry); ustawiany przy pierwszym stateHash. */
+let MAP_HASH = null;
+let REBALANCE_FLAG_STATE = null;
 const SLOT = 'ai-econ-s' + SEED;
 const HASH_IGNORED = ['units[].stackGroupId(null)', 'cities[].budowaLista(gdy [])', 'cities[].magazynZywnosci(gdy 0)', 'cities[].postepBudynkowUsuniete(gdy {})', 'resourceLedgerHistory(#432)'];
-const CHROME = process.env.CHROME_PATH || '/usr/bin/chromium';
+const CHROME = process.env.CHROME_PATH || (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium');
 const TURN_TIMEOUT_MS = 300000;
 /** Prefiks zrzutow migawek (diagnostyka, tylko przy SNAP_DUMP); w wznowieniu 'res'. */
 let SNAP_PREFIX = process.env.SNAP_DUMP || '';
@@ -77,7 +112,12 @@ let RUN_START_TURN = 0;
 
 /** Liczniki przebiegu (zapisywane w state.json po KAZDEJ turze i w summary.json). */
 const COUNTER_KEYS = ['gateActiveTurns', 'bypassApplied', 'stuckQueueHeals', 'battlesAuto',
-  'diploAudienceClosed', 'armyMergeClosed', 'techNoticeClosed'];
+  'diploAudienceClosed', 'armyMergeClosed', 'techNoticeClosed',
+  // R-WEB-MEASURE-RUNNERS-REJECT-AI-OFFERS-Q1: aiOffersRejected = POTWIERDZONE odrzucenia (wpis zniknal),
+  // aiOffersRejectAttempts = PROBY (wywolania reject). Nie mieszac: proba bez skutku nie jest odrzuceniem.
+  'aiOffersRejected', 'aiOffersRejectAttempts',
+  // R-WEB-MEASURE-STALL-FORCED-PEACE-Q1: potwierdzone akceptacje pokoju wymuszonego z graczem (klik znikl z kolejki).
+  'forcedPeaceAccepted'];
 /** Klucze blokad modalnych (= liczniki zamkniec). */
 const MODAL_KEYS = ['diploAudienceClosed', 'armyMergeClosed', 'techNoticeClosed'];
 
@@ -100,7 +140,8 @@ const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16
  * wywolaniu. Klik na przycisk zamkniecia = to, co zrobilby gracz. Blokada bez przycisku nie jest zamykana (zostaje
  * w zrzucie DOM przy zatrzymaniu).
  */
-function closeModalsInPage() {
+function closeModalsInPage(techSel) {
+  // techSel = {side, main} -- selektory z measure-close-modals.cjs (TECH_SIDE_CLOSE_SEL / TECH_MAIN_CLOSE_SEL), podawane argumentem.
   const closed = [];
   const aud = document.querySelector('.civ-diplo-aud');
   if (aud && aud.style.display !== 'none') {
@@ -113,7 +154,8 @@ function closeModalsInPage() {
   }
   const tn = document.getElementById('civ-tech-discovery-notice-host');
   if (tn) {
-    const b = tn.querySelector('[data-act="close"]');
+    // R-WEB-MEASURE-STALL-T72-T80-Q1: aktualna karta ma ✕ `.tdn-entity-close` (bez data-act); karta boczna zamykana pierwsza.
+    const b = tn.querySelector(techSel.side) || tn.querySelector(techSel.main);
     if (b) { b.click(); closed.push('techNoticeClosed'); }
   }
   return closed;
@@ -146,17 +188,19 @@ function openModalKeysInPage() {
  * (pusta = wszystko zamkniete). Gdy klik 3x z rzedu nie daje skutku, petla konczy sie i zapisuje zrzut DOM na stderr.
  */
 async function closeEndTurnModals(page, ctx) {
-  const stuck = new Set();
+  // Zwraca klucze, ktore klik zostawil otwarte W OSTATNIEJ ISTOTNEJ ITERACJI (nie sumuje historii: karta boczna
+  // zamknieta w iteracji k i glowna w k+1 nie daje falszywego „niezamknietego”).
+  let stuck = [];
   let noEffect = 0;
   for (let k = 0; k < 20; k++) {
-    const clicked = await page.evaluate(closeModalsInPage);
-    if (clicked.length === 0) return [...stuck];
+    const clicked = await page.evaluate(closeModalsInPage, TECH_SEL);
+    if (clicked.length === 0) return stuck;
     await wait(300);
     const still = await page.evaluate(openModalKeysInPage);
+    stuck = clicked.filter(key => still.includes(key));
     let effect = false;
     for (const key of clicked) {
-      if (still.includes(key)) stuck.add(key);
-      else { ctx[key]++; effect = true; }
+      if (!still.includes(key)) { ctx[key]++; effect = true; }
     }
     if (effect) noEffect = 0;
     else if (++noEffect >= 3) {
@@ -164,7 +208,7 @@ async function closeEndTurnModals(page, ctx) {
       break;
     }
   }
-  return [...stuck];
+  return stuck;
 }
 
 /**
@@ -221,6 +265,8 @@ function ensureBuild() {
 
 async function launch(chromium, profileDir) {
   const args = ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'];
+  // R-WEB-MEASURE-STALL-T72-T80-Q1: opcjonalne dodatkowe flagi Chromium (np. "--mute-audio") z env MEASURE_CHROME_ARGS; domyslnie puste.
+  for (const a of (process.env.MEASURE_CHROME_ARGS || '').split(/\s+/).filter(Boolean)) args.push(a);
   const o = { headless: true, args, viewport: { width: 1280, height: 800 }, executablePath: CHROME };
   return chromium.launchPersistentContext(profileDir, o);
 }
@@ -240,6 +286,7 @@ function attachDiagnostics(page) {
   page.on('crash', () => log('crash', 'strona przegladarki padla'));
   page.on('close', () => log('close', 'strona zamknieta'));
   page.on('console', m => { if (m.type() === 'error') log('console-error', m.text()); });
+  require('./measure-close-modals.cjs').attachEndTurnBlockLog(page, log); // R-WEB-MEASURE-STALL-T72-T80-Q1: powody blokady „Zakoncz ture”
   page.on('framenavigated', f => { if (f === page.mainFrame()) log('navigate', f.url().slice(0, 120)); });
 }
 
@@ -253,8 +300,12 @@ async function openGame(ctx, { fresh }) {
   attachDiagnostics(page);
   await page.goto(gameUrl(), { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => !!window.__aiTradeWiringTestDebug && !!window.__aiEconomyMeasure && !!window.__detHarness, null, { timeout: 180000 });
+  if (REBALANCE_ARG !== null) {
+    await page.waitForFunction(() => !!window.__econRebalanceMeasure, null, { timeout: 60000 });
+    REBALANCE_FLAG_STATE = await page.evaluate((on) => window.__econRebalanceMeasure.setEnabled(on), REBALANCE_ARG);
+  }
   if (START === 'newgame') {
-    await page.evaluate(([seed]) => window.__nnsMeasureDebug.startGame({ seed }), [SEED]);
+    await page.evaluate(([seed, difficulty]) => window.__nnsMeasureDebug.startGame({ seed, difficulty }), [SEED, DIFFICULTY]);
     await page.waitForFunction(() => { try { return window.__aiTradeWiringTestDebug.state().turn >= 1; } catch (_) { return false; } }, null, { timeout: 180000 });
     // r3: doStartGame jest asynchroniczny -- klastry AI/miasta-panstwa powstaja DOPIERO po zniknieciu nakladki
     // „Tworzenie swiata”. Zalozenie miasta gracza przed tym (r1/r2) dawalo AI = 0 miast. Czekamy jak ai-army-live-measure.cjs.
@@ -268,6 +319,11 @@ async function openGame(ctx, { fresh }) {
     if (!ok) throw new Error('nie udalo sie zalozyc miasta gracza (foundFirstCity=false)');
   }
   await suppressVictory(page);
+  if (PLAYER_AI) {
+    await page.evaluate(() => window.__aiEconomyMeasure.setPlayerAiAutopilotForTest(true));
+    const on = await page.evaluate(() => window.__aiEconomyMeasure.playerAiAutopilotForTestState());
+    console.log('[econ] player-ai autopilot=' + on);
+  }
   if (FAST) await page.evaluate(() => window.__aiTradeWiringTestDebug.setFastMode(true));
   // R-WEB-LEDGER-PERF-DEFAULT-CONFIG-MEASURE-Q1: wariant OFF = zapis do ksiegi zrodel wylaczony przez
   // __ledgerTestDebug.setRecording(false) (stan gry nietkniety, tylko zapis do ksiegi). Wariant ON = domyslnie.
@@ -322,6 +378,41 @@ async function stopDump(page, extra) {
   }
 }
 
+/**
+ * R-WEB-LIVE-HARNESS-ENDTURN-BLOCKS-Q1: tura przez advanceTurn (tryb --endturn-helper 1). Zapis rekordu jak w playOneTurn
+ * (te same pola metryk), plus `endTurnHelper` (liczba obsluzen per typ blokady) i `helperAttempts`.
+ */
+async function playOneTurnHelper(page, ctxState, { t0, before, gateBefore, modalDelta }) {
+  const logLine = e => { try { fs.appendFileSync(path.join(OUT, `seed${SEED}.events.log`), `${new Date().toISOString()} ${e.kind} ${JSON.stringify(e).slice(0, 400)}\n`); } catch (_) {} };
+  const adv = await advanceTurn(page, { log: logLine, bypassNns: BYPASS, goldBoost: GOLD, foodBoost: FOOD, turnTimeoutMs: TURN_TIMEOUT_MS, pollMs: 250 });
+  if (!adv.advanced) return { stop: 'endturn-helper:' + adv.reason, tura: before, why: await stopDump(page, { helper: adv }) };
+  const cnt = {};
+  for (const h of adv.handled) cnt[h.type] = (cnt[h.type] || 0) + 1;
+  // Liczniki przebiegu (summary) z obsluzen helpera -- te same klucze co w sciezce bez helpera (zarzut 7 r1).
+  const num = (d, re) => { const m = re.exec(d || ''); return m ? Number(m[1]) : 0; };
+  for (const h of adv.handled) {
+    if (h.type === 'nns') { ctxState.bypassApplied++; ctxState.gateActiveTurns++; }
+    else if (h.type === 'diploAudience') ctxState.diploAudienceClosed++;
+    else if (h.type === 'armyMerge') ctxState.armyMergeClosed++;
+    else if (h.type === 'techNotice') ctxState.techNoticeClosed++;
+    else if (h.type === 'battle' && h.detail === 'auto') ctxState.battlesAuto++;
+    else if (h.type === 'offer') {
+      ctxState.aiOffersRejected += num(h.detail, /odrzucono=(\d+)/);
+      ctxState.aiOffersRejectAttempts += num(h.detail, /proby=(\d+)/);
+    } else if (h.type === 'forcedPeace') ctxState.forcedPeaceAccepted += num(h.detail, /zaakceptowano=(\d+)/);
+  }
+  const after = adv.turnAfter;
+  const m = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
+  const rec = { seed: SEED, turn: after, endTurnHelper: cnt, helperAttempts: adv.attempts, modalClosedThisTurn: modalDelta(),
+    owners: m.owners, terytorium: m.terytorium, diag: m.diag, niezmierzone: m.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+    ledgerRecording: LEDGER_OFF ? 'off' : 'on', ecoRebalance: REBALANCE_FLAG_STATE, unitCostPace: PACE,
+    forcedPeaceAccepted: ctxState.forcedPeaceAccepted || 0 };
+  rec.wars = await collectWars(page, m.owners);
+  rec.upkeepGate = gateDelta(gateBefore, await readGateStats(page));
+  if (HASH) rec.stateHash = await stateHash(page, SNAP_PREFIX ? path.join(OUT, `${SNAP_PREFIX}-t${after}.json`) : null);
+  return { rec };
+}
+
 /** Jedna tura: bramka NNS gracza (opcjonalnie dosypka), koniec tury, pomiar. Zwraca rekord albo {stop: powod}. */
 async function playOneTurn(page, ctxState) {
   const t0 = Date.now();
@@ -330,6 +421,7 @@ async function playOneTurn(page, ctxState) {
   const modalBefore = {};
   for (const k of MODAL_KEYS) modalBefore[k] = ctxState[k];
   const modalDelta = () => { const d = {}; for (const k of MODAL_KEYS) d[k] = ctxState[k] - modalBefore[k]; return d; };
+  if (ENDTURN_HELPER) return playOneTurnHelper(page, ctxState, { t0, before, gateBefore, modalDelta });
   const blocked = await page.evaluate(() => window.__aiTradeWiringTestDebug.nnsGateBlocked());
   const bypass = { gold: 0, food: 0, applied: false };
   if (blocked) {
@@ -349,7 +441,24 @@ async function playOneTurn(page, ctxState) {
   await closeEndTurnModals(page, ctxState);
   const battlesAuto = await clearBattles(page, ctxState);
   ctxState.battlesAuto = (ctxState.battlesAuto || 0) + battlesAuto;
+  // R-WEB-MEASURE-RUNNERS-REJECT-AI-OFFERS-Q1: wiszaca oferta AI->gracz blokuje koniec tury; pasywny gracz ja odrzuca
+  // PRZED sprawdzeniem canEnd (bez ofert: zero zmian stanu gry, tylko odczyt stolu). Liczniki w ctxState i w wierszu tury.
+  const offersRec = { confirmed: 0, attempts: 0 };
+  const countOffers = o => {
+    offersRec.confirmed += o.confirmed; offersRec.attempts += o.attempts;
+    ctxState.aiOffersRejected = (ctxState.aiOffersRejected || 0) + o.confirmed;
+    ctxState.aiOffersRejectAttempts = (ctxState.aiOffersRejectAttempts || 0) + o.attempts;
+  };
+  const seenOffers = new Set(); // proby liczone raz na id oferty w tej turze
+  if (REJECT_OFFERS) { countOffers(await rejectAwaitingAiOffers(page, seenOffers)); await clearBattles(page, ctxState); }
+  // R-WEB-MEASURE-STALL-FORCED-PEACE-Q1: wiszacy pokoj wymuszony blokuje „Zakoncz ture” -- gracz-pomiarowy go akceptuje (no-op bez kolejki).
+  await acceptForcedPeace(page, ctxState, wait);
   let canEnd = await page.evaluate(() => window.__aiTradeWiringTestDebug.canEnd());
+  if (!canEnd && REJECT_OFFERS) {
+    // Druga proba: odrzucenie moze odslonic kolejna oferte w kolejce stolu (jak w diplomacy-harder-measure-run.cjs).
+    countOffers(await rejectAwaitingAiOffers(page, seenOffers));
+    canEnd = await page.evaluate(() => window.__aiTradeWiringTestDebug.canEnd());
+  }
   // r3: odlozona auto-bitwa potrafi zalegac w kolejce (pendingAuto=true, nic nie otwarte; seed 4242 t51). Gra leczy to
   // dopiero przy PROBIE zakonczenia tury (healStuckDeferredPreBattleQueueOnEndTurnAttempt, prog 8 s) -- tak jak gracz,
   // ktory klika „Zakoncz ture”. Harness robi to samo (do 3 prob, liczone w stuckQueueHeals) i NIE ukrywa faktu w wyniku.
@@ -372,7 +481,9 @@ async function playOneTurn(page, ctxState) {
     const mH = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
     const recH = { seed: SEED, turn: afterH, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, stuckQueueHealEndedTurn: true,
       modalClosedThisTurn: modalDelta(),
-      owners: mH.owners, diag: mH.diag, niezmierzone: mH.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10 };
+      owners: mH.owners, diag: mH.diag, niezmierzone: mH.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+      aiOffersRejected: offersRec.confirmed, aiOffersRejectAttempts: offersRec.attempts };
+    if (UNIT_FLOW) recH.unitFlow = await page.evaluate(() => window.__aiEconomyMeasure.unitFlowTurn());
     recH.wars = await collectWars(page, mH.owners);
     recH.upkeepGate = gateDelta(gateBefore, await readGateStats(page));
     if (HASH) recH.stateHash = await stateHash(page, null);
@@ -405,10 +516,15 @@ async function playOneTurn(page, ctxState) {
   const m = await page.evaluate(() => window.__aiEconomyMeasure.metrics());
   const rec = {
     seed: SEED, turn: after, gateBlockedBeforeEnd: blocked, bypass, battlesAuto, modalClosedThisTurn: modalDelta(),
-    owners: m.owners, diag: m.diag, niezmierzone: m.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
+    offersRejectedTotal: ctxState.aiOffersRejected || 0, owners: m.owners, terytorium: m.terytorium, diag: m.diag, niezmierzone: m.niezmierzone, sec: Math.round((Date.now() - t0) / 100) / 10,
     load1: Math.round(os.loadavg()[0] * 100) / 100,
     ledgerRecording: LEDGER_OFF ? 'off' : 'on',
+    ecoRebalance: REBALANCE_FLAG_STATE,
+    unitCostPace: PACE,
+    aiOffersRejected: offersRec.confirmed, aiOffersRejectAttempts: offersRec.attempts,
+    forcedPeaceAccepted: ctxState.forcedPeaceAccepted || 0,
   };
+  if (UNIT_FLOW) rec.unitFlow = await page.evaluate(() => window.__aiEconomyMeasure.unitFlowTurn());
   rec.wars = await collectWars(page, m.owners);
   rec.upkeepGate = gateDelta(gateBefore, await readGateStats(page));
   // R-WEB-LEDGER-PERF-DEFAULT-CONFIG-MEASURE-Q1: rozmiar dziennika w pamieci (co 10 tur, tura koncowa i pierwsza tura po starcie segmentu; poza pomiarem tury).
@@ -421,7 +537,7 @@ async function playOneTurn(page, ctxState) {
 
 /** Skrot stanu gry: zapis realnej migawki (buildSaveGameSnapshot) BEZ pola meta (znaczniki czasu/sesji). */
 async function stateHash(page, dumpTo) {
-  const json = await page.evaluate(() => {
+  const out = await page.evaluate(() => {
     const o = JSON.parse(window.__detHarness.snapshotJson());
     delete o.meta;
     // NORMALIZACJA HASZU (R-WEB-SAVE-LOAD-ROUNDTRIP-STATE-DRIFT-Q1 r3) -- ZNANE roznice bez wplywu na przyszle tury:
@@ -438,10 +554,12 @@ async function stateHash(page, dumpTo) {
       if (c.postepBudynkowUsuniete && typeof c.postepBudynkowUsuniete === 'object' && Object.keys(c.postepBudynkowUsuniete).length === 0) delete c.postepBudynkowUsuniete;
     }
     delete o.resourceLedgerHistory;
-    return JSON.stringify(o);
+    // Mapa osobno (zarzut 5 r1): mapSnapshot = ten sam format co zapis gry (serializeMapForSave); bez normalizacji.
+    return { json: JSON.stringify(o), map: JSON.stringify(o.mapSnapshot === undefined ? null : o.mapSnapshot) };
   });
-  if (dumpTo) fs.writeFileSync(dumpTo, json);
-  return sha(json);
+  if (MAP_HASH === null && out.map !== 'null') MAP_HASH = sha(out.map);
+  if (dumpTo) fs.writeFileSync(dumpTo, out.json);
+  return sha(out.json);
 }
 
 function readState() {
@@ -456,8 +574,18 @@ async function runSeries(ctx, { resumeFromSlot, stopAt }) {
   const st = resumeFromSlot ? (readState() || {}) : {};
   const ctxState = newCtx(st.slotCounters || null);
   if (resumeFromSlot) { await page.evaluate(slot => window.__aiTradeWiringTestDebug.loadSlot(slot), SLOT); await suppressVictory(page); }
+  // R-WEB-VERIFY-LIVE-A: tempo kosztow jednostek. Nowa gra -> ustawiamy PACE; wznowienie -> stan z zapisu musi byc rowny PACE.
+  if (!resumeFromSlot) {
+    const got = await page.evaluate(p => window.__aiEconomyMeasure.setUnitCostPace(p), PACE);
+    if (got !== PACE) throw new Error('setUnitCostPace: oczekiwano ' + PACE + ', jest ' + got);
+  } else {
+    const got = await page.evaluate(() => window.__aiEconomyMeasure.unitCostPaceState());
+    if (got !== PACE) throw new Error('wznowienie: tempo w zapisie=' + got + ' != --pace ' + PACE);
+  }
   const startTurn = await turnOf(page);
   RUN_START_TURN = startTurn;
+  // Linia bazowa licznika przyrostu jednostek (po starcie lub wczytaniu slotu): delta pierwszej tury liczona od tego punktu.
+  if (UNIT_FLOW) await page.evaluate(() => window.__aiEconomyMeasure.unitFlowTurn());
   let slotOk = !!resumeFromSlot;
   let slotTurn = startTurn;
   let slotCounters = countersOf(ctxState);
@@ -530,7 +658,8 @@ async function main() {
   const resume = !!(st && st.lastTurn > 0 && st.saved === true && st.slot);
   const res = await runSeries(ctx, { resumeFromSlot: resume, stopAt: STOP_AT });
   await ctx.close();
-  const summary = { seed: SEED, startTurn: res.startTurn, endTurn: res.endTurn, stop: res.stop, counters: res.counters, wallSec: res.wallSec, resumed: resume };
+  const summary = { seed: SEED, startTurn: res.startTurn, endTurn: res.endTurn, stop: res.stop, counters: res.counters, wallSec: res.wallSec, resumed: resume, rebalance: REBALANCE_FLAG_STATE, unitCostPace: PACE,
+    difficulty: DIFFICULTY, endTurnHelper: ENDTURN_HELPER, mapHash: MAP_HASH };
   fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 2));
   console.log('[econ] PODSUMOWANIE ' + JSON.stringify(summary));
 }

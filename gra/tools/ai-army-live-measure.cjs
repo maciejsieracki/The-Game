@@ -21,6 +21,10 @@ function arg(name, def) {
 const PW = arg('pw'); const DIST = arg('dist'); const OUTD = arg('out');
 const LABEL = arg('label', 'run'); const TYP = arg('typ', 'kontynenty');
 const SEED = Number(arg('seed', '4242')); const TURNS = Number(arg('turns', '100')); const SIZE = arg('size', 'Standardowy');
+/** R-WEB-LIVE-HARNESS-ENDTURN-BLOCKS-Q1 (obrona r1, zarzut 1): --endturn-helper 1 = koniec tury przez advanceTurn
+ * (live-harness-endturn.cjs: oferty, okna modalne, bramka NNS, bitwy). Domyslnie 0 = dotychczasowa petla bez zmian. */
+const ENDTURN_HELPER = arg('endturn-helper', '0') === '1';
+const { advanceTurn } = require('./live-harness-endturn.cjs');
 const FALLBACK_CHROME = '/opt/pw-browsers/chromium';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), LABEL, TYP, SEED, ...a);
@@ -126,7 +130,11 @@ async function main() {
     while (turn < TURNS) {
       let r = null; let retries = 0;
       for (;;) {
-        r = await page.evaluate(() => new Promise((resolve) => {
+        if (ENDTURN_HELPER) {
+          const a = await advanceTurn(page, { pollMs: 250, turnTimeoutMs: 300000 });
+          r = { ms: 0, turn0: a.turnBefore, turn1: a.advanced ? a.turnAfter : a.turnBefore };
+          if (!a.advanced) res.helperFails = (res.helperFails || []).concat([{ turn: a.turnBefore, reason: a.reason }]).slice(0, 20);
+        } else r = await page.evaluate(() => new Promise((resolve) => {
           const dbg = window.__eraTestDebug; const turn0 = dbg.getWorldState().turn; const t0 = performance.now();
           dbg.endTurn(); let saw = dbg.isEndTurnInProgress();
           const tick = () => {
