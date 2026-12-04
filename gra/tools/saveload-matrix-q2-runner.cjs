@@ -141,7 +141,8 @@ async function endTurnOnce(page) {
       const turn0 = dbg.getWorldState().turn; const t0 = performance.now();
       // Harness (K2, runda 3): runner nie prowadzi ekonomii gracza; regula gry "prognoza skarbca < 0 blokuje koniec tury"
       // zatrzymuje partie w t17-20. Gdy MATRIX_TOPUP=1: skarbiec gracza (owner 0) doladowany do 300, JEDNAKOWO w kontroli i zapisie.
-      if (topup) { try { const g = window.__settingsLive.ownerTreasuryLive(0); if (g < topup) window.__ledgerRealPathDebug.setTreasury(0, topup); } catch (e) { /* */ } }
+      if (topup) { try { const g = window.__settingsLive.ownerTreasuryLive(0); if (g < topup) window.__ledgerRealPathDebug.setTreasury(0, topup); } catch (e) { /* */ }
+        try { const z = window.__settingsLive.ownerFoodReserveLive(0); if (z < topup) window.__hudGrossNetTestDebug.setFoodReserve(topup); } catch (e) { /* */ } }
       dbg.endTurn(); let saw = dbg.isEndTurnInProgress(); let aw = false;
       const tick = () => {
         try { aw = diag.wearDiagForTest(0, 1).awaiting === true; } catch (e) { /* */ }
@@ -181,6 +182,8 @@ const snap = async (page) => {
   if (process.env.MATRIX_AIDIAG === '1') s.aidiag = await page.evaluate(() => window.__aiStateDiagTest.dump());
   if (process.env.MATRIX_SETTINGS === '1') s.settingsDiv = await page.evaluate(() => window.__aiDivSettings.get());
   if (process.env.MATRIX_TRACE === '1') { s.trace = await page.evaluate(() => { const r = window.__aiDivSettings.trace(); window.__aiDivTrace = []; return r; }); s.simplified = await page.evaluate(() => window.__aiDivSettings.simplified()); }
+  if (process.env.MATRIX_TENURE === '1') s.tenure = await page.evaluate(() => window.__neighborTenureDiag.dump());
+  if (process.env.MATRIX_DIPLO === '1') s.diplo = await page.evaluate(() => { const h = window.__neighborTenureDiag; return { rel: h.relations(), deals: h.deals(), trade: h.trade(), meta: h.pairMeta() }; });
   if (process.env.MATRIX_ZERO === '1') s.zeroSnap = await page.evaluate(() => window.__aiDivSettings.zeroSnap());
   if (process.env.MATRIX_GATE === '1') s.gate = await page.evaluate(() => window.__aiDivSettings.gate());
   if (process.env.MATRIX_TRADEDUMP === '1') s.tradeDump = await page.evaluate(() => window.__aiDivSettings.tradeRoutesDump());
@@ -211,7 +214,7 @@ async function blockDiag(page) {
   });
 }
 
-async function runOne(browser, c, withSave) {
+async function runOne(browser, c, withSave, onTurn) {
   const g = await openGame(browser, c);
   const perTurn = {}; let saveInfo = null; let pre = null; let post = null; let diag = null; const consoleErrs = [];
   const consoleSave = [];
@@ -228,14 +231,16 @@ async function runOne(browser, c, withSave) {
         // MATRIX_MUTATE_DIFF=1 (DIAG r3, mutacja M9): po wczytaniu przywroc trudnosc sprzed zapisu (hook tylko w kopii diagnostycznej).
         // MATRIX_MUTATE_ZERO=1 (DIAG r3, mutacja M10): po wczytaniu odtworz liczniki zerowego zaufania sprzed zapisu (nie sa w SaveGame).
         if (process.env.MATRIX_MUTATE_ZERO === '1' && pre.zeroSnap) await g.page.evaluate((m) => window.__aiDivSettings.zeroRestore(m), pre.zeroSnap);
+        // MATRIX_MUTATE_TENURE=1 (DIAG r2, mutacja licznika sasiedztwa): po wczytaniu odtworz licznik sprzed zapisu (patch diagnostyczny w kopii).
+        if (process.env.MATRIX_MUTATE_TENURE === '1' && pre.tenure) await g.page.evaluate((e) => window.__neighborTenureDiag.restore(e), pre.tenure);
         if (process.env.MATRIX_MUTATE_DIFF === '1' && pre.settingsDiv) await g.page.evaluate((d) => window.__aiDivSettings.setDifficulty(d), pre.settingsDiv.menuDifficulty);
         post = await snap(g.page);
       } else { post = await snap(g.page); }
       await g.page.evaluate((sd) => window.__measureReseed(sd), (c.seed * 7919 + c.T) | 0);
       s = await snap(g.page);
-      perTurn[s.turn] = s;
+      perTurn[s.turn] = s; if (onTurn) onTurn(perTurn);
       for (let i = 0; i < N_AFTER; i++) {
-        await endTurnOnce(g.page); s = await snap(g.page); perTurn[s.turn] = s;
+        await endTurnOnce(g.page); s = await snap(g.page); perTurn[s.turn] = s; if (onTurn) onTurn(perTurn);
       }
     } catch (e) {
       diag = await blockDiag(g.page).catch((x) => ({ diagError: String(x).slice(0, 200) }));
@@ -257,6 +262,8 @@ const cmpFields = (a, b) => {
 };
 
 async function main() {
+  // SIGTERM (zabicie przez limit wywolania): BEZ zapisu checkpointu bledu; niepelny przebieg zostaje w <plik>.partial.
+  process.on('SIGTERM', () => { log('SIGTERM: przerwano, checkpoint nie zapisany'); process.exit(143); });
   const browser = await chromium.launch({ headless: true, executablePath: resolveChromePath() || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
     // Opcje diagnostyczne (domyslnie wylaczone): MATRIX_CELL=<id> ogranicza do jednej komorki,
@@ -273,7 +280,7 @@ async function main() {
         log('START', id, run);
         let res;
         try {
-          res = await runOne(browser, c, run.startsWith('save'));
+          res = await runOne(browser, c, run.startsWith('save'), (pt) => fs.writeFileSync(file + '.partial', JSON.stringify({ cell: c, run, partial: true, perTurn: pt })));
         } catch (e) {
           // Przebieg zakonczony bledem (np. tura nie przechodzi) = NIE_ZMIERZONO z powodem; zapisane jako checkpoint.
           res = { perTurn: {}, saveInfo: null, errors: [], error: String((e && e.message) || e).slice(0, 400) };

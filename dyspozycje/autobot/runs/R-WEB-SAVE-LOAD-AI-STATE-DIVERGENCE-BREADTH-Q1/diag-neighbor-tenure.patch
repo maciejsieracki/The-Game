@@ -1,0 +1,48 @@
+diff --git a/gra/src/game/diplomacy-harder.ts b/gra/src/game/diplomacy-harder.ts
+index a041ace01..ef610d2e0 100644
+--- a/gra/src/game/diplomacy-harder.ts
++++ b/gra/src/game/diplomacy-harder.ts
+@@ -97,6 +97,15 @@ export function resetNeighborTenureSession(): void {
+   neighborSinceTurn.clear();
+ }
+ 
++/* DIAG (R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-BREADTH-Q1 r2, patch diagnostyczny — NIE do main) */
++export function neighborTenureDiagDump(): Array<[string, number]> {
++  return Array.from(neighborSinceTurn.entries());
++}
++export function neighborTenureDiagRestore(entries: Array<[string, number]>): void {
++  neighborSinceTurn.clear();
++  for (const [k, v] of entries) neighborSinceTurn.set(k, v);
++}
++
+ export function resetNeighborTenureForTest(): void {
+   resetNeighborTenureSession();
+ }
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 9e64986fc..94a70e2ce 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -1029,6 +1029,7 @@ import {
+ import {
+   capZaufanieZaHandel, harderPairDeltas, isHarderDiplomacyEnabled,
+   neighborTenureTur, resetNeighborTenureSession, setHarderDiplomacyEnabledForTest,
++  neighborTenureDiagDump, neighborTenureDiagRestore,
+ } from './game/diplomacy-harder';
+ // R-WEB-ECONOMY-ERA-REBALANCE-FLAG-Q1: rebalans ekonomii wg epok -- flaga domyslnie OFF (hak civTest).
+ import { getWzrostSurowcowZEpoka, isEraRebalanceEnabled, normalizeWzrostSurowcowZEpoka, setEraRebalanceEnabledForTest, setWzrostSurowcowZEpoka } from './game/econ-era-rebalance';
+@@ -32399,6 +32400,15 @@ async function boot(): Promise<void> {
+     // Nie reimplementuje logiki: akceptacja idzie REALNĄ ścieżką (aiCommandToPendingProposal →
+     // resolvePlayerAcceptsAiPending → applyProposalOutcome), wypowiedzenie wojny REALNYM
+     // ownerDeclareWarOn, tura — REALNYM endTurn (__eraTestDebug). Hak tylko czyta stan.
++    (window as any).__neighborTenureDiag = {
++      dump: (): Array<[string, number]> => neighborTenureDiagDump(),
++      restore: (e: Array<[string, number]>): void => neighborTenureDiagRestore(e),
++      /* DIAG r3 (odpowiedz na zarzut 2 i 5): stan dyplomacji AI bez kodu gry — relacje (status, zaufanie), traktaty, trasy, meta par. */
++      relations: (): Array<[string, string, number]> => Array.from(diplomacyRelations.entries()).map(([k, r]) => [k, String((r as any).status), Number((r as any).zaufanie)] as [string, string, number]),
++      deals: (): string => JSON.stringify(activeDeals.map((d) => ({ id: d.id, rodzaj: d.rodzaj, strony: d.strony, wygasaTura: d.wygasaTura ?? null }))),
++      trade: (): string => JSON.stringify(tradeRoutes),
++      pairMeta: (): string => JSON.stringify(Array.from(diplomacyPairMeta.entries())),
++    };
+     (window as any).__truceTestDebug = {
+       turn: (): number => turn,
+       pairState: (aId: number, bId: number): Record<string, unknown> => {
