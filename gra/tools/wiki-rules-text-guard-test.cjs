@@ -63,6 +63,17 @@ const UI_WYMAGANE = [
   { opis: 'R14 podpowiedź miast-państw opisuje wzrost bez premii cywilizacyjnych', frag: 'rośnie bez premii cywilizacyjnych (wartości neutralne)' },
   { opis: 'R14/R-LIMIT podpowiedź obejmuje wzrost i limit ludności miast-państw', frag: 'Wzrost i limit ludności miast-państw' },
 ];
+// TXTFIX3: stopka panelu imperium (gra/src/ui/empireDetailPanel.ts) — brak surowców obywateli w magazynie
+// centralnym obniża Rozwój (kod: gra/src/game/citizen-resource-upkeep.ts, growthPctDelta).
+const EMPIRE_PLIK = path.resolve(GRA_DIR, 'src/ui/empireDetailPanel.ts');
+const EMPIRE_WYMAGANE = [
+  { opis: 'TXTFIX3 stopka panelu imperium: brak surowców obywateli obniża Rozwój', frag: 'Brak surowców budowlanych obywateli w magazynie centralnym obniża Rozwój każdego miasta imperium o 1 pkt % za każdy brakujący surowiec' },
+];
+// TXTFIX3: spis treści poradnika (docs/PORADNIK-GRACZA-SPIS-TRESCI.md) — ta sama teza co 03-pasek-zasobow.md; nie jest w bundle.
+const TOC_PLIK = path.resolve(GRA_DIR, '..', 'docs', 'PORADNIK-GRACZA-SPIS-TRESCI.md');
+const TOC_WYMAGANE = [
+  { opis: 'TXTFIX3 spis treści: brak surowców obywateli obniża Rozwój o 1 pkt %', frag: 'osobno brak surowców budowlanych obywateli w magazynie państwa obniża Rozwój każdego miasta imperium o 1 pkt % za każdy brakujący surowiec' },
+];
 
 function main() {
   const failures = [];
@@ -81,6 +92,14 @@ function main() {
   const uiRaw = fs.readFileSync(UI_PLIK, 'utf8');
   for (const u of UI_WYMAGANE) {
     check(uiRaw.includes(u.frag), `UI newGameFlow.ts zawiera (${u.opis}): „${u.frag}”`);
+  }
+  const empireRaw = fs.readFileSync(EMPIRE_PLIK, 'utf8');
+  for (const e of EMPIRE_WYMAGANE) {
+    check(empireRaw.includes(e.frag), `panel imperium zawiera (${e.opis}): „${e.frag}”`);
+  }
+  const tocRaw = fs.readFileSync(TOC_PLIK, 'utf8');
+  for (const t of TOC_WYMAGANE) {
+    check(tocRaw.includes(t.frag), `spis treści zawiera (${t.opis}): „${t.frag}”`);
   }
 
   if (failures.length > 0) {

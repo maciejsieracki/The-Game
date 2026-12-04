@@ -654,7 +654,7 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 
 **21.3.** Co się dzieje, gdy magazyn jest **pusty**
 - Wojsko: głód −8% max HP na turę (Część VIII §50)
-- Wzrost miast — z bufora lokalnego, nie z magazynu państwa
+- Wzrost miast — z bufora lokalnego, nie z magazynu państwa; osobno brak surowców budowlanych obywateli w magazynie państwa obniża Rozwój każdego miasta imperium o 1 pkt % za każdy brakujący surowiec
 
 **21.4.** Związek z miastami
 - Suwak żywności **30% na wojsko** — karmi magazyn
