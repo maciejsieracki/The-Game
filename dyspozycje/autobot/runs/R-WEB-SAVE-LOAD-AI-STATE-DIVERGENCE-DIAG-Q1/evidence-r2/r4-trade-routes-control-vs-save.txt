@@ -1,0 +1,13 @@
+t25 routes C=85 S=85
+  routes differing: 0
+  sample C keys: id,fromCityId,toCityId,ownerId,toOwnerId,medium,dystans,status,budynekOdblokowany
+t26 routes C=88 S=88
+  routes differing: 0
+  sample C keys: id,fromCityId,toCityId,ownerId,toOwnerId,medium,dystans,status,budynekOdblokowany
+t27 routes C=90 S=90
+  route#11 id: C="city100->city141:lad" S="city103->city10:lad" | fromCityId: C="city100" S="city103" | toCityId: C="city141" S="city10" | ownerId: C=28 S=4 | toOwnerId: C=28 S=7 | dystans: C=13 S=32
+  route#12 id: C="city108->city119:lad" S="city114->city10:lad" | fromCityId: C="city108" S="city114" | toCityId: C="city119" S="city10" | ownerId: C=19 S=4 | toOwnerId: C=19 S=7 | dystans: C=11 S=34
+  route#13 id: C="city111->city150:lad" S="city126->city104:lad" | fromCityId: C="city111" S="city126" | toCityId: C="city150" S="city104" | ownerId: C=28 S=4 | toOwnerId: C=28 S=7 | dystans: C=12 S=21
+  route#14 id: C="city122->city134:lad" S="city135->city11:lad" | fromCityId: C="city122" S="city135" | toCityId: C="city134" S="city11" | ownerId: C=28 S=4 | toOwnerId: C=28 S=7 | dystans: C=12 S=32
+  routes differing: 79
+  sample C keys: id,fromCityId,toCityId,ownerId,toOwnerId,medium,dystans,status,budynekOdblokowany

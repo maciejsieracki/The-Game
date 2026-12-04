@@ -1,0 +1,9 @@
+save has aidiag pre: true post: true saveInfo {"saved":true,"turnAtSave":25}
+PRE vs POST (save run) keys differing: ["aiGoldIncomeByOwner","aiFoodTickNetByOwner"]
+t25 keys differing control vs save: ["aiGoldIncomeByOwner","aiFoodTickNetByOwner"]
+t26 keys differing control vs save: ["aiGoldIncomeByOwner","aiFoodTickNetByOwner"]
+t27 keys differing control vs save: ["aiSkarbiecByOwner","aiGoldIncomeByOwner","aiFoodTickNetByOwner"]
+t28 keys differing control vs save: ["aiSkarbiecByOwner","aiGoldIncomeByOwner","aiFoodTickNetByOwner"]
+t29 keys differing control vs save: ["aiSkarbiecByOwner","aiGoldIncomeByOwner","aiFoodTickNetByOwner"]
+t30 keys differing control vs save: ["aiSkarbiecByOwner","aiGoldIncomeByOwner","aiFoodTickNetByOwner","aiTargetMemoryByOwner"]
+t31 keys differing control vs save: ["aiSkarbiecByOwner","aiGoldIncomeByOwner","aiFoodTickNetByOwner","aiTargetMemoryByOwner"]

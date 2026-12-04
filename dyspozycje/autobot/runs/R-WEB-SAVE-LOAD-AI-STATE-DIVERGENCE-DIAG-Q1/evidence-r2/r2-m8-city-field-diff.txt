@@ -1,0 +1,15 @@
+t25 {"budowaLista":42,"magazynZywnosci":42,"postepBudynkowUsuniete":42,"podzialPracy":3}
+    budowaLista ["city1","undefined","[]"]
+    magazynZywnosci ["city1","undefined","0"]
+    postepBudynkowUsuniete ["city1","undefined","{}"]
+    podzialPracy ["city125","undefined","{\"procentBudynki\":50}"]
+t26 {"budowaLista":42,"magazynZywnosci":42,"postepBudynkowUsuniete":42,"podzialPracy":3}
+    budowaLista ["city1","undefined","[]"]
+    magazynZywnosci ["city1","undefined","0"]
+    postepBudynkowUsuniete ["city1","undefined","{}"]
+    podzialPracy ["city125","undefined","{\"procentBudynki\":50}"]
+t27 {"budowaLista":42,"magazynZywnosci":42,"postepBudynkowUsuniete":42,"podzialPracy":3}
+    budowaLista ["city1","undefined","[]"]
+    magazynZywnosci ["city1","undefined","0"]
+    postepBudynkowUsuniete ["city1","undefined","{}"]
+    podzialPracy ["city125","undefined","{\"procentBudynki\":50}"]

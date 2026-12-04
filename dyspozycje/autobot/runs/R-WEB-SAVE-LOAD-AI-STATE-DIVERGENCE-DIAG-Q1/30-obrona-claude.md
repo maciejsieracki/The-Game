@@ -1,3 +1,78 @@
+# OBRONA — R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1 (Operator HAIKU, faza obrony, runda 2/5 → odpowiedź na zarzuty Evaluatora z commita 33a10d00c)
+
+STATUS: FAIL (kryterium binarne nadal NIESPEŁNIONE: przyczyna t27 niepotwierdzona mutacją; brak naprawy gry)
+DOMAIN: GAME
+TEMAT: R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1
+GOAL: ustalić, czy po wczytaniu zapisu AI zachowuje się inaczej niż bez zapisu (egipt s4242, zapis T25, skarb AI właścicieli 4 i 7 od t27), które pola stanu AI nie są zapisywane, i potwierdzoną mutacją wskazać przyczynę rozjazdu; naprawa tylko po potwierdzeniu.
+KANDYDAT BAZOWY: a0e8eb692 (checkout --detach). W tej rundzie NIE zmieniono kodu gry (gra/src bez zmian), NIE dodano patchy mutacji.
+
+## Odpowiedź na zarzuty (każdy zarzut: PRZYJMUJĘ albo ODRZUCAM z dowodem)
+
+1. (Kryterium binarne niespełnione, brak potwierdzonej mutacji i testu czerwony→zielony) — PRZYJMUJĘ. W tej rundzie NIE wykonano nowej mutacji (każdy przebieg Chromium ~7–8 min; runda nie zdążyła zamknąć mutacji na liście tras). Przyczyna t27 pozostaje NIEPOTWIERDZONA.
+
+2. (Nie zrzucono wejść refreshTradeRoutes w t27) — PRZYJMUJĘ. Zweryfikowane statycznie (gra/src/main.ts ~20255–20275, wywołanie `recomputeTradeRoutesNow`): wejścia to `tradeCities` (filtr barbarzyńców z `cities`), `tradeRoutes` (poprzednie trasy, zapisywane w save.ts poles `tradeRoutes`), `map`, `cityBuilt`, `isAtWarFn` (status 'wojna'), `hasTradeTreatyFn` (`hasSzlakowTreaty(activeDeals)`), `tradeParams` i `tradeIncomeParams` (z `_menuDifficulty`), `buildAllTerritoryNodes()`, `ownerHasTradeTech`, `tradeContactBetween`. Wejścia NIEZRZUCONE w t27: tradeParams/tradeIncomeParams, prevTradeRoutes, hasTradeTreaty/isAtWar w t27, kolejność `cities`. Brak pomiaru = nie zamknięte.
+
+3. (Eliminacja wejść sprawdzona tylko dla t25/t26) — PRZYJMUJĘ. Dane r5 (evidence/r5-diplo-tradetech-deals-t25-t26.txt) obejmują wyłącznie t25 i t26; rozjazd tras powstaje w odświeżeniu t26→t27.
+
+4. (Brak patchy M1–M6 w repo) — PRZYJMUJĘ. W evidence/ są tylko `mutation-M8-restore-all-unsaved-caches.patch` i `diag-hook-AISTATE.patch` (oraz `diag-hooks-trace-dump-r2.patch`). Patchy M1, M3, M4, M5 nie zostały zapisane; nie da się ich odtworzyć z repo bez ponownego przebiegu. Ta runda ich nie odtwarza (brak czasu na pełne przebiegi).
+
+5. (Niespójność dokumentacji: „w t26 wszystkie zrzucone pola AI są równe”) — PRZYJMUJĘ, z dowodem sprostowania. Artefakt evidence/r2-treasury-control-vs-save-t25-t31.txt, linie 1–2, pokazuje:
+   - `t25 ... aidiag differ keys: aiGoldIncomeByOwner, aiFoodTickNetByOwner, cities, cityOrderState, citizenUpkeepByOwner, buildingResourceUpkeepByOwner, converterProducedLastTurnByOwner, unitResourceUpkeepByOwner`
+   - `t26 ... aidiag differ keys: aiGoldIncomeByOwner, aiFoodTickNetByOwner, cities, citizenUpkeepByOwner, buildingResourceUpkeepByOwner, converterProducedLastTurnByOwner, unitResourceUpkeepByOwner`
+   - evidence/maps-out-diag2.txt, linie 3–4: `t25 keys differing control vs save: [aiGoldIncomeByOwner, aiFoodTickNetByOwner]`, `t26 ... [aiGoldIncomeByOwner, aiFoodTickNetByOwner]`.
+   **SPROSTOWANIE:** zdanie z r1 („w t26 wszystkie zrzucone pola AI są równe”) jest FAŁSZYWE. W t25 i t26 różnią się już: aiGoldIncomeByOwner, aiFoodTickNetByOwner oraz (w pełniejszym zrzucie) cities i pola upkeep. Równe są natomiast skarby (treasury) w t25–t26. Zdanie „1010/332 i 936/260” w UWAGACH pozostaje prawdziwe jako wartości t27 (nie t26).
+
+6. (Bramki nie uruchomione przez operatora) — PRZYJMUJĘ i URUCHOMIONO w tej rundzie na a0e8eb692 (node_modules: `npm ci --ignore-scripts` w gra/, exit 0). Wyniki z surowego wyjścia:
+   - `node node_modules/typescript/bin/tsc --noEmit` → exit 0
+   - `tools/logic-test.cjs` → exit 0, „LOGIC OK (213/213)”
+   - `tools/tech-tree-test.cjs` → exit 0, „tech-tree-test: 20 pass, 0 fail”
+   - `tools/research-test.cjs` → exit 0, „PASSED: 33 / FAILED: 0 / TOTAL: 33”, „ALL GREEN”
+   - `tools/unit-replace-test.cjs` → exit 0, „WSZYSTKIE TESTY ZIELONE (21/21)”, 0 wystąpień FAIL
+   - `tools/combat-test.cjs` → exit 0, „COMBAT TEST: 6/6 pass”
+   - `tools/unit-power-test.cjs` → exit 0, „=== unit-power-test: 6 pass, 0 fail ===”
+   - `tools/save-block-pre-capital-test.cjs` → exit 0, „save-block-pre-capital: PASS=26 FAIL=0”
+   - `tools/battle-save-disabled-test.cjs` → exit 0, „Wynik: 8 PASS / 0 FAIL”
+   Bramki zielone na bazie a0e8eb692 (gra/src nietknięta, więc to potwierdzenie bazy, nie zmiany).
+
+## Nowe ustalenia statyczne (dla następnej rundy, NIE potwierdzone pomiarem)
+
+- `tradeContactBetween` (gra/src/main.ts ~10914): dla pary dwóch AI (bez gracza, ani barbarzyńców) zwraca `true` bezwarunkowo. Dla pary 4↔7 kontakt nie może więc być przyczyną różnicy tras 4↔7 — to zawęża hipotezy.
+- `_menuDifficulty` (gra/src/main.ts:2188) jest przypisywany TYLKO w jednym miejscu (~50881, start nowej gry z parametrów setupu). Zapis (gra/src/game/save.ts) NIE zawiera pola poziomu trudności, a ścieżka wczytania (~52889 `tradeRoutes = saved.tradeRoutes`) go nie ustawia. Wszystkie wyliczenia tras (`loadTradeRouteParams`, `loadTradeRouteIncomeParams`) czytają `_menuDifficulty`. Kandydat H-DIFF: po wczytaniu w świeżej stronie `_menuDifficulty` może być innym poziomem niż w kontroli, co zmienia priorytet kandydatów tras (sortowanie po dochodzie, GOAL 3 R-HANDEL-LIMIT-TRAS-PELNY-Q1) dopiero wtedy, gdy wchodzi limit tras (t27: 90 tras). PRZECIW-DOWÓD (częściowy): gospodarka AI (pieniadz, praca, utrzymanie) równa w t25–t26, co byłoby mało prawdopodobne przy globalnie innym poziomie trudności. H-DIFF wymaga mutacji (zrzut `_menuDifficulty` w kontroli i w zapisie oraz przywrócenie w kopii) — NIE wykonano.
+- Normalizator miast i `_menuDifficulty` to dwa różne wątki; nie mieszać bez pomiaru.
+
+## TESTY / POMIARY w tej rundzie
+- Bramki: patrz pkt 6 (wszystkie zielone na a0e8eb692).
+- Nie wykonano: przebiegów Chromium (brak mutacji M-nowych, brak zrzutu wejść tras w t27).
+
+## BLOKADY
+- Kryterium binarne (przyczyna potwierdzona mutacją + naprawa czerwony→zielony) niespełnione.
+- Czas: jeden przebieg zapisu/kontroli ~7–8 min; zostało za mało budżetu rundy na zrzut wejść tras i mutację.
+
+## ZMIANY/COMMIT
+- Zmieniony tylko ten raport: dyspozycje/autobot/runs/R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1/30-obrona-claude.md
+- Gra (gra/src, gra/data) bez zmian. `gra/node_modules` z `npm ci --ignore-scripts` (poza commitem, git-ignorowany).
+
+## RUNDY
+3/5 (obrona w rundzie 2 tematu; zarzuty Evaluatora rundy 2 przyjęte).
+
+## NASTĘPNY KROK (runda 3, TEN SAM ID)
+1. Zrzut w t26→t27 (kontrola vs zapis, ten sam seed/T25): wejścia `refreshTradeRoutes` — `_menuDifficulty`, `tradeParams`, `tradeIncomeParams`, `prevTradeRoutes` (pola), `isAtWar`/`hasTradeTreaty` dla każdej pary, kolejność `cities` przed `combined.sort`.
+2. Mutacja H-DIFF: w kopii przywrócić `_menuDifficulty` z kontroli przy wczytaniu i sprawdzić, czy lista tras t27 jest równa. Jeśli nie — mutacja pola wejścia z pkt 1, które się różni.
+3. Dopiero po potwierdzeniu: minimalna naprawa (pole w snapshocie, wstecznie zgodne) + test czerwony→zielony (egipt s4242 T25, skarb AI t27 = 936/260) + bramki z pkt 6.
+4. Patche M1, M3, M4, M5 odtworzyć jako .patch albo oznaczyć jako nieodtwarzalne w raporcie.
+
+NIE_ZMIERZONO: skarb AI po naprawie (brak naprawy); wpływ normalizatora miast na sesję (poza zakresem K3).
+
+UWAGI-DLA-ORKIESTRATORA:
+- Sprostowanie r1 (pkt 5) jest wiążące; raporty 10-operator-claude.md z zdaniem „t26 równe” nie należy czytać jako źródła.
+- Narzędzia /tmp: użyto katalogu scratchpad dla wyników; /tmp/claude-0 należy do tej sesji.
+
+DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+## ARCHIWUM: obrona rundy 1 tematu (poprzednia wersja tego pliku, zachowana bez zmian)
+
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1

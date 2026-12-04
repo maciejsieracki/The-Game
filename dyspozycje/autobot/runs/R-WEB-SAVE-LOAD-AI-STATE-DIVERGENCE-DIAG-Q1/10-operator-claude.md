@@ -36,3 +36,38 @@ UWAGI-DLA-ORKIESTRATORA:
 - Mimo braku przyczyny, K3 pozostaje realnym, powtarzalnym rozjazdem (2×2 w r3, potwierdzone ponownie w tej rundzie: control==control2 wg poprzedniej rundy, save powtarzalny, control≠save od t27).
 - Maksymalne ustawienia zastosowane zgodnie z dispatchem (Trudny, koszty budynków/jednostek Wysoki, rzeki Dużo, kultura/dyplomacja/barbarzyńcy Trudni, 14 typów, 2 państwa-miasta); przy ustawieniu „Dużo” rzek i Trudnym kulturze brak wątpliwości co do maksimum.
 DEPLOY/PUSH: NIE WYKONANO
+
+=====================================================================
+RUNDA 2/5 (ten sam ID; Operator HAIKU; baza b6ace4dd5 = origin/main dc4149b70 + commit r1)
+=====================================================================
+STATUS: FAIL (przyczyna t27 zlokalizowana do jednego składnika i zawężona; NIEpotwierdzona mutacją; brak naprawy gry)
+GOAL: pierwszy różniący się składnik ekonomii AI po wczytaniu i jego przyczyna (kryterium binarne z dispatchu).
+ZMIANY/COMMIT: gra/src nietknięta w commicie tej rundy (wszystkie hooki diagnostyczne są w evidence/diag-hooks-trace-dump-r2.patch i zostały cofnięte z drzewa: git checkout gra/src/main.ts). Zmiany w repo: runs/R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1/evidence/* (wyniki tekstowe, surowe JSON-y gzip, patch M8, patch hooków).
+
+TESTY / POMIARY (wszystkie z surowych JSON-ów przebiegów; bez mutacji poza M8; seed 4242, Egipt, T25, MATRIX_TOPUP=300, ustawienia maksymalne jak w r1):
+ P1. Reprodukcja K3 POWTÓRZONA (evidence/r2-treasury-control-vs-save-t25-t31.txt): t25, t26 treasury równe; t27 owner 4: 936 (kontrola) vs 1010 (zapis), owner 7: 260 vs 332; t28 756/904, 157/303; t29 161/396, 149/300; t30 168/490, 151/387 — liczby identyczne z r1.
+ P2. Składniki AI t26→t27 (evidence/r3-ai-econ-trace-owner4-7.txt, hook na sumEconomyForOwner w tiku banku AI): owner 4 t27 pieniadz 115 (kontrola) vs 189 (zapis); owner 7 82 vs 154. Różnica w CAŁOŚCI w polu pieniadzZTras (handel): 60 vs 134 i 62 vs 134; pieniadzZTras jest sumą dystansowych dochodów szlaków miast. Praca, doPuli, utrzymanieRazem IDENTYCZNE. Różnica obecna w 15/15 miastach owner 4 i 15/15 owner 7 (np. city6: pieniadzZTras 10 vs 22). Przy t26 wszystkie składniki identyczne (owner 4: pieniadz 168, pieniadzZTras 120).
+ P3. PIERWSZY różniący się składnik = dochód z tras handlowych (pieniadzZTras), t26→t27. Źródło: lista tras (tradeRoutes) po odświeżeniu w tym samym ticku. Lista tras w t26 IDENTYCZNA (88/88, evidence/r4-trade-routes-control-vs-save.txt); w t27 różna: 79 z 90 tras (kontrola łączy np. city100→city141 owner 28→28; zapis city103→city10, owner 4→7; zapis ma trasy 4↔7, kontrola ich nie ma).
+ P4. Eliminacja wejść refreshTradeRoutes w t26 (IDENTYCZNE w obu przebiegach): miasta (id/owner/położenie/population, cityBuilt), relacje dyplomatyczne par właścicieli (status, traktat szlakowy, kontakt) (evidence/r5-diplo-tradetech-deals-t25-t26.txt), technologia handlu (ownerHasTradeTech), activeDeals, hash mapy po buildAllTerritoryNodes (nodesHash równy t25–t27), heksy mapy/riverPaths/seed (evidence/r7-map-hexes-diff-t25.txt: jedyne różnice to startPositions i mapGenTimings, których NIE ma w zapisie i które nie są czytane przez tor tras).
+ P5. Eliminacja cache'y tury (M8, evidence/mutation-M8-restore-all-unsaved-caches.patch): przywrócono przy wczytaniu aiGoldIncomeByOwner, aiFoodTickNetByOwner, cityOrderState, citizenUpkeepByOwner, buildingResourceUpkeepByOwner, converterProducedLastTurnByOwner, unitResourceUpkeepByOwner. Po M8 PRE=POST dla tych map (zweryfikowane w zrzucie), ALE rozjazd t27 BEZ ZMIAN (1010/332, wartości identyczne). Wniosek: cache'y tury NIE są przyczyną (potwierdza mutacje M1–M5 z r1). Tym samym H1 (aiPurchaseReserveInputs zwraca {} przy pustej aiGoldIncome) NIE jest przyczyną rozjazdu t27 (gate jest równy w obu wariantach po M8).
+ P6. Normalizator miast (evidence/r2-m8-city-field-diff.txt): po wczytaniu ustawiane są budowaLista/magazynZywnosci/postepBudynkowUsuniete (42 miasta) oraz podzialPracy={procentBudynki:50} w 3 miastach właściciela -1 (neutralne, pop 1: city125, city163, city166). Te miasta nie należą do właścicieli 4 i 7 i nie są rozjazdem t27 (rozjazd dotyczy wyłącznie owner 4 i 7). Realna, osobna różnica stanu po wczytaniu (kandydat do przeglądu, nie przyczyna).
+
+NIEROZSTRZYGNIĘTE (co zostało poza zasięgiem rundy):
+ - Lista tras w t27 zależy od czegoś, co nie jest w zrzucie: najbardziej prawdopodobnie kolejność/stan iteracji wewnątrz refreshTradeRoutes (sortowanie po id, kolejność w combined.sort, existence-sloty) LUB stan RNG strumienia tury między t25→t26 a t26→t27 (przydział tras i tie-break nie został sprawdzony pod kątem Math.random; w src/game/trade-routes.ts nie znaleziono Math.random, więc RNG jest raczej wykluczony w samym module — do sprawdzenia w wywołaniach odświeżenia).
+ - Pozostaje do sprawdzenia: wejścia refreshTradeRoutes poza zrzutem: parametry tradeParams / tradeIncomeParams (poziom trudności `_menuDifficulty` po wczytaniu — jeśli inny niż w kontroli, zmienia priorytet kandydatów), `prevTradeRoutes` (obiekty tras po JSON — pola nieserializowane, np. wewnętrzne liczniki), kolejność `cities` po normalizacji wczytania (zrzut porównuje indeksy: identyczne, ale kolejność tablicy w `refreshTradeRoutes` jest budowana z `citiesByOwner`).
+ - Wniosek roboczy: pierwszy różniący się składnik = pieniadzZTras z odświeżenia tras w tiku t26→t27, a NIE cache'e i NIE skarb bazowy. Przyczyna nie jest jeszcze potwierdzona mutacją (brak mutacji, która znosi rozjazd t27).
+
+WERDYKT PRZYCZYNY t27: NIEPOTWIERDZONY (ta runda nie wykonała mutacji zamykającej listę tras; kryterium binarne NIE spełnione). Nie wprowadzono naprawy, bo bez potwierdzenia mutacją nie ma podstawy do zmiany gry (zgodnie z dispatchem).
+
+BLOKADY:
+ - Kryterium binarne (przyczyna potwierdzona mutacją + naprawa czerwony→zielony) niespełnione.
+ - Brak mutacji „przywróć listę tras / parametry trasowe z prev” — wymaga dodania do snapshotu (zapis tras jest, więc najpierw trzeba porównać parametry, nie zakładać).
+ - Test rozjazdu na jednej komórce (egipt s4242 T25) trwa ~7–8 min na przebieg; runda zużyła ~7 pełnych przebiegów (kontrola, zapis, M8, trzy przebiegi z dodatkowymi zrzutami). Bramki (tsc, logic 213, tech-tree 20, research 33, unit-replace, combat, unit-power, save-block 26/0, battle-save 8/0) NIE uruchamiane ponownie: gra w commicie nie została zmieniona w tej rundzie (wynik bazy r1 bez zmian).
+ - Restart kontenera (przebieg zapisu w rundzie 2 przerwany raz przez zamknięcie Chromium — ponowiony z checkpointu).
+
+UWAGI-DLA-ORKIESTRATORA:
+ - Proponowany następny krok (runda 3, TEN SAM ID): (a) w src/game/trade-routes.ts przy refreshTradeRoutes zrzucić wejścia: tradeParams, tradeIncomeParams (w tym poziom trudności), prevTradeRoutes z polami, oraz kolejność `combined` przed sort — porównać kontrola vs zapis w t26→t27; (b) mutacja: przy wczytaniu przywrócić pole, które się różni, i sprawdzić, czy lista tras t27 jest równa (rozjazd znika = przyczyna potwierdzona); (c) naprawa z testem czerwony→zielony na egipt s4242 T25 (skarb AI t27 = 1010 / 332 w kontroli: 936 / 260 jest wynikiem zapisu? — UWAGA: wartość kontrolna to 936/260, zapisowa 1010/332; zgodność oczekiwana = 936/260 po naprawie).
+ - Wykryta, osobna od K3 rozbieżność: normalizator wczytania dopisuje podzialPracy dla miast neutralnych właściciela -1 (kandydat do przeglądu, bez wpływu na skarb 4/7).
+ - Nie zgadywano: wszystkie liczby z JSON-ów (evidence/*). Liczby 1010/332 są w evidence/r2-save-egipt-s4242-T25-raw.json.gz (surowy zapis), 936/260 w r2-control-…-raw.json.gz.
+ - Kandydat osobnego tematu (już w kolejce #288 SEED1ND): K1 zimny start seed 1 niedeterministyczny (opisane w r1).
+DEPLOY/PUSH: NIE WYKONANO

@@ -1,0 +1,5 @@
+types object false szerokoscQ,wysokoscR,hexes,seed,riverPaths,riverPathKinds,startPositions,mapGenTimings
+mb szerokoscQ,wysokoscR,hexes,seed,riverPaths,riverPathKinds
+diff count (capped 40): 2
+map.startPositions C=[{"q":16,"r":108},{"q":19,"r":111},{"q":20,"r":11},{"q":25,"r":64},{"q":26,"r":31},{"q":26,"r":36},{"q":26,"r":48},{"q":26,"r":77},{"q":26,"r":108},{"q":27,"r":81},{"q":27,"r":86},{"q":29,"r":50},{"q" S=undefined
+map.mapGenTimings C={"prep":15,"terrain":101,"landSea":1272,"relief":1418,"coast":284,"riversMain":28312,"riversFill":30454,"forest":55,"deposits":146,"starts":1018,"total":63074} S=undefined

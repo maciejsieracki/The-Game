@@ -1,0 +1,67 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 99f16fe81..c485712da 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -11279,6 +11279,28 @@ async function boot(): Promise<void> {
+     const aiNaukaPoolByOwner = new Map<number, number>();
+     /** Bieżąca tech badana przez AI (symetryczna do player.badana). */
+     const aiBadanaByOwner = new Map<number, string | null>();
++    // TYMCZASOWY-DIAG-AISAVEDIV (diagnostyka, do cofniecia przed commitem): zrzut map stanu AI.
++    if (isCivTestEnabled(window.location.search)) (window as any).__aiStateDiagTest = {
++      dump: (): Record<string, unknown> => {
++        const rep = (_k: string, v: unknown): unknown => (v instanceof Map ? { __map: Array.from(v.entries()) } : v instanceof Set ? { __set: Array.from(v.values()) } : v);
++        const pick: Record<string, unknown> = {
++          aiSkarbiecByOwner, aiGoldIncomeByOwner, aiFoodTickNetByOwner, aiNnsHoldOwners, aiNnsUncoveredOwners,
++          aiTargetMemoryByOwner, aiSliderStateByOwner, aiPracaPoolByOwner, aiImprovementBudgetByOwner,
++          aiSurplusReportByOwner, aiSurplusRedirectedOwners, aiNaukaPoolByOwner, aiBadanaByOwner,
++          aiWonderPracaTickByCity, aiWonderStuckTurnsByOwner, aiGarrisonUnitIdByOwner, nnsAiOverrides,
++          scal: { _dipUnitSeq, _detIdSeq, _autoBattleSeq, _battleCombatSeq, _gameSeed },
++          cities, cityBuilt, cityProd, cityOrderState, citizenUpkeepByOwner, buildingResourceUpkeepByOwner,
++          converterProducedLastTurnByOwner, unitResourceUpkeepByOwner, lastCityKulturaTick, growthMultMap,
++          orderValueMap, orderMultMap, ownerEraByOwner, ownerStartEraByOwner,
++          aiResearchDone, aiGeneralWarCampaignByOwner, aiAiPeaceRequestByPairKey, aiCityGarrisonNeedByCityId,
++          aiOneShotGiftLastTurn, aiTradeAgreementLastProposalTurn, aiAiTradeAgreementLastTurn,
++          aiResourceTradeLastProposalTurn, aiResourceBarterLastProposalTurn, aiAudienceLastRequestTurn,
++          aiMarchPassageRequestTurn, aiAiAllianceOdmowyPowody, aiCsFailCount, aiCsTrybutSince, aiCsWasalSince,
++          aiOwnerCivMap, siegeAiStateByKey, aiBadanaByOwner2: aiBadanaByOwner,
++        };
++        return JSON.parse(JSON.stringify(pick, rep));
++      },
++    };
+     /** P6: tech + surowiec boolean z koszyka PN (save/load meta.surowiecBooleanGrants). */
+     let basketTransferCtx: BasketTransferContext = createEmptyBasketTransferContext(data.tech);
+     let _dipUnitSeq = 0;
+@@ -43114,6 +43136,16 @@ async function boot(): Promise<void> {
+           // Audyt #44: aiSkarbiecByOwner nie bylo w snapshotcie -- czyszczone przy
+           // load bez odtworzenia, wiec skarbiec AI zerowal sie po kazdym wczytaniu.
+           aiSkarbiecByOwner: Array.from(aiSkarbiecByOwner.entries()),
++          // M8-DIAG (mutacja, nie naprawa): wszystkie niezapisywane cache'e tury
++          m8Caches: {
++            cityOrderState: Array.from(cityOrderState.entries()),
++            citizenUpkeepByOwner: Array.from(citizenUpkeepByOwner.entries()),
++            buildingResourceUpkeepByOwner: Array.from(buildingResourceUpkeepByOwner.entries()),
++            converterProducedLastTurnByOwner: Array.from(converterProducedLastTurnByOwner.entries()),
++            unitResourceUpkeepByOwner: Array.from(unitResourceUpkeepByOwner.entries()),
++            aiGoldIncomeByOwner: Array.from(aiGoldIncomeByOwner.entries()),
++            aiFoodTickNetByOwner: Array.from(aiFoodTickNetByOwner.entries()),
++          },
+           aiTargetMemoryByOwner: snapshotAiTargetMemory(aiTargetMemoryByOwner),
+           aiPracaPoolByOwner: Array.from(aiPracaPoolByOwner.entries()),
+           aiNaukaPoolByOwner: Array.from(aiNaukaPoolByOwner.entries()),
+@@ -53851,6 +53883,16 @@ async function boot(): Promise<void> {
+       if (savedAiSkarbiec?.length) {
+         for (const [oid, v] of savedAiSkarbiec) aiSkarbiecByOwner.set(oid, v);
+       }
++      // M8-DIAG (mutacja): odtworzenie wszystkich niezapisywanych cache'y.
++      const m8 = saved.meta?.m8Caches as Record<string, Array<[any, any]>> | undefined;
++      if (m8) {
++        for (const [k, arr] of Object.entries(m8)) {
++          const target = ({ cityOrderState, citizenUpkeepByOwner, buildingResourceUpkeepByOwner, converterProducedLastTurnByOwner, unitResourceUpkeepByOwner, aiGoldIncomeByOwner, aiFoodTickNetByOwner } as Record<string, Map<any, any>>)[k];
++          if (!target) continue;
++          target.clear();
++          for (const [kk, vv] of arr) target.set(kk, vv);
++        }
++      }
+       const savedDeals = saved.meta?.diplomacyDeals as ActiveDeal[] | undefined;
+       if (savedDeals?.length) activeDeals = hydrateActiveDeals(savedDeals);
+       const savedAllianceCallHistory = saved.meta?.allianceWarCallHistory as typeof allianceWarCallHistory | undefined;

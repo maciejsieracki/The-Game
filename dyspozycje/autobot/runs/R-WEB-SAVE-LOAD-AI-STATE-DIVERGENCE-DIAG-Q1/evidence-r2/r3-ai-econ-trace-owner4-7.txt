@@ -1,0 +1,36 @@
+t26 owner 4 sum C {"p":168,"z":120,"pr":289,"pu":141,"u":54} S {"p":168,"z":120,"pr":289,"pu":141,"u":54}
+  cities with diffs: 0 of 15
+t26 owner 7 sum C {"p":144,"z":126,"pr":198,"pu":96,"u":64} S {"p":144,"z":126,"pr":198,"pu":96,"u":64}
+  cities with diffs: 0 of 14
+t27 owner 4 sum C {"p":115,"z":60,"pr":325,"pu":158,"u":62} S {"p":189,"z":134,"pr":325,"pu":158,"u":62}
+  city#0 city6 pieniadz: C=22 S=34 | pieniadzZTras: C=10 S=22
+  city#1 city7 pieniadz: C=9 S=13 | pieniadzZTras: C=4 S=8
+  city#2 city8 pieniadz: C=7 S=13 | pieniadzZTras: C=2 S=8
+  city#3 city58 pieniadz: C=10 S=15 | pieniadzZTras: C=3 S=8
+  city#4 city68 pieniadz: C=7 S=11 | pieniadzZTras: C=4 S=8
+  city#5 city75 pieniadz: C=7 S=11 | pieniadzZTras: C=4 S=8
+  cities with diffs: 15 of 15
+t27 owner 7 sum C {"p":82,"z":62,"pr":225,"pu":109,"u":70} S {"p":154,"z":134,"pr":225,"pu":109,"u":70}
+  city#0 city9 pieniadz: C=6 S=12 | pieniadzZTras: C=2 S=8
+  city#1 city10 pieniadz: C=13 S=25 | pieniadzZTras: C=10 S=22
+  city#2 city11 pieniadz: C=7 S=11 | pieniadzZTras: C=4 S=8
+  city#3 city12 pieniadz: C=7 S=11 | pieniadzZTras: C=4 S=8
+  city#4 city59 pieniadz: C=6 S=10 | pieniadzZTras: C=4 S=8
+  city#5 city94 pieniadz: C=3 S=9 | pieniadzZTras: C=2 S=8
+  cities with diffs: 15 of 15
+t28 owner 4 sum C {"p":122,"z":60,"pr":382,"pu":188,"u":78} S {"p":196,"z":134,"pr":382,"pu":188,"u":78}
+  city#0 city6 pieniadz: C=24 S=36 | pieniadzZTras: C=10 S=22
+  city#1 city7 pieniadz: C=9 S=13 | pieniadzZTras: C=4 S=8
+  city#2 city8 pieniadz: C=8 S=14 | pieniadzZTras: C=2 S=8
+  city#3 city58 pieniadz: C=11 S=16 | pieniadzZTras: C=3 S=8
+  city#4 city68 pieniadz: C=8 S=12 | pieniadzZTras: C=4 S=8
+  city#5 city75 pieniadz: C=7 S=11 | pieniadzZTras: C=4 S=8
+  cities with diffs: 15 of 15
+t28 owner 7 sum C {"p":89,"z":63,"pr":242,"pu":118,"u":76} S {"p":163,"z":137,"pr":242,"pu":118,"u":76}
+  city#0 city9 pieniadz: C=7 S=13 | pieniadzZTras: C=2 S=8
+  city#1 city10 pieniadz: C=13 S=25 | pieniadzZTras: C=10 S=22
+  city#2 city11 pieniadz: C=8 S=12 | pieniadzZTras: C=4 S=8
+  city#3 city12 pieniadz: C=10 S=16 | pieniadzZTras: C=5 S=11
+  city#4 city59 pieniadz: C=6 S=10 | pieniadzZTras: C=4 S=8
+  city#5 city94 pieniadz: C=3 S=9 | pieniadzZTras: C=2 S=8
+  cities with diffs: 15 of 15

@@ -1,0 +1,6 @@
+t25 diploPairsDiag EQUAL
+t25 tradeTechDiag EQUAL
+t25 activeDealsDiag EQUAL
+t26 diploPairsDiag EQUAL
+t26 tradeTechDiag EQUAL
+t26 activeDealsDiag EQUAL
