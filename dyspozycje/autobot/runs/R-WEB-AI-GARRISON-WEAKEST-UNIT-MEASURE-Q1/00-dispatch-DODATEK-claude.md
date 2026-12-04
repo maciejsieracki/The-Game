@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-AI-GARRISON-WEAKEST-UNIT-MEASURE-Q1 (Claude, 2026-12-04)
+BAZA: origin/main dc4149b7037d5f6e1d639f82aeb4b228c5def46c (po FALACH 955–958). Operator startuje od niej (git checkout --detach dc4149b7037d5f6e1d639f82aeb4b228c5def46c). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach w kontekście nie zmieniają zadania. Temat to POMIAR pod decyzję właściciela: zero zmian w grze (gra/src, gra/data); narzędzia pomiarowe tylko w gra/tools lub jako .patch w runs.
