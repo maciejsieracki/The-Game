@@ -1,0 +1,121 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=126 landSea=1398 relief=2302 coast=202 riversMain=24240 riversFill=15133 forest=67 deposits=136 starts=1589 total=45194
+{"name":"rivsl-base","typ":"ziemia","seed":123,"size":"Standardowy","rivers":"medium","wall":45197,"riversMain":24240,"riversFill":15133,"total":45194,"hash":"80f3333c7e9d"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=102 landSea=1518 relief=2220 coast=183 riversMain=25643 riversFill=10622 forest=58 deposits=126 starts=1614 total=42086
+{"name":"rivsl-base","typ":"ziemia","seed":42,"size":"Standardowy","rivers":"medium","wall":42089,"riversMain":25643,"riversFill":10622,"total":42086,"hash":"d37fbced3256"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=114 landSea=1365 relief=2250 coast=180 riversMain=22723 riversFill=14886 forest=59 deposits=138 starts=1669 total=43385
+{"name":"rivsl-base","typ":"ziemia","seed":777,"size":"Standardowy","rivers":"medium","wall":43388,"riversMain":22723,"riversFill":14886,"total":43385,"hash":"ce5958444c8e"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=133 landSea=1462 relief=2454 coast=192 riversMain=24632 riversFill=8493 forest=60 deposits=124 starts=1470 total=39021
+{"name":"rivsl-base","typ":"ziemia","seed":7,"size":"Standardowy","rivers":"medium","wall":39023,"riversMain":24632,"riversFill":8493,"total":39021,"hash":"adc1b24ca78f"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=113 landSea=1417 relief=2272 coast=185 riversMain=23375 riversFill=13590 forest=59 deposits=123 starts=1530 total=42664
+{"name":"rivsl-base","typ":"ziemia","seed":2026,"size":"Standardowy","rivers":"medium","wall":42666,"riversMain":23375,"riversFill":13590,"total":42664,"hash":"a7f490d66749"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=105 landSea=1386 relief=2297 coast=198 riversMain=23130 riversFill=10588 forest=73 deposits=121 starts=1583 total=39483
+{"name":"rivsl-base","typ":"ziemia","seed":1,"size":"Standardowy","rivers":"medium","wall":39486,"riversMain":23130,"riversFill":10588,"total":39483,"hash":"601e6c599c4c"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=107 landSea=1371 relief=2266 coast=179 riversMain=23125 riversFill=12634 forest=59 deposits=116 starts=1548 total=41406
+{"name":"rivsl-base","typ":"ziemia","seed":2,"size":"Standardowy","rivers":"medium","wall":41409,"riversMain":23125,"riversFill":12634,"total":41406,"hash":"2fd41b03d543"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=105 landSea=1423 relief=2240 coast=191 riversMain=26229 riversFill=9968 forest=61 deposits=125 starts=1662 total=42005
+{"name":"rivsl-base","typ":"ziemia","seed":3,"size":"Standardowy","rivers":"medium","wall":42008,"riversMain":26229,"riversFill":9968,"total":42005,"hash":"7e40cf893d9e"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=125 landSea=1399 relief=2368 coast=187 riversMain=21327 riversFill=6650 forest=63 deposits=126 starts=1608 total=33855
+{"name":"rivsl-base","typ":"ziemia","seed":4,"size":"Standardowy","rivers":"medium","wall":33858,"riversMain":21327,"riversFill":6650,"total":33855,"hash":"74b65cb01445"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=103 landSea=1478 relief=2152 coast=179 riversMain=24959 riversFill=11749 forest=70 deposits=134 starts=1444 total=42269
+{"name":"rivsl-base","typ":"ziemia","seed":5,"size":"Standardowy","rivers":"medium","wall":42272,"riversMain":24959,"riversFill":11749,"total":42269,"hash":"3add62622877"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=123 landSea=1382 relief=2276 coast=189 riversMain=21233 riversFill=17398 forest=61 deposits=118 starts=1675 total=44455
+{"name":"rivsl-base","typ":"ziemia","seed":6,"size":"Standardowy","rivers":"medium","wall":44459,"riversMain":21233,"riversFill":17398,"total":44455,"hash":"8bdb2862a004"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=119 landSea=1448 relief=2315 coast=202 riversMain=22457 riversFill=31446 forest=58 deposits=116 starts=1530 total=59690
+{"name":"rivsl-base","typ":"ziemia","seed":8,"size":"Standardowy","rivers":"medium","wall":59693,"riversMain":22457,"riversFill":31446,"total":59690,"hash":"72e0e601ba32"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=123 landSea=1419 relief=2122 coast=221 riversMain=23189 riversFill=177754 forest=61 deposits=128 starts=1621 total=206638
+{"name":"rivsl-base","typ":"ziemia","seed":9,"size":"Standardowy","rivers":"medium","wall":206642,"riversMain":23189,"riversFill":177754,"total":206638,"hash":"fe6354dc78f5"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=122 landSea=1464 relief=2334 coast=190 riversMain=22955 riversFill=30095 forest=66 deposits=124 starts=1494 total=58844
+{"name":"rivsl-base","typ":"ziemia","seed":10,"size":"Standardowy","rivers":"medium","wall":58847,"riversMain":22955,"riversFill":30095,"total":58844,"hash":"f55b3bb5e628"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=107 landSea=1472 relief=2189 coast=181 riversMain=22037 riversFill=15256 forest=58 deposits=123 starts=1516 total=42939
+{"name":"rivsl-base","typ":"ziemia","seed":11,"size":"Standardowy","rivers":"medium","wall":42942,"riversMain":22037,"riversFill":15256,"total":42939,"hash":"6a833780859f"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=119 landSea=1471 relief=2263 coast=177 riversMain=21704 riversFill=12644 forest=78 deposits=124 starts=1514 total=40094
+{"name":"rivsl-base","typ":"ziemia","seed":12,"size":"Standardowy","rivers":"medium","wall":40097,"riversMain":21704,"riversFill":12644,"total":40094,"hash":"40b09919480b"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=124 landSea=1463 relief=2344 coast=188 riversMain=24227 riversFill=7252 forest=64 deposits=125 starts=1467 total=37254
+{"name":"rivsl-base","typ":"ziemia","seed":13,"size":"Standardowy","rivers":"medium","wall":37257,"riversMain":24227,"riversFill":7252,"total":37254,"hash":"748a0d1ecbe8"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=124 landSea=1465 relief=2297 coast=183 riversMain=24038 riversFill=10094 forest=59 deposits=120 starts=1552 total=39933
+{"name":"rivsl-base","typ":"ziemia","seed":14,"size":"Standardowy","rivers":"medium","wall":39936,"riversMain":24038,"riversFill":10094,"total":39933,"hash":"b688a5df8758"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=116 landSea=1463 relief=2154 coast=177 riversMain=23771 riversFill=15537 forest=64 deposits=122 starts=1463 total=44868
+{"name":"rivsl-base","typ":"ziemia","seed":15,"size":"Standardowy","rivers":"medium","wall":44870,"riversMain":23771,"riversFill":15537,"total":44868,"hash":"6be7249bfee0"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=108 landSea=1470 relief=2197 coast=191 riversMain=23449 riversFill=23258 forest=56 deposits=119 starts=1584 total=52431
+{"name":"rivsl-base","typ":"ziemia","seed":16,"size":"Standardowy","rivers":"medium","wall":52434,"riversMain":23449,"riversFill":23258,"total":52431,"hash":"40cfb7840e14"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=37 terrain=140 landSea=1676 relief=2051 coast=353 riversMain=81563 riversFill=62459 forest=109 deposits=161 starts=1385 total=149936
+{"name":"rivsl-base","typ":"kontynenty","seed":123,"size":"Standardowy","rivers":"medium","wall":149938,"riversMain":81563,"riversFill":62459,"total":149936,"hash":"ad571714e04d"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=16 terrain=133 landSea=1490 relief=1806 coast=325 riversMain=80157 riversFill=37682 forest=66 deposits=137 starts=1169 total=122979
+{"name":"rivsl-base","typ":"kontynenty","seed":42,"size":"Standardowy","rivers":"medium","wall":122983,"riversMain":80157,"riversFill":37682,"total":122979,"hash":"dad19cf989c0"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=31 terrain=131 landSea=1562 relief=1915 coast=381 riversMain=99996 riversFill=37436 forest=76 deposits=151 starts=1633 total=143313
+{"name":"rivsl-base","typ":"kontynenty","seed":777,"size":"Standardowy","rivers":"medium","wall":143316,"riversMain":99996,"riversFill":37436,"total":143313,"hash":"db12b1999aa1"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=17 terrain=127 landSea=1487 relief=1792 coast=346 riversMain=126809 riversFill=36581 forest=97 deposits=143 starts=1645 total=169044
+{"name":"rivsl-base","typ":"kontynenty","seed":7,"size":"Standardowy","rivers":"medium","wall":169047,"riversMain":126809,"riversFill":36581,"total":169044,"hash":"4715cdd6e6d3"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=19 terrain=145 landSea=1540 relief=2236 coast=359 riversMain=81614 riversFill=13131 forest=70 deposits=160 starts=1639 total=100912
+{"name":"rivsl-base","typ":"kontynenty","seed":2026,"size":"Standardowy","rivers":"medium","wall":100916,"riversMain":81614,"riversFill":13131,"total":100912,"hash":"1f38478fb6b0"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=14 terrain=123 landSea=1475 relief=1993 coast=375 riversMain=85901 riversFill=34632 forest=65 deposits=136 starts=1682 total=126397
+{"name":"rivsl-base","typ":"kontynenty","seed":1,"size":"Standardowy","rivers":"medium","wall":126400,"riversMain":85901,"riversFill":34632,"total":126397,"hash":"6a858d0fe2b0"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=14 terrain=131 landSea=1578 relief=1959 coast=316 riversMain=86017 riversFill=15512 forest=76 deposits=157 starts=1635 total=107394
+{"name":"rivsl-base","typ":"kontynenty","seed":2,"size":"Standardowy","rivers":"medium","wall":107397,"riversMain":86017,"riversFill":15512,"total":107394,"hash":"6b015316ae7f"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=131 landSea=1610 relief=2126 coast=374 riversMain=82789 riversFill=18370 forest=75 deposits=149 starts=1432 total=107071
+{"name":"rivsl-base","typ":"kontynenty","seed":3,"size":"Standardowy","rivers":"medium","wall":107074,"riversMain":82789,"riversFill":18370,"total":107071,"hash":"9575be9a8524"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=14 terrain=136 landSea=1617 relief=2047 coast=398 riversMain=77378 riversFill=24993 forest=68 deposits=138 starts=1214 total=108003
+{"name":"rivsl-base","typ":"kontynenty","seed":4,"size":"Standardowy","rivers":"medium","wall":108006,"riversMain":77378,"riversFill":24993,"total":108003,"hash":"d84ef57fd7b2"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=119 landSea=1503 relief=1973 coast=333 riversMain=89637 riversFill=20514 forest=71 deposits=147 starts=1360 total=115673
+{"name":"rivsl-base","typ":"kontynenty","seed":5,"size":"Standardowy","rivers":"medium","wall":115676,"riversMain":89637,"riversFill":20514,"total":115673,"hash":"5300b0f466cb"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=130 landSea=1546 relief=1915 coast=344 riversMain=87670 riversFill=24144 forest=69 deposits=146 starts=1390 total=117369
+{"name":"rivsl-base","typ":"kontynenty","seed":6,"size":"Standardowy","rivers":"medium","wall":117372,"riversMain":87670,"riversFill":24144,"total":117369,"hash":"a938d8cef238"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=118 landSea=1422 relief=1843 coast=327 riversMain=77221 riversFill=43746 forest=68 deposits=139 starts=1271 total=126169
+{"name":"rivsl-base","typ":"kontynenty","seed":8,"size":"Standardowy","rivers":"medium","wall":126173,"riversMain":77221,"riversFill":43746,"total":126169,"hash":"e99a15206100"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=18 terrain=122 landSea=1539 relief=1794 coast=332 riversMain=95927 riversFill=28189 forest=71 deposits=149 starts=1295 total=129435
+{"name":"rivsl-base","typ":"kontynenty","seed":9,"size":"Standardowy","rivers":"medium","wall":129438,"riversMain":95927,"riversFill":28189,"total":129435,"hash":"c654210c7281"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=115 landSea=1455 relief=1946 coast=334 riversMain=89159 riversFill=30503 forest=71 deposits=151 starts=1804 total=125553
+{"name":"rivsl-base","typ":"kontynenty","seed":10,"size":"Standardowy","rivers":"medium","wall":125555,"riversMain":89159,"riversFill":30503,"total":125553,"hash":"2427c5830da5"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=17 terrain=128 landSea=1735 relief=1972 coast=358 riversMain=100148 riversFill=34748 forest=76 deposits=144 starts=1721 total=141046
+{"name":"rivsl-base","typ":"kontynenty","seed":11,"size":"Standardowy","rivers":"medium","wall":141050,"riversMain":100148,"riversFill":34748,"total":141046,"hash":"4b14d8afdbd1"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=12 terrain=131 landSea=1508 relief=1772 coast=314 riversMain=82867 riversFill=18234 forest=65 deposits=134 starts=1246 total=106284
+{"name":"rivsl-base","typ":"kontynenty","seed":12,"size":"Standardowy","rivers":"medium","wall":106286,"riversMain":82867,"riversFill":18234,"total":106284,"hash":"ce7b77198046"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=16 terrain=123 landSea=1488 relief=1931 coast=314 riversMain=95166 riversFill=41925 forest=73 deposits=189 starts=1382 total=142609
+{"name":"rivsl-base","typ":"kontynenty","seed":13,"size":"Standardowy","rivers":"medium","wall":142611,"riversMain":95166,"riversFill":41925,"total":142609,"hash":"f1b55ed229d9"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=17 terrain=122 landSea=1431 relief=1997 coast=391 riversMain=85149 riversFill=19919 forest=64 deposits=139 starts=1193 total=110424
+{"name":"rivsl-base","typ":"kontynenty","seed":14,"size":"Standardowy","rivers":"medium","wall":110427,"riversMain":85149,"riversFill":19919,"total":110424,"hash":"a6df043036a4"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=13 terrain=130 landSea=1561 relief=1825 coast=334 riversMain=70473 riversFill=14282 forest=65 deposits=137 starts=1236 total=90057
+{"name":"rivsl-base","typ":"kontynenty","seed":15,"size":"Standardowy","rivers":"medium","wall":90059,"riversMain":70473,"riversFill":14282,"total":90057,"hash":"cee7c2865efa"}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=21 terrain=126 landSea=1596 relief=1944 coast=344 riversMain=107154 riversFill=35845 forest=65 deposits=141 starts=1227 total=148461
+{"name":"rivsl-base","typ":"kontynenty","seed":16,"size":"Standardowy","rivers":"medium","wall":148465,"riversMain":107154,"riversFill":35845,"total":148461,"hash":"6aa373cbbb02"}
+SCAN_DONE

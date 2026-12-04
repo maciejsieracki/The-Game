@@ -1,0 +1,15 @@
+total in target sec 116.4
+  113.49 buildOceanReachableRiverHexKeys:6636 <- buildMediumRouteTargetKeys:6291 <- buildGridRouteCandidates:7048 <- tryPlaceGridSource:7534
+    1.60 buildOceanReachableRiverHexKeys:6636 <- finalizeTributaryPath:5946 <- pushTributary:9018 <- tryForceRiverThroughDryPatch:8109
+    0.85 buildOceanReachableRiverHexKeys:6636 <- tryForceCellRiverConnection:7912 <- trySubdivideDryPatch:7823 <- enforceMaxDryLowlandPatches:8214
+    0.14 buildOceanReachableRiverHexKeys:6636 <- finalizeMediumPath:6319 <- pushMedium:8738 <- generateMediumTributariesFromMainRivers:6214
+    0.11 buildOceanReachableRiverHexKeys:6636 <- finalizeMediumPath:6319 <- pushMedium:9035 <- tryDrainDryPatchFromRelief:8029
+    0.07 buildOceanReachableRiverHexKeys:6636 <- finalizeTributaryPath:5946 <- pushTributary:9018 <- tryForceCellRiverConnection:7912
+    0.06 buildOceanReachableRiverHexKeys:6636 <- finalizeMediumPath:6319 <- pushMedium:9035 <- generateMediumTributariesFromMainRivers:6214
+    0.05 buildOceanReachableRiverHexKeys:6636 <- pruneOrphanRiverPaths:6680 <- ensureRiverOutlets:6764 <- generateMap:11102
+    0.02 buildOceanReachableRiverHexKeys:6636 <- pruneOrphanRiverPaths:6680 <- generateMap:11102 <- generujSwiat:11592
+    0.01 verifyRiverNetworkConnectivity:6670 <- purgeOpenOceanLandSpecksAndReconcileRivers:6773 <- generateMap:11102 <- generujSwiat:11592
+    0.01 buildOceanReachableRiverHexKeys:6636 <- pruneOrphanRiverPaths:6680 <- ensureRiverOutlets:6764 <- purgeOpenOceanLandSpecksAndReconcileRivers:6773
+    0.01 buildOceanReachableRiverHexKeys:6636 <- pruneInvalidMediumRiverPaths:6841 <- generateRivers:8679 <- generateMap:11102
+    0.01 buildMediumRouteTargetKeys:6291 <- buildGridRouteCandidates:7048 <- tryPlaceGridSource:7534 <- tryForceRiverThroughDryPatch:8109
+    0.01 buildOceanReachableRiverHexKeys:6636 <- verifyRiverNetworkConnectivity:6670 <- purgeOpenOceanLandSpecksAndReconcileRivers:6773 <- generateMap:11102
