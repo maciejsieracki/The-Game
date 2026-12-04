@@ -1,0 +1,79 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 99f16fe81..87a093e2d 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -74,6 +74,7 @@ import { isAiAiAllianceTickEnabled, setAiAiAllianceTickEnabledForTest, planAiAiA
+ import { liczbaSojuszyCywilizacji, sojuszLimitPozwala, type AiAiAllianceLimitInput } from './game/ai-ai-alliance-limit';
+ import { setAiAiDopłataMnoznikForTest } from './game/ai-ai-treaty-evaluate';
+ import { isWarByAllianceStrengthEnabled, setWarByAllianceStrengthForTest, type BlokSojusznik } from './game/diplomacy-alliance-strength';
++import { zeroTrustAdvancePair } from './game/diplomacy-zero-trust';
+ import { isZeroTrustEnabled, setZeroTrustEnabledForTest, zeroZaufaniaProgTur, zeroTrustBreakOrders, zeroTrustCount, zeroTrustPreferredTarget, zeroTrustRecordBreak, zeroTrustStats, resetZeroTrustSession } from './game/diplomacy-zero-trust';
+ import { isAiAiCoalitionEnabled, setAiAiCoalitionEnabledForTest, aktualizujLidera, budujKontekstKoalicji, initLiderKoalicjiStan, loadAiAiCoalitionParams, type LiderKoalicjiStan } from './game/ai-ai-coalition';
+ import { typSwiataFromMenuLabel, defaultLandFractionPercentForTyp, aktywneTypyFromMapLabel, defaultCivTypesFromMapLabel, defaultMiastaPanstwaFromMapLabel, clampMiastaPanstwaCount, type WorldGenerationPreset, DEFAULT_WORLD_DENSITY } from './map/newGameMapDefaults';
+@@ -25886,6 +25887,7 @@ async function boot(): Promise<void> {
+           const eitherIsCityState = simplifiedDiplomacyOwners.has(a) || simplifiedDiplomacyOwners.has(b);
+ 
+           const rel = getDiploRelation(a, b);
++          { const w = window as any; (w.__aiDivTrace ||= []).push({ t: turn, a, b, st: rel.status, sc: relationScore(rel), prog: dip.progHandelRelacja, szl: hasSzlakowTreaty(activeDeals, a, b), tA: ownerHasTradeTech(a), tB: ownerHasTradeTech(b), cd: aiAiTradeAgreementLastTurn.get(diploPairKey(a, b)) ?? null, can: canAiProposeTradeAgreement(turn, aiAiTradeAgreementLastTurn.get(diploPairKey(a, b))), cs: eitherIsCityState, conn: externalTradeContactOk(cities.filter(c => c.ownerId === a), cities.filter(c => c.ownerId === b), tradeContactBetween(a, b)), zauf: rel.zaufanie, resp: rel.respekt }); }
+           if (rel.status === 'wojna') continue;
+           if (relationScore(rel) < dip.progHandelRelacja) continue;
+           if (hasSzlakowTreaty(activeDeals, a, b)) continue; // już obowiązuje traktat szlaków
+@@ -33961,6 +33963,58 @@ async function boot(): Promise<void> {
+         },
+       };
+     }
++    // DIAG AISAVEDIV r3 (KOPIA DIAGNOSTYCZNA, NIE DO GRY): zrzut ustawien setupu i mutacje.
++    if (typeof location !== 'undefined' && /[?&]civTest=1/.test(location.search)) {
++      (window as any).__aiDivSettings = {
++        get: () => JSON.parse(JSON.stringify({
++          menuDifficulty: _menuDifficulty, menuCityStateDifficulty: _menuCityStateDifficulty,
++          menuCityStateDifficultyVsPlayer: _menuCityStateDifficultyVsPlayer, menuCitySupport: _menuCitySupport,
++          menuCivId: _menuCivId, menuMapSize: _menuMapSize, menuRivals: _menuRivals, menuCivTypesCount: _menuCivTypesCount,
++          menuCityStates: _menuCityStates, menuTypSwiata: _menuTypSwiata, menuEpochId: _menuEpochId,
++          menuCityLimitBase: _menuCityLimitBase, menuAdvanced: _menuAdvanced ?? null, menuWorldDensity: _menuWorldDensity,
++          menuSelectedAiCivIds: _menuSelectedAiCivIds,
++          lastNewGameParamsDifficulty: _lastNewGameParams?.difficulty ?? null,
++          lastNewGameParamsAdvanced: _lastNewGameParams?.advanced ?? null,
++          lastNewGameParamsCivTypesCount: _lastNewGameParams?.civTypesCount ?? null,
++          lastNewGameParamsCityStatesCount: _lastNewGameParams?.cityStatesCount ?? null,
++          paces: { tempoGry: player.tempoGry, buildingCostPace: player.buildingCostPace, kosztJednostekPace: player.kosztJednostekPace, wzrostLudnosciPace: player.wzrostLudnosciPace, ruchSwiataPace: player.ruchSwiataPace, gamePopulationGrowthPace },
++          diploWarLevel: getDiplomacyWarLevel(), kultRelHuman: getCulturaReligiaLevel(), kultRelAi: getCulturaReligiaLevelAi(),
++          wzrostSurowcowZEpoka: getWzrostSurowcowZEpoka(),
++          aiOwnerCivMap: Array.from(aiOwnerCivMap.entries()),
++          effDiffAi: [1,2,3,4,5,6,7,8].map(o => { try { return [o, effectiveGameDifficultyForOwner(o)]; } catch (e) { return [o, 'ERR']; } }),
++        })),
++        setDifficulty: (d: 'easy' | 'normal' | 'hard') => { _menuDifficulty = d; },
++        tradeRoutesDump: () => JSON.parse(JSON.stringify(tradeRoutes)),
++        zeroSnap: () => {
++          const owners = Array.from(new Set(cities.map(c => c.ownerId))).filter(o => !isBarbarian(o)).sort((x, y) => x - y);
++          const out: Record<string, number> = {};
++          for (const x of owners) for (const y of owners) { if (x === y) continue; const n = zeroTrustCount(x, y); if (n > 0) out[x + '>' + y] = n; }
++          return out;
++        },
++        zeroRestore: (m: Record<string, number>) => {
++          for (const [k, n] of Object.entries(m)) { const [x, y] = k.split('>').map(Number); for (let i = 0; i < n; i++) zeroTrustAdvancePair(x!, y!, 0); }
++        },
++        trace: () => JSON.parse(JSON.stringify((window as any).__aiDivTrace ?? [])),
++        simplified: () => ({ simplified: Array.from(simplifiedDiplomacyOwners), typCity: Array.from(typCityCopyOwners) }),
++        gate: () => {
++          const owners = Array.from(new Set(cities.map(c => c.ownerId))).filter(o => !isBarbarian(o)).sort((x, y) => x - y);
++          const tech: Record<number, boolean> = {};
++          for (const o of owners) tech[o] = ownerHasTradeTech(o);
++          const treaty: Array<[number, number]> = [];
++          for (const x of owners) for (const y of owners) if (x < y && hasSzlakowTreaty(activeDeals, x, y)) treaty.push([x, y]);
++          return JSON.parse(JSON.stringify({
++            owners, tech, treaty,
++            deals47: activeDeals.filter((d: any) => JSON.stringify(d).match(/"(owner[AB]?|a|b|ownerId|partnerId|from|to)[A-Za-z]*":(4|7)\b/)).slice(0, 20),
++            dealsCount: activeDeals.length,
++            deals47full: activeDeals.filter((d: any) => Array.isArray(d.strony) && d.strony.includes(4) && d.strony.includes(7)),
++            dealsAllBrief: activeDeals.map((d: any) => [d.id, d.rodzaj, d.strony, d.zawartaTura, d.wygasaTura]),
++            aiAiTradeLast: Array.from(aiAiTradeAgreementLastTurn.entries()),
++            rel47: getDiploRelation(4, 7), 
++            cityCounts: owners.map(o => [o, cities.filter(c => c.ownerId === o).length]),
++          }));
++        },
++      };
++    }
+     // R-WEB-SAVELOAD-PRACA-POOL-Q1 — hak testowy WYLACZNIE dla tools/saveload-praca-pool-live-test.cjs.
+     // Zero reimplementacji: REALNE buildSaveGameSnapshot -> restoreGameFromSave.
+     (window as any).__pracaPoolSaveLoadTestDebug = {

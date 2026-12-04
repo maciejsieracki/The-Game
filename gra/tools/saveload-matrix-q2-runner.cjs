@@ -179,6 +179,11 @@ async function endTurnOnce(page) {
 const snap = async (page) => {
   const s = await snapBase(page);
   if (process.env.MATRIX_AIDIAG === '1') s.aidiag = await page.evaluate(() => window.__aiStateDiagTest.dump());
+  if (process.env.MATRIX_SETTINGS === '1') s.settingsDiv = await page.evaluate(() => window.__aiDivSettings.get());
+  if (process.env.MATRIX_TRACE === '1') { s.trace = await page.evaluate(() => { const r = window.__aiDivSettings.trace(); window.__aiDivTrace = []; return r; }); s.simplified = await page.evaluate(() => window.__aiDivSettings.simplified()); }
+  if (process.env.MATRIX_ZERO === '1') s.zeroSnap = await page.evaluate(() => window.__aiDivSettings.zeroSnap());
+  if (process.env.MATRIX_GATE === '1') s.gate = await page.evaluate(() => window.__aiDivSettings.gate());
+  if (process.env.MATRIX_TRADEDUMP === '1') s.tradeDump = await page.evaluate(() => window.__aiDivSettings.tradeRoutesDump());
   return s;
 };
 const snapBase = (page) => page.evaluate(() => {
@@ -220,6 +225,10 @@ async function runOne(browser, c, withSave) {
       if (withSave) {
         const rt = await g.page.evaluate(() => window.__settingsLive.saveRoundTrip());
         saveInfo = { saved: rt.saved, turnAtSave: s.turn };
+        // MATRIX_MUTATE_DIFF=1 (DIAG r3, mutacja M9): po wczytaniu przywroc trudnosc sprzed zapisu (hook tylko w kopii diagnostycznej).
+        // MATRIX_MUTATE_ZERO=1 (DIAG r3, mutacja M10): po wczytaniu odtworz liczniki zerowego zaufania sprzed zapisu (nie sa w SaveGame).
+        if (process.env.MATRIX_MUTATE_ZERO === '1' && pre.zeroSnap) await g.page.evaluate((m) => window.__aiDivSettings.zeroRestore(m), pre.zeroSnap);
+        if (process.env.MATRIX_MUTATE_DIFF === '1' && pre.settingsDiv) await g.page.evaluate((d) => window.__aiDivSettings.setDifficulty(d), pre.settingsDiv.menuDifficulty);
         post = await snap(g.page);
       } else { post = await snap(g.page); }
       await g.page.evaluate((sd) => window.__measureReseed(sd), (c.seed * 7919 + c.T) | 0);
