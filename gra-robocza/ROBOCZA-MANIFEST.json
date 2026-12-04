@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "fdd6eb8fedf76410a1f3a07641f912e4",
-  "bundleSha256": "035a940dbb84edc1d6cb2ce349c517088a0185b9b4a10906c93781bd2e267b56",
-  "bundleBytes": 15071884,
+  "bundleMd5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+  "bundleSha256": "423fa01c8dac49c9e7abfd62f4031270970a81d710054a6994e4662904675ce0",
+  "bundleBytes": 15075040,
   "sourceSnapshot": {
-    "source": "main f3379986c (FALA 960) + kandydat FALI 961 7209cb486 (INTEG-AISAVEDIV + MODALFIX)",
+    "source": "main e3463095e (FALA 961) + merge FC OBOZ 420acdf25, AUDIOKONTAKT f1aa32792, STOCKUI dfb09c7ba",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 961: Zapis gry przechowuje licznik tur zerowego zaufania AI (komputery zrywają umowy handlowe i pakty tak samo po wczytaniu jak w grze ciągłej; stare zapisy wczytują się z licznikiem od zera; decyzja właściciela Q58=A); koniec tury (klawisz N, skrót, hak) jest zablokowany, dopóki otwarte jest okno audiencji dyplomatycznej, karta odkrycia technologii albo panel łączenia armii, z komunikatem z prośbą o zamknięcie okna (decyzja właściciela Q62=A)"
+    "FALA 962: Obóz łowiecki budowalny na każdym lesie w granicach państwa bez Tartaku (teksty poradnika/wiki zgodne; AI buduje obóz przed wyrębem — na ziarnie 1337 wyrąb 25 zamiast 27); przy przejściu z ekranu poznania nowej cywilizacji do audiencji przywitanie cichnie i gra utwór negocjacji tej cywilizacji; przełącznik „Korzystaj z zapasów” jako kafelek w stylu brandbooka (ikona spichlerza, pigułka WŁ/WYŁ, fokus)."
   ],
   "verification": [
-    "tsc 0, logic 213/213, test zapisu licznika 11/0 (na bazie czerwony 5/3), test końca tury 80/0 (na bazie 65/6), 7 mutacji zapisu wykrytych 7/7, mutacje trzech bramek okien wykryte; ai-test 297/0, save-block 26/0 i REAL_FAIL=0 MUTANT_FAIL=0; na żywo (Chromium): 12 przebiegów pod oknami zgodnych z decyzją, zapis w T3, wczytanie przy otwartym oknie, zamknięcie, koniec tury T3→T4; merge FC 7209cb486 na main f3379986c bez konfliktów"
+    "scalenie 3 kandydatów FC (OBOZ 420acdf25, AUDIOKONTAKT f1aa32792, STOCKUI dfb09c7ba) na main e3463095e bez konfliktów; tsc 0; logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; testy obozu 32/0 i 33/0; strażnik wiki 18+3/0; test przełącznika 26/0; vite build OK. Kandydaci osobno: FC PASS-WITH-NOTES (ai-test 297/0 u Evaluatora/FC obozu i przełącznika)."
   ],
   "limits": [
-    "NIE ZMIERZONO: licznik zerowego zaufania po wczytaniu na żywo w pełnym przebiegu (LIVEZT w toku), pełny plik zapisu z przeglądarki, komunikat dla gracza na żywo, droga naturalna otwarcia karty technologii i panelu armii; wczytanie gry nie zamyka otwartych okien (okno blokuje koniec tury do zamknięcia przyciskiem, to nie jest zakleszczenie)"
+    "Nie zmierzono na żywo: odmowy budowy obozu (poza granicami, bez Łowiectwa, nie-las) i tooltip; wygląd przełącznika tylko z izolowanego renderu (nie z żywego panelu imperium); muzyka bez odsłuchu (oś zdarzeń start/stop); okno ≤0,4 s przy zamknięciu audiencji w trakcie wyciszania przywitania; przedistniejący czerwony TERRAIN_ALLOW.lodzie_rybackie w teście renderu obozu."
   ],
-  "finalControl": "Final Control PASS-WITH-NOTES (INTEG961 649104c5d, INTEGSAVE 5826853b1, MODALFIX 10a08724b)",
+  "finalControl": "FC PASS-WITH-NOTES dla każdego z trzech tematów (OBOZ r2, AUDIOKONTAKT r1, STOCKUI r1); integracja i bramki orkiestratora",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-04T22:16:05",
+  "hubGeneratedAt": "2026-12-04T23:54:51",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
-      "sizeBytes": 15071884
+      "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
+      "sizeBytes": 15075040
     }
   ],
-  "md5": "fdd6eb8fedf76410a1f3a07641f912e4",
+  "md5": "f0bf53778e2d3d3a7a2d14f5ccde97d1",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",

@@ -1,3 +1,9 @@
+## ROBOCZA f0bf5377 -- 2026-12-04 -- FALA 962: obóz łowiecki na każdym lesie, muzyka audiencji, wygląd Korzystaj z zapasów (testowa)
+
+- Obóz łowiecki budowalny na każdym lesie w granicach państwa bez Tartaku (teksty poradnika/wiki zgodne; AI buduje obóz przed wyrębem — na ziarnie 1337 wyrąb 25 zamiast 27); przy przejściu z ekranu poznania nowej cywilizacji do audiencji przywitanie cichnie i gra utwór negocjacji tej cywilizacji; przełącznik „Korzystaj z zapasów” jako kafelek w stylu brandbooka (ikona spichlerza, pigułka WŁ/WYŁ, fokus).
+- Weryfikacja: scalenie 3 kandydatów FC (OBOZ 420acdf25, AUDIOKONTAKT f1aa32792, STOCKUI dfb09c7ba) na main e3463095e bez konfliktów; tsc 0; logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; testy obozu 32/0 i 33/0; strażnik wiki 18+3/0; test przełącznika 26/0; vite build OK. Kandydaci osobno: FC PASS-WITH-NOTES (ai-test 297/0 u Evaluatora/FC obozu i przełącznika).
+- Limity: Nie zmierzono na żywo: odmowy budowy obozu (poza granicami, bez Łowiectwa, nie-las) i tooltip; wygląd przełącznika tylko z izolowanego renderu (nie z żywego panelu imperium); muzyka bez odsłuchu (oś zdarzeń start/stop); okno ≤0,4 s przy zamknięciu audiencji w trakcie wyciszania przywitania; przedistniejący czerwony TERRAIN_ALLOW.lodzie_rybackie w teście renderu obozu.
+
 ## ROBOCZA fdd6eb8f -- 2026-12-04 -- FALA 961: Zapis licznika zerowego zaufania AI oraz blokada końca tury pod otwartym oknem (testowa)
 
 - Zapis gry przechowuje licznik tur zerowego zaufania AI (komputery zrywają umowy handlowe i pakty tak samo po wczytaniu jak w grze ciągłej; stare zapisy wczytują się z licznikiem od zera; decyzja właściciela Q58=A); koniec tury (klawisz N, skrót, hak) jest zablokowany, dopóki otwarte jest okno audiencji dyplomatycznej, karta odkrycia technologii albo panel łączenia armii, z komunikatem z prośbą o zamknięcie okna (decyzja właściciela Q62=A)
