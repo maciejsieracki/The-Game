@@ -1,0 +1,62 @@
+[
+ {
+  "k": "welcomeClosed",
+  "v": 0
+ },
+ {
+  "k": "foundFirstCity",
+  "v": true
+ },
+ {
+  "k": "before",
+  "v": {
+   "scen": "audience",
+   "input": "key",
+   "turn": 1,
+   "audOpen": true,
+   "techOpen": false,
+   "armyOpen": false,
+   "btnHit": "OVERLAY:DIV.",
+   "btnAria": "false"
+  }
+ },
+ {
+  "k": "modalOpenVerified",
+  "v": true
+ },
+ {
+  "k": "focusBeforeN",
+  "v": "BODY"
+ },
+ {
+  "console": "[EndTurn] triggerPlayerEndTurn: START tura 1"
+ },
+ {
+  "console": "[EndTurn] triggerPlayerEndTurn: DONE tura 2"
+ },
+ {
+  "k": "after",
+  "v": {
+   "scen": "audience",
+   "input": "key",
+   "turnBefore": 1,
+   "turnRead1": 2,
+   "turnRead2": 2,
+   "read1": {
+    "audOpen": true,
+    "techOpen": false,
+    "armyOpen": false,
+    "btnHit": "OVERLAY:DIV.",
+    "btnAria": "true"
+   },
+   "read2": {
+    "audOpen": true,
+    "techOpen": false,
+    "armyOpen": false,
+    "btnHit": "OVERLAY:DIV.",
+    "btnAria": "true"
+   },
+   "tourPassed": true
+  }
+ }
+]

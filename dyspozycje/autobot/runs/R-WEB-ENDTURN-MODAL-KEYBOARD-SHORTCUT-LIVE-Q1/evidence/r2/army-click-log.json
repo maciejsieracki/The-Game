@@ -1,0 +1,65 @@
+[
+ {
+  "k": "welcomeClosed",
+  "v": 0
+ },
+ {
+  "k": "foundFirstCity",
+  "v": true
+ },
+ {
+  "k": "armyOpenRes",
+  "v": true
+ },
+ {
+  "k": "before",
+  "v": {
+   "scen": "army",
+   "input": "click",
+   "turn": 1,
+   "audOpen": false,
+   "techOpen": false,
+   "armyOpen": true,
+   "btnHit": "OVERLAY:DIV.civ-amp-overlay",
+   "btnAria": "false"
+  }
+ },
+ {
+  "k": "modalOpenVerified",
+  "v": true
+ },
+ {
+  "k": "clickAt",
+  "v": {
+   "x": 1180,
+   "y": 796,
+   "width": 200,
+   "height": 60
+  }
+ },
+ {
+  "k": "after",
+  "v": {
+   "scen": "army",
+   "input": "click",
+   "turnBefore": 1,
+   "turnRead1": 1,
+   "turnRead2": 1,
+   "read1": {
+    "audOpen": false,
+    "techOpen": false,
+    "armyOpen": false,
+    "btnHit": "BUTTON",
+    "btnAria": "false"
+   },
+   "read2": {
+    "audOpen": false,
+    "techOpen": false,
+    "armyOpen": false,
+    "btnHit": "BUTTON",
+    "btnAria": "false"
+   },
+   "tourPassed": false
+  }
+ }
+]

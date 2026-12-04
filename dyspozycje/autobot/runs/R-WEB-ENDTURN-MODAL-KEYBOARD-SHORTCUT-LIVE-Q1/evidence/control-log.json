@@ -1,0 +1,88 @@
+[
+ {
+  "k": "welcomeClosed",
+  "v": 0
+ },
+ {
+  "k": "info",
+  "v": {
+   "turn": 1,
+   "aiOwners": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "me": 0
+  }
+ },
+ {
+  "k": "foundFirstCity",
+  "v": true
+ },
+ {
+  "k": "baseCanEnd",
+  "v": {
+   "turn": 1,
+   "canEnd": true,
+   "inProg": false,
+   "nns": false
+  }
+ },
+ {
+  "k": "openState",
+  "v": {
+   "scen": "control",
+   "audOpen": false,
+   "techOpen": false,
+   "armyOpen": false,
+   "btnFound": true,
+   "btnAria": "false",
+   "btnHit": "BUTTON",
+   "btnCovered": false
+  }
+ },
+ {
+  "k": "focusBeforeN",
+  "v": "BODY"
+ },
+ {
+  "console": "[EndTurn] triggerPlayerEndTurn: START tura 1"
+ },
+ {
+  "console": "[EndTurn] triggerPlayerEndTurn: DONE tura 2"
+ },
+ {
+  "console": "[EndTurn] blocked: preBattleOpen {pending: false}"
+ },
+ {
+  "console": "[EndTurn] blocked: preBattleOpen {pending: false}"
+ },
+ {
+  "k": "afterKeyN",
+  "v": {
+   "turnBefore": 1,
+   "turnAfter1": 2,
+   "turnAfter2": 2,
+   "inProg": false,
+   "audOpen": false,
+   "techOpen": false,
+   "armyOpen": false,
+   "btnFound": true,
+   "btnAria": "true",
+   "btnHit": "BUTTON",
+   "btnCovered": false
+  }
+ },
+ {
+  "k": "mouseBox",
+  "v": {
+   "x": 1180,
+   "y": 796,
+   "width": 200,
+   "height": 60
+  }
+ }
+]
