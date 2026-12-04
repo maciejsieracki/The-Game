@@ -52,6 +52,7 @@ import {
   warArmyCount,
 } from './army-consolidation';
 import { hexDistance, computePath, computeReachable, keyOf, isCivilianUnit, terrainMoveCost, buildMoveOccupancy, endBlockedKeys, MoveOccupancy } from '../units/setup';
+import { canAiEnterEmptyEnemyCity } from './city-hex-movement';
 import { type AiMarchGuard, firstBlockedOwnerOnPath, isDetourSignificant } from './ai-march-guard';
 import { farthestStepWithinBudget } from './ai-move-range';
 import {
@@ -5580,6 +5581,39 @@ function planCampaignBarbarianHomeDefense(
 }
 
 /**
+ * R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-FIX-Q1: pierwsze widoczne, sąsiednie, PUSTE miasto
+ * wroga (w stanie wojny), do którego jednostka może wejść wg reguły egzekutora
+ * (`canAiEnterEmptyEnemyCity`: bez obrońcy na heksie, bez muru/palisady/fortu, nie cywil).
+ * Nie zmienia reguł walki ani warunków wojny -- tylko wybór rozkazu w zbiórce.
+ */
+function findAdjacentEmptyEnemyCityForCampaign(
+  unit: RuntimeUnit,
+  playerId: number,
+  cities: AICity[],
+  units: RuntimeUnit[],
+  data: GameData,
+  opts: AITurnOpts,
+  claimedCityIds: ReadonlySet<string>,
+): AICity | undefined {
+  return cities.find(
+    c => c.ownerId !== playerId
+      && !claimedCityIds.has(c.id)
+      && (opts.visibleHexes === undefined || opts.visibleHexes.has(keyOf(c.q, c.r)))
+      && aiCanEngageOwner(opts, c.ownerId)
+      && isWithinCityAttackRange(unit, c, data)
+      && canAiEnterEmptyEnemyCity(
+        playerId,
+        unit.q,
+        unit.r,
+        c,
+        opts.cityBuildings?.[c.id] ?? [],
+        units.some(u => u.q === c.q && u.r === c.r),
+        isCivilianUnit(unit),
+      ),
+  );
+}
+
+/**
  * D-START kopia_typu_obronna — bez produkcji ekspansyjnej, bez osadników/foundCity;
  * poza tym pełna produkcja (jak zwykłe miasto AI, via chooseCityProduction), riposta
  * przy zagrożeniu własnego miasta i posiłki wewnątrz klastra ku zagrożonej siostrze
@@ -5615,9 +5649,20 @@ function appendAiGeneralCampaignOrders(
     // onExpedition=false: etapy recruiting/gathering z definicji nie maja wodza w marszu na cel.
     const leaders = collectLeaderCandidates({ id: '', ownerId: playerId, q: 0, r: 0 }, myUnits, () => false)
       .filter(l => !blockedIds.includes(l.id));
+    // R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-FIX-Q1 (decyzja Q57=C): jednostka zbiórki,
+    // która stoi obok PUSTEGO miasta wroga w stanie wojny i może tam wejść, przejmuje je od razu
+    // (ten sam rozkaz co gałąź 4b: move z targetCityId), zamiast iść do wodza. Jedno miasto
+    // na turę -- kolejna jednostka obok tego samego miasta dalej zbiera się normalnie.
+    const claimedEmptyCityIds = new Set<string>();
     for (const unit of myUnits) {
       if (!isEligibleForArmyConcentration(unit, playerId)) continue;
       if (campaignGarrisonIds.has(unit.id)) continue;
+      const emptyCity = findAdjacentEmptyEnemyCityForCampaign(unit, playerId, cities, units, data, opts, claimedEmptyCityIds);
+      if (emptyCity !== undefined) {
+        claimedEmptyCityIds.add(emptyCity.id);
+        commands.push({ type: 'move', unitId: unit.id, toQ: emptyCity.q, toR: emptyCity.r, targetCityId: emptyCity.id });
+        continue;
+      }
       // Jeden wodz -> bez wyboru (bez kosztu liczenia trasy), zachowanie jak dotad.
       const choice = leaders.length > 1
         ? pickNearestAvailableLeader(unit, leaders, leaderPathLengthFor(unit, map, units))

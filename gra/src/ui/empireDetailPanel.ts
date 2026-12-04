@@ -3462,7 +3462,7 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
   }
 
   h += `<div class="civ-emp-foot">Magazyn centralny: nadwyżki miast trafiają do puli, niedobory są pokrywane stamtąd. `
-    + `Kolejność: dopłaty do miast → wojsko → zmiana zapasów. Wzrost ludności zależy od racji i bonusów lokalnych — nie z nadwyżki centralnej.</div>`;
+    + `Kolejność: dopłaty do miast → wojsko → zmiana zapasów. Wzrost ludności zależy od racji i bonusów lokalnych — nie z nadwyżki centralnej. Brak surowców budowlanych obywateli w magazynie centralnym obniża Rozwój każdego miasta imperium o 1 pkt % za każdy brakujący surowiec.</div>`;
   // R-USTAWIENIA-GLOBALNE-LOKALNE (grupa "Żywność", Maciej 2026-08-10): globalny
   // poziom Wyżywienia imperium — w tej samej sekcji co reszta „Żywności" (Spichlerz).
   h += renderFoodTaxConvertSection();
