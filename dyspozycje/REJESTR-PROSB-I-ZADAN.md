@@ -12155,3 +12155,9 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Bramki przed deployem: tsc 0, logic 213/213, endturn-battle-deadlock-exec-test 54/0 (przed poprawką fixtury 47/7), vite build OK (log bieżącego merge'a, build 20:09). Wcześniejsze bramki kandydata: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, unit-power 6/0, ai-test 297/0, save-block 0/0.
 - Skutek dla gracza: zmiana dotyczy rzadkiego przypadku (wyjątek przy pokazywaniu bitwy); zegar 8 s w zwykłej grze się nie uruchamia (14 przebiegów, 247 kliknięć). NIEZWERYFIKOWANE: koniec tury skrótem pod otwartą kartą technologii/audiencją/panelem armii (MODALKEY w toku).
 - refs/keep/FALA960-main = f3379986c.
+
+### 2026-12-04 ~20:2x UTC — ECHO właściciela: „Q58 A, Q60 b, Q61 A” (oraz wdrożenia FALA 959/960 po jego zgodach)
+- Q58 = A → integracja AISAVEDIV r3 (zapis licznika zerowego zaufania AI) — temat INTEG-AISAVEDIV do startu przy wolnym slocie; deploy po zgodzie na FALĘ.
+- Q60 = B → bez zmian (garnizon AI = najsłabsza jednostka); zadania #289/#298 zamknięte bez tematu wykonawczego.
+- Q61 = A → RIVQ55C r2 (pełny układ rzek na większych małych lądach z proporcją zależną od wielkości lądu; odstęp ujść liniowy 7×pola/57, min 2, cap 7) po RIVQ56A r3.
+- Otwarte pytania do właściciela: 0. Q59 (determinizm map) gotowe po wyniku WORKERDIFF (#312) — zadać po nim.

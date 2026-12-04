@@ -32747,8 +32747,13 @@ ECHO: właściciel: „Q56 a / Q57c”. Q56 = A: dokładać krótkie rzeki do mo
 ## 2026-12-04 · R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57 · STATUS: **ODPOWIEDZIANE — C (właściciel, 2026-12-04)**
 ECHO: właściciel: „Q56 a / Q57c”. Q57 = C: komputer ma przejmować puste miasto gracza (obok którego stoi jego jednostka) OD RAZU, także w czasie rekrutacji/zbiórki armii wokół generała (kampania generała), bez czekania na marsz. Temat: R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-FIX-Q1.
 
-## 2026-12-04 · R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60 · STATUS: **OTWARTE — zadane właścicielowi w czacie (turniej C-018 zakończony; rekomendacja A mieszany)**
+## 2026-12-04 · R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60 · STATUS: **ODPOWIEDZIANE — B (właściciel, 2026-12-04)**
 Tekst finalny: runs/R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60/TURNIEJ-C018-SEDZIA.md. Warianty: A mieszany (najsilniejsza w miastach z murem 400/w górach, w pozostałych najsłabsza) (Rekomendowane), B zostawić, C zawsze najsilniejsza. Czeka na odpowiedź literą.
 
-## 2026-12-04 · R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61 · STATUS: **OTWARTE — zadane właścicielowi w czacie (turniej C-018 zakończony; rekomendacja A)**
+## 2026-12-04 · R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61 · STATUS: **ODPOWIEDZIANE — A (właściciel, 2026-12-04)**
 Tekst finalny: runs/R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61/TURNIEJ-C018-SEDZIA.md. Warianty: A pełny układ z mniejszą liczbą odnóg na mniejszych lądach (Rekomendowane), B dawny układ rzek poniżej progu wielkości, C tylko krótkie rzeki. Wzór odstępu ujść: orkiestrator przyjął zależność LINIOWĄ od liczby pól lądu (7×pola/57, min 2, górna granica 7) zgodnie ze słowami właściciela „proporcjonalnie”; bez osobnego pytania.
+
+## 2026-12-04 · ECHO odpowiedzi właściciela: „Q58 A, Q60 b, Q61 A”
+- **Q58 = A** (R-WEB-SAVE-LOAD-ZERO-TRUST-COUNTER-IN-SAVE-DECISION-Q58): zapisywać licznik zerowego zaufania AI w pliku zapisu; wczytana gra zrywa umowy jak gra ciągła (odwraca wcześniejszą decyzję o niezapisywaniu licznika). Temat wykonawczy: integracja AISAVEDIV r3 (refs/keep/AISAVEDIV-r3-fc = f1ea8d720, kand 91be0e0ea) na bieżący main; wdrożenie dopiero po osobnej zgodzie właściciela na FALĘ.
+- **Q60 = B** (R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60): zostawić jak jest — obrońcą miasta AI zawsze najsłabsza jednostka bojowa; BEZ zmian w grze, temat wykonawczy nie powstaje.
+- **Q61 = A** (R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61): pełny układ rzek na większych małych lądach z mniejszą liczbą średnich i małych odnóg na mniejszych lądach (proporcja zależna od wielkości lądu, ta sama reguła dla wszystkich); najmniejsze wyspy z krótkimi rzekami. Wzór odstępu ujść: liniowy 7×pola/57, min 2, górna granica 7 (Q55). Temat wykonawczy: RIVQ55C r2 (ID R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1), po RIVQ56A (ten sam plik generatora), baza = wynik RIVQ56A.
