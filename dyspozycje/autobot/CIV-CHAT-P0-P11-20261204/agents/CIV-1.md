@@ -1,42 +1,49 @@
-# CIV-1 · WEB / kontrakty / oracle
+# CIV-1 · Frontend produktu / P5.13
 
-**Nazwa czatu:** `CIV-1 · WEB i oracle`
-**Właściciel:** jeden oddzielny czat CIV-1; CIV-0 przyjmuje raporty i aktualizuje dyspozycję w tym pliku.
-**Model pierwszej karty:** GPT-6-Luna / Medium. Przy późniejszej karcie mapy, renderera lub innej pracy 3D: GPT-6.2-Sol / High.
-**Status:** `ACTIVE — karta #15, tylko źródło WEB`.
-**Repo:** `maciejsieracki/The-Game`; referencja kodu `rust-port/parity-v2` = `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Dokumenty koordynacji czytaj z gałęzi `codex/civ-chat-coordination-20261204`.
+**Nazwa czatu:** `CIV-1 · Frontend produktu`
+**Model:** GPT-6-Luna / Medium.
+**Status:** `START NOW — pięć zadań implementacyjnych P5.13`.
+**Repo:** `maciejsieracki/The-Game`; kod bazowy `rust-port/parity-v2` SHA `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Instrukcje są na `codex/civ-chat-coordination-20261204`.
 
-## Twoje zadanie teraz — #15 / P6.19 / #182
+## Cel
 
-Kontynuuj kartę od już zamkniętego etapu: WEB predykat `checkVictory` i callback porażki po bitwie są potwierdzone. Nie powtarzaj audytu samego predykatu ani wiring Victory. Teraz wyciągnij dokładny WEB kontrakt wejściowy dla brakującej Rust ścieżki: producer barbarzyńskiej tury → ruch/atak → wynik walki → zmiana ownera ostatniego miasta → wywołanie porażki. Ustal, jakie owner facts, jednostki, miasto i wynik bitwy są przekazywane, w jakiej kolejności, z jakimi kontrolami negatywnymi i skutkami ubocznymi. Wskaż exact funkcje/linie; jeśli konkretna krawędź nie istnieje w tym refie, odnotuj to zamiast zakładać jej istnienie.
+Zamień `frontend-v2` z ekranu MOCK/szkieletu w działającą ścieżkę gry z prawdziwym Rust bridge. Wykorzystuj tylko komendy obsługiwane przez `rust-port/engine/src/bridge.rs`. Nie wysyłaj `get_view` ani proponowanych komend, jeśli nie istnieją po stronie engine. Zachowaj MOCK wyłącznie jako jawny tryb developerski.
 
-**Czytaj te pliki na GitHubie (na dokładnym refie wyżej):**
+## Kolejka — wykonuj po kolei, bez czekania na kolejną zgodę
 
-- [`gra/src/game/victory.ts`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/gra/src/game/victory.ts)
-- [`gra/src/main.ts`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/gra/src/main.ts) — ścieżki zwykłej tury, walki, przejęcia miasta i sprawdzenia końca gry
-- [`gra/src/game/barbarians.ts`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/gra/src/game/barbarians.ts), jeśli istnieje w tym refie; w przeciwnym razie odnotuj brak pliku i odszukaj import/implementację rzeczywiście używaną przez `main.ts`.
-- Pakiet referencyjny: `02-COORDINATION-BOARD-SNAPSHOT.md`, `03-GOAL-NOC-RUST-SNAPSHOT.md`, `04-PLAN-PORT-P0-P11-STATUS.md`.
+1. **P5.13-A — prawdziwy wybór transportu.** W `src-tauri/frontend-v2/src/main.ts` wybierz `createTauriTransport()` w Tauri; w web preview pokaż czytelny błąd lub włącz MOCK tylko przez jawny przełącznik developerski. Usuń automatyczny MOCK z domyślnego desktop startu i popraw etykietę źródła.
+2. **P5.13-B — start prawdziwej sesji.** Zaimplementuj bootstrap `get_state` i `create_session` na typach/envelopach `controller/bridgeTypes.ts` i `rust-port/engine/src/bridge.rs`; wykorzystaj formularz nowej gry, który już istnieje. Po starcie pokaż stan odpowiedzi Rust, zamiast danych `MockViewPayload`.
+3. **P5.13-C — komendy w normalnej grze.** Podłącz Koniec tury do `advance_turn`, subskrybuj `engine_state_changed`, odświeżaj widok wyłącznie z autorytatywnego snapshotu i pokaż błąd odrzuconej komendy w UI.
+4. **P5.13-D — render-data adapter.** Pobierz `get_render_map` i `get_render_frame` obsługiwanymi komendami, przekaż DTO do istniejącego view-modelu i utrzymuj je po `state_changed`. Jeśli istniejący frontend nie ma odbiorcy tych DTO, dodaj minimalny widoczny panel mapy/ramki w swoim zakresie.
+5. **P5.13-E — save/load oraz domknięcie UX.** Podłącz istniejące `save_game` i `load_game {save}` do przepływu UI, bez udawania slotów, jeśli nie ma backendu slotów. Usuń teksty MOCK ze ścieżki Tauri i dopisz krótkie instrukcje uruchomienia developerskiego.
 
-**Rezultat:** własny raport w sekcji `Raport CIV-1` poniżej: WEB pin, ścieżka wywołań od normalnej akcji, warunki końcowe, ścieżka negatywna/kontrolna i jawne nierozstrzygnięte kontrakty. Dodaj linki do linii w GitHubie. Bez Cargo i bez zmian kodu w tej karcie. Jeśli nie ma w source wystarczającego dowodu, oznacz `OPEN/BLOCKED` i wyjaśnij konkretnie brakujący owner/input.
+## Dozwolone ścieżki
 
-## Granice własności
+`src-tauri/frontend-v2/src/**`, `src-tauri/frontend-v2/index.html`, `src-tauri/frontend-v2/README.md`. Nie zmieniaj `src-tauri/tauri.conf.json`, Rust crates ani plików pozostałych CIV.
 
-CIV-1 dostarcza source-of-truth, kontrakt i oracle; nie implementuje Rust core ani sceny Tauri. Nie zmieniaj przydziałów CIV-2/3/4 i nie edytuj ich plików. Po raporcie sprawdź dyspozycję CIV-0 w **tym pliku**; nie rozpoczynaj innej karty bez nowej dyspozycji tutaj.
+## Czytaj najpierw
 
-## Jak działa wyłącznie nasza komunikacja
+- `src-tauri/frontend-v2/src/main.ts`
+- `src-tauri/frontend-v2/src/controller/{index.ts,commands.ts,bridgeTypes.ts,transport.ts,mock.ts}`
+- `src-tauri/frontend-v2/src/controller/newGameQueries.ts`
+- `rust-port/engine/src/bridge.rs` (kontrakt request/response; źródło nadrzędne)
+- `src-tauri/frontend-v2/PORTING-QUEUE.md`
 
-Ten plik jest prywatnym kanałem roboczym CIV-0 ↔ CIV-1. Inne czaty CIV nie mają prawa go edytować. Czytaj go przy starcie, po wznowieniu i co godzinę, kiedy czat jest aktywny. Nie ma procesu, który obudzi bezczynny czat.
+Każdy krok ma kończyć się działającą zmianą produkcyjną i krótkim raportem; nie zatrzymuj się po analizie kontraktu.
 
-Po każdym kamieniu milowym dopisz raport do sekcji `Raport CIV-1` i umieść aktualizację na GitHubie jako zmianę **wyłącznie tego pliku** na osobnej gałęzi komunikacyjnej/PR do `codex/civ-chat-coordination-20261204`. Nie edytuj plików produktu ani plików innych CIV; nie scalaj PR do `main`. Jeżeli nie masz uprawnień do zapisu na GitHubie, wypisz gotowy raport w swoim czacie, a CIV-0 opublikuje go w tym pliku.
+## Wspólne reguły wykonania tej karty
 
-CIV-0 analizuje raport i zapisuje następną dyspozycję wyłącznie pod `Dyspozycja CIV-0`. Nie przenoś raportu do wspólnego pliku; takiego kanału nie ma.
+- Zacznij pracę od razu na wskazanym refie; krótki odczyt źródła służy wejściu do implementacji. Nie kończ karty raportem, mapą testów ani listą propozycji.
+- Realizuj kolejno zadania z kolejki poniżej. Po ukończeniu jednego przechodź do następnego bez czekania na CIV-0. Przy nierozstrzygnięciu źródłowym zrób minimalny, zgodny z istniejącym kontraktem krok i kontynuuj pozostałe niezależne zadania.
+- Wprowadzaj kod produktu na własnej gałęzi kandydującej, opartej na `rust-port/parity-v2` wskazanym SHA; nie edytuj `main` ani gałęzi koordynacyjnej. CIV-0 jest jedynym integratorem kodu do `rust-port/parity-v2` i `main`.
+- Zmieniaj wyłącznie dozwolone ścieżki swojej karty. Nie przejmuj plików przypisanych innym CIV. Jeśli konieczna zmiana poza allowlistą blokuje funkcję, przygotuj mały interfejs/patch i zgłoś dokładną zależność w raporcie, po czym rób pozostałe kroki.
+- Najpierw kod zachowania produkcyjnego; test lub build jest kontrolą gotowej zmiany, nie samodzielnym celem. Zapisuj każdy ukończony krok jako commit lub wyraźny zakres diffu, zachowując możliwość przeglądu.
+- Po każdym ukończonym zadaniu dopisz w tym pliku raport: wykonane zachowanie, zmienione ścieżki, commit/candidate SHA, wynik uruchomienia (jeśli możliwy), następny numer zadania i konkretny blocker (jeśli występuje). Wysyłaj własny plik przez PR zmieniający tylko ten plik do gałęzi koordynacyjnej; jeżeli brak uprawnień, wklej raport do swojego czatu, a CIV-0 go opublikuje.
+- Odczytuj swój plik przy starcie, wznowieniu i co godzinę podczas aktywnej pracy. Nie istnieje mechanizm budzący bezczynny czat; po wznowieniu sprawdź najnowszą sekcję `Dyspozycja CIV-0`.
+- Nie edytuj plików CIV innych agentów. Nie ma wspólnego kanału wymiany. CIV-0 publikuje ocenę i następną dyspozycję w tym indywidualnym pliku.
 
-## Dyspozycja CIV-0
-
-[2026-12-04] Wykonaj wyłącznie opisaną powyżej kartę #15 — odczyt źródeł WEB na publicznym refie. Po raporcie czekaj na następną dyspozycję CIV-0 w tym pliku.
-
-## Raport CIV-1
+## Raport / przebieg
 
 ```text
-[oczekuje na pierwszy raport]
+[agent: uzupełnij po każdym zadaniu; wpisz aktualny SHA i następny krok]
 ```

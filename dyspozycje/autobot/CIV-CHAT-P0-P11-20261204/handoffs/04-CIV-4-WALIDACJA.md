@@ -1,6 +1,8 @@
-# Handoff — CIV-4 · Walidacja i bramki
+> **Aktywna dyspozycja 2026-12-04:** wykonuj kolejkę implementacyjną w `agents/CIV-4.md`. Ten plik daje wyłącznie kontekst; nie zastępuje indywidualnej kolejki.
 
-**Model:** GPT-6-Luna/Medium dla bieżącej mapy testów; Luna/High dla późniejszego Final Control poza 3D; GPT-6.2-Sol/High dla review 3D. **Rola:** zakres przekrojowy przez P0–P11, aktywna karta wyłącznie z pliku osobistego.
+# Handoff — CIV-4 · Tauri build i uruchomienie
+
+**Model:** GPT-6-Luna/Medium dla bieżącej implementacji package; Luna/High dla niezależnego Final Control poza 3D; GPT-6.2-Sol/High dla review 3D. **Rola:** Tauri build/uruchamianie P5.13; aktywna kolejka wyłącznie w `agents/CIV-4.md`.
 
 Otwórz `00-START-HERE.md`, `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md` i wyłącznie `agents/CIV-4.md`. Aktywna karta, exact ref, źródła i raport są w pliku CIV-4. Nie szukaj lokalnego boardu ani raportów w workspace CIV-0.
 

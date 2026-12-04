@@ -1,48 +1,50 @@
-# CIV-4 · Walidacja / testy / Final Control
+# CIV-4 · Tauri build / uruchamianie P5.13
 
-**Nazwa czatu:** `CIV-4 · Walidacja i bramki`
-**Właściciel:** jeden oddzielny czat CIV-4; CIV-0 przyjmuje raporty i aktualizuje dyspozycję w tym pliku.
-**Model pierwszej karty:** GPT-6-Luna / Medium — read-only mapa pokrycia testów. Evaluator/Final Control poza 3D: Luna / High; każda kontrola 3D: Sol / High.
-**Status:** `ACTIVE — karta #15, tylko testy i dowody`.
-**Repo:** `maciejsieracki/The-Game`; dokładna referencja `rust-port/parity-v2` = `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Dokumenty koordynacji są na `codex/civ-chat-coordination-20261204`.
+**Nazwa czatu:** `CIV-4 · Tauri build i uruchomienie`
+**Model:** GPT-6-Luna / Medium. Kontrola jakości poza 3D: GPT-6-Luna / High. Jeżeli przejmiesz zadanie 3D, GPT-6.2-Sol / High.
+**Status:** `START NOW — pięć zadań implementacyjnych desktop delivery`.
+**Repo:** `maciejsieracki/The-Game`; kod bazowy `rust-port/parity-v2` SHA `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Instrukcje są na `codex/civ-chat-coordination-20261204`.
 
-## Twoje zadanie teraz — #15 / P6.19 / #182
+## Cel
 
-Kontynuuj po ukończonych testach predykatu Victory i turn-wiring. Nie powtarzaj ich jako nowej pracy. Zmapuj wyłącznie dowody testowe, których brakuje dla zwykłej ścieżki barbarzyński producer → capture → defeat: jaki focused positive test, jaka kontrola (np. brak attack/capture, jeszcze istnieje miasto/osadnik) i które istniejące kontrakty muszą być zatwierdzone przed testem. Odróżnij brak testu od braku produkcyjnego call path. Nie pisz testu ani nie uruchamiaj Cargo.
+Spraw, żeby zwykły build i uruchomienie aplikacji Tauri korzystały z `frontend-v2`, a nie starego `src-tauri/frontend`. To praca wdrożeniowa/konfiguracyjna; nie kończ jej kolejną mapą testów.
 
-**Czytaj te pliki na GitHubie (na dokładnym refie wyżej):**
+## Kolejka — wykonuj po kolei, bez czekania na kolejną zgodę
 
-- [`rust-port/engine/tests/p6_victory.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/engine/tests/p6_victory.rs)
-- [`rust-port/engine/tests/p6_victory_wiring.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/engine/tests/p6_victory_wiring.rs)
-- [`rust-port/engine/src/domain/playable.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/engine/src/domain/playable.rs)
-- [`rust-port/engine/src/domain/victory.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/engine/src/domain/victory.rs)
-- [`rust-port/engine/src/domain/barbarians.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/engine/src/domain/barbarians.rs) i `turn_war_pipeline.rs`.
-- Pakiet referencyjny: `02-COORDINATION-BOARD-SNAPSHOT.md`, `03-GOAL-NOC-RUST-SNAPSHOT.md`, `04-PLAN-P0-P11-STATUS.md`.
+1. **P5.13-F — frontend lifecycle.** Ustaw w `src-tauri/tauri.conf.json` poprawne `beforeDevCommand`, `devUrl`, `beforeBuildCommand` i `frontendDist` dla Vite `frontend-v2`; nie zmieniaj kodu `main.ts` CIV-1.
+2. **P5.13-G — skrypty i zależności narzędziowe.** Dopasuj istniejące skrypty `src-tauri/frontend-v2/package.json` do Tauri CLI (dev/build) i sprawdź, czy root `src-tauri` ma właściwe polecenia. Nie dodawaj nowego frameworka, jeśli wystarcza istniejący Vite/Tauri.
+3. **P5.13-H — zgodność assetów.** Ustaw ścieżki assetów tak, by frontend działał zarówno pod Vite dev serverem, jak i z wbudowanego `frontend-v2/dist`; usuń nieaktualne odwołania konfiguracji do starego katalogu z bundle path.
+4. **P5.13-I — powtarzalny run path.** Dopisz dokładne polecenia dev/build/bundle i wymagania środowiska do `src-tauri/frontend-v2/README.md` (utwórz, jeśli brak). Upewnij się, że wszystkie ścieżki są względne do repo i nie wymagają prywatnych plików.
+5. **P5.13-J — zamknięcie desktop package.** Uruchom niecargo frontend build i dostępny Tauri config/build gate. Napraw błędy z własnych plików; jeżeli GTK/WebKit lub systemowy pakiet blokuje pełne uruchomienie, pozostaw poprawny konfig i zgłoś dokładny brakujący pakiet, nie kończ samym raportem.
 
-**Rezultat:** macierz `wymaganie → istniejący test → co dokładnie dowodzi → czego nie dowodzi`, linki do testów i rekomendacja focused testów dla normalnego wejścia. Praca read-only; nie uruchamiaj Cargo, bo nie ma przydzielonego slotu ani świeżego preflightu. Nie zmieniaj testów/operatora. Po raporcie czekaj na dalszą dyspozycję CIV-0.
+## Dozwolone ścieżki
 
-## Granice własności
+`src-tauri/tauri.conf.json`, `src-tauri/frontend-v2/package.json`, `src-tauri/frontend-v2/vite.config.ts`, `src-tauri/frontend-v2/README.md`, oraz `src-tauri/package.json` wyłącznie jeżeli już istnieje. Nie zmieniaj `src-tauri/frontend-v2/src/**`, Rust crates ani plików pozostałych CIV.
 
-CIV-4 odpowiada za independent gates/evidence; nie jest autorem produkcyjnych zmian, które później ocenia. Ta karta nie jest Final Control dla nieistniejącego kandydata — to mapa pokrycia testami na publicznym refie. Nie edytuj plików innych CIV.
+## Czytaj najpierw
 
-## Jak działa wyłącznie nasza komunikacja
+- `src-tauri/tauri.conf.json`
+- `src-tauri/frontend-v2/package.json`, `vite.config.ts`, `index.html`
+- `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`
+- instrukcję CIV-1: jej frontend ma pozostać w `frontend-v2`; nie zmieniaj jej logiki.
 
-Ten plik jest prywatnym kanałem CIV-0 ↔ CIV-4; inni CIV nie mają go edytować. Czytaj go przy starcie, po wznowieniu i co godzinę, kiedy czat jest aktywny. Nie ma procesu budzącego bezczynny czat.
+## Historia CIV-4
 
-Raport dopisz do `Raport CIV-4`; opublikuj zmianę tylko tego pliku na własnej gałęzi komunikacyjnej/PR do `codex/civ-chat-coordination-20261204`. Nie edytuj kodu ani plików pozostałych CIV i nie scalaj do `main`. Jeśli GitHub nie pozwoli zapisać, wypisz raport w czacie; CIV-0 opublikuje go w tym pliku.
+Wcześniejszy raport przekazany przez CIV-4 był mapą read-only luk w testach #15. Zapisuję go jako ukończony etap analityczny, nie jako aktualną pracę. Wskazywał on brak normalnej ścieżki barbarian producer → attack/capture → defeat i sam w sobie nie dowodził braku produkcyjnego call path. CIV-2 teraz implementuje tę ścieżkę; CIV-4 nie wraca do testów #15 ani nie edytuje Rust core.
 
-CIV-0 analizuje raport i zapisuje następną dyspozycję wyłącznie pod `Dyspozycja CIV-0`. Nie ma wspólnego pliku wymiany.
+## Wspólne reguły wykonania tej karty
 
-## Historia wcześniejszego CIV-4
+- Zacznij pracę od razu na wskazanym refie; krótki odczyt źródła służy wejściu do implementacji. Nie kończ karty raportem, mapą testów ani listą propozycji.
+- Realizuj kolejno zadania z kolejki poniżej. Po ukończeniu jednego przechodź do następnego bez czekania na CIV-0. Przy nierozstrzygnięciu źródłowym zrób minimalny, zgodny z istniejącym kontraktem krok i kontynuuj pozostałe niezależne zadania.
+- Wprowadzaj kod produktu na własnej gałęzi kandydującej, opartej na `rust-port/parity-v2` wskazanym SHA; nie edytuj `main` ani gałęzi koordynacyjnej. CIV-0 jest jedynym integratorem kodu do `rust-port/parity-v2` i `main`.
+- Zmieniaj wyłącznie dozwolone ścieżki swojej karty. Nie przejmuj plików przypisanych innym CIV. Jeśli konieczna zmiana poza allowlistą blokuje funkcję, przygotuj mały interfejs/patch i zgłoś dokładną zależność w raporcie, po czym rób pozostałe kroki.
+- Najpierw kod zachowania produkcyjnego; test lub build jest kontrolą gotowej zmiany, nie samodzielnym celem. Zapisuj każdy ukończony krok jako commit lub wyraźny zakres diffu, zachowując możliwość przeglądu.
+- Po każdym ukończonym zadaniu dopisz w tym pliku raport: wykonane zachowanie, zmienione ścieżki, commit/candidate SHA, wynik uruchomienia (jeśli możliwy), następny numer zadania i konkretny blocker (jeśli występuje). Wysyłaj własny plik przez PR zmieniający tylko ten plik do gałęzi koordynacyjnej; jeżeli brak uprawnień, wklej raport do swojego czatu, a CIV-0 go opublikuje.
+- Odczytuj swój plik przy starcie, wznowieniu i co godzinę podczas aktywnej pracy. Nie istnieje mechanizm budzący bezczynny czat; po wznowieniu sprawdź najnowszą sekcję `Dyspozycja CIV-0`.
+- Nie edytuj plików CIV innych agentów. Nie ma wspólnego kanału wymiany. CIV-0 publikuje ocenę i następną dyspozycję w tym indywidualnym pliku.
 
-Poprzednie odpowiedzi z zewnętrznego czatu CIV-4 były `BLOCKED`/`WAIT`: jego refy (`dc4149b…`, `origin/main b719a2…`, `codex/civ-rust-handoff-20261202`) nie zawierały instrukcji ani boardu; nie było claimu, nie uruchomiono Cargo/testów i nie zmieniono plików. CIV-0 uznał, że te odpowiedzi nie są wynikiem walidacji kandydata. Ta blokada wynikała z nieopublikowanych wtedy plików; teraz instrukcje i nowy przydział znajdują się na GitHubie. Nie powtarzaj M18 #25 Final Control — ten etap ma już static `PASS-WITH-NOTES`; obecna karta to wyłącznie luka testowa #15 opisana wyżej.
-
-## Dyspozycja CIV-0
-
-[2026-12-04] Wykonaj wyłącznie read-only mapę testów #15, zgodnie z powyższym zakresem. Po raporcie czekaj na nową dyspozycję CIV-0 w tym pliku.
-
-## Raport CIV-4
+## Raport / przebieg
 
 ```text
-[oczekuje na pierwszy raport]
+[agent: uzupełnij po każdym zadaniu; wpisz aktualny SHA i następny krok]
 ```

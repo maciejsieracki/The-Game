@@ -1,44 +1,48 @@
-# CIV-3 · Tauri / normalna sesja / 3D
+# CIV-3 · Tauri / runtime mapy 3D / P4.6–P4.14
 
 **Nazwa czatu:** `CIV-3 · Tauri i scena 3D`
-**Właściciel:** jeden oddzielny czat CIV-3; CIV-0 przyjmuje raporty i aktualizuje dyspozycję w tym pliku.
-**Model pierwszej karty:** **GPT-6.2-Sol / High** — praca 3D, scene i render.
-**Status:** `ACTIVE — karta #19 RIVER-SCENE, mapowanie normalnej ścieżki`.
-**Repo:** `maciejsieracki/The-Game`; dokładna referencja `rust-port/parity-v2` = `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Dokumenty koordynacji są na `codex/civ-chat-coordination-20261204`.
+**Model:** **GPT-6.2-Sol / High** — obowiązkowo dla wszystkich zadań sceny, renderera i integracji 3D.
+**Status:** `START NOW — implementacja normalnego runtime mapy 3D (#19 RIVER-SCENE / #20)`.
+**Repo:** `maciejsieracki/The-Game`; kod bazowy `rust-port/parity-v2` SHA `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Instrukcje są na `codex/civ-chat-coordination-20261204`.
 
-## Twoje zadanie teraz — #19 RIVER-SCENE
+## Cel
 
-Prześledź produkcyjną, zwykłą ścieżkę od `LoadGame` do widocznego frame: Tauri command/runtime → engine bridge/session → `RenderClient` → `GetRenderMap`/`GetRenderFrame` → renderer/native scene. Sprawdź, czy kod osiągalny podczas normalnego uruchomienia faktycznie dostarcza mapę i rzeki oraz odświeża frame, czy udowodnione zachowanie istnieje tylko w testowym `BridgeSource`/injected DTO. Znajdź pierwszą przerwaną krawędź call graph i minimalny owner potrzebny do jej domknięcia.
+Doprowadź do prawdziwego, normalnego desktop runtime, który po CreateSession/LoadGame tworzy mapę i rzeki oraz prezentuje je jako widoczną scenę 3D. CPU fixture, testowy BridgeSource ani odrębny spike nie są końcowym produktem; wykorzystaj istniejący `civ-client`, `civ-renderer` i `spike-gpu-embed`, przenosząc brakujące elementy do normalnej aplikacji.
 
-**Czytaj te pliki na GitHubie (na dokładnym refie wyżej):**
+## Kolejka — wykonuj po kolei, bez czekania na kolejną zgodę
 
-- [`rust-port/client/src/lib.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/client/src/lib.rs)
-- [`rust-port/client/tests/save_load_client.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/client/tests/save_load_client.rs) — odróżnij testowe źródło bridge od normalnej aplikacji
-- [`rust-port/client/tests/engine_bridge_renderer.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/client/tests/engine_bridge_renderer.rs)
-- [`rust-port/engine/src/bridge.rs`](https://github.com/maciejsieracki/The-Game/blob/codex/civ-chat-coordination-20261204/rust-port/engine/src/bridge.rs)
-- `rust-port/renderer/src/scene/`, `rust-port/renderer/src/view/`, `rust-port/spike-gpu-embed/src/app/` oraz konfiguracja workspace — ustal, który target jest rzeczywistym runtime, a który spike/test.
-- Pakiet referencyjny: `02-COORDINATION-BOARD-SNAPSHOT.md`, `03-GOAL-NOC-RUST-SNAPSHOT.md`, `04-PLAN-P0-P11-STATUS.md`.
+1. **P4.10-A — podłącz klienta renderowania do aplikacji.** W normalnym runtime Tauri utwórz trwały `RenderClient`/adapter `RenderSource` nad istniejącym `EngineBridge`; po CreateSession i LoadGame pobierz `GetRenderMap` oraz `GetRenderFrame`. Nie pozostawiaj tego tylko w testowym `BridgeSource`.
+2. **P4.10-B — zasil scenę mapą i rzekami.** Przekaż mapę/frame DTO do produkcyjnego modelu widoku; zbuduj mesh/warstwy rzek z dokładnych renderer DTO i pokaż je w aktywnej sesji.
+3. **P4.11-A — przenieś GPU/native surface do normalnego targetu.** Zintegruj działające rozwiązanie z `rust-port/spike-gpu-embed` z aplikacją produkcyjną; docelowo widok ma pokazywać rzeczywistą scenę 3D, a nie statyczny webowy placeholder lub wyłącznie CPU dane.
+4. **P4.11-B — domknij cykl okna.** Obsłuż resize, zmianę kamery/viewport i odświeżenie frame po turze lub LoadGame; dopilnuj poprawnego tworzenia i zwalniania zasobów przy zamknięciu/odtworzeniu sesji.
+5. **P4.14 — uruchom i dostarcz slice.** Uruchom właściwy gate GPU/GTK w dostępnej konfiguracji. Jeśli zależność systemowa blokuje runtime, dokończ kod i build targetów, które działają, a w raporcie nazwij precyzyjnie brakujący pakiet/komendę; nie deklaruj native PASS bez uruchomienia.
 
-**Rezultat:** call graph z nazwami symboli i bezpośrednimi linkami, status każdego odcinka `normalny runtime / tylko test / spike / brak`, wymagane wejścia i pierwsza blokada. Tylko read-only, bez Cargo i bez edycji produktu w tym etapie. Nie deklaruj sceny 3D działającą na podstawie testu jednostkowego ani renderowania CPU.
+## Dozwolone ścieżki
 
-## Granice własności
+`src-tauri/Cargo.toml`, `src-tauri/src/**`, `rust-port/client/**`, `rust-port/renderer/**`, `rust-port/spike-gpu-embed/**`, powiązane konfiguracje tych targetów. Nie zmieniaj `src-tauri/frontend-v2/src/main.ts`, `src-tauri/tauri.conf.json`, engine core ani plików CIV-1/2/4.
 
-CIV-3 prowadzi caller/runtime/scene; nie zmienia reguł Rust core ani WEB oracle. Zachowuj tylko ten zakres #19. Nie uruchamiaj drugiej karty 3D, nie zajmuj slotu Cargo i nie implementuj brakującego runtime, dopóki CIV-0 nie zapisze następnego exact base/allowlisty w tym pliku. Po raporcie czekaj tutaj.
+## Czytaj najpierw
 
-## Jak działa wyłącznie nasza komunikacja
+- `src-tauri/src/lib.rs`, `src-tauri/Cargo.toml`
+- `rust-port/client/src/lib.rs` i `rust-port/client/Cargo.toml`
+- `rust-port/engine/src/bridge.rs`
+- `rust-port/renderer/src/scene/`, `rust-port/renderer/src/view/`
+- `rust-port/spike-gpu-embed/src/app/` i jego konfigurację Tauri
+- historyczne raporty RIVER-SCENE w `03-GOAL-NOC-RUST-SNAPSHOT.md`; CPU-only slice nie zamyka tej karty.
 
-Ten plik jest prywatnym kanałem CIV-0 ↔ CIV-3. Inne czaty CIV go nie edytują. Czytaj go przy starcie, po wznowieniu i co godzinę, kiedy czat jest aktywny. Nie ma procesu budzącego bezczynny czat.
+## Wspólne reguły wykonania tej karty
 
-Po każdym kamieniu milowym dopisz raport do sekcji `Raport CIV-3`; opublikuj zmianę **wyłącznie tego pliku** na osobnej gałęzi komunikacyjnej/PR do `codex/civ-chat-coordination-20261204`. Nie edytuj kodu produktu, cudzych plików ani `main`. Jeśli zapis GitHub jest niedostępny, wypisz gotowy raport w rozmowie, a CIV-0 go opublikuje.
+- Zacznij pracę od razu na wskazanym refie; krótki odczyt źródła służy wejściu do implementacji. Nie kończ karty raportem, mapą testów ani listą propozycji.
+- Realizuj kolejno zadania z kolejki poniżej. Po ukończeniu jednego przechodź do następnego bez czekania na CIV-0. Przy nierozstrzygnięciu źródłowym zrób minimalny, zgodny z istniejącym kontraktem krok i kontynuuj pozostałe niezależne zadania.
+- Wprowadzaj kod produktu na własnej gałęzi kandydującej, opartej na `rust-port/parity-v2` wskazanym SHA; nie edytuj `main` ani gałęzi koordynacyjnej. CIV-0 jest jedynym integratorem kodu do `rust-port/parity-v2` i `main`.
+- Zmieniaj wyłącznie dozwolone ścieżki swojej karty. Nie przejmuj plików przypisanych innym CIV. Jeśli konieczna zmiana poza allowlistą blokuje funkcję, przygotuj mały interfejs/patch i zgłoś dokładną zależność w raporcie, po czym rób pozostałe kroki.
+- Najpierw kod zachowania produkcyjnego; test lub build jest kontrolą gotowej zmiany, nie samodzielnym celem. Zapisuj każdy ukończony krok jako commit lub wyraźny zakres diffu, zachowując możliwość przeglądu.
+- Po każdym ukończonym zadaniu dopisz w tym pliku raport: wykonane zachowanie, zmienione ścieżki, commit/candidate SHA, wynik uruchomienia (jeśli możliwy), następny numer zadania i konkretny blocker (jeśli występuje). Wysyłaj własny plik przez PR zmieniający tylko ten plik do gałęzi koordynacyjnej; jeżeli brak uprawnień, wklej raport do swojego czatu, a CIV-0 go opublikuje.
+- Odczytuj swój plik przy starcie, wznowieniu i co godzinę podczas aktywnej pracy. Nie istnieje mechanizm budzący bezczynny czat; po wznowieniu sprawdź najnowszą sekcję `Dyspozycja CIV-0`.
+- Nie edytuj plików CIV innych agentów. Nie ma wspólnego kanału wymiany. CIV-0 publikuje ocenę i następną dyspozycję w tym indywidualnym pliku.
 
-CIV-0 analizuje raport i wpisuje kolejną dyspozycję wyłącznie w sekcji `Dyspozycja CIV-0`. Wspólny plik komunikacji nie istnieje. Model Sol/High pozostaje obowiązkowy dla dalszej pracy 3D.
-
-## Dyspozycja CIV-0
-
-[2026-12-04] Wykonaj wyłącznie mapowanie #19 opisane wyżej na opublikowanym refie. Po raporcie czekaj na następną dyspozycję CIV-0 w tym pliku.
-
-## Raport CIV-3
+## Raport / przebieg
 
 ```text
-[oczekuje na pierwszy raport]
+[agent: uzupełnij po każdym zadaniu; wpisz aktualny SHA i następny krok]
 ```

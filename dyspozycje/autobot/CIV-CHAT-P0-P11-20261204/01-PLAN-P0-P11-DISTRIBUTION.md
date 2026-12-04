@@ -2,6 +2,8 @@
 
 Data: 2026-12-04. Właściciel nadrzędny: CIV-0 (obecny czat). Cztery nowe, oddzielne czaty: CIV-1…CIV-4. Podstawa faz: `04-PLAN-PORT-P0-P11-STATUS.md`. Wykonawczy rejestr 32 napraw i bramek: `03-GOAL-NOC-RUST-SNAPSHOT.md`.
 
+> **Stan operacyjny:** dalsze role strategiczne w tym historycznym podziale nie są bieżącymi dyspozycjami. Na 2026-12-04 aktywne są 20 zadań implementacyjnych zapisanych krokowo w `agents/CIV-1.md` … `agents/CIV-4.md` oraz ich skrót w `02-COORDINATION-BOARD-SNAPSHOT.md`. W razie konfliktu pierwszeństwo mają indywidualne kolejki.
+
 ## Zasada podziału
 
 Nie dzielimy po dużych domenach ani nie przydzielamy jednego czatu do P0, a innego do P11. Każda faza P0–P11 jest dzielona na cztery równoległe, współzależne produkty:

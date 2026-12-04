@@ -1,6 +1,8 @@
+> **Aktywna dyspozycja 2026-12-04:** wykonuj kolejkę implementacyjną w `agents/CIV-3.md`. Ten plik daje wyłącznie kontekst; nie zastępuje indywidualnej kolejki.
+
 # Handoff — CIV-3 · Tauri i scena 3D
 
-**Model:** GPT-6.2-Sol/High dla bieżącej karty #19; poza 3D tylko jeśli CIV-0 przydzieli osobny zakres. **Rola:** zakres przekrojowy przez P0–P11, aktywna karta wyłącznie z pliku osobistego.
+**Model:** GPT-6.2-Sol/High dla bieżącej karty #19; poza 3D tylko jeśli CIV-0 przydzieli osobny zakres. **Rola:** implementacja normalnego runtime mapy 3D P4.10–P4.14; aktywna kolejka wyłącznie w `agents/CIV-3.md`.
 
 Otwórz `00-START-HERE.md`, `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md` i wyłącznie `agents/CIV-3.md`. Aktywna karta, exact ref, źródła i raport są w pliku CIV-3. Nie szukaj lokalnego boardu ani raportów w workspace CIV-0.
 

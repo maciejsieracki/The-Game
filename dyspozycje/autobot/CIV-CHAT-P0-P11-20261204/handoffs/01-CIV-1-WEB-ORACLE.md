@@ -1,6 +1,8 @@
-# Handoff — CIV-1 · WEB i oracle
+> **Aktywna dyspozycja 2026-12-04:** wykonuj kolejkę implementacyjną w `agents/CIV-1.md`. Ten plik daje wyłącznie kontekst; nie zastępuje indywidualnej kolejki.
 
-**Model:** GPT-6-Luna/Medium dla bieżącej karty #15; GPT-6.2-Sol/High dla późniejszej karty 3D/oracle 3D. **Rola:** zakres przekrojowy przez P0–P11, aktywna karta wyłącznie z pliku osobistego.
+# Handoff — CIV-1 · Frontend produktu
+
+**Model:** GPT-6-Luna/Medium dla bieżącej implementacji frontend-v2 P5.13. **Rola:** implementacja prawdziwego frontend-v2 P5.13; aktywna kolejka wyłącznie w `agents/CIV-1.md`.
 
 Otwórz `00-START-HERE.md`, `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md` i wyłącznie `agents/CIV-1.md`. Aktywna karta, exact ref, źródła i raport są w pliku CIV-1. Nie szukaj lokalnego boardu ani raportów w workspace CIV-0.
 

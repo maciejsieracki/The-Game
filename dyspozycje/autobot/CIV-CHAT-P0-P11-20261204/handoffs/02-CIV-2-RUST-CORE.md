@@ -1,6 +1,8 @@
+> **Aktywna dyspozycja 2026-12-04:** wykonuj kolejkę implementacyjną w `agents/CIV-2.md`. Ten plik daje wyłącznie kontekst; nie zastępuje indywidualnej kolejki.
+
 # Handoff — CIV-2 · Rust core
 
-**Model:** GPT-6-Luna/Medium poza 3D; GPT-6.2-Sol/High wyłącznie dla przydzielonych mapgen/terrain/3D. **Rola:** zakres przekrojowy przez P0–P11, aktywna karta wyłącznie z pliku osobistego.
+**Model:** GPT-6-Luna/Medium poza 3D; GPT-6.2-Sol/High wyłącznie dla przydzielonych mapgen/terrain/3D. **Rola:** implementacja zwykłej ścieżki barbarzyńcy → capture → defeat; aktywna kolejka wyłącznie w `agents/CIV-2.md`.
 
 Otwórz `00-START-HERE.md`, `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md` i wyłącznie `agents/CIV-2.md`. Aktywna karta, exact ref, źródła i raport są w pliku CIV-2. Nie szukaj lokalnego boardu ani raportów w workspace CIV-0.
 
