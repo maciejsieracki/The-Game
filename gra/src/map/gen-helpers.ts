@@ -11960,9 +11960,9 @@ export const RIVER_INTERIOR_GOAL_KNOT_LO_MASS = 930;
 export const RIVER_INTERIOR_GOAL_KNOT_HI_MASS = 1100;
 /** Powierzchnia mapy odniesienia (Kontynenty 84×60), od której cel poluzowuje się z pierwiastkiem stosunku powierzchni. */
 export const RIVER_INTERIOR_GOAL_REF_MAP_AREA = 84 * 60;
-export const RIVER_INTERIOR_GOAL_AVG_LO = 0.7;
-export const RIVER_INTERIOR_GOAL_AVG_HI = 1.4;
-export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1, medium: 1, high: 1 };
+export const RIVER_INTERIOR_GOAL_AVG_LO = 0.5;
+export const RIVER_INTERIOR_GOAL_AVG_HI = 1.2;
+export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.45, medium: 1.2, high: 1 };
 /** Odsetek pól >5 od rzeki: 0 przy poziomie LO (dawny: 0–0,3%), 2% przy poziomie HI (dawny Ziemia 0,3–4% per masa, 1,6–2,9% na całej mapie). */
 export const RIVER_INTERIOR_GOAL_OVER5_LO = 0;
 export const RIVER_INTERIOR_GOAL_OVER5_HI = 0.02;
@@ -12029,6 +12029,8 @@ export function setRiverInteriorCoverTuning(t: RiverInteriorCoverTuning | null):
 /** Q56=A r3 (domyślne): limit długości cieku w fazie pokrycia = limit krótkich rzek (8; zmierzone: 14/24 nie poprawiają wyniku); budżet rund. */
 const RIVER_INTERIOR_COVER_MAX_LEN = RIVER_TREE_SHORT_STREAM_MAX_LEN;
 const RIVER_INTERIOR_COVER_ROUNDS = 240;
+/** Ile pól od końca (źródła) przyciętej rzeki może leżeć pole docelowe, żeby rzeka je pokrywała. */
+const RIVER_INTERIOR_COVER_REACH_SLACK = 2;
 
 /** Odległość (BFS po siatce heksów, 6 sąsiadów) od najbliższego pola jakiejkolwiek rzeki. */
 function riverDistanceField(paths: RiverCoord[][], width: number, height: number): Map<string, number> {
@@ -12769,6 +12771,9 @@ export function enforceRiverTreeParentRatio(
         const chain: string[] = [];
         for (let k: string | null = endKey; k != null; k = prev.get(k) ?? null) chain.push(k);
         chain.reverse(); // od celu do ujścia
+        // Krótka rzeka (limit długości) sięga tylko pól bliskich wybrzeża: cel dalszy niż limit + 2 pola od morza nie zostaje
+        // pokryty (rzeka urwałaby się daleko od niego), więc go pomijamy zamiast dokładać bezużytecznej rzeki przy brzegu.
+        if (chain.length > coverMaxLen + RIVER_INTERIOR_COVER_REACH_SLACK) { note(targetKey, 'tooFar', chain.length); return false; }
         let keys = chain;
         if (keys.length > coverMaxLen) keys = keys.slice(keys.length - coverMaxLen);
         if (keys.length < 2) {
@@ -12798,14 +12803,17 @@ export function enforceRiverTreeParentRatio(
       };
       const field = { dist: riverDistanceField(resultPaths, dims.width, dims.height), keys: [...massSet].sort() };
       let fieldSynced = resultPaths.length;
-      for (let round = 0; round < coverRounds; round++) {
+      // Budżet liczy tylko UDANE dołożenia rzek (coverRounds); nieudane cele (trimShort/noSeaBfs/tooShort) trafiają do
+      // skipTargets i są ograniczone wielkością masy — wcześniej 240 rund pochłaniały nieudane cele i faza stawała (r3).
+      for (let round = 0, placedCover = 0; placedCover < coverRounds && round < coverRounds + mass.length; round++) {
         if (fieldSynced < resultPaths.length) {
           relaxRiverDistanceField(field.dist, resultPaths.slice(fieldSynced), dims.width, dims.height);
           fieldSynced = resultPaths.length;
         }
         const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height, skipTargets, field, coverGoal);
         if (cov.reached || cov.farthest == null) break;
-        if (!bfsStream(cov.farthest)) skipTargets.add(cov.farthest);
+        if (bfsStream(cov.farthest)) placedCover++;
+        else skipTargets.add(cov.farthest);
       }
     }
   }

@@ -23,7 +23,8 @@ const esbuild = require(path.resolve(__dirname, '..', 'node_modules', 'esbuild')
 const ENTRY = path.resolve(__dirname, '.river-interior-coverage-measure-entry.ts');
 const BUNDLE = path.resolve(__dirname, '.river-interior-coverage-measure-bundle.cjs');
 
-fs.writeFileSync(
+const reuseBundle = !!process.env.RIV_REUSE_BUNDLE && fs.existsSync(BUNDLE);
+if (!reuseBundle) fs.writeFileSync(
   ENTRY,
   `export { generateMap } from '../src/map/generator';
 import * as GH from '../src/map/gen-helpers';
@@ -34,10 +35,11 @@ export const groupLandMassKeys = (GH as any).groupLandMassKeys;
 export const oceanConnectedWaterKeys = (GH as any).oceanConnectedWaterKeys;
 export const HEX_DIRECTIONS = (GH as any).HEX_DIRECTIONS;
 export const setRiverInteriorCoverTuning = (GH as any).setRiverInteriorCoverTuning;
+export const riverInteriorCoverGoal = (GH as any).riverInteriorCoverGoal;
 export { TerenBazowy } from '../src/types/hex';`,
   'utf8',
 );
-esbuild.buildSync({
+if (!reuseBundle) esbuild.buildSync({
   entryPoints: [ENTRY],
   bundle: true,
   platform: 'node',
@@ -99,7 +101,7 @@ function interiorCoverageMetrics(hexes, W, H, paths) {
   };
 }
 
-module.exports = { interiorCoverageMetrics };
+module.exports = { interiorCoverageMetrics, riverInteriorCoverGoal: M.riverInteriorCoverGoal };
 
 if (require.main === module) {
   const [w, h, seed, typ, landFraction, repsArg, mode] = process.argv.slice(2);

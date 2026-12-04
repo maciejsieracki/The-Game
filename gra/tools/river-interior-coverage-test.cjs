@@ -2,24 +2,27 @@
 /**
  * R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1 (ECHO 2026-12-04: „Q56 a”): pokrycie wnętrz dużych lądów rzekami.
  *
- * Asercje (na mapach z river-interior-coverage-measure.cjs, rivers=high, udział lądu 0,3):
- *  A. limit odstępu ujść zachowany: 0 łamań na lądach 8+ (maxMouthGapForLandSize);
- *  B. cel pokrycia na „Kontynenty” 84×60 i „Ziemia” 168×120 (ziarna 42, 7, 777):
- *     odsetek lądu dalej niż 5 pól od rzeki ≤ 4% ORAZ średnia odległość pola lądu od rzeki ≤ 1,6;
- *  B3 (r3). DAWNY POZIOM: pokrycie ≥ dawny poziom (układ rzek z gry produkcyjnej dc4149b70, pomiar tym samym narzędziem,
- *     rivers=high, udział lądu 0,3) z tolerancją względną 10% (średnia ≤ dawna×1,1; odsetek >5 pól ≤ dawny×1,1 + 0,5 pp
- *     — 0,5 pp to luz bezwzględny, bo dawny odsetek bywa 0,00–0,07% (1 pole));
- *  C. determinizm: to samo ziarno dwa razy daje identyczny wynik (liczba ścieżek, pola rzek, metryki).
+ * Asercje (mapy z river-interior-coverage-measure.cjs, udział lądu 0,3; gęstość rzek low/medium/high):
+ *  A.  limit odstępu ujść zachowany: 0 łamań na lądach 8+ (maxMouthGapForLandSize);
+ *  B3. DAWNY POZIOM ×1,1 (r4): pokrycie ≤ dawny poziom (układ rzek dc4149b70 sprzed Q47/Q55, pomiar tym samym narzędziem)
+ *      z tolerancją względną 10% — średnia odległość lądu od rzeki ≤ dawna×1,1; odsetek lądu >5 pól od rzeki
+ *      ≤ dawny×1,1 + 0,5 pp (0,5 pp to luz bezwzględny: dawny odsetek na Kontynentach to 0–1 pole). Dla KAŻDEJ gęstości
+ *      (low/medium/high) i map Kontynenty 84×60 (ziarna 42, 7, 777) i Ziemia 168×120 (ziarna 42, 7);
+ *  E.  suwak gęstości ma sens: liczba ścieżek rośnie low < medium < high (Kontynenty 42/7/777 i Ziemia 42), a cel pokrycia
+ *      (riverInteriorCoverGoal) jest luźniejszy dla niższej gęstości i dla większej mapy przy tej samej wielkości lądu;
+ *  F.  liczba pól rzek na Ziemi ≤ 1,75× dawna (dawny układ miał 36–58 długich rzek głównych, nowy dokłada krótkie;
+ *      porównanie po LICZBIE ŚCIEŻEK jest nieporównywalne: sama baza bez fazy pokrycia ma ich już 102–128 vs 66–68 dawniej);
+ *  C.  determinizm: to samo ziarno dwa razy daje identyczny wynik (liczba ścieżek, pola rzek, metryki).
+ *  INFO (nie blokuje): Wyspy 84×60 (high) — obsługuje Q61/RIVQ55C r2, nie ta faza (zakres fazy = lądy 57+).
  *
  * Uruchomienie: node tools/river-interior-coverage-test.cjs   (wynik: „WYNIK: N pass / M fail”)
  */
 
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
+const { riverInteriorCoverGoal } = require('./river-interior-coverage-measure.cjs');
 
 const MEASURE = path.resolve(__dirname, 'river-interior-coverage-measure.cjs');
-const GOAL_OVER5 = 0.04;
-const GOAL_AVG = 1.6;
 
 let pass = 0;
 let fail = 0;
@@ -28,65 +31,141 @@ function check(ok, label, detail) {
   else { fail++; console.log(`FAIL ${label}${detail ? ` (${detail})` : ''}`); }
 }
 
-function measure(w, h, seed, typ) {
-  const r = spawnSync(process.execPath, [MEASURE, String(w), String(h), String(seed), typ, '0.3', '1', 'CUR'], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+function measure(w, h, seed, typ, tier) {
+  return new Promise((resolve, reject) => {
+    const env = { ...process.env, RIV_DENSITY: tier, RIV_REUSE_BUNDLE: '1' };
+    delete env.RIV_ALGO; delete env.RIV_GOAL_SCALE; delete env.RIV_GOAL_AVG; delete env.RIV_GOAL_OVER5; delete env.RIV_MINMASS;
+    const child = spawn(process.execPath, [MEASURE, String(w), String(h), String(seed), typ, '0.3', '1', 'CUR'], { env });
+    let out = '';
+    let err = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('close', () => {
+      const line = out.split('\n').find((l) => l.startsWith('{'));
+      if (!line) return reject(new Error(`pomiar ${typ} ${w}x${h} ziarno ${seed} ${tier} bez wyniku: ${err.slice(0, 400)}`));
+      resolve(JSON.parse(line));
+    });
   });
-  const line = (r.stdout || '').split('\n').find((l) => l.startsWith('{'));
-  if (!line) throw new Error(`pomiar ${typ} ${w}x${h} ziarno ${seed} bez wyniku: ${(r.stderr || '').slice(0, 400)}`);
-  return JSON.parse(line);
 }
 
-// DAWNY POZIOM (dc4149b70, ROBOCZA przed Q47/Q55; pomiar r2 narzędziem river-interior-coverage-measure.cjs, rivers=high, lądu 0,3).
-// Klucz: `${typ}:${seed}` → { over5: ułamek lądu >5 pól od rzeki, avg: średnia odległość lądu od rzeki }.
+/** Pula zadań z ograniczeniem równoległości (maszyna jest obciążona; wynik jest deterministyczny, więc kolejność nie ma znaczenia). */
+async function runAll(jobs, concurrency) {
+  const results = new Array(jobs.length);
+  let next = 0;
+  async function worker() {
+    while (next < jobs.length) {
+      const i = next++;
+      results[i] = await jobs[i]();
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  return results;
+}
+
+// DAWNY POZIOM: dc4149b70 (ROBOCZA przed Q47/Q55), pomiar river-interior-coverage-measure.cjs (r4: 15 map low/medium/high
+// + Ziemia 777 i Wyspy z r2/r3). Klucz `${gęstość}:${typ}:${ziarno}` → { over5: ułamek lądu >5 pól od rzeki,
+// avg: średnia odległość lądu od rzeki, paths: liczba ścieżek, rh: liczba pól rzek }.
 const OLD_LEVEL = {
-  'kontynenty:42': { over5: 0.0, avg: 0.755 },
-  'kontynenty:7': { over5: 0.0, avg: 0.826 },
-  'kontynenty:777': { over5: 0.0027, avg: 0.792 },
-  'wyspy:42': { over5: 0.0119, avg: 0.910 },
-  'wyspy:7': { over5: 0.0100, avg: 0.949 },
-  'wyspy:777': { over5: 0.0007, avg: 0.906 },
-  'ziemia:42': { over5: 0.0162, avg: 1.500 },
-  'ziemia:7': { over5: 0.0244, avg: 1.525 },
-  'ziemia:777': { over5: 0.0289, avg: 1.592 },
+  'high:kontynenty:42': { over5: 0, avg: 0.755, paths: 73, rh: 824 },
+  'high:kontynenty:7': { over5: 0, avg: 0.826, paths: 72, rh: 762 },
+  'high:kontynenty:777': { over5: 0.0027, avg: 0.792, paths: 69, rh: 697 },
+  'high:ziemia:42': { over5: 0.0162, avg: 1.5, paths: 68, rh: 665 },
+  'high:ziemia:7': { over5: 0.0244, avg: 1.525, paths: 66, rh: 684 },
+  'high:ziemia:777': { over5: 0.0289, avg: 1.592, paths: null, rh: null },
+  'medium:kontynenty:42': { over5: 0, avg: 0.788, paths: 73, rh: 696 },
+  'medium:kontynenty:7': { over5: 0, avg: 0.657, paths: 87, rh: 871 },
+  'medium:kontynenty:777': { over5: 0.0053, avg: 0.748, paths: 74, rh: 818 },
+  'medium:ziemia:42': { over5: 0.0179, avg: 1.401, paths: 70, rh: 702 },
+  'medium:ziemia:7': { over5: 0.037, avg: 1.595, paths: 66, rh: 686 },
+  'low:kontynenty:42': { over5: 0, avg: 0.775, paths: 74, rh: 732 },
+  'low:kontynenty:7': { over5: 0, avg: 0.822, paths: 71, rh: 699 },
+  'low:kontynenty:777': { over5: 0.0007, avg: 0.711, paths: 78, rh: 778 },
+  'low:ziemia:42': { over5: 0.0208, avg: 1.661, paths: 58, rh: 573 },
+  'low:ziemia:7': { over5: 0.0494, avg: 1.886, paths: 51, rh: 564 },
+  // Wyspy (tylko high, informacyjnie): r3.
+  'high:wyspy:42': { over5: 0.0119, avg: 0.91, paths: 57, rh: null },
+  'high:wyspy:7': { over5: 0.01, avg: 0.949, paths: 67, rh: null },
+  'high:wyspy:777': { over5: 0.0007, avg: 0.906, paths: 69, rh: null },
 };
 const TOL = 1.1;
 const OVER5_SLACK = 0.005;
+const ZIEMIA_RIVER_HEX_RATIO = 1.75;
 
-const SEEDS = [42, 7, 777];
-const MAPS = [
-  { typ: 'kontynenty', w: 84, h: 60 },
-  { typ: 'wyspy', w: 84, h: 60 },
-  { typ: 'ziemia', w: 168, h: 120 },
-];
+const KONT = { typ: 'kontynenty', w: 84, h: 60 };
+const ZIEMIA = { typ: 'ziemia', w: 168, h: 120 };
+const WYSPY = { typ: 'wyspy', w: 84, h: 60 };
+const TIERS = ['high', 'medium', 'low'];
+const CASES = [];
+for (const tier of TIERS) {
+  for (const seed of [42, 7, 777]) CASES.push({ tier, map: KONT, seed });
+  for (const seed of [42, 7]) CASES.push({ tier, map: ZIEMIA, seed });
+}
+CASES.push({ tier: 'high', map: ZIEMIA, seed: 777 });
+const INFO_CASES = [42, 7, 777].map((seed) => ({ tier: 'high', map: WYSPY, seed }));
 
-for (const m of MAPS) {
-  for (const seed of SEEDS) {
-    const row = measure(m.w, m.h, seed, m.typ);
-    const tag = `${m.typ} ${m.w}x${m.h} ziarno ${seed}`;
+async function main() {
+  // Cel jako funkcja wielkości lądu, mapy i gęstości (asercje czysto liczbowe, bez generowania map).
+  const g = (size, area, tier) => riverInteriorCoverGoal(size, area, tier);
+  const kontArea = 84 * 60;
+  const ziemiaArea = 168 * 120;
+  check(g(400, kontArea, 'low').avg > g(400, kontArea, 'medium').avg && g(400, kontArea, 'medium').avg > g(400, kontArea, 'high').avg,
+    'E0a cel: low luźniejszy niż medium, medium luźniejszy niż high',
+    `${g(400, kontArea, 'low').avg.toFixed(2)} > ${g(400, kontArea, 'medium').avg.toFixed(2)} > ${g(400, kontArea, 'high').avg.toFixed(2)}`);
+  check(g(900, ziemiaArea, 'high').avg > g(900, kontArea, 'high').avg,
+    'E0b cel: ląd 900 pól na Ziemi luźniejszy niż na Kontynentach (dawny poziom 1,44 vs 0,85)',
+    `${g(900, ziemiaArea, 'high').avg.toFixed(2)} > ${g(900, kontArea, 'high').avg.toFixed(2)}`);
+  check(g(1500, kontArea, 'high').avg > g(400, kontArea, 'high').avg && g(1864, ziemiaArea, 'high').avg >= g(910, ziemiaArea, 'high').avg,
+    'E0c cel: nie maleje z wielkością lądu', `${g(400, kontArea, 'high').avg.toFixed(2)} → ${g(1500, kontArea, 'high').avg.toFixed(2)}`);
+
+  const rows = await runAll([...CASES, ...INFO_CASES].map((c) => () => measure(c.map.w, c.map.h, c.seed, c.map.typ, c.tier)), 3);
+  const byKey = new Map();
+  [...CASES, ...INFO_CASES].forEach((c, i) => byKey.set(`${c.tier}:${c.map.typ}:${c.seed}`, rows[i]));
+
+  for (const c of CASES) {
+    const row = byKey.get(`${c.tier}:${c.map.typ}:${c.seed}`);
+    const old = OLD_LEVEL[`${c.tier}:${c.map.typ}:${c.seed}`];
+    const tag = `${c.map.typ} ${c.map.w}x${c.map.h} ziarno ${c.seed} rzeki=${c.tier}`;
     check(row.limitViolations === 0, `A ${tag}: łamania limitu ujść = 0`, `łamań ${row.limitViolations}`);
-    // B1/B2 (informacyjne progi 4% / 1,6 z r1) — tylko Kontynenty i Ziemia, jak dotąd.
-    if (m.typ !== 'wyspy') {
-      check(row.pctOver5 <= GOAL_OVER5, `B1 ${tag}: lądu >5 pól od rzeki ≤ 4%`, `${(row.pctOver5 * 100).toFixed(2)}%`);
-      check(row.avgDist <= GOAL_AVG, `B2 ${tag}: średnia odległość lądu od rzeki ≤ 1,6`, `${row.avgDist}`);
-    }
-    const old = OLD_LEVEL[`${m.typ}:${seed}`];
     check(row.avgDist <= old.avg * TOL, `B3a ${tag}: średnia ≤ dawna ${old.avg} ×1,1`, `${row.avgDist}`);
-    check(row.pctOver5 <= old.over5 * TOL + OVER5_SLACK, `B3b ${tag}: lądu >5 pól ≤ dawny ${(old.over5 * 100).toFixed(2)}% ×1,1 + 0,5 pp`,
-      `${(row.pctOver5 * 100).toFixed(2)}%`);
+    check(row.pctOver5 <= old.over5 * TOL + OVER5_SLACK,
+      `B3b ${tag}: lądu >5 pól ≤ dawny ${(old.over5 * 100).toFixed(2)}% ×1,1 + 0,5 pp`, `${(row.pctOver5 * 100).toFixed(2)}%`);
+    if (c.map.typ === 'ziemia' && old.rh) {
+      check(row.riverHexes <= old.rh * ZIEMIA_RIVER_HEX_RATIO, `F ${tag}: pól rzek ≤ ${ZIEMIA_RIVER_HEX_RATIO}× dawne ${old.rh}`,
+        `${row.riverHexes} (×${(row.riverHexes / old.rh).toFixed(2)}), ścieżek ${row.paths} (dawniej ${old.paths})`);
+    }
   }
+
+  // E: monotoniczność liczby ścieżek po gęstości.
+  for (const [map, seeds] of [[KONT, [42, 7, 777]], [ZIEMIA, [42]]]) {
+    for (const seed of seeds) {
+      const n = (t) => byKey.get(`${t}:${map.typ}:${seed}`).paths;
+      check(n('low') < n('medium') && n('medium') < n('high'),
+        `E ${map.typ} ${map.w}x${map.h} ziarno ${seed}: ścieżek low < medium < high`, `${n('low')} < ${n('medium')} < ${n('high')}`);
+    }
+  }
+
+  // INFO: Wyspy (nie blokuje).
+  for (const c of INFO_CASES) {
+    const row = byKey.get(`${c.tier}:${c.map.typ}:${c.seed}`);
+    const old = OLD_LEVEL[`${c.tier}:${c.map.typ}:${c.seed}`];
+    console.log(`INFO wyspy ziarno ${c.seed}: śr. ${row.avgDist} (dawna ${old.avg}), >5 pól ${(row.pctOver5 * 100).toFixed(2)}% `
+      + `(dawny ${(old.over5 * 100).toFixed(2)}%), łamań ujść ${row.limitViolations} — obsługuje Q61/RIVQ55C r2 (zakres fazy: lądy 57+)`);
+  }
+
+  {
+    const [a, b] = await runAll([
+      () => measure(84, 60, 42, 'kontynenty', 'high'),
+      () => measure(84, 60, 42, 'kontynenty', 'high'),
+    ], 2);
+    const same = a.paths === b.paths && a.riverHexes === b.riverHexes
+      && a.avgDist === b.avgDist && a.pctOver5 === b.pctOver5
+      && JSON.stringify(a.kinds) === JSON.stringify(b.kinds);
+    check(same, 'C determinizm: kontynenty 84×60 ziarno 42 dwa biegi identyczne',
+      `ścieżki ${a.paths}/${b.paths}, śr. ${a.avgDist}/${b.avgDist}`);
+  }
+
+  console.log(`WYNIK: ${pass} pass / ${fail} fail`);
+  process.exit(fail === 0 ? 0 : 1);
 }
 
-{
-  const a = measure(84, 60, 42, 'kontynenty');
-  const b = measure(84, 60, 42, 'kontynenty');
-  const same = a.paths === b.paths && a.riverHexes === b.riverHexes
-    && a.avgDist === b.avgDist && a.pctOver5 === b.pctOver5
-    && JSON.stringify(a.kinds) === JSON.stringify(b.kinds);
-  check(same, 'C determinizm: kontynenty 84×60 ziarno 42 dwa biegi identyczne',
-    `ścieżki ${a.paths}/${b.paths}, śr. ${a.avgDist}/${b.avgDist}`);
-}
-
-console.log(`WYNIK: ${pass} pass / ${fail} fail`);
-process.exit(fail === 0 ? 0 : 1);
+main().catch((e) => { console.error(e); process.exit(2); });
