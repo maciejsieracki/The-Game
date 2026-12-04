@@ -100,7 +100,7 @@
 import {
   eraMusicPlaylist, setEraMusicTier, introPlaylist, dyplomacjaPlaylist, preBattlePlaylist,
   bitwaPlaylist, zwyciestwoPlaylist, porazkaPlaylist,
-  diplomacyPlaylistForCiv, allDiplomacyPlaylists,
+  diplomacyPlaylistForCiv, allDiplomacyPlaylists, civGreetingFollowUp,
 } from './filePlayer';
 import type { FilePlaylist } from './filePlayer';
 
@@ -1827,6 +1827,21 @@ function stopOverlay(pl: FilePlaylist): void {
 /** Muzyka panelu dyplomacji — start przy otwarciu audiencji z inną cywilizacją.
  *  civId = typCywilizacji / ikonaId z civs.json (np. rzymianie). */
 export function startDiplomacyMusic(civId?: string): void {
+  // Przywitanie -> audiencja tej samej cywilizacji: przywitanie nadal gra na swojej
+  // playliście. Przechodzimy na negocjacje (następczyni) — przywitanie cichnie z
+  // fade-out, dopiero potem startuje utwór audiencji. Bez ponownego wyboru przywitania.
+  const follow = civGreetingFollowUp(overlayActive, civId);
+  if (follow !== null && overlayActive !== null) {
+    const greet = overlayActive;
+    diplomacyOverlayPlaylist = follow;
+    overlayActive = follow;
+    greet.stop(() => {
+      if (overlayActive !== follow) return; // w międzyczasie zatrzymano dyplomację
+      follow.setVolume(volume);
+      follow.startWithFadeIn(DIPLOMACY_FADE_IN_MS);
+    });
+    return;
+  }
   const pl = diplomacyPlaylistForCiv(civId);
   diplomacyOverlayPlaylist = pl;
   if (overlayActive === pl) return; // ta sama playlista już gra — bez dubla i bez restartu

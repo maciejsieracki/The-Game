@@ -711,6 +711,15 @@ for (const k of Object.keys(civMusicModules)) {
   if (m) CIV_MUSIC_AVAILABLE[`${m[1]}/${m[2]}`] = civMusicModules[k] as string;
 }
 const civMusicPlaylistCache = new Map<string, FilePlaylist>();
+/** Playlista przywitania -> jej następczyni (negocjacje) tej samej cywilizacji. */
+const civMusicFollowUp = new WeakMap<FilePlaylist, { civId: string; next: FilePlaylist }>();
+
+/** Następczyni playlisty przywitania (tylko gdy ta jest przywitaniem danej cywilizacji). */
+export function civGreetingFollowUp(pl: FilePlaylist | null, civId: string | undefined): FilePlaylist | null {
+  if (!pl || !civId) return null;
+  const f = civMusicFollowUp.get(pl);
+  return f && f.civId === civId ? f.next : null;
+}
 
 function getCivMusicPlaylist(civId: string): FilePlaylist | null {
   try {
@@ -723,6 +732,13 @@ function getCivMusicPlaylist(civId: string): FilePlaylist | null {
     if (!pl) {
       pl = createPlaylist(sel.urls, 1, 'losowa', sel.leadCount);
       civMusicPlaylistCache.set(key, pl);
+      if (sel.leadCount > 0) {
+        // Przywitanie ma własną playlistę-następczynię z samymi negocjacjami: audiencja
+        // po przywitaniu przechodzi na nią (przywitanie cichnie, nie gra dalej).
+        const next = createPlaylist(sel.urls.slice(sel.leadCount), 1, 'losowa');
+        civMusicPlaylistCache.set(`${key}|negocjacje`, next);
+        civMusicFollowUp.set(pl, { civId, next });
+      }
     }
     return pl;
   } catch {
