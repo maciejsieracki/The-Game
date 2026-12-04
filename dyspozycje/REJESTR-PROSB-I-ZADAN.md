@@ -12161,3 +12161,7 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Q60 = B → bez zmian (garnizon AI = najsłabsza jednostka); zadania #289/#298 zamknięte bez tematu wykonawczego.
 - Q61 = A → RIVQ55C r2 (pełny układ rzek na większych małych lądach z proporcją zależną od wielkości lądu; odstęp ujść liniowy 7×pola/57, min 2, cap 7) po RIVQ56A r3.
 - Otwarte pytania do właściciela: 0. Q59 (determinizm map) gotowe po wyniku WORKERDIFF (#312) — zadać po nim.
+
+### 2026-12-04 ~20:5x UTC — WORKERDIFF r1 (R-WEB-MAPGEN-WORKER-VS-MAIN-WORLD-DIFF-Q1): FC PASS-WITH-NOTES
+- refs/keep/WORKERDIFF-r1-fc = 218849504, cand efbb5e2f7 (baza 227ffc9e1; zero zmian gra/src; narzędzie gra/tools/worker-vs-main-layers.cjs, patche instrumentacji i dowodu w runs/…).
+- WYNIK: różnica Worker ≠ wątek główny wynika z TEGO SAMEGO mechanizmu co SEED1ND (4 komparatory sort z rand() wewnątrz); po poprawce (kandydat 227ffc9e1) Worker = wątek główny we wszystkich warstwach na ziarnach 123, 42, 777 (+ MAX 123/42); gracz używa Workera (wątek główny tylko jako zapas przy błędzie). Zastrzeżenie do Q59 zdjęte (zakres: 3 ziarna, jedna maszyna, headless Chromium). Właściciel poinformowany po zadaniu Q59 (czeka na odpowiedź).

@@ -1,0 +1,536 @@
+{
+ "opis": "Wynik worker-vs-main-layers.cjs compare (R-WEB-MAPGEN-WORKER-VS-MAIN-WORLD-DIFF-Q1, obrona r2). Kandydat 227ffc9e1 + poprawka 845d60b86 + instrumentacja zrzutu (instrumentacja-wvm-dump.diff). Warstwy: hexes (per pole heksa, perFieldDiffCount, firstDiff), rest (riverPaths, startPositions, ...), world. Surowe zrzuty map poza repo (ok. 3 MB kazdy).",
+ "kandydat": "227ffc9e1 + 845d60b86 (poprawka sort) + instrumentacja",
+ "pary": {
+  "s123-normal-1": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {},
+    "firstDiff": null,
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "513cefbe",
+     "rzeka": "e7ff48e4",
+     "terenBazowy": "130fb5cf",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "c537011c",
+     "wlasciciel": "3ba44185",
+     "zloze": "08b67a4e",
+     "zlozeMinEra": "b084e507"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": true,
+     "md5A": "95ed4a76",
+     "md5B": "95ed4a76"
+    },
+    "riverPaths": {
+     "same": true,
+     "md5A": "f8dd4e0f",
+     "md5B": "f8dd4e0f"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "202cb962",
+     "md5B": "202cb962"
+    },
+    "startPositions": {
+     "same": true,
+     "md5A": "45fbad35",
+     "md5B": "45fbad35"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": true,
+    "md5A": "995fe811",
+    "md5B": "995fe811"
+   }
+  },
+  "s123-normal-2": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {},
+    "firstDiff": null,
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "513cefbe",
+     "rzeka": "e7ff48e4",
+     "terenBazowy": "130fb5cf",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "c537011c",
+     "wlasciciel": "3ba44185",
+     "zloze": "08b67a4e",
+     "zlozeMinEra": "b084e507"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": true,
+     "md5A": "95ed4a76",
+     "md5B": "95ed4a76"
+    },
+    "riverPaths": {
+     "same": true,
+     "md5A": "f8dd4e0f",
+     "md5B": "f8dd4e0f"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "202cb962",
+     "md5B": "202cb962"
+    },
+    "startPositions": {
+     "same": true,
+     "md5A": "45fbad35",
+     "md5B": "45fbad35"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": true,
+    "md5A": "995fe811",
+    "md5B": "995fe811"
+   }
+  },
+  "s42-normal-1": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {},
+    "firstDiff": null,
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "aee905e6",
+     "rzeka": "70211b91",
+     "terenBazowy": "8f815b57",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "df3d5da9",
+     "wlasciciel": "3ba44185",
+     "zloze": "417c0881",
+     "zlozeMinEra": "32f202c3"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": true,
+     "md5A": "df876181",
+     "md5B": "df876181"
+    },
+    "riverPaths": {
+     "same": true,
+     "md5A": "fa7dd9d6",
+     "md5B": "fa7dd9d6"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "a1d0c6e8",
+     "md5B": "a1d0c6e8"
+    },
+    "startPositions": {
+     "same": true,
+     "md5A": "f0e8c4db",
+     "md5B": "f0e8c4db"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": true,
+    "md5A": "17fb6f5d",
+    "md5B": "17fb6f5d"
+   }
+  },
+  "s42-normal-2": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {},
+    "firstDiff": null,
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "aee905e6",
+     "rzeka": "70211b91",
+     "terenBazowy": "8f815b57",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "df3d5da9",
+     "wlasciciel": "3ba44185",
+     "zloze": "417c0881",
+     "zlozeMinEra": "32f202c3"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": true,
+     "md5A": "df876181",
+     "md5B": "df876181"
+    },
+    "riverPaths": {
+     "same": true,
+     "md5A": "fa7dd9d6",
+     "md5B": "fa7dd9d6"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "a1d0c6e8",
+     "md5B": "a1d0c6e8"
+    },
+    "startPositions": {
+     "same": true,
+     "md5A": "f0e8c4db",
+     "md5B": "f0e8c4db"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": true,
+    "md5A": "17fb6f5d",
+    "md5B": "17fb6f5d"
+   }
+  },
+  "s123-max-1": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {},
+    "firstDiff": null,
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "bb643f0c",
+     "rzeka": "cec61222",
+     "terenBazowy": "ef82b96a",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "1277655a",
+     "wlasciciel": "3ba44185",
+     "zloze": "641c4b4f",
+     "zlozeMinEra": "f589142c"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": true,
+     "md5A": "894eeffa",
+     "md5B": "894eeffa"
+    },
+    "riverPaths": {
+     "same": true,
+     "md5A": "0e8be7fa",
+     "md5B": "0e8be7fa"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "202cb962",
+     "md5B": "202cb962"
+    },
+    "startPositions": {
+     "same": true,
+     "md5A": "421fccbf",
+     "md5B": "421fccbf"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": true,
+    "md5A": "74b0840c",
+    "md5B": "74b0840c"
+   }
+  },
+  "s42-max-1": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {},
+    "firstDiff": null,
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "07b934c7",
+     "rzeka": "1f688265",
+     "terenBazowy": "8c9c983a",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "3f54d276",
+     "wlasciciel": "3ba44185",
+     "zloze": "a0ab2787",
+     "zlozeMinEra": "c8b9b1f2"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": true,
+     "md5A": "7f34ed7b",
+     "md5B": "7f34ed7b"
+    },
+    "riverPaths": {
+     "same": true,
+     "md5A": "39f2e097",
+     "md5B": "39f2e097"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "a1d0c6e8",
+     "md5B": "a1d0c6e8"
+    },
+    "startPositions": {
+     "same": true,
+     "md5A": "cfec44f9",
+     "md5B": "cfec44f9"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": true,
+    "md5A": "3eb85f68",
+    "md5B": "3eb85f68"
+   }
+  }
+ },
+ "kopiaPrzedPoprawka": {
+  "s123-normal-1": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {
+     "rzeka": 5296,
+     "nakladka": 1005,
+     "zloze": 2020,
+     "terenBazowy": 80,
+     "zlozeMinEra": 548,
+     "wioska": 84
+    },
+    "firstDiff": {
+     "hex": "10,11",
+     "field": "rzeka",
+     "a": "{\"obecna\":false,\"krawedzie\":[]}",
+     "b": "{\"obecna\":true,\"krawedzie\":[1,3,2]}"
+    },
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "c40eda40",
+     "rzeka": "7e25774a",
+     "terenBazowy": "7a8a8367",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "3f143be5",
+     "wlasciciel": "3ba44185",
+     "zloze": "37bfc974",
+     "zlozeMinEra": "461aef70"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": false,
+     "md5A": "09685de8",
+     "md5B": "224ef70f"
+    },
+    "riverPaths": {
+     "same": false,
+     "md5A": "2a7b1895",
+     "md5B": "5999625a"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "202cb962",
+     "md5B": "202cb962"
+    },
+    "startPositions": {
+     "same": false,
+     "md5A": "54421002",
+     "md5B": "355ec71c"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": false,
+    "md5A": "a3e35c0c",
+    "md5B": "68516435"
+   }
+  },
+  "s42-normal-1": {
+   "hexes": {
+    "nA": 20160,
+    "perFieldDiffCount": {
+     "rzeka": 5848,
+     "zloze": 2115,
+     "zlozeMinEra": 529,
+     "nakladka": 1045,
+     "terenBazowy": 89,
+     "wioska": 80
+    },
+    "firstDiff": {
+     "hex": "10,12",
+     "field": "rzeka",
+     "a": "{\"obecna\":true,\"krawedzie\":[0,4,5]}",
+     "b": "{\"obecna\":false,\"krawedzie\":[]}"
+    },
+    "fieldMd5A": {
+     "coords": "bde2f642",
+     "nakladka": "f2c55cf1",
+     "rzeka": "a72830c6",
+     "terenBazowy": "a7179b90",
+     "ulepszenie": "8f6b1e15",
+     "widocznosc": "c325a3a1",
+     "wioska": "c6de1dba",
+     "wlasciciel": "3ba44185",
+     "zloze": "549b26f7",
+     "zlozeMinEra": "63804e65"
+    }
+   },
+   "rest": {
+    "riverPathKinds": {
+     "same": false,
+     "md5A": "ae5da3dc",
+     "md5B": "4f6f2762"
+    },
+    "riverPaths": {
+     "same": false,
+     "md5A": "cf1c568a",
+     "md5B": "3e212395"
+    },
+    "seed": {
+     "same": true,
+     "md5A": "a1d0c6e8",
+     "md5B": "a1d0c6e8"
+    },
+    "startPositions": {
+     "same": false,
+     "md5A": "53ac42eb",
+     "md5B": "74f45b1a"
+    },
+    "szerokoscQ": {
+     "same": true,
+     "md5A": "006f52e9",
+     "md5B": "006f52e9"
+    },
+    "wysokoscR": {
+     "same": true,
+     "md5A": "da4fb5c6",
+     "md5B": "da4fb5c6"
+    }
+   },
+   "world": {
+    "same": false,
+    "md5A": "2f96c908",
+    "md5B": "5a88cb10"
+   }
+  }
+ },
+ "seed777": {
+  "hexes": {
+   "nA": 20160,
+   "perFieldDiffCount": {},
+   "firstDiff": null,
+   "fieldMd5A": {
+    "coords": "bde2f642",
+    "nakladka": "de662b70",
+    "rzeka": "6f3f94ad",
+    "terenBazowy": "db425636",
+    "ulepszenie": "8f6b1e15",
+    "widocznosc": "c325a3a1",
+    "wioska": "298978ed",
+    "wlasciciel": "3ba44185",
+    "zloze": "addbdcc7",
+    "zlozeMinEra": "71b9374a"
+   }
+  },
+  "rest": {
+   "riverPathKinds": {
+    "same": true,
+    "md5A": "c7376e9a",
+    "md5B": "c7376e9a"
+   },
+   "riverPaths": {
+    "same": true,
+    "md5A": "21cd19f8",
+    "md5B": "21cd19f8"
+   },
+   "seed": {
+    "same": true,
+    "md5A": "f1c15925",
+    "md5B": "f1c15925"
+   },
+   "startPositions": {
+    "same": true,
+    "md5A": "dfd61e8a",
+    "md5B": "dfd61e8a"
+   },
+   "szerokoscQ": {
+    "same": true,
+    "md5A": "006f52e9",
+    "md5B": "006f52e9"
+   },
+   "wysokoscR": {
+    "same": true,
+    "md5A": "da4fb5c6",
+    "md5B": "da4fb5c6"
+   }
+  },
+  "world": {
+   "same": true,
+   "md5A": "86829d86",
+   "md5B": "86829d86"
+  }
+ }
+}

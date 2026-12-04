@@ -1,0 +1,29 @@
+diff --git a/gra/src/map/mapGenAsync.ts b/gra/src/map/mapGenAsync.ts
+index b9f3650b4..e2fa76adf 100644
+--- a/gra/src/map/mapGenAsync.ts
++++ b/gra/src/map/mapGenAsync.ts
+@@ -23,11 +23,22 @@ export async function generujSwiatAsync(
+   genOpts?: WorldGenOptions,
+   onProgress?: MapGenProgressCallback,
+ ): Promise<GameMapWithStarts> {
++  // WVM-PROBE-INSTRUMENTATION (tylko kopia pomiarowa, NIE do commita w gra/src)
++  const wvmDump = (path: string, res: GameMapWithStarts) => {
++    const { mapGenTimings: _t, hexes, ...rest } = res as unknown as Record<string, unknown> & { hexes: Record<string, unknown> };
++    void _t;
++    const sortedHexes: Record<string, unknown> = {};
++    for (const k of Object.keys(hexes).sort()) sortedHexes[k] = hexes[k];
++    (window as unknown as Record<string, unknown>).__wvmDump = JSON.stringify({ path, hexes: sortedHexes, rest });
++    return res;
++  };
+   try {
+-    return await generujSwiatInWorker(seed, rozmiar, typ, genOpts, onProgress);
++    const r = await generujSwiatInWorker(seed, rozmiar, typ, genOpts, onProgress);
++    return wvmDump('worker', r);
+   } catch (workerErr) {
+     console.warn('[mapGenAsync] Worker niedostępny — fallback main thread:', workerErr);
+-    return generujSwiatOnMainWithYields(seed, rozmiar, typ, genOpts, onProgress);
++    const r = await generujSwiatOnMainWithYields(seed, rozmiar, typ, genOpts, onProgress);
++    return wvmDump('main', r);
+   }
+ }
+ 

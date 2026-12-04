@@ -1,0 +1,45 @@
+diff --git a/gra/src/map/clusters.ts b/gra/src/map/clusters.ts
+index ca3ceb880..ad07256ed 100644
+--- a/gra/src/map/clusters.ts
++++ b/gra/src/map/clusters.ts
+@@ -1020,7 +1020,7 @@ function pickCenterInMassSpread(
+     const aSeaScore = Math.min(a.sea, minSeaDist + 4);
+     const bSeaScore = Math.min(b.sea, minSeaDist + 4);
+     if (bSeaScore !== aSeaScore) return bSeaScore - aSeaScore;
+-    return ((tieKey.get(a) ?? 0) - (tieKey.get(b) ?? 0)) || a.h.q - b.h.q;
++    return (rand ? rand() * 2 - 1 : 0) || a.h.q - b.h.q; // REV-DIAG
+   });
+   const top = candidates[0]!;
+   if (rand && candidates.length > 1) {
+@@ -2362,7 +2362,8 @@ function pickCapitalHexInRegion(
+     // R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 (r3): dawne `jitter = rand() * 0.01` (ten sam dla obu stron, wiec
+     // nie zmienial kolejnosci) tylko zuzywal rand() PER WYWOLANIE KOMPARATORA — a liczba wywolan zalezy od
+     // implementacji/tieru JIT sortowania, wiec przesuwala strumien rand i dawala rozne klastry dla tego samego ziarna.
+-    return da - db || a.q - b.q || a.r - b.r;
++    const jitter = rand() * 0.01; // REV-DIAG
++    return (da + jitter) - (db + jitter) || a.q - b.q || a.r - b.r;
+   });
+   return seaPool[0]!;
+ }
+diff --git a/gra/src/map/gen-helpers.ts b/gra/src/map/gen-helpers.ts
+index d0fec6118..ceaa76097 100644
+--- a/gra/src/map/gen-helpers.ts
++++ b/gra/src/map/gen-helpers.ts
+@@ -10082,7 +10082,7 @@ function tryPlaceMainRiverFromCoast(
+       if (d >= 1 && d <= 2) mouths.push({ q, r, d });
+     }
+   }
+-  sortByKeyWithRandomTiebreak(mouths, (m) => m.d, ctx.rand);
++  mouths.sort((a, b) => a.d - b.d || ctx.rand() * 2 - 1); // REV-DIAG
+
+   const seen = new Set<string>();
+   const mouthLimit = ctx.pangeaSingleMass
+@@ -11557,7 +11557,7 @@ function bootstrapMainRiversFromCoast(
+     land.push([q, r]);
+   }
+   const mouths = collectCoastMouthCandidates(land, gridCtx.hexes, seaDist, 2);
+-  sortByKeyWithRandomTiebreak(mouths, (m) => m.d, gridCtx.rand);
++  mouths.sort((a, b) => a.d - b.d || gridCtx.rand() * 2 - 1); // REV-DIAG
+
+   const minSep = pangeaBootstrapMouthMinSep(gridCtx.width, gridCtx.height);
+   const unlimited = !Number.isFinite(maxRivers);
