@@ -52,3 +52,66 @@ Evaluator (Sonnet): sprawdzić allowlistę i diff `gra/src/game/ai.ts` (45 linii
 
 ## DEPLOY/PUSH
 NIE WYKONANO (operator nie integruje, nie pushuje na main).
+
+---
+
+# RUNDA 2/5 — pomiar skutku na żywo (zero zmian w gra/src)
+
+STATUS: PASS-WITH-NOTES (pomiar wykonany; kryterium (a)–(d) częściowo: scenariusz FAKTY i kontrola bez generała zmierzone na żywo; zwykłe partie 60 tur NIE zmierzone do końca — harness zatrzymał tury blokadą handlu/prognozy; live-test kampanii generała czerwony na obu buildach już na kroku gotowości)
+DOMAIN: GAME (pomiar)
+TEMAT: R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-FIX-Q1
+GOAL: zmierzyć skutek kandydata 12bf1e4e3 (przejęcie pustego miasta w zbiórce generała) względem bazy dc4149b70: w której turze AI zajmuje stolicę z generałem i bez; czy gracz przegrywa wcześniej; co dzieje się w zwykłych partiach.
+BAZA (porównawcza): dc4149b7037d5f6e1d639f82aeb4b228c5def46c (origin/main, FALA 958). KANDYDAT: 12bf1e4e3acb4c4c382cfbff0b0303b07d4a4073.
+ZMIANY/COMMIT: brak zmian w gra/src, gra/data, gra/tools. Dodane tylko: `runs/…/data-r2/` (surowe wyniki gzip + kopie harnessu i patcha hakowego jako .txt). Nie dotykałem gra/tools/ai-*.cjs (harness użyty z poza repo, z /tmp-scratchpad).
+
+## Metoda
+- Bundle żywej gry: `gra/tools/test-hook-setcitylimit-live-bundle.cjs` (esbuild, poza repo) z każdego commita; haki ODCZYTOWE (`__dbgUnits`, `__dbgCmdLog`) nałożone patchem na KOPII bundla (wzorzec z salvage gałęzi `claude/sprawdzenie-funkcjonalnosci-ek4ra0`, `ai-war-noattack-patch-bundle.cjs`).
+- Harness: `ai-war-noattack-diag-live.cjs` (salvage r2, Chromium headless, swiftshader), poziom MAKSYMALNY wg harnessu: Trudny, koszty jednostek Wysoki, kultura/dyplomacja/barbarzyńcy trudni, rzeki Dużo, civTypesCount 14, mapa Mała, 9 rywali.
+- Mapy NIE były hashowane. Zgodnie z SEED1ND (#288) ten sam seed może dać różną mapę w Chromium → porównania między przebiegami poniżej są porównywalne tylko jakościowo, tam gdzie to zaznaczono. Brak drugiego przebiegu na komórkę (czas).
+
+## (1) Scenariusz FAKTY — ziarno 4242, wojna wymuszona w T3, 2 jednostki AI przy stolicy, bez garnizonu gracza
+
+| Tura (snapshot na początku tury) | BAZA dc4149b70 | KANDYDAT 12bf1e4e3 |
+|---|---|---|
+| T4 | wojna; 2 jednostki AI obok stolicy (dist 1 i 2) | to samo |
+| T4 AI | atak na obrońcę stolicy (zabity obrońca) | to samo |
+| T5 AI | ruch ku wodzowi (cmd move bez targetCityId) — stolica PUSTA, nie zajęta | jednostka obok pustej stolicy dostaje przejęcie → **stolica zajęta w turze 5** |
+| T6 | stolica nadal gracza; brak ataków; AI odchodzi na północ | **capOwner = AI, meCities = 0**; endTurn zawiesza się (koniec gry, jak w r3/r4) |
+| T13 (koniec zapisu) | stolica gracza, gra trwa | — (gra skończona w T6) |
+
+Wniosek mechaniczny: w zbiórce generała kandydat wykonuje to, czego baza nie robi (przejęcie od razu). W tym ziarnie gracz przegrywa w T6 zamiast trwać do co najmniej T13.
+
+## (2) Kontrola — ziarno 777, scenariusz FAKTY, BEZ generała (camp=null)
+
+- BAZA: T5 stolica zajęta (capOwner=1 w snapshotcie T6, meCities=0), koniec gry w T6.
+- KANDYDAT: identyczny przebieg (T5 zajęcie, T6 koniec).
+- Wniosek: poza kampanią generała zmiana NIE działa — zgodnie z projektem. Dane: `data-r2/out-base-scen777.json.gz`, `out-cand-scen777.json.gz`.
+
+## (3) Zwykłe partie — 60 tur, BEZ wymuszonej wojny (ziarna 4242 i 1337)
+
+- Wszystkie 4 przebiegi (base/cand × 4242/1337) przerwane przez harness, nie przez grę: `endTurn` blokowany komunikatem gry („oferta handlowa AI czeka na decyzję gracza” w 4242 po T12 obu buildów, w 1337 kandydat po T15; „prognoza skarbca/spichlerza < 0 (NNS)” w 1337 bazie po T19). Harness nie odpowiada na oferty handlowe ani na ostrzeżenie prognozy.
+- Do ostatniej zmierzonej tury: 0 wojen AI↔gracz w każdym z 4 przebiegów (status „neutralni”), stolica gracza przy 1 mieście, **0 miast gracza utraconych**. Tura pierwszej utraty: NIE ZAOBSERWOWANO.
+- Ponieważ w żadnym z przebiegów nie było wojny AI↔gracz, ścieżka zmiany (kampania generała w stanie wojny) nie była aktywna. Różnica zatrzymania 1337 (T19 baza vs T15 kandydat) to niedeterminizm/harness (brak hasha mapy), NIE skutek zmiany — zapisane jako NIEPORÓWNYWALNE.
+- NIE ZMIERZONO: częstość takiej sytuacji w 60-turowej grze naturalnej (wymagałoby obsługi ofert handlowych w harnessie).
+
+## (4) ai-general-war-campaign-live-test
+- Baza dc4149b70: EXIT 1 — `page.waitForFunction: Timeout 20000ms` na `window.__generalRuntime?.ready` (krok 1, przed jakimkolwiek checkiem PASS/FAIL).
+- Kandydat 12bf1e4e3: EXIT 1 — ten sam błąd na tym samym kroku.
+- Wniosek: test kończy się na gotowości sondy (sonda `__generalRuntime` nie pojawia się w bundlu vite tego testu) na OBU buildach. Dispatchowe „60/9” NIE odtworzone; nie porównuję liczb. Różnica przed/po: brak (obie czerwone identycznie). Zapisy: `live-base.log`, `live-cand.log` w scratchpadzie (nie w repo).
+
+## WNIOSEK (słowami gry)
+- Zmiana Q57=C działa tak, jak zamówiono: gdy komputer prowadzi wojnę z generałem i jego oddział w zbiórce stoi przy pustej stolicy gracza, zajmuje ją od razu (w tej samej turze), zamiast odejść na zbiórkę. W reprodukowanym scenariuszu gracz traci jedyne miasto w turze 5 (koniec w turze 6), a baza ma je jeszcze w turze 13.
+- Bez generała (ziarno 777) nic się nie zmienia: koniec w turze 6 w obu buildach.
+- W zwykłej grze bez wojny nic się nie zmienia (ścieżka nieaktywna); częstość takich wojen i ich skutek w pełnej 60-turowej partii NIE ZMIERZONO.
+- Zamierzony skutek (komputer groźniejszy wobec bezbronnych miast), nie błąd. Decyzja o pytaniu ABC — po stronie orkiestratora.
+
+## UWAGI-DLA-ORKIESTRATORA
+- Harness musi obsługiwać oferty handlowe AI i ostrzeżenie prognozy (NNS), inaczej 60-turowe partie się nie kończą. Naprawa harnessu to osobny temat (narzędzia testowe), nie zmiana gry.
+- Live-test `ai-general-war-campaign-live-test.cjs` jest czerwony na bazie i kandydacie już na kroku gotowości sondy — dług testowy do osobnego tematu.
+- Mapy nie są hashowane w harnessie; dla porównań partii należy dodać hash mapy (SEED1ND).
+
+TESTY: `tsc`/bramki nie uruchamiane w r2 (zero zmian kodu gry). Pomiar: patrz data-r2/.
+BLOKADY: brak blokad kodu; harness: blokady endTurn (oferta handlowa, prognoza NNS) jak wyżej.
+RUNDY: 2/5
+NASTĘPNY KROK: Evaluator/FC: ocena pomiaru scenariusza FAKTY (dane gzip) i decyzja orkiestratora o pytaniu ABC (Q57 wykonane jako C; efekt w tabeli wyżej).
+DEPLOY/PUSH: NIE WYKONANO
