@@ -11088,32 +11088,50 @@ function fillDryLowlandPatches(
   return placed;
 }
 
-/** Ile nieudanych prób tryForceRiverThroughDryPatch znosi jedna łata, zanim przestaje być ponawiana. */
+/** Ile nieudanych prób tryForceRiverThroughDryPatch znosi jedna łata w TYM SAMYM stanie sieci rzek. */
 const MAX_DRY_PATCH_FORCE_FAILS = 2;
 
-/** Nieudane próby wymuszenia rzeki per masa lądu: klucz łaty → liczba porażek i stan sieci rzek. */
-const dryPatchForceFailsByMass = new WeakMap<
-  Set<string>,
-  Map<string, { fails: number; riverCount: number }>
->();
+/** Pamięć porażek łaty: liczba porażek oraz sygnatura sieci rzek, przy której je zanotowano. */
+type DryPatchFailMemo = { fails: number; sig: string };
+
+/** Nieudane próby wymuszenia rzeki per masa lądu: klucz (rodzaj + łata) → porażki. */
+const dryPatchForceFailsByMass = new WeakMap<Set<string>, Map<string, DryPatchFailMemo>>();
+
+/** Pamięć porażek włączona (wyłączana wyłącznie przez narzędzie testów czasu, patrz niżej). */
+let dryPatchFailMemoOn = true;
+
+/** Tylko do narzędzi testowych: wyłącza pamięć porażek (kontrola czerwona testu czasu). */
+export function setDryPatchFailMemoForTests(enabled: boolean): void {
+  dryPatchFailMemoOn = enabled;
+}
 
 /** Klucz łaty suchego lądu (posortowane klucze heksów) — stabilny między wywołaniami. */
 function dryPatchForceKey(patch: Array<[number, number]>): string {
   return patch.map(([q, r]) => hexKey(q, r)).sort().join('|');
 }
 
-/** Liczba heksów z rzeką w masie lądu — sygnatura stanu sieci rzek. */
-function riverHexCountInMass(massSet: Set<string>, hexes: Record<string, Hex>): number {
+/**
+ * Sygnatura sieci rzek w masie lądu (liczba heksów z rzeką + FNV-1a po kluczach w kolejności
+ * iteracji zbioru, deterministycznej). Zmiana sieci zmienia sygnaturę.
+ */
+function riverStateSignature(massSet: Set<string>, hexes: Record<string, Hex>): string {
+  let h = 0x811c9dc5;
   let n = 0;
-  for (const k of massSet) if (hexes[k]?.rzeka?.obecna) n++;
-  return n;
+  for (const k of massSet) {
+    if (!hexes[k]?.rzeka?.obecna) continue;
+    n++;
+    for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619);
+  }
+  return `${n}:${(h >>> 0).toString(16)}`;
 }
 
 /**
- * Próba wymuszenia na łacie suchego lądu z pamięcią porażek: nierozwiązywalna łata (ponawiana
- * w pętlach fill/enforce przy każdej rundzie; każda próba = wiele kandydatów × pełny przegląd
- * sieci rzek) nie jest ponawiana, dopóki sieć rzek się nie zmieni, a po
- * {@link MAX_DRY_PATCH_FORCE_FAILS} porażkach wcale. Decyzja deterministyczna (stan + liczniki).
+ * Próba wymuszenia na łacie suchego lądu z pamięcią porażek. Budżet prób łaty odnawia się przy
+ * każdej zmianie sieci rzek: w TYM SAMYM stanie łata dostaje najwyżej
+ * {@link MAX_DRY_PATCH_FORCE_FAILS} prób (kolejne próby losują tie-break, więc nie są identyczne),
+ * a po zmianie stanu znów pełny budżet. Dzięki temu nierozwiązywalna łata nie generuje
+ * nieograniczonych pełnych przeglądów sieci, a łata rozwiązywalna po zmianie sieci jest ponawiana.
+ * Decyzja deterministyczna (stan sieci + liczniki).
  */
 function tryDryPatchWithFailMemo(
   hexes: Record<string, Hex>,
@@ -11122,21 +11140,24 @@ function tryDryPatchWithFailMemo(
   kind: 'force' | 'subdivide',
   attempt: () => boolean,
 ): boolean {
+  if (!dryPatchFailMemoOn) return attempt();
   let memo = dryPatchForceFailsByMass.get(massSet);
   if (!memo) {
     memo = new Map();
     dryPatchForceFailsByMass.set(massSet, memo);
   }
   const pk = `${kind}#${dryPatchForceKey(patch)}`;
+  const sig = riverStateSignature(massSet, hexes);
   const prev = memo.get(pk);
-  const riverBefore = riverHexCountInMass(massSet, hexes);
-  if (prev && (prev.fails >= MAX_DRY_PATCH_FORCE_FAILS || prev.riverCount === riverBefore)) {
-    return false;
-  }
+  const fails = prev && prev.sig === sig ? prev.fails : 0;
+  if (fails >= MAX_DRY_PATCH_FORCE_FAILS) return false;
   if (attempt()) return true;
-  memo.set(pk, { fails: (prev?.fails ?? 0) + 1, riverCount: riverBefore });
+  memo.set(pk, { fails: fails + 1, sig });
   return false;
 }
+
+/** Eksport do testów jednostkowych pamięci porażek (bez zmiany zachowania generatora). */
+export const dryPatchFailMemoForTests = { tryDryPatchWithFailMemo, MAX_DRY_PATCH_FORCE_FAILS };
 
 /** Domyka suche płaty lądu do limitu {@link MAX_DRY_LOWLAND_PATCH_HEXES}. */
 function enforceMaxDryLowlandPatches(
