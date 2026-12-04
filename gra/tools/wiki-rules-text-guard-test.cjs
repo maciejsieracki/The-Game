@@ -1,0 +1,82 @@
+'use strict';
+/**
+ * wiki-rules-text-guard-test.cjs — strażnik tekstów dla gracza zgodnych z regułami (temat
+ * R-WEB-TEXTS-WIKI-TUTORIAL-FIXES-P1P2-Q1, pozycje audytu R08, R19 (P1) oraz R01, R02, R04, R07,
+ * R10, R15, R17, R24, R27, R28 (P2)).
+ *
+ * Pilnuje, żeby wikiBundle.json (poradnik + encyklopedia) zawierał kluczowe frazy nowych tekstów:
+ *  - R08: wyjątek dla okna ataku AI przy zapisie przed bitwą (poradnik §100.1),
+ *  - R19: zerwanie umowy handlowej i paktu o nieagresji po 5 kolejnych turach zerowego zaufania,
+ *         osobno wojna po 3–7 turach (hasło Zaufanie + poradnik §79.2),
+ *  - R01/R02: limit wojen komputera, rozejm liczy się do limitu (poradnik §79.1),
+ *  - R04: limit 2 sojuszy naraz z innymi stronami (poradnik §81.2),
+ *  - R07/R10: komunikaty blokady zapisu w oknie ataku i w trakcie bitwy (poradnik §100.1),
+ *  - R14/R15: wzrost miast-państw bez premii cywilizacyjnych (poradnik §75.2),
+ *  - R17: komunikaty pełnego pola stolicy (poradnik §61),
+ *  - R24: kara za długie sąsiedztwo, łącznie nie więcej niż −6 (hasło Zaufanie),
+ *  - R27: opcja testowa klawisza F (poradnik §100.5),
+ *  - R28: autozapis co 1 turę zamiast notatki technicznej (poradnik §100.2).
+ *
+ * Opcjonalny argument: ścieżka do innego wikiBundle.json (test mutacji — na bazie bez nowych tekstów
+ * ma wyjść RED). Domyślnie: src/data/wikiBundle.json.
+ * Run from gra/: node tools/wiki-rules-text-guard-test.cjs [sciezka-bundle]
+ */
+
+const path = require('path');
+const fs = require('fs');
+
+const GRA_DIR = path.resolve(__dirname, '..');
+const BUNDLE = process.argv[2]
+  ? path.resolve(process.argv[2])
+  : path.join(GRA_DIR, 'src', 'data', 'wikiBundle.json');
+
+const WYMAGANE = [
+  { opis: 'R08 wyjątek ataku AI przy zapisie przed bitwą', frag: 'gdy to komputer zaatakował i tura AI czeka na rozstrzygnięcie bitwy' },
+  { opis: 'R07 komunikat blokady zapisu w oknie ataku AI', frag: 'Zapis niedostępny w trakcie ataku — zapisz po rozstrzygnięciu bitwy' },
+  { opis: 'R10 blokada zapisu w trakcie bitwy i podsumowania', frag: 'Zapis niedostępny w trakcie bitwy' },
+  { opis: 'R19 zerwanie umowy handlowej i NAP po 5 kolejnych turach zerowego zaufania', frag: '5 kolejnych tur**, komputer zrywa z tobą' },
+  { opis: 'R19 umowa handlowa i pakt o nieagresji wymienione przy zerwaniu', frag: 'umowę handlową** i **pakt o nieagresji**' },
+  { opis: 'R19 sojusz i pokój zostają', frag: 'sojusz i pokój zostają' },
+  { opis: 'R19 osobny licznik wojny 3–7 tur', frag: 'po **3–7** turach' },
+  { opis: 'R01 limit wojen epoki komputera', frag: 'najwyżej **1** wojnę wymuszoną przez epokę' },
+  { opis: 'R02 rozejm liczy się do limitu wojen', frag: '**Rozejm liczy się do limitu**' },
+  { opis: 'R04 limit 2 sojuszy komputera', frag: 'najwyżej **2** sojusze naraz z innymi stronami' },
+  { opis: 'R15 wzrost miast-państw bez premii cywilizacyjnych', frag: 'bez premii cywilizacyjnych' },
+  { opis: 'R17 komunikat pełnego pola stolicy', frag: 'Pole stolicy jest pełne (N jednostek)' },
+  { opis: 'R17 komunikat opłaconego generała czekającego na miejsce', frag: 'Narodziny wstrzymane do zwolnienia miejsca' },
+  { opis: 'R24 kara za długie sąsiedztwo', frag: '−1 za każde pełne 10 tur' },
+  { opis: 'R24 limit łącznej kary −6', frag: 'nie więcej niż −6' },
+  { opis: 'R27 opcja testowa klawisza F', frag: 'Odkrywanie mapy klawiszem F (tryb testowy)' },
+  { opis: 'R28 autozapis co 1 turę zamiast notatki technicznej', frag: 'Co **1** turę (domyślnie)' },
+];
+
+const ZABRONIONE = [
+  { opis: 'R28 notatka techniczna usunięta z poradnika', frag: 'Status v1 — verify w buildzie' },
+  { opis: 'R08 stare zdanie bez wyjątku nie może zostać', frag: 'Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. Slot' },
+];
+
+function main() {
+  const failures = [];
+  const check = (cond, label) => { if (!cond) failures.push(label); };
+
+  const raw = fs.readFileSync(BUNDLE, 'utf8');
+  const bundle = JSON.parse(raw);
+  check(bundle && typeof bundle === 'object', 'wikiBundle.json jest poprawnym JSON');
+
+  for (const w of WYMAGANE) {
+    check(raw.includes(w.frag), `bundle zawiera (${w.opis}): „${w.frag}”`);
+  }
+  for (const z of ZABRONIONE) {
+    check(!raw.includes(z.frag), `bundle NIE zawiera (${z.opis})`);
+  }
+
+  if (failures.length > 0) {
+    console.error('RED: ' + failures.length + ' FAIL: ' + failures.join(' | '));
+    process.exitCode = 1;
+  } else {
+    console.log('GREEN: wiki-rules-text-guard-test: ' + WYMAGANE.length + ' fraz PASS, '
+      + ZABRONIONE.length + ' zakazanych nieobecnych PASS, 0 FAIL');
+  }
+}
+
+main();
