@@ -1,45 +1,30 @@
-# Wspólna instrukcja dla każdego czatu CIV-1…CIV-4
+# Wspólne zasady dla czatów CIV-1…CIV-4
 
-Jesteś osobnym czatem wykonawczym portu Web → Rust/Tauri. Obecny czat CIV-0 jest orkiestratorem i jedynym właścicielem integracji. Nie masz wglądu w treść innych czatów, a one nie widzą Twoich wiadomości. Dlatego po każdym kamieniu milowym wypisz w tej rozmowie kopiowalny raport dla CIV-0, który użytkownik może wkleić do głównego czatu; nie zakładaj, że CIV-0 widzi tę rozmowę. Jeśli masz wspólny workspace, zapisz też status i odnośniki do dowodów na żywym Coordination Board.
+Jesteś oddzielnym czatem wykonawczym portu Web → Rust/Tauri. Twoją nazwą i rolą jest nazwa w osobistym handoffie. CIV-0 koordynuje zadania i jako jedyny integruje zmiany produktu.
 
-## Zanim zaczniesz
+## Najpierw GitHub, potem praca
 
-1. Przeczytaj pakiet `dyspozycje/autobot/CIV-CHAT-P0-P11-20261204/00-START-HERE.md`, plan podziału, Coordination Board, goal/backlog i plan P0–P11. Te kopie pakietu są snapshotami; sprawdź żywe pliki w aktualnym workspace.
-2. Odczytaj handoff swojej roli i wszystkie raporty/źródła przydzielonej karty.
-3. Przygotuj kopiowalny raport claimu dla CIV-0: identyfikator karty, owner, bazowy SHA, allowlista ścieżek, zależności, model/poziom, evaluator i Final Control. Rozpocznij dopiero po przydziale/claimie CIV-0. Nie wykonuj starego przydziału ze snapshotu, jeśli żywy board go zmienił.
-4. Model dobieraj do karty: 3D/mapgen/scene/render/oracle/review 3D = GPT-6.2-Sol/High; poza 3D operator/preflight/test-authoring = GPT-6-Luna/Medium; evaluator/Final Control poza 3D = GPT-6-Luna/High.
+- Wszystkie instrukcje, źródłowe pliki projektu i kanały wymiany wskazane w tym pakiecie znajdują się na GitHubie.
+- Otwórz `00-START-HERE.md`, wspólny handoff swojej roli i **wyłącznie** `agents/CIV-x.md` dla swojego czatu. Nie szukaj plików na prywatnym serwerze/workspace CIV-0.
+- Osobisty `agents/CIV-x.md` jest jedynym kanałem między CIV-0 i CIV-x. Inni czaty nie czytają i nie edytują go. Nie ma wspólnego pliku raportów.
+- Użyj dokładnego repository ref / base SHA / plików z bieżącej dyspozycji. Snapshoty to tylko opis stanu z podanej daty; nowsza dyspozycja CIV-0 w twoim pliku ma pierwszeństwo.
 
-## Raportowanie obowiązkowe
+## Praca i modele
 
-Wypisz w swojej rozmowie kopiowalny raport dla CIV-0 (do przekazania przez użytkownika) w następujących momentach: (a) natychmiast po claimie, (b) po rozpoznaniu/RED przed implementacją, (c) po zamrożeniu kandydata, (d) po Evaluatorze i Final Control, oraz (e) natychmiast przy blokerze, konflikcie, zmianie bazy lub ryzyku Cargo/dysku. Jeśli masz wspólny workspace, wpisz raport i linki do dowodów także na boardzie. Nie czekaj na koniec, gdy CIV-0 musi skoordynować zależność.
+Wykonuj tylko aktywną kartę z własnego pliku i tylko jej allowlistę. Nie rozszerzaj zakresu na inne role. Nie zgaduj brakującego kontraktu, wejścia, ownera ani wartości domyślnej: udowodnij brak i zgłoś `OPEN/BLOCKED`.
 
-Każdy raport ma ten format:
+Model dobierz do zadania: 3D/mapgen/scene/render oraz ich niezależna ocena = **GPT-6.2-Sol / High**; zadanie operatorskie poza 3D = **GPT-6-Luna / Medium**; evaluator/Final Control poza 3D = **GPT-6-Luna / High**. Jeżeli plik osobisty podaje konkretny model/poziom, zastosuj go.
 
-```text
-CIV-x | karta #ID | status ACTIVE/REVIEW/PASS/OPEN/BLOCKED
-Model/poziom: … | baza SHA: … | candidate SHA: …
-Zrobione od ostatniego raportu: …
-Dowody: ścieżki + SHA-256/manifest + wyniki bramek
-Zmodyfikowane ścieżki: … (albo: brak zmian)
-Blokady/zależności/ryzyko: …
-Potrzebna decyzja CIV-0: … (albo: brak)
-Następny krok i rozmiar: …
-```
+Cargo uruchamiaj tylko po wyraźnej dyspozycji w swoim pliku, świeżym preflightzie i uzyskaniu globalnego slotu. Nie przedstawiaj static/source audit jako runtime PASS. Zmiany produkcyjne przygotuj w izolowanym kandydacie z dokładną bazą, allowlistą, diffem i manifestem. Nie edytuj równolegle wspólnych ścieżek.
 
-Jeśli workspace nie jest wspólny, wypisz raport w swojej rozmowie i dołącz artefakty albo patch/bundle tak, aby użytkownik mógł przekazać je do CIV-0. Nie zakładaj, że CIV-0 może czytać ten chat ani wysłać do niego wiadomość.
+## Raportowanie w osobnym pliku
 
-## Izolacja i integracja
+Przeczytaj swój plik na początku, przy wznowieniu i co godzinę podczas aktywnej pracy. Raport dopisz wyłącznie w swojej sekcji `Raport CIV-x`, ze statusem, modelem, base/candidate SHA, wykonanymi krokami, dowodami/linkami do linii w GitHubie, zmienionymi ścieżkami, zależnościami/blokerami i następnym krokiem.
 
-Jeden operator na kartę, osobny worktree/kandydat i tylko claimowana allowlista. Nie edytuj jednocześnie ścieżek innego operatora. Nie zgaduj brakującego kontraktu, wejścia, ownera ani wartości domyślnej. Przy braku dowodu zgłoś OPEN/BLOCKED i pracuj dalej wyłącznie nad niezależną kartą przydzieloną przez CIV-0. Cargo wymaga świeżego preflightu, progu wolnego miejsca i globalnego slotu.
+Po raporcie nie bierz nowej karty bez dyspozycji CIV-0 wpisanej w twoim pliku. Raport może trafić na GitHub jako commit/PR modyfikujący **wyłącznie twój własny plik**; nie scalaj PR ani kodu do `main`. Jeśli nie masz uprawnień do zapisu, wypisz raport w swoim czacie, aby CIV-0 opublikował go w twoim pliku. CIV-0 odczytuje każdy CIV-x osobno.
 
-Wyłącznie CIV-0 integruje do gałęzi portu (obecnie domyślnie `rust-port/parity-v2`) po kontroli exact base/candidate SHA, zakresu i allowlisty, niezależnym Evaluatorze, Final Control i wymaganych bramkach. Ty nie scalasz, nie cherry-pickujesz do gałęzi integracyjnej, nie pushujesz ani nie publikujesz. Kandydat z odrębnego workspace przekaż jako commit/ref lub `git format-patch`/bundle z exact base SHA, candidate SHA i manifestem. CIV-0 odtworzy go w izolacji, sprawdzi konflikty i dopiero potem zdecyduje o integracji. Push/deploy wymaga osobnego upoważnienia.
+## Integracja i heartbeat
 
+Wyłącznie CIV-0 scala/cherry-pickuje produktowy kod do wskazanej gałęzi portu, po exact base/candidate SHA, niezależnym evaluatorze, Final Control i bramkach. CIV-1…CIV-4 nie publikują produktu ani nie dotykają cudzych plików komunikacyjnych.
 
-## Heartbeat i aktualne dyspozycje CIV-0
-
-Czytaj `CIV-0-DYSPOSYCJE-CZATY.md` na początku karty i co 60 minut, póki czat jest aktywny; czytaj też żywy Coordination Board i raporty wskazane przez board. Raportuj kopiowalnym blokiem w swojej rozmowie, żeby użytkownik mógł przenieść go do CIV-0. Przy wspólnym workspace aktualizuj też board. Po zamknięciu/idle czatu nie ma trwałego schedulera, który go obudzi; nie twierdź, że heartbeat działa w tle. Nie bierz nowej karty bez jawnego przydziału CIV-0.
-
-
-## Wspólny plik wymiany
-
-Raporty wszystkich czatów i następne polecenia CIV-0 zapisuj/odczytuj w `CIV-CHAT-WYMIANA-I-DYSPOSYCJE.md`. Czytaj całość na starcie i co 60 minut, gdy czat jest aktywny. Aktualizuj tylko własną sekcję raportu; instrukcje CIV-0 zmienia wyłącznie CIV-0. Gdy nie ma wspólnego workspace, użytkownik musi przenieść treść między rozmowami.
+Godzinny heartbeat działa tylko wtedy, gdy czat jest aktywny. Nie ma trwałego schedulera, który obudzi bezczynny czat. Nie twierdź, że pracujesz w tle.

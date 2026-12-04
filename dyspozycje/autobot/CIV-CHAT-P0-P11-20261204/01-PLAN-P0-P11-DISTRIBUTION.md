@@ -1,6 +1,6 @@
 # Plan podziału portu Rust/Tauri między cztery czaty — P0–P11
 
-Data: 2026-12-04. Właściciel nadrzędny: CIV-0 (obecny czat). Cztery nowe, oddzielne czaty: CIV-1…CIV-4. Podstawa faz: `PLAN-PORT-RUST-TAURI-AKTUALIZACJA-20261204.md`. Wykonawczy rejestr 32 napraw i bramek: `GOAL-NOC-RUST-20261202.md`.
+Data: 2026-12-04. Właściciel nadrzędny: CIV-0 (obecny czat). Cztery nowe, oddzielne czaty: CIV-1…CIV-4. Podstawa faz: `04-PLAN-PORT-P0-P11-STATUS.md`. Wykonawczy rejestr 32 napraw i bramek: `03-GOAL-NOC-RUST-SNAPSHOT.md`.
 
 ## Zasada podziału
 
@@ -46,16 +46,18 @@ Każda karta ma jednego operatora i osobną ocenę. Evaluator to jeden z trzech 
 | #30–31 placement + normal map/session/save/render | CIV-2 exact placement/data rule; CIV-3 normal session/renderer caller | CIV-1 source placement oracle; CIV-4 full scene/save evidence | DEP-29 i DEP-30 |
 | #32 REPIN trade/corruption | CIV-1 aktualny pin/oracle/fixture; CIV-2 wyłącznie potwierdzony helper gap; CIV-3 ordinary-turn consumer zależny od #304 | CIV-4 brak regresji / FC | Audyt PASS-WITH-NOTES; helper mismatch 30/31 i consumer pozostają OPEN→#304 |
 
-## Pierwsze przydziały po otwarciu czatów
+## Aktualne pierwsze przydziały — każdy ma własny plik GitHub
 
-| Czat | Pierwsza karta | Model/zakres | Następny krok |
-|---|---|---|---|
-| CIV-1 | Niezależny Evaluator zamrożonego M18 #25 targeted relief A* candidate `fc8ccf5cc946809ce7720f3223cf1732e2bed769`, tylko jeśli board nadal wskazuje tę bazę/candidate | Sol/High, 3D, bez edycji | Report + SHA do CIV-0; potem może brać kolejny current WEB oracle slice P6 |
-| CIV-2 | Odczytać status ownera i D1–D6 kontraktu #310; zweryfikować tylko current-tree pola/callsites, bez wymyślania wartości ani duplikowania istniejącego reportu | Luna/Medium, source→domain contract | Jeśli nadal BLOCKED-owner, zapisać tylko nowe dowody/dependency, potem wybrać gotową małą city/economy rule kartę |
-| CIV-3 | Read-only mapa #304 `AdvanceTurn` producer→context→consumer/writeback, oddzielona od CIV-2 contract/domain slice | Luna/Medium, zwykły caller path | Zgłosić exact callsites i brakujące wejścia; bez produkcyjnego fallback/defaultu |
-| CIV-4 | Read-only exact-tree preflight plan dla W9/#422 (SHA, lock, expected disk floor, receipt list), bez Cargo; po CIV-1 PASS zrobić Final Control dla frozen M18 #25 | Luna/Medium na preflight; Sol/High dla M18 FC | Nie rezerwować Cargo bez świeżego pomiaru/slotu; verdict raportować do CIV-0 |
+Baza kodu dla tych kart: `rust-port/parity-v2` SHA `c8fd76cf77c2ce19911d2d3c6e634190f4c03d70`. Szczegóły, bieżąca dyspozycja, raporty i kolejne kroki są w osobistym pliku agenta. Komunikaty nie są dzielone między agentów.
 
-Te pierwsze karty nie zamykają faz ani celu. Są dobrane tak, by trzy niezależne rozpoznania ruszyły równolegle, a review M18 zachowało łańcuch Evaluator→Final Control. Przed startem każda karta wymaga sprawdzenia aktualnej tablicy, bo odczyt może już pokazywać inny candidate lub odpowiedź ownera.
+| Czat | Nazwa / karta | Model | Zakres pierwszego zadania | Osobisty kanał |
+|---|---|---|---|---|
+| CIV-1 | WEB/oracle · #15 P6.19/#182 | GPT-6-Luna/Medium | Odtworzyć w WEB zwykłą ścieżkę przejęcia ostatniego miasta → defeat callback; wskazać warunki i dokładny call graph. Tylko read-only. | `agents/CIV-1.md` |
+| CIV-2 | Rust core · #15 P6.19/#182 | GPT-6-Luna/Medium | Rozdzielić predykat Victory, zwykłą fazę AdvanceTurn i brak/obecność barbarian producer/owner; ustalić brakujący kontrakt. Tylko read-only. | `agents/CIV-2.md` |
+| CIV-3 | Tauri i scena 3D · #19 RIVER-SCENE | **GPT-6.2-Sol/High** | Prześledzić normalny LoadGame → session/bridge → RenderClient → GetRenderFrame → native renderer; oddzielić runtime od testu/spike. Tylko read-only. | `agents/CIV-3.md` |
+| CIV-4 | Walidacja · #15 P6.19/#182 | GPT-6-Luna/Medium | Zmapować dokładne pokrycie testów Rust i minimalny brakujący gate dla zwykłej ścieżki utraty ostatniego miasta. Bez Cargo. | `agents/CIV-4.md` |
+
+Te rozpoznania są od siebie odseparowane według warstwy (WEB, Rust core, scene runtime, test evidence). Żaden czat nie dostaje uprawnień do pracy w pliku innego CIV. Po każdym raporcie CIV-0 analizuje go i aktualizuje tylko indywidualny plik danego czatu. Dalsza implementacja wymaga dokładnego przydziału allowlisty i kandydata w tym samym pliku.
 
 ## Równoważenie obciążenia
 
@@ -67,8 +69,8 @@ Te pierwsze karty nie zamykają faz ani celu. Są dobrane tak, by trzy niezależ
 - Status PASS wymaga kompletu 11/11 dla dokładnie określonej karty. Static PASS, raport bez Cargo albo PASS-WITH-NOTES nie oznacza zintegrowanego systemu ani pełnego P0–P11.
 
 
-## Raportowanie i integracja — ustalenie CIV-0
+## Raportowanie i integracja — kanały indywidualne
 
-Każdy czat CIV-1…CIV-4 wypisuje w swojej rozmowie kopiowalny raport dla CIV-0, który użytkownik przekazuje do głównego czatu; żaden czat nie ma wglądu w pozostałe rozmowy. Raporty: po claimie, po RED/rozpoznaniu przed implementacją, przy zamrożeniu kandydata, po Evaluatorze/Final Control oraz natychmiast po blokadzie, konflikcie, zmianie SHA lub ryzyku Cargo/dysku. W raporcie muszą być: karta/status, model, base i candidate SHA, wykonany zakres, ścieżki i sumy dowodów, zmienione pliki, blokady/zależności, decyzja potrzebna CIV-0 i następny krok. Jeśli wspólny workspace jest dostępny, wpisz też status/linki na żywy board. W odrębnym workspace wypisz raport i przygotuj artefakty/patch do skopiowania przez użytkownika do CIV-0.
+Każdy czat CIV-1…CIV-4 ma osobny plik `agents/CIV-x.md`, który jest jedynym kanałem raportów i dyspozycji między CIV-0 a tym konkretnym czatem. Nie ma wspólnego pliku wymiany. CIV-x raportuje własną sekcję; CIV-0 analizuje i zapisuje dalsze polecenie tylko w tym pliku. Godzinowy odczyt wykonuje się wyłącznie podczas aktywnego czatu — platforma nie budzi czatów w idle.
 
-Tylko CIV-0 integruje zmiany do wskazanej gałęzi portu (obecnie domyślnie `rust-port/parity-v2`). Oddzielne czaty przekazują exact ref/commit albo patch/bundle z base SHA, candidate SHA i manifestem. CIV-0 odtwarza go w izolacji i wykonuje integrację po niezależnym Evaluatorze, Final Control i wymaganych bramkach. Operatorzy nie scalają, nie pushują i nie publikują; push/deploy wymaga osobnego upoważnienia.
+CIV-x może przygotować PR zawierający zmianę wyłącznie własnego pliku komunikacji. Brak uprawnień: wypisać raport, a CIV-0 publikuje go. Żaden CIV-x nie integruje produktu ani nie scala PR do `main`. CIV-0 wyłącznie odbiera exact base/candidate SHA lub patch/bundle z manifestem, odtwarza go w izolacji, zleca niezależny Evaluator i Final Control, wykonuje integrację do wskazanej gałęzi portu i respektuje bramki. Push/deploy produktu nadal wymaga osobnego upoważnienia.

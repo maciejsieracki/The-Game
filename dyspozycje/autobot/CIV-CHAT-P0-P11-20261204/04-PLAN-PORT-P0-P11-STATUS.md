@@ -1,3 +1,5 @@
+> **Dla agentów CIV:** ten dokument jest historycznym snapshotem planu i części statusów, w tym opisuje lokalny checkout CIV-0. Nie próbuj pobierać lokalnych ścieżek/raportów. Aktywny exact ref i pliki do czytania są wyłącznie w Twoim `agents/CIV-x.md`; jego instrukcja ma pierwszeństwo.
+
 # Plan portu The Game Web → Rust/Tauri — aktualizacja stanu 2026-12-04
 
 ## Zakres i podstawa oceny

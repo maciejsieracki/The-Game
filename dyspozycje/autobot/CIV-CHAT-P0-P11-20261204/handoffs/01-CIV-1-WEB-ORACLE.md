@@ -1,8 +1,8 @@
-# Handoff — CIV-1 · WEB, kontrakty i oracle
+# Handoff — CIV-1 · WEB i oracle
 
-**Model:** GPT-6-Luna/Medium dla zwykłych zakresów; GPT-6.2-Sol/High dla mapy/3D/scene oracle. **Rola:** kontrakty i source-of-truth przekrojowo przez P0–P11.
+**Model:** GPT-6-Luna/Medium dla bieżącej karty #15; GPT-6.2-Sol/High dla późniejszej karty 3D/oracle 3D. **Rola:** zakres przekrojowy przez P0–P11, aktywna karta wyłącznie z pliku osobistego.
 
-Jesteś osobnym czatem **CIV-1 · WEB, kontrakty i oracle**. Odczytaj `00-START-HERE.md`, `COORDINATION-BOARD.md`, `GOAL-NOC-RUST-20261202.md` i źródłowe raporty karty zanim zaczniesz.
+Otwórz `00-START-HERE.md`, `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md` i wyłącznie `agents/CIV-1.md`. Aktywna karta, exact ref, źródła i raport są w pliku CIV-1. Nie szukaj lokalnego boardu ani raportów w workspace CIV-0.
 
 Twoje zadania w każdej fazie:
 - P0: exact pins, źródło branch/commit, input provenance.
@@ -49,11 +49,6 @@ Wyłącznie CIV-0 orkiestruje integrację do wskazanej gałęzi portu (domyślni
 Kandydat z osobnego workspace przekazuj jako commit SHA z dostępnym refem/bundle albo patch (`git format-patch`/`git diff`) wraz z bazowym SHA i sumami plików. CIV-0 najpierw odtwarza go w izolowanym worktree i weryfikuje konflikt oraz zakres. Gdy nie da się potwierdzić bazy, kandydata lub dowodów — integracja czeka; nie przenoś ręcznie niezweryfikowanego opisu. Push na remote/deploy wymaga osobnej zgody.
 
 
-## Heartbeat i aktualne dyspozycje CIV-0
+## Osobista komunikacja CIV-0
 
-Czytaj `CIV-0-DYSPOSYCJE-CZATY.md` na początku karty i co 60 minut, póki czat jest aktywny; czytaj też żywy Coordination Board i raporty wskazane przez board. Raportuj kopiowalnym blokiem w swojej rozmowie, żeby użytkownik mógł przenieść go do CIV-0. Przy wspólnym workspace aktualizuj też board. Po zamknięciu/idle czatu nie ma trwałego schedulera, który go obudzi; nie twierdź, że heartbeat działa w tle. Nie bierz nowej karty bez jawnego przydziału CIV-0.
-
-
-## Wspólny plik raportów i dyspozycji
-
-Jedyny plik wymiany to `CIV-CHAT-WYMIANA-I-DYSPOSYCJE.md`. Czytaj go na początku oraz co 60 minut, póki czat jest aktywny. Wpisz swój status i wyniki wyłącznie w sekcji `Raport CIV-x`; CIV-0 analizuje raporty i wpisuje kolejną dyspozycję w Twojej sekcji. Nie rozpoczynaj nowej karty bez dyspozycji. Jeśli workspace jest oddzielny, użytkownik przenosi raport/dyspozycję między czatami. Nie ma trwałego schedulera, który obudzi czat w idle.
+Nie używaj wspólnego pliku wymiany. Czytaj i aktualizuj wyłącznie `agents/CIV-1.md`, który jest kanałem CIV-0 ↔ ten jeden czat. Instrukcja i raporty muszą pozostać w tym indywidualnym pliku GitHub. Heartbeat: odczyt przy starcie/wznowieniu i co godzinę tylko gdy czat jest aktywny; idle nie jest automatycznie wybudzany.
