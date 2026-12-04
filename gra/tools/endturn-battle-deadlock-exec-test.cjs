@@ -82,7 +82,8 @@ const FN_HEADERS = [
   'function scheduleDeferredPreBattleQueueWatchdog(): void {',
   'function maybeScheduleDeferredPreBattleQueueWatchdog(): void {',
   'function healStaleEndTurnBlockers(): void {',
-  'function canPlayerInitiateEndTurn(): boolean {',
+  'function canPlayerInitiateEndTurn(quiet = false): boolean {',
+  'function canPlayerInitiateEndTurn(): boolean {', // baza historyczna (fcd86933) przed ENDQUIET 7fd21ed0c
   'function hintEndTurnBlocked(): void {',
   'function healStuckDeferredPreBattleQueueOnEndTurnAttempt(): void {',
   'function advanceSeat(): void {',
@@ -132,6 +133,13 @@ function __factory(deps: any) {
     buildNegotiationWorldCtx, getDiploRelation } = deps;
   let seatsFinishedThisRound: Set<number> = new Set<number>();
   ${stateDecl}
+  // R-WEB-TEST-DEBT-Q14 (HARNESS): canPlayerInitiateEndTurn w main.ts wywołuje (od PENDING-FORCED-PEACE-Q1
+  // i R-WEB-ECON-NO-NEGATIVE-STOCKS-B-Q1) prunePendingForcedPeace() i nnsGateForPlayer(). Sandbox nie ma
+  // tych identyfikatorów, więc klik rzucał ReferenceError i test widział sztuczny deadlock. Stuby: brak
+  // wiszącego pokoju wymuszonego i brak blokady NNS -- test bada wyłącznie siatkę kolejki/bitwy.
+  let pendingForcedPeaceTreaties: any[] = [];
+  function prunePendingForcedPeace(): void { /* sandbox: brak pokoju wymuszonego */ }
+  function nnsGateForPlayer(): { blokada: boolean; komunikat: string } { return { blokada: false, komunikat: '' }; }
   ${bodies.join('\n\n')}
   return {
     api: { ${present.join(', ')} },
@@ -494,6 +502,27 @@ function scenarioG(PB, src) {
   return r;
 }
 
+// J (NONDET-AUDIT r3, zarzut 5): otwarte powiadomienie o technologii (część isOtherEndTurnModalOpen)
+// i kolejka starsza niż 8 s -- klik zakończenia tury NIE może kasować kolejki pod żywym modalem.
+function scenarioJ(PB, src) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  PB.configurePreBattle({ isOtherEndTurnModalOpen: () => env.audience || env.techNotice });
+  env.techNotice = true;
+  PB.showPreBattle(battleInfo('TECH1'), cb(), { auto: true });     // odłożona (modal technologii)
+  const r = { queuedBefore: PB.hasPendingAutoPreBattle() };
+  advanceFakeClock(9000);                                          // > próg 8000 ms
+  r.c1 = click(env, 'advanceSeat');
+  r.queuedAfter = PB.hasPendingAutoPreBattle();
+  r.screen = PB.isPreBattleOpen();
+  r.endTurn = env.endTurnCalls.length;
+  env.techNotice = false;                                          // modal zamknięty
+  PB.configurePreBattle({ isOtherEndTurnModalOpen: () => env.audience });
+  advanceFakeClock(60);
+  r.screenAfterClose = PB.isPreBattleOpen() || PB.hasPendingAutoPreBattle();
+  return r;
+}
+
 // H (r6, zarzut 5): gameOver -- klik NIE może sprzątać/otwierać kolejki (bramka niezwiązana z kolejką).
 function scenarioH(PB, src) {
   resetPre(PB);
@@ -659,8 +688,8 @@ async function main() {
   ok(m3d.threwOut === true, '[F-M3] usunięcie try/catch CZERWIENI scenariusz D (wyjątek wychodzi z kliknięcia)');
 
   const M4 = replaceOnce(MAIN_FIXED,
-    "      if (isPreBattleOpen() || hasPendingAutoPreBattle()) {\n        console.warn('[EndTurn] blocked: preBattleOpen'",
-    "      if (isPreBattleOpen()) {\n        console.warn('[EndTurn] blocked: preBattleOpen'");
+    "      if (isPreBattleOpen() || hasPendingAutoPreBattle()) {\n        if (!quiet) console.warn('[EndTurn] blocked: preBattleOpen'",
+    "      if (isPreBattleOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: preBattleOpen'");
   const m4c2 = scenarioC2(PB, M4);
   ok(!(m4c2.endTurn === 0 && m4c2.c1.ended === 0 && m4c2.c2.ended === 0),
     '[F-M4] osłabiona bramka (tylko isPreBattleOpen) CZERWIENI scenariusz C2 (koniec tury przy czekającej kolejce)');
@@ -686,6 +715,17 @@ async function main() {
   const m7h = scenarioH(PB, M7);
   ok(!(m7h.screen === false && m7h.queued === true),
     '[F-M7] heal bez bramek niezwiązanych z kolejką CZERWIENI scenariusz H (flush przy gameOver)');
+
+  // NONDET-AUDIT r3 (zarzut 5): zegar nie kasuje kolejki pod otwartym modalem technologii
+  const j = scenarioJ(PB, MAIN_FIXED);
+  ok(j.queuedBefore === true && j.queuedAfter === true && j.screen === false && j.endTurn === 0,
+    '[J] modal technologii otwarty >8 s: klik NIE kasuje kolejki i NIE kończy tury');
+  ok(j.screenAfterClose === true, '[J2] po zamknięciu modalu odroczona bitwa wraca przez flush (nie zgubiona)');
+  const M8 = replaceOnce(MAIN_FIXED,
+    "      if (isTechDiscoveryNoticeOpen()) return;\n", '');
+  const jm = scenarioJ(PB, M8);
+  ok(!(jm.queuedAfter === true && jm.screen === false),
+    '[F-M8] usunięcie bramki technologii CZERWIENI scenariusz J (kasowanie pod modalem)');
 
   // sprzątanie
   resetPre(PB);
