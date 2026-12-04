@@ -1,0 +1,2 @@
+# DODATEK (runda 1/5, 2026-12-04 17:0x UTC)
+BAZA/KANDYDAT: 227ffc9e1c8de8cec8ff3a8dd4273893a4ba0689 (refs/keep/RIVSLOW-r2-cand; potomek dc4149b70; zawiera narzędzie map-gen-regression-sections.cjs? NIE — skopiuj je z gałęzi dispatchów: git show origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0:gra/tools/map-gen-regression-sections.cjs). Zasady modeli/zakazy jak w dispatchu głównym. Pamiętaj: sekcje narzędzia uruchamiane są po nazwie sekcji (przeczytaj nagłówek narzędzia) — pangea: sekcja „pangea” (medium i :high).
