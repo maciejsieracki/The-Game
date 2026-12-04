@@ -355,7 +355,7 @@ Automatyczny transfer **¤/turę** ze skarbca płatnika do odbiorcy po zawarciu 
 
 Sojusz **defensywny** vs **pełny** (wspólna ofensywa) — oba typy realne w silniku (sojusz obronny / sojusz pełny), różny próg i zakres zobowiązań.
 
-**Limit sojuszy:** komputer może mieć najwyżej **2** sojusze z innymi komputerami naraz.
+**Limit sojuszy:** komputer może mieć najwyżej **2** sojusze naraz z innymi stronami liczonymi do limitu: z innymi komputerami **i z graczem**. Sojusz z graczem zajmuje miejsce w tym samym limicie co sojusz z komputerem. Miasta-państwa do limitu się nie liczą.
 
 ### 81.3. T3A — handel jednorazowy — częściowo (stół negocjacji)
 

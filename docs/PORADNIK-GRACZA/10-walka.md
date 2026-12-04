@@ -413,7 +413,7 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 - Odkładanie reakcji na **pomarańczowe** alerty — za turę mogą być **czerwone**.
 
 
-## 61. Generał i pełne pole stolicy
+## 65a. Generał i pełne pole stolicy
 
 Pole stolicy ma limit jednostek w stosie. Gdy jest pełne, zakup generała jest odrzucany jeszcze przed opłatą, z komunikatem: „Pole stolicy jest pełne (N jednostek) — zakup generała możliwy, gdy zwolni się miejsce w stosie”.
 

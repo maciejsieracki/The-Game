@@ -38,7 +38,7 @@ Stan mapy, miast, jednostek, drzewka tech, dyplomacji, trwających oblężeń i 
 
 ### 100.5. Tryb testowy: klawisz F
 
-W zaawansowanych opcjach nowej gry jest opcja **„Odkrywanie mapy klawiszem F (tryb testowy)”**. Domyślnie jest **wyłączona**. Gdy jest włączona, klawisz **F** przełącza mgłę wojny (odkrywa mapę albo ją przywraca). Gdy opcja jest wyłączona, klawisz F nic nie robi. Opcja jest przeznaczona do testów.
+W kroku 4 nowej gry, w głównej siatce ustawień (obok trudności i miast-państw), jest opcja **„Odkrywanie mapy klawiszem F (tryb testowy)”**. Nie ma jej w oknie „Zaawansowane opcje”. Domyślnie jest **wyłączona**. Gdy jest włączona, klawisz **F** przełącza mgłę wojny (odkrywa mapę albo ją przywraca). Gdy opcja jest wyłączona, klawisz F nic nie robi. Opcja jest przeznaczona do testów.
 
 
 ### Przykład liczbowy
