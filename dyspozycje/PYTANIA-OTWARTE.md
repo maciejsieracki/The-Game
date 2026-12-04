@@ -32760,3 +32760,6 @@ Tekst finalny: runs/R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61/TURNIEJ-
 
 ## 2026-12-04 · ECHO odpowiedzi właściciela: „Q59 A”
 - **Q59 = A** (R-WEB-MAP-GEN-DETERMINISM-FIX-WORLD-CHANGE-DECISION-Q59): poczekać na zaplanowaną zmianę rzek (Q56=A i Q61=A) i wprowadzić powtarzalność map (ten sam numer ziarna = ten sam świat) RAZEM z nią, w jednym momencie — świat zmienia się raz. Kandydat powtarzalności + szybsze rzeki: 227ffc9e1 (refs/keep/RIVSLOW-r2-cand; zawiera SEED1ND i poprawkę czasu riversFill). Temat wykonawczy: INTEG-RIVERS (po RIVQ56A r3 i RIVQ55C r2): jedna integracja generatora (SEED1ND + RIVSLOW + RIVQ55C + RIVQ56A) na ówczesny main, pomiary na większej liczbie map, jedna FALA po zgodzie właściciela. Do tego czasu mapy w grze bez zmian.
+
+## 2026-12-04 · R-WEB-ENDTURN-MODAL-KEYBOARD-END-TURN-DECISION-Q62 · STATUS: **OTWARTE — zadane właścicielowi w czacie (turniej C-018 zakończony; rekomendacja A)**
+Tekst finalny: runs/R-WEB-ENDTURN-MODAL-KEYBOARD-END-TURN-DECISION-Q62/TURNIEJ-C018-SEDZIA.md. Warianty: A zablokować koniec tury klawiszem N dopóki otwarte jest okno audiencji/karty technologii/panelu armii, z komunikatem (Rekomendowane), B klawisz N zamyka okno i kończy turę, C zostawić. Czeka na odpowiedź literą.
