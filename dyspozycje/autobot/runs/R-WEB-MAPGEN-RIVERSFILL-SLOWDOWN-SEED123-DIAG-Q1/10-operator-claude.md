@@ -99,3 +99,91 @@ Zasada testowania „poziom maksymalny”: pomiary wykonano na rzekach `medium` 
 BLOKADY: brak (zmiana kodu nie była wymagana; poprawka do decyzji właściciela i osobnej rundy).
 RUNDY: 1/5 — ostatni werdykt: brak (Operator); decyzja wymagana: Q59 (kształt map po poprawce) przed wdrożeniem poprawki.
 NASTĘPNY KROK: Evaluator (SONNET) weryfikuje dowody (liczniki, skan, ślady) i wskazuje, czy temat zamknąć diagnozą, czy zlecić rundę naprawczą (propozycja §7) po decyzji Q59.
+
+---
+
+# RUNDA 2/5 (ten sam ID) — poprawka riversFill (Operator, Haiku)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-MAPGEN-RIVERSFILL-SLOWDOWN-SEED123-DIAG-Q1
+GOAL: usunąć patologię B (riversFill) bez utraty determinizmu i bez zmiany kształtu lądu; czas ziemia@123 <= 3x mediana bazy.
+BAZA/KANDYDAT: startowo 8642e105b (= kandydat r1, HEAD przy starcie); porównania: baza dc4149b70, r1 8642e105b, poprawka = commit tej rundy (patch: `riversfill-fix-on-cand.patch` na 8642e105b, `riversfill-fix-on-base.patch` na dc4149b70 — oba nakładają się czysto, `patch --dry-run` OK, offset tylko liniowy).
+ZMIANY/COMMIT: `gra/src/map/gen-helpers.ts` (tylko funkcje riversFill/rzek: buildOceanReachableRiverHexKeys, fillDryLowlandPatches, enforceMaxDryLowlandPatches + nowe helpery pamięci porażek); NOWY `gra/tools/map-gen-dry-patch-perf-test.cjs` (test czerwony→zielony czasu + determinizm); patche w runs. Pozostałe pliki gry nietknięte.
+
+## R2.1 Co zmieniono (minimalnie)
+
+1. `buildOceanReachableRiverHexKeys`: zamiast budować zbiór rzek skanem całej mapy (`collectRiverHexKeys`, Object.entries(hexes), 36% czasu profilu) przy każdym wywołaniu BFS, członkostwo sprawdzane punktowo `hexes[k]?.rzeka?.obecna`. Ta sama reguła, ten sam wynik (BFS nie zależy od kolejności zbioru) — zmiana CZYSTO wydajnościowa.
+2. Pamięć porażek łat (`tryDryPatchWithFailMemo`): nieudana próba `tryForceRiverThroughDryPatch` lub `trySubdivideDryPatch` dla łaty (klucz = posortowane heksy łaty) nie jest powtarzana, dopóki liczba heksów z rzeką w masie lądu się nie zmieni; po 2 porażkach łata nie jest już próbowana. Stosowane w `fillDryLowlandPatches` i `enforceMaxDryLowlandPatches`. Decyzja deterministyczna (stan + liczniki, bez dodatkowego rand()).
+3. Nie zmieniono progów, limitów rund (`dryPatchEnforceMaxRounds`), kandydatów, ani logiki dopasowania ujść.
+
+Uwaga: pierwsza wersja (tylko pamięć per-łata w enforce) dała 255 s — NIE wystarczyła; hot spot leżał w `collectRiverHexKeys` i w retry w `fillDryLowlandPatches` (ślad cpu-prof, `evidence/r2/`). Wersja finalna = (1)+(2). Pomiary kolejnych wersji w `evidence/r2/timing-v3-123-9.txt` (v3 = finalna).
+
+## R2.2 Czasy riversFill (ms, standard, medium, ziemia; ten sam proces, bez równoległych jobów przy pomiarach pojedynczych)
+
+| build | ziemia@123 | ziemia@9 |
+|---|---|---|
+| baza dc4149b70 (odtworzona, 1. przebieg) | 13 312 | 166 267 (r2 równoległy skan: 238 229) |
+| r1 8642e105b (przed poprawką) | 263 498 – 280 868 (skan: 270 414) | 61 213 (skan) |
+| poprawka v3 (finalna) | 26 799 (skan: 26 400; test: 27 332) | 19 421 (skan: 25 959; test: 21 296) |
+
+Kontrola czerwona: r1 ziemia@123 = 270 s (>100 s), więc test „czerwony przed poprawką” jest spełniony pomiarem z tabeli. Limit testu: 3 × 13 117 ms (mediana bazy ziemia, ze skanu) = 39 351 ms; dispatch podawał „≤ ~45 s” (3 × 13 312 = 39 936; przyjęto 39 351). Wynik testu: ziemia@123 27 332 ms PASS, ziemia@9 21 296 ms PASS, determinizm hash ziemia@123 37049469 = 37049469 PASS.
+
+## R2.3 Skan 21 ziaren (seedy 1–20 + 123) × {ziemia, kontynenty}, standard, medium
+
+Źródła: `evidence/r2/scan-*.txt` (linie RES), tabele `evidence/r2/tabela-ziemia.txt`, `tabela-kontynenty.txt` (generator: `an-tabela.cjs`).
+
+Mediany riversFill (ms):
+
+| typ | baza dc4149b70 | r1 8642e105b | poprawka | max(poprawka)/mediana(baza) | max(baza)/mediana(baza) |
+|---|---|---|---|---|---|
+| ziemia (N=21) | 14 013 | 21 830 | 11 192 | 2,18 (seed 123: 26 400) | 17,0 (seed 9) |
+| kontynenty (N=21) | 25 378 | 26 936 | 23 985 | 2,32 (seed 123: 58 849) | 12,4 (seed 18: 314 791) |
+
+- Kryterium „żadne ziarno > 5× mediany bazy”: SPEŁNIONE (max 2,32×), obie grupy.
+- Mediana poprawki nie gorsza niż baza (ziemia −20%, kontynenty −5%): SPEŁNIONE.
+- Baza ma własne wolne ziarna: ziemia@9 (17×, 238 s) i kontynenty@18 (12,4×, 315 s) — potwierdza diagnozę B (latentna patologia), nie A.
+- Liczba rzek (riverHexes/paths) poprawka vs r1, mediana po ziarnach: ziemia 0,00% (max |Δ| 5,5% hexy / 7,6% ścieżki); kontynenty 0,00% (max |Δ| 3,7% / 6,2%). vs baza: mediana −0,1…−0,2%, max |Δ| 10,9% hexy / 10,4% ścieżki. Kryterium ±10% (mediana) SPEŁNIONE.
+
+## R2.4 Kształt lądu (kontrola)
+
+Porównano poprawkę z r1 na zrzutach map (`evidence/r2/dump-mapa.cjs`, `shape-lad.cjs`):
+- ziemia@1: mapy identyczne (terenBazowy, rzeki, nakładki) — poprawka nie zmieniła tego ziarna.
+- ziemia@9: udział lądu 0,0756 vs 0,0757; masy 179 vs 179; dominanta 0,3102 vs 0,3100; bboxFill 0,1957 vs 0,1959; coast/√A 30,75 vs 30,77 (różnice ≤0,1%); 1 heks terenu (laka↔wzgórza) i 333 nakładki różne — skutek przesunięcia strumienia rand() po zmienionych rzekach (39 hexów rzek), nie zmiana kształtu.
+- kontynenty@10: landShare 0,1763 = 0,1763; masy 255 = 255; dominanta 0,3157 = 0,3157; bboxFill 0,2194 = 0,2194; coast 43,66 = 43,66 (identyczne).
+Wniosek: kształt lądu bez zmian ponad szum; zmienia się tylko sieć rzek i (przy zmienionym strumieniu rand) drobne nakładki.
+
+Uwaga: pierwsza seria (przed skanem) ujawniła, że `terrHash` (hash całej mapy wraz z terenem) różni się między r1 i poprawką w 17/21 ziarnach ziemia. Wyjaśnione zrzutami: to zmiany nakładek/jednego heksu po przesunięciu rand, nie kształt lądu.
+
+## R2.5 Bramki (wszystkie uruchomione na poprawce, zielone)
+
+- tsc --noEmit: exit 0
+- logic-test.cjs: LOGIC OK 213/213
+- tech-tree-test.cjs: 20 pass, 0 fail
+- research-test.cjs: 33/33
+- unit-replace-test.cjs: 21/21
+- combat-test.cjs: 6/6
+- unit-power-test.cjs: 6 pass, 0 fail
+- seed-world-sort-test.cjs: mismatches 0 (exit 0)
+- map-gen-regression-sections kontrakt: fails=0; determinizm: hash A=B=39d409bc PASS (seed 42, kontynenty)
+- pangea: fails=4 (bboxFill 4/5: seedy 42, 123, 777, 2026) — IDENTYCZNIE na bazie dc4149b70 (przedistniejące, bez zmiany).
+- map-gen-dry-patch-perf-test.cjs: WYNIK OK (3 PASS).
+
+(Narzędzie sekcji `map-gen-regression-sections.cjs` skopiowane tymczasowo do gra/tools tylko na czas przebiegu, NIE zacommitowane.)
+
+## R2.6 Poza zakresem / UWAGI-DLA-ORKIESTRATORA
+
+- Konflikt planowania: tematy RIVQ55C (#295) i RIVQ56A (#297) również dotykają `gra/src/map/gen-helpers.ts` (topUp/rzeki). Ta poprawka zmienia te same funkcje (fill/enforce). Orkiestrator powinien scalać ją przed startem RIVQ55C/56A lub rebase z jawnym przeglądem, nie ręcznie w kodzie.
+- Decyzja Q59 (SEED1ND) pozostaje osobna: poprawka riversFill jest niezależna od determinizmu i da się ją wdrożyć na bazę dc4149b70 (patch `riversfill-fix-on-base.patch`); po wdrożeniu na bazie nadal konieczne są decyzje o zmianie świata przy SEED1ND.
+- Nie zmierzono: pełny skan 20 ziaren dla typów „pangea” i „wyspy” (poza zakresem dispatchu). Nie zmierzono czasu przy małych mapach.
+- Kontrola na BAZIE+POPRAWKA (dc4149b70 z `riversfill-fix-on-base.patch`, `evidence/r2/` ślad: evidence/r2/scan-basefix-z.txt): ziemia@9 riversFill 8 794 ms (limit 39 351 ms: PASS; baza 166 s); ziemia@123 7 124 ms (PASS; baza 13 312 ms). riverHexes/paths ziemia@123: 1071/62 vs baza 1076/63 (−0,5%/−1,6%). Wniosek: poprawka działa również na bazie dc4149b70 niezależnie od Q59.
+
+## R2.7 Zdarzenia procesowe
+
+- Worktree: `/home/user/The-Game/.claude/worktrees/wf_8f1c614e-7b4-1` (jeden). Skopiowane do scratchpad: archiwum dc4149b70 (`basefix`, `base`) i 8642e105b (`r1`) przez `git archive` — tylko do pomiarów, bez drugiego worktree.
+- Dysk przed startem: 20 GB wolne (`df -h /`). Po skanie: sprawdzić przed zakończeniem.
+- Wykonano wyłącznie pomiary w `/tmp/claude-0/.../scratchpad` (własny katalog tematu).
+
+RUNDY: 2/5 — ostatni werdykt: brak (Operator); FC/Evaluator do zrobienia.
+DEPLOY/PUSH: NIE WYKONANO
+NASTĘPNY KROK: Evaluator (SONNET) weryfikuje runda 2 (testy czerwony→zielony, skan 21 ziaren, patche na bazę i kandydata, bramki); potem Final Control; integracja i deploy wyłącznie przez orkiestratora po zgodzie na FALĘ (zakaz deployu w tym temacie).

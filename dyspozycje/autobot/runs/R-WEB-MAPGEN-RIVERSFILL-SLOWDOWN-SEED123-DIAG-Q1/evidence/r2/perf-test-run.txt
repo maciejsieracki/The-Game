@@ -1,0 +1,6 @@
+ziemia@123 riversFill=27332ms (limit 39351ms, hash 37049469)
+PASS: ziemia@123 riversFill 27332ms <= 39351ms
+ziemia@9 riversFill=21296ms (limit 39351ms)
+PASS: ziemia@9 riversFill 21296ms <= 39351ms
+PASS: determinizm ziemia@123 hash 37049469 === 37049469
+WYNIK: OK

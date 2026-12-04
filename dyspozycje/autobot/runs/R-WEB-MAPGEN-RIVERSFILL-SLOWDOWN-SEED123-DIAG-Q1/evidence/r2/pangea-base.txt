@@ -1,0 +1,19 @@
+
+=== Pangea nieregularna (FALA 187, 5 seedów standardowy, rivers=medium) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=223 landSea=2095 relief=3313 coast=1021 riversMain=27730 riversFill=3202 forest=106 deposits=240 starts=1466 total=39397
+FAIL seed=42: masy=1 dom=1.000 bboxFill=0.883 coast/√A=4.130
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=156 landSea=1638 relief=3100 coast=1095 riversMain=13733 riversFill=2728 forest=105 deposits=152 starts=1179 total=23886
+FAIL seed=123: masy=1 dom=1.000 bboxFill=0.881 coast/√A=4.219
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=186 landSea=1833 relief=3205 coast=1104 riversMain=12489 riversFill=2619 forest=107 deposits=161 starts=1116 total=22819
+FAIL seed=777: masy=1 dom=1.000 bboxFill=0.876 coast/√A=4.122
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=160 landSea=1657 relief=3231 coast=1097 riversMain=14530 riversFill=2756 forest=141 deposits=163 starts=1265 total=25000
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=168 landSea=1532 relief=3202 coast=991 riversMain=15759 riversFill=2832 forest=105 deposits=168 starts=1194 total=25952
+FAIL seed=2026: masy=1 dom=1.000 bboxFill=0.874 coast/√A=4.148
+  1 masa + nieregularny obrys: FAIL (4 fail)
+SECTION_RESULT name=pangea fails=4 warnings=0 elapsed_s=137.5 extra={}
+poprawność (wybrane sekcje): FAIL (4 twardych naruszeń)
