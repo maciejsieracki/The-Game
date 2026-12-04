@@ -1,0 +1,50 @@
+{
+  "seed": 4242,
+  "startTurn": 1,
+  "endTurn": 19,
+  "stop": {
+    "reason": "endturn-helper:limit-prob",
+    "tura": 19,
+    "why": {
+      "modal": {
+        "diploAudience": false,
+        "armyMerge": false,
+        "techNotice": false,
+        "dom": null
+      },
+      "helper": {
+        "advanced": false,
+        "turnBefore": 19,
+        "turnAfter": 19,
+        "attempts": 40,
+        "reason": "limit-prob",
+        "handled": [
+          {
+            "type": "battle",
+            "turn": 19,
+            "detail": "summary"
+          }
+        ]
+      }
+    }
+  },
+  "counters": {
+    "gateActiveTurns": 0,
+    "bypassApplied": 0,
+    "stuckQueueHeals": 0,
+    "battlesAuto": 0,
+    "diploAudienceClosed": 0,
+    "armyMergeClosed": 0,
+    "techNoticeClosed": 0,
+    "aiOffersRejected": 0,
+    "aiOffersRejectAttempts": 0,
+    "forcedPeaceAccepted": 0
+  },
+  "wallSec": 102,
+  "resumed": false,
+  "rebalance": null,
+  "unitCostPace": "wysoki",
+  "difficulty": "trudny",
+  "endTurnHelper": true,
+  "mapHash": "e68e6e6f3c8a54ef"
+}

@@ -1,0 +1,1584 @@
+[
+ {
+  "type": "warning",
+  "text": "[EndTurn] blocked: endTurnInProgress",
+  "kand": 1784,
+  "base": 1780,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 41] tura 27: po ticku skarbiec=-2 spichlerz=1 -> 2/1; akcje=podatek",
+  "kand": 382,
+  "base": 383,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[EndTurn] triggerPlayerEndTurn: START tura 1",
+  "kand": 177,
+  "base": 177,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[EndTurn] triggerPlayerEndTurn: DONE tura 2",
+  "kand": 177,
+  "base": 177,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 16] Build blocked (epoka/tech): Łucznik",
+  "kand": 177,
+  "base": 177,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 16] Build blocked (epoka/tech): Wojownik",
+  "kand": 167,
+  "base": 167,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 34] Build blocked (epoka/tech): Rydwan (woły)",
+  "kand": 131,
+  "base": 131,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=4 Saldo=-12",
+  "kand": 78,
+  "base": 78,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 42: po ticku skarbiec=3136 spichlerz=-458 -> 3136/375; akcje=racje",
+  "kand": 69,
+  "base": 68,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 43: po ticku skarbiec=-408 spichlerz=-114 -> 75/660; akcje=podatek,racje",
+  "kand": 65,
+  "base": 65,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[Autosave] pomijam -- stan porazki (brak miast gracza), tura=20",
+  "kand": 54,
+  "base": 54,
+  "games": 4
+ },
+ {
+  "type": "warning",
+  "text": "[AI 13] Build blocked (epoka/tech): kamieniarski",
+  "kand": 51,
+  "base": 51,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 41] tura 26: po ticku skarbiec=-3 spichlerz=0 -> -1/0; akcje=podatek; WYJĄTEK: brak dostępnych dźwigni: pozostało skarbiec=-1 spichl",
+  "kand": 44,
+  "base": 46,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 37] Build blocked (epoka/tech): Oszczepnik",
+  "kand": 42,
+  "base": 42,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 34] Build blocked (epoka/tech): stolarnia",
+  "kand": 32,
+  "base": 32,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[Ekonomia] Brak surowców na utrzymanie budynków: 12 Drewno",
+  "kand": 31,
+  "base": 31,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[AI 10] Build blocked (epoka/tech): Wojownik z maczugą (Chaska)",
+  "kand": 21,
+  "base": 21,
+  "games": 4
+ },
+ {
+  "type": "warning",
+  "text": "[AI 10] Build blocked (epoka/tech): Oszczepnik (Estólica)",
+  "kand": 21,
+  "base": 21,
+  "games": 4
+ },
+ {
+  "type": "warning",
+  "text": "[AI 28] Build blocked (epoka/tech): Łucznik egipski",
+  "kand": 21,
+  "base": 21,
+  "games": 4
+ },
+ {
+  "type": "warning",
+  "text": "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+  "kand": 21,
+  "base": 21,
+  "games": 4
+ },
+ {
+  "type": "warning",
+  "text": "[AI 7] Build blocked (epoka/tech): Oszczepnik Zulu (Izijula)",
+  "kand": 16,
+  "base": 16,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 44: po ticku skarbiec=-355 spichlerz=-11 -> -29/655; akcje=podatek,racje; WYJĄTEK: brak dostępnych dźwigni: pozostało skarb",
+  "kand": 13,
+  "base": 13,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 43: po ticku skarbiec=-352 spichlerz=-296 -> -281/-24; akcje=podatek,racje; WYJĄTEK: brak dostępnych dźwigni: pozostało ska",
+  "kand": 8,
+  "base": 8,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 16] Build skipped (obce terytorium): wyrab @ (51,53)",
+  "kand": 3,
+  "base": 3,
+  "games": 4
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] Nacja gracza: Rzymianie (rzymianie)",
+  "kand": 3,
+  "base": 3,
+  "games": 6
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] tempoGry = dluga · kosztJednostekPace = wysoki · buildingCostPace = wysoki · wzrostLudnosciPace = wysoki · ruchSwiataPace = dlugi ",
+  "kand": 3,
+  "base": 3,
+  "games": 6
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] Tech wcześniejszych epok: 12 · epoka start= braz",
+  "kand": 3,
+  "base": 3,
+  "games": 6
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] Mapa: 168x120 seed=1337 typ=kontynenty rywale=2 typy=15",
+  "kand": 3,
+  "base": 3,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[ClusterStart] deferred foreign clusters: założono 28 z 39 (11 odrzuconych przez canFoundCity)",
+  "kand": 3,
+  "base": 3,
+  "games": 6
+ },
+ {
+  "type": "warning",
+  "text": "[AI 25] Build blocked (epoka/tech): Łucznik sumeryjski",
+  "kand": 3,
+  "base": 3,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 40] tura 43: po ticku skarbiec=-14 spichlerz=-16 -> -14/-11; akcje=racje; WYJĄTEK: brak dostępnych dźwigni: pozostało skarbiec=-14 s",
+  "kand": 3,
+  "base": 3,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 40] tura 40: po ticku skarbiec=-3 spichlerz=0 -> -3/0; akcje=brak; WYJĄTEK: brak dostępnych dźwigni: pozostało skarbiec=-3 spichlerz",
+  "kand": 2,
+  "base": 2,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[AI 37] Build skipped (obce terytorium): tartak @ (36,40)",
+  "kand": 2,
+  "base": 2,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 48: po ticku skarbiec=-218 spichlerz=-368 -> 7/-29; akcje=podatek,racje; WYJĄTEK: brak dostępnych dźwigni: pozostało skarbie",
+  "kand": 2,
+  "base": 2,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x1d94001c6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "kand": 3,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x316c001b8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "kand": 0,
+  "base": 3,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x383c0017b400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "kand": 3,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x14840017f400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "kand": 0,
+  "base": 3,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x1f4c001c5000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "kand": 3,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x169c001c6800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "kand": 0,
+  "base": 3,
+  "games": 1
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] AI nacje: {1: hetyci, 2: sumer, 3: chinczycy, 4: egipt, 5: asyria, 6: grecy}",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 42: po ticku skarbiec=-1771 spichlerz=-541 -> 21/1027; akcje=podatek,racje,rozwiaz:wioska_2_33_85_1hkcukw,rozwiaz:rec_31_cit",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 42: po ticku skarbiec=776 spichlerz=-976 -> 936/16; akcje=racje,rozwiaz:diffbonus_1_7_1ae62kp,rozwiaz:rec_10_city11_t3db5k,r",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 42: po ticku skarbiec=-1550 spichlerz=153 -> 0/1049; akcje=podatek,rozwiaz:wioska_6_156_20_1jqpg3j,rozwiaz:rec_11_city12_1a",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 42: po ticku skarbiec=-606 spichlerz=-505 -> 9/338; akcje=podatek,racje,rozwiaz:rec_36_city15_1ub0hj3,rozwiaz:diffbonus_1_1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 42: po ticku skarbiec=-1010 spichlerz=-714 -> 15/759; akcje=podatek,racje,rozwiaz:rec_29_city18_ne68jq,rozwiaz:rec_39_city1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 42: po ticku skarbiec=-655 spichlerz=-558 -> -203/-14; akcje=podatek,racje,rozwiaz:rec_15_city21_x2qkx2,rozwiaz:rec_39_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 42: po ticku skarbiec=-528 spichlerz=-405 -> 5/441; akcje=podatek,racje,rozwiaz:rec_31_city24_1u7bv3b,rozwiaz:rec_31_city25",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 42: po ticku skarbiec=-736 spichlerz=245 -> 1/549; akcje=podatek,rozwiaz:rec_11_city28_vb8d1b,rozwiaz:rec_13_city47_1e538l7",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 42: po ticku skarbiec=-616 spichlerz=-669 -> 40/229; akcje=podatek,racje,rozwiaz:rec_40_city32_171guie,rozwiaz:rec_41_city6",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 42: po ticku skarbiec=-856 spichlerz=973 -> 6/1405; akcje=podatek,rozwiaz:wioska_41_82_5_lpcp05,rozwiaz:rec_10_city36_2fh59",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 42: po ticku skarbiec=3808 spichlerz=-832 -> 4000/8; akcje=racje,rozwiaz:diffbonus_1_34_13ymxmu,rozwiaz:diffbonus_1_34_1m9c",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 42: po ticku skarbiec=-427 spichlerz=-608 -> 26/202; akcje=podatek,racje,rozwiaz:rec_36_city116_1b7a5pa,rozwiaz:rec_36_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 43: po ticku skarbiec=-553 spichlerz=206 -> 1/270; akcje=podatek,rozwiaz:rec_41_city7_pl9uft,rozwiaz:rec_41_city8_39289r,roz",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 43: po ticku skarbiec=-425 spichlerz=78 -> 4/222; akcje=podatek,rozwiaz:rec_8_city24_14osanz,rozwiaz:rec_35_city120_dv7zdo,",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 43: po ticku skarbiec=-739 spichlerz=622 -> -106/798; akcje=podatek,rozwiaz:rec_25_city28_mxuc2l,rozwiaz:rec_27_city27_1fnt",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 43: po ticku skarbiec=-443 spichlerz=1289 -> -121/1369; akcje=podatek,rozwiaz:rec_29_city78_w15d43,rozwiaz:rec_29_city86_qs",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 43: po ticku skarbiec=-659 spichlerz=199 -> 4/487; akcje=podatek,rozwiaz:rec_36_city61_1ux66hz,rozwiaz:rec_36_city97_v1hv79",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 44: po ticku skarbiec=-307 spichlerz=-60 -> 11/528; akcje=podatek,racje,rozwiaz:rec_19_city75_rgy6e2,rozwiaz:rec_20_city84_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 44: po ticku skarbiec=-368 spichlerz=1246 -> -39/1294; akcje=podatek,rozwiaz:rec_14_city52_gzqur9,rozwiaz:rec_42_city35_1uz",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 45: po ticku skarbiec=-284 spichlerz=100 -> 5/116; akcje=podatek,rozwiaz:rec_17_city77_1rlzwi0",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 46: po ticku skarbiec=-958 spichlerz=-66 -> 12/299; akcje=podatek,racje,rozwiaz:wioska_5_17_20_3qa5hd,rozwiaz:rec_19_city3_j",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 46: po ticku skarbiec=-482 spichlerz=-26 -> 62/638; akcje=podatek,racje,rozwiaz:wioska_4_29_102_1dcvxzv",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 46: po ticku skarbiec=-196 spichlerz=-354 -> 505/31; akcje=podatek,racje,rozwiaz:rec_27_city55_dtzixu,rozwiaz:rec_28_city89_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 46: po ticku skarbiec=-359 spichlerz=-295 -> -248/2; akcje=podatek,racje,rozwiaz:rec_33_city190_1bzq4eg,rozwiaz:rec_36_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 46: po ticku skarbiec=-264 spichlerz=281 -> 8/313; akcje=podatek,rozwiaz:rec_25_city26_aeyb0v",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 46: po ticku skarbiec=-612 spichlerz=1613 -> -21/1677; akcje=podatek,rozwiaz:rec_23_city28_l9snv9,rozwiaz:rec_40_city134_u3",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 46: po ticku skarbiec=-315 spichlerz=-20 -> 0/271; akcje=podatek,racje,rozwiaz:rec_23_city68_n6bbi4",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 47: po ticku skarbiec=-672 spichlerz=127 -> 20/175; akcje=podatek,rozwiaz:rec_41_city4_5taxka,rozwiaz:rec_41_city5_osya8a,ro",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 47: po ticku skarbiec=-319 spichlerz=-277 -> -189/20; akcje=podatek,racje,rozwiaz:rec_30_city169_cp7vyg,rozwiaz:rec_30_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 47: po ticku skarbiec=-403 spichlerz=1731 -> 0/1811; akcje=podatek,rozwiaz:rec_15_city60_th27ei,rozwiaz:rec_16_city69_fs1y3",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 48: po ticku skarbiec=-538 spichlerz=-202 -> 42/19; akcje=podatek,racje,rozwiaz:diffbonus_1_1_jky8l9",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 48: po ticku skarbiec=-284 spichlerz=106 -> 7/122; akcje=podatek,rozwiaz:diffbonus_1_22_11gy2w9",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 48: po ticku skarbiec=-349 spichlerz=2028 -> 7/2076; akcje=podatek,rozwiaz:rec_21_city114_13ycb4z,rozwiaz:rec_22_city123_14",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 49: po ticku skarbiec=-516 spichlerz=-293 -> 161/8; akcje=podatek,racje,rozwiaz:rec_27_city98_1y5pico,rozwiaz:rec_16_city62_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 49: po ticku skarbiec=-300 spichlerz=-33 -> 7/685; akcje=podatek,racje,rozwiaz:rec_29_city150_1mtcscv,rozwiaz:rec_29_city16",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 50: po ticku skarbiec=-503 spichlerz=328 -> 11/344; akcje=podatek,rozwiaz:rec_19_city63_2nrww",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 50: po ticku skarbiec=-304 spichlerz=119 -> 14/167; akcje=podatek,rozwiaz:rec_23_city111_ibrjss,rozwiaz:rec_29_city141_1xy1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 51: po ticku skarbiec=1545 spichlerz=-412 -> 1705/20; akcje=racje,rozwiaz:wioska_4_136_81_1yfwdta,rozwiaz:rec_28_city124_ox",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 52: po ticku skarbiec=-586 spichlerz=478 -> 6/558; akcje=podatek,rozwiaz:rec_39_city147_1fs8i1p,rozwiaz:rec_19_city54_7mzkv3",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 52: po ticku skarbiec=-291 spichlerz=344 -> 11/360; akcje=podatek,rozwiaz:rec_32_city92_1faxwo7",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 52: po ticku skarbiec=1709 spichlerz=-163 -> 1773/13; akcje=racje,rozwiaz:rec_21_city39_1okq4x0,rozwiaz:rec_35_city196_1lgo",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 53: po ticku skarbiec=-511 spichlerz=406 -> 14/422; akcje=podatek,rozwiaz:rec_24_city7_1d8shso",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 57: po ticku skarbiec=-452 spichlerz=5307 -> 15/5323; akcje=podatek,rozwiaz:rec_32_city144_15f79z5",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 58: po ticku skarbiec=-449 spichlerz=5834 -> 14/5850; akcje=podatek,rozwiaz:rec_32_city152_1sqkw63",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] AI nacje: {1: chinczycy, 2: harappa, 3: inkowie, 4: sumer, 5: hetyci, 6: asyria}",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 40] tura 42: po ticku skarbiec=-14 spichlerz=-29 -> 2/-11; akcje=racje,rozwiaz:diffbonus_1_40_y0w7de; WYJĄTEK: brak dostępnych dźwig",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 42: po ticku skarbiec=382 spichlerz=-398 -> 494/0; akcje=racje,rozwiaz:diffbonus_1_4_1h5dmgn,rozwiaz:diffbonus_1_4_jvesyl,ro",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 42: po ticku skarbiec=1037 spichlerz=-909 -> 1693/15; akcje=racje,rozwiaz:rec_41_city119_37jfmx,rozwiaz:diffbonus_1_7_l6szlw",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 42: po ticku skarbiec=-1075 spichlerz=882 -> 24/1218; akcje=podatek,rozwiaz:wioska_7_68_82_1s9bcl9,rozwiaz:rec_26_city51_1r",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 42: po ticku skarbiec=-609 spichlerz=-502 -> -27/10; akcje=podatek,racje,rozwiaz:rec_36_city15_1rj2c7j,rozwiaz:rec_39_city8",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 42: po ticku skarbiec=-864 spichlerz=688 -> 10/720; akcje=podatek,rozwiaz:rec_40_city67_1xsczga,rozwiaz:rec_41_city18_8x4oi",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 42: po ticku skarbiec=-935 spichlerz=-891 -> 11/427; akcje=podatek,racje,rozwiaz:rec_35_city21_xifer9,rozwiaz:rec_37_city53",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 42: po ticku skarbiec=-478 spichlerz=-400 -> -89/419; akcje=podatek,racje,rozwiaz:rec_29_city26_agi3lg,rozwiaz:diffbonus_1_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 42: po ticku skarbiec=-586 spichlerz=1554 -> 31/1586; akcje=podatek,rozwiaz:rec_25_city27_1ivy021,rozwiaz:rec_28_city29_g0p",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 42: po ticku skarbiec=-2045 spichlerz=3027 -> 14/3907; akcje=podatek,rozwiaz:rec_30_city30_1bfrbxy,rozwiaz:rec_30_city31_aa",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 42: po ticku skarbiec=-1061 spichlerz=3356 -> 5/3548; akcje=podatek,rozwiaz:rec_24_city33_1hjq4p,rozwiaz:rec_24_city45_9nwa",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 42: po ticku skarbiec=-882 spichlerz=-968 -> 9/308; akcje=podatek,racje,rozwiaz:rec_16_city64_177ggbk,rozwiaz:rec_20_city87",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 43: po ticku skarbiec=-1490 spichlerz=-1973 -> 649/64; akcje=podatek,racje,rozwiaz:wioska_4_136_18_1te15mt,rozwiaz:rec_31_ci",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 43: po ticku skarbiec=206 spichlerz=-293 -> 222/13; akcje=racje,rozwiaz:rec_28_city6_omcbhg",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 43: po ticku skarbiec=1487 spichlerz=-319 -> 1503/-19; akcje=racje,rozwiaz:rec_42_city148_uvm91d; WYJĄTEK: brak dostępnych d",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 43: po ticku skarbiec=-600 spichlerz=1081 -> 11/1161; akcje=podatek,rozwiaz:rec_40_city12_17ysvti,rozwiaz:rec_41_city12_1qd",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 43: po ticku skarbiec=-1348 spichlerz=-183 -> 7/945; akcje=podatek,racje,rozwiaz:rec_41_city59_unvy01,rozwiaz:diffbonus_1_1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 43: po ticku skarbiec=-500 spichlerz=0 -> 5/451; akcje=podatek,racje,rozwiaz:rec_32_city60_1vkg8fc",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 43: po ticku skarbiec=-1446 spichlerz=944 -> 7/1664; akcje=podatek,rozwiaz:rec_33_city104_11avfq3,rozwiaz:rec_33_city42_mjn",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 43: po ticku skarbiec=-793 spichlerz=3742 -> 9/3774; akcje=podatek,rozwiaz:rec_32_city47_y3aumi,rozwiaz:rec_32_city55_is56n",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 43: po ticku skarbiec=-590 spichlerz=3569 -> 1/3649; akcje=podatek,rozwiaz:diffbonus_1_31_1v3b2b2,rozwiaz:rec_18_city86_1p3",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 43: po ticku skarbiec=-263 spichlerz=-133 -> 2/312; akcje=podatek,racje,rozwiaz:diffbonus_1_34_1kyw25u,rozwiaz:rec_37_city1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 43: po ticku skarbiec=-610 spichlerz=-1183 -> 92/83; akcje=podatek,racje,rozwiaz:rec_35_city39_t6hgkb,rozwiaz:rec_36_city39",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 41] tura 44: po ticku skarbiec=239 spichlerz=-160 -> 303/28; akcje=racje,rozwiaz:diffbonus_1_41_1ahnf58,rozwiaz:rec_25_city2_1lyy7xi",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 44: po ticku skarbiec=1311 spichlerz=-288 -> 1311/-5; akcje=racje; WYJĄTEK: brak dostępnych dźwigni: pozostało skarbiec=1311",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 44: po ticku skarbiec=-510 spichlerz=1157 -> 15/1173; akcje=podatek,rozwiaz:rec_14_city51_g1fem3",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 44: po ticku skarbiec=-553 spichlerz=1373 -> 2/1437; akcje=podatek,rozwiaz:rec_39_city29_1qf5j89,rozwiaz:rec_39_city76_w0td",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 44: po ticku skarbiec=-553 spichlerz=3956 -> 0/4036; akcje=podatek,rozwiaz:rec_30_city115_v6h95b,rozwiaz:rec_30_city136_oq5",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 45: po ticku skarbiec=-629 spichlerz=-525 -> 11/200; akcje=podatek,racje,rozwiaz:rec_40_city71_1hkpye5,rozwiaz:rec_35_city10",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 45: po ticku skarbiec=-196 spichlerz=-215 -> 3/87; akcje=podatek,racje,rozwiaz:rec_36_city6_1mhlm1x",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 45: po ticku skarbiec=-523 spichlerz=4415 -> 10/4463; akcje=podatek,rozwiaz:rec_16_city69_1d27ref,rozwiaz:rec_39_city106_3u",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 46: po ticku skarbiec=-624 spichlerz=-6 -> 3/337; akcje=podatek,racje,rozwiaz:rec_36_city98_1ywruzi,rozwiaz:rec_38_city109_1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 46: po ticku skarbiec=-243 spichlerz=-18 -> 7/101; akcje=podatek,racje,rozwiaz:rec_18_city6_1eeh8cv,rozwiaz:rec_34_city127_5",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 46: po ticku skarbiec=819 spichlerz=-286 -> 835/13; akcje=racje,rozwiaz:rec_15_city9_pvjs1j",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 47: po ticku skarbiec=-520 spichlerz=348 -> 9/396; akcje=podatek,rozwiaz:rec_10_city5_p5fzk,rozwiaz:rec_17_city57_v1p23v,roz",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 47: po ticku skarbiec=-195 spichlerz=-6 -> 14/83; akcje=podatek,racje,rozwiaz:rec_34_city7_9irw5d",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 47: po ticku skarbiec=-265 spichlerz=-173 -> -26/68; akcje=podatek,racje,rozwiaz:rec_31_city16_18m2cdx,rozwiaz:rec_9_city16",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 48: po ticku skarbiec=-222 spichlerz=-2 -> 0/108; akcje=podatek,racje,rozwiaz:diffbonus_1_13_59m7ow,rozwiaz:rec_26_city130_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 48: po ticku skarbiec=-856 spichlerz=-569 -> 81/2; akcje=podatek,racje,rozwiaz:rec_34_city20_1yyhdtt,rozwiaz:rec_34_city52_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 48: po ticku skarbiec=-574 spichlerz=30 -> 13/94; akcje=podatek,rozwiaz:rec_27_city88_4100rd,rozwiaz:rec_28_city125_1uw1oi0",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 49: po ticku skarbiec=-193 spichlerz=73 -> 10/121; akcje=podatek,rozwiaz:rec_18_city72_rah1gw,rozwiaz:rec_20_city99_ho3l5h,r",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 49: po ticku skarbiec=-820 spichlerz=-531 -> 24/-56; akcje=podatek,racje,rozwiaz:rec_38_city20_181xil2,rozwiaz:rec_36_city1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 50: po ticku skarbiec=-278 spichlerz=-270 -> -5/157; akcje=podatek,racje,rozwiaz:wioska_7_96_24_7mc9lc,rozwiaz:rec_31_city90",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 50: po ticku skarbiec=-543 spichlerz=-201 -> 15/357; akcje=podatek,racje,rozwiaz:rec_30_city79_gm5h58",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 51: po ticku skarbiec=-248 spichlerz=116 -> -22/228; akcje=podatek,rozwiaz:rec_32_city119_j96ly7,rozwiaz:rec_35_city140_1oh3",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 51: po ticku skarbiec=-936 spichlerz=-413 -> 5/206; akcje=podatek,racje,rozwiaz:rec_40_city18_1o7wxog,rozwiaz:rec_36_city14",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 52: po ticku skarbiec=-857 spichlerz=-127 -> 14/159; akcje=podatek,racje,rozwiaz:rec_23_city101_13zo7m,rozwiaz:rec_36_city7",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 53: po ticku skarbiec=-687 spichlerz=2960 -> 10/3040; akcje=podatek,rozwiaz:wioska_5_41_114_76wdan,rozwiaz:rec_15_city58_ix",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 54: po ticku skarbiec=-635 spichlerz=3383 -> 10/3415; akcje=podatek,rozwiaz:rec_17_city73_1c3upph,rozwiaz:rec_18_city81_1xw",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 55: po ticku skarbiec=-626 spichlerz=3930 -> 1/3946; akcje=podatek,rozwiaz:rec_16_city66_eje89j",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 56: po ticku skarbiec=-646 spichlerz=4337 -> 11/4385; akcje=podatek,rozwiaz:rec_22_city100_mkhhib,rozwiaz:rec_22_city111_1e",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 56: po ticku skarbiec=-1006 spichlerz=8104 -> 0/8136; akcje=podatek,rozwiaz:rec_33_city31_14m9fid,rozwiaz:rec_33_city32_7et",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 57: po ticku skarbiec=-777 spichlerz=5768 -> 0/5832; akcje=podatek,rozwiaz:wioska_3_31_29_1qxdwqx",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 57: po ticku skarbiec=-1025 spichlerz=9420 -> 12/9500; akcje=podatek,rozwiaz:rec_33_city43_wqyurp,rozwiaz:rec_34_city30_w1e",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 58: po ticku skarbiec=-637 spichlerz=5641 -> 12/5673; akcje=podatek,rozwiaz:rec_29_city58_18cac2y,rozwiaz:rec_29_city66_1ac",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 58: po ticku skarbiec=-104 spichlerz=-131 -> 150/31; akcje=podatek,racje,rozwiaz:rec_29_city169_1rgeayf,rozwiaz:rec_38_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 58: po ticku skarbiec=-772 spichlerz=7009 -> 4/7105; akcje=podatek,rozwiaz:rec_37_city134_1x6j09g,rozwiaz:rec_38_city191_1n",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 60: po ticku skarbiec=-269 spichlerz=6 -> 0/70; akcje=podatek,rozwiaz:rec_25_city112_1mavj63,rozwiaz:rec_26_city150_1xldkyp",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "log",
+  "text": "[NewGame] AI nacje: {1: asyria, 2: babilonia, 3: grecy, 4: inkowie, 5: hetyci, 6: fenicjanie}",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 40] tura 42: po ticku skarbiec=-84 spichlerz=-160 -> 9/47; akcje=podatek,racje,rozwiaz:diffbonus_1_40_46vdka,rozwiaz:rec_27_city1_1m",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 42: po ticku skarbiec=786 spichlerz=-592 -> 1058/6; akcje=racje,rozwiaz:diffbonus_1_4_jrnoog,rozwiaz:diffbonus_1_4_x0hcr1,ro",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 42: po ticku skarbiec=-1067 spichlerz=-839 -> 8/435; akcje=podatek,racje,rozwiaz:rec_30_city134_hr9xki,rozwiaz:rec_30_city14",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 42: po ticku skarbiec=-1347 spichlerz=-150 -> 5/1190; akcje=podatek,racje,rozwiaz:rec_11_city12_1q03z3k,rozwiaz:rec_29_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 42: po ticku skarbiec=-1618 spichlerz=1974 -> 11/2758; akcje=podatek,rozwiaz:rec_29_city16_1bwc478,rozwiaz:rec_32_city136_1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 42: po ticku skarbiec=-748 spichlerz=-450 -> 7/522; akcje=podatek,racje,rozwiaz:wioska_7_112_52_1tzrc87,rozwiaz:rec_29_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 42: po ticku skarbiec=-679 spichlerz=-625 -> -46/517; akcje=podatek,racje,rozwiaz:diffbonus_1_19_8qqbxl,rozwiaz:rec_17_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 42: po ticku skarbiec=-944 spichlerz=-830 -> 8/136; akcje=podatek,racje,rozwiaz:wioska_10_134_71_1a4025s,rozwiaz:rec_19_cit",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 42: po ticku skarbiec=-1474 spichlerz=2268 -> 11/2684; akcje=podatek,rozwiaz:wioska_4_87_56_aivpkx,rozwiaz:rec_33_city27_kl",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 42: po ticku skarbiec=-861 spichlerz=363 -> 0/827; akcje=podatek,rozwiaz:diffbonus_1_28_1ex0x62,rozwiaz:rec_10_city31_1n4gv",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 42: po ticku skarbiec=2257 spichlerz=-1312 -> 2849/13; akcje=racje,rozwiaz:diffbonus_1_31_16xdz00,rozwiaz:diffbonus_1_31_1k",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 42: po ticku skarbiec=-745 spichlerz=-1498 -> 284/44; akcje=podatek,racje,rozwiaz:rec_38_city38_1v27mjk,rozwiaz:rec_41_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 42: po ticku skarbiec=-797 spichlerz=1641 -> 15/1705; akcje=podatek,rozwiaz:rec_31_city39_a2g2jm,rozwiaz:rec_38_city39_ddqd",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 40] tura 43: po ticku skarbiec=-45 spichlerz=-64 -> 0/74; akcje=podatek,racje,rozwiaz:rec_34_city1_137hmox",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 41] tura 43: po ticku skarbiec=-66 spichlerz=-160 -> 8/13; akcje=podatek,racje,rozwiaz:diffbonus_1_41_19fdpgz,rozwiaz:rec_24_city2_1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 43: po ticku skarbiec=529 spichlerz=-1310 -> 1345/12; akcje=racje,rozwiaz:wioska_5_44_76_1gm3fim,rozwiaz:diffbonus_1_1_10ehz",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 43: po ticku skarbiec=-473 spichlerz=325 -> -88/389; akcje=podatek,rozwiaz:rec_36_city126_14jb0cy,rozwiaz:rec_36_city12_17n",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 43: po ticku skarbiec=-766 spichlerz=2374 -> 7/2470; akcje=podatek,rozwiaz:rec_26_city54_vgidb4,rozwiaz:rec_35_city16_1uqas",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 43: po ticku skarbiec=-540 spichlerz=126 -> 4/366; akcje=podatek,rozwiaz:rec_29_city98_h4swr3,rozwiaz:rec_31_city48_1hbw3o9",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 43: po ticku skarbiec=-368 spichlerz=23 -> -23/103; akcje=podatek,rozwiaz:rec_39_city91_e51cjm,rozwiaz:rec_40_city121_1axwm",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 43: po ticku skarbiec=-928 spichlerz=2377 -> 2/2409; akcje=podatek,rozwiaz:rec_30_city27_13r7rax,rozwiaz:rec_30_city28_6qtx",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 43: po ticku skarbiec=-515 spichlerz=865 -> -29/945; akcje=podatek,rozwiaz:rec_28_city83_ilfj8r,rozwiaz:rec_28_city93_134dr",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 43: po ticku skarbiec=-612 spichlerz=-952 -> 13/254; akcje=podatek,racje,rozwiaz:rec_32_city103_1d5ijls,rozwiaz:rec_32_city",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 43: po ticku skarbiec=-820 spichlerz=1585 -> 8/1713; akcje=podatek,rozwiaz:rec_39_city50_19lvn9j,rozwiaz:diffbonus_1_37_1tc",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 41] tura 44: po ticku skarbiec=-57 spichlerz=-96 -> 8/32; akcje=podatek,racje,rozwiaz:rec_26_city2_1kh1yuy",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 44: po ticku skarbiec=307 spichlerz=-352 -> 355/13; akcje=racje,rozwiaz:rec_33_city7_1e9gcea",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 44: po ticku skarbiec=-376 spichlerz=234 -> 25/298; akcje=podatek,rozwiaz:wioska_2_93_69_1fjx0ys",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 44: po ticku skarbiec=-940 spichlerz=2019 -> 13/2115; akcje=podatek,rozwiaz:rec_30_city43_1jo5015,rozwiaz:rec_30_city49_pbf",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 44: po ticku skarbiec=-566 spichlerz=152 -> 7/392; akcje=podatek,rozwiaz:rec_37_city132_k3p2ng,rozwiaz:rec_37_city38_1lcrq7",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 45: po ticku skarbiec=-343 spichlerz=87 -> 16/103; akcje=podatek,rozwiaz:rec_41_city143_17wf891",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 41] tura 46: po ticku skarbiec=40 spichlerz=-112 -> 56/22; akcje=racje,rozwiaz:rec_27_city2_1kumcdj",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 46: po ticku skarbiec=-671 spichlerz=-694 -> 364/12; akcje=podatek,racje,rozwiaz:wioska_3_34_67_3dam0y,rozwiaz:rec_38_city45",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 46: po ticku skarbiec=-313 spichlerz=-398 -> 2/24; akcje=podatek,racje,rozwiaz:rec_16_city6_lzosh3,rozwiaz:rec_33_city8_ffoj",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 46: po ticku skarbiec=-439 spichlerz=216 -> -11/296; akcje=podatek,rozwiaz:rec_29_city118_9tlb0j,rozwiaz:rec_23_city14_xs3d",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 46: po ticku skarbiec=-353 spichlerz=-7 -> 6/613; akcje=podatek,racje,rozwiaz:rec_22_city110_1l9g3g6,rozwiaz:rec_28_city81_",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 46: po ticku skarbiec=-474 spichlerz=166 -> 1/278; akcje=podatek,rozwiaz:wioska_2_49_31_17xy9cp,rozwiaz:rec_41_city152_1uy2",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 47: po ticku skarbiec=-573 spichlerz=-275 -> 262/15; akcje=podatek,racje,rozwiaz:rec_39_city45_d3jhdf,rozwiaz:rec_39_city4_1",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 47: po ticku skarbiec=-361 spichlerz=382 -> 0/398; akcje=podatek,rozwiaz:rec_26_city53_1ul6lmk",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 47: po ticku skarbiec=-323 spichlerz=74 -> 35/90; akcje=podatek,rozwiaz:rec_9_city22_1yxjke8",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 22] tura 47: po ticku skarbiec=-286 spichlerz=-41 -> 12/362; akcje=podatek,racje,rozwiaz:rec_21_city121_vnym83",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 47: po ticku skarbiec=-996 spichlerz=561 -> -103/593; akcje=podatek,rozwiaz:rec_33_city111_11r4jh2,rozwiaz:rec_39_city122_7",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 48: po ticku skarbiec=-372 spichlerz=424 -> 11/488; akcje=podatek,rozwiaz:rec_27_city135_jhdeaz,rozwiaz:rec_27_city155_1r9q",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 48: po ticku skarbiec=-364 spichlerz=449 -> 7/481; akcje=podatek,rozwiaz:rec_29_city119_rd4ksj,rozwiaz:rec_29_city127_1r2ba",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 37] tura 48: po ticku skarbiec=-792 spichlerz=1914 -> 12/1930; akcje=podatek,rozwiaz:rec_30_city39_u8s9mc",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 49: po ticku skarbiec=-723 spichlerz=2990 -> 13/3006; akcje=podatek,rozwiaz:rec_29_city72_16wu540",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 50: po ticku skarbiec=-1061 spichlerz=430 -> 5/622; akcje=podatek,rozwiaz:rec_17_city43_4pnam3,rozwiaz:rec_18_city49_1nmddi",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 50: po ticku skarbiec=-533 spichlerz=1508 -> 0/1524; akcje=podatek,rozwiaz:rec_22_city131_orqkzp",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 51: po ticku skarbiec=-744 spichlerz=-201 -> 51/25; akcje=podatek,racje,rozwiaz:rec_39_city5_o1q0fo",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 51: po ticku skarbiec=-267 spichlerz=-389 -> -17/13; akcje=podatek,racje,rozwiaz:rec_25_city153_l46hvw,rozwiaz:rec_24_city14",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 51: po ticku skarbiec=-305 spichlerz=35 -> 15/67; akcje=podatek,rozwiaz:diffbonus_1_19_1fnhc94,rozwiaz:rec_29_city128_iv5ss",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 28] tura 51: po ticku skarbiec=-536 spichlerz=1821 -> 12/1837; akcje=podatek,rozwiaz:rec_24_city141_1vehta5",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 52: po ticku skarbiec=-260 spichlerz=-344 -> 8/74; akcje=podatek,racje,rozwiaz:rec_11_city8_1hwt1gs,rozwiaz:rec_18_city6_1q0",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 52: po ticku skarbiec=-763 spichlerz=3694 -> 5/3742; akcje=podatek,rozwiaz:rec_14_city47_gxo8c3,rozwiaz:rec_35_city79_bem26",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 52: po ticku skarbiec=-342 spichlerz=11 -> 6/43; akcje=podatek,rozwiaz:rec_16_city56_1pszjst,rozwiaz:rec_29_city138_17q2o0e",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 13] tura 53: po ticku skarbiec=-802 spichlerz=4062 -> 4/4206; akcje=podatek,rozwiaz:rec_13_city42_f1twd6,rozwiaz:rec_36_city17_1e3x7",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 53: po ticku skarbiec=-324 spichlerz=95 -> 10/111; akcje=podatek,rozwiaz:rec_29_city149_620pk5",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 54: po ticku skarbiec=-343 spichlerz=-76 -> 3/1076; akcje=podatek,racje,rozwiaz:rec_29_city157_10vwdnc",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 55: po ticku skarbiec=-358 spichlerz=437 -> 10/485; akcje=podatek,rozwiaz:rec_29_city164_1cdmsxf,rozwiaz:rec_29_city169_1jd",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 55: po ticku skarbiec=-1112 spichlerz=3516 -> 3/3644; akcje=podatek,rozwiaz:wioska_2_73_78_w0unsh,rozwiaz:rec_21_city73_1mx",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 25] tura 56: po ticku skarbiec=-1031 spichlerz=4771 -> 14/4915; akcje=podatek,rozwiaz:rec_33_city73_rt061z,rozwiaz:rec_33_city82_rqo",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 4] tura 57: po ticku skarbiec=-334 spichlerz=30 -> 40/46; akcje=podatek,rozwiaz:rec_37_city69_1h9ojkz",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 58: po ticku skarbiec=-809 spichlerz=1102 -> 51/1166; akcje=podatek,rozwiaz:rec_13_city45_bf8w0v",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 58: po ticku skarbiec=-612 spichlerz=1800 -> 13/1848; akcje=podatek,rozwiaz:rec_16_city46_1bfizd1,rozwiaz:rec_28_city9_xmznm",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 59: po ticku skarbiec=-580 spichlerz=2333 -> 4/2365; akcje=podatek,rozwiaz:rec_29_city154_1l2mj8r,rozwiaz:rec_29_city162_6jp",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 59: po ticku skarbiec=-1068 spichlerz=148 -> 2/308; akcje=podatek,rozwiaz:rec_37_city66_oj5xki,rozwiaz:rec_37_city84_mh4l14",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 1] tura 60: po ticku skarbiec=-856 spichlerz=1741 -> 43/1773; akcje=podatek,rozwiaz:rec_39_city60_10zgmjc",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 7] tura 60: po ticku skarbiec=-566 spichlerz=2951 -> 4/2967; akcje=podatek,rozwiaz:rec_32_city154_6vog4m",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 31] tura 60: po ticku skarbiec=-953 spichlerz=-105 -> 39/448; akcje=podatek,racje,rozwiaz:rec_40_city34_6q9199",
+  "kand": 1,
+  "base": 1,
+  "games": 2
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x1d94001c6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 54: po ticku skarbiec=-249 spichlerz=0 -> -167/124; akcje=podatek,racje; WYJĄTEK: brak dostępnych dźwigni: pozostało skarbi",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 56: po ticku skarbiec=-925 spichlerz=1835 -> 14/1867; akcje=podatek,rozwiaz:rec_23_city129_f1bpdt,rozwiaz:rec_27_city165_1e",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 57: po ticku skarbiec=-989 spichlerz=2366 -> 6/2430; akcje=podatek,rozwiaz:rec_34_city49_ss1xr6,rozwiaz:rec_34_city56_1lq8r",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 19] tura 59: po ticku skarbiec=-253 spichlerz=90 -> -44/202; akcje=podatek,rozwiaz:wioska_6_86_63_1o1xpi6,rozwiaz:rec_19_city91_10nj",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x316c001b8a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo",
+  "kand": 0,
+  "base": 1,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 10] tura 56: po ticku skarbiec=-920 spichlerz=373 -> 56/501; akcje=podatek,rozwiaz:wioska_5_152_31_1v33r8d",
+  "kand": 0,
+  "base": 1,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 16] tura 56: po ticku skarbiec=-739 spichlerz=4886 -> 13/4902; akcje=podatek,rozwiaz:diffbonus_1_16_17523ps",
+  "kand": 0,
+  "base": 1,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[NNS-AI 34] tura 59: po ticku skarbiec=1299 spichlerz=-460 -> 1395/30; akcje=racje,rozwiaz:rec_33_city37_12mrgpl,rozwiaz:rec_27_city106_1bb6",
+  "kand": 0,
+  "base": 1,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x383c0017b400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x14840017f400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo",
+  "kand": 0,
+  "base": 1,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x1f4c001c5000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo",
+  "kand": 1,
+  "base": 0,
+  "games": 1
+ },
+ {
+  "type": "warning",
+  "text": "[.WebGL-0x169c001c6800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo",
+  "kand": 0,
+  "base": 1,
+  "games": 1
+ }
+]

@@ -1,0 +1,132 @@
+{
+ "unique": 21,
+ "total": 303,
+ "items": [
+  {
+   "type": "warning",
+   "text": "[EndTurn] blocked: endTurnInProgress",
+   "count": 151,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[EndTurn] blocked: gameOver",
+   "count": 40,
+   "firstTurn": 18
+  },
+  {
+   "type": "warning",
+   "text": "[EndTurn] triggerPlayerEndTurn: START tura 1",
+   "count": 18,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[EndTurn] triggerPlayerEndTurn: DONE tura 2",
+   "count": 18,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[AI 34] Build blocked (epoka/tech): Wojownik",
+   "count": 17,
+   "firstTurn": 6
+  },
+  {
+   "type": "warning",
+   "text": "[AI 1] Build blocked (epoka/tech): Rydwan (woły)",
+   "count": 16,
+   "firstTurn": 7
+  },
+  {
+   "type": "warning",
+   "text": "[AI 1] Build blocked (epoka/tech): stolarnia",
+   "count": 10,
+   "firstTurn": 7
+  },
+  {
+   "type": "warning",
+   "text": "[AI 34] Build blocked (epoka/tech): Łucznik",
+   "count": 8,
+   "firstTurn": 6
+  },
+  {
+   "type": "warning",
+   "text": "[AI 28] Build blocked (epoka/tech): Łucznik egipski",
+   "count": 8,
+   "firstTurn": 18
+  },
+  {
+   "type": "warning",
+   "text": "[.WebGL-0x1e5c00179000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "count": 3,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=4 Saldo=-12",
+   "count": 3,
+   "firstTurn": 16
+  },
+  {
+   "type": "warning",
+   "text": "[NNS-AI 41] tura 12: po ticku skarbiec=-1 spichlerz=4 -> 3/4; akcje=podatek",
+   "count": 2,
+   "firstTurn": 11
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Nacja gracza: Rzymianie (rzymianie)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] AI nacje: {1: asyria, 2: grecy, 3: egipt, 4: harappa, 5: hetyci, 6: fenicjanie}",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] tempoGry = dluga · kosztJednostekPace = wysoki · buildingCostPace = wysoki · wzrostLudnosciPace = wysoki · ruchSwiataPace = dlugi · epoka= 2 (braz) · typSwiata= kontynenty (Kontynenty) · jakoscMapy= Wysoka → render=high, mapDetail=high · advanced={\"barbariansLevel\":\"trudny\",\"battleAlwaysManual\":false,\"hitMode\":\"losowe\",\"wzrostSurowcowZEpoka\":false,\"diplomacyWarLevel\":\"trudna\",\"kulturaReligiaLevel\":\"trudny\",\"kulturaReligiaLevelAI\":\"trudny\",\"victoryMode\":\"moc_i_dominacja\",\"buildingCostPa",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Tech wcześniejszych epok: 12 · epoka start= braz",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Mapa: 168x120 seed=4242 typ=kontynenty rywale=2 typy=15",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[ClusterStart] deferred foreign clusters: założono 28 z 39 (11 odrzuconych przez canFoundCity)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[.WebGL-0x1e5c00179000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[AI 1] Build blocked (epoka/tech): Łucznik sumeryjski",
+   "count": 1,
+   "firstTurn": 7
+  },
+  {
+   "type": "log",
+   "text": "[Victory] PRZEGRANA (tura 19) gracz=0 rodzaj=przegrana",
+   "count": 1,
+   "firstTurn": 18
+  }
+ ]
+}

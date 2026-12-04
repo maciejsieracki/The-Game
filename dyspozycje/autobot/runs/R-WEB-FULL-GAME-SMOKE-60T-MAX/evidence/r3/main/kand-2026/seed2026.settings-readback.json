@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "snapKeys": [
+    "wersja",
+    "tura",
+    "seed",
+    "resourceLedgerHistory",
+    "units",
+    "cities",
+    "exploredByHuman",
+    "gracze",
+    "humanOwnerIds",
+    "activeHumanOwnerId",
+    "wzrostLudnosciPaceV85",
+    "recruitFollowGeneralDefault",
+    "recruitGeneralNoticeShown",
+    "cityProd",
+    "cityBuilt",
+    "aiResearchDone",
+    "diploRelations",
+    "tradeRoutes",
+    "meta",
+    "mapQuality",
+    "renderQuality",
+    "mapDetailQuality",
+    "mapSnapshot"
+  ],
+  "player": {
+    "buildingCostPace": "wysoki",
+    "kosztJednostekPace": "wysoki",
+    "wzrostLudnosciPace": "wysoki",
+    "ruchSwiataPace": "dlugi",
+    "tempoGry": "dluga",
+    "era": 2,
+    "wzrostLudnosciPaceV85": "wysoki"
+  },
+  "meta": {
+    "loadLandFraction": 80,
+    "loadMapSize": "Standardowy",
+    "loadTypSwiata": "kontynenty"
+  },
+  "newGameParams": {
+    "civId": "rzymianie",
+    "civName": "Rzymianie",
+    "epoch": "Epoka Brązu",
+    "epochId": "braz",
+    "difficulty": "Trudny",
+    "mapSize": "Standardowy",
+    "rivals": "2",
+    "speed": "Długa",
+    "worldType": "Kontynenty",
+    "typSwiata": "kontynenty",
+    "seed": 2026,
+    "mapQualityLabel": "Wysoka",
+    "mapQuality": "high",
+    "renderQualityLabel": "Wysoka",
+    "mapDetailQualityLabel": "Wysoka",
+    "renderQuality": "high",
+    "mapDetailQuality": "high",
+    "civTypesCount": 15,
+    "cityStatesCount": 2,
+    "worldDensity": {
+      "resources": "high",
+      "rivers": "high",
+      "desert": "high",
+      "forest": "high",
+      "relief": "high"
+    },
+    "worldDensityLabels": {
+      "resources": "Dużo",
+      "rivers": "Dużo",
+      "desert": "Dużo",
+      "forest": "Dużo",
+      "relief": "Dużo"
+    },
+    "landFractionPercent": 80,
+    "advanced": {
+      "barbariansLevel": "trudny",
+      "battleAlwaysManual": false,
+      "hitMode": "losowe",
+      "wzrostSurowcowZEpoka": false,
+      "diplomacyWarLevel": "trudna",
+      "kulturaReligiaLevel": "trudny",
+      "kulturaReligiaLevelAI": "trudny",
+      "victoryMode": "moc_i_dominacja",
+      "buildingCostPace": "wysoki",
+      "kosztJednostekPace": "wysoki",
+      "wzrostLudnosciPace": "wysoki",
+      "ruchSwiataPace": "dlugi",
+      "landFractionPercent": 80,
+      "landFractionCustom": true,
+      "cityStateDifficultyOverride": "hard",
+      "cityLimitBase": 10
+    },
+    "villageRewardsEnabled": true,
+    "dealsEndTurnGate": true,
+    "playerEpochWarEnabled": true,
+    "administratorsEnabled": false,
+    "fogRevealKeyFEnabled": false
+  },
+  "settingsLive": {
+    "diplomacyWarLevel": "trudna",
+    "kulturaReligiaLevel": "trudny",
+    "kulturaReligiaLevelAI": "trudny",
+    "wzrostSurowcowZEpoka": false,
+    "kosztJednostekPace": "wysoki",
+    "difficulty": "hard"
+  },
+  "workPool": {
+    "cities": [
+      {
+        "id": "city0",
+        "procentBudynki": 50
+      }
+    ],
+    "pool": 0
+  },
+  "barbarians": {
+    "barbariansLevel": "trudny"
+  },
+  "density": {
+    "hexRiverPresent": 5653,
+    "riverPaths": 196,
+    "deposits": 0,
+    "overlayByName": {
+      "brak": 7583,
+      "las": 11907,
+      "zloze_gliny": 578,
+      "zloze_konia": 92
+    }
+  },
+  "map": {
+    "szerokoscQ": 168,
+    "wysokoscR": 120,
+    "hexes": 20160,
+    "land": 16130,
+    "water": 4030,
+    "landFractionActual": 0.8001,
+    "byTerrain": {
+      "morze": 420,
+      "plytkie_morze": 3610,
+      "laka": 7556,
+      "gory": 2410,
+      "wzgorza": 3261,
+      "polarny": 425,
+      "rownina": 2293,
+      "pustynia": 185
+    }
+  }
+}

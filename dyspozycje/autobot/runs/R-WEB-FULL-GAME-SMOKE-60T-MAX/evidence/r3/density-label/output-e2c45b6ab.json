@@ -1,0 +1,74 @@
+{
+ "menuLabels": [
+  "Mało",
+  "Normalnie",
+  "Dużo"
+ ],
+ "results": [
+  {
+   "label": "Mało",
+   "codepoints": [
+    77,
+    97,
+    322,
+    111
+   ],
+   "tier": "low"
+  },
+  {
+   "label": "Normalnie",
+   "codepoints": [
+    78,
+    111,
+    114,
+    109,
+    97,
+    108,
+    110,
+    105,
+    101
+   ],
+   "tier": "medium"
+  },
+  {
+   "label": "Dużo",
+   "codepoints": [
+    68,
+    117,
+    380,
+    111
+   ],
+   "tier": "medium"
+  },
+  {
+   "label": "Dużo",
+   "codepoints": [
+    68,
+    117,
+    380,
+    111
+   ],
+   "tier": "medium"
+  },
+  {
+   "label": "Duzo",
+   "codepoints": [
+    68,
+    117,
+    122,
+    111
+   ],
+   "tier": "high"
+  },
+  {
+   "label": "high",
+   "codepoints": [
+    104,
+    105,
+    103,
+    104
+   ],
+   "tier": "high"
+  }
+ ]
+}

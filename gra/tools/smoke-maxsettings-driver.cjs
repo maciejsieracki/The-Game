@@ -230,6 +230,8 @@ function patchRunnerSource(src) {
       /(    fs\.appendFileSync\(jsonlPath, JSON\.stringify\(r\.rec\) \+ '\\n'\);\n)/,
       "$1    await require('./smoke-maxsettings-driver.cjs').perTurnProbe(page, SEED, OUT, r.rec.turn);\n",
     ],
+    // czas oczekiwania na koniec generowania swiata (domyslnie 600000 ms w runnerze; przy duzym obciazeniu maszyny/ziarno 2026 na maksimach za krotki)
+    [/\}, null, \{ timeout: 600000, polling: 500 \}\);\n  \}\n  if \(fresh\)/, "}, null, { timeout: +(process.env.SMOKE_GEN_TIMEOUT_MS || 600000), polling: 500 });\n  }\n  if (fresh)"],
     [/if \(require\.main === module\) \{/, 'if (true) {'],
   );
   if (process.env.SMOKE_NO_SUPPRESS === '1') {

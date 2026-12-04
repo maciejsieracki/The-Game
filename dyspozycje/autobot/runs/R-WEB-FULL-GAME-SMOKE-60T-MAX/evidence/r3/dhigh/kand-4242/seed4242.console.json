@@ -1,0 +1,72 @@
+{
+ "unique": 11,
+ "total": 21,
+ "items": [
+  {
+   "type": "warning",
+   "text": "[EndTurn] blocked: endTurnInProgress",
+   "count": 9,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[.WebGL-0x201402ee8c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "count": 3,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Nacja gracza: Rzymianie (rzymianie)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] AI nacje: {1: asyria, 2: grecy, 3: egipt, 4: harappa, 5: hetyci, 6: fenicjanie}",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] tempoGry = dluga · kosztJednostekPace = wysoki · buildingCostPace = wysoki · wzrostLudnosciPace = wysoki · ruchSwiataPace = dlugi · epoka= 2 (braz) · typSwiata= kontynenty (Kontynenty) · jakoscMapy= Wysoka → render=high, mapDetail=high · advanced={\"barbariansLevel\":\"trudny\",\"battleAlwaysManual\":false,\"hitMode\":\"losowe\",\"wzrostSurowcowZEpoka\":false,\"diplomacyWarLevel\":\"trudna\",\"kulturaReligiaLevel\":\"trudny\",\"kulturaReligiaLevelAI\":\"trudny\",\"victoryMode\":\"moc_i_dominacja\",\"buildingCostPa",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Tech wcześniejszych epok: 12 · epoka start= braz",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Mapa: 168x120 seed=4242 typ=kontynenty rywale=2 typy=15",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[.WebGL-0x201402ee8c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[ClusterStart] deferred foreign clusters: założono 27 z 39 (12 odrzuconych przez canFoundCity)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[EndTurn] triggerPlayerEndTurn: START tura 1",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "warning",
+   "text": "[EndTurn] triggerPlayerEndTurn: DONE tura 2",
+   "count": 1,
+   "firstTurn": 0
+  }
+ ]
+}
