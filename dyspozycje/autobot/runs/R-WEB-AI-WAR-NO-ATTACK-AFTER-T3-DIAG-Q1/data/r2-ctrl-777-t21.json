@@ -1,0 +1,7936 @@
+{
+ "mode": "ctrl",
+ "seed": 777,
+ "turns": 20,
+ "rad": 3,
+ "rows": [
+  {
+   "turn": 1,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 41,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 44,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 50,
+       "r": 27
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 60,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 34
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 80,
+       "r": 54
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 93,
+       "r": 56
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 97,
+       "r": 13
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 9
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 17,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 29,
+       "r": 15
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 18,
+       "r": 59
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 27,
+       "r": 59
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ]
+  },
+  {
+   "turn": 2,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 41,
+       "r": 39
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 41,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 48,
+       "r": 29
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 59,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 33
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 80,
+       "r": 53
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 94,
+       "r": 57
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 96,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 17,
+       "r": 11
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 30,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 18,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 26,
+       "r": 59
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ]
+  },
+  {
+   "turn": 3,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 41,
+       "r": 40
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 44,
+       "r": 39
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 47,
+       "r": 30
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 58,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 31
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 83,
+       "r": 51
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 92,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 93,
+       "r": 13
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 15
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 78,
+       "r": 14
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 74,
+       "r": 14
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 19,
+       "r": 9
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 29,
+       "r": 11
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 18,
+       "r": 62
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 25,
+       "r": 57
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ]
+  },
+  {
+   "turn": 4,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 45,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 44,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 43,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 39,
+       "r": 34
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 45,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 49,
+       "r": 43
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 49,
+       "r": 31
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 59,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 61,
+       "r": 29
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_83_51_1hezj03",
+       "tg": null,
+       "q": 80,
+       "r": 53
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 86,
+       "r": 51
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 79,
+       "r": 54
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 72,
+       "r": 60
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 89,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 88,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 86,
+       "r": 57
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 92,
+       "r": 13
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 78,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 74,
+       "r": 17
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 20,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 16,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 13,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 26,
+       "r": 11
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_18_62_x0cgc4",
+       "tg": null,
+       "q": 17,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 16,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 26,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 29,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 26,
+       "r": 59
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ]
+  },
+  {
+   "turn": 5,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 56,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 46,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 46,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 42,
+       "r": 34
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 47,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 52,
+       "r": 43
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 52,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 52,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 59,
+       "r": 41
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 59,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 60,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 54,
+       "r": 35
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_83_51_1hezj03",
+       "tg": null,
+       "q": 79,
+       "r": 55
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 87,
+       "r": 51
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 77,
+       "r": 53
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 72,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 87,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 87,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 85,
+       "r": 57
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 91,
+       "r": 16
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 79,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 79,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 74,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 22,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 17,
+       "r": 18
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 14,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 23,
+       "r": 11
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 29,
+       "r": 15
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city36_h1645g",
+       "tg": null,
+       "q": 25,
+       "r": 15
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_18_62_x0cgc4",
+       "tg": null,
+       "q": 17,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 15,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 27,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 29,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 27,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ]
+  },
+  {
+   "turn": 6,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 64,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 49,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 49,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 45,
+       "r": 33
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 50,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 52,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 52,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 52,
+       "r": 30
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 59,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 57,
+       "r": 41
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 62,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 53,
+       "r": 38
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_83_51_1hezj03",
+       "tg": null,
+       "q": 77,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 84,
+       "r": 51
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 77,
+       "r": 52
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 72,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 85,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 87,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 87,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 84,
+       "r": 60
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 92,
+       "r": 18
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city25_17n6hse",
+       "tg": null,
+       "q": 95,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 76,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 76,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 75,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 22,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 16,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 14,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 22,
+       "r": 14
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 26,
+       "r": 15
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city36_h1645g",
+       "tg": null,
+       "q": 22,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_18_62_x0cgc4",
+       "tg": null,
+       "q": 17,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 14,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 14,
+       "r": 57
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 28,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 29,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 28,
+       "r": 62
+      }
+     ]
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ]
+  },
+  {
+   "turn": 7,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 69,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 50,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 52,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 48,
+       "r": 31
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 51,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 52,
+       "r": 45
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 55,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 55,
+       "r": 25
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 60,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 59,
+       "r": 38
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 63,
+       "r": 30
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 64,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 56,
+       "r": 37
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_7_77_52_6kwuk9",
+       "tg": null,
+       "q": 78,
+       "r": 52
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 84,
+       "r": 53
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 79,
+       "r": 53
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 73,
+       "r": 60
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 87,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 87,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 87,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 81,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 93,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city25_17n6hse",
+       "tg": null,
+       "q": 95,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 78,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 77,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 20,
+       "r": 15
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 15,
+       "r": 21
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 14,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 21,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 26,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city36_h1645g",
+       "tg": null,
+       "q": 19,
+       "r": 19
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_18_62_x0cgc4",
+       "tg": null,
+       "q": 17,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 12,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 13,
+       "r": 56
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 27,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 8,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 71,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 52,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 55,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 51,
+       "r": 31
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 53,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 53,
+       "r": 47
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 58,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 57,
+       "r": 25
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 61,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 62,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city16_112yswy",
+       "tg": null,
+       "q": 57,
+       "r": 39
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 65,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 67,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 59,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_7_77_52_6kwuk9",
+       "tg": null,
+       "q": 79,
+       "r": 52
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 87,
+       "r": 51
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 81,
+       "r": 50
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 73,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 89,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 82,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 88,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 88,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 78,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 94,
+       "r": 21
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city25_17n6hse",
+       "tg": null,
+       "q": 94,
+       "r": 21
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 79,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 79,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 79,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 23,
+       "r": 13
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 17,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 17,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 22,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 26,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city36_h1645g",
+       "tg": null,
+       "q": 16,
+       "r": 21
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_13_56_ji8fw1",
+       "tg": null,
+       "q": 14,
+       "r": 56
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 11,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 12,
+       "r": 59
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 29,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 30,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 29,
+       "r": 59
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 9,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 98,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 54,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 58,
+       "r": 32
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 54,
+       "r": 30
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 56,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 56,
+       "r": 47
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 60,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 58,
+       "r": 26
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 62,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 65,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_it0a4s",
+       "tg": null,
+       "q": 58,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_1fwhywi",
+       "tg": null,
+       "q": 58,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city16_112yswy",
+       "tg": null,
+       "q": 55,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 68,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 69,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 62,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_7_77_52_6kwuk9",
+       "tg": null,
+       "q": 79,
+       "r": 54
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 90,
+       "r": 49
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 81,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 74,
+       "r": 60
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 91,
+       "r": 56
+      },
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 84,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 89,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 89,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 75,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 97,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city25_17n6hse",
+       "tg": null,
+       "q": 97,
+       "r": 19
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 80,
+       "r": 21
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 80,
+       "r": 21
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 80,
+       "r": 21
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 26,
+       "r": 11
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 20,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 20,
+       "r": 19
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 21,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 23,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city36_h1645g",
+       "tg": null,
+       "q": 14,
+       "r": 22
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_13_56_ji8fw1",
+       "tg": null,
+       "q": 16,
+       "r": 56
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 11,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 27,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 27,
+       "r": 62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 10,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 102,
+   "meTotal": 2,
+   "aiNear": [
+    {
+     "id": "diffbonus_1_25_ft7i1t",
+     "owner": 25,
+     "typ": "Zwiadowca",
+     "q": 80,
+     "r": 21,
+     "hp": 0,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "rec_4_city29_1y0vwk",
+     "owner": 25,
+     "typ": "Zwiadowca",
+     "q": 80,
+     "r": 21,
+     "hp": 0,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "rec_4_city30_1d3kk0x",
+     "owner": 25,
+     "typ": "Zwiadowca",
+     "q": 80,
+     "r": 21,
+     "hp": 0,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 57,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 61,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 56,
+       "r": 28
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 57,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 59,
+       "r": 45
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 61,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 60,
+       "r": 26
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 62,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 67,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_it0a4s",
+       "tg": null,
+       "q": 56,
+       "r": 40
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_1fwhywi",
+       "tg": null,
+       "q": 56,
+       "r": 40
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 68,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 68,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 65,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_7_77_52_6kwuk9",
+       "tg": null,
+       "q": 78,
+       "r": 56
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 93,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 83,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 77,
+       "r": 60
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 86,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 90,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 90,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 72,
+       "r": 64
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 98,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city25_17n6hse",
+       "tg": null,
+       "q": 98,
+       "r": 19
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 80,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 80,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 80,
+       "r": 23
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 29,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 22,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 23,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 19,
+       "r": 9
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 22,
+       "r": 9
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_13_56_ji8fw1",
+       "tg": null,
+       "q": 17,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 28,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 28,
+       "r": 64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 11,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 107,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 60,
+       "r": 29
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 64,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 59,
+       "r": 28
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 59,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 61,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 63,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 61,
+       "r": 26
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 67,
+       "r": 39
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_it0a4s",
+       "tg": null,
+       "q": 55,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_1fwhywi",
+       "tg": null,
+       "q": 55,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 68,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 68,
+       "r": 39
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 66,
+       "r": 37
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_7_77_52_6kwuk9",
+       "tg": null,
+       "q": 77,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 94,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 75,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 88,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 92,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 92,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 70,
+       "r": 64
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 83,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 83,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 83,
+       "r": 23
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 31,
+       "r": 10
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 24,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 26,
+       "r": 16
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 16,
+       "r": 10
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 21,
+       "r": 9
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 29,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 29,
+       "r": 64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 12,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 113,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 63,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 65,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 62,
+       "r": 28
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 61,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 63,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 65,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city9_5rsi87",
+       "tg": null,
+       "q": 62,
+       "r": 26
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_12_city13_896b1r",
+       "tg": null,
+       "q": 61,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_1e3ijxo",
+       "tg": null,
+       "q": 61,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 67,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 67,
+       "r": 40
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 68,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 66,
+       "r": 40
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 95,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 78,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 90,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 94,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 94,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 69,
+       "r": 64
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 84,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 84,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 84,
+       "r": 23
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 33,
+       "r": 11
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 26,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 27,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 13,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 19,
+       "r": 9
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 13,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 120,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 63,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 65,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 63,
+       "r": 30
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 63,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 66,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 64,
+       "r": 40
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_7ltfiu",
+       "tg": null,
+       "q": 61,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 61,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city13_896b1r",
+       "tg": null,
+       "q": 60,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_1e3ijxo",
+       "tg": null,
+       "q": 60,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 69,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 67,
+       "r": 40
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city16_hl21tx",
+       "tg": null,
+       "q": 67,
+       "r": 44
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 67,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 96,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 80,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 81,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 91,
+       "r": 56
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 97,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 97,
+       "r": 62
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 84,
+       "r": 24
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 84,
+       "r": 24
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 84,
+       "r": 24
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 30,
+       "r": 16
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 29,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 10,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 16,
+       "r": 10
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 14,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 126,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 65,
+       "r": 32
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 65,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 65,
+       "r": 31
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 63,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 66,
+       "r": 45
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 65,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_7ltfiu",
+       "tg": null,
+       "q": 60,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 60,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city13_896b1r",
+       "tg": null,
+       "q": 59,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_1e3ijxo",
+       "tg": null,
+       "q": 59,
+       "r": 43
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 70,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city17_19yx93g",
+       "tg": null,
+       "q": 68,
+       "r": 43
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 97,
+       "r": 49
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 82,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 84,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 97,
+       "r": 63
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 97,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": []
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 32,
+       "r": 16
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 30,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 13,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 15,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 146,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 68,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 68,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 65,
+       "r": 34
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 66,
+       "r": 39
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 68,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 66,
+       "r": 44
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_7ltfiu",
+       "tg": null,
+       "q": 59,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 59,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city13_896b1r",
+       "tg": null,
+       "q": 58,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_1e3ijxo",
+       "tg": null,
+       "q": 58,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 70,
+       "r": 40
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 70,
+       "r": 38
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 98,
+       "r": 50
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 79,
+       "r": 48
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 86,
+       "r": 64
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": []
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": []
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 33,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 29,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 10,
+       "r": 11
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 11,
+       "r": 11
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 16,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 150,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 69,
+       "r": 33
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 70,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 65,
+       "r": 37
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 69,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 70,
+       "r": 41
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 66,
+       "r": 45
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_7ltfiu",
+       "tg": null,
+       "q": 58,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_59_41_xfil4x",
+       "tg": null,
+       "q": 58,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 69,
+       "r": 42
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": []
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 98,
+       "r": 51
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 77,
+       "r": 50
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 87,
+       "r": 64
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": []
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": []
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_17_city33_moijxg",
+       "tg": null,
+       "q": 14,
+       "r": 16
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 34,
+       "r": 17
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 29,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 11,
+       "r": 10
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 17,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 162,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_18_city4_1jlbgdu",
+       "tg": null,
+       "q": 38,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 69,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 67,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city4_u7qvtr",
+       "tg": null,
+       "q": 36,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city6_d7mmkl",
+       "tg": null,
+       "q": 44,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city8_1lwa654",
+       "tg": null,
+       "q": 48,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city46_1two491",
+       "tg": null,
+       "q": 49,
+       "r": 44
+      },
+      {
+       "t": "move",
+       "u": "rec_13_city51_rkhla0",
+       "tg": null,
+       "q": 50,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city68_ebc6ex",
+       "tg": null,
+       "q": 51,
+       "r": 46
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city12_t1nedq",
+       "tg": null,
+       "q": 52,
+       "r": 32
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city88_n61csc",
+       "tg": null,
+       "q": 55,
+       "r": 31
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 70,
+       "r": 40
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city17_9gx9j2",
+       "tg": null,
+       "q": 54,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city47_14ehdw2",
+       "tg": null,
+       "q": 58,
+       "r": 32
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 97,
+       "r": 54
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 80,
+       "r": 49
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 88,
+       "r": 64
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_12v28aa",
+       "tg": null,
+       "q": 93,
+       "r": 55
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_cmek3d",
+       "tg": null,
+       "q": 93,
+       "r": 55
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city30_irzzuz",
+       "tg": null,
+       "q": 74,
+       "r": 13
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_17_city33_moijxg",
+       "tg": null,
+       "q": 16,
+       "r": 15
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_w0fuu3",
+       "tg": null,
+       "q": 16,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city34_qvfdt2",
+       "tg": null,
+       "q": 16,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 27,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_13bkk7o",
+       "tg": null,
+       "q": 27,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city36_m3hr7s",
+       "tg": null,
+       "q": 23,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city37_de239v",
+       "tg": null,
+       "q": 24,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city44_yxr4hc",
+       "tg": null,
+       "q": 31,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_18_city40_15b1cg2",
+       "tg": null,
+       "q": 12,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_1mblmei",
+       "tg": null,
+       "q": 15,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city85_1czni0k",
+       "tg": null,
+       "q": 21,
+       "r": 55
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_r2xwgp",
+       "tg": null,
+       "q": 28,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_d749cd",
+       "tg": null,
+       "q": 28,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city42_1mvrn7a",
+       "tg": null,
+       "q": 25,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city57_1pl3kz9",
+       "tg": null,
+       "q": 30,
+       "r": 59
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 18,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 174,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_18_city4_1jlbgdu",
+       "tg": null,
+       "q": 40,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 70,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 69,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city4_u7qvtr",
+       "tg": null,
+       "q": 36,
+       "r": 37
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 70,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city6_d7mmkl",
+       "tg": null,
+       "q": 45,
+       "r": 39
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city8_1lwa654",
+       "tg": null,
+       "q": 50,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city46_1two491",
+       "tg": null,
+       "q": 51,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_13_city51_rkhla0",
+       "tg": null,
+       "q": 52,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city68_ebc6ex",
+       "tg": null,
+       "q": 52,
+       "r": 45
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 69,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city12_t1nedq",
+       "tg": null,
+       "q": 54,
+       "r": 32
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city88_n61csc",
+       "tg": null,
+       "q": 55,
+       "r": 33
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": []
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "attack",
+       "u": "rec_9_city17_9gx9j2",
+       "tg": "barb_17_bc_532729_11_hthd59",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city47_14ehdw2",
+       "tg": null,
+       "q": 56,
+       "r": 33
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 97,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 77,
+       "r": 50
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 90,
+       "r": 63
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_12v28aa",
+       "tg": null,
+       "q": 95,
+       "r": 55
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_cmek3d",
+       "tg": null,
+       "q": 95,
+       "r": 55
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 91,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 91,
+       "r": 58
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city30_irzzuz",
+       "tg": null,
+       "q": 74,
+       "r": 15
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_w0fuu3",
+       "tg": null,
+       "q": 18,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city34_qvfdt2",
+       "tg": null,
+       "q": 18,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city32_11tu5rr",
+       "tg": null,
+       "q": 16,
+       "r": 16
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 26,
+       "r": 18
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_13bkk7o",
+       "tg": null,
+       "q": 26,
+       "r": 21
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city35_ata44c",
+       "tg": null,
+       "q": 10,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city36_m3hr7s",
+       "tg": null,
+       "q": 22,
+       "r": 18
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city37_de239v",
+       "tg": null,
+       "q": 24,
+       "r": 23
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city44_yxr4hc",
+       "tg": null,
+       "q": 32,
+       "r": 12
+      },
+      {
+       "t": "move",
+       "u": "rec_19_city50_1q23f9g",
+       "tg": null,
+       "q": 34,
+       "r": 17
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_1mblmei",
+       "tg": null,
+       "q": 17,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city40_15b1cg2",
+       "tg": null,
+       "q": 12,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_1jkjxj0",
+       "tg": null,
+       "q": 16,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city85_1czni0k",
+       "tg": null,
+       "q": 19,
+       "r": 56
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city42_1mvrn7a",
+       "tg": null,
+       "q": 26,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_r2xwgp",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_d749cd",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city57_1pl3kz9",
+       "tg": null,
+       "q": 28,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city66_fcfzg9",
+       "tg": null,
+       "q": 27,
+       "r": 62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 19,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 182,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 2,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 69,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 68,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city4_u7qvtr",
+       "tg": null,
+       "q": 36,
+       "r": 38
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_12_city46_1two491",
+       "tg": null,
+       "q": 49,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city6_d7mmkl",
+       "tg": null,
+       "q": 45,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city8_1lwa654",
+       "tg": null,
+       "q": 52,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_13_city51_rkhla0",
+       "tg": null,
+       "q": 54,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city68_ebc6ex",
+       "tg": null,
+       "q": 53,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city87_19fczua",
+       "tg": null,
+       "q": 55,
+       "r": 43
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 49,
+       "r": 25
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city12_t1nedq",
+       "tg": null,
+       "q": 54,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city88_n61csc",
+       "tg": null,
+       "q": 55,
+       "r": 34
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_20_city13_19gm5v8",
+       "tg": null,
+       "q": 61,
+       "r": 43
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_15_city47_14ehdw2",
+       "tg": null,
+       "q": 57,
+       "r": 34
+      },
+      {
+       "t": "attack",
+       "u": "rec_9_city17_9gx9j2",
+       "tg": "barb_17_bc_532729_11_hthd59",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "attack",
+       "u": "rec_20_city17_1lkv59g",
+       "tg": "barb_17_bc_532729_11_hthd59",
+       "q": null,
+       "r": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 97,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 80,
+       "r": 49
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 92,
+       "r": 61
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_12v28aa",
+       "tg": null,
+       "q": 95,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_cmek3d",
+       "tg": null,
+       "q": 95,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 92,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 89,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_19_city91_3glgby",
+       "tg": null,
+       "q": 95,
+       "r": 54
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_9_city30_irzzuz",
+       "tg": null,
+       "q": 73,
+       "r": 16
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_w0fuu3",
+       "tg": null,
+       "q": 20,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city34_qvfdt2",
+       "tg": null,
+       "q": 20,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city32_11tu5rr",
+       "tg": null,
+       "q": 14,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_17_city44_yxr4hc",
+       "tg": null,
+       "q": 30,
+       "r": 13
+      },
+      {
+       "t": "move",
+       "u": "rec_19_city50_1q23f9g",
+       "tg": null,
+       "q": 33,
+       "r": 16
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 27,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_13bkk7o",
+       "tg": null,
+       "q": 26,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city36_m3hr7s",
+       "tg": null,
+       "q": 23,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city36_1yswini",
+       "tg": null,
+       "q": 23,
+       "r": 18
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_1jkjxj0",
+       "tg": null,
+       "q": 17,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city85_1czni0k",
+       "tg": null,
+       "q": 17,
+       "r": 57
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city40_15b1cg2",
+       "tg": null,
+       "q": 14,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city85_cnipg6",
+       "tg": null,
+       "q": 21,
+       "r": 54
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city105_12po6f1",
+       "tg": null,
+       "q": 19,
+       "r": 52
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_r2xwgp",
+       "tg": null,
+       "q": 28,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_d749cd",
+       "tg": null,
+       "q": 28,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city42_1mvrn7a",
+       "tg": null,
+       "q": 27,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city66_fcfzg9",
+       "tg": null,
+       "q": 27,
+       "r": 60
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 30,
+       "r": 64
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city57_1pl3kz9",
+       "tg": null,
+       "q": 26,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city41_1bg5kip",
+       "tg": null,
+       "q": 28,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city42_111iubp",
+       "tg": null,
+       "q": 25,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city57_rnzz6v",
+       "tg": null,
+       "q": 30,
+       "r": 59
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 20,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 202,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 20,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 1,
+    "ai": 3,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 70,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 69,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city4_u7qvtr",
+       "tg": null,
+       "q": 36,
+       "r": 39
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city58_168fbv1",
+       "tg": null,
+       "q": 40,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city67_1ehjfcu",
+       "tg": null,
+       "q": 45,
+       "r": 29
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city78_14qg44b",
+       "tg": null,
+       "q": 41,
+       "r": 39
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city4_19263rg",
+       "tg": null,
+       "q": 36,
+       "r": 36
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_15_city68_ebc6ex",
+       "tg": null,
+       "q": 51,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city87_19fczua",
+       "tg": null,
+       "q": 54,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_la4ea5",
+       "tg": null,
+       "q": 45,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_1luvqli",
+       "tg": null,
+       "q": 45,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city7_10pzjbt",
+       "tg": null,
+       "q": 44,
+       "r": 41
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city6_1mvshf8",
+       "tg": null,
+       "q": 45,
+       "r": 42
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city6_d7mmkl",
+       "tg": null,
+       "q": 46,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city8_1lwa654",
+       "tg": null,
+       "q": 53,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city46_1two491",
+       "tg": null,
+       "q": 51,
+       "r": 40
+      },
+      {
+       "t": "move",
+       "u": "rec_13_city51_rkhla0",
+       "tg": null,
+       "q": 53,
+       "r": 36
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city59_1hyzwq6",
+       "tg": null,
+       "q": 52,
+       "r": 40
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_wgu8xq",
+       "tg": null,
+       "q": 51,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_1w2arso",
+       "tg": null,
+       "q": 51,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city10_16cob29",
+       "tg": null,
+       "q": 51,
+       "r": 25
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city10_lb9lv0",
+       "tg": null,
+       "q": 46,
+       "r": 27
+      },
+      {
+       "t": "attack",
+       "u": "rec_9_city12_t1nedq",
+       "tg": "barb_20_bc_532729_11_oyl6sq",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city60_jxfno9",
+       "tg": null,
+       "q": 54,
+       "r": 28
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city88_n61csc",
+       "tg": null,
+       "q": 54,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city88_1fb07bj",
+       "tg": null,
+       "q": 57,
+       "r": 31
+      },
+      {
+       "t": "move",
+       "u": "rec_21_city96_9n3jgn",
+       "tg": null,
+       "q": 54,
+       "r": 33
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_20_city13_19gm5v8",
+       "tg": null,
+       "q": 60,
+       "r": 43
+      },
+      {
+       "t": "move",
+       "u": "rec_12_city13_896b1r",
+       "tg": null,
+       "q": 57,
+       "r": 44
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_1e3ijxo",
+       "tg": null,
+       "q": 57,
+       "r": 44
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_12_city18_1ldou5w",
+       "tg": null,
+       "q": 58,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city16_112yswy",
+       "tg": null,
+       "q": 58,
+       "r": 38
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city17_9gx9j2",
+       "tg": null,
+       "q": 54,
+       "r": 37
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city47_14ehdw2",
+       "tg": null,
+       "q": 56,
+       "r": 34
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city17_1lkv59g",
+       "tg": null,
+       "q": 57,
+       "r": 35
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city47_qgo7cz",
+       "tg": null,
+       "q": 58,
+       "r": 32
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 96,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 77,
+       "r": 50
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 95,
+       "r": 60
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "attack",
+       "u": "diffbonus_1_19_12v28aa",
+       "tg": "barb_17_bc_532729_8_1ouatqa",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "attack",
+       "u": "diffbonus_1_19_cmek3d",
+       "tg": "barb_17_bc_532729_8_1ouatqa",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "move",
+       "u": "wioska_6_85_57_1um64jv",
+       "tg": null,
+       "q": 92,
+       "r": 59
+      },
+      {
+       "t": "move",
+       "u": "wioska_8_81_63_1rrshla",
+       "tg": null,
+       "q": 87,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_19_city91_3glgby",
+       "tg": null,
+       "q": 95,
+       "r": 56
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": []
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_16_city63_2umr55",
+       "tg": null,
+       "q": 72,
+       "r": 10
+      },
+      {
+       "t": "move",
+       "u": "rec_19_city30_f10yhi",
+       "tg": null,
+       "q": 74,
+       "r": 13
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_w0fuu3",
+       "tg": null,
+       "q": 20,
+       "r": 18
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_ncepqo",
+       "tg": null,
+       "q": 17,
+       "r": 16
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 28,
+       "r": 22
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city34_qvfdt2",
+       "tg": null,
+       "q": 21,
+       "r": 19
+      },
+      {
+       "t": "move",
+       "u": "rec_15_city32_11tu5rr",
+       "tg": null,
+       "q": 17,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city34_1t8y5l5",
+       "tg": null,
+       "q": 15,
+       "r": 21
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city103_1suctta",
+       "tg": null,
+       "q": 19,
+       "r": 20
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_ylr2d1",
+       "tg": null,
+       "q": 25,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_13bkk7o",
+       "tg": null,
+       "q": 26,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city36_m3hr7s",
+       "tg": null,
+       "q": 24,
+       "r": 16
+      },
+      {
+       "t": "attack",
+       "u": "rec_17_city37_de239v",
+       "tg": "barb_17_sea_wave_4up358",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "move",
+       "u": "rec_17_city44_yxr4hc",
+       "tg": null,
+       "q": 32,
+       "r": 11
+      },
+      {
+       "t": "move",
+       "u": "rec_19_city50_1q23f9g",
+       "tg": null,
+       "q": 33,
+       "r": 17
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city35_163outr",
+       "tg": null,
+       "q": 27,
+       "r": 20
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city36_1yswini",
+       "tg": null,
+       "q": 24,
+       "r": 17
+      },
+      {
+       "t": "attack",
+       "u": "rec_20_city37_38obev",
+       "tg": "barb_17_sea_wave_4up358",
+       "q": null,
+       "r": null
+      },
+      {
+       "t": "move",
+       "u": "rec_21_city44_i4hz37",
+       "tg": null,
+       "q": 31,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_18_city40_15b1cg2",
+       "tg": null,
+       "q": 16,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "rec_21_city40_44ukzw",
+       "tg": null,
+       "q": 12,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 10,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_1mblmei",
+       "tg": null,
+       "q": 15,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_1jkjxj0",
+       "tg": null,
+       "q": 15,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city38_1qqgxbt",
+       "tg": null,
+       "q": 11,
+       "r": 58
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city85_cnipg6",
+       "tg": null,
+       "q": 22,
+       "r": 55
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city105_12po6f1",
+       "tg": null,
+       "q": 18,
+       "r": 53
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_r2xwgp",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_d749cd",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 32,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_9_city42_1mvrn7a",
+       "tg": null,
+       "q": 25,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_14_city57_1pl3kz9",
+       "tg": null,
+       "q": 25,
+       "r": 62
+      },
+      {
+       "t": "move",
+       "u": "rec_18_city66_fcfzg9",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city41_1bg5kip",
+       "tg": null,
+       "q": 26,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city42_111iubp",
+       "tg": null,
+       "q": 25,
+       "r": 61
+      },
+      {
+       "t": "move",
+       "u": "rec_20_city57_rnzz6v",
+       "tg": null,
+       "q": 28,
+       "r": 60
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 21,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 206,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 20,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 9,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "me": 0,
+ "aiOwners": [
+  1,
+  4,
+  7,
+  10,
+  13,
+  16,
+  19,
+  22,
+  25,
+  28,
+  31,
+  34,
+  37
+ ],
+ "cap": {
+  "q": 83,
+  "r": 18,
+  "id": "city0"
+ },
+ "topups": 4,
+ "ok": true
+}

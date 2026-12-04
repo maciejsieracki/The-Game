@@ -64,7 +64,10 @@ async function snapshot(page, me, cap, aiOwners) {
     for (const o of aiOwners) status[o] = window.__respektMilTest ? window.__respektMilTest.stan(me, o).status : null;
     const allAi = units.filter(u => aiOwners.includes(u.ownerId)).map(pack);
     const allMe = units.filter(u => u.ownerId === me).map(pack);
-    return { turn: st.turn, status, cap, aiNear, meNear, aiTotal: allAi.length, meTotal: allMe.length, allAi, allMe };
+    // r2: stan miast -- stolica (owner) i liczba miast gracza; zwyciestwo/porazka (gameOver) widoczna po zatrzymaniu tury.
+    const capOwner = (st.cities.find(c => c.id === cap.id) || {}).ownerId ?? null;
+    const meCities = st.cities.filter(c => c.ownerId === me).length;
+    return { turn: st.turn, status, cap, capOwner, meCities, aiNear, meNear, aiTotal: allAi.length, meTotal: allMe.length, allAi, allMe };
   }, { me, cap, aiOwners, RAD });
 }
 
@@ -90,6 +93,9 @@ async function main() {
     const page = await (await browser.newContext()).newPage();
     page.on('pageerror', e => { report.errors.push(String(e.message)); if (process.env.NOATTACK_DEBUG) console.error('PAGEERR', String(e.message).slice(0, 300)); });
     page.on('crash', () => console.error('CRASH'));
+    // r2: zbieraj ostrzezenia bramki konca tury ([EndTurn] blocked: ...) -- przyczyna zatrzymania tury.
+    const endTurnWarn = [];
+    page.on('console', m => { const t = m.text(); if (t.includes('[EndTurn] blocked')) endTurnWarn.push(t.slice(0, 300)); });
     await page.goto('file://' + HTML + `?civTest=1&civSeed=${SEED}`, { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction(() => !!window.__settingsLive && !!window.__nnsMeasureDebug && !!window.__eraTestDebug, null, { timeout: 120000 });
     await page.evaluate((p) => window.__settingsLive.startNewGame(p), MAX_PARAMS);
@@ -132,11 +138,22 @@ async function main() {
         setupDone = true;
       }
       const hpd = hpDrops(prevAll, snap.allAi.concat(snap.allMe));
-      report.rows.push({ turn: snap.turn, status: snap.status, aiTotal: snap.aiTotal, meTotal: snap.meTotal, aiNear: snap.aiNear, meNear: snap.meNear, hpDrops: hpd });
+      report.rows.push({ turn: snap.turn, status: snap.status, capOwner: snap.capOwner, meCities: snap.meCities, aiTotal: snap.aiTotal, meTotal: snap.meTotal, aiNear: snap.aiNear, meNear: snap.meNear, hpDrops: hpd });
       prevAll = snap.allAi.concat(snap.allMe);
 
       await page.evaluate(() => { window.__dbgCmdLog = []; });
       const before = snap.turn;
+      // R-WEB-AI-WAR-NO-ATTACK-AFTER-T3-DIAG-Q1 r2: regula gry "prognoza skarbca < 0 blokuje koniec tury"
+      // (K2 z SAVEMAT Q2 r3) zatrzymywala tury w T6/T17. Doladowanie skarbca gracza do 300 przed kazdym
+      // koncem tury (jak MATRIX_TOPUP=300 w saveload-matrix-q2-runner.cjs); licznik w report.topups.
+      const topped = await page.evaluate((me) => {
+        try {
+          const g = window.__settingsLive.ownerTreasuryLive(me);
+          if (g < 300) { window.__ledgerRealPathDebug.setTreasury(me, 300); return { from: g, to: 300 }; }
+          return null;
+        } catch (e) { return { err: String(e && e.message) }; }
+      }, me);
+      if (topped) { report.topups = (report.topups || 0) + 1; }
       await page.evaluate(() => window.__eraTestDebug.endTurn());
       const t0 = Date.now();
       for (;;) {
@@ -145,14 +162,18 @@ async function main() {
         if (!inProg && now > before) break;
         if (Date.now() - t0 > 120000) {
           // Zawieszenie endTurn: zrzut stanu oczekiwania (flaga awaiting = aiTurnAwaitingBattle, jak w __truceTestDebug.wearDiagForTest).
-          report.stall = await page.evaluate(({ me, owners }) => {
+          report.stall = await page.evaluate(({ me, owners, capId }) => {
             const out = { turn: window.__eraTestDebug.getWorldState().turn, inProg: window.__eraTestDebug.isEndTurnInProgress(), pary: {} };
+            const stc = window.__civTest.state();
+            out.capOwner = (stc.cities.find(c => c.id === capId) || {}).ownerId ?? null;
+            out.meCities = stc.cities.filter(c => c.ownerId === me).length;
             for (const o of owners) {
               try { out.pary[o] = window.__truceTestDebug.wearDiagForTest(me, o); } catch (e) { out.pary[o] = String(e && e.message); }
             }
             out.ostatnieRozkazy = (window.__dbgCmdLog || []).slice(-3);
             return out;
-          }, { me, owners: aiOwners });
+          }, { me, owners: aiOwners, capId: cap.id });
+          report.stallEndTurnWarn = endTurnWarn.slice(-10);
           throw new Error('endTurn zawieszony (>120 s) przy turze ' + before + ' -- zrzut w report.stall');
         }
         await new Promise(r => setTimeout(r, 150));
