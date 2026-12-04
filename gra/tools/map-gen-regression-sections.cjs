@@ -187,15 +187,15 @@ function countVillages(map) {
 
 // ---------- sekcje ----------
 
-function sekcjaCzasy() {
+function sekcjaCzasy(density = DENSITY) {
   const bench = (rozmiar, label) => {
     const t0 = Date.now();
-    M.generujSwiat(42, rozmiar, 'kontynenty', { worldDensity: DENSITY });
+    M.generujSwiat(42, rozmiar, 'kontynenty', { worldDensity: density });
     const ms = Date.now() - t0;
     console.log(`  ${label}: ${(ms / 1000).toFixed(2)}s`);
     return ms;
   };
-  console.log('=== Czasy generacji (seed 42, kontynenty) ===');
+  console.log(`=== Czasy generacji (seed 42, kontynenty, rivers=${density.rivers}) ===`);
   const tMaly = bench('maly', 'mała (108×74)');
   const tStd = bench('standardowy', 'standardowa (168×120)');
   const tDuzy = bench('duzy', 'duża (240×168)');
@@ -268,10 +268,10 @@ function sekcjaSiecDoplywy(density, typ, seeds = SEEDS) {
   return { fails: fail, warnings: 0, extra: { netOrphans, tribJunctionFails } };
 }
 
-function sekcjaDeterminizm() {
-  console.log('\n=== Determinizm (seed 42, standardowy, kontynenty ×2) ===');
-  const a = M.generujSwiat(42, 'standardowy', 'kontynenty', { worldDensity: DENSITY });
-  const b = M.generujSwiat(42, 'standardowy', 'kontynenty', { worldDensity: DENSITY });
+function sekcjaDeterminizm(density = DENSITY) {
+  console.log(`\n=== Determinizm (seed 42, standardowy, kontynenty ×2, rivers=${density.rivers}) ===`);
+  const a = M.generujSwiat(42, 'standardowy', 'kontynenty', { worldDensity: density });
+  const b = M.generujSwiat(42, 'standardowy', 'kontynenty', { worldDensity: density });
   const ha = hexHash(a.hexes);
   const hb = hexHash(b.hexes);
   const detOk = ha === hb;
@@ -280,11 +280,11 @@ function sekcjaDeterminizm() {
   return { fails: detOk ? 0 : 1, warnings: 0, extra: { hashA: ha, hashB: hb } };
 }
 
-function sekcjaPangea() {
+function sekcjaPangea(density = DENSITY) {
   let pangeaShapeFail = 0;
-  console.log('\n=== Pangea nieregularna (FALA 187, 5 seedów standardowy) ===');
+  console.log(`\n=== Pangea nieregularna (FALA 187, 5 seedów standardowy, rivers=${density.rivers}) ===`);
   for (const seed of SEEDS) {
-    const pmap = M.generujSwiat(seed, 'standardowy', 'pangea', { worldDensity: DENSITY });
+    const pmap = M.generujSwiat(seed, 'standardowy', 'pangea', { worldDensity: density });
     const pm = pangeaShapeMetrics(pmap);
     const ok = pm.massCount === 1 && pm.dominantRatio >= 0.97
       && pm.bboxFill < 0.87 && pm.coastRatio > 3.72;
@@ -300,7 +300,7 @@ function sekcjaPangea() {
   return { fails: pangeaShapeFail, warnings: 0, extra: {} };
 }
 
-function sekcjaChatSkarby() {
+function sekcjaChatSkarby(density = DENSITY) {
   let fail = 0;
   console.log('\n=== Chat ze skarbami (miasta x trudnosc) ===');
   const stdLabel = 'Standardowy';
@@ -309,7 +309,7 @@ function sekcjaChatSkarby() {
   const stdCities = M.expectedStartCityCount(stdTypes, stdStates);
   const stdTargetNormal = M.targetVillageHutCount(stdCities, 'normal');
   const mapVillages = M.generujSwiat(42, 'standardowy', 'kontynenty', {
-    worldDensity: DENSITY,
+    worldDensity: density,
     mapSizeMenuLabel: stdLabel,
     difficulty: 'normal',
     civTypesCount: stdTypes,
@@ -333,11 +333,11 @@ function sekcjaChatSkarby() {
 
 // Sekcja pomiarowa (bez asercji): rozrzut metryk generatora na 5 ziarnach, standard + pangea.
 // Sekcja pomiarowa `metryki:<typ>` (bez asercji): rozrzut metryk na 5 ziarnach, standardowa mapa, rivers medium.
-function sekcjaMetryki(typ) {
-  console.log(`\n=== Metryki rozrzutu (5 seedów, standardowy, typ=${typ}, rivers medium) ===`);
+function sekcjaMetryki(typ, density = DENSITY, seeds = SEEDS) {
+  console.log(`\n=== Metryki rozrzutu (seedy ${seeds.join(',')}, standardowy, typ=${typ}, rivers=${density.rivers}) ===`);
   const rows = [];
-  for (const seed of SEEDS) {
-    const map = M.generujSwiat(seed, 'standardowy', typ, { worldDensity: DENSITY });
+  for (const seed of seeds) {
+    const map = M.generujSwiat(seed, 'standardowy', typ, { worldDensity: density });
     const total = Object.keys(map.hexes).length;
     const pm = pangeaShapeMetrics(map);
     const paths = map.riverPaths ?? [];
@@ -345,6 +345,7 @@ function sekcjaMetryki(typ) {
     const mains = kinds.filter((k) => k === 'main').length;
     const row = {
       typ,
+      rivers: density.rivers,
       seed,
       hexy: total,
       ladHexy: pm.landCount,
@@ -367,11 +368,15 @@ function sekcjaMetryki(typ) {
 const DENSITY_NAMES = { medium: DENSITY, high: DENSITY_RIVERS_HIGH };
 const RUNNERS = {
   kontrakt: () => ({ fails: runThresholdContractTest(), warnings: 0, extra: {} }),
-  czasy: sekcjaCzasy,
-  determinizm: sekcjaDeterminizm,
-  pangea: sekcjaPangea,
-  'chat-skarby': sekcjaChatSkarby,
 };
+// Sekcje bez parametru zachowują dotychczasową nazwę (= rivers medium); wariant `:high` (maksimum rzek) dodany 2026-12-04.
+for (const rivers of Object.keys(DENSITY_NAMES)) {
+  const suffix = rivers === 'medium' ? '' : `:${rivers}`;
+  RUNNERS[`czasy${suffix}`] = () => sekcjaCzasy(DENSITY_NAMES[rivers]);
+  RUNNERS[`determinizm${suffix}`] = () => sekcjaDeterminizm(DENSITY_NAMES[rivers]);
+  RUNNERS[`pangea${suffix}`] = () => sekcjaPangea(DENSITY_NAMES[rivers]);
+  RUNNERS[`chat-skarby${suffix}`] = () => sekcjaChatSkarby(DENSITY_NAMES[rivers]);
+}
 for (const rivers of Object.keys(DENSITY_NAMES)) {
   for (const typ of TYPES) {
     RUNNERS[`rzeki-sciezki:${rivers}:${typ}`] = () => sekcjaRzekiSciezki(DENSITY_NAMES[rivers], typ);
@@ -387,9 +392,27 @@ for (const rivers of Object.keys(DENSITY_NAMES)) {
   }
 }
 for (const typ of ['kontynenty', 'pangea']) {
-  RUNNERS[`metryki:${typ}`] = () => sekcjaMetryki(typ);
+  for (const rivers of Object.keys(DENSITY_NAMES)) {
+    // Metryki: pełna lista ziaren i podział per ziarno (`@seed`), żeby każda sekcja była <10 min.
+    RUNNERS[`metryki:${typ}:${rivers}`] = () => sekcjaMetryki(typ, DENSITY_NAMES[rivers], SEEDS);
+  }
+  RUNNERS[`metryki:${typ}`] = () => sekcjaMetryki(typ, DENSITY, SEEDS);
 }
 const SECTIONS = Object.keys(RUNNERS);
+
+// Podsekcja per ziarno: `siec-doplywy:<rivers>:<typ>@<seed>[,<seed>...]` (ta sama asercja, mniejszy czas).
+function resolveRunner(name) {
+  if (RUNNERS[name]) return RUNNERS[name];
+  const mm = /^metryki:(kontynenty|pangea):(medium|high)@([\d,]+)$/.exec(name);
+  if (mm) {
+    const seeds = mm[3].split(',').map(Number);
+    return () => sekcjaMetryki(mm[1], DENSITY_NAMES[mm[2]], seeds);
+  }
+  const m = /^siec-doplywy:(medium|high):(kontynenty|pangea|wyspy|ziemia)@([\d,]+)$/.exec(name);
+  if (!m) return null;
+  const seeds = m[3].split(',').map(Number);
+  return () => sekcjaSiecDoplywy(DENSITY_NAMES[m[1]], m[2], seeds);
+}
 
 function main() {
   const args = process.argv.slice(2);
@@ -407,7 +430,7 @@ function main() {
     console.error(`Podaj sekcję: ${SECTIONS.join(' | ')} (lub --list)`);
     return 2;
   }
-  const unknown = requested.filter((s) => !RUNNERS[s]);
+  const unknown = requested.filter((s) => !resolveRunner(s));
   if (unknown.length) {
     console.error(`Nieznana sekcja: ${unknown.join(', ')}`);
     return 2;
@@ -419,7 +442,7 @@ function main() {
     if (needsBundle) loadBundle();
     let result;
     try {
-      result = RUNNERS[name]();
+      result = resolveRunner(name)();
     } finally {
       if (needsBundle) cleanupBundle();
     }
