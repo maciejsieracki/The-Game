@@ -55,6 +55,9 @@ const PARAMS = {
   },
   villageRewardsEnabled: true,
 };
+// r3: doStartGame czyta params.worldDensity (NIE worldDensityLabels) -> bez tego pola gra uzywa DEFAULT_WORLD_DENSITY (medium).
+// DENSITY=max ustawia gestosc swiata na maksimum (rivers/resources/desert/forest/relief = 'high'), zgodnie z zasada testowania na maksimum.
+if (process.env.DENSITY === 'max') PARAMS.worldDensity = { resources: 'high', rivers: 'high', desert: 'high', forest: 'high', relief: 'high' };
 
 const SEED_SCRIPT = (s0) => {
   window.__measureReseed = (s) => {
