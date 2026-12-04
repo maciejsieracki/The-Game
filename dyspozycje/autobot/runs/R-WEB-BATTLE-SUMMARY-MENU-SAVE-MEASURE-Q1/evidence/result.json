@@ -1,0 +1,509 @@
+{
+  "task": "R-WEB-BATTLE-SUMMARY-MENU-SAVE-MEASURE-Q1",
+  "start": {
+    "civId": "rzymianie",
+    "civName": "Rzymianie",
+    "epoch": "Epoka Brązu",
+    "epochId": "braz",
+    "difficulty": "Trudny",
+    "mapSize": "Maly",
+    "rivals": "2",
+    "speed": "Normalna",
+    "worldType": "Kontynenty",
+    "typSwiata": "kontynenty",
+    "seed": 4242,
+    "mapQualityLabel": "Wysoka",
+    "mapQuality": "high",
+    "renderQualityLabel": "Wysoka",
+    "mapDetailQualityLabel": "Wysoka",
+    "renderQuality": "high",
+    "mapDetailQuality": "high",
+    "civTypesCount": 14,
+    "cityStatesCount": 0,
+    "worldDensity": {
+      "resources": "medium",
+      "rivers": "high",
+      "desert": "medium",
+      "forest": "medium",
+      "relief": "medium"
+    },
+    "worldDensityLabels": {
+      "resources": "Normalnie",
+      "rivers": "Dużo",
+      "desert": "Normalnie",
+      "forest": "Normalnie",
+      "relief": "Normalnie"
+    },
+    "advanced": {
+      "barbariansLevel": "trudny",
+      "cityLimitBase": 10,
+      "kosztJednostekPace": "wysoki",
+      "kulturaReligiaLevel": "trudny",
+      "kulturaReligiaLevelAI": "trudny",
+      "diplomacyWarLevel": "trudna"
+    },
+    "kosztJednostekPace": "wysoki",
+    "villageRewardsEnabled": true
+  },
+  "army": 40,
+  "maxTurns": 40,
+  "measures": [
+    {
+      "label": "S4-prebattle-window",
+      "method": "Ctrl+S",
+      "stateBefore": {
+        "preBattleOpen": true,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      },
+      "hint": "Szybki zapis (tura 23)",
+      "savedToSlot": true,
+      "saveLogs": [
+        "[Save] autosave tura=23"
+      ]
+    },
+    {
+      "label": "S1-summary-open",
+      "method": "Ctrl+S",
+      "stateBefore": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": true,
+        "resolving": false
+      },
+      "hint": "Zapis niedostępny w trakcie bitwy",
+      "savedToSlot": false,
+      "saveLogs": []
+    },
+    {
+      "label": "S2-summary-open",
+      "method": "Menu->Zapisz",
+      "stateBefore": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": true,
+        "resolving": false
+      },
+      "menuProbe": {
+        "menuBtnFound": true,
+        "center": [
+          1381,
+          101
+        ],
+        "reachable": false,
+        "elCls": "",
+        "elText": ""
+      },
+      "menuOpenedByRealClick": false,
+      "menuOpenedByEscape": false,
+      "saveButton": null,
+      "saveDialogOpened": false,
+      "hint": "",
+      "savedToSlot": false,
+      "saveLogs": []
+    },
+    {
+      "label": "S3-after-kontynuuj",
+      "method": "Ctrl+S",
+      "stateBefore": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      },
+      "hint": "Szybki zapis (tura 23)",
+      "savedToSlot": true,
+      "saveLogs": [
+        "[Save] autosave tura=23"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "at": "2026-12-04T04:34:15.048Z",
+      "step": "city founded; army spawned"
+    },
+    {
+      "at": "2026-12-04T04:34:17.811Z",
+      "step": "advance",
+      "iter": 0,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:19.368Z",
+      "step": "advance",
+      "iter": 1,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:21.597Z",
+      "step": "advance",
+      "iter": 2,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:23.705Z",
+      "step": "advance",
+      "iter": 3,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:25.191Z",
+      "step": "advance",
+      "iter": 4,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:26.808Z",
+      "step": "advance",
+      "iter": 5,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:28.591Z",
+      "step": "advance",
+      "iter": 6,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:30.359Z",
+      "step": "advance",
+      "iter": 7,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:32.199Z",
+      "step": "advance",
+      "iter": 8,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:33.794Z",
+      "step": "advance",
+      "iter": 9,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:35.832Z",
+      "step": "advance",
+      "iter": 10,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:37.992Z",
+      "step": "advance",
+      "iter": 11,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:46.387Z",
+      "step": "advance",
+      "iter": 12,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:48.427Z",
+      "step": "advance",
+      "iter": 13,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:50.774Z",
+      "step": "advance",
+      "iter": 14,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:34:53.385Z",
+      "step": "advance",
+      "iter": 15,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:01.367Z",
+      "step": "advance",
+      "iter": 16,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:04.415Z",
+      "step": "advance",
+      "iter": 17,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:07.997Z",
+      "step": "advance",
+      "iter": 18,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:11.189Z",
+      "step": "advance",
+      "iter": 19,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:14.673Z",
+      "step": "advance",
+      "iter": 20,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:18.567Z",
+      "step": "advance",
+      "iter": 21,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:23.224Z",
+      "step": "advance",
+      "iter": 22,
+      "result": "ok",
+      "battleState": {
+        "preBattleOpen": true,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:23.228Z",
+      "step": "battle window reached",
+      "found": {
+        "preBattleOpen": true,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:24.450Z",
+      "step": "pre-battle resolved via AUTO (real click)"
+    },
+    {
+      "at": "2026-12-04T04:35:25.456Z",
+      "step": "after battle resolution",
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": true,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:28.190Z",
+      "step": "S2 Escape probe",
+      "escOpened": false,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    },
+    {
+      "at": "2026-12-04T04:35:29.003Z",
+      "step": "Kontynuuj clicked",
+      "clicked": false,
+      "battleState": {
+        "preBattleOpen": false,
+        "pendingAuto": false,
+        "sceneOpen": false,
+        "summaryOpen": false,
+        "resolving": false
+      }
+    }
+  ],
+  "consoleSave": [
+    "[Autosave] rotacyjny slot=autosave-1 tura=2",
+    "[Autosave] rotacyjny slot=autosave-2 tura=3",
+    "[Autosave] rotacyjny slot=autosave-3 tura=4",
+    "[Autosave] rotacyjny slot=autosave-4 tura=5",
+    "[Autosave] rotacyjny slot=autosave-5 tura=6",
+    "[Autosave] rotacyjny slot=autosave-6 tura=7",
+    "[Autosave] rotacyjny slot=autosave-7 tura=8",
+    "[Autosave] rotacyjny slot=autosave-8 tura=9",
+    "[Autosave] rotacyjny slot=autosave-9 tura=10",
+    "[Autosave] rotacyjny slot=autosave-10 tura=11",
+    "[Autosave] rotacyjny slot=autosave-1 tura=12",
+    "[Autosave] rotacyjny slot=autosave-2 tura=13",
+    "[Autosave] rotacyjny slot=autosave-3 tura=14",
+    "[Autosave] rotacyjny slot=autosave-4 tura=15",
+    "[Autosave] rotacyjny slot=autosave-5 tura=16",
+    "[Autosave] rotacyjny slot=autosave-6 tura=17",
+    "[Autosave] rotacyjny slot=autosave-7 tura=18",
+    "[Autosave] rotacyjny slot=autosave-8 tura=19",
+    "[Autosave] rotacyjny slot=autosave-9 tura=20",
+    "[Autosave] rotacyjny slot=autosave-10 tura=21",
+    "[Autosave] rotacyjny slot=autosave-1 tura=22",
+    "[Autosave] rotacyjny slot=autosave-2 tura=23",
+    "[Save] autosave tura=23",
+    "[Save] autosave tura=23"
+  ],
+  "pageErrors": [],
+  "outcome": "MEASURED"
+}
