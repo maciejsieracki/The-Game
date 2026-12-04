@@ -12017,3 +12017,6 @@ Kandydat 91be0e0ea (kod d045c692b + 50a2dea22); refs/keep/AISAVEDIV-r3-fc = f1ea
 
 ## 2026-12-04 04:2x UTC — start: AISAVEBREADTH r1 + turniej Q58
 Start R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-BREADTH-Q1 (wf_79b139aa-efa, Operator HAIKU, kandydat 91be0e0ea; pomiar innych ziaren/cywilizacji i resetNeighborTenureSession, zero zmian gry). Turniej C-018 dla Q58 (wf_efe67df7-5be): wynik wstrzymany do zwolnienia slotu pytań (otwarte: Q55, Q56, Q57). SEED1ND r3 nadal w toku (wf_a1d017c5-4f4, Sonnet). Task #292.
+
+## 2026-12-04 04:3x UTC — nocny przegląd: start GARRWEAK i BATSAVEMSG (pomiary, zero zmian gry)
+Q58: turniej zakończony (tekst gotowy; czeka na wolne miejsce — otwarte Q55–Q57). Start: R-WEB-AI-GARRISON-WEAKEST-UNIT-MEASURE-Q1 (wf_963fda83-94c, Haiku; zad. #289) i R-WEB-BATTLE-SUMMARY-MENU-SAVE-MEASURE-Q1 (wf_793c7b7a-31f, Haiku; zad. #284), baza dc4149b70. Trwają 4 workflowy: SEED1ND r3, AISAVEBREADTH r1, GARRWEAK r1, BATSAVEMSG r1. Dysk 18 GB.
