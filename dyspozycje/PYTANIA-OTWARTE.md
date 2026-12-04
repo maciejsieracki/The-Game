@@ -32740,3 +32740,9 @@ Tekst finalny (synteza Sędziego, rekomendacja A): runs/R-WEB-SAVE-LOAD-ZERO-TRU
 
 ## 2026-12-04 · R-WEB-MAP-RIVER-SMALL-LAND-DENSITY-DECISION-Q55 · STATUS: **ODPOWIEDZIANE — C z modyfikacją (właściciel, 2026-12-04)**
 ECHO: właściciel: „Q55 c ale zmniejszyć odległości dla małych lądów i ustalić odległość proporcjonalnie do wielkości lądu. Czy mniejszy ląd, tym mniejsze odległości.” Decyzja = wariant C (przywrócić pełny układ rzek — duże, średnie, małe — na większych z małych lądów; najmniejsze zostają z krótkimi) + MODYFIKACJA: dozwolona odległość między ujściami rzek na jednym lądzie (limit 7 pól z Q53/Q40) ma zależeć PROPORCJONALNIE od wielkości lądu — im mniejszy ląd, tym mniejsza odległość. Interpretacja orkiestratora (do potwierdzenia przez właściciela w raporcie): „odległości” = maksymalny odstęp między ujściami rzek na jednym lądzie; dla dużych lądów zostaje limit 7; nie dotyczy odległości wnętrza lądu od rzeki (to Q56, nieodpowiedziane). Temat: R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1.
+
+## 2026-12-04 · R-WEB-MAP-RIVER-INTERIOR-COVERAGE-DECISION-Q56 · STATUS: **ODPOWIEDZIANE — A (właściciel, 2026-12-04)**
+ECHO: właściciel: „Q56 a / Q57c”. Q56 = A: dokładać krótkie rzeki do morza, aż pokrycie wnętrz dużych lądów wróci do dawnego poziomu, z zachowaniem limitu odstępu ujść (7 pól na dużych lądach; dla małych lądów odstęp skaluje się z wielkością lądu wg Q55). Temat: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1 (po RIVQ55C — te same pliki generatora; sekwencyjnie).
+
+## 2026-12-04 · R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57 · STATUS: **ODPOWIEDZIANE — C (właściciel, 2026-12-04)**
+ECHO: właściciel: „Q56 a / Q57c”. Q57 = C: komputer ma przejmować puste miasto gracza (obok którego stoi jego jednostka) OD RAZU, także w czasie rekrutacji/zbiórki armii wokół generała (kampania generała), bez czekania na marsz. Temat: R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-FIX-Q1.
