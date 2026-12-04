@@ -721,6 +721,14 @@ export function civGreetingFollowUp(pl: FilePlaylist | null, civId: string | und
   return f && f.civId === civId ? f.next : null;
 }
 
+/** Playlista negocjacji (następczyni przywitania) -> cywilizacja, do której należy. */
+const civNegotiationOwner = new WeakMap<FilePlaylist, string>();
+
+/** Czy playlista to negocjacje tej cywilizacji (np. po przekazaniu z przywitania). */
+export function isCivNegotiationPlaylist(pl: FilePlaylist | null, civId: string | undefined): boolean {
+  return !!pl && !!civId && civNegotiationOwner.get(pl) === civId;
+}
+
 function getCivMusicPlaylist(civId: string): FilePlaylist | null {
   try {
     // Wybór przy KAŻDYM otwarciu rozmowy (rotacja listy przywitań); playlista
@@ -737,6 +745,7 @@ function getCivMusicPlaylist(civId: string): FilePlaylist | null {
         // po przywitaniu przechodzi na nią (przywitanie cichnie, nie gra dalej).
         const next = createPlaylist(sel.urls.slice(sel.leadCount), 1, 'losowa');
         civMusicPlaylistCache.set(`${key}|negocjacje`, next);
+        civNegotiationOwner.set(next, civId);
         civMusicFollowUp.set(pl, { civId, next });
       }
     }
