@@ -756,8 +756,12 @@ async function main() {
   ok(j.queuedBefore === true && j.queuedAfter === true && j.screen === false && j.endTurn === 0,
     '[J] modal technologii otwarty >8 s: klik NIE kasuje kolejki i NIE kończy tury');
   ok(j.screenAfterClose === true, '[J2] po zamknięciu modalu odroczona bitwa wraca przez flush (nie zgubiona)');
-  const M8 = replaceOnce(MAIN_FIXED,
-    "      if (isTechDiscoveryNoticeOpen()) return;\n", '');
+  // Odporność (r2, zarzut Evaluatora 1): gdy źródło main.ts na dysku ma już usuniętą bramkę
+  // (mutant nałożony w miejscu / w kopii), needle nie występuje i replaceOnce rzucał wyjątkiem
+  // harnessu. Wtedy mutant jest już obecny w źródle — scenariusz J uruchamiamy na tym źródle
+  // i asercja [F-M8] sprawdza, że J ją wykrywa (czerwień), bez przerwania runu.
+  const M8_NEEDLE = "      if (isTechDiscoveryNoticeOpen()) return;\n";
+  const M8 = MAIN_FIXED.includes(M8_NEEDLE) ? replaceOnce(MAIN_FIXED, M8_NEEDLE, '') : MAIN_FIXED;
   const jm = scenarioJ(PB, M8);
   ok(!(jm.queuedAfter === true && jm.screen === false),
     '[F-M8] usunięcie bramki technologii CZERWIENI scenariusz J (kasowanie pod modalem)');
