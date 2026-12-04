@@ -56,3 +56,8 @@ for (let i = 0; i < N_MAP; i++) {
 for (let i = 0; i < N_PLAN; i++) out.plans.push({ i, planMd5: md5(JSON.stringify(planSig(plan(map0)))) });
 console.log('plans on same map:', JSON.stringify(out.plans.map((p) => p.planMd5.slice(0, 8))));
 console.log(JSON.stringify(out));
+if (process.env.SHOW_PLAN === '1') {
+  const p = plan(map0);
+  console.log('PLAYER', JSON.stringify(p.playerStartHex));
+  for (const c of p.spawnCities) console.log('SPAWN', c.ownerId, p.aiOwnerCivMap.get(c.ownerId), c.q, c.r);
+}

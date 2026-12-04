@@ -197,6 +197,21 @@ import { fogBrightnessForHex, applyFogDimToObject3D } from './render/fogDim';
 import { CameraController, DRAG_THRESHOLD_PX, type CameraControllerOptions } from './render/camera';
 import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { installCivTestHooks, isCivTestEnabled, civTestSeedOverride, civTestRuntime } from './game/civ-test-hooks';
+/** R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 r3: FNV-1a hash heksów mapy + wpis do window.__seedDiag (tylko ?civTest=1). */
+function seedDiagMapHash(hexes: Record<string, unknown>): { h: number; n: number } {
+  const keys = Object.keys(hexes).sort();
+  let h = 0x811c9dc5;
+  for (const k of keys) {
+    const s = k + ':' + JSON.stringify(hexes[k]);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  }
+  return { h: h >>> 0, n: keys.length };
+}
+function seedDiagPush(entry: Record<string, unknown>): void {
+  if (typeof location === 'undefined' || !isCivTestEnabled(location.search)) return;
+  const w = window as unknown as { __seedDiag?: unknown[] };
+  (w.__seedDiag ??= []).push(entry);
+}
 /** R-WEB-TEST-HOOK-WARRIOR-SIDESWAP-MANUAL-MEASURE-Q1: zamiana stron sceny (hak civTest; ustawiany przez __civTest.setSwapSides). */
 let _civTestSwapSides = false;
 const civTestSwapSidesFlag = (): boolean => _civTestSwapSides && typeof location !== 'undefined' && /[?&]civTest=1/.test(location.search);
@@ -11845,6 +11860,25 @@ async function boot(): Promise<void> {
         secondHumanCivId: opts?.secondHumanCivId,
         humanDistanceMode: opts?.humanDistanceMode,
       });
+
+      // R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 r3: dziennik diagnostyczny (tylko ?civTest=1).
+      if (typeof location !== 'undefined' && isCivTestEnabled(location.search)) {
+        try {
+          const mh = seedDiagMapHash(map.hexes as Record<string, unknown>);
+          seedDiagPush({
+            ev: 'applyClusterStartPlan', seed, rywaleNaKlaster, playerCivId,
+            aktywneTypy: _menuCivTypesCount || aktywneTypyFromMapLabel(_menuMapSize),
+            epoch: _menuEpochId || 'kamien', preferred: opts?.preferredCivIds ?? null,
+            mapHash: mh.h, nHexes: mh.n, mapW: map.szerokoscQ, mapH: map.wysokoscR,
+            nCivRoster: (data.civs.cywilizacje as unknown[]).length,
+            planCivs: [...plan.aiOwnerCivMap.entries()],
+            klastry: plan.placement.klastry.map(k => [k.typ, k.centrum.q, k.centrum.r, k.miasta.length]),
+            playerStartHex: plan.playerStartHex,
+            spawn: plan.spawnCities.map(c => [c.ownerId, c.q, c.r]),
+            t: Math.round(performance.now()),
+          });
+        } catch (e) { console.warn('[seedDiag]', e); }
+      }
 
       playerStartHex = { ...plan.playerStartHex };
       // R-HOTSEAT-ETAP6F-PART2-DATA-Q1: `playerStartHexByOwner` zsynchronizowana
@@ -51491,6 +51525,10 @@ async function boot(): Promise<void> {
       mapGenHandoffMs = Math.max(0, Math.round(performance.now() - mapGenWallT0) - (newMap.mapGenTimings?.total ?? 0));
       map = newMap;
       ensureDepositEraMeta(map.hexes);
+      if (typeof location !== 'undefined' && isCivTestEnabled(location.search)) {
+        const mh = seedDiagMapHash(map.hexes as Record<string, unknown>);
+        seedDiagPush({ ev: 'afterMapGen', seed: newSeed, mapHash: mh.h, nHexes: mh.n, t: Math.round(performance.now()) });
+      }
 
       // Rebuild scene with new map (dispose old scene first)
       disposeOkolicaOverlay();
