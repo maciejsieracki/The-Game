@@ -1,0 +1,113 @@
+diff --git a/gra/src/map/gen-helpers.ts b/gra/src/map/gen-helpers.ts
+index 746e49fab..37cc46a3e 100644
+--- a/gra/src/map/gen-helpers.ts
++++ b/gra/src/map/gen-helpers.ts
+@@ -8749,12 +8749,14 @@ export function buildOceanReachableRiverHexKeys(
+   oceanConnected?: Set<string>,
+ ): Set<string> {
+   const ocean = oceanConnected ?? oceanConnectedWaterKeys(hexes, width, height);
+-  const riverHexes = collectRiverHexKeys(hexes);
++  // Członkostwo w sieci rzek sprawdzane punktowo (ta sama reguła co collectRiverHexKeys) —
++  // bez skanu całej mapy przy każdym wywołaniu (BFS wołany wielokrotnie w tryForce).
++  const isRiverHex = (k: string): boolean => !!hexes[k]?.rzeka?.obecna;
+   const reached = new Set<string>();
+   const queue: string[] = [];
+ 
+   const seed = (k: string) => {
+-    if (!riverHexes.has(k) || reached.has(k)) return;
++    if (!isRiverHex(k) || reached.has(k)) return;
+     reached.add(k);
+     queue.push(k);
+   };
+@@ -8776,7 +8778,7 @@ export function buildOceanReachableRiverHexKeys(
+       const dir = HEX_DIRECTIONS[edgeIdx];
+       if (!dir) continue;
+       const nk = hexKey(q + dir[0], r + dir[1]);
+-      if (riverHexes.has(nk) && !reached.has(nk)) {
++      if (isRiverHex(nk) && !reached.has(nk)) {
+         reached.add(nk);
+         queue.push(nk);
+       }
+@@ -11072,7 +11074,11 @@ function fillDryLowlandPatches(
+         placed++;
+         continue;
+       }
+-      if (size > MAX_DRY_LOWLAND_PATCH_HEXES && tryForceRiverThroughDryPatch(forceCtx, land, massSet)) {
++      if (
++        size > MAX_DRY_LOWLAND_PATCH_HEXES
++        && tryDryPatchWithFailMemo(gridCtx.hexes, land, massSet, 'force',
++          () => tryForceRiverThroughDryPatch(forceCtx, land, massSet))
++      ) {
+         passPlaced++;
+         placed++;
+       }
+@@ -11082,6 +11088,56 @@ function fillDryLowlandPatches(
+   return placed;
+ }
+ 
++/** Ile nieudanych prób tryForceRiverThroughDryPatch znosi jedna łata, zanim przestaje być ponawiana. */
++const MAX_DRY_PATCH_FORCE_FAILS = 2;
++
++/** Nieudane próby wymuszenia rzeki per masa lądu: klucz łaty → liczba porażek i stan sieci rzek. */
++const dryPatchForceFailsByMass = new WeakMap<
++  Set<string>,
++  Map<string, { fails: number; riverCount: number }>
++>();
++
++/** Klucz łaty suchego lądu (posortowane klucze heksów) — stabilny między wywołaniami. */
++function dryPatchForceKey(patch: Array<[number, number]>): string {
++  return patch.map(([q, r]) => hexKey(q, r)).sort().join('|');
++}
++
++/** Liczba heksów z rzeką w masie lądu — sygnatura stanu sieci rzek. */
++function riverHexCountInMass(massSet: Set<string>, hexes: Record<string, Hex>): number {
++  let n = 0;
++  for (const k of massSet) if (hexes[k]?.rzeka?.obecna) n++;
++  return n;
++}
++
++/**
++ * Próba wymuszenia na łacie suchego lądu z pamięcią porażek: nierozwiązywalna łata (ponawiana
++ * w pętlach fill/enforce przy każdej rundzie; każda próba = wiele kandydatów × pełny przegląd
++ * sieci rzek) nie jest ponawiana, dopóki sieć rzek się nie zmieni, a po
++ * {@link MAX_DRY_PATCH_FORCE_FAILS} porażkach wcale. Decyzja deterministyczna (stan + liczniki).
++ */
++function tryDryPatchWithFailMemo(
++  hexes: Record<string, Hex>,
++  patch: Array<[number, number]>,
++  massSet: Set<string>,
++  kind: 'force' | 'subdivide',
++  attempt: () => boolean,
++): boolean {
++  let memo = dryPatchForceFailsByMass.get(massSet);
++  if (!memo) {
++    memo = new Map();
++    dryPatchForceFailsByMass.set(massSet, memo);
++  }
++  const pk = `${kind}#${dryPatchForceKey(patch)}`;
++  const prev = memo.get(pk);
++  const riverBefore = riverHexCountInMass(massSet, hexes);
++  if (prev && (prev.fails >= MAX_DRY_PATCH_FORCE_FAILS || prev.riverCount === riverBefore)) {
++    return false;
++  }
++  if (attempt()) return true;
++  memo.set(pk, { fails: (prev?.fails ?? 0) + 1, riverCount: riverBefore });
++  return false;
++}
++
+ /** Domyka suche płaty lądu do limitu {@link MAX_DRY_LOWLAND_PATCH_HEXES}. */
+ function enforceMaxDryLowlandPatches(
+   massSet: Set<string>,
+@@ -11104,8 +11160,10 @@ function enforceMaxDryLowlandPatches(
+         ...gridCtx, acceptLen: 3, sourceSep: 0, relaxSeaBuffer: true, allowReliefTraversal: true,
+       };
+       if (tryForceCellRiverConnection(forceCtx, patch, massSet)) anySuccess = true;
+-      else if (tryForceRiverThroughDryPatch(forceCtx, patch, massSet)) anySuccess = true;
+-      else if (trySubdivideDryPatch(forceCtx, patch, massSet)) anySuccess = true;
++      else if (tryDryPatchWithFailMemo(gridCtx.hexes, patch, massSet, 'force',
++        () => tryForceRiverThroughDryPatch(forceCtx, patch, massSet))) anySuccess = true;
++      else if (tryDryPatchWithFailMemo(gridCtx.hexes, patch, massSet, 'subdivide',
++        () => trySubdivideDryPatch(forceCtx, patch, massSet))) anySuccess = true;
+     }
+     if (!anySuccess) break;
+   }

@@ -1,0 +1,4 @@
+RES tag=cand seed=123 typ=ziemia roz=standardowy riv=medium totalMs=56497 riversFill=26799 riverHexes=1158 paths=72 mains=56
+  [civ] mapGen ms | prep=1 terrain=110 landSea=1418 relief=2296 coast=197 riversMain=24016 riversFill=26799 forest=88 deposits=135 starts=1435 total=56495
+RES tag=cand seed=9 typ=ziemia roz=standardowy riv=medium totalMs=29938 riversFill=19421 riverHexes=1061 paths=66 mains=48
+  [civ] mapGen ms | prep=0 terrain=67 landSea=1304 relief=2058 coast=184 riversMain=5472 riversFill=19421 forest=57 deposits=103 starts=1271 total=29938

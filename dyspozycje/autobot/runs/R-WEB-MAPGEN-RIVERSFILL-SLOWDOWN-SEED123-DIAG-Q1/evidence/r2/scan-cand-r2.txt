@@ -1,0 +1,84 @@
+RES tag=cand seed=1 typ=ziemia roz=standardowy riv=medium totalMs=44590 riversFill=8184 riverHexes=1125 paths=66 mains=55 terrHash=7e9f5026
+  [civ] mapGen ms | prep=1 terrain=152 landSea=1684 relief=3741 coast=393 riversMain=28650 riversFill=8184 forest=63 deposits=177 starts=1544 total=44589
+RES tag=cand seed=2 typ=ziemia roz=standardowy riv=medium totalMs=18774 riversFill=6789 riverHexes=1083 paths=61 mains=50 terrHash=538f293d
+  [civ] mapGen ms | prep=0 terrain=88 landSea=1401 relief=2374 coast=237 riversMain=5921 riversFill=6789 forest=59 deposits=119 starts=1786 total=18773
+RES tag=cand seed=3 typ=ziemia roz=standardowy riv=medium totalMs=20301 riversFill=9141 riverHexes=1145 paths=59 mains=49 terrHash=42c0d61e
+  [civ] mapGen ms | prep=0 terrain=73 landSea=1528 relief=2281 coast=241 riversMain=5460 riversFill=9141 forest=73 deposits=114 starts=1389 total=20301
+RES tag=cand seed=4 typ=ziemia roz=standardowy riv=medium totalMs=19077 riversFill=7132 riverHexes=1197 paths=61 mains=50 terrHash=25d48cee
+  [civ] mapGen ms | prep=0 terrain=61 landSea=1308 relief=2189 coast=189 riversMain=6669 riversFill=7132 forest=102 deposits=112 starts=1314 total=19077
+RES tag=cand seed=5 typ=ziemia roz=standardowy riv=medium totalMs=19051 riversFill=7782 riverHexes=1108 paths=58 mains=53 terrHash=6ae7c124
+  [civ] mapGen ms | prep=0 terrain=88 landSea=1320 relief=2163 coast=230 riversMain=5940 riversFill=7782 forest=59 deposits=101 starts=1368 total=19051
+RES tag=cand seed=6 typ=ziemia roz=standardowy riv=medium totalMs=38288 riversFill=25407 riverHexes=1151 paths=76 mains=58 terrHash=26c310be
+  [civ] mapGen ms | prep=0 terrain=96 landSea=1253 relief=2136 coast=231 riversMain=7419 riversFill=25407 forest=79 deposits=95 starts=1569 total=38285
+RES tag=cand seed=7 typ=ziemia roz=standardowy riv=medium totalMs=26886 riversFill=12092 riverHexes=1170 paths=64 mains=56 terrHash=7e03caf6
+  [civ] mapGen ms | prep=0 terrain=96 landSea=1529 relief=2763 coast=218 riversMain=7754 riversFill=12092 forest=129 deposits=134 starts=2169 total=26886
+RES tag=cand seed=8 typ=ziemia roz=standardowy riv=medium totalMs=35903 riversFill=20533 riverHexes=1116 paths=63 mains=49 terrHash=2633b156
+  [civ] mapGen ms | prep=0 terrain=102 landSea=1672 relief=3042 coast=199 riversMain=7967 riversFill=20533 forest=85 deposits=134 starts=2168 total=35903
+RES tag=cand seed=9 typ=ziemia roz=standardowy riv=medium totalMs=40885 riversFill=25959 riverHexes=1061 paths=66 mains=48 terrHash=6172f9a6
+  [civ] mapGen ms | prep=0 terrain=160 landSea=1844 relief=2610 coast=226 riversMain=8045 riversFill=25959 forest=72 deposits=104 starts=1864 total=40886
+RES tag=cand seed=10 typ=ziemia roz=standardowy riv=medium totalMs=25800 riversFill=9972 riverHexes=1008 paths=61 mains=53 terrHash=66ea6bd5
+  [civ] mapGen ms | prep=0 terrain=78 landSea=2175 relief=2711 coast=181 riversMain=8749 riversFill=9972 forest=69 deposits=106 starts=1759 total=25800
+RES tag=cand seed=11 typ=ziemia roz=standardowy riv=medium totalMs=17957 riversFill=4693 riverHexes=1112 paths=69 mains=56 terrHash=76db6006
+  [civ] mapGen ms | prep=0 terrain=97 landSea=1547 relief=2841 coast=281 riversMain=6629 riversFill=4693 forest=65 deposits=108 starts=1688 total=17950
+RES tag=cand seed=12 typ=ziemia roz=standardowy riv=medium totalMs=29615 riversFill=14294 riverHexes=1180 paths=72 mains=60 terrHash=89bb4a7
+  [civ] mapGen ms | prep=0 terrain=87 landSea=2381 relief=3093 coast=191 riversMain=7633 riversFill=14294 forest=88 deposits=101 starts=1746 total=29615
+RES tag=cand seed=13 typ=ziemia roz=standardowy riv=medium totalMs=28217 riversFill=13158 riverHexes=1000 paths=59 mains=46 terrHash=8b976527
+  [civ] mapGen ms | prep=0 terrain=118 landSea=1661 relief=3593 coast=268 riversMain=7287 riversFill=13158 forest=109 deposits=101 starts=1920 total=28217
+RES tag=cand seed=14 typ=ziemia roz=standardowy riv=medium totalMs=23280 riversFill=8273 riverHexes=1118 paths=67 mains=58 terrHash=e7657f80
+  [civ] mapGen ms | prep=0 terrain=138 landSea=1986 relief=2773 coast=163 riversMain=7948 riversFill=8273 forest=55 deposits=220 starts=1721 total=23277
+RES tag=cand seed=15 typ=ziemia roz=standardowy riv=medium totalMs=44551 riversFill=30536 riverHexes=1140 paths=69 mains=54 terrHash=3e42b5bf
+  [civ] mapGen ms | prep=0 terrain=135 landSea=1515 relief=2907 coast=178 riversMain=7771 riversFill=30536 forest=59 deposits=110 starts=1340 total=44551
+RES tag=cand seed=16 typ=ziemia roz=standardowy riv=medium totalMs=25094 riversFill=9410 riverHexes=1093 paths=64 mains=56 terrHash=f69304e1
+  [civ] mapGen ms | prep=0 terrain=143 landSea=1519 relief=2644 coast=247 riversMain=8916 riversFill=9410 forest=72 deposits=125 starts=2019 total=25095
+RES tag=cand seed=17 typ=ziemia roz=standardowy riv=medium totalMs=28188 riversFill=11192 riverHexes=1087 paths=63 mains=49 terrHash=ffa664c
+  [civ] mapGen ms | prep=0 terrain=112 landSea=1998 relief=3321 coast=237 riversMain=8501 riversFill=11192 forest=124 deposits=145 starts=2550 total=28180
+RES tag=cand seed=18 typ=ziemia roz=standardowy riv=medium totalMs=22669 riversFill=7338 riverHexes=1180 paths=67 mains=54 terrHash=1ddc9812
+  [civ] mapGen ms | prep=0 terrain=87 landSea=1697 relief=2823 coast=211 riversMain=8385 riversFill=7338 forest=86 deposits=131 starts=1911 total=22669
+RES tag=cand seed=19 typ=ziemia roz=standardowy riv=medium totalMs=25652 riversFill=11605 riverHexes=1012 paths=61 mains=49 terrHash=f853f002
+  [civ] mapGen ms | prep=0 terrain=93 landSea=1490 relief=2511 coast=219 riversMain=7279 riversFill=11605 forest=117 deposits=201 starts=2137 total=25652
+RES tag=cand seed=20 typ=ziemia roz=standardowy riv=medium totalMs=25892 riversFill=11321 riverHexes=1161 paths=60 mains=52 terrHash=4d8f3ffb
+  [civ] mapGen ms | prep=0 terrain=133 landSea=1637 relief=2893 coast=266 riversMain=7545 riversFill=11321 forest=59 deposits=152 starts=1886 total=25891
+RES tag=cand seed=123 typ=ziemia roz=standardowy riv=medium totalMs=41510 riversFill=26400 riverHexes=1158 paths=72 mains=56 terrHash=c9d7f5c6
+  [civ] mapGen ms | prep=0 terrain=81 landSea=1803 relief=3554 coast=264 riversMain=7832 riversFill=26400 forest=54 deposits=99 starts=1421 total=41509
+RES tag=cand seed=1 typ=kontynenty roz=standardowy riv=medium totalMs=120083 riversFill=26399 riverHexes=4816 paths=243 mains=130 terrHash=153c9d87
+  [civ] mapGen ms | prep=16 terrain=166 landSea=1710 relief=2273 coast=373 riversMain=87507 riversFill=26399 forest=82 deposits=176 starts=1378 total=120082
+RES tag=cand seed=2 typ=kontynenty roz=standardowy riv=medium totalMs=40080 riversFill=10635 riverHexes=4907 paths=256 mains=142 terrHash=7b30874b
+  [civ] mapGen ms | prep=10 terrain=98 landSea=1470 relief=1929 coast=443 riversMain=23440 riversFill=10635 forest=70 deposits=164 starts=1821 total=40080
+RES tag=cand seed=3 typ=kontynenty roz=standardowy riv=medium totalMs=37416 riversFill=11450 riverHexes=4546 paths=215 mains=106 terrHash=75d6dd95
+  [civ] mapGen ms | prep=18 terrain=140 landSea=1359 relief=1877 coast=373 riversMain=20495 riversFill=11450 forest=104 deposits=137 starts=1461 total=37414
+RES tag=cand seed=4 typ=kontynenty roz=standardowy riv=medium totalMs=44631 riversFill=18249 riverHexes=4716 paths=229 mains=123 terrHash=cd4e9cf9
+  [civ] mapGen ms | prep=7 terrain=123 landSea=1238 relief=1736 coast=339 riversMain=21532 riversFill=18249 forest=69 deposits=116 starts=1220 total=44631
+RES tag=cand seed=5 typ=kontynenty roz=standardowy riv=medium totalMs=41972 riversFill=13346 riverHexes=4584 paths=232 mains=128 terrHash=d5434ad6
+  [civ] mapGen ms | prep=12 terrain=149 landSea=1416 relief=1995 coast=352 riversMain=23208 riversFill=13346 forest=76 deposits=117 starts=1297 total=41968
+RES tag=cand seed=6 typ=kontynenty roz=standardowy riv=medium totalMs=42194 riversFill=16071 riverHexes=4452 paths=237 mains=132 terrHash=8817fc65
+  [civ] mapGen ms | prep=7 terrain=100 landSea=1425 relief=1906 coast=355 riversMain=20930 riversFill=16071 forest=80 deposits=117 starts=1203 total=42194
+RES tag=cand seed=7 typ=kontynenty roz=standardowy riv=medium totalMs=55485 riversFill=27761 riverHexes=4836 paths=247 mains=134 terrHash=362dcfae
+  [civ] mapGen ms | prep=11 terrain=141 landSea=1320 relief=1619 coast=365 riversMain=22905 riversFill=27761 forest=103 deposits=110 starts=1144 total=55478
+RES tag=cand seed=8 typ=kontynenty roz=standardowy riv=medium totalMs=51508 riversFill=26719 riverHexes=4851 paths=245 mains=119 terrHash=7a7e255a
+  [civ] mapGen ms | prep=9 terrain=102 landSea=1496 relief=1852 coast=319 riversMain=19698 riversFill=26719 forest=72 deposits=119 starts=1121 total=51507
+RES tag=cand seed=9 typ=kontynenty roz=standardowy riv=medium totalMs=52051 riversFill=21676 riverHexes=4608 paths=227 mains=127 terrHash=d084f1b4
+  [civ] mapGen ms | prep=10 terrain=119 landSea=1435 relief=1831 coast=331 riversMain=25235 riversFill=21676 forest=69 deposits=118 starts=1227 total=52051
+RES tag=cand seed=10 typ=kontynenty roz=standardowy riv=medium totalMs=69848 riversFill=42407 riverHexes=4710 paths=246 mains=136 terrHash=8bf046eb
+  [civ] mapGen ms | prep=6 terrain=146 landSea=1365 relief=1834 coast=351 riversMain=22430 riversFill=42407 forest=71 deposits=114 starts=1117 total=69842
+RES tag=cand seed=11 typ=kontynenty roz=standardowy riv=medium totalMs=55906 riversFill=26754 riverHexes=4798 paths=237 mains=132 terrHash=fc927436
+  [civ] mapGen ms | prep=20 terrain=113 landSea=1531 relief=1712 coast=342 riversMain=23973 riversFill=26754 forest=100 deposits=111 starts=1249 total=55906
+RES tag=cand seed=12 typ=kontynenty roz=standardowy riv=medium totalMs=37484 riversFill=11514 riverHexes=4686 paths=242 mains=122 terrHash=e1ba717f
+  [civ] mapGen ms | prep=10 terrain=91 landSea=1396 relief=1758 coast=410 riversMain=20615 riversFill=11514 forest=60 deposits=127 starts=1496 total=37478
+RES tag=cand seed=13 typ=kontynenty roz=standardowy riv=medium totalMs=49937 riversFill=23985 riverHexes=4800 paths=248 mains=128 terrHash=6321b60c
+  [civ] mapGen ms | prep=7 terrain=120 landSea=1511 relief=1914 coast=358 riversMain=20673 riversFill=23985 forest=61 deposits=112 starts=1196 total=49938
+RES tag=cand seed=14 typ=kontynenty roz=standardowy riv=medium totalMs=37304 riversFill=10893 riverHexes=4580 paths=248 mains=132 terrHash=7317f03
+  [civ] mapGen ms | prep=7 terrain=108 landSea=1341 relief=1730 coast=331 riversMain=21582 riversFill=10893 forest=71 deposits=126 starts=1115 total=37304
+RES tag=cand seed=15 typ=kontynenty roz=standardowy riv=medium totalMs=32870 riversFill=8806 riverHexes=4576 paths=230 mains=122 terrHash=c02175a7
+  [civ] mapGen ms | prep=6 terrain=167 landSea=1352 relief=1780 coast=336 riversMain=19051 riversFill=8806 forest=61 deposits=122 starts=1189 total=32870
+RES tag=cand seed=16 typ=kontynenty roz=standardowy riv=medium totalMs=57632 riversFill=26466 riverHexes=4829 paths=247 mains=143 terrHash=f770a505
+  [civ] mapGen ms | prep=7 terrain=99 landSea=1388 relief=1801 coast=317 riversMain=26179 riversFill=26466 forest=68 deposits=121 starts=1186 total=57632
+RES tag=cand seed=17 typ=kontynenty roz=standardowy riv=medium totalMs=53565 riversFill=24700 riverHexes=4786 paths=266 mains=149 terrHash=5a0498f3
+  [civ] mapGen ms | prep=8 terrain=116 landSea=1513 relief=1819 coast=336 riversMain=23446 riversFill=24700 forest=63 deposits=120 starts=1444 total=53565
+RES tag=cand seed=18 typ=kontynenty roz=standardowy riv=medium totalMs=49530 riversFill=26098 riverHexes=4474 paths=212 mains=109 terrHash=10e5dde8
+  [civ] mapGen ms | prep=7 terrain=87 landSea=1261 relief=1920 coast=317 riversMain=18561 riversFill=26098 forest=73 deposits=120 starts=1087 total=49530
+RES tag=cand seed=19 typ=kontynenty roz=standardowy riv=medium totalMs=36075 riversFill=10483 riverHexes=4524 paths=230 mains=127 terrHash=88b93030
+  [civ] mapGen ms | prep=9 terrain=100 landSea=1417 relief=2279 coast=352 riversMain=20155 riversFill=10483 forest=63 deposits=111 starts=1106 total=36075
+RES tag=cand seed=20 typ=kontynenty roz=standardowy riv=medium totalMs=60184 riversFill=33438 riverHexes=4748 paths=255 mains=137 terrHash=8b8b6ea0
+  [civ] mapGen ms | prep=9 terrain=97 landSea=1428 relief=1993 coast=343 riversMain=21536 riversFill=33438 forest=70 deposits=120 starts=1148 total=60184
+RES tag=cand seed=123 typ=kontynenty roz=standardowy riv=medium totalMs=83369 riversFill=58849 riverHexes=4535 paths=227 mains=120 terrHash=2d9feaa5
+  [civ] mapGen ms | prep=8 terrain=101 landSea=1288 relief=1819 coast=356 riversMain=19506 riversFill=58849 forest=71 deposits=113 starts=1257 total=83369

@@ -1,0 +1,4 @@
+RES tag=basefix seed=9 typ=ziemia roz=standardowy riv=medium totalMs=38175 riversFill=8794 riverHexes=1132 paths=68 mains=58 terrHash=5a644932
+  [civ] mapGen ms | prep=1 terrain=131 landSea=1381 relief=2233 coast=231 riversMain=23662 riversFill=8794 forest=66 deposits=139 starts=1536 total=38174
+RES tag=basefix seed=123 typ=ziemia roz=standardowy riv=medium totalMs=18426 riversFill=7124 riverHexes=1071 paths=62 mains=58 terrHash=c9d7f5c6
+  [civ] mapGen ms | prep=0 terrain=64 landSea=1257 relief=2376 coast=184 riversMain=5905 riversFill=7124 forest=64 deposits=123 starts=1330 total=18426
