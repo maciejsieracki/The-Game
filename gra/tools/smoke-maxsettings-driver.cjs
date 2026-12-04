@@ -73,7 +73,8 @@ function buildMaxParams(seed, opts) {
     mapQualityLabel: 'Wysoka', mapQuality: 'high', renderQualityLabel: 'Wysoka', mapDetailQualityLabel: 'Wysoka',
     renderQuality: 'high', mapDetailQuality: 'high',
     civTypesCount: civTypes, cityStatesCount: cityStates,
-    worldDensity: { resources: MAX.density, rivers: MAX.density, desert: MAX.density, forest: MAX.density, relief: MAX.density },
+    // SMOKE_DENSITY_TIER=low|medium|high: tylko do sondy porownawczej (czy 'high' realnie zmienia mape); domyslnie MAX.density.
+    worldDensity: (() => { const t = process.env.SMOKE_DENSITY_TIER || MAX.density; return { resources: t, rivers: t, desert: t, forest: t, relief: t }; })(),
     worldDensityLabels: { resources: 'Dużo', rivers: 'Dużo', desert: 'Dużo', forest: 'Dużo', relief: 'Dużo' },
     landFractionPercent: MAX.landFractionPercent,
     advanced,
@@ -107,6 +108,14 @@ function readbackInPage() {
       let land = 0; const byTerr = {};
       for (const ti of ms.terenIdx) { const nm = ms.dict[ti]; byTerr[nm] = (byTerr[nm] || 0) + 1; if (!waterIdx.has(ti)) land++; }
       const n = ms.terenIdx.length;
+      const cnt = (arr, f) => { let c = 0; if (Array.isArray(arr)) for (const v of arr) if (f(v)) c++; return c; };
+      const overlay = {}; if (Array.isArray(ms.nakladkaIdx)) for (const ni of ms.nakladkaIdx) { const nm = ms.dict[ni]; overlay[nm] = (overlay[nm] || 0) + 1; }
+      out.density = {
+        hexRiverPresent: cnt(ms.rzekaObecna, v => !!v),
+        riverPaths: Array.isArray(ms.riverPaths) ? ms.riverPaths.length : null,
+        deposits: cnt(ms.zloze, v => v !== null && v !== undefined && v !== '' && v !== 0 && v !== 'brak'),
+        overlayByName: overlay,
+      };
       out.map = { szerokoscQ: ms.szerokoscQ, wysokoscR: ms.wysokoscR, hexes: n, land, water: n - land, landFractionActual: n ? +(land / n).toFixed(4) : null, byTerrain: byTerr };
     }
     out.ok = true;
@@ -163,26 +172,46 @@ function attachConsoleAgg(page, outDir, seed) {
 const _logIdx = new Map();
 async function perTurnProbe(page, seed, outDir, turn) {
   try { if (page.__smokeConsole) { page.__smokeConsole.setTurn(turn); page.__smokeConsole.flush(); } } catch (_) {}
+  // SMOKE_FULLDUMP=a-b: w turach a..b zrzut pelnego stanu jednostek i miast (__detHarness.full) do seed<S>.full-t<T>.json.gz (diagnoza 3c)
+  const fd = /^(\d+)-(\d+)$/.exec(process.env.SMOKE_FULLDUMP || '');
+  if (fd && turn >= +fd[1] && turn <= +fd[2]) {
+    try {
+      const js = await page.evaluate(() => window.__detHarness.full());
+      fs.writeFileSync(path.join(outDir, `seed${seed}.full-t${turn}.json.gz`), require('zlib').gzipSync(js));
+    } catch (e) { fs.appendFileSync(path.join(outDir, `seed${seed}.probe.err`), 'fulldump t' + turn + ' ' + String(e) + '\n'); }
+  }
   const from = _logIdx.get(seed) || 0;
   const res = await page.evaluate((f) => {
     try {
       const all = window.__cityOwnerChangeLogDebug.log();
-      return { total: all.length, items: all.slice(f), awaiting: (() => { try { return window.__nnsMeasureDebug.awaitingFirstCity(); } catch (_) { return null; } })() };
+      // Stan kampanii generalow AI (zbiorka/marsz) z zapisu gry (meta.aiGeneralWarCampaignByOwner) -- na KONIEC tury (po fazie AI).
+      let camp = null;
+      try {
+        const raw = JSON.parse(window.__detHarness.snapshotJson()).meta.aiGeneralWarCampaignByOwner;
+        const ent = Array.isArray(raw) ? raw.map((e, i) => (Array.isArray(e) ? e : [i, e])) : Object.entries(raw || {});
+        camp = ent.map(([k, v]) => ({ owner: Number(k), stage: v && v.stage, target: v && v.targetOwnerId, gather: v && v.gatherTurnsCompleted }));
+      } catch (e) { camp = 'ERR ' + String(e).slice(0, 80); }
+      return { total: all.length, camp, items: all.slice(f), awaiting: (() => { try { return window.__nnsMeasureDebug.awaitingFirstCity(); } catch (_) { return null; } })() };
     } catch (e) { return { err: String(e) }; }
   }, from);
   if (res && res.items) {
     _logIdx.set(seed, res.total);
-    fs.appendFileSync(path.join(outDir, `seed${seed}.probe.jsonl`), JSON.stringify({ turn, newOwnerChanges: res.items, awaitingFirstCity: res.awaiting }) + '\n');
+    fs.appendFileSync(path.join(outDir, `seed${seed}.probe.jsonl`), JSON.stringify({ turn, newOwnerChanges: res.items, awaitingFirstCity: res.awaiting, campaigns: res.camp }) + '\n');
   }
 }
 
 /** Latanie zrodla runnera w pamieci; kazde latanie musi sie zastosowac. */
 function patchRunnerSource(src) {
-  const patches = [
-    [
+  const patches = [];
+  // SMOKE_DEFAULT_SETTINGS=1: start jak w r1 (hak __nnsMeasureDebug.startGame: koszty budynkow=niski, ruch=krotki, ...) -- tylko do
+  // odtworzenia r1 (zadanie 3c); domyslnie start na MAKSIMACH.
+  if (process.env.SMOKE_DEFAULT_SETTINGS !== '1') {
+    patches.push([
       /await page\.evaluate\(\(\[seed, difficulty\]\) => window\.__nnsMeasureDebug\.startGame\(\{ seed, difficulty \}\), \[SEED, DIFFICULTY\]\);/,
       "await require('./smoke-maxsettings-driver.cjs').startMaxGame(page, SEED, OUT);",
-    ],
+    ]);
+  }
+  patches.push(
     [
       /(  if \(fresh\) \{\n    const ok = await page\.evaluate\(\(\) => window\.__aiTradeWiringTestDebug\.foundFirstCity\(\)\);\n    if \(!ok\) throw new Error\('nie udalo sie zalozyc miasta gracza \(foundFirstCity=false\)'\);\n)/,
       "$1    try { await require('./smoke-maxsettings-driver.cjs').writeReadback(page, SEED, OUT); } catch (e) { console.error('[smoke] readback blad: ' + e); }\n",
@@ -196,7 +225,7 @@ function patchRunnerSource(src) {
       "$1    await require('./smoke-maxsettings-driver.cjs').perTurnProbe(page, SEED, OUT, r.rec.turn);\n",
     ],
     [/if \(require\.main === module\) \{/, 'if (true) {'],
-  ];
+  );
   if (process.env.SMOKE_NO_SUPPRESS === '1') {
     patches.push([
       /await page\.evaluate\(\(\) => \{ const t = window\.__truceTestDebug; if \(t && t\.suppressVictoryForTest\) t\.suppressVictoryForTest\(\); \}\);/,
