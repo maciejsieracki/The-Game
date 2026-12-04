@@ -1,0 +1,12 @@
+STATUS: FAIL
+DOMAIN: GAME
+TEMAT: R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1
+GOAL: Potwierdzic pomiarem zrodlo niedeterminizmu swiata (rzymianie, ziarno 1, T3) i naprawic albo uzasadnic zamkniecie; kryterium binarne z dispatchu: zrodlo POTWIERDZONE pomiarem + dowod mutacyjny/eliminacja.
+ZMIANY/COMMIT: kandydat 8937f994e; baza c0451aa jest przodkiem (merge-base --is-ancestor: tak). Diff c0451aa..8937f994e: 34 plikow = 30-obrona-claude.md, gra/tools/seed-world-probe.cjs (+181), evidence-r2/*.json.gz. Zero zmian w gra/src i gra/data (zweryfikowane git diff --name-only). Allowlista OK.
+TESTY: Bramki tsc/logic/tech-tree/research nie uruchamiane - brak zmian kodu gry (zgodnie z dispatchem bramki dotycza zmiany kodu gry). Zweryfikowano dowody: summary-base-warm n=12: 10x A (2b1ba1c8) / 2x B (2cf4e4f9); summary-base-cold n=4: 3x A / 1x B; summary-m100k-warm n=12: 10x A / 2x B. Roznica A/B: ten sam uklad miast, inne civTypeId ownerow AI (np. city3 babilonia vs egipt). Zgodne z deklaracja obrony. Ponownego pomiaru przegladarkowego nie wykonywano.
+ZARZUTY: 1 i 5 - naprawione (dane i raport r2 sa). 2 - czesciowo: m100k zmierzone n=12, budzet 0 tylko 1/12 -> niewystarczajace (wymagane >=12). 3 - NIEWYKONANE: brak rejestru kolejnosci zdarzen i PLIK:LINIA; kandydaci (main.ts:11829, cluster-start.ts:161-233, main.ts:12092-12107) sa tylko hipotezami. 4 - NIEWYKONANE: brak rozstrzygniecia bug gry vs artefakt headless, brak naprawy/testu/uzasadnionego zamkniecia. 6 - czesciowo (tryb NO_RESEED jest, opis dodany; nie zmierzono A/B bez reseedu). 7 - NIEWYKONANE: zrzut dalej bez skarbu/zywnosci/stanu RNG. 8 - odrzucenie obrony przyjete (diffWorlds w summary dziala).
+OCENA: kryterium binarne niespelnione - zrodlo rozjazdu NIE jest potwierdzone, nie ma ani naprawy, ani zamkniecia. Postep diagnostyczny realny (obalenie tezy r1 o zimnych startach, eliminacja hipotezy budzetu czasowego, zawezenie do przydzialu civ AI), ale to wynik czesciowy.
+BLOKADY: brak blokad infrastrukturalnych; blokada merytoryczna = brak potwierdzonego zrodla.
+RUNDY: 2/5 zuzyte (ten werdykt po r2).
+NASTEPNY KROK: runda 3 z tym samym ID - (a) rejestr zdarzen/hook w przydziale civ AI (buildClusterStartPlan, przepisanie rywali) z PLIK:LINIA, (b) mutacja budzetu 0 >=12 przebiegow, (c) zrzut z RNG/skarbem/zywnoscia, (d) naprawa z testem czerwony->zielony albo uzasadnione zamkniecie jako artefakt; bramki tsc/logic 213/tech-tree 20/research 33 po zmianie kodu gry.
+DEPLOY/PUSH: NIE WYKONANO
