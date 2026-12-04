@@ -12,6 +12,7 @@ const entry = path.join(workDir, 'entry.ts');
 const bundle = path.join(workDir, 'bundle.cjs');
 fs.writeFileSync(entry, `export { decideAITurn } from ${JSON.stringify(path.join(ROOT, 'src/game/ai'))};
 export { reconcileAiGeneralWarCampaign, recordAiGeneralGatherTurn } from ${JSON.stringify(path.join(ROOT, 'src/game/ai-general-war-campaign'))};
+export { hexDistance as hexDistanceForTest } from ${JSON.stringify(path.join(ROOT, 'src/units/setup'))};
 `, 'utf8');
 try {
   esbuild.buildSync({ entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18', outfile: bundle, logLevel: 'silent' });
@@ -146,6 +147,29 @@ const map = makeMap();
   const cmds = M.decideAITurn(1, [leader, scout], makeCities(), map, data, opts);
   check('gathering control: city not visible to the AI is not captured in gathering',
     !cmds.some(c => c.type === 'move' && c.unitId === scout.id && c.targetCityId === 'enemy-empty'),
+    JSON.stringify(cmds));
+}
+
+// --- Kontrola 9: bramka wojny z WŁAŚCICIELEM pustego miasta (helper, nie kampania).
+// Kampania celuje w właściciela 2 (wojna jest). Obok jednostki stoi PUSTE miasto właściciela 3,
+// z którym AI NIE jest w stanie wojny (canEngageOwner: o !== 3) i które jest PIERWSZE na liście
+// miast (helper bierze pierwsze pasujące). Bez bramki wojny helper wybrałby je -> mutacja usuwająca
+// aiCanEngageOwner z helpera musi tu failować. Oczekiwane: przejęcie tylko miasta właściciela 2.
+{
+  const { leader, opts } = gatheringOpts(5, { canEngageOwner: o => o !== 3 });
+  const scout = unit('infantry-adjacent', 17, 4);
+  const cities = [
+    { id: 'third-empty', ownerId: 3, q: 16, r: 4, population: 5, budynki: [] },
+    { id: 'home', ownerId: 1, q: 3, r: 4, population: 5, budynki: [] },
+    { id: 'enemy-empty', ownerId: 2, q: 18, r: 4, population: 5, budynki: [] },
+  ];
+  check('gathering control fixture: third-empty is adjacent to the scout (hex distance 1)',
+    M.hexDistanceForTest(17, 4, 16, 4) === 1);
+  const cmds = M.decideAITurn(1, [leader, scout], cities, map, data, opts);
+  check('gathering control: adjacent EMPTY city of an owner we are NOT at war with is not captured',
+    !cmds.some(c => c.type === 'move' && c.targetCityId === 'third-empty'), JSON.stringify(cmds));
+  check('gathering control: war-owner empty city is still captured when the non-war city is also adjacent',
+    cmds.some(c => c.type === 'move' && c.unitId === scout.id && c.targetCityId === 'enemy-empty'),
     JSON.stringify(cmds));
 }
 
