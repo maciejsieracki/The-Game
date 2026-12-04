@@ -113,3 +113,20 @@ export function isRiverCoastStreamsLarge(): boolean {
   if (_coastStreamsLargeOverride !== null) return _coastStreamsLargeOverride;
   return true;
 }
+
+/**
+ * Q55=C z modyfikacją (decyzja właściciela 2026-12-04): od tej wielkości lądu (hexy) wraca pełny
+ * układ drzewa rzek (główne/średnie/dopływy); poniżej zostają tylko krótkie samodzielne rzeki do morza.
+ * Domyślnie 57 = stan sprzed zmiany (Q40=C). Nadpisanie służy wyłącznie pomiarowi progu.
+ */
+export const RIVER_TREE_FULL_MIN_MASS_DEFAULT = 57;
+let _treeMinMassOverride: number | null = null;
+
+export function setRiverTreeMinMassOverride(mass: number | null): void {
+  _treeMinMassOverride = mass;
+}
+
+export function riverTreeMinMass(): number {
+  if (_treeMinMassOverride !== null) return _treeMinMassOverride;
+  return RIVER_TREE_FULL_MIN_MASS_DEFAULT;
+}

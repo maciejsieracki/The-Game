@@ -28,7 +28,7 @@ import {
   type DensityTier,
   type RiverMapParams,
 } from './newGameMapDefaults';
-import { isRiverGenFull, isRiverGenMainOnly, isRiverTreeMode, isRiverCoastStreamsLarge } from './riverGenSwitch';
+import { isRiverGenFull, isRiverGenMainOnly, isRiverTreeMode, isRiverCoastStreamsLarge, riverTreeMinMass } from './riverGenSwitch';
 
 export type { RiverMapParams };
 import { earthPolarOceanRows, earthTemplateLandAt } from './earth-land-mask';
@@ -5757,6 +5757,23 @@ export function mainRiverCoastMouthMaxGapForDims(w: number, h: number): number {
   return MAIN_RIVER_COAST_MOUTH_MAX_GAP;
 }
 
+/** Wielkość lądu (hexy), przy której limit odstępu ujść = MAIN_RIVER_COAST_MOUTH_MAX_GAP (7). */
+export const MOUTH_GAP_REF_LAND_SIZE = 57;
+
+/**
+ * Q55=C z modyfikacją (ECHO 2026-12-04): dozwolony odstęp ujść wzdłuż wybrzeża zależy od wielkości lądu.
+ * Wielkość = liczba hexów lądu. Uzasadnienie: długość wybrzeża zwartego lądu rośnie jak pierwiastek z pola,
+ * więc odstęp proporcjonalny do √(pola) utrzymuje stałą gęstość ujść na jednostkę wybrzeża.
+ * Wzór: round(7 · √(min(1, size/57))), minimum 2, nad tym górna granica wymiaru mapy (5 dla „mala”, inaczej 7).
+ * Dla lądów 57+ wynik = 7 (dotychczasowa stała).
+ */
+export function maxMouthGapForLandSize(landSize: number, w: number, h: number): number {
+  const cap = mainRiverCoastMouthMaxGapForDims(w, h);
+  const ratio = Math.min(1, Math.max(0, landSize) / MOUTH_GAP_REF_LAND_SIZE);
+  const scaled = Math.round(MAIN_RIVER_COAST_MOUTH_MAX_GAP * Math.sqrt(ratio));
+  return Math.min(cap, Math.max(2, scaled));
+}
+
 /** Ciało trasy (bez ujścia) musi trzymać bufor od morza — ujście w ostatnich RIVER_MOUTH_TAIL_LEN hex. */
 export function riverPathRespectsSeaBuffer(
   hexes: Record<string, Hex>,
@@ -9997,7 +10014,6 @@ export function refillMainRiverCoastMouthGapsOnMap(
     placeMode: 'main-only',
   };
 
-  const maxGap = mainRiverCoastMouthMaxGapForDims(width, height);
   let placed = 0;
   for (const mass of masses) {
     const massSet = new Set(mass);
@@ -10006,7 +10022,7 @@ export function refillMainRiverCoastMouthGapsOnMap(
       massSet,
       seaDist,
       gridCtx,
-      maxGap,
+      maxMouthGapForLandSize(mass.length, width, height),
       2,
     );
   }
@@ -11631,7 +11647,7 @@ function generatePhase1MainRivers(
       massSet,
       seaDist,
       ctx,
-      mainRiverCoastMouthMaxGapForDims(gridCtx.width, gridCtx.height),
+      maxMouthGapForLandSize(massSet.size, gridCtx.width, gridCtx.height),
       2,
     );
     placed += ensurePangeaInteriorMainRivers(
@@ -11708,7 +11724,7 @@ function generatePhase1MainRivers(
     massSet,
     seaDist,
     ctx,
-    mainRiverCoastMouthMaxGapForDims(gridCtx.width, gridCtx.height),
+    maxMouthGapForLandSize(massSet.size, gridCtx.width, gridCtx.height),
     2,
   );
   return placed;
@@ -11925,8 +11941,7 @@ const RIVER_TREE_MAIN_SEP = 1;
 const RIVER_TREE_MEDIUM_NET: readonly [number, number] = [12, 6];
 const RIVER_TREE_SMALL_NET: readonly [number, number] = [3, 2];
 /** Minimalna masa lądu (heksy), na której zakładamy drzewo. */
-/** Od tej wielkości próbujemy pełne drzewo; 57–59 nie kwalifikuje się do wyjątku cieku. */
-const RIVER_TREE_MIN_MASS = 57;
+/** Próg pełnego drzewa (riverTreeMinMass(), riverGenSwitch.ts); 57–59 nie kwalifikuje się do wyjątku cieku. */
 /** Q40=C: samodzielny ciek jest dozwolony wyłącznie na finalnych masach 8–56 hexów. */
 export const RIVER_TREE_SHORT_STREAM_MAX_MASS = 56;
 /** Q40=C/Q47=B: limit długości samodzielnego cieku (heksy), eksportowany dla testu limitu. */
@@ -12466,7 +12481,7 @@ export function enforceRiverTreeParentRatio(
     for (let attempt = 0; attempt < Math.min(48, mouths.length * 2); attempt++) {
       const covered = coveredCoastalKeysFromMainRivers(coastal, resultPaths, resultKinds, massSet, seaDist);
       const mouthDist = coastalMouthDistances(coastal, covered);
-      const maxGap = mainRiverCoastMouthMaxGapForDims(dims.width, dims.height);
+      const maxGap = maxMouthGapForLandSize(mass.length, dims.width, dims.height);
       if (worstCoastalMouthGap(coastal, mouthDist) <= maxGap) break;
       const farCoast = [...coastal].sort((a, b) =>
         (mouthDist.get(b) ?? coastal.size) - (mouthDist.get(a) ?? coastal.size),
@@ -12575,7 +12590,7 @@ function generateRiverTree(
 
   for (const mass of masses) {
     doneLand += mass.length;
-    if (mass.length < RIVER_TREE_MIN_MASS) continue;
+    if (mass.length < riverTreeMinMass()) continue;
     const massSet = new Set(mass);
     const centroid = computeLandMassCentroid(hexes, massSet);
     const centerSquare = continentCenterSquare(hexes, massSet);
@@ -12586,7 +12601,7 @@ function generateRiverTree(
     const mouths = collectCoastMouthCandidates(cells, hexes, seaDist, 2);
     if (mouths.length === 0) continue;
     const coastal = largestCoastalComponent(collectMassOceanCoastalLandKeys(massSet, hexes, oceanConnected));
-    const maxCoastGap = mainRiverCoastMouthMaxGapForDims(width, height);
+    const maxCoastGap = maxMouthGapForLandSize(mass.length, width, height);
     const want = Math.max(1, Math.round((mass.length / RIVER_TREE_LAND_PER_MAIN) * treeTierFactor));
     const failed = new Set<string>();
     let placed = 0;
