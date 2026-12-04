@@ -1,0 +1,10 @@
+init welcomeClosed=0 foundCity=true gate={"canEnd":true,"nns":{"forecast":{"turn":1,"skarbiecObecny":5000,"skarbiecPo":5002,"spichlerzObecny":0,"spichlerzPo":1},"gate":false,"komunikat":"","treasury":5000,"spichlerz":0},"inProg":false}
+[turn 0] {"advanced":true,"turnBefore":1,"turnAfter":2,"reason":"ok","handled":[]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 1] {"advanced":true,"turnBefore":2,"turnAfter":3,"reason":"ok","handled":[{"type":"techNotice","turn":2,"detail":"zamknieto"}]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 2] {"advanced":true,"turnBefore":3,"turnAfter":4,"reason":"ok","handled":[]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 3] {"advanced":true,"turnBefore":4,"turnAfter":5,"reason":"ok","handled":[]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 4] {"advanced":true,"turnBefore":5,"turnAfter":6,"reason":"ok","handled":[]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 5] {"advanced":true,"turnBefore":6,"turnAfter":7,"reason":"ok","handled":[]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 6] {"advanced":true,"turnBefore":7,"turnAfter":8,"reason":"ok","handled":[]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+[turn 7] {"advanced":true,"turnBefore":8,"turnAfter":9,"reason":"ok","handled":[{"type":"techNotice","turn":8,"detail":"zamknieto"}]} battle={"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false} win=false
+errors: []

@@ -1,0 +1,281 @@
+{
+  "seed": 4242,
+  "turns": 8,
+  "perTurn": [
+    {
+      "i": 0,
+      "before": {
+        "turn": 1,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 1,
+        "turnAfter": 2,
+        "reason": "ok",
+        "handled": []
+      }
+    },
+    {
+      "i": 1,
+      "before": {
+        "turn": 2,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 2,
+        "turnAfter": 3,
+        "reason": "ok",
+        "handled": [
+          {
+            "type": "techNotice",
+            "turn": 2,
+            "detail": "zamknieto"
+          }
+        ]
+      }
+    },
+    {
+      "i": 2,
+      "before": {
+        "turn": 3,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 3,
+        "turnAfter": 4,
+        "reason": "ok",
+        "handled": []
+      }
+    },
+    {
+      "i": 3,
+      "before": {
+        "turn": 4,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 4,
+        "turnAfter": 5,
+        "reason": "ok",
+        "handled": []
+      }
+    },
+    {
+      "i": 4,
+      "before": {
+        "turn": 5,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 5,
+        "turnAfter": 6,
+        "reason": "ok",
+        "handled": []
+      }
+    },
+    {
+      "i": 5,
+      "before": {
+        "turn": 6,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 6,
+        "turnAfter": 7,
+        "reason": "ok",
+        "handled": []
+      }
+    },
+    {
+      "i": 6,
+      "before": {
+        "turn": 7,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 7,
+        "turnAfter": 8,
+        "reason": "ok",
+        "handled": []
+      }
+    },
+    {
+      "i": 7,
+      "before": {
+        "turn": 8,
+        "battle": {
+          "preBattleOpen": false,
+          "pendingAuto": false,
+          "sceneOpen": false,
+          "summaryOpen": false,
+          "resolving": false
+        },
+        "winOverlay": false,
+        "winText": null
+      },
+      "res": {
+        "advanced": true,
+        "turnBefore": 8,
+        "turnAfter": 9,
+        "reason": "ok",
+        "handled": [
+          {
+            "type": "techNotice",
+            "turn": 8,
+            "detail": "zamknieto"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "logTail": [
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 1,
+      "turnAfter": 2,
+      "attempts": 1,
+      "handled": 0
+    },
+    {
+      "kind": "endturn-blocker",
+      "type": "techNotice",
+      "turn": 2,
+      "detail": "zamknieto"
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 2,
+      "turnAfter": 3,
+      "attempts": 2,
+      "handled": 1
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 3,
+      "turnAfter": 4,
+      "attempts": 1,
+      "handled": 0
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 4,
+      "turnAfter": 5,
+      "attempts": 1,
+      "handled": 0
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 5,
+      "turnAfter": 6,
+      "attempts": 1,
+      "handled": 0
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 6,
+      "turnAfter": 7,
+      "attempts": 1,
+      "handled": 0
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 7,
+      "turnAfter": 8,
+      "attempts": 1,
+      "handled": 0
+    },
+    {
+      "kind": "endturn-blocker",
+      "type": "techNotice",
+      "turn": 8,
+      "detail": "zamknieto"
+    },
+    {
+      "kind": "endturn-result",
+      "advanced": true,
+      "reason": "ok",
+      "turnBefore": 8,
+      "turnAfter": 9,
+      "attempts": 2,
+      "handled": 1
+    }
+  ]
+}

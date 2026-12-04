@@ -1,0 +1,2 @@
+# DODATEK (runda 1/5, 2026-12-04 19:4x UTC)
+BAZA/KANDYDAT: 62455802a359f05d4e670ad080eb36ffb5764942 (refs/keep/NONDET-r5-cand). Kopia z poprawką fixtury i raporty diagnozy: runs/R-WEB-ENDTURN-EXEC-TEST-PREEXISTING-FAILS-DIAG-Q1/{10-operator-claude-r1.md,30-obrona-claude-r1.md,50-final-control-claude-r1.md}, gra/tools/endturn-exec-diag-fixture-patched.cjs (na gałęzi dispatchów origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0). To jest zadanie TESTS-ONLY (dług testowy; wynik wejdzie do kolejnej FALI razem z NONDET). Zakaz zamykania tematu bez tabeli mutacji.
