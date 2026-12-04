@@ -87,3 +87,17 @@ Wszystkie cztery pary mają ten sam mapHash, więc porównanie kierunkowe jest w
 - Zweryfikować anomalie 1 i 2 (co powinno się stać po utracie jedynego miasta; skąd bitwa bez wojny) przed decyzją o FALI 959 w kontekście partii porażki.
 - Jeśli Q57=C ma być sprawdzony w pełnej partii, potrzebny jest scenariusz z pustym miastem gracza (nie zmierzony tutaj) — osobny temat, nie ten.
 - Harness nie steruje graczem; wynik pełnej partii „gracz aktywny” wymaga osobnego tematu (poza zakresem tej rundy).
+
+---
+
+# RUNDA 3/5 — Operator SONNET (wersja robocza, zapis w toku; pełny raport poniżej zastąpi ten blok)
+
+STATUS: W TOKU (commit wczesny)
+DOMAIN: GAME (pomiar; zero zmian gra/src i gra/data)
+TEMAT: R-WEB-FULL-GAME-SMOKE-60T-MAX
+GOAL: 8 partii po 60 tur na MAKSYMALNYCH ustawieniach (ziarna 4242/1337/7/2026 x kandydat e2c45b6ab vs baza dc4149b70) + domknięcia (a)-(e)
+ZMIANY/COMMIT: nowe narzędzia gra/tools/smoke-maxsettings-driver.cjs, gra/tools/smoke-r3-summary.cjs; dowody evidence/r3/
+DEPLOY/PUSH: NIE WYKONANO
+RUNDY: 3/5
+
+Stan na zapis wczesny: driver zacommitowany; partie 4242 (kand i baza) i 1337 (kand i baza) doszły do T60 na maksimach; 7 i 2026 w toku.

@@ -29,7 +29,10 @@ function analyze(v, seed) {
   rec.rows = rows.length;
   rec.firstTurn = rows.length ? rows[0].turn : null;
   rec.lastTurn = rows.length ? rows[rows.length - 1].turn : null;
-  rec.summary = sum ? { endTurn: sum.endTurn, stop: sum.stop, mapHash: sum.mapHash, wallSec: sum.wallSec, counters: sum.counters } : null;
+  // summary bywa nadpisany przez wznowienie (resumed run: mapHash=null, wallSec=0) -- mapHash/wallSec z PIERWSZEGO PODSUMOWANIA w stdout.log
+  let first = null;
+  try { const m = /\[econ\] PODSUMOWANIE (\{.*\})/.exec(fs.readFileSync(path.join(d, 'stdout.log'), 'utf8')); if (m) first = JSON.parse(m[1]); } catch (_) { /* brak */ }
+  rec.summary = sum ? { endTurn: (first || sum).endTurn, stop: (first || sum).stop, mapHash: (first && first.mapHash) || sum.mapHash, wallSec: (first || sum).wallSec, counters: (first || sum).counters, resumedOverwrite: !!(first && sum && sum.resumed) } : null;
   const ev = readLines(f('events.log'));
   rec.blockers = ev.filter(l => /endturn-blocker/.test(l)).map(parseLine).map(b => (b.type || '?') + '@' + b.turn);
   rec.consoleErrorEvents = ev.filter(l => / console-error /.test(l)).length;
@@ -132,6 +135,10 @@ for (const seed of SEEDS) {
         if (kg !== bg) diffs.push({ turn: t, owner: ko.owner, field: 'garnizony', kand: (ko.miastaWojsko || []).filter(c => !(bo.miastaWojsko || []).some(x => x.cityId === c.cityId && x.wojsko === c.wojsko)).map(c => c.cityId + ':' + c.wojsko).slice(0, 6), base: (bo.miastaWojsko || []).filter(c => !(ko.miastaWojsko || []).some(x => x.cityId === c.cityId && x.wojsko === c.wojsko)).map(c => c.cityId + ':' + c.wojsko).slice(0, 6) });
       }
     }
+    const key = c => `${c.turn}|${c.city}|${c.from}->${c.to}`;
+    const kset = new Map(k.captures.map(c => [key(c), c])), bset = new Map(b.captures.map(c => [key(c), c]));
+    p.captureKandOnly = [...kset.entries()].filter(([x]) => !bset.has(x)).map(([, c]) => c);
+    p.captureBaseOnly = [...bset.entries()].filter(([x]) => !kset.has(x)).map(([, c]) => c);
     p.firstDataDiffTurn = diffs.length ? Math.min(...diffs.map(x => x.turn)) : null;
     p.dataDiffTurns = [...new Set(diffs.map(x => x.turn))].slice(0, 30);
     p.dataDiffSample = diffs.slice(0, 12);
@@ -140,8 +147,15 @@ for (const seed of SEEDS) {
   pairs.push(p);
 }
 
+const merged = new Map();
+for (const r of Object.values(results)) if (r.console) for (const it of r.console.items) {
+  const nk = it.type + '|' + it.text.replace(/\d+(\.\d+)?/g, '#').slice(0, 140);
+  const m = merged.get(nk) || { type: it.type, text: it.text.slice(0, 140), kand: 0, base: 0, games: 0 };
+  m[r.v] += it.count; m.games++; merged.set(nk, m);
+}
+const consoleMerged = [...merged.values()].sort((a, b) => (b.kand + b.base) - (a.kand + a.base));
 for (const r of Object.values(results)) delete r._rows;
-const out = { root: ROOT, results, pairs };
+const out = { root: ROOT, results, pairs, consoleMerged };
 const jf = opt('json', null);
 if (jf) fs.writeFileSync(jf, JSON.stringify(out, null, 1));
 

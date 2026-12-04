@@ -1,0 +1,36 @@
+{
+ "unique": 5,
+ "total": 6,
+ "items": [
+  {
+   "type": "warning",
+   "text": "[.WebGL-0x3ecc001b5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "count": 2,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Nacja gracza: Rzymianie (rzymianie)",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] AI nacje: {1: asyria, 2: grecy, 3: egipt, 4: harappa, 5: hetyci, 6: fenicjanie}",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] tempoGry = dluga · kosztJednostekPace = wysoki · buildingCostPace = wysoki · wzrostLudnosciPace = wysoki · ruchSwiataPace = dlugi · epoka= 2 (braz) · typSwiata= kontynenty (Kontynenty) · jakoscMapy= Wysoka → render=high, mapDetail=high · advanced={\"barbariansLevel\":\"trudny\",\"battleAlwaysManual\":false,\"hitMode\":\"losowe\",\"wzrostSurowcowZEpoka\":false,\"diplomacyWarLevel\":\"trudna\",\"kulturaReligiaLevel\":\"trudny\",\"kulturaReligiaLevelAI\":\"trudny\",\"victoryMode\":\"moc_i_dominacja\",\"buildingCostPa",
+   "count": 1,
+   "firstTurn": 0
+  },
+  {
+   "type": "log",
+   "text": "[NewGame] Tech wcześniejszych epok: 12 · epoka start= braz",
+   "count": 1,
+   "firstTurn": 0
+  }
+ ]
+}

@@ -101,6 +101,7 @@ function readbackInPage() {
     const np = meta.newGameParams || snap.newGameParams || null;
     out.newGameParams = np;
     try { out.settingsLive = window.__settingsLive.getSettings(); } catch (e) { out.settingsLive = 'ERR ' + String(e); }
+    try { const w = window.__workPoolTestDebug.state(); out.workPool = { cities: w.cities.map(c => ({ id: c.id, procentBudynki: c.procentBudynki })), pool: w.pool }; } catch (e) { out.workPool = 'ERR ' + String(e).slice(0, 80); }
     try { out.barbarians = window.__cityOwnerChangeLogDebug.settings(); } catch (e) { out.barbarians = 'ERR ' + String(e); }
     const ms = snap.mapSnapshot || null;
     if (ms && Array.isArray(ms.terenIdx) && Array.isArray(ms.dict)) {
@@ -142,6 +143,11 @@ function attachConsoleAgg(page, outDir, seed) {
   const file = path.join(outDir, `seed${seed}.console.json`);
   const agg = new Map(); // klucz typ|tekst -> { type, text, count, firstTurn }
   let turn = 0; let dirty = false;
+  // wznowienie biegu (nowa sesja przegladarki, ten sam --out): scal licznik z poprzedniego pliku zamiast go nadpisac
+  try {
+    const prev = JSON.parse(fs.readFileSync(file, 'utf8'));
+    for (const it of prev.items || []) agg.set(it.type + '|' + String(it.text).replace(/\d+(\.\d+)?/g, '#').slice(0, 300), { type: it.type, text: it.text, count: it.count, firstTurn: it.firstTurn });
+  } catch (_) { /* brak poprzedniego pliku */ }
   const flush = () => {
     if (!dirty) return; dirty = false;
     try { fs.writeFileSync(file, JSON.stringify({ unique: agg.size, total: [...agg.values()].reduce((a, x) => a + x.count, 0), items: [...agg.values()].sort((a, b) => b.count - a.count) }, null, 1)); } catch (_) {}
