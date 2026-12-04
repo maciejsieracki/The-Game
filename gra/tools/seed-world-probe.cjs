@@ -115,7 +115,9 @@ async function probeOnce(browser) {
       units: st.units.map((u) => [u.id, u.ownerId, u.typeId, u.q, u.r]),
     };
     const canon = JSON.stringify(world);
-    return { md5: crypto.createHash('md5').update(canon).digest('hex'), nCities: world.cities.length, nUnits: world.units.length, world, errors: errors.slice(0, 10) };
+    // r3: dziennik diagnostyczny gry (window.__seedDiag; hash mapy po generacji + wejscia/wyniki planu klastra)
+    const diag = await page.evaluate(() => window.__seedDiag || null);
+    return { md5: crypto.createHash('md5').update(canon).digest('hex'), nCities: world.cities.length, nUnits: world.units.length, world, diag, errors: errors.slice(0, 10) };
   } finally { await context.close(); }
 }
 

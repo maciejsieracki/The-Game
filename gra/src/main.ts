@@ -51527,7 +51527,31 @@ async function boot(): Promise<void> {
       ensureDepositEraMeta(map.hexes);
       if (typeof location !== 'undefined' && isCivTestEnabled(location.search)) {
         const mh = seedDiagMapHash(map.hexes as Record<string, unknown>);
-        seedDiagPush({ ev: 'afterMapGen', seed: newSeed, mapHash: mh.h, nHexes: mh.n, t: Math.round(performance.now()) });
+        // Per-pole hashe + zwarty zapis terenu/nakladki/rzeki (diff A/B pole po polu).
+        const perField: Record<string, number> = {};
+        const rows: string[] = [];
+        const rzekaRows: string[] = [];
+        const keys = Object.keys(map.hexes).sort();
+        for (const f of ['terenBazowy', 'nakladka', 'ulepszenie', 'wioska', 'rzeka']) {
+          let h = 0x811c9dc5;
+          for (const k of keys) {
+            const v = (map.hexes as unknown as Record<string, Record<string, unknown>>)[k]![f];
+            const s = k + ':' + JSON.stringify(v);
+            for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+          }
+          perField[f] = h >>> 0;
+        }
+        for (const k of keys) {
+          const hx = (map.hexes as unknown as Record<string, Record<string, unknown>>)[k]!;
+          rows.push(k + '=' + String(hx.terenBazowy) + '|' + JSON.stringify(hx.nakladka));
+          rzekaRows.push(k + '=' + JSON.stringify(hx.rzeka));
+        }
+        seedDiagPush({
+          ev: 'afterMapGen', seed: newSeed, mapHash: mh.h, nHexes: mh.n, perField,
+          nRiverPaths: map.riverPaths?.length ?? -1,
+          riverPathsHash: seedDiagMapHash({ rp: map.riverPaths } as Record<string, unknown>).h,
+          terrain: rows, rzeka: rzekaRows, t: Math.round(performance.now()),
+        });
       }
 
       // Rebuild scene with new map (dispose old scene first)
