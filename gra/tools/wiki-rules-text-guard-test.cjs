@@ -55,6 +55,13 @@ const ZABRONIONE = [
   { opis: 'R08 stare zdanie bez wyjątku nie może zostać', frag: 'Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. Slot' },
 ];
 
+// R14 (TXTFIX2): podpowiedź UI „Trudność miast-państw” (src/ui/newGameFlow.ts) opisuje wzrost
+// miast-państw tej samej cywilizacji co gracz (bez premii cywilizacyjnych), zgodnie z poradnikiem §75.2.
+const UI_PLIK = path.resolve(GRA_DIR, 'src/ui/newGameFlow.ts');
+const UI_WYMAGANE = [
+  { opis: 'R14 podpowiedź miast-państw opisuje wzrost bez premii cywilizacyjnych', frag: 'rośnie bez premii cywilizacyjnych (wartości neutralne)' },
+];
+
 function main() {
   const failures = [];
   const check = (cond, label) => { if (!cond) failures.push(label); };
@@ -68,6 +75,10 @@ function main() {
   }
   for (const z of ZABRONIONE) {
     check(!raw.includes(z.frag), `bundle NIE zawiera (${z.opis})`);
+  }
+  const uiRaw = fs.readFileSync(UI_PLIK, 'utf8');
+  for (const u of UI_WYMAGANE) {
+    check(uiRaw.includes(u.frag), `UI newGameFlow.ts zawiera (${u.opis}): „${u.frag}”`);
   }
 
   if (failures.length > 0) {
