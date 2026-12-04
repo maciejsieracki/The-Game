@@ -100,7 +100,7 @@
 import {
   eraMusicPlaylist, setEraMusicTier, introPlaylist, dyplomacjaPlaylist, preBattlePlaylist,
   bitwaPlaylist, zwyciestwoPlaylist, porazkaPlaylist,
-  diplomacyPlaylistForCiv, allDiplomacyPlaylists,
+  diplomacyPlaylistForCiv, allDiplomacyPlaylists, civGreetingFollowUp, isCivNegotiationPlaylist,
 } from './filePlayer';
 import type { FilePlaylist } from './filePlayer';
 
@@ -1827,6 +1827,26 @@ function stopOverlay(pl: FilePlaylist): void {
 /** Muzyka panelu dyplomacji — start przy otwarciu audiencji z inną cywilizacją.
  *  civId = typCywilizacji / ikonaId z civs.json (np. rzymianie). */
 export function startDiplomacyMusic(civId?: string): void {
+  // Negocjacje tej cywilizacji już grają (po przekazaniu z przywitania): kolejne
+  // wywołanie dla tej samej cywilizacji to no-op — bez restartu od przywitania.
+  if (isCivNegotiationPlaylist(overlayActive, civId)) {
+    diplomacyOverlayPlaylist = overlayActive;
+    return;
+  }
+  // Przywitanie -> audiencja tej samej cywilizacji: przywitanie cichnie (fade-out),
+  // potem startuje negocjacje tej cywilizacji (następczyni). Bez ponownego wyboru przywitania.
+  const follow = civGreetingFollowUp(overlayActive, civId);
+  if (follow !== null && overlayActive !== null) {
+    const greet = overlayActive;
+    diplomacyOverlayPlaylist = follow;
+    overlayActive = follow;
+    greet.stop(() => {
+      if (overlayActive !== follow) return; // w międzyczasie zatrzymano dyplomację
+      follow.setVolume(volume);
+      follow.startWithFadeIn(DIPLOMACY_FADE_IN_MS);
+    });
+    return;
+  }
   const pl = diplomacyPlaylistForCiv(civId);
   diplomacyOverlayPlaylist = pl;
   if (overlayActive === pl) return; // ta sama playlista już gra — bez dubla i bez restartu
@@ -1835,9 +1855,9 @@ export function startDiplomacyMusic(civId?: string): void {
     startOverlay(pl, { fadeInMs: DIPLOMACY_FADE_IN_MS });
     return;
   }
-  // Przekazanie między nakładkami dyplomacji (przywitanie -> audiencja): poprzednia
-  // nakładka cichnie, a nowa startuje dopiero PO jej zatrzymaniu. Nigdy dwie naraz
-  // i bez powrotu muzyki gry w przerwie (stopOverlay wznawia ją tylko przy zwykłym stop).
+  // Przekazanie między nakładkami dyplomacji (przywitanie innej cywilizacji -> audiencja):
+  // poprzednia nakładka cichnie, a nowa startuje dopiero PO jej zatrzymaniu. Nigdy dwie
+  // naraz i bez powrotu muzyki gry w przerwie (stopOverlay wznawia ją tylko przy zwykłym stop).
   overlayActive = pl;
   prev.stop(() => {
     if (overlayActive !== pl) return; // w międzyczasie zatrzymano dyplomację
@@ -1849,7 +1869,14 @@ export function startDiplomacyMusic(civId?: string): void {
 export function stopDiplomacyMusic(): void {
   const pl = diplomacyOverlayPlaylist ?? dyplomacjaPlaylist;
   diplomacyOverlayPlaylist = null;
-  stopOverlay(pl);
+  if (overlayActive !== pl) return; // ta nakładka nie jest aktywna (np. muzyka była wyłączona)
+  overlayActive = null;
+  // Muzyka gry wraca dopiero po fade-out nakładki (przywitanie/audiencja), a nie obok
+  // gasnącego utworu: bez dwóch utworów naraz przy zamknięciu ekranu lub audiencji.
+  pl.stop(() => {
+    if (overlayActive !== null) return; // w międzyczasie uruchomiono inną nakładkę
+    startMusic(moodNow);
+  });
 }
 
 /** Muzyka nakładki pre-battle — start przy pokazaniu ekranu przedbitewnego. */

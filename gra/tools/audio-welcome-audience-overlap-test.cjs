@@ -10,8 +10,8 @@
  * Asercje (stan graniczny = JEDNA muzyka naraz):
  *  W1. Przywitanie innej cywilizacji -> audiencja (inny civId): w CALYM przejsciu
  *      (0..4,5 s po kliknieciu) co najwyzej 1 grajacy element; po 3 s dokladnie 1.
- *  W2. Przywitanie -> audiencja tej samej cywilizacji: ta sama playlista gra dalej
- *      (bez restartu i bez dubla): max 1 grajacy; czas odtwarzania rosnie (t nie cofa sie).
+ *  W2. Przywitanie -> audiencja tej samej cywilizacji: przywitanie cichnie (fade-out),
+ *      gra utwor negocjacji tej samej cywilizacji; max 1 grajacy; bez muzyki gry.
  *  W3. Nigdy nie wraca muzyka gry (mapa) w trakcie przejscia: w zadnej probce nie
  *      grają jednoczesnie muzyka gry i nakladka dyplomacji.
  *  W4. Zamkniecie audiencji -> zero utworow cywilizacji, wraca muzyka gry (1 element).
@@ -185,9 +185,11 @@ async function main() {
       await wait(40);
     }
     const after2 = await sample(page);
-    assert('W2a ta sama playlista: max 1 grajacy (bez dubla, max=' + maxN2 + ')', maxN2 <= 1, maxN2);
-    assert('W2b ta sama playlista gra dalej bez restartu (t rosnie)',
-      after2.n === 1 && after2.p[0].src.includes('grecy_przywitanie') && after2.p[0].t > tBefore, { tBefore, after2 });
+    assert('W2a ta sama cywilizacja: max 1 grajacy (bez dubla, max=' + maxN2 + ')', maxN2 <= 1, maxN2);
+    // R-WEB-AUDIO-FIRST-CONTACT-INTRO-STOP-ON-AUDIENCE-Q1: przywitanie MA ZAMILKNAC przy
+    // przejsciu do audiencji, a gra utwor negocjacji tej samej cywilizacji (nie przywitanie dalej).
+    assert('W2b po przejsciu przywitanie zatrzymane, gra negocjacje grecy (tBefore=' + tBefore + ')',
+      after2.n === 1 && !after2.p[0].src.includes('przywitanie') && after2.p[0].src.includes('negocjacje') && !after2.music, { tBefore, after2 });
 
     console.log('W3 zamkniecie audiencji -> muzyka gry');
     // zamkniecie audiencji = hideDiplomacyAudience -> stopDiplomacyMusic (ten sam eksport)
