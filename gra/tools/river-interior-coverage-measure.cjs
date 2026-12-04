@@ -114,17 +114,22 @@ if (require.main === module) {
     throw new Error(`nieznany tryb: ${mode}`);
   }
 
-  const density = { rivers: 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
+  // RIV_DENSITY (Operator r3): gęstość rzek; domyślnie 'high' (jak dotąd), 'medium' do pomiaru wariantu medium.
+  const density = { rivers: process.env.RIV_DENSITY || 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
   const times = [];
+  const cpuTimes = [];
   let map = null;
   for (let r = 0; r < reps; r++) {
     const t0 = Date.now();
+    const c0 = process.cpuUsage();
     map = M.generateMap(W, H, Number(seed), typ, {
       mapSizeMenuLabel: 'Standardowy',
       landFraction: Number(landFraction),
       worldDensity: density,
     });
     times.push(Date.now() - t0);
+    const cu = process.cpuUsage(c0);
+    cpuTimes.push(Math.round((cu.user + cu.system) / 1000));
   }
   times.sort((a, b) => a - b);
   const medianMs = times[Math.floor(times.length / 2)];
@@ -170,7 +175,8 @@ if (require.main === module) {
   }
 
   console.log(JSON.stringify({
-    mode, typ, w: W, h: H, seed: Number(seed), landFraction: Number(landFraction),
+    mode, typ, w: W, h: H, seed: Number(seed), landFraction: Number(landFraction), rivers: density.rivers,
+    cpuMsMedian: [...cpuTimes].sort((a, b) => a - b)[Math.floor(cpuTimes.length / 2)],
     paths: paths.length,
     kinds: { main: mainCount, medium: mediumCount, tributary: tributaryCount, short: shortCount },
     riverHexes: riverKeys.size,
