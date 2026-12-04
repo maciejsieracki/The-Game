@@ -546,6 +546,9 @@ function scenarioK(PB, src) {
   r.c1 = click(env, 'advanceSeat');
   r.queuedAfter = PB.hasPendingAutoPreBattle();
   r.screen = PB.isPreBattleOpen();
+  r.endTurn1 = env.endTurnCalls.length;
+  r.c2 = click(env, 'advanceSeat');                                // r5: B ma sie pokazac przy kolejnej probie
+  r.screen2 = PB.isPreBattleOpen();
   return r;
 }
 
@@ -755,8 +758,10 @@ async function main() {
 
   // K (NONDET-AUDIT r4, zarzut 3): wyjatek flusha -- charakterystyka obecnego kodu
   const k = scenarioK(PB, MAIN_FIXED);
-  ok(k.queuedBefore === true && k.queuedAfter === false && k.screen === false,
-    '[K] wyjatek flusha: A odrzucony, B kasowany zegarem w tym samym kliku (hipoteza r3 POTWIERDZONA; klasa A dla sciezki wyjatku)');
+  // r5: poprawka klasy A -- wiek zegara liczony od ostatniej nieudanej proby; B przezywa klik z wyjatkiem
+  ok(k.queuedBefore === true && k.queuedAfter === true && k.screen === false && k.endTurn1 === 0,
+    '[K] wyjatek flusha: A odrzucony (log), B NIE jest kasowany zegarem w tym samym kliku');
+  ok(k.screen2 === true, '[K2] kolejna proba pokazuje B (nie zgubiony)');
 
   // sprzątanie
   resetPre(PB);
