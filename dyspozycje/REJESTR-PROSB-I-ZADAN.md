@@ -12165,3 +12165,7 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 ### 2026-12-04 ~20:5x UTC — WORKERDIFF r1 (R-WEB-MAPGEN-WORKER-VS-MAIN-WORLD-DIFF-Q1): FC PASS-WITH-NOTES
 - refs/keep/WORKERDIFF-r1-fc = 218849504, cand efbb5e2f7 (baza 227ffc9e1; zero zmian gra/src; narzędzie gra/tools/worker-vs-main-layers.cjs, patche instrumentacji i dowodu w runs/…).
 - WYNIK: różnica Worker ≠ wątek główny wynika z TEGO SAMEGO mechanizmu co SEED1ND (4 komparatory sort z rand() wewnątrz); po poprawce (kandydat 227ffc9e1) Worker = wątek główny we wszystkich warstwach na ziarnach 123, 42, 777 (+ MAX 123/42); gracz używa Workera (wątek główny tylko jako zapas przy błędzie). Zastrzeżenie do Q59 zdjęte (zakres: 3 ziarna, jedna maszyna, headless Chromium). Właściciel poinformowany po zadaniu Q59 (czeka na odpowiedź).
+
+### 2026-12-04 ~21:0x UTC — ECHO właściciela: „Q59 A”
+- Q59 = A → powtarzalność map (SEED1ND) + szybsze rzeki (RIVSLOW) wchodzą RAZEM ze zmianą rzek (RIVQ56A r3 → RIVQ55C r2) w jednej integracji i jednej FALI po zgodzie właściciela; do tego czasu mapy w grze bez zmian. Kolejność: RIVQ56A r3 (w toku) → RIVQ55C r2 → INTEG-RIVERS (merge 227ffc9e1 + wyniki obu tematów rzek, pomiary na większej liczbie map).
+- Otwarte pytania do właściciela: 0.
