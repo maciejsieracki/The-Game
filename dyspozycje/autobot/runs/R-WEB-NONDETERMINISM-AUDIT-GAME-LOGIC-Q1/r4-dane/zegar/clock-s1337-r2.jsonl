@@ -1,0 +1,5 @@
+{"seed":1337,"run":"2","turn":1,"nextTurn":2,"transitionMs":302,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":2,"nextTurn":3,"transitionMs":260,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":3,"nextTurn":4,"transitionMs":262,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":4,"nextTurn":1,"transitionMs":16323,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"summary":{"seed":1337,"run":"2","turns":4,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":5,"retries":1,"gateFixes":2}}

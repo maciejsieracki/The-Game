@@ -1,0 +1,16 @@
+{"seed":4242,"run":"3","turn":1,"nextTurn":2,"transitionMs":410,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":2,"nextTurn":3,"transitionMs":564,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":3,"nextTurn":4,"transitionMs":363,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":4,"nextTurn":5,"transitionMs":295,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":5,"nextTurn":6,"transitionMs":545,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":6,"nextTurn":7,"transitionMs":423,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":7,"nextTurn":8,"transitionMs":892,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":8,"nextTurn":9,"transitionMs":334,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":9,"nextTurn":10,"transitionMs":300,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":10,"nextTurn":11,"transitionMs":414,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":11,"nextTurn":12,"transitionMs":358,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":12,"nextTurn":13,"transitionMs":344,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":13,"nextTurn":14,"transitionMs":264,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":14,"nextTurn":15,"transitionMs":364,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"3","turn":15,"nextTurn":1,"transitionMs":17006,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"summary":{"seed":4242,"run":"3","turns":15,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":16,"retries":0,"gateFixes":2}}
