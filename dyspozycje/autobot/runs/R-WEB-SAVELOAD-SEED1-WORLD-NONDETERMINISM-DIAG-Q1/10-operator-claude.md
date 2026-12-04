@@ -50,7 +50,7 @@ Dane: evidence-r3/sort-microtest-chromium153.json.
 == 6. FIX (minimalny) ==
 gra/src/map/gen-helpers.ts: nowa eksportowana `sortByKeyWithRandomTiebreak(arr, primary, rand)` — jeden rand() na element pobierany z góry w kolejności tablicy (stała liczba pobrań), komparator spójny i całkowity (`a.p - b.p || a.t - b.t || a.i - b.i`); użyta w 2 miejscach (10066, 11465).
 gra/src/map/clusters.ts: (3) klucz remisu pobierany z góry do Map zamiast rand() w komparatorze; (4) usunięty jitter (nie wpływał na kolejność, tylko zużywał strumień).
-Diff względem bazy: 2 pliki, +26/−3 linii. Brak zmian w gra/data.
+Diff względem bazy: 2 pliki, +30/−5 linii. Brak zmian w gra/data.
 SKUTEK DLA GRY (do świadomej decyzji orkiestratora/właściciela): mapa dla danego ziarna ZMIENIA SIĘ względem dotychczasowych buildów (nowy świat „D” zamiast A/B) — liczba pobrań rand w tych miejscach jest teraz stała, więc dalszy strumień (rzeki, złoża, klastry) jest inny. Zapisy z mapSnapshot nie są dotknięte (mapa z zapisu); zapisy bez mapSnapshot regenerują mapę z seeda — już dziś (przed naprawą) dawały A albo B zależnie od JIT, po naprawie dają stabilnie D. Nie wymaga zmian w gra/data.
 
 == 7. WERYFIKACJA PO NAPRAWIE ==
