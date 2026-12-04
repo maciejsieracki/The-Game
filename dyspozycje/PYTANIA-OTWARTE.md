@@ -32749,3 +32749,6 @@ ECHO: właściciel: „Q56 a / Q57c”. Q57 = C: komputer ma przejmować puste m
 
 ## 2026-12-04 · R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60 · STATUS: **OTWARTE — zadane właścicielowi w czacie (turniej C-018 zakończony; rekomendacja A mieszany)**
 Tekst finalny: runs/R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60/TURNIEJ-C018-SEDZIA.md. Warianty: A mieszany (najsilniejsza w miastach z murem 400/w górach, w pozostałych najsłabsza) (Rekomendowane), B zostawić, C zawsze najsilniejsza. Czeka na odpowiedź literą.
+
+## 2026-12-04 · R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61 · STATUS: **OTWARTE — zadane właścicielowi w czacie (turniej C-018 zakończony; rekomendacja A)**
+Tekst finalny: runs/R-WEB-MAP-RIVER-SMALL-LAND-FULL-LAYOUT-DECISION-Q61/TURNIEJ-C018-SEDZIA.md. Warianty: A pełny układ z mniejszą liczbą odnóg na mniejszych lądach (Rekomendowane), B dawny układ rzek poniżej progu wielkości, C tylko krótkie rzeki. Wzór odstępu ujść: orkiestrator przyjął zależność LINIOWĄ od liczby pól lądu (7×pola/57, min 2, górna granica 7) zgodnie ze słowami właściciela „proporcjonalnie”; bez osobnego pytania.
