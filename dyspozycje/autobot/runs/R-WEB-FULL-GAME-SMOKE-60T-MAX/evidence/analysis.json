@@ -1,0 +1,614 @@
+{
+ "kand4242": {
+  "seed": 4242,
+  "v": "kand",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "4631ba1b022dbec5",
+  "wallSec": 1006,
+  "counters": {
+   "gateActiveTurns": 3,
+   "bypassApplied": 3,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 7,
+  "blockers": [
+   "nns@20",
+   "nns@37",
+   "nns@54"
+  ],
+  "handledSum": 3,
+  "attemptsMax": 2,
+  "secMed": 14.2,
+  "secMax": 55.7,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 1,
+   "40": 1,
+   "50": 1,
+   "60": 1
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 15,
+   "40": 15,
+   "50": 15,
+   "60": 15
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 8,
+   "50": 7,
+   "60": 6
+  },
+  "playerRekruci": {
+   "10": 6000,
+   "20": 8000,
+   "30": 8000,
+   "40": 8000,
+   "50": 8000,
+   "60": 8000
+  },
+  "playerLossTurn": null,
+  "capEvents": [],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "base4242": {
+  "seed": 4242,
+  "v": "base",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "4631ba1b022dbec5",
+  "wallSec": 1005,
+  "counters": {
+   "gateActiveTurns": 3,
+   "bypassApplied": 3,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 7,
+  "blockers": [
+   "nns@20",
+   "nns@37",
+   "nns@54"
+  ],
+  "handledSum": 3,
+  "attemptsMax": 2,
+  "secMed": 15.6,
+  "secMax": 53.9,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 1,
+   "40": 1,
+   "50": 1,
+   "60": 1
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 15,
+   "40": 15,
+   "50": 15,
+   "60": 15
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 8,
+   "50": 7,
+   "60": 6
+  },
+  "playerRekruci": {
+   "10": 6000,
+   "20": 8000,
+   "30": 8000,
+   "40": 8000,
+   "50": 8000,
+   "60": 8000
+  },
+  "playerLossTurn": null,
+  "capEvents": [],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "kand1337": {
+  "seed": 1337,
+  "v": "kand",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "4c21347af979b7fe",
+  "wallSec": 1076,
+  "counters": {
+   "gateActiveTurns": 3,
+   "bypassApplied": 3,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 7,
+  "blockers": [
+   "nns@19",
+   "nns@37",
+   "nns@52"
+  ],
+  "handledSum": 3,
+  "attemptsMax": 2,
+  "secMed": 15.8,
+  "secMax": 45.8,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 1,
+   "40": 1,
+   "50": 1,
+   "60": 1
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 15,
+   "40": 15,
+   "50": 15,
+   "60": 15
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 7,
+   "50": 7,
+   "60": 7
+  },
+  "playerRekruci": {
+   "10": 4000,
+   "20": 6000,
+   "30": 6000,
+   "40": 6000,
+   "50": 6000,
+   "60": 6000
+  },
+  "playerLossTurn": null,
+  "capEvents": [],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "base1337": {
+  "seed": 1337,
+  "v": "base",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "4c21347af979b7fe",
+  "wallSec": 1098,
+  "counters": {
+   "gateActiveTurns": 3,
+   "bypassApplied": 3,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 7,
+  "blockers": [
+   "nns@19",
+   "nns@37",
+   "nns@52"
+  ],
+  "handledSum": 3,
+  "attemptsMax": 2,
+  "secMed": 14.5,
+  "secMax": 54.4,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 1,
+   "40": 1,
+   "50": 1,
+   "60": 1
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 15,
+   "40": 15,
+   "50": 15,
+   "60": 15
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 7,
+   "50": 7,
+   "60": 7
+  },
+  "playerRekruci": {
+   "10": 4000,
+   "20": 6000,
+   "30": 6000,
+   "40": 6000,
+   "50": 6000,
+   "60": 6000
+  },
+  "playerLossTurn": null,
+  "capEvents": [],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "kand7": {
+  "seed": 7,
+  "v": "kand",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "ed653d7e00cff4a2",
+  "wallSec": 1216,
+  "counters": {
+   "gateActiveTurns": 1,
+   "bypassApplied": 1,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 3,
+  "blockers": [
+   "nns@19",
+   "battle@25"
+  ],
+  "handledSum": 2,
+  "attemptsMax": 2,
+  "secMed": 21.1,
+  "secMax": 43,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 0,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 13,
+   "40": 13,
+   "50": 13,
+   "60": 13
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 6,
+   "50": 6,
+   "60": 1
+  },
+  "playerRekruci": {
+   "10": 4000,
+   "20": 6000,
+   "30": 0,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "playerLossTurn": 25,
+  "capEvents": [
+   {
+    "turn": 25,
+    "city": "city0",
+    "to": null
+   }
+  ],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "base7": {
+  "seed": 7,
+  "v": "base",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "ed653d7e00cff4a2",
+  "wallSec": 1182,
+  "counters": {
+   "gateActiveTurns": 1,
+   "bypassApplied": 1,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 3,
+  "blockers": [
+   "nns@19",
+   "battle@25"
+  ],
+  "handledSum": 2,
+  "attemptsMax": 2,
+  "secMed": 18.6,
+  "secMax": 41.9,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 0,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 13,
+   "40": 13,
+   "50": 13,
+   "60": 13
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 6,
+   "50": 6,
+   "60": 1
+  },
+  "playerRekruci": {
+   "10": 4000,
+   "20": 6000,
+   "30": 0,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "playerLossTurn": 25,
+  "capEvents": [
+   {
+    "turn": 25,
+    "city": "city0",
+    "to": null
+   }
+  ],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "kand2026": {
+  "seed": 2026,
+  "v": "kand",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "e2265b284dfe37d5",
+  "wallSec": 1015,
+  "counters": {
+   "gateActiveTurns": 1,
+   "bypassApplied": 1,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 3,
+  "blockers": [
+   "nns@20",
+   "battle@32"
+  ],
+  "handledSum": 2,
+  "attemptsMax": 2,
+  "secMed": 18.8,
+  "secMax": 36,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 1,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 14,
+   "40": 13,
+   "50": 13,
+   "60": 13
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 6,
+   "50": 5,
+   "60": 3
+  },
+  "playerRekruci": {
+   "10": 6000,
+   "20": 8000,
+   "30": 8000,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "playerLossTurn": 32,
+  "capEvents": [
+   {
+    "turn": 32,
+    "city": "city0",
+    "to": null
+   }
+  ],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ },
+ "base2026": {
+  "seed": 2026,
+  "v": "base",
+  "exists": true,
+  "rows": 59,
+  "lastTurn": 60,
+  "done": true,
+  "stop": null,
+  "endTurn": 60,
+  "mapHash": "e2265b284dfe37d5",
+  "wallSec": 1000,
+  "counters": {
+   "gateActiveTurns": 1,
+   "bypassApplied": 1,
+   "stuckQueueHeals": 0,
+   "battlesAuto": 0,
+   "diploAudienceClosed": 0,
+   "armyMergeClosed": 0,
+   "techNoticeClosed": 0,
+   "aiOffersRejected": 0,
+   "aiOffersRejectAttempts": 0,
+   "forcedPeaceAccepted": 0
+  },
+  "consoleErr": 0,
+  "pageErr": 0,
+  "uniqConsoleErr": [],
+  "blocked": 3,
+  "blockers": [
+   "nns@20",
+   "battle@32"
+  ],
+  "handledSum": 2,
+  "attemptsMax": 2,
+  "secMed": 15.2,
+  "secMax": 40.3,
+  "playerCities": {
+   "10": 1,
+   "20": 1,
+   "30": 1,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "aiCities": {
+   "10": 15,
+   "20": 15,
+   "30": 14,
+   "40": 13,
+   "50": 13,
+   "60": 13
+  },
+  "wars": {
+   "10": 0,
+   "20": 0,
+   "30": 0,
+   "40": 6,
+   "50": 5,
+   "60": 3
+  },
+  "playerRekruci": {
+   "10": 6000,
+   "20": 8000,
+   "30": 8000,
+   "40": 0,
+   "50": 0,
+   "60": 0
+  },
+  "playerLossTurn": 32,
+  "capEvents": [
+   {
+    "turn": 32,
+    "city": "city0",
+    "to": null
+   }
+  ],
+  "negResRows": 0,
+  "turnGaps": 0,
+  "anomalies": []
+ }
+}
