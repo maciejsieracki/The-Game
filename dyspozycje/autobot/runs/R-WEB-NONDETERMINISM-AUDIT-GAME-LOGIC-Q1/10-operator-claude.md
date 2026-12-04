@@ -50,3 +50,47 @@ Minimalna, deterministyczna: w healStuckDeferredPreBattleQueueOnEndTurnAttempt (
 ## Uwagi dla orkiestratora
 - Najważniejsze nowe ustalenie: #4 jest wyzwalane przez klik/skrót w trakcie pipeline'u, a sprzątanie działa przed bramką. Decyzja: zgoda na poprawkę z sekcji 2 + harness live (LIVEHARN) do testu i pomiaru. To jest poprawka klasy A w main.ts, w allowliście rozszerzonej przez orkiestratora dla linii 44147-44155.
 - Środowisko: w worktree wykonano npm ci --ignore-scripts (zależności usunięte po sesji, nie są częścią commitu).
+
+---
+## RUNDA 5/5 (ten sam ID; Operator SONNET; obrona Haiku: 30-obrona-claude.md)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1
+GOAL: r5 -- (a) zegar 8 s w zwykłej grze, (b) naprawa klasy A (wyjątek w showPreBattle), (d) scenariusz K.
+ZMIANY-COMMIT: kod gry w 2e6eebcea: gra/src/ui/preBattle.ts (+13/-2: wiek zegara liczony od ostatniej nieudanej próby pokazania; try/catch w flushDeferredAutoPreBattle); gra/tools/endturn-battle-deadlock-exec-test.cjs (scenariusz K, asercja: element B przeżywa); gra/tools/nondet-clock-probe.cjs (poprawiona sonda); gra/tools/nondet-clock-forced.cjs (scenariusz wymuszony). Dane: r5-dane/zegar (14 przebiegów), r5-dane/wymuszony (4 pliki).
+TESTY: wyniki surowe z r5-dane/*.out (CLOCKPROBE / CLOCKFORCED). Bramki (tsc, logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0, ai-test 297/0, save-block) NIE URUCHAMIANO w tej obronie; wynik Evaluatora nie został powtórzony.
+
+### (a) Zegar 8 s w zwykłej grze: 14 przebiegów, z czego 2 WAŻNE
+| Ziarno | Przebiegi | Ważne (>=20 tur, bez przerwania) | Przerwane RESET (odczyt tury do 1) | Przerwane PORAZKA gracza |
+|---|---|---|---|---|
+| 1337 | 7 | 1 (r1: 20 tur) | 3 (r2, r3, r6) | 3 (r4, r5, r7: 19 tur) |
+| 4242 | 7 | 1 (r1: 20 tur) | 2 (r2, r3) | 4 (r4, r5: 19 tur; r6: 20; r7: 23) |
+| razem | 14 | 2 | 5 | 7 |
+
+- clockA = 0 i clockB = 0 we wszystkich 14 przebiegach.
+- pendingSamplesInTransition = 0 i pendingBeforeClearTurns = 0 we wszystkich 14: kolejka odłożonych bitew AI nie była niepusta w trakcie przejścia tury ani przy kliknięciu. Warunek wejścia zegara nie wystąpił w tych próbach.
+- WERDYKT (a): w zwykłej grze zegar NIE uruchomił się (0/14; n=2 WAŻNE). Kryterium >=6 WAŻNYCH przebiegów NIE SPEŁNIONE. Brak warunku (kolejka niepusta) to nie dowód odporności: sonda nie wymuszała kolejki.
+- Przyczyna RESETU odczytu tury do 1 (5 przebiegów): NIE ZDIAGNOZOWANO. CLOCKDUMP (np. s1337-r2): przed t=10, cities=1, awaitFirst=false; po t=1, cities=0, awaitFirst=true. Log nawigacji zawiera tylko pierwszą nawigację `Gra-LIVE.html?civTest=1` -- strona NIE została przeładowana. Konsola przed resetem pokazuje normalne tury. Co wywołało zastąpienie stanu (gra czy odczyt sondy) -- NIE ZMIERZONO.
+- Obserwacja poboczna: to samo ziarno (1337, 4242) daje różne wyniki między przebiegami (ok. 20 tur vs porażka po 19 turach vs reset po 4-24 turach). Przy stałym ziarnie to sygnał niedeterminizmu lub wariancji harnessu; rozstrzygnięcie poza tym tematem.
+
+### Wynik wymuszony (scenariusz K): zegar kasuje element B w tym samym kliku -- POTWIERDZONE
+CLOCKFORCED, kolejka pending=true, wiek przed kliknięciem 9000 ms:
+- CONTROL (bez wyjątku), base i fixed: clockA = 0; flush-first otwiera bitwę. Zegar nic nie kasuje, gdy showPreBattle się udaje.
+- THROW base (wyjątek w showPreBattle): clockA = 1, flushThrow = 1 -- zegar kasuje kolejkę; element B ginie w tym samym kliku, w którym A rzucił wyjątek. Hipoteza klasy A z r3/r4 potwierdzona danymi.
+- THROW fixed: clockA = 0, pending = true; B przeżywa i zostaje pokazany po kolejnym kliknięciu.
+- Element A (ten, który rzucił wyjątek) jest nadal usuwany z kolejki przed próbą pokazania (shift przed try). Poprawka chroni B, NIE A; A zgłasza flushDeferredPreBattleSafely jak dotąd.
+
+### (b) Poprawka klasy A: zakres
+- preBattle.ts: +13/-2 (poniżej 40 linii); zmienia tylko ścieżkę wyjątku; ścieżka bez wyjątku nieruszona (potwierdza CONTROL).
+- Test K: asercja zmieniona z "B kasowany" na "B przeżywa" + K2. K czerwony na bazie 777ffdeed, zielony po poprawce -- wg danych THROW base vs THROW fixed. Ponowny exec-test NIE wykonany w tej obronie.
+
+### Otwarte (BLOKADY)
+1. Kryterium (a) >=6 WAŻNYCH przebiegów: NIE SPEŁNIONE (2).
+2. Reset odczytu tury do 1: NIE ZDIAGNOZOWANO.
+3. Bramki nie powtórzone w tej obronie.
+4. #18 (Worker vs wątek główny): poza zakresem r5, nie mierzono.
+
+RUNDY: 5/5 (ostatnia) -- obrona po zarzutach Evaluatora w 30-obrona-claude.md
+NASTĘPNY KROK: Final Control; orkiestrator decyduje o osobnych tematach: (1) sonda zegara bez resetu tury i >=6 ważnych przebiegów; (2) diagnoza resetu; (3) #18.
+DEPLOY/PUSH: NIE WYKONANO
