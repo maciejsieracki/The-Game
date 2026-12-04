@@ -70,15 +70,23 @@ const nearestObj = (ru: any, c: number, r: number): [number, any] => {
 };
 type Bucket = { pre: number; fwd: number; lat: number; bwd: number };
 const st = {
-  steps: 0, pre: 0, fwd: 0, lat: 0, bwd: 0,
+  planCalls: 0, steps: 0, pre: 0, fwd: 0, lat: 0, bwd: 0,
   byRole: {} as Record<string, Bucket>,
   latSamples: [] as any[],
   units: [] as any[],
+  // r3: every step by (role, routed flag, caller function): pre-contact steps vs nearest living enemy.
+  byCaller: {} as Record<string, { n: number; fwd: number; lat: number; bwd: number; osc: number }>,
+  // r3: decision trace of oscillating steps (A->B->A within 4 steps) of non-routed infantry attackers/defenders.
+  oscTrace: [] as any[],
 };
 st.units = unitList;
 (window as any).__sw = st;
 const origMove = scene._doMove.bind(scene);
 scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
+  // r3: the AUTO batch planner (_snapshotAutoBatchIntents) calls _doMove on hypothetical positions (it moves
+  // ru.q/ru.r and later restores them). Those are NOT visible steps: counting them double-counted every step and
+  // faked A->B->A "oscillations" (r2 metric artifact). Only REAL steps (outside planning) are measured.
+  if (scene._autoBatchPlanning) { st.planCalls++; return origMove(ru, col, row, done); }
   const [before, gapBefore] = nearest(ru, ru.q, ru.r);
   const [after, gapAfter] = nearest(ru, col, row);
   st.steps++;
@@ -112,6 +120,24 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
   // osc = destination equals one of the 4 previous origins (A->B->A within <=4 steps).
   // nearestChanges = times the nearest living enemy identity differed from the previous move's nearest.
   const U = unitRec(ru);
+  {
+    const fr = String(new Error().stack).split('\n').slice(2, 7).map(x => (x.trim().match(/at (?:\S+\.)?([\w$]+)/) || [])[1] || '?');
+    const cat = roleOf(ru) + (ru.routed ? '/ROUTED' : '') + '/' + fr[0] + (before >= 2 ? '' : '/contact');
+    const B = (st.byCaller[cat] ??= { n: 0, fwd: 0, lat: 0, bwd: 0, osc: 0 });
+    B.n++;
+    if (after < before) B.fwd++; else if (after > before) B.bwd++; else B.lat++;
+    const destK = col + ',' + row;
+    const isOsc = U.hist.slice(-4).includes(destK);
+    if (isOsc) B.osc++;
+    if (isOsc && !ru.routed && !ru.mounted && !ru.ranged && st.oscTrace.length < 400) {
+      const [, nObj] = nearestObj(ru, ru.q, ru.r);
+      const occ = (c: number, r: number) => { const o = scene.occByKey.get(c + ',' + r); return o ? (o.side === ru.side ? 'ally' : 'enemy') : 'free'; };
+      st.oscTrace.push({ unit: U.idx, role: roleOf(ru), round: scene.roundNo, from: [ru.q, ru.r], to: [col, row], hist: U.hist.slice(),
+        near: nObj ? [nObj.q, nObj.r, nObj.mounted ? 'M' : nObj.ranged ? 'R' : 'I'] : null, mBefore: before, mAfter: after,
+        frames: fr, moveLeft: ru.moveLeft, order: ru.playerOrder?.type, doctrine: ru.autoPlay ?? undefined,
+        nb: [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dc, dr]) => [dc, dr, occ(ru.q + dc, ru.r + dr), nearest(ru, ru.q + dc, ru.r + dr)[0] - before, scene._passableForUnit(ru, ru.q + dc, ru.r + dr) ? 1 : 0]) });
+    }
+  }
   const [, nearObj] = nearestObj(ru, ru.q, ru.r);
   if (U.steps === 0) { U.firstDist = before; U.role = roleOf(ru); }
   if (U.lastNearest && nearObj !== U.lastNearest) U.nearestChanges++;

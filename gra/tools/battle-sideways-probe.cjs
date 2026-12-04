@@ -37,13 +37,13 @@ const SEED = Number(process.env.SW_SEED || 1);
         const units = s.units.filter(u => u.steps > 0).map(u => ({ idx: u.idx, role: u.role, steps: u.steps,
           toward: u.toward, flat: u.flat, away: u.away, osc: u.osc, retargets: u.retargets,
           nearestChanges: u.nearestChanges, contactSteps: u.contactSteps, contactRound: u.contactRound, firstDist: u.firstDist }));
-        return { steps: s.steps, pre: s.pre, fwd: s.fwd, lat: s.lat, bwd: s.bwd, byRole: s.byRole, latSamples: s.latSamples, units };
+        return { planCalls: s.planCalls, steps: s.steps, pre: s.pre, fwd: s.fwd, lat: s.lat, bwd: s.bwd, byRole: s.byRole, latSamples: s.latSamples, byCaller: s.byCaller, oscTrace: s.oscTrace, units };
       });
       await page.close();
       const rec = { rep: i + 1, scenario, seed: SEED, ms: Date.now() - t0, timedOut, errors: errors.slice(0, 3), ...res,
         latShare: res.pre ? res.lat / res.pre : null };
       out.push(rec);
-      const { latSamples, byRole, units: _u, ...lite } = rec;
+      const { latSamples, byRole, byCaller, oscTrace, units: _u, ...lite } = rec;
       console.log(JSON.stringify({ ...lite, units: _u.length }));
     }
   } finally { await browser.close(); await server.close(); }
