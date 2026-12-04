@@ -1,0 +1,469 @@
+{
+ "schema": "R-WEB-SAVE-ZEROTRUST-LIVE-ROUNDTRIP-Q1 wyniki (obrona r1)",
+ "kandydat": "dc57a8395",
+ "baza": "f3379986c",
+ "max_ustawienia": "Trudny; koszt jednostek wysoki; koszt budynkow wysoki; wzrost ludnosci wysoki; barbarzyncy trudny; wojna trudna; kultura/religia trudny; skarb gracza i zywnosc doladowane do 300 w kazdej turze (jednakowo w obu przebiegach)",
+ "cells": [
+  {
+   "komorka": "egipt s4242 T25 (zapis w T25, 6 tur po)",
+   "kontrola_vs_zapis": {
+    "baza": [
+     {
+      "turn": 25,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 26,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 27,
+      "status": "RÓŻNE",
+      "pola": [
+       "skarb"
+      ]
+     },
+     {
+      "turn": 28,
+      "status": "RÓŻNE",
+      "pola": [
+       "skarb"
+      ]
+     },
+     {
+      "turn": 29,
+      "status": "RÓŻNE",
+      "pola": [
+       "skarb"
+      ]
+     },
+     {
+      "turn": 30,
+      "status": "RÓŻNE",
+      "pola": [
+       "jednostki",
+       "skarb"
+      ]
+     },
+     {
+      "turn": 31,
+      "status": "RÓŻNE",
+      "pola": [
+       "miasta",
+       "jednostki",
+       "skarb"
+      ]
+     }
+    ],
+    "kandydat": [
+     {
+      "turn": 25,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 26,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 27,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 28,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 29,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 30,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 31,
+      "status": "RÓWNE",
+      "pola": []
+     }
+    ]
+   },
+   "kontrola_baza_vs_kandydat": [
+    {
+     "turn": 25,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 26,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 27,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 28,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 29,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 30,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 31,
+     "status": "RÓWNE",
+     "pola": []
+    }
+   ],
+   "plik_zapisu_kandydat": {
+    "licznik_triady": 24,
+    "roundtrip_rowne": true
+   },
+   "plik_zapisu_baza": {
+    "meta_zeroTrustCounters": false
+   },
+   "uruchomienia": [
+    {
+     "plik": "dist-base-egipt-s4242-T25-control.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 83,
+     "pageerror": 0
+    },
+    {
+     "plik": "dist-base-egipt-s4242-T25-save.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 85,
+     "pageerror": 0
+    },
+    {
+     "plik": "dist-cand-egipt-s4242-T25-control.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 83,
+     "pageerror": 0
+    },
+    {
+     "plik": "dist-cand-egipt-s4242-T25-save.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 85,
+     "pageerror": 0
+    }
+   ]
+  },
+  {
+   "komorka": "rzymianie s1337 T25",
+   "kontrola_vs_zapis": {
+    "baza": [
+     {
+      "turn": 25,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 26,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 27,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 28,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 29,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 30,
+      "status": "RÓŻNE",
+      "pola": [
+       "skarb"
+      ]
+     },
+     {
+      "turn": 31,
+      "status": "RÓŻNE",
+      "pola": [
+       "skarb"
+      ]
+     }
+    ],
+    "kandydat": [
+     {
+      "turn": 25,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 26,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 27,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 28,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 29,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 30,
+      "status": "RÓWNE",
+      "pola": []
+     },
+     {
+      "turn": 31,
+      "status": "RÓWNE",
+      "pola": []
+     }
+    ]
+   },
+   "kontrola_baza_vs_kandydat": [
+    {
+     "turn": 25,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 26,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 27,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 28,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 29,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 30,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 31,
+     "status": "RÓWNE",
+     "pola": []
+    }
+   ],
+   "plik_zapisu_kandydat": {
+    "licznik_triady": 22,
+    "roundtrip_rowne": true
+   },
+   "plik_zapisu_baza": {
+    "meta_zeroTrustCounters": false
+   },
+   "uruchomienia": [
+    {
+     "plik": "dist-base-rzymianie-s1337-T25-control.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 85,
+     "pageerror": 0
+    },
+    {
+     "plik": "dist-base-rzymianie-s1337-T25-save.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 87,
+     "pageerror": 0
+    },
+    {
+     "plik": "dist-cand-rzymianie-s1337-T25-control.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 85,
+     "pageerror": 0
+    },
+    {
+     "plik": "dist-cand-rzymianie-s1337-T25-save.json",
+     "error": null,
+     "budgetStop": false,
+     "tury": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "konsola_error_uniq": 0,
+     "konsola_warning_uniq_bez_GL": 87,
+     "pageerror": 0
+    }
+   ]
+  },
+  {
+   "komorka": "egipt s4242 T25 STARY ZAPIS (zapis bazy f3379986c, bez pola) wczytany w kandydacie",
+   "wynik_vs_baza_zapis": [
+    {
+     "turn": 25,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 26,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 27,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 28,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 29,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 30,
+     "status": "RÓWNE",
+     "pola": []
+    },
+    {
+     "turn": 31,
+     "status": "RÓWNE",
+     "pola": []
+    }
+   ],
+   "uruchomienie": {
+    "plik": "dist-cand-egipt-s4242-T25-oldload.json",
+    "error": null,
+    "budgetStop": false,
+    "tury": [
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "konsola_error_uniq": 0,
+    "konsola_warning_uniq_bez_GL": 26,
+    "pageerror": 0
+   },
+   "pole_w_starym_zapisie": false
+  }
+ ]
+}
