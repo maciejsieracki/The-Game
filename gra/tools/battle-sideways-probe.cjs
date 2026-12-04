@@ -1,6 +1,6 @@
 'use strict';
 // battle-sideways-probe: runs N live AUTO battles in Chromium and prints the sideways-step metric.
-// Usage: node tools/battle-sideways-probe.cjs [scenario] [reps]
+// Usage: [SW_SEED=n] node tools/battle-sideways-probe.cjs [scenario] [reps]
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -10,6 +10,8 @@ const root = path.resolve(__dirname, '..');
 const scenario = process.argv[2] || 'bitwa_duza_pole';
 const reps = Number(process.argv[3] || 1);
 const MAX_MS = Number(process.env.SW_MAX_MS || 400000);
+// SW_SEED: PRNG seed for Math.random inside the page (same seed for all reps = repeatability check).
+const SEED = Number(process.env.SW_SEED || 1);
 
 (async () => {
   const server = await createServer({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error',
@@ -23,7 +25,7 @@ const MAX_MS = Number(process.env.SW_MAX_MS || 400000);
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
-      const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/battle-sideways-entry.html?scenario=${scenario}`;
+      const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/battle-sideways-entry.html?scenario=${scenario}&seed=${SEED}`;
       await page.goto(url, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => window.__swReady === true, undefined, { timeout: 60000 });
       const t0 = Date.now();
@@ -32,10 +34,10 @@ const MAX_MS = Number(process.env.SW_MAX_MS || 400000);
       catch { timedOut = true; }
       const res = await page.evaluate(() => {
         const s = window.__sw;
-        return { steps: s.steps, pre: s.pre, fwd: s.fwd, lat: s.lat, bwd: s.bwd, byRole: s.byRole, latSamples: s.latSamples.slice(0, 8) };
+        return { steps: s.steps, pre: s.pre, fwd: s.fwd, lat: s.lat, bwd: s.bwd, byRole: s.byRole, latSamples: s.latSamples };
       });
       await page.close();
-      const rec = { rep: i + 1, scenario, ms: Date.now() - t0, timedOut, errors: errors.slice(0, 3), ...res,
+      const rec = { rep: i + 1, scenario, seed: SEED, ms: Date.now() - t0, timedOut, errors: errors.slice(0, 3), ...res,
         latShare: res.pre ? res.lat / res.pre : null };
       out.push(rec);
       console.log(JSON.stringify(rec));
@@ -43,5 +45,5 @@ const MAX_MS = Number(process.env.SW_MAX_MS || 400000);
   } finally { await browser.close(); await server.close(); }
   const dir = process.env.SW_OUT || '/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/sw';
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, `${scenario}.json`), JSON.stringify(out, null, 2));
+  fs.writeFileSync(path.join(dir, `${scenario}-seed${SEED}-reps${reps}.json`), JSON.stringify(out, null, 2));
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

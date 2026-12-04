@@ -10,6 +10,19 @@ import terrainCombat from '../data/terrain-combat.json';
 
 const q = new URLSearchParams(location.search);
 const scenario = q.get('scenario') ?? 'bitwa_duza_pole';
+// Seeded PRNG for Math.random (mulberry32). Same seed => same AI/tie-break draws; the
+// remaining nondeterminism (timers, frame pacing) is not seeded and is reported as such.
+const seed = Number(q.get('seed') ?? '1') >>> 0;
+{
+  let s = seed;
+  Math.random = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 const armies = buildTestArmies(units, scenario as any);
 const scene: any = new BattleScene({
   attacker: armies.attacker, defender: armies.defender, teren: armies.teren,
@@ -47,19 +60,25 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
     const role = (ru.mounted ? 'konnica' : 'piech/inne') + '/' + ru.side + (ru.bu.id ? '' : '');
     const R: Bucket = (st.byRole[role] ??= { pre: 0, fwd: 0, lat: 0, bwd: 0 });
     st.pre++; R.pre++;
-    // Classification by the column (q) axis gap to the nearest enemy: a step that does not close the
-    // column gap and only changes the row is SIDEWAYS (lateral); a step that increases the gap is BACKWARD.
-    if (gapAfter < gapBefore) { st.fwd++; R.fwd++; }
-    else if (gapAfter === gapBefore && row !== ru.r) {
+    // Classification by MANHATTAN distance to the nearest living enemy, before vs after the step
+    // (the one-step manhattan change is always +-1 for the same enemy, so equal distance only arises
+    // when the nearest enemy itself changes): closer = FORWARD, farther = BACKWARD, equal = SIDEWAYS.
+    // (Replaces the earlier column-gap rule, which counted a row change that shortened manhattan
+    // distance as lateral and skipped backward steps.)
+    if (after < before) { st.fwd++; R.fwd++; }
+    else if (after > before) { st.bwd++; R.bwd++; }
+    else {
       st.lat++; R.lat++;
-      if (st.latSamples.length < 40) st.latSamples.push({ id: ru.bu.id, role, from: [ru.q, ru.r], to: [col, row], mBefore: before, mAfter: after, gap: gapBefore, round: scene.roundNo, stack: (!ru.mounted && ru.side === 'atk' && st.latSamples.filter((x: any) => x.stack).length < 4) ? String(new Error().stack).split('\n').slice(2, 6).map(x => x.trim().replace(/\(http[^)]*\)/, '')) : undefined, nb: st.latSamples.length < 12 ? [[1,0],[-1,0],[0,1],[0,-1]].map(([dc, dr]) => {
+      // Per-role sample quota so every unit class gets stack samples (not only the first role seen).
+      const sk = role;
+      const quota = (st.latSamples.filter((x: any) => x.role === sk).length);
+      if (quota < 12) st.latSamples.push({ id: ru.bu.id, role, from: [ru.q, ru.r], to: [col, row], mBefore: before, mAfter: after, gapCol: gapBefore, round: scene.roundNo, stack: (quota < 4) ? String(new Error().stack).split('\n').slice(2, 8).map(x => x.trim().replace(/\(http[^)]*\)/, '')) : undefined, nb: quota < 4 ? [[1,0],[-1,0],[0,1],[0,-1]].map(([dc, dr]) => {
           const c2 = ru.q + dc, r2 = ru.r + dr;
           const occ = scene.occByKey.get(c2 + ',' + r2);
           const tg = nearest(ru, c2, r2)[0];
           return [dc, dr, occ ? (occ.side === ru.side ? 'ally' : 'enemy') : 'free', tg - before, scene._passableForUnit(ru, c2, r2) ? 1 : 0, ru.cavTrail?.has(c2 + ',' + r2) ? 1 : 0];
         }) : undefined });
-    } else if (gapAfter > gapBefore) { st.bwd++; R.bwd++; }
-    else { st.fwd++; R.fwd++; }
+    }
   }
   return origMove(ru, col, row, done);
 };
