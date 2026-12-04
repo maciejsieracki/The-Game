@@ -1,6 +1,6 @@
-# R-WEB-TEXTS-WIKI-TUTORIAL-FIXES-P1P2-Q1 — raport Operatora (runda 1/5)
+# R-WEB-TEXTS-WIKI-TUTORIAL-FIXES-P1P2-Q1 — raport Operatora (runda 2/5)
 
-STATUS: PASS-WITH-NOTES
+STATUS: PASS-WITH-NOTES (runda 2: usterka FC r1 usunięta; teksty bez zmian względem r1)
 DOMAIN: GAME (teksty dla gracza w poradniku i encyklopedii; zero zmian w logice gra/src i gra/data)
 TEMAT: R-WEB-TEXTS-WIKI-TUTORIAL-FIXES-P1P2-Q1
 GOAL: poprawić teksty dla gracza wskazane w audycie R-WEB-TEXTS-WIKI-TUTORIAL-VS-RULES-AUDIT-Q1 (P1: R08, R19; P2: R01, R02, R04, R07, R10, R14, R15, R17, R24, R27, R28), każdy zgodny z regułą w kodzie kandydata f6ba2c06b (origin/main dc4149b70).
@@ -68,3 +68,30 @@ DEPLOY/PUSH: NIE WYKONANO
 - Teksty opisują stan z dc4149b70 / f6ba2c06b. Zmiany w toku (Q57 zbiórka generała, Q55/Q56 rzeki, Q58 zerowe zaufanie w zapisie, Q60 garnizon) NIE są opisane jako obowiązujące.
 - Poza tym tematem (wymaga allowlisty gra/src/ui): hinty „Trudność miast-państw” i opis „Łatwy” (newGameFlow.ts:804, 1821-1822) — część R14.
 - Commit zwykłą ścieżką podpisu; nie użyto --no-gpg-sign.
+
+## 6. RUNDA 2/5 — usterka FC r1 (strażnik czerwony na kandydacie 0675cdcd2)
+
+- Przyczyna: strażnik `gra/tools/wiki-rules-text-guard-test.cjs` wymagał starej frazy R04 „najwyżej **2** sojusze z innymi komputerami”; obrona zmieniła tekst na „najwyżej **2** sojusze naraz z innymi stronami” (limit liczy też sojusz z graczem; miasta-państwa poza limitem), zgodnie z `docs/PORADNIK-GRACZA/12-dyplomacja.md:358` i bundlem.
+- Zmiana: jedna fraza w strażniku (pozycja R04 w WYMAGANE) oraz komentarz nagłówkowy (R04). Pozostałe 16 fraz i 2 zakazane bez zmian.
+- Commit z poprawką strażnika: `5485e392b652663eee8168a22e9d8ef27ec39bd2` (na bazie 0675cdcd2; tylko `gra/tools/wiki-rules-text-guard-test.cjs`, 2 linie). Podpis zwykłą ścieżką; nie użyto --no-gpg-sign.
+
+### Surowe wyniki r2 (po `npm ci --ignore-scripts` w gra/, exit 0)
+
+- Strażnik na kandydacie z poprawką: `GREEN: wiki-rules-text-guard-test: 17 fraz PASS, 2 zakazanych nieobecnych PASS, 0 FAIL` (exit 0).
+- Strażnik RED na bazie f6ba2c06b (bundle z `git show f6ba2c06b:gra/src/data/wikiBundle.json`, podany jako argument): `RED: 19 FAIL` (exit 1).
+- civpedia-glod-karencja-tekst-guard-test: `GREEN: … 8 PASS, 0 FAIL`.
+- civpedia-okno-laski-zapis-tekst-guard-test: `GREEN: … 10 PASS, 0 FAIL`.
+- polish-language-audit-q1-guard-test: `(runda 2, UI): 5456 ok, 0 fail`; `7623 ok, 0 fail`.
+- diplo-trust-war-n6-cleanup-test: `17 pass / 0 fail`.
+- tsc --noEmit: exit 0.
+- logic-test: `LOGIC OK (213/213)`; tech-tree-test: `20 pass, 0 fail`; research-test: `PASSED: 33 / FAILED: 0 / TOTAL: 33`; unit-replace-test: `(21/21)`; combat-test: `COMBAT TEST: 6/6 pass`; unit-power-test: `6 pass, 0 fail`.
+- Bundle vs źródła: `node gra/tools/bundle-wiki-for-game.cjs --output <plik tymczasowy>` (bez zapisu do repo) + `cmp` z `gra/src/data/wikiBundle.json`: IDENTICAL.
+
+### Stan blokad i pozycji
+
+- Pozycje R03, R16, R26, R29, R30 nadal NIE ZWERYFIKOWANO (bez zmian względem r1, sekcja 3).
+- Hinty UI R14 (`gra/src/ui/newGameFlow.ts:804, 1821-1822`) poza allowlistą — nadal NIE ZMIENIONO.
+
+RUNDY: 2/5
+NASTĘPNY KROK: przegląd Final Control (strażnik zielony na 5485e392b, czerwony na bazie f6ba2c06b, bundle IDENTICAL).
+DEPLOY/PUSH: NIE WYKONANO
