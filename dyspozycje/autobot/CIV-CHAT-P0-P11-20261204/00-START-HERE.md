@@ -4,14 +4,14 @@ Stan: 2026-12-04. CIV-0 jest głównym orkiestratorem; CIV-1…CIV-4 to oddzieln
 
 ## Instrukcja dla każdego czatu
 
-1. Otwórz `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md`.
-2. Przeczytaj tylko własny handoff i własny plik komunikacji:
+1. Otwórz `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md` i dopasuj nazwę czatu do jednej pozycji w jego tabeli. Ten sam komunikat startowy w tym pliku wkleja się wszystkim czatom.
+2. Przeczytaj tylko własny handoff i własny plik komunikacji wskazane w tabeli uniwersalnej instrukcji:
    - CIV-1: `handoffs/01-CIV-1-WEB-ORACLE.md` + `agents/CIV-1.md`
    - CIV-2: `handoffs/02-CIV-2-RUST-CORE.md` + `agents/CIV-2.md`
    - CIV-3: `handoffs/03-CIV-3-CALLERY-TAURI-3D.md` + `agents/CIV-3.md`
    - CIV-4: `handoffs/04-CIV-4-WALIDACJA.md` + `agents/CIV-4.md`
 3. Wspólne pliki niżej są **referencjami tylko do odczytu**, nie kanałem komunikacji. Czytaj statusy i plan w wersji opublikowanej na tej gałęzi. Nie odwołuj się do lokalnego `/workspace` ani scratch CIV-0.
-4. Wykonuj kolejkę z sekcji `Kolejka` we własnym `agents/CIV-x.md` od razu i po kolei. Raportuj po każdym wdrożonym kroku; nie kończ kartą read-only ani nie czekaj na kolejne zgodę.
+4. Wykonuj kolejkę z sekcji `Kolejka` we własnym `agents/CIV-x.md` od razu i po kolei. Raportuj po każdym wdrożonym kroku; nie kończ kartą read-only ani nie czekaj na kolejne polecenie.
 5. Raport i dalsze polecenia zapisuj wyłącznie w swoim `agents/CIV-x.md`. Nie czytaj ani nie edytuj plików komunikacji innych CIV.
 
 ## Pliki referencyjne na GitHubie
