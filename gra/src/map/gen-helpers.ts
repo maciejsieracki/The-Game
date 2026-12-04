@@ -11961,8 +11961,8 @@ export const RIVER_INTERIOR_GOAL_KNOT_HI_MASS = 1100;
 /** Powierzchnia mapy odniesienia (Kontynenty 84×60), od której cel poluzowuje się z pierwiastkiem stosunku powierzchni. */
 export const RIVER_INTERIOR_GOAL_REF_MAP_AREA = 84 * 60;
 export const RIVER_INTERIOR_GOAL_AVG_LO = 0.5;
-export const RIVER_INTERIOR_GOAL_AVG_HI = 1.2;
-export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.45, medium: 1.2, high: 1 };
+export const RIVER_INTERIOR_GOAL_AVG_HI = 1.35;
+export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 1 };
 /** Odsetek pól >5 od rzeki: 0 przy poziomie LO (dawny: 0–0,3%), 2% przy poziomie HI (dawny Ziemia 0,3–4% per masa, 1,6–2,9% na całej mapie). */
 export const RIVER_INTERIOR_GOAL_OVER5_LO = 0;
 export const RIVER_INTERIOR_GOAL_OVER5_HI = 0.02;
@@ -12019,7 +12019,7 @@ export type RiverInteriorCoverTuning = {
   /** Najmniejsza masa lądu objęta fazą pokrycia (domyślnie 57 = tylko duże lądy; wariant pomiarowy 8). */
   minMass?: number;
   /** Diagnostyka: wywoływane dla każdej próby (powód odrzucenia lub 'ok'). */
-  onAttempt?: (info: { massSize: number; target: string; reason: string; len: number }) => void;
+  onAttempt?: (info: { massSize: number; target: string; reason: string; len: number; avg?: number }) => void;
 };
 let riverInteriorCoverTuning: RiverInteriorCoverTuning = {};
 /** Test-only: nadpisanie strojenia fazy pokrycia; {} przywraca domyślne. */
@@ -12031,6 +12031,9 @@ const RIVER_INTERIOR_COVER_MAX_LEN = RIVER_TREE_SHORT_STREAM_MAX_LEN;
 const RIVER_INTERIOR_COVER_ROUNDS = 240;
 /** Ile pól od końca (źródła) przyciętej rzeki może leżeć pole docelowe, żeby rzeka je pokrywała. */
 const RIVER_INTERIOR_COVER_REACH_SLACK = 2;
+/** Okno (liczba udanych rzek) i minimalny zysk średniej odległości w oknie, poniżej którego faza kończy dokładanie rzek masie. */
+const RIVER_INTERIOR_COVER_STALL_WINDOW = 10;
+const RIVER_INTERIOR_COVER_STALL_GAIN = 0.02;
 
 /** Odległość (BFS po siatce heksów, 6 sąsiadów) od najbliższego pola jakiejkolwiek rzeki. */
 function riverDistanceField(paths: RiverCoord[][], width: number, height: number): Map<string, number> {
@@ -12121,7 +12124,10 @@ function interiorCoverageForMass(
   if (n === 0) return { reached: true, farthest: null, over5Share: 0, avg: 0, maxDist: 0 };
   const over5Share = over5 / n;
   const avg = sum / n;
-  const reached = over5Share <= (tune.goalOver5Share ?? goal.over5Share)
+  // Pola >5 od rzeki, do których krótka rzeka nie sięga (cele pominięte w skipTargets), nie blokują zakończenia fazy:
+  // inaczej faza dokładałaby rzeki bez końca, bo odsetek >5 nie spada (r4: Ziemia 42 low, 358 ścieżek, śr. 0,97 przy celu 1,74).
+  const farUnskipped = farD > 5;
+  const reached = (over5Share <= (tune.goalOver5Share ?? goal.over5Share) || !farUnskipped)
     && avg <= (tune.goalAvgDist ?? goal.avg * (tune.goalAvgScale ?? 1))
     && maxD <= (tune.goalMaxDist ?? goal.maxDist);
   return { reached, farthest, over5Share, avg, maxDist: maxD };
@@ -12741,8 +12747,9 @@ export function enforceRiverTreeParentRatio(
       const tune = riverInteriorCoverTuning;
       const coverMaxLen = tune.maxLen ?? RIVER_INTERIOR_COVER_MAX_LEN;
       const coverRounds = tune.rounds ?? RIVER_INTERIOR_COVER_ROUNDS;
+      let lastAvg = 0;
       const note = (target: string, reason: string, len: number) =>
-        tune.onAttempt?.({ massSize: mass.length, target, reason, len });
+        tune.onAttempt?.({ massSize: mass.length, target, reason, len, avg: lastAvg });
       const skipTargets = new Set<string>();
       const coverGoal = riverInteriorCoverGoal(mass.length, dims.width * dims.height, riverCoverTier);
       // najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
@@ -12803,6 +12810,7 @@ export function enforceRiverTreeParentRatio(
       };
       const field = { dist: riverDistanceField(resultPaths, dims.width, dims.height), keys: [...massSet].sort() };
       let fieldSynced = resultPaths.length;
+      const avgAfterPlaced: number[] = [];
       // Budżet liczy tylko UDANE dołożenia rzek (coverRounds); nieudane cele (trimShort/noSeaBfs/tooShort) trafiają do
       // skipTargets i są ograniczone wielkością masy — wcześniej 240 rund pochłaniały nieudane cele i faza stawała (r3).
       for (let round = 0, placedCover = 0; placedCover < coverRounds && round < coverRounds + mass.length; round++) {
@@ -12811,9 +12819,15 @@ export function enforceRiverTreeParentRatio(
           fieldSynced = resultPaths.length;
         }
         const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height, skipTargets, field, coverGoal);
+        lastAvg = cov.avg;
         if (cov.reached || cov.farthest == null) break;
+        // Malejące zyski: gdy 10 ostatnich udanych rzek poprawiło średnią o mniej niż 0,02, kolejne rzeki nie przybliżą celu
+        // (wnętrze poza zasięgiem krótkich rzek; r4: Kontynenty 42 low, masa 837: śr. 1,03 → 1,00 przez 12 rzek).
+        avgAfterPlaced.push(cov.avg);
+        if (avgAfterPlaced.length > RIVER_INTERIOR_COVER_STALL_WINDOW
+          && avgAfterPlaced[avgAfterPlaced.length - 1 - RIVER_INTERIOR_COVER_STALL_WINDOW]! - cov.avg < RIVER_INTERIOR_COVER_STALL_GAIN) break;
         if (bfsStream(cov.farthest)) placedCover++;
-        else skipTargets.add(cov.farthest);
+        else { skipTargets.add(cov.farthest); avgAfterPlaced.pop(); }
       }
     }
   }
