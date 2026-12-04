@@ -81,3 +81,69 @@ RUNDY: 1/5 — ostatni werdykt: brak (pierwsza runda Operatora). Decyzja wymagan
 Orkiestrator: (1) pytanie ABC do właściciela o wariant Ziemi (a/b/c) i o kryterium częściowe — turniej C-018 przed pokazaniem; (2) po decyzji runda 2/5 z wybranym wariantem, pomiar Ziemi przeplatany z bazą (czas), dopisanie testu czerwony→zielony dla Ziemi; (3) integracja z RIVQ55C r2 (gen-helpers.ts).
 
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+## RUNDA 2/5 (ten sam ID; Operator HAIKU; baza kandydata 4fea4b076 = r1 obrona, kod bez zmian)
+
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56=A — pokrycie wnętrz dużych lądów wraca do dawnego poziomu (dc4149b70, z tolerancją 10%) przy limicie ujść 7.
+ZMIANY/COMMIT: brak zmian kodu w gra/src ani gra/tools (żadna z dwóch prób naprawy nie zmieniła wyniku, zob. DIAGNOZA). Commitowany jest tylko ten raport. Bramki gry i testy rzek w tej rundzie NIE ZMIERZONO (zob. BLOKADY).
+Dodatek: `gra/node_modules` zainstalowane w worktree (`npm ci`, ignorowane przez git); scratch i kopie w scratchpad (nie w repo).
+
+### 1. POMIAR DAWNEGO POZIOMU (dc4149b70, ROBOCZA) vs kandydat 4fea4b076
+Narzędzie: `gra/tools/river-interior-coverage-measure.cjs`, tryb CUR, rivers=high, forest/desert/relief=medium, Standard, udział lądu 0,3, po 1 biegu na ziarno (42, 7, 777). Wiersze z surowego wyjścia (`scratchpad/q56r2/base.jsonl`, `cand.jsonl`).
+Uwaga metodologiczna: dc4149b70 nie eksportuje `maxMouthGapForLandSize` (to RIVQ55C), więc kolumna „viol” bazy liczy łamania względem stałego limitu `mainRiverCoastMouthMaxGapForDims`. Nie jest to porównywalne z 0 łamań kandydata; NIE ZMIERZONO jako dowód.
+
+| mapa | ziarno | DAWNY (dc4149b70): >5 % / śr. / najdalsze / main | KANDYDAT (4fea4b076): >5 % / śr. / najdalsze / main | Cel (dawny ±10 % względem) |
+|---|---|---|---|---|
+| Kontynenty 84×60 | 42 | 0,00 % / 0,755 / 5 / 42 | 0,33 % / 1,427 / 11 / 3 | śr. ≤ ~0,83 |
+| Kontynenty 84×60 | 7 | 0,00 % / 0,826 / 4 / 36 | 0,00 % / 1,164 / 5 / 3 | śr. ≤ ~0,91 |
+| Kontynenty 84×60 | 777 | 0,27 % / 0,792 / 9 / 39 | 3,65 % / 1,992 / 8 / 1 | śr. ≤ ~0,87; >5 ≤ ~0,3 % |
+| Wyspy 84×60 | 42 | 1,19 % / 0,910 / 8 / 58 | 0,66 % / 1,717 / 9 / 0 | śr. ≤ ~1,0 |
+| Wyspy 84×60 | 7 | 1,00 % / 0,949 / 8 / 54 | 0,73 % / 1,793 / 7 / 0 | śr. ≤ ~1,04 |
+| Wyspy 84×60 | 777 | 0,07 % / 0,906 / 6 / 54 | 0,93 % / 1,769 / 8 / 0 | śr. ≤ ~1,0 |
+| Ziemia 168×120 | 42 | 1,62 % / 1,500 / 15 / 50 | 3,96 % / 1,898 / 9 / 2 | >5 ≤ ~1,8 %; śr. ≤ ~1,65 |
+| Ziemia 168×120 | 7 | 2,44 % / 1,525 / 14 / 52 | 12,67 % / 2,570 / 9 / 2 | >5 ≤ ~2,7 %; śr. ≤ ~1,68 |
+| Ziemia 168×120 | 777 | 2,89 % / 1,592 / 14 / 51 | 14,29 % / 2,637 / 13 / 2 | >5 ≤ ~3,2 %; śr. ≤ ~1,75 |
+
+Wnioski z tabeli:
+- Kandydat jest GORSZY od dawnego poziomu na wszystkich 9 mapach, także na Kontynentach/Wyspach, gdzie faza pokrycia działa (r1 tabela). Średnia odległość 1,16–2,64 wobec 0,76–1,59 dawniej.
+- Przyczyna nie leży w fazie pokrycia. Kandydat ma inną strukturę rzek: na Ziemi ścieżki `main` 2 (dawniej 50–52), `tributary` 48–71 (dawniej 8–13); na Wyspach `main` 0 i wszystkie 92–96 ścieżek to `short` (dawniej 54–58 main). Liczba heksów rzek też inna: Kontynenty 42 — 518 (kandydat) vs 824 (dawniej); Ziemia 42 — 743 vs 665. Kandydat (21dcf8f42 = RIVQ55C r1) nie jest na dc4149b70. Różnica pochodzi z reguł Q40/Q47/Q55 (drzewo rzek od masy 57, krótkie rzeki na małych lądach), nie z kodu Q56.
+- Uwaga o etykietach: `kinds.main` jest nieporównywalne między gałęziami (kandydat może oznaczać główne jako tributary). Porównanie powinno iść po heksach rzek i długościach, nie po rodzaju.
+- Wniosek dla decyzji: osiągnięcie „dawnego poziomu” z kandydata RIVQ55C NIE jest dostępne samą fazą pokrycia (zob. DIAGNOZA). Najpierw trzeba rozstrzygnąć, czy RIVQ55C ma zostać porównany z dc4149b70 (integracja z main) — to decyzja orkiestratora (Q55/Q61), nie Operatora.
+
+### 2. DIAGNOZA ZIEMI (instrumentacja w kopii `scratchpad/q56r2/diag`, nie w repo)
+Pomiar: Ziemia 168×120, ziarno 7, 9 mas (≥8), w fazie pokrycia (wywołania `commitShortStream` z celem, `guideSquare === null`):
+- Rozkład powodów odrzucenia (25 prób): `noSeaRaw` 24, OK 1, pozostałe 0. Czyli `traceRiverFromCoast` prawie zawsze nie zwraca ścieżki do morza, a awaryjne `[źródło, ujście]` też nie kończy się w morzu.
+- Pętla pokrycia kończy się na pierwszej rundzie bez umieszczenia (`noPlace`) po 12 próbach — dla dwóch z trzech mas, które w ogóle dochodzą do pętli; trzecia: 1 próba, OK, cel osiągnięty.
+- Test pamięci nieudanych prób (klucz = ujście): zmiana klucza na (ujście, cel) NIE zmienia wyniku (Q56V=1) — pamięć nie jest przyczyną.
+- Test limitu długości (krótka rzeka 8 → 14 w fazie pokrycia, Q56V=2): NIE zmienia wyniku (trace 14: 1, reszta bez zmian) — limit długości nie jest przyczyną.
+- Zatem twardym wąskim gardłem jest `growRiverFromCoastInland` (wzrost od ujścia w głąb z kierunkiem ku centroidowi celu): dla większości ujść kończy się bez ścieżki do morza. NIE ZBADANO dalej: filtry `collectCoastInlandGrowCandidates` (haloty, minPathSep, blockRiverKeys, relaxSeaBuffer) — wymaga osobnej rundy diagnostycznej.
+- Czas: w tym przebiegu riversFill = 77–90 s na Ziemi 7 (pod obciążeniem maszyny ~11). To znana patologia RIVSLOW (nie mierzone jako regresja tego tematu).
+
+Dlaczego to ważne dla decyzji: hipoteza „zbyt krótki limit 8” (z r1, obrona) została obalona; prawdziwa przyczyna siedzi w wzroście ścieżki, co oznacza, że „dłuższe krótkie rzeki” nie wystarczą.
+
+### 3. NAPRAWA
+Nie wykonana. Dwie dozwolone dźwignie (luzowanie limitu długości w fazie pokrycia; pamięć per cel) zmierzone i NIE dają efektu. Luzowanie haloty i inne filtry wzrostu nie zostały przetestowane (wymagają zmiany w growRiverFromCoastInland / collectCoastInlandGrowCandidates, poza wąskim zakresem tego tematu bez decyzji). Limit odstępu ujść 7 i proporcja 1:4:16 NIE były ruszane.
+
+### 4. CZAS (NIE ZMIERZONO wiarygodnie)
+Pomiar przeplatany CPU (process.cpuUsage) nie został wykonany: maszyna miała load average 9–11 na 4 rdzeniach (inne sesje). Mediany ścienne z obu serii (matrix) nie są porównywalne: Kontynenty 13–16 s (kand.) vs 16–18 s (dawny) — w szumie; Ziemia 68–128 s (kand.) vs 94–124 s (dawny) — nieporównywalne przez obciążenie. Kryterium ≤ +25 % CPU: NIE ZMIERZONO.
+
+### 5. TESTY I BRAMKI
+- Nie uruchomiono ponownie w tej rundzie (NIE ZMIERZONO): tsc, logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0, river-mouth-gap-scaled 10/0, river-mouth-gap-enforce 4/0, river-coast-streams-q47b 12/0, river-sea-buffer 9/0, river-tree-proportion 88/0 (r1: liczby z r1 nie były dziś powtórzone).
+- Test czerwony→zielony nie był zmieniany (river-interior-coverage-test: r1 13/6, bez zmian).
+
+### BLOKADY
+1. Brak działającej naprawy: diagnoza wskazuje wzrost ścieżki w growRiverFromCoastInland, nie limit i nie pamięć prób.
+2. Porównanie z dawnym poziomem jest zakłócone przez inną strukturę rzek kandydata (zob. §1). Bez decyzji, czy porównujemy z dc4149b70 czy z integracją main, cel liczbowy nie jest jednoznaczny.
+3. Czas i bramki: NIE ZMIERZONO (obciążenie maszyny; brak czasu).
+
+### RUNDY
+2/5 — zużyta na pomiar dawnego poziomu i diagnozę. Ostatni werdykt: FAIL r1 (Evaluator/FC), decyzja: DECISION_REQUIRED w r1 (obrona). Decyzja wymagana w tej rundzie: orkiestrator — zob. NASTĘPNY KROK.
+
+### NASTĘPNY KROK
+- Orkiestrator decyduje: (a) czy RIVQ55C zostaje bazą i temat czeka na integrację z main (wtedy porównujemy z dc4149b70 po integracji i trzeba ponowić §1), czy (b) zamiast Q56A zlecić osobny temat diagnostyczny na growRiverFromCoastInland / collectCoastInlandGrowCandidates (pytanie ABC do właściciela tylko jeśli cel liczbowy ma się zmienić — Q56 mówi „dawny poziom”, nie progi 4 %/1,6).
+- Jeśli wybrane (b): Operator r3 z zakresem `gra/src/map/gen-helpers.ts` (growRiverFromCoastInland, collectCoastInlandGrowCandidates) i instrumentacją z tego raportu; bez zmian limitu ujść.
+DEPLOY/PUSH: NIE WYKONANO
