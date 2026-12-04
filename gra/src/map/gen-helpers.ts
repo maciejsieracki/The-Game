@@ -11983,8 +11983,8 @@ let riverInteriorCoverTuning: RiverInteriorCoverTuning = {};
 export function setRiverInteriorCoverTuning(t: RiverInteriorCoverTuning | null): void {
   riverInteriorCoverTuning = t ?? {};
 }
-/** Q56=A r3 (domyślne): limit długości cieku w fazie pokrycia; budżet rund. */
-const RIVER_INTERIOR_COVER_MAX_LEN = 24;
+/** Q56=A r3 (domyślne): limit długości cieku w fazie pokrycia = limit krótkich rzek (8; zmierzone: 14/24 nie poprawiają wyniku); budżet rund. */
+const RIVER_INTERIOR_COVER_MAX_LEN = RIVER_TREE_SHORT_STREAM_MAX_LEN;
 const RIVER_INTERIOR_COVER_ROUNDS = 240;
 
 /** Odległość (BFS po siatce heksów, 6 sąsiadów) od najbliższego pola jakiejkolwiek rzeki. */
