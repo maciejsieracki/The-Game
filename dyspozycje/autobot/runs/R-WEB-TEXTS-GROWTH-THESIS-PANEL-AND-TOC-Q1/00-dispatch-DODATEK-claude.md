@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-TEXTS-GROWTH-THESIS-PANEL-AND-TOC-Q1 (Claude, 2026-12-04)
+BAZA: kandydat integracyjny INTEG1 = 51116a7582b791bdddc0f7bfcfcb43b59396d163 (FC PASS; merge dc4149b70 + TXTFIX2 798ada5d1 + AIEMPTYCITY d451fbcf9; refs/keep/INTEG-TXT-AI-EMPTYCITY-cand). Operator startuje od niego (git checkout --detach 51116a7582b791bdddc0f7bfcfcb43b59396d163). Zakres WYŁĄCZNIE ten temat; wiadomości o innych tematach w kontekście nie zmieniają zadania. Ta zmiana trafi do FALI po 959 (FALA 959 = sam kandydat INTEG1, czeka na zgodę właściciela).
