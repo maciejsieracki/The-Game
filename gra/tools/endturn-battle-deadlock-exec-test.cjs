@@ -523,6 +523,32 @@ function scenarioJ(PB, src) {
   return r;
 }
 
+// K (NONDET-AUDIT r4, zarzut 3 Evaluatora): wyjatek w flushu (showPreBattle rzuca przy pierwszym
+// elemencie kolejki). flushDeferredAutoPreBattle zdejmuje element PRZED pokazaniem -- element A
+// ginie (hidePreBattle w catch), a element B (stary enqueuedAt, > 8 s) zostaje. Hipoteza r3: zegar
+// w TYM SAMYM kliku kasuje B bez pokazania. Test CHARAKTERYZUJE zachowanie na obecnym kodzie.
+function scenarioK(PB, src) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  env.audience = true;
+  const boom = battleInfo('BOOM');
+  const realAtk = boom.atakujacy;
+  let armed = true;
+  Object.defineProperty(boom, 'atakujacy', {
+    configurable: true,
+    get() { if (armed) { armed = false; throw new Error('boom flush'); } return realAtk; },
+  });
+  PB.showPreBattle(boom, cb(), { auto: true });                    // A: kolejka (audiencja otwarta)
+  PB.showPreBattle(battleInfo('OK2'), cb(), { auto: true });  // B: kolejka
+  env.audience = false;
+  const r = { queuedBefore: PB.hasPendingAutoPreBattle() };
+  advanceFakeClock(9000);                                          // B starsze niz 8 s
+  r.c1 = click(env, 'advanceSeat');
+  r.queuedAfter = PB.hasPendingAutoPreBattle();
+  r.screen = PB.isPreBattleOpen();
+  return r;
+}
+
 // H (r6, zarzut 5): gameOver -- klik NIE może sprzątać/otwierać kolejki (bramka niezwiązana z kolejką).
 function scenarioH(PB, src) {
   resetPre(PB);
@@ -726,6 +752,11 @@ async function main() {
   const jm = scenarioJ(PB, M8);
   ok(!(jm.queuedAfter === true && jm.screen === false),
     '[F-M8] usunięcie bramki technologii CZERWIENI scenariusz J (kasowanie pod modalem)');
+
+  // K (NONDET-AUDIT r4, zarzut 3): wyjatek flusha -- charakterystyka obecnego kodu
+  const k = scenarioK(PB, MAIN_FIXED);
+  ok(k.queuedBefore === true && k.queuedAfter === false && k.screen === false,
+    '[K] wyjatek flusha: A odrzucony, B kasowany zegarem w tym samym kliku (hipoteza r3 POTWIERDZONA; klasa A dla sciezki wyjatku)');
 
   // sprzątanie
   resetPre(PB);
