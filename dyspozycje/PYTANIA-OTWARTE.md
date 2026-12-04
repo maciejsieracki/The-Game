@@ -32731,3 +32731,6 @@ Gęstość rzek na małych lądach/wyspach po Q40=C (około 3× mniej rzek, 5–
 
 ## R-WEB-MAP-RIVER-INTERIOR-COVERAGE-DECISION-Q56 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-03
 Pokrycie wnętrz dużych lądów po spełnieniu limitu 7 pól (Ziemia 168×120: 11,6% lądu dalej niż 5 pól od rzeki). Turniej C-018 wykonany (Sędzia: SYNTEZA); pytanie wysłane w czacie; rekomendacja A (dokładać krótkie rzeki przy zachowanym limicie 7). Katalog: runs/R-WEB-MAP-RIVER-INTERIOR-COVERAGE-DECISION-Q56/. Blokuje wdrożenie [5] (FALA 959).
+
+## R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-04
+Czy komputer ma przejmować puste miasto gracza obok siebie także w trakcie zbiórki armii wokół generała (dziś pomija). Turniej C-018 wykonany (Sędzia: SYNTEZA); pytanie wysłane w czacie; rekomendacja A (najpierw zmierzyć częstość w zwykłych partiach). Katalog: runs/R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57/. Źródło: AINOATK r3/r4.
