@@ -32746,3 +32746,6 @@ ECHO: właściciel: „Q56 a / Q57c”. Q56 = A: dokładać krótkie rzeki do mo
 
 ## 2026-12-04 · R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57 · STATUS: **ODPOWIEDZIANE — C (właściciel, 2026-12-04)**
 ECHO: właściciel: „Q56 a / Q57c”. Q57 = C: komputer ma przejmować puste miasto gracza (obok którego stoi jego jednostka) OD RAZU, także w czasie rekrutacji/zbiórki armii wokół generała (kampania generała), bez czekania na marsz. Temat: R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-FIX-Q1.
+
+## 2026-12-04 · R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60 · STATUS: **OTWARTE — zadane właścicielowi w czacie (turniej C-018 zakończony; rekomendacja A mieszany)**
+Tekst finalny: runs/R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60/TURNIEJ-C018-SEDZIA.md. Warianty: A mieszany (najsilniejsza w miastach z murem 400/w górach, w pozostałych najsłabsza) (Rekomendowane), B zostawić, C zawsze najsilniejsza. Czeka na odpowiedź literą.
