@@ -1,0 +1,20 @@
+{"seed":1337,"run":"5","turn":1,"nextTurn":2,"transitionMs":534,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":2,"nextTurn":3,"transitionMs":517,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":3,"nextTurn":4,"transitionMs":682,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":4,"nextTurn":5,"transitionMs":680,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":5,"nextTurn":6,"transitionMs":921,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":6,"nextTurn":7,"transitionMs":607,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":7,"nextTurn":8,"transitionMs":532,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":8,"nextTurn":9,"transitionMs":586,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":9,"nextTurn":10,"transitionMs":614,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":10,"nextTurn":11,"transitionMs":1866,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":11,"nextTurn":12,"transitionMs":663,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":12,"nextTurn":13,"transitionMs":1047,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":13,"nextTurn":14,"transitionMs":645,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":14,"nextTurn":15,"transitionMs":519,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":15,"nextTurn":16,"transitionMs":571,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":16,"nextTurn":17,"transitionMs":1012,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":17,"nextTurn":18,"transitionMs":1267,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":18,"nextTurn":19,"transitionMs":1422,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"5","turn":19,"nextTurn":20,"transitionMs":817,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"summary":{"seed":1337,"run":"5","turns":19,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":19,"retries":0,"gateFixes":2,"abort":"PORAZKA gracza (cities=0, gameOver) po 19 turach"}}

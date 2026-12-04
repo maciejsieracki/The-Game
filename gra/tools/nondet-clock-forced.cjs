@@ -97,17 +97,26 @@ async function main() {
     await closeCivWelcome(page);
     await prepareEndTurnGate(page);
     const D = () => page.evaluate(() => ({ s: window.__aiTradeWiringTestDebug.__nondetForced.state(), turn: window.__nnsMeasureDebug.gateInfo().turn, canEnd: window.__nnsMeasureDebug.canEnd() }));
-    res.seeded = await page.evaluate((w) => window.__aiTradeWiringTestDebug.__nondetForced.seed(w), SCEN === 'THROW');
-    await page.waitForTimeout(9500);                          // > 8000 ms prawdziwego czasu
-    res.beforeClick1 = await D();
-    await page.evaluate(() => window.__nnsMeasureDebug.endTurn());   // klik 1 (ta sama sciezka co przycisk: triggerPlayerEndTurn)
+    // Watchdog 50 ms (main.ts, siatka bezpieczenstwa) w ZYWEJ grze opróżnia kolejke niemal natychmiast, gdy nic nie blokuje --
+    // dlatego wiek kolejki >8 s trzeba zasymulowac: Date.now cofniete o 9000 ms TYLKO na czas wstawienia do kolejki, a klik
+    // idzie SYNCHRONICZNIE w tym samym zadaniu JS (watchdog nie zdazy odpalic). Stan po kliku czytany od razu i po 600 ms.
+    res.sync = await page.evaluate((withThrow) => {
+      const F = window.__aiTradeWiringTestDebug.__nondetForced;
+      const realNow = Date.now;
+      Date.now = () => realNow() - 9000;
+      let seeded; try { seeded = F.seed(withThrow); } finally { Date.now = realNow; }
+      const beforeClick = F.state();
+      window.__nnsMeasureDebug.endTurn();                      // klik 1 (triggerPlayerEndTurn -> healStuck...)
+      const afterClick1Sync = F.state();
+      return { seeded, beforeClick, afterClick1Sync };
+    }, SCEN === 'THROW');
+    res.clockAAfterClick1Sync = counts.clockA; res.flushThrowAfterClick1Sync = counts.flushThrow;
     await page.waitForTimeout(600);
-    res.afterClick1 = await D();
-    res.clockAAfterClick1 = counts.clockA; res.flushThrowAfterClick1 = counts.flushThrow;
+    res.afterClick1After600ms = await D();                      // po watchdogu 50 ms
     await page.evaluate(() => window.__nnsMeasureDebug.endTurn());   // klik 2
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(300);
     res.afterClick2 = await D();
-    res.clockAAfterClick2 = counts.clockA; res.flushThrowAfterClick2 = counts.flushThrow;
+    res.clockAFinal = counts.clockA; res.flushThrowFinal = counts.flushThrow;
     res.pageerrors = errors.length;
   } finally {
     console.log('CLOCKFORCED', JSON.stringify(res));

@@ -1,0 +1,10 @@
+{"seed":1337,"run":"2","turn":1,"nextTurn":2,"transitionMs":809,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":2,"nextTurn":3,"transitionMs":533,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":3,"nextTurn":4,"transitionMs":1318,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":4,"nextTurn":5,"transitionMs":592,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":5,"nextTurn":6,"transitionMs":613,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":6,"nextTurn":7,"transitionMs":557,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":7,"nextTurn":8,"transitionMs":795,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":8,"nextTurn":9,"transitionMs":1052,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"2","turn":9,"nextTurn":10,"transitionMs":524,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"summary":{"seed":1337,"run":"2","turns":9,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":10,"retries":0,"gateFixes":1,"abort":"RESET odczytu tury do 1 (poprzednio 10)"}}

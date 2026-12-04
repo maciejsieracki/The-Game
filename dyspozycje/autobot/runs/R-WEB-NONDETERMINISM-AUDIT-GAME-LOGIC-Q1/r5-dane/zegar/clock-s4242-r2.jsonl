@@ -1,0 +1,22 @@
+{"seed":4242,"run":"2","turn":1,"nextTurn":2,"transitionMs":1682,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":2,"nextTurn":3,"transitionMs":556,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":3,"nextTurn":4,"transitionMs":594,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":4,"nextTurn":5,"transitionMs":644,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":5,"nextTurn":6,"transitionMs":910,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":6,"nextTurn":7,"transitionMs":732,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":7,"nextTurn":8,"transitionMs":662,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":8,"nextTurn":9,"transitionMs":517,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":9,"nextTurn":10,"transitionMs":835,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":10,"nextTurn":11,"transitionMs":611,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":11,"nextTurn":12,"transitionMs":567,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":12,"nextTurn":13,"transitionMs":782,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":13,"nextTurn":14,"transitionMs":767,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":14,"nextTurn":15,"transitionMs":659,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":15,"nextTurn":16,"transitionMs":590,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":16,"nextTurn":17,"transitionMs":543,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":17,"nextTurn":18,"transitionMs":597,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":18,"nextTurn":19,"transitionMs":929,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":19,"nextTurn":20,"transitionMs":1776,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":20,"nextTurn":21,"transitionMs":631,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":4242,"run":"2","turn":21,"nextTurn":22,"transitionMs":6342,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"summary":{"seed":4242,"run":"2","turns":21,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":22,"retries":0,"gateFixes":2,"abort":"RESET odczytu tury do 1 (poprzednio 22)"}}
