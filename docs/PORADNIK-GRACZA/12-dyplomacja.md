@@ -81,6 +81,8 @@ Dopóki nie **odkryjesz** nacji (zwiad, granica, pierwszy kontakt) — nie ma je
 
 **Kapua, Sparta** itd. — osobny wpis na liście. Wojna z jednym miastem-państwem ≠ automatycznie wojna z całym klastrem (reguły v1).
 
+**Wzrost miast-państw:** miasto-państwo, którego cywilizacja jest taka sama jak twoja, rośnie i ma limit ludności **bez premii cywilizacyjnych** (wartości neutralne). Pozostałe miasta-państwa rosną według swojej cywilizacji.
+
 ### 75.3. Panel dyplomacji
 
 Otwarcie z paska zasobów lub ikony na mapie. Lista + szczegóły; flagi: pokój, wojna, sojusz, aktywny handel.
@@ -274,9 +276,13 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 
 Stan **wojny** — banery na mapie. Spadek zaufania u innych (efekt domina — status). Armia może atakować jednostki i miasta wroga.
 
+**Limit wojen komputera:** komputer prowadzi naraz najwyżej **1** wojnę wymuszoną przez epokę (od tury 40 w danej epoce) i najwyżej **1** zwykłą (naturalną) wojnę — osobno jako napastnik i jako obrońca. **Rozejm liczy się do limitu** jak wojna; dopiero pokój zwalnia miejsce. Limit dotyczy komputera, nie gracza: twoje wypowiedzenie wojny nie jest limitowane.
+
 ### 79.2. Kary za zerwanie traktatów
 
 Zerwanie **paktu/sojuszu** przed terminem — duży minus. Nie podpisuj NAP, jeśli planujesz atak za 2 tury.
+
+**Zerowe zaufanie:** gdy zaufanie do nacji wynosi **0** przez **5 kolejnych tur**, komputer zrywa z tobą **umowę handlową** i **pakt o nieagresji**; sojusz i pokój zostają. Osobno, przy zerowym zaufaniu, komputer może wypowiedzieć wojnę po **3–7** turach, zależnie od profilu cywilizacji. Są to dwa różne liczniki: 5 tur zrywa umowy, 3–7 tur może zakończyć się wojną.
 
 ### 79.3. Pokój
 
@@ -348,6 +354,8 @@ Automatyczny transfer **¤/turę** ze skarbca płatnika do odbiorcy po zawarciu 
 ### 81.2. T2 — dwa typy sojuszu — ✅ WDROŻONE
 
 Sojusz **defensywny** vs **pełny** (wspólna ofensywa) — oba typy realne w silniku (sojusz obronny / sojusz pełny), różny próg i zakres zobowiązań.
+
+**Limit sojuszy:** komputer może mieć najwyżej **2** sojusze z innymi komputerami naraz.
 
 ### 81.3. T3A — handel jednorazowy — częściowo (stół negocjacji)
 

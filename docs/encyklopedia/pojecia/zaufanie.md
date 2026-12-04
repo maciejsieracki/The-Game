@@ -34,6 +34,7 @@ Zaufanie jest liczone w zakresie **0–100** dla każdego składnika zdarzenia.
 - Plus: handel i traktaty dają go co turę bez wysiłku; dobra wola po wymianie dodaje +1 przez kilka tur.
 - Minus: złamany pakt (−40) lub zdrada (−50) kasuje miesiące budowania.
 - Minus: w wojnie Zaufanie spada do zera i wraca dopiero po jej zakończeniu.
+- Minus: zaufanie równe **0** przez **5 kolejnych tur** kończy z tobą umowę handlową i pakt o nieagresji u komputera; sojusz i pokój zostają. Osobno, przy zerowym zaufaniu, komputer może wypowiedzieć wojnę po 3–7 turach (patrz hasło wypowiedzenie wojny).
 - Minus: sąsiedztwo granicą cofa Zaufanie co turę, tym mocniej im nowsza epoka. Kara działa tylko wtedy, gdy obie strony mają po więcej niż 2 miasta i dzielą granicę lądową; w karencji po pokoju lub rozejmie jest wstrzymana (`main.ts`, `karaWspolnaGranica`).
 
 **Dla AI**
@@ -52,6 +53,7 @@ Zaufanie jest liczone w zakresie **0–100** dla każdego składnika zdarzenia.
 | Sąsiedztwo granicą, Kamień | −3 | wspólna granica lądowa; wstrzymane w karencji po pokoju lub rozejmie |
 | Sąsiedztwo granicą, Brąz | −4 | wyższa epoka pary; wstrzymane w karencji po pokoju lub rozejmie |
 | Sąsiedztwo granicą, Żelazo | −5 | wyższa epoka pary; wstrzymane w karencji po pokoju lub rozejmie |
+| Długie sąsiedztwo bez paktu i sojuszu | −1 za każde pełne 10 tur; łącznie z karą za epokę nie więcej niż −6 | liczy tury sąsiedztwa bez paktu o nieagresji i sojuszu; w karencji po pokoju lub rozejmie wstrzymane |
 | Uraz historyczny | −2 | |
 | Nieautoryzowany przemarsz | −5 | |
 

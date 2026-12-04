@@ -412,6 +412,15 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 - Patrzenie tylko na **sumę** zasobu zamiast **przyrostu**/turę.
 - Odkładanie reakcji na **pomarańczowe** alerty — za turę mogą być **czerwone**.
 
+
+## 61. Generał i pełne pole stolicy
+
+Pole stolicy ma limit jednostek w stosie. Gdy jest pełne, zakup generała jest odrzucany jeszcze przed opłatą, z komunikatem: „Pole stolicy jest pełne (N jednostek) — zakup generała możliwy, gdy zwolni się miejsce w stosie”.
+
+Jeśli generał został już opłacony, a pole jest pełne, czeka na wolne miejsce w stolicy: „Generał czeka na wolne miejsce w stolicy — pole jest pełne (N jednostek). Narodziny wstrzymane do zwolnienia miejsca.”
+
+Gdy kupujesz generała, a w stolicy zostało co najwyżej jedno wolne miejsce, dostajesz ostrzeżenie: „Generał zamówiony. Jeśli stos w stolicy się zapełni, generał będzie czekał na wolne miejsce.”
+
 ---
 
 *Poradnik‑L · Część X · rev. G · 2026-07-26 (§65.2a: dopisany system doświadczenia/weteranów, 3 poziomy, nieopisany wcześniej) · rev. F 2026-07-23 (HUD TW-v5 komplet, plansze wg terenu hexa, bród, ekrany Koniec/Szczegóły bitwy, Bonus vs Mount) · pierwotnie rev. E 2026-07-03 · dane: `units.json`, `counters.json`, `combat-params.json`, `battle-terrain.ts`, `veteran.ts` · katalog: [`57-katalog-jednostek.md`](57-katalog-jednostek.md)*
