@@ -55,6 +55,9 @@ const PARAMS = {
   },
   villageRewardsEnabled: true,
 };
+// r3: doStartGame czyta params.worldDensity (NIE worldDensityLabels) -> bez tego pola gra uzywa DEFAULT_WORLD_DENSITY (medium).
+// DENSITY=max ustawia gestosc swiata na maksimum (rivers/resources/desert/forest/relief = 'high'), zgodnie z zasada testowania na maksimum.
+if (process.env.DENSITY === 'max') PARAMS.worldDensity = { resources: 'high', rivers: 'high', desert: 'high', forest: 'high', relief: 'high' };
 
 const SEED_SCRIPT = (s0) => {
   window.__measureReseed = (s) => {
@@ -79,8 +82,26 @@ async function probeOnce(browser) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('[pageerror] ' + String(e).slice(0, 300)));
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  // r3: komunikaty konsoli istotne dla ustalenia sciezki generacji (worker vs fallback main thread)
+  const consoleLines = [];
+  page.on('console', (m) => { const t = m.text(); if (/mapGenAsync|Worker|worker|\[clusters\]|\[ClusterStart\]/.test(t) && consoleLines.length < 40) consoleLines.push(t.slice(0, 200)); });
   // NO_RESEED=1: bez nadpisania Math.random (tryb naturalny, zgodny z zwykla gra w przegladarce)
   if (process.env.NO_RESEED !== '1') await page.addInitScript(SEED_SCRIPT, (0x9e3779b9 ^ SEED) | 0);
+  // r3: FORCE_MAIN=1 -- blokuje Web Worker, generacja mapy idzie przez fallback na watku glownym; hak
+  // window.__mapPhaseHook (wolany z generator.ts na granicach faz) loguje hashe heksow po kazdej fazie.
+  if (process.env.FORCE_MAIN === '1' || process.env.PHASE_HOOK === '1') {
+    await page.addInitScript((blockWorker) => {
+      if (blockWorker) window.Worker = function () { throw new Error('Worker zablokowany przez probe (FORCE_MAIN)'); };
+      window.__phaseLog = [];
+      const fnv = (strs) => { let h = 0x811c9dc5; for (const s of strs) for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; };
+      window.__mapPhaseHook = (k, hexes) => {
+        const keys = Object.keys(hexes).sort();
+        const row = { k, n: keys.length };
+        for (const f of ['terenBazowy', 'nakladka', 'rzeka']) row[f] = fnv(keys.map((kk) => kk + ':' + JSON.stringify(hexes[kk][f])));
+        window.__phaseLog.push(row);
+      };
+    }, process.env.FORCE_MAIN === '1');
+  }
   await page.route(ORIGIN + '/**', (route) => {
     const u = new URL(route.request().url());
     const rel = u.pathname === '/' ? 'index.html' : u.pathname.replace(/^\//, '');
@@ -115,12 +136,16 @@ async function probeOnce(browser) {
       units: st.units.map((u) => [u.id, u.ownerId, u.typeId, u.q, u.r]),
     };
     const canon = JSON.stringify(world);
-    return { md5: crypto.createHash('md5').update(canon).digest('hex'), nCities: world.cities.length, nUnits: world.units.length, world, errors: errors.slice(0, 10) };
+    // r3: dziennik diagnostyczny gry (window.__seedDiag; hash mapy po generacji + wejscia/wyniki planu klastra)
+    const diag = await page.evaluate(() => window.__seedDiag || null);
+    const phaseLog = await page.evaluate(() => window.__phaseLog || null);
+    const phaseLogW = await page.evaluate(() => window.__phaseLogWorker || null);
+    return { md5: crypto.createHash('md5').update(canon).digest('hex'), nCities: world.cities.length, nUnits: world.units.length, world, diag, phaseLog, phaseLogW, consoleLines, errors: errors.slice(0, 10) };
   } finally { await context.close(); }
 }
 
 async function main() {
-  const launch = () => chromium.launch({ headless: true, executablePath: resolveChromePath() || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const launch = () => chromium.launch({ headless: true, executablePath: resolveChromePath() || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'].concat(process.env.JS_FLAGS ? ['--js-flags=' + process.env.JS_FLAGS] : []) });
   let shared = MODE === 'warm' ? await launch() : null;
   try {
     for (let i = 1; i <= N; i++) {

@@ -1,0 +1,724 @@
+{
+ "r3a-diag0": [
+  {
+   "run": 1,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 4,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ],
+ "r3b-mapdiag": [
+  {
+   "run": 1,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": null
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": null
+  },
+  {
+   "run": 4,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": null
+  },
+  {
+   "run": 5,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": null
+  },
+  {
+   "run": 6,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": null
+  },
+  {
+   "run": 7,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": null
+  },
+  {
+   "run": 8,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": null
+  }
+ ],
+ "r3c-mapdiag+console": [
+  {
+   "run": 1,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 61.9
+  },
+  {
+   "run": 2,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 58.0
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 83.6
+  },
+  {
+   "run": 4,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 80.9
+  },
+  {
+   "run": 5,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 83.1
+  },
+  {
+   "run": 6,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 86.3
+  },
+  {
+   "run": 7,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 143.3
+  },
+  {
+   "run": 8,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 94.6
+  }
+ ],
+ "r3d-FORCE_MAIN": [
+  {
+   "run": 1,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 119.6
+  },
+  {
+   "run": 2,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 57.6
+  },
+  {
+   "run": 3,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 124.8
+  },
+  {
+   "run": 4,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 132.7
+  },
+  {
+   "run": 5,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 123.0
+  },
+  {
+   "run": 6,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 124.8
+  }
+ ],
+ "r3e-phasehook-worker": [
+  {
+   "run": 1,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 89.4
+  },
+  {
+   "run": 2,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 65.4
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 87.3
+  }
+ ],
+ "r3f-phasehook-worker": [
+  {
+   "run": 1,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 80.0
+  },
+  {
+   "run": 2,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 135.1
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 80.0
+  },
+  {
+   "run": 4,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 67.4
+  }
+ ],
+ "r3g-riverhook-worker": [
+  {
+   "run": 1,
+   "worldMd5": "2cf4e4f9",
+   "mapHash": 1422854319,
+   "nRiverPaths": 226,
+   "riverPathsHash": 2744988365,
+   "genSeconds": 73.4
+  },
+  {
+   "run": 2,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 97.5
+  }
+ ],
+ "r3h-mouthshook-worker": [
+  {
+   "run": 1,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 149.4
+  },
+  {
+   "run": 2,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 96.2
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 153.2
+  },
+  {
+   "run": 4,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 93.2
+  },
+  {
+   "run": 5,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 85.7
+  },
+  {
+   "run": 6,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 152.1
+  },
+  {
+   "run": 7,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 91.2
+  },
+  {
+   "run": 8,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 91.3
+  },
+  {
+   "run": 9,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 91.6
+  },
+  {
+   "run": 10,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 207.8
+  }
+ ],
+ "r3i-mouthshook-worker-cpuload": [
+  {
+   "run": 1,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 191.7
+  },
+  {
+   "run": 2,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 139.6
+  },
+  {
+   "run": 3,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 135.3
+  }
+ ],
+ "r3j-noopt": [
+  {
+   "run": 1,
+   "worldMd5": "96d255f8",
+   "mapHash": 2367615560,
+   "nRiverPaths": 224,
+   "riverPathsHash": 1402457962,
+   "genSeconds": 71.4
+  },
+  {
+   "run": 2,
+   "worldMd5": "96d255f8",
+   "mapHash": 1965860304,
+   "nRiverPaths": 232,
+   "riverPathsHash": 890701018,
+   "genSeconds": 54.0
+  }
+ ],
+ "r3j-always-turbofan": [
+  {
+   "run": 1,
+   "worldMd5": "2b1ba1c8",
+   "mapHash": 3086696244,
+   "nRiverPaths": 224,
+   "riverPathsHash": 28834009,
+   "genSeconds": 164.7
+  }
+ ],
+ "r3fix-FIXED-medium": [
+  {
+   "run": 1,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 3,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 4,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 5,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 6,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 7,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 8,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 9,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 10,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 11,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 12,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 13,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 14,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ],
+ "r3fix-FIXED-no-opt": [
+  {
+   "run": 1,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 3,
+   "worldMd5": "9a5aa528",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ],
+ "r3fix-FIXED-max-density": [
+  {
+   "run": 1,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 3,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 4,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 5,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 6,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ],
+ "r3base-max-density": [
+  {
+   "run": 1,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 3,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 4,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 5,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 6,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 7,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 8,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ],
+ "r3base-max-density-no-opt": [
+  {
+   "run": 1,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "8e5c81b7",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ],
+ "r3fix-FIXED-max-density-no-opt": [
+  {
+   "run": 1,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  },
+  {
+   "run": 2,
+   "worldMd5": "7c56542e",
+   "mapHash": null,
+   "nRiverPaths": null,
+   "riverPathsHash": null,
+   "genSeconds": null
+  }
+ ]
+}
