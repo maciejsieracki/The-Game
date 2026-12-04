@@ -11947,14 +11947,58 @@ export const RIVER_TREE_SHORT_STREAM_MAX_MASS = 56;
 export const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
 
 /**
- * Q56=A r3: cel pokrycia wnętrza masy lądu = DAWNY poziom (układ rzek sprzed Q47/Q55, dc4149b70: średnia odległość
- * pola lądu od rzeki 0,76–1,6, >5 pól od rzeki 0–3%). Jeden cel bez znajomości mapy: średnia ≤ 0,8, brak pól
- * dalej niż 5 od rzeki (stricte lepiej niż dawny poziom na każdej zmierzonej mapie; rzek dokłada się tylko tyle,
- * ile trzeba do tego celu, w budżecie rund).
+ * Q56=A r4: cel pokrycia wnętrza masy lądu = DAWNY poziom (układ rzek sprzed Q47/Q55, dc4149b70), jako funkcja
+ * WIELKOŚCI masy lądu i ustawienia gęstości rzek. Pomiar dawnego poziomu (średnia odległość pola lądu od rzeki,
+ * rivers=high, 20 map; raport runs/R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1/10-operator-claude.md, RUNDA 4):
+ *  - masy do ~930 pól (Kontynenty 84×60, największa masa 926): średnia 0,74–0,87, w masach 0,49–1,1;
+ *  - Pangea 1512 pól: 1,24–2,37 (śr. 1,72); Ziemia 168×120 (masy 910 i 1864): 1,3–1,7 (śr. 1,45).
+ * Cel = ten dawny poziom (kolejne rzeki dokładane tylko do jego osiągnięcia), liniowo po liczbie pól lądu między
+ * punktami zmierzonymi: do 930 pól GOAL_SMALL, od 1100 pól GOAL_LARGE. Gęstość rzek skaluje cel (low luźniejszy,
+ * medium pośredni, high = dawny poziom), żeby suwak miał sens.
  */
-export const RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE = 0;
-export const RIVER_INTERIOR_GOAL_MAX_AVG_DIST = 0.8;
-export const RIVER_INTERIOR_GOAL_MAX_FAR_DIST = 5;
+export const RIVER_INTERIOR_GOAL_KNOT_LO_MASS = 930;
+export const RIVER_INTERIOR_GOAL_KNOT_HI_MASS = 1100;
+/** Powierzchnia mapy odniesienia (Kontynenty 84×60), od której cel poluzowuje się z pierwiastkiem stosunku powierzchni. */
+export const RIVER_INTERIOR_GOAL_REF_MAP_AREA = 84 * 60;
+export const RIVER_INTERIOR_GOAL_AVG_LO = 0.7;
+export const RIVER_INTERIOR_GOAL_AVG_HI = 1.4;
+export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1, medium: 1, high: 1 };
+/** Odsetek pól >5 od rzeki: 0 przy poziomie LO (dawny: 0–0,3%), 2% przy poziomie HI (dawny Ziemia 0,3–4% per masa, 1,6–2,9% na całej mapie). */
+export const RIVER_INTERIOR_GOAL_OVER5_LO = 0;
+export const RIVER_INTERIOR_GOAL_OVER5_HI = 0.02;
+export const RIVER_INTERIOR_GOAL_MAX_FAR_DIST = 99;
+
+/**
+ * Współczynnik luzu celu e ∈ [0,1] (0 = dawny poziom małych lądów, 1 = dawny poziom największych lądów):
+ *  - po WIELKOŚCI masy: 0 do 930 pól, liniowo do 1 przy 1100 pól (Pangea 1512 pól: dawna średnia 1,72);
+ *  - po wielkości MAPY: dawna Ziemia 168×120 miała masy 910 i 1864 pola ze średnią 1,3–1,7, a Kontynenty 84×60
+ *    masy do 926 pól ze średnią 0,75–0,87 — przy tej samej wielkości masy luz rośnie z pierwiastkiem powierzchni
+ *    mapy (dla Ziemi pełny luz), narastając od 100 do 500 pól masy (małe wyspy zostają gęściej).
+ */
+function riverInteriorGoalSlack(massSize: number, mapArea: number): number {
+  const bySize = Math.min(1, Math.max(0, (massSize - RIVER_INTERIOR_GOAL_KNOT_LO_MASS)
+    / (RIVER_INTERIOR_GOAL_KNOT_HI_MASS - RIVER_INTERIOR_GOAL_KNOT_LO_MASS)));
+  const mapFactor = Math.min(1, Math.max(0, Math.sqrt(mapArea / RIVER_INTERIOR_GOAL_REF_MAP_AREA) - 1));
+  const byMap = mapFactor * Math.min(1, Math.max(0, (massSize - 100) / 400));
+  return Math.max(bySize, byMap);
+}
+
+/** Cel pokrycia dla masy lądu o `massSize` polach na mapie o powierzchni `mapArea` przy gęstości rzek `tier`. */
+export function riverInteriorCoverGoal(
+  massSize: number,
+  mapArea: number,
+  tier: DensityTier,
+): { avg: number; over5Share: number; maxDist: number } {
+  const e = riverInteriorGoalSlack(massSize, mapArea);
+  return {
+    avg: (RIVER_INTERIOR_GOAL_AVG_LO + (RIVER_INTERIOR_GOAL_AVG_HI - RIVER_INTERIOR_GOAL_AVG_LO) * e)
+      * RIVER_INTERIOR_GOAL_TIER_SCALE[tier],
+    over5Share: RIVER_INTERIOR_GOAL_OVER5_LO + (RIVER_INTERIOR_GOAL_OVER5_HI - RIVER_INTERIOR_GOAL_OVER5_LO) * e,
+    maxDist: RIVER_INTERIOR_GOAL_MAX_FAR_DIST,
+  };
+}
+/** Gęstość rzek ostatniego generateRiverTree (generator wywołuje enforceRiverTreeParentRatio w tym samym przebiegu). */
+let riverCoverTier: DensityTier = 'medium';
 /** Q56=A (ECHO 2026-12-04: „pokrycie wnętrz DUŻYCH lądów”): faza pokrycia obejmuje tylko masy od 57 hexów (jak drzewo rzek). */
 export const RIVER_INTERIOR_COVER_MIN_MASS = 57;
 
@@ -11970,6 +12014,8 @@ export type RiverInteriorCoverTuning = {
   goalOver5Share?: number;
   goalAvgDist?: number;
   goalMaxDist?: number;
+  /** Mnożnik celu średniej odległości (test/pomiar strojenia; 1 = cel z riverInteriorCoverGoal). */
+  goalAvgScale?: number;
   /** Najmniejsza masa lądu objęta fazą pokrycia (domyślnie 57 = tylko duże lądy; wariant pomiarowy 8). */
   minMass?: number;
   /** Diagnostyka: wywoływane dla każdej próby (powód odrzucenia lub 'ok'). */
@@ -12050,8 +12096,9 @@ function interiorCoverageForMass(
   paths: RiverCoord[][],
   width: number,
   height: number,
-  skip?: Set<string>,
-  field?: { dist: Map<string, number>; keys: string[] },
+  skip: Set<string> | undefined,
+  field: { dist: Map<string, number>; keys: string[] } | undefined,
+  goal: { avg: number; over5Share: number; maxDist: number },
 ): { reached: boolean; farthest: string | null; over5Share: number; avg: number; maxDist: number } {
   const dist = field?.dist ?? riverDistanceField(paths, width, height);
   const tune = riverInteriorCoverTuning;
@@ -12072,9 +12119,9 @@ function interiorCoverageForMass(
   if (n === 0) return { reached: true, farthest: null, over5Share: 0, avg: 0, maxDist: 0 };
   const over5Share = over5 / n;
   const avg = sum / n;
-  const reached = over5Share <= (tune.goalOver5Share ?? RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE)
-    && avg <= (tune.goalAvgDist ?? RIVER_INTERIOR_GOAL_MAX_AVG_DIST)
-    && maxD <= (tune.goalMaxDist ?? RIVER_INTERIOR_GOAL_MAX_FAR_DIST);
+  const reached = over5Share <= (tune.goalOver5Share ?? goal.over5Share)
+    && avg <= (tune.goalAvgDist ?? goal.avg * (tune.goalAvgScale ?? 1))
+    && maxD <= (tune.goalMaxDist ?? goal.maxDist);
   return { reached, farthest, over5Share, avg, maxDist: maxD };
 }
 
@@ -12695,6 +12742,7 @@ export function enforceRiverTreeParentRatio(
       const note = (target: string, reason: string, len: number) =>
         tune.onAttempt?.({ massSize: mass.length, target, reason, len });
       const skipTargets = new Set<string>();
+      const coverGoal = riverInteriorCoverGoal(mass.length, dims.width * dims.height, riverCoverTier);
       // najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
       const bfsStream = (targetKey: string): boolean => {
         const prev = new Map<string, string | null>([[targetKey, null]]);
@@ -12755,7 +12803,7 @@ export function enforceRiverTreeParentRatio(
           relaxRiverDistanceField(field.dist, resultPaths.slice(fieldSynced), dims.width, dims.height);
           fieldSynced = resultPaths.length;
         }
-        const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height, skipTargets, field);
+        const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height, skipTargets, field, coverGoal);
         if (cov.reached || cov.farthest == null) break;
         if (!bfsStream(cov.farthest)) skipTargets.add(cov.farthest);
       }
@@ -12796,6 +12844,7 @@ function generateRiverTree(
   onMassDiagnostics?: (entry: RiverTreeMassDiagnostics) => void,
 ): RiverTreeResult {
   const { seaDist, oceanConnected, openOceanDist } = fieldCache;
+  riverCoverTier = tier;
   const st: RiverTreeState = {
     hexes, seaDist, rand, paths: [], kinds: [], parent: [], tree: [], curTree: -1,
     occupied: new Set<string>(), foreign: new Set<string>(),

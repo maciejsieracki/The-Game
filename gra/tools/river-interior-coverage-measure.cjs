@@ -26,16 +26,14 @@ const BUNDLE = path.resolve(__dirname, '.river-interior-coverage-measure-bundle.
 fs.writeFileSync(
   ENTRY,
   `export { generateMap } from '../src/map/generator';
-export {
-  worstMainRiverCoastMouthGapOnMass,
-  mainRiverCoastMouthMaxGapForDims,
-  maxMouthGapForLandSize,
-  groupLandMassKeys,
-  oceanConnectedWaterKeys,
-  HEX_DIRECTIONS,
-  setRiverInteriorCoverTuning,
-} from '../src/map/gen-helpers';
-export { setRiverCoastStreamsLargeOverride, setRiverTreeMinMassOverride, setRiverTreeModeOverride } from '../src/map/riverGenSwitch';
+import * as GH from '../src/map/gen-helpers';
+export const worstMainRiverCoastMouthGapOnMass = (GH as any).worstMainRiverCoastMouthGapOnMass;
+export const mainRiverCoastMouthMaxGapForDims = (GH as any).mainRiverCoastMouthMaxGapForDims;
+export const maxMouthGapForLandSize = (GH as any).maxMouthGapForLandSize;
+export const groupLandMassKeys = (GH as any).groupLandMassKeys;
+export const oceanConnectedWaterKeys = (GH as any).oceanConnectedWaterKeys;
+export const HEX_DIRECTIONS = (GH as any).HEX_DIRECTIONS;
+export const setRiverInteriorCoverTuning = (GH as any).setRiverInteriorCoverTuning;
 export { TerenBazowy } from '../src/types/hex';`,
   'utf8',
 );
@@ -128,6 +126,7 @@ if (require.main === module) {
   if (E.RIV_ROUNDS) tuning.rounds = Number(E.RIV_ROUNDS);
   if (E.RIV_GOAL_OVER5) tuning.goalOver5Share = Number(E.RIV_GOAL_OVER5);
   if (E.RIV_GOAL_AVG) tuning.goalAvgDist = Number(E.RIV_GOAL_AVG);
+  if (E.RIV_GOAL_SCALE) tuning.goalAvgScale = Number(E.RIV_GOAL_SCALE);
   if (E.RIV_GOAL_MAXD) tuning.goalMaxDist = Number(E.RIV_GOAL_MAXD);
   if (E.RIV_DIAG) {
     tuning.onAttempt = (i) => {
@@ -135,7 +134,7 @@ if (require.main === module) {
       attemptReasons[k] = (attemptReasons[k] || 0) + 1;
     };
   }
-  M.setRiverInteriorCoverTuning(tuning);
+  if (M.setRiverInteriorCoverTuning) M.setRiverInteriorCoverTuning(tuning);
   const times = [];
   const cpuTimes = [];
   let map = null;
@@ -166,7 +165,7 @@ if (require.main === module) {
   let worstExcess = 0;
   for (const mass of masses) {
     const massSet = new Set(mass);
-    const limit = M.maxMouthGapForLandSize(mass.length, W, H);
+    const limit = M.maxMouthGapForLandSize ? M.maxMouthGapForLandSize(mass.length, W, H) : M.mainRiverCoastMouthMaxGapForDims(W, H);
     const { worstGap } = M.worstMainRiverCoastMouthGapOnMass(
       massSet, map.hexes, paths, kinds, W, H, ocean, limit,
     );
@@ -210,6 +209,13 @@ if (require.main === module) {
     }
     const out = {};
     for (const [n, a] of Object.entries(acc)) out[n] = { land: a[0], avg: a[0] ? +(a[1] / a[0]).toFixed(3) : null, over5: a[2] };
+    // Q56A r4: szczegół per masa 57+ (rozmiar, średnia odległość, pola >5, liczba pól rzeki w masie) do dopasowania celu do wielkości lądu.
+    const riverCnt = (mass) => { let n = 0; for (const k of mass) if (dist.get(k) === 0) n++; return n; };
+    out.massDetail = M.groupLandMassKeys(map.hexes).filter((m) => m.length >= 57).map((mass) => {
+      let s = 0, o5 = 0;
+      for (const k of mass) { const d = dist.has(k) ? dist.get(k) : 99; s += d; if (d > 5) o5++; }
+      return { size: mass.length, avg: +(s / mass.length).toFixed(3), over5: o5, riverHexes: riverCnt(mass) };
+    }).sort((a, b) => b.size - a.size);
     return out;
   })();
   let waterFields = 0;
