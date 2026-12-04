@@ -44,12 +44,38 @@ const nearest = (ru: any, c: number, r: number): [number, number] => {
   }
   return best;
 };
+
+const unitList: any[] = [];
+let unitSeq = 0;
+function unitRec(ru: any): any {
+  if (!ru.__swRec) {
+    ru.__swRec = { idx: ++unitSeq, role: null, steps: 0, toward: 0, flat: 0, away: 0, osc: 0, retargets: 0,
+      nearestChanges: 0, contactSteps: null, contactRound: null, firstDist: null, target: null,
+      lastNearest: null, hist: [] as string[] };
+    unitList.push(ru.__swRec);
+  }
+  return ru.__swRec;
+}
+function roleOf(ru: any): string {
+  return (ru.mounted ? 'konnica' : ru.ranged ? 'lucznik' : 'piechota') + '/' + ru.side;
+}
+const nearestObj = (ru: any, c: number, r: number): [number, any] => {
+  const foes = (ru.side === 'atk' ? scene.def : scene.atk).filter(alive);
+  let best: [number, any] = [Infinity, null];
+  for (const f of foes) {
+    const m = Math.abs(f.q - c) + Math.abs(f.r - r);
+    if (m < best[0]) best = [m, f];
+  }
+  return best;
+};
 type Bucket = { pre: number; fwd: number; lat: number; bwd: number };
 const st = {
   steps: 0, pre: 0, fwd: 0, lat: 0, bwd: 0,
   byRole: {} as Record<string, Bucket>,
   latSamples: [] as any[],
+  units: [] as any[],
 };
+st.units = unitList;
 (window as any).__sw = st;
 const origMove = scene._doMove.bind(scene);
 scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
@@ -80,6 +106,32 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
         }) : undefined });
     }
   }
+  // Per-unit trajectory metrics (R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1, r3):
+  // target FIXED at the first move of the unit (nearest living enemy then); a dead target is replaced
+  // (counted as retarget, not as a move). Steps are classified vs that fixed target by manhattan distance.
+  // osc = destination equals one of the 4 previous origins (A->B->A within <=4 steps).
+  // nearestChanges = times the nearest living enemy identity differed from the previous move's nearest.
+  const U = unitRec(ru);
+  const [, nearObj] = nearestObj(ru, ru.q, ru.r);
+  if (U.steps === 0) { U.firstDist = before; U.role = roleOf(ru); }
+  if (U.lastNearest && nearObj !== U.lastNearest) U.nearestChanges++;
+  U.lastNearest = nearObj;
+  if (!U.target || !alive(U.target.ru)) {
+    if (U.target) U.retargets++;
+    U.target = nearObj ? { ru: nearObj } : null;
+  }
+  if (before <= 1 && U.contactSteps === null) { U.contactSteps = U.steps; U.contactRound = scene.roundNo; }
+  if (U.target) {
+    const tg = U.target.ru;
+    const dB = Math.abs(tg.q - ru.q) + Math.abs(tg.r - ru.r);
+    const dA = Math.abs(tg.q - col) + Math.abs(tg.r - row);
+    if (dA < dB) U.toward++; else if (dA > dB) U.away++; else U.flat++;
+  }
+  const dest = col + ',' + row;
+  if (U.hist.slice(-4).includes(dest)) U.osc++;
+  U.hist.push(ru.q + ',' + ru.r);
+  if (U.hist.length > 4) U.hist.shift();
+  U.steps++;
   return origMove(ru, col, row, done);
 };
 

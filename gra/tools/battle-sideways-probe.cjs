@@ -34,13 +34,17 @@ const SEED = Number(process.env.SW_SEED || 1);
       catch { timedOut = true; }
       const res = await page.evaluate(() => {
         const s = window.__sw;
-        return { steps: s.steps, pre: s.pre, fwd: s.fwd, lat: s.lat, bwd: s.bwd, byRole: s.byRole, latSamples: s.latSamples };
+        const units = s.units.filter(u => u.steps > 0).map(u => ({ idx: u.idx, role: u.role, steps: u.steps,
+          toward: u.toward, flat: u.flat, away: u.away, osc: u.osc, retargets: u.retargets,
+          nearestChanges: u.nearestChanges, contactSteps: u.contactSteps, contactRound: u.contactRound, firstDist: u.firstDist }));
+        return { steps: s.steps, pre: s.pre, fwd: s.fwd, lat: s.lat, bwd: s.bwd, byRole: s.byRole, latSamples: s.latSamples, units };
       });
       await page.close();
       const rec = { rep: i + 1, scenario, seed: SEED, ms: Date.now() - t0, timedOut, errors: errors.slice(0, 3), ...res,
         latShare: res.pre ? res.lat / res.pre : null };
       out.push(rec);
-      console.log(JSON.stringify(rec));
+      const { latSamples, byRole, units: _u, ...lite } = rec;
+      console.log(JSON.stringify({ ...lite, units: _u.length }));
     }
   } finally { await browser.close(); await server.close(); }
   const dir = process.env.SW_OUT || '/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/sw';
