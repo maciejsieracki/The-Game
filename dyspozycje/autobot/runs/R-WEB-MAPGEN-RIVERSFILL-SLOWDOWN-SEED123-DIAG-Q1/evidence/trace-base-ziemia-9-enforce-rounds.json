@@ -1,0 +1,554 @@
+[
+ {
+  "e": 1,
+  "round": 0,
+  "n": 0,
+  "anySuccess": true,
+  "size": 36,
+  "sizes": [
+   36,
+   27
+  ],
+  "over": 2
+ },
+ {
+  "e": 1,
+  "round": 1,
+  "n": 0,
+  "anySuccess": true,
+  "size": 36,
+  "sizes": [
+   36,
+   26
+  ],
+  "over": 2
+ },
+ {
+  "e": 1,
+  "round": 2,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 2,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 3,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 4,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 5,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 6,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 7,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 8,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 9,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 10,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 11,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 12,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 13,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 14,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 15,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 16,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 17,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 18,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 19,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 20,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 21,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 22,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 23,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 24,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 35,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 36,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 37,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 38,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 39,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 40,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 41,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 42,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 43,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 44,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 45,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 46,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 47,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 48,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 49,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 50,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 51,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 52,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 53,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 54,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 55,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 56,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 57,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ },
+ {
+  "e": 58,
+  "round": 0,
+  "n": 0,
+  "anySuccess": false,
+  "size": 36,
+  "sizes": [
+   36
+  ],
+  "over": 1
+ }
+]

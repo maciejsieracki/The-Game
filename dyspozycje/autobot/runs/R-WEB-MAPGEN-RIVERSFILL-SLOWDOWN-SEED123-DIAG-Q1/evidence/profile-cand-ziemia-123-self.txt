@@ -1,0 +1,53 @@
+total sec 319.1
+--- top functions (self) ---
+   116.41  36.5% collectRiverHexKeys @bundle-cand.cjs:6617
+    41.86  13.1% buildOceanReachableRiverHexKeys @bundle-cand.cjs:6636
+    22.14   6.9% parseHexKey @bundle-cand.cjs:3179
+    19.04   6.0% nearestRiverHexDistance @bundle-cand.cjs:7014
+    18.10   5.7% aStarRiverToTarget @bundle-cand.cjs:6474
+    14.89   4.7% buildMediumRouteTargetKeys @bundle-cand.cjs:6291
+    14.16   4.4% (garbage collector) @:0
+    12.21   3.8% aStarRiverToSea @bundle-cand.cjs:5230
+     6.80   2.1% collectRiverPathHexKeys @bundle-cand.cjs:6928
+     4.06   1.3% traceMediumRiver @bundle-cand.cjs:6307
+     3.88   1.2% traceRiver @bundle-cand.cjs:5458
+     3.35   1.0% isRiverDrainageGoal @bundle-cand.cjs:4700
+     2.76   0.9% collectPathHexKeysForKinds @bundle-cand.cjs:6624
+     2.74   0.9% oceanConnectedWaterKeys @bundle-cand.cjs:3832
+     2.35   0.7% hexKey @bundle-cand.cjs:1471
+     2.06   0.6% tryPlaceGridSource @bundle-cand.cjs:7534
+     1.96   0.6% seed @bundle-cand.cjs:6641
+     1.72   0.5% pathEndsAtSea @bundle-cand.cjs:4817
+     1.71   0.5% canRiverFlowThrough @bundle-cand.cjs:4833
+     1.65   0.5% collectInlandDrainGrowCandidates @bundle-cand.cjs:5035
+     1.50   0.5% riverGrowStepPassesSep @bundle-cand.cjs:4997
+     1.35   0.4% buildGridRouteCandidates @bundle-cand.cjs:7048
+     1.22   0.4% greedyRiverDrainToSea @bundle-cand.cjs:5140
+     1.12   0.4% sameRiverDir @bundle-cand.cjs:4842
+     1.07   0.3% (anon) @bundle-cand.cjs:7549
+--- top lines (self) ---
+   116.41  36.5% bundle-cand.cjs:6617
+    41.86  13.1% bundle-cand.cjs:6636
+    22.14   6.9% bundle-cand.cjs:3179
+    19.04   6.0% bundle-cand.cjs:7014
+    18.10   5.7% bundle-cand.cjs:6474
+    14.89   4.7% bundle-cand.cjs:6291
+    14.18   4.4% :0
+    12.21   3.8% bundle-cand.cjs:5230
+     6.80   2.1% bundle-cand.cjs:6928
+     4.06   1.3% bundle-cand.cjs:6307
+     3.88   1.2% bundle-cand.cjs:5458
+     3.35   1.0% bundle-cand.cjs:4700
+     2.76   0.9% bundle-cand.cjs:6624
+     2.74   0.9% bundle-cand.cjs:3832
+     2.35   0.7% bundle-cand.cjs:1471
+     2.06   0.6% bundle-cand.cjs:7534
+     1.96   0.6% bundle-cand.cjs:6641
+     1.72   0.5% bundle-cand.cjs:4817
+     1.71   0.5% bundle-cand.cjs:4833
+     1.65   0.5% bundle-cand.cjs:5035
+     1.50   0.5% bundle-cand.cjs:4997
+     1.35   0.4% bundle-cand.cjs:7048
+     1.22   0.4% bundle-cand.cjs:5140
+     1.12   0.4% bundle-cand.cjs:4842
+     1.07   0.3% bundle-cand.cjs:7549

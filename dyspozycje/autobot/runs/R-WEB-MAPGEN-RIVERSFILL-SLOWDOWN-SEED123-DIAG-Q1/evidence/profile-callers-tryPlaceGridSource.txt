@@ -1,0 +1,8 @@
+total in target sec 244.8
+  165.30 tryForceRiverThroughDryPatch:8109 <- fillDryLowlandPatches:8159 <- enforceMaxDryLowlandPatches:8214 <- ensureRiverGridAndProximity:8299
+   32.54 tryForceRiverThroughDryPatch:8109 <- enforceMaxDryLowlandPatches:8214 <- ensureRiverGridAndProximity:8299 <- topUpRiverGridCoverageBody:8963
+   25.09 tryForceRiverThroughDryPatch:8109 <- fillDryLowlandPatches:8159 <- enforceMaxDryLowlandPatches:8214 <- topUpRiverGridCoverageBody:8963
+   13.86 trySubdivideDryPatch:7823 <- enforceMaxDryLowlandPatches:8214 <- ensureRiverGridAndProximity:8299 <- topUpRiverGridCoverageBody:8963
+    6.59 tryForceRiverThroughDryPatch:8109 <- enforceMaxDryLowlandPatches:8214 <- topUpRiverGridCoverageBody:8963 <- topUpRiverGridCoverage:8942
+    1.34 trySubdivideDryPatch:7823 <- enforceMaxDryLowlandPatches:8214 <- topUpRiverGridCoverageBody:8963 <- topUpRiverGridCoverage:8942
+    0.08 tryForceRiverThroughDryPatch:8109 <- ensureRiverGridAndProximity:8299 <- topUpRiverGridCoverageBody:8963 <- topUpRiverGridCoverage:8942
