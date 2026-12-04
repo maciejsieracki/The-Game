@@ -11940,7 +11940,6 @@ const RIVER_TREE_MAIN_SEP = 1;
 /** Długość gałęzi (heksy poza heksem rodzica): [cel, minimum]. */
 const RIVER_TREE_MEDIUM_NET: readonly [number, number] = [12, 6];
 const RIVER_TREE_SMALL_NET: readonly [number, number] = [3, 2];
-/** Minimalna masa lądu (heksy), na której zakładamy drzewo. */
 /** Próg pełnego drzewa (riverTreeMinMass(), riverGenSwitch.ts); 57–59 nie kwalifikuje się do wyjątku cieku. */
 /** Q40=C: samodzielny ciek jest dozwolony wyłącznie na finalnych masach 8–56 hexów. */
 export const RIVER_TREE_SHORT_STREAM_MAX_MASS = 56;

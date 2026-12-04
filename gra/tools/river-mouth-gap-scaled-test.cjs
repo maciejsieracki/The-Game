@@ -6,8 +6,7 @@
  * Asercje:
  *  A. funkcja: f(8)>=2, nierosnąca w dół (f rosnąca wraz z rozmiarem), f(57+)=7, na mapie „mala” <=5;
  *  B. na każdym lądzie 8..56 hexów najgorszy odstęp ujść <= f(rozmiar lądu) (mapy z pomiaru).
- * Lądy 57+ są raportowane (liczba powyżej 7), NIE są asertowane: ich luka 7 to przedistniejący dług
- * (tools/river-mouth-gap-enforce-test.cjs, grupa B), poza zakresem tej zmiany.
+ *  C. na każdym lądzie 57+ hexów odstęp ujść <= 7 (stała sprzed zmiany; mierzone na tych samych mapach).
  */
 
 const fs = require('fs');
@@ -103,7 +102,7 @@ for (const { typ, seed } of cases) {
   ok(true, `${typ} seed ${seed}: ${masses.length} lądów (>=8), najgorszy odstęp małego lądu ${worstSmall}`);
 }
 ok(smallOver === 0, `B1 każdy ląd 8..56 hexów: odstęp ujść <= f(rozmiar) (łamań: ${smallOver} z ${smallLandsChecked})`);
-console.log(`INFO: lądy 57+ z odstępem > 7: ${bigOver} (przedistniejący dług, nie asertowany tutaj)`);
+ok(bigOver === 0, `C1 każdy ląd 57+ hexów: odstęp ujść <= 7 (łamań: ${bigOver})`);
 
 console.log(`\nWYNIK: ${pass} pass / ${fail} fail`);
 process.exit(fail === 0 ? 0 : 1);
