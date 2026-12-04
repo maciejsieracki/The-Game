@@ -41,6 +41,12 @@ self.onmessage = (ev: MessageEvent<GenWorkerRequest>) => {
         phaseLog.push(row);
       };
     }
+    if (msg.diagPhases) {
+      const fnv2 = (str: string): number => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; };
+      (globalThis as { __riverTraceHook?: unknown }).__riverTraceHook = (label: string, randN: number, paths: unknown) => {
+        phaseLog.push({ k: label, randN, rp: fnv2(JSON.stringify(paths)), nPaths: (paths as unknown[]).length });
+      };
+    }
     setRiverGenEnabledOverride(msg.riverGenEnabled ?? null);
     setRiverGenPhaseOverride(msg.riverGenPhase ?? null);
     const map = generujSwiat(msg.seed, msg.rozmiar, msg.typ, msg.genOpts, (faza, pct, phaseNum, phaseTotal) => {
