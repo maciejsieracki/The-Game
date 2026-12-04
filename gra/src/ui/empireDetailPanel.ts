@@ -275,8 +275,19 @@ function renderDefaultPoziomRacjiSection(): string {
   }
   if (empireGlobalDefaultsUi.getOwnerAutoRationsStockpile && empireGlobalDefaultsUi.onOwnerAutoRationsStockpileChange) {
     const checked = empireGlobalDefaultsUi.getOwnerAutoRationsStockpile(ownerId) ? ' checked' : '';
-    h += ` <label title="Auto-Żywienie może pokryć niedobór tej tury z zapasów Spichlerza.">`
-      + `<input type="checkbox" data-autofeed-stockpile${checked} /> Korzystaj z zapasów</label>`;
+    // P-SPICHLERZ-STOCKPILE-TOGGLE-BRANDBOOK-STYLE-Q1 (właściciel, 2026-12-04): zwykły checkbox
+    // zamieniony na kafelek-przełącznik w stylu brandbooka. Natywny <input type="checkbox">
+    // ZOSTAJE (klawiatura Space, rola checkbox, `change`, `data-autofeed-stockpile` bez zmian) —
+    // tylko ukryty wizualnie; wygląd rysuje `.civ-emp-stock-pill`. Nazwa dostępności to sama
+    // etykieta „Korzystaj z zapasów”; opis idzie przez aria-describedby.
+    // EN: native checkbox kept (keyboard, role, change handler); visually hidden, drawn as a pill.
+    h += `<label class="civ-emp-stock" title="Auto-Żywienie może pokryć niedobór tej tury z zapasów Spichlerza.">`
+      + `<input type="checkbox" class="civ-emp-stock-input" data-autofeed-stockpile${checked} `
+      + `aria-describedby="emp-stock-desc" />`
+      + `<span class="civ-emp-stock-ic" aria-hidden="true">${brandIconSvg('res-food', 16)}</span>`
+      + `<span class="civ-emp-stock-txt"><span class="civ-emp-stock-name">Korzystaj z zapasów</span>`
+      + `<span class="civ-emp-stock-desc" id="emp-stock-desc">Pokrywa niedobór tej tury z zapasów Spichlerza.</span></span>`
+      + `<span class="civ-emp-stock-pill" aria-hidden="true"></span></label>`;
   }
   h += `</div>`;
   queueMicrotask(() => wireDefaultPoziomRacjiInputs(ownerId, onChange, onSetAutoWyzywienieForAll));
@@ -455,6 +466,31 @@ ${RESOURCE_CHIP_CSS}
   border:1px solid #2b3543;background:#171e2a;color:#78c95a;font-size:12.5px;font-weight:700;
   line-height:1.2;min-height:34px;cursor:pointer;text-align:center;}
 .civ-emp-autofeed-btn:hover{border-color:#4e9a3f;background:rgba(78,154,63,0.14);}
+/* P-SPICHLERZ-STOCKPILE-TOGGLE-BRANDBOOK-STYLE-Q1: przełącznik „Korzystaj z zapasów” w stylu
+   brandbooka — kafelek jak .civ-emp-autofeed-btn (ta sama ramka, tło, hover), złoty akcent z tokenów
+   brandu, pigułka WŁ/WYŁ. Input natywny ukryty wizualnie, fokus pokazany :has(:focus-visible). */
+.civ-emp-stock{position:relative;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:8px;
+  padding:8px 10px;border-radius:6px;border:1px solid #2b3543;background:#171e2a;cursor:pointer;
+  user-select:none;transition:border-color .15s,background .15s;}
+.civ-emp-stock:hover{border-color:#4e9a3f;background:rgba(78,154,63,0.14);}
+.civ-emp-stock:has(.civ-emp-stock-input:focus-visible){outline:2px solid var(--civ-gold-primary,#e8d88a);outline-offset:2px;}
+.civ-emp-stock-input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1;}
+.civ-emp-stock-ic{flex:none;display:flex;color:var(--civ-gold-primary,#e8d88a);opacity:.55;}
+.civ-emp-stock:has(.civ-emp-stock-input:checked) .civ-emp-stock-ic{opacity:1;}
+.civ-emp-stock-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.civ-emp-stock-name{font-size:12.5px;font-weight:700;line-height:1.2;color:#9aa4b2;}
+.civ-emp-stock:has(.civ-emp-stock-input:checked) .civ-emp-stock-name{color:#e8d88a;}
+.civ-emp-stock-desc{font-size:10.5px;line-height:1.35;color:#8a94a4;}
+.civ-emp-stock-pill{flex:none;position:relative;width:34px;height:18px;border-radius:999px;
+  border:1px solid rgba(232,216,138,0.3);background:#0f141d;transition:background .15s,border-color .15s;}
+.civ-emp-stock-pill::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:#6f7889;transition:transform .15s,background .15s;}
+.civ-emp-stock:has(.civ-emp-stock-input:checked) .civ-emp-stock-pill{
+  background:linear-gradient(90deg,#4e9a3f,#78c95a);border-color:var(--civ-gold-primary,#e8d88a);
+  box-shadow:0 0 0 1px rgba(232,216,138,0.45);}
+.civ-emp-stock:has(.civ-emp-stock-input:checked) .civ-emp-stock-pill::after{transform:translateX(16px);background:#f4ecc4;}
+.civ-emp-stock:has(.civ-emp-stock-input:not(:checked)){border-style:dashed;border-color:#262e3b;}
+.civ-emp-stock:has(.civ-emp-stock-input:not(:checked)):hover{border-color:#4e9a3f;background:rgba(78,154,63,0.14);}
 .civ-emp-resp{margin:12px 0 4px;padding:11px 14px;border-radius:8px;background:#1c2431;
   border:1px solid #2b3543;font-size:12.5px;color:#cfd5de;}
 .civ-emp-resp b{color:#e8ebf0;}
