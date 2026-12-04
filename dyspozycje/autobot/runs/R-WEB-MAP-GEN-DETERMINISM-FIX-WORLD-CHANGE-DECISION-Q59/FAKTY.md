@@ -19,3 +19,7 @@ B. Nie wdrażać determinizmu, wdrożyć tylko poprawkę czasu generowania rzek 
 C. Wdrożyć determinizm dopiero razem z kolejną zmianą rzek (Q55/Q56 — i tak zmieniają mapy), żeby gracz zobaczył zmianę świata raz.
 Konsekwencje implementacyjne: A — gotowe (2 pliki generatora + testy), integracja z poprawką czasu; B — wymaga wydzielenia samej poprawki czasu (patch istnieje); C — czekanie na RIVQ55C/RIVQ56A, integracja sekwencyjna w tym samym pliku generatora, jedna FALA.
 Rekomendacja orkiestratora: C (jedna zmiana świata zamiast dwóch) — uwaga: wymaga, by Q61 i RIVQ55C/RIVQ56A zakończyły się; jeśli właściciel chce szybciej — A.
+
+## AKTUALIZACJA 2026-12-04 17:4x UTC (NONDET r4, tabela 12/12 — zmierzone)
+- Poprawka determinizmu gwarantuje stałość świata W OBRĘBIE jednego trybu generowania (3/3 powtórzeń równe w każdym trybie), ale NIE zmierza do identyczności między generowaniem w wątku roboczym (Worker) a w wątku głównym: stan świata po założeniu stolicy — ziarno 123: Worker 199a912c, wątek główny 7f854b50; ziarno 42: Worker 825dd2fb, wątek główny d4a98b5a. Mechanizm NIE ZMIERZONO (odrzucone: Math.random/Date.now w generacji, flagi gęstości rzek w zapytaniu); który tryb gra faktycznie używa dla gracza i czy różnica dotyczy heksów/rzek/stolic — temat WORKERDIFF (#312), nie rozstrzygnięty.
+- Skutek dla pytania: obietnica „ten sam numer ziarna = zawsze ten sam świat” jest zmierzona tylko w obrębie jednego trybu generowania; przed pokazaniem pytania właścicielowi dopisać wynik WORKERDIFF albo jawnie to zastrzec w treści pytania.
