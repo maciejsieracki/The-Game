@@ -1,0 +1,50 @@
+{
+  "label": "KONTROLA: zapis bazy z mapSnapshot wczytany na kandydacie",
+  "baseSave": "/tmp/claude-0-oldsaves/base-save.json",
+  "resave": "/tmp/claude-0-oldsaves/ctrl-withsnap.json.resave.json",
+  "seedBase": 4242,
+  "seedResave": 4242,
+  "mapSizeBase": [
+    168,
+    120
+  ],
+  "mapSizeResave": [
+    168,
+    120
+  ],
+  "hexesBase": 20160,
+  "hexesResave": 20160,
+  "hexesOnlyInBase": 0,
+  "hexesOnlyInResave": 0,
+  "hexesDifferent": 0,
+  "hexesDifferentPct": 0,
+  "diffByField": {
+    "teren": 0,
+    "nakladka": 0,
+    "ulepszenie": 0,
+    "wlasciciel": 0,
+    "wioskaIstnieje": 0,
+    "wioskaLudnosc": 0,
+    "rzekaObecna": 0
+  },
+  "riverEdgeDiffHexes": 0,
+  "riverHexesBase": 2911,
+  "riverHexesResave": 2911,
+  "riverHexesBoth": 2911,
+  "riverHexesOnlyBase": 0,
+  "riverHexesOnlyResave": 0,
+  "riverPathCountBase": 236,
+  "riverPathCountResave": 236,
+  "cities": 42,
+  "citiesOnWaterInBaseMap": 0,
+  "citiesOnWaterAfterLoad": 0,
+  "citiesTerrainChanged": 0,
+  "citiesOnRiverHexChanged": 0,
+  "units": 56,
+  "unitsOnWaterInBaseMap": 0,
+  "unitsOnWaterAfterLoad": 0,
+  "unitsTerrainClassChanged": 0,
+  "citiesOnWaterAfterLoadList": [],
+  "citiesTerrainChangedList": [],
+  "changedHexesSample": []
+}
