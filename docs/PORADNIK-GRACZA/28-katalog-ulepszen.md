@@ -79,12 +79,12 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 
 ### Obóz łowiecki
 
-**Obóz łowiecki** kosztuje **5** pracy w Kamieniu (**10** w Brązie, **20** w Żelazie) i wymaga technologii **Łowiectwo** oraz ukończonego Tartaku na tym samym własnym heksie z nakładką Las. Działa na lesie niezależnie od terenu bazowego. Daje:
+**Obóz łowiecki** kosztuje **5** pracy w Kamieniu (**10** w Brązie, **20** w Żelazie) i wymaga technologii **Łowiectwo**. Buduje się na własnym heksie z nakładką Las, niezależnie od terenu bazowego (także na lesie na wzgórzu); tartak na tym heksie nie jest potrzebny. Daje:
 - **Kamień:** +1 żywność, +1 praca, +3 podatek.
 - **Brąz:** +2 żywności, +2 pracy, +5 podatku.
 - **Żelazo:** +3 żywności, +3 pracy, +7 podatku.
 Dozwolony teren: nakładka Las na dowolnym terenie bazowym.
-**Warunek:** technologia Łowiectwo i ukończony Tartak na tym samym własnym heksie z nakładką Las.
+**Warunek:** technologia Łowiectwo i własny heks z nakładką Las w granicach państwa (tartak nie jest wymagany).
 
 
 ### Przykład liczbowy

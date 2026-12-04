@@ -25,6 +25,9 @@ const J_ZDANIE = 'J: zdanie/tytuł trudne do przeczytania jako naturalne polskie
 /** @type {Array<{k:string,p:string,z:string,na:string,c:string,r:string}>} */
 const TECH = [
   // ---------- DODATEK 2: przykład właściciela (Wymiana) ----------
+  // R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1 (decyzja właściciela 2026-12-04): obóz łowiecki
+  // buduje się na każdym lesie w granicach państwa BEZ tartaku — czynność karty nie może wymagać tartaku.
+  { k: 'Łowiectwo', p: 'cmz.0.czynnosc', z: 'Postaw Obóz łowiecki w lesie z Tartakiem', na: 'Postaw Obóz łowiecki w lesie (w granicach państwa)', c: 'J', r: 'zniesiony wymóg tartaku na heksie (decyzja właściciela 2026-12-04) — tekst karty zgodny z regułą silnika.' },
   { k: 'Wymiana', p: 'top5.0.tytul', z: 'bez Wymiany żadnych tras handlowych', na: 'bez Wymiany nie ma tras handlowych', c: 'J', r: 'brak orzeczenia („bez X żadnych Y”); wskazanie właściciela.' },
   { k: 'Wymiana', p: 'top5.0.zdanie', z: 'Wymiana jest bramką całego handlu szlakowego — dopiero po niej wyznaczysz trasy handlowe.', na: 'Wymiana jest warunkiem handlu — dopiero po niej wyznaczysz trasy handlowe.', c: 'J', r: '„bramka handlu szlakowego” to kalka/żargon; wskazanie właściciela.' },
   { k: 'Wymiana', p: 'cmz.0.korzysc', z: 'bez Wymiany handel szlakowy jest zablokowany', na: 'bez Wymiany nie ma tras handlowych', c: 'J', r: 'spójnie z tytułem: „handel szlakowy jest zablokowany” → wprost.' },

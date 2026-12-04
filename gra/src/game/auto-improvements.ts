@@ -78,13 +78,10 @@ export interface AutoImprovementPick {
 /**
  * Kolejność priorytetów AI / profil Zrównoważone (determinizm A=B).
  *
- * R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1: `tartak` PRZED `oboz_lowiecki` — obóz
- * wymaga teraz w `qualifies()` (map/improvement-build.ts) WCZEŚNIEJ zbudowanego tartaku na
- * TYM SAMYM heksie lasu. Było odwrotnie (`oboz_lowiecki` przed `tartak`): AI próbowałoby
- * najpierw obozu, ten byłby zablokowany przez nowy gate, a pętla FAZA 1 idzie po priorytecie
- * RAZ na heks w tej samej iteracji — więc bez tej zmiany kolejności obóz nigdy nie doczekałby
- * się budowy w rozsądnym czasie na danym polu (dopiero po tym, jak inny mechanizm postawi
- * tartak). Kolejność wewnątrz reszty listy bez zmian.
+ * `tartak` PRZED `oboz_lowiecki` — kolejność z R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1
+ * (2026-09-03). Gate tartaku zniesiony 2026-12-04 (R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1):
+ * obóz nie wymaga już tartaku na heksie, więc kolejność nie jest już wymagana; ZOSTAJE bez zmian
+ * (zmiana kolejności zmieniałaby wybór ulepszeń AI poza zakresem tematu). Reszta listy bez zmian.
  */
 export const AI_IMPROVEMENT_PRIORITY: readonly ImprovementKey[] = [
   'farma', 'bydlo', 'owce', 'lama', 'tarasy', 'tartak', 'oboz_lowiecki', 'lodzie_rybackie',
@@ -97,11 +94,13 @@ export const AI_IMPROVEMENT_PRIORITY: readonly ImprovementKey[] = [
 
 /**
  * R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1 (runda 2 — naprawa regresu znalezionego przez
- * Final Control w rundzie 1): `tartak` PRZED `oboz_lowiecki`, ten sam wzorzec reorderu co w
+ * Final Control w rundzie 1; wymóg tartaku od 2026-12-04 zniesiony, kolejność zostaje): `tartak` PRZED `oboz_lowiecki`, ten sam wzorzec reorderu co w
  * `AI_IMPROVEMENT_PRIORITY` wyżej. Bez tego pod profilem „Żywność" automat próbował od razu
  * `oboz_lowiecki`, zawsze przegrywał gate wymagający wcześniejszego tartaku na TYM SAMYM
  * heksie (bo tartak nigdy nie jest w tej liście w ogóle), i CICHO przestawał budować obozy
  * pod tym profilem na zawsze (0/18 zamiast 18/18 w symulacji Final Control).
+ * Stan obecny: gate tartaku w `qualifies()` został zniesiony 2026-12-04 (R-WEB-OBOZ-LOWIECKI-
+ * ANY-FOREST-WITHIN-BORDERS-Q1); kolejność tej listy została zachowana bez zmian.
  */
 export const ULEPSZENIA_FOCUS_ZYWNOSC: readonly ImprovementKey[] = [
   'farma', 'bydlo', 'owce', 'lama', 'tarasy', 'lodzie_rybackie', 'irygacja',
@@ -117,8 +116,8 @@ const FOREST_BUILDING_KEYS: ReadonlySet<ImprovementKey> = new Set<ImprovementKey
 /**
  * R3, ABC-B=B (K2/K3, jedna wspólna logika): lista „samej żywności” przy braku niedoboru = żywność K1 +
  * `oboz_lowiecki`. Tartak NIE jest żywnością i powstaje wyłącznie przy niedoborze drewna (krok „brakujący
- * surowiec”); obóz łowiecki `qualifies()` dopuszcza tylko na heksie z JUŻ istniejącym tartakiem
- * (improvement-build.ts:641), więc nie powoduje budowy nowego tartaku.
+ * surowiec”); obóz łowiecki `qualifies()` dopuszcza każdy las (bez wymogu tartaku od 2026-12-04),
+ * a sam obóz nie powoduje budowy tartaku.
  */
 const ULEPSZENIA_FOOD_ONLY_ZROWNOWAZONE: readonly ImprovementKey[] = [
   ...ULEPSZENIA_FOCUS_ZYWNOSC, 'oboz_lowiecki',
@@ -135,8 +134,8 @@ const ULEPSZENIA_FOOD_ONLY_ZROWNOWAZONE: readonly ImprovementKey[] = [
  * Control PASS 2026-09-02): „droga/fort/posterunek/tartak/glinianka NIE są ulepszeniami
  * żywnościowymi i spłaszczają wzgórze jak dotąd". Runda 2 dopisała `tartak` do
  * `ULEPSZENIA_FOCUS_ZYWNOSC`, żeby naprawić INNY defekt (profil „Żywność" nigdy nie
- * budował `oboz_lowiecki` — gate w `qualifies()` wymaga wcześniej zbudowanego `tartak`
- * na TYM SAMYM heksie) — ale przez `new Set(...)` bez filtra ta zmiana PRZY OKAZJI
+ * budował `oboz_lowiecki` — wtedy gate `qualifies()` wymagał wcześniej zbudowanego `tartak`
+ * na TYM SAMYM heksie; gate zniesiony 2026-12-04) — ale przez `new Set(...)` bez filtra ta zmiana PRZY OKAZJI
  * przesunęła też `tartak` do zbioru „żywnościowych" dla kontraktu widoczności lasu,
  * łamiąc go (żywy dowód: `tools/oboz-lowiecki-las-znika-render-test.cjs`, sekcja G,
  * 26/27 zamiast 27/27 na cfbff71d). Rozdzielenie dwóch znaczeń tego Setu naprawia
@@ -589,7 +588,7 @@ interface FoodStageDef {
  *      (`lesneMinSpelnione`) i BEZ progu `WYRAB_MIN_FOREST_IN_RADIUS`; tartak/obóz NIE są częścią tego
  *      etapu (nie stawiamy ich na każdym lesie kosztem wycinki); heks z tartakiem/obozem NIE idzie pod
  *      topór (strażnik per heks zostaje);
- *   E6 pozostałe ulepszenia żywnościowe (obóz łowiecki — wymaga tartaku na heksie, w K2/K3 BEZ limitu
+ *   E6 pozostałe ulepszenia żywnościowe (obóz łowiecki — na dowolnym lesie w granicach, bez tartaku od 2026-12-04; w K2/K3 BEZ limitu
  *      liczby (dawne `ceil(pop/10)` nieaktualne) i nigdy na heksie rzeka+las (D-R5-2, wszystkie profile
  *      automatu); łodzie rybackie, warzelnia soli).
  * Etap niższy rusza dopiero, gdy wyższy nie ma NIC do zrobienia w zasięgu miasta (z uwzględnieniem
@@ -2116,7 +2115,7 @@ function pickAutoImprovementsSinglePass(opts: PickAutoImprovementsOpts): AutoImp
       if (key === 'bydlo' && !onRiverHex(hexKey) && !(workingPlaced.get(hexKey) ?? []).includes('farma')) return true;
       if (key === 'irygacja' && irrigationNeedsFarm && !(workingPlaced.get(hexKey) ?? []).includes('farma')) return true;
       // R3, ABC-B=B: w K2/K3 (`demandActive`) tartak tylko przy niedoborze drewna; obóz bez nowego tartaku
-      // (wymóg tartaku na heksie egzekwuje `qualifies`, improvement-build.ts:641).
+      // (obóz łowiecki nie wymaga tartaku na heksie od 2026-12-04; tartak nadal tylko przy niedoborze).
       if (key === 'tartak' && !tartakDozwolony) return true;
       // S3-1 (właściciel 2026-10-31, ZASTĘPUJE D-R5-1 i D-R5-2): tartak i obóz NIGDY na heksie z rzeką ORAZ NIGDY na
       // heksie Z DOSTĘPEM do rzeki (sąsiadującym z rzeką, `hasRiverAccess`) — we WSZYSTKICH profilach AUTOMATU

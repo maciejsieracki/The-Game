@@ -23,9 +23,9 @@
 
 ### Co robi
 Ulepszenie **Obóz łowiecki** na polu w **twoim terytorium**. Teren: nakładka Las, niezależnie od terenu bazowego.
-**Warunek:** na tym samym heksie musi już stać ukończony **Tartak** — bez niego opcja budowy
-obozu jest niedostępna (R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1, ten sam wzorzec co
-Droga brukowana wymagająca wcześniejszej Drogi).
+**Warunek:** wystarczy las na heksie należącym do Twojego terytorium oraz technologia **Łowiectwo**.
+Tartak na tym heksie nie jest wymagany (R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1, decyzja
+właściciela 2026-12-04; wcześniejszy wymóg tartaku z 2026-09-03 został zniesiony).
 ### Strategia
 - Buduj z trybu **Budowa** (lewy panel mapy) — koszt w **pracy** ze skarbca imperium.
 - Przypisz heks w **Okolica** miasta, które ma nadwyżkę pracy.

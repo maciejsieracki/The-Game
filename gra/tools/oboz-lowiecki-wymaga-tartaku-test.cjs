@@ -1,12 +1,11 @@
 'use strict';
 /**
- * oboz-lowiecki-wymaga-tartaku-test.cjs — bramka tematu
- * R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1.
- *
- * GOAL: `oboz_lowiecki` na polu lasu wymaga WCZEŚNIEJ zbudowanego, ukończonego `tartak`
- * na TYM SAMYM heksie — dokładnie wzorzec `droga_brukowana` wymagającej `droga`
- * (map/improvement-build.ts, ~929-936). Jednakowo dla ścieżki gracza, tooltipa heksu
- * i AI (auto-improvements/planCityImprovements).
+ * oboz-lowiecki-wymaga-tartaku-test.cjs — bramka tematu (historyczna nazwa pliku).
+ * R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1 (2026-09-03) — wymóg tartaku ZNIESIONY decyzją
+ * właściciela 2026-12-04 (R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1). Asercje gate'u
+ * tartaku zostały zamienione na oczekiwania NOWEJ reguły: obóz na lesie bez tartaku jest
+ * dozwolony (gracz, tooltip, commit, AI); kontrolne asercje tartaku, tech i nakładki Las zostają.
+ * Pełna bramka nowej reguły: tools/oboz-lowiecki-any-forest-test.cjs.
  *
  * REGUŁA PRZECIW SAMOOSZUKIWANIU (dispatch): dowodem NIE jest regex po źródle ani
  * założenie „qualifies() to teraz blokuje, więc AI musi respektować" — tylko realna
@@ -127,16 +126,16 @@ async function main() {
     const qual = M.buildImprovementQualifier(st);
     const api = M.createImprovementBuildApi(st, { activeKey: 'oboz_lowiecki' });
 
-    ok(qual('oboz_lowiecki', 0, 0) === false,
-      'K1 gracz: las BEZ tartaku -> obóz NIEDOSTĘPNY (qualifies)');
-    ok(api.canBuild('oboz_lowiecki', 0, 0) === false,
-      'K1 gracz (build API): las bez tartaku -> canBuild=false');
+    ok(qual('oboz_lowiecki', 0, 0) === true,
+      'K1 gracz: las BEZ tartaku -> obóz DOSTĘPNY (qualifies; wymóg tartaku zniesiony 2026-12-04)');
+    ok(api.canBuild('oboz_lowiecki', 0, 0) === true,
+      'K1 gracz (build API): las bez tartaku -> canBuild=true');
     ok(qual('oboz_lowiecki', 1, 0) === true,
       'K2 gracz: las Z tartakiem na TYM heksie -> obóz DOSTĘPNY (qualifies)');
     ok(api.canBuild('oboz_lowiecki', 1, 0) === true,
       'K2 gracz (build API): las z tartakiem -> canBuild=true');
-    ok(qual('oboz_lowiecki', 2, 0) === false,
-      'las na wzgórzu BEZ tartaku -> obóz NIEDOSTĘPNY (teren pod lasem bez znaczenia — sam gate tartaku decyduje)');
+    ok(qual('oboz_lowiecki', 2, 0) === true,
+      'las na wzgórzu BEZ tartaku -> obóz DOSTĘPNY (teren pod lasem bez znaczenia; gate tartaku zniesiony)');
     ok(qual('oboz_lowiecki', 3, 0) === true,
       'las na wzgórzu Z tartakiem -> obóz DOSTĘPNY');
 
@@ -178,8 +177,8 @@ async function main() {
 
     // commit — drugi, niezależny gate w computeImprovementBuildImpact (analogia do
     // hard-blocku Las wyżej w tej samej funkcji).
-    ok(M.computeImprovementBuildImpact('oboz_lowiecki', smap.hexes['0,0'], []) === null,
-      'K1 gracz (commit): impact=null na lesie bez tartaku w existing');
+    ok(M.computeImprovementBuildImpact('oboz_lowiecki', smap.hexes['0,0'], []) !== null,
+      'K1 gracz (commit): impact!=null na lesie bez tartaku w existing (gate zniesiony)');
     ok(M.computeImprovementBuildImpact('oboz_lowiecki', smap.hexes['1,0'], ['tartak']) !== null,
       'K2 gracz (commit): impact!=null na lesie z tartakiem w existing');
 
@@ -204,8 +203,8 @@ async function main() {
       });
       return typeof html === 'string' && html.includes('Obóz łowiecki');
     };
-    ok(tooltipAllows(0, []) === false,
-      'K1 tooltip: las bez tartaku -> Obóz łowiecki NIE jest na liście (identycznie jak droga_brukowana bez drogi)');
+    ok(tooltipAllows(0, []) === true,
+      'K1 tooltip: las bez tartaku -> Obóz łowiecki JEST na liście (gate tartaku zniesiony 2026-12-04)');
     ok(tooltipAllows(1, ['tartak']) === true,
       'K2 tooltip: las z tartakiem -> Obóz łowiecki JEST na liście');
     for (const teren of [
@@ -231,8 +230,8 @@ async function main() {
     const raw = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
     const row = raw.oboz_lowiecki || {};
     const blob = `${row.teren || ''} ${row.warunek || ''}`;
-    ok(/tartak/i.test(blob),
-      'K5 CivPedia: teren/warunek obozu łowieckiego wprost wspomina "tartak"',
+    ok(!/tartak/i.test(blob),
+      'K5 CivPedia: teren/warunek obozu łowieckiego NIE wymaga tartaku (zniesiony 2026-12-04)',
       blob.slice(0, 120));
   }
 
@@ -346,7 +345,7 @@ async function main() {
       }
       if (!picks.length && t > 3) break;
     }
-    return { seed, log, counts, placed };
+    return { seed, log, counts, placed, map };
   }
 
   const seeds = [42, 1337];
@@ -354,11 +353,13 @@ async function main() {
 
   console.log('\n--- Scenariusz A: mapa BEZ wcześniejszych tartaków (świeże miasta) ---');
   let scenarioAObozBezTartaku = [];
+  let scenarioANonForest = [];
   for (const seed of seeds) {
     const r = simulate(seed, TURNS, false);
     const obozDecisions = r.log.filter(e => e.key === 'oboz_lowiecki');
     const bezTartaku = obozDecisions.filter(e => !e.hadTartakBefore);
     scenarioAObozBezTartaku = scenarioAObozBezTartaku.concat(bezTartaku);
+    scenarioANonForest = scenarioANonForest.concat(obozDecisions.filter(e => r.map.hexes[`${e.q},${e.r}`]?.nakladka !== Nakladka.Las));
     console.log(`  seed ${seed}: decyzji łącznie=${r.log.length} tartak=${r.counts.tartak ?? 0} oboz_lowiecki=${r.counts.oboz_lowiecki ?? 0}`);
     for (const e of obozDecisions) {
       console.log(`    [decyzja] tura ${e.turn} hex (${e.q},${e.r}) key=oboz_lowiecki hadTartakBefore=${e.hadTartakBefore}`);
@@ -367,9 +368,11 @@ async function main() {
       console.log('    [FAIL-LOG] oboz_lowiecki zbudowany BEZ tartaku:', JSON.stringify(bezTartaku));
     }
   }
-  ok(scenarioAObozBezTartaku.length === 0,
-    'K3 AI (scenariusz A, żywy log): ZERO wystąpień oboz_lowiecki budowanego na hexie bez tartaku',
-    JSON.stringify(scenarioAObozBezTartaku));
+  // 2026-12-04: obóz na lesie BEZ tartaku jest dozwolony (wymóg zniesiony). Kontrola: AI nadal
+  // stawia obozy wyłącznie na lesie — sprawdzane w tools/oboz-lowiecki-any-forest-test.cjs.
+  ok(scenarioANonForest.length === 0,
+    'K3 AI (scenariusz A, żywy log): każdy obóz łowiecki stoi na lesie (nakładka Las), bez wymogu tartaku',
+    JSON.stringify(scenarioANonForest));
 
   console.log('\n--- Scenariusz B: mapa Z lasami mającymi już zbudowane tartaki ---');
   let scenarioBObozCount = 0;
