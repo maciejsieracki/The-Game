@@ -57,7 +57,6 @@ function generujSwiatInWorker(
       if (msg.type === 'progress') {
         onProgress?.(msg.faza, msg.pct, msg.phaseNum, msg.phaseTotal);
       } else if (msg.type === 'done') {
-        if (msg.phaseLog) (globalThis as { __phaseLogWorker?: unknown }).__phaseLogWorker = msg.phaseLog;
         cleanup();
         resolve(msg.map);
       } else if (msg.type === 'error') {
@@ -79,7 +78,6 @@ function generujSwiatInWorker(
       genOpts,
       riverGenEnabled: getRiverGenEnabled(),
       riverGenPhase: getRiverGenPhase(),
-      diagPhases: typeof location !== 'undefined' && /[?&]civTest=1/.test(location.search),
     };
     worker.postMessage(req);
   });

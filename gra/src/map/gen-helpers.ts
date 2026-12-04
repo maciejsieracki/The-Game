@@ -64,6 +64,24 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
+/**
+ * R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 (r3): sortowanie rosnaco po `primary` z LOSOWYM rozstrzyganiem remisow
+ * ze strumienia `rand` — BEZ losowania w komparatorze.
+ * Dawny wzorzec `arr.sort((a, b) => a.d - b.d || rand() * 2 - 1)` jest niespojnym komparatorem: wynik (i liczba wywolan
+ * rand()) zalezy od implementacji sortowania, a w Chromium 153 takze od tieru JIT (zmierzone: ten sam wejsciowy tablica
+ * + ten sam strumien rand daje 16 albo 17 wywolan komparatora i inna kolejnosc; w node 22 stabilnie 16). Efekt:
+ * to samo ziarno dawalo rozne rzeki/swiat (klasy A/B). Tu: jeden klucz losowy na element, pobierany z gory w kolejnosci
+ * tablicy (stala liczba wywolan rand = arr.length), komparator spojny i calkowity (indeks jako ostatni klucz).
+ * / EN: sorts ascending by `primary` with random tie-breaks drawn up-front (one rand() per element, array order) and a
+ * consistent total-order comparator — engine/JIT-tier independent, unlike a comparator that calls rand() itself.
+ */
+export function sortByKeyWithRandomTiebreak<T>(arr: T[], primary: (x: T) => number, rand: () => number): T[] {
+  const keyed = arr.map((x, i) => ({ x, p: primary(x), t: rand(), i }));
+  keyed.sort((a, b) => a.p - b.p || a.t - b.t || a.i - b.i);
+  for (let i = 0; i < keyed.length; i++) arr[i] = keyed[i]!.x;
+  return arr;
+}
+
 // ===========================================================================
 // 2. Value noise 2D — permutacja + interpolacja cosinusowa + fBm
 // ===========================================================================
@@ -10062,7 +10080,7 @@ function tryPlaceMainRiverFromCoast(
       if (d >= 1 && d <= 2) mouths.push({ q, r, d });
     }
   }
-  mouths.sort((a, b) => a.d - b.d || ctx.rand() * 2 - 1);
+  sortByKeyWithRandomTiebreak(mouths, (m) => m.d, ctx.rand);
 
   const seen = new Set<string>();
   const mouthLimit = ctx.pangeaSingleMass
@@ -11460,7 +11478,7 @@ function bootstrapMainRiversFromCoast(
     land.push([q, r]);
   }
   const mouths = collectCoastMouthCandidates(land, gridCtx.hexes, seaDist, 2);
-  mouths.sort((a, b) => a.d - b.d || gridCtx.rand() * 2 - 1);
+  sortByKeyWithRandomTiebreak(mouths, (m) => m.d, gridCtx.rand);
 
   const minSep = pangeaBootstrapMouthMinSep(gridCtx.width, gridCtx.height);
   const unlimited = !Number.isFinite(maxRivers);
@@ -11532,12 +11550,6 @@ function bootstrapMainRiversFromCoast(
 }
 
 /** Etap 1: główne rzeki — sparse siatka, ocean → inland (Maciej 2026-08-01). */
-/** R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 r3 (diag): hash sciezek rzek + licznik rand() w punkcie kontrolnym. */
-function riverDiag(label: string, paths: RiverCoord[][]): void {
-  const g = globalThis as { __riverTraceHook?: (l: string, n: number, p: RiverCoord[][]) => void; __riverRandN?: number };
-  g.__riverTraceHook?.(label, g.__riverRandN ?? 0, paths);
-}
-
 function generatePhase1MainRivers(
   hexes: Record<string, Hex>,
   massSet: Set<string>,
@@ -11622,9 +11634,7 @@ function generatePhase1MainRivers(
       placed++;
     }
     if (cellIdx % 4 === 0) onAttempt?.();
-    riverDiag('p1:cell' + cellIdx + '/' + cellList.length, riverPaths);
   }
-  riverDiag('p1:afterCells', riverPaths);
 
   // Standard: pełna siatka tylko gdy nie largeMapPerf — też tylko coast→inland.
   if (!riverPerf.largeMapPerf) {
@@ -11878,9 +11888,6 @@ export function generateRivers(
   } = {},
 ): GenerateRiversResult {
   const _genT0 = RIVER_PROFILE_ON ? rpNow() : 0;
-  // R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 r3 (diag): hashe stanu rzek po etapach.
-  { const _rawRand = rand; let _rn = 0; rand = () => { _rn++; (globalThis as { __riverRandN?: number }).__riverRandN = _rn; return _rawRand(); }; }
-  const rph = (k: string): void => { (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.(k, hexes); };
   const mainOnly = isRiverGenMainOnly();
   const riversTier = opts.riversTier ?? 'medium';
   const riverParams = opts.riverParams ?? resolveRiverMapParams(riversTier, width, height);
@@ -12012,7 +12019,6 @@ export function generateRivers(
       },
     );
     if (!riverAggressivePerf(riverPerf)) report(((mi + 1) / nMasses) * 28);
-    rph('river:s1:mass' + mi + ':n' + (mass?.length ?? 0) + ':paths' + riverPaths.length);
   }
   if (riverAggressivePerf(riverPerf)) report(28);
   if (RIVER_PROFILE_ON) rpEnsure().genStage1Ms += rpNow() - _s1T0;
@@ -12032,7 +12038,6 @@ export function generateRivers(
     setMassRiverTargets(hexes, massSet, mediumCtx);
     generateMediumTributariesFromMainRivers(mediumCtx, massSet, maxLen);
     stage2Steps++;
-    rph('river:s2:mass' + mi + ':paths' + riverPaths.length);
     if (RIVER_PROFILE_ON) rpEnsure().genStage2Rounds++;
     report(28 + (stage2Steps / stage2Total) * 42);
   }

@@ -213,7 +213,7 @@ export function generateMap(
   const terrainScratch = new Map<string, TerrainScratch>();
 
   reportMapGenPhase(onProgress, 1, MAP_GEN_PHASE_LABELS.prep, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('terrain', hexes); genTimer.begin('terrain');
+  genTimer.begin('terrain');
 
   // ── Przebieg 1: teren bazowy (szum → klasyfikacja; las dopiero w przebiegu 3h) ─
   const terrainRowStep = Math.max(1, Math.floor(height / 24));
@@ -283,7 +283,7 @@ export function generateMap(
   }
 
   reportMapGenPhase(onProgress, 2, MAP_GEN_PHASE_LABELS.terrain, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('landSea', hexes); genTimer.begin('landSea');
+  genTimer.begin('landSea');
 
   // ── Przebieg 1a: usuń zamknięte morze + głębokie zatoki ─────────────────────
   reportMapGenPhase(onProgress, 3, MAP_GEN_PHASE_LABELS.landSea, 5);
@@ -360,7 +360,7 @@ export function generateMap(
 
   purgeReliefValleyWater(hexes, width, height);
   reportMapGenPhase(onProgress, 3, MAP_GEN_PHASE_LABELS.landSea, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('relief', hexes); genTimer.begin('relief');
+  genTimer.begin('relief');
 
   // ── Przebieg 3: sanity woda/ląd + bufor plaży (PRZED złożami — patrz 3e) ───
   reportMapGenPhase(onProgress, 4, MAP_GEN_PHASE_LABELS.relief, 10);
@@ -426,7 +426,7 @@ export function generateMap(
   purgeInlandWaterForMultiLandTyp(hexes, width, height);
   purgeDesertEnclaveWater(hexes, width, height);
   reportMapGenPhase(onProgress, 4, MAP_GEN_PHASE_LABELS.relief, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('coast', hexes); genTimer.begin('coast');
+  genTimer.begin('coast');
   // ── Przebieg 3h-coast: grubsze (≥2 hex) + gładsze wybrzeże PRZED rzekami (Zmiana 2) ─
   reportMapGenPhase(onProgress, 5, MAP_GEN_PHASE_LABELS.coast, 20);
   thickenCoastAndSmoothInlets(hexes, width, height, 2);
@@ -488,7 +488,7 @@ export function generateMap(
     snapPangeaBagelAudit('09_przed_rzekami', hexes, width, height);
   }
   reportMapGenPhase(onProgress, 5, MAP_GEN_PHASE_LABELS.coast, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('riversMain', hexes); genTimer.begin('riversMain');
+  genTimer.begin('riversMain');
   // ── Przebieg 3h: rzeki DOPIERO po finalnym wybrzeżu (Maciej: bufor 2 hex od morza) ─
   const riverGenOn = getRiverGenEnabled();
   const riverGenMainOnly = riverGenOn && isRiverGenMainOnly();
@@ -519,7 +519,7 @@ export function generateMap(
     }));
   }
   reportMapGenPhase(onProgress, 6, MAP_GEN_PHASE_LABELS.riversMain, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('riversFill', hexes); genTimer.begin('riversFill');
+  genTimer.begin('riversFill');
   reportMapGenPhase(onProgress, 7, MAP_GEN_PHASE_LABELS.riversFill, 0);
   if (riverGenOn && !riverGenMainOnly) {
     stripRiverMarksFromOpenSea(hexes);
@@ -621,7 +621,7 @@ export function generateMap(
     hexes, terrainScratch, reliefTier, width, height, typ, zoneOf, nZones, rand,
   );
   reportMapGenPhase(onProgress, 7, MAP_GEN_PHASE_LABELS.riversFill, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('forest', hexes); genTimer.begin('forest');
+  genTimer.begin('forest');
 
   // ── Przebieg 3h-las: las DOPIERO po finalnym terenie (relief/pasma) i finalnych rzekach
   reportMapGenPhase(onProgress, 8, MAP_GEN_PHASE_LABELS.forest, 10);
@@ -637,7 +637,7 @@ export function generateMap(
   reapplyForestOverlay(hexes, terrainScratch, terrainTh, typ, forestTier, zoneOf, nZones, height);
   ensureForestGridCoverage(hexes, terrainScratch, forestTier, typ, zoneOf, nZones, rand);
   reportMapGenPhase(onProgress, 8, MAP_GEN_PHASE_LABELS.forest, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('deposits', hexes); genTimer.begin('deposits');
+  genTimer.begin('deposits');
 
   // ── Przebieg 3i: złoża DOPIERO po finalnych rzekach, finalnym wybrzeżu i finalnym lesie
   reportMapGenPhase(onProgress, 9, MAP_GEN_PHASE_LABELS.deposits, 15);
@@ -652,7 +652,7 @@ export function generateMap(
   ensureDepositGridCoverage(hexes, reliefTier, typ, zoneOf, nZones, rand);
   stripDepositsFromWater(hexes);
   reportMapGenPhase(onProgress, 9, MAP_GEN_PHASE_LABELS.deposits, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('starts', hexes); genTimer.begin('starts');
+  genTimer.begin('starts');
 
   reportMapGenPhase(onProgress, 10, MAP_GEN_PHASE_LABELS.starts, 10);
   const startPositions = computeStartPositions(hexes, effectiveSeed, {
@@ -766,7 +766,7 @@ export function generateMap(
   relocateForestHorses(hexes);
 
   reportMapGenPhase(onProgress, 10, MAP_GEN_PHASE_LABELS.starts, 100);
-  (globalThis as { __mapPhaseHook?: (k: string, h: Record<string, Hex>) => void }).__mapPhaseHook?.('end', hexes); const mapGenTimings = genTimer.finish();
+  const mapGenTimings = genTimer.finish();
   console.info(
     `[civ] mapGen ms | prep=${mapGenTimings.prep} terrain=${mapGenTimings.terrain}`
     + ` landSea=${mapGenTimings.landSea} relief=${mapGenTimings.relief} coast=${mapGenTimings.coast}`
