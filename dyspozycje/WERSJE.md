@@ -1,3 +1,9 @@
+## ROBOCZA fdd6eb8f -- 2026-12-04 -- FALA 961: Zapis licznika zerowego zaufania AI oraz blokada końca tury pod otwartym oknem (testowa)
+
+- Zapis gry przechowuje licznik tur zerowego zaufania AI (komputery zrywają umowy handlowe i pakty tak samo po wczytaniu jak w grze ciągłej; stare zapisy wczytują się z licznikiem od zera; decyzja właściciela Q58=A); koniec tury (klawisz N, skrót, hak) jest zablokowany, dopóki otwarte jest okno audiencji dyplomatycznej, karta odkrycia technologii albo panel łączenia armii, z komunikatem z prośbą o zamknięcie okna (decyzja właściciela Q62=A)
+- Weryfikacja: tsc 0, logic 213/213, test zapisu licznika 11/0 (na bazie czerwony 5/3), test końca tury 80/0 (na bazie 65/6), 7 mutacji zapisu wykrytych 7/7, mutacje trzech bramek okien wykryte; ai-test 297/0, save-block 26/0 i REAL_FAIL=0 MUTANT_FAIL=0; na żywo (Chromium): 12 przebiegów pod oknami zgodnych z decyzją, zapis w T3, wczytanie przy otwartym oknie, zamknięcie, koniec tury T3→T4; merge FC 7209cb486 na main f3379986c bez konfliktów
+- Limity: NIE ZMIERZONO: licznik zerowego zaufania po wczytaniu na żywo w pełnym przebiegu (LIVEZT w toku), pełny plik zapisu z przeglądarki, komunikat dla gracza na żywo, droga naturalna otwarcia karty technologii i panelu armii; wczytanie gry nie zamyka otwartych okien (okno blokuje koniec tury do zamknięcia przyciskiem, to nie jest zakleszczenie)
+
 ## ROBOCZA d06dc03e -- 2026-12-04 -- FALA 960: Wyjątek przy pokazywaniu bitwy nie gubi kolejnej, zegar kolejki bitew nie kasuje bitwy pod otwartą kartą technologii (testowa)
 
 - Naprawa błędu kolejki bitew przed Zakończ turę: gdy pokazanie jednej odłożonej bitwy rzuca wyjątek, następna bitwa nie jest kasowana przez zegar 8 s w tym samym kliknięciu (wiek liczony od ostatniej nieudanej próby); zegar nie czyści kolejki, dopóki otwarta jest karta odkrycia technologii; poprawki testów końca tury (fixtura 54/0, odporność mutacji)
