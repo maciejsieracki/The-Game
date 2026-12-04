@@ -143,7 +143,7 @@ async function main() {
       report.rows.push({ turn: snap.turn, status: snap.status, capOwner: snap.capOwner, meCities: snap.meCities, aiTotal: snap.aiTotal, meTotal: snap.meTotal, aiNear: snap.aiNear, meNear: snap.meNear, hpDrops: hpd });
       prevAll = snap.allAi.concat(snap.allMe);
 
-      await page.evaluate(() => { window.__dbgCmdLog = []; window.__dbgCapLog = []; window.__dbgExecLog = []; window.__dbgDecideLog = []; });
+      await page.evaluate(() => { window.__dbgCmdLog = []; window.__dbgCapLog = []; window.__dbgExecLog = []; window.__dbgDecideLog = []; window.__dbgPhaseLog = []; window.__dbgPushLog = []; });
       try { const o = await rejectAwaitingAiOffers(page, new Set()); if (o.attempts) report.offersRejected = (report.offersRejected || 0) + o.confirmed; } catch (_) { /* brak haka -- pomijamy */ }
       const before = snap.turn;
       // R-WEB-AI-WAR-NO-ATTACK-AFTER-T3-DIAG-Q1 r2: regula gry "prognoza skarbca < 0 blokuje koniec tury"
@@ -185,10 +185,10 @@ async function main() {
       const cmds = await page.evaluate(() => window.__dbgCmdLog || []);
       report.rows[report.rows.length - 1].aiCmds = cmds;
       // r3: logi przejmowania miast (haki r3-patch-bundle; puste w starszym bundlu).
-      const dbg = await page.evaluate(() => ({ cap: window.__dbgCapLog || [], exec: window.__dbgExecLog || [], dec: window.__dbgDecideLog || [] }));
+      const dbg = await page.evaluate(() => ({ cap: window.__dbgCapLog || [], exec: window.__dbgExecLog || [], dec: window.__dbgDecideLog || [], ph: window.__dbgPhaseLog || [], push: window.__dbgPushLog || [] }));
       report.rows[report.rows.length - 1].capLog = dbg.cap;
       report.rows[report.rows.length - 1].execLog = dbg.exec;
-      report.rows[report.rows.length - 1].decideLog = dbg.dec;
+      report.rows[report.rows.length - 1].decideLog = dbg.dec; report.rows[report.rows.length - 1].phaseLog = dbg.ph; report.rows[report.rows.length - 1].pushLog = dbg.push;
     }
     const last = await snapshot(page, me, cap, aiOwners);
     report.rows.push({ turn: last.turn, status: last.status, aiTotal: last.aiTotal, meTotal: last.meTotal, aiNear: last.aiNear, meNear: last.meNear, hpDrops: hpDrops(prevAll, last.allAi.concat(last.allMe)) });

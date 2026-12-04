@@ -1,0 +1,5872 @@
+{
+ "mode": "scen",
+ "seed": 777,
+ "turns": 7,
+ "rad": 3,
+ "rows": [
+  {
+   "turn": 1,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 41,
+       "r": 36,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 44,
+       "r": 42,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 50,
+       "r": 27,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 60,
+       "r": 44,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 34,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 80,
+       "r": 54,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 93,
+       "r": 56,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 97,
+       "r": 13,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 9,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 17,
+       "r": 12,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 29,
+       "r": 15,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 18,
+       "r": 59,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 27,
+       "r": 59,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_1_fu42u0",
+      "q": 41,
+      "r": 36,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_fu42u0",
+      "owner": 1,
+      "q": 40,
+      "r": 34,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_4_t03urc",
+      "q": 44,
+      "r": 42,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_t03urc",
+      "owner": 4,
+      "q": 46,
+      "r": 43,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_7_12y9d5b",
+      "q": 50,
+      "r": 27,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_12y9d5b",
+      "owner": 7,
+      "q": 51,
+      "r": 26,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_10_1irt7rd",
+      "q": 60,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_1irt7rd",
+      "owner": 10,
+      "q": 62,
+      "r": 43,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_13_kvggv9",
+      "q": 62,
+      "r": 34,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_kvggv9",
+      "owner": 13,
+      "q": 60,
+      "r": 36,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_16_tqgpg",
+      "q": 80,
+      "r": 54,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_tqgpg",
+      "owner": 16,
+      "q": 77,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_19_h7oa27",
+      "q": 93,
+      "r": 56,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_h7oa27",
+      "owner": 19,
+      "q": 91,
+      "r": 56,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_22_mgfj4y",
+      "q": 97,
+      "r": 13,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_mgfj4y",
+      "owner": 22,
+      "q": 95,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_25_ft7i1t",
+      "q": 78,
+      "r": 9,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_ft7i1t",
+      "owner": 25,
+      "q": 78,
+      "r": 11,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_28_14bmfrt",
+      "q": 17,
+      "r": 12,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_14bmfrt",
+      "owner": 28,
+      "q": 16,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_31_127mijb",
+      "q": 29,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_127mijb",
+      "owner": 31,
+      "q": 29,
+      "r": 18,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_34_k21qb1",
+      "q": 18,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_k21qb1",
+      "owner": 34,
+      "q": 17,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_37_ogai42",
+      "q": 27,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_ogai42",
+      "owner": 37,
+      "q": 29,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 2,
+     "units": [],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 83,
+       "r": 18,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": false
+      }
+     ]
+    }
+   ],
+   "phaseLog": [
+    {
+     "owner": 40,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 41,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 1,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 4,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 7,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 10,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 13,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 16,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 19,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 22,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 25,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 28,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 31,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 34,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 37,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 2,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 6,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 8,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 9,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 12,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 15,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 18,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 21,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 23,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 24,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 27,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 30,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 33,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 36,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 39,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    }
+   ],
+   "pushLog": []
+  },
+  {
+   "turn": 2,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 41,
+       "r": 39,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 41,
+       "r": 42,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 48,
+       "r": 29,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 59,
+       "r": 44,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 33,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 80,
+       "r": 53,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 94,
+       "r": 57,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 96,
+       "r": 12,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 12,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 17,
+       "r": 11,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 30,
+       "r": 12,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 18,
+       "r": 61,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 26,
+       "r": 59,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_1_fu42u0",
+      "q": 41,
+      "r": 39,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_fu42u0",
+      "owner": 1,
+      "q": 41,
+      "r": 36,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_4_t03urc",
+      "q": 41,
+      "r": 42,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_t03urc",
+      "owner": 4,
+      "q": 44,
+      "r": 42,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_7_12y9d5b",
+      "q": 48,
+      "r": 29,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_12y9d5b",
+      "owner": 7,
+      "q": 50,
+      "r": 27,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_10_1irt7rd",
+      "q": 59,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_1irt7rd",
+      "owner": 10,
+      "q": 60,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_13_kvggv9",
+      "q": 62,
+      "r": 33,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_kvggv9",
+      "owner": 13,
+      "q": 62,
+      "r": 34,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_16_tqgpg",
+      "q": 80,
+      "r": 53,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_tqgpg",
+      "owner": 16,
+      "q": 80,
+      "r": 54,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_19_h7oa27",
+      "q": 94,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_h7oa27",
+      "owner": 19,
+      "q": 93,
+      "r": 56,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_22_mgfj4y",
+      "q": 96,
+      "r": 12,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_mgfj4y",
+      "owner": 22,
+      "q": 97,
+      "r": 13,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_25_ft7i1t",
+      "q": 78,
+      "r": 12,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_ft7i1t",
+      "owner": 25,
+      "q": 78,
+      "r": 9,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_28_14bmfrt",
+      "q": 17,
+      "r": 11,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_14bmfrt",
+      "owner": 28,
+      "q": 17,
+      "r": 12,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_31_127mijb",
+      "q": 30,
+      "r": 12,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_127mijb",
+      "owner": 31,
+      "q": 29,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_34_k21qb1",
+      "q": 18,
+      "r": 61,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_k21qb1",
+      "owner": 34,
+      "q": 18,
+      "r": 59,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_37_ogai42",
+      "q": 26,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_ogai42",
+      "owner": 37,
+      "q": 27,
+      "r": 59,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 3,
+     "units": [],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 83,
+       "r": 18,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": false
+      }
+     ]
+    }
+   ],
+   "phaseLog": [
+    {
+     "owner": 40,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 41,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 1,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 4,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 7,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 10,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 13,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 16,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 19,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 22,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 25,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 28,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 31,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 34,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 37,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 2,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 6,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 8,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 9,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 12,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 15,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 18,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 21,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 23,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 24,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 27,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 30,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 33,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 36,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 39,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    }
+   ],
+   "pushLog": []
+  },
+  {
+   "turn": 3,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 41,
+       "r": 40,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "tg": null,
+       "q": 84,
+       "r": 18,
+       "tc": "city0"
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "tg": null,
+       "q": 82,
+       "r": 18,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 44,
+       "r": 39,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 47,
+       "r": 30,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 58,
+       "r": 44,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 62,
+       "r": 31,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 83,
+       "r": 51,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 92,
+       "r": 58,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 93,
+       "r": 13,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 15,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 78,
+       "r": 14,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 74,
+       "r": 14,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 19,
+       "r": 9,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 29,
+       "r": 11,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 18,
+       "r": 62,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 25,
+       "r": 57,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_1_fu42u0",
+      "q": 41,
+      "r": 40,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_fu42u0",
+      "owner": 1,
+      "q": 41,
+      "r": 39,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "civtest-1-85-18-43",
+      "q": 84,
+      "r": 18,
+      "tc": "city0"
+     },
+     "unit": {
+      "id": "civtest-1-85-18-43",
+      "owner": 1,
+      "q": 85,
+      "r": 18,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "civtest-1-81-18-44",
+      "q": 82,
+      "r": 18,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-81-18-44",
+      "owner": 1,
+      "q": 81,
+      "r": 18,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_4_t03urc",
+      "q": 44,
+      "r": 39,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_t03urc",
+      "owner": 4,
+      "q": 41,
+      "r": 42,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_7_12y9d5b",
+      "q": 47,
+      "r": 30,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_12y9d5b",
+      "owner": 7,
+      "q": 48,
+      "r": 29,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_10_1irt7rd",
+      "q": 58,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_1irt7rd",
+      "owner": 10,
+      "q": 59,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_13_kvggv9",
+      "q": 62,
+      "r": 31,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_kvggv9",
+      "owner": 13,
+      "q": 62,
+      "r": 33,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_16_tqgpg",
+      "q": 83,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_tqgpg",
+      "owner": 16,
+      "q": 80,
+      "r": 53,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_19_h7oa27",
+      "q": 92,
+      "r": 58,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_h7oa27",
+      "owner": 19,
+      "q": 94,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_22_mgfj4y",
+      "q": 93,
+      "r": 13,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_mgfj4y",
+      "owner": 22,
+      "q": 96,
+      "r": 12,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_25_ft7i1t",
+      "q": 78,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_ft7i1t",
+      "owner": 25,
+      "q": 78,
+      "r": 12,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "rec_4_city29_1y0vwk",
+      "q": 78,
+      "r": 14,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city29_1y0vwk",
+      "owner": 25,
+      "q": 78,
+      "r": 11,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "rec_4_city30_1d3kk0x",
+      "q": 74,
+      "r": 14,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city30_1d3kk0x",
+      "owner": 25,
+      "q": 74,
+      "r": 11,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_28_14bmfrt",
+      "q": 19,
+      "r": 9,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_14bmfrt",
+      "owner": 28,
+      "q": 17,
+      "r": 11,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_31_127mijb",
+      "q": 29,
+      "r": 11,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_127mijb",
+      "owner": 31,
+      "q": 30,
+      "r": 12,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_34_k21qb1",
+      "q": 18,
+      "r": 62,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_k21qb1",
+      "owner": 34,
+      "q": 18,
+      "r": 61,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_37_ogai42",
+      "q": 25,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_ogai42",
+      "owner": 37,
+      "q": 26,
+      "r": 59,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city42",
+      "owner": 37,
+      "maMur": null
+     }
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 4,
+     "units": [
+      {
+       "id": "civtest-1-85-18-43",
+       "q": 85,
+       "r": 18,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-81-18-44",
+       "q": 81,
+       "r": 18,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 83,
+       "r": 18,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": true
+      }
+     ]
+    }
+   ],
+   "phaseLog": [
+    {
+     "owner": 40,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 41,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 1,
+     "core": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 84,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 82,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      }
+     ],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": true,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": [
+       {
+        "id": "civtest-1-85-18-43",
+        "q": 85,
+        "r": 18,
+        "dist": 2,
+        "ruch": 2
+       },
+       {
+        "id": "civtest-1-81-18-44",
+        "q": 81,
+        "r": 18,
+        "dist": 2,
+        "ruch": 2
+       }
+      ]
+     },
+     "afterHome": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 84,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 82,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      }
+     ],
+     "afterArmy": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 84,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 82,
+       "r": 18,
+       "tc": null,
+       "tg": null
+      }
+     ],
+     "final": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 84,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 82,
+       "r": 18,
+       "tc": null,
+       "tg": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 7,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 10,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 13,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 16,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 19,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 22,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 25,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 28,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 31,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 34,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 37,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 2,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 6,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 8,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 9,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 12,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 15,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 18,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 21,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 23,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 24,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 27,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 30,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 33,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 36,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 39,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    }
+   ],
+   "pushLog": [
+    {
+     "u": "civtest-1-85-18-43",
+     "t": "move",
+     "q": 84,
+     "r": 18,
+     "tc": "city0",
+     "stack": [
+      "202147",
+      "201246",
+      "249591"
+     ]
+    },
+    {
+     "u": "civtest-1-81-18-44",
+     "t": "move",
+     "q": 82,
+     "r": 18,
+     "tc": "city0",
+     "stack": [
+      "202147",
+      "201246",
+      "249591"
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 4,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 47,
+   "meTotal": 2,
+   "aiNear": [
+    {
+     "id": "civtest-1-85-18-43",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 84,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-81-18-44",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 82,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_new953",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 83,
+     "r": 18,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1xq7j71",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 44,
+       "r": 37,
+       "tc": null
+      },
+      {
+       "t": "attack",
+       "u": "civtest-1-85-18-43",
+       "tg": "diffbonus_1_0_new953",
+       "q": null,
+       "r": null,
+       "tc": null
+      },
+      {
+       "t": "attack",
+       "u": "civtest-1-81-18-44",
+       "tg": "diffbonus_1_0_new953",
+       "q": null,
+       "r": null,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 43,
+       "r": 34,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 39,
+       "r": 34,
+       "tc": null
+      }
+     ]
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 5,
+     "cmd": {
+      "u": "diffbonus_1_1_fu42u0",
+      "q": 44,
+      "r": 37,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_fu42u0",
+      "owner": 1,
+      "q": 41,
+      "r": 40,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 5,
+     "units": [
+      {
+       "id": "civtest-1-85-18-43",
+       "q": 84,
+       "r": 18,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-81-18-44",
+       "q": 82,
+       "r": 18,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 83,
+       "r": 18,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": true
+      }
+     ]
+    }
+   ],
+   "phaseLog": [
+    {
+     "owner": 40,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 41,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 1,
+     "core": [
+      {
+       "t": "attack",
+       "u": "civtest-1-85-18-43",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      },
+      {
+       "t": "attack",
+       "u": "civtest-1-81-18-44",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      }
+     ],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": true,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": [
+       {
+        "id": "civtest-1-85-18-43",
+        "q": 84,
+        "r": 18,
+        "dist": 1,
+        "ruch": 2
+       },
+       {
+        "id": "civtest-1-81-18-44",
+        "q": 82,
+        "r": 18,
+        "dist": 1,
+        "ruch": 2
+       }
+      ]
+     },
+     "afterHome": [
+      {
+       "t": "attack",
+       "u": "civtest-1-85-18-43",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      },
+      {
+       "t": "attack",
+       "u": "civtest-1-81-18-44",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      }
+     ],
+     "afterArmy": [
+      {
+       "t": "attack",
+       "u": "civtest-1-85-18-43",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      },
+      {
+       "t": "attack",
+       "u": "civtest-1-81-18-44",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      }
+     ],
+     "final": [
+      {
+       "t": "attack",
+       "u": "civtest-1-85-18-43",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      },
+      {
+       "t": "attack",
+       "u": "civtest-1-81-18-44",
+       "q": null,
+       "r": null,
+       "tc": null,
+       "tg": "diffbonus_1_0_new953"
+      }
+     ]
+    }
+   ],
+   "pushLog": [
+    {
+     "u": "civtest-1-85-18-43",
+     "t": "attack",
+     "q": null,
+     "r": null,
+     "tc": null,
+     "stack": [
+      "202021",
+      "201246",
+      "249591"
+     ]
+    },
+    {
+     "u": "civtest-1-81-18-44",
+     "t": "attack",
+     "q": null,
+     "r": null,
+     "tc": null,
+     "stack": [
+      "202021",
+      "201246",
+      "249591"
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 5,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 58,
+   "meTotal": 0,
+   "aiNear": [
+    {
+     "id": "civtest-1-85-18-43",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 12,
+     "ruchLeft": 1,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-81-18-44",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 82,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [],
+   "hpDrops": {
+    "me": 0,
+    "ai": 1,
+    "kills": {
+     "me": 2,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_fu42u0",
+       "tg": null,
+       "q": 47,
+       "r": 34,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "tg": null,
+       "q": 83,
+       "r": 18,
+       "tc": "city0"
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "tg": null,
+       "q": 83,
+       "r": 18,
+       "tc": "city0"
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city3_1osetwe",
+       "tg": null,
+       "q": 43,
+       "r": 34,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city4_rajs0z",
+       "tg": null,
+       "q": 39,
+       "r": 34,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_t03urc",
+       "tg": null,
+       "q": 47,
+       "r": 36,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city6_r4gb2l",
+       "tg": null,
+       "q": 49,
+       "r": 43,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_12y9d5b",
+       "tg": null,
+       "q": 49,
+       "r": 31,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_1irt7rd",
+       "tg": null,
+       "q": 59,
+       "r": 42,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_kvggv9",
+       "tg": null,
+       "q": 61,
+       "r": 29,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_83_51_1hezj03",
+       "tg": null,
+       "q": 80,
+       "r": 53,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_tqgpg",
+       "tg": null,
+       "q": 86,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city19_us77q1",
+       "tg": null,
+       "q": 79,
+       "r": 54,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city20_x9328j",
+       "tg": null,
+       "q": 72,
+       "r": 60,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_h7oa27",
+       "tg": null,
+       "q": 89,
+       "r": 59,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city22_8fu9yz",
+       "tg": null,
+       "q": 88,
+       "r": 59,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city23_ze6fek",
+       "tg": null,
+       "q": 86,
+       "r": 57,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_mgfj4y",
+       "tg": null,
+       "q": 92,
+       "r": 13,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_ft7i1t",
+       "tg": null,
+       "q": 78,
+       "r": 17,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city29_1y0vwk",
+       "tg": null,
+       "q": 78,
+       "r": 17,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city30_1d3kk0x",
+       "tg": null,
+       "q": 74,
+       "r": 17,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_14bmfrt",
+       "tg": null,
+       "q": 20,
+       "r": 9,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city32_19o8mhh",
+       "tg": null,
+       "q": 16,
+       "r": 17,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city33_b8p5nj",
+       "tg": null,
+       "q": 13,
+       "r": 18,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_127mijb",
+       "tg": null,
+       "q": 26,
+       "r": 11,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_4_18_62_x0cgc4",
+       "tg": null,
+       "q": 17,
+       "r": 61,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_k21qb1",
+       "tg": null,
+       "q": 16,
+       "r": 63,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_ogai42",
+       "tg": null,
+       "q": 26,
+       "r": 59,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city41_1cmvi2b",
+       "tg": null,
+       "q": 29,
+       "r": 60,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city42_1n9tiku",
+       "tg": null,
+       "q": 26,
+       "r": 59,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 2,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 8,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 15,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 24,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [
+    {
+     "fn": "tryAuto",
+     "turn": 6,
+     "q": 83,
+     "r": 18,
+     "arriving": [
+      "civtest-1-85-18-43:1:83,18"
+     ],
+     "cityId": "city0",
+     "cityOwner": 0,
+     "garnizon": null,
+     "maMur": null,
+     "built": [],
+     "noDefenders": true
+    },
+    {
+     "fn": "applyCapture",
+     "turn": 6,
+     "cityId": "city0",
+     "oldOwner": 0,
+     "atkOwner": 1,
+     "anchor": "civtest-1-85-18-43"
+    }
+   ],
+   "execLog": [
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_1_fu42u0",
+      "q": 47,
+      "r": 34,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_fu42u0",
+      "owner": 1,
+      "q": 44,
+      "r": 37,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "civtest-1-85-18-43",
+      "q": 83,
+      "r": 18,
+      "tc": "city0"
+     },
+     "unit": {
+      "id": "civtest-1-85-18-43",
+      "owner": 1,
+      "q": 84,
+      "r": 18,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": {
+      "id": "city0",
+      "owner": 0,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "civtest-1-81-18-44",
+      "q": 83,
+      "r": 18,
+      "tc": "city0"
+     },
+     "unit": {
+      "id": "civtest-1-81-18-44",
+      "owner": 1,
+      "q": 82,
+      "r": 18,
+      "ruchLeft": 1
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": {
+      "id": "city0",
+      "owner": 1,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city3_1osetwe",
+      "q": 43,
+      "r": 34,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city3_1osetwe",
+      "owner": 1,
+      "q": 40,
+      "r": 34,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city4_rajs0z",
+      "q": 39,
+      "r": 34,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city4_rajs0z",
+      "owner": 1,
+      "q": 36,
+      "r": 34,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_4_t03urc",
+      "q": 47,
+      "r": 36,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_t03urc",
+      "owner": 4,
+      "q": 44,
+      "r": 39,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city6_r4gb2l",
+      "q": 49,
+      "r": 43,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city6_r4gb2l",
+      "owner": 4,
+      "q": 46,
+      "r": 43,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_7_12y9d5b",
+      "q": 49,
+      "r": 31,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_12y9d5b",
+      "owner": 7,
+      "q": 47,
+      "r": 30,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_10_1irt7rd",
+      "q": 59,
+      "r": 42,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_1irt7rd",
+      "owner": 10,
+      "q": 58,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_13_kvggv9",
+      "q": 61,
+      "r": 29,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_kvggv9",
+      "owner": 13,
+      "q": 62,
+      "r": 31,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "wioska_4_83_51_1hezj03",
+      "q": 80,
+      "r": 53,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_4_83_51_1hezj03",
+      "owner": 16,
+      "q": 82,
+      "r": 51,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_16_tqgpg",
+      "q": 86,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_tqgpg",
+      "owner": 16,
+      "q": 83,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city19_us77q1",
+      "q": 79,
+      "r": 54,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city19_us77q1",
+      "owner": 16,
+      "q": 77,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city20_x9328j",
+      "q": 72,
+      "r": 60,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city20_x9328j",
+      "owner": 16,
+      "q": 73,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_19_h7oa27",
+      "q": 89,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_h7oa27",
+      "owner": 19,
+      "q": 92,
+      "r": 58,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city22_8fu9yz",
+      "q": 88,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city22_8fu9yz",
+      "owner": 19,
+      "q": 91,
+      "r": 56,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city23_ze6fek",
+      "q": 86,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city23_ze6fek",
+      "owner": 19,
+      "q": 87,
+      "r": 56,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_22_mgfj4y",
+      "q": 92,
+      "r": 13,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_mgfj4y",
+      "owner": 22,
+      "q": 93,
+      "r": 13,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_25_ft7i1t",
+      "q": 78,
+      "r": 17,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_ft7i1t",
+      "owner": 25,
+      "q": 78,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_4_city29_1y0vwk",
+      "q": 78,
+      "r": 17,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city29_1y0vwk",
+      "owner": 25,
+      "q": 78,
+      "r": 14,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_4_city30_1d3kk0x",
+      "q": 74,
+      "r": 17,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city30_1d3kk0x",
+      "owner": 25,
+      "q": 74,
+      "r": 14,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_28_14bmfrt",
+      "q": 20,
+      "r": 9,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_14bmfrt",
+      "owner": 28,
+      "q": 19,
+      "r": 9,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city32_19o8mhh",
+      "q": 16,
+      "r": 17,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city32_19o8mhh",
+      "owner": 28,
+      "q": 16,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city33_b8p5nj",
+      "q": 13,
+      "r": 18,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city33_b8p5nj",
+      "owner": 28,
+      "q": 12,
+      "r": 16,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_31_127mijb",
+      "q": 26,
+      "r": 11,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_127mijb",
+      "owner": 31,
+      "q": 29,
+      "r": 11,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "wioska_4_18_62_x0cgc4",
+      "q": 17,
+      "r": 61,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_4_18_62_x0cgc4",
+      "owner": 34,
+      "q": 17,
+      "r": 62,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_34_k21qb1",
+      "q": 16,
+      "r": 63,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_k21qb1",
+      "owner": 34,
+      "q": 18,
+      "r": 62,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_37_ogai42",
+      "q": 26,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_ogai42",
+      "owner": 37,
+      "q": 25,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city41_1cmvi2b",
+      "q": 29,
+      "r": 60,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city41_1cmvi2b",
+      "owner": 37,
+      "q": 29,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city42_1n9tiku",
+      "q": 26,
+      "r": 59,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city42_1n9tiku",
+      "owner": 37,
+      "q": 25,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 6,
+     "units": [
+      {
+       "id": "civtest-1-85-18-43",
+       "q": 84,
+       "r": 18,
+       "hp": 16,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-81-18-44",
+       "q": 82,
+       "r": 18,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 83,
+       "r": 18,
+       "garnizon": null,
+       "defenders": false,
+       "nTargets": true
+      }
+     ]
+    }
+   ],
+   "phaseLog": [
+    {
+     "owner": 40,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 41,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 1,
+     "core": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      }
+     ],
+     "gate": {
+      "fog": true,
+      "cityVisible": true,
+      "cityOwner": 0,
+      "canEngage": true,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": [
+       {
+        "id": "civtest-1-85-18-43",
+        "q": 84,
+        "r": 18,
+        "dist": 1,
+        "ruch": 2
+       },
+       {
+        "id": "civtest-1-81-18-44",
+        "q": 82,
+        "r": 18,
+        "dist": 1,
+        "ruch": 2
+       }
+      ]
+     },
+     "afterHome": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      }
+     ],
+     "afterArmy": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      }
+     ],
+     "final": [
+      {
+       "t": "move",
+       "u": "civtest-1-85-18-43",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-81-18-44",
+       "q": 83,
+       "r": 18,
+       "tc": "city0",
+       "tg": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 7,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 10,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 13,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 16,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 19,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 22,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 2,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 25,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 28,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 31,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 34,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 37,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 1,
+      "d": []
+     },
+     "afterHome": [],
+     "afterArmy": [],
+     "final": []
+    },
+    {
+     "owner": 2,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 6,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 8,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 9,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 12,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 15,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 18,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 21,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 23,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 24,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 27,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 30,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 33,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 36,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    },
+    {
+     "owner": 39,
+     "core": [],
+     "gate": {
+      "fog": true,
+      "cityVisible": false,
+      "cityOwner": 1,
+      "canEngage": false,
+      "forcedWar": false,
+      "camp": null,
+      "warAllInTargets": null,
+      "clusterTargets": 0,
+      "d": []
+     }
+    }
+   ],
+   "pushLog": [
+    {
+     "u": "civtest-1-85-18-43",
+     "t": "move",
+     "q": 83,
+     "r": 18,
+     "tc": "city0",
+     "stack": [
+      "202034",
+      "201246",
+      "249591"
+     ]
+    },
+    {
+     "u": "civtest-1-81-18-44",
+     "t": "move",
+     "q": 83,
+     "r": 18,
+     "tc": "city0",
+     "stack": [
+      "202034",
+      "201246",
+      "249591"
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 6,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 1,
+   "meCities": 0,
+   "aiTotal": 58,
+   "meTotal": 0,
+   "aiNear": [
+    {
+     "id": "civtest-1-85-18-43",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 16,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-81-18-44",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 83,
+     "r": 18,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "me": 0,
+ "aiOwners": [
+  1,
+  4,
+  7,
+  10,
+  13,
+  16,
+  19,
+  22,
+  25,
+  28,
+  31,
+  34,
+  37
+ ],
+ "cap": {
+  "q": 83,
+  "r": 18,
+  "id": "city0"
+ },
+ "topups": 2,
+ "setup": {
+  "turn": 3,
+  "ai": 1,
+  "placed": [
+   {
+    "id": "civtest-1-85-18-43",
+    "dq": 2,
+    "dr": 0
+   },
+   {
+    "id": "civtest-1-81-18-44",
+    "dq": -2,
+    "dr": 0
+   }
+  ]
+ },
+ "stall": {
+  "turn": 6,
+  "inProg": false,
+  "pary": {
+   "1": {
+    "turn": 6,
+    "status": "wojna",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 2,
+    "awaiting": false,
+    "store": {
+     "warStart": 4,
+     "peak": 0.15000000000000002,
+     "stage": 0
+    }
+   },
+   "4": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "7": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "10": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "13": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "16": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "19": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "22": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "25": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "28": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "31": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "34": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   },
+   "37": {
+    "turn": 6,
+    "status": "neutralni",
+    "majorA": false,
+    "majorB": true,
+    "turnsAtWar": 0,
+    "awaiting": false,
+    "store": null
+   }
+  },
+  "capOwner": 1,
+  "meCities": 0,
+  "ostatnieRozkazy": []
+ },
+ "stallEndTurnWarn": [
+  "[EndTurn] blocked: gameOver"
+ ],
+ "ok": false,
+ "blad": "Error: endTurn zawieszony (>120 s) przy turze 6 -- zrzut w report.stall\n    at main (/home/user/The-Game/.claude/worktrees/wf_8851ee7b-d7d-1/gra/tools/ai-war-noattack-diag-live.cjs:181:17)"
+}
