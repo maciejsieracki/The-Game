@@ -1,0 +1,594 @@
+{
+  "scenariusz": "limit wojen gracza i sojuszy: co widzi gracz (sandbox ?playtest=mapa, civTest=1)",
+  "ustawienia": {
+    "limitWojenAktywny": true,
+    "maxWojenNaturalnych": 1,
+    "maxWojenEpoki": 1,
+    "trudnosc": "NIE ZMIERZONO na maksimum: brak haka testowego ustawiającego trudność/koszty/kulturę w ?playtest=mapa; domyślne z gry"
+  },
+  "wyniki": [
+    {
+      "label": "S1-limit-wyczerpany-klik",
+      "ownerTarget": 3,
+      "setup": {
+        "startowaWojnaZ1": {
+          "with": 1,
+          "status": "wojna",
+          "truceUntilTurn": null,
+          "peaceUntilTurn": null,
+          "typWojny": "naturalna",
+          "turn": 1
+        }
+      },
+      "before": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 1
+      },
+      "audiencja": {
+        "audienceVisible": true,
+        "brakDanychAudiencji": false,
+        "warBtnFound": true,
+        "tag": "BUTTON",
+        "cls": "da-deal",
+        "text": "Wypowiedzenie wojny",
+        "disabled": false,
+        "title": "Formalna deklaracja stanu wojennego. Z casus belli lub bez (agresja niesprowokowana = kara reputacyjna).",
+        "opacity": "1",
+        "pointerEvents": "auto"
+      },
+      "klikPrzycisku": true,
+      "modalPokazany": true,
+      "modalTekst": "Konflikt z InkowieWybierz działanie:Wypowiedz wojnęWypowiedz wojnęAnuluj",
+      "noweTeksty": [
+        "1 informacyjna",
+        "Zamknij wszystkie informacyjne",
+        "Wydarzenie",
+        "Wypowiedzieliśmy wojnę: Inkowie",
+        "W stanie wojny z: Grecy, Inkowie",
+        "Dyplomacja →",
+        "✕",
+        "2",
+        "SZYBKA WYMIANA",
+        "Następne",
+        "Wróć",
+        "Stan: WOJNA",
+        "Rzymianie",
+        "Kamillus",
+        "Władca · Brąz",
+        "W +20 · Uczciwy",
+        "Atrybuty",
+        "Moc militarna",
+        "Rekruci",
+        "18 000 / 18 000",
+        "Potencjał sojuszniczy",
+        "Niski",
+        "Reputacja",
+        "Wiarygodność",
+        "+20 · Uczciwy",
+        "Rejestr Wiarygodności",
+        "Wartość startowa (trudność)",
+        "+20",
+        "+20",
+        "+20"
+      ],
+      "consoleWarLimit": [],
+      "after": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 2
+      },
+      "warPowstala": true
+    },
+    {
+      "label": "S2-kontrola-ponizej-limitu",
+      "ownerTarget": 3,
+      "setup": {
+        "pokojZ1": {
+          "with": 1,
+          "status": "pokoj",
+          "truceUntilTurn": null,
+          "peaceUntilTurn": 11,
+          "typWojny": "naturalna",
+          "turn": 1
+        }
+      },
+      "before": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "pokoj",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": 11,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 0
+      },
+      "audiencja": {
+        "audienceVisible": true,
+        "brakDanychAudiencji": false,
+        "warBtnFound": true,
+        "tag": "BUTTON",
+        "cls": "da-deal",
+        "text": "Wypowiedzenie wojny",
+        "disabled": false,
+        "title": "Formalna deklaracja stanu wojennego. Z casus belli lub bez (agresja niesprowokowana = kara reputacyjna).",
+        "opacity": "1",
+        "pointerEvents": "auto"
+      },
+      "klikPrzycisku": true,
+      "modalPokazany": true,
+      "modalTekst": "Konflikt z InkowieWybierz działanie:Wypowiedz wojnęWypowiedz wojnęAnuluj",
+      "noweTeksty": [
+        "1 informacyjna",
+        "Zamknij wszystkie informacyjne",
+        "Wydarzenie",
+        "Wypowiedzieliśmy wojnę: Inkowie",
+        "Dyplomacja →",
+        "✕",
+        "SZYBKA WYMIANA",
+        "Następne",
+        "Wróć",
+        "Stan: WOJNA",
+        "Rzymianie",
+        "Kamillus",
+        "Władca · Brąz",
+        "W +20 · Uczciwy",
+        "Atrybuty",
+        "Moc militarna",
+        "Rekruci",
+        "18 000 / 18 000",
+        "Potencjał sojuszniczy",
+        "Niski",
+        "Reputacja",
+        "Wiarygodność",
+        "+20 · Uczciwy",
+        "Rejestr Wiarygodności",
+        "Wartość startowa (trudność)",
+        "+20",
+        "+20",
+        "+20",
+        "Pieniądz (¤)",
+        "5000"
+      ],
+      "consoleWarLimit": [],
+      "after": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "pokoj",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": 11,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 1
+      },
+      "warPowstala": true
+    },
+    {
+      "label": "S3-limit-z-rozejmem",
+      "ownerTarget": 3,
+      "setup": {
+        "rozejm": {
+          "accepted": true,
+          "reason": "Rozejm zawarty"
+        },
+        "stanZ2": {
+          "with": 2,
+          "status": "pokoj",
+          "truceUntilTurn": 11,
+          "peaceUntilTurn": null,
+          "typWojny": "naturalna",
+          "turn": 1
+        }
+      },
+      "before": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "pokoj",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": 11,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "pokoj",
+            "truceUntilTurn": 11,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 1
+      },
+      "audiencja": {
+        "audienceVisible": true,
+        "brakDanychAudiencji": false,
+        "warBtnFound": true,
+        "tag": "BUTTON",
+        "cls": "da-deal",
+        "text": "Wypowiedzenie wojny",
+        "disabled": false,
+        "title": "Formalna deklaracja stanu wojennego. Z casus belli lub bez (agresja niesprowokowana = kara reputacyjna).",
+        "opacity": "1",
+        "pointerEvents": "auto"
+      },
+      "klikPrzycisku": true,
+      "modalPokazany": true,
+      "modalTekst": "Konflikt z InkowieWybierz działanie:Wypowiedz wojnęWypowiedz wojnęAnuluj",
+      "noweTeksty": [
+        "2 informacyjne",
+        "Zamknij wszystkie informacyjne",
+        "2",
+        "Wydarzenie",
+        "Wypowiedzieliśmy wojnę: Inkowie",
+        "Dyplomacja →",
+        "✕",
+        "Wydarzenie",
+        "Rozejm zawarty: Chińczycy",
+        "Rozejm na 10 tur (propozycja ze stołu)",
+        "✕",
+        "SZYBKA WYMIANA",
+        "Następne",
+        "Wróć",
+        "Stan: WOJNA",
+        "Rzymianie",
+        "Kamillus",
+        "Władca · Brąz",
+        "W +20 · Uczciwy",
+        "Atrybuty",
+        "Moc militarna",
+        "Rekruci",
+        "18 000 / 18 000",
+        "Potencjał sojuszniczy",
+        "Niski",
+        "Reputacja",
+        "Wiarygodność",
+        "+20 · Uczciwy",
+        "Rejestr Wiarygodności",
+        "Wartość startowa (trudność)"
+      ],
+      "consoleWarLimit": [],
+      "after": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "pokoj",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": 11,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "pokoj",
+            "truceUntilTurn": 11,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 2
+      },
+      "warPowstala": true
+    },
+    {
+      "label": "S4-limit-sojuszy-AI1-licznik-2",
+      "aiId": 1,
+      "setup": {
+        "drugiSojuszGraczaZ1": "test-sojusz-widocznosc-0-1",
+        "sojuszeAI1": "dane testu 1↔3 + 0↔1 (licznik 2)"
+      },
+      "wynik": {
+        "accepted": true,
+        "reason": "Sojusz obronny zawarty",
+        "carrier": null,
+        "dealKind": "sojusz_defensywny"
+      },
+      "noweTeksty": [
+        "Odrzucono",
+        "Limit 2 sojuszy na cywilizację AI został osiągnięty"
+      ],
+      "consoleWarLimit": []
+    },
+    {
+      "label": "S4-kontrola-AI1-licznik-1",
+      "aiId": 1,
+      "setup": {
+        "sojuszeAI1": "tylko dane testu 1↔3 (licznik 1)"
+      },
+      "wynik": {
+        "accepted": true,
+        "reason": "Sojusz obronny zawarty",
+        "carrier": null,
+        "dealKind": "sojusz_defensywny"
+      },
+      "noweTeksty": [
+        "Przyjęto",
+        "Sojusz obronny zawarty"
+      ],
+      "consoleWarLimit": []
+    },
+    {
+      "label": "S5-AI-wypowiada-graczowi-limit-wyczerpany",
+      "aiId": 3,
+      "setup": {
+        "startowaWojnaZ1": {
+          "with": 1,
+          "status": "wojna",
+          "truceUntilTurn": null,
+          "peaceUntilTurn": null,
+          "typWojny": "naturalna",
+          "turn": 1
+        }
+      },
+      "before": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 1
+      },
+      "noweTeksty": [],
+      "consoleWarLimit": [
+        "[war-limit] tura 1: odmowa wojny naturalna 3->0 (limit wojen)"
+      ],
+      "after": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 1
+      },
+      "warPowstala": false,
+      "paraAI_gracz": {
+        "with": 3,
+        "status": "neutralni",
+        "truceUntilTurn": null,
+        "peaceUntilTurn": null,
+        "typWojny": "naturalna",
+        "turn": 1
+      }
+    },
+    {
+      "label": "S6-kontrola-AI-wypowiada-ponizej-limitu",
+      "aiId": 3,
+      "setup": {
+        "pokojZ1": {
+          "with": 1,
+          "status": "pokoj",
+          "truceUntilTurn": null,
+          "peaceUntilTurn": 11,
+          "typWojny": "naturalna",
+          "turn": 1
+        }
+      },
+      "before": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "pokoj",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": 11,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 0
+      },
+      "noweTeksty": [
+        "1 informacyjna",
+        "Zamknij wszystkie informacyjne",
+        "Wydarzenie",
+        "Inkowie wypowiedziało wojnę",
+        "Dyplomacja →",
+        "✕"
+      ],
+      "consoleWarLimit": [],
+      "after": {
+        "rows": [
+          {
+            "with": 1,
+            "status": "pokoj",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": 11,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 2,
+            "status": "neutralni",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          },
+          {
+            "with": 3,
+            "status": "wojna",
+            "truceUntilTurn": null,
+            "peaceUntilTurn": null,
+            "typWojny": "naturalna",
+            "turn": 1
+          }
+        ],
+        "naturalneWojnyLubRozejm": 1
+      },
+      "warPowstala": true,
+      "paraAI_gracz": {
+        "with": 3,
+        "status": "wojna",
+        "truceUntilTurn": null,
+        "peaceUntilTurn": null,
+        "typWojny": "naturalna",
+        "turn": 1
+      }
+    }
+  ],
+  "consoleWarLimit": [
+    "[war-limit] tura 1: odmowa wojny naturalna 3->0 (limit wojen)"
+  ],
+  "consoleErrors": []
+}
