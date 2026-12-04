@@ -74,7 +74,7 @@ import { isAiAiAllianceTickEnabled, setAiAiAllianceTickEnabledForTest, planAiAiA
 import { liczbaSojuszyCywilizacji, sojuszLimitPozwala, type AiAiAllianceLimitInput } from './game/ai-ai-alliance-limit';
 import { setAiAiDopłataMnoznikForTest } from './game/ai-ai-treaty-evaluate';
 import { isWarByAllianceStrengthEnabled, setWarByAllianceStrengthForTest, type BlokSojusznik } from './game/diplomacy-alliance-strength';
-import { isZeroTrustEnabled, setZeroTrustEnabledForTest, zeroZaufaniaProgTur, zeroTrustBreakOrders, zeroTrustCount, zeroTrustPreferredTarget, zeroTrustRecordBreak, zeroTrustStats, resetZeroTrustSession } from './game/diplomacy-zero-trust';
+import { isZeroTrustEnabled, setZeroTrustEnabledForTest, zeroZaufaniaProgTur, zeroTrustBreakOrders, zeroTrustCount, zeroTrustAdvancePair, zeroTrustPreferredTarget, zeroTrustRecordBreak, zeroTrustStats, resetZeroTrustSession } from './game/diplomacy-zero-trust';
 import { isAiAiCoalitionEnabled, setAiAiCoalitionEnabledForTest, aktualizujLidera, budujKontekstKoalicji, initLiderKoalicjiStan, loadAiAiCoalitionParams, type LiderKoalicjiStan } from './game/ai-ai-coalition';
 import { typSwiataFromMenuLabel, defaultLandFractionPercentForTyp, aktywneTypyFromMapLabel, defaultCivTypesFromMapLabel, defaultMiastaPanstwaFromMapLabel, clampMiastaPanstwaCount, type WorldGenerationPreset, DEFAULT_WORLD_DENSITY } from './map/newGameMapDefaults';
 import { buildScene, getLastSetFogMs, type SceneBuildTimings, type SceneResult } from './render/scene';
@@ -2860,7 +2860,7 @@ async function boot(): Promise<void> {
     /** Etykiety + epoka: wszyscy AI startują w tej samej epoce co gracz (E1). */
     function initAllAiOwnersForNewGame(epochId: string): void {
       resetNeighborTenureSession(); // R-WEB-DIPLO-HARDER A1: nowa gra zaczyna licznik od zera
-      resetZeroTrustSession(); // R-WEB-DIPLO-ZERO-TRUST: licznik zerowego zaufania od zera (nie w SaveGame)
+      resetZeroTrustSession(); // R-WEB-DIPLO-ZERO-TRUST: licznik zerowego zaufania od zera (zapis: meta.zeroTrustCounters, tylko gdy > 0)
       for (const oid of allAiOwnerIdsOnMap()) {
         setupAiOwnerEpoch(oid, epochId);
       }
@@ -10616,7 +10616,7 @@ async function boot(): Promise<void> {
     /** Pełny reset UI / flag przed wczytaniem innej gry (nie czyści mapy — to robi rebuild). */
     function prepareSessionForLoad(): void {
       resetNeighborTenureSession(); // R-WEB-DIPLO-HARDER A1: licznik sąsiedztwa nie przechodzi między grami/wczytaniami
-      resetZeroTrustSession(); // R-WEB-DIPLO-ZERO-TRUST: licznik zerowego zaufania nie przechodzi między grami/wczytaniami
+      resetZeroTrustSession(); // R-WEB-DIPLO-ZERO-TRUST: licznik zerowego zaufania nie przechodzi między grami; przy wczytaniu odtwarzany z meta.zeroTrustCounters (restoreGameFromSave)
       resetStuckInteractiveState();
       resetEmpireRecruitPanelSession(); // R-WEB-UI-EMPIRE-RECRUIT-PANEL-Q1: panel/stan UI nie przeżywa wczytania
       resetArmyRecruitDraftsSession();
@@ -26139,6 +26139,41 @@ async function boot(): Promise<void> {
       return Array.from(aiOwnerCivMap.keys())
         .filter(oid => isMajorAiCivForForcedPeace(oid))
         .sort((x, y) => x - y);
+    }
+
+    /**
+     * R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1 (r3): liczniki zerowego zaufania (AI -> partner) w zapisie.
+     * Diagnoza r3 (egipt, ziarno 4242, zapis T25): licznik zyl tylko w pamieci modulu i po wczytaniu startowal od 0,
+     * wiec AI zrywala umowe handlowa pary z zerowym zaufaniem o (liczba tur licznika) tur pozniej niz w grze ciaglej
+     * (umowa 4-7 trwala do t30 zamiast t26) -> inne trasy handlowe -> inny skarbiec AI od t27. Pary: gracz + AI glowne
+     * (jak w zeroTrustBreakOrders). Zwraca [] gdy flaga OFF albo brak licznikow > 0 (wtedy pole nie trafia do zapisu).
+     */
+    function zeroTrustCountersForSave(): Array<[number, number, number]> {
+      if (!isZeroTrustEnabled()) return [];
+      const ais = zeroTrustOwners();
+      const partners = [ME(), ...ais];
+      const out: Array<[number, number, number]> = [];
+      for (const ai of ais) {
+        for (const p of partners) {
+          if (p === ai) continue;
+          const n = zeroTrustCount(ai, p);
+          if (n > 0) out.push([ai, p, n]);
+        }
+      }
+      return out;
+    }
+
+    /** Odtworzenie licznikow zerowego zaufania z zapisu; brak pola (stary zapis) = pusto, jak dotad. */
+    function restoreZeroTrustCountersFromSave(raw: unknown): void {
+      resetZeroTrustSession();
+      if (!Array.isArray(raw)) return;
+      for (const row of raw) {
+        if (!Array.isArray(row) || row.length !== 3) continue;
+        const [ai, partner, n] = row as [unknown, unknown, unknown];
+        if (typeof ai !== 'number' || typeof partner !== 'number' || typeof n !== 'number') continue;
+        if (!Number.isInteger(ai) || !Number.isInteger(partner) || !Number.isInteger(n) || n < 1 || n > 10000) continue;
+        for (let i = 0; i < n; i++) zeroTrustAdvancePair(ai, partner, 0);
+      }
     }
 
     function tickZeroTrustTreaties(): void {
@@ -43096,6 +43131,8 @@ async function boot(): Promise<void> {
           wiarygodnoscP4MilestonesByOwner: Array.from(wiarygodnoscP4MilestonesByOwner.entries()),
           wiarygodnoscN7ActivePairs: Array.from(wiarygodnoscN7ActivePairs),
           aiOwnerCivMap: Array.from(aiOwnerCivMap.entries()),
+          // R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1 (r3): pole dopisywane TYLKO gdy sa liczniki > 0 (stary zapis = brak pola).
+          ...(zeroTrustCountersForSave().length > 0 ? { zeroTrustCounters: zeroTrustCountersForSave() } : {}),
           ownerDisplayName: Array.from(ownerDisplayName.entries()),
           // R-WEB-SAVE-LOAD-PLAYER-OWNED-CITY-AND-LEDGER-HISTORY-Q1 (#433): flaga „fotel kiedykolwiek
           // miał miasto” (per właściciel). Bez niej po wczytaniu gracz z 0 miastami blokował
@@ -44020,6 +44057,22 @@ async function boot(): Promise<void> {
       prunePendingForcedPeace();
       if (pendingForcedPeaceTreaties.length > 0) {
         if (!quiet) console.warn('[EndTurn] blocked: oczekujący pokój wymuszony');
+        return false;
+      }
+      // Q62=A (ECHO 2026-12-04): otwarte okno audiencji, karta odkrycia technologii albo panel
+      // łączenia armii blokuje koniec tury (klawisz N, hak, advanceSeat). Okno zamyka gracz
+      // własnym przyciskiem, a komunikat przy próbie zakończenia tury daje hintEndTurnBlocked().
+      // Sprawdzane na końcu, więc priorytety istniejących blokad się nie zmieniają.
+      if (isDiplomacyAudienceOpen()) {
+        if (!quiet) console.warn('[EndTurn] blocked: otwarta audiencja dyplomatyczna');
+        return false;
+      }
+      if (isTechDiscoveryNoticeOpen()) {
+        if (!quiet) console.warn('[EndTurn] blocked: otwarta karta odkrycia technologii');
+        return false;
+      }
+      if (isArmyMergePanelOpen()) {
+        if (!quiet) console.warn('[EndTurn] blocked: otwarty panel łączenia armii');
         return false;
       }
       return true;
@@ -53854,6 +53907,8 @@ async function boot(): Promise<void> {
       aiSkarbiecByOwner.clear();
       aiGoldIncomeByOwner.clear();
       aiFoodTickNetByOwner.clear();
+      // R-WEB-SAVE-LOAD-AI-STATE-DIVERGENCE-DIAG-Q1 (r3): liczniki zerowego zaufania (brak pola = 0, jak dotad).
+      restoreZeroTrustCountersFromSave((saved.meta as { zeroTrustCounters?: unknown } | undefined)?.zeroTrustCounters);
       const savedAiSkarbiec = saved.meta?.aiSkarbiecByOwner as Array<[number, number]> | undefined;
       if (savedAiSkarbiec?.length) {
         for (const [oid, v] of savedAiSkarbiec) aiSkarbiecByOwner.set(oid, v);

@@ -603,6 +603,32 @@ function scenarioI(PB, src) {
   return { activeSurvives, staleCleared, orphanOverlayCleared };
 }
 
+// [M] MODALBLOCK (Q62=A): koniec tury zablokowany przy otwartym oknie audiencji / karcie technologii /
+// panelu łączenia armii, dla każdego wejścia (advanceSeat, triggerPlayerEndTurn); po zamknięciu kończy.
+function scenarioM(PB, src, windowKey, entry) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  env[windowKey] = true;
+  const r = {};
+  r.c1 = click(env, entry);
+  advanceFakeClock(60);
+  r.c2 = click(env, entry);
+  r.endWhileOpen = env.endTurnCalls.length;
+  r.canEndWhileOpen = env.api.canPlayerInitiateEndTurn(true);
+  env[windowKey] = false;
+  r.c3 = click(env, entry);
+  r.endAfterClose = env.endTurnCalls.length;
+  return r;
+}
+
+function scenarioMControl(PB, src, entry) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  const r = { c1: click(env, entry) };
+  r.endNoWindow = env.endTurnCalls.length;
+  return r;
+}
+
 async function main() {
   console.log('== endturn-battle-deadlock-exec-test (R-WEB-ENDTURN-BATTLE-DEADLOCK-Q1 r6) ==');
   const PB = await loadPreBattle();
@@ -722,7 +748,16 @@ async function main() {
   const m3d = scenarioD(PB, M3, 'advanceSeat');
   ok(m3d.threwOut === true, '[F-M3] usunięcie try/catch CZERWIENI scenariusz D (wyjątek wychodzi z kliknięcia)');
 
-  const M4 = replaceOnce(MAIN_FIXED,
+  // Q62=A: nowe trzy bramki okien (scenariusz M) maskowałyby osłabienie bramki kolejki w C2 (bo
+  // ta sama audiencja też blokuje). Mutant M4 testuje więc klauzulę kolejki na źródle BEZ nowych
+  // bramek okien (tak jak baza f3379986c), żeby wynik M4 nie zależał od Q62.
+  const MB_NEW = [
+    "      if (isDiplomacyAudienceOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: otwarta audiencja dyplomatyczna');\n        return false;\n      }\n",
+    "      if (isTechDiscoveryNoticeOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: otwarta karta odkrycia technologii');\n        return false;\n      }\n",
+    "      if (isArmyMergePanelOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: otwarty panel łączenia armii');\n        return false;\n      }\n",
+  ];
+  const MAIN_BASE_GATES = MB_NEW.reduce((src, nd) => (src.includes(nd) ? replaceOnce(src, nd, '') : src), MAIN_FIXED);
+  const M4 = replaceOnce(MAIN_BASE_GATES,
     "      if (isPreBattleOpen() || hasPendingAutoPreBattle()) {\n        if (!quiet) console.warn('[EndTurn] blocked: preBattleOpen'",
     "      if (isPreBattleOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: preBattleOpen'");
   const m4c2 = scenarioC2(PB, M4);
@@ -765,6 +800,42 @@ async function main() {
   const jm = scenarioJ(PB, M8);
   ok(!(jm.queuedAfter === true && jm.screen === false),
     '[F-M8] usunięcie bramki technologii CZERWIENI scenariusz J (kasowanie pod modalem)');
+
+  // [M] MODALBLOCK (Q62=A): okno (audiencja / karta technologii / panel armii) blokuje koniec tury
+  const WINDOWS = [['audience', 'audiencja dyplomatyczna'], ['techNotice', 'karta technologii'], ['armyMerge', 'panel armii']];
+  // Komunikat dla gracza (zarzut 1 Evaluatora): przy każdym oknie hintEndTurnBlocked() musi
+  // pokazać właściwą podpowiedź (ta sama treść co w main.ts, gałęzie ~:44057-44076).
+  const WINDOW_HINT = {
+    audience: 'Zamknij okno audiencji dyplomatycznej, potem zakończ turę.',
+    techNotice: 'Zamknij kartę odkrycia technologii, potem zakończ turę.',
+    armyMerge: 'Zamknij panel łączenia armii, potem zakończ turę.',
+  };
+  for (const entry of ['advanceSeat', 'triggerPlayerEndTurn']) {
+    const ctl = scenarioMControl(PB, MAIN_FIXED, entry);
+    ok(ctl.endNoWindow >= 1, '[M-ctl ' + entry + '] bez okna tura się kończy');
+    for (const [key, label] of WINDOWS) {
+      const m = scenarioM(PB, MAIN_FIXED, key, entry);
+      ok(m.endWhileOpen === 0 && m.c1.ended === 0 && m.c2.ended === 0 && m.canEndWhileOpen === false,
+        '[M ' + entry + '/' + key + '] przy otwartym oknie (' + label + ') tura NIE kończy się');
+      ok(m.c1.hint === WINDOW_HINT[key] || m.c2.hint === WINDOW_HINT[key],
+        '[M-HINT ' + entry + '/' + key + '] przy otwartym oknie (' + label + ') gracz dostaje podpowiedź: ' + WINDOW_HINT[key]);
+      ok(m.endAfterClose >= 1, '[M ' + entry + '/' + key + '] po zamknięciu okna tura się kończy (brak deadlocku)');
+    }
+  }
+  // [M-MUT] usunięcie każdego z trzech warunków czerwieni scenariusz M
+  const MB = [
+    ["      if (isDiplomacyAudienceOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: otwarta audiencja dyplomatyczna');\n        return false;\n      }\n", 'audience', 'audiencja'],
+    ["      if (isTechDiscoveryNoticeOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: otwarta karta odkrycia technologii');\n        return false;\n      }\n", 'techNotice', 'karta technologii'],
+    ["      if (isArmyMergePanelOpen()) {\n        if (!quiet) console.warn('[EndTurn] blocked: otwarty panel łączenia armii');\n        return false;\n      }\n", 'armyMerge', 'panel armii'],
+  ];
+  // Zarzut 2 Evaluatora: mutacje sprawdzane dla OBU wejść (advanceSeat i triggerPlayerEndTurn).
+  for (const [needle, key, label] of MB) {
+    const mut = MAIN_FIXED.includes(needle) ? replaceOnce(MAIN_FIXED, needle, '') : MAIN_FIXED;
+    for (const entry of ['advanceSeat', 'triggerPlayerEndTurn']) {
+      const mm = scenarioM(PB, mut, key, entry);
+      ok(mm.endWhileOpen >= 1, '[M-MUT ' + entry + ' ' + label + '] usunięcie warunku okna CZERWIENI scenariusz M (tura kończy się pod oknem)');
+    }
+  }
 
   // K (NONDET-AUDIT r4, zarzut 3): wyjatek flusha -- charakterystyka obecnego kodu
   const k = scenarioK(PB, MAIN_FIXED);
