@@ -1,3 +1,9 @@
+## ROBOCZA d06dc03e -- 2026-12-04 -- FALA 960: Wyjątek przy pokazywaniu bitwy nie gubi kolejnej, zegar kolejki bitew nie kasuje bitwy pod otwartą kartą technologii (testowa)
+
+- Naprawa błędu kolejki bitew przed Zakończ turę: gdy pokazanie jednej odłożonej bitwy rzuca wyjątek, następna bitwa nie jest kasowana przez zegar 8 s w tym samym kliknięciu (wiek liczony od ostatniej nieudanej próby); zegar nie czyści kolejki, dopóki otwarta jest karta odkrycia technologii; poprawki testów końca tury (fixtura 54/0, odporność mutacji)
+- Weryfikacja: tsc 0, logic 213/213, endturn-battle-deadlock-exec-test 54/0 (przed poprawką fixtury 47/7), scenariusz K czerwony na bazie → zielony; bramki: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, unit-power 6/0, ai-test 297/0, save-block 0/0; merge FC b5c152d45 na main b719a211d bez konfliktów
+- Limity: Zegar 8 s w zwykłej grze się nie uruchamia (14 przebiegów, 247 kliknięć), więc poprawka dotyczy rzadkiego przypadku wyjątku; element, który rzucił wyjątek, nadal jest odrzucany z logiem; koniec tury pod otwartą kartą technologii skrótem NIEZWERYFIKOWANY (MODALKEY w toku)
+
 ## ROBOCZA e912ea71 -- 2026-12-04 -- FALA 959: Teksty zgodne z regułami, AI przejmuje puste miasto gracza od razu, teza o wzroście (testowa)
 
 - Poradnik i encyklopedia: zapis przed bitwą także przy ataku AI, zerwanie umowy handlowej i NAP po 5 turach zerowego zaufania, hinty miast-państw, brak surowców obywateli obniża Rozwój o 1 pkt % (stopka panelu imperium i spis treści); AI zajmuje puste miasto gracza od razu także w fazie zbiórki generała (Q57=C)

@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "e912ea71401f0cf143335c013c45407e",
-  "bundleSha256": "159b71cb9158d9b98deae12ac5268029b04cf76598ea594faa3fcf3e87bc36a6",
-  "bundleBytes": 15070993,
+  "bundleMd5": "d06dc03e3ece176bccceea0db3cb2b06",
+  "bundleSha256": "b127c9f659b6f9ef95e90b1d87c055660700b9b56e44106b2b7195ea0da4f711",
+  "bundleBytes": 15071063,
   "sourceSnapshot": {
-    "source": "main dc4149b70 + kandydat FALI 959 e2c45b6ab (TXTFIX2 + TXTFIX3 + AIEMPTYCITY)",
+    "source": "main b719a211d (FALA 959) + kandydat FALI 960 b5c152d45 (NONDET r5 + ENDFIX + TECHGATE)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 959: Poradnik i encyklopedia: zapis przed bitwą także przy ataku AI, zerwanie umowy handlowej i NAP po 5 turach zerowego zaufania, hinty miast-państw, brak surowców obywateli obniża Rozwój o 1 pkt % (stopka panelu imperium i spis treści); AI zajmuje puste miasto gracza od razu także w fazie zbiórki generała (Q57=C)"
+    "FALA 960: Naprawa błędu kolejki bitew przed Zakończ turę: gdy pokazanie jednej odłożonej bitwy rzuca wyjątek, następna bitwa nie jest kasowana przez zegar 8 s w tym samym kliknięciu (wiek liczony od ostatniej nieudanej próby); zegar nie czyści kolejki, dopóki otwarta jest karta odkrycia technologii; poprawki testów końca tury (fixtura 54/0, odporność mutacji)"
   ],
   "verification": [
-    "tsc 0, logic 213/213, wiki-rules-text-guard-test 18/0, ai-gathering-empty-city-capture-test 14/0, merge FC e2c45b6ab na origin/main dc4149b70 bez konfliktów; scenariusz na żywo: stolica gracza zajęta w T5 zamiast po T13"
+    "tsc 0, logic 213/213, endturn-battle-deadlock-exec-test 54/0 (przed poprawką fixtury 47/7), scenariusz K czerwony na bazie → zielony; bramki: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, unit-power 6/0, ai-test 297/0, save-block 0/0; merge FC b5c152d45 na main b719a211d bez konfliktów"
   ],
   "limits": [
-    "Skutek Q57=C w pełnej partii 60 tur NIE ZMIERZONO w chwili wdrożenia (SMOKE w toku); AI zajmuje puste miasto szybciej — gra może się kończyć wcześniej niż dotąd"
+    "Zegar 8 s w zwykłej grze się nie uruchamia (14 przebiegów, 247 kliknięć), więc poprawka dotyczy rzadkiego przypadku wyjątku; element, który rzucił wyjątek, nadal jest odrzucany z logiem; koniec tury pod otwartą kartą technologii skrótem NIEZWERYFIKOWANY (MODALKEY w toku)"
   ],
-  "finalControl": "Final Control PASS (INTEG1 51116a758, TXTFIX3 529155f66)",
+  "finalControl": "Final Control PASS-WITH-NOTES (NONDET r5 31fbcb39c, ENDFIX 06f496bdb, TECHGATE 1fa515c37)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-04T18:34:09",
+  "hubGeneratedAt": "2026-12-04T20:10:11",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "e912ea71401f0cf143335c013c45407e",
-      "sizeBytes": 15070993
+      "md5": "d06dc03e3ece176bccceea0db3cb2b06",
+      "sizeBytes": 15071063
     }
   ],
-  "md5": "e912ea71401f0cf143335c013c45407e",
+  "md5": "d06dc03e3ece176bccceea0db3cb2b06",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
