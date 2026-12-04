@@ -142,7 +142,7 @@ async function probeOnce(browser) {
 }
 
 async function main() {
-  const launch = () => chromium.launch({ headless: true, executablePath: resolveChromePath() || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const launch = () => chromium.launch({ headless: true, executablePath: resolveChromePath() || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'].concat(process.env.JS_FLAGS ? ['--js-flags=' + process.env.JS_FLAGS] : []) });
   let shared = MODE === 'warm' ? await launch() : null;
   try {
     for (let i = 1; i <= N; i++) {
