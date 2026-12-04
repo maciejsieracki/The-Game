@@ -1,0 +1,1 @@
+CLOCKPROBE {"seed":4242,"run":"7","turns":23,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":23,"retries":0,"gateFixes":2,"abort":"PORAZKA gracza (cities=0, gameOver) po 23 turach"}

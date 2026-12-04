@@ -1,0 +1,48 @@
+diff --git a/gra/src/ui/preBattle.ts b/gra/src/ui/preBattle.ts
+index 3663c57c7..c9122f3d9 100644
+--- a/gra/src/ui/preBattle.ts
++++ b/gra/src/ui/preBattle.ts
+@@ -207,6 +207,7 @@ let activePreBattleRetreat: boolean = false;
+  * barbarian attack loop in main.ts processes all commands synchronously with `continue`,
+  * never awaiting resolution). A queue guarantees every deferred attack eventually gets its
+  * own preBattle window, in order. */
++let lastFlushFailureAt = 0;
+ const deferredAutoRequests: { info: PreBattleInfo; cb: PreBattleCallbacks; opts?: PreBattleOptions; enqueuedAt: number }[] = [];
+ 
+ /** Wpięcie silnika — jak configureCityPanel (P0-D4). */
+@@ -372,7 +373,12 @@ export function hasPendingAutoPreBattle(): boolean {
+  */
+ export function oldestPendingAutoPreBattleAgeMs(): number {
+   if (deferredAutoRequests.length === 0) return 0;
+-  return Date.now() - deferredAutoRequests[0]!.enqueuedAt;
++  // NONDET-AUDIT r5 (klasa A, sciezka wyjatku): wiek liczony od ostatniej NIEUDANEJ PROBY pokazania
++  // (wyjatek w showPreBattle), jesli byla pozniej niz enqueuedAt -- zegar 8 s nie kasuje elementu B
++  // w tym samym kliku, w ktorym element A wlasnie rzucil wyjatek. Sciezka bez wyjatku: bez zmian.
++  // / EN: age counts from the last FAILED show attempt when later than enqueuedAt, so the 8 s clock
++  // does not wipe item B in the same click where item A just threw. No-exception path unchanged.
++  return Date.now() - Math.max(deferredAutoRequests[0]!.enqueuedAt, lastFlushFailureAt);
+ }
+ 
+ /**
+@@ -395,6 +401,7 @@ export function clearDeferredAutoPreBattleQueue(): void {
+     console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + ' zaległych żądań)');
+   }
+   deferredAutoRequests.length = 0;
++  lastFlushFailureAt = 0;
+ }
+ 
+ /**
+@@ -422,7 +429,12 @@ export function flushDeferredAutoPreBattle(): void {
+   if (deferredAutoRequests.length === 0) return;
+   if (isPreBattleOpen() || pbCfg.isOtherEndTurnModalOpen?.() === true) return;
+   const req = deferredAutoRequests.shift()!;
+-  showPreBattle(req.info, req.cb, req.opts);
++  try {
++    showPreBattle(req.info, req.cb, req.opts);
++  } catch (e) {
++    lastFlushFailureAt = Date.now(); // NONDET-AUDIT r5: patrz oldestPendingAutoPreBattleAgeMs
++    throw e; // wywolujacy (flushDeferredPreBattleSafely) loguje i sprzata ekran jak dotad
++  }
+ }
+ 
+ let styleInjected = false;

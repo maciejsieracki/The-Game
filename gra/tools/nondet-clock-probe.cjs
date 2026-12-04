@@ -84,8 +84,12 @@ async function main() {
   const errors = [];
   const counts = { clockA: 0, clockB: 0, orphan: 0 };
   page.on('pageerror', e => errors.push(e.message));
+  const consoleRing = []; const navLog = [];
+  page.on('crash', () => navLog.push('PAGE_CRASH ' + Date.now()));
+  page.on('framenavigated', f => { if (f === page.mainFrame()) navLog.push('NAV ' + f.url().slice(-60) + ' ' + Date.now()); });
   page.on('console', m => {
     const t = m.text();
+    consoleRing.push(t.slice(0, 160)); if (consoleRing.length > 60) consoleRing.shift();
     if (/Deferred preBattle queue stuck >8000ms/.test(t)) counts.clockA++;
     if (/Force-clearing stuck transition \(>8s\)/.test(t)) counts.clockB++;
     if (/Clearing orphan turn transition overlay/.test(t)) counts.orphan++;
@@ -100,7 +104,11 @@ async function main() {
     await page.waitForTimeout(3000);
     await closeCivWelcome(page);
 
-    let turn = await page.evaluate(() => window.__nnsMeasureDebug.gateInfo().turn);
+    const readState = () => page.evaluate(() => ({
+      t: window.__nnsMeasureDebug.gateInfo().turn, cities: window.__nnsMeasureDebug.playerCities(),
+      awaitFirst: window.__nnsMeasureDebug.awaitingFirstCity(), p: window.__aiTradeWiringTestDebug.battleState().pendingAuto,
+    }));
+    let turn = (await readState()).t;
     while (summary.turns < TURNS) {
       await closeModals(page);
       const pendingBefore = await page.evaluate(() => window.__aiTradeWiringTestDebug.battleState().pendingAuto);
@@ -109,33 +117,32 @@ async function main() {
       const seen = new Set();
       await rejectAwaitingAiOffers(page, seen);
       await acceptForcedPeace(page, {}, null);
-      const rect = await page.evaluate(() => {
-        const b = document.querySelector('button[data-end]');
-        if (!b) return null;
-        const r = b.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
-      if (!rect) throw new Error('brak przycisku Zakończ turę w turze ' + turn);
+      const rect = await page.evaluate(() => !!document.querySelector('button[data-end]'));
+      if (!rect) { summary.abort = 'brak przycisku Zakoncz ture w turze ' + turn; break; }
       const before = { ...counts };
-      // r4: bramka konca tury (skarbiec/zywnosc, NNS) blokuje klik bez zmiany stanu -> jak w harnessach _live-ready.cjs
+      // bramka konca tury (skarbiec/zywnosc, NNS) blokuje klik bez zmiany stanu -> jak w harnessach _live-ready.cjs
       const gate = await prepareEndTurnGate(page); if (gate.changed) summary.gateFixes++;
-      // r4: klik myszy nie uruchamia tury w tym przebiegu (canEnd=true, tura 1 stoi); harness advanceOneTurn uzywa endTurn() hooka po bramce
+      const pre = await readState();
+      // r5 (diagnoza r4): "reset odczytu tury do 1" = gracz stracil WSZYSTKIE miasta (cities=0, konsola: "blocked: gameOver"),
+      // po kilkunastu sekundach gra sama startuje nowa partie (mapGen, turn=1). To cecha gry (porazka), nie blad sondy.
+      if (pre.cities === 0 && !pre.awaitFirst) { summary.abort = 'PORAZKA gracza (cities=0, gameOver) po ' + summary.turns + ' turach'; break; }
       await page.evaluate(() => window.__nnsMeasureDebug.endTurn());
       summary.endTurnClicks++;
       const tStart = Date.now();
-      let nt = turn; let pendingSamples = 0;
-      while (Date.now() - tStart < 240000) {
+      let nt = turn; let pendingSamples = 0; let stable = 0; let anomaly = null;
+      // r5: tura przyjmowana TYLKO gdy odczyt = turn+1 w 2 kolejnych probkach; reset (odczyt < turn) = anomalia, run przerwany z diagnoza
+      while (Date.now() - tStart < 60000) {
         await page.waitForTimeout(250);
-        const s = await page.evaluate(() => ({ t: window.__nnsMeasureDebug.gateInfo().turn, p: window.__aiTradeWiringTestDebug.battleState().pendingAuto }));
-        if (s.p) pendingSamples++;
-        nt = s.t;
-        if (nt !== turn) break;
+        const s2 = await readState();
+        if (s2.p) pendingSamples++;
+        if (s2.t < turn) { anomaly = { kind: 'RESET', pre, post: s2, urlNow: page.url(), navs: navLog.slice(-5), consoleTail: consoleRing.slice(-25) }; break; }
+        if (s2.t === turn + 1) { stable++; nt = s2.t; if (stable >= 2) break; } else stable = 0;
       }
-      if (nt === turn) {
-        summary.retries++;
-        const dump = await page.evaluate(() => ({ gate: window.__nnsMeasureDebug.gateInfo(), battle: window.__aiTradeWiringTestDebug.battleState(), overlays: [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).position === 'fixed' && e.offsetParent !== null).slice(0, 12).map(e => (e.className || e.id || e.tagName) + ': ' + (e.innerText || '').replace(/\s+/g, ' ').slice(0, 90)) }));
+      if (anomaly || nt !== turn + 1 || stable < 2) {
+        summary.abort = anomaly ? (pre.cities === 0 ? 'PORAZKA gracza -> auto-nowa gra; odczyt tury ' : 'RESET odczytu tury do ') + anomaly.post.t + ' (poprzednio ' + turn + ')' : 'timeout 60 s w turze ' + turn;
+        const dump = anomaly || { kind: 'TIMEOUT', pre, post: await readState(), battle: await page.evaluate(() => window.__aiTradeWiringTestDebug.battleState()), consoleTail: consoleRing.slice(-25) };
         console.log('CLOCKDUMP', JSON.stringify(dump));
-        throw new Error('tura nie zmienila sie w ciagu 240 s (tura ' + turn + ')');
+        break;
       }
       summary.pendingSamplesInTransition += pendingSamples;
       const row = {
