@@ -15,7 +15,11 @@
  *
  * Użycie: node seed-world-probe.cjs <outDir> <mode> <n> [budgetSec]
  * Zmienne: SAVESTATE_DIST = katalog zbudowanego bundle (index.html), SEED (domyślnie 1), CIV (domyślnie rzymianie).
+ *   NO_RESEED=1 -- NIE nadpisuje Math.random (SEED_SCRIPT wyłączony): tryb naturalny przeglądarki.
+ *   Domyślnie (bez NO_RESEED) Math.random jest zastępowany PRNG zasianym SEED (dla powtarzalności pomiaru).
  * Każdy przebieg zapisywany do <outDir>/<mode>-<i>.json; kolejne wywołanie wznawia od brakującego.
+ * Tryb podsumowania: node seed-world-probe.cjs <outDir> warm|cold 0 0 summary -- klasa A (najczęstszy md5),
+ *   klasa B i porównanie pole po polu przez diffWorlds (miasta/jednostki po id).
  */
 const fs = require('fs');
 const path = require('path');
@@ -75,7 +79,8 @@ async function probeOnce(browser) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('[pageerror] ' + String(e).slice(0, 300)));
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
-  await page.addInitScript(SEED_SCRIPT, (0x9e3779b9 ^ SEED) | 0);
+  // NO_RESEED=1: bez nadpisania Math.random (tryb naturalny, zgodny z zwykla gra w przegladarce)
+  if (process.env.NO_RESEED !== '1') await page.addInitScript(SEED_SCRIPT, (0x9e3779b9 ^ SEED) | 0);
   await page.route(ORIGIN + '/**', (route) => {
     const u = new URL(route.request().url());
     const rel = u.pathname === '/' ? 'index.html' : u.pathname.replace(/^\//, '');
@@ -134,12 +139,43 @@ async function main() {
   } finally { if (shared) await shared.close().catch(() => {}); }
 }
 
+// Klasyfikacja A/B: klasa A = najczestszy md5 (przy remisie: md5 pierwszego pliku alfabetycznie); B = pozostale.
+// Dla kazdej klasy B: pole po polu porownanie z A (miasta po id, jednostki po id): liczba roznic + pierwsza roznica.
+function diffWorlds(a, b) {
+  const out = [];
+  if (a.menuCivId !== b.menuCivId) out.push('menuCivId ' + a.menuCivId + '!=' + b.menuCivId);
+  if (JSON.stringify(a.playerStartHex) !== JSON.stringify(b.playerStartHex)) out.push('playerStartHex');
+  for (const key of ['cities', 'units']) {
+    const ma = new Map(a[key].map((r) => [r[0], r]));
+    const mb = new Map(b[key].map((r) => [r[0], r]));
+    const ids = new Set([...ma.keys(), ...mb.keys()]);
+    let n = 0;
+    for (const id of ids) {
+      const ra = ma.get(id), rb = mb.get(id);
+      if (!ra || !rb) { n++; if (out.length < 12) out.push(key + ' id ' + id + (ra ? ' tylko w A' : ' tylko w B')); continue; }
+      if (JSON.stringify(ra) !== JSON.stringify(rb)) { n++; if (out.length < 12) out.push(key + ' id ' + id + ': A=' + JSON.stringify(ra) + ' B=' + JSON.stringify(rb)); }
+    }
+    out.push(key + ': roznic=' + n);
+  }
+  return out;
+}
 if (process.argv[6] === 'summary') {
   const rows = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const d = JSON.parse(fs.readFileSync(path.join(OUT_DIR, f), 'utf8'));
-    return { f, md5: d.md5 || null, err: d.error || null, nCities: d.nCities, nUnits: d.nUnits };
+    return { f, md5: d.md5 || null, err: d.error || null, nCities: d.nCities, nUnits: d.nUnits, world: d.world || null };
   });
-  console.log(JSON.stringify(rows, null, 1));
+  const ok = rows.filter((r) => r.md5);
+  const cnt = new Map();
+  for (const r of ok) cnt.set(r.md5, (cnt.get(r.md5) || 0) + 1);
+  const classA = [...cnt.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0];
+  const aMd5 = classA ? classA[0] : null;
+  const refWorld = ok.find((r) => r.md5 === aMd5);
+  const summary = {
+    n: rows.length, ok: ok.length, errors: rows.filter((r) => r.err).map((r) => r.f + ': ' + r.err),
+    md5Counts: Object.fromEntries([...cnt.entries()]), classA: aMd5,
+    classB: ok.filter((r) => r.md5 !== aMd5).map((r) => ({ f: r.f, md5: r.md5, diff: diffWorlds(refWorld.world, r.world) })),
+  };
+  console.log(JSON.stringify(summary, null, 1));
 } else {
   main().catch((e) => { console.error('BLAD', (e && e.stack) || e); process.exit(2); });
 }
