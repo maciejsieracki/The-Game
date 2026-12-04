@@ -113,15 +113,40 @@ const map = makeMap();
     !cmds.some(c => c.type === 'move' && c.targetCityId === 'enemy-empty'));
 }
 
-// --- Kontrola 6: jedno puste miasto -> tylko jedna jednostka je przejmuje w tej turze.
+// --- Kontrola 6: dwie jednostki obok TEGO SAMEGO pustego miasta (18,4) -> tylko jedna przejmuje
+// w tej turze; druga (18,3, sąsiad miasta, dystans 1) zostaje w zbiórce i idzie do wodza.
+// Mutacja usuwająca !claimedCityIds.has(c.id) musi być wykryta przez tę kontrolę.
 {
   const { leader, opts } = gatheringOpts(5);
   const a = unit('infantry-a', 17, 4);
-  const b = unit('infantry-b', 17, 3);
+  const b = unit('infantry-b', 18, 3);
   const cmds = M.decideAITurn(1, [leader, a, b], makeCities(), map, data, opts);
   const capturing = cmds.filter(c => c.type === 'move' && c.targetCityId === 'enemy-empty');
-  check('gathering: at most one unit claims the same empty city per turn',
-    capturing.length <= 1, JSON.stringify(capturing));
+  check('gathering: at most one unit claims the same empty city per turn (exactly one here)',
+    capturing.length === 1, JSON.stringify(capturing));
+  check('gathering control: the second adjacent unit (not claiming) keeps mustering toward the General',
+    cmds.some(c => c.type === 'move' && c.unitId === b.id && c.targetCityId === undefined),
+    JSON.stringify(cmds));
+}
+
+// --- Kontrola 7: miasto z palisadą (budynek obronny w cityBuildings) nie jest przejmowane w zbiórce.
+{
+  const { leader, opts } = gatheringOpts(5, { cityBuildings: { 'enemy-empty': ['palisada'] } });
+  const scout = unit('infantry-adjacent', 17, 4);
+  const cmds = M.decideAITurn(1, [leader, scout], makeCities(), map, data, opts);
+  check('gathering control: city with palisada (cityBuildings) is not captured in gathering',
+    !cmds.some(c => c.type === 'move' && c.unitId === scout.id && c.targetCityId === 'enemy-empty'),
+    JSON.stringify(cmds));
+}
+
+// --- Kontrola 8: miasto poza widocznością gracza (visibleHexes bez jego heksu) nie jest przejmowane.
+{
+  const { leader, opts } = gatheringOpts(5, { visibleHexes: new Set() });
+  const scout = unit('infantry-adjacent', 17, 4);
+  const cmds = M.decideAITurn(1, [leader, scout], makeCities(), map, data, opts);
+  check('gathering control: city not visible to the AI is not captured in gathering',
+    !cmds.some(c => c.type === 'move' && c.unitId === scout.id && c.targetCityId === 'enemy-empty'),
+    JSON.stringify(cmds));
 }
 
 console.log(`\nai-gathering-empty-city-capture: ${passed} passed, ${failed} failed`);
