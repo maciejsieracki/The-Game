@@ -147,3 +147,52 @@ Konflikt 3 — limit ujść 7 kontra dawny poziom: wg zarzutu 8 dawny poziom sam
 Orkiestrator: (a) rozstrzygnąć Konflikt 1 (baza porównawcza) i Konflikt 3 (limit 7 kontra dawny poziom) — pytanie ABC do właściciela przez turniej C-018 z wariantami A/B/C powyżej; (b) po decyzji: runda 3/5 z wybranym wariantem, dokończenie testów river-coast-streams-q47b i river-sea-buffer, bramki gry, pomiar Ziemi medium i czas przeplatany.
 
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+## OBRONA RUNDA 3 (Operator Haiku, obrona zarzutów Evaluatora r3; baza kandydat 2494088581e1971f2c0f185e1bf28ebf3fd82c5f)
+
+STATUS: DECISION_REQUIRED (zarzut 1 przyjęty i wdrożony; wynik zakresu wymaga decyzji właściciela, zob. §DECYZJA)
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56=A — pokrycie wnętrz DUŻYCH lądów rzekami wraca do dawnego poziomu; limit ujść 7 nietknięty.
+ZMIANY/COMMIT: `gra/src/map/gen-helpers.ts` (zakres fazy 57+; usunięta martwa gałąź `grow`, `RIVER_INTERIOR_EXTRA_ROUNDS`, `RIVER_INTERIOR_TRIES_PER_ROUND`, parametr `diagTarget`, zmienna `coverTried`), `gra/tools/river-interior-coverage-measure.cjs` (usunięty wariant RIV_ALGO=grow z opisu; komentarz zakresu), `dyspozycje/.../30-obrona-claude.md`. Commit: patrz pole sha raportu.
+TESTY: (uruchomione po zmianach, liczby z surowego wyjścia)
+- tsc --noEmit: exit 0 (w gra/, po npm ci --ignore-scripts w worktree).
+- river-interior-coverage-test: 35 pass / 5 fail. Wszystkie A (0 łamań ujść, 9/9) PASS; B1/B2 PASS na Kontynentach/Ziemi; C determinizm PASS (177/177). FAIL: B3a Kontynenty 42 (śr. 0,839 > 0,755×1,1=0,830); B3a Wyspy 42 (1,265 > 0,910×1,1=1,001), Wyspy 7 (1,400 > 1,044), Wyspy 777 (1,452 > 0,997); B3b Wyspy 777 (>5: 0,93% > 0,07%×1,1+0,5 pp=0,58%).
+- river-mouth-gap-scaled 10/0; river-mouth-gap-enforce 4/0; river-coast-streams-q47b 12/0; river-sea-buffer 9/0 (wszystkie NA ZMIENIONYM KODZIE).
+- river-tree-proportion 88/0 (PASS, po zmianie zakresu).
+- NIE ZMIERZONO w tej rundzie: czas CPU (kryterium ≤+25%: zakres węższy, nie mierzono ponownie), rivers=medium, bramki tsc-logic/tech-tree/research/unit-replace/combat/unit-power (kod generatora nie zmienia logiki gry poza mapą; nie uruchomiono ponownie).
+
+### Odpowiedzi na zarzuty Evaluatora r3
+1. Zakres fazy od 8 pól — PRZYJMUJĘ. Dispatch i ECHO właściciela mówią o „DUŻYCH lądach”; próg 8 wybrałem sam w r3 bez zgody właściciela. Poprawka: `RIVER_INTERIOR_COVER_MIN_MASS = 57`. Skutek zmierzony: Wyspy (masy 8–56) wypadają z fazy i nie osiągają dawnego poziomu (śr. 1,27–1,45 vs dawny 0,91–0,95); Kontynenty 42 śr. 0,839 (wcześniej 0,814 przy 8). Testy B3 pokazują to jawnie (FAIL), nie są osłabiane. To jest decyzja właściciela — zob. §DECYZJA.
+2. Cel ciaśniejszy niż dawny poziom — PRZYJMUJĘ (fakt). Cel stały 0,8 / 0 pól >5 jest ciaśniejszy niż dawny poziom na większości map (Ziemia: dawny śr. 1,50–1,59, nowy 0,76–1,01; liczba ścieżek 2–4× więcej). Jeden stały próg nie oddaje „dawnego poziomu” per mapa; to nie zmieniłem w tej rundzie, bo zmiana progu zmienia gęstość rzek (decyzja gry). Opcje w §DECYZJA.
+3. Faza pokrycia ignoruje gęstość rzek — PRZYJMUJĘ (potwierdzone czytaniem kodu: w `commitShortStream`/fazie pokrycia nie ma odniesienia do `RIVER_DENSITY`/ustawienia gęstości). Naprawa wymaga zasady gry (czy niska gęstość ma ograniczać pokrycie), więc nie wybieram jej sam — zob. §DECYZJA.
+4. OLD_LEVEL nieodtwarzalne narzędziem w repo — PRZYJMUJĘ. Nie zrobiłem próby odtworzenia na dc4149b70 w tej rundzie (brak czasu i brak dowodu, że da się to zrobić tym samym narzędziem). Stałe pozostają z pomiaru r2 (zapisanego w komentarzu testu jako pomiar dc4149b70). Luz 0,5 pp w B3b zostawiam bez zmiany — zmiana luzu byłaby osłabieniem testu.
+5. Kontynenty 42: 0,33% lądu >5 pól — PRZYJMUJĘ. Cel „0 pól >5” dotyczy mas w zakresie fazy (57+); nie zmierzyłem rozkładu per masa, więc nie mogę dowieść, że te 5 pól leży poza zakresem. Po zmianie zakresu wynik na tej mapie to nadal 0,33% (B3b PASS w granicach luzu, B1 ≤4% PASS).
+6. Martwy kod (grow, EXTRA_ROUNDS, moduł-globalne strojenie) — PRZYJMUJĘ i NAPRAWIONO: usunięto gałąź `grow`, `RIVER_INTERIOR_EXTRA_ROUNDS`, `RIVER_INTERIOR_TRIES_PER_ROUND`, `coverTried`, parametr `diagTarget`. Zostają: `riverInteriorCoverTuning` z `onAttempt` (hook diagnostyczny i narzędzie pomiaru, testowany przez RIV_DIAG) oraz `setRiverInteriorCoverTuning` (test/pomiar). tsc 0.
+
+### Tabela 9 map (rivers=high, lądu 0,3, PO zmianie zakresu na 57+; wartości z surowego wyjścia testu)
+| mapa | >5 pól (nowe) | śr. (nowe) | dawny >5 / śr. | ocena |
+|---|---|---|---|---|
+| Kontynenty 42 | 0,33% | 0,839 | 0,00% / 0,755 | B3a FAIL (+0,8%) |
+| Kontynenty 7 | 0,00% | 0,813 | 0,00% / 0,826 | PASS |
+| Kontynenty 777 | 0,00% | 0,835 | 0,27% / 0,792 | PASS |
+| Wyspy 42 | 0,79% | 1,265 | 1,19% / 0,910 | B3a FAIL |
+| Wyspy 7 | 0,66% | 1,400 | 1,00% / 0,949 | B3a FAIL |
+| Wyspy 777 | 0,93% | 1,452 | 0,07% / 0,906 | B3a+B3b FAIL |
+| Ziemia 42 | 0,03% | 0,764 | 1,62% / 1,500 | PASS |
+| Ziemia 7 | 0,94% | 0,950 | 2,44% / 1,525 | PASS |
+| Ziemia 777 | 0,78% | 1,012 | 2,89% / 1,592 | PASS |
+Łamania limitu ujść: 0 na wszystkich 9 mapach. Liczby ścieżek nie są w wyjściu testu (nie zmierzono w tej rundzie; r3 podawał 2–4× więcej).
+
+### §DECYZJA (DECISION_REQUIRED — gra, nie inżynieria; pytanie ABC do właściciela wg reguł, bez proponowania wariantu przez Operatora poza opisem)
+Temat: zakres pokrycia wnętrz rzekami (Wyspy i małe lądy).
+- Wariant A (obecny kod, 57+): zgodny z dosłownym ECHO „dużych lądów”. Skutek dla gracza: na wyspach i mniejszych lądach rzek przybywa mało, wnętrza są mniej pokryte niż dawniej (śr. ~1,3–1,45 zamiast ~0,9). Testy B3 dla Wysp czerwone.
+- Wariant B (zakres 8+, stan z r3): wyspy osiągają dawny poziom. Skutek dla gracza: na małych lądach i wyspach pojawia się więcej krótkich rzek (zmiana obrazu map małych lądów; to obszar Q55/Q61). Testy zielone (40/0 w r3, bez zmian w tej rundzie — do ponownego pomiaru po decyzji).
+Dodatkowo do decyzji (zarzut 2 i 3): czy cel gęstości ma być „dawny ×1,1 per mapa” (niewykonalne jednym progiem) czy stały próg 0,8 (obecny, gęściej na Ziemi 2–4×), oraz czy ustawienie gęstości rzek low/medium/high ma wpływać na fazę pokrycia (obecnie nie wpływa: przy low ścieżek jest więcej niż przy high po fazie, 197 vs 181 na Kontynentach 84×60 s42 wg raportu r3).
+
+### Wynik końcowy
+STATUS: DECISION_REQUIRED
+NASTĘPNY KROK: orkiestrator pyta właściciela o zakres (A/B) i o cel gęstości/wpływ gęstości; po odpowiedzi jedna runda dostosowania testów B3 i pomiar CPU (kryterium ≤+25%) — NIE ZMIERZONO w tej rundzie.
+RUNDY: obrona r3 zużyta; wynik bez BLOCK. Evaluator/FC nie uruchamiane przez Operatora.
+DEPLOY/PUSH: NIE WYKONANO

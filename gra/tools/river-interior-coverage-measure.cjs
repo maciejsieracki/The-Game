@@ -11,7 +11,7 @@
  * Ląd = wszystko poza morzem i płytkim morzem (jak w river-q55c-measure.cjs).
  *
  * Użycie: node tools/river-interior-coverage-measure.cjs <w> <h> <seed> <typ> <landFraction> <reps> <mode>
- *   mode: "CUR"  = kod z drzewa roboczego (domyślne ustawienia gry: krótkie rzeki na lądach 8+ wł., drzewo od 57)
+ *   mode: "CUR"  = kod z drzewa roboczego (domyślne ustawienia gry: faza pokrycia na lądach 57+, krótkie rzeki wł., drzewo od 57)
  *   Wypisuje jedną linię JSON (metryki, limit ujść, czas mediany w ms).
  *   Limit ujść per ląd = maxMouthGapForLandSize(rozmiar lądu) — łamania liczone po masach 8+.
  */
@@ -117,7 +117,7 @@ if (require.main === module) {
 
   // RIV_DENSITY (Operator r3): gęstość rzek; domyślnie 'high' (jak dotąd), 'medium' do pomiaru wariantu medium.
   const density = { rivers: process.env.RIV_DENSITY || 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
-  // Q56A r3: strojenie fazy pokrycia z env (RIV_ALGO=grow|bfs|off, RIV_MAXLEN, RIV_ROUNDS, RIV_GOAL_OVER5, RIV_GOAL_AVG, RIV_GOAL_MAXD);
+  // Q56A r3: strojenie fazy pokrycia z env (RIV_ALGO=bfs|off, RIV_MAXLEN, RIV_ROUNDS, RIV_GOAL_OVER5, RIV_GOAL_AVG, RIV_GOAL_MAXD);
   // RIV_DIAG=1 → rozkład powodów odrzucenia prób fazy pokrycia (pole "diag" w wyniku).
   const E = process.env;
   const attemptReasons = {};
