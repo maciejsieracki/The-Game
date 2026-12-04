@@ -57,3 +57,40 @@ DEPLOY/PUSH: NIE WYKONANO
 - Relayowane zgłoszenie „Zapisz sobie wszystkie zadania do tasków…” nie zostało wykonane przez Operatora: nie tworzę tasków (zakaz narzędzi tworzących zadania w dispatchu). Do decyzji orkiestratora. Zadanie #328 w liście tasków dotyczy tego tematu.
 - Na dysku zostało ok. 2,5 GB przy 252 GB partycji (96% zajęte przed startem). Sprzątanie `/tmp` i worktree innych tematów zalecane przed FC.
 - Artefakty sesji poza repo: `/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/base` (źródła bazy, kopia `gra/node_modules` jako dowiązanie) — do usunięcia po FC.
+
+# OBRONA — RUNDA 2b (odpowiedź na zarzuty Evaluatora, kandydat 38f5d02bd)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1
+GOAL: obóz łowiecki budowalny na każdym lesie w granicach państwa bez tartaku. Obrona bez zmian kodu: dowody testu i mutacji.
+
+## Odpowiedzi na zarzuty
+
+1. NOTA, żywy dowód B3 (Chromium): PRZYJMUJĘ, NIE ZMIERZONO. Brak haka canBuild/getQualifyingHexes w ?playtest=mapa potwierdzam. W tej rundzie nie wykonano budowy przez UI. Pokrycie jednostkowe: CZĘŚĆ 1–3 testu (qualifies/canBuild/commit/tooltip na nie-lesie i poza granicami).
+
+2. NOTA, mutacja warunku lasu w qualifies(): ODRZUCAM z DOWODEM (mutant równoważny). Mutacje na kopii src poza repo, test z OBOZ_SRC_DIR:
+   - m1 (improvement-build.ts ~1251: terrainOk = inPlayerTerritory(q, r) bez warunku Las): 32 passed, 0 failed (jak baza).
+   - m2 (~649: blokada commitu `hex.nakladka !== Nakladka.Las` → if (false)): 31 passed, 1 failed (FAIL: commit nie-las -> impact == null).
+   - m12 (m1+m2): 29 passed, 3 failed (FAIL: qualifies nie-las, canBuild nie-las, commit nie-las).
+   Wniosek: qualifies() = terrainOk && computeImprovementBuildImpact(...) !== null (~1288–1290), a commit odrzuca nie-las niezależnie. Warunek lasu w qualifies() jest zbędny przy blokadzie commitu, więc m1 nie zmienia zachowania dla żadnego wejścia.
+
+3. NOTA, pomiar bazy (wyrąb 27): PRZYJMUJĘ. Liczby bezwzględne obozów i tartaków bez wyrębu na mapie są zawyżone. Porównywać WYŁĄCZNIE różnicę kandydat minus baza na tym samym skrypcie: wyrąb 25 vs 27 (−2), obozy 13 vs 13 (0), zgodnie z pomiarem Evaluatora (wyrąb 25).
+
+4. NOTA, priorytet AI oboz_lowiecki przed wyrab: PRZYJMUJĘ jako decyzję poza operatorem. Kodu nie zmieniam. Opcje dla orkiestratora/właściciela: (a) zostawić kolejność (wyrąb −2 na ziarnie 1337); (b) wyrab przed oboz_lowiecki w AI_IMPROVEMENT_PRIORITY (gra/src/game/auto-improvements.ts ~:81–100).
+
+## TESTY
+- node tools/oboz-lowiecki-any-forest-test.cjs na 38f5d02bd: 32 passed, 0 failed.
+- Mutanty m1, m2, m12: wyniki jak w pkt 2.
+- Pozostałe bramki nie ponawiane: obrona nie zmienia kodu.
+
+## BLOKADY
+1. Żywy dowód B3: NIE ZMIERZONO (pkt 1).
+2. Priorytet AI oboz przed wyrab: decyzja poza operatorem (pkt 4).
+
+## ZAŁOŻENIA
+- Ten commit zawiera tylko ten raport. Mutanty leżą poza repo w scratchpad/mut i są do usunięcia po FC.
+
+RUNDY: 2/5 (obrona tej rundy, bez zmian kodu)
+NASTĘPNY KROK: Orkiestrator: (a) żywy dowód B3 (wykonać czy przyjąć NIE ZMIERZONO); (b) priorytet AI wyrab/oboz; (c) Final Control (Sonnet).
+DEPLOY/PUSH: NIE WYKONANO
