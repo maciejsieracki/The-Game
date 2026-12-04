@@ -86,3 +86,70 @@ BLOKADY: decyzja właściciela Q59 przed każdą poprawką kodu (zarzut 2). Pomi
 RUNDY: 2/5 — poprzedni werdykt: Evaluator FAIL z zarzutami 1–7 (raport 10); ta runda odpowiada na wszystkie 7.
 NASTĘPNY KROK: Evaluator weryfikuje odpowiedzi i tabelę. Jeśli zamknięcie ma być bez zmian kodu, wymagane jest jedno z: (a) decyzja Q59 i osobny temat naprawczy z pełnym skanem po poprawce; (b) pomiary z pkt 3 zarzut 3, 4, 5 w osobnej rundzie.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+# Runda 3 — obrona Operatora (odpowiedź na FAIL Evaluatora, kandydat 81a3ce537)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-MAPGEN-RIVERSFILL-SLOWDOWN-SEED123-DIAG-Q1
+GOAL: odpowiedzieć na zarzuty 1–6 Evaluatora; usunąć spowolnienie riversFill przy nierozwiązywalnych łatach bez utraty determinizmu i bez zmiany kształtu lądu.
+ZMIANY/COMMIT: commit 59cdb5af9 — `gra/src/map/gen-helpers.ts` (pamięć porażek łat zależna od stanu sieci rzek; eksport narzędzi testowych) i `gra/tools/map-gen-dry-patch-perf-test.cjs` (asercje jednostkowe pamięci, czas ziemia@123 i @9 <= 3× mediany bazy, determinizm, tryb `--control`). Dowody pomiarowe: `evidence/r3/`. Wszystkie pomiary na commicie 59cdb5af9.
+TESTY (wyniki z surowych logów):
+- `node gra/tools/map-gen-dry-patch-perf-test.cjs` → `evidence/r3/perf1.log`: 3× PASS pamięci; ziemia@123 32 592 ms (ratio 2,48× mediany bazy 13 117; limit 39 351 ms); ziemia@9 19 199 ms (1,46×); determinizm hash 9c6e20c7 === 9c6e20c7; WYNIK: OK.
+- Kontrola czerwona `--control` (pamięć wyłączona) → `evidence/r3/control.log`: ziemia@123 145 595 ms i 150 513 ms (dwa przebiegi), oba > 39 351 ms.
+- `tsc --noEmit` w gra/: exit 0.
+- Skan 20 ziaren × {ziemia, kontynenty}, standardowy, rzeki medium, poprawka → `evidence/r3/scan-ziemia.txt`, `scan-kont.txt`.
+- Rzeki high (najwyższy poziom rzek, DENSITY rivers:'high'): ziarno 123 i 9, poprawka → `evidence/r3/fix-high.txt`; kandydat r1 (bez poprawki) → `evidence/r3/r1-high.txt`.
+- Bramki logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0, seed-world-sort-test, sekcje determinizm/kontrakt/pangea: NIE_ZMIERZONO w tej rundzie (poza tsc).
+BLOKADY: brak. Decyzja Q59 (zmiana świata przez SEED1ND) pozostaje osobna i nie jest zależna od tej poprawki.
+RUNDY: 3/5 — poprzedni werdykt Evaluatora: FAIL (zarzuty 1–6, raport e0117e53).
+NASTĘPNY KROK: Evaluator weryfikuje commit 59cdb5af9 i tabele w evidence/r3. Nota dla orkiestratora: margines czasu testu (zarzut 1) i rozstrzygnięcie Q59 przed wdrożeniem na ROBOCZĄ.
+DEPLOY/PUSH: NIE WYKONANO
+
+## Odpowiedzi na zarzuty
+
+### Zarzut 1 (test czasu bez czerwonej kontroli; zapas około 1,4×) — PRZYJMUJĘ (kontrola), ODRZUCAM zmianę progu
+- Dodano tryb `--control`: pamięć porażek wyłączona (`setDryPatchFailMemoForTests(false)`), ziemia@123 = 145 595 ms i 150 513 ms, oba powyżej limitu 39 351 ms. Czerwona kontrola jest w teście, nie tylko w raporcie (`evidence/r3/control.log`).
+- Margines: ziemia@123 = 32 592 ms w teście (2,48× mediany) i 31 134 ms w skanie (2,37×), czyli zapas ok. 1,2× do limitu 3×. Ziemia@9 = 19 199 ms (1,46×). Dwa przebiegi ziemia@123 różnią się o 4,5%.
+- Próg 3× pochodzi z dispatchu, a dispatch zabrania zmiany progów testów, więc nie zmieniam go. Ryzyko przeciążenia maszyny zostaje jako nota dla orkiestratora.
+
+### Zarzut 2 (pamięć porażek porzuca łatę na stałe; brak testu pozytywnego) — PRZYJMUJĘ (kod i test)
+- Zmiana w `tryDryPatchWithFailMemo`: budżet MAX_DRY_PATCH_FORCE_FAILS=2 odnawia się, gdy zmienia się sygnatura sieci rzek w masie (`riverStateSignature`: liczba heksów z rzeką + FNV-1a po kluczach w kolejności iteracji zbioru, deterministyczna). W tym samym stanie łata dostaje najwyżej 2 próby (z losowym tie-breakiem), po zmianie stanu dostaje nowy budżet. Łata nie jest porzucana na stałe.
+- Test jednostkowy pozytywny (`perf1.log`, 3× PASS): (a) w tym samym stanie najwyżej 2 próby; (b) zmiana sieci ponawia próbę; (c) łata rozwiązywalna — druga próba udana zwraca true, czyli nie jest porzucona.
+- Skutek na mapach: patrz zarzut 6 (skan).
+
+### Zarzut 3 (raport R2.3 niespójny z tabelą) — PRZYJMUJĘ
+- Liczby z tabeli `evidence/r2/tabela-ziemia.txt` (kandydat r1 vs baza, N=21): riverHexes mediana −2,0%, max |Δ| 16,5%; paths mediana −2,9%, max |Δ| 16,9%. Zdanie w raporcie 10 („mediana −0,1…−0,2%, maksimum 10,9%/10,4%”) jest błędne; tym raportem je zastępuję.
+- Dla poprawki (fix vs r1, ten sam zestaw 20 ziaren ziemia, `evidence/r3/stats-ziemia.txt`): riverHexes mediana 0,0%, max |Δ| 0,9%; paths mediana 0,0%, max |Δ| 1,6%. Poprawka nie zmienia sieci rzek ponad szum; różnica względem bazy pochodzi z kandydata r1 (SEED1ND), nie z tej poprawki.
+- Dla kontynentów porównanie rzek fix vs r1 NIE_ZMIERZONO w tej rundzie (patrz zarzut 6).
+
+### Zarzut 4 (zasada maksimum: rzeki high nie zmierzone) — PRZYJMUJĘ (pomiar wykonany, baza high NIE_ZMIERZONO)
+- Przyjmuję rzeki `high` jako poziom maksymalny (najwyższy tier w DENSITY; inne tiery nie są maksimum).
+- Poprawka, high: ziemia@123 = 13 627 ms (riverHexes 1310, paths 77), ziemia@9 = 9 298 ms (1007/53). Dane: `evidence/r3/fix-high.txt`.
+- Kandydat r1 bez poprawki, high: ziemia@123 = 23 934 ms, ziemia@9 = 19 106 ms (`evidence/r3/r1-high.txt`). Patologia w high jest wyraźnie mniejsza niż w medium (medium r1: ziemia@123 = 291 455 ms; ziemia@9 = 50 750 ms).
+- Czas bazy dc4149b70 na high NIE_ZMIERZONO (nie wykonano). Wniosek o skali spowolnienia w high opiera się tylko na porównaniu r1 vs poprawka.
+
+### Zarzut 5 (zmiana terrHash względem r1 w 17 z 21 ziaren) — PRZYJMUJĘ jako notę, ODRZUCAM jako naruszenie
+- Kształt lądu jest stały dla typu `ziemia` (maska lądu to stała mapa typu). Dla wszystkich 20 ziaren landShare = 0,1527, masses = 17, dominant = 0,6056, bboxFill = 0,3924, coastRatio = 15,375. Wartości są identyczne dla fix i r1 (20/20 ziaren, kolumna „land-shape same as r1” w `stats-ziemia.txt`).
+- terrHash (typy terenu i nakładki) fix vs r1 jest identyczny w 19 z 20 ziaren. Różni się tylko ziarno 123, gdzie poprawka zmienia przebieg strumienia rand po dotkniętej łacie. Wcześniejsze rozbieżności 17/21 dotyczyły bazy vs r1, czyli wpływu poprawki SEED1ND (86932f8fd), a nie tej poprawki.
+- Uwaga do decyzji Q59: zmiana map wynika z SEED1ND, nie z tej poprawki.
+
+### Zarzut 6 (nie odtworzono pełnego skanu 20 ziaren × 2 typy) — PRZYJMUJĘ (skan wykonany)
+- Skan 20 ziaren (1–16, 42, 123, 777, 2026) × {ziemia, kontynenty}, standardowy, rzeki medium, poprawka 59cdb5af9: `evidence/r3/scan-ziemia.txt` i `scan-kont.txt` (surowe linie RES).
+- Ziemia: mediana riversFill 9 968,5 ms = 0,76× mediany bazy (13 117 ms); max 31 134 ms (ziarno 123) = 2,37× mediany bazy; min 4 641 ms (ziarno 11). Żadne ziarno nie przekracza 5× mediany bazy. Ziemia@9 = 19 094 ms (1,46×); baza ziemia@9 = 177 754 ms (13,55×).
+- Kontynenty: mediana 23 251 ms = 0,79× mediany bazy (29 346 ms); max 74 448 ms = 2,54× mediany bazy; min 8 711 ms. Żadne ziarno nie przekracza 5× mediany bazy.
+- Dwa kryteria z dispatchu spełnione: nie ma ziarna > 5× mediany bazy, a mediana nie jest gorsza o więcej niż 15%.
+- NIE_ZMIERZONO w tej rundzie: riverHexes/paths kontynentów vs r1 i vs baza; terrHash kontynentów vs r1 (przebieg r1 kontynentów przerwany limitem czasu rundy).
+
+## Zmiany względem poprzedniej rundy
+- Patche `riversfill-fix-on-base.patch` i `riversfill-fix-on-cand.patch` z rundy 2 są nieaktualne (dotyczą poprzedniej wersji pamięci). NIE_ZMIERZONO: nakładka na bazę dc4149b70 nie została ponownie zrobiona w tej rundzie.
+- Driver pomiarowy: metryki kształtu lądu dodano do kopii drivera r2 (`evidence/r3/drv-r3.cjs`). Zbiór wód: `morze`, `plytkie_morze` (wcześniejszy przebieg liczył też `laka` jako wodę; ten błąd naprawiono przed skanem).
+
+## Pliki (ta runda)
+- `gra/src/map/gen-helpers.ts`, `gra/tools/map-gen-dry-patch-perf-test.cjs` (commit 59cdb5af9)
+- `dyspozycje/autobot/runs/R-WEB-MAPGEN-RIVERSFILL-SLOWDOWN-SEED123-DIAG-Q1/30-obrona-claude.md` (ten raport)
+- `evidence/r3/`: perf1.log, control.log, scan-ziemia.txt, scan-kont.txt, r1-ziemia.txt, r1-high.txt, fix-high.txt, stats-ziemia.txt, stats-kont.txt, drv-r3.cjs
+
+DEPLOY/PUSH: NIE WYKONANO

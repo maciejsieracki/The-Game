@@ -1,0 +1,4 @@
+RES tag=r1 seed=123 typ=ziemia roz=standardowy riv=high totalMs=56223 riversFill=23934 riverHexes=1310 paths=77 mains=54 terrHash=fb8e1775 landShare=0.1527 masses=17 dominant=0.6056 bboxFill=0.3924 coastRatio=15.3750 landHash=fb8e1775
+  [civ] mapGen ms | prep=1 terrain=268 landSea=1728 relief=2359 coast=218 riversMain=25679 riversFill=23934 forest=59 deposits=152 starts=1822 total=56221
+RES tag=r1 seed=9 typ=ziemia roz=standardowy riv=high totalMs=31316 riversFill=19106 riverHexes=1007 paths=53 mains=47 terrHash=5e548958 landShare=0.1527 masses=17 dominant=0.6056 bboxFill=0.3924 coastRatio=15.3750 landHash=5e548958
+  [civ] mapGen ms | prep=0 terrain=71 landSea=1608 relief=2262 coast=230 riversMain=6436 riversFill=19106 forest=66 deposits=137 starts=1399 total=31316

@@ -1,0 +1,2 @@
+RES tag=fix-high seed=123 typ=ziemia roz=standardowy riv=high totalMs=43593 riversFill=13627 riverHexes=1310 paths=77 mains=54 terrHash=27b27652 landShare=0.0771 masses=177 dominant=0.4942 bboxFill=0.1995 coastRatio=32.0389 landHash=27b27652
+RES tag=fix-high seed=9 typ=ziemia roz=standardowy riv=high totalMs=19596 riversFill=9298 riverHexes=1007 paths=53 mains=47 terrHash=5e548958 landShare=0.0756 masses=179 dominant=0.3102 bboxFill=0.1957 coastRatio=30.7545 landHash=5e548958
