@@ -20,6 +20,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { resolveChromePath } = require('./_chrome-path.cjs');
+// r3: wiszaca oferta handlowa AI->gracz blokuje koniec tury (przyczyna zatrzymania 4242 T12 w r2) -- pasywny gracz odrzuca.
+const { rejectAwaitingAiOffers } = require('./measure-reject-offers.cjs');
 
 const HTML = path.resolve(process.argv[2] || '');
 const MODE = process.argv[3] || 'scen';
@@ -141,7 +143,8 @@ async function main() {
       report.rows.push({ turn: snap.turn, status: snap.status, capOwner: snap.capOwner, meCities: snap.meCities, aiTotal: snap.aiTotal, meTotal: snap.meTotal, aiNear: snap.aiNear, meNear: snap.meNear, hpDrops: hpd });
       prevAll = snap.allAi.concat(snap.allMe);
 
-      await page.evaluate(() => { window.__dbgCmdLog = []; });
+      await page.evaluate(() => { window.__dbgCmdLog = []; window.__dbgCapLog = []; window.__dbgExecLog = []; window.__dbgDecideLog = []; });
+      try { const o = await rejectAwaitingAiOffers(page, new Set()); if (o.attempts) report.offersRejected = (report.offersRejected || 0) + o.confirmed; } catch (_) { /* brak haka -- pomijamy */ }
       const before = snap.turn;
       // R-WEB-AI-WAR-NO-ATTACK-AFTER-T3-DIAG-Q1 r2: regula gry "prognoza skarbca < 0 blokuje koniec tury"
       // (K2 z SAVEMAT Q2 r3) zatrzymywala tury w T6/T17. Doladowanie skarbca gracza do 300 przed kazdym
@@ -160,6 +163,7 @@ async function main() {
         const inProg = await page.evaluate(() => window.__eraTestDebug.isEndTurnInProgress());
         const now = await page.evaluate(() => window.__eraTestDebug.getWorldState().turn);
         if (!inProg && now > before) break;
+        try { const o = await rejectAwaitingAiOffers(page, new Set()); if (o.confirmed) report.offersRejected = (report.offersRejected || 0) + o.confirmed; } catch (_) { /* brak haka */ }
         if (Date.now() - t0 > 120000) {
           // Zawieszenie endTurn: zrzut stanu oczekiwania (flaga awaiting = aiTurnAwaitingBattle, jak w __truceTestDebug.wearDiagForTest).
           report.stall = await page.evaluate(({ me, owners, capId }) => {
@@ -180,6 +184,11 @@ async function main() {
       }
       const cmds = await page.evaluate(() => window.__dbgCmdLog || []);
       report.rows[report.rows.length - 1].aiCmds = cmds;
+      // r3: logi przejmowania miast (haki r3-patch-bundle; puste w starszym bundlu).
+      const dbg = await page.evaluate(() => ({ cap: window.__dbgCapLog || [], exec: window.__dbgExecLog || [], dec: window.__dbgDecideLog || [] }));
+      report.rows[report.rows.length - 1].capLog = dbg.cap;
+      report.rows[report.rows.length - 1].execLog = dbg.exec;
+      report.rows[report.rows.length - 1].decideLog = dbg.dec;
     }
     const last = await snapshot(page, me, cap, aiOwners);
     report.rows.push({ turn: last.turn, status: last.status, aiTotal: last.aiTotal, meTotal: last.meTotal, aiNear: last.aiNear, meNear: last.meNear, hpDrops: hpDrops(prevAll, last.allAi.concat(last.allMe)) });

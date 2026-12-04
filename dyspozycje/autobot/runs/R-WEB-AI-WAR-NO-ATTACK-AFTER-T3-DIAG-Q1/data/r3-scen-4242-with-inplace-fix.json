@@ -1,0 +1,5669 @@
+{
+ "mode": "scen",
+ "seed": 4242,
+ "turns": 7,
+ "rad": 3,
+ "rows": [
+  {
+   "turn": 1,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 60,
+     "r": 38,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 60,
+     "r": 38,
+     "hp": 0,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_s2ak3y",
+       "tg": null,
+       "q": 44,
+       "r": 44,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_e4ve4r",
+       "tg": null,
+       "q": 27,
+       "r": 46,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_16ndj0q",
+       "tg": null,
+       "q": 52,
+       "r": 24,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_ztlqml",
+       "tg": null,
+       "q": 31,
+       "r": 55,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_nm64bp",
+       "tg": null,
+       "q": 42,
+       "r": 29,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_e97xrd",
+       "tg": null,
+       "q": 88,
+       "r": 54,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_i0aoo1",
+       "tg": null,
+       "q": 68,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_ebtm3f",
+       "tg": null,
+       "q": 86,
+       "r": 40,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_1bt3gi3",
+       "tg": null,
+       "q": 82,
+       "r": 17,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_1opm59z",
+       "tg": null,
+       "q": 77,
+       "r": 31,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_74dhqd",
+       "tg": null,
+       "q": 22,
+       "r": 18,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_c6hvsv",
+       "tg": null,
+       "q": 37,
+       "r": 17,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_1167iyb",
+       "tg": null,
+       "q": 52,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 3,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 14,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_1_s2ak3y",
+      "q": 44,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_s2ak3y",
+      "owner": 1,
+      "q": 47,
+      "r": 41,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_4_e4ve4r",
+      "q": 27,
+      "r": 46,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_e4ve4r",
+      "owner": 4,
+      "q": 24,
+      "r": 49,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_7_16ndj0q",
+      "q": 52,
+      "r": 24,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_16ndj0q",
+      "owner": 7,
+      "q": 53,
+      "r": 25,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_10_ztlqml",
+      "q": 31,
+      "r": 55,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_ztlqml",
+      "owner": 10,
+      "q": 31,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_13_nm64bp",
+      "q": 42,
+      "r": 29,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_nm64bp",
+      "owner": 13,
+      "q": 41,
+      "r": 32,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_16_e97xrd",
+      "q": 88,
+      "r": 54,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_e97xrd",
+      "owner": 16,
+      "q": 85,
+      "r": 54,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_19_i0aoo1",
+      "q": 68,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_i0aoo1",
+      "owner": 19,
+      "q": 71,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_22_ebtm3f",
+      "q": 86,
+      "r": 40,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_ebtm3f",
+      "owner": 22,
+      "q": 85,
+      "r": 43,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_25_1bt3gi3",
+      "q": 82,
+      "r": 17,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_1bt3gi3",
+      "owner": 25,
+      "q": 82,
+      "r": 19,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_28_1opm59z",
+      "q": 77,
+      "r": 31,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_1opm59z",
+      "owner": 28,
+      "q": 78,
+      "r": 33,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_31_74dhqd",
+      "q": 22,
+      "r": 18,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_74dhqd",
+      "owner": 31,
+      "q": 20,
+      "r": 18,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_34_c6hvsv",
+      "q": 37,
+      "r": 17,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_c6hvsv",
+      "owner": 34,
+      "q": 34,
+      "r": 20,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 2,
+     "cmd": {
+      "u": "diffbonus_1_37_1167iyb",
+      "q": 52,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_1167iyb",
+      "owner": 37,
+      "q": 51,
+      "r": 53,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 2,
+     "units": [],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 2,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 39,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 60,
+     "r": 38,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 60,
+     "r": 38,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_1_s2ak3y",
+       "tg": null,
+       "q": 41,
+       "r": 47,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_e4ve4r",
+       "tg": null,
+       "q": 29,
+       "r": 44,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_16ndj0q",
+       "tg": null,
+       "q": 52,
+       "r": 23,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_ztlqml",
+       "tg": null,
+       "q": 31,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_nm64bp",
+       "tg": null,
+       "q": 43,
+       "r": 28,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_e97xrd",
+       "tg": null,
+       "q": 88,
+       "r": 55,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_i0aoo1",
+       "tg": null,
+       "q": 67,
+       "r": 50,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_ebtm3f",
+       "tg": null,
+       "q": 88,
+       "r": 39,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_1bt3gi3",
+       "tg": null,
+       "q": 82,
+       "r": 15,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_1opm59z",
+       "tg": null,
+       "q": 76,
+       "r": 31,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_74dhqd",
+       "tg": null,
+       "q": 24,
+       "r": 19,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_c6hvsv",
+       "tg": null,
+       "q": 38,
+       "r": 16,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_1167iyb",
+       "tg": null,
+       "q": 49,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 3,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 14,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_1_s2ak3y",
+      "q": 41,
+      "r": 47,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_1_s2ak3y",
+      "owner": 1,
+      "q": 44,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_4_e4ve4r",
+      "q": 29,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_e4ve4r",
+      "owner": 4,
+      "q": 27,
+      "r": 46,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_7_16ndj0q",
+      "q": 52,
+      "r": 23,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_16ndj0q",
+      "owner": 7,
+      "q": 52,
+      "r": 24,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_10_ztlqml",
+      "q": 31,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_ztlqml",
+      "owner": 10,
+      "q": 31,
+      "r": 55,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_13_nm64bp",
+      "q": 43,
+      "r": 28,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_nm64bp",
+      "owner": 13,
+      "q": 42,
+      "r": 29,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_16_e97xrd",
+      "q": 88,
+      "r": 55,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_e97xrd",
+      "owner": 16,
+      "q": 88,
+      "r": 54,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_19_i0aoo1",
+      "q": 67,
+      "r": 50,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_i0aoo1",
+      "owner": 19,
+      "q": 68,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_22_ebtm3f",
+      "q": 88,
+      "r": 39,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_ebtm3f",
+      "owner": 22,
+      "q": 86,
+      "r": 40,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_25_1bt3gi3",
+      "q": 82,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_1bt3gi3",
+      "owner": 25,
+      "q": 82,
+      "r": 17,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_28_1opm59z",
+      "q": 76,
+      "r": 31,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_1opm59z",
+      "owner": 28,
+      "q": 77,
+      "r": 31,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_31_74dhqd",
+      "q": 24,
+      "r": 19,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_74dhqd",
+      "owner": 31,
+      "q": 22,
+      "r": 18,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_34_c6hvsv",
+      "q": 38,
+      "r": 16,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_c6hvsv",
+      "owner": 34,
+      "q": 37,
+      "r": 17,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 3,
+     "cmd": {
+      "u": "diffbonus_1_37_1167iyb",
+      "q": 49,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_1167iyb",
+      "owner": 37,
+      "q": 52,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 3,
+     "units": [],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 3,
+   "status": {
+    "1": "neutralni",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 42,
+   "meTotal": 2,
+   "aiNear": [],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 60,
+     "r": 38,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 60,
+     "r": 38,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "civtest-1-62-38-46",
+       "tg": null,
+       "q": 62,
+       "r": 37,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-58-38-47",
+       "tg": null,
+       "q": 59,
+       "r": 38,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_e4ve4r",
+       "tg": null,
+       "q": 31,
+       "r": 45,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_52_23_1mc19pp",
+       "tg": null,
+       "q": 51,
+       "r": 25,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_16ndj0q",
+       "tg": null,
+       "q": 52,
+       "r": 25,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_ztlqml",
+       "tg": null,
+       "q": 31,
+       "r": 50,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_43_28_17e5ekn",
+       "tg": null,
+       "q": 42,
+       "r": 30,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_nm64bp",
+       "tg": null,
+       "q": 45,
+       "r": 29,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_e97xrd",
+       "tg": null,
+       "q": 90,
+       "r": 56,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_67_50_1kbexh5",
+       "tg": null,
+       "q": 68,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_i0aoo1",
+       "tg": null,
+       "q": 69,
+       "r": 51,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_ebtm3f",
+       "tg": null,
+       "q": 88,
+       "r": 42,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_1bt3gi3",
+       "tg": null,
+       "q": 79,
+       "r": 15,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_1opm59z",
+       "tg": null,
+       "q": 77,
+       "r": 28,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_74dhqd",
+       "tg": null,
+       "q": 27,
+       "r": 19,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_c6hvsv",
+       "tg": null,
+       "q": 38,
+       "r": 19,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_1167iyb",
+       "tg": null,
+       "q": 47,
+       "r": 52,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city39_q8kp2g",
+       "tg": null,
+       "q": 50,
+       "r": 56,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city40_msfi08",
+       "tg": null,
+       "q": 47,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 3,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 14,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "civtest-1-62-38-46",
+      "q": 62,
+      "r": 37,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-62-38-46",
+      "owner": 1,
+      "q": 62,
+      "r": 38,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "civtest-1-58-38-47",
+      "q": 59,
+      "r": 38,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-58-38-47",
+      "owner": 1,
+      "q": 58,
+      "r": 38,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_4_e4ve4r",
+      "q": 31,
+      "r": 45,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_e4ve4r",
+      "owner": 4,
+      "q": 29,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "wioska_3_52_23_1mc19pp",
+      "q": 51,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_52_23_1mc19pp",
+      "owner": 7,
+      "q": 51,
+      "r": 23,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_7_16ndj0q",
+      "q": 52,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_16ndj0q",
+      "owner": 7,
+      "q": 52,
+      "r": 23,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_10_ztlqml",
+      "q": 31,
+      "r": 50,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_ztlqml",
+      "owner": 10,
+      "q": 31,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "wioska_3_43_28_17e5ekn",
+      "q": 42,
+      "r": 30,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_43_28_17e5ekn",
+      "owner": 13,
+      "q": 42,
+      "r": 28,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_13_nm64bp",
+      "q": 45,
+      "r": 29,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_nm64bp",
+      "owner": 13,
+      "q": 43,
+      "r": 28,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_16_e97xrd",
+      "q": 90,
+      "r": 56,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_e97xrd",
+      "owner": 16,
+      "q": 88,
+      "r": 55,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "wioska_3_67_50_1kbexh5",
+      "q": 68,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_67_50_1kbexh5",
+      "owner": 19,
+      "q": 66,
+      "r": 51,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_19_i0aoo1",
+      "q": 69,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_i0aoo1",
+      "owner": 19,
+      "q": 67,
+      "r": 50,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_22_ebtm3f",
+      "q": 88,
+      "r": 42,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_ebtm3f",
+      "owner": 22,
+      "q": 88,
+      "r": 39,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_25_1bt3gi3",
+      "q": 79,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_1bt3gi3",
+      "owner": 25,
+      "q": 82,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_28_1opm59z",
+      "q": 77,
+      "r": 28,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_1opm59z",
+      "owner": 28,
+      "q": 76,
+      "r": 31,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_31_74dhqd",
+      "q": 27,
+      "r": 19,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_74dhqd",
+      "owner": 31,
+      "q": 24,
+      "r": 19,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_34_c6hvsv",
+      "q": 38,
+      "r": 19,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_c6hvsv",
+      "owner": 34,
+      "q": 38,
+      "r": 16,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "diffbonus_1_37_1167iyb",
+      "q": 47,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_1167iyb",
+      "owner": 37,
+      "q": 49,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "rec_4_city39_q8kp2g",
+      "q": 50,
+      "r": 56,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city39_q8kp2g",
+      "owner": 37,
+      "q": 51,
+      "r": 53,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 4,
+     "cmd": {
+      "u": "rec_4_city40_msfi08",
+      "q": 47,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city40_msfi08",
+      "owner": 37,
+      "q": 47,
+      "r": 53,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 4,
+     "units": [
+      {
+       "id": "civtest-1-62-38-46",
+       "q": 62,
+       "r": 38,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-58-38-47",
+       "q": 58,
+       "r": 38,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 4,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 50,
+   "meTotal": 2,
+   "aiNear": [
+    {
+     "id": "civtest-1-62-38-46",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 62,
+     "r": 37,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-58-38-47",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 59,
+     "r": 38,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [
+    {
+     "id": "diffbonus_1_0_rlmoyj",
+     "owner": 0,
+     "typ": "Zwiadowca",
+     "q": 60,
+     "r": 38,
+     "hp": 0,
+     "ruchLeft": 3,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "diffbonus_1_0_1rb7upz",
+     "owner": 0,
+     "typ": "Wojownik",
+     "q": 60,
+     "r": 38,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "attack",
+       "u": "civtest-1-58-38-47",
+       "tg": "diffbonus_1_0_1rb7upz",
+       "q": null,
+       "r": null,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-62-38-46",
+       "tg": null,
+       "q": 61,
+       "r": 38,
+       "tc": null
+      }
+     ]
+    }
+   ],
+   "capLog": [],
+   "execLog": [],
+   "decideLog": [
+    {
+     "turn": 5,
+     "units": [
+      {
+       "id": "civtest-1-62-38-46",
+       "q": 62,
+       "r": 37,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-58-38-47",
+       "q": 59,
+       "r": 38,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": true,
+       "nTargets": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 5,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 59,
+   "meTotal": 0,
+   "aiNear": [
+    {
+     "id": "civtest-1-62-38-46",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 62,
+     "r": 37,
+     "hp": 22,
+     "ruchLeft": 2,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-58-38-47",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 60,
+     "r": 38,
+     "hp": 12,
+     "ruchLeft": 1,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [],
+   "hpDrops": {
+    "me": 0,
+    "ai": 1,
+    "kills": {
+     "me": 2,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "civtest-1-62-38-46",
+       "tg": null,
+       "q": 62,
+       "r": 35,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-58-38-47",
+       "tg": null,
+       "q": 59,
+       "r": 38,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_e4ve4r",
+       "tg": null,
+       "q": 32,
+       "r": 47,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city7_eselhv",
+       "tg": null,
+       "q": 18,
+       "r": 49,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city6_z1i5xy",
+       "tg": null,
+       "q": 21,
+       "r": 49,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_52_23_1mc19pp",
+       "tg": null,
+       "q": 52,
+       "r": 25,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_16ndj0q",
+       "tg": null,
+       "q": 55,
+       "r": 25,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_ztlqml",
+       "tg": null,
+       "q": 34,
+       "r": 47,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_43_28_17e5ekn",
+       "tg": null,
+       "q": 41,
+       "r": 32,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_nm64bp",
+       "tg": null,
+       "q": 45,
+       "r": 32,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_16_e97xrd",
+       "tg": null,
+       "q": 91,
+       "r": 57,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_67_50_1kbexh5",
+       "tg": null,
+       "q": 69,
+       "r": 52,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_i0aoo1",
+       "tg": null,
+       "q": 67,
+       "r": 50,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_ebtm3f",
+       "tg": null,
+       "q": 86,
+       "r": 44,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city24_1cyp7ep",
+       "tg": null,
+       "q": 84,
+       "r": 46,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city25_60c4uq",
+       "tg": null,
+       "q": 83,
+       "r": 44,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_1bt3gi3",
+       "tg": null,
+       "q": 76,
+       "r": 15,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_1opm59z",
+       "tg": null,
+       "q": 77,
+       "r": 25,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city30_od7swl",
+       "tg": null,
+       "q": 81,
+       "r": 30,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city31_1pxdnbs",
+       "tg": null,
+       "q": 76,
+       "r": 35,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_74dhqd",
+       "tg": null,
+       "q": 28,
+       "r": 20,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_c6hvsv",
+       "tg": null,
+       "q": 38,
+       "r": 21,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city36_1m7w90h",
+       "tg": null,
+       "q": 36,
+       "r": 21,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city37_1f6j3mm",
+       "tg": null,
+       "q": 32,
+       "r": 21,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_1167iyb",
+       "tg": null,
+       "q": 50,
+       "r": 52,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city39_q8kp2g",
+       "tg": null,
+       "q": 49,
+       "r": 57,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city40_msfi08",
+       "tg": null,
+       "q": 50,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 3,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 14,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "civtest-1-62-38-46",
+      "q": 62,
+      "r": 35,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-62-38-46",
+      "owner": 1,
+      "q": 62,
+      "r": 37,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "civtest-1-58-38-47",
+      "q": 59,
+      "r": 38,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-58-38-47",
+      "owner": 1,
+      "q": 61,
+      "r": 38,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_4_e4ve4r",
+      "q": 32,
+      "r": 47,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_e4ve4r",
+      "owner": 4,
+      "q": 31,
+      "r": 45,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city7_eselhv",
+      "q": 18,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city7_eselhv",
+      "owner": 4,
+      "q": 20,
+      "r": 49,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_6_city6_z1i5xy",
+      "q": 21,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_6_city6_z1i5xy",
+      "owner": 4,
+      "q": 24,
+      "r": 49,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "wioska_3_52_23_1mc19pp",
+      "q": 52,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_52_23_1mc19pp",
+      "owner": 7,
+      "q": 51,
+      "r": 25,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_7_16ndj0q",
+      "q": 55,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_16ndj0q",
+      "owner": 7,
+      "q": 52,
+      "r": 25,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_10_ztlqml",
+      "q": 34,
+      "r": 47,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_ztlqml",
+      "owner": 10,
+      "q": 31,
+      "r": 50,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "wioska_3_43_28_17e5ekn",
+      "q": 41,
+      "r": 32,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_43_28_17e5ekn",
+      "owner": 13,
+      "q": 42,
+      "r": 30,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": {
+      "id": "city15",
+      "owner": 13,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_13_nm64bp",
+      "q": 45,
+      "r": 32,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_nm64bp",
+      "owner": 13,
+      "q": 45,
+      "r": 29,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_16_e97xrd",
+      "q": 91,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_16_e97xrd",
+      "owner": 16,
+      "q": 90,
+      "r": 56,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "wioska_3_67_50_1kbexh5",
+      "q": 69,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_67_50_1kbexh5",
+      "owner": 19,
+      "q": 68,
+      "r": 51,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_19_i0aoo1",
+      "q": 67,
+      "r": 50,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_i0aoo1",
+      "owner": 19,
+      "q": 69,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_22_ebtm3f",
+      "q": 86,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_ebtm3f",
+      "owner": 22,
+      "q": 88,
+      "r": 42,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city24_1cyp7ep",
+      "q": 84,
+      "r": 46,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city24_1cyp7ep",
+      "owner": 22,
+      "q": 85,
+      "r": 43,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city25_60c4uq",
+      "q": 83,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city25_60c4uq",
+      "owner": 22,
+      "q": 82,
+      "r": 42,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_25_1bt3gi3",
+      "q": 76,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_1bt3gi3",
+      "owner": 25,
+      "q": 79,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_28_1opm59z",
+      "q": 77,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_1opm59z",
+      "owner": 28,
+      "q": 77,
+      "r": 28,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city30_od7swl",
+      "q": 81,
+      "r": 30,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city30_od7swl",
+      "owner": 28,
+      "q": 78,
+      "r": 33,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city31_1pxdnbs",
+      "q": 76,
+      "r": 35,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city31_1pxdnbs",
+      "owner": 28,
+      "q": 74,
+      "r": 34,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_31_74dhqd",
+      "q": 28,
+      "r": 20,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_74dhqd",
+      "owner": 31,
+      "q": 27,
+      "r": 19,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_34_c6hvsv",
+      "q": 38,
+      "r": 21,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_c6hvsv",
+      "owner": 34,
+      "q": 38,
+      "r": 19,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city36_1m7w90h",
+      "q": 36,
+      "r": 21,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city36_1m7w90h",
+      "owner": 34,
+      "q": 34,
+      "r": 20,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_5_city37_1f6j3mm",
+      "q": 32,
+      "r": 21,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city37_1f6j3mm",
+      "owner": 34,
+      "q": 30,
+      "r": 20,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "diffbonus_1_37_1167iyb",
+      "q": 50,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_1167iyb",
+      "owner": 37,
+      "q": 47,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_4_city39_q8kp2g",
+      "q": 49,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city39_q8kp2g",
+      "owner": 37,
+      "q": 50,
+      "r": 56,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 6,
+     "cmd": {
+      "u": "rec_4_city40_msfi08",
+      "q": 50,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city40_msfi08",
+      "owner": 37,
+      "q": 47,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 6,
+     "units": [
+      {
+       "id": "civtest-1-62-38-46",
+       "q": 62,
+       "r": 37,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-58-38-47",
+       "q": 61,
+       "r": 38,
+       "hp": 13,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": false,
+       "nTargets": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 6,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 63,
+   "meTotal": 0,
+   "aiNear": [
+    {
+     "id": "civtest-1-62-38-46",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 62,
+     "r": 35,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-58-38-47",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 59,
+     "r": 39,
+     "hp": 13,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "civtest-1-62-38-46",
+       "tg": null,
+       "q": 60,
+       "r": 35,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-58-38-47",
+       "tg": null,
+       "q": 59,
+       "r": 37,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_e4ve4r",
+       "tg": null,
+       "q": 34,
+       "r": 48,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city7_eselhv",
+       "tg": null,
+       "q": 18,
+       "r": 48,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city6_z1i5xy",
+       "tg": null,
+       "q": 19,
+       "r": 49,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_52_23_1mc19pp",
+       "tg": null,
+       "q": 53,
+       "r": 25,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_16ndj0q",
+       "tg": null,
+       "q": 56,
+       "r": 26,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_ztlqml",
+       "tg": null,
+       "q": 37,
+       "r": 44,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city12_ywa62f",
+       "tg": null,
+       "q": 31,
+       "r": 55,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_w0x7c1",
+       "tg": null,
+       "q": 29,
+       "r": 55,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_45_32_5vwugl",
+       "tg": null,
+       "q": 43,
+       "r": 32,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_nm64bp",
+       "tg": null,
+       "q": 47,
+       "r": 33,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_7_city18_1b7o7nh",
+       "tg": null,
+       "q": 85,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city19_1yi5w8q",
+       "tg": null,
+       "q": 83,
+       "r": 51,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_3_67_50_1kbexh5",
+       "tg": null,
+       "q": 71,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_i0aoo1",
+       "tg": null,
+       "q": 69,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city21_18uzhcf",
+       "tg": null,
+       "q": 73,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_ebtm3f",
+       "tg": null,
+       "q": 84,
+       "r": 47,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city24_1cyp7ep",
+       "tg": null,
+       "q": 84,
+       "r": 47,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city25_60c4uq",
+       "tg": null,
+       "q": 85,
+       "r": 45,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_76_15_1573p7t",
+       "tg": null,
+       "q": 77,
+       "r": 15,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_1bt3gi3",
+       "tg": null,
+       "q": 73,
+       "r": 18,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city27_zaajrk",
+       "tg": null,
+       "q": 82,
+       "r": 22,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_1opm59z",
+       "tg": null,
+       "q": 77,
+       "r": 24,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city30_od7swl",
+       "tg": null,
+       "q": 84,
+       "r": 27,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city31_1pxdnbs",
+       "tg": null,
+       "q": 76,
+       "r": 38,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_74dhqd",
+       "tg": null,
+       "q": 30,
+       "r": 20,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_c6hvsv",
+       "tg": null,
+       "q": 36,
+       "r": 22,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city36_1m7w90h",
+       "tg": null,
+       "q": 35,
+       "r": 23,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city37_1f6j3mm",
+       "tg": null,
+       "q": 34,
+       "r": 21,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_1167iyb",
+       "tg": null,
+       "q": 48,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city39_q8kp2g",
+       "tg": null,
+       "q": 46,
+       "r": 57,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city40_msfi08",
+       "tg": null,
+       "q": 48,
+       "r": 51,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 3,
+     "cmds": []
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 14,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "civtest-1-62-38-46",
+      "q": 60,
+      "r": 35,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-62-38-46",
+      "owner": 1,
+      "q": 62,
+      "r": 35,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "civtest-1-58-38-47",
+      "q": 59,
+      "r": 37,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-58-38-47",
+      "owner": 1,
+      "q": 59,
+      "r": 39,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_4_e4ve4r",
+      "q": 34,
+      "r": 48,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_e4ve4r",
+      "owner": 4,
+      "q": 32,
+      "r": 47,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city7_eselhv",
+      "q": 18,
+      "r": 48,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city7_eselhv",
+      "owner": 4,
+      "q": 18,
+      "r": 49,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_6_city6_z1i5xy",
+      "q": 19,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_6_city6_z1i5xy",
+      "owner": 4,
+      "q": 21,
+      "r": 49,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "wioska_3_52_23_1mc19pp",
+      "q": 53,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_52_23_1mc19pp",
+      "owner": 7,
+      "q": 52,
+      "r": 25,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": {
+      "id": "city9",
+      "owner": 7,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_7_16ndj0q",
+      "q": 56,
+      "r": 26,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_16ndj0q",
+      "owner": 7,
+      "q": 55,
+      "r": 25,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_10_ztlqml",
+      "q": 37,
+      "r": 44,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_ztlqml",
+      "owner": 10,
+      "q": 34,
+      "r": 47,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_7_city12_ywa62f",
+      "q": 31,
+      "r": 55,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city12_ywa62f",
+      "owner": 10,
+      "q": 31,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_7_city13_w0x7c1",
+      "q": 29,
+      "r": 55,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city13_w0x7c1",
+      "owner": 10,
+      "q": 27,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "wioska_6_45_32_5vwugl",
+      "q": 43,
+      "r": 32,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_6_45_32_5vwugl",
+      "owner": 13,
+      "q": 44,
+      "r": 32,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_13_nm64bp",
+      "q": 47,
+      "r": 33,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_nm64bp",
+      "owner": 13,
+      "q": 45,
+      "r": 32,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_7_city18_1b7o7nh",
+      "q": 85,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city18_1b7o7nh",
+      "owner": 16,
+      "q": 85,
+      "r": 54,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_7_city19_1yi5w8q",
+      "q": 83,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city19_1yi5w8q",
+      "owner": 16,
+      "q": 81,
+      "r": 54,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "wioska_3_67_50_1kbexh5",
+      "q": 71,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_3_67_50_1kbexh5",
+      "owner": 19,
+      "q": 69,
+      "r": 52,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": {
+      "id": "city21",
+      "owner": 19,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_19_i0aoo1",
+      "q": 69,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_i0aoo1",
+      "owner": 19,
+      "q": 67,
+      "r": 50,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_7_city21_18uzhcf",
+      "q": 73,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city21_18uzhcf",
+      "owner": 19,
+      "q": 71,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_22_ebtm3f",
+      "q": 84,
+      "r": 47,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_ebtm3f",
+      "owner": 22,
+      "q": 86,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city24_1cyp7ep",
+      "q": 84,
+      "r": 47,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city24_1cyp7ep",
+      "owner": 22,
+      "q": 84,
+      "r": 46,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city25_60c4uq",
+      "q": 85,
+      "r": 45,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city25_60c4uq",
+      "owner": 22,
+      "q": 83,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "wioska_6_76_15_1573p7t",
+      "q": 77,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_6_76_15_1573p7t",
+      "owner": 25,
+      "q": 75,
+      "r": 15,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_25_1bt3gi3",
+      "q": 73,
+      "r": 18,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_1bt3gi3",
+      "owner": 25,
+      "q": 76,
+      "r": 15,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_7_city27_zaajrk",
+      "q": 82,
+      "r": 22,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city27_zaajrk",
+      "owner": 25,
+      "q": 82,
+      "r": 19,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_28_1opm59z",
+      "q": 77,
+      "r": 24,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_1opm59z",
+      "owner": 28,
+      "q": 77,
+      "r": 25,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city30_od7swl",
+      "q": 84,
+      "r": 27,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city30_od7swl",
+      "owner": 28,
+      "q": 81,
+      "r": 30,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city31_1pxdnbs",
+      "q": 76,
+      "r": 38,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city31_1pxdnbs",
+      "owner": 28,
+      "q": 76,
+      "r": 35,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city32",
+      "owner": 30,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_31_74dhqd",
+      "q": 30,
+      "r": 20,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_74dhqd",
+      "owner": 31,
+      "q": 28,
+      "r": 20,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city37",
+      "owner": 34,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_34_c6hvsv",
+      "q": 36,
+      "r": 22,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_c6hvsv",
+      "owner": 34,
+      "q": 38,
+      "r": 21,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city36_1m7w90h",
+      "q": 35,
+      "r": 23,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city36_1m7w90h",
+      "owner": 34,
+      "q": 36,
+      "r": 21,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_5_city37_1f6j3mm",
+      "q": 34,
+      "r": 21,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city37_1f6j3mm",
+      "owner": 34,
+      "q": 32,
+      "r": 21,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "diffbonus_1_37_1167iyb",
+      "q": 48,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_1167iyb",
+      "owner": 37,
+      "q": 50,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_4_city39_q8kp2g",
+      "q": 46,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city39_q8kp2g",
+      "owner": 37,
+      "q": 49,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 7,
+     "cmd": {
+      "u": "rec_4_city40_msfi08",
+      "q": 48,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city40_msfi08",
+      "owner": 37,
+      "q": 50,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 7,
+     "units": [
+      {
+       "id": "civtest-1-62-38-46",
+       "q": 62,
+       "r": 35,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-58-38-47",
+       "q": 59,
+       "r": 39,
+       "hp": 14,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": false,
+       "nTargets": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 7,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "capOwner": 0,
+   "meCities": 1,
+   "aiTotal": 72,
+   "meTotal": 0,
+   "aiNear": [
+    {
+     "id": "civtest-1-62-38-46",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 60,
+     "r": 35,
+     "hp": 22,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    },
+    {
+     "id": "civtest-1-58-38-47",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 59,
+     "r": 37,
+     "hp": 14,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   },
+   "aiCmds": [
+    {
+     "owner": 40,
+     "cmds": []
+    },
+    {
+     "owner": 41,
+     "cmds": []
+    },
+    {
+     "owner": 1,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "civtest-1-62-38-46",
+       "tg": null,
+       "q": 59,
+       "r": 34,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "civtest-1-58-38-47",
+       "tg": null,
+       "q": 59,
+       "r": 36,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 4,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_4_e4ve4r",
+       "tg": null,
+       "q": 37,
+       "r": 45,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city7_eselhv",
+       "tg": null,
+       "q": 20,
+       "r": 45,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_6_city6_z1i5xy",
+       "tg": null,
+       "q": 20,
+       "r": 46,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 7,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_7_16ndj0q",
+       "tg": null,
+       "q": 58,
+       "r": 27,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 10,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_10_ztlqml",
+       "tg": null,
+       "q": 37,
+       "r": 42,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city12_ywa62f",
+       "tg": null,
+       "q": 32,
+       "r": 52,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city13_w0x7c1",
+       "tg": null,
+       "q": 32,
+       "r": 53,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 13,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_45_32_5vwugl",
+       "tg": null,
+       "q": 42,
+       "r": 32,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_13_nm64bp",
+       "tg": null,
+       "q": 50,
+       "r": 33,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 16,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "rec_7_city18_1b7o7nh",
+       "tg": null,
+       "q": 85,
+       "r": 49,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city19_1yi5w8q",
+       "tg": null,
+       "q": 85,
+       "r": 49,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 19,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_19_i0aoo1",
+       "tg": null,
+       "q": 67,
+       "r": 50,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city21_18uzhcf",
+       "tg": null,
+       "q": 76,
+       "r": 52,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 22,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_22_ebtm3f",
+       "tg": null,
+       "q": 85,
+       "r": 49,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city24_1cyp7ep",
+       "tg": null,
+       "q": 85,
+       "r": 49,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city25_60c4uq",
+       "tg": null,
+       "q": 85,
+       "r": 48,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 25,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "wioska_6_76_15_1573p7t",
+       "tg": null,
+       "q": 79,
+       "r": 15,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "diffbonus_1_25_1bt3gi3",
+       "tg": null,
+       "q": 70,
+       "r": 19,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_7_city27_zaajrk",
+       "tg": null,
+       "q": 83,
+       "r": 23,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 28,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_28_1opm59z",
+       "tg": null,
+       "q": 80,
+       "r": 24,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city30_od7swl",
+       "tg": null,
+       "q": 85,
+       "r": 25,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city31_1pxdnbs",
+       "tg": null,
+       "q": 76,
+       "r": 38,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 31,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_31_74dhqd",
+       "tg": null,
+       "q": 30,
+       "r": 20,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_8_city33_wm1eu3",
+       "tg": null,
+       "q": 23,
+       "r": 16,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 34,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_34_c6hvsv",
+       "tg": null,
+       "q": 38,
+       "r": 21,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city36_1m7w90h",
+       "tg": null,
+       "q": 38,
+       "r": 22,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_5_city37_1f6j3mm",
+       "tg": null,
+       "q": 37,
+       "r": 20,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 37,
+     "cmds": [
+      {
+       "t": "move",
+       "u": "diffbonus_1_37_1167iyb",
+       "tg": null,
+       "q": 45,
+       "r": 51,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city39_q8kp2g",
+       "tg": null,
+       "q": 49,
+       "r": 57,
+       "tc": null
+      },
+      {
+       "t": "move",
+       "u": "rec_4_city40_msfi08",
+       "tg": null,
+       "q": 45,
+       "r": 51,
+       "tc": null
+      }
+     ]
+    },
+    {
+     "owner": 6,
+     "cmds": []
+    },
+    {
+     "owner": 9,
+     "cmds": []
+    },
+    {
+     "owner": 12,
+     "cmds": []
+    },
+    {
+     "owner": 14,
+     "cmds": []
+    },
+    {
+     "owner": 18,
+     "cmds": []
+    },
+    {
+     "owner": 21,
+     "cmds": []
+    },
+    {
+     "owner": 23,
+     "cmds": []
+    },
+    {
+     "owner": 27,
+     "cmds": []
+    },
+    {
+     "owner": 30,
+     "cmds": []
+    },
+    {
+     "owner": 33,
+     "cmds": []
+    },
+    {
+     "owner": 36,
+     "cmds": []
+    },
+    {
+     "owner": 39,
+     "cmds": []
+    }
+   ],
+   "capLog": [],
+   "execLog": [
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "civtest-1-62-38-46",
+      "q": 59,
+      "r": 34,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-62-38-46",
+      "owner": 1,
+      "q": 60,
+      "r": 35,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "civtest-1-58-38-47",
+      "q": 59,
+      "r": 36,
+      "tc": null
+     },
+     "unit": {
+      "id": "civtest-1-58-38-47",
+      "owner": 1,
+      "q": 59,
+      "r": 37,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_4_e4ve4r",
+      "q": 37,
+      "r": 45,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_4_e4ve4r",
+      "owner": 4,
+      "q": 34,
+      "r": 48,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city7_eselhv",
+      "q": 20,
+      "r": 45,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city7_eselhv",
+      "owner": 4,
+      "q": 18,
+      "r": 48,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_6_city6_z1i5xy",
+      "q": 20,
+      "r": 46,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_6_city6_z1i5xy",
+      "owner": 4,
+      "q": 19,
+      "r": 49,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_7_16ndj0q",
+      "q": 58,
+      "r": 27,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_7_16ndj0q",
+      "owner": 7,
+      "q": 56,
+      "r": 26,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_10_ztlqml",
+      "q": 37,
+      "r": 42,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_10_ztlqml",
+      "owner": 10,
+      "q": 37,
+      "r": 44,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_7_city12_ywa62f",
+      "q": 32,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city12_ywa62f",
+      "owner": 10,
+      "q": 31,
+      "r": 55,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city14",
+      "owner": 12,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_7_city13_w0x7c1",
+      "q": 32,
+      "r": 53,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city13_w0x7c1",
+      "owner": 10,
+      "q": 29,
+      "r": 55,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "wioska_6_45_32_5vwugl",
+      "q": 42,
+      "r": 32,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_6_45_32_5vwugl",
+      "owner": 13,
+      "q": 43,
+      "r": 32,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_13_nm64bp",
+      "q": 50,
+      "r": 33,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_13_nm64bp",
+      "owner": 13,
+      "q": 47,
+      "r": 33,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_7_city18_1b7o7nh",
+      "q": 85,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city18_1b7o7nh",
+      "owner": 16,
+      "q": 85,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city20",
+      "owner": 18,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_7_city19_1yi5w8q",
+      "q": 85,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city19_1yi5w8q",
+      "owner": 16,
+      "q": 83,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city20",
+      "owner": 18,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_19_i0aoo1",
+      "q": 67,
+      "r": 50,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_19_i0aoo1",
+      "owner": 19,
+      "q": 69,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_7_city21_18uzhcf",
+      "q": 76,
+      "r": 52,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city21_18uzhcf",
+      "owner": 19,
+      "q": 73,
+      "r": 52,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_22_ebtm3f",
+      "q": 85,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_22_ebtm3f",
+      "owner": 22,
+      "q": 84,
+      "r": 47,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city20",
+      "owner": 18,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city24_1cyp7ep",
+      "q": 85,
+      "r": 49,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city24_1cyp7ep",
+      "owner": 22,
+      "q": 84,
+      "r": 47,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city20",
+      "owner": 18,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city25_60c4uq",
+      "q": 85,
+      "r": 48,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city25_60c4uq",
+      "owner": 22,
+      "q": 85,
+      "r": 45,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "wioska_6_76_15_1573p7t",
+      "q": 79,
+      "r": 15,
+      "tc": null
+     },
+     "unit": {
+      "id": "wioska_6_76_15_1573p7t",
+      "owner": 25,
+      "q": 77,
+      "r": 15,
+      "ruchLeft": 2
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": false,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_25_1bt3gi3",
+      "q": 70,
+      "r": 19,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_25_1bt3gi3",
+      "owner": 25,
+      "q": 73,
+      "r": 18,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_7_city27_zaajrk",
+      "q": 83,
+      "r": 23,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_7_city27_zaajrk",
+      "owner": 25,
+      "q": 82,
+      "r": 22,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_28_1opm59z",
+      "q": 80,
+      "r": 24,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_28_1opm59z",
+      "owner": 28,
+      "q": 77,
+      "r": 24,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city30_od7swl",
+      "q": 85,
+      "r": 25,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city30_od7swl",
+      "owner": 28,
+      "q": 84,
+      "r": 27,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city31_1pxdnbs",
+      "q": 76,
+      "r": 38,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city31_1pxdnbs",
+      "owner": 28,
+      "q": 76,
+      "r": 35,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city32",
+      "owner": 30,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_31_74dhqd",
+      "q": 30,
+      "r": 20,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_31_74dhqd",
+      "owner": 31,
+      "q": 28,
+      "r": 20,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": false,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": {
+      "id": "city37",
+      "owner": 34,
+      "maMur": null
+     }
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_8_city33_wm1eu3",
+      "q": 23,
+      "r": 16,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_8_city33_wm1eu3",
+      "owner": 31,
+      "q": 20,
+      "r": 18,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_34_c6hvsv",
+      "q": 38,
+      "r": 21,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_34_c6hvsv",
+      "owner": 34,
+      "q": 36,
+      "r": 22,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city36_1m7w90h",
+      "q": 38,
+      "r": 22,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city36_1m7w90h",
+      "owner": 34,
+      "q": 35,
+      "r": 23,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_5_city37_1f6j3mm",
+      "q": 37,
+      "r": 20,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_5_city37_1f6j3mm",
+      "owner": 34,
+      "q": 34,
+      "r": 21,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "diffbonus_1_37_1167iyb",
+      "q": 45,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "diffbonus_1_37_1167iyb",
+      "owner": 37,
+      "q": 48,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_4_city39_q8kp2g",
+      "q": 49,
+      "r": 57,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city39_q8kp2g",
+      "owner": 37,
+      "q": 46,
+      "r": 57,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    },
+    {
+     "turn": 8,
+     "cmd": {
+      "u": "rec_4_city40_msfi08",
+      "q": 45,
+      "r": 51,
+      "tc": null
+     },
+     "unit": {
+      "id": "rec_4_city40_msfi08",
+      "owner": 37,
+      "q": 48,
+      "r": 51,
+      "ruchLeft": 3
+     },
+     "targetVisible": true,
+     "hasCityDefenders": false,
+     "canOccupyCityHex": true,
+     "unitIsCivilian": true,
+     "builtIds": [],
+     "destCity": null
+    }
+   ],
+   "decideLog": [
+    {
+     "turn": 8,
+     "units": [
+      {
+       "id": "civtest-1-62-38-46",
+       "q": 60,
+       "r": 35,
+       "hp": 22,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      },
+      {
+       "id": "civtest-1-58-38-47",
+       "q": 59,
+       "r": 37,
+       "hp": 15,
+       "ruchLeft": 2,
+       "inGarnizon": false
+      }
+     ],
+     "cities": [
+      {
+       "id": "city0",
+       "owner": 0,
+       "q": 60,
+       "r": 38,
+       "garnizon": null,
+       "defenders": false,
+       "nTargets": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "turn": 8,
+   "status": {
+    "1": "wojna",
+    "4": "neutralni",
+    "7": "neutralni",
+    "10": "neutralni",
+    "13": "neutralni",
+    "16": "neutralni",
+    "19": "neutralni",
+    "22": "neutralni",
+    "25": "neutralni",
+    "28": "neutralni",
+    "31": "neutralni",
+    "34": "neutralni",
+    "37": "neutralni"
+   },
+   "aiTotal": 76,
+   "meTotal": 0,
+   "aiNear": [
+    {
+     "id": "civtest-1-58-38-47",
+     "owner": 1,
+     "typ": "Wojownik",
+     "q": 59,
+     "r": 36,
+     "hp": 15,
+     "ruchLeft": 0,
+     "gen": false,
+     "garnizon": false
+    }
+   ],
+   "meNear": [],
+   "hpDrops": {
+    "me": 0,
+    "ai": 0,
+    "kills": {
+     "me": 0,
+     "ai": 0
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "me": 0,
+ "aiOwners": [
+  1,
+  4,
+  7,
+  10,
+  13,
+  16,
+  19,
+  22,
+  25,
+  28,
+  31,
+  34,
+  37
+ ],
+ "cap": {
+  "q": 60,
+  "r": 38,
+  "id": "city0"
+ },
+ "topups": 1,
+ "setup": {
+  "turn": 3,
+  "ai": 1,
+  "placed": [
+   {
+    "id": "civtest-1-62-38-46",
+    "dq": 2,
+    "dr": 0
+   },
+   {
+    "id": "civtest-1-58-38-47",
+    "dq": -2,
+    "dr": 0
+   }
+  ]
+ },
+ "ok": true
+}
