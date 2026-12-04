@@ -44144,6 +44144,13 @@ async function boot(): Promise<void> {
       // finally of endActiveHumanTurn() handles that, and showing mid-transition would be wrong.
       if (!endTurnInProgress) flushDeferredPreBattleSafely('healStuck');
       if (isPreBattleOpen()) return;
+      // NONDET-AUDIT r3 (zarzut 5 Evaluatora): flush wyżej jest no-op także przy otwartym
+      // powiadomieniu o odkryciu technologii (isOtherEndTurnModalOpen w preBattle.ts obejmuje
+      // isTechDiscoveryNoticeOpen). Bez tej bramki zegar 8 s kasował kolejkę przy żywym modalu
+      // (sprzeczne z G1: dopóki modal żyje, odroczenie jest legalne). / EN: the flush above is a
+      // no-op while a tech-discovery notice is open (it is part of isOtherEndTurnModalOpen); without
+      // this gate the 8 s clock would clear the queue under a live modal (contradicts G1).
+      if (isTechDiscoveryNoticeOpen()) return;
       const ageMs = oldestPendingAutoPreBattleAgeMs();
       if (ageMs <= 8000) return;
       console.warn('[EndTurn] Deferred preBattle queue stuck >8000ms with no blocking modal — clearing (interactive end-turn attempt)', { ageMs });

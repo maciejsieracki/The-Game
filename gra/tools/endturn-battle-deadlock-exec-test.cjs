@@ -502,6 +502,27 @@ function scenarioG(PB, src) {
   return r;
 }
 
+// J (NONDET-AUDIT r3, zarzut 5): otwarte powiadomienie o technologii (część isOtherEndTurnModalOpen)
+// i kolejka starsza niż 8 s -- klik zakończenia tury NIE może kasować kolejki pod żywym modalem.
+function scenarioJ(PB, src) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  PB.configurePreBattle({ isOtherEndTurnModalOpen: () => env.audience || env.techNotice });
+  env.techNotice = true;
+  PB.showPreBattle(battleInfo('TECH1'), cb(), { auto: true });     // odłożona (modal technologii)
+  const r = { queuedBefore: PB.hasPendingAutoPreBattle() };
+  advanceFakeClock(9000);                                          // > próg 8000 ms
+  r.c1 = click(env, 'advanceSeat');
+  r.queuedAfter = PB.hasPendingAutoPreBattle();
+  r.screen = PB.isPreBattleOpen();
+  r.endTurn = env.endTurnCalls.length;
+  env.techNotice = false;                                          // modal zamknięty
+  PB.configurePreBattle({ isOtherEndTurnModalOpen: () => env.audience });
+  advanceFakeClock(60);
+  r.screenAfterClose = PB.isPreBattleOpen() || PB.hasPendingAutoPreBattle();
+  return r;
+}
+
 // H (r6, zarzut 5): gameOver -- klik NIE może sprzątać/otwierać kolejki (bramka niezwiązana z kolejką).
 function scenarioH(PB, src) {
   resetPre(PB);
@@ -694,6 +715,17 @@ async function main() {
   const m7h = scenarioH(PB, M7);
   ok(!(m7h.screen === false && m7h.queued === true),
     '[F-M7] heal bez bramek niezwiązanych z kolejką CZERWIENI scenariusz H (flush przy gameOver)');
+
+  // NONDET-AUDIT r3 (zarzut 5): zegar nie kasuje kolejki pod otwartym modalem technologii
+  const j = scenarioJ(PB, MAIN_FIXED);
+  ok(j.queuedBefore === true && j.queuedAfter === true && j.screen === false && j.endTurn === 0,
+    '[J] modal technologii otwarty >8 s: klik NIE kasuje kolejki i NIE kończy tury');
+  ok(j.screenAfterClose === true, '[J2] po zamknięciu modalu odroczona bitwa wraca przez flush (nie zgubiona)');
+  const M8 = replaceOnce(MAIN_FIXED,
+    "      if (isTechDiscoveryNoticeOpen()) return;\n", '');
+  const jm = scenarioJ(PB, M8);
+  ok(!(jm.queuedAfter === true && jm.screen === false),
+    '[F-M8] usunięcie bramki technologii CZERWIENI scenariusz J (kasowanie pod modalem)');
 
   // sprzątanie
   resetPre(PB);
