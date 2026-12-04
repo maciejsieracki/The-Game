@@ -12169,3 +12169,9 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 ### 2026-12-04 ~21:0x UTC — ECHO właściciela: „Q59 A”
 - Q59 = A → powtarzalność map (SEED1ND) + szybsze rzeki (RIVSLOW) wchodzą RAZEM ze zmianą rzek (RIVQ56A r3 → RIVQ55C r2) w jednej integracji i jednej FALI po zgodzie właściciela; do tego czasu mapy w grze bez zmian. Kolejność: RIVQ56A r3 (w toku) → RIVQ55C r2 → INTEG-RIVERS (merge 227ffc9e1 + wyniki obu tematów rzek, pomiary na większej liczbie map).
 - Otwarte pytania do właściciela: 0.
+
+### 2026-12-04 (zegar maszyny ~20:4x UTC) — INTEG-AISAVEDIV r1 (R-WEB-INTEG-AISAVEDIV-ZEROTRUST-SAVE-Q1): FC PASS-WITH-NOTES — kandydat FALI 961; start LIVEZT
+- refs/keep/INTEGSAVE-r1-fc = 5826853b1, cand dc57a8395c389cffc40a72912ea7072108c218f1 (potomek main f3379986c; diff 4 pliki +262/−3: gra/src/main.ts +45/−3 = zapis i odtwarzanie meta.zeroTrustCounters, pole tylko gdy licznik > 0; test gra/tools/save-zero-trust-roundtrip-test.cjs). Uwaga: dispatch wskazywał 91be0e0ea, które jest commitem samego raportu obrony (kod w 50a2dea22/d045c692b); kandydat powstał przez git apply -3 diffu dc4149b70..f1ea8d720 bez konfliktów.
+- Bramki (FC odtworzył): tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, unit-power 6/0, test zapisu licznika 11/0 (na bazie czerwony: 5/3); 7 mutantów main.ts wykrytych 7/7 (po przepisaniu testu przez Obronę; Evaluator wykazał, że pierwotny test przepuszczał 5 z 7); ai-test 297/0, save-block 26/0 i REAL_FAIL=0 MUTANT_FAIL=0, exec-test 54/0 (wyniki Operatora/Evaluatora, main.ts bez zmian od tamtej pory); vite build OK.
+- NIE ZMIERZONO: pełny plik zapisu z przeglądarki, stary zapis w grze, Menu→Wczytaj, inne ziarna/cywilizacje, umowy z graczem → start LIVEZT (R-WEB-SAVE-ZEROTRUST-LIVE-ROUNDTRIP-Q1, Haiku) przed wdrożeniem.
+- Wdrożenie (FALA 961): dopiero po zgodzie właściciela.
