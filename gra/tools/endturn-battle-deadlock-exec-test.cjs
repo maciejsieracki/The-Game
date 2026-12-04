@@ -140,6 +140,12 @@ function __factory(deps: any) {
   let pendingForcedPeaceTreaties: any[] = [];
   function prunePendingForcedPeace(): void { /* sandbox: brak pokoju wymuszonego */ }
   function nnsGateForPlayer(): { blokada: boolean; komunikat: string } { return { blokada: false, komunikat: '' }; }
+  // R-WEB-ENDTURN-EXEC-TEST-FIXTURE-FIX-Q1: advanceSeat() w main.ts (blok żywności, 9eaf5e958 / R-WEB-STARVATION-IMPL-Q44A)
+  // czyta globalne _nnsHumanForecast, empireFoodStates i ME(). Bez tych deklaracji klik rzucał ReferenceError
+  // przed endActiveHumanTurn (7 czerwonych asercji artefaktu fixtury). Tylko deklaracje; asercje bez zmian.
+  let _nnsHumanForecast: any = null;
+  let empireFoodStates: any = new Map();
+  function ME(): number { return 0; }
   ${bodies.join('\n\n')}
   return {
     api: { ${present.join(', ')} },
