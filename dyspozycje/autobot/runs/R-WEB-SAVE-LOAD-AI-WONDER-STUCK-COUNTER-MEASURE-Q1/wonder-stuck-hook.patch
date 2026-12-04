@@ -1,0 +1,15 @@
+diff --git a/gra/src/main.ts b/gra/src/main.ts
+index 9e64986fc..69049e9dc 100644
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -6036,6 +6036,10 @@ async function boot(): Promise<void> {
+      * faktycznie trafi do kolejki. Trwałe między turami z tego samego powodu co
+      * aiWonderPracaTickByCity wyżej (poza zasięgiem leksykalnym bloku decyzji). */
+     const aiWonderStuckTurnsByOwner = new Map<number, number>();
++    (window as any).__wonderStuckDbg = {
++      get: () => ({ turn, stuck: Array.from(aiWonderStuckTurnsByOwner.entries()), wq: Array.from(cityProd.entries()).filter(([, p]: any) => p.kolejka.length > 0).map(([cid, p]: any) => [cid, p.kolejka.map((x: any) => String(x.id ?? x.kind ?? x.nazwa ?? '?')), p.postep]) }),
++      set: (arr: Array<[number, number]>) => { aiWonderStuckTurnsByOwner.clear(); for (const [k, v] of arr) aiWonderStuckTurnsByOwner.set(k, v); },
++    };
+     let powerSnapshotsForTurn: PowerOwnerSnapshot[] = [];
+ 
+     /** Rejestr fortow/posterunkow (R-FORT-STRAZNICA krok 2). Od 2026-10-31 tworzy TWARDE terytorium
