@@ -11946,12 +11946,46 @@ export const RIVER_TREE_SHORT_STREAM_MAX_MASS = 56;
 /** Q40=C/Q47=B: limit długości samodzielnego cieku (heksy), eksportowany dla testu limitu. */
 export const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
 
-/** Q56=A: cel pokrycia wnętrza masy 57+ — odsetek lądu dalej niż 5 pól od rzeki i średnia odległość. */
-export const RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE = 0.04;
-export const RIVER_INTERIOR_GOAL_MAX_AVG_DIST = 1.6;
+/**
+ * Q56=A r3: cel pokrycia wnętrza masy lądu = DAWNY poziom (układ rzek sprzed Q47/Q55, dc4149b70: średnia odległość
+ * pola lądu od rzeki 0,76–1,6, >5 pól od rzeki 0–3%). Jeden cel bez znajomości mapy: średnia ≤ 0,8, brak pól
+ * dalej niż 5 od rzeki (stricte lepiej niż dawny poziom na każdej zmierzonej mapie; rzek dokłada się tylko tyle,
+ * ile trzeba do tego celu, w budżecie rund).
+ */
+export const RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE = 0;
+export const RIVER_INTERIOR_GOAL_MAX_AVG_DIST = 0.8;
+export const RIVER_INTERIOR_GOAL_MAX_FAR_DIST = 5;
+/** Q56=A r3: faza pokrycia obejmuje masy od tego rozmiaru (57 = „duże lądy”; 8 = także małe lądy, np. „wyspy”). */
+export const RIVER_INTERIOR_COVER_MIN_MASS = 8;
 /** Twardy bezpiecznik Q56=A: rundy dokładania i próby ujść na rundę (ogranicza czas generowania). */
 const RIVER_INTERIOR_EXTRA_ROUNDS = 24;
 const RIVER_INTERIOR_TRIES_PER_ROUND = 12;
+
+/**
+ * Q56=A r3: strojenie fazy pokrycia (test/pomiar). `algo` 'grow' = r1/r2 (wzrost od wybrzeża ku celowi),
+ * 'bfs' = najkrótsza ścieżka po wolnym lądzie OD pola docelowego DO morza (r3). `maxLen` = limit długości
+ * cieku TYLKO w fazie pokrycia (poza nią RIVER_TREE_SHORT_STREAM_MAX_LEN). `rounds` = budżet rund.
+ */
+export type RiverInteriorCoverTuning = {
+  algo?: 'grow' | 'bfs' | 'off';
+  maxLen?: number;
+  rounds?: number;
+  goalOver5Share?: number;
+  goalAvgDist?: number;
+  goalMaxDist?: number;
+  /** Najmniejsza masa lądu objęta fazą pokrycia (domyślnie 57 = tylko duże lądy; wariant pomiarowy 8). */
+  minMass?: number;
+  /** Diagnostyka: wywoływane dla każdej próby (powód odrzucenia lub 'ok'). */
+  onAttempt?: (info: { massSize: number; target: string; reason: string; len: number }) => void;
+};
+let riverInteriorCoverTuning: RiverInteriorCoverTuning = {};
+/** Test-only: nadpisanie strojenia fazy pokrycia; {} przywraca domyślne. */
+export function setRiverInteriorCoverTuning(t: RiverInteriorCoverTuning | null): void {
+  riverInteriorCoverTuning = t ?? {};
+}
+/** Q56=A r3 (domyślne): limit długości cieku w fazie pokrycia; budżet rund. */
+const RIVER_INTERIOR_COVER_MAX_LEN = 24;
+const RIVER_INTERIOR_COVER_ROUNDS = 80;
 
 /** Odległość (BFS po siatce heksów, 6 sąsiadów) od najbliższego pola jakiejkolwiek rzeki. */
 function riverDistanceField(paths: RiverCoord[][], width: number, height: number): Map<string, number> {
@@ -11980,6 +12014,36 @@ function riverDistanceField(paths: RiverCoord[][], width: number, height: number
   return dist;
 }
 
+/** Q56=A r3: przyrostowa aktualizacja pola odległości po dołożeniu ścieżek (relaksacja BFS tylko tam, gdzie odległość maleje). */
+function relaxRiverDistanceField(
+  dist: Map<string, number>,
+  newPaths: RiverCoord[][],
+  width: number,
+  height: number,
+): void {
+  const queue: string[] = [];
+  for (const p of newPaths) {
+    for (const c of p) {
+      const k = hexKey(c.q, c.r);
+      if ((dist.get(k) ?? Number.POSITIVE_INFINITY) > 0) { dist.set(k, 0); queue.push(k); }
+    }
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const k = queue[i]!;
+    const d = dist.get(k)!;
+    const { q, r } = parseHexKey(k);
+    for (const [dq, dr] of HEX_DIRECTIONS) {
+      const nq = q + dq;
+      const nr = r + dr;
+      if (nq < 0 || nr < 0 || nq >= width || nr >= height) continue;
+      const nk = hexKey(nq, nr);
+      if ((dist.get(nk) ?? Number.POSITIVE_INFINITY) <= d + 1) continue;
+      dist.set(nk, d + 1);
+      queue.push(nk);
+    }
+  }
+}
+
 /**
  * Q56=A: pokrycie wnętrza masy lądu rzekami. `reached` = odsetek pól >5 od rzeki ≤ cel i średnia ≤ cel;
  * `farthest` = pole lądu najdalsze od rzeki (remis: kolejność kluczy, deterministycznie).
@@ -11989,25 +12053,34 @@ function interiorCoverageForMass(
   paths: RiverCoord[][],
   width: number,
   height: number,
-): { reached: boolean; farthest: string | null } {
-  const dist = riverDistanceField(paths, width, height);
+  skip?: Set<string>,
+  field?: { dist: Map<string, number>; keys: string[] },
+): { reached: boolean; farthest: string | null; over5Share: number; avg: number; maxDist: number } {
+  const dist = field?.dist ?? riverDistanceField(paths, width, height);
+  const tune = riverInteriorCoverTuning;
   let sum = 0;
   let over5 = 0;
   let farthest: string | null = null;
   let farD = -1;
-  const keys = [...massSet].sort();
+  let maxD = 0;
+  const keys = field?.keys ?? [...massSet].sort();
   for (const k of keys) {
     const d = dist.get(k) ?? Number.POSITIVE_INFINITY;
     sum += d;
     if (d > 5) over5++;
-    if (d > farD) { farD = d; farthest = k; }
+    if (d > maxD) maxD = d;
+    if (d > farD && !(skip && skip.has(k))) { farD = d; farthest = k; }
   }
   const n = keys.length;
-  if (n === 0) return { reached: true, farthest: null };
-  const reached = over5 / n <= RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE
-    && sum / n <= RIVER_INTERIOR_GOAL_MAX_AVG_DIST;
-  return { reached, farthest };
+  if (n === 0) return { reached: true, farthest: null, over5Share: 0, avg: 0, maxDist: 0 };
+  const over5Share = over5 / n;
+  const avg = sum / n;
+  const reached = over5Share <= (tune.goalOver5Share ?? RIVER_INTERIOR_GOAL_MAX_OVER5_SHARE)
+    && avg <= (tune.goalAvgDist ?? RIVER_INTERIOR_GOAL_MAX_AVG_DIST)
+    && maxD <= (tune.goalMaxDist ?? RIVER_INTERIOR_GOAL_MAX_FAR_DIST);
+  return { reached, farthest, over5Share, avg, maxDist: maxD };
 }
+
 /** Ile prób (losowa kolejność punktów odgałęzienia) na jednego rodzica. */
 const RIVER_TREE_TRIALS = 12;
 /** Ile razy rozbudowujemy tę samą główną, szukając drzewa z bilansem ≥ 1:4:16. */
@@ -12612,11 +12685,82 @@ export function enforceRiverTreeParentRatio(
     // Q56=A (ECHO 2026-12-04): na lądzie 57+, po spełnieniu limitu odstępu ujść, dokładaj krótkie rzeki
     // do morza, celując w najdalsze od rzek pole lądu, aż pokrycie wnętrza masy osiągnie cel.
     // Dokładanie nie zwiększa odstępów ujść (pokrycie wybrzeża tylko rośnie). Budżet: rundy × próby.
-    if (isLargeMass) {
+    if ((isLargeMass || mass.length >= (riverInteriorCoverTuning.minMass ?? RIVER_INTERIOR_COVER_MIN_MASS))
+      && riverInteriorCoverTuning.algo !== 'off') {
+      const tune = riverInteriorCoverTuning;
+      const algo = tune.algo ?? 'bfs';
+      const coverMaxLen = tune.maxLen ?? RIVER_INTERIOR_COVER_MAX_LEN;
+      const coverRounds = tune.rounds ?? (algo === 'bfs' ? RIVER_INTERIOR_COVER_ROUNDS : RIVER_INTERIOR_EXTRA_ROUNDS);
+      const note = (target: string, reason: string, len: number) =>
+        tune.onAttempt?.({ massSize: mass.length, target, reason, len });
+      const skipTargets = new Set<string>();
+      // r3 (bfs): najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
+      const bfsStream = (targetKey: string): boolean => {
+        const prev = new Map<string, string | null>([[targetKey, null]]);
+        const queue: string[] = [targetKey];
+        let endKey: string | null = null;
+        for (let i = 0; i < queue.length && endKey == null; i++) {
+          const k = queue[i]!;
+          const { q, r } = parseHexKey(k);
+          for (const [dq, dr] of HEX_DIRECTIONS) {
+            const nk = hexKey(q + dq, r + dr);
+            if (oceanConnected.has(nk)) { endKey = k; break; }
+          }
+          if (endKey != null) break;
+          for (const [dq, dr] of HEX_DIRECTIONS) {
+            const nk = hexKey(q + dq, r + dr);
+            if (prev.has(nk) || !massSet.has(nk) || occupied.has(nk)) continue;
+            const h = hexes[nk];
+            if (!h || !isRiverLandTerrain(h.terenBazowy)) continue;
+            prev.set(nk, k);
+            queue.push(nk);
+          }
+        }
+        if (endKey == null) { note(targetKey, 'noSeaBfs', 0); return false; }
+        const chain: string[] = [];
+        for (let k: string | null = endKey; k != null; k = prev.get(k) ?? null) chain.push(k);
+        chain.reverse(); // od celu do ujścia
+        let keys = chain;
+        if (keys.length > coverMaxLen) keys = keys.slice(keys.length - coverMaxLen);
+        if (keys.length < 2) {
+          // Pole docelowe leży tuż przy morzu: dołóż wolnego sąsiada w głąb lądu (najdalszego od morza) jako źródło.
+          const { q, r } = parseHexKey(keys[0]!);
+          const src = HEX_DIRECTIONS.map(([dq, dr]) => hexKey(q + dq, r + dr))
+            .filter((nk) => massSet.has(nk) && !occupied.has(nk) && !oceanConnected.has(nk)
+              && isRiverLandTerrain(hexes[nk]?.terenBazowy as TerenBazowy))
+            .sort((x, y) => (seaDist.get(y) ?? 0) - (seaDist.get(x) ?? 0) || (x < y ? -1 : 1))[0];
+          if (!src) { note(targetKey, 'tooShort', keys.length); return false; }
+          keys = [src, keys[0]!];
+        }
+        // trimRiverPathRings tnie koniec ścieżki: licz od ujścia (morze zostaje), potem odwróć do kolejności źródło→ujście.
+        const trimmed = trimRiverPathRings(hexes, keys.slice().reverse().map((k) => parseHexKey(k)));
+        const shortPath = trimmed.slice().reverse();
+        if (shortPath.length < 2) { note(targetKey, 'trimShort', shortPath.length); return false; }
+        if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) {
+          note(targetKey, 'trimNoSea', shortPath.length);
+          return false;
+        }
+        if (!shortPath.some((c) => hexKey(c.q, c.r) === targetKey)) skipTargets.add(targetKey);
+        resultPaths.push(shortPath);
+        resultKinds.push('short');
+        for (const c of shortPath) occupied.add(hexKey(c.q, c.r));
+        note(targetKey, 'ok', shortPath.length);
+        return true;
+      };
       const coverTried = new Set<string>();
-      for (let round = 0; round < RIVER_INTERIOR_EXTRA_ROUNDS; round++) {
-        const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height);
+      const field = { dist: riverDistanceField(resultPaths, dims.width, dims.height), keys: [...massSet].sort() };
+      let fieldSynced = resultPaths.length;
+      for (let round = 0; round < coverRounds; round++) {
+        if (fieldSynced < resultPaths.length) {
+          relaxRiverDistanceField(field.dist, resultPaths.slice(fieldSynced), dims.width, dims.height);
+          fieldSynced = resultPaths.length;
+        }
+        const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height, skipTargets, field);
         if (cov.reached || cov.farthest == null) break;
+        if (algo === 'bfs') {
+          if (!bfsStream(cov.farthest)) skipTargets.add(cov.farthest);
+          continue;
+        }
         const target = parseHexKey(cov.farthest);
         const byTarget = mouths.slice().sort((a, b) =>
           hexAxialDistance(a.q, a.r, target.q, target.r) - hexAxialDistance(b.q, b.r, target.q, target.r),
