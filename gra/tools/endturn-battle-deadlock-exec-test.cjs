@@ -140,6 +140,12 @@ function __factory(deps: any) {
   let pendingForcedPeaceTreaties: any[] = [];
   function prunePendingForcedPeace(): void { /* sandbox: brak pokoju wymuszonego */ }
   function nnsGateForPlayer(): { blokada: boolean; komunikat: string } { return { blokada: false, komunikat: '' }; }
+  // R-WEB-ENDTURN-EXEC-TEST-FIXTURE-FIX-Q1: advanceSeat() w main.ts (blok żywności, 9eaf5e958 / R-WEB-STARVATION-IMPL-Q44A)
+  // czyta globalne _nnsHumanForecast, empireFoodStates i ME(). Bez tych deklaracji klik rzucał ReferenceError
+  // przed endActiveHumanTurn (7 czerwonych asercji artefaktu fixtury). Tylko deklaracje; asercje bez zmian.
+  let _nnsHumanForecast: any = null;
+  let empireFoodStates: any = new Map();
+  function ME(): number { return 0; }
   ${bodies.join('\n\n')}
   return {
     api: { ${present.join(', ')} },
@@ -502,6 +508,56 @@ function scenarioG(PB, src) {
   return r;
 }
 
+// J (NONDET-AUDIT r3, zarzut 5): otwarte powiadomienie o technologii (część isOtherEndTurnModalOpen)
+// i kolejka starsza niż 8 s -- klik zakończenia tury NIE może kasować kolejki pod żywym modalem.
+function scenarioJ(PB, src) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  PB.configurePreBattle({ isOtherEndTurnModalOpen: () => env.audience || env.techNotice });
+  env.techNotice = true;
+  PB.showPreBattle(battleInfo('TECH1'), cb(), { auto: true });     // odłożona (modal technologii)
+  const r = { queuedBefore: PB.hasPendingAutoPreBattle() };
+  advanceFakeClock(9000);                                          // > próg 8000 ms
+  r.c1 = click(env, 'advanceSeat');
+  r.queuedAfter = PB.hasPendingAutoPreBattle();
+  r.screen = PB.isPreBattleOpen();
+  r.endTurn = env.endTurnCalls.length;
+  env.techNotice = false;                                          // modal zamknięty
+  PB.configurePreBattle({ isOtherEndTurnModalOpen: () => env.audience });
+  advanceFakeClock(60);
+  r.screenAfterClose = PB.isPreBattleOpen() || PB.hasPendingAutoPreBattle();
+  return r;
+}
+
+// K (NONDET-AUDIT r4, zarzut 3 Evaluatora): wyjatek w flushu (showPreBattle rzuca przy pierwszym
+// elemencie kolejki). flushDeferredAutoPreBattle zdejmuje element PRZED pokazaniem -- element A
+// ginie (hidePreBattle w catch), a element B (stary enqueuedAt, > 8 s) zostaje. Hipoteza r3: zegar
+// w TYM SAMYM kliku kasuje B bez pokazania. Test CHARAKTERYZUJE zachowanie na obecnym kodzie.
+function scenarioK(PB, src) {
+  resetPre(PB);
+  const env = makeEnv(PB, src);
+  env.audience = true;
+  const boom = battleInfo('BOOM');
+  const realAtk = boom.atakujacy;
+  let armed = true;
+  Object.defineProperty(boom, 'atakujacy', {
+    configurable: true,
+    get() { if (armed) { armed = false; throw new Error('boom flush'); } return realAtk; },
+  });
+  PB.showPreBattle(boom, cb(), { auto: true });                    // A: kolejka (audiencja otwarta)
+  PB.showPreBattle(battleInfo('OK2'), cb(), { auto: true });  // B: kolejka
+  env.audience = false;
+  const r = { queuedBefore: PB.hasPendingAutoPreBattle() };
+  advanceFakeClock(9000);                                          // B starsze niz 8 s
+  r.c1 = click(env, 'advanceSeat');
+  r.queuedAfter = PB.hasPendingAutoPreBattle();
+  r.screen = PB.isPreBattleOpen();
+  r.endTurn1 = env.endTurnCalls.length;
+  r.c2 = click(env, 'advanceSeat');                                // r5: B ma sie pokazac przy kolejnej probie
+  r.screen2 = PB.isPreBattleOpen();
+  return r;
+}
+
 // H (r6, zarzut 5): gameOver -- klik NIE może sprzątać/otwierać kolejki (bramka niezwiązana z kolejką).
 function scenarioH(PB, src) {
   resetPre(PB);
@@ -694,6 +750,28 @@ async function main() {
   const m7h = scenarioH(PB, M7);
   ok(!(m7h.screen === false && m7h.queued === true),
     '[F-M7] heal bez bramek niezwiązanych z kolejką CZERWIENI scenariusz H (flush przy gameOver)');
+
+  // NONDET-AUDIT r3 (zarzut 5): zegar nie kasuje kolejki pod otwartym modalem technologii
+  const j = scenarioJ(PB, MAIN_FIXED);
+  ok(j.queuedBefore === true && j.queuedAfter === true && j.screen === false && j.endTurn === 0,
+    '[J] modal technologii otwarty >8 s: klik NIE kasuje kolejki i NIE kończy tury');
+  ok(j.screenAfterClose === true, '[J2] po zamknięciu modalu odroczona bitwa wraca przez flush (nie zgubiona)');
+  // Odporność (r2, zarzut Evaluatora 1): gdy źródło main.ts na dysku ma już usuniętą bramkę
+  // (mutant nałożony w miejscu / w kopii), needle nie występuje i replaceOnce rzucał wyjątkiem
+  // harnessu. Wtedy mutant jest już obecny w źródle — scenariusz J uruchamiamy na tym źródle
+  // i asercja [F-M8] sprawdza, że J ją wykrywa (czerwień), bez przerwania runu.
+  const M8_NEEDLE = "      if (isTechDiscoveryNoticeOpen()) return;\n";
+  const M8 = MAIN_FIXED.includes(M8_NEEDLE) ? replaceOnce(MAIN_FIXED, M8_NEEDLE, '') : MAIN_FIXED;
+  const jm = scenarioJ(PB, M8);
+  ok(!(jm.queuedAfter === true && jm.screen === false),
+    '[F-M8] usunięcie bramki technologii CZERWIENI scenariusz J (kasowanie pod modalem)');
+
+  // K (NONDET-AUDIT r4, zarzut 3): wyjatek flusha -- charakterystyka obecnego kodu
+  const k = scenarioK(PB, MAIN_FIXED);
+  // r5: poprawka klasy A -- wiek zegara liczony od ostatniej nieudanej proby; B przezywa klik z wyjatkiem
+  ok(k.queuedBefore === true && k.queuedAfter === true && k.screen === false && k.endTurn1 === 0,
+    '[K] wyjatek flusha: A odrzucony (log), B NIE jest kasowany zegarem w tym samym kliku');
+  ok(k.screen2 === true, '[K2] kolejna proba pokazuje B (nie zgubiony)');
 
   // sprzątanie
   resetPre(PB);
