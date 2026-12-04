@@ -12618,7 +12618,12 @@ export function enforceRiverTreeParentRatio(
       mouth: { q: number; r: number },
       guideCentroid: { q: number; r: number } | null,
       guideSquare: ContinentCenterSquare | null,
+      diagTarget?: string,
     ): boolean => {
+      const reject = (reason: string): false => {
+        riverInteriorCoverTuning.onAttempt?.({ massSize: mass.length, target: diagTarget ?? '', reason, len: 0 });
+        return false;
+      };
       let path = traceRiverFromCoast(
         hexes, mouth.q, mouth.r, RIVER_TREE_SHORT_STREAM_MAX_LEN,
         {
@@ -12642,14 +12647,15 @@ export function enforceRiverTreeParentRatio(
         if (source) path = [source, { q: mouth.q, r: mouth.r }];
       }
       if (path.length < 2 || path.length > RIVER_TREE_SHORT_STREAM_MAX_LEN
-        || !pathEndsAtSea(hexes, path, dims.width, dims.height, oceanConnected)) return false;
-      if (isLargeMass && path.some((c) => treeHalo.has(hexKey(c.q, c.r)))) return false;
+        || !pathEndsAtSea(hexes, path, dims.width, dims.height, oceanConnected)) return reject('noSeaRaw');
+      if (isLargeMass && path.some((c) => treeHalo.has(hexKey(c.q, c.r)))) return reject('treeHalo');
       const landKeys = path.map((c) => hexKey(c.q, c.r)).filter((k) => finalMassByKey.has(k));
-      if (landKeys.length < 2 || landKeys.some((k) => !massSet.has(k) || occupied.has(k))) return false;
+      if (landKeys.length < 2 || landKeys.some((k) => !massSet.has(k) || occupied.has(k))) return reject('occupied');
       const shortPath = trimRiverPathRings(hexes, path);
-      if (shortPath.length < 2) return false;
+      if (shortPath.length < 2) return reject('trimShort');
       // Q47=B: po przycięciu koniec ścieżki musi nadal dochodzić do morza.
-      if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) return false;
+      if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) return reject('trimNoSea');
+      riverInteriorCoverTuning.onAttempt?.({ massSize: mass.length, target: diagTarget ?? '', reason: 'ok', len: shortPath.length });
       resultPaths.push(shortPath);
       resultKinds.push('short');
       for (const c of shortPath) occupied.add(hexKey(c.q, c.r));
@@ -12773,7 +12779,7 @@ export function enforceRiverTreeParentRatio(
           if (coverTried.has(mk)) continue;
           coverTried.add(mk);
           tries++;
-          if (commitShortStream(mouth, target, null)) {
+          if (commitShortStream(mouth, target, null, cov.farthest)) {
             placedHere = true;
             break;
           }

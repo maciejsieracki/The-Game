@@ -131,7 +131,7 @@ if (require.main === module) {
   if (E.RIV_GOAL_MAXD) tuning.goalMaxDist = Number(E.RIV_GOAL_MAXD);
   if (E.RIV_DIAG) {
     tuning.onAttempt = (i) => {
-      const k = `m${i.massSize}:${i.reason}`;
+      const k = `${i.target ? 'cover' : 'gap'}:${i.massSize >= 57 ? 'big' : 'mid'}:${i.reason}`;
       attemptReasons[k] = (attemptReasons[k] || 0) + 1;
     };
   }
