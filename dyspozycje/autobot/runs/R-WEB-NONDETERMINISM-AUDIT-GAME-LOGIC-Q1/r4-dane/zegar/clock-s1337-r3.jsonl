@@ -1,0 +1,3 @@
+{"seed":1337,"run":"3","turn":1,"nextTurn":2,"transitionMs":277,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"seed":1337,"run":"3","turn":2,"nextTurn":1,"transitionMs":14843,"pendingSamples":0,"clockA":0,"clockB":0,"orphan":0}
+{"summary":{"seed":1337,"run":"3","turns":2,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":3,"retries":0,"gateFixes":2}}

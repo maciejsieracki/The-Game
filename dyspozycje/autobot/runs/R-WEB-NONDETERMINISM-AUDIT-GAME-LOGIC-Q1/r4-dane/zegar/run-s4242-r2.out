@@ -1,0 +1,3 @@
+CLOCKDUMP {"gate":{"gate":{"blokada":false,"komunikat":"","dzwignie":[],"zasob":null,"prognoza":null,"propozycjaPodatku":null,"automatPoprawil":false,"niewystarczajace":false},"canEnd":false,"turn":1,"forecast":null,"treasury":5000,"granary":999,"podatekPunkty":0,"podatekZysk":0,"racjeZysk":0,"autoSpichlerzDelta":null,"taxSteps":[]},"battle":{"preBattleOpen":false,"pendingAuto":false,"sceneOpen":false,"summaryOpen":false,"resolving":false},"overlays":[]}
+CLOCKPROBE {"seed":4242,"run":"2","turns":9,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":10,"retries":1,"gateFixes":2}
+CLOCKPROBE FAIL tura nie zmienila sie w ciagu 240 s (tura 1)

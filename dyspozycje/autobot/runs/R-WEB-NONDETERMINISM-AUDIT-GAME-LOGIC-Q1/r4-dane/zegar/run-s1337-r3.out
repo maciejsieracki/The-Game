@@ -1,0 +1,2 @@
+CLOCKPROBE {"seed":1337,"run":"3","turns":2,"clockA":0,"clockB":0,"orphan":0,"pendingSamplesInTransition":0,"pendingBeforeClearTurns":0,"endTurnClicks":3,"retries":0,"gateFixes":2}
+CLOCKPROBE FAIL page.waitForTimeout: Target page, context or browser has been closed
