@@ -32734,3 +32734,6 @@ Pokrycie wnętrz dużych lądów po spełnieniu limitu 7 pól (Ziemia 168×120: 
 
 ## R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57 · STATUS: OTWARTE (CZEKA NA WŁAŚCICIELA) · 2026-12-04
 Czy komputer ma przejmować puste miasto gracza obok siebie także w trakcie zbiórki armii wokół generała (dziś pomija). Turniej C-018 wykonany (Sędzia: SYNTEZA); pytanie wysłane w czacie; rekomendacja A (najpierw zmierzyć częstość w zwykłych partiach). Katalog: runs/R-WEB-AI-EMPTY-CITY-CAPTURE-DURING-GATHERING-DECISION-Q57/. Źródło: AINOATK r3/r4.
+
+## 2026-12-04 04:3x UTC · R-WEB-SAVE-LOAD-ZERO-TRUST-COUNTER-IN-SAVE-DECISION-Q58 · STATUS: GOTOWE DO POKAZANIA (turniej C-018 zakończony; czeka na wolne miejsce — otwarte Q55, Q56, Q57)
+Tekst finalny (synteza Sędziego, rekomendacja A): runs/R-WEB-SAVE-LOAD-ZERO-TRUST-COUNTER-IN-SAVE-DECISION-Q58/TURNIEJ-C018-SEDZIA.md. Warianty: A zapisywać licznik zerowego zaufania (Rekomendowane; naprawa gotowa, refs/keep/AISAVEDIV-r3-fc), B zostawić, C zapisywać też inne liczniki sesji AI.
