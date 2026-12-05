@@ -32800,3 +32800,8 @@ Bitwa: pościg za rozbitymi — A zostawić poprawkę (wygrywający goni, ucieka
 
 ### ECHO 2026-12-05 10:55 UTC — odpowiedź właściciela „Tak, napis tylko przy odchyleniach”
 - **R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1 (uwaga FC r1)**: napis „Ustawienia z ostatniej gry” tylko gdy ≥1 ustawienie odbiega od standardu. Wykonanie: runda 2/5 tego ID (baza refs/keep/NEWGAMEPREFS-r1-fc).
+
+### 2026-12-05 (date -u 11:51) — Q70, Q71, Q72 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (zadane w czacie po turnieju C-018; teksty: runs/<ID>/TURNIEJ-C018-SEDZIA.md)
+- Q70 (R-WEB-BATTLE-MANUAL-ORDER-AFTER-STRIKE-SAME-RULE-DECISION-Q70): rozkaz ręczny gracza a reguła po ciosie — B ta sama reguła co komputer (rek.) / A zostawić wyjątek.
+- Q71 (R-WEB-BATTLE-MANUAL-MODE-AI-DOCTRINES-DECISION-Q71): komputer w bitwie ręcznej — B grać jak w automatycznej (rek.) / A prościej jak dziś.
+- Q72 (R-WEB-BATTLE-SPEARMEN-MELEE-CONTACT-AFTER-STRIKE-RULE-DECISION-Q72): Hastati (zasięg 2) w zwarciu — B włączyć regułę po ciosie (rek.) / A zostawić.
