@@ -28,7 +28,7 @@ import {
   type DensityTier,
   type RiverMapParams,
 } from './newGameMapDefaults';
-import { isRiverGenFull, isRiverGenMainOnly } from './riverGenSwitch';
+import { isRiverGenFull, isRiverGenMainOnly, isRiverTreeMode, isRiverCoastStreamsLarge, riverTreeMinMass } from './riverGenSwitch';
 
 export type { RiverMapParams };
 import { earthPolarOceanRows, earthTemplateLandAt } from './earth-land-mask';
@@ -3357,12 +3357,19 @@ export function enforceLatitudinalOceanBuffer(
 }
 
 /** Losowy wybór terenu bazowego wg pasu klimatu (góry/wzgórza nie dotykane). */
-function climateBandBaseTerrain(band: ClimateBand, q: number, r: number, seed: number): TerenBazowy {
+function climateBandBaseTerrain(
+  band: ClimateBand,
+  q: number,
+  r: number,
+  seed: number,
+  desertFill = 0.5,
+): TerenBazowy {
   if (isPolarClimateBand(band)) return TerenBazowy.Polarny;
   const h = hashInt3(q, r, seed);
   switch (band) {
     case 'desert':
-      return h < 0.5 ? TerenBazowy.Pustynia : TerenBazowy.Rownina;
+      // WORLDDENSITY r4: udział pustyni wg suwaka „Pustynia” (0,5 = dawne zachowanie).
+      return h < desertFill ? TerenBazowy.Pustynia : TerenBazowy.Rownina;
     case 'plains_north':
     case 'plains_south':
       return h < 0.7 ? TerenBazowy.Rownina : TerenBazowy.Laka;
@@ -3382,6 +3389,7 @@ export function applyClimateBandsToHexes(
   height: number,
   seed: number,
   isEarth = false,
+  desertFill = 0.5,
 ): number {
   let n = 0;
   for (const [key, hex] of Object.entries(hexes)) {
@@ -3395,7 +3403,7 @@ export function applyClimateBandsToHexes(
       continue;
     }
     const band = climateBandAt(q, r, height, isEarth);
-    const want = climateBandBaseTerrain(band, q, r, seed);
+    const want = climateBandBaseTerrain(band, q, r, seed, desertFill);
     if (tb !== want) {
       hex.terenBazowy = want;
       if (want === TerenBazowy.Polarny || want === TerenBazowy.Pustynia) {
@@ -5757,6 +5765,21 @@ export function mainRiverCoastMouthMaxGapForDims(w: number, h: number): number {
   return MAIN_RIVER_COAST_MOUTH_MAX_GAP;
 }
 
+/** Wielkość lądu (hexy), przy której limit odstępu ujść = MAIN_RIVER_COAST_MOUTH_MAX_GAP (7). */
+export const MOUTH_GAP_REF_LAND_SIZE = 57;
+
+/**
+ * Q55=C z modyfikacją (ECHO 2026-12-04), wzór LINIOWY (Q61=A, RIVQ55C r3; zastępuje wzór √ z r1):
+ * dozwolony odstęp ujść wzdłuż wybrzeża = round(7 · wielkość / 57), minimum 2, górna granica 7 (dla lądów 57+ = 7),
+ * a na mapie „mala” dodatkowo 5. Wielkość = liczba hexów lądu.
+ * Tablica: 8–20 hexów → 2, 28 → 3, 40 → 5, 56 → 7, 57+ → 7 (dotychczasowa stała). Zaokrąglenie: Math.round (połowa w górę).
+ */
+export function maxMouthGapForLandSize(landSize: number, w: number, h: number): number {
+  const cap = mainRiverCoastMouthMaxGapForDims(w, h);
+  const scaled = Math.round((MAIN_RIVER_COAST_MOUTH_MAX_GAP * Math.max(0, landSize)) / MOUTH_GAP_REF_LAND_SIZE);
+  return Math.min(cap, Math.min(MAIN_RIVER_COAST_MOUTH_MAX_GAP, Math.max(2, scaled)));
+}
+
 /** Ciało trasy (bez ujścia) musi trzymać bufor od morza — ujście w ostatnich RIVER_MOUTH_TAIL_LEN hex. */
 export function riverPathRespectsSeaBuffer(
   hexes: Record<string, Hex>,
@@ -6337,6 +6360,7 @@ type CoastInlandGrowOpts = {
   allowReliefTraversal: boolean;
   hardMeander: boolean;
   relaxHardMeander: boolean;
+  relaxSeaBuffer: boolean;
 };
 
 function collectCoastInlandGrowCandidates(o: CoastInlandGrowOpts): Array<{ q: number; r: number; score: number }> {
@@ -6351,7 +6375,7 @@ function collectCoastInlandGrowCandidates(o: CoastInlandGrowOpts): Array<{ q: nu
     if (!canRiverFlowThrough(o.hexes[nk], nk, o.mouthKey, true, undefined, o.allowReliefTraversal)) continue;
     if (!riverGrowStepPassesSep(nq, nr, o.blockRiverKeys, o.minPathSep, o.sepIndex)) continue;
     const nd = o.seaDist.get(nk) ?? 0;
-    if (o.path.length >= 1 && nd < RIVER_MIN_INLAND_FROM_SEA) continue;
+    if (!o.relaxSeaBuffer && o.path.length >= 1 && nd < RIVER_MIN_INLAND_FROM_SEA) continue;
     if (o.hardMeander && !o.relaxHardMeander && nd < curD) continue;
     const centerStep = scoreRiverStepTowardLandCenter(
       o.cur.q, o.cur.r, nq, nr, o.landCenterSquare, o.landCentroid,
@@ -6437,6 +6461,7 @@ function growRiverFromCoastInland(
   landCentroid: { q: number; r: number } | null = null,
   landCenterSquare: ContinentCenterSquare | null = null,
   sepIndex?: RiverHexSpatialIndex | null,
+  relaxSeaBuffer = false,
 ): RiverCoord[] {
   const mouthKey = hexKey(mq, mr);
   const path: RiverCoord[] = [{ q: mq, r: mr }];
@@ -6451,13 +6476,13 @@ function growRiverFromCoastInland(
     const growBase: CoastInlandGrowOpts = {
       hexes, path, cur, mouthKey, seaDist, landCentroid: centroid, landCenterSquare, rand,
       blockRiverKeys, sepIndex, minPathSep, allowReliefTraversal, hardMeander,
-      relaxHardMeander: false,
+      relaxHardMeander: false, relaxSeaBuffer,
     };
 
     let candidates = collectCoastInlandGrowCandidates(growBase)
       .filter((c) => !visited.has(hexKey(c.q, c.r)));
     if (candidates.length === 0) {
-      candidates = collectCoastInlandGrowCandidates({ ...growBase, relaxHardMeander: true })
+      candidates = collectCoastInlandGrowCandidates({ ...growBase, relaxHardMeander: true, relaxSeaBuffer })
         .filter((c) => !visited.has(hexKey(c.q, c.r)));
     }
     if (candidates.length === 0) break;
@@ -6508,6 +6533,7 @@ function traceRiverFromCoast(
     traceOpts.landCentroid ?? null,
     traceOpts.landCenterSquare ?? null,
     traceOpts.riverSepIndex,
+    traceOpts.relaxSeaBuffer ?? false,
   );
   if (mouthToInland.length < 2) return [];
 
@@ -8435,6 +8461,22 @@ export function stripRiverMarksFromOpenSea(hexes: Record<string, Hex>): number {
 }
 
 /** Czyści wszystkie krawędzie rzeki przed finalnym generowaniem (po zmianie wybrzeża). */
+/**
+ * Zloze gliny wymaga rzeki (DEPOSIT_RULES glina.allowedOn). Przebiegi rzek po placeDeposits
+ * (np. enforceRiverTreeParentRatio) mogą zdjąć znacznik rzeki spod zloza — wtedy zdejmujemy
+ * samo zloze, zamiast łamać regułę terenową.
+ */
+export function clearOrphanGlinaDeposits(hexes: Record<string, Hex>): number {
+  let cleared = 0;
+  for (const hex of Object.values(hexes)) {
+    if (hex.nakladka === Nakladka.ZlozeGliny && hex.rzeka?.obecna !== true) {
+      hex.nakladka = Nakladka.Brak;
+      cleared++;
+    }
+  }
+  return cleared;
+}
+
 export function clearRiverMarks(hexes: Record<string, Hex>): void {
   for (const hex of Object.values(hexes)) {
     if (hex.rzeka?.obecna) hex.rzeka = { obecna: false, krawedzie: [] };
@@ -8741,10 +8783,21 @@ export function buildOceanReachableRiverHexKeys(
     queue.push(k);
   };
 
+  const finalMassByKey = new Map<string, number>();
+  for (const mass of groupLandMassKeys(hexes)) {
+    for (const k of mass) finalMassByKey.set(k, mass.length);
+  }
   for (let i = 0; i < paths.length; i++) {
-    if (kinds[i] !== 'main') continue;
+    const kind = kinds[i];
     const path = paths[i];
     if (!path?.length || !pathEndsAtSea(hexes, path, width, height, ocean)) continue;
+    const eligibleShort = kind === 'short' && path.some((p) => {
+      const size = finalMassByKey.get(hexKey(p.q, p.r));
+      // Q47=B: krótkie cieki do morza liczą się na lądach od 8 pól wzwyż (także 57+), jak w coveredCoastalKeysFromMainRivers.
+      return size != null && size >= 8
+        && (isRiverCoastStreamsLarge() || size <= RIVER_TREE_SHORT_STREAM_MAX_MASS);
+    });
+    if (kind !== 'main' && !eligibleShort) continue;
     for (const p of path) seed(hexKey(p.q, p.r));
   }
 
@@ -8821,7 +8874,9 @@ export function pruneOrphanRiverPaths(
         return reached.has(hexKey(c.q, c.r));
       });
       if (!connected) { dropped = true; continue; }
-      if (isNonMainRiverKind(curKinds[i]) && !pathEndsAtSea(hexes, p, width, height, ocean)) {
+      // In tree mode a free branch end is an intended source; network connectivity above
+      // still requires it to connect to its main river and that main to reach the sea.
+      if (!isRiverTreeMode() && isNonMainRiverKind(curKinds[i]) && !pathEndsAtSea(hexes, p, width, height, ocean)) {
         const end = p[p.length - 1]!;
         const eh = hexes[hexKey(end.q, end.r)];
         let closed = false;
@@ -9074,6 +9129,10 @@ function pruneInvalidShortRiverPaths(
 ): { paths: RiverCoord[][]; kinds: RiverPathKind[] } {
   const mediumKeys = collectPathHexKeysForKinds(paths, kinds, ['medium']);
   if (mediumKeys.size === 0) return { paths, kinds };
+  const finalMassByKey = new Map<string, number>();
+  for (const mass of groupLandMassKeys(hexes)) {
+    for (const k of mass) finalMassByKey.set(k, mass.length);
+  }
 
   const drop = new Set<number>();
   for (let i = 0; i < paths.length; i++) {
@@ -9081,6 +9140,12 @@ function pruneInvalidShortRiverPaths(
     const p = paths[i] ?? [];
     const p0 = p[0];
     if (!p0) { drop.add(i); continue; }
+    const landSizes = p.map((c) => finalMassByKey.get(hexKey(c.q, c.r)))
+      .filter((size): size is number => size != null);
+    const eligibleStandaloneOutlet = landSizes.length > 0
+      && landSizes.every((size) => size >= 8 && size <= RIVER_TREE_SHORT_STREAM_MAX_MASS)
+      && pathEndsAtSea(hexes, p, width, height, oceanConnected);
+    if (eligibleStandaloneOutlet) continue;
     if (nearestRiverHexDistance(p0.q, p0.r, mediumKeys) > SHORT_RIVER_MAX_DIST_FROM_MEDIUM) {
       drop.add(i);
       continue;
@@ -9600,7 +9665,7 @@ function collectMassCoastalLandKeys(
 }
 
 /** Ląd przybrzeżny stykający z oceanem (Morze/Wybrzeże połączone z oceanem — nie jeziora). */
-function collectMassOceanCoastalLandKeys(
+export function collectMassOceanCoastalLandKeys(
   massSet: Set<string>,
   hexes: Record<string, Hex>,
   oceanConnected: Set<string>,
@@ -9664,7 +9729,7 @@ function largestCoastalComponent(coastalKeys: Set<string>): Set<string> {
 }
 
 /** Heksy wybrzeża pokryte ogonem głównego nurtu (≤1 hex od tail path). */
-function coveredCoastalKeysFromMainRivers(
+export function coveredCoastalKeysFromMainRivers(
   coastalKeys: Set<string>,
   paths: RiverCoord[][],
   kinds: RiverPathKind[],
@@ -9673,7 +9738,12 @@ function coveredCoastalKeysFromMainRivers(
 ): Set<string> {
   const covered = new Set<string>();
   for (let i = 0; i < paths.length; i++) {
-    if (kinds[i] !== 'main') continue;
+    const kind = kinds[i];
+    // Q47=B: krótkie cieki do morza są liczone na lądach od 8 pól wzwyż (także 57+).
+    const isEligibleShortStream = kind === 'short' && massSet.size >= 8
+      && (isRiverCoastStreamsLarge() || massSet.size <= RIVER_TREE_SHORT_STREAM_MAX_MASS)
+      && (paths[i] ?? []).some((p) => massSet.has(hexKey(p.q, p.r)));
+    if (kind !== 'main' && !isEligibleShortStream) continue;
     const path = paths[i] ?? [];
     const tailStart = Math.max(0, path.length - RIVER_MOUTH_TAIL_LEN);
     for (let pi = tailStart; pi < path.length; pi++) {
@@ -9950,7 +10020,6 @@ export function refillMainRiverCoastMouthGapsOnMap(
     placeMode: 'main-only',
   };
 
-  const maxGap = mainRiverCoastMouthMaxGapForDims(width, height);
   let placed = 0;
   for (const mass of masses) {
     const massSet = new Set(mass);
@@ -9959,7 +10028,7 @@ export function refillMainRiverCoastMouthGapsOnMap(
       massSet,
       seaDist,
       gridCtx,
-      maxGap,
+      maxMouthGapForLandSize(mass.length, width, height),
       2,
     );
   }
@@ -11584,7 +11653,7 @@ function generatePhase1MainRivers(
       massSet,
       seaDist,
       ctx,
-      mainRiverCoastMouthMaxGapForDims(gridCtx.width, gridCtx.height),
+      maxMouthGapForLandSize(massSet.size, gridCtx.width, gridCtx.height),
       2,
     );
     placed += ensurePangeaInteriorMainRivers(
@@ -11661,7 +11730,7 @@ function generatePhase1MainRivers(
     massSet,
     seaDist,
     ctx,
-    mainRiverCoastMouthMaxGapForDims(gridCtx.width, gridCtx.height),
+    maxMouthGapForLandSize(massSet.size, gridCtx.width, gridCtx.height),
     2,
   );
   return placed;
@@ -11848,6 +11917,1198 @@ function ensureMassRiverGridCoverage(
   return placed;
 }
 
+// ---------------------------------------------------------------------------
+// RIVERS3B seria 2 (decyzja właściciela 37A/40A, 2026-11-28) — „drzewo od dołu”.
+// Rzeki to drzewa: główna (do morza) → średnie gałęzie → małe gałęzie; na każdej mapie
+// stosunek ≥ 1:4:16 (≥4 średnie na główną, ≥4 małe na średnią). Metoda:
+//  (a) budżet głównych z powierzchni lądu (RIVER_TREE_LAND_PER_MAIN),
+//  (b) ścieżka głównej wyznaczona PIERWSZA (tracer od ujścia, farthest-first po wybrzeżu),
+//  (c) średnie = gałęzie startujące z heksa ścieżki rodzica i rosnące na zewnątrz,
+//  (d) małe = gałęzie ze ścieżek średnich,
+//  (e) gałąź nie dotyka heksów innych rzek (odstęp 1 pole) poza własnym rodzicem; gałęzie
+//      wiją się na przemian w lewo/prawo, bo odgałęzienie jest możliwe tylko w heksie-zakręcie
+//      (prosty heks ma już 4 krawędzie = limit junctionu, zakaz pierścieni B0.10),
+//  (f) gdy miejsca brak — usuwamy najsłabsze gałęzie/drzewa (mniej głównych), NIE łagodzimy
+//      proporcji: końcowy bilans iteracyjnie usuwa średnie o najmniejszej liczbie małych, a potem
+//      główne o najmniejszej liczbie średnich, aż 1:4:16 zachodzi na całej mapie.
+// ---------------------------------------------------------------------------
+
+/** Ile heksów lądu przypada na jedno drzewo rzeczne (budżet głównych rzek). */
+export const RIVER_TREE_LAND_PER_MAIN = 140;
+/** Wymagana liczba średnich gałęzi na główną i małych na średnią (reguła 1:4:16). */
+export const RIVER_TREE_MEDIUMS_PER_MAIN = 4;
+export const RIVER_TREE_SMALLS_PER_MEDIUM = 4;
+/** Górne limity gałęzi na rodzica (nadmiar buforuje braki innych drzew). */
+const RIVER_TREE_MAX_MEDIUMS = 6;
+const RIVER_TREE_MAX_SMALLS = 8;
+/** Min. odległość (heksy) nowej głównej od jakiejkolwiek istniejącej rzeki. */
+const RIVER_TREE_MAIN_SEP = 1;
+/** Długość gałęzi (heksy poza heksem rodzica): [cel, minimum]. */
+const RIVER_TREE_MEDIUM_NET: readonly [number, number] = [12, 6];
+const RIVER_TREE_SMALL_NET: readonly [number, number] = [3, 2];
+/** Próg pełnego drzewa (riverTreeMinMass(), riverGenSwitch.ts); 57–59 nie kwalifikuje się do wyjątku cieku. */
+/** Q40=C: samodzielny ciek jest dozwolony wyłącznie na finalnych masach 8–56 hexów. */
+export const RIVER_TREE_SHORT_STREAM_MAX_MASS = 56;
+/** Q40=C/Q47=B: limit długości samodzielnego cieku (heksy), eksportowany dla testu limitu. */
+export const RIVER_TREE_SHORT_STREAM_MAX_LEN = 8;
+
+/**
+ * Q56=A r4: cel pokrycia wnętrza masy lądu = DAWNY poziom (układ rzek sprzed Q47/Q55, dc4149b70), jako funkcja
+ * WIELKOŚCI masy lądu i ustawienia gęstości rzek. Pomiar dawnego poziomu (średnia odległość pola lądu od rzeki,
+ * rivers=high, 20 map; raport runs/R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1/10-operator-claude.md, RUNDA 4):
+ *  - masy do ~930 pól (Kontynenty 84×60, największa masa 926): średnia 0,74–0,87, w masach 0,49–1,1;
+ *  - Pangea 1512 pól: 1,24–2,37 (śr. 1,72); Ziemia 168×120 (masy 910 i 1864): 1,3–1,7 (śr. 1,45).
+ * Cel = ten dawny poziom (kolejne rzeki dokładane tylko do jego osiągnięcia), liniowo po liczbie pól lądu między
+ * punktami zmierzonymi: do 930 pól GOAL_SMALL, od 1100 pól GOAL_LARGE. Gęstość rzek skaluje cel (low luźniejszy,
+ * medium pośredni, high = dawny poziom), żeby suwak miał sens.
+ */
+export const RIVER_INTERIOR_GOAL_KNOT_LO_MASS = 930;
+export const RIVER_INTERIOR_GOAL_KNOT_HI_MASS = 1100;
+/** Powierzchnia mapy odniesienia (Kontynenty 84×60), od której cel poluzowuje się z pierwiastkiem stosunku powierzchni. */
+export const RIVER_INTERIOR_GOAL_REF_MAP_AREA = 84 * 60;
+export const RIVER_INTERIOR_GOAL_AVG_LO = 0.5;
+export const RIVER_INTERIOR_GOAL_AVG_HI = 1.35;
+export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 1 };
+/** Odsetek pól >5 od rzeki: 0 przy poziomie LO (dawny: 0–0,3%), 2% przy poziomie HI (dawny Ziemia 0,3–4% per masa, 1,6–2,9% na całej mapie). */
+export const RIVER_INTERIOR_GOAL_OVER5_LO = 0;
+export const RIVER_INTERIOR_GOAL_OVER5_HI = 0.02;
+export const RIVER_INTERIOR_GOAL_MAX_FAR_DIST = 99;
+
+/**
+ * Współczynnik luzu celu e ∈ [0,1] (0 = dawny poziom małych lądów, 1 = dawny poziom największych lądów):
+ *  - po WIELKOŚCI masy: 0 do 930 pól, liniowo do 1 przy 1100 pól (Pangea 1512 pól: dawna średnia 1,72);
+ *  - po wielkości MAPY: dawna Ziemia 168×120 miała masy 910 i 1864 pola ze średnią 1,3–1,7, a Kontynenty 84×60
+ *    masy do 926 pól ze średnią 0,75–0,87 — przy tej samej wielkości masy luz rośnie z pierwiastkiem powierzchni
+ *    mapy (dla Ziemi pełny luz), narastając od 100 do 500 pól masy (małe wyspy zostają gęściej).
+ */
+function riverInteriorGoalSlack(massSize: number, mapArea: number): number {
+  const bySize = Math.min(1, Math.max(0, (massSize - RIVER_INTERIOR_GOAL_KNOT_LO_MASS)
+    / (RIVER_INTERIOR_GOAL_KNOT_HI_MASS - RIVER_INTERIOR_GOAL_KNOT_LO_MASS)));
+  const mapFactor = Math.min(1, Math.max(0, Math.sqrt(mapArea / RIVER_INTERIOR_GOAL_REF_MAP_AREA) - 1));
+  const byMap = mapFactor * Math.min(1, Math.max(0, (massSize - 100) / 400));
+  return Math.max(bySize, byMap);
+}
+
+/** Cel pokrycia dla masy lądu o `massSize` polach na mapie o powierzchni `mapArea` przy gęstości rzek `tier`. */
+export function riverInteriorCoverGoal(
+  massSize: number,
+  mapArea: number,
+  tier: DensityTier,
+): { avg: number; over5Share: number; maxDist: number } {
+  const e = riverInteriorGoalSlack(massSize, mapArea);
+  return {
+    avg: (RIVER_INTERIOR_GOAL_AVG_LO + (RIVER_INTERIOR_GOAL_AVG_HI - RIVER_INTERIOR_GOAL_AVG_LO) * e)
+      * RIVER_INTERIOR_GOAL_TIER_SCALE[tier],
+    over5Share: RIVER_INTERIOR_GOAL_OVER5_LO + (RIVER_INTERIOR_GOAL_OVER5_HI - RIVER_INTERIOR_GOAL_OVER5_LO) * e,
+    maxDist: RIVER_INTERIOR_GOAL_MAX_FAR_DIST,
+  };
+}
+/** Gęstość rzek ostatniego generateRiverTree (generator wywołuje enforceRiverTreeParentRatio w tym samym przebiegu). */
+let riverCoverTier: DensityTier = 'medium';
+/** Q56=A (ECHO 2026-12-04: „pokrycie wnętrz DUŻYCH lądów”): faza pokrycia obejmuje tylko masy od 57 hexów (jak drzewo rzek). */
+export const RIVER_INTERIOR_COVER_MIN_MASS = 57;
+
+/**
+ * Q56=A: strojenie fazy pokrycia (test/pomiar). `algo` 'bfs' (domyślnie) = najkrótsza ścieżka po wolnym lądzie
+ * OD pola docelowego DO morza; 'off' = faza wyłączona. `maxLen` = limit długości cieku TYLKO w fazie pokrycia
+ * (poza nią RIVER_TREE_SHORT_STREAM_MAX_LEN). `rounds` = budżet rund.
+ */
+export type RiverInteriorCoverTuning = {
+  algo?: 'bfs' | 'off';
+  maxLen?: number;
+  rounds?: number;
+  goalOver5Share?: number;
+  goalAvgDist?: number;
+  goalMaxDist?: number;
+  /** Mnożnik celu średniej odległości (test/pomiar strojenia; 1 = cel z riverInteriorCoverGoal). */
+  goalAvgScale?: number;
+  /** Najmniejsza masa lądu objęta fazą pokrycia (domyślnie 57 = tylko duże lądy; wariant pomiarowy 8). */
+  minMass?: number;
+  /** Diagnostyka: wywoływane dla każdej próby (powód odrzucenia lub 'ok'). */
+  onAttempt?: (info: { massSize: number; target: string; reason: string; len: number; avg?: number }) => void;
+};
+let riverInteriorCoverTuning: RiverInteriorCoverTuning = {};
+/** Test-only: nadpisanie strojenia fazy pokrycia; {} przywraca domyślne. */
+export function setRiverInteriorCoverTuning(t: RiverInteriorCoverTuning | null): void {
+  riverInteriorCoverTuning = t ?? {};
+}
+/** Q56=A r3 (domyślne): limit długości cieku w fazie pokrycia = limit krótkich rzek (8; zmierzone: 14/24 nie poprawiają wyniku); budżet rund. */
+const RIVER_INTERIOR_COVER_MAX_LEN = RIVER_TREE_SHORT_STREAM_MAX_LEN;
+const RIVER_INTERIOR_COVER_ROUNDS = 240;
+/** Ile pól od końca (źródła) przyciętej rzeki może leżeć pole docelowe, żeby rzeka je pokrywała. */
+const RIVER_INTERIOR_COVER_REACH_SLACK = 2;
+/** Okno (liczba udanych rzek) i minimalny zysk średniej odległości w oknie, poniżej którego faza kończy dokładanie rzek masie. */
+const RIVER_INTERIOR_COVER_STALL_WINDOW = 10;
+const RIVER_INTERIOR_COVER_STALL_GAIN = 0.02;
+
+/** Odległość (BFS po siatce heksów, 6 sąsiadów) od najbliższego pola jakiejkolwiek rzeki. */
+function riverDistanceField(paths: RiverCoord[][], width: number, height: number): Map<string, number> {
+  const dist = new Map<string, number>();
+  const queue: string[] = [];
+  for (const p of paths) {
+    for (const c of p) {
+      const k = hexKey(c.q, c.r);
+      if (!dist.has(k)) { dist.set(k, 0); queue.push(k); }
+    }
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const k = queue[i]!;
+    const d = dist.get(k)!;
+    const { q, r } = parseHexKey(k);
+    for (const [dq, dr] of HEX_DIRECTIONS) {
+      const nq = q + dq;
+      const nr = r + dr;
+      if (nq < 0 || nr < 0 || nq >= width || nr >= height) continue;
+      const nk = hexKey(nq, nr);
+      if (dist.has(nk)) continue;
+      dist.set(nk, d + 1);
+      queue.push(nk);
+    }
+  }
+  return dist;
+}
+
+/** Q56=A r3: przyrostowa aktualizacja pola odległości po dołożeniu ścieżek (relaksacja BFS tylko tam, gdzie odległość maleje). */
+function relaxRiverDistanceField(
+  dist: Map<string, number>,
+  newPaths: RiverCoord[][],
+  width: number,
+  height: number,
+): void {
+  const queue: string[] = [];
+  for (const p of newPaths) {
+    for (const c of p) {
+      const k = hexKey(c.q, c.r);
+      if ((dist.get(k) ?? Number.POSITIVE_INFINITY) > 0) { dist.set(k, 0); queue.push(k); }
+    }
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const k = queue[i]!;
+    const d = dist.get(k)!;
+    const { q, r } = parseHexKey(k);
+    for (const [dq, dr] of HEX_DIRECTIONS) {
+      const nq = q + dq;
+      const nr = r + dr;
+      if (nq < 0 || nr < 0 || nq >= width || nr >= height) continue;
+      const nk = hexKey(nq, nr);
+      if ((dist.get(nk) ?? Number.POSITIVE_INFINITY) <= d + 1) continue;
+      dist.set(nk, d + 1);
+      queue.push(nk);
+    }
+  }
+}
+
+/**
+ * Q56=A: pokrycie wnętrza masy lądu rzekami. `reached` = odsetek pól >5 od rzeki ≤ cel i średnia ≤ cel;
+ * `farthest` = pole lądu najdalsze od rzeki (remis: kolejność kluczy, deterministycznie).
+ */
+function interiorCoverageForMass(
+  massSet: Set<string>,
+  paths: RiverCoord[][],
+  width: number,
+  height: number,
+  skip: Set<string> | undefined,
+  field: { dist: Map<string, number>; keys: string[] } | undefined,
+  goal: { avg: number; over5Share: number; maxDist: number },
+): { reached: boolean; farthest: string | null; over5Share: number; avg: number; maxDist: number } {
+  const dist = field?.dist ?? riverDistanceField(paths, width, height);
+  const tune = riverInteriorCoverTuning;
+  let sum = 0;
+  let over5 = 0;
+  let farthest: string | null = null;
+  let farD = -1;
+  let maxD = 0;
+  const keys = field?.keys ?? [...massSet].sort();
+  for (const k of keys) {
+    const d = dist.get(k) ?? Number.POSITIVE_INFINITY;
+    sum += d;
+    if (d > 5) over5++;
+    if (d > maxD) maxD = d;
+    if (d > farD && !(skip && skip.has(k))) { farD = d; farthest = k; }
+  }
+  const n = keys.length;
+  if (n === 0) return { reached: true, farthest: null, over5Share: 0, avg: 0, maxDist: 0 };
+  const over5Share = over5 / n;
+  const avg = sum / n;
+  // Pola >5 od rzeki, do których krótka rzeka nie sięga (cele pominięte w skipTargets), nie blokują zakończenia fazy:
+  // inaczej faza dokładałaby rzeki bez końca, bo odsetek >5 nie spada (r4: Ziemia 42 low, 358 ścieżek, śr. 0,97 przy celu 1,74).
+  const farUnskipped = farD > 5;
+  const reached = (over5Share <= (tune.goalOver5Share ?? goal.over5Share) || !farUnskipped)
+    && avg <= (tune.goalAvgDist ?? goal.avg * (tune.goalAvgScale ?? 1))
+    && maxD <= (tune.goalMaxDist ?? goal.maxDist);
+  return { reached, farthest, over5Share, avg, maxDist: maxD };
+}
+
+/** Ile prób (losowa kolejność punktów odgałęzienia) na jednego rodzica. */
+const RIVER_TREE_TRIALS = 12;
+/** Ile razy rozbudowujemy tę samą główną, szukając drzewa z bilansem ≥ 1:4:16. */
+const RIVER_TREE_BUILD_ATTEMPTS = 6;
+type RiverTreeSearchTuning = {
+  branchTrials: number;
+  buildAttempts: number;
+  maxMainCandidates?: number;
+  backtrackBudget?: number;
+  backtrackBudgetPerMain?: number;
+  replaceGreedy?: boolean;
+  /** Test-only compact geometry controls; absent in production. */
+  mediumNet?: readonly [number, number];
+  smallNet?: readonly [number, number];
+  mediumSameGap?: number;
+  mediumOppGap?: number;
+  mediumAnchorSeaDist?: number;
+  smallAnchorSeaDist?: number;
+  /** Test-only A/B calibration: let branch path cells reach coastal land (seaDist 1). */
+  branchMinSeaDist?: number;
+  /** Test-only B calibration for junction capacity; production retains four edges. */
+  maxJunctionEdges?: number;
+  smallSameGap?: number;
+  smallOppGap?: number;
+};
+let riverTreeSearchTuningOverride: RiverTreeSearchTuning | null = null;
+
+/** Test-only override for measuring search breadth; null restores production defaults. */
+export function setRiverTreeSearchTuningOverride(
+  tuning: RiverTreeSearchTuning | null,
+): void {
+  riverTreeSearchTuningOverride = tuning;
+}
+
+function riverTreeHexNearRiver(
+  q: number, r: number, occupied: Set<string>, allow?: Set<string>,
+): boolean {
+  const k = hexKey(q, r);
+  if (occupied.has(k) && !(allow && allow.has(k))) return true;
+  for (const [dq, dr] of HEX_DIRECTIONS) {
+    const nk = hexKey(q + dq, r + dr);
+    if (occupied.has(nk) && !(allow && allow.has(nk))) return true;
+  }
+  return false;
+}
+
+/** Gałąź rosnąca na zewnątrz z heksa rodzica; odstęp 1 pole od wszystkich innych rzek. */
+function growRiverTreeBranch(
+  hexes: Record<string, Hex>,
+  seaDist: Map<string, number>,
+  occupied: Set<string>,
+  foreign: Set<string>,
+  start: RiverCoord,
+  firstDir: readonly [number, number],
+  allowNear: Set<string>,
+  targetNet: number,
+  minNet: number,
+  rand: () => number,
+  center: { q: number; r: number } | null,
+): RiverCoord[] {
+  const path: RiverCoord[] = [{ q: start.q, r: start.r }];
+  const visited = new Set<string>([hexKey(start.q, start.r)]);
+  while (path.length - 1 < targetNet) {
+    const cur = path[path.length - 1]!;
+    const curKey = hexKey(cur.q, cur.r);
+    const idx = path.length - 1;
+    let lastTurn = 0;
+    let inIdx = -1;
+    if (path.length >= 2) {
+      inIdx = neighborDirIndex(path[path.length - 2]!.q, path[path.length - 2]!.r, cur.q, cur.r);
+    }
+    if (path.length >= 3) {
+      lastTurn = signedRiverDirDelta(
+        neighborDirIndex(path[path.length - 3]!.q, path[path.length - 3]!.r, path[path.length - 2]!.q, path[path.length - 2]!.r),
+        inIdx,
+      );
+    }
+    let best: RiverCoord | null = null;
+    let bestScore = -Infinity;
+    for (let di = 0; di < 6; di++) {
+      const dq = HEX_DIRECTIONS[di]![0];
+      const dr = HEX_DIRECTIONS[di]![1];
+      if (idx === 0 && (dq !== firstDir[0] || dr !== firstDir[1])) continue;
+      const nq = cur.q + dq;
+      const nr = cur.r + dr;
+      const nk = hexKey(nq, nr);
+      if (visited.has(nk)) continue;
+      if (!isRiverWindowTurnAllowed(path, nq, nr)) continue;
+      const nh = hexes[nk];
+      if (!nh || !isRiverLandTerrain(nh.terenBazowy)) continue;
+      // Źródło w górach/wzgórzach jest dozwolone, ale tylko jako ostatni heks gałęzi.
+      const reliefEnd = isReliefTerrain(nh.terenBazowy);
+      if (reliefEnd && path.length < minNet) continue;
+      if ((seaDist.get(nk) ?? 999)
+        < (riverTreeSearchTuningOverride?.branchMinSeaDist ?? RIVER_MIN_INLAND_FROM_SEA)) continue;
+      // Gałąź nie przechodzi przez heksy żadnej rzeki; od rzek INNYCH drzew trzyma odstęp 1 pole.
+      // Wewnątrz własnego drzewa sąsiedztwo jest dozwolone (limit krawędzi pilnuje trimRiverPathRings).
+      if (occupied.has(nk)) continue;
+      if (riverTreeHexNearRiver(nq, nr, foreign)) continue;
+      let wrap = false;
+      for (const [eq, er] of HEX_DIRECTIONS) {
+        const ek = hexKey(nq + eq, nr + er);
+        if (ek !== curKey && visited.has(ek)) { wrap = true; break; }
+      }
+      if (wrap) continue;
+      // Limit krawędzi na heksie (zakaz pierścieni): kandydat, który kazałby uciąć bieg, odpada.
+      const trial = path.concat([{ q: nq, r: nr }]);
+      if (trial.length >= 3 && trimRiverPathRings(hexes, trial).length < trial.length) continue;
+      let score = rand() * 1.5;
+      if (inIdx >= 0) {
+        const turn = signedRiverDirDelta(inIdx, di);
+        if (turn === 0) score -= 1.5;
+        else if (lastTurn !== 0 && Math.sign(turn) === Math.sign(lastTurn)) score -= 2;
+        else score += 3;
+      }
+      if (center) {
+        score += 0.6 * (hexAxialDistance(cur.q, cur.r, center.q, center.r)
+          - hexAxialDistance(nq, nr, center.q, center.r));
+      }
+      if (score > bestScore) { bestScore = score; best = { q: nq, r: nr }; }
+    }
+    if (!best) break;
+    path.push(best);
+    visited.add(hexKey(best.q, best.r));
+    const bh = hexes[hexKey(best.q, best.r)];
+    if (bh && isReliefTerrain(bh.terenBazowy)) break;
+  }
+  return path;
+}
+
+type RiverTreeState = {
+  hexes: Record<string, Hex>;
+  seaDist: Map<string, number>;
+  rand: () => number;
+  paths: RiverCoord[][];
+  kinds: RiverPathKind[];
+  /** Indeks rodzica w `paths` (−1 dla głównej). */
+  parent: number[];
+  /** Id drzewa (indeks jego głównej) per ścieżka. */
+  tree: number[];
+  /** Id drzewa w budowie (−1 gdy brak). */
+  curTree: number;
+  /** Wszystkie heksy rzek (zakaz nakładania) i heksy drzew zakończonych (odstęp 1 pole). */
+  occupied: Set<string>;
+  foreign: Set<string>;
+};
+
+function riverTreeCommit(
+  st: RiverTreeState, path: RiverCoord[], kind: RiverPathKind, parent: number,
+): void {
+  if (kind === 'main') st.curTree = st.paths.length;
+  st.paths.push(path);
+  st.kinds.push(kind);
+  st.parent.push(parent);
+  st.tree.push(st.curTree);
+  markRiverPath(st.hexes, path);
+  for (const c of path) st.occupied.add(hexKey(c.q, c.r));
+}
+
+/** Przebuduj oznaczenia i zajętość z aktualnej listy ścieżek (po cofnięciu / przycięciu). */
+function riverTreeRebuild(st: RiverTreeState): void {
+  clearRiverMarks(st.hexes);
+  st.occupied.clear();
+  st.foreign.clear();
+  st.paths.forEach((p, pi) => {
+    markRiverPath(st.hexes, p);
+    for (const c of p) {
+      const k = hexKey(c.q, c.r);
+      st.occupied.add(k);
+      if (st.tree[pi] !== st.curTree) st.foreign.add(k);
+    }
+  });
+}
+
+function riverTreeRollback(st: RiverTreeState, count: number): void {
+  st.paths.length = count;
+  st.kinds.length = count;
+  st.parent.length = count;
+  st.tree.length = count;
+  riverTreeRebuild(st);
+}
+
+/** Spróbuj założyć jedną gałąź z heksa parent[i]; zwraca zatwierdzoną ścieżkę lub null. */
+function riverTreeTryBranch(
+  st: RiverTreeState,
+  parentIdx: number,
+  i: number,
+  side: number,
+  kind: 'medium' | 'tributary',
+  center: { q: number; r: number } | null,
+): RiverCoord[] | null {
+  const parent = st.paths[parentIdx]!;
+  const J = parent[i]!;
+  const prev = parent[i - 1]!;
+  const next = parent[i + 1]!;
+  // Heks z 4 krawędziami rzeki nie przyjmie kolejnej (limit junctionu) — tylko heksy-zakręty.
+  if ((st.hexes[hexKey(J.q, J.r)]?.rzeka?.krawedzie?.length ?? 0)
+    >= (riverTreeSearchTuningOverride?.maxJunctionEdges ?? 4)) return null;
+  const [targetNet, minNet] = kind === 'medium'
+    ? (riverTreeSearchTuningOverride?.mediumNet ?? RIVER_TREE_MEDIUM_NET)
+    : (riverTreeSearchTuningOverride?.smallNet ?? RIVER_TREE_SMALL_NET);
+  const fd = neighborDirIndex(J.q, J.r, next.q, next.r);
+  const prevKey = hexKey(prev.q, prev.r);
+  const nextKey = hexKey(next.q, next.r);
+  const dirs: Array<{ dir: readonly [number, number]; delta: number }> = [];
+  for (let di = 0; di < 6; di++) {
+    const d = HEX_DIRECTIONS[di]!;
+    const nk = hexKey(J.q + d[0], J.r + d[1]);
+    if (nk === prevKey || nk === nextKey) continue;
+    dirs.push({ dir: d, delta: fd >= 0 ? signedRiverDirDelta(fd, di) : 0 });
+  }
+  // Strona jest sztywna (rozmieszczenie lewo/prawo pilnuje wołający): tylko kierunki po tej stronie.
+  dirs.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  for (let k = dirs.length - 1; k >= 0; k--) {
+    if (Math.sign(dirs[k]!.delta) !== side) dirs.splice(k, 1);
+  }
+  const allow = new Set<string>();
+  for (let k = Math.max(0, i - 2); k <= Math.min(parent.length - 1, i + 2); k++) {
+    allow.add(hexKey(parent[k]!.q, parent[k]!.r));
+  }
+  for (const { dir } of dirs) {
+    const raw = growRiverTreeBranch(
+      st.hexes, st.seaDist, st.occupied, st.foreign, J, dir, allow, targetNet, minNet, st.rand, center,
+    );
+    if (raw.length - 1 < minNet) continue;
+    const trimmed = trimRiverPathRings(st.hexes, raw);
+    if (trimmed.length - 1 < minNet) continue;
+    riverTreeCommit(st, trimmed, kind, parentIdx);
+    return trimmed;
+  }
+  return null;
+}
+
+/**
+ * Zakłada gałęzie `kind` na rodzicu (do `max`), w kilku próbach z losową kolejnością punktów
+ * odgałęzienia; zostawia najlepszą próbę (najwięcej gałęzi). Zwraca liczbę założonych.
+ */
+function riverTreeAddBranches(
+  st: RiverTreeState,
+  parentIdx: number,
+  max: number,
+  kind: 'medium' | 'tributary',
+  minSeaDist: number,
+  center: { q: number; r: number } | null,
+): number {
+  const parentLen = st.paths[parentIdx]!.length;
+  const base = st.paths.length;
+  // Rozstaw wzdłuż rodzica (w heksach): ta sama strona / strona przeciwna.
+  const sameGap = kind === 'medium'
+    ? (riverTreeSearchTuningOverride?.mediumSameGap ?? 5) : 1;
+  const oppGap = kind === 'medium'
+    ? (riverTreeSearchTuningOverride?.mediumOppGap ?? 2) : 1;
+  let bestCount = 0;
+  let bestPaths: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
+  const trialCount = riverTreeSearchTuningOverride?.branchTrials ?? RIVER_TREE_TRIALS;
+  for (let trial = 0; trial < trialCount; trial++) {
+    const order: number[] = [];
+    for (let i = 1; i < parentLen - 1; i++) order.push(i);
+    for (let a = order.length - 1; a > 0; a--) {
+      const b = Math.floor(st.rand() * (a + 1));
+      [order[a], order[b]] = [order[b]!, order[a]!];
+    }
+    const taken: Array<{ i: number; side: number }> = [];
+    for (const i of order) {
+      if (taken.length >= max) break;
+      const J = st.paths[parentIdx]![i]!;
+      if ((st.seaDist.get(hexKey(J.q, J.r)) ?? 999) < minSeaDist) continue;
+      const firstSide = st.rand() < 0.5 ? 1 : -1;
+      for (const side of [firstSide, -firstSide]) {
+        const clash = taken.some((t) => Math.abs(t.i - i) < (t.side === side ? sameGap : oppGap));
+        if (clash) continue;
+        const br = riverTreeTryBranch(st, parentIdx, i, side, kind, center);
+        if (br) { taken.push({ i, side }); break; }
+      }
+    }
+    if (taken.length > bestCount) {
+      bestCount = taken.length;
+      bestPaths = [];
+      for (let k = base; k < st.paths.length; k++) {
+        bestPaths.push({ path: st.paths[k]!, kind: st.kinds[k]!, parent: st.parent[k]! });
+      }
+    }
+    riverTreeRollback(st, base);
+    if (bestCount >= max) break;
+  }
+  for (const b of bestPaths) riverTreeCommit(st, b.path, b.kind, b.parent);
+  return bestCount;
+}
+
+/**
+ * Bounded, deterministic backtracking prototype. Each accepted medium must first receive four
+ * tributaries; only then can it count toward the main's four-medium minimum. All production
+ * geometry filters in riverTreeTryBranch remain in force. This is enabled only by a test override.
+ */
+function riverTreeBuildCompleteSubtreeBacktracking(
+  st: RiverTreeState,
+  mainIdx: number,
+  center: { q: number; r: number } | null,
+  maxExpansions: number,
+): { success: boolean; expansions: number } {
+  let expansions = 0;
+  const canExpand = () => expansions < maxExpansions;
+  const canUseAnchor = (
+    taken: Array<{ i: number; side: number }>, i: number, side: number,
+    sameGap: number, oppGap: number,
+  ) => !taken.some((t) => Math.abs(t.i - i) < (t.side === side ? sameGap : oppGap));
+
+  const addFourTributaries = (
+    mediumIdx: number, taken: Array<{ i: number; side: number }>,
+  ): boolean => {
+    if (taken.length >= RIVER_TREE_SMALLS_PER_MEDIUM) return true;
+    const parentLen = st.paths[mediumIdx]!.length;
+    for (let i = 1; i < parentLen - 1; i++) {
+      const point = st.paths[mediumIdx]![i]!;
+      if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999)
+        < (riverTreeSearchTuningOverride?.smallAnchorSeaDist ?? 2)) continue;
+      for (const side of [1, -1]) {
+        if (!canUseAnchor(taken, i, side,
+          riverTreeSearchTuningOverride?.smallSameGap ?? 1,
+          riverTreeSearchTuningOverride?.smallOppGap ?? 1)) continue;
+        if (!canExpand()) return false;
+        expansions++;
+        const base = st.paths.length;
+        const branch = riverTreeTryBranch(st, mediumIdx, i, side, 'tributary', center);
+        if (!branch) continue;
+        if (addFourTributaries(mediumIdx, [...taken, { i, side }])) return true;
+        riverTreeRollback(st, base);
+        if (!canExpand()) return false;
+      }
+    }
+    return false;
+  };
+
+  const addFourMediums = (taken: Array<{ i: number; side: number }>): boolean => {
+    if (taken.length >= RIVER_TREE_MEDIUMS_PER_MAIN) return true;
+    const parentLen = st.paths[mainIdx]!.length;
+    for (let i = 1; i < parentLen - 1; i++) {
+      const point = st.paths[mainIdx]![i]!;
+      if ((st.seaDist.get(hexKey(point.q, point.r)) ?? 999)
+        < (riverTreeSearchTuningOverride?.mediumAnchorSeaDist ?? 3)) continue;
+      for (const side of [1, -1]) {
+        if (!canUseAnchor(taken, i, side,
+          riverTreeSearchTuningOverride?.mediumSameGap ?? 5,
+          riverTreeSearchTuningOverride?.mediumOppGap ?? 2)) continue;
+        if (!canExpand()) return false;
+        expansions++;
+        const base = st.paths.length;
+        const branch = riverTreeTryBranch(st, mainIdx, i, side, 'medium', center);
+        if (!branch) continue;
+        const mediumIdx = st.paths.length - 1;
+        if (addFourTributaries(mediumIdx, [])
+          && addFourMediums([...taken, { i, side }])) return true;
+        riverTreeRollback(st, base);
+        if (!canExpand()) return false;
+      }
+    }
+    return false;
+  };
+
+  return { success: addFourMediums([]), expansions };
+}
+
+/** Test-only one-main fixture for compact-geometry calibration; never used by map generation. */
+export function testBuildCompleteRiverTreeForMain(
+  hexes: Record<string, Hex>, main: RiverCoord[], seed: number, maxExpansions: number,
+  existing?: { paths: RiverCoord[][]; kinds: RiverPathKind[]; parent: number[]; tree: number[] },
+): { success: boolean; expansions: number; paths: RiverCoord[][]; kinds: RiverPathKind[]; parent: number[]; tree: number[] } {
+  const mass = groupLandMassKeys(hexes).find((m) => m.includes(hexKey(main[0]!.q, main[0]!.r))) ?? [];
+  const massSet = new Set(mass);
+  const st: RiverTreeState = {
+    hexes, seaDist: buildSeaDistanceField(hexes), rand: (() => {
+      let a = seed >>> 0;
+      return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    })(),
+    paths: [], kinds: [], parent: [], tree: [], curTree: -1,
+    occupied: new Set<string>(), foreign: new Set<string>(),
+  };
+  const center = mass.length ? computeLandMassCentroid(hexes, massSet) : null;
+  if (existing) {
+    st.paths = existing.paths.map((path) => path.map((p) => ({ ...p })));
+    st.kinds = existing.kinds.slice();
+    st.parent = existing.parent.slice();
+    st.tree = existing.tree.slice();
+    riverTreeRebuild(st);
+  }
+  riverTreeCommit(st, main, 'main', -1);
+  const search = riverTreeBuildCompleteSubtreeBacktracking(st, st.paths.length - 1, center, maxExpansions);
+  return { ...search, paths: st.paths, kinds: st.kinds, parent: st.parent, tree: st.tree };
+}
+
+/**
+ * Enforce the actual per-parent contract. Aggregate totals can hide a medium with too few
+ * tributaries, so discard every medium below its own four-child minimum, then discard every
+ * main that has fewer than four surviving mediums. This intentionally reduces the number of
+ * trees when geometry cannot support the full hierarchy.
+ */
+function riverTreePruneToRatio(st: RiverTreeState): void {
+  const n = st.paths.length;
+  const kids = new Map<number, number[]>();
+  for (let i = 0; i < n; i++) {
+    const p = st.parent[i]!;
+    if (p < 0) continue;
+    const arr = kids.get(p) ?? [];
+    arr.push(i);
+    kids.set(p, arr);
+  }
+  const mainsAlive = new Set<number>();
+  const medsAlive = new Map<number, Set<number>>();
+  for (let i = 0; i < n; i++) {
+    if (st.kinds[i] !== 'main') continue;
+    const validMeds = (kids.get(i) ?? []).filter((c) =>
+      st.kinds[c] === 'medium'
+      && (kids.get(c) ?? []).filter((child) => st.kinds[child] === 'tributary').length
+        >= RIVER_TREE_SMALLS_PER_MEDIUM,
+    );
+    if (validMeds.length >= RIVER_TREE_MEDIUMS_PER_MAIN) {
+      mainsAlive.add(i);
+      medsAlive.set(i, new Set(validMeds));
+    }
+  }
+  const keep = new Set<number>();
+  for (const m of mainsAlive) {
+    keep.add(m);
+      for (const md of medsAlive.get(m)!) {
+      keep.add(md);
+        for (const sm of kids.get(md) ?? []) {
+          if (st.kinds[sm] === 'tributary') keep.add(sm);
+        }
+    }
+  }
+  const remap = new Map<number, number>();
+  const np: RiverCoord[][] = [];
+  const nk: RiverPathKind[] = [];
+  const npar: number[] = [];
+  const ntree: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (!keep.has(i)) continue;
+    remap.set(i, np.length);
+    np.push(st.paths[i]!);
+    nk.push(st.kinds[i]!);
+    npar.push(st.parent[i]!);
+    ntree.push(st.tree[i]!);
+  }
+  st.paths = np;
+  st.kinds = nk;
+  st.tree = ntree;
+  st.parent = npar.map((p) => (p < 0 ? -1 : (remap.get(p) ?? -1)));
+  riverTreeRebuild(st);
+}
+
+/**
+ * Final map-level guard after the generic coverage and mouth fillers have run. Those fillers
+ * can add unparented main/medium paths, so reconstruct parent links from each child's start
+ * coordinate and retain only complete 1:4:16 trees. This preserves every threshold and makes
+ * any resulting coverage/mouth loss visible to the operator gates.
+ */
+export function enforceRiverTreeParentRatio(
+  hexes: Record<string, Hex>,
+  paths: RiverCoord[][],
+  kinds: RiverPathKind[],
+): { paths: RiverCoord[][]; kinds: RiverPathKind[]; removedPaths: number } {
+  const finalMassByKey = new Map<string, number>();
+  for (const mass of groupLandMassKeys(hexes)) {
+    for (const k of mass) finalMassByKey.set(k, mass.length);
+  }
+  const pathKeys = paths.map((p) => new Set((p ?? []).map((c) => hexKey(c.q, c.r))));
+  const children = (parentIdx: number, kind: RiverPathKind): number[] => {
+    const parent = pathKeys[parentIdx]!;
+    const out: number[] = [];
+    for (let i = 0; i < paths.length; i++) {
+      if (kinds[i] !== kind || !paths[i]?.length) continue;
+      const start = paths[i]![0]!;
+      if (parent.has(hexKey(start.q, start.r))) out.push(i);
+    }
+    return out;
+  };
+  const keep = new Set<number>();
+  // Zachowaj wyłącznie samodzielne cieki położone na końcowych masach 8–56.
+  for (let i = 0; i < paths.length; i++) {
+    if (kinds[i] !== 'short') continue;
+    const landSizes = (paths[i] ?? [])
+      .map((p) => finalMassByKey.get(hexKey(p.q, p.r)))
+      .filter((size): size is number => size != null);
+    if (landSizes.length > 0 && landSizes.every((size) => size >= 8 && size <= RIVER_TREE_SHORT_STREAM_MAX_MASS)) {
+      keep.add(i);
+    }
+  }
+  for (let mi = 0; mi < paths.length; mi++) {
+    if (kinds[mi] !== 'main') continue;
+    const validMediums = children(mi, 'medium').filter((md) =>
+      children(md, 'tributary').length >= RIVER_TREE_SMALLS_PER_MEDIUM,
+    );
+    if (validMediums.length < RIVER_TREE_MEDIUMS_PER_MAIN) continue;
+    keep.add(mi);
+    for (const md of validMediums) {
+      keep.add(md);
+      for (const sm of children(md, 'tributary')) keep.add(sm);
+    }
+  }
+  const nextPaths = paths.filter((_, i) => keep.has(i));
+  const nextKinds = kinds.filter((_, i) => keep.has(i));
+  // Q40=C: check outlets after discarding unparented top-up paths, against final landmasses.
+  const dims = inferMapDimsFromHexes(hexes);
+  const { seaDist, oceanConnected, openOceanDist } = buildRiverFieldCache(hexes, dims.width, dims.height);
+  const resultPaths = nextPaths.slice();
+  const resultKinds = nextKinds.slice();
+  const occupied = collectPathHexKeysForKinds(resultPaths, resultKinds, ['main', 'medium', 'tributary', 'short']);
+  // Q47=B (Q53=A): na lądach 57+ krótki ciek nie może wejść na pola drzew głównych (main/medium/tributary).
+  // Sąsiedztwo tych pól NIE jest zablokowane — krótka rzeka może biec obok dużej rzeki.
+  const treeHalo = new Set<string>();
+  for (let i = 0; i < resultPaths.length; i++) {
+    const kind = resultKinds[i];
+    if (kind !== 'main' && kind !== 'medium' && kind !== 'tributary') continue;
+    for (const c of resultPaths[i] ?? []) treeHalo.add(hexKey(c.q, c.r));
+  }
+  const deterministicRand = () => 0.5;
+  for (const mass of groupLandMassKeys(hexes)) {
+    if (mass.length < 8) continue;
+    const isLargeMass = mass.length > RIVER_TREE_SHORT_STREAM_MAX_MASS;
+    if (isLargeMass && !isRiverCoastStreamsLarge()) continue;
+    const massSet = new Set(mass);
+    const cells = mass.map((k) => {
+      const p = parseHexKey(k);
+      return [p.q, p.r] as [number, number];
+    });
+    const mouths = collectCoastMouthCandidates(cells, hexes, seaDist, 2);
+    if (mouths.length === 0) continue;
+    const coastal = largestCoastalComponent(collectMassOceanCoastalLandKeys(massSet, hexes, oceanConnected));
+    const center = computeLandMassCentroid(hexes, massSet);
+    const centerSquare = continentCenterSquare(hexes, massSet);
+    const centerPoint = center ?? centerSquare?.centroid ?? parseHexKey(mass[0]!);
+    const attempted = new Set<string>();
+    // Dołożenie jednej krótkiej rzeki do morza z ujścia `mouth`; `guide` = punkt, ku któremu ciek biegnie.
+    const commitShortStream = (
+      mouth: { q: number; r: number },
+      guideCentroid: { q: number; r: number } | null,
+      guideSquare: ContinentCenterSquare | null,
+    ): boolean => {
+      const reject = (reason: string): false => {
+        riverInteriorCoverTuning.onAttempt?.({ massSize: mass.length, target: '', reason, len: 0 });
+        return false;
+      };
+      let path = traceRiverFromCoast(
+        hexes, mouth.q, mouth.r, RIVER_TREE_SHORT_STREAM_MAX_LEN,
+        {
+          seaDist, openOceanDist, oceanConnected, mapWidth: dims.width, mapHeight: dims.height,
+          rand: deterministicRand, blockRiverKeys: occupied, minPathSep: 0,
+          relaxSeaBuffer: true, allowReliefTraversal: true,
+          landCentroid: guideCentroid, landCenterSquare: guideSquare,
+          hardMeanderLen: 6, mouthTailLen: 2,
+        },
+      );
+      if (path.length < 2 || path.filter((c) => massSet.has(hexKey(c.q, c.r))).length < 2) {
+        const source = HEX_DIRECTIONS.map(([dq, dr]) => ({ q: mouth.q + dq, r: mouth.r + dr }))
+          .filter((c) => {
+            const key = hexKey(c.q, c.r);
+            const hex = hexes[key];
+            return massSet.has(key) && !!hex && isRiverLandTerrain(hex.terenBazowy);
+          })
+          .filter((c) => !occupied.has(hexKey(c.q, c.r)))
+          .sort((a, b) => hexAxialDistance(b.q, b.r, centerPoint.q, centerPoint.r)
+            - hexAxialDistance(a.q, a.r, centerPoint.q, centerPoint.r))[0];
+        if (source) path = [source, { q: mouth.q, r: mouth.r }];
+      }
+      if (path.length < 2 || path.length > RIVER_TREE_SHORT_STREAM_MAX_LEN
+        || !pathEndsAtSea(hexes, path, dims.width, dims.height, oceanConnected)) return reject('noSeaRaw');
+      if (isLargeMass && path.some((c) => treeHalo.has(hexKey(c.q, c.r)))) return reject('treeHalo');
+      const landKeys = path.map((c) => hexKey(c.q, c.r)).filter((k) => finalMassByKey.has(k));
+      if (landKeys.length < 2 || landKeys.some((k) => !massSet.has(k) || occupied.has(k))) return reject('occupied');
+      const shortPath = trimRiverPathRings(hexes, path);
+      if (shortPath.length < 2) return reject('trimShort');
+      // Q47=B: po przycięciu koniec ścieżki musi nadal dochodzić do morza.
+      if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) return reject('trimNoSea');
+      riverInteriorCoverTuning.onAttempt?.({ massSize: mass.length, target: '', reason: 'ok', len: shortPath.length });
+      resultPaths.push(shortPath);
+      resultKinds.push('short');
+      for (const c of shortPath) occupied.add(hexKey(c.q, c.r));
+      return true;
+    };
+    for (let attempt = 0; attempt < Math.min(48, mouths.length * 2); attempt++) {
+      const covered = coveredCoastalKeysFromMainRivers(coastal, resultPaths, resultKinds, massSet, seaDist);
+      const mouthDist = coastalMouthDistances(coastal, covered);
+      const maxGap = maxMouthGapForLandSize(mass.length, dims.width, dims.height);
+      if (worstCoastalMouthGap(coastal, mouthDist) <= maxGap) break;
+      const farCoast = [...coastal].sort((a, b) =>
+        (mouthDist.get(b) ?? coastal.size) - (mouthDist.get(a) ?? coastal.size),
+      );
+      let committed = false;
+      for (const coastKey of farCoast) {
+        const { q: cq, r: cr } = parseHexKey(coastKey);
+        const candidates = mouths.slice().sort((a, b) =>
+          hexAxialDistance(a.q, a.r, cq, cr) - hexAxialDistance(b.q, b.r, cq, cr),
+        );
+        for (const mouth of candidates) {
+          const mk = hexKey(mouth.q, mouth.r);
+          if (attempted.has(mk)) continue;
+          attempted.add(mk);
+          if (commitShortStream(mouth, center, centerSquare)) {
+            committed = true;
+            break;
+          }
+        }
+        if (committed) break;
+      }
+      if (!committed) break;
+    }
+    // Q56=A (ECHO 2026-12-04): na lądzie 57+, po spełnieniu limitu odstępu ujść, dokładaj krótkie rzeki
+    // do morza, celując w najdalsze od rzek pole lądu, aż pokrycie wnętrza masy osiągnie cel.
+    // Dokładanie nie zwiększa odstępów ujść (pokrycie wybrzeża tylko rośnie). Budżet: rundy × próby.
+    if (mass.length >= (riverInteriorCoverTuning.minMass ?? RIVER_INTERIOR_COVER_MIN_MASS)
+      && riverInteriorCoverTuning.algo !== 'off') {
+      const tune = riverInteriorCoverTuning;
+      const coverMaxLen = tune.maxLen ?? RIVER_INTERIOR_COVER_MAX_LEN;
+      const coverRounds = tune.rounds ?? RIVER_INTERIOR_COVER_ROUNDS;
+      let lastAvg = 0;
+      const note = (target: string, reason: string, len: number) =>
+        tune.onAttempt?.({ massSize: mass.length, target, reason, len, avg: lastAvg });
+      const skipTargets = new Set<string>();
+      const coverGoal = riverInteriorCoverGoal(mass.length, dims.width * dims.height, riverCoverTier);
+      // najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
+      const bfsStream = (targetKey: string): boolean => {
+        const prev = new Map<string, string | null>([[targetKey, null]]);
+        const queue: string[] = [targetKey];
+        let endKey: string | null = null;
+        for (let i = 0; i < queue.length && endKey == null; i++) {
+          const k = queue[i]!;
+          const { q, r } = parseHexKey(k);
+          for (const [dq, dr] of HEX_DIRECTIONS) {
+            const nk = hexKey(q + dq, r + dr);
+            if (oceanConnected.has(nk)) { endKey = k; break; }
+          }
+          if (endKey != null) break;
+          for (const [dq, dr] of HEX_DIRECTIONS) {
+            const nk = hexKey(q + dq, r + dr);
+            if (prev.has(nk) || !massSet.has(nk) || occupied.has(nk)) continue;
+            const h = hexes[nk];
+            if (!h || !isRiverLandTerrain(h.terenBazowy)) continue;
+            prev.set(nk, k);
+            queue.push(nk);
+          }
+        }
+        if (endKey == null) { note(targetKey, 'noSeaBfs', 0); return false; }
+        const chain: string[] = [];
+        for (let k: string | null = endKey; k != null; k = prev.get(k) ?? null) chain.push(k);
+        chain.reverse(); // od celu do ujścia
+        // Krótka rzeka (limit długości) sięga tylko pól bliskich wybrzeża: cel dalszy niż limit + 2 pola od morza nie zostaje
+        // pokryty (rzeka urwałaby się daleko od niego), więc go pomijamy zamiast dokładać bezużytecznej rzeki przy brzegu.
+        if (chain.length > coverMaxLen + RIVER_INTERIOR_COVER_REACH_SLACK) { note(targetKey, 'tooFar', chain.length); return false; }
+        let keys = chain;
+        if (keys.length > coverMaxLen) keys = keys.slice(keys.length - coverMaxLen);
+        if (keys.length < 2) {
+          // Pole docelowe leży tuż przy morzu: dołóż wolnego sąsiada w głąb lądu (najdalszego od morza) jako źródło.
+          const { q, r } = parseHexKey(keys[0]!);
+          const src = HEX_DIRECTIONS.map(([dq, dr]) => hexKey(q + dq, r + dr))
+            .filter((nk) => massSet.has(nk) && !occupied.has(nk) && !oceanConnected.has(nk)
+              && isRiverLandTerrain(hexes[nk]?.terenBazowy as TerenBazowy))
+            .sort((x, y) => (seaDist.get(y) ?? 0) - (seaDist.get(x) ?? 0) || (x < y ? -1 : 1))[0];
+          if (!src) { note(targetKey, 'tooShort', keys.length); return false; }
+          keys = [src, keys[0]!];
+        }
+        // trimRiverPathRings tnie koniec ścieżki: licz od ujścia (morze zostaje), potem odwróć do kolejności źródło→ujście.
+        const trimmed = trimRiverPathRings(hexes, keys.slice().reverse().map((k) => parseHexKey(k)));
+        const shortPath = trimmed.slice().reverse();
+        if (shortPath.length < 2) { note(targetKey, 'trimShort', shortPath.length); return false; }
+        if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) {
+          note(targetKey, 'trimNoSea', shortPath.length);
+          return false;
+        }
+        // Obrona: żadne pole nowej rzeki nie może należeć do już położonej (także pole docelowe i dołożone źródło).
+        if (shortPath.some((c) => occupied.has(hexKey(c.q, c.r)))) { note(targetKey, 'occupied', shortPath.length); return false; }
+        if (!shortPath.some((c) => hexKey(c.q, c.r) === targetKey)) skipTargets.add(targetKey);
+        resultPaths.push(shortPath);
+        resultKinds.push('short');
+        for (const c of shortPath) occupied.add(hexKey(c.q, c.r));
+        note(targetKey, 'ok', shortPath.length);
+        return true;
+      };
+      const field = { dist: riverDistanceField(resultPaths, dims.width, dims.height), keys: [...massSet].sort() };
+      let fieldSynced = resultPaths.length;
+      const avgAfterPlaced: number[] = [];
+      // Budżet liczy tylko UDANE dołożenia rzek (coverRounds); nieudane cele (trimShort/noSeaBfs/tooShort) trafiają do
+      // skipTargets i są ograniczone wielkością masy — wcześniej 240 rund pochłaniały nieudane cele i faza stawała (r3).
+      for (let round = 0, placedCover = 0; placedCover < coverRounds && round < coverRounds + mass.length; round++) {
+        if (fieldSynced < resultPaths.length) {
+          relaxRiverDistanceField(field.dist, resultPaths.slice(fieldSynced), dims.width, dims.height);
+          fieldSynced = resultPaths.length;
+        }
+        const cov = interiorCoverageForMass(massSet, resultPaths, dims.width, dims.height, skipTargets, field, coverGoal);
+        lastAvg = cov.avg;
+        if (cov.reached || cov.farthest == null) break;
+        // Malejące zyski: gdy 10 ostatnich udanych rzek poprawiło średnią o mniej niż 0,02, kolejne rzeki nie przybliżą celu
+        // (wnętrze poza zasięgiem krótkich rzek; r4: Kontynenty 42 low, masa 837: śr. 1,03 → 1,00 przez 12 rzek).
+        avgAfterPlaced.push(cov.avg);
+        if (avgAfterPlaced.length > RIVER_INTERIOR_COVER_STALL_WINDOW
+          && avgAfterPlaced[avgAfterPlaced.length - 1 - RIVER_INTERIOR_COVER_STALL_WINDOW]! - cov.avg < RIVER_INTERIOR_COVER_STALL_GAIN) break;
+        if (bfsStream(cov.farthest)) placedCover++;
+        else { skipTargets.add(cov.farthest); avgAfterPlaced.pop(); }
+      }
+    }
+  }
+  clearRiverMarks(hexes);
+  for (const p of resultPaths) markRiverPath(hexes, p);
+  syncRiverEdgeBonusHexes(hexes);
+  return { paths: resultPaths, kinds: resultKinds, removedPaths: paths.length - nextPaths.length };
+}
+
+export type RiverTreeResult = GenerateRiversResult & { mainsPlaced: number };
+export type RiverTreeMassDiagnostics = {
+  massSize: number; mouthCandidates: number; mainCandidates: number;
+  rawTooShort: number; finalizeRejected: number; mainsTraced: number; fullTrees: number;
+  failedFullTrees: number; bestMeds: number; bestValidMeds: number;
+  bestChildrenPerMedium: number; maxMainPathLength: number; bestTributaries: number;
+  buildAttempts: number; buildMs: number;
+  backtrackExpansions: number; backtrackingSuccesses: number;
+  acceptedMainCandidates: Array<{ mouth: string; length: number }>;
+};
+
+/**
+ * Generator rzek w trybie „drzewo”. Kolejność wyniku: główna, jej średnie, ich małe, …
+ * `onlyMain` — faza „main”: tylko rzeki główne (bez gałęzi, bez bilansu).
+ */
+function generateRiverTree(
+  hexes: Record<string, Hex>,
+  width: number,
+  height: number,
+  rand: () => number,
+  masses: string[][],
+  riverParams: RiverMapParams,
+  tier: DensityTier,
+  fieldCache: { seaDist: Map<string, number>; oceanConnected: Set<string>; openOceanDist: Map<string, number> },
+  onlyMain: boolean,
+  report: (pct: number) => void,
+  onMassDiagnostics?: (entry: RiverTreeMassDiagnostics) => void,
+): RiverTreeResult {
+  const { seaDist, oceanConnected, openOceanDist } = fieldCache;
+  riverCoverTier = tier;
+  const st: RiverTreeState = {
+    hexes, seaDist, rand, paths: [], kinds: [], parent: [], tree: [], curTree: -1,
+    occupied: new Set<string>(), foreign: new Set<string>(),
+  };
+  const totalLand = masses.reduce((a, m) => a + m.length, 0) || 1;
+  let doneLand = 0;
+  // Suwak gęstości rzek skaluje budżet drzew (niska < średnia < wysoka).
+  const maxMediums = tier === 'low' ? 5 : tier === 'high' ? 10 : RIVER_TREE_MAX_MEDIUMS;
+  const maxSmalls = tier === 'low' ? 6 : tier === 'high' ? 12 : RIVER_TREE_MAX_SMALLS;
+  const treeTierFactor = tier === 'low' ? 0.6 : tier === 'high' ? 3 : 1;
+  const traceBase = {
+    hardMeanderLen: riverParams.hardMeanderLen,
+    mouthTailLen: riverParams.mouthTailLen,
+  };
+
+  for (const mass of masses) {
+    doneLand += mass.length;
+    if (mass.length < riverTreeMinMass()) continue;
+    const massSet = new Set(mass);
+    const centroid = computeLandMassCentroid(hexes, massSet);
+    const centerSquare = continentCenterSquare(hexes, massSet);
+    const cells: Array<[number, number]> = mass.map((k) => {
+      const p = parseHexKey(k);
+      return [p.q, p.r] as [number, number];
+    });
+    const mouths = collectCoastMouthCandidates(cells, hexes, seaDist, 2);
+    if (mouths.length === 0) continue;
+    const coastal = largestCoastalComponent(collectMassOceanCoastalLandKeys(massSet, hexes, oceanConnected));
+    const maxCoastGap = maxMouthGapForLandSize(mass.length, width, height);
+    const want = Math.max(1, Math.round((mass.length / RIVER_TREE_LAND_PER_MAIN) * treeTierFactor));
+    const failed = new Set<string>();
+    let placed = 0;
+    let attempts = 0;
+    let mainsTraced = 0;
+    let mainCandidates = 0;
+    let rawTooShort = 0;
+    let finalizeRejected = 0;
+    let failedFullTrees = 0;
+    let bestMeds = 0;
+    let bestValidMeds = 0;
+    let bestChildrenPerMedium = 0;
+    let maxMainPathLength = 0;
+    let bestTributaries = 0;
+    let buildAttempts = 0;
+    let buildMs = 0;
+    let backtrackExpansions = 0;
+    let backtrackingSuccesses = 0;
+    let remainingBacktrackBudget = riverTreeSearchTuningOverride?.backtrackBudget ?? 0;
+    const acceptedMainCandidates: Array<{ mouth: string; length: number }> = [];
+    const treeBuildAttemptCount = riverTreeSearchTuningOverride?.buildAttempts ?? RIVER_TREE_BUILD_ATTEMPTS;
+    const maxAttempts = riverTreeSearchTuningOverride?.maxMainCandidates ?? want * 6 + 10;
+    while (placed < want && attempts < maxAttempts) {
+      attempts++;
+      // Priorytet: ujście w najdalszej brakującej luce wybrzeża; rozstaw od istniejących rzek
+      // pozostaje drugim warunkiem wyboru pełnego drzewa.
+      let bestM: { q: number; r: number; d: number } | null = null;
+      let bestScore = -Infinity;
+      const coveredCoastal = coveredCoastalKeysFromMainRivers(coastal, st.paths, st.kinds, massSet, seaDist);
+      const coastDist = coastalMouthDistances(coastal, coveredCoastal);
+      // Wydajność: współrzędne obcych heksów parsujemy raz na iterację (nie raz na ujście).
+      const foreignXY: Array<[number, number]> = [];
+      for (const ok of st.foreign) {
+        const o = parseHexKey(ok);
+        foreignXY.push([o.q, o.r]);
+      }
+      for (const m of mouths) {
+        const mk = hexKey(m.q, m.r);
+        if (failed.has(mk)) continue;
+        let dmin = 40;
+        for (const [oq, or] of foreignXY) {
+          const d = hexAxialDistance(m.q, m.r, oq, or);
+          if (d < dmin) dmin = d;
+          if (dmin < RIVER_TREE_MAIN_SEP) break;
+        }
+        if (dmin < RIVER_TREE_MAIN_SEP) continue;
+        let coastDistAtMouth = coastDist.get(mk);
+        if (coastDistAtMouth == null) {
+          for (const [dq, dr] of HEX_DIRECTIONS) {
+            const d = coastDist.get(hexKey(m.q + dq, m.r + dr));
+            if (d != null && (coastDistAtMouth == null || d < coastDistAtMouth)) coastDistAtMouth = d;
+          }
+        }
+        const missingGap = coastDistAtMouth == null
+          ? coastal.size
+          : Math.max(0, coastDistAtMouth - maxCoastGap);
+        const s = missingGap * 20 + (coastDistAtMouth ?? 0) + dmin + rand() * 3 - m.d * 0.5;
+        if (s > bestScore) { bestScore = s; bestM = m; }
+      }
+      if (!bestM) break;
+      if (onMassDiagnostics) mainCandidates++;
+      failed.add(hexKey(bestM.q, bestM.r));
+      const raw = traceRiverFromCoast(
+        hexes, bestM.q, bestM.r, riverParams.maxLen,
+        {
+          seaDist, openOceanDist, oceanConnected, mapWidth: width, mapHeight: height, rand,
+          minLen: riverParams.minLen, blockRiverKeys: st.foreign,
+          minPathSep: RIVER_TREE_MAIN_SEP, landCentroid: centroid, landCenterSquare: centerSquare,
+          ...traceBase,
+        },
+      );
+      if (raw.length < riverParams.minLen) {
+        if (onMassDiagnostics) rawTooShort++;
+        continue;
+      }
+      const main = finalizeMainRiverPath(hexes, raw, width, height, oceanConnected);
+      if (!main || main.length < riverParams.minLen) {
+        if (onMassDiagnostics) finalizeRejected++;
+        continue;
+      }
+      if (onMassDiagnostics) {
+        mainsTraced++;
+        maxMainPathLength = Math.max(maxMainPathLength, main.length);
+        acceptedMainCandidates.push({ mouth: hexKey(bestM.q, bestM.r), length: main.length });
+      }
+      const mainIdx = st.paths.length;
+      riverTreeCommit(st, main, 'main', -1);
+      if (onlyMain) { placed++; st.curTree = -1; riverTreeRebuild(st); continue; }
+      // Kilka podejść do rozbudowy tej samej głównej; zostaje podejście z najlepszym bilansem
+      // (nadwyżka małych nad 4·średnie, przy ≥4 średnich).
+      const base = st.paths.length;
+      if (riverTreeSearchTuningOverride?.replaceGreedy
+        && riverTreeSearchTuningOverride.backtrackBudget != null) {
+        const perMainBudget = riverTreeSearchTuningOverride.backtrackBudgetPerMain
+          ?? riverTreeSearchTuningOverride.backtrackBudget;
+        const allocatedBudget = Math.min(perMainBudget, remainingBacktrackBudget);
+        const search = riverTreeBuildCompleteSubtreeBacktracking(
+          st, mainIdx, centroid, allocatedBudget,
+        );
+        remainingBacktrackBudget -= search.expansions;
+        if (onMassDiagnostics) backtrackExpansions += search.expansions;
+        if (!search.success) {
+          st.curTree = -1;
+          riverTreeRollback(st, mainIdx);
+          continue;
+        }
+        const treeSet = st.paths.slice(base).map((path, i) => ({
+          path, kind: st.kinds[base + i]!, parent: st.parent[base + i]!,
+        }));
+        riverTreeRollback(st, base);
+        for (const branch of treeSet) riverTreeCommit(st, branch.path, branch.kind, branch.parent);
+        backtrackingSuccesses++;
+        placed++;
+        st.curTree = -1;
+        riverTreeRebuild(st);
+        report(Math.min(95, (doneLand / totalLand) * 95));
+        continue;
+      }
+      let treeBest = -Infinity;
+      let treeSet: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
+      for (let attempt = 0; attempt < treeBuildAttemptCount; attempt++) {
+        const buildT0 = onMassDiagnostics ? Date.now() : 0;
+        if (onMassDiagnostics) buildAttempts++;
+        const meds = riverTreeAddBranches(st, mainIdx, maxMediums, 'medium', 3, centroid);
+        if (onMassDiagnostics) bestMeds = Math.max(bestMeds, meds);
+        let score = -1000;
+        let validMedsCount = 0;
+        let tributariesCount = 0;
+        if (meds >= RIVER_TREE_MEDIUMS_PER_MAIN) {
+          const mediumIndices: number[] = [];
+          for (let mi = base; mi < st.paths.length; mi++) {
+            if (st.kinds[mi] !== 'medium' || st.parent[mi] !== mainIdx) continue;
+            mediumIndices.push(mi);
+            riverTreeAddBranches(st, mi, maxSmalls, 'tributary', 2, centroid);
+          }
+          const validMeds = mediumIndices.filter((mi) => {
+            let smalls = 0;
+            for (let k = base; k < st.paths.length; k++) {
+              if (st.kinds[k] === 'tributary' && st.parent[k] === mi) smalls++;
+            }
+            if (onMassDiagnostics) bestChildrenPerMedium = Math.max(bestChildrenPerMedium, smalls);
+            return smalls >= RIVER_TREE_SMALLS_PER_MEDIUM;
+          });
+          if (onMassDiagnostics) {
+            validMedsCount = validMeds.length;
+            tributariesCount = validMeds.reduce((sum, mi) => sum + st.kinds.reduce((n, kind, i) =>
+              n + (kind === 'tributary' && st.parent[i] === mi ? 1 : 0), 0), 0);
+          }
+          // Prefer a fully valid parent tree, then maximize the number of valid medium parents.
+          // Aggregate small/medium totals alone can hide a failing medium branch.
+          if (validMeds.length >= RIVER_TREE_MEDIUMS_PER_MAIN) {
+            score = validMeds.length * 1000;
+            for (const mi of validMeds) {
+              for (let k = base; k < st.paths.length; k++) {
+                if (st.kinds[k] === 'tributary' && st.parent[k] === mi) score++;
+              }
+            }
+          }
+        }
+        if (score > treeBest) {
+          treeBest = score;
+          treeSet = [];
+          for (let k = base; k < st.paths.length; k++) {
+            treeSet.push({ path: st.paths[k]!, kind: st.kinds[k]!, parent: st.parent[k]! });
+          }
+        }
+        if (onMassDiagnostics && (validMedsCount > bestValidMeds
+          || (validMedsCount === bestValidMeds && tributariesCount > bestTributaries))) {
+          bestValidMeds = validMedsCount;
+          bestTributaries = tributariesCount;
+        }
+        riverTreeRollback(st, base);
+        if (onMassDiagnostics) buildMs += Date.now() - buildT0;
+        if (treeBest >= 0 && treeBest >= RIVER_TREE_MEDIUMS_PER_MAIN * 1000) break;
+      }
+      if (treeBest <= -1000) {
+        if (onMassDiagnostics) failedFullTrees++;
+        st.curTree = -1;
+        riverTreeRollback(st, mainIdx);
+        continue;
+      }
+      // Rodzice w zapisanym zestawie wskazują indeksy bezwzględne z ostatniej próby — przelicz
+      // względem pozycji w zestawie (średnie → główna; małe → ich średnia).
+      for (const b of treeSet) riverTreeCommit(st, b.path, b.kind, b.parent);
+      placed++;
+      st.curTree = -1;
+      riverTreeRebuild(st);
+      report(Math.min(95, (doneLand / totalLand) * 95));
+    }
+    onMassDiagnostics?.({
+      massSize: mass.length, mouthCandidates: mouths.length, mainCandidates, rawTooShort,
+      finalizeRejected, mainsTraced, fullTrees: placed,
+      failedFullTrees, bestMeds, bestValidMeds, bestChildrenPerMedium, maxMainPathLength,
+      bestTributaries, buildAttempts, buildMs,
+      backtrackExpansions, backtrackingSuccesses,
+      acceptedMainCandidates,
+    });
+  }
+  if (!onlyMain) riverTreePruneToRatio(st);
+  // Kolejność: poddrzewa razem (główna, średnia, jej małe) — stabilna dla późniejszych etapów.
+  syncRiverEdgeBonusHexes(hexes);
+  report(100);
+  return { paths: st.paths, kinds: st.kinds, mainsPlaced: st.kinds.filter((k) => k === 'main').length };
+}
+
 /**
  * Generuje rzeki w 3 etapach (Maciej 2026-07-31 / korekta FALA 178):
  * 1) główne ocean→inland (coast grow; bez starego inland→A*→morze) · 2) średnie→sieć|ocean · 3) krótkie→średnie.
@@ -11867,6 +13128,8 @@ export function generateRivers(
     riverParams?: RiverMapParams;
     /** 0–100 w obrębie etapu głównych rzek (faza 6). */
     onProgress?: (localPct: number) => void;
+    /** Test-only telemetry: per-land-mass tree build attempt counts and costs. */
+    onTreeDiagnostics?: (entry: RiverTreeMassDiagnostics) => void;
   } = {},
 ): GenerateRiversResult {
   const _genT0 = RIVER_PROFILE_ON ? rpNow() : 0;
@@ -11886,6 +13149,19 @@ export function generateRivers(
     .sort((a, b) => b.length - a.length);
   const riverPerf = buildRiverPerfCtx(masses, riverParams.areaScale);
   const { pangeaSingleMass, largeMapPerf } = riverPerf;
+
+  // Q40 hybrid: preserve the 1:4:16 tree generator while the shared generator pipeline
+  // applies the RIVERS3B coverage and mouth-gap refill gates after this function returns.
+  if (isRiverTreeMode()) {
+    const tree = generateRiverTree(
+      hexes, width, height, rand, masses, riverParams, riversTier,
+      { seaDist, oceanConnected, openOceanDist }, mainOnly,
+      (localPct) => { opts.onProgress?.(Math.max(0, Math.min(100, localPct))); },
+      opts.onTreeDiagnostics,
+    );
+    if (RIVER_PROFILE_ON) rpEnsure().generateRiversMs += rpNow() - _genT0;
+    return { paths: tree.paths, kinds: tree.kinds };
+  }
 
   const cellSize = riverParams.mainCell;
   const tributaryCell = riverParams.tributaryCell;
