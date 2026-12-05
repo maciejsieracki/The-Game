@@ -4,7 +4,7 @@
  * dozwolony odstęp ujść rzek wzdłuż wybrzeża zależy od wielkości lądu (maxMouthGapForLandSize).
  *
  * Asercje:
- *  A. funkcja: f(8)>=2, nierosnąca w dół (f rosnąca wraz z rozmiarem), f(57+)=7, na mapie „mala” <=5;
+ *  A. funkcja (liniowa, Q61=A): f(8)>=2, niemalejąca, tablica f(n)=round(7n/57) (min 2), f(57+)=7, „mala” <=5;
  *  B. na każdym lądzie 8..56 hexów najgorszy odstęp ujść <= f(rozmiar lądu) (mapy z pomiaru).
  *  C. na każdym lądzie 57+ hexów odstęp ujść <= 7 (stała sprzed zmiany; mierzone na tych samych mapach).
  */
@@ -65,6 +65,10 @@ ok(monotone, 'A1 limit nierosnący wraz z wielkością lądu (8..80)');
 ok(f(8) >= 2 && f(8) < 7, `A2 mały ląd (8 hex) ma limit w [2,6]: f(8)=${f(8)}`);
 ok(f(57) === 7 && f(120) === 7, `A3 ląd 57+ = 7 (f(57)=${f(57)}, f(120)=${f(120)})`);
 ok(M.maxMouthGapForLandSize(57, 40, 30) === 5, 'A4 mapa „mala” ogranicza limit do 5');
+// A5 wzór liniowy (Q61=A): dokładna tablica round(7·n/57), min 2, górna 7. Wzór √ (r1) dałby f(28)=5, f(40)=6 → czerwone.
+const table = [[8, 2], [20, 2], [28, 3], [40, 5], [56, 7], [57, 7]];
+const tableBad = table.filter(([n, want]) => f(n) !== want).map(([n, want]) => `${n}:${f(n)}≠${want}`);
+ok(tableBad.length === 0, `A5 tablica liniowa f(8)=2, f(20)=2, f(28)=3, f(40)=5, f(56)=7, f(57)=7 (błędy: ${tableBad.join(' ') || 'brak'})`);
 
 // B. mapy pomiarowe (wyspy i kontynenty, udział lądu 30%, wysoka gęstość rzek)
 const cases = [

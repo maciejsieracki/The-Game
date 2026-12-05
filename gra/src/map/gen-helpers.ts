@@ -5761,17 +5761,15 @@ export function mainRiverCoastMouthMaxGapForDims(w: number, h: number): number {
 export const MOUTH_GAP_REF_LAND_SIZE = 57;
 
 /**
- * Q55=C z modyfikacją (ECHO 2026-12-04): dozwolony odstęp ujść wzdłuż wybrzeża zależy od wielkości lądu.
- * Wielkość = liczba hexów lądu. Uzasadnienie: długość wybrzeża zwartego lądu rośnie jak pierwiastek z pola,
- * więc odstęp proporcjonalny do √(pola) utrzymuje stałą gęstość ujść na jednostkę wybrzeża.
- * Wzór: round(7 · √(min(1, size/57))), minimum 2, nad tym górna granica wymiaru mapy (5 dla „mala”, inaczej 7).
- * Dla lądów 57+ wynik = 7 (dotychczasowa stała).
+ * Q55=C z modyfikacją (ECHO 2026-12-04), wzór LINIOWY (Q61=A, RIVQ55C r3; zastępuje wzór √ z r1):
+ * dozwolony odstęp ujść wzdłuż wybrzeża = round(7 · wielkość / 57), minimum 2, górna granica 7 (dla lądów 57+ = 7),
+ * a na mapie „mala” dodatkowo 5. Wielkość = liczba hexów lądu.
+ * Tablica: 8–20 hexów → 2, 28 → 3, 40 → 5, 56 → 7, 57+ → 7 (dotychczasowa stała). Zaokrąglenie: Math.round (połowa w górę).
  */
 export function maxMouthGapForLandSize(landSize: number, w: number, h: number): number {
   const cap = mainRiverCoastMouthMaxGapForDims(w, h);
-  const ratio = Math.min(1, Math.max(0, landSize) / MOUTH_GAP_REF_LAND_SIZE);
-  const scaled = Math.round(MAIN_RIVER_COAST_MOUTH_MAX_GAP * Math.sqrt(ratio));
-  return Math.min(cap, Math.max(2, scaled));
+  const scaled = Math.round((MAIN_RIVER_COAST_MOUTH_MAX_GAP * Math.max(0, landSize)) / MOUTH_GAP_REF_LAND_SIZE);
+  return Math.min(cap, Math.min(MAIN_RIVER_COAST_MOUTH_MAX_GAP, Math.max(2, scaled)));
 }
 
 /** Ciało trasy (bez ujścia) musi trzymać bufor od morza — ujście w ostatnich RIVER_MOUTH_TAIL_LEN hex. */

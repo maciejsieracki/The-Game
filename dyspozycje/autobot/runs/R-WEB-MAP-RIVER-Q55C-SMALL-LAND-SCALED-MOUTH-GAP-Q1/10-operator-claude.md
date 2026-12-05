@@ -1,87 +1,74 @@
-# 10-operator-claude — R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1 (runda 1/5)
+# 10-operator-claude — R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1 (RUNDA 3/5)
 
 STATUS: DECISION_REQUIRED
 DOMAIN: GAME
 TEMAT: R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1
-GOAL: Q55=C z modyfikacją (ECHO 2026-12-04): (a) dozwolony odstęp ujść rzek na lądzie zależy proporcjonalnie od wielkości lądu (mniejszy ląd = mniejszy odstęp; duży ląd = 7); (b) od progu wielkości lądu wraca pełny układ rzek (główne/średnie/dopływy), poniżej krótkie rzeki do morza.
-BAZA: 839d7e7de53871fbf512b7137c4f1ec563bbce47 (origin/main, kandydat Q47=B r5). Interpretacja „odległości” = maksymalny odstęp między ujściami na lądzie (zgodnie z dispatchem); pokrycie wnętrz nietknięte (Q56 nieodpowiedziane).
+GOAL: Q61=A (ECHO w dispatchu): (a) odstęp ujść na lądzie liniowo od wielkości lądu (7·pola/57, min 2, górna 7);
+(b) pełny układ rzek na większych małych lądach, z mniejszą liczbą średnich i małych odnóg na mniejszych lądach; najmniejsze lądy krótkie rzeki.
+BAZA: 6129d31521e8a81bd5ca2494ea0c35bd03e222ab (refs/keep/RIVQ56A-r5-fc; zawiera RIVQ56A — pokrycie wnętrz, Q63=A).
 
 ## ZMIANY / COMMIT
-Commit: zob. sekcję DEPLOY/PUSH (SHA czubka podaje orkiestrator z `git log -1`).
-- `gra/src/map/gen-helpers.ts`:
-  - nowa funkcja `maxMouthGapForLandSize(landSize, w, h)` oraz stała `MOUTH_GAP_REF_LAND_SIZE = 57`;
-  - wzór: `round(7 · √(min(1, size/57)))`, minimum 2, nad tym górna granica wymiaru mapy (`mainRiverCoastMouthMaxGapForDims`: 5 dla „mala”, 7 inaczej). Dla lądów 57+ wynik = 7.
-  - uzasadnienie wzoru: długość wybrzeża zwartego lądu rośnie jak √(pola), więc odstęp proporcjonalny do √(pola) utrzymuje stałą gęstość ujść na jednostkę wybrzeża. Liniowe 7·size/57 dawałoby 2 dla lądów 8–14 hex, czyli za gęste ujścia.
-  - wszystkie 6 miejsc, gdzie stało stałe 7 (generator: `refillMainRiverCoastMouthGapsOnMap`, `generatePhase1MainRivers` ×2, `enforceRiverTreeParentRatio`, `generateRiverTree`), używają teraz limitu z wielkości konkretnego lądu.
-  - próg drzewa: `RIVER_TREE_MIN_MASS` zastąpiony wywołaniem `riverTreeMinMass()` (wartość domyślna 57 = bez zmiany zachowania).
-- `gra/src/map/riverGenSwitch.ts`: `riverTreeMinMass()` + `setRiverTreeMinMassOverride()` (override tylko do pomiaru), `RIVER_TREE_FULL_MIN_MASS_DEFAULT = 57`.
-- `gra/tools/river-mouth-gap-scaled-test.cjs` (nowy): asercje A (funkcja limitu) i B (każdy ląd 8–56 hex ma odstęp ≤ własny limit, 4 mapy).
-- `gra/tools/river-q55c-measure.cjs` (nowy): pomiar; tryby `LEG`, `PRE`, `C40`, `B`, `T<n>`.
-- `dyspozycje/autobot/runs/R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1/10-matrix-raw.jsonl`: surowe wyniki pomiaru (42 wiersze).
+- Kod r1 (funkcja odstępu, riverTreeMinMass, 6 miejsc generatora) JUŻ JEST w bazie 6129d31 (potomek 839d7e7 razem z RIVQ56A); nie trzeba było przenosić cherry-pickiem. Konfliktów nie było.
+- `gra/src/map/gen-helpers.ts`: `maxMouthGapForLandSize` ZMIENIONA z wzoru √ (r1) na liniowy:
+  `min(cap, min(7, max(2, round(7·n/57))))`, cap = 5 dla „mala”, inaczej 7. Tablica: 8–20 → 2, 28 → 3, 40 → 5, 56 → 7, 57+ → 7.
+- `gra/tools/river-mouth-gap-scaled-test.cjs`: dodana asercja A5 (dokładna tablica liniowa; wzór √ dałby f(28)=5 → czerwone).
+- Próg pełnego drzewa `RIVER_TREE_FULL_MIN_MASS_DEFAULT` = 57 — NIE ZMIENIONY (patrz POMIARY: żaden próg 8–50 nie zmienia układu na wyspach).
+- `dyspozycje/autobot/runs/R-WEB-MAP-RIVER-Q55C-SMALL-LAND-SCALED-MOUTH-GAP-Q1/10-matrix-raw-r3.jsonl`: surowe wiersze pomiaru (24 linie JSON).
+- Commit: zob. sekcję DEPLOY/PUSH (SHA podaje orkiestrator z `git log -1`; czubek = commit tej rundy).
 
-## TESTY (liczby z surowego wyjścia)
-- `tsc --noEmit`: 0 błędów (po wszystkich zmianach).
-- `river-mouth-gap-scaled-test.cjs` (nowy): **9 pass / 0 fail**. B1: łamań limitu na lądach 8–56 hex = **0 z 81** (4 mapy: wyspy 42/7/777, kontynenty 42). INFO: lądy 57+ z odstępem > 7 = 0.
-- Mutacja czerwona (stały limit 7 dla małych lądów w generatorze): **NIE ZMIERZONO**. Test nie ma trybu mutacji; zmiana progu w samym teście nie sprawdzałaby generatora, więc taki tryb nie został dodany. Red-first dla testu B nie został wykonany.
-- `river-coast-streams-q47b-test.cjs`: **12 pass / 0 fail** (bez zmian w wyniku względem r5).
-- `river-tree-proportion-test.cjs --quick`: **68 pass / 0 fail**.
-- `river-mouth-gap-enforce-test.cjs`: **4 pass / 0 fail** (r5 też 4/0; asercja grupy B zielona, bo limit w tym teście to `mainRiverCoastMouthMaxGapForDims` = 7 dla lądów wszystkich rozmiarów — zob. uwagę niżej).
-- `river-sea-buffer-test.cjs`: **9 pass / 0 fail** na tym drzewie. Stan tego testu na samej bazie 839d7e7de **NIE ZMIERZONO** (notatki z kolejki mówią o 6/3 na innej bazie).
-- Bramki gry (logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0): **NIE ZMIERZONO** w tej rundzie (zmiana dotyka wyłącznie generatora map; pełne bramki zaleca FC).
+## POMIARY (84×60, landFraction 0.3, rivers=high, 1 bieg na mapę; wiersze w 10-matrix-raw-r3.jsonl; liczby z surowego wyjścia)
+Wyspy (seed 42 / 7 / 777), kontynenty (seed 42):
 
-Uwaga do `river-mouth-gap-enforce-test`: test sprawdza stały limit 7 (`mainRiverCoastMouthMaxGapForDims`), nie per-ląd. Zostawiony bez zmian, żeby nie osłabiać asercji grupy B. Nowy test B pokrywa wymóg per-ląd.
-
-## POMIARY (84×60, udział lądu 30%, rivers=high, Standard; ziarna 42/7/777; po jednym biegu; średnie z 3 ziaren)
-
-Tryby: **LEG** = tryb legacy (`isRiverTreeMode=false`), prawdziwa „obecna gra”; **C40** = stan Q40=C (B wyłączone, próg drzewa 57, limit stały 7); **B** = Q47=B + nowy limit per ląd, próg drzewa 57 (kandydat rozwiązania); **T8/T20/T30/T40** = B + pełne drzewo od progu n hex.
-
-Wyspy (`wyspy`):
-
-| tryb | ścieżki (śr.) | główne/średnie/dopływy | pola rzek (śr.) | lądy >limitu (suma 3 ziaren) | czas mediana (ms, śr.) |
+| tryb | ścieżki (42/7/777) | main/medium/tributary | short | pola wody (riverHexes 42/7/777) | łamania limitu liniowego (overScaled) |
 |---|---|---|---|---|---|
-| LEG (ziarno 42 tylko) | 103 | 56/38/9 | 939 | 5 (limit per ląd, nowa funkcja; ziarno 42) | NIE ZMIERZONO na 3 ziarnach |
-| C40 | 40,0 (33/42/45) | 0/0/0 | 186,7 | 32 (stały 7) | 8446 |
-| B (nowy limit) | 64,3 (57/67/69) | 0/0/0 | 296,7 | **0** | 6845 |
-| T8 | 65,3 | 0/0/0 | 307,0 | 0 | 7024 |
-| T20 | 65,0 | 0/0/0 | 279,7 | 0 | 7950 |
-| T30 | 66,0 | 0/0/0 | 304,0 | 0 | 7350 |
-| T40 | 66,0 | 0/0/0 | 291,3 | 0 | 8185 |
+| B = baza r5 (próg 57) | 256 / 230 / 227 | 0/0/0 (wyspy); kont.: 3/12/58 | 256/230/227 | 717 / 678 / 682 | 0 / 0 / 0 |
+| T8 | 254 / 233 / 230 | 0/0/0; kont. 3/12/58 | 254/233/230 | 732 / 678 / 700 | 0 / 0 / 0 |
+| T20 | 261 / 232 / 221 | 0/0/0; kont. 3/12/58 | 261/232/221 | 713 / 661 / 661 | 0 / 0 / 0 |
+| T30 | 257 / 227 / 224 | 0/0/0; kont. 3/12/58 | 257/227/224 | 749 / 677 / 654 | 0 / 0 / 0 |
+| T40 | 254 / 220 / 228 | 0/0/0; kont. 3/12/58 | 254/220/228 | 715 / 632 / 668 | 0 / 0 / 0 |
+| T50 | 259 / 217 / 224 | 0/0/0; kont. 3/12/58 | 259/217/224 | 728 / 675 / 654 | 0 / 1 / 0 |
+| C40 (Q47=B wył., próg 57) | 38 / 46 / 57 | 0/0/0 | 38/46/57 | 187 / 205 / 248 | 11 / 11 / 10 (lądy bez rzeki: 11/11/10) |
+| PRE (drzewo na 8+, bez Q47=B) | 40 / 47 / 56 | 0/0/0 | 40/47/56 | 200 / 224 / 279 | 11 / 11 / 10 |
+| LEG (tryb przed drzewem = „obecna gra”) | 100 / 95 / 94 | 57/34/9; 54/30/11; 55/29/10 | 0 | 912 / 884 / 822 | 5 / 15 / 16 |
 
-Kontynenty (`kontynenty`):
+Czas generowania (mediana z 1 biegu; ten sam tryb różni się o 2× między biegami — NIE ZMIERZONO wiarygodnie): B wyspy 42 = 11 682 ms, T8–T50 = 6 488–12 435 ms; kontynenty 42: B 9 487 ms, T 8 161–9 796 ms. Brak wyraźnej regresji względem r5 (limit +15%); pomiar wymaga 3+ biegów na tryb.
 
-| tryb | ścieżki (42/7/777) | główne/średnie/dopływy (śr.) | pola rzek (śr.) | lądy >limitu (suma) | czas (śr. ms) |
-|---|---|---|---|---|---|
-| C40 | 81 / 99 / 39 | 2,3 / 10,3 / 52,3 | 330,7 | 14 (stały 7) | 7204 |
-| B (nowy limit) | 102 / 120 / 64 | 2,3 / 10,3 / 52,3 | 433,7 | **0** | 6843 |
-| T8/T20/T30/T40 | 94,3–94,7 śr. | bez zmian | 420–430 | 0 | 7145–8054 |
+WNIOSKI Z POMIARU:
+1. Na wyspach (lądy 8–56 hexów) drzewo 1:4:16 (tryb „drzewo”) NIE POWSTAJE przy żadnym progu 8–50: 0 głównych rzek na 3 mapach. Próg nie jest wiążącym ograniczeniem; wiąże go reguła 1:4:16 (≥4 średnie na główną, ≥4 małe na średnią), której lądy 8–56 nie pomieszczą.
+2. Tryb LEG (bez reguły 1:4:16) daje pełny układ na wyspach: 94–100 ścieżek, 54–57 głównych — to odpowiada „obecnej grze”. Oznacza to, że „pełny układ rzek” na małych lądach istnieje w kodzie, ale łamie 1:4:16.
+3. Limit liniowy: w trybie domyślnym (B) 0 łamań na wszystkich zmierzonych lądach 8–56 (wyspy 42/7/777, kontynenty 42). Jedno łamanie w T50 (seed 7) — tryb nieużywany w grze.
 
-Porównanie z kandydatem r5 (liczby z FAKTY.md, ta sama mapa, ziarna 42/7/777): wyspy r5 = 53/61/62 ścieżek, nowe B = 57/67/69 (+4, +6, +7); kontynenty r5 = 100/118/62, nowe B = 102/120/64 (+2, +2, +2). Różnica bierze się z top-up ujść na małych lądach (nowy, ciaśniejszy limit). Wszystkie lądy mają odstęp ≤ 7, czyli brak regresji kontynentów względem r5.
-
-Czas generowania: wszystkie tryby w zakresie 5–10 s na mapę; różnice między trybami leżą w szumie maszyny, nie widać systematycznego narzutu. Porównanie z r5 o +15% NIE ZMIERZONO (r5 nie był uruchomiony na tej samej maszynie).
-
-## WYNIK (b): PRÓG PEŁNEGO UKŁADU — NIE DA SIĘ USTALIĆ PRZEZ SAM PRÓG
-Pomiar T8–T40 pokazuje: obniżenie progu `riverTreeMinMass` do 8 nie daje żadnego głównego, średniego ani dopływu na wyspach (0/0/0 we wszystkich rzędach, wszystkie ziarna). Przyczyna: tryb drzewa (`isRiverTreeMode()=true`, Q40=C) wymaga parent-ratio 1:4:16 (`RIVER_TREE_MEDIUMS_PER_MAIN=4`, `RIVER_TREE_SMALLS_PER_MEDIUM=4`), a `enforceRiverTreeParentRatio` odrzuca drzewa, których lądu nie stać na taki bilans. Na wyspie 8–56 hex 16 dopływów × 4 średnie nie mieści się.
-
-Potwierdzenie: tryb legacy (`LEG`, bez ratio) na ziarnie 42 daje 56 głównych / 38 średnich / 9 dopływów (103 ścieżki, 939 pól) — to właśnie „pełny układ jak w obecnej grze”. Odtworzenie zgadza się z FAKTY (100/95/90 i 924 pola) w granicach kilku procent. Q40=C wyciął te rzeki przez tryb drzewa z ratio, nie przez sam próg 57.
-
-Zatem poprawny krok (b) nie jest progiem, tylko zasadą ratio zależną od wielkości lądu (np. słabszy bilans dla lądów 8–56) albo powrotem do ścieżki legacy dla lądów poniżej progu. To zmiana reguły gry, nie parametru. Nie wprowadziłem jej, bo dispatch zakazuje zgadywania progów wpływających na grę bez pytania właściciela. Domyślny próg zostaje 57 (zachowanie bez zmian dla (b)).
+## TESTY (liczby z surowego wyjścia, po zmianie na liniowy wzór)
+- `tsc --noEmit`: 0 błędów (exit 0).
+- `river-mouth-gap-scaled-test.cjs`: **11 pass / 0 fail** (A1–A5, B1 0 z 81 łamań, C1 0). Mutacja czerwona (f(8)=7): NIE ZMIERZONO osobnym biegiem; A5 ją wykrywa przez tablicę (f(8) musi być 2).
+- logic-test: **LOGIC OK (213/213)**
+- tech-tree-test: **20 pass, 0 fail**
+- research-test: **PASSED 33 / FAILED 0**
+- unit-replace-test: **21/21 zielone**
+- combat-test: **6/6 pass**
+- unit-power-test: **6 pass, 0 fail**
+- river-mouth-gap-enforce-test: **4 pass, 0 fail**
+- river-coast-streams-q47b-test: **12 pass, 0 fail**
+- river-sea-buffer-test: **9 pass, 0 fail**
+- river-tree-proportion-test: **88 pass, 0 fail** (mutacja tryb drzewa OFF łamie 1:4:16: wykryto)
+- river-interior-coverage-test: **98 pass, 0 fail** (progi kompromisu NIE zmienione; INFO wyspy 7/777 śr. 1,23/1,19, łamań ujść 0)
+- Zmienione testy: tylko river-mouth-gap-scaled-test.cjs (A5 + komentarz). Żaden próg testu nie został osłabiony.
 
 ## BLOKADY
-1. **(b) wymaga decyzji właściciela** (ABC, język gry): na wyspach 8–56 hex przywrócić pełny układ rzek (główne/średnie/dopływy) przez (i) słabszy bilans 1:4:16 dla małych lądów, czy (ii) tryb legacy dla lądów poniżej progu? Liczby: wyspy po Q40=C 40 ścieżek, legacy 103, B 64 (same krótkie).
-2. Pomiar mutacji red-first dla nowego testu: NIE ZMIERZONO (test nie ma trybu mutacji; wymaga zmiany generatora do pomiaru).
-3. Bramki gry (logic/tech-tree/research/unit-replace/combat/unit-power): NIE ZMIERZONO w tej rundzie.
-4. `river-sea-buffer-test` na bazie 839d7e7de: NIE ZMIERZONO (na tym drzewie 9/0).
-5. Brak pomiaru czasu względem r5 na tej samej maszynie.
+- **Wymagana decyzja o grze (nie rozstrzygam sam):** Q61=A (ECHO właściciela: „z mniejszą liczbą średnich i małych odnóg na mniejszych lądach”) jest sprzeczne z zapisaną w kodzie regułą 1:4:16 (stałe 4 i 4). Wariant (a): zostawić 1:4:16 bez zmian — lądy 8–56 pozostają przy krótkich rzekach, bo pełny układ tam nie powstaje; Q61=A wtedy zmienia tylko odstęp ujść. Wariant (b): poluzować 1:4:16 na lądach poniżej 57 i skalować liczbę średnich/małych odnóg z wielkością lądu — to daje pełny układ jak w obecnej grze (pomiar LEG: 94–100 ścieżek), ale wymaga wzoru liczby odnóg i progu wielkości, których właściciel nie podał.
+- Próg wielkości: pomiarem nie da się wskazać (żaden próg 8–50 nie daje drzewa na wyspach). Próg 57 zostaje do czasu decyzji.
+- Wykonane: wzór liniowy odstępu ujść (zgodny z dispatchem). Nie wykonane: skalowanie liczby odnóg i wszystko, co zależy od wariantu (a)/(b).
 
-## ZAŁOŻENIA DO POTWIERDZENIA PRZEZ WŁAŚCICIELA
-- „Odległość” = maksymalny odstęp między ujściami rzek wzdłuż wybrzeża na lądzie (nie odległość od rzeki do wnętrza).
-- Wielkość lądu = liczba hexów lądu (masa ≥ 8).
-- Wzór √: odstęp = 7·√(rozmiar/57), min 2; przykłady: ląd 8 → 3, 20 → 4, 40 → 6, 57+ → 7; na mapie „mala” górna granica 5.
-- Próg „dużego lądu” = 57 hex (ta sama wartość co w Q47=B).
+## RUNDY
+3/5 (ten sam ID). Poprzednie rundy na gałęzi r1/r2: 9f0115ad0 (r1, wzór √), 21dcf8f42 (obrona r2), 084ce6dee (FC r2 PASS-WITH-NOTES). Ich kod (wzór √, riverTreeMinMass) jest już w bazie 6129d31, zweryfikowane grep-em w gen-helpers.ts.
 
 ## NASTĘPNY KROK
-Orkiestrator: (1) pytanie ABC do właściciela o (b) (wg zasad pytań: w języku gry, z konsekwencjami wariantów; warianty: i) słabszy bilans drzewa dla małych lądów, ii) tryb legacy dla małych lądów, iii) zostawić tylko krótkie rzeki); (2) po decyzji — runda 2 tego samego tematu z wybranym wariantem (b) i mutacją red-first testu.
-Konflikt z RIVQ56A (#297) i SEED1ND/RIVSLOW (gen-helpers.ts): integracja przez orkiestratora; kandydat powstał na 839d7e7de, nie na main po FALI 958.
+Orkiestrator: zadać właścicielowi pytanie ABC (wariant a / b) wg ZASAD PYTAŃ, z konfliktem opisanym w słowach gry (ile rzek na małym lądzie). Po odpowiedzi: runda 4/5 — wariant (a): tylko FC i integracja; wariant (b): implementacja skalowania odnóg + pomiar + test progu.
 
-RUNDY: 1/5 (ostatni werdykt: brak — pierwsza runda Operatora). DECISION_REQUIRED: tak (b).
-DEPLOY/PUSH: NIE WYKONANO
+## DEPLOY/PUSH
+NIE WYKONANO (commit lokalny w worktree; brak pusha na main; deploy wyłącznie po READY_FOR_DEPLOY).
+
+## UWAGI-DLA-ORKIESTRATORA
+- Zauważone (poza zakresem): `gra/tools/river-q55c-measure.cjs` i `river-mouth-gap-scaled-test.cjs` tworzą pliki tymczasowe `.river-*-entry.ts`/`.river-*-bundle.cjs` w tools/ (ignorowane przez git; nie commitowane).
+- Dispatch mówił o kodzie r1 do przeniesienia; okazało się, że jest już w bazie 6129d31 (RIVQ56A był zbudowany na r1).
+- Pomiar czasu: 1 bieg na mapę; rozrzut 2× — wynik orientacyjny.
