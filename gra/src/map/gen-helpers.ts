@@ -64,6 +64,24 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
+/**
+ * R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 (r3): sortowanie rosnaco po `primary` z LOSOWYM rozstrzyganiem remisow
+ * ze strumienia `rand` — BEZ losowania w komparatorze.
+ * Dawny wzorzec `arr.sort((a, b) => a.d - b.d || rand() * 2 - 1)` jest niespojnym komparatorem: wynik (i liczba wywolan
+ * rand()) zalezy od implementacji sortowania, a w Chromium 153 takze od tieru JIT (zmierzone: ten sam wejsciowy tablica
+ * + ten sam strumien rand daje 16 albo 17 wywolan komparatora i inna kolejnosc; w node 22 stabilnie 16). Efekt:
+ * to samo ziarno dawalo rozne rzeki/swiat (klasy A/B). Tu: jeden klucz losowy na element, pobierany z gory w kolejnosci
+ * tablicy (stala liczba wywolan rand = arr.length), komparator spojny i calkowity (indeks jako ostatni klucz).
+ * / EN: sorts ascending by `primary` with random tie-breaks drawn up-front (one rand() per element, array order) and a
+ * consistent total-order comparator — engine/JIT-tier independent, unlike a comparator that calls rand() itself.
+ */
+export function sortByKeyWithRandomTiebreak<T>(arr: T[], primary: (x: T) => number, rand: () => number): T[] {
+  const keyed = arr.map((x, i) => ({ x, p: primary(x), t: rand(), i }));
+  keyed.sort((a, b) => a.p - b.p || a.t - b.t || a.i - b.i);
+  for (let i = 0; i < keyed.length; i++) arr[i] = keyed[i]!.x;
+  return arr;
+}
+
 // ===========================================================================
 // 2. Value noise 2D — permutacja + interpolacja cosinusowa + fBm
 // ===========================================================================
@@ -10131,7 +10149,7 @@ function tryPlaceMainRiverFromCoast(
       if (d >= 1 && d <= 2) mouths.push({ q, r, d });
     }
   }
-  mouths.sort((a, b) => a.d - b.d || ctx.rand() * 2 - 1);
+  sortByKeyWithRandomTiebreak(mouths, (m) => m.d, ctx.rand);
 
   const seen = new Set<string>();
   const mouthLimit = ctx.pangeaSingleMass
@@ -11529,7 +11547,7 @@ function bootstrapMainRiversFromCoast(
     land.push([q, r]);
   }
   const mouths = collectCoastMouthCandidates(land, gridCtx.hexes, seaDist, 2);
-  mouths.sort((a, b) => a.d - b.d || gridCtx.rand() * 2 - 1);
+  sortByKeyWithRandomTiebreak(mouths, (m) => m.d, gridCtx.rand);
 
   const minSep = pangeaBootstrapMouthMinSep(gridCtx.width, gridCtx.height);
   const unlimited = !Number.isFinite(maxRivers);

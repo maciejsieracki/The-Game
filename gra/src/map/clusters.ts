@@ -1005,6 +1005,11 @@ function pickCenterInMassSpread(
     }
   }
 
+  // R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 (r3): losowy klucz remisu pobierany Z GORY (jeden rand() na kandydata,
+  // w kolejnosci tablicy) zamiast rand() wewnatrz komparatora — niespojny komparator dawal inny wynik zaleznie od
+  // implementacji/tieru JIT sortowania (to samo ziarno -> rozne klastry). Patrz sortByKeyWithRandomTiebreak w gen-helpers.ts.
+  const tieKey = new Map<object, number>();
+  if (rand) for (const c of candidates) tieKey.set(c, rand() * 2 - 1);
   candidates.sort((a, b) => {
     if (b.minExist !== a.minExist) return b.minExist - a.minExist;
     if (quadCounts) {
@@ -1015,7 +1020,7 @@ function pickCenterInMassSpread(
     const aSeaScore = Math.min(a.sea, minSeaDist + 4);
     const bSeaScore = Math.min(b.sea, minSeaDist + 4);
     if (bSeaScore !== aSeaScore) return bSeaScore - aSeaScore;
-    return (rand ? rand() * 2 - 1 : 0) || a.h.q - b.h.q;
+    return ((tieKey.get(a) ?? 0) - (tieKey.get(b) ?? 0)) || a.h.q - b.h.q;
   });
   const top = candidates[0]!;
   if (rand && candidates.length > 1) {
@@ -2354,8 +2359,10 @@ function pickCapitalHexInRegion(
     }
     const da = hexDistanceAxial(a.q, a.r, blobCenter.q, blobCenter.r);
     const db = hexDistanceAxial(b.q, b.r, blobCenter.q, blobCenter.r);
-    const jitter = rand() * 0.01;
-    return (da + jitter) - (db + jitter) || a.q - b.q || a.r - b.r;
+    // R-WEB-SAVELOAD-SEED1-WORLD-NONDETERMINISM-DIAG-Q1 (r3): dawne `jitter = rand() * 0.01` (ten sam dla obu stron, wiec
+    // nie zmienial kolejnosci) tylko zuzywal rand() PER WYWOLANIE KOMPARATORA — a liczba wywolan zalezy od
+    // implementacji/tieru JIT sortowania, wiec przesuwala strumien rand i dawala rozne klastry dla tego samego ziarna.
+    return da - db || a.q - b.q || a.r - b.r;
   });
   return seaPool[0]!;
 }
