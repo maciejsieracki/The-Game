@@ -32766,3 +32766,6 @@ Tekst finalny: runs/R-WEB-ENDTURN-MODAL-KEYBOARD-END-TURN-DECISION-Q62/TURNIEJ-C
 
 ## 2026-12-04 · ECHO odpowiedzi właściciela: „Q62 A”
 - **Q62 = A** (R-WEB-ENDTURN-MODAL-KEYBOARD-END-TURN-DECISION-Q62): koniec tury (klawisz N, hak i każde inne wejście) zablokowany, dopóki otwarte jest okno audiencji dyplomatycznej, karta odkrycia technologii albo panel łączenia armii; gracz dostaje komunikat z prośbą o zamknięcie okna (spójnie z kliknięciem myszą). Temat wykonawczy: R-WEB-ENDTURN-MODAL-BLOCK-FIX-Q1 (poprawka gra/src/main.ts canPlayerInitiateEndTurn + testy); wdrożenie po osobnej zgodzie właściciela na FALĘ.
+
+### Q63 — R-WEB-MAP-RIVER-Q56A-DECISION-Q63 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (zadane w czacie 2026-12-05 ~01:40 UTC, po turnieju C-018: runs/R-WEB-MAP-RIVER-Q56A-DECISION-Q63/TURNIEJ-C018-SEDZIA.md; rekomendacja A)
+Rzeki po 4 rundach: A wdrożyć obecny stan (kryteria testu dopasowane) / B zluzować cel (progi właściciela) / C jedna ostatnia runda 5/5. Blokuje RIVQ55C r2 (#321) i INTEG-RIVERS (#322). Decyzją jest wyłącznie jednoznaczna odpowiedź literą dla pełnego ID.
