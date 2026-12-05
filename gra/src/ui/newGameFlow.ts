@@ -389,6 +389,7 @@ function saveNewGamePrefs(): void {
 function markNewGamePrefsDirtyAndSave(): void {
   prefsDirty = true;
   saveNewGamePrefs();
+  paintNewGameNotice(rootEl);
 }
 
 function flushNewGamePrefs(): void {
@@ -501,10 +502,13 @@ function applySettingFromPrefs(
 }
 
 function loadNewGamePrefs(): void {
+  prefsFromStorage = false;
   try {
     const raw = readStoredNewGamePrefsRaw();
     if (!raw) return;
     const parsed = JSON.parse(raw) as SavedNewGamePrefs & { v?: number; settingLabels?: Record<string, string> };
+    // R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1: wartości pochodzą z zapamiętanych prefs.
+    prefsFromStorage = true;
     if (parsed.selEpoch && EPOCHS.some(e => e.id === parsed.selEpoch)) selEpoch = parsed.selEpoch;
     if (parsed.selCiv) selCiv = parsed.selCiv;
     if (Array.isArray(parsed.selAiCivIds)) {
@@ -878,6 +882,157 @@ function resetSettingsFromParams(): void {
 }
 
 // ---------------------------------------------------------------------------
+// R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1 (Q69=A): napis „Ustawienia z ostatniej
+// gry”, oznaczenie ustawień innych niż standard i „Przywróć domyślne”. Zapamiętywanie w przeglądarce
+// bez zmian; reset nie kasuje zapisów gier. / EN: remembered-settings notice, non-standard marks,
+// one-click reset to defaults. Saved-game load is untouched.
+// ---------------------------------------------------------------------------
+
+/** true = wartości kreatora wczytano z zapamiętanych prefs (nie ze świeżej instalacji). */
+let prefsFromStorage = false;
+
+/** Wiersze głównej siatki kroku 4 (kolejność jak na ekranie). */
+const SETT_MAIN_GRID_KEYS: string[] = [
+  'map_size', 'civ_types_count',
+  'world_type', 'city_states_count',
+  'landFraction', 'cityStateDifficulty',
+  'game_speed', 'player_epoch_war',
+  'difficulty', 'barbariansLevel',
+  'victory_mode', 'village_rewards_enabled',
+  'administrators_enabled', 'fog_reveal_key_f',
+];
+
+/** Wszystkie wiersze ustawień widoczne w kreatorze (główna siatka + Zaawansowane), bez duplikatów. */
+function notableSettingRows(): AdvSettingRow[] {
+  const rows: AdvSettingRow[] = [];
+  const seen = new Set<string>();
+  const extras = mainGridExtraRows();
+  for (const key of SETT_MAIN_GRID_KEYS) {
+    if (seen.has(key)) continue;
+    // Ta sama kolejność priorytetu co renderSettingRows: najpierw SETT, potem pozycje dodatkowe.
+    const row = SETT.some(x => x.key === key)
+      ? advRowFromSett(key, '')
+      : extras.find(x => x.key === key);
+    if (!row) continue;
+    seen.add(key);
+    rows.push(row);
+  }
+  for (const row of advancedSettingRows()) {
+    if (seen.has(row.key)) continue;
+    seen.add(row.key);
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** Uruchamia fn na domyślnych wartościach kreatora i przywraca stan poprzedni (bez efektów ubocznych). */
+function withDefaultSettings<T>(fn: () => T): T {
+  const savedIdx = SETT.map(s => s.idx);
+  const savedAdv = advOpts;
+  try {
+    for (const s of SETT) {
+      const d = UI_PARAMS.nowa_gra.ustawienia.find(x => x.key === s.key);
+      if (d) s.idx = d.domyslny;
+    }
+    advOpts = { ...DEFAULT_ADVANCED };
+    return fn();
+  } finally {
+    SETT.forEach((s, i) => { s.idx = savedIdx[i] ?? s.idx; });
+    advOpts = savedAdv;
+  }
+}
+
+/**
+ * Standard dynamicznych list (liczba cywilizacji, miast-państw) — ten sam wynik, jaki daje świeża
+ * instalacja: resetSettingsFromParams wkłada statyczną etykietę z ui-params, a syncMapScaleOptions
+ * przenosi ją do listy aktualnej wielkości mapy (lub bierze domyślną pozycję menu, gdy jej tam nie ma).
+ * Nie zmieniamy tej wartości (decyzja: bez zmian domyślnych). null = wiersz nie jest dynamiczny.
+ */
+function dynamicDefaultIdx(key: string): number | null {
+  const uiRow = UI_PARAMS.nowa_gra.ustawienia.find(x => x.key === key);
+  if (!uiRow) return null;
+  const mapRow = SETT.find(x => x.key === 'map_size');
+  const mapLabel = mapRow ? (mapRow.opts[mapRow.idx] ?? 'Standardowy') : 'Standardowy';
+  const staticPrev = uiRow.opts[uiRow.domyslny];
+  if (key === 'city_states_count') {
+    const bundle = miastaPanstwaMenuForMapLabel(mapLabel);
+    const i = staticPrev != null ? bundle.opts.indexOf(staticPrev) : -1;
+    return i >= 0 ? i : bundle.domyslny;
+  }
+  if (key === 'civ_types_count') {
+    const bundle = civTypesMenuForMapLabel(mapLabel, selEpoch, civRosterRows());
+    const min = parseInt(bundle.opts[0] ?? '1', 10);
+    const max = parseInt(bundle.opts[bundle.opts.length - 1] ?? '1', 10);
+    const prevNum = staticPrev != null ? parseInt(staticPrev, 10) : NaN;
+    if (!Number.isFinite(prevNum)) return bundle.domyslny;
+    const clampIdx = bundle.opts.indexOf(String(Math.max(min, Math.min(max, prevNum))));
+    return clampIdx >= 0 ? clampIdx : bundle.domyslny;
+  }
+  return null;
+}
+
+/** Czy wiersz różni się od standardu + opis standardu. Udział lądu jest standardem zależnym od typu świata. */
+function settingDiffInfo(row: AdvSettingRow): { changed: boolean; standard: string } {
+  const dyn = dynamicDefaultIdx(row.key);
+  if (dyn !== null) {
+    return { changed: row.getIdx() !== dyn, standard: row.opts[dyn] ?? '' };
+  }
+  if (row.key === 'landFraction') {
+    const std = defaultLandFractionPercentForTyp(typSwiataFromMenuLabel(settingValue('world_type') || 'Kontynenty'));
+    return { changed: advOpts.landFractionCustom && advOpts.landFractionPercent !== std, standard: `${std}% lądu` };
+  }
+  const cur = row.getIdx();
+  const def = withDefaultSettings(() => row.getIdx());
+  return { changed: cur !== def, standard: row.opts[def] ?? '' };
+}
+
+function changedSettingRows(rows: AdvSettingRow[]): AdvSettingRow[] {
+  return rows.filter(r => settingDiffInfo(r).changed);
+}
+
+/** Dodaje/zdejmuje oznaczenie „inne niż standard” przy wierszu (rowEl = kontener, hdrEl = nagłówek). */
+function applySettingDiffMark(rowEl: HTMLElement, hdrEl: HTMLElement, key: string): void {
+  rowEl.classList.remove('np-changed');
+  rowEl.querySelector('.np-badge')?.remove();
+  const row = notableSettingRows().find(r => r.key === key) ?? advancedSettingRows().find(r => r.key === key);
+  if (!row) return;
+  const info = settingDiffInfo(row);
+  if (!info.changed) return;
+  rowEl.classList.add('np-changed');
+  hdrEl.appendChild(el('span', 'np-badge', `inne niż standard · standard: ${info.standard}`));
+}
+
+/** Aktualizuje napis podsumowania i licznik przy „Zaawansowane opcje” w obrębie root. */
+function paintNewGameNotice(root: ParentNode | null): void {
+  if (!root) return;
+  const summary = root.querySelector('.np-summary') as HTMLElement | null;
+  if (summary) {
+    const n = changedSettingRows(notableSettingRows()).length;
+    summary.textContent = n > 0 ? `Ustawień innych niż standard: ${n}` : '';
+    summary.style.display = n > 0 ? '' : 'none';
+  }
+  const advCount = root.querySelector('.np-adv-count') as HTMLElement | null;
+  if (advCount) {
+    const n = changedSettingRows(advancedSettingRows()).length;
+    advCount.textContent = n > 0 ? `${n} zmienione` : '';
+    advCount.style.display = n > 0 ? '' : 'none';
+  }
+}
+
+/** „Przywróć domyślne”: wszystkie ustawienia kreatora na standard, bez wyjścia z kreatora. */
+function resetNewGameToDefaults(): void {
+  resetSettingsFromParams();
+  selAiCivIds = [];
+  hotSeatEnabled = false;
+  selCiv2 = null;
+  humanDistanceMode = 'losowo';
+  showSeat2Screen = false;
+  prefsFromStorage = false;
+  markNewGamePrefsDirtyAndSave();
+  render();
+}
+
+// ---------------------------------------------------------------------------
 // Stan
 // ---------------------------------------------------------------------------
 
@@ -1153,6 +1308,15 @@ function ensureStyles(): void {
 .civ-newgame .btn-adv:hover{color:var(--tx);background:rgba(255,255,255,.03);}
 .civ-newgame .sett-note{font-size:11px;color:var(--tx-muted);text-align:center;max-width:700px;margin:.35rem auto 0;font-family:Arial,sans-serif;line-height:1.4;}
 /* R-HOTSEAT-ETAP6F-PART2-UI-Q1: przełącznik hot-seat (krok 4) + ekran fotela 2. */
+.civ-newgame .np-bar{max-width:700px;margin:.6rem auto .2rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .8rem;padding:.5rem .8rem;border:1px solid var(--bd-mid);border-radius:var(--radius);background:rgba(201,168,76,.06);font-family:Arial,sans-serif;font-size:12px;color:var(--tx2);line-height:1.4;}
+.civ-newgame .np-info{flex:1 1 220px;min-width:0;}
+.civ-newgame .np-title{color:var(--gold-light);letter-spacing:.04em;}
+.civ-newgame .np-summary{color:var(--tx-muted);font-size:11px;}
+.civ-newgame .np-reset{background:transparent;border:1px solid var(--bd-mid);color:var(--tx2);padding:6px 12px;border-radius:var(--radius);cursor:pointer;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
+.civ-newgame .np-reset:hover{border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,.06);}
+.civ-newgame .np-badge{display:inline-block;margin-left:.4rem;padding:1px 7px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);font-family:Arial,sans-serif;font-size:10px;line-height:1.5;letter-spacing:.02em;white-space:normal;}
+.civ-newgame .srow.np-changed,.civ-newgame .adv-row.np-changed{border-color:var(--gold);}
+.civ-newgame .np-adv-count{display:inline-block;margin-left:.5rem;padding:1px 7px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);font-size:10px;}
 .civ-newgame .seat2-toggle-row{max-width:700px;margin:.6rem auto 0;display:flex;justify-content:center;}
 .civ-newgame .seat2-toggle-btn{background:transparent;border:1px solid var(--bd-mid);color:var(--tx2);font-size:12px;letter-spacing:.1em;padding:9px 22px;cursor:pointer;border-radius:var(--radius);font-family:Arial,sans-serif;}
 .civ-newgame .seat2-toggle-btn.on{border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,.08);}
@@ -1729,11 +1893,13 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
           const next = (setting.getIdx() + d + setting.opts.length) % setting.opts.length;
           setting.setIdx(next);
           refreshSv();
+          applySettingDiffMark(row, hdr, key);
           markNewGamePrefsDirtyAndSave();
         };
         left.addEventListener('click', () => ch(-1));
         right.addEventListener('click', () => ch(1));
         ctl.appendChild(left); ctl.appendChild(sv); ctl.appendChild(right);
+        applySettingDiffMark(row, hdr, key);
         grid.appendChild(row);
       }
       continue;
@@ -1759,6 +1925,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
       if (s.key === 'map_size') syncMapScaleOptions();
       if (s.key === 'world_type') resetAdvLandOnWorldTypeChange();
       refreshSv();
+      applySettingDiffMark(row, hdr, s.key);
       markNewGamePrefsDirtyAndSave();
       if (s.key === 'map_size' || s.key === 'world_type' || s.key === 'city_states_count' || s.key === 'civ_types_count') {
         render();
@@ -1767,6 +1934,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
     left.addEventListener('click', () => ch(-1));
     right.addEventListener('click', () => ch(1));
     ctl.appendChild(left); ctl.appendChild(sv); ctl.appendChild(right);
+    applySettingDiffMark(row, hdr, s.key);
     grid.appendChild(row);
   }
   host.appendChild(grid);
@@ -2038,12 +2206,14 @@ function showAdvancedModal(): void {
       sv.textContent = row.opts[i] ?? '';
     };
     refresh();
+    applySettingDiffMark(box, lblRow, row.key);
     const right = el('button', 'arr', '&#8250;');
     const ch = (d: number) => {
       const cur = row.getIdx();
       const next = (cur + d + row.opts.length) % row.opts.length;
       row.setIdx(next);
       refresh();
+      applySettingDiffMark(box, lblRow, row.key);
       markNewGamePrefsDirtyAndSave();
     };
     left.addEventListener('click', () => ch(-1));
@@ -2143,19 +2313,25 @@ function renderSettStep(host: HTMLElement): void {
   // side by side; right column's height matched to the left one (measured in the
   // live DOM after mount — see syncSettLayoutHeight in render()). "Your start" +
   // actions stay BELOW the whole block, always at the same height.
+  // R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1: pasek nad siatką — napis o zapamiętanych
+  // ustawieniach (tylko gdy wczytano prefs), licznik odstępstw od standardu i „Przywróć domyślne”.
+  const notice = el('div', 'np-bar');
+  const noticeText = el('div', 'np-info');
+  if (prefsFromStorage) noticeText.appendChild(el('div', 'np-title', 'Ustawienia z ostatniej gry'));
+  noticeText.appendChild(el('div', 'np-summary', ''));
+  notice.appendChild(noticeText);
+  const resetBtn = el('button', 'np-reset', 'Przywróć domyślne');
+  resetBtn.setAttribute('type', 'button');
+  resetBtn.setAttribute('title', 'Ustawia wszystkie ustawienia kreatora na standardowe. Nie kasuje zapisanych gier.');
+  resetBtn.addEventListener('click', resetNewGameToDefaults);
+  notice.appendChild(resetBtn);
+  host.appendChild(notice);
+
   const layout = el('div', 'sett-layout');
-  // Siatka 2 kolumny, wypełniana rzędami: [lewa1, prawa1, lewa2, prawa2, …].
+  // Siatka 2 kolumny, wypełniana rzędami: [lewa1, prawa1, lewa2, prawa2, …] (kolejność: SETT_MAIN_GRID_KEYS).
   // LEWA: Rozmiar mapy, Typ świata, Udział lądu, Prędkość gry, Poziom trudności, Warunki zwycięstwa.
   // PRAWA: Liczba cywilizacji, Liczba miast-państw, Trudność miast-państw, Wojna epoki, Barbarzyńcy, Chatki z nagrodami.
-  renderSettingRows(layout, [
-    'map_size', 'civ_types_count',
-    'world_type', 'city_states_count',
-    'landFraction', 'cityStateDifficulty',
-    'game_speed', 'player_epoch_war',
-    'difficulty', 'barbariansLevel',
-    'victory_mode', 'village_rewards_enabled',
-    'administrators_enabled', 'fog_reveal_key_f',
-  ]);
+  renderSettingRows(layout, SETT_MAIN_GRID_KEYS);
   renderAiCivPicker(layout);
   host.appendChild(layout);
 
@@ -2193,6 +2369,7 @@ function renderSettStep(host: HTMLElement): void {
 
   const actions = el('div', 'sett-actions');
   const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; Zaawansowane opcje');
+  advBtn.appendChild(el('span', 'np-adv-count', ''));
   advBtn.addEventListener('click', showAdvancedModal);
   actions.appendChild(advBtn);
   host.appendChild(actions);
@@ -2201,6 +2378,7 @@ function renderSettStep(host: HTMLElement): void {
     'sett-note',
     'Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.',
   ));
+  paintNewGameNotice(host);
 }
 
 function settingValue(key: string): string {
