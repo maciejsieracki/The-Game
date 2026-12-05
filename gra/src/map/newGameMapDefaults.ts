@@ -147,6 +147,10 @@ function normQualityLabel(label: string): string {
     .replace(/[ó]/g, 'o')
     .replace(/[ąà]/g, 'a')
     .replace(/[ę]/g, 'e')
+    .replace(/[żź]/g, 'z')
+    .replace(/ś/g, 's')
+    .replace(/ć/g, 'c')
+    .replace(/ń/g, 'n')
     .replace(/[^a-z0-9]/g, '');
 }
 
