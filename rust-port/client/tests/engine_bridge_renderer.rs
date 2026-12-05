@@ -496,6 +496,69 @@ fn new_session_drops_the_frame_cache_and_the_scene() {
 }
 
 #[test]
+fn new_session_uses_new_terrain_even_when_map_dimensions_match() {
+    let mut client = RenderClient::new(BridgeSource::new(), MapDetailQuality::Medium);
+    assert!(client.source_mut().command(EngineCommand::CreateSession {
+        params: StartGameParams {
+            seed: 42,
+            ..StartGameParams::default()
+        },
+    }));
+    client.on_session_created().expect("first session map");
+    client.on_state_changed().expect("first session frame");
+    let first_map = client.map().expect("first static map").map().clone();
+    // The first row is q-major. These seeds differ in base terrain at (4, 0).
+    let changed_hex = 4;
+    assert_eq!(first_map.hexes[changed_hex].coord, vm::HexCoord::new(4, 0));
+    assert_eq!(
+        first_map.hexes[changed_hex].teren_bazowy,
+        vm::Terrain::Wzgorza
+    );
+    let first_inputs = client.frame_inputs().expect("first CPU inputs");
+    assert_eq!(
+        first_inputs.terrain.hexes[changed_hex].terrain,
+        civ_renderer::pick::terrain::Terrain::Wzgorza
+    );
+
+    assert!(client.source_mut().command(EngineCommand::CreateSession {
+        params: StartGameParams {
+            seed: 43,
+            ..StartGameParams::default()
+        },
+    }));
+    let expected = client
+        .source_mut()
+        .request(EngineCommand::GetRenderMap)
+        .expect("read map directly from the second session");
+    let BridgeResult::RenderMap { map: expected } = expected.response.result else {
+        panic!("expected the second session's render map");
+    };
+    let expected = expected.0;
+    assert_eq!(
+        (first_map.width, first_map.height),
+        (expected.width, expected.height)
+    );
+    assert_eq!(expected.hexes[changed_hex].coord, vm::HexCoord::new(4, 0));
+    assert_eq!(
+        expected.hexes[changed_hex].teren_bazowy,
+        vm::Terrain::Rownina
+    );
+
+    client
+        .on_session_created()
+        .expect("accept the second session map");
+    client
+        .on_state_changed()
+        .expect("first frame of the second session");
+    assert_eq!(client.map().expect("second static map").map(), &expected);
+    let second_inputs = client.frame_inputs().expect("second CPU inputs");
+    assert_eq!(
+        second_inputs.terrain.hexes[changed_hex].terrain,
+        civ_renderer::pick::terrain::Terrain::Rownina
+    );
+}
+
+#[test]
 fn source_errors_are_typed_and_keep_the_cache() {
     // The bridge without a session still has the default game in
     // `CivEngineAdapter`, so an unknown seat is the reachable source error:
