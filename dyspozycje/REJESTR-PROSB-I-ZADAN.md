@@ -12365,3 +12365,8 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Pokrycie 26/37 (≈70%): główna 13/17, Zaawansowane 13/20. NIE ZMIERZONO: przebieg na żywo przez kreator (Chrome dostępny — operatorzy pomijali), K1 reprodukcja, deals_end_turn_gate, player_epoch_war, civId/epochId/selAiCivIds, landFractionPercent, hot-seat, prefs round-trip, K-R3-2.
 - Decyzja: ID WIZARDWIRING zamknięty (5/5 rund); kontynuacja w nowych tematach WIZLIVE i WIZMEASURE (task #367, wąski zakres, przebieg na żywo jako pierwszy krok), start gdy zwolnią się sloty.
 - START EMPIREGROWTH (R-WEB-UI-EMPIRE-PANEL-GROWTH-PREVIEW-PACE-Q1, Haiku, r1/5, baza main aeda746f): panel imperium z tempem wzrostu; błąd gry K-R3-3.
+
+### 2026-12-05 (date -u 13:39) — EMPIREGROWTH r1/r2: FC FAIL (skuteczność nieudowodniona); start r3 (odtwórz błąd na prawdziwej ścieżce)
+- refs/keep/EMPIREGROWTH-r2-fc = c14b30f56ab8d5990c99dd90f9705318e858af86 (op f655f603e7b433b8cb541b88917767d7eaf35c51; raport FC 87de7961b). Zmiana: turn-economy.ts — tick i podgląd previewCityEconomy liczą mnożnik zamówień, potem tempo; test 17/0, mutacje M1/M2 czerwone; bramki zielone (tsc 0, logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0).
+- FAIL: brak testu markupu panelu imperium i zrzutu; NIEUDOWODNIONE, że panel faktycznie pokazywał nominalny wzrost (applyPostCentralPopulationGrowth nadpisuje wiersze wartością z tempem — K-R3-3 z audytu mogło dotyczyć funkcji podglądu, której panel nie czyta); pułapka: domyślne tempo 'wysoki' w previewCityEconomy zawyża wartość w 6 wywołaniach main.ts.
+- r3 (Haiku): najpierw odtworzenie na prawdziwej ścieżce; wynik A (błąd potwierdzony → naprawa z markupem) albo B (brak błędu → wycofanie zmiany, test markupu jako dowód).
