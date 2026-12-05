@@ -73,3 +73,42 @@ BLOKADY: brak (poza przedistniejącymi czerwonymi testami wymienionymi wyżej i 
 RUNDY: 1/5 (wynik: PASS-WITH-NOTES — do Evaluatora/Final Control).
 NASTĘPNY KROK: Evaluator (Sonnet) → Obrona (jeśli FAIL) → Final Control; ocena czy napis „ostatniej gry” ma pokazywać się także przy wartościach standardowych (założenie rundy).
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+# RUNDA 2/5 — decyzja właściciela 2026-12-05: „napis tylko przy odchyleniach”
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1
+GOAL: napis „Ustawienia z ostatniej gry” widoczny WYŁĄCZNIE gdy co najmniej jedno ustawienie kreatora różni się od standardu (ten sam warunek co oznaczenia „inne niż standard”); przy wartościach w całości standardowych brak napisu (także po „Przywróć domyślne” i przy zapamiętanych wartościach standardowych). Reszta bez zmian: oznaczenia, licznik, przycisk, reset, zapamiętywanie w localStorage.
+BAZA: 6721d9bacc284552d6450f4967161f54fe5e5241 (refs/keep/NEWGAMEPREFS-r1-fc), gałąź detached.
+
+ZMIANY-COMMIT: allowlista zachowana. Zmienione pliki:
+- gra/src/ui/newGameFlow.ts: `paintNewGameNotice` liczy odchylenia (`changedSettingRows(notableSettingRows())`), dokłada/zdejmuje element `.np-title` w `.np-info` tylko gdy `prefsFromStorage && n > 0`; napis nie jest już renderowany bezwarunkowo w `renderSettStep`. Napis odświeża się na żywo przy każdej zmianie ustawienia (ta sama ścieżka co licznik „Ustawień innych niż standard: N”, która już działała na żywo). Wartości domyślne, zapis i wczytanie gry NIE zmienione.
+- gra/tools/newgame-prefs-notice-reset-test.cjs: dodane scenariusze 4 (zapis zgodny ze standardem = brak napisu i oznaczeń) i 5 (na żywo: Wzrost ludności, Barbarzyńcy i Rzeki przestawiane na standard = napis znika; Wzrost ludności z powrotem na Wolny = napis wraca). Scenariusze 1–3 bez zmian.
+- runs/R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1/evidence/prefs-notice-modal-wolny-1280.png, prefs-notice-step4-after-reset-1280.png: odświeżone przez test (zrzuty stanu z napisem/oznaczeniami i po resecie).
+- runs/.../10-operator-claude.md: ta sekcja.
+
+TESTY (wszystkie z gra/, Chromium headless_shell z /opt/pw-browsers, liczby z surowego wyjścia):
+- Test czerwony→zielony (mutacja M1: napis bezwarunkowo przy zapamiętanych prefs): `node tools/newgame-prefs-notice-reset-test.cjs` na mutacji → FAIL 2 (zapis zgodny ze standardem: napis widoczny; po powrocie do standardu: napis nie znika). Po przywróceniu kodu: WYNIK: 34 OK, 0 FAIL (rc=0).
+- Zrzut (zapamiętane Wolny): prefs-notice-bar-wolny-1280.png — napis „Ustawienia z ostatniej gry”, „Ustawień innych niż standard: 3”, przycisk „Przywróć domyślne”. Po resecie: prefs-notice-step4-after-reset-1280.png (brak napisu i oznaczeń). Wąski ekran 390 px: brak poziomego przewijania (sprawdzone w teście).
+- tsc --noEmit: rc=0 (0 błędów).
+- Bramki referencyjne: logic-test 213/213; tech-tree-test 20/20; research-test 33/33; unit-replace-test 21/21; combat-test „All sanity checks passed”; unit-power-test 6 pass, 0 fail.
+- Istniejące testy kreatora: newgame-defaults-test 62 pass · 0 fail; newgame-adv-apply-btn-test 87 OK, 0 FAIL; newgame-settings-layout-reposition-test PASS.
+- Czerwone, przedistniejące (zgodnie z listą długu #354, NIE porównane na bazie w tym przebiegu; ich kod testowany nie zmienił się w tej rundzie): newgame-adv-tooltip-test 29 pass · 1 fail; newgame-bottom-navigation-test 265 pass · 5 fail; newgame-menu-reorder-layout-test FAIL „1600x1000-z100: advanced window has 14 rows — 18 !== 14”; newgame-sett-grid-layout-test 6 pass · 8 fail. Nie osłabiałem tych testów.
+- Nie uruchomiłem pełnej listy newgame-* poza wymienionymi.
+
+WARTOŚCI MAKSYMALNE (zasada testowania 2026-11-26): test nie dotyczy suwaków puli ani trudności; sprawdzone są ustawienia odchylone od standardu ustawione na poziomie innym niż domyślny (Wzrost ludności: Wolny, Barbarzyńcy: Trudny, Rzeki: Dużo — najwyższy poziom rzek i trudności barbarzyńców w menu). Nie mierzono wariantów pośrednich.
+
+BLOKADY: brak dla tematu. Zastrzeżenie: czerwone testy kreatora z listy #354 są poza zakresem tej rundy.
+
+RUNDY: 2/5 (nowa decyzja właściciela, nie poprawka błędu). Poprzednia runda 1/5: PASS-WITH-NOTES, FC 6721d9bac.
+
+UWAGI-DLA-ORKIESTRATORA:
+- Warunek napisu liczy te same wiersze co licznik (`notableSettingRows`), więc napis i oznaczenia są zawsze spójne; jeśli właściciel zechce napis przy każdym zapamiętanym zapisie (bez odchyleń), wystarczy zmienić jeden warunek w `paintNewGameNotice`.
+- Testy w trakcie uruchomienia nadpisały PNG w runs/R-WEB-NEWGAME-ADV-APPLY-BTN-Q1, R-WEB-NEWGAME-DEFAULTS-Q1, R-WEB-NEWGAME-MENU-REORDER-Q1; przywrócone przez git checkout, nie wchodzą do commita.
+- Dyspozycje: „Przywróć domyślne” nie jest ukrywane przy standardzie (zgodnie z dispatchem: przycisk bez zmian).
+
+NASTĘPNY KROK: FC (Sonnet) na commicie operatora; integracja i deploy wyłącznie po zgodzie właściciela na FALĘ.
+DEPLOY/PUSH: NIE WYKONANO

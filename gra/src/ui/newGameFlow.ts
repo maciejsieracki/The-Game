@@ -1002,12 +1002,21 @@ function applySettingDiffMark(rowEl: HTMLElement, hdrEl: HTMLElement, key: strin
   hdrEl.appendChild(el('span', 'np-badge', `inne niż standard · standard: ${info.standard}`));
 }
 
-/** Aktualizuje napis podsumowania i licznik przy „Zaawansowane opcje” w obrębie root. */
+/**
+ * Aktualizuje pasek kreatora w obrębie root: napis „Ustawienia z ostatniej gry” (tylko gdy wartości są
+ * zapamiętane ORAZ co najmniej jedno ustawienie odbiega od standardu), podsumowanie odstępstw i licznik
+ * przy „Zaawansowane opcje”. Wywoływane po każdej zmianie, więc napis znika/wraca na żywo.
+ */
 function paintNewGameNotice(root: ParentNode | null): void {
   if (!root) return;
+  const n = changedSettingRows(notableSettingRows()).length;
+  const info = root.querySelector('.np-info') as HTMLElement | null;
+  if (info) {
+    info.querySelector('.np-title')?.remove();
+    if (prefsFromStorage && n > 0) info.insertBefore(el('div', 'np-title', 'Ustawienia z ostatniej gry'), info.firstChild);
+  }
   const summary = root.querySelector('.np-summary') as HTMLElement | null;
   if (summary) {
-    const n = changedSettingRows(notableSettingRows()).length;
     summary.textContent = n > 0 ? `Ustawień innych niż standard: ${n}` : '';
     summary.style.display = n > 0 ? '' : 'none';
   }
@@ -2314,10 +2323,11 @@ function renderSettStep(host: HTMLElement): void {
   // live DOM after mount — see syncSettLayoutHeight in render()). "Your start" +
   // actions stay BELOW the whole block, always at the same height.
   // R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1: pasek nad siatką — napis o zapamiętanych
-  // ustawieniach (tylko gdy wczytano prefs), licznik odstępstw od standardu i „Przywróć domyślne”.
+  // ustawieniach (tylko gdy są odchylenia od standardu, dokłada paintNewGameNotice), licznik odstępstw
+  // od standardu i „Przywróć domyślne”.
   const notice = el('div', 'np-bar');
+  // Napis „Ustawienia z ostatniej gry” dokłada paintNewGameNotice (tylko przy odchyleniach od standardu).
   const noticeText = el('div', 'np-info');
-  if (prefsFromStorage) noticeText.appendChild(el('div', 'np-title', 'Ustawienia z ostatniej gry'));
   noticeText.appendChild(el('div', 'np-summary', ''));
   notice.appendChild(noticeText);
   const resetBtn = el('button', 'np-reset', 'Przywróć domyślne');

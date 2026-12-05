@@ -6,6 +6,8 @@
  *      każdym z trzech ustawień (Barbarzyńcy w głównej siatce, Wzrost ludności i Rzeki w „Zaawansowane opcje”);
  *  (3) „Przywróć domyślne”: wszystkie pola wracają do wartości ze świeżej instalacji, oznaczenia i napis znikają,
  *      zapis w localStorage odzwierciedla standard (kolejne otwarcie nie wraca do starych wartości).
+ *  (4) decyzja właściciela 2026-12-05 („napis tylko przy odchyleniach”): zapamiętane wartości w całości standardowe
+ *      = BRAK napisu; napis pojawia się/znika na żywo przy zmianie ustawienia na odchylenie / z powrotem na standard.
  *
  * Harness jak w newgame-adv-apply-btn-test.cjs: realny kod gra/src/ui/newGameFlow.ts (esbuild IIFE, te same stuby),
  * headless Chromium, prawdziwe kliki (Playwright). Zrzuty do evidence/ (desktop 1280x720, wąski 390x844).
@@ -216,6 +218,85 @@ async function scenarioLastGame(browser, origin, bundle, freshValues) {
   } finally { await ctx.close(); }
 }
 
+async function scenarioRememberedStandard(browser, origin, bundle) {
+  console.log('\n[scenariusz 4] zapamiętane wartości w całości standardowe = brak napisu');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    const standardPrefs = { v: 4, selEpoch: 'kamien', selCiv: null, settings: {}, settingLabels: {}, advanced: { wzrostLudnosciPace: 'normalny', barbariansLevel: 'normalny' }, selAiCivIds: [] };
+    await openWizard(page, origin, bundle, standardPrefs);
+    check('zapis zgodny ze standardem: brak napisu „Ustawienia z ostatniej gry”', (await page.locator('.civ-newgame .np-title').count()) === 0);
+    check('zapis zgodny ze standardem: brak oznaczeń „inne niż standard”', (await badgeCount(page)) === 0, await badgeLabels(page));
+    const summaryVisible = await page.locator('.civ-newgame .np-summary').evaluate((e) => e.style.display !== 'none' && e.textContent.trim() !== '');
+    check('zapis zgodny ze standardem: brak podsumowania odstępstw', !summaryVisible);
+    check('brak błędów JS (zapis zgodny ze standardem)', errors.length === 0, errors.slice(0, 3));
+  } finally { await ctx.close(); }
+}
+
+async function scenarioLiveNotice(browser, origin, bundle) {
+  console.log('\n[scenariusz 5] napis na żywo: znika po powrocie do standardu, wraca po odchyleniu');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const growthRowLoc = () => page.locator('.civ-newgame .adv-modal .adv-row', { has: page.locator('.adv-lbl', { hasText: 'Wzrost ludności' }) }).first();
+  try {
+    await openWizard(page, origin, bundle, lastGamePrefs());
+    check('start (Wolny): napis widoczny', (await page.locator('.civ-newgame .np-title').count()) === 1);
+    await page.locator('.civ-newgame .btn-adv').click();
+    await page.waitForSelector('.civ-newgame .adv-overlay.open');
+    await wait(150);
+    for (let i = 0; i < 3 && (await growthRowLoc().locator('.sv').textContent())?.trim() !== 'Normalny'; i++) {
+      await growthRowLoc().locator('.arr').first().click();
+      await wait(80);
+    }
+    const toNormal = (await growthRowLoc().locator('.sv').textContent())?.trim();
+    check(`Wzrost ludności przestawiony na Normalny (zmierzone: ${toNormal})`, toNormal === 'Normalny', toNormal);
+    await page.locator('.civ-newgame .adv-modal .adv-close').click();
+    await wait(150);
+    check('po powrocie do standardu (Barbarzyńcy i Rzeki nadal odchylone): napis nadal widoczny', (await page.locator('.civ-newgame .np-title').count()) === 1);
+    // Przestawienie Barbarzyńców na standard w głównej siatce kroku 4 — pasek ma się odświeżyć na żywo.
+    const barbMain = page.locator('.civ-newgame .sett-grid .srow', { has: page.locator('.sl', { hasText: 'Barbarzyńcy' }) }).first();
+    const barbMainVal = (await barbMain.locator('.sv').textContent())?.trim();
+    if (barbMainVal !== 'Normalny') {
+      for (let i = 0; i < 4; i++) {
+        const now = (await barbMain.locator('.sv').textContent())?.trim();
+        if (now === 'Normalny') break;
+        await barbMain.locator('.arr').first().click();
+        await wait(80);
+      }
+    }
+    await wait(150);
+    check('Barbarzyńcy na standardzie: brak oznaczenia na siatce', (await barbMain.locator('.np-badge').count()) === 0);
+    // Rzeki (Dużo) — ostatnie odchylenie: przestawienie na Normalnie w oknie „Zaawansowane opcje”.
+    await page.locator('.civ-newgame .btn-adv').click();
+    await page.waitForSelector('.civ-newgame .adv-overlay.open');
+    await wait(150);
+    const riversLoc = () => page.locator('.civ-newgame .adv-modal .adv-row', { has: page.locator('.adv-lbl', { hasText: 'Rzeki' }) }).first();
+    for (let i = 0; i < 3 && (await riversLoc().locator('.sv').textContent())?.trim() !== 'Normalnie'; i++) {
+      await riversLoc().locator('.arr').first().click();
+      await wait(80);
+    }
+    await page.locator('.civ-newgame .adv-modal .adv-close').click();
+    await wait(150);
+    check('po powrocie wszystkich odchyleń do standardu (ręcznie): napis znika na żywo', (await page.locator('.civ-newgame .np-title').count()) === 0, await badgeLabels(page));
+    // Odchylenie z powrotem: Wzrost ludności = Wolny (prawa strzałka z Normalnego).
+    await page.locator('.civ-newgame .btn-adv').click();
+    await page.waitForSelector('.civ-newgame .adv-overlay.open');
+    await wait(150);
+    for (let i = 0; i < 3 && (await growthRowLoc().locator('.sv').textContent())?.trim() !== 'Wolny'; i++) {
+      await growthRowLoc().locator('.arr').last().click();
+      await wait(80);
+    }
+    await page.locator('.civ-newgame .adv-modal .adv-close').click();
+    await wait(150);
+    check('po odchyleniu (Wzrost ludności = Wolny): napis wraca na żywo', (await page.locator('.civ-newgame .np-title').count()) === 1);
+    check('brak błędów JS (napis na żywo)', errors.length === 0, errors.slice(0, 3));
+  } finally { await ctx.close(); }
+}
+
 async function scenarioReset(browser, origin, bundle, freshValues) {
   console.log('\n[scenariusz 3] „Przywróć domyślne” przywraca standard i gasi oznaczenia');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
@@ -276,6 +357,8 @@ async function scenarioReset(browser, origin, bundle, freshValues) {
     const fresh = await scenarioFresh(browser, origin, bundle);
     await scenarioLastGame(browser, origin, bundle, fresh);
     await scenarioReset(browser, origin, bundle, fresh);
+    await scenarioRememberedStandard(browser, origin, bundle);
+    await scenarioLiveNotice(browser, origin, bundle);
   } catch (e) {
     console.error('FATAL', e);
     fail++;
