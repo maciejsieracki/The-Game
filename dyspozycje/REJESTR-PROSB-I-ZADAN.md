@@ -12379,3 +12379,8 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 
 ### 2026-12-05 (date -u 13:52) — START WIZLIVE (R-WEB-NEWGAME-WIZARD-LIVE-RUN-AUDIT-Q1, Haiku, r1/5, baza WIZARDWIRING-r5-fc 360e99d67)
 - Kontynuacja audytu ustawień kreatora po wyczerpaniu ID WIZARDWIRING: przebieg na żywo przez DOM kreatora (krok 1 obowiązkowy), K1 reprodukcja, prefs round-trip, K-R3-2, hot-seat. Następnie WIZMEASURE (deals_end_turn_gate, player_epoch_war, civId/epochId/selAiCivIds, landFractionPercent).
+
+### 2026-12-05 (date -u 14:14) — WIZLIVE r1/r2: FC FAIL (zmierzona warstwa kreator→params); start r3
+- refs/keep/WIZLIVE-r2-fc = c83916ad299a7a76bacd18586b209a41394592ff (raport FC ae67b3f70). Zero zmian gra/src i gra/data; bramki zielone; harness gra/tools/newgame-wizard-live-run-test.cjs 41/0, mutacje rivers/admins/seat2 czerwone.
+- ZMIERZONE: maksimum ustawień zgodne DOM↔params (11/11); zakresy: Maleńki miasta-państwa 3–5 / cywilizacje 2–5, Standardowy 5–7 / 4–7, Bardzo ogromny 8–9 / 7–8; prefs round-trip, „Przywróć domyślne”, nieznane pole OK. Hot-seat: opcja NIE jest martwa — fotel 2 ustawia się automatycznie na „Grecy”, gdy odwiedzono go bez wyboru (komentarz w kodzie nieaktualny) → kandydat BŁĘDU/decyzji; do pytania właściciela po audycie.
+- NIE ZMIERZONO: stan gry po starcie i ≥3 tury, K1 (zapis bez parametrów nowej gry), migracja prefs v1–v3, seed w prefs — bez udokumentowanej próby (FAIL). r3: npm ci jako pierwszy krok (6 s), start przez esbuild/Playwright.
