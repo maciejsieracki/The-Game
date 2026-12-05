@@ -54,6 +54,9 @@ import { buildingIconSvg, unitIconSvg, improvementIconSvg } from './icons/brandA
 import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
+import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
+import { openWoodTechCard } from './woodTechCardRoute';
+import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
 import { techCardContentOf, cmzSentence, isDeadTechCardBuilding } from './entityCards/technologyAdapter';
 import { hiddenTechEffectNames } from './entityCards/techDeadEffects';
@@ -95,6 +98,9 @@ type UnitRow = {
 };
 
 const HOST_ID = 'civ-tech-discovery-notice-host';
+
+/** Private one-technology event pilot; normal completion notification remains the trigger. */
+let activeWoodTechPilot: MountedWoodTechPilot | null = null;
 const STYLE_ID = 'civ-tech-discovery-notice-css-v3';
 const OVERLAY_ID = 'tech-discovery-notice';
 /** P-WYDARZENIA-ZBADANO-KLIK-KARTA-TECH-Q1 (B): osobny wpis stosu Esc dla karty
@@ -531,6 +537,37 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
   const tech = (techData as unknown as { technologie: TechRow[] }).technologie
     .find(t => t.Technologia === opts.techName);
   if (!tech) return;
+  // Private, single-technology pilot: keep the established research-completion
+  // trigger, but route Woodworking through its isolated illustrated presentation.
+  // Era notices and previews continue through the existing renderer unchanged.
+  if ((opts.kind ?? 'era') === 'completion' && opts.techName === 'Obróbka drewna') {
+    hideTechDiscoveryNotice();
+    // The existing completion route normally installs the canonical entity-card
+    // styles before rendering; this private event branch needs the same setup.
+    ensureEntityCardOverrideStyles();
+    let mounted: MountedWoodTechPilot;
+    mounted = mountWoodTechPilot({
+      title: 'Twoja cywilizacja opanowuje obróbkę drewna',
+      historyText: 'W neolitycznej Europie budowniczowie wznosili studnie z dębowych belek, które ciosali kamiennymi toporami i łączyli precyzyjnymi zaciosami.',
+      summaryText: 'Twoja cywilizacja zyskuje aktywny dostęp do Drewna i może budować Tartaki. Drewno mogło już wcześniej trafiać do skarbca z pracowanych pól, a Wycinką możesz zdobyć jego zapas, usuwając Las. Możesz też wznieść Stolarnię, by zwiększyć Pracę w mieście, albo drewnianą palisadę dla lepszej obrony.',
+      fullImpact: [
+        {
+          heading: 'Drewno i zabudowa',
+          paragraphs: [
+            'Pracowane Równiny, Wzgórza i pola z Lasem mogą dostarczać Drewno już przed tym badaniem; Wycinka daje jednorazowy zapas i usuwa nakładkę Lasu. Po badaniu możesz postawić Tartak na łące, równinie, wzgórzach lub pustyni w swoim terytorium; może stać także na lesie, który pozostanie na miejscu. Tartak odkłada Drewno do skarbca co turę, a zapas przyda Ci się przy budowie i rekrutacji. Stolarnia dodaje Pracę w mieście i zwiększa dopływ Drewna z mapy. Palisada wzmacnia obronę miasta, ale później ustąpi murom.',
+            'Po odkryciu możesz także zbudować Taran, lecz tylko podczas aktywnego oblężenia. Posterunek stanie się dostępny dopiero w epoce brązu i po zbadaniu Murarstwa. Badanie samo nie stawia tych budowli. Ty wybierasz, czy i gdzie je wznieść, gdy spełniasz warunki i masz potrzebne zasoby.',
+          ],
+        },
+      ],
+      gameText: 'Badanie kosztuje 5 punktów nauki w szybkim tempie, 10 w standardowym albo 20 w długim. Tartak wytwarza Drewno, Stolarnia zwiększa Pracę miasta, a palisada wzmacnia jego obronę.',
+      imageUrl: woodTechPilotImageUrl,
+      onOpenTechnology: ({ onDismiss }) => { openWoodTechCard(onDismiss); },
+      onOpenTree: opts.onOpenTree,
+      onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
   try {
     showTechDiscoveryNoticeViaEntityCard(tech, opts);
   } catch (err) {
@@ -972,6 +1009,9 @@ function _legacyShowTechDiscoveryNotice(tech: TechRow, opts: ShowTechDiscoveryNo
 }
 
 export function hideTechDiscoveryNotice(): void {
+  const woodPilot = activeWoodTechPilot;
+  activeWoodTechPilot = null;
+  woodPilot?.destroy();
   popOverlay(SIDE_OVERLAY_ID);
   popOverlay(OVERLAY_ID);
   document.getElementById(HOST_ID)?.remove();
@@ -979,5 +1019,5 @@ export function hideTechDiscoveryNotice(): void {
 
 /** Czy karta badań jest aktualnie otwarta jako modal końca tury. */
 export function isTechDiscoveryNoticeOpen(): boolean {
-  return document.getElementById(HOST_ID) !== null;
+  return document.getElementById(HOST_ID) !== null || activeWoodTechPilot?.root.isConnected === true;
 }
