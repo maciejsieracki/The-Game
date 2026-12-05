@@ -887,6 +887,123 @@ fn first_frame_recovers_after_one_source_error_without_reloading_map() {
     assert!(client.scene().is_some());
 }
 
+#[test]
+fn accepted_load_keeps_its_map_when_the_first_frame_fails() {
+    use civ_client::{LoadGameError, SaveLoadSource};
+    use civ_engine::{domain::render_frame::render_map, PlayableGame};
+
+    struct LoadFrameFault {
+        inner: BridgeSource,
+        load_calls: usize,
+        reject_next_frame: bool,
+    }
+
+    impl RenderSource for LoadFrameFault {
+        type Error = BridgeError;
+
+        fn render_map(&mut self) -> Result<RenderMapPayload, Self::Error> {
+            self.inner.render_map()
+        }
+
+        fn render_frame(
+            &mut self,
+            seat: Option<u64>,
+            ui: Option<RenderUiParams>,
+        ) -> Result<RenderFramePayload, Self::Error> {
+            let seat = if std::mem::take(&mut self.reject_next_frame) {
+                Some(99) // This fixture has no such seat; the real bridge rejects it.
+            } else {
+                seat
+            };
+            self.inner.render_frame(seat, ui)
+        }
+    }
+
+    impl SaveLoadSource for LoadFrameFault {
+        fn save_game(&mut self) -> Result<String, Self::Error> {
+            self.inner
+                .request(EngineCommand::SaveGame)?
+                .response
+                .save_game
+                .ok_or_else(|| unexpected("missing save text", "save_game"))
+        }
+
+        fn load_game(&mut self, save: &str) -> Result<(), Self::Error> {
+            self.load_calls += 1;
+            let dispatch = self.inner.request(EngineCommand::LoadGame {
+                save: save.to_owned(),
+            })?;
+            assert!(matches!(
+                dispatch.events.as_slice(),
+                [BridgeEvent::StateChanged { .. }]
+            ));
+            Ok(())
+        }
+    }
+
+    let mut saved_game = PlayableGame::new(StartGameParams {
+        seed: 43,
+        ..StartGameParams::default()
+    })
+    .expect("game to save");
+    saved_game
+        .advance_turn()
+        .expect("saved game has a later turn");
+    let saved_state = saved_game.state();
+    let expected_map = render_map(saved_state).expect("map of the saved game");
+    let save = saved_game.save_json().expect("serialize the saved game");
+
+    let mut client = RenderClient::new(
+        LoadFrameFault {
+            inner: BridgeSource::new(),
+            load_calls: 0,
+            reject_next_frame: false,
+        },
+        MapDetailQuality::Medium,
+    );
+    assert!(client
+        .source_mut()
+        .inner
+        .command(EngineCommand::CreateSession {
+            params: StartGameParams::default(),
+        }));
+    client.on_session_created().expect("map of the open game");
+    client.on_state_changed().expect("frame of the open game");
+    assert_ne!(client.map().expect("open map").map(), &expected_map);
+    assert_ne!(
+        client.last_frame().expect("open frame").turn,
+        saved_state.turn
+    );
+
+    client.source_mut().reject_next_frame = true;
+    let err = client.load_game(&save).expect_err("first loaded frame fails");
+    assert!(matches!(err, LoadGameError::Refresh(ClientError::Source(_))));
+    assert_eq!(client.source().load_calls, 1);
+    assert_eq!(client.source().inner.map_calls, 2);
+    assert_eq!(client.source().inner.frame_calls, 2);
+    let active = client.source().inner.bridge.adapter().state();
+    assert_eq!(active.session_id, saved_state.session_id);
+    assert_eq!(active.turn, saved_state.turn);
+    assert_eq!(client.map().expect("loaded map").map(), &expected_map);
+    assert!(client.last_frame().is_none());
+    assert!(client.frame_inputs().is_none());
+    assert!(client.scene().is_none());
+
+    client.on_state_changed().expect("refresh the loaded game");
+    assert_eq!(client.source().load_calls, 1);
+    assert_eq!(client.source().inner.map_calls, 2);
+    assert_eq!(client.source().inner.frame_calls, 3);
+    assert_eq!(client.map().expect("map after refresh").map(), &expected_map);
+    assert_eq!(
+        client.last_frame().expect("loaded frame").turn,
+        saved_state.turn
+    );
+    let inputs = client.frame_inputs().expect("loaded CPU inputs");
+    assert_eq!(inputs.turn, saved_state.turn);
+    assert_eq!(inputs.terrain.seed, 43);
+    assert!(client.scene().is_some());
+}
+
 /// Z2 (mutant E6): an error after a good frame keeps the cached frame, the
 /// renderer inputs and the scene of that frame (`on_state_changed` doc), for
 /// `ClientError::Source` and for `ClientError::Frame`; the client recovers
