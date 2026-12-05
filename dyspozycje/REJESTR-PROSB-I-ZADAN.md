@@ -12272,3 +12272,9 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Q64 (R-WEB-BATTLE-AFTER-STRIKE-MOVE-DECISION-Q64) = A z modyfikacją: po ciosie jednostka stoi i walczy dalej (reszta ruchu przepada), WYJĄTEK: może użyć reszty ruchu, by ustawić się pod lepszym kątem do kolejnego uderzenia w TEGO SAMEGO trafionego wroga — z frontu na bok lub tył, z boku tylko na tył, z tyłu nigdzie. Zakładane (do potwierdzenia): gdy trafiony wróg padł/uciekł, jednostka stoi.
 - Uzupełnienie właściciela: ta sama reguła dla gracza i AI (jednostki z rozkazem gracza zachowują wyjątek _fullMoveRuleActive). Runda 4/5 BATTLEREG (Operator SONNET po 2 nieudanych rundach Haiku) — workflow wf_e6f8fe44-807, baza main fdc46254189e03267fff5b63d80e9e23acdd2ae1.
 - NIE ZMIERZONO: skutek reguły na wynik bitew, osobno gracz vs AI.
+
+### 2026-12-05 (date -u 09:28) — FULLMOVE r1 (R-WEB-BATTLE-FULL-MOVE-UTILIZATION-APPROACH-MEASURE-Q1): FC FAIL (pomiar niepełny; zero zmian gry)
+- refs/keep/FULLMOVE-r1-fc = 11f18e2dc31d3ec8a3e4a42f1fc2d7f59c05df60 (op a55840bf9, raport FC e0e861bad). Bramki techniczne Evaluatora zielone; FAIL z powodu niespełnionego kryterium pomiaru.
+- Zmierzone (8 scenariuszy × 6 ziaren, AUTO, obie bazy): (a) przed kontaktem sufit tempa linii = zamierzony; (b) po zatrzasku Wojownik nie zużywa pełnego zapasu w 45–60% wierszy — główna zmierzona przyczyna: ciasny szyk (compact:false); (c) pościg: Wojownik atak pełny ruch 46,0% → 50,6% po poprawce pościgu (p=0,20, bez istotności); uciekinierzy 89–97% pełnego zapasu.
+- Hipoteza właściciela „zawsze pełny ruch” NIE potwierdzona i NIE obalona. NIE ZMIERZONO: (d) po ciosie (brak znacznika w planie), tryb ręczny M/pursuit-off, koszt terenu (tylko Równina), machiny, przyczyny Konnicy/Łucznika/targetId null.
+- DECYZJA ODŁOŻONA: r2 dopiero PO BATTLEREG r4 (zmienia zachowanie po ciosie = sytuacja (d)); zasada ciasnego szyku (tył szyku czeka na front vs wyprzedza) → kandydat pytania do właściciela po r2.
