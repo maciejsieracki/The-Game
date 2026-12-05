@@ -1,0 +1,16 @@
+size,mode,seed,tier,riverPaths,riverHexSum,desertHexes,riverMinLen
+standardowy,all,1,Mało,233,3005,234,15,ms=173275
+standardowy,all,1,Normalnie,248,3299,234,25,ms=70253
+standardowy,all,1,Dużo,240,3266,234,35,ms=61254
+standardowy,all,7,Mało,259,3327,251,15,ms=48673
+standardowy,all,7,Normalnie,246,3307,250,25,ms=60455
+standardowy,all,7,Dużo,253,3198,252,35,ms=74174
+standardowy,all,42,Mało,246,3063,215,15,ms=51730
+standardowy,all,42,Normalnie,229,3026,215,25,ms=61382
+standardowy,all,42,Dużo,223,3083,215,35,ms=57781
+standardowy,all,99,Mało,251,3215,223,15,ms=42000
+standardowy,all,99,Normalnie,251,3302,222,25,ms=52472
+standardowy,all,99,Dużo,242,3421,223,35,ms=56839
+standardowy,all,2026,Mało,253,3139,130,15,ms=32344
+standardowy,all,2026,Normalnie,247,3311,129,25,ms=38691
+standardowy,all,2026,Dużo,252,3227,128,35,ms=53496

@@ -1,0 +1,6 @@
+size,minLen,grid,seed,riverPaths,riverHexSum
+maly,25,5,1,114,1262
+maly,25,5,7,111,1294
+maly,25,5,42,112,1162
+maly,25,5,99,113,1258
+maly,25,5,2026,120,1303
