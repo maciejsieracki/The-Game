@@ -516,6 +516,26 @@ pub fn tick_camps(
     (updated, spawns)
 }
 
+/// Run the land-camp portion of a barbarian phase in order: choose new camps,
+/// append them to the existing camp list, then tick that updated list.
+///
+/// This composes the existing pure rules only. Callers remain responsible for
+/// supplying authoritative snapshots and applying the returned camp/unit data.
+pub fn spawn_and_tick_land_camps(
+    map: &BarbarianMap,
+    existing: &[BarbCamp],
+    cities: &[CitySnapshot],
+    params: &BarbParams,
+    seed: u32,
+    cleared_hexes: &BTreeSet<HexCoord>,
+    barb_units: &[BarbUnit],
+    all_units: &[BarbUnit],
+) -> (Vec<BarbCamp>, Vec<BarbSpawn>) {
+    let new_camps = spawn_camps_with_cleared(map, existing, cities, params, seed, cleared_hexes);
+    let camps = existing.iter().cloned().chain(new_camps).collect::<Vec<_>>();
+    tick_camps(&camps, barb_units, all_units, map, params)
+}
+
 /// Remove the camp entered by a non-barbarian unit, preserving spawned units.
 pub fn destroy_camp_at(
     camps: &[BarbCamp],
