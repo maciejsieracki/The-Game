@@ -12801,6 +12801,8 @@ export function enforceRiverTreeParentRatio(
           note(targetKey, 'trimNoSea', shortPath.length);
           return false;
         }
+        // Obrona: żadne pole nowej rzeki nie może należeć do już położonej (także pole docelowe i dołożone źródło).
+        if (shortPath.some((c) => occupied.has(hexKey(c.q, c.r)))) { note(targetKey, 'occupied', shortPath.length); return false; }
         if (!shortPath.some((c) => hexKey(c.q, c.r) === targetKey)) skipTargets.add(targetKey);
         resultPaths.push(shortPath);
         resultKinds.push('short');

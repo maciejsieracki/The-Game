@@ -110,7 +110,9 @@ const INFO_CASES = [42, 7, 777].map((seed) => ({ tier: 'high', map: WYSPY, seed 
 
 async function main() {
   // Cel jako funkcja wielkości lądu, mapy i gęstości (asercje czysto liczbowe, bez generowania map).
-  const g = (size, area, tier) => riverInteriorCoverGoal(size, area, tier);
+  const hasGoalFn = typeof riverInteriorCoverGoal === 'function';
+  check(hasGoalFn, 'E0 generator eksportuje riverInteriorCoverGoal (cel zależny od wielkości lądu, mapy i gęstości)');
+  const g = hasGoalFn ? (size, area, tier) => riverInteriorCoverGoal(size, area, tier) : () => ({ avg: NaN });
   const kontArea = 84 * 60;
   const ziemiaArea = 168 * 120;
   check(g(400, kontArea, 'low').avg > g(400, kontArea, 'medium').avg && g(400, kontArea, 'medium').avg > g(400, kontArea, 'high').avg,
