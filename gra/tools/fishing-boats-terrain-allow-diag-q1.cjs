@@ -44,10 +44,13 @@ const outFile = path.join(OUT, 'bundle.cjs');
 esbuild.buildSync({ entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', outfile: outFile, logLevel: 'silent' });
 const bundle = require(outFile);
 
-const dataSet = new Set(['wybrzeze', 'Wybrzeże', 'morze', 'plytkie_morze', 'Morze', 'PlytkieMorze']);
-console.log('DANE   lodzie_rybackie.teren = ' + JSON.stringify(dataTeren));
+// Tokeny z pola danych (np. "Wybrzeże, Morze (ryby)") — inData wyprowadzane z tych tokenów, nie na sztywno.
+const dataTokens = new Set(String(dataTeren).split(/[\s,()]+/).filter(Boolean));
+// Mapowanie wartość enum -> etykieta w danych (jedyne założenie nazewnicze; sama obecność czytana z danych).
+const ETYKIETA_DANE = { PlytkieMorze: 'Wybrzeże', Morze: 'Morze' };
+console.log('DANE   lodzie_rybackie.teren = ' + JSON.stringify(dataTeren) + ' tokeny = ' + JSON.stringify([...dataTokens]));
 console.log('SILNIK TERRAIN_ALLOW.lodzie_rybackie = ' + JSON.stringify(allowTokens));
-console.log('TEST   warunek /Wybrzeze/ na zbiorze TERRAIN_ALLOW wypada = ' + !testWantsWybrzeze + ' (ma tokenu Wybrzeze w zrodle: ' + /Wybrzeze/.test(ibSrc) + ')');
+console.log('TEST   warunek /Wybrzeze/ na zbiorze TERRAIN_ALLOW NADAL wymaga tokenu Wybrzeze = ' + testWantsWybrzeze + ' (token Wybrzeze w zrodle improvement-build.ts: ' + /Wybrzeze/.test(ibSrc) + ')');
 console.log('ENUM   TerenBazowy: ' + enumMembers.map(e => e.name + "='" + e.value + "'").join(', '));
 console.log('');
 console.log('teren          | enum            | TERRAIN_ALLOW lodzie | silnik isWaterTerrain (qualifies) | dane (Wybrzeze/Morze)');
@@ -55,7 +58,7 @@ const rows = [];
 for (const e of enumMembers) {
   const inAllow = allowTokens.includes('TerenBazowy.' + e.name);
   const eng = bundle.run(e.value);
-  const inData = e.value === 'plytkie_morze' || e.value === 'morze';
+  const inData = ETYKIETA_DANE[e.name] !== undefined && dataTokens.has(ETYKIETA_DANE[e.name]);
   rows.push({ value: e.value, inAllow, eng, inData });
   console.log(e.value.padEnd(14) + ' | ' + e.name.padEnd(15) + ' | ' + String(inAllow).padEnd(20) + ' | ' + String(eng).padEnd(32) + ' | ' + inData);
 }
@@ -64,3 +67,18 @@ const rozjazdAllowSilnik = rows.filter(r => r.inAllow !== r.eng).map(r => r.valu
 console.log('');
 console.log('ROZJAZD silnik vs dane: ' + JSON.stringify(rozjazdSilnikDane));
 console.log('ROZJAZD TERRAIN_ALLOW vs silnik: ' + JSON.stringify(rozjazdAllowSilnik));
+
+// 6) Mutacje kandydatów r2 (tylko odczyt tekstu źródła TERRAIN_ALLOW; nic nie zapisywane do gra/).
+// Zbiór wzorcowy = {PlytkieMorze, Morze}; zbiór mutowany = {PlytkieMorze} (brak Morza).
+const SET_OK = 'TerenBazowy.PlytkieMorze, TerenBazowy.Morze';
+const SET_BEZ_MORZA = 'TerenBazowy.PlytkieMorze';
+const SET_BEZ_PM = 'TerenBazowy.Morze';
+const kandydaci = [
+  { nazwa: 'r2-A /PlytkieMorze/ && /Morze/', test: s => /PlytkieMorze/.test(s) && /Morze/.test(s) },
+  { nazwa: 'r2-B /PlytkieMorze/ && /TerenBazowy\\.Morze\\b/', test: s => /PlytkieMorze/.test(s) && /TerenBazowy\.Morze\b/.test(s) },
+];
+for (const k of kandydaci) {
+  console.log('MUTACJA ' + k.nazwa + ': zbior {PlytkieMorze,Morze} -> ' + (k.test(SET_OK) ? 'PASS' : 'FAIL')
+    + ' | zbior {PlytkieMorze} (brak Morza) -> ' + (k.test(SET_BEZ_MORZA) ? 'PASS (przepuszcza bledna zmiane)' : 'FAIL (wykrywa)')
+    + ' | zbior {Morze} (brak PlytkieMorze) -> ' + (k.test(SET_BEZ_PM) ? 'PASS (przepuszcza bledna zmiane)' : 'FAIL (wykrywa)'));
+}
