@@ -12352,3 +12352,10 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Pomiar r4 (15 bitew AUTO, baza→po): kroki po ciosie atk 16,1%→6,3%, def 18,5%→4,2%; zawracanie A→B→A atk 7,5%→6,7%, def 9,5%→8,0%; bitwy 25,7→28,3 rundy; zwycięzcy atk 5/def 10 → atk 6/def 9 (n=15, bez wniosków o balansie).
 - BLOKADY: battle-pursuit-move-behavior-test T3/T4/T5 czerwone (test mierzy celowo porzuconą resztę ruchu jako „zmarnowaną”), battle-neverrout-hold 55/3 vs baza 57/1 (Chaska seed 1,2: killed 10 fled 0, przyczyna nieznana), A4 = 2 kroki def, pomiar niepełny (timeouty pod obciążeniem).
 - r5 (Sonnet, ostatnia runda): allowlista rozszerzona o te dwa testy (Q67=A: przepisać neverrout do zaakceptowanego zachowania, nie cofać poprawki pościgu), pomiar sekwencyjny.
+
+### 2026-12-05 (date -u 13:16) — WIZARDWIRING r4: FC FAIL (pokrycie 68%, brak przebiegu na żywo); K-R3-3 POTWIERDZONE; start r5/5 (ostatnia)
+- refs/keep/WIZARDWIRING-r4-fc = 17a115ee27faae9097ae352d0f760555fc381011 (raport FC d8bc23113). Zero zmian gra/src i gra/data; bramki zielone; harness r4 10 asercji, mutacje M1–M3 czerwone.
+- K-R3-3 POTWIERDZONE (BŁĄD GRY, UI): panel imperium (empireDetailPanel.ts ~2081, ~2090/2122, ~3450–3455) pokazuje wzrost ludności bez mnożnika tempa; nominalnie 5,5% → silnik 2,75% (Wolny) / 5,5% / 8,25% (Wysoki). Panel miasta poprawny. Temat naprawczy EMPIREGROWTH (#366, w kolejce, decyzja inżynierska: pokazywać wzrost Z TEMPEM).
+- K1: statycznie zawężone (hardcode tylko dla zapisu bez parametrów nowej gry i hooków debug); reprodukcja w r5. map_quality render-only (grep). K-R3-1 → #365.
+- Pokrycie 25/37 = 68%; NIE ZMIERZONO: przebieg na żywo, deals gate, epoch war, hitMode, civId/epochId/selAiCivIds, landFraction, hot-seat, prefs, K-R3-2.
+- r5 (Haiku, ostatnia): przebieg przez prawdziwy DOM kreatora (esbuild+Playwright, nie build/dev), K1 reprodukcja, pomiary reszty, raport końcowy z kandydatami i pytaniami (Q-R3-B, map_quality, ziarno).
