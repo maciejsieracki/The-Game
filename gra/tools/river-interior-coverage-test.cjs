@@ -11,8 +11,10 @@
  *  E.  suwak gęstości ma sens: liczba PÓL rzek rośnie low < medium < high (Kontynenty 42/7/777, Ziemia 42/7), liczba ścieżek
  *      tak samo na Ziemi (na Kontynentach INFO), a cel pokrycia (riverInteriorCoverGoal) jest luźniejszy dla niższej gęstości
  *      i dla większej mapy przy tej samej wielkości lądu;
- *  F.  liczba pól rzek na Ziemi ≤ 1,75× dawna (dawny układ miał 36–58 długich rzek głównych, nowy dokłada krótkie;
- *      porównanie po LICZBIE ŚCIEŻEK jest nieporównywalne: sama baza bez fazy pokrycia ma ich już 102–128 vs 66–68 dawniej);
+ *  F.  liczba ścieżek na Ziemi ≤ 1,25× dawna (kryterium dispatchu (e); r5: NIE SPEŁNIONE — baza bez fazy pokrycia ma
+ *      już 101–128 ścieżek vs 66–68 dawniej). Pole rzek ≤ 1,75× dawne tylko INFO (zmiana kryterium wymaga zgody orkiestratora);
+ *  Uwaga do B3b (r5): luz bezwzględny 0,5 pp ponad dispatch; Ziemia 42 low daje 2,37% >5 pól przy dawnym 2,08% i przechodzi
+ *      tylko dzięki luzowi (wyjątek farUnskipped w gen-helpers.ts: cele >5 pól poza zasięgiem nie blokują końca fazy);
  *  C.  determinizm: to samo ziarno dwa razy daje identyczny wynik (liczba ścieżek, pola rzek, metryki).
  *  INFO (nie blokuje): Wyspy 84×60 (high) — obsługuje Q61/RIVQ55C r2, nie ta faza (zakres fazy = lądy 57+).
  *
@@ -90,14 +92,9 @@ const OLD_LEVEL = {
 };
 const TOL = 1.1;
 const OVER5_SLACK = 0.005;
-const ZIEMIA_RIVER_HEX_RATIO = 1.75;
-// ZNANE OGRANICZENIA (nie blokują, zob. raport r4): masy lądu, do których krótkie rzeki (≤ 8 pól do morza) nie dochodzą —
-// krawędzie przy wybrzeżu nasycone (limit 3–4 krawędzi na heks), cele zamknięte przez inne rzeki. Dotyczy słabszego drzewa rzek
-// przy niższej gęstości (Q47/Q55), nie fazy pokrycia (zmierzone: ten sam wynik przy ciaśniejszym celu):
-//  - low Kontynenty 42: masa 837 pól nie schodzi poniżej ~1,0 → średnia mapy ~0,97 > dawna 0,775 ×1,1;
-//  - medium Kontynenty 7: masa 300 pól ~1,0 (cel 0,6) → średnia mapy ~0,76 > dawna 0,657 ×1,1 (0,723); dawna wartość
-//    0,657 jest niska na tle innych ziaren medium (0,788; 0,748).
-const KNOWN_GAPS = new Set(['low:kontynenty:42', 'medium:kontynenty:7']);
+const ZIEMIA_PATHS_RATIO = 1.25;
+// r5: wyjątek KNOWN_GAPS usunięty (zarzut Evaluatora 1). Dwie kombinacje NIE spełniają B3a i są czerwone, zob. raport
+// DECISION_REQUIRED: low Kontynenty 42 (śr. ~0,97 vs dawna 0,775 ×1,1) i medium Kontynenty 7 (śr. ~0,76 vs 0,657 ×1,1).
 
 const KONT = { typ: 'kontynenty', w: 84, h: 60 };
 const ZIEMIA = { typ: 'ziemia', w: 168, h: 120 };
@@ -136,16 +133,13 @@ async function main() {
     const old = OLD_LEVEL[`${c.tier}:${c.map.typ}:${c.seed}`];
     const tag = `${c.map.typ} ${c.map.w}x${c.map.h} ziarno ${c.seed} rzeki=${c.tier}`;
     check(row.limitViolations === 0, `A ${tag}: łamania limitu ujść = 0`, `łamań ${row.limitViolations}`);
-    if (KNOWN_GAPS.has(`${c.tier}:${c.map.typ}:${c.seed}`)) {
-      console.log(`INFO B3a ${tag}: średnia ${row.avgDist} vs dawna ${old.avg} ×1,1 = ${(old.avg * TOL).toFixed(3)} — ZNANE OGRANICZENIE (nie blokuje)`);
-    } else {
-      check(row.avgDist <= old.avg * TOL, `B3a ${tag}: średnia ≤ dawna ${old.avg} ×1,1`, `${row.avgDist}`);
-    }
+    check(row.avgDist <= old.avg * TOL, `B3a ${tag}: średnia ≤ dawna ${old.avg} ×1,1`, `${row.avgDist}`);
     check(row.pctOver5 <= old.over5 * TOL + OVER5_SLACK,
       `B3b ${tag}: lądu >5 pól ≤ dawny ${(old.over5 * 100).toFixed(2)}% ×1,1 + 0,5 pp`, `${(row.pctOver5 * 100).toFixed(2)}%`);
-    if (c.map.typ === 'ziemia' && old.rh) {
-      check(row.riverHexes <= old.rh * ZIEMIA_RIVER_HEX_RATIO, `F ${tag}: pól rzek ≤ ${ZIEMIA_RIVER_HEX_RATIO}× dawne ${old.rh}`,
-        `${row.riverHexes} (×${(row.riverHexes / old.rh).toFixed(2)}), ścieżek ${row.paths} (dawniej ${old.paths})`);
+    if (c.map.typ === 'ziemia' && old.paths != null) {
+      check(row.paths <= old.paths * ZIEMIA_PATHS_RATIO, `F ${tag}: ścieżek ≤ ${ZIEMIA_PATHS_RATIO}× dawne ${old.paths}`,
+        `${row.paths} (×${(row.paths / old.paths).toFixed(2)}), pól rzek ${row.riverHexes}`);
+      if (old.rh) console.log(`INFO F-hex ${tag}: pól rzek ${row.riverHexes} vs dawne ${old.rh} (×${(row.riverHexes / old.rh).toFixed(2)}) — 1,75× tylko informacyjne`);
     }
   }
 
@@ -160,11 +154,7 @@ async function main() {
         `E1 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: pól rzek low < medium < high`, `${h('low')} < ${h('medium')} < ${h('high')}`);
       const n = (t) => get(t).paths;
       const mono = n('low') < n('medium') && n('medium') < n('high');
-      if (map === ZIEMIA) {
-        check(mono, `E2 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: ścieżek low < medium < high`, `${n('low')} < ${n('medium')} < ${n('high')}`);
-      } else {
-        console.log(`INFO ${map.typ} ziarno ${seed}: ścieżek low/medium/high = ${n('low')}/${n('medium')}/${n('high')}${mono ? '' : ' (NIE monotonicznie — zob. komentarz E)'}`);
-      }
+      check(mono, `E2 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: ścieżek low < medium < high`, `${n('low')} < ${n('medium')} < ${n('high')}`);
     }
   }
 

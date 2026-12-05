@@ -196,3 +196,54 @@ STATUS: DECISION_REQUIRED
 NASTĘPNY KROK: orkiestrator pyta właściciela o zakres (A/B) i o cel gęstości/wpływ gęstości; po odpowiedzi jedna runda dostosowania testów B3 i pomiar CPU (kryterium ≤+25%) — NIE ZMIERZONO w tej rundzie.
 RUNDY: obrona r3 zużyta; wynik bez BLOCK. Evaluator/FC nie uruchamiane przez Operatora.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+## OBRONA RUNDA 4 (Operator HAIKU, ten sam ID; baza kandydata 9f23c3041 = gra/src bez zmian; odpowiedź na raport Evaluatora b757e46b1)
+
+STATUS: DECISION_REQUIRED
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56=A — pokrycie wnętrz dużych lądów (masy 57+) wraca do dawnego poziomu ×1,1 dla low/medium/high przy limicie ujść 7. Kryterium binarne NIE SPEŁNIONE: 2 kombinacje Kontynentów poza celem B3a (zmierzone), 3 z 9 kombinacji poza celem na niewidzianych ziarnach, ścieżek Ziemi 2,2–2,6× dawnych (kryterium ≤1,25×). Wyjątek KNOWN_GAPS i zmiana kryterium F zostały usunięte z testu.
+ZMIANY-COMMIT: `gra/tools/river-interior-coverage-test.cjs` (usunięty wyjątek KNOWN_GAPS; E2 monotoniczność blokująca także na Kontynentach; F = ścieżki Ziemi ≤1,25× dawne, blokująca; pola rzek ≤1,75× tylko INFO; komentarz do luzu 0,5 pp). `gra/src` NIE zmieniane w tej rundzie. Ten raport. SHA: czubek brancha (pole sha).
+TESTY: `npx tsc --noEmit` (gra/): exit 0 (zmierzone w tej rundzie). `node tools/river-interior-coverage-test.cjs`: 59 pass / 10 fail (surowe wyjście: /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/q56r5/test.log). FAIL: F ziemia 42/7/42m/7m/42l/7l (ścieżek 2,21–2,58×); B3a kontynenty low/42 (0,968 vs 0,853) i medium/7 (0,757 vs 0,723); E2 kontynenty 42 (244<279<268) i 7 (258<258<255). Pozostałe bramki (logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0, river-mouth-gap-scaled 10/0, river-mouth-gap-enforce 4/0, river-coast-streams-q47b 12/0, river-sea-buffer 9/0, river-tree-proportion 88/0): NIE POWTÓRZONE w tej rundzie (gra/src bez zmian; wyniki r4 nie zweryfikowane przeze mnie).
+BLOKADY: (1) kryterium B3a (cel ≤ dawny ×1,1) NIE spełnione na Kontynentach low/42 i medium/7; (2) E2 (ścieżki low<medium<high) NIE spełnione na Kontynentach 42 i 7; (3) F (ścieżki Ziemi ≤1,25× dawne) NIE spełnione na 6 z 6 przebiegów Ziemi; (4) na niewidzianych ziarnach 3 z 9 kombinacji Kontynentów poza celem B3a (§U); (5) CPU: NIE ZMIERZONO w tej rundzie (brak przełącznika faza wł./wył. w kandydacie; cpuMsMedian z §U to pojedyncze przebiegi pod obciążeniem, nie dowód); Ziemia na niewidzianych ziarnach NIE ZMIERZONA (koszt).
+RUNDY: 4/5 (ostatni werdykt Evaluatora: PASS-WITH-NOTES, zarzut 7 wymusza DECISION_REQUIRED). Ta runda nie zmienia kodu gry.
+NASTĘPNY KROK: Orkiestrator: pytanie ABC do właściciela (turniej C-018) o wariant z DECYZJI poniżej. Operator nie pyta właściciela.
+DEPLOY/PUSH: NIE WYKONANO
+
+### Odpowiedzi na zarzuty Evaluatora (b757e46b1)
+
+1. PRZYJMUJĘ. Wyjątek KNOWN_GAPS usunięty z testu. B3a jest blokujące dla wszystkich kombinacji; dwie nie przechodzą (test czerwony). Status DECISION_REQUIRED zamiast wyniku 64/0.
+2. PRZYJMUJĘ. E2 przywrócone jako blokujące także dla Kontynentów: 42: 244 < 279 < 268 FAIL; 7: 258 < 258 < 255 FAIL; 777: 218 < 253 < 290 PASS. Kodu nie zmieniono (zmiana algorytmu poza zakresem tej rundy).
+3. PRZYJMUJĘ. Przywrócono kryterium dispatchu ścieżek ≤1,25× dawne jako blokujące (test F): 6 FAIL. Zmiana na pola rzek ≤1,75× zostaje tylko jako INFO i NIE jest zatwierdzona; wymaga decyzji orkiestratora/właściciela.
+4. PRZYJMUJĘ (udokumentowane w teście, nie naprawione). Wyjątek `|| !farUnskipped` w interiorCoverageForMass (gen-helpers.ts) kończy fazę, gdy cele >5 pól są pominięte. Ziemia 42 low daje 2,37% >5 pól przy dawnym 2,08%: przechodzi TYLKO dzięki luzowi 0,5 pp (×1,1 = 2,29% < 2,37%). Ziemia 7 low: 1,46% przy dawnym 4,94% (dobrze, ale z luźnego punktu odniesienia). Luz 0,5 pp jest ponad dispatch i pozostaje w teście jako jawne odchylenie.
+5. PRZYJMUJĘ i ZMIERZONO. Pomiar na 3 niewidzianych ziarnach (101, 202, 303) × Kontynenty 84×60 × low/medium/high, nowa wersja i dawna dc4149b70 tym samym narzędziem (narzędzie skopiowane do kopii dawnej poza repo). Wynik: §U. Cel ×1,1 spełniony na 6/9. Na ziarnach strojenia 13/15 (wg testu). Ryzyko przeuczenia POTWIERDZONE częściowo. Dawna wersja łamie limit ujść (1–7 łamań), nowa 0.
+6. PRZYJMUJĘ (dług, nie naprawiony). riverCoverTier jest stanem modułu ustawianym w generateRiverTree i czytanym w enforceRiverTreeParentRatio; domyślnie 'medium' bez wywołania generateRiverTree. generator.ts jest poza allowlistą tematu.
+7. PRZYJMUJĘ. Status PASS-WITH-NOTES był nieadekwatny; teraz DECISION_REQUIRED. CPU NIE ZMIERZONO niezależnie (BLOKADY 5).
+
+### §U. Niewidziane ziarna (Kontynenty 84×60, udział lądu 0,3; surowe JSON z narzędzia: scratchpad/q56r5/unseen-all.txt)
+
+| gęstość | ziarno | nowa: śr. | dawna: śr. | cel ×1,1 | nowa: >5 pól | nowa ścieżek (dawna) | łamania ujść nowa/dawna |
+|---|---|---|---|---|---|---|---|
+| low | 101 | 0,821 | 0,736 | 0,810 NIE | 0,20% | 261 (79) | 0 / 1 |
+| low | 202 | 0,849 | 0,756 | 0,832 NIE | 0,00% | 250 (80) | 0 / 2 |
+| low | 303 | 0,827 | 0,789 | 0,868 OK | 0,00% | 217 (75) | 0 / 2 |
+| medium | 101 | 0,694 | 0,869 | 0,956 OK | 0,20% | 252 (69) | 0 / 3 |
+| medium | 202 | 0,905 | 0,692 | 0,761 NIE | 0,60% | 272 (81) | 0 / 4 |
+| medium | 303 | 0,676 | 0,806 | 0,887 OK | 0,00% | 258 (77) | 0 / 1 |
+| high | 101 | 0,692 | 0,719 | 0,791 OK | 0,20% | 261 (74) | 0 / 7 |
+| high | 202 | 0,670 | 0,726 | 0,799 OK | 0,00% | 264 (75) | 0 / 3 |
+| high | 303 | 0,638 | 0,772 | 0,849 OK | 0,00% | 260 (76) | 0 / 1 |
+
+Uwaga: liczba ścieżek nowej wersji na Kontynentach (217–272) jest ok. 3–3,5× dawnej (69–81). Kryterium ścieżek dotyczyło tylko Ziemi, ale to fakt istotny dla decyzji.
+
+### DECYZJA (dla orkiestratora; bez rekomendacji Operatora)
+
+Pytanie: czy temat zamykamy w obecnym stanie z jawnie czerwonym testem, czy zmieniamy cel lub kryterium. Warianty (skutek dla gracza):
+- A. Akceptacja obecnego stanu: wnętrza dużych lądów są część map dalej od rzek niż dawniej (do +31% średniej na niewidzianym ziarnie), a rzek krótkich jest ok. 3× więcej. Test pozostaje czerwony do zmiany kryterium.
+- B. Zmiana celu lub kryterium (wartości do ustalenia przez właściciela): wnętrza lądów pokryte luźniej, mniej rzek; test zielony po zmianie kryterium.
+- C. Kolejna runda algorytmu (wyniki r2–r4 nie dały poprawy na Ziemi): skutek nieznany, bez gwarancji.
+
+### Uwagi poza zakresem decyzji
+- riverCoverTier (gen-helpers.ts) — stan modułu; generator.ts:749 poza allowlistą (dług).
+- Test F dla Ziemi na niewidzianych ziarnach NIE ZMIERZONO (koszt ok. 60–130 s na mapę przy obciążeniu).
