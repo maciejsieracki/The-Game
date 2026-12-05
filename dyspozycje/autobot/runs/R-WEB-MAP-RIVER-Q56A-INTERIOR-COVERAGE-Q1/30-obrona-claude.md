@@ -247,3 +247,35 @@ Pytanie: czy temat zamykamy w obecnym stanie z jawnie czerwonym testem, czy zmie
 ### Uwagi poza zakresem decyzji
 - riverCoverTier (gen-helpers.ts) — stan modułu; generator.ts:749 poza allowlistą (dług).
 - Test F dla Ziemi na niewidzianych ziarnach NIE ZMIERZONO (koszt ok. 60–130 s na mapę przy obciążeniu).
+
+
+---
+
+# R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1 — 30-obrona (RUNDA 5/5, Operator HAIKU)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: odpowiedzieć na 6 zarzutów Evaluatora (4002c1528) i dopasować test pokrycia wnętrz do zmierzonego stanu generatora (Q63=A) bez zmiany algorytmu.
+BAZA/KANDYDAT: f46eab0ee (r5 operator). Zmiany w tej rundzie: tylko `gra/tools/river-interior-coverage-test.cjs` + raporty.
+
+ZMIANY/COMMIT: zob. sekcja „Odpowiedzi na zarzuty” w `10-operator-claude.md` (RUNDA 5/5 — OBRONA). Commit: wpisany w odpowiedzi Operatora (SHA poniżej).
+
+## Odpowiedzi
+1. PRZYJMUJĘ — stosunek ścieżek Kontynentów 2,8–4,2× i Ziemi 2,2–2,6× dodany do §3 raportu (INFO w logu testu). Dowód: tabela §2 r5 i `r5-logs/test-r5-zarzuty.log`.
+2. PRZYJMUJĘ — ziarna 101/202/303 zmierzone na Kontynentach 84×60 (9 przebiegów); dodane do testu jako blok EXTRA (asercje A i R, bez B3a — dawnego poziomu nie zmierzono). Dane: `r5-logs/extra-seeds-kont.txt`. Liczba „3 z 9 powyżej progu, do +31%” z dispatchu NIE potwierdzona (brak pomiaru dawnego poziomu dla tych ziaren).
+3. PRZYJMUJĘ (poprawka) — próg R = min(+5% wartości; +0,05 bezwzględnie): węższy z dwóch odczytań „5 pp”. Założenie do potwierdzenia przez orkiestratora.
+4. PRZYJMUJĘ jako kruchość — asercja F (Ziemia 42 high 1,34× wobec 1,35×) zostaje z progiem bez zmian; udokumentowane w nagłówku testu.
+5. PRZYJMUJĘ — mutacja odtworzona w repo-procedurze: AVG_HI 1,35→1,6 daje 90 pass / 8 fail (log `r5-logs/mutacja-AVG_HI-1.6.log`); wynik Evaluatora (51/29) dotyczy innej formy mutacji i nie jest tu potwierdzony. Kod `gra/src` po mutacji przywrócony (`git checkout`), bundle usunięty.
+6. PRZYJMUJĘ jako znane ograniczenie (Kontynenty 42 low, 7 medium) — bez zmiany kodu, zgodnie z Q63=A.
+
+TESTY:
+- `node tools/river-interior-coverage-test.cjs`: WYNIK: 98 pass / 0 fail (80 z poprzedniej wersji + 18 EXTRA).
+- Mutacja AVG_HI 1,6: 90 pass / 8 fail (czerwone 8: R Ziemia ×7, B3a Ziemia 42 medium).
+- Bramki tsc/logic/tech-tree/research/unit-replace/combat/unit-power/river-*-test: NIE PONAWIANE w tej rundzie (zmiana ogranicza się do jednego pliku testowego; `gra/src` bez zmian). Ostatnie wyniki bramek: `10-operator-claude.md` §5 (RUNDA 5).
+
+BLOKADY: brak.
+RUNDY: 5/5 (obrona w ramach ostatniej rundy dispatchu).
+NASTĘPNY KROK: Evaluator (SONNET) weryfikuje pkt 1–6; po PASS → Final Control; integracja w INTEG-RIVERS (#322) po RIVQ55C r2 (#321).
+UWAGI-DLA-ORKIESTRATORA: (a) progi testu są kompromisem Q63=A — po integracji z SEED1ND/RIVSLOW trzeba przemierzyć COMPROMISE_AVG i EXTRA_COMP; (b) „5 pp” z dispatchu = założenie (min(5%; 0,05)); (c) dawny poziom dla ziaren 101/202/303 nie zmierzony.
+DEPLOY/PUSH: NIE WYKONANO

@@ -1,0 +1,157 @@
+PASS E0 generator eksportuje riverInteriorCoverGoal (cel zależny od wielkości lądu, mapy i gęstości)
+PASS E0a cel: low luźniejszy niż medium, medium luźniejszy niż high (0.68 > 0.55 > 0.50)
+PASS E0b cel: ląd 900 pól na Ziemi luźniejszy niż na Kontynentach (dawny poziom 1,44 vs 0,85) (1.60 > 0.50)
+PASS E0c cel: nie maleje z wielkością lądu (0.50 → 1.60)
+MIERZONE kontynenty 84x60 ziarno 101 rzeki=high (EXTRA): śr. 0.692 (kompromis 0.692), >5 pól 0.20%, ścieżki 261, pól rzek 837, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 101 rzeki=high (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 101 rzeki=high (EXTRA): zakres kompromisu — śr. ≤ 0.692 + min(5%; 0,05) (0.692)
+INFO X kontynenty 84x60 ziarno 101 rzeki=high (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 202 rzeki=high (EXTRA): śr. 0.67 (kompromis 0.67), >5 pól 0.00%, ścieżki 264, pól rzek 823, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 202 rzeki=high (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 202 rzeki=high (EXTRA): zakres kompromisu — śr. ≤ 0.67 + min(5%; 0,05) (0.67)
+INFO X kontynenty 84x60 ziarno 202 rzeki=high (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 303 rzeki=high (EXTRA): śr. 0.638 (kompromis 0.638), >5 pól 0.00%, ścieżki 260, pól rzek 839, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 303 rzeki=high (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 303 rzeki=high (EXTRA): zakres kompromisu — śr. ≤ 0.638 + min(5%; 0,05) (0.638)
+INFO X kontynenty 84x60 ziarno 303 rzeki=high (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 101 rzeki=medium (EXTRA): śr. 0.694 (kompromis 0.694), >5 pól 0.20%, ścieżki 252, pól rzek 774, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 101 rzeki=medium (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 101 rzeki=medium (EXTRA): zakres kompromisu — śr. ≤ 0.694 + min(5%; 0,05) (0.694)
+INFO X kontynenty 84x60 ziarno 101 rzeki=medium (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 202 rzeki=medium (EXTRA): śr. 0.905 (kompromis 0.905), >5 pól 0.60%, ścieżki 272, pól rzek 751, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 202 rzeki=medium (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 202 rzeki=medium (EXTRA): zakres kompromisu — śr. ≤ 0.905 + min(5%; 0,05) (0.905)
+INFO X kontynenty 84x60 ziarno 202 rzeki=medium (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 303 rzeki=medium (EXTRA): śr. 0.676 (kompromis 0.676), >5 pól 0.00%, ścieżki 258, pól rzek 788, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 303 rzeki=medium (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 303 rzeki=medium (EXTRA): zakres kompromisu — śr. ≤ 0.676 + min(5%; 0,05) (0.676)
+INFO X kontynenty 84x60 ziarno 303 rzeki=medium (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 101 rzeki=low (EXTRA): śr. 0.821 (kompromis 0.821), >5 pól 0.20%, ścieżki 261, pól rzek 754, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 101 rzeki=low (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 101 rzeki=low (EXTRA): zakres kompromisu — śr. ≤ 0.821 + min(5%; 0,05) (0.821)
+INFO X kontynenty 84x60 ziarno 101 rzeki=low (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 202 rzeki=low (EXTRA): śr. 0.849 (kompromis 0.849), >5 pól 0.00%, ścieżki 250, pól rzek 784, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 202 rzeki=low (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 202 rzeki=low (EXTRA): zakres kompromisu — śr. ≤ 0.849 + min(5%; 0,05) (0.849)
+INFO X kontynenty 84x60 ziarno 202 rzeki=low (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 303 rzeki=low (EXTRA): śr. 0.827 (kompromis 0.827), >5 pól 0.00%, ścieżki 217, pól rzek 740, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 303 rzeki=low (EXTRA): łamania limitu ujść = 0 (łamań 0)
+PASS X-R kontynenty 84x60 ziarno 303 rzeki=low (EXTRA): zakres kompromisu — śr. ≤ 0.827 + min(5%; 0,05) (0.827)
+INFO X kontynenty 84x60 ziarno 303 rzeki=low (EXTRA): dawny poziom NIE ZMIERZONO (brak B3a)
+MIERZONE kontynenty 84x60 ziarno 42 rzeki=high: śr. 0.591 (dawna 0.755, kompromis 0.591), >5 pól 0.33%, ścieżki 268, pól rzek 881, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 42 rzeki=high: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 42 rzeki=high: średnia ≤ dawna 0.755 ×1,1 (0.591)
+PASS B3b kontynenty 84x60 ziarno 42 rzeki=high: lądu >5 pól ≤ dawny 0.00% ×1,1 + 0,5 pp (0.33%)
+PASS R kontynenty 84x60 ziarno 42 rzeki=high: zakres kompromisu — śr. ≤ zmierzona 0.591 + min(5%; 0,05) (dryf) (0.591)
+INFO ścieżki kontynenty 84x60 ziarno 42 rzeki=high: 268 vs dawne 73 (×3.67) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE kontynenty 84x60 ziarno 7 rzeki=high: śr. 0.633 (dawna 0.826, kompromis 0.633), >5 pól 0.00%, ścieżki 255, pól rzek 875, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 7 rzeki=high: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 7 rzeki=high: średnia ≤ dawna 0.826 ×1,1 (0.633)
+PASS B3b kontynenty 84x60 ziarno 7 rzeki=high: lądu >5 pól ≤ dawny 0.00% ×1,1 + 0,5 pp (0.00%)
+PASS R kontynenty 84x60 ziarno 7 rzeki=high: zakres kompromisu — śr. ≤ zmierzona 0.633 + min(5%; 0,05) (dryf) (0.633)
+INFO ścieżki kontynenty 84x60 ziarno 7 rzeki=high: 255 vs dawne 72 (×3.54) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE kontynenty 84x60 ziarno 777 rzeki=high: śr. 0.686 (dawna 0.792, kompromis 0.686), >5 pól 0.00%, ścieżki 290, pól rzek 859, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 777 rzeki=high: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 777 rzeki=high: średnia ≤ dawna 0.792 ×1,1 (0.686)
+PASS B3b kontynenty 84x60 ziarno 777 rzeki=high: lądu >5 pól ≤ dawny 0.27% ×1,1 + 0,5 pp (0.00%)
+PASS R kontynenty 84x60 ziarno 777 rzeki=high: zakres kompromisu — śr. ≤ zmierzona 0.686 + min(5%; 0,05) (dryf) (0.686)
+INFO ścieżki kontynenty 84x60 ziarno 777 rzeki=high: 290 vs dawne 69 (×4.20) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE ziemia 168x120 ziarno 42 rzeki=high: śr. 1.52 (dawna 1.5, kompromis 1.285), >5 pól 1.01%, ścieżki 158, pól rzek 829, łamań ujść 0
+PASS A ziemia 168x120 ziarno 42 rzeki=high: łamania limitu ujść = 0 (łamań 0)
+PASS B3a ziemia 168x120 ziarno 42 rzeki=high: średnia ≤ dawna 1.5 ×1,1 (1.52)
+PASS B3b ziemia 168x120 ziarno 42 rzeki=high: lądu >5 pól ≤ dawny 1.62% ×1,1 + 0,5 pp (1.01%)
+FAIL R ziemia 168x120 ziarno 42 rzeki=high: zakres kompromisu — śr. ≤ zmierzona 1.285 + min(5%; 0,05) (dryf) (1.52)
+PASS F ziemia 168x120 ziarno 42 rzeki=high: pól rzek ≤ 1.35× dawne 665 (829 (×1.25))
+INFO ścieżki ziemia 168x120 ziarno 42 rzeki=high: 158 vs dawne 68 (×2.32) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)
+MIERZONE ziemia 168x120 ziarno 7 rzeki=high: śr. 1.527 (dawna 1.525, kompromis 1.291), >5 pól 1.20%, ścieżki 145, pól rzek 795, łamań ujść 0
+PASS A ziemia 168x120 ziarno 7 rzeki=high: łamania limitu ujść = 0 (łamań 0)
+PASS B3a ziemia 168x120 ziarno 7 rzeki=high: średnia ≤ dawna 1.525 ×1,1 (1.527)
+PASS B3b ziemia 168x120 ziarno 7 rzeki=high: lądu >5 pól ≤ dawny 2.44% ×1,1 + 0,5 pp (1.20%)
+FAIL R ziemia 168x120 ziarno 7 rzeki=high: zakres kompromisu — śr. ≤ zmierzona 1.291 + min(5%; 0,05) (dryf) (1.527)
+PASS F ziemia 168x120 ziarno 7 rzeki=high: pól rzek ≤ 1.35× dawne 684 (795 (×1.16))
+INFO ścieżki ziemia 168x120 ziarno 7 rzeki=high: 145 vs dawne 66 (×2.20) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)
+MIERZONE kontynenty 84x60 ziarno 42 rzeki=medium: śr. 0.704 (dawna 0.788, kompromis 0.704), >5 pól 0.40%, ścieżki 279, pól rzek 823, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 42 rzeki=medium: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 42 rzeki=medium: średnia ≤ dawna 0.788 ×1,1 (0.704)
+PASS B3b kontynenty 84x60 ziarno 42 rzeki=medium: lądu >5 pól ≤ dawny 0.00% ×1,1 + 0,5 pp (0.40%)
+PASS R kontynenty 84x60 ziarno 42 rzeki=medium: zakres kompromisu — śr. ≤ zmierzona 0.704 + min(5%; 0,05) (dryf) (0.704)
+INFO ścieżki kontynenty 84x60 ziarno 42 rzeki=medium: 279 vs dawne 73 (×3.82) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE kontynenty 84x60 ziarno 7 rzeki=medium: śr. 0.757 (dawna 0.657, kompromis 0.757), >5 pól 0.00%, ścieżki 258, pól rzek 800, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 7 rzeki=medium: łamania limitu ujść = 0 (łamań 0)
+INFO ZNANE OGRANICZENIE Q63=A kontynenty 84x60 ziarno 7 rzeki=medium: śr. 0.757 > dawna 0.657 ×1,1 = 0.723 (poza dawnym poziomem; chroniona przez R)
+PASS B3b kontynenty 84x60 ziarno 7 rzeki=medium: lądu >5 pól ≤ dawny 0.00% ×1,1 + 0,5 pp (0.00%)
+PASS R kontynenty 84x60 ziarno 7 rzeki=medium: zakres kompromisu — śr. ≤ zmierzona 0.757 + min(5%; 0,05) (dryf) (0.757)
+INFO ścieżki kontynenty 84x60 ziarno 7 rzeki=medium: 258 vs dawne 87 (×2.97) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE kontynenty 84x60 ziarno 777 rzeki=medium: śr. 0.739 (dawna 0.748, kompromis 0.739), >5 pól 0.20%, ścieżki 253, pól rzek 812, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 777 rzeki=medium: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 777 rzeki=medium: średnia ≤ dawna 0.748 ×1,1 (0.739)
+PASS B3b kontynenty 84x60 ziarno 777 rzeki=medium: lądu >5 pól ≤ dawny 0.53% ×1,1 + 0,5 pp (0.20%)
+PASS R kontynenty 84x60 ziarno 777 rzeki=medium: zakres kompromisu — śr. ≤ zmierzona 0.739 + min(5%; 0,05) (dryf) (0.739)
+INFO ścieżki kontynenty 84x60 ziarno 777 rzeki=medium: 253 vs dawne 74 (×3.42) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE ziemia 168x120 ziarno 42 rzeki=medium: śr. 1.662 (dawna 1.401, kompromis 1.4), >5 pól 1.69%, ścieżki 135, pól rzek 758, łamań ujść 0
+PASS A ziemia 168x120 ziarno 42 rzeki=medium: łamania limitu ujść = 0 (łamań 0)
+FAIL B3a ziemia 168x120 ziarno 42 rzeki=medium: średnia ≤ dawna 1.401 ×1,1 (1.662)
+PASS B3b ziemia 168x120 ziarno 42 rzeki=medium: lądu >5 pól ≤ dawny 1.79% ×1,1 + 0,5 pp (1.69%)
+FAIL R ziemia 168x120 ziarno 42 rzeki=medium: zakres kompromisu — śr. ≤ zmierzona 1.4 + min(5%; 0,05) (dryf) (1.662)
+PASS F ziemia 168x120 ziarno 42 rzeki=medium: pól rzek ≤ 1.35× dawne 702 (758 (×1.08))
+INFO ścieżki ziemia 168x120 ziarno 42 rzeki=medium: 135 vs dawne 70 (×1.93) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)
+MIERZONE ziemia 168x120 ziarno 7 rzeki=medium: śr. 1.639 (dawna 1.595, kompromis 1.399), >5 pól 1.43%, ścieżki 140, pól rzek 754, łamań ujść 0
+PASS A ziemia 168x120 ziarno 7 rzeki=medium: łamania limitu ujść = 0 (łamań 0)
+PASS B3a ziemia 168x120 ziarno 7 rzeki=medium: średnia ≤ dawna 1.595 ×1,1 (1.639)
+PASS B3b ziemia 168x120 ziarno 7 rzeki=medium: lądu >5 pól ≤ dawny 3.70% ×1,1 + 0,5 pp (1.43%)
+FAIL R ziemia 168x120 ziarno 7 rzeki=medium: zakres kompromisu — śr. ≤ zmierzona 1.399 + min(5%; 0,05) (dryf) (1.639)
+PASS F ziemia 168x120 ziarno 7 rzeki=medium: pól rzek ≤ 1.35× dawne 686 (754 (×1.10))
+INFO ścieżki ziemia 168x120 ziarno 7 rzeki=medium: 140 vs dawne 66 (×2.12) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)
+MIERZONE kontynenty 84x60 ziarno 42 rzeki=low: śr. 0.968 (dawna 0.775, kompromis 0.968), >5 pól 0.46%, ścieżki 244, pól rzek 729, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 42 rzeki=low: łamania limitu ujść = 0 (łamań 0)
+INFO ZNANE OGRANICZENIE Q63=A kontynenty 84x60 ziarno 42 rzeki=low: śr. 0.968 > dawna 0.775 ×1,1 = 0.853 (poza dawnym poziomem; chroniona przez R)
+PASS B3b kontynenty 84x60 ziarno 42 rzeki=low: lądu >5 pól ≤ dawny 0.00% ×1,1 + 0,5 pp (0.46%)
+PASS R kontynenty 84x60 ziarno 42 rzeki=low: zakres kompromisu — śr. ≤ zmierzona 0.968 + min(5%; 0,05) (dryf) (0.968)
+INFO ścieżki kontynenty 84x60 ziarno 42 rzeki=low: 244 vs dawne 74 (×3.30) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE kontynenty 84x60 ziarno 7 rzeki=low: śr. 0.854 (dawna 0.822, kompromis 0.854), >5 pól 0.00%, ścieżki 258, pól rzek 727, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 7 rzeki=low: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 7 rzeki=low: średnia ≤ dawna 0.822 ×1,1 (0.854)
+PASS B3b kontynenty 84x60 ziarno 7 rzeki=low: lądu >5 pól ≤ dawny 0.00% ×1,1 + 0,5 pp (0.00%)
+PASS R kontynenty 84x60 ziarno 7 rzeki=low: zakres kompromisu — śr. ≤ zmierzona 0.854 + min(5%; 0,05) (dryf) (0.854)
+INFO ścieżki kontynenty 84x60 ziarno 7 rzeki=low: 258 vs dawne 71 (×3.63) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE kontynenty 84x60 ziarno 777 rzeki=low: śr. 0.739 (dawna 0.711, kompromis 0.739), >5 pól 0.20%, ścieżki 218, pól rzek 730, łamań ujść 0
+PASS A kontynenty 84x60 ziarno 777 rzeki=low: łamania limitu ujść = 0 (łamań 0)
+PASS B3a kontynenty 84x60 ziarno 777 rzeki=low: średnia ≤ dawna 0.711 ×1,1 (0.739)
+PASS B3b kontynenty 84x60 ziarno 777 rzeki=low: lądu >5 pól ≤ dawny 0.07% ×1,1 + 0,5 pp (0.20%)
+PASS R kontynenty 84x60 ziarno 777 rzeki=low: zakres kompromisu — śr. ≤ zmierzona 0.739 + min(5%; 0,05) (dryf) (0.739)
+INFO ścieżki kontynenty 84x60 ziarno 777 rzeki=low: 218 vs dawne 78 (×2.79) — brak kryterium ×1,25 na Kontynentach (zarzut 1)
+MIERZONE ziemia 168x120 ziarno 42 rzeki=low: śr. 1.817 (dawna 1.661, kompromis 1.698), >5 pól 2.66%, ścieżki 130, pól rzek 726, łamań ujść 0
+PASS A ziemia 168x120 ziarno 42 rzeki=low: łamania limitu ujść = 0 (łamań 0)
+PASS B3a ziemia 168x120 ziarno 42 rzeki=low: średnia ≤ dawna 1.661 ×1,1 (1.817)
+PASS B3b ziemia 168x120 ziarno 42 rzeki=low: lądu >5 pól ≤ dawny 2.08% ×1,1 + 0,5 pp (2.66%)
+FAIL R ziemia 168x120 ziarno 42 rzeki=low: zakres kompromisu — śr. ≤ zmierzona 1.698 + min(5%; 0,05) (dryf) (1.817)
+PASS F ziemia 168x120 ziarno 42 rzeki=low: pól rzek ≤ 1.35× dawne 573 (726 (×1.27))
+INFO ścieżki ziemia 168x120 ziarno 42 rzeki=low: 130 vs dawne 58 (×2.24) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)
+MIERZONE ziemia 168x120 ziarno 7 rzeki=low: śr. 1.845 (dawna 1.886, kompromis 1.714), >5 pól 1.56%, ścieżki 122, pól rzek 703, łamań ujść 0
+PASS A ziemia 168x120 ziarno 7 rzeki=low: łamania limitu ujść = 0 (łamań 0)
+PASS B3a ziemia 168x120 ziarno 7 rzeki=low: średnia ≤ dawna 1.886 ×1,1 (1.845)
+PASS B3b ziemia 168x120 ziarno 7 rzeki=low: lądu >5 pól ≤ dawny 4.94% ×1,1 + 0,5 pp (1.56%)
+FAIL R ziemia 168x120 ziarno 7 rzeki=low: zakres kompromisu — śr. ≤ zmierzona 1.714 + min(5%; 0,05) (dryf) (1.845)
+PASS F ziemia 168x120 ziarno 7 rzeki=low: pól rzek ≤ 1.35× dawne 564 (703 (×1.25))
+INFO ścieżki ziemia 168x120 ziarno 7 rzeki=low: 122 vs dawne 51 (×2.39) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)
+MIERZONE ziemia 168x120 ziarno 777 rzeki=high: śr. 1.506 (dawna 1.592, kompromis 1.294), >5 pól 1.20%, ścieżki 160, pól rzek 872, łamań ujść 0
+PASS A ziemia 168x120 ziarno 777 rzeki=high: łamania limitu ujść = 0 (łamań 0)
+PASS B3a ziemia 168x120 ziarno 777 rzeki=high: średnia ≤ dawna 1.592 ×1,1 (1.506)
+PASS B3b ziemia 168x120 ziarno 777 rzeki=high: lądu >5 pól ≤ dawny 2.89% ×1,1 + 0,5 pp (1.20%)
+FAIL R ziemia 168x120 ziarno 777 rzeki=high: zakres kompromisu — śr. ≤ zmierzona 1.294 + min(5%; 0,05) (dryf) (1.506)
+PASS E1 kontynenty 84x60 ziarno 42: pól rzek low < medium < high (729 < 823 < 881)
+INFO E2 kontynenty 84x60 ziarno 42: ścieżek low < medium < high NIE spełnione (244 / 279 / 268) — nie blokuje, zob. nagłówek
+PASS E1 kontynenty 84x60 ziarno 7: pól rzek low < medium < high (727 < 800 < 875)
+INFO E2 kontynenty 84x60 ziarno 7: ścieżek low < medium < high NIE spełnione (258 / 258 / 255) — nie blokuje, zob. nagłówek
+PASS E1 kontynenty 84x60 ziarno 777: pól rzek low < medium < high (730 < 812 < 859)
+INFO E2 kontynenty 84x60 ziarno 777: ścieżek low < medium < high SPEŁNIONE (218 / 253 / 290) — nie blokuje, zob. nagłówek
+PASS E1 ziemia 168x120 ziarno 42: pól rzek low < medium < high (726 < 758 < 829)
+PASS E2 ziemia 168x120 ziarno 42: ścieżek low < medium < high (130 < 135 < 158)
+PASS E1 ziemia 168x120 ziarno 7: pól rzek low < medium < high (703 < 754 < 795)
+PASS E2 ziemia 168x120 ziarno 7: ścieżek low < medium < high (122 < 140 < 145)
+INFO wyspy ziarno 42: śr. 1.101 (dawna 0.91), >5 pól 0.79% (dawny 1.19%), łamań ujść 0 — obsługuje Q61/RIVQ55C r2 (zakres fazy: lądy 57+)
+INFO wyspy ziarno 7: śr. 1.261 (dawna 0.949), >5 pól 0.66% (dawny 1.00%), łamań ujść 0 — obsługuje Q61/RIVQ55C r2 (zakres fazy: lądy 57+)
+INFO wyspy ziarno 777: śr. 1.302 (dawna 0.906), >5 pól 0.93% (dawny 0.07%), łamań ujść 0 — obsługuje Q61/RIVQ55C r2 (zakres fazy: lądy 57+)
+PASS C determinizm: kontynenty 84×60 ziarno 42 dwa biegi identyczne (ścieżki 268/268, śr. 0.591/0.591)
+WYNIK: 90 pass / 8 fail
+MUT_DONE

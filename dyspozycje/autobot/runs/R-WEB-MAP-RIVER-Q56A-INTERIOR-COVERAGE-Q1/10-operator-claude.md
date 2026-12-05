@@ -400,3 +400,57 @@ ZAŁOŻENIA DO POTWIERDZENIA (jawna lista):
 
 NASTĘPNY KROK: Evaluator r5 (SONNET), potem Obrona/Final Control; orkiestrator integruje po FC.
 DEPLOY/PUSH: NIE WYKONANO
+
+
+---
+## RUNDA 5/5 — OBRONA (Operator HAIKU; odpowiedzi na zarzuty Evaluatora z 4002c1528; kandydat f46eab0ee)
+Poprawki tej rundy dotyczą WYŁĄCZNIE `gra/tools/river-interior-coverage-test.cjs` oraz tego raportu. Kod generatora (`gra/src`) bez zmian. Dowody: `r5-logs/` (test-r5-zarzuty.log, extra-seeds-kont.txt, mutacja-AVG_HI-1.6.log).
+
+### Odpowiedzi na zarzuty
+1. **PRZYJMUJĘ.** §3 pkt 3 podawał stosunek ścieżek tylko dla Ziemi. Stosunki ścieżek do dawnych (tabela §2): Kontynenty 2,8–4,2× (high 268/73=3,67; 255/72=3,54; 290/69=4,20; medium 279/73=3,82; 258/87=2,97; 253/74=3,42; low 244/74=3,30; 258/71=3,63; 218/78=2,79); Ziemia 2,2–2,6× (172/68, 170/66, 155/70, 158/66, 137/58, 131/51). Kryterium ścieżek ×1,25 nie jest spełnione na żadnej z tych map; zostaje INFO z wartością w logu testu (linie `INFO ścieżki kontynenty…`, `INFO ścieżki ziemia…`). Pozycja dodana do §3 pkt 3.
+2. **PRZYJMUJĘ.** Ziarna 101/202/303 nie były w teście ani zmierzone w raporcie. Zmierzono teraz (Kontynenty 84×60, rivers low/medium/high, ląd 0,3, po 1 biegu; surowe wyniki `r5-logs/extra-seeds-kont.txt`):
+
+   | gęstość | ziarno | śr. | >5 pól | ścieżki | pól rzek | łamań ujść |
+   |---|---|---|---|---|---|---|
+   | high | 101 | 0,692 | 0,20% | 261 | 837 | 0 |
+   | high | 202 | 0,670 | 0,00% | 264 | 823 | 0 |
+   | high | 303 | 0,638 | 0,00% | 260 | 839 | 0 |
+   | medium | 101 | 0,694 | 0,20% | 252 | 774 | 0 |
+   | medium | 202 | 0,905 | 0,60% | 272 | 751 | 0 |
+   | medium | 303 | 0,676 | 0,00% | 258 | 788 | 0 |
+   | low | 101 | 0,821 | 0,20% | 261 | 754 | 0 |
+   | low | 202 | 0,849 | 0,00% | 250 | 784 | 0 |
+   | low | 303 | 0,827 | 0,00% | 217 | 740 | 0 |
+
+   Dawnego poziomu (dc4149b70) dla tych ziaren NIE zmierzono w tej rundzie, więc liczba „3 z 9 powyżej progu, do +31%” z dispatchu NIE jest przeze mnie potwierdzona. Test: nowy blok EXTRA (9 przypadków) z asercjami A (0 łamań ujść) i X-R (drift), bez B3a. Wartości w teście to kompromis z tabeli, nie dawny poziom.
+3. **PRZYJMUJĘ (poprawka).** Dispatch pisze „5 pp”. Średnia odległość nie jest odsetkiem, więc są dwa odczytania: +5% wartości albo +0,05 bezwzględnie. Poprzedni test stosował tylko +5%, co dla wartości > 1 (Ziemia, ok. 1,3–1,7) daje luz do +0,085. Teraz próg = `min(comp×1,05; comp+0,05)` (`driftLimit`), czyli węższy z obu odczytań. Dla Kontynentów (0,6–0,9) wiąże +5%, dla Ziemi +0,05. Założenie nadal do potwierdzenia przez orkiestratora, ale test nie zostawia luzu z żadnego odczytania.
+4. **PRZYJMUJĘ jako udokumentowaną kruchość; progu NIE zmieniam.** Asercja F (pola rzek Ziemi ≤ 1,35× dawnych) dla Ziemi 42 high ma luz ok. 0,7% (891 / 665 = 1,34×). Zmiana progu byłaby dopasowaniem do wyniku, więc zostaje 1,35×; w nagłówku testu dopisana „ZNANA KRUCHOŚĆ”. Przy zmianie generatora (np. integracja SEED1ND/RIVSLOW) F może zaświecić bez błędu kandydata — wtedy przemierzyć tabelę, nie łagodzić progu po cichu.
+5. **PRZYJMUJĘ.** Dowód mutacji był w scratchpadzie poza repo. Procedura odtwarzalna (wykonana ponownie w tej rundzie, log `r5-logs/mutacja-AVG_HI-1.6.log`):
+   - `gra/src/map/gen-helpers.ts`: `export const RIVER_INTERIOR_GOAL_AVG_HI = 1.35;` → `1.6` (sed);
+   - usunąć ukryty bundle pomiaru `gra/tools/.river-interior-coverage-measure-bundle.cjs` (przy `RIV_REUSE_BUNDLE=1` stary bundle ignoruje mutację);
+   - `node tools/river-interior-coverage-test.cjs`;
+   - `git checkout -- gra/src/map/gen-helpers.ts` i ponownie usunąć bundle.
+
+   Wynik mojej mutacji: **90 pass / 8 fail** (czerwone: R Ziemia ×7 — 42/7 high, 42/7 medium, 42/7 low, 777 high — oraz B3a Ziemia 42 medium). Kontynenty nie reagują, bo `riverInteriorGoalSlack` na mapie 84×60 daje slack 0. Wynik „1,3 → 59/21” i „1,6 → 51/29” z raportu r5 (operator) i z Evaluatora dotyczy innej formy mutacji (globalny mnożnik `RIV_GOAL_SCALE`) i nie jest tu odtworzony. Wniosek: ostre asercje wykrywają zmianę celu, ale siła wykrycia zależy od tego, którą stałą się poluzuje.
+6. **PRZYJMUJĘ jako znane ograniczenie (bez zmiany kodu).** Kontynenty 42 low (0,968 vs dawna ×1,1 = 0,853) i Kontynenty 7 medium (0,757 vs 0,723) nie mają twardej gwarancji dawnego poziomu; chroni je tylko R (drift wokół zmierzonej wartości). Zgodne z Q63=A; w §3 pkt 1–2.
+
+### Wynik testu po poprawkach
+- `node tools/river-interior-coverage-test.cjs`: **WYNIK: 98 pass / 0 fail** (log `r5-logs/test-r5-zarzuty.log`). 98 = 80 z poprzedniej wersji + 18 nowych asercji EXTRA (dla 9 przypadków: A i X-R). Asercje istniejące nie zmieniły liczby; zmieniła się tylko definicja progu R (`driftLimit`).
+- Mutacja AVG_HI 1,35→1,6: 90 pass / 8 fail (pkt 5).
+- Bramki (tsc, logic, tech-tree, research, unit-replace, combat, unit-power, river-*-test): NIE PONAWIANE w tej rundzie. Zmiana ogranicza się do jednego pliku testowego w `gra/tools/`; `gra/src` i `gra/data` bez zmian. Wyniki bramek z §5 dotyczą stanu generatora, który się nie zmienił.
+
+### Aktualizacja §3 (znane ograniczenia, po obronie)
+- pkt 3: ścieżki Kontynentów 2,8–4,2× i Ziemi 2,2–2,6× dawnych (INFO).
+- pkt 5: ziarna 101/202/303 ZMIERZONE (tabela wyżej); dawny poziom dla nich nie zmierzony.
+- Założenie „5 pp”: zmienione na min(+5%; +0,05) (pkt 3 obrony).
+
+### BLOKADY
+brak.
+
+### RUNDY
+5/5 (obrona w ramach ostatniej rundy dispatchu; poprawki bez zmiany algorytmu).
+
+### NASTĘPNY KROK
+Evaluator/Final Control: weryfikacja pkt 1–6 i wyniku 98/0 na commicie obrony.
+
+### DEPLOY/PUSH: NIE WYKONANO

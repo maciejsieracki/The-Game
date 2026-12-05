@@ -15,7 +15,12 @@
  *      i Kontynenty 7 medium (0,757 vs 0,657 ×1,1 = 0,723);
  *  B3b. lądu >5 pól od rzeki ≤ dawny ×1,1 + 0,5 pp (0,5 pp to luz bezwzględny: dawny odsetek na Kontynentach to 0–1 pole). Wszystkie 16;
  *  R.  ZAKRES KOMPROMISU (drift guard, r5): średnia odległość ≤ zmierzona wartość kompromisu (COMPROMISE_AVG, r4 = r5)
- *      ×1,05 (+5% względem zapisanej wartości). Wszystkie 16. Pogorszenie o więcej — czerwono, kompromis nie dryfuje;
+ *      + min(5% wartości; 0,05 bezwzględnie) — rygor WĘŻSZY z dwóch odczytań „5 pp” (poprawka po zarzucie 3).
+ *      Wszystkie 16 + 9 przypadków EXTRA (ziarna 101/202/303). Pogorszenie o więcej — czerwono, kompromis nie dryfuje;
+ *  X.  ZIARNA DODATKOWE (r5, poprawka po zarzucie 2): Kontynenty 101/202/303 × low/medium/high — A (0 łamań ujść) i R (drift).
+ *      Dawny poziom dla tych ziaren NIE ZMIERZONO — brak B3a/B3b, tylko INFO z wartościami.
+ *  ZNANA KRUCHOŚĆ (zarzut 4): F dla pól rzek Ziemi 42 high ma luz ~0,7% (1,34× wobec progu 1,35×); próg zostaje bez zmian —
+ *      zmiana progu byłaby dopasowaniem do wyniku. Przy zmianie generatora asercja F może zaświecić bez błędu kandydata.
  *  E1. suwak gęstości: liczba PÓL rzek rośnie low < medium < high (Kontynenty 42/7/777, Ziemia 42/7);
  *  E2. Ziemia: liczba ŚCIEŻEK rośnie low < medium < high (Ziemia 42/7). Kontynenty — INFO (ścieżki to głównie krótkie
  *      rzeki ≤ 8 pól; zmierzona niemonotoniczność 244<279<268 / 258<258<255, zob. raport r5 §Znane ograniczenia);
@@ -111,6 +116,17 @@ const COMPROMISE_AVG = {
 // ZNANE OGRANICZENIA Q63=A: poza dawnym poziomem ×1,1 (B3a nieosiągnięta), chronione tylko przez R.
 const KNOWN_LIMITS = new Set(['low:kontynenty:42', 'medium:kontynenty:7']);
 
+const DRIFT_ABS = 0.05;
+// EXTRA (r5, zarzut 2): ziarna 101/202/303 na Kontynentach 84×60 — zmierzone na stanie r4 (57f85f60e), tym samym narzędziem
+// (raport r5, r5-logs/extra-seeds-kont.txt). Dawnego poziomu dla tych ziaren NIE zmierzono (brak B3a), chronione przez A i R.
+const EXTRA_COMP = {
+  'high:kontynenty:101': 0.692, 'high:kontynenty:202': 0.67, 'high:kontynenty:303': 0.638,
+  'medium:kontynenty:101': 0.694, 'medium:kontynenty:202': 0.905, 'medium:kontynenty:303': 0.676,
+  'low:kontynenty:101': 0.821, 'low:kontynenty:202': 0.849, 'low:kontynenty:303': 0.827,
+};
+// Próg R: węższy z dwóch odczytań „5 pp” (względnie +5% albo bezwzględnie +0,05).
+const driftLimit = (comp) => Math.min(comp * DRIFT, comp + DRIFT_ABS);
+
 const TOL = 1.1;
 const OVER5_SLACK = 0.005;
 const DRIFT = 1.05;
@@ -127,6 +143,8 @@ for (const tier of TIERS) {
 }
 CASES.push({ tier: 'high', map: ZIEMIA, seed: 777 });
 const INFO_CASES = [42, 7, 777].map((seed) => ({ tier: 'high', map: WYSPY, seed }));
+const EXTRA_CASES = [];
+for (const tier of TIERS) for (const seed of [101, 202, 303]) EXTRA_CASES.push({ tier, map: KONT, seed });
 
 async function main() {
   // Cel jako funkcja wielkości lądu, mapy i gęstości (asercje czysto liczbowe, bez generowania map).
@@ -144,9 +162,21 @@ async function main() {
   check(g(1500, kontArea, 'high').avg > g(400, kontArea, 'high').avg && g(1864, ziemiaArea, 'high').avg >= g(910, ziemiaArea, 'high').avg,
     'E0c cel: nie maleje z wielkością lądu', `${g(400, kontArea, 'high').avg.toFixed(2)} → ${g(1500, kontArea, 'high').avg.toFixed(2)}`);
 
-  const rows = await runAll([...CASES, ...INFO_CASES].map((c) => () => measure(c.map.w, c.map.h, c.seed, c.map.typ, c.tier)), 3);
+  const ALL = [...CASES, ...INFO_CASES, ...EXTRA_CASES];
+  const rows = await runAll(ALL.map((c) => () => measure(c.map.w, c.map.h, c.seed, c.map.typ, c.tier)), 3);
   const byKey = new Map();
-  [...CASES, ...INFO_CASES].forEach((c, i) => byKey.set(`${c.tier}:${c.map.typ}:${c.seed}`, rows[i]));
+  ALL.forEach((c, i) => byKey.set(`${c.tier}:${c.map.typ}:${c.seed}`, rows[i]));
+  for (const c of EXTRA_CASES) {
+    const key = `${c.tier}:${c.map.typ}:${c.seed}`;
+    const row = byKey.get(key);
+    const comp = EXTRA_COMP[key];
+    const tag = `kontynenty 84x60 ziarno ${c.seed} rzeki=${c.tier} (EXTRA)`;
+    console.log(`MIERZONE ${tag}: śr. ${row.avgDist} (kompromis ${comp}), >5 pól ${(row.pctOver5 * 100).toFixed(2)}%, `
+      + `ścieżki ${row.paths}, pól rzek ${row.riverHexes}, łamań ujść ${row.limitViolations}`);
+    check(row.limitViolations === 0, `A ${tag}: łamania limitu ujść = 0`, `łamań ${row.limitViolations}`);
+    check(row.avgDist <= driftLimit(comp), `X-R ${tag}: zakres kompromisu — śr. ≤ ${comp} + min(5%; 0,05)`, `${row.avgDist}`);
+    console.log(`INFO X ${tag}: dawny poziom NIE ZMIERZONO (brak B3a)`);
+  }
 
   for (const c of CASES) {
     const key = `${c.tier}:${c.map.typ}:${c.seed}`;
@@ -165,11 +195,14 @@ async function main() {
     }
     check(row.pctOver5 <= old.over5 * TOL + OVER5_SLACK,
       `B3b ${tag}: lądu >5 pól ≤ dawny ${(old.over5 * 100).toFixed(2)}% ×1,1 + 0,5 pp`, `${(row.pctOver5 * 100).toFixed(2)}%`);
-    check(row.avgDist <= comp * DRIFT,
-      `R ${tag}: zakres kompromisu — śr. ≤ zmierzona ${comp} +5% (dryf)`, `${row.avgDist}`);
+    check(row.avgDist <= driftLimit(comp),
+      `R ${tag}: zakres kompromisu — śr. ≤ zmierzona ${comp} + min(5%; 0,05) (dryf)`, `${row.avgDist}`);
     if (c.map.typ === 'ziemia' && old.rh != null) {
       check(row.riverHexes <= old.rh * ZIEMIA_RH_RATIO,
         `F ${tag}: pól rzek ≤ ${ZIEMIA_RH_RATIO}× dawne ${old.rh}`, `${row.riverHexes} (×${(row.riverHexes / old.rh).toFixed(2)})`);
+    }
+    if (c.map.typ === 'kontynenty') {
+      console.log(`INFO ścieżki ${tag}: ${row.paths} vs dawne ${old.paths} (×${(row.paths / old.paths).toFixed(2)}) — brak kryterium ×1,25 na Kontynentach (zarzut 1)`);
     }
     if (c.map.typ === 'ziemia' && old.paths != null) {
       console.log(`INFO ścieżki ${tag}: ${row.paths} vs dawne ${old.paths} (×${(row.paths / old.paths).toFixed(2)}) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)`);

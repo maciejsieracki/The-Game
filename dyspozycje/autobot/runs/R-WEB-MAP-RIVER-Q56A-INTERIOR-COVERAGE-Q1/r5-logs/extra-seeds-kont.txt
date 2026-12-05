@@ -1,0 +1,9 @@
+high 101 avg 0.692 over5 0.20 paths 261 rh 837 viol 0
+high 202 avg 0.67 over5 0.00 paths 264 rh 823 viol 0
+high 303 avg 0.638 over5 0.00 paths 260 rh 839 viol 0
+medium 101 avg 0.694 over5 0.20 paths 252 rh 774 viol 0
+medium 202 avg 0.905 over5 0.60 paths 272 rh 751 viol 0
+medium 303 avg 0.676 over5 0.00 paths 258 rh 788 viol 0
+low 101 avg 0.821 over5 0.20 paths 261 rh 754 viol 0
+low 202 avg 0.849 over5 0.00 paths 250 rh 784 viol 0
+low 303 avg 0.827 over5 0.00 paths 217 rh 740 viol 0
