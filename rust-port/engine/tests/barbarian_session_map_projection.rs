@@ -59,6 +59,22 @@ fn rejects_missing_owner_instead_of_treating_it_as_known_neutral() {
 }
 
 #[test]
+fn rejects_owner_data_keyed_to_a_different_coordinate() {
+    let tile_coordinate = HexCoord::new(4, 6);
+    let wrong_coordinate = HexCoord::new(8, 9);
+    let error = project_session_map_for_barbarians(
+        &session_map(vec![tile(4, 6, PlayableTerrain::Plains)]),
+        &BTreeMap::from([(wrong_coordinate, None)]),
+    )
+    .expect_err("owner data for another tile is not known-neutral data here");
+
+    assert_eq!(
+        error,
+        SessionMapProjectionError::MissingRawOwner(tile_coordinate)
+    );
+}
+
+#[test]
 fn rejects_terrain_without_a_confirmed_barbarian_mapping() {
     for (x, terrain) in [(1, PlayableTerrain::Forest), (2, PlayableTerrain::Water)] {
         let coordinate = HexCoord::new(i32::from(x), 1);
