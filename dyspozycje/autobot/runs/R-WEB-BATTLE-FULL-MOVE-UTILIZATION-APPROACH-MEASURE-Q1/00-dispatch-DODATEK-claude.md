@@ -1,0 +1,2 @@
+# DODATEK (runda 1/5)
+BAZA: refs/keep/FLEEPURSUER-r4-cand = 9ac30fe4c7df2675e03a7f0bfe575a3ed09bea69 (zawiera narzędzia battle-flee-vs-pursuer-*, poprawkę pościgu i raporty FLEEPURSUER). Baza porównawcza = origin/main a806667b23b931eae230a6a28a1aa6697ec0bbe7 (FALA 962) — poprawkę pościgu wyłącz markerem PURSUIT_REPLAN=false (jak w r3/r4), nie przez cofanie commitów. Sondę battle-sideways-* skopiuj z refs/keep/BATTLEREG-r3-cand = 5c3b68bde6e599a74a7987e62ff69776f616954a.
