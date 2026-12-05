@@ -3357,12 +3357,19 @@ export function enforceLatitudinalOceanBuffer(
 }
 
 /** Losowy wybór terenu bazowego wg pasu klimatu (góry/wzgórza nie dotykane). */
-function climateBandBaseTerrain(band: ClimateBand, q: number, r: number, seed: number): TerenBazowy {
+function climateBandBaseTerrain(
+  band: ClimateBand,
+  q: number,
+  r: number,
+  seed: number,
+  desertFill = 0.5,
+): TerenBazowy {
   if (isPolarClimateBand(band)) return TerenBazowy.Polarny;
   const h = hashInt3(q, r, seed);
   switch (band) {
     case 'desert':
-      return h < 0.5 ? TerenBazowy.Pustynia : TerenBazowy.Rownina;
+      // WORLDDENSITY r4: udział pustyni wg suwaka „Pustynia” (0,5 = dawne zachowanie).
+      return h < desertFill ? TerenBazowy.Pustynia : TerenBazowy.Rownina;
     case 'plains_north':
     case 'plains_south':
       return h < 0.7 ? TerenBazowy.Rownina : TerenBazowy.Laka;
@@ -3382,6 +3389,7 @@ export function applyClimateBandsToHexes(
   height: number,
   seed: number,
   isEarth = false,
+  desertFill = 0.5,
 ): number {
   let n = 0;
   for (const [key, hex] of Object.entries(hexes)) {
@@ -3395,11 +3403,7 @@ export function applyClimateBandsToHexes(
       continue;
     }
     const band = climateBandAt(q, r, height, isEarth);
-    // Pas pustyni NIE nadpisuje terenu: o ilości pustyni decyduje szum desNoise sterowany
-    // suwakiem „Pustynia” (WORLDDENSITY r3, Q65=A). Wcześniej połowa heksów pasa dostawała
-    // Pustynię niezależnie od suwaka (pomiar 504/503/503 dla Mało/Normalnie/Dużo).
-    if (band === 'desert') continue;
-    const want = climateBandBaseTerrain(band, q, r, seed);
+    const want = climateBandBaseTerrain(band, q, r, seed, desertFill);
     if (tb !== want) {
       hex.terenBazowy = want;
       if (want === TerenBazowy.Polarny || want === TerenBazowy.Pustynia) {

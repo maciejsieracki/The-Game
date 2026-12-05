@@ -420,7 +420,7 @@ export function generateMap(
   // przebiegi placeDeposits/ensureDepositGridCoverage rozsiane wokół reliefu). ─────────────
   growMountainRanges(hexes, terrainScratch, reliefTier, width, height, rand);
   reportMapGenPhase(onProgress, 4, MAP_GEN_PHASE_LABELS.relief, 75);
-  applyClimateBandsToHexes(hexes, height, effectiveSeed, typ === 'ziemia');
+  applyClimateBandsToHexes(hexes, height, effectiveSeed, typ === 'ziemia', wgn.desertBandFill);
   enforceLatitudinalOceanBuffer(hexes, width, height, typ === 'ziemia');
   // ── Przebieg 3h-pre: ostatni purge wody→ląd PRZED rzekami (B0.1 — nie kasować ujść) ─
   purgeInlandWaterForMultiLandTyp(hexes, width, height);

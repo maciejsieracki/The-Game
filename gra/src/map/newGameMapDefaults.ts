@@ -478,11 +478,28 @@ export function scaleMaxRiversForLand(
   return configuredMax;
 }
 
+/**
+ * Udział heksów pasa suchego (pas „desert”), które dostają Pustynię (WORLDDENSITY r4).
+ * Medium = 0,5 = dawne zachowanie (bit-w-bit). Zagnieżdżone progi hash<f: Mało ⊂ Normalnie ⊂ Dużo,
+ * więc ilość pustyni jest monotoniczna z gwarancją, a suwak „Pustynia” działa.
+ */
+export const DESERT_BAND_FILL_BY_TIER: Record<DensityTier, number> = {
+  low: 0.35,
+  medium: 0.5,
+  high: 0.65,
+};
+
+export function desertBandFillFromTier(tier: DensityTier): number {
+  return DESERT_BAND_FILL_BY_TIER[tier];
+}
+
 export function resolveWorldGenNumbers(opts?: WorldGenOptions): {
   resourceMult: number;
   resourceBaseline: number;
   /** Legacy Panel-A — generator nie używa; zostaje dla testów/diag. */
   maxRivers: number;
+  /** Udział heksów pasa suchego dostających Pustynię (zależy od suwaka „Pustynia”). */
+  desertBandFill: number;
   desertThreshold: number;
   forestThreshold: number;
   mountainThreshold: number;
@@ -500,6 +517,7 @@ export function resolveWorldGenNumbers(opts?: WorldGenOptions): {
     resourceMult: densityMultiplier(wd.resources),
     resourceBaseline,
     maxRivers: maxRiversForMapAndDensity(mapLabel, wd.rivers),
+    desertBandFill: desertBandFillFromTier(wd.desert),
     desertThreshold: desertNoiseThresholdFromTier(wd.desert),
     forestThreshold: forestNoiseThresholdFromTier(wd.forest),
     mountainThreshold: mountainNoiseThresholdFromTier(reliefTier),
