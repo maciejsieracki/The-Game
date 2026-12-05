@@ -26,6 +26,14 @@ Używaj oznaczenia „Dot” w swoich czatach, jeśli narzędzie pozwala. Nie us
 - READY → Operator → Evaluator → Obrona, jeśli potrzebna → Final Control → integracja → weryfikacja zdalna → ZAMKNIĘTA. Raport nie jest końcem karty: prowadzi do poprawki, kontroli, integracji lub następnego READY. WAIT ma warunek wejścia; BLOCKED ma przyczynę, właściciela i działanie odblokowujące. Przy błędzie zachowaj konkretny dowód, nie powtarzaj w ciemno. Utkwienie jednej karty nie zatrzymuje innych gotowych kart. Gdy nie ma gotowego kroku, nie uruchamiaj pozornej pracy.
 - Komendy zachowane: **1 / sprawdź** = stan czatów, raporty i Git; **2 / plan** = aktualne kolejki i zależności; **3 / sprzątnij** = czyszczenie po spełnieniu warunków z § Git, następnie następna gotowa karta. Nie jest to pozwolenie na usunięcie pracy niezabezpieczonej.
 
+### Samodzielne uzupełnianie zapasu po każdym etapie
+
+Po każdym raporcie etapu, zanim kierownik czatu da kolejny status, **przelicza własne odrębne przyszłe karty**. Gdy przez podjęcie zadania, zaliczenie, usunięcie duplikatu lub zmianę zakresu zostaje 19 (albo mniej), **nie czeka na heartbeat ani zgodę CIV-0 na wpis**: sam szuka następnej rzeczywistej karty we własnym zakresie i wpisuje ją natychmiast, tak aby wrócić do co najmniej 20. Jeżeli wyszukanie wymaga merytorycznego audytu, kierownik zleca ten audyt subagentowi, zgodnie ze slotami i budżetem.
+
+Materiał na kartę: potwierdzony defekt, brak testu/bramki, zależność do odblokowania, kolejny fragment zatwierdzonego planu lub otwarty wniosek z przeglądu. Sprawdź, czy nie ma już tej pracy ani jej zaliczonego dowodu. Do wpisu dodaj ID, właściciela, powiązanie ze źródłem lub poprzednią kartą, mierzalny wynik, zależność oraz READY/WAIT/BLOCKED. Nie twórz duplikatów, pozornych kart ani zmian gameplayu; jeśli nic sensownego nie ma, podaj rzeczywistą liczbę i lukę CIV-0. **Wpisanie do kolejki nie jest zgodą na uruchomienie** ani zwiększenie liczby aktywnych kart.
+
+Na każdym heartbeacie CIV-0 sprawdza **każdy** z czterech zapasów i nowe wpisy: ich zakres, zasadność, zależności, brak duplikatów, właściciela i kryterium zaliczenia. Może skorygować kartę lub przesunąć priorytet, ale rutynowe dopisanie zapasu nie wymaga jego wcześniejszej zgody. Przy wykonaniu pozostają limity czterech kart, Cargo, 3D i budżetu; liczba przyszłych kart i liczba aktywnych kart są osobne.
+
 ## Heartbeat, komunikacja i budżet
 
 **Co 15 minut** CIV-0: (1) odczyt limitu 7-dniowego; (2) stan czterech czatów i wynik ich rzeczywiście uruchomionych subagentów; (3) kontrola zajętych slotów oraz kandydatów na GitHubie; (4) kolejna odblokowana dyspozycja lub konkretna blokada. Wynik terminalny można obsłużyć od razu; heartbeat nie dubluje zleceń. Brak nowości nie jest powiadomieniem dla właściciela. Zatrzymaj kontrolę na jego polecenie, po zamknięciu zakresu, gdy wszystkie prace trwale staną bez możliwej ścieżki odblokowania albo na progu budżetowym.
