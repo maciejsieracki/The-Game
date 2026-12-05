@@ -12359,3 +12359,9 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - K1: statycznie zawężone (hardcode tylko dla zapisu bez parametrów nowej gry i hooków debug); reprodukcja w r5. map_quality render-only (grep). K-R3-1 → #365.
 - Pokrycie 25/37 = 68%; NIE ZMIERZONO: przebieg na żywo, deals gate, epoch war, hitMode, civId/epochId/selAiCivIds, landFraction, hot-seat, prefs, K-R3-2.
 - r5 (Haiku, ostatnia): przebieg przez prawdziwy DOM kreatora (esbuild+Playwright, nie build/dev), K1 reprodukcja, pomiary reszty, raport końcowy z kandydatami i pytaniami (Q-R3-B, map_quality, ziarno).
+
+### 2026-12-05 (date -u 13:24) — WIZARDWIRING r5 (ostatnia): FC FAIL, LIMIT-5; decyzja orkiestratora: zamknąć ID, kontynuować w nowych tematach; start EMPIREGROWTH
+- refs/keep/WIZARDWIRING-r5-fc = 360e99d67a3525c60fe80592386eca10e0b984b4 (raport FC c50096ee5). Zero zmian gra/src i gra/data; bramki zielone (tsc 0, logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0); harnessy hitMode (0/300 vs 300/300 wygranych atakującego; po poprawce metryka hpSum), economy, pace-preview (5,5% → 2,75/5,5/8,25), victory 6/6 zielone.
+- Pokrycie 26/37 (≈70%): główna 13/17, Zaawansowane 13/20. NIE ZMIERZONO: przebieg na żywo przez kreator (Chrome dostępny — operatorzy pomijali), K1 reprodukcja, deals_end_turn_gate, player_epoch_war, civId/epochId/selAiCivIds, landFractionPercent, hot-seat, prefs round-trip, K-R3-2.
+- Decyzja: ID WIZARDWIRING zamknięty (5/5 rund); kontynuacja w nowych tematach WIZLIVE i WIZMEASURE (task #367, wąski zakres, przebieg na żywo jako pierwszy krok), start gdy zwolnią się sloty.
+- START EMPIREGROWTH (R-WEB-UI-EMPIRE-PANEL-GROWTH-PREVIEW-PACE-Q1, Haiku, r1/5, baza main aeda746f): panel imperium z tempem wzrostu; błąd gry K-R3-3.
