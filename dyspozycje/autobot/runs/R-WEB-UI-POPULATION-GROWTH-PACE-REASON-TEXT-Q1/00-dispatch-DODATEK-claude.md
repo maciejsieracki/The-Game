@@ -1,0 +1,2 @@
+# DODATEK (runda 1/5)
+BAZA: origin/main a806667b23b931eae230a6a28a1aa6697ec0bbe7 (FALA 962; jeśli git fetch pokaże nowszy — użyj tego z dispatchu workflowu). Wskazówki: grep „Tempo ×” w gra/src/ui/cityPanel.ts i gra/tools; tooltipy panelu miasta patrz buildGrowthProgressTooltipCard (~1802) i appendDetailSection; istniejące testy panelu: gra/tools/*city-panel*test.cjs, empire-*render-test.cjs; harness Chromium: executablePath z /usr/bin/google-chrome jeśli playwright nie znajduje domyślnej ścieżki.
