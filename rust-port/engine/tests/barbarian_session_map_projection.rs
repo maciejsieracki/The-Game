@@ -1,0 +1,73 @@
+use std::collections::BTreeMap;
+
+use civ_engine::domain::barbarians::{
+    project_session_map_for_barbarians, HexCoord, SessionMapProjectionError, Terrain,
+};
+use civ_engine::domain::playable::{PlayableMap, PlayableTerrain, PlayableTile};
+use civ_engine::domain::{OwnerRef, PlayerId, PositionDto};
+
+fn session_map(tiles: Vec<PlayableTile>) -> PlayableMap {
+    PlayableMap {
+        width: 16,
+        height: 16,
+        tiles,
+        improvements: Vec::new(),
+    }
+}
+
+fn tile(x: u16, y: u16, terrain: PlayableTerrain) -> PlayableTile {
+    PlayableTile {
+        position: PositionDto::new(x, y),
+        terrain,
+        passable: terrain.is_passable(),
+    }
+}
+
+#[test]
+fn projects_supported_terrain_and_explicit_raw_owner_with_session_coordinates() {
+    let plains = HexCoord::new(2, 3);
+    let hills = HexCoord::new(5, 7);
+    let raw_owners = BTreeMap::from([
+        (plains, None),
+        (hills, Some(OwnerRef::Player(PlayerId::new(9)))),
+    ]);
+    let map = project_session_map_for_barbarians(
+        &session_map(vec![
+            tile(2, 3, PlayableTerrain::Plains),
+            tile(5, 7, PlayableTerrain::Hills),
+        ]),
+        &raw_owners,
+    )
+    .expect("supported tile projection");
+
+    assert_eq!(map.tile(plains).unwrap().terrain, Terrain::Plains);
+    assert_eq!(map.tile(plains).unwrap().owner_id, None);
+    assert_eq!(map.tile(hills).unwrap().terrain, Terrain::Hills);
+    assert_eq!(map.tile(hills).unwrap().owner_id, raw_owners[&hills]);
+}
+
+#[test]
+fn rejects_missing_owner_instead_of_treating_it_as_known_neutral() {
+    let coordinate = HexCoord::new(4, 6);
+    let error = project_session_map_for_barbarians(
+        &session_map(vec![tile(4, 6, PlayableTerrain::Plains)]),
+        &BTreeMap::new(),
+    )
+    .expect_err("missing owner is not neutral");
+
+    assert_eq!(error, SessionMapProjectionError::MissingRawOwner(coordinate));
+}
+
+#[test]
+fn rejects_terrain_without_a_confirmed_barbarian_mapping() {
+    for (x, terrain) in [(1, PlayableTerrain::Forest), (2, PlayableTerrain::Water)] {
+        let coordinate = HexCoord::new(i32::from(x), 1);
+        let error = project_session_map_for_barbarians(
+            &session_map(vec![tile(x, 1, terrain)]),
+            &BTreeMap::from([(coordinate, None)]),
+        )
+        .expect_err("terrain mapping is unresolved");
+
+        assert_eq!(error, SessionMapProjectionError::UnsupportedTerrain(terrain));
+    }
+}

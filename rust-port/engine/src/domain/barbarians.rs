@@ -6,7 +6,11 @@
 //! is mutated by the resolver except the per-unit visit memory, which is an
 //! intentional part of the movement decision state.
 
-use super::{CampId, CityId, OwnerRef, UnitId};
+use super::{
+    playable::{PlayableMap, PlayableTerrain},
+    playable_movement::klucz_of,
+    CampId, CityId, OwnerRef, UnitId,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -125,6 +129,56 @@ impl BarbarianMap {
     pub fn tile(&self, coordinate: HexCoord) -> Option<&MapTile> {
         self.tiles.get(&coordinate)
     }
+}
+
+/// A caller-supplied raw tile owner. The outer `Option` in the owner table
+/// distinguishes a known neutral tile (`Some(None)`) from missing owner data.
+/// This value must come from the authoritative raw-owner source; it is never
+/// inferred from city or fort territory.
+///
+/// This narrow projection supports only session Plains and Hills. Forest and
+/// Water need additional terrain semantics before they can be projected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SessionMapProjectionError {
+    MissingRawOwner(HexCoord),
+    UnsupportedTerrain(PlayableTerrain),
+    UnsupportedPassability(PlayableTerrain),
+}
+
+/// Project supported session tiles into the barbarian rules' immutable map.
+/// Coordinates use the existing session movement mapping (`x -> q`, `y -> r`);
+/// raw ownership is an explicit, separate input keyed by those coordinates.
+pub fn project_session_map_for_barbarians(
+    session_map: &PlayableMap,
+    raw_owners: &BTreeMap<HexCoord, Option<OwnerRef>>,
+) -> Result<BarbarianMap, SessionMapProjectionError> {
+    let mut projected = BTreeMap::new();
+    for tile in &session_map.tiles {
+        let (q, r) = klucz_of(tile.position);
+        let coordinate = HexCoord::new(q, r);
+        let raw_owner = raw_owners
+            .get(&coordinate)
+            .copied()
+            .ok_or(SessionMapProjectionError::MissingRawOwner(coordinate))?;
+
+        let terrain = match tile.terrain {
+            PlayableTerrain::Plains if tile.passable => Terrain::Plains,
+            PlayableTerrain::Hills if tile.passable => Terrain::Hills,
+            PlayableTerrain::Plains | PlayableTerrain::Hills => {
+                return Err(SessionMapProjectionError::UnsupportedPassability(tile.terrain));
+            }
+            other => return Err(SessionMapProjectionError::UnsupportedTerrain(other)),
+        };
+
+        projected.insert(
+            coordinate,
+            MapTile {
+                terrain,
+                owner_id: raw_owner,
+            },
+        );
+    }
+    Ok(BarbarianMap { tiles: projected })
 }
 
 /// A city snapshot used for spacing, targeting, and capture checks.
