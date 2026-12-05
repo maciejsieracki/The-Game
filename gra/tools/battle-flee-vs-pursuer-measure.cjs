@@ -1,117 +1,75 @@
 'use strict';
-// R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (runda 1, poprawka obrony r2): POMIAR na zywo, zero zmian gry.
-// Prawdziwa bitwa 3D w Chromium; dla kazdej tury i kazdej jednostki zapisuje liczbe heksow (krokow _doMove).
-// Poprawki wg zarzutow Evaluatora: (1) maxPerRound uciekiniera liczony TYLKO z ruchow zrootowanych (routed=true);
-// (3) dodatkowa, NIEZALEZNA od _fleeMovePointsFor kontrola: limit z danych (data/units.json "Ruch w bitwie (heksy)" x
-// data/combat-params.json ucieczka.mnoznik_ruchu, floor, min 1) -- porownanie z wartoscia z danych, nie z gry.
-// (5) dodatkowe przypadki: konnica i lucznik jako UCIEKAJACY obrońca.
+// R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (runda 2 operatora): POMIAR na zywo, zero zmian gry.
+// Prawdziwa bitwa 3D w Chromium. Zapisuje SUROWE kroki (_doMove) i PLANY kazdej jednostki w kazdej fali AUTO
+// (takze stojacych). Analiza: tools/battle-flee-vs-pursuer-analyze.cjs (liczby tylko z surowego JSON).
 // Usage (z gra/): node tools/battle-flee-vs-pursuer-measure.cjs <OUT_JSON>
-// Env: FVP_MAX_MS=280000  FVP_SEEDS=1,2,3,4,5  FVP_MODE=skip|watch
+// Env: FVP_MAX_MS=280000  FVP_SEEDS=1,2,3,4,5  FVP_MODE=skip|watch  FVP_ONLY=<indeks,indeks,...>
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { createServer } = require('vite');
 const root = path.resolve(__dirname, '..');
-const unitsRows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'units.json'), 'utf8'));
-const combatParams = JSON.parse(fs.readFileSync(path.join(root, 'data', 'combat-params.json'), 'utf8'));
 const exe = [process.env.CHROMIUM_PATH, (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium')].find(p => p && fs.existsSync(p));
 const MAX_MS = Number(process.env.FVP_MAX_MS || 280000);
 const SEEDS = (process.env.FVP_SEEDS || '1,2,3,4,5').split(',').map(Number);
-const MODE = process.env.FVP_MODE || 'skip'; // skip = przewiniecie (ta sama symulacja); watch = tryb AUTO sceniczny
+const MODE = process.env.FVP_MODE || 'skip';
 const OUT = process.argv[2];
 if (!OUT) { console.error('usage: node tools/battle-flee-vs-pursuer-measure.cjs <OUT_JSON>'); process.exit(2); }
 
+// Przypadki. teren = ziarno ukladu pola (bf:<teren>); force = rozbicie pierwszej zywej jednostki o tej nazwie od tury forceRound.
+// mut=fullflee = MUTACJA KONTROLNA (uciekinier z pelnym ruchem) -- kontrola, czy analiza wykrywa przekroczenie 50%.
 const CASES = [
-  { name: 'Wojownik vs Wojownik (rownina)', atk: 'Wojownik:14', def: 'Wojownik:14' },
-  { name: 'Wojownik vs Konnica (rownina)', atk: 'Konnica:8', def: 'Wojownik:14' },
-  { name: 'Wojownik (obrona, zrootowany) vs Wojownik 20 (atak)', atk: 'Wojownik:20', def: 'Wojownik:10' },
-  { name: 'Wojownik (atak) vs Konnica (obrona, UCIEKA konnica)', atk: 'Wojownik:14', def: 'Konnica:8' },
-  { name: 'Wojownik (atak) vs Lucznik (obrona, UCIEKA lucznik)', atk: 'Wojownik:14', def: 'Lucznik:10' },
-  { name: 'Wojownik:20 (atak) vs Konnica:4 (obrona, UCIEKA konnica, przegrywa)', atk: 'Wojownik:20', def: 'Konnica:4' },
+  { name: 'A W14 vs W14 (Rownina)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina' },
+  { name: 'B W14 vs W14 (ziarno terenu: Las)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Las' },
+  { name: 'C W14 vs W14 (ziarno terenu: Wzgorza)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Wzgorza' },
+  { name: 'D K8 (atak) vs W14 (obrona)', atk: 'Konnica:8', def: 'Wojownik:14', teren: 'Rownina' },
+  { name: 'E W14 (atak) vs K8 (obrona)', atk: 'Wojownik:14', def: 'Konnica:8', teren: 'Rownina' },
+  // Nazwy w hooku/harnessie sa ANGIELSKIE (bu.nazwa): Warrior, Horseman, Archer.
+  { name: 'F W14 vs W14, ROZBICIE pierwszego Warrior od tury 2', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', force: 'Warrior', forceRound: 2 },
+  { name: 'G W14 vs K8, ROZBICIE Horseman (obrona) od tury 2', atk: 'Wojownik:14', def: 'Konnica:8', teren: 'Rownina', force: 'Horseman', forceRound: 2 },
+  { name: 'I K8 (atak) vs W14 (obrona), ROZBICIE Horseman (atak) od tury 2', atk: 'Konnica:8', def: 'Wojownik:14', teren: 'Rownina', force: 'Horseman', forceRound: 2 },
+  { name: 'H MUTACJA fullflee: W14 vs W14, ROZBICIE Warrior', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', mut: 'fullflee', force: 'Warrior', forceRound: 2 },
+  { name: 'J KONTROLA DETERMINIZMU: powtorzenie A', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina' },
+  { name: 'K TRYB RECZNY (FLEE-MANUAL): Warrior rozbity w turze 1', manual: true, atk: 'Wojownik:6', def: 'Wojownik:6', teren: 'Rownina', route: 'Warrior' },
 ];
 
-const MNOZNIK = Number(combatParams.ucieczka.mnoznik_ruchu);
-// Limit z DANYCH (niezalezny od gry): floor(bazowy ruch z units.json * mnoznik), min 1.
-// Hook zapisuje nazwe ANGIELSKA (ru.bu.nazwa = "Warrior", "Horseman", "Archer"), wiec dopasowanie po kolumnie "Nazwa EN" albo "Jednostka".
-function dataFleeCap(nazwa) {
-  const row = unitsRows.find(r => r['Nazwa EN'] === nazwa || r['Jednostka'] === nazwa);
-  if (!row) return { base: null, cap: null };
-  const base = Number(row['Ruch w bitwie (heksy)']);
-  return { base, cap: Math.max(1, Math.floor(base * MNOZNIK)) };
-}
-
-// Podsumowanie jednej bitwy. Uciekinier = jednostka z co najmniej jednym ruchem routed=true.
-// Liczby per tura dla uciekiniera liczone WYLACZNIE z ruchow zrootowanych (poprawka zarzutu 1).
-function summarize(res) {
-  const byUnit = {};
-  for (const m of res.moves) {
-    const u = (byUnit[m.id] ??= { id: m.id, nazwa: m.nazwa, side: m.side, normal: m.normal, fleeCap: m.fleeCap,
-      firstRoutedRound: null, perRoundAll: {}, perRoundRouted: {} });
-    const key = String(m.round);
-    u.perRoundAll[key] = (u.perRoundAll[key] ?? 0) + 1;
-    if (m.routed) {
-      u.perRoundRouted[key] = (u.perRoundRouted[key] ?? 0) + 1;
-      if (u.firstRoutedRound === null) u.firstRoutedRound = m.round;
-    }
-  }
-  const units = Object.values(byUnit).map(u => {
-    const { base, cap } = dataFleeCap(u.nazwa);
-    const routedVals = Object.values(u.perRoundRouted);
-    return {
-      ...u,
-      maxRoutedPerRound: Math.max(0, ...routedVals),
-      routedUnitRounds: routedVals.length,
-      totalAllSteps: Object.values(u.perRoundAll).reduce((a, b) => a + b, 0),
-      totalRoutedSteps: routedVals.reduce((a, b) => a + b, 0),
-      dataBase: base,
-      dataCap: cap,
-      // roznica miedzy mnoznikiem silnika (civ/teren) a danymi: gdy != 0, limit z danych nie jest porownywalny 1:1
-      normalVsDataDelta: base === null ? null : u.normal - base,
-      // zarzut 3: kontrola niezalezna od gry -- ile rund zrootowanych przekracza limit z danych
-      roundsAboveDataCap: cap === null ? null : routedVals.filter(v => v > cap).length,
-      // kontrola samoodniesieniowa (dla porownania z raportem): ile rund przekracza fleeCap z gry
-      roundsAboveGameCap: routedVals.filter(v => v > u.fleeCap).length,
-    };
-  });
-  const fleeing = units.filter(u => u.firstRoutedRound !== null);
-  const winnerSide = res.winner === 'atakujacy' ? 'atk' : res.winner === 'obronca' ? 'def' : null;
-  // UWAGA: zwyciezcy STOJACY (bez ruchu w danej turze) nie sa rejestrowani przez hook _doMove -- to znane ograniczenie.
-  const winners = units.filter(u => u.side === winnerSide && u.firstRoutedRound === null);
-  return { round: res.round, winner: res.winner, fleeing, winners, units };
-}
-
 (async () => {
+  const only = process.env.FVP_ONLY ? new Set(process.env.FVP_ONLY.split(',').map(Number)) : null;
   const server = await createServer({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, strictPort: false } });
   await server.listen();
   const browser = await chromium.launch({ headless: true, executablePath: exe, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const out = { generatedAt: new Date().toISOString(), mode: MODE, mnoznik: MNOZNIK, runs: [] };
+  const out = { generatedAt: new Date().toISOString(), mode: MODE, seeds: SEEDS, runs: [] };
   try {
-    for (const c of CASES) {
+    for (let ci = 0; ci < CASES.length; ci++) {
+      if (only && !only.has(ci)) continue;
+      const c = CASES[ci];
       for (const seed of SEEDS) {
         const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
         const errors = []; page.on('pageerror', e => errors.push(e.message));
-        const qs = `atk=${encodeURIComponent(c.atk)}&def=${encodeURIComponent(c.def)}&seed=${seed}&teren=Rownina&mode=${MODE}`;
-        await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tools/battle-flee-vs-pursuer-browser-entry.html?${qs}`, { waitUntil: 'load', timeout: 60000 });
+        const qs = new URLSearchParams({ atk: c.atk, def: c.def, seed: String(seed), teren: c.teren, mode: MODE });
+        if (c.force) { qs.set('force', c.force); qs.set('forceRound', String(c.forceRound)); }
+        if (c.mut) qs.set('mut', c.mut);
+        // Tryb reczny: istniejacy harness FLEE-MANUAL (battle-flee-manual-browser-entry.ts): route = rozbicie w turze 1, reczne sterowanie (bez rozkazow gracza).
+        const entry = c.manual ? 'battle-flee-manual-browser-entry.html' : 'battle-flee-vs-pursuer-browser-entry.html';
+        if (c.manual) { qs.delete('mode'); qs.set('route', c.route); qs.set('rounds', '6'); }
+        const t0 = Date.now();
+        await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tools/${entry}?${qs}`, { waitUntil: 'load', timeout: 60000 });
         await page.waitForFunction(() => window.__e2e?.ready === true, undefined, { timeout: 60000 });
         let timedOut = false;
         try { await page.waitForFunction(() => window.__e2e.done === true, undefined, { timeout: MAX_MS, polling: 500 }); } catch { timedOut = true; }
         const res = await page.evaluate(() => window.__e2e.result);
         await page.close();
-        const run = { case: c.name, atk: c.atk, def: c.def, seed, timedOut, errors, summary: res ? summarize(res) : null, rawMoves: res ? res.moves : [] };
+        const run = { idx: ci, case: c.name, atk: c.atk, def: c.def, teren: c.teren, mut: c.mut || null, force: c.force || null,
+          seed, timedOut, errors, sec: Math.round((Date.now() - t0) / 1000),
+          winner: res ? res.winner : null, rounds: res ? res.round : null, forced: res ? res.forced : null, tiles: res ? res.tiles : null,
+          moves: res ? (res.moves || res.log || []) : [], plans: res ? (res.plans || []) : [], manual: c.manual ? res : null };
         out.runs.push(run);
-        if (res) {
-          const s = run.summary;
-          console.log(JSON.stringify({ case: c.name, seed, winner: s.winner, rounds: s.round, timedOut, errors,
-            fleeing: s.fleeing.map(u => ({ id: u.id, nazwa: u.nazwa, normal: u.normal, dataBase: u.dataBase, cap: u.fleeCap, dataCap: u.dataCap,
-              firstRouted: u.firstRoutedRound, maxRoutedPerRound: u.maxRoutedPerRound, routedUnitRounds: u.routedUnitRounds,
-              roundsAboveGameCap: u.roundsAboveGameCap, roundsAboveDataCap: u.roundsAboveDataCap, totalRoutedSteps: u.totalRoutedSteps })),
-            winners: s.winners.map(u => ({ id: u.id, nazwa: u.nazwa, normal: u.normal, maxPerRound: Math.max(0, ...Object.values(u.perRoundAll)), total: u.totalAllSteps })) }));
-        } else {
-          console.log(JSON.stringify({ case: c.name, seed, timedOut, errors, note: 'brak wyniku' }));
-        }
+        console.log(JSON.stringify({ case: c.name, seed, winner: run.winner, rounds: run.rounds, sec: run.sec, timedOut, errors: errors.length, moves: run.moves.length, plans: run.plans.length }));
       }
+      // zapis po kazdym przypadku (odpornosc na przerwanie)
+      fs.writeFileSync(OUT, JSON.stringify(out));
     }
   } finally { await browser.close(); await server.close(); }
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+  fs.writeFileSync(OUT, JSON.stringify(out));
   console.log('WROTE ' + OUT);
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });
