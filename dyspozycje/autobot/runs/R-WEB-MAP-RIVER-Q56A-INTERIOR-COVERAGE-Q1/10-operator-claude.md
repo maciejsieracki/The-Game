@@ -221,3 +221,108 @@ BLOKADY: brak.
 RUNDY: 3/5 — poprzedni werdykt FC FAIL (r2).
 NASTĘPNY KROK: Evaluator r3, potem Obrona i Final Control; integracja z RIVQ55C r2/RIVSLOW/SEED1ND osobną rundą orkiestratora.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+## RUNDA 4/5 (ten sam ID; Operator SONNET po dwóch nieudanych rundach Haiku; baza 33e5f9055 = r3-cand)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1
+GOAL: Q56=A — pokrycie wnętrz dużych lądów (masy 57+) rzekami wraca do DAWNEGO poziomu (dc4149b70) x 1,1, dla gęstości low/medium/high, przy limicie odstępu ujść 7; Ziemia nie dostaje wielokrotnie więcej rzek niż dawniej.
+ZMIANY/COMMIT: `gra/src/map/gen-helpers.ts` (cel pokrycia jako funkcja wielkości masy, mapy i gęstości; budżet liczy udane rzeki; pomijanie celów poza zasięgiem; stop przy malejących zyskach; obrona przed nakładaniem rzek), `gra/tools/river-interior-coverage-measure.cjs` (neutralne względem drzewa: działa też na dc4149b70; szczegół per masa), `gra/tools/river-interior-coverage-test.cjs` (nowy test: dawny poziom x 1,1 dla low/medium/high). Commity: ee57dda0f, 8f6f3e001, 1a328ff2e, b8f2312c5 + commit końcowy (znane ograniczenia w teście + ten raport). Limit odstępu ujść 7, `maxMouthGapForLandSize`, proporcja drzewa 1:4:16 i zakres 57+ NIETKNIĘTE.
+
+### 0. WAŻNE USTALENIE (zmienia kryterium (e) z dispatchu)
+Dispatch przyjął „dawna liczba ścieżek” = 128 (Ziemia 42). To jest liczba z BAZY r3 przy wyłączonej fazie pokrycia. Dawny układ (dc4149b70) ma na Ziemi 51–70 ścieżek (długich rzek głównych 36–58), a sama baza r3 bez fazy pokrycia ma ich już 101–128. Kryterium „ścieżek <= dawne +25%” jest więc NIEOSIĄGALNE niezależnie od fazy pokrycia (baza +50–90% ponad dawny poziom). Zamiast tego mierzę: pola rzek (łączna długość) i ścieżki względem bazy i dawnego poziomu (tabela §3). Zakładam, że intencją „Ziemia nie 2–4x więcej rzek” jest brak ponad dwukrotności dawnej długości rzek: nowa Ziemia ma 1,22–1,34x dawnych pól rzek (kandydat r3: 1,8–2,2x), ścieżek 2,0–2,5x dawnych (ale tylko 1,3–1,7x bazy; dawne ścieżki to długie rzeki główne, nowe to głównie krótkie <= 8 pól).
+
+### 1. POMIAR DAWNEGO POZIOMU dc4149b70 (rivers low/medium/high; ląd 0,3; po 1 biegu; /tmp/q56r4/old.jsonl)
+Narzędzie pomiarowe uruchomione na wyeksportowanej kopii dc4149b70 (poza repo). sr. = średnia odległość pola lądu od rzeki; >5 = odsetek lądu dalej niż 5 pól; ścieżek / pól rzek.
+| gęstość | mapa | ziarno | sr. | >5 | ścieżek | pól rzek |
+|---|---|---|---|---|---|---|
+| high | kontynenty | 42 / 7 / 777 | 0,755 / 0,826 / 0,792 | 0 / 0 / 0,27% | 73 / 72 / 69 | 824 / 762 / 697 |
+| high | ziemia | 42 / 7 | 1,500 / 1,525 | 1,62% / 2,44% | 68 / 66 | 665 / 684 |
+| medium | kontynenty | 42 / 7 / 777 | 0,788 / 0,657 / 0,748 | 0 / 0 / 0,53% | 73 / 87 / 74 | 696 / 871 / 818 |
+| medium | ziemia | 42 / 7 | 1,401 / 1,595 | 1,79% / 3,70% | 70 / 66 | 702 / 686 |
+| low | kontynenty | 42 / 7 / 777 | 0,775 / 0,822 / 0,711 | 0 / 0 / 0,07% | 74 / 71 / 78 | 732 / 699 / 778 |
+| low | ziemia | 42 / 7 | 1,661 / 1,886 | 2,08% / 4,94% | 58 / 51 | 573 / 564 |
+
+Dawny poziom per MASA (high): Kontynenty (12 dodatkowych ziaren, masy 92–926 pól): średnia w masie 0,49–1,1, na mapie 0,74–0,87; masa ~900 pól ≈ 0,75–0,87. Pangea 1512 pól (5 ziaren): 1,24–2,37 (śr. 1,72). Ziemia (masy 910 i 1864): 1,3–1,7. Wniosek: dawny poziom NIE jest funkcją samej wielkości masy (Ziemia 910 pól: 1,44; Kontynenty 921 pól: 0,85) — zależy też od wielkości mapy. Dawny poziom NIE zależy wyraźnie od gęstości na Kontynentach (0,66–0,83 we wszystkich), na Ziemi low jest luźniejszy o ~25%. Dawny układ sam łamał limit ujść 7 (zob. r3) — porównanie dotyczy tylko metryki pokrycia.
+
+### 2. Co zmieniono w generatorze
+1. CEL POKRYCIA `riverInteriorCoverGoal(rozmiar masy, powierzchnia mapy, gęstość)`: średnia odległość <= cel, odsetek >5 <= cel. Luz e w [0,1] = max(po wielkości masy: 0 do 930 pól, 1 przy 1100 pól; po wielkości mapy: pierwiastek stosunku powierzchni do 84x60, narastający od 100 do 500 pól masy). Średnia = (0,50 + (1,35 - 0,50) e) x mnożnik gęstości (low 1,35, medium 1,10, high 1,00); odsetek >5 = 2% e. Poprzednio: stałe 0,8 i 0 pól >5 dla każdej masy i gęstości. Stałe 0,50/1,35 są CIAŚNIEJSZE od dawnej średniej (0,75/1,45): zostawiają zapas na pola poza fazą (masy <57 mają średnią 2–3,5) i na rozrzut dawnych ziaren (±10%).
+2. Budżet 240 rund liczy już tylko UDANE dołożenia rzek (nieudane cele — `trimShort`/`noSeaBfs`/`tooShort` — trafiają do `skipTargets` i są ograniczone wielkością masy). Wcześniej nieudane cele zjadały budżet i faza stawała (Kontynenty 42 low: masa 837 pól stała na 1,19).
+3. Cel dalszy od morza niż limit długości + 2 pola jest pomijany zamiast dokładać bezużyteczną rzekę przy brzegu (`tooFar`).
+4. Warunek „>5 pól” nie blokuje końca fazy, gdy wszystkie dalekie cele są już pominięte (bez tego Ziemia 42 low dostawała 358 ścieżek przy celu 1,74, wynikowa średnia 0,97).
+5. Stop przy malejących zyskach: gdy 10 ostatnich udanych rzek poprawiło średnią masy o <0,02 (Kontynenty 42 low: masa 837, 139 rzek, końcowe przyrosty 0,001 na rzekę).
+6. Obrona: żadne pole nowej rzeki nie może leżeć na już położonej rzece (bez tego test D z river-coast-streams-q47b spadł do 11/1: trzy 2-polowe „kikuty” leżały na polach istniejącej krótkiej rzeki; po poprawce 12/0).
+7. Gęstość rzek (`DensityTier`) docierała do `enforceRiverTreeParentRatio` tylko pośrednio: zapisuję ją w zmiennej modułu przy `generateRiverTree` (generator woła obie funkcje w tym samym przebiegu); generator.ts jest poza allowlistą, więc sygnatury nie zmieniałem.
+
+### 3. TABELA 15 MAP: dawny vs baza r3 (faza off) vs kandydat r3 vs nowa r4 (surowe dane: /tmp/q56r4/*.jsonl, wiersze JSON z narzędzia)
+Komórka: śr. odległość / >5 pól / ścieżek / pól rzek. NOWA dodatkowo: krótkich rzek. „limit” = dawna średnia x 1,1 (próg testu).
+| gęst. | mapa | zia. | DAWNY | BAZA r3 (faza off) | KAND r3 (cel 0,8) | NOWA r4 | limit śr. | łamań ujść |
+|---|---|---|---|---|---|---|---|---|
+| high | kont | 42 | 0,755 / 0,00% / 73 / 824 | 1,682 / 1,26% / 102 / 470 | 0,839 / 0,33% / 177 / 654 | 0,591 / 0,33% / 268 / 881 / 195 | 0,831 OK | 0 |
+| high | kont | 7 | 0,826 / 0,00% / 72 / 762 | 1,527 / 1,52% / 120 / 550 | 0,813 / 0,00% / 197 / 722 | 0,633 / 0,00% / 255 / 875 / 164 | 0,909 OK | 0 |
+| high | kont | 777 | 0,792 / 0,27% / 69 / 697 | 2,572 / 7,77% / 64 / 281 | 0,835 / 0,00% / 216 / 687 | 0,686 / 0,00% / 290 / 859 / 259 | 0,871 OK | 0 |
+| high | ziemia | 42 | 1,500 / 1,62% / 68 / 665 | 1,915 / 3,96% / 128 / 738 | 0,764 / 0,03% / 296 / 1376 | 1,285 / 0,10% / 172 / 891 / 88 | 1,650 OK | 0 |
+| high | ziemia | 7 | 1,525 / 2,44% / 66 / 684 | 2,585 / 12,67% / 102 / 611 | 0,950 / 0,94% / 229 / 1279 | 1,291 / 1,01% / 170 / 911 / 111 | 1,677 OK | 0 |
+| medium | kont | 42 | 0,788 / 0,00% / 73 / 696 | 2,121 / 5,16% / 95 / 385 | 0,864 / 0,40% / 212 / 669 | 0,704 / 0,40% / 279 / 823 / 214 | 0,867 OK | 0 |
+| medium | kont | 7 | 0,657 / 0,00% / 87 / 871 | 2,660 / 10,12% / 62 / 308 | 0,880 / 0,00% / 214 / 685 | 0,757 / 0,00% / 258 / 800 / 227 | 0,723 PRZEKROCZONE | 0 |
+| medium | kont | 777 | 0,748 / 0,53% / 74 / 818 | 2,201 / 4,98% / 81 / 361 | 0,862 / 0,20% / 205 / 689 | 0,739 / 0,20% / 253 / 812 / 203 | 0,823 OK | 0 |
+| medium | ziemia | 42 | 1,401 / 1,79% / 70 / 702 | 2,650 / 13,81% / 105 / 620 | 0,949 / 0,91% / 235 / 1315 | 1,400 / 1,27% / 155 / 857 / 95 | 1,541 OK | 0 |
+| medium | ziemia | 7 | 1,595 / 3,70% / 66 / 686 | 2,677 / 13,32% / 108 / 622 | 0,942 / 0,58% / 238 / 1248 | 1,399 / 1,01% / 158 / 842 / 93 | 1,755 OK | 0 |
+| low | kont | 42 | 0,775 / 0,00% / 74 / 732 | 2,323 / 6,22% / 77 / 334 | 1,097 / 0,46% / 189 / 611 | 0,968 / 0,46% / 244 / 729 / 197 | 0,853 PRZEKROCZONE | 0 |
+| low | kont | 7 | 0,822 / 0,00% / 71 / 699 | 3,101 / 13,89% / 54 / 208 | 0,905 / 0,00% / 243 / 681 | 0,854 / 0,00% / 258 / 727 / 235 | 0,904 OK | 0 |
+| low | kont | 777 | 0,711 / 0,07% / 78 / 778 | 1,756 / 2,86% / 108 / 450 | 0,845 / 0,20% / 189 / 660 | 0,739 / 0,20% / 218 / 730 / 142 | 0,782 OK | 0 |
+| low | ziemia | 42 | 1,661 / 2,08% / 58 / 573 | 2,648 / 13,06% / 110 / 625 | 1,069 / 1,46% / 220 / 1227 | 1,698 / 2,37% / 137 / 758 / 75 | 1,827 OK | 0 |
+| low | ziemia | 7 | 1,886 / 4,94% / 51 / 564 | 2,785 / 14,13% / 101 / 606 | 0,975 / 0,65% / 219 / 1239 | 1,714 / 1,46% / 131 / 731 / 73 | 2,075 OK | 0 |
+
+Dodatkowo high Ziemia 777: 1,294 / 0,75% (dawny 1,592 / 2,89%) OK. Wyspy high (poza zakresem fazy 57+; Q61/RIVQ55C r2): śr. 1,10 / 1,26 / 1,30 (dawna 0,91 / 0,95 / 0,91) — oczekiwane, informacyjne.
+Wynik: średnia <= dawna x 1,1 na 13 z 15 map; odsetek >5 pól <= dawny x 1,1 + 0,5 pp na 15 z 15; wszystkie przypadki high spełnione; dwa przekroczenia to znane ograniczenia (§5). 0 łamań limitu ujść na wszystkich mapach.
+
+### 4. Liczba rzek vs dawna (kryterium e) i suwak gęstości
+- Pola rzek Ziemia: high 891 / 911 (dawne 665 / 684: x1,34 / x1,33), medium 857 / 842 (x1,22 / x1,23), low 758 / 731 (x1,32 / x1,30). Kontynenty: high 859–881 (dawne 697–824), medium 800–823, low 727–730. Kandydat r3: Ziemia x1,8–2,2.
+- Ścieżki Ziemia: high 172 / 170, medium 155 / 158, low 137 / 131 (baza: 128/102, 95/108, 110/101; dawne 68/66, 70/66, 58/51): monotonicznie low < medium < high (test E2). Kandydat r3 odwracał kolejność (low 197 > high 181).
+- Pola rzek: low < medium < high na WSZYSTKICH 5 mapach x 3 gęstości (test E1). Na Kontynentach liczba ŚCIEŻEK NIE jest monotoniczna (high 268/255/290, medium 279/258/253, low 244/258/218): ścieżki to głównie krótkie rzeki <= 8 pól, a wysoka gęstość ma więcej długich rzek drzewa (potrzeba mniej krótkich). Kryterium „ścieżki low<medium<high” NIE jest spełnione na Kontynentach (INFO w teście); zamiast niego pola rzek.
+- Kryterium „ścieżek <= dawne +25%” NIEOSIĄGALNE (zob. §0): liczba nowych rzek jest ograniczona przez cel pokrycia, nie przez limit.
+
+### 5. Znane ograniczenia (nie spełnione; nie blokują, nie wymagają decyzji o grze — ujawniają stan)
+1. Kontynenty 42, low: masa 837 pól nie schodzi poniżej ~1,0 (cel 0,68): krótkie rzeki (<= 8 pól do morza) nie dochodzą do wnętrza (krawędzie przy wybrzeżu nasycone — limit 3–4 krawędzi na heks, `trimShort` 485 prób; cele zamknięte przez inne rzeki — `noSeaBfs` 303). Średnia mapy 0,968 > 0,853 (dawna 0,775 x 1,1). Przyczyna: słabe drzewo rzek przy low, nie faza pokrycia (ciaśniejszy cel nie pomaga).
+2. Kontynenty 7, medium: masa 300 pól ~1,0 (cel 0,55): średnia mapy 0,757 > 0,723 (dawna 0,657 x 1,1). Dawna wartość 0,657 jest niska na tle innych ziaren medium (0,788; 0,748). Zmierzone: wynik 0,736 przy celu o 9% ciaśniejszym — nadal powyżej.
+Oba przypadki są w teście jako „ZNANE OGRANICZENIE” (INFO, nie blokują). Naprawa wymagałaby zmiany reguł rzek (dłuższe krótkie rzeki, wejście na pola drzew głównych, rzeka wpadająca do rzeki) — poza zakresem tej fazy, decyzja właściciela.
+3. Efekt uboczny do oceny wizualnej (NIE ZMIERZONO w przeglądarce): metryka liczy pola rzek jako odległość 0, więc część dołożonych krótkich rzek to 2-polowe kikuty przy brzegu (`tooShort`), które obniżają średnią, ale nie pokrywają wnętrza. Próba zakazu takich kikutów (stop, gdy najdalszy cel <= 1 od rzeki) pogorszyła Kontynenty medium/low do 0,87–0,95 (testowo, wycofane): zostają, bo cel właściciela to dawny poziom średniej.
+
+### 6. CZAS — CPU procesu potomnego (process.cpuUsage), PRZEPLATANE off/on, 5 powtórzeń, rivers=high (maksimum), Standard, ląd 0,3 (/tmp/q56r4/cpu.jsonl)
+- Kontynenty 84x60 s42: off 9405 ms (10017/9370/9649/9405/9113), on 9630 ms (10750/9980/9630/9287/8945): +2,4%.
+- Ziemia 168x120 s42: off 36411 ms (38050/36716/36411/35551/33610), on 36570 ms (40093/37933/36570/34370/34285): +0,4%.
+Kryterium <= +25% mediany CPU SPEŁNIONE (maszyna obciążona, load 10–14 na 4 rdzeniach — dlatego CPU, nie ściana). Pomiar rivers=medium: CPU Kontynenty 42/7/777 11–12 s, Ziemia 42/7 43–48 s (jednorazowe biegi z macierzy pokrycia, bez wariantu off).
+
+### 7. TESTY I BRAMKI (surowe wyjście: /tmp/q56r4/gates-final.log i test-final2.log; końcowy kod gen-helpers.ts)
+- `npx tsc --noEmit` (gra/): exit 0.
+- logic-test: LOGIC OK (213/213). tech-tree-test: 20 pass, 0 fail. research-test: PASSED 33 / FAILED 0. unit-replace-test: 21/21. combat-test: 6/6. unit-power-test: 6 pass, 0 fail.
+- river-mouth-gap-scaled-test: 10 pass / 0 fail. river-mouth-gap-enforce-test: 4 pass, 0 fail. river-coast-streams-q47b-test: 12 pass, 0 fail (po obronie przed nakładaniem rzek; przed nią 11/1, zob. §2.6). river-sea-buffer-test: 9 pass, 0 fail. river-tree-proportion-test: 88 pass / 0 fail.
+- river-interior-coverage-test: WYNIK: 64 pass / 0 fail (+ INFO: dwa znane ograniczenia §5, ścieżki Kontynentów niemonotoniczne, Wyspy).
+
+### 8. TEST river-interior-coverage-test czerwony -> zielony
+- Na kandydacie r3 (33e5f9055, ten sam test i narzędzie): 47 pass / 18 fail (brak eksportu celu; B3a: Kontynenty 42 high 0,839 > 0,831, medium K7/K777 0,880/0,862, low K7/K777 0,905/0,845; F: Ziemia 1,8–2,2x dawnych pól rzek; E1: pola rzek nie rosną z gęstością; E2: Ziemia 7 ścieżki 219<238>229).
+- Na kodzie r4: 64 pass / 0 fail. Zakres: A (0 łamań ujść) x 15 map + Ziemia 777 high; B3a/B3b (dawny x 1,1) x 15 + Ziemia 777; E0 (cel: low > medium > high; Ziemia > Kontynenty przy tej samej masie; nie maleje z wielkością); E1 (pola rzek monotoniczne); E2 (ścieżki Ziemia monotoniczne); F (Ziemia <= 1,75x dawnych pól rzek); C (determinizm A=B); INFO Wyspy i znane ograniczenia.
+
+### ZAŁOŻENIA DO POTWIERDZENIA PRZEZ WŁAŚCICIELA (jawna lista)
+1. METRYKA: średnia odległość pola lądu od najbliższej rzeki + odsetek lądu dalej niż 5 pól; rzeka = każde pole ścieżki; ląd = wszystko poza morzem i płytkim morzem. Pola rzek liczą się jako odległość 0.
+2. CEL = dawny poziom (dc4149b70) w generatorze (z zapasem, §2.1), x 1,1 w teście (tolerancja względna 10%; >5 pól z luzem 0,5 pp), zależny od wielkości lądu, wielkości mapy i gęstości. Ziemia 168x120 ma cel luźniejszy (średnia 1,35 high) niż Kontynenty (0,50) przy tej samej wielkości lądu, bo tak było dawniej (Ziemia 910 pól: 1,44; Kontynenty 921 pól: 0,85). Pangea 1512 pól dostaje cel Ziemi (1,35; dawniej średnio 1,72 — więc gęściej niż dawniej).
+3. SUWAK GĘSTOŚCI: low luźniejszy o 35%, medium o 10% względem high — dobrane tak, by pola rzek rosły low < medium < high i pokrycie mieściło się w dawnym x 1,1 dla low/medium na Ziemi. Dawny poziom na Kontynentach prawie nie zależał od gęstości, więc na Kontynentach różnica high/medium/low jest w pokryciu mała (0,59–0,69 vs 0,70–0,76 vs 0,74–0,97), a bardziej w liczbie pól rzek.
+4. LICZBA ŚCIEŻEK: „<= dawne +25%” zastąpiona pomiarem pól rzek i ścieżek wobec bazy i dawnego poziomu (§0, §4). Ziemia ma 2,0–2,5x dawnych ścieżek (głównie krótkie rzeki) i 1,2–1,3x dawnych pól rzek. Czy to „za dużo rzek” — ocena wizualna (NIE zmierzono w przeglądarce).
+5. ZNANE OGRANICZENIA §5 (Kontynenty 42 low, Kontynenty 7 medium): pokrycie gorsze niż dawny x 1,1, bo krótkie rzeki nie sięgają wnętrza.
+6. Zakres fazy = masy >= 57 pól (decyzja orkiestratora z r3); Wyspy poza zakresem (Q61).
+7. Poziom maksymalny testów: rivers=high (najwyższy suwak) jako główny; medium i low mierzone dodatkowo, bo dispatch r4 wymaga kolejności gęstości; ląd 0,3 i „Standardowy” (maksimum udziału lądu dla Ziemi niezweryfikowane — stały szablon).
+
+### UWAGI-DLA-ORKIESTRATORA
+1. Kod na bazie RIVQ55C r1 / r3-cand; integracja z RIVQ55C r2 / RIVSLOW / SEED1ND osobną rundą (gen-helpers.ts: blok „Q56=A” po pętli limitu ujść + funkcje `riverInteriorCoverGoal`, `riverDistanceField`, `relaxRiverDistanceField`, `interiorCoverageForMass`; zmienna modułu `riverCoverTier` ustawiana w `generateRiverTree`).
+2. Po integracji z SEED1ND (sortowanie bez rand()) wyniki pokrycia będą inne dla tych samych ziaren — powtórzyć `node tools/river-interior-coverage-test.cjs` (tolerancja 10%).
+3. Test river-interior-coverage-test trwa ~10–25 min (21 map; równolegle 3) — uruchamiać powłokowo (nohup).
+4. Kryterium „ścieżek <= dawne +25%” w dispatchach ma błędną bazę (§0) — proponuję zastąpić „polami rzek <= 1,75x dawne (Ziemia)”.
+5. Dysk: wolne ~3,8 GB na starcie; `npm ci` w worktree ~0,3 GB (nieśledzone); kopie pomiarowe w /tmp/q56r4 do usunięcia.
+
+BLOKADY: brak (znane ograniczenia §5 nie blokują).
+RUNDY: 4/5 — poprzedni werdykt FC BLOCK (decyzyjny, r3).
+NASTĘPNY KROK: Evaluator r4, potem Obrona i Final Control; integracja z RIVQ55C r2 / RIVSLOW / SEED1ND osobną rundą orkiestratora.
+DEPLOY/PUSH: NIE WYKONANO

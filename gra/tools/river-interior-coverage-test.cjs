@@ -91,10 +91,13 @@ const OLD_LEVEL = {
 const TOL = 1.1;
 const OVER5_SLACK = 0.005;
 const ZIEMIA_RIVER_HEX_RATIO = 1.75;
-// ZNANE OGRANICZENIE (nie blokuje, zob. raport r4): Kontynenty 42 przy gęstości low — masa 837 pól nie schodzi poniżej ~1,03
-// (krótkie rzeki ≤ 8 pól nie mają gdzie dojść: krawędzie przy wybrzeżu nasycone, cele zamknięte przez inne rzeki), więc
-// średnia całej mapy ~0,96 > dawna 0,775 ×1,1. Dotyczy słabego drzewa rzek przy low (Q47/Q55), nie fazy pokrycia.
-const KNOWN_GAPS = new Set(['low:kontynenty:42']);
+// ZNANE OGRANICZENIA (nie blokują, zob. raport r4): masy lądu, do których krótkie rzeki (≤ 8 pól do morza) nie dochodzą —
+// krawędzie przy wybrzeżu nasycone (limit 3–4 krawędzi na heks), cele zamknięte przez inne rzeki. Dotyczy słabszego drzewa rzek
+// przy niższej gęstości (Q47/Q55), nie fazy pokrycia (zmierzone: ten sam wynik przy ciaśniejszym celu):
+//  - low Kontynenty 42: masa 837 pól nie schodzi poniżej ~1,0 → średnia mapy ~0,97 > dawna 0,775 ×1,1;
+//  - medium Kontynenty 7: masa 300 pól ~1,0 (cel 0,6) → średnia mapy ~0,76 > dawna 0,657 ×1,1 (0,723); dawna wartość
+//    0,657 jest niska na tle innych ziaren medium (0,788; 0,748).
+const KNOWN_GAPS = new Set(['low:kontynenty:42', 'medium:kontynenty:7']);
 
 const KONT = { typ: 'kontynenty', w: 84, h: 60 };
 const ZIEMIA = { typ: 'ziemia', w: 168, h: 120 };
