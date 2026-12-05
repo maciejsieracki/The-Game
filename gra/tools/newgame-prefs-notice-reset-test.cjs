@@ -38,6 +38,20 @@ function check(label, cond, detail) {
 }
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+/**
+ * Ręczna zmiana Barbarzyńców z ustawienia standardowego na odchylone (strzałka w głównej siatce kroku 4).
+ * Zwraca liczbę oznaczeń „inne niż standard” po zmianie (sprawdzenie, że odchylenie faktycznie zaszło).
+ */
+async function manualBarbariansOffStandard(page) {
+  const row = page.locator('.civ-newgame .sett-grid .srow', { has: page.locator('.sl', { hasText: 'Barbarzyńcy' }) }).first();
+  for (let i = 0; i < 3 && (await row.locator('.sv').textContent())?.trim() === 'Normalny'; i++) {
+    await row.locator('.arr').last().click();
+    await wait(120);
+  }
+  await wait(150);
+  return badgeCount(page);
+}
+
 async function buildBundle(bundle) {
   const entry = path.join(TMP, 'entry.ts');
   fs.writeFileSync(entry, `
@@ -162,6 +176,10 @@ async function scenarioFresh(browser, origin, bundle) {
     const values = await readAllValues(page);
     check('brak oznaczeń w oknie „Zaawansowane opcje”', values.modalBadges === 0, values.modalBadges);
     fs.writeFileSync(path.join(TMP, 'fresh-values.json'), JSON.stringify(values));
+    // Ręczna zmiana bez zapisu (świeża instalacja): oznaczenie tak, napis „z ostatniej gry” NIE (strażnik prefsFromStorage).
+    const freshBadges = await manualBarbariansOffStandard(page);
+    check(`świeża instalacja + ręczna zmiana Barbarzyńców: oznaczenie pojawia się (zmierzone: ${freshBadges})`, freshBadges >= 1, freshBadges);
+    check('świeża instalacja + ręczna zmiana: napis „Ustawienia z ostatniej gry” NIE pojawia się', (await page.locator('.civ-newgame .np-title').count()) === 0, await page.locator('.civ-newgame .np-title').count());
     check('brak błędów JS (świeża instalacja)', errors.length === 0, errors.slice(0, 3));
     return values;
   } finally { await ctx.close(); }
@@ -336,6 +354,10 @@ async function scenarioReset(browser, origin, bundle, freshValues) {
         && JSON.stringify(again.adv) === JSON.stringify(freshValues.adv));
     } finally { await reopened.close(); }
 
+    // Po resecie ręczna zmiana (bez nowego zapisu) pokazuje oznaczenie, ale NIE napis „z ostatniej gry”.
+    const resetBadges = await manualBarbariansOffStandard(page);
+    check(`po resecie + ręczna zmiana Barbarzyńców: oznaczenie pojawia się (zmierzone: ${resetBadges})`, resetBadges >= 1, resetBadges);
+    check('po resecie + ręczna zmiana: napis „Ustawienia z ostatniej gry” NIE pojawia się', (await page.locator('.civ-newgame .np-title').count()) === 0, await page.locator('.civ-newgame .np-title').count());
     await page.screenshot({ path: path.join(EVIDENCE_DIR, 'prefs-notice-step4-after-reset-1280.png') });
     check('brak błędów JS (reset)', errors.length === 0, errors.slice(0, 3));
   } finally { await ctx.close(); }
