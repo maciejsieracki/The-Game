@@ -15,4 +15,6 @@
 
 **1 / sprawdź:** stan czatu, kandydat, wynik i blokada. **2 / plan:** odśwież zależności i zapas kart. **3 / sprzątnij:** tylko po zakończeniu, commicie, potwierdzonym pushu CIV-0 i zachowaniu dowodów. Potem następna kwalifikowana karta.
 
+**Uzupełnianie puli:** po każdym etapie kierownik przelicza przyszłe karty. Jeśli zostało 19, sam znajduje i wpisuje następną sensowną kartę z własnego zakresu, z zależnością, kryterium i źródłem. Nie czeka na zgodę na wpis. CIV-0 przegląda nowe karty na każdym heartbeacie; dopisanie do kolejki nie uruchamia pracy.
+
 Źródła, pliki agents/ i handoffy z 4 grudnia zachowano historycznie. Dawny opis odczytu co godzinę, raportowania przez pliki, autonomicznego wyczerpania kolejki albo integracji przez użytkownika nie obowiązuje w bieżącym trybie.
