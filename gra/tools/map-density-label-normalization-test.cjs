@@ -67,6 +67,14 @@ try {
   assert(M.isLargeMapMenuLabel('Mały') === false, "isLargeMapMenuLabel('Mały') = false");
   assert(M.isLargeMapMenuLabel('Standardowy') === false, "isLargeMapMenuLabel('Standardowy') = false");
 
+  // Pokrycie każdego składnika normalizacji (ż/ź/ś/ć/ń): etykieta z danym znakiem
+  // musi po złożeniu trafić w klucz. Bez danej gałęzi wynik się zmienia.
+  // ż: 'Duży' i 'Dużo' (test wyżej). ź: 'Duźy'. ś: 'Niśka'. ń: 'Ogromńy'.
+  // ć: brak klucza z literą c w publicznym API, więc ć nie da się sprawdzić bez zmiany źródła (zapisane w raporcie).
+  assert(M.isLargeMapMenuLabel('Duźy') === true, "isLargeMapMenuLabel('Duźy') = true (ź→z)");
+  assert(M.qualityTierFromLabel('Niśka') === 'low', "qualityTierFromLabel('Niśka') = low (ś→s)");
+  assert(M.isLargeMapMenuLabel('Ogromńy') === true, "isLargeMapMenuLabel('Ogromńy') = true (ń→n)");
+
   // Ścieżka kreatora: worldGenerationPresetFromLabels przyjmuje etykiety z ui-params.
   const preset = M.worldGenerationPresetFromLabels({
     resources: 'Dużo',
