@@ -78,6 +78,9 @@ const st = {
   byCaller: {} as Record<string, { n: number; fwd: number; lat: number; bwd: number; osc: number }>,
   // r3: decision trace of oscillating steps (A->B->A within 4 steps) of non-routed infantry attackers/defenders.
   oscTrace: [] as any[],
+  // r3: steps taken by _continueAfterStrike (post-strike continuation, introduced 2026-11-15 by FULL-MOVE-THEN-STRIKE-AT-END).
+  // Measured vs the struck enemy (A) and vs the nearest OTHER living enemy (B = candidate of the continuation).
+  postStrike: { n: 0, awayFromStruck: 0, flatStruck: 0, towardStruck: 0, towardNext: 0, flatNext: 0, awayNext: 0, noNext: 0, nextChanged: 0, samples: [] as any[] },
 };
 st.units = unitList;
 (window as any).__sw = st;
@@ -126,12 +129,32 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
     const B = (st.byCaller[cat] ??= { n: 0, fwd: 0, lat: 0, bwd: 0, osc: 0 });
     B.n++;
     if (after < before) B.fwd++; else if (after > before) B.bwd++; else B.lat++;
+    const occ = (c: number, r: number) => { const o = scene.occByKey.get(c + ',' + r); return o ? (o.side === ru.side ? 'ally' : 'enemy') : 'free'; };
     const destK = col + ',' + row;
     const isOsc = U.hist.slice(-4).includes(destK);
     if (isOsc) B.osc++;
+    if (fr[0] === 'stepOn' && fr[1] === '_continueAfterStrike') {
+      const P = st.postStrike;
+      P.n++;
+      const A = ru.struckTargetId ? scene._findUnitById?.(ru.struckTargetId) : null;
+      if (A && alive(A)) {
+        const dB = Math.abs(A.q - ru.q) + Math.abs(A.r - ru.r), dA = Math.abs(A.q - col) + Math.abs(A.r - row);
+        if (dA > dB) P.awayFromStruck++; else if (dA < dB) P.towardStruck++; else P.flatStruck++;
+      }
+      const foes = (ru.side === 'atk' ? scene.def : scene.atk).filter((e: any) => alive(e) && e !== A);
+      let bestE: any = null, bestD = Infinity;
+      for (const e of foes) { const m = Math.abs(e.q - ru.q) + Math.abs(e.r - ru.r); if (m < bestD) { bestD = m; bestE = e; } }
+      if (!bestE) P.noNext++;
+      else {
+        const dA2 = Math.abs(bestE.q - col) + Math.abs(bestE.r - row);
+        if (dA2 < bestD) P.towardNext++; else if (dA2 > bestD) P.awayNext++; else P.flatNext++;
+      }
+      if (P.samples.length < 60) P.samples.push({ unit: U.idx, role: roleOf(ru), round: scene.roundNo, from: [ru.q, ru.r], to: [col, row],
+        struck: A ? [A.q, A.r] : null, next: bestE ? [bestE.q, bestE.r] : null, moveLeft: ru.moveLeft,
+        nb: [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dc, dr]) => [dc, dr, occ(ru.q + dc, ru.r + dr), scene._passableForUnit(ru, ru.q + dc, ru.r + dr) ? 1 : 0]) });
+    }
     if (isOsc && !ru.routed && !ru.mounted && !ru.ranged && st.oscTrace.length < 400) {
       const [, nObj] = nearestObj(ru, ru.q, ru.r);
-      const occ = (c: number, r: number) => { const o = scene.occByKey.get(c + ',' + r); return o ? (o.side === ru.side ? 'ally' : 'enemy') : 'free'; };
       st.oscTrace.push({ unit: U.idx, role: roleOf(ru), round: scene.roundNo, from: [ru.q, ru.r], to: [col, row], hist: U.hist.slice(),
         near: nObj ? [nObj.q, nObj.r, nObj.mounted ? 'M' : nObj.ranged ? 'R' : 'I'] : null, mBefore: before, mAfter: after,
         frames: fr, moveLeft: ru.moveLeft, order: ru.playerOrder?.type, doctrine: ru.autoPlay ?? undefined,
@@ -164,5 +187,5 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
 scene.play(() => {});
 scene._setSpeedIdx(9, { clamp: true });
 if (scene._manualMode) scene._toggleManualMode();
-setInterval(() => { if (scene.finished) (window as any).__swFinished = true; }, 500);
+setInterval(() => { if (scene.finished) { (st as any).rounds = scene.roundNo; (st as any).alive = { atk: scene.atk.filter(alive).length, def: scene.def.filter(alive).length }; (window as any).__swFinished = true; } }, 500);
 (window as any).__swReady = true;
