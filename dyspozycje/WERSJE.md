@@ -1,3 +1,9 @@
+## ROBOCZA 2c68f4e0 -- 2026-12-05 -- FALA 965: Obróbka drewna z ilustrowanym komunikatem i kartą (testowa)
+
+- Obróbka drewna: ilustrowany komunikat odkrycia i istniejąca karta wynalazku z tą samą ilustracją; rozwinięcie przewija się osobno, a „Wróć” przywraca miejsce czytania. Mechaniki bez zmian.
+- Weryfikacja: Typecheck i Vite PASS; Chromium: odkrycie w nowej grze, 6/6 przejść do właściwej karty na 928×600, 360×640 i 360×480; testy zamknięcia i przywracania fokusu PASS. Pakiety audio bez zmian.
+- Źródło: `72a27b38fe1e5c1b2dae9caaa42615a101be05a8`. Pierwsza karta, tylko Obróbka drewna; nie sprawdzano innych przeglądarek ani nowych zachowań playtestów.
+
 ## ROBOCZA 4d4ed100 -- 2026-12-05 -- FALA 964: kreator nowej gry pokazuje ustawienia z ostatniej gry (testowa)
 
 - Kreator nowej gry: gdy zapamiętane ustawienia odbiegają od standardu, pokazuje napis „Ustawienia z ostatniej gry”, oznacza każde odchylenie („inne niż standard · standard: X”, także w Zaawansowanych) i ma przycisk „Przywróć domyślne” (wszystko na standard, bez wyjścia z kreatora, bez kasowania zapisów gier); przy wartościach standardowych brak napisu. Zapamiętywanie ustawień bez zmian.

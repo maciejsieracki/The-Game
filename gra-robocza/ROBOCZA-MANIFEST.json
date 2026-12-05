@@ -1,39 +1,41 @@
 {
-  "releaseState": "ROBOCZA FALA 950 — opublikowana",
+  "releaseState": "ROBOCZA FALA 965 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "4d4ed1000b381ec76ba29d6c96cda8ef",
-  "bundleSha256": "9d191aca1662b7aa9e0337ce17d4486c4fe2c41c91e73a257bb92e1ba0306b2e",
-  "bundleBytes": 15079844,
+  "bundleMd5": "2c68f4e0d170611666c18747171fd063",
+  "bundleSha256": "999d65240372848c21352955a791cb63e0c6473149ac142eeeaf45167eddf4c5",
+  "bundleBytes": 15409857,
   "sourceSnapshot": {
-    "source": "main fdc46254189e03267fff5b63d80e9e23acdd2ae1 + merge FC NEWGAMEPREFS r2 b17dc472a36ddb6cc0a2dd2d0e4720976e725cbc",
-    "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
+    "source": "72a27b38fe1e5c1b2dae9caaa42615a101be05a8",
+    "tree": "fa7e8f1689c648312b0ce3f3c5b8380d0120e5e5",
+    "testedIndexSha256": "4d4fbb15b083b3e58093dbb1e328238aa03e418c1880768bca8eff51e55b2578",
+    "build": "Vite singlefile, ROBOCZA stamp"
   },
   "scope": [
-    "FALA 964: Kreator nowej gry: gdy zapamiętane ustawienia odbiegają od standardu, pokazuje napis „Ustawienia z ostatniej gry”, oznacza każde odchylenie („inne niż standard · standard: X”, także w Zaawansowanych) i ma przycisk „Przywróć domyślne” (wszystko na standard, bez wyjścia z kreatora, bez kasowania zapisów gier); przy wartościach standardowych brak napisu. Zapamiętywanie ustawień bez zmian."
+    "FALA 965: Obróbka drewna: ilustrowany komunikat odkrycia i istniejąca karta wynalazku z tą samą ilustracją; rozwinięcie przewija się osobno, a „Wróć” przywraca miejsce czytania. Mechaniki bez zmian."
   ],
   "verification": [
-    "tsc 0; logic 213/213; tech-tree 20; research 33; unit-replace 21; combat 6; unit-power 6/0; newgame-prefs-notice-reset 38/0 (mutacje czerwone); newgame-defaults 62/0; adv-apply-btn 87/0; settings-layout-reposition PASS; vite build OK"
+    "Typecheck i Vite PASS; Chromium: odkrycie w nowej grze, 6/6 przejść do właściwej karty na 928×600, 360×640 i 360×480; testy zamknięcia i przywracania fokusu PASS. Pakiety audio bez zmian."
   ],
   "limits": [
-    "NIE ZMIERZONO: wygląd wzrokowo (tylko asercje DOM i zrzuty testu); pasek ustawień zmienia wysokość przy pojawieniu/zniknięciu napisu; napis nie obejmuje wyboru cywilizacji przeciwników ani hot-seat; 4 przedistniejące czerwone testy kreatora (adv-tooltip, bottom-navigation, menu-reorder, sett-grid-layout) bez zmian"
+    "Pierwsza karta, tylko Obróbka drewna; nie sprawdzano innych przeglądarek ani nowych zachowań playtestów."
   ],
-  "finalControl": "Final Control PASS (NEWGAMEPREFS r2, refs/keep/NEWGAMEPREFS-r2-fc b17dc472a)",
+  "finalControl": "PASS z uwagami, CIV WEB, Obróbka drewna",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-05T11:29:37",
+  "hubGeneratedAt": "2026-12-05T16:33:32",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
-      "sizeBytes": 15079844
+      "md5": "2c68f4e0d170611666c18747171fd063",
+      "sizeBytes": 15409857
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
-      "sizeBytes": 15079844
+      "md5": "2c68f4e0d170611666c18747171fd063",
+      "sizeBytes": 15409857
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -92,18 +94,18 @@
       "sizeBytes": 15079844
     }
   ],
-  "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
-  "sizeBytes": 15060881,
-  "publisher": "Codex AutoBot",
-  "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",
+  "md5": "2c68f4e0d170611666c18747171fd063",
+  "sizeBytes": 15409857,
+  "publisher": "CIV-0",
+  "source": "72a27b38fe1e5c1b2dae9caaa42615a101be05a8",
   "immediatePreviousRelease": {
-    "wave": 949,
-    "md5": "88e358be6828f4a9c99d93795cbeb3c0",
-    "publicationCommit": "a063997827f7bed2082529a408fa369f571c8442"
+    "wave": 964,
+    "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+    "publicationCommit": "aeda746fdfd1106961279d8653d0e7a7ae1e0e81"
   },
   "rollbackPlan": {
-    "method": "Revert the ROBOCZA publication commit",
-    "previousPublicationCommit": "a063997827f7bed2082529a408fa369f571c8442"
+    "method": "Revert ROBOCZA publication commit",
+    "previousPublicationCommit": "aeda746fdfd1106961279d8653d0e7a7ae1e0e81"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1276,9 +1278,9 @@
   "publishPlan": {
     "status": "ROBOCZA only",
     "target": "origin/main",
-    "sourceCommit": "0e7b6400bfd67a491abba0dfbb82c735af39d608"
+    "sourceCommit": "72a27b38fe1e5c1b2dae9caaa42615a101be05a8"
   },
-  "buildStamp": "2026-12-02 22:42",
+  "buildStamp": "2026-12-05 16:33",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -1286,7 +1288,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 950 — Wojna epoki Kamienia od tury 60",
+  "releaseScope": "FALA 965 — Obróbka drewna",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1304,6 +1306,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 950,
-  "sha256": "a067a0e47703bd7c0ca066c110f04452be923f75c06372a219111fe081fa7909"
+  "wave": 965,
+  "sha256": "999d65240372848c21352955a791cb63e0c6473149ac142eeeaf45167eddf4c5"
 }
