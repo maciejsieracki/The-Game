@@ -12288,3 +12288,9 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Odpowiedź właściciela „Q65 A, Q66 A, Q67 A, Q68 A, Q69 A” (pełne ECHO: dyspozycje/PYTANIA-OTWARTE.md). Q65: naprawić suwak pustyni; Q66: tierCap rzek „Dużo” 8→6; Q67: zostawić poprawkę pościgu za rozbitymi; Q68: bez zmian (obóz łowiecki przed wyrębem); Q69: kreator pamięta ustawienia + napis „Ustawienia z ostatniej gry”, oznaczenia zmienionych, przycisk „Przywróć domyślne”.
 - START: NEWGAMEPREFS (R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1, Haiku, r1/5, baza main fdc46254, wf_a7e5f9a8-15e).
 - W KOLEJCE (zależności plików): WORLDDENSITY r2 (Q65+Q66; po RIVQ55C r3 — gen-helpers.ts); Q67 (pomiar kroków po ciosie + test neverrout-hold; po BATTLEREG r4 — battleScene.ts); FULLMOVE r2 po BATTLEREG r4; INTEG-RIVERS po RIVQ55C r3 i WORLDDENSITY r2.
+
+### 2026-12-05 (date -u 10:36) — Przegląd odpowiedzi właściciela → nowe taski; sprzątanie dysku; start SIDESYM
+- Przegląd ECHO Q53–Q69: zrealizowane/wdrożone: Q53/Q54 (rzeki Q47B), Q57=C (AIEMPTYCITY, FALA 959), Q58=A (FALA 960), Q62=A (FALA 961), Q60=B i Q68=A (bez zmian w grze). W toku: Q55/Q61 (RIVQ55C r3), Q56/Q63 (RIVQ56A r5 zamknięty), Q64 (BATTLEREG r4), Q69 (NEWGAMEPREFS r1). W kolejce: Q65+Q66 (WORLDDENSITY r2 po RIVQ55C r3), Q67 (po BATTLEREG r4), Q59 (INTEG-RIVERS).
+- Nowe taski #345–#353 (WORLDDENSITY r2, Q67, SIDESYM, FALA 964, FALA 965, FULLMOVE r2, potwierdzenia założeń, dług testu łodzi, pomiar tempa wzrostu). #322 → #349, #342 → #350.
+- Dysk: usunięto katalogi zakończonych tematów (/tmp audio-*, battle-natural-r5-*, civ-ai-general-war-campaign-live, fvp-r2; scratchpad mut/basewt i in.; /home/user/scratch-*) — wolne 19 GB.
+- START SIDESYM (R-WEB-BATTLE-PLAYER-VS-AI-RULE-SYMMETRY-AUDIT-Q1, Haiku, r1/5, wf_278a25eb-151): audyt tylko do odczytu, 4. slot (na polecenie właściciela „podpal jeszcze jednego operatora”).
