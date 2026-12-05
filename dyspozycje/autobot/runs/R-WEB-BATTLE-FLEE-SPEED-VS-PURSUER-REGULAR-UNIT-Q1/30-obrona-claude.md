@@ -1,67 +1,51 @@
-# 30-obrona-claude — R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (obrona Operatora r3, runda 3/5)
+# 30-obrona-claude — R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (obrona Operatora r4, runda 4/5)
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1
-GOAL: odpowiedzieć na 6 zarzutów Evaluatora (raport 6a49cfd30) dla kandydata 0434976400 (Operator r3: poprawka przeplanowania pościgu piechoty w `_beginAutoBatchPhase`). Zmiany w tej obronie: wyłącznie test `gra/tools/battle-pursuit-ally-claim-test.cjs`. Zero zmian w gra/src i gra/data.
+GOAL: odpowiedzieć na 5 zarzutów Evaluatora (raport 20-evaluator-claude.md, commit 5dfa7d10089) dla kandydata e0f4d99c7 (Operator r4). Zmiany w tej obronie: wyłącznie raporty (10-operator-claude.md — poprawki liczb i opisu wariantów; ten plik). Zero zmian w gra/src i gra/data; zero zmian testów i asercji.
+ZMIANY/COMMIT: czubek pracy obrony = commit wprowadzający ten plik (`git log -1 -- dyspozycje/autobot/runs/R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1/30-obrona-claude.md`); baza kodu = kandydat e0f4d99c7 bez zmian.
+TESTY: patrz pkt 1 (ponowny pomiar na e0f4d99c7).
+BLOKADY: DECISION_REQUIRED na F1 (neverrout-hold, wariant A/B) — wymaga odpowiedzi właściciela w grze; czerwony test neverrout-hold (1 nowy FAIL po r3) pozostaje czerwony do decyzji. Przedistniejące czerwone (battle-collision-arbitration „odwrocony priorytet”, neverrout-hold „Chaska po stronie obrony (seed 1)”) bez zmian.
+RUNDY: 4/5 (obrona). Po FC kolejny etap = Final Control; limit rund 5/5 pozostaje do decyzji orkiestratora.
+NASTĘPNY KROK: Final Control na czubku pracy obrony; po FC pytanie ABC do właściciela o F1 (dwa warianty z pkt 3), napisane językiem skutku dla gracza.
+DEPLOY/PUSH: NIE WYKONANO
 
 ## Odpowiedzi na zarzuty
 
-1. **PRZYJĘTE i naprawione.** Asercja (d) (udział kroków bocznych, próg +3 pp) została zamieniona na raport, bo test nie jest stabilny przy tych samych ziarnach. Zmierzona rozbieżność w tej obronie: kod 49,2% vs mutacja 46,5% (+2,7 pp), a Evaluator widział +3,7 pp i +1,6 pp. Test nadal wymusza (a), (b) i (c).
-2. **PRZYJĘTE.** Wycofuję zdanie „brak regresu BATTLEREG” z raportu Operatora r3. Test nie rozstrzyga BATTLEREG. Zmierzony wzrost udziału bocznych kroków (+2,7 pp w tym przebiegu) jest zgodny z zarzutem, że nie można wykluczyć regresu. Sondy `battle-sideways-*` nadal nie ma w repo i w tej rundzie jej nie dodano. BATTLEREG (#331) pozostaje OTWARTY.
-3. **PRZYJĘTE, NIE WYKONANE w tej rundzie.** Tryb ręczny z poleceniami gracza (≥2 scenariusze) — NIE ZMIERZONO. Rzeka/bród — NIE ZMIERZONO. Uciekająca Konnica naturalnie — NIE ZMIERZONO (wymuszona tylko w przebiegach Operatora r3). Fakt kodowy potwierdzony diffem: `git diff d69ddf975 0434976400 -- gra/src` zmienia wyłącznie blok `_beginAutoBatchPhase` (battleScene.ts ~5919–5930); ścieżka ręczna `_computeManualArbitrationClaims` nie jest zmieniona. Brak zmierzonego efektu w trybie ręcznym to luka, nie dowód braku błędu.
-4. **PRZYJĘTE jako pozostałość (bez zmiany kodu).** Po poprawce zostaje 7 planów `hold` zwycięzcy przy żywym rozbitym wrogu w 15 bitwach (mutacja: 184). Próg (a) ≤ 25 jest spełniony. Poprawka obejmuje tylko cel z `routed === true`; przypadek żywego celu zostaje przy zachowaniu z szyku W19 i jest poza zakresem tej poprawki.
-5. **PRZYJĘTE i ZWERYFIKOWANE.** Test `battle-collision-arbitration-test.cjs` uruchomiony na kandydacie (`gra/src/battle/battleScene.ts` z 0434976400) i na bazie d69ddf975 (plik sceny podmieniony na wersję bazową na czas przebiegu, potem przywrócony; `git status` po przywróceniu: tylko test). Wynik na obu: `WYNIK: 29 ok, 1 FAIL`, ten sam komunikat `live z odwroconym priorytetem: piechota ustepuje lucznikowi (0 > 0)`. FAIL jest przedistniejący i nie wynika z poprawki. Logi: `/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/fvp4/coll-cand.log` i `.../coll-base.log`.
-6. **PRZYJĘTE częściowo (źródło NIE ZMIERZONO).** Niedeterminizm tego samego ziarna nie został zmierzony ani naprawiony w tej rundzie. Obserwacje kodowe (NIE są dowodem przyczyny): harness nadpisuje `Math.random` generatorem ziarnowym (`gra/tools/battle-flee-vs-pursuer-browser-entry.ts:23`); domyślne losowanie walki to `Math.random` (`gra/src/battle/battleScene.ts:2345`, `combatRng` nie jest przekazywany przez wejście); ten sam globalny strumień zużywa bufor szumu dźwięku `_noiseBuf` (`battleScene.ts:11782`). HIPOTEZA NIEPOTWIERDZONA: kolejność zużycia strumienia zależy od czasu klatek/dźwięku, co dawałoby niedeterminizm. Test nie opiera się na porównaniu bit-w-bit, tylko na agregatach (7 vs 184).
+1. **PRZYJĘTE i POPRAWIONE.** Raport podawał „battle-flee-move-half-test: 31 PASS / 0 FAIL”. Ponowny pomiar na e0f4d99c7 (`CHROMIUM_PATH=/usr/bin/google-chrome node tools/battle-flee-move-half-test.cjs`, exit 0): **34 PASS, 0 FAIL**. Liczba 31 była nieaktualna i została poprawiona w 10-operator-claude.md (sekcja F4). Wynik 0 FAIL zgadza się w obu przypadkach.
 
-## Pomiar po obronie (surowe wyjście, `node tools/battle-pursuit-ally-claim-test.cjs`, 3 scenariusze × 5 ziaren = 15 bitew na część)
+2. **PRZYJĘTE; twierdzenie o szumie WYCOFANE.** Zarzut ma rację: wzrost kroków po ciosie na ziarnie 5 (199→283, `awayFromStruck` 155→226, ok. +42%) nie został dowiedziony jako szum ziaren. Pomiar pięciu ziaren nie rozstrzyga tego statystycznie, a wynik bitwy na tym ziarnie też się zmienił (atakujący żywi 19→24), co jest zgodne z tym, że zwycięzcy gonią. Usunięto w 10-operator-claude.md (sekcja F3) zdanie o „zakresie szumu ziaren”. Stan: **NIE ROZSTRZYGNIĘTE**. Obszar Q64 (ruch po ciosie) nie był zmieniany; dispatch r4 pkt (3) wymagał, by kroki po ciosie nie rosły — ten wymóg NIE jest spełniony jednoznacznie na ziarnie 5 i zostaje jako otwarta luka dla orkiestratora.
+
+3. **PRZYJĘTE; warianty PRZEREDAGOWANE.** Wariant C („zostawić jak jest”) był tym samym skutkiem w grze co A (różnica tylko w czerwonym teście), więc nie jest osobnym wariantem i został usunięty. Zachowano dwa warianty różniące się skutkiem dla gracza (zapisane w 10-operator-claude.md, sekcja F1):
+   - **A (zostawić poprawkę pogoni):** wygrywający piechurzy dobijają uciekającą armię. W pomiarze 8 ziaren liczba rozbitych docierających do krawędzi spada z 5 do 3, bitwy kończą się średnio 2,6 tury wcześniej (13,1 → 10,5). Gracz zobaczy, że uciekający częściej giną w pogoni zamiast uciec z pola.
+   - **B (cofnąć poprawkę pogoni):** część rozbitych schodzi z pola do krawędzi, a wygrywający częściej stoją. To jest zjawisko, które właściciel zgłosił jako błąd („uciekają szybciej niż atakujący, który wygrywa”). Skutek: zgłoszony błąd wraca.
+   Wariant B cofa poprawkę i przywraca zgłoszony błąd — orkiestrator powinien to jawnie napisać w pytaniu ABC.
+
+4. **PRZYJĘTE i POPRAWIONE.** Placeholder „SHA w polu sha” zastąpiono opisem: kandydat r4 = e0f4d99c7; commit raportu wskazany przez `git log -1 -- <ścieżka>`. Czubek pracy obrony podany w sekcji ZMIANY/COMMIT tego pliku.
+
+5. **PRZYJĘTE; liczba NIE ZWERYFIKOWANA.** Zarzut ma rację: `overLimit=548` nie zostało odtworzone przez Evaluatora ani w obronie. Nie znaleziono w tej rundzie reanalizy. Surowy zapis to `/tmp/fvp4/raw-H.json` (nie reanalizowany). Liczba „548” w `/tmp/fvp4/m2.log` to pole `plans`, a nie `overLimit`, więc nie jest dowodem. Oznaczono w 10-operator-claude.md jako NIE ZWERYFIKOWANE. Kontrola reguły 50% na danych (0 przekroczeń w 3228 jednostkotur, max 2 dla Wojownika) pozostaje oparta na analizie r4 i nie zależy od tej liczby.
+
+## Pomiar po obronie (surowe wyjście)
 
 ```
-KOD {"holds":7,"fleeBreaches":0,"fleeUnitRounds":4013,"fleeMax":2,"steps":8438,"lateral":4155,"battles":15,"lateralPct":49.24}
-MUTACJA PURSUIT_REPLAN=false {"holds":184,"fleeBreaches":0,"fleeUnitRounds":4118,"fleeMax":2,"steps":7843,"lateral":3649,"battles":15,"lateralPct":46.53}
-(d, tylko raport) boczne kroki: kod 49.2% vs mutacja 46.5%
-PASS battle-pursuit-ally-claim-test   (exit 0)
+battle-flee-move-half-test.cjs (e0f4d99c7, Chromium /usr/bin/google-chrome): 34 PASS, 0 FAIL (exit 0)
 ```
 
-Reguła 50% z danych: 0 przekroczeń w 4013 (kod) i 4118 (mutacja) jednostkotur uciekinierów, max 2 (Wojownik: floor(4×0,5)=2).
+Brak zmian kodu, więc pozostałe bramki z r4 (ai-test 297/0, battle-collision-arbitration 29 ok / 1 FAIL przedistniejący, neverrout-hold 56/2 kandydat vs 57/1 baza) nie były powtarzane w tej rundzie.
 
-## Zmiany w tej obronie
+## Pytania otwarte po obronie
 
-- `gra/tools/battle-pursuit-ally-claim-test.cjs`: asercja (d) zamieniona na `console.log` (raport); nagłówek zaktualizowany (BATTLEREG nierozstrzygnięty).
-- `gra/src/**`, `gra/data/**`: BEZ zmian (`battleScene.ts` przywrócony do wersji kandydata po pomiarze bazy).
+- F1 (neverrout-hold) — DECISION_REQUIRED: A vs B, z pkt 3. Asercji testu NIE zmieniano.
+- F3 (BATTLEREG, ziarno 5 kroki po ciosie) — NIE ROZSTRZYGNIĘTE, obszar Q64.
+- F2 tryb ręczny / rzeka-brod / Konnica — pomiary z r4 są w 10-operator-claude.md; mapowanie „najbliższy wróg” jest przybliżeniem (nie cel z planu), uwzględnione w raporcie.
 
-## TESTY
+## NIE ZMIERZONO (w tej obronie)
 
-- `npm ci --ignore-scripts` w gra/: 71 pakietów (bez `build`/`dev`).
-- battle-pursuit-ally-claim-test (kod + mutacja): PASS, exit 0 (surowe wyjście wyżej).
-- battle-collision-arbitration-test: kandydat 29 ok / 1 FAIL; baza d69ddf975 29 ok / 1 FAIL (przedistniejący).
-- NIE URUCHAMIANO: tsc, logic, tech-tree, research, unit-replace, combat, unit-power, ai-test, pozostałe testy battle-*. Powód: zmiana tej obrony dotyczy wyłącznie pliku testu; gra/src nie zmieniona w tej rundzie (wyniki bramek Operatora r3 zostają bez nowej weryfikacji).
-- NIE ZMIERZONO: tryb ręczny, rzeka/bród, Konnica-uciekinier naturalna, sonda BATTLEREG, źródło niedeterminizmu, bramki z pkt powyżej.
-
-## Poziom ustawień (zasada testowania)
-
-Harness nie ma suwaków puli Pracy ani trudności. Bitwa testowa: PRESETS „maly”, teren Równina (plus kafle las/wzgórza dla B/C), prędkość FF 9 (maksimum klampowane przez harness). Uznano to za maksimum dostępne w harnessie. Inne poziomy NIE ZMIERZONO.
-
-## BLOKADY
-
-- Wymóg dispatchu r3 pkt 1 nie jest spełniony: tryb ręczny z poleceniami gracza (≥2 scenariusze) NIE ZMIERZONO; rzeka/bród NIE ZMIERZONO; uciekająca Konnica tylko wymuszona.
-- BATTLEREG (#331) nierozstrzygnięty: brak sondy `battle-sideways-*`; zmierzony wzrost bocznych kroków +2,7 pp w tej obronie.
-- Źródło niedeterminizmu NIE ZMIERZONO (hipoteza wyżej).
-- Przedistniejący FAIL battle-collision-arbitration-test (potwierdzony na bazie).
-- Podpis commitów: patrz sekcja COMMIT poniżej.
-
-## RUNDY
-
-3/5 (obrona). Operator: SONNET (wyjątek po dwóch nieudanych rundach Haiku, wg dispatchu r3).
-
-## NASTĘPNY KROK
-
-Orkiestrator: decyzja, czy Final Control przyjmuje PASS-WITH-NOTES. Przed jakąkolwiek integracją zmiany w `battleScene.ts` potrzebne: (a) pomiar trybu ręcznego z poleceniami gracza, (b) sonda bocznych kroków (BATTLEREG) z większą liczbą ziaren, (c) decyzja, czy osłabiona asercja (d) jest akceptowalna. BATTLEREG (#331) i kolizja z Q64 (`_continueAfterStrike`) pozostają otwarte.
+Mutacja danych 0,5→1,0 ponownie (pkt 5); niedeterminizm ziarna (r4: neverrout-hold 3/3 identyczne na obu stronach); tryb ręczny z dodatkowymi scenariuszami; inne presety/poziomy (harness bez suwaków; preset „maly”, prędkość 9 = maks.).
 
 ## UWAGI-DLA-ORKIESTRATORA
 
-- Osłabienie asercji (d) to zmiana progu testu: uzasadnienie to szum pomiaru (zarzut 1), nie zmiana oczekiwania co do BATTLEREG. Jeśli FC uzna to za niedopuszczalne, potrzebna jest większa próba ziaren albo osobna sonda.
-- Pliki surowe i logi: katalog scratchpad `/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/fvp4/` (poza repo).
-- `gra/node_modules` w worktree do usunięcia przy sprzątaniu.
-
-DEPLOY/PUSH: NIE WYKONANO
+- Surowe pliki r4 leżą w /tmp/fvp4 (poza repo; do sprzątnięcia po FC).
+- Kandydat NIE nadaje się do integracji przed odpowiedzią właściciela w F1.
+- Zmiana w gra/src/battle (poprawka pogoni, r3) wymaga osobnej decyzji o FALI na ROBOCZĄ; ta obrona jej nie zmienia.
