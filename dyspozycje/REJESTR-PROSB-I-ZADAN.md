@@ -12396,3 +12396,9 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Pustynia: suwak działa (Mały Mało/Normalnie/Dużo 85/141/182; Standard 165/197/250 — suma 5 ziaren), mutacja (zdjęcie continue pasa) czerwieni test; ALE „Normalnie” spadło z ~100 do ~28 heksów (Mały, −72%) i z ~210 do ~40 (Standard, −81%), na ziarnach 42 i 99 pustyni brak. Decyzja orkiestratora: Q65=A to naprawa suwaka, nie zmiana domyślnego wyglądu → r4 kalibruje Normalnie do dawnej ilości.
 - Rzeki: tierCap Dużo 6 daje Dużo vs Normalnie +1% (Mały) / +7,5% (Standard) — suwak praktycznie płaski; r4 dobiera parametr tieru, by Mało ≤0,95·Normalnie, Dużo ≥1,05·Normalnie (Normalnie bez zmian) i wzmacnia asercję rzek.
 - NIE ZMIERZONO: czas generowania (3 biegi sekwencyjnie), mutacja tierCap, river-map-scale-test do końca. Integracja (FALA 965) dopiero po r4.
+
+### 2026-12-05 (date -u 15:44) — WIZLIVE r2/r3: FC FAIL, ale duży postęp; start r4
+- refs/keep/WIZLIVE-r3-fc = 41bca19e9bad2ec8259533f87bd9245dba297685. Zero zmian gra/src i gra/data; bramki zielone (tsc 0, logic 213, tech-tree 20, research 33, unit-replace 21, combat 6, unit-power 6/0).
+- ZMIERZONE NA ŻYWO: stan gry po starcie i 3 turach z maksimum kreatora 17/17 OK (tury 1→4 realnym triggerPlayerEndTurn), mutacje admins/tempo/deals czerwone (każda 2 FAIL); prefs 8/8 (etykieta>indeks, v3, v99, legacy v2, uszkodzony JSON; seed i hot-seat nie zapisywane); świat Standardowy: 6 miast-państw, 6 cywilizacji AI (+30 kopii obronnych nieliczonych); jedna tabela 37 ustawień.
+- KANDYDACI (bez naprawy): K-HOTSEAT-CIV2 (auto „Grecy”), K1 (statycznie: nagrody wiosek true tylko dla zapisów bez parametrów nowej gry — z playtestu/debug; dla partii z kreatora zawsze zapisane), K-R3-2 (jedna etykieta zamiast zakresu), forestThreshold martwe, zawijanie strzałek, kopie obronne (30 owners).
+- NIE ZMIERZONO: reprodukcja K1, świat Maleńki/Bardzo ogromny, hot-seat w świecie, wzrost Wolny. r4 (Haiku) dopełnia; zostaje r5.
