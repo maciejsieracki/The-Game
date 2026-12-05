@@ -36,7 +36,7 @@ Na każdym heartbeacie CIV-0 sprawdza **każdy** z czterech zapasów i nowe wpis
 
 ## Heartbeat, komunikacja i budżet
 
-**Co 15 minut** CIV-0: (1) odczyt limitu 7-dniowego; (2) stan czterech czatów i wynik ich rzeczywiście uruchomionych subagentów; (3) kontrola zajętych slotów oraz kandydatów na GitHubie; (4) kolejna odblokowana dyspozycja lub konkretna blokada. Wynik terminalny można obsłużyć od razu; heartbeat nie dubluje zleceń. Brak nowości nie jest powiadomieniem dla właściciela. Zatrzymaj kontrolę na jego polecenie, po zamknięciu zakresu, gdy wszystkie prace trwale staną bez możliwej ścieżki odblokowania albo na progu budżetowym.
+**Co 10 minut** CIV-0: (1) odczyt limitu 7-dniowego; (2) stan pięciu czatów (CIV-1–4 oraz osobny CIV WEB) i wynik ich rzeczywiście uruchomionych subagentów; (3) kontrola zajętych slotów oraz kandydatów na GitHubie; (4) kolejna odblokowana dyspozycja lub konkretna blokada. Wynik terminalny można obsłużyć od razu; heartbeat nie dubluje zleceń. Brak nowości nie jest powiadomieniem dla właściciela. Zatrzymaj kontrolę na jego polecenie, po zamknięciu zakresu, gdy wszystkie prace trwale staną bez możliwej ścieżki odblokowania albo na progu budżetowym.
 
 Polecenia i raporty idą **bezpośrednio w uprawnionych czatach CIV**. Nie każ użytkownikowi ich przeklejać i nie dubluj każdej wiadomości do repo. GitHub służy do kodu, trwałych zasad i zweryfikowanych artefaktów. Zachowuj wymagany ślad AutoBota, ale historyczne pliki agents/ nie są drugim aktywnym kanałem rozmowy. Sprawdzaj dostęp recenzenta do materiału, SHA-256, rozmiar i bezpieczną listę plików archiwum. Ścieżka w cudzej maszynie, brakujący plik, plan i transkrypcja o innej sumie nie są zweryfikowanym dowodem. Aktualizuj Aktywność/Kanban. Na życzenie zapisuj snapshot (czas, SHA, ostatnia bramka, następny krok i stan Git) i porównuj wyniki; oś w krokach 10 s podaje tylko zdarzenia z zapisem. Jeśli prosisz o wybór kilku kart, umożliw wybór więcej niż jednej.
 
@@ -51,6 +51,16 @@ Sprawdzaj oficjalne tygodniowe okno Work/Codex na każdym heartbeacie i **bezpo�
 | Brak wiarygodnego okna | Bez nowych prac kosztowych. |
 
 Nie twierdź, że STOP przerwał proces bez weryfikacji. O zatrzymaniu z powodu limitu powiadom właściciela raz, nie przy każdym odczycie.
+
+### Raport na hasło „1”
+
+- Każde użycie skrótu „1” uruchamia świeży przegląd wszystkich pięciu czatów: CIV-1–CIV-4 oraz CIV WEB.
+- W każdej sekcji pokaż najwyżej cztery zadania, wyłącznie jeśli praca nad nimi faktycznie trwa. Każdy punkt zawiera ID lub nazwę, etap oraz rzeczywiście pracującego operatora, jeśli jego udział został potwierdzony.
+- Evaluator lub Tester może potwierdzić, że etap zadania jest aktywny, ale nie jest liczony jako dodatkowy Operator. Licz wyłącznie Operatorów z potwierdzoną faktyczną pracą; samo przyjęcie lub uruchomienie zlecenia nie wystarcza.
+- Nie pokazuj kolejki planowanej ani WAIT ani zadań ukończonych.
+- Gdy nic nie jest aktywne, podaj „0 aktywnych” i krótko opisz rzeczywistą przeszkodę.
+- Po każdej sekcji podaj dokładnie jeden następny krok CIV-0; nie dopisuj kolejnych kroków.
+- Zachowaj bez zmian obowiązujące limity równoległości, progi budżetowe, bramki akceptacji WEB i zakres koordynacji.
 
 ## Dowody, decyzje i granice zakresu
 
