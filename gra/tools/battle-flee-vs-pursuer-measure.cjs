@@ -20,8 +20,8 @@ if (!OUT) { console.error('usage: node tools/battle-flee-vs-pursuer-measure.cjs 
 // mut=fullflee = MUTACJA KONTROLNA (uciekinier z pelnym ruchem) -- kontrola, czy analiza wykrywa przekroczenie 50%.
 const CASES = [
   { name: 'A W14 vs W14 (Rownina)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina' },
-  { name: 'B W14 vs W14 (ziarno terenu: Las)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Las' },
-  { name: 'C W14 vs W14 (ziarno terenu: Wzgorza)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Wzgorza' },
+  { name: 'B W14 vs W14 (pas pola nadpisany: Las)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', tiles: 'las' },
+  { name: 'C W14 vs W14 (pas pola nadpisany: Wzgorza)', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', tiles: 'wzgorza' },
   { name: 'D K8 (atak) vs W14 (obrona)', atk: 'Konnica:8', def: 'Wojownik:14', teren: 'Rownina' },
   { name: 'E W14 (atak) vs K8 (obrona)', atk: 'Wojownik:14', def: 'Konnica:8', teren: 'Rownina' },
   // Nazwy w hooku/harnessie sa ANGIELSKIE (bu.nazwa): Warrior, Horseman, Archer.
@@ -49,6 +49,7 @@ const CASES = [
         const qs = new URLSearchParams({ atk: c.atk, def: c.def, seed: String(seed), teren: c.teren, mode: MODE });
         if (c.force) { qs.set('force', c.force); qs.set('forceRound', String(c.forceRound)); }
         if (c.mut) qs.set('mut', c.mut);
+        if (c.tiles) qs.set('tiles', c.tiles);
         // Tryb reczny: istniejacy harness FLEE-MANUAL (battle-flee-manual-browser-entry.ts): route = rozbicie w turze 1, reczne sterowanie (bez rozkazow gracza).
         const entry = c.manual ? 'battle-flee-manual-browser-entry.html' : 'battle-flee-vs-pursuer-browser-entry.html';
         if (c.manual) { qs.delete('mode'); qs.set('route', c.route); qs.set('rounds', '6'); }
@@ -62,7 +63,8 @@ const CASES = [
         const run = { idx: ci, case: c.name, atk: c.atk, def: c.def, teren: c.teren, mut: c.mut || null, force: c.force || null,
           seed, timedOut, errors, sec: Math.round((Date.now() - t0) / 1000),
           winner: res ? res.winner : null, rounds: res ? res.round : null, forced: res ? res.forced : null, tiles: res ? res.tiles : null,
-          moves: res ? (res.moves || res.log || []) : [], plans: res ? (res.plans || []) : [], manual: c.manual ? res : null };
+          moves: res ? (res.moves || res.log || []) : [], plans: res ? (res.plans || []) : [], adv: res ? (res.adv || []) : [],
+          mnoznik: res ? res.mnoznik : null, tilesOverride: res ? res.tilesOverride : null, manual: c.manual ? res : null };
         out.runs.push(run);
         console.log(JSON.stringify({ case: c.name, seed, winner: run.winner, rounds: run.rounds, sec: run.sec, timedOut, errors: errors.length, moves: run.moves.length, plans: run.plans.length }));
       }
