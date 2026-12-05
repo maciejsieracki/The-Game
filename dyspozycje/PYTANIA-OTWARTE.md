@@ -32781,3 +32781,8 @@ Suwak gęstości rzek niemonotoniczny: A obniżyć próg „Dużo” 8→6 / B z
 
 ### Q67 — R-WEB-BATTLE-ROUTED-PURSUIT-NEVERROUT-DECISION-Q67 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (turniej C-018 gotowy: runs/R-WEB-BATTLE-ROUTED-PURSUIT-NEVERROUT-DECISION-Q67/TURNIEJ-C018-SEDZIA.md; do zadania po odpowiedziach na FALĘ 963 / Q63 / Q64 — limit 3 otwartych; rekomendacja A)
 Bitwa: pościg za rozbitymi — A zostawić poprawkę (wygrywający goni, uciekające armie częściej giną, bitwy krótsze) / B cofnąć (wraca zgłoszony błąd).
+
+### 2026-12-05 (date -u 08:35) — ZADANE PONOWNIE W CZACIE na prośbę właściciela: Q63, Q64, Q65, Q66, Q67 oraz NOWE Q68, Q69 (turnieje C-018 w runs/<ID>/TURNIEJ-C018-SEDZIA.md); FALA 963 odpowiedziana („Tak, wdrażaj FALĘ 963”) i WDROŻONA
+- Q68 (R-WEB-AI-HUNTING-CAMP-BEFORE-LOGGING-PRIORITY-DECISION-Q68): AI obóz łowiecki przed wyrębem — A zostawić (rek.) / B przywrócić wyrąb przed obozem / C ograniczyć obozy AI. STATUS: OTWARTE — CZEKA NA WŁAŚCICIELA.
+- Q69 (R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-DECISION-Q69): kreator pamięta ustawienia — A zostawić + informacja i „Przywróć domyślne” (rek.) / B nie pamiętać zaawansowanych / C bez zmian. STATUS: OTWARTE — CZEKA NA WŁAŚCICIELA.
+- Dodatkowo do potwierdzenia: interpretacja uwagi o pełnym zapasie ruchu (FULLMOVE, #342).
