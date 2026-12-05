@@ -2,19 +2,26 @@
 /**
  * R-WEB-MAP-RIVER-Q56A-INTERIOR-COVERAGE-Q1 (ECHO 2026-12-04: „Q56 a”): pokrycie wnętrz dużych lądów rzekami.
  *
+ * r5 (decyzja właściciela Q63 = A, 2026-12-05): generator wdrożony w stanie z r4 (bez zmian algorytmu i stałych);
+ * progi testu dopasowane do ZMIERZONYCH wartości jako świadomy kompromis. Ostre asercje zostają tam, gdzie stan spełnia
+ * dawny poziom; dwie kombinacje poza dawnym poziomem (ZNANE OGRANICZENIA) są chronione przed dryfem, a nie przed
+ * niespełnieniem. Pozostałe progi z r4 (B3a, E2 na Kontynentach, F ścieżek ×1,25) były czerwone i zostały zastąpione.
+ *
  * Asercje (mapy z river-interior-coverage-measure.cjs, udział lądu 0,3; gęstość rzek low/medium/high):
- *  A.  limit odstępu ujść zachowany: 0 łamań na lądach 8+ (maxMouthGapForLandSize);
- *  B3. DAWNY POZIOM ×1,1 (r4): pokrycie ≤ dawny poziom (układ rzek dc4149b70 sprzed Q47/Q55, pomiar tym samym narzędziem)
- *      z tolerancją względną 10% — średnia odległość lądu od rzeki ≤ dawna×1,1; odsetek lądu >5 pól od rzeki
- *      ≤ dawny×1,1 + 0,5 pp (0,5 pp to luz bezwzględny: dawny odsetek na Kontynentach to 0–1 pole). Dla KAŻDEJ gęstości
- *      (low/medium/high) i map Kontynenty 84×60 (ziarna 42, 7, 777) i Ziemia 168×120 (ziarna 42, 7);
- *  E.  suwak gęstości ma sens: liczba PÓL rzek rośnie low < medium < high (Kontynenty 42/7/777, Ziemia 42/7), liczba ścieżek
- *      tak samo na Ziemi (na Kontynentach INFO), a cel pokrycia (riverInteriorCoverGoal) jest luźniejszy dla niższej gęstości
- *      i dla większej mapy przy tej samej wielkości lądu;
- *  F.  liczba ścieżek na Ziemi ≤ 1,25× dawna (kryterium dispatchu (e); r5: NIE SPEŁNIONE — baza bez fazy pokrycia ma
- *      już 101–128 ścieżek vs 66–68 dawniej). Pole rzek ≤ 1,75× dawne tylko INFO (zmiana kryterium wymaga zgody orkiestratora);
- *  Uwaga do B3b (r5): luz bezwzględny 0,5 pp ponad dispatch; Ziemia 42 low daje 2,37% >5 pól przy dawnym 2,08% i przechodzi
- *      tylko dzięki luzowi (wyjątek farUnskipped w gen-helpers.ts: cele >5 pól poza zasięgiem nie blokują końca fazy);
+ *  A.  limit odstępu ujść zachowany: 0 łamań na lądach 8+ (maxMouthGapForLandSize) — wszystkie 16 przypadków;
+ *  B3a. DAWNY POZIOM ×1,1: średnia odległość lądu od rzeki ≤ dawna ×1,1 (układ rzek dc4149b70 sprzed Q47/Q55, to samo
+ *      narzędzie pomiaru). Ostra dla 14 z 16 przypadków (13 z 15 map Kontynenty/Ziemia 168×120 + Ziemia 777 high).
+ *      ZNANE OGRANICZENIA Q63=A (poza dawnym ×1,1, zob. R): Kontynenty 42 low (zmierzone 0,968 vs dawna 0,775 ×1,1 = 0,853)
+ *      i Kontynenty 7 medium (0,757 vs 0,657 ×1,1 = 0,723);
+ *  B3b. lądu >5 pól od rzeki ≤ dawny ×1,1 + 0,5 pp (0,5 pp to luz bezwzględny: dawny odsetek na Kontynentach to 0–1 pole). Wszystkie 16;
+ *  R.  ZAKRES KOMPROMISU (drift guard, r5): średnia odległość ≤ zmierzona wartość kompromisu (COMPROMISE_AVG, r4 = r5)
+ *      ×1,05 (+5% względem zapisanej wartości). Wszystkie 16. Pogorszenie o więcej — czerwono, kompromis nie dryfuje;
+ *  E1. suwak gęstości: liczba PÓL rzek rośnie low < medium < high (Kontynenty 42/7/777, Ziemia 42/7);
+ *  E2. Ziemia: liczba ŚCIEŻEK rośnie low < medium < high (Ziemia 42/7). Kontynenty — INFO (ścieżki to głównie krótkie
+ *      rzeki ≤ 8 pól; zmierzona niemonotoniczność 244<279<268 / 258<258<255, zob. raport r5 §Znane ograniczenia);
+ *  F.  Ziemia: liczba PÓL rzek ≤ 1,35× dawne (zmierzone max 1,34×). Liczba ścieżek ≤ 1,25× dawne — NIE stosowana
+ *      (zmierzone 2,2–2,6× przy celu pokrycia; INFO, kryterium dispatchu (e) nieosiągalne bez zmiany celu — zob. r5 §Znane);
+ *  E0. eksport riverInteriorCoverGoal: cel luźniejszy dla niższej gęstości i większej mapy przy tej samej wielkości lądu;
  *  C.  determinizm: to samo ziarno dwa razy daje identyczny wynik (liczba ścieżek, pola rzek, metryki).
  *  INFO (nie blokuje): Wyspy 84×60 (high) — obsługuje Q61/RIVQ55C r2, nie ta faza (zakres fazy = lądy 57+).
  *
@@ -90,11 +97,24 @@ const OLD_LEVEL = {
   'high:wyspy:7': { over5: 0.01, avg: 0.949, paths: 67, rh: null },
   'high:wyspy:777': { over5: 0.0007, avg: 0.906, paths: 69, rh: null },
 };
+
+// ZAKRES KOMPROMISU (r5, Q63 = A): średnia odległość ZMIERZONA na stanie generatora z r4 = r5 (57f85f60e), tym samym narzędziem.
+// Używana jako próg dryfu (R), nie jako cel dawnego poziomu. Źródło: tabela NOWA w 10-operator-claude.md §3 (r4).
+const COMPROMISE_AVG = {
+  'high:kontynenty:42': 0.591, 'high:kontynenty:7': 0.633, 'high:kontynenty:777': 0.686,
+  'high:ziemia:42': 1.285, 'high:ziemia:7': 1.291, 'high:ziemia:777': 1.294,
+  'medium:kontynenty:42': 0.704, 'medium:kontynenty:7': 0.757, 'medium:kontynenty:777': 0.739,
+  'medium:ziemia:42': 1.400, 'medium:ziemia:7': 1.399,
+  'low:kontynenty:42': 0.968, 'low:kontynenty:7': 0.854, 'low:kontynenty:777': 0.739,
+  'low:ziemia:42': 1.698, 'low:ziemia:7': 1.714,
+};
+// ZNANE OGRANICZENIA Q63=A: poza dawnym poziomem ×1,1 (B3a nieosiągnięta), chronione tylko przez R.
+const KNOWN_LIMITS = new Set(['low:kontynenty:42', 'medium:kontynenty:7']);
+
 const TOL = 1.1;
 const OVER5_SLACK = 0.005;
-const ZIEMIA_PATHS_RATIO = 1.25;
-// r5: wyjątek KNOWN_GAPS usunięty (zarzut Evaluatora 1). Dwie kombinacje NIE spełniają B3a i są czerwone, zob. raport
-// DECISION_REQUIRED: low Kontynenty 42 (śr. ~0,97 vs dawna 0,775 ×1,1) i medium Kontynenty 7 (śr. ~0,76 vs 0,657 ×1,1).
+const DRIFT = 1.05;
+const ZIEMIA_RH_RATIO = 1.35;
 
 const KONT = { typ: 'kontynenty', w: 84, h: 60 };
 const ZIEMIA = { typ: 'ziemia', w: 168, h: 120 };
@@ -129,23 +149,35 @@ async function main() {
   [...CASES, ...INFO_CASES].forEach((c, i) => byKey.set(`${c.tier}:${c.map.typ}:${c.seed}`, rows[i]));
 
   for (const c of CASES) {
-    const row = byKey.get(`${c.tier}:${c.map.typ}:${c.seed}`);
-    const old = OLD_LEVEL[`${c.tier}:${c.map.typ}:${c.seed}`];
+    const key = `${c.tier}:${c.map.typ}:${c.seed}`;
+    const row = byKey.get(key);
+    const old = OLD_LEVEL[key];
+    const comp = COMPROMISE_AVG[key];
+    const known = KNOWN_LIMITS.has(key);
     const tag = `${c.map.typ} ${c.map.w}x${c.map.h} ziarno ${c.seed} rzeki=${c.tier}`;
+    console.log(`MIERZONE ${tag}: śr. ${row.avgDist} (dawna ${old.avg}, kompromis ${comp}), >5 pól ${(row.pctOver5 * 100).toFixed(2)}%, `
+      + `ścieżki ${row.paths}, pól rzek ${row.riverHexes}, łamań ujść ${row.limitViolations}`);
     check(row.limitViolations === 0, `A ${tag}: łamania limitu ujść = 0`, `łamań ${row.limitViolations}`);
-    check(row.avgDist <= old.avg * TOL, `B3a ${tag}: średnia ≤ dawna ${old.avg} ×1,1`, `${row.avgDist}`);
+    if (known) {
+      console.log(`INFO ZNANE OGRANICZENIE Q63=A ${tag}: śr. ${row.avgDist} > dawna ${old.avg} ×1,1 = ${(old.avg * TOL).toFixed(3)} (poza dawnym poziomem; chroniona przez R)`);
+    } else {
+      check(row.avgDist <= old.avg * TOL, `B3a ${tag}: średnia ≤ dawna ${old.avg} ×1,1`, `${row.avgDist}`);
+    }
     check(row.pctOver5 <= old.over5 * TOL + OVER5_SLACK,
       `B3b ${tag}: lądu >5 pól ≤ dawny ${(old.over5 * 100).toFixed(2)}% ×1,1 + 0,5 pp`, `${(row.pctOver5 * 100).toFixed(2)}%`);
+    check(row.avgDist <= comp * DRIFT,
+      `R ${tag}: zakres kompromisu — śr. ≤ zmierzona ${comp} +5% (dryf)`, `${row.avgDist}`);
+    if (c.map.typ === 'ziemia' && old.rh != null) {
+      check(row.riverHexes <= old.rh * ZIEMIA_RH_RATIO,
+        `F ${tag}: pól rzek ≤ ${ZIEMIA_RH_RATIO}× dawne ${old.rh}`, `${row.riverHexes} (×${(row.riverHexes / old.rh).toFixed(2)})`);
+    }
     if (c.map.typ === 'ziemia' && old.paths != null) {
-      check(row.paths <= old.paths * ZIEMIA_PATHS_RATIO, `F ${tag}: ścieżek ≤ ${ZIEMIA_PATHS_RATIO}× dawne ${old.paths}`,
-        `${row.paths} (×${(row.paths / old.paths).toFixed(2)}), pól rzek ${row.riverHexes}`);
-      if (old.rh) console.log(`INFO F-hex ${tag}: pól rzek ${row.riverHexes} vs dawne ${old.rh} (×${(row.riverHexes / old.rh).toFixed(2)}) — 1,75× tylko informacyjne`);
+      console.log(`INFO ścieżki ${tag}: ${row.paths} vs dawne ${old.paths} (×${(row.paths / old.paths).toFixed(2)}) — kryterium ×1,25 nie stosowane (r5, zob. nagłówek)`);
     }
   }
 
-  // E: suwak gęstości rzek. Liczba PÓL rzek (łączna długość) rośnie low < medium < high na wszystkich mapach; liczba ŚCIEŻEK
-  // rośnie tak na Ziemi. Na Kontynentach liczba ścieżek NIE jest monotoniczna (INFO): ścieżki to głównie krótkie rzeki (≤ 8 pól)
-  // dokładane do osiągnięcia celu, a wysoka gęstość ma mniej krótkich i więcej długich rzek drzewa niż niska.
+  // E: suwak gęstości rzek. Liczba PÓL rzek (łączna długość) rośnie low < medium < high na wszystkich mapach;
+  // liczba ŚCIEŻEK rośnie tak na Ziemi (blokująco). Na Kontynentach liczba ścieżek NIE jest monotoniczna (INFO).
   for (const [map, seeds] of [[KONT, [42, 7, 777]], [ZIEMIA, [42, 7]]]) {
     for (const seed of seeds) {
       const get = (t) => byKey.get(`${t}:${map.typ}:${seed}`);
@@ -154,7 +186,11 @@ async function main() {
         `E1 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: pól rzek low < medium < high`, `${h('low')} < ${h('medium')} < ${h('high')}`);
       const n = (t) => get(t).paths;
       const mono = n('low') < n('medium') && n('medium') < n('high');
-      check(mono, `E2 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: ścieżek low < medium < high`, `${n('low')} < ${n('medium')} < ${n('high')}`);
+      if (map === ZIEMIA) {
+        check(mono, `E2 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: ścieżek low < medium < high`, `${n('low')} < ${n('medium')} < ${n('high')}`);
+      } else {
+        console.log(`INFO E2 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: ścieżek low < medium < high ${mono ? 'SPEŁNIONE' : 'NIE spełnione'} (${n('low')} / ${n('medium')} / ${n('high')}) — nie blokuje, zob. nagłówek`);
+      }
     }
   }
 

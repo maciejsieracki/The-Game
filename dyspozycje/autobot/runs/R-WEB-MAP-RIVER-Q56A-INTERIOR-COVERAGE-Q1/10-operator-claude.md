@@ -326,3 +326,77 @@ BLOKADY: brak (znane ograniczenia §5 nie blokują).
 RUNDY: 4/5 — poprzedni werdykt FC BLOCK (decyzyjny, r3).
 NASTĘPNY KROK: Evaluator r4, potem Obrona i Final Control; integracja z RIVQ55C r2 / RIVSLOW / SEED1ND osobną rundą orkiestratora.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+## RUNDA 5/5 (ten sam ID; Operator HAIKU; decyzja właściciela Q63 = A, 2026-12-05: wdrożyć obecny stan generatora, progi testu dopasować do zmierzonych wartości jako świadomy kompromis)
+BAZA: 57f85f60e (= refs/keep/RIVQ56A-r4-cand + obrona r4). Kod generatora (gra/src) NIE zmieniony. Zmieniony wyłącznie `gra/tools/river-interior-coverage-test.cjs`.
+ZMIERZONO na tym samym stanie (ta sama tabela co r4 §3, 16 przypadków; wartości z surowego wyjścia testu: /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/r5/test-new.log): wszystkie wartości zgodne z tabelą NOWA r4 co do 3 cyfr.
+
+### 1. Co zmieniono w teście (uzasadnienie każdej zmiany)
+- **B3a (średnia ≤ dawna ×1,1)** — OSTRA dla 14 z 16 przypadków (13 z 15 map Kontynenty/Ziemia 168×120 + Ziemia 777 high). Dwa przypadki poza progiem to ZNANE OGRANICZENIA Q63=A (INFO w logu, nie blokują jako B3a): Kontynenty 42 low (0,968 vs 0,775×1,1 = 0,853) i Kontynenty 7 medium (0,757 vs 0,657×1,1 = 0,723).
+- **R (NOWA, zakres kompromisu / drift guard)** — średnia ≤ zmierzona wartość kompromisu ×1,05 dla WSZYSTKICH 16 przypadków. Interpretacja „5 pp” z dispatchu: +5% względem zapisanej wartości średniej odległości (średnia odległość nie jest odsetkiem, więc „pp” rozumiem jako 5% wartości — ZAŁOŻENIE do potwierdzenia). Pogorszenie ponad to = czerwono.
+- **F (Ziemia)** — zastąpione z „ścieżek ≤ 1,25× dawne” na „pól rzek ≤ 1,35× dawne” (ZIEMIA_RH_RATIO; zmierzone max 1,34× = 891/665). Ścieżki Ziemi (2,2–2,6× dawnych) zostają jako INFO. Kryterium ścieżek z dispatchu (e) nie jest spełnialne przy celu pokrycia (zob. r4 §0/§4) — nie zmieniam celu (zakaz r5).
+- **E2** — monotonia ŚCIEŻEK: BLOKUJĄCA na Ziemi (137<155<172; 131<158<170 — spełnione), INFO na Kontynentach (244/279/268 i 258/258/255 — zmierzona niemonotoniczność; ścieżki to głównie krótkie rzeki ≤8 pól, zob. r4 §4). Monotonia PÓL rzek (E1) pozostaje blokująca na wszystkich 5 mapach × 3 gęstościach. ZAŁOŻENIE: dispatch „zamień na asercje z progami z pomiaru” dla E2-Kontynenty zrealizowany jako INFO, bo pomiar pokazuje inwersję właściwości ścieżek, a nie błąd pokrycia.
+- **A, B3b, E0, C, Wyspy (INFO)** — bez zmian merytorycznych. A (0 łamań limitu ujść) i B3b (>5 pól) ostre na wszystkich 16 przypadkach.
+- Nowe: wypis `MIERZONE` per przypadek (średnia, kompromis, >5 pól, ścieżki, pola rzek, łamania) i `INFO ZNANE OGRANICZENIE`.
+
+### 2. Tabela zmierzona vs próg (16 przypadków, rivers low/medium/high, ląd 0,3, Standard; po 1 biegu, deterministycznie)
+| przypadek | śr. zmierzona | kompromis (R, ×1,05) | dawna ×1,1 (B3a) | >5 pól | ścieżki / dawne | pola rzek / dawne | łamań ujść |
+|---|---|---|---|---|---|---|---|
+| high Kont 42 | 0,591 | 0,591 | 0,831 OK | 0,33% | 268 / 73 | 881 / 824 | 0 |
+| high Kont 7 | 0,633 | 0,633 | 0,909 OK | 0,00% | 255 / 72 | 875 / 762 | 0 |
+| high Kont 777 | 0,686 | 0,686 | 0,871 OK | 0,00% | 290 / 69 | 859 / 697 | 0 |
+| high Ziemia 42 | 1,285 | 1,285 | 1,650 OK | 0,10% | 172 / 68 | 891 / 665 (×1,34) | 0 |
+| high Ziemia 7 | 1,291 | 1,291 | 1,677 OK | 1,01% | 170 / 66 | 911 / 684 (×1,33) | 0 |
+| high Ziemia 777 | 1,294 | 1,294 | 1,751 (dawna 1,592) OK | 0,75% | 179 / — | 967 / — (INFO) | 0 |
+| medium Kont 42 | 0,704 | 0,704 | 0,867 OK | 0,40% | 279 / 73 | 823 / 696 | 0 |
+| medium Kont 7 | 0,757 | 0,757 | 0,723 **ZNANE OGR.** | 0,00% | 258 / 87 | 800 / 871 | 0 |
+| medium Kont 777 | 0,739 | 0,739 | 0,823 OK | 0,20% | 253 / 74 | 812 / 818 | 0 |
+| medium Ziemia 42 | 1,400 | 1,400 | 1,541 OK | 1,27% | 155 / 70 | 857 / 702 (×1,22) | 0 |
+| medium Ziemia 7 | 1,399 | 1,399 | 1,755 OK | 1,01% | 158 / 66 | 842 / 686 (×1,23) | 0 |
+| low Kont 42 | 0,968 | 0,968 | 0,853 **ZNANE OGR.** | 0,46% | 244 / 74 | 729 / 732 | 0 |
+| low Kont 7 | 0,854 | 0,854 | 0,904 OK | 0,00% | 258 / 71 | 727 / 699 | 0 |
+| low Kont 777 | 0,739 | 0,739 | 0,782 OK | 0,20% | 218 / 78 | 730 / 778 | 0 |
+| low Ziemia 42 | 1,698 | 1,698 | 1,827 OK | 2,37% | 137 / 58 | 758 / 573 (×1,32) | 0 |
+| low Ziemia 7 | 1,714 | 1,714 | 2,075 OK | 1,46% | 131 / 51 | 731 / 564 (×1,30) | 0 |
+
+Wyniki bez powyższych progów (dawna wartość >5 pól, B3b): wszystkie 16 OK (zob. log). Wyspy INFO (poza zakresem fazy 57+; Q61/RIVQ55C r2): śr. 1,10 / 1,26 / 1,30 vs dawne 0,91 / 0,95 / 0,91.
+
+### 3. Znane ograniczenia (jawna lista dla orkiestratora)
+1. Kontynenty 42 low: śr. 0,968 > dawna ×1,1 = 0,853 (pokrycie gorsze od dawnego poziomu; krótkie rzeki nie sięgają wnętrza — zob. r4 §5.1). Chronione przez R (nie cofa się powyżej 1,05×0,968).
+2. Kontynenty 7 medium: śr. 0,757 > 0,723 (dawna 0,657 jest niska na tle ziaren medium). Chronione przez R.
+3. Ścieżki Ziemi 2,2–2,6× dawnych; pola rzek ×1,22–1,34. Kryterium ścieżek ×1,25 nieosiągalne bez zmiany celu (nie zmieniano).
+4. Ścieżki Kontynentów niemonotoniczne względem gęstości (INFO).
+5. Ziarna nowe (101/202/303) — NIE ZMIERZONO w tej rundzie (poza zakresem dispatchu r5).
+6. Dług techniczny (NIE w tej rundzie): stan modułu `riverCoverTier` (ustawiany w generateRiverTree) oraz `gra/src/map/generator.ts` poza allowlistą r5 — nie dotykane.
+7. Test trwa ok. 10–15 min (21 przebiegów pomiaru, równolegle 3).
+
+### 4. Dowód czułości asercji (mutacja)
+Kopia testu poza repo (`r5/mut-test.cjs`, bez zmian w repo) z `RIV_GOAL_SCALE=1.3` (cel pokrycia luźniejszy o 30%): **59 pass / 21 fail**. Czerwone: R ×16 (wszystkie przypadki) oraz B3a ×5 (Ziemia 42/7 medium, Ziemia 42 low, Kontynenty 7/777 low). Ostre asercje wykrywają poluzowanie celu. Wersja właściwa: 80 pass / 0 fail.
+
+### 5. TESTY I BRAMKI (surowe wyjście: /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/r5/gates.log, `r5/test-new.log`)
+- `node tools/river-interior-coverage-test.cjs`: **WYNIK: 80 pass / 0 fail** (przed zmianą na tym samym stanie: 59 pass / 10 fail — dokładnie czerwone z r4 §obrony: B3a K42 low, K7 medium; E2 K42, K7; F Ziemia ×6).
+- `npx tsc --noEmit` (gra/): exit 0.
+- logic-test: LOGIC OK (213/213). tech-tree-test: 20 pass, 0 fail. research-test: PASSED 33 / FAILED 0. unit-replace-test: 21/21. combat-test: 6/6. unit-power-test: 6 pass, 0 fail.
+- river-mouth-gap-scaled-test 10/0; river-mouth-gap-enforce-test 4/0; river-coast-streams-q47b-test 12/0; river-sea-buffer-test 9/0; river-tree-proportion-test 88/0.
+- Determinizm (asercja C) PASS. Odstęp ujść: 0 łamań na wszystkich 16 przypadkach (A PASS).
+- Gra/src i gra/data NIE zmieniane; generator bez zmian → CPU bez zmian (pomiar czasu nie był częścią tej rundy).
+
+### BLOKADY
+brak. Znane ograniczenia (§3) są jawne i nie blokują; DECISION_REQUIRED nie jest wymagane (decyzja Q63=A).
+
+### RUNDY
+5/5 (ostatnia). Temat zamknięty po tej rundzie; kandydat idzie do INTEG-RIVERS (#322) po RIVQ55C r2 (#321).
+
+### UWAGI-DLA-ORKIESTRATORA
+1. Progi testu są kompromisem z Q63=A: po integracji z SEED1ND/RIVSLOW (zmiana wyników dla tych samych ziaren) trzeba przemierzyć tabelę (COMPROMISE_AVG w teście) — inaczej R i B3a zaświecą czerwono.
+2. Kontynenty 42 low / 7 medium zostają poza dawnym poziomem; pytanie do właściciela o dalsze działania nie jest zadawane przez Operatora (zgodnie z zakazem r5).
+3. Dla RIVQ55C r2 (lądy <57) ten test NIE mierzy małych lądów — oczekiwany zakres.
+
+ZAŁOŻENIA DO POTWIERDZENIA (jawna lista):
+- „5 pp” z R = +5% względem zmierzonej średniej odległości.
+- E2-Kontynenty przeniesiona do INFO; F ścieżek → F pól rzek ≤1,35×.
+- Ziarna 101/202/303 nie mierzone.
+
+NASTĘPNY KROK: Evaluator r5 (SONNET), potem Obrona/Final Control; orkiestrator integruje po FC.
+DEPLOY/PUSH: NIE WYKONANO
