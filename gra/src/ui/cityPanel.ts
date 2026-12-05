@@ -1834,6 +1834,17 @@ function buildGrowthProgressUi(
   return { progressHtml, etaHtml };
 }
 
+/**
+ * Podpowiedź przy napisie „Tempo ×…” w sekcji WZROST ludności: skąd bierze się mnożnik
+ * (ustawienie gry „Wzrost ludności”, wspólne dla wszystkich cywilizacji).
+ * Wartość mnożnika → nazwa ustawienia z kreatora (WZROST_LUDNOSCI_PACE w game/population-growth-tempo).
+ */
+export function growthPaceReasonTitle(multiplier: number): string {
+  const nazwa =
+    multiplier < 1 ? 'Wolny' : multiplier > 1 ? 'Wysoki' : 'Normalny';
+  return `Tempo wzrostu ludności ×${formatLiczbaPl(multiplier)} — ustawienie gry „Wzrost ludności: ${nazwa}” (wybrane przy zakładaniu gry; dotyczy wszystkich cywilizacji). Wolny = ×0,5, Normalny = ×1,0, Wysoki = ×1,5.`;
+}
+
 /** Tooltip wzrostu — skala absolutna, tempo/turę, bufor (poza głównym widokiem). */
 function buildGrowthProgressTooltipCard(
   population: number,
@@ -5734,7 +5745,7 @@ function renderMagazyn(mount: HTMLElement, city: City, view: CityView | null): v
   growBlock.innerHTML =
     `<div class="growth-bd-hd">WZROST ludności</div>` +
     `<div class="growth-bd-total">Łącznie ${fed ? wzrostProcentUi : 0}%${fed ? '' : ' <span class="muted">(brak — głód)</span>'}</div>` +
-    `<div class="growth-bd-row muted"><span>Tempo ×${formatLiczbaPl(bd.paceMultiplier ?? 1)}</span><span>wpływ ${signedPl(bd.paceDelta ?? 0)}%</span></div>` +
+    `<div class="growth-bd-row muted"><span title="${growthPaceReasonTitle(bd.paceMultiplier ?? 1)}">Tempo ×${formatLiczbaPl(bd.paceMultiplier ?? 1)}</span><span>wpływ ${signedPl(bd.paceDelta ?? 0)}%</span></div>` +
     growthBreakdownRow('Wyżywienie', bd.racje, true) +
     growthBreakdownRow('Małe miasto', bd.maleMiasto) +
     growthBreakdownRow('Spichlerz', bd.spichlerz) +
