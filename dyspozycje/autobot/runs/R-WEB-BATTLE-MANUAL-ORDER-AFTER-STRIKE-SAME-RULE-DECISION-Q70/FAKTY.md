@@ -5,5 +5,5 @@ W bitwie, gdy gracz steruje ręcznie i wyda jednostce własny rozkaz, ta jednost
 ## Warianty do decyzji (orkiestrator tylko streszcza skutki)
 A) Zostawić wyjątek: ręczny rozkaz gracza nadal ma pierwszeństwo — jednostka po ciosie robi tylko to, co gracz jej rozkaże (nie przesuwa się sama po ciosie wg nowej reguły kąta).
 B) Ta sama reguła co AI: po ręcznym rozkazie jednostka też stosuje regułę po ciosie (stoi albo przesuwa się pod lepszy kąt), gracz traci pełną kontrolę nad tym jednym krokiem po ciosie.
-C) Pozostawić wyjątek tylko, gdy gracz wyda rozkaz w tej samej turze po ciosie (rozkaz wydany po ciosie) — NIE ZMIERZONO, czy kod to pozwala.
+(Dwa warianty; trzeciego fakty nie wspierają — nie dopisuj.)
 NIE ZMIERZONO: wpływ wariantów na wynik bitew w trybie ręcznym (tryb ręczny z grającym graczem zmierzony tylko częściowo: 2 ziarna). Rekomendacja orkiestratora: zdecyduje Sędzia po turnieju; zasada właściciela „te same reguły” skłania do B, ale decyzja z 2026-11-15 dawała graczowi kontrolę.
