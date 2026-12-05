@@ -1,10 +1,14 @@
 import { defineConfig } from 'vite';
 
-// Szkielet P5.1. `base: './'` — ścieżki względne dla `frontendDist` Tauri (przełączenie
-// `tauri.conf.json` to osobny temat; ten plik go nie dotyka).
+// `base: './'` keeps generated bundle URLs valid in the packaged Tauri webview.
 export default defineConfig({
   base: './',
   clearScreen: false,
+  server: {
+    host: '127.0.0.1',
+    port: 1420,
+    strictPort: true,
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
