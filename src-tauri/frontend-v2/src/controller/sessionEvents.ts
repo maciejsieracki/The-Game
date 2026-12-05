@@ -64,8 +64,16 @@ export function createSessionEventTransport(
     if (!stateListenerPromise) {
       stateListenerPromise = transport.listen<StateChangedEvent<unknown>>(channels.eventName, routeEvent);
     }
-    stateUnlisten = await stateListenerPromise;
-    return stateUnlisten;
+    const registration = stateListenerPromise;
+    try {
+      stateUnlisten = await registration;
+      return stateUnlisten;
+    } catch (error) {
+      // Clear only the failed registration. Another caller may already have
+      // installed a newer Promise after this one rejected.
+      if (stateListenerPromise === registration) stateListenerPromise = null;
+      throw error;
+    }
   };
 
   return {

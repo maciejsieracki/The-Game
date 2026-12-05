@@ -5,11 +5,12 @@ import { createSessionEventTransport } from './sessionEvents.ts';
 const EVENT_STATE_CHANGED = 'engine_state_changed';
 const TAURI_ENGINE_COMMAND = 'engine_command';
 
-function createFakeTransport({ holdCreates = false } = {}) {
+function createFakeTransport({ holdCreates = false, rejectFirstListen = false } = {}) {
   const listeners = new Set();
   const calls = [];
   const releases = new Map();
   const callWaiters = [];
+  let listenCalls = 0;
   const transport = {
     source: 'TAURI',
     invoke: async (_command, args) => {
@@ -34,6 +35,8 @@ function createFakeTransport({ holdCreates = false } = {}) {
       return response;
     },
     listen: async (_event, handler) => {
+      listenCalls += 1;
+      if (rejectFirstListen && listenCalls === 1) throw new Error('listen failed');
       listeners.add(handler);
       return () => listeners.delete(handler);
     },
@@ -41,6 +44,8 @@ function createFakeTransport({ holdCreates = false } = {}) {
   return {
     transport,
     calls,
+    get listenCalls() { return listenCalls; },
+    get activeListenerCount() { return listeners.size; },
     waitForCallCount(count) {
       if (calls.length >= count) return Promise.resolve();
       return new Promise((resolve) => callWaiters.push({ count, resolve }));
@@ -69,6 +74,80 @@ function request(requestId, kind) {
     : { kind };
   return { contractVersion: 1, requestId, command };
 }
+
+test('a rejected state listener registration can be explicitly retried and cleaned up', async () => {
+  const fake = createFakeTransport({ rejectFirstListen: true });
+  const transport = createSessionEventTransport(fake.transport, {
+    commandName: TAURI_ENGINE_COMMAND,
+    eventName: EVENT_STATE_CHANGED,
+  });
+  let deliveries = 0;
+  const handler = () => { deliveries += 1; };
+
+  await assert.rejects(transport.listen(EVENT_STATE_CHANGED, handler), /listen failed/);
+  assert.equal(fake.listenCalls, 1);
+  assert.equal(fake.activeListenerCount, 0);
+
+  const unlisten = await transport.listen(EVENT_STATE_CHANGED, handler);
+  assert.equal(fake.listenCalls, 2, 'the next explicit listen performs one fresh registration');
+  assert.equal(fake.activeListenerCount, 1);
+
+  await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('listener-retry-turn', 'advance_turn') });
+  fake.emit('listener-retry-turn', 'session-1');
+  assert.equal(deliveries, 1, 'event is delivered exactly once');
+
+  unlisten();
+  assert.equal(fake.activeListenerCount, 0, 'cleanup removes the underlying listener');
+  fake.emit('listener-retry-turn', 'session-1');
+  assert.equal(deliveries, 1, 'cleaned-up subscriber receives no later events');
+});
+
+test('concurrent listens share a rejected registration and a later explicit listen registers once', async () => {
+  let rejectRegistration;
+  let registrationCalls = 0;
+  let underlyingUnlistenCalls = 0;
+  let registeredHandler;
+  const firstRegistration = new Promise((_resolve, reject) => { rejectRegistration = reject; });
+  const fake = {
+    source: 'TAURI',
+    invoke: async (_command, args) => ({
+      contractVersion: 1,
+      requestId: args.request.requestId,
+      result: { kind: 'state', state: { sessionId: 'session-1' } },
+    }),
+    listen: async (_event, handler) => {
+      registrationCalls += 1;
+      if (registrationCalls === 1) return firstRegistration;
+      registeredHandler = handler;
+      return () => { underlyingUnlistenCalls += 1; };
+    },
+  };
+  const transport = createSessionEventTransport(fake, {
+    commandName: TAURI_ENGINE_COMMAND,
+    eventName: EVENT_STATE_CHANGED,
+  });
+  let deliveries = 0;
+  const handler = () => { deliveries += 1; };
+
+  const listenA = transport.listen(EVENT_STATE_CHANGED, handler);
+  const listenB = transport.listen(EVENT_STATE_CHANGED, handler);
+  assert.equal(registrationCalls, 1, 'concurrent subscribers share one pending registration');
+  rejectRegistration(new Error('shared registration failed'));
+  await assert.rejects(listenA, /shared registration failed/);
+  await assert.rejects(listenB, /shared registration failed/);
+  assert.equal(registrationCalls, 1);
+
+  const unlisten = await transport.listen(EVENT_STATE_CHANGED, handler);
+  assert.equal(registrationCalls, 2, 'one later explicit listen starts exactly one registration');
+  await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('shared-listen-turn', 'advance_turn') });
+  registeredHandler({
+    kind: 'state_changed', contractVersion: 1, requestId: 'shared-listen-turn', state: { sessionId: 'session-1' },
+  });
+  assert.equal(deliveries, 1, 'the event reaches the subscriber exactly once');
+
+  unlisten();
+  assert.equal(underlyingUnlistenCalls, 1, 'last-subscriber cleanup unlistens the transport once');
+});
 
 test('rejects concurrent B as busy, then accepts an explicit B and routes events with repeated sessionId', async () => {
   const fake = createFakeTransport({ holdCreates: true });
