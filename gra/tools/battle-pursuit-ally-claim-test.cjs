@@ -7,7 +7,7 @@
  *  (a) kod:      suma po scenariuszach x ziarnach <= HOLD_MAX_CODE  (baza przed poprawka: ~160-230)
  *  (b) mutacja PURSUIT_REPLAN -> false (przywraca stare zachowanie): suma >= HOLD_MIN_MUT  (test MUSI zaczerwienic)
  *  (c) regula 50% z DANYCH: kroki uciekiniera w turze <= max(1, floor(units.json 'Ruch w bitwie (heksy)' x combat-params ucieczka.mnoznik_ruchu))
- *  (d) brak regresu bocznych krokow zwyciezcow: udzial krokow zmieniajacych wiersz (r) nie wzrasta wzgledem mutacji o > 3 pp.
+ *  (d) tylko RAPORT (nie asercja): udzial krokow zmieniajacych wiersz (r) zwyciezcow kod vs mutacja. Szum > 3 pp; BATTLEREG nierozstrzygniety.
  * Uruchom z gra/: node tools/battle-pursuit-ally-claim-test.cjs     BPA_PART=code|mut  BPA_SEEDS=1,2,3,4,5  BPA_MAX_MS=280000
  */
 const assert = require('node:assert/strict');
@@ -89,6 +89,8 @@ async function runPart(mutated) {
     assert.ok(mut.holds >= HOLD_MIN_MUT, `(b) mutacja nie zaczerwienila testu: hold=${mut.holds} < ${HOLD_MIN_MUT}`);
     assert.equal(mut.fleeBreaches, 0, '(c) uciekinier (mutacja) przekroczyl 50%');
   }
-  if (code && mut) assert.ok(code.lateralPct <= mut.lateralPct + 3, `(d) udzial krokow bocznych wzrosl: kod ${code.lateralPct.toFixed(1)}% vs mutacja ${mut.lateralPct.toFixed(1)}%`);
+  // (d) NIE jest asercja: miara udzialu krokow bocznych ma szum niedeterministycznej bitwy (+-2-4 pp przy tych samych ziarnach,
+  // R-WEB-BATTLE-FLEE-...-Q1 r3 zarzut 1/6). Tylko raport; brak regresu BATTLEREG NIE jest tym testem rozstrzygniety.
+  if (code && mut) console.log(`(d, tylko raport) boczne kroki: kod ${code.lateralPct.toFixed(1)}% vs mutacja ${mut.lateralPct.toFixed(1)}%`);
   console.log('PASS battle-pursuit-ally-claim-test');
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

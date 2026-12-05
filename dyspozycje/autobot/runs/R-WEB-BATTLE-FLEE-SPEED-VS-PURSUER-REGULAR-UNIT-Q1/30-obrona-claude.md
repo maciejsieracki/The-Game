@@ -1,102 +1,67 @@
-# 30-obrona-claude — R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (obrona Operatora, runda 1 -> poprawka)
+# 30-obrona-claude — R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (obrona Operatora r3, runda 3/5)
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1
-GOAL: poprawić pomiar po zarzutach Evaluatora (kandydat 357bd93ca; raport 0c94624835), zmierzyć na żywo zwykłego Wojownika uciekającego i wygrywającego atakującego oraz rozstrzygnąć BŁĄD vs RÓŻNICA REGUŁ, o ile dane na to pozwalają. Zero zmian w gra/src i gra/data.
+GOAL: odpowiedzieć na 6 zarzutów Evaluatora (raport 6a49cfd30) dla kandydata 0434976400 (Operator r3: poprawka przeplanowania pościgu piechoty w `_beginAutoBatchPhase`). Zmiany w tej obronie: wyłącznie test `gra/tools/battle-pursuit-ally-claim-test.cjs`. Zero zmian w gra/src i gra/data.
 
 ## Odpowiedzi na zarzuty
 
-1. (maxPerRound uciekiniera liczony po wszystkich rundach) — PRZYJĘTE i naprawione. Harness `gra/tools/battle-flee-vs-pursuer-measure.cjs` liczy teraz `maxRoutedPerRound` i rundy WYŁĄCZNIE z ruchów `routed=true`. Surowe wyjście poprawionego przebiegu (30 bitew skip): maksimum uciekiniera = 2 (Wojownik), 1 (Łucznik). Stare liczby z r1 (max 4 w konsoli) pochodziły z błędnej sumy po rundach przed zrootowaniem i są wycofane.
-2. (zwycięzcy stojący poza próbką; H1 obalona zbyt pochopnie; pytanie (2) nierozstrzygnięte) — PRZYJĘTE. Zwycięzcy STOJĄCY w kontakcie nadal nie są rejestrowani (hook na `_doMove`), a sufit tempa (PACE/`_lineAdvanceCap`) nie był wyłączany. Dlatego: H1 zmieniam z OBALONA na NIE ROZSTRZYGNIĘTA; pytania (2) BŁĄD vs RÓŻNICA REGUŁ nie rozstrzygam w zakresie „różnica reguł” (patrz sekcja Wniosek). Nie wprowadzam sztucznej tezy. Pomiar stojących wymaga nowej instrumentacji (r3).
-3. (fleeCap samoodniesieniowy, brak mutacji) — PRZYJĘTE częściowo. Dodano niezależną kontrolę: limit z DANYCH = max(1, floor(`Ruch w bitwie (heksy)` z data/units.json × `ucieczka.mnoznik_ruchu` z data/combat-params.json)) — `ponad_dane` = 0 we wszystkich scenariuszach. Nie wykonano mutacji combat-params (zmiana kodu gry jest zakazana w tej rundzie): NIE ZMIERZONO, czy kontrola wykryje regres mnożnika w grze.
-4. (kryterium binarne niespełnione: teren, tabela per tura, tryb ręczny, H4/H7) — PRZYJĘTE jako niespełnione. Tabela per tura z pozycją przed/po i punktami przyznanymi/wydanymi NIE została wygenerowana (hook nie zapisuje punktów przyznanych ani limitów). Teren: tylko Równina (harness nie ma innego parametru terenu). Tryb ręczny (H5): NIE ZMIERZONO. H4 (civ/teren): tylko Równina. H7: NIE ZMIERZONO.
-5. (wąskie pokrycie klas) — PRZYJĘTE częściowo. Dodano przypadki: Wojownik (atak) vs Łucznik (obrona, ucieka Łucznik) oraz Wojownik:20 (atak) vs Konnica:4 (obrona). Łucznik ucieka (57 jednostkotur, 1 krok, limit 1). KONNICA NIE UCIEKŁA W ŻADNYM przebiegu (5 ziaren w każdym z dwóch przypadków, także przy przegrywającej konnicy 4 vs 20): NIE ZMIERZONO jako uciekinier. Konnica jako uciekinier pozostaje otwarta.
-6. (pliki .ts/.html poza allowlistą *.cjs) — PRZYJĘTE, bez zmiany. Wejście przeglądarkowe jest wymagane przez hook; wymaga decyzji orkiestratora o poszerzeniu allowlisty albo akceptacji (`gra/tools/battle-flee-vs-pursuer-browser-entry.{ts,html}`).
-7. (H2: ścieżka midwave nie zmierzona) — PRZYJĘTE. Werdykt H2: OBALONA tylko dla ścieżek skip i watch; ścieżka `?inject=midwave` NIE ZMIERZONA.
+1. **PRZYJĘTE i naprawione.** Asercja (d) (udział kroków bocznych, próg +3 pp) została zamieniona na raport, bo test nie jest stabilny przy tych samych ziarnach. Zmierzona rozbieżność w tej obronie: kod 49,2% vs mutacja 46,5% (+2,7 pp), a Evaluator widział +3,7 pp i +1,6 pp. Test nadal wymusza (a), (b) i (c).
+2. **PRZYJĘTE.** Wycofuję zdanie „brak regresu BATTLEREG” z raportu Operatora r3. Test nie rozstrzyga BATTLEREG. Zmierzony wzrost udziału bocznych kroków (+2,7 pp w tym przebiegu) jest zgodny z zarzutem, że nie można wykluczyć regresu. Sondy `battle-sideways-*` nadal nie ma w repo i w tej rundzie jej nie dodano. BATTLEREG (#331) pozostaje OTWARTY.
+3. **PRZYJĘTE, NIE WYKONANE w tej rundzie.** Tryb ręczny z poleceniami gracza (≥2 scenariusze) — NIE ZMIERZONO. Rzeka/bród — NIE ZMIERZONO. Uciekająca Konnica naturalnie — NIE ZMIERZONO (wymuszona tylko w przebiegach Operatora r3). Fakt kodowy potwierdzony diffem: `git diff d69ddf975 0434976400 -- gra/src` zmienia wyłącznie blok `_beginAutoBatchPhase` (battleScene.ts ~5919–5930); ścieżka ręczna `_computeManualArbitrationClaims` nie jest zmieniona. Brak zmierzonego efektu w trybie ręcznym to luka, nie dowód braku błędu.
+4. **PRZYJĘTE jako pozostałość (bez zmiany kodu).** Po poprawce zostaje 7 planów `hold` zwycięzcy przy żywym rozbitym wrogu w 15 bitwach (mutacja: 184). Próg (a) ≤ 25 jest spełniony. Poprawka obejmuje tylko cel z `routed === true`; przypadek żywego celu zostaje przy zachowaniu z szyku W19 i jest poza zakresem tej poprawki.
+5. **PRZYJĘTE i ZWERYFIKOWANE.** Test `battle-collision-arbitration-test.cjs` uruchomiony na kandydacie (`gra/src/battle/battleScene.ts` z 0434976400) i na bazie d69ddf975 (plik sceny podmieniony na wersję bazową na czas przebiegu, potem przywrócony; `git status` po przywróceniu: tylko test). Wynik na obu: `WYNIK: 29 ok, 1 FAIL`, ten sam komunikat `live z odwroconym priorytetem: piechota ustepuje lucznikowi (0 > 0)`. FAIL jest przedistniejący i nie wynika z poprawki. Logi: `/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/fvp4/coll-cand.log` i `.../coll-base.log`.
+6. **PRZYJĘTE częściowo (źródło NIE ZMIERZONO).** Niedeterminizm tego samego ziarna nie został zmierzony ani naprawiony w tej rundzie. Obserwacje kodowe (NIE są dowodem przyczyny): harness nadpisuje `Math.random` generatorem ziarnowym (`gra/tools/battle-flee-vs-pursuer-browser-entry.ts:23`); domyślne losowanie walki to `Math.random` (`gra/src/battle/battleScene.ts:2345`, `combatRng` nie jest przekazywany przez wejście); ten sam globalny strumień zużywa bufor szumu dźwięku `_noiseBuf` (`battleScene.ts:11782`). HIPOTEZA NIEPOTWIERDZONA: kolejność zużycia strumienia zależy od czasu klatek/dźwięku, co dawałoby niedeterminizm. Test nie opiera się na porównaniu bit-w-bit, tylko na agregatach (7 vs 184).
 
-## Środowisko i bramki
+## Pomiar po obronie (surowe wyjście, `node tools/battle-pursuit-ally-claim-test.cjs`, 3 scenariusze × 5 ziaren = 15 bitew na część)
 
-- Baza: worktree na `357bd93ca` (kandydat), `npm ci --ignore-scripts` w gra/ (bez `npm run build/dev`).
-- Pomiar live: Chromium headless, Vite, `node tools/battle-flee-vs-pursuer-measure.cjs`. Skip: 6 przypadków × 5 ziaren = 30 bitew; watch (tryb AUTO sceniczny): 5 przypadków × 2 ziarna = 10 bitew (przebieg przed dodaniem 6. przypadku — watch nie obejmuje Konnicy-uciekiniera).
-- Błędy strony: 0 we wszystkich 40 bitwach (`errors` puste), 0 timeoutów.
-- Wyniki surowe i analiza: `/tmp/fvp-obrona/out/raw-r2-skip.json`, `/tmp/fvp-obrona/out/raw-r2-watch.json`, `/tmp/fvp-obrona/out/analysis-skip.txt` (poza repo; do sprzątnięcia po integracji). Analiza odtwarzalna z repo: `node tools/battle-flee-vs-pursuer-analyze.cjs <RAW_JSON>` (`gra/tools/battle-flee-vs-pursuer-analyze.cjs`, dodany w tej rundzie).
-- Poziom ustawień: harness nie ma suwaków trudności ani puli Pracy; bitwa testowa = PRESETS „maly”, teren Równina, prędkość FF 9 (clamp). Uznano to za poziom maksymalny dostępny w harnessie. NIE ZMIERZONO innych poziomów.
+```
+KOD {"holds":7,"fleeBreaches":0,"fleeUnitRounds":4013,"fleeMax":2,"steps":8438,"lateral":4155,"battles":15,"lateralPct":49.24}
+MUTACJA PURSUIT_REPLAN=false {"holds":184,"fleeBreaches":0,"fleeUnitRounds":4118,"fleeMax":2,"steps":7843,"lateral":3649,"battles":15,"lateralPct":46.53}
+(d, tylko raport) boczne kroki: kod 49.2% vs mutacja 46.5%
+PASS battle-pursuit-ally-claim-test   (exit 0)
+```
 
-## Wyniki (skip, 30 bitew; liczby z `analysis-skip.txt`)
+Reguła 50% z danych: 0 przekroczeń w 4013 (kod) i 4118 (mutacja) jednostkotur uciekinierów, max 2 (Wojownik: floor(4×0,5)=2).
 
-Limit z danych: Wojownik = floor(4×0,5) = 2; Łucznik = floor(3×0,5) = 1; Konnica = floor(7×0,5) = 3 (nie zmierzona jako uciekinier).
+## Zmiany w tej obronie
 
-| Przypadek | uciekinier | jednostkotury zrootowane | kroki/tura (średnio) | max/tura | ponad limit danych | zwycięzca (ruch) kroki/tura (średnio) | max zwycięzcy |
-|---|---|---|---|---|---|---|---|
-| W14 vs W14 | Wojownik (atak) | 784 | 1,90 | 2 | 0 | Wojownik (obrona) 3,17 | 4 |
-| W14 vs W14 | Wojownik (obrona) | 396 | 1,89 | 2 | 0 | Wojownik (atak) 2,97 | 4 |
-| K8 (atak) vs W14 | Wojownik (obrona) | 23 | 1,96 | 2 | 0 | Konnica (atak) 4,50 | 7 |
-| W20 (atak) vs W10 | Wojownik (atak) | 255 | 1,92 | 2 | 0 | Wojownik (atak) 3,34 | 4 |
-| W20 (atak) vs W10 | Wojownik (obrona) | 358 | 1,89 | 2 | 0 | — | — |
-| W14 vs K8 | Wojownik (atak) | 55 | 1,75 | 2 | 0 | Konnica (obrona) 4,47 | 7 |
-| W14 vs Łucznik10 | Łucznik (obrona) | 57 | 1,00 | 1 | 0 | Wojownik (atak) 2,89 | 4 |
-| W14 vs Łucznik10 | Wojownik (atak) | 22 | 1,95 | 2 | 0 | — | — |
-| W20 vs K4 | Wojownik (atak) | 101 | 1,90 | 2 | 0 | Konnica (obrona) 4,31 | 7 |
-
-Rozkład kroków w turze (tylko jednostkotury z ruchem): uciekinierzy: 1 krok 268, 2 kroki 1783, powyżej 2: 0. Zwycięzcy nie-zrootowani: 1 krok 296, 2 kroki 360, 3 kroki 389, 4 kroki 1218, 5–7 kroków 223. Zwycięzcy z 1–2 krokami to 656 z 2486 jednostkotur z ruchem (~26%) — NIE WYJAŚNIONE (kontakt, zablokowanie czy sufit tempa; pomiar nie rejestruje stojących).
-
-Watch (AUTO sceniczny, 2 ziarna, 5 przypadków): uciekinier Wojownik max 2 we wszystkich przypadkach; zwycięzca Wojownik średnio 3,0–3,5, max 4; Łucznik uciekinier 1 krok. Wynik zgodny ze skip.
-
-## Hipotezy H1–H7 (po poprawce)
-
-- H1 (sufit tempa linii/PACE dławi pościg do 1–2 heksów): NIE ROZSTRZYGNIĘTA. Zwycięzcy poruszający się osiągają 3–4 (Wojownik) i 4–7 (Konnica), ale ~26% ich jednostkotur z ruchem to 1–2 kroki, a sufitu nie wyłączano i stojących nie mierzono. Poprzedni werdykt „OBALONA” WYCOFANY.
-- H2 (re-root daje drugi zapas ruchu w turze): OBALONA dla ścieżek skip i watch (0 przypadków uciekiniera >2 w turze, także w rundach z przejściem na zrootowanie). Ścieżka `?inject=midwave` NIE ZMIERZONA.
-- H3 (ruch uciekiniera w dodatkowej fazie): OBALONA dla ruchów przez `_doMove` (max 2). Przesunięcia bez `_doMove` NIE ZMIERZONE.
-- H4 (civMovementMultiplier/teren inaczej dla uciekiniera i ścigającego): NIE POTWIERDZONA na Równinie (normal = floor-baza z danych we wszystkich przypadkach, `normal_neq_dane` = 0, Rzym i Grecja). Teren inny NIE ZMIERZONO.
-- H5 (tryb ręczny FLEE-MANUAL daje uciekinierowi pełny ruch): NIE ZMIERZONO.
-- H6 (minimum 1 heks / zaokrąglenie w dół dla małego ruchu): zaokrąglenie w dół POTWIERDZONE (4→2, 3→1 dla Wojownika i Łucznika). Minimum 1 przy floor = 0 NIE ZMIERZONO (żadna jednostka w danych nie ma floor = 0). Konnica (7→3) NIE ZMIERZONA jako uciekinier.
-- H7 (wizualna prędkość większa niż logiczny ruch): NIE ZMIERZONO (harness liczy heksy logiczne).
-
-## Odpowiedź na pytanie (2): BŁĄD czy RÓŻNICA REGUŁ?
-
-- BŁĄD (uciekinier przekracza 50% normalnego ruchu): NIE STWIERDZONY. Wszystkie jednostkotury zrootowane mieszczą się w limicie z danych (Wojownik ≤2, Łucznik ≤1), 0 przekroczeń w 2051 jednostkotur uciekinierów (skip) i 663 (watch).
-- RÓŻNICA REGUŁ (zwycięzca wolniejszy od uciekiniera z powodu sufitu tempa): NIE ROZSTRZYGNIĘTA. Zjawisko „zwycięzca 1–2 kroki w turze” (~26% jego jednostkotur z ruchem) istnieje, ale przyczyna nie jest zmierzona. Żadnej przesłanki do DECISION_REQUIRED z wariantami A/B/C na razie nie ma: nie wiadomo, czy sufit tempa jest przyczyną.
-- Zgłoszenie właściciela („uciekają szybciej niż atakujący, który wygrywa”) NIE ZOSTAŁO ODTWORZONE w średniej ani w maksimum dla zmierzonych przypadków: uciekinier Wojownik zawsze ≤ 2, zwycięzca Wojownik średnio ~3,2 gdy się rusza. Wrażenie może pochodzić z rund, w których zwycięzca stoi lub idzie 1–2 kroki.
-
-## Ruch w bok (BATTLEREG)
-
-Bez zmian względem r1: uciekinierzy idą wyłącznie ku swojej krawędzi (0 kroków w bok). Ruch w bok występuje u zwycięzców. Nie dotyczy uciekania.
-
-## Zarzut dodatkowy: plik `battle-flee-vs-pursuer-analyze.cjs`
-
-Dodany analizator liczb (tylko odczyt surowego JSON z rawMoves, limit z danych). Pozwala odtworzyć tabelę z repo, bez skryptów w scratchpadzie.
-
-## Co wymaga decyzji orkiestratora (nie wykonane)
-
-- Zgoda na poszerzenie allowlisty o `gra/tools/battle-flee-vs-pursuer-browser-entry.{ts,html}`.
-- Runda 3 (pomiar, zero zmian gry): rejestracja zwycięzców stojących (kontakt, przyczyna zatrzymania, sufit tempa), tryb ręczny (H5), teren inny niż Równina (H4), konnica jako uciekinier, mutacja combat-params dla niezależności kontroli (zarzut 3).
-- Dopóki nie ma danych o stojących, tematu nie kwalifikuję jako BŁĄD ani RÓŻNICA REGUŁ.
+- `gra/tools/battle-pursuit-ally-claim-test.cjs`: asercja (d) zamieniona na `console.log` (raport); nagłówek zaktualizowany (BATTLEREG nierozstrzygnięty).
+- `gra/src/**`, `gra/data/**`: BEZ zmian (`battleScene.ts` przywrócony do wersji kandydata po pomiarze bazy).
 
 ## TESTY
 
-- `npm ci --ignore-scripts` w gra/: zakończone (bez build/dev).
-- Pomiar skip: 30 bitew, 0 błędów strony, 0 timeoutów. Pomiar watch: 10 bitew, 0 błędów, 0 timeoutów.
-- Bramki repo (testy jednostkowe/E2E gry) NIE URUCHAMIANO: runda pomiarowa, zero zmian gra/src i gra/data.
-- `git diff --check`: czysto.
-- NIE ZMIERZONO: tryb ręczny, teren inny niż Równina, Konnica jako uciekinier, stojący zwycięzcy, wizualna prędkość, ścieżka midwave, mutacja mnożnika.
+- `npm ci --ignore-scripts` w gra/: 71 pakietów (bez `build`/`dev`).
+- battle-pursuit-ally-claim-test (kod + mutacja): PASS, exit 0 (surowe wyjście wyżej).
+- battle-collision-arbitration-test: kandydat 29 ok / 1 FAIL; baza d69ddf975 29 ok / 1 FAIL (przedistniejący).
+- NIE URUCHAMIANO: tsc, logic, tech-tree, research, unit-replace, combat, unit-power, ai-test, pozostałe testy battle-*. Powód: zmiana tej obrony dotyczy wyłącznie pliku testu; gra/src nie zmieniona w tej rundzie (wyniki bramek Operatora r3 zostają bez nowej weryfikacji).
+- NIE ZMIERZONO: tryb ręczny, rzeka/bród, Konnica-uciekinier naturalna, sonda BATTLEREG, źródło niedeterminizmu, bramki z pkt powyżej.
+
+## Poziom ustawień (zasada testowania)
+
+Harness nie ma suwaków puli Pracy ani trudności. Bitwa testowa: PRESETS „maly”, teren Równina (plus kafle las/wzgórza dla B/C), prędkość FF 9 (maksimum klampowane przez harness). Uznano to za maksimum dostępne w harnessie. Inne poziomy NIE ZMIERZONO.
 
 ## BLOKADY
 
-- Stojący zwycięzcy nie są rejestrowani przez hook `_doMove` — bez tego pytanie (2) nie jest rozstrzygalne.
-- Allowlista: pliki .ts/.html poza dosłowną allowlistą (zarzut 6).
+- Wymóg dispatchu r3 pkt 1 nie jest spełniony: tryb ręczny z poleceniami gracza (≥2 scenariusze) NIE ZMIERZONO; rzeka/bród NIE ZMIERZONO; uciekająca Konnica tylko wymuszona.
+- BATTLEREG (#331) nierozstrzygnięty: brak sondy `battle-sideways-*`; zmierzony wzrost bocznych kroków +2,7 pp w tej obronie.
+- Źródło niedeterminizmu NIE ZMIERZONO (hipoteza wyżej).
+- Przedistniejący FAIL battle-collision-arbitration-test (potwierdzony na bazie).
+- Podpis commitów: patrz sekcja COMMIT poniżej.
 
 ## RUNDY
 
-2/5 (obrona runda 1 po r1 Operatora). Werdykt Evaluatora r1 zaadresowany punkt po punkcie. Zużyte: 1 runda obrony.
+3/5 (obrona). Operator: SONNET (wyjątek po dwóch nieudanych rundach Haiku, wg dispatchu r3).
 
 ## NASTĘPNY KROK
 
-Orkiestrator: decyzja o poszerzeniu allowlisty; następna runda Operatora (pomiar stojących, tryb ręczny, Konnica-uciekinier, teren), zero zmian gry.
+Orkiestrator: decyzja, czy Final Control przyjmuje PASS-WITH-NOTES. Przed jakąkolwiek integracją zmiany w `battleScene.ts` potrzebne: (a) pomiar trybu ręcznego z poleceniami gracza, (b) sonda bocznych kroków (BATTLEREG) z większą liczbą ziaren, (c) decyzja, czy osłabiona asercja (d) jest akceptowalna. BATTLEREG (#331) i kolizja z Q64 (`_continueAfterStrike`) pozostają otwarte.
 
 ## UWAGI-DLA-ORKIESTRATORA
 
-- Konnica nie uciekła w żadnym z 2 przypadków, w których przegrywała (w tym 4 vs 20): wymaga osobnego scenariusza (np. przegrywająca konnica przy większej przewadze wroga) w r3.
-- Pliki wyników surowych w /tmp/fvp-obrona/ (poza repo) do sprzątnięcia po integracji; katalog node_modules w worktree (gra/) do usunięcia przy sprzątaniu worktree.
+- Osłabienie asercji (d) to zmiana progu testu: uzasadnienie to szum pomiaru (zarzut 1), nie zmiana oczekiwania co do BATTLEREG. Jeśli FC uzna to za niedopuszczalne, potrzebna jest większa próba ziaren albo osobna sonda.
+- Pliki surowe i logi: katalog scratchpad `/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/fvp4/` (poza repo).
+- `gra/node_modules` w worktree do usunięcia przy sprzątaniu.
 
 DEPLOY/PUSH: NIE WYKONANO
