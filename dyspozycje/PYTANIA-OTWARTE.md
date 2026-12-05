@@ -32769,3 +32769,6 @@ Tekst finalny: runs/R-WEB-ENDTURN-MODAL-KEYBOARD-END-TURN-DECISION-Q62/TURNIEJ-C
 
 ### Q63 — R-WEB-MAP-RIVER-Q56A-DECISION-Q63 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (zadane w czacie 2026-12-05 ~01:40 UTC, po turnieju C-018: runs/R-WEB-MAP-RIVER-Q56A-DECISION-Q63/TURNIEJ-C018-SEDZIA.md; rekomendacja A)
 Rzeki po 4 rundach: A wdrożyć obecny stan (kryteria testu dopasowane) / B zluzować cel (progi właściciela) / C jedna ostatnia runda 5/5. Blokuje RIVQ55C r2 (#321) i INTEG-RIVERS (#322). Decyzją jest wyłącznie jednoznaczna odpowiedź literą dla pełnego ID.
+
+### Q64 — R-WEB-BATTLE-AFTER-STRIKE-MOVE-DECISION-Q64 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (zadane w czacie 2026-12-05 ~02:20 UTC po turnieju C-018: runs/R-WEB-BATTLE-AFTER-STRIKE-MOVE-DECISION-Q64/TURNIEJ-C018-SEDZIA.md; rekomendacja A)
+Bitwa: ruch po ciosie — A stoi (reszta ruchu przepada) / B idzie dalej tylko po zabiciu lub załamaniu wroga (wymaga pomiaru wpływu na wyniki bitew) / C zostawić (zasada z 15.11). Po odpowiedzi: BATTLEREG runda 4 (wdrożenie wariantu z testem; B z pomiarem na wielu ziarnach).
