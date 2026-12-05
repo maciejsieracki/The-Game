@@ -186,6 +186,22 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
 
 scene.play(() => {});
 scene._setSpeedIdx(9, { clamp: true });
-if (scene._manualMode) scene._toggleManualMode();
+// r3 (E): ?manual=1 keeps MANUAL mode (the player side = atk obeys orders): every atk unit gets an attack-move order
+// straight across the field to the far (defender) edge on its own row; enemy units use the manual-mode fallback logic.
+if (q.get('manual') === '1') {
+  const far = Math.max(...scene.def.map((u: any) => u.q));
+  for (const u of scene.atk) u.playerOrder = { type: 'attackMove', col: far, row: u.r };
+  (window as any).__swManual = true;
+  // Manual mode waits for the player at the start of every turn (SPACE): re-issue the attack-move order to atk units whose
+  // order was consumed, then start the turn (same call as the SPACE key).
+  const driveManual = () => {
+    if (scene.finished) return;
+    if (scene._battleAwaitingOrders) {
+      for (const u of scene.atk) if (alive(u) && !u.routed && (!u.playerOrder || u.playerOrder.type === 'none')) u.playerOrder = { type: 'attackMove', col: far, row: u.r };
+      scene._kickoffBattleTurn();
+    }
+  };
+  setInterval(driveManual, 200);
+} else if (scene._manualMode) scene._toggleManualMode();
 setInterval(() => { if (scene.finished) { (st as any).rounds = scene.roundNo; (st as any).alive = { atk: scene.atk.filter(alive).length, def: scene.def.filter(alive).length }; (window as any).__swFinished = true; } }, 500);
 (window as any).__swReady = true;

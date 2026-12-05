@@ -25,7 +25,7 @@ const SEED = Number(process.env.SW_SEED || 1);
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
-      const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/battle-sideways-entry.html?scenario=${scenario}&seed=${SEED}`;
+      const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/battle-sideways-entry.html?scenario=${scenario}&seed=${SEED}&manual=${process.env.SW_MANUAL || 0}`;
       await page.goto(url, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => window.__swReady === true, undefined, { timeout: 60000 });
       const t0 = Date.now();
