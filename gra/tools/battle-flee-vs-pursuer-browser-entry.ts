@@ -57,6 +57,20 @@ const tilesMode = q.get('tiles');
 if (tilesMode && scene.terrainMap?.tiles) {
   const T = scene.terrainMap;
   const to = tilesMode === 'las' ? 1 : tilesMode === 'wzgorza' ? 2 : null;
+  // r4: rzeka/brod (tylko harness). 'brod' = 3 kolumny srodkowe w calosci Brod (4: przejsciowy, drogi koszt);
+  // 'rzeka' = srodkowa kolumna Rzeka (3: nieprzechodnia) z brodami co 5. wiersz (wiersz%5==2).
+  if (tilesMode === 'brod' || tilesMode === 'rzeka') {
+    const mid = Math.floor(T.cols / 2);
+    let n = 0;
+    for (let r = 0; r < T.rows; r++) {
+      if (tilesMode === 'brod') {
+        for (let c = mid - 1; c <= mid + 1; c++) { T.tiles[r * T.cols + c] = 4; n++; }
+      } else {
+        T.tiles[r * T.cols + mid] = (r % 5 === 2) ? 4 : 3; n++;
+      }
+    }
+    api.tilesOverride = { mode: tilesMode, changed: n, mid };
+  }
   if (to !== null) {
     const margin = Math.floor(T.cols * 0.2);
     let n = 0;
@@ -228,7 +242,9 @@ const intentByKey = new Map<string, any>();
 function forceRout(): void {
   const name = q.get('force');
   if (!name || api.forced || !scene.started || scene.roundNo < Number(q.get('forceRound') ?? '2')) return;
-  const ru = [...scene.atk, ...scene.def].find((u: any) => !u.dead && !u.fadingOut && !u.removed && !u.routed && u.bu.nazwa === name);
+  const fs0 = q.get('forceSide');
+  const pool = fs0 === 'def' ? scene.def : fs0 === 'atk' ? scene.atk : [...scene.atk, ...scene.def];
+  const ru = pool.find((u: any) => !u.dead && !u.fadingOut && !u.removed && !u.routed && u.bu.nazwa === name);
   if (!ru) return;
   scene._startRout(ru);
   api.forced = { side: ru.side, nazwa: name, round: scene.roundNo };
@@ -241,8 +257,21 @@ function finish(): void {
   api.tiles = hist;
   api.mnoznik = (combatParams as any).ucieczka.mnoznik_ruchu;
   api.result = { round: scene.roundNo, winner: scene._endWinner, moves: api.moves, plans: api.plans, adv: api.adv,
-    forced: api.forced, tiles: hist, mnoznik: api.mnoznik, tilesOverride: api.tilesOverride };
+    forced: api.forced, tiles: hist, mnoznik: api.mnoznik, tilesOverride: api.tilesOverride, manualInfo: api.manual ?? null, snaps };
   api.done = true;
+}
+// r4: migawka pozycji WSZYSTKICH zywych jednostek na poczatku kazdej rundy (takze stojacych) -- do parowania uciekinier/najblizszy zwyciezca.
+// Hak na _beginTurn: migawka PRZED wywolaniem oryginalu (klucz = roundNo+1), czyli stan konca poprzedniej rundy = poczatek nowej.
+const snaps: Record<number, any[]> = {};
+{
+  const origBegin = scene._beginTurn.bind(scene);
+  scene._beginTurn = () => {
+    if (!scene.finished && !scene._battleAwaitingOrders) {
+      const al = (u: any) => !u.dead && !u.fadingOut && !u.removed;
+      snaps[scene.roundNo + 1] = [...scene.atk, ...scene.def].filter(al).map((u: any) => ({ id: idOf(u), nazwa: u.bu.nazwa, side: u.side, routed: !!u.routed, q: u.q, r: u.r, mounted: !!u.mounted }));
+    }
+    return origBegin();
+  };
 }
 function loop(): void {
   forceRout();
@@ -251,7 +280,24 @@ function loop(): void {
 }
 scene.play(() => {});
 scene._setSpeedIdx(9, { clamp: true });
-if (mode === 'instant') scene._skipInstantFallback();
+// r4: ?manual=1 -- TRYB RECZNY z poleceniami gracza: kazda jednostka atk dostaje rozkaz attackMove przez pole na wiersz obrony
+// (jak battle-sideways-entry); na poczatku kazdej tury, gdy scena czeka na rozkazy, rozkazy sa ponawiane i tura startuje (SPACE).
+const alive0 = (u: any) => !u.dead && !u.fadingOut && !u.removed;
+if (mode === 'manual') {
+  const far = Math.max(...scene.def.map((u: any) => u.q));
+  for (const u of scene.atk) u.playerOrder = { type: 'attackMove', col: far, row: u.r };
+  api.manual = { orders: scene.atk.length, far, kicks: 0 };
+  setInterval(() => {
+    if (scene.finished) return;
+    // Gracz w trybie recznym wydaje rozkaz KAZDEJ wolnej jednostce w KAZDEJ chwili (r4: wczesniej rozkazy tylko przy starcie tury => jednostki
+    // po skonczonym rozkazie stały, co zaburzalo pomiar 'zwyciezca stoi').
+    for (const u of scene.atk) if (alive0(u) && !u.routed && (!u.playerOrder || u.playerOrder.type === 'none')) { u.playerOrder = { type: 'attackMove', col: far, row: u.r }; api.manual.reissued = (api.manual.reissued || 0) + 1; }
+    if (scene._battleAwaitingOrders) {
+      api.manual.kicks++;
+      scene._kickoffBattleTurn();
+    }
+  }, 200);
+} else if (mode === 'instant') scene._skipInstantFallback();
 else if (mode === 'watch') { if (scene.deployPhase) scene._endDeployPhase(); scene._ffEnterAuto(); }
 else scene.skip();
 requestAnimationFrame(loop);

@@ -30,6 +30,12 @@ const CASES = [
   { name: 'I K8 (atak) vs W14 (obrona), ROZBICIE Horseman (atak) od tury 2', atk: 'Konnica:8', def: 'Wojownik:14', teren: 'Rownina', force: 'Horseman', forceRound: 2 },
   { name: 'H MUTACJA fullflee: W14 vs W14, ROZBICIE Warrior', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', mut: 'fullflee', force: 'Warrior', forceRound: 2 },
   { name: 'J KONTROLA DETERMINIZMU: powtorzenie A', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina' },
+  // r4: tryb reczny Z POLECENIAMI GRACZA (attackMove atk przez pole), rozbicie po stronie przeciwnika (def); brod/rzeka; Konnica naturalnie.
+  { name: 'L RECZNY+rozkazy: W8 vs W8, ROZBICIE Warrior (def) od tury 2', mode: 'manual', atk: 'Wojownik:8', def: 'Wojownik:8', teren: 'Rownina', force: 'Warrior', forceRound: 2, forceSide: 'def' },
+  { name: 'M RECZNY+rozkazy: K8 (atk) vs W14 (def), ROZBICIE Warrior (def) od tury 2', mode: 'manual', atk: 'Konnica:8', def: 'Wojownik:14', teren: 'Rownina', force: 'Warrior', forceRound: 2, forceSide: 'def' },
+  { name: 'N BROD: W14 vs W14, ROZBICIE Warrior od tury 2', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', tiles: 'brod', force: 'Warrior', forceRound: 2 },
+  { name: 'O RZEKA (brody co 5. wiersz): W14 vs W14, ROZBICIE Warrior od tury 2', atk: 'Wojownik:14', def: 'Wojownik:14', teren: 'Rownina', tiles: 'rzeka', force: 'Warrior', forceRound: 2 },
+  { name: 'P KONNICA NATURALNIE: K10 vs K6 (bez wymuszenia)', atk: 'Konnica:10', def: 'Konnica:6', teren: 'Rownina' },
   { name: 'K TRYB RECZNY (FLEE-MANUAL): Warrior rozbity w turze 1', manual: true, atk: 'Wojownik:6', def: 'Wojownik:6', teren: 'Rownina', route: 'Warrior' },
 ];
 
@@ -46,8 +52,8 @@ const CASES = [
       for (const seed of SEEDS) {
         const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
         const errors = []; page.on('pageerror', e => errors.push(e.message));
-        const qs = new URLSearchParams({ atk: c.atk, def: c.def, seed: String(seed), teren: c.teren, mode: MODE });
-        if (c.force) { qs.set('force', c.force); qs.set('forceRound', String(c.forceRound)); }
+        const qs = new URLSearchParams({ atk: c.atk, def: c.def, seed: String(seed), teren: c.teren, mode: c.mode || MODE });
+        if (c.force) { qs.set('force', c.force); qs.set('forceRound', String(c.forceRound)); if (c.forceSide) qs.set('forceSide', c.forceSide); }
         if (c.mut) qs.set('mut', c.mut);
         if (c.tiles) qs.set('tiles', c.tiles);
         // Tryb reczny: istniejacy harness FLEE-MANUAL (battle-flee-manual-browser-entry.ts): route = rozbicie w turze 1, reczne sterowanie (bez rozkazow gracza).
@@ -64,7 +70,7 @@ const CASES = [
           seed, timedOut, errors, sec: Math.round((Date.now() - t0) / 1000),
           winner: res ? res.winner : null, rounds: res ? res.round : null, forced: res ? res.forced : null, tiles: res ? res.tiles : null,
           moves: res ? (res.moves || res.log || []) : [], plans: res ? (res.plans || []) : [], adv: res ? (res.adv || []) : [],
-          mnoznik: res ? res.mnoznik : null, tilesOverride: res ? res.tilesOverride : null, manual: c.manual ? res : null };
+          mnoznik: res ? res.mnoznik : null, tilesOverride: res ? res.tilesOverride : null, manual: c.manual ? res : null, snaps: res ? (res.snaps || null) : null, manualInfo: res ? (res.manualInfo || null) : null };
         out.runs.push(run);
         console.log(JSON.stringify({ case: c.name, seed, winner: run.winner, rounds: run.rounds, sec: run.sec, timedOut, errors: errors.length, moves: run.moves.length, plans: run.plans.length }));
       }
