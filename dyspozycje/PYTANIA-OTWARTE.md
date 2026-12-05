@@ -32778,3 +32778,6 @@ Suwak „Pustynia” w kreatorze nie działa: A naprawić / B usunąć suwak / C
 
 ### Q66 — R-WEB-MAP-RIVER-DENSITY-TIER-DECISION-Q66 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (turniej C-018 gotowy: runs/R-WEB-MAP-RIVER-DENSITY-TIER-DECISION-Q66/TURNIEJ-C018-SEDZIA.md; do zadania po odpowiedziach — limit 3; rekomendacja A)
 Suwak gęstości rzek niemonotoniczny: A obniżyć próg „Dużo” 8→6 / B zmienić oczekiwanie testu / C zostawić.
+
+### Q67 — R-WEB-BATTLE-ROUTED-PURSUIT-NEVERROUT-DECISION-Q67 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (turniej C-018 gotowy: runs/R-WEB-BATTLE-ROUTED-PURSUIT-NEVERROUT-DECISION-Q67/TURNIEJ-C018-SEDZIA.md; do zadania po odpowiedziach na FALĘ 963 / Q63 / Q64 — limit 3 otwartych; rekomendacja A)
+Bitwa: pościg za rozbitymi — A zostawić poprawkę (wygrywający goni, uciekające armie częściej giną, bitwy krótsze) / B cofnąć (wraca zgłoszony błąd).
