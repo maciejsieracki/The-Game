@@ -1,5 +1,7 @@
 # R-PROC-AUTOBOT — aktywna norma procesu
 
+> **Profil portu Rust/Tauri:** [R-PROC-AUTOBOT-RUST-TAURI](R-PROC-AUTOBOT-RUST-TAURI.md) zawiera obowiązujące ustalenia portu z 4–5 grudnia 2026, w tym dwa poziomy delegacji, limity, heartbeat i integratora. W jego zakresie stosuj jego doprecyzowania zamiast instrukcji historycznych; pozostałe zasady i bariery tego dokumentu nadal obowiązują.
+
 **Status:** obowiązujący opis dla człowieka. Mapa źródeł prawdy i lokalizacja artefaktów
 znajdują się w [`INDEX-PROCESU.md`](../procesy/INDEX-PROCESU.md); techniczny skrót egzekwuje
 [reguła Cursor](../../.cursor/rules/autobot-evaluator-operator.mdc), a instrukcja wykonawcza

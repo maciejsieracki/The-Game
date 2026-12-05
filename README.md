@@ -1,5 +1,7 @@
 # Civ „The Game" — punkt startowy dla każdego agenta
 
+> **Pracujesz nad portem Rust/Tauri?** Zacznij od [profilu orkiestracji CIV](docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md). Ustala on role, delegowanie do subagentów, limity, heartbeat oraz integrację i sprzątanie portu. W pozostałych zakresach stosuj zwykły proces poniżej.
+
 Ten plik jest **jedynym uniwersalnym punktem wejścia** do procesu AutoBot w tym
 repozytorium — niezależnie od narzędzia. Claude Code ma dodatkowo `CLAUDE.md`
 (ładowany automatycznie do kontekstu), Cursor ma `.cursor/rules/*.mdc`
