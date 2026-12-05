@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 950 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "c8391dee9bd6fa799950b1b7461cbbf3",
-  "bundleSha256": "7c3eadd3c5ab189c5780e7a0f5a5846630b61171e5540838e363ad1238f1dbd2",
-  "bundleBytes": 15075495,
+  "bundleMd5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+  "bundleSha256": "9d191aca1662b7aa9e0337ce17d4486c4fe2c41c91e73a257bb92e1ba0306b2e",
+  "bundleBytes": 15079844,
   "sourceSnapshot": {
-    "source": "main a806667b2 (FALA 962) + merge FC TEMPOOPIS b8473c81f i DENSITYLABEL 1601dd9b8",
+    "source": "main fdc46254189e03267fff5b63d80e9e23acdd2ae1 + merge FC NEWGAMEPREFS r2 b17dc472a36ddb6cc0a2dd2d0e4720976e725cbc",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 963: W panelu miasta podpowiedź przy „Tempo ×…” mówi, że mnożnik wynika z ustawienia gry „Wzrost ludności” (Wolny ×0,5, Normalny ×1,0, Wysoki ×1,5) i dotyczy wszystkich cywilizacji (wzrost bez zmian); w kreatorze nowej gry wybór „Dużo” działa teraz jako Dużo (dotąd dawał Normalnie we wszystkich pięciu suwakach gęstości świata: zasoby, rzeki, pustynia, las, rzeźba) — mapy z ustawieniem „Dużo” będą inne niż dotąd."
+    "FALA 964: Kreator nowej gry: gdy zapamiętane ustawienia odbiegają od standardu, pokazuje napis „Ustawienia z ostatniej gry”, oznacza każde odchylenie („inne niż standard · standard: X”, także w Zaawansowanych) i ma przycisk „Przywróć domyślne” (wszystko na standard, bez wyjścia z kreatora, bez kasowania zapisów gier); przy wartościach standardowych brak napisu. Zapamiętywanie ustawień bez zmian."
   ],
   "verification": [
-    "scalenie 2 kandydatów FC (TEMPOOPIS b8473c81f, DENSITYLABEL 1601dd9b8) na main a806667b2 bez konfliktów; tsc 0; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; test podpowiedzi tempa 16/0 (w Chromium); test etykiet gęstości 23/0; strażnik wiki 18+3/0; newgame-defaults 62/0; vite build OK. Kandydaci osobno: FC PASS-WITH-NOTES."
+    "tsc 0; logic 213/213; tech-tree 20; research 33; unit-replace 21; combat 6; unit-power 6/0; newgame-prefs-notice-reset 38/0 (mutacje czerwone); newgame-defaults 62/0; adv-apply-btn 87/0; settings-layout-reposition PASS; vite build OK"
   ],
   "limits": [
-    "Nie zmierzono: wygląd panelu miasta ze stylami (natywny dymek title niewidoczny w headless; wiersz pokazuje „Tempo ×1”, a zdanie „Normalny = ×1,0”); wpływ „Dużo” na żywą mapę w pełnej grze; suwaki rzek i pustyni nadal nie działają monotonicznie (osobne pytania Q65/Q66); przedistniejące czerwone: world-density-test (rzeki sum, pustynia sum)."
+    "NIE ZMIERZONO: wygląd wzrokowo (tylko asercje DOM i zrzuty testu); pasek ustawień zmienia wysokość przy pojawieniu/zniknięciu napisu; napis nie obejmuje wyboru cywilizacji przeciwników ani hot-seat; 4 przedistniejące czerwone testy kreatora (adv-tooltip, bottom-navigation, menu-reorder, sett-grid-layout) bez zmian"
   ],
-  "finalControl": "FC PASS-WITH-NOTES dla każdego z dwóch tematów; integracja i bramki orkiestratora",
+  "finalControl": "Final Control PASS (NEWGAMEPREFS r2, refs/keep/NEWGAMEPREFS-r2-fc b17dc472a)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-05T08:31:40",
+  "hubGeneratedAt": "2026-12-05T11:29:37",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
-      "sizeBytes": 15075495
+      "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
+      "sizeBytes": 15079844
     }
   ],
-  "md5": "c8391dee9bd6fa799950b1b7461cbbf3",
+  "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
   "sizeBytes": 15060881,
   "publisher": "Codex AutoBot",
   "source": "0e7b6400bfd67a491abba0dfbb82c735af39d608",

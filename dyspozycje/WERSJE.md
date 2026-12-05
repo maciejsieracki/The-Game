@@ -1,3 +1,9 @@
+## ROBOCZA 4d4ed100 -- 2026-12-05 -- FALA 964: kreator nowej gry pokazuje ustawienia z ostatniej gry (testowa)
+
+- Kreator nowej gry: gdy zapamiętane ustawienia odbiegają od standardu, pokazuje napis „Ustawienia z ostatniej gry”, oznacza każde odchylenie („inne niż standard · standard: X”, także w Zaawansowanych) i ma przycisk „Przywróć domyślne” (wszystko na standard, bez wyjścia z kreatora, bez kasowania zapisów gier); przy wartościach standardowych brak napisu. Zapamiętywanie ustawień bez zmian.
+- Weryfikacja: tsc 0; logic 213/213; tech-tree 20; research 33; unit-replace 21; combat 6; unit-power 6/0; newgame-prefs-notice-reset 38/0 (mutacje czerwone); newgame-defaults 62/0; adv-apply-btn 87/0; settings-layout-reposition PASS; vite build OK
+- Limity: NIE ZMIERZONO: wygląd wzrokowo (tylko asercje DOM i zrzuty testu); pasek ustawień zmienia wysokość przy pojawieniu/zniknięciu napisu; napis nie obejmuje wyboru cywilizacji przeciwników ani hot-seat; 4 przedistniejące czerwone testy kreatora (adv-tooltip, bottom-navigation, menu-reorder, sett-grid-layout) bez zmian
+
 ## ROBOCZA c8391dee -- 2026-12-05 -- FALA 963: opis źródła Tempo wzrostu w panelu miasta i poprawka etykiety Dużo w kreatorze (testowa)
 
 - W panelu miasta podpowiedź przy „Tempo ×…” mówi, że mnożnik wynika z ustawienia gry „Wzrost ludności” (Wolny ×0,5, Normalny ×1,0, Wysoki ×1,5) i dotyczy wszystkich cywilizacji (wzrost bez zmian); w kreatorze nowej gry wybór „Dużo” działa teraz jako Dużo (dotąd dawał Normalnie we wszystkich pięciu suwakach gęstości świata: zasoby, rzeki, pustynia, las, rzeźba) — mapy z ustawieniem „Dużo” będą inne niż dotąd.
