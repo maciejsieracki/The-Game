@@ -559,6 +559,106 @@ fn new_session_uses_new_terrain_even_when_map_dimensions_match() {
 }
 
 #[test]
+fn invalid_map_for_new_session_drops_old_cache_and_allows_recovery() {
+    struct MapFaultSource {
+        inner: BridgeSource,
+        truncate_map: bool,
+    }
+
+    impl RenderSource for MapFaultSource {
+        type Error = BridgeError;
+
+        fn render_map(&mut self) -> Result<RenderMapPayload, Self::Error> {
+            let mut map = self.inner.render_map()?;
+            if self.truncate_map {
+                map.0.hexes.pop().expect("remove a hex from the new map");
+            }
+            Ok(map)
+        }
+
+        fn render_frame(
+            &mut self,
+            seat: Option<u64>,
+            ui: Option<RenderUiParams>,
+        ) -> Result<RenderFramePayload, Self::Error> {
+            self.inner.render_frame(seat, ui)
+        }
+    }
+
+    let mut client = RenderClient::new(
+        MapFaultSource {
+            inner: BridgeSource::new(),
+            truncate_map: false,
+        },
+        MapDetailQuality::Medium,
+    );
+    assert!(client
+        .source_mut()
+        .inner
+        .command(EngineCommand::CreateSession {
+            params: StartGameParams::default(),
+        }));
+    client.on_session_created().expect("valid map for session A");
+    client.on_state_changed().expect("first frame of session A");
+    let map_a = client.map().expect("map A").map().clone();
+    assert!(client.last_frame().is_some());
+    assert!(client.frame_inputs().is_some());
+    assert!(client.scene().is_some());
+    let frame_requests = client.source().inner.frame_calls;
+
+    assert!(client
+        .source_mut()
+        .inner
+        .command(EngineCommand::CreateSession {
+            params: StartGameParams {
+                seed: 43,
+                ..StartGameParams::default()
+            },
+        }));
+    let reference = client
+        .source_mut()
+        .inner
+        .request(EngineCommand::GetRenderMap)
+        .expect("read the engine map for session B");
+    let BridgeResult::RenderMap { map: map_b } = reference.response.result else {
+        panic!("expected a render map");
+    };
+    assert_ne!(map_b.0, map_a);
+    let hex_count = map_b.0.hexes.len();
+
+    client.source_mut().truncate_map = true;
+    assert_eq!(
+        client.on_session_created(),
+        Err(ClientError::Frame(FrameError::Map(
+            vm::ViewError::LengthMismatch {
+                field: "map.hexes".to_owned(),
+                expected: hex_count,
+                actual: hex_count - 1,
+            },
+        )))
+    );
+    assert_eq!(client.on_state_changed(), Err(ClientError::NoSession));
+    assert_eq!(client.source().inner.frame_calls, frame_requests);
+    assert!(client.map().is_none());
+    assert!(client.last_frame().is_none());
+    assert!(client.frame_inputs().is_none());
+    assert!(client.scene().is_none());
+
+    client.source_mut().truncate_map = false;
+    client.on_session_created().expect("valid map for session B");
+    assert_eq!(client.map().expect("map B").map(), &map_b.0);
+    assert!(client
+        .source_mut()
+        .inner
+        .command(EngineCommand::AdvanceTurn));
+    client.on_state_changed().expect("frame for session B");
+    assert_eq!(client.source().inner.frame_calls, frame_requests + 1);
+    assert_eq!(client.last_frame().expect("cached frame B").turn, 2);
+    assert_eq!(client.frame_inputs().expect("CPU inputs B").turn, 2);
+    assert_eq!(client.map().expect("map B after frame").map(), &map_b.0);
+}
+
+#[test]
 fn source_errors_are_typed_and_keep_the_cache() {
     // The bridge without a session still has the default game in
     // `CivEngineAdapter`, so an unknown seat is the reachable source error:
