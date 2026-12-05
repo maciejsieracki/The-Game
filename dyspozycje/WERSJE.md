@@ -1,3 +1,9 @@
+## ROBOCZA c8391dee -- 2026-12-05 -- FALA 963: opis źródła Tempo wzrostu w panelu miasta i poprawka etykiety Dużo w kreatorze (testowa)
+
+- W panelu miasta podpowiedź przy „Tempo ×…” mówi, że mnożnik wynika z ustawienia gry „Wzrost ludności” (Wolny ×0,5, Normalny ×1,0, Wysoki ×1,5) i dotyczy wszystkich cywilizacji (wzrost bez zmian); w kreatorze nowej gry wybór „Dużo” działa teraz jako Dużo (dotąd dawał Normalnie we wszystkich pięciu suwakach gęstości świata: zasoby, rzeki, pustynia, las, rzeźba) — mapy z ustawieniem „Dużo” będą inne niż dotąd.
+- Weryfikacja: scalenie 2 kandydatów FC (TEMPOOPIS b8473c81f, DENSITYLABEL 1601dd9b8) na main a806667b2 bez konfliktów; tsc 0; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; test podpowiedzi tempa 16/0 (w Chromium); test etykiet gęstości 23/0; strażnik wiki 18+3/0; newgame-defaults 62/0; vite build OK. Kandydaci osobno: FC PASS-WITH-NOTES.
+- Limity: Nie zmierzono: wygląd panelu miasta ze stylami (natywny dymek title niewidoczny w headless; wiersz pokazuje „Tempo ×1”, a zdanie „Normalny = ×1,0”); wpływ „Dużo” na żywą mapę w pełnej grze; suwaki rzek i pustyni nadal nie działają monotonicznie (osobne pytania Q65/Q66); przedistniejące czerwone: world-density-test (rzeki sum, pustynia sum).
+
 ## ROBOCZA f0bf5377 -- 2026-12-04 -- FALA 962: obóz łowiecki na każdym lesie, muzyka audiencji, wygląd Korzystaj z zapasów (testowa)
 
 - Obóz łowiecki budowalny na każdym lesie w granicach państwa bez Tartaku (teksty poradnika/wiki zgodne; AI buduje obóz przed wyrębem — na ziarnie 1337 wyrąb 25 zamiast 27); przy przejściu z ekranu poznania nowej cywilizacji do audiencji przywitanie cichnie i gra utwór negocjacji tej cywilizacji; przełącznik „Korzystaj z zapasów” jako kafelek w stylu brandbooka (ikona spichlerza, pigułka WŁ/WYŁ, fokus).
