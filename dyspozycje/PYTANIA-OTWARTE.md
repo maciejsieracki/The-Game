@@ -32797,3 +32797,6 @@ Bitwa: pościg za rozbitymi — A zostawić poprawkę (wygrywający goni, ucieka
 - **Q67 (R-WEB-BATTLE-ROUTED-PURSUIT-NEVERROUT-DECISION-Q67) = A**: zostawić poprawkę pościgu za rozbitymi (uciekające armie częściej giną, bitwy krótsze). Wykonanie: po BATTLEREG r4 — pomiar kroków po ciosie na wielu ziarnach + przepisanie testu neverrout-hold; reguła symetryczna gracz/AI.
 - **Q68 (R-WEB-AI-HUNTING-CAMP-BEFORE-LOGGING-PRIORITY-DECISION-Q68) = A**: zostawić obecny priorytet AI (obóz łowiecki przed wyrębem). Zero zmian w grze.
 - **Q69 (R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-DECISION-Q69) = A**: kreator nadal pamięta wszystkie ustawienia, ale pokazuje napis „Ustawienia z ostatniej gry”, oznacza ustawienia inne niż standardowe (zwłaszcza zmieniające tempo gry) i ma przycisk „Przywróć domyślne”. Wykonanie: R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1 (start teraz).
+
+### ECHO 2026-12-05 10:55 UTC — odpowiedź właściciela „Tak, napis tylko przy odchyleniach”
+- **R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1 (uwaga FC r1)**: napis „Ustawienia z ostatniej gry” tylko gdy ≥1 ustawienie odbiega od standardu. Wykonanie: runda 2/5 tego ID (baza refs/keep/NEWGAMEPREFS-r1-fc).
