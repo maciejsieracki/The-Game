@@ -815,6 +815,78 @@ impl RenderSource for FaultySource {
     }
 }
 
+#[test]
+fn first_frame_recovers_after_one_source_error_without_reloading_map() {
+    struct FirstFrameFault {
+        inner: BridgeSource,
+        next_error: Option<BridgeError>,
+        frame_requests: usize,
+        delivered_frame: Option<RenderLayersDto>,
+    }
+
+    impl RenderSource for FirstFrameFault {
+        type Error = BridgeError;
+
+        fn render_map(&mut self) -> Result<RenderMapPayload, Self::Error> {
+            self.inner.render_map()
+        }
+
+        fn render_frame(
+            &mut self,
+            seat: Option<u64>,
+            ui: Option<RenderUiParams>,
+        ) -> Result<RenderFramePayload, Self::Error> {
+            self.frame_requests += 1;
+            if let Some(error) = self.next_error.take() {
+                return Err(error);
+            }
+            let frame = self.inner.render_frame(seat, ui)?;
+            self.delivered_frame = Some(frame.0.clone());
+            Ok(frame)
+        }
+    }
+
+    let error = BridgeError::engine_rejected("first frame temporarily unavailable");
+    let mut client = RenderClient::new(
+        FirstFrameFault {
+            inner: BridgeSource::new(),
+            next_error: Some(error.clone()),
+            frame_requests: 0,
+            delivered_frame: None,
+        },
+        MapDetailQuality::Medium,
+    );
+    assert!(client
+        .source_mut()
+        .inner
+        .command(EngineCommand::CreateSession {
+            params: StartGameParams::default(),
+        }));
+    client.on_session_created().expect("cache the valid map");
+    let map = client.map().expect("static map").clone();
+    assert_eq!(client.source().inner.map_calls, 1);
+    assert_eq!(client.source().frame_requests, 0);
+
+    assert_eq!(client.on_state_changed(), Err(ClientError::Source(error)));
+    assert_eq!(client.source().frame_requests, 1);
+    assert_eq!(client.source().inner.map_calls, 1);
+    assert_eq!(client.map(), Some(&map));
+    assert!(client.last_frame().is_none());
+    assert!(client.frame_inputs().is_none());
+    assert!(client.scene().is_none());
+
+    client.on_state_changed().expect("next ordinary frame refresh");
+    assert_eq!(client.source().frame_requests, 2);
+    assert_eq!(client.source().inner.map_calls, 1);
+    assert_eq!(client.map(), Some(&map));
+    let expected = client.source().delivered_frame.as_ref().expect("source frame");
+    assert_eq!(client.last_frame(), Some(expected));
+    let inputs = client.frame_inputs().expect("first CPU inputs");
+    assert_eq!(inputs.turn, expected.turn);
+    assert_eq!(inputs.viewer, expected.viewer);
+    assert!(client.scene().is_some());
+}
+
 /// Z2 (mutant E6): an error after a good frame keeps the cached frame, the
 /// renderer inputs and the scene of that frame (`on_state_changed` doc), for
 /// `ClientError::Source` and for `ClientError::Frame`; the client recovers
