@@ -1,5 +1,7 @@
 # R-PROC-AUTOBOT — aktywna norma procesu
 
+> **Profil portu Rust/Tauri:** [obowiązujące zasady orkiestracji CIV](https://github.com/maciejsieracki/The-Game/blob/rust-port/parity-v2/docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md) są na gałęzi portu i mają pierwszeństwo przed historycznymi dyspozycjami w zakresie portu. Pozostałe bramki i bariery tego dokumentu nadal obowiązują.
+
 **Status:** obowiązujący opis dla człowieka. Mapa źródeł prawdy i lokalizacja artefaktów
 znajdują się w [`INDEX-PROCESU.md`](../procesy/INDEX-PROCESU.md); techniczny skrót egzekwuje
 [reguła Cursor](../../.cursor/rules/autobot-evaluator-operator.mdc), a instrukcja wykonawcza

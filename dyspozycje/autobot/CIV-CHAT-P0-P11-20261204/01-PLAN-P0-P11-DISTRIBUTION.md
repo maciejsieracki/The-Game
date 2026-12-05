@@ -1,5 +1,7 @@
 # Plan podziału portu Rust/Tauri między cztery czaty — P0–P11
 
+> **Snapshot historyczny.** Zachowuje podział faz i zależności z 4 grudnia. Reguły operacyjne, aktualne role, cztery aktywne karty, kolejki 20+, komunikacja w czatach, cykl 15 minut i integracja przez CIV-0 są w [obowiązującym profilu portu](https://github.com/maciejsieracki/The-Game/blob/rust-port/parity-v2/docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md); sprzeczne fragmenty niżej nie są bieżącą dyspozycją.
+
 Data: 2026-12-04. Właściciel nadrzędny: CIV-0 (obecny czat). Cztery nowe, oddzielne czaty: CIV-1…CIV-4. Podstawa faz: `04-PLAN-PORT-P0-P11-STATUS.md`. Wykonawczy rejestr 32 napraw i bramek: `03-GOAL-NOC-RUST-SNAPSHOT.md`.
 
 > **Stan operacyjny:** dalsze role strategiczne w tym historycznym podziale nie są bieżącymi dyspozycjami. Na 2026-12-04 aktywne są 20 zadań implementacyjnych zapisanych w `agents/CIV-1.md` … `agents/CIV-4.md`. Uniwersalna instrukcja i komendy 1–3 są w `05-UNIWERSALNA-INSTRUKCJA-DLA-CZATOW-CIV.md`. CIV-0 koordynuje/ocenia; użytkownik końcowo integruje i publikuje produkt.

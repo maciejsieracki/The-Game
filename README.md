@@ -1,5 +1,7 @@
 # Civ „The Game" — punkt startowy dla każdego agenta
 
+> **Pracujesz nad portem Rust/Tauri?** Czytaj [bieżący profil orkiestracji CIV](https://github.com/maciejsieracki/The-Game/blob/rust-port/parity-v2/docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md) na gałęzi portu oraz [START CIV](dyspozycje/autobot/CIV-CHAT-P0-P11-20261204/00-START-HERE.md). Stare dyspozycje są materiałem historycznym, nie kanałem dalszych raportów.
+
 Ten plik jest **jedynym uniwersalnym punktem wejścia** do procesu AutoBot w tym
 repozytorium — niezależnie od narzędzia. Claude Code ma dodatkowo `CLAUDE.md`
 (ładowany automatycznie do kontekstu), Cursor ma `.cursor/rules/*.mdc`
