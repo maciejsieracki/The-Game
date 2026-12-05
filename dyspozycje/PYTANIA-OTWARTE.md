@@ -32772,3 +32772,9 @@ Rzeki po 4 rundach: A wdrożyć obecny stan (kryteria testu dopasowane) / B zluz
 
 ### Q64 — R-WEB-BATTLE-AFTER-STRIKE-MOVE-DECISION-Q64 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (zadane w czacie 2026-12-05 ~02:20 UTC po turnieju C-018: runs/R-WEB-BATTLE-AFTER-STRIKE-MOVE-DECISION-Q64/TURNIEJ-C018-SEDZIA.md; rekomendacja A)
 Bitwa: ruch po ciosie — A stoi (reszta ruchu przepada) / B idzie dalej tylko po zabiciu lub załamaniu wroga (wymaga pomiaru wpływu na wyniki bitew) / C zostawić (zasada z 15.11). Po odpowiedzi: BATTLEREG runda 4 (wdrożenie wariantu z testem; B z pomiarem na wielu ziarnach).
+
+### Q65 — R-WEB-MAP-DESERT-SLIDER-DEAD-DECISION-Q65 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (turniej C-018 gotowy: runs/R-WEB-MAP-DESERT-SLIDER-DEAD-DECISION-Q65/TURNIEJ-C018-SEDZIA.md; do zadania po odpowiedziach na FALĘ 963 / Q63 / Q64 — limit 3 otwartych; rekomendacja A)
+Suwak „Pustynia” w kreatorze nie działa: A naprawić / B usunąć suwak / C zostawić.
+
+### Q66 — R-WEB-MAP-RIVER-DENSITY-TIER-DECISION-Q66 · STATUS: **OTWARTE — CZEKA NA WŁAŚCICIELA** (turniej C-018 gotowy: runs/R-WEB-MAP-RIVER-DENSITY-TIER-DECISION-Q66/TURNIEJ-C018-SEDZIA.md; do zadania po odpowiedziach — limit 3; rekomendacja A)
+Suwak gęstości rzek niemonotoniczny: A obniżyć próg „Dużo” 8→6 / B zmienić oczekiwanie testu / C zostawić.
