@@ -5919,8 +5919,13 @@ export class BattleScene {
     if (/*PATH_RESERVE*/ true) { // marker mutacji testu behawioralnego (battle-pursuit-move-behavior-test.cjs)
       const truncated = resolutions.filter(r => {
         const it = intents.find(i => i.unitId === r.unitId);
-        return it !== undefined && it.steps.length > r.steps.length
-          && this._findUnitById(r.unitId)?.mounted === true;
+        if (it === undefined || it.steps.length <= r.steps.length) return false;
+        if (this._findUnitById(r.unitId)?.mounted === true) return true;
+        // R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (r3): pieszy zwyciezca, ktorego sciezka POSCIGU za rozbitym (uciekajacym)
+        // wrogiem zostala ucieta przez zaakceptowany plan sojusznika (ten sam kafel pierwszego kroku), tez przeplanowuje sie
+        // z zajetymi cudzymi sciezkami zamiast stac w miejscu, gdy uciekinier ucieka. Szyk W19 (piechota nie goni zywej linii)
+        // bez zmian: dotyczy tylko celu ze statusem routed.
+        return /*PURSUIT_REPLAN*/ true && it.targetId !== undefined && this._findUnitById(it.targetId)?.routed === true;
       });
       if (truncated.length > 0) {
         const reserved = new Map<string, string>();
