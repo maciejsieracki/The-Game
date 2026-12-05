@@ -1,0 +1,12 @@
+# FAKTY — Q73: suwak „Rzeki: Dużo” na małej mapie (źródło faktów dla turnieju C-018)
+Źródło: runs/R-WEB-MAP-WORLD-DENSITY-TEST-PREEXISTING-FAILS-DIAG-Q1 (WORLDDENSITY r4: 10-operator-claude.md, 20-evaluator-claude.md, 30-obrona-claude.md; refs/keep/WORLDDENSITY-r4-fc). Pomiar: 5 ziaren (1, 7, 42, 99, 2026), suma pól rzek („ścieżek”).
+- Wybór „Rzeki” w kreatorze ma trzy poziomy: Mało / Normalnie / Dużo. Właściciel zdecydował (Q66=A), że górny limit liczby wielkich rzek dla „Dużo” spada z 8 do 6.
+- MAŁA mapa: Mało 1492 · Normalnie 1740 · Dużo 1757. Dużo to tylko +1,0% względem Normalnie (Mało = 0,86 × Normalnie). Gracz praktycznie nie zobaczy różnicy między „Normalnie” a „Dużo” na małej mapie.
+- STANDARDOWA mapa: Mało 2397 · Normalnie 2799 · Dużo 3049 → Dużo = +8,9% względem Normalnie; Mało = 0,86 × Normalnie.
+- Cel przyjęty w tej pracy (decyzja inżynierska orkiestratora do potwierdzenia): „Dużo” ma dawać co najmniej o 5% więcej rzek niż „Normalnie” na każdej wielkości mapy. Test gęstości świata ma to sprawdzać; dziś jedna asercja (mała mapa) jest CZERWONA.
+- Zmierzone warianty zmiany „Dużo” (mała mapa): minimalna długość rzeki 20 → +1,5% (za mało); limit wielkich rzek 5 → 0%; gęstsza siatka 4 lub 3 → +1,8%; +2 rundy dosadzania → 0%; minimalna długość rzeki 10 → +6,1% (mała) i +10,3% (standardowa).
+- Wariant „minimalna długość 10” ma skutek uboczny: na mapie Ziemia (168×120) pól rzek na „Dużo” jest 1,40–1,64 razy więcej niż dziś (test pokrycia wnętrz dopuszcza ×1,35) i na kontynentach 84×60 pokrycie wnętrz lądu rośnie do 0,649 (limit 0,591 + 5%). Test pokrycia wnętrz (dziś 98/0) zszedłby do 95/3 i wymagałby zmiany progu, więc to także decyzja o wyglądzie map Ziemia/kontynenty.
+- Wariant C (inny mechanizm generatora rzek): NIE ZMIERZONO, poza zakresem rundy.
+- Czas generowania: mała mapa „Normalnie” 16,3–16,6 s vs baza 17,3–17,6 s (bez istotnej zmiany). Czas standardowej NIE ZMIERZONO na czysto (3 biegi 78–83 s, baza nie mierzona na tych samych warunkach).
+- Efekt dla gracza: tylko liczba i długość rzek na nowej mapie z kreatora; zapisane gry mają mapę zapamiętaną i się nie zmienią.
+- Warianty do pytania: A = zwiększyć rzeki „Dużo” przez krótsze minimalne rzeki (mała +6%, standardowa +10%, ale Ziemia i kontynenty dostają więcej rzek w „Dużo”); B = zostawić (mała mapa: Dużo ≈ Normalnie, +1%; test dopasować do tego); C = osobny temat: szukać innego sposobu (nie zmierzono). Rekomendacja orkiestratora: B (jedyny bez skutku ubocznego na innych mapach), z możliwością otwarcia tematu C.
