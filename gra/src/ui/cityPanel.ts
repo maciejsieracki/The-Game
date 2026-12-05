@@ -1845,6 +1845,11 @@ export function growthPaceReasonTitle(multiplier: number): string {
   return `Tempo wzrostu ludności ×${formatLiczbaPl(multiplier)} — ustawienie gry „Wzrost ludności: ${nazwa}” (wybrane przy zakładaniu gry; dotyczy wszystkich cywilizacji). Wolny = ×0,5, Normalny = ×1,0, Wysoki = ×1,5.`;
 }
 
+/** Wiersz „Tempo ×…” w sekcji WZROST ludności (z podpowiedzią growthPaceReasonTitle). */
+export function growthPaceRowHtml(paceMultiplier: number, paceDelta: number): string {
+  return `<div class="growth-bd-row muted"><span title="${growthPaceReasonTitle(paceMultiplier)}">Tempo ×${formatLiczbaPl(paceMultiplier)}</span><span>wpływ ${signedPl(paceDelta)}%</span></div>`;
+}
+
 /** Tooltip wzrostu — skala absolutna, tempo/turę, bufor (poza głównym widokiem). */
 function buildGrowthProgressTooltipCard(
   population: number,
@@ -5745,7 +5750,7 @@ function renderMagazyn(mount: HTMLElement, city: City, view: CityView | null): v
   growBlock.innerHTML =
     `<div class="growth-bd-hd">WZROST ludności</div>` +
     `<div class="growth-bd-total">Łącznie ${fed ? wzrostProcentUi : 0}%${fed ? '' : ' <span class="muted">(brak — głód)</span>'}</div>` +
-    `<div class="growth-bd-row muted"><span title="${growthPaceReasonTitle(bd.paceMultiplier ?? 1)}">Tempo ×${formatLiczbaPl(bd.paceMultiplier ?? 1)}</span><span>wpływ ${signedPl(bd.paceDelta ?? 0)}%</span></div>` +
+    growthPaceRowHtml(bd.paceMultiplier ?? 1, bd.paceDelta ?? 0) +
     growthBreakdownRow('Wyżywienie', bd.racje, true) +
     growthBreakdownRow('Małe miasto', bd.maleMiasto) +
     growthBreakdownRow('Spichlerz', bd.spichlerz) +
