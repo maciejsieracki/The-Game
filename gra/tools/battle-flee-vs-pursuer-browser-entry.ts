@@ -291,7 +291,20 @@ if (mode === 'manual') {
     if (scene.finished) return;
     // Gracz w trybie recznym wydaje rozkaz KAZDEJ wolnej jednostce w KAZDEJ chwili (r4: wczesniej rozkazy tylko przy starcie tury => jednostki
     // po skonczonym rozkazie stały, co zaburzalo pomiar 'zwyciezca stoi').
-    for (const u of scene.atk) if (alive0(u) && !u.routed && (!u.playerOrder || u.playerOrder.type === 'none')) { u.playerOrder = { type: 'attackMove', col: far, row: u.r }; api.manual.reissued = (api.manual.reissued || 0) + 1; }
+    // Gracz goni uciekinierow: nowy rozkaz 'attack' na NAJBLIZSZEGO zywego wroga, gdy ten ucieka (rozkaz 'attackMove' omija uciekinierow);
+    // w pozostalych przypadkach 'attackMove' przez pole na wiersz jednostki. Rozkaz odswiezany co tick, gdy brak albo cel zginal/zmienil stan.
+    const foes = scene.def.filter((e: any) => alive0(e));
+    for (const u of scene.atk) {
+      if (!alive0(u) || u.routed) continue;
+      let best: any = null;
+      for (const e of foes) if (!best || Math.abs(e.q - u.q) + Math.abs(e.r - u.r) < Math.abs(best.q - u.q) + Math.abs(best.r - u.r)) best = e;
+      const o = u.playerOrder;
+      if (best && best.routed) {
+        if (!o || o.type !== 'attack' || !foes.some((e: any) => e.bu.id === o.targetId && e.routed)) { u.playerOrder = { type: 'attack', targetId: best.bu.id }; api.manual.reissued = (api.manual.reissued || 0) + 1; }
+      } else if (!o || o.type === 'none' || o.type === 'attack') {
+        u.playerOrder = { type: 'attackMove', col: far, row: u.r }; api.manual.reissued = (api.manual.reissued || 0) + 1;
+      }
+    }
     if (scene._battleAwaitingOrders) {
       api.manual.kicks++;
       scene._kickoffBattleTurn();

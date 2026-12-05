@@ -1,3 +1,87 @@
+STATUS: DECISION_REQUIRED
+DOMAIN: GAME
+TEMAT: R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1
+GOAL: zwykly Wojownik nie ucieka szybciej niz wygrywajacy go scigajacy (regula 50% ruchu uciekiniera + pogon zwyciezcy); r4 = rozstrzygniecie F1-F4 po FC r3 FAIL
+ZMIANY/COMMIT: ZERO zmian gra/src i gra/data w r4 (kod pogoni z r3, SHA 043497640, bez zmian; baza 4ef11507a). Tylko narzedzia pomiaru (gra/tools): battle-flee-vs-pursuer-browser-entry.ts (tryb reczny z rozkazami gracza, kafle brod/rzeka, migawki rund), -measure.cjs (przypadki L-P), nowy -analyze-r4.cjs, kopia sondy battle-sideways-* z refs/keep/BATTLEREG-r3-cand (5c3b68bde). Commit narzedzi ec7513faf + commit raportu (SHA w polu sha).
+TESTY: patrz sekcje F1-F4 nizej (surowe liczby).
+BLOKADY: DECISION_REQUIRED (F1); brak blokad technicznych.
+RUNDY: 4/5 (Operator SONNET wg wyjatku: 2 nieudane rundy Haiku). Po r4 nastepna = 5/5 (ostatnia).
+NASTEPNY KROK: Evaluator -> Obrona -> Final Control; po FC pytanie ABC o F1 (turniej C-018).
+DEPLOY/PUSH: NIE WYKONANO
+
+# RUNDA 4 - wyniki (liczby z surowych plikow w /tmp/fvp4, do sprzatniecia)
+
+Metoda "baza": kopia gra/ w /tmp/fvp4/base z przelaczonym jedynie znacznikiem /*PURSUIT_REPLAN*/ true->false. Zweryfikowano `git diff d69ddf975 4ef11507a -- gra/src`: jedyna roznica to ten filtr (9 linii), wiec mutacja jest rownowazna kodowi bazy r3 (d69ddf975). Poziom ustawien: harness nie ma suwakow; preset "maly", tryb AUTO/skip, predkosc 9 (maks.); innych poziomow brak.
+
+## F1 - neverrout-hold FAIL: ROZSTRZYGNIECIE = (a) SKUTEK ZAMIERZONY pogoni -> DECISION_REQUIRED
+
+Test gra/tools/battle-neverrout-hold-test.cjs, 3 przebiegi na kandydacie i 3 na bazie (wyniki identyczne 3/3 na obu - czyli to NIE niedeterminizm, (c) obalone).
+- Kandydat (4ef11507a): 56 PASS / 2 FAIL w 3 z 3. FAIL: "[Chaska trzyma, reszta ucieka (seed 2)] kr.1: przegrani uciekinierzy widocznie uciekaja (fledAtEdge > 0)" -> {total:10, killed:10, fled:0}; oraz "[Chaska po stronie obrony (seed 1)] ..." -> {killed:10, fled:0}.
+- Baza (rownowazna d69ddf975): 57 PASS / 1 FAIL w 3 z 3: tylko "Chaska po stronie obrony (seed 1)" (killed 10, fled 0). Ten FAIL jest PRZEDISTNIEJACY (istnieje bez poprawki pogoni). Nowy FAIL po r3 to tylko "Chaska trzyma, reszta ucieka (seed 2)".
+- Asercja: `t.fled > 0` (kr.1 "widoczna ucieczka"). Mechanizm: gra/src/battle/battleScene.ts ~5919-5928 (_beginAutoBatchPhase, filtr `truncated`): pieszy zwyciezca, ktorego sciezka pogoni za rozbitym zostala ucieta przez sojusznika, przeplanowuje sie zamiast stac, wiec dogania i zabija rozbitych (maja 50% ruchu) zanim dojda do krawedzi; to jest deklarowana pogon ("zwyciezca dobija uciekinierow", ~1149-1153). Oczekiwanie testu opisuje stan BEZ poprawki.
+- Szersza miara: ta sama bitwa (Chaska x4 + Wojownik x6 vs Hastati x16, atakujacy przegrywa), ziarna 1..8 (HOLD_CASES), liczba uciekinierow, ktorzy doszli do krawedzi (fled) i dlugosc bitwy:
+  - baza: fled = 1,1,0,1,1,1,0,0 (razem 5; >=1 w 5 z 8 ziaren); tury 13,15,12,13,14,14,13,11 (srednio 13,1)
+  - kandydat: fled = 1,0,0,0,2,0,0,0 (razem 3; >=1 w 2 z 8 ziaren); tury 13,6,8,11,16,11,9,10 (srednio 10,5)
+  Po poprawce uciekajacej armii rzadziej udaje sie dotrzec do krawedzi, a bitwy koncza sie srednio o ok. 2,6 tury wczesniej. Asercji testu NIE zmieniono (zakaz bez decyzji).
+
+DECISION_REQUIRED (bez rekomendacji i bez zmiany kodu):
+- A (zostawic poprawke pogoni): wygrywajacy piechurzy dobijaja uciekajaca armie - w tej samej bitwie z 8 ziaren tylko 2 maja choc jednego uciekiniera, ktory dociera do krawedzi (bylo 5), a bitwa konczy sie srednio o ok. 2,6 tury wczesniej; stary test trzeba dostosowac.
+- B (cofnac poprawke pogoni): wygrywajacy piechurzy znow czesto stoja, a uciekinierzy czesciej schodza z pola (jak przed r3) - to zjawisko wlasciciel zglosil jako blad ("uciekaja szybciej niz atakujacy, ktory wygrywa").
+- C (zostawic jak jest): jak A, bez dalszych prac; przedistniejacy FAIL "Chaska po stronie obrony" pozostaje czerwony.
+Pytanie do wlasciciela ma dotyczyc skutku dla gracza (czy uciekajaca armia ma byc dobijana prawie w calosci), nie testu.
+
+## F3 - sonda BATTLEREG (oscylacje A->B->A, kroki po ciosie), baza vs kandydat: BRAK REGRESU w oscylacjach
+
+bitwa_duza_pole, AUTO, 5 ziaren (SW_SEED=1..5), battle-sideways-probe.cjs + battle-sideways-bis-summary.cjs; kroki "pre-contact normal non-archer":
+- baza: n=473, toward 69,2%, flat 6,0%, away 24,8%, OSC 9,1%; kroki normalnych w kontakcie 116 (11,4%); nearestChanges/jednostka 5,8
+- kandydat: n=465, toward 68,5%, flat 7,2%, away 24,2%, OSC 8,7% (-0,4 pp; prog wzrostu <= +1 pp: SPELNIONY); kroki w kontakcie 138 (12,9%, +1,5 pp); nearestChanges 6,2
+- Po ciosie (postStrike n / awayFromStruck, ziarna 1..5, baza -> kandydat): 167/132 -> 170/139; 154/114 -> 153/112; 148/107 -> 141/108; 196/142 -> 202/147; 199/155 -> 283/226 (ziarno 5: wiecej krokow po ciosie; to obszar Q64, _continueAfterStrike/_doAttack nietkniete).
+- Kroki boczne (lat/pre): baza 6,0-6,9% vs kandydat 5,6-8,2% na ziarno; zbiorczo flat 6,0% -> 7,2% (+1,2 pp).
+Wniosek: poprawka pogoni nie pogarsza oscylacji (miara BATTLEREG #331, prog +1 pp); lekki wzrost krokow w kontakcie/bocznych jest w zakresie szumu ziaren (5 ziaren), NIE rozstrzygniete statystycznie. BATTLEREG pozostaje otwarty (Q64).
+
+## F2 - tryb reczny z rozkazami gracza, brod/rzeka, Konnica naturalnie (kandydat, 5 ziaren kazdy; analyze-r4.cjs)
+
+Parowanie (tryb reczny nie ma planow): uciekinier danej tury -> NAJBLIZSZY zywy nieuciekajacy wrog z migawki poczatku tury (przyblizenie, nie cel z planu); heksy = liczba krokow w turze. Limit uciekiniera z DANYCH floor(units.json "Ruch w bitwie (heksy)" x combat-params ucieczka.mnoznik_ruchu): Wojownik 4 -> 2, Konnica 7 -> 3.
+
+| scenariusz | bitwy | j-tury uciekinierow | max heks uciekiniera | przekroczen limitu | srednia heks: uciekinier / sparowany scigajacy | uciekinier > scigajacy |
+|---|---|---|---|---|---|---|
+| L RECZNY, rozkaz attackMove: Wojownik 8 vs Wojownik 8, rozbity Warrior (obrona) | 5 (0 timeout) | 446 | 2 | 0 | 1,93 / 2,92 | 67/413 (16,2%): w kontakcie wrecz 43, stoi bez kontaktu 9, idzie ale mniej 15 |
+| M RECZNY, rozkaz attack na uciekiniera: Konnica 8 (atak) vs Wojownik 14, rozbity Warrior | 5 (0 timeout) | 566 | 2 | 0 | 1,88 / 1,72 | 109/566 (19,3%): w kontakcie 8, stoi bez kontaktu 55, idzie mniej 46 |
+| N BROD (3 srodkowe kolumny = Brod), AUTO Wojownik 14 | 5 | 1013 | 2 | 0 | 1,73 / 2,62 | 130/859 (15,1%): w kontakcie 9, stoi 27, idzie mniej 94 |
+| O RZEKA (srodkowa kolumna = Rzeka z brodami co 5. wiersz), AUTO Wojownik 14 | 5 | 1010 | 2 | 0 | 1,82 / 2,94 | 119/873 (13,6%): w kontakcie 25, stoi 46, idzie mniej 48 |
+| P KONNICA NATURALNIE (K10 vs K6, bez wymuszenia rozbicia) | 5 | 193 | 3 | 0 | 2,76 / 3,18 | 50/158 (31,6%) |
+
+Wnioski F2: (1) regula 50% trzyma w WSZYSTKICH tych sciezkach: 0 przekroczen w 3228 jednostkotur uciekinierow (446+566+1013+1010+193); (2) Konnica rozbija sie naturalnie (P) i ucieka max 3 = floor(7x0,5); (3) H5 (tryb reczny = pelny ruch uciekiniera) OBALONA: max 2 dla Wojownika; (4) "uciekinier > scigajacy" wystepuje w 14-32% par, glownie gdy scigajacy stoi w kontakcie wrecz (L) lub po ciosie (M: cios konczy ruch, Q64) - to nie jest ruch uciekiniera ponad 50%.
+Uwagi do narzedzia (uczciwie): (i) w pierwszej wersji M rozkaz gracza byl attackMove na kolumne krawedzi i jednostki po dojsciu stawaly (zwyciezca 0,04 heks/ture) - artefakt rozkazu, nie gry; zmieniono na rozkaz "attack" na najblizszego uciekiniera (jak gracz), liczby wyzej sa z tej wersji; (ii) w N i O histogram kafli w surowym JSON pokazuje, ze domyslne pole ma juz sporo kafli "Rzeka" (~49% wg histogramu); nadpisanie dodaje Brod/rzeke; nie rozdzielano wplywu domyslnej rzeki; (iii) L bywa wolny (160-200 s/bitwa); wczesniejsze 150-s timeouty = limit czasu harnessu, nie blad gry.
+
+## Mutacja kontrolna DANYCH (ponowiona)
+H: ucieczka.mnoznik_ruchu 0,5 -> 1,0 (kopia JSON w czasie wykonania), 5 ziaren: analyze-r4 overLimit=548, max heks uciekiniera 4; analyze-r3 breachesDataLimit=548. Kontrola wykrywa mutacje.
+
+## F4 - ai-test i battle-collision-arbitration
+- ai-test.cjs (kandydat): 297 passed, 0 failed (EXIT 0). Na bazie nie uruchamiano: diff r3 dotyczy tylko battleScene.ts.
+- battle-collision-arbitration-test: kandydat 29 ok / 1 FAIL, baza 29 ok / 1 FAIL - IDENTYCZNIE; FAIL = "live z odwroconym priorytetem: piechota ustepuje lucznikowi (0 > 0)" = PRZEDISTNIEJACY (potwierdzony na bazie).
+- tsc --noEmit: exit 0. battle-flee-move-half-test: 31 PASS / 0 FAIL.
+- Nie powtarzano w r4 (zero zmian src): logic/tech-tree/research/unit-replace/combat/unit-power, battle-pursuit-ally-claim-test (zielone w r3).
+
+## Hipotezy H1-H7 (koncowy werdykt po r1-r4)
+H1 sufit tempa: OBALONA jako przyczyna stania. H2 podwojny zapas przy zrootowaniu: OBALONA. H3 dodatkowa faza: OBALONA. H4 civ/teren: OBALONA dla Rownina/Las/Wzgorza/Brod/Rzeka (limit zawsze floor(normal x 0,5), 0 przekroczen). H5 tryb reczny pelny ruch: OBALONA (L, M: max 2). H6 floor/min 1: floor POTWIERDZONY (4->2, 7->3); min 1 przy floor 0 NIE ZMIERZONO. H7 szybkosc wizualna: NIE ZMIERZONO. H8 (kolizja rezerwacji pola zeruje pogon piechoty): POTWIERDZONA, naprawiona w r3 (holdy 37->4, 68->2, 65->2, 61->2, 44->1).
+"Biegaja na boki" (BATTLEREG): uciekinierzy 0 krokow bocznych (r1-r3); miary sondy BATTLEREG baza vs kandydat - F3.
+
+## Odpowiedz na (2) BLAD czy ROZNICA REGUL
+BLAD gry byl (utrata pogoni zwyciezcy przy kolizji rezerwacji pola, naprawiony w r3). Po poprawce pozostaje WYBOR dla wlasciciela (F1): dobijanie uciekajacej armii (A) kontra stary stan (B) - skutek zamierzonej pogoni, nie zmiana reguly 50%.
+
+## NIE ZMIERZONO
+H6 min 1; H7; niedeterminizm bitwy skip (r3: ziarno 4 z 5 roznych par; r4: sonda sideways ziarno 3 identyczne w 2 przebiegach, reszty nie powtarzano); inne presety/poziomy; rozdzielenie wplywu domyslnej rzeki w N/O.
+
+## UWAGI-DLA-ORKIESTRATORA
+- F1 wymaga pytania ABC wg ZASAD (jezyk gry, bez nazw testow); NIE zmieniac asercji neverrout-hold bez odpowiedzi.
+- Przedistniejace czerwone: neverrout-hold "Chaska po stronie obrony (seed 1)"; collision-arbitration "live z odwroconym priorytetem" - kandydaci osobnych tematow diagnostycznych.
+- Surowe wyniki w /tmp/fvp4 (poza repo, do sprzatniecia; /tmp/fvp4/base to kopia plikow, nie worktree). gra/node_modules (npm ci --ignore-scripts) nietrackowane.
+- Limit rund: nastepna = 5/5 (ostatnia).
+
+---
+# ARCHIWUM: raport r3 (bez zmian)
+
 # 10-operator-claude — R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (runda 3/5, Operator SONNET)
 
 STATUS: PASS
