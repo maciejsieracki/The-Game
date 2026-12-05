@@ -3395,6 +3395,10 @@ export function applyClimateBandsToHexes(
       continue;
     }
     const band = climateBandAt(q, r, height, isEarth);
+    // Pas pustyni NIE nadpisuje terenu: o ilości pustyni decyduje szum desNoise sterowany
+    // suwakiem „Pustynia” (WORLDDENSITY r3, Q65=A). Wcześniej połowa heksów pasa dostawała
+    // Pustynię niezależnie od suwaka (pomiar 504/503/503 dla Mało/Normalnie/Dużo).
+    if (band === 'desert') continue;
     const want = climateBandBaseTerrain(band, q, r, seed);
     if (tb !== want) {
       hex.terenBazowy = want;

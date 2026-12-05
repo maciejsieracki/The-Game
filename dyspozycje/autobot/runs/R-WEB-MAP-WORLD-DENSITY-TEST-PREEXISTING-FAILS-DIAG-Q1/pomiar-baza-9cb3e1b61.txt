@@ -1,0 +1,90 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=91 landSea=730 relief=739 coast=134 riversMain=10149 riversFill=4644 forest=27 deposits=74 starts=1196 total=17793
+{"size":"maly","seed":1,"tier":"low","des":105,"rivHexes":1037,"paths":248,"ms":17795}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=64 landSea=573 relief=970 coast=174 riversMain=7277 riversFill=4625 forest=22 deposits=47 starts=963 total=14722
+{"size":"maly","seed":1,"tier":"medium","des":105,"rivHexes":1115,"paths":285,"ms":14722}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=36 landSea=474 relief=730 coast=168 riversMain=6594 riversFill=3995 forest=22 deposits=43 starts=885 total=12949
+{"size":"maly","seed":1,"tier":"high","des":105,"rivHexes":1237,"paths":287,"ms":12949}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=40 landSea=448 relief=553 coast=108 riversMain=8779 riversFill=4011 forest=30 deposits=54 starts=1309 total=15332
+{"size":"maly","seed":7,"tier":"low","des":99,"rivHexes":1313,"paths":317,"ms":15333}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=37 landSea=497 relief=585 coast=96 riversMain=5547 riversFill=4922 forest=22 deposits=40 starts=901 total=12649
+{"size":"maly","seed":7,"tier":"medium","des":99,"rivHexes":1432,"paths":356,"ms":12648}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=43 landSea=433 relief=550 coast=118 riversMain=4911 riversFill=3705 forest=26 deposits=41 starts=993 total=10821
+{"size":"maly","seed":7,"tier":"high","des":99,"rivHexes":1511,"paths":370,"ms":10821}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=40 landSea=566 relief=718 coast=111 riversMain=8779 riversFill=3000 forest=26 deposits=46 starts=1290 total=14579
+{"size":"maly","seed":42,"tier":"low","des":90,"rivHexes":1365,"paths":345,"ms":14579}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=43 landSea=437 relief=780 coast=119 riversMain=6814 riversFill=3942 forest=21 deposits=38 starts=1085 total=13281
+{"size":"maly","seed":42,"tier":"medium","des":90,"rivHexes":1308,"paths":344,"ms":13281}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=40 landSea=468 relief=683 coast=104 riversMain=6346 riversFill=3194 forest=22 deposits=43 starts=1070 total=11971
+{"size":"maly","seed":42,"tier":"high","des":90,"rivHexes":1383,"paths":378,"ms":11972}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=68 landSea=1047 relief=987 coast=117 riversMain=6967 riversFill=4166 forest=21 deposits=40 starts=829 total=14245
+{"size":"maly","seed":99,"tier":"low","des":128,"rivHexes":1363,"paths":283,"ms":14245}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=37 landSea=497 relief=631 coast=113 riversMain=9312 riversFill=4436 forest=34 deposits=69 starts=1378 total=16508
+{"size":"maly","seed":99,"tier":"medium","des":128,"rivHexes":1405,"paths":427,"ms":16508}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=49 landSea=620 relief=563 coast=85 riversMain=5881 riversFill=4866 forest=24 deposits=38 starts=737 total=12866
+{"size":"maly","seed":99,"tier":"high","des":129,"rivHexes":1601,"paths":359,"ms":12865}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=47 landSea=509 relief=602 coast=94 riversMain=12077 riversFill=3378 forest=25 deposits=40 starts=778 total=17555
+{"size":"maly","seed":2026,"tier":"low","des":81,"rivHexes":1251,"paths":299,"ms":17556}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=68 landSea=479 relief=656 coast=163 riversMain=6781 riversFill=4394 forest=30 deposits=52 starts=1128 total=13754
+{"size":"maly","seed":2026,"tier":"medium","des":81,"rivHexes":1457,"paths":328,"ms":13754}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=36 landSea=461 relief=719 coast=110 riversMain=8656 riversFill=3552 forest=24 deposits=42 starts=1098 total=14700
+{"size":"maly","seed":2026,"tier":"high","des":81,"rivHexes":1470,"paths":363,"ms":14700}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=105 landSea=1374 relief=2802 coast=453 riversMain=28031 riversFill=28511 forest=67 deposits=119 starts=3330 total=64797
+{"size":"standardowy","seed":1,"tier":"low","des":234,"rivHexes":2432,"paths":478,"ms":64797}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=98 landSea=1304 relief=2104 coast=377 riversMain=19254 riversFill=29646 forest=69 deposits=145 starts=3142 total=56146
+{"size":"standardowy","seed":1,"tier":"medium","des":234,"rivHexes":2728,"paths":519,"ms":56146}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=99 landSea=1729 relief=3489 coast=435 riversMain=17089 riversFill=36074 forest=82 deposits=127 starts=3471 total=62603
+{"size":"standardowy","seed":1,"tier":"high","des":234,"rivHexes":2988,"paths":629,"ms":62603}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=107 landSea=1479 relief=1875 coast=336 riversMain=27008 riversFill=36113 forest=68 deposits=121 starts=2889 total=70004
+{"size":"standardowy","seed":7,"tier":"low","des":250,"rivHexes":2885,"paths":523,"ms":70004}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=12 terrain=143 landSea=1540 relief=2387 coast=404 riversMain=8506 riversFill=39719 forest=68 deposits=122 starts=4255 total=57156
+{"size":"standardowy","seed":7,"tier":"medium","des":250,"rivHexes":3040,"paths":642,"ms":57156}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=135 landSea=1385 relief=2057 coast=449 riversMain=18533 riversFill=42549 forest=64 deposits=124 starts=2696 total=67998
+{"size":"standardowy","seed":7,"tier":"high","des":251,"rivHexes":3027,"paths":614,"ms":67998}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=16 terrain=125 landSea=1459 relief=2060 coast=378 riversMain=54081 riversFill=22965 forest=63 deposits=126 starts=3349 total=84623
+{"size":"standardowy","seed":42,"tier":"low","des":216,"rivHexes":2832,"paths":482,"ms":84623}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=18 terrain=180 landSea=1725 relief=1962 coast=539 riversMain=17243 riversFill=38305 forest=68 deposits=145 starts=2514 total=62699
+{"size":"standardowy","seed":42,"tier":"medium","des":214,"rivHexes":2941,"paths":591,"ms":62699}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=23 terrain=188 landSea=1468 relief=1856 coast=368 riversMain=20751 riversFill=24534 forest=62 deposits=107 starts=2208 total=51563
+{"size":"standardowy","seed":42,"tier":"high","des":215,"rivHexes":3168,"paths":630,"ms":51569}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=12 terrain=138 landSea=1615 relief=1865 coast=348 riversMain=26529 riversFill=27557 forest=61 deposits=112 starts=2023 total=60261
+{"size":"standardowy","seed":99,"tier":"low","des":223,"rivHexes":2764,"paths":441,"ms":60262}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=85 landSea=1421 relief=1639 coast=346 riversMain=19079 riversFill=29741 forest=63 deposits=116 starts=2552 total=55048
+{"size":"standardowy","seed":99,"tier":"medium","des":222,"rivHexes":2886,"paths":528,"ms":55048}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=97 landSea=1485 relief=1925 coast=339 riversMain=21556 riversFill=37250 forest=61 deposits=121 starts=1903 total=64746
+{"size":"standardowy","seed":99,"tier":"high","des":224,"rivHexes":3082,"paths":564,"ms":64746}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=88 landSea=1422 relief=1989 coast=320 riversMain=42861 riversFill=23024 forest=61 deposits=154 starts=2798 total=72723
+{"size":"standardowy","seed":2026,"tier":"low","des":129,"rivHexes":2893,"paths":466,"ms":72723}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=160 landSea=1514 relief=2204 coast=461 riversMain=21206 riversFill=21431 forest=75 deposits=144 starts=2427 total=49628
+{"size":"standardowy","seed":2026,"tier":"medium","des":128,"rivHexes":2815,"paths":519,"ms":49628}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=11 terrain=154 landSea=1457 relief=1960 coast=338 riversMain=20917 riversFill=52199 forest=90 deposits=192 starts=3025 total=80342
+{"size":"standardowy","seed":2026,"tier":"high","des":130,"rivHexes":3150,"paths":612,"ms":80342}

@@ -139,7 +139,8 @@ for (const seed of seeds) {
 
 ok(sumDepLow <= sumDepMed && sumDepMed <= sumDepHigh, `złoża sum low=${sumDepLow} med=${sumDepMed} high=${sumDepHigh}`);
 ok(sumRivLow <= sumRivMed && sumRivMed <= sumRivHigh, `rzeki sum low=${sumRivLow} med=${sumRivMed} high=${sumRivHigh}`);
-ok(sumDesLow <= sumDesMed && sumDesMed <= sumDesHigh, `pustynia sum low=${sumDesLow} med=${sumDesMed} high=${sumDesHigh}`);
+// Pustynia: suwak musi wpływać na ilość (WORLDDENSITY r3, Q65=A) — wymagany odstęp ≥5% między poziomami.
+ok(sumDesLow * 1.05 <= sumDesMed && sumDesMed * 1.05 <= sumDesHigh, `pustynia sum (≥5%) low=${sumDesLow} med=${sumDesMed} high=${sumDesHigh}`);
 ok(sumForLow <= sumForMed && sumForMed <= sumForHigh, `las sum low=${sumForLow} med=${sumForMed} high=${sumForHigh}`);
 
 let sumMtnLowR = 0, sumMtnMedR = 0, sumMtnHighR = 0;
