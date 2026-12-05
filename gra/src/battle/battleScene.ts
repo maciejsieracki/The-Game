@@ -2021,6 +2021,8 @@ interface RuntimeBattleUnit {
   struckTargetId?: string;
   /** Diagnostyka (T3): po ciosie nie bylo dokad isc (brak sciezki do nastepnego wroga) -- reszta ruchu przepadla zgodnie z regula. */
   postStrikeBlocked?: boolean;
+  /** Diagnostyka ruchu po ciosie (R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r4): powod przerwania marszu na lepszy kat. */
+  postStrikeAbort?: string;
   /** Pola odwiedzone przez jednostke w tej rundzie (zywy ruch) -- kontynuacja po ciosie nie wraca na nie (brak ping-ponga). */
   moveTrail?: Set<string>;
   moveTrailRound?: number;
@@ -5919,8 +5921,13 @@ export class BattleScene {
     if (/*PATH_RESERVE*/ true) { // marker mutacji testu behawioralnego (battle-pursuit-move-behavior-test.cjs)
       const truncated = resolutions.filter(r => {
         const it = intents.find(i => i.unitId === r.unitId);
-        return it !== undefined && it.steps.length > r.steps.length
-          && this._findUnitById(r.unitId)?.mounted === true;
+        if (it === undefined || it.steps.length <= r.steps.length) return false;
+        if (this._findUnitById(r.unitId)?.mounted === true) return true;
+        // R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (r3): pieszy zwyciezca, ktorego sciezka POSCIGU za rozbitym (uciekajacym)
+        // wrogiem zostala ucieta przez zaakceptowany plan sojusznika (ten sam kafel pierwszego kroku), tez przeplanowuje sie
+        // z zajetymi cudzymi sciezkami zamiast stac w miejscu, gdy uciekinier ucieka. Szyk W19 (piechota nie goni zywej linii)
+        // bez zmian: dotyczy tylko celu ze statusem routed.
+        return /*PURSUIT_REPLAN*/ true && it.targetId !== undefined && this._findUnitById(it.targetId)?.routed === true;
       });
       if (truncated.length > 0) {
         const reserved = new Map<string, string>();
@@ -6190,7 +6197,7 @@ export class BattleScene {
   /**
    * R-WEB-BATTLE-FULL-MOVE-THEN-STRIKE-AT-END-Q1 r5 (zarzut 6 FC): zamrozony plan skonczyl sie / zablokowal przed wyczerpaniem puli MP.
    * Po zatrzasku wzwarcia aktywacja trwa zywo: cios, jesli wrog w zasiegu i jednostka jeszcze nie bila w tej turze; w przeciwnym razie
-   * ruch ku najblizszemu wrogowi (bez drugiego ciosu, bez cofania na pola z tej aktywacji). Brak dokad isc = reszta ruchu przepada (DODATEK 5b).
+   * po ciosie stoi, chyba ze korzystniejszy kat (_continueAfterStrike, Q64=A 2026-12-05): bez drugiego ciosu, bez cofania na pola z tej aktywacji. Brak dokad isc = reszta ruchu przepada (DODATEK 5b).
    * Doktryny Obrona/Ostrzal oraz reczne rozkazy (wylaczone w _fullMoveRuleActive) zostaja bez zmian.
    */
   private _resumeFullMoveAfterPlan(ru: RuntimeBattleUnit, done: () => void): void {
@@ -6251,7 +6258,7 @@ export class BattleScene {
         this._resolveAutoBatchAttack(ru, resolution.targetId, done);
         return;
       }
-      // Plan krotszy niz pula ruchu: po zatrzasku wzwarcia aktywacja trwa zywo (cios w zasiegu / ruch ku najblizszemu wrogowi).
+      // Plan krotszy niz pula ruchu: po zatrzasku wzwarcia aktywacja trwa zywo (cios w zasiegu / ruch po ciosie wg Q64=A).
       this._resumeFullMoveAfterPlan(ru, done);
       return;
     }
@@ -6720,7 +6727,8 @@ export class BattleScene {
     if (adjSpear) { this._doAttack(ru, adjSpear, done); return; }
     // Ostatnia szansa: BFS / najlepszy krok szarzy (omijanie lasu i wlasnej linii).
     const stepKey = this._bestChargeStepKey(ru, tgt);
-    if (stepKey && ru.moveLeft > 0) {
+    // R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r4 (zarzut Evaluatora 1): krok zapasowy szarzy nie wraca na pole tej aktywacji (ping-pong A->B->A).
+    if (stepKey && ru.moveLeft > 0 && !ru.cavTrail?.has(stepKey)) {
       const comma = stepKey.indexOf(',');
       const nc = parseInt(stepKey.slice(0, comma), 10);
       const nr = parseInt(stepKey.slice(comma + 1), 10);
@@ -9310,7 +9318,8 @@ export class BattleScene {
     }
     // R-WEB-BATTLE-FULL-MOVE-THEN-STRIKE-AT-END-Q1 (decyzja wlasciciela 2026-11-15): po pierwszym zderzeniu wrecz
     // (zatrzask _meleeLatched) jednostka zadaje CO NAJWYZEJ JEDEN cios na ture, a po ciosie, jesli zostal jej ruch,
-    // idzie dalej ku NASTEPNEJ jednostce wroga (_continueAfterStrike). Przed zderzeniem obowiazuje dotychczasowy rowny tryb wejscia.
+    // po ciosie stoi, chyba ze moze stanac na korzystniejszym katem wzgledem tego samego wroga (_continueAfterStrike, decyzja 2026-12-05 Q64=A).
+    // Przed zderzeniem obowiazuje dotychczasowy rowny tryb wejscia.
     if (this._fullMoveRuleActive(attacker)) {
       // Drugi cios w tej samej turze jest zabroniony (marker mutacji testu: ONE_STRIKE).
       if (attacker.struckRound === this.roundNo) { done(); return; } // /*ONE_STRIKE*/
@@ -9342,42 +9351,144 @@ export class BattleScene {
   }
 
   /**
-   * Po ciosie: reszta puli ruchu (jesli jest) prowadzi ku NASTEPNEJ jednostce wroga -- bez drugiego ciosu w tej turze.
-   * Brak dokad isc (okrazona/zablokowana) = reszta ruchu przepada (decyzja wlasciciela 2026-11-15, "I tyle!").
-   * Dystansowi: dojscie tylko do pozycji, z ktorej nastepny cel jest w zasiegu (DO POTWIERDZENIA).
+   * Po ciosie (decyzja wlasciciela 2026-12-05, Q64 = A z modyfikacja; ta sama regula dla gracza i AI, obu stron bitwy):
+   * jednostka STOI i walczy dalej (reszta ruchu przepada) -- CHYBA ZE w ramach reszty zapasu ruchu moze stanac na polu,
+   * z ktorego jej nastepny cios w TEGO SAMEGO (uderzonego, zywego, niezalamanego) wroga bedzie korzystniejszy katem:
+   * front -> bok albo tyl (najkorzystniejsze osiagalne: tyl > bok), bok -> tylko tyl, tyl -> brak ruchu.
+   * Nigdy ruch ku NASTEPNEMU wrogowi ani na pole bez poprawy kata (stare zawracanie "po ciosie idz ku nastepnemu" WYLACZONE;
+   * zastepuje regule z 2026-11-15). Korzystnosc katow = relativeHit() + kary obrony z flanki/tylu (combat.ts flankRearDefensePenalty,
+   * units.json "Kara obrony z flanki/tylu (%)"). Jednostki z ROZKAZEM gracza ida wg rozkazu (_fullMoveRuleActive) -- to rozkaz, nie asymetria reguly.
+   * Zalozenie robocze (do potwierdzenia przez wlasciciela): uderzony wrog padl/zalamal sie => jednostka stoi.
    */
   private _continueAfterStrike(ru: RuntimeBattleUnit, struck: RuntimeBattleUnit | null, done: () => void): void {
     /*CONT_MOVE*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony `done(); return;` = brak ruchu po ciosie
-    // Doktryny pozycyjne (Obrona) i kitujace (Ostrzal) nie maszeruja po ciosie: ich cel to pozycja/dystans, nie pogon.
+    // Doktryny pozycyjne (Obrona) i kitujace (Ostrzal) nie przestawiaja sie po ciosie: ich cel to pozycja/dystans.
     const doctrine = this._effectiveMetaForUnit(ru).doctrine;
     if (doctrine === 'defensive' || doctrine === 'skirmish') { done(); return; }
-    const visited = new Set<string>([cellKey(ru.q, ru.r), ...(ru.moveTrailRound === this.roundNo && ru.moveTrail ? ru.moveTrail : [])]);
+    const alive = (u: RuntimeBattleUnit | null): u is RuntimeBattleUnit => !!u && !u.dead && !u.fadingOut && !u.removed && !u.routed;
+    const stay = (): void => {
+      /*CONT_REATTACK*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony drugim ciosem w tej samej turze
+      ru.postStrikeBlocked = true; done();
+    };
+    ru.postStrikeBlocked = false;
+    ru.postStrikeAbort = undefined;
+    if (!alive(struck) || ru.moveLeft <= 0) { if (!alive(struck)) ru.postStrikeBlocked = true; done(); return; }
+    const rank = (h: FacingHit): number => (h === 'rear' ? 2 : h === 'flank' ? 1 : 0);
+    const curRank = rank(relativeHit(struck.facing, ru.q, ru.r, struck.q, struck.r));
+    if (curRank >= 2) { stay(); return; } // tyl = najkorzystniejszy cios, nigdzie nie idzie
+    const path = this._pathToBetterAngle(ru, struck, curRank);
+    if (!path || path.length === 0) { stay(); return; }
+    let i = 0;
+    let replans = 0;
+    let sig = struck.q + ',' + struck.r + ',' + struck.facing; // polozenie/zwrot uderzonego w chwili planowania (inne jednostki dzialaja w tej samej turze)
     const stepOn = (): void => {
       if (this.finished || this._autoBattleSuspended || ru.dead || ru.fadingOut || ru.removed || ru.routed) { done(); return; }
-      if (ru.moveLeft <= 0) { done(); return; }
-      // Nastepny cel: najblizszy wrog (poza juz uderzonym), do ktorego istnieje wolna sciezka (kolejnosc: dystans, potem kolejnosc rosteru = deterministyczna).
-      const candidates = this._enemiesOf(ru).filter(e => e !== struck)
-        .map((e, i) => ({ e, i, d: manhattan(ru.q, ru.r, e.q, e.r) }))
-        .sort((a, b) => a.d - b.d || a.i - b.i);
-      if (candidates.length === 0) { ru.postStrikeBlocked = true; done(); return; } // nie ma juz zadnego wroga: brak dokad isc, reszta ruchu przepada (DODATEK 5b)
-      let key: string | null = null;
-      for (const c of candidates) {
-        if (this._canStrikeTargetFrom(ru, ru.q, ru.r, c.e)) { /*CONT_REATTACK*/ done(); return; } // juz przy nastepnym wrogu: drugiego ciosu nie ma
-        key = this._firstStepAlongPathToAttack(ru, (q, r) => !visited.has(cellKey(q, r)), c.e);
-        if (key) break;
+      if (!alive(struck)) { ru.postStrikeAbort = 'struck-gone'; done(); return; } // cel padl/zalamal sie w trakcie marszu (inna jednostka): stoi
+      if (i >= path.length) { done(); return; }
+      const nowSig = struck.q + ',' + struck.r + ',' + struck.facing;
+      let [nc, nr] = path[i]!;
+      // r5 (A4): inne jednostki dzialaja miedzy krokami -- sprawdz dynamicznie, czy KROK nie zbliza do innego zywego wroga bez poprawy kata
+      // (geometria trasy z chwili planowania mogla sie zdezaktualizowac); wtedy przelicz sciezke z biezacej pozycji albo stoj.
+      const nearOther = (c: number, r: number): number => {
+        let m = Infinity;
+        for (const e of this._enemiesOf(ru)) { if (e === struck || e.dead || e.fadingOut || e.removed || e.routed) continue; m = Math.min(m, Math.abs(e.q - c) + Math.abs(e.r - r)); }
+        return m;
+      };
+      const rk = (c: number, r: number): number => rank(relativeHit(struck.facing, c, r, struck.q, struck.r));
+      const stepTowardOtherNoGain = nearOther(nc, nr) < nearOther(ru.q, ru.r) && rk(nc, nr) <= rk(ru.q, ru.r);
+      if (nowSig !== sig || stepTowardOtherNoGain || this.occByKey.has(cellKey(nc, nr))) {
+        // Uderzony wrog sie przestawil/obrocil albo pole zajela inna jednostka: przelicz sciezke z biezacej pozycji (max 2 razy), inaczej stoi.
+        const curRank2 = rank(relativeHit(struck.facing, ru.q, ru.r, struck.q, struck.r));
+        const np = replans++ < 2 && ru.moveLeft > 0 && curRank2 < 2 ? this._pathToBetterAngle(ru, struck, curRank2) : null;
+        if (!np || np.length === 0) { ru.postStrikeAbort = nowSig !== sig ? 'target-moved' : stepTowardOtherNoGain ? 'drift' : 'blocked'; done(); return; }
+        path.length = 0; path.push(...np); i = 0; sig = nowSig;
+        [nc, nr] = path[0]!;
       }
-      if (!key) { ru.postStrikeBlocked = true; done(); return; } // brak dokad isc: reszta ruchu przepada
-      const comma = key.indexOf(',');
-      const nc = parseInt(key.slice(0, comma), 10);
-      const nr = parseInt(key.slice(comma + 1), 10);
+      i++;
       this._doMove(ru, nc, nr, () => {
-        visited.add(cellKey(ru.q, ru.r));
-        if (ru.moveLeft > 0 && !this.finished) this._schedule(STEP_GAP_MS, stepOn);
+        if (i < path.length && !this.finished) this._schedule(STEP_GAP_MS, stepOn);
         else done();
       });
     };
-    ru.postStrikeBlocked = false;
     stepOn();
+  }
+
+  /**
+   * Najtansza sciezka (Dijkstra po koszcie ruchu, krok wolno zaczac gdy zostal zapas > 0 -- jak w _doMove) w ramach reszty
+   * zapasu ruchu do pola, z ktorego cios w `target` ma WYZSZY rank kata niz obecny (0 front, 1 bok, 2 tyl). Wybor: najwyzszy rank,
+   * potem najmniejszy koszt, potem kolejnosc deterministyczna (col,row). null = brak osiagalnego lepszego pola.
+   */
+  private _pathToBetterAngle(ru: RuntimeBattleUnit, target: RuntimeBattleUnit, curRank: number): Array<[number, number]> | null {
+    const rankAt = (c: number, r: number): number => {
+      const h = relativeHit(target.facing, c, r, target.q, target.r);
+      return h === 'rear' ? 2 : h === 'flank' ? 1 : 0;
+    };
+    // Pola odwiedzone w tej aktywacji (slad ruchu) sa zamkniete: ruch po ciosie nie wraca na pole, z ktorego jednostka przyszla (zakaz ping-ponga A->B->A).
+    const trail = ru.moveTrailRound === this.roundNo && ru.moveTrail ? ru.moveTrail : null;
+    const otherFoes = this._enemiesOf(ru).filter(e => e !== target && !e.dead && !e.fadingOut && !e.removed && !e.routed);
+    const otherDist = (c: number, r: number): number => {
+      let m = Infinity;
+      for (const e of otherFoes) m = Math.min(m, Math.abs(e.q - c) + Math.abs(e.r - r));
+      return m;
+    };
+    const dist = new Map<string, number>();
+    const parent = new Map<string, string | null>();
+    const startKey = cellKey(ru.q, ru.r);
+    dist.set(startKey, 0);
+    parent.set(startKey, null);
+    const open: Array<{ c: number; r: number; d: number }> = [{ c: ru.q, r: ru.r, d: 0 }];
+    const done = new Set<string>();
+    let best: { key: string; rank: number; d: number; c: number; r: number } | null = null;
+    while (open.length > 0) {
+      let bi = 0;
+      for (let k = 1; k < open.length; k++) {
+        const a = open[k]!, b = open[bi]!;
+        if (a.d < b.d || (a.d === b.d && (a.c < b.c || (a.c === b.c && a.r < b.r)))) bi = k;
+      }
+      const cur = open.splice(bi, 1)[0]!;
+      const ck = cellKey(cur.c, cur.r);
+      if (done.has(ck)) continue;
+      done.add(ck);
+      if (cur.c !== ru.q || cur.r !== ru.r) {
+        if (this._canStrikeTargetFrom(ru, cur.c, cur.r, target)) {
+          const rk = rankAt(cur.c, cur.r);
+          if (rk > curRank && (!best || rk > best.rank || (rk === best.rank && (cur.d < best.d
+            || (cur.d === best.d && (cur.c < best.c || (cur.c === best.c && cur.r < best.r))))))) {
+            best = { key: ck, rank: rk, d: cur.d, c: cur.c, r: cur.r };
+          }
+        }
+      }
+      if (cur.d >= ru.moveLeft) continue; // zapas wyczerpany: dalej nie wolno zaczac kroku
+      const curOther = otherDist(cur.c, cur.r);
+      for (const [dc, dr] of DIRS4) {
+        const nc = cur.c + dc;
+        const nr = cur.r + dr;
+        if (nc < 0 || nc >= BF_COLS || nr < 0 || nr >= BF_ROWS) continue;
+        const nk = cellKey(nc, nr);
+        if (done.has(nk) || this.occByKey.has(nk) || (trail && trail.has(nk) && nk !== startKey)) continue;
+        if (!this._passableForUnit(ru, nc, nr)) continue;
+        // Q64=A (A4): krok po ciosie NIE zbliza do innego, zywego wroga, chyba ze jednoczesnie poprawia kat uderzenia w `target`.
+        if (otherDist(nc, nr) < curOther && rankAt(nc, nr) <= rankAt(cur.c, cur.r)) continue;
+        const enter = Math.max(1, Math.min(this._moveCostForUnit(ru, nc, nr), 99));
+        const wading = isFordTile(this.terrainMap, cur.c, cur.r) || isFordTile(this.terrainMap, nc, nr);
+        const nd = cur.d + (wading ? enter / BROD_RUCH_MULT : enter);
+        const old = dist.get(nk);
+        if (old === undefined || nd < old) {
+          dist.set(nk, nd);
+          parent.set(nk, ck);
+          open.push({ c: nc, r: nr, d: nd });
+        }
+      }
+    }
+    if (!best) return null;
+    const out: Array<[number, number]> = [];
+    let node: string | null = best.key;
+    while (node !== null && node !== startKey) {
+      const comma = node.indexOf(',');
+      out.push([parseInt(node.slice(0, comma), 10), parseInt(node.slice(comma + 1), 10)]);
+      node = parent.get(node) ?? null;
+    }
+    return out.reverse();
   }
 
   /**

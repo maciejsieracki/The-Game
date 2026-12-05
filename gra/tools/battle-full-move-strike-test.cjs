@@ -4,8 +4,9 @@
  * z 2026-11-15 (DODATEK 4 + 5 + 5a + 5b):
  *   - do PIERWSZEGO zderzenia wrecz (zatrzask _meleeLatched) obowiazuje rowny tryb wejscia szeregu -- jednostka, ktora doszla do
  *     pozycji ciosu, NIE uderza na dojsciu (cios w nastepnej turze);
- *   - po zderzeniu: pelny ruch, cios przy dojsciu, reszta ruchu ku NASTEPNEJ jednostce wroga, JEDEN cios na jednostke na ture;
- *   - brak dokad isc po ciosie = reszta ruchu przepada (bez kompensacji).
+ *   - po zderzeniu: pelny ruch, cios przy dojsciu, JEDEN cios na jednostke na ture;
+ *   - r4 (Q64=A, 2026-12-05): po ciosie jednostka STOI, chyba ze moze stanac na korzystniejszym kacie uderzenia w tego samego wroga
+ *     (front->bok/tyl, bok->tyl); regula ruchu po ciosie testowana w battle-after-strike-test.cjs.
  * Asercje na zdarzeniach realnego silnika (kolejnosc ruch/cios z licznika seq w sondzie battle-pursuit-pace-browser-entry.ts):
  *   (a) ruch => cios => ruch dalej istnieje dla piechoty i dla konnicy po zderzeniu,
  *   (b) max JEDEN cios na aktywacje (cala bitwa; piechota, konnica, strzelcy -- osobne liczniki),
@@ -31,10 +32,10 @@ const ATK = process.env.BFM_ATK || 'Hastati:8,Lucznik:6,Konnica:4';
 const DEF = process.env.BFM_DEF || 'Hastati:14';
 
 const MUTATIONS = {
-  // M1: bez limitu "jeden cios na ture" (guard w _doAttack) + kontynuacja uderza ponownie przy nastepnym wrogu.
+  // M1: bez limitu "jeden cios na ture" (guard w _doAttack) + kontynuacja po ciosie uderza ponownie (r4: stoi => drugi cios).
   mutA: [
     ['attacker.struckRound === this.roundNo) { done(); return; } // /*ONE_STRIKE*/', 'false) { done(); return; }'],
-    ['/*CONT_REATTACK*/', 'this._doAttack(ru, c.e, done); return;'],
+    ['/*CONT_REATTACK*/', 'if (alive(struck)) { this._doAttack(ru, struck, done); return; }'],
   ],
   // M2: regula "cios przy dojsciu" wlaczona takze PRZED pierwszym zderzeniem wrecz.
   mutB: [['!this._meleeLatched /*FULLMOVE_LATCH*/ ||', 'false ||']],
@@ -150,13 +151,17 @@ function metrics(r) {
   if (out.code) {
     const c = out.code;
     check('(a) piechota: ruch => cios => ruch dalej po zderzeniu', () => assert.ok(c.msmInf > 0, 'msmInf=' + c.msmInf));
-    check('(a) konnica: ruch => cios => ruch dalej po zderzeniu', () => assert.ok(c.msmCav > 0, 'msmCav=' + c.msmCav));
+    // r4 (Q64=A): ruch po ciosie wystepuje tylko przy poprawie kata (rzadko, 4 z ~2900 aktywacji w tym scenariuszu); konnica po ciosie zwykle stoi
+    // (zmierzone msmCav=0 na 3 ziarnach) -- dlatego asercja dotyczy lacznie piechoty i konnicy (msmInf+msmCav), a nie konnicy osobno.
+    check('(a) piechota albo konnica: ruch => cios => ruch dalej po zderzeniu (tylko poprawa kata, regula Q64=A)', () => assert.ok(c.msmInf + c.msmCav > 0, 'msmInf+msmCav=' + (c.msmInf + c.msmCav)));
     check('(b) max JEDEN cios na aktywacje (piechota/konnica/strzelcy)', () => {
       assert.equal(c.doubleStrike, 0, 'aktywacje z >1 ciosem: ' + c.doubleStrike);
       assert.ok(c.maxStrikesInf <= 1 && c.maxStrikesCav <= 1 && c.maxStrikesRanged <= 1);
     });
     check('(a) strzelcy: ruch po strzale po zderzeniu (kontynuacja, nie koniec aktywacji)', () => assert.ok(c.postHitThenMoveRanged > 0, 'postHitThenMoveRanged=' + c.postHitThenMoveRanged));
-    check('(a2) pelna pula ruchu po ciosie: kazda aktywacja z ruchem po ciosie zuzywa pule albo ma fizyczna blokade (dane realne)', () => assert.equal(c.mpUnexplained, 0, `mpUnexplained=${c.mpUnexplained} (zuzyto ${c.mpUsed}/${c.mpPool} MP, aktywacji ${c.mpChecked})`));
+    // r4 (decyzja wlasciciela Q64=A + modyfikacja, 2026-12-05): (a2) "po ciosie pelna pula ruchu ku nastepnemu wrogowi" ZASTAPIONE regula
+    // "stoi, chyba ze moze stanac na korzystniejszym kacie wzgledem uderzonego wroga" -- weryfikuje ja battle-after-strike-test.cjs
+    // (kat po ruchu zawsze wyzszy, zero krokow ku nastepnemu wrogowi). Pole mpUnexplained nie jest juz asercja.
     check('(c) przed pierwszym zderzeniem brak sekwencji ruch => cios (wrecz) i cios => ruch (kazda klasa)', () => assert.equal(c.preMoveThenHit + c.preHitThenMove, 0, 'pre=' + (c.preMoveThenHit + c.preHitThenMove)));
     check('(c) po zderzeniu jest cios na dojsciu (ruch => cios)', () => assert.ok(c.postMoveThenHit > 0, 'postMoveThenHit=' + c.postMoveThenHit));
   }

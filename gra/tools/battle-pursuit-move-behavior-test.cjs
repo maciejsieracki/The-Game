@@ -53,6 +53,8 @@ async function run(mutation, seed) {
 /**
  * Klasyfikacja KONCA aktywacji na podstawie stanu sceny (sonda `ends`):
  *  'ok'      -- pula wykorzystana (moveLeft == 0),
+ *  'afterStrike' -- (r5, Q64=A 2026-12-05) jednostka zadala w tej turze cios: reszta ruchu po ciosie przepada CELOWO
+ *               (stoi albo przestawia sie tylko na korzystniejszy kat wzgledem uderzonego), wiec to NIE jest "zmarnowana aktywacja",
  *  'arrived' -- po ciosie jednostka stoi przy nastepnym wrogu (drugiego ciosu nie ma),
  *  'blocked' -- TWARDA blokada fizyczna: zostal ruch, ale kazde pole przyległe jest zajete/nieprzechodnie albo wolne sa tylko pola,
  *               z ktorych jednostka juz przyszla w tej aktywacji (zawracanie = ping-pong), ALBO nie istnieje zadna sciezka do pozycji ciosu,
@@ -64,7 +66,9 @@ function classifyEnd(end, visited, mutated = false) {
   if (mutated) return 'blocked';
   // r6: wyjatki od reguly pelnego ruchu (doktryny Obrona/Ostrzal, uciekajacy) -- poza miara (decyzja ABC A, DODATEK 6).
   if (end.doctrineExempt) return 'exempt';
-  if (end.struckRound && end.canStrike) return 'arrived';
+  // r5 (Q64=A): aktywacja Z CIOSEM nie jest marnowaniem ruchu (dawniej 'arrived' wymagal jeszcze canStrike; regula "po ciosie idz ku
+  // nastepnemu wrogowi" z 2026-11-15 zostala zastapiona). Zmarnowana pozostaje wylacznie aktywacja BEZ ciosu z wolna droga.
+  if (end.struckRound) return 'afterStrike';
   // r6: brak zywego wroga = nie ma dokad isc (DODATEK 5b); nie jest to 'zmarnowany' ruch.
   if (end.enemiesAlive === 0) return 'blocked';
   const freeNew = (end.freeCells || []).filter(c => !visited.has(c));
@@ -98,7 +102,7 @@ function metrics(r) {
   for (const c of r.callers || []) { const k = c.round + '|' + c.id; if (!cellsByAct.has(k)) cellsByAct.set(k, new Set()); cellsByAct.get(k).add(c.col + ',' + c.row); }
   let freeSteps = 0; let freePool = 0; let allSteps = 0; let allPool = 0; let blockedActs = 0; let wastedActs = 0; let mutSensitive = 0;
   // r6 (zarzut 2 Evaluatora): osobny licznik dla piechoty i strzelcow (nie-konnica) atakujacych, tury 9-16 -- ta sama miara autentycznosci.
-  let infActs = 0; let wastedInf = 0; let preLatch = 0; let exempt = 0;
+  let infActs = 0; let wastedInf = 0; let afterStrikeInf = 0; let afterStrikeCav = 0; let preLatch = 0; let exempt = 0;
   for (const row of r.rows) {
     if (row.side !== 'atk' || row.routed0 || !inWin(row)) continue;
     const isCav = !!row.mounted;
@@ -112,7 +116,8 @@ function metrics(r) {
     const cls = classifyEnd(end, visited);
     if (cls === 'exempt') { exempt++; continue; }
     if (!isCav) {
-      if (cls !== 'blocked' && cls !== 'arrived') infActs++;
+      if (cls !== 'blocked' && cls !== 'arrived' && cls !== 'afterStrike') infActs++;
+      if (cls === 'afterStrike') afterStrikeInf++;
       if (cls === 'wasted') { wastedInf++; if (process.env.BPM_DEBUG) console.log('WASTED_INF', JSON.stringify({ k, mp: row.mp, end })); }
       continue;
     }
@@ -121,18 +126,20 @@ function metrics(r) {
     if (classifyEnd(end, visited, true) !== cls) mutSensitive++;
     if (cls === 'blocked') { blockedActs++; continue; }
     if (cls === 'arrived') continue;
+    if (cls === 'afterStrike') { afterStrikeCav++; continue; }
     freeSteps += used; freePool += row.mp;
     if (cls === 'wasted') { wastedActs++; if (process.env.BPM_DEBUG) console.log('WASTED', JSON.stringify({ k, mp: row.mp, end, start: [row.q0, row.r0], cells: [...(cellsByAct.get(k) || [])] })); }
   }
-  return { arbPathCav, pingpong, uniqueCells, freeSteps, freePool, freeRatio: freePool ? freeSteps / freePool : 1, allSteps, allPool, blockedActs, wastedActs, mutSensitive, infActs, wastedInf, preLatch, exempt, winner: r.result && r.result.winner };
+  return { arbPathCav, pingpong, uniqueCells, freeSteps, freePool, freeRatio: freePool ? freeSteps / freePool : 1, allSteps, allPool, blockedActs, wastedActs, mutSensitive, infActs, wastedInf, afterStrikeInf, afterStrikeCav, preLatch, exempt, winner: r.result && r.result.winner };
 }
 
 /** Twardy test autentycznosci blokady (czysta funkcja, dane syntetyczne w ksztalcie sondy sceny). */
 function authenticityChecks() {
-  const boxed = { moveLeft: 5, freeCells: [], pathExists: false, canStrike: false, struckRound: true };
-  const onlyBack = { moveLeft: 5, freeCells: ['10,10'], pathExists: true, canStrike: false, struckRound: true };
+  const boxed = { moveLeft: 5, freeCells: [], pathExists: false, canStrike: false, struckRound: false };
+  const onlyBack = { moveLeft: 5, freeCells: ['10,10'], pathExists: true, canStrike: false, struckRound: false };
   const freeRoad = { moveLeft: 5, freeCells: ['11,10', '10,11'], pathExists: true, canStrike: false, struckRound: false };
-  const noRoute = { moveLeft: 5, freeCells: ['11,10'], pathExists: false, canStrike: false, struckRound: true };
+  const noRoute = { moveLeft: 5, freeCells: ['11,10'], pathExists: false, canStrike: false, struckRound: false };
+  const struckFree = { moveLeft: 5, freeCells: ['11,10', '10,11'], pathExists: true, canStrike: true, struckRound: true };
   const visited = new Set(['10,10']);
   const res = [];
   const t = (name, fn) => { try { fn(); res.push([name, true]); } catch (e) { res.push([name, false, e.message.split('\n')[0]]); } };
@@ -143,6 +150,9 @@ function authenticityChecks() {
   // r6 (zarzut 2 FC / diagnoza T5): wolne pole bez sciezki omijajacej slad aktywacji = blokada (zakaz ping-ponga); brak zywego wroga = brak dokad isc.
   t('A7 r6: wolne pole, ale brak sciezki omijajacej slad aktywacji = zablokowana', () => assert.equal(classifyEnd({ ...freeRoad, pathExists: true, pathFreeVisited: false }, visited), 'blocked'));
   t('A8 r6: brak zywego wroga przy wolnej drodze = zablokowana (nie ma dokad isc)', () => assert.equal(classifyEnd({ ...freeRoad, enemiesAlive: 0 }, visited), 'blocked'));
+  // r5 (Q64=A): aktywacja z ciosem i wolna droga NIE obniza miary; ta sama sytuacja BEZ ciosu (A4) nadal tak.
+  t('A9 r5: po ciosie reszta ruchu przepada celowo (Q64=A) = afterStrike, nie wasted', () => assert.equal(classifyEnd(struckFree, visited), 'afterStrike'));
+  t('A10 r5: ta sama sytuacja bez ciosu (struckRound=false) NADAL wasted', () => assert.equal(classifyEnd({ ...struckFree, struckRound: false, canStrike: false }, visited), 'wasted'));
   t('A5 MUTACJA miary (kazda niewykorzystana = zablokowana) wykryta: A4 czerwony', () => assert.notEqual(classifyEnd(freeRoad, visited, true), 'wasted'));
   return res;
 }
@@ -151,7 +161,7 @@ function authenticityChecks() {
   const parts = process.env.BPM_PART ? [process.env.BPM_PART] : ['code', 'mutA', 'mutB', 'mutC', 'mutD'];
   const out = {};
   for (const p of parts) {
-    const agg = { arbPathCav: 0, pingpong: 0, uniqueCells: 0, freeSteps: 0, freePool: 0, allSteps: 0, allPool: 0, blockedActs: 0, wastedActs: 0, mutSensitive: 0, infActs: 0, wastedInf: 0, preLatch: 0, exempt: 0 };
+    const agg = { arbPathCav: 0, pingpong: 0, uniqueCells: 0, freeSteps: 0, freePool: 0, allSteps: 0, allPool: 0, blockedActs: 0, wastedActs: 0, mutSensitive: 0, infActs: 0, wastedInf: 0, afterStrikeInf: 0, afterStrikeCav: 0, preLatch: 0, exempt: 0 };
     for (const seed of SEEDS) {
       const m = metrics(await run(p === 'mutA' ? '/*PATH_RESERVE*/ true' : p === 'mutB' ? '/*CAV_TRAIL*/ ru.cavTrail?.has(nk)' : p === 'mutC' ? '/*RESUME_AFTER_PLAN*/' : p === 'mutD' ? '/*RANGED_BFS_FALLBACK*/' : null, seed));
       console.log(p, 'seed', seed, JSON.stringify(m));

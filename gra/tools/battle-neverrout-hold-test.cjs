@@ -51,6 +51,17 @@ if (process.env.HOLD_CASES) CASES.splice(0, CASES.length, ...JSON.parse(process.
         const s = window.__scene; const nr = (window.__nr = { collapseRound: -1, collapseSide: null, neverAtStart: 0 });
         const alive = (u) => !u.dead && !u.fadingOut && !u.removed;
         nr.neverAtStart = [...s.atk, ...s.def].filter(u => u.neverRout && alive(u)).length;
+        // r5 (Q67=A): sledzenie ucieczki zwyklych uciekinierow -- kolumna w chwili zalamania i najlepszy postep ku krawedzi wlasnej strony.
+        nr.track = {};
+        setInterval(() => {
+          for (const u of [...s.atk, ...s.def]) {
+            if (!u.routed || u.neverRout) continue;
+            const edge = s._fleeHomeCol ? s._fleeHomeCol(u) : -1;
+            const k = u.side + ':' + u.bu.id;
+            const t = (nr.track[k] = nr.track[k] || { side: u.side, q0: u.q, best: 0 });
+            t.best = Math.max(t.best, Math.abs(t.q0 - edge) - Math.abs(u.q - edge));
+          }
+        }, 50);
         const orig = s._routWholeArmy.bind(s);
         s._routWholeArmy = (roster) => {
           const hasNever = roster.some(u => u.neverRout && alive(u) && !u.routed);
@@ -93,7 +104,22 @@ if (process.env.HOLD_CASES) CASES.splice(0, CASES.length, ...JSON.parse(process.
       // Uciekinierzy PRZEGRANEJ strony (kryterium 1) musza schodzic na krawedz wlasnej strony. Wyjatek poza zakresem
       // tego tematu: zwyciezca z pojedynczym zwyklym zalamaniem (nie neverRout), usuwany przy koncu bitwy (_resolveRemainingRouted).
       check(`[${c.name}] kr.1: uciekinierzy przegranej strony schodza na krawedz wlasnej strony`, r.notEdge.filter(x => x[0] === loser).length === 0, [r.fledAtEdge, r.fledNotAtEdge, r.notEdge]);
-      if (!c.noFlee) check(`[${c.name}] kr.1: przegrani uciekinierzy widocznie uciekaja (fledAtEdge > 0)`, t.fled > 0, t);
+      // R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r5 (Q67=A, wlasciciel 2026-12-05): poprawka poscigu ZOSTAJE -- uciekajaca
+      // armia czesciej ginie, wiec NIE wolno wymagac, by choc jeden uciekinier doszedl do krawedzi (dawne `fled > 0` zalezalo od
+      // jednego biegacza zyjacego o 1 ture dluzej; pomiar 10 ziaren Chaska po stronie ataku: baza fled>0 w 6/10 ziaren (suma 6 uciekinierow),
+      // kandydat Q64 fled>0 w 4/10 (suma 7) -- rozrzut losowy, nie regresja; ziarna 1 i 2 przewracaja sie w obie strony. Raport 10-operator-claude.md).
+      // Zastepcze, rownie ostre kryteria prawdziwej wady ("uciekinierzy stoja w miejscu / nikt nie goni"):
+      //  (a) KAZDY uciekinier przegranej strony zakonczyl jako uciekl LUB zginal w ucieczce (nikt nie zostal na polu, zadnych "zgubionych"),
+      //  (b) uciekinierzy WIDOCZNIE uciekaja: najlepszy z nich zbliza sie do krawedzi wlasnej strony o >= 5 kolumn,
+      //  (c) poscig dziala: zwykli uciekinierzy gina w ucieczce albo schodza z pola (killedWhileRouted + fled > 0).
+      if (!c.noFlee) {
+        const tr = Object.values(r.nr.track || {}).filter(x => x.side === loser);
+        const best = tr.reduce((m, x) => Math.max(m, x.best), 0);
+        const routedRegular = r.events.rout.filter(e => e.side === loser && !e.neverRout).length;
+        check(`[${c.name}] kr.1 (r5): kazdy zwykly uciekinier przegranej strony uciekl albo zginal w ucieczce (${routedRegular} rozbitych)`, routedRegular > 0 && r.events.flee.filter(e => e.side === loser).length + r.killedWhileRouted >= routedRegular, [routedRegular, r.events.flee.length, r.killedWhileRouted]);
+        check(`[${c.name}] kr.1 (r5): uciekinierzy widocznie uciekaja (najlepszy zbliza sie do krawedzi o >= 5 kolumn)`, best >= 5, { best, tr });
+        check(`[${c.name}] kr.1 (r5): poscig dziala (zwykli uciekinierzy gina w ucieczce albo schodza z pola)`, r.killedWhileRouted + t.fled > 0, [r.killedWhileRouted, t.fled]);
+      }
       check(`[${c.name}] kr.4: poscig nie trwa dluzej niz ${PURSUIT_MAX_ROUNDS} tur`, r.pursuitStartRound < 0 || r.round - r.pursuitStartRound <= PURSUIT_MAX_ROUNDS + 1, [r.round, r.pursuitStartRound]);
       for (const side of ['atk', 'def']) {
         const x = r[side];
