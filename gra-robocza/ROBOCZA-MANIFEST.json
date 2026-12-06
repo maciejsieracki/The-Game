@@ -1,41 +1,41 @@
 {
-  "releaseState": "ROBOCZA FALA 965 — opublikowana",
+  "releaseState": "ROBOCZA FALA 966 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "2c68f4e0d170611666c18747171fd063",
-  "bundleSha256": "999d65240372848c21352955a791cb63e0c6473149ac142eeeaf45167eddf4c5",
-  "bundleBytes": 15409857,
+  "bundleMd5": "e57e523ad8ed7561832642324fd08931",
+  "bundleSha256": "60cfa9380920d2e9d2abb818a5dbf64dd634cb41dca02133dabcd96ec58a4d67",
+  "bundleBytes": 15614986,
   "sourceSnapshot": {
-    "source": "72a27b38fe1e5c1b2dae9caaa42615a101be05a8",
-    "tree": "fa7e8f1689c648312b0ce3f3c5b8380d0120e5e5",
-    "testedIndexSha256": "4d4fbb15b083b3e58093dbb1e328238aa03e418c1880768bca8eff51e55b2578",
+    "source": "47426ff2664f1305ea2163f586f07b971ee3cbdf",
+    "tree": "f811755cd8f027249dcad59dbb4e7309462b38c2",
+    "testedIndexSha256": "31559269763d5ebbbb7271ed0df6a8665557921518081c8a8b5859f435240b2f",
     "build": "Vite singlefile, ROBOCZA stamp"
   },
   "scope": [
-    "FALA 965: Obróbka drewna: ilustrowany komunikat odkrycia i istniejąca karta wynalazku z tą samą ilustracją; rozwinięcie przewija się osobno, a „Wróć” przywraca miejsce czytania. Mechaniki bez zmian."
+    "FALA 966: Pismo: ilustrowany komunikat odkrycia, istniejąca karta technologii oraz powrót do miejsca czytania. Mechaniki bez zmian."
   ],
   "verification": [
-    "Typecheck i Vite PASS; Chromium: odkrycie w nowej grze, 6/6 przejść do właściwej karty na 928×600, 360×640 i 360×480; testy zamknięcia i przywracania fokusu PASS. Pakiety audio bez zmian."
+    "Typecheck i Vite PASS; Chromium: naturalne odkrycie Pisma w T48, karta i powrót w 928×600, 360×640, 360×480. Regresja Obróbki drewna PASS na tym samym buildzie. Pakiety audio bez zmian."
   ],
   "limits": [
-    "Pierwsza karta, tylko Obróbka drewna; nie sprawdzano innych przeglądarek ani nowych zachowań playtestów."
+    "Istniejąca karta nadal pokazuje koszt bazowy 180 PN bez dopisku; w testowanej partii pobrano 720 PN. Ludy Morza i pierwszy kontakt nie wchodzą w to wydanie."
   ],
-  "finalControl": "PASS z uwagami, CIV WEB, Obróbka drewna",
+  "finalControl": "PASS z uwagami, CIV WEB, Pismo",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-05T16:33:32",
+  "hubGeneratedAt": "2026-12-06T12:25:39",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "2c68f4e0d170611666c18747171fd063",
-      "sizeBytes": 15409857
+      "md5": "e57e523ad8ed7561832642324fd08931",
+      "sizeBytes": 15614986
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "2c68f4e0d170611666c18747171fd063",
-      "sizeBytes": 15409857
+      "md5": "e57e523ad8ed7561832642324fd08931",
+      "sizeBytes": 15614986
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
@@ -94,18 +94,18 @@
       "sizeBytes": 15079844
     }
   ],
-  "md5": "2c68f4e0d170611666c18747171fd063",
-  "sizeBytes": 15409857,
+  "md5": "e57e523ad8ed7561832642324fd08931",
+  "sizeBytes": 15614986,
   "publisher": "CIV-0",
-  "source": "72a27b38fe1e5c1b2dae9caaa42615a101be05a8",
+  "source": "47426ff2664f1305ea2163f586f07b971ee3cbdf",
   "immediatePreviousRelease": {
-    "wave": 964,
-    "md5": "4d4ed1000b381ec76ba29d6c96cda8ef",
-    "publicationCommit": "aeda746fdfd1106961279d8653d0e7a7ae1e0e81"
+    "wave": 965,
+    "md5": "2c68f4e0d170611666c18747171fd063",
+    "publicationCommit": "64c151a512bb4b64c1f6d36bb8d4fd2ae4dae0c6"
   },
   "rollbackPlan": {
     "method": "Revert ROBOCZA publication commit",
-    "previousPublicationCommit": "aeda746fdfd1106961279d8653d0e7a7ae1e0e81"
+    "previousPublicationCommit": "64c151a512bb4b64c1f6d36bb8d4fd2ae4dae0c6"
   },
   "previousRelease": {
     "releaseState": "DEPLOYED TO ROBOCZA; push do origin/main wykonany na polecenie właściciela (2026-10-31)",
@@ -1278,9 +1278,9 @@
   "publishPlan": {
     "status": "ROBOCZA only",
     "target": "origin/main",
-    "sourceCommit": "72a27b38fe1e5c1b2dae9caaa42615a101be05a8"
+    "sourceCommit": "47426ff2664f1305ea2163f586f07b971ee3cbdf"
   },
-  "buildStamp": "2026-12-05 16:33",
+  "buildStamp": "2026-12-06 12:25",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -1288,7 +1288,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 965 — Obróbka drewna",
+  "releaseScope": "FALA 966 — Pismo",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -1306,6 +1306,6 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 965,
-  "sha256": "999d65240372848c21352955a791cb63e0c6473149ac142eeeaf45167eddf4c5"
+  "wave": 966,
+  "sha256": "60cfa9380920d2e9d2abb818a5dbf64dd634cb41dca02133dabcd96ec58a4d67"
 }

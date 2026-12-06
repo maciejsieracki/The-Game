@@ -1,3 +1,9 @@
+## ROBOCZA e57e523a -- 2026-12-06 -- FALA 966: Pismo z ilustrowanym komunikatem i kartą (testowa)
+
+- Pismo: ilustrowany komunikat odkrycia, istniejąca karta technologii oraz powrót do miejsca czytania. Mechaniki bez zmian.
+- Weryfikacja: Typecheck i Vite PASS; Chromium: naturalne odkrycie Pisma w T48, karta i powrót w 928×600, 360×640, 360×480. Regresja Obróbki drewna PASS na tym samym buildzie. Pakiety audio bez zmian.
+- Źródło: `47426ff2664f1305ea2163f586f07b971ee3cbdf`. Istniejąca karta nadal pokazuje koszt bazowy 180 PN bez dopisku; w testowanej partii pobrano 720 PN. Ludy Morza i pierwszy kontakt nie wchodzą w to wydanie.
+
 ## ROBOCZA 2c68f4e0 -- 2026-12-05 -- FALA 965: Obróbka drewna z ilustrowanym komunikatem i kartą (testowa)
 
 - Obróbka drewna: ilustrowany komunikat odkrycia i istniejąca karta wynalazku z tą samą ilustracją; rozwinięcie przewija się osobno, a „Wróć” przywraca miejsce czytania. Mechaniki bez zmian.
