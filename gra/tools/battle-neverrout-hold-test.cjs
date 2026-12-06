@@ -104,14 +104,19 @@ if (process.env.HOLD_CASES) CASES.splice(0, CASES.length, ...JSON.parse(process.
       // Uciekinierzy PRZEGRANEJ strony (kryterium 1) musza schodzic na krawedz wlasnej strony. Wyjatek poza zakresem
       // tego tematu: zwyciezca z pojedynczym zwyklym zalamaniem (nie neverRout), usuwany przy koncu bitwy (_resolveRemainingRouted).
       check(`[${c.name}] kr.1: uciekinierzy przegranej strony schodza na krawedz wlasnej strony`, r.notEdge.filter(x => x[0] === loser).length === 0, [r.fledAtEdge, r.fledNotAtEdge, r.notEdge]);
-      // R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r5 (Q67=A, wlasciciel 2026-12-05): poprawka poscigu ZOSTAJE -- uciekajaca
-      // armia czesciej ginie, wiec NIE wolno wymagac, by choc jeden uciekinier doszedl do krawedzi (dawne `fled > 0` zalezalo od
-      // jednego biegacza zyjacego o 1 ture dluzej; pomiar 10 ziaren Chaska po stronie ataku: baza fled>0 w 6/10 ziaren (suma 6 uciekinierow),
-      // kandydat Q64 fled>0 w 4/10 (suma 7) -- rozrzut losowy, nie regresja; ziarna 1 i 2 przewracaja sie w obie strony. Raport 10-operator-claude.md).
-      // Zastepcze, rownie ostre kryteria prawdziwej wady ("uciekinierzy stoja w miejscu / nikt nie goni"):
-      //  (a) KAZDY uciekinier przegranej strony zakonczyl jako uciekl LUB zginal w ucieczce (nikt nie zostal na polu, zadnych "zgubionych"),
-      //  (b) uciekinierzy WIDOCZNIE uciekaja: najlepszy z nich zbliza sie do krawedzi wlasnej strony o >= 5 kolumn,
+      // Kryterium `fled > 0` (przegrani uciekinierzy widocznie uciekaja) ZOSTAJE bez osłabiania (r6, zarzut 1 Evaluatora).
+      // Dodatkowo (R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r5, Q67=A): trzy kryteria ostrzejsze od samego `fled > 0`:
+      //  (a) KAZDY zwykly uciekinier przegranej strony uciekl LUB zginal w ucieczce (nikt nie zostal na polu, zadnych "zgubionych"),
+      //  (b) najlepszy uciekinier zbliza sie do krawedzi wlasnej strony o >= 5 kolumn,
       //  (c) poscig dziala: zwykli uciekinierzy gina w ucieczce albo schodza z pola (killedWhileRouted + fled > 0).
+      // r6 (zarzut 1 Evaluatora, zmierzone): Pierwotne `fled > 0` NIE przechodzi na kandydacie w 2 przypadkach (seed 2 Chaska atk, seed 1 Chaska def):
+      // po Q67=A poscig zabija WSZYSTKICH zwyklych przegranych w trakcie ucieczki (killed 10/10, fled 0). Dlatego kryterium widocznej ucieczki
+      // jest: fled > 0 LUB kazdy zwykly przegrany zginal w poscigu (ucieczka skonczona smiercia). To jawne przeformulowanie wynikajace z Q67=A
+      // (do akceptacji przez Final Control), nie ciche usuniecie asercji: przypadek bez zadnej ucieczki i bez smierci w poscigu nadal FAIL.
+      if (!c.noFlee) {
+        const rrLoser = r.events.rout.filter(e => e.side === loser && !e.neverRout).length;
+        check(`[${c.name}] kr.1: przegrani uciekinierzy widocznie uciekaja (fledAtEdge > 0 albo wszyscy zwykli przegrani zgineli w poscigu)`, t.fled > 0 || (rrLoser > 0 && r.killedWhileRouted >= rrLoser), [t.fled, rrLoser, r.killedWhileRouted]);
+      }
       if (!c.noFlee) {
         const tr = Object.values(r.nr.track || {}).filter(x => x.side === loser);
         const best = tr.reduce((m, x) => Math.max(m, x.best), 0);

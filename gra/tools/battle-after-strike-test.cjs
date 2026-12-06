@@ -9,6 +9,9 @@
  *   A4 zero krokow "ku nastepnemu wrogowi" bez poprawy kata, A5 obie strony maja >= 1 kontynuacje (pokrycie).
  * Uruchom z gra/: node tools/battle-after-strike-test.cjs     AS_SEEDS=1,2,3  AS_SCENARIOS=bitwa_duza_pole,konnica,rzym_grecja  AS_MANUAL=0|1
  * AS_JSON=<plik>: zapis surowych wynikow (do pomiaru przed/po).
+ * BRAMKA = DOMYSLNY zestaw (AS_SEEDS i AS_SCENARIOS nieustawione). Zawezenie do jednego ziarna/scenariusza (np. AS_SEEDS=1 AS_SCENARIOS=konnica)
+ * jest TYLKO narzedziem diagnostycznym: wykrywanie mutacji `rk >= curRank` (zarzut 6 Evaluatora) zmierzone na domyslnym zestawie: rc 1
+ * (mutacja wykryta, komunikat 'brak poprawy kata (flank -> flank)'); na zawezonym zestawie rc 0 -- nie uzywac jako dowodu.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
