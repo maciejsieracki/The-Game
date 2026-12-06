@@ -12462,3 +12462,6 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Składniki: rzeki główne +42 s (linia krótkich rzek Q47=B — objęta kosztem z Q54), ogon fazy startów (domykanie pokrycia po starcie, linia Q56A) +47 s — NIE objęty Q54; wypełnianie rzek +6 s. Pojedynczy commit: NIE ROZSTRZYGNIĘTY (zakresy w raporcie). Przyrost P0→P1 sam to ok. +160% wobec +116% z Q54; cel Q54 (≤20%) niespełniony.
 - Kontynenty i Mały: 1 przebieg, bez wniosku. NIE ZMIERZONO: wartości bezwzględne vs Q54 (baza 2–3× wyższa), pozycja 13 bisekcji, cherry-pick SEED1ND/RIVSLOW na P0.
 - Baza FC = 64c151a51 (nie 0d3b4cdf0 — błąd dispatchu, allowlista czysta). Refs: refs/keep/TIMEATTR-r1-op 767ab2938a8e…, -eval 35c5d4bc2ec5…, -fc 3bd1397ec1fb…. Deploy/push kodu: NIE WYKONANO. Dokumentacja runu zintegrowana na gałęzi dyspozycji.
+
+## 2026-12-06 00:41 UTC — Start SPEEDUP (R-WEB-MAP-GEN-SPEEDUP-STARTS-TAIL-RIVERS-Q1, wf_820267d1-5d8, Haiku r1/5)
+- Powód: TIMEATTR wykazał ×4,3 czasu generowania (ogon startów +47 s, rzeki główne +42 s). Temat naprawczy bez zmiany mapy (skróty identyczne w ≥12 konfiguracjach), baza refs/keep/INTEG966-r1-cand 0d3b4cdf0; cel ≤75 s CPU na pangea Standardowy 42 Dużo. Bez decyzji gameplay → bez pytania do właściciela. Deploy NIE.
