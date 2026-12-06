@@ -1,0 +1,1 @@
+{"size":"Standardowy","typ":"pangea","seed":123,"rivers":"Normalnie","genMs":45647,"mapW":168,"mapH":120,"landHexes":6048,"nMasses":1,"nRiverPaths":457,"orphanPaths":9,"nRiverHexes":2252,"masses":[{"size":6048,"rivers":448,"kinds":{"main":12,"medium":59,"tributary":363,"short":14},"riverLen":2606,"cov1":0.678,"cov2":0.809}]}
