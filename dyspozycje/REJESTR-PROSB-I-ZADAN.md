@@ -12476,3 +12476,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Obrona: osłabione asercje (neverrout-hold fled>0, próg agregatu 5/10 → tylko diagnostyka, usunięta asercja a2 wg Q64=A) przyjęte lub uzasadnione; dodatkowa zmiana w szarży konnicy (cavTrail, battleScene.ts ~l.6730) — do opisu FALI.
 - NIE ZMIERZONO: tryb ręczny live (testy *-live czerwone na obu drzewach), źródło zmiennej liczby asercji flee-move-half (76–79), skutek izolowany cavTrail, konnica po ciosie (msmCav=0) tylko diagnostyka.
 - Refs: INTEG967-r1-op efaa9bec4, -eval 452247f30, -cand f3239c6ea, -fc bd1d1d8fc, -code 16a640023. Deploy: NIE WYKONANO (czeka na jawną zgodę na FALĘ; Q70–Q72 zmienią battleScene.ts ponownie).
+
+- 2026-12-06 04:04 UTC — RIVMAX r1 START (Haiku, wf_818f6788-7be): zgłoszenie właściciela 2026-12-06 („jak najwięcej rzek dla poziomu, na każdym lądzie, niezależnie od wielkości; przeanalizuj reguły ponownie”). Temat analityczny, zero zmian kodu; baza 0d3b4cdf0; dispatch c1fc20e39. Wynik posłuży do pytania ABC (po turnieju C-018). Deploy: NIE WYKONANO.
