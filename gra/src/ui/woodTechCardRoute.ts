@@ -1,71 +1,73 @@
 import woodTechIllustration from '../assets/events/tech-woodworking.webp';
+import pismoIllustration from '../assets/events/tech-writing.webp';
 import { openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 
-const SOURCE_TECH_NAME = 'Obróbka drewna';
-const EXPECTED_TECH_ID = 'obrobka_drewna';
-const STYLE_ID = 'wood-tech-card-route-style';
+export type TechEventRoute = { dismiss(): void; entityCard: HTMLElement; backdrop: HTMLElement };
 
-type WoodTechRoute = { dismiss(): void; entityCard: HTMLElement; backdrop: HTMLElement };
-
+const STYLE_ID = 'tech-event-card-route-style';
 function ensureStyle(): void {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent = `
-.wood-tech-route-nav{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;
+.tech-event-route-nav{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;
   width:min(660px,calc(100vw - 32px));max-width:100%;box-sizing:border-box;padding:8px 10px;
   margin:0 auto -1px;background:#121820;border-bottom:1px solid rgba(232,216,138,.24);}
-.wood-tech-route-nav button{font:600 14px Georgia,'Times New Roman',serif;color:#e8d88a;
+.tech-event-route-nav button{font:600 14px Georgia,'Times New Roman',serif;color:#e8d88a;
   background:#19232d;border:1px solid rgba(232,216,138,.45);padding:8px 14px;border-radius:6px;cursor:pointer;}
-.wood-tech-route-nav button:hover{background:#202d39;border-color:#e8d88a;}
-.wood-tech-route-nav button:focus-visible{outline:2px solid #e8d88a;outline-offset:2px;}
-.wood-tech-route-art{width:min(660px,calc(100vw - 32px));max-width:100%;aspect-ratio:16/9;
+.tech-event-route-nav button:hover{background:#202d39;border-color:#e8d88a;}
+.tech-event-route-nav button:focus-visible{outline:2px solid #e8d88a;outline-offset:2px;}
+.tech-event-route-art{width:min(660px,calc(100vw - 32px));max-width:100%;aspect-ratio:16/9;
   box-sizing:border-box;overflow:hidden;margin:0 auto 10px;border:1px solid rgba(232,216,138,.45);
   border-radius:10px;background:#121820;}
-.wood-tech-route-art img{display:block;width:100%;height:100%;object-fit:contain;}
+.tech-event-route-art img{display:block;width:100%;height:100%;object-fit:contain;}
 @media(max-width:480px){
- .wood-tech-route-dialog .entity-card{max-width:100%;box-sizing:border-box;}
- .wood-tech-route-dialog .entity-card-body,.wood-tech-route-dialog .entity-card-section{min-width:0;max-width:100%;}
-}
-`;
+ .tech-event-route-dialog .entity-card{max-width:100%;box-sizing:border-box;}
+ .tech-event-route-dialog .entity-card-body,.tech-event-route-dialog .entity-card-section{min-width:0;max-width:100%;}
+}`;
   document.head.appendChild(style);
 }
 
-/** Open the real encyclopedia card for Woodworking through the production dialog API. */
-export function openWoodTechCard(onDismiss: () => void): WoodTechRoute {
-  const id = technologyIdFromName(SOURCE_TECH_NAME);
-  if (id !== EXPECTED_TECH_ID) throw new Error(`Unexpected Woodworking technology ID: ${id}`);
+/** Decorate the original production technology dialog, preserving its renderer and native actions. */
+export function openTechEventCard(args: {
+  techName: 'Obróbka drewna' | 'Pismo';
+  expectedId: 'obrobka_drewna' | 'pismo';
+  imageUrl: string;
+  imageAlt: string;
+  label: string;
+  onDismiss: () => void;
+}): TechEventRoute {
+  const id = technologyIdFromName(args.techName);
+  if (id !== args.expectedId) throw new Error(`Unexpected technology ID for ${args.techName}: ${id}`);
   ensureStyle();
-
   const dismissOriginal = openEntityCard('technology', id, { mode: 'dialog' });
   const entityCard = document.querySelector<HTMLElement>(
-    `.entity-card-backdrop .entity-card[data-entity-kind="technology"][data-entity-id="${EXPECTED_TECH_ID}"]`,
+    `.entity-card-backdrop .entity-card[data-entity-kind="technology"][data-entity-id="${args.expectedId}"]`,
   );
   const backdrop = entityCard?.closest<HTMLElement>('.entity-card-backdrop');
   const dialog = entityCard?.closest<HTMLElement>('.entity-card-dialog');
   if (!entityCard || !backdrop || !dialog) {
     dismissOriginal();
-    throw new Error('Original entity-card renderer did not return technology/obrobka_drewna');
+    throw new Error(`Original entity-card renderer did not return technology/${args.expectedId}`);
   }
-  dialog.classList.add('wood-tech-route-dialog');
-
-  // Guard idempotency if this route is requested while the same production dialog exists.
-  if (!dialog.querySelector('[data-wood-tech-route-art]')) {
+  dialog.classList.add('tech-event-route-dialog');
+  if (!dialog.querySelector('[data-tech-event-route-art]')) {
     const nav = document.createElement('nav');
-    nav.className = 'wood-tech-route-nav';
-    nav.setAttribute('aria-label', 'Powrót do komunikatu o Obróbce drewna');
+    nav.className = 'tech-event-route-nav';
+    nav.setAttribute('aria-label', `Powrót do komunikatu: ${args.label}`);
     const back = document.createElement('button');
     back.type = 'button';
-    back.dataset.woodTechReturn = 'true';
+    back.dataset.techEventReturn = args.expectedId;
     back.textContent = 'Wróć';
     const art = document.createElement('figure');
-    art.className = 'wood-tech-route-art';
-    art.dataset.woodTechRouteArt = 'true';
+    art.className = 'tech-event-route-art';
+    art.dataset.techEventRouteArt = '';
     const img = document.createElement('img');
-    img.src = woodTechIllustration;
-    img.alt = 'Cieśla ociosuje belkę przy skraju lasu.';
-    img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
+    img.src = args.imageUrl;
+    img.alt = args.imageAlt;
+    if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
+    else img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
     art.appendChild(img);
     nav.appendChild(back);
     dialog.insertBefore(nav, entityCard);
@@ -73,24 +75,32 @@ export function openWoodTechCard(onDismiss: () => void): WoodTechRoute {
     back.addEventListener('click', () => dismissOriginal());
     back.focus({ preventScroll: true });
   }
-
   let notified = false;
   const notifyDismiss = (): void => {
     if (notified) return;
     notified = true;
     observer.disconnect();
-    onDismiss();
+    args.onDismiss();
   };
-  const observer = new MutationObserver(() => {
-    if (!backdrop.isConnected) notifyDismiss();
-  });
+  const observer = new MutationObserver(() => { if (!backdrop.isConnected) notifyDismiss(); });
   observer.observe(document.body, { childList: true, subtree: true });
   return {
-    dismiss: () => {
-      dismissOriginal();
-      if (!backdrop.isConnected) notifyDismiss();
-    },
+    dismiss: () => { dismissOriginal(); if (!backdrop.isConnected) notifyDismiss(); },
     entityCard,
     backdrop,
   };
+}
+
+export function openWoodTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Obróbka drewna', expectedId: 'obrobka_drewna', imageUrl: woodTechIllustration,
+    imageAlt: 'Cieśla ociosuje belkę przy skraju lasu.', label: 'Obróbka drewna', onDismiss,
+  });
+}
+
+export function openPismoTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Pismo', expectedId: 'pismo', imageUrl: pismoIllustration,
+    imageAlt: 'Skryba odciska trzciną znaki w wilgotnej glinie', label: 'Pismo', onDismiss,
+  });
 }

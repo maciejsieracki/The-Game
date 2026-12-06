@@ -55,8 +55,9 @@ import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { openWoodTechCard } from './woodTechCardRoute';
+import { openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
+import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
 import { techCardContentOf, cmzSentence, isDeadTechCardBuilding } from './entityCards/technologyAdapter';
 import { hiddenTechEffectNames } from './entityCards/techDeadEffects';
@@ -540,17 +541,30 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
   // Private, single-technology pilot: keep the established research-completion
   // trigger, but route Woodworking through its isolated illustrated presentation.
   // Era notices and previews continue through the existing renderer unchanged.
-  if ((opts.kind ?? 'era') === 'completion' && opts.techName === 'Obróbka drewna') {
+  if ((opts.kind ?? 'era') === 'completion' && (opts.techName === 'Obróbka drewna' || opts.techName === 'Pismo')) {
     hideTechDiscoveryNotice();
     // The existing completion route normally installs the canonical entity-card
     // styles before rendering; this private event branch needs the same setup.
     ensureEntityCardOverrideStyles();
+    const isPismo = opts.techName === 'Pismo';
     let mounted: MountedWoodTechPilot;
     mounted = mountWoodTechPilot({
-      title: 'Twoja cywilizacja opanowuje obróbkę drewna',
-      historyText: 'W neolitycznej Europie budowniczowie wznosili studnie z dębowych belek, które ciosali kamiennymi toporami i łączyli precyzyjnymi zaciosami.',
-      summaryText: 'Twoja cywilizacja zyskuje aktywny dostęp do Drewna i może budować Tartaki. Drewno mogło już wcześniej trafiać do skarbca z pracowanych pól, a Wycinką możesz zdobyć jego zapas, usuwając Las. Możesz też wznieść Stolarnię, by zwiększyć Pracę w mieście, albo drewnianą palisadę dla lepszej obrony.',
-      fullImpact: [
+      eventId: isPismo ? '22' : '27',
+      title: isPismo ? 'Twoja cywilizacja poznaje pismo' : 'Twoja cywilizacja opanowuje obróbkę drewna',
+      historyText: isPismo
+        ? 'W dawnym Uruk skrybowie zapisywali na glinianych tabliczkach, ile zboża wydano z magazynów. Takie rachunki pomagały pamiętać o zapasach i transakcjach.'
+        : 'W neolitycznej Europie budowniczowie wznosili studnie z dębowych belek, które ciosali kamiennymi toporami i łączyli precyzyjnymi zaciosami.',
+      summaryText: isPismo
+        ? 'Pismo udostępnia Ci Bibliotekę. Możesz później ulepszyć istniejący Spichlerz I, jeśli spełnisz warunki.'
+        : 'Twoja cywilizacja zyskuje aktywny dostęp do Drewna i może budować Tartaki. Drewno mogło już wcześniej trafiać do skarbca z pracowanych pól, a Wycinką możesz zdobyć jego zapas, usuwając Las. Możesz też wznieść Stolarnię, by zwiększyć Pracę w mieście, albo drewnianą palisadę dla lepszej obrony.',
+      fullImpact: isPismo ? [
+        { heading: 'Biblioteka', paragraphs: ['Po ukończeniu Pisma możesz zbudować Bibliotekę, zgodnie z wymaganiami jej budowy. Po zbudowaniu zapewnia ona miastu 3 Nauki i 2 Kultury; wyższe poziomy zwiększają te przyrosty. Samo odkrycie Pisma nie buduje Biblioteki za Ciebie.'] },
+        { heading: 'Spichlerz Królewski', paragraphs: [
+          'To ulepszenie istniejącego Spichlerza I, a nie osobny budynek. Możesz je wykonać od epoki brązu, po ukończeniu Pisma i uzyskaniu dostępu do Ceramiki oraz Soli.',
+          'Spichlerz I zapewnia miastu bazowo 2 Żywności i 4 zadowolenia. Po ulepszeniu Spichlerz Królewski zapewnia bazowo 3 Żywności i nadal 4 zadowolenia, a także podnosi pułapy populacji i armii. Te skutki pojawiają się po ulepszeniu, nie w chwili odkrycia Pisma.',
+        ] },
+        { heading: 'Koszt i wybór', paragraphs: ['Podstawowy koszt badania Pisma wynosi 180 punktów nauki. Bibliotekę możesz zbudować po spełnieniu wymagań jej budowy; o tym, czy i kiedy ulepszyć istniejący Spichlerz I, decydujesz po spełnieniu warunków.'] },
+      ] : [
         {
           heading: 'Drewno i zabudowa',
           paragraphs: [
@@ -559,9 +573,10 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
           ],
         },
       ],
-      gameText: 'Badanie kosztuje 5 punktów nauki w szybkim tempie, 10 w standardowym albo 20 w długim. Tartak wytwarza Drewno, Stolarnia zwiększa Pracę miasta, a palisada wzmacnia jego obronę.',
-      imageUrl: woodTechPilotImageUrl,
-      onOpenTechnology: ({ onDismiss }) => { openWoodTechCard(onDismiss); },
+      gameText: isPismo ? '' : 'Badanie kosztuje 5 punktów nauki w szybkim tempie, 10 w standardowym albo 20 w długim. Tartak wytwarza Drewno, Stolarnia zwiększa Pracę miasta, a palisada wzmacnia jego obronę.',
+      imageUrl: isPismo ? pismoPilotImageUrl : woodTechPilotImageUrl,
+      imageAlt: isPismo ? 'Skryba odciska trzciną znaki w wilgotnej glinie' : 'Ilustracja Obróbki drewna',
+      onOpenTechnology: ({ onDismiss }) => { (isPismo ? openPismoTechCard : openWoodTechCard)(onDismiss); },
       onOpenTree: opts.onOpenTree,
       onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
     });
