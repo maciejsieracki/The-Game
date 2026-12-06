@@ -3218,8 +3218,15 @@ export function assignContinentIndices(
 }
 
 function parseHexKey(key: string): { q: number; r: number } {
-  const parts = key.split(',');
-  return { q: Number(parts[0]), r: Number(parts[1]) };
+  // Ta sama wartość co `key.split(',')` → Number(parts[0]), Number(parts[1]) (bez alokacji tablicy;
+  // gorąca ścieżka generatora rzek). parts[1] nieobecne → NaN jak dawniej (Number(undefined)).
+  const c1 = key.indexOf(',');
+  if (c1 < 0) return { q: Number(key), r: Number(undefined) };
+  const c2 = key.indexOf(',', c1 + 1);
+  return {
+    q: Number(key.slice(0, c1)),
+    r: Number(c2 < 0 ? key.slice(c1 + 1) : key.slice(c1 + 1, c2)),
+  };
 }
 
 function sortLandKeysForErosion(
@@ -4247,9 +4254,7 @@ export function oceanConnectedWaterKeys(
 
   while (queue.length > 0) {
     const key = queue.pop()!;
-    const parts = key.split(',');
-    const q = Number(parts[0]);
-    const r = Number(parts[1]);
+    const { q, r } = parseHexKey(key);
     for (const [dq, dr] of HEX_DIRECTIONS) {
       const nk = hexKey(q + dq, r + dr);
       const nh = hexes[nk];
@@ -6487,13 +6492,21 @@ function growRiverFromCoastInland(
   const centroid = landCentroid
     ?? landCenterSquare?.centroid
     ?? estimateLandCentroidFromMouth(hexes, mq, mr, allowReliefTraversal);
+  // Indeks przestrzenny sep dla pętli wzrostu (zbiór blockRiverKeys nie zmienia się w trakcie tego
+  // wywołania). Wywołania używają wyniku wyłącznie jako progu `>= minPathSep`; dla małego minPathSep
+  // indeks daje tę samą decyzję co liniowe skanowanie (dokładne minimum w 24 pierścieniach,
+  // w przeciwnym razie Infinity — a to i tak ≥ minPathSep).
+  const sepIdx = sepIndex
+    ?? (blockRiverKeys && blockRiverKeys.size > 0 && minPathSep > 0 && minPathSep <= 100
+      ? RiverHexSpatialIndex.fromKeys(blockRiverKeys)
+      : null);
 
   while (path.length < stepCap) {
     const cur = path[path.length - 1]!;
     const hardMeander = path.length < hardMeanderLen;
     const growBase: CoastInlandGrowOpts = {
       hexes, path, cur, mouthKey, seaDist, landCentroid: centroid, landCenterSquare, rand,
-      blockRiverKeys, sepIndex, minPathSep, allowReliefTraversal, hardMeander,
+      blockRiverKeys, sepIndex: sepIdx, minPathSep, allowReliefTraversal, hardMeander,
       relaxHardMeander: false, relaxSeaBuffer,
     };
 
@@ -8496,7 +8509,10 @@ export function clearOrphanGlinaDeposits(hexes: Record<string, Hex>): number {
 }
 
 export function clearRiverMarks(hexes: Record<string, Hex>): void {
-  for (const hex of Object.values(hexes)) {
+  // for…in zamiast Object.values: ta sama kolejność i zbiór kluczy własnych (zwykły obiekt heksów),
+  // bez alokacji tablicy 20k elementów przy każdym przebudowaniu sieci rzek.
+  for (const k in hexes) {
+    const hex = hexes[k]!;
     if (hex.rzeka?.obecna) hex.rzeka = { obecna: false, krawedzie: [] };
   }
 }
@@ -9757,6 +9773,10 @@ export function coveredCoastalKeysFromMainRivers(
   seaDist: Map<string, number>,
 ): Set<string> {
   const covered = new Set<string>();
+  // Współrzędne kluczy przybrzeżnych parsujemy raz (kolejność Set zachowana).
+  let coastalArr: string[] | null = null;
+  let coastalQ: number[] = [];
+  let coastalR: number[] = [];
   for (let i = 0; i < paths.length; i++) {
     const kind = kinds[i];
     // Q47=B: krótkie cieki do morza są liczone na lądach od 8 pól wzwyż (także 57+).
@@ -9772,9 +9792,18 @@ export function coveredCoastalKeysFromMainRivers(
       const pd = seaDist.get(pk) ?? 999;
       if (!massSet.has(pk) && pd > 2) continue;
       if (pd > 3) continue;
-      for (const ck of coastalKeys) {
-        const { q, r } = parseHexKey(ck);
-        if (hexDistanceAxial(p.q, p.r, q, r) <= 1) covered.add(ck);
+      if (coastalArr === null) {
+        coastalArr = [...coastalKeys];
+        coastalQ = new Array<number>(coastalArr.length);
+        coastalR = new Array<number>(coastalArr.length);
+        for (let ci = 0; ci < coastalArr.length; ci++) {
+          const parsed = parseHexKey(coastalArr[ci]!);
+          coastalQ[ci] = parsed.q;
+          coastalR[ci] = parsed.r;
+        }
+      }
+      for (let ci = 0; ci < coastalArr.length; ci++) {
+        if (hexDistanceAxial(p.q, p.r, coastalQ[ci]!, coastalR[ci]!) <= 1) covered.add(coastalArr[ci]!);
       }
     }
   }
@@ -13032,17 +13061,21 @@ function generateRiverTree(
       const coveredCoastal = coveredCoastalKeysFromMainRivers(coastal, st.paths, st.kinds, massSet, seaDist);
       const coastDist = coastalMouthDistances(coastal, coveredCoastal);
       // Wydajność: współrzędne obcych heksów parsujemy raz na iterację (nie raz na ujście).
-      const foreignXY: Array<[number, number]> = [];
+      // Płaskie tablice (ta sama kolejność iteracji co dawna lista par; break przy progu bez zmian).
+      const foreignQ: number[] = [];
+      const foreignR: number[] = [];
       for (const ok of st.foreign) {
         const o = parseHexKey(ok);
-        foreignXY.push([o.q, o.r]);
+        foreignQ.push(o.q);
+        foreignR.push(o.r);
       }
+      const nForeign = foreignQ.length;
       for (const m of mouths) {
         const mk = hexKey(m.q, m.r);
         if (failed.has(mk)) continue;
         let dmin = 40;
-        for (const [oq, or] of foreignXY) {
-          const d = hexAxialDistance(m.q, m.r, oq, or);
+        for (let fi = 0; fi < nForeign; fi++) {
+          const d = hexAxialDistance(m.q, m.r, foreignQ[fi]!, foreignR[fi]!);
           if (d < dmin) dmin = d;
           if (dmin < RIVER_TREE_MAIN_SEP) break;
         }
