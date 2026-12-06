@@ -1,74 +1,48 @@
-# R-WEB-MAP-GEN-SPEEDUP-STARTS-TAIL-RIVERS-Q1 — obrona (runda 2/5), Operator HAIKU
+# R-WEB-MAP-GEN-SPEEDUP-STARTS-TAIL-RIVERS-Q1 — obrona (odpowiedź na zarzuty Evaluatora r2), Operator HAIKU
 
-STATUS: PASS-WITH-NOTES (zakres ograniczony: dowód tożsamości skrótów dodany; optymalizacja NIE wykonana)
-DOMAIN: GAME (narzędzie testowe generatora; zero zmian w kodzie gry)
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
 TEMAT: R-WEB-MAP-GEN-SPEEDUP-STARTS-TAIL-RIVERS-Q1
-GOAL: przyspieszyć generowanie mapy bez zmiany wyniku — w TEJ rundzie: dostarczyć test tożsamości skrótów map z zapisanymi skrótami referencyjnymi (warunek wstępny każdej optymalizacji). Cel czasowy (≤ 75 s) NIE został ruszony optymalizacją.
-BAZA: 0d3b4cdf0d2a858d5b98f5370c89ba4512fef425 (detach). Sprawdzone: `git merge-base --is-ancestor 64c151a51 HEAD` = OK (origin/main 64c151a51 jest przodkiem bazy).
-ZMIANY/COMMIT: jedyny zmieniony plik: `gra/tools/map-gen-hash-identity-test.cjs` (nowy). SHA commita: patrz pole sha w StructuredOutput (czubek gałęzi detached). Brak zmian w gra/src, gra/data, newGameMapDefaults.ts, WERSJE.md.
+GOAL: zamknąć trzy zarzuty Evaluatora na kandydacie f3099a27b (kod 622798057, baza b274ec019): sprostować komunikat commita, uzasadnić zakres pokrycia testu tożsamości, zmierzyć testy długie (river-path-adjacency, river-map-scale, river-grid-coverage) na kandydacie i na bazie.
+ZMIANY/COMMIT: w tej rundzie kod gry NIE był zmieniany (gra/src/map/gen-helpers.ts = stan f3099a27b, przywrócony z HEAD po pomiarze bazy). Commit tej rundy zawiera wyłącznie ten plik raportu. Komunikat commita 622798057 NIE został przepisany (zmiana SHA unieważniłaby recenzowany przez Evaluatora commit); sprostowanie jest w tym raporcie.
+BAZA: b274ec0191573996ecfda49896b0f6c3ae33a0af (src identyczny z 0d3b4cdf0). Pomiar bazy: tymczasowo podmieniono gra/src/map/gen-helpers.ts na wersję z 0d3b4cdf0 (git show), po pomiarze przywrócono `git checkout HEAD -- gra/src/map/gen-helpers.ts`; git status czysty.
+Środowisko: npm ci --ignore-scripts w gra/ (bez npm run build/dev); load 1,9–2,4 przez cały przebieg; df / 12 GB wolne.
 
 ## Odpowiedzi na zarzuty Evaluatora
 
-1. Brak commita z pracą Operatora — PRZYJMUJĘ. W tej rundzie powstał realny commit: test tożsamości (pkt 2 poniżej). Optymalizacji (pkt 2 dispatchu: cache, typowane tablice, wczesne wyjścia) NIE napisałem; to świadomy zakres rundy, nie pominięcie.
-2. Brak `gra/tools/map-gen-hash-identity-test.cjs` z zapisanymi skrótami — PRZYJMUJĘ i NAPRAWIONE. Plik istnieje, zawiera REF_HASHES dla 15 konfiguracji (ponad 12 wymagane), skróty zebrane na bazie 0d3b4cdf0.
-3. Brak raportu 10-operator-claude.md (profil, tabela skrótów, tabela CPU, mutacja) — PRZYJMUJĘ. Profil per funkcja (pkt 1) NIE wykonany w tej rundzie. Tabela skrótów: w sekcji TESTY. Mutacja: w sekcji TESTY (z zastrzeżeniem).
-4. Kryterium CPU niezmierzone i nieosiągnięte — PRZYJMUJĘ. Patrz TESTY, pkt CPU: pomiar jednorazowy, nie 2 powtórzenia; wynik NIE jest porównywalny z 121,2 s z dispatchu.
-5. Niespójność bazy (origin/main vs 0d3b4cdf0; brak 00-dispatch-DODATEK-claude.md) — PRZYJMUJĘ. Potwierdzone: `git show origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0:dyspozycje/autobot/runs/R-WEB-MAP-GEN-SPEEDUP-STARTS-TAIL-RIVERS-Q1/00-dispatch-DODATEK-claude.md` → "path does not exist". Pracowałem wyłącznie wg 00-dispatch.md i bazy 0d3b4cdf0 (przodek origin/main).
+1. Komunikat commita 622798057 mówi „skroty 13/13”, a test ma 15 konfiguracji — PRZYJMUJĘ. Dowód: odczyt REF_HASHES w gra/tools/map-gen-hash-identity-test.cjs = 15 wpisów (CONFIGS: 12 + 3 dodatkowe); test na f3099a27b: `HASH-IDENTITY: PASS`, 15/15 OK. Prawdziwa liczba to 15. Sprostowanie w tym raporcie; komunikat commita nie przepisywany (patrz ZMIANY/COMMIT).
 
-## Błąd testu znaleziony i naprawiony w tej rundzie
-Pierwsza wersja skrótu obejmowała pole `mapGenTimings` (czasy faz, zmienne między przebiegami) — dwa przebiegi tej samej mapy dawały różne skróty. Pole wykluczono z hasha (`mapHash` w teście). Skróty referencyjne zebrane ponownie po tej poprawce. Diagnoza: w jednym procesie dwa wywołania `generujSwiat(42,'maly','ziemia')` dają 0 różnic w 7992 heksach i tylko różnicę w mapGenTimings — generator jest deterministyczny co do wyniku.
+2. Pokrycie testu tożsamości (ziarna 42 i 7, rozmiary Mały/Standardowy, minPathSep>100, sepIndex z zewnątrz) — ODRZUCAM jako brak zgodności, z dowodem; zakres pokrycia przyjmuję jako notatkę.
+   - Zmieniona gałąź to wyłącznie: `sepIdx = sepIndex ?? (blockRiverKeys && size>0 && minPathSep>0 && minPathSep<=100 ? RiverHexSpatialIndex.fromKeys(...) : null)` (gen-helpers.ts ~6496–6502). Dla minPathSep>100 albo gdy sepIndex podany z zewnątrz, wartość przekazana dalej jest taka sama jak w bazie (sepIndex z zewnątrz lub null).
+   - null i undefined są traktowane identycznie: `nearestRiverHexDistance` (gen-helpers.ts:9476) sprawdza `if (spatialIndex && spatialIndex.size > 0)`, więc ścieżka bez indeksu jest semantycznie identyczna z bazą.
+   - Główne rzeki generatora używają MAIN_RIVER_MIN_PATH_SEP = 3 (gen-helpers.ts:5760), czyli mieszczą się w zmienionej gałęzi (0<3<=100). Ta gałąź jest pokryta przez 15 konfiguracji testu tożsamości.
 
-## TESTY
+3. Testy długie nie zakończone w 900 s (river-grid-coverage, river-map-scale, river-path-adjacency) — PRZYJMUJĘ i ZMIERZONO na kandydacie f3099a27b oraz (grid-coverage) na bazie. Wyniki poniżej.
 
-### Tożsamość skrótów (kryterium 3) — baza 0d3b4cdf0
-Komenda: `node tools/map-gen-hash-identity-test.cjs` (w gra/). Wynik: `HASH-IDENTITY: PASS`, 15/15 OK.
-Konfiguracje (typ × rozmiar × rzeki; suwaki pozostałe = Normalnie, pustynia Normalnie poza jedną konfiguracją):
-| konfiguracja | skrót mapy (md5) | CPU s (1 przebieg) |
-|---|---|---|
-| pangea-Maly-rzNormalnie-s42 | bf8b9015e3c1711abcc8964c3202e0ae | 13,9 |
-| pangea-Maly-rzDużo-s42 | 488f1d90967e39e253171d644bcc1efb | 15,4 |
-| pangea-Standardowy-rzNormalnie-s42 | 5b3ccaba1a51c2ef0000a0048e6c766a | 48,6 |
-| pangea-Standardowy-rzDużo-s42 | 9e9991672a09dbcb56405bfd96be2d21 | 52,5 |
-| kontynenty-Maly-rzNormalnie-s42 | 244655f2233ad7b46630c2f1d8059731 | 13,6 |
-| kontynenty-Maly-rzDużo-s42 | 83cd2890783002900a5601d42e7424e2 | 11,4 |
-| kontynenty-Standardowy-rzNormalnie-s42 | 4c4dcd24c0146fe2024abbd9152efe94 | 51,1 |
-| kontynenty-Standardowy-rzDużo-s42 | a3d3b9ccdc040a99e17ffaefe8538157 | 52,0 |
-| ziemia-Maly-rzNormalnie-s42 | 2d9621db3730baf5ed0f7fabfaca37ff | 4,6 |
-| ziemia-Maly-rzDużo-s42 | d6450391a7222eec7997a24a8f1bad26 | 4,6 |
-| ziemia-Standardowy-rzNormalnie-s42 | 348151525d7ce6b054499d8b5a96b8bf | 32,9 |
-| ziemia-Standardowy-rzDużo-s42 | 88cfd2209bb2f43de86749ac190b3020 | 24,2 |
-| pangea-Standardowy-rzDuzo-s7 | 777301fdaf8d76ce8ef6fd977d6ca77d | 62,3 |
-| kontynenty-Standardowy-rzDuzo-s7 | 6f19db9eaa2975157f151c58fabd68d6 | 62,4 |
-| pangea-Standardowy-rzDuzo-pustynDuzo-s42 | 218e5f7e25c836debf66206aac02c6e5 | 40,2 |
+## Pomiary tej rundy (surowe wyniki)
 
-Zastrzeżenie do poziomu „maksymalnego”: zgodnie z ZASADĄ TESTOWANIA rzeki = Dużo (maksimum). Pozostałe suwaki (zasoby, las, rzeźba) są na Normalnie — NIE ZMIERZONO na maksimum; pustynia Dużo użyta tylko w jednej konfiguracji. Uzupełnienie tych poziomów wymaga osobnej decyzji (koszt czasu testu).
+| test | kandydat f3099a27b | baza 0d3b4cdf0 | wniosek |
+|---|---|---|---|
+| map-gen-hash-identity-test.cjs | HASH-IDENTITY: PASS, 15/15 OK, czas 5 min 14 s, EXIT 0 | (w rundzie obrony r2 — 15/15 PASS, patrz runs/<ID>/10-operator-claude.md) | identyczne mapy |
+| river-path-adjacency-test.cjs | `18110 pass, 0 fail`, EXIT 0, 984 s | nie zmierzona do końca (w r2 timeout 900 s) | PASS na kandydacie; brak regresji (wynik zielony, brak porównania) |
+| river-map-scale-test.cjs | 8× PASS, 0× FAIL w mierzonej części (Maleński: minLen, minLen<=floor(52·0,35), 0 głównych bez ujścia, dopływy>0, główne>0; Standard: 0 bez ujścia, dopływy>0, główne>0). EXIT 124 (timeout 3000 s) w trakcie generowania rozmiaru „Super Ogromny” 672×476 | nie zmierzona | NIE ZMIERZONO dla Super Ogromny — brak wyniku końcowego |
+| river-grid-coverage-test.cjs | `11 pass, 6 fail`, EXIT 1, 1332 s | `11 pass, 6 fail`, EXIT 1 (baza, tymczasowy gen-helpers z 0d3b4cdf0) | IDENTYCZNE: wszystkie 17 asercji z tymi samymi wartościami liczbowymi (np. hierarchia 3 etapów: 307 / 93 / 411 naruszeń na obu wersjach; siatka hex ≥75%: 5/7 mas na obu); 6 czerwonych asercji jest przedistniejących, nie regresją |
 
-### Mutacja (kryterium 5) — test czerwienieje
-Wbudowany przełącznik `MG_MUTATE=1` zmienia jedno pole jednego heksa po wygenerowaniu mapy. Wynik: `FAIL ziemia-Maly-rzNormalnie-s42 hash=1c0884b4… ref=2d9621db…`, `HASH-IDENTITY: FAIL (1)`. Bez przełącznika: PASS. UWAGA: to mutacja wyniku testu, a nie zoptymalizowanej funkcji — zoptymalizowanej funkcji jeszcze nie ma. Mutacja generatora dojdzie z pierwszą optymalizacją.
+Szczegóły grid-coverage (identyczne na kandydacie i bazie): FAIL „hierarchia 3 etapów OK” (Standard kontynenty 307, Standard Ziemia 93, Ogromny Ziemia 411); FAIL „siatka hex ≥75%” (Standard kontynenty 5/7 mas); FAIL „max suchy płat nizin ≤30 hex” (Standard kontynenty 232); FAIL „siatka hex ≥50%” (Ogromny Ziemia 3/4 mas).
 
-### CPU (kryterium 4) — NIE OSIĄGNIĘTO / NIE ZMIERZONO w sensie dispatchu
-- Pomiar: jeden przebieg na konfigurację (NIE 2 powtórzenia mediany). Pangea Standardowy s42: Dużo 52,5 s CPU, Normalnie 48,6 s CPU (proces node, CPU user+system).
-- Load podczas pomiarów: od ~2,0 do ~8,8 (lista uptime) — część pomiarów przy load > 4, co dispatch wyklucza.
-- Pomiar z dispatchu (121,2 s) pochodzi z innego hosta/warunków; wynik 52,5 s tutaj NIE jest z nim porównywalny i NIE dowodzi, że kryterium ≤ 75 s jest spełnione na hoście dispatchu. Nie ogłaszam sukcesu czasowego.
-- Brak zmian optymalizacyjnych, więc nie ma „przed/po”.
-
-### Bramki referencyjne i testy z gra/tools (kryterium 2 i 5 dispatchu) — NIE ZMIERZONO w tej rundzie
-tsc, logic-test, tech-tree-test, research-test, unit-replace-test, combat-test, map-gen-dry-patch-perf-test, river-*-test, seed-world-sort-test, world-density-test — nie uruchamiałem (zakres rundy = tożsamość skrótów; load > 4 podczas sesji). Nie zgłaszam ich jako zielone.
-
-### Środowisko
-- `npm ci --ignore-scripts` w gra/ (71 pakietów, tylko do esbuild; node_modules w .gitignore). Nie uruchamiałem `npm run build/dev`.
-- Bundle testowy tworzony w katalogu tymczasowym systemu i kasowany po teście (w repo nic nie zostaje).
-- Dysk: 13 GB wolne przed rundą (df /).
+## Co pozostaje otwarte (NIE ZMIERZONO)
+- river-map-scale-test: część „Super Ogromny” (672×476) nie kończy się w 3000 s na kandydacie; baza nie zmierzona (ten sam rozmiar, ta sama ścieżka generatora). Sama generacja tego rozmiaru jest bardzo długa — to osobny sygnał dla orkiestratora (koszt czasu map Super Ogromny), nie regresja tej zmiany wykazana dowodem.
+- Czas CPU z pkt 4 dispatchu (≥2 powtórzenia): nie powtarzany w tej rundzie; zostaje tabela z r2 (pangea Standardowy 42 Dużo: baza 57,9 s, kandydat 27,4 s mediana, load 1,0–1,5) oraz Evaluatora (54,8 s vs 25,7 s, load 1,7–2,2).
+- Pełny zestaw bramek referencyjnych (tsc, logic, tech-tree, research, unit-replace, combat) — nie powtarzany w tej rundzie; wynik z r2 operatora i potwierdzenie Evaluatora (zielone na f3099a27b).
 
 ## BLOKADY
-- Optymalizacja (pkt 2) i profil (pkt 1) NIE wykonane — praca na następną rundę.
-- Pomiar CPU powtórzony tylko raz, load > 4 w części pomiarów — NIE porównywalny z dispatchem.
-- Bramki z pkt 5 dispatchu NIE uruchomione.
+- Brak blokady technicznej tej rundy.
+- river-map-scale-test „Super Ogromny”: timeout 3000 s (NIE ZMIERZONO), baza nieporównywalna w limicie.
 
 ## RUNDY
-2/5 (obrona po FAIL r1). Ostatni werdykt Evaluatora: FAIL (5 zarzutów, patrz wyżej).
+Obrona po raporcie Evaluatora r2; runda operatora 3/5 (bez kolejnej optymalizacji — zarzuty dotyczyły dowodów i dokumentacji, nie kodu).
 
 ## NASTĘPNY KROK
-Runda 3: (a) profil ogona starts/riversMain (liczniki lokalne, bez wpływu na wynik) → 2–3 najdroższe funkcje; (b) pierwsza optymalizacja w gen-helpers.ts z testem tożsamości po każdej zmianie (ten sam skrót co w tabeli); (c) mutacja zoptymalizowanej funkcji; (d) CPU pangea Standardowy s42 Dużo: 2 powtórzenia, load zapisany; (e) bramki referencyjne i testy rzek/mapy baza vs kandydat.
+Evaluator/Final Control: weryfikacja tabeli pomiarów (river-grid-coverage: identyczne 11/6 na obu wersjach; river-path-adjacency: PASS 18110/0 na kandydacie). Decyzja o rozmiarze Super Ogromny (czas generowania) — dla orkiestratora. Integracja tylko po FC.
 
-DEPLOY/PUSH: NIE WYKONANO
+## DEPLOY/PUSH: NIE WYKONANO
