@@ -9,6 +9,7 @@
  * Esc i klik w tło = Zamknij (stos Esc: escapeOverlayStack).
  */
 
+import egyptBronzeEmbassy from '../assets/events/first-contact-egypt-bronze.webp';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { ensureBrandRootTokens } from './brandTokenVars';
 import { civIconSvg } from './icons/brandAssets';
@@ -39,8 +40,12 @@ export interface CivWelcomeOpts {
   leaderName: string | null;
   /** Czy grać przywitanie cywilizacji (tylko pierwszy kontakt; przy „O cywilizacji” bez muzyki). */
   playMusic: boolean;
+  /** Only the one-time discovery path supplies this; audience can reopen the same screen. */
+  firstContact?: boolean;
+  /** Existing contact target type; event artwork/copy is only for a full civilization. */
+  isCityState?: boolean;
   /** „Audiencja”: ekran zamknięty przed wywołaniem. */
-  onAudience: () => void;
+  onAudience: (restoreWelcome?: () => void) => void;
   /** „Zamknij” / Esc / tło: ekran zamknięty przed wywołaniem. */
   onClose: () => void;
 }
@@ -79,6 +84,9 @@ function ensureStyles(): void {
   line-height:1.2;color:var(--civ-gold-primary,#e8d88a);}
 #${ROOT_ID} .cww-sub{font-size:13px;color:var(--civ-text-muted,#8a8070);margin-top:2px;}
 #${ROOT_ID} .cww-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 18px 8px;font-size:14px;line-height:1.5;}
+#${ROOT_ID} .cww-scene{display:block;width:100%;height:auto;border-radius:var(--civ-radius-btn,6px);}
+#${ROOT_ID} .cww-contact p{margin:8px 0;}
+#${ROOT_ID} .cww-body:focus-visible{outline:2px solid var(--tg-focus-ring,#e8d88a);outline-offset:-2px;}
 #${ROOT_ID} .cww-sec{margin-top:12px;}
 #${ROOT_ID} .cww-sec h3{margin:0 0 4px;font-family:var(--civ-font-title,Georgia,'Times New Roman',serif);font-weight:400;
   font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--civ-gold-primary,#e8d88a);}
@@ -128,12 +136,25 @@ function close(kind: 'close' | 'audience'): void {
   if (!cur) return;
   open = null;
   popOverlay(OVERLAY_ID);
-  document.getElementById(ROOT_ID)?.remove();
+  const root = document.getElementById(ROOT_ID);
+  const description = root?.querySelector<HTMLElement>('.cww-body');
+  const scrollTop = description?.scrollTop ?? 0;
+  const canReturn = kind === 'audience' && root?.querySelector('[data-event-id="08"]');
+  root?.remove();
   // Audiencja przejmuje muzykę w startDiplomacyMusic: przywitanie cichnie (fade-out),
   // a po nim startują negocjacje tej cywilizacji. Zatrzymanie tutaj wznowiłoby muzykę
   // gry na ułamek sekundy obok przywitania.
   if (cur.musicStarted && kind !== 'audience') stopDiplomacyMusic();
-  if (kind === 'audience') cur.opts.onAudience();
+  if (kind === 'audience' && canReturn && root && description) {
+    cur.opts.onAudience(() => {
+      if (open) return;
+      document.body.appendChild(root);
+      open = { opts: cur.opts, musicStarted: false };
+      pushOverlay(OVERLAY_ID, () => close('close'));
+      description.scrollTop = scrollTop;
+      root.querySelector<HTMLElement>('[data-cww="audience"]')?.focus({ preventScroll: true });
+    });
+  } else if (kind === 'audience') cur.opts.onAudience();
   else cur.opts.onClose();
 }
 
@@ -146,6 +167,17 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
   ensureStyles();
   const greeting = pickWelcomeGreeting(opts.civKey, opts.friendly, opts.seed);
   const portrait = leaderPortraitUrl(info.ikonaId, opts.era);
+  const egyptBronzeContact = opts.firstContact === true && opts.isCityState === false
+    && info.ikonaId === 'egipt' && opts.era === 2;
+  const contactIntro = egyptBronzeContact ? `
+    <section class="cww-contact" data-event-id="08">
+      <img class="cww-scene" src="${esc(egyptBronzeEmbassy)}" alt="Poselstwo z darami na egipskim dworze." width="1440" height="810">
+      <p>W epoce brązu posłowie przynosili na egipski dwór listy i dary od odległych władców.</p>
+      <p>Odkryłeś Egipt i nawiązałeś pierwszy kontakt z tą cywilizacją. Możesz przejść do audiencji z przedstawicielem Egiptu.</p>
+      <div class="cww-sec"><h3>W grze</h3>
+        <p>Gdy na mapie po raz pierwszy dostrzeżesz miasto lub zwykłą jednostkę Egiptu, pojawi się ekran powitania. Z przycisku możesz przejść do audiencji.</p>
+      </div>
+    </section>` : '';
   const medal = portrait
     ? `<img alt="" src="${esc(portrait)}">`
     : civIconSvg(info.ikonaId, 48);
@@ -161,11 +193,11 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
         <div class="cww-medal">${medal}</div>
         <div>
           <div class="cww-kicker">Odkryłeś nową cywilizację</div>
-          <div class="cww-name">${esc(info.name)}</div>
+          <div class="cww-name">${egyptBronzeContact ? 'Pierwszy kontakt z Egiptem' : esc(info.name)}</div>
           <div class="cww-sub">${esc([info.styl, info.jednostka].filter(s => s && s !== '—').join(' · '))}</div>
         </div>
       </div>
-      <div class="cww-body">${bodyHtml(info, greeting, opts.leaderName)}</div>
+      <div class="cww-body"${egyptBronzeContact ? ' tabindex="0" role="region" aria-label="Opis pierwszego kontaktu"' : ''}>${contactIntro}${bodyHtml(info, greeting, opts.leaderName)}</div>
       <div class="cww-foot">
         <button type="button" class="cww-btn primary" data-cww="audience">Audiencja</button>
         <button type="button" class="cww-btn" data-cww="close">Zamknij</button>
@@ -184,6 +216,7 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
     if (ev.target === root) close('close');
   });
   pushOverlay(OVERLAY_ID, () => close('close'));
+  if (egyptBronzeContact) root.querySelector<HTMLElement>('.cww-body')?.focus({ preventScroll: true });
   return true;
 }
 
