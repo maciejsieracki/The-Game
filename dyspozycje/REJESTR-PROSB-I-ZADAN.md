@@ -12465,3 +12465,7 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 
 ## 2026-12-06 00:41 UTC — Start SPEEDUP (R-WEB-MAP-GEN-SPEEDUP-STARTS-TAIL-RIVERS-Q1, wf_820267d1-5d8, Haiku r1/5)
 - Powód: TIMEATTR wykazał ×4,3 czasu generowania (ogon startów +47 s, rzeki główne +42 s). Temat naprawczy bez zmiany mapy (skróty identyczne w ≥12 konfiguracjach), baza refs/keep/INTEG966-r1-cand 0d3b4cdf0; cel ≤75 s CPU na pangea Standardowy 42 Dużo. Bez decyzji gameplay → bez pytania do właściciela. Deploy NIE.
+
+## 2026-12-06 01:43 UTC — SPEEDUP r1 FC FAIL → r2 start (wf_faf1e6ea-da8, Haiku, baza b274ec019)
+- r1: Operator zakończył BLOCK z pracą NIEZACOMMITOWANĄ (zmiany gen-helpers.ts + test tożsamości 26 konfiguracji); obrona dostarczyła tylko test tożsamości 15/15 (b274ec019), FC FAIL: brak optymalizacji w commicie, cel ≤75 s niezmierzony. Operator raportował kandydat 42→23 s CPU (1 przebieg, load 5–6, NIEPOTWIERDZONE ≥2 powtórzeniami).
+- Praca Operatora ZACHOWANA: refs/keep/SPEEDUP-r1-opwip-tracked = cb7b5c673cf9, patch i test w runs/…/zapas-operatora-r1/. Refs: SPEEDUP-r1-cand b274ec019, -eval 0d4778287, -fc 3ec61f6de. Rundy 2/5, dopisek w 00-dispatch.md (zastosuj patch, commituj od razu). Deploy: NIE.
