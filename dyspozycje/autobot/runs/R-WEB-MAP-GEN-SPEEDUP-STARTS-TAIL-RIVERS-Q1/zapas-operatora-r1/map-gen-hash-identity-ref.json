@@ -1,0 +1,31 @@
+{
+  "note": "skroty referencyjne map-gen (baza 0d3b4cdf0)",
+  "hashes": {
+    "pangea/Mały/rzeki=Normalnie/pustynia=Normalnie/seed=42": "244ac39f3f39326f5450e6487a8b9210",
+    "pangea/Mały/rzeki=Dużo/pustynia=Normalnie/seed=42": "074c45508df3538e29cc6815fb69bede",
+    "pangea/Standardowy/rzeki=Normalnie/pustynia=Normalnie/seed=42": "46c7c3f492edbfc57833d891c9434ec5",
+    "pangea/Standardowy/rzeki=Dużo/pustynia=Normalnie/seed=42": "64d0efad39b3b41f4b79b4d1c499f1c6",
+    "kontynenty/Mały/rzeki=Normalnie/pustynia=Normalnie/seed=42": "a4b84b89b20324526d6f864853622c41",
+    "kontynenty/Mały/rzeki=Dużo/pustynia=Normalnie/seed=42": "9c9a4753697d5cb6d603492bedf5411d",
+    "kontynenty/Standardowy/rzeki=Normalnie/pustynia=Normalnie/seed=42": "ad51d3f7aec5b197b72f2a4edc4bab2e",
+    "kontynenty/Standardowy/rzeki=Dużo/pustynia=Normalnie/seed=42": "526d4ffb6b80ff6632c98f4d45138dec",
+    "ziemia/Mały/rzeki=Normalnie/pustynia=Normalnie/seed=42": "80f43f4975a0e22505a1522764da3316",
+    "ziemia/Mały/rzeki=Dużo/pustynia=Normalnie/seed=42": "bcf1656a9eb18f0720cbcce60171fe59",
+    "ziemia/Standardowy/rzeki=Normalnie/pustynia=Normalnie/seed=42": "93f571b3b3fad57242d7cfaec9e024df",
+    "ziemia/Standardowy/rzeki=Dużo/pustynia=Normalnie/seed=42": "35b42c1070d5c27bc73aa388341ed6c8",
+    "pangea/Standardowy/rzeki=Dużo/pustynia=Dużo/seed=42": "8aa76b2864d766d9c9be4ee04eee17c0",
+    "pangea/Mały/rzeki=Normalnie/pustynia=Normalnie/seed=7": "fc2e756262d2b97369399ed895dd9367",
+    "pangea/Mały/rzeki=Dużo/pustynia=Normalnie/seed=7": "d6ce844104df74b1d65b4efbf1cf6740",
+    "pangea/Standardowy/rzeki=Normalnie/pustynia=Normalnie/seed=7": "0261f0e06c0187e6a3b23f6017e674b3",
+    "pangea/Standardowy/rzeki=Dużo/pustynia=Normalnie/seed=7": "77bc1af315ee5851ae43b7b152ae6e80",
+    "kontynenty/Mały/rzeki=Normalnie/pustynia=Normalnie/seed=7": "0c067319e2d36ec6a22b1ad6068dc741",
+    "kontynenty/Mały/rzeki=Dużo/pustynia=Normalnie/seed=7": "4b5245c7fea3109765bd9ca69ae99a46",
+    "kontynenty/Standardowy/rzeki=Normalnie/pustynia=Normalnie/seed=7": "bbde692a2625ffb3d2a793539404682b",
+    "kontynenty/Standardowy/rzeki=Dużo/pustynia=Normalnie/seed=7": "af1089f8edee2739527d78e8ee2f47ea",
+    "ziemia/Mały/rzeki=Normalnie/pustynia=Normalnie/seed=7": "996b6186e87aa2406b5a330f01bc7473",
+    "ziemia/Mały/rzeki=Dużo/pustynia=Normalnie/seed=7": "adc0187e5d3534b2213362c6bbddfed4",
+    "ziemia/Standardowy/rzeki=Normalnie/pustynia=Normalnie/seed=7": "2341d9800f39650282bc977cf19596f0",
+    "ziemia/Standardowy/rzeki=Dużo/pustynia=Normalnie/seed=7": "84845aacd23e54f7876fc475372ef8ff",
+    "pangea/Standardowy/rzeki=Dużo/pustynia=Dużo/seed=7": "872efe1eaf04c031d1f9c08e97cdb5c3"
+  }
+}
