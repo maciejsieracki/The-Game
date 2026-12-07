@@ -1,72 +1,73 @@
-# Obrona Operatora r1 — R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
+# Obrona Operatora (runda po FC e5b756d7) — R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
-GOAL: osobne ustawienie „Szczegółowość świata” (niska / średnia / wysoka) w kreatorze; steruje szerokością płytkiej wody przy brzegach (1 / 2 / 3 pasy); średnia = świat jak dotąd.
-BAZA: 2251fb0074a1e47a83bb5920f2895b963d20e397 (origin/main, refs/keep/SPEEDUP2-r1-cand)
+GOAL: ustawienie „Szczegółowość świata” (niska / średnia / wysoka) steruje szerokością płytkiej wody przy lądzie; średnia = świat jak dotąd (bit-w-bit).
+KANDYDAT (wejście obrony): 275d1f4d2539124ac0bf0cbed18f22a67ce4aae3; raport Evaluatora e5b756d7255d49f780a966d5bc9bc33c9922a5a7.
 
-## Odpowiedź na zarzuty Evaluatora
+## Odpowiedź na zarzuty
 
-1. ZARZUT „brak implementacji” — PRZYJĘTE i naprawione w tej rundzie. Zaimplementowano:
-   - `gra/src/map/newGameMapDefaults.ts`: typ `WorldDetailTier`, funkcja `coastWidthFromWorldDetail` (low→1, medium/brak→2, high→3), pole `worldDetail?` w `WorldGenOptions`.
-   - `gra/src/map/generator.ts`: `thickenCoastAndSmoothInlets(..., coastWidthFromWorldDetail(genOpts?.worldDetail))` zamiast stałego `2`. Jedyne miejsce w `src/` z wywołaniem tej funkcji.
-   - `gra/data/ui-params.json`: nowa pozycja `world_detail` („Szczegółowość świata”, opcje Niska/Średnia/Wysoka, domyślnie Średnia), opis po polsku bez wzmianki o jeziorach.
-   - `gra/src/ui/newGameFlow.ts`: glif, wiersz w oknie Zaawansowane (obok Jakości grafiki), `buildParams` ustawia `worldDetail` z wartości ustawienia.
-   - `gra/src/main.ts`: stan `_menuWorldDetail`, przekazanie `worldDetail` do `genOpts` w ścieżce nowej gry i wczytania (ta sama opcja trafia do Workera, bo `genWorker.ts` przekazuje cały `genOpts`), zapis do sejwu. Przy wczytaniu brak pola → `medium`.
-   - `gra/src/game/save.ts`: pole `worldDetail?` w `SaveGame`, odczyt z normalizacją (brak / nieznana wartość → `medium`). Wersja zapisu bez zmian.
-   - Render dalej czyta `mapQuality` (nie zmieniany).
-2. ZARZUT „brak raportu operatora i dowodów” — PRZYJĘTE; ten raport jest dowodem. Brak zrzutu ekranu kreatora w przeglądarce (NIE ZMIERZONO).
-3. ZARZUT „brak nowych testów” — PRZYJĘTE częściowo: dodany `gra/tools/world-detail-test.cjs` (4 grupy asercji, PASS). Brak testu zapisu/wczytania sejwu i brak testu kreatora typu „ustawienie trafia do genOpts” (NIE ZMIERZONO).
+1. ZARZUT: szerokość pasa nie wynika z ustawienia (applyDoubleCoastRing po thicken) — PRZYJĘTE, naprawione.
+   - Przyczyna: `applyDoubleCoastRing` (wołany w `finalizeCoastAndInlandWater`) dokładał pierścień po każdym `thickenCoastAndSmoothInlets`, więc pas był sumą pierścieni, a nie funkcją ustawienia.
+   - Zmiana: `thickenCoastAndSmoothInlets` wołany z domyślnym `coastWidth = 2` (identycznie jak świat dotąd, także dla średniej i dla braku pola). Szerokość działa przez NOWĄ funkcję `shiftCoastBandRings(hexes, w − 2)` (gra/src/map/gen-helpers.ts) wołaną RAZ na końcu kształtowania wybrzeża, przed „Przebiegiem 4-fairplay-final” (gra/src/map/generator.ts). Niska: erozja warstwy zewnętrznej (Płytkie Morze stykające się z Morzem, nie z lądem, bez rzeki → Morze). Wysoka: jeden pierścień Morza przy Płytkim Morzu → Płytkie Morze. Średnia: brak zmian (delta 0).
+   - Pomiar (Mały kontynenty s42, suwaki Normalnie, liczba heksów Płytkiego Morza wg odległości od lądu 1/2/3/4/5, dla wszystkich poziomów z tym samym ziarnem):
+     - kandydat 275d1f4 (przed): low 682/649/502/106/85 · medium 682/649/502/422/108 · high 682/649/502/422/371
+     - ta runda (po): low 682/649/440/128/81 · medium 682/649/502/422/108 · high 682/649/502/487/408
+   - Wniosek (uczciwie): niska nie ma już pełnych pierścieni 1–3 jako stałych (pierścień 3 zjedzony częściowo, pierścień 4 prawie zniknął), ale efektywnie pas niskiej to ok. 3 pierścienie, a średniej 4, wysokiej 5. Dosłowne „1/2/3” NIE jest osiągalne bez zmiany mapy średniej — patrz DECISION_REQUIRED.
 
-## Zmiany (commit — patrz sekcja ZMIANY-COMMIT)
+2. ZARZUT: pangea — niska = średnia, wysoka bez 3. pasa — PRZYJĘTE, naprawione.
+   - Pomiar (Pangea Mały s42, Normalnie): płytka woda, liczba heksów: przed low 378 = medium 378 (low 186+192), high 384.
+   - Po zmianie: low 201 (186 + 15 heksów rzek na 2. pierścieniu, których nie zdejmujemy) < medium 378 < high 576 (186/192/198 — 3 pierścienie).
+   - Przyczyna: blok pangea między finalize (473) a „pre-rivers” wycinał pierścienie do 1 (zmierzone tymczasowym logiem, usuniętym). Przesunięcie działa po tym bloku, więc nie jest zjadane.
 
-- gra/src/map/newGameMapDefaults.ts
-- gra/src/map/generator.ts
-- gra/data/ui-params.json
-- gra/src/ui/newGameFlow.ts
-- gra/src/main.ts
-- gra/src/game/save.ts
-- gra/tools/world-detail-test.cjs (nowy)
-- gra/tools/newgame-settings-layout-reposition-test.cjs (oczekiwana lista Zaawansowane: 18 → 19 pozycji, dodana „Szczegółowość świata”)
+3. ZARZUT: brak testu kreatora/zapisu (genOpts, ADV_ORDER, round-trip) — PRZYJMUJĘ, NIE ZROBIONE w tej rundzie (brak dowodu = przyjęte). Otwarte.
 
-Poza zakresem (ZAKAZ dispatchu, nie dotknięte): jeziora, reguły rzek, `gra/data` poza ui-params.json, WERSJE.md, gra-robocza.
+4. ZARZUT: brak testu „grafika nie zmienia mapy” (mapQuality) — PRZYJMUJĘ, NIE ZROBIONE. Otwarte.
 
-## TESTY
+5. ZARZUT: brak metodycznego pomiaru czasu (≥6 ziaren, mediana, naprzemiennie baza/kandydat) — PRZYJMUJĘ, NIE ZMIERZONO metodycznie. Jednorazowe odczyty (Mały kontynenty s42, maszyna obciążona, n=1): low 15,2 s / 16,0 s; medium 12,8 s / 13,3 s; high 10,7 s / 12,6 s — NIE nadają się do wniosku.
 
-- `npx tsc --noEmit` (gra/): exit 0, bez błędów.
-- `node tools/map-gen-hash-identity-test.cjs` (na zmienionym kodzie, średnia = brak pola): **HASH-IDENTITY: PASS, 16/16** z niezmienionymi skrótami referencyjnymi. Dowód tożsamości świata na średniej. Czas całego testu 9 min 14 s (real), mieści się w 590 s.
-- `node tools/world-detail-test.cjs` (maly kontynent, ziarno 42, suwaki Normalnie):
-  - `OK mapowanie szerokosci pasa: low=1 medium=2 brak=2 high=3`
-  - `OK medium jawnie == brak pola (swiat jak dotad)`
-  - `OK determinizm: low x2 ta sama mapa`
-  - `OK determinizm: high x2 ta sama mapa`
-  - `OK plytka woda low<medium<high (2221 < 2641 < 3010)`
-  - `WORLD-DETAIL: PASS`
-  Uwaga: to ustawienie „Normalnie” dla suwaków innych niż szczegółowość, a nie maksimum. Maksymalne suwaki (Duży / Pangea / 80% lądu) NIE ZMIERZONO w tej rundzie.
-- `node tools/newgame-settings-layout-reposition-test.cjs`: PASS (po aktualizacji oczekiwanej listy Zaawansowane).
-- `node tools/newgame-defaults-test.cjs`: 62 pass / 0 fail.
-- `newgame-adv-tooltip` 29/1, `newgame-bottom-navigation` 265/5, `newgame-sett-grid-layout` 6/8, `newgame-menu-reorder-layout`: wyniki przedistniejące wg dispatchu (adv-tooltip, bottom-navigation, menu-reorder, sett-grid-layout). NIE porównywano z bazą w tej rundzie — zgodność z dispatchem wg liczb, bez dowodu z bazy.
-- `newgame-adv-apply-btn` i `newgame-prefs-notice-reset`: FAIL na starcie przeglądarki (`launchBrowser`, błąd środowiska Playwright przed jakąkolwiek asercją gry). NIE ZMIERZONO przez brak uruchomienia na bazie; prawdopodobnie środowiskowe.
-- Pomiar czasu baza vs kandydat (low/medium/high, ≥6 ziaren, Standardowy Kontynenty + Pangea): NIE ZMIERZONO w tej rundzie.
-- Konfiguracje low i high z nowymi skrótami referencyjnymi w `map-gen-hash-identity-test.cjs`: NIE DODANO (wymaga capture, ~10 min na konfigurację; determinizm pokrywa world-detail-test.cjs).
-- Test „ta sama mapa dla 3 wartości grafiki” (low/medium/high jakości grafiki przy tym samym worldDetail): NIE ZMIERZONO w tej rundzie. Kod generatora nie czyta mapQuality (sprawdzone grepem: `generujSwiat` / `generateMap` nie referencjonują `mapQuality`/`renderQuality`).
-- Zrzut kreatora w przeglądarce: NIE ZMIERZONO.
+6. ZARZUT: testy wybrzeża/rzek dla 1 i 3 pasów nie uruchomione — CZĘŚCIOWO: sprawdzony invariant „ląd nie styka się z Morzem” (kontynenty Mały s42: low/medium/high = 0/0/0; pangea: test world-detail-test). Pełne map-coast-*, river-coast-*, river-mouth-*, river-sea-buffer-*, world-density-test, map-gen-regression NIE uruchomiono (NIE ZMIERZONO).
+
+7. ZARZUT: wiki/poradnik bez opisu ustawienia — PRZYJMUJĘ, NIE ZROBIONE. Plik istnieje pod `gra/src/data/wikiBundle.json` (nie pod ścieżką z zarzutu); nie edytowano w tej rundzie.
+
+8. ZARZUT: Q69 w przeglądarce (prefs v4, oznaczenie odchylenia, „Przywróć domyślne”) — PRZYJMUJĘ, NIE ZMIERZONO (bez uruchomienia przeglądarki). Otwarte.
+
+9. ZARZUT: deserializeGame zamienia nieznane wartości na „medium”, brak testu round-trip — PRZYJMUJĘ, NIE ZROBIONE. Otwarte.
+
+## Zmiany w tym commicie
+
+- gra/src/map/gen-helpers.ts: nowa `shiftCoastBandRings(hexes, delta)` (erozja / ekspansja pasa płytkiej wody, bez rand, rzeki zachowane); doc `thickenCoastAndSmoothInlets` zaktualizowany (koniec sztywnego „min. 2 pasy”).
+- gra/src/map/generator.ts: `thickenCoastAndSmoothInlets(hexes, width, height)` (domyślne 2) + `shiftCoastBandRings(hexes, coastWidthFromWorldDetail(genOpts?.worldDetail) - 2)` przed Przebiegiem 4-fairplay-final.
+- gra/tools/world-detail-test.cjs: dodany pangea low<medium<high, invariant „ląd nie styka się z Morzem” (low/medium/high), opis nagłówka.
+- gra/tools/map-gen-hash-identity-test.cjs: 4 skróty `wdLow/wdHigh` przeliczone dla NOWEGO podejścia (poprzednie z r2 były dla stałej szerokości w thicken; wycofane). Skróty 16 istniejących (średnia, świat jak dotąd) NIETKNIĘTE.
+
+## DECISION_REQUIRED (do właściciela przez orkiestratora; nie rozstrzygam sam)
+
+Pytanie: jak ma działać „Szczegółowość świata”?
+- Wariant A (obecny, zaimplementowany): średnia = dzisiejszy świat (kontynenty ok. 4 pierścienie płytkiej wody, pangea 2); niska o 1 pierścień węższa; wysoka o 1 szersza. Konsekwencja: mapa średnia bez zmian (hash-identity 16/16 obowiązuje), testy zmienione tylko dla low/high.
+- Wariant B: dosłownie 1/2/3 pierścienie na każdym typie świata. Konsekwencja: mapa ŚREDNIA zmienia się na wszystkich typach (kontynenty z ok. 4 do 2 pierścieni, pangea z 2 do 2 + zmiana rozkładu), hash-identity 16/16 przestaje obowiązywać i wymaga nowych skrótów, a domyślne mapy gracza wyglądają inaczej. Wymaga osobnej zgody właściciela.
+
+Rekomendacja Operatora: wariant A (nie zmienia domyślnego świata; zgodne z „średnia = świat jak dotąd”).
+
+## TESTY (dowody, surowe wyniki)
+
+- `npx tsc --noEmit` (gra/): exit 0.
+- `node tools/world-detail-test.cjs`: OK mapowanie szerokosci pasa (low=1 medium=2 brak=2 high=3); OK medium jawnie == brak pola; OK determinizm low x2; OK determinizm high x2; OK plytka woda low<medium<high (2155 < 2641 < 3137); OK pangea: plytka woda low<medium<high (201 < 378 < 576); OK ląd nie styka się z Morzem (low/medium/high: 0/0/0); WORLD-DETAIL: PASS (exit 0).
+- `node tools/map-gen-hash-identity-test.cjs` (przed aktualizacją 4 skrótów): 16/16 istniejących konfiguracji OK (w tym kontynenty/pangea/ziemia Mały i Standardowy, rzeki Normalnie/Dużo, pustynia, land80, seedy 7/42) — tożsamość średniej ZACHOWANA; 4 nowe skróty wd* FAIL, bo liczone były dla poprzedniego podejścia. Skróty zaktualizowane na wartości z tego przebiegu (ae0b4cde…, 776eeb67…, a81b5392…, d3507609…). NIE uruchomiono ponownie po aktualizacji skrótów — oczekiwany wynik 20/20 wynika z deterministycznego przebiegu, który te skróty wyprodukował.
+- NIE ZMIERZONO w tej rundzie: testy kreatora newgame-*, zapis/wczytanie, Q69 w przeglądarce, pełne testy wybrzeża/rzek dla 1 i 3 pasów, pomiar czasu ≥6 ziaren.
 
 ## BLOKADY
 
-- Brak: wszystkie zmiany są w allowliście, bramka tsc zielona, hash-identity zielona.
-- Niepewne (NIE ZMIERZONO): wpływ na zasady zależne od Wybrzeża dla 1 i 3 pasów (dispatch wymagał przeglądu: ujścia rzek, refill, testy wybrzeża, pustynia/wyspy/pangea). Invariant „min. 2 pasy brzegu” w komentarzach `gen-helpers.ts` (~4981) i tekst przy `thickenCoastAndSmoothInlets` nadal opisują 2 pasy jako domyślne; kod ich nie wymusza przy 1 pasie, ale nie zmieniano ich. Testy `map-coast-buffer-test.cjs` i `river-coast-streams-q47b-test.cjs` NIE uruchomiono dla low/high.
-- Preferencje kreatora v4 i „Przywróć domyślne” (Q69): nowa pozycja jest w `SETT` z `ui-params`, więc powinna wejść w mechanizm odchyleń generyczny. Nie weryfikowano w przeglądarce (NIE ZMIERZONO).
-- Wiki/wikiBundle.json: opis ustawienia w wiki NIE dodany (poza zakresem tej rundy; wymóg GOAL (1) dotyczy opisu w kreatorze, który jest).
-- Test sejwu (round-trip worldDetail) NIE dodany.
+- Otwarte zarzuty: 3, 4, 5 (metodyka), 6 (pełne testy wybrzeża/rzek), 7 (wiki), 8 (Q69 w przeglądarce), 9 (round-trip sejwu).
+- Decyzja właściciela: wariant A vs B (sekcja DECISION_REQUIRED) — wpływa na dosłowne „1/2/3”.
 
 ## RUNDY
 
-RUNDY: 1/5 (obrona r1 po FAIL Evaluatora)
+RUNDY: 3/5 (obrona po FC e5b756d7; ten sam ID).
 
 ## NASTĘPNY KROK
 
-Evaluator/Final Control: weryfikacja diffu (`git diff 2251fb007..HEAD --stat`), powtórka bramek `tsc`, `world-detail-test.cjs`, `map-gen-hash-identity-test.cjs`. Do uzupełnienia w kolejnej rundzie: test round-trip sejwu, test kreatora (genOpts), pomiar czasu low/high, wiki, bramki coast dla low/high.
+Evaluator: weryfikacja diffu (`git diff 275d1f4d2..HEAD` w tej gałęzi), bramki tsc + world-detail-test + hash-identity (20/20). Następna runda obrony: zarzuty 3, 4, 7, 9 (testy kreatora/sejwu, mapQuality, wiki) oraz pomiar ≥6 ziaren i pełne testy wybrzeża dla 1 i 3 pasów. Decyzja właściciela A/B przed zamknięciem.
 
-## DEPLOY/PUSH: NIE WYKONANO
+DEPLOY/PUSH: NIE WYKONANO
