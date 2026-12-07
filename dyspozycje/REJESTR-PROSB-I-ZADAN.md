@@ -12593,3 +12593,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 16:52 UTC — Start WORLDDETAIL faza 1 (Q101=B, Q102=B wybrzeże), baza SPEEDUP2-r1-cand. Deploy: NIE WYKONANO.
 
 - 2026-12-07 17:27 UTC — BATLOCK (B2) r3 zakończony: FC PASS-WITH-NOTES (refs/keep/BATLOCK-r3-fc 117131fdc, cand 17743c20e). Zblokowanie do śmierci/rozbicia, Q99 (odmowa rozkazu ataku na innego), Q100 (pierwszy wiążący), wyjątek rzymski; testy engagement-lock 12 scen. + 3 bitwy AUTO, mutacje 13/13; bramki zielone; pursuit-move-behavior 15/15 mutacje 6/6. Pomiary AUTO przed/po: kroki po ciosie 161→29, +1…5 rund w 3 z 5 zestawów; rozbici zwykle giną (Q107); konnica atakująca d,a,a→d,d,d (Q108). NIE ZMIERZONO: tryb ręczny w całej bitwie, pełny zestaw battle-* baza vs kandydat (tylko z raportu operatora), mury/oblężenie. B (komunikat odrzuconego rozkazu grupowego) — decyzja inżynierska: pokazać komunikat. Deploy: NIE WYKONANO.
+
+- 2026-12-07 17:27 UTC — Start B3 BATSALVO (R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1), baza BATLOCK-r3-cand 17743c20e. Deploy: NIE WYKONANO.
