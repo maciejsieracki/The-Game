@@ -32893,3 +32893,8 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q96** = **C**: jakość mapy zaczyna zmieniać sam świat (gęstość szczegółów terenu); wymaga projektu (co dokładnie rośnie) i pomiaru czasu generowania — najpierw temat planistyczny.
 - **Q97** = **A**: sześć jednostek (Zwiadowca, Galera, Taran, Taran okuty, Katapulta, Wieża oblężnicza) zostaje przy 50% kary z flanki, zapisane jawnie w danych.
 - **Q98** — odpowiedź własna: strona, która wpadła w zasadzkę, zostaje bez zmian (ustawienie jak dziś). Strona zastawiająca zasadzkę (atakująca) dostaje dodatkowe pole rozstawienia z trzech stron: cały teren poza polami zajętymi przez jednostkę, która wpadła w zasadzkę, jest terenem rozstawienia, z zostawieniem jednego pola odległości — kształt litery C wokół wpadającej jednostki. (Do doprecyzowania przy implementacji: czy „strona atakująca” = zastawiająca zasadzkę; obecnie zastawiający może rozstawić się też na polu wroga.)
+
+### ECHO 2026-12-07 — Q99/Q100 (zwarcie, tryb ręczny / wielu wrogów) — STATUS: ODPOWIEDZIANE
+- **Q99** = **A**: zblokowana jednostka gracza w bitwie ręcznej nie może dostać rozkazu ataku na innego wroga; walczy tylko z tym, z którym się zwarła.
+- **Q100** = **A**: przy wielu przylegających wrogach zblokowana jednostka bije tego, z którym zwarła się pierwsza.
+- Wykonanie: BATLOCK r3 (R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1, Sonnet Operator po 2 nieudanych rundach Haiku).
