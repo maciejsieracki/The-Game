@@ -24769,6 +24769,7 @@ async function boot(): Promise<void> {
     /** Pierwszy kontakt: ekran powitalny RAZ (flaga = diplomaticDiscoveryPopupShown). „Audiencja" otwiera audiencję. */
     function showFirstContactWelcome(ownerId: number): void {
       const d = civWelcomeScreenData(ownerId);
+      let returnedFromAudience = false;
       const shown = showCivWelcomeScreen({
         ownerId,
         civKey: d.civKey,
@@ -24776,9 +24777,26 @@ async function boot(): Promise<void> {
         seed: _gameSeed,
         era: d.era,
         leaderName: d.leader,
+        firstContact: true,
+        isCityState: isCityStateOwner(ownerId),
         playMusic: true,
-        onAudience: () => { openDiplomacyAudience(ownerId); },
-        onClose: () => { requestAnimationFrame(() => tryOpenNextFirstContactCard()); },
+        onAudience: restoreWelcome => {
+          if (restoreWelcome) {
+            openDiplomacyAudience(ownerId, () => {
+              returnedFromAudience = true;
+              restoreWelcome();
+            });
+          } else {
+            openDiplomacyAudience(ownerId);
+          }
+        },
+        onClose: () => { requestAnimationFrame(() => {
+          if (returnedFromAudience) {
+            flushDeferredMergePrompts();
+            flushDeferredAutoPreBattle();
+          }
+          tryOpenNextFirstContactCard();
+        }); },
       });
       // Brak danych cywilizacji (klucz spoza 15) → dotychczasowe zachowanie: audiencja.
       if (!shown) openDiplomacyAudience(ownerId);
@@ -28371,7 +28389,7 @@ async function boot(): Promise<void> {
       return tradeGoodsCategoriesFromParts(tradableGoodsIndexForOwner(ownerId), techs);
     }
 
-    function openDiplomacyAudience(ownerId: number): void {
+    function openDiplomacyAudience(ownerId: number, returnToWelcome?: () => void): void {
       // N2 (R-DYPLOMACJA-LISTA-I-PODGLAD-PRZED-WIZYTA, Evaluator): pop-up podsumowania
       // pary NIE chowa się sam, gdy audiencja jest otwierana z innej ścieżki niż jego
       // własny przycisk (5 miejsc wywołania `openDiplomacyAudience` w kodzie) — jeden
@@ -28522,11 +28540,16 @@ async function boot(): Promise<void> {
         },
         onAction: applyAudienceAction,
         previewNegotiation: previewNegotiatedProposal,
-        backLabel: d1bHudActive ? 'Wróć' : 'Wyjście',
+        backLabel: (returnToWelcome || d1bHudActive) ? 'Wróć' : 'Wyjście',
         onBack: () => {
           hideDiplomacyAudience();
           diplomacyAudienceOwnerId = null;
           diplomacyAudienceSourceEventId = null;
+          if (returnToWelcome) {
+            refreshD1bHud();
+            returnToWelcome();
+            return;
+          }
           // Powrót do listy tylko gdy gracz wszedł z listy (brak zaznaczonej jednostki).
           if (d1bHudActive && selectedId === null) {
             showDiploListHud();
