@@ -46,6 +46,7 @@ import {
   defaultLandFractionPercentForTyp,
   type LandFractionPercent,
   type QualityTier,
+  type WorldDetailTier,
   type WorldGenerationPreset,
 } from '../map/newGameMapDefaults';
 import { buildStartPreview, startPreviewSummaryRows, type StartPreview } from '../game/start-preview';
@@ -139,6 +140,8 @@ export interface NewGameParams {
   /** Etykieta PL: Niska | Średnia | Wysoka — preset wyglądu mapy (MAPA). */
   mapQualityLabel: string;
   mapQuality: QualityTier;
+  /** Szczegółowość świata (pas płytkiej wody): low 1 · medium 2 (domyślnie) · high 3. Osobno od grafiki. */
+  worldDetail?: WorldDetailTier;
   /** Etykieta PL: Niska | Średnia | Wysoka */
   renderQualityLabel: string;
   /** Etykieta PL: Niska | Średnia | Wysoka */
@@ -758,6 +761,7 @@ const SETTING_GLYPHS: Record<string, string> = {
   civ_types_count: 'Cy',
   game_speed: 'Tp',
   map_quality: 'Gf',
+  world_detail: 'Sz',
   resources_density: 'Su',
   rivers_density: 'Rz',
   desert_density: 'Ps',
@@ -2155,6 +2159,10 @@ function advancedSettingRows(): AdvSettingRow[] {
       },
     },
     advRowFromSett('map_quality', 'Jakość renderu mapy 3D — niska / średnia / wysoka (GPU).'),
+    advRowFromSett(
+      'world_detail',
+      'Szczegółowość świata: wpływa na szerokość płytkiej wody przy brzegach; wyższa = więcej płytkiej wody, dłuższe generowanie.',
+    ),
     advRowFromSett('resources_density', 'Gęstość wszystkich złóż (ruda, bydło, glina…). Reguły terenu bez zmian.'),
     advRowFromSett(
       'rivers_density',
@@ -2464,6 +2472,7 @@ function buildParams(): NewGameParams {
     seed,
     mapQualityLabel,
     mapQuality: qualityTierFromLabel(mapQualityLabel),
+    worldDetail: qualityTierFromLabel(settingValue('world_detail') || 'Średnia'),
     renderQualityLabel: bundledLabel,
     mapDetailQualityLabel: bundledLabel,
     renderQuality: bundle.renderQuality,

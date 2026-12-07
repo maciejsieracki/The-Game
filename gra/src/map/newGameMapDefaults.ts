@@ -426,9 +426,25 @@ export function highlandNoiseThresholdFromTier(tier: DensityTier): number {
   return mapGenHighlandThreshold(tier);
 }
 
+/**
+ * Szczegółowość świata (kreator, „Szczegółowość świata”) — wpływa WYŁĄCZNIE na szerokość
+ * płytkiej wody przy brzegach (pas Wybrzeża). Osobno od jakości grafiki (render).
+ * Średnia = 2 pasy = świat jak dotąd (tożsamość skrótów map na średniej).
+ */
+export type WorldDetailTier = 'low' | 'medium' | 'high';
+
+/** Szerokość pasa Wybrzeża (w heksach) dla szczegółowości świata. Brak / nieznana → średnia (2). */
+export function coastWidthFromWorldDetail(detail: WorldDetailTier | undefined): number {
+  if (detail === 'low') return 1;
+  if (detail === 'high') return 3;
+  return 2;
+}
+
 /** Opcje generatora przekazywane z kreatora (E2). */
 export interface WorldGenOptions {
   worldDensity?: WorldGenerationPreset;
+  /** Szczegółowość świata (pas Wybrzeża): niska 1 · średnia 2 (domyślnie) · wysoka 3. */
+  worldDetail?: WorldDetailTier;
   /** Etykieta rozmiaru mapy z menu — skala rzek. */
   mapSizeMenuLabel?: string;
   /** Udział lądu 0–1 (reszta morze). Nadpisuje domyślny preset typu świata. */

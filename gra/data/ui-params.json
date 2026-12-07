@@ -258,6 +258,21 @@
         "domyslny": 1
       },
       {
+        "key": "world_detail",
+        "label": "Szczegółowość świata",
+        "opts": [
+          "Niska",
+          "Średnia",
+          "Wysoka"
+        ],
+        "descs": [
+          "Płytka woda przy brzegach: 1 pas — krótsze generowanie",
+          "Domyślna szerokość pasa (2 pasy) — świat jak dotąd",
+          "Płytka woda przy brzegach: 3 pasy — dłuższe generowanie"
+        ],
+        "domyslny": 1
+      },
+      {
         "key": "forest_density",
         "label": "Las",
         "opts": [

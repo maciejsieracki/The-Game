@@ -105,6 +105,7 @@ import {
   defaultMiastaPanstwaFromMapLabel,
   clampMiastaPanstwaCount,
   type WorldGenOptions,
+  coastWidthFromWorldDetail,
 } from './newGameMapDefaults';
 import { mapGenRozmiarDims } from '../data/map-gen-params-loader';
 import { normPlMenuLabel } from '../util/norm-pl-label';
@@ -429,7 +430,7 @@ export function generateMap(
   genTimer.begin('coast');
   // ── Przebieg 3h-coast: grubsze (≥2 hex) + gładsze wybrzeże PRZED rzekami (Zmiana 2) ─
   reportMapGenPhase(onProgress, 5, MAP_GEN_PHASE_LABELS.coast, 20);
-  thickenCoastAndSmoothInlets(hexes, width, height, 2);
+  thickenCoastAndSmoothInlets(hexes, width, height, coastWidthFromWorldDetail(genOpts?.worldDetail));
   if (typ === 'pangea') {
     snapPangeaBagelAudit('04_po_thickenCoast', hexes, width, height);
   }
