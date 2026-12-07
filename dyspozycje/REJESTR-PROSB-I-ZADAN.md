@@ -12603,3 +12603,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 17:42 UTC — ECHO Q107=A (rozbici zwykle giną), Q108=B (konnica zwarciowa wyjątkiem od zblokowania). Zapis Z8/Z9 w USTALENIA. Nowy pakiet B2b (konnica zwarciowa jako wyjątek) po B3. Deploy: NIE WYKONANO.
 
 - 2026-12-07 17:51 UTC — FALA 971 WDROŻONA na ROBOCZĄ (zgoda właściciela „FALA mapy” = A): main 567814d09, MD5 353aa1f8 (raw zgodny; sidecary audio-pack-1/2/3 zgodne). Zawartość: refs/keep/SPEEDUP2-r1-cand 2251fb007 (przyspieszenie generatora, mapa bez zmian) na main 8a4c02bf0 (FALA 970). Bramki: tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, HASH-IDENTITY PASS. NIE ZMIERZONO: Superogromny, przeglądarka, 70/85% lądu, atrybucja zysku.
+
+- 2026-12-07 17:57 UTC — Start MEAS970 (pomiar skutku premii trudności AI z FALI 970: baza FALA 969 vs kandydat FALA 970, 2 ziarna × 3 poziomy × 40 tur). Deploy: NIE WYKONANO.
