@@ -1,3 +1,9 @@
+## ROBOCZA fd92ba42 -- 2026-12-07 -- FALA 970: Premia trudności AI dla wszystkich cywilizacji AI, opisy trudności i napis o limicie rywali (testowa)
+
+- Premia wzrostu zależna od trudności dla AI (Łatwy 0 / Normalny +1 / Trudny +2 pkt proc. na turę) dla wszystkich cywilizacji AI, także rywala tej samej cywilizacji co gracz i miast-państw tego samego typu (Q95, Q103=B); poprawione opisy trudności w kreatorze (bez kosztu jednostek, z premią wzrostu); etykieta Premia trudności (AI) w panelu miasta; napis w kreatorze o limicie rywali w Epoce Kamienia (Q104=C, tylko gdy limit wynika z puli epoki)
+- Weryfikacja: tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, growth-difficulty-bonus-ai-inverse 31/0, stone-age-notice OK, citystate-neutral 25/0, v85-bonus 72/0, difficulty-desc 14/0, wiki-rules-text-guard 18/0; civ-matrix-difficulty 68/6 (6 przedistniejących)
+- Limity: NIE ZMIERZONO: skutek premii trudności w pełnych partiach (2 ziarna x 40 tur), wygląd etykiety i napisu w przeglądarce
+
 ## ROBOCZA b1ddfd88 -- 2026-12-07 -- FALA 969: Generator map: szybsze generowanie, ta sama mapa dla tego samego ziarna, poprawki rzek i pustyni (testowa)
 
 - Generator map: przyspieszenie (pangea Standardowy, rzeki Dużo ok. 2x szybciej, ta sama mapa), powtarzalność map dla tego samego ziarna (sortowanie bez losowania), poprawki rzek (odstęp ujść proporcjonalny do wielkości lądu, drzewo rzek, pokrycie wnętrz) i suwaka pustyni; bez zmian w bitwie i ekonomii
