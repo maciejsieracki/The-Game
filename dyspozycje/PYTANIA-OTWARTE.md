@@ -32880,3 +32880,8 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q87** = **A**: strzelcy zostają słabi w zwarciu (bez zmian parametrów wręcz).
 - **Q88** = **B z warunkiem**: łucznicy na murach i w wieżach też są zblokowani w zwarciu, ALE tylko gdy jednostka lądowa przeciwnika wejdzie na mur albo atakuje z wieży. Jeśli atakująca jednostka lądowa nie sforsowała muru / nie zna wieży, nie atakuje wręcz, tylko stoi pod murem aż do otwarcia bramy lub podstawienia wieży.
 - **Q89** = **A**: Drużynnik 2 oszczepy jak Hastati.
+
+### ECHO 2026-12-07 11:20 UTC — odpowiedzi właściciela (formularz): Q90–Q92
+- **Q90** = tak: bitwa ręczna — tylko ruchy gracza oprócz ucieczki; zblokowana nie przesuwa się ręcznie.
+- **Q91** = **A z różnicą**: pociski nie odnawiają się w bitwie, ALE jednostki obrońcy, jeśli mają mury, mają nieograniczoną ilość amunicji (reguła do paczki murów B4).
+- **Q92** — odpowiedź własna: siła rzutu (Atak dystansowy): **Hastati i Evocati = 6** (pilum — znacznie skuteczniejsze niż zwykłe oszczepy), **Thorakites i Drużynnik = 4** (zwykłe oszczepy). Dziś: Hastati 4, Evocati 6, Thorakites 6, Drużynnik 7 → zmiana danych (Hastati 4→6, Thorakites 6→4, Drużynnik 7→4); Wojownik germański 4 i Gaesatae 4 bez zmian.

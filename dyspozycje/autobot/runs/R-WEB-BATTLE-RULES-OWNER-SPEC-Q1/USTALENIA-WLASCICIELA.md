@@ -18,12 +18,15 @@ D5. Medżaj (Q82): „bardzo mocny łucznik” — rola Dystans, atak dystansowy
 ## Piechota z oszczepami „jak Hastati” (hybrydy)
 H1. Lista: Hastati, Evocati, Wojownik germański, Thorakites, Gaesatae, Drużynnik. Triari NIE jest hybrydą.
 H2. Zachowanie (Q83=A): ruch do wroga, potem JEDNYM ruchem wyrzuca WSZYSTKIE oszczepy (jeśli w zasięgu 1), potem zadaje cios wręcz — w jednej turze. Zasięg 1. Po wyczerpaniu: zwarcie wg reguł Z1–Z3.
-H3. Liczby oszczepów (Q81=A, Q89=A): Hastati 2, Evocati 2, Wojownik germański 4, Thorakites 2, Gaesatae 4, Drużynnik 2. Atak dystansowy: Gaesatae 4 (dziś 0); pozostałe zostają.
+H3. Liczby oszczepów (Q81=A, Q89=A): Hastati 2, Evocati 2, Wojownik germański 4, Thorakites 2, Gaesatae 4, Drużynnik 2. Siła rzutu (Atak dystansowy, Q92): Hastati 6, Evocati 6 (pilum), Thorakites 4, Drużynnik 4 (zwykłe oszczepy), Wojownik germański 4, Gaesatae 4.
 H4. Gwardzista z champi (Q80=A): usunąć atak z dystansu (czysta piechota wręcz).
 
 ## Machiny oblężnicze i mury (Q84, Q88)
 M1. Katapulta: atakuje WYŁĄCZNIE mury (nie jednostki); zaatakowana wręcz ginie od pierwszego ciosu. Taran: zadaje straty tylko bramom; wieża oblężnicza: nie zadaje strat, pozwala wejść na mur. Taran i wieża oblężnicza nie giną od pierwszego ciosu. Machiny poza zasadą zblokowania. Wartości obrony machin = obrona przed atakiem z dystansu.
 M2. Łucznicy na murach i w wieżach: zblokowani w zwarciu TYLKO gdy jednostka lądowa przeciwnika wejdzie na mur albo atakuje z wieży. Jednostka lądowa pod murem, która go nie sforsowała, nie atakuje wręcz — stoi pod murem aż do otwarcia bramy lub podstawienia wieży.
+
+## Pociski i mury (Q91)
+P1. Pociski nie odnawiają się w bitwie. WYJĄTEK: jednostki obrońcy mające mury mają NIEOGRANICZONĄ ilość amunicji.
 
 ## Czego NIE ma w zakresie
 Wdrożenie (FALA) wymaga osobnej, jawnej zgody właściciela. Zestaw INTEG967 (refs/keep/INTEG967-r1-cand f3239c6ea) NIE jest wdrażany w obecnej postaci (Q85=A) — jego reguła po ciosie jest przeprojektowywana wg Z1–Z3.
