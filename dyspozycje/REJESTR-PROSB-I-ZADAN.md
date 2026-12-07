@@ -12494,3 +12494,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 08:44 UTC — ECHO: zasada jednostek hybrydowych zawężona przez właściciela do piechoty rzucającej oszczepami (jak Hastati); łucznicy i jednostki konne poza zasadą (zasady jednostek dystansowych). Lista kandydatów przekazana właścicielowi; czekamy na wskazanie jednostek. Deploy: NIE WYKONANO.
 
 - 2026-12-07 08:45 UTC — ECHO właściciela: jednostki z zasięgiem 2 bez pocisków mają zachowywać się jak Hastati, jeśli historycznie mają oszczepy. Analiza opisów w danych: brak potwierdzenia w tekście dla Drużynnika, Thorakites, Evocati, Gwardzisty z champi; Gaesatae ma wzmiankę o oszczepie, ale bez danych ataku dystansowego. Czekamy na listę jednostek i liczbę pocisków od właściciela. Deploy: NIE WYKONANO.
+
+- 2026-12-07 08:47 UTC — ECHO: Thorakites mają oszczepy wg źródła podanego przez właściciela → zachowują się jak Hastati. Lista „jak Hastati”: Hastati, Wojownik germański, Thorakites; pozostałe (Evocati, Drużynnik, Gaesatae, champi) i liczby pocisków czekają. Deploy: NIE WYKONANO.

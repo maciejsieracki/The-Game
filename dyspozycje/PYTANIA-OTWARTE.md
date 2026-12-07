@@ -32823,3 +32823,8 @@ Treść właściciela: „Jeżeli te jednostki mają historycznie oszczepy, to p
 - Reguła: jednostka piechoty, która historycznie walczy oszczepami, zachowuje się jak Hastati (rzuty do wyczerpania pocisków, potem zwarcie z zasięgiem 1).
 - Fakty z danych (units.json, opisy): Drużynnik, Evocati — BRAK wzmianki o oszczepach w opisie; Thorakites — „krótsza włócznia (dory)”, miecz, brak oszczepów w opisie; Gwardzista z champi — maczuga, brak oszczepów. Gaesatae (Celtowie, nazwa od gaesum = włócznia/oszczep) ma wzmiankę o oszczepie, ale w danych brak ataku dystansowego i pocisków.
 - Do rozstrzygnięcia przez właściciela: lista jednostek „jak Hastati” oraz liczba pocisków dla nowych; los zasięgu 2 bez pocisków u jednostek NIE-oszczepniczych. Brak zmian w kodzie do czasu odpowiedzi.
+
+### ECHO 2026-12-07 08:47 UTC — właściciel: Thorakites mają oszczepy (źródło historyczne podane przez właściciela)
+Właściciel wkleił opis (Wikipedia „Thorakitai”/„Javelin”, historum): Thorakites = ciężkozbrojna piechota hellenistyczna (opancerzone rozwinięcie thureophoroi); uzbrojenie: oszczepy (salwa tuż przed starciem wręcz, trzymane w ręce z tarczą jak u legionistów), długa włócznia (zwarcie/falanga), miecz, tarcza thureos + pancerz.
+- **Thorakites = jak Hastati** (piechota z oszczepami: rzuty do wyczerpania pocisków, potem zwarcie zasięg 1; wspólne reguły).
+- Lista „jak Hastati” na dziś: Hastati, Wojownik germański (framea), Thorakites. Do rozstrzygnięcia: Evocati, Drużynnik, Gaesatae, Gwardzista z champi (propozycja: Evocati i Drużynnik tak, champi nie); liczba pocisków dla Thorakites i nowych; opis jednostki Thorakites w danych/wiki do poprawy (dziś tylko dory).
