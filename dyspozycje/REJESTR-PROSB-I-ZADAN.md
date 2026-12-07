@@ -12500,3 +12500,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 08:49 UTC — ECHO: Gaesatae (Celtowie) mają oszczepy jako podstawową broń wg źródła właściciela → jak Hastati; wymaga nowych danych (Atak dystansowy, Ilość pocisków). Lista „jak Hastati”: Hastati, Wojownik germański, Thorakites, Gaesatae. Czekają: Evocati, Drużynnik, champi, liczby pocisków. Deploy: NIE WYKONANO.
 
 - 2026-12-07 08:50 UTC — ECHO: Medżaj ma być jednostką dystansową (łuk), po wyczerpaniu strzał walka wręcz — NIE jak Hastati. Podział: (A) piechota z oszczepami jak Hastati; (B) jednostki dystansowe z przejściem do zwarcia po pociskach (Medżaj, Rydwan egipski, Konnica łucznicza asyryjska, Jeździec z oszczepami). Deploy: NIE WYKONANO.
+
+- 2026-12-07 08:53 UTC — NOWA ZASADA właściciela: jednostki dystansowe (wszystkie, także konne i rydwany) strzelają dopóki nie zostaną zaatakowane wręcz; po ataku wręcz są związane (bez ucieczki/odskoku), walczą wręcz zasięg 1 parametrami wręcz, bez zużycia pocisków. Zlecono plan R-WEB-BATTLE-RANGED-ENGAGEMENT-LOCK-UNIFIED-MODEL-PLAN-Q1 (zintegrowany z HYBRIDPLAN). Deploy: NIE WYKONANO.
