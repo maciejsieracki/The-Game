@@ -288,22 +288,6 @@ export function riverGridCellSizeForTier(tier: DensityTier): number {
   return 5;
 }
 
-/**
- * Min. długość trasy przy stawianiu siatki fair play (Maciej A 2026-07-05).
- * Tier katalogowy (np. 25) obowiązuje jako CEL; siatka akceptuje krótsze na wąskich lądach.
- *
- * Zmiana 3 „reguła długości 25 → miękka" (Maciej 2026-07-11): próg akceptacji obniżony
- * (12→6 med), aby rzeka, której NIE da się doprowadzić do 25 heksów, i tak powstała
- * jako krótka, ale KOMPLETNA (z ujściem do morza) zamiast zostać odrzucona. Cel 25 nadal
- * steruje traceRiver (inlandTarget) — długie rzeki powstają tam, gdzie geografia pozwala;
- * dolny próg tylko decyduje, czy zachować krótki, kompletny bieg. Ujście gwarantowane przez
- * pathEndsAtSea (tryPlaceGridRiver) — „0 rzek bez ujścia" zostaje.
- */
-export function riverGridTraceMinLen(catalogMinLen: number, tier: DensityTier = 'medium'): number {
-  const cap = tier === 'low' ? 5 : tier === 'high' ? 8 : 6;
-  return Math.min(catalogMinLen, cap);
-}
-
 /** Referencyjna mapa Standard 168×120 — skala rzek (Maciej 2026-07-28). */
 export const RIVER_REF_AREA = 168 * 120;
 
@@ -343,7 +327,7 @@ export function resolveRiverMapParams(tier: DensityTier, w: number, h: number): 
   const areaScale = riverMapAreaScale(w, h);
   const minDim = Math.min(w, h);
   const tierMinLen = riverMinPathLengthForTier(tier);
-  const tierCap = tier === 'low' ? 5 : tier === 'high' ? 8 : 6;
+  const tierCap = tier === 'low' ? 5 : tier === 'high' ? 6 : 6;
 
   // Kanon Maciej 2026-08-01: siatka N×N z tieru (10/5/5) — gęstsza siatka = więcej startów.
   const mainCell = riverGridCellSizeForTier(tier);
@@ -498,11 +482,28 @@ export function scaleMaxRiversForLand(
   return configuredMax;
 }
 
+/**
+ * Udział heksów pasa suchego (pas „desert”), które dostają Pustynię (WORLDDENSITY r4).
+ * Medium = 0,5 = dawne zachowanie (bit-w-bit). Zagnieżdżone progi hash<f: Mało ⊂ Normalnie ⊂ Dużo,
+ * więc ilość pustyni jest monotoniczna z gwarancją, a suwak „Pustynia” działa.
+ */
+export const DESERT_BAND_FILL_BY_TIER: Record<DensityTier, number> = {
+  low: 0.35,
+  medium: 0.5,
+  high: 0.65,
+};
+
+export function desertBandFillFromTier(tier: DensityTier): number {
+  return DESERT_BAND_FILL_BY_TIER[tier];
+}
+
 export function resolveWorldGenNumbers(opts?: WorldGenOptions): {
   resourceMult: number;
   resourceBaseline: number;
   /** Legacy Panel-A — generator nie używa; zostaje dla testów/diag. */
   maxRivers: number;
+  /** Udział heksów pasa suchego dostających Pustynię (zależy od suwaka „Pustynia”). */
+  desertBandFill: number;
   desertThreshold: number;
   forestThreshold: number;
   mountainThreshold: number;
@@ -520,6 +521,7 @@ export function resolveWorldGenNumbers(opts?: WorldGenOptions): {
     resourceMult: densityMultiplier(wd.resources),
     resourceBaseline,
     maxRivers: maxRiversForMapAndDensity(mapLabel, wd.rivers),
+    desertBandFill: desertBandFillFromTier(wd.desert),
     desertThreshold: desertNoiseThresholdFromTier(wd.desert),
     forestThreshold: forestNoiseThresholdFromTier(wd.forest),
     mountainThreshold: mountainNoiseThresholdFromTier(reliefTier),

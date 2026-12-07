@@ -95,7 +95,7 @@ import {
   type StartPosition,
   type TypSwiata,
 } from './gen-helpers';
-import { pruneOrphanRiverPaths, pruneRiversNotReachingRealSea, flattenFalseCoastalRiverNotches, ensureRiverOutlets, purgeOpenOceanLandSpecksAndReconcileRivers, refillMainRiverCoastMouthGapsOnMap } from './gen-helpers';
+import { enforceRiverTreeParentRatio, clearOrphanGlinaDeposits, pruneOrphanRiverPaths, pruneRiversNotReachingRealSea, flattenFalseCoastalRiverNotches, ensureRiverOutlets, purgeOpenOceanLandSpecksAndReconcileRivers, refillMainRiverCoastMouthGapsOnMap } from './gen-helpers';
 import { placeVillages, targetVillageHutCount, expectedStartCityCount } from './villages';
 import {
   resolveWorldGenNumbers,
@@ -108,7 +108,7 @@ import {
 } from './newGameMapDefaults';
 import { mapGenRozmiarDims } from '../data/map-gen-params-loader';
 import { normPlMenuLabel } from '../util/norm-pl-label';
-import { getRiverGenEnabled, getRiverGenPhase, isRiverGenMainOnly } from './riverGenSwitch';
+import { getRiverGenEnabled, getRiverGenPhase, isRiverGenMainOnly, isRiverTreeMode } from './riverGenSwitch';
 import {
   MAP_GEN_PHASE_LABELS,
   MAP_GEN_PHASE_TOTAL,
@@ -420,7 +420,7 @@ export function generateMap(
   // przebiegi placeDeposits/ensureDepositGridCoverage rozsiane wokół reliefu). ─────────────
   growMountainRanges(hexes, terrainScratch, reliefTier, width, height, rand);
   reportMapGenPhase(onProgress, 4, MAP_GEN_PHASE_LABELS.relief, 75);
-  applyClimateBandsToHexes(hexes, height, effectiveSeed, typ === 'ziemia');
+  applyClimateBandsToHexes(hexes, height, effectiveSeed, typ === 'ziemia', wgn.desertBandFill);
   enforceLatitudinalOceanBuffer(hexes, width, height, typ === 'ziemia');
   // ── Przebieg 3h-pre: ostatni purge wody→ląd PRZED rzekami (B0.1 — nie kasować ujść) ─
   purgeInlandWaterForMultiLandTyp(hexes, width, height);
@@ -744,6 +744,12 @@ export function generateMap(
   // zostają osierocone heksy sieci rzecznej na wyspach z rzekami).
   ({ paths: riverPaths, kinds: riverPathKinds } =
     purgeOpenOceanLandSpecksAndReconcileRivers(hexes, riverPaths, riverPathKinds, width, height));
+  if (riverGenOn && !riverGenMainOnly && isRiverTreeMode()) {
+    ({ paths: riverPaths, kinds: riverPathKinds } =
+      enforceRiverTreeParentRatio(hexes, riverPaths, riverPathKinds));
+  }
+  // Zloze gliny wymaga rzeki: przebiegi rzek powyżej mogły zdjąć znacznik rzeki spod złoża.
+  clearOrphanGlinaDeposits(hexes);
 
   // ── Przebieg 4-fairplay-final: ostatni pierścień wybrzeża / bramka ujść mogły rozdrobnić
   // masy lądu lub skasować las/złoża — fair-play-grid-test i relief-grid-coverage-test
