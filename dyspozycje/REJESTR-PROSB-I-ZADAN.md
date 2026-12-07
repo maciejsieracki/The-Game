@@ -12504,3 +12504,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 08:53 UTC — NOWA ZASADA właściciela: jednostki dystansowe (wszystkie, także konne i rydwany) strzelają dopóki nie zostaną zaatakowane wręcz; po ataku wręcz są związane (bez ucieczki/odskoku), walczą wręcz zasięg 1 parametrami wręcz, bez zużycia pocisków. Zlecono plan R-WEB-BATTLE-RANGED-ENGAGEMENT-LOCK-UNIFIED-MODEL-PLAN-Q1 (zintegrowany z HYBRIDPLAN). Deploy: NIE WYKONANO.
 
 - 2026-12-07 08:54 UTC — NOWA ZASADA właściciela: zwarcie = związanie wszystkich jednostek do śmierci/rozbicia; anuluje odskok po ciosie (Q64) poza Hastati/Rzymianami. Kandydat bitewnej FALI (INTEG967) wymaga przeprojektowania — NIE wdrażać bez zmiany. Workflow RANGEDLOCK zatrzymany i uruchomiony od nowa z rozszerzonym zakresem (DOPISEK w dispatchu). Deploy: NIE WYKONANO.
+
+- 2026-12-07 08:55 UTC — Karta reguł walki do akceptacji właściciela (zwarcie/związanie, dystansowi, piechota z oszczepami, wyjątek rzymski): runs/R-WEB-BATTLE-MELEE-ENGAGEMENT-RULES-SPEC-FOR-APPROVAL/REGULY-DO-AKCEPTACJI.md. Nic nie wdrożono. Deploy: NIE WYKONANO.
