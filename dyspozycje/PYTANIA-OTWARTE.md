@@ -32856,3 +32856,9 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Wyjątek manipularny (odskok po ciosie + atak z flanki/tyłu; brak zblokowania): Hastati, Evocati, Triari.** Wojownik tyrreński — bez wyjątku (zblokowany jak inni).
 - **Hybrydy (piechota z oszczepami: rzuty wszystkich pocisków, potem zwarcie): Hastati, Evocati** (rzymskie) oraz Wojownik germański, Thorakites, Gaesatae; Drużynnik do potwierdzenia. Triari NIE jest hybrydą.
 - Evocati: dziś atak dystansowy 6, zasięg 2, BRAK limitu pocisków — potrzebna liczba oszczepów.
+
+### ECHO 2026-12-07 10:03 UTC — odpowiedzi właściciela (formularz): Q75–Q78
+- **Q75 (zwarcie: ostrzał z bliska)**: blokada DOPIERO po ataku wręcz — albo przeciwnika, albo w momencie gdy jednostce dystansowej skończą się strzały (amunicja) i sama atakuje wręcz. Samo ostrzelanie z bliska NIE zwiera.
+- **Q76 (trzeci wróg)** = **A**: dołącza i też walczy (jedna jednostka może być zblokowana z kilkoma).
+- **Q77 (cofanie przed zaatakowaniem)** = **A**: jak dziś (dystansowa może się cofać, dopóki nie jest zblokowana).
+- **Q78 (machiny oblężnicze)** — odpowiedź własna: machiny mają tylko atak dystansowy i atakują tylko z dystansu; wartości obrony to obrona przed atakiem dystansowym; zaatakowana WRĘCZ ginie od pierwszego ciosu; NIE dotyczy tarana. Docelowo być może: katapulty atakują tylko mury (nie jednostki). Poza zasadą zblokowania. Do doprecyzowania: czy dotyczy też Wieży oblężniczej; czy katapulta atakuje wyłącznie mury już teraz (decyzja o grze).
