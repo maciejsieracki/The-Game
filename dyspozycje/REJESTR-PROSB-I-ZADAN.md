@@ -12536,3 +12536,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 11:26 UTC — QFAKTY r1 FC PASS-WITH-NOTES: refs/keep/QFAKTY-r1-fc 1351192a2, cand e83e3d904. GOTOWE DO TURNIEJU: 2 (14 AI vs 7), 3 (80% lądu, czas), 4 (premia wzrostu), 5 (jakość mapy/ziarno), 7 (flanka 6 jednostek — kod: 50% kary dziś), 8 (szyk zasadzki); BRAK DANYCH: 1 hot-seat, 6 etykiety zakresów, 9 K1. Start turnieju C-018 Q93–Q98. Deploy: NIE WYKONANO.
 
 - 2026-12-07 11:31 UTC — JAVPOW r1 (B1b siła rzutu Q92) FC PASS-WITH-NOTES: refs/keep/JAVPOW-r1-fc cd411b794, cand 144adf683 (Hastati 6, Thorakites 4, Drużynnik 4; fieldPower zsynchronizowane; testy 76/0). Merge UNITTXT+JAVPOW bez konfliktów: refs/keep/INTEG-BAT-DATA-TEXT-cand 1b739050f. Teksty Top3/Historia 3 jednostek nieaktualne po zmianie siły → UNITTXT2. Deploy: NIE WYKONANO.
+
+- 2026-12-07 11:31 UTC — Start UNITTXT2 (R-WEB-TEXT-JAVELIN-POWER-SYNC-AND-MEDJAY-Q1): synchronizacja tekstów z siłą rzutu/pociskami + poprawki Medżaja; baza INTEG-BAT-DATA-TEXT-cand 1b739050f. Deploy: NIE WYKONANO.
