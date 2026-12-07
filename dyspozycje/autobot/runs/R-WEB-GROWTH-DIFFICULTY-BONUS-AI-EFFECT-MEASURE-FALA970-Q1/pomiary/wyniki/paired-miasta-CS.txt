@@ -1,0 +1,6 @@
+easy   s42 | T10: pary=41 d_sr=+0.00pp med=+0.00 | T20: pary=41 d_sr=+0.00pp med=+0.00 | T30: pary=41 d_sr=+0.00pp med=+0.00 | T40: pary=41 d_sr=+0.00pp med=+0.00
+easy   s 7 | T10: pary=42 d_sr=+0.00pp med=+0.00 | T20: pary=42 d_sr=+0.00pp med=+0.00 | T30: pary=42 d_sr=+0.00pp med=+0.00 | T40: pary=42 d_sr=+0.00pp med=+0.00
+normal s42 | T10: pary=41 d_sr=+0.48pp med=+1.50 | T20: pary=41 d_sr=+0.55pp med=+1.50 | T30: pary=5 d_sr=-0.90pp med=+1.50 | T40: pary=3 d_sr=+2.00pp med=+1.50
+normal s 7 | T10: pary=42 d_sr=+0.89pp med=+1.50 | T20: pary=42 d_sr=+0.41pp med=+0.38 | T30: pary=5 d_sr=+2.25pp med=+1.50 | T40: pary=3 d_sr=+1.25pp med=+1.50
+hard   s42 | T10: pary=3 d_sr=+3.00pp med=+3.00 | T20: pary=3 d_sr=+1.00pp med=+3.00 | T30: pary=3 d_sr=+6.00pp med=+3.00 | T40: pary=3 d_sr=-1.50pp med=-5.25
+hard   s 7 | T10: pary=3 d_sr=+3.00pp med=+3.00 | T20: pary=3 d_sr=-2.50pp med=-0.75 | T30: pary=3 d_sr=+1.50pp med=+0.75 | T40: pary=3 d_sr=+2.75pp med=+3.00

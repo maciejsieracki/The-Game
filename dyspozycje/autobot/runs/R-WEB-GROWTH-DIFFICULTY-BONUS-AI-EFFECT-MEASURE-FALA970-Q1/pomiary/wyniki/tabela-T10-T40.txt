@@ -1,0 +1,48 @@
+easy   s42 T10 | B: aiN=13 aiPop=25 avg=1.9 aiG%=11.88 csPop=84 plPop=2 plN=1 kop=0
+                 | C: aiN=13 aiPop=25 avg=1.9 aiG%=11.88 csPop=84 plPop=2 plN=1 kop=0
+easy   s42 T20 | B: aiN=13 aiPop=69 avg=5.3 aiG%=8.19 csPop=224 plPop=4 plN=1 kop=0
+                 | C: aiN=13 aiPop=69 avg=5.3 aiG%=8.19 csPop=224 plPop=4 plN=1 kop=0
+easy   s42 T30 | B: aiN=13 aiPop=101 avg=7.8 aiG%=8.25 csPop=305 plPop=4 plN=1 kop=0
+                 | C: aiN=13 aiPop=101 avg=7.8 aiG%=8.25 csPop=305 plPop=4 plN=1 kop=0
+easy   s42 T40 | B: aiN=13 aiPop=108 avg=8.3 aiG%=8.77 csPop=329 plPop=4 plN=1 kop=0
+                 | C: aiN=13 aiPop=108 avg=8.3 aiG%=8.77 csPop=329 plPop=4 plN=1 kop=0
+easy   s 7 T10 | B: aiN=13 aiPop=25 avg=1.9 aiG%=11.65 csPop=88 plPop=3 plN=1 kop=0
+                 | C: aiN=13 aiPop=25 avg=1.9 aiG%=11.65 csPop=88 plPop=3 plN=1 kop=0
+easy   s 7 T20 | B: aiN=13 aiPop=66 avg=5.1 aiG%=8.02 csPop=228 plPop=5 plN=1 kop=0
+                 | C: aiN=13 aiPop=66 avg=5.1 aiG%=8.02 csPop=228 plPop=5 plN=1 kop=0
+easy   s 7 T30 | B: aiN=13 aiPop=100 avg=7.7 aiG%=8.25 csPop=324 plPop=5 plN=1 kop=0
+                 | C: aiN=13 aiPop=100 avg=7.7 aiG%=8.25 csPop=324 plPop=5 plN=1 kop=0
+easy   s 7 T40 | B: aiN=13 aiPop=112 avg=8.6 aiG%=10.21 csPop=335 plPop=5 plN=1 kop=0
+                 | C: aiN=13 aiPop=112 avg=8.6 aiG%=10.21 csPop=335 plPop=5 plN=1 kop=0
+normal s42 T10 | B: aiN=13 aiPop=24 avg=1.8 aiG%=12.00 csPop=82 plPop=2 plN=1 kop=0
+                 | C: aiN=13 aiPop=27 avg=2.1 aiG%=12.46 csPop=89 plPop=2 plN=1 kop=0
+normal s42 T20 | B: aiN=13 aiPop=65 avg=5.0 aiG%=8.94 csPop=210 plPop=4 plN=1 kop=0
+                 | C: aiN=13 aiPop=72 avg=5.5 aiG%=9.23 csPop=229 plPop=4 plN=1 kop=0
+normal s42 T30 | B: aiN=91 aiPop=415 avg=4.6 aiG%=16.25 csPop=49 plPop=4 plN=1 kop=0
+                 | C: aiN=84 aiPop=406 avg=4.8 aiG%=17.23 csPop=65 plPop=4 plN=1 kop=0
+normal s42 T40 | B: aiN=130 aiPop=771 avg=5.9 aiG%=14.85 csPop=21 plPop=0 plN=0 kop=0
+                 | C: aiN=124 aiPop=796 avg=6.4 aiG%=16.48 csPop=21 plPop=4 plN=1 kop=0
+normal s 7 T10 | B: aiN=13 aiPop=26 avg=2.0 aiG%=11.42 csPop=85 plPop=3 plN=1 kop=0
+                 | C: aiN=13 aiPop=28 avg=2.2 aiG%=12.52 csPop=88 plPop=3 plN=1 kop=0
+normal s 7 T20 | B: aiN=13 aiPop=70 avg=5.4 aiG%=8.65 csPop=215 plPop=5 plN=1 kop=0
+                 | C: aiN=13 aiPop=76 avg=5.8 aiG%=8.71 csPop=244 plPop=5 plN=1 kop=0
+normal s 7 T30 | B: aiN=104 aiPop=469 avg=4.5 aiG%=16.99 csPop=35 plPop=6 plN=1 kop=0
+                 | C: aiN=105 aiPop=496 avg=4.7 aiG%=18.41 csPop=35 plPop=6 plN=1 kop=0
+normal s 7 T40 | B: aiN=143 aiPop=852 avg=6.0 aiG%=15.23 csPop=18 plPop=6 plN=1 kop=0
+                 | C: aiN=141 aiPop=900 avg=6.4 aiG%=15.28 csPop=18 plPop=6 plN=1 kop=0
+hard   s42 T10 | B: aiN=58 aiPop=104 avg=1.8 aiG%=17.13 csPop=6 plPop=1 plN=1 kop=0
+                 | C: aiN=64 aiPop=126 avg=2.0 aiG%=19.38 csPop=6 plPop=1 plN=1 kop=0
+hard   s42 T20 | B: aiN=124 aiPop=356 avg=2.9 aiG%=16.74 csPop=12 plPop=2 plN=1 kop=0
+                 | C: aiN=125 aiPop=468 avg=3.7 aiG%=18.33 csPop=13 plPop=2 plN=1 kop=0
+hard   s42 T30 | B: aiN=138 aiPop=853 avg=6.2 aiG%=13.01 csPop=15 plPop=0 plN=0 kop=0
+                 | C: aiN=142 aiPop=980 avg=6.9 aiG%=15.99 csPop=16 plPop=3 plN=1 kop=0
+hard   s42 T40 | B: aiN=138 aiPop=1116 avg=8.1 aiG%=9.02 csPop=20 plPop=0 plN=0 kop=0
+                 | C: aiN=144 aiPop=1209 avg=8.4 aiG%=12.43 csPop=20 plPop=3 plN=1 kop=0
+hard   s 7 T10 | B: aiN=58 aiPop=101 avg=1.7 aiG%=16.24 csPop=5 plPop=2 plN=1 kop=0
+                 | C: aiN=69 aiPop=130 avg=1.9 aiG%=19.16 csPop=6 plPop=2 plN=1 kop=0
+hard   s 7 T20 | B: aiN=127 aiPop=360 avg=2.8 aiG%=16.82 csPop=12 plPop=4 plN=1 kop=0
+                 | C: aiN=135 aiPop=493 avg=3.7 aiG%=18.61 csPop=12 plPop=4 plN=1 kop=0
+hard   s 7 T30 | B: aiN=144 aiPop=883 avg=6.1 aiG%=13.44 csPop=13 plPop=0 plN=0 kop=0
+                 | C: aiN=149 aiPop=1046 avg=7.0 aiG%=14.87 csPop=13 plPop=5 plN=1 kop=0
+hard   s 7 T40 | B: aiN=145 aiPop=1156 avg=8.0 aiG%=10.21 csPop=16 plPop=0 plN=0 kop=0
+                 | C: aiN=147 aiPop=1264 avg=8.6 aiG%=11.97 csPop=16 plPop=5 plN=1 kop=0

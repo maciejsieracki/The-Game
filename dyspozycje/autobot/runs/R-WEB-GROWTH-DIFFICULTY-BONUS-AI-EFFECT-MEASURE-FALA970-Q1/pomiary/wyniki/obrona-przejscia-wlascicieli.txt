@@ -1,0 +1,8 @@
+normal 42 B liczba miast w zrzucie {1: 55, 10: 55, 20: 55, 30: 99, 40: 133} przejscia T1-40 {'cs->ai': 38, 'nowe_id': 78, 'nowe_id_ai': 78, 'gracz->ai': 1}
+normal 42 C liczba miast w zrzucie {1: 55, 10: 55, 20: 55, 30: 93, 40: 128} przejscia T1-40 {'cs->ai': 38, 'nowe_id': 73, 'nowe_id_ai': 73}
+normal 7 B liczba miast w zrzucie {1: 56, 10: 56, 20: 56, 30: 110, 40: 147} przejscia T1-40 {'cs->ai': 39, 'nowe_id': 91, 'nowe_id_ai': 91}
+normal 7 C liczba miast w zrzucie {1: 56, 10: 56, 20: 56, 30: 111, 40: 145} przejscia T1-40 {'cs->ai': 39, 'nowe_id': 89, 'nowe_id_ai': 89}
+hard 42 B liczba miast w zrzucie {1: 55, 10: 62, 20: 128, 30: 146, 40: 149} przejscia T1-40 {'cs->ai': 25, 'nowe_id': 94, 'nowe_id_ai': 94, 'gracz->barb': 1, 'ai->barb': 12, 'barb->ai': 5}
+hard 42 C liczba miast w zrzucie {1: 55, 10: 68, 20: 130, 30: 150, 40: 152} przejscia T1-40 {'cs->ai': 25, 'nowe_id': 97, 'nowe_id_ai': 97, 'ai->barb': 7, 'barb->ai': 3}
+hard 7 B liczba miast w zrzucie {1: 56, 10: 62, 20: 131, 30: 154, 40: 154} przejscia T1-40 {'cs->ai': 26, 'nowe_id': 98, 'nowe_id_ai': 98, 'gracz->barb': 1, 'ai->barb': 10, 'barb->ai': 5}
+hard 7 C liczba miast w zrzucie {1: 56, 10: 73, 20: 139, 30: 155, 40: 156} przejscia T1-40 {'cs->ai': 26, 'nowe_id': 100, 'nowe_id_ai': 100, 'ai->barb': 6, 'barb->ai': 1}

@@ -1,0 +1,6 @@
+easy   s42 | T10: pary=1 d_sr=+0.00pp med=+0.00 | T20: pary=1 d_sr=+0.00pp med=+0.00 | T30: pary=1 d_sr=+0.00pp med=+0.00 | T40: pary=1 d_sr=+0.00pp med=+0.00
+easy   s 7 | T10: pary=1 d_sr=+0.00pp med=+0.00 | T20: pary=1 d_sr=+0.00pp med=+0.00 | T30: pary=1 d_sr=+0.00pp med=+0.00 | T40: pary=1 d_sr=+0.00pp med=+0.00
+normal s42 | T10: pary=1 d_sr=+0.00pp med=+0.00 | T20: pary=1 d_sr=+0.00pp med=+0.00 | T30: pary=1 d_sr=-3.00pp med=-3.00 | T40: pary=0
+normal s 7 | T10: pary=1 d_sr=+0.00pp med=+0.00 | T20: pary=1 d_sr=+0.00pp med=+0.00 | T30: pary=1 d_sr=+0.00pp med=+0.00 | T40: pary=1 d_sr=+0.00pp med=+0.00
+hard   s42 | T10: pary=1 d_sr=+0.00pp med=+0.00 | T20: pary=1 d_sr=+0.00pp med=+0.00 | T30: pary=0 | T40: pary=0
+hard   s 7 | T10: pary=1 d_sr=+0.00pp med=+0.00 | T20: pary=1 d_sr=+0.00pp med=+0.00 | T30: pary=0 | T40: pary=0

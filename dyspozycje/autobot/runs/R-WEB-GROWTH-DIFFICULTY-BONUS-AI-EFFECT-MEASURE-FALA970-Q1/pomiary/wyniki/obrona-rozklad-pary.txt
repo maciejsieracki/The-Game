@@ -1,0 +1,16 @@
+normal 42 T 10 pary AI 13 zgodne z 1.5*trudnosc: 5 niezgodne (id,dTrud,dBase,dTot): [('city4', 1, -0.5, -0.75), ('city8', 1, 0.75, 1.5), ('city16', 1, -0.5, -0.75)] liczba niezgodnych 8
+normal 42 T 20 pary AI 13 zgodne z 1.5*trudnosc: 3 niezgodne (id,dTrud,dBase,dTot): [('city4', 1, -2.5, -2.25), ('city12', 1, 0, 0), ('city16', 1, -1.5, -0.75)] liczba niezgodnych 10
+normal 42 T 30 pary AI 76 zgodne z 1.5*trudnosc: 8 niezgodne (id,dTrud,dBase,dTot): [('city7', 1, -1.5, -2.25), ('city8', 1, 8, 12.0), ('city9', 1, 1.75, 1.5)] liczba niezgodnych 68
+normal 42 T 40 pary AI 121 zgodne z 1.5*trudnosc: 21 niezgodne (id,dTrud,dBase,dTot): [('city4', 1, 2, 3.0), ('city5', 1, 2, 3.0), ('city6', 1, 2, 3.0)] liczba niezgodnych 100
+normal 7 T 10 pary AI 13 zgodne z 1.5*trudnosc: 9 niezgodne (id,dTrud,dBase,dTot): [('city4', 1, -0.5, -0.75), ('city24', 1, -0.5, -2.25), ('city32', 1, 2.5, 3.75)] liczba niezgodnych 4
+normal 7 T 20 pary AI 13 zgodne z 1.5*trudnosc: 3 niezgodne (id,dTrud,dBase,dTot): [('city4', 1, -1, -1.5), ('city12', 1, 0, 0.0), ('city16', 1, 1.875, 3.75)] liczba niezgodnych 10
+normal 7 T 30 pary AI 96 zgodne z 1.5*trudnosc: 21 niezgodne (id,dTrud,dBase,dTot): [('city4', 1, -0.75, 1.5), ('city7', 1, 4, 6), ('city8', 1, 1, 0.0)] liczba niezgodnych 75
+normal 7 T 40 pary AI 138 zgodne z 1.5*trudnosc: 25 niezgodne (id,dTrud,dBase,dTot): [('city5', 1, 0, 0.0), ('city6', 1, 5, 7.5), ('city7', 1, 0, 0.0)] liczba niezgodnych 113
+hard 42 T 10 pary AI 52 zgodne z 1.5*trudnosc: 11 niezgodne (id,dTrud,dBase,dTot): [('city4', 2, 0.5, 2.25), ('city5', 2, -1.5, -2.25), ('city6', 2, -0.5, 2.25)] liczba niezgodnych 41
+hard 42 T 20 pary AI 119 zgodne z 1.5*trudnosc: 7 niezgodne (id,dTrud,dBase,dTot): [('city4', 2, 1.0, 0.0), ('city5', 2, -1.0, -1.5), ('city6', 2, 1.0, 1.5)] liczba niezgodnych 112
+hard 42 T 30 pary AI 131 zgodne z 1.5*trudnosc: 14 niezgodne (id,dTrud,dBase,dTot): [('city5', 2, 1.2999999999999998, 3), ('city8', 2, 3, 4.5), ('city9', 2, 0.0, 0.0)] liczba niezgodnych 117
+hard 42 T 40 pary AI 131 zgodne z 1.5*trudnosc: 30 niezgodne (id,dTrud,dBase,dTot): [('city4', 2, 3, 4.5), ('city8', 2, 3, 4.5), ('city9', 2, 1.2999999999999998, 3.0)] liczba niezgodnych 101
+hard 7 T 10 pary AI 52 zgodne z 1.5*trudnosc: 11 niezgodne (id,dTrud,dBase,dTot): [('city5', 2, 1.2999999999999998, 1.5), ('city6', 2, 0.6500000000000004, 3.0), ('city7', 2, 0.6500000000000004, 3.0)] liczba niezgodnych 41
+hard 7 T 20 pary AI 124 zgodne z 1.5*trudnosc: 5 niezgodne (id,dTrud,dBase,dTot): [('city4', 2, -0.5, -0.75), ('city5', 2, -0.9749999999999996, -0.75), ('city6', 2, -0.5, -0.75)] liczba niezgodnych 119
+hard 7 T 30 pary AI 141 zgodne z 1.5*trudnosc: 13 niezgodne (id,dTrud,dBase,dTot): [('city4', 2, 0.5, 0.75), ('city5', 2, 0.6499999999999995, 3.0), ('city6', 2, 1.5, 2.25)] liczba niezgodnych 128
+hard 7 T 40 pary AI 138 zgodne z 1.5*trudnosc: 29 niezgodne (id,dTrud,dBase,dTot): [('city4', 2, 0, 0.0), ('city5', 2, 1, 1.5), ('city6', 2, 0, 0.0)] liczba niezgodnych 109
