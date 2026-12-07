@@ -31,6 +31,8 @@ P1. Pociski nie odnawiają się w bitwie. WYJĄTEK: jednostki obrońcy mające m
 ## Dopiski 2026-12-07 (Q98–Q100)
 Z6. (Q99=A) Zblokowana jednostka gracza w bitwie ręcznej NIE dostaje rozkazu ataku na innego wroga — walczy tylko z wiążącym; może uciec albo czekać.
 Z7. (Q100=A) Przy kilku przylegających wrogach zblokowana jednostka bije tego, z którym zwarła się PIERWSZA; gdy ten zginie/ucieknie — najstarszego z pozostałych wiążących.
+Z8. (Q107=A, 2026-12-07) Rozbita jednostka w zwarciu zwykle ginie, bo zwycięzcy ją doganiają (reguła pościgu zostaje, bez opóźnienia doganiania).
+Z9. (Q108=B, 2026-12-07) Konnica ZWARCIOWA (walcząca wręcz, bez ataku z dystansu) jest WYJĄTKIEM od zblokowania, tak jak Hastati/Evocati/Triari: po ciosie zachowuje „uderz i odskocz”. Konnica strzelecka (łucznicza), jeźdźcy z oszczepami (atak dystansowy) i rydwany mają osobne reguły (D1–D5) i NIE wchodzą w ten wyjątek.
 A1. (Q98) Zasadzka: strona, która wpadła w zasadzkę, rozstawia się jak dziś. Strona zastawiająca (atakująca) dostaje dodatkowy obszar rozstawienia z trzech stron w kształcie C (cały teren poza polami zajętymi przez jednostkę w zasadzce, z jednopolową odległością). Paczka osobna, SEKWENCYJNIE po B3 (dotyka battleScene.ts).
 
 ## Czego NIE ma w zakresie

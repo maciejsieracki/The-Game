@@ -32911,3 +32911,8 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 
 ### ECHO 2026-12-07 — Q106 (rzeki: parametry jako cele, nie warunki „wszystko albo nic”) — STATUS: ODPOWIEDZIANE (własna odpowiedź właściciela)
 - **Q106**: każdy parametr generowania rzek jest wartością DOCELOWĄ; gdy jej nie da się osiągnąć, akceptowany jest niższy osiągnięty wynik zamiast odrzucenia/skasowania („wszystko albo nic”). Zmienić WSZYSTKIE reguły w ten sposób, BEZ zmiany wartości parametrów; dopiero po tym i pomiarze ocenić, czy parametry w ogóle wymagają zmian. Wykonanie: czat „Rzeki” (session_01Eq7NKHrPAMfpMFNypRqSV7); przekazanie dyspozycje/_handoff/RZEKI-GALAZ-2026-12-07/README.md §0.
+
+### ECHO 2026-12-07 — Q107/Q108 (los rozbitych, konnica) + zgody na FALE — STATUS: ODPOWIEDZIANE
+- **Q107** = **A**: rozbita jednostka w zwarciu zwykle ginie, bo zwycięzcy ją doganiają (bez zmiany zachowania).
+- **Q108** = **B**: konnica zwarciowa (bez ataku z dystansu) jest wyjątkiem od zblokowania jak Rzymianie — zachowuje „uderz i odskocz”. Konnica strzelecka, jeźdźcy z oszczepami i rydwany: osobne reguły. Wykonanie: pakiet B2b po B3.
+- **Zgody na FALE (formularz):** FALA niebitewna = A (wdrożona jako FALA 970); FALA generatora SPEEDUP2 = A (w toku jako FALA 971); napis o limicie rywali w Kamieniu = A (tylko gdy limit z puli epoki, bez zmian).
