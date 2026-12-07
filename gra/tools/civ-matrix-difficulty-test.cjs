@@ -172,6 +172,15 @@ const unfedHuman = runPostCentral('easy', 7, [0, 7], 2, false);
 eq(hotseat.growth, 12.5, 'hotseat human owner 7 gets Bronze +3 plus Easy +2 p.p.');
 eq(aiWithHumanSeat.growth, 10.5, 'AI owner outside human seats gets Bronze +3 only');
 eq(unfedHuman.fractional, 0, 'unfed human city receives no fractional population growth');
+// R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1: production path for a listed AI civilization
+// (owner 8 is not a human seat). Measured at the maximum growth pace 'wysoki' (x1.5, the default of
+// applyPostCentralPopulationGrowth), so the expected step is the bonus step x1.5: Normal +1 -> +1.5, Hard +2 -> +3.
+const AI_PROD_MAX_PACE = 1.5;
+const aiProdEasy = runPostCentral('easy', 8, [0], 1);
+const aiProdNormal = runPostCentral('normal', 8, [0], 1);
+const aiProdHard = runPostCentral('hard', 8, [0], 1);
+eq(aiProdNormal.growth - aiProdEasy.growth, 1 * AI_PROD_MAX_PACE, 'production AI civ Normal adds +1 p.p. (x1.5 max pace) over Easy (inverse bonus)');
+eq(aiProdHard.growth - aiProdEasy.growth, 2 * AI_PROD_MAX_PACE, 'production AI civ Hard adds +2 p.p. (x1.5 max pace) over Easy (inverse bonus)');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed > 0 ? 1 : 0);
