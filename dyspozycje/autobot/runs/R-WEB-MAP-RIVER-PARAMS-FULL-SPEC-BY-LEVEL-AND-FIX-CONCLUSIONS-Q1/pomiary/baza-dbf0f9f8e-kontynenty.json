@@ -1,0 +1,317 @@
+[
+ {
+  "type": "kontynenty",
+  "seed": 42,
+  "level": "low",
+  "ms": 55529,
+  "nMasses5": 21,
+  "nPaths": 482,
+  "pathHexes": 2301,
+  "kinds": {
+   "main": 10,
+   "medium": 44,
+   "tributary": 236,
+   "short": 192
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 0
+   },
+   {
+    "masses": 8,
+    "withRiver": 8,
+    "paths": 13
+   },
+   {
+    "masses": 11,
+    "withRiver": 11,
+    "paths": 430
+   }
+  ],
+  "hashTeren": "29619c97006709372da0981c1ea76e96",
+  "hashNakl": "e667b793c504f3cd76821a00aff9feca",
+  "hashWioska": "2ee88b276684be3548ec4ddd69fc5fe0"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 42,
+  "level": "medium",
+  "ms": 40341,
+  "nMasses5": 21,
+  "nPaths": 591,
+  "pathHexes": 2495,
+  "kinds": {
+   "main": 8,
+   "medium": 39,
+   "tributary": 237,
+   "short": 307
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 0
+   },
+   {
+    "masses": 8,
+    "withRiver": 8,
+    "paths": 12
+   },
+   {
+    "masses": 11,
+    "withRiver": 11,
+    "paths": 544
+   }
+  ],
+  "hashTeren": "66cb2d1dca510b19dadbaf9a3239ab52",
+  "hashNakl": "ee21d347ae5fed27adc58f821c062ac6",
+  "hashWioska": "983ffc76be9f4de1263e0b4f0526b05d"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 42,
+  "level": "high",
+  "ms": 33586,
+  "nMasses5": 21,
+  "nPaths": 630,
+  "pathHexes": 2696,
+  "kinds": {
+   "main": 7,
+   "medium": 43,
+   "tributary": 262,
+   "short": 318
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 1
+   },
+   {
+    "masses": 8,
+    "withRiver": 8,
+    "paths": 10
+   },
+   {
+    "masses": 11,
+    "withRiver": 11,
+    "paths": 582
+   }
+  ],
+  "hashTeren": "0166af3d6efeec896e9510e2e9793a52",
+  "hashNakl": "f4409bfd991fb498802b519fe6f24c68",
+  "hashWioska": "c6f11d913f554143c36261f3e28795fd"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 7,
+  "level": "low",
+  "ms": 45145,
+  "nMasses5": 29,
+  "nPaths": 523,
+  "pathHexes": 2384,
+  "kinds": {
+   "main": 11,
+   "medium": 46,
+   "tributary": 255,
+   "short": 211
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 0
+   },
+   {
+    "masses": 13,
+    "withRiver": 13,
+    "paths": 15
+   },
+   {
+    "masses": 14,
+    "withRiver": 14,
+    "paths": 463
+   }
+  ],
+  "hashTeren": "1c1b9e37eb1cdd2381d7c7eb07970ade",
+  "hashNakl": "77566e21cf0f6d6315b80577fb4aa334",
+  "hashWioska": "5dba738aed7c7662b1393399ed454dd8"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 7,
+  "level": "medium",
+  "ms": 38185,
+  "nMasses5": 29,
+  "nPaths": 642,
+  "pathHexes": 2552,
+  "kinds": {
+   "main": 7,
+   "medium": 34,
+   "tributary": 213,
+   "short": 388
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 0
+   },
+   {
+    "masses": 13,
+    "withRiver": 13,
+    "paths": 14
+   },
+   {
+    "masses": 14,
+    "withRiver": 14,
+    "paths": 585
+   }
+  ],
+  "hashTeren": "432afc68e15d85e73ea33df309ff25f3",
+  "hashNakl": "2eec87b6e1281fc298e8587bde140852",
+  "hashWioska": "f7226af2dfd171bd26c147aad5532f48"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 7,
+  "level": "high",
+  "ms": 41580,
+  "nMasses5": 29,
+  "nPaths": 614,
+  "pathHexes": 2534,
+  "kinds": {
+   "main": 6,
+   "medium": 35,
+   "tributary": 224,
+   "short": 349
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 1
+   },
+   {
+    "masses": 13,
+    "withRiver": 13,
+    "paths": 21
+   },
+   {
+    "masses": 14,
+    "withRiver": 14,
+    "paths": 551
+   }
+  ],
+  "hashTeren": "be861cd101d83e3ea84f9da61724a935",
+  "hashNakl": "cef9fdacfdaf66300bf00645c4b80a94",
+  "hashWioska": "ae4ce7e60e9b6dc4f37ecc8e1ec4f402"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 123,
+  "level": "low",
+  "ms": 50490,
+  "nMasses5": 32,
+  "nPaths": 487,
+  "pathHexes": 2383,
+  "kinds": {
+   "main": 10,
+   "medium": 44,
+   "tributary": 242,
+   "short": 191
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 2
+   },
+   {
+    "masses": 21,
+    "withRiver": 21,
+    "paths": 32
+   },
+   {
+    "masses": 9,
+    "withRiver": 9,
+    "paths": 408
+   }
+  ],
+  "hashTeren": "1f79bda931063f02120513f0558f057a",
+  "hashNakl": "b725955b4b970a5ca5ecdaae2c13726e",
+  "hashWioska": "619aeb7cac6354592242811d7c416e74"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 123,
+  "level": "medium",
+  "ms": 97410,
+  "nMasses5": 32,
+  "nPaths": 522,
+  "pathHexes": 2271,
+  "kinds": {
+   "main": 7,
+   "medium": 32,
+   "tributary": 192,
+   "short": 291
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 1
+   },
+   {
+    "masses": 21,
+    "withRiver": 21,
+    "paths": 27
+   },
+   {
+    "masses": 9,
+    "withRiver": 9,
+    "paths": 442
+   }
+  ],
+  "hashTeren": "110a8a53db5ee70bd144b83e5092c391",
+  "hashNakl": "15c6d61d2fefffdc52f50f6db3c4e738",
+  "hashWioska": "7b9865c2aa4f2d9a3145b6c15be14e8e"
+ },
+ {
+  "type": "kontynenty",
+  "seed": 123,
+  "level": "high",
+  "ms": 42180,
+  "nMasses5": 32,
+  "nPaths": 587,
+  "pathHexes": 2671,
+  "kinds": {
+   "main": 7,
+   "medium": 48,
+   "tributary": 286,
+   "short": 246
+  },
+  "classes": [
+   {
+    "masses": 2,
+    "withRiver": 1,
+    "paths": 1
+   },
+   {
+    "masses": 21,
+    "withRiver": 21,
+    "paths": 39
+   },
+   {
+    "masses": 9,
+    "withRiver": 9,
+    "paths": 511
+   }
+  ],
+  "hashTeren": "fcbe18a0b11dcb7e92182bbbf048c95e",
+  "hashNakl": "d6e17f6e44b2135d8fb547eeee618140",
+  "hashWioska": "3a5c54edee0cc5a7876167a67d7542a2"
+ }
+]

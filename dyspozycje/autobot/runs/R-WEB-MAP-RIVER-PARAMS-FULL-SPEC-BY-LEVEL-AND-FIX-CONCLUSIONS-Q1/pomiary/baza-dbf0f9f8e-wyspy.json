@@ -1,0 +1,311 @@
+[
+ {
+  "type": "wyspy",
+  "seed": 42,
+  "level": "low",
+  "ms": 74118,
+  "nMasses5": 45,
+  "nPaths": 680,
+  "pathHexes": 2508,
+  "kinds": {
+   "main": 8,
+   "medium": 34,
+   "tributary": 166,
+   "short": 472
+  },
+  "classes": [
+   {
+    "masses": 4,
+    "withRiver": 1,
+    "paths": 0
+   },
+   {
+    "masses": 16,
+    "withRiver": 16,
+    "paths": 20
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 604
+   }
+  ],
+  "hashTeren": "d3b31b9c02e8df521058df57a4e68d13",
+  "hashNakl": "1eb05e24cae55510e082abaf4da72083",
+  "hashWioska": "f356f6ed1a5c99ed261ff57330615a81"
+ },
+ {
+  "type": "wyspy",
+  "seed": 42,
+  "level": "medium",
+  "ms": 65362,
+  "nMasses5": 45,
+  "nPaths": 818,
+  "pathHexes": 2730,
+  "kinds": {
+   "main": 7,
+   "medium": 28,
+   "tributary": 142,
+   "short": 641
+  },
+  "classes": [
+   {
+    "masses": 4,
+    "withRiver": 1,
+    "paths": 1
+   },
+   {
+    "masses": 16,
+    "withRiver": 16,
+    "paths": 14
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 746
+   }
+  ],
+  "hashTeren": "3dcc5c3b1c4d09fe5717030016836535",
+  "hashNakl": "7e1d5bc244e22116a2e6414800b12a7b",
+  "hashWioska": "4c1ca70ebd2c50403cc3f5851101e173"
+ },
+ {
+  "type": "wyspy",
+  "seed": 42,
+  "level": "high",
+  "ms": 56052,
+  "nMasses5": 45,
+  "nPaths": 947,
+  "pathHexes": 2718,
+  "kinds": {
+   "main": 2,
+   "medium": 8,
+   "tributary": 42,
+   "short": 895
+  },
+  "classes": [
+   {
+    "masses": 4,
+    "withRiver": 1,
+    "paths": 0
+   },
+   {
+    "masses": 16,
+    "withRiver": 16,
+    "paths": 14
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 885
+   }
+  ],
+  "hashTeren": "3f42f23fa1951090e4f5e16e6f184458",
+  "hashNakl": "140697cf18f753041a4adddad742df9a",
+  "hashWioska": "8431d3a166c958862a9373f5d739dc3f"
+ },
+ {
+  "type": "wyspy",
+  "seed": 7,
+  "level": "low",
+  "ms": 69050,
+  "nMasses5": 56,
+  "nPaths": 656,
+  "pathHexes": 2332,
+  "kinds": {
+   "main": 7,
+   "medium": 28,
+   "tributary": 141,
+   "short": 480
+  },
+  "classes": [
+   {
+    "masses": 4,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 35
+   },
+   {
+    "masses": 27,
+    "withRiver": 27,
+    "paths": 567
+   }
+  ],
+  "hashTeren": "7a07f461cf4c2b0e2b2bb881a8592ade",
+  "hashNakl": "a8f404762e66a007d83e4c24aec435d2",
+  "hashWioska": "293b99640a3ab616c785c4651f0bb840"
+ },
+ {
+  "type": "wyspy",
+  "seed": 7,
+  "level": "medium",
+  "ms": 48031,
+  "nMasses5": 56,
+  "nPaths": 820,
+  "pathHexes": 2403,
+  "kinds": {
+   "main": 2,
+   "medium": 8,
+   "tributary": 41,
+   "short": 769
+  },
+  "classes": [
+   {
+    "masses": 4,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 33
+   },
+   {
+    "masses": 27,
+    "withRiver": 27,
+    "paths": 735
+   }
+  ],
+  "hashTeren": "64edd0aee7e7863b76e3a68d0be7c5ab",
+  "hashNakl": "19c9ba2f766059c1062df238623848b5",
+  "hashWioska": "0fbd48455f03e0e653d397797f3275a2"
+ },
+ {
+  "type": "wyspy",
+  "seed": 7,
+  "level": "high",
+  "ms": 49307,
+  "nMasses5": 56,
+  "nPaths": 981,
+  "pathHexes": 2683,
+  "kinds": {
+   "short": 981
+  },
+  "classes": [
+   {
+    "masses": 4,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 34
+   },
+   {
+    "masses": 27,
+    "withRiver": 27,
+    "paths": 882
+   }
+  ],
+  "hashTeren": "ae9becaedddb2ed0abcb655f786f3029",
+  "hashNakl": "741c398193cc3a62c76446e476ada381",
+  "hashWioska": "d3e5d3352a68cb76c6963f767750e0c5"
+ },
+ {
+  "type": "wyspy",
+  "seed": 123,
+  "level": "low",
+  "ms": 69758,
+  "nMasses5": 55,
+  "nPaths": 628,
+  "pathHexes": 2266,
+  "kinds": {
+   "main": 6,
+   "medium": 24,
+   "tributary": 119,
+   "short": 479
+  },
+  "classes": [
+   {
+    "masses": 10,
+    "withRiver": 2,
+    "paths": 2
+   },
+   {
+    "masses": 20,
+    "withRiver": 20,
+    "paths": 25
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 548
+   }
+  ],
+  "hashTeren": "36db56e27129d49e177ca5d6acd03aa6",
+  "hashNakl": "798ae782d321ab693cc460775f08c8ad",
+  "hashWioska": "e0c1b40068d9c8d5d3c6a864f22ab992"
+ },
+ {
+  "type": "wyspy",
+  "seed": 123,
+  "level": "medium",
+  "ms": 58911,
+  "nMasses5": 55,
+  "nPaths": 871,
+  "pathHexes": 2549,
+  "kinds": {
+   "main": 2,
+   "medium": 8,
+   "tributary": 44,
+   "short": 817
+  },
+  "classes": [
+   {
+    "masses": 10,
+    "withRiver": 2,
+    "paths": 2
+   },
+   {
+    "masses": 20,
+    "withRiver": 20,
+    "paths": 23
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 801
+   }
+  ],
+  "hashTeren": "bbd49aa17b19db54f669eb200ce9ee89",
+  "hashNakl": "22697b0943dea667cdeb7bc45f716ce0",
+  "hashWioska": "2e8cba9a18c52280f21a28fa2065c7a9"
+ },
+ {
+  "type": "wyspy",
+  "seed": 123,
+  "level": "high",
+  "ms": 48331,
+  "nMasses5": 55,
+  "nPaths": 987,
+  "pathHexes": 2713,
+  "kinds": {
+   "short": 987
+  },
+  "classes": [
+   {
+    "masses": 10,
+    "withRiver": 2,
+    "paths": 3
+   },
+   {
+    "masses": 20,
+    "withRiver": 20,
+    "paths": 26
+   },
+   {
+    "masses": 25,
+    "withRiver": 25,
+    "paths": 908
+   }
+  ],
+  "hashTeren": "3386f8ae3f3820f11a5f6bc77c2d86ad",
+  "hashNakl": "a790a829cab0b6ff0fde4077040ed05c",
+  "hashWioska": "3c912d56e1fdcfc0e26c64c60fdfa313"
+ }
+]

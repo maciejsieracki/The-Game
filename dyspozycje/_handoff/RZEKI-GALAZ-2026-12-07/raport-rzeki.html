@@ -1,0 +1,199 @@
+<title>Raport o rzekach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Układ: wąska kolumna raportu, spis treści na górze, tabele przewijane w poziomie. Kolor: chłodna zieleń rzeki jako jedyny akcent. */
+:root{--bg:#f6f8f7;--fg:#17211f;--muted:#51605c;--line:#d3dcd9;--card:#ffffff;--accent:#0b6e63;--accent-soft:#dff0ed;--warn:#8a5a00;--warn-soft:#fbefd2;--bad:#9b2c2c;--head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1715;--fg:#e4ece9;--muted:#9db0aa;--line:#2b3a36;--card:#16211e;--accent:#5fc9b8;--accent-soft:#17332e;--warn:#e3b45b;--warn-soft:#33290f;--bad:#f08a8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1715;--fg:#e4ece9;--muted:#9db0aa;--line:#2b3a36;--card:#16211e;--accent:#5fc9b8;--accent-soft:#17332e;--warn:#e3b45b;--warn-soft:#33290f;--bad:#f08a8a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:880px;margin:0 auto}
+h1,h2,h3{font-family:var(--head);text-wrap:balance;line-height:1.2}
+h1{font-size:2rem;margin:0 0 .4rem}h2{font-size:1.4rem;margin:2.4rem 0 .6rem;padding-top:.4rem;border-top:1px solid var(--line)}h3{font-size:1.1rem;margin:1.6rem 0 .4rem}
+p,li{max-width:70ch}.lead{color:var(--muted);font-size:1.05rem}
+.toc{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:1rem 0;padding:0;list-style:none}.toc a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.9rem 1.1rem;margin:1rem 0}
+.box.warn{background:var(--warn-soft);border-color:var(--warn)}
+.box.key{background:var(--accent-soft);border-color:var(--accent)}
+.tw{overflow-x:auto;margin:.8rem 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem .7rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--head);font-weight:600;background:var(--accent-soft);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.75rem;padding:.05em .5em;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--accent);border-color:var(--accent)}.tag.h{color:var(--warn);border-color:var(--warn)}
+ol.steps{padding-left:1.2rem}ol.steps li{margin:.5rem 0}
+small,.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<main>
+<h1>Raport o rzekach</h1>
+<p class="lead">Jak powstają rzeki na mapie, jakie parametry decydują o ich liczbie na poziomach Mało, Normalnie i Dużo, co pokazały pomiary i eksperymenty oraz co warto naprawić. Wszystko dla kandydata generatora z FALI 969 (rzeki działają tak samo jak w FALI 969). Nazwy parametrów w nawiasach pozwalają odnaleźć je w kodzie.</p>
+<ul class="toc">
+<li><a href="#wnioski">Najważniejsze wnioski</a></li><li><a href="#proces">1. Jak powstają rzeki</a></li><li><a href="#ziarno">2. Ziarno</a></li><li><a href="#poziomy">3. Parametry wg poziomu</a></li><li><a href="#rozmiar">4. Rozmiar mapy</a></li><li><a href="#ladu">5. Wielkość lądu</a></li><li><a href="#pomiary">6. Pomiary</a></li><li><a href="#eksperymenty">7. Eksperymenty</a></li><li><a href="#warianty">8. Warianty A, B, C</a></li><li><a href="#naprawa">9. Do naprawy</a></li><li><a href="#brak">10. Nie zmierzono</a></li>
+</ul>
+
+<h2 id="wnioski">Najważniejsze wnioski</h2>
+<div class="box key"><ul>
+<li><b>Dużo ma najtrudniejszy warunek dla rzek głównych.</b> Wymagana minimalna długość głównej rzeki to 15 (Mało), 25 (Normalnie), 35 (Dużo) pól na mapie Standardowy. Przez to na wyspach średnio wychodzi 7,0 / 3,7 / 0,7 rzek głównych na mapę, czyli odwrotnie niż powinno.</li>
+<li><b>Lądy do 8 pól prawie nigdy nie mają rzeki</b> (89 na 100). Przyczyna: krótkie cieki do morza są dozwolone dopiero od lądów 8-polowych.</li>
+<li><b>Lądy 9–56 pól mają rzeki, ale poziom prawie nie działa.</b> Mnożnik poziomu (Mało 0,6, Normalnie 1, Dużo 3) liczy rzeki główne tylko na lądach od 57 pól. Na mniejszych rzeki pochodzą z dosiewu i krótkich cieków, które poziomu nie znają.</li>
+<li><b>Sam próg 57 pól nie jest jedyną przyczyną</b>: obniżenie go do 20 dało tylko +2–3% rzek (eksperyment E2).</li>
+<li><b>Limit 6 rzek na poziomie Dużo (decyzja Q66) nie zmienia nic</b> na dziewięciu zmierzonych mapach (E4).</li>
+<li><b>Niemonotonia na małej pangei</b> (Mało ma więcej rzek niż Normalnie) to szum ziarna, nie błąd poziomu (E5).</li>
+<li><b>Poziom rzek przesuwa losowania całej mapy po etapie rzek</b>: kształt lądu jest ten sam, ale teren bazowy, nakładki i wioski różnią się między poziomami tego samego ziarna.</li>
+</ul></div>
+<div class="box warn"><b>Czego brakuje:</b> nie zmierzono czasu generowania wariantów, wykluczeń terenu (pustynia, lodowiec, góry, jezioro), skali usuwania rzek przez wymuszanie proporcji 1:4:16 ani map Ogromny i Superogromny. Szczegóły w sekcji 10.</div>
+
+<h2 id="proces">1. Jak powstają rzeki, krok po kroku</h2>
+<ol class="steps">
+<li><b>Ziarno i jeden strumień losowań.</b> Z numeru ziarna powstaje jeden generator liczb losowych dla całej mapy (<code>mulberry32</code>, <code>generator.ts:170–172</code>). Każdy etap bierze z niego kolejne liczby.</li>
+<li><b>Kształt lądu i wybrzeża.</b> Nie zależy od poziomu rzek. Potwierdzone pomiarem: maska lądu i morza jest identyczna na wszystkich poziomach tego samego ziarna.</li>
+<li><b>Parametry rzek z poziomu i rozmiaru</b> (<code>resolveRiverMapParams</code>): minimalna i maksymalna długość rzeki, wielkość komórek dosiewu, długość meandrów i ogona ujścia.</li>
+<li><b>Rzeki główne, średnie i małe</b> (<code>generateRiverTree</code>), tylko na lądach od 57 pól. Budżet głównych: <code>max(1, round(pola ÷ 140 × mnożnik poziomu))</code>. Każda główna dostaje do 4 średnich, a każda średnia do 4 małych (proporcja 1 : 4 : 16).</li>
+<li><b>Czyszczenie.</b> Usuwane są rzeki bez ujścia w prawdziwym morzu oraz osierocone ścieżki.</li>
+<li><b>Dosiew pokrycia</b> (<code>topUpRiverGridCoverage</code>): dokłada rzeki tam, gdzie pola lądu są za daleko od jakiejkolwiek rzeki (domyślnie dalej niż 5 pól).</li>
+<li><b>Wymuszenie proporcji i krótkie cieki</b> (<code>enforceRiverTreeParentRatio</code>): usuwa rzeki główne z niepełnym drzewem, a potem dokłada krótkie cieki do morza (do 8 pól długości) na lądach od 8 pól, a przy ustawieniu Q47=B także na lądach powyżej 56 pól.</li>
+<li><b>Ujścia i domknięcia</b> (<code>ensureRiverOutlets</code>, odstęp ujść wzdłuż wybrzeża).</li>
+<li><b>Dalsze etapy mapy</b> (ulgi, lasy, złoża, start graczy) nie dodają rzek, ale biorą losowania z tego samego strumienia.</li>
+</ol>
+<p><span class="tag">Rodzaje rzek</span> główna (z głębi lądu do ujścia), średnia (dopływ głównej), mała (dopływ średniej), krótki ciek (samodzielna, do 8 pól, prosto do morza).</p>
+
+<h2 id="ziarno">2. Ziarno i losowość</h2>
+<ul>
+<li>Jedno ziarno daje jedną mapę. Wszystko bierze liczby z jednego strumienia, więc zmiana liczby losowań w rzekach przesuwa wszystko, co dzieje się później: teren, złoża, wioski.</li>
+<li>Liczba losowań w rzekach zależy od poziomu (budżet głównych, liczba prób, odrzucenia krótkich tras, wybór ujścia, losowanie gałęzi).</li>
+<li><b>Skutek (zmierzony, E5):</b> poziom zmienia stan losowań po etapie rzek, więc przy tym samym ziarnie teren bazowy, nakładki i wioski różnią się między poziomami. Sam kształt lądu pozostaje ten sam.</li>
+<li>Szum ziarna na małej mapie jest większy niż różnica między poziomami (np. mała pangea, ziarna 42, 7, 123 daje Mało/Normalnie/Dużo: 231 / 181 / 258, 206 / 224 / 265, 233 / 197 / 245 rzek).</li>
+<li><b>Możliwa poprawka:</b> osobne podstrumienie losowań dla rzek, żeby poziom nie przesuwał reszty mapy. Zmieniłaby każdą mapę, więc wymaga Twojej decyzji.</li>
+</ul>
+
+<h2 id="poziomy">3. Parametry wg poziomu Mało / Normalnie / Dużo</h2>
+<p>Wartości dla mapy Standardowy (168×120). Rodzaj: <b>twardy</b> = odrzuca trasę lub rzekę, <b>miękki</b> = steruje budżetem lub celem.</p>
+<div class="tw"><table>
+<tr><th>Parametr</th><th>Co oznacza w grze</th><th class="n">Mało</th><th class="n">Normalnie</th><th class="n">Dużo</th><th>Rodzaj</th></tr>
+<tr><td><code>minLen</code></td><td>Minimalna długość rzeki głównej (pola)</td><td class="n">15</td><td class="n">25</td><td class="n">35</td><td>twardy</td></tr>
+<tr><td><code>maxLen</code></td><td>Maksymalna długość jednej trasy</td><td class="n">45</td><td class="n">75</td><td class="n">90</td><td>twardy</td></tr>
+<tr><td><code>treeTierFactor</code></td><td>Mnożnik budżetu rzek głównych</td><td class="n">0,6</td><td class="n">1</td><td class="n">3</td><td>miękki</td></tr>
+<tr><td><code>maxMediums</code></td><td>Średnich rzek na jedną główną (limit)</td><td class="n">5</td><td class="n">6</td><td class="n">10</td><td>miękki</td></tr>
+<tr><td><code>maxSmalls</code></td><td>Małych rzek na jedną średnią (limit)</td><td class="n">6</td><td class="n">8</td><td class="n">12</td><td>miękki</td></tr>
+<tr><td><code>mainCell</code> / <code>tributaryCell</code></td><td>Bok komórki siatki dosiewu (główne / dopływy)</td><td class="n">10 / 5</td><td class="n">5 / 3</td><td class="n">5 / 3</td><td>dosiew</td></tr>
+<tr><td><code>gridTraceMinLen</code></td><td>Minimalna długość rzeki z dosiewu</td><td class="n">5</td><td class="n">6</td><td class="n">6</td><td>twardy</td></tr>
+<tr><td><code>feederMinLen</code></td><td>Minimalna długość dopływu z dosiewu</td><td class="n">4</td><td class="n">5</td><td class="n">5</td><td>miękki</td></tr>
+<tr><td><code>tierCap</code></td><td>Limit z decyzji Q66 (Dużo 8 → 6)</td><td class="n">5</td><td class="n">6</td><td class="n">6</td><td>bez efektu (E4)</td></tr>
+<tr><td>Cel pokrycia wnętrza (<code>tierScale</code>)</td><td>Mnożnik dozwolonej średniej odległości pola od rzeki (mniejszy = gęściej)</td><td class="n">1,35</td><td class="n">1,10</td><td class="n">1,00</td><td>miękki</td></tr>
+<tr><td><code>worldDensity.rivers</code></td><td>Przełącznik z kreatora (niski / średni / wysoki)</td><td class="n">low</td><td class="n">medium</td><td class="n">high</td><td>sterowanie</td></tr>
+</table></div>
+<p><b>Parametry niezależne od poziomu</b> (te same wszędzie):</p>
+<div class="tw"><table>
+<tr><th>Parametr</th><th>Co oznacza</th><th class="n">Wartość</th></tr>
+<tr><td>Odstęp głównej od cudzej rzeki (<code>RIVER_TREE_MAIN_SEP</code>)</td><td>minimalny odstęp</td><td class="n">1 pole</td></tr>
+<tr><td>Odległość kandydata ujścia od morza</td><td>trasa nie może zaczynać się bliżej</td><td class="n">≥ 2 pola</td></tr>
+<tr><td>Bufor od morza (<code>RIVER_MIN_INLAND_FROM_SEA</code>)</td><td>trasa trzyma się dalej od morza</td><td class="n">2 pola</td></tr>
+<tr><td>Ogon ujścia (<code>RIVER_MOUTH_TAIL_LEN</code>)</td><td>końcowy odcinek przy ujściu</td><td class="n">5 pól</td></tr>
+<tr><td>Limit odstępu ujść (<code>maxMouthGapForLandSize</code>)</td><td>maksymalna luka między ujściami wzdłuż wybrzeża</td><td class="n">2 (lądy do 20 pól) do 7 (od 56 pól)</td></tr>
+<tr><td>Maksymalna odległość pola od rzeki w dosiewie</td><td>pola dalsze niż to dostają nową rzekę</td><td class="n">5 pól</td></tr>
+<tr><td>Krótki ciek od rzeki średniej (<code>SHORT_RIVER_MAX_DIST_FROM_MEDIUM</code>)</td><td>ciek dalej niż 5 od średniej jest usuwany</td><td class="n">5 pól</td></tr>
+<tr><td>Długość krótkiego cieku</td><td>maksymalna</td><td class="n">8 pól</td></tr>
+<tr><td>Próby budowy drzewa (<code>want × 6 + 10</code>)</td><td>limit prób znalezienia głównych</td><td class="n">zależy od budżetu</td></tr>
+<tr><td>Proporcja rzek</td><td>średnich na główną / małych na średnią</td><td class="n">4 : 4 (czyli 1 : 4 : 16)</td></tr>
+</table></div>
+<p class="muted">Parametry nieczytane w grze (legacy): <code>maxRiversForMapAndDensity</code>, <code>river_scale</code>, <code>mapGenMaxRiversBase</code>, <code>scaleMaxRiversForLand</code>, <code>riversQuotaForLandMass</code>. Ich zmiana niczego nie daje.</p>
+
+<h2 id="rozmiar">4. Rozmiar mapy</h2>
+<p>Poprawne wymiary (poprzednio błędnie podawałem Mały jako 84×60):</p>
+<div class="tw"><table>
+<tr><th>Rozmiar</th><th class="n">Wymiary</th><th class="n">Skala powierzchni</th><th class="n">minLen Mało / Norm. / Dużo</th><th class="n">maxLen Mało / Norm. / Dużo</th></tr>
+<tr><td>Maleńki</td><td class="n">76×52</td><td class="n">0,443</td><td class="n">10 / 16 / 18</td><td class="n">30 / 39 / 39</td></tr>
+<tr><td>Mały</td><td class="n">108×74</td><td class="n">0,630</td><td class="n">10 / 16 / 23</td><td class="n">30 / 48 / 55</td></tr>
+<tr><td>Standardowy</td><td class="n">168×120</td><td class="n">1,000</td><td class="n">15 / 25 / 35</td><td class="n">45 / 75 / 90</td></tr>
+<tr><td>Duży</td><td class="n">240×168</td><td class="n">1,414</td><td class="n">15 / 25 / 35</td><td class="n">45 / 75 / 105</td></tr>
+<tr><td>Ogromny</td><td class="n">336×238</td><td class="n">1,992</td><td class="n">15 / 25 / 35</td><td class="n">52 / 75 / 105</td></tr>
+<tr><td>Superogromny</td><td class="n">672×476</td><td class="n">3,983</td><td class="n">15 / 25 / 35</td><td class="n">104 / 104 / 105</td></tr>
+</table></div>
+<p>Na mapach powyżej Standardowego liczba przebiegów dosiewu spada (limit kosztu), a rozmiar wpływa na promień szukania źródeł i szukanie wzniesień.</p>
+
+<h2 id="ladu">5. Wielkość lądu</h2>
+<div class="tw"><table>
+<tr><th>Ląd (pola)</th><th>Co robi generator</th><th class="n">Rzek głównych (budżet) Mało / Norm. / Dużo</th></tr>
+<tr><td>1–4</td><td>Poza listą generatora: zero rzek.</td><td class="n">0</td></tr>
+<tr><td>5–7</td><td>Lista generatora; bez krótkich cieków (filtr od 8) — rzeka tylko z dosiewu.</td><td class="n">1 / 1 / 1 (jeśli jest)</td></tr>
+<tr><td>8–56</td><td>Krótkie cieki do morza i dosiew; bez drzewa. Limit ujść 2 (do 20 pól).</td><td class="n">1 / 1 / 1</td></tr>
+<tr><td>57–139</td><td>Pełne drzewo. Cel pokrycia wnętrza zależy od poziomu.</td><td class="n">1 / 1 / 1 (przy 100 polach: 1 / 1 / 2)</td></tr>
+<tr><td>400</td><td>Pełne drzewo, więcej rzek głównych.</td><td class="n">2 / 3 / 9</td></tr>
+<tr><td>2000</td><td>Kontynent.</td><td class="n">9 / 14 / 43</td></tr>
+</table></div>
+<p>Cel pokrycia wnętrza (średnia odległość pola lądu od rzeki, na Standardowym, ląd 400 pól): Mało 1,54, Normalnie 1,25, Dużo 1,14 pola; od 930 pól: 1,82 / 1,49 / 1,35, z dozwolonym 2% pól dalszych niż 5.</p>
+
+<h2 id="pomiary">6. Pomiary: ile rzek wychodzi na poziom</h2>
+<p>Liczba wszystkich rzek (ścieżek) na mapie, średnia z trzech ziaren (42, 7, 123).</p>
+<div class="tw"><table>
+<tr><th>Mapa</th><th class="n">Mało</th><th class="n">Normalnie</th><th class="n">Dużo</th><th class="n">Dużo względem Normalnie</th></tr>
+<tr><td>Standardowy · kontynenty</td><td class="n">497,3</td><td class="n">585,0</td><td class="n">610,3</td><td class="n">+4,3%</td></tr>
+<tr><td>Standardowy · pangea</td><td class="n">427,3</td><td class="n">488,0</td><td class="n">555,7</td><td class="n">+13,9%</td></tr>
+<tr><td>Standardowy · wyspy</td><td class="n">654,7</td><td class="n">836,3</td><td class="n">971,7</td><td class="n">+16,2%</td></tr>
+<tr><td>Mały · kontynenty</td><td class="n">310,7</td><td class="n">322,7</td><td class="n">338,3</td><td class="n">+4,8%</td></tr>
+<tr><td>Mały · pangea</td><td class="n">223,3</td><td class="n">200,7</td><td class="n">256,0</td><td class="n">+27,6% (szum ziarna)</td></tr>
+<tr><td>Standardowy · wyspy, rzeki główne</td><td class="n">7,0</td><td class="n">3,7</td><td class="n">0,7</td><td class="n">odwrotnie</td></tr>
+<tr><td>Standardowy · pangea, rzeki główne</td><td class="n">13,3</td><td class="n">12,3</td><td class="n">8,0</td><td class="n">odwrotnie</td></tr>
+<tr><td>Standardowy · kontynenty, rzeki główne</td><td class="n">10,3</td><td class="n">7,3</td><td class="n">6,7</td><td class="n">odwrotnie</td></tr>
+<tr><td>Standardowy · wyspy, krótkie cieki</td><td class="n">477</td><td class="n">742</td><td class="n">954</td><td class="n">+29%</td></tr>
+</table></div>
+<p>Pokrycie lądów rzekami: z 483 lądów do 8 pól 429 (89%) nie ma żadnej rzeki; wśród 1437 lądów większych brak rzeki ma 0. Na wersji wdrożonej przed FALĄ 969 lądów większych bez rzeki było 99 z 1299 (7,6%), a poziom Dużo nie dawał więcej rzek niż Mało.</p>
+
+<h2 id="eksperymenty">7. Eksperymenty kontrolne</h2>
+<p>Każdy eksperyment to jedna zmiana w kopii kodu poza repozytorium, reszta bez zmian. Trzy ziarna, mapa Standardowy, jeśli nie napisano inaczej.</p>
+<div class="tw"><table>
+<tr><th>Eksperyment</th><th>Zmiana</th><th>Wynik</th><th>Wniosek</th></tr>
+<tr><td>E1</td><td>Minimalna długość głównej na Dużo: 35 → 25</td><td>Rzeki główne ×1,3 do ×8 (wyspy 0,7 → 5,7); suma rzek: wyspy −8,9%, pangea +12,4%, kontynenty +1,5%</td><td><span class="tag ok">potwierdzone</span> Wymóg 35 hamuje główne na Dużo; suma zależy od mapy.</td></tr>
+<tr><td>E2a</td><td>Próg drzewa rzek: 57 → 20 pól</td><td>+2–3% rzek; różnica Dużo − Normalnie na wyspach 135 → 131</td><td><span class="tag">odrzucone</span> Sam próg nie uruchamia mnożnika poziomu na lądach 9–56.</td></tr>
+<tr><td>E2b</td><td>Próg drzewa: 57 → 8 pól</td><td>Szum (−2% do +0,8%)</td><td>Bez efektu.</td></tr>
+<tr><td>E3</td><td>Krótkie cieki od lądów 5-polowych (zamiast od 8)</td><td>Lądy 5–8 pól z rzeką: wyspy 1 z 6 → 6 z 6, kontynenty 1 z 2 → 2 z 2; łącznie +0,3% do +1,1% rzek</td><td><span class="tag ok">potwierdzone</span> Tanio dodaje rzeki najmniejszym lądom.</td></tr>
+<tr><td>E4</td><td><code>tierCap</code> Dużo: 6 → 12</td><td>Zero zmian na 9 mapach</td><td><span class="tag">bez efektu</span> Parametr jest czytany, ale na zmierzonych mapach nic nie zmienia.</td></tr>
+<tr><td>E5</td><td>Pomiar poziomu i strumienia losowań</td><td>Maska lądu identyczna na wszystkich poziomach; teren bazowy, nakładki i wioski różne</td><td><span class="tag ok">potwierdzone</span> Poziom przesuwa losowania po etapie rzek. Niemonotonia małej pangei to szum.</td></tr>
+</table></div>
+
+<h2 id="warianty">8. Propozycje: warianty A, B, C</h2>
+<p>To propozycje i nie ma w nich decyzji. „E” = poparte eksperymentem, „H” = hipoteza.</p>
+<div class="tw"><table>
+<tr><th>Parametr</th><th>Obecnie (Mało / Norm. / Dużo)</th><th>Zmiana</th><th>Wariant</th><th>Skutek</th><th>Status</th></tr>
+<tr><td>Krótkie cieki na lądach 5–7 pól</td><td>brak / brak / brak</td><td>dozwolone</td><td>A, B</td><td>lądy 5–8 z rzeką: wyspy 1/6 → 6/6; +1% rzek</td><td><span class="tag ok">E3</span></td></tr>
+<tr><td><code>minLen</code> rzeki głównej na Dużo</td><td>15 / 25 / 35</td><td>Dużo 35 → 25</td><td>C</td><td>główne ×1,3–×8; suma −9% do +12%</td><td><span class="tag ok">E1</span></td></tr>
+<tr><td>Próg drzewa</td><td>57 / 57 / 57</td><td>57 → 20</td><td>B</td><td>+2–3%; mnożnik poziomu nie działa</td><td><span class="tag ok">E2</span> (nie wystarcza)</td></tr>
+<tr><td><code>tierCap</code></td><td>5 / 6 / 6</td><td>Dużo 6 → 12</td><td>—</td><td>bez efektu</td><td><span class="tag ok">E4</span></td></tr>
+<tr><td>Mnożnik budżetu głównych</td><td>0,6 / 1 / 3</td><td>Dużo 3 → 4</td><td>C</td><td>np. ląd 2000 pól: 43 → 57 głównych</td><td><span class="tag h">H</span></td></tr>
+<tr><td>Limit średnich / małych na rodzica</td><td>5/6 · 6/8 · 10/12</td><td>Dużo ×1,5</td><td>C</td><td>nieliczone</td><td><span class="tag h">H</span></td></tr>
+<tr><td>Limit odstępu ujść (lądy 8–20 pól)</td><td>2 / 2 / 2</td><td>Dużo 2 → 3</td><td>A, B</td><td>nieliczone</td><td><span class="tag h">H</span></td></tr>
+<tr><td>Logika dla lądów 9–56 pól</td><td>bez mnożnika poziomu</td><td>nowa ścieżka z mnożnikiem poziomu</td><td>B</td><td>nikt jej nie zaprojektował ani nie zmierzył</td><td><span class="tag h">H</span></td></tr>
+</table></div>
+<ul>
+<li><b>A, najmniejsza zmiana:</b> krótkie rzeki także na małych lądach. Za: tanio i wprost „każdy ląd”. Przeciw: mogą wyglądać „przyklejone” do brzegu.</li>
+<li><b>B, poziom działa na każdym lądzie:</b> rekomendacja turnieju, ale wymaga nowej logiki dla lądów 9–56 pól, bo sam próg nie wystarcza (E2).</li>
+<li><b>C, najwięcej rzek:</b> niższy wymóg długości dla Dużo, wyższy mnożnik, więcej gałęzi. Największy wzrost, ale koszt czasu nie zmierzony.</li>
+</ul>
+
+<h2 id="naprawa">9. Wnioski do naprawy, od najważniejszych</h2>
+<ol class="steps">
+<li><b>Lądy 5–8 pól prawie bez rzek.</b> Poprawka: filtr krótkich cieków od 5 pól zamiast od 8 (E3, +0,3 do 1,1% rzek).</li>
+<li><b>Dużo ma najdłuższy wymóg dla głównych (35).</b> Poprawka: 25 jak Normalnie (E1). Główne rzeki rosną, suma zależy od typu mapy.</li>
+<li><b>Lądy 9–56 pól nie reagują na poziom.</b> Poprawka wymaga nowej logiki (wariant B); sam próg 57 nie wystarcza.</li>
+<li><b>Wymuszanie proporcji 1:4:16 usuwa całe główne rzeki</b> z niepełnym drzewem. Skala nie zmierzona; najpierw dodać licznik usuniętych rzek.</li>
+<li><b>Limit ujść 2 dla lądów 5–20 pól</b> oznacza jedną główną na małym lądzie. Poprawka: minimum 3 (wariant A), nie zmierzone.</li>
+<li><b>Wspólny strumień losowań:</b> poziom przesuwa całą mapę za rzekami. Poprawka: osobne podstrumienie dla rzek; zmieni każdą mapę, więc wymaga decyzji.</li>
+<li><b>Limit <code>tierCap</code> bez efektu</b> na zmierzonych mapach; do uporządkowania.</li>
+<li><b>Martwy kod legacy</b> (liczba rzek z dawnych parametrów): ryzyko dla gry zerowe, osobny temat porządkowy.</li>
+<li><b>Cel pokrycia wnętrza</b> (Q56) zależy od luzu: dla lądów do 930 pól jest ciaśniejszy niż dla większych. Wpływ na liczbę rzek nie zmierzony.</li>
+</ol>
+
+<h2 id="brak">10. Czego nie zmierzono</h2>
+<ul>
+<li>Czas generowania wariantów (pomiar robiony przy obciążeniu 4,5–6,6 na 4 rdzeniach, więc nie nadaje się do porównań).</li>
+<li>Wykluczenia terenu: pustynia, lodowiec, góry, jezioro.</li>
+<li>Skala usuwania rzek przez wymuszanie proporcji 1:4:16.</li>
+<li>Mapy Ogromny i Superogromny; Duży poza ziarnem 42; Mały wyspy; Ziemia na poziomie Mało.</li>
+<li>Warianty B i C poza eksperymentami E1–E4; efekt decyzji Q66 na innych ziarnach.</li>
+<li>Różnica między generowaniem w Workerze a w wątku głównym (osobny temat).</li>
+</ul>
+<p class="muted">Źródło: raport roboczy <code>R-WEB-MAP-RIVER-PARAMS-FULL-SPEC-BY-LEVEL-AND-FIX-CONCLUSIONS-Q1/30-obrona-claude.md</code>, pomiary w <code>pomiary/</code> (refs/keep/RIVSPEC-r1-fc).</p>
+</main>
