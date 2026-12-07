@@ -1,3 +1,9 @@
+## ROBOCZA e5b45cfc -- 2026-12-07 -- FALA 967: Ludy Morza z ilustrowanym komunikatem i kartami (testowa)
+
+- Ludy Morza: ilustrowany komunikat, odnośniki do istniejących kart Sherdena i Szekelesza oraz poprawka obsługi dziennika. Mechaniki bez zmian.
+- Weryfikacja: Typecheck i Vite PASS; Chromium: naturalne zdarzenie w T22, obie karty i powrót, wczytanie bez powtórki w T23, normalny wpis Obróbki drewna i przycisk Pokaż. Pakiety audio bez zmian.
+- Źródło: `c89022ff9382a6ab7064c5334a4a5745bbd1738c`. Przy 360×480 ekran miasta może zasłaniać Buduj, tak samo jak FALA 966; przy 928×600 działa. Pierwszy kontakt z Egiptem nie wchodzi w to wydanie.
+
 ## ROBOCZA e57e523a -- 2026-12-06 -- FALA 966: Pismo z ilustrowanym komunikatem i kartą (testowa)
 
 - Pismo: ilustrowany komunikat odkrycia, istniejąca karta technologii oraz powrót do miejsca czytania. Mechaniki bez zmian.
