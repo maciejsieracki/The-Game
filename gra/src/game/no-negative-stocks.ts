@@ -461,8 +461,10 @@ function zyskNieujemny(z: number | undefined): number {
 /**
  * Decyzja bramki gracza. `zyskSkarbiec` / `zyskSpichlerz` = łączna poprawa salda po ZDJĘCIU
  * wszystkich jednostek (rozwiązanie = odzyskany utrzymanie / koszt armii). `extra` = dźwignie
- * podatku i racji (zob. NnsEndTurnLevers). Blokada tylko gdy sumy dźwigni pokrywają brak
- * (brak zakleszczenia: gdy nic nie wystarcza, tura nie jest blokowana).
+ * podatku i racji (zob. NnsEndTurnLevers). Reguła r3 (DODATEK 6): brak ręcznej dźwigni = brak
+ * blokady; gdy dla zasobu na minusie istnieje dźwignia o zysku > 0, blokada obowiązuje także wtedy,
+ * gdy pełne jej użycie nie pokrywa braku (wtedy `niewystarczajace` = true). Brak zakleszczenia:
+ * użycie dźwigni ma zysk 0 po wyczerpaniu, więc blokada znika.
  */
 export function decideEndTurnGate(
   p: NnsProjection,
@@ -622,6 +624,109 @@ export function komunikatBramki(brakuje: readonly NnsBrak[], dzwignie: readonly 
   const linie = brakuje.map(b => `${NAZWA[b.stock]}: po zakończeniu tury zabraknie ${fmt(b.ile)}`);
   const pomoga = dzwignie.length > 0 ? dzwignie.map(d => d.opis).join('; ') : 'brak';
   return 'Nie można zakończyć tury. ' + linie.join('; ') + '. Pomogą: ' + pomoga + '.';
+}
+
+// ---------------------------------------------------------------------------
+// R-WEB-ECON-END-TURN-TREASURY-WARNING-AHEAD-Q1 — zapowiedź zbliżającej się blokady skarbca.
+// Czysta prognoza, NIE zmienia werdyktu bramki (decideEndTurnGate ma te same wejścia i wyjścia).
+// ---------------------------------------------------------------------------
+
+/** Ile tur z góry gracz dostaje zapowiedź (N). Uzasadnienie w raporcie: blokada T18–T22 przy koszcie startującym T17. */
+export const NNS_ZAPOWIEDZ_HORYZONT = 3;
+
+export interface NnsTreasuryWarning {
+  /** true = pokaż zapowiedź (skarbiec wyjdzie poniżej zera w ciągu `horyzont` najbliższych tur). */
+  pokaz: boolean;
+  /** Za ile tur (≥1) skarbiec wyjdzie poniżej zera; 0 gdy `pokaz` = false. */
+  zaTur: number;
+  /** Ile złota zabraknie w tej turze (dodatnie); 0 gdy `pokaz` = false. */
+  brak: number;
+  /** Tekst po polsku dla karty końca tury; pusty gdy `pokaz` = false. */
+  komunikat: string;
+}
+
+function odmianaTury(n: number): string {
+  if (n === 1) return 'turę';
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'tury';
+  return 'tur';
+}
+
+/** Opcje zapowiedzi: liczba jednostek i zysk ich rozwiązania (złoto/turę) do szacunku „ile jednostek”. */
+export interface NnsZapowiedzOpcje {
+  /** Liczba jednostek branych pod uwagę przy szacunku (0/brak = bez liczby jednostek w komunikacie). */
+  liczbaJednostek?: number;
+  /** Łączny zysk skarbca z rozwiązania wszystkich jednostek (= utrzymanie jednostek, jak dźwignia bramki). */
+  zyskRozwiazania?: number;
+}
+
+function odmianaJednostki(n: number): string {
+  if (n === 1) return 'jednostkę';
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'jednostki';
+  return 'jednostek';
+}
+
+/**
+ * Szacunek, ile jednostek trzeba rozwiązać, by pokryć `brak` (ESTYMACJA: przeciętne utrzymanie
+ * jednostki = zysk rozwiązania / liczba jednostek). Zwraca `null`, gdy brak danych albo nawet
+ * rozwiązanie wszystkich jednostek nie wystarcza.
+ */
+export function jednostkiDoRozwiazaniaSzacunek(brak: number, opcje: NnsZapowiedzOpcje): number | null {
+  const liczba = opcje.liczbaJednostek ?? 0;
+  const zysk = opcje.zyskRozwiazania ?? 0;
+  if (!(brak > 0) || !(liczba > 0) || !(zysk > 0)) return null;
+  const n = Math.max(1, Math.ceil(brak / (zysk / liczba)));
+  return n <= liczba ? n : null;
+}
+
+/**
+ * Zapowiedź skarbca (czysta funkcja). `skarbiecObecny` = saldo teraz; `skarbiecPo` = prognoza po
+ * ticku KOŃCZONEJ tury (z projectNnsAfterTick / prognozy bramki). Zakładamy, że netto tury
+ * (`skarbiecPo − skarbiecObecny`) utrzymuje się przez kolejne tury (estymacja liniowa; utrzymanie
+ * nowych jednostek i budynków NIE jest tu przeliczane). Zapowiedź gdy:
+ *  - prognoza po bieżącej turze jest < 0 (zabraknie już na koniec tury; bramka może tego nie blokować,
+ *    gdy brak dźwigni, więc zapowiedź informuje zawsze),
+ *  - albo netto tury jest ujemne i saldo w którejś z najbliższych `horyzont` tur spada poniżej zera
+ *    (ściśle < 0: saldo dokładnie 0 nie jest jeszcze brakiem).
+ * Komunikat podaje liczbę tur i brak; gdy da się oszacować, także liczbę jednostek do rozwiązania.
+ */
+export function prognozaSkarbcaZapowiedz(
+  skarbiecObecny: number,
+  skarbiecPo: number,
+  horyzont: number = NNS_ZAPOWIEDZ_HORYZONT,
+  opcje: NnsZapowiedzOpcje = {},
+): NnsTreasuryWarning {
+  const brak0: NnsTreasuryWarning = { pokaz: false, zaTur: 0, brak: 0, komunikat: '' };
+  if (!Number.isFinite(skarbiecObecny) || !Number.isFinite(skarbiecPo)) return brak0;
+  if (!(horyzont >= 1)) return brak0;
+  if (skarbiecPo < 0) {
+    const brak = -skarbiecPo;
+    return {
+      pokaz: true,
+      zaTur: 1,
+      brak,
+      komunikat: `Na koniec tej tury skarbiec nie wystarczy na koszty (zabraknie ok. ${fmt(brak)} złota).`,
+    };
+  }
+  const netto = skarbiecPo - skarbiecObecny;
+  if (!(netto < 0)) return brak0;
+  for (let t = 1; t <= horyzont; t++) {
+    const saldo = skarbiecPo + t * netto;
+    if (saldo < 0) {
+      const brak = -saldo;
+      const jednostki = jednostkiDoRozwiazaniaSzacunek(brak, opcje);
+      const dalej = jednostki !== null
+        ? `Podnieś podatek albo rozwiąż ok. ${jednostki} ${odmianaJednostki(jednostki)}.`
+        : 'Podnieś podatek albo rozwiąż jednostki.';
+      const poczatek = t === 1 ? 'W następnej turze' : `Za ok. ${t} ${odmianaTury(t)}`;
+      const komunikat = `${poczatek} skarbiec nie wystarczy na koszty tury (zabraknie ok. ${fmt(brak)} złota). ${dalej}`;
+      return { pokaz: true, zaTur: t, brak, komunikat };
+    }
+  }
+  return brak0;
 }
 
 // ---------------------------------------------------------------------------
