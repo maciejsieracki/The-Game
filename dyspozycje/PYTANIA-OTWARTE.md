@@ -32916,3 +32916,6 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q107** = **A**: rozbita jednostka w zwarciu zwykle ginie, bo zwycięzcy ją doganiają (bez zmiany zachowania).
 - **Q108** = **B**: konnica zwarciowa (bez ataku z dystansu) jest wyjątkiem od zblokowania jak Rzymianie — zachowuje „uderz i odskocz”. Konnica strzelecka, jeźdźcy z oszczepami i rydwany: osobne reguły. Wykonanie: pakiet B2b po B3.
 - **Zgody na FALE (formularz):** FALA niebitewna = A (wdrożona jako FALA 970); FALA generatora SPEEDUP2 = A (w toku jako FALA 971); napis o limicie rywali w Kamieniu = A (tylko gdy limit z puli epoki, bez zmian).
+
+### ECHO 2026-12-07 — Q109 (ostrzeżenie przed blokadą końca tury) — STATUS: ODPOWIEDZIANE
+- **Q109** = **A**: gra zapowiada problem ze skarbcem kilka tur przed blokadą końca tury (ile tur zostało i ile jednostek trzeba by rozwiązać), także gdy zapas jeszcze wystarcza; sama blokada bez zmian. Wykonanie: temat R-WEB-ECON-END-TURN-TREASURY-WARNING-AHEAD-Q1.
