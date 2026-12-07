@@ -1,0 +1,76 @@
+[
+ {
+  "type": "pangea",
+  "seed": 42,
+  "level": "high",
+  "ms": 118101,
+  "nMasses5": 1,
+  "nPaths": 819,
+  "pathHexes": 4526,
+  "kinds": {
+   "main": 12,
+   "medium": 94,
+   "tributary": 679,
+   "short": 34
+  },
+  "classes": [
+   {
+    "masses": 0,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 0,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 1,
+    "withRiver": 1,
+    "paths": 806
+   }
+  ],
+  "hashTeren": "186249d23af627a5a30784365b5a8201",
+  "hashNakl": "fec7f5b926d2ab8a4effcf16908d872a",
+  "hashWioska": "58008ebe1a550c34126f54a237c97d8b",
+  "hashLand": "e83f1b891395b7df8ff91e139c0e551e",
+  "size": "Duzy"
+ },
+ {
+  "type": "wyspy",
+  "seed": 42,
+  "level": "high",
+  "ms": 126697,
+  "nMasses5": 34,
+  "nPaths": 1118,
+  "pathHexes": 4618,
+  "kinds": {
+   "main": 11,
+   "medium": 61,
+   "tributary": 375,
+   "short": 671
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 10,
+    "withRiver": 10,
+    "paths": 5
+   },
+   {
+    "masses": 21,
+    "withRiver": 21,
+    "paths": 1034
+   }
+  ],
+  "hashTeren": "ad588aa201fdbfdc1b587a158b980456",
+  "hashNakl": "0f1b248e9d126f431049abf516922dd8",
+  "hashWioska": "0209addc1baddba1035599fe3d0f669a",
+  "hashLand": "8a4ebf21e6d1136a04d37763dfb2f541",
+  "size": "Duzy"
+ }
+]

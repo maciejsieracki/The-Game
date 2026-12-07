@@ -1,0 +1,224 @@
+[
+ {
+  "type": "ziemia",
+  "seed": 42,
+  "level": "high",
+  "ms": 24401,
+  "nMasses5": 12,
+  "nPaths": 172,
+  "pathHexes": 973,
+  "kinds": {
+   "main": 2,
+   "medium": 11,
+   "tributary": 71,
+   "short": 88
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 6,
+    "withRiver": 6,
+    "paths": 1
+   },
+   {
+    "masses": 3,
+    "withRiver": 3,
+    "paths": 153
+   }
+  ],
+  "hashTeren": "7a56527247dd7fcafb08a7226c6faee7",
+  "hashNakl": "a4eef0d730aa8e3b3f3db5adbf5fd90b",
+  "hashWioska": "fd30d5a5f6e517ec4e7c481757aa5698",
+  "hashLand": "e998c3bd3b6483e0b718c4cc20421f94",
+  "size": "Standardowy"
+ },
+ {
+  "type": "ziemia",
+  "seed": 42,
+  "level": "medium",
+  "ms": 28683,
+  "nMasses5": 12,
+  "nPaths": 155,
+  "pathHexes": 915,
+  "kinds": {
+   "main": 2,
+   "medium": 8,
+   "tributary": 50,
+   "short": 95
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 6,
+    "withRiver": 6,
+    "paths": 1
+   },
+   {
+    "masses": 3,
+    "withRiver": 3,
+    "paths": 138
+   }
+  ],
+  "hashTeren": "7a56527247dd7fcafb08a7226c6faee7",
+  "hashNakl": "08649872d008c128022976d8327194c2",
+  "hashWioska": "fd30d5a5f6e517ec4e7c481757aa5698",
+  "hashLand": "e998c3bd3b6483e0b718c4cc20421f94",
+  "size": "Standardowy"
+ },
+ {
+  "type": "ziemia",
+  "seed": 7,
+  "level": "high",
+  "ms": 29708,
+  "nMasses5": 12,
+  "nPaths": 168,
+  "pathHexes": 971,
+  "kinds": {
+   "main": 2,
+   "medium": 9,
+   "tributary": 48,
+   "short": 109
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 6,
+    "withRiver": 6,
+    "paths": 1
+   },
+   {
+    "masses": 3,
+    "withRiver": 3,
+    "paths": 149
+   }
+  ],
+  "hashTeren": "91ffa428e9aa0de9fd7543088923e38c",
+  "hashNakl": "3232b9b71d986ea4d8e67ac90fd7c2fb",
+  "hashWioska": "98f7c6b921c420111ce994ae0ad93aeb",
+  "hashLand": "e998c3bd3b6483e0b718c4cc20421f94",
+  "size": "Standardowy"
+ },
+ {
+  "type": "ziemia",
+  "seed": 7,
+  "level": "medium",
+  "ms": 25852,
+  "nMasses5": 12,
+  "nPaths": 158,
+  "pathHexes": 905,
+  "kinds": {
+   "main": 2,
+   "medium": 9,
+   "tributary": 54,
+   "short": 93
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 6,
+    "withRiver": 6,
+    "paths": 1
+   },
+   {
+    "masses": 3,
+    "withRiver": 3,
+    "paths": 139
+   }
+  ],
+  "hashTeren": "83ca74131abcfd3216086a9dbc71d053",
+  "hashNakl": "04f7ee60b91a4963a47db1917eeca03e",
+  "hashWioska": "98f7c6b921c420111ce994ae0ad93aeb",
+  "hashLand": "e998c3bd3b6483e0b718c4cc20421f94",
+  "size": "Standardowy"
+ },
+ {
+  "type": "ziemia",
+  "seed": 123,
+  "level": "high",
+  "ms": 13470,
+  "nMasses5": 12,
+  "nPaths": 205,
+  "pathHexes": 1155,
+  "kinds": {
+   "main": 3,
+   "medium": 14,
+   "tributary": 83,
+   "short": 105
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 6,
+    "withRiver": 6,
+    "paths": 1
+   },
+   {
+    "masses": 3,
+    "withRiver": 3,
+    "paths": 182
+   }
+  ],
+  "hashTeren": "d76100244ade634211dc137bdb24beda",
+  "hashNakl": "11a61465a7da2f6b72756547e33c761c",
+  "hashWioska": "9ad7b44847575e52539c4fc412d8040b",
+  "hashLand": "e998c3bd3b6483e0b718c4cc20421f94",
+  "size": "Standardowy"
+ },
+ {
+  "type": "ziemia",
+  "seed": 123,
+  "level": "medium",
+  "ms": 43730,
+  "nMasses5": 12,
+  "nPaths": 186,
+  "pathHexes": 1084,
+  "kinds": {
+   "main": 3,
+   "medium": 14,
+   "tributary": 91,
+   "short": 78
+  },
+  "classes": [
+   {
+    "masses": 3,
+    "withRiver": 0,
+    "paths": 0
+   },
+   {
+    "masses": 6,
+    "withRiver": 6,
+    "paths": 1
+   },
+   {
+    "masses": 3,
+    "withRiver": 3,
+    "paths": 165
+   }
+  ],
+  "hashTeren": "e36036a391e27895dc17bf5aa41ec56f",
+  "hashNakl": "6b286dea26cfc61690318ee5eacce112",
+  "hashWioska": "9ad7b44847575e52539c4fc412d8040b",
+  "hashLand": "e998c3bd3b6483e0b718c4cc20421f94",
+  "size": "Standardowy"
+ }
+]
