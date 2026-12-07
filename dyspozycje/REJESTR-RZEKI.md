@@ -1,0 +1,2 @@
+# REJESTR-RZEKI (czat „RZEKI”; wpisy przenosi czat główny)
+- 2026-12-07 ECHO (żywa rozmowa, właściciel): R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 — parametry rzek bez zmian jako CELE; likwidacja „wszystko albo nic”: zostaje najlepszy możliwy wynik rzeki, rzeka powstaje zawsze; potem pomiar zmiany liczby rzek. Pytanie Q74 (warianty A/B/C zmian parametrów) odłożone do wyniku tego pomiaru. RIVFAIL (diagnostyka) odłożony — ta zmiana ma pierwszeństwo.
