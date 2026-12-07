@@ -113,5 +113,21 @@ for (const [name, want] of Object.entries(hybrydy)) {
   }
 }
 
+// (5) Zbuforowane fieldPower (units.json) zgodne z formula runtime (unit-power.ts, mnoznik 1)
+//     dla jednostek zmienionych w tej paczce: Gaesatae, Gwardzista z champi, Medzaj (Gwardia Faraona).
+{
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  const fieldPowerOf = (u) =>
+    Math.round((
+      num(u.meleeAttack) + num(u.weaponDamage) + num(u.piercing) + num(u.chargeBonus) / 2 +
+      num(u.missileAttack) / 2 + num(u.meleeDefence) + num(u.armor) + num(u.health) / 2
+    ) * 10) / 10;
+  for (const name of ['Gaesatae', 'Gwardzista z champi', 'Medżaj (Gwardia Faraona)']) {
+    const u = unit(name);
+    if (!u) continue;
+    eq(u.fieldPower, fieldPowerOf(u), `${name}: fieldPower (cache) = moc z formuly runtime`);
+  }
+}
+
 console.log(`units-battle-rules-data-test: ${passed} pass / ${failed} fail`);
 process.exit(failed > 0 ? 1 : 0);

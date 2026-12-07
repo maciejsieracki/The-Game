@@ -50,10 +50,16 @@ Propozycja dla paczki kodowej (B2/B3): dodać pola „Zasięg wręcz” (=1 dla 
 
 ## Testy
 
-Nowy test: `gra/tools/units-battle-rules-data-test.cjs` (56 asercji).
-- Na bazie (przed zmianą danych): `46 pass / 10 fail` (czerwony; wszystkie 10 FAIL to wartości z ustaleń).
-- Po zmianie: `56 pass / 0 fail` (zielony).
+Nowy test: `gra/tools/units-battle-rules-data-test.cjs` (64 asercje w wersji z d54e27eb7; po poprawce RUNDA-2 dodano sekcję (5) fieldPower = 6 asercji, łącznie 70).
+- Na bazie (032cc1cc5, dane sprzed zmiany): `51 pass / 13 fail` (czerwony; 13 FAIL to wartości z ustaleń; przy wersji z sekcją (5) `57 pass / 13 fail`).
+- Kandydat d54e27eb7 (dane z zarzutu 1, bez regeneracji fieldPower): `64 pass / 0 fail` na starej wersji testu; na nowej wersji `67 pass / 3 fail` (wykryte rozjazdy fieldPower Gaesatae, Gwardzista z champi, Medżaj).
+- Po poprawce RUNDA-2: `70 pass / 0 fail` (zielony).
 - Mutacja na KOPII pliku (bez git checkout): zmiana Medżaja „Atak dystansowy” 4→3 w kopii → `55 pass / 1 fail` (FAIL: Medżaj: Atak dystansowy (got 3, want 4)). Wykryte.
+
+### Poprawka RUNDA-2 (odpowiedź na zarzuty Evaluatora, 30-obrona-claude.md)
+- Zarzut 1 (fieldPower): PRZYJĘTY. Pola `fieldPower` dla Medżaja (Gwardia Faraona) 64.5→65, Gaesatae 29.5→31.5, Gwardzista z champi 44.5→42 w `gra/data/units.json` — wartości zgodne z formułą runtime `gra/src/game/unit-power.ts` (mnożnik pocisku = 1 dla tych jednostek). Pozostałe pola cache nie były zmieniane: pełna regeneracja `gra/tools/unit_power.py` (`apply_power_cache`) zmieniłaby też 8 łuczników/procarzy (ranged_damage_mult), których cache jest świadomie nieaktualny (runtime liczy na żywo), więc NIE uruchamiano jej na całym pliku. Dodano asercje (5) w `units-battle-rules-data-test.cjs` porównujące fieldPower z formułą dla 3 jednostek.
+- Zarzut 2 (liczby asercji/pass/fail): PRZYJĘTY — skorygowano powyżej.
+- Zarzut 3 (zasięg hybryd 2 w danych): informacyjny, bez zmiany (zgodnie z sekcją „Zasięg hybryd”).
 
 Bramki referencyjne (kandydat, wszystkie zielone, rc=0):
 - `npx tsc --noEmit` → rc=0
