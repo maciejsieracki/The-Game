@@ -2057,6 +2057,8 @@ interface RuntimeBattleUnit {
   // (ona zadala cios WRECZ albo ona go dostala). Zwiazana jednostka nie rusza sie ani nie strzela, dopoki
   // wiazacy zyje i nie jest rozbity. Puste/undefined = brak zwarcia. Wyjatek rzymski (Z3) nigdy nie wiaze.
   engagedWith?: RuntimeBattleUnit[];
+  /** Runda, w ktorej zwiazana jednostka juz uderzyla (straznik jednego ciosu na ture w _engagedLockStep). */
+  lockStruckRound?: number;
   struckMelee?: boolean; // ostatni cios aktywacji byl WRECZ (true) czy strzal (false/undefined); strzal nie wiaze (Z2)
   // OUT-OF-AMMO FALL-BACK tracking (TASK 4): when a PRIMARY shooter first runs
   // dry it records the column it stood on (dryCol). It then retreats only until
@@ -9378,7 +9380,9 @@ export class BattleScene {
     if (engagers.length === 0) return false;
     const adjacent = engagers.filter(e => this._canStrikeTargetFrom(ru, ru.q, ru.r, e));
     if (adjacent.length === 0) { ru.engagedWith = []; return false; }
-    if (ru.struckRound === this.roundNo) { done(); return true; }
+    // ONE_STRIKE dla zwarcia (zarzut 8 Evaluatora): marker wlasny zwarcia, niezalezny od reguly pelnego ruchu (_fullMoveRuleActive).
+    if (ru.lockStruckRound === this.roundNo) { done(); return true; }
+    ru.lockStruckRound = this.roundNo;
     this._doAttack(ru, adjacent[0]!, done);
     return true;
   }
@@ -9435,8 +9439,9 @@ export class BattleScene {
     let replans = 0;
     let sig = struck.q + ',' + struck.r + ',' + struck.facing; // polozenie/zwrot uderzonego w chwili planowania (inne jednostki dzialaja w tej samej turze)
     const stepOn = (): void => {
-      if (this.finished || this._autoBattleSuspended || ru.dead || ru.fadingOut || ru.removed || ru.routed) { done(); return; }
+      if (this.finished || this._autoBattleSuspended || ru.dead || ru.fadingOut || ru.removed) { done(); return; }
       if (!alive(struck)) { ru.postStrikeAbort = 'struck-gone'; done(); return; } // cel padl/zalamal sie w trakcie marszu (inna jednostka): stoi
+      if (ru.routed) { ru.postStrikeAbort = 'routed'; done(); return; } // morale: zalamana jednostka przejmuje ucieczka (_fleeStep), nie marsz po kacie
       if (i >= path.length) { done(); return; }
       const nowSig = struck.q + ',' + struck.r + ',' + struck.facing;
       let [nc, nr] = path[i]!;

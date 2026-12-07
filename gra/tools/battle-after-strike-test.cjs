@@ -49,6 +49,8 @@ function check(r, label, tot) {
     if (MANUAL === 2 && k === 'atk') need(!c.ordered, `atk: kontynuacja po ciosie dla jednostki Z ROZKAZEM gracza (powinna isc wg rozkazu)`);
     if (c.startArc === 'rear') { tot[k].rearStart++; need(c.steps.length === 0, `${k}: start z tylu, a ${c.steps.length} krokow`); }
     if (!c.struckAlive) need(c.steps.length === 0, `${k}: uderzony nie zyje, a ${c.steps.length} krokow`);
+    // Zalamanie w trakcie marszu: ucieczka (_fleeStep) przejmuje jednostke, asercja kata nie dotyczy marszu po ciosie (abort 'routed').
+    if (c.abort === 'routed') { tot[k].routedMid = (tot[k].routedMid || 0) + 1; continue; }
     if (c.steps.length) {
       tot[k].moved++; tot[k].steps += c.steps.length;
       // Uderzony wrog moze zginac/zalamac sie (endArc null) albo przestawic sie/obrocic w trakcie marszu (inne jednostki dzialaja w tej samej turze):
