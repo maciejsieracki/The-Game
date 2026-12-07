@@ -1,0 +1,3 @@
+# R-WEB-MAP-WORLD-DETAIL-TIME-AND-COAST-RIVER-TESTS-Q1 — DODATEK orkiestratora (runda 1/5, 2026-12-07)
+Zadanie = 00-dispatch.md w tym katalogu (wiążące). BAZA KODU: d2f4df3692a3e11905f6e4586649aca28f311d0c (origin autobot-wip/WORLDDETAIL-r3); baza porównawcza origin/main cc09f7c58. Poprzednie raporty tematu: runs/R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1/ (10, 20, 30, 50). Narzędzia pomiaru czasu z SPEEDUP2: runs/R-WEB-MAP-GEN-SPEEDUP-LAND80-AND-LARGE-MAPS-Q1/pomiary/narzedzia (czas generowania, tożsamość).
+ŚRODOWISKO: Node/TS w gra/; zakaz npm run build/dev/export-data; tsc tylko --noEmit. MODEL: Operator HAIKU.

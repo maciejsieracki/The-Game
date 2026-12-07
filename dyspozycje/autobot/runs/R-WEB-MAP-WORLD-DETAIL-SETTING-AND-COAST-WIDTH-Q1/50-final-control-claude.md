@@ -1,26 +1,35 @@
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
-GOAL: Szczegolowosc swiata (niska/srednia/wysoka) steruje szerokoscia plytkiej wody przy ladzie; srednia = swiat jak dotad.
-ZMIANY/COMMIT: kandydat d6a113d3d7c619a46e01ac410ab30fd0147b91f7; git merge-base --is-ancestor bb99f9d88 d6a113d3d = TAK. git diff --stat bb99f9d88..d6a113d3d: 6 plikow +197/-69 (gen-helpers.ts +66, generator.ts, map-gen-hash-identity-test.cjs, world-detail-test.cjs, 10-operator-claude.md, 30-obrona-claude.md); allowlista zachowana (zadnych zmian w gra/data, WERSJE.md, rust-port).
-TESTY (wlasne uruchomienia FC na d6a113d3d, surowe wyjscie):
-- tsc --noEmit: exit 0.
-- world-detail-test: WORLD-DETAIL: PASS; pangea plytka woda low<medium<high = 201 < 378 < 576; lad nie styka sie z Morzem 0/0/0.
-- map-gen-hash-identity-test: HASH-IDENTITY: PASS (20 konfiguracji; 16 skrotow sredniej bez zmian = tozsamosc na sredniej zachowana; 4 nowe wdLow/wdHigh zgodne z referencja).
-- logic-test 213/213; tech-tree-test 20/0; research-test 33/0; unit-replace-test 21/21; combat-test 6/6; wiki-rules-text-guard-test 18 PASS/0 FAIL.
-- NIE URUCHOMIONO: map-coast-*, river-coast-*, river-mouth-*, river-sea-buffer-*, world-density-test, map-gen-regression-sections dla low/high (ani baza vs kandydat); testy kreatora newgame-*; pomiar czasu; przegladarka.
-OCENA ZARZUTOW:
-1 (stacking stalego pierscienia): NAPRAWIONE przez obrone (shiftCoastBandRings; thicken stale 2, przesuniecie w-2 na koncu). Potwierdzone: monotonia i brak kontaktu lad-morze. Uwaga: A (srednia = jak dotad, ~4 pierscienie na kontynentach) nie daje dosłownego 1/2/3 - to decyzja A/B wlasciciela, nie wada techniczna.
-2 (pangea): NAPRAWIONE, potwierdzone 201<378<576.
-3 (test kreatora/zapisu, domyslnie Srednia, genOpts, legacy, round-trip): NAPRAW - brak testu; GOAL 8a niespelniony.
-4 (grafika nie zmienia mapy, hash przy mapQuality low/med/high): NAPRAW - brak testu; GOAL 8b.
-5 (metodyczny pomiar czasu >=6 ziaren): NAPRAW - NIE ZMIERZONO; GOAL 7. (Pojedyncze czasy z moich przebiegow, load ~5-9 na 4 rdzeniach, nie sa pomiarem metodycznym.)
-6 (testy wybrzeza/rzek/ujsc dla 1 i 3 pasow): NAPRAW - nie uruchomione; zasady zalezne od Wybrzeza niezweryfikowane dla low/high; GOAL 3.
-7 (wiki/poradnik, opis ustawienia): NAPRAW - brak w diffie; GOAL 1.
-8 (przegladarka, Q69: pamietanie, oznaczenie odchylenia, Przywroc domyslne, zrzut kreatora): NAPRAW - NIE ZMIERZONO.
-9 (deserializeGame: wartosc inna niz low/high -> medium; round-trip niezweryfikowany): NAPRAW - brak testu.
-BLOKADY: (a) zarzuty 3-9 otwarte, kryteria GOAL 1, 3, 7, 8 niespelnione; (b) DECISION_REQUIRED wlasciciela A/B (srednia jak dotad vs dosłowne 1/2/3 zmieniajace mape sredniej) - przekazac wg zasad ABC (jezykiem gry: czy "srednia" ma zostac swiatem jak dotad, a niska/wysoka sa wezsza/szersza wzgledem niej, czy szerokosc pasa ma byc dosłownie 1/2/3 i zmienic takze swiat sredni). Rekomendacja Operatora A jest spojna z GOAL 6 (tozsamosc sredniej).
-RUNDY: 3/5 (FC FAIL; zostaja 2 rundy).
-NASTEPNY KROK: runda 4 u Operatora (ten sam ID, baza d6a113d3d): testy kreatora/zapisu + legacy + round-trip, test mapQuality->ta sama mapa (mutacje na kopii), pomiar czasu >=6 ziaren x Standardowy Kontynenty + 1 Pangea naprzemiennie baza/kandydat (nohup, load, mediana, maksimum), testy wybrzeza/rzek/ujsc low/high baza vs kandydat, wiki/poradnik, weryfikacja Q69 w przegladarce + zrzut; rownolegle pytanie A/B do wlasciciela.
-UWAGI-DLA-ORKIESTRATORA: dispatch DODATEK-claude.md nie istnieje na galezi dispatchow (uzyto 00-dispatch.md z dopiskiem r2). Przedistniejace czerwone testy kreatora (adv-tooltip, bottom-navigation, sett-grid-layout, menu-reorder, adv-apply-btn, prefs-notice-reset) wg r2 identyczne na bazie i kandydacie.
+GOAL: domknąć zarzuty 1–6 Evaluatora r3 (test kreatora/zapisu/grafiki, Q69 w przeglądarce, porównanie baza vs kandydat, artefakt mutacyjny); ustawienie „Szczegółowość świata” (niska/średnia/wysoka = 1/2/3 pasy płytkiej wody), średnia = świat jak dotąd.
+ZMIANY/COMMIT: kandydat d2f4df3692a3e11905f6e4586649aca28f311d0c (w dispatchu błędnie podany jako d2f4df3695c9...; faktyczny pełny SHA = d2f4df3692a3e11905f6e4586649aca28f311d0c, czubek obrony r3). Baza d6a113d3d7c619a46e01ac410ab30fd0147b91f7 jest przodkiem (merge-base --is-ancestor: OK). git diff --check: czysto.
+  Zakres bazy..kandydat (7 plików, +732/−66): gra/tools/world-detail-save-wizard-test.cjs (nowy), gra/tools/world-detail-mutation-check.cjs (nowy), gra/tools/world-detail-wizard-live-test.cjs (nowy), gra/src/data/wikiBundle.json (+opis), docs/PORADNIK-GRACZA/01-pierwsze-kroki.md (+3 linie: opis ustawienia, bez jezior), runs/<ID>/10-operator-claude.md, 30-obrona-claude.md. Brak zmian w gra/src poza wikiBundle, w gra/data, rust-port, WERSJE.md. Allowlista dopiska r3 (testy + wiki/poradnik + bundle + runs) zachowana.
+  Uwaga procesowa: obrona w raporcie pisze „brak zmian w docs, wikiBundle”, a w zakresie bazy..kandydat są zmiany w docs i wikiBundle — pochodzą z commitu operatora r3 (pkt 3 dispatchu r3), czyli zgodne z zakresem; to tylko nieścisłość w opisie obrony, nie naruszenie allowlisty.
+TESTY (własny przebieg FC, surowe wyjście, wszystko w worktree kandydata):
+  - tsc --noEmit: exit 0
+  - logic-test: LOGIC OK 213/213
+  - tech-tree-test: 20 pass, 0 fail
+  - research-test: 33/33 ALL GREEN
+  - unit-replace-test: 21/21 zielone
+  - combat-test: 6/6 pass
+  - wiki-rules-text-guard-test: 18 fraz PASS, 3 zakazane nieobecne, 0 FAIL
+  - bundle-wiki-for-game.cjs --output /tmp/...: wynik bajt w bajt (cmp) = gra/src/data/wikiBundle.json -> BUNDLE IDENTICAL (źródło docs zgodne z bundlem)
+  - map-gen-hash-identity-test: HASH-IDENTITY: PASS (w tym nowe skróty referencyjne low i high dla pangea Mały rzNormalnie s42: low a81b5392..., high d3507609..., zgodne z ref); skróty konfiguracji średniej bez zmian (świat średniej = jak dotąd). Liczba „20/20” za raportem r2/obrony; mój przebieg pokazał końcówkę wyjścia (3 ostatnie OK + PASS), pełnej liczby linii OK nie przeliczałem osobno.
+  - world-detail-test: WORLD-DETAIL: PASS (ląd nie styka się z Morzem low/medium/high: 0/0/0)
+  - world-detail-save-wizard-test: 17 OK / 0 FAIL (kreator: domyślnie Średnia; qualityTierFromLabel; round-trip zapisu low/medium/high; zapis bez pola -> medium; wartość nieznana -> medium; ten sam seed+worldDetail = ten sam świat; brak pola = medium; low/medium/high parami różne; grafika przez preset kreatora i surowe pola nie zmienia mapy; Worker wykonawczo = wątek główny dla low/medium/high/brak pola; statyczne wiązanie kreator->genOpts->zapis).
+  - world-detail-mutation-check (BASE 17/0): własnym przebiegiem potwierdziłem WYKRYCIE mutacji MA (domyślna=Niska), MF (genOpts niesie pole grafiki), MH (budowniczy zapisu gubi worldDetail), MW (Worker gubi worldDetail) — każda 16 OK / 1 FAIL. MB, MC, MD, ME, MG nie były przeze mnie powtórzone (jeden przebieg mutacji ~4 min przy load ~8); MA/MB/MC potwierdził niezależnie Evaluator r3, a MC/MB są w pliku mutacyjnym razem z resztą. NIE ZMIERZONO przeze mnie: MB, MC, MD, ME, MG.
+  - world-detail-wizard-live-test (Chromium z /opt/pw-browsers/chromium-1243, własny przebieg): 14 OK / 0 FAIL — świeżo Średnia bez oznaczeń; zmiana na Wysoka daje oznaczenie „inne niż standard · standard: Średnia” i wpis pamięci v4; ponowne otwarcie przywraca Wysoka; „Przywróć domyślne” wraca do Średniej i gasi oznaczenia; zapis z Niska pokazuje „Ustawienia z ostatniej gry” + Niska; brak błędów JS.
+  - NIE ZMIERZONO przez FC: newgame-prefs-notice-reset (38/0 wg obrony) i porównanie 8 testów newgame-* baza vs kandydat (wg obrony identyczne); ocena pośrednia: diff bazy..kandydat nie dotyka gra/src poza wikiBundle.json (dane tekstowe), więc regresja kreatora nie ma jak powstać. NIE ZMIERZONO: pomiar czasu generowania i testy wybrzeża/rzek 1 i 3 pasów (poza zakresem r3, temat WORLDDETAIL-TIME).
+OCENA ZARZUTÓW EVALUATORA (obrona r3):
+  1. (test grafiki nie przechodzi przez preset kreatora) — PRZYJĘTE przez obronę, domknięte: test przechodzi przez qualityTierFromLabel -> bundledMapQualityPreset i podaje pakiet do genOpts; plus mutacja MF/MC. Wykonane przeze mnie 17/0. Zastrzeżenie: sam generujSwiat ignoruje pola grafiki z konstrukcji, więc mutacja „kreator podmienia” jest wykrywana statycznie (MF), nie wykonawczo — patrz zarzut 5. ODDAJĘ jako uwagę.
+  2. (brak artefaktu mutacyjnego) — DOMKNIĘTE: world-detail-mutation-check.cjs istnieje (MA–MH, MW), BASE 17/0; 4 z 9 mutacji przeze mnie powtórzone i wykryte.
+  3. (Q69 w żywej przeglądarce) — DOMKNIĘTE: własny przebieg 14/0 (patrz wyżej). Zrzut kreatora: w katalogu dowodowym testu (WD_EVIDENCE_DIR), nie w repo; w moim przebiegu /tmp/fcw/ev.
+  4. (baza vs kandydat testy kreatora) — DOMKNIĘTE pośrednio (diff nie dotyka kodu kreatora w tym zakresie r3; pełne porównanie wg obrony identyczne, nieprzeliczone przeze mnie).
+  5. (wiązanie UI -> genOpts tylko statycznie) — CZĘŚCIOWO: dodany test wykonawczy Workera (mutacja MW wykryta, potwierdzone), reszta wiązania w main.ts statyczna regexami. To ZASTRZEŻENIE (PASS-WITH-NOTES), nie FAIL: kod gry nie był zmieniany w tej rundzie, a poprzednie rundy dostarczyły tożsamość na średniej i różnicę low/medium/high wykonawczo (world-detail-test PASS).
+  6. (obserwacja o liczbach pierścieni) — ODDAJ: bez zmiany kodu; world-detail-test PASS u mnie.
+BLOKADY: brak techniczna. Zastrzeżenia: (a) wiązanie UI -> genOpts w main.ts tylko statycznie; (b) MB/MC/MD/ME/MG niepowtórzone przez FC; (c) 8 testów newgame-* baza vs kandydat i prefs-notice-reset niezmierzone przez FC; (d) pomiar czasu i testy wybrzeża/rzek dla 1 i 3 pasów = osobny temat WORLDDETAIL-TIME (musi być wykonany przed deployem, bo szerokość pasa to teren rozgrywki, a szczegółowość „wysoka” dodaje czas generowania).
+UWAGI-DLA-ORKIESTRATORA: (1) w dispatchu SHA kandydata był podany jako d2f4df3695c9a9d0b5a2a1c1e4d0b6f0e2a7c3b1 — taki obiekt nie istnieje; właściwy pełny SHA to d2f4df3692a3e11905f6e4586649aca28f311d0c (git rev-parse d2f4df369). (2) Przed integracją na main: WORLDDETAIL-TIME (czas ≥6 ziaren, testy wybrzeża/rzek). (3) Obrona opisała „brak zmian w docs/wikiBundle”, a zakres bazy..kandydat je zawiera (z commitu operatora r3) — nieścisłość tylko w opisie.
+RUNDY: 3/5 (FC r3). Poprzednie: r1 FC FAIL, r2 FC FAIL, r3 Evaluator PASS-WITH-NOTES.
+NASTĘPNY KROK: integracja orkiestratora (merge kandydata d2f4df3692a3e11905f6e4586649aca28f311d0c na bieżący main, sprawdzić merge-base/diff --stat), potem WORLDDETAIL-TIME; deploy na ROBOCZĄ tylko za zgodą właściciela.
 DEPLOY/PUSH: NIE WYKONANO
+Skutek dla gracza (jedno zdanie): w kreatorze nowej gry jest osobne ustawienie „Szczegółowość świata” (Niska/Średnia/Wysoka, domyślnie Średnia = świat jak dotąd), które zmienia szerokość płytkiej wody przy brzegach (1/2/3 pasy), zapamiętywane i zapisywane w grze, niezależne od jakości grafiki.
