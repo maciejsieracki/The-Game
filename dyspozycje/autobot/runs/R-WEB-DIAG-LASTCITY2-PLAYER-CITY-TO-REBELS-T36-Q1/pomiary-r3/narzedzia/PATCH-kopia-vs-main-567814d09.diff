@@ -1,0 +1,73 @@
+--- gra/src/main.ts	2026-12-07 20:00:48.621543420 +0000
++++ /tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/lc3/kopia/src/main.ts	2026-12-07 20:42:29.437692076 +0000
+@@ -30681,6 +30681,14 @@
+       },
+       hasOwnCityAt: (q: number, r: number): boolean => hasOwnCityAt(cities, q, r, 0),
+     };
++    (window as any).__growthAudit = {
++      dump: () => ({ turn, cities: cities.map((c: any) => { const g = cityGrowthLive(c, map); const o: any = {};
++        for (const k of Object.keys(c)) { const v = c[k]; if (v === null || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') o[k] = v;
++          else if (Array.isArray(v) && v.every((x: any) => typeof x === 'string')) o[k] = v; }
++        o.wzrostProcent = g ? g.procentNaTure : null; o.nakarmione = g ? g.nakarmione : null;
++        o.poziomRacjiOverride = c.poziomRacjiOverride === true; return o; }) }),
++      setOwnerRation: (oid: number, lvl: number) => { const k = clampPoziomRacji(lvl); ownerDefaultPoziomRacji.set(oid, k); broadcastPoziomRacjiToOwnerCities(cities, oid, k); markCityStateDirty(); },
++    };
+     (window as any).__eraTestDebug = {
+       prepareOneTechFromBronze: (): { remaining: string; era1Count: number } => {
+         const era1 = data.tech.filter(t => t.Epoka === 'Kamień');
+@@ -32914,23 +32922,23 @@
+         const mqTier = mapQualityTierFromQuery('high');
+         const mqBundle = bundledMapQualityPreset(mqTier);
+         const advanced: NewGameAdvancedOptions = {
+-          barbariansLevel: 'normalny',
++          barbariansLevel: 'trudny',
+           battleAlwaysManual: false,
+           victoryMode: 'moc_i_dominacja',
+           buildingCostPace: 'niski',
+-          kosztJednostekPace: 'niski',
++          kosztJednostekPace: 'wysoki',
+           wzrostLudnosciPace: 'wysoki',
+           ruchSwiataPace: 'krotki',
+           landFractionPercent: 30,
+           landFractionCustom: false,
+           cityStateDifficultyOverride: csDifficulty,
+-          cityLimitBase: 10,
++          cityLimitBase: 10, kulturaReligiaLevel: 'trudny', kulturaReligiaLevelAI: 'trudny',
+           // R-WEB-ECONOMY-IMPROVEMENT-GROWTH-WITH-ERA-NEWGAME-TOGGLE-Q1: parametr testowy (domyślnie WYŁ.).
+           wzrostSurowcowZEpoka,
+         };
+         void doStartGame({
+-          civId: 'rzymianie',
+-          civName: 'Rzymianie',
++          civId: ((window as any).__growthCiv ?? 'rzymianie'),
++          civName: ((window as any).__growthCivName ?? 'Rzymianie'),
+           epoch: 'Epoka Brązu',
+           epochId: 'braz',
+           difficulty: gameDifficulty === 'easy' ? 'Łatwy' : gameDifficulty === 'hard' ? 'Trudny' : 'Normalny',
+@@ -32939,14 +32947,14 @@
+           speed: 'Normalna',
+           worldType: 'Kontynenty',
+           typSwiata: 'kontynenty',
+-          seed: 778899,
++          seed: ((window as any).__growthSeed ?? 778899),
+           mapQualityLabel: qualityTierToLabel(mqTier),
+           mapQuality: mqTier,
+           renderQualityLabel: qualityTierToLabel(mqBundle.renderQuality),
+           mapDetailQualityLabel: qualityTierToLabel(mqBundle.mapDetailQuality),
+           renderQuality: mqBundle.renderQuality,
+           mapDetailQuality: mqBundle.mapDetailQuality,
+-          civTypesCount: 3,
++          civTypesCount: 14,
+           cityStatesCount: clampMiastaPanstwaCount(cityStatesCount),
+           worldDensity: { ...DEFAULT_WORLD_DENSITY },
+           worldDensityLabels: {
+@@ -34927,6 +34935,9 @@
+             porPct: typeof st?.porPct === 'number' ? st.porPct : null,
+             szPct: typeof st?.szPct === 'number' ? st.szPct : null,
+             bandLabel: st?.bandLabel ?? null,
++            prawPct: typeof st?.prawPct === 'number' ? st.prawPct : null,
++            szLines: (st as any)?.szLines ?? null,
++            prawLines: (st as any)?.prawLines ?? null,
+             revoltGraceRemaining: st?.revoltGraceRemaining ?? null,
+             revoltWarning: st?.revoltWarning ?? null,
+             rebelState: c.rebelState === true,
