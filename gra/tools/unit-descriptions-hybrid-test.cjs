@@ -113,7 +113,8 @@ assert(text('Wojownik germański').includes('framea') || text('Wojownik germańs
   assert(top3Hastati.some((t) => t.tytul === 'Atak dystansowy 6'), 'Hastati: Top3 nie podaje „Atak dystansowy 6” (dane: 6)');
   assert(!top3Hastati.some((t) => /Atak dystansowy 3/.test(t.tytul || '')), 'Hastati: Top3 nadal podaje stary „Atak dystansowy 3”');
   const top3Medzaj = (byName['Medżaj (Gwardia Faraona)'] && byName['Medżaj (Gwardia Faraona)']['Top3']) || [];
-  assert(top3Medzaj.some((t) => /jedna z trzech super-jednostek/.test(t.tekst || '')), 'Medżaj: Top3 nie mówi „jedna z trzech super-jednostek” (dystansowych super jest trzech)');
+  assert(top3Medzaj.some((t) => /Jako super-jednostka dodatkowo razi na dystans/.test(t.tekst || '')), 'Medżaj: Top3 nie opisuje dystansu super-jednostki bez liczby');
+  assert(!top3Medzaj.some((t) => /jedna z (dwóch|trzech) super-jednostek/.test(t.tekst || '')), 'Medżaj: Top3 nadal podaje liczbę super-jednostek w „partii” (zakres niezweryfikowany)');
 
   const ROOT_DOCS = path.resolve(GRA, '..');
   const readDoc = (rel) => fs.readFileSync(path.join(ROOT_DOCS, rel), 'utf8');
