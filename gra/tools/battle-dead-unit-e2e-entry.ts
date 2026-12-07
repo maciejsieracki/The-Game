@@ -1,7 +1,7 @@
 // R-BITWA-DEAD-UNIT-DISAPPEARS-Q2 (runda 2): end-to-end AUTO / Skip battle with a per-frame
 // scene-graph "ghost" invariant. Query: ?mode=auto|skip|manualskip|midskip &siege=1
 import { BattleScene } from '../src/battle/battleScene.ts';
-import { buildTestArmies } from '../src/battle/testBattle.ts';
+import { buildTestArmies, PRESETS } from '../src/battle/testBattle.ts';
 import units from '../data/units.json';
 import counters from '../data/counters.json';
 import terrainCombat from '../data/terrain-combat.json';
@@ -10,6 +10,10 @@ const q = new URLSearchParams(location.search);
 const siege = q.has('siege');
 const MAX_DIFF_COMBAT_MULT = 1 + 0.05; // ai-params.json trudnosc_poziom3_bonus_walka (Trudny), max level
 const mode = q.get('mode') ?? 'auto';
+// B3 (R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1, r3): hybrydy (Hastati) rzucaja oszczepy tylko w zwarciu (zasieg 1), wiec w oblezeniu
+// z murem nie zadaja obrazen -- scenariusz bez machin oblezniczych (B4) nie daje zabic (kills=0 w 150 rundach, pomiar r3), a test wymaga kills > 0,
+// zeby inwariant "duch" byl w ogole sprawdzany. W oblezeniu zamieniamy wiec Hastati atakujacych na Procarzy (strzelcy), zachowujac liczbe jednostek.
+if (siege) { const pre: any = (PRESETS as any).oblezenie_duze; pre.attacker = pre.attacker.map((a: any) => a.unitTypeId === 'Hastati' ? { ...a, unitTypeId: 'Procarz' } : a); }
 const armies = buildTestArmies(units, siege ? 'oblezenie_duze' : 'bitwa_duza_pole');
 if (q.has('weak')) {
   // Fragile armies: most blows are lethal, so AUTO/Skip produce MANY kills (bounded run time).
