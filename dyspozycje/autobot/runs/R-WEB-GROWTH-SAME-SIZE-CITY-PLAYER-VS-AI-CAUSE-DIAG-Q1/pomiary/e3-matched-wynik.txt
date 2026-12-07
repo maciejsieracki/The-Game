@@ -1,0 +1,292 @@
+player rows, matched vs AI on identical (pop, racja):
+('42', 5, 1, 3, 10.5, 12.43, 499)
+('42', 6, 1, 3, 10.5, 12.43, 499)
+('42', 7, 1, 3, 10.5, 12.43, 499)
+('42', 8, 1, 3, 10.5, 12.43, 499)
+('42', 9, 1, 3, 10.5, 12.43, 499)
+('42', 10, 1, 3, 10.5, 12.43, 499)
+('42', 11, 2, 2, 7.5, 9.47, 279)
+('42', 12, 2, 2, 7.5, 9.47, 279)
+('42', 13, 2, 2, 7.5, 9.47, 279)
+('42', 14, 2, 2, 7.5, 9.47, 279)
+('42', 15, 2, 2, 7.5, 9.47, 279)
+('42', 16, 2, 2, 7.5, 9.47, 279)
+('42', 17, 2, 1.5, 6, 7.67, 66)
+('42', 18, 3, 1.5, 5, 7.61, 36)
+('42', 19, 3, 1.5, 4, 7.61, 36)
+('42', 20, 3, 1.5, 4, 7.61, 36)
+('42', 21, 3, 1.5, 4, 7.61, 36)
+('42', 22, 3, 1.5, 4, 7.61, 36)
+('42', 23, 3, 1.5, 4, 7.61, 36)
+('42', 24, 3, 1.5, 4, 7.61, 36)
+('42', 25, 3, 1.5, 4, 7.61, 36)
+('42', 26, 3, 1.5, 4, 7.61, 36)
+('42', 27, 3, 2, 5.5, 8.76, 179)
+('42', 28, 4, 1.5, 3, 6.97, 102)
+('42', 29, 4, 1.5, 3, 6.97, 102)
+('42', 30, 4, 1.5, 3, 6.97, 102)
+('42', 31, 4, 1.5, 3, 6.97, 102)
+('42', 32, 4, 1.5, 3, 6.97, 102)
+('42', 33, 4, 1.5, 3, 6.97, 102)
+('42', 34, 4, 1.5, 3, 6.97, 102)
+('42', 35, 4, 1.5, 3, 6.97, 102)
+('42', 36, 4, 1.5, 3, 6.97, 102)
+('42', 37, 4, 1.5, 3, 6.97, 102)
+('42', 38, 4, 1.5, 3, 6.97, 102)
+('42', 39, 4, 1.5, 3, 6.97, 102)
+('42', 40, 5, 1.5, 2, 5.84, 88)
+('7', 5, 1, 2.5, 13, 12.52, 792)
+('7', 6, 1, 2.5, 13, 12.52, 792)
+('7', 7, 1, 2.5, 13, 12.52, 792)
+('7', 8, 1, 2.5, 13, 12.52, 792)
+('7', 9, 2, 2, 10.5, 9.47, 279)
+('7', 10, 2, 2, 10.5, 9.47, 279)
+('7', 11, 2, 2, 10.5, 9.47, 279)
+('7', 12, 2, 2, 10.5, 9.47, 279)
+('7', 13, 2, 2, 10.5, 9.47, 279)
+('7', 14, 3, 1.5, 8, 7.61, 36)
+('7', 15, 3, 1.5, 7, 7.61, 36)
+('7', 16, 3, 1.5, 7, 7.61, 36)
+('7', 17, 3, 1.5, 7, 7.61, 36)
+('7', 18, 3, 1.5, 7, 7.61, 36)
+('7', 19, 4, 1, 4, None, 0)
+('7', 20, 4, 1, 4, None, 0)
+('7', 21, 4, 1, 4, None, 0)
+('7', 22, 4, 1, 4, None, 0)
+('7', 23, 4, 1, 4, None, 0)
+('7', 24, 4, 1, 4, None, 0)
+('7', 25, 5, 1, 3, None, 0)
+('7', 26, 5, 1, 2, None, 0)
+('7', 27, 5, 1, 2, None, 0)
+('7', 28, 5, 1, 2, None, 0)
+('7', 29, 5, 1, 2, None, 0)
+('7', 30, 5, 1, 2, None, 0)
+('7', 31, 5, 1, 2, None, 0)
+('7', 32, 5, 1, 2, None, 0)
+('7', 33, 5, 1, 2, None, 0)
+('7', 34, 5, 1, 2, None, 0)
+('7', 35, 5, 1, 2, None, 0)
+('7', 36, 5, 1, 2, None, 0)
+('7', 37, 5, 1, 2, None, 0)
+('7', 38, 6, 1, 1, None, 0)
+('7', 39, 6, 1.5, 3, 5.21, 84)
+('7', 40, 6, 1, 1, None, 0)
+('123', 5, 1, 3, 10.5, 12.43, 499)
+('123', 6, 1, 3, 10.5, 12.43, 499)
+('123', 7, 1, 3, 10.5, 12.43, 499)
+('123', 8, 1, 3, 10.5, 12.43, 499)
+('123', 9, 1, 3, 10.5, 12.43, 499)
+('123', 10, 1, 3, 10.5, 12.43, 499)
+('123', 11, 2, 2, 7.5, 9.47, 279)
+('123', 12, 2, 2, 7.5, 9.47, 279)
+('123', 13, 2, 2, 7.5, 9.47, 279)
+('123', 14, 2, 2, 7.5, 9.47, 279)
+('123', 15, 2, 2, 7.5, 9.47, 279)
+('123', 16, 2, 2, 7.5, 9.47, 279)
+('123', 17, 2, 1.5, 6, 7.67, 66)
+('123', 18, 3, 1.5, 5, 7.61, 36)
+('123', 19, 3, 1.5, 4, 7.61, 36)
+('123', 20, 3, 1.5, 4, 7.61, 36)
+('123', 21, 3, 1.5, 4, 7.61, 36)
+('123', 22, 3, 1.5, 4, 7.61, 36)
+('123', 23, 3, 1.5, 4, 7.61, 36)
+('123', 24, 3, 2, 5.5, 8.76, 179)
+('123', 25, 3, 2, 5.5, 8.76, 179)
+('123', 26, 3, 2, 5.5, 8.76, 179)
+('123', 27, 3, 2, 5.5, 8.76, 179)
+('123', 28, 4, 1.5, 3, 6.97, 102)
+('123', 29, 4, 1.5, 3, 6.97, 102)
+('123', 30, 4, 1.5, 3, 6.97, 102)
+('123', 31, 4, 1.5, 3, 6.97, 102)
+('123', 32, 4, 1.5, 3, 6.97, 102)
+('123', 33, 4, 1.5, 3, 6.97, 102)
+('123', 34, 4, 1.5, 3, 6.97, 102)
+('123', 35, 4, 1.5, 3, 6.97, 102)
+('123', 36, 4, 1.5, 3, 6.97, 102)
+('123', 37, 4, 1.5, 3, 6.97, 102)
+('123', 38, 5, 1.5, 2, 5.84, 88)
+('123', 39, 5, 1.5, 2, 5.84, 88)
+('123', 40, 5, 1.5, 2, 5.84, 88)
+('4242', 5, 1, 1.5, 10, 9.14, 77)
+('4242', 6, 1, 1.5, 10, 9.14, 77)
+('4242', 7, 1, 1.5, 10, 9.14, 77)
+('4242', 8, 1, 1.5, 10, 9.14, 77)
+('4242', 9, 1, 1.5, 10, 9.14, 77)
+('4242', 10, 1, 1.5, 10, 9.14, 77)
+('4242', 11, 1, 1.5, 10, 9.14, 77)
+('4242', 12, 2, 1, 7, 7.75, 8)
+('4242', 13, 2, 1, 7, 7.75, 8)
+('4242', 14, 2, 1, 7, 7.75, 8)
+('4242', 15, 2, 1, 7, 7.75, 8)
+('4242', 16, 2, 1, 7, 7.75, 8)
+('4242', 17, 2, 0.5, 3, None, 0)
+('4242', 18, 2, 0.5, 3, None, 0)
+('4242', 19, 2, 0.5, 3, None, 0)
+('4242', 20, 2, 0.5, 3, None, 0)
+('4242', 21, 2, 0.5, 3, None, 0)
+('4242', 22, 3, 1, 6, None, 0)
+('4242', 23, 3, 1, 5, None, 0)
+('4242', 24, 3, 1, 5, None, 0)
+('4242', 25, 3, 1, 5, None, 0)
+('4242', 26, 3, 1, 5, None, 0)
+('4242', 27, 3, 1, 5, None, 0)
+('4242', 28, 3, 1, 5, None, 0)
+('4242', 29, 3, 1, 5, None, 0)
+('4242', 30, 3, 1, 5, None, 0)
+('4242', 31, 4, 1, 4, None, 0)
+('4242', 32, 4, 1, 4, None, 0)
+('4242', 33, 4, 1, 4, None, 0)
+('4242', 34, 4, 1, 4, None, 0)
+('4242', 35, 4, 1, 4, None, 0)
+('4242', 36, 4, 1, 4, None, 0)
+('4242', 37, 4, 1, 4, None, 0)
+('4242', 38, 4, 1, 4, None, 0)
+('4242', 39, 5, 1, 3, None, 0)
+('4242', 40, 5, 1, 2, None, 0)
+matched n 99 mean gap (AI - gracz) pp 2.18
+player nakarmione per row: all true= True
+player growth values by turn:
+42 T5 pop 1 racja 3 wzr 10.5 ulamek 0.42 mag 0
+42 T6 pop 1 racja 3 wzr 10.5 ulamek 0.525 mag 0
+42 T7 pop 1 racja 3 wzr 10.5 ulamek 0.63 mag 0
+42 T8 pop 1 racja 3 wzr 10.5 ulamek 0.735 mag 0
+42 T9 pop 1 racja 3 wzr 10.5 ulamek 0.84 mag 0
+42 T10 pop 1 racja 3 wzr 10.5 ulamek 0.945 mag 0
+42 T11 pop 2 racja 2 wzr 7.5 ulamek 0.050000000000000044 mag 0
+42 T12 pop 2 racja 2 wzr 7.5 ulamek 0.20000000000000004 mag 0
+42 T13 pop 2 racja 2 wzr 7.5 ulamek 0.35000000000000003 mag 0
+42 T14 pop 2 racja 2 wzr 7.5 ulamek 0.5 mag 0
+42 T15 pop 2 racja 2 wzr 7.5 ulamek 0.65 mag 0
+42 T16 pop 2 racja 2 wzr 7.5 ulamek 0.8 mag 0
+42 T17 pop 2 racja 1.5 wzr 6 ulamek 0.92 mag 0
+42 T18 pop 3 racja 1.5 wzr 5 ulamek 0.040000000000000036 mag 0
+42 T19 pop 3 racja 1.5 wzr 4 ulamek 0.13000000000000003 mag 0
+42 T20 pop 3 racja 1.5 wzr 4 ulamek 0.22000000000000003 mag 0
+42 T21 pop 3 racja 1.5 wzr 4 ulamek 0.31000000000000005 mag 0
+42 T22 pop 3 racja 1.5 wzr 4 ulamek 0.4 mag 0
+42 T23 pop 3 racja 1.5 wzr 4 ulamek 0.49 mag 0
+42 T24 pop 3 racja 1.5 wzr 4 ulamek 0.58 mag 0
+42 T25 pop 3 racja 1.5 wzr 4 ulamek 0.6699999999999999 mag 0
+42 T26 pop 3 racja 1.5 wzr 4 ulamek 0.7599999999999999 mag 0
+42 T27 pop 3 racja 2 wzr 5.5 ulamek 0.8837499999999999 mag 0
+42 T28 pop 4 racja 1.5 wzr 3 ulamek 0.00749999999999984 mag 0
+42 T29 pop 4 racja 1.5 wzr 3 ulamek 0.09749999999999984 mag 0
+42 T30 pop 4 racja 1.5 wzr 3 ulamek 0.18749999999999983 mag 0
+42 T31 pop 4 racja 1.5 wzr 3 ulamek 0.27749999999999986 mag 0
+42 T32 pop 4 racja 1.5 wzr 3 ulamek 0.3674999999999998 mag 0
+42 T33 pop 4 racja 1.5 wzr 3 ulamek 0.4574999999999998 mag 0
+42 T34 pop 4 racja 1.5 wzr 3 ulamek 0.5474999999999998 mag 0
+42 T35 pop 4 racja 1.5 wzr 3 ulamek 0.6374999999999997 mag 0
+42 T36 pop 4 racja 1.5 wzr 3 ulamek 0.7274999999999997 mag 0
+42 T37 pop 4 racja 1.5 wzr 3 ulamek 0.8174999999999997 mag 0
+42 T38 pop 4 racja 1.5 wzr 3 ulamek 0.9074999999999996 mag 0
+42 T39 pop 4 racja 1.5 wzr 3 ulamek 0.9974999999999996 mag 0
+42 T40 pop 5 racja 1.5 wzr 2 ulamek 0.08749999999999969 mag 0
+7 T5 pop 1 racja 2.5 wzr 13 ulamek 0.52 mag 0
+7 T6 pop 1 racja 2.5 wzr 13 ulamek 0.65 mag 0
+7 T7 pop 1 racja 2.5 wzr 13 ulamek 0.78 mag 0
+7 T8 pop 1 racja 2.5 wzr 13 ulamek 0.91 mag 0
+7 T9 pop 2 racja 2 wzr 10.5 ulamek 0.040000000000000036 mag 0
+7 T10 pop 2 racja 2 wzr 10.5 ulamek 0.25 mag 0
+7 T11 pop 2 racja 2 wzr 10.5 ulamek 0.45999999999999996 mag 0
+7 T12 pop 2 racja 2 wzr 10.5 ulamek 0.6699999999999999 mag 0
+7 T13 pop 2 racja 2 wzr 10.5 ulamek 0.8799999999999999 mag 0
+7 T14 pop 3 racja 1.5 wzr 8 ulamek 0.08999999999999986 mag 0
+7 T15 pop 3 racja 1.5 wzr 7 ulamek 0.2999999999999998 mag 0
+7 T16 pop 3 racja 1.5 wzr 7 ulamek 0.5099999999999998 mag 0
+7 T17 pop 3 racja 1.5 wzr 7 ulamek 0.7199999999999998 mag 0
+7 T18 pop 3 racja 1.5 wzr 7 ulamek 0.9299999999999997 mag 0
+7 T19 pop 4 racja 1 wzr 4 ulamek 0.13999999999999968 mag 0
+7 T20 pop 4 racja 1 wzr 4 ulamek 0.2999999999999997 mag 0
+7 T21 pop 4 racja 1 wzr 4 ulamek 0.45999999999999974 mag 0
+7 T22 pop 4 racja 1 wzr 4 ulamek 0.6199999999999998 mag 0
+7 T23 pop 4 racja 1 wzr 4 ulamek 0.7799999999999998 mag 0
+7 T24 pop 4 racja 1 wzr 4 ulamek 0.9399999999999998 mag 0
+7 T25 pop 5 racja 1 wzr 3 ulamek 0.09999999999999987 mag 0
+7 T26 pop 5 racja 1 wzr 2 ulamek 0.17499999999999988 mag 0
+7 T27 pop 5 racja 1 wzr 2 ulamek 0.2499999999999999 mag 0
+7 T28 pop 5 racja 1 wzr 2 ulamek 0.3249999999999999 mag 0
+7 T29 pop 5 racja 1 wzr 2 ulamek 0.3999999999999999 mag 0
+7 T30 pop 5 racja 1 wzr 2 ulamek 0.4749999999999999 mag 0
+7 T31 pop 5 racja 1 wzr 2 ulamek 0.5499999999999999 mag 0
+7 T32 pop 5 racja 1 wzr 2 ulamek 0.6249999999999999 mag 0
+7 T33 pop 5 racja 1 wzr 2 ulamek 0.6999999999999998 mag 0
+7 T34 pop 5 racja 1 wzr 2 ulamek 0.7749999999999998 mag 0
+7 T35 pop 5 racja 1 wzr 2 ulamek 0.8499999999999998 mag 0
+7 T36 pop 5 racja 1 wzr 2 ulamek 0.9249999999999997 mag 0
+7 T37 pop 5 racja 1 wzr 2 ulamek 0.9999999999999997 mag 0
+7 T38 pop 6 racja 1 wzr 1 ulamek 0.07499999999999973 mag 0
+7 T39 pop 6 racja 1.5 wzr 3 ulamek 0.20999999999999974 mag 0
+7 T40 pop 6 racja 1 wzr 1 ulamek 0.2549999999999997 mag 0
+123 T5 pop 1 racja 3 wzr 10.5 ulamek 0.42 mag 0
+123 T6 pop 1 racja 3 wzr 10.5 ulamek 0.525 mag 0
+123 T7 pop 1 racja 3 wzr 10.5 ulamek 0.63 mag 0
+123 T8 pop 1 racja 3 wzr 10.5 ulamek 0.735 mag 0
+123 T9 pop 1 racja 3 wzr 10.5 ulamek 0.84 mag 0
+123 T10 pop 1 racja 3 wzr 10.5 ulamek 0.945 mag 0
+123 T11 pop 2 racja 2 wzr 7.5 ulamek 0.050000000000000044 mag 0
+123 T12 pop 2 racja 2 wzr 7.5 ulamek 0.20000000000000004 mag 0
+123 T13 pop 2 racja 2 wzr 7.5 ulamek 0.35000000000000003 mag 0
+123 T14 pop 2 racja 2 wzr 7.5 ulamek 0.5 mag 0
+123 T15 pop 2 racja 2 wzr 7.5 ulamek 0.65 mag 0
+123 T16 pop 2 racja 2 wzr 7.5 ulamek 0.8 mag 0
+123 T17 pop 2 racja 1.5 wzr 6 ulamek 0.92 mag 0
+123 T18 pop 3 racja 1.5 wzr 5 ulamek 0.040000000000000036 mag 0
+123 T19 pop 3 racja 1.5 wzr 4 ulamek 0.13000000000000003 mag 0
+123 T20 pop 3 racja 1.5 wzr 4 ulamek 0.22000000000000003 mag 0
+123 T21 pop 3 racja 1.5 wzr 4 ulamek 0.31000000000000005 mag 0
+123 T22 pop 3 racja 1.5 wzr 4 ulamek 0.4 mag 0
+123 T23 pop 3 racja 1.5 wzr 4 ulamek 0.49 mag 0
+123 T24 pop 3 racja 2 wzr 5.5 ulamek 0.61375 mag 0
+123 T25 pop 3 racja 2 wzr 5.5 ulamek 0.7375 mag 0
+123 T26 pop 3 racja 2 wzr 5.5 ulamek 0.8612500000000001 mag 0
+123 T27 pop 3 racja 2 wzr 5.5 ulamek 0.9850000000000001 mag 0
+123 T28 pop 4 racja 1.5 wzr 3 ulamek 0.10875000000000012 mag 0
+123 T29 pop 4 racja 1.5 wzr 3 ulamek 0.19875000000000012 mag 0
+123 T30 pop 4 racja 1.5 wzr 3 ulamek 0.2887500000000001 mag 0
+123 T31 pop 4 racja 1.5 wzr 3 ulamek 0.37875000000000014 mag 0
+123 T32 pop 4 racja 1.5 wzr 3 ulamek 0.4687500000000001 mag 0
+123 T33 pop 4 racja 1.5 wzr 3 ulamek 0.5587500000000001 mag 0
+123 T34 pop 4 racja 1.5 wzr 3 ulamek 0.64875 mag 0
+123 T35 pop 4 racja 1.5 wzr 3 ulamek 0.73875 mag 0
+123 T36 pop 4 racja 1.5 wzr 3 ulamek 0.82875 mag 0
+123 T37 pop 4 racja 1.5 wzr 3 ulamek 0.91875 mag 0
+123 T38 pop 5 racja 1.5 wzr 2 ulamek 0.008750000000000036 mag 0
+123 T39 pop 5 racja 1.5 wzr 2 ulamek 0.08375000000000003 mag 0
+123 T40 pop 5 racja 1.5 wzr 2 ulamek 0.15875000000000003 mag 0
+4242 T5 pop 1 racja 1.5 wzr 10 ulamek 0.4 mag 0
+4242 T6 pop 1 racja 1.5 wzr 10 ulamek 0.5 mag 0
+4242 T7 pop 1 racja 1.5 wzr 10 ulamek 0.6 mag 0
+4242 T8 pop 1 racja 1.5 wzr 10 ulamek 0.7 mag 0
+4242 T9 pop 1 racja 1.5 wzr 10 ulamek 0.7999999999999999 mag 0
+4242 T10 pop 1 racja 1.5 wzr 10 ulamek 0.8999999999999999 mag 0
+4242 T11 pop 1 racja 1.5 wzr 10 ulamek 0.9999999999999999 mag 0
+4242 T12 pop 2 racja 1 wzr 7 ulamek 0.09999999999999987 mag 0
+4242 T13 pop 2 racja 1 wzr 7 ulamek 0.23999999999999988 mag 0
+4242 T14 pop 2 racja 1 wzr 7 ulamek 0.3799999999999999 mag 0
+4242 T15 pop 2 racja 1 wzr 7 ulamek 0.5199999999999999 mag 0
+4242 T16 pop 2 racja 1 wzr 7 ulamek 0.6599999999999999 mag 0
+4242 T17 pop 2 racja 0.5 wzr 3 ulamek 0.72 mag 0
+4242 T18 pop 2 racja 0.5 wzr 3 ulamek 0.78 mag 0
+4242 T19 pop 2 racja 0.5 wzr 3 ulamek 0.8400000000000001 mag 0
+4242 T20 pop 2 racja 0.5 wzr 3 ulamek 0.9000000000000001 mag 0
+4242 T21 pop 2 racja 0.5 wzr 3 ulamek 0.9600000000000002 mag 0
+4242 T22 pop 3 racja 1 wzr 6 ulamek 0.06500000000000017 mag 0
+4242 T23 pop 3 racja 1 wzr 5 ulamek 0.17750000000000016 mag 0
+4242 T24 pop 3 racja 1 wzr 5 ulamek 0.29000000000000015 mag 0
+4242 T25 pop 3 racja 1 wzr 5 ulamek 0.40250000000000014 mag 0
+4242 T26 pop 3 racja 1 wzr 5 ulamek 0.5150000000000001 mag 0
+4242 T27 pop 3 racja 1 wzr 5 ulamek 0.6275000000000002 mag 0
+4242 T28 pop 3 racja 1 wzr 5 ulamek 0.7400000000000002 mag 0
+4242 T29 pop 3 racja 1 wzr 5 ulamek 0.8525000000000003 mag 0
+4242 T30 pop 3 racja 1 wzr 5 ulamek 0.9650000000000003 mag 0
+4242 T31 pop 4 racja 1 wzr 4 ulamek 0.07750000000000035 mag 0
+4242 T32 pop 4 racja 1 wzr 4 ulamek 0.19750000000000034 mag 0
+4242 T33 pop 4 racja 1 wzr 4 ulamek 0.31750000000000034 mag 0
+4242 T34 pop 4 racja 1 wzr 4 ulamek 0.43750000000000033 mag 0
+4242 T35 pop 4 racja 1 wzr 4 ulamek 0.5575000000000003 mag 0
+4242 T36 pop 4 racja 1 wzr 4 ulamek 0.6775000000000003 mag 0
+4242 T37 pop 4 racja 1 wzr 4 ulamek 0.7975000000000003 mag 0
+4242 T38 pop 4 racja 1 wzr 4 ulamek 0.9175000000000003 mag 0
+4242 T39 pop 5 racja 1 wzr 3 ulamek 0.03750000000000031 mag 0
+4242 T40 pop 5 racja 1 wzr 2 ulamek 0.11250000000000031 mag 0
