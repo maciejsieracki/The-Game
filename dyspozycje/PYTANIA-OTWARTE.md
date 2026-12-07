@@ -32903,3 +32903,8 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q101** = **B**: osobne ustawienie „Szczegółowość świata” (niska/średnia/wysoka, domyślnie średnia jak dziś) w kreatorze, niezależne od jakości grafiki; ten sam numer mapy + ta sama szczegółowość = ten sam świat niezależnie od grafiki; zapis bez ustawienia wczytuje się jako „średnia”.
 - **Q102** = **B**: szczegółowość świata = szerokość płytkiej wody przy brzegach (1/2/3 pasy) PLUS na wysokiej małe jeziora w głębi lądu (dziś usuwane). Najpierw projekt jezior (które zostawiać, próg wielkości, wpływ na ujścia rzek i dostęp gracza do wody) — projektu jeszcze nie ma.
 - Wykonanie: (1) R-WEB-MAP-INLAND-LAKES-KEEP-ON-HIGH-WORLD-DETAIL-DESIGN-Q1 (projekt jezior, bez zmian kodu); (2) implementacja ustawienia + szerokości wybrzeża po AICOUNT i Q94; (3) jeziora po projekcie i pytaniach o skutki dla gry.
+
+### ECHO 2026-12-07 — Q103/Q104/Q105 — STATUS: ODPOWIEDZIANE
+- **Q103** = **B**: premię wzrostu zależną od trudności dostają WSZYSTKIE cywilizacje AI — także rywal tej samej cywilizacji co gracz i miasta-państwa tego samego typu co gracz (zasada neutralizacji Q52 dla premii trudności nie obowiązuje); opis w kreatorze bez zastrzeżeń. Barbarzyńcy/nieznane typy nie są „cywilizacjami AI” — zostają 0 (do potwierdzenia, jeśli kod wymaga innej wykładni).
+- **Q104** = **C**: liczba rywali w Epoce Kamienia bez zmian (max 7), kreator pokazuje napis, ile rywali jest maksimum i dlaczego.
+- **Q105** = **A**: sześć jednostek (Zwiadowca, Galera, Taran, Taran okuty, Katapulta, Wieża oblężnicza) dostaje jawnie wpisaną karę obrony z tyłu równą temu, co gra stosuje dziś (najpierw ustalić dzisiejszą wartość); wyniki bitew bez zmian.
