@@ -1445,6 +1445,8 @@ function attackRange(bu: BattleUnit): number {
   const s: Record<string, unknown> = (bu.stats as Record<string, unknown>) ?? {};
   const dyst  = norm(s['missileAttack'] ?? s['Atak dystansowy'], 0);
   const reach = norm(statField(s, 'Zasieg ataku (hex)', 'Zasięg ataku (hex)'), 0);
+  // HYBRYDA (B3, H2, decyzja orkiestratora r2): zasieg wrecz 1; salwa oszczepow tylko w zwarciu, bez wymuszenia zasiegu 2.
+  if (isHybridSalvo(bu)) return 1;
   if (reach >= 2) return Math.round(reach);               // explicit ranged reach
   if (dyst > 0)   return Math.max(DEFAULT_RANGED_REACH, Math.round(reach)); // shooter, default reach
   return 0;                                                // pure melee -> adjacency only

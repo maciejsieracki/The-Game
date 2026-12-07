@@ -1,53 +1,63 @@
-# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — raport Operatora (runda 1/5)
+# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — raport Operatora, RUNDA 2/5
 
-STATUS: PASS-WITH-NOTES
-DOMAIN: GAME (logika bitwy: salwa hybryd, zasięg 1)
+STATUS: BLOCK
+DOMAIN: GAME (logika bitwy: salwa hybryd)
 TEMAT: R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1
-GOAL: hybrydy „jak Hastati" dochodzą do wroga, jedną salwą rzucają wszystkie oszczepy (siła = Atak dystansowy), w tej samej akcji biją wręcz; po wyczerpaniu oszczepów walczą jak zwykła piechota; brak strzału z dystansu > 1.
-BAZA: 17743c20e (origin/main kandydata B2, detach). CZUBEK: 18519ecfa (kod) + commit raportu (sha w odpowiedzi).
+GOAL: hybrydy dochodzą do wroga, jedną salwą rzucają wszystkie oszczepy (siła = Atak dystansowy), w tej samej akcji biją wręcz; po wyczerpaniu zwykła piechota; zasięg wręcz 1, brak strzału z dystansu > 1.
+BAZA: a02c5970644d358a99fbc68846f3956b7cd96a86 (kandydat r1 eac93ff7c + raport obrony r2).
+CZUBEK: commit r2 (SHA w polu sha odpowiedzi; zawiera kod, test i ten raport).
 
-## ZMIANY-COMMIT
+## ZMIANY-COMMIT (runda 2)
 
-| Commit | Pliki | Co |
-|---|---|---|
-| 1052e6551 | gra/data/units.json, gra/tools/unit-power-test.cjs | Dane hybryd (B1b JAVPOW, Q92): Hastati dyst 4→6 (fieldPower 57,5→58,5), Medżaj dyst 3→4 + Rola Dystans, Gaesatae dyst 0→4 / zasięg 2 / pociski 4, Drużynnik dyst 7→4 / pociski 2, Thorakites dyst 6→4 / pociski 2, Evocati pociski 2, Gwardzista z champi bez dystansu (Q80=A). Zmiana tylko pól liczbowych i Roli Medżaja; Opis/Uwagi/Historia zostają z bazy (B6). Test unit-power: oczekiwania Hastati 58,5 i sumy 3 jednostek przepisane na nowe dane (nie osłabione). |
-| 18519ecfa | gra/src/battle/battleScene.ts, gra/tools/battle-engagement-lock-entry.ts, gra/tools/battle-hybrid-salvo-test.cjs (nowy) | Mechanika salwy (szczegóły niżej) + poprawka harnessu + nowy test. |
+| Pliki | Co |
+|---|---|
+| gra/data/units.json | `Zasięg ataku (hex)` = 1 dla 6 hybryd (Hastati, Evocati, Wojownik germański, Thorakites, Gaesatae, Drużynnik). Zmienione tylko te 6 wartości. Jeździec z oszczepami pozostaje 2. |
+| gra/src/battle/battleScene.ts | `attackRange()`: dla `isHybridSalvo(bu)` zwraca 1 PRZED wymuszeniem zasięgu 2 przy „Atak dystansowy” > 0. Efekt: `rangedBase` = false, `canShoot` = false, brak gałęzi KITE/SHOOT dla hybryd; salwa zostaje w `_doAttack`/`_doHybridSalvo`. Medżaj, Triari, champi i strzelcy bez zmian. |
+| gra/tools/battle-full-move-strike-test.cjs | Metryka: salwa hybrydy (pierwszy cios dystansowy + cios wręcz w tej samej aktywacji) liczona jako JEDNA para w polu `hybridSalvoPairs`, nie jako drugi cios. Każdy inny układ >1 ciosu nadal jest `doubleStrike`. Progi asercji (a) bez zmian. |
 
-Źródło danych: `git show 1b739050f:gra/data/units.json` (BATDATA) i `144adf683:gra/data/units.json` (JAVPOW). Oba kandydaty mają identyczne pola liczbowe hybryd; różnią się tylko tekstami (nie wdrażane w tym temacie). Wdrożono skryptem, który kopiuje wyłącznie: `Atak dystansowy`, `Zasięg ataku (hex)`, `Ilość pocisków`, `missileAttack`, `fieldPower` (i `Rola (linia)` dla Medżaja) — 25 pól.
+Nie zmieniano: progów testów piechoty/strzelców, mutacji harnessu, `combat.ts`.
 
-### Mechanika (battleScene.ts)
-- `isHybridSalvo(bu)`: po nazwie z listy H1 (Hastati, Evocati, Wojownik germański, Thorakites, Gaesatae, Drużynnik), normalizacja `normName`. Wybór „po nazwie", nie „po danych": kryterium danych (Rola Wręcz + Atak dystansowy > 0 + pociski > 0) dawałoby ten sam zbiór, ale lista jest jawna i zgodna z decyzją właściciela.
-- `canShoot(ru)` = `rangedBase && ammoLeft > 0 && !isHybridSalvo`: hybryda nigdy nie strzela z dystansu (KITE/SHOOT pominięte), idzie do zasięgu wręcz 1.
-- `_doAttack`, gałąź wręcz: hybryda z amunicją i bez żywych wiążących (`_liveEngagers` puste) → `_doHybridSalvo`: jeden `_doRangedAttack` ze `spend = cała amunicja` (ammoLeft → 0), po trafieniu zwarcie (`_engageMelee`) i `_doMeleeAttack` w tej samej akcji. Związana hybryda nie rzuca (Z1) i bije wręcz.
-- Salwa przechodzi przez istniejący `ONE_STRIKE`/`_continueAfterStrike` (ta sama akcja, jeden „strike round"); po salwie cios wręcz jest częścią tej samej aktywacji.
-- `_unitCanRangedAttack`: hybryda nie dostaje kursora strzału z dystansu (ręczne sterowanie idzie tą samą ścieżką `_doAttack`).
-- Ręczny rozkaz ataku gracza: wchodzi w `_doAttack` tak samo jak AUTO; reguły Q90/Q99 z B2 bez zmian (nie zmieniano `_fullMoveRuleActive`).
-- AI i gracz: ta sama ścieżka, bez gałęzi stron.
+## TESTY (liczby z surowego wyjścia, kandydat = czubek r2)
 
-### Harness
-- `battle-engagement-lock-entry.ts`: wrapper `_doRangedAttack` gubił 4. argument (`spend`), więc salwa liczyła się jako 1 pocisk i hybryda rzucała wielokrotnie. Poprawka: wrapper przekazuje `spend`. Bez zmiany asercji. Gate `battle-engagement-lock-test` zielony po poprawce (12 scenariuszy, 3 bitwy AUTO, violations 0).
+- `node ./node_modules/typescript/bin/tsc --noEmit` → exit 0.
+- `unit-power-test` → `6 pass, 0 fail`.
+- `battle-hybrid-salvo-test` → `OK battle-hybrid-salvo-test (3 bitwy AUTO)`; seed 5 `ranged 7`, seed 6 `ranged 13`, seed 7 `ranged 12`; violations 0.
+- `battle-full-move-strike-test` → `4/6 pass, mutacje wykryte 4/4` (było 3/6). Pozostałe FAIL: (a) piechota msmInf=0; (a) strzelcy postHitThenMoveRanged=0. Zob. ZARZUT 1.
+- `battle-routed-pursued-destroyed-test` → `38 PASS, 1 FAIL` (jak r1). FAIL: „przewaga 2:1 wręcz (ziarno z uciekinierami)” — uciekinierzy nie dobiegli do krawędzi [0,0]. Konfiguracja: Hastati:20 vs Hastati:10 (oba składy to hybrydy). Ten sam plik na bazie 17743c20e (git archive, poza repo): `39 PASS, 0 FAIL`. Regresja potwierdzona.
+- `tech-tree-test` 20/0; `research-test` 33/0; `unit-replace-test` 21/21; `combat-test` 6/6; `logic-test` 213/213.
+- `battle-engagement-lock-test` → OK (12 scenariuszy, 3 bitwy AUTO, violations 0).
+- `battle-engagement-lock-mutation-test` → OK (13 mutacji wykrytych).
+- Archery bez hybryd (BFM_ATK=Lucznik:6,Konnica:4 vs Wojownik tyrreński:14): baza i kandydat IDENTYCZNE: `postHitThenMoveRanged 12`, `postMoveThenHit 48`, `doubleStrike 0`. Samo BFM_ATK=Lucznik:6: obie wersje `postHitThenMoveRanged 6`, `postMoveThenHit 21`. Ścieżka łuczników bez hybryd się nie zmieniła.
+- NIE ZMIERZONO: pełny zestaw 83 plików battle-* baza vs kandydat; pomiar AUTO przed/po przy maksimum (szybkość idx 9, trudność 1,05); mutacje M1–M5 w osobnym pliku `battle-hybrid-salvo-mutation-test.cjs` (plik NIE ISTNIEJE, nie napisany); dolna granica rzutów (asercja nie dodana); „czerwony na bazie” dla nowych asercji (nie policzono).
 
-## TESTY
-- `node tools/battle-hybrid-salvo-test.cjs` (nowy, Chromium/AUTO, 3 bitwy): **OK**. Rzuty w bitwie: 7 z 7 hybryd (seed 5), 13 z 13 (seed 6); violations 0; w bitwie z Procarzem (seed 7) pominięto warunek „rzuty ≤ hybrydy" (w składzie są strzelcy dystansowi). Wcześniejsza wersja (salwa po zwarciu, błędny wrapper) dawała 18–20 rzutów i violations 6–12; po zmianie kolejności (salwa przed zwarciem) i poprawce harnessu wynik jak wyżej.
-- Bez porównania „czerwony na bazie": nie wykonano (NIE ZMIERZONO — brak przebiegu testu na 17743c20e z nowymi asercjami; test pokazuje rzuty = hybrydy, co na bazie nie zachodzi, ale nie dowiedziono tego liczbowo).
-- Bramki node: `tsc --noEmit` 0; `unit-power-test` 6/0 (po przepisaniu oczekiwań); `logic-test` 213/213; `tech-tree-test` 20/0; `research-test` 33/0; `unit-replace-test` 21/21; `combat-test` 6/6; `battle-roster-test` 7/0; `battle-summary-test` OK; `diplomacy-test` 149/0; `auto-battle-power-test` 14/0.
-- `battle-engagement-lock-test` (Chromium): OK po poprawce harnessu.
-- NIE ZMIERZONO: pełny zestaw `battle-*-test` baza vs kandydat (171 plików w `gra/tools`, z czego większość dotyka Hastati/Drużynnika/Medżaja); `battle-engagement-lock-mutation-test`; testy ręcznych trybów bitwy.
-- NIE ZMIERZONO: pomiar przed/po AUTO (długość bitew, ocalali, zwarcia) przy maksymalnych ustawieniach. Harness ustawia szybkość idx 9 i trudność bitwy 1,0 (nie 1,05 z dispatchu); maksimum trudności uznałem za 1,05 wg dispatchu, ale harness go nie ustawia — do poprawy przed pomiarem.
+## ZARZUTY — ROZSTRZYGNIĘCIA
 
-## BLOKADY
-- Dodatek orkiestratora `00-dispatch-DODATEK-claude.md` NIE istnieje w `origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0` ani w `main`. Zadanie wzięto z `00-dispatch.md` (ten plik jest w origin) i z planu `R-WEB-BATTLE-HYBRID-UNITS-THROW-THEN-MELEE-PLAN-Q1/30-obrona-claude.md`. Luki rozstrzygnięto założeniem (wyżej).
-- Poza allowlistą (zgłaszam): `gra/tools/unit-power-test.cjs` (zmiana oczekiwań po danych) i `gra/tools/battle-engagement-lock-entry.ts` (poprawka harnessu). Obie zmiany są konieczne do zielonych bramek.
-- Zasięg wręcz hybryd: w danych Hastati/Wojownik germański zostają `Zasięg ataku (hex)` = 2 (dane kandydatów tego nie zmieniają). Zasięg 1 wymusza `canShoot = false` w kodzie, nie dane. Kryterium z dispatchu („zasięg wręcz 1") nie jest spełnione w danych — do decyzji orkiestratora (poprawka danych wymagałaby zmiany `Zasięg` i jest poza tym, co kandydaci wnoszą).
-- Gaesatae ma teraz `Zasięg ataku (hex)` = 2 w danych (z kandydata); w kodzie zachowuje się jak hybryda.
-- Test `battle-hybrid-salvo-test` nie sprawdza długości bitew ani ocalałych; to test niezmienników, nie pomiar balansu.
+1. Regresja full-move-strike (6/6 baza, 3/6 kandydat). CZĘŚCIOWO ZAMKNIĘTE.
+   - (b) „max jeden cios” — ZAMKNIĘTE jako zmiana metryki: salwa + cios wręcz w tej samej aktywacji to jedna para (Q83=A), liczona osobno. Inne >1 ciosy nadal FAIL.
+   - (a) piechota msmInf=0 vs 6 w bazie — NIE ZAMKNIĘTE. Hipoteza (niedowiedziona): dojście hybrydy do zwarcia zużywa punkty ruchu (kandydat: mpUsed 4 z puli 6 w serii Hastati:8 vs Wojownik tyrreński:14; baza: mpUsed 16 z 24), więc po ciosie zostaje mało/zero ruchu. Potwierdzenie wymaga pomiaru moveLeft w chwili ciosu (NIE ZMIERZONO).
+   - (a) strzelcy postHitThenMoveRanged=0 vs 12 w pełnym składzie — hipoteza: łucznicy związani zwarciem z hybrydami (Z1/B2) zamiast ruchu po strzale. Dowód pośredni: bez hybryd metryka identyczna w obu wersjach. Nie zamknięte: brak pomiaru „związany w chwili strzału”.
+   - Regresji w ścieżce `_continueAfterStrike` i `_doRangedAttack` NIE stwierdzono (`spend` ma domyślnie 1).
+2. Regresja routed-pursued (38/1 vs 39/0). NIE ZAMKNIĘTE. Przypadek dotyczy wyłącznie hybryd (Hastati:20 vs Hastati:10, seed 4). Brak poprawki w tej rundzie.
+3. Słabość battle-hybrid-salvo-test. CZĘŚCIOWO. Liczby oszczepów (H3) i siła rzutu (Q92) SPRAWDZONE W DANYCH: Hastati 2 / dystans 6, Evocati 2 / 6, Wojownik germański 4 / 4, Thorakites 2 / 4, Gaesatae 4 / 4, Drużynnik 2 / 4 — zgodne z decyzją. Nie dopisano asercji dolnej granicy ani mutacji M1–M5.
+4. Brak dowodu czerwony-na-bazie. NIE ZAMKNIĘTE (r1: FAIL 2 na bazie dla rzutów ranged > hybrydy).
+5. Brak pomiaru AUTO. NIE ZAMKNIĘTE — NIE ZMIERZONO.
+6. Zasięg hybryd w danych. ZAMKNIĘTE: dane = 1 (6 pól), kod wymusza zasięg wręcz przez `attackRange()` bez wymuszenia 2; testy unit-power zielone bez zmiany oczekiwań.
+7. Pełny zestaw battle-* baza vs kandydat. NIE ZAMKNIĘTE — NIE ZMIERZONO (83 pliki).
+
+## DECYZJA DLA ORKIESTRATORA
+
+Zarzut 1 (a) i zarzut 2 wymagają albo (i) zmiany oczekiwań testu (uzasadnione kosztem ruchu dojścia), albo (ii) poprawki w kodzie (zachowanie punktów ruchu po zwarciu hybrydy). Bez pomiaru moveLeft w chwili ciosu nie da się wskazać, która. Proponowana runda 3: pomiar moveLeft w chwili ciosu hybrydy oraz liczby związanych łuczników w chwili strzału; pełny zestaw battle-* baza vs kandydat; mutacje M1–M5; pomiar AUTO przy maksimum.
 
 ## RUNDY
-1/5. Ostatni werdykt: brak (runda pierwsza). Decyzja wymagana: nie.
+2/5. Ostatni werdykt: FAIL (Evaluator r1, zarzuty 1–7). Obrona r2: BLOCK. Decyzja wymagana: TAK (ocena ruchu po ciosie hybrydy: zmiana testu czy kodu).
 
 ## NASTĘPNY KROK
-Evaluator: przejrzeć mechanikę (kolejność salwa→zwarcie, `spend`, `canShoot` dla hybryd) i decyzję o `Zasięg ataku` hybryd w danych. Potem bramki pełne (battle-* baza vs kandydat) i pomiar AUTO przy maksimum (trudność 1,05, szybkość 9) — NIE ZMIERZONO w tej rundzie.
+Evaluator r2: przejrzeć zmianę `attackRange` (hybryda rangedBase=false), metrykę salwy (`hybridSalvoPairs`) i wyniki 4/6 oraz 38/1. Operator r3: pomiar moveLeft i związania łuczników; pełny zestaw battle-* baza vs kandydat; mutacje M1–M5; pomiar AUTO przy maksimum.
 
 ## DEPLOY/PUSH: NIE WYKONANO
 
-UWAGI-DLA-ORKIESTRATORA: nie tworzono żadnych sesji ani zadań; znaleziska poza zakresem: brak.
+UWAGI-DLA-ORKIESTRATORA:
+- Dispatch wymienia `battle-hybrid-salvo-mutation-test.cjs` (M1–M5); pliku nie ma. Luka do wykonania w r3.
+- Pomiar AUTO nie wykonany (wymagane: szybkość idx 9, trudność 1,05; harness nadal ustawia 1,0).
+- Dodatek orkiestratora odczytany z origin (`00-dispatch-DODATEK-claude.md`).
+- Nie tworzono żadnych sesji, zadań ani triggerów.

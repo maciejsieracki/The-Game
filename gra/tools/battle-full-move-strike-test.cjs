@@ -81,15 +81,21 @@ function metrics(r) {
   for (const a of r.attackLog) push(a.round + '|' + a.id, { t: 'hit', seq: a.seq, round: a.round, mounted: a.mounted, ranged: a.ranged, nazwa: a.nazwa });
   const m = {
     firstContact, maxStrikesInf: 0, maxStrikesCav: 0, maxStrikesRanged: 0,
-    msmInf: 0, msmCav: 0, preMoveThenHit: 0, preHitThenMove: 0, postMoveThenHit: 0, postHitThenMoveRanged: 0, doubleStrike: 0,
+    msmInf: 0, msmCav: 0, preMoveThenHit: 0, preHitThenMove: 0, postMoveThenHit: 0, postHitThenMoveRanged: 0, doubleStrike: 0, hybridSalvoPairs: 0,
   };
   for (const [, evs] of acts) {
     evs.sort((x, y) => x.seq - y.seq);
     const hits = evs.filter(e => e.t === 'hit');
     const round = evs[0].round;
-    const kind = hits[0] ? (hits[0].ranged ? 'Ranged' : hits[0].mounted ? 'Cav' : 'Inf') : '';
-    if (hits.length > 1) m.doubleStrike++;
-    if (kind) m['maxStrikes' + kind] = Math.max(m['maxStrikes' + kind], hits.length);
+    // B3 (Q83=A, decyzja orkiestratora r2): SALWA hybrydy = pierwszy cios dystansowy + cios wrecz w TEJ SAMEJ aktywacji.
+    // To jedna para (salwa + cios), nie drugi cios: nie liczy sie do "max jeden cios" (zarzut 1 Evaluatora), a liczy sie
+    // osobno w hybridSalvoPairs. Kazdy inny ukad >1 ciosu (np. dwa cios wrecz, dwie salwy) nadal jest doubleStrike.
+    const salvoPair = hits.length === 2 && hits[0].ranged && !hits[1].ranged;
+    if (salvoPair) m.hybridSalvoPairs++;
+    const strikes = salvoPair ? 1 : hits.length;
+    if (!salvoPair && hits.length > 1) m.doubleStrike++;
+    const kind = hits[0] ? (hits[0].ranged && !salvoPair ? 'Ranged' : hits[0].mounted ? 'Cav' : 'Inf') : '';
+    if (kind) m['maxStrikes' + kind] = Math.max(m['maxStrikes' + kind], strikes);
     const firstHit = evs.findIndex(e => e.t === 'hit');
     if (firstHit < 0) continue;
     const moveBefore = evs.slice(0, firstHit).some(e => e.t === 'move');
