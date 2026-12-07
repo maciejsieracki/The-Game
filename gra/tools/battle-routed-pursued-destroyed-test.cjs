@@ -28,10 +28,19 @@ const CASES = [
       ['killedWhileRouted >= 2', r.killedWhileRouted >= 2, r.killedWhileRouted],
       ['def zabitych >= 5', r.def.killed >= 5, r.def.killed],
     ] },
+  // R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1 r3 (model zblokowania, Z1): zwarte jednostki nie odskakuja, wiec rozbici sa w zasiegu zwyciezcow
+  // i poscig dobija ich niemal wszystkich (zmierzone na kandydacie: ziarna 1,2,3,5,6,7 -> 0 uciekinierow na krawedzi, 0 poza krawedzia; ziarno 4 -> 2).
+  // Asercja "fledAtEdge > 0" zalezala od STAREJ reguly (po ciosie jednostka odchodzi) i jest tu zastapiona: kazdy, kto uciekl, dobiegl do krawedzi
+  // WLASNEJ strony (fledNotAtEdge === 0), a wszyscy rozbici sa albo dobici, albo dobiegli (suma = liczba jednostek, sprawdzana wyzej).
   { name: 'przewaga 2:1 wrecz', atk: 'Hastati:20', def: 'Hastati:10', seed: 1, loser: 'def',
     expect: (r, c) => [
-      ['wszyscy uciekinierzy dobiegli do krawedzi swojej strony', r.fledNotAtEdge === 0 && r.fledAtEdge > 0, [r.fledAtEdge, r.fledNotAtEdge]],
+      ['kazdy uciekinier dobiegl do krawedzi swojej strony (zblokowanie: moze byc 0 uciekinierow, wtedy wszyscy rozbici dobici)', r.fledNotAtEdge === 0 && (r.fledAtEdge > 0 || r.def.killed === r.def.total), [r.fledAtEdge, r.fledNotAtEdge, r.def.killed, r.def.total]],
       ['poscig piechoty: ataki na routed >= 10 (po zmianie 22-24, przed 0)', r.attacksOnRouted >= 10, r.attacksOnRouted],
+    ] },
+  // Mechanizm ucieczki do krawedzi chroniony SCISLE na ziarnie, w ktorym uciekinierzy istnieja (kandydat: ziarno 4 -> 2 dobieglo, 3/3 przebiegow).
+  { name: 'przewaga 2:1 wrecz (ziarno z uciekinierami)', atk: 'Hastati:20', def: 'Hastati:10', seed: 4, loser: 'def',
+    expect: (r, c) => [
+      ['wszyscy uciekinierzy dobiegli do krawedzi swojej strony', r.fledNotAtEdge === 0 && r.fledAtEdge > 0, [r.fledAtEdge, r.fledNotAtEdge]],
     ] },
 ];
 
