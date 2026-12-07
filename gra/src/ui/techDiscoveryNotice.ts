@@ -55,7 +55,7 @@ import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { BRONZE_EVENT_ART, FARMING_EVENT_ART, openBronzeEraTechCard, openFarmingTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { BRONZE_EVENT_ART, FARMING_EVENT_ART, IRON_EVENT_ART, openBronzeEraTechCard, openFarmingTechCard, openIronEraTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -556,6 +556,32 @@ export function showBronzeEraDiscoveryNotice(onOpenTree: () => void): void {
     gameText: '',
     ...BRONZE_EVENT_ART,
     onOpenTechnology: ({ onDismiss }) => { openBronzeEraTechCard(onDismiss); },
+    onOpenTree,
+    onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+  });
+  activeWoodTechPilot = mounted;
+}
+
+export function showIronEraDiscoveryNotice(onOpenTree: () => void): void {
+  hideTechDiscoveryNotice();
+  ensureEntityCardOverrideStyles();
+  const mounted = mountWoodTechPilot({
+    eventId: '03',
+    title: 'Wkraczasz w epokę żelaza',
+    historyText: 'W dawnych piecach z rudy powstawała porowata bryła zwana łupą. Kowale przekuwali ją wielokrotnie, by usunąć żużel i uzyskać materiał na narzędzia lub broń.',
+    summaryText: 'Możesz badać technologie żelaza i rozwijać swoje miasta oraz wojsko. Nie pojawią się nowe morskie fale Ludów Morza, ale oddziały, które już są na mapie, nadal mogą atakować.',
+    fullImpact: [
+      { heading: 'Żelazo w miastach', paragraphs: [
+        'Hutnictwo żelaza otwiera drogę do Odlewni żelaza i Kuźni żelaza. Nadal potrzebujesz odpowiednich surowców i spełnienia warunków budowy. Sam awans nie stawia budynków ani nie rekrutuje jednostek.',
+        'Otwórz drzewo technologii, by zaplanować kolejne badania i sprawdzić, jakie budynki i jednostki odblokowują.',
+      ] },
+      { heading: 'Ludy Morza', paragraphs: [
+        'Jeśli w brązie działało wzmocnienie Ludów Morza, wraz z awansem kończy się potrojenie limitów liczebności barbarzyńców. Nie oznacza to zniknięcia rajderów z mapy. Nadal warto chronić nadmorskie ulepszenia.',
+      ] },
+    ],
+    gameText: '',
+    ...IRON_EVENT_ART,
+    onOpenTechnology: ({ onDismiss }) => { openIronEraTechCard(onDismiss); },
     onOpenTree,
     onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
   });

@@ -1432,7 +1432,7 @@ import {
 } from './ui/wikiHubHud';
 import { showWonderCompletedNotice } from './ui/wonderCompletedNotice';
 import { showTriumphCityStateNotice } from './ui/triumphCityStateNotice';
-import { isTechDiscoveryNoticeOpen, showBronzeEraDiscoveryNotice, showTechDiscoveryNotice } from './ui/techDiscoveryNotice';
+import { isTechDiscoveryNoticeOpen, showBronzeEraDiscoveryNotice, showIronEraDiscoveryNotice, showTechDiscoveryNotice } from './ui/techDiscoveryNotice';
 import { showCivElimNotice } from './ui/civElimNotice';
 import { buildAiLevers, decideAiOwnerBalance, nnsAiUnitLeverInputs, nnsUnitIdsFromPlan, isNnsAiBalanceEnabled, setNnsAiBalanceEnabled, projectTreasuryAfterTick, NNS_AI_BALANCE_TURN_MIN, type NnsAiUnitInfo, type NnsLever } from './game/no-negative-stocks';
 import { cityNeedsGarrison, garrisonGoldReserve, isGarrisonPriorityPurchase, garrisonReserveMaxCitiesFromParams } from './game/ai-city-garrison';
@@ -18955,6 +18955,11 @@ async function boot(): Promise<void> {
           emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId,
             () => showBronzeEraDiscoveryNotice(() => showTechTreeView(ME())));
         }
+      } else if (prevEra === 2 && player.era === 3) {
+        if (isNewEraEntry) {
+          emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId,
+            () => showIronEraDiscoveryNotice(() => showTechTreeView(ME())));
+        }
       } else if (eraTechName !== null) {
         const eraIdx = player.era;
         emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId, () => showTechDiscoveryNotice({
@@ -20591,6 +20596,8 @@ async function boot(): Promise<void> {
           // Widoki globalne (panel dyplomacji / panel imperium — blok Spichlerz / drzewo
           // technologii) istnieją zawsze, niezależnie od stanu partii — brak warunku runtime.
           return { kind, label: sidePanelEventLinkLabel(kind) };
+        case 'iron-era':
+          return id === 'era-' + turn + '-3' ? { kind, label: sidePanelEventLinkLabel(kind) } : null;
       }
     }
 
@@ -20637,6 +20644,9 @@ async function boot(): Promise<void> {
           return true;
         case 'bronze-era':
           showBronzeEraDiscoveryNotice(() => showTechTreeView(ME()));
+          return true;
+        case 'iron-era':
+          showIronEraDiscoveryNotice(() => showTechTreeView(ME()));
           return true;
         case 'tech-tree':
           // Ten sam widok, który oferuje popup odkrycia epokowego tuż obok emitera karty

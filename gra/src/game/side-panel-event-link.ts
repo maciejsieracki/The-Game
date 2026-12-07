@@ -39,7 +39,9 @@ export type SidePanelEventLinkKind =
   /** `era-*` — drzewo technologii (ten sam widok, który oferuje popup odkrycia epokowego). */
   | 'tech-tree'
   /** Trwały wpis przejścia do Brązu ponownie otwiera tę samą ilustrację. */
-  | 'bronze-era';
+  | 'bronze-era'
+  /** Wpis przejścia do Żelaza ponownie otwiera tę samą ilustrację. */
+  | 'iron-era';
 
 export interface SidePanelEventLink {
   kind: SidePanelEventLinkKind;
@@ -56,6 +58,7 @@ const LINK_LABEL: Record<SidePanelEventLinkKind, string> = {
   'empire-spichlerz': 'Spichlerz',
   'tech-tree': 'Drzewo technologii',
   'bronze-era': 'Zobacz komunikat',
+  'iron-era': 'Zobacz komunikat',
 };
 
 export function sidePanelEventLinkLabel(kind: SidePanelEventLinkKind): string {
@@ -100,6 +103,7 @@ const LINK_BY_PREFIX: ReadonlyArray<readonly [string, SidePanelEventLinkKind]> =
  */
 export function sidePanelEventLinkKind(id: string): SidePanelEventLinkKind | null {
   if (/^era-\d+-2$/.test(id)) return 'bronze-era';
+  if (/^era-\d+-3$/.test(id)) return 'iron-era';
   for (const [prefix, kind] of LINK_BY_PREFIX) {
     if (id.startsWith(prefix)) return kind;
   }

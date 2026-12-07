@@ -2,6 +2,7 @@ import woodTechIllustration from '../assets/events/tech-woodworking.webp';
 import pismoIllustration from '../assets/events/tech-writing.webp';
 import farmingIllustration from '../assets/events/tech-agriculture.webp';
 import bronzeIllustration from '../assets/events/era-bronze.webp';
+import ironIllustration from '../assets/events/era-iron.webp';
 import { openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 
@@ -13,6 +14,11 @@ export const FARMING_EVENT_ART = {
 export const BRONZE_EVENT_ART = {
   imageUrl: bronzeIllustration,
   imageAlt: 'Ilustracja wejścia cywilizacji w epokę brązu.',
+} as const;
+
+export const IRON_EVENT_ART = {
+  imageUrl: ironIllustration,
+  imageAlt: 'Rzemieślnicy przekuwają rozgrzaną łupę żelazną.',
 } as const;
 
 export type TechEventRoute = { dismiss(): void; entityCard: HTMLElement; backdrop: HTMLElement };
@@ -43,8 +49,8 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Brązownictwo';
-  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'brazownictwo';
+  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Brązownictwo' | 'Hutnictwo żelaza';
+  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'brazownictwo' | 'hutnictwo_zelaza';
   imageUrl: string;
   imageAlt: string;
   label: string;
@@ -81,6 +87,7 @@ export function openTechEventCard(args: {
     if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
     else if (args.expectedId === 'rolnictwo') img.dataset.sourceSha256 = 'efdac7ae2f121f8ec2f71dfbc19651e25e73b37da619ec746a94dea6eddf408c';
     else if (args.expectedId === 'brazownictwo') img.dataset.sourceSha256 = '37e6446fc1e1ef1330570624553f85081f16ec3798781be6f3194dc25390c528';
+    else if (args.expectedId === 'hutnictwo_zelaza') img.dataset.sourceSha256 = '28eb1990607096b1dd2edafa245d516698dce5f2a7adb1b85e1ddacbc251fc09';
     else img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
     art.appendChild(img);
     nav.appendChild(back);
@@ -130,5 +137,12 @@ export function openBronzeEraTechCard(onDismiss: () => void): TechEventRoute {
   return openTechEventCard({
     techName: 'Brązownictwo', expectedId: 'brazownictwo', ...BRONZE_EVENT_ART,
     label: 'Brązownictwo', onDismiss,
+  });
+}
+
+export function openIronEraTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Hutnictwo żelaza', expectedId: 'hutnictwo_zelaza', ...IRON_EVENT_ART,
+    label: 'Hutnictwo żelaza', onDismiss,
   });
 }
