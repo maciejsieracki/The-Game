@@ -55,7 +55,7 @@ import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { FARMING_EVENT_ART, openFarmingTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { BRONZE_EVENT_ART, FARMING_EVENT_ART, openBronzeEraTechCard, openFarmingTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -534,6 +534,34 @@ type ShowTechDiscoveryNoticeOpts = {
  * używany WYŁĄCZNIE gdy nowa ścieżka rzuci wyjątek (np. resolver `entityCards` nie
  * znajdzie wiersza) — patrz plan §3 „nie usuwaj starego kodu w tym samym commicie".
  */
+export function showBronzeEraDiscoveryNotice(onOpenTree: () => void): void {
+  hideTechDiscoveryNotice();
+  ensureEntityCardOverrideStyles();
+  const mounted = mountWoodTechPilot({
+    eventId: '02',
+    title: 'Wkraczasz w epokę brązu',
+    historyText: 'Brąz powstawał najczęściej ze stopu miedzi i cyny. Rzemieślnicy odlewali z niego narzędzia, ozdoby i broń. Ponieważ oba metale nie zawsze były dostępne w tym samym miejscu, ich zdobywanie sprzyjało rozwojowi handlu.',
+    summaryText: 'Możesz badać technologie brązu, które otwierają dostęp do nowych budynków i jednostek. Zaplanuj wydatki na budowę i utrzymanie. W późniejszej części epoki brązu może wzrosnąć zagrożenie ze strony barbarzyńców, także na morzu.',
+    fullImpact: [
+      { heading: 'Nowe możliwości', paragraphs: [
+        'Zajrzyj do drzewa technologii. Odblokowanie budynku lub jednostki nadal wymaga odpowiedniego badania oraz spełnienia warunków budowy albo rekrutacji. Sam awans niczego nie buduje ani nie rekrutuje.',
+      ] },
+      { heading: 'Budowa i utrzymanie', paragraphs: [
+        'Budynki epoki brązu mają mnożnik ×2 do własnego bazowego kosztu budowy i własnego bazowego utrzymania w złocie. Dla budynków epoki kamienia mnożnik pozostaje ×1, również po Twoim awansie.',
+      ] },
+      { heading: 'Barbarzyńcy i Ludy Morza', paragraphs: [
+        'Gdy zacznie się okres Ludów Morza, limity liczebności barbarzyńców w obozach i morskich rajdach wzrastają trzykrotnie. To wzmocnienie działa tylko w epoce brązu i kończy się przy przejściu do epoki żelaza. Nie zwiększa siły pojedynczej jednostki. Jeśli masz nadmorskie ulepszenia, sprawdzaj ich stan po rajdach.',
+      ] },
+    ],
+    gameText: '',
+    ...BRONZE_EVENT_ART,
+    onOpenTechnology: ({ onDismiss }) => { openBronzeEraTechCard(onDismiss); },
+    onOpenTree,
+    onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+  });
+  activeWoodTechPilot = mounted;
+}
+
 export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void {
   const tech = (techData as unknown as { technologie: TechRow[] }).technologie
     .find(t => t.Technologia === opts.techName);

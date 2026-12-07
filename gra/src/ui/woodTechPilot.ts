@@ -20,7 +20,7 @@ export interface MountWoodTechPilotOptions {
   gameText: string;
   imageUrl: string;
   /** Catalog event this shared presentation instance serves (22 or 27). */
-  eventId?: '17' | '22' | '27';
+  eventId?: '02' | '17' | '22' | '27';
   imageAlt?: string;
   onOpenTechnology: (context: { onDismiss: () => void }) => void;
   /** Preserve the existing completion-card tree action when supplied. */
