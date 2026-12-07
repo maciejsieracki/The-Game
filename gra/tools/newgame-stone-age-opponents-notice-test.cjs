@@ -17,6 +17,7 @@
  *   2. Kamień + Standardowy (limit mapy 7 < pula 8): brak napisu (limit nie wynika z epoki).
  *   3. Brąz + Ogromny oraz Żelazo + Ogromny: brak napisu.
  *   4. Liczba rywali bez zmian: menu typów Kamienia/Ogromny (newGameMapDefaults.ts) kończy się na N.
+ *   5. Podpięcie w UI: renderSettStep dołącza napis do hosta kreatora (sama funkcja nie wystarcza).
  *
  * Uruchomienie z gra/:  node tools/newgame-stone-age-opponents-notice-test.cjs
  */
@@ -53,7 +54,10 @@ function loadNoticeFn(defaults) {
   assert.ok(start >= 0, 'brak funkcji stoneAgeRivalsLimitNotice w newGameFlow.ts');
   const end = src.indexOf('\n}\n', start);
   assert.ok(end > start, 'nie znaleziono końca funkcji stoneAgeRivalsLimitNotice');
-  const ts = src.slice(start, end + 3).replace(/^export /, '');
+  const body = src.slice(start, end + 3);
+  assert.ok(body.includes('maxCivTypesForStartEpoch(') && body.includes('civTypesTripleForMapLabel('),
+    'wyciągnięte źródło funkcji nie zawiera oczekiwanych zależności (format pliku się zmienił?)');
+  const ts = body.replace(/^export /, '');
   const js = esbuild.transformSync(ts, { loader: 'ts' }).code;
   // eslint-disable-next-line no-new-func
   const factory = new Function(
@@ -94,7 +98,20 @@ try {
   const menu = defaults.civTypesMenuForMapLabel('Ogromny', 'kamien', roster);
   assert.strictEqual(Number(menu.opts[menu.opts.length - 1]), nKamien, 'max typów Kamienia/Ogromny ma pozostać N');
 
-  console.log(`newgame-stone-age-opponents-notice-test: OK (N=${nKamien}, M=${nKamien - 1}, 4 grupy asercji)`);
+  // 5. Podpięcie w UI: renderSettStep musi dołączać napis z tej funkcji do hosta kreatora.
+  // (Sama funkcja nie wystarcza — bez tego napis może zniknąć z ekranu bez czerwonego testu.)
+  const flowSrc = fs.readFileSync(SRC_FLOW, 'utf8');
+  const rssStart = flowSrc.indexOf('function renderSettStep(host: HTMLElement): void {');
+  assert.ok(rssStart >= 0, 'brak renderSettStep w newGameFlow.ts');
+  const rssEnd = flowSrc.indexOf('\n}\n', rssStart);
+  const rssBody = flowSrc.slice(rssStart, rssEnd);
+  assert.ok(
+    /const stoneNotice = stoneAgeRivalsLimitNotice\(/.test(rssBody) &&
+      /if \(stoneNotice\) host\.appendChild\(el\('div', 'sett-note stone-opp-notice', stoneNotice\)\);/.test(rssBody),
+    'renderSettStep nie dołącza napisu o limicie rywali do hosta kreatora',
+  );
+
+  console.log(`newgame-stone-age-opponents-notice-test: OK (N=${nKamien}, M=${nKamien - 1}, 5 grup asercji)`);
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true });
 }
