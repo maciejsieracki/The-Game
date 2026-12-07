@@ -56,7 +56,9 @@ const EXPECTED_HEALTH = {
   'Gwardzista z champi': 48,
 };
 
-// Atak dystansowy silnika (missileAttack) — jedyne zmienione: Zulu i Estolica = 5.
+// Atak dystansowy silnika (missileAttack) — Zulu i Estolica = 5 (RANGEDHEALTH);
+// Medżaj = 4, Gwardzista z champi = 0, Gaesatae = 4 (ustalenia właściciela 2026-12-07,
+// R-WEB-BATTLE-DATA-HYBRID-RANGED-UNITS-Q1).
 const EXPECTED_MISSILE = {
   'Oszczepnik Zulu (Izijula)': 5,
   'Oszczepnik (Estólica)': 5,
@@ -73,12 +75,13 @@ const EXPECTED_MISSILE = {
   'Drużynnik': 7,
   'Thorakites': 6,
   'Evocati': 6,
-  'Gwardzista z champi': 5,
+  'Gwardzista z champi': 0,
+  'Gaesatae': 4,
   'Rydwan egipski': 10,
   'Katapulta': 4,
   'Jeździec z oszczepami': 14,
   'Konnica łucznicza asyryjska': 12,
-  'Medżaj (Gwardia Faraona)': 3,
+  'Medżaj (Gwardia Faraona)': 4,
   'Wojownik germański': 4,
 };
 
