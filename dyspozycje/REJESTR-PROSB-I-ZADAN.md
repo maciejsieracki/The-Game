@@ -12512,3 +12512,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 09:11 UTC — ECHO: wyjątek manipularny (odskok po ciosie, brak zblokowania) dla Hastati, Evocati, Triari; Wojownik tyrreński bez wyjątku. Hybrydy: Hastati, Evocati + Wojownik germański, Thorakites, Gaesatae (Drużynnik do potwierdzenia); Triari nie. Karta reguł zaktualizowana. Deploy: NIE WYKONANO.
 
 - 2026-12-07 10:03 UTC — ECHO formularz: Q75 blokada po ataku wręcz (przeciwnika lub własnym, gdy skończą się pociski), Q76=A, Q77=A, Q78 odpowiedź własna (machiny: tylko dystans, wręcz = śmierć od 1. ciosu poza taranem; docelowo katapulty tylko mury). Deploy: NIE WYKONANO.
+
+- 2026-12-07 10:10 UTC — ECHO formularz: Q79=A (Drużynnik jak Hastati), Q80=A (champi bez ataku dystansowego), Q81=A (Thorakites 2, Gaesatae 4, Evocati 2), Q82 odpowiedź własna (Medżaj: mocny łucznik, zwarcie dopiero gdy zaatakowany lub po strzałach). Deploy: NIE WYKONANO.

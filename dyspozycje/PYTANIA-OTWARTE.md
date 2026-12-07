@@ -32862,3 +32862,9 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q76 (trzeci wróg)** = **A**: dołącza i też walczy (jedna jednostka może być zblokowana z kilkoma).
 - **Q77 (cofanie przed zaatakowaniem)** = **A**: jak dziś (dystansowa może się cofać, dopóki nie jest zblokowana).
 - **Q78 (machiny oblężnicze)** — odpowiedź własna: machiny mają tylko atak dystansowy i atakują tylko z dystansu; wartości obrony to obrona przed atakiem dystansowym; zaatakowana WRĘCZ ginie od pierwszego ciosu; NIE dotyczy tarana. Docelowo być może: katapulty atakują tylko mury (nie jednostki). Poza zasadą zblokowania. Do doprecyzowania: czy dotyczy też Wieży oblężniczej; czy katapulta atakuje wyłącznie mury już teraz (decyzja o grze).
+
+### ECHO 2026-12-07 10:10 UTC — odpowiedzi właściciela (formularz): Q79–Q82
+- **Q79 (Drużynnik)** = **A**: jak Hastati (skończona liczba oszczepów z zasięgu 1, potem zwarcie).
+- **Q80 (Gwardzista z champi)** = **A**: usunąć atak z dystansu (czysta piechota wręcz).
+- **Q81 (liczba oszczepów)** = **A**: Thorakites 2, Gaesatae 4, Evocati 2 (Drużynnik: liczba do ustalenia — propozycja 2 jak Hastati, jeśli właściciel nie wskaże inaczej).
+- **Q82 (Medżaj)** — odpowiedź własna (wariant A rozszerzony): „bardzo mocny łucznik, który gdy zostanie zaatakowany, ma dużą moc jak zwykła jednostka do walki wręcz, ale jednocześnie stara się jak najbardziej z dystansu ostrzał robić tak długo, jak to możliwe jako łucznik. Zwarcie przechodzi na samym końcu — albo kiedy jest zaatakowana, albo kiedy wyczerpie zasób strzał.” Rola: dystansowa; atak dystansowy podnieść (wariant A: 4 jak łucznik — do potwierdzenia przy implementacji), siła wręcz duża jak dziś (10).
