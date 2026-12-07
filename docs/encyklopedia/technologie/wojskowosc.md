@@ -15,7 +15,7 @@
 
 ## Wiki‑S
 
-**Wojskowość** — epoka **Brąz** (poziom 4), koszt **104** PN (tempo Szybka), wymaga: Brązownictwo. Odblokowuje budynki: Koszary; ulepszenia terenu: Fort.
+**Wojskowość** — epoka **Brąz** (poziom 4), koszt bazowy **208** PN, wymaga: Brązownictwo. Odblokowuje Koszary; jest też warunkiem budowy Fortu na odpowiednim polu.
 
 ---
 
@@ -24,12 +24,12 @@
 ### Wymagania
 - **Epoka:** Brąz (poziom 4)
 - **Wymaga (prereq):** Brązownictwo
-- **Koszt nauki:** 104 PN (baza, tempo Szybka — mnożnik tempa wg `tech-tempo.ts`)
+- **Koszt nauki:** 208 PN (koszt bazowy; koszt w partii podaje panel Nauka)
 
 ### Co odblokowuje
 - **Budynki:** Koszary
 - **Jednostki:** brak
-- **Ulepszenia terenu:** Fort
+- **Ulepszenia terenu:** Fort na odpowiednim polu lądowym
 - **Surowce:** brak
 
 **Powiązane:** Drzewko technologii · Nauka · Epoki

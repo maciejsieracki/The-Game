@@ -492,14 +492,14 @@
     "przyrostKosztu": 8,
     "utrzymanie": 1,
     "przyrostUtrzymania": 0,
-    "wymagania": "Dostęp do Ceramiki w imperium (wybudowana Garncarnia gdziekolwiek w imperium ALBO zapas Ceramiki w puli państwa)",
+    "wymagania": "Koszt budowy obejmuje Drewno z magazynu państwa. Ceramika nie jest wymagana do budowy I poziomu; zapewnia premie po zbudowaniu, ale nie warunkuje limitu ludności.",
     "uwagi": "B-SPIC: bramka Ceramika (garncarnia imperium); tier I cap 100. LANCUCH W GORE (decyzja Maciej 2026-07-25): maksPoziom=1 -- wartosc stala per tier, rosnie WYLACZNIE przez awans na Spichlerz Królewski. Pole 'przyrost' zostaje w danych jako notatka na przyszlosc, obecnie martwe. R-BUD-SPICHLERZ-ZNIKA (Maciej 2026-07-26): pole 'wymagania' bylo puste, wiec gdy bramka Ceramika nie byla spelniona, budynek znikal z panelu bez zadnego komunikatu (eraBuildingCatalog nie sprawdzal tej bramki w ogole -- naprawione w production.ts, patrz komentarz R-BUD-SPICHLERZ-ZNIKA tamze). Tekst tu teraz zasila formatBuildingCatalogLockHint w cityPanel.ts.",
     "historia": "Spichlerz to budowla magazynowa służąca do przechowywania zboża i innych plonów, znana od czasów najwcześniejszych cywilizacji rolniczych Mezopotamii i Egiptu, gdzie nadwyżki żywności trzeba było zabezpieczyć przed gryzoniami, wilgocią i złodziejami. Egipskie spichlerze państwowe, opisywane już w biblijnej historii Józefa, pozwalały władcom gromadzić zapasy zboża na wypadek nieurodzaju i klęsk głodu, co czyniło kontrolę nad zapasami żywności realnym narzędziem władzy politycznej. Budowane zwykle na podwyższeniu, z drewnianą lub kamienną konstrukcją unoszącą podłogę nad ziemią, chroniły ziarno przed wilgocią i szkodnikami znacznie skuteczniej niż przechowywanie w domostwach. W średniowiecznej Europie spichlerze — szczególnie te budowane przez zakony i miasta hanzeatyckie w Gdańsku czy Toruniu — stały się symbolem zamożności i bezpieczeństwa żywnościowego całych regionów. Zdolność do gromadzenia i dystrybucji zapasów żywności była jednym z fundamentów, na których w ogóle mogły powstać duże, osiadłe społeczeństwa.",
-    "opis": "Spichlerz gromadzi zapasy żywności i podnosi zadowolenie mieszkańców, pozwalając miastu utrzymać większą populację.",
+    "opis": "Spichlerz gromadzi zapasy żywności. Podnosi limit ludności już po zbudowaniu. Szczęście z budynku i wyższy limit nie zależą od Ceramiki; surowiec zapewnia dodatkową Żywność i tańsze racje.",
     "top3": [
-      { "tytul": "Żywność i zadowolenie", "tekst": "Dodaje 2 punkty Żywności i aż 4 punkty zadowolenia mieszkańców miasta." },
-      { "tytul": "Wymaga ceramiki", "tekst": "Można go wybudować tylko przy dostępie do Ceramiki w imperium — dzięki wybudowanej gdziekolwiek Garncarni albo zapasowi ceramiki w magazynie państwa." },
-      { "tytul": "Podnosi limit populacji", "tekst": "Zwiększa górny pułap wielkości miasta, otwierając drogę do dalszej rozbudowy przez Spichlerz Królewski." }
+      { "tytul": "Stałe Szczęście i warunkowa Żywność", "tekst": "Spichlerz daje +5 Szczęścia także bez Ceramiki; Ceramika zapewnia +2 Żywności i tańsze racje." },
+      { "tytul": "Ceramika potrzebna po budowie", "tekst": "Do budowy nie potrzebujesz Ceramiki; zużyjesz ją dopiero na premie w kolejnych turach." },
+      { "tytul": "Podnosi limit populacji", "tekst": "Podnosi limit ludności nawet bez Ceramiki na utrzymanie; można go później rozbudować do Spichlerza Królewskiego." }
     ],
     "techUnlock": "Garncarstwo",
     "koszt_surowce": {
@@ -540,14 +540,14 @@
     "przyrostKosztu": 12,
     "utrzymanie": 2,
     "przyrostUtrzymania": 0,
-    "wymagania": "Upgrade ze Spichlerza I + Epoka 2 + zbadane Pismo (ewidencja zapasów zboża) + dostęp do Ceramiki w imperium (garncarnia gdziekolwiek ALBO zapas Ceramiki w puli państwa) + dostęp do Soli w imperium (zapas soli w magazynie państwa — warzelnia na złożu lub wybrzeżu)",
+    "wymagania": "Rozbudowa Spichlerza I od epoki brązu. Wymaga Pisma oraz zapasów Ceramiki i Soli w magazynie państwa.",
     "uwagi": "B-SPIC: bramki Ceramika + Sól; cap armii 150; techUnlock=Pismo (ewidencja zapasów zboża; decyzja właściciela 2026-11-05, R-WEB-GRANARY2-PISMO-ROYAL-RENAME-Q1, wcześniej Garncarstwo); R-WEB-GRANARY2-TECH-DATA-FIX-Q1, 2026-11-05: wcześniej 'Warzelnia soli' było ulepszeniem terenu, nie technologią — budynek był niebudowalny; bufor 70% po wzroście. LANCUCH W GORE: maksPoziom=1 -- wartosc stala per tier, rosnie WYLACZNIE przez awans. Pole 'przyrost' zostaje w danych jako notatka na przyszlosc, obecnie martwe. R-BUD-SPICHLERZ-ZNIKA (Maciej 2026-07-26): 'wymagania' uzupełnione o bramkę Soli, tak samo jak Spichlerz I -- patrz production.ts eraBuildingCatalog.",
     "historia": "Rozbudowany spichlerz to naturalny etap rozwoju magazynowania żywności, jaki obserwujemy w miastach, które dorobiły się nadwyżek na tyle dużych, że pojedynczy budynek przestawał wystarczać. Wraz z upowszechnieniem soli jako konserwantu — pozyskiwanej z warzelni nadmorskich lub kopalń takich jak te w Wieliczce — możliwe stało się przechowywanie nie tylko zboża, ale i solonego mięsa oraz ryb przez wiele miesięcy, co znacząco wydłużało okres bezpieczeństwa żywnościowego. Wielkie kompleksy spichrzowe, jak te zachowane do dziś w Gdańsku czy w hanzeatyckiej Lubece, potrafiły magazynować zapasy dla całych miast i regionów, stając się jednocześnie ważnym elementem miejskiej zabudowy i architektury. Sól, ceniona w starożytności niemal jak metal szlachetny, bywała też środkiem płatniczym — od niej pochodzi zresztą łacińskie słowo „salarium”, czyli żołd. Rozwinięte spichlerze solno-zbożowe świadczyły o dojrzałości gospodarczej miasta i jego zdolności do przetrwania długich okresów niepewności.",
-    "opis": "Spichlerz Królewski to rozbudowana wersja magazynu żywności, pozwalająca miastu utrzymać jeszcze większą populację i armię.",
+    "opis": "Spichlerz Królewski podnosi limit ludności po rozbudowie i utrzymuje go niezależnie od zapasów. Szczęście z budynku jest stałe; pełna premia Żywności i pełna obniżka racji wymagają Ceramiki i Soli.",
     "top3": [
-      { "tytul": "Więcej żywności i zadowolenia", "tekst": "Dodaje 3 punkty Żywności i 4 punkty zadowolenia, przewyższając bazowy Spichlerz." },
-      { "tytul": "Wymaga ceramiki i soli", "tekst": "Powstaje przez rozbudowę Spichlerza, po zbadaniu Pisma (ewidencja zapasów zboża), i wymaga dostępu do Ceramiki oraz Soli w imperium (sól np. z warzelni na złożu lub wybrzeżu)." },
-      { "tytul": "Wyższy limit populacji i armii", "tekst": "Podnosi górny pułap wielkości miasta i utrzymywanej armii ponad to, co daje zwykły Spichlerz." }
+      { "tytul": "Stałe Szczęście i pełna premia Żywności", "tekst": "Szczęście (+5) nie zależy od zapasów; Ceramika i Sól zapewniają +3 Żywności i pełną obniżkę racji, a sama Ceramika daje +2 Żywności i obniżkę racji jak w Spichlerzu I." },
+      { "tytul": "Wymaga ceramiki i soli", "tekst": "Po Piśmie rozbuduj Spichlerz I, gdy państwo ma zapasy Ceramiki i Soli. Po rozbudowie nadal zapewniaj oba surowce." },
+      { "tytul": "Wyższy limit ludności", "tekst": "Po rozbudowie podnosi domyślny limit ludności miasta bez Akweduktu z 8 do 12, także w turze bez surowców na premie." }
     ],
     "techUnlock": "Pismo",
     "koszt_surowce": {
@@ -589,14 +589,14 @@
     "przyrostKosztu": 8,
     "utrzymanie": 1,
     "przyrostUtrzymania": 0,
-    "wymagania": "Dostęp do Gliny w imperium (aktywne źródło lub zapas gliny w magazynie państwa); koszt drewna z magazynu państwa",
+    "wymagania": "Wymaga zapasu Gliny w magazynie państwa; samo złoże lub czynna Glinianka bez zapasu nie wystarczą. Do budowy zużywa Drewno.",
     "uwagi": "ABC-6: glina+drewno→ceramika (paliwo usuniete 2026-07-23). SPEC-KOSZTY-SUROWCOWE-BUDYNKOW 2026-07-25: epoka Kamienia = wylacznie drewno.",
     "historia": "Garncarstwo to jedno z najstarszych rzemiosł, sięgające epoki neolitu, gdy ludzie odkryli, że wypalana w ogniu glina zmienia się w trwałe, wodoodporne naczynia. Koło garncarskie, wynalezione w Mezopotamii około IV tysiąclecia p.n.e., zrewolucjonizowało produkcję, pozwalając rzemieślnikom kształtować symetryczne naczynia znacznie szybciej niż ręcznie lepioną metodą wałeczkową. Ceramika służyła nie tylko do przechowywania zboża, wody, wina i oliwy, lecz stała się też nośnikiem sztuki — greckie wazy czarnofigurowe i czerwonofigurowe do dziś są głównym źródłem wiedzy o codziennym życiu i mitologii starożytnej Hellady. Piece garncarskie, potrafiące osiągać wysokie temperatury, wymagały sporych ilości drewna opałowego i były zwykle lokowane na obrzeżach osad ze względu na dym i ryzyko pożaru. Wyroby garncarskie, choć kruche, przetrwały tysiąclecia w formie skorup, stając się dla archeologów jednym z najcenniejszych źródeł datowania i badania dawnych kultur.",
-    "opis": "Garncarnia wypala z gliny ceramikę, otwierając dostęp do surowca potrzebnego przy budowie spichlerzy i innych obiektów.",
+    "opis": "Garncarnia wypala z gliny ceramikę. Spichlerze korzystają z niej po wybudowaniu, a zapas przyda się także do rozbudowy do Spichlerza Królewskiego.",
     "top3": [
       { "tytul": "Wzrost Pracy", "tekst": "Dodaje 3 punkty Pracy, rosnące o 2 z każdym poziomem rozbudowy." },
       { "tytul": "Wypala ceramikę", "tekst": "Przetwarza glinę i drewno w ceramikę, zaopatrując imperium w ten surowiec." },
-      { "tytul": "Wymaga gliny i otwiera Garncarstwo", "tekst": "Buduje się przy dostępie do złóż gliny i staje się dostępna wraz z technologią Garncarstwo." }
+      { "tytul": "Glina w magazynie", "tekst": "Możesz wznieść Garncarnię po zbadaniu Garncarstwa, gdy masz zapas Gliny w magazynie państwa i Drewno na budowę." }
     ],
     "techUnlock": "Garncarstwo",
     "koszt_surowce": {
@@ -636,13 +636,13 @@
     "przyrostKosztu": 9,
     "utrzymanie": 1,
     "przyrostUtrzymania": 0,
-    "wymagania": "Dostęp do Gliny w imperium (aktywne źródło lub zapas gliny w magazynie państwa); koszt drewna i kamienia z magazynu państwa",
+    "wymagania": "Wymaga zapasu Gliny w magazynie państwa; samo złoże lub czynna Glinianka bez zapasu nie wystarczą. Do budowy zużywa Drewno i Kamień.",
     "uwagi": "ABC-8: bramka Pismo wymaga Cegielni w imperium. Konwerter bierze drewno 1:1 (paliwo usuniete 2026-07-23). R-WEB-BRICK-PRODUCTION-X2-ERA-50PCT-Q1 (2026-11-05): receptura 2 glina + 1 drewno → 2 cegły (×2 produkcji cegły), przepustowość cykli per epoka właściciela: 50 (epoka 1), 75 (epoka 2), 100 (epoka 3 wzwyż) — R-WEB-BRICK-CYCLES-75-100-Q1 (2026-11-11); +50% bazy WYJŚCIA za każdą epokę właściciela (×1 / ×1,5 / ×2 / ×2,5 / ×3); wejścia na cykl płaskie (2 glina + 1 drewno).",
     "historia": "Cegielnia produkuje cegły — formowane i wypalane bloki gliny, które od czasów starożytnej Mezopotamii i doliny Indusu umożliwiły budowę trwałych murów tam, gdzie brakowało naturalnego kamienia. Sumeryjczycy suszyli swoje pierwsze cegły na słońcu, lecz to wypalanie w piecu, znane już starożytnym Rzymianom, nadawało materiałowi twardość i odporność na wilgoć, dzięki czemu rzymskie mury i akwedukty przetrwały do naszych czasów. Produkcja cegieł wymagała dostępu do gliny o odpowiednim składzie oraz dużych ilości opału do wypału, co czyniło cegielnie zależnymi od bliskości złóż surowca i lasów. Ujednolicony rozmiar cegły pozwalał budowniczym planować konstrukcje z matematyczną precyzją i szybciej wznosić mury niż przy nieregularnym kamieniu. Rozwój cegielnictwa w średniowiecznej Europie północnej, gdzie brakowało kamienia budowlanego, dał początek charakterystycznemu stylowi gotyku ceglanego widocznemu do dziś w miastach nadbałtyckich.",
     "opis": "Cegielnia wypala z gliny cegłę, dostarczając materiał budowlany potrzebny do wznoszenia trwalszych konstrukcji oraz otwierając drogę do Pisma.",
     "top3": [
       { "tytul": "Wzrost Pracy", "tekst": "Dodaje 4 punkty Pracy, rosnące o 2 z każdym poziomem rozbudowy." },
-      { "tytul": "Wypala cegłę", "tekst": "Zamienia glinę w cegłę, korzystając także z zapasu drewna i kamienia w magazynie państwa." },
+      { "tytul": "Wypala cegłę", "tekst": "Zamienia Glinę i Drewno w Cegły. Kamień jest potrzebny do budowy Cegielni, a nie do wypalania Cegieł." },
       { "tytul": "Brama do Pisma", "tekst": "Obecność cegielni gdziekolwiek w imperium jest warunkiem zbadania technologii Pismo." }
     ],
     "techUnlock": "Garncarstwo",
