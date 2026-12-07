@@ -134,8 +134,9 @@ for (const [w, h, seed, kind] of maps) {
   const label = `${w}x${h} ${kind} s${seed}`;
   console.log(`  ${label}: main=${a.main} medium=${a.medium} tributary=${a.tributary} short=${a.shortCount} (${Date.now() - t0} ms)`);
   assert(a.main >= 1, `${label}: >=1 główna rzeka`);
-  assert(a.mainsBelowFourMediums === 0, `${label}: każde main ma >=4 medium (min=${a.minMediumsPerMain}, violations=${a.mainsBelowFourMediums})`);
-  assert(a.mediumsBelowFourTributaries === 0, `${label}: każde medium ma >=4 tributary (min=${a.minTributariesPerMedium}, violations=${a.mediumsBelowFourTributaries})`);
+  // R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1: 1:4:16 jest celem, nie warunkiem zachowania —
+  // niepełne drzewa są dozwolone. Raportujemy proporcję; twardo pilnujemy tylko struktury (badRoot, nonAdj).
+  console.log(`  ${label}: proporcja (cel 1:4:16) mainsBelow4Medium=${a.mainsBelowFourMediums} mediumsBelow4Tributary=${a.mediumsBelowFourTributaries} (informacyjnie)`);
   assert(a.badRoot === 0, `${label}: każda gałąź startuje na heksie rodzica (badRoot=${a.badRoot})`);
   assert(a.other === 0, `${label}: brak nieznanych typów ścieżek (${a.other})`);
   assert(a.shortScopeViolations === 0, `${label}: short tylko na końcowych masach 8–56 (violations=${a.shortScopeViolations})`);
