@@ -32898,3 +32898,8 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q99** = **A**: zblokowana jednostka gracza w bitwie ręcznej nie może dostać rozkazu ataku na innego wroga; walczy tylko z tym, z którym się zwarła.
 - **Q100** = **A**: przy wielu przylegających wrogach zblokowana jednostka bije tego, z którym zwarła się pierwsza.
 - Wykonanie: BATLOCK r3 (R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1, Sonnet Operator po 2 nieudanych rundach Haiku).
+
+### ECHO 2026-12-07 — Q101/Q102 (jakość mapy a świat) — STATUS: ODPOWIEDZIANE
+- **Q101** = **B**: osobne ustawienie „Szczegółowość świata” (niska/średnia/wysoka, domyślnie średnia jak dziś) w kreatorze, niezależne od jakości grafiki; ten sam numer mapy + ta sama szczegółowość = ten sam świat niezależnie od grafiki; zapis bez ustawienia wczytuje się jako „średnia”.
+- **Q102** = **B**: szczegółowość świata = szerokość płytkiej wody przy brzegach (1/2/3 pasy) PLUS na wysokiej małe jeziora w głębi lądu (dziś usuwane). Najpierw projekt jezior (które zostawiać, próg wielkości, wpływ na ujścia rzek i dostęp gracza do wody) — projektu jeszcze nie ma.
+- Wykonanie: (1) R-WEB-MAP-INLAND-LAKES-KEEP-ON-HIGH-WORLD-DETAIL-DESIGN-Q1 (projekt jezior, bez zmian kodu); (2) implementacja ustawienia + szerokości wybrzeża po AICOUNT i Q94; (3) jeziora po projekcie i pytaniach o skutki dla gry.

@@ -12555,3 +12555,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 12:39 UTC — FLANK6 (Q97=A) zakończony: FC PASS (refs/keep/FLANK6-r1-fc feef2bcf9, cand 8038beef4 na bazie INTEG-BAT-DATA-TEXT-cand): 6 pól flanki „—”→50, fieldPower bez zmian, test 6/0 czerwony na bazie, mutacja wykryta. Start MAPQ (Q96=C plan, baza main 032cc1cc5). Deploy: NIE WYKONANO.
 
 - 2026-12-07 13:04 UTC — MAPQ (plan Q96=C) zakończony: FC PASS-WITH-NOTES (refs/keep/MAPQ-r1-fc 5228e98e3, cand 67219fef2). Zmierzone (pod obciążeniem, orientacyjnie): baza 48,8 s; szerokość płytkiej wody 3 pasy +39% (rzeki), 1 pas −6%; małe jeziora: czas bez zmian, mapa się zmienia. Kandydat gęstości drobnych terenów ODRZUCONY (dubluje suwaki gęstości). Nowy konflikt: jedno ustawienie steruje grafiką i światem → pytania Q101 (czy rozdzielić) i Q102 (zakres) — turniej C-018 uruchomiony. Deploy: NIE WYKONANO.
+
+- 2026-12-07 13:07 UTC — ECHO Q101=B, Q102=B (szczegółowość świata: osobne ustawienie; szerokość wybrzeża 1/2/3 + małe jeziora na wysokiej). Start LAKES (projekt jezior, baza main 032cc1cc5). Implementacja ustawienia i wybrzeża po AICOUNT i Q94. Deploy: NIE WYKONANO.
