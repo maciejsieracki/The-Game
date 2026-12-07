@@ -47,11 +47,11 @@ function unit(name) {
 
 // (1) Liczby pociskow i atak dystansowy hybryd
 const hybrydy = {
-  'Hastati':            { ranged: 4, range: 2,   ammo: 2 },
+  'Hastati':            { ranged: 6, range: 2,   ammo: 2 },
   'Wojownik germański': { ranged: 4, range: 2,   ammo: 4 },
   'Evocati':            { ranged: 6, range: 2,   ammo: 2 },
-  'Thorakites':         { ranged: 6, range: 2,   ammo: 2 },
-  'Drużynnik':          { ranged: 7, range: 2,   ammo: 2 },
+  'Thorakites':         { ranged: 4, range: 2,   ammo: 2 },
+  'Drużynnik':          { ranged: 4, range: 2,   ammo: 2 },
   'Gaesatae':           { ranged: 4, range: 2,   ammo: 4 },
 };
 for (const [name, want] of Object.entries(hybrydy)) {
