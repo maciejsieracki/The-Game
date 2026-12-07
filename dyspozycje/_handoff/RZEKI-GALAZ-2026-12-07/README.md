@@ -2,6 +2,24 @@
 
 Ten dokument jest JEDYNYM nośnikiem kontekstu dla nowego czatu. Nowy czat NIE ma pamięci rozmowy z czatu głównego (orkiestrator bitwa/wzrost/generator) — ma tylko to, co jest w repo. Przeczytaj w całości, potem `README.md` repo, `CLAUDE.md` i `docs/decyzje/R-PROC-AUTOBOT.md` §Bramki.
 
+
+## 0. DECYZJA NADRZĘDNA WŁAŚCICIELA Q106 (2026-12-07, po przygotowaniu tego dokumentu — MA PIERWSZEŃSTWO nad §6–§7)
+Właściciel (dosłownie): „Wystarczy zmienić tylko jeden parametr, bo my cały czas modyfikujemy coś, co być może nie zawsze może być spełnione i jeżeli jest taka sytuacja, że jest wszystko albo nic, to trzeba zmienić ją inaczej. Każdy parametr jest określony jako docelowy, czyli taki jaki chcemy osiągnąć, ale jeżeli nie jest możliwy, to jest akceptowalny niższy, który udało się uzyskać. Zmodyfikuj wszystkie zasady w ten sposób.” oraz: „Dopiero wtedy będziemy w stanie ocenić czy jest konieczna jakakolwiek modyfikacja parametrów, bo być może one są dobre, tylko po prostu sposób podejścia wszystko albo nic niweczy te plany.”
+Znaczenie dla pracy:
+1. **KOLEJNOŚĆ:** najpierw zmieniamy SPOSÓB działania reguł (z „wszystko albo nic” na „cel docelowy → jeśli się nie da, akceptowalny niższy osiągnięty wynik”) **BEZ zmiany wartości parametrów** (minLen 15/25/35, 1:4:16, odstępy ujść, cel pokrycia, długości cieków… zostają dokładnie jak dziś). Dopiero PO tej zmianie i pomiarze oceniamy, czy jakiekolwiek wartości parametrów trzeba ruszać. Sugestie z §6 dotyczące zmiany wartości są ODŁOŻONE do tej oceny.
+2. **Każda reguła z listy „wszystko albo nic” przerabiasz na drabinę docelowy → niższy akceptowalny** (wartości docelowe = dzisiejsze parametry). Przykłady kierunku (projekt szczegółowy i dolne granice ustalasz Ty, jako decyzje inżynierskie z pomiarem; do właściciela tylko skutek dla gry):
+   - rzeka główna: dziś trasa < minLen → odrzucona. Docelowo: próbuj cel (minLen); jeśli się nie da, akceptuj najdłuższą osiągniętą trasę nie krótszą niż dolny próg inżynierski (np. `RIVER_MIN_MAIN_LEN` lub ułamek celu), zamiast porzucać ujście;
+   - drzewo 1:4:16: dziś niekompletne → cała główna wycofana. Docelowo: 4×4 jeśli się da; w przeciwnym razie tyle średnich i małych, ile się udało (np. 3 średnie, 2 średnie, sama główna), nigdy nie kasuj głównej tylko dlatego, że drzewo niepełne; filtr końcowy `enforceRiverTreeParentRatio` / `riverTreePruneToRatio` musi respektować tę drabinę (dziś kasuje niekompletne);
+   - dopływy: docelowo 12/3 pola, akceptowalne krótsze aż do dolnego progu (dziś minimum 6/2);
+   - limit odstępu ujść: docelowo 2/7 pola; jeśli nie da się dołożyć, zostaje najmniejsza osiągnięta luka (nie błąd);
+   - cel pokrycia wnętrza Q56 i krótkie cieki: docelowo cel; zostaje najlepszy osiągnięty poziom pokrycia/długość cieku, zamiast odrzucenia;
+   - liczba głównych (`want`): docelowo `want`; osiągnięta liczba, jeśli mniejsza, jest akceptowana (bez „braku rzeki”, dopóki choć jedna mieści się w dolnym progu);
+   - dosiew (topUp): upewnij się, że to, co dołoży, nie jest potem kasowane przez końcowy filtr (hipoteza §6 niezmierzona).
+   Zostają jako WARUNKI WAŻNOŚCI (nie cele; nie degradują się): rzeka musi dochodzić do prawdziwego morza, bufor od morza, brak krzyżowania, brak wejścia na zajęte pola, kolejność odpływu.
+3. **Kryteria sukcesu (pomiary przed/po, parametry bez zmian, Standardowy + Mały, 6 ziaren, Kontynenty/Wyspy/Pangea, Mało/Normalnie/Dużo, ustawienia maksymalne):** rzek na ląd 5–300 pól (ile lądów ma rzekę), liczba rzek głównych/średnich/małych, monotoniczność Mało ≤ Normalnie ≤ Dużo na każdej klasie lądu, odsetek lądów bez żadnej rzeki, długości faktyczne vs docelowe, czas generowania (ponawianie kosztuje — pilnuj względem bazy), determinizm (to samo ziarno = ta sama mapa; zmieni się wynik KAŻDEJ mapy, więc nowe skróty referencyjne w testach tożsamości i jawna zgoda właściciela na zmianę map przed deployem), testy rzek (river-*, world-density, map-gen-*), niezmienniki.
+4. **RIVFAIL (pomiar bazowy) zostaje jako krok 0**, ale przerobiony na punkt odniesienia „przed zmianą podejścia” (liczniki odrzuceń per ląd) — nie jako warunek wstępny dalszej pracy: jeśli to przyspiesza, zacznij projekt zmiany podejścia równolegle (jeden slot).
+5. Po wdrożeniu zmiany podejścia i pomiarze: raport dla właściciela, czy wartości parametrów wymagają zmian (wtedy dopiero pytanie Q74 w nowej postaci, przez turniej C-018).
+
 ## 1. Kim jesteś i co robisz
 Jesteś osobnym orkiestratorem AutoBot (Civ „The Game”, repo maciejsieracki/The-Game) odpowiedzialnym WYŁĄCZNIE za temat **reguł generowania rzek**. Właściciel rozmawia z Tobą bezpośrednio (wyjątek od C-043 na jego wyraźne polecenie z 2026-12-07). Komunikacja po polsku, krótko, uczciwie (NIE ZMIERZONO tam, gdzie nie zmierzono). Pytania do właściciela wyłącznie wg „ZASAD PYTAŃ ABC” z CLAUDE.md (język skutku dla gry, turniej C-018 przed pokazaniem, forma AskUserQuestion z rekomendacją pierwszą).
 
