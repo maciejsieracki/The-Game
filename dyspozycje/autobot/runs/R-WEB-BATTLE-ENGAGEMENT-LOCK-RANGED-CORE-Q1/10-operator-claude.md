@@ -1,22 +1,31 @@
-STATUS: INFRA
+STATUS: BLOCK
 DOMAIN: GAME (logika bitwy: zwarcie/zblokowanie, wyjątek rzymski, jednostki dystansowe)
 TEMAT: R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1
 GOAL: model zblokowania w gra/src/battle/battleScene.ts wg USTALEN-WLASCICIELA Z1–Z5, D1–D4 (zwarcie wzajemne do śmierci/rozbicia, brak odskoku po ciosie poza wyjątkiem rzymskim Hastati/Evocati/Triari, jednostki dystansowe strzelają do ataku wręcz, po ataku wręcz walczą wręcz bez pocisków, zatrzask zwarcia także dla składów z samymi jednostkami z zasięgiem).
-ZMIANY/COMMIT: brak zmian w kodzie i brak commita. Worktree: detached HEAD f3239c6ea (baza zgodna z dispatchem). Żadna zmiana w gra/ nie została wykonana (patrz BLOKADY).
-TESTY: NIE WYKONANO. Powód: blokada podpisu commitów (INFRA), patrz niżej. Nie uruchamiano bramek (tsc, logic-test, tech-tree-test, research-test, unit-replace-test, combat-test, unit-power-test) ani pomiarów przed/po. NIE ZMIERZONO.
+ZMIANY/COMMIT: kandydat kodu 3afdb2413 (WIP, na bazie f3239c6ea; tylko gra/src/battle/battleScene.ts, +~90/−5). Raport: ceb0b86f6 (pierwsza wersja z błędnym STATUS: INFRA — podpis commitów DZIAŁA, błąd był mój; ten plik koryguje status).
+  Zaimplementowane (tsc --noEmit: zielony):
+  - Z1/Z2: pole RuntimeBattleUnit.engagedWith; cios WRECZ wiąże atakującego i broniącego (_engageMelee); strzał nie wiąże. Związana jednostka w _activateUnit (_engagedLockStep, przed trybem ręcznym i AUTO) nie rusza się, nie strzela, bije wiążącego w zasięgu 1 raz na turę; wiążący poza zasięgiem zrywa wiązanie. Rozbicie/śmierć wiążącego = brak żywych wiążących = wiązanie nieaktywne.
+  - Z3: wyjątek rzymski po NAZWIE (isRomanManipleExempt: hastati/evocati/triari, normName). Jednostka spoza wyjątku po ciosie WRECZ stoi (_continueAfterStrike: wczesny return przy struckMelee && !exempt). Wyjątek zachowuje regułę zmiany kąta. Przyjęte założenie: jednostka wyjątkowa nigdy nie dostaje engagedWith (nie jest wiązana), ale wiąże przeciwnika, który dostał od niej cios WRECZ.
+  - Strzelcy po strzale (struckMelee=false): stara ścieżka _continueAfterStrike bez zmian (pierwsza wersja zmieniała też ten przypadek i złamała test (a) strzelców — naprawione).
+  - D2: jednostka dystansowa z żywym wiążącym nie strzela, bije wręcz bez zużycia pocisków (_doAttack: shoots = canShoot && brak wiążących).
+  - Zatrzask (d): _meleeContactNow liczy jednostkę z rangedBase, gdy nie ma pocisków albo jest związana (wcześniej filtr !rangedBase wykluczał ją zawsze).
+NIE ZROBIONE (pozostaje w zakresie tematu):
+  - D1: strzelanie z pola przylegającego. Kite (_kiteStep, _rangedAction) nadal cofa jednostkę od sąsiada zamiast strzelać z sąsiedztwa; nie zmieniano (wymaga osobnej decyzji w _rangedAction).
+  - Testy: NIE napisano nowych testów czerwony→zielony (gra/tools/battle-engagement-lock-*-test.cjs). Brak mutacji markerów ONE_STRIKE/FULLMOVE_LATCH/nowych.
+  - Dostosowanie testów zależnych od starej reguły po ciosie (battle-after-strike-test.cjs): nie wykonano (patrz TESTY).
+  - Pomiary przed/po (AUTO, maks. ustawienia): NIE ZMIERZONO.
+  - Harnessy pełnego zestawu battle-* (baza vs kandydat): NIE ZMIERZONO.
+  - Ruch wiążącego po wyjściu wyjątku rzymskiego ze zwarcia: zachowanie przyjęte jako "zerwanie wiązania", nie testowane.
+TESTY:
+  - tsc --noEmit (gra/, kandydat 3afdb2413): zielony (exit 0).
+  - gra/tools/battle-full-move-strike-test.cjs, BFM_PART=code, BFM_SEEDS=1 (kandydat 3afdb2413): 5/5 pass (po poprawce struckMelee). Baza tego testu nie była uruchamiana w tej rundzie.
+  - gra/tools/battle-after-strike-test.cjs (kandydat): FAIL 1 — rzym_grecja/seed2, check "brak poprawy kata (front -> front) po 1 krokach": strzelec (ranged:true, struckAlive:true, round 8, moveLeft 3) zrobił jeden krok bez poprawy kata i zatrzymał się. Baza (f3239c6ea, ten sam test): exit 0, wszystkie checki zielone. Przyczyna NIE ZBADANA: prawdopodobnie efekt dynamiczny (inne jednostki stoją w zwarciu, zmieniona zajętość pól i replan w stepOn), a nie bezpośrednio zmieniona ścieżka strzelca. Do zbadania w R2; testu NIE osłabiać.
+  - Pozostałe bramki (logic-test, tech-tree-test, research-test, unit-replace-test, combat-test, unit-power-test): NIE WYKONANO w tej rundzie.
 BLOKADY:
-  1. INFRA podpisu commitów: w ~/.gitconfig ustawione gpg.format=ssh, gpg.ssh.program=/tmp/code-sign, commit.gpgsign=true. Plik /tmp/code-sign jest dowiązaniem symbolicznym do /opt/env-runner/environment-manager, ale wskazywany cel nie istnieje (`ls -L /tmp/code-sign` nie działa; `/tmp/code-sign/` zwraca "Not a directory"). Dodatkowo user.signingkey=/home/claude/.ssh/commit_signing_key.pub to plik o rozmiarze 0 bajtów. Zgodnie z dispatchem NIE obchodziłem podpisu (brak --no-gpg-sign, brak zmiany konfiguracji). Bez podpisu nie da się wystawić commita, więc praca nie może być zapisana w repo.
-  2. Brak katalogu runs/R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1 w bazie f3239c6ea; jest tylko w gałęzi origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 (00-dispatch.md + USTALENIA-WLASCICIELA.md w runs/R-WEB-BATTLE-RULES-OWNER-SPEC-Q1). Plik 00-dispatch-DODATEK-claude.md NIE ISTNIEJE w żadnej gałęzi zdalnej (sprawdzone w ls-tree gałęzi origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 i w origin/main). Zadanie tej rundy z DODATKU jest więc nieosiągalne z dostępnych źródeł; przyjęto założenie: zakres = GOAL/TESTY z 00-dispatch.md.
-  3. Brak node_modules w gra/ (npm ci --ignore-scripts nie wykonane w tej rundzie, bo bez możliwości commita nie ma sensu zużywać dysku i czasu na bramki).
-RUNDY: 1/5. Ostatni werdykt: brak (pierwsza runda). Decyzja wymagana: TAK, technicznie (INFRA) — po naprawie podpisu orkiestrator wznawia Operatora na tym samym ID.
-NASTĘPNY KROK: (a) naprawić dowiązanie /tmp/code-sign / klucz podpisu w środowisku (poza tym worktree, nie przez obejście); (b) orkiestrator dostarcza DODATEK-claude.md albo potwierdza, że zakres = 00-dispatch.md; (c) Operator R2 zapisuje kod wg poniższego planu i commituje.
+  1. Regresja testu battle-after-strike-test (seed2 rzym_grecja) — wymaga analizy przed zieloną bramką.
+  2. Brak testów czerwony→zielony dla nowego zachowania (wymagane dispatchem).
+  3. Brak pomiarów i pozostałych bramek.
+  4. Brak DODATKU-claude.md w gałęziach zdalnych (00-dispatch-DODATEK-claude.md nie istnieje w origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 ani w origin/main); przyjęto zakres = 00-dispatch.md.
+RUNDY: 1/5. Ostatni werdykt: brak (pierwsza runda). Decyzja wymagana: nie (techniczne — do zrobienia w R2).
+NASTĘPNY KROK: R2 Operatora na tym samym ID: (a) zbadać regresję strzelca w battle-after-strike-test seed2 (np. porównać trasę stepOn z bazą na tym samym ziarnie); (b) dopisać testy czerwony→zielony (zwarcie dwóch jednostek do śmierci, brak odskoku nie-wyjątku, wyjątek rzymski odskakuje, Wojownik tyrreński nie, trzeci wróg dołącza, strzelec strzela do przylegającego bez zwarcia, po ciosie WRECZ nie strzela i nie zużywa pocisków, skład tylko z zasięgiem zapala zatrzask); (c) D1 jako osobny krok po decyzji; (d) pomiary AUTO przy maksymalnych ustawieniach.
 DEPLOY/PUSH: NIE WYKONANO
-
-UWAGI-DLA-ORKIESTRATORA (rozpoznanie kodu, bez zmian w repo):
-- Punkt wejścia strzału/ciosu: _doAttack (battleScene.ts ~9321). Reguła "po ciosie" obowiązuje dziś dla WSZYSTKICH przez _fullMoveRuleActive (~9337) i _continueAfterStrike (~9363). Zawężenie do wyjątku rzymskiego (Z3) = zmiana w _continueAfterStrike: dla jednostek spoza listy Hastati/Evocati/Triari natychmiast stay() (ru.postStrikeBlocked=true; done()).
-- Zatrzask zwarcia: _meleeContactNow (~8550) filtruje !u.rangedBase i !isSiegeUnit — stąd błąd (d) z dispatchu: skład tylko z jednostkami z zasięgiem nie zapala zatrzasku. Poprawka = usunięcie filtru rangedBase z warunku zwarcia (zachować wykluczenie machin).
-- Dystansowe: _rangedAction (~6560) i _kiteStep/_kiteGapSatisfied (~7413–7461) — KITE bez zmian (D3). Brak mechanizmu "engagedWith" w RuntimeBattleUnit (~2044): trzeba dodać pole i wyzerowanie przy śmierci/rozbiciu.
-- Dla Z1/Z2 (blokada do śmierci) potrzebny jest guard w ruchu: jednostka z aktywnym engagedWith nie wywołuje _advanceStep/_cavalryAction/_fallBackStep, tylko cios do partnera w zasięgu 1.
-- Harnessy pomiarowe z dispatchu istnieją w bazie: gra/tools/battle-full-move-gaps-measure.cjs, gra/tools/battle-after-strike-test.cjs (oraz battle-full-move-strike-test.cjs z mutacjami CONT_MOVE/CONT_REATTACK/ONE_STRIKE — te markery muszą pozostać albo być zaktualizowane przy przepisaniu testu, nie osłabione).
-- Pliki kontekstu zaleceń właściciela: runs/R-WEB-BATTLE-RULES-OWNER-SPEC-Q1/USTALENIA-WLASCICIELA.md (gałąź origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0, 4,6 KB) — Z1–Z5, D1–D5 (D5 = Medżaj, poza tym tematem wg B1 BATDATA).
-- Uwaga procesowa: w poleceniu zlecenia pojawiła się wiadomość o pytaniach ABC z kontekstu użytkownika. Zgodnie z regułami Operatora na nią nie odpowiadano; pytania do właściciela należą do orkiestratora.
