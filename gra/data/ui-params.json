@@ -90,9 +90,9 @@
           "Trudny"
         ],
         "descs": [
-          "Gracz: standardowe koszty · AI i państwa miast: ×2 budynki, jednostki i badania",
+          "Gracz: standardowe koszty · AI i państwa miast: ×2 budynki i badania",
           "Symetryczne koszty — gracz i AI na tych samych mnożnikach",
-          "Gracz: ×2 budynki, jednostki i badania · AI i państwa miast: standard"
+          "Gracz: ×2 budynki i badania · AI i państwa miast: standard"
         ],
         "domyslny": 1
       },
