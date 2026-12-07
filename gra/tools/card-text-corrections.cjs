@@ -24,6 +24,16 @@ const J_ZDANIE = 'J: zdanie/tytuł trudne do przeczytania jako naturalne polskie
 
 /** @type {Array<{k:string,p:string,z:string,na:string,c:string,r:string}>} */
 const TECH = [
+  // WEB-1 #26: card copy aligns actual Fort and recruitment availability; no mechanic edits.
+  { k: 'Wojskowość', p: 'top5.0.zdanie', z: 'Bez Koszar w mieście nie zrekrutujesz żadnej jednostki epoki Brązu ani Żelaza.', na: 'Koszary spełniają miejski warunek rekrutacji jednostek epoki brązu i żelaza; gra uznaje również budynek będący ich zastępstwem.', c: 'J', r: 'production.ts:1266–1267 dopuszcza zastępstwo przez rozpoznane ulepszenie, ale bieżąca Akademia nie ma upgradeFrom ani upgradeSkip dla Koszar.' },
+  { k: 'Wojskowość', p: 'top5.1.zdanie', z: 'Jednostki z miasta z Koszarami mają lepsze parametry bojowe.', na: 'Koszary wzmacniają wybrane parametry bojowe jednostek, które odwiedziły miasto; premia nie zwiększa Pancerza.', c: 'J', r: 'unit-building-bonuses.ts: premia odwiedzonego miasta, tylko parametry miękkie.' },
+  { k: 'Wojskowość', p: 'top5.2.zdanie', z: 'Ulepszenie terenu bez złoża — umocniony obóz na granicy, pilnujący strefy 5 pól.', na: 'Aktywny Fort ma zasięg 5 pól. Nieaktywny Fort, który przegrał spór o teren, nie obejmuje terytorium.', c: 'J', r: 'terrain-improvements.json i fort-territory.ts: rzeczywisty efekt pola.' },
+  { k: 'Wojskowość', p: 'top5.4.tytul', z: 'Otwiera Oblężnictwo (warunek Katapulty)', na: 'Otwiera drogę do Oblężnictwa', c: 'J', r: 'tech.json: kolejne badanie to Oblężnictwo.' },
+  { k: 'Wojskowość', p: 'top5.4.zdanie', z: 'Razem z Matematyką prowadzi do Katapulty i Warsztatu oblężniczego.', na: 'Z Matematyką i Koszarami otwiera drogę do Oblężnictwa, które odblokowuje Warsztat oblężniczy.', c: 'J', r: 'tech.json: Oblężnictwo, prerekwizyty i wymagany budynek; Katapulta wymaga Sztuki wojennej.' },
+  { k: 'Wojskowość', p: 'cmz.0.korzysc', z: 'rekrutować jednostki epoki Brązu i Żelaza (np. Włócznik; Konnica wraz z Jeździectwem)', na: 'spełnić jeden z warunków rekrutacji jednostek epoki brązu i żelaza', c: 'J', r: 'production.ts: Koszary to osobny warunek; Konnica wymaga Sztuki wojennej, a nie samego Jeździectwa.' },
+  { k: 'Wojskowość', p: 'cmz.1.czynnosc', z: 'Postaw Fort na granicy', na: 'Sprawdź w panelu budowy, gdzie możesz postawić Fort', c: 'J', r: 'improvement-build.ts: dostępność zależy od technologii i kwalifikacji pola.' },
+  { k: 'Wojskowość', p: 'cmz.1.korzysc', z: 'lepiej bronić granic (+100% Obrony, strefa 5 pól)', na: 'wzmocnić obronę jednostek obozujących na jego polu', c: 'J', r: 'terrain-improvements.json: premia wymaga obozowania.' },
+  { k: 'Wojskowość', p: 'cmz.2.korzysc', z: 'odblokować drogę do budowy Katapulty podczas oblężenia', na: 'zbliżyć się do odblokowania Warsztatu oblężniczego przez Oblężnictwo', c: 'J', r: 'tech.json: Katapulta nie jest bezpośrednio odblokowana przez Oblężnictwo.' },
   // ---------- DODATEK 2: przykład właściciela (Wymiana) ----------
   // R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1 (decyzja właściciela 2026-12-04): obóz łowiecki
   // buduje się na każdym lesie w granicach państwa BEZ tartaku — czynność karty nie może wymagać tartaku.

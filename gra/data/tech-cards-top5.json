@@ -720,19 +720,19 @@
     "top5": [
       {
         "tytul": "Koszary: rekrutacja wojska epoki Brązu i Żelaza",
-        "zdanie": "Bez Koszar w mieście nie zrekrutujesz żadnej jednostki epoki Brązu ani Żelaza.",
+        "zdanie": "Koszary spełniają miejski warunek rekrutacji jednostek epoki brązu i żelaza; gra uznaje również budynek będący ich zastępstwem.",
         "dowod": "gra/src/game/production.ts:1071-1076; gra/data/buildings.json:1047"
       },
       {
         "tytul": "Koszary: +20% parametrów bojowych jednostek",
         "liczba": "+20%",
-        "zdanie": "Jednostki z miasta z Koszarami mają lepsze parametry bojowe.",
+        "zdanie": "Koszary wzmacniają wybrane parametry bojowe jednostek, które odwiedziły miasto; premia nie zwiększa Pancerza.",
         "dowod": "gra/data/buildings.json:1047; gra/src/game/unit-building-bonuses.ts:23-33; gra/src/game/unit-building-bonuses.ts:178"
       },
       {
         "tytul": "Fort: +100% Obrony obozujących i strefa 5 pól",
         "liczba": "+100%",
-        "zdanie": "Ulepszenie terenu bez złoża — umocniony obóz na granicy, pilnujący strefy 5 pól.",
+        "zdanie": "Aktywny Fort ma zasięg 5 pól. Nieaktywny Fort, który przegrał spór o teren, nie obejmuje terytorium.",
         "dowod": "gra/data/terrain-improvements.json:270"
       },
       {
@@ -741,23 +741,23 @@
         "dowod": "gra/data/wonders.json:371-375; gra/data/wonders.json:491-496; gra/data/wonders.json:440-448"
       },
       {
-        "tytul": "Otwiera Oblężnictwo (warunek Katapulty)",
-        "zdanie": "Razem z Matematyką prowadzi do Katapulty i Warsztatu oblężniczego.",
+        "tytul": "Otwiera drogę do Oblężnictwa",
+        "zdanie": "Z Matematyką i Koszarami otwiera drogę do Oblężnictwa, które odblokowuje Warsztat oblężniczy.",
         "dowod": "gra/data/tech.json:365"
       }
     ],
     "cmz": [
       {
         "czynnosc": "Zbuduj Koszary",
-        "korzysc": "rekrutować jednostki epoki Brązu i Żelaza (np. Włócznik; Konnica wraz z Jeździectwem)"
+        "korzysc": "spełnić jeden z warunków rekrutacji jednostek epoki brązu i żelaza"
       },
       {
-        "czynnosc": "Postaw Fort na granicy",
-        "korzysc": "lepiej bronić granic (+100% Obrony, strefa 5 pól)"
+        "czynnosc": "Sprawdź w panelu budowy, gdzie możesz postawić Fort",
+        "korzysc": "wzmocnić obronę jednostek obozujących na jego polu"
       },
       {
         "czynnosc": "Wybierz kolejne badanie",
-        "korzysc": "odblokować drogę do budowy Katapulty podczas oblężenia"
+        "korzysc": "zbliżyć się do odblokowania Warsztatu oblężniczego przez Oblężnictwo"
       }
     ],
     "ukryte": []
