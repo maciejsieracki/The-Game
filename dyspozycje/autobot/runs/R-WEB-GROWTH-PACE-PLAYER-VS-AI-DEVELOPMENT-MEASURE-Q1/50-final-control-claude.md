@@ -1,38 +1,33 @@
-# R-WEB-GROWTH-PACE-PLAYER-VS-AI-DEVELOPMENT-MEASURE-Q1 — Final Control (Claude, Sonnet)
+# R-WEB-GROWTH-PACE-PLAYER-VS-AI-DEVELOPMENT-MEASURE-Q1 — Final Control (Sonnet 5.5), runda 2/5
 
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME (pomiar; zero zmian w kodzie gry)
 TEMAT: R-WEB-GROWTH-PACE-PLAYER-VS-AI-DEVELOPMENT-MEASURE-Q1
-GOAL: ustalić pomiarem, czy samo tempo wzrostu ludności (Normalny) tłumaczy wolniejszy rozwój gracza względem AI.
-ZMIERZONO/WERYFIKACJA: kandydat 973664889b3be5d53e3e89ca4a09b9aa8ce35f92; baza 032cc1cc5084c91d902ad5e943fb74f57e6dbb18 jest jego przodkiem (merge-base --is-ancestor: tak). Diff względem bazy = 19 plików, WSZYSTKIE pod runs/<ID>/** (allowlista OK; zero zmian gra/src, gra/data, testów, WERSJE.md, rust-port). Kod identyczny z bazą, więc tsc i 5 bramek referencyjnych nie mają czego wykryć — NIE URUCHAMIANO (uzasadnienie: diff docs-only).
-Weryfikacja tabeli: wszystkie 12 JSON (gunzip z out/) przepuszczone przez analyze.py z podmienioną ścieżką; wynik odtwarza tabela.md wiersz po wierszu dla sekcji per-ziarno (zgodne). Różnice formalne: analyze.py ma na sztywno ścieżkę scratchpada Operatora i zapisuje tabelę poza repo (nieodtwarzalne bez podmiany ścieżki) — uwaga nieblokująca. Przebiegi: 11 DONE po 40 tur, 1 przerwany T21 (wolny/4242), jawnie oznaczony.
+GOAL: ustalić pomiarem, czy samo tempo wzrostu ludności tłumaczy wolniejszy rozwój gracza względem AI przy Normalnym, z rozbiciem przyczyn.
+ZMIANY/COMMIT: kandydat c22448e873753430e1df65d6465063f48619355b; baza 973664889b3be5d53e3e89ca4a09b9aa8ce35f92 jest jego przodkiem (git merge-base --is-ancestor: OK). git diff --name-only względem bazy: wszystkie 30 plików pod runs/R-WEB-GROWTH-PACE-PLAYER-VS-AI-DEVELOPMENT-MEASURE-Q1/**; zmian w gra/, rust-port/, WERSJE.md: 0. Allowlista spełniona.
 
-## Ocena zarzutów Evaluatora (bez etykiet ról)
-1. Brak tabeli per ziarno/tura — ODDALONY (naprawione: tabela.md zgodna z danymi). Ale tabela NIE zawiera Pracy ani badań (kolumny wymagane przez kryterium binarne) — to wraca jako zarzut 2.
-2. Rozkład przyczyn z liczbami — UZNANY w większości: zmierzono tylko miasta/ludność/wzrost%/ułamek/nakarmienie; Praca, badania, irygacja NIE ZMIERZONO. Kryterium binarne wymaga metryk Praca/badania w tabeli lub jawnego NIE ZMIERZONO per ziarno — jest tylko ogólne NIE ZMIERZONO; sam wniosek „nie tłumaczy” jest wniosek trywialny (kod: mnożnik tempa identyczny dla wszystkich, population-growth-tempo.ts) i pomiar go tylko potwierdza.
-3. BLOCK zamiast pracy — ODDALONY jako naprawiony w r2.
-4. Niewykorzystane poprzednie pomiary — UZNANY, nieblokujący.
-5. Kandydat latentny z kodu — UZNANY, nieblokujący.
+TESTY (własne, z surowych danych):
+- Odtworzenie: rozpakowałem out-r3-normal i out-r3-hard (8 plików .json.gz) i uruchomiłem pomiary/analyze-r3.py; wynik jest IDENTYCZNY z tabela-r3.md (diff pusty). Wszystkie 8 przebiegów done=true, 40 snapshotów.
+- Data utraty jedynego miasta w Trudnej, liczona niezależnie z dump.cities (ownerKind=gracz): seed 7 T21, seed 123 T22, seed 4242 T22, seed 42 brak. Zgadza się z obroną (korekta T25 -> T21-T22 poprawna).
+- tsc i 5 bramek referencyjnych: NIE URUCHOMIONO. Powód: różnica względem bazy to wyłącznie artefakty pomiarowe w runs/**, kod gry jak w bazie (0 plików poza allowlistą), więc bramki kodu nie mają czego wykryć; w worktree brak gra/node_modules.
 
-## Przyczyny FAIL (NAPRAW)
-A. Odchylenie od zadania, istotne dla wniosku: pomiar wykonano przy trudności `hard` (run.cjs:54, :80), podczas gdy GOAL mówi o trudności Normalnej. W `getPopulationGrowthDifficultyMultiplier` (gra/src/game/difficulty-cost.ts:107-113) przy Hard gracz ma próg wzrostu x2, a AI x0,5 (4-krotna asymetria). Operator sam cytuje ten kod, ale nie łączy go z zmierzoną różnicą „wzrost % gracza spada szybciej niż AI po T5”. Ta różnica jest więc w dużej mierze skutkiem trudności Hard, nie tempa i nie „nieznanej przyczyny”; pomiar NIE odpowiada na pytanie przy Normalnym, o które zapytano (przy Normalnym mnożnik trudności = 1 po obu stronach). Wniosek „0% udziału tempa” jest prawdziwy, ale niepełny i wprowadza w błąd co do reszty różnicy. Interpretacja „maksimum wg ZASADY” jest niejednoznaczna dla trudności (pytanie dotyczyło Normalnego) — wymaga pomiaru Normalny (zgodnie z GOAL) obok Hard.
-B. Porównanie „1 miasto gracza vs średnia 54–150 miast AI” zmieszało wszystkich właścicieli ≠0 (miasta-państwa, barbarzyńcy, cywilizacje AI); bez rozbicia na typ właściciela liczba miast nie mówi nic o „rozwoju AI vs gracza”. Brak rozbicia AI-cywilizacje vs miasta-państwa.
-C. Brak Pracy/produkcji, badań, irygacji, Administratora (przyznane przez Obronę) — kryterium binarne niespełnione; NIE ZMIERZONO bez próby rozszerzenia zrzutu (np. pola miasta w __growthAudit.dump) w kopii harnessu.
-D. 5 z 11 przebiegów kończy się utratą jedynego miasta gracza T25–T35 (dane po tej turze bezwartościowe jako porównanie gracz vs AI); przyczyna niezmierzona.
+OCENA ZARZUTÓW EVALUATORA (bez etykiet ról):
+1. Praca gracza w tabeli: zamknięte. Kolumna "gracz Praca" jest w tabela-r3.md (T40: 380/592/382/483). Praca AI NIE ZMIERZONO z uzasadnieniem (slot owners[*].praca = 0 dla AI), uczciwie oznaczone.
+2. Badania AI i irygacja w zrzucie: zamknięte. Kolumny "AI zbadane (śr.)" (12-13,8) i "irygacja (łącznie)" są w tabeli; podział irygacji per właściciel NIE ZMIERZONO (pole wlasciciel null) — dopuszczalne.
+3. Rozbicie trudność vs reszta: zamknięte. Tabela Normalna vs Trudna per rozmiar miasta (przyrost przez Trudną +1,0...+1,8 pp).
+4. Zakłócenie 26 vs 13 miast AI: zamknięte. Wyjaśnione parametrem trudnosc_poziom3_startowe_miasta=1; suma miast na T1 56 w obu wariantach (zweryfikowane w danych: Hard 1+26+29). Mechanizm przesunięcia miast-państw do AI niezbadany, jawnie oznaczony.
+5. Data utraty miasta: zamknięte, zweryfikowane (patrz wyżej). Przyczyna utraty NIE ZMIERZONO — dopuszczalne.
+6. Rozkład przyczyn z liczbami: zamknięte. Normalna: tempo 0 pp, trudność 0 pp, liczba miast 0 pp, rozmiar miasta -0,17 pp (-3 %), ten sam rozmiar +5,56 pp (+103 %) z różnicy 5,39 pp (gracz 5,49 % vs AI 10,88 %). Wniosek jednoznaczny: samo tempo wzrostu NIE tłumaczy różnicy (0 %).
+7. Odstępstwo koszt jednostek "niski"/Hard: ODDAL jako uwaga. Normalna jest poziomem z GOAL, Hard zmierzony jako kontrola i maksimum trudności; wpływ kosztu jednostek na wzrost NIE ZMIERZONO (jawnie).
+8. Ścieżki zaszyte: zamknięte dla r3 (matrix-r3.sh i analyze-r3.py parametryzowane); skrypty r2 zostają jako historia, wpływ na wynik zerowy.
 
-## Co jest OK
-Allowlista, zgodność tabeli z danymi, uczciwe oznaczenia NIE ZMIERZONO, mnożnik tempa skaluje gracza i AI tak samo (T1: 6,0/12,0/18,0 vs 6,3/12,6/18,8) — to jest rzetelnie zmierzone i wystarcza do odpowiedzi na wąskie pytanie „czy samo tempo (mnożnik) tworzy różnicę”: NIE. Ten wynik może być zachowany do raportu.
+UWAGI (nie blokują):
+- Ok. 100 % różnicy wzrostu przy tym samym rozmiarze miasta pozostaje NIEWYJAŚNIONE przyczynowo; kandydaci (irygacja, Praca AI, administrator, poziom racji: gracz 1,1-2,5 vs AI 2,8-3,3) bez dowodu przyczynowego. To rzetelne NIE ZMIERZONO, nie błąd pomiaru.
+- Próba gracza jest mała (3-36 obserwacji na rozmiar miasta wobec setek-tysięcy AI; jedno miasto gracza na partię).
+- "AI wzr%" w T30+ miesza miasta własne AI i zdobyte miasta-państwa (AI miast 73-131 wobec 13 w T20); stratyfikacja po rozmiarze miasta częściowo to kontroluje.
 
-## BLOKADY / NAPRAW w kolejnej rundzie (ten sam ID)
-1. Powtórzyć macierz przy trudności Normalnej (GOAL), 4 ziarna x 40 tur, tempo Normalny (oraz Hard jako kontrola), zebrać gracza vs AI-cywilizacje (bez miast-państw/barbarzyńców).
-2. Dodać do zrzutu pola Praca/badania/irygacja (kopia harnessu, bez zmian gra/src).
-3. Rozstrzygnąć, ile różnicy „wzrost %” pochodzi z trudności (mnożnik 2 vs 0,5 przy Hard), a ile z reszty.
-4. Zapis analyze.py z parametrem ścieżki.
-
-## UWAGI-DLA-ORKIESTRATORA
-- Sprawdzić powiązanie z GROWTHAI (Q95): asymetria trudności wzrostu gracz/AI przy Hard jest tym samym mechanizmem.
-- Kandydat BŁĘDU GRY (blokada końca tury przez skarbiec T17–T21 przy niskim koszcie jednostek w harnessie) — artefakt harnessu (nie rozwiązuje jednostek) do potwierdzenia.
-
-RUNDY: 2/5 (FC po Evaluatorze i obronie).
-NASTĘPNY KROK: Operator r3 (Haiku) wg NAPRAW 1–4, potem Evaluator, FC.
+BLOKADY: brak.
+RUNDY: FC po rundzie 2/5.
+NASTĘPNY KROK: orkiestrator — integracja artefaktów pomiarowych (tylko runs/**), rejestr; kandydaci pytań do właściciela w języku gry przez turniej C-018 (np. czy gracz ma rosnąć tak szybko jak AI przy tym samym rozmiarze miasta); ewentualny temat pomiarowy przyczyny różnicy przy tym samym rozmiarze (Praca AI, racje, irygacja).
+UWAGI-DLA-ORKIESTRATORA: brak nowych znalezisk poza zakresem.
 DEPLOY/PUSH: NIE WYKONANO

@@ -1,0 +1,9 @@
+Kopia pomiarowa r3 (poza repo; gra/src w repo NIE zmieniane).
+Baza kopii: PATCH-R2.txt (kopia r2 z patchem r1 + PATCH-DODATKOWY.txt).
+Dodatek r3 w src/main.ts kopii, w __growthAudit.dump (obok cities, player):
+  1) player: + praca (ownerLastPraca(0)), pracaRate (ownerLastPracaRate(0))
+  2) owners: { "<ownerId>": { praca, pracaRate, naukaPool (ownerNaukaPool), zbadane (aiResearchDone.get(id).size) } }
+     dla wszystkich właścicieli z miastami oraz gracza (0)
+  3) irygacja: { total, poWlascicielu: { "<wlasciciel>": liczba } } — liczba heksów z ulepszenie === "irygacja"
+Build: vite build kopii (outDir poza repo), node_modules z kopii r2 (bez npm ci).
+Kontrola: test 2 tury (ziarno 42, normal) — owners i irygacja obecne, zero błędów strony.

@@ -1,0 +1,7 @@
+Kopia pomiarowa r2 (poza repo; gra/src w repo NIE zmieniane).
+Baza kopii: patch r1 (egypt-growth-audit-patch.cjs) + PATCH-DODATKOWY.txt (wzrostLudnosciPace z window.__growthPace, kosztJednostekPace 'niski').
+Dodatkowe zmiany r2 w src/main.ts kopii, w __growthAudit.dump:
+  1) miasto: o.administrator = cityHasWorkingAdministrator(c); o.ownerKind = isBarbarian(c.ownerId) ? "barb" : (c.ownerId === 0 ? "gracz" : (isCityStateOwner(c.ownerId) ? "cs" : "ai"));
+  2) zrzut: player: { nauka: player.nauka, era: player.era, zbadane: player.zbadane.size }
+run.cjs r2: --diff normal|hard (gameDifficulty i csDifficulty); klik "Rozpatrz" i "Odrzuć" od 2. ponowienia zatrzymania tury (res.actions).
+Build: vite build kopii, node_modules z npm ci --ignore-scripts (w kopii poza repo).
