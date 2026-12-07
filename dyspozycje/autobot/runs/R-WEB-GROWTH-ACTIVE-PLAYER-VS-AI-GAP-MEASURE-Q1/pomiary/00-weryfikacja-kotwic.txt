@@ -1,0 +1,7 @@
+Weryfikacja lancucha patchy gra/tools/egypt-growth-audit-patch.cjs na kandydacie e2a7eb3e1 (2026-12-07)
+Komenda: node gra/tools/egypt-growth-audit-patch.cjs <worktree>/gra <kopia poza repo>
+Wynik: wykonany bez wyjatku ("anchor missing" / "needle missing" nie wystapil), komunikat: "patched .../src/main.ts"
+Trafienia "__growthAudit" w patched src/main.ts: 1 (hak wstawiony)
+Trafienia "setOwnerRation" w patched src/main.ts: 1 (hak dodaje go dopiero kopia; w zrodle repo 0)
+Zrodlo gra/src/main.ts: 0 trafien "__growthAudit" i "setOwnerRation" (oczekiwane: hak istnieje tylko w kopii)
+Wniosek: kotwice lancucha (civId, civName, seed, kosztJednostekPace, barbariansLevel, cityLimitBase, civTypesCount, __eraTestDebug) sa obecne na bazie 567814d09; blokada nr 1 z raportu r1 byla bledna (grep surowego main.ts zamiast uruchomienia lancucha).
