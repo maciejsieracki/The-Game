@@ -352,9 +352,9 @@ async function runBattle(): Promise<any> {
     return oMelee(a, d, done);
   };
   const oRanged = scene._doRangedAttack.bind(scene);
-  scene._doRangedAttack = (a: any, d: any, done: () => void) => {
+  scene._doRangedAttack = (a: any, d: any, done: () => void, spend?: number) => {
     if (!scene._autoBatchPlanning) { stat.ranged++; if (adjEng(a).length > 0) { stat.rangedWhileEngaged++; V.push(`strzal zblokowanego ${a.bu.id}`); } }
-    return oRanged(a, d, done);
+    return oRanged(a, d, done, spend);
   };
   scene.play(() => {});
   scene._setSpeedIdx(9, { clamp: true });

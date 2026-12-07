@@ -1489,7 +1489,24 @@ function ammoCount(bu: BattleUnit): number {
  * melee Atak. Decision is deliberately grid-agnostic (B6 preserved).
  */
 function canShoot(ru: RuntimeBattleUnit): boolean {
-  return ru.rangedBase && ru.ammoLeft > 0;
+  // HYBRYDA (B3, Q83=A): piechota z oszczepami nie strzela z dystansu; rzuca WSZYSTKIE oszczepy
+  // jedna salwa dopiero w zwarciu (patrz _doAttack / _doHybridSalvo), wiec dla niej canShoot = false.
+  return ru.rangedBase && ru.ammoLeft > 0 && !isHybridSalvo(ru.bu);
+}
+
+/** Nazwy jednostek hybrydowych "jak Hastati" (Q83=A, H1-H4): salwa wszystkich oszczepow w zwarciu, potem walka wrecz. */
+const HYBRID_SALVO_NAMES: ReadonlySet<string> = new Set([
+  'Hastati', 'Evocati', 'Wojownik germański', 'Thorakites', 'Gaesatae', 'Drużynnik',
+].map(n => normName(n)));
+const _hybridSalvoCache = new WeakMap<BattleUnit, boolean>();
+/** True dla jednostki hybrydowej (po nazwie z listy H1). Triari, Medzaj i champi NIE sa hybrydami. */
+function isHybridSalvo(bu: BattleUnit): boolean {
+  const cached = _hybridSalvoCache.get(bu);
+  if (cached !== undefined) return cached;
+  const n = normName(String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa ?? '')).trim();
+  const res = HYBRID_SALVO_NAMES.has(n);
+  _hybridSalvoCache.set(bu, res);
+  return res;
 }
 
 /**
@@ -9350,9 +9367,28 @@ export class BattleScene {
     attacker.struckMelee = !shoots;
     if (shoots) this._doRangedAttack(attacker, defender, done);
     else {
+      // HYBRYDA (B3, Q83=A): dojscie do wroga, potem JEDNA salwa wszystkich oszczepow, potem cios wrecz w tej samej akcji.
+      // Zwiazana (zwarta) hybryda nie rzuca (Z1) -- bije wrecz jak zwykla piechota.
+      if (isHybridSalvo(attacker.bu) && attacker.ammoLeft > 0 && this._liveEngagers(attacker).length === 0) {
+        this._doHybridSalvo(attacker, defender, done);
+        return;
+      }
       this._engageMelee(attacker, defender);
       this._doMeleeAttack(attacker, defender, done);
     }
+  }
+
+  /**
+   * HYBRYDA (B3, Q83=A, Q92): jedna salwa WSZYSTKICH pozostalych oszczepow (sila rzutu = Atak dystansowy, amunicja zuzyta
+   * w calosci), a potem zwarcie i cios wrecz w tej samej akcji. Po wyczerpaniu oszczepow canShoot = false i hybryda walczy
+   * jak zwykla piechota wrecz.
+   */
+  private _doHybridSalvo(attacker: RuntimeBattleUnit, defender: RuntimeBattleUnit, done: () => void): void {
+    this._doRangedAttack(attacker, defender, () => {
+      if (defender.dead || defender.fadingOut || defender.removed) { done(); return; }
+      this._engageMelee(attacker, defender);
+      this._doMeleeAttack(attacker, defender, done);
+    }, attacker.ammoLeft);
   }
 
   /** Zywi wiazacy (zwarcie wrecz): ich brak/smierc/rozbicie zrywa wiazanie (Z1). */
@@ -9945,7 +9981,7 @@ export class BattleScene {
 
   // ---- Ranged: ONE shot with a flying projectile, single blow on landing ----
 
-  private _doRangedAttack(attacker: RuntimeBattleUnit, defender: RuntimeBattleUnit, done: () => void): void {
+  private _doRangedAttack(attacker: RuntimeBattleUnit, defender: RuntimeBattleUnit, done: () => void, spend = 1): void {
     this.busy = true;
 
     const aw = cellToWorld(attacker.q, attacker.r);
@@ -9958,7 +9994,8 @@ export class BattleScene {
     // the unit can no longer shoot (canShoot -> false) and fights in melee.
     // (B6: Legionista has Ilosc pociskow = 2 -> throws 2 pila, then sword.)
     if (Number.isFinite(attacker.ammoLeft)) {
-      attacker.ammoLeft -= 1;
+      // spend = 1 dla zwyklego rzutu; salwa hybrydy (B3) zuzywa cala pozostala amunicje naraz.
+      attacker.ammoLeft = Math.max(0, attacker.ammoLeft - spend);
       this._updateAmmoBar(attacker); // shrink the BLUE ammo bar (empties + hides at 0)
     }
 
@@ -12246,6 +12283,7 @@ export class BattleScene {
   }
 
   private _unitCanRangedAttack(ru: RuntimeBattleUnit, target: RuntimeBattleUnit): boolean {
+    if (isHybridSalvo(ru.bu)) return false; // B3: hybryda nie strzela z dystansu (salwa dopiero w zwarciu)
     if (!ru.shootingEnabled && ru.rangedBase) return false;
     if (!(ru.rangedBase || ru.primaryRanged)) return false;
     const dist = Math.abs(ru.q - target.q) + Math.abs(ru.r - target.r);
