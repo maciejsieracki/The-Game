@@ -107,5 +107,28 @@ assert(text('Wojownik germański').includes('framea') || text('Wojownik germańs
   assert(!o.includes('najpierw rzuca'), 'Gwardzista z champi: nie powinien miec zdania o rzutach');
 }
 
+// (8) Teksty zgodne z wartosciami po Q92 (sila rzutu, Medzaj jako dystans, fieldPower w dokumentacji).
+{
+  const top3Hastati = (byName['Hastati'] && byName['Hastati']['Top3']) || [];
+  assert(top3Hastati.some((t) => t.tytul === 'Atak dystansowy 6'), 'Hastati: Top3 nie podaje „Atak dystansowy 6” (dane: 6)');
+  assert(!top3Hastati.some((t) => /Atak dystansowy 3/.test(t.tytul || '')), 'Hastati: Top3 nadal podaje stary „Atak dystansowy 3”');
+  const top3Medzaj = (byName['Medżaj (Gwardia Faraona)'] && byName['Medżaj (Gwardia Faraona)']['Top3']) || [];
+  assert(top3Medzaj.some((t) => /jedna z trzech super-jednostek/.test(t.tekst || '')), 'Medżaj: Top3 nie mówi „jedna z trzech super-jednostek” (dystansowych super jest trzech)');
+
+  const ROOT_DOCS = path.resolve(GRA, '..');
+  const readDoc = (rel) => fs.readFileSync(path.join(ROOT_DOCS, rel), 'utf8');
+  const enc = 'docs/encyklopedia/jednostki/';
+  const medzaj = readDoc(enc + 'medzaj-gwardia-faraona.md');
+  assert(medzaj.includes('**Siła w polu:** **65**'),'Medżaj encyklopedia: Siła w polu nie zgodna z danymi (65)');
+  assert(!medzaj.includes('64.5') && !medzaj.includes('64,5'), 'Medżaj encyklopedia: pozostała stara siła 64.5');
+  assert(!medzaj.includes('masowe dystansowce z tyłu'), 'Medżaj encyklopedia: pozostała szablonowa linia „masowe dystansowce z tyłu”');
+  assert(medzaj.includes('Słabsza od strony: kawaleria w zwarciu, flanki'), 'Medżaj encyklopedia: brak linii „Słabsza od strony” dla jednostki dystansowej');
+  assert(readDoc(enc + 'hastati.md').includes('**Siła w polu:** **58.5**'), 'Hastati encyklopedia: Siła w polu nie zgodna z danymi (58.5)');
+  assert(readDoc(enc + 'gaesatae.md').includes('**Siła w polu:** **31.5**'), 'Gaesatae encyklopedia: Siła w polu nie zgodna z danymi (31.5)');
+  const cyw = readDoc('docs/PORADNIK-GRACZA/13-cywilizacje.md');
+  assert(!cyw.includes('elitarna piechota ochrony centrum'), 'Poradnik 13: Medżaj nadal opisany jako piechota');
+  assert(cyw.includes('elitarny łucznik (jednostka dystansowa) ochrony centrum'), 'Poradnik 13: brak opisu Medżaja jako łucznika dystansowego');
+}
+
 console.log(`unit-descriptions-hybrid-test: ${passed} pass / ${failed} fail`);
 if (failed > 0) process.exit(1);

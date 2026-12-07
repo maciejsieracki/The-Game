@@ -36,7 +36,7 @@ W grze jest **73** jednostki — standardowe (dla wielu cywilizacji), specjalne 
 | Galera | Brąz | Morska | 18 | 1 | Żegluga | Standardowa | 25 | 0 | [Galera](../encyklopedia/jednostki/galera.md) |
 | Falanga | Żelazo | Wręcz | 18 | 1 | Hutnictwo żelaza | Specjalna | 58.5 | 50 | [Falanga](../encyklopedia/jednostki/falanga.md) |
 | Hieros Lochos (Święty Zastęp) | Żelazo | Wręcz | 0 (super) | 1 | — | Super | 63 | 50 | [Hieros Lochos (Święty Zastęp)](../encyklopedia/jednostki/hieros-lochos-swiety-zastep.md) |
-| Hastati | Żelazo | Wręcz | 18 | 1 | Hutnictwo żelaza | Specjalna | 57.5 | 0 | [Hastati](../encyklopedia/jednostki/hastati.md) |
+| Hastati | Żelazo | Wręcz | 18 | 1 | Hutnictwo żelaza | Specjalna | 58.5 | 0 | [Hastati](../encyklopedia/jednostki/hastati.md) |
 | Triari | Żelazo | Wręcz | 18 (super) | 1 | Hutnictwo żelaza | Specjalna | 62 | 50 | [Triari](../encyklopedia/jednostki/triari.md) |
 | Jeździec chiński | Żelazo | Flanka | 28 | 1 | Sztuka wojenna | Specjalna | 45.5 | 0 | [Jeździec chiński](../encyklopedia/jednostki/jezdziec-chinski.md) |
 | Hu Ben Wei (Gwardia Tygrysa) | Brąz | Wręcz | 0 (super) | 1 | — | Super | 61 | 0 | [Hu Ben Wei (Gwardia Tygrysa)](../encyklopedia/jednostki/hu-ben-wei-gwardia-tygrysa.md) |
@@ -52,7 +52,7 @@ W grze jest **73** jednostki — standardowe (dla wielu cywilizacji), specjalne 
 | Łucznik egipski | Kamień | Dystans | 14 | 1 | Łucznictwo | Specjalna | 15 | 0 | [Łucznik egipski](../encyklopedia/jednostki/ucznik-egipski.md) |
 | Rydwan egipski | Brąz | Flanka | 32 | 1 | Jeździectwo | Specjalna | 53 | 0 | [Rydwan egipski](../encyklopedia/jednostki/rydwan-egipski.md) |
 | Wojownik z khopesh | Brąz | Wręcz | 18 | 1 | Brązownictwo | Specjalna | 33.5 | 0 | [Wojownik z khopesh](../encyklopedia/jednostki/wojownik-z-khopesh.md) |
-| Medżaj (Gwardia Faraona) | Brąz | Dystans | 0 (super) | 1 | — | Super | 64.5 | 0 | [Medżaj (Gwardia Faraona)](../encyklopedia/jednostki/medzaj-gwardia-faraona.md) |
+| Medżaj (Gwardia Faraona) | Brąz | Dystans | 0 (super) | 1 | — | Super | 65 | 0 | [Medżaj (Gwardia Faraona)](../encyklopedia/jednostki/medzaj-gwardia-faraona.md) |
 | Łucznik sumeryjski | Kamień | Dystans | 9 | 1 | Łucznictwo | Specjalna | 12 | 0 | [Łucznik sumeryjski](../encyklopedia/jednostki/ucznik-sumeryjski.md) |
 | Rydwan sumeryjski | Brąz | Flanka | 38 | 1 | Jeździectwo | Specjalna | 54.5 | 0 | [Rydwan sumeryjski](../encyklopedia/jednostki/rydwan-sumeryjski.md) |
 | Włócznik sumeryjski | Brąz | Wręcz | 18 | 1 | Brązownictwo | Specjalna | 41 | 50 | [Włócznik sumeryjski](../encyklopedia/jednostki/w-ocznik-sumeryjski.md) |
@@ -64,7 +64,7 @@ W grze jest **73** jednostki — standardowe (dla wielu cywilizacji), specjalne 
 | Rydwan Shang | Brąz | Flanka | 32 | 1 | Jeździectwo | Specjalna | 58 | 0 | [Rydwan Shang](../encyklopedia/jednostki/rydwan-shang.md) |
 | Łucznik akadyjski | Brąz | Dystans | 16 | 1 | Łucznictwo | Specjalna | 15.5 | 0 | [Łucznik akadyjski](../encyklopedia/jednostki/ucznik-akadyjski.md) |
 | Miecznik galijski | Żelazo | Wręcz | 14 | 1 | Hutnictwo żelaza | Specjalna | 35 | 0 | [Miecznik galijski](../encyklopedia/jednostki/wojownik-celtycki.md) |
-| Gaesatae | Żelazo | Wręcz | 14 | 1 | Obróbka żelaza | Specjalna | 29.5 | 0 | [Gaesatae](../encyklopedia/jednostki/gaesatae.md) |
+| Gaesatae | Żelazo | Wręcz | 14 | 1 | Obróbka żelaza | Specjalna | 31.5 | 0 | [Gaesatae](../encyklopedia/jednostki/gaesatae.md) |
 | Rydwan celtycki | Żelazo | Flanka | 28 | 1 | Hutnictwo żelaza | Specjalna | 53 | 0 | [Rydwan celtycki](../encyklopedia/jednostki/rydwan-celtycki.md) |
 | Wojownik germański | Żelazo | Wręcz | 16 (super) | 1 | Obróbka żelaza | Super | 37 | 50 | [Wojownik germański](../encyklopedia/jednostki/wojownik-germanski.md) |
 | Berserker germański | Żelazo | Wręcz | 16 | 1 | Obróbka żelaza | Specjalna | 33 | 0 | [Berserker germański](../encyklopedia/jednostki/berserker-germanski.md) |
@@ -110,7 +110,7 @@ Decyzja Macieja **SPEAR** (2026-07-23): **każda** jednostka uzbrojona we włóc
 | Gwardia hetycka | Hetyci | Żelazo | Wręcz | 18 | Hutnictwo żelaza | Specjalna | 40 | 0 |
 | Piechota hetycka | Hetyci | Brąz | Wręcz | 18 | Brązownictwo | Specjalna | 37 | 50 |
 | Rydwan Kapadokijski | Hetyci | Brąz | Flanka | 34 | Jeździectwo | Specjalna | 35 | 0 |
-| Drużynnik | Słowianie | Żelazo | Wręcz | 18 | Hutnictwo żelaza | Specjalna | 36 | 0 |
+| Drużynnik | Słowianie | Żelazo | Wręcz | 18 | Hutnictwo żelaza | Specjalna | 34.5 | 0 |
 | Jeździec z oszczepami | Słowianie | Żelazo | Flanka | 26 | Hutnictwo żelaza | Specjalna | 32.5 | 0 |
 | Gwardia Ishtar | Babilonia | Brąz | Wręcz | 18 | Brązownictwo | Specjalna | 39.5 | 0 |
 | Piechota neobabilońska | Babilonia | Żelazo | Wręcz | 18 | Hutnictwo żelaza | Specjalna | 31 | 0 |
@@ -121,7 +121,7 @@ Decyzja Macieja **SPEAR** (2026-07-23): **każda** jednostka uzbrojona we włóc
 | Gwardia Tyreńska | Fenicjanie | Żelazo | Wręcz | 18 | Hutnictwo żelaza | Specjalna | 31 | 0 |
 | Tyrski miecznik | Fenicjanie | Żelazo | Wręcz | 18 | Hutnictwo żelaza | Specjalna | 28 | 0 |
 | Wojownik fenicki | Fenicjanie | Brąz | Wręcz | 18 | Brązownictwo | Specjalna | 23 | 0 |
-| Thorakites | Grecja | Żelazo | Wręcz | 16 | Hutnictwo żelaza | Specjalna | 41 | 50 |
+| Thorakites | Grecja | Żelazo | Wręcz | 16 | Hutnictwo żelaza | Specjalna | 40 | 50 |
 | Evocati | Rzym | Żelazo | Wręcz | 0 (super) | Hutnictwo żelaza | Super | 54.5 | 0 |
 | iButho z iklwa | Zulu | Żelazo | Wręcz | 16 | Hutnictwo żelaza | Specjalna | 30.5 | 50 |
 | Gwardzista z champi | Inkowie | Brąz | Wręcz | 18 | Brązownictwo | Specjalna | 44.5 | 0 |
@@ -473,7 +473,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Medżaj (Gwardia Faraona)
 
-**Medżaj (Gwardia Faraona)** — dystans (łucznik), typ **Swordsman**. Rekrutacja: **0** ¤ i **1** mieszkańców. Utrzymanie **0** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **super** cywilizacji **Egipt**. Moc w polu: **55.5**. propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łucznik (łuk); w zwarciu krótkie włócznie, pałki i sztylety; rola dystansowa
+**Medżaj (Gwardia Faraona)** — dystans (łucznik), typ **Swordsman**. Rekrutacja: **0** ¤ i **1** mieszkańców. Utrzymanie **0** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **super** cywilizacji **Egipt**. Moc w polu: **65**. propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łucznik (łuk); w zwarciu krótkie włócznie, pałki i sztylety; rola dystansowa
 
 
 ### Przykład liczbowy
@@ -631,7 +631,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Hastati
 
-**Hastati** — wręcz, typ **Swordsman**. Rekrutacja: **18** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **2** ¤/turę, **1** żywności/turę. Ruch na mapie: **2** heksów. Jednostka **specjalna** cywilizacji **Rzymska**. Moc w polu: **50**. silna zbalansowana piechota; pilum — 2 rzuty przed zwarciem
+**Hastati** — wręcz, typ **Swordsman**. Rekrutacja: **18** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **2** ¤/turę, **1** żywności/turę. Ruch na mapie: **2** heksów. Jednostka **specjalna** cywilizacji **Rzymska**. Moc w polu: **58.5**. silna zbalansowana piechota; pilum — 2 rzuty przed zwarciem
 
 
 ### Przykład liczbowy
@@ -669,7 +669,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Gaesatae
 
-**Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **24**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą prawie nago z torciem; najpierw rzucają oszczepami (gaesa), potem walczą długim mieczem z dużą tarczą; bez pancerza; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
+**Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **31.5**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą prawie nago z torciem; najpierw rzucają oszczepami (gaesa), potem walczą długim mieczem z dużą tarczą; bez pancerza; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
 
 
 ### Przykład liczbowy
@@ -693,7 +693,7 @@ Utrzymanie **3** ¤/t × **10** tur = **30** ¤ — uwzględnij w bilansie skarb
 
 ### Wojownik germański
 
-**Wojownik germański** — wręcz, typ **Swordsman**. Rekrutacja: **16** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **2** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Germanie**. Moc w polu: **32**. NOWA; germański wojownik z frameą (krótka włócznia do pchnięcia i rzutu) + okrągła/heksagonalna tarcza drewniano-skórzana; futrzany płaszcz, mało/brak pancerza; walka w lesie i zasadzki
+**Wojownik germański** — wręcz, typ **Swordsman**. Rekrutacja: **16** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **2** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Germanie**. Moc w polu: **37**. NOWA; germański wojownik z frameą (krótka włócznia do pchnięcia i rzutu) + okrągła/heksagonalna tarcza drewniano-skórzana; futrzany płaszcz, mało/brak pancerza; walka w lesie i zasadzki
 
 
 ### Przykład liczbowy
