@@ -92,6 +92,8 @@ function instrumentActed(ru: any, round: number): void {
           canStrike: (() => { const hit = new Set((api.attackLog || []).filter((a: any) => a.round === round && a.id === ru.bu.id).map((a: any) => a.target)); return scene._enemiesOf(ru).some((e: any) => !e.dead && !e.removed && !hit.has(e.bu.id) && scene._canStrikeTargetFrom(ru, ru.q, ru.r, e)); })(),
           struckRound: ru.struckRound === round,
           postStrikeBlocked: !!ru.postStrikeBlocked, q: ru.q, r: ru.r,
+          // B3 r3: liczba zywych wiazacych (zwarcie Z1): zblokowana jednostka nie odchodzi, wiec jej niewykorzystana pula nie jest 'marnotrawstwem'.
+          engaged: (() => { try { return scene._liveEngagers(ru).length; } catch { return -1; } })(),
           enemiesAlive: scene._enemiesOf(ru).filter((e: any) => !e.dead && !e.removed && e.bu.id !== undefined && !(api.attackLog || []).some((a: any) => a.round === round && a.id === ru.bu.id && a.target === e.bu.id)).length,
           // r6 (zarzut 2 FC): stan zatrzasku wzwarcia w chwili konca aktywacji (regula pelnego ruchu dziala tylko PO zderzeniu wrecz)
           latched: !!scene._meleeLatched,
