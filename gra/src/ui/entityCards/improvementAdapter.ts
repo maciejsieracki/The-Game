@@ -180,7 +180,13 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
         ? yieldValueFields('praca', `${text(scaleTerrainImprovementWorkCostForOwner(baseKosztPracaUlepszenia(improvement as { koszt_praca?: number; koszt_praca_przed_x2?: number }), improvement.epoka, improvementCardOwnerEra()))} P`)
         : { value: '' }),
     },
-    { label: 'Warunek', ...proseRowFields(text(improvement.warunek), true) },
+    { label: 'Warunek', ...proseRowFields(
+      // Bieżące bramki budowy nie wykluczają złóż, mimo starszej notatki w JSON.
+      key === 'tarasy'
+        ? 'Na własnym wzgórzu bez lasu. Od epoki brązu, tylko dla Chińczyków i Inków. Na tym samym polu Tarasy zastępują dotychczasowe ulepszenia rolne, np. hodowlę owiec lub lam. Ich premie się nie sumują.'
+        : text(improvement.warunek),
+      true,
+    ) },
     {
       // T-KARTY-HISTORIA-INFRA-Q1 (c): `improvement.cywilizacje_uwaga` NIE jest już
       // doklejane — czysta lista cywilizacji, bez dev-adnotacji w nawiasie. Pole

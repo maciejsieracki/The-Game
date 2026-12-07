@@ -55,7 +55,7 @@ import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { FARMING_EVENT_ART, openFarmingTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -538,6 +538,37 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
   const tech = (techData as unknown as { technologie: TechRow[] }).technologie
     .find(t => t.Technologia === opts.techName);
   if (!tech) return;
+  if (opts.kind === 'completion' && opts.techName === 'Rolnictwo') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountWoodTechPilot({
+      eventId: '17',
+      title: 'Twoja cywilizacja poznaje rolnictwo',
+      historyText: 'Gdy ludzie zaczęli zachowywać część ziaren na kolejny zasiew, mogli planować przyszłe zbiory. Uprawa ziemi rozwijała się niezależnie w różnych częściach świata i pomagała wielu społecznościom osiedlać się na stałe.',
+      summaryText: 'Możesz teraz budować Farmy, by zwiększyć plony z uprawianych pól. W epoce brązu Chińczycy i Inkowie będą mogli też zakładać Tarasy uprawne na wzgórzach.',
+      fullImpact: [
+        { heading: 'Farma', paragraphs: [
+          'Postaw Farmę na łące lub równinie na własnym terytorium. Rzeka nie jest potrzebna. Jeśli na wybranym polu rośnie las, najpierw użyj Wycinki.',
+          'Kiedy miasto pracuje na ulepszonym polu, Farma daje mu więcej Żywności, Pracy i Podatku. Budowa kosztuje bazowo 20 Pracy. Samo Rolnictwo nie zakłada Farmy ani nie daje dodatkowych plonów.',
+        ] },
+        { heading: 'Tarasy uprawne', paragraphs: [
+          'Od epoki brązu Chińczycy i Inkowie mogą postawić Tarasy uprawne na wzgórzu bez lasu w swoim terytorium. Nie jest to ulepszenie dostępne dla wszystkich cywilizacji.',
+          'Z pracowanych Tarasów miasto otrzymuje Żywność, Pracę i Podatek. Na tym samym polu Tarasy zastępują dotychczasowe ulepszenia rolne, np. hodowlę owiec lub lam. Nie zachowasz ich premii. Przed budową gra pokaże, które ulepszenia zostaną usunięte.',
+          'Budowa Tarasów kosztuje bazowo 25 Pracy. Karty obu ulepszeń znajdziesz na karcie Rolnictwa.',
+        ] },
+        { heading: 'Dalsze odkrycia', paragraphs: [
+          'Rolnictwo otwiera drogę do Gospodarki wodnej. Jest też jednym z warunków Garncarstwa i Wymiany. Te odkrycia nadal musisz zbadać osobno.',
+        ] },
+      ],
+      gameText: '',
+      ...FARMING_EVENT_ART,
+      onOpenTechnology: ({ onDismiss }) => { openFarmingTechCard(onDismiss); },
+      onOpenTree: opts.onOpenTree,
+      onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
   // Private, single-technology pilot: keep the established research-completion
   // trigger, but route Woodworking through its isolated illustrated presentation.
   // Era notices and previews continue through the existing renderer unchanged.

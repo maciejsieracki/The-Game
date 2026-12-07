@@ -1,7 +1,13 @@
 import woodTechIllustration from '../assets/events/tech-woodworking.webp';
 import pismoIllustration from '../assets/events/tech-writing.webp';
+import farmingIllustration from '../assets/events/tech-agriculture.webp';
 import { openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
+
+export const FARMING_EVENT_ART = {
+  imageUrl: farmingIllustration,
+  imageAlt: 'Dwoje ludzi zbiera zboże na polu, za którym widać zabudowania osady.',
+} as const;
 
 export type TechEventRoute = { dismiss(): void; entityCard: HTMLElement; backdrop: HTMLElement };
 
@@ -31,8 +37,8 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo';
-  expectedId: 'obrobka_drewna' | 'pismo';
+  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo';
+  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo';
   imageUrl: string;
   imageAlt: string;
   label: string;
@@ -67,6 +73,7 @@ export function openTechEventCard(args: {
     img.src = args.imageUrl;
     img.alt = args.imageAlt;
     if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
+    else if (args.expectedId === 'rolnictwo') img.dataset.sourceSha256 = 'efdac7ae2f121f8ec2f71dfbc19651e25e73b37da619ec746a94dea6eddf408c';
     else img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
     art.appendChild(img);
     nav.appendChild(back);
@@ -102,5 +109,12 @@ export function openPismoTechCard(onDismiss: () => void): TechEventRoute {
   return openTechEventCard({
     techName: 'Pismo', expectedId: 'pismo', imageUrl: pismoIllustration,
     imageAlt: 'Skryba odciska trzciną znaki w wilgotnej glinie', label: 'Pismo', onDismiss,
+  });
+}
+
+export function openFarmingTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Rolnictwo', expectedId: 'rolnictwo', ...FARMING_EVENT_ART,
+    label: 'Rolnictwo', onDismiss,
   });
 }
