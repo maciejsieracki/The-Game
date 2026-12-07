@@ -1,12 +1,24 @@
+import potteryIllustration from '../assets/events/tech-pottery.webp';
 import woodTechIllustration from '../assets/events/tech-woodworking.webp';
 import pismoIllustration from '../assets/events/tech-writing.webp';
 import farmingIllustration from '../assets/events/tech-agriculture.webp';
+import bronzeIllustration from '../assets/events/era-bronze.webp';
 import { openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 
 export const FARMING_EVENT_ART = {
   imageUrl: farmingIllustration,
   imageAlt: 'Dwoje ludzi zbiera zboże na polu, za którym widać zabudowania osady.',
+} as const;
+
+export const BRONZE_EVENT_ART = {
+  imageUrl: bronzeIllustration,
+  imageAlt: 'Ilustracja wejścia cywilizacji w epokę brązu.',
+} as const;
+
+export const POTTERY_EVENT_ART = {
+  imageUrl: potteryIllustration,
+  imageAlt: 'Ilustracja dawnego garncarstwa i glinianych naczyń.',
 } as const;
 
 export type TechEventRoute = { dismiss(): void; entityCard: HTMLElement; backdrop: HTMLElement };
@@ -37,10 +49,11 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo';
-  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo';
+  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Wojskowość' | 'Brązownictwo' | 'Budownictwo' | 'Garncarstwo';
+  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'wojskowosc' | 'brazownictwo' | 'budownictwo' | 'garncarstwo';
   imageUrl: string;
   imageAlt: string;
+  imageSha256?: string;
   label: string;
   onDismiss: () => void;
 }): TechEventRoute {
@@ -72,8 +85,12 @@ export function openTechEventCard(args: {
     const img = document.createElement('img');
     img.src = args.imageUrl;
     img.alt = args.imageAlt;
-    if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
+    if (args.imageSha256) img.dataset.sourceSha256 = args.imageSha256;
+    else if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
     else if (args.expectedId === 'rolnictwo') img.dataset.sourceSha256 = 'efdac7ae2f121f8ec2f71dfbc19651e25e73b37da619ec746a94dea6eddf408c';
+    else if (args.expectedId === 'brazownictwo') img.dataset.sourceSha256 = '37e6446fc1e1ef1330570624553f85081f16ec3798781be6f3194dc25390c528';
+    else if (args.expectedId === 'budownictwo') img.dataset.sourceSha256 = '1bb2aa516e6215428743a9a344c70ef914353d58eae50960583d8e1b050bdaa3';
+    else if (args.expectedId === 'garncarstwo') img.dataset.sourceSha256 = '57d8a69e9e17b737718738cac8a968da3a1a5ce851bc6bac2c9d52a223a0d867';
     else img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
     art.appendChild(img);
     nav.appendChild(back);
@@ -116,5 +133,19 @@ export function openFarmingTechCard(onDismiss: () => void): TechEventRoute {
   return openTechEventCard({
     techName: 'Rolnictwo', expectedId: 'rolnictwo', ...FARMING_EVENT_ART,
     label: 'Rolnictwo', onDismiss,
+  });
+}
+
+export function openBronzeEraTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Brązownictwo', expectedId: 'brazownictwo', ...BRONZE_EVENT_ART,
+    label: 'Brązownictwo', onDismiss,
+  });
+}
+
+export function openPotteryTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Garncarstwo', expectedId: 'garncarstwo', ...POTTERY_EVENT_ART,
+    label: 'Garncarstwo', onDismiss,
   });
 }
