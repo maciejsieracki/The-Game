@@ -28,5 +28,10 @@ M2. Łucznicy na murach i w wieżach: zblokowani w zwarciu TYLKO gdy jednostka l
 ## Pociski i mury (Q91)
 P1. Pociski nie odnawiają się w bitwie. WYJĄTEK: jednostki obrońcy mające mury mają NIEOGRANICZONĄ ilość amunicji.
 
+## Dopiski 2026-12-07 (Q98–Q100)
+Z6. (Q99=A) Zblokowana jednostka gracza w bitwie ręcznej NIE dostaje rozkazu ataku na innego wroga — walczy tylko z wiążącym; może uciec albo czekać.
+Z7. (Q100=A) Przy kilku przylegających wrogach zblokowana jednostka bije tego, z którym zwarła się PIERWSZA; gdy ten zginie/ucieknie — najstarszego z pozostałych wiążących.
+A1. (Q98) Zasadzka: strona, która wpadła w zasadzkę, rozstawia się jak dziś. Strona zastawiająca (atakująca) dostaje dodatkowy obszar rozstawienia z trzech stron w kształcie C (cały teren poza polami zajętymi przez jednostkę w zasadzce, z jednopolową odległością). Paczka osobna, SEKWENCYJNIE po B3 (dotyka battleScene.ts).
+
 ## Czego NIE ma w zakresie
 Wdrożenie (FALA) wymaga osobnej, jawnej zgody właściciela. Zestaw INTEG967 (refs/keep/INTEG967-r1-cand f3239c6ea) NIE jest wdrażany w obecnej postaci (Q85=A) — jego reguła po ciosie jest przeprojektowywana wg Z1–Z3.
