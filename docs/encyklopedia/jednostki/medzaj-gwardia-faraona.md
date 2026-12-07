@@ -15,7 +15,7 @@
 
 ## Wiki‑S
 
-**Medżaj (Gwardia Faraona)** (Wręcz, Brąz): rekrutacja **0** ¤ + **1** mieszk., utrzymanie **0** ¤/t i **1** żywn./t. Siła w polu **64.5**.
+**Medżaj (Gwardia Faraona)** (Dystans, Brąz): rekrutacja **0** ¤ + **1** mieszk., utrzymanie **0** ¤/t i **1** żywn./t. Siła w polu **64.5**.
 
 ---
 
@@ -35,7 +35,7 @@ Medżaj (Gwardia Faraona) to jednostka typu **Dystans** (łucznik) z epoki **Br�
 - Słabsza od strony: masowe dystansowce z tyłu
 - Broń: łuk; w zwarciu krótkie włócznie, pałki i sztylety
 - W bitwie strzela dopóki nie zostanie zaatakowany wręcz, wtedy walczy wręcz
-**Powiązane:** Rekrutacja · Walka · Wręcz
+**Powiązane:** Rekrutacja · Walka · Dystans
 
 ---
 

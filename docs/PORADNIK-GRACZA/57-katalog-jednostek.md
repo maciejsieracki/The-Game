@@ -52,7 +52,7 @@ W grze jest **73** jednostki — standardowe (dla wielu cywilizacji), specjalne 
 | Łucznik egipski | Kamień | Dystans | 14 | 1 | Łucznictwo | Specjalna | 15 | 0 | [Łucznik egipski](../encyklopedia/jednostki/ucznik-egipski.md) |
 | Rydwan egipski | Brąz | Flanka | 32 | 1 | Jeździectwo | Specjalna | 53 | 0 | [Rydwan egipski](../encyklopedia/jednostki/rydwan-egipski.md) |
 | Wojownik z khopesh | Brąz | Wręcz | 18 | 1 | Brązownictwo | Specjalna | 33.5 | 0 | [Wojownik z khopesh](../encyklopedia/jednostki/wojownik-z-khopesh.md) |
-| Medżaj (Gwardia Faraona) | Brąz | Wręcz | 0 (super) | 1 | — | Super | 64.5 | 0 | [Medżaj (Gwardia Faraona)](../encyklopedia/jednostki/medzaj-gwardia-faraona.md) |
+| Medżaj (Gwardia Faraona) | Brąz | Dystans | 0 (super) | 1 | — | Super | 64.5 | 0 | [Medżaj (Gwardia Faraona)](../encyklopedia/jednostki/medzaj-gwardia-faraona.md) |
 | Łucznik sumeryjski | Kamień | Dystans | 9 | 1 | Łucznictwo | Specjalna | 12 | 0 | [Łucznik sumeryjski](../encyklopedia/jednostki/ucznik-sumeryjski.md) |
 | Rydwan sumeryjski | Brąz | Flanka | 38 | 1 | Jeździectwo | Specjalna | 54.5 | 0 | [Rydwan sumeryjski](../encyklopedia/jednostki/rydwan-sumeryjski.md) |
 | Włócznik sumeryjski | Brąz | Wręcz | 18 | 1 | Brązownictwo | Specjalna | 41 | 50 | [Włócznik sumeryjski](../encyklopedia/jednostki/w-ocznik-sumeryjski.md) |
