@@ -164,7 +164,9 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   const upgradeFromLinkTo = upgradeFromKey && resolveImprovementRow(upgradeFromKey) != null
     ? ({ kind: 'improvement', id: upgradeFromKey } as const) : undefined;
   const requirementRows: EntityCardRow[] = [
-    { label: 'Teren', ...proseRowFields(text(improvement.teren)) },
+    { label: 'Teren', ...proseRowFields(key === 'fort'
+      ? 'Pole lądowe we własnym terytorium lub wolne pole lądowe z Twoją jednostką.'
+      : text(improvement.teren)) },
     {
       // T-KARTY-HISTORIA-INFRA-Q1 (c): `improvement.tech_uwaga` NIE jest już doklejane
       // do wartości — czysta nazwa technologii, bez dev-adnotacji w nawiasie. Pole
@@ -184,7 +186,9 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
       // Bieżące bramki budowy nie wykluczają złóż, mimo starszej notatki w JSON.
       key === 'tarasy'
         ? 'Na własnym wzgórzu bez lasu. Od epoki brązu, tylko dla Chińczyków i Inków. Na tym samym polu Tarasy zastępują dotychczasowe ulepszenia rolne, np. hodowlę owiec lub lam. Ich premie się nie sumują.'
-        : text(improvement.warunek),
+        : key === 'fort'
+          ? 'Żelazo to kategoria katalogowa, nie wymóg budowy. Sprawdź badanie Wojskowości, miejsce i koszt w panelu budowy. Obozujące tu jednostki zyskują +100% Obrony; pole nie zyskuje plonów. Aktywny Fort ma zasięg 5 pól, ale nieaktywny po przegranym sporze o teren nie obejmuje terytorium.'
+          : text(improvement.warunek),
       true,
     ) },
     {
@@ -260,7 +264,9 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   };
 
   const subtitleParts = [
-    hasValue(improvement.epoka) ? `Epoka ${text(improvement.epoka)}` : null,
+    hasValue(improvement.epoka)
+      ? key === 'fort' ? 'Kategoria katalogowa: Żelazo' : `Epoka ${text(improvement.epoka)}`
+      : null,
     hasValue(improvement.typ) ? text(improvement.typ) : null,
   ].filter((x): x is string => !!x);
 

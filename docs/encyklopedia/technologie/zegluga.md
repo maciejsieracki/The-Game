@@ -15,7 +15,7 @@
 
 ## Wiki‑S
 
-**Żegluga** — epoka **Brąz** (poziom 4), koszt **80** PN (tempo Szybka), wymaga: Obróbka drewna. Odblokowuje budynki: Port handlowy; jednostki: Galera; ulepszenia terenu: Łodzie rybackie.
+**Żegluga** — epoka **Brąz** (poziom 4), koszt bazowy **160 PN** (nie jest to ostateczny koszt w każdej partii), wymaga: Obróbka drewna. Odblokowuje budynki: Port handlowy; jednostki: Galera; ulepszenia terenu: Łodzie rybackie.
 
 ---
 
@@ -26,11 +26,11 @@
 - **Wymaga (prereq):** Obróbka drewna
 - **Wymagane ulepszenie terenu:** Tartak
 - **Dostęp do surowca:** Drewno
-- **Koszt nauki:** 80 PN (baza, tempo Szybka — mnożnik tempa wg `tech-tempo.ts`)
+- **Koszt nauki:** 160 PN przed modyfikatorami. Ostateczny koszt badania dla Twojej partii sprawdzisz w panelu Nauka.
 
 ### Co odblokowuje
 - **Budynki:** Port handlowy
-- **Jednostki:** Galera
+- **Jednostki:** Galera (miasto z dostępem do morza albo rzeki oraz z Koszarami lub ich ulepszeniem; potrzebujesz również Brązu do rekrutacji).
 - **Ulepszenia terenu:** Łodzie rybackie
 - **Surowce:** brak
 

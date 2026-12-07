@@ -15,16 +15,15 @@
 
 ## Wiki‑S
 
-**Droga** (Kamień): koszt **15** pracy, bonus na heksie. Tech: Koło.
+**Droga** (Kamień): bazowo **15** Pracy, przyspiesza ruch i zwiększa Podatek. Po zbadaniu Koła można ją zbudować na własnym polu lądowym obok miasta lub istniejącej drogi.
 
 ---
 
 ## Wiki‑M
 
 ### Co robi
-Ulepszenie **Droga** na polu w **twoim terytorium**. Teren: każdy przejezdny heks.
-**Warunek:** łączy TYLKO miasta i posterunki (MAPA pilnuje); ruch jednostek 3× szybszy
-(koszt wejścia ÷3); Podatek (plon heksa) +2/turę
+Ulepszenie **Droga** na polu lądowym w **twoim terytorium**.
+**Warunek:** Pole musi sąsiadować z miastem lub istniejącą drogą; jeśli droga już tu jest, nie zbudujesz drugiej. Koszt ruchu przy wejściu na pole z drogą jest dzielony przez 3. Droga daje bazowo +2 Podatku na turę z tego pola.
 ### Strategia
 - Buduj z trybu **Budowa** (lewy panel mapy) — koszt w **pracy** ze skarbca imperium.
 - Przypisz heks w **Okolica** miasta, które ma nadwyżkę pracy.
@@ -35,13 +34,11 @@ Ulepszenie **Droga** na polu w **twoim terytorium**. Teren: każdy przejezdny he
 
 ## Przykład liczbowy
 
-**Budowa:** **15 pracy** jednorazowo. Przy **8 pracy/t** z puli imperium → ok. **2 tur**.
+**Budowa:** bazowo **15 Pracy**. Rzeczywisty koszt dla Twojej rozgrywki zobaczysz w panelu budowy.
 
 **Po ukończeniu:** heks daje +2 podatku/turę (oprócz plonu bazowego terenu; było +1, R-DROGI-RUCH-HANDEL-Q1 Maciej 2026-08-14).
 
-**Zwrot pracy (uproszczenie):** czysty zysk **+2**/t vs bez ulepszenia → **8 tur** na „odrobienie" 15 pracy (ignorując bazę pola).
-
-**Przykład:** łąka daje 1 żywność/t; **Droga** +2 → **3 żywności/t** z tego heksu dla miasta właściciela.
+**Przykład:** Jeżeli łąka daje 1 Żywność na turę, po zbudowaniu Drogi nadal daje 1 Żywność, a pole zyskuje dodatkowo 2 Podatku na turę.
 
 ---
 
