@@ -1,40 +1,46 @@
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1
-GOAL: (1) premia wzrostu ludności AI odwrotna do gracza (AI Łatwy 0 / Normalny +1 / Trudny +2; gracz bez zmian: +2 / +1 / 0); (2) opis premii wzrostu dla gracza i AI w kreatorze na każdym poziomie trudności (ui-params.json + tooltipy newGameFlow.ts); (3) poradnik zaktualizowany tam, gdzie opisuje wzrost zależny od trudności, wikiBundle regenerowany.
-BAZA: 748be6143daa46aebc54dad847346b7afefb5fc7 (origin/main), worktree --detach.
+GOAL: runda 2/5 (dopisek DECYZJA Q103=B, 2026-12-07): premia trudności wzrostu dla WSZYSTKICH cywilizacji AI (także rywal tej samej cywilizacji co gracz i miasto-państwo tego samego typu), AI Łatwy 0 / Normalny +1 / Trudny +2 p.p., gracz bez zmian; panel miasta nie nazywa premii AI „Trudność gracza”.
+BAZA: 7231e192aa4dab4baa84c9611f167ac9ea172c6d (origin/main r1 FC PASS-WITH-NOTES, GROWTHAI-r1-fc 6760902f6), worktree --detach.
+UWAGA O DISPATCHU: dispatch wskazuje plik 00-dispatch-DODATEK-claude.md; NIE istnieje w gałęzi origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 (git ls-tree: tylko 00-dispatch.md, 10/30/50). Pracowałem wg DOPISKU RUNDA 2 w 00-dispatch.md. Brak pliku nie zablokował pracy.
 
 ZMIANY-COMMIT:
-- gra/data/population-growth-civ-bonuses.json: nowy klucz aiDifficultyBonus {easy 0, normal 1, hard 2}; difficultyRule opisuje obie premie.
-- gra/src/game/population-growth-v85.ts: nowa eksportowana populationGrowthDifficultyBonus(isHumanOwner, difficulty, civKey). Człowiek: difficultyBonus; AI z kluczem cywilizacji z tabeli civilizations: aiDifficultyBonus; pozostali (brak civKey, klucz nieznany, city-states neutralne = null): 0. computeGrowthPercentV85 używa nowej funkcji. humanPopulationGrowthDifficultyBonus zostaje bez zmian (human-only).
-- gra/data/ui-params.json i gra/src/ui/newGameFlow.ts: opisy trudności dopisują premię wzrostu ludności (gracz / AI) na każdym poziomie. Bez słowa „jednostki”, zachowane „budynki” i „badania” (strażnik difficulty-desc-no-unit-cost-test).
-- docs/PORADNIK-GRACZA/14-ai-zagrozenia.md: akapit o wzroście ludności gracza i AI na 3 poziomach; gra/src/data/wikiBundle.json regenerowany przez gra/tools/bundle-wiki-for-game.cjs.
-- Testy: nowy gra/tools/growth-difficulty-bonus-ai-inverse-test.cjs (21 asercji, realna funkcja, nie kopia tabeli); dostosowane oczekiwania w gra/tools/civ-matrix-difficulty-test.cjs (AI Hard = AI Easy + 2 zamiast „niezależny od trudności”) i gra/tools/population-growth-v85-bonus-test.cjs (AI listowana na Normalnym = +1; total 22 zamiast 21).
-- Commit: tylko allowlista + ten raport. Bez WERSJE.md, bez gra-robocza/, bez rust-port/.
+- gra/src/game/population-growth-v85.ts: nowe pole GrowthPercentInput.difficultyCivKey (klucz cywilizacji tylko do premii trudności AI; brak = civKey). computeGrowthPercentV85 liczy trudnoscGracza z difficultyCivKey. applyPostCentralPopulationGrowth dostaje opcjonalne difficultyCivByOwnerId (mapa NIEzneutralizowana), a gdy brak -- ownerCivByOwnerId. Zmiana dotyczy tylko składnika trudności; civKey/cywilizacja/epoka i neutralizacja Q52 bez zmian.
+- gra/src/game/turn-economy.ts (dwa miejsca: podgląd i wynik tury): difficultyCivKey = ownerCivByOwnerId.get(owner) (surowa mapa wejściowa; growthCivByOwner zostaje dla civKey).
+- gra/src/main.ts (applyPostCentralPopulationGrowth, realna ścieżka wzrostu): difficultyCivByOwnerId: ownerCivMap (surowa), obok ownerCivByOwnerId: growthCivMap (zneutralizowana). Bez tej zmiany rywal tej samej cywilizacji i miasto-państwo tego samego typu dostawałyby 0 (klucz zdejmowany przez growthCivMapForSameTypeRivals).
+- gra/src/ui/cityPanel.ts: nowa funkcja trudnoscRowLabel(city): dla właściciela człowieka „Trudność gracza”, dla AI „Premia trudności (AI)”; użyta w panelu WZROST (renderMagazyn) i w karcie składników (buildRacjeWzrostDetailCard). Allowlista r2 (cityPanel.ts) zgodna z dispatchem.
+- gra/tools/growth-difficulty-bonus-ai-inverse-test.cjs: +10 asercji (rywal tej samej cywilizacji Hard +2 / Normal +1 / Easy 0; miasto-państwo tego samego typu +2; inna cywilizacja +2; gracz 0; barbarzyńca bez wpisu 0; wsteczna zgodność bez difficultyCivKey = 0). Asercje ścieżki produkcyjnej rywala realizowane przez growthCivMapForSameTypeRivals + computeGrowthPercentV85 z parą (civKey zneutralizowany, difficultyCivKey surowy) -- dokładnie wzorzec z main.ts.
+- gra/tools/population-growth-citystate-neutral-test.cjs: 2 asercje zmienione z „równe” na „różnica = +2 p.p.” (podgląd i wynik tury, silnik prawdziwy, Trudny, tempo wysokie). Powód: miasto-państwo tego samego typu dostaje teraz premię trudności AI (Q103=B); neutralność premii cywilizacji/epoki zachowana (asercja „pForeign !== pNeutral” nietknięta). Osłabienia NIE ma: test nadal sprawdza, że różnica to dokładnie premia trudności.
+- Opisy w kreatorze (ui-params.json descs, newGameFlow.ts) NIE zmienione: sprawdzone, już zgodne z regułą Q103 (Łatwy: gracz +2%, AI bez premii; Normalny: gracz i AI +1%; Trudny: gracz bez premii, AI +2%) i bez zastrzeżenia o wyjątkach. Wiki/poradnik: grep po frazach premii nie znalazł tekstów do zmiany (wikiBundle nie zawiera tych zdań).
 
-TESTY:
-- Czerwony→zielony: nowy test przed zmianą nie ma eksportu populationGrowthDifficultyBonus, więc jest czerwony z konstrukcji. Mutacja: w kopii danych aiDifficultyBonus.easy ustawione na 2 → growth-difficulty-bonus-ai-inverse-test: 4 asercje FAIL; po przywróceniu danych: 21 passed, 0 failed.
-- tsc --noEmit: exit 0, bez błędów.
-- growth-difficulty-bonus-ai-inverse-test: 21 passed, 0 failed.
-- population-growth-v85-bonus-test: 72 pass, 0 fail.
-- population-growth-v85-test: 86 passed, 0 failed.
-- population-growth-pace-save-migration-test: 10 passed, 0 failed.
-- population-growth-tempo-test: ZIELONY.
-- population-growth-citystate-neutral-test: exit 0, 0 FAIL.
-- difficulty-desc-no-unit-cost-test: 14 ok, 0 FAIL.
-- wiki-rules-text-guard-test: 18 fraz PASS, 3 zakazane nieobecne, 0 FAIL.
-- logic-test 213/213; tech-tree-test 20/0; research-test ALL GREEN; unit-replace-test 21/21; combat-test: all sanity checks passed.
-- civ-matrix-difficulty-test: 6 FAIL, WSZYSTKIE PRZEDISTNIEJĄCE, nie przez tę zmianę. Przyczyna: runPostCentral używa domyślnego tempa 'wysoki' (WZROST_LUDNOSCI_PACE 1.5), a oczekiwania zakładają 1.0 (wartości ×1,5: 17,25 vs 11,5; 15,75 vs 10,5; 14,25 vs 9,5; 18,75 vs 12,5; 15,75 vs 10,5). Ścieżki gracza Normalny/Łatwy/Trudny i AI Łatwy nie zmieniły wartości (AI Łatwy = 0 przed i po). Nie naprawiałem (poza allowlistą testu i nie moje). Do decyzji orkiestratora: osobny temat naprawy oczekiwań testu.
-- Pomiar skutku (2 ziarna, 40 tur, AI przy Łatwym/Normalnym/Trudnym): NIE ZMIERZONO. Brak czasu w tej rundzie; sugestia do następnej rundy.
-- Maksimum poziomu trudności: testy wartości liczone dla wszystkich trzech poziomów (Łatwy/Normalny/Trudny), bo test jednostkowy jest tani i nie ma innego zakresu.
+TESTY (katalog gra/, Node, bez npm run build/dev):
+- npm ci --ignore-scripts: EXIT 0
+- npx tsc --noEmit: EXIT 0, 0 linii wyjścia
+- growth-difficulty-bonus-ai-inverse-test.cjs: 31 passed, 0 failed (r1: 21/0)
+- MUTACJA (kopia logiki z difficultyCivKey = civKey, czyli stara ścieżka neutralna): 28 passed, 3 failed -> test wykrywa regresję; przywrócono plik, 31/0.
+- population-growth-citystate-neutral-test.cjs: EXIT 0 (po korekcie 2 oczekiwań, patrz ZMIANY)
+- population-growth-v85-bonus-test.cjs: 72 pass, 0 fail
+- difficulty-desc-no-unit-cost-test.cjs: 14 ok, 0 FAIL
+- wiki-rules-text-guard-test.cjs: 18 PASS, 3 PASS, 0 FAIL
+- logic-test.cjs: LOGIC OK (213/213)
+- tech-tree-test.cjs: 20 pass, 0 fail
+- research-test.cjs: 33/33
+- unit-replace-test.cjs: 21/21
+- combat-test.cjs: 6/6
+- civ-matrix-difficulty-test.cjs: 64 passed, 6 failed -- TE SAME 6 przedistniejących asercji co w r1 (production Easy/Normal/Hard, production Normal total = pure consumer, hotseat human owner 7, AI owner outside human seats; przyczyna: tempo x1,5 vs oczekiwania x1,0). Nie pogorszono, nie naprawiano (dług testowy poza zakresem).
+- git diff --check: czysto.
+- Maksimum testów: difficulty Trudny (test rywali/miast-państw) i tempo wysokie (silnik prawdziwy); dla testów czystej funkcji poziom ustawiony per asercja (easy/normal/hard), więc wszystkie trzy poziomy pokryte.
+
+POMIARY:
+- Pomiar skutku 2 ziarna x 40 tur AI Łatwy/Normalny/Trudny: NIE ZMIERZONO. Brak gotowego headless runnera pod ten pomiar w tej rundzie; mechanizm pokryty testami produkcyjnymi (silnik prawdziwy, previewCityEconomy/advanceCityEconomy).
+- Etykieta w panelu miasta dla AI: zmiana kodu zrobiona, ale wizualnie w przeglądarce NIE ZMIERZONO.
 
 BLOKADY:
-- Brak DODATKU (00-dispatch-DODATEK-claude.md) w gałęzi origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 ani w głównym checkoutcie. Pracowałem wg 00-dispatch.md (GOAL, ALLOWLISTA, TESTY są w nim). Do wyjaśnienia przez orkiestratora.
-- Pytania do właściciela (luki rozstrzygnięte ZAŁOŻENIEM w tej rundzie):
-  (a) Państwa-miasta i barbarzyńcy: założenie — AI dostaje odwróconą premię tylko, gdy jej klucz cywilizacji jest na liście civilizations. Barbarzyńcy i nieznane klucze: 0. Miasta-państwa tego samego typu co gracz: neutralne (null), więc 0 (zgodnie z Q52). Miasta-państwa innego typu z kluczem z listy dostają premię AI. Czy to zamierzone?
-  (b) Etykieta w panelu miasta „Trudność gracza” (cityPanel.ts ok. l. 5760, 5828) jest teraz też pokazywana dla miast AI z premią AI. Zmiana etykiety NIE wykonana (poza allowlistą); pole breakdown trudnoscGracza zachowane.
-- Nie zmieniałem: wiki i poradnik inne miejsca (SPIS-TRESCI, B.3.2) — pozostają zgodne z regułą (wzrost tylko zmienia się mniej).
+- Brak pliku 00-dispatch-DODATEK-claude.md (patrz UWAGA O DISPATCHU) -- nie blokuje.
+- Założenie (do weryfikacji FC): barbarzyńcy i nieznane typy nie mają wpisu w ownerCivMap (main.ts ~44349), więc difficultyCivKey = null -> 0. Nie sprawdzono każdego miejsca wpisu do aiOwnerCivMap; test barbarzyńcy opiera się na braku wpisu.
+- Otwarte pytanie do właściciela (nie rozstrzygam): czy premia trudności ma dotyczyć także innych nieznanych typów (poza listą civilizations w population-growth-civ-bonuses.json) -- obecnie 0.
 
-RUNDY: 1/5
-NASTĘPNY KROK: Evaluator (SONNET) — ocena allowlisty, testów i decyzji (a)/(b) w raporcie; po PASS Final Control.
+RUNDY: 2/5
+NASTĘPNY KROK: Evaluator (SONNET) -> Obrona/FC; integracja dopiero po FC (nie integrować tu).
 DEPLOY/PUSH: NIE WYKONANO

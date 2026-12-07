@@ -211,12 +211,14 @@ export { generateMap, DEFAULT_WIDTH, DEFAULT_HEIGHT, computeStartPlacements, fou
       const pForeign = prev(foreignMap, [0]);
       console.log(`  [info] podgląd wzrostProcent: same-type=${pSame} neutral=${pNeutral} foreign-civ=${pForeign}`);
       eq(typeof pSame === 'number' && Number.isFinite(pSame), true, 'podgląd: miasto-państwo ma policzony wzrostProcent');
-      eq(pSame, pNeutral, 'podgląd (silnik prawdziwy): miasto-państwo tego samego typu co gracz = wzrost bez premii cywilizacji');
+      // R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2 (Q103=B): miasto-państwo tego samego typu dostaje premię
+      // trudności AI (Trudny = +2 p.p.) -- jedyna różnica względem ścieżki neutralnej; premia cywilizacji/epoki nadal 0.
+      eq(pSame - pNeutral, 2, 'podgląd (silnik prawdziwy): miasto-państwo tego samego typu co gracz = bez premii cywilizacji, z premią trudności AI (+2 p.p. na Trudnym)');
       eq(pForeign !== pNeutral, true, 'kontrola: miasto-państwo INNEJ cywilizacji zachowuje premię (wynik różny od neutralnego)');
       const aSame = adv(sameTypeMap);
       const aNeutral = adv(neutralMap);
       console.log(`  [info] tura wzrostProcent: same-type=${aSame} neutral=${aNeutral}`);
-      eq(aSame, aNeutral, 'wynik tury (silnik prawdziwy): miasto-państwo tego samego typu = wzrost bez premii cywilizacji');
+      eq(aSame - aNeutral, 2, 'wynik tury (silnik prawdziwy): miasto-państwo tego samego typu = bez premii cywilizacji, z premią trudności AI (+2 p.p.)');
     }
   }
 }

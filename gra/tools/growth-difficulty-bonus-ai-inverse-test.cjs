@@ -21,6 +21,7 @@ export {
   computeGrowthPercentV85,
   populationGrowthDifficultyBonus,
   humanPopulationGrowthDifficultyBonus,
+  growthCivMapForSameTypeRivals,
   buildRationParams,
 } from '../src/game/population-growth-v85';
 `, 'utf8');
@@ -105,6 +106,39 @@ eq(breakdown('hard', false, 'chinczycy').total - breakdown('easy', false, 'chinc
 console.log('--- premia gracza nie zmienia sie ---');
 eq(M.humanPopulationGrowthDifficultyBonus(true, 'easy'), 2, 'helper gracza Easy = +2');
 eq(M.humanPopulationGrowthDifficultyBonus(false, 'hard'), 0, 'helper czysto ludzki: AI = 0 (bez zmian)');
+
+// R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2 (Q103=B): premia trudnosci AI dla WSZYSTKICH cywilizacji AI,
+// takze rywala tej samej cywilizacji co gracz i miasta-panstwa tego samego typu. Neutralizacja civKey (growthCivMapForSameTypeRivals)
+// zostaje dla premii cywilizacji/epoki, ale NIE zdejmuje premii trudnosci: difficultyCivKey = mapa NIEzneutralizowana.
+console.log('--- r2: rywal tej samej cywilizacji i miasto-panstwo tego samego typu dostaja premie AI ---');
+{
+  const raw = new Map([[0, 'grecy'], [1, 'grecy'], [2, 'grecy'], [3, 'rzymianie']]);
+  const neutral = M.growthCivMapForSameTypeRivals(raw, [0]);
+  const ai = (oid, diff) => M.computeGrowthPercentV85({
+    population: 3, poziomRacji: 4, zdrowie: 0, szczescieNetto: 0, wealthPoziom: 1,
+    spichlerzState: { ceramikaActive: false, solActive: false, maSpichlerzPop: false, maSpichlerzIIPop: false },
+    civKey: neutral.get(oid) ?? null,
+    difficultyCivKey: raw.get(oid) ?? null,
+    ownerEra: 1, isHumanOwner: oid === 0, difficulty: diff, rationParams,
+  });
+  eq(neutral.has(1), false, 'rywal grecy (owner 1) zneutralizowany dla civKey (cywilizacja/epoka bez zmian)');
+  eq(ai(1, 'hard').trudnoscGracza, 2, 'rywal tej samej cywilizacji AI Trudny = +2 p.p.');
+  eq(ai(1, 'normal').trudnoscGracza, 1, 'rywal tej samej cywilizacji AI Normalny = +1 p.p.');
+  eq(ai(1, 'easy').trudnoscGracza, 0, 'rywal tej samej cywilizacji AI Latwy = 0 p.p.');
+  eq(ai(1, 'hard').cywilizacja, 0, 'rywal: premia cywilizacji/epoki nadal 0 (neutralizacja Q52 zachowana)');
+  eq(ai(2, 'hard').trudnoscGracza, 2, 'miasto-panstwo tego samego typu co gracz (owner 2) Trudny = +2 p.p.');
+  eq(ai(3, 'hard').trudnoscGracza, 2, 'AI innej cywilizacji (rzymianie) Trudny = +2 p.p.');
+  eq(ai(0, 'hard').trudnoscGracza, 0, 'gracz (owner 0) Trudny = 0 p.p. (bez zmian)');
+  // Barbarzynca: brak wpisu w mapie cywilizacji -> difficultyCivKey null -> 0.
+  eq(ai(9, 'hard').trudnoscGracza, 0, 'barbarzynca (brak wpisu cywilizacji) Trudny = 0 p.p.');
+  // Brak difficultyCivKey (undefined) = fallback na civKey: rywal bez raw klucza dostaje 0 (stara sciezka).
+  const legacy = M.computeGrowthPercentV85({
+    population: 3, poziomRacji: 4, zdrowie: 0, szczescieNetto: 0, wealthPoziom: 1,
+    spichlerzState: { ceramikaActive: false, solActive: false, maSpichlerzPop: false, maSpichlerzIIPop: false },
+    civKey: null, ownerEra: 1, isHumanOwner: false, difficulty: 'hard', rationParams,
+  });
+  eq(legacy.trudnoscGracza, 0, 'brak difficultyCivKey i civKey null -> 0 (wsteczna zgodnosc)');
+}
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed === 0 ? 0 : 1);

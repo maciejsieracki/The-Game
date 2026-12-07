@@ -46106,6 +46106,8 @@ async function boot(): Promise<void> {
                 humanOwnerIds: humanSeats.humanOwnerIds,
                 growthPace: gamePopulationGrowthPace,
                 ownerCivByOwnerId: growthCivMap,
+                // R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2: premia trudności AI z mapy NIEzneutralizowanej.
+                difficultyCivByOwnerId: ownerCivMap,
                 orderGrowthMultByCity: growthMultMap,
                 manpowerMaxMultByOwnerId,
                 populationMatrixByOwnerId: growthPopulationMatrixByOwnerId,
