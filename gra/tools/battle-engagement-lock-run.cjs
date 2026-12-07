@@ -22,9 +22,17 @@ function mutPlugin(pairs) {
   } };
 }
 
+/** Podmiana zrodla battleScene.ts na wskazany plik (np. wersja bazowa f3239c6ea) -- do dowodu "czerwony na bazie". */
+function srcPlugin(file) {
+  const fs = require('node:fs');
+  return { name: 'bel-src', enforce: 'pre', load(id) { return id.includes('battleScene.ts') && !id.includes('?') ? fs.readFileSync(file, 'utf8') : null; } };
+}
+
 /** Uruchamia liste zapytan (jedno okno przegladarki, jedna strona na zapytanie) na serwerze z ew. mutacja. */
 async function runProbes(queries, { mut, maxMs = 240000 } = {}) {
-  const plugins = mut ? [mutPlugin(mut)] : [];
+  const plugins = [];
+  if (process.env.BEL_BASE_SRC) plugins.push(srcPlugin(process.env.BEL_BASE_SRC));
+  if (mut) plugins.push(mutPlugin(mut));
   const server = await createServer({ root, plugins, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, strictPort: false } });
   await server.listen();
   const browser = await chromium.launch({ headless: true, executablePath: resolveChromePath(), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
