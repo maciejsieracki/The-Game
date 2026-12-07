@@ -1,0 +1,33 @@
+DEFAULT_POZIOM_RACJI(gracz)=6  DEFAULT_POZIOM_RACJI_AI=4
+Tabela WYZYWIENIE_GROWTH_PCT: {"0":-10,"1":-2,"2":1.5,"3":3.5,"4":4.5,"5":5.5,"6":7,"0.5":-6,"1.5":0,"2.5":3,"3.5":4,"4.5":5,"5.5":6}
+
+A. Sama racja (AI, bez trudnosci gracza, bez zaopatrzenia), pop=3:
+  racja=0  racje=-10  total=10
+  racja=1  racje=-2  total=18
+  racja=1.5  racje=0  total=20
+  racja=2  racje=1.5  total=21.5
+  racja=2.5  racje=3  total=23
+  racja=3  racje=3.5  total=23.5
+  racja=3.5  racje=4  total=24
+  racja=4  racje=4.5  total=24.5
+  racja=5  racje=5.5  total=25.5
+  racja=6  racje=7  total=27
+
+B. Wlasciciel: ten sam stan miasta, pop=3, roznice tylko po stronie wlasciciela:
+  gracz, racja 1.5 (dolna granica pomiaru r2), Normalna, zaopatrzenie 0
+     total=21  racje=0 trudnosc=1 zaopatrzenie=0 | roznica do AI(racja 3)=-2.50 pp
+  gracz, racja 2.5 (gorna granica pomiaru r2), Normalna, zaopatrzenie 0
+     total=24  racje=3 trudnosc=1 zaopatrzenie=0 | roznica do AI(racja 3)=0.50 pp
+  gracz, racja 6 (domyslna gracza), Normalna, zaopatrzenie 0
+     total=28  racje=7 trudnosc=1 zaopatrzenie=0 | roznica do AI(racja 3)=4.50 pp
+  gracz, racja 2.5, Normalna, zaopatrzenie -2 (2 brakujace surowce obywateli)
+     total=22  racje=3 trudnosc=1 zaopatrzenie=-2 | roznica do AI(racja 3)=-1.50 pp
+  AI, racja 3.0 (srodek pomiaru r2 2,8-3,3)
+     total=23.5  racje=3.5 trudnosc=0 zaopatrzenie=0 | roznica do AI(racja 3)=0.00 pp
+  AI, racja 4 (DEFAULT_POZIOM_RACJI_AI)
+     total=24.5  racje=4.5 trudnosc=0 zaopatrzenie=0 | roznica do AI(racja 3)=1.00 pp
+
+C. Sama trudnosc gracza (racja 3 po obu stronach):
+  gracz, trudnosc=easy: trudnoscGracza=2 total=25.5
+  gracz, trudnosc=normal: trudnoscGracza=1 total=24.5
+  gracz, trudnosc=hard: trudnoscGracza=0 total=23.5
