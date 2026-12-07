@@ -23,8 +23,12 @@ const OUT = process.env.WD_OUT || fs.mkdtempSync('/tmp/wf_ecc512b2-wd-');
 const SEEDS = (process.env.WD_SEEDS || '42,7,123,4242,99,2026').split(',').map(Number);
 const TYPES = (process.env.WD_TYPES || 'kontynenty,pangea').split(',');
 const DETAILS = (process.env.WD_DETAILS || 'undefined,low,medium,high').split(',');
+const LAND = Number(process.env.WD_LAND || '0.30');
+const RIVERS = process.env.WD_RIVERS || 'default';
 const W = 168;
 const H = 120;
+const violations = [];
+const shallowByKey = {};
 
 function buildBundle() {
   fs.mkdirSync(OUT, { recursive: true });
@@ -36,6 +40,7 @@ export * as G from '${p('src/map/generator')}';
 export * as D from '${p('src/map/newGameMapDefaults')}';
 export * as H from '${p('src/map/gen-helpers')}';
 export { TerenBazowy } from '${p('src/types/hex')}';
+export * as R from '${p('src/map/riverGenSwitch')}';
 `, 'utf8');
   esbuild.buildSync({ entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
     outfile: bundle, absWorkingDir: GRA, logLevel: 'silent', resolveExtensions: ['.ts', '.js', '.json'] });
@@ -69,7 +74,8 @@ function landTouchingSea(gm) {
 
 function main() {
   const M = buildBundle();
-  const { G, D, H: HL, TerenBazowy } = M;
+  const { G, D, H: HL, TerenBazowy, R } = M;
+  if (RIVERS === 'all') R.setRiverGenPhaseOverride('all');
   const worldDensity = D.worldGenerationPresetFromLabels({
     resources: 'Dużo', rivers: 'Dużo', desert: 'Dużo', forest: 'Dużo', relief: 'Dużo',
   });
@@ -77,7 +83,7 @@ function main() {
   for (const typ of TYPES) {
     for (const seed of SEEDS) {
       for (const det of DETAILS) {
-        const opts = { worldDensity, landFraction: 0.30, civTypesCount: 14, cityStatesCount: 2,
+        const opts = { worldDensity, landFraction: LAND, civTypesCount: 14, cityStatesCount: 2,
           villageRewardsEnabled: true, mapSizeMenuLabel: 'Standardowy' };
         if (det !== 'undefined') opts.worldDetail = det;
         const c0 = process.cpuUsage();
@@ -114,12 +120,32 @@ function main() {
           if (r.worstGap > worstGap) worstGap = r.worstGap;
           if (!r.ok) badGaps++;
         }
-        console.log(JSON.stringify({ root: GRA, load, typ, seed, detail: det, cpuMs: Math.round(cpuMs), wallMs: Math.round(wallMs),
-          hash, landTouchingSea: landTouchingSea(gm), oceanRiver, mainRivers: mainCount, badMain,
-          maxGap, masses: masses.length, badGaps, worstGap, shallow }));
+        const lts = landTouchingSea(gm);
+        const rec = { root: GRA, load, typ, seed, detail: det, land: LAND, rivers: RIVERS, cpuMs: Math.round(cpuMs), wallMs: Math.round(wallMs),
+          hash, landTouchingSea: lts, oceanRiver, mainRivers: mainCount, badMain,
+          maxGap, masses: masses.length, badGaps, worstGap, shallow };
+        console.log(JSON.stringify(rec));
+        // Asercje: kazdy naruszony niezmiennik = FAIL (exit 1).
+        if (lts > 0) violations.push(`landTouchingSea=${lts} ${typ} ${seed} ${det}`);
+        if (oceanRiver > 0) violations.push(`oceanRiver=${oceanRiver} ${typ} ${seed} ${det}`);
+        if (badMain > 0) violations.push(`badMain=${badMain} ${typ} ${seed} ${det}`);
+        if (badGaps > 0) violations.push(`badGaps=${badGaps} ${typ} ${seed} ${det}`);
+        if (det !== 'undefined') {
+          const k = typ + '|' + seed;
+          (shallowByKey[k] = shallowByKey[k] || {})[det] = shallow;
+        }
+      }
+      // Asercja monotonicznosci plytkiej wody: low < medium < high.
+      const s = shallowByKey[typ + '|' + seed];
+      if (s && s.low !== undefined && s.medium !== undefined && s.high !== undefined &&
+          !(s.low < s.medium && s.medium < s.high)) {
+        violations.push(`shallow-order ${typ} ${seed} low=${s.low} medium=${s.medium} high=${s.high}`);
       }
     }
   }
+  const summary = { summary: true, cases: 'see above', violations: violations.length, details: violations };
+  console.log(JSON.stringify(summary));
+  process.exitCode = violations.length === 0 ? 0 : 1;
 }
 
 main();
