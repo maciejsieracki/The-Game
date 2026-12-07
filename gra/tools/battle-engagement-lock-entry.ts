@@ -326,8 +326,18 @@ async function runBattle(): Promise<any> {
   scene._combatRng = rng(seed ^ 0x9e3779b9);
   scene.renderer.setPixelRatio(0.1); scene.renderer.render = () => {};
   const V: string[] = [];
-  const stat = { lockedStrikes: 0, lockedMovesAttempted: 0, moves: 0, melee: 0, ranged: 0, romanHops: 0, latchRound: -1, rangedWhileEngaged: 0, strikesOnNonFirst: 0, postStrikeMoveNonExempt: 0, wrongTarget: 0 };
+  const stat: Record<string, any> = { lockedStrikes: 0, lockedMovesAttempted: 0, moves: 0, melee: 0, ranged: 0, romanHops: 0, latchRound: -1, rangedWhileEngaged: 0, strikesOnNonFirst: 0, postStrikeMoveNonExempt: 0, wrongTarget: 0,
+    // B3 (salwa hybryd): niezmienniki liczone na zdarzeniach silnika; stan kazdej jednostki hybrydowej.
+    salvos: 0, salvoLog: [] as any[], hybSalvoUnits: 0, hybMeleeUnits: 0, hybEngagedNoSalvo: 0, hybNonAdj: 0, hybShotNoSpend: 0, hybMeleeBeforeSalvoRound: 0, salvoUnfollowed: 0 };
   const exemptNames = new Set(['hastati', 'evocati', 'triari']);
+  // Hybrydy (Q83=A): Hastati, Evocati, Wojownik germanski, Thorakites, Gaesatae, Druznik (po nazwie, bez diakrytyki).
+  const normN = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const HYB = new Set(['hastati', 'evocati', 'wojownik germanski', 'thorakites', 'gaesatae', 'druznik']);
+  const isHyb = (u: any): boolean => HYB.has(normN(String(u.bu.stats?.['Jednostka'] ?? u.bu.nazwa ?? '')));
+  const hexD = (a: any, b: any): number => { const dq = a.q - b.q, dr = a.r - b.r, ds = -dq - dr; return (Math.abs(dq) + Math.abs(dr) + Math.abs(ds)) / 2; };
+  const pendingSalvo = new Map<string, number>(); // id -> runda salwy, dopoki nie nastapi cios wrecz tej jednostki
+  const salvoIds = new Set<string>();
+  const hybMeleeIds = new Set<string>();
   const isExempt = (u: any) => exemptNames.has(String(u.bu.stats?.['Jednostka'] ?? '').toLowerCase());
   const adjEng = (u: any) => scene._liveEngagers(u).filter((e: any) => scene._canStrikeTargetFrom(u, u.q, u.r, e));
   const oMove = scene._doMove.bind(scene);
@@ -348,12 +358,46 @@ async function runBattle(): Promise<any> {
       const eng = (a.engagedWith ?? []).filter((e: any) => !e.dead && !e.fadingOut && !e.removed && !e.routed && scene._canStrikeTargetFrom(a, a.q, a.r, e));
       if (eng.length > 1 && eng[0] !== d) { stat.wrongTarget++; V.push(`cel nie jest pierwszym wiazacym ${a.bu.id}->${d.bu.id} (pierwszy ${eng[0].bu.id})`); }
       if (eng.length > 0) stat.lockedStrikes++;
+      if (isHyb(a)) {
+        hybMeleeIds.add(a.bu.id);
+        const pr = pendingSalvo.get(a.bu.id);
+        if (pr !== undefined) { pendingSalvo.delete(a.bu.id); if (pr !== scene.roundNo) { stat.hybMeleeBeforeSalvoRound++; V.push(`cios wrecz ${a.bu.id} w innej rundzie niz salwa (r${pr}->r${scene.roundNo})`); } }
+      }
     }
     return oMelee(a, d, done);
   };
+  // Zwarcie hybrydy bez zywych wiazacych = pierwsze wejscie w walke wrecz; musi byc poprzedzone salwa (zapas > 0 -> naruszenie).
+  const oEngage = scene._engageMelee.bind(scene);
+  scene._engageMelee = (a: any, d: any) => {
+    if (!scene._autoBatchPlanning && isHyb(a) && scene._liveEngagers(a).length === 0) {
+      if (a.ammoLeft > 0) { stat.hybEngagedNoSalvo++; V.push(`hybryda ${a.bu.id} zwiera sie wrecz bez salwy (zapas ${a.ammoLeft})`); }
+      if (hexD(a, d) > 1) { stat.hybNonAdj++; V.push(`hybryda ${a.bu.id} zwiera sie z odleglosci ${hexD(a, d)}`); }
+    }
+    return oEngage(a, d);
+  };
   const oRanged = scene._doRangedAttack.bind(scene);
   scene._doRangedAttack = (a: any, d: any, done: () => void, spend?: number) => {
-    if (!scene._autoBatchPlanning) { stat.ranged++; if (adjEng(a).length > 0) { stat.rangedWhileEngaged++; V.push(`strzal zblokowanego ${a.bu.id}`); } }
+    if (!scene._autoBatchPlanning) {
+      stat.ranged++;
+      if (adjEng(a).length > 0) { stat.rangedWhileEngaged++; V.push(`strzal zblokowanego ${a.bu.id}`); }
+      if (isHyb(a)) {
+        if (spend === undefined) { stat.hybShotNoSpend++; V.push(`hybryda ${a.bu.id} strzela pojedynczo poza salwa`); }
+        else {
+          stat.salvos++; salvoIds.add(a.bu.id);
+          const dist = hexD(a, d);
+          const name = normN(String(a.bu.stats?.['Jednostka'] ?? a.bu.nazwa ?? ''));
+          stat.salvoLog.push({ name, ammo: a.ammoLeft, spend, dist, round: scene.roundNo });
+          if (dist > 1) { stat.hybNonAdj++; V.push(`salwa hybrydy ${a.bu.id} z odleglosci ${dist}`); }
+          if (spend !== a.ammoLeft) { V.push(`salwa ${a.bu.id} nie zuzywa calej amunicji (${spend}/${a.ammoLeft})`); }
+          pendingSalvo.set(a.bu.id, scene.roundNo);
+        }
+      }
+    }
+    if (spend !== undefined && isHyb(a)) {
+      // salwa bez ciosu (np. cel zginal) nie jest naruszeniem: kasuj oczekiwanie przy zakonczeniu salwy bez zywego celu
+      const dn = done; const dd = d;
+      done = () => { if (dd.dead || dd.fadingOut || dd.removed) pendingSalvo.delete(a.bu.id); dn(); };
+    }
     return oRanged(a, d, done, spend);
   };
   scene.play(() => {});
@@ -365,6 +409,11 @@ async function runBattle(): Promise<any> {
     if (stat.latchRound < 0 && scene._meleeLatched) stat.latchRound = scene.roundNo;
   }
   const a = (u: any) => !u.dead && !u.removed && u.bu.hp > 0;
+  // Salwa bez nastepnego ciosu wrecz tej samej jednostki (zywej na koniec) = naruszenie "cios po salwie w tej samej turze".
+  const unf = [...pendingSalvo.keys()].filter(id => { const u = [...scene.atk, ...scene.def].find((x: any) => x.bu.id === id); return !!u && a(u); });
+  stat.salvoUnfollowed = unf.length;
+  if (unf.length) V.push(`salwa bez ciosu wrecz (zywe): ${unf.join(',')}`);
+  stat.hybSalvoUnits = salvoIds.size; stat.hybMeleeUnits = hybMeleeIds.size;
   return { stat, V: V.slice(0, 25), violations: V.length, rounds: scene.roundNo, finished: !!scene.finished, alive: { atk: scene.atk.filter(a).length, def: scene.def.filter(a).length }, latchEnd: !!scene._meleeLatched, ms: Date.now() - t0 };
 }
 

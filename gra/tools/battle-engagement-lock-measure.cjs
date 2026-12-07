@@ -18,14 +18,20 @@ const SETS = [
   ['bitwa_duza_pole', 'scenario=bitwa_duza_pole'],
   ['hastati+lucznicy', 'atk=Hastati:8,Łucznik:6,Konnica:4&def=Hastati:14'],
   ['lucznicy-vs-piechota', 'atk=Łucznik:10,Procarz:4&def=Wojownik tyrreński:10'],
+  // B3 (salwa hybryd): hybrydy w ataku i w obronie (Hastati, Wojownik germanski, Gaesatae) vs zwykla piechota.
+  ['hybrydy', 'atk=Hastati:4,Wojownik germański:3,Gaesatae:2&def=Wojownik tyrreński:8'],
 ];
+// BELM_BASE_SRC=<plik>: zrodlo battleScene.ts podmieniane na plik bazy (pomiar przed/po bez checkoutu).
+const belSrc = process.env.BELM_BASE_SRC ? [{ name: 'belm-src', enforce: 'pre', load(id) { return id.includes('battleScene.ts') && !id.includes('?') ? fs.readFileSync(process.env.BELM_BASE_SRC, 'utf8') : null; } }] : [];
 (async () => {
-  const server = await createServer({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, strictPort: false } });
+  const server = await createServer({ root, plugins: belSrc, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, strictPort: false } });
   await server.listen();
   const browser = await chromium.launch({ headless: true, executablePath: resolveChromePath(), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const rows = [];
   try {
-    for (const [name, qs] of SETS) for (const seed of SEEDS) {
+    // BELM_SETS=nazwa1,nazwa2 -- ogranicza zestawy (pelny zestaw rzym_grecja/konnica/bitwa_duza_pole trwa godzinami)
+    const onlySets = process.env.BELM_SETS ? new Set(process.env.BELM_SETS.split(',')) : null;
+    for (const [name, qs] of SETS) if (!onlySets || onlySets.has(name)) for (const seed of SEEDS) {
       const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tools/battle-engagement-lock-measure-entry.html?${qs}&seed=${seed}&max=280000`, { waitUntil: 'load', timeout: 60000 });
