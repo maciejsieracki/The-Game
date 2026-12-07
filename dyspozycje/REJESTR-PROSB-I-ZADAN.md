@@ -12514,3 +12514,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 10:03 UTC — ECHO formularz: Q75 blokada po ataku wręcz (przeciwnika lub własnym, gdy skończą się pociski), Q76=A, Q77=A, Q78 odpowiedź własna (machiny: tylko dystans, wręcz = śmierć od 1. ciosu poza taranem; docelowo katapulty tylko mury). Deploy: NIE WYKONANO.
 
 - 2026-12-07 10:10 UTC — ECHO formularz: Q79=A (Drużynnik jak Hastati), Q80=A (champi bez ataku dystansowego), Q81=A (Thorakites 2, Gaesatae 4, Evocati 2), Q82 odpowiedź własna (Medżaj: mocny łucznik, zwarcie dopiero gdy zaatakowany lub po strzałach). Deploy: NIE WYKONANO.
+
+- 2026-12-07 10:37 UTC — ECHO formularz: Q83=A (ruch→salwa wszystkich oszczepów→cios), Q84 odpowiedź własna (katapulta: tylko mury, wręcz=śmierć; taran/wieża: tylko mury/bramy), Q85=A (bitewny zestaw wstrzymany, Rzymianie z wyjątkiem), Q86=B (ZGODA na FALĘ generatora map teraz). Deploy: W TOKU.
