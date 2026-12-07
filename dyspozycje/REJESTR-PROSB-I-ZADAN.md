@@ -12551,3 +12551,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-07 12:33 UTC — Start FLANK6 (Q97=A) R-WEB-DATA-FLANK-PENALTY-SIX-UNITS-EXPLICIT-Q1, baza INTEG-BAT-DATA-TEXT-cand. Deploy: NIE WYKONANO.
 
 - 2026-12-07 12:34 UTC — GROWTH r1: FC FAIL (refs/keep/GROWTH-r1-fc d51ace945): pomiar wykonano przy trudności Trudnej zamiast Normalnej, brak Pracy/badań/irygacji; wynik wąski rzetelny: tempo ×0,5/×1/×1,5 skaluje gracza i AI identycznie (0% różnicy). Start r2 (Haiku), baza GROWTH-r1-cand 973664889b3be5d53e3e89ca4a09b9aa8ce35f92. Deploy: NIE WYKONANO.
+
+- 2026-12-07 12:39 UTC — FLANK6 (Q97=A) zakończony: FC PASS (refs/keep/FLANK6-r1-fc feef2bcf9, cand 8038beef4 na bazie INTEG-BAT-DATA-TEXT-cand): 6 pól flanki „—”→50, fieldPower bez zmian, test 6/0 czerwony na bazie, mutacja wykryta. Start MAPQ (Q96=C plan, baza main 032cc1cc5). Deploy: NIE WYKONANO.
