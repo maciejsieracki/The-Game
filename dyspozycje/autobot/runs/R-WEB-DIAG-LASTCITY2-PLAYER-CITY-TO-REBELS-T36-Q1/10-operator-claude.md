@@ -1,73 +1,73 @@
 STATUS: DECISION_REQUIRED
-DOMAIN: GAME (diagnoza; bez zmian kodu gry)
+DOMAIN: GAME (diagnoza, runda 2 = wyłącznie pomiary; zero zmian kodu gry)
 TEMAT: R-WEB-DIAG-LASTCITY2-PLAYER-CITY-TO-REBELS-T36-Q1
-GOAL: ustalić przyczynę przejścia jedynego miasta gracza (Memfis) do frakcji rebeliantów (-99) w T36/T37 i rozstrzygnąć: (A) zamierzona reguła gry, (B) artefakt harnessu, (C) błąd gry.
-ZMIANY/COMMIT: brak zmian w gra/ (diagnoza). Zmieniony tylko ten raport w runs/<ID>/. SHA: patrz sekcja COMMIT na końcu.
-BAZA: origin/main 567814d095300f574029aa9567ac0797509851d9 (FALA 971), detached.
+GOAL: ustalić przyczynę przejścia jedynego miasta gracza (Memfis) do rebeliantów (-99) i rozstrzygnąć A (zamierzona reguła), B (artefakt harnessu), C (błąd gry).
+ZMIANY/COMMIT: kod gry nietknięty (baza 300a9b249 = raporty r1; kod = main 567814d09). Zmieniony tylko runs/<ID>/** (raport + surowe pomiary w pomiary-r2/). SHA: patrz sekcja COMMIT na końcu.
+RUNDY: 2/5 (Operator HAIKU). Wykonano: K0 (ścisły), K0b (z obejściem bramki skarbca, tylko w kopii pomiarowej), K1 (garnizon), K3 i K4 z surowych danych. K2 NIE ZMIERZONO.
 
-## 1. Źródło danych
-- Dane surowe z pomiaru VANISH (R4-B, "normalny"), wyniki pobrane z gałęzi origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0: pomiary/surowe-r4/wyniki-R4-B-normalny-seed{123,42,4242}.json.gz oraz log-R4-seed123.txt. Parsowanie: python3 -I, perTurn[].dump.cities (miasto "Memfis", id city0, q51 r48).
-- Seed 7 NIE ZMIERZONO (brak danych w pomiarze VANISH). Dispatch wymagał ≥4 ziaren; dostępne są 3 (123, 42, 4242).
-- Seria kontrolna z AKTYWNYM graczem (krok 3 dispatchu) NIE ZMIERZONO: wymaga zbudowania przebiegu z harnessem (npm/vite w gra/, Playwright/Chrome) i ~8 min na 40 tur; nie wykonano w tej rundzie. Wniosek o roli garnizonu poniżej jest wnioskiem z kodu i danych, nie z kontroli.
+## 1. Metoda (wszystko poza repo gry)
+- Kopia gra/ w /tmp/lc2/kopia: `tools/egypt-growth-audit-patch.cjs` (ustawienia maksymalne: racja 6, Praca 100%, koszt jednostek „wysoki”, barbarzyńcy „trudny”, kultura/religia „trudny”, civTypesCount 14) + własna instrumentacja: pola porPct/prawPct/szczęście/Porządek/linie szczęścia i Prawa w `__cityOwnerChangeLogDebug.humanCities()` (diff: pomiary-r2/narzedzia/PATCH-pomiar-main.ts.diff).
+- Build: `node ./node_modules/vite/bin/vite.js build --outDir /tmp/lc2/dist3` (npm ci --ignore-scripts w gra/). Runner: headless Chromium, realny doStartGame, realne endTurn, ziarna 123, 42, 7, 4242, do T40, egipt, trudność „normal”, pace „normalny”, koszt „wysoki”.
+- Trudność: dispatch wskazał „normalny” (jak VANISH); zasada testowania (maksimum) wymagałaby „trudny”. Pomiar na „trudny” NIE WYKONANO (do decyzji orkiestratora).
+- Odtworzenie: jedyne zmienne między wariantami K0b/K1 to obejście bramki (wspólne) oraz wstrzyknięcie jednostki (K1).
 
-## 2. Przebieg Memfis (surowe wartości z dump, ziarno 123)
-Tura | pop | szczescie | szPct | prawPct | (szPct+prawPct)/2 | revoltGraceRemaining | linia "Osiedle" w szLines | właściciel
-T30 | 4 | 5.2 | 9.7 | 19.9 | 14.8 | None | tak | 0
-T31 | 5 | 6.2 | 11.5 | 19.9 | 15.7 | None | tak | 0
-T32 | 5 | 1.2 | 2.2 | 16.5 | 9.3 | 3 | nie | 0
-T33 | 5 | 1.2 | 2.2 | 16.5 | 9.3 | 2 | nie | 0
-T34 | 5 | 1.2 | 2.2 | 16.5 | 9.3 | 1 | nie | 0
-T35 | 5 | 1.2 | 2.2 | 16.5 | 9.3 | 0 | nie | 0
-T36 | 5 | 1.2 | 2.2 | 16.5 | 9.3 | 0 | nie | -99 (bunt)
+## 2. Wyniki (tura buntu / stan do T40, dane surowe z JSON)
+| ziarno | K0 ścisły (bramka skarbca aktywna) | K0b (bramka obejściem, pasywny) | K1 (+1 Wojownik w mieście w T0) |
+|---|---|---|---|
+| 123 | BLOKADA końca tury w T22 (skarbiec: „zabraknie 13”, nawet max podatek nie wystarcza) | BUNT w turze 39 (transfer -99); łaska 3→0 w T35–T38 | brak buntu; garnizon zginął w T31; miasto zdobyte przez właściciela 9 w T40 (ścieżka applyCityCaptureToMap, NIE rebelia) |
+| 42 | BLOKADA w T22 | brak buntu do T40 (garnizon 2 jedn. żyje; Porządek 50) | brak buntu do T40 (garnizon 3 jedn. żyje) |
+| 7 | brak blokady do T40 | brak buntu do T40 (Porządek 44) | brak buntu do T40 (Porządek 53) |
+| 4242 | BLOKADA w T18 | brak buntu do T40 (garnizon zginął w T21; porPct 15,6 od T32 — 3,6 pkt nad progiem) | brak buntu do T40 (garnizon zginął w T23; porPct 15,6) |
 
-Ziarno 42: pop 5 od T32, szczescie spada 6.2→1.2 w T33, grace 3 w T33, 2/1/0 w T34–T36, bunt w T37 (owner -99 od T37).
-Ziarno 4242: pop 5 od T27, linia Osiedle znika od T28, szPct 14.7, prawPct 16.5 → (szPct+prawPct)/2 = 15.6 > 12, grace None przez T26–T40, miasto zostaje gracza. Pop 6 od T36.
+Porównanie z VANISH (r1): tam bunt 123 w T36 i 42 w T37. Tu: 123 w T39 (K0b), 42 nie. Różnica NIE ROZSTRZYGNIĘTA (inny przebieg wzrostu i utrata garnizonu; bramka skarbca w K0 blokuje start w 3 z 4 ziaren — patrz UWAGI).
 
-Uwaga: w tabeli (szPct+prawPct)/2 to moje przybliżenie wagi 0,5/0,5 (order.ts:196-197, domyślne wagaSzczescie/wagaPrawo); przy tych wagach wartości zgadzają się z kolejnością grace w obu ziarnach 123 i 42 (start grace przy ~9,3 < 12, odliczanie 3→0, bunt w następnej turze).
+## 3. Łańcuch przyczyn z surowych danych (ziarno 123, K0b, miasto Memfis)
+Wartości: porPct = wynik Porządku łącznie (próg buntu 12), szPct = szczęście, prawPct = Prawo.
+- T2–T12: porPct 61,4 → 56,8 (rośnie pop 1→3); Prawo 92,3 → 89,2 (linia „Garnizon (2 jedn.)” = 40 pkt).
+- T13: porPct 49,3 (pop 3), Prawo 82,8.
+- T22 → T23: jednostki 2 → 0 (garnizon usunięty w walce, bez rozkazu). T24: Prawo 82,8 → 23,7 (linia Garnizonu znika), porPct 49,3 → 19,8 (nadal ≥12).
+- T27 pop 4; T28–T33: porPct 14,8–15,7; linia „Osiedle (4 mieszk.)” w Prawie = 2, w szczęściu = 5.
+- T34 pop 5; T35: linia „Osiedle” znika (w Prawie −2, w szczęściu −5), szPct 11,5 → 2,2, prawPct 19,9 → 16,5, porPct 15,7 → 9,4 < 12 → START ŁASKI = 3 (T35); 2 (T36); 1 (T37); 0 (T38); T39 transfer do rebeliantów (own 0 → −99; zapis w logu: `transferCityToRebelFactionWithLedger`, turn 39).
+- Spadek Prawa 19,9 → 16,5 przy pop 5 = utrata linii „Osiedle” (p > 4 → 0; society-breakdown.ts:346).
 
-## 3. Mechanizm w kodzie (funkcja i warunek)
-- Próg: REVOLT_CRITICAL_POR_PCT = 12, REVOLT_GRACE_TURNS = 3 — gra/src/game/society-breakdown.ts:218-219, FALLBACK_REVOLT_PARAMS :227-230.
-- Porządek łącznie: computePorPct = wagaSz*szPct + wagaPraw*prawPct, obcięte do capu — society-breakdown.ts:1124-1134; wagi 0,5/0,5 — order.ts:196-197.
-- Odliczanie: updateRevoltGrace — society-breakdown.ts:1261-1300. Porządek ≥12 zeruje grace; poniżej 12 odlicza 3→2→1→0, a przy 0 zwraca shouldTriggerRebellion=true.
-- Bramka startu buntu: shouldStartCityRebellion — society-breakdown.ts:522-530. Dla właściciela-człowieka: shouldTriggerRebellion && !hasRebelState (bez warunku poziomu ustawień).
-- Wywołanie w pętli Porządku: gra/src/main.ts:45696 (updateRevoltGrace), :45716-45720 (shouldStartCityRebellion), :45727-45728 (markCityRebellionStarted, transferCityToRebelFactionWithLedger). Sama zmiana właściciela: main.ts:42162-42170 (city.ownerId = REBEL_FACTION_OWNER_ID = -99; REBEL_FACTION_OWNER_ID: society-breakdown.ts:232).
-- Osiedle (pop 1–4): pickOsiedlePopBonus zwraca 0 dla pop > 4 — society-breakdown.ts:338-352 (linia p > 4 → 0). Linia szczęścia "Osiedle" dodawana w computeHappinessBreakdown: society-breakdown.ts:871.
-- Immunitet buntu dla osiedla: isOsiedleRevoltImmune = pop <= osiedlePopMax (domyślnie 4) — society-breakdown.ts:491-499; użycie w main.ts:45682-45687 (przy immunitecie grace = null, bez buntu).
-- Garnizon w Prawie: linia "Garnizon (N jedn.)" = perUnit (domyślnie 20) × min(liczba jednostek, cap 5) — society-breakdown.ts:944-950 (computeLawBreakdown). Bez jednostek w mieście linia nie istnieje.
-- Kara "brak garnizonu" USUNIĘTA NA STAŁE (komentarz society-breakdown.ts:178 i :983) — brak kary, sam brak punktów z garnizonu.
+Ziarno 42 (K0b): garnizon 2 jedn. żyje do T40 — Prawo 82,8 — porPct 49–50 → brak łaski. Ziarno 4242 (K0b): garnizon zginął T21; porPct 27,5 (T22) → 22,2 → 15,6 (T32); pop 5 dopiero w T31; bez łaski. Ziarno 7: porPct 43–44, brak łaski.
 
-## 4. Werdykt scenariusza (ziarno 123 i 42)
-1. Miasto rośnie 4→5 mieszkańców. Bonus osiedla (+5 szczęścia, linia "Osiedle") przestaje działać w tej samej turze (cliff przy progu 4/5; zamierzony projekt D-START-OSIEDLE, pop 1–4).
-2. Szczęście spada 6,2→1,2; Porządek łącznie spada do ~9,3 < 12. Trzy tury grace, czwarta tura → bunt (-99).
-3. Gracz pasywny harnessu nie ma jednostek w mieście (jego 2 jednostki startowe zginęły w walce z barbarzyńcami w centrum miasta T21–T26, patrz raport VANISH). Linia "Garnizon" w Prawie nie istnieje, więc prawPct = 16,5–19,9 bez wkładu garnizonu. Wniosek z kodu: jedna jednostka w mieście dodaje do Prawa perUnit=20 punktów (przed normalizacją), co przy wadze 0,5 podnosi Porządek łącznie o kilka do kilkunastu punktów i w tych danych wystarczyłoby, by nie przekroczyć progu 12 (NIE ZMIERZONO liczbowo — kontrola niewykonana).
-4. Ziarno 4242 (miasto z wyższym szPct 14,7) nie przekracza próbnie progu 12 (15,6) i nie buntuje się do T40 — to pokazuje, że przejście zależy od marginesu nad progiem, a nie od samej utraty garnizonu.
+## 4. Mechanizm w kodzie (potwierdzony danymi)
+- Próg buntu REVOLT_CRITICAL_POR_PCT = 12, łaska REVOLT_GRACE_TURNS = 3 — society-breakdown.ts:218–219; updateRevoltGrace :1261.
+- Bramka startu buntu shouldStartCityRebellion — society-breakdown.ts:522.
+- Transfer do rebeliantów: main.ts:42162 (transferCityToRebelFactionWithLedger), REBEL_FACTION_OWNER_ID = -99 (society-breakdown.ts:232).
+- Osiedle tylko dla pop 1–4 (pickOsiedlePopBonus: `if (p < 1 || p > 4) return 0`, society-breakdown.ts:346) — skok −5 szczęścia i −2 Prawa w jednej turze przy 5. mieszkańcu.
+- Garnizon w Prawie: perUnit 20 × liczba jednostek (society-breakdown.ts:945 „Garnizon (N jedn.)”). Brak jednostek = brak linii.
+- Wniosek: przy pasywnym graczu, którego jednostki giną w centrum miasta, Porządek spada poniżej 12 po przejściu 4→5 mieszkańców i bunt następuje po czterech turach. Przy utrzymanym garnizonie (K1) porPct 53–65 i bunt nie występuje.
 
-Ocena A/B/C:
-- (B) artefakt harnessu: częściowo. Pasywność gracza (brak rozkazów, brak garnizonu po walce z barbarzyńcami) jest warunkiem koniecznym; bez tego miasto nie spadłoby poniżej 12.
-- (C) błąd gry: NIE STWIERDZONO. Każdy krok łańcucha ma jawną regułę w kodzie (próg, grace, osiedle, bramka buntu), a stan zgadza się z tymi regułami w 2 z 2 ziaren, które doszły do buntu.
-- (A) zamierzona reguła w warunkach pasywnego gracza: TAK, potwierdzona w kodzie. Pytanie projektowe otwarte (patrz §6).
+## 5. Dodatkowe pomiary
+- K3 (surowe dane tura→stan Memfis T26–T40): w sekcji 3 oraz w pomiary-r2/surowe/K0b-*.json.gz (pola humanCities). Składniki szczęścia w T22: kultura +6, religia +6, Osiedle +8, Wysokie podatki −7,78, Zaopatrzenie −4. NIE ZMIERZONO: barbarzyńcy w promieniu 5 heksów i oblężenie (nie zarejestrowane w runnerze).
+- K4 (instrumentacja zmiany właściciela): zapis tylko dla bunt K0b-123 (T39, transferCityToRebelFactionWithLedger); K1-123 zdobycie w T40 (applyCityCaptureToMap, właściciel 9). Hak noteCityOwnerChangeForTest (main.ts:5935) i __cityOwnerChangeLogDebug działały; w logu zapisy pochodzą też z innych miast (filtr po nazwie).
+- K2 (niższe podatki): NIE ZMIERZONO — w harnessie nie ma hooka ustawiania podatku. Wyliczenie z linii (NIE POMIAR): usunięcie składnika „Wysokie podatki” (−7,78) podniosłoby szczęście o ok. 7,8 pkt, a Porządek przy porPct 9,4 o ok. 3,9 pkt — powyżej progu 12 w turze 35 dla ziarna 123.
+- Seed 7 (K0 ścisły): bez blokady do T40.
 
-Ile z ≥4 ziaren: w danych 2 z 3 ziaren (123: T36; 42: T37). Ziarna 7 i 4242 wg tego pomiaru: 7 NIE ZMIERZONO; 4242 bez buntu.
+## 6. Werdykt A/B/C
+- C (błąd gry): NIE STWIERDZONO. Każdy krok łańcucha wynika z jawnej reguły w kodzie (próg, łaska, Osiedle, garnizon, transfer).
+- B (artefakt harnessu): CZĘŚCIOWO. Warunkiem buntu w pomiarze była utrata garnizonu przez pasywnego gracza (jednostki giną w walce z barbarzyńcami w mieście). Ten mechanizm jest częściowo artefaktem (brak rozkazów), ale konsekwencja (Porządek poniżej 12 bez garnizonu) jest zgodna z regułami.
+- A (zamierzona reguła): TAK, potwierdzona w kodzie i w danych. Bunt w realnej grze wymaga jednocześnie: brak lub utrata garnizonu ORAZ przejście 4→5 mieszkańców (utrata Osiedla) ORAZ Porządek poniżej 12 przez 4 tury. Z ≥4 ziaren: bunt w 1 (ziarno 123, tura 39, K0b). W realnej grze z utrzymanym garnizonem (K1, 4 ziarna do T40): 0 buntów.
+- Zastrzeżenie: K1 nie jest aktywnym graczem (jednostka wstrzyknięta w T0, bez rozkazów i bez uzupełnień). Garnizon ginął w 2 z 4 ziaren (T23, T31). Realna gra z aktywnym graczem NIE ZMIERZONA.
 
-## 5. Zakres niezmierzony (NIE_ZMIERZONO)
-- Seria kontrolna z aktywnym graczem (krok 3): NIE ZMIERZONO.
-- Czy w realnej grze z garnizonem pop 4→5 kończy się buntem: NIE ZMIERZONO (wnioskowane z kodu, nie dowiedzione).
-- Instrumentacja funkcji zmiany właściciela w tym pomiarze: nie dokładano nowego logu; ślad zmiany właściciela pochodzi z istniejącego dump.cities (T35 owner 0 → T36 owner -99) i ścieżki transferCityToRebelFactionWithLedger (main.ts:42162).
-- Seed 7: NIE ZMIERZONO.
+## 7. DECISION_REQUIRED (pytanie projektowe, bez proponowania rozwiązania)
+Temat: czy miasto gracza, które bez garnizonu urośnie z 4 do 5 mieszkańców, ma ryzykować bunt po czterech turach.
+- Wariant A (bez zmiany): miasto, które przy 5. mieszkańcu nie ma garnizonu i ma niski porządek, po czterech turach może przejść do rebeliantów (w pomiarze: 1 z 4 ziaren).
+- Wariant B (zmiana reguły): gracz zobaczy inny przebieg wzrostu miasta bez garnizonu; forma zmiany wymaga osobnego tematu.
 
-## 6. Pytanie do właściciela (DECISION_REQUIRED, bez proponowania rozwiązania)
-Temat: czy utrata bonusu osiedla przy 5. mieszkańcu ma zostać taka, jaka jest (skok szczęścia -5 w jednej turze, a przy braku garnizonu Porządek spada poniżej progu buntu).
-- Wariant A (bez zmiany): miasto gracza, które urośnie do 5 mieszkańców bez garnizonu, po czterech turach może przejść do rebeliantów, tak jak w ziarnie 123 i 42.
-- Wariant B (zmiana reguły): reguła progu osiedla albo progu buntu zostaje zmieniona; gracz zobaczy inny przebieg wzrostu miasta bez garnizonu, a forma zmiany wymaga osobnego tematu.
-(Sformułowanie celowo bez konkretnego rozwiązania.)
-Uwaga orkiestratora: pytanie należy do turnieju C-018 przed pokazaniem właścicielowi, zgodnie z ZASADAMI ABC.
+## 8. NIE ZMIERZONO / luki
+- K2 (podatki) i pomiar przy „trudny” (zasada maksimum): NIE ZMIERZONO.
+- Aktywny gracz z garnizonem uzupełnianym i rozkazami: NIE ZMIERZONO.
+- Barbarzyńcy w promieniu 5 i oblężenie (K3): NIE ZMIERZONO.
+- Przyczyna różnicy wobec VANISH (bunt 42 T37 vs brak): NIE ROZSTRZYGNIĘTA.
 
-## 7. Propozycje do kolejnego tematu (nie wykonane)
-- Pomiar kontrolny: ta sama partia z aktywnym graczem z 1 jednostką garnizonu w Memfis (ziarna 123, 42, 7, 4242, do T40): sprawdzić, czy grace startuje. Wymaga zbudowania harnessu (poza zakresem tej rundy).
+## 9. UWAGI-DLA-ORKIESTRATORA
+- BRAMKA SKARBCA (osobny kandydat, nie rozstrzygany): w ścisłym przebiegu (K0) pasywny gracz z jednostkami trafia w T18–T22 na „Nie można zakończyć tury. Skarbiec: zabraknie 13. Nawet maksymalny podatek nie wystarczy — rozwiąż jednostki” (harness nie ma przycisku rozwiązania). Obejście (K0b) tylko w kopii pomiarowej; w grze to zamierzona blokada (HIGHCOST r2). Pytanie: czy pasywny gracz ma taką blokadę zawsze — warto przekazać do TREASURYWARN.
+- Rozbieżność trudności: dispatch (normalny) kontra zasada maksimum — zaznaczone wyżej.
+- Surowe dane: pomiary-r2/surowe/ (K0-strict, K0b, K1; JSON.gz), narzędzia: pomiary-r2/narzedzia/ (run3g.cjs, an2.py, an3.py, PATCH-pomiar-main.ts.diff). Kopie pomiarowe i dist w /tmp usunięte po pomiarze.
+- Brak zmian w grze: nie buduję, nie wdrażam; DEPLOY/PUSH: NIE WYKONANO.
 
-TESTY: brak zmian w kodzie, tsc/bramki nie uruchamiano (zero zmian w gra/). Analiza JSON: python3 -I, liczby z surowego wyjścia powyżej.
-BLOKADY: brak blokad procesu; luka: seria kontrolna NIE ZMIERZONO (koszt czasu i zależności środowiska).
-RUNDY: 1/5 (Operator, Haiku).
-NASTĘPNY KROK: orkiestrator: pytanie §6 przez turniej C-018; seria kontrolna jako osobny temat (jeśli właściciel uzna, że rola garnizonu ma być potwierdzona przed decyzją).
-UWAGI-DLA-ORKIESTRATORA: nie sprawdzono, czy panel miasta pokazuje graczowi próg buntu i liczbę tur łaski (do weryfikacji, jeśli właściciel poprosi o czytelność). Nie tworzono zadań ani sesji.
+NASTĘPNY KROK: orkiestrator: (1) zadać pytanie z §7 przez turniej C-018 (wariant A/B jak wyżej); (2) osobny temat pomiarowy: K1 z aktywnym graczem + pomiar podatków (K2) + barbarzyńcy (K3) na trudności „trudny”; (3) osobny kandydat: bramka skarbca pasywnego gracza (§9).
 DEPLOY/PUSH: NIE WYKONANO

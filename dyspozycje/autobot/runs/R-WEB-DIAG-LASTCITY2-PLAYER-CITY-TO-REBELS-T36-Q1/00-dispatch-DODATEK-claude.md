@@ -1,4 +1,4 @@
 # R-WEB-DIAG-LASTCITY2-PLAYER-CITY-TO-REBELS-T36-Q1 — DODATEK orkiestratora (runda 1/5, 2026-12-07)
-Zadanie = sekcja „DOPISEK RUNDA 2” na końcu 00-dispatch.md (wiążąca). BAZA: 300a9b249093465ffbc7cd3fb141e4590fb531f1 (gałąź origin autobot-wip/LASTCITY2-r1; kod gry = main 567814d09, zmienione tylko raporty). Runda 2/5, tylko POMIARY.
+Zadanie = sekcja „DOPISEK RUNDA 3” na końcu 00-dispatch.md (wiążąca). BAZA: 653eea4ce8c53235e2e4602ac1237977378ac510 (gałąź origin autobot-wip/LASTCITY2-r2). Runda 3/5, Operator SONNET (2 nieudane rundy Haiku), tylko POMIARY.
 ŚRODOWISKO: Node/TS w gra/; zakaz npm run build/dev/export-data; kompilacja tylko tsc --noEmit; testy node tools/<nazwa>-test.cjs; build przeglądarkowy tylko vite build --outDir /tmp/... Długie pomiary (partie do T40) przez nohup, ≤590 s na komendę Bash; logi i dane w /tmp/<własny katalog> lub scratchpad — nie w repo gry. Dysk: po pomiarach usuń własne /tmp. Harness VANISH: odczyt z gałęzi/refs (git show refs/keep/VANISH-r1-fc:<ścieżka>; refs/keep/* może wymagać git fetch origin '+refs/keep/*:refs/keep/*' — jeśli brak, użyj origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0:dyspozycje/autobot/runs/R-WEB-ECON-PLAYER-UNIT-VANISHES-NORMAL-COST-DIAG-Q1/).
-MODEL: Operator HAIKU.
+MODEL: Operator SONNET (uzasadnienie w dopisku r3).
