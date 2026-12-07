@@ -1,3 +1,9 @@
+## ROBOCZA b1ddfd88 -- 2026-12-07 -- FALA 969: Generator map: szybsze generowanie, ta sama mapa dla tego samego ziarna, poprawki rzek i pustyni (testowa)
+
+- Generator map: przyspieszenie (pangea Standardowy, rzeki Dużo ok. 2x szybciej, ta sama mapa), powtarzalność map dla tego samego ziarna (sortowanie bez losowania), poprawki rzek (odstęp ujść proporcjonalny do wielkości lądu, drzewo rzek, pokrycie wnętrz) i suwaka pustyni; bez zmian w bitwie i ekonomii
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; test skrótów map HASH-IDENTITY PASS (pangea Standardowy rzeki Dużo ziarno 42: 21,7 s CPU); test sortowania 0 rozbieżności; build Vite OK; Final Control SPEEDUP r2 PASS-WITH-NOTES (refs/keep/SPEEDUP-r2-fc), zgoda właściciela Q86=B i Q59=A
+- Limity: NIE ZMIERZONO: czas generowania względem FALI 968 na tej samej maszynie przy tym samym obciążeniu; rozmiar Super Ogromny (test czasu przekracza 3000 s); czerwone przed zmianą: river-grid-coverage 11/6, world-density 30/1; poziom rzek Dużo na małych lądach bez zmiany (Q74 otwarte); mapy dla tego samego ziarna różnią się od poprzednich FALI (zmiana zamierzona, Q59=A); stare zapisy mają własną migawkę mapy
+
 ## ROBOCZA 23ae6116 -- 2026-12-07 -- FALA 968: Rolnictwo z ilustrowanym komunikatem i kartami (testowa)
 
 - Rolnictwo: ilustrowane odkrycie, istniejąca karta technologii oraz powiązane karty Farmy i Tarasów. Tekst wyjaśnia zastępowanie ulepszeń przez Tarasy. Mechaniki bez zmian.
