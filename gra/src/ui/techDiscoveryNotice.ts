@@ -55,7 +55,7 @@ import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { openWoodTechCard, openPismoTechCard, openWheelTechCard, WHEEL_EVENT_ART } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -538,6 +538,36 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
   const tech = (techData as unknown as { technologie: TechRow[] }).technologie
     .find(t => t.Technologia === opts.techName);
   if (!tech) return;
+  if (opts.kind === 'completion' && opts.techName === 'Koło') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountWoodTechPilot({
+      eventId: '19',
+      title: 'Twoja cywilizacja poznaje koło',
+      historyText: 'Użycie koła w wozach pozwoliło przewozić cięższe ładunki bez noszenia ich na plecach. Na mokradłach pod Lublaną zachowało się drewniane koło wykonane z dwóch jesionowych desek, razem z dębową osią.',
+      summaryText: 'Możesz teraz budować Drogi i rekrutować Rydwany (woły). Na polach z Drogą jednostki zużywają mniej punktów ruchu, a same pola zyskują dodatkowy Podatek.',
+      fullImpact: [
+        { heading: 'Budowa dróg', paragraphs: [
+          'Buduj Drogę na lądzie w swoim terytorium, na polu sąsiadującym z miastem lub z już istniejącą drogą. Każdy odcinek kosztuje w epoce kamienia 15 Pracy. Odkrycie Koła nie buduje dróg automatycznie.',
+          'Zwykła Droga dzieli koszt wejścia na pole przez trzy, a bazowy plon pola wzrasta o 2 Podatku. Nie oznacza to, że każdy marsz między miastami będzie trzy razy szybszy: odcinki bez drogi kosztują tyle co wcześniej.',
+        ] },
+        { heading: 'Rydwan i wódz', paragraphs: [
+          'Możesz rekrutować Rydwan (woły) w epoce kamienia. Potrzebujesz m.in. Drewna, ale nie zużywasz Koni. Odkrycie nie wystawia jednostki ani nie dostarcza Trzody: hodowlę odblokowało Oswojenie zwierząt.',
+          'Nowo rekrutowany wódz epoki kamienia korzysta po tym odkryciu z Rydwanu (woły) zamiast z Wojownika.',
+        ] },
+        { heading: 'Dalsze odkrycia', paragraphs: [
+          'Koło razem z Brązownictwem jest warunkiem Jeździectwa w epoce brązu. Rydwany konne wymagają dalszych odkryć; zwykła Droga nie staje się jeszcze Drogą brukowaną.',
+        ] },
+      ],
+      gameText: '',
+      ...WHEEL_EVENT_ART,
+      onOpenTechnology: ({ onDismiss }) => { openWheelTechCard(onDismiss); },
+      onOpenTree: opts.onOpenTree,
+      onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
   // Private, single-technology pilot: keep the established research-completion
   // trigger, but route Woodworking through its isolated illustrated presentation.
   // Era notices and previews continue through the existing renderer unchanged.

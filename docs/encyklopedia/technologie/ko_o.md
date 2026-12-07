@@ -15,7 +15,7 @@
 
 ## Wiki‑S
 
-**Koło** — epoka **Kamień** (poziom 3), koszt **180** PN (tempo Szybka), wymaga: Oswojenie zwierząt. Odblokowuje jednostki: Rydwan (woły); ulepszenia terenu: Droga; surowce: krowa/byk.
+**Koło** — epoka **Kamień** (poziom 3), koszt **180** PN (tempo Szybka), wymaga: Oswojenie zwierząt. Odblokowuje jednostki: Rydwan (woły); ulepszenia terenu: Droga. Bydło jest dostępne już po Oswojeniu zwierząt.
 
 ---
 
@@ -31,7 +31,7 @@
 - **Budynki:** brak
 - **Jednostki:** Rydwan (woły)
 - **Ulepszenia terenu:** Droga
-- **Surowce:** krowa/byk
+- **Surowce:** brak nowych. Dostęp do bydła daje Oswojenie zwierząt.
 
 **Powiązane:** Drzewko technologii · Nauka · Epoki
 
