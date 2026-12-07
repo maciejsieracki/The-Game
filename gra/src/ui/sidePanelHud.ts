@@ -10,6 +10,7 @@ import { administratorIconHtml, ADMINISTRATOR_ICON_CSS } from './icons/administr
 import { ensureBrandRootTokens, CIV_BRAND_SCOPE_VARS } from './brandTokenVars';
 import { UNIT_CONTEXT_PANEL_CSS } from './hexContextTooltip';
 import {
+  EVENTS_PANEL_ABOVE_TURN_GAP_PX,
   eventsPanelBottomPx,
   eventsPanelTopPx,
   HUD_CONTEXT_PANEL_W_PX,
@@ -206,8 +207,12 @@ function ensureStyles(): void {
   document.getElementById('civ-side-panel-hud-css-w9-unit-expand-h')?.remove();
   if (document.getElementById(STYLE_ID)) return;
   const unitCardMaxRight = `${SIDE_PANEL_LEFT_PX + MINIMAP_EDGE}px`;
+  // Keep the journal scrollport above the real turn stack, including its out-of-flow
+  // hint/tooltip. The existing static geometry remains a fallback before the HUD mounts.
+  const normalJournalBottom = `max(${EVENTS_PANEL_BOTTOM}px, calc(var(--civ-turn-rail-height, 0px) + ${HUD_EDGE_PX + EVENTS_PANEL_ABOVE_TURN_GAP_PX}px))`;
+  const zoomJournalBottom = `max(${EVENTS_PANEL_BOTTOM_ZOOM}px, calc(var(--civ-turn-rail-height, 0px) + ${HUD_ZOOM_EDGE_PX + EVENTS_PANEL_ABOVE_TURN_GAP_PX}px))`;
   const css = `
-.civ-side-panel{position:fixed;top:${EVENTS_PANEL_TOP}px;bottom:${EVENTS_PANEL_BOTTOM}px;right:${HUD_EDGE_PX}px;z-index:305;width:${HUD_CONTEXT_PANEL_W_PX}px;pointer-events:none;
+.civ-side-panel{position:fixed;top:${EVENTS_PANEL_TOP}px;bottom:${normalJournalBottom};right:${HUD_EDGE_PX}px;z-index:305;width:${HUD_CONTEXT_PANEL_W_PX}px;pointer-events:none;
   /* P-BITWA-MARSZ-POTEM-ATAK-NIE-KOLEJKUJE Przyczyna A runda 1 (2026-08-15): kontener jest
      wysoki na cały pion mapy (top..bottom), ale karty wydarzeń wypełniają go tylko częściowo —
      reszta to przezroczyste tło pokazujące canvas. pointer-events:auto na CAŁYM prostokącie
@@ -221,7 +226,7 @@ function ensureStyles(): void {
      toolbar) get auto back separately. */
   ${CIV_BRAND_SCOPE_VARS}
   font:13px var(--civ-font-ui);}
-html.civ-ui-zoom-active .civ-side-panel{top:${EVENTS_PANEL_TOP}px;bottom:${EVENTS_PANEL_BOTTOM_ZOOM}px;right:${HUD_ZOOM_EDGE_PX}px;}
+html.civ-ui-zoom-active .civ-side-panel{top:${EVENTS_PANEL_TOP}px;bottom:${zoomJournalBottom};right:${HUD_ZOOM_EDGE_PX}px;}
 .civ-side-panel .sp-scroll{
   /* Przyczyna A runda 2 (Evaluator FAIL na d8c3bc78, 2026-08-15): overflow-y:auto/scrollbar-
      gutter przeniesione z ZEWNĘTRZNEGO kontenera (.civ-side-panel, pointer-events:none) na TEN
