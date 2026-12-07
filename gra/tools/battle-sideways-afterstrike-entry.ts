@@ -68,7 +68,7 @@ scene._doMove = function (ru: any, col: number, row: number, done: () => void) {
   st.steps[ru.side]++;
   if (h.slice(-4).includes(col + ',' + row)) st.turnarounds[ru.side]++;
   h.push(ru.q + ',' + ru.r); if (h.length > 4) h.shift();
-  const cas = ru.__cas;
+  const cas = ru.routed ? null : ru.__cas; // ucieczka po zlamaniu w marszu (abort 'routed' -> _fleeStep) to nie marsz po kacie: nie liczymy jej krokow
   if (cas) {
     const { rec, struck } = cas;
     st.postSteps[ru.side]++;

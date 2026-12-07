@@ -1,31 +1,58 @@
-STATUS: BLOCK
-DOMAIN: GAME (logika bitwy: zwarcie/zblokowanie, wyjątek rzymski, jednostki dystansowe)
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (logika bitwy: zwarcie/zblokowanie, wyjatek rzymski, jednostki dystansowe)
 TEMAT: R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1
-GOAL: model zblokowania w gra/src/battle/battleScene.ts wg USTALEN-WLASCICIELA Z1–Z5, D1–D4 (zwarcie wzajemne do śmierci/rozbicia, brak odskoku po ciosie poza wyjątkiem rzymskim Hastati/Evocati/Triari, jednostki dystansowe strzelają do ataku wręcz, po ataku wręcz walczą wręcz bez pocisków, zatrzask zwarcia także dla składów z samymi jednostkami z zasięgiem).
-ZMIANY/COMMIT: kandydat kodu 3afdb2413 (WIP, na bazie f3239c6ea; tylko gra/src/battle/battleScene.ts, +~90/−5). Raport: ceb0b86f6 (pierwsza wersja z błędnym STATUS: INFRA — podpis commitów DZIAŁA, błąd był mój; ten plik koryguje status).
-  Zaimplementowane (tsc --noEmit: zielony):
-  - Z1/Z2: pole RuntimeBattleUnit.engagedWith; cios WRECZ wiąże atakującego i broniącego (_engageMelee); strzał nie wiąże. Związana jednostka w _activateUnit (_engagedLockStep, przed trybem ręcznym i AUTO) nie rusza się, nie strzela, bije wiążącego w zasięgu 1 raz na turę; wiążący poza zasięgiem zrywa wiązanie. Rozbicie/śmierć wiążącego = brak żywych wiążących = wiązanie nieaktywne.
-  - Z3: wyjątek rzymski po NAZWIE (isRomanManipleExempt: hastati/evocati/triari, normName). Jednostka spoza wyjątku po ciosie WRECZ stoi (_continueAfterStrike: wczesny return przy struckMelee && !exempt). Wyjątek zachowuje regułę zmiany kąta. Przyjęte założenie: jednostka wyjątkowa nigdy nie dostaje engagedWith (nie jest wiązana), ale wiąże przeciwnika, który dostał od niej cios WRECZ.
-  - Strzelcy po strzale (struckMelee=false): stara ścieżka _continueAfterStrike bez zmian (pierwsza wersja zmieniała też ten przypadek i złamała test (a) strzelców — naprawione).
-  - D2: jednostka dystansowa z żywym wiążącym nie strzela, bije wręcz bez zużycia pocisków (_doAttack: shoots = canShoot && brak wiążących).
-  - Zatrzask (d): _meleeContactNow liczy jednostkę z rangedBase, gdy nie ma pocisków albo jest związana (wcześniej filtr !rangedBase wykluczał ją zawsze).
-NIE ZROBIONE (pozostaje w zakresie tematu):
-  - D1: strzelanie z pola przylegającego. Kite (_kiteStep, _rangedAction) nadal cofa jednostkę od sąsiada zamiast strzelać z sąsiedztwa; nie zmieniano (wymaga osobnej decyzji w _rangedAction).
-  - Testy: NIE napisano nowych testów czerwony→zielony (gra/tools/battle-engagement-lock-*-test.cjs). Brak mutacji markerów ONE_STRIKE/FULLMOVE_LATCH/nowych.
-  - Dostosowanie testów zależnych od starej reguły po ciosie (battle-after-strike-test.cjs): nie wykonano (patrz TESTY).
-  - Pomiary przed/po (AUTO, maks. ustawienia): NIE ZMIERZONO.
-  - Harnessy pełnego zestawu battle-* (baza vs kandydat): NIE ZMIERZONO.
-  - Ruch wiążącego po wyjściu wyjątku rzymskiego ze zwarcia: zachowanie przyjęte jako "zerwanie wiązania", nie testowane.
-TESTY:
-  - tsc --noEmit (gra/, kandydat 3afdb2413): zielony (exit 0).
-  - gra/tools/battle-full-move-strike-test.cjs, BFM_PART=code, BFM_SEEDS=1 (kandydat 3afdb2413): 5/5 pass (po poprawce struckMelee). Baza tego testu nie była uruchamiana w tej rundzie.
-  - gra/tools/battle-after-strike-test.cjs (kandydat): FAIL 1 — rzym_grecja/seed2, check "brak poprawy kata (front -> front) po 1 krokach": strzelec (ranged:true, struckAlive:true, round 8, moveLeft 3) zrobił jeden krok bez poprawy kata i zatrzymał się. Baza (f3239c6ea, ten sam test): exit 0, wszystkie checki zielone. Przyczyna NIE ZBADANA: prawdopodobnie efekt dynamiczny (inne jednostki stoją w zwarciu, zmieniona zajętość pól i replan w stepOn), a nie bezpośrednio zmieniona ścieżka strzelca. Do zbadania w R2; testu NIE osłabiać.
-  - Pozostałe bramki (logic-test, tech-tree-test, research-test, unit-replace-test, combat-test, unit-power-test): NIE WYKONANO w tej rundzie.
-BLOKADY:
-  1. Regresja testu battle-after-strike-test (seed2 rzym_grecja) — wymaga analizy przed zieloną bramką.
-  2. Brak testów czerwony→zielony dla nowego zachowania (wymagane dispatchem).
-  3. Brak pomiarów i pozostałych bramek.
-  4. Brak DODATKU-claude.md w gałęziach zdalnych (00-dispatch-DODATEK-claude.md nie istnieje w origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 ani w origin/main); przyjęto zakres = 00-dispatch.md.
-RUNDY: 1/5. Ostatni werdykt: brak (pierwsza runda). Decyzja wymagana: nie (techniczne — do zrobienia w R2).
-NASTĘPNY KROK: R2 Operatora na tym samym ID: (a) zbadać regresję strzelca w battle-after-strike-test seed2 (np. porównać trasę stepOn z bazą na tym samym ziarnie); (b) dopisać testy czerwony→zielony (zwarcie dwóch jednostek do śmierci, brak odskoku nie-wyjątku, wyjątek rzymski odskakuje, Wojownik tyrreński nie, trzeci wróg dołącza, strzelec strzela do przylegającego bez zwarcia, po ciosie WRECZ nie strzela i nie zużywa pocisków, skład tylko z zasięgiem zapala zatrzask); (c) D1 jako osobny krok po decyzji; (d) pomiary AUTO przy maksymalnych ustawieniach.
-DEPLOY/PUSH: NIE WYKONANO
+GOAL: model zblokowania w gra/src/battle/battleScene.ts wg USTALEN-WLASCICIELA Z1-Z5, D1-D4 + decyzje Q99=A, Q100=A (2026-12-07).
+ZMIERZONO NA: baza r2 = 41c6783c2 (kandydat r2), baza pierwotna = f3239c6ea.
+
+## ZMIANY/COMMIT (runda 3/5, Operator SONNET: warunek haikuFailures=2 z dispatchu spelniony)
+Zmiany kodu (gra/src/battle/battleScene.ts, tylko ten plik z gry):
+- Q100=A: `_engagedLockStep` bije PIERWSZEGO wiazacego (kolejnosc wstawienia w engagedWith = kto pierwszy sie zwarl); wiazacy poza zasiegiem 1 sa usuwani z listy, kolejnosc pozostalych zostaje (po smierci/ucieczce pierwszego: najstarszy z pozostalych). Marker /*LOCK_FIRST_ENGAGER*/.
+- Q99=A: `_issueBattleAttack` nie przyjmuje rozkazu ataku na INNEGO wroga dla zblokowanej jednostki gracza (zostaje tylko atak na wiazacego); komunikat "ZBLOKOWANA: walczy tylko z wiazacym". Wykonanie: `_engagedLockStep` dziala przed `_performPlayerOrder`, wiec wymuszony/zalegly rozkaz ataku na innego albo rozkaz ruchu NIE przesuwa i NIE zmienia celu. Marker /*LOCK_ORDER_REFUSE*/.
+- Zarzut 4 FC: zalamanie W TRAKCIE marszu po ciosie (`_continueAfterStrike`/stepOn) oddaje jednostke do `_fleeStep` z zapasem tury = mnoznik ucieczki minus to, co juz przeszla (ten sam wzor co `_manualOrderAfterStep`); postStrikeAbort='routed'. Marker /*POST_STRIKE_ROUT_FLEE*/. (Wczesniej: ciche wyjscie bez ucieczki w tej turze.)
+- Dodatkowe markery mutacji: ROMAN_EXEMPT_LINK, ENGAGE_BOTH, NO_SHOOT_ENGAGED, LATCH_RANGED, STAND_AFTER_MELEE, LOCK_STEP, LOCK_ONE_STRIKE (komentarze, bez zmiany zachowania).
+Zachowania z rundy 2 (bez zmian): wzajemne zblokowanie po ciosie WRECZ (Z1/Z2), wyjatek rzymski po NAZWIE Hastati/Evocati/Triari (Z3), strzelec z wiazacym nie strzela i bije wrecz bez pociskow (D2), zatrzask zwarcia liczy jednostke z zasiegiem po wyczerpaniu pociskow albo po zwarciu (d), straznik jednego ciosu zwarcia (lockStruckRound), pościg/ONE_STRIKE/morale bez zmian (Z4).
+Nowe/zmienione pliki (wszystko w allowlicie): gra/tools/battle-engagement-lock-entry.ts|.html (sonda sceny), -run.cjs (runner, podmiana zrodla bazy BEL_BASE_SRC, mutacje w pamieci), -asserts.cjs, -test.cjs, -mutation-test.cjs, -measure-entry.ts|.html, -measure.cjs; zmieniono battle-routed-pursued-destroyed-test.cjs (patrz nizej) i battle-sideways-afterstrike-entry.ts (sonda nie liczy krokow ucieczki jako marszu po kacie).
+Commity (podpisane, bez obejsc): 4e396efb6 (kod + testy), a5f2f314c (mutacje), b86816174 (test poscigu + sonda pomiarowa), oraz ostatni commit tej rundy z raportem i poprawka sondy kata (patrz pole sha w wyniku).
+
+## TESTY (surowe wyniki)
+1. Nowe testy czerwony->zielony: `node tools/battle-engagement-lock-test.cjs` (10 scenariuszy na fixture'ach: kopie wierszy units.json pod wlasnymi nazwami FxMelee/FxArcher/FxCavArcher/FxChariotArcher/Hastati/Evocati/Triari, niezalezne od units.json; + 3 bitwy AUTO z niezmiennikami).
+   - KANDYDAT: `OK battle-engagement-lock-test (10 scenariuszy, 3 bitew AUTO)`; bitwy AUTO: 0 naruszen niezmiennikow (ruch zblokowanej 0, strzal zblokowanego 0, cel != pierwszy wiazacy 0, ruch po ciosie wrecz nie-wyjatku 0); zblokowane ciosy 38/25/17, zatrzask zapalony runda 3 we wszystkich.
+   - BAZA f3239c6ea (BEL_BASE_SRC, bez bitew): `FAIL 50` (zwarcie nie jest wzajemne, odskok po ciosie, strzelec strzela/rusza sie po ataku wrecz, brak Q99, brak zatrzasku, rydwan/konnica lucznicza itd.).
+   Pokrycie wymagan FC: zblokowanie do smierci (lock-to-death), brak odskoku nie-wyjatkow oraz odskok Hastati/Evocati/Triari przy braku odskoku "Wojownik tyrrenski" (after-strike-stand-vs-roman), trzeci dolacza + Q100 pierwszy wiazacy (third-joins-first-engager), Q99 (manual-order-refused: odmowa rozkazu, brak ruchu, cios tylko w wiazacego), D1 strzal do przylegajacego bez zblokowania + D2 po ataku wrecz koniec strzelania/kite i walka wrecz bez zuzycia pociskow (ranged-d1-d2), wyczerpane pociski (ranged-ammo-exhausted-and-latch), sklad wylacznie z zasiegiem zapala zatrzask (latch-ranged-only-engaged), rydwan i konnica lucznicza (mounted-ranged-locked), straznik jednego ciosu zwarcia bez zatrzasku (lock-one-strike-no-latch), zlamanie w marszu -> _fleeStep (rout-mid-march-to-flee; osobny test celowany, asercja kata NIE zawezona).
+2. Mutacje na KOPII zrodla w pamieci: `node tools/battle-engagement-lock-mutation-test.cjs` -> `OK ... (10 mutacji wykrytych)`: ROMAN_EXEMPT_LINK (3 porazki), ENGAGE_BOTH (15), NO_SHOOT_ENGAGED (16), LATCH_RANGED (2), STAND_AFTER_MELEE (2), LOCK_STEP (6), LOCK_ONE_STRIKE (1), LOCK_ORDER_REFUSE (1), LOCK_FIRST_ENGAGER (4), POST_STRIKE_ROUT_FLEE (1). Istniejace markery: `battle-full-move-strike-test.cjs` BFM_PART=code 5/5; mutA 1/1, mutB 1/1, mutC 2/2 wykryte (ONE_STRIKE, FULLMOVE_LATCH, CONT_MOVE/CONT_REATTACK).
+3. Bramki: `tsc --noEmit` rc=0; logic-test 213/213; tech-tree-test 20/20; research-test 33/33; unit-replace-test 21/21; combat-test 6/6; unit-power-test 6/0.
+4. Pelny zestaw gra/tools/battle-*-test.cjs (80 plikow poza moimi): baza f3239c6ea vs kandydat, pierwszy przebieg rownolegly (CPU 4 rdzenie, limit 300 s/test):
+   - oba zielone: 63; oba czerwone (przedistniejace, takze na bazie): battle-large-return-live, battle-manual-full-roster-pointer-live, battle-manual-melee-browser, battle-manual-orders-live-open-tile-deterministic; oba timeout 300 s pod obciazeniem: 9 (powtorzone nizej).
+   - roznice: large-mixed-doctrine-matrix (baza rc1/kand rc0) i natural-near-range-r6 (baza rc1/kand rc0) -- w drzewie bazy brakowalo katalogu dyspozycje (artefakt srodowiska bazy), nie regresja; routed-pursued-destroyed (baza 0/kand 1): ZBADANE, patrz pkt 6; pursuit-move-behavior: patrz pkt 7.
+   Powtorzenie 9 timeoutow i roznic w izolacji (900 s, kandydat): collision-arbitration 30 ok/0 FAIL rc0; pursuit-ally-claim rc0; skip-equals-auto-resolve rc0; pace-equal-line-live rc0; skip-siege-parity-live rc0; manual-control-multicycle-live rc1 ORAZ na bazie rc1 (identyczny blad "Active round pointer immediate move did not execute", przedistniejacy); manual-queued-order-lifecycle-live rc1 ORAZ na bazie rc1 (to samo); manual-melee-live rc124 (900 s, "page closed") ORAZ na bazie rc124 (to samo); battle-after-strike-test: patrz pkt 5.
+5. battle-after-strike-test (domyslna bramka 3 sceny x 3 ziarna): pierwszy przebieg na kandydacie rc1 (bitwa_duza_pole/seed3 def: 1 krok "ku nastepnemu wrogowi bez poprawy kata"). PRZYCZYNA: ucieczka po zlamaniu w marszu (nowy _fleeStep, zarzut 4) wykonuje kroki, ktore sonda liczyla jako marsz po kacie (ru.__cas jeszcze ustawione). Poprawka SONDY (nie asercji): kroki jednostki z routed=true nie sa liczone (gra/tools/battle-sideways-afterstrike-entry.ts). Wynik po poprawce: rc0, `SUMA atk conts 2970 moved 51 routedMid 3 towardNextNoGain 0; def conts 3779 moved 11 routedMid 1 towardNextNoGain 0`, `OK battle-after-strike-test`. Asercje kata nietkniete.
+6. battle-routed-pursued-destroyed-test: przypadek "przewaga 2:1 wrecz" (Hastati:20 vs 10, ziarno 1) wymagal `fledAtEdge > 0`. W nowym modelu poscig dobija rozbitych (zwarte jednostki nie odskakuja, wiec rozbici sa w zasiegu): zmierzone na kandydacie ziarna 1,2,3,5,6,7 -> 0 uciekinierow na krawedzi i 0 poza krawedzia, ziarno 4 -> 2 dobieglo (3/3 przebiegow). Dostosowanie (opisane w komentarzu pliku, nie osłabienie): przypadek ziarna 1 wymaga `fledNotAtEdge === 0 && (fledAtEdge > 0 || wszyscy rozbici dobici)`; DODANY przypadek scisly na ziarnie 4 z `fledAtEdge > 0 && fledNotAtEdge === 0` (ochrona mechanizmu ucieczki do wlasnej krawedzi). Wynik: `39 PASS, 0 FAIL`.
+7. battle-pursuit-move-behavior-test: kandydat rc1 `15/15 pass, mutacje wykryte 5/6`: mutacja RANGED_BFS_FALLBACK (strzelec po zderzeniu traci ruch przy wolnej drodze) NIE jest wykryta na domyslnych ziarnach 1,2,3 (na bazie 6/6 rc0). Pomiar mutD na ziarnach 1-6: wykryta tylko na ziarnie 4 (wastedInf 2), 0 na pozostalych. Ziarno 4 bez mutacji daje jednak wastedInf=1 (T5 czerwony): atk9 to Lucznik, ktory po wlasnym ciosie wrecz wychodzi ze zwarcia po smierci wiazacego i stosuje ISTNIEJACA regule 1A "wyczerpane pociski: cofnij sie i TRZYMAJ" (zostaje reszta ruchu); baza w tym samym ziarnie ma tylko 12 aktywacji ocenianych (kandydat 31, bitwy trwaja dluzej), wiec nie jest to roznica kodu rangedForwardStep, ale test dopasowany do starej dlugosci bitwy. NIE NAPRAWIONE w tej rundzie (wymaga decyzji, czy dopasowac okno tur 9-16 / klase 'wasted' dla wyczerpanych strzelcow); test NIE zostal zmieniony ani oslabiony -> otwarta uwaga, do oceny Evaluatora.
+
+## POMIARY przed/po (AUTO, szybkosc maksymalna idx 9, wspolczynnik trudnosci bitwy 1.05 jak w sondach bitwy; "maksimum" = najwyzsza wartosc jaka harness udostepnia; 3 ziarna na zestaw, srednie)
+Narzedzie: gra/tools/battle-engagement-lock-measure.cjs (ta sama sonda na bazie f3239c6ea i kandydacie). Krok po ciosie = ruch jednostki po jej ciosie w tej samej rundzie.
+| zestaw | rundy baza->kand | ocalali atk (z) b->c | ocalali def (z) b->c | odsetek zwarc (wrecz/(wrecz+dystans)) b->c | kroki po ciosie b->c | zwyciezcy b / c |
+| rzym_grecja | 27.3 -> 26.7 | 0.0/84 -> 0.0/84 | 75.3/84 -> 71.7/84 | 0.589 -> 0.578 | 161.3 -> 28.7 | ddd / ddd |
+| konnica | 31.0 -> 36.0 | 10.7/36 -> 0.0/36 | 5.0/36 -> 11.3/36 | 1.000 -> 1.000 | 103.0 -> 0.0 | daa / ddd |
+| bitwa_duza_pole | 23.0 -> 24.0 | 0.0/28 -> 0.0/28 | 15.3/28 -> 16.3/28 | 0.550 -> 0.569 | 32.0 -> 11.0 | ddd / ddd |
+| hastati+lucznicy (8H+6L+4K vs 14H) | 12.7 -> 16.7 | 16.0/18 -> 15.0/18 | 0.0/14 -> 0.0/14 | 0.575 -> 0.608 | 28.7 -> 20.0 | aaa / aaa |
+| lucznicy vs piechota (10L+4P vs 10W) | 7.0 -> 6.3 | 0.0/14 -> 0.0/14 | 6.7/10 -> 7.7/10 | 0.449 -> 0.490 | 13.0 -> 8.0 | ddd / ddd |
+Wnioski (tylko z liczb): kroki po ciosie spadaja (pozostale to odskoki wyjatku rzymskiego i ruchy strzelcow po strzale); dlugosc bitew +1..+5 rund w 3 z 5 zestawow; w zestawie "konnica" zwyciezca zmienia sie z mieszanego (d,a,a) na obronce 3/3 (konnica atakujaca nie wykonuje juz "uderz i odskocz"): zmiana rownowagi, do wiadomosci wlasciciela. Przy zwarciu rozbici gina zamiast uciekac (pkt 6). NIE ZMIERZONO: tryb reczny z prawdziwym graczem w calej bitwie (zmierzone tylko na fixture'ach, scenariusz manual-order-refused), bitwy z murami/oblezeniem (poza zakresem), >3 ziarna na zestaw.
+
+## ZALOZENIA (luki rozstrzygniete w raporcie)
+- Q99: "moze uciec/czekac" zrozumiane jako: rozkaz ataku na innego jest odrzucany; rozkaz ruchu/wycofania nie przesuwa zblokowanej (Z1/Z5: brak ucieczki wlasnym ruchem), rozkaz "czekaj" nie zmienia faktu, ze zblokowana odpowiada na wiazacego; ucieczka tylko przez rozbicie morale.
+- Wyjatek rzymski nie jest zblokowany cudzym atakiem, ale przeciwnik, ktory dostal od niego cios wrecz, jest z nim zwiazany (do czasu, az Rzymianin wyjdzie poza zasieg 1).
+- Strzelec po wlasnym STRZALE (nie zwarciu) zostaje na starej sciezce `_continueAfterStrike` (moze zmienic kat); D1 (strzal do przylegajacego) dziala, gdy kite nie jest mozliwy/wylaczony; kite zostal bez zmian (kod _rangedAction/_kiteStep nietkniety). W sondzie nawet przy wlaczonym kite strzelec strzela z pola przylegajacego (doktryna 'aggressive' fixture'a), wiec test D1 nie rozstrzyga kite -- kite nie byl zmieniany.
+- Pomiary przy "maksymalnych ustawieniach": najwyzsza szybkosc i wspolczynnik trudnosci 1.05 (jedyny uzywany w harnessach bitwy); innych poziomow nie ma w sondach.
+
+## BLOKADY
+Brak blokad technicznych. Otwarte uwagi: (1) pursuit-move-behavior mutacja RANGED_BFS_FALLBACK niewykryta na ziarnach 1-3 (pkt 7); (2) w bitwach z zblokowaniem rozbici prawie zawsze gina (pkt 6) -- skutek modelu do oceny wlasciciela; (3) zmiana rownowagi konnicy w zestawie "konnica".
+
+## UWAGI-DLA-ORKIESTRATORA
+- DECISION_REQUIRED (konflikt, bez proponowania rozwiazania): (A) czy uciekinierzy maja miec szanse uciec (dzis przy zwarciu zwyciezcy dobijaja prawie wszystkich rozbitych) albo (B) zostawic jak jest; (C) czy konnica atakujaca ma zachowac "uderz i odskocz" (dzis jest zblokowana jak piechota; zmierzone przejscie z mieszanych wynikow na 3/3 wygranych obroncy).
+- Drzewo bazy do porownan (git archive f3239c6ea) nie zawierało katalogu dyspozycje; testy piszace dowody do dyspozycje/ wymagaja go; testy battle-* nadpisuja pliki dowodowe w dyspozycje/ (przywrocone `git checkout`, nie zacommitowane).
+- Zbedne dla orkiestratora: brak pliku 00-dispatch-DODATEK-claude.md w zdalnych galeziach; przyjeto dopisek rundy 3 z 00-dispatch.md.
+
+## RUNDY: 3/5. Ostatni werdykt: FC FAIL (r2). Decyzja wymagana: TAK dla uwag A/B/C wyzej (nie blokuje FC).
+## NASTEPNY KROK: Evaluator -> Obrona -> Final Control na tym samym ID; potem integracja (B3 po B2).
+## DEPLOY/PUSH: NIE WYKONANO
