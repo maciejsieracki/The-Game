@@ -1,0 +1,31 @@
+total sampled 213.7 s
+   74.87 s   35.0%  bfsStream bundle.cjs:9410
+   17.42 s    8.2%  clearRiverMarks bundle.cjs:6530
+   16.20 s    7.6%  enforceRiverTreeParentRatio bundle.cjs:9261
+   12.69 s    5.9%  markRiverPath bundle.cjs:5903
+   12.47 s    5.8%  (garbage collector) :0
+   10.73 s    5.0%  riverTreeAddBranches bundle.cjs:9107
+   10.07 s    4.7%  interiorCoverageForMass bundle.cjs:8922
+    8.82 s    4.1%  generateRiverTree bundle.cjs:9503
+    5.52 s    2.6%  (anon) bundle.cjs:9044
+    5.15 s    2.4%  markRiverEdge bundle.cjs:5777
+    3.80 s    1.8%  markRiverTransitEdgesOnPath bundle.cjs:5878
+    3.54 s    1.7%  riverCornersAlongHexEdges bundle.cjs:5806
+    3.52 s    1.6%  parseHexKey bundle.cjs:3221
+    3.22 s    1.5%  hexKey bundle.cjs:1513
+    2.01 s    0.9%  riverTransitEdgeIndices bundle.cjs:5844
+    1.82 s    0.9%  isPathTooCloseToRiverHexes bundle.cjs:7110
+    1.73 s    0.8%  groupLandMassKeys bundle.cjs:2183
+    0.93 s    0.4%  coastalMouthDistances bundle.cjs:7334
+    0.82 s    0.4%  oceanConnectedWaterKeys bundle.cjs:3879
+    0.68 s    0.3%  simplifyRiverRenderPath bundle.cjs:5854
+    0.59 s    0.3%  (anon) bundle.cjs:2972
+    0.56 s    0.3%  findInlandWaterHexes bundle.cjs:3934
+    0.53 s    0.2%  fillPangeaAnnularSeaCorridors bundle.cjs:4253
+    0.48 s    0.2%  buildOceanReachableRiverHexKeys bundle.cjs:6703
+    0.45 s    0.2%  generateMap bundle.cjs:12210
+    0.40 s    0.2%  sanitizeCoastHexes bundle.cjs:3839
+    0.39 s    0.2%  syncRiverEdgeBonusHexes bundle.cjs:5891
+    0.39 s    0.2%  coveredCoastalKeysFromMainRivers bundle.cjs:7300
+    0.38 s    0.2%  findDryLandTouchingSea bundle.cjs:3822
+    0.37 s    0.2%  runCallSync main.js:2428

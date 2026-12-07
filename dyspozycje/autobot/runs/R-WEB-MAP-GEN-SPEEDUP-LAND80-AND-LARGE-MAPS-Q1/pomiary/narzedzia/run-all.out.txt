@@ -1,0 +1,13 @@
+base r1 DONE seed=42 wall=209.3 hash=c222f0cfa4cf07ce5552cc8d9050cce7
+cand r1 DONE seed=42 wall=134.1 hash=c222f0cfa4cf07ce5552cc8d9050cce7
+base r1 DONE seed=7 wall=261.8 hash=ff498fb8d8153a3bd985d15c26aa8238
+cand r1 DONE seed=7 wall=140.1 hash=ff498fb8d8153a3bd985d15c26aa8238
+base r1 DONE seed=123 wall=227.8 hash=3a2c8568e8b48a3b1b28d147a01e4f80
+cand r1 DONE seed=123 wall=126.3 hash=3a2c8568e8b48a3b1b28d147a01e4f80
+base r2 DONE seed=42 wall=198.0 hash=c222f0cfa4cf07ce5552cc8d9050cce7
+cand r2 DONE seed=42 wall=81.7 hash=c222f0cfa4cf07ce5552cc8d9050cce7
+base r2 DONE seed=7 wall=246.8 hash=ff498fb8d8153a3bd985d15c26aa8238
+cand r2 DONE seed=7 wall=153.3 hash=ff498fb8d8153a3bd985d15c26aa8238
+base r2 DONE seed=123 wall=341.0 hash=3a2c8568e8b48a3b1b28d147a01e4f80
+cand r2 DONE seed=123 wall=212.2 hash=3a2c8568e8b48a3b1b28d147a01e4f80
+ALL_DONE
