@@ -22,6 +22,7 @@ export {
   computeGrowthPercentV85,
   populationGrowthCivEraBonus,
   humanPopulationGrowthDifficultyBonus,
+  growthCivMapForSameTypeRivals,
 } from '../src/game/population-growth-v85';
 `, 'utf8');
 
@@ -181,6 +182,44 @@ const aiProdNormal = runPostCentral('normal', 8, [0], 1);
 const aiProdHard = runPostCentral('hard', 8, [0], 1);
 eq(aiProdNormal.growth - aiProdEasy.growth, 1 * AI_PROD_MAX_PACE, 'production AI civ Normal adds +1 p.p. (x1.5 max pace) over Easy (inverse bonus)');
 eq(aiProdHard.growth - aiProdEasy.growth, 2 * AI_PROD_MAX_PACE, 'production AI civ Hard adds +2 p.p. (x1.5 max pace) over Easy (inverse bonus)');
+
+// R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2 (Q103=B): production path for a SAME-TYPE RIVAL AI owner
+// (owner 2, same civilization as human owner 0). Mirrors main.ts: ownerCivByOwnerId = growthCivMapForSameTypeRivals(raw)
+// (rival key removed: civilization/era bonus stays neutral), difficultyCivByOwnerId = raw, NOT neutralized map.
+function runPostCentralRival(difficulty) {
+  const rawCivByOwner = new Map([[0, 'chinczycy'], [2, 'chinczycy']]);
+  const neutralCivByOwner = M.growthCivMapForSameTypeRivals(rawCivByOwner, [0]);
+  const city = { id: 'rival-city', ownerId: 2, q: 0, r: 0, name: 'Rival', population: 3, poziomRacji: 4, wzrostUlamkowy: 0 };
+  const tick = { cityId: city.id, ownerId: 2, oblegany: false, zdrowie: 0, spichlerzCeramika: false, spichlerzSol: false };
+  const efResult = { perOwner: [{ ownerId: 2, perCityRows: [{ cityId: city.id, ownerId: 2 }], fedByCityId: new Map([[city.id, true]]) }] };
+  M.applyPostCentralPopulationGrowth({
+    cities: [city],
+    econ: { perCity: [tick], growth: 0, starved: 0 },
+    efResult,
+    map: { hexes: {} },
+    territoryNodes: [],
+    econParams: { akweduktProgLudnosci: 4, spichlerzProgLudnosci: 8, akweduktMaxLudnosci: 12 },
+    rationParams,
+    difficulty,
+    ownerCivByOwnerId: neutralCivByOwner,
+    difficultyCivByOwnerId: rawCivByOwner,
+    ownerEraByOwner: new Map([[2, 1]]),
+    humanOwnerIds: [0],
+    builtByCity: new Map([[city.id, []]]),
+  });
+  return { growth: tick.wzrostProcent, neutralKeyHas: neutralCivByOwner.has(2) };
+}
+const rivalEasy = runPostCentralRival('easy');
+const rivalNormal = runPostCentralRival('normal');
+const rivalHard = runPostCentralRival('hard');
+eq(rivalEasy.neutralKeyHas, false, 'same-type rival civ key is neutralized for civilization/era bonus (Q52 unchanged)');
+eq(rivalNormal.growth - rivalEasy.growth, 1 * AI_PROD_MAX_PACE, 'production same-type rival AI Normal adds +1 p.p. (x1.5) over Easy');
+eq(rivalHard.growth - rivalEasy.growth, 2 * AI_PROD_MAX_PACE, 'production same-type rival AI Hard adds +2 p.p. (x1.5) over Easy');
+
+// Wiring guard: main.ts must pass the raw (un-neutralized) owner->civ map as difficultyCivByOwnerId, not the neutralized growth map.
+const mainSrc = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'main.ts'), 'utf8');
+ok(/ownerCivByOwnerId: growthCivMap,[\s\S]{0,400}difficultyCivByOwnerId: ownerCivMap,/.test(mainSrc),
+  'main.ts production call passes growthCivMap as ownerCivByOwnerId and raw ownerCivMap as difficultyCivByOwnerId');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed > 0 ? 1 : 0);
