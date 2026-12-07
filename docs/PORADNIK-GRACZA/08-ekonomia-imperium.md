@@ -42,6 +42,8 @@ Skarbiec (tura N+1) ≈ skarbiec (tura N) + przychody − utrzymanie
 | **Bliski zero** | Brak rezerwy na rush przed wojnou |
 | Tooltip (jeśli jest) | Rozbicie dochodów i kosztów per kategoria |
 
+**Zapowiedź kłopotu ze skarbcem.** Gdy przy obecnym bilansie skarbiec spadnie poniżej zera w ciągu najbliższych **3 tur**, pojawia się w panelu końca tury wpis „Skarbiec pod presją” — podaje, za ile tur zabraknie złota, ile go zabraknie i ile jednostek (szacunkowo) trzeba by rozwiązać albo co podnieść w podatku. Wpis **nie blokuje** „Zakończ turę” (blokada działa osobno, na zasadzie „bez ujemnych zapasów”); znika, gdy blokada już działa.
+
 **Złoto ≠ bogactwo.** **Bogactwo** (luksus) to osobny wiersz — wpływa na szczęście i zamożność, ale **nie** zastępuje skarbca (Część VI §37, Część III §14.5).
 
 ### 49.3a. Korupcja — strata Daniny z odległości i rozmiaru imperium

@@ -88,10 +88,26 @@ ok(M.NNS_ZAPOWIEDZ_HORYZONT === 3, 'horyzont zapowiedzi = 3');
   ok(w.pokaz === false, 'netto 0: brak zapowiedzi');
 }
 
-// 7) Prognoza już ujemna po turze → brak zapowiedzi (to robota bramki).
+// 7) Prognoza już ujemna po turze → zapowiedź pokazuje się ZAWSZE (także gdy bramka nie blokuje z braku dźwigni).
 {
   const w = M.prognozaSkarbcaZapowiedz(10, -5);
-  ok(w.pokaz === false, 'prognoza ujemna już teraz: zapowiedź nie dubluje bramki');
+  ok(w.pokaz === true && w.zaTur === 1 && w.brak === 5, 'prognoza ujemna po turze: pokaz, zaTur 1, brak 5');
+  ok(/Na koniec tej tury skarbiec nie wystarczy/.test(w.komunikat), 'prognoza ujemna: komunikat o końcu tury');
+}
+
+// 7b) Saldo dokładnie 0 w danej turze NIE jest brakiem (ścisłe < 0): netto −10 przy 20 → po turze 10 → t1 = 0 (brak), t2 = −10 → za 2 tury.
+{
+  const w = M.prognozaSkarbcaZapowiedz(20, 10);
+  ok(w.pokaz === true && w.zaTur === 2 && w.brak === 10, 'saldo 0 w turze 1 nie wyzwala zapowiedzi za 1 turę');
+}
+
+// 7c) Szacunek jednostek (średnio 10 zł/jednostkę przy zysku 40 z 4 jednostek): brak 20 → ok. 2; nieosiągalne → komunikat ogólny.
+{
+  const w = M.prognozaSkarbcaZapowiedz(100, 60, 3, { liczbaJednostek: 4, zyskRozwiazania: 40 });
+  ok(/rozwiąż ok\. 2 jednostki/.test(w.komunikat), 'szacunek: brak 20 przy 10 zł/jedn. → ok. 2 jednostki');
+  const w2 = M.prognozaSkarbcaZapowiedz(100, 60, 3, { liczbaJednostek: 4, zyskRozwiazania: 8 });
+  ok(/rozwiąż jednostki\./.test(w2.komunikat) && !/ok\. \d+ jednostek/.test(w2.komunikat), 'szacunek nieosiągalny (> liczby jednostek): komunikat ogólny');
+  ok(/rozwiąż ok\. 1 jednostkę/.test(M.prognozaSkarbcaZapowiedz(100, 60, 3, { liczbaJednostek: 2, zyskRozwiazania: 100 }).komunikat), 'odmiana: 1 jednostka');
 }
 
 // 8) Spadek poza horyzontem (4 tury) → brak zapowiedzi.
@@ -133,6 +149,17 @@ function mutant(horyzont, znak) {
   const mZnak = mutant(3, -1);
   ok(bazowa(100, 60) === true && mHoryzont0(100, 60) === false, 'mutacja horyzont=0 różni się od bazy');
   ok(bazowa(100, 60) === true && mZnak(100, 60) !== true, 'mutacja odwrócony znak różni się od bazy');
+  // Mutant „saldo <= 0”: przy saldzie dokładnie 0 (20→10, netto −10) musi wyjść inaczej niż baza.
+  const mLeq = (o, p) => { const n = p - o; for (let t = 1; t <= 3; t++) if (p + t * n <= 0) return t; return 0; };
+  ok(M.prognozaSkarbcaZapowiedz(20, 10).zaTur === 2 && mLeq(20, 10) === 1, 'mutacja „<= 0” wykryta na saldzie 0');
+}
+
+// 12) Okablowanie w main.ts: zapowiedź jest dokładanie do zdarzeń końca tury i liczy z horyzontu/jednostek.
+{
+  const main = fs.readFileSync(path.resolve(GRA_ROOT, 'src', 'main.ts'), 'utf8');
+  ok(/const nnsZapowiedz = nnsEndTurnTreasuryWarningEvent\(\);\s*\n\s*if \(nnsZapowiedz\) events\.push\(nnsZapowiedz\);/.test(main), 'main: zapowiedź dokładana do events');
+  ok(/prognozaSkarbcaZapowiedz\(skLive,[^;]*NNS_ZAPOWIEDZ_HORYZONT,\s*\{\s*liczbaJednostek:\s*_nnsZapowiedzJednostki,\s*zyskRozwiazania:\s*_nnsZyskSkarbiec/.test(main), 'main: liczba jednostek i zysk rozwiązania przekazane');
+  ok(/if \(nnsGateForPlayer\(\)\.blokada\) return null;/.test(main), 'main: zapowiedź znika przy aktywnej blokadzie');
 }
 
 console.log(`end-turn-treasury-warning-test: ${passed} passed, ${failed} failed`);

@@ -1270,7 +1270,7 @@ import {
   type SidePanelEventLink,
 } from './game/side-panel-event-link';
 import { isProductionBuildingEnabled, operationalBuiltIds, operationalBuiltByCity, setProductionBuildingEnabled, isToggleableProductionBuilding, buildEmpireProducersSnap } from './game/building-toggle';
-import { decideEndTurnGate, prognozaSkarbcaZapowiedz, projectEmpireFoodAfterTick, type NnsEndTurnLevers, type NnsGateResult, type NnsProjection } from './game/no-negative-stocks';
+import { decideEndTurnGate, NNS_ZAPOWIEDZ_HORYZONT, prognozaSkarbcaZapowiedz, projectEmpireFoodAfterTick, type NnsEndTurnLevers, type NnsGateResult, type NnsProjection } from './game/no-negative-stocks';
 import { unitUpkeep, unitFoodPerTurn, loadUpkeepParams, buildUnitFoodTable, loadOwnerStorageParams, ownerStorageParamsForEra, buildingUpkeepForBuiltIds, buildingResourceUpkeepForBuiltIds, addResourceCosts, readBuildingResourceUpkeepRatio, previewOwnerTotalResourceUpkeep, previewOwnerBuildingResourceUpkeep, totalUnitResourceUpkeep, buildUnitUpkeepTable, totalUnitUpkeep, canAffordUnitRecruitFull, pickUnitRecruitHint, type UnitUpkeepLike } from './game/economy-upkeep';
 import { setKosztJednostekPaceResolver, applyUnitCostPace, type KosztJednostekPace } from './game/unit-cost-tempo';
 // R-WEB-VERIFY-LIVE-B2-CIVTEST-HOOK-AND-WIZARD-Q1: importy wyłącznie dla haka __settingsLive (?civTest=1).
@@ -23853,6 +23853,8 @@ async function boot(): Promise<void> {
     let _nnsHumanForecast: NnsProjection | null = null;
     let _nnsZyskSkarbiec = 0;
     let _nnsZyskSpichlerz = 0;
+    // R-WEB-ECON-END-TURN-TREASURY-WARNING-AHEAD-Q1: liczba jednostek gracza do szacunku „ile rozwiązać”.
+    let _nnsZapowiedzJednostki = 0;
     // R-WEB-ECON-NO-NEGATIVE-STOCKS-END-TURN-GATE-LEVERS-Q1: dźwignie podatku i racji gracza (0 = niedostępne).
     let _nnsPodatekZysk = 0;
     let _nnsRacjeZysk = 0;
@@ -24012,6 +24014,7 @@ async function boot(): Promise<void> {
         };
         _nnsZyskSkarbiec = Math.max(0, bogactwoUpkeepPreview.utrzymanieJednostki);
         _nnsZyskSpichlerz = Math.max(0, nnsFood.kosztArmii);
+        _nnsZapowiedzJednostki = playerEconUnitsForUpkeep.length;
       } catch (errNns) {
         // Brak prognozy = brak blokady (bezpieczny kierunek: nigdy nie zakleszcza tury).
         _nnsHumanForecast = null;
@@ -43923,7 +43926,10 @@ async function boot(): Promise<void> {
       if (!f) return null;
       if (nnsGateForPlayer().blokada) return null;
       const skLive = playerStateByHuman.get(ME())?.skarbiec ?? 0;
-      const w = prognozaSkarbcaZapowiedz(skLive, skLive + (f.skarbiecPo - f.skarbiecObecny));
+      const w = prognozaSkarbcaZapowiedz(skLive, skLive + (f.skarbiecPo - f.skarbiecObecny), NNS_ZAPOWIEDZ_HORYZONT, {
+        liczbaJednostek: _nnsZapowiedzJednostki,
+        zyskRozwiazania: _nnsZyskSkarbiec,
+      });
       if (!w.pokaz) return null;
       return {
         id: 'end-turn-treasury-warning-' + turn,
