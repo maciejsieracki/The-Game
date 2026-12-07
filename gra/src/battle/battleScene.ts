@@ -1583,6 +1583,11 @@ function isPhalanx(bu: BattleUnit): boolean {
  * Detected by "Typ" === "Siege" in stats (the units.json field set for these
  * three unit types). NAME fallback covers any naming variants.
  */
+/** Wyjatek rzymski (USTALENIA Z3, 2026-12-07): Hastati, Evocati, Triari -- po NAZWIE jednostki, nie po polu "Kultura". */
+const ROMAN_MANIPLE_EXEMPT_NAMES: ReadonlySet<string> = new Set(['hastati', 'evocati', 'triari']);
+function isRomanManipleExempt(ru: RuntimeBattleUnit): boolean {
+  return ROMAN_MANIPLE_EXEMPT_NAMES.has(normName(String((ru.bu.stats as any)?.['Jednostka'] ?? ru.bu.nazwa ?? '')).trim());
+}
 function isSiegeUnit(bu: BattleUnit): boolean {
   const typ = String((bu.stats as any)?.['Typ'] ?? '').trim();
   if (typ === 'Siege') return true;
@@ -2048,6 +2053,11 @@ interface RuntimeBattleUnit {
                           // primary shooter with no ammo retreats behind its own line instead of charging.
   ammoLeft:     number;   // throwing projectiles remaining; 0 => fights as pure melee from here on
   ammoMax:      number;   // starting finite ammo (for the ammo bar fraction); Infinity for pure shooters
+  // ZWARCIE (USTALENIA-WLASCICIELA Z1/Z2/D2, 2026-12-07): wrogowie, z ktorymi ta jednostka weszla w zwarcie wrecz
+  // (ona zadala cios WRECZ albo ona go dostala). Zwiazana jednostka nie rusza sie ani nie strzela, dopoki
+  // wiazacy zyje i nie jest rozbity. Puste/undefined = brak zwarcia. Wyjatek rzymski (Z3) nigdy nie wiaze.
+  engagedWith?: RuntimeBattleUnit[];
+  struckMelee?: boolean; // ostatni cios aktywacji byl WRECZ (true) czy strzal (false/undefined); strzal nie wiaze (Z2)
   // OUT-OF-AMMO FALL-BACK tracking (TASK 4): when a PRIMARY shooter first runs
   // dry it records the column it stood on (dryCol). It then retreats only until
   // it is FALLBACK_TILES tiles back from that column OR FALLBACK_TILES tiles from
@@ -6382,6 +6392,9 @@ export class BattleScene {
     // bonus (below) stacks additively on top of this terrain-adjusted value.
     this._applyTerrainRange(ru);
 
+    // ZWARCIE (Z1, Z2, D2): zwiazana jednostka nie rusza sie ani nie strzela; bije wiazacego (przed trybem recznym i AUTO).
+    if (this._engagedLockStep(ru, done)) return;
+
     // STEROWANIE RECZNIE: jednostki gracza (atak lub obrona)
     if (this._manualMode && this._isPlayerSide(ru.side)) {
       if (this._performPlayerOrder(ru, done)) return;
@@ -8549,7 +8562,7 @@ export class BattleScene {
   /** Wzwarcie wrecz w tej chwili (ta sama definicja, co kontakt tempa): dowolna zywa, nierozbita jednostka bez zasiegu strzeleckiego, ktora moze atakowac z obecnego pola. */
   private _meleeContactNow(): boolean {
     return [...this.atk, ...this.def].some(u => !u.dead && !u.fadingOut && !u.removed && !u.routed
-      && !u.rangedBase && !isSiegeUnit(u.bu) && this._canAttackFrom(u, u.q, u.r));
+      && (!u.rangedBase || !canShoot(u) || this._liveEngagers(u).length > 0) && !isSiegeUnit(u.bu) && this._canAttackFrom(u, u.q, u.r));
   }
 
   /**
@@ -9329,8 +9342,45 @@ export class BattleScene {
       const afterStrike = done;
       done = () => this._continueAfterStrike(attacker, defender, afterStrike);
     }
-    if (canShoot(attacker)) this._doRangedAttack(attacker, defender, done);
-    else                    this._doMeleeAttack(attacker, defender, done);
+    // ZWARCIE (Z1, D2): cios WRECZ wiaze obie strony; jednostka dystansowa zwiazana zwarciem nie strzela, tylko bije wrecz
+    // (bez zuzycia pociskow). Samo ostrzelanie nie wiaze (Z2).
+    const shoots = canShoot(attacker) && this._liveEngagers(attacker).length === 0;
+    attacker.struckMelee = !shoots;
+    if (shoots) this._doRangedAttack(attacker, defender, done);
+    else {
+      this._engageMelee(attacker, defender);
+      this._doMeleeAttack(attacker, defender, done);
+    }
+  }
+
+  /** Zywi wiazacy (zwarcie wrecz): ich brak/smierc/rozbicie zrywa wiazanie (Z1). */
+  private _liveEngagers(ru: RuntimeBattleUnit): RuntimeBattleUnit[] {
+    return (ru.engagedWith ?? []).filter(e => !e.dead && !e.fadingOut && !e.removed && !e.routed);
+  }
+
+  /** Zwarcie wrecz: wiaze strone nie-wyjatkowa z przeciwnikiem (Z1, Z3). Wyjatek rzymski nigdy nie jest wiazany przez innych. */
+  private _engageMelee(a: RuntimeBattleUnit, d: RuntimeBattleUnit): void {
+    const link = (x: RuntimeBattleUnit, y: RuntimeBattleUnit): void => {
+      if (isRomanManipleExempt(x)) return;
+      if (!x.engagedWith) x.engagedWith = [];
+      if (!x.engagedWith.includes(y)) x.engagedWith.push(y);
+    };
+    link(a, d);
+    link(d, a);
+  }
+
+  /**
+   * ZWARCIE (USTALENIA Z1, Z2, D2): zwiazana jednostka nie rusza sie, nie strzela i nie odskakuje -- bije wiazacego w zasiegu 1
+   * (raz na ture). Zwraca true, gdy aktywacja zostala obsluzona. Wiazacy poza zasiegiem (np. wyjatek rzymski odszedl) zrywa wiazanie.
+   */
+  private _engagedLockStep(ru: RuntimeBattleUnit, done: () => void): boolean {
+    const engagers = this._liveEngagers(ru);
+    if (engagers.length === 0) return false;
+    const adjacent = engagers.filter(e => this._canStrikeTargetFrom(ru, ru.q, ru.r, e));
+    if (adjacent.length === 0) { ru.engagedWith = []; return false; }
+    if (ru.struckRound === this.roundNo) { done(); return true; }
+    this._doAttack(ru, adjacent[0]!, done);
+    return true;
   }
 
   /** Czy dla tej jednostki obowiazuje regula "pelny ruch, cios, ruch dalej" (po pierwszym zderzeniu wrecz; nie w oblezeniu z murem). */
@@ -9365,6 +9415,9 @@ export class BattleScene {
     // Doktryny pozycyjne (Obrona) i kitujace (Ostrzal) nie przestawiaja sie po ciosie: ich cel to pozycja/dystans.
     const doctrine = this._effectiveMetaForUnit(ru).doctrine;
     if (doctrine === 'defensive' || doctrine === 'skirmish') { done(); return; }
+    // USTALENIA Z1/Z3 (2026-12-07): po ciosie WRECZ jednostka spoza wyjatku rzymskiego STOI (zwarta, bez ruchu i bez zmiany kata).
+    // Wyjatek (Hastati, Evocati, Triari) zachowuje dotychczasowa regule zmiany kata.
+    if (ru.struckMelee && !isRomanManipleExempt(ru)) { ru.postStrikeBlocked = true; done(); return; }
     const alive = (u: RuntimeBattleUnit | null): u is RuntimeBattleUnit => !!u && !u.dead && !u.fadingOut && !u.removed && !u.routed;
     const stay = (): void => {
       /*CONT_REATTACK*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony drugim ciosem w tej samej turze
