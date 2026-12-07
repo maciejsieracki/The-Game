@@ -15,15 +15,15 @@
 
 ## Wiki‑S
 
-**Fort / umocnienia** (Żelazo): koszt **25** pracy, bonus na heksie. Tech: Wojskowosc.
+**Fort / umocnienia** (kategoria katalogowa: Żelazo, nie wymóg budowy): koszt bazowy **25** Pracy, bez dodatkowych plonów. Technologia: Wojskowość.
 
 ---
 
 ## Wiki‑M
 
 ### Co robi
-Ulepszenie **Fort / umocnienia** na polu w **twoim terytorium**. Teren: dowolny ląd w terytorium.
-**Warunek:** +100% Obrony jednostkom obozującym na polu fortu (bez plonów); rozszerza zasięg terytorium o promień 5 pól
+Po zbadaniu Wojskowości Fort możesz postawić na kwalifikującym się polu lądowym we własnym terytorium lub na wolnym polu zajętym przez Twoją jednostkę. Na cudzym terytorium budowa jest zablokowana.
+**Działanie:** +100% Obrony dla jednostek obozujących na polu Fortu. Aktywny Fort ma zasięg 5 pól; Fort nieaktywny po przegranym sporze o teren nie obejmuje terytorium.
 ### Strategia
 - Buduj z trybu **Budowa** (lewy panel mapy) — koszt w **pracy** ze skarbca imperium.
 - Przypisz heks w **Okolica** miasta, które ma nadwyżkę pracy.
@@ -32,15 +32,9 @@ Ulepszenie **Fort / umocnienia** na polu w **twoim terytorium**. Teren: dowolny 
 
 ---
 
-## Przykład liczbowy
+## Koszt i plony
 
-**Budowa:** **25 pracy** jednorazowo. Przy **8 pracy/t** z puli imperium → ok. **4 tur**.
-
-**Po ukończeniu:** heks daje efekt specjalny (oprócz plonu bazowego terenu).
-
-**Zwrot pracy (uproszczenie):** czysty zysk **+2**/t vs bez ulepszenia → **13 tur** na „odrobienie" 25 pracy (ignorując bazę pola).
-
-**Przykład:** łąka daje 1 żywność/t; **Fort / umocnienia** +2 → **3 żywności/t** z tego heksu dla miasta właściciela.
+Koszt bazowy to 25 Pracy. Koszt w danej partii pokazuje panel budowy, który uwzględnia skalowanie. Fort nie dodaje plonów pola.
 
 ---
 

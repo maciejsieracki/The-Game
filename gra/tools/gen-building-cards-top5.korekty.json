@@ -21,6 +21,29 @@
     "*": ["Wielka odlewnia", "Wielka Kuźnia", "Teatr"]
   },
   "budynki": {
+    "Spichlerz": {
+      "zmiany": [
+        { "z": "Top1_GLOWNA", "tytul": "Domyślny limit ludności miasta 5 → 8", "zdanie": "Sam Spichlerz I zwiększa domyślny limit ludności w mieście bez Akweduktu; Ceramika zasila premie turowe, nie ten limit.", "powod": "Źródło limitu to posiadany budynek (cityPopulationCap)." },
+        { "z": "Top3", "zdanie": "Jeśli Spichlerz otrzyma ceramikę, mieszkańcy zjadają o jedną czwartą mniej żywności ze spichlerza państwa (racje ×0,75).", "powod": "Obniżka racji działa tylko przy pokryciu utrzymania w Ceramice." },
+        { "z": "Top4", "tytul": "+2 Żywności po opłaceniu Ceramiki; stałe +5 Szczęścia", "zdanie": "Spichlerz daje +5 Szczęścia niezależnie od zapasów; po opłaceniu Ceramiki daje też +2 Żywności.", "powod": "Szczęście liczone z posiadanych budynków, Żywność z aktywnego utrzymania." },
+        { "z": "Top5", "tytul": "Rozbudowa do Spichlerza Królewskiego: domyślny limit 12", "zdanie": "Od Brązu rozbudujesz Spichlerz po Piśmie, jeśli masz zapasy Ceramiki i Soli; po rozbudowie limit ludności nie zależy od ich zużycia w danej turze.", "powod": "Oddzielenie bramki rozbudowy od limitu i premii." }
+      ],
+      "cmz": [
+        { "czynnosc": "Zbuduj Spichlerz", "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 5 do 8" },
+        { "czynnosc": "Rozbuduj go do Spichlerza Królewskiego po Piśmie, mając zapasy Ceramiki i Soli", "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 8 do 12" }
+      ],
+      "powodCmz": "Opis rozdziela budowę, bramkę rozbudowy i późniejsze utrzymanie."
+    },
+    "Garncarnia": {
+      "zmiany": [
+        { "z": "Top2", "tytul": "Zasila premie Spichlerzy po budowie", "zdanie": "Ceramika z Garncarni trafia do magazynu państwa i pozwala włączyć premie Spichlerzy, ale nie jest potrzebna do budowy Spichlerza I ani do podniesienia limitu ludności.", "powod": "Garncarnia nie jest państwową bramką budowy Spichlerza I; liczą się zapasy na utrzymanie." }
+      ],
+      "cmz": [
+        { "czynnosc": "Zbuduj Garncarnię", "korzysc": "wytwarzać ceramikę dla Spichlerzy" },
+        { "czynnosc": "Zapewnij Spichlerzom Ceramikę", "korzysc": "uzyskać premie turowe, np. obniżyć koszt racji" }
+      ],
+      "powodCmz": "Utrzymanie zapewnia premie turowe; nie warunkuje limitu ludności."
+    },
     "Targowisko (Rynek)": {
       "cmz": [ { "czynnosc": "Zbuduj Targowisko", "korzysc": "dać miastu 5 pieniądza" }, { "czynnosc": "Zbuduj w stolicy Mennicę (Waluta)", "korzysc": "pomnożyć podatek wszystkich miast mnożnikiem swojej cywilizacji (min. ×1,38)" } ],
       "powodCmz": "R-WEB-CURRENCY-MULT-PER-CIV-Q1 (zarzut 1): mnożnik per cywilizacja, nie globalne ×1,5."
@@ -39,8 +62,16 @@
       "powodPodzialu": "tytuł zawiera własny myślnik — podział na pierwszym separatorze uciąłby tytuł."
     },
     "Spichlerz Królewski": {
-      "opisKarty": "Spichlerz Królewski to rozbudowana wersja magazynu żywności, pozwalająca miastu utrzymać jeszcze większą populację.",
-      "powodOpisu": "decyzja (4): „i armię” w opisie buildings.json odwołuje się do limitu zapasów armii (econ-params.json:171 spichlerz_pojemnosc_zapasow_panstwa — brak konsumenta, §8). buildings.json poza allowlistą dla tego budynku — nadpisanie tylko na karcie."
+      "zmiany": [
+        { "z": "Top1_GLOWNA", "tytul": "Domyślny limit ludności miasta 8 → 12", "powod": "Limit strukturalny bez Akweduktu; premie turowe mają osobny koszt." },
+        { "z": "Top2", "zdanie": "Po opłaceniu Ceramiki i Soli mieszkańcy zjadają o połowę mniej żywności ze spichlerza państwa (racje ×0,5).", "powod": "Pełne premie wymagają opłacenia obu surowców." },
+        { "z": "Top4", "tytul": "+3 Żywności przy pełnym utrzymaniu; stałe +5 Szczęścia", "zdanie": "Spichlerz Królewski daje +5 Szczęścia niezależnie od zapasów; daje też +3 Żywności po opłaceniu Ceramiki i Soli albo +2 przy samej Ceramice.", "powod": "Szczęście wynika z posiadania; Żywność zależy od poziomu opłaconego utrzymania." },
+        { "z": "Top5", "zdanie": "Po opłaceniu Ceramiki i Soli daje pełną premię do zdrowia i przyspiesza wzrost ludności.", "powod": "Pełny bonus zdrowia i wzrostu zależy od obu surowców." }
+      ],
+      "cmz": [
+        { "czynnosc": "Rozbuduj Spichlerz do Spichlerza Królewskiego", "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 8 do 12" }
+      ],
+      "powodCmz": "Wyższy limit wynika z posiadania rozbudowanego budynku."
     },
     "Akademia": {
       "zmiany": [
