@@ -6395,7 +6395,7 @@ export class BattleScene {
     this._applyTerrainRange(ru);
 
     // ZWARCIE (Z1, Z2, D2): zwiazana jednostka nie rusza sie ani nie strzela; bije wiazacego (przed trybem recznym i AUTO).
-    if (this._engagedLockStep(ru, done)) return;
+    if (this._engagedLockStep(ru, done)) return; // /*LOCK_STEP*/
 
     // STEROWANIE RECZNIE: jednostki gracza (atak lub obrona)
     if (this._manualMode && this._isPlayerSide(ru.side)) {
@@ -8564,7 +8564,7 @@ export class BattleScene {
   /** Wzwarcie wrecz w tej chwili (ta sama definicja, co kontakt tempa): dowolna zywa, nierozbita jednostka bez zasiegu strzeleckiego, ktora moze atakowac z obecnego pola. */
   private _meleeContactNow(): boolean {
     return [...this.atk, ...this.def].some(u => !u.dead && !u.fadingOut && !u.removed && !u.routed
-      && (!u.rangedBase || !canShoot(u) || this._liveEngagers(u).length > 0) && !isSiegeUnit(u.bu) && this._canAttackFrom(u, u.q, u.r));
+      && (!u.rangedBase || !canShoot(u) || this._liveEngagers(u).length > 0 /*LATCH_RANGED*/) && !isSiegeUnit(u.bu) && this._canAttackFrom(u, u.q, u.r));
   }
 
   /**
@@ -9346,7 +9346,7 @@ export class BattleScene {
     }
     // ZWARCIE (Z1, D2): cios WRECZ wiaze obie strony; jednostka dystansowa zwiazana zwarciem nie strzela, tylko bije wrecz
     // (bez zuzycia pociskow). Samo ostrzelanie nie wiaze (Z2).
-    const shoots = canShoot(attacker) && this._liveEngagers(attacker).length === 0;
+    const shoots = canShoot(attacker) && this._liveEngagers(attacker).length === 0; // /*NO_SHOOT_ENGAGED*/
     attacker.struckMelee = !shoots;
     if (shoots) this._doRangedAttack(attacker, defender, done);
     else {
@@ -9363,12 +9363,12 @@ export class BattleScene {
   /** Zwarcie wrecz: wiaze strone nie-wyjatkowa z przeciwnikiem (Z1, Z3). Wyjatek rzymski nigdy nie jest wiazany przez innych. */
   private _engageMelee(a: RuntimeBattleUnit, d: RuntimeBattleUnit): void {
     const link = (x: RuntimeBattleUnit, y: RuntimeBattleUnit): void => {
-      if (isRomanManipleExempt(x)) return;
+      if (isRomanManipleExempt(x)) return; // /*ROMAN_EXEMPT_LINK*/
       if (!x.engagedWith) x.engagedWith = [];
       if (!x.engagedWith.includes(y)) x.engagedWith.push(y);
     };
     link(a, d);
-    link(d, a);
+    link(d, a); // /*ENGAGE_BOTH*/
   }
 
   /**
@@ -9378,12 +9378,16 @@ export class BattleScene {
   private _engagedLockStep(ru: RuntimeBattleUnit, done: () => void): boolean {
     const engagers = this._liveEngagers(ru);
     if (engagers.length === 0) return false;
+    // Wiazacy, ktory odszedl poza zasieg 1 (np. wyjatek rzymski zmienil kat), zrywa wiazanie z ta jednostka; kolejnosc (kto pierwszy) zostaje.
     const adjacent = engagers.filter(e => this._canStrikeTargetFrom(ru, ru.q, ru.r, e));
     if (adjacent.length === 0) { ru.engagedWith = []; return false; }
+    if (adjacent.length < engagers.length) ru.engagedWith = adjacent;
     // ONE_STRIKE dla zwarcia (zarzut 8 Evaluatora): marker wlasny zwarcia, niezalezny od reguly pelnego ruchu (_fullMoveRuleActive).
-    if (ru.lockStruckRound === this.roundNo) { done(); return true; }
+    if (ru.lockStruckRound === this.roundNo /*LOCK_ONE_STRIKE*/) { done(); return true; }
     ru.lockStruckRound = this.roundNo;
-    this._doAttack(ru, adjacent[0]!, done);
+    // Q100=A (wlasciciel 2026-12-07): bije PIERWSZEGO wiazacego (z ktorym zwarla sie pierwsza); kolejni nie zmieniaja celu,
+    // dopoki pierwszy zyje, nie uciekl i stoi w zasiegu 1 -- potem najstarszy z pozostalych (kolejnosc wstawienia w engagedWith).
+    this._doAttack(ru, adjacent[0]!, done); // /*LOCK_FIRST_ENGAGER*/
     return true;
   }
 
@@ -9421,7 +9425,7 @@ export class BattleScene {
     if (doctrine === 'defensive' || doctrine === 'skirmish') { done(); return; }
     // USTALENIA Z1/Z3 (2026-12-07): po ciosie WRECZ jednostka spoza wyjatku rzymskiego STOI (zwarta, bez ruchu i bez zmiany kata).
     // Wyjatek (Hastati, Evocati, Triari) zachowuje dotychczasowa regule zmiany kata.
-    if (ru.struckMelee && !isRomanManipleExempt(ru)) { ru.postStrikeBlocked = true; done(); return; }
+    if (ru.struckMelee && !isRomanManipleExempt(ru) /*STAND_AFTER_MELEE*/) { ru.postStrikeBlocked = true; done(); return; }
     const alive = (u: RuntimeBattleUnit | null): u is RuntimeBattleUnit => !!u && !u.dead && !u.fadingOut && !u.removed && !u.routed;
     const stay = (): void => {
       /*CONT_REATTACK*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony drugim ciosem w tej samej turze
@@ -9441,7 +9445,16 @@ export class BattleScene {
     const stepOn = (): void => {
       if (this.finished || this._autoBattleSuspended || ru.dead || ru.fadingOut || ru.removed) { done(); return; }
       if (!alive(struck)) { ru.postStrikeAbort = 'struck-gone'; done(); return; } // cel padl/zalamal sie w trakcie marszu (inna jednostka): stoi
-      if (ru.routed) { ru.postStrikeAbort = 'routed'; done(); return; } // morale: zalamana jednostka przejmuje ucieczka (_fleeStep), nie marsz po kacie
+      if (ru.routed) { // morale: zalamana W TRAKCIE marszu po ciosie -- oddana do _fleeStep z zapasem tury = mnoznik ucieczki minus to, co juz przeszla (jak _manualOrderAfterStep)
+        ru.postStrikeAbort = 'routed';
+        if (ru.fleeBudgetRound !== this.roundNo) {
+          const spent = Math.max(0, this._movementPointsFor(ru.bu) - ru.moveLeft);
+          ru.fleeBudgetRound = this.roundNo;
+          ru.moveLeft = Math.max(0, Math.min(ru.moveLeft, this._fleeMovePointsFor(ru.bu) - spent));
+        }
+        this._fleeStep(ru, done); /*POST_STRIKE_ROUT_FLEE*/
+        return;
+      }
       if (i >= path.length) { done(); return; }
       const nowSig = struck.q + ',' + struck.r + ',' + struck.facing;
       let [nc, nr] = path[i]!;
@@ -19789,16 +19802,19 @@ export class BattleScene {
   private _issueBattleAttack(targetId: string, queueOnly: boolean): void {
     const ids = this._collectOrderUnitIds();
     if (ids.length === 0) return;
+    let lockedRefused = 0;
     for (const id of ids) {
       const u = this._findPlayerUnit(id);
       if (!u || u.dead) continue;
+      // Q99=A (wlasciciel 2026-12-07): zblokowana jednostka walczy tylko z wiazacym -- rozkaz ataku na innego wroga nie jest przyjmowany.
+      if (this._liveEngagers(u).length > 0 && !this._liveEngagers(u).some(e => e.bu.id === targetId)) { lockedRefused++; continue; } // /*LOCK_ORDER_REFUSE*/
       u.playerOrder = { type: 'attack', targetId };
       if (queueOnly) this._queuedOrderUnitIds.add(id);
       else this._queuedOrderUnitIds.delete(id);
     }
     this._refreshQueuedOrderVisuals();
     const tgt = this._enemyRoster().find(d => d.bu.id === targetId);
-    this._showOrderFeedback(queueOnly ? 'Dyspozycja ATAK' : 'ATAK: ' + (tgt?.bu.nazwa ?? ''));
+    this._showOrderFeedback(lockedRefused > 0 ? 'ZBLOKOWANA: walczy tylko z wiazacym' : queueOnly ? 'Dyspozycja ATAK' : 'ATAK: ' + (tgt?.bu.nazwa ?? ''));
     if (!queueOnly) {
       this._executeUnitsImmediate(ids);
       this._advanceToNextBattleUnit(new Set(ids));

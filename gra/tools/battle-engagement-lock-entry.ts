@@ -1,0 +1,336 @@
+// R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1: sonda zwarcia/zblokowania na PRAWDZIWEJ scenie bitwy (Chromium, BattleScene).
+// Query: ?sc=<scenariusz>  (scenariusze kontrolowane na fixture'ach: jednostki to KOPIE wierszy units.json pod wlasnymi nazwami,
+// wiec wynik nie zalezy od zmian units.json w innych paczkach)  albo  ?mode=battle&seed=N&atk=..&def=..  (cala bitwa AUTO + niezmienniki).
+// Wynik: window.__fx = { done:true, ... }. Sonda owija TYLKO metody pomiarowe (_doMove, _doMeleeAttack, _doRangedAttack, _fleeStep),
+// logika gry nie jest zmieniana.
+import { BattleScene } from '../src/battle/battleScene.ts';
+import { PRESETS, buildTestArmies } from '../src/battle/testBattle.ts';
+import units from '../data/units.json';
+import counters from '../data/counters.json';
+import terrainCombat from '../data/terrain-combat.json';
+
+const q = new URLSearchParams(location.search);
+const sc = q.get('sc') ?? '';
+const seed = Number(q.get('seed') ?? '1') >>> 0;
+const rng = (s0: number) => { let s = s0 >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+Math.random = rng(seed);
+const R = 75; // rzad srodkowy (jak w battle-ranged-approach)
+const row = (n: string): any => (units as any[]).find(r => r['Jednostka'] === n);
+
+/** Fixture: kopia wiersza units.json pod wlasna nazwa (Jednostka); nazwa decyduje o wyjatku rzymskim. */
+const FX: Record<string, { base: string; kat: string }> = {
+  FxMelee: { base: 'Wojownik tyrreński', kat: 'miecznik' },
+  'Wojownik tyrreński': { base: 'Wojownik tyrreński', kat: 'miecznik' }, // kontrola: prawdziwa nazwa, bez wyjatku
+  Hastati: { base: 'Wojownik tyrreński', kat: 'miecznik' },  // kopia bez zasiegu (niezalezna od units.json)
+  Evocati: { base: 'Wojownik tyrreński', kat: 'miecznik' },
+  Triari: { base: 'Wojownik tyrreński', kat: 'miecznik' },
+  FxArcher: { base: 'Łucznik', kat: 'lucznik' },
+  FxCavArcher: { base: 'Konnica łucznicza asyryjska', kat: 'konnica' },
+  FxChariotArcher: { base: 'Rydwan egipski', kat: 'rydwan' },
+};
+let uid = 0;
+function mkBU(side: 'atk' | 'def', fx: string, hp?: number): any {
+  const f = FX[fx]!; const base = row(f.base);
+  const stats = { ...base, Jednostka: fx };
+  const h = hp ?? 1000;
+  return { id: `${side}-${fx}-${uid++}`, nazwa: fx, kategoria: f.kat, ownerColor: side === 'atk' ? 0xffd54a : 0x4060c8, stats, hp: h, maxHp: Math.max(h, 1000) };
+}
+
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+const alive = (u: any) => !!u && !u.dead && !u.removed && !u.fadingOut && !u.routed && u.bu.hp > 0;
+
+function makeScene(atk: any[], def: any[], opts: { manual?: boolean } = {}): any {
+  const scene: any = new BattleScene({
+    attacker: atk, defender: def, teren: 'Rownina', deploy: true,
+    data: { units, counters, terrainCombat, cywilizacje: [] },
+    attackerCivLabel: 'Rzym', defenderCivLabel: 'Grecja',
+  } as any);
+  scene.renderer.setPixelRatio(0.1);
+  scene.renderer.render = () => {};
+  scene._setSpeedIdx(9, { clamp: true });
+  scene.speedMul = 8;
+  scene._combatRng = rng(seed ^ 0x9e3779b9);
+  scene.play(() => {});
+  scene._endDeployPhase();
+  scene._manualMode = !!opts.manual;
+  scene._battleAwaitingOrders = false;
+  scene.roundNo = 1;
+  scene.finished = false;
+  for (const u of [...scene.atk, ...scene.def]) {
+    u.unitDoctrine = 'aggressive';
+    u.playerOrder = { type: 'none' };
+    u.morale = 1000; u.moraleMax = 1000;
+    u.dead = false; u.fadingOut = false; u.removed = false; u.routed = false; u.acted = false;
+  }
+  return scene;
+}
+function place(scene: any, u: any, c: number, r: number): void {
+  // rozstawienie: wolne pola pod cudze jednostki zwalniamy przez wczesniejsze odlozenie wszystkich na peryferia
+  scene._moveDeployUnit(u, c, r);
+}
+function parkAll(scene: any): void {
+  let i = 0;
+  for (const u of [...scene.atk, ...scene.def]) scene._moveDeployUnit(u, 5 + (i % 10) * 2, 30 + Math.floor(i / 10) * 2), i++;
+}
+
+interface Ev { t: string; id: string; round: number; to?: string; from?: string; ammo?: number; }
+function instrument(scene: any): { ev: Ev[]; flee: string[] } {
+  const ev: Ev[] = []; const flee: string[] = [];
+  const nameOf = (u: any) => u.bu.id;
+  const oMove = scene._doMove.bind(scene);
+  scene._doMove = (ru: any, c: number, r: number, done: () => void) => {
+    if (!scene._autoBatchPlanning) ev.push({ t: 'move', id: nameOf(ru), round: scene.roundNo, from: ru.q + ',' + ru.r, to: c + ',' + r });
+    return oMove(ru, c, r, done);
+  };
+  const oMelee = scene._doMeleeAttack.bind(scene);
+  scene._doMeleeAttack = (a: any, d: any, done: () => void) => { if (!scene._autoBatchPlanning) ev.push({ t: 'melee', id: nameOf(a), to: nameOf(d), round: scene.roundNo, ammo: a.ammoLeft }); return oMelee(a, d, done); };
+  const oRanged = scene._doRangedAttack.bind(scene);
+  scene._doRangedAttack = (a: any, d: any, done: () => void) => { if (!scene._autoBatchPlanning) ev.push({ t: 'ranged', id: nameOf(a), to: nameOf(d), round: scene.roundNo, ammo: a.ammoLeft }); return oRanged(a, d, done); };
+  const oFlee = scene._fleeStep.bind(scene);
+  scene._fleeStep = (ru: any, done: () => void) => { if (!scene._autoBatchPlanning) flee.push(nameOf(ru)); return oFlee(ru, done); };
+  return { ev, flee };
+}
+
+async function act(scene: any, ru: any): Promise<void> {
+  await Promise.race([new Promise<void>(res => scene._activateUnit(ru, () => res())), wait(20000).then(() => { throw new Error('timeout aktywacji ' + ru.bu.id); })]);
+}
+/** Jedna tura: wszystkim swieza pula ruchu, potem aktywacje w podanej kolejnosci (zywe, nie ucieklinierzy sie nie pomijaja -- routed tez dzialaja). */
+async function turn(scene: any, order: any[], noLatchRefresh = false): Promise<void> {
+  scene.roundNo++;
+  if (!noLatchRefresh) scene._refreshMeleeLatch?.();
+  for (const u of order) { u.acted = false; u.moveLeft = scene._movementPointsFor(u.bu); }
+  for (const u of order) { if (!u.dead && !u.fadingOut && !u.removed) await act(scene, u); }
+}
+const snapshot = (u: any) => ({ id: u.bu.id, q: u.q, r: u.r, hp: u.bu.hp, dead: !!u.dead || u.bu.hp <= 0, routed: !!u.routed, ammo: u.ammoLeft, eng: (u.engagedWith ?? []).map((e: any) => e.bu.id) });
+
+const out: any = { done: false };
+(window as any).__fx = out;
+
+async function runScenario(name: string): Promise<any> {
+  switch (name) {
+    // S1: dwie jednostki zwiera pierwszy cios; zwarcie trwa do smierci jednej (brak odskoku/ruchu, kazda bije kazda ture).
+    case 'lock-to-death': {
+      const A = mkBU('atk', 'FxMelee'); const D = mkBU('def', 'FxMelee', 12);
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+      const { ev } = instrument(scene);
+      const rounds: any[] = [];
+      for (let i = 0; i < 14 && !d.dead && d.bu.hp > 0; i++) { await turn(scene, [a, d]); rounds.push({ a: snapshot(a), d: snapshot(d) }); }
+      return { ev, rounds, aId: a.bu.id, dId: d.bu.id, dDead: d.dead || d.bu.hp <= 0 };
+    }
+    // S1b: strazник jednego ciosu zwarcia (LOCK_ONE_STRIKE) -- bez zatrzasku zwarcia, podwojna aktywacja tej samej jednostki w turze = jeden cios.
+    case 'lock-one-strike-no-latch': {
+      const A = mkBU('atk', 'FxMelee'); const D = mkBU('def', 'FxMelee');
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+      scene._meleeLatched = false;
+      const { ev } = instrument(scene);
+      scene._doAttack(a, d, () => {}); await wait(1500); // pierwsze zwarcie (cios a -> d)
+      const mark = ev.length;
+      for (let i = 0; i < 3; i++) { await turn(scene, [a, a, d, d], true); }
+      return { ev: ev.slice(mark), latched: !!scene._meleeLatched, aId: a.bu.id, dId: d.bu.id };
+    }
+    // S2: po ciosie WRECZ jednostka spoza wyjatku STOI; Hastati/Evocati/Triari moga odskoczyc (nowy kat). Marsz + cios + reszta ruchu.
+    case 'after-strike-stand-vs-roman': {
+      const res: any = {};
+      for (const nm of ['FxMelee', 'Wojownik tyrreński', 'Hastati', 'Evocati', 'Triari']) {
+        const A = mkBU('atk', nm); const D = mkBU('def', 'FxMelee');
+        const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+        parkAll(scene); place(scene, a, 29, R); place(scene, d, 31, R);
+        scene._meleeLatched = true; // po pierwszym zderzeniu obowiazuje regula "cios, potem ruch wg reguly po ciosie"
+        d.moveLeft = 0;
+        const { ev } = instrument(scene);
+        scene.roundNo++;
+        a.acted = false; a.moveLeft = scene._movementPointsFor(a.bu); d.acted = false; d.moveLeft = scene._movementPointsFor(d.bu);
+        await act(scene, a);
+        const idx = ev.findIndex(e => e.t === 'melee');
+        res[nm] = { ev, strikeIdx: idx, movesAfter: idx < 0 ? -1 : ev.slice(idx + 1).filter(e => e.t === 'move').length, aEng: snapshot(a).eng, dEng: snapshot(d).eng, aAbort: a.postStrikeAbort ?? null };
+      }
+      return res;
+    }
+    // S3: trzeci wrog dolacza; Q100: bije pierwszego wiazacego do jego smierci, potem najstarszego z pozostalych.
+    case 'third-joins-first-engager': {
+      const A = mkBU('def', 'FxMelee'); const E1 = mkBU('atk', 'FxMelee', 14); const E2 = mkBU('atk', 'FxMelee'); const E3 = mkBU('atk', 'FxMelee');
+      const scene = makeScene([E1, E2, E3], [A]); const [e1, e2, e3] = scene.atk; const [a] = scene.def;
+      parkAll(scene); place(scene, a, 31, R); place(scene, e1, 30, R); place(scene, e2, 31, R - 1); place(scene, e3, 31, R + 1);
+      const { ev } = instrument(scene);
+      const engAfterJoin: string[][] = [];
+      for (let i = 0; i < 12; i++) {
+        await turn(scene, [e1, e2, e3, a]);
+        if (i === 0) engAfterJoin.push(snapshot(a).eng);
+        if (a.dead || a.bu.hp <= 0) break;
+        e2.bu.hp = Math.max(e2.bu.hp, 1000); e3.bu.hp = Math.max(e3.bu.hp, 1000);
+      }
+      return { ev, ids: [e1.bu.id, e2.bu.id, e3.bu.id], aId: a.bu.id, engAfterJoin, e1Dead: e1.dead || e1.bu.hp <= 0 };
+    }
+    // S4 (Q99): zblokowana jednostka gracza (tryb reczny) nie przyjmuje rozkazu ataku na innego i nie rusza sie wg rozkazow.
+    case 'manual-order-refused': {
+      const P = mkBU('atk', 'FxMelee'); const E1 = mkBU('def', 'FxMelee'); const E2 = mkBU('def', 'FxMelee');
+      const scene = makeScene([P], [E1, E2], { manual: true }); const [p] = scene.atk; const [e1, e2] = scene.def;
+      parkAll(scene); place(scene, p, 30, R); place(scene, e1, 31, R); place(scene, e2, 30, R - 2);
+      const { ev } = instrument(scene);
+      // zwarcie: wrog bije gracza (cios WRECZ wiaze obu)
+      scene._doAttack(e1, p, () => {}); await wait(1500);
+      const engBefore = snapshot(p).eng;
+      scene._selectedUnits = new Set([p.bu.id]);
+      scene._issueBattleAttack(e2.bu.id, true);
+      const orderAfterOther = p.playerOrder.type;
+      scene._issueBattleAttack(e1.bu.id, true);
+      const orderAfterEngager = p.playerOrder.type === 'attack' ? (p.playerOrder as any).targetId : p.playerOrder.type;
+      // wymuszony rozkaz ataku/ruchu mimo odmowy (np. z dyspozycji sprzed zwarcia) -- wykonanie nie przesuwa i nie zmienia celu
+      const evMark = ev.length;
+      p.playerOrder = { type: 'attack', targetId: e2.bu.id };
+      scene.roundNo++; p.acted = false; p.moveLeft = scene._movementPointsFor(p.bu); p.struckRound = -1;
+      await act(scene, p);
+      const afterAtk = ev.slice(evMark);
+      const evMark2 = ev.length;
+      p.playerOrder = { type: 'move', col: 20, row: R };
+      scene.roundNo++; p.acted = false; p.moveLeft = scene._movementPointsFor(p.bu);
+      await act(scene, p);
+      const afterMove = ev.slice(evMark2);
+      return { engBefore, orderAfterOther, orderAfterEngager, afterAtk, afterMove, pId: p.bu.id, e1Id: e1.bu.id, e2Id: e2.bu.id, pPos: [p.q, p.r] };
+    }
+    // S5 (D1/D2): strzelec strzela do przylegajacego (zuzywa pociski, bez zblokowania); po ataku WRECZ nie strzela, bije wrecz bez pociskow.
+    case 'ranged-d1-d2': {
+      const res: any = {};
+      for (const kite of [false, true]) {
+        const A = mkBU('atk', 'FxArcher'); const D = mkBU('def', 'FxMelee', 1000);
+        const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+        parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+        if (!kite) a.rangedKite = false;
+        const { ev } = instrument(scene);
+        const ammo0 = a.ammoLeft;
+        await turn(scene, [a]); // D1: strzal z pola przylegajacego (gdy kite wylaczony) albo kite + strzal
+        const afterShoot = { ev: ev.slice(), ammo: a.ammoLeft, eng: snapshot(a).eng, dEng: snapshot(d).eng, pos: [a.q, a.r] };
+        // wrog zaatakowal wrecz
+        scene._moveDeployUnit(a, 30, R); // wracamy na pole przylegle (kite mogl sie cofnac)
+        scene._doAttack(d, a, () => {}); await wait(1500);
+        const engAfterMelee = snapshot(a).eng;
+        const evMark = ev.length; const ammoMark = a.ammoLeft;
+        await turn(scene, [a, d]);
+        await turn(scene, [a, d]);
+        const evAfter = ev.slice(evMark);
+        res[kite ? 'kite' : 'nokite'] = { ammo0, afterShoot, engAfterMelee, evAfter, ammoMark, ammoEnd: a.ammoLeft, aId: a.bu.id, dId: d.bu.id };
+      }
+      return res;
+    }
+    // S6: po WYCZERPANIU pocisków strzelec bije wrecz bez zuzycia pociskow (i nie ucieka); skladu z samymi zasiegowymi dotyczy zatrzask zwarcia.
+    case 'ranged-ammo-exhausted-and-latch': {
+      const A = mkBU('atk', 'FxArcher'); const D = mkBU('def', 'FxArcher');
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+      scene._meleeLatched = false;
+      scene._refreshMeleeLatch();
+      const latchWithAmmoAdjacent = !!scene._meleeLatched; // strzelcy z pociskami, nikt nie zwarty: brak zwarcia
+      a.ammoLeft = 0; d.ammoLeft = 0;
+      scene._refreshMeleeLatch();
+      const latchAfterDry = !!scene._meleeLatched; // wyczerpane pociski = jednostka liczy sie do zwarcia
+      const { ev } = instrument(scene);
+      for (let i = 0; i < 3; i++) await turn(scene, [a, d]);
+      return { latchWithAmmoAdjacent, latchAfterDry, ev, aId: a.bu.id, dId: d.bu.id, ammoA: a.ammoLeft, ammoD: d.ammoLeft };
+    }
+    // S6b: zatrzask dla skladu z samymi jednostkami z zasiegiem po WZIECIU w zwarcie (zblokowanie przy pociskach).
+    case 'latch-ranged-only-engaged': {
+      const A = mkBU('atk', 'FxArcher'); const D = mkBU('def', 'FxArcher');
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+      scene._meleeLatched = false; scene._refreshMeleeLatch();
+      const before = !!scene._meleeLatched;
+      a.ammoLeft = 0; // atakuje wrecz (po wyczerpaniu) -> zwiera obu, mimo ze d ma pociski
+      scene._doAttack(a, d, () => {}); await wait(1500);
+      scene._refreshMeleeLatch();
+      return { before, after: !!scene._meleeLatched, dEng: snapshot(d).eng, aEng: snapshot(a).eng, dAmmo: d.ammoLeft };
+    }
+    // S7: konnica lucznicza i rydwan z lukiem po ataku wrecz: zblokowani (nie strzelaja, nie kituja, nie odskakuja), bija wrecz bez pociskow.
+    case 'mounted-ranged-locked': {
+      const res: any = {};
+      for (const nm of ['FxCavArcher', 'FxChariotArcher']) {
+        const A = mkBU('atk', nm); const D = mkBU('def', 'FxMelee');
+        const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+        parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+        const { ev } = instrument(scene);
+        scene._doAttack(d, a, () => {}); await wait(1500); // wrog bije wrecz
+        const engBefore = snapshot(a).eng; const ammo0 = a.ammoLeft; const mark = ev.length;
+        await turn(scene, [a, d]); await turn(scene, [a, d]);
+        res[nm] = { engBefore, ammo0, ammoEnd: a.ammoLeft, ev: ev.slice(mark), aId: a.bu.id, dId: d.bu.id, mounted: !!a.mounted, ranged: !!a.rangedBase };
+      }
+      return res;
+    }
+    // S8: zalamanie W TRAKCIE marszu po ciosie -> jednostka faktycznie oddana do _fleeStep (abort 'routed'), bez dalszego marszu po kacie.
+    case 'rout-mid-march-to-flee': {
+      const A = mkBU('atk', 'Hastati'); const D = mkBU('def', 'FxMelee');
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      parkAll(scene); place(scene, a, 29, R); place(scene, d, 31, R);
+      scene._meleeLatched = true; d.moveLeft = 0;
+      const { ev, flee } = instrument(scene);
+      let hops = 0; const oMove = scene._doMove.bind(scene);
+      scene._doMove = (ru: any, c: number, r: number, done: () => void) => {
+        if (ru === a && ev.some(e => e.t === 'melee')) { hops++; return oMove(ru, c, r, () => { if (hops === 1) { a.routed = true; } done(); }); }
+        return oMove(ru, c, r, done);
+      };
+      scene.roundNo++; a.acted = false; a.moveLeft = scene._movementPointsFor(a.bu);
+      await act(scene, a);
+      return { ev, flee, hops, abort: a.postStrikeAbort ?? null, aId: a.bu.id, routed: !!a.routed };
+    }
+    // S9: reczny, zblokowany gracz z rozkazem RUCH: nie przesuwa sie (Z5).
+    default: throw new Error('nieznany scenariusz ' + name);
+  }
+}
+
+async function runBattle(): Promise<any> {
+  const parse = (s: string) => s.split(',').filter(Boolean).map(p => { const [u, c] = p.split(':'); return { unitTypeId: u, count: Number(c) }; });
+  (PRESETS as any).maly = { label: 'engagement-lock', teren: q.get('teren') ?? 'Rownina', attacker: parse(q.get('atk') ?? 'Wojownik tyrreński:6'), defender: parse(q.get('def') ?? 'Wojownik tyrreński:6') };
+  const armies = buildTestArmies(units, 'maly');
+  const scene: any = new BattleScene({ attacker: armies.attacker, defender: armies.defender, teren: armies.teren, data: { units, counters, terrainCombat, cywilizacje: [] }, attackerCivLabel: 'Rzym', defenderCivLabel: 'Grecja', attackerDifficultyCombatMult: 1.05, defenderDifficultyCombatMult: 1.05 } as any);
+  scene._combatRng = rng(seed ^ 0x9e3779b9);
+  scene.renderer.setPixelRatio(0.1); scene.renderer.render = () => {};
+  const V: string[] = [];
+  const stat = { lockedStrikes: 0, lockedMovesAttempted: 0, moves: 0, melee: 0, ranged: 0, romanHops: 0, latchRound: -1, rangedWhileEngaged: 0, strikesOnNonFirst: 0, postStrikeMoveNonExempt: 0, wrongTarget: 0 };
+  const exemptNames = new Set(['hastati', 'evocati', 'triari']);
+  const isExempt = (u: any) => exemptNames.has(String(u.bu.stats?.['Jednostka'] ?? '').toLowerCase());
+  const adjEng = (u: any) => scene._liveEngagers(u).filter((e: any) => scene._canStrikeTargetFrom(u, u.q, u.r, e));
+  const oMove = scene._doMove.bind(scene);
+  scene._doMove = (ru: any, c: number, r: number, done: () => void) => {
+    if (!scene._autoBatchPlanning) {
+      stat.moves++;
+      if (!ru.routed && adjEng(ru).length > 0) { stat.lockedMovesAttempted++; V.push(`ruch zblokowanej ${ru.bu.id} r${scene.roundNo}`); }
+      if (!ru.routed && ru.struckRound === scene.roundNo && ru.struckMelee && !isExempt(ru)) { stat.postStrikeMoveNonExempt++; V.push(`ruch po ciosie wrecz nie-wyjatku ${ru.bu.id} r${scene.roundNo}`); }
+      if (!ru.routed && ru.struckRound === scene.roundNo && ru.struckMelee && isExempt(ru)) stat.romanHops++;
+    }
+    return oMove(ru, c, r, done);
+  };
+  const oMelee = scene._doMeleeAttack.bind(scene);
+  scene._doMeleeAttack = (a: any, d: any, done: () => void) => {
+    if (!scene._autoBatchPlanning) {
+      stat.melee++;
+      // atak zblokowanej jednostki idzie w pierwszego wiazacego w zasiegu (Q100); porownanie z ZYWYM stanem tuz przed ciosem (engagedWith juz zawiera d)
+      const eng = (a.engagedWith ?? []).filter((e: any) => !e.dead && !e.fadingOut && !e.removed && !e.routed && scene._canStrikeTargetFrom(a, a.q, a.r, e));
+      if (eng.length > 1 && eng[0] !== d) { stat.wrongTarget++; V.push(`cel nie jest pierwszym wiazacym ${a.bu.id}->${d.bu.id} (pierwszy ${eng[0].bu.id})`); }
+      if (eng.length > 0) stat.lockedStrikes++;
+    }
+    return oMelee(a, d, done);
+  };
+  const oRanged = scene._doRangedAttack.bind(scene);
+  scene._doRangedAttack = (a: any, d: any, done: () => void) => {
+    if (!scene._autoBatchPlanning) { stat.ranged++; if (adjEng(a).length > 0) { stat.rangedWhileEngaged++; V.push(`strzal zblokowanego ${a.bu.id}`); } }
+    return oRanged(a, d, done);
+  };
+  scene.play(() => {});
+  scene._setSpeedIdx(9, { clamp: true });
+  scene._manualMode && scene._toggleManualMode();
+  const t0 = Date.now(); const MAX = Number(q.get('max') ?? '300000');
+  while (!scene.finished && Date.now() - t0 < MAX) {
+    await wait(500);
+    if (stat.latchRound < 0 && scene._meleeLatched) stat.latchRound = scene.roundNo;
+  }
+  const a = (u: any) => !u.dead && !u.removed && u.bu.hp > 0;
+  return { stat, V: V.slice(0, 25), violations: V.length, rounds: scene.roundNo, finished: !!scene.finished, alive: { atk: scene.atk.filter(a).length, def: scene.def.filter(a).length }, latchEnd: !!scene._meleeLatched, ms: Date.now() - t0 };
+}
+
+(async () => {
+  try {
+    out.result = q.get('mode') === 'battle' ? await runBattle() : await runScenario(sc);
+  } catch (e: any) { out.error = String(e?.stack ?? e); }
+  out.done = true;
+})();
+(window as any).__fxReady = true;
