@@ -10,11 +10,11 @@
 ## B. Zwarcie — wszystkie jednostki
 5. Dwie jednostki, które weszły w zwarcie, są zblokowane wzajemnie: oba kierunki (atakujący i broniący). Walczą ze sobą aż jedna zginie albo zostanie rozbita (ucieczka z morale).
 6. Zblokowana jednostka nie może się przesunąć w inne miejsce (żadnego odskoku po ciosie, żadnej zmiany kąta). Musi dalej walczyć. To ANULUJE decyzję Q64 („po ciosie stoi albo zmienia kąt”) dla wszystkich jednostek poza wyjątkiem z pkt 7.
-7. WYJĄTEK: Hastati (i, wg właściciela, jednostki rzymskie — manipuły): mogą uderzyć i odskoczyć w inne miejsce (reguła Q64 dla nich zostaje).
+7. WYJĄTEK (manipuły; potwierdzone przez właściciela 2026-12-07): Hastati, Evocati i Triari NIE są zblokowane atakiem innej jednostki; po ciosie mogą odskoczyć i zaatakować z innej strony (z boku lub z tyłu) — reguła Q64 zostaje dla tych trzech. Wojownik tyrreński (kultura rzymska) NIE ma wyjątku.
 8. Obowiązuje gracza i AI tak samo. W bitwie ręcznej jednostka robi tylko ruchy wskazane przez gracza, oprócz ucieczki (Q70=A); zblokowana jednostka nie przesuwa się ręcznie, uciec może tylko przez rozbicie.
 
 ## C. Piechota z oszczepami „jak Hastati”
-9. Hastati, Wojownik germański, Thorakites, Gaesatae (+ Evocati, Drużynnik do potwierdzenia): zasięg 1; najpierw rzucają WSZYSTKIE oszczepy (tyle rzutów, ile mają pocisków), potem walczą wręcz. Liczby pocisków i ataku dystansowego dla Thorakites i Gaesatae do ustalenia.
+9. Hastati, Evocati (rzymscy; potwierdzone), Wojownik germański, Thorakites, Gaesatae (+ Drużynnik do potwierdzenia; Triari NIE jest hybrydą): zasięg 1; najpierw rzucają WSZYSTKIE oszczepy (tyle rzutów, ile mają pocisków), potem walczą wręcz. Liczby pocisków i ataku dystansowego dla Thorakites i Gaesatae do ustalenia.
 
 ## D. Pozostaje bez zmian
 10. Pościg za rozbitymi (Q67=A) i ucieczka z morale. Zasady dotyczą jednostek, nie ekonomii ani mapy.
