@@ -1,0 +1,2 @@
+2-4 402 [('spichlerz', 30), ('garncarnia', 15), ('stolarnia', 10), ('palac', 6), ('kamieniarski', 2), ('studnia', 2), ('mury_kamienne', 1)]
+5+ 550 [('garncarnia', 86), ('spichlerz', 84), ('stolarnia', 79), ('palac', 75), ('kamieniarski', 64), ('cegielnia', 46), ('targowisko', 46), ('studnia', 39), ('mury_kamienne', 33), ('odlewnia_brazu', 32), ('koszary', 27), ('stela', 23), ('kuznia', 15), ('port', 14)]

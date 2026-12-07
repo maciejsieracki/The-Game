@@ -1,0 +1,44 @@
+Error: tura nie przechodzi: {"ms":2366.699999999255,"turn0":22,"turn1":22}
+    at main (/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/e3/run.cjs:132:35)
+actions [{'turn': 21, 'action': 'tax-raise', 'label': 'Zwiększ podatek do 90%'}]
+21 1
+odukcja: Memfis
+Kolejka pusta — wybierz budynek
+OTWÓRZ →
+⛔
+WYDARZENIE
+Nie można zakończyć tury
+Zwiększ podatek do 90%
+Zmienię sam
+Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 8. Pomogą: podatek złota: +9 złota/turę; rozwiązanie jednostek (złoto): +16 złota/turę. Podnieś podatek o 60 pkt % (kosztem Nauki), aby skarbiec po zakończeniu tury wyszedł co najmniej na zero.
+✕
+WYKONAJ
+1
+ZAKOŃCZ TURĘ
+TURA 21 · 3000 P.N.E.
+ODKRYŁEŚ NOWĄ C
+['CIVPEDIA', 'MENU', '−', '+', '⛶', 'Zamknij wszystkie informacyjne', 'Dyplomacja\n0', 'Ważne\n1', 'Inne\n0', 'OTWÓRZ →', 'Zwiększ podatek do 90%', 'Zmienię sam', 'WYKONAJ\n1', 'ZAKOŃCZ TURĘ', 'AUDIENCJA', 'ZAMKNIJ']
+22 1
+morskie rajdy mogą niszczyć nadmorskie ulepszenia na mapie. Jeśli masz takie pola, sprawdzaj ich stan po rajdach.
+Error: tura nie przechodzi: {"ms":2316.099999997765,"turn0":18,"turn1":18}
+    at main (/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/e3/run.cjs:132:35)
+actions None
+18 1
+jne
+Dyplomacja
+0
+Ważne
+1
+Inne
+0
+WYMAGA DECYZJI
+Produkcja: Memfis
+Kolejka pusta — wybierz budynek
+OTWÓRZ →
+⛔
+WYDARZENIE
+Nie można zakończyć tury
+Zmienię sam
+Nie można zakończyć tury. Skarbiec (złoto): po zakończeniu tury zabraknie 13. Pomogą: podatek złota: +6 złota/turę; rozwiązanie jednostek (złoto): +16 złota/turę. Nawet maksymalny podatek nie wystarczy — zmniejsz wydatki (rozwiąż jednostki).
+✕
+WYKONAJ

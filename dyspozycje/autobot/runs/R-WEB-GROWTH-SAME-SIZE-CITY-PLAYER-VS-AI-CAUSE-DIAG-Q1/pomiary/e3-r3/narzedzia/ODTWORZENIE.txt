@@ -1,0 +1,33 @@
+ODTWORZENIE POMIARU E3 (runda 3) -- WSZYSTKO W KOPII POZA REPO, repo gry NIETKNIETE
+(poprawka obrony r3: kolejnosc wariantow i etykiety metadanych wg zarzutow 4a/4b Evaluatora)
+
+Kopia gry: skopiuj gra/ (baza a6529ed8a594f0304ee4c7dfcd59eb543f04f319) do katalogu KOPIA/gra-p, w nim `npm ci --ignore-scripts`.
+
+Kroki WSPOLNE (wykonaj raz, w tej kolejnosci; kazdy skrypt modyfikuje gra-p/src/main.ts i ASERTUJE, ze podmieniany tekst wystepuje dokladnie raz):
+  1. python3 -I patch-dump.py           # rozszerzony __growthAudit.dump (rozbicie WZROST% z silnika, wlasciciel heksow, ownerKind, zapasy, budynki, ulepszenia d<=2)
+  2. python3 -I patch-extra.py          # szLines (rozbicie Szczescia) + window.__growthUnitPace (koszt jednostek); wpisuje na stale wzrostLudnosciPace 'wysoki' (x1,5)
+  2a. ZAPISZ migawke: cp gra-p/src/main.ts KOPIA/main.ts.post2   (UWAGA: w runie r3 migawka NIE zostala zachowana; odtworzenie wymaga tego kroku)
+
+Warianty (KAZDY zaczyna sie od przywrocenia migawki: cp KOPIA/main.ts.post2 gra-p/src/main.ts; patche nie sa idempotentne):
+  3a. WARIANT B (baza):      bez patcha;                     cd gra-p && npx vite build --outDir ../dist-B
+  3b. WARIANT C (kontrola):  python3 -I patch-ctrl.py        (wylacza dla gracza bilans z przeplywu i klamp Racji; BEZ haka giveBuildings); cd gra-p && npx vite build --outDir ../dist-C
+  3c. WARIANT D (budynki):   python3 -I patch-build.py       (hak giveBuildings + skarbiec >= 500; baza regul); cd gra-p && npx vite build --outDir ../dist-D
+  3d. WARIANT E (C + D):     python3 -I patch-build.py ctrl  (hak giveBuildings + wylaczenia z 3b); cd gra-p && npx vite build --outDir ../dist-E
+  Wariant Cw (ziarno 7, koszt jednostek wysoki): jak 3b, dist-Cw.
+
+Przebieg:  S=<KOPIA> bash batch.sh <dist> <out> <koszt-jednostek: niski|normalny|wysoki> [budynki,po,przecinku]
+           (batch.sh uruchamia run3.cjs dla ziaren 42 7 123 4242, 40 tur, poziom gry normal (argument --diff normal), egipt; wymaga pliku run3.cjs i Chrome)
+
+Analiza:   analyze.py <out> <plik.md> 5 40 ; happy.py ; cf.py ; cmp.py <plik.md> etykieta=katalog ... ; bfreq.py <out>
+Surowe zrzuty (gzip): ../surowe/out-*/ ; wyniki gotowe: ../wyniki/
+
+ETYKIETY W METADANYCH (wazne, zarzut 4a):
+  - settings.wzrostLudnosciPace w surowych JSON = 'normalny' to ETYKIETA argumentu --pace z run3.cjs, a NIE wartosc faktyczna.
+  - Faktyczne tempo wzrostu ludnosci = 'wysoki' (x1,5), bo patch-extra.py wpisuje je na stale (sprawdzalne: total/paceBaseTotal = 1,5).
+  - Nazwy plikow "-normalny" odnosza sie do kosztu jednostek (kosztJednostekPace), nie do tempa wzrostu.
+  - naglowek run3.cjs ("--diff hard", "egypt-growth-audit-run") jest nieaktualny: domyslny poziom w kodzie to 'hard', ale batch.sh przekazuje --diff normal; settings.gameDifficulty w danych = 'normal'.
+
+Ustawienia MAKSYMALNE wg ZASADY TESTOWANIA: Racja = 6 (maksimum) i Praca na ulepszenia = 100% dla kazdego wlasciciela (run3.cjs),
+poziom kultury/religii 'trudny' (gracz i AI), barbarzyncy 'trudny', tempo wzrostu ludnosci 'wysoki' (x1,5, faktyczne),
+koszt jednostek: seria glowna 'normalny' (ODSTEPSTWO od maksimum, patrz raport: przy 'wysoki' gracz nie moze zakonczyc tury od T18-22 w 3 z 4 ziaren),
+poziom trudnosci gry: 'Normalna' (wymog GOAL; inne poziomy nie mierzono).
