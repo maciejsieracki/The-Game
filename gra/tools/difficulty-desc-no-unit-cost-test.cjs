@@ -56,5 +56,24 @@ descs.forEach((d, i) => {
   check('opis ' + i + ' wymienia budynki i badania', /budynki/.test(d) && /badania/.test(d), d);
 });
 
+// Kopia tekstu w kodzie: tooltipy kreatora (applyDifficultyTooltipContent w newGameFlow.ts)
+// nadpisuja row.descs w czasie dzialania -- to ten tekst widzi gracz, wiec musi byc czysty.
+const NGF = path.join(GRA_ROOT, 'src', 'ui', 'newGameFlow.ts');
+const ngfSrc = fs.readFileSync(NGF, 'utf8');
+const fnStart = ngfSrc.indexOf('function applyDifficultyTooltipContent');
+const fnEnd = fnStart >= 0 ? ngfSrc.indexOf('applyDifficultyTooltipContent();', fnStart) : -1;
+check('znaleziono applyDifficultyTooltipContent w newGameFlow.ts', fnStart >= 0 && fnEnd > fnStart);
+const fnBody = fnStart >= 0 && fnEnd > fnStart ? ngfSrc.slice(fnStart, fnEnd) : '';
+const tooltipBlocks = fnBody.split('row.descs[').slice(1);
+check('tooltip kreatora ma 3 przypisania row.descs', tooltipBlocks.length === 3, tooltipBlocks.length);
+tooltipBlocks.forEach((blk, i) => {
+  // blok = tresc od przypisania do kolejnego (lub konca funkcji); tylko literaly tekstu
+  const text = (blk.match(/'[^']*'/g) || []).join('');
+  check('tooltip kreatora ' + i + ' nie wymienia jednostek', !jednostki.test(text), text);
+  if (!/Symetryczne/.test(text)) {
+    check('tooltip kreatora ' + i + ' wymienia budynki i badania', /budynki/.test(text) && /badania/.test(text), text);
+  }
+});
+
 console.log('WYNIK: ' + pass + ' ok, ' + fail + ' FAIL');
 process.exit(fail === 0 ? 0 : 1);

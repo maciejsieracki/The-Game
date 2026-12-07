@@ -1,13 +1,14 @@
 /**
  * difficulty-cost.ts
- * Asymetria kosztow (budynki, jednostki, badania) i progu wzrostu ludnosci
+ * Asymetria kosztow (budynki, badania) i progu wzrostu ludnosci
+ * (koszt jednostek NIE zalezy od trudnosci -- patrz production.ts unitMoneyCost)
  * wg poziomu trudnosci.
  *
  * Dziala ON TOP OF tempa z kreatora (niski/normalny/wysoki budynki/jednostki,
  * szybka/standardowa/dluga badania, wysoki/normalny/wolny wzrost ludnosci).
  * Baza = wybor gracza w kreatorze mapy.
  *
- * Koszty (budynki/jednostki/badania):
+ * Koszty (budynki/badania):
  *   Normalna: gracz i AI + panstwa miast — x1.
  *   Latwa:    gracz x1, AI + panstwa miast x2 wzgledem gracza.
  *   Trudna:   gracz x2, AI + panstwa miast x1 (standard).
