@@ -9380,8 +9380,8 @@ export class BattleScene {
     if (engagers.length === 0) return false;
     // Wiazacy, ktory odszedl poza zasieg 1 (np. wyjatek rzymski zmienil kat), zrywa wiazanie z ta jednostka; kolejnosc (kto pierwszy) zostaje.
     const adjacent = engagers.filter(e => this._canStrikeTargetFrom(ru, ru.q, ru.r, e));
-    if (adjacent.length === 0) { ru.engagedWith = []; return false; }
-    if (adjacent.length < engagers.length) ru.engagedWith = adjacent;
+    if (adjacent.length === 0) { ru.engagedWith = []; return false; } // /*ENGAGED_RESET*/
+    if (adjacent.length < engagers.length) ru.engagedWith = adjacent; // /*PRUNE*/
     // ONE_STRIKE dla zwarcia (zarzut 8 Evaluatora): marker wlasny zwarcia, niezalezny od reguly pelnego ruchu (_fullMoveRuleActive).
     if (ru.lockStruckRound === this.roundNo /*LOCK_ONE_STRIKE*/) { done(); return true; }
     ru.lockStruckRound = this.roundNo;
@@ -9450,7 +9450,7 @@ export class BattleScene {
         if (ru.fleeBudgetRound !== this.roundNo) {
           const spent = Math.max(0, this._movementPointsFor(ru.bu) - ru.moveLeft);
           ru.fleeBudgetRound = this.roundNo;
-          ru.moveLeft = Math.max(0, Math.min(ru.moveLeft, this._fleeMovePointsFor(ru.bu) - spent));
+          ru.moveLeft = Math.max(0, Math.min(ru.moveLeft, this._fleeMovePointsFor(ru.bu) - spent)); // /*ROUTBUDGET*/
         }
         this._fleeStep(ru, done); /*POST_STRIKE_ROUT_FLEE*/
         return;
@@ -19802,19 +19802,22 @@ export class BattleScene {
   private _issueBattleAttack(targetId: string, queueOnly: boolean): void {
     const ids = this._collectOrderUnitIds();
     if (ids.length === 0) return;
-    let lockedRefused = 0;
+    let lockedRefused = 0; let acceptedOrders = 0;
     for (const id of ids) {
       const u = this._findPlayerUnit(id);
       if (!u || u.dead) continue;
       // Q99=A (wlasciciel 2026-12-07): zblokowana jednostka walczy tylko z wiazacym -- rozkaz ataku na innego wroga nie jest przyjmowany.
       if (this._liveEngagers(u).length > 0 && !this._liveEngagers(u).some(e => e.bu.id === targetId)) { lockedRefused++; continue; } // /*LOCK_ORDER_REFUSE*/
+      acceptedOrders++;
       u.playerOrder = { type: 'attack', targetId };
       if (queueOnly) this._queuedOrderUnitIds.add(id);
       else this._queuedOrderUnitIds.delete(id);
     }
     this._refreshQueuedOrderVisuals();
     const tgt = this._enemyRoster().find(d => d.bu.id === targetId);
-    this._showOrderFeedback(lockedRefused > 0 ? 'ZBLOKOWANA: walczy tylko z wiazacym' : queueOnly ? 'Dyspozycja ATAK' : 'ATAK: ' + (tgt?.bu.nazwa ?? ''));
+    // Komunikat grupy: czesc zblokowana i czesc przyjeta -> potwierdzenie ataku + jawna uwaga o zablokowanych (nie tylko 'ZBLOKOWANA').
+    const base = queueOnly ? 'Dyspozycja ATAK' : 'ATAK: ' + (tgt?.bu.nazwa ?? '');
+    this._showOrderFeedback(lockedRefused === 0 ? base : acceptedOrders === 0 ? 'ZBLOKOWANA: walczy tylko z wiazacym' : base + ' (zablokowane: tylko z wiazacym)');
     if (!queueOnly) {
       this._executeUnitsImmediate(ids);
       this._advanceToNextBattleUnit(new Set(ids));

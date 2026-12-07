@@ -263,14 +263,55 @@ async function runScenario(name: string): Promise<any> {
       parkAll(scene); place(scene, a, 29, R); place(scene, d, 31, R);
       scene._meleeLatched = true; d.moveLeft = 0;
       const { ev, flee } = instrument(scene);
+      const fleeIn: any[] = []; const curFlee = scene._fleeStep;
+      scene._fleeStep = (ru: any, done: () => void) => { fleeIn.push({ ml: ru.moveLeft, mp: scene._movementPointsFor(ru.bu), fmp: scene._fleeMovePointsFor(ru.bu) }); return curFlee(ru, done); };
+      let routAt: any = null;
       let hops = 0; const oMove = scene._doMove.bind(scene);
       scene._doMove = (ru: any, c: number, r: number, done: () => void) => {
-        if (ru === a && ev.some(e => e.t === 'melee')) { hops++; return oMove(ru, c, r, () => { if (hops === 1) { a.routed = true; } done(); }); }
+        if (ru === a && ev.some(e => e.t === 'melee')) { hops++; return oMove(ru, c, r, () => { if (hops === 1) { routAt = { ml: a.moveLeft, mp: scene._movementPointsFor(a.bu) }; a.routed = true; } done(); }); }
         return oMove(ru, c, r, done);
       };
       scene.roundNo++; a.acted = false; a.moveLeft = scene._movementPointsFor(a.bu);
       await act(scene, a);
-      return { ev, flee, hops, abort: a.postStrikeAbort ?? null, aId: a.bu.id, routed: !!a.routed };
+      return { ev, flee, hops, abort: a.postStrikeAbort ?? null, aId: a.bu.id, routed: !!a.routed, fleeIn, routAt };
+    }
+    // S10: sprzatanie wiazan (PRUNE / ENGAGED_RESET): wiazacy odszedl poza zasieg 1 -> znika z engagedWith; gdy nikt nie przylega -> lista pusta.
+    case 'engage-prune-reset': {
+      const res: any = {};
+      { // P: dwoch wiazacych, E1 odchodzi -> po aktywacji zostaje tylko zyjacy w zasiegu E2 (PRUNE)
+        const A = mkBU('atk', 'FxMelee'); const E1 = mkBU('def', 'FxMelee'); const E2 = mkBU('def', 'FxMelee');
+        const scene = makeScene([A], [E1, E2]); const [a] = scene.atk; const [e1, e2] = scene.def;
+        parkAll(scene); place(scene, a, 30, R); place(scene, e1, 31, R); place(scene, e2, 29, R);
+        scene._doAttack(e1, a, () => {}); await wait(1500);
+        scene._doAttack(e2, a, () => {}); await wait(1500);
+        const before = snapshot(a).eng;
+        scene._moveDeployUnit(e1, 40, R);
+        await turn(scene, [a]);
+        res.prune = { before, after: snapshot(a).eng, e1Id: e1.bu.id, e2Id: e2.bu.id };
+      }
+      { // R: jedyny wiazacy odszedl poza zasieg -> engagedWith pusta (ENGAGED_RESET)
+        const A = mkBU('atk', 'FxMelee'); const E1 = mkBU('def', 'FxMelee');
+        const scene = makeScene([A], [E1]); const [a] = scene.atk; const [e1] = scene.def;
+        parkAll(scene); place(scene, a, 30, R); place(scene, e1, 31, R);
+        scene._doAttack(e1, a, () => {}); await wait(1500);
+        const before = snapshot(a).eng;
+        scene._moveDeployUnit(e1, 40, R);
+        await turn(scene, [a]);
+        res.reset = { before, after: snapshot(a).eng, e1Id: e1.bu.id };
+      }
+      return res;
+    }
+    // S11 (Q99, zarzut 3): rozkaz grupowy, czesc zblokowana (odmowa) i czesc wolna (przyjeta) -- przyjeta dostaje rozkaz, zblokowana nie; komunikat mowi o obu.
+    case 'manual-group-order-mixed': {
+      const P = mkBU('atk', 'FxMelee'); const Q = mkBU('atk', 'FxMelee'); const E1 = mkBU('def', 'FxMelee'); const E2 = mkBU('def', 'FxMelee');
+      const scene = makeScene([P, Q], [E1, E2], { manual: true }); const [p, qq] = scene.atk; const [e1, e2] = scene.def;
+      parkAll(scene); place(scene, p, 30, R); place(scene, qq, 26, R); place(scene, e1, 31, R); place(scene, e2, 26, R - 3);
+      scene._doAttack(e1, p, () => {}); await wait(1500);
+      const msgs: string[] = []; const oFb = scene._showOrderFeedback.bind(scene);
+      scene._showOrderFeedback = (m: string) => { msgs.push(m); return oFb(m); };
+      scene._selectedUnits = new Set([p.bu.id, qq.bu.id]);
+      scene._issueBattleAttack(e2.bu.id, true);
+      return { pOrder: p.playerOrder.type, qOrder: qq.playerOrder.type, qTarget: qq.playerOrder.targetId ?? null, e2Id: e2.bu.id, pId: p.bu.id, qId: qq.bu.id, msgs };
     }
     // S9: reczny, zblokowany gracz z rozkazem RUCH: nie przesuwa sie (Z5).
     default: throw new Error('nieznany scenariusz ' + name);

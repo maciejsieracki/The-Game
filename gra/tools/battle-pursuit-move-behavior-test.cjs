@@ -23,6 +23,9 @@ const { createServer } = require('vite');
 const root = path.resolve(__dirname, '..');
 const exe = [process.env.CHROMIUM_PATH, (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium')].find(p => p && fs.existsSync(p));
 const SEEDS = (process.env.BPM_SEEDS || '1,2,3').split(',').map(Number);
+// Mutacja RANGED_BFS_FALLBACK (zarzut 1 Evaluatora): jej wykrycie mierzone na ziarnach 1-4 (ziarno 4 = jedyne, na ktorym mutacja daje wastedInf > 0);
+// ziarno 4 bez mutacji daje wastedInf=1 (archer po zwarciu z rozkazem 1A 'wyczerpane pociski: cofnij sie i TRZYMAJ'), wiec NIE wchodzi do przebiegu 'code'.
+const MUT_SEEDS = (process.env.BPM_MUT_SEEDS || '1,2,3,4').split(',').map(Number);
 const MAX_MS = Number(process.env.BPM_MAX_MS || 400000);
 const ATK = 'Hastati:8,Lucznik:6,Konnica:4';
 const DEF = 'Hastati:14';
@@ -162,7 +165,7 @@ function authenticityChecks() {
   const out = {};
   for (const p of parts) {
     const agg = { arbPathCav: 0, pingpong: 0, uniqueCells: 0, freeSteps: 0, freePool: 0, allSteps: 0, allPool: 0, blockedActs: 0, wastedActs: 0, mutSensitive: 0, infActs: 0, wastedInf: 0, afterStrikeInf: 0, afterStrikeCav: 0, preLatch: 0, exempt: 0 };
-    for (const seed of SEEDS) {
+    for (const seed of (p === 'mutD' ? MUT_SEEDS : SEEDS)) {
       const m = metrics(await run(p === 'mutA' ? '/*PATH_RESERVE*/ true' : p === 'mutB' ? '/*CAV_TRAIL*/ ru.cavTrail?.has(nk)' : p === 'mutC' ? '/*RESUME_AFTER_PLAN*/' : p === 'mutD' ? '/*RANGED_BFS_FALLBACK*/' : null, seed));
       console.log(p, 'seed', seed, JSON.stringify(m));
       for (const k of Object.keys(agg)) agg[k] += m[k];
