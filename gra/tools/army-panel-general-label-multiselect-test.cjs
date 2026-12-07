@@ -142,8 +142,17 @@ window.__css = UNIT_CONTEXT_PANEL_CSS;
     entryPoints: [ENTRY], bundle: true, platform: 'browser', format: 'iife', target: 'es2020',
     outfile: OUT, absWorkingDir: GRA,
     plugins: [{ name: 'brand-asset-stub', setup(build) {
-      build.onResolve({ filter: /icons\/brandAssets$/ }, () => ({ path: BRAND_STUB }));
+      build.onResolve({ filter: /brandAssets$/ }, () => ({ path: BRAND_STUB }));
       build.onResolve({ filter: /brandTokenVars$/ }, () => ({ path: BRAND_TOKENS_STUB }));
+      // Vite obsluguje import `*.svg?raw` jako tekst; esbuild tego nie robi. Harness laduje go sam (tylko w buildzie testowym).
+      build.onResolve({ filter: /\.svg\?raw$/ }, args => ({
+        path: path.resolve(args.resolveDir, args.path.replace(/\?raw$/, '')),
+        namespace: 'svg-raw',
+      }));
+      build.onLoad({ filter: /.*/, namespace: 'svg-raw' }, args => ({
+        contents: fs.readFileSync(args.path, 'utf8'),
+        loader: 'text',
+      }));
     } }],
     logLevel: 'silent',
   });

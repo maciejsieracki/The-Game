@@ -237,7 +237,7 @@ async function main() {
     && mainSource.includes('u.followGeneral = true')
     && mainSource.includes('planEnabledGeneralFollowMarches')
     && mainSource.includes('active.inGarnizon !== true && !active.oblegaCityId')
-    && instantApplySource.includes('syncGeneralMarchTargets();')
+    && instantApplySource.includes('syncGeneralMarchTargets(true);')
     && instantApplySource.includes('An instant end-turn segment can move the commander away from followers')
     && mainSource.includes('planGeneralFollowMarch(unit, point, targetId)')
     && mainSource.includes('enqueue: unitIds => enqueueMarchSegments(unitIds)'),

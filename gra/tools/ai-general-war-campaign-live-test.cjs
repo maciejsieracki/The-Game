@@ -1,6 +1,7 @@
 'use strict';
 
 const { TMPDIR_RUN_ID } = require('./_tmp-unique.cjs');
+const { applyMaxLevel, readLevel } = require('./generals-max-level.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
@@ -19,8 +20,9 @@ function check(label, ok, detail) {
 
 async function main() {
   const startedAt = Date.now();
-  execFileSync('node', ['./node_modules/vite/bin/vite.js', 'build', '--config', 'tools/ai-general-war-campaign-live.vite.config.ts'], {
-    cwd: ROOT, stdio: 'inherit', timeout: 120000,
+  // --outDir: serwujemy DIST z sufiksem TMPDIR_RUN_ID; config ma stala sciezke, wiec nadpisujemy ja tu.
+  execFileSync('node', ['./node_modules/vite/bin/vite.js', 'build', '--config', 'tools/ai-general-war-campaign-live.vite.config.ts', '--outDir', DIST], {
+    cwd: ROOT, stdio: 'inherit', timeout: 300000,
   });
   const browser = await chromium.launch({
     headless: true,
@@ -52,6 +54,10 @@ async function main() {
     await new Promise(resolve => setTimeout(resolve, 300));
     await page.goto('http://127.0.0.1:18742/', { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => window.__generalRuntime?.ready, undefined, { timeout: 20000 });
+    await applyMaxLevel(page);
+    const level = await readLevel(page);
+    check('campaign test runs at maximum level (difficulty Trudny, unit cost Wysoki x4)',
+      level.difficulty === 'Trudny' && level.kosztJednostekPace === 'wysoki', level);
     await page.evaluate(() => window.__generalRuntime.start(981042));
     await page.waitForFunction(() => window.__generalRuntime && document.querySelector('canvas'), undefined, { timeout: 180000 });
     const founded = await page.evaluate(() => window.__generalRuntime.foundCity());
