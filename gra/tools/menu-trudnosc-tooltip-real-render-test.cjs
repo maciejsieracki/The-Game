@@ -138,9 +138,9 @@ async function clickArrow(row, dir) {
 
 /** Kotwice treściowe per poziom — muszą pochodzić ze świeżo zweryfikowanych liczb, nie z pamięci. */
 const EXPECTED = {
-  'Łatwy': [/AI.*×2 za budynki|jednostki i badania/i, /nie przejmuj/i],
+  'Łatwy': [/AI.*×2 za budynki\/badania|×2 budynki i badania/i, /nie przejmuj/i],
   'Normalny': [/Symetryczne koszty/i, /\+10% produkcji/i],
-  'Trudny': [/Gracz płaci ×2/i, /\+25% produkcji/i, /\+5% do walki/i],
+  'Trudny': [/Gracz płaci ×2 za budynki\/badania/i, /\+25% produkcji/i, /\+5% do walki/i],
 };
 
 async function main() {

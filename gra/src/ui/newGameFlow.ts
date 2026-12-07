@@ -32,6 +32,7 @@ import {
   DEFAULT_RENDER_QUALITY,
   bundledMapQualityFromLabel,
   civTypesMenuForMapLabel,
+  civTypesTripleForMapLabel,
   defaultCivTypesFromMapLabel,
   maxCivTypesForStartEpoch,
   MAX_TYPY_CYWILIZACJI_MENU,
@@ -805,15 +806,18 @@ function applyDifficultyTooltipContent(): void {
   const idxHard = row.opts.indexOf('Trudny');
   if (idxEasy < 0 || idxNormal < 0 || idxHard < 0) return; // struktura się zmieniła — nie zgaduj, zostaw oryginał
   row.descs[idxEasy] =
-    'Gracz płaci ×1 (AI/miasta-państwa ×2 za budynki/jednostki/badania), rośnie normalnie ' +
-    '(AI ×2 wolniej). AI bez bonusu produkcji/nauki/walki, mniej agresywna. Barbarzyńcy nie ' +
+    'Gracz płaci ×1 (AI/miasta-państwa ×2 za budynki/badania), rośnie normalnie ' +
+    '(AI ×2 wolniej). Wzrost ludności: gracz +2% na turę, AI bez premii. ' +
+    'AI bez bonusu produkcji/nauki/walki, mniej agresywna. Barbarzyńcy nie ' +
     'przejmują miast. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
   row.descs[idxNormal] =
     'Symetryczne koszty i tempo wzrostu — gracz i AI na tych samych mnożnikach (×1). ' +
+    'Wzrost ludności: gracz i AI +1% na turę. ' +
     'AI: +10% produkcji, +1 nauki/turę, bez bonusu walki. Umiarkowana agresja i częstość ' +
     'barbarzyńców. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
   row.descs[idxHard] =
-    'Gracz płaci ×2 za budynki/jednostki/badania i rośnie ×2 wolniej (AI rośnie ×2 szybciej). ' +
+    'Gracz płaci ×2 za budynki/badania i rośnie ×2 wolniej (AI rośnie ×2 szybciej). ' +
+    'Wzrost ludności: gracz bez premii, AI +2% na turę. ' +
     'AI: +25% produkcji, +2 nauki/turę, +5% do walki. Dodatkowo: AI agresywniejsza dyplomatycznie ' +
     'i militarnie, ostrzejsze progi dyplomacji, więcej barbarzyńców (mogą przejąć puste miasto) i ' +
     'częstsze najazdy morskie. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
@@ -832,6 +836,27 @@ function syncMiastaPanstwaOptions(): void {
   cityRow.descs = bundle.descs;
   const keepIdx = prev != null ? bundle.opts.indexOf(prev) : -1;
   cityRow.idx = keepIdx >= 0 ? keepIdx : bundle.domyslny;
+}
+
+/**
+ * R-WEB-NEWGAME-WIZARD-STONE-AGE-OPPONENTS-LIMIT-NOTICE-Q1 (Q104=C): napis w kreatorze, gdy w
+ * Epoce Kamienia limit rywali wynika z puli cywilizacji epoki (a nie z menu rozmiaru mapy).
+ * N = nacje dostępne przy starcie w epoce (`maxCivTypesForStartEpoch`), M = N − 1 — liczone
+ * z danych, nic nie zaszyte na sztywno. Null poza Epoką Kamienia oraz gdy limit mapy jest
+ * niższy niż pula epoki (wtedy napis nie wynika z epoki).
+ * / EN: note shown only in the Stone Age when the opponent cap comes from the epoch pool
+ * (N civs available at start, rivals max = N − 1); null otherwise.
+ */
+export function stoneAgeRivalsLimitNotice(
+  menuLabel: string,
+  epochId: string,
+  civRoster: readonly CivEntryEpochRow[],
+): string | null {
+  if (epochId !== 'kamien' || civRoster.length === 0) return null;
+  const epochN = maxCivTypesForStartEpoch('kamien', civRoster);
+  const mapMax = civTypesTripleForMapLabel(menuLabel, 'kamien').max;
+  if (epochN <= 1 || mapMax < epochN) return null;
+  return `W Epoce Kamienia jest tylko ${epochN} cywilizacji, więc rywali może być najwyżej ${epochN - 1}.`;
 }
 
 function civRosterRows(): CivEntryEpochRow[] {
@@ -2344,6 +2369,14 @@ function renderSettStep(host: HTMLElement): void {
   renderSettingRows(layout, SETT_MAIN_GRID_KEYS);
   renderAiCivPicker(layout);
   host.appendChild(layout);
+  // R-WEB-NEWGAME-WIZARD-STONE-AGE-OPPONENTS-LIMIT-NOTICE-Q1 (Q104=C): napis o limicie rywali
+  // w Epoce Kamienia (tylko gdy limit wynika z puli epoki; liczby z danych).
+  const stoneNotice = stoneAgeRivalsLimitNotice(
+    settingValue('map_size') || 'Standardowy',
+    selEpoch,
+    civRosterRows(),
+  );
+  if (stoneNotice) host.appendChild(el('div', 'sett-note stone-opp-notice', stoneNotice));
 
   const preview = currentStartPreview();
   if (preview) {

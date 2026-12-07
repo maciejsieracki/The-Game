@@ -48,6 +48,8 @@ Trudność zmienia **liczby**, nie reguły counterów ani dyplomacji.
 | **Normalny** | +10% pracy w miastach | +1 nauka/turę | +1 jednostka startowa |
 | **Trudny** | +25% pracy | 0 (w danych v1) | +1 miasto startowe, +5% walki |
 
+**Wzrost ludności** (premia cywilizacji, odwrotnie niż u gracza): AI — **Łatwy 0%**, **Normalny +1%**, **Trudny +2%** na turę; gracz — Łatwy +2%, Normalny +1%, Trudny 0%. Na Łatwym rośniesz szybciej niż AI, na Trudnym AI rośnie szybciej od ciebie.
+
 Na **Normalnym** AI ma niewielką przewagę ekonomiczną — kompensuj ją Spichlerzem, suwakami i wczesnym podbojem słabszego miasta-państwa.
 
 AI **nie powinno** widzieć jednostek w mgle poza zasięgiem zwiadu (docelowy standard uczciwej gry).

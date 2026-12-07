@@ -2491,6 +2491,8 @@ export function previewCityEconomy(
       wealthPoziom: wt.poziom,
       spichlerzState,
       civKey: growthCivByOwner.get(city.ownerId) ?? null,
+      // R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2 (Q103=B): premia trudności AI dla każdej cywilizacji AI, także rywala.
+      difficultyCivKey: ownerCivByOwnerId.get(city.ownerId) ?? null,
       ownerEra: resolveOwnerEra?.(city.ownerId) ?? playerEra,
       isHumanOwner: humanOwnerIds.includes(city.ownerId),
       difficulty,
@@ -3223,6 +3225,7 @@ export function advanceCityEconomy(
       wealthPoziom: wt.poziom,
       spichlerzState,
       civKey: growthCivByOwner.get(city.ownerId) ?? null,
+      difficultyCivKey: ownerCivByOwnerId.get(city.ownerId) ?? null,
       ownerEra,
       isHumanOwner: options?.humanOwnerIds?.includes(city.ownerId) ?? city.ownerId === 0,
       difficulty,

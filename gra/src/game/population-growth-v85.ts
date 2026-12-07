@@ -103,6 +103,7 @@ interface RawParamRow { easy?: number; normal?: number; hard?: number; }
 
 type GrowthBonusParams = {
   difficultyBonus: Record<GameDifficulty, number>;
+  aiDifficultyBonus: Record<GameDifficulty, number>;
   civilizations: Record<string, readonly number[]>;
 };
 const GROWTH_BONUS_PARAMS = growthBonusParams as GrowthBonusParams;
@@ -121,6 +122,25 @@ export function humanPopulationGrowthDifficultyBonus(
   difficulty: GameDifficulty = 'normal',
 ): number {
   return isHumanOwner ? GROWTH_BONUS_PARAMS.difficultyBonus[difficulty] : 0;
+}
+
+/**
+ * Difficulty bonus (percentage points) for the population growth of one owner.
+ * Human seat: difficultyBonus[difficulty] (Easy +2 / Normal +1 / Hard 0).
+ * AI civilization listed in population-growth-civ-bonuses.json: aiDifficultyBonus[difficulty]
+ * (Easy 0 / Normal +1 / Hard +2) -- the inverse of the human rule (decyzja wlasciciela Q95, 2026-12-07).
+ * AI owners without a listed civilization key (barbarians, unlisted owners) get 0. Same-type rivals and
+ * city-states of the player's civilization DO get the AI premium (Q103=B): callers pass the raw, un-neutralized
+ * civKey as difficultyCivKey.
+ */
+export function populationGrowthDifficultyBonus(
+  isHumanOwner: boolean,
+  difficulty: GameDifficulty = 'normal',
+  civKey?: string | null,
+): number {
+  if (isHumanOwner) return GROWTH_BONUS_PARAMS.difficultyBonus[difficulty];
+  if (!civKey || GROWTH_BONUS_PARAMS.civilizations[civKey.toLowerCase()] === undefined) return 0;
+  return GROWTH_BONUS_PARAMS.aiDifficultyBonus[difficulty];
 }
 
 /** Resolved central population values; difficulty does not scale these fields. */
@@ -283,7 +303,7 @@ export interface GrowthPercentBreakdown {
   zdrowie: number;
   szczescie: number;
   cywilizacja: number;
-  /** Difficulty bonus for a human-controlled owner; AI/city-states/barbarians receive 0. */
+  /** Difficulty bonus: human seat by difficultyBonus; listed AI civilization by aiDifficultyBonus (inverse); other owners 0. */
   trudnoscGracza: number;
   /** R-ZUZYCIE-SUROWCOW-OBYWATELE: suma kary Rozwoju za brakujące surowce budowlane obywateli. */
   zaopatrzenie: number;
@@ -297,11 +317,18 @@ export interface GrowthPercentInput {
   wealthPoziom: number;
   spichlerzState: SpichlerzCityBonusState;
   civKey?: string | null;
+  /**
+   * R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2 (Q103=B): klucz cywilizacji UŻYTY WYŁĄCZNIE
+   * do premii trudności AI. Wszystkie cywilizacje AI (także rywal tej samej cywilizacji co gracz i
+   * miasto-państwo tego samego typu) dostają premię; neutralizacja `civKey` (growthCivMapForSameTypeRivals)
+   * nie dotyczy tej premii. Brak (undefined) = użyj `civKey`.
+   */
+  difficultyCivKey?: string | null;
   /** Era cywilizacji właściciela (1 = Stone, 2 = Bronze, 3 = Iron). */
   ownerEra?: number;
   /** True only for a human seat, including hotseat seats. */
   isHumanOwner?: boolean;
-  /** Difficulty affects only the human-only bonus, never the civilization/era bonus. */
+  /** Difficulty affects only the difficulty bonus (human direct, listed AI inverse), never the civilization/era bonus. */
   difficulty?: GameDifficulty;
   rationParams: RationParams;
   /**
@@ -330,7 +357,8 @@ export function computeGrowthPercentV85(input: GrowthPercentInput): GrowthPercen
   // (wealthZadowolenie). wealthPoziom stays in GrowthPercentInput for API/save compatibility only.
   const szczescie = Math.floor(Math.max(0, input.szczescieNetto) / 10);
   const cywilizacja = populationGrowthCivEraBonus(input.civKey, input.ownerEra ?? 1);
-  const trudnoscGracza = humanPopulationGrowthDifficultyBonus(input.isHumanOwner ?? false, input.difficulty);
+  const difficultyCivKey = input.difficultyCivKey !== undefined ? input.difficultyCivKey : input.civKey;
+  const trudnoscGracza = populationGrowthDifficultyBonus(input.isHumanOwner ?? false, input.difficulty, difficultyCivKey);
   const zaopatrzenie = input.citizenResourceGrowthPct ?? 0;
   const total = racje + maleMiasto + spichlerz + zdrowie + szczescie + cywilizacja + trudnoscGracza + zaopatrzenie;
   return { total, racje, maleMiasto, spichlerz, zdrowie, szczescie, cywilizacja, trudnoscGracza, zaopatrzenie };
@@ -496,6 +524,12 @@ export interface PostCentralGrowthOpts {
   econParams: Pick<EconParams, 'akweduktProgLudnosci' | 'spichlerzProgLudnosci' | 'akweduktMaxLudnosci'>;
   rationParams: RationParams;
   ownerCivByOwnerId?: ReadonlyMap<number, string>;
+  /**
+   * R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE-AND-DESC-Q1 r2: NIEzneutralizowana mapa ownerId -> civKey dla premii
+   * trudności AI (ownerCivByOwnerId bywa mapą po growthCivMapForSameTypeRivals, która zdejmuje klucz rywalom
+   * tego samego typu). Brak = ownerCivByOwnerId.
+   */
+  difficultyCivByOwnerId?: ReadonlyMap<number, string>;
   spichlerzByCity?: ReadonlyMap<string, SpichlerzCityBonusState>;
   happinessByCityId?: ReadonlyMap<string, number>;
   builtByCity?: ReadonlyMap<string, readonly string[]>;
@@ -556,7 +590,7 @@ export interface PostCentralGrowthOpts {
 export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): void {
   const {
     cities, econ, efResult, map, territoryNodes, econParams, rationParams,
-    ownerCivByOwnerId, spichlerzByCity, happinessByCityId, builtByCity,
+    ownerCivByOwnerId, difficultyCivByOwnerId, spichlerzByCity, happinessByCityId, builtByCity,
     ownerEraByOwner, difficulty = 'normal', humanOwnerIds = [0], populationMatrixByOwnerId,
     civBonusyByOwner, manpowerMaxMultByOwnerId, orderGrowthMultByCity, citizenGrowthPctByCityId,
     growthPace = 'wysoki',
@@ -597,6 +631,7 @@ export function applyPostCentralPopulationGrowth(opts: PostCentralGrowthOpts): v
         wealthPoziom: city.wealthState?.poziom ?? 1,
         spichlerzState: spichlerz,
         civKey: ownerCivByOwnerId?.get(city.ownerId) ?? null,
+        difficultyCivKey: (difficultyCivByOwnerId ?? ownerCivByOwnerId)?.get(city.ownerId) ?? null,
         ownerEra: ownerEraByOwner?.get(city.ownerId) ?? 1,
         isHumanOwner: humanOwnerIds.includes(city.ownerId),
         difficulty,
