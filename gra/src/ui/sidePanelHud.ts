@@ -4,11 +4,13 @@
  * Karta jednostki: osobny dock lewy-dół, nad minimapą (Maciej 2026-07-28).
  */
 
+import { createSeaPeoplesDescription, isSeaPeoplesEpochEntry, seaPeoplesTitle } from './seaPeoplesJournal';
 import { brandIconSvg } from './icons/brandAssets';
 import { administratorIconHtml, ADMINISTRATOR_ICON_CSS } from './icons/administratorIcon';
 import { ensureBrandRootTokens, CIV_BRAND_SCOPE_VARS } from './brandTokenVars';
 import { UNIT_CONTEXT_PANEL_CSS } from './hexContextTooltip';
 import {
+  EVENTS_PANEL_ABOVE_TURN_GAP_PX,
   eventsPanelBottomPx,
   eventsPanelTopPx,
   HUD_CONTEXT_PANEL_W_PX,
@@ -205,8 +207,12 @@ function ensureStyles(): void {
   document.getElementById('civ-side-panel-hud-css-w9-unit-expand-h')?.remove();
   if (document.getElementById(STYLE_ID)) return;
   const unitCardMaxRight = `${SIDE_PANEL_LEFT_PX + MINIMAP_EDGE}px`;
+  // Keep the journal scrollport above the real turn stack, including its out-of-flow
+  // hint/tooltip. The existing static geometry remains a fallback before the HUD mounts.
+  const normalJournalBottom = `max(${EVENTS_PANEL_BOTTOM}px, calc(var(--civ-turn-rail-height, 0px) + ${HUD_EDGE_PX + EVENTS_PANEL_ABOVE_TURN_GAP_PX}px))`;
+  const zoomJournalBottom = `max(${EVENTS_PANEL_BOTTOM_ZOOM}px, calc(var(--civ-turn-rail-height, 0px) + ${HUD_ZOOM_EDGE_PX + EVENTS_PANEL_ABOVE_TURN_GAP_PX}px))`;
   const css = `
-.civ-side-panel{position:fixed;top:${EVENTS_PANEL_TOP}px;bottom:${EVENTS_PANEL_BOTTOM}px;right:${HUD_EDGE_PX}px;z-index:305;width:${HUD_CONTEXT_PANEL_W_PX}px;pointer-events:none;
+.civ-side-panel{position:fixed;top:${EVENTS_PANEL_TOP}px;bottom:${normalJournalBottom};right:${HUD_EDGE_PX}px;z-index:305;width:${HUD_CONTEXT_PANEL_W_PX}px;pointer-events:none;
   /* P-BITWA-MARSZ-POTEM-ATAK-NIE-KOLEJKUJE Przyczyna A runda 1 (2026-08-15): kontener jest
      wysoki na cały pion mapy (top..bottom), ale karty wydarzeń wypełniają go tylko częściowo —
      reszta to przezroczyste tło pokazujące canvas. pointer-events:auto na CAŁYM prostokącie
@@ -220,7 +226,7 @@ function ensureStyles(): void {
      toolbar) get auto back separately. */
   ${CIV_BRAND_SCOPE_VARS}
   font:13px var(--civ-font-ui);}
-html.civ-ui-zoom-active .civ-side-panel{top:${EVENTS_PANEL_TOP}px;bottom:${EVENTS_PANEL_BOTTOM_ZOOM}px;right:${HUD_ZOOM_EDGE_PX}px;}
+html.civ-ui-zoom-active .civ-side-panel{top:${EVENTS_PANEL_TOP}px;bottom:${zoomJournalBottom};right:${HUD_ZOOM_EDGE_PX}px;}
 .civ-side-panel .sp-scroll{
   /* Przyczyna A runda 2 (Evaluator FAIL na d8c3bc78, 2026-08-15): overflow-y:auto/scrollbar-
      gutter przeniesione z ZEWNĘTRZNEGO kontenera (.civ-side-panel, pointer-events:none) na TEN
@@ -434,6 +440,10 @@ html.civ-ui-zoom-active .civ-side-ctx-dock{left:${SIDE_PANEL_LEFT};
 .civ-side-panel .sp-event:not(.sp-blocking):hover .sp-goto-cta{border-color:rgba(232,216,138,.65);}
 /* R-WEB-UI-END-TURN-BLOCK-EVENT-Q1: przyciski akcji w karcie wydarzenia (np. „Zwiększ podatek do X%”). */
 .civ-side-panel .sp-act-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+.sp-sea-peoples img{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:6px;}
+.sp-sea-peoples p{font-size:14px;line-height:1.4;margin:8px 0;color:var(--civ-text-pergament,#c8b898);}
+.sp-sea-peoples summary{color:var(--civ-gold-primary,#e8d88a);cursor:pointer;}
+.sp-sea-peoples button{margin:4px 4px 0 0;}
 .civ-side-panel .sp-act-btn{padding:4px 9px;font-size:11px;border:1px solid rgba(232,216,138,.55);border-radius:4px;background:rgba(232,216,138,.12);color:#f3e7b8;cursor:pointer;}
 .civ-side-panel .sp-act-btn:hover{background:rgba(232,216,138,.25);}
 .civ-side-panel .sp-act-btn:focus-visible{outline:2px solid var(--tg-focus-ring,var(--tg-gold-primary));outline-offset:2px;}
@@ -660,6 +670,7 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
   // wpisy). Zmienne domknięcia — przeżywają update()/tury, jak dawny chip.
   let activeTab: SidePanelTab = 'wazne';
   let activeTabPicked = false;
+  let seaEntry: { id: string; description: HTMLElement } | undefined;
 
   // Wspólne dla trzech kart (DYSPOZYCJA-WDROZENIE.md §5): Esc zamyka karty niezobowiązujące.
   // Tylko informacyjne — delegacja na el, żeby działać niezależnie od tego, który element
@@ -907,7 +918,9 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
         // redundant row — the concrete text lives in `subtitle` anyway. The discriminator is the
         // EMPTY `title`, not a comparison against the "Koniec tury" literal (which no longer
         // exists in the code, and matching on string content would be brittle).
-        const hasOwnTitle = ev.title.trim() !== '';
+        const seaEpoch = isSeaPeoplesEpochEntry(ev.id);
+        const title = seaEpoch ? seaPeoplesTitle : ev.title;
+        const hasOwnTitle = title.trim() !== '';
         // P-WYDARZENIA-AUDYT-PRZEKIEROWANIA-Q1: karta informacyjna dostaje widoczny skrót
         // TYLKO wtedy, gdy silnik potwierdzi gotowe miejsce docelowe dla TEGO zdarzenia
         // (patrz `getEventLink` w konfiguracji i `sidePanelEventLinkFor` w main.ts). Cała
@@ -926,17 +939,17 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
           : ' role="button" tabindex="0" aria-label="' + ev.title + ' — ' + link.label + '"';
         const mirrorCls = ev.tabMirror === true ? ' sp-mirror' : '';
         html += '<div class="sp-event' + adverseCls + linkCls + mirrorCls + '" data-id="' + ev.id + '"' + linkAttrs + '>'
-          + '<span class="sp-ico">' + icoContent + '</span>'
+          + (seaEpoch && !icInner.startsWith('<svg') ? '' : '<span class="sp-ico">' + icoContent + '</span>')
           + '<div>'
           + (hasOwnTitle
-            ? '<span class="sp-kicker">Wydarzenie</span><div class="sp-title">' + ev.title + '</div>'
+            ? '<span class="sp-kicker">Wydarzenie</span><div class="sp-title">' + title + '</div>'
             : '<div class="sp-title sp-title-generic">Wydarzenie</div>')
           // Przyciski akcji PRZED długim podtytułem: w przewijanej liście panelu zawsze widoczne
           // od razu pod tytułem karty (długi komunikat bramki nie spycha ich poza okno).
           + (ev.buttons !== undefined && ev.buttons.length > 0
             ? '<div class="sp-act-row">' + ev.buttons.map(b => '<button type="button" class="sp-act-btn" data-sp-act="' + ev.id + '" data-sp-act-key="' + b.act + '">' + b.label + '</button>').join('') + '</div>'
             : '')
-          + (ev.subtitle !== undefined ? '<div class="sp-sub">' + ev.subtitle + '</div>' : '')
+          + (seaEpoch ? '<div data-sea-epoch></div>' : ev.subtitle !== undefined ? '<div class="sp-sub">' + ev.subtitle + '</div>' : '')
           + '</div>';
         if (link !== null) {
           html += '<span class="sp-goto-cta" data-sp-goto="' + ev.id + '">' + link.label + ' →</span>';
@@ -948,7 +961,27 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
       }
     }
 
+    // Rendering replaces the journal rows. Retain the disclosure's open state and keyboard focus.
+    const focused = document.activeElement;
+    const journalTop = scrollEl.scrollTop;
     scrollEl.innerHTML = html;
+    const slot = scrollEl.querySelector<HTMLElement>('[data-sea-epoch]');
+    const seaId = slot?.closest<HTMLElement>('[data-id]')?.dataset.id;
+    if (slot && seaId) {
+      if (seaEntry?.id !== seaId) {
+        seaEntry = { id: seaId, description: createSeaPeoplesDescription(id => {
+          const link = scrollEl.querySelector('[data-sea-epoch]');
+          link?.querySelector<HTMLElement>(`[data-sea-unit="${id}"]`)?.focus({ preventScroll: true });
+        }) };
+      }
+      slot.appendChild(seaEntry.description);
+      scrollEl.scrollTop = journalTop;
+      if (focused instanceof HTMLElement && seaEntry.description.contains(focused)) {
+        focused.focus({ preventScroll: true });
+      }
+    } else if (!events.some(event => isSeaPeoplesEpochEntry(event.id))) {
+      seaEntry = undefined;
+    }
 
     if (hexCtx !== null) {
       const card = el.querySelector('.sp-ctx-card');

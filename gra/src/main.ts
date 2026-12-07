@@ -49613,8 +49613,8 @@ async function boot(): Promise<void> {
               warEventLog.unshift(stampEventTurn({
                 id: `sea-peoples-epoch-t${turn}`,
                 icon: '\u{1F30A}',
-                title: 'Epoka Ludów Morza',
-                subtitle: 'Od dziś barbarzyńcy atakują z morza: ich siły są potrojone aż do wejścia w Epokę Żelaza.',
+                title: 'Ludy Morza nadciągają',
+                subtitle: 'Do wejścia w epokę żelaza limity liczebności barbarzyńców w obozach i morskich rajdach są potrojone.',
                 kind: 'enemy',
                 negative: true,
               }, turn));

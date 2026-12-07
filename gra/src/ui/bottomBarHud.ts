@@ -118,7 +118,7 @@ html.civ-ui-zoom-active .civ-bottom-bar{bottom:${HUD_ZOOM_EDGE_PX}px;right:${HUD
   display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:9px;
   border:2px solid rgba(208,128,48,.55);background:rgba(208,128,48,.12);
   box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .12s ease;pointer-events:auto;}
-.civ-bottom-bar:hover .et-hint{opacity:0;pointer-events:none;}
+.civ-bottom-bar:has(.et-wrap:hover,.wykonaj:hover,.et-tooltip:hover) .et-hint{opacity:0;pointer-events:none;}
 .civ-bottom-bar .et-hint-ic{flex:none;width:15px;height:15px;margin-top:1px;color:var(--tg-orange);}
 .civ-bottom-bar .et-hint-ic svg{width:100%;height:100%;display:block;}
 .civ-bottom-bar .et-hint-text{flex:1;min-width:0;font-size:11.5px;color:#f0dcb8;line-height:1.45;}
@@ -128,13 +128,13 @@ html.civ-ui-zoom-active .civ-bottom-bar{bottom:${HUD_ZOOM_EDGE_PX}px;right:${HUD
 .civ-bottom-bar .et-hint-show:focus-visible{outline:2px solid var(--tg-focus-ring,var(--tg-gold-primary));outline-offset:2px;}
 
 /* Warstwa 3 — tooltip na hover, numerowana lista; zajmuje to samo miejsce co pasek
-   (bez nakładania — pasek gaśnie na hover całego widżetu, patrz .civ-bottom-bar:hover wyżej).
+   (bez nakładania — hover akcji, nie samego komunikatu; jego Pokaż musi pozostać klikalne).
    Tak samo jak .et-hint: bezpośrednie dziecko .civ-bottom-bar, nad całym stosem. */
 .civ-bottom-bar .et-tooltip{position:absolute;left:0;right:0;bottom:calc(100% + ${HUD_GAP_PX}px);
   padding:11px 12px;border:2px solid rgba(232,216,138,.45);border-radius:9px;
   background:linear-gradient(180deg,rgba(26,32,44,.99),rgba(10,13,19,.99));
   box-shadow:0 10px 26px rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:opacity .12s ease;}
-.civ-bottom-bar:hover .et-tooltip{opacity:1;pointer-events:auto;}
+.civ-bottom-bar:has(.et-wrap:hover,.wykonaj:hover,.et-tooltip:hover) .et-tooltip{opacity:1;pointer-events:auto;}
 .civ-bottom-bar .et-tooltip-head{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#d7c77e;
   font-weight:700;margin-bottom:7px;}
 .civ-bottom-bar .et-tooltip-row{display:flex;align-items:baseline;gap:8px;padding:4px 0;
@@ -193,6 +193,20 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
   // R-WEB-ENDTURN-BUTTON-ARIA-Q1: stan przycisku „Zakończ turę” z OSTATNIEGO render() ('hidden' | 'off' | 'on').
   let renderedEndKey: string | null = null;
   let endSyncTimer: number | null = null;
+
+  // Journal shares this right-hand rail. Reserve both alternatives without moving the
+  // journal when hover swaps the hint for the tooltip. Include their real wrapped height.
+  const turnRailHeight = '--civ-turn-rail-height';
+  const rootStyle = document.documentElement.style;
+  function updateTurnRailHeight(): void {
+    let extra = 0;
+    el.querySelectorAll<HTMLElement>('[data-et-hint],[data-et-tooltip]').forEach(popup => {
+      if (popup.offsetHeight) extra = Math.max(extra, HUD_GAP_PX + popup.offsetHeight);
+    });
+    const value = `${el.offsetHeight + extra}px`;
+    if (rootStyle.getPropertyValue(turnRailHeight) !== value) rootStyle.setProperty(turnRailHeight, value);
+  }
+  const turnRailObserver = new ResizeObserver(updateTurnRailHeight);
 
   function render(): void {
     if (activeEndTurnPointers.size > 0) {
@@ -282,6 +296,10 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
       }
       nextEndButton.replaceWith(previousEndButton);
     }
+    turnRailObserver.disconnect();
+    turnRailObserver.observe(el);
+    el.querySelectorAll('[data-et-hint],[data-et-tooltip]').forEach(popup => turnRailObserver.observe(popup));
+    updateTurnRailHeight();
     if (preserveEndButtonFocus) el.querySelector<HTMLButtonElement>('[data-end]')?.focus({ preventScroll: true });
 
     el.querySelector('[data-wykonaj]')?.addEventListener('click', () => {
@@ -353,6 +371,8 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
     if (endSyncTimer !== null) window.clearInterval(endSyncTimer);
     endSyncTimer = null;
     activeEndTurnPointers.clear();
+    turnRailObserver.disconnect();
+    rootStyle.removeProperty(turnRailHeight);
     renderPending = false;
     el.remove();
   }
