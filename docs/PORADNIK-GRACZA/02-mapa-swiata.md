@@ -312,7 +312,7 @@ Klik docelowy heks — gra pokazuje **trasę** i koszt. Nie wejdziesz na **obce 
 
 ### 13.2. Łodzie rybackie
 
-**Łódź rybacka** jako ulepszenie — tylko na **wybrzeżu** w **twoim** terytorium (i morze przy wybrzeżu miasta). Poza terytorium morze jest niedostępne do budowy łodzi w v1.0.
+Po odkryciu Żeglugi możesz budować **Łodzie rybackie** na **wybrzeżu lub morzu w swoim terytorium**. Pole nie musi mieć ławicy ryb. Poza własnym terytorium nie możesz budować tego ulepszenia.
 
 ### 13.3. Transport morski
 

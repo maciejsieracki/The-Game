@@ -56,6 +56,7 @@ import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard 
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
 import { openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { mountSailingTechEvent } from './sailingTechEvent';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -579,6 +580,15 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
       onOpenTechnology: ({ onDismiss }) => { (isPismo ? openPismoTechCard : openWoodTechCard)(onDismiss); },
       onOpenTree: opts.onOpenTree,
       onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+  if (opts.kind === 'completion' && opts.techName === 'Żegluga') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountSailingTechEvent(opts.onOpenTree, () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
     });
     activeWoodTechPilot = mounted;
     return;
