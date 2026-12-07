@@ -1,0 +1,15 @@
+const fs = require('fs');
+const S = process.argv[2];
+const gh = S + '/var/rec/src/map/gen-helpers.ts';
+let t = fs.readFileSync(gh, 'utf8');
+const a = 'export function removeInlandWaterPools(\n  hexes: Record<string, Hex>,\n  width: number,\n  height: number,\n): number {\n  const inland = findInlandWaterHexes(hexes, width, height);\n';
+if (!t.includes(a)) throw new Error('anchor rec');
+t = t.replace(a, a + '  (globalThis as any).__INL_REC?.(inland, hexes, width, height, HEX_DIRECTIONS);\n');
+fs.writeFileSync(gh, t);
+const gn = S + '/var/nodel/src/map/gen-helpers.ts';
+let u = fs.readFileSync(gn, 'utf8');
+const re = /(export function removeInlandWaterPools\([\s\S]*?\): number \{)/;
+if (!re.test(u)) throw new Error('anchor nodel');
+u = u.replace(re, '$1\n  return 0; // Q1 pomiar: wylaczenie usuwania wod srodladowych');
+fs.writeFileSync(gn, u);
+console.log('patched');
