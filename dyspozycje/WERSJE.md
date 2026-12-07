@@ -1,3 +1,9 @@
+## ROBOCZA 23ae6116 -- 2026-12-07 -- FALA 968: Rolnictwo z ilustrowanym komunikatem i kartami (testowa)
+
+- Rolnictwo: ilustrowane odkrycie, istniejąca karta technologii oraz powiązane karty Farmy i Tarasów. Tekst wyjaśnia zastępowanie ulepszeń przez Tarasy. Mechaniki bez zmian.
+- Weryfikacja: Typecheck i Vite PASS; na złożonym buildzie naturalne odkrycie Rolnictwa w T4, powrót do tego samego tekstu, przewinięcia i fokusu przy 1280×800 i 412×600, dziennik i koniec tury dostępne. Pakiety audio bez zmian.
+- Źródło: `aa3aed01f0e1c976565d2e63c877a4f65a0c9c66`. Na samym dole opisu klawisz End może wywołać krótkie przesunięcie o 20 px, obserwowane również przed scaleniem. Zwykłe przewijanie i powrót działają. Zakres nowej zmiany: wyłącznie Rolnictwo i powiązane opisy.
+
 ## ROBOCZA e5b45cfc -- 2026-12-07 -- FALA 967: Ludy Morza z ilustrowanym komunikatem i kartami (testowa)
 
 - Ludy Morza: ilustrowany komunikat, odnośniki do istniejących kart Sherdena i Szekelesza oraz poprawka obsługi dziennika. Mechaniki bez zmian.
