@@ -1,3 +1,9 @@
+## ROBOCZA b45260f6 -- 2026-12-07 -- FALA 972: Zapowiedź blokady końca tury (skarbiec) (testowa)
+
+- Na karcie końca tury gracz dostaje zapowiedź, gdy prognoza skarbca spada poniżej zera w ciągu 3 najbliższych tur: ile tur zostało, ile złota brakuje i orientacyjnie ile jednostek rozwiązać (Q109=A); blokada końca tury bez zmian. Poradnik i wiki uzupełnione. Do repo dołączone same testy generałów (GENTESTDEBT).
+- Weryfikacja: tsc 0; logic 213/213; end-turn-treasury-warning 29/0; no-negative-stocks 25/0; wiki-rules-text-guard 18/0; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; vite build OK
+- Limity: NIE ZMIERZONO: zrzut w przeglądarce i dokładność „ok. N tur” w żywej partii (założenie liniowe); znany czerwony end-turn-gate-projection-only 48/1 (też na bazie).
+
 ## ROBOCZA 353aa1f8 -- 2026-12-07 -- FALA 971: Generator map: szybsze generowanie przy dużym udziale lądu i dużych mapach, ta sama mapa dla tego samego ziarna (testowa)
 
 - Przyspieszenie generatora map bez zmiany wyniku: 80% lądu pangea Standardowy mediana 237 s → 137 s (−42%), Duży ziarno 42 915 s → 292 s (−68%, jedna para pomiarów); mapy dla tych samych ziaren identyczne (test tożsamości)

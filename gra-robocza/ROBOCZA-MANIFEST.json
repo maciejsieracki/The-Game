@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 968 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "353aa1f8ba8840d530db118761f7791a",
-  "bundleSha256": "fe486339acabf66d1f866e5c5f3be5385086699c6863b850528d87cdd1a65603",
-  "bundleBytes": 16300090,
+  "bundleMd5": "b45260f6528cc22d98193370026659b3",
+  "bundleSha256": "f862d1e38570b0e25608082e89807350cb64617ba798d07ccd28fe43e8a8f887",
+  "bundleBytes": 16302217,
   "sourceSnapshot": {
-    "source": "main 8a4c02bf0 + refs/keep/SPEEDUP2-r1-cand 2251fb0074a1e47a83bb5920f2895b963d20e397",
+    "source": "main 567814d09 + TREASURYWARN ccd35f5f2 + GENTESTDEBT 69ab52d2b (merge eda8376df)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 971: Przyspieszenie generatora map bez zmiany wyniku: 80% lądu pangea Standardowy mediana 237 s → 137 s (−42%), Duży ziarno 42 915 s → 292 s (−68%, jedna para pomiarów); mapy dla tych samych ziaren identyczne (test tożsamości)"
+    "FALA 972: Na karcie końca tury gracz dostaje zapowiedź, gdy prognoza skarbca spada poniżej zera w ciągu 3 najbliższych tur: ile tur zostało, ile złota brakuje i orientacyjnie ile jednostek rozwiązać (Q109=A); blokada końca tury bez zmian. Poradnik i wiki uzupełnione. Do repo dołączone same testy generałów (GENTESTDEBT)."
   ],
   "verification": [
-    "tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, HASH-IDENTITY PASS (16 konfiguracji, w tym nowa 80% lądu)"
+    "tsc 0; logic 213/213; end-turn-treasury-warning 29/0; no-negative-stocks 25/0; wiki-rules-text-guard 18/0; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; vite build OK"
   ],
   "limits": [
-    "NIE ZMIERZONO: Superogromny, przeglądarka, 70/85% lądu, atrybucja zysku między dwie optymalizacje, map-gen-regression-sections; test tożsamości nie wykrywa zmiany kolejności children() (dług testowy)"
+    "NIE ZMIERZONO: zrzut w przeglądarce i dokładność „ok. N tur” w żywej partii (założenie liniowe); znany czerwony end-turn-gate-projection-only 48/1 (też na bazie)."
   ],
-  "finalControl": "FC PASS-WITH-NOTES: SPEEDUP2 r1 (b5a90b2ed)",
+  "finalControl": "FC PASS-WITH-NOTES (TREASURYWARN r1, refs/keep/TREASURYWARN-r1-fc 6f58da81f; GENTESTDEBT FC PASS-WITH-NOTES)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-07T17:50:52",
+  "hubGeneratedAt": "2026-12-07T20:17:06",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "353aa1f8ba8840d530db118761f7791a",
-      "sizeBytes": 16300090
+      "md5": "b45260f6528cc22d98193370026659b3",
+      "sizeBytes": 16302217
     }
   ],
-  "md5": "353aa1f8ba8840d530db118761f7791a",
+  "md5": "b45260f6528cc22d98193370026659b3",
   "sizeBytes": 16258711,
   "publisher": "CIV-0",
   "source": "aa3aed01f0e1c976565d2e63c877a4f65a0c9c66",
