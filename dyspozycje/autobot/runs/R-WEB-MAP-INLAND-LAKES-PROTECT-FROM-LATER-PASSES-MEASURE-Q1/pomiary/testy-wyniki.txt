@@ -1,0 +1,7 @@
+Testy na kopiach (runda 2). Kopie: odtworz-kopie.sh (base = gra/ z c3a84560a + hooks.patch; proto2 = v1 + v2). Surowe logi poza repo: /tmp/claude-0/q1-kopia/out/.
+
+map-gen-regression-test: sekcje 1-2 identyczne na base i proto2 (Trasy OK 15061/15061; Główne rzeki OK 144/144). Sekcja "Sieć rzek + dopływy" nie dokończona na obu kopiach (timeout 2400 s, rc=124, obciążenie maszyny). NIE ZMIERZONO: dalsze sekcje.
+map-gen-hash-identity-test: PASS na base i proto2. Uwaga: Q_PROT nieustawione (prototyp wyłączony), test potwierdza tylko, że patche bez ochrony dają identyczne hashe.
+river-confluence-edge-test: base 2 pass / 0 fail; proto2 2 pass / 0 fail.
+freshwater-access-test: NIE ZMIERZONO. Błąd środowiska: brak modułu 'three' (npm ci w gra/ nie wykonano).
+map-gen-dry-patch-perf-test: NIE URUCHOMIONO (test czasu, obciążenie maszyny).

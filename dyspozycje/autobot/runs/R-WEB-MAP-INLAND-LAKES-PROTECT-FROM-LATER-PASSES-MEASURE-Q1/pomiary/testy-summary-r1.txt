@@ -1,0 +1,9 @@
+base map-gen-regression-test.cjs rc=124
+proto2 map-gen-regression-test.cjs rc=124
+base map-gen-hash-identity-test.cjs rc=0
+base freshwater-access-test.cjs rc=1
+base river-confluence-edge-test.cjs rc=1
+proto2 map-gen-hash-identity-test.cjs rc=0
+proto2 freshwater-access-test.cjs rc=1
+proto2 river-confluence-edge-test.cjs rc=1
+TESTYDONE
