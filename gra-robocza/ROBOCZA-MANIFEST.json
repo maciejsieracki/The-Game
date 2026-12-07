@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 968 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "fd92ba42362edd7c334c672f8c580c98",
-  "bundleSha256": "69891465f344d0c5f51f6fc5608f4253da6da68cac0d4d8707f1e95becb09954",
-  "bundleBytes": 16299117,
+  "bundleMd5": "353aa1f8ba8840d530db118761f7791a",
+  "bundleSha256": "fe486339acabf66d1f866e5c5f3be5385086699c6863b850528d87cdd1a65603",
+  "bundleBytes": 16300090,
   "sourceSnapshot": {
-    "source": "main 032cc1cc5 + refs/keep/STONECAP-r1-cand f61bbf53e284d0eb4149eb4277cb81b2d683310f (GROWTHAI-r2 + DIFFTXT)",
+    "source": "main 8a4c02bf0 + refs/keep/SPEEDUP2-r1-cand 2251fb0074a1e47a83bb5920f2895b963d20e397",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 970: Premia wzrostu zależna od trudności dla AI (Łatwy 0 / Normalny +1 / Trudny +2 pkt proc. na turę) dla wszystkich cywilizacji AI, także rywala tej samej cywilizacji co gracz i miast-państw tego samego typu (Q95, Q103=B); poprawione opisy trudności w kreatorze (bez kosztu jednostek, z premią wzrostu); etykieta Premia trudności (AI) w panelu miasta; napis w kreatorze o limicie rywali w Epoce Kamienia (Q104=C, tylko gdy limit wynika z puli epoki)"
+    "FALA 971: Przyspieszenie generatora map bez zmiany wyniku: 80% lądu pangea Standardowy mediana 237 s → 137 s (−42%), Duży ziarno 42 915 s → 292 s (−68%, jedna para pomiarów); mapy dla tych samych ziaren identyczne (test tożsamości)"
   ],
   "verification": [
-    "tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, growth-difficulty-bonus-ai-inverse 31/0, stone-age-notice OK, citystate-neutral 25/0, v85-bonus 72/0, difficulty-desc 14/0, wiki-rules-text-guard 18/0; civ-matrix-difficulty 68/6 (6 przedistniejących)"
+    "tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, HASH-IDENTITY PASS (16 konfiguracji, w tym nowa 80% lądu)"
   ],
   "limits": [
-    "NIE ZMIERZONO: skutek premii trudności w pełnych partiach (2 ziarna x 40 tur), wygląd etykiety i napisu w przeglądarce"
+    "NIE ZMIERZONO: Superogromny, przeglądarka, 70/85% lądu, atrybucja zysku między dwie optymalizacje, map-gen-regression-sections; test tożsamości nie wykrywa zmiany kolejności children() (dług testowy)"
   ],
-  "finalControl": "FC PASS-WITH-NOTES: GROWTHAI r2 (91eed5d58), STONECAP r1 (e753dfe8a)",
+  "finalControl": "FC PASS-WITH-NOTES: SPEEDUP2 r1 (b5a90b2ed)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-07T17:38:37",
+  "hubGeneratedAt": "2026-12-07T17:50:52",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "fd92ba42362edd7c334c672f8c580c98",
-      "sizeBytes": 16299117
+      "md5": "353aa1f8ba8840d530db118761f7791a",
+      "sizeBytes": 16300090
     }
   ],
-  "md5": "fd92ba42362edd7c334c672f8c580c98",
+  "md5": "353aa1f8ba8840d530db118761f7791a",
   "sizeBytes": 16258711,
   "publisher": "CIV-0",
   "source": "aa3aed01f0e1c976565d2e63c877a4f65a0c9c66",

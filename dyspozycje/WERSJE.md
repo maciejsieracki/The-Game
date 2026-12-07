@@ -1,3 +1,9 @@
+## ROBOCZA 353aa1f8 -- 2026-12-07 -- FALA 971: Generator map: szybsze generowanie przy dużym udziale lądu i dużych mapach, ta sama mapa dla tego samego ziarna (testowa)
+
+- Przyspieszenie generatora map bez zmiany wyniku: 80% lądu pangea Standardowy mediana 237 s → 137 s (−42%), Duży ziarno 42 915 s → 292 s (−68%, jedna para pomiarów); mapy dla tych samych ziaren identyczne (test tożsamości)
+- Weryfikacja: tsc 0, logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, HASH-IDENTITY PASS (16 konfiguracji, w tym nowa 80% lądu)
+- Limity: NIE ZMIERZONO: Superogromny, przeglądarka, 70/85% lądu, atrybucja zysku między dwie optymalizacje, map-gen-regression-sections; test tożsamości nie wykrywa zmiany kolejności children() (dług testowy)
+
 ## ROBOCZA fd92ba42 -- 2026-12-07 -- FALA 970: Premia trudności AI dla wszystkich cywilizacji AI, opisy trudności i napis o limicie rywali (testowa)
 
 - Premia wzrostu zależna od trudności dla AI (Łatwy 0 / Normalny +1 / Trudny +2 pkt proc. na turę) dla wszystkich cywilizacji AI, także rywala tej samej cywilizacji co gracz i miast-państw tego samego typu (Q95, Q103=B); poprawione opisy trudności w kreatorze (bez kosztu jednostek, z premią wzrostu); etykieta Premia trudności (AI) w panelu miasta; napis w kreatorze o limicie rywali w Epoce Kamienia (Q104=C, tylko gdy limit wynika z puli epoki)
