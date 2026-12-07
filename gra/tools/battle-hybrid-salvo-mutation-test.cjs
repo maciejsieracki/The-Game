@@ -5,7 +5,7 @@
  * Kazda MUSI zaczerwienic test (violations > 0 albo niezmiennik z battle-hybrid-salvo-test.cjs):
  *   M1 salwa wylaczona (hybryda zwiera sie wrecz z pelnym zapasem),
  *   M2 salwa zuzywa tylko 1 oszczep (spend=1 zamiast calej amunicji),
- *   M3 canShoot bez straznika hybrydy (strzal pojedynczy z zasiegu 1),
+ *   M3 salwa nie zuzywa oszczepow (spend=0) [r3; dawna M3 "canShoot bez straznika" jest rownowazna -> INFO z dowodem],
  *   M4 brak ciosu wrecz po salwie (done zamiast _doMeleeAttack),
  *   M5 zasieg 2 dla hybryd (galaz dystansowa zamiast zasiegu wrecz 1).
  * Uruchom z gra/: node tools/battle-hybrid-salvo-mutation-test.cjs
@@ -17,12 +17,10 @@ const CASES_Q = ['mode=battle&seed=5&atk=Hastati:4,Wojownik germański:3&def=Woj
 const MUTATIONS = [
   ['M1 salwa wylaczona', [['if (isHybridSalvo(attacker.bu) && attacker.ammoLeft > 0 && this._liveEngagers(attacker).length === 0) {', 'if (false) {']]],
   ['M2 salwa zuzywa 1 oszczep', [['}, attacker.ammoLeft);', '}, 1);']]],
-  // M3/M5 w wersji POJEDYNCZEGO strażnika są równoważne (rangedBase = attackRange >= 2 już wyłącza hybrydę; zob. INFO niżej).
-  // Wykrywalne są wersje ŁĄCZONE: strażnik canShoot usunięty ORAZ hybryda z rangedBase (M3) / zasięgiem 2 (M5).
-  ['M3 strzal pojedynczy hybrydy (strażnik canShoot + rangedBase hybrydy)', [
-    ['return ru.rangedBase && ru.ammoLeft > 0 && !isHybridSalvo(ru.bu);', 'return ru.rangedBase && ru.ammoLeft > 0;'],
-    ['rangedBase: this._attackRangeFor(bu) >= 2,', 'rangedBase: this._attackRangeFor(bu) >= 2 || isHybridSalvo(bu),'],
-  ]],
+  // r3 (decyzja orkiestratora): dawna M3 (strazników canShoot + rangedBase hybrydy) jest RÓWNOWAZNA w obecnym kodzie (pomiar r2/r3:
+  // salwy=7, violations=0 -- identycznie jak bez mutacji), wiec przeniesiona do INFO nizej z dowodem; w jej miejsce M3 = wykrywalna
+  // mutacja "salwa nie zuzywa oszczepow" (spend=0: hybryda zachowuje caly zapas po salwie -- niezmiennik spend == ammo musi zaczerwienic).
+  ['M3 salwa nie zuzywa oszczepow (spend=0)', [['}, attacker.ammoLeft);', '}, 0);']]],
   ['M4 brak ciosu po salwie', [['      this._doMeleeAttack(attacker, defender, done);\n    }, attacker.ammoLeft);', '      done();\n    }, attacker.ammoLeft);']]],
   ['M5 zasieg 2 dla hybryd (strażnik canShoot usunięty)', [
     ['if (isHybridSalvo(bu)) return 1;', 'if (false) return 1;'],
@@ -31,6 +29,14 @@ const MUTATIONS = [
 ];
 // INFO: pojedyncze strażniki (równoważne w obecnym kodzie; nie są wymogiem wykrycia, dokumentują redundancję).
 const INFO = [
+  // DOWOD rownowaznosci dawnej M3 (strazników canShoot + rangedBase hybrydy): w battleScene.ts (a) attackRange() zwraca 1 dla isHybridSalvo
+  // ("if (isHybridSalvo(bu)) return 1;"), a runtime-owy rangedBase = `this._attackRangeFor(bu) >= 2` (l. ~4689) => false dla hybrydy;
+  // (b) _unitCanRangedAttack ma wlasny straznik `if (isHybridSalvo(ru.bu)) return false;`; (c) canShoot() wymaga rangedBase. Straznik w canShoot jest wiec
+  // nadmiarowy (obrona w glab), a wymuszenie rangedBase mutacja nie zmienia ruchu: salwa i tak idzie sciezka _doHybridSalvo przed _rangedAction.
+  ['M3-dawna (strażnik canShoot + rangedBase hybrydy), równoważna',  [
+    ['return ru.rangedBase && ru.ammoLeft > 0 && !isHybridSalvo(ru.bu);', 'return ru.rangedBase && ru.ammoLeft > 0;'],
+    ['rangedBase: this._attackRangeFor(bu) >= 2,', 'rangedBase: this._attackRangeFor(bu) >= 2 || isHybridSalvo(bu),'],
+  ]],
   ['M3s tylko strażnik canShoot', [['return ru.rangedBase && ru.ammoLeft > 0 && !isHybridSalvo(ru.bu);', 'return ru.rangedBase && ru.ammoLeft > 0;']]],
   ['M5s tylko zasięg 2', [['if (isHybridSalvo(bu)) return 1;', 'if (false) return 1;']]],
 ];
