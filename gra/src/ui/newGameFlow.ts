@@ -32,6 +32,7 @@ import {
   DEFAULT_RENDER_QUALITY,
   bundledMapQualityFromLabel,
   civTypesMenuForMapLabel,
+  civTypesTripleForMapLabel,
   defaultCivTypesFromMapLabel,
   maxCivTypesForStartEpoch,
   MAX_TYPY_CYWILIZACJI_MENU,
@@ -835,6 +836,27 @@ function syncMiastaPanstwaOptions(): void {
   cityRow.descs = bundle.descs;
   const keepIdx = prev != null ? bundle.opts.indexOf(prev) : -1;
   cityRow.idx = keepIdx >= 0 ? keepIdx : bundle.domyslny;
+}
+
+/**
+ * R-WEB-NEWGAME-WIZARD-STONE-AGE-OPPONENTS-LIMIT-NOTICE-Q1 (Q104=C): napis w kreatorze, gdy w
+ * Epoce Kamienia limit rywali wynika z puli cywilizacji epoki (a nie z menu rozmiaru mapy).
+ * N = nacje dostępne przy starcie w epoce (`maxCivTypesForStartEpoch`), M = N − 1 — liczone
+ * z danych, nic nie zaszyte na sztywno. Null poza Epoką Kamienia oraz gdy limit mapy jest
+ * niższy niż pula epoki (wtedy napis nie wynika z epoki).
+ * / EN: note shown only in the Stone Age when the opponent cap comes from the epoch pool
+ * (N civs available at start, rivals max = N − 1); null otherwise.
+ */
+export function stoneAgeRivalsLimitNotice(
+  menuLabel: string,
+  epochId: string,
+  civRoster: readonly CivEntryEpochRow[],
+): string | null {
+  if (epochId !== 'kamien' || civRoster.length === 0) return null;
+  const epochN = maxCivTypesForStartEpoch('kamien', civRoster);
+  const mapMax = civTypesTripleForMapLabel(menuLabel, 'kamien').max;
+  if (epochN <= 1 || mapMax < epochN) return null;
+  return `W Epoce Kamienia jest tylko ${epochN} cywilizacji, więc rywali może być najwyżej ${epochN - 1}.`;
 }
 
 function civRosterRows(): CivEntryEpochRow[] {
@@ -2347,6 +2369,14 @@ function renderSettStep(host: HTMLElement): void {
   renderSettingRows(layout, SETT_MAIN_GRID_KEYS);
   renderAiCivPicker(layout);
   host.appendChild(layout);
+  // R-WEB-NEWGAME-WIZARD-STONE-AGE-OPPONENTS-LIMIT-NOTICE-Q1 (Q104=C): napis o limicie rywali
+  // w Epoce Kamienia (tylko gdy limit wynika z puli epoki; liczby z danych).
+  const stoneNotice = stoneAgeRivalsLimitNotice(
+    settingValue('map_size') || 'Standardowy',
+    selEpoch,
+    civRosterRows(),
+  );
+  if (stoneNotice) host.appendChild(el('div', 'sett-note stone-opp-notice', stoneNotice));
 
   const preview = currentStartPreview();
   if (preview) {
