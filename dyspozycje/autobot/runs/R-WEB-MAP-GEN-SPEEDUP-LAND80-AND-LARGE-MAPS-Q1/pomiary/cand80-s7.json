@@ -1,0 +1,27 @@
+{
+  "typ": "pangea",
+  "rozmiar": "standardowy",
+  "seed": 7,
+  "landFraction": 0.8,
+  "wallS": 106.715,
+  "cpuS": 100.386072,
+  "hexes": 20160,
+  "loadavg": [
+    6.22,
+    7.54,
+    8.29
+  ],
+  "mapGenTimings": {
+    "prep": 1,
+    "terrain": 409,
+    "landSea": 2712,
+    "relief": 7075,
+    "coast": 1529,
+    "riversMain": 47026,
+    "riversFill": 3572,
+    "forest": 117,
+    "deposits": 299,
+    "starts": 43974,
+    "total": 106713
+  }
+}

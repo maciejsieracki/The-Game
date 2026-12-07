@@ -12731,14 +12731,30 @@ export function enforceRiverTreeParentRatio(
     for (const k of mass) finalMassByKey.set(k, mass.length);
   }
   const pathKeys = paths.map((p) => new Set((p ?? []).map((c) => hexKey(c.q, c.r))));
+  // Indeks startów ścieżek po rodzaju (klucz = pole startowe): dzieci rodzica = ścieżki tego rodzaju, których start
+  // leży na polu rodzica. Zwracane indeksy rosnąco — ta sama kolejność co dawny pełny przegląd tablicy ścieżek.
+  const startsByKind = new Map<RiverPathKind, Map<string, number[]>>();
+  for (let i = 0; i < paths.length; i++) {
+    if (!paths[i]?.length) continue;
+    const kind = kinds[i];
+    if (kind == null) continue;
+    const start = paths[i]![0]!;
+    const sk = hexKey(start.q, start.r);
+    let byKey = startsByKind.get(kind);
+    if (!byKey) { byKey = new Map<string, number[]>(); startsByKind.set(kind, byKey); }
+    const arr = byKey.get(sk);
+    if (arr) arr.push(i); else byKey.set(sk, [i]);
+  }
   const children = (parentIdx: number, kind: RiverPathKind): number[] => {
     const parent = pathKeys[parentIdx]!;
+    const byKey = startsByKind.get(kind);
+    if (!byKey) return [];
     const out: number[] = [];
-    for (let i = 0; i < paths.length; i++) {
-      if (kinds[i] !== kind || !paths[i]?.length) continue;
-      const start = paths[i]![0]!;
-      if (parent.has(hexKey(start.q, start.r))) out.push(i);
+    for (const k of parent) {
+      const arr = byKey.get(k);
+      if (arr) for (const i of arr) out.push(i);
     }
+    out.sort((a, b) => a - b);
     return out;
   };
   const keep = new Set<number>();
@@ -12887,23 +12903,35 @@ export function enforceRiverTreeParentRatio(
       // najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
       const bfsStream = (targetKey: string): boolean => {
         const prev = new Map<string, string | null>([[targetKey, null]]);
+        // Kolejka z równoległymi współrzędnymi (bez ponownego parseHexKey) i sąsiedzi liczeni raz na węzeł
+        // (ta sama kolejność HEX_DIRECTIONS → identyczne przejście BFS i identyczna ścieżka).
         const queue: string[] = [targetKey];
+        const tgt = parseHexKey(targetKey);
+        const queueQ: number[] = [tgt.q];
+        const queueR: number[] = [tgt.r];
+        const nbKeys: string[] = new Array<string>(HEX_DIRECTIONS.length);
         let endKey: string | null = null;
         for (let i = 0; i < queue.length && endKey == null; i++) {
           const k = queue[i]!;
-          const { q, r } = parseHexKey(k);
-          for (const [dq, dr] of HEX_DIRECTIONS) {
-            const nk = hexKey(q + dq, r + dr);
-            if (oceanConnected.has(nk)) { endKey = k; break; }
+          const q = queueQ[i]!;
+          const r = queueR[i]!;
+          for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
+            const [dq, dr] = HEX_DIRECTIONS[d]!;
+            nbKeys[d] = hexKey(q + dq, r + dr);
+          }
+          for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
+            if (oceanConnected.has(nbKeys[d]!)) { endKey = k; break; }
           }
           if (endKey != null) break;
-          for (const [dq, dr] of HEX_DIRECTIONS) {
-            const nk = hexKey(q + dq, r + dr);
+          for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
+            const nk = nbKeys[d]!;
             if (prev.has(nk) || !massSet.has(nk) || occupied.has(nk)) continue;
             const h = hexes[nk];
             if (!h || !isRiverLandTerrain(h.terenBazowy)) continue;
             prev.set(nk, k);
             queue.push(nk);
+            queueQ.push(q + HEX_DIRECTIONS[d]![0]);
+            queueR.push(r + HEX_DIRECTIONS[d]![1]);
           }
         }
         if (endKey == null) { note(targetKey, 'noSeaBfs', 0); return false; }

@@ -40,6 +40,7 @@ const REF_HASHES = {
   'pangea-Standardowy-rzDuzo-s7': '777301fdaf8d76ce8ef6fd977d6ca77d',
   'kontynenty-Standardowy-rzDuzo-s7': '6f19db9eaa2975157f151c58fabd68d6',
   'pangea-Standardowy-rzDuzo-pustynDuzo-s42': '218e5f7e25c836debf66206aac02c6e5',
+  'pangea-Maly-rzNormalnie-land80-s42': 'd0d077058d74177edce482893d803fff',
 };
 
 const CONFIGS = [];
@@ -53,6 +54,8 @@ for (const typ of ['pangea', 'kontynenty', 'ziemia']) {
 CONFIGS.push({ id: 'pangea-Standardowy-rzDuzo-s7', typ: 'pangea', rozmiar: 'Standardowy', rivers: 'Dużo', desert: 'Normalnie', seed: 7 });
 CONFIGS.push({ id: 'kontynenty-Standardowy-rzDuzo-s7', typ: 'kontynenty', rozmiar: 'Standardowy', rivers: 'Dużo', desert: 'Normalnie', seed: 7 });
 CONFIGS.push({ id: 'pangea-Standardowy-rzDuzo-pustynDuzo-s42', typ: 'pangea', rozmiar: 'Standardowy', rivers: 'Dużo', desert: 'Dużo', seed: 42 });
+// R-WEB-MAP-GEN-SPEEDUP-LAND80: udział lądu 80% na małej mapie (test zachowania przy dużym lądzie).
+CONFIGS.push({ id: 'pangea-Maly-rzNormalnie-land80-s42', typ: 'pangea', rozmiar: 'Maly', rivers: 'Normalnie', desert: 'Normalnie', seed: 42, landFraction: 0.80 });
 
 function stable(v) {
   if (Array.isArray(v)) return v.map(stable);
@@ -90,7 +93,7 @@ function runConfig(M, c) {
   const rozmiar = c.rozmiar === 'Maly' ? 'maly' : 'standardowy';
   const typ = c.typ;
   const t0 = process.cpuUsage();
-  const gm = M.generujSwiat(c.seed, rozmiar, typ, { worldDensity, landFraction: 0.30, difficulty: 'hard', civTypesCount: 14, cityStatesCount: 2, villageRewardsEnabled: true, mapSizeMenuLabel: c.rozmiar });
+  const gm = M.generujSwiat(c.seed, rozmiar, typ, { worldDensity, landFraction: c.landFraction ?? 0.30, difficulty: 'hard', civTypesCount: 14, cityStatesCount: 2, villageRewardsEnabled: true, mapSizeMenuLabel: c.rozmiar });
   const cpu = process.cpuUsage(t0);
   if (process.env.MG_MUTATE === '1') {
     // Mutacja testu czerwieni: zmiana jednego pola heksa musi zmienic skrot.
