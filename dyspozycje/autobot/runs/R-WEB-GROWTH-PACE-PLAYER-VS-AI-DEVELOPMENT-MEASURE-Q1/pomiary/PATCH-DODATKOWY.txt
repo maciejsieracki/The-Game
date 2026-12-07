@@ -1,0 +1,6 @@
+# Dodatkowe edycje kopii pomiarowej (poza repo, gra/src NIE zmieniane w repo)
+Bazowa kopia: egypt-growth-audit-patch.cjs (zrodlo gra/ z 9b91ba2).
+Dodatkowo w kopii src/main.ts:
+1) startNewGame (hak cityState): wzrostLudnosciPace: window.__growthPace ?? "wysoki"  (parametr --pace w run.cjs).
+2) startNewGame (hak cityState): kosztJednostekPace: "niski" (zamiast "wysoki" z patcha egipskiego) - patrz raport 30-obrona-claude.md, pkt treasury gate.
+Build: node vite build w kopii (outDir poza repo).
