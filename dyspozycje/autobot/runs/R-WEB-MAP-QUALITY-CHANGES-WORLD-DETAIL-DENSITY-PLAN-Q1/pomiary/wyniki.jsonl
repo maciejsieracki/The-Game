@@ -1,0 +1,36 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=28 terrain=280 landSea=2811 relief=3397 coast=398 riversMain=3486 riversFill=32076 forest=111 deposits=230 starts=7922 total=50738
+{"variant":"base","seed":1,"totalMs":50741,"hexes":20160,"riverPaths":747,"load1":7.56,"counts":{"morze":4823,"plytkie_morze":9289,"wzgorza":1298,"polarny":260,"gory":1010,"rownina":1065,"laka":2149,"pustynia":266}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=27 terrain=277 landSea=2314 relief=3714 coast=601 riversMain=4105 riversFill=54403 forest=131 deposits=320 starts=7884 total=73775
+{"variant":"k1w3","seed":1,"totalMs":73777,"hexes":20160,"riverPaths":753,"load1":8.68,"counts":{"morze":4140,"plytkie_morze":9972,"wzgorza":1298,"polarny":260,"gory":1009,"rownina":1064,"laka":2151,"pustynia":266}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=39 terrain=159 landSea=2136 relief=3307 coast=388 riversMain=4358 riversFill=28780 forest=108 deposits=262 starts=6418 total=45955
+{"variant":"k1w1","seed":1,"totalMs":45957,"hexes":20160,"riverPaths":629,"load1":9.05,"counts":{"morze":6083,"plytkie_morze":8029,"wzgorza":1299,"polarny":260,"gory":1010,"rownina":1063,"laka":2150,"pustynia":266}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=33 terrain=231 landSea=2738 relief=4157 coast=363 riversMain=7552 riversFill=30984 forest=100 deposits=287 starts=8015 total=54462
+{"variant":"k2b","seed":1,"totalMs":54464,"hexes":20160,"riverPaths":672,"load1":8.62,"counts":{"morze":5499,"plytkie_morze":8614,"wzgorza":1329,"polarny":259,"gory":1063,"rownina":999,"laka":2173,"pustynia":224}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=25 terrain=196 landSea=2113 relief=3832 coast=379 riversMain=9196 riversFill=16724 forest=93 deposits=306 starts=6078 total=38943
+{"variant":"base","seed":2,"totalMs":38946,"hexes":20160,"riverPaths":702,"load1":9.38,"counts":{"morze":4592,"plytkie_morze":9522,"gory":1058,"wzgorza":1312,"polarny":227,"rownina":1057,"laka":2187,"pustynia":205}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=20 terrain=228 landSea=2219 relief=3360 coast=467 riversMain=11396 riversFill=35109 forest=73 deposits=299 starts=7269 total=60439
+{"variant":"k1w3","seed":2,"totalMs":60441,"hexes":20160,"riverPaths":684,"load1":9.07,"counts":{"morze":3304,"plytkie_morze":10810,"gory":1059,"wzgorza":1312,"polarny":227,"rownina":1054,"laka":2189,"pustynia":205}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=38 terrain=225 landSea=2411 relief=4436 coast=452 riversMain=11488 riversFill=16383 forest=99 deposits=352 starts=6505 total=42387
+{"variant":"k1w1","seed":2,"totalMs":42395,"hexes":20160,"riverPaths":727,"load1":8.61,"counts":{"morze":6393,"plytkie_morze":7721,"gory":1058,"wzgorza":1308,"polarny":227,"rownina":1061,"laka":2189,"pustynia":203}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=23 terrain=201 landSea=2570 relief=2757 coast=484 riversMain=10651 riversFill=19014 forest=147 deposits=386 starts=6680 total=42913
+{"variant":"k2b","seed":2,"totalMs":42915,"hexes":20160,"riverPaths":702,"load1":8.82,"counts":{"morze":4592,"plytkie_morze":9522,"gory":1058,"wzgorza":1312,"polarny":227,"rownina":1057,"laka":2187,"pustynia":205}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=33 terrain=366 landSea=2770 relief=4004 coast=483 riversMain=14912 riversFill=26123 forest=87 deposits=247 starts=7701 total=56727
+{"variant":"base","seed":3,"totalMs":56735,"hexes":20160,"riverPaths":696,"load1":9.08,"counts":{"morze":4981,"plytkie_morze":9131,"wzgorza":1273,"polarny":279,"rownina":964,"gory":1140,"laka":2156,"pustynia":236}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=23 terrain=270 landSea=2588 relief=3657 coast=706 riversMain=13881 riversFill=40829 forest=122 deposits=341 starts=7061 total=69477
+{"variant":"k1w3","seed":3,"totalMs":69479,"hexes":20160,"riverPaths":717,"load1":9,"counts":{"morze":3872,"plytkie_morze":10240,"wzgorza":1271,"polarny":279,"rownina":960,"gory":1142,"laka":2160,"pustynia":236}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=32 terrain=194 landSea=2844 relief=4296 coast=399 riversMain=12533 riversFill=21569 forest=89 deposits=251 starts=6556 total=48764
+{"variant":"k1w1","seed":3,"totalMs":48766,"hexes":20160,"riverPaths":692,"load1":9.44,"counts":{"morze":6493,"plytkie_morze":7619,"wzgorza":1274,"polarny":280,"rownina":957,"gory":1142,"laka":2159,"pustynia":236}}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=38 terrain=275 landSea=2599 relief=3549 coast=343 riversMain=11466 riversFill=24866 forest=102 deposits=361 starts=4889 total=48488
+{"variant":"k2b","seed":3,"totalMs":48490,"hexes":20160,"riverPaths":646,"load1":8.97,"counts":{"morze":5507,"plytkie_morze":8605,"wzgorza":1217,"polarny":273,"rownina":947,"gory":1131,"laka":2265,"pustynia":215}}
