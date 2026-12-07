@@ -288,9 +288,9 @@
   "spichlerz": {
     "top5": [
       {
-        "tytul": "Limit ludności miasta 5 → 8",
+        "tytul": "Domyślny limit ludności miasta 5 → 8",
         "liczba": "5 → 8",
-        "zdanie": "Bez Spichlerza (i Akweduktu) miasto nie urośnie ponad 5 mieszkańców. Spichlerz zużywa 10 ceramiki na turę.",
+        "zdanie": "Sam Spichlerz I zwiększa domyślny limit ludności w mieście bez Akweduktu; Ceramika zasila premie turowe, nie ten limit.",
         "rodzaj": "efekt",
         "dowod": "gra/data/econ-params.json:24-37; gra/src/game/economy.ts:1053"
       },
@@ -304,20 +304,20 @@
       {
         "tytul": "−25% kosztu racji żywnościowej w mieście",
         "liczba": "−25%",
-        "zdanie": "Mieszkańcy tego miasta zjadają o jedną czwartą mniej żywności ze spichlerza państwa (racje ×0,75).",
+        "zdanie": "Jeśli Spichlerz otrzyma ceramikę, mieszkańcy zjadają o jedną czwartą mniej żywności ze spichlerza państwa (racje ×0,75).",
         "rodzaj": "efekt",
         "dowod": "gra/src/game/building-resource-gate.ts:486-491; gra/src/game/population-growth-v85.ts:206-223; gra/src/game/turn-economy.ts:1671"
       },
       {
-        "tytul": "+2 żywności i +5 Szczęścia w mieście",
+        "tytul": "+2 Żywności po opłaceniu Ceramiki; stałe +5 Szczęścia",
         "liczba": "+2",
-        "zdanie": "Najwięcej Szczęścia spośród budynków epoki Kamienia.",
+        "zdanie": "Spichlerz daje +5 Szczęścia niezależnie od zapasów; po opłaceniu Ceramiki daje też +2 Żywności.",
         "rodzaj": "efekt",
         "dowod": "gra/data/buildings.json:458; gra/src/game/economy.ts:509-535"
       },
       {
-        "tytul": "Rozbudowa do Spichlerza Królewskiego: limit 12",
-        "zdanie": "Po Piśmie i z dostępem do soli limit ludności rośnie do 12.",
+        "tytul": "Rozbudowa do Spichlerza Królewskiego: domyślny limit 12",
+        "zdanie": "Od Brązu rozbudujesz Spichlerz po Piśmie, jeśli masz zapasy Ceramiki i Soli; po rozbudowie limit ludności nie zależy od ich zużycia w danej turze.",
         "rodzaj": "rozbudowa",
         "dowod": "gra/data/buildings.json:505; gra/data/econ-params.json:38-44"
       }
@@ -325,27 +325,27 @@
     "cmz": [
       {
         "czynnosc": "Zbuduj Spichlerz",
-        "korzysc": "podnieść limit ludności miasta z 5 do 8"
+        "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 5 do 8"
       },
       {
-        "czynnosc": "Rozbuduj go do Spichlerza Królewskiego (Pismo, sól)",
-        "korzysc": "podnieść limit ludności miasta z 8 do 12"
+        "czynnosc": "Rozbuduj go do Spichlerza Królewskiego po Piśmie, mając zapasy Ceramiki i Soli",
+        "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 8 do 12"
       }
     ]
   },
   "spichlerz_ii": {
     "top5": [
       {
-        "tytul": "Limit ludności miasta 8 → 12",
+        "tytul": "Domyślny limit ludności miasta 8 → 12",
         "liczba": "8 → 12",
-        "zdanie": "Spichlerz Królewski podnosi sufit miasta bez Akweduktu do 12 mieszkańców; zużywa 20 ceramiki i 25 soli na turę.",
+        "zdanie": "Spichlerz Królewski podnosi domyślny limit miasta bez Akweduktu do 12 mieszkańców niezależnie od zapasów; pełne premie turowe zużywają 20 Ceramiki i 25 Soli.",
         "rodzaj": "efekt",
         "dowod": "gra/data/econ-params.json:38-44; gra/src/game/economy.ts:1053"
       },
       {
         "tytul": "−50% kosztu racji żywnościowej (Spichlerz: −25%)",
         "liczba": "−50%",
-        "zdanie": "Mieszkańcy tego miasta zjadają o połowę mniej żywności ze spichlerza państwa (racje ×0,5).",
+        "zdanie": "Po opłaceniu Ceramiki i Soli mieszkańcy zjadają o połowę mniej żywności ze spichlerza państwa (racje ×0,5).",
         "rodzaj": "efekt",
         "dowod": "gra/src/game/building-resource-gate.ts:486-491; gra/src/game/population-growth-v85.ts:206-223; gra/src/game/turn-economy.ts:1671"
       },
@@ -357,16 +357,16 @@
         "dowod": "gra/src/game/empire-food.ts:187; gra/src/game/building-resource-gate.ts:549"
       },
       {
-        "tytul": "+3 żywności i +5 Szczęścia w mieście",
+        "tytul": "+3 Żywności przy pełnym utrzymaniu; stałe +5 Szczęścia",
         "liczba": "+3",
-        "zdanie": "O 1 żywności więcej niż Spichlerz.",
+        "zdanie": "Spichlerz Królewski daje +5 Szczęścia niezależnie od zapasów; daje też +3 Żywności po opłaceniu Ceramiki i Soli albo +2 przy samej Ceramice.",
         "rodzaj": "efekt",
         "dowod": "gra/data/buildings.json:505; gra/src/game/economy.ts:509-535"
       },
       {
         "tytul": "+10 zdrowia w mieście (Spichlerz: +5)",
         "liczba": "+10",
-        "zdanie": "Lepsze zdrowie przyspiesza wzrost ludności miasta.",
+        "zdanie": "Po opłaceniu Ceramiki i Soli daje pełną premię do zdrowia i przyspiesza wzrost ludności.",
         "rodzaj": "efekt",
         "dowod": "gra/src/game/building-resource-gate.ts:472-477; gra/src/game/turn-economy.ts:2023"
       }
@@ -374,25 +374,23 @@
     "cmz": [
       {
         "czynnosc": "Rozbuduj Spichlerz do Spichlerza Królewskiego",
-        "korzysc": "podnieść limit ludności miasta z 8 do 12"
+        "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 8 do 12"
       }
-    ],
-    "opisKarty": "Spichlerz Królewski to rozbudowana wersja magazynu żywności, pozwalająca miastu utrzymać jeszcze większą populację."
+    ]
   },
   "garncarnia": {
     "top5": [
       {
         "tytul": "Wytwarza ceramikę: 30 / 50 / 70 / 90 / 110 sztuk na turę (wg epoki)",
         "liczba": "30–110",
-        "zdanie": "Zamienia glinę i drewno w ceramikę: 30 sztuk na turę w epoce 1, potem +20 na każdą epokę; każdy Spichlerz zużywa jej 10 na turę (Spichlerz Królewski 20), a bez niej nie daje bonusów ludności.",
+        "zdanie": "Zamienia glinę i drewno w ceramikę: 30 sztuk na turę w epoce 1, potem +20 na każdą epokę; Ceramika zapewnia premie Spichlerzy po budowie (I zużywa 10 na turę, Królewski 20), ale nie podtrzymuje limitu ludności.",
         "rodzaj": "efekt",
         "dowod": "gra/src/game/converters.ts:93; gra/data/econ-params.json (budynek_garncarnia_przepustowosc, budynek_garncarnia_epoka2..5_przepustowosc)"
       },
       {
-        "tytul": "Otwiera Spichlerz w każdym mieście (limit 5 → 8)",
-        "liczba": "5 → 8",
-        "zdanie": "Jedna Garncarnia gdziekolwiek spełnia bramkę ceramiki Spichlerza w całym państwie.",
-        "rodzaj": "warunek",
+        "tytul": "Zasila premie Spichlerzy po budowie",
+        "zdanie": "Ceramika z Garncarni trafia do magazynu państwa i pozwala włączyć premie Spichlerzy, ale nie jest potrzebna do budowy Spichlerza I ani do podniesienia limitu ludności.",
+        "rodzaj": "efekt",
         "dowod": "gra/data/buildings.json:458; gra/data/econ-params.json:31-37"
       },
       {
@@ -416,8 +414,8 @@
         "korzysc": "wytwarzać ceramikę dla Spichlerzy"
       },
       {
-        "czynnosc": "Zbuduj w miastach Spichlerze",
-        "korzysc": "podnieść limit ludności miast z 5 do 8"
+        "czynnosc": "Zapewnij Spichlerzom Ceramikę",
+        "korzysc": "uzyskać premie turowe, np. obniżyć koszt racji"
       }
     ]
   },

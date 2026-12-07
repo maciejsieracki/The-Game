@@ -1432,7 +1432,7 @@ import {
 } from './ui/wikiHubHud';
 import { showWonderCompletedNotice } from './ui/wonderCompletedNotice';
 import { showTriumphCityStateNotice } from './ui/triumphCityStateNotice';
-import { isTechDiscoveryNoticeOpen, showTechDiscoveryNotice } from './ui/techDiscoveryNotice';
+import { isTechDiscoveryNoticeOpen, showBronzeEraDiscoveryNotice, showTechDiscoveryNotice } from './ui/techDiscoveryNotice';
 import { showCivElimNotice } from './ui/civElimNotice';
 import { buildAiLevers, decideAiOwnerBalance, nnsAiUnitLeverInputs, nnsUnitIdsFromPlan, isNnsAiBalanceEnabled, setNnsAiBalanceEnabled, projectTreasuryAfterTick, NNS_AI_BALANCE_TURN_MIN, type NnsAiUnitInfo, type NnsLever } from './game/no-negative-stocks';
 import { cityNeedsGarrison, garrisonGoldReserve, isGarrisonPriorityPurchase, garrisonReserveMaxCitiesFromParams } from './game/ai-city-garrison';
@@ -18921,6 +18921,7 @@ async function boot(): Promise<void> {
       // The city panel reads the owner's live era when rebuilding recruitment. Refresh it
       // on the real transition so an already-open panel cannot keep showing stale availability.
       refreshCityPanelIfOpen();
+      let isNewEraEntry = false;
       const toastHtml = eraChangeNotifyToastHtml(player.era);
       // P-EPOKA-TOAST-EOT-POLYKANY: podczas endTurnInProgress showHintMessage() i tak
       // zdeferowałby ten toast do generycznej kolejki (znika jako toast, wraca jako bierna
@@ -18935,6 +18936,7 @@ async function boot(): Promise<void> {
       }
       const evId = 'era-' + turn + '-' + player.era;
       if (!warEventLog.some(e => e.id === evId)) {
+        isNewEraEntry = true;
         warEventLog.unshift({
           id: evId,
           icon: '\u{1F3DB}',
@@ -18948,7 +18950,12 @@ async function boot(): Promise<void> {
       refreshD1bHud();
       const eraTechName = pendingEraDiscoveryTech;
       pendingEraDiscoveryTech = null;
-      if (eraTechName !== null) {
+      if (player.era === 2) {
+        if (isNewEraEntry) {
+          emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId,
+            () => showBronzeEraDiscoveryNotice(() => showTechTreeView(ME())));
+        }
+      } else if (eraTechName !== null) {
         const eraIdx = player.era;
         emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId, () => showTechDiscoveryNotice({
           techName: eraTechName,
@@ -20580,6 +20587,7 @@ async function boot(): Promise<void> {
         case 'diplo-wars':
         case 'empire-spichlerz':
         case 'tech-tree':
+        case 'bronze-era':
           // Widoki globalne (panel dyplomacji / panel imperium — blok Spichlerz / drzewo
           // technologii) istnieją zawsze, niezależnie od stanu partii — brak warunku runtime.
           return { kind, label: sidePanelEventLinkLabel(kind) };
@@ -20626,6 +20634,9 @@ async function boot(): Promise<void> {
           // Treść karty wprost mówi o Spichlerzu („Spichlerz nie pokrywa deficytu miast",
           // spich-auto-ration-notify.ts) — otwieramy dokładnie ten blok panelu imperium.
           showEmpireDetailPanel('spichlerz');
+          return true;
+        case 'bronze-era':
+          showBronzeEraDiscoveryNotice(() => showTechTreeView(ME()));
           return true;
         case 'tech-tree':
           // Ten sam widok, który oferuje popup odkrycia epokowego tuż obok emitera karty
@@ -24769,6 +24780,7 @@ async function boot(): Promise<void> {
     /** Pierwszy kontakt: ekran powitalny RAZ (flaga = diplomaticDiscoveryPopupShown). „Audiencja" otwiera audiencję. */
     function showFirstContactWelcome(ownerId: number): void {
       const d = civWelcomeScreenData(ownerId);
+      let returnedFromAudience = false;
       const shown = showCivWelcomeScreen({
         ownerId,
         civKey: d.civKey,
@@ -24776,9 +24788,26 @@ async function boot(): Promise<void> {
         seed: _gameSeed,
         era: d.era,
         leaderName: d.leader,
+        firstContact: true,
+        isCityState: isCityStateOwner(ownerId),
         playMusic: true,
-        onAudience: () => { openDiplomacyAudience(ownerId); },
-        onClose: () => { requestAnimationFrame(() => tryOpenNextFirstContactCard()); },
+        onAudience: restoreWelcome => {
+          if (restoreWelcome) {
+            openDiplomacyAudience(ownerId, () => {
+              returnedFromAudience = true;
+              restoreWelcome();
+            });
+          } else {
+            openDiplomacyAudience(ownerId);
+          }
+        },
+        onClose: () => { requestAnimationFrame(() => {
+          if (returnedFromAudience) {
+            flushDeferredMergePrompts();
+            flushDeferredAutoPreBattle();
+          }
+          tryOpenNextFirstContactCard();
+        }); },
       });
       // Brak danych cywilizacji (klucz spoza 15) → dotychczasowe zachowanie: audiencja.
       if (!shown) openDiplomacyAudience(ownerId);
@@ -28371,7 +28400,7 @@ async function boot(): Promise<void> {
       return tradeGoodsCategoriesFromParts(tradableGoodsIndexForOwner(ownerId), techs);
     }
 
-    function openDiplomacyAudience(ownerId: number): void {
+    function openDiplomacyAudience(ownerId: number, returnToWelcome?: () => void): void {
       // N2 (R-DYPLOMACJA-LISTA-I-PODGLAD-PRZED-WIZYTA, Evaluator): pop-up podsumowania
       // pary NIE chowa się sam, gdy audiencja jest otwierana z innej ścieżki niż jego
       // własny przycisk (5 miejsc wywołania `openDiplomacyAudience` w kodzie) — jeden
@@ -28522,11 +28551,16 @@ async function boot(): Promise<void> {
         },
         onAction: applyAudienceAction,
         previewNegotiation: previewNegotiatedProposal,
-        backLabel: d1bHudActive ? 'Wróć' : 'Wyjście',
+        backLabel: (returnToWelcome || d1bHudActive) ? 'Wróć' : 'Wyjście',
         onBack: () => {
           hideDiplomacyAudience();
           diplomacyAudienceOwnerId = null;
           diplomacyAudienceSourceEventId = null;
+          if (returnToWelcome) {
+            refreshD1bHud();
+            returnToWelcome();
+            return;
+          }
           // Powrót do listy tylko gdy gracz wszedł z listy (brak zaznaczonej jednostki).
           if (d1bHudActive && selectedId === null) {
             showDiploListHud();

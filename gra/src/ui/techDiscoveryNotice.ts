@@ -54,8 +54,10 @@ import { buildingIconSvg, unitIconSvg, improvementIconSvg } from './icons/brandA
 import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
+import { mountMilitaryTechEvent } from './militaryTechEvent';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { FARMING_EVENT_ART, openFarmingTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { mountConstructionTechEvent } from './constructionTechEvent';
+import { BRONZE_EVENT_ART, FARMING_EVENT_ART, POTTERY_EVENT_ART, openBronzeEraTechCard, openFarmingTechCard, openPotteryTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -534,10 +536,56 @@ type ShowTechDiscoveryNoticeOpts = {
  * używany WYŁĄCZNIE gdy nowa ścieżka rzuci wyjątek (np. resolver `entityCards` nie
  * znajdzie wiersza) — patrz plan §3 „nie usuwaj starego kodu w tym samym commicie".
  */
+export function showBronzeEraDiscoveryNotice(onOpenTree: () => void): void {
+  hideTechDiscoveryNotice();
+  ensureEntityCardOverrideStyles();
+  const mounted = mountWoodTechPilot({
+    eventId: '02',
+    title: 'Wkraczasz w epokę brązu',
+    historyText: 'Brąz powstawał najczęściej ze stopu miedzi i cyny. Rzemieślnicy odlewali z niego narzędzia, ozdoby i broń. Ponieważ oba metale nie zawsze były dostępne w tym samym miejscu, ich zdobywanie sprzyjało rozwojowi handlu.',
+    summaryText: 'Możesz badać technologie brązu, które otwierają dostęp do nowych budynków i jednostek. Zaplanuj wydatki na budowę i utrzymanie. W późniejszej części epoki brązu może wzrosnąć zagrożenie ze strony barbarzyńców, także na morzu.',
+    fullImpact: [
+      { heading: 'Nowe możliwości', paragraphs: [
+        'Zajrzyj do drzewa technologii. Odblokowanie budynku lub jednostki nadal wymaga odpowiedniego badania oraz spełnienia warunków budowy albo rekrutacji. Sam awans niczego nie buduje ani nie rekrutuje.',
+      ] },
+      { heading: 'Budowa i utrzymanie', paragraphs: [
+        'Budynki epoki brązu mają mnożnik ×2 do własnego bazowego kosztu budowy i własnego bazowego utrzymania w złocie. Dla budynków epoki kamienia mnożnik pozostaje ×1, również po Twoim awansie.',
+      ] },
+      { heading: 'Barbarzyńcy i Ludy Morza', paragraphs: [
+        'Gdy zacznie się okres Ludów Morza, limity liczebności barbarzyńców w obozach i morskich rajdach wzrastają trzykrotnie. To wzmocnienie działa tylko w epoce brązu i kończy się przy przejściu do epoki żelaza. Nie zwiększa siły pojedynczej jednostki. Jeśli masz nadmorskie ulepszenia, sprawdzaj ich stan po rajdach.',
+      ] },
+    ],
+    gameText: '',
+    ...BRONZE_EVENT_ART,
+    onOpenTechnology: ({ onDismiss }) => { openBronzeEraTechCard(onDismiss); },
+    onOpenTree,
+    onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+  });
+  activeWoodTechPilot = mounted;
+}
+
 export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void {
   const tech = (techData as unknown as { technologie: TechRow[] }).technologie
     .find(t => t.Technologia === opts.techName);
   if (!tech) return;
+  if (opts.kind === 'completion' && opts.techName === 'Wojskowość') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountMilitaryTechEvent(opts.onOpenTree, () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+  if (opts.kind === 'completion' && opts.techName === 'Budownictwo') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountConstructionTechEvent(opts.onOpenTree, () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
   if (opts.kind === 'completion' && opts.techName === 'Rolnictwo') {
     hideTechDiscoveryNotice();
     ensureEntityCardOverrideStyles();
@@ -563,6 +611,33 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
       gameText: '',
       ...FARMING_EVENT_ART,
       onOpenTechnology: ({ onDismiss }) => { openFarmingTechCard(onDismiss); },
+      onOpenTree: opts.onOpenTree,
+      onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+  if (opts.kind === 'completion' && opts.techName === 'Garncarstwo') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountWoodTechPilot({
+      eventId: '18',
+      title: 'Twoja cywilizacja poznaje garncarstwo',
+      historyText: 'Miękką glinę można ulepić w garnek, ale dopiero wypalenie sprawia, że naczynie zachowuje kształt i nie rozmięka od wody. W takich naczyniach dawni mieszkańcy osad przechowywali wodę i ziarno oraz gotowali posiłki.',
+      summaryText: 'Możesz wznieść Garncarnię, by wytwarzać Ceramikę potrzebną do premii Spichlerza. Od epoki brązu przydadzą Ci się również Cegielnia, Glinianka i Warzelnia soli.',
+      fullImpact: [
+        { heading: 'Garncarnia i Spichlerz', paragraphs: [
+          'Do budowy Garncarni potrzebujesz zapasów Gliny i Drewna w magazynie państwa. Zbudowana Garncarnia zwiększa Pracę miasta i przerabia Glinę oraz Drewno na Ceramikę.',
+          'Spichlerz możesz wznieść za Drewno nawet wtedy, gdy nie masz Ceramiki. Samo posiadanie Spichlerza podnosi limit ludności miasta, nawet gdy zabraknie Ceramiki. Szczęście z budynku nie zależy od zapasów. Ceramika zużywana co turę zwiększa Żywność i obniża koszt racji.',
+        ] },
+        { heading: 'Glina, cegły i sól', paragraphs: [
+          'Po wejściu w epokę brązu możesz postawić Gliniankę na złożu Gliny. Do budowy Cegielni potrzebujesz zapasów Gliny, Drewna i Kamienia. Cegielnia przerabia Glinę i Drewno na Cegły. Jest też jednym z warunków rozpoczęcia badań nad Pismem i Religią.',
+          'Warzelnia soli dostarcza Sól do magazynu państwa. Sól przyda Ci się później przy utrzymaniu Spichlerza Królewskiego. Sprawdź wymagania poszczególnych obiektów na ich kartach.',
+        ] },
+      ],
+      gameText: '',
+      ...POTTERY_EVENT_ART,
+      onOpenTechnology: ({ onDismiss }) => { openPotteryTechCard(onDismiss); },
       onOpenTree: opts.onOpenTree,
       onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
     });
