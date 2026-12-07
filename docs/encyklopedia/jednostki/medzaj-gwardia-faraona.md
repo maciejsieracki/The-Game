@@ -22,7 +22,7 @@
 ## Wiki‑M
 
 ### Rola
-Medżaj (Gwardia Faraona) to jednostka typu **Wręcz** z epoki **Brąz**. Unikalna dla **Egipt**.
+Medżaj (Gwardia Faraona) to jednostka typu **Dystans** (łucznik) z epoki **Brąz**. Unikalna dla **Egipt**.
 ### Rekrutacja i utrzymanie
 - **Koszt:** 0 ¤, 1 mieszkańców
 - **Tech:** —
@@ -33,7 +33,8 @@ Medżaj (Gwardia Faraona) to jednostka typu **Wręcz** z epoki **Brąz**. Unikal
 ### Countery i taktyka
 - Bonus vs włócznik: **+15%**
 - Słabsza od strony: masowe dystansowce z tyłu
-- W bitwie ręcznej: trzymaj linię, nie rozdzielaj na pojedyncze walki
+- Broń: łuk; w zwarciu krótkie włócznie, pałki i sztylety
+- W bitwie strzela dopóki nie zostanie zaatakowany wręcz, wtedy walczy wręcz
 **Powiązane:** Rekrutacja · Walka · Wręcz
 
 ---

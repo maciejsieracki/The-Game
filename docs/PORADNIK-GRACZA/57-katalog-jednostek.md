@@ -473,7 +473,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Medżaj (Gwardia Faraona)
 
-**Medżaj (Gwardia Faraona)** — wręcz, typ **Swordsman**. Rekrutacja: **0** ¤ i **1** mieszkańców. Utrzymanie **0** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **super** cywilizacji **Egipt**. Moc w polu: **55.5**. propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łuk+miecz+tarcza
+**Medżaj (Gwardia Faraona)** — dystans (łucznik), typ **Swordsman**. Rekrutacja: **0** ¤ i **1** mieszkańców. Utrzymanie **0** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **super** cywilizacji **Egipt**. Moc w polu: **55.5**. propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łucznik (łuk); w zwarciu krótkie włócznie, pałki i sztylety; rola dystansowa
 
 
 ### Przykład liczbowy
@@ -669,7 +669,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Gaesatae
 
-**Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **24**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą nago z torciem, owalną tarczą i włócznią/oszczepami; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
+**Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **24**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą prawie nago z torciem; najpierw rzucają oszczepami (gaesa), potem walczą długim mieczem z dużą tarczą; bez pancerza; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
 
 
 ### Przykład liczbowy
