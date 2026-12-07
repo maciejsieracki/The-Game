@@ -1,0 +1,40 @@
+{
+  "gra": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/base/gra",
+  "seed": 123,
+  "rivers": "Dużo",
+  "desert": "Dużo",
+  "forest": "Dużo",
+  "resources": "Dużo",
+  "relief": "Dużo",
+  "landFraction": 0.8,
+  "typ": "pangea",
+  "rozmiar": "standardowy",
+  "wallS": 341.011,
+  "cpuS": 227.300416,
+  "loadStart": [
+    12.61,
+    11.68,
+    11.14
+  ],
+  "loadEnd": [
+    12.13,
+    12.14,
+    11.51
+  ],
+  "hash": "3a2c8568e8b48a3b1b28d147a01e4f80",
+  "mapGenTimings": {
+    "prep": 1,
+    "terrain": 318,
+    "landSea": 3671,
+    "relief": 11464,
+    "coast": 2106,
+    "riversMain": 56755,
+    "riversFill": 4954,
+    "forest": 273,
+    "deposits": 446,
+    "starts": 261015,
+    "total": 341004
+  },
+  "hexes": 20160,
+  "finishedAt": "2026-12-07T16:13:28.534Z"
+}

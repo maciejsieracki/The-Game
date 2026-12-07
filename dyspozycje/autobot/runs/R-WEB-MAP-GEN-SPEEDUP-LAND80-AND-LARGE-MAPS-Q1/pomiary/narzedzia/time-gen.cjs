@@ -1,0 +1,26 @@
+'use strict';
+// Pomiar czasu generujSwiat (80% lądu, Standardowy, pangea) + skrót mapy. Argumenty przez env: GRA, SEED, LABEL, OUT.
+const esbuild = require('esbuild');
+const path = require('path'); const fs = require('fs'); const os = require('os'); const crypto = require('crypto');
+const GRA = process.env.GRA; const SEED = Number(process.env.SEED); const LAB = process.env.LABEL || 'Dużo';
+const OUT = process.env.OUT;
+const dir = fs.mkdtempSync(path.join(process.env.SCRTMP || os.tmpdir(), 'tg-'));
+const entry = path.join(dir, 'entry.ts'); const bundle = path.join(dir, 'bundle.cjs');
+fs.writeFileSync(entry, `export { generujSwiat } from '${path.join(GRA, 'src/map/generator').replace(/\\/g, '/')}';
+export { worldGenerationPresetFromLabels } from '${path.join(GRA, 'src/map/newGameMapDefaults').replace(/\\/g, '/')}';\n`);
+esbuild.buildSync({ entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18', loader: { '.ts': 'ts', '.json': 'json' }, outfile: bundle, absWorkingDir: GRA, logLevel: 'silent' });
+const M = require(bundle);
+const wd = M.worldGenerationPresetFromLabels({ resources: LAB, rivers: LAB, desert: LAB, forest: LAB, relief: LAB });
+const la = () => fs.readFileSync('/proc/loadavg', 'utf8').split(' ').slice(0, 3).map(Number);
+const l0 = la(); const t0 = Date.now(); const c0 = process.cpuUsage();
+const SIZE = process.env.SIZE || 'standardowy';
+const SIZE_LABEL = { standardowy: 'Standardowy', duzy: 'Duży' }[SIZE] || SIZE;
+const gm = M.generujSwiat(SEED, SIZE, 'pangea', { worldDensity: wd, landFraction: 0.80, difficulty: 'hard', civTypesCount: 14, cityStatesCount: 2, villageRewardsEnabled: true, mapSizeMenuLabel: SIZE_LABEL });
+const wall = (Date.now() - t0) / 1000; const cpu = process.cpuUsage(c0); const l1 = la();
+const { mapGenTimings, ...mapa } = gm;
+const stable = (v) => Array.isArray(v) ? v.map(stable) : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, stable(v[k])])) : v;
+const hash = crypto.createHash('md5').update(JSON.stringify(stable(mapa))).digest('hex');
+const res = { gra: GRA, seed: SEED, rivers: LAB, desert: LAB, forest: LAB, resources: LAB, relief: LAB, landFraction: 0.8, typ: 'pangea', rozmiar: SIZE, wallS: wall, cpuS: (cpu.user + cpu.system) / 1e6, loadStart: l0, loadEnd: l1, hash, mapGenTimings, hexes: Object.keys(gm.hexes || {}).length, finishedAt: new Date().toISOString() };
+fs.writeFileSync(OUT, JSON.stringify(res, null, 2) + '\n');
+console.log(`DONE seed=${SEED} wall=${wall.toFixed(1)} hash=${hash}`);
+fs.rmSync(dir, { recursive: true, force: true });

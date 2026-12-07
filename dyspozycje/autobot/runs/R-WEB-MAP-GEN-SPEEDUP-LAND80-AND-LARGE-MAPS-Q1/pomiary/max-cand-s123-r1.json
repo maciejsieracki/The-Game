@@ -1,0 +1,40 @@
+{
+  "gra": "/home/user/The-Game/.claude/worktrees/wf_da69629f-2c0-3/gra",
+  "seed": 123,
+  "rivers": "Dużo",
+  "desert": "Dużo",
+  "forest": "Dużo",
+  "resources": "Dużo",
+  "relief": "Dużo",
+  "landFraction": 0.8,
+  "typ": "pangea",
+  "rozmiar": "standardowy",
+  "wallS": 126.321,
+  "cpuS": 92.795726,
+  "loadStart": [
+    6.2,
+    9.69,
+    10.71
+  ],
+  "loadEnd": [
+    11.62,
+    10.53,
+    10.88
+  ],
+  "hash": "3a2c8568e8b48a3b1b28d147a01e4f80",
+  "mapGenTimings": {
+    "prep": 1,
+    "terrain": 220,
+    "landSea": 1944,
+    "relief": 6214,
+    "coast": 1023,
+    "riversMain": 32112,
+    "riversFill": 4334,
+    "forest": 131,
+    "deposits": 484,
+    "starts": 79852,
+    "total": 126316
+  },
+  "hexes": 20160,
+  "finishedAt": "2026-12-07T15:56:23.640Z"
+}
