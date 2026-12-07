@@ -32874,3 +32874,9 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 - **Q84 (machiny oblężnicze)** — odpowiedź własna, poprawia wcześniejszą: zasada „zaatakowana wręcz ginie od pierwszego ciosu” dotyczy TYLKO KATAPULTY (nie wieży oblężniczej, nie tarana). Taran i wieża oblężnicza NIE zadają strat jednostkom — tylko murom i bramom (taran: bramy; wieża oblężnicza: nie zadaje strat murowi, tylko pozwala wejść na mur). Katapulta atakuje WYŁĄCZNIE mury (nie jednostki). Wartości obrony machin = obrona przed atakiem z dystansu.
 - **Q85** = **A** (nie wdrażać wstrzymanego zestawu bitewnej FALI; przeprojektować po nowych zasadach) „za wyłączeniem kilku jednostek rzymskich, które walczą w manipułach” (Hastati, Evocati, Triari zachowują odskok po ciosie).
 - **Q86** = **B**: WDROŻYĆ generator map (kandydat FALI 966 + przyspieszenie) TERAZ na ROBOCZĄ; „niezależnie od tego robimy audyt” (audyt/specyfikacja rzek trwa osobno; Q74 nadal otwarte). JEDNOZNACZNA ZGODA NA FALĘ generatora.
+
+### ECHO 2026-12-07 10:58 UTC — odpowiedzi właściciela (formularz): Q74, Q87–Q89
+- **Q74 (rzeki)** — odpowiedź własna: „Najpierw przygotuj raport, żebym miał to wszystko wyświetlone, a potem będziemy analizować temat drzew.” → NIE wybrano wariantu; najpierw raport (specyfikacja rzek) w czytelnej formie dla właściciela; dopiero potem analiza (drzewa rzek). Q74 pozostaje OTWARTE.
+- **Q87** = **A**: strzelcy zostają słabi w zwarciu (bez zmian parametrów wręcz).
+- **Q88** = **B z warunkiem**: łucznicy na murach i w wieżach też są zblokowani w zwarciu, ALE tylko gdy jednostka lądowa przeciwnika wejdzie na mur albo atakuje z wieży. Jeśli atakująca jednostka lądowa nie sforsowała muru / nie zna wieży, nie atakuje wręcz, tylko stoi pod murem aż do otwarcia bramy lub podstawienia wieży.
+- **Q89** = **A**: Drużynnik 2 oszczepy jak Hastati.
