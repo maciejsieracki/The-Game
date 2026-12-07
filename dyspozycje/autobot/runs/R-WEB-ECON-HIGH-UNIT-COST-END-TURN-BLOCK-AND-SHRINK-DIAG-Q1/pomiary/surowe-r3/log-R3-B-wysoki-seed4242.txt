@@ -1,0 +1,19 @@
+17:31:14 egipt seed 4242 T2 endTurnMs=11874
+17:31:24 egipt seed 4242 T3 endTurnMs=9191
+17:31:34 egipt seed 4242 T4 endTurnMs=9141
+17:31:45 egipt seed 4242 T5 endTurnMs=9682
+17:31:56 egipt seed 4242 T6 endTurnMs=10232
+17:32:06 egipt seed 4242 T7 endTurnMs=9390
+17:32:18 egipt seed 4242 T8 endTurnMs=11016
+17:32:30 egipt seed 4242 T9 endTurnMs=11055
+17:32:41 egipt seed 4242 T10 endTurnMs=10045
+17:32:56 egipt seed 4242 T11 endTurnMs=14199
+17:33:06 egipt seed 4242 T12 endTurnMs=9855
+17:33:15 egipt seed 4242 T13 endTurnMs=7897
+17:33:25 egipt seed 4242 T14 endTurnMs=9362
+17:33:39 egipt seed 4242 T15 endTurnMs=12698
+17:33:53 egipt seed 4242 T16 endTurnMs=12223
+17:34:03 egipt seed 4242 T17 endTurnMs=8921
+17:34:15 egipt seed 4242 T18 endTurnMs=11190
+17:35:10 egipt seed 4242 ERROR Error: tura nie przechodzi: {"ms":2107.199999999255,"turn0":18,"turn1":18}
+    at main (/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/r3/narzedzia/run3.cjs:138:35)

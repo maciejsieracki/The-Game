@@ -1,0 +1,22 @@
+ODTWORZENIE POMIARU R2 (R-WEB-ECON-HIGH-UNIT-COST-END-TURN-BLOCK-AND-SHRINK-DIAG-Q1)
+Kopia gry poza repo; repo gry NIETKNIETE. Baza: gra/ z kandydata 80b43ba48e3399539393901b5a147266a82b5cc0.
+
+Krok 0  KOPIA=<katalog poza repo>; skopiuj gra/ (bez node_modules) do $KOPIA/gra-p; w $KOPIA/gra-p: npm ci --ignore-scripts.
+Krok 1  node egypt-growth-audit-patch.cjs <repo>/gra $KOPIA/gra-p      (patch z refs/keep/GROWTHDIAG-r3-fc; NIE pomijaj)
+        UWAGA: skrypt kopiuje drzewo gra -> dst; przy ponownym uzyciu najpierw usun gra-p/node_modules albo zainstaluj ponownie.
+Krok 2  cd $KOPIA && python3 -I narzedzia/patch-dump.py     (ta sama kotwica: gra-p/src/main.ts)
+Krok 3  cd $KOPIA && python3 -I narzedzia/patch-extra.py
+Krok 3a cp gra-p/src/main.ts main.ts.post2                  (snapshot; kazdy wariant zaczyna od przywrocenia)
+Wariant B (baza):    cp main.ts.post2 gra-p/src/main.ts; cd gra-p && npx vite build --outDir ../dist-B
+Wariant C (kontrola bez klampu racji i bilansu z przeplywu dla gracza):
+                     cp main.ts.post2 gra-p/src/main.ts; python3 -I narzedzia/patch-ctrl.py; cd gra-p && npx vite build --outDir ../dist-C
+Przebieg:  S=$KOPIA bash narzedzia/batch.sh dist-B <out-B> wysoki ''   (koszt jednostek: wysoki | normalny)
+           node narzedzia/run3.cjs --pw $KOPIA/gra-p/node_modules --dist $KOPIA/dist-C --out <out> --civ egipt --seed 7 --turns 40 --pace normalny --diff normal --upace wysoki
+           (run3.cjs wymaga headless Chrome: /usr/bin/google-chrome; wynik: <out>/run-egipt-<seed>-normalny.json, checkpoint co ture)
+
+Ustawienia maksymalne (zasada testowania): racja 6, praca na ulepszenia 100%, kultura i religia trudny, barbarzyncy trudny,
+tempo wzrostu ludnosci wysoki (x1,5, patch-extra), trudnosc gry Normalna. Koszt jednostek: wysoki (glowna seria), normalny (porownanie).
+
+Wyniki w ../surowe/: <wariant>-run-egipt-<seed>.json.gz oraz logi *-log-*.txt (zgodne z przebiegiem powyzej).
+Etykieta "normalny" w nazwie pliku = argument --pace (tempo wzrostu NIE jest wartoscia faktyczna; faktyczne tempo = wysoki x1,5),
+a w serii C-wysoki-s7 etykieta pliku tez oznacza --pace, nie koszt jednostek.

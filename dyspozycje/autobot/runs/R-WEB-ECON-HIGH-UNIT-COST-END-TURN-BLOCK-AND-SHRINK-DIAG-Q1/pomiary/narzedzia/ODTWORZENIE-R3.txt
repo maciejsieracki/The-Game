@@ -1,0 +1,11 @@
+ODTWORZENIE POMIARU R3 (obrona r2 -> runda 3 pomiaru; ten sam ID R-WEB-ECON-HIGH-UNIT-COST-END-TURN-BLOCK-AND-SHRINK-DIAG-Q1)
+Kopia gry poza repo (katalog $K); repo gry NIETKNIETE.
+Krok 1  node narzedzia/egypt-growth-audit-patch.cjs <repo>/gra $K/gra-p      (jak w ODTWORZENIE-R2)
+Krok 2  cd $K && python3 -I narzedzia/patch-dump.py
+Krok 3  cd $K && python3 -I narzedzia/patch-extra.py
+Krok 4  cd $K && python3 -I narzedzia/patch-unitlog.py     (NOWY: dziennik skladu/kosztu jednostek gracza)
+Krok 5  cp gra-p/src/main.ts main.ts.post2; cd gra-p && npx vite build --outDir ../dist-B
+Przebieg: narzedzia/run3.cjs (zmieniony: res.startUnits = jednostki gracza przy starcie; perTurn[].unitLog = dziennik tury)
+          node narzedzia/run3.cjs --pw $K/gra-p/node_modules --dist $K/dist-B --out <out> --civ egipt --seed <ziarno> --turns 40 --pace normalny --diff normal --upace <wysoki|normalny>
+Analiza:  python3 -I narzedzia/analiza-r3.py <out>
+Ustawienia maksymalne (zasada testowania): racja 6, praca na ulepszenia 100%, kultura/religia i barbarzyncy trudny, tempo wzrostu x1,5 (faktyczne), Normalna.
