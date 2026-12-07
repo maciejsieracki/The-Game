@@ -32828,3 +32828,8 @@ Treść właściciela: „Jeżeli te jednostki mają historycznie oszczepy, to p
 Właściciel wkleił opis (Wikipedia „Thorakitai”/„Javelin”, historum): Thorakites = ciężkozbrojna piechota hellenistyczna (opancerzone rozwinięcie thureophoroi); uzbrojenie: oszczepy (salwa tuż przed starciem wręcz, trzymane w ręce z tarczą jak u legionistów), długa włócznia (zwarcie/falanga), miecz, tarcza thureos + pancerz.
 - **Thorakites = jak Hastati** (piechota z oszczepami: rzuty do wyczerpania pocisków, potem zwarcie zasięg 1; wspólne reguły).
 - Lista „jak Hastati” na dziś: Hastati, Wojownik germański (framea), Thorakites. Do rozstrzygnięcia: Evocati, Drużynnik, Gaesatae, Gwardzista z champi (propozycja: Evocati i Drużynnik tak, champi nie); liczba pocisków dla Thorakites i nowych; opis jednostki Thorakites w danych/wiki do poprawy (dziś tylko dory).
+
+### ECHO 2026-12-07 08:49 UTC — właściciel: Gaesatae to oszczepnicy (źródło historyczne podane przez właściciela)
+Właściciel wkleił opis (Wikipedia „Gaesatae”, forensicfashion, ludwigheinrichdyck, Polibiusz/Telamon): nazwa od gaisos/gaesum = oszczep do rzucania; oszczepy (gaesa) podstawową bronią, kilka sztuk na wojownika, grad pocisków na średnim i krótkim dystansie, w razie potrzeby pchnięcia w zwarciu; potem długi miecz celtycki; duża tarcza, brak pancerza.
+- **Gaesatae = jak Hastati** (piechota z oszczepami). Wymaga NOWYCH danych: dziś Atak dystansowy 0, zasięg „—”, brak pocisków.
+- Lista „jak Hastati” na dziś: Hastati, Wojownik germański, Thorakites, Gaesatae. Do rozstrzygnięcia: Evocati, Drużynnik (propozycja: tak), Gwardzista z champi (propozycja: nie); liczby pocisków i ataku dystansowego dla Thorakites i Gaesatae (i nowo dodanych).
