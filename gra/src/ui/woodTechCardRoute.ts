@@ -37,8 +37,8 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo';
-  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo';
+  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Budownictwo';
+  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'budownictwo';
   imageUrl: string;
   imageAlt: string;
   label: string;
@@ -74,6 +74,7 @@ export function openTechEventCard(args: {
     img.alt = args.imageAlt;
     if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
     else if (args.expectedId === 'rolnictwo') img.dataset.sourceSha256 = 'efdac7ae2f121f8ec2f71dfbc19651e25e73b37da619ec746a94dea6eddf408c';
+    else if (args.expectedId === 'budownictwo') img.dataset.sourceSha256 = '1bb2aa516e6215428743a9a344c70ef914353d58eae50960583d8e1b050bdaa3';
     else img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
     art.appendChild(img);
     nav.appendChild(back);

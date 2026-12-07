@@ -19,8 +19,8 @@ export interface MountWoodTechPilotOptions {
   fullImpact: readonly WoodTechImpactSection[];
   gameText: string;
   imageUrl: string;
-  /** Catalog event this shared presentation instance serves (22 or 27). */
-  eventId?: '17' | '22' | '27';
+  /** Catalogue event served by this shared presentation. */
+  eventId?: '17' | '22' | '24' | '27';
   imageAlt?: string;
   onOpenTechnology: (context: { onDismiss: () => void }) => void;
   /** Preserve the existing completion-card tree action when supplied. */
