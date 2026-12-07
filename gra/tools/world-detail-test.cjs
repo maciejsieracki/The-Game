@@ -1,14 +1,16 @@
 'use strict';
 /**
  * world-detail-test.cjs -- R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1.
- * Szczegolowosc swiata (kreator) steruje WYLACZNIE szerokoscia pasa Wybrzeza:
- * niska = 1 pas, srednia = 2 (jak dotad), wysoka = 3.
+ * Szczegolowosc swiata (kreator) steruje WYLACZNIE szerokoscia pasa plytkiej wody przy
+ * lądzie: niska = o 1 pierscien wezszy, srednia = swiat jak dotad (bez zmian), wysoka =
+ * o 1 pierscien szerszy (shiftCoastBandRings; delta = coastWidthFromWorldDetail - 2).
  *
- * Sprawdza (maly kontynent, ziarno 42):
+ * Sprawdza (maly kontynent i pangea, ziarno 42):
  *  1. coastWidthFromWorldDetail: low->1, medium->2, brak->2, high->3.
  *  2. medium jawnie == brak pola (swiat jak dzis, bez zmiany skrotu).
  *  3. Determinizm: to samo ziarno + ta sama szczegolowosc = ta sama mapa (x2).
- *  4. Liczba heksow Plytkie Morze rosnie: low < medium < high.
+ *  4. Liczba heksow Plytkie Morze rosnie: low < medium < high (kontynenty i pangea).
+ *  5. Zaden heks lądu nie styka sie z Morzem (kontynenty, low/medium/high).
  *
  * Uzycie: node tools/world-detail-test.cjs
  */
@@ -50,13 +52,29 @@ function mapHash(gm) {
   return crypto.createHash('md5').update(JSON.stringify(stable(mapa))).digest('hex');
 }
 
-function gen(M, worldDetail) {
+function gen(M, worldDetail, typ = 'kontynenty') {
   const worldDensity = M.worldGenerationPresetFromLabels({
     resources: 'Normalnie', rivers: 'Normalnie', desert: 'Normalnie', forest: 'Normalnie', relief: 'Normalnie',
   });
   const opts = { worldDensity, landFraction: 0.30, difficulty: 'hard', civTypesCount: 14, cityStatesCount: 2, villageRewardsEnabled: true, mapSizeMenuLabel: 'Maly' };
   if (worldDetail !== undefined) opts.worldDetail = worldDetail;
-  return M.generujSwiat(SEED, 'maly', 'kontynenty', opts);
+  return M.generujSwiat(SEED, 'maly', typ, opts);
+}
+
+/** Kontrola invariantu: zaden heks lądu nie styka sie z Morzem (bufor wybrzeża). */
+function landTouchingSea(gm) {
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
+  const isLand = (t) => t !== 'morze' && t !== 'plytkie_morze';
+  let bad = 0;
+  for (const [key, h] of Object.entries(gm.hexes)) {
+    if (!isLand(h.terenBazowy)) continue;
+    const [q, r] = key.split(',').map(Number);
+    for (const [dq, dr] of dirs) {
+      const nb = gm.hexes[(q + dq) + ',' + (r + dr)];
+      if (nb && nb.terenBazowy === 'morze') { bad++; break; }
+    }
+  }
+  return bad;
 }
 
 function countShallow(gm) {
@@ -92,6 +110,17 @@ function main() {
     const sMed = countShallow(gen(M, 'medium'));
     const sHigh = countShallow(gen(M, 'high'));
     check(sLow < sMed && sMed < sHigh, `plytka woda low<medium<high (${sLow} < ${sMed} < ${sHigh})`);
+
+    // Pangea (ta sama ziarno): dawniej niska == średnia, wysoka bez 3. pasa (przebieg pangea
+    // wycinał pierścienie). Teraz szerokość pasa musi działać także tu.
+    const pLow = countShallow(gen(M, 'low', 'pangea'));
+    const pMed = countShallow(gen(M, 'medium', 'pangea'));
+    const pHigh = countShallow(gen(M, 'high', 'pangea'));
+    check(pLow < pMed && pMed < pHigh, `pangea: plytka woda low<medium<high (${pLow} < ${pMed} < ${pHigh})`);
+
+    // Invariant bufora: zaden heks lądu nie styka sie z Morzem (kontynenty, wszystkie poziomy).
+    const lt = [gen(M, 'low'), gen(M, 'medium'), gen(M, 'high')].map(landTouchingSea);
+    check(lt.every((n) => n === 0), `ląd nie styka się z Morzem (low/medium/high: ${lt.join('/')})`);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

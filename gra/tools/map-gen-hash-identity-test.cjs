@@ -41,12 +41,14 @@ const REF_HASHES = {
   'kontynenty-Standardowy-rzDuzo-s7': '6f19db9eaa2975157f151c58fabd68d6',
   'pangea-Standardowy-rzDuzo-pustynDuzo-s42': '218e5f7e25c836debf66206aac02c6e5',
   'pangea-Maly-rzNormalnie-land80-s42': 'd0d077058d74177edce482893d803fff',
-  // NOWE skroty (R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1 r2): szczegolowosc swiata low/high.
+  // NOWE skroty (R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1 obrona r2): szczegolowosc
+  // swiata low/high po przejsciu na shiftCoastBandRings (przesuniecie pasa o -1/+1 pierscien
+  // na koncu wybrzeza). Poprzednie skroty (r2: stala szerokosc w thicken + stacking) sa wycofane.
   // Skroty istniejacych konfiguracji (wyzej, bez worldDetail = srednia) NIE zmienione.
-  'kontynenty-Standardowy-rzDużo-s42-wdLow': '66e85003a420a206c24ea41719a86735',
-  'kontynenty-Standardowy-rzDużo-s42-wdHigh': 'c8dbfb0c6fecdeee6849d924c3a634ca',
-  'pangea-Maly-rzNormalnie-s42-wdLow': 'c358ad157498306d1f138e1a58d1c05f',
-  'pangea-Maly-rzNormalnie-s42-wdHigh': '017f6d6799bd283f4a23439a9e67513f',
+  'kontynenty-Standardowy-rzDużo-s42-wdLow': 'ae0b4cde8126cd64e42b887e8a4951e0',
+  'kontynenty-Standardowy-rzDużo-s42-wdHigh': '776eeb677c26a4648a17eb0655539280',
+  'pangea-Maly-rzNormalnie-s42-wdLow': 'a81b539271c2fcc4da599b1ccd2510f2',
+  'pangea-Maly-rzNormalnie-s42-wdHigh': 'd35076094a178a8359194785c98a8ea5',
 };
 
 const CONFIGS = [];

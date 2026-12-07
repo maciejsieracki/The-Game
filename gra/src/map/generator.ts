@@ -87,6 +87,7 @@ import {
   purgeReliefValleyWater,
   purgeDesertEnclaveWater,
   thickenCoastAndSmoothInlets,
+  shiftCoastBandRings,
   applyCoastRing,
   enforceTargetDryLandFraction,
   purgeOpenOceanLandSpecks,
@@ -430,7 +431,7 @@ export function generateMap(
   genTimer.begin('coast');
   // ── Przebieg 3h-coast: grubsze (≥2 hex) + gładsze wybrzeże PRZED rzekami (Zmiana 2) ─
   reportMapGenPhase(onProgress, 5, MAP_GEN_PHASE_LABELS.coast, 20);
-  thickenCoastAndSmoothInlets(hexes, width, height, coastWidthFromWorldDetail(genOpts?.worldDetail));
+  thickenCoastAndSmoothInlets(hexes, width, height);
   if (typ === 'pangea') {
     snapPangeaBagelAudit('04_po_thickenCoast', hexes, width, height);
   }
@@ -752,6 +753,10 @@ export function generateMap(
   // Zloze gliny wymaga rzeki: przebiegi rzek powyżej mogły zdjąć znacznik rzeki spod złoża.
   clearOrphanGlinaDeposits(hexes);
 
+  // ── Szczegółowość świata (kreator): pas płytkiej wody przy lądzie o (w−2) pierścieni względem
+  // świata jak dotąd (średnia = 0 → brak zmian). Na końcu wybrzeża: pangea i finalize wycinają
+  // pierścienie, więc stała szerokość z thickenCoastAndSmoothInlets nie daje przewidywalnego pasa.
+  shiftCoastBandRings(hexes, coastWidthFromWorldDetail(genOpts?.worldDetail) - 2);
   // ── Przebieg 4-fairplay-final: ostatni pierścień wybrzeża / bramka ujść mogły rozdrobnić
   // masy lądu lub skasować las/złoża — fair-play-grid-test i relief-grid-coverage-test
   // mierzą STAN końcowy (C-MAPA-Q1=B). Wspólne domknięcie dla wszystkich typów świata.
