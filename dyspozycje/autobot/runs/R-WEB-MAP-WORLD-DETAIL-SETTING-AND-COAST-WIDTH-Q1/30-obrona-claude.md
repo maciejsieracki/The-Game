@@ -1,73 +1,95 @@
-# Obrona Operatora (runda po FC e5b756d7) — R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
+# Obrona Operatora — runda 3 (ten sam ID) — R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1
-GOAL: ustawienie „Szczegółowość świata” (niska / średnia / wysoka) steruje szerokością płytkiej wody przy lądzie; średnia = świat jak dotąd (bit-w-bit).
-KANDYDAT (wejście obrony): 275d1f4d2539124ac0bf0cbed18f22a67ce4aae3; raport Evaluatora e5b756d7255d49f780a966d5bc9bc33c9922a5a7.
+GOAL: ustawienie „Szczegółowość świata” (niska / średnia / wysoka) = pas płytkiej wody przy lądzie; średnia = świat jak dotąd. Zakres r3: testy kreatora/zapisu/grafiki, opis wiki, Q69 w przeglądarce, bramki. Obrona odpowiada na zarzuty 1–6 raportu Evaluatora (27c3960294b5eec75f2631b4451790257aca3c0b).
+BAZA: d6a113d3d7c619a46e01ac410ab30fd0147b91f7 (origin/main tego tematu). KANDYDAT wejściowy: 0859ce22f7c9f96db69731dab801af1eaa4438d3.
+ZMIANY-COMMIT: patrz sekcja „Commit” na końcu (SHA = czubek pracy obrony).
 
 ## Odpowiedź na zarzuty
 
-1. ZARZUT: szerokość pasa nie wynika z ustawienia (applyDoubleCoastRing po thicken) — PRZYJĘTE, naprawione.
-   - Przyczyna: `applyDoubleCoastRing` (wołany w `finalizeCoastAndInlandWater`) dokładał pierścień po każdym `thickenCoastAndSmoothInlets`, więc pas był sumą pierścieni, a nie funkcją ustawienia.
-   - Zmiana: `thickenCoastAndSmoothInlets` wołany z domyślnym `coastWidth = 2` (identycznie jak świat dotąd, także dla średniej i dla braku pola). Szerokość działa przez NOWĄ funkcję `shiftCoastBandRings(hexes, w − 2)` (gra/src/map/gen-helpers.ts) wołaną RAZ na końcu kształtowania wybrzeża, przed „Przebiegiem 4-fairplay-final” (gra/src/map/generator.ts). Niska: erozja warstwy zewnętrznej (Płytkie Morze stykające się z Morzem, nie z lądem, bez rzeki → Morze). Wysoka: jeden pierścień Morza przy Płytkim Morzu → Płytkie Morze. Średnia: brak zmian (delta 0).
-   - Pomiar (Mały kontynenty s42, suwaki Normalnie, liczba heksów Płytkiego Morza wg odległości od lądu 1/2/3/4/5, dla wszystkich poziomów z tym samym ziarnem):
-     - kandydat 275d1f4 (przed): low 682/649/502/106/85 · medium 682/649/502/422/108 · high 682/649/502/422/371
-     - ta runda (po): low 682/649/440/128/81 · medium 682/649/502/422/108 · high 682/649/502/487/408
-   - Wniosek (uczciwie): niska nie ma już pełnych pierścieni 1–3 jako stałych (pierścień 3 zjedzony częściowo, pierścień 4 prawie zniknął), ale efektywnie pas niskiej to ok. 3 pierścienie, a średniej 4, wysokiej 5. Dosłowne „1/2/3” NIE jest osiągalne bez zmiany mapy średniej — patrz DECISION_REQUIRED.
+1. (Test „grafika nie zmienia mapy” nie idzie przez preset/genOpts) — PRZYJĘTE, naprawione.
+   - Dodano check „grafika przez preset kreatora”: etykieta Niska/Średnia/Wysoka → `qualityTierFromLabel` → `bundledMapQualityPreset` (funkcja, której używa main.ts `mapRenderOptionsFromParams`); asercja, że preset daje ten sam tier; generator z pakietem presetu podanym w opcjach nie zmienia hasha (wzorzec: hash medium).
+   - Uwaga zgodna z kodem: w main.ts `genOpts` nowej gry i wczytania NIE niesie pól grafiki (pakiet idzie do `_currentRenderOptions`). Test sprawdza więc także, że to, co trafia do genOpts, nie zawiera pól grafiki (zarzut 1 i 5, patrz niżej).
 
-2. ZARZUT: pangea — niska = średnia, wysoka bez 3. pasa — PRZYJĘTE, naprawione.
-   - Pomiar (Pangea Mały s42, Normalnie): płytka woda, liczba heksów: przed low 378 = medium 378 (low 186+192), high 384.
-   - Po zmianie: low 201 (186 + 15 heksów rzek na 2. pierścieniu, których nie zdejmujemy) < medium 378 < high 576 (186/192/198 — 3 pierścienie).
-   - Przyczyna: blok pangea między finalize (473) a „pre-rivers” wycinał pierścienie do 1 (zmierzone tymczasowym logiem, usuniętym). Przesunięcie działa po tym bloku, więc nie jest zjadane.
+2. (brak artefaktu mutacyjnego w repo; mutacje „domyślna=niska” i „zła normalizacja” nieudokumentowane) — PRZYJĘTE, naprawione.
+   - Nowy plik `gra/tools/world-detail-mutation-check.cjs`: dla każdej mutacji kopiuje gra/{src,data,tools} do katalogu tymczasowego (node_modules dowiązane), podmienia jeden fragment, uruchamia `world-detail-save-wizard-test.cjs`; mutacja WYKRYTA = exit != 0. Linia BASE = kopia bez zmian (musi przejść).
+   - Wyniki (zmierzone, surowe linie „WYNIK”):
+     - BASE: 17 OK / 0 FAIL (exit 0).
+     - MA domyślny kreatora = Niska: WYKRYTA (16/1; FAIL „domyślny nie wskazuje Średniej”).
+     - MB zapis: worldDetail czytany zawsze jako medium: WYKRYTA (16/1; FAIL round-trip low).
+     - MC generator czyta mapQuality==high i zmienia pas: WYKRYTA (15/2 — po ręcznym powtórzeniu; FAIL grafika przez preset i grafika surowa).
+     - MD normalizacja: nieznana/pusta -> low: WYKRYTA (16/1; FAIL qualityTierFromLabel).
+     - ME wczytanie zapisu bez pola -> low (main.ts): WYKRYTA (16/1; FAIL statyczny check main.ts).
+     - MF genOpts nowej gry niesie mapQuality: WYKRYTA (16/1; FAIL statyczny check genOpts).
+     - MG kreator: worldDetail z ustawienia map_quality zamiast world_detail: WYKRYTA (16/1; FAIL newGameFlow).
+     - MW Worker gubi worldDetail: WYKRYTA (16/1; FAIL wynik workera ≠ wątek główny).
+     - MH (dodana w tej rundzie) budowniczy zapisu gubi worldDetail w main.ts (brak pola w zapisie): WYKRYTA (16/1; FAIL „brak worldDetail w zapisie”). Uwaga: przed zaostrzeniem regexu ta mutacja przeszłaby — statyczny check akceptował worldDetail z bloku genOpts. Regex zawężono do budowniczego zapisu (`mapDetailQuality: …, worldDetail: _menuWorldDetail`).
+     - PODSUMOWANIE (MA–MW, MH): wszystkie wykryte; BASE zielony.
+   - Uczciwie: mutacje MA–MW uruchomiono na wersji testu PRZED zawężeniem regexu w MH (zmiana nie osłabia żadnego checku; BASE nadal 17/0). MH uruchomiono na wersji końcowej.
+   - Naprawa narzędzia: po przebiegu poprawiono parser wyniku (linie `[civ]` bez znaku końca linii mogły zasłonić `WYNIK`); MC sprawdzono ponownie ręcznie (wynik 15 OK / 2 FAIL, exit 1).
 
-3. ZARZUT: brak testu kreatora/zapisu (genOpts, ADV_ORDER, round-trip) — PRZYJMUJĘ, NIE ZROBIONE w tej rundzie (brak dowodu = przyjęte). Otwarte.
+3. (pkt 4: Q69 w żywej przeglądarce niewykonane; newgame-prefs-notice-reset-test pada na launchBrowser) — PRZYJĘTE, wykonane.
+   - Przyczyna padania: test nie dostawał ścieżki do Chrome (brak PLAYWRIGHT_CHROMIUM_EXECUTABLE). Z `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome` istniejący `newgame-prefs-notice-reset-test.cjs` na kandydacie przechodzi: **38 OK / 0 FAIL** (sceny 1–5: reset, zapis zgodny ze standardem, napis na żywo).
+   - Nowy test `gra/tools/world-detail-wizard-live-test.cjs` (Chromium z systemu, bundle kreatora zbudowany w katalogu tymczasowym, bez `npm run build`): **14 OK / 0 FAIL**:
+     - [1] świeża instalacja: „Szczegółowość świata” = Średnia; brak oznaczeń; brak napisu „Ustawienia z ostatniej gry”;
+     - [2] zmiana na Wysoka: oznaczenie „inne niż standard · standard: Średnia”; pamięć v4 zapisuje `settingLabels.world_detail = Wysoka`;
+     - [3] ponowne otwarcie w tym samym kontekście: wartość Wysoka;
+     - [4] „Przywróć domyślne”: wraca Średnia; brak oznaczeń;
+     - [5] pamięć v4 z Niska: napis „Ustawienia z ostatniej gry” widoczny, wartość Niska.
+   - Zrzuty kreatora (pozycja w oknie „Zaawansowane”, stan po zmianie i po resecie): `$scratchpad/wd-evidence/wd-wysoka-kreator.png` i `wd-po-resecie-kreator.png` (katalog tymczasowy, NIE w repo).
+   - Ograniczenie: test nie czyta genOpts w czasie działania (to pokrywa pkt 5 — patrz niżej).
 
-4. ZARZUT: brak testu „grafika nie zmienia mapy” (mapQuality) — PRZYJMUJĘ, NIE ZROBIONE. Otwarte.
+4. (brak porównania baza vs kandydat dla czerwonych testów kreatora) — PRZYJĘTE, wykonane.
+   - Oba drzewa wyeksportowane z `git archive` (baza d6a113d3d, kandydat 0859ce22f) do katalogów tymczasowych; 8 testów `gra/tools/newgame-*-test.cjs` uruchomione na obu (bez Chrome env, jak w dispatchu).
+   - Wynik: kod wyjścia identyczny dla każdego testu; znormalizowane linie OK/FAIL identyczne (diff = 0 linii):
+     - adv-apply-btn: exit 1 / 1 (przed i po: launch, 0/0 zliczonych);
+     - adv-tooltip: 29 OK / 1 FAIL, exit 1 (oba);
+     - bottom-navigation: 265 OK / 5 FAIL, exit 1 (oba);
+     - defaults: 62 OK / 0 FAIL, exit 0 (oba);
+     - menu-reorder: 2 OK / 0 FAIL, exit 1 (oba; launch);
+     - prefs-notice-reset: exit 1 (oba; launch bez Chrome env — patrz pkt 3);
+     - sett-grid-layout: 6 OK / 8 FAIL, exit 1 (oba);
+     - settings-layout-reposition: exit 0 (oba).
+   - Wniosek: 6 czerwonych testów kreatora (adv-tooltip 1, bottom-navigation 5, sett-grid 8, oraz launch-fail: adv-apply-btn, menu-reorder, prefs) jest przedistniejących i identycznych na bazie i kandydacie. Kandydat różni się od bazy tylko testami, docs i `wikiBundle.json`.
 
-5. ZARZUT: brak metodycznego pomiaru czasu (≥6 ziaren, mediana, naprzemiennie baza/kandydat) — PRZYJMUJĘ, NIE ZMIERZONO metodycznie. Jednorazowe odczyty (Mały kontynenty s42, maszyna obciążona, n=1): low 15,2 s / 16,0 s; medium 12,8 s / 13,3 s; high 10,7 s / 12,6 s — NIE nadają się do wniosku.
+5. (wiązanie kreator → genOpts → zapis jest tylko statyczne regexami; brak testu wykonawczego, w tym ścieżki Worker) — CZĘŚCIOWO PRZYJĘTE.
+   - Dodano wykonawczy test Workera: `genWorker.ts` bundlowany osobno, `self.onmessage` wywoływany z żądaniem `generate` z `genOpts` (worldDetail low/medium/high i brak pola). Wynik workera = wynik wątku głównego (hash) dla każdego przypadku — PASS. Mutacja MW (Worker gubi pole) wykryta.
+   - Statyczne zostają jako uzupełnienie i są zaostrzone: genOpts nowej gry i wczytania (blok `generujSwiatAsync(...)`) musi mieć worldDetail i nie może mieć pól grafiki; budowniczy zapisu musi mieć worldDetail obok mapDetailQuality (MH); mapGenAsync przekazuje genOpts do żądania workera.
+   - Nie zamknięte w pełni: wiązanie UI kreatora → wartość genOpts w czasie działania (funkcja `main.ts` w pełnej ścieżce) nie ma wykonawczego testu; pokrywa je tylko statyczny check newGameFlow.ts (MG wykryta) i żywy test UI/pamięci (pkt 3). Pozostaje do osobnego tematu WIZLIVE-genOpts, jeśli FC uzna za wymagane.
 
-6. ZARZUT: testy wybrzeża/rzek dla 1 i 3 pasów nie uruchomione — CZĘŚCIOWO: sprawdzony invariant „ląd nie styka się z Morzem” (kontynenty Mały s42: low/medium/high = 0/0/0; pangea: test world-detail-test). Pełne map-coast-*, river-coast-*, river-mouth-*, river-sea-buffer-*, world-density-test, map-gen-regression NIE uruchomiono (NIE ZMIERZONO).
+6. (obserwacja niskiego priorytetu: liczby 2155 < 2641 < 3137 z raportu nie porównane 1:1) — NIE WYMAGA ZMIANY W KODZIE.
+   - Evaluator sam nie traktuje tego jako wady. W tej rundzie world-detail-test NIE uruchamiano ponownie — liczby z raportu operatora r3 pozostają NIE ZMIERZONE w tej obronie. Pomiar czasu i ≥6 ziaren to osobny temat WORLDDETAIL-TIME (zgodnie z dispatchem r3, poza zakresem).
 
-7. ZARZUT: wiki/poradnik bez opisu ustawienia — PRZYJMUJĘ, NIE ZROBIONE. Plik istnieje pod `gra/src/data/wikiBundle.json` (nie pod ścieżką z zarzutu); nie edytowano w tej rundzie.
+## Bramki i pomiary tej rundy (surowe wyniki)
 
-8. ZARZUT: Q69 w przeglądarce (prefs v4, oznaczenie odchylenia, „Przywróć domyślne”) — PRZYJMUJĘ, NIE ZMIERZONO (bez uruchomienia przeglądarki). Otwarte.
+- `node tools/world-detail-save-wizard-test.cjs` (wersja końcowa): WYNIK 17 OK / 0 FAIL (exit 0), ok. 4,5 min.
+- `node tools/world-detail-mutation-check.cjs`: BASE OK; MA, MB, MC, MD, ME, MF, MG, MW, MH — WYKRYTA (szczegóły pkt 2).
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome node tools/newgame-prefs-notice-reset-test.cjs` na kandydacie+zmianach: WYNIK 38 OK / 0 FAIL.
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome node tools/world-detail-wizard-live-test.cjs`: WYNIK 14 OK / 0 FAIL.
+- Porównanie baza vs kandydat, 8 testów newgame-*: identyczne (pkt 4).
+- NIE ZMIERZONO w tej rundzie: tsc --noEmit, logic/tech-tree/research/unit-replace/combat, wiki-rules-text-guard-test (ponownie), map-gen-hash-identity-test (ponownie), world-detail-test, testy wybrzeża/rzek 1 i 3 pasów. Bramki te były zmierzone w r3 operatora (raport 10-operator-claude.md); ta obrona ich nie zmienia (zmiany tej rundy to wyłącznie pliki `gra/tools/`). Źródła gry (`gra/src`) bez zmian względem kandydata.
 
-9. ZARZUT: deserializeGame zamienia nieznane wartości na „medium”, brak testu round-trip — PRZYJMUJĘ, NIE ZROBIONE. Otwarte.
+## Zmiany w tej rundzie (pliki)
 
-## Zmiany w tym commicie
+- `gra/tools/world-detail-save-wizard-test.cjs` — D: check preset-kreatora; E: check wykonawczy Worker; statyczne zaostrzone (zapis: budowniczy SaveGame; genOpts bez pól grafiki). Liczba checków bez zmian (17).
+- `gra/tools/world-detail-mutation-check.cjs` — NOWY: artefakt mutacyjny (MA–MH, BASE).
+- `gra/tools/world-detail-wizard-live-test.cjs` — NOWY: test przeglądarkowy Q69 (14 checków).
+- `dyspozycje/autobot/runs/R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1/30-obrona-claude.md` — ten raport.
+- Brak zmian w `gra/src`, `gra/data`, `docs`, `wikiBundle.json`.
 
-- gra/src/map/gen-helpers.ts: nowa `shiftCoastBandRings(hexes, delta)` (erozja / ekspansja pasa płytkiej wody, bez rand, rzeki zachowane); doc `thickenCoastAndSmoothInlets` zaktualizowany (koniec sztywnego „min. 2 pasy”).
-- gra/src/map/generator.ts: `thickenCoastAndSmoothInlets(hexes, width, height)` (domyślne 2) + `shiftCoastBandRings(hexes, coastWidthFromWorldDetail(genOpts?.worldDetail) - 2)` przed Przebiegiem 4-fairplay-final.
-- gra/tools/world-detail-test.cjs: dodany pangea low<medium<high, invariant „ląd nie styka się z Morzem” (low/medium/high), opis nagłówka.
-- gra/tools/map-gen-hash-identity-test.cjs: 4 skróty `wdLow/wdHigh` przeliczone dla NOWEGO podejścia (poprzednie z r2 były dla stałej szerokości w thicken; wycofane). Skróty 16 istniejących (średnia, świat jak dotąd) NIETKNIĘTE.
+## Zastrzeżenia dla Final Control
 
-## DECISION_REQUIRED (do właściciela przez orkiestratora; nie rozstrzygam sam)
+- Pkt 5 tylko częściowo (patrz wyżej): wykonawczo sprawdzone są generator, Worker i zapis/odczyt; statycznie — wiązanie UI→genOpts w main.ts.
+- Test przeglądarkowy wymaga Chrome (PLAYWRIGHT_CHROMIUM_EXECUTABLE) i trwa kilka minut; nie jest częścią `npm test` (zgodnie z istniejącymi testami newgame-*).
+- Czas mutacji: ok. 4,5 min na każdą mutację (9 przebiegów ≈ 40 min) — uruchamiać przez nohup.
+- Pliki tymczasowe porównania baza/kandydat (git archive) były w katalogu scratchpad i nie są częścią commita.
 
-Pytanie: jak ma działać „Szczegółowość świata”?
-- Wariant A (obecny, zaimplementowany): średnia = dzisiejszy świat (kontynenty ok. 4 pierścienie płytkiej wody, pangea 2); niska o 1 pierścień węższa; wysoka o 1 szersza. Konsekwencja: mapa średnia bez zmian (hash-identity 16/16 obowiązuje), testy zmienione tylko dla low/high.
-- Wariant B: dosłownie 1/2/3 pierścienie na każdym typie świata. Konsekwencja: mapa ŚREDNIA zmienia się na wszystkich typach (kontynenty z ok. 4 do 2 pierścieni, pangea z 2 do 2 + zmiana rozkładu), hash-identity 16/16 przestaje obowiązywać i wymaga nowych skrótów, a domyślne mapy gracza wyglądają inaczej. Wymaga osobnej zgody właściciela.
+## Commit
 
-Rekomendacja Operatora: wariant A (nie zmienia domyślnego świata; zgodne z „średnia = świat jak dotąd”).
+Commit obejmuje wyłącznie: `gra/tools/world-detail-save-wizard-test.cjs`, `gra/tools/world-detail-mutation-check.cjs`, `gra/tools/world-detail-wizard-live-test.cjs` i ten raport. SHA czubka: patrz pole `sha` w wyniku.
 
-## TESTY (dowody, surowe wyniki)
-
-- `npx tsc --noEmit` (gra/): exit 0.
-- `node tools/world-detail-test.cjs`: OK mapowanie szerokosci pasa (low=1 medium=2 brak=2 high=3); OK medium jawnie == brak pola; OK determinizm low x2; OK determinizm high x2; OK plytka woda low<medium<high (2155 < 2641 < 3137); OK pangea: plytka woda low<medium<high (201 < 378 < 576); OK ląd nie styka się z Morzem (low/medium/high: 0/0/0); WORLD-DETAIL: PASS (exit 0).
-- `node tools/map-gen-hash-identity-test.cjs` (przed aktualizacją 4 skrótów): 16/16 istniejących konfiguracji OK (w tym kontynenty/pangea/ziemia Mały i Standardowy, rzeki Normalnie/Dużo, pustynia, land80, seedy 7/42) — tożsamość średniej ZACHOWANA; 4 nowe skróty wd* FAIL, bo liczone były dla poprzedniego podejścia. Skróty zaktualizowane na wartości z tego przebiegu (ae0b4cde…, 776eeb67…, a81b5392…, d3507609…). NIE uruchomiono ponownie po aktualizacji skrótów — oczekiwany wynik 20/20 wynika z deterministycznego przebiegu, który te skróty wyprodukował.
-- NIE ZMIERZONO w tej rundzie: testy kreatora newgame-*, zapis/wczytanie, Q69 w przeglądarce, pełne testy wybrzeża/rzek dla 1 i 3 pasów, pomiar czasu ≥6 ziaren.
-
-## BLOKADY
-
-- Otwarte zarzuty: 3, 4, 5 (metodyka), 6 (pełne testy wybrzeża/rzek), 7 (wiki), 8 (Q69 w przeglądarce), 9 (round-trip sejwu).
-- Decyzja właściciela: wariant A vs B (sekcja DECISION_REQUIRED) — wpływa na dosłowne „1/2/3”.
-
-## RUNDY
-
-RUNDY: 3/5 (obrona po FC e5b756d7; ten sam ID).
-
-## NASTĘPNY KROK
-
-Evaluator: weryfikacja diffu (`git diff 275d1f4d2..HEAD` w tej gałęzi), bramki tsc + world-detail-test + hash-identity (20/20). Następna runda obrony: zarzuty 3, 4, 7, 9 (testy kreatora/sejwu, mapQuality, wiki) oraz pomiar ≥6 ziaren i pełne testy wybrzeża dla 1 i 3 pasów. Decyzja właściciela A/B przed zamknięciem.
-
+RUNDY: 3/5 (ta obrona = runda 3, zarzuty FC r3 obsłużone; ostatni werdykt Evaluatora r3: PASS-WITH-NOTES, zarzuty 1–6)
+NASTĘPNY KROK: Final Control r3 na czubku tej obrony (sprawdzić: allowlistę, `git diff --check`, wynik world-detail-save-wizard-test 17/0, wynik mutation-check, wynik live testu 14/0). Temat WORLDDETAIL-TIME (pomiar czasu ≥6 ziaren, testy wybrzeża/rzek dla 1 i 3 pasów) pozostaje poza tą rundą.
 DEPLOY/PUSH: NIE WYKONANO
