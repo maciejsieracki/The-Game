@@ -3,13 +3,18 @@
     "decision": "R-WEB-POPULATION-GROWTH-CIV-ERA-BALANCE-Q1",
     "unit": "percentage-points-per-turn",
     "eraOrder": ["stone", "bronze", "iron"],
-    "difficultyRule": "civilization-era bonuses do not scale with difficulty",
+    "difficultyRule": "civilization-era bonuses do not scale with difficulty; human seat gets difficultyBonus, listed AI civilizations get aiDifficultyBonus (inverse, decyzja Q95 2026-12-07)",
     "unlistedOwners": "no civilization-era bonus"
   },
   "difficultyBonus": {
     "easy": 2,
     "normal": 1,
     "hard": 0
+  },
+  "aiDifficultyBonus": {
+    "easy": 0,
+    "normal": 1,
+    "hard": 2
   },
   "civilizations": {
     "grecy": [1, 2, 3],

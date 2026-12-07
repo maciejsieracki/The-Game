@@ -119,8 +119,10 @@ console.log('--- Q5 cywilizacja addytywnie ---');
   eq(M.humanPopulationGrowthDifficultyBonus(true, 'easy'), 2, 'human Easy → +2 p.p.');
   eq(M.humanPopulationGrowthDifficultyBonus(true, 'normal'), 1, 'human Normal → +1 p.p.');
   eq(M.humanPopulationGrowthDifficultyBonus(true, 'hard'), 0, 'human Hard → 0 p.p.');
-  eq(M.humanPopulationGrowthDifficultyBonus(false, 'easy'), 0, 'AI difficulty bonus → 0 p.p.');
-  eq(bd.total, bd.racje + bd.maleMiasto + bd.spichlerz + bd.zdrowie + bd.szczescie + bd.cywilizacja,
+  eq(M.humanPopulationGrowthDifficultyBonus(false, 'easy'), 0, 'human-only helper: AI → 0 p.p.');
+  // R-WEB-GROWTH-DIFFICULTY-BONUS-AI-INVERSE (Q95): AI cywilizacja dostaje odwróconą premię (Normalny +1).
+  eq(bd.trudnoscGracza, 1, 'AI listowana cywilizacja na Normalnym: odwrócona premia +1 p.p.');
+  eq(bd.total, bd.racje + bd.maleMiasto + bd.spichlerz + bd.zdrowie + bd.szczescie + bd.cywilizacja + bd.trudnoscGracza,
     'total = suma składników breakdown');
 }
 
@@ -136,9 +138,9 @@ console.log('--- Q8 brak capa ---');
     ownerEra: 3,
     zdrowie: 35,
   }));
-  // racje 7 + maleMiasto 5 + spichlerz 2 + zdrowie 3 + civilization/era 4 = 21
+  // racje 7 + maleMiasto 5 + spichlerz 2 + zdrowie 3 + civilization/era 4 = 21; + AI Normal +1 (Q95) = 22
   ok(bd.total > 20, 'suma WZROST% >20% bez capa (got=' + bd.total + ')');
-  eq(bd.total, 21, 'total = 21% (7+5+2+3+4)');
+  eq(bd.total, 22, 'total = 22% (7+5+2+3+4 + AI Normal +1)');
 }
 
 // Q9: zdrowie 25 → floor(25/10)×1% = +2%

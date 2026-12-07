@@ -100,7 +100,7 @@ eq(M.populationGrowthCivEraBonus('barbarian', 3), 0, 'unlisted barbarian owner r
 eq(M.humanPopulationGrowthDifficultyBonus(true, 'easy'), 2, 'human Easy bonus = +2 p.p.');
 eq(M.humanPopulationGrowthDifficultyBonus(true, 'normal'), 1, 'human Normal bonus = +1 p.p.');
 eq(M.humanPopulationGrowthDifficultyBonus(true, 'hard'), 0, 'human Hard bonus = 0 p.p.');
-eq(M.humanPopulationGrowthDifficultyBonus(false, 'easy'), 0, 'AI gets no difficulty bonus');
+eq(M.humanPopulationGrowthDifficultyBonus(false, 'easy'), 0, 'human-only helper gives AI 0 (AI bonus lives in populationGrowthDifficultyBonus)');
 
 console.log('--- pure REAL_GAMEPLAY consumer ---');
 const easy = growthBreakdown('chinczycy', 'easy', 1, true);
@@ -114,7 +114,9 @@ eq(normal.trudnoscGracza, 1, 'human Normal adds +1 p.p.');
 eq(hard.trudnoscGracza, 0, 'human Hard adds 0 p.p.');
 const aiEasy = growthBreakdown('chinczycy', 'easy', 1, false);
 const aiHard = growthBreakdown('chinczycy', 'hard', 1, false);
-eq(aiEasy.total, aiHard.total, 'AI civilization growth is difficulty-independent');
+eq(aiHard.total - aiEasy.total, 2, 'AI civilization growth: Hard gives +2 p.p. more than Easy (inverse difficulty bonus)');
+eq(aiEasy.trudnoscGracza, 0, 'AI Easy difficulty bonus = 0 p.p.');
+eq(aiHard.trudnoscGracza, 2, 'AI Hard difficulty bonus = +2 p.p.');
 
 console.log('--- post-central production path ---');
 function runPostCentral(difficulty, ownerId = 0, humanOwnerIds = [0], ownerEra = 1, fed = true) {

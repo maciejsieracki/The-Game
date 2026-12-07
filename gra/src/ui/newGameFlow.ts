@@ -806,14 +806,17 @@ function applyDifficultyTooltipContent(): void {
   if (idxEasy < 0 || idxNormal < 0 || idxHard < 0) return; // struktura się zmieniła — nie zgaduj, zostaw oryginał
   row.descs[idxEasy] =
     'Gracz płaci ×1 (AI/miasta-państwa ×2 za budynki/badania), rośnie normalnie ' +
-    '(AI ×2 wolniej). AI bez bonusu produkcji/nauki/walki, mniej agresywna. Barbarzyńcy nie ' +
+    '(AI ×2 wolniej). Wzrost ludności: gracz +2% na turę, AI bez premii. ' +
+    'AI bez bonusu produkcji/nauki/walki, mniej agresywna. Barbarzyńcy nie ' +
     'przejmują miast. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
   row.descs[idxNormal] =
     'Symetryczne koszty i tempo wzrostu — gracz i AI na tych samych mnożnikach (×1). ' +
+    'Wzrost ludności: gracz i AI +1% na turę. ' +
     'AI: +10% produkcji, +1 nauki/turę, bez bonusu walki. Umiarkowana agresja i częstość ' +
     'barbarzyńców. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
   row.descs[idxHard] =
     'Gracz płaci ×2 za budynki/badania i rośnie ×2 wolniej (AI rośnie ×2 szybciej). ' +
+    'Wzrost ludności: gracz bez premii, AI +2% na turę. ' +
     'AI: +25% produkcji, +2 nauki/turę, +5% do walki. Dodatkowo: AI agresywniejsza dyplomatycznie ' +
     'i militarnie, ostrzejsze progi dyplomacji, więcej barbarzyńców (mogą przejąć puste miasto) i ' +
     'częstsze najazdy morskie. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
