@@ -6388,11 +6388,15 @@ async function boot(): Promise<void> {
       return map;
     }
 
-    function syncBasketResearchFromEngine(): void {
+    function liveBasketResearchSnapshot(): BasketTransferContext {
       const researched = new Map<number, ReadonlySet<string>>();
       researched.set(0, new Set(player.zbadane));
       for (const [oid, zbadane] of aiResearchDone) researched.set(oid, new Set(zbadane));
-      basketTransferCtx = { ...basketTransferCtx, researchedByOwner: researched, techCatalog: data.tech };
+      return { ...basketTransferCtx, researchedByOwner: researched, techCatalog: data.tech };
+    }
+
+    function syncBasketResearchFromEngine(): void {
+      basketTransferCtx = liveBasketResearchSnapshot();
     }
 
     function allocateDipUnitId(): string {
@@ -13747,6 +13751,7 @@ async function boot(): Promise<void> {
       proposerOwnerId: number,
       responderOwnerId: number,
       payload: import('./game/diplomacy-proposals').ProposalPayload,
+      allowExplicitEmptyBasket = false,
     ): import('./game/diplomacy-proposals').ProposalPayload | null {
       const treasury = buildDiploTreasury();
       const resourceTradeMode = payload.resourceTradeMode === 'per_turn' ? 'per_turn' : 'once';
@@ -13761,6 +13766,7 @@ async function boot(): Promise<void> {
       if (
         giveItems.length === 0 && receiveItems.length === 0
         && (goldOnce == null || goldOnce <= 0)
+        && !allowExplicitEmptyBasket
       ) {
         return null;
       }
@@ -22212,6 +22218,17 @@ async function boot(): Promise<void> {
      * wygrywa nad live scanem (`livePackageSiblingFor`), żeby kolejność wykonania pakietu nie
      * gubiła kredytu dla traktatu ocenianego PO usunięciu sąsiada ze stołu.
      */
+    /** HANDEL-SPLIT-Q1=B: recurring goods are a separate exchange (#14), not a route treaty (#5). */
+    function routeTreatyHasLegacyCyclicBasket(actionId: string, payload: ProposalPayload): boolean {
+      return (actionId === 'umowa_szlakow' || actionId === 'umowa_handlowa')
+        && payload.resourceTradeMode === 'per_turn'
+        && ([...(payload.giveItems ?? []), ...(payload.receiveItems ?? [])].some(item => item.typ === 'surowiec_ilosc'));
+    }
+
+    function showLegacyRouteTreatyCyclicHint(): void {
+      showHintMessage('Wymianę co turę ustawisz w «Umowie wymiany». Zostaw sam traktat i dodaj raty osobno albo edytuj koszyk i wybierz „Zmień na jednorazową”.', 6500);
+    }
+
     function resolveNegotiationEntryAt(
       ni: number,
       siblingOverride?: { givePn: number; receivePn: number },
@@ -22229,6 +22246,8 @@ async function boot(): Promise<void> {
         showHintMessage(DIPLOMACY_MSG_PREFIX + ' propozycja wygasła — ' + (validity.reason ?? ''), 4000);
         return;
       }
+      // Automatic AI processing must not silently resolve or rewrite this old proposal.
+      if (routeTreatyHasLegacyCyclicBasket(entry.actionId, entry.payload)) return;
       const sibling = siblingOverride ?? livePackageSiblingFor(entry);
       const ctx = buildProposalEvalContext(entry.proposerOwnerId, entry.responderOwnerId, sibling);
       let outcome = resolveNegotiationAsResponder(entry, ctx, turn);
@@ -22280,7 +22299,11 @@ async function boot(): Promise<void> {
       } else {
         negotiationTable.splice(ni, 1);
         const result = outcome.kind === 'accepted' ? outcome.result : { accepted: false as const, reason: outcome.reason };
-        applyProposalOutcome(entry.proposerOwnerId, entry.responderOwnerId, result, entry.payload, entry.actionId);
+        const settlement = applyProposalOutcome(entry.proposerOwnerId, entry.responderOwnerId, result, entry.payload, entry.actionId);
+        if (settlement === false) {
+          negotiationTable.splice(ni, 0, entry);
+          return;
+        }
         // R-WEB-WAR-AGGRESSOR-FLAG-Q1: odmowa trybutu/ultimatum przez ADRESATA (awaitingId) daje
         // żądającemu (proposerOwnerId) casus belli wobec adresata — PRZED ewentualnym wypowiedzeniem.
         if (
@@ -22402,6 +22425,10 @@ async function boot(): Promise<void> {
         if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
         return;
       }
+      if (routeTreatyHasLegacyCyclicBasket(entry.actionId, entry.payload)) {
+        showLegacyRouteTreatyCyclicHint();
+        return;
+      }
       if (!isMe(entry.awaitingOwnerId)) {
         const aiPreview = previewNegotiationEntry(entry, siblingOverride);
         if (!aiPreview.accepted) {
@@ -22424,7 +22451,8 @@ async function boot(): Promise<void> {
         _menuDifficulty,
         { atWar, tradeEra: dealTradeEraForOwners(entry.proposerOwnerId, entry.responderOwnerId) }, // R-HANDEL-WYMIANA-TECH-GATE-Q1 GOAL 3 + TRADE-ERA r3 (epoka umowy jawnie)
       );
-      applyProposalOutcome(entry.proposerOwnerId, entry.responderOwnerId, result, entry.payload, entry.actionId);
+      const settlement = applyProposalOutcome(entry.proposerOwnerId, entry.responderOwnerId, result, entry.payload, entry.actionId);
+      if (settlement === false) negotiationTable.splice(idx, 0, entry);
       refreshD1bHud();
       updateDiplomacyAudience();
       if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
@@ -22539,6 +22567,18 @@ async function boot(): Promise<void> {
      */
     function handleNegotiationAcceptPackage(ownerId: number): void {
       const ids = actionableNegotiationIdsForPair(ownerId);
+      // One confirmation for the whole table: don't settle/debit a different row first.
+      if (getNegotiationsForPair(ownerId).some(n => {
+        if (!ids.includes(n.id) || !routeTreatyHasLegacyCyclicBasket(n.actionId, n.payload)) return false;
+        return negotiationStillValid(n, buildNegotiationWorldCtx(
+          n.proposerOwnerId,
+          n.responderOwnerId,
+          getDiploRelation(n.proposerOwnerId, n.responderOwnerId).status === 'wojna',
+        )).valid;
+      })) {
+        showLegacyRouteTreatyCyclicHint();
+        return;
+      }
       const siblingByTreatyId = new Map<string, { givePn: number; receivePn: number }>();
       for (const id of ids) {
         const entry = negotiationTable.find(n => n.id === id);
@@ -22606,14 +22646,27 @@ async function boot(): Promise<void> {
      * always bumps the round and flips the responding side. The own-proposal prefill has no
      * give/receive swap, so saving is direct too.
      */
+    /** Own pending trade treaty only. A received/withdrawn offer cannot use this editor. */
+    function canEditOwnTradeTreaty(entry: PendingNegotiation): boolean {
+      return (entry.actionId === 'umowa_szlakow' || entry.actionId === 'umowa_handlowa')
+        // AI-origin counters retain the AI as fixed proposer (opposite basket orientation).
+        && isMe(entry.proposerOwnerId) && isMe(entry.authorOwnerId) && !isMe(entry.awaitingOwnerId)
+        && turn <= entry.expiresTurn
+        // Historical gold uses a different settlement path; never convert it into basket items.
+        && !(entry.payload.goldOnce != null && entry.payload.goldOnce > 0)
+        && !proposalHasResourceAccess(entry.payload);
+    }
+
     function handleNegotiationEditOwn(negotiationId: string, payload: NegotiationPayload): void {
       const idx = negotiationTable.findIndex(n => n.id === negotiationId);
       if (idx < 0) return;
       const entry = negotiationTable[idx]!;
       // awaitingOwnerId===0 = to NIE nasza wychodząca propozycja (czekamy MY na
       // odpowiedź) — nic do edycji tą ścieżką (kontrofertę patrz handleNegotiationCounter).
-      if (entry.awaitingOwnerId === 0 || !canPlayerCounterNegotiation(entry)) return;
-      const aiOwnerId = entry.proposerOwnerId === 0 ? entry.responderOwnerId : entry.proposerOwnerId;
+      if (isMe(entry.awaitingOwnerId) || !isMe(entry.authorOwnerId)) return;
+      const tradeTreatyEdit = payload.actionId === '5';
+      if (tradeTreatyEdit ? !canEditOwnTradeTreaty(entry) : !canPlayerCounterNegotiation(entry)) return;
+      const aiOwnerId = isMe(entry.proposerOwnerId) ? entry.responderOwnerId : entry.proposerOwnerId;
       if (peaceProposalIsTooEarly(ME(), aiOwnerId, entry.actionId)) {
         showHintMessage(`Pokój i rozejm będą dostępne po ${PEACE_PROPOSAL_MIN_WAR_TURNS} pełnych turach wojny`, 4000);
         return;
@@ -22623,7 +22676,23 @@ async function boot(): Promise<void> {
       // (clampNegotiationPayloadToRealResources, resolveNegotiationEntryAt) — nie pozwól
       // wyedytować oferty na wartości przekraczające realne zasoby gracza (proposerOwnerId
       // tu zawsze 0=gracz, bo payload own jest już „co MY dajemy/dostajemy" bezpośrednio).
-      const clamped = clampNegotiationPayloadToRealResources(0, aiOwnerId, uiPayload);
+      const original = entry.payload;
+      // Preserve treaty metadata outside the form. Basket fields are replaced (including clearing
+      // stored PW when a side is emptied). History with a legacy gold payment is gated above.
+      const editedPayload = tradeTreatyEdit ? {
+        ...original,
+        treatyTurns: uiPayload.treatyTurns,
+        turns: uiPayload.turns,
+        resourceTradeMode: uiPayload.resourceTradeMode,
+        exchangeDurationTurns: uiPayload.exchangeDurationTurns,
+        giveItems: uiPayload.giveItems,
+        receiveItems: uiPayload.receiveItems,
+        givePn: uiPayload.givePn,
+        receivePn: uiPayload.receivePn,
+        warThreat: uiPayload.warThreat,
+      } : uiPayload;
+      const explicitlyEmpty = tradeTreatyEdit && !editedPayload.giveItems?.length && !editedPayload.receiveItems?.length;
+      const clamped = clampNegotiationPayloadToRealResources(ME(), aiOwnerId, editedPayload, explicitlyEmpty);
       if (!clamped) {
         showHintMessage('Brak wystarczających zasobów na tę ofertę', 3500);
         return;
@@ -22873,6 +22942,7 @@ async function boot(): Promise<void> {
           proposerOwnerId: entry.proposerOwnerId,
           tempoGry: player.tempoGry ?? 'standardowa',
         });
+        const canEditTradeTreaty = canEditOwnTradeTreaty(entry);
         let counterInitial: import('./ui/diplomacyTradeBasket').TradeBasketInitial | undefined;
         // R-DYPLO-TRAKTAT-HANDLOWY-WYBOR-CZASU-Q1 (Evaluator R3, zarzut 3 PRZYJĘTY): '5'
         // (`umowa_szlakow`) CELOWO nie należy do `TRADE_BASKET_ACTION_IDS` (patrz
@@ -22881,9 +22951,8 @@ async function boot(): Promise<void> {
         // niego edycję propozycji ze stołu BEZ prefillu: modal pokazywał domyślne 20 tur i
         // pustą wymianę zamiast warunków, które faktycznie leżą na stole. Gate musi
         // przepuścić '5' dokładnie tak, jak przepuszcza go `usesTreatyOrTradeBasket`
-        // w `diplomacyAudience.ts`. `ownEditableBasketMode` (wyżej) NIE jest tym rozluźnione
-        // — własne wiersze '5' nadal nie mają przycisku „Edytuj".
-        if (canCounter && (uiActionId === '5' || actionUsesTradeBasket(uiActionId))) {
+        // w `diplomacyAudience.ts`. Własna edycja '5' ma osobną bramkę, nie jest kontrą AI.
+        if (canEditTradeTreaty || (canCounter && (uiActionId === '5' || actionUsesTradeBasket(uiActionId)))) {
           if (direction === 'own') {
             // Własna propozycja: payload JUŻ jest „co MY dajemy/dostajemy" (tak samo jak
             // renderuje karta na stole — patrz splitNegotiationDealPlayerSides z
@@ -22900,6 +22969,10 @@ async function boot(): Promise<void> {
                 resourceTradeMode: p.resourceTradeMode,
                 exchangeDurationTurns: p.exchangeDurationTurns,
                 turns: p.turns,
+                // Legacy 'turns' meant the treaty duration when no separate duration existed.
+                // Legacy 0 clamped to 1 turn; absent both fields meant an indefinite treaty.
+                treatyTurns: canEditTradeTreaty ? (p.treatyTurns ?? (p.turns == null ? 0 : Math.max(1, p.turns))) : undefined,
+                warThreat: canEditTradeTreaty ? p.warThreat : undefined,
                 allianceKind: entry.actionId === 'sojusz_defensywny' ? 'defensywny' : 'pelny',
                 borderMilitary: p.borderMilitary,
                 barbarianCooperation: p.barbarianCooperation,
@@ -22963,6 +23036,7 @@ async function boot(): Promise<void> {
           maxRounds: NEGOTIATION_MAX_ROUNDS,
           expiresInTurns: Math.max(0, entry.expiresTurn - turn),
           canCounter,
+          canEditOwnTradeTreaty: canEditTradeTreaty,
           uiActionId,
           counterInitial,
           responderPreview,
@@ -27522,7 +27596,68 @@ async function boot(): Promise<void> {
       trimWarEventLog();
     }
 
-    function applyProposalOutcome(...args: Parameters<typeof applyProposalOutcomeImpl>): ReturnType<typeof applyProposalOutcomeImpl> {
+    /** Only the treaty's existing one-time payment path; instalments need their own contract. */
+    function hasOneTimeRouteTreatyBasket(
+      cywAction: string, result: ReturnType<typeof evaluateProposal>, payload: ProposalPayload,
+    ): boolean {
+      return (cywAction === 'umowa_handlowa' || cywAction === 'umowa_szlakow')
+        && result.deal != null && normalizeTreatyKind(result.deal.rodzaj) === RodzajTraktatu.UmowaSzlakow
+        && payload.resourceTradeMode !== 'per_turn'
+        && !!(payload.giveItems?.length || payload.receiveItems?.length);
+    }
+
+    /** Test both original balances and dry-run the exact tech grants in execution order. */
+    function routeTreatyBasketBlockReason(proposerId: number, responderId: number, payload: ProposalPayload): string | null {
+      if (proposalHasResourceAccess(payload)) return 'dostęp do złóż nie podlega tej wymianie';
+      const treasury = buildDiploTreasury();
+      let researchPreview = liveBasketResearchSnapshot();
+      const originalResearch = researchPreview.researchedByOwner;
+      const cityStocks = cities.map(c => ({ id: c.id, ownerId: c.ownerId, surowce: c.surowce ?? {} }));
+      const tradeEra = dealTradeEraForOwners(proposerId, responderId);
+      const sideBlockReason = (from: number, to: number, items: readonly BasketItem[] | undefined): string | null => {
+        const totals = new Map<string, BasketItem>();
+        for (const item of items ?? []) {
+          const qty = item.ilosc ?? 1;
+          if (!Number.isSafeInteger(qty) || qty <= 0) return 'nieprawidłowa ilość w uzgodnionym koszyku';
+          if (item.typ === 'tech') {
+            if (!originalResearch.get(from)?.has(item.id)) return 'strona oferująca nie posiada technologii: ' + item.id;
+            const recovery = grantTechToOwner(item.id, to, researchPreview);
+            if (!recovery.granted) return recovery.reason ?? ('nie można przekazać technologii: ' + item.id);
+            researchPreview = recovery.context;
+            continue;
+          }
+          if (item.typ !== 'zloto' && item.typ !== 'praca' && item.typ !== 'zywnosc' && item.typ !== 'surowiec_ilosc') return 'nieobsługiwana pozycja w uzgodnionym koszyku';
+          const resource = item.typ === 'surowiec_ilosc';
+          const id = resource ? item.id.trim().toLowerCase() : item.id;
+          const key = resource ? item.typ + ':' + id : item.typ;
+          const units = resource ? diplomacyNormalizeSurowiecIlosc(item.id, qty, undefined, tradeEra) : qty;
+          if (!Number.isSafeInteger(units) || units <= 0) return 'ilość poniżej najmniejszej jednostki wymiany: ' + item.id;
+          const previous = totals.get(key);
+          const total = (previous?.ilosc ?? 0) + units;
+          if (!Number.isSafeInteger(total)) return 'nieprawidłowa suma w uzgodnionym koszyku';
+          totals.set(key, { ...item, id, ilosc: total });
+        }
+        for (const item of totals.values()) {
+          if (item.typ !== 'surowiec_ilosc') continue;
+          const units = item.ilosc!;
+          // Each side is proved against the same starting stocks, without spending receipts.
+          const probe = transferSurowiecIlosc(item.id, units, from, to, capitalCityIdForOwner(to), cityStocks);
+          if (probe.reason === 'brak_miasta_odbiorcy') return 'odbiorca nie ma miasta, które może przyjąć surowiec: ' + item.id;
+          if (probe.moved !== units) return 'nie można dostarczyć całego uzgodnionego surowca: ' + item.id;
+        }
+        return basketItemsAffordable(from, [...totals.values()], treasury)
+          ? null : 'brakuje zasobów do rozliczenia uzgodnionego koszyka';
+      };
+      return sideBlockReason(proposerId, responderId, payload.giveItems)
+        ?? sideBlockReason(responderId, proposerId, payload.receiveItems);
+    }
+
+    function applyProposalOutcome(...args: Parameters<typeof applyProposalOutcomeImpl>): ReturnType<typeof applyProposalOutcomeImpl> | false {
+      // Legacy direct accept callers cannot sign a route treaty while discarding its schedule.
+      if (args[2].accepted && routeTreatyHasLegacyCyclicBasket(args[4], args[3])) {
+        showLegacyRouteTreatyCyclicHint();
+        return false;
+      }
       // R-WEB-DIPLO-TRADE-PRICE-ERA-MULT-Q1 r2 (FC r2 zarzut 2): ocena w epoce UMOWY (wyższa z epok stron).
       return withDiplomacyTradeEra(dealTradeEraForOwners(args[0], args[1]), () => applyProposalOutcomeImpl(...args));
     }
@@ -27533,10 +27668,24 @@ async function boot(): Promise<void> {
       result: ReturnType<typeof evaluateProposal>,
       payload: ProposalPayload,
       cywAction: string,
-    ): void {
+    ): false | void {
       // R-WEB-AI-AI-ALLIANCE-LIMIT-2-VIOLATED-Q1: ścieżka wniosków (gracz↔AI) też podlega limitowi sojuszy.
       if (result.accepted && result.deal && aiAiAllianceLimitBlokujeDeal(result.deal)) {
         result = { ...result, accepted: false, reason: 'Limit 2 sojuszy na cywilizację AI został osiągnięty' };
+      }
+      // Sign only if BOTH one-time route-treaty payments still have coverage. Include the
+      // existing, visible carrier tail if present, but don't modify the caller's payload.
+      if (result.accepted && result.deal) {
+        const settlement = result.treatyCarrier?.items.length
+          ? treatyCarrierPayloadPatch(payload, result.treatyCarrier)
+          : payload;
+        if (hasOneTimeRouteTreatyBasket(cywAction, result, settlement)) {
+          const blockReason = routeTreatyBasketBlockReason(proposerId, responderId, settlement);
+          if (blockReason !== null) {
+            showDiplomacyProposalBanner(false, 'Nie zawarto traktatu — ' + blockReason);
+            return false;
+          }
+        }
       }
       showDiplomacyProposalBanner(result.accepted, result.reason);
       if (!result.accepted) {
@@ -27663,7 +27812,12 @@ async function boot(): Promise<void> {
             }
           }
         } else if (acceptedKind === RodzajTraktatu.UmowaSzlakow) {
-          if ((cywAction === 'umowa_handlowa' || cywAction === 'umowa_szlakow') && (payload.goldOnce ?? 0) > 0) {
+          // Preserve the old goldOnce gate even for historical mixed payloads: the
+          // existing executor prefers their explicit basket and never also charges goldOnce.
+          const legacyGold = (cywAction === 'umowa_handlowa' || cywAction === 'umowa_szlakow')
+            && (payload.goldOnce ?? 0) > 0;
+          // oneShotTrade below already calls this same executor — never pay twice.
+          if (!result.oneShotTrade && (legacyGold || hasOneTimeRouteTreatyBasket(cywAction, result, payload))) {
             executePnDealTransfer(proposerId, responderId, payload);
           }
           if (proposerId === 0 || responderId === 0) {

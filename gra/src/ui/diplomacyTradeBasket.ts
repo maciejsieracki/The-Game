@@ -1346,6 +1346,9 @@ function validateBasketForm(
   if (mode === 'treaty') {
     const treatyVal = validateTreatyForm(actionId, treatyState ?? defaultTreatyState(actionId, undefined, ctx), ctx);
     if (!treatyVal.valid) return treatyVal;
+    if (actionId === '5' && resourceTradeMode === 'per_turn') {
+      return { valid: false, reason: 'Wymianę co turę ustawisz w «Umowie wymiany». Aby zachować ten koszyk przy traktacie, wybierz wyraźnie „Zmień na jednorazową”.' };
+    }
     if (giveItems.length === 0 && receiveItems.length === 0) return { valid: true };
     if (giveItems.length > 0 && receiveItems.length > 0) {
       const givePn = sumBasketPn(giveItems, ctx, 'give', resourceTradeMode, dealTurns);
@@ -2561,7 +2564,15 @@ function renderBasket(
 
   const dealSettings = (blocked || !showReceiveCol)
     ? ''
-    : dealSettingsBlockHtml(
+    : action.id === '5' && mode === 'treaty'
+      ? '<div class="cdb-deal-settings cdb-route-treaty-schedule"><p>Wymianę co turę ustawisz w «Umowie wymiany».</p>'
+        + (resourceTradeMode === 'per_turn'
+          ? '<p>Ta zapisana propozycja ma wymianę co turę. Pozycje i ilości pozostają bez zmian, dopóki samodzielnie nie zapiszesz nowej wersji.</p>'
+            + dealDurationHtml(dealTurns, showDealDuration, dealDurationLabel, 'Zapisany czas wymiany — nie jest czasem traktatu.', durationMaxTurns, durationOptions.allowIndefinite)
+            + '<button type="button" class="cdb-chip cdb-chip-mode" data-value="once">Zmień na jednorazową</button>'
+          : '')
+        + '</div>'
+      : dealSettingsBlockHtml(
       resourceTradeMode,
       dealTurns,
       showResModeSelector,
@@ -2631,6 +2642,8 @@ export interface TradeBasketModalOptions {
 }
 
 export interface TradeBasketInitial {
+  /** Prefill for an own local edit; new offers retain their existing defaults. */
+  warThreat?: boolean;
   /** R-WEB-TRUCE-Q1 (N5): prefill rodzaju akcji '10' (pokoj/rozejm) i dlugosci rozejmu. */
   peaceKind?: 'pokoj' | 'rozejm';
   truceTurns?: number;
@@ -2697,7 +2710,7 @@ export function showTradeBasketModal(
   let dealTurns = initial?.turns != null ? Math.max(1, Math.min(30, initial.turns)) : 15;
   let exchangeDurationTurns: number | null | undefined = initial?.exchangeDurationTurns;
   let resourceTradeMode: 'once' | 'per_turn' = initial?.resourceTradeMode ?? 'once';
-  let warThreat = action.id === '9';
+  let warThreat = initial?.warThreat ?? (action.id === '9');
   let treatyState = defaultTreatyState(action.id, initial, ctx);
   /** R-PROPOZYCJA-BRAK-EDYCJI: pozycja koszyka aktualnie otwarta do edycji (✎ Edytuj). */
   let editingItem: EditingItemRef | null = null;
@@ -2874,6 +2887,7 @@ export function showTradeBasketModal(
         box.querySelectorAll('.cdb-chip-mode').forEach(c => c.classList.toggle('selected', c === btn));
         const hidden = box.querySelector('.cdb-res-mode') as HTMLInputElement | null;
         const mode = btn.getAttribute('data-value') === 'per_turn' ? 'per_turn' : 'once';
+        if (action.id === '5' && mode === 'per_turn') return;
         if (hidden) hidden.value = mode;
         resourceTradeMode = mode;
         refresh();

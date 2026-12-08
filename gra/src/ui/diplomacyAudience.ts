@@ -310,6 +310,8 @@ export interface PendingNegotiationRow {
   dealPayload?: ProposalPayload;
   /** Prefill koszyka przy „Kontruj" (perspektywa gracza). */
   counterInitial?: TradeBasketInitial;
+  /** Existing trade treaty authored by the active player; local edit, not a counteroffer. */
+  canEditOwnTradeTreaty?: boolean;
   round: number;
   maxRounds: number;
   /** Ile tur zostało do wygaśnięcia bez odpowiedzi (0 = ostatnia tura ważności). */
@@ -555,7 +557,9 @@ function openCounterNegotiationModal(
   row: PendingNegotiationRow,
   mergeBasketCtx: (negCtx: NegotiationModalContext) => NegotiationModalContext,
 ): void {
-  if (!cfg?.getNegotiationContext || !row.canCounter) return;
+  const ownTradeEdit = row.direction === 'own' && row.uiActionId === '5'
+    && row.canEditOwnTradeTreaty === true;
+  if (!cfg?.getNegotiationContext || (!row.canCounter && !ownTradeEdit)) return;
   const negCtx = cfg.getNegotiationContext(row.uiActionId);
   if (!negCtx) return;
   const syntheticAction: AudienceAction = {
@@ -2225,7 +2229,8 @@ function negotiationBalanceBarHtml(st: DiplomacyAudienceState): string {
  * drugiej stronie w niezrozumiały sposób).
  */
 function negotiationCardActionsHtml(r: PendingNegotiationRow, showRemove: boolean): string {
-  const showEdit = !!r.canCounter && actionUsesTradeBasket(r.uiActionId);
+  const showEdit = (!!r.canCounter && actionUsesTradeBasket(r.uiActionId))
+    || (showRemove && r.direction === 'own' && r.uiActionId === '5' && r.canEditOwnTradeTreaty === true);
   let html = '<div class="da-card-actions">';
   if (showEdit) {
     html += '<button type="button" data-negot-id="' + esc(r.id) + '" data-negot-act="edit" data-negot-aid="'
