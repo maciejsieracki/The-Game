@@ -1,3 +1,11 @@
+## ROBOCZA bdc31248 -- 2026-12-08 -- FALA 974: Cztery ilustrowane wydarzenia i trzy poprawki mobilne (testowa)
+
+- Pierwszy kontakt z Egiptem oraz odkrycia Garncarstwa, Koła i Żeglugi mają ilustracje i odsyłacze do istniejących kart. Na telefonie poprawiono kartę Wojownika, zamykanie Civpedii i przejście z Garncarni do Garncarstwa.
+- Weryfikacja: TypeScript i Vite PASS; naturalne zdarzenia 4/4 na autentycznych zapisach; Wojownik, Civpedia i Garncarnia 6/6 na 360×480 i 1280×800; dokładny ostemplowany HTML smoke 3/3; brak błędów JavaScript. Po rozdzieleniu paczki: 4/4 naturalne wydarzenia wczytały ilustracje z osobnych plików, a kontrola mobilna 3/3 przeszła na publikowanym SHA.
+- Źródło: `8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b`. Publikacja tylko Robocza. Bez zmian mechaniki, pozostałych wydarzeń, audio, pliku bitwy i wersji finalnej.
+
+- Cztery ilustracje w niezmienionej jakości są w katalogu `gra-robocza/event-art-f974/`.
+
 ## ROBOCZA ad439f7c -- 2026-12-08 -- FALA 973: Szczegółowość świata (szerokość płytkiej wody) (testowa)
 
 - W kreatorze nowego świata pojawia się ustawienie „Szczegółowość świata” (Niska / Średnia / Wysoka): płytka woda przy lądzie ma 1, 2 lub 3 pasy; Średnia (domyślna) daje mapę dokładnie taką jak dotąd; ustawienie zapisuje się w preferencjach i w zapisie gry (stare zapisy = Średnia); opis w poradniku i wiki; grafika nie zmienia mapy (Q101=B).
