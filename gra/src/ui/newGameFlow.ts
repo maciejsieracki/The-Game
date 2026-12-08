@@ -1286,14 +1286,13 @@ function ensureStyles(): void {
 .civ-newgame .sett-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;max-width:720px;margin:0 auto;align-items:stretch;}
 /* PROTOTYP ZMIANA 1 (P-NEWGAME-CYWILIZACJE-ZASLANIAJA-START, wariant A): siatka 2×3
    (lewo) + Cywilizacje przeciwnika (prawo) obok siebie. align-items:start — oba
-   dzieci mierzone na WŁASNEJ, naturalnej wysokości (nie rozciągnięte do wspólnego
-   wiersza) tak, żeby JS (syncSettLayoutHeight w render()) mogło zmierzyć prawdziwą
-   wysokość lewej siatki i dociąć do niej prawy panel (patrz .ai-civ-panel niżej).
-   / EN: 2×3 grid (left) + opponent-civ panel (right) side by side. align-items:start
-   so BOTH children report their own natural height (not row-stretched) — lets JS
-   measure the left grid's true height and clamp the right panel to match. */
+   ustawienia wyznaczają naturalną wysokość, a panel po prawej dopasowuje się
+   przez CSS. Gdy kontener jest wąski, panel przechodzi pod ustawienia. */
+.civ-newgame .sett-responsive{container:ng-settings / inline-size;}
 .civ-newgame .sett-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);gap:1.25rem;max-width:960px;margin:0 auto;align-items:start;}
 .civ-newgame .sett-layout .sett-grid{max-width:none;margin:0;}
+/* In desktop columns the picker follows the grid height without contributing its own. */
+.civ-newgame .sett-layout .ai-civ-panel{contain:size;align-self:stretch;min-height:0;}
 .civ-newgame .qual-sect{max-width:700px;margin:1.1rem auto 0;text-align:center;}
 .civ-newgame .qual-sect h3{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--tx2);margin-bottom:.65rem;font-family:Arial,sans-serif;font-weight:400;}
 .civ-newgame .qual-hint{color:#E8C060;font-size:12px;line-height:1.55;margin:.75rem auto 0;max-width:520px;font-family:Arial,sans-serif;}
@@ -1365,9 +1364,9 @@ function ensureStyles(): void {
 /* PROTOTYP ZMIANA 1: prawa kolumna kroku 4 — panel Cywilizacje przeciwnika.
    overflow:hidden + .ai-civ-scroll{flex:1;overflow-y:auto} = ten sam wzorzec co
    .adv-modal/.adv-modal-body (kolumna z limitem wysokości, scroll TYLKO wewnątrz
-   listy ikon, nigdy strony). max-height panelu ustawia JS (syncSettLayoutHeight).
+   listy ikon). W układzie obok siebie długość listy nie zmienia wysokości wiersza.
    / EN: step 4's right column — opponent-civ panel. Same capped-height + inner-
-   scroll pattern as .adv-modal/.adv-modal-body. Panel's max-height set by JS. */
+   scroll pattern as .adv-modal/.adv-modal-body. */
 .civ-newgame .ai-civ-panel{background:rgba(201,168,76,.05);border:1px solid var(--bd-mid);border-radius:var(--radius-lg);padding:14px 16px;text-align:left;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;}
 .civ-newgame .ai-civ-panel .kh{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-dim);font-family:Arial,sans-serif;margin-bottom:.5rem;flex-shrink:0;}
 .civ-newgame .ai-civ-panel .ai-civ-hint{text-align:left;margin:0 0 .6rem;max-width:none;flex-shrink:0;}
@@ -1383,6 +1382,16 @@ function ensureStyles(): void {
   .civ-newgame .detail{height:auto;min-height:0;}
   .civ-newgame .civ-grid-panel{height:auto;min-height:0;}
   .civ-newgame .nav{padding-left:1rem;padding-right:1rem;}
+}
+/* Use actual step width, including when a paused game retains its UI scale. */
+@container ng-settings (max-width: 668px){
+  .civ-newgame .sett-layout{grid-template-columns:minmax(0,1fr);gap:.85rem;}
+  .civ-newgame .sett-layout .sett-grid,.civ-newgame .sett-layout .srow,.civ-newgame .sett-layout .sv{min-width:0;}
+  .civ-newgame .sett-layout .sl,.civ-newgame .sett-layout .sv,.civ-newgame .sett-layout .cn{overflow-wrap:anywhere;}
+  .civ-newgame .sett-layout .ai-civ-panel{contain:none;align-self:start;max-height:350px;max-height:min(350px,60dvh);min-width:0;}
+}
+@container ng-settings (max-width: 408px){
+  .civ-newgame .sett-layout .sett-grid{grid-template-columns:minmax(0,1fr);gap:.65rem;}
 }
 @media (max-height: 760px){
   .civ-newgame .hdr{padding:.55rem 1rem .45rem;}
@@ -2344,17 +2353,7 @@ function renderAiCivPicker(host: HTMLElement): void {
 function renderSettStep(host: HTMLElement): void {
   syncMapScaleOptions();
   syncAdvLandFromWorldType();
-  // PROTOTYP ZMIANA 1 (P-NEWGAME-CYWILIZACJE-ZASLANIAJA-START, wariant A, Maciej
-  // 2026-08-14): „damy to na prawą stronę i wyjustujemy... I rozbijemy to na dwie
-  // części." — siatka 2×3 ustawień (lewo) i Cywilizacje przeciwnika (prawo) jako
-  // dwie kolumny OBOK siebie, wysokość prawej dopasowana do lewej (syncSettLayoutHeight
-  // w render(), bo wymaga zmierzonej wysokości w żywym DOM — content w tym miejscu
-  // jeszcze nie jest zamontowany). "Twój start" + akcje zostają POD całym blokiem,
-  // zawsze na tej samej wysokości niezależnie od liczby wybranych cywilizacji.
-  // / EN: 2×3 settings grid (left) and opponent-civ picker (right) as two columns
-  // side by side; right column's height matched to the left one (measured in the
-  // live DOM after mount — see syncSettLayoutHeight in render()). "Your start" +
-  // actions stay BELOW the whole block, always at the same height.
+  // Ustawienia i opcjonalny wybór przeciwników tworzą jeden responsywny blok.
   // R-WEB-NEWGAME-WIZARD-REMEMBER-SETTINGS-NOTICE-RESET-Q1: pasek nad siatką — napis o zapamiętanych
   // ustawieniach (tylko gdy są odchylenia od standardu, dokłada paintNewGameNotice), licznik odstępstw
   // od standardu i „Przywróć domyślne”.
@@ -2370,13 +2369,15 @@ function renderSettStep(host: HTMLElement): void {
   notice.appendChild(resetBtn);
   host.appendChild(notice);
 
+  const responsive = el('div', 'sett-responsive');
   const layout = el('div', 'sett-layout');
   // Siatka 2 kolumny, wypełniana rzędami: [lewa1, prawa1, lewa2, prawa2, …] (kolejność: SETT_MAIN_GRID_KEYS).
   // LEWA: Rozmiar mapy, Typ świata, Udział lądu, Prędkość gry, Poziom trudności, Warunki zwycięstwa.
   // PRAWA: Liczba cywilizacji, Liczba miast-państw, Trudność miast-państw, Wojna epoki, Barbarzyńcy, Chatki z nagrodami.
   renderSettingRows(layout, SETT_MAIN_GRID_KEYS);
   renderAiCivPicker(layout);
-  host.appendChild(layout);
+  responsive.appendChild(layout);
+  host.appendChild(responsive);
   // R-WEB-NEWGAME-WIZARD-STONE-AGE-OPPONENTS-LIMIT-NOTICE-Q1 (Q104=C): napis o limicie rywali
   // w Epoce Kamienia (tylko gdy limit wynika z puli epoki; liczby z danych).
   const stoneNotice = stoneAgeRivalsLimitNotice(
@@ -2791,30 +2792,6 @@ function render(): void {
     flowBody.appendChild(nav);
   }
   rootEl.appendChild(flowBody);
-  if (curStep === 4) syncSettLayoutHeight();
-}
-
-/**
- * PROTOTYP ZMIANA 1 (P-NEWGAME-CYWILIZACJE-ZASLANIAJA-START, wariant A): dopina
- * wysokość prawej kolumny (Cywilizacje przeciwnika) do ZMIERZONEJ, naturalnej
- * wysokości lewej siatki 2×3 — musi biec PO zamontowaniu do żywego DOM (`content`
- * w renderSettStep/render() jest budowany poza drzewem, offsetHeight tam zwróci 0).
- * Przy nadmiarze kandydatów panel przewija się wewnątrz (.ai-civ-scroll), więc
- * całkowita wysokość bloku nigdy nie rośnie ponad wysokość samej siatki ustawień —
- * to dokładnie to, o co prosił właściciel ("Twój start" + akcje zawsze widoczne,
- * niezależnie od liczby wybranych cywilizacji).
- * / EN: clamps the right column's (opponent-civ panel) height to the MEASURED
- * natural height of the left 2×3 grid — must run AFTER mounting into the live DOM.
- * Excess candidates scroll inside the panel, so total block height never grows
- * past the settings grid's own height.
- */
-function syncSettLayoutHeight(): void {
-  if (!rootEl) return;
-  const grid = rootEl.querySelector('.sett-layout .sett-grid') as HTMLElement | null;
-  const panel = rootEl.querySelector('.sett-layout .ai-civ-panel') as HTMLElement | null;
-  if (!grid || !panel) return;
-  const h = grid.offsetHeight;
-  if (h > 0) panel.style.maxHeight = h + 'px';
 }
 
 // ---------------------------------------------------------------------------
