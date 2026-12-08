@@ -58,7 +58,7 @@ export interface ArmyListHudConfig {
   getArmies: () => ArmyListEntry[];
   onSelectArmy: (unitId: string) => void;
   /** Otwiera kartę prawdziwych danych reprezentanta stosu, jeśli dostępna. */
-  onOpenUnitCard?: (unitId: string, unitTypeId: string) => void;
+  onOpenUnitCard?: (unitId: string, unitTypeId: string, trigger: HTMLButtonElement) => void;
   onClose?: () => void;
 }
 
@@ -219,7 +219,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
           cardBtn.textContent = 'ⓘ';
           cardBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            config.onOpenUnitCard?.(a.id, a.unitTypeId!);
+            config.onOpenUnitCard?.(a.id, a.unitTypeId!, cardBtn);
           });
           nameRow.appendChild(cardBtn);
         }
@@ -313,7 +313,8 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
       el,
       () => open,
       closeList,
-      '[data-act="army"]',
+      // Gesty w karcie otwartej z tej listy nie są kliknięciem mapy pod nią.
+      '[data-act="army"], .unit-info-card-backdrop[data-army-unit-card]',
     );
   }
 

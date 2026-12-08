@@ -35,7 +35,7 @@ import { unitEngineStats } from './unitEngineStats';
 import { isPiercingShotShooter } from '../game/combat';
 import { unitFoodCardValue, unitPieniadzUpkeepCardValue, unitResourceUpkeepCardAmount } from '../game/economy-upkeep';
 import { biezacyKosztJednostekPace } from '../game/unit-cost-tempo';
-import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { pushOverlay, popOverlay, top } from './escapeOverlayStack';
 
 export const UNIT_3D_RENDER_HOOK = 'buildUnitModel';
 
@@ -43,6 +43,8 @@ export interface UnitInfoCardOptions {
   ownerColor?: number;
   statusLines?: readonly string[];
   onClose?: () => void;
+  /** Przycisk otwierający kartę z listy Armii; uruchamia lokalny powrót fokusu. */
+  returnFocusTo?: HTMLButtonElement;
 }
 
 function text(value: unknown): string {
@@ -142,14 +144,49 @@ export function showUnitInfoCardDialog(
   const dialog = node('div', 'unit-info-card-dialog');
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-label', `Informacje: ${text(unit.Jednostka)}`);
+  const opener = options.returnFocusTo;
+  if (opener) {
+    backdrop.dataset.armyUnitCard = '';
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.addEventListener('keydown', event => {
+      // Only this Army dialog owns its Tab order, and only while it is the active overlay.
+      if (event.key !== 'Tab' || event.defaultPrevented || top()?.id !== 'unit-info-card') return;
+      const tabbables = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'button, a[href], input, select, textarea, summary, [tabindex], [contenteditable="true"]',
+      )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]')
+        && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible');
+      const first = tabbables[0];
+      const last = tabbables[tabbables.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const atBoundary = event.shiftKey ? active === first : active === last;
+      if (!atBoundary && tabbables.some(el => el === active)) return;
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    });
+  }
   let closed = false;
   const dismiss = (): void => {
     if (closed) return;
     closed = true;
     popOverlay('unit-info-card');
     backdrop.remove();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
   };
-  const card = buildUnitInfoCard(unit, data, { ...options, onClose: dismiss });
+  // Na trasie Armii przycisk nie może przewijać się wraz z nagłówkiem karty.
+  const card = buildUnitInfoCard(unit, data, { ...options, onClose: opener ? undefined : dismiss });
+  let close: HTMLButtonElement | undefined;
+  if (opener) {
+    const bar = node('div', 'unit-info-card-closebar');
+    close = node('button', 'unit-info-card-close');
+    close.type = 'button';
+    close.textContent = '✕';
+    close.title = 'Zamknij (Esc)';
+    close.setAttribute('aria-label', 'Zamknij kartę jednostki');
+    close.addEventListener('click', dismiss);
+    bar.appendChild(close);
+    dialog.appendChild(bar);
+  }
   dialog.appendChild(card);
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
@@ -157,6 +194,7 @@ export function showUnitInfoCardDialog(
     if (event.target === backdrop) dismiss();
   });
   pushOverlay('unit-info-card', dismiss);
+  close?.focus({ preventScroll: true });
   return dismiss;
 }
 
@@ -360,6 +398,9 @@ export const UNIT_INFO_CARD_CSS = `
 .unit-info-card-close{flex:none;border:1px solid rgba(232,216,138,.4);border-radius:50%;
   width:28px;height:28px;background:#111923;color:#e8d88a;cursor:pointer;font-size:13px;
   line-height:1;}
+.unit-info-card-closebar{position:sticky;top:0;z-index:5;height:0;pointer-events:none;}
+.unit-info-card-closebar .unit-info-card-close{position:absolute;top:6px;right:6px;
+  width:40px;height:40px;pointer-events:auto;}
 .unit-info-card-close:focus-visible{outline:2px solid var(--tg-focus-ring,#e8d88a);outline-offset:2px;}
 .unit-info-card-section{padding:10px 14px;border-bottom:1px solid rgba(232,216,138,.1);}
 .unit-info-card-section:last-child{border-bottom:0;}

@@ -261,9 +261,9 @@
   "Garncarstwo": {
     "top5": [
       {
-        "tytul": "Spichlerz: limit ludności miasta 5 → 8",
+        "tytul": "Spichlerz: domyślny limit ludności miasta 5 → 8",
         "liczba": "5 → 8",
-        "zdanie": "Spichlerz (wymaga ceramiki) pozwala miastu urosnąć z 5 do 8 mieszkańców.",
+        "zdanie": "Sam Spichlerz podnosi domyślny limit ludności z 5 do 8 w mieście bez Akweduktu, także bez Ceramiki na utrzymanie.",
         "dowod": "gra/data/econ-params.json:24; gra/data/econ-params.json:31; gra/src/game/economy.ts:1053; gra/data/buildings.json:458"
       },
       {
@@ -274,7 +274,7 @@
       },
       {
         "tytul": "Garncarnia: wytwarza ceramikę (glina + drewno)",
-        "zdanie": "Przerabia glinę i drewno na ceramikę; Spichlerz zużywa jej 10 na turę (Spichlerz Królewski 20), a bez niej nie daje bonusów ludności.",
+        "zdanie": "Przerabia Glinę i Drewno na Ceramikę; Spichlerz I zużywa jej 10 na turę, a Królewski 20, by zapewnić premie, a nie podtrzymywać limit ludności.",
         "dowod": "gra/src/game/converters.ts:85; gra/data/buildings.json:554"
       },
       {
@@ -291,15 +291,15 @@
     ],
     "cmz": [
       {
-        "czynnosc": "Zbuduj Spichlerz (gdy masz ceramikę)",
-        "korzysc": "podnieść limit ludności miasta z 5 do 8"
+        "czynnosc": "Zbuduj Spichlerz",
+        "korzysc": "podnieść domyślny limit ludności miasta bez Akweduktu z 5 do 8"
       },
       {
         "czynnosc": "Postaw Gliniankę na złożu gliny",
         "korzysc": "wydobywać 50 gliny na turę"
       },
       {
-        "czynnosc": "Zbuduj Garncarnię przy dostępie do gliny",
+        "czynnosc": "Zbuduj Garncarnię, gdy masz glinę w magazynie państwa",
         "korzysc": "wytwarzać ceramikę potrzebną Spichlerzowi"
       },
       {

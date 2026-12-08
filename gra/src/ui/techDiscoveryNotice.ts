@@ -55,7 +55,8 @@ import type { ImprovementKey } from '../render/improvements';
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
-import { FARMING_EVENT_ART, openFarmingTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { mountSailingTechEvent } from './sailingTechEvent';
+import { FARMING_EVENT_ART, POTTERY_EVENT_ART, WHEEL_EVENT_ART, openWheelTechCard, openFarmingTechCard, openPotteryTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -565,6 +566,72 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
       onOpenTechnology: ({ onDismiss }) => { openFarmingTechCard(onDismiss); },
       onOpenTree: opts.onOpenTree,
       onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+  if (opts.kind === 'completion' && opts.techName === 'Garncarstwo') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountWoodTechPilot({
+      eventId: '18',
+      title: 'Twoja cywilizacja poznaje garncarstwo',
+      historyText: 'Miękką glinę można ulepić w garnek, ale dopiero wypalenie sprawia, że naczynie zachowuje kształt i nie rozmięka od wody. W takich naczyniach dawni mieszkańcy osad przechowywali wodę i ziarno oraz gotowali posiłki.',
+      summaryText: 'Możesz wznieść Garncarnię, by wytwarzać Ceramikę potrzebną do premii Spichlerza. Od epoki brązu przydadzą Ci się również Cegielnia, Glinianka i Warzelnia soli.',
+      fullImpact: [
+        { heading: 'Garncarnia i Spichlerz', paragraphs: [
+          'Do budowy Garncarni potrzebujesz zapasów Gliny i Drewna w magazynie państwa. Zbudowana Garncarnia zwiększa Pracę miasta i przerabia Glinę oraz Drewno na Ceramikę.',
+          'Spichlerz możesz wznieść za Drewno nawet wtedy, gdy nie masz Ceramiki. Samo posiadanie Spichlerza podnosi limit ludności miasta, nawet gdy zabraknie Ceramiki. Szczęście z budynku nie zależy od zapasów. Ceramika zużywana co turę zwiększa Żywność i obniża koszt racji.',
+        ] },
+        { heading: 'Glina, cegły i sól', paragraphs: [
+          'Po wejściu w epokę brązu możesz postawić Gliniankę na złożu Gliny. Do budowy Cegielni potrzebujesz zapasów Gliny, Drewna i Kamienia. Cegielnia przerabia Glinę i Drewno na Cegły. Jest też jednym z warunków rozpoczęcia badań nad Pismem i Religią.',
+          'Warzelnia soli dostarcza Sól do magazynu państwa. Sól przyda Ci się później przy utrzymaniu Spichlerza Królewskiego. Sprawdź wymagania poszczególnych obiektów na ich kartach.',
+        ] },
+      ],
+      gameText: '',
+      ...POTTERY_EVENT_ART,
+      onOpenTechnology: ({ onDismiss }) => { openPotteryTechCard(onDismiss); },
+      onOpenTree: opts.onOpenTree,
+      onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+  if (opts.kind === 'completion' && opts.techName === 'Koło') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountWoodTechPilot({
+      eventId: '19',
+      title: 'Twoja cywilizacja poznaje koło',
+      historyText: 'Użycie koła w wozach pozwoliło przewozić cięższe ładunki bez noszenia ich na plecach. Na mokradłach pod Lublaną zachowało się drewniane koło wykonane z dwóch jesionowych desek, razem z dębową osią.',
+      summaryText: 'Możesz teraz budować Drogi i rekrutować Rydwany (woły). Na polach z Drogą jednostki zużywają mniej punktów ruchu, a same pola zyskują dodatkowy Podatek.',
+      fullImpact: [
+        { heading: 'Budowa dróg', paragraphs: [
+          'Buduj Drogę na lądzie w swoim terytorium, na polu sąsiadującym z miastem lub z już istniejącą drogą. Bazowy koszt odcinka to 15 Pracy. Rzeczywisty koszt dla Twojej rozgrywki zobaczysz w panelu budowy. Odkrycie Koła nie buduje dróg automatycznie.',
+          'Zwykła Droga dzieli koszt wejścia na pole przez trzy, a bazowy plon pola wzrasta o 2 Podatku. Nie oznacza to, że każdy marsz między miastami będzie trzy razy szybszy: odcinki bez drogi kosztują tyle co wcześniej.',
+        ] },
+        { heading: 'Rydwan i wódz', paragraphs: [
+          'Możesz rekrutować Rydwan (woły) w epoce kamienia. Potrzebujesz m.in. Drewna, ale nie zużywasz Koni. Odkrycie nie wystawia jednostki ani nie dostarcza Trzody: hodowlę odblokowało Oswojenie zwierząt.',
+          'Nowo rekrutowany wódz epoki kamienia korzysta po tym odkryciu z Rydwanu (woły) zamiast z Wojownika.',
+        ] },
+        { heading: 'Dalsze odkrycia', paragraphs: [
+          'Koło razem z Brązownictwem jest warunkiem Jeździectwa w epoce brązu. Rydwany konne wymagają dalszych odkryć; zwykła Droga nie staje się jeszcze Drogą brukowaną.',
+        ] },
+      ],
+      gameText: '',
+      ...WHEEL_EVENT_ART,
+      onOpenTechnology: ({ onDismiss }) => { openWheelTechCard(onDismiss); },
+      onOpenTree: opts.onOpenTree,
+      onClose: () => { if (activeWoodTechPilot === mounted) activeWoodTechPilot = null; },
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+  if (opts.kind === 'completion' && opts.techName === 'Żegluga') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountSailingTechEvent(opts.onOpenTree, () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
     });
     activeWoodTechPilot = mounted;
     return;
