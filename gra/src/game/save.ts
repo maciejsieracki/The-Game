@@ -468,6 +468,11 @@ export interface SaveGame {
   renderQuality?: 'low' | 'medium' | 'high';
   /** Szczegółowość dekoracji mapy 3D (denormalizacja z mapQuality; legacy save). */
   mapDetailQuality?: 'low' | 'medium' | 'high';
+  /**
+   * Szczegółowość świata (pas płytkiej wody przy brzegach, kreator). Osobno od jakości grafiki.
+   * Zapis bez pola (starszy) wczytuje się jako 'medium' (= dotychczasowy świat). Bez bumpu wersji.
+   */
+  worldDetail?: 'low' | 'medium' | 'high';
 
   /**
    * P-WCZYTYWANIE-REGENERUJE-MAPE-OD-ZERA (Maciej, ECHO A): pełna siatka
@@ -775,6 +780,7 @@ export function deserializeGame(json: string): SaveGame {
     mapQuality: obj2.mapQuality,
     renderQuality: obj2.renderQuality,
     mapDetailQuality: obj2.mapDetailQuality,
+    worldDetail: obj2.worldDetail === 'low' || obj2.worldDetail === 'high' ? obj2.worldDetail : 'medium',
     // Stary zapis (sprzed tej naprawy) nie ma tego pola -- undefined tutaj
     // jest SYGNAŁEM dla loadMapForSave, żeby wrócić do regeneracji z seed
     // (wsteczna kompatybilność). Malformowany snapshot traktujemy tak samo

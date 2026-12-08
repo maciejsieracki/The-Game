@@ -1,0 +1,4 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=13 terrain=136 landSea=1601 relief=3864 coast=222 riversMain=142956 riversFill=50660 forest=113 deposits=291 starts=12175 total=212030
+{"root":"/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/mainchk/gra","load":"5.65 5.73 5.88","typ":"kontynenty","seed":42,"detail":"undefined","land":0.8,"rivers":"default","cpuMs":211312,"wallMs":212032,"hash":"22d4a21435bd56e8eb7303f2d9e1f1b0","landTouchingSea":0,"oceanRiver":0,"mainRivers":8,"badMain":0,"maxGap":7,"masses":10,"badGaps":1,"worstGap":9,"shallow":3261}
+{"summary":true,"cases":"see above","violations":1,"details":["badGaps=1 kontynenty 42 undefined"]}

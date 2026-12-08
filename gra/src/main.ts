@@ -76,7 +76,7 @@ import { setAiAiDopłataMnoznikForTest } from './game/ai-ai-treaty-evaluate';
 import { isWarByAllianceStrengthEnabled, setWarByAllianceStrengthForTest, type BlokSojusznik } from './game/diplomacy-alliance-strength';
 import { isZeroTrustEnabled, setZeroTrustEnabledForTest, zeroZaufaniaProgTur, zeroTrustBreakOrders, zeroTrustCount, zeroTrustAdvancePair, zeroTrustPreferredTarget, zeroTrustRecordBreak, zeroTrustStats, resetZeroTrustSession } from './game/diplomacy-zero-trust';
 import { isAiAiCoalitionEnabled, setAiAiCoalitionEnabledForTest, aktualizujLidera, budujKontekstKoalicji, initLiderKoalicjiStan, loadAiAiCoalitionParams, type LiderKoalicjiStan } from './game/ai-ai-coalition';
-import { typSwiataFromMenuLabel, defaultLandFractionPercentForTyp, aktywneTypyFromMapLabel, defaultCivTypesFromMapLabel, defaultMiastaPanstwaFromMapLabel, clampMiastaPanstwaCount, type WorldGenerationPreset, DEFAULT_WORLD_DENSITY } from './map/newGameMapDefaults';
+import { typSwiataFromMenuLabel, defaultLandFractionPercentForTyp, aktywneTypyFromMapLabel, defaultCivTypesFromMapLabel, defaultMiastaPanstwaFromMapLabel, clampMiastaPanstwaCount, type WorldGenerationPreset, DEFAULT_WORLD_DENSITY, type WorldDetailTier } from './map/newGameMapDefaults';
 import { buildScene, getLastSetFogMs, type SceneBuildTimings, type SceneResult } from './render/scene';
 import { improvementAutomationBlockedRule } from './ui/administratorPanel';
 import { showMapLoadingOverlay, type MapLoadingOverlayHandle, formatCaughtError } from './ui/mapLoadingOverlay';
@@ -2240,6 +2240,8 @@ async function boot(): Promise<void> {
     let _menuCityLimitBase: number = 10; // R-MIASTA-LIMIT-PER-EPOKA-Q1: bazowy limit miast per epokę / EN: base city limit per era
     let _menuAdvanced: NewGameAdvancedOptions | undefined;
     let _menuWorldDensity: WorldGenerationPreset = { ...DEFAULT_WORLD_DENSITY };
+    /** Szczegółowość świata (pas Wybrzeża) z kreatora / zapisu; brak → średnia. */
+    let _menuWorldDetail: WorldDetailTier = 'medium';
     /** Ostatnie parametry kreatora — zapisywane w sejwie i używane przy wczytywaniu mapy. */
     let _lastNewGameParams: NewGameParams | null = null;
     /** Version marker distinguishes the live battle-mode semantics from legacy inert flags. */
@@ -43300,6 +43302,7 @@ async function boot(): Promise<void> {
         mapQuality: _currentRenderOptions.renderQuality,
         renderQuality: _currentRenderOptions.renderQuality,
         mapDetailQuality: _currentRenderOptions.mapDetailQuality,
+        worldDetail: _menuWorldDetail,
         // P-WCZYTYWANIE-REGENERUJE-MAPE-OD-ZERA (Maciej, ECHO A): pełna siatka
         // heksów PO wszystkich mutacjach rozgrywki (wycięty las, postawione
         // ulepszenia, splądrowane wioski) -- pozwala wczytać grę BEZ ponownego
@@ -51035,6 +51038,7 @@ async function boot(): Promise<void> {
         );
       _menuRivals = _menuCityStates;
       _menuWorldDensity = params.worldDensity ?? { ...DEFAULT_WORLD_DENSITY };
+      _menuWorldDetail = params.worldDetail ?? 'medium';
       _menuCityLimitBase = params.advanced?.cityLimitBase ?? 10; // R-MIASTA-LIMIT-PER-EPOKA-Q1 / EN: city limit base
 
       // Epoka startowa z kreatora (Kamień=1, Brąz=2, Żelazo=3)
@@ -51429,6 +51433,8 @@ async function boot(): Promise<void> {
       saveLabel?: string,
     ): Promise<boolean> {
       applyMenuParams({ ...params, seed });
+      // Zapis bez pola worldDetail wczytuje się jako średnia (kompatybilność wsteczna).
+      _menuWorldDetail = saved.worldDetail ?? 'medium';
       _gameSeed = seed;
       const rozmiar = rozmiarFromMenuLabel(_menuMapSize);
       const loadWallT0 = performance.now();
@@ -51444,6 +51450,7 @@ async function boot(): Promise<void> {
         const mapGenWallT0 = performance.now();
         const { map: loadedMap, usedSnapshot } = await loadMapForSave(saved, () => generujSwiatAsync(seed, rozmiar, _menuTypSwiata, {
           worldDensity: _menuWorldDensity,
+          worldDetail: _menuWorldDetail,
           mapSizeMenuLabel: _menuMapSize,
           landFraction: (params.landFractionPercent ?? defaultLandFractionPercentForTyp(_menuTypSwiata)) / 100,
           difficulty: _menuDifficulty,
@@ -51567,6 +51574,7 @@ async function boot(): Promise<void> {
       try {
         newMap = await generujSwiatAsync(newSeed, rozmiar, _menuTypSwiata, {
           worldDensity: _menuWorldDensity,
+          worldDetail: _menuWorldDetail,
           mapSizeMenuLabel: _menuMapSize,
           landFraction: (params.landFractionPercent ?? 30) / 100,
           difficulty: _menuDifficulty,

@@ -33,7 +33,7 @@ const ADV_ORDER = [
   'Wzrost surowców z epoką', 'Dyplomacja i wojna',
   'Kultura i religia — dla gracza', 'Kultura i religia — dla komputera (AI)',
   'Wymagaj rozpatrzenia ofert handlowych przed końcem tury', 'Wzrost ludności',
-  'Koszty budynków', 'Koszty jednostek', 'Jakość grafiki mapy', 'Surowce na mapie',
+  'Koszty budynków', 'Koszty jednostek', 'Jakość grafiki mapy', 'Szczegółowość świata', 'Surowce na mapie',
   'Rzeki', 'Pustynie', 'Las', 'Góry i wzgórza',
 ];
 
@@ -119,7 +119,7 @@ window.__openWizard();
     await page.locator('.civ-newgame .btn-adv').click();
     await page.waitForSelector('.civ-newgame .adv-overlay.open');
     const advLabels = (await page.locator('.civ-newgame .adv-modal .adv-lbl').allTextContents()).map(x => x.trim());
-    assert.deepStrictEqual(advLabels, ADV_ORDER, 'advanced window lists 18 options in the agreed order');
+    assert.deepStrictEqual(advLabels, ADV_ORDER, 'advanced window lists 19 options in the agreed order');
     for (const l of advLabels) assert(!MAIN_GRID_ORDER.includes(l), `no duplicate "${l}" between grid and advanced`);
     await page.locator('.civ-newgame .adv-close').click();
 
@@ -186,7 +186,7 @@ window.__openWizard();
     // więc oczekiwana wartość wynika z etykiety wybranej w teście (true tylko dla „ręczna i automatyczna").
     const expectedBattleAlwaysManual = selectedBattleMode === 'Bitwa ręczna i automatyczna';
     assert.strictEqual(params.advanced.battleAlwaysManual, expectedBattleAlwaysManual, 'selected battle mode reaches game-start params');
-    console.log('newgame-settings-layout-reposition-test: PASS — 14-card grid order, 18-row advanced order, persistence and game-start params verified');
+    console.log('newgame-settings-layout-reposition-test: PASS — 14-card grid order, 19-row advanced order, persistence and game-start params verified');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

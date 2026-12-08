@@ -5034,10 +5034,11 @@ export function finalizeCoastAndInlandWater(
  *  (a) Wygładzenie fałszywych wcięć-ujść: Morze wcinające się w ląd (≥4 sąsiadów
  *      ląd/wybrzeże) → Łąka; iteracyjnie, plus jeden pass pojedynczych wcięć (≥3).
  *      Usuwa zatoczki między heksami morza, które kształtem udają ujście rzeki bez rzeki.
- *  (b) TRWAŁY podwójny (coastWidth) pierścień wybrzeża — min. 2 heksy dookoła lądu.
+ *  (b) TRWAŁY pierścień wybrzeża o `coastWidth` heksów od lądu (generator woła z domyślnym 2;
+ *      Szczegółowość świata NIE zmienia tej wartości — działa przez {@link shiftCoastBandRings}
+ *      na końcu kształtowania, bo pangea i późniejsze przebiegi wybrzeża wycinają pierścienie).
  *      Reset istniejącego wybrzeża → ląd, potem `coastWidth` pierścieni od Morza, BEZ
- *      sanitizeCoastHexes (który zdejmował 2. pierścień). Dzięki temu pasmo faktycznie
- *      ma coastWidth heksów w finalnej mapie.
+ *      sanitizeCoastHexes (który zdejmował 2. pierścień).
  *
  * Determinizm: brak rand(). Ocean-connectivity (oceanConnectedWaterKeys) idzie przez
  * Morze+Wybrzeże, więc rzeka kończąca na wewnętrznym pierścieniu wybrzeża nadal spełnia
@@ -5101,6 +5102,65 @@ export function thickenCoastAndSmoothInlets(
       hex.nakladka = Nakladka.Brak;
       delete (hex as HexWithZloze).zloze;
       changed++;
+    }
+  }
+  return changed;
+}
+
+/**
+ * Szczegółowość świata (kreator): przesuwa pas Płytkiego Morza przy lądzie o `delta` pierścieni
+ * względem świata jak dotąd. delta = 0 → brak zmian (średnia, mapa bit-w-bit jak dotąd).
+ *  - delta < 0 (niska): zdejmuje zewnętrzną warstwę Płytkiego Morza (heks płytki przy Morzu,
+ *    ale nie przy lądzie); heksy rzek zostają, a ląd nie zmienia sąsiedztwa z Morzem.
+ *  - delta > 0 (wysoka): dokłada jeden pierścień Płytkiego Morza w głąb Morza, `delta` razy.
+ * Wołane RAZ na końcu kształtowania wybrzeża (po finalize/ensureRiverOutlets, przed przebiegami
+ * reliefu i złóż). Determinizm: brak rand(). Zwraca liczbę zmienionych heksów.
+ */
+export function shiftCoastBandRings(hexes: Record<string, Hex>, delta: number): number {
+  let changed = 0;
+  for (let step = 0; step < Math.abs(delta); step++) {
+    if (delta < 0) {
+      // Erozja zewnętrznej warstwy: Płytkie Morze stykające się z Morzem, a NIE z lądem, i bez
+      // rzeki → Morze. Ląd nie zmienia sąsiedztwa (heks przy lądzie zostaje), więc invariant
+      // „brak lądu przy Morzu" zostaje zachowany.
+      const toSea: string[] = [];
+      for (const [key, hex] of Object.entries(hexes)) {
+        if (hex.terenBazowy !== TerenBazowy.PlytkieMorze) continue;
+        if (hex.rzeka?.obecna) continue;
+        const { q, r } = parseHexKey(key);
+        let touchesSea = false;
+        let touchesLand = false;
+        for (const [dq, dr] of HEX_DIRECTIONS) {
+          const nb = hexes[hexKey(q + dq, r + dr)];
+          if (!nb) continue;
+          if (nb.terenBazowy === TerenBazowy.Morze) touchesSea = true;
+          else if (isDryLandTerrain(nb.terenBazowy)) touchesLand = true;
+        }
+        if (touchesSea && !touchesLand) toSea.push(key);
+      }
+      for (const key of toSea) {
+        setHexToMorze(hexes[key]!);
+        changed++;
+      }
+    } else {
+      const toCoast: string[] = [];
+      for (const [key, hex] of Object.entries(hexes)) {
+        if (hex.terenBazowy !== TerenBazowy.Morze) continue;
+        const { q, r } = parseHexKey(key);
+        for (const [dq, dr] of HEX_DIRECTIONS) {
+          if (hexes[hexKey(q + dq, r + dr)]?.terenBazowy === TerenBazowy.PlytkieMorze) {
+            toCoast.push(key);
+            break;
+          }
+        }
+      }
+      for (const key of toCoast) {
+        const hex = hexes[key]!;
+        hex.terenBazowy = TerenBazowy.PlytkieMorze;
+        hex.nakladka = Nakladka.Brak;
+        delete (hex as HexWithZloze).zloze;
+        changed++;
+      }
     }
   }
   return changed;

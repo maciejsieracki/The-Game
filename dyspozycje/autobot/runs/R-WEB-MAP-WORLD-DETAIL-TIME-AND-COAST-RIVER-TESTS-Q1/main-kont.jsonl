@@ -1,0 +1,18 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=140 landSea=1539 relief=2650 coast=319 riversMain=5827 riversFill=30125 forest=88 deposits=190 starts=3795 total=44688
+{"root":"/tmp/wf_ecc512b2/main/gra","load":"4.61 4.78 5.41","typ":"kontynenty","seed":42,"detail":"undefined","cpuMs":45667,"wallMs":44690,"hash":"19a0104c7e103928a2ae610ad85013b1","landTouchingSea":0,"oceanRiver":0,"mainRivers":4,"badMain":0,"maxGap":7,"masses":20,"badGaps":0,"worstGap":7,"shallow":9561}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=10 terrain=100 landSea=1377 relief=1938 coast=403 riversMain=3267 riversFill=31510 forest=54 deposits=111 starts=3023 total=41794
+{"root":"/tmp/wf_ecc512b2/main/gra","load":"4.61 4.78 5.41","typ":"kontynenty","seed":7,"detail":"undefined","cpuMs":42011,"wallMs":41794,"hash":"8870f5d7ef38d2e6ef4f55d1afa099dc","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":27,"badGaps":0,"worstGap":7,"shallow":9495}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=113 landSea=1518 relief=2201 coast=290 riversMain=3392 riversFill=34923 forest=65 deposits=132 starts=3883 total=46526
+{"root":"/tmp/wf_ecc512b2/main/gra","load":"4.61 4.78 5.41","typ":"kontynenty","seed":123,"detail":"undefined","cpuMs":47799,"wallMs":46526,"hash":"bb185555610e7e73439b8293fd7aa277","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":31,"badGaps":0,"worstGap":7,"shallow":10042}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=121 landSea=1436 relief=2657 coast=331 riversMain=1359 riversFill=34205 forest=75 deposits=155 starts=2974 total=43320
+{"root":"/tmp/wf_ecc512b2/main/gra","load":"4.61 4.78 5.41","typ":"kontynenty","seed":4242,"detail":"undefined","cpuMs":43588,"wallMs":43320,"hash":"0a7564af707ed898ef73c8fc4bee8d2c","landTouchingSea":0,"oceanRiver":0,"mainRivers":1,"badMain":0,"maxGap":7,"masses":24,"badGaps":0,"worstGap":2,"shallow":7756}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=10 terrain=117 landSea=1618 relief=2200 coast=247 riversMain=3500 riversFill=28272 forest=62 deposits=142 starts=3244 total=39412
+{"root":"/tmp/wf_ecc512b2/main/gra","load":"4.61 4.78 5.41","typ":"kontynenty","seed":99,"detail":"undefined","cpuMs":39525,"wallMs":39413,"hash":"1decc5130a5f2dbc95e60450f566e3b1","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":21,"badGaps":0,"worstGap":5,"shallow":9853}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=12 terrain=144 landSea=1609 relief=2499 coast=297 riversMain=3718 riversFill=23601 forest=74 deposits=133 starts=2495 total=34582
+{"root":"/tmp/wf_ecc512b2/main/gra","load":"4.61 4.78 5.41","typ":"kontynenty","seed":2026,"detail":"undefined","cpuMs":35127,"wallMs":34582,"hash":"b919d075e69851dc5696e9cf6295e088","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":17,"badGaps":0,"worstGap":7,"shallow":9036}

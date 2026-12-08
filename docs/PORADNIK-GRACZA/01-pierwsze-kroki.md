@@ -93,8 +93,11 @@ Wszystkie parametry ustawiasz na jednym ekranie (krok 4):
 | **Typ świata** | Kontynenty · Pangea · Wyspy · Ziemia | Kontynenty |
 | **Tempo gry** | Szybka · Standard · Długa | Standard |
 | **Gęstość świata** | Mało · Średnio · Dużo | Średnio |
+| **Szczegółowość świata** | Niska · Średnia · Wysoka | Średnia |
 | **Miasta-państwa w klastrze** | 0–N | patrz §4 |
 | **Liczba typów rywali** | skalowana do mapy (±1) | Standard → ok. **6 rywali AI** |
+
+**Szczegółowość świata — skrót:** określa szerokość płytkiej wody przy brzegach lądu: **Niska** = 1 pas (krótsze generowanie), **Średnia** = 2 pasy (świat jak dotąd), **Wysoka** = 3 pasy (więcej płytkiej wody, dłuższe generowanie). Nie wpływa na jakość grafiki — tę ustawia osobno „Jakość renderu mapy 3D (GPU)”. Ten sam numer ziarna i ta sama szczegółowość dają ten sam świat.
 
 **Typ świata — skrót:**
 - **Kontynenty** — kilka lądów, morze między nimi (domyślny).
