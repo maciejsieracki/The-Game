@@ -242,6 +242,7 @@ import { improvementKeysForHex } from '../game/terrain-improvements';
 import type { Hex } from '../types/hex';
 import terrainImprovementsData from '../../data/terrain-improvements.json';
 import { openEntityCard } from './entityCards/renderer';
+import { top as topEscapeOverlay } from './escapeOverlayStack';
 import { resolveTechnologyRow, technologyIdFromName } from './entityCards/registry';
 import { loadOrderParams, type OrderYieldMults } from '../game/order';
 import {
@@ -2671,6 +2672,13 @@ ${resourceColorClassCss('.civ-cs')}
 .civ-ux-map-chrome .civ-ux-panel-scope.civ-cs{pointer-events:auto!important;}
 .civ-ux-top .civ-ux-panel-scope.civ-cs{pointer-events:none;}
 .civ-ux-right,.civ-ux-left,.civ-v-right-main,.civ-v-left-main,.civ-w4-tab-card,.civ-w4-tab-body{pointer-events:auto;}
+
+/* The empty owned-buildings column must not cover the production list on narrow touch screens. */
+@media (max-width: 603px) and (pointer: coarse){
+  .civ-ux-frame:has(.civ-ux-right[data-empty-owned-buildings]) .civ-ux-left{bottom:88px;}
+  .civ-ux-right[data-empty-owned-buildings]{top:auto;bottom:8px;height:74px;}
+  .bld-compact-name[role=button]:focus-visible{outline:2px solid currentColor;outline-offset:1px;}
+}
 .civ-v-card{background:rgba(6,12,24,0.55);border:1px solid var(--civ-gold-border);border-radius:var(--civ-radius-panel);
   padding:0.45em 0.5em;margin-bottom:0.45em;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35);}
 .civ-v-city-name{font-size:1.35em;font-weight:700;color:var(--civ-gold-primary);letter-spacing:0.04em;text-transform:uppercase;font-family:var(--civ-font-title);}
@@ -9369,6 +9377,70 @@ function collectEraPreviewEntries(
   });
 }
 
+const COMPACT_PRODUCTION_MEDIA = '(max-width: 603px) and (pointer: coarse)';
+let productionNamesMedia: AbortController | undefined;
+type CompactBuildingName = { opener: HTMLElement; def: BuildingDef };
+
+function openCompactProductionBuilding(opener: HTMLElement, def: BuildingDef): void {
+  ensureEntityCardBuildingStyles();
+  openEntityCard('building', def.id, { mode: 'dialog' });
+  const overlayId = topEscapeOverlay()?.id;
+  if (!overlayId?.startsWith(`entity-card-building-${def.id}-`)) return;
+  const dialog = Array.from(document.querySelectorAll<HTMLElement>('.entity-card-dialog')).reverse().find(
+    el => el.firstElementChild?.getAttribute('data-entity-id') === def.id
+      && el.firstElementChild?.getAttribute('data-entity-kind') === 'building',
+  );
+  const backdrop = dialog?.parentElement;
+  if (!dialog || !backdrop || dialog.hasAttribute('data-compact-production-dialog')) return;
+  dialog.setAttribute('data-compact-production-dialog', '');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.tabIndex = -1;
+  const controller = new AbortController();
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab' || event.defaultPrevented || topEscapeOverlay()?.id !== overlayId) return;
+    const items = Array.from(dialog.querySelectorAll<HTMLElement>(
+      'button, a[href], input, select, textarea, summary, [tabindex], [contenteditable="true"]',
+    )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]')
+      && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible');
+    const active = document.activeElement;
+    const boundary = event.shiftKey ? items[0] : items[items.length - 1];
+    if (items.some(el => el === active) && active !== boundary) return;
+    event.preventDefault();
+    (event.shiftKey ? items[items.length - 1] ?? dialog : items[0] ?? dialog).focus();
+  }, { signal: controller.signal });
+  const removed = new MutationObserver(() => {
+    if (backdrop.isConnected) return;
+    removed.disconnect();
+    controller.abort();
+    if (topEscapeOverlay()?.id === 'city-panel' && opener.isConnected
+        && opener.getAttribute('role') === 'button') opener.focus({ preventScroll: true });
+  });
+  removed.observe(document.body, { childList: true });
+  dialog.focus({ preventScroll: true });
+}
+
+function syncCompactProductionNames(names: readonly CompactBuildingName[]): void {
+  productionNamesMedia?.abort();
+  const controller = new AbortController();
+  productionNamesMedia = controller;
+  const media = window.matchMedia(COMPACT_PRODUCTION_MEDIA);
+  const sync = (): void => {
+    for (const { opener, def } of names) {
+      if (media.matches) {
+        opener.setAttribute('role', 'button');
+        opener.tabIndex = 0;
+        opener.setAttribute('aria-label', `Otwórz kartę budynku: ${def.nazwa}`);
+      } else {
+        opener.removeAttribute('role');
+        opener.removeAttribute('tabindex');
+        opener.removeAttribute('aria-label');
+      }
+    }
+  };
+  sync();
+  media.addEventListener('change', sync, { signal: controller.signal });
+}
+
 /** Wiersz podglądu budynku epoki (zablokowany / w kolejce / wybudowany — bez duplikatu listy akcji). */
 function appendCatalogBuildingRow(
   scroll: HTMLElement,
@@ -9379,7 +9451,7 @@ function appendCatalogBuildingRow(
   prodCtx: AvailabilityContext,
   techs: readonly string[],
   lockHint: string,
-  opts?: { forceLocked?: boolean },
+  opts?: { forceLocked?: boolean; compactBuildingNames?: CompactBuildingName[] },
 ): void {
   const previewLocked = opts?.forceLocked === true;
   if (!def) {
@@ -9395,6 +9467,23 @@ function appendCatalogBuildingRow(
   row.appendChild(ic);
   const name = el('span', 'bld-compact-name');
   name.textContent = def.nazwa;
+  if (opts?.compactBuildingNames) {
+    // Desktop keeps its original hover detail; mobile gets a separate real name target.
+    opts.compactBuildingNames.push({ opener: name, def });
+    const open = (event: Event): void => {
+      if (name.getAttribute('role') !== 'button') return;
+      event.preventDefault();
+      event.stopPropagation();
+      openCompactProductionBuilding(name, def);
+    };
+    name.addEventListener('click', open);
+    name.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') open(event);
+    });
+    row.addEventListener('mouseenter', event => {
+      if (name.getAttribute('role') === 'button') event.stopImmediatePropagation();
+    });
+  }
   row.appendChild(name);
 
   const actions = el('div', 'bld-compact-actions');
@@ -9429,7 +9518,7 @@ export function renderBuildList(
   city: City,
   data: GameData | null,
   view: CityView | null,
-  opts?: { visibleRows?: number; scrollFill?: boolean },
+  opts?: { visibleRows?: number; scrollFill?: boolean; compactBuildingNames?: CompactBuildingName[] },
 ): void {
   mount.innerHTML = '';
   const titleRow = el('div');
@@ -9598,6 +9687,7 @@ export function renderBuildList(
         : formatBuildingCatalogLockHint(entry, data, techs, brakZasobow);
       appendCatalogBuildingRow(scroll, entry, def, data, city, prodCtx, techs, lockHint, {
         forceLocked: fullEraPreview || entry.status === 'locked',
+        compactBuildingNames: opts?.compactBuildingNames,
       });
     }
   }
@@ -10142,15 +10232,21 @@ function renderBuildSplitPanel(
   mount.innerHTML = '';
   const pane = el('div', 'civ-v-build-pane');
   const mainCol = el('div', 'civ-v-build-main');
+  const compactBuildingNames = mount.closest('.civ-ux-left') && hasKnownEmptyOwnedBuildings(city)
+    ? [] as CompactBuildingName[] : undefined;
   renderBuildList(
     appendPanel(mainCol, 'cs-build'),
     city,
     data,
     view,
-    { scrollFill: true },
+    {
+      scrollFill: true,
+      compactBuildingNames,
+    },
   );
   pane.appendChild(mainCol);
   mount.appendChild(pane);
+  if (compactBuildingNames?.length) syncCompactProductionNames(compactBuildingNames);
 }
 
 /**
@@ -10168,6 +10264,10 @@ function renderBuildSplitPanel(
  * new column and no collision with other city-panel tabs. Full (non-compact)
  * mode is a superset of the old compact bar's info.
  */
+function hasKnownEmptyOwnedBuildings(city: City): boolean {
+  return cfg.getBuiltBuildingIds?.(city.id)?.length === 0;
+}
+
 function renderBuildingsOwnedRightPanel(
   mount: HTMLElement,
   city: City,
@@ -11226,6 +11326,8 @@ export interface CityPanelUxMounts {
 let uxSectionRefresh: (() => void) | null = null;
 
 export function clearCityPanelUxMode(): void {
+  productionNamesMedia?.abort();
+  productionNamesMedia = undefined;
   clearGarrisonPanel();
   uxSectionRefresh = null;
   activeCityPanelTab = 'budowa';
@@ -12698,6 +12800,8 @@ export function paintCityPanelSections(
     renderOkolica(mounts.mapChrome, city, map);
   }
 
+  productionNamesMedia?.abort();
+  productionNamesMedia = undefined;
   mounts.left.innerHTML = '';
   const leftScope = el('div', 'civ-cs civ-ux-panel-scope civ-v-left-col');
   leftScope.style.display = 'flex';
@@ -12718,6 +12822,7 @@ export function paintCityPanelSections(
   }
 
   mounts.right.innerHTML = '';
+  mounts.right.toggleAttribute('data-empty-owned-buildings', activeCityPanelTab === 'budowa' && hasKnownEmptyOwnedBuildings(city));
   const rightScope = el('div', 'civ-cs civ-ux-panel-scope civ-v-right-col');
   mounts.right.appendChild(rightScope);
 

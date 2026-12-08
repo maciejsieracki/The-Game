@@ -29738,7 +29738,7 @@ async function boot(): Promise<void> {
           }
           refreshD1bHud();
         },
-        onOpenUnitCard: (unitId, unitTypeId) => {
+        onOpenUnitCard: (unitId, unitTypeId, trigger) => {
           const runtimeUnit = units.find(u => u.id === unitId && isMe(u.ownerId));
           const resolvedTypeId = runtimeUnit?.typeId ?? unitTypeId;
           const unitDef = data.units.find(u => u.Jednostka === resolvedTypeId);
@@ -29753,6 +29753,7 @@ async function boot(): Promise<void> {
             : [];
           ensureUnitInfoCardStyles();
           showUnitInfoCardDialog(unitDef, data, {
+            returnFocusTo: trigger,
             statusLines,
             ownerColor: 0x3b7dd8,
           });
