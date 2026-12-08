@@ -164,6 +164,19 @@ function ensureStyles(): void {
 .civ-wiki-hub .wh-content hr{border:none;border-top:1px solid var(--border);margin:0.6em 0;}
 .civ-wiki-hub .wh-meta{font-size:0.68em;color:var(--muted);padding:0 0.45rem 0.35rem;}
 .civ-wiki-hub-backdrop{position:fixed;inset:0;z-index:519;background:rgba(4,8,16,0.72);backdrop-filter:blur(2px);}
+/* Na wąskim ekranie min-width:300px wygrywa z max-width i wypycha X poza ekran. */
+@media(max-width:398px){
+  .civ-wiki-hub:not(.overlay-mode){width:calc(100vw - ${LEFT_INSET} - 12px);min-width:0;box-sizing:border-box;}
+  .civ-wiki-hub:not(.overlay-mode) .wh-close{flex:0 0 44px;width:44px;height:44px;}
+}
+/* Niski dock: X dzieli wysokość tytułu i zakładek; nie odbiera miejsca artykułowi. */
+@media(max-width:398px) and (max-height:400px){
+  .civ-wiki-hub:not(.overlay-mode) .wh-head{position:relative;}
+  .civ-wiki-hub:not(.overlay-mode) .wh-title,
+  .civ-wiki-hub:not(.overlay-mode) .wh-tabs{margin-right:50px;}
+  .civ-wiki-hub:not(.overlay-mode) .wh-close{position:absolute;top:3px;right:8px;}
+  .civ-wiki-hub:not(.overlay-mode) .wh-dtitle{flex-basis:60px;}
+}
 .civ-wiki-hub.overlay-mode{
   top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);
   width:min(92vw,720px);min-width:min(92vw,300px);max-width:720px;
