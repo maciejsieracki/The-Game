@@ -1126,11 +1126,15 @@ function ensureStyles(): void {
   background:var(--bg-deep);color:var(--tx);font-family:var(--civ-font-title);
   display:flex;flex-direction:column;}
 .civ-newgame *{box-sizing:border-box;}
-.civ-newgame .hdr{text-align:center;padding:1.8rem 2rem 1rem;border-bottom:1px solid var(--bd-sub);position:relative;flex:0 0 auto;}
+.civ-newgame .hdr{text-align:center;padding:1.8rem 2rem 1rem;border-bottom:1px solid var(--bd-sub);position:relative;flex:0 0 auto;container:ng-wizard-header / inline-size;}
 .civ-newgame .hdr-menu-back{position:absolute;left:1.2rem;top:50%;transform:translateY(-50%);
   background:transparent;border:1px solid var(--bd-mid);color:var(--tx2);padding:7px 14px;border-radius:var(--radius);
   cursor:pointer;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;}
 .civ-newgame .hdr-menu-back:hover{border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,.06);}
+/* Use the header’s logical width so the button can’t cover the title at HUD zoom. */
+@container ng-wizard-header (max-width: 520px){
+  .civ-newgame .hdr-menu-back{position:static;transform:none;display:block;margin:0 0 .45rem;}
+}
 .civ-newgame .hdr .lab{font-size:10px;letter-spacing:.5em;text-transform:uppercase;color:var(--tx2);font-family:Arial,sans-serif;}
 .civ-newgame .hdr h1{font-size:34px;font-weight:400;letter-spacing:.18em;color:var(--gold-light);text-shadow:0 0 50px rgba(201,168,76,.28);margin-top:4px;}
 .civ-newgame .stepbar{display:flex;align-items:center;justify-content:center;padding:1rem;background:#12121A;border-bottom:1px solid var(--bd-sub);flex-wrap:wrap;flex:0 0 auto;}
