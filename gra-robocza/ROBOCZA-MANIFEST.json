@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 968 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "b45260f6528cc22d98193370026659b3",
-  "bundleSha256": "f862d1e38570b0e25608082e89807350cb64617ba798d07ccd28fe43e8a8f887",
-  "bundleBytes": 16302217,
+  "bundleMd5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+  "bundleSha256": "18423c66156f976dd40398eaf95cd7ebd2dcbcc1263b94d3dbdc6fdab52cb0d0",
+  "bundleBytes": 16305560,
   "sourceSnapshot": {
-    "source": "main 567814d09 + TREASURYWARN ccd35f5f2 + GENTESTDEBT 69ab52d2b (merge eda8376df)",
+    "source": "main cc09f7c58 + WORLDDETAIL r3 d2f4df369 + WDTIME 6658fd3ba (merge a410460ea; wikiBundle.json przegenerowany po scaleniu)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 972: Na karcie końca tury gracz dostaje zapowiedź, gdy prognoza skarbca spada poniżej zera w ciągu 3 najbliższych tur: ile tur zostało, ile złota brakuje i orientacyjnie ile jednostek rozwiązać (Q109=A); blokada końca tury bez zmian. Poradnik i wiki uzupełnione. Do repo dołączone same testy generałów (GENTESTDEBT)."
+    "FALA 973: W kreatorze nowego świata pojawia się ustawienie „Szczegółowość świata” (Niska / Średnia / Wysoka): płytka woda przy lądzie ma 1, 2 lub 3 pasy; Średnia (domyślna) daje mapę dokładnie taką jak dotąd; ustawienie zapisuje się w preferencjach i w zapisie gry (stare zapisy = Średnia); opis w poradniku i wiki; grafika nie zmienia mapy (Q101=B)."
   ],
   "verification": [
-    "tsc 0; logic 213/213; end-turn-treasury-warning 29/0; no-negative-stocks 25/0; wiki-rules-text-guard 18/0; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; vite build OK"
+    "tsc 0; logic 213/213; world-detail 17/0; world-detail-save-wizard 17/0; coast-river 0 naruszeń; hash-identity 20/20 (średnia = baza); wiki-guard 18/0; treasury-warning 29/0; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; Chromium Q69 14/0 i 38/0 (FC r3); czas generowania Niska/Wysoka bez wydłużenia (mediana CPU 38,4 / 39,9 s vs 38,6 s średnia)"
   ],
   "limits": [
-    "NIE ZMIERZONO: zrzut w przeglądarce i dokładność „ok. N tur” w żywej partii (założenie liniowe); znany czerwony end-turn-gate-projection-only 48/1 (też na bazie)."
+    "NIE ZMIERZONO: tryb rzek „wszystkie”, rozmiary inne niż Standardowy, 4 istniejące testy rzek z parametrem worldDetail; przy 80% lądu luka ujść 9>7 jest przedistniejąca (też na main); map-coast-buffer 13 FAIL przedistniejące; czas n=1 pod obciążeniem."
   ],
-  "finalControl": "FC PASS-WITH-NOTES (TREASURYWARN r1, refs/keep/TREASURYWARN-r1-fc 6f58da81f; GENTESTDEBT FC PASS-WITH-NOTES)",
+  "finalControl": "FC PASS-WITH-NOTES (WORLDDETAIL r3 refs/keep/WORLDDETAIL-r3-fc 078c4e56b; WDTIME r1 refs/keep/WDTIME-r1-fc 2917a7c89)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-07T20:17:06",
+  "hubGeneratedAt": "2026-12-08T00:51:49",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "b45260f6528cc22d98193370026659b3",
-      "sizeBytes": 16302217
+      "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
+      "sizeBytes": 16305560
     }
   ],
-  "md5": "b45260f6528cc22d98193370026659b3",
+  "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
   "sizeBytes": 16258711,
   "publisher": "CIV-0",
   "source": "aa3aed01f0e1c976565d2e63c877a4f65a0c9c66",

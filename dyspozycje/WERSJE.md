@@ -1,3 +1,9 @@
+## ROBOCZA ad439f7c -- 2026-12-08 -- FALA 973: Szczegółowość świata (szerokość płytkiej wody) (testowa)
+
+- W kreatorze nowego świata pojawia się ustawienie „Szczegółowość świata” (Niska / Średnia / Wysoka): płytka woda przy lądzie ma 1, 2 lub 3 pasy; Średnia (domyślna) daje mapę dokładnie taką jak dotąd; ustawienie zapisuje się w preferencjach i w zapisie gry (stare zapisy = Średnia); opis w poradniku i wiki; grafika nie zmienia mapy (Q101=B).
+- Weryfikacja: tsc 0; logic 213/213; world-detail 17/0; world-detail-save-wizard 17/0; coast-river 0 naruszeń; hash-identity 20/20 (średnia = baza); wiki-guard 18/0; treasury-warning 29/0; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; Chromium Q69 14/0 i 38/0 (FC r3); czas generowania Niska/Wysoka bez wydłużenia (mediana CPU 38,4 / 39,9 s vs 38,6 s średnia)
+- Limity: NIE ZMIERZONO: tryb rzek „wszystkie”, rozmiary inne niż Standardowy, 4 istniejące testy rzek z parametrem worldDetail; przy 80% lądu luka ujść 9>7 jest przedistniejąca (też na main); map-coast-buffer 13 FAIL przedistniejące; czas n=1 pod obciążeniem.
+
 ## ROBOCZA b45260f6 -- 2026-12-07 -- FALA 972: Zapowiedź blokady końca tury (skarbiec) (testowa)
 
 - Na karcie końca tury gracz dostaje zapowiedź, gdy prognoza skarbca spada poniżej zera w ciągu 3 najbliższych tur: ile tur zostało, ile złota brakuje i orientacyjnie ile jednostek rozwiązać (Q109=A); blokada końca tury bez zmian. Poradnik i wiki uzupełnione. Do repo dołączone same testy generałów (GENTESTDEBT).
