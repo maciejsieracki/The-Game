@@ -25,7 +25,7 @@ export function mountConstructionTechEvent(
       {
         heading: 'Akwedukt',
         paragraphs: [
-          'Najpierw wybuduj Studnię w tym samym mieście. Gotowy Akwedukt poprawia zdrowie i podnosi limit ludności, ale nie dodaje mieszkańców od razu.',
+          'Najpierw wybuduj Studnię w tym samym mieście. Gotowy Akwedukt poprawia zdrowie i zadowolenie oraz podnosi limit ludności, ale nie dodaje mieszkańców od razu.',
           'Do budowy potrzebujesz między innymi cegieł, a Akwedukt zużywa Ceramikę na utrzymanie. Na karcie budynku znajdziesz wymagania i koszty.',
         ],
       },

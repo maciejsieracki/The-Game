@@ -19,8 +19,9 @@ export function mountMilitaryTechEvent(
       {
         heading: 'Koszary w mieście',
         paragraphs: [
-          'Zbuduj Koszary w mieście, w którym chcesz rekrutować jednostki z epoki brązu lub żelaza. Koszary spełniają jeden z warunków rekrutacji. Reguła uwzględnia też budynek, który gra uznaje za ich zastępstwo. Nadal potrzebujesz odpowiednich technologii i zasobów.',
+          'Zbuduj Koszary w mieście, w którym chcesz rekrutować jednostki z epoki brązu lub żelaza. Koszary spełniają jeden z warunków rekrutacji. Nadal potrzebujesz odpowiednich technologii i zasobów.',
           'Samo odkrycie nie stawia Koszar ani nie daje Ci nowych oddziałów. Po wybudowaniu Koszary dodają miastu Pracy.',
+          'Oddział przechodzi szkolenie, gdy zostaje wyrekrutowany w mieście z Koszarami albo gdy wejdzie do własnego miasta z Koszarami. Same Koszary dają premię +20 pkt proc. do ataku, obrony, ataku dystansowego, punktów życia i szarży; nie wzmacniają pancerza. Oddział zachowuje najwyższą uzyskaną premię, a ponowne wejście do tego samego miasta jej nie sumuje.',
         ],
       },
       {

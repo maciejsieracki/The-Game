@@ -550,7 +550,9 @@ export function showBronzeEraDiscoveryNotice(onOpenTree: () => void): void {
         'Zajrzyj do drzewa technologii. Odblokowanie budynku lub jednostki nadal wymaga odpowiedniego badania oraz spełnienia warunków budowy albo rekrutacji. Sam awans niczego nie buduje ani nie rekrutuje.',
       ] },
       { heading: 'Budowa i utrzymanie', paragraphs: [
-        'Budynki epoki brązu mają mnożnik ×2 do własnego bazowego kosztu budowy i własnego bazowego utrzymania w złocie. Dla budynków epoki kamienia mnożnik pozostaje ×1, również po Twoim awansie.',
+        'Budynki z epoki brązu mają dodatkowy mnożnik ×2 do kosztów budowy i utrzymania w złocie. Sam awans nie zmienia mnożnika budynków z epoki kamienia.',
+        'Budowa tego samego ulepszenia terenu wymaga teraz dwa razy więcej Pracy niż w epoce kamienia.',
+        'Przed rekrutacją sprawdź na karcie jednostki jej koszt i utrzymanie. Sam awans nie podnosi kosztu utrzymania w złocie jednostek, które już masz.',
       ] },
       { heading: 'Barbarzyńcy i Ludy Morza', paragraphs: [
         'Gdy zacznie się okres Ludów Morza, limity liczebności barbarzyńców w obozach i morskich rajdach wzrastają trzykrotnie. To wzmocnienie działa tylko w epoce brązu i kończy się przy przejściu do epoki żelaza. Nie zwiększa siły pojedynczej jednostki. Jeśli masz nadmorskie ulepszenia, sprawdzaj ich stan po rajdach.',
@@ -575,7 +577,8 @@ export function showIronEraDiscoveryNotice(onOpenTree: () => void): void {
     summaryText: 'Możesz badać technologie żelaza i rozwijać swoje miasta oraz wojsko. Nie pojawią się nowe morskie fale Ludów Morza, ale oddziały, które już są na mapie, nadal mogą atakować.',
     fullImpact: [
       { heading: 'Żelazo w miastach', paragraphs: [
-        'Hutnictwo żelaza otwiera drogę do Odlewni żelaza i Kuźni żelaza. Nadal potrzebujesz odpowiednich surowców i spełnienia warunków budowy. Sam awans nie stawia budynków ani nie rekrutuje jednostek.',
+        'Hutnictwo żelaza pozwala rozbudować Odlewnię brązu do Odlewni żelaza, a Kuźnię brązu do Kuźni żelaza. Każda rozbudowa nadal wymaga surowców i spełnienia warunków z karty budynku. Sam awans nie stawia budynków ani nie rekrutuje jednostek.',
+        'Budowa tego samego ulepszenia terenu wymaga teraz dwa razy więcej Pracy niż w epoce brązu.',
         'Otwórz drzewo technologii, by zaplanować kolejne badania i sprawdzić, jakie budynki i jednostki odblokowują.',
       ] },
       { heading: 'Ludy Morza', paragraphs: [

@@ -19,13 +19,14 @@ export function mountSailingTechEvent(
       {
         heading: 'Port handlowy',
         paragraphs: [
-          'Zbuduj go w mieście, które ma w zasięgu wybrzeże morskie lub rzekę. Po ukończeniu budowy port zwiększy dochód miasta i doda mu Pracy. Port nie pojawia się automatycznie po odkryciu.',
+          'Zbuduj go w mieście, które ma w zasięgu wybrzeże morskie lub rzekę. Po ukończeniu budowy port zwiększy dochód miasta i doda mu Pracy. Port zużywa Ceramikę na utrzymanie i nie pojawia się automatycznie po odkryciu.',
+          'Aby połączyć dwa miasta morskim szlakiem handlowym, potrzebujesz portu w obu miastach. Nadal obowiązują pozostałe warunki handlu, w tym odkrycie Wymiany.',
         ],
       },
       {
         heading: 'Galera i przeprawa',
         paragraphs: [
-          'Galery możesz rekrutować w epoce brązu lub żelaza w mieście z dostępem do morza albo rzeki. Miasto potrzebuje Koszar lub ich ulepszenia, a rekrutacja zużywa zasoby, w tym Brąz. Galera jest jednostką morską, nie ulepszeniem pola.',
+          'Galery możesz rekrutować w epoce brązu lub żelaza w mieście z dostępem do morza albo rzeki. Miasto potrzebuje Koszar, a rekrutacja zużywa zasoby, w tym Brąz. Galera jest jednostką morską, nie ulepszeniem pola.',
           'Jednostki lądowe mogą wejść na wodę bez rekrutowania Galery. Zaokrętowane nie mogą atakować i bronią się słabiej. Po zejściu na ląd wracają do zwykłego działania.',
         ],
       },
