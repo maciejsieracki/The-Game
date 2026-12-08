@@ -1019,16 +1019,10 @@ function changedSettingRows(rows: AdvSettingRow[]): AdvSettingRow[] {
   return rows.filter(r => settingDiffInfo(r).changed);
 }
 
-/** Dodaje/zdejmuje oznaczenie „inne niż standard” przy wierszu (rowEl = kontener, hdrEl = nagłówek). */
-function applySettingDiffMark(rowEl: HTMLElement, hdrEl: HTMLElement, key: string): void {
-  rowEl.classList.remove('np-changed');
-  rowEl.querySelector('.np-badge')?.remove();
+/** Zaznacza obramowaniem ustawienie, które odbiega od standardu. */
+function applySettingDiffMark(rowEl: HTMLElement, key: string): void {
   const row = notableSettingRows().find(r => r.key === key) ?? advancedSettingRows().find(r => r.key === key);
-  if (!row) return;
-  const info = settingDiffInfo(row);
-  if (!info.changed) return;
-  rowEl.classList.add('np-changed');
-  hdrEl.appendChild(el('span', 'np-badge', `inne niż standard · standard: ${info.standard}`));
+  rowEl.classList.toggle('np-changed', !!row && settingDiffInfo(row).changed);
 }
 
 /**
@@ -1352,7 +1346,6 @@ function ensureStyles(): void {
 .civ-newgame .np-summary{color:var(--tx-muted);font-size:11px;}
 .civ-newgame .np-reset{background:transparent;border:1px solid var(--bd-mid);color:var(--tx2);padding:6px 12px;border-radius:var(--radius);cursor:pointer;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
 .civ-newgame .np-reset:hover{border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,.06);}
-.civ-newgame .np-badge{display:inline-block;margin-left:.4rem;padding:1px 7px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);font-family:Arial,sans-serif;font-size:10px;line-height:1.5;letter-spacing:.02em;white-space:normal;}
 .civ-newgame .srow.np-changed,.civ-newgame .adv-row.np-changed{border-color:var(--gold);}
 .civ-newgame .np-adv-count{display:inline-block;margin-left:.5rem;padding:1px 7px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-light);font-size:10px;}
 .civ-newgame .seat2-toggle-row{max-width:700px;margin:.6rem auto 0;display:flex;justify-content:center;}
@@ -1931,13 +1924,13 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
           const next = (setting.getIdx() + d + setting.opts.length) % setting.opts.length;
           setting.setIdx(next);
           refreshSv();
-          applySettingDiffMark(row, hdr, key);
+          applySettingDiffMark(row, key);
           markNewGamePrefsDirtyAndSave();
         };
         left.addEventListener('click', () => ch(-1));
         right.addEventListener('click', () => ch(1));
         ctl.appendChild(left); ctl.appendChild(sv); ctl.appendChild(right);
-        applySettingDiffMark(row, hdr, key);
+        applySettingDiffMark(row, key);
         grid.appendChild(row);
       }
       continue;
@@ -1963,7 +1956,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
       if (s.key === 'map_size') syncMapScaleOptions();
       if (s.key === 'world_type') resetAdvLandOnWorldTypeChange();
       refreshSv();
-      applySettingDiffMark(row, hdr, s.key);
+      applySettingDiffMark(row, s.key);
       markNewGamePrefsDirtyAndSave();
       if (s.key === 'map_size' || s.key === 'world_type' || s.key === 'city_states_count' || s.key === 'civ_types_count') {
         render();
@@ -1972,7 +1965,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
     left.addEventListener('click', () => ch(-1));
     right.addEventListener('click', () => ch(1));
     ctl.appendChild(left); ctl.appendChild(sv); ctl.appendChild(right);
-    applySettingDiffMark(row, hdr, s.key);
+    applySettingDiffMark(row, s.key);
     grid.appendChild(row);
   }
   host.appendChild(grid);
@@ -2248,14 +2241,14 @@ function showAdvancedModal(): void {
       sv.textContent = row.opts[i] ?? '';
     };
     refresh();
-    applySettingDiffMark(box, lblRow, row.key);
+    applySettingDiffMark(box, row.key);
     const right = el('button', 'arr', '&#8250;');
     const ch = (d: number) => {
       const cur = row.getIdx();
       const next = (cur + d + row.opts.length) % row.opts.length;
       row.setIdx(next);
       refresh();
-      applySettingDiffMark(box, lblRow, row.key);
+      applySettingDiffMark(box, row.key);
       markNewGamePrefsDirtyAndSave();
     };
     left.addEventListener('click', () => ch(-1));

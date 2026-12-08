@@ -40,7 +40,7 @@ function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 /**
  * Ręczna zmiana Barbarzyńców z ustawienia standardowego na odchylone (strzałka w głównej siatce kroku 4).
- * Zwraca liczbę oznaczeń „inne niż standard” po zmianie (sprawdzenie, że odchylenie faktycznie zaszło).
+ * Zwraca liczbę wierszy z obramowaniem po zmianie.
  */
 async function manualBarbariansOffStandard(page) {
   const row = page.locator('.civ-newgame .sett-grid .srow', { has: page.locator('.sl', { hasText: 'Barbarzyńcy' }) }).first();
@@ -49,7 +49,7 @@ async function manualBarbariansOffStandard(page) {
     await wait(120);
   }
   await wait(150);
-  return badgeCount(page);
+  return changedCount(page);
 }
 
 async function buildBundle(bundle) {
@@ -147,6 +147,9 @@ async function badgeLabels(page) {
     return ((lbl && lbl.textContent) || '?') + ': ' + e.textContent;
   }));
 }
+async function changedCount(page) {
+  return page.locator('.civ-newgame .srow.np-changed, .civ-newgame .adv-row.np-changed').count();
+}
 async function badgeCount(page) {
   return page.locator('.civ-newgame .np-badge').count();
 }
@@ -177,8 +180,8 @@ async function scenarioFresh(browser, origin, bundle) {
     check('brak oznaczeń w oknie „Zaawansowane opcje”', values.modalBadges === 0, values.modalBadges);
     fs.writeFileSync(path.join(TMP, 'fresh-values.json'), JSON.stringify(values));
     // Ręczna zmiana bez zapisu (świeża instalacja): oznaczenie tak, napis „z ostatniej gry” NIE (strażnik prefsFromStorage).
-    const freshBadges = await manualBarbariansOffStandard(page);
-    check(`świeża instalacja + ręczna zmiana Barbarzyńców: oznaczenie pojawia się (zmierzone: ${freshBadges})`, freshBadges >= 1, freshBadges);
+    const freshChanged = await manualBarbariansOffStandard(page);
+    check(`świeża instalacja + ręczna zmiana Barbarzyńców: oznaczenie pojawia się (zmierzone: ${freshChanged})`, freshChanged >= 1, freshChanged);
     check('świeża instalacja + ręczna zmiana: napis „Ustawienia z ostatniej gry” NIE pojawia się', (await page.locator('.civ-newgame .np-title').count()) === 0, await page.locator('.civ-newgame .np-title').count());
     check('brak błędów JS (świeża instalacja)', errors.length === 0, errors.slice(0, 3));
     return values;
@@ -200,8 +203,7 @@ async function scenarioLastGame(browser, origin, bundle, freshValues) {
 
     // Barbarzyńcy — w głównej siatce kroku 4.
     const barbRow = page.locator('.civ-newgame .sett-grid .srow', { has: page.locator('.sl', { hasText: 'Barbarzyńcy' }) }).first();
-    const barbBadge = await barbRow.locator('.np-badge').textContent().catch(() => null);
-    check(`Barbarzyńcy (główna siatka) oznaczone (zmierzone: ${barbBadge})`, !!barbBadge && barbBadge.includes('inne niż standard'), barbBadge);
+    check('Barbarzyńcy (główna siatka): pozostaje obramowanie, bez plakietki tekstowej', await barbRow.evaluate(e => e.classList.contains('np-changed') && !e.querySelector('.np-badge') && !e.textContent.includes('inne niż standard')));
 
     // Wzrost ludności i Rzeki — w oknie „Zaawansowane opcje”.
     await page.locator('.civ-newgame .btn-adv').click();
@@ -210,13 +212,11 @@ async function scenarioLastGame(browser, origin, bundle, freshValues) {
     const growthRow = page.locator('.civ-newgame .adv-modal .adv-row', { has: page.locator('.adv-lbl', { hasText: 'Wzrost ludności' }) }).first();
     const growthVal = (await growthRow.locator('.sv').textContent())?.trim();
     check(`Wzrost ludności = Wolny w oknie (zmierzone: ${growthVal})`, growthVal === 'Wolny', growthVal);
-    const growthBadge = await growthRow.locator('.np-badge').textContent().catch(() => null);
-    check(`Wzrost ludności oznaczony (zmierzone: ${growthBadge})`, !!growthBadge && growthBadge.includes('inne niż standard'), growthBadge);
+    check('Wzrost ludności: pozostaje obramowanie, bez plakietki tekstowej', await growthRow.evaluate(e => e.classList.contains('np-changed') && !e.querySelector('.np-badge') && !e.textContent.includes('inne niż standard')));
     const riversRow = page.locator('.civ-newgame .adv-modal .adv-row', { has: page.locator('.adv-lbl', { hasText: 'Rzeki' }) }).first();
-    const riversBadge = await riversRow.locator('.np-badge').textContent().catch(() => null);
-    check(`Rzeki (gęstość) oznaczone (zmierzone: ${riversBadge})`, !!riversBadge && riversBadge.includes('inne niż standard'), riversBadge);
+    check('Rzeki (gęstość): pozostaje obramowanie, bez plakietki tekstowej', await riversRow.evaluate(e => e.classList.contains('np-changed') && !e.querySelector('.np-badge') && !e.textContent.includes('inne niż standard')));
     const normalRow = page.locator('.civ-newgame .adv-modal .adv-row', { has: page.locator('.adv-lbl', { hasText: 'Koszty budynków' }) }).first();
-    check('ustawienie w standardzie („Koszty budynków”) NIE ma oznaczenia', (await normalRow.locator('.np-badge').count()) === 0);
+    check('ustawienie w standardzie („Koszty budynków”) NIE ma oznaczenia', !(await normalRow.evaluate(e => e.classList.contains('np-changed'))));
     await page.locator('.civ-newgame .adv-modal').screenshot({ path: path.join(EVIDENCE_DIR, 'prefs-notice-modal-wolny-1280.png') });
     await page.locator('.civ-newgame .adv-modal .adv-close').click();
     await wait(150);
@@ -228,6 +228,12 @@ async function scenarioLastGame(browser, origin, bundle, freshValues) {
     await wait(200);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check('wąski ekran 390 px: brak poziomego przewijania strony', !overflow);
+    check('390 px, siatka: złote oznaczenie i brak tekstowej plakietki', (await changedCount(page)) >= 1 && (await badgeCount(page)) === 0);
+    await page.locator('.civ-newgame .btn-adv').click();
+    await page.waitForSelector('.civ-newgame .adv-overlay.open');
+    check('390 px, opcje zaawansowane: pozostaje obramowanie, brak plakietek', (await page.locator('.adv-modal .np-changed').count()) >= 2 && (await badgeCount(page)) === 0);
+    await page.locator('.civ-newgame .adv-modal').screenshot({ path: path.join(EVIDENCE_DIR, 'prefs-notice-modal-wolny-390.png') });
+    await page.locator('.civ-newgame .adv-modal .adv-close').click();
     await page.screenshot({ path: path.join(EVIDENCE_DIR, 'prefs-notice-step4-wolny-390.png'), fullPage: true });
     await page.setViewportSize({ width: 1280, height: 720 });
     await wait(150);
@@ -287,7 +293,7 @@ async function scenarioLiveNotice(browser, origin, bundle) {
       }
     }
     await wait(150);
-    check('Barbarzyńcy na standardzie: brak oznaczenia na siatce', (await barbMain.locator('.np-badge').count()) === 0);
+    check('Barbarzyńcy na standardzie: brak oznaczenia na siatce', !(await barbMain.evaluate(e => e.classList.contains('np-changed'))));
     // Rzeki (Dużo) — ostatnie odchylenie: przestawienie na Normalnie w oknie „Zaawansowane opcje”.
     await page.locator('.civ-newgame .btn-adv').click();
     await page.waitForSelector('.civ-newgame .adv-overlay.open');
@@ -324,11 +330,12 @@ async function scenarioReset(browser, origin, bundle, freshValues) {
   try {
     await openWizard(page, origin, bundle, lastGamePrefs());
     // Na ekranie głównym widoczne jest oznaczenie Barbarzyńców; Wzrost i Rzeki są w zamkniętym oknie (sprawdzone w scenariuszu 2).
-    check('przed resetem: oznaczenie Barbarzyńców na siatce', (await badgeCount(page)) >= 1, await badgeLabels(page));
+    check('przed resetem: oznaczenie Barbarzyńców na siatce', (await changedCount(page)) >= 1, await changedCount(page));
     await page.locator('.civ-newgame .np-reset').click();
     await wait(250);
     check('po resecie: brak napisu „Ustawienia z ostatniej gry”', (await page.locator('.civ-newgame .np-title').count()) === 0);
     check('po resecie: brak oznaczeń „inne niż standard”', (await badgeCount(page)) === 0, await badgeCount(page));
+    check('po resecie: brak obramowań odstępstw', (await changedCount(page)) === 0);
     const values = await readAllValues(page);
     const freshOk = JSON.stringify(values.main) === JSON.stringify(freshValues.main)
       && JSON.stringify(values.adv) === JSON.stringify(freshValues.adv);
@@ -355,8 +362,8 @@ async function scenarioReset(browser, origin, bundle, freshValues) {
     } finally { await reopened.close(); }
 
     // Po resecie ręczna zmiana (bez nowego zapisu) pokazuje oznaczenie, ale NIE napis „z ostatniej gry”.
-    const resetBadges = await manualBarbariansOffStandard(page);
-    check(`po resecie + ręczna zmiana Barbarzyńców: oznaczenie pojawia się (zmierzone: ${resetBadges})`, resetBadges >= 1, resetBadges);
+    const resetChanged = await manualBarbariansOffStandard(page);
+    check(`po resecie + ręczna zmiana Barbarzyńców: oznaczenie pojawia się (zmierzone: ${resetChanged})`, resetChanged >= 1, resetChanged);
     check('po resecie + ręczna zmiana: napis „Ustawienia z ostatniej gry” NIE pojawia się', (await page.locator('.civ-newgame .np-title').count()) === 0, await page.locator('.civ-newgame .np-title').count());
     await page.screenshot({ path: path.join(EVIDENCE_DIR, 'prefs-notice-step4-after-reset-1280.png') });
     check('brak błędów JS (reset)', errors.length === 0, errors.slice(0, 3));
