@@ -1,150 +1,147 @@
 {
-  "releaseState": "ROBOCZA FALA 974 — opublikowana",
+  "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "bdc31248abe5b53eff89ec137d940309",
-  "bundleSha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa",
-  "bundleBytes": 16322305,
+  "bundleMd5": "075983f4f40a65d9ca4a3d3ddd71141f",
+  "bundleSha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690",
+  "bundleBytes": 16334318,
   "sourceSnapshot": {
-    "source": "8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b",
-    "sourceCommit": "8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b",
-    "testedIndexSha256": "98cdfcbec8b69dde8b243073fad078d014be9d0ebbb73fdf7e5b23b2a36a7c52",
-    "testedStampedHtmlSha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa",
-    "build": "Vite singlefile, approved stamp; four exact WebP payloads externalized into event-art-f974. Inlining the four unchanged payloads reconstructs the tested stamped source byte for byte.",
-    "inlineTestedStampedHtmlSha256": "7ac6a57f0a04bc2c1183f6e07cfdc1e66f1ca529e9f2216e44af00706a655e49"
+    "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
+    "sourceCommit": "3e85f88af1c9d028f6b81784599efbdea94cde81",
+    "testedIndexSha256": "f6180acde6d6f3e0c59ded9098162ff2604f9b187e01b13d104f88171c0700cc",
+    "testedStampedHtmlSha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690",
+    "inlineTestedStampedHtmlSha256": "f9f7262ff802580aca13d9f1918d0f812bcb461662f3f728669bef0d32763b01",
+    "build": "Vite singlefile, four verified unchanged F974 WebP sidecars; byte-identical reconstruction"
   },
   "scope": [
-    "FALA 974: Pierwszy kontakt z Egiptem oraz odkrycia Garncarstwa, Koła i Żeglugi mają ilustracje i odsyłacze do istniejących kart. Na telefonie poprawiono kartę Wojownika, zamykanie Civpedii i przejście z Garncarni do Garncarstwa.",
-    "#08 (8/11): Pierwszy kontakt z Egiptem",
-    "#18 (8/11): Odkrycie Garncarstwa",
-    "#19 (8/11): Odkrycie Koła",
-    "#20 (8/11): Odkrycie Żeglugi",
-    "WEB-WOJOWNIK (8/11): Karta Wojownika na telefonie",
-    "WEB-CIVPEDIA (8/11): Zamykanie Civpedii na telefonie",
-    "WEB-GARNCARNIA (8/11): Przejście z Garncarni do Garncarstwa na telefonie"
+    "FALA 975: Cztery poprawki okien i kreatora",
+    "1 (8/11): Czytelne okna wydarzeń przy powiększeniu",
+    "2 (8/11): Usunięcie dopisków „inne niż standard”",
+    "3 (8/11): Działająca strzałka „Typ świata” na małym ekranie",
+    "4 (8/11): Nagłówek kreatora bez nachodzenia przycisku na tytuł"
   ],
   "verification": [
-    "TypeScript i Vite PASS; naturalne zdarzenia 4/4 na autentycznych zapisach; Wojownik, Civpedia i Garncarnia 6/6 na 360×480 i 1280×800; dokładny ostemplowany HTML smoke 3/3; brak błędów JavaScript. Po rozdzieleniu paczki: 4/4 naturalne wydarzenia wczytały ilustracje z osobnych plików, a kontrola mobilna 3/3 przeszła na publikowanym SHA."
+    "Zintegrowany build i test rzeczywistej gry na dokładnym pliku transportowym; testy kreatora i okien wydarzeń oraz odczyt zasobów."
   ],
   "limits": [
-    "Publikacja tylko Robocza. Bez zmian mechaniki, pozostałych wydarzeń, audio, pliku bitwy i wersji finalnej.",
-    "W katalogu gra-robocza zachowaj folder event-art-f974 z czterema ilustracjami. Pliki graficzne nie zostały ponownie skompresowane."
+    "Publikacja tylko w Roboczej; bez zmian mechaniki, audio, pliku bitwy i wersji finalnej.",
+    "Cztery niezmienione ilustracje w istniejącym event-art-f974."
   ],
-  "finalControl": "PASS: niezależna weryfikacja zakresu, 4/4 zdarzeń naturalnych, 6/6 UI, końcowy smoke 3/3; exact source tree 6d3880614ad31a72887bf30f3dafba4e02d4a8f2. Zweryfikowano również finalną paczkę z rozdzielonymi ilustracjami.",
+  "finalControl": "Cztery zmiany po niezależnej kontroli; exact transport SHA po teście integracji.",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-08T21:44:48",
+  "hubGeneratedAt": "2026-12-08T23:13:00",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "bdc31248abe5b53eff89ec137d940309",
-      "sizeBytes": 16322305,
-      "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa"
+      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+      "sizeBytes": 16334318,
+      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
     }
   ],
-  "md5": "bdc31248abe5b53eff89ec137d940309",
-  "sizeBytes": 16322305,
+  "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+  "sizeBytes": 16334318,
   "publisher": "CIV Web",
-  "source": "8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b",
+  "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
   "immediatePreviousRelease": {
-    "wave": 973,
-    "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
-    "sha256": "18423c66156f976dd40398eaf95cd7ebd2dcbcc1263b94d3dbdc6fdab52cb0d0",
-    "sizeBytes": 16305560,
-    "publicationCommit": "2baa8d07098b908aa0d1ac99d0180b4ea1ae50ed"
+    "wave": 974,
+    "md5": "bdc31248abe5b53eff89ec137d940309",
+    "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa",
+    "sizeBytes": 16322305,
+    "publicationCommit": "f890d2c7cba9fe1410d0bbaf2e5f9751af84f0f0"
   },
   "rollbackPlan": {
-    "method": "Restore ROBOCZA publication artifacts; regenerate manifest",
-    "previousPublicationCommit": "2baa8d07098b908aa0d1ac99d0180b4ea1ae50ed",
-    "previousBundleMd5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
-    "previousBundleSha256": "18423c66156f976dd40398eaf95cd7ebd2dcbcc1263b94d3dbdc6fdab52cb0d0",
-    "previousBundleBytes": 16305560
+    "method": "Restore full Robocza publication F974 without rewriting Git history",
+    "previousPublicationCommit": "f890d2c7cba9fe1410d0bbaf2e5f9751af84f0f0",
+    "previousBundleMd5": "bdc31248abe5b53eff89ec137d940309",
+    "previousBundleSha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa",
+    "previousBundleBytes": 16322305
   },
   "previousRelease": {
-    "wave": 973,
-    "md5": "ad439f7c4d672ecc1e639f5f7e0aa5d8",
-    "sha256": "18423c66156f976dd40398eaf95cd7ebd2dcbcc1263b94d3dbdc6fdab52cb0d0",
-    "sizeBytes": 16305560,
-    "publicationCommit": "2baa8d07098b908aa0d1ac99d0180b4ea1ae50ed"
+    "wave": 974,
+    "md5": "bdc31248abe5b53eff89ec137d940309",
+    "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa",
+    "sizeBytes": 16322305,
+    "publicationCommit": "f890d2c7cba9fe1410d0bbaf2e5f9751af84f0f0"
   },
   "publishPlan": {
     "status": "ROBOCZA only",
     "target": "origin/main",
-    "sourceCommit": "8e5b4ea4c2d4a6f5596ff50b225133a41152dc4b"
+    "sourceCommit": "3e85f88af1c9d028f6b81784599efbdea94cde81"
   },
-  "buildStamp": "2026-12-08 21:44",
+  "buildStamp": "2026-12-08 23:13",
   "battleBundle": {
     "file": "Gra-ROBOCZA-POLE-BITWY.html",
     "md5": "daf66e2423e0f550db70ee41d8cdf12f",
@@ -152,7 +149,7 @@
     "sizeBytes": 57380299,
     "build": "Vite 5.4.21 standalone battle; 589 modules"
   },
-  "releaseScope": "FALA 974 — Cztery ilustrowane wydarzenia i trzy poprawki mobilne",
+  "releaseScope": "FALA 975 — Cztery poprawki okien i kreatora",
   "sidecars": [
     {
       "file": "audio-pack-1.js",
@@ -173,8 +170,8 @@
       "sizeBytes": 11556324
     }
   ],
-  "wave": 974,
-  "sha256": "64e334034d44191cb6b13b9f27cdcd552acc5f7e794a32c0a4c14982de1bc5aa",
+  "wave": 975,
+  "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690",
   "eventArtSidecars": [
     {
       "file": "event-art-f974/first-contact-egypt-bronze.webp",

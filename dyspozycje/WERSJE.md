@@ -1,3 +1,12 @@
+## ROBOCZA 075983f4 -- 2026-12-08 -- FALA 975: Cztery poprawki okien i kreatora (testowa)
+
+- Czytelne okna wydarzeń przy powiększeniu
+- Usunięcie dopisków „inne niż standard”
+- Działająca strzałka „Typ świata” na małym ekranie
+- Nagłówek kreatora bez nachodzenia przycisku na tytuł
+- Weryfikacja: Zintegrowany build i test rzeczywistej gry na dokładnym pliku transportowym; testy kreatora i okien wydarzeń oraz odczyt zasobów.
+- Źródło: 3e85f88af1c9d028f6b81784599efbdea94cde81. Publikacja tylko w Roboczej; bez zmian mechaniki, audio, pliku bitwy i wersji finalnej.
+
 ## ROBOCZA bdc31248 -- 2026-12-08 -- FALA 974: Cztery ilustrowane wydarzenia i trzy poprawki mobilne (testowa)
 
 - Pierwszy kontakt z Egiptem oraz odkrycia Garncarstwa, Koła i Żeglugi mają ilustracje i odsyłacze do istniejących kart. Na telefonie poprawiono kartę Wojownika, zamykanie Civpedii i przejście z Garncarni do Garncarstwa.
