@@ -1,0 +1,49 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=41 terrain=199 landSea=1604 relief=2703 coast=389 riversMain=4583 riversFill=25665 forest=99 deposits=264 starts=4140 total=39686
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":42,"detail":"undefined","land":0.3,"rivers":"default","cpuMs":38674,"wallMs":39687,"hash":"19a0104c7e103928a2ae610ad85013b1","landTouchingSea":0,"oceanRiver":0,"mainRivers":4,"badMain":0,"maxGap":7,"masses":20,"badGaps":0,"worstGap":7,"shallow":9561}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=8 terrain=82 landSea=1201 relief=2445 coast=348 riversMain=4438 riversFill=22933 forest=64 deposits=123 starts=3565 total=35208
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":42,"detail":"low","land":0.3,"rivers":"default","cpuMs":34434,"wallMs":35208,"hash":"5fdb6f18a3ba3b984545db42c1e2d677","landTouchingSea":0,"oceanRiver":0,"mainRivers":4,"badMain":0,"maxGap":7,"masses":20,"badGaps":0,"worstGap":7,"shallow":8196}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=12 terrain=108 landSea=1309 relief=2119 coast=321 riversMain=3761 riversFill=24276 forest=77 deposits=114 starts=2562 total=34658
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":42,"detail":"medium","land":0.3,"rivers":"default","cpuMs":34072,"wallMs":34658,"hash":"19a0104c7e103928a2ae610ad85013b1","landTouchingSea":0,"oceanRiver":0,"mainRivers":4,"badMain":0,"maxGap":7,"masses":20,"badGaps":0,"worstGap":7,"shallow":9561}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=121 landSea=1166 relief=2289 coast=242 riversMain=3580 riversFill=22953 forest=56 deposits=103 starts=3094 total=33611
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":42,"detail":"high","land":0.3,"rivers":"default","cpuMs":33832,"wallMs":33615,"hash":"f9e3723748bde8b5c42dcfb6e45083e7","landTouchingSea":0,"oceanRiver":0,"mainRivers":4,"badMain":0,"maxGap":7,"masses":20,"badGaps":0,"worstGap":7,"shallow":10746}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=58 landSea=1361 relief=1738 coast=277 riversMain=2596 riversFill=22242 forest=63 deposits=112 starts=2427 total=30880
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":7,"detail":"undefined","land":0.3,"rivers":"default","cpuMs":31162,"wallMs":30881,"hash":"8870f5d7ef38d2e6ef4f55d1afa099dc","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":27,"badGaps":0,"worstGap":7,"shallow":9495}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=83 landSea=1304 relief=1696 coast=372 riversMain=2521 riversFill=22578 forest=94 deposits=125 starts=2948 total=31729
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":7,"detail":"low","land":0.3,"rivers":"default","cpuMs":32018,"wallMs":31729,"hash":"f17b0644c9f5e08e66b6c6b4e185a11d","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":27,"badGaps":0,"worstGap":7,"shallow":7943}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=10 terrain=105 landSea=1475 relief=2083 coast=410 riversMain=2556 riversFill=23999 forest=86 deposits=96 starts=2680 total=33499
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":7,"detail":"medium","land":0.3,"rivers":"default","cpuMs":32990,"wallMs":33499,"hash":"8870f5d7ef38d2e6ef4f55d1afa099dc","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":27,"badGaps":0,"worstGap":7,"shallow":9495}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=11 terrain=144 landSea=1085 relief=1670 coast=240 riversMain=2648 riversFill=23209 forest=61 deposits=106 starts=2398 total=31571
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"kontynenty","seed":7,"detail":"high","land":0.3,"rivers":"default","cpuMs":31173,"wallMs":31575,"hash":"3d3793a55f7820db8c7114bee8d60950","landTouchingSea":0,"oceanRiver":0,"mainRivers":3,"badMain":0,"maxGap":7,"masses":27,"badGaps":0,"worstGap":7,"shallow":10815}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=172 landSea=2083 relief=3488 coast=1850 riversMain=9567 riversFill=1379 forest=69 deposits=94 starts=9682 total=28385
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":42,"detail":"undefined","land":0.3,"rivers":"default","cpuMs":27987,"wallMs":28385,"hash":"5f2fd9f15aa3d9c58132dc051ec0d6eb","landTouchingSea":0,"oceanRiver":0,"mainRivers":8,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":616}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=94 landSea=1834 relief=2726 coast=1357 riversMain=10843 riversFill=1882 forest=88 deposits=132 starts=10190 total=29147
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":42,"detail":"low","land":0.3,"rivers":"default","cpuMs":28544,"wallMs":29148,"hash":"0da1bc2619146fe306e53fbabe108926","landTouchingSea":0,"oceanRiver":0,"mainRivers":8,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":319}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=102 landSea=1704 relief=2737 coast=1547 riversMain=11062 riversFill=1464 forest=79 deposits=92 starts=10551 total=29337
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":42,"detail":"medium","land":0.3,"rivers":"default","cpuMs":28947,"wallMs":29337,"hash":"5f2fd9f15aa3d9c58132dc051ec0d6eb","landTouchingSea":0,"oceanRiver":0,"mainRivers":8,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":616}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=89 landSea=1861 relief=3086 coast=1596 riversMain=10433 riversFill=1520 forest=63 deposits=113 starts=10361 total=29121
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":42,"detail":"high","land":0.3,"rivers":"default","cpuMs":29402,"wallMs":29121,"hash":"76c18480ced897eded9851a909f5bfed","landTouchingSea":0,"oceanRiver":0,"mainRivers":8,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":933}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=180 landSea=2437 relief=3278 coast=1675 riversMain=14869 riversFill=1494 forest=85 deposits=169 starts=3027 total=27215
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":7,"detail":"undefined","land":0.3,"rivers":"default","cpuMs":26389,"wallMs":27215,"hash":"f59684e9005b90d4eb82e21fe483f6c4","landTouchingSea":0,"oceanRiver":0,"mainRivers":10,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":626}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=143 landSea=2800 relief=2979 coast=1920 riversMain=14163 riversFill=1341 forest=60 deposits=108 starts=2631 total=26144
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":7,"detail":"low","land":0.3,"rivers":"default","cpuMs":25670,"wallMs":26145,"hash":"8aba80d5bc7cfce6dfa8cbf8785d0ec7","landTouchingSea":0,"oceanRiver":0,"mainRivers":10,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":318}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=142 landSea=2313 relief=2815 coast=1888 riversMain=12847 riversFill=1188 forest=66 deposits=124 starts=2535 total=23919
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":7,"detail":"medium","land":0.3,"rivers":"default","cpuMs":23592,"wallMs":23927,"hash":"f59684e9005b90d4eb82e21fe483f6c4","landTouchingSea":0,"oceanRiver":0,"mainRivers":10,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":626}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=145 landSea=2110 relief=3146 coast=1533 riversMain=12151 riversFill=1096 forest=50 deposits=97 starts=2470 total=22800
+{"root":"/home/user/The-Game/.claude/worktrees/wf_ecc512b2-aa6-3/gra","load":"5.76 6.61 6.22","typ":"pangea","seed":7,"detail":"high","land":0.3,"rivers":"default","cpuMs":22324,"wallMs":22801,"hash":"789997bc637735f96a46e0f5d2af035d","landTouchingSea":0,"oceanRiver":0,"mainRivers":10,"badMain":0,"maxGap":7,"masses":1,"badGaps":0,"worstGap":7,"shallow":948}
+{"summary":true,"cases":"see above","violations":0,"details":[]}

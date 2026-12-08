@@ -1,0 +1,61 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=183 landSea=2003 relief=1197 coast=715 riversMain=6872 riversFill=704 forest=55 deposits=135 starts=1908 total=13774
+OK   pangea-Maly-rzNormalnie-s42 hash=bf8b9015e3c1711abcc8964c3202e0ae ref=bf8b9015e3c1711abcc8964c3202e0ae cpuS=9.6
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=65 landSea=1334 relief=787 coast=497 riversMain=5485 riversFill=1045 forest=30 deposits=68 starts=659 total=9970
+OK   pangea-Maly-rzDużo-s42 hash=488f1d90967e39e253171d644bcc1efb ref=488f1d90967e39e253171d644bcc1efb cpuS=8.0
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=182 landSea=2980 relief=3521 coast=1431 riversMain=11695 riversFill=1576 forest=71 deposits=179 starts=5979 total=27614
+OK   pangea-Standardowy-rzNormalnie-s42 hash=5b3ccaba1a51c2ef0000a0048e6c766a ref=5b3ccaba1a51c2ef0000a0048e6c766a cpuS=21.7
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=108 landSea=1877 relief=3083 coast=1944 riversMain=10800 riversFill=1728 forest=131 deposits=234 starts=4458 total=24363
+OK   pangea-Standardowy-rzDużo-s42 hash=9e9991672a09dbcb56405bfd96be2d21 ref=9e9991672a09dbcb56405bfd96be2d21 cpuS=19.1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=9 terrain=85 landSea=810 relief=1057 coast=186 riversMain=5557 riversFill=3724 forest=44 deposits=75 starts=1318 total=12865
+OK   kontynenty-Maly-rzNormalnie-s42 hash=244655f2233ad7b46630c2f1d8059731 ref=244655f2233ad7b46630c2f1d8059731 cpuS=10.1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=3 terrain=66 landSea=630 relief=956 coast=209 riversMain=5278 riversFill=3301 forest=34 deposits=82 starts=1120 total=11679
+OK   kontynenty-Maly-rzDużo-s42 hash=83cd2890783002900a5601d42e7424e2 ref=83cd2890783002900a5601d42e7424e2 cpuS=9.1
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=11 terrain=103 landSea=1212 relief=2215 coast=376 riversMain=10111 riversFill=29222 forest=166 deposits=158 starts=3342 total=46917
+OK   kontynenty-Standardowy-rzNormalnie-s42 hash=4c4dcd24c0146fe2024abbd9152efe94 ref=4c4dcd24c0146fe2024abbd9152efe94 cpuS=37.9
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=16 terrain=207 landSea=1622 relief=2443 coast=711 riversMain=12481 riversFill=22929 forest=95 deposits=139 starts=3222 total=43864
+OK   kontynenty-Standardowy-rzDużo-s42 hash=a3d3b9ccdc040a99e17ffaefe8538157 ref=a3d3b9ccdc040a99e17ffaefe8538157 cpuS=33.5
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=63 landSea=673 relief=834 coast=83 riversMain=879 riversFill=1755 forest=47 deposits=85 starts=846 total=5266
+OK   ziemia-Maly-rzNormalnie-s42 hash=2d9621db3730baf5ed0f7fabfaca37ff ref=2d9621db3730baf5ed0f7fabfaca37ff cpuS=3.5
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=37 landSea=471 relief=667 coast=53 riversMain=1377 riversFill=1211 forest=33 deposits=115 starts=700 total=4665
+OK   ziemia-Maly-rzDużo-s42 hash=d6450391a7222eec7997a24a8f1bad26 ref=d6450391a7222eec7997a24a8f1bad26 cpuS=3.8
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=178 landSea=1338 relief=2407 coast=182 riversMain=4883 riversFill=16749 forest=71 deposits=139 starts=1943 total=27890
+OK   ziemia-Standardowy-rzNormalnie-s42 hash=348151525d7ce6b054499d8b5a96b8bf ref=348151525d7ce6b054499d8b5a96b8bf cpuS=23.6
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=95 landSea=1832 relief=2295 coast=180 riversMain=2256 riversFill=11426 forest=58 deposits=93 starts=2020 total=20255
+OK   ziemia-Standardowy-rzDużo-s42 hash=88cfd2209bb2f43de86749ac190b3020 ref=88cfd2209bb2f43de86749ac190b3020 cpuS=16.9
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=266 landSea=2587 relief=2539 coast=1448 riversMain=27062 riversFill=1239 forest=63 deposits=164 starts=1513 total=36883
+OK   pangea-Standardowy-rzDuzo-s7 hash=777301fdaf8d76ce8ef6fd977d6ca77d ref=777301fdaf8d76ce8ef6fd977d6ca77d cpuS=30.7
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=141 landSea=1450 relief=1884 coast=407 riversMain=8989 riversFill=37565 forest=164 deposits=198 starts=3022 total=53836
+OK   kontynenty-Standardowy-rzDuzo-s7 hash=6f19db9eaa2975157f151c58fabd68d6 ref=6f19db9eaa2975157f151c58fabd68d6 cpuS=40.2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=64 landSea=2682 relief=3317 coast=1828 riversMain=12440 riversFill=1164 forest=94 deposits=112 starts=4352 total=26052
+OK   pangea-Standardowy-rzDuzo-pustynDuzo-s42 hash=218e5f7e25c836debf66206aac02c6e5 ref=218e5f7e25c836debf66206aac02c6e5 cpuS=18.5
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=79 landSea=738 relief=860 coast=333 riversMain=26019 riversFill=1114 forest=36 deposits=61 starts=1934 total=31173
+OK   pangea-Maly-rzNormalnie-land80-s42 hash=d0d077058d74177edce482893d803fff ref=d0d077058d74177edce482893d803fff cpuS=21.4
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=14 terrain=118 landSea=2421 relief=2732 coast=659 riversMain=12885 riversFill=23863 forest=66 deposits=139 starts=2332 total=45229
+OK   kontynenty-Standardowy-rzDużo-s42-wdLow hash=ae0b4cde8126cd64e42b887e8a4951e0 ref=ae0b4cde8126cd64e42b887e8a4951e0 cpuS=35.2
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=21 terrain=114 landSea=2049 relief=2099 coast=512 riversMain=10717 riversFill=23116 forest=79 deposits=154 starts=2199 total=41060
+OK   kontynenty-Standardowy-rzDużo-s42-wdHigh hash=776eeb677c26a4648a17eb0655539280 ref=776eeb677c26a4648a17eb0655539280 cpuS=33.9
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=41 landSea=715 relief=667 coast=474 riversMain=5271 riversFill=319 forest=21 deposits=54 starts=1239 total=8801
+OK   pangea-Maly-rzNormalnie-s42-wdLow hash=a81b539271c2fcc4da599b1ccd2510f2 ref=a81b539271c2fcc4da599b1ccd2510f2 cpuS=7.8
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=32 landSea=711 relief=738 coast=640 riversMain=6577 riversFill=412 forest=33 deposits=55 starts=1263 total=10462
+OK   pangea-Maly-rzNormalnie-s42-wdHigh hash=d35076094a178a8359194785c98a8ea5 ref=d35076094a178a8359194785c98a8ea5 cpuS=7.9
+HASH-IDENTITY: PASS
