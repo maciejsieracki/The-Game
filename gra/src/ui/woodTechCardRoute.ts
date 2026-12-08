@@ -1,3 +1,4 @@
+import { bindEventViewport } from './eventViewport';
 import wheelIllustration from '../assets/events/tech-wheel.webp';
 import potteryIllustration from '../assets/events/tech-pottery.webp';
 import woodTechIllustration from '../assets/events/tech-woodworking.webp';
@@ -43,7 +44,12 @@ function ensureStyle(): void {
 @media(max-width:480px){
  .tech-event-route-dialog .entity-card{max-width:100%;box-sizing:border-box;}
  .tech-event-route-dialog .entity-card-body,.tech-event-route-dialog .entity-card-section{min-width:0;max-width:100%;}
-}`;
+}
+.entity-card-backdrop.tech-event-route-backdrop{box-sizing:border-box;align-items:center;overflow:hidden;padding:var(--event-top,16px) var(--event-right,16px) var(--event-bottom,16px) var(--event-left,16px);}
+.tech-event-route-backdrop .tech-event-route-dialog{box-sizing:border-box;width:min(660px,100%);max-width:100%;height:min(80dvh,var(--event-h,100%));max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
+.tech-event-route-dialog .tech-event-route-nav,.tech-event-route-dialog .tech-event-route-art{width:100%;}
+.tech-event-route-backdrop[data-event-compact] .tech-event-route-art{max-height:min(140px,calc(var(--event-h,320px) * .35));}
+`;
   document.head.appendChild(style);
 }
 
@@ -71,6 +77,8 @@ export function openTechEventCard(args: {
     throw new Error(`Original entity-card renderer did not return technology/${args.expectedId}`);
   }
   dialog.classList.add('tech-event-route-dialog');
+  backdrop.classList.add('tech-event-route-backdrop');
+  const fit = bindEventViewport(backdrop);
   if (!dialog.querySelector('[data-tech-event-route-art]')) {
     const nav = document.createElement('nav');
     nav.className = 'tech-event-route-nav';
@@ -102,6 +110,7 @@ export function openTechEventCard(args: {
   const notifyDismiss = (): void => {
     if (notified) return;
     notified = true;
+    fit.destroy();
     observer.disconnect();
     args.onDismiss();
   };

@@ -11,6 +11,7 @@
  * with no close button".
  */
 
+import { bindEventViewport } from './eventViewport';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 
 export interface WonderCompletedNoticeOpts {
@@ -25,6 +26,12 @@ export interface WonderCompletedNoticeOpts {
 
 const STYLE_ID = 'civ-wonder-notice-css-v1';
 const HOST_ID = 'civ-wonder-notice-host';
+
+let viewportFit: ReturnType<typeof bindEventViewport> | undefined;
+function releaseNoticeViewport(): void {
+  viewportFit?.destroy();
+  viewportFit = undefined;
+}
 
 function ensureStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
@@ -51,6 +58,14 @@ function ensureStyles(): void {
 #${HOST_ID} .wn-btn:hover{border-color:#e8d88a;box-shadow:0 0 10px rgba(232,216,138,.3);}
 #${HOST_ID} .wn-btn.primary{border:1px solid #6a5212;border-top-color:#f8eea8;color:#2e2708;
   background:linear-gradient(180deg,#f0dc88,#b99a28);}
+
+#${HOST_ID}{box-sizing:border-box;padding:var(--event-top,20px) var(--event-right,20px) var(--event-bottom,20px) var(--event-left,20px);overflow:hidden;}
+#${HOST_ID} .wn-card{box-sizing:border-box;width:min(480px,100%);min-width:0;max-height:var(--event-h,100%);display:flex;flex-direction:column;overflow:hidden;}
+#${HOST_ID} .wn-flow{flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;}
+#${HOST_ID} .wn-btnrow{flex:none;box-sizing:border-box;margin:0;padding:0 12px 12px;}
+#${HOST_ID} .wn-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+#${HOST_ID}[data-event-compact] .wn-btnrow{padding:5px 8px;}
+#${HOST_ID}[data-event-compact] .wn-btn{padding:6px 8px;line-height:1.15;}
 `;
   const s = document.createElement('style');
   s.id = STYLE_ID;
@@ -75,6 +90,7 @@ function rivalSvg(): string {
 
 export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void {
   ensureStyles();
+  releaseNoticeViewport();
   document.getElementById(HOST_ID)?.remove();
 
   const host = document.createElement('div');
@@ -83,7 +99,7 @@ export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void
   const backdrop = document.createElement('div');
   backdrop.className = 'wn-backdrop';
 
-  const close = () => { popOverlay('wonder-completed-notice'); host.remove(); opts.onClose?.(); };
+  const close = () => { popOverlay('wonder-completed-notice'); releaseNoticeViewport(); host.remove(); opts.onClose?.(); };
   backdrop.addEventListener('click', close);
   pushOverlay('wonder-completed-notice', close);
 
@@ -113,12 +129,25 @@ export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void
     close();
   });
 
+  const actions = card.querySelector('.wn-btnrow');
+  if (actions) {
+    actions.remove();
+    const flow = document.createElement('div');
+    flow.className = 'wn-flow';
+    flow.tabIndex = 0;
+    flow.setAttribute('role', 'region');
+    flow.setAttribute('aria-label', 'Treść wydarzenia');
+    flow.append(...Array.from(card.childNodes));
+    card.append(flow, actions);
+  }
   host.appendChild(backdrop);
   host.appendChild(card);
   document.body.appendChild(host);
+  viewportFit = bindEventViewport(host);
 }
 
 export function hideWonderCompletedNotice(): void {
   popOverlay('wonder-completed-notice');
+  releaseNoticeViewport();
   document.getElementById(HOST_ID)?.remove();
 }

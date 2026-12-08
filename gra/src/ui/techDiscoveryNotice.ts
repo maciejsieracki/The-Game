@@ -43,6 +43,7 @@
  *    to poprawne czytanie, czy jednak dodać widoczny, wygaszony przycisk?
  */
 
+import { bindEventViewport } from './eventViewport';
 import { humanizeId, nazwaWyswietlana, nazwyZListyId } from '../game/text-names';
 import techData from '../../data/tech.json';
 import buildingsData from '../../data/buildings.json';
@@ -100,6 +101,11 @@ type UnitRow = {
 };
 
 const HOST_ID = 'civ-tech-discovery-notice-host';
+let techNoticeFit: ReturnType<typeof bindEventViewport> | undefined;
+function unbindTechNoticeFit(): void {
+  techNoticeFit?.destroy();
+  techNoticeFit = undefined;
+}
 
 /** Private one-technology event pilot; normal completion notification remains the trigger. */
 let activeWoodTechPilot: MountedWoodTechPilot | null = null;
@@ -249,9 +255,9 @@ function ensureStyles(): void {
   style.id = STYLE_ID;
   style.textContent = `
 #${HOST_ID}{position:fixed;inset:0;z-index:940;display:flex;align-items:center;justify-content:center;
-padding:18px;pointer-events:none;font-family:var(--tg-font-ui,'Segoe UI',Tahoma,sans-serif);color:var(--tg-text-primary,#e8e0c8)}
+padding:var(--event-top,18px) var(--event-right,18px) var(--event-bottom,18px) var(--event-left,18px);box-sizing:border-box;pointer-events:none;font-family:var(--tg-font-ui,'Segoe UI',Tahoma,sans-serif);color:var(--tg-text-primary,#e8e0c8)}
 #${HOST_ID} .tdn-back{position:fixed;inset:0;background:rgba(2,3,6,.72);pointer-events:auto}
-#${HOST_ID} .tdn-card{position:relative;width:min(660px,96vw);max-height:calc(100vh - 36px);overflow:hidden;
+#${HOST_ID} .tdn-card{position:relative;width:min(660px,100%);height:min(80dvh,var(--event-h,100%));max-height:100%;box-sizing:border-box;overflow:hidden;
 display:flex;flex-direction:column;pointer-events:auto;border:2px solid var(--tg-gold-primary,#e8d88a);border-radius:var(--tg-radius-panel,12px);
 background:var(--tg-panel-grad,linear-gradient(180deg,rgba(18,24,32,.98),rgba(8,10,16,.98)));
 box-shadow:var(--tg-glow-gold,0 0 24px rgba(232,216,138,.28)),0 12px 40px rgba(0,0,0,.6);
@@ -282,7 +288,7 @@ border:2px solid rgba(232,216,138,.4);background:linear-gradient(180deg,#161c28,
 color:var(--tg-gold-primary,#e8d88a);font-size:14px;line-height:1;cursor:pointer;font-family:inherit}
 #${HOST_ID} .tdn-close:hover{border-color:var(--tg-gold-primary,#e8d88a);color:#f4e6a8}
 
-#${HOST_ID} .tdn-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px;
+#${HOST_ID} .tdn-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px;
 scrollbar-width:thin;scrollbar-color:rgba(232,216,138,.25) transparent}
 #${HOST_ID} .tdn-scroll::-webkit-scrollbar{width:5px}
 #${HOST_ID} .tdn-scroll::-webkit-scrollbar-thumb{background:rgba(232,216,138,.22);border-radius:4px}
@@ -778,7 +784,7 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   // Zamknięcie karty technologii zamyka OBIE karty (wymóg 7 dyspozycji): satelita żyje
   // wewnątrz tego hosta, więc `host.remove()` usuwa ją razem z nim — zostaje tylko zdjęcie
   // jej wpisu ze stosu Esc, żeby stos nie trzymał martwego domknięcia.
-  const close = () => { popOverlay(SIDE_OVERLAY_ID); popOverlay(OVERLAY_ID); host.remove(); };
+  const close = () => { popOverlay(SIDE_OVERLAY_ID); popOverlay(OVERLAY_ID); unbindTechNoticeFit(); host.remove(); };
 
   const actions: EntityCardAction[] = [];
   if (opts.onStartResearch) {
@@ -812,6 +818,8 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   stage.appendChild(card);
   wireSideCardLinks(card, host, stage);
   document.body.appendChild(host);
+  unbindTechNoticeFit();
+  techNoticeFit = bindEventViewport(host);
   pushOverlay(OVERLAY_ID, close);
 }
 
@@ -827,7 +835,10 @@ function addTdnCloseButton(card: HTMLElement, ariaLabel: string, onClose: () => 
   closeBtn.setAttribute('aria-label', ariaLabel);
   closeBtn.textContent = '✕';
   closeBtn.addEventListener('click', (e) => { e.stopPropagation(); onClose(); });
-  headerEl.appendChild(closeBtn);
+  const controls = document.createElement('div');
+  controls.className = 'tdn-entity-controls';
+  controls.appendChild(closeBtn);
+  card.prepend(controls);
 }
 
 /**
@@ -956,8 +967,8 @@ function ensureEntityCardOverrideStyles(): void {
    bardzo niskie viewporty (36px = 2x18px padding hosta), żeby karta nigdy nie była wyższa
    niż faktycznie dostępna przestrzeń. overflow:auto zostaje — treść dłuższa niż karta
    przewija się WEWNĄTRZ niej, karta sama się już nie rozciąga. */
-#${HOST_ID} .entity-card{position:relative;pointer-events:auto;width:min(660px,96vw);
-  height:min(80vh,calc(100vh - 36px));overflow:auto;margin:auto 0;
+#${HOST_ID} .entity-card{position:relative;pointer-events:auto;width:min(660px,100%);min-width:0;box-sizing:border-box;
+  height:min(80dvh,var(--event-h,100%));max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin:auto 0;
   border-color:var(--tg-gold-primary,#e8d88a);
   box-shadow:var(--tg-glow-gold,0 0 24px rgba(232,216,138,.28)),0 12px 40px rgba(0,0,0,.6);}
 /* P-WYDARZENIA-ZBADANO-KLIK-KARTA-TECH-Q1 (B) — scena obu kart. Host jest wyśrodkowanym
@@ -983,14 +994,14 @@ function ensureEntityCardOverrideStyles(): void {
    zapewnia rodzic. */
 #${HOST_ID}{align-items:flex-start;overflow-y:auto;}
 #${HOST_ID} .tdn-stage{position:relative;display:flex;align-items:flex-start;justify-content:center;
-  gap:14px;max-width:100%;margin:auto 0;pointer-events:none;}
+  gap:14px;width:min(1334px,100%);min-width:0;max-width:100%;margin:auto 0;pointer-events:none;}
 #${HOST_ID} .tdn-stage > *{pointer-events:auto;}
 /* Szerokość satelity ujednolicona z kartą technologii (GOAL pkt 2 — było min(434px,96vw),
    zgłoszenie właściciela: "wszystkie karty powinny mieć tę samą wysokość [...] szerokość
    referencyjna to obecna szerokość karty technologii"). Wysokość dziedziczy z bazowej
    reguły #${HOST_ID} .entity-card wyżej (satelita nosi obie klasy, .entity-card +
    .tdn-side-card) — nie nadpisujemy jej tutaj osobno. */
-#${HOST_ID} .tdn-side-card{width:min(660px,96vw);animation:civ-tdn-in .18s ease-out;}
+#${HOST_ID} .tdn-side-card{width:min(660px,100%);animation:civ-tdn-in .18s ease-out;}
 /* PRÓG WĄSKIEGO OKNA — jawnie 1400 px szerokości viewportu. Rachunek PO ujednoliceniu
    szerokości satelity (GOAL pkt 2): karta technologii 660 + karta szczegółu 660 (była 434)
    + odstęp 14 + padding hosta 2x18 = 1370 px; 1400 daje 30 px zapasu (stary próg 1160 liczył
@@ -998,10 +1009,13 @@ function ensureEntityCardOverrideStyles(): void {
    się na pionowy (jedna pod drugą, każda ze stałą połową dostępnej wysokości) — świadomie
    NIE wracamy do podmiany ani do stosu, bo cały sens zmiany to widoczny związek „z tej
    technologii wynika to ulepszenie". */
-@media (max-width:1400px){
-  #${HOST_ID}.tdn-has-side .tdn-stage{flex-direction:column;align-items:center;gap:10px;}
-  #${HOST_ID}.tdn-has-side .entity-card{height:calc((100vh - 56px) / 2);margin:0;}
-}
+#${HOST_ID}[data-event-stack].tdn-has-side .tdn-stage{flex-direction:column;align-items:center;gap:10px;}
+#${HOST_ID}[data-event-stack].tdn-has-side .entity-card{height:calc((var(--event-h,100dvh) - 10px) / 2);margin:0;}
+#${HOST_ID} .tdn-foot{flex-wrap:wrap;}
+#${HOST_ID} .tdn-foot button{max-width:100%;overflow-wrap:anywhere;}
+#${HOST_ID} .tdn-entity-card-v2 > .entity-card-actions{position:sticky;bottom:0;z-index:2;background:#121820;flex-wrap:wrap;}
+#${HOST_ID}[data-event-compact] .tdn-head{gap:8px;padding:8px 10px;}
+#${HOST_ID}[data-event-compact] .tdn-medallion{width:36px;height:36px;}
 /* P-TECHDISCOVERY-BADGE-DUPLIKAT-NACHODZENIE-Q1 — NACHODZENIE TEKSTU NA GRAFIKĘ DIAROMY.
    Zreprodukowane żywym Chromium na kodzie z origin/main (85777982), 660 px, kind:'completion',
    „Rolnictwo": overlay tytułu (.entity-card-title-wrap, absolute bottom:11px) zachodził
@@ -1041,8 +1055,10 @@ function ensureEntityCardOverrideStyles(): void {
 #${HOST_ID} .tdn-side-card .entity-card-diorama-stage{padding-bottom:72px;}
 #${HOST_ID} .tdn-entity-card-v2 .entity-card-diorama-ground,
 #${HOST_ID} .tdn-side-card .entity-card-diorama-ground{bottom:70px;}
-#${HOST_ID} .entity-card-header{position:relative;padding-right:44px;}
-.tdn-entity-close{position:absolute;top:10px;right:10px;width:28px;height:28px;
+#${HOST_ID} .tdn-entity-controls{position:sticky;top:0;z-index:10;min-height:36px;
+  display:flex;justify-content:flex-end;align-items:center;padding:4px 9px;box-sizing:border-box;
+  background:#121820;border-bottom:1px solid rgba(232,216,138,.18);}
+#${HOST_ID} .tdn-entity-close{position:relative;flex:none;width:28px;height:28px;pointer-events:auto;
   border-radius:var(--tg-radius-btn,8px);border:2px solid rgba(232,216,138,.4);
   background:linear-gradient(180deg,#161c28,#0a0d14);color:var(--tg-gold-primary,#e8d88a);
   font-size:13px;line-height:1;cursor:pointer;font-family:inherit;}
@@ -1069,7 +1085,7 @@ function _legacyShowTechDiscoveryNotice(tech: TechRow, opts: ShowTechDiscoveryNo
   hideTechDiscoveryNotice();
   const host = document.createElement('div');
   host.id = HOST_ID;
-  const close = () => { popOverlay(OVERLAY_ID); host.remove(); };
+  const close = () => { popOverlay(OVERLAY_ID); unbindTechNoticeFit(); host.remove(); };
   const kind = opts.kind ?? 'era';
   const isEraAdvance = kind === 'era';
   const isPreview = kind === 'preview';
@@ -1118,6 +1134,8 @@ function _legacyShowTechDiscoveryNotice(tech: TechRow, opts: ShowTechDiscoveryNo
   // main.ts → showTechTreeView) zostaje: to inna funkcja (drzewko, nie hub badań) i
   // usunięcie jej byłoby regresją, której makieta (bez żadnej stopki) wprost nie żąda.
   document.body.appendChild(host);
+  unbindTechNoticeFit();
+  techNoticeFit = bindEventViewport(host);
   pushOverlay(OVERLAY_ID, close);
 }
 
@@ -1127,6 +1145,7 @@ export function hideTechDiscoveryNotice(): void {
   woodPilot?.destroy();
   popOverlay(SIDE_OVERLAY_ID);
   popOverlay(OVERLAY_ID);
+  unbindTechNoticeFit();
   document.getElementById(HOST_ID)?.remove();
 }
 

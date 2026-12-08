@@ -23,6 +23,7 @@
  * blocker with no close button".
  */
 
+import { bindEventViewport } from './eventViewport';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 
 export interface TriumphCityStateNoticeOpts {
@@ -34,6 +35,12 @@ export interface TriumphCityStateNoticeOpts {
 const STYLE_ID = 'civ-triumph-cs-notice-css-v1';
 const HOST_ID = 'civ-triumph-cs-notice-host';
 const TITLE_ID = 'civ-triumph-cs-notice-title';
+
+let viewportFit: ReturnType<typeof bindEventViewport> | undefined;
+function releaseNoticeViewport(): void {
+  viewportFit?.destroy();
+  viewportFit = undefined;
+}
 
 function ensureStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
@@ -57,6 +64,14 @@ function ensureStyles(): void {
   text-transform:uppercase;white-space:nowrap;cursor:pointer;border:1px solid #6a5212;border-top-color:#f8eea8;
   color:#2e2708;background:linear-gradient(180deg,#f0dc88,#b99a28);}
 #${HOST_ID} .tn-btn:hover{box-shadow:0 0 14px rgba(232,216,138,.4);}
+
+#${HOST_ID}{box-sizing:border-box;padding:var(--event-top,20px) var(--event-right,20px) var(--event-bottom,20px) var(--event-left,20px);overflow:hidden;}
+#${HOST_ID} .tn-card{box-sizing:border-box;width:min(520px,100%);min-width:0;max-height:var(--event-h,100%);display:flex;flex-direction:column;overflow:hidden;}
+#${HOST_ID} .tn-flow{flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;}
+#${HOST_ID} .tn-btnrow{flex:none;box-sizing:border-box;margin:0;padding:0 12px 12px;}
+#${HOST_ID} .tn-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+#${HOST_ID}[data-event-compact] .tn-btnrow{padding:5px 8px;}
+#${HOST_ID}[data-event-compact] .tn-btn{padding:6px 8px;line-height:1.15;}
 `;
   const s = document.createElement('style');
   s.id = STYLE_ID;
@@ -107,7 +122,7 @@ export function showTriumphCityStateNotice(opts: TriumphCityStateNoticeOpts): vo
   const backdrop = document.createElement('div');
   backdrop.className = 'tn-backdrop';
 
-  const close = () => { popOverlay('triumph-city-state-notice'); host.remove(); opts.onClose?.(); };
+  const close = () => { popOverlay('triumph-city-state-notice'); releaseNoticeViewport(); host.remove(); opts.onClose?.(); };
   backdrop.addEventListener('click', close);
   pushOverlay('triumph-city-state-notice', close);
 
@@ -120,12 +135,25 @@ export function showTriumphCityStateNotice(opts: TriumphCityStateNoticeOpts): vo
 
   card.querySelector('[data-act="close"]')?.addEventListener('click', close);
 
+  const actions = card.querySelector('.tn-btnrow');
+  if (actions) {
+    actions.remove();
+    const flow = document.createElement('div');
+    flow.className = 'tn-flow';
+    flow.tabIndex = 0;
+    flow.setAttribute('role', 'region');
+    flow.setAttribute('aria-label', 'Treść wydarzenia');
+    flow.append(...Array.from(card.childNodes));
+    card.append(flow, actions);
+  }
   host.appendChild(backdrop);
   host.appendChild(card);
   document.body.appendChild(host);
+  viewportFit = bindEventViewport(host);
 }
 
 export function hideTriumphCityStateNotice(): void {
   popOverlay('triumph-city-state-notice');
+  releaseNoticeViewport();
   document.getElementById(HOST_ID)?.remove();
 }

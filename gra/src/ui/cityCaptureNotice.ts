@@ -3,6 +3,7 @@
  * Styl spójny z cityAttackChoice / siegeMapPanel.
  */
 
+import { bindEventViewport } from './eventViewport';
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import {
@@ -13,6 +14,7 @@ import {
 const OVERLAY_ID = 'city-capture-notice';
 
 let root: HTMLDivElement | null = null;
+let viewportFit: ReturnType<typeof bindEventViewport> | undefined;
 let keyHandler: ((e: KeyboardEvent) => void) | null = null;
 
 const STYLE_ID = 'civ-city-capture-css-v2';
@@ -163,6 +165,15 @@ function ensureStyles(): void {
   color:#b8c0d0;
 }
 .civ-ccn-btn-secondary:hover{background:rgba(20,26,40,0.75);color:#e2e6ec;}
+
+.civ-ccn-overlay{box-sizing:border-box;overflow:hidden;padding:var(--event-top,16px) var(--event-right,16px) var(--event-bottom,16px) var(--event-left,16px);animation:ccn-backdrop-in .22s ease-out;}
+@keyframes ccn-backdrop-in{from{opacity:0;}to{opacity:1;}}
+.civ-ccn-overlay > .civ-ccn{box-sizing:border-box;width:min(420px,100%);min-width:0;max-height:var(--event-h,100%);display:flex;flex-direction:column;overflow:hidden;}
+.civ-ccn-overlay > .civ-ccn.civ-ccn-spectacle{width:min(800px,100%);max-width:min(800px,100%);max-height:var(--event-h,100%);overflow:hidden;}
+.civ-ccn-overlay .civ-ccn-hdr{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;}
+.civ-ccn-overlay .civ-ccn-foot{flex:none;padding:8px 22px 12px;}
+.civ-ccn-overlay[data-event-compact] .civ-ccn-foot{padding:5px 10px 7px;}
+.civ-ccn-overlay[data-event-compact] .civ-ccn-btn{white-space:normal;overflow-wrap:anywhere;padding:6px 8px;}
 `;
   const s = document.createElement('style');
   s.id = STYLE_ID;
@@ -224,6 +235,8 @@ function modalIcon(id: string, size: 20 | 24 = 24): string {
 }
 
 function close(): void {
+  viewportFit?.destroy();
+  viewportFit = undefined;
   popOverlay(OVERLAY_ID);
   if (keyHandler) {
     document.removeEventListener('keydown', keyHandler);
@@ -298,6 +311,13 @@ export function showCityCaptureNotice(
   box.addEventListener('click', (e) => e.stopPropagation());
   root.appendChild(box);
   document.body.appendChild(root);
+  viewportFit = bindEventViewport(root);
+  const viewportContent = box.querySelector<HTMLElement>('.civ-ccn-hdr');
+  if (viewportContent) {
+    viewportContent.tabIndex = 0;
+    viewportContent.setAttribute('role', 'region');
+    viewportContent.setAttribute('aria-label', 'Treść wydarzenia');
+  }
   if (spectacle) startCountUp(box);
 
   keyHandler = (e: KeyboardEvent) => {
@@ -362,6 +382,13 @@ export function showCaptureReportNotice(opts: {
   box.addEventListener('click', (e) => e.stopPropagation());
   root.appendChild(box);
   document.body.appendChild(root);
+  viewportFit = bindEventViewport(root);
+  const viewportContent = box.querySelector<HTMLElement>('.civ-ccn-hdr');
+  if (viewportContent) {
+    viewportContent.tabIndex = 0;
+    viewportContent.setAttribute('role', 'region');
+    viewportContent.setAttribute('aria-label', 'Treść wydarzenia');
+  }
   if (opts.spectacle) startCountUp(box);
 
   keyHandler = (e: KeyboardEvent) => {

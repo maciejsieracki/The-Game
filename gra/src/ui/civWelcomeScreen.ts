@@ -9,6 +9,7 @@
  * Esc i klik w tło = Zamknij (stos Esc: escapeOverlayStack).
  */
 
+import { bindEventViewport } from './eventViewport';
 import egyptBronzeEmbassy from '../assets/events/first-contact-egypt-bronze.webp';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { ensureBrandRootTokens } from './brandTokenVars';
@@ -50,7 +51,7 @@ export interface CivWelcomeOpts {
   onClose: () => void;
 }
 
-let open: { opts: CivWelcomeOpts; musicStarted: boolean } | null = null;
+let open: { opts: CivWelcomeOpts; musicStarted: boolean; fit: ReturnType<typeof bindEventViewport> } | null = null;
 
 function esc(value: unknown): string {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -67,8 +68,8 @@ function ensureStyles(): void {
   // Tokeny --civ-* z brandTokenVars; fallbacki = wartości z UI/design-tokens-brand-v1.css.
   style.textContent = `
 #${ROOT_ID}{position:fixed;inset:0;z-index:9650;display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.55);padding:16px;box-sizing:border-box;}
-#${ROOT_ID} .cww-card{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;
+  background:rgba(0,0,0,.55);padding:var(--event-top,16px) var(--event-right,16px) var(--event-bottom,16px) var(--event-left,16px);box-sizing:border-box;}
+#${ROOT_ID} .cww-card{width:min(640px,100%);max-height:var(--event-h,calc(100dvh - 32px));min-height:0;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;
   background-color:var(--civ-panel-bg,#121820);background-image:var(--civ-panel-gradient,linear-gradient(180deg,rgba(14,18,28,.98),rgba(8,10,16,.95)));
   color:var(--civ-text-primary,#e8e0c8);border-radius:var(--civ-radius-panel,12px);
   box-shadow:var(--civ-shadow-panel,0 12px 40px rgba(0,0,0,.65));
@@ -83,7 +84,7 @@ function ensureStyles(): void {
 #${ROOT_ID} .cww-name{font-family:var(--civ-font-title,Georgia,'Times New Roman',serif);font-size:24px;font-weight:400;
   line-height:1.2;color:var(--civ-gold-primary,#e8d88a);}
 #${ROOT_ID} .cww-sub{font-size:13px;color:var(--civ-text-muted,#8a8070);margin-top:2px;}
-#${ROOT_ID} .cww-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 18px 8px;font-size:14px;line-height:1.5;}
+#${ROOT_ID} .cww-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;padding:4px 18px 8px;font-size:14px;line-height:1.5;}
 #${ROOT_ID} .cww-scene{display:block;width:100%;height:auto;border-radius:var(--civ-radius-btn,6px);}
 #${ROOT_ID} .cww-contact p{margin:8px 0;}
 #${ROOT_ID} .cww-body:focus-visible{outline:2px solid var(--tg-focus-ring,#e8d88a);outline-offset:-2px;}
@@ -97,8 +98,12 @@ function ensureStyles(): void {
   border-left:3px solid var(--civ-gold-primary,#e8d88a);border-radius:6px;font-style:italic;
   color:var(--civ-text-pergament,#c8b898);}
 #${ROOT_ID} .cww-greet-sig{display:block;margin-top:6px;font-style:normal;font-weight:600;color:var(--civ-gold-dim,#a08030);}
-#${ROOT_ID} .cww-foot{flex:0 0 auto;display:flex;gap:10px;justify-content:flex-end;padding:12px 18px 16px;}
-#${ROOT_ID} .cww-btn{font-family:var(--civ-font-ui,'Segoe UI',Tahoma,sans-serif);font-size:11px;font-weight:600;
+#${ROOT_ID}[data-event-compact] .cww-head{gap:8px;padding:8px 10px;}
+#${ROOT_ID}[data-event-compact] .cww-medal{width:40px;height:40px;flex-basis:40px;}
+#${ROOT_ID}[data-event-compact] .cww-name{font-size:18px;overflow-wrap:anywhere;}
+#${ROOT_ID}[data-event-compact] .cww-foot{padding:7px 10px;}
+#${ROOT_ID} .cww-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:12px 18px 16px;}
+#${ROOT_ID} .cww-btn{max-width:100%;overflow-wrap:anywhere;font-family:var(--civ-font-ui,'Segoe UI',Tahoma,sans-serif);font-size:11px;font-weight:600;
   letter-spacing:.06em;text-transform:uppercase;padding:10px 20px;border-radius:var(--civ-radius-btn,6px);cursor:pointer;
   border:2px solid var(--civ-gold-primary,#e8d88a);background:transparent;color:var(--civ-gold-primary,#e8d88a);}
 #${ROOT_ID} .cww-btn:hover{background:rgba(232,216,138,.08);}
@@ -140,6 +145,7 @@ function close(kind: 'close' | 'audience'): void {
   const description = root?.querySelector<HTMLElement>('.cww-body');
   const scrollTop = description?.scrollTop ?? 0;
   const canReturn = kind === 'audience' && root?.querySelector('[data-event-id="08"]');
+  cur.fit.destroy();
   root?.remove();
   // Audiencja przejmuje muzykę w startDiplomacyMusic: przywitanie cichnie (fade-out),
   // a po nim startują negocjacje tej cywilizacji. Zatrzymanie tutaj wznowiłoby muzykę
@@ -149,7 +155,7 @@ function close(kind: 'close' | 'audience'): void {
     cur.opts.onAudience(() => {
       if (open) return;
       document.body.appendChild(root);
-      open = { opts: cur.opts, musicStarted: false };
+      open = { opts: cur.opts, musicStarted: false, fit: bindEventViewport(root) };
       pushOverlay(OVERLAY_ID, () => close('close'));
       description.scrollTop = scrollTop;
       root.querySelector<HTMLElement>('[data-cww="audience"]')?.focus({ preventScroll: true });
@@ -205,7 +211,7 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
     </div>`;
   document.body.appendChild(root);
 
-  open = { opts, musicStarted: false };
+  open = { opts, musicStarted: false, fit: bindEventViewport(root) };
   if (opts.playMusic) {
     startDiplomacyMusic(opts.civKey);
     open.musicStarted = true;
@@ -225,6 +231,7 @@ export function hideCivWelcomeScreen(): void {
   const cur = open;
   open = null;
   popOverlay(OVERLAY_ID);
+  cur?.fit.destroy();
   document.getElementById(ROOT_ID)?.remove();
   if (cur?.musicStarted) stopDiplomacyMusic();
 }

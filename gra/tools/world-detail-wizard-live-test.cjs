@@ -3,7 +3,7 @@
  * world-detail-wizard-live-test.cjs -- R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1 (obrona r3, pkt 4 / Q69).
  * Przegladarka (Chromium, Playwright) na zbudowanym bundlu kreatora nowej gry:
  *  1. swiezo: „Szczegółowość świata” = Średnia, brak oznaczen i brak napisu „Ustawienia z ostatniej gry”;
- *  2. zmiana na Wysoka: oznaczenie „inne niż standard” przy tej pozycji, wpis w pamieci v4 (settingLabels);
+ *  2. zmiana na Wysoka: złote obramowanie bez plakietki przy tej pozycji, wpis w pamieci v4 (settingLabels);
  *  3. ponowne otwarcie kreatora (ten sam kontekst): pamiec v4 przywraca Wysoka;
  *  4. „Przywróć domyślne”: wraca Średnia, oznaczenia gasna;
  *  5. zapis z Niska w pamieci v4: napis „Ustawienia z ostatniej gry” + wartosc Niska.
@@ -103,11 +103,9 @@ async function withAdv(page, fn) {
 async function wdValue(page) {
   return withAdv(page, async () => ((await wdRow(page).locator('.sv').textContent()) || '').trim());
 }
-async function wdBadgeText(page) {
-  return withAdv(page, async () => {
-    const b = wdRow(page).locator('.np-badge');
-    return (await b.count()) ? ((await b.first().textContent()) || '').trim() : null;
-  });
+async function wdHasBorderWithoutBadge(page) {
+  return withAdv(page, async () => wdRow(page).evaluate(e =>
+    e.classList.contains('np-changed') && !e.querySelector('.np-badge') && !e.textContent.includes('inne niż standard')));
 }
 async function badgeCount(page) {
   return page.locator('.civ-newgame .np-badge').count();
@@ -174,8 +172,7 @@ function lastGamePrefs(wdLabel) {
       console.log('\n[2] zmiana na Wysoka: oznaczenie + zapis w pamieci v4');
       const after = await setWdValue(page1, 'Wysoka');
       check(`po zmianie wartosc Wysoka (zmierzone: ${after})`, after === 'Wysoka', after);
-      const badge = await wdBadgeText(page1);
-      check(`przy „${LABEL}” pojawia sie oznaczenie „inne niż standard” (zmierzone: ${badge})`, !!badge && badge.includes('inne niż standard'), badge);
+      check(`„${LABEL}”: pozostaje obramowanie, bez plakietki tekstowej`, await wdHasBorderWithoutBadge(page1));
       await page1.screenshot({ path: path.join(EVIDENCE_DIR, 'wd-wysoka-kreator.png') });
       const stored = await readStoredLabel(page1);
       check(`pamiec v4 zapisuje world_detail = Wysoka (zmierzone: ${stored})`, stored === 'Wysoka', stored);

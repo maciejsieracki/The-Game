@@ -1,4 +1,5 @@
 import fleetImage from '../assets/events/sea-peoples.webp';
+import { bindEventViewport } from './eventViewport';
 import { LUDY_MORZA_BARB_UNIT_IDS } from '../game/barbarians';
 import { ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { resolveUnitRow, unitToSlug } from './entityCards/registry';
@@ -24,6 +25,18 @@ function ensureSeaPeoplesEntityCardStyles(): void {
   const style = document.createElement('style');
   style.id = SEA_PEOPLES_ENTITY_CARD_STYLE_ID;
   style.textContent = ENTITY_CARD_CSS;
+  document.head.appendChild(style);
+}
+
+function ensureSeaPeoplesRouteStyles(): void {
+  const id = 'civ-sea-peoples-route-fit';
+  if (document.getElementById(id)) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = `
+.entity-card-backdrop.sea-peoples-event-route{box-sizing:border-box;align-items:center;overflow:hidden;padding:var(--event-top,16px) var(--event-right,16px) var(--event-bottom,16px) var(--event-left,16px);}
+.sea-peoples-event-route > .entity-card-dialog{box-sizing:border-box;width:min(660px,100%);max-width:100%;height:min(80dvh,var(--event-h,100%));max-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+.sea-peoples-event-route .entity-card{min-width:0;max-width:100%;overflow-wrap:anywhere;}`;
   document.head.appendChild(style);
 }
 
@@ -83,9 +96,13 @@ export function createSeaPeoplesDescription(returnFocus: (id: string) => void): 
       back.style.margin = '8px auto 0';
       back.addEventListener('click', dismiss);
       backdrop.querySelector<HTMLElement>('.entity-card-dialog')?.prepend(back);
+      ensureSeaPeoplesRouteStyles();
+      backdrop.classList.add('sea-peoples-event-route');
+      const fit = bindEventViewport(backdrop);
       back.focus({ preventScroll: true });
       const observer = new MutationObserver(() => {
         if (backdrop.isConnected) return;
+        fit.destroy();
         observer.disconnect();
         returnFocus(id);
       });

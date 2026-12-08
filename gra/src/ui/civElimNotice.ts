@@ -28,6 +28,7 @@
  * warning variant.
  */
 
+import { bindEventViewport } from './eventViewport';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 
 export interface CivElimNoticeOpts {
@@ -46,6 +47,12 @@ export interface CivElimNoticeOpts {
 
 const STYLE_ID = 'civ-elim-notice-css-v1';
 const HOST_ID = 'civ-elim-notice-host';
+
+let viewportFit: ReturnType<typeof bindEventViewport> | undefined;
+function releaseNoticeViewport(): void {
+  viewportFit?.destroy();
+  viewportFit = undefined;
+}
 
 function ensureStyles(): void {
   if (document.getElementById(STYLE_ID)) return;
@@ -70,6 +77,14 @@ function ensureStyles(): void {
   text-transform:uppercase;white-space:nowrap;cursor:pointer;border:1px solid #6a1212;border-top-color:#f8a8a8;
   color:#2e0808;background:linear-gradient(180deg,#f0a888,#b94a28);}
 #${HOST_ID} .cen-btn:hover{box-shadow:0 0 14px rgba(232,138,138,.4);}
+
+#${HOST_ID}{box-sizing:border-box;padding:var(--event-top,20px) var(--event-right,20px) var(--event-bottom,20px) var(--event-left,20px);overflow:hidden;}
+#${HOST_ID} .cen-card{box-sizing:border-box;width:min(460px,100%);min-width:0;max-height:var(--event-h,100%);display:flex;flex-direction:column;overflow:hidden;}
+#${HOST_ID} .cen-flow{flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;}
+#${HOST_ID} .cen-btnrow{flex:none;box-sizing:border-box;margin:0;padding:0 12px 12px;}
+#${HOST_ID} .cen-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+#${HOST_ID}[data-event-compact] .cen-btnrow{padding:5px 8px;}
+#${HOST_ID}[data-event-compact] .cen-btn{padding:6px 8px;line-height:1.15;}
 `;
   const s = document.createElement('style');
   s.id = STYLE_ID;
@@ -84,6 +99,7 @@ function esc(s: string): string {
 /** Modal ELIMINACJA! — nagłówek, nazwa cywilizacji, szczegóły, jeden przycisk OK. */
 export function showCivElimNotice(opts: CivElimNoticeOpts): void {
   ensureStyles();
+  releaseNoticeViewport();
   document.getElementById(HOST_ID)?.remove();
 
   const civ = (opts.civLabel ?? '').trim() || 'Cywilizacja';
@@ -96,7 +112,7 @@ export function showCivElimNotice(opts: CivElimNoticeOpts): void {
   const backdrop = document.createElement('div');
   backdrop.className = 'cen-backdrop';
 
-  const close = () => { popOverlay('civ-elim-notice'); host.remove(); opts.onClose?.(); };
+  const close = () => { popOverlay('civ-elim-notice'); releaseNoticeViewport(); host.remove(); opts.onClose?.(); };
   backdrop.addEventListener('click', close);
   pushOverlay('civ-elim-notice', close);
 
@@ -114,12 +130,25 @@ export function showCivElimNotice(opts: CivElimNoticeOpts): void {
   card.querySelector('[data-act="close"]')?.addEventListener('click', close);
   card.addEventListener('click', (e) => e.stopPropagation());
 
+  const actions = card.querySelector('.cen-btnrow');
+  if (actions) {
+    actions.remove();
+    const flow = document.createElement('div');
+    flow.className = 'cen-flow';
+    flow.tabIndex = 0;
+    flow.setAttribute('role', 'region');
+    flow.setAttribute('aria-label', 'Treść wydarzenia');
+    flow.append(...Array.from(card.childNodes));
+    card.append(flow, actions);
+  }
   host.appendChild(backdrop);
   host.appendChild(card);
   document.body.appendChild(host);
+  viewportFit = bindEventViewport(host);
 }
 
 export function hideCivElimNotice(): void {
   popOverlay('civ-elim-notice');
+  releaseNoticeViewport();
   document.getElementById(HOST_ID)?.remove();
 }

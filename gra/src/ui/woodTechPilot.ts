@@ -1,3 +1,4 @@
+import { bindEventViewport } from './eventViewport';
 import { popOverlay, pushOverlay } from './escapeOverlayStack';
 
 /**
@@ -78,6 +79,13 @@ const STYLE = `
  #wood-tech-pilot-27 .wood-tech-pilot__art{width:min(260px,calc(100% - 24px));max-width:260px;margin-top:7px;}
  #wood-tech-pilot-27 .wood-tech-pilot__view{padding-top:7px;}
 }
+#wood-tech-pilot-27.wood-tech-pilot-backdrop{box-sizing:border-box;padding:var(--event-top,6px) var(--event-right,6px) var(--event-bottom,6px) var(--event-left,6px);}
+#wood-tech-pilot-27 .wood-tech-pilot{width:min(540px,100%);height:min(80dvh,var(--event-h,100%));max-height:100%;}
+#wood-tech-pilot-27 .wood-tech-pilot__footer button{overflow-wrap:anywhere;}
+#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__art{max-width:260px;margin:0 auto 8px;}
+#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__scroll > .wood-tech-pilot__title{width:100%;margin:0 0 8px;}
+#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__footer{padding:6px 9px;gap:5px;}
+@media(max-width:480px){#wood-tech-pilot-27 .wood-tech-pilot{height:min(88dvh,var(--event-h,100%));}}
 `;
 
 function ensureStyle(): void {
@@ -210,6 +218,21 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
   };
 
   let state: 'summary' | 'detail' = 'summary';
+  let compact = false;
+  let fit: ReturnType<typeof bindEventViewport> | undefined;
+  const placeArtwork = (): void => {
+    if (compact) {
+      if (title.parentElement !== summaryScroll) summaryScroll.prepend(title);
+      if (detailTitle.parentElement !== detailScroll) detailScroll.prepend(detailTitle);
+      const shownScroll = state === 'summary' ? summaryScroll : detailScroll;
+      const shownTitle = state === 'summary' ? title : detailTitle;
+      if (art.parentElement !== shownScroll || art.previousElementSibling !== shownTitle) shownTitle.after(art);
+    } else {
+      if (title.parentElement !== summary) summary.insertBefore(title, summaryScroll);
+      if (detailTitle.parentElement !== detail) detail.insertBefore(detailTitle, detailScroll);
+      if (art.parentElement !== dialog) dialog.insertBefore(art, summary);
+    }
+  };
   let originFocus: HTMLElement | null = null;
   let originSummaryTop = 0;
   let originDetailTop = 0;
@@ -224,6 +247,7 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
     summary.hidden = false;
     back.hidden = true;
     actions.get('detail')!.hidden = false;
+    placeArtwork();
     if (restore) {
       summaryScroll.scrollTop = originSummaryTop;
       requestAnimationFrame(() => (originFocus ?? actions.get('detail'))?.focus({ preventScroll: true }));
@@ -238,6 +262,7 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
     detail.hidden = false;
     back.hidden = false;
     actions.get('detail')!.hidden = true;
+    placeArtwork();
     detailTitle.focus({ preventScroll: true });
     updateCues();
   };
@@ -249,6 +274,8 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
     detail.hidden = state !== 'detail';
     back.hidden = state !== 'detail';
     actions.get('detail')!.hidden = state === 'detail';
+    fit?.refresh();
+    placeArtwork();
     if (state === 'summary') summaryScroll.scrollTop = originSummaryTop;
     else detailScroll.scrollTop = originDetailTop;
     eventScopeActive = true;
@@ -297,6 +324,7 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
   const close = (): void => {
     if (destroyed) return;
     destroyed = true;
+    fit?.destroy();
     if (eventScopeActive) { popOverlay(OVERLAY_ID); eventScopeActive = false; }
     root.removeEventListener('click', onBackdropClick);
     for (const observer of observers) observer.disconnect();
@@ -325,6 +353,13 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
 
   showSummary();
   container.appendChild(root);
+  fit = bindEventViewport(root, value => {
+    if (value !== compact) {
+      compact = value;
+      placeArtwork();
+      updateCues();
+    }
+  });
   title.focus({ preventScroll: true });
   eventScopeActive = true;
   pushOverlay(OVERLAY_ID, close);
@@ -335,6 +370,7 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
+      fit?.destroy();
       if (eventScopeActive) { popOverlay(OVERLAY_ID); eventScopeActive = false; }
       root.removeEventListener('click', onBackdropClick);
       for (const observer of observers) observer.disconnect();
