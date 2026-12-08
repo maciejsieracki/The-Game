@@ -12900,7 +12900,12 @@ export function enforceRiverTreeParentRatio(
         }
         // trimRiverPathRings tnie koniec ścieżki: licz od ujścia (morze zostaje), potem odwróć do kolejności źródło→ujście.
         const trimmed = trimRiverPathRings(hexes, keys.slice().reverse().map((k) => parseHexKey(k)));
-        const shortPath = trimmed.slice().reverse();
+        let shortPath = trimmed.slice().reverse();
+        // R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (punkt 5): zajęte pole przy źródle → skrócenie od strony
+        // źródła (ujście przy morzu zostaje), zamiast odrzucenia całej krótkiej rzeki.
+        let headCut = 0;
+        while (shortPath.length - headCut >= 2 && occupied.has(hexKey(shortPath[headCut]!.q, shortPath[headCut]!.r))) headCut++;
+        if (headCut > 0) shortPath = shortPath.slice(headCut);
         if (shortPath.length < 2) { note(targetKey, 'trimShort', shortPath.length); return false; }
         if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) {
           note(targetKey, 'trimNoSea', shortPath.length);

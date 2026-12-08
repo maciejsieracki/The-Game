@@ -16,7 +16,7 @@ const tag = String(process.pid);
 const entry = path.join(__dirname, `.river-best-effort-entry-${tag}.ts`);
 const bundle = path.join(__dirname, `.river-best-effort-bundle-${tag}.cjs`);
 fs.writeFileSync(entry,
-  `export { enforceRiverTreeParentRatio } from '../src/map/gen-helpers';
+  `export { enforceRiverTreeParentRatio, generateRivers } from '../src/map/gen-helpers';
 export { TerenBazowy } from '../src/types/hex';`, 'utf8');
 esbuild.buildSync({
   entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
@@ -109,6 +109,32 @@ const row = (q0, r, n) => Array.from({ length: n }, (_, i) => ({ q: q0 + i, r })
   for (const c of coords) fixture[`${c.q},${c.r}`] = { terenBazowy: M.TerenBazowy.Laka, rzeka: { obecna: false, krawedzie: [] } };
   const res = M.enforceRiverTreeParentRatio(fixture, [[coords[0], coords[1]]], ['short']);
   assert(res.removedPaths === 1, 'short na masie 7 nadal odrzucany (kontrakt 8–56 bez zmian)');
+}
+
+// 8. Generator (generateRivers, poziom DUŻO = maksimum): wyspa 10×10 (masa 100) na planszy 14×14.
+// Na bazie 032cc1cc5 — 0 rzek (główna odpada: cel długości, brak pełnego 1:4:16). Po zmianie —
+// przebieg skrócony daje główną. Mutacja (przebieg skrócony wyłączony) musi to wykryć.
+function generatorFixture(W, H) {
+  const hexes = {};
+  for (let r = 0; r < H; r++) {
+    for (let q = 0; q < W; q++) {
+      const water = r < 2 || r > H - 3 || q < 2 || q > W - 3;
+      hexes[`${q},${r}`] = { terenBazowy: water ? M.TerenBazowy.Morze : M.TerenBazowy.Laka, rzeka: { obecna: false, krawedzie: [] } };
+    }
+  }
+  return hexes;
+}
+function seededRand(seed0) {
+  let seed = seed0;
+  return () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+}
+{
+  const runOnce = () => M.generateRivers(generatorFixture(14, 14), 14, 14, seededRand(1), { riversTier: 'high' });
+  const res = runOnce();
+  const mains = res.kinds.filter((k) => k === 'main').length;
+  assert(mains >= 1, `generator: wyspa 10×10 na 14×14 (DUŻO) dostaje główną rzekę (main=${mains})`);
+  const again = runOnce();
+  assert(JSON.stringify(res) === JSON.stringify(again), 'generator: ten sam ziarno → identyczny wynik (determinizm przebiegu skróconego)');
 }
 
 console.log(`\n${passed} pass / ${failed} fail`);
