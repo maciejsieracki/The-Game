@@ -312,11 +312,11 @@ Klik docelowy heks — gra pokazuje **trasę** i koszt. Nie wejdziesz na **obce 
 
 ### 13.2. Łodzie rybackie
 
-**Łódź rybacka** jako ulepszenie — tylko na **wybrzeżu** w **twoim** terytorium (i morze przy wybrzeżu miasta). Poza terytorium morze jest niedostępne do budowy łodzi w v1.0.
+Po odkryciu Żeglugi możesz budować **Łodzie rybackie** na **wybrzeżu lub morzu w swoim terytorium**. Pole nie musi mieć ławicy ryb. Poza własnym terytorium nie możesz budować tego ulepszenia.
 
 ### 13.3. Transport morski
 
-Mechanika **zaokrętowania** wojska na morze — status wdrożenia v1.0. Jeśli brak: wojsko lądowe nie pływa; planuj wybrzeża i lądowe obejścia. v2.0 — pełny transport morski.
+Po zbadaniu **Żeglugi** jednostki lądowe mogą się zaokrętować, wchodząc na wodę bez rekrutowania Galery. Nie mogą stamtąd atakować, a zaatakowane na wodzie bronią się słabiej. Po zejściu na ląd wracają do zwykłego działania.
 
 ### 13.4. Priorytet kliknięcia
 

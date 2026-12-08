@@ -22,12 +22,11 @@
 ## Wiki‑M
 
 ### Co robi
-Ulepszenie **Łodzie rybackie** na polu w **twoim terytorium**. Teren: Wybrzeże, Morze (ryby).
-**Warunek:** ławica ryb
+Buduj **Łodzie rybackie** na **wybrzeżu lub morzu** w **swoim terytorium**, po odkryciu Żeglugi. **Ławica ryb nie jest wymagana.** Obowiązują zwykłe warunki budowy i łączenia ulepszeń na jednym polu.
 ### Strategia
 - Buduj z trybu **Budowa** (lewy panel mapy) — koszt w **pracy** ze skarbca imperium.
 - Przypisz heks w **Okolica** miasta, które ma nadwyżkę pracy.
-- Profile auto: **Żywność** / **Produkcja** / **Podatki** — ręczna korekta na kluczowe złoża.
+- Profile auto: **Żywność** / **Produkcja** / **Podatki** — w razie potrzeby ręcznie przypisz pracę do tego pola wodnego.
 **Powiązane:** Budowa na mapie · Okolica miasta
 
 ---
@@ -40,7 +39,7 @@ Ulepszenie **Łodzie rybackie** na polu w **twoim terytorium**. Teren: Wybrzeże
 
 **Zwrot pracy (uproszczenie):** czysty zysk **+6** pracy/t vs bez ulepszenia → **ok. 4 tury** na „odrobienie" 20 pracy (ignorując bazę pola).
 
-**Przykład:** łąka daje 1 żywność/t; **Łodzie rybackie** +6 → **7 żywności/t** z tego heksu dla miasta właściciela.
+**Przykład:** jeśli kwalifikujące się pole wodne daje 1 żywności/t, **Łodzie rybackie** dodają 6 → **7 żywności/t** z tego pola dla miasta właściciela.
 
 ---
 

@@ -20,11 +20,16 @@
   },
   "Garncarstwo": {
     "top5": [
-      { "z": "Top1_GLOWNA", "zdanie": "Spichlerz (wymaga ceramiki) pozwala miastu urosnąć z 5 do 8 mieszkańców." },
+      { "z": "Top1_GLOWNA", "tytul": "Spichlerz: domyślny limit ludności miasta 5 → 8", "powodTytulu": "Wartości domyślne bez Akweduktu; cap wynika z budynku.", "zdanie": "Sam Spichlerz podnosi domyślny limit ludności z 5 do 8 w mieście bez Akweduktu, także bez Ceramiki na utrzymanie." },
       { "z": "Top2", "zdanie": "Ulepszenie na złożu gliny; glina idzie na ceramikę i cegłę." },
       { "z": "Top3", "zdanie": "Przerabia glinę i drewno na ceramikę, której potrzebuje Spichlerz." },
       { "z": "Top4", "zdanie": "Cegielnia jest dostępna od epoki Brązu; cegła jest potrzebna m.in. do zbadania Pisma." },
       { "z": "Top5", "zdanie": "Ulepszenie na złożu soli; sól trafia do magazynu państwa." }
+    ],
+    "cmzZamiany": [
+      { "z": "Zbuduj Spichlerz (gdy masz ceramikę)", "na": "Zbuduj Spichlerz", "powod": "Już budowa zwiększa limit; Ceramika zapewnia osobne premie turowe." },
+      { "z": "podnieść limit ludności miasta z 5 do 8", "na": "podnieść domyślny limit ludności miasta bez Akweduktu z 5 do 8", "powod": "Parametr i premie cywilizacji mogą zmienić rzeczywisty limit." },
+      { "z": "Zbuduj Garncarnię przy dostępie do gliny", "na": "Zbuduj Garncarnię, gdy masz glinę w magazynie państwa", "powod": "Garncarnia wymaga fizycznego zapasu Gliny, a nie aktywnego źródła." }
     ]
   },
   "Murarstwo": {
