@@ -1,43 +1,28 @@
-# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 - raport Evaluatora (Claude), RUNDA 2/5
+# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — Evaluator, runda 3/5
 
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1
-GOAL: hybrydy: dojscie -> salwa wszystkich oszczepow (zasieg 1) -> cios wrecz w tej samej turze; po wyczerpaniu zwykla piechota; brak strzalu z dystansu > 1.
-ZMIANY-COMMIT: oceniany kandydat 424f2380268b79aff4d57d62d22859512880d4e3 (baza a02c5970644d358a99fbc68846f3956b7cd96a86). Allowlista OK: units.json (6 pol "Zasieg ataku (hex)" 2->1, tylko hybrydy), battleScene.ts (+2 linie attackRange), battle-full-move-strike-test.cjs (metryka), raport Operatora. Brak zmian poza zakresem.
+GOAL: niezależna ocena kandydata 10c8a3234 (baza e35a2b8ac); lista zarzutów, bez werdyktu końcowego.
+ZMIANY-COMMIT: allowlista r3 = tylko gra/tools/** (6 plików) + raport operatora; ZERO zmian w gra/src i gra/data (diff e35a2b8ac..10c8a3234 w gra/ dotyczy wyłącznie gra/tools). Brak zmian logiki gry poza zakresem.
 
-## TESTY (odtworzone samodzielnie, liczby z surowego wyjscia; kandydat vs baza BATLOCK-r3-cand 17743c20e)
+TESTY (własny przebieg, worktree detached 10c8a3234, npm ci --ignore-scripts):
 - tsc --noEmit rc=0; logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; unit-power 6/0.
-- battle-engagement-lock-test OK (12 scen., 3 AUTO, violations 0); -mutation-test OK (13 wykrytych).
-- battle-hybrid-salvo-test OK (3 bitwy AUTO; ranged 7/13/12; violations 0).
-- battle-full-move-strike-test: KANDYDAT 4/6 (FAIL (a) piechota msmInf=0; FAIL (a) strzelcy postHitThenMoveRanged=0). BAZA: 6/6. Regresja potwierdzona.
-- battle-routed-pursued-destroyed-test: KANDYDAT 38 PASS / 1 FAIL ("przewaga 2:1 wrecz (ziarno z uciekinierami)": uciekinierzy nie dobiegli do krawedzi [0,0]). BAZA: 39/0. Regresja potwierdzona.
-- NIE ZMIERZONO przeze mnie: pelny zestaw 83 plikow battle-*; pomiar AUTO przed/po (nie wykonal go tez Operator); wlasna mutacja dla testow dowodowych niemozliwa - plik mutacyjny nie istnieje.
+- battle-engagement-lock-test OK (12 scen., 3 bitwy); engagement-lock-mutation-test 13/13 (pierwszy przebieg równoległy: timeout 60 s przy 6 procesach naraz; powtórzony solo: zielony).
+- battle-hybrid-salvo-test OK; battle-hybrid-salvo-mutation-test 5/5; battle-full-move-strike-test 9/9, mutacje 4/4; battle-routed-pursued-destroyed-test 48/0.
+- Własna mutacja: dodanie 'Triari' do HYBRID_SALVO_NAMES -> battle-hybrid-salvo-test dalej OK (rc=0). Ocena: równoważna (Triari nie ma "Ilość pocisków", guard ammoLeft>0), nie zarzut, ale "Triari bez oszczepów" jest sprawdzane po danych, nie zachowaniem.
+- Baza BATLOCK-r3 17743c20e (git archive poza repo) vs kandydat, ten sam przebieg: battle-skip-equals-auto-resolve-test baza 42 ok / 0 fail rc=0; kandydat 30 ok / 12 fail rc=1. battle-collision-arbitration-test: kandydat w moim przebiegu rc=2 TimeoutError (maszyna obciążona 4 procesami); NIE ROZSTRZYGNIĘTE przeze mnie; operator podaje 29 ok/1 FAIL (ziarno 1) vs 30/0 baza.
 
-## ZARZUTY
-1. battle-full-move-strike-test czerwony na kandydacie (4/6 vs 6/6 baza): msmInf=0 (baza 6) i postHitThenMoveRanged=0 (baza 12). Operator tylko zmienil metryke "max jeden cios" (to zamkniete), ale dwie asercje (a) pozostaja czerwone, przyczyna niewyjasniona (hipotezy bez pomiaru moveLeft). Nie wolno przyjac - regresja w gate'ie istniejacym; wymaga naprawy kodu albo uzasadnionej zmiany testu z dowodem.
-2. battle-routed-pursued-destroyed-test 38/1 vs 39/0 baza: przypadek Hastati:20 vs Hastati:10 (obie hybrydy), uciekinierzy nie dobiegaja do krawedzi. Regresja bez wyjasnienia i bez poprawki (Operator sam: "NIE ZAMKNIETE").
-3. Brak pliku gra/tools/battle-hybrid-salvo-mutation-test.cjs (M1-M5 wymagane w dispatchu pkt 4). Plik nie istnieje w drzewie kandydata; brak dowodu, ze test salwy wykrywa mutacje.
-4. battle-hybrid-salvo-test (gra/tools/battle-hybrid-salvo-test.cjs, l.27-29) ma tylko gorna granice (ranged > hybrids => fail; wyjatek regex dla Procarz/Lucznik/Oszczepnik); brak dolnej granicy liczby rzutow, brak asercji liczby oszczepow per jednostka (H3), sily rzutu Q92, ciosu po salwie w tej samej turze, przejscia na zwykla piechote, Triari bez oszczepow, Wojownik germanski/Gaesatae 4. Test nie jest dowodem GOAL.
-5. Brak dowodu "czerwony na bazie -> zielony" dla nowych asercji testu salwy (Operator: nie policzono).
-6. Brak pomiaru AUTO przed/po (szybkosc idx 9, trudnosc 1,05; zestawy rzym_grecja, hastati+lucznicy, hybrydy) - wymagany w dispatchu pkt 5.
-7. Brak pelnego zestawu battle-* baza vs kandydat (83 pliki; tabela rc/pass/fail) - dispatch pkt 6.
-8. Raport Operatora sam ma STATUS BLOCK i deklaruje 5 z 7 zarzutow r1 jako niezamkniete; kandydat nie spelnia kryteriow konca rundy 2 (zamknieto tylko zarzut 6: zasieg w danych - zweryfikowano: 6 pol =1, tsc/unit-power zielone, attackRange zwraca 1 dla hybryd przed wymuszeniem 2).
+ZARZUTY
+1. battle-skip-equals-auto-resolve-test CZERWONY w kandydacie (12 asercji B4/B5/B6, ziarna 1,2,3,7), zielony w bazie (42/0) — zmierzone przeze mnie. Przykład: seed 1 AUTO ocalali 23/28 runda 27 vs SKIP 17/28 runda 29; seed 7 tura 23 vs 26. Regresja bramki battle-* i realna rozbieżność dla gracza (Pomiń bitwę daje inny wynik niż AUTO). Operator nie naprawił i nie udowodnił niezależności od salwy (jego pomiary M1/Triari to tylko deklaracja w raporcie).
+2. battle-pursuit-move-behavior-test T5: asercja `wastedInf == 0` osłabiona do limitu <=3% aktywacji. Dispatch zakazuje osłabiania testów; źródło wzrostu (baza 1/177 = 0,6% -> kandydat 3/254 = 1,2%) niewyjaśnione przyczynowo (raport: "przyczyna szczegółowa NIE ROZSTRZYGNIĘTA"); limit dobrany do zmierzonego kandydata.
+3. battle-routed-pursued-destroyed-test: przypadek "przewaga 2:1 wręcz" ziarno 4 (Hastati:20 vs :10) zmieniony z wymagania uciekinierów na krawędzi na akceptację "wszyscy dobici LUB dobiegli" (osłabienie); ścisła ochrona mechanizmu ucieczki przeniesiona na Wojownika (bez salwy), więc mechanizm ucieczki hybryd nie jest już ściśle chroniony. Pomiar 10 ziaren operatora nie odtworzony przeze mnie.
+4. battle-full-move-strike-test: asercje (a) ruch po ciosie/strzale (piechota, strzelcy) przeniesione na fixtury bez hybryd (Triari, Łucznik+Konnica vs Wojownik); w fixturze z hybrydami nie ma asercji ruchu po ciosie. Operator zmierzył postStrikeMoves 23/21 -> 0/0 (Hastati+Łucznicy) mimo że Hastati/Evocati to wyjątek rzymski (zmiana kąta po ciosie ma zostać, B2/Z3). Wyjątek rzymski dla Hastati/Evocati nie ma teraz testu "ruch po ciosie > 0"; wyjaśnienie "starcie czołowe, rank=0" to hipoteza z sondy, nie niezmiennik. M3 liczona na innych fixturach niż pierwotnie.
+5. battle-dead-unit-e2e entry: w oblężeniu atakujący Hastati podmieniani na Procarzy, by test miał kills>0 — maskuje skutek gry (oblężenie muru bez machin hybrydami: kills=0 w 150 rundach, baza 7). Wymaga akceptacji orkiestratora (zależne od B4).
+6. Pełny zestaw battle-*: kandydat ma 11 plików rc!=0 (dead-unit-e2e, pursuit-move-behavior, collision-arbitration, skip-equals-auto, 3x live rc=2, 3x live rc=1, skip-siege-parity-live timeout); baza zmierzona tylko częściowo (skip-siege-parity-live NIE ZMIERZONO; "przedistniejące" live bez surowych wyników). collision-arbitration ziarno 1 niewyjaśnione. Nie zweryfikowałem wszystkich 84 plików (obciążenie maszyny).
+7. Pomiar AUTO rzym_grecja tylko 1 ziarno (wymagane >=4); kierunek odwrotny do małych zestawów (27->34 rund, ocalali obrońcy 68->40) — nierozstrzygnięty.
+8. Nota: dawna M3 uznana za równoważną na podstawie komentarza i jednego pomiaru; guard `!isHybridSalvo` w canShoot/_unitCanRangedAttack nie ma testu wykrywającego (niski priorytet).
 
-## Potwierdzone pozytywnie
-- Zasieg hybryd w danych =1 dla Hastati, Evocati, Wojownik germanski, Thorakites, Gaesatae, Druzynnik (zarzut 6 r1 zamkniety); Medzaj/inni dystansowi bez zmian w diffie.
-- Zmiana metryki full-move-strike (salvoPair) nie oslabia progow (a); sensowna, ale nie naprawia dwoch pozostalych FAIL.
-- Brak osłabionych testow poza opisana metryka.
-
-## BLOKADY
-Brak infrastrukturalnych.
-
-## RUNDY
-Ocena rundy 2/5. Werdykt koncowy nalezy do Final Control.
-
-## NASTEPNY KROK
-Operator r3: pomiar moveLeft przy ciosie hybrydy i zwiazania lucznikow; naprawa lub uzasadniona korekta full-move-strike i routed-pursued; plik mutacyjny M1-M5; rozbudowa testu salwy (dolna granica, H3, Q92, cios po salwie, Triari); pelny zestaw battle-* i pomiar AUTO przy maksimum.
+Zalecenie dla Final Control: zarzut 1 twardy (regresja zmierzona niezależnie); 2-4 to osłabienia asercji wymagające jawnej akceptacji; 5-8 noty.
 
 DEPLOY/PUSH: NIE WYKONANO
-
-UWAGI-DLA-ORKIESTRATORA: brak tworzenia sesji/zadan; wszystkie testy uruchomione w foreground lub nohup w powloce.
