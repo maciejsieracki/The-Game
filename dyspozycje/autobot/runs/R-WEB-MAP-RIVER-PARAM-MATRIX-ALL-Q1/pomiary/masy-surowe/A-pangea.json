@@ -1,0 +1,233 @@
+{
+  "filtr": "typy=pangea;rozmiary=malenki,maly,standardowy,duzy;ziarna=42,7,123",
+  "wiersze": [
+    {
+      "typ": "pangea",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 42,
+      "liczbaMas": 1,
+      "lad": 2384,
+      "najwieksza": 2384,
+      "druga": 0,
+      "mediana": 2384,
+      "top5": [
+        2384
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 8755
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 7,
+      "liczbaMas": 1,
+      "lad": 2391,
+      "najwieksza": 2391,
+      "druga": 0,
+      "mediana": 2391,
+      "top5": [
+        2391
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 7110
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 123,
+      "liczbaMas": 1,
+      "lad": 2391,
+      "najwieksza": 2391,
+      "druga": 0,
+      "mediana": 2391,
+      "top5": [
+        2391
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 7072
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 42,
+      "liczbaMas": 1,
+      "lad": 4795,
+      "najwieksza": 4795,
+      "druga": 0,
+      "mediana": 4795,
+      "top5": [
+        4795
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 17000
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 7,
+      "liczbaMas": 1,
+      "lad": 4795,
+      "najwieksza": 4795,
+      "druga": 0,
+      "mediana": 4795,
+      "top5": [
+        4795
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 25247
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 123,
+      "liczbaMas": 1,
+      "lad": 4795,
+      "najwieksza": 4795,
+      "druga": 0,
+      "mediana": 4795,
+      "top5": [
+        4795
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 9374
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 42,
+      "liczbaMas": 1,
+      "lad": 11925,
+      "najwieksza": 11925,
+      "druga": 0,
+      "mediana": 11925,
+      "top5": [
+        11925
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 53411
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 7,
+      "liczbaMas": 1,
+      "lad": 11968,
+      "najwieksza": 11968,
+      "druga": 0,
+      "mediana": 11968,
+      "top5": [
+        11968
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 40061
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 123,
+      "liczbaMas": 1,
+      "lad": 11994,
+      "najwieksza": 11994,
+      "druga": 0,
+      "mediana": 11994,
+      "top5": [
+        11994
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 63385
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 42,
+      "liczbaMas": 1,
+      "lad": 24436,
+      "najwieksza": 24436,
+      "druga": 0,
+      "mediana": 24436,
+      "top5": [
+        24436
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 250276
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 7,
+      "liczbaMas": 1,
+      "lad": 24333,
+      "najwieksza": 24333,
+      "druga": 0,
+      "mediana": 24333,
+      "top5": [
+        24333
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 216653
+    },
+    {
+      "typ": "pangea",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 123,
+      "liczbaMas": 1,
+      "lad": 24449,
+      "najwieksza": 24449,
+      "druga": 0,
+      "mediana": 24449,
+      "top5": [
+        24449
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 271060
+    }
+  ]
+}

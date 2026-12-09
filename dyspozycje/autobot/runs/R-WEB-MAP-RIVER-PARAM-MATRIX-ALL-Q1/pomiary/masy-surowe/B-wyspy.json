@@ -1,0 +1,28 @@
+{
+  "filtr": "typy=wyspy;rozmiary=ogromny;ziarna=42",
+  "wiersze": [
+    {
+      "typ": "wyspy",
+      "rozmiar": "ogromny",
+      "dims": [
+        336,
+        238
+      ],
+      "ziarno": 42,
+      "liczbaMas": 75,
+      "lad": 39984,
+      "najwieksza": 4833,
+      "druga": 3873,
+      "mediana": 115,
+      "top5": [
+        4833,
+        3873,
+        1870,
+        1777,
+        1749
+      ],
+      "masMniejszychNiz57": 30,
+      "czasMs": 1127165
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "filtr": "typy=ziemia;rozmiary=malenki,maly,standardowy,duzy;ziarna=42,7,123",
+  "wiersze": [
+    {
+      "typ": "ziemia",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 42,
+      "liczbaMas": 7,
+      "lad": 591,
+      "najwieksza": 360,
+      "druga": 111,
+      "mediana": 36,
+      "top5": [
+        360,
+        111,
+        65,
+        36,
+        12
+      ],
+      "masMniejszychNiz57": 4,
+      "czasMs": 2875
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 7,
+      "liczbaMas": 7,
+      "lad": 591,
+      "najwieksza": 360,
+      "druga": 111,
+      "mediana": 36,
+      "top5": [
+        360,
+        111,
+        65,
+        36,
+        12
+      ],
+      "masMniejszychNiz57": 4,
+      "czasMs": 1887
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 123,
+      "liczbaMas": 7,
+      "lad": 591,
+      "najwieksza": 360,
+      "druga": 111,
+      "mediana": 36,
+      "top5": [
+        360,
+        111,
+        65,
+        36,
+        12
+      ],
+      "masMniejszychNiz57": 4,
+      "czasMs": 1841
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 42,
+      "liczbaMas": 10,
+      "lad": 1220,
+      "najwieksza": 745,
+      "druga": 228,
+      "mediana": 13.5,
+      "top5": [
+        745,
+        228,
+        139,
+        64,
+        18
+      ],
+      "masMniejszychNiz57": 6,
+      "czasMs": 4180
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 7,
+      "liczbaMas": 10,
+      "lad": 1220,
+      "najwieksza": 745,
+      "druga": 228,
+      "mediana": 13.5,
+      "top5": [
+        745,
+        228,
+        139,
+        64,
+        18
+      ],
+      "masMniejszychNiz57": 6,
+      "czasMs": 3256
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 123,
+      "liczbaMas": 10,
+      "lad": 1220,
+      "najwieksza": 745,
+      "druga": 228,
+      "mediana": 13.5,
+      "top5": [
+        745,
+        228,
+        139,
+        64,
+        18
+      ],
+      "masMniejszychNiz57": 6,
+      "czasMs": 3315
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 42,
+      "liczbaMas": 17,
+      "lad": 3078,
+      "najwieksza": 1864,
+      "druga": 910,
+      "mediana": 11,
+      "top5": [
+        1864,
+        910,
+        164,
+        34,
+        21
+      ],
+      "masMniejszychNiz57": 14,
+      "czasMs": 27578
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 7,
+      "liczbaMas": 17,
+      "lad": 3078,
+      "najwieksza": 1864,
+      "druga": 910,
+      "mediana": 11,
+      "top5": [
+        1864,
+        910,
+        164,
+        34,
+        21
+      ],
+      "masMniejszychNiz57": 14,
+      "czasMs": 24585
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 123,
+      "liczbaMas": 17,
+      "lad": 3078,
+      "najwieksza": 1864,
+      "druga": 910,
+      "mediana": 11,
+      "top5": [
+        1864,
+        910,
+        164,
+        34,
+        21
+      ],
+      "masMniejszychNiz57": 14,
+      "czasMs": 37873
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 42,
+      "liczbaMas": 26,
+      "lad": 8156,
+      "najwieksza": 4934,
+      "druga": 2416,
+      "mediana": 6.5,
+      "top5": [
+        4934,
+        2416,
+        423,
+        91,
+        48
+      ],
+      "masMniejszychNiz57": 22,
+      "czasMs": 221816
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 7,
+      "liczbaMas": 26,
+      "lad": 8156,
+      "najwieksza": 4934,
+      "druga": 2416,
+      "mediana": 6.5,
+      "top5": [
+        4934,
+        2416,
+        423,
+        91,
+        48
+      ],
+      "masMniejszychNiz57": 22,
+      "czasMs": 103191
+    },
+    {
+      "typ": "ziemia",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 123,
+      "liczbaMas": 26,
+      "lad": 8156,
+      "najwieksza": 4934,
+      "druga": 2416,
+      "mediana": 6.5,
+      "top5": [
+        4934,
+        2416,
+        423,
+        91,
+        48
+      ],
+      "masMniejszychNiz57": 22,
+      "czasMs": 137303
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Macierze parametrów rzek — wartości efektywne (R-WEB-MAP-RIVER-PARAM-MATRIX-ALL-Q1)
 
+> **AKTUALIZACJA R2 (obrona Operatora, 2026-12-09):** sekcje **G-TYP-*** w tym pliku (wiersze „pangea/kontynenty/wyspy/ziemia” z arytmetycznym lądem = udział × powierzchnia) są **NIEAKTUALNE** dla Wysp i Kontynentów, bo cały ląd to wiele mas. Zastępują je macierze z realnych map: **M-MASS-COUNT / M-MASS-MAX / M-MASS-MED / M-MASS-TIME** (rozkład mas, zmierzony) oraz **G-MEAS-QUOTA / G-MEAS-MOUTH / G-MEAS-COVERAVG / G-MEAS-OVER5** (realne funkcje dla największej zmierzonej masy). Profil rzek: **P-MASS-PROFILE, P-MAP-PROFILE**. Klasy rzek: sekcja R2-K. Stałe brakujące w KOMPLETNOSC: sekcja R2-S. Pełne dane: `PARAMETRY-MACIERZE-R2.md` i `parametry-macierze-r2.json`. Pozostałe sekcje (B-, F-, C-, D-, E-, R-) bez zmian.
+
 Narzędzie: `pomiary/params-dump-v3.cjs` (wywołuje realne funkcje gra/src przez bundle esbuild, baza 19084dc2b). Gra nie jest zmieniana. Wartości NIE są celem zmiany — to inwentarz stanu aktualnego.
 
 Legenda: **stała** = funkcja nie zależy od wymiaru; **zależna od: …** = wymiar wpływający na wartość. Typ lądu: funkcje rzek nie przyjmują typu; typ działa przez masę lądu (sekcja G — przybliżenie, NIE_ZMIERZONO).
