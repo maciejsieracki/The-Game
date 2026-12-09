@@ -32,6 +32,10 @@
 
 Sojusz wymaga zwykle Zaufania od 90 i Relacji od 130. Na czas wspólnej wojny **wymóg Relacji jest zniesiony** — wystarcza Zaufanie 90, które daje premia. Po zakończeniu wojny wracają zwykłe progi. W panelu dyplomacji widać wiersz „Wspólna wojna”.
 
+### Sojusznicy pełni wchodzą do wojny automatycznie
+
+Gdy sojusz jest **pełny**, sojusznik wypowiada wojnę temu, kto wypowiedział wojnę jego sojusznikowi — bez względu na swoją siłę i liczbę trwających wojen. Obowiązują dalej twarde limity: w Epoce Kamienia cywilizacja, która już walczy, nie dołącza do kolejnej wojny (najwyżej jedna naraz), a zwykłe wojny wymagają tury 40. Sojusz **obronny** zachowuje dawne zasady: komputer może odmówić pomocy, gdy jego armia jest słabsza albo gdy ma już inną wojnę.
+
 ### Plusy i minusy
 
 **Dla gracza**
