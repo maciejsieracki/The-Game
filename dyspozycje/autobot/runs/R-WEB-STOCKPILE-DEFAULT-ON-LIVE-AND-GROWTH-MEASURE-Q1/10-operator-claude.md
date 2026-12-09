@@ -23,7 +23,7 @@ BAZA: d16e1d04497b39412922bf79c0cab8e95b3fd1da (origin/main = FALA 979, ROBOCZA 
 | B3 | zapis→wczytanie po ręcznym wyłączeniu | false | wyłączone — zachowane |
 
 Konsola: 0 błędów `pageerror` w obu przebiegach.
-Zrzuty (wycinek panelu, mały): `pomiary/01-A-domyslnie-wlaczone-panel-domyslnie.png`, `pomiary/01-B-wylaczone-recznie-panel-domyslnie.png`, `pomiary/02-A-domyslnie-wlaczone-po-wczytaniu.png`, `pomiary/02-B-wylaczone-recznie-po-wczytaniu.png`. Uwaga: wycinki są bardzo małe i przy ciemnym motywie stan wizualny ON/OFF słabo widać; źródłem dowodu jest odczyt DOM w `live-wynik.json`.
+Zrzuty (wycinek panelu, mały): `pomiary/01-A-domyslnie-wlaczone-panel-domyslnie.png`, `pomiary/01-B-przed-recznym-wylaczeniem-panel-domyslnie.png`, `pomiary/02-A-domyslnie-wlaczone-po-wczytaniu.png`, `pomiary/02-B-wylaczone-recznie-po-wczytaniu.png`. Uwaga: wycinki są bardzo małe i przy ciemnym motywie stan wizualny ON/OFF słabo widać; źródłem dowodu jest odczyt DOM w `live-wynik.json`.
 
 NOTA (ograniczenie kroku): „zapis→wczytanie” to `saveLoadRoundTrip` (realna `buildSaveGameSnapshot` + `restoreGameFromSave`, bez przebudowy mapy i bez zapisu do slotu UI). Nie testowano zapisu przez okno Zapisz/Wczytaj ani wczytania pliku z dysku.
 
