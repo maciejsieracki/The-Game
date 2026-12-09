@@ -67,6 +67,8 @@ check('W2e R1 tura 39', M.evaluateSharedWarAcceptance(ctx({ turn: 39 })) === 'r1
 check('W2f R1 tura 40 przepuszcza', M.evaluateSharedWarAcceptance(ctx({ turn: 40 })) === 'ok');
 check('W2g epoka wymuszona omija R1', M.evaluateSharedWarAcceptance(ctx({ turn: 10, eraForcedWar: true })) === 'ok');
 check('W2h R2 Kamień 1 wojna', M.evaluateSharedWarAcceptance(ctx({ bIsAiInStoneAge: true, bActiveWarCount: 1, turn: 50 })) === 'r2_kamien_limit');
+check('W2h2 R2 Kamień cel X z limitem wojen', M.evaluateSharedWarAcceptance(ctx({ xIsAiInStoneAge: true, xActiveWarCount: 1, turn: 50 })) === 'r2_kamien_limit_cel');
+check('W2h3 R2 cel poza Kamieniem bez blokady', M.evaluateSharedWarAcceptance(ctx({ xIsAiInStoneAge: false, xActiveWarCount: 3, turn: 50 })) === 'ok');
 check('W2i R2 Kamień 0 wojen', M.evaluateSharedWarAcceptance(ctx({ bIsAiInStoneAge: true, bActiveWarCount: 0, turn: 50 })) === 'ok');
 
 // (W3) +90 raz na epizod, clamp
