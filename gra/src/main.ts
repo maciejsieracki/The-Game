@@ -14577,6 +14577,9 @@ async function boot(): Promise<void> {
     setSharedWarWarProvider((o, x) => getDiploRelation(o, x).status === 'wojna');
 
     function runAiAiSharedWarProposals(): void {
+      // ALLY1A r4 (D): flaga reguł wielu wojen OFF = bazowe zachowanie (mechanizm wspólnej wojny wyłączony,
+      // parytet z innymi ścieżkami R1/R2); bramka R1/R2 liczona tą samą funkcją co standardowe wypowiedzenie AI.
+      if (!isWarRulesMultiwarEnabled()) return;
       const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
         let done = false;
@@ -14587,6 +14590,7 @@ async function boot(): Promise<void> {
             const ctx = sharedWarCtxFor(a, b, x);
             if (canProposeSharedWar(ctx) !== 'ok') break;
             if (evaluateSharedWarAcceptance(ctx) !== 'ok') continue;
+            if (interCivWarBlockedForAi(b, x)) continue;
             if (!declareSharedWarOnX(b, x)) continue;
             const granted = grantSharedWarTrust(
               getDiploRelation(a, b).zaufanie, getSharedWarEpisodeState(), a, b, x, turn,
