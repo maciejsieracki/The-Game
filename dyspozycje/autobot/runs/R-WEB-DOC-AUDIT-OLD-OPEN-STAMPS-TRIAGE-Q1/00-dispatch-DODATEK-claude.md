@@ -1,0 +1,2 @@
+# R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE-Q1 — DODATEK orkiestratora (runda 1/5, 2026-12-09)
+Zadanie = 00-dispatch.md w tym katalogu (wiążące). Zadanie czysto analityczne — nie potrzebujesz node_modules ani builda. Dowody z git (git log --all --grep, git log -S), z runs/<ID>/ na gałęzi dispatchów (origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0) i z kodu gra/src na origin/main. MODEL: Operator HAIKU.
