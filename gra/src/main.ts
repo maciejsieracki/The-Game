@@ -966,6 +966,7 @@ import {
   hexSuppressesDepositOverlay,
   improvementDisplayName,
   improvementKeysForHex,
+  IMPROVEMENT_KEYS,
   isLivestockImprovementKey,
   migrateImprovementLayers,
   normalizeImprovementKey,
@@ -17793,6 +17794,70 @@ async function boot(): Promise<void> {
         delete ext.improvementKey;
         hex.ulepszenie = Ulepszenie.Brak;
       }
+    }
+
+    /** Resolve the single layer already selected by the legacy Sea Peoples raid. */
+    function seaPeoplesRaidRemovalPlan(hexKey: string): { destroyed: Ulepszenie; remaining: PlacedLayers } | null {
+      const hex = map.hexes[hexKey];
+      if (!hex || !Object.values(Ulepszenie).includes(hex.ulepszenie) || hex.ulepszenie === Ulepszenie.Brak) return null;
+      const destroyed = hex.ulepszenie;
+      const ext = hex as typeof hex & { ulepszenia?: string[]; improvementKey?: string; zloze?: unknown };
+      const sparse = placedImprovements.get(hexKey);
+      const dense = ext.ulepszenia;
+      const key = ext.improvementKey;
+      const readKey = (raw: unknown): string | undefined => {
+        if (typeof raw !== 'string') return undefined;
+        if (raw === Ulepszenie.Kopalnia) {
+          // No migration default for unknown ore: the raid may only remove a known layer.
+          if (ext.zloze != null && typeof ext.zloze !== 'string') return undefined;
+          const z = typeof ext.zloze === 'string' ? ext.zloze.trim().toLowerCase() : undefined;
+          if (z !== 'zelazo' && z !== 'miedz' && z !== 'ruda'
+            && !(z == null && hex.nakladka === Nakladka.ZlozeRudy)) return undefined;
+          return migrateImprovementLayers([raw], { zloze: z, nakladka: hex.nakladka })[0];
+        }
+        const canonical = normalizeImprovementKey(raw);
+        return canonical && IMPROVEMENT_KEYS.includes(canonical) ? canonical : undefined;
+      };
+      for (const layers of [sparse, dense]) {
+        if (layers === undefined) continue;
+        if (!Array.isArray(layers)) return null;
+        const known = layers.map(readKey);
+        if (known.some(k => k === undefined) || new Set(known).size !== layers.length) return null;
+      }
+      if (sparse !== undefined && dense !== undefined
+        && (sparse.length !== dense.length || sparse.some((k, i) => readKey(k) !== readKey(dense[i])))) return null;
+      const layers = sparse ?? dense ?? (key === undefined ? [] : [key]);
+      if (key !== undefined && (!readKey(key) || !layers.some(k => readKey(k) === readKey(key)))) return null;
+      if (!layers.length) return { destroyed, remaining: [] }; // Old saves may only have the enum field.
+      const hits = layers.flatMap((raw, i) => {
+        const k = readKey(raw);
+        if (!k) return [];
+        const direct = k === destroyed || improvementKeyToUlepszenie(k as ImprovementKey) === destroyed;
+        const mine = destroyed === Ulepszenie.Kopalnia && k === 'kopalnia_miedzi';
+        return direct || mine ? [i] : [];
+      });
+      let selected = hits.length === 1 ? hits[0] : undefined;
+      // The sync writer stores its final layer as improvementKey and assigns
+      // the legacy enum from exactly that layer when the mapping is nonempty.
+      // Demand both independent witnesses before resolving an enum collision.
+      if (hits.length > 1 && destroyed === Ulepszenie.Pastwisko && key !== undefined) {
+        const last = layers.length - 1;
+        const primary = readKey(key);
+        if (hits.includes(last) && primary === readKey(layers[last])
+          && improvementKeyToUlepszenie(primary as ImprovementKey) === destroyed) selected = last;
+      }
+      if (selected === undefined) return null;
+      return { destroyed, remaining: layers.filter((_, n) => n !== selected) };
+    }
+
+    function applySeaPeoplesRaidRemoval(hexKey: string, remaining: PlacedLayers): void {
+      const hex = map.hexes[hexKey]!;
+      if (remaining.length) setPlacedLayersOwned(hexKey, remaining, undefined);
+      else deletePlacedLayersOwned(hexKey);
+      // The sync helper does not reset the enum when the last surviving layer has no legacy equivalent.
+      hex.ulepszenie = Ulepszenie.Brak;
+      syncHexUlepszenieFields(hexKey, remaining);
+      spawnImprovementMesh(hexKey);
     }
 
     function refreshBuildApi(): void {
@@ -49828,7 +49893,11 @@ async function boot(): Promise<void> {
             // R-WEB-SIEGE-LAST-STAND-SORTIE-Q1: barbarzyńskie miasto w ostatniej turze oblężenia.
             barbCmds.unshift(...lastStandSortieCmdsForOwner(BARBARIAN_OWNER_ID));
             if (seaBarbs.length > 0) {
-              const raidTargets = collectSeaRaidTargets(map);
+              // Keep original order and targeting rules, but do not queue a
+              // target the executor cannot resolve to a single actual layer.
+              const raidTargets = collectSeaRaidTargets(map).filter(
+                ({ q, r }) => seaPeoplesRaidRemovalPlan(keyOf(q, r)) !== null,
+              );
               barbCmds.push(...decideSeaPeoplesRaids(
                 seaBarbs, playerUnitsForBarbs, cities, raidTargets, map, seaBarbParams, turn,
                 barbCanEngageOwner,
@@ -49935,14 +50004,13 @@ async function boot(): Promise<void> {
                 } else if (bcmd.type === 'raid') {
                   // TEMAT #15: rajd Ludów Morza — wejście + zniszczenie ulepszenia.
                   const raidKey = keyOf(bcmd.toQ, bcmd.toR);
-                  const raidHex = map.hexes[raidKey];
-                  if (!raidHex || raidHex.ulepszenie === Ulepszenie.Brak) continue;
+                  const raid = seaPeoplesRaidRemovalPlan(raidKey);
+                  if (!raid) continue;
                   if (!canUnitOccupyCityHex(bu.ownerId, bcmd.toQ, bcmd.toR, cities)) continue;
                   // R-WEB-AI-MOVE-RANGE-Q1 r5: ten sam guard zajetosci co w `move`.
                   if (!claimHexForMove(barbOcc, keyOf(bu.q, bu.r), raidKey)) continue;
-                  const destroyed = raidHex.ulepszenie;
-                  raidHex.ulepszenie = Ulepszenie.Brak;
-                  spawnImprovementMesh(raidKey);
+                  const { destroyed } = raid;
+                  applySeaPeoplesRaidRemoval(raidKey, raid.remaining);
                   bu.q = bcmd.toQ;
                   bu.r = bcmd.toR;
                   bu.ruchLeft = 0;
