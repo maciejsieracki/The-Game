@@ -61,9 +61,10 @@ ok(row && row.opts.length === 2 && row.descs.length === 2 && row.descs.every(d =
 ok(!params.nowa_gra.ustawienia.some(s => s.key === 'auto_build_enabled'), 'stary klucz auto_build_enabled USUNIĘTY z ustawień');
 ok(!/auto_build_enabled|Automatyzacja budowy/.test(JSON.stringify(params)), 'ui-params.json: brak starego klucza i etykiety „Automatyzacja budowy”');
 const flow = fs.readFileSync(path.join(SRC, 'ui', 'newGameFlow.ts'), 'utf8');
-const mainIdx = flow.indexOf('renderSettingRows(layout, [');
-const mainBlock = flow.slice(mainIdx, flow.indexOf(']);', mainIdx));
-ok(/'administrators_enabled'/.test(mainBlock), 'newGameFlow: opcja w GŁÓWNEJ siatce ustawień kreatora');
+// Główna siatka = stała SETT_MAIN_GRID_KEYS (od 6721d9bac), renderowana przez renderSettingRows(layout, SETT_MAIN_GRID_KEYS).
+const mainIdx = flow.indexOf('const SETT_MAIN_GRID_KEYS');
+const mainBlock = mainIdx < 0 ? '' : flow.slice(mainIdx, flow.indexOf('];', mainIdx));
+ok(/renderSettingRows\(layout,\s*SETT_MAIN_GRID_KEYS\)/.test(flow) && /'administrators_enabled'/.test(mainBlock), 'newGameFlow: opcja w GŁÓWNEJ siatce ustawień kreatora');
 ok(!/advRowFromSett\(\s*'administrators_enabled'/.test(flow), 'newGameFlow: opcja NIE jest wierszem zaawansowanym');
 ok(/administratorsEnabled:\s*settingValue\('administrators_enabled'\) === 'Włączone'/.test(flow), 'newGameFlow: parametr gry = (wartość === „Włączone”) — brak wyboru => false');
 ok(!/auto_build_enabled|autoBuildEnabled/.test(flow), 'newGameFlow: brak starego klucza/parametru');

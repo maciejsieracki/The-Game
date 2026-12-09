@@ -65,7 +65,8 @@ window.__openWizard();
 
 function launchBrowser() {
   const args = ['--no-sandbox', '--disable-dev-shm-usage'];
-  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  // Kolejność jak w _chrome-path.cjs; brak kandydata -> domyślny Chromium Playwrighta.
+  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require(path.join(__dirname, '_chrome-path.cjs')).resolveChromePath();
   return exe
     ? chromium.launch({ executablePath: exe, headless: true, args })
     : chromium.launch({ headless: true, args });
