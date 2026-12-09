@@ -23,6 +23,7 @@ import {
 } from './diplomacy';
 import type { GameDifficulty } from './difficulty-cost';
 import type { AIDiplomacyCommand } from './ai';
+import { isSharedWarActiveBetween } from './diplomacy-shared-war-proposal';
 import {
   addTreaty,
   type ActiveDeal,
@@ -503,6 +504,7 @@ export function makeDealId(
 function stanceForEval(
   ctx: ProposalEvalContext,
   celAgresorAktywny: boolean,
+  wspolnaWojnaAktywna = false,
 ): ReturnType<typeof aiDiplomacyStance> {
   const responder = ctx.responderPlayer ?? STUB_RESPONDER;
   const proposer = ctx.proposerPlayer ?? STUB_PROPOSER;
@@ -517,6 +519,8 @@ function stanceForEval(
     turnsAtWar: ctx.stanWojny ? Math.max(0, ctx.warState?.turnsAtWar ?? 0) : 0,
     // R-WEB-WAR-AGGRESSOR-FLAG-Q1: proponent (druga strona stance) z aktywną flagą agresora.
     celAgresorAktywny,
+    // ALLY1A (Q118=A): wspólna wojna pary znosi wymóg Relacji rdzenia sojuszu.
+    wspolnaWojnaAktywna,
   };
   return aiDiplomacyStance(responder, proposer, ctx.relation, dipCtx);
 }
@@ -1581,7 +1585,9 @@ function evaluateProposalImpl(
   const score = relationScore(relation);
   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: proponent z aktywną flagą agresora → gorszy próg/chęć (JSON).
   const proponentAgresor = czyAgresorAktywny(proposerOwnerId, ctx.turn);
-  const stance = stanceForEval(ctx, proponentAgresor);
+  // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (Q118=A): trwa wspólna wojna pary proponent–respondent.
+  const wspolnaWojna = isSharedWarActiveBetween(proposerOwnerId, responderOwnerId);
+  const stance = stanceForEval(ctx, proponentAgresor, wspolnaWojna);
 
   // R-WEB-DIPLO-TRUCE-END-PEACE-PRICE-2-Q1 (r2): okno „po rozejmie” — propozycja pokoju GRACZA do AI. AI przyjmuje,
   // gdy pakiet gracza pokrywa cenę pokoju (truceEndPriceRule): waluta surowcowa (pasmo ≤20%) liczy wartość całego
@@ -1731,7 +1737,7 @@ function evaluateProposalImpl(
       // R-WEB-DIPLO-ALLIANCE-THRESHOLD-130-TRUST-90-Q1: rdzeń 130 Relacji + 90 Zaufania
       // (po słodziku/agresorze) wyłącza bramki siły (hegemon, kara siły, słaby proponent); gotowość AI zostaje (runda 2).
       const relThresholdCore = p.progSojuszRelacja - sojuszEase + deltaRelacjiSojusz(proponentAgresor);
-      const coreMet = allianceCoreMet(relation.zaufanie, score, relThresholdCore, p, sojuszEase);
+      const coreMet = allianceCoreMet(relation.zaufanie, score, relThresholdCore, p, sojuszEase, wspolnaWojna);
       const minZ = coreMet
         ? Math.max(0, p.progSojuszZaufanie - sojuszEase)
         : Math.max(0, diplomacyAllianceMinZaufanie(adj, milRatio, p) - sojuszEase);
@@ -1753,7 +1759,7 @@ function evaluateProposalImpl(
       if (relation.zaufanie < minZ) {
         return { accepted: false, pwBalance: -1, reason: `Sojusz wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})` };
       }
-      if (score < minScore) {
+      if (score < minScore && !(wspolnaWojna && coreMet)) {
         return { accepted: false, pwBalance: -1, reason: `Sojusz wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Relację ${score})` };
       }
       if (

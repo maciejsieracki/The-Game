@@ -6721,6 +6721,8 @@ export interface RelacjaWejscie {
   partnerId: string;
   /** R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner ma aktywną flagę agresora (main.ts: czyAgresorAktywny). */
   celAgresorAktywny?: boolean;
+  /** ALLY1A (Q118=A): z partnerem trwa wspólna wojna — wymóg Relacji na sojusz zniesiony, Zaufanie zostaje. */
+  wspolnaWojnaAktywna?: boolean;
   /** Bieżąca relacja (zaufanie + respekt + status). */
   relation: Relation;
   /**
@@ -7451,6 +7453,7 @@ export function decideAIDiplomacy(
       civMatrixDifficulty: difficulty,
       // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner (druga strona stance) z aktywną flagą agresora.
       celAgresorAktywny: rel.celAgresorAktywny === true,
+      wspolnaWojnaAktywna: rel.wspolnaWojnaAktywna === true,
     };
 
     // Missing/unknown owner type must not borrow a civilization's matrix row.
@@ -7883,6 +7886,8 @@ export function decideAIDiplomacy(
       score,
       dipP.progSojuszRelacja + deltaRelacjiSojusz(rel.celAgresorAktywny === true, undefined),
       dipP,
+      0,
+      rel.wspolnaWojnaAktywna === true,
     );
     const minSojuszAlly = p.progSojusz - sojuszAdj.ease.allyThresholdDelta + (sojuszCoreMet ? 0 : sojuszAdj.penaltyAlly) - bias.allyThresholdEase;
     // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner z aktywną flagą agresora — wyższy próg Relacji na sojusz.

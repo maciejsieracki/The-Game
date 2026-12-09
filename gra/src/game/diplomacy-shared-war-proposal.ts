@@ -171,3 +171,41 @@ export function allianceCoreMetDuringSharedWar(
   if (sharedWarActive) return true;
   return relation >= progSojuszRelacja;
 }
+
+/**
+ * ALLY1A krok A: czy między A i B trwa AKTYWNA wspólna wojna? Źródło prawdy = jawny stan epizodów
+ * (klucze `lo-hi-x<X>-t<tura>`, zapisywane w save jako `sharedWarGranted`) + faktyczny stan wojny:
+ * epizod trwa, dopóki OBIE strony nadal są w wojnie z tym samym X. Po zakończeniu wojny (pokój /
+ * rozejm / eliminacja X) zwykłe progi sojuszu wracają. Nie wymaga nowego pola w save.
+ */
+export function isSharedWarActiveForPair(
+  a: number,
+  b: number,
+  granted: readonly string[],
+  atWar: (owner: number, other: number) => boolean,
+): boolean {
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const prefix = `${lo}-${hi}-x`;
+  for (const key of granted) {
+    if (!key.startsWith(prefix)) continue;
+    const m = /^-?\d+--?\d+-x(-?\d+)-t\d+$/.exec(key);
+    if (!m) continue;
+    const x = Number(m[1]);
+    if (atWar(a, x) && atWar(b, x)) return true;
+  }
+  return false;
+}
+
+/** Dostawca stanu wojny (rejestrowany przez silnik, main.ts); null = brak silnika (testy czystych funkcji). */
+let _warProvider: ((owner: number, other: number) => boolean) | null = null;
+
+export function setSharedWarWarProvider(fn: ((owner: number, other: number) => boolean) | null): void {
+  _warProvider = fn;
+}
+
+/** Czy trwa wspólna wojna pary A–B wg stanu epizodów i dostawcy wojny silnika? */
+export function isSharedWarActiveBetween(a: number, b: number): boolean {
+  if (!_warProvider) return false;
+  return isSharedWarActiveForPair(a, b, _grantedEpisodes, _warProvider);
+}

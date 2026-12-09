@@ -58,6 +58,8 @@ import {
   importSharedWarEpisodes,
   getSharedWarEpisodeState,
   grantSharedWarTrust,
+  isSharedWarActiveBetween,
+  setSharedWarWarProvider,
   canProposeSharedWar,
   evaluateSharedWarAcceptance,
   type SharedWarProposalCtx,
@@ -14572,6 +14574,8 @@ async function boot(): Promise<void> {
     /** Przebieg propozycji wspólnej wojny AI→AI na tę turę: każdy AI-A walczący z AI-X proponuje
      * pierwszemu (wg id) AI-B, który może dołączyć; po akceptacji B wypowiada wojnę X, a para A↔B
      * dostaje jednorazowo +wspolnaWojnaZaufanie Zaufania (epizod = para + X + tura startu). */
+    setSharedWarWarProvider((o, x) => getDiploRelation(o, x).status === 'wojna');
+
     function runAiAiSharedWarProposals(): void {
       const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
@@ -26408,6 +26412,8 @@ async function boot(): Promise<void> {
             militaryRatio: militaryRatioFromArmyM(sumArmyMForOwner(p), sumArmyMForOwner(t)),
             currentTurn: turn,
             turnsAtWar: 0,
+            // ALLY1A (Q118=A): wspólna wojna pary znosi wymóg Relacji rdzenia sojuszu.
+            wspolnaWojnaAktywna: isSharedWarActiveBetween(p, t),
           };
           return {
             warStatus: hasTreaty(activeDeals, p, t, RodzajTraktatu.Rozejm) ? 'rozejm' : rel.status,
@@ -26416,6 +26422,7 @@ async function boot(): Promise<void> {
             sharesBorder: ownersShareLandBorderLive(p, t),
             relacja: relationScore(rel),
             zaufanie: rel.zaufanie,
+            wspolnaWojnaAktywna: dipCtx.wspolnaWojnaAktywna,
             // Gotowość celu t wobec proponenta p (ta sama ścieżka co krok NAP i sojusze siostrzane).
             willingness: aiDiplomacyStance(stubOf(t), stubOf(p), rel, dipCtx).willingnessAlly,
             // R-WEB-AI-AI-ALLIANCES-E3-WILLINGNESS-MEASURE-Q1: dane tylko do pomiaru (nie wchodzą do decyzji).
@@ -47782,6 +47789,7 @@ async function boot(): Promise<void> {
                   militaryRatio,
                   currentTurn: turn,
                   turnsAtWar: diploWarStateFor(ownerId, ME()).turnsAtWar, // R-WEB-PEACE-RULES-Q1 R1
+                  wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
                 };
                 const plrTyp = ((player.civType ?? 'rzymianie') as TypCywilizacji);
                 const aiStub: Player = { ownerId, typCywilizacji: aiTyp } as unknown as Player;
@@ -47916,6 +47924,7 @@ async function boot(): Promise<void> {
                   partnerTypCywilizacji: civKeyForOwnerId(ME()),
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: gracz jako partner — flaga agresora (u innych AI).
                   celAgresorAktywny: czyAgresorAktywny(ME(), turn),
+                  wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
                   limitWojenNaturalnaZablokowana: !warLimitPermits(ownerId, ME(), 'naturalna'),
                   hasNapTreaty: hasTreaty(
@@ -47968,6 +47977,7 @@ async function boot(): Promise<void> {
                   partnerTypCywilizacji: civKeyForOwnerId(otherId),
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner AI — flaga agresora wpływa na sojusz/pakt.
                   celAgresorAktywny: czyAgresorAktywny(otherId, turn),
+                  wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, otherId),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
                   limitWojenNaturalnaZablokowana: !warLimitPermits(ownerId, otherId, 'naturalna'),
                   hasNapTreaty: hasTreaty(
