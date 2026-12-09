@@ -156,14 +156,14 @@ assert(true, `inwentarz zapisany (${pozostale.length} pozycji) -- patrz raport o
 
 // --- 5. P-ETYKIETA-KARTA-4750-MIESZANE-SEPARATORY -----------------------------------------------
 // Karta "Wyżywienie i wzrost — szczegóły" (buildRacjeWzrostDetailCard), sekcja "WZROST% —
-// składniki": 7 składników (racje, małe miasto, spichlerz, zdrowie, szczęście, cywilizacja,
-// zaopatrzenie obywateli -- R-ZUZYCIE-SUROWCOW-OBYWATELE 2026-08-10, 7. składnik dołożony do
-// GrowthPercentBreakdown) renderowane przez signed() (przecinek polski) -- wiersz "Łącznie"
+// składniki": 8 składników (racje, małe miasto, spichlerz, zdrowie, szczęście, cywilizacja,
+// trudność gracza, zaopatrzenie obywateli -- R-ZUZYCIE-SUROWCOW-OBYWATELE 2026-08-10 dołożyło
+// zaopatrzenie do GrowthPercentBreakdown; okno regexu 1600 znaków, bo blok z komentarzami ma ~1300) renderowane przez signed() (przecinek polski) -- wiersz "Łącznie"
 // (suma tych składników) renderował surowym szablonem `${view.wzrostProcent}%` (kropka JS).
 // Naprawa: signed() też dla sumy, żeby jedna karta nie mieszała separatorów.
 console.log('\n[5] karta "Wyżywienie i wzrost — szczegóły": sekcja "WZROST% — składniki" — suma przez signed()');
 const detailCardMatch = src.match(
-  /appendDetailSection\(card, 'WZROST% — składniki'\);[\s\S]{0,1200}?gridDetailRow\(\s*g2,\s*\n?\s*'Postęp do \+1 obywatela'/,
+  /appendDetailSection\(card, 'WZROST% — składniki'\);[\s\S]{0,1600}?gridDetailRow\(\s*g2,\s*\n?\s*'Postęp do \+1 obywatela'/,
 );
 assert(detailCardMatch !== null, 'znaleziono blok sekcji "WZROST% — składniki" w buildRacjeWzrostDetailCard');
 if (detailCardMatch) {
@@ -177,7 +177,7 @@ if (detailCardMatch) {
     'stary surowy wzorzec `${view.wzrostProcent}%` (kropka) ZNIKNĄŁ z tego wiersza karty',
   );
   const signedRowCount = (block.match(/`\$\{signed\(/g) || []).length;
-  eq(signedRowCount, 8, '8 wierszy (7 składników + Łącznie) w sekcji woła signed() -- spójny formater w całej karcie');
+  eq(signedRowCount, 9, '9 wierszy (8 składników + Łącznie) w sekcji woła signed() -- spójny formater w całej karcie');
 }
 
 // --- 6. Kontrakt signedPl dla sumy ułamkowej (dokładnie ten scenariusz zgłoszenia) --------------

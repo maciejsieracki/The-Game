@@ -585,14 +585,19 @@ async function main() {
     JSON.stringify(przed.out.foodKeysOnForest) === JSON.stringify(po.out.foodKeysOnForest),
     { przed: przed.out.foodKeysOnForest, po: po.out.foodKeysOnForest });
 
-  // Z galezi wyklucza `lodzie_rybackie` warunek terenu `elevated` (Wzgorza/Gory), bo TERRAIN_ALLOW
-  // dopuszcza lodzie WYLACZNIE na Wybrzezu/Morzu — zbiory rozlaczne, wiec kombinacja jest tu
-  // strukturalnie nieosiagalna i jawny warunek terenu w renderze bylby martwym kodem.
+  // Z galezi wyklucza `lodzie_rybackie` warunek terenu `elevated` (Wzgorza/Gory): zywa regula
+  // terenu lodzi to `case 'lodzie_rybackie'` w improvement-build.ts (isWaterTerrain: Plytkie Morze
+  // albo Morze). Wpis TERRAIN_ALLOW.lodzie_rybackie jest martwy (case wyprzedza default), wiec
+  // test pilnuje zywej reguly, a nie tego wpisu. Zbiory terenow sa rozlaczne z Wzgorza/Gory.
   const IB_SRC = fs.readFileSync(path.join(GRA, 'src', 'map', 'improvement-build.ts'), 'utf8');
-  const lodzieAllow = /lodzie_rybackie:\s*new Set\(\[([^\]]*)\]\)/.exec(IB_SRC);
-  check('TERRAIN_ALLOW.lodzie_rybackie === {Wybrzeze, Morze} (rozlaczne z Wzgorza/Gory)',
-    !!lodzieAllow && /Wybrzeze/.test(lodzieAllow[1]) && /Morze/.test(lodzieAllow[1])
-      && !/Wzgorza|Gory/.test(lodzieAllow[1]), lodzieAllow && lodzieAllow[1]);
+  const SETUP_SRC = fs.readFileSync(path.join(GRA, 'src', 'units', 'setup.ts'), 'utf8');
+  const lodzieCase = /case 'lodzie_rybackie':\s*terrainOk = inPlayerTerritory\(q, r\) && isWaterTerrain\(teren\);/.exec(IB_SRC);
+  check('zywa regula terenu: case lodzie_rybackie -> isWaterTerrain(teren) (bez warunku Wzgorza/Gory)',
+    !!lodzieCase);
+  const waterFn = /export function isWaterTerrain\(t: TerenBazowy\): boolean \{([^}]*)\}/.exec(SETUP_SRC);
+  check('isWaterTerrain === {PlytkieMorze, Morze} (rozlaczne z Wzgorza/Gory)',
+    !!waterFn && /PlytkieMorze/.test(waterFn[1]) && /TerenBazowy\.Morze\b/.test(waterFn[1])
+      && !/Wzgorza|Gory/.test(waterFn[1]), waterFn && waterFn[1]);
 
   const MAIN_SRC = fs.readFileSync(path.join(GRA, 'src', 'main.ts'), 'utf8');
   const opis = MAIN_SRC.slice(
