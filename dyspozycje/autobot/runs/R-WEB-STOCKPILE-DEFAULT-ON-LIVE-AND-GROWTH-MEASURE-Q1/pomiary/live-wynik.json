@@ -1,0 +1,38 @@
+{
+ "dist": "/tmp/claude-0/-home-user-The-Game/cbf4a126-dca3-5f50-bfb0-2a747b18a590/scratchpad/wf-stock/dist-cand",
+ "steps": [
+  {
+   "tag": "A-domyslnie-wlaczone",
+   "step": "po zalozeniu stolicy (domyslnie)",
+   "checked": true,
+   "present": true
+  },
+  {
+   "tag": "A-domyslnie-wlaczone",
+   "step": "po zapis->wczytanie (saveLoadRoundTrip)",
+   "roundTrip": "ok",
+   "checked": true,
+   "present": true
+  },
+  {
+   "tag": "B-wylaczone-recznie",
+   "step": "po zalozeniu stolicy (domyslnie)",
+   "checked": true,
+   "present": true
+  },
+  {
+   "tag": "B-wylaczone-recznie",
+   "step": "po recznym wylaczeniu",
+   "checked": false,
+   "present": true
+  },
+  {
+   "tag": "B-wylaczone-recznie",
+   "step": "po zapis->wczytanie (saveLoadRoundTrip)",
+   "roundTrip": "ok",
+   "checked": false,
+   "present": true
+  }
+ ],
+ "errors": []
+}
