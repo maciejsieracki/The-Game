@@ -6680,7 +6680,13 @@ async function boot(): Promise<void> {
       for (const ownerId of humanOwnerIds) {
         ownerDefaultBudowaProfil.set(ownerId, freshOwnerDefaultBudowaProfilForOwner(0, isBarbarian));
       }
+      // Q110=A (2026-12-09): „Korzystaj z zapasów" WŁĄCZONE domyślnie w nowej grze dla każdego
+      // gracza-człowieka (AI bez zmian — zawsze korzysta z magazynu). Wczytanie zapisu nadpisuje to
+      // wartością z zapisu (loadGame czyści zbiór i czyta meta.autoRationsStockpileOwners).
       autoRationsStockpileOwners.clear();
+      for (const ownerId of humanOwnerIds) {
+        autoRationsStockpileOwners.add(ownerId);
+      }
       ownerDefaultPoziomRacji.clear();
       for (const ownerId of humanOwnerIds) {
         ownerDefaultPoziomRacji.set(ownerId, freshOwnerDefaultPoziomRacji());
