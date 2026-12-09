@@ -26799,6 +26799,8 @@ async function boot(): Promise<void> {
         maxWarsBeforeRefuse: aiSojuszObowiazekParam('ai_sojusz_obowiazek_max_wojny', 1),
         trustToRequestingAlly,
         minTrustHonor: aiSojuszObowiazekParam('ai_sojusz_obowiazek_min_zaufanie', 20),
+        // ALLY1B (Q114=B): sojusz pełny = automatyczne wejście sojusznika (flaga z ai-params.json).
+        pelnyAutomatyczny: aiSojuszObowiazekParam('ai_sojusz_pelny_wejscie_automatyczne', 1) >= 1,
       };
     }
 
@@ -26905,7 +26907,10 @@ async function boot(): Promise<void> {
           // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: sojusznik nie dołącza, gdy limit wojen typu T jest przekroczony.
           if (!isMe(allyId) && !warLimitAllowsDeclaration(allyId, ob.mustDeclareWarOn, typWojny, pendingPrincipal)) continue;
 
-          const obCtx = buildAllianceWarObligationCtx(allyId, ob.mustDeclareWarOn, attackerId, victimId);
+          const obCtx = {
+            ...buildAllianceWarObligationCtx(allyId, ob.mustDeclareWarOn, attackerId, victimId),
+            sojuszPelny: ob.sojuszPelny === true,
+          };
           if (!aiHonorsAllianceWarObligation(allyId, ob.mustDeclareWarOn, attackerId, victimId, obCtx)) {
             if (
               !isMe(allyId)

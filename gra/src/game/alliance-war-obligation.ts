@@ -25,6 +25,14 @@ export interface AllianceWarObligationInput {
   trustToRequestingAlly?: number;
   /** Min. Zaufanie do proszącego sojusznika (domyślnie 20 pkt). */
   minTrustHonor?: number;
+  /**
+   * ALLY1B (Q114=B): obowiązek z sojuszu PEŁNEGO (sojusz_pelny). Gdy `pelnyAutomatyczny` —
+   * sojusznik wchodzi do wojny automatycznie (bez heurystyki N4). Twarde wyjątki R1/R2 są
+   * sprawdzane PRZED tą funkcją (main.ts applyAllianceObligationsOnWar) i nie są tu luzowane.
+   */
+  sojuszPelny?: boolean;
+  /** Flaga parametru `ai_sojusz_pelny_wejscie_automatyczne` (domyślnie wyłączona w czystej funkcji). */
+  pelnyAutomatyczny?: boolean;
 }
 
 const DEFAULT_MIN_RATIO_HONOR = 0.55;
@@ -38,6 +46,7 @@ const DEFAULT_MIN_TRUST_HONOR = 20;
  */
 export function shouldHonorAllianceWarObligation(inp: AllianceWarObligationInput): boolean {
   if (inp.allyId === 0) return true;
+  if (inp.sojuszPelny && inp.pelnyAutomatyczny) return true;
 
   const maxWars = inp.maxWarsBeforeRefuse ?? DEFAULT_MAX_WARS_BEFORE_REFUSE;
   if (inp.activeWarCount >= maxWars) return false;
