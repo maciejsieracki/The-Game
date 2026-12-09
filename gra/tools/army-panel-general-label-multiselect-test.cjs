@@ -44,7 +44,7 @@ function staticGuards() {
 }
 
 const CHROMIUM_CANDIDATES = [
-  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()),
   '/opt/pw-browsers/chromium',
   '/opt/pw-browsers/chromium',
   (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium'),

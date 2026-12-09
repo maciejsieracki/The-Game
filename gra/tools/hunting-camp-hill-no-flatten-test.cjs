@@ -25,7 +25,7 @@ const { execSync } = require('child_process');
 const GRA = path.resolve(__dirname, '..');
 const RUN_ID = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
 const VITE_CFG = path.join(__dirname, `.hunting-camp-vite-${RUN_ID}.config.mts`);
-const FALLBACK_CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+const FALLBACK_CHROME = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath())
   || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium'
     : fs.existsSync((require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium')) ? (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium') : '/opt/pw-browsers/chromium');
 const argOf = (f) => { const i = process.argv.indexOf(f); return i > -1 ? process.argv[i + 1] : null; };

@@ -25,7 +25,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 (async () => {
   const { chromium } = require(path.join(GRA, 'node_modules', 'playwright'));
   const browser = await chromium.launch({
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/opt/pw-browsers/chromium',
+    executablePath: (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) || '/opt/pw-browsers/chromium',
     args: ['--no-sandbox', '--headless=new', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
   });
   try {

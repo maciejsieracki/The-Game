@@ -86,7 +86,7 @@ window.__openWizard();
 
 async function launchBrowser() {
   const args = ['--no-sandbox', '--disable-dev-shm-usage'];
-  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  const exe = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath());
   return exe
     ? chromium.launch({ executablePath: exe, headless: true, args })
     : chromium.launch({ headless: true, args });

@@ -44,7 +44,7 @@ catch (e) { console.error('[empire-stockpile-toggle-style-test] esbuild missing 
 try { ({ chromium } = require(path.join(GRA, 'node_modules', 'playwright'))); }
 catch (e) { console.error('[empire-stockpile-toggle-style-test] playwright missing — npm ci w gra/'); process.exit(1); }
 
-const FALLBACK_CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? '/opt/pw-browsers/chromium';
+const FALLBACK_CHROME = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) ?? '/opt/pw-browsers/chromium';
 const WORK = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'stock-toggle-'));
 const ENTRY = path.join(WORK, 'entry.ts');
 const OUT = path.join(WORK, 'bundle.cjs');

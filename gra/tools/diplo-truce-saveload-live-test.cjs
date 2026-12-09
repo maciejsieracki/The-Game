@@ -80,7 +80,7 @@ async function launchContext(chromium) {
     viewport: { width: 1400, height: 900 },
     args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
   };
-  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  const exe = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath());
   try {
     return await chromium.launchPersistentContext(PROFILE, exe ? { ...opts, executablePath: exe } : opts);
   } catch (e) {
