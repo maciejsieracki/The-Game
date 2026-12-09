@@ -55,8 +55,8 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Garncarstwo' | 'Koło' | 'Żegluga';
-  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'garncarstwo' | 'ko_o' | 'zegluga';
+  techName: 'Budownictwo' | 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Garncarstwo' | 'Koło' | 'Żegluga';
+  expectedId: 'budownictwo' | 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'garncarstwo' | 'ko_o' | 'zegluga';
   imageUrl: string;
   imageAlt: string;
   imageSha256?: string;

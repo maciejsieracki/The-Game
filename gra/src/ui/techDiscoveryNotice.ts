@@ -57,6 +57,7 @@ import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard 
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
 import { mountSailingTechEvent } from './sailingTechEvent';
+import { mountConstructionTechEvent } from './constructionTechEvent';
 import { FARMING_EVENT_ART, POTTERY_EVENT_ART, WHEEL_EVENT_ART, openWheelTechCard, openFarmingTechCard, openPotteryTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
@@ -545,6 +546,15 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
   const tech = (techData as unknown as { technologie: TechRow[] }).technologie
     .find(t => t.Technologia === opts.techName);
   if (!tech) return;
+  if (opts.kind === 'completion' && opts.techName === 'Budownictwo') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountConstructionTechEvent(opts.onOpenTree, () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
   if (opts.kind === 'completion' && opts.techName === 'Rolnictwo') {
     hideTechDiscoveryNotice();
     ensureEntityCardOverrideStyles();
