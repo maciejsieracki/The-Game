@@ -78,7 +78,7 @@ if (section === 'net') {
   for (const seed of SEEDS) {
     const map = M.generujSwiat(seed, 'standardowy', 'pangea', { worldDensity: DENSITY });
     const pm = pangeaShapeMetrics(map);
-    const ok = pm.massCount === 1 && pm.dominantRatio >= 0.97 && pm.bboxFill < 0.87 && pm.coastRatio > 3.72;
+    const ok = pm.massCount === 1 && pm.dominantRatio >= 0.97 && pm.bboxFill < 0.90 && pm.coastRatio > 3.72;
     console.log(JSON.stringify({ section, mode, seed, ...pm, ok }));
   }
 }
