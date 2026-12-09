@@ -1,63 +1,54 @@
-# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — obrona Operatora, runda 3 (odpowiedź na zarzuty Evaluatora 61f780f90)
+# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — Operator, OBRONA r4/5 (Haiku)
 
 STATUS: BLOCK
-DOMAIN: GAME (logika bitwy: salwa hybryd, skip == AUTO)
+DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1
-GOAL: odpowiedzieć na 8 zarzutów Evaluatora na kandydacie 10c8a3234 (przyjąć albo odrzucić z dowodem), usunąć regresje, domknąć pełny zestaw battle-*.
-BAZA KANDYDATA: 10c8a3234 (checkout --detach). BAZA POROWNAWCZA: 17743c20e (archiwum `git archive` w /dev/shm, bez zmian w repo).
-ZMIANY-COMMIT: tylko ten raport (kod gry i testy w tej rundzie NIE zmienione; zob. uzasadnienie przy zarzucie 1).
-
-## Zamknięte / przyjęte
-
-- **Zarzut 3 (M3 w mutacjach): ZAMKNIĘTE.** `node tools/battle-hybrid-salvo-mutation-test.cjs` → `rc=0` na 10c8a3234. Wykryte M1, M2, M3 (salwa nie zużywa oszczepów, spend=0: violations=61), M4, M5. Dawna M3 (strażnik canShoot + rangedBase) jest w sekcji INFO; zob. zarzut 8.
-- **Zarzut 4 (ruch po ciosie, przeniesienie fixtur): CZĘŚCIOWO PRZYJĘTE, z dowodem spójności z regułą.** Pomiar AUTO, 4 ziarna (1–4), maksimum (prędkość 9, trudność 1,05), `battle-engagement-lock-measure.cjs`, baza 17743c20e vs kandydat:
-  - Łucznicy bez hybryd (`lucznicy-vs-piechota`): postStrikeMoves baza `8,6,10,6`, kandydat `8,6,10,6`, rundy identyczne. Dowód, że ścieżka bez hybryd nie zmieniła się.
-  - Hastati+Łucznicy (z hybrydami): baza `23,21,16,22`, kandydat `0,0,0,0`.
-  - Hybrydy: kandydat `0,2,2,2`.
-  - Zero ruchu po ciosie dla hybryd wynika z reguły Q64=A (zatwierdzonej przez właściciela, zob. USTALENIA): piechota STOI po ciosie (wyjątek: zmiana kąta). Stary wynik bazy (ruch Hastati po ciosie) był zachowaniem sprzecznym z Q64, więc asercja „postStrikeMoves > 0” dla hybryd była nieaktualna, a nie regresją. Przyjmuję zarzut, że brakuje osobnej asercji dla hybryd „po ciosie ruch tylko wg zblokowania” — NIE dopisano w tej rundzie (luka otwarta, niski priorytet).
-  - Wyjątek rzymski (Hastati/Evocati bez testu ruchu po ciosie > 0): PRZYJMUJĘ jako lukę; wyjaśnienie „rank=0” było hipotezą, nie niezmiennikiem — NIE ZMIERZONO osobno.
-- **Zarzut 7 (rzym_grecja na 1 ziarnie): CZĘŚCIOWO ZAMKNIĘTE — pomiar na 4 ziarnach (1–4), liczby z surowego JSON (`/dev/shm/belm/{base,cand}.json`):**
-  - rzym_grecja rundy: baza `26,27,27,27` (średnio 26,75), kandydat `34,22,33,31` (średnio 30,0). Ocaleli atakujący 0/0 w obu wersjach, zwycięzca def we wszystkich ośmiu przebiegach. Wydłużenie bitew jest w kierunku zgodnym z zarzutem, ale na 4 ziarnach nie jest systematyczne (ziarno 2 krótsze: 22 vs 27). Przyczyna NIE ROZSTRZYGNIĘTA.
-  - **Nowa obserwacja (ważniejsza niż zarzut):** `bitwa_duza_pole` — baza zwycięzca def we wszystkich 4 ziarnach (rundy 14,27,31,19); kandydat: ziarno 1 wygrywa **atakujący** (rundy 31, ocaleli 18), ziarna 2–4 def (18,21,24). To zmiana zwycięzcy na 1 z 4 ziaren; NIE ZBADANO. Do zgłoszenia orkiestratorowi.
-  - `hastati+lucznicy`: zwycięzca atk we wszystkich ziarnach w obu wersjach; rundy baza `20,12,18,12`, kandydat `13,12,18,11`.
-- **Zarzut 1 (skip == AUTO): PRZYJĘTE — ZREPRODUKOWANE, NIE ZAMKNIĘTE.** Patrz niżej.
-
-## Zarzut 1 — skip == AUTO (battle-skip-equals-auto-resolve-test.cjs, WSKIP_SEEDS=1,2, Chromium)
-
-- Kandydat 10c8a3234: `--- 22 ok, 6 fail`, rc=1. FAIL B4 (seed 1 i 2), B5 (seed 1 i 2), B6 (seed 1 i 2). Seed 1: AUTO runda 27, ocaleli atk 23; SKIP runda 29, atk 17 (lost 11). Seed 2: AUTO runda 18, SKIP runda 17. Czas wirtualny AUTO 77136 ms vs SKIP 79600 ms (seed 1).
-- Baza 17743c20e: `--- 28 ok, 0 fail`, rc=0. SKIP == AUTO dokładnie (seed 1: runda 21/21, czas 60944/60912 ms; seed 2: runda 29/29, czas 83216/83168 ms).
-- Wniosek: różnica pojawia się wraz z kandydatem, bo baza przechodzi dokładnie. Zarzut Evaluatora jest prawdziwy.
-- Hipoteza (NIE ZWERYFIKOWANA): kandydat wiąże salwę z kolejką zdarzeń w `_doHybridSalvo` (lot pocisku → `_singleBlow` → `_engageMelee` → cios wręcz w jednym wywołaniu `done`), a `_runFastForward` (kolejka FF, `_drainTimers`, `_tickProjectiles`) i tryb AUTO (klatki) porządkują te zdarzenia różnie względem innych jednostek. Baza tego nie ma. Nie sprawdzono, czy zależność od kolejności występuje też bez hybryd (wymagałoby wyłączenia isHybridSalvo przy tej samej bazie scen).
-- Uwaga: test nie jest zielony na kandydacie, a to jest warunek końca rundy. Nie złagodzono asercji.
-
-## Zarzuty pozostałe
-
-- **Zarzut 2 (T5 pościg, limit 3%): NIE ZAMKNIĘTE — przyjęte, bez poprawki.** Asercja `wastedInf == 0` zamieniona na limit ≤3% w tym commicie (`59cd8ba16`). Zmierzone 1/177 (baza), 3/254 (kandydat) — zgodne z komentarzem w teście, ale NIE wyjaśniono przyczyny. Dispatch zakazuje osłabiania bez wyjaśnienia; przywrócenie `== 0` wymaga diagnozy (dla których aktywacji konnica/piechota traci pulę). Zostawiam jako dług do r4 — nie uznaję tego za zamknięte.
-- **Zarzut 5 (dead-unit-e2e: Hastati → Procarz w oblężeniu): PRZYJĘTE jako decyzja do akceptacji orkiestratora, nie odrzucam.** Zmiana fixtury (`PRESETS.oblezenie_duze`) miała uzasadnienie: hybrydy o zasięgu 1 nie zadają obrażeń przez mur bez machin (B4), więc przy Hastati kills=0 w 150 rundach. To jest skutek reguły B4, nie błąd testu, a podmiana na Procarzy zmienia test, żeby sprawdzał coś innego. **Wymaga decyzji orkiestratora**: albo akceptacja zmiany fixtury z osobnym testem „hybryda przez mur = 0 obrażeń”, albo powrót do Hastati z oczekiwaniem kills=0.
-- **Zarzut 6 (pełny zestaw battle-*): NIE ZAMKNIĘTE — NIE ZMIERZONO.** Pełnych ok. 83 plików nie uruchomiono w tej rundzie (testy live w Chromium, koszt czasu i dysku; start procesu wykonano dopiero po zmianach w `gra/node_modules`, które są ignorowane przez git). Przedistniejące czerwone pozostają nieznane.
-- **Zarzut 8 (strażnik canShoot i test „Triari w HYBRID_SALVO_NAMES”): PRZYJĘTE jako luka niskiego priorytetu, bez testu.** Sprawdzone: M3s (tylko strażnik canShoot) i M5s (tylko zasięg 2) → violations=0, salwy=7, identycznie jak bez mutacji (seed 5). To dowodzi równoważności na JEDNYM ziarnie, nie w ogóle. Lista nazw (`HYBRID_SALVO_NAMES`) nie ma testu wykrywającego dodanie Triari, bo Triari nie ma pocisków (guard ammoLeft > 0). Nie dopisano w tej rundzie.
-
-## Blokady (dla orkiestratora)
-
-1. Zarzut 1 (skip ≠ AUTO na kandydacie): wymaga osobnej diagnozy (hipoteza wyżej). Bez tego kandydat nie przechodzi `battle-skip-equals-auto-resolve-test`.
-2. Zarzut 2: przyczyna wzrostu `wastedInf` nieznana.
-3. Zarzut 5: decyzja orkiestratora (akceptacja fixtury czy powrót).
-4. Zarzut 6: pełny zestaw battle-* do wykonania (koszt: ok. 83 pliki, część w Chromium).
-5. Nowa obserwacja: zmiana zwycięzcy w `bitwa_duza_pole` na 1 z 4 ziaren (atakujący wygrywa na ziarnie 1 w kandydacie).
-
-## Środowisko i sprzątanie
-
-- `gra/node_modules` zainstalowane przez `npm ci --ignore-scripts` (71 pakietów, ignorowane przez git). Kopia bazy: `/dev/shm/base/gra` (`git archive 17743c20e gra`, z dowiązaniem do node_modules). Pomiary: `/dev/shm/belm/`. Po zakończeniu rundy do usunięcia.
-- Chrome: `/usr/bin/google-chrome` (przez `_chrome-path.cjs`).
-
-## Commit
-
-Commit obejmuje tylko ten plik raportu. Kod gry i testy nie zmienione w tej rundzie.
-
-## Wynik
-
-STATUS: BLOCK — zarzuty 1, 2, 5, 6 nie zamknięte; 3 zamknięty dowodem (rc=0); 4, 7, 8 częściowo; 1 zreprodukowany jako realna regresja (SKIP != AUTO), przyczyna nieustalona.
-
-RUNDY: 3/5 (kolejna runda wymaga decyzji o zarzucie 1 i 5).
-NASTĘPNY KROK: diagnoza rozbieżności skip/AUTO w ścieżce `_doHybridSalvo` (test pomocniczy: ta sama bitwa z wyłączonym isHybridSalvo), decyzja orkiestratora o fixturze dead-unit-e2e, pełny zestaw battle-*.
+GOAL: odpowiedzieć na 3 zarzuty FC r4 (raport Evaluatora 1814a49a2): (1) T5 wastedInf == 0, (2) battle-collision-arbitration ziarno 1, (3) pełny zestaw battle-* baza vs kandydat.
+ZMIANY/COMMIT: ZERO zmian w gra/src i gra/data i gra/tools. Ten raport jest jedynym commitowanym plikiem. Kandydat 314766aa6 bez zmian kodu.
+TESTY: patrz sekcja 2 (pomiar powtórzony na kandydacie, surowe wyniki).
+BLOKADY: zarzut 2 jest potwierdzony i NIE naprawiony w tej rundzie (przyczyna niezdiagnozowana). Zarzut 3 NIE domknięty (brak czasu i miejsca na dysku). Zarzut 1 — patrz sekcja 1.
+RUNDY: 4/5 (obrona); ostatni werdykt FC: FAIL (zarzuty 1-3 z 1814a49a2).
+NASTĘPNY KROK: decyzja orkiestratora: (a) kolejna runda Operatora na zarzut 2 (ping-pong jednostek ustępujących) i na zarzut 3 pełny przebieg bazy, albo (b) zamknięcie tematu z wynikiem BLOCK i przekazaniem zarzutów 2-3 jako osobnego tematu.
 DEPLOY/PUSH: NIE WYKONANO
+
+## 1. Odpowiedź na zarzuty
+
+### Zarzut 1 — T5 wastedInf (battle-pursuit-move-behavior-test)
+Odpowiedź: PRZYJMUJĘ, że asercja `== 0` NIE została przywrócona i kod NIE został zmieniony. Limit 3% zostaje (dispatch r4 pkt 2 dopuszcza limit TYLKO przy legalnej, opisanej przyczynie).
+- Przyczyna (a), seed 1 r12: Łucznik bez pocisków (regułą 1A cofa się i trzyma) — legalne; ta sama klasa występuje na bazie (ziarno 4, komentarz testu).
+- Przyczyna (b), seed 3 r15: Hastati, plan 4 kroki, po arbitrażu 1 krok (kolizja z zaakceptowanym planem sojusznika tej samej fali). Ta przyczyna jest NOWYM zachowaniem wynikającym z arbitrażu piechoty (Hastati). Na bazie 17743c20e ten przypadek na tych ziarnach NIE występował (baza: wastedInf == 0). Uznanie jej za legalną jest oceną Operatora, NIE dowodem — orkiestrator decyduje.
+- Komentarz z przyczynami jest w `gra/tools/battle-pursuit-move-behavior-test.cjs` ok. l. 188-197 (potwierdzone odczytem pliku).
+- Nie uruchamiałem ponownie T5 w tej rundzie (brak czasu/dysku); wyniki z r4 (2/100 = 2%, limit 3) są cytowane z raportu r4, nie zweryfikowane tu.
+
+### Zarzut 2 — battle-collision-arbitration-test, ziarno 1 — POTWIERDZONE
+Odpowiedź: PRZYJMUJĘ, że zarzut jest prawdziwy. Powtórzenie na kandydacie 314766aa6 (świeży node_modules: `npm ci --ignore-scripts`):
+
+Komenda: `cd gra && BCA_PART=live BCA_SEEDS=1 node tools/battle-collision-arbitration-test.cjs` (log: /tmp/wf_r4/coll-cand-s1.log)
+
+Surowy wynik seed 1:
+- `seed 1 {"path":7,"infVsRng":0,"rngVsInf":0,"same":7,"sameBad":0,"swaps":0,"pingpong":2,"pingpongAll":4,"yielders":5,"digest":"a2e7b15dc521bc0ec1d4dbe55f661568","rounds":29,"winner":"atakujacy"}`
+- `BASE (bez arbitrazu) pingpong jednostek ustepujacych 1, wszystkich 4; z arbitrazem 2/4`
+- `FAIL seed 1: arbitraz nie zwieksza ping-ponga A->B->A w 30 rundach (z arbitrazem 2/4 <= baza 1/4)`
+- `WYNIK: 3 ok, 2 FAIL`
+
+Dwa FAIL-e: pierwszy = ten zarzut (ping-pong jednostek ustępujących 2 > 1; łączny ping-pong 4 = 4). Drugi FAIL ("ZMIERZONO lacznie 0 > 0 na ziarnach 1") wynika z tego, że uruchomiłem tylko ziarno 1: na ziarnie 1 nie ma ani jednej kolizji łucznik->piechota (ZMIERZONO 0), więc asercja realności scenariusza jest liczona po wszystkich ziarnach (1,2,3) i tylko ziarno 1 nie wystarcza. To nie jest nowy błąd, ale oznacza, że test w pełnym przebiegu zależy od ziaren 2-3.
+
+Przyczyna: NIEZDIAGNOZOWANA. Ping-pong na ziarnie 1 (`ppDetail`): `atk10@r6def 34,76->35,77->34,76`, `def1@r11atk 33,73->32,73->33,73`, `def3@r7atk 35,77->34,78->35,77`, `def6@r11atk 37,74->36,74->37,74`. Nie ustaliłem, czy któryś z tych ruchów wynika z arbitrażu (ARB_ENABLED), czy z jostle na styku linii — to wymaga trace per aktywacja, którego nie zrobiłem w tej rundzie. Nie naprawiono kodu.
+
+### Zarzut 3 — pełny zestaw battle-* (84 pliki) baza vs kandydat — NIE DOMKNIĘTE
+Odpowiedź: PRZYJMUJĘ. Nie uruchomiłem pełnego zestawu bazy w tej rundzie: po `npm ci` wolne miejsce na dysku spadło do 3,7 GB (limit procesu: sprzątanie wymagane), a pełny przebieg w partiach zajmuje wielokrotność czasu limitu 590 s. Tabela z r4 pozostaje niezweryfikowana dla bazy w zakresie 84 plików (r4 przyznaje: baza tylko dla 16 testów).
+
+## 2. Pomiar wykonany w tej rundzie
+- Kandydat 314766aa6, `checkout --detach`, `npm ci --ignore-scripts` w worktree gra/ (node_modules tylko w worktree, nie commitowane).
+- Jedyny uruchomiony test: battle-collision-arbitration-test, część live, seed 1 (wynik powyżej).
+- Nie uruchomiono: tsc, bramki logic/tech-tree/itp., T5, skip-equals-auto, pomiar AUTO. Te wyniki pochodzą z raportu r4 i NIE zostały tu powtórzone.
+
+## 3. Sugestia dla orkiestratora (poza zakresem, decyzja orkiestratora)
+- Zarzut 2 wymaga trace'u per aktywacja na ziarnie 1 (które ruchy ping-pong pochodzą z arbitrażu). Kolejna runda Operatora powinna zacząć od tego, a nie od nowej hipotezy.
+- Zmiana zasady szyku dla zwykłej piechoty (PATH_RESERVE, przyczyna (b) T5) to decyzja zasad, nie kodu — nie ruszana.
+- Test `battle-collision-arbitration-test` w pełnym przebiegu (seed 1,2,3): asercja realności scenariusza wymaga kolizji łucznik->piechota na co najmniej jednym ziarnie; zweryfikować, że seed 2 lub 3 je daje (nie zmierzone tutaj).
+
+## UWAGI-DLA-ORKIESTRATORA
+1. Obrona NIE zmieniła kodu gry ani testów. Brak poprawki zarzutu 2 = ten temat nie jest gotowy do Evaluatora.
+2. Operator obrony (ja) nie ma kompletnego dowodu, że przyczyna (b) w T5 jest legalna; oceniam ją jako konsekwencję arbitrażu, nie zweryfikowany wniosek.
+3. Dysk: po `npm ci` w worktree wolne 3,7 GB. node_modules w `gra/` tego worktree można usunąć po zakończeniu tematu.
