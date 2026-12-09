@@ -1,0 +1,1093 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "geom": "std",
+  "steps": [
+    {
+      "name": "start-menu",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-intro",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-dalej-1",
+      "status": "OK",
+      "h": "Epoka Startowa"
+    },
+    {
+      "name": "kreator-krok3-cywilizacja",
+      "status": "OK",
+      "wybor": "Grecy"
+    },
+    {
+      "name": "kreator-krok4-wysokosci-kart",
+      "status": "OK",
+      "unikalneWysokosciPx": [
+        101
+      ],
+      "unikalnePrzesuniecieKontrolkiPx": [
+        60
+      ],
+      "dwieOstatnie": [
+        {
+          "lab": "Administratorzy",
+          "h": 101,
+          "top": 1000,
+          "ctlTop": 60
+        },
+        {
+          "lab": "Odkrywanie mapy klawiszem F (t",
+          "h": 101,
+          "top": 1000,
+          "ctlTop": 60
+        }
+      ],
+      "wiersze": 14
+    },
+    {
+      "name": "kreator-szczegolowosc-swiata",
+      "status": "OK",
+      "poZmianieNaWysoka": "Wysoka"
+    },
+    {
+      "name": "kreator-ustaw-maksima",
+      "status": "OK",
+      "ustawien": 24,
+      "nieudane": []
+    },
+    {
+      "name": "kreator-napis-limit-rywali-Kamien",
+      "status": "NIE ZMIERZONO",
+      "tekst": null,
+      "uwaga": "epoka startowa = domyslna (Kamien)"
+    },
+    {
+      "name": "kreator-przywroc-domyslne",
+      "status": "OK (wartosci zmienily sie po kliknieciu)",
+      "przed": "Rozmiar mapy=Standardowy ; Liczba cywilizacji=7 ; Typ świata=Kontynenty ; Miasta-państwa=7 ; Udział lądu na mapie=30% lądu / 70% morze ; Trudność miast-państw=Trudny ; Prędkość gry=Długa ; Wojna epoki=Włączona ; Poziom trudności=Trudny ; Barbarzyńcy=Trudny ; Warunki zwycięstwa=Moc + dominacja ; Chat",
+      "po": "Rozmiar mapy=Standardowy ; Liczba cywilizacji=7 ; Typ świata=Kontynenty ; Miasta-państwa=6 ; Udział lądu na mapie=30% lądu / 70% morze ; Trudność miast-państw=Normalny ; Prędkość gry=Standardowa ; Wojna epoki=Włączona ; Poziom trudności=Normalny ; Barbarzyńcy=Normalny ; Warunki zwycięstwa=Moc + domi"
+    },
+    {
+      "name": "kreator-maksima-przed-startem-readback",
+      "status": "OK",
+      "mainFinal": "Rozmiar mapy=Standardowy ; Liczba cywilizacji=7 ; Typ świata=Kontynenty ; Miasta-państwa=7 ; Udział lądu na mapie=30% lądu / 70% morze ; Trudność miast-państw=Trudny ; Prędkość gry=Długa ; Wojna epoki=Włączona ; Poziom trudności=Trudny ; Barbarzyńcy=Trudny ; Warunki zwycięstwa=Moc + dominacja ; Chatki z nagrodami=Włączone ; Administratorzy=Wyłączone ; Odkrywanie mapy klawiszem F (tryb testowy)=Wył"
+    },
+    {
+      "name": "swiat-wygenerowany",
+      "status": "OK",
+      "sekundy": 96
+    },
+    {
+      "name": "start-zalozenie-stolicy",
+      "status": "OK",
+      "note": "przez hak testowy foundPlayerStartCity (nie klik na mapie)"
+    },
+    {
+      "name": "start-przelacznik-zapasow",
+      "status": "OK (wlaczony domyslnie)"
+    },
+    {
+      "name": "zapis-wczytanie-UI-t14",
+      "status": "BLAD",
+      "blad": "TimeoutError: page.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button.b-menu[data-act=\"menu\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"b-menu\" data-act=\"menu\" title=\"Menu główne\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × wai"
+    },
+    {
+      "name": "25-tur",
+      "status": "OK",
+      "przeszlo": 25,
+      "cel": 25
+    }
+  ],
+  "settings": [
+    {
+      "panel": "glowny",
+      "ustawienie": "Liczba cywilizacji",
+      "zadane": "max liczbowe (7)",
+      "odczytane": "7",
+      "sekwencja": [
+        "7",
+        "4",
+        "5",
+        "7"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Miasta-państwa",
+      "zadane": "max liczbowe (7)",
+      "odczytane": "7",
+      "sekwencja": [
+        "6",
+        "7",
+        "5",
+        "6"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Trudność miast-państw",
+      "zadane": "Trudny",
+      "odczytane": "Trudny",
+      "sekwencja": [
+        "Normalny",
+        "Trudny",
+        "Wyłączone",
+        "Łatwy",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Prędkość gry",
+      "zadane": "Długa",
+      "odczytane": "Długa",
+      "sekwencja": [
+        "Standardowa",
+        "Szybka",
+        "Długa",
+        "Standardowa"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Wojna epoki",
+      "zadane": "Włączona",
+      "odczytane": "Włączona",
+      "sekwencja": [
+        "Włączona",
+        "Wyłączona",
+        "Włączona"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Poziom trudności",
+      "zadane": "Trudny",
+      "odczytane": "Trudny",
+      "sekwencja": [
+        "Normalny",
+        "Trudny",
+        "Łatwy",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Barbarzyńcy",
+      "zadane": "Trudny",
+      "odczytane": "Trudny",
+      "sekwencja": [
+        "Normalny",
+        "Trudny",
+        "Brak",
+        "Łatwy",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Zasięg ruchu",
+      "zadane": "Długi",
+      "odczytane": "Długi",
+      "sekwencja": [
+        "Normalny",
+        "Długi",
+        "Krótki",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Limit miast zakładanych (baza)",
+      "zadane": "20 miast",
+      "odczytane": "20 miast",
+      "sekwencja": [
+        "10 miast",
+        "15 miast",
+        "20 miast",
+        "10 miast"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Wzrost surowców z epoką",
+      "zadane": "Włączone",
+      "odczytane": "Włączone",
+      "sekwencja": [
+        "Wyłączone",
+        "Włączone",
+        "Wyłączone"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Dyplomacja i wojna",
+      "zadane": "Trudna",
+      "odczytane": "Trudna",
+      "sekwencja": [
+        "Łatwa",
+        "Normalna",
+        "Trudna",
+        "Łatwa"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Kultura i religia — dla gracza",
+      "zadane": "Duży wpływ (trudny)",
+      "odczytane": "Duży wpływ (trudny)",
+      "sekwencja": [
+        "Mały wpływ (łatwy)",
+        "Neutralny (normalny)",
+        "Duży wpływ (trudny)",
+        "Mały wpływ (łatwy)"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Kultura i religia — dla komputera (AI)",
+      "zadane": "Duży wpływ (trudny)",
+      "odczytane": "Duży wpływ (trudny)",
+      "sekwencja": [
+        "Mały wpływ (łatwy)",
+        "Neutralny (normalny)",
+        "Duży wpływ (trudny)",
+        "Mały wpływ (łatwy)"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Wymagaj rozpatrzenia ofert handlowych przed końcem tury",
+      "zadane": "Włączona",
+      "odczytane": "Włączona",
+      "sekwencja": [
+        "Włączona",
+        "Wyłączona",
+        "Włączona"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Wzrost ludności",
+      "zadane": "Wysoki",
+      "odczytane": "Wysoki",
+      "sekwencja": [
+        "Normalny",
+        "Wolny",
+        "Wysoki",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Koszty budynków",
+      "zadane": "Wysoki",
+      "odczytane": "Wysoki",
+      "sekwencja": [
+        "Normalny",
+        "Wysoki",
+        "Niski",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Koszty jednostek",
+      "zadane": "Wysoki",
+      "odczytane": "Wysoki",
+      "sekwencja": [
+        "Normalny",
+        "Wysoki",
+        "Niski",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Jakość grafiki mapy",
+      "zadane": "Wysoka",
+      "odczytane": "Wysoka",
+      "sekwencja": [
+        "Średnia",
+        "Wysoka",
+        "Niska",
+        "Średnia"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Szczegółowość świata",
+      "zadane": "Wysoka",
+      "odczytane": "Wysoka",
+      "sekwencja": [
+        "Średnia",
+        "Wysoka",
+        "Niska",
+        "Średnia"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Surowce na mapie",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Rzeki",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Pustynie",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Las",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Góry i wzgórza",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "tura": 1,
+      "przed": 1,
+      "po": 2,
+      "przeszla": true,
+      "obslugaOkienSek": 1.7,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [
+        "x:#civ-welcome-screen-root [data-cww=\"close\"]",
+        "x:#civ-welcome-screen-root [data-cww=\"close\"]",
+        "x:#civ-welcome-screen-root [data-cww=\"close\"]"
+      ],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.6,
+      "czasKlikDoZmianyTurySek": 7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 2,
+      "przed": 2,
+      "po": 3,
+      "przeszla": true,
+      "obslugaOkienSek": 32.5,
+      "akcjeObslugi": [
+        "decyzje:Wymaga decyzjiProdukcja: AtenyKolejka pusta — wybierz budynekOtwórz →",
+        "produkcja-otwarta:true",
+        "wybor-produkcji:Pałac"
+      ],
+      "zamknieteOkna": [
+        "btn:Wroc-na-mape",
+        "x:[aria-label^=\"Zamknij\"]:not(.civ-emp-close)"
+      ],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.8,
+      "czasKlikDoZmianyTurySek": 6.6,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 3,
+      "przed": 3,
+      "po": 7,
+      "przeszla": true,
+      "obslugaOkienSek": 23.8,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 67.3,
+      "czasKlikDoZmianyTurySek": 6.8,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 4,
+      "przed": 7,
+      "po": 9,
+      "przeszla": true,
+      "obslugaOkienSek": 17.6,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 30.9,
+      "czasKlikDoZmianyTurySek": 7.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 5,
+      "przed": 9,
+      "po": 10,
+      "przeszla": true,
+      "obslugaOkienSek": 6,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.4,
+      "czasKlikDoZmianyTurySek": 7.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 6,
+      "przed": 10,
+      "po": 11,
+      "przeszla": true,
+      "obslugaOkienSek": 2.7,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1,
+      "czasKlikDoZmianyTurySek": 79.3,
+      "ponowienia": 1,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 7,
+      "przed": 11,
+      "po": 12,
+      "przeszla": true,
+      "obslugaOkienSek": 2,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.8,
+      "czasKlikDoZmianyTurySek": 8.5,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 8,
+      "przed": 12,
+      "po": 13,
+      "przeszla": true,
+      "obslugaOkienSek": 4.3,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.6,
+      "czasKlikDoZmianyTurySek": 6.9,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 9,
+      "przed": 13,
+      "po": 14,
+      "przeszla": true,
+      "obslugaOkienSek": 5,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 5.5,
+      "czasKlikDoZmianyTurySek": 8.3,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 10,
+      "przed": 14,
+      "po": 15,
+      "przeszla": true,
+      "obslugaOkienSek": 5.5,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [
+        "btn:Zamknij"
+      ],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.8,
+      "czasKlikDoZmianyTurySek": 6,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 11,
+      "przed": 15,
+      "po": 16,
+      "przeszla": true,
+      "obslugaOkienSek": 1.8,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.6,
+      "czasKlikDoZmianyTurySek": 3.9,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 12,
+      "przed": 16,
+      "po": 17,
+      "przeszla": true,
+      "obslugaOkienSek": 2.5,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.4,
+      "czasKlikDoZmianyTurySek": 5.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 13,
+      "przed": 17,
+      "po": 18,
+      "przeszla": true,
+      "obslugaOkienSek": 3.6,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1,
+      "czasKlikDoZmianyTurySek": 7.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 14,
+      "przed": 18,
+      "po": 19,
+      "przeszla": true,
+      "obslugaOkienSek": 4,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.6,
+      "czasKlikDoZmianyTurySek": 4.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 15,
+      "przed": 19,
+      "po": 20,
+      "przeszla": true,
+      "obslugaOkienSek": 4,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": "Skarbiec pod presją Za ok. 3 tury skarbiec nie wystarczy na koszty tury (zabraknie ok.",
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.2,
+      "czasKlikDoZmianyTurySek": 5.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 16,
+      "przed": 20,
+      "po": 21,
+      "przeszla": true,
+      "obslugaOkienSek": 3.8,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [
+        "x:[aria-label^=\"Zamknij\"]:not(.civ-emp-close)"
+      ],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.9,
+      "czasKlikDoZmianyTurySek": 5.3,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 17,
+      "przed": 21,
+      "po": 22,
+      "przeszla": true,
+      "obslugaOkienSek": 11.1,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [
+        "x:[aria-label^=\"Zamknij\"]:not(.civ-emp-close)",
+        "btn:Zamknij"
+      ],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 5.1,
+      "czasKlikDoZmianyTurySek": 6.6,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 18,
+      "przed": 22,
+      "po": 23,
+      "przeszla": true,
+      "obslugaOkienSek": 12,
+      "akcjeObslugi": [
+        "akcja-karty-blokady:Zwiększ podatek do 80%"
+      ],
+      "zamknieteOkna": [
+        "x:[aria-label^=\"Zamknij\"]:not(.civ-emp-close)",
+        "x:#civ-welcome-screen-root [data-cww=\"close\"]",
+        "akcja:Zwiększ podatek do 80%"
+      ],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 11.1,
+      "czasKlikDoZmianyTurySek": 4.6,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 19,
+      "przed": 23,
+      "po": 24,
+      "przeszla": true,
+      "obslugaOkienSek": 3.2,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.8,
+      "czasKlikDoZmianyTurySek": 4.7,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 20,
+      "przed": 24,
+      "po": 25,
+      "przeszla": true,
+      "obslugaOkienSek": 3.2,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.3,
+      "czasKlikDoZmianyTurySek": 4,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 21,
+      "przed": 25,
+      "po": 26,
+      "przeszla": true,
+      "obslugaOkienSek": 2.1,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [
+        "po:x:[data-act=\"close\"]:not(.civ-emp-close)"
+      ],
+      "poFazieAI": [
+        "x:[data-act=\"close\"]:not(.civ-emp-close)"
+      ],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.7,
+      "czasKlikDoZmianyTurySek": 48.7,
+      "ponowienia": 1,
+      "klikBlad": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.end-turn').first()\u001b[22m\n\u001b",
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 22,
+      "przed": 26,
+      "po": 27,
+      "przeszla": true,
+      "obslugaOkienSek": 4.2,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [
+        "po:x:[data-act=\"close\"]:not(.civ-emp-close)"
+      ],
+      "poFazieAI": [
+        "x:[data-act=\"close\"]:not(.civ-emp-close)"
+      ],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.5,
+      "czasKlikDoZmianyTurySek": 47.6,
+      "ponowienia": 1,
+      "klikBlad": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.end-turn').first()\u001b[22m\n\u001b",
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 23,
+      "przed": 27,
+      "po": 28,
+      "przeszla": true,
+      "obslugaOkienSek": 5.5,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.5,
+      "czasKlikDoZmianyTurySek": 7.3,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 24,
+      "przed": 28,
+      "po": 29,
+      "przeszla": true,
+      "obslugaOkienSek": 4.3,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.3,
+      "czasKlikDoZmianyTurySek": 6.5,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 25,
+      "przed": 29,
+      "po": 30,
+      "przeszla": true,
+      "obslugaOkienSek": 3.3,
+      "akcjeObslugi": [],
+      "zamknieteOkna": [],
+      "poFazieAI": [],
+      "wymagaDecyzji": false,
+      "zapowiedzSkarbca": null,
+      "tytulBlokady": null,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 1.3,
+      "czasKlikDoZmianyTurySek": 5.2,
+      "ponowienia": 0,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    }
+  ],
+  "consoleCounts": {
+    "log": 6527,
+    "startGroup": 1,
+    "endGroup": 1,
+    "info": 23,
+    "warning": 94
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "[.WebGL-0x143c001b7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x143c001b7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[clusters] capital-sep: 25 niewykonalne dla 7 civ na 168x120, obnizono do 23",
+    "[.WebGL-0x143c001b7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x143c001b7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[ClusterStart] deferred foreign clusters: założono 43 z 48 (5 odrzuconych przez canFoundCity)",
+    "[EndTurn] triggerPlayerEndTurn: START tura 1",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 2",
+    "[EndTurn] triggerPlayerEndTurn: START tura 2",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 3",
+    "[EndTurn] triggerPlayerEndTurn: START tura 3",
+    "[EndTurn] blocked: endTurnInProgress",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 4",
+    "[EndTurn] triggerPlayerEndTurn: START tura 4",
+    "[EndTurn] blocked: endTurnInProgress",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 5",
+    "[EndTurn] triggerPlayerEndTurn: START tura 5",
+    "[EndTurn] blocked: endTurnInProgress",
+    "[EndTurn] blocked: endTurnInProgress",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 6",
+    "[EndTurn] triggerPlayerEndTurn: START tura 6",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 7",
+    "[EndTurn] triggerPlayerEndTurn: START tura 7",
+    "[EndTurn] blocked: endTurnInProgress",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 8",
+    "[EndTurn] triggerPlayerEndTurn: START tura 8",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 9",
+    "[EndTurn] triggerPlayerEndTurn: START tura 9",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 10",
+    "[EndTurn] triggerPlayerEndTurn: START tura 10",
+    "[NNS-AI 33] tura 11: po ticku skarbiec=-7 spichlerz=12 -> 81/12; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 11",
+    "[EndTurn] triggerPlayerEndTurn: START tura 11",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 12",
+    "[EndTurn] triggerPlayerEndTurn: START tura 12",
+    "[NNS-AI 9] tura 13: po ticku skarbiec=-10 spichlerz=220 -> 82/220; akcje=podatek",
+    "[NNS-AI 33] tura 13: po ticku skarbiec=-8 spichlerz=29 -> 104/29; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 13",
+    "[EndTurn] triggerPlayerEndTurn: START tura 13",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 14",
+    "[EndTurn] triggerPlayerEndTurn: START tura 14",
+    "[NNS-AI 9] tura 15: po ticku skarbiec=-15 spichlerz=368 -> 96/368; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 15",
+    "[EndTurn] triggerPlayerEndTurn: START tura 15",
+    "[NNS-AI 33] tura 16: po ticku skarbiec=-20 spichlerz=74 -> 150/74; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 16",
+    "[EndTurn] triggerPlayerEndTurn: START tura 16",
+    "[NNS-AI 9] tura 17: po ticku skarbiec=-27 spichlerz=536 -> 128/536; akcje=podatek",
+    "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=6 Saldo=-10",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 17",
+    "[EndTurn] triggerPlayerEndTurn: START tura 17",
+    "[NNS-AI 33] tura 18: po ticku skarbiec=-40 spichlerz=192 -> 211/192; akcje=podatek",
+    "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=6 Saldo=-10",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 18",
+    "[EndTurn] triggerPlayerEndTurn: START tura 18",
+    "[NNS-AI 9] tura 19: po ticku skarbiec=-56 spichlerz=841 -> 143/841; akcje=podatek",
+    "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=6 Saldo=-10",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 19",
+    "[EndTurn] triggerPlayerEndTurn: START tura 19",
+    "[NNS-AI 33] tura 20: po ticku skarbiec=-44 spichlerz=30 -> 273/30; akcje=podatek",
+    "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=6 Saldo=-10",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 20",
+    "[EndTurn] triggerPlayerEndTurn: START tura 20",
+    "[NNS-AI 53] tura 21: po ticku skarbiec=-2 spichlerz=20 -> 14/20; akcje=podatek",
+    "[NNS-AI 1] tura 21: po ticku skarbiec=-5 spichlerz=418 -> 192/418; akcje=podatek",
+    "[NNS-AI 9] tura 21: po ticku skarbiec=-79 spichlerz=1199 -> 126/1199; akcje=podatek",
+    "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=6 Saldo=-10",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 21",
+    "[EndTurn] triggerPlayerEndTurn: START tura 21",
+    "[NNS-AI 9] tura 22: po ticku skarbiec=-23 spichlerz=1208 -> 221/1208; akcje=podatek",
+    "[Ekonomia] Deficyt! Utrzymanie=16 Dochod=6 Saldo=-10",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 22",
+    "[EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)",
+    "[EndTurn] triggerPlayerEndTurn: START tura 22",
+    "[NNS-AI 53] tura 23: po ticku skarbiec=-1 spichlerz=38 -> 15/38; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 23",
+    "[EndTurn] triggerPlayerEndTurn: START tura 23",
+    "[NNS-AI 9] tura 24: po ticku skarbiec=-64 spichlerz=1726 -> 310/1726; akcje=podatek",
+    "[NNS-AI 33] tura 24: po ticku skarbiec=-55 spichlerz=1411 -> 460/1411; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 24",
+    "[EndTurn] triggerPlayerEndTurn: START tura 24",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 25",
+    "[EndTurn] triggerPlayerEndTurn: START tura 25",
+    "[NNS-AI 1] tura 26: po ticku skarbiec=-3 spichlerz=1766 -> 333/1766; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 26",
+    "[EndTurn] triggerPlayerEndTurn: START tura 26",
+    "[NNS-AI 9] tura 27: po ticku skarbiec=-69 spichlerz=3625 -> 446/3625; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 27",
+    "[EndTurn] triggerPlayerEndTurn: START tura 27",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 28",
+    "[EndTurn] triggerPlayerEndTurn: START tura 28",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 29",
+    "[EndTurn] triggerPlayerEndTurn: START tura 29",
+    "[NNS-AI 9] tura 30: po ticku skarbiec=-80 spichlerz=6292 -> 548/6292; akcje=podatek"
+  ],
+  "pageErrors": [],
+  "crashes": [],
+  "rawLog": "konsola-d-1920x1080.log",
+  "summaryAfterMax": "TWÓJ START (PODGLĄD) Stolica Ateny, 7 rywali miast-państw, 6 obcych cywilizacji na mapie",
+  "settingsFinalOk": true,
+  "mainFinal": "Rozmiar mapy=Standardowy ; Liczba cywilizacji=7 ; Typ świata=Kontynenty ; Miasta-państwa=7 ; Udział lądu na mapie=30% lądu / 70% morze ; Trudność miast-państw=Trudny ; Prędkość gry=Długa ; Wojna epoki=Włączona ; Poziom trudności=Trudny ; Barbarzyńcy=Trudny ; Warunki zwycięstwa=Moc + dominacja ; Chatki z nagrodami=Włączone ; Administratorzy=Wyłączone ; Odkrywanie mapy klawiszem F (tryb testowy)=Wyłączone",
+  "worldStart": 1796851719537,
+  "worldSeconds": 96,
+  "stockToggle": {
+    "checked": true,
+    "widoczny": true
+  },
+  "saveLoad": {
+    "tura": 14,
+    "przed": {
+      "turn": 14,
+      "cities": 77,
+      "units": 115,
+      "hud": "Skarbiec 45 +4 / +4 Praca 66 +6 / +6 Spichlerz 1 +1 / +1 Handel 0 / 0 Nauka 78 +7 / +7 Surowce +56 / +52 Epoka kamienia 2k (2) 279 MOC Armia 2 +2 Miasta 1 0 Obywatele 2 0 Kultura 0 0 Religia 1 0 CIVPEDIA MENU − 100% + ⛶ WYDARZENIA Dyplomacja 0 Ważne 0 Inne 0 Brak wydarzeń w tej turze. WYKONAJ ZAKOŃC"
+    },
+    "stockPrzed": {
+      "checked": true,
+      "widoczny": true
+    },
+    "ok": false,
+    "blad": "TimeoutError: page.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button.b-menu[data-act=\"menu\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"b-menu\" data-act=\"menu\" title=\"Menu główne\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × wai"
+  },
+  "turnLoopSeconds": 771,
+  "uniqueConsoleErrors": [],
+  "uniqueConsoleWarnings": [
+    "[.WebGL-0x143c001b7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[clusters] capital-sep: 25 niewykonalne dla 7 civ na 168x120, obnizono do 23",
+    "[.WebGL-0x143c001b7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[ClusterStart] deferred foreign clusters: założono 43 z 48 (5 odrzuconych przez canFoundCity)",
+    "[EndTurn] triggerPlayerEndTurn: START tura 1",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 2",
+    "[EndTurn] triggerPlayerEndTurn: START tura 2",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 3",
+    "[EndTurn] triggerPlayerEndTurn: START tura 3",
+    "[EndTurn] blocked: endTurnInProgress",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 4",
+    "[EndTurn] triggerPlayerEndTurn: START tura 4",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 5",
+    "[EndTurn] triggerPlayerEndTurn: START tura 5",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 6",
+    "[EndTurn] triggerPlayerEndTurn: START tura 6",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 7",
+    "[EndTurn] triggerPlayerEndTurn: START tura 7",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 8",
+    "[EndTurn] triggerPlayerEndTurn: START tura 8",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 9",
+    "[EndTurn] triggerPlayerEndTurn: START tura 9",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 10",
+    "[EndTurn] triggerPlayerEndTurn: START tura 10",
+    "[NNS-AI 33] tura 11: po ticku skarbiec=-7 spichlerz=12 -> 81/12; akcje=podatek",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 11",
+    "[EndTurn] triggerPlayerEndTurn: START tura 11",
+    "[EndTurn] triggerPlayerEndTurn: DONE tura 12",
+    "[EndTurn] triggerPlayerEndTurn: START tura 12",
+    "[NNS-AI 9] tura 13: po ticku skarbiec=-10 spichlerz=220 -> 82/220; akcje=podatek"
+  ],
+  "consoleErrorCount": 0
+}

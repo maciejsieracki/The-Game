@@ -1,0 +1,452 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "geom": "max",
+  "steps": [
+    {
+      "name": "start-menu",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-intro",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-dalej-1",
+      "status": "OK",
+      "h": "Epoka Startowa"
+    },
+    {
+      "name": "kreator-krok3-cywilizacja",
+      "status": "OK",
+      "wybor": "Grecy"
+    },
+    {
+      "name": "kreator-krok4-wysokosci-kart",
+      "status": "OK",
+      "unikalneWysokosciPx": [
+        101
+      ],
+      "unikalnePrzesuniecieKontrolkiPx": [
+        60
+      ],
+      "dwieOstatnie": [
+        {
+          "lab": "Administratorzy",
+          "h": 101,
+          "top": 1000,
+          "ctlTop": 60
+        },
+        {
+          "lab": "Odkrywanie mapy klawiszem F (t",
+          "h": 101,
+          "top": 1000,
+          "ctlTop": 60
+        }
+      ],
+      "wiersze": 14
+    },
+    {
+      "name": "kreator-szczegolowosc-swiata",
+      "status": "OK",
+      "poZmianieNaWysoka": "Wysoka"
+    },
+    {
+      "name": "kreator-ustaw-maksima",
+      "status": "OK",
+      "ustawien": 26,
+      "nieudane": []
+    },
+    {
+      "name": "kreator-napis-limit-rywali-Kamien",
+      "status": "NIE ZMIERZONO",
+      "tekst": null,
+      "uwaga": "epoka startowa = domyslna (Kamien)"
+    },
+    {
+      "name": "kreator-przywroc-domyslne",
+      "status": "OK (wartosci zmienily sie po kliknieciu)",
+      "przed": "Rozmiar mapy=Bardzo ogromny ; Liczba cywilizacji=8 ; Typ świata=Kontynenty ; Miasta-państwa=9 ; Udział lądu na mapie=80% lądu / 20% morze ; Trudność miast-państw=Trudny ; Prędkość gry=Długa ; Wojna epoki=Włączona ; Poziom trudności=Trudny ; Barbarzyńcy=Trudny ; Warunki zwycięstwa=Moc + dominacja ; C",
+      "po": "Rozmiar mapy=Standardowy ; Liczba cywilizacji=7 ; Typ świata=Kontynenty ; Miasta-państwa=6 ; Udział lądu na mapie=30% lądu / 70% morze ; Trudność miast-państw=Normalny ; Prędkość gry=Standardowa ; Wojna epoki=Włączona ; Poziom trudności=Normalny ; Barbarzyńcy=Normalny ; Warunki zwycięstwa=Moc + domi"
+    },
+    {
+      "name": "kreator-maksima-przed-startem-readback",
+      "status": "OK",
+      "mainFinal": "Rozmiar mapy=Bardzo ogromny ; Liczba cywilizacji=8 ; Typ świata=Kontynenty ; Miasta-państwa=9 ; Udział lądu na mapie=80% lądu / 20% morze ; Trudność miast-państw=Trudny ; Prędkość gry=Długa ; Wojna epoki=Włączona ; Poziom trudności=Trudny ; Barbarzyńcy=Trudny ; Warunki zwycięstwa=Moc + dominacja ; Chatki z nagrodami=Włączone ; Administratorzy=Wyłączone ; Odkrywanie mapy klawiszem F (tryb testowy)="
+    },
+    {
+      "name": "wyjatek",
+      "status": "BLAD",
+      "msg": "Error: page.waitForFunction: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /usr/bin/google-chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-backgrou"
+    }
+  ],
+  "settings": [
+    {
+      "panel": "glowny",
+      "ustawienie": "Rozmiar mapy",
+      "zadane": "Bardzo ogromny",
+      "odczytane": "Bardzo ogromny",
+      "sekwencja": [
+        "Standardowy",
+        "Duży",
+        "Ogromny",
+        "Bardzo ogromny",
+        "Maleńki",
+        "Mały",
+        "Standardowy"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Udział lądu na mapie",
+      "zadane": "80% lądu / 20% morze",
+      "odczytane": "80% lądu / 20% morze",
+      "sekwencja": [
+        "30% lądu / 70% morze",
+        "20% lądu / 80% morze",
+        "80% lądu / 20% morze",
+        "70% lądu / 30% morze",
+        "60% lądu / 40% morze",
+        "50% lądu / 50% morze",
+        "40% lądu / 60% morze",
+        "30% lądu / 70% morze"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Liczba cywilizacji",
+      "zadane": "max liczbowe (8)",
+      "odczytane": "8",
+      "sekwencja": [
+        "7",
+        "8"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Miasta-państwa",
+      "zadane": "max liczbowe (9)",
+      "odczytane": "9",
+      "sekwencja": [
+        "8",
+        "9"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Trudność miast-państw",
+      "zadane": "Trudny",
+      "odczytane": "Trudny",
+      "sekwencja": [
+        "Normalny",
+        "Trudny",
+        "Wyłączone",
+        "Łatwy",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Prędkość gry",
+      "zadane": "Długa",
+      "odczytane": "Długa",
+      "sekwencja": [
+        "Standardowa",
+        "Szybka",
+        "Długa",
+        "Standardowa"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Wojna epoki",
+      "zadane": "Włączona",
+      "odczytane": "Włączona",
+      "sekwencja": [
+        "Włączona",
+        "Wyłączona",
+        "Włączona"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Poziom trudności",
+      "zadane": "Trudny",
+      "odczytane": "Trudny",
+      "sekwencja": [
+        "Normalny",
+        "Trudny",
+        "Łatwy",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "glowny",
+      "ustawienie": "Barbarzyńcy",
+      "zadane": "Trudny",
+      "odczytane": "Trudny",
+      "sekwencja": [
+        "Normalny",
+        "Trudny",
+        "Brak",
+        "Łatwy",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Zasięg ruchu",
+      "zadane": "Długi",
+      "odczytane": "Długi",
+      "sekwencja": [
+        "Normalny",
+        "Długi",
+        "Krótki",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Limit miast zakładanych (baza)",
+      "zadane": "20 miast",
+      "odczytane": "20 miast",
+      "sekwencja": [
+        "10 miast",
+        "15 miast",
+        "20 miast",
+        "10 miast"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Wzrost surowców z epoką",
+      "zadane": "Włączone",
+      "odczytane": "Włączone",
+      "sekwencja": [
+        "Wyłączone",
+        "Włączone",
+        "Wyłączone"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Dyplomacja i wojna",
+      "zadane": "Trudna",
+      "odczytane": "Trudna",
+      "sekwencja": [
+        "Łatwa",
+        "Normalna",
+        "Trudna",
+        "Łatwa"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Kultura i religia — dla gracza",
+      "zadane": "Duży wpływ (trudny)",
+      "odczytane": "Duży wpływ (trudny)",
+      "sekwencja": [
+        "Mały wpływ (łatwy)",
+        "Neutralny (normalny)",
+        "Duży wpływ (trudny)",
+        "Mały wpływ (łatwy)"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Kultura i religia — dla komputera (AI)",
+      "zadane": "Duży wpływ (trudny)",
+      "odczytane": "Duży wpływ (trudny)",
+      "sekwencja": [
+        "Mały wpływ (łatwy)",
+        "Neutralny (normalny)",
+        "Duży wpływ (trudny)",
+        "Mały wpływ (łatwy)"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Wymagaj rozpatrzenia ofert handlowych przed końcem tury",
+      "zadane": "Włączona",
+      "odczytane": "Włączona",
+      "sekwencja": [
+        "Włączona",
+        "Wyłączona",
+        "Włączona"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Wzrost ludności",
+      "zadane": "Wysoki",
+      "odczytane": "Wysoki",
+      "sekwencja": [
+        "Normalny",
+        "Wolny",
+        "Wysoki",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Koszty budynków",
+      "zadane": "Wysoki",
+      "odczytane": "Wysoki",
+      "sekwencja": [
+        "Normalny",
+        "Wysoki",
+        "Niski",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Koszty jednostek",
+      "zadane": "Wysoki",
+      "odczytane": "Wysoki",
+      "sekwencja": [
+        "Normalny",
+        "Wysoki",
+        "Niski",
+        "Normalny"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Jakość grafiki mapy",
+      "zadane": "Wysoka",
+      "odczytane": "Wysoka",
+      "sekwencja": [
+        "Średnia",
+        "Wysoka",
+        "Niska",
+        "Średnia"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Szczegółowość świata",
+      "zadane": "Wysoka",
+      "odczytane": "Wysoka",
+      "sekwencja": [
+        "Średnia",
+        "Wysoka",
+        "Niska",
+        "Średnia"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Surowce na mapie",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Rzeki",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Pustynie",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Las",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    },
+    {
+      "panel": "zaawansowane",
+      "ustawienie": "Góry i wzgórza",
+      "zadane": "Dużo",
+      "odczytane": "Dużo",
+      "sekwencja": [
+        "Normalnie",
+        "Dużo",
+        "Mało",
+        "Normalnie"
+      ],
+      "ok": true
+    }
+  ],
+  "turns": [],
+  "consoleCounts": {
+    "log": 8,
+    "startGroup": 1,
+    "endGroup": 1,
+    "info": 7,
+    "warning": 2
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [
+    "[.WebGL-0x212c001bfe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x212c001bfe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "pageErrors": [],
+  "crashes": [],
+  "rawLog": "konsola-max-1920x1080.log",
+  "summaryAfterMax": "TWÓJ START (PODGLĄD) Stolica Ateny, 9 rywali miast-państw, 7 obcych cywilizacji na mapie",
+  "settingsFinalOk": true,
+  "mainFinal": "Rozmiar mapy=Bardzo ogromny ; Liczba cywilizacji=8 ; Typ świata=Kontynenty ; Miasta-państwa=9 ; Udział lądu na mapie=80% lądu / 20% morze ; Trudność miast-państw=Trudny ; Prędkość gry=Długa ; Wojna epoki=Włączona ; Poziom trudności=Trudny ; Barbarzyńcy=Trudny ; Warunki zwycięstwa=Moc + dominacja ; Chatki z nagrodami=Włączone ; Administratorzy=Wyłączone ; Odkrywanie mapy klawiszem F (tryb testowy)=Wyłączone",
+  "worldStart": 1796853506870,
+  "uniqueConsoleErrors": [],
+  "uniqueConsoleWarnings": [
+    "[.WebGL-0x212c001bfe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "consoleErrorCount": 0
+}
