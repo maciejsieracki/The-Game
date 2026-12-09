@@ -35,7 +35,7 @@ export function bindEventViewport(host: HTMLElement, onCompact?: (compact: boole
     if (right <= left || bottom <= top) return;
     let hudTop = top, hudBottom = bottom;
     const scan = (selector: string, topEdge: boolean) => {
-      for (const el of document.querySelectorAll(selector)) {
+      for (const el of Array.from(document.querySelectorAll(selector))) {
         if (observer && !observed.has(el)) { observed.add(el); observer.observe(el); }
         const b = el.getBoundingClientRect();
         // A collapsed bar still has geometry: reserve it again as soon as the screen expands.

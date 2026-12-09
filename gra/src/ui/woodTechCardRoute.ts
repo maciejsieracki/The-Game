@@ -1,11 +1,19 @@
+import bronzeIllustration from '../assets/events/era-bronze.webp';
 import { bindEventViewport } from './eventViewport';
 import wheelIllustration from '../assets/events/tech-wheel.webp';
+import ironIllustration from '../assets/events/era-iron.webp';
 import potteryIllustration from '../assets/events/tech-pottery.webp';
 import woodTechIllustration from '../assets/events/tech-woodworking.webp';
 import pismoIllustration from '../assets/events/tech-writing.webp';
 import farmingIllustration from '../assets/events/tech-agriculture.webp';
 import { openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
+
+export const BRONZE_EVENT_ART = {
+  imageUrl: bronzeIllustration,
+  imageSha256: '37e6446fc1e1ef1330570624553f85081f16ec3798781be6f3194dc25390c528',
+  imageAlt: 'Ilustracja wejścia cywilizacji w epokę brązu.',
+} as const;
 
 export const FARMING_EVENT_ART = {
   imageUrl: farmingIllustration,
@@ -15,6 +23,12 @@ export const FARMING_EVENT_ART = {
 export const POTTERY_EVENT_ART = {
   imageUrl: potteryIllustration,
   imageAlt: 'Ilustracja dawnego garncarstwa i glinianych naczyń.',
+} as const;
+
+export const IRON_EVENT_ART = {
+  imageUrl: ironIllustration,
+  imageAlt: 'Rzemieślnicy przekuwają rozgrzaną łupę żelazną.',
+  imageSha256: '28eb1990607096b1dd2edafa245d516698dce5f2a7adb1b85e1ddacbc251fc09',
 } as const;
 
 export const WHEEL_EVENT_ART = {
@@ -55,8 +69,8 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Garncarstwo' | 'Koło' | 'Żegluga';
-  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'garncarstwo' | 'ko_o' | 'zegluga';
+  techName: 'Brązownictwo' | 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Garncarstwo' | 'Koło' | 'Żegluga' | 'Hutnictwo żelaza';
+  expectedId: 'brazownictwo' | 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'garncarstwo' | 'ko_o' | 'zegluga' | 'hutnictwo_zelaza';
   imageUrl: string;
   imageAlt: string;
   imageSha256?: string;
@@ -151,9 +165,23 @@ export function openPotteryTechCard(onDismiss: () => void): TechEventRoute {
   });
 }
 
+export function openIronEraTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Hutnictwo żelaza', expectedId: 'hutnictwo_zelaza', ...IRON_EVENT_ART,
+    label: 'Hutnictwo żelaza', onDismiss,
+  });
+}
+
 export function openWheelTechCard(onDismiss: () => void): TechEventRoute {
   return openTechEventCard({
     techName: 'Koło', expectedId: 'ko_o', ...WHEEL_EVENT_ART,
     label: 'Koło', onDismiss,
+  });
+}
+
+export function openBronzeEraTechCard(onDismiss: () => void): TechEventRoute {
+  return openTechEventCard({
+    techName: 'Brązownictwo', expectedId: 'brazownictwo', ...BRONZE_EVENT_ART,
+    label: 'Brązownictwo', onDismiss,
   });
 }

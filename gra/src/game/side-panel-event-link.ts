@@ -37,7 +37,10 @@ export type SidePanelEventLinkKind =
   /** `auto-ration-t*` — panel imperium, blok „Spichlerz" (treść karty wprost o nim mówi). */
   | 'empire-spichlerz'
   /** `era-*` — drzewo technologii (ten sam widok, który oferuje popup odkrycia epokowego). */
-  | 'tech-tree';
+  | 'tech-tree'
+  /** Trwały wpis przejścia do Brązu ponownie otwiera tę samą ilustrację. */
+  | 'bronze-era'
+  | 'iron-era';
 
 export interface SidePanelEventLink {
   kind: SidePanelEventLinkKind;
@@ -53,6 +56,8 @@ const LINK_LABEL: Record<SidePanelEventLinkKind, string> = {
   'city-panel': 'Panel miasta',
   'empire-spichlerz': 'Spichlerz',
   'tech-tree': 'Drzewo technologii',
+  'bronze-era': 'Zobacz komunikat',
+  'iron-era': 'Zobacz komunikat',
 };
 
 export function sidePanelEventLinkLabel(kind: SidePanelEventLinkKind): string {
@@ -96,6 +101,8 @@ const LINK_BY_PREFIX: ReadonlyArray<readonly [string, SidePanelEventLinkKind]> =
  * afordancji i klik w nią jest no-opem, tak jak dziś.
  */
 export function sidePanelEventLinkKind(id: string): SidePanelEventLinkKind | null {
+  if (/^era-\d+-2$/.test(id)) return 'bronze-era';
+  if (/^era-\d+-3$/.test(id)) return 'iron-era';
   for (const [prefix, kind] of LINK_BY_PREFIX) {
     if (id.startsWith(prefix)) return kind;
   }

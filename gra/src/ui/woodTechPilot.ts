@@ -20,8 +20,9 @@ export interface MountWoodTechPilotOptions {
   fullImpact: readonly WoodTechImpactSection[];
   gameText: string;
   imageUrl: string;
+  imageSha256?: string;
   /** Catalog event this shared presentation instance serves. */
-  eventId?: '17' | '18' | '19' | '20' | '22' | '27';
+  eventId?: '02' | '03' | '17' | '18' | '19' | '20' | '22' | '27';
   imageAlt?: string;
   onOpenTechnology: (context: { onDismiss: () => void }) => void;
   /** Preserve the existing completion-card tree action when supplied. */
@@ -127,6 +128,7 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
   art.className = 'wood-tech-pilot__art';
   const image = document.createElement('img');
   image.src = options.imageUrl;
+  if (options.imageSha256) image.dataset.sourceSha256 = options.imageSha256;
   image.alt = options.imageAlt ?? 'Ilustracja Obróbki drewna';
   art.appendChild(image);
   dialog.appendChild(art);

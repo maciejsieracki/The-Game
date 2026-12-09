@@ -57,7 +57,8 @@ import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard 
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
 import { mountSailingTechEvent } from './sailingTechEvent';
-import { FARMING_EVENT_ART, POTTERY_EVENT_ART, WHEEL_EVENT_ART, openWheelTechCard, openFarmingTechCard, openPotteryTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { BRONZE_EVENT_ART, openBronzeEraTechCard, FARMING_EVENT_ART, POTTERY_EVENT_ART, WHEEL_EVENT_ART, openWheelTechCard, openFarmingTechCard, openPotteryTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
+import { IRON_EVENT_ART, openIronEraTechCard, type TechEventRoute } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
 import { yieldSentenceFields } from './entityCards/resourceRows';
@@ -109,6 +110,14 @@ function unbindTechNoticeFit(): void {
 
 /** Private one-technology event pilot; normal completion notification remains the trigger. */
 let activeWoodTechPilot: MountedWoodTechPilot | null = null;
+// Only a Wonder→era continuation owns this reset token; ordinary notices are unaffected.
+let activeWonderEraCleanup: (() => void) | undefined;
+
+export function resetWonderEraDiscoveryNotice(): void {
+  const cleanup = activeWonderEraCleanup;
+  activeWonderEraCleanup = undefined;
+  cleanup?.();
+}
 const STYLE_ID = 'civ-tech-discovery-notice-css-v3';
 const OVERLAY_ID = 'tech-discovery-notice';
 /** P-WYDARZENIA-ZBADANO-KLIK-KARTA-TECH-Q1 (B): osobny wpis stosu Esc dla karty
@@ -521,6 +530,51 @@ function wireInteractions(host: HTMLElement): void {
   }
 }
 
+export function showIronEraDiscoveryNotice(onOpenTree: () => void, onDismiss?: () => void): void {
+  hideTechDiscoveryNotice();
+  ensureEntityCardOverrideStyles();
+  let linkedCard: TechEventRoute | undefined;
+  const mounted = mountWoodTechPilot({
+    eventId: '03',
+    title: 'Wkraczasz w epokę żelaza',
+    historyText: 'W dawnych piecach z rudy powstawała porowata bryła zwana łupą. Kowale przekuwali ją wielokrotnie, by usunąć żużel i uzyskać materiał na narzędzia lub broń.',
+    summaryText: 'Możesz badać technologie żelaza i rozwijać swoje miasta oraz wojsko. Nie pojawią się nowe morskie fale Ludów Morza, ale oddziały, które już są na mapie, nadal mogą atakować.',
+    fullImpact: [
+      { heading: 'Żelazo w miastach', paragraphs: [
+        'Hutnictwo żelaza pozwala rozbudować Odlewnię brązu do Odlewni żelaza, a Kuźnię brązu do Kuźni żelaza. Każda rozbudowa nadal wymaga surowców i spełnienia warunków z karty budynku. Sam awans nie stawia budynków ani nie rekrutuje jednostek.',
+        'Budowa tego samego ulepszenia terenu wymaga teraz dwa razy więcej Pracy niż w epoce brązu.',
+        'Otwórz drzewo technologii, by zaplanować kolejne badania i sprawdzić, jakie budynki i jednostki odblokowują.',
+      ] },
+      { heading: 'Ludy Morza', paragraphs: [
+        'Jeśli w brązie działało wzmocnienie Ludów Morza, wraz z awansem kończy się potrojenie limitów liczebności barbarzyńców. Nie oznacza to zniknięcia rajderów z mapy. Nadal warto chronić nadmorskie ulepszenia.',
+      ] },
+    ],
+    gameText: '',
+    ...IRON_EVENT_ART,
+    onOpenTechnology: ({ onDismiss }) => {
+      linkedCard = openIronEraTechCard(() => {
+        linkedCard = undefined;
+        onDismiss();
+      });
+    },
+    onOpenTree,
+    onClose: () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+      if (activeWonderEraCleanup === cleanup) activeWonderEraCleanup = undefined;
+      onDismiss?.();
+    },
+  });
+  const cleanup = (): void => {
+    if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+    // Destroy before dismissing the linked renderer to prevent its normal Wróć.
+    mounted.destroy();
+    linkedCard?.dismiss();
+    linkedCard = undefined;
+  };
+  if (onDismiss) activeWonderEraCleanup = cleanup;
+  activeWoodTechPilot = mounted;
+}
+
 type ShowTechDiscoveryNoticeOpts = {
   techName: string;
   eraIndex: number;
@@ -530,6 +584,54 @@ type ShowTechDiscoveryNoticeOpts = {
   /** Opcjonalna, osobna akcja wyboru/rozpoczęcia badania z karty podglądu. */
   onStartResearch?: () => void;
 };
+
+export function showBronzeEraDiscoveryNotice(onOpenTree: () => void, onDismiss?: () => void): void {
+  hideTechDiscoveryNotice();
+  ensureEntityCardOverrideStyles();
+  let linkedCard: TechEventRoute | undefined;
+  const mounted = mountWoodTechPilot({
+    eventId: '02',
+    title: 'Wkraczasz w epokę brązu',
+    historyText: 'Brąz powstawał najczęściej ze stopu miedzi i cyny. Rzemieślnicy odlewali z niego narzędzia, ozdoby i broń. Ponieważ oba metale nie zawsze były dostępne w tym samym miejscu, ich zdobywanie sprzyjało rozwojowi handlu.',
+    summaryText: 'Możesz badać technologie brązu, które otwierają dostęp do nowych budynków i jednostek. Zaplanuj wydatki na budowę i utrzymanie. W późniejszej części epoki brązu może wzrosnąć zagrożenie ze strony barbarzyńców, także na morzu.',
+    fullImpact: [
+      { heading: 'Nowe możliwości', paragraphs: [
+        'Zajrzyj do drzewa technologii. Odblokowanie budynku lub jednostki nadal wymaga odpowiedniego badania oraz spełnienia warunków budowy albo rekrutacji. Sam awans niczego nie buduje ani nie rekrutuje.',
+      ] },
+      { heading: 'Budowa i utrzymanie', paragraphs: [
+        'Budynki z epoki brązu mają dodatkowy mnożnik ×2 do kosztów budowy i utrzymania w złocie. Sam awans nie zmienia mnożnika budynków z epoki kamienia.',
+        'Budowa tego samego ulepszenia terenu wymaga teraz dwa razy więcej Pracy niż w epoce kamienia.',
+        'Przed rekrutacją sprawdź na karcie jednostki jej koszt i utrzymanie. Sam awans nie podnosi kosztu utrzymania w złocie jednostek, które już masz.',
+      ] },
+      { heading: 'Barbarzyńcy i Ludy Morza', paragraphs: [
+        'Gdy zacznie się okres Ludów Morza, limity liczebności barbarzyńców w obozach i morskich rajdach wzrastają trzykrotnie. To wzmocnienie działa tylko w epoce brązu i kończy się przy przejściu do epoki żelaza. Nie zwiększa siły pojedynczej jednostki. Jeśli masz nadmorskie ulepszenia, sprawdzaj ich stan po rajdach.',
+      ] },
+    ],
+    gameText: '',
+    ...BRONZE_EVENT_ART,
+    onOpenTechnology: ({ onDismiss }) => {
+      linkedCard = openBronzeEraTechCard(() => {
+        linkedCard = undefined;
+        onDismiss();
+      });
+    },
+    onOpenTree,
+    onClose: () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+      if (activeWonderEraCleanup === cleanup) activeWonderEraCleanup = undefined;
+      onDismiss?.();
+    },
+  });
+  const cleanup = (): void => {
+    if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+    // Destroy before dismissing the linked renderer to prevent its normal Wróć.
+    mounted.destroy();
+    linkedCard?.dismiss();
+    linkedCard = undefined;
+  };
+  if (onDismiss) activeWonderEraCleanup = cleanup;
+  activeWoodTechPilot = mounted;
+}
 
 /**
  * Punkt wejścia publiczny (T3, MIGRACJA-KARTA-TECHNOLOGII) — sygnatura BEZ ZMIAN

@@ -7,8 +7,9 @@ import { markdownToHtml } from './markdownLite';
 import { wikiBookIcon } from './icons/wikiBookIcon';
 import { ensureBrandRootTokens, CIV_BRAND_SCOPE_VARS } from './brandTokenVars';
 import { bindHudPanelOutsideDismiss } from './hudPanelDismiss';
+import { bindEventViewport } from './eventViewport';
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
-import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { pushOverlay, popOverlay, top } from './escapeOverlayStack';
 import { slugify } from './entityCards/slug';
 import { setCivpediaEntryOpener, type CivpediaOpenResult } from './entityCards/civpediaOpenGate';
 import { stripEncyMetadata } from '../game/text-names';
@@ -26,6 +27,17 @@ export interface WikiHubShowOptions {
   openPoradnikId?: string;
 }
 
+export interface EventWikiHubOpenOptions {
+  /** Already mounted event host, directly in the same stacking context as the hub. */
+  owner: HTMLElement;
+  returnFocus?: HTMLElement;
+  onClose: () => void;
+}
+
+export type EventWikiHubOpenResult =
+  | { status: 'opened'; dismiss: () => void }
+  | { status: 'no-entry' | 'unavailable' | 'busy' };
+
 export interface WikiHubHudApi {
   el: HTMLDivElement;
   isOpen: () => boolean;
@@ -42,6 +54,7 @@ export interface WikiHubHudApi {
    * → no-op (panel się nie otwiera).
    */
   openEncyEntry: (folder: string, id: string) => void;
+  openEventEncyEntry: (entry: EncyEntry, options: EventWikiHubOpenOptions) => EventWikiHubOpenResult;
 }
 
 type Tab = 'poradnik' | 'encyklopedia';
@@ -183,6 +196,12 @@ function ensureStyles(): void {
   height:min(85vh,820px);max-height:85vh;z-index:520;
   border-right:none;border:1px solid rgba(212,175,90,0.32);border-radius:10px;
   box-shadow:0 16px 56px rgba(0,0,0,0.55);}
+.civ-event-wiki-host{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  padding:var(--event-top,16px) var(--event-right,16px) var(--event-bottom,16px) var(--event-left,16px);}
+.civ-event-wiki-host>.civ-event-wiki-backdrop{position:absolute;inset:0;background:rgba(4,8,16,0.72);}
+.civ-event-wiki-host>.civ-wiki-hub.overlay-mode{position:relative;inset:auto;transform:none;z-index:1;
+  width:min(720px,100%);min-width:0;max-width:100%;height:min(820px,var(--event-h,calc(100dvh - 32px)));
+  max-height:100%;min-height:0;box-sizing:border-box;}
 `;
   const s = document.createElement('style');
   s.id = STYLE_ID;
@@ -278,6 +297,16 @@ export function openWikiHubEncyEntry(folder: string, gameId: string): CivpediaOp
 // (`showWikiHubHud`/`toggleWikiHubHud`), więc w żywej grze zawsze się wykona.
 setCivpediaEntryOpener(openWikiHubEncyEntry);
 
+/** Scoped event-only entry path. Resolve before touching any hub or overlay state. */
+export function openEventWikiHubEncyEntry(
+  folder: string, gameId: string, options: EventWikiHubOpenOptions,
+): EventWikiHubOpenResult {
+  const entry = findEncyEntryForGameId(folder, gameId);
+  if (!entry) return { status: 'no-entry' };
+  return api?.openEventEncyEntry(entry, options) ?? { status: 'unavailable' };
+}
+
+
 export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
   ensureStyles();
   if (api !== null) api.destroy();
@@ -302,6 +331,12 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
   let unbindOutside: (() => void) | null = null;
   let layoutMode: 'dock' | 'overlay' = 'dock';
   let backdropEl: HTMLDivElement | null = null;
+  type EventScope = {
+    host: HTMLDivElement; placeholder: Comment; owned: EventWikiHubOpenOptions;
+    fit?: ReturnType<typeof bindEventViewport>; observer?: MutationObserver;
+  };
+  let eventScope: EventScope | null = null;
+  let focusEpoch = 0;
 
   const head = document.createElement('div');
   head.className = 'wh-head';
@@ -331,6 +366,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     el.setAttribute('aria-modal', mode === 'overlay' ? 'true' : 'false');
     if (mode === 'overlay') {
       el.classList.add('overlay-mode');
+      if (eventScope) return;
       if (backdropEl === null) {
         backdropEl = document.createElement('div');
         backdropEl.className = 'civ-wiki-hub-backdrop';
@@ -346,7 +382,43 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     }
   }
 
-  function closeHub(): void {
+  function isVisibleEventReturnTarget(owner: HTMLElement, target: HTMLElement): boolean {
+    if (!target.isConnected || owner.parentElement !== document.body || !owner.contains(target)
+        || target.matches(':disabled') || !target.getClientRects().length) return false;
+    for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+      if (node.hidden || node.hasAttribute('inert') || node.getAttribute('aria-hidden') === 'true') return false;
+      const style = window.getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse'
+          || style.contentVisibility === 'hidden' || (style.opacity !== '' && Number(style.opacity) === 0)) return false;
+    }
+    return true;
+  }
+
+  function finishEventScope(scope: EventScope, notify: boolean): void {
+    if (eventScope !== scope) return;
+    // A delayed pointer event may close Wiki under a newer overlay.
+    const ownedTopBeforeClose = top()?.id === 'wiki-hub';
+    eventScope = null;
+    scope.fit?.destroy();
+    scope.observer?.disconnect();
+    scope.placeholder.replaceWith(el);
+    scope.host.remove();
+    if (open) closeHub(false);
+    else setLayout('dock'); // failed before show() completed
+    if (!notify || !scope.owned.owner.isConnected) return;
+    const epoch = focusEpoch, overlay = top(), focused = document.activeElement;
+    // The parent restores its visibility/inert state first. A reentrant show,
+    // reset, hub replacement, foreign overlay or explicit focus wins over us.
+    scope.owned.onClose();
+    const target = scope.owned.returnFocus;
+    if (!ownedTopBeforeClose || api?.el !== el || focusEpoch !== epoch || eventScope || open || top() !== overlay
+        || document.activeElement !== focused || !target || target === focused
+        || !isVisibleEventReturnTarget(scope.owned.owner, target)) return;
+    target.focus({ preventScroll: true });
+  }
+
+  function closeHub(notify = true): void {
+    if (eventScope) { finishEventScope(eventScope, notify); return; }
     if (!open) return;
     open = false;
     detailMode = false;
@@ -355,13 +427,14 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     popOverlay('wiki-hub');
     unbindOutside?.();
     unbindOutside = null;
-    configRef?.onClose?.();
+    if (notify) configRef?.onClose?.();
   }
 
   function handleWikiHubEscape(): void {
     if (detailMode) {
       detailMode = false;
       render();
+      if (eventScope) head.querySelector<HTMLButtonElement>('.wh-close')?.focus({ preventScroll: true });
       return;
     }
     closeHub();
@@ -418,6 +491,46 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     if (!entry) return;
     show({ tab: 'encyklopedia' });
     openEncy(entry);
+  }
+
+  function openEventEncyEntry(entry: EncyEntry, options: EventWikiHubOpenOptions): EventWikiHubOpenResult {
+    if (api?.el !== el) return { status: 'unavailable' };
+    if (open || eventScope) return { status: 'busy' };
+    const owner = options.owner;
+    if (!owner.isConnected || owner.parentElement !== document.body || owner === el) return { status: 'unavailable' };
+    const style = window.getComputedStyle(owner);
+    // Peer body children; refuse auto/missing/overflowing stacking instead of guessing.
+    const z = Number(style.zIndex);
+    if (!['fixed', 'absolute'].includes(style.position) || !/^[1-9]\d*$/.test(style.zIndex)
+        || !Number.isSafeInteger(z) || z >= 2147483647) return { status: 'unavailable' };
+    const host = document.createElement('div');
+    host.className = 'civ-event-wiki-host';
+    host.style.zIndex = String(z + 1);
+    const backdrop = document.createElement('div');
+    backdrop.className = 'civ-event-wiki-backdrop';
+    const placeholder = document.createComment('event-wiki-return');
+    const scope: EventScope = { host, placeholder, owned: { ...options } };
+    eventScope = scope;
+    backdrop.addEventListener('click', () => finishEventScope(scope, true));
+    el.before(placeholder);
+    host.append(backdrop, el);
+    document.body.appendChild(host);
+    try {
+      show({ tab: 'encyklopedia', layout: 'overlay' }, scope);
+      openEncy(entry);
+      scope.fit = bindEventViewport(host);
+      if (typeof MutationObserver !== 'undefined') {
+        scope.observer = new MutationObserver(() => {
+          if (!owner.isConnected || owner.parentElement !== document.body) finishEventScope(scope, false);
+        });
+        scope.observer.observe(document.body, { childList: true });
+      }
+      head.querySelector<HTMLButtonElement>('.wh-close')?.focus({ preventScroll: true });
+    } catch {
+      finishEventScope(scope, false);
+      return { status: 'unavailable' };
+    }
+    return { status: 'opened', dismiss: () => finishEventScope(scope, false) };
   }
 
   function pickEncyContent(entry: EncyEntry, d: Depth): string {
@@ -597,7 +710,9 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     else renderList();
   }
 
-  function show(opts?: WikiHubShowOptions): void {
+  function show(opts?: WikiHubShowOptions, scoped?: EventScope): void {
+    focusEpoch++;
+    if (eventScope && scoped !== eventScope) finishEventScope(eventScope, false);
     if (opts?.tab) {
       tab = opts.tab;
       detailMode = false;
@@ -631,10 +746,18 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     }
   }
 
-  function hide(): void { closeHub(); }
-  function toggle(): void { if (open) closeHub(); else show(); }
+  function hide(): void {
+    focusEpoch++;
+    if (eventScope) finishEventScope(eventScope, false);
+    else closeHub();
+  }
+  function toggle(): void { if (open) hide(); else show(); }
 
   function destroy(): void {
+    if (api?.el !== el) return;
+    focusEpoch++;
+    if (eventScope) finishEventScope(eventScope, false);
+    open = false;
     popOverlay('wiki-hub');
     unbindOutside?.();
     unbindOutside = null;
@@ -645,7 +768,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     configRef = null;
   }
 
-  api = { el, isOpen: () => open, toggle, show, hide, destroy, openEncyEntry };
+  api = { el, isOpen: () => open, toggle, show, hide, destroy, openEncyEntry, openEventEncyEntry };
   return api;
 }
 

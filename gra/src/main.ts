@@ -1430,9 +1430,10 @@ import {
   showWikiHubHud,
   toggleWikiHubHud,
 } from './ui/wikiHubHud';
-import { showWonderCompletedNotice } from './ui/wonderCompletedNotice';
+import { hideWonderCompletedNotice, showWonderCompletedNotice } from './ui/wonderCompletedNotice';
+import { resolveWonderRow } from './ui/entityCards/registry';
 import { showTriumphCityStateNotice } from './ui/triumphCityStateNotice';
-import { isTechDiscoveryNoticeOpen, showTechDiscoveryNotice } from './ui/techDiscoveryNotice';
+import { isTechDiscoveryNoticeOpen, resetWonderEraDiscoveryNotice, showBronzeEraDiscoveryNotice, showIronEraDiscoveryNotice, showTechDiscoveryNotice } from './ui/techDiscoveryNotice';
 import { showCivElimNotice } from './ui/civElimNotice';
 import { buildAiLevers, decideAiOwnerBalance, nnsAiUnitLeverInputs, nnsUnitIdsFromPlan, isNnsAiBalanceEnabled, setNnsAiBalanceEnabled, projectTreasuryAfterTick, NNS_AI_BALANCE_TURN_MIN, type NnsAiUnitInfo, type NnsLever } from './game/no-negative-stocks';
 import { cityNeedsGarrison, garrisonGoldReserve, isGarrisonPriorityPurchase, garrisonReserveMaxCitiesFromParams } from './game/ai-city-garrison';
@@ -5619,13 +5620,14 @@ async function boot(): Promise<void> {
         return;
       }
       completedWorldWonders.push(wonderId);
-      placedWorldWonders.push({
+      const placed: PlacedWonder = {
         wonderId,
         q: site.q,
         r: site.r,
         ownerId: site.ownerId,
         ruin: false,
-      });
+      };
+      placedWorldWonders.push(placed);
       noteWonderBuilt(civChronicleByOwner, site.ownerId, turn);
       wonderBuildSites = wonderBuildSites.filter(s => s !== site);
       hideDecorAtHex(keyOf(site.q, site.r));
@@ -5634,13 +5636,14 @@ async function boot(): Promise<void> {
       // R-EPOKA-CUD-WARUNEK-AWANSU: cud własny (E) ukończony może właśnie odblokować
       // awans epoki (komplet tech epoki + cud) — przeliczyć natychmiast, nie czekać
       // do końca tury/następnego badania.
+      let afterWonderEraNotice: ((resume: () => void) => void) | undefined;
       if (site.ownerId === ME()) {
         const prevPlayerEra = player.era;
         if (reconcilePlayerEraFromResearch()) {
           overlayDepositEra = player.era;
           rebuildResourceOverlays();
           setEra(player.era);
-          notifyPlayerEraChangeIfAdvanced(prevPlayerEra);
+          notifyPlayerEraChangeIfAdvanced(prevPlayerEra, fire => { afterWonderEraNotice = fire; });
         }
       } else {
         refreshCityRenderIfEraChanged(syncOwnerEraFromResearch(site.ownerId));
@@ -5662,6 +5665,19 @@ async function boot(): Promise<void> {
             ? `Ekskluzywny cud ${civLabel}. Bonusy aktywne do końca Średniowiecza, potem zostaje atrakcją (+10 podatku, utrzymanie ÷2).`
             : 'Wygraliśmy wyścig. Bonusy aktywne do końca Średniowiecza, potem zostaje atrakcją (+10 podatku, utrzymanie ÷2).',
           onShowOnMap: () => focusCameraOnWonder(wonderId),
+          // A deferred notice may outlive ownership or a map reset. Recheck the
+          // precise placement record at mount and click, not the presentation variant.
+          placedWonderCard: () => placedWorldWonders.includes(placed)
+              && placed.ownerId === ME() && !placed.ruin && resolveWonderRow(wonderId)
+            ? wonderId : undefined,
+          onClose: afterWonderEraNotice ? resume => {
+            // The wonder host and overlay are already removed. Never mount the lower-z era
+            // dialog (or focus its card/back control) under the still-open wonder.
+            const fire = afterWonderEraNotice;
+            afterWonderEraNotice = undefined;
+            if (fire) fire(resume);
+            else resume();
+          } : undefined,
         });
       } else if (city) {
         const civLabel = civWonderDisplayName(civTypeForOwner(city.ownerId));
@@ -10598,6 +10614,8 @@ async function boot(): Promise<void> {
       // original async sequence still fired the "New era" toast into the freshly loaded game.
       pendingEraChangeToastForNextTurn = null;
       eventDeferQueue.clear();
+      hideWonderCompletedNotice();
+      resetWonderEraDiscoveryNotice();
       endTurnTransition();
       if (isPreBattleOpen()) hidePreBattle();
       // F4: deferredAutoRequests (ui/preBattle.ts) nie miała ŻADNEGO resetu -- żądanie z
@@ -18918,7 +18936,10 @@ async function boot(): Promise<void> {
       restorePanelScrollPositions(scrollSnap);
     }
 
-    function notifyPlayerEraChangeIfAdvanced(prevEra: number): void {
+    function notifyPlayerEraChangeIfAdvanced(
+      prevEra: number,
+      stageWonderEraNotice?: (fire: (resume: () => void) => void) => void,
+    ): void {
       if (!shouldNotifyPlayerEraChange(prevEra, player.era)) return;
       // The city panel reads the owner's live era when rebuilding recruitment. Refresh it
       // on the real transition so an already-open panel cannot keep showing stale availability.
@@ -18936,7 +18957,8 @@ async function boot(): Promise<void> {
         showHintMessage(toastHtml, ERA_CHANGE_NOTIFY.toastDurationMs);
       }
       const evId = 'era-' + turn + '-' + player.era;
-      if (!warEventLog.some(e => e.id === evId)) {
+      const isNewEraEntry = !warEventLog.some(e => e.id === evId);
+      if (isNewEraEntry) {
         warEventLog.unshift({
           id: evId,
           icon: '\u{1F3DB}',
@@ -18950,7 +18972,19 @@ async function boot(): Promise<void> {
       refreshD1bHud();
       const eraTechName = pendingEraDiscoveryTech;
       pendingEraDiscoveryTech = null;
-      if (eraTechName !== null) {
+      if (player.era === 2) {
+        if (isNewEraEntry) {
+          const fire = (resume?: () => void) => showBronzeEraDiscoveryNotice(() => showTechTreeView(ME()), resume);
+          if (stageWonderEraNotice) stageWonderEraNotice(fire);
+          else emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId, () => fire());
+        }
+      } else if (prevEra === 2 && player.era === 3) {
+        if (isNewEraEntry) {
+          const fire = (resume?: () => void) => showIronEraDiscoveryNotice(() => showTechTreeView(ME()), resume);
+          if (stageWonderEraNotice) stageWonderEraNotice(fire);
+          else emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId, () => fire());
+        }
+      } else if (eraTechName !== null) {
         const eraIdx = player.era;
         emitOrDeferNotice('tech-discovery', humanSeats.activeHumanOwnerId, () => showTechDiscoveryNotice({
           techName: eraTechName,
@@ -20582,8 +20616,13 @@ async function boot(): Promise<void> {
           const city = cities.find(c => c.id === cityId && isMe(c.ownerId));
           return city ? { kind, label: sidePanelEventLinkLabel(kind) } : null;
         }
+        case 'iron-era':
+          return warEventLog.some(e => e.id === id && e.kind === 'science')
+            ? { kind, label: sidePanelEventLinkLabel(kind) }
+            : null;
         case 'diplo-wars':
         case 'empire-spichlerz':
+        case 'bronze-era':
         case 'tech-tree':
           // Widoki globalne (panel dyplomacji / panel imperium — blok Spichlerz / drzewo
           // technologii) istnieją zawsze, niezależnie od stanu partii — brak warunku runtime.
@@ -20631,6 +20670,12 @@ async function boot(): Promise<void> {
           // Treść karty wprost mówi o Spichlerzu („Spichlerz nie pokrywa deficytu miast",
           // spich-auto-ration-notify.ts) — otwieramy dokładnie ten blok panelu imperium.
           showEmpireDetailPanel('spichlerz');
+          return true;
+        case 'bronze-era':
+          showBronzeEraDiscoveryNotice(() => showTechTreeView(ME()));
+          return true;
+        case 'iron-era':
+          showIronEraDiscoveryNotice(() => showTechTreeView(ME()));
           return true;
         case 'tech-tree':
           // Ten sam widok, który oferuje popup odkrycia epokowego tuż obok emitera karty

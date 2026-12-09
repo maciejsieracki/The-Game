@@ -17,7 +17,7 @@ import { technologyAdapter } from './technologyAdapter';
 import { improvementAdapter } from './improvementAdapter';
 import { wonderAdapter } from './wonderAdapter';
 import { defaultOwnerColor, mountUnitMiniPreview } from '../unitMiniPreview';
-import { openCivpediaEntry } from './civpediaOpenGate';
+import { openCivpediaEntry, type CivpediaOpenResult } from './civpediaOpenGate';
 import { resourceAmountChipHtml, escapeHtmlText, RESOURCE_CHIP_CSS } from '../resourceAmountChip';
 import type {
   EntityCardData,
@@ -419,9 +419,15 @@ function buildMedallionEl(data: EntityCardData): HTMLElement {
   return slot;
 }
 
+/** A caller may own both navigation routes within its existing surface. */
+export interface EntityCardLocalNavigation {
+  openEntity: (kind: EntityKind, id: string, origin: HTMLElement) => void;
+  openCivpedia: (folder: string, slug: string, origin: HTMLButtonElement) => CivpediaOpenResult;
+}
+
 /** Jeden DOM-builder dla wszystkich 4 kinds — buduje kartę z `EntityCardData` już
  * gotowego (adapter zebrał dane, renderer wyłącznie buduje DOM, zgodnie z ECHO Q1=B). */
-export function renderEntityCard(data: EntityCardData): HTMLElement {
+export function renderEntityCard(data: EntityCardData, navigation?: EntityCardLocalNavigation): HTMLElement {
   const card = el('div', `entity-card entity-card-${data.kind}`);
   card.setAttribute('data-entity-kind', data.kind);
   card.setAttribute('data-entity-id', data.id);
@@ -561,7 +567,9 @@ export function renderEntityCard(data: EntityCardData): HTMLElement {
     note.setAttribute('aria-live', 'polite');
     note.hidden = true;
     btn.addEventListener('click', () => {
-      const result = openCivpediaEntry(link.folder, link.slug);
+      const result = navigation
+        ? navigation.openCivpedia(link.folder, link.slug, btn)
+        : openCivpediaEntry(link.folder, link.slug);
       if (result === 'opened') {
         note.hidden = true;
         return;
@@ -648,6 +656,12 @@ export function renderEntityCard(data: EntityCardData): HTMLElement {
     }
     if (linkKind == null || linkId == null) return;
     event.stopImmediatePropagation();
+    if (navigation) {
+      const row = target?.closest<HTMLElement>('.entity-card-row[data-row-entity-kind]');
+      navigation.openEntity(linkKind, linkId,
+        btn ?? row?.querySelector<HTMLButtonElement>('button[data-entity-kind]') ?? row ?? card);
+      return;
+    }
     openEntityCard(linkKind, linkId, { mode: 'dialog' });
   });
 

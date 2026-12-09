@@ -12,7 +12,10 @@
  */
 
 import { bindEventViewport } from './eventViewport';
-import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { pushOverlay, popOverlay, top } from './escapeOverlayStack';
+import { buildEntityCardData, ENTITY_CARD_CSS, renderEntityCard } from './entityCards/renderer';
+import { openEventWikiHubEncyEntry } from './wikiHubHud';
+import { createWonderEventLocalNavigation } from './wonderEventLocalNavigation';
 
 export interface WonderCompletedNoticeOpts {
   variant: 'mine' | 'rival';
@@ -21,13 +24,38 @@ export interface WonderCompletedNoticeOpts {
   bodyHtml: string;      // efekty (mine) lub info o przegranym wyścigu (rival)
   noteHtml?: string;
   onShowOnMap?: () => void;
-  onClose?: () => void;
+  /** Only the true player-owned map completion producer may supply this. */
+  placedWonderCard?: () => string | undefined;
+  /** Optional same-transition era notice holds the slot until its own close. */
+  onClose?: (resume: () => void) => void;
 }
 
 const STYLE_ID = 'civ-wonder-notice-css-v1';
 const HOST_ID = 'civ-wonder-notice-host';
 
 let viewportFit: ReturnType<typeof bindEventViewport> | undefined;
+type Navigator = ReturnType<typeof createWonderEventLocalNavigation>;
+let disposeActiveNavigation: (() => void) | undefined;
+// Match the canonical providers recognized by the existing journal-linked route.
+// A wonder-first session owns only its temporary baseline; never remove a shared provider.
+const ENTITY_STYLE_PROVIDERS = [
+  'civ-sea-peoples-entity-card-css-v1',
+  'civ-unit-info-card-entity-css-v1',
+  'civ-city-panel-entity-card-css-v1',
+  'civ-tech-discovery-entity-card-css-v1',
+] as const;
+function acquireWonderCardStyle(): (() => void) | undefined {
+  const hasSharedStyle = () => ENTITY_STYLE_PROVIDERS.some(id => document.getElementById(id));
+  if (hasSharedStyle()) return;
+  const style = document.createElement('style');
+  style.id = 'civ-wonder-notice-entity-card-css-v1';
+  style.textContent = ENTITY_CARD_CSS;
+  document.head.append(style);
+  const observer = new MutationObserver(() => { if (hasSharedStyle()) release(); });
+  const release = () => { observer.disconnect(); style.remove(); };
+  observer.observe(document.head, { childList: true });
+  return release;
+}
 function releaseNoticeViewport(): void {
   viewportFit?.destroy();
   viewportFit = undefined;
@@ -63,6 +91,12 @@ function ensureStyles(): void {
 #${HOST_ID} .wn-card{box-sizing:border-box;width:min(480px,100%);min-width:0;max-height:var(--event-h,100%);display:flex;flex-direction:column;overflow:hidden;}
 #${HOST_ID} .wn-flow{flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;}
 #${HOST_ID} .wn-btnrow{flex:none;box-sizing:border-box;margin:0;padding:0 12px 12px;}
+#${HOST_ID} .wn-card.wn-card-navigation > .wn-flow:not(:has(> .wn-owned-summary)) + .wn-btnrow{display:none;}
+#${HOST_ID} .wn-card-entry{display:flex;justify-content:center;padding:0 12px 12px;}
+#${HOST_ID} .wn-card-navigation > .wn-flow > :has(> .entity-card),
+#${HOST_ID} .wn-card-navigation > .wn-flow .entity-card{width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+#${HOST_ID} .wn-card-navigation > .wn-flow .entity-card :is(.entity-card-body,.entity-card-section,.entity-card-row,.entity-card-row-key,.entity-card-row-value,.entity-card-actions,.entity-card-action){min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;}
+#${HOST_ID} .wn-card-navigation > .wn-flow .entity-card .entity-card-actions{flex-wrap:wrap;}
 #${HOST_ID} .wn-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 #${HOST_ID}[data-event-compact] .wn-btnrow{padding:5px 8px;}
 #${HOST_ID}[data-event-compact] .wn-btn{padding:6px 8px;line-height:1.15;}
@@ -88,10 +122,36 @@ function rivalSvg(): string {
     + '<path d="M8 26h24M12 26V10l8-6 8 6v16"></path><path d="M14 4 26 16M26 4 14 16" stroke-width="2"></path></svg>';
 }
 
+const pendingWonderNotices: WonderCompletedNoticeOpts[] = [];
+let activeWonderTicket: object | undefined;
+
 export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void {
+  pendingWonderNotices.push(opts);
+  showNextWonderCompletedNotice();
+}
+
+function showNextWonderCompletedNotice(): void {
+  if (activeWonderTicket) return;
+  const opts = pendingWonderNotices.shift();
+  if (!opts) return;
+  const ticket = {};
+  activeWonderTicket = ticket;
+  const resume = (): void => {
+    if (activeWonderTicket !== ticket) return;
+    // Finish the old click/escape (including any navigation it performs) before
+    // focusing the next notice. A stale continuation after reset cannot advance the FIFO.
+    queueMicrotask(() => {
+      if (activeWonderTicket !== ticket) return;
+      activeWonderTicket = undefined;
+      showNextWonderCompletedNotice();
+    });
+  };
+  try { mountWonderCompletedNotice(opts, resume, () => activeWonderTicket === ticket); }
+  catch (err) { resume(); throw err; }
+}
+
+function mountWonderCompletedNotice(opts: WonderCompletedNoticeOpts, resume: () => void, ownsSlot: () => boolean): void {
   ensureStyles();
-  releaseNoticeViewport();
-  document.getElementById(HOST_ID)?.remove();
 
   const host = document.createElement('div');
   host.id = HOST_ID;
@@ -99,9 +159,36 @@ export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void
   const backdrop = document.createElement('div');
   backdrop.className = 'wn-backdrop';
 
-  const close = () => { popOverlay('wonder-completed-notice'); releaseNoticeViewport(); host.remove(); opts.onClose?.(); };
-  backdrop.addEventListener('click', close);
-  pushOverlay('wonder-completed-notice', close);
+  let closed = false;
+  let nav: Navigator | undefined;
+  let releaseCardStyle: (() => void) | undefined;
+  const disposeNavigation = () => { nav?.dispose(); releaseCardStyle?.(); releaseCardStyle = undefined; };
+  const isTopNotice = () => top()?.id === 'wonder-completed-notice';
+  const canActOnSummary = () => !closed && ownsSlot() && (!nav || (isTopNotice() && nav.depth() === 0));
+  const close = () => {
+    if (!canActOnSummary()) return;
+    closed = true;
+    if (disposeActiveNavigation === disposeNavigation) disposeActiveNavigation = undefined;
+    disposeNavigation();
+    popOverlay('wonder-completed-notice');
+    releaseNoticeViewport();
+    host.remove();
+    try {
+      if (opts.onClose) opts.onClose(resume);
+      else resume();
+    } catch (err) {
+      resume();
+      throw err;
+    }
+  };
+  const backOrClose = () => {
+    if (closed || !ownsSlot()) return;
+    if (nav && !isTopNotice()) return;
+    if (nav?.depth()) { nav.back(); return; }
+    close();
+  };
+  backdrop.addEventListener('click', backOrClose);
+  pushOverlay('wonder-completed-notice', backOrClose);
 
   const mine = opts.variant === 'mine';
   const card = document.createElement('div');
@@ -125,6 +212,7 @@ export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void
 
   card.querySelector('[data-act="close"]')?.addEventListener('click', close);
   card.querySelector('[data-act="map"]')?.addEventListener('click', () => {
+    if (!canActOnSummary()) return;
     opts.onShowOnMap?.();
     close();
   });
@@ -137,16 +225,54 @@ export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void
     flow.tabIndex = 0;
     flow.setAttribute('role', 'region');
     flow.setAttribute('aria-label', 'Treść wydarzenia');
-    flow.append(...Array.from(card.childNodes));
+    if (mine && opts.placedWonderCard?.()) {
+      // The CTA must be in the actual active summary, not next to the viewport.
+      const summary = document.createElement('div');
+      summary.className = 'wn-owned-summary';
+      summary.append(...Array.from(card.childNodes));
+      const entry = document.createElement('div');
+      entry.className = 'wn-card-entry';
+      const openCard = document.createElement('button');
+      openCard.type = 'button';
+      openCard.className = 'wn-btn';
+      openCard.textContent = 'Otwórz kartę cudu';
+      openCard.dataset.act = 'wonder-card';
+      openCard.addEventListener('click', () => {
+        if (!canActOnSummary()) return;
+        const id = opts.placedWonderCard?.();
+        if (id && nav?.open('wonder', id, openCard)) releaseCardStyle ??= acquireWonderCardStyle();
+      });
+      entry.append(openCard);
+      summary.append(entry);
+      flow.append(summary);
+      card.classList.add('wn-card-navigation');
+      nav = createWonderEventLocalNavigation({
+        owner: host, flow, summary, ownsSlot, isTopNotice,
+        render: (kind, id, navigation) => {
+          const data = buildEntityCardData(kind, id);
+          return data ? renderEntityCard(data, navigation) : null;
+        },
+        openWiki: openEventWikiHubEncyEntry,
+      });
+    } else {
+      flow.append(...Array.from(card.childNodes));
+    }
     card.append(flow, actions);
   }
   host.appendChild(backdrop);
   host.appendChild(card);
   document.body.appendChild(host);
+  disposeActiveNavigation = disposeNavigation;
   viewportFit = bindEventViewport(host);
+  card.querySelector<HTMLButtonElement>('[data-act="close"]')?.focus({ preventScroll: true });
 }
 
 export function hideWonderCompletedNotice(): void {
+  pendingWonderNotices.length = 0;
+  activeWonderTicket = undefined;
+  const dispose = disposeActiveNavigation;
+  disposeActiveNavigation = undefined;
+  dispose?.();
   popOverlay('wonder-completed-notice');
   releaseNoticeViewport();
   document.getElementById(HOST_ID)?.remove();
