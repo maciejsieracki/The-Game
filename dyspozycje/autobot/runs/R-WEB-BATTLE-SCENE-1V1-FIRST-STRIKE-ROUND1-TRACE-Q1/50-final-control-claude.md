@@ -1,37 +1,28 @@
-# R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1 — Final Control (Sonnet)
+# R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1 — Final Control (runda 2/5)
 
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME (pomiar/diagnoza; zero zmian w gra/)
 TEMAT: R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1
 GOAL: ustalić mechanizm przewagi obrońcy w scenie 1 na 1 i czy jest zamierzony.
-ZMIANY/COMMIT: kandydat d0016dcce763bb45b8b7945bb624dcd44133dfa1 (baza d16e1d04497b39412922bf79c0cab8e95b3fd1da). `git merge-base --is-ancestor` baza -> kandydat: OK. `git diff --stat`: 7 plików, +330, wszystkie pod dyspozycje/autobot/runs/<ID>/ (10-operator, 30-obrona, pomiary/*); gra/ bez zmian, allowlista zachowana. Ten raport jest jedynym plikiem commita FC.
-TESTY: tsc i 5 bramek referencyjnych NIE URUCHAMIANO osobno: diff względem bazy nie dotyka gra/, więc wynik bramek = wynik bazy (NIE ZMIERZONO). Ręczna weryfikacja kodu na kandydacie: battleScene.ts:8764-8770 (_advanceStep; komentarz „Przed pierwszym zderzeniem wręcz: stop -- cios pada w następnej turze”; _strikeOnArrival wołane po _canAttackFrom) oraz 9326-9338 (_fullMoveRuleActive wymaga _meleeLatched; bez zatrzasku _strikeOnArrival zwraca false). Cytaty obrony zgodne z kodem.
-BLOKADY: kryterium 2 dispatchu („KONTROLE: które z nich usuwa przewagę obrońcy”) NIESPEŁNIONE po obu etapach: K1 niezweryfikowana (setLog/ctrlInit = null), K2-K5 NIE ZMIERZONO, brak kontroli 4 kratek. Mechanizm pozostaje hipotezą z kodu i śladu, nie wynikiem eksperymentu.
-RUNDY: 1/5 (Operator + obrona); FC po rundzie 1.
+ZMIANY/COMMIT: kandydat 2ff9226cc; `git merge-base --is-ancestor d0016dcce 2ff9226cc` = TAK. `git diff --stat d0016dcce..2ff9226cc`: 6 plików, wszystkie pod `dyspozycje/autobot/runs/R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1/` (10-operator, 30-obrona, pomiary/_trace-driver-r2.cjs, _trace-entry-r2.ts, dane-surowe-r2.json.gz, trace-1v1-r2.md). Zero zmian w gra/ — allowlista zachowana.
+TESTY (własne, na 2ff9226cc, `npm ci --ignore-scripts` w gra/, surowe wyjście): `npx tsc --noEmit` (TS 5.9.3): 1 błąd, `src/ui/eventViewport.ts(38,24) TS2488 NodeListOf<Element> iterator` — plik niezmieniony tym kandydatem (ostatnia zmiana F975), przedistniejący; referencja R-PROC-AUTOBOT mówi 0 błędów, więc to dryf bazy poza zakresem tematu. logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; unit-power 6/0. Testów tematu jako takich brak (temat pomiarowy, bez kodu). Pomiarów 72 przebiegów NIE powtarzano (kod gry bez zmian); sprawdzono ręcznie cytaty w kodzie i spójność raportów.
+BLOKADY: brak blokad werdyktu. Luki otwarte (niezmierzone): K3 teren, K4 jako przełącznik, tryb losowy z zatrzaskiem/zamianą fal, składy 3v3 z kontrolami, MP atakującego po dojściu w B4.
 
-## Ocena zarzutów Evaluatora i odpowiedzi obrony
+## Ocena zarzutów Evaluatora i obrony
+Cytaty zweryfikowane w `gra/src/battle/battleScene.ts`: komentarz stopu l.8765–8766, `if (_canAttackFrom)` l.8767, `_strikeOnArrival` l.8768, `done(); return;` l.8769, sprawdzenie `ru.moveLeft > 0` l.8772; `_fullMoveRuleActive` l.9328, `_strikeOnArrival` l.9336+. Kod potwierdza: bez zatrzasku dojście na pozycję ciosu kończy ruch przed sprawdzeniem MP; po zatrzasku cios na dojściu.
 
-| Nr | Zarzut | Obrona | Ocena FC |
-|---|---|---|---|
-| 1 | Zły cytat 6185, pominięty komentarz zamierzenia 8765-8769 | PRZYJĘTE | NAPRAW (FAIL). Korekta obrony zgodna z kodem, ale komentarz w kodzie to jawny zapis intencji projektowej (nie decyzji właściciela). Klasyfikacja powinna brzmieć „ZAMIERZONE W KODZIE (komentarz), brak potwierdzenia właściciela”, a nie samo NIEUSTALONE. Do poprawy w 10-operator. |
-| 2 | K1-K5 niewykonane, nagłówek „USTALONY” | PRZYJĘTE (nagłówek zmieniony tylko w 30-obrona) | NAPRAW (FAIL). 10-operator nadal ma „USTALONY”; ważniejsze: brakuje kontroli wymaganej wprost przez dispatch, choć Evaluator wskazuje tanią kontrolę z wymuszonym zatrzaskiem. |
-| 3 | K1 bez dowodu w danych | PRZYJĘTE | NAPRAW (FAIL, część zarzutu 2): kontrolę trzeba powtórzyć z działającym wymuszeniem i poprawnym logiem. |
-| 4 | startHp błędne | PRZYJĘTE | ODDAL (uwaga): pole nieużywane w tabelach, oznaczone w obronie. |
-| 5 | Wniosek szerszy niż dane | PRZYJĘTE | ODDAL (uwaga): zakres zawężony w 30-obrona do 1v1, 5 kratek, MP 4, n=1. |
-| 6 | Efektywne N=8 | PRZYJĘTE | ODDAL (uwaga): tabela §4 w 10-operator nadal opisuje orientacje jak dwie próby; skorygowane tylko w obronie. |
+1. MP w B4 niezmierzone — ODDAL (uwaga). Obrona zdjęła tezę jako pomiar i oparła wniosek „MP nie jest przyczyną” na kodzie (l.8767–8769 przed l.8772) — poprawne i wystarczające dla mechanizmu. UWAGA: `10-operator-claude.md` §1 w commicie 2ff9226cc nadal zawiera zdanie „dochodzi z MP 1 w zapasie” dla B4 (obrona go nie edytowała, choć 30-obrona opisuje je jako usunięte). Wiążąca wersja: wnioskowanie z kodu i trajektorii, nie pomiar.
+2. Zakres cytatu — ODDAL (kosmetyka; poprawiony w 30-obrona na 8765–8769, zgodnie z kodem).
+3. K4 — ODDAL (uwaga). Zdanie „nie mogą więc wywołać pierwszego ciosu” jest w 10-operator §3 nadal zbyt mocne; obrona je wycofała. Zmierzone tylko: pierwszy cios przy morale 50/50 w 72/72. Wiążące: udział morale/pościgu po pierwszym ciosie NIEROZSTRZYGNIĘTY.
+4. K3 — ODDAL (luka jawnie zgłoszona; wniosek ograniczony do Równiny).
+5. Tryb losowy — ODDAL (wniosek ograniczony do trybu pewnego, n=1 na konfigurację i seed, zgodnie z dispatchem).
+6. Składy 3v3 — ODDAL (nie łączyć z mechanizmem 1v1).
+Żaden zarzut nie wymaga NAPRAW: mechanizm (kod + kontrole K1 i zatrzask, 12/12 w każdej konfiguracji, 72 przebiegi, swapState=2 w 24/24) jest rozdzielony w zmierzonym układzie, a granice wniosku są jawne.
 
-## Werdykt
+## Wniosek końcowy
+Zmierzony układ (Wojownik vs Wojownik, Równina, bez fortu, tryb pewny, start 5 i 4 kratki): obrońca uderza pierwszy, bo bez zatrzasku wzwarcia atakujący kończy ruch na dojściu bez ciosu (battleScene.ts:8765–8769), a cios w tej turze daje dopiero druga fala (obrońca). Zamiana fal albo zatrzask przenoszą pierwszy cios na atakującego (12/12). Zamierzone w kodzie (komentarz), BEZ potwierdzenia właściciela — decyzja należy do właściciela przez pytanie ABC orkiestratora (skutek dla gracza: atakujący podchodzący w pierwszej turze nie zadaje ciosu; obrońca tak). Nie rozstrzygnięto, czy to wyjaśnia 67% obrońcy w trybie losowym ani składy 3v3.
 
-FAIL. Ślad rundy 1 (12/12, obrońca uderza pierwszy) i zgodność z kodem są wiarygodne, a korekty obrony poprawne, ale GOAL i kryterium 2 wymagają rozdzielenia przyczyny kontrolami, a ich nie ma.
-
-## Zakres rundy 2 (ten sam ID)
-1. Działająca kontrola wymuszonego zatrzasku/kolejności (K1) z poprawnym logiem settera w danych.
-2. Kontrola 4 kratek oraz co najmniej symetria / wyłączone morale-pościg (K2, K4) albo pisemne uzasadnienie niewykonalności.
-3. Składy 3v3: unikalne ziarna dla obu orientacji albo uczciwe N=8 w obu tabelach; poprawiony nagłówek 10-operator.
-4. Klasyfikacja zamierzenia z cytatem komentarza battleScene.ts:8764-8765; decyzji właściciela brak.
-
-## UWAGI-DLA-ORKIESTRATORA
-- Pytanie ABC do właściciela dopiero po kontroli 4 kratek (język skutku dla gry, nie mechanizmu).
-
-NASTĘPNY KROK: runda 2 Operatora (ten sam ID) wg zakresu wyżej.
+RUNDY: 2/5
+NASTĘPNY KROK: integracja dokumentacji/pomiarów po stronie orkiestratora (bez kodu); pytanie ABC o zamierzenie wg ZASAD ABC; opcjonalnie osobny pomiar: tryb losowy z zatrzaskiem, K3.
+UWAGI-DLA-ORKIESTRATORA: (a) tsc ma 1 błąd przedistniejący w eventViewport.ts:38 (TS2488) — kandydat na osobny temat naprawczy; (b) przy integracji przyjąć 30-obrona jako korektę 10-operator §1 (MP w B4) i §3 (K4); gra/node_modules zostaje w worktree do sprzątania.
 DEPLOY/PUSH: NIE WYKONANO

@@ -1,29 +1,50 @@
-# R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1 — Evaluator (runda 1/5)
+# R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1 — Evaluator (runda 2/5)
 
 STATUS: PASS-WITH-NOTES
-DOMAIN: GAME (pomiar/diagnoza; gra/ bez zmian)
+DOMAIN: GAME (pomiar/diagnoza; zero zmian w gra/)
 TEMAT: R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1
-GOAL: ustalic mechanizm przewagi obroncy w scenie 1v1 i czy jest zamierzony.
-ZMIANY/COMMIT: tylko ten raport. Oceniany kandydat fc05007dac3dfec6dc2bf693b532984bffd6630e (baza d16e1d04497b39412922bf79c0cab8e95b3fd1da).
-TESTY:
-- Allowlista: `git diff --name-only d16e1d04..fc05007d` = 6 plikow, wszystkie pod runs/<ID>/ (10-operator-claude.md, pomiary/{comp-3v3.md, dane-surowe.json.gz, instrumentacja.patch, trace-1v1.md, trace-driver.cjs}). gra/ bez zmian. OK.
-- tsc --noEmit (gra/, kandydat = baza w gra/): 1 blad `src/ui/eventViewport.ts(38,24) TS2488` (przedistniejacy, gra/ identyczne z baza). Pozostalych bramek referencyjnych nie uruchamiano: temat nie zmienia kodu gry.
-- Tabele z dane-surowe.json.gz przeliczone niezaleznie: slad 1v1 (12/12: atk akt.1 dist 5, def akt.2 dist 1, pierwszy cios def, obronca), sklady (wrecz 8/8 obronca, mediana 16; mieszany 4/8, mediana 15; dystansowy atakujacy 5/8, mediana 15) — zgodne z raportem. Orientacje barb/player maja identyczne listy rund i wyniki, wiec efektywne N = 8 na sklad, nie 16.
-- Odtworzenie sladu: patch zastosowany do kopii sondy, tryb pewny, ziarna 1 (barb) i 3 (player): obronca, 6 rund, `d1 a1 a2 d2 d2 d3 d4 d5 d6` — zgodne.
-- WLASNA KONTROLA (kopia, usunieta z worktree): wymuszenie zatrasku wzwarcia od startu (`_refreshMeleeLatch` ustawia `_meleeLatched=true`, getter zawsze true), ziarna 1 i 3, tryb pewny: atakujacy wygrywa 2/2, slad `a1 d1 d1 a1 a2 a3 a4 a5 a6`, pierwszy cios ATAKUJACEGO przy tej samej kolejnosci aktywacji (atk dist 5, potem def dist 1). Zatrzask/„cios na dojsciu” przyczynowo odwraca wynik 1v1 — potwierdza mechanizm z raportu Operatora (czego Operator sam nie zmierzyl); przewaga po prostu przechodzi na atakujacego (n=1 w trybie pewnym).
-BLOKADY: brak
-RUNDY: 1/5
-NASTEPNY KROK: Obrona / Final Control; ewentualna runda 2 Operatora na zarzuty 1–3.
+GOAL: ustalić mechanizm przewagi obrońcy w scenie 1 na 1 i czy jest zamierzony (ocena kandydata r2).
+ZMIERZONO NA: kandydat 1eee554c216780b43de11023ae8d418dd79f6d62 (baza d0016dcce763bb45b8b7945bb624dcd44133dfa1; kod gry bez różnic).
+ZMIANY/COMMIT: tylko ten raport (`20-evaluator-claude.md`). Sonda i mutacja były w kopii roboczej i zostały usunięte/cofnięte (`git checkout`).
+TESTY: patrz niżej. tsc i 5 bramek referencyjnych NIE URUCHAMIANO (diff kandydata nie dotyka gra/; zakres = pomiar).
+BLOKADY: brak.
+RUNDY: 2/5 (ocena r2). Evaluator nie wydaje werdyktu końcowego.
+NASTĘPNY KROK: Obrona (Haiku) → Final Control.
 DEPLOY/PUSH: NIE WYKONANO
 
-## Zarzuty
+## 1. Allowlista i zakres
+`git diff --name-only d0016dcce..1eee554c2` = 5 plików, wszystkie pod `dyspozycje/autobot/runs/R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1/` (10-operator-claude.md, pomiary/_trace-driver-r2.cjs, _trace-entry-r2.ts, dane-surowe-r2.json.gz, trace-1v1-r2.md). gra/ bez zmian. Zero osłabionych testów (brak zmian testów). OK.
 
-1. **Cytat kodu bledny / pominiety dowod zamierzenia (`10-operator-claude.md` §1 pkt 1 i „Czy zamierzone”).** Operator wskazuje `battleScene.ts:6185` jako regule „ruch zjada MP”; to linia w `_resumeFullMoveLive` (sciezka PO zatrasku), nieuzywana przed pierwszym kontaktem. Wlasciwe miejsce przed zatraskiem to `battleScene.ts:8765–8769` (`_advanceStep`: po `_doMove`, `_canAttackFrom` → `_strikeOnArrival` zwraca false → `done()`). Dowod: komentarz w kodzie `battleScene.ts:8765` „Przed pierwszym zderzeniem wrecz: stop -- cios pada w nastepnej turze” oraz „Po zatrzasku wzwarcia: cios na dojsciu”. Operator twierdzi, ze zachowanie przed zatraskiem „nie jest tam opisane jako zamierzone” — jest opisane jawnie w komentarzu kodu. Klasyfikacja „NIEUSTALONE” pomija ten cytat (dyspozycja wymaga „ZAMIERZONE (cytat)”); brak decyzji wlasciciela w USTALENIA pozostaje prawda.
-2. **Kontrole K1–K5 (kryterium dispatchu pkt 2) niewykonane, a naglowek twierdzi „Mechanizm: USTALONY”.** K1 nie zadzialala, K2–K5 „NIE ZMIERZONO”. Raport sam pisze (§3), ze mechanizm to „wniosek z kodu i sladu, nie eksperymentu” — sprzeczne z „USTALONY”. Kontrola rozdzielajaca (latch wymuszony) jest tania i dziala (patrz TESTY); Operator jej nie zrobil. Brak tez kontroli 4 kratek/MP, symetrii, zerowego terenu, wylaczonego morale/poscigu.
-3. **Kontrola K1 (swap) bez dowodu w zacommitowanych danych.** `dane-surowe.json.gz` nie zawiera `setLog`/`ctrlInit` (pola z patcha nie trafily do wynikow), wiec twierdzenie „setter wywolany 6x” jest niesprawdzalne; wyniki swap sa identyczne z `ctrl=none`.
-4. **Blad instrumentacji w danych surowych.** `startHp` = `{a:0,d:16}` (1v1) i `{a:25,d:35}` (3v3 wrecz) — patch sumuje `u.hp` zamiast `u.bu.hp`; pole bledne (nieuzyte w tabelach).
-5. **Kwalifikacja „wada atakujacego” szersza niz dane.** §5 mowi „tak, wada” na bazie 1v1 pewny (n=1); zwiazek pierwszego ciosu z wygrana nie byl testowany przez Operatora (w 3v3 mieszanym obronca bije pierwszy 8/8, a wygrywa 4/8; w dystansowym atakujacy bije pierwszy 8/8 i wygrywa 5/8). Wniosek ograniczyc do „pierwszy cios w rundzie 1 nalezy do obroncy przy starcie 5 kratek / MP 4”.
-6. **Sklady: N efektywne 8.** Tabela podaje 2 orientacje po 8, lecz sa identyczne (te same ziarna/wyniki); odnotowane tylko w opisie, nie w tabeli glownej §4. Mala proba bez CI.
+## 2. Odtworzenie pomiaru (własne, niezależne uruchomienie)
+Sonda r2 uruchomiona na kandydacie (Chromium 1243, `npm ci --ignore-scripts`; wymagana zmiana wyłącznie ścieżki przeglądarki w sterowniku). Wojownik vs Wojownik, Równina, hit=pewne, `pomin`, seedy 1–6 × orientacje barb/player = 12 przebiegów na konfigurację:
 
-## Zalety (dla Final Control)
-Allowlista czysta, gra/ bez zmian; tabele zgodne z surowymi danymi; slad odtwarzalny patchem; uczciwe NIE ZMIERZONO tam, gdzie nie zmierzono; brak rekomendacji decyzji (zgodnie z dispatchem).
+| Konfiguracja | Pierwszy cios atk/def | Zwycięzca obrońca/atakujący | Mediana rund |
+|---|---|---|---|
+| B5 baza | 0/12 | 12/0 | 6 |
+| D5 zamiana fal | 12/0 | 0/12 | 7 (swapState=2 w 12/12) |
+| L5 zatrzask | 12/0 | 0/12 | 6 |
+| B4 baza | 0/12 | 12/0 | 6 |
+| L4 zatrzask | 12/0 | 0/12 | 6 |
+
+Zgodne 1:1 z tabelą kontroli Operatora (D4 nie powtarzano). Surowe dane kandydata (72 wpisy): zgodne z raportem; startHp 22/22 poprawne we wszystkich 72.
+
+## 3. Własna mutacja
+W `battleScene.ts` `_fullMoveRuleActive` usunięto warunek `!this._meleeLatched` (kopia, cofnięte). Wynik: B5 (6 przebiegów) i B4 (6 przebiegów): pierwszy cios atakującego 6/6 i 6/6, zwycięzca atakujący 6/6 i 6/6 — czyli sama reguła zatrzasku (stop przed pierwszym zderzeniem, `_strikeOnArrival` tylko po zatrzasku) odpowiada za przewagę obrońcy w tym układzie. Potwierdza wniosek Operatora niezależnym przełącznikiem w kodzie gry (nie tylko podmianą fal w sondzie).
+
+## 4. Sprawdzenie cytatów kodu
+`battleScene.ts`: komentarz „Przed pierwszym zderzeniem wrecz: stop…” l.8765; `_fullMoveRuleActive` l.9328; `_strikeOnArrival` l.9336–9339; `_refreshMeleeLatch` l.8552–8554; `_beginAutoBatchPhase('atk')` ok. l.5798; `_finishAutoBatchPhase` → fala 'def' ok. l.6276. Zgodne. Poprawki r2 względem r1 (nagłówek „wniosek z kodu i śladu”, klasyfikacja „ZAMIERZONE W KODZIE, BEZ POTWIERDZENIA WŁAŚCICIELA”, N=8 dla 3v3, startHp) wprowadzone.
+
+## 5. Zarzuty (wszystkie drobne, żaden nie unieważnia wniosku)
+1. `10-operator-claude.md` §1, akapit „Ruch zjadający MP NIE jest przyczyną”: teza „przy 4 kratkach atakujący dochodzi z MP 1 w zapasie i mimo to nie uderza bez zatrzasku (B4)” NIE jest zmierzona w B4. W danych B4 pole `attMovLeft` pierwszego ciosu dotyczy obrońcy (=4), a MP atakującego po dojściu jest zmierzone tylko w L4 (=1). Wniosek o B4 to ekstrapolacja z L4 (ta sama trajektoria). Dowód: dane-surowe-r2.json.gz, wpisy b4|* (attMovLeft=4 przy ciosie def) vs l4|* (attMovLeft=1 przy ciosie atk). Mutacja (pkt 3) pośrednio wspiera tezę, ale raport powinien oznaczyć to jako wniosek, nie pomiar.
+2. Cytat zamierzenia: dispatch r2 wymagał zakresu 8765–8769; raport podaje 8765–8766 (z dopiskiem, że 8767–8769 to ta sama gałąź). Różnica kosmetyczna; zakres w kodzie obejmuje 8765–8769 (komentarz + `_canAttackFrom` + `_strikeOnArrival` + `done()`).
+3. K4 (wyłączone morale/pościg) nie wykonana jako przełącznik; uzasadnienie oparte na danych (pierwszy cios przy morale 50/50), nie na dowodzie niewykonalności z kodu, jak żądał dispatch. Wniosek o pierwszym ciosie jest wystarczająco poparty (zatrzask i mutacja odwracają wynik), ale nie rozstrzyga udziału morale/pościgu w SKUTKU końcowym (kto wygrywa po pierwszym ciosie).
+4. K3 (zerowy teren) NIE ZMIERZONO (raport to jawnie przyznaje) — luka wobec pkt 2 zadania.
+5. Tryb losowy nie powtórzony z zatrzaskiem/zamianą fal (raport przyznaje, §5); wniosek ograniczony do trybu pewnego n=1 — zgodnie z dispatchem, ale brak potwierdzenia, że w trybie losowym zatrzask też usuwa 67% obrońcy.
+6. Składy 3v3 (`comp-3v3.md`): 3v3 wręcz 100% obrońca (N=8, tryb losowy) NIE zostały powiązane z mechanizmem; nie sprawdzono, czy zatrzask/zamiana fal zmienia wynik także w 3v3 — uogólnienie z 1v1 na składy nie jest dowiedzione (raport tego nie twierdzi; wniosek nadal ograniczony do 1v1).
+
+## 6. Ocena
+Wniosek raportu (mechanizm: stop przed pierwszym zderzeniem + dwie fale AUTO → pierwszy cios obrońcy przy starcie 4–5 kratek, ZAMIERZONE W KODZIE, BEZ POTWIERDZENIA WŁAŚCICIELA, ograniczony do 1v1/pewny/Równina) jest odtworzony i potwierdzony własną mutacją. Zarzuty 1–6 to luki dokumentacyjne/zakresu, nie błędy. PASS-WITH-NOTES.
+
+## 7. UWAGI-DLA-ORKIESTRATORA
+- Sterownik r2 ma zakodowaną ścieżkę `/opt/pw-browsers/chromium` (katalog, nie plik) — w tym środowisku wymaga `executablePath` do `chromium-1243/chrome-linux64/chrome` lub `_chrome-path.cjs`; dotyczy tylko powtórzenia pomiaru.
+- Skutek dla gracza (do pytania ABC, rola orkiestratora): atakujący podchodzący z 4–5 kratek w turze 1 bez wcześniejszego kontaktu nie uderza w tej turze; obrońca zadaje pierwszy cios.
