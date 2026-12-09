@@ -26,7 +26,7 @@ const BRAND_STUB = path.join(__dirname, '.stubs', 'recruit-list-visibility-ui-br
 const ENTRY = path.join(__dirname, '.army-panel-recruit-remove-entry.ts');
 const OUTDIR = fs.mkdtempSync(path.join('/dev/shm', 'army-recruit-remove-'));
 const OUTFILE = path.join(OUTDIR, 'bundle.js');
-const CHROME = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) || '/opt/pw-browsers/chromium';
+const CHROME = require('./_chrome-path.cjs').resolveChromePath();
 const shotsIdx = process.argv.indexOf('--shots');
 const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
 

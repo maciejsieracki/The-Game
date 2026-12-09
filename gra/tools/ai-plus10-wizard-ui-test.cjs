@@ -69,7 +69,7 @@ window.__openWizard();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const launchArgs = { headless: true, args: ['--no-sandbox'] };
-  const fallback = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) || '/opt/pw-browsers/chromium';
+  const fallback = require('./_chrome-path.cjs').resolveChromePath();
   try { browser = await chromium.launch(launchArgs); }
   catch (_error) { browser = await chromium.launch({ ...launchArgs, executablePath: fallback }); }
   let pass = 0;

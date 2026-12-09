@@ -19,9 +19,9 @@ const DIST = process.env.ARMY_LIVE_DIST || fs.mkdtempSync(path.join(os.tmpdir(),
 const SHOT_DIR = process.env.ARMY_LIVE_SHOT || '';
 const PORT = 18761;
 const CHROME_CANDIDATES = [
-  (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()),
+  require('./_chrome-path.cjs').resolveChromePath(),
   '/opt/pw-browsers/chromium',
-  (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium'),
+  (require('./_chrome-path.cjs').resolveChromePath()),
   '/opt/pw-browsers/chromium',
 ].filter(p => p && fs.existsSync(p));
 

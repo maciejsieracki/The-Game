@@ -15,7 +15,7 @@ const GRA = path.resolve(__dirname, '..');
 const ENTRY = path.resolve(__dirname, '.army-auto-recruit-general-entry.ts');
 const OUTFILE = path.resolve(__dirname, '.army-auto-recruit-general-bundle.js');
 const SHOT_DIR = path.resolve(GRA, '..', 'dyspozycje', 'autobot', 'runs', 'R-WEB-ARMY-AUTO-RECRUIT-GENERAL-Q1');
-const CHROME = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) || '/opt/pw-browsers/chromium';
+const CHROME = require('./_chrome-path.cjs').resolveChromePath();
 
 let pass = 0, fail = 0;
 function check(name, ok, detail) {

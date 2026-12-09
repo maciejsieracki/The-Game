@@ -20,8 +20,7 @@ const { execSync } = require('child_process');
 
 const GRA = path.resolve(__dirname, '..');
 const VITE_CFG = path.join(__dirname, '.tartak-hill-vite.config.mts');
-const FALLBACK_CHROME = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath())
-  || (fs.existsSync((require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium')) ? (require('./_chrome-path.cjs').resolveChromePath() || '/usr/bin/chromium') : '/opt/pw-browsers/chromium');
+const FALLBACK_CHROME = require('./_chrome-path.cjs').resolveChromePath();
 
 const argOf = (flag) => {
   const i = process.argv.indexOf(flag);

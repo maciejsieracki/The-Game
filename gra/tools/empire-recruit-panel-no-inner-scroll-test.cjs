@@ -23,7 +23,7 @@ catch (e) { console.error('playwright missing'); process.exit(1); }
 const GRA = path.resolve(__dirname, '..');
 const ENTRY = path.resolve(__dirname, '.empire-no-inner-scroll-entry.ts');
 const OUTFILE = path.resolve(__dirname, '.empire-no-inner-scroll-bundle.js');
-const CHROME = (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) || '/opt/pw-browsers/chromium';
+const CHROME = require('./_chrome-path.cjs').resolveChromePath();
 const MUT = process.env.EMPIRE_RECRUIT_UI_MUTANT || '';
 const N_TYPES = 30;
 

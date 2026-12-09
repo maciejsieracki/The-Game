@@ -169,7 +169,7 @@ async function runSuite(browser, label, js) {
 (async () => {
   const postSrc = fs.readFileSync(path.join(UI_DIR, 'armySplitPanel.ts'), 'utf8');
   const preSrc = execFileSync('git', ['show', PRE_REF + ':' + PANEL_REL], { encoding: 'utf8', maxBuffer: 1 << 24 });
-  const browser = await chromium.launch({ executablePath: (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require('./_chrome-path.cjs').resolveChromePath()) || '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--headless=new'] }).catch(() => chromium.launch({ headless: true }));
+  const browser = await chromium.launch({ executablePath: require('./_chrome-path.cjs').resolveChromePath(), args: ['--no-sandbox', '--headless=new'] }).catch(() => chromium.launch({ headless: true }));
   const out = {};
   if (only !== 'post') out.pre = await runSuite(browser, 'PRZED', await bundle(preSrc, 'pre.js'));
   if (only !== 'pre') out.post = await runSuite(browser, 'PO', await bundle(postSrc, 'post.js'));
