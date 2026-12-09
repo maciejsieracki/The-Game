@@ -1,0 +1,182 @@
+[
+ {
+  "sklad": "A: 6x Wojownik (wrecz)",
+  "strukturaPct": 0,
+  "split": {
+   "attack": 60,
+   "defense": 102
+  },
+  "mAtk": 162,
+  "mDef": 162,
+  "ratio": 1,
+  "atkWinPct": 0,
+  "defWinPct": 0,
+  "remisPct": 100,
+  "upsetPct": 0
+ },
+ {
+  "sklad": "A: 6x Wojownik (wrecz)",
+  "strukturaPct": 10,
+  "split": {
+   "attack": 60,
+   "defense": 102
+  },
+  "mAtk": 162,
+  "mDef": 172.2,
+  "ratio": 1.063,
+  "atkWinPct": 21.5,
+  "defWinPct": 78.5,
+  "remisPct": 0,
+  "upsetPct": 21.5
+ },
+ {
+  "sklad": "A: 6x Wojownik (wrecz)",
+  "strukturaPct": 20,
+  "split": {
+   "attack": 60,
+   "defense": 102
+  },
+  "mAtk": 162,
+  "mDef": 182.4,
+  "ratio": 1.126,
+  "atkWinPct": 21.5,
+  "defWinPct": 78.5,
+  "remisPct": 0,
+  "upsetPct": 21.5
+ },
+ {
+  "sklad": "A: 6x Wojownik (wrecz)",
+  "strukturaPct": 40,
+  "split": {
+   "attack": 60,
+   "defense": 102
+  },
+  "mAtk": 162,
+  "mDef": 202.8,
+  "ratio": 1.252,
+  "atkWinPct": 0,
+  "defWinPct": 100,
+  "remisPct": 0,
+  "upsetPct": 0
+ },
+ {
+  "sklad": "B: mieszany 4 Wojownik + 2 Lucznik + 1 Konnica",
+  "strukturaPct": 0,
+  "split": {
+   "attack": 110,
+   "defense": 130
+  },
+  "mAtk": 240,
+  "mDef": 240,
+  "ratio": 1,
+  "atkWinPct": 0,
+  "defWinPct": 0,
+  "remisPct": 100,
+  "upsetPct": 0
+ },
+ {
+  "sklad": "B: mieszany 4 Wojownik + 2 Lucznik + 1 Konnica",
+  "strukturaPct": 10,
+  "split": {
+   "attack": 110,
+   "defense": 130
+  },
+  "mAtk": 240,
+  "mDef": 253,
+  "ratio": 1.054,
+  "atkWinPct": 21.5,
+  "defWinPct": 78.5,
+  "remisPct": 0,
+  "upsetPct": 21.5
+ },
+ {
+  "sklad": "B: mieszany 4 Wojownik + 2 Lucznik + 1 Konnica",
+  "strukturaPct": 20,
+  "split": {
+   "attack": 110,
+   "defense": 130
+  },
+  "mAtk": 240,
+  "mDef": 266,
+  "ratio": 1.108,
+  "atkWinPct": 21.5,
+  "defWinPct": 78.5,
+  "remisPct": 0,
+  "upsetPct": 21.5
+ },
+ {
+  "sklad": "B: mieszany 4 Wojownik + 2 Lucznik + 1 Konnica",
+  "strukturaPct": 40,
+  "split": {
+   "attack": 110,
+   "defense": 130
+  },
+  "mAtk": 240,
+  "mDef": 292,
+  "ratio": 1.217,
+  "atkWinPct": 0,
+  "defWinPct": 100,
+  "remisPct": 0,
+  "upsetPct": 0
+ },
+ {
+  "sklad": "C: dystansowy 3 Lucznik + 3 Oszczepnik",
+  "strukturaPct": 0,
+  "split": {
+   "attack": 36,
+   "defense": 39
+  },
+  "mAtk": 75,
+  "mDef": 75,
+  "ratio": 1,
+  "atkWinPct": 0,
+  "defWinPct": 0,
+  "remisPct": 100,
+  "upsetPct": 0
+ },
+ {
+  "sklad": "C: dystansowy 3 Lucznik + 3 Oszczepnik",
+  "strukturaPct": 10,
+  "split": {
+   "attack": 36,
+   "defense": 39
+  },
+  "mAtk": 75,
+  "mDef": 78.9,
+  "ratio": 1.052,
+  "atkWinPct": 21.5,
+  "defWinPct": 78.5,
+  "remisPct": 0,
+  "upsetPct": 21.5
+ },
+ {
+  "sklad": "C: dystansowy 3 Lucznik + 3 Oszczepnik",
+  "strukturaPct": 20,
+  "split": {
+   "attack": 36,
+   "defense": 39
+  },
+  "mAtk": 75,
+  "mDef": 82.8,
+  "ratio": 1.104,
+  "atkWinPct": 21.5,
+  "defWinPct": 78.5,
+  "remisPct": 0,
+  "upsetPct": 21.5
+ },
+ {
+  "sklad": "C: dystansowy 3 Lucznik + 3 Oszczepnik",
+  "strukturaPct": 40,
+  "split": {
+   "attack": 36,
+   "defense": 39
+  },
+  "mAtk": 75,
+  "mDef": 90.6,
+  "ratio": 1.208,
+  "atkWinPct": 0,
+  "defWinPct": 100,
+  "remisPct": 0,
+  "upsetPct": 0
+ }
+]
