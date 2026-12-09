@@ -21,25 +21,31 @@ const GRA_ROOT = path.resolve(__dirname, '..');
 const esbuild = require(path.resolve(GRA_ROOT, 'node_modules', 'esbuild'));
 const SRC = path.resolve(GRA_ROOT, 'src', 'game', 'diplomacy-shared-enemy-relief.ts');
 
+// Bundlowanie z pamięci (stdin): bez plików tymczasowych w drzewie źródeł.
+function bundle(code) {
+  const out = esbuild.buildSync({
+    stdin: { contents: code, resolveDir: path.dirname(SRC), sourcefile: 'ally1d-under-test.ts', loader: 'ts' },
+    bundle: true, format: 'cjs', platform: 'node', write: false,
+    loader: { '.json': 'json' },
+  });
+  const m = { exports: {} };
+  new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
+  return m.exports;
+}
+
 function load(srcOverride) {
-  const os = require('os');
-  const tmpDir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'ally1d-'));
-  // Plik tymczasowy obok źródła nie jest tworzony: bundlujemy z kopii w katalogu skryptu.
-  const tmpFile = path.resolve(GRA_ROOT, 'src', 'game', '.ally1d-tmp-' + process.pid + '.ts');
-  try {
-    const code = srcOverride !== undefined ? srcOverride : fs.readFileSync(SRC, 'utf8');
-    fs.writeFileSync(tmpFile, code);
-    const out = esbuild.buildSync({
-      entryPoints: [tmpFile], bundle: true, format: 'cjs', platform: 'node', write: false,
-      loader: { '.json': 'json' },
-    });
-    const m = { exports: {} };
-    new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-    return m.exports;
-  } finally {
-    try { fs.unlinkSync(tmpFile); } catch (e) { /* ignore */ }
-    try { fs.rmdirSync(tmpDir); } catch (e) { /* ignore */ }
-  }
+  return bundle(srcOverride !== undefined ? srcOverride : fs.readFileSync(SRC, 'utf8'));
+}
+
+// Prawdziwy moduł dyplomacji (wiring allianceCoreMet) — bundlowany z pliku, bez zapisu.
+function loadEntry(file) {
+  const out = esbuild.buildSync({
+    entryPoints: [file], bundle: true, format: 'cjs', platform: 'node', write: false,
+    loader: { '.json': 'json' }, logLevel: 'silent',
+  });
+  const m = { exports: {} };
+  new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
+  return m.exports;
 }
 
 let fails = 0;
@@ -93,7 +99,29 @@ const mutants = [
   ['M1 ulga bez sufitu', src.replace('Math.min(params.ulgaZaufanieSufit, t * params.ulgaZaufaniePerTura)', 't * params.ulgaZaufaniePerTura')],
   ['M2 brak clampu minimum', src.replace('Math.max(Math.min(baseZaufanie, params.minZaufaniePoUldze), baseZaufanie - relief.zaufanie)', 'baseZaufanie - relief.zaufanie')],
   ['M3 barbarzyńca liczony', src.replace('if (!isEligibleEnemy(x)) continue;', '')],
+  // Mutanty wiringu licznika (R9/R10): każdy MUSI zmienić wynik probe().
+  ['M4 ulga bez sprawdzenia wojny drugiej strony', src.replace('if (!atWar(a, x) || !atWar(b, x)) continue;', 'if (!atWar(a, x)) continue;')],
+  ['M5 tura startu liczona od bieżącej (bez licznika)', src.replace('bestTurns = Math.max(bestTurns, sharedEnemyTurnsTogether(start, currentTurn));', 'bestTurns = Math.max(bestTurns, sharedEnemyTurnsTogether(currentTurn, currentTurn));')],
 ];
+function probeWiring(L) {
+  const w = new Set(['0-2', '1-2']);
+  const aw = (a, b) => w.has(a + '-' + b) || w.has(b + '-' + a);
+  const none = new Set();
+  const an = (a, b) => none.has(a + '-' + b) || none.has(b + '-' + a);
+  L.resetSharedEnemyWarSince();
+  L.tickSharedEnemyWar([0, 1, 2, 3], aw, (x) => x !== 9, 40);
+  L.tickSharedEnemyWar([0, 1, 2, 3], aw, (x) => x !== 9, 45);
+  const r45 = L.sharedEnemyReliefBetween(0, 1, 45, aw).zaufanie;
+  const rOther = L.sharedEnemyReliefBetween(0, 3, 45, aw).zaufanie;
+  // Tylko jedna strona nadal w wojnie z X (pokój 1-2): ulga musi zniknąć (zanim tura ją usunie).
+  const onlyA = new Set(['0-2']);
+  const aOnly = (a, b) => onlyA.has(a + '-' + b) || onlyA.has(b + '-' + a);
+  const rOneSide = L.sharedEnemyReliefBetween(0, 1, 45, aOnly).zaufanie;
+  L.tickSharedEnemyWar([0, 1, 2, 3], an, (x) => x !== 9, 46);
+  const rEnd = L.sharedEnemyReliefBetween(0, 1, 46, an).zaufanie;
+  return [r45, rOther, rEnd, rOneSide];
+}
+const expectWiring = [5 * P.ulgaZaufaniePerTura, 0, 0, 0];
 for (const [name, mutated] of mutants) {
   if (mutated === src) { fails++; console.log('FAIL ' + name + ' :: mutant not applied'); continue; }
   const MM = load(mutated);
@@ -101,9 +129,58 @@ for (const [name, mutated] of mutants) {
   const detected =
     MM.sharedEnemyRelief(10000).zaufanie !== PP.ulgaZaufanieSufit ||
     MM.reliefThresholds(0, 0, MM.sharedEnemyRelief(10000)).zaufanie !== 0 ||
-    MM.findCommonEnemyAtWar(0, 1, [0, 1, 2], atWar, (x) => x !== 2) !== null;
+    MM.findCommonEnemyAtWar(0, 1, [0, 1, 2], atWar, (x) => x !== 2) !== null ||
+    JSON.stringify(probeWiring(MM)) !== JSON.stringify(expectWiring);
   check(name + ' wykryty', detected);
 }
+
+// (R9) licznik co turę (tickSharedEnemyWar) + ulga wg bieżącej tury (sharedEnemyReliefBetween).
+{
+  const L = load();
+  const w = new Set(['0-2', '1-2']);
+  const aw = (a, b) => w.has(a + '-' + b) || w.has(b + '-' + a);
+  const eligible = (x) => x !== 9;
+  L.resetSharedEnemyWarSince();
+  L.tickSharedEnemyWar([0, 1, 2, 3], aw, eligible, 40);
+  L.tickSharedEnemyWar([0, 1, 2, 3], aw, eligible, 45);
+  const rel45 = L.sharedEnemyReliefBetween(0, 1, 45, aw);
+  check('R9 ulga po 5 turach wspólnej wojny', rel45.zaufanie === 5 * P.ulgaZaufaniePerTura, JSON.stringify(rel45));
+  check('R9 para bez wspólnego wroga = 0', JSON.stringify(L.sharedEnemyReliefBetween(0, 3, 45, aw)) === JSON.stringify(L.NO_SHARED_ENEMY_RELIEF));
+  // (R10) koniec wspólnej wojny -> ulga znika już w następnej turze.
+  const w2 = new Set();
+  L.tickSharedEnemyWar([0, 1, 2, 3], (a, b) => w2.has(a + '-' + b), eligible, 46);
+  check('R10 koniec wojny -> zero ulgi', L.sharedEnemyReliefBetween(0, 1, 46, (a, b) => w2.has(a + '-' + b)).zaufanie === 0);
+  // (R11) zapis/odczyt: stare/zepsute dane = pusty licznik; poprawne przechodzą.
+  L.importSharedEnemyWarSince(undefined);
+  check('R11 brak pola w zapisie = pusty licznik', Object.keys(L.exportSharedEnemyWarSince()).length === 0);
+  L.importSharedEnemyWarSince({ '0-1-x2': 40, 'zle': 'x', '5-6-x7': 'nan' });
+  check('R11 zepsute wpisy odrzucone', JSON.stringify(L.exportSharedEnemyWarSince()) === JSON.stringify({ '0-1-x2': 40 }),
+    JSON.stringify(L.exportSharedEnemyWarSince()));
+  L.importSharedEnemyWarSince({ '0-1-x2': 40 });
+  check('R11 round-trip zapisu', L.sharedEnemyReliefBetween(0, 1, 45, aw).zaufanie === 5 * P.ulgaZaufaniePerTura);
+}
+
+// (R12) wiring w prawdziwym allianceCoreMet (diplomacy.ts): ulga obniża progi, nie poniżej minimum.
+{
+  const D = loadEntry(path.resolve(GRA_ROOT, 'src', 'game', 'diplomacy.ts'));
+  const rel = { zaufanie: 30, relacja: 0 };
+  const none = { zaufanie: 0, relacja: 0 };
+  check('R12 bez ulgi: zaufanie 60 nie wystarcza', D.allianceCoreMet(60, 400, 130, undefined, 0, false, none) === false);
+  check('R12 z ulga: zaufanie 60 wystarcza przy wysokiej Relacji', D.allianceCoreMet(60, 400, 130, undefined, 0, false, rel) === true);
+  check('R12 ulga nie znosi wymogu Zaufania (0)', D.allianceCoreMet(0, 400, 130, undefined, 0, false, { zaufanie: 9999, relacja: 9999 }) === false);
+  const minScore = (r) => { for (let s = 0; s <= 400; s++) if (D.allianceCoreMet(90, s, 130, undefined, 0, false, r)) return s; return -1; };
+  const sNone = minScore(none);
+  const sRel = minScore({ zaufanie: 0, relacja: 30 });
+  check('R12 ulga Relacji obniża minimalny wynik', sRel >= 0 && sRel < sNone, 'bez=' + sNone + ' z=' + sRel);
+  check('R12 brak ulgi = zachowanie bazowe (sharedWar=false)', D.allianceCoreMet(90, 400, 130, undefined, 0, false) === true);
+}
+
+// (R13) walidacja parametrów z JSON: wartości nieujemne, minima ulgi > 0 (Zaufanie i Relacja dodatnie).
+for (const k of ['ulgaZaufaniePerTura', 'ulgaZaufanieSufit', 'ulgaRelacjaPerTura', 'ulgaRelacjaSufit']) {
+  check('R13 ' + k + ' >= 0', typeof P[k] === 'number' && P[k] >= 0, String(P[k]));
+}
+check('R13 minZaufaniePoUldze > 0', P.minZaufaniePoUldze > 0);
+check('R13 minRelacjaPoUldze > 0', P.minRelacjaPoUldze > 0);
 
 if (fails > 0) { console.log('FAILS: ' + fails); process.exit(1); }
 console.log('ALL GREEN');

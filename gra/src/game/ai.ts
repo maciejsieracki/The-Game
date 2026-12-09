@@ -6599,6 +6599,7 @@ import {
 } from './diplomacy';
 import type { Relation, AIDiplomacyContext } from './diplomacy';
 import { deltaRelacjiSojusz, allianceCoreMet } from './diplomacy';
+import { NO_SHARED_ENEMY_RELIEF, type SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 import { diplomacyMiastoWagaBilansu } from './diplomacy-value-catalog';
 import {
   shouldHonorAllianceWarObligation,
@@ -6723,6 +6724,8 @@ export interface RelacjaWejscie {
   celAgresorAktywny?: boolean;
   /** ALLY1A (Q118=A): z partnerem trwa wspólna wojna — wymóg Relacji na sojusz zniesiony, Zaufanie zostaje. */
   wspolnaWojnaAktywna?: boolean;
+  /** ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny pary (0 = brak). */
+  enemyRelief?: SharedEnemyRelief;
   /** Bieżąca relacja (zaufanie + respekt + status). */
   relation: Relation;
   /**
@@ -7454,6 +7457,7 @@ export function decideAIDiplomacy(
       // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner (druga strona stance) z aktywną flagą agresora.
       celAgresorAktywny: rel.celAgresorAktywny === true,
       wspolnaWojnaAktywna: rel.wspolnaWojnaAktywna === true,
+      enemyRelief: rel.enemyRelief,
     };
 
     // Missing/unknown owner type must not borrow a civilization's matrix row.
@@ -7888,6 +7892,7 @@ export function decideAIDiplomacy(
       dipP,
       0,
       rel.wspolnaWojnaAktywna === true,
+      rel.enemyRelief ?? NO_SHARED_ENEMY_RELIEF,
     );
     const minSojuszAlly = p.progSojusz - sojuszAdj.ease.allyThresholdDelta + (sojuszCoreMet ? 0 : sojuszAdj.penaltyAlly) - bias.allyThresholdEase;
     // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner z aktywną flagą agresora — wyższy próg Relacji na sojusz.

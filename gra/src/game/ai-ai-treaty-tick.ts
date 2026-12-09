@@ -1,3 +1,4 @@
+import type { SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 /**
  * ai-ai-treaty-tick.ts -- R-WEB-AI-AI-TREATIES-E2-NAP-WIRING-FLAGGED-Q1 (etap E2 projektu AI-AI-TREATIES-DESIGN).
  *
@@ -55,6 +56,8 @@ export interface AiAiNapPairInfo {
   willingness: number;
   /** ALLY1A (Q118=A): para ma trwającą wspólną wojnę — wymóg Relacji rdzenia sojuszu zniesiony. */
   wspolnaWojnaAktywna?: boolean;
+  /** ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny pary (0 = brak). */
+  enemyRelief?: SharedEnemyRelief;
 }
 
 export interface AiAiNapPlanInput {

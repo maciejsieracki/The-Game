@@ -59,12 +59,14 @@ import {
   getSharedWarEpisodeState,
   grantSharedWarTrust,
   isSharedWarActiveBetween,
+  sharedEnemyReliefForPair,
   pruneSharedWarEpisodesInPlace,
   setSharedWarWarProvider,
   canProposeSharedWar,
   evaluateSharedWarAcceptance,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
+import { exportSharedEnemyWarSince, importSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -26460,6 +26462,7 @@ async function boot(): Promise<void> {
         currentTurn: turn,
         turnsAtWar: 0,
         wspolnaWojnaAktywna: isSharedWarActiveBetween(proponent, cel),
+        enemyRelief: sharedEnemyReliefForPair(proponent, cel, turn),
       };
       const hasRozejm = hasTreaty(activeDeals, proponent, cel, RodzajTraktatu.Rozejm);
       const res = decideAiAiAllianceProposal({
@@ -26476,6 +26479,7 @@ async function boot(): Promise<void> {
         sharesBorder: ownersShareLandBorderLive(proponent, cel),
         hasNap: hasTreaty(activeDeals, proponent, cel, RodzajTraktatu.PaktNieagresji),
         wspolnaWojnaAktywna: dipCtx.wspolnaWojnaAktywna,
+        enemyRelief: dipCtx.enemyRelief,
       });
       console.log(`[Dyplomacja] AI↔AI propozycja sojuszu AI${proponent}->AI${cel} (${allianceKind ?? 'defensywny'}): ${res.powod}`);
       if (!res.accept || res.eval === null) return;
@@ -26559,6 +26563,7 @@ async function boot(): Promise<void> {
             turnsAtWar: 0,
             // ALLY1A (Q118=A): wspólna wojna pary znosi wymóg Relacji rdzenia sojuszu.
             wspolnaWojnaAktywna: isSharedWarActiveBetween(p, t),
+            enemyRelief: sharedEnemyReliefForPair(p, t, turn),
           };
           return {
             warStatus: hasTreaty(activeDeals, p, t, RodzajTraktatu.Rozejm) ? 'rozejm' : rel.status,
@@ -26568,6 +26573,7 @@ async function boot(): Promise<void> {
             relacja: relationScore(rel),
             zaufanie: rel.zaufanie,
             wspolnaWojnaAktywna: dipCtx.wspolnaWojnaAktywna,
+            enemyRelief: dipCtx.enemyRelief,
             // Gotowość celu t wobec proponenta p (ta sama ścieżka co krok NAP i sojusze siostrzane).
             willingness: aiDiplomacyStance(stubOf(t), stubOf(p), rel, dipCtx).willingnessAlly,
             // R-WEB-AI-AI-ALLIANCES-E3-WILLINGNESS-MEASURE-Q1: dane tylko do pomiaru (nie wchodzą do decyzji).
@@ -43281,6 +43287,7 @@ async function boot(): Promise<void> {
         diploRelations: diploSave,
         // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: epizody wspólnej wojny (opcjonalne; stare zapisy bez pola)
         sharedWarGranted: exportSharedWarEpisodes(),
+        sharedEnemyWarSince: exportSharedEnemyWarSince(),
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -47942,6 +47949,7 @@ async function boot(): Promise<void> {
                   currentTurn: turn,
                   turnsAtWar: diploWarStateFor(ownerId, ME()).turnsAtWar, // R-WEB-PEACE-RULES-Q1 R1
                   wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
+                  enemyRelief: sharedEnemyReliefForPair(ownerId, ME(), turn),
                 };
                 const plrTyp = ((player.civType ?? 'rzymianie') as TypCywilizacji);
                 const aiStub: Player = { ownerId, typCywilizacji: aiTyp } as unknown as Player;
@@ -48077,6 +48085,7 @@ async function boot(): Promise<void> {
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: gracz jako partner — flaga agresora (u innych AI).
                   celAgresorAktywny: czyAgresorAktywny(ME(), turn),
                   wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
+                  enemyRelief: sharedEnemyReliefForPair(ownerId, ME(), turn),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
                   limitWojenNaturalnaZablokowana: !warLimitPermits(ownerId, ME(), 'naturalna'),
                   hasNapTreaty: hasTreaty(
@@ -48130,6 +48139,7 @@ async function boot(): Promise<void> {
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner AI — flaga agresora wpływa na sojusz/pakt.
                   celAgresorAktywny: czyAgresorAktywny(otherId, turn),
                   wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, otherId),
+                  enemyRelief: sharedEnemyReliefForPair(ownerId, otherId, turn),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
                   limitWojenNaturalnaZablokowana: !warLimitPermits(ownerId, otherId, 'naturalna'),
                   hasNapTreaty: hasTreaty(
@@ -49002,6 +49012,18 @@ async function boot(): Promise<void> {
               } catch (eSurplus) {
                 console.error(`[AI] Zasada 3 (nadwyzka ulepszen) owner=${ownerId} error:`, eSurplus);
               }
+            }
+
+            // ALLY1D: licznik tur wspólnej wojny (każda para z tym samym wrogiem X; ulga sojuszu rośnie co turę).
+            try {
+              tickSharedEnemyWar(
+                [...allAiOwnerIdsOnMap(), ME()],
+                (o, x) => getDiploRelation(o, x).status === 'wojna',
+                (x) => x !== -99 && !isBarbarian(x),
+                turn,
+              );
+            } catch (eSharedEnemy) {
+              console.error('[Dyplomacja] Blad licznika wspolnego wroga:', eSharedEnemy);
             }
 
             // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: wspólna wojna AI↔AI (po pętli komend, przed CUDA-AI).
@@ -53994,6 +54016,7 @@ async function boot(): Promise<void> {
         for (const [key, rel] of Object.entries(saved.diploRelations)) diplomacyRelations.set(key, rel as any);
       }
       importSharedWarEpisodes(saved.sharedWarGranted);
+      importSharedEnemyWarSince(saved.sharedEnemyWarSince);
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {

@@ -170,10 +170,10 @@ await mutRed('M2 diplomacy.ts: wspolna wojna znosi tez wymog Zaufania', 'diploma
   'return sharedWarActive || (zaufanie >= minZ && score >= minScore);',
   (Mm) => Mm.allianceCoreMet(10, 0, P.progSojuszRelacja, P, 0, true) === false);
 await mutRed('M3 ai-ai-treaty-evaluate.ts: ocena AI<->AI nie przekazuje flagi', 'ai-ai-treaty-evaluate.ts',
-  'params, 0, ctx.wspolnaWojnaAktywna === true)', 'params, 0, false)',
+  'params, 0, ctx.wspolnaWojnaAktywna === true,', 'params, 0, false,',
   (Mm) => Mm.evaluateTreatyOffer(tctx({ wspolnaWojnaAktywna: true })).accept === true);
 await mutRed('M4 diplomacy-proposals.ts: propozycja nie przekazuje flagi do rdzenia', 'diplomacy-proposals.ts',
-  'p, sojuszEase, wspolnaWojna);', 'p, sojuszEase, false);',
+  'p, sojuszEase, wspolnaWojna, enemyRelief);', 'p, sojuszEase, false, enemyRelief);',
   (Mm) => Mm.evaluateProposal(prop(1, 2), propCtx()).accepted === true);
 await mutRed('M5 diplomacy-proposals.ts: bramka Relacji niezniesiona w propozycji', 'diplomacy-proposals.ts',
   'if (score < minScore && !(wspolnaWojna && coreMet)) {', 'if (score < minScore) {',
@@ -203,7 +203,7 @@ const wiring = (main, ai) => {
     /wspolnaWojnaAktywna: isSharedWarActiveBetween\(p, t\)/.test(main),
     /wspolnaWojnaAktywna: isSharedWarActiveBetween\(ownerId, ME\(\)\)/.test(main),
     /wspolnaWojnaAktywna: isSharedWarActiveBetween\(ownerId, otherId\)/.test(main),
-    /rel\.wspolnaWojnaAktywna === true,\s*\n\s*\);/.test(ai),
+    /rel\.wspolnaWojnaAktywna === true,\s*\n\s*rel\.enemyRelief \?\? NO_SHARED_ENEMY_RELIEF,\s*\n\s*\);/.test(ai),
     /wspolnaWojnaAktywna: rel\.wspolnaWojnaAktywna === true/.test(ai),
   ];
 };
@@ -222,7 +222,7 @@ wireMut('W3 usuniety dostawca stanu wojny', 'main', "setSharedWarWarProvider((o,
 wireMut('W4 usunieta flaga w ticku sojuszy AI<->AI', 'main', 'wspolnaWojnaAktywna: isSharedWarActiveBetween(p, t)', 'wspolnaWojnaAktywna: false');
 wireMut('W5 usunieta flaga pary gracz<->AI w ocenie AI', 'main', 'wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),', '');
 wireMut('W6 usunieta flaga pary AI<->AI w decideAIDiplomacy', 'main', 'wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, otherId),', '');
-wireMut('W7 ai.ts: allianceCoreMet bez flagi', 'ai', '      0,\n      rel.wspolnaWojnaAktywna === true,\n    );', '      0,\n    );');
+wireMut('W7 ai.ts: allianceCoreMet bez flagi', 'ai', '      0,\n      rel.wspolnaWojnaAktywna === true,\n      rel.enemyRelief ?? NO_SHARED_ENEMY_RELIEF,\n    );', '      0,\n      false,\n      rel.enemyRelief ?? NO_SHARED_ENEMY_RELIEF,\n    );');
 wireMut('W8 usuniety +90 (grantSharedWarTrust)', 'main', 'const granted = grantSharedWarTrust(', 'const granted = { granted: false, trust: 0, episodes: getSharedWarEpisodeState() }; void (');
 wireMut('W9 usunieta bramka flagi multiwar', 'main', '      if (!isWarRulesMultiwarEnabled()) return;\n      // ALLY1A r5', '      // ALLY1A r5');
 wireMut('W10 usunieta bramka interCivWarBlockedForAi', 'main', 'if (interCivWarBlockedForAi(b, x)) continue;', '');

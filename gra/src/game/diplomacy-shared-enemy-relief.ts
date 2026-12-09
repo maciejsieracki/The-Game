@@ -1,16 +1,16 @@
 /**
- * R-WEB-DIPLO-SHARED-ENEMY-ONGOING-WAR-RELIEF-PLAYER-AI-Q1 — ETAP ALLY1D (krok 1: moduł decyzji).
+ * R-WEB-DIPLO-SHARED-ENEMY-ONGOING-WAR-RELIEF-PLAYER-AI-Q1 — ETAP ALLY1D.
  *
- * Czysta logika (bez stanu gry, bez DOM). Para A↔B, która od kilku tur walczy z TĄ SAMĄ
- * nie-barbarzyńską cywilizacją X, dostaje ULGĘ wymagań sojuszu: próg Zaufania i próg Relacji
- * obniżają się o N pkt na turę wspólnej wojny do sufitu. Progi nigdy nie spadają poniżej
- * `minZaufaniePoUldze` / `minRelacjaPoUldze` (> 0), więc wrogowie, którzy się nie znoszą,
- * nie sprzymierzają się wyłącznie z powodu wspólnego wroga.
+ * Para A↔B, która od kilku tur walczy z TĄ SAMĄ nie-barbarzyńską cywilizacją X, dostaje ULGĘ
+ * wymagań sojuszu: próg Zaufania i próg Relacji obniżają się o N pkt na turę wspólnej wojny do
+ * sufitu. Progi nigdy nie spadają poniżej `minZaufaniePoUldze` / `minRelacjaPoUldze` (> 0), więc
+ * wrogowie, którzy się nie znoszą, nie sprzymierzają się wyłącznie z powodu wspólnego wroga.
  *
  * Wartości z gra/data/diplomacy-shared-enemy-relief-params.json (nie z kodu).
  *
- * Krok 1 nie zmienia zapisu gry: licznik tur wspólnej wojny jest czystą mapą przekazywaną przez
- * wywołującego (`updateSharedEnemyTracker`). Wpięcie w allianceCoreMet i zapis — krok 2.
+ * Licznik tur (`_sharedEnemyWarSince`, klucz `lo-hi-xX` -> tura startu) jest stanem modułu:
+ * aktualizowany co turę przez `tickSharedEnemyWar`, zapisywany w save jako `sharedEnemyWarSince`
+ * (opcjonalne pole; stare zapisy ładują się z pustym licznikiem).
  */
 
 import reliefJson from '../../data/diplomacy-shared-enemy-relief-params.json';
@@ -55,9 +55,9 @@ export function findCommonEnemyAtWar(
 }
 
 /**
- * Aktualizuje licznik: dla każdej pary (lo-hi-xX) obecnie w tej samej wojnie zachowuje turę
- * startu, a nowo wykrytą wspólną wojnę zapisuje z bieżącą turą. Wpisy bez wspólnej wojny
- * znikają (ulga kończy się z wojną). Zwraca nową mapę (wejścia nie są modyfikowane).
+ * Aktualizuje licznik: dla każdego klucza obecnie aktywnego zachowuje turę startu, a nowo
+ * wykrytą wspólną wojnę zapisuje z bieżącą turą. Wpisy bez wspólnej wojny znikają (ulga kończy
+ * się z wojną). Zwraca nową mapę (wejścia nie są modyfikowane).
  */
 export function updateSharedEnemyTracker(
   prev: Readonly<Record<string, number>>,
@@ -109,4 +109,83 @@ export function reliefThresholds(
   const zaufanie = Math.max(Math.min(baseZaufanie, params.minZaufaniePoUldze), baseZaufanie - relief.zaufanie);
   const relacja = Math.max(Math.min(baseRelacja, params.minRelacjaPoUldze), baseRelacja - relief.relacja);
   return { zaufanie, relacja };
+}
+
+/** Brak ulgi (zero). */
+export const NO_SHARED_ENEMY_RELIEF: SharedEnemyRelief = { zaufanie: 0, relacja: 0 };
+
+/* ------------------------------------------------------------------------------------------ */
+/* Stan licznika (moduł) — zapis/odczyt i aktualizacja co turę.                               */
+/* ------------------------------------------------------------------------------------------ */
+
+let _sharedEnemyWarSince: Record<string, number> = {};
+
+/** Eksport do zapisu (kopia). */
+export function exportSharedEnemyWarSince(): Record<string, number> {
+  return { ..._sharedEnemyWarSince };
+}
+
+/** Import z zapisu; brak/zły format = pusty licznik (stare zapisy ładują się bez zmian). */
+export function importSharedEnemyWarSince(raw: unknown): void {
+  const next: Record<string, number> = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v) && /^-?\d+--?\d+-x-?\d+$/.test(k)) next[k] = v;
+    }
+  }
+  _sharedEnemyWarSince = next;
+}
+
+/** Reset stanu (nowa gra / test). */
+export function resetSharedEnemyWarSince(): void {
+  _sharedEnemyWarSince = {};
+}
+
+/**
+ * Co turę: dla każdej pary (a<b) i każdego kwalifikującego się X (nie para, obie strony w wojnie
+ * z X) utrzymuje turę startu; wpisy bez wspólnej wojny znikają. `isEligibleEnemy` = nie barbarzyńca,
+ * nie rebeliant.
+ */
+export function tickSharedEnemyWar(
+  civIds: readonly number[],
+  atWar: (owner: number, other: number) => boolean,
+  isEligibleEnemy: (x: number) => boolean,
+  currentTurn: number,
+): void {
+  const active: string[] = [];
+  const ids = [...civIds].sort((p, q) => p - q);
+  for (const a of ids) {
+    for (const b of ids) {
+      if (b <= a) continue;
+      for (const x of ids) {
+        if (x === a || x === b || !isEligibleEnemy(x)) continue;
+        if (atWar(a, x) && atWar(b, x)) active.push(sharedEnemyKey(a, b, x));
+      }
+    }
+  }
+  _sharedEnemyWarSince = updateSharedEnemyTracker(_sharedEnemyWarSince, active, currentTurn);
+}
+
+/**
+ * Ulga dla pary A↔B wg bieżącej tury: najdłuższa aktywna wspólna wojna z dowolnym X (wpis z licznika,
+ * którego wojna nadal trwa). Brak wspólnej wojny = zerowa ulga.
+ */
+export function sharedEnemyReliefBetween(
+  a: number,
+  b: number,
+  currentTurn: number,
+  atWar: (owner: number, other: number) => boolean,
+  params: SharedEnemyReliefParams = SHARED_ENEMY_RELIEF_PARAMS,
+): SharedEnemyRelief {
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const prefix = `${lo}-${hi}-x`;
+  let bestTurns = 0;
+  for (const [key, start] of Object.entries(_sharedEnemyWarSince)) {
+    if (!key.startsWith(prefix)) continue;
+    const x = Number(key.slice(prefix.length));
+    if (!atWar(a, x) || !atWar(b, x)) continue;
+    bestTurns = Math.max(bestTurns, sharedEnemyTurnsTogether(start, currentTurn));
+  }
+  return sharedEnemyRelief(bestTurns, params);
 }

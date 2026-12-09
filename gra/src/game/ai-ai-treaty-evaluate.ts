@@ -38,6 +38,7 @@ import {
   getEffectiveDiplomacyParams,
   type DiplomacyParams,
 } from './diplomacy';
+import { NO_SHARED_ENEMY_RELIEF, type SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 import { treatyParityBaseX, type ProposalPayload } from './diplomacy-proposals';
 import { scalePenaltyForWarLevel } from './diplomacy-war-level';
 import { peacePwPointsByPowerRatio, type PeacePwPowerSplit } from './war-weariness';
@@ -84,6 +85,8 @@ export interface AiAiTreatyEvalContext {
   wearinessLevel?: number;
   /** ALLY1A (Q118=A): para ma trwającą wspólną wojnę — wymóg Relacji rdzenia sojuszu zniesiony (Zaufanie nadal). */
   wspolnaWojnaAktywna?: boolean;
+  /** ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny pary (0 = brak). */
+  enemyRelief?: SharedEnemyRelief;
   /** Opcjonalne nadpisanie parametrów diplomacji (testy). Domyślnie getEffectiveDiplomacyParams(). */
   params?: DiplomacyParams;
   /** Opcjonalne nadpisanie parametrów AI↔AI (testy). Domyślnie gra/data/ai-ai-treaty-params.json. */
@@ -234,7 +237,7 @@ export function evaluateTreatyOffer(ctx: AiAiTreatyEvalContext): AiAiTreatyEvalR
       );
     }
   } else if (isAllianceAction(actionId)) {
-    if (!allianceCoreMet(ctx.zaufanie, ctx.relacja, params.progSojuszRelacja, params, 0, ctx.wspolnaWojnaAktywna === true)) {
+    if (!allianceCoreMet(ctx.zaufanie, ctx.relacja, params.progSojuszRelacja, params, 0, ctx.wspolnaWojnaAktywna === true, ctx.enemyRelief ?? NO_SHARED_ENEMY_RELIEF)) {
       return refuse(
         `Relacja ${ctx.relacja} / Zaufanie ${ctx.zaufanie} poniżej rdzenia sojuszu (${params.progSojuszRelacja} / ${params.progSojuszZaufanie})`,
         parity,

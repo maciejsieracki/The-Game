@@ -35,6 +35,7 @@ import { applyWiarygodnoscTempoDoDelty, zaufanieDryfOdWiarygodnosci } from './di
 import { capZaufanieZaHandel, isHarderDiplomacyEnabled } from './diplomacy-harder';
 import { warWearinessLevel, WAR_WEARINESS_PARAMS } from './war-weariness';
 import { allianceCoreMetDuringSharedWar } from './diplomacy-shared-war-proposal';
+import { NO_SHARED_ENEMY_RELIEF, reliefThresholds, type SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 // R-WEB-DIPLO-WAR-LEVEL-SETTING-IMPL-Q1: poziom „Dyplomacja i wojna” (kary ×k, bonusy ÷k).
 import {
   getDiplomacyWarLevel,
@@ -711,9 +712,14 @@ export function allianceCoreMet(
   params: DiplomacyParams = getEffectiveDiplomacyParams(),
   zaufanieEase = 0,
   sharedWarActive = false,
+  enemyRelief: SharedEnemyRelief = NO_SHARED_ENEMY_RELIEF,
 ): boolean {
-  const minZ = Math.max(0, params.progSojuszZaufanie - zaufanieEase);
-  const minScore = diplomacyTreatyMinRelacja(relThreshold, params);
+  const minZ0 = Math.max(0, params.progSojuszZaufanie - zaufanieEase);
+  const minScore0 = diplomacyTreatyMinRelacja(relThreshold, params);
+  // ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny (progi nie spadają poniżej minimów > 0).
+  const relieved = reliefThresholds(minZ0, minScore0, enemyRelief);
+  const minZ = relieved.zaufanie;
+  const minScore = relieved.relacja;
   // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (Q118=A): na czas wspólnej wojny pary wymóg Relacji
   // jest zniesiony, wymóg Zaufania (minZ) zostaje.
   return allianceCoreMetDuringSharedWar(zaufanie, minZ, sharedWarActive, score, minScore);
@@ -1209,6 +1215,8 @@ export interface AIDiplomacyContext {
    * przeciw tej samej cywilizacji — wymóg Relacji na sojusz zniesiony, Zaufanie nadal wymagane.
    */
   wspolnaWojnaAktywna?: boolean;
+  /** ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny pary (0 = brak). */
+  enemyRelief?: SharedEnemyRelief;
 }
 
 // ---------------------------------------------------------------------------
@@ -1436,7 +1444,7 @@ export function aiDiplomacyStance(
   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wobec agresora (flaga aktywna) próg sojuszu wyżej o deltę z JSON.
   const agresorDeltaSojusz = deltaRelacjiSojusz(context.celAgresorAktywny === true);
   // Runda 2 (B): rdzeń 130/90 pomija hegemona i karę siły (gotowość zostaje) — jak evaluateProposal.
-  const coreMet = allianceCoreMet(zaufanie, score, p.progSojuszRelacja + agresorDeltaSojusz, p, 0, context.wspolnaWojnaAktywna === true);
+  const coreMet = allianceCoreMet(zaufanie, score, p.progSojuszRelacja + agresorDeltaSojusz, p, 0, context.wspolnaWojnaAktywna === true, context.enemyRelief ?? NO_SHARED_ENEMY_RELIEF);
   let minAllyZ = diplomacyAllianceMinZaufanie(adj, otherMilOverAi, p);
   let minAllyScore = diplomacyTreatyMinRelacja(
     p.progSojuszRelacja - adj.ease.scoreThresholdDelta + adj.penaltyScore + agresorDeltaSojusz,

@@ -23,7 +23,7 @@ import {
 } from './diplomacy';
 import type { GameDifficulty } from './difficulty-cost';
 import type { AIDiplomacyCommand } from './ai';
-import { isSharedWarActiveBetween } from './diplomacy-shared-war-proposal';
+import { isSharedWarActiveBetween, sharedEnemyReliefForPair } from './diplomacy-shared-war-proposal';
 import {
   addTreaty,
   type ActiveDeal,
@@ -1588,6 +1588,8 @@ function evaluateProposalImpl(
   // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (Q118=A): trwa wspólna wojna pary proponent–respondent.
   const wspolnaWojna = isSharedWarActiveBetween(proposerOwnerId, responderOwnerId);
   const stance = stanceForEval(ctx, proponentAgresor, wspolnaWojna);
+  // ALLY1D: ulga wspolnego wroga (trwajaca wojna z tym samym X) obniza progi sojuszu pary.
+  const enemyRelief = sharedEnemyReliefForPair(proposerOwnerId, responderOwnerId, ctx.turn);
 
   // R-WEB-DIPLO-TRUCE-END-PEACE-PRICE-2-Q1 (r2): okno „po rozejmie” — propozycja pokoju GRACZA do AI. AI przyjmuje,
   // gdy pakiet gracza pokrywa cenę pokoju (truceEndPriceRule): waluta surowcowa (pasmo ≤20%) liczy wartość całego
@@ -1737,7 +1739,7 @@ function evaluateProposalImpl(
       // R-WEB-DIPLO-ALLIANCE-THRESHOLD-130-TRUST-90-Q1: rdzeń 130 Relacji + 90 Zaufania
       // (po słodziku/agresorze) wyłącza bramki siły (hegemon, kara siły, słaby proponent); gotowość AI zostaje (runda 2).
       const relThresholdCore = p.progSojuszRelacja - sojuszEase + deltaRelacjiSojusz(proponentAgresor);
-      const coreMet = allianceCoreMet(relation.zaufanie, score, relThresholdCore, p, sojuszEase, wspolnaWojna);
+      const coreMet = allianceCoreMet(relation.zaufanie, score, relThresholdCore, p, sojuszEase, wspolnaWojna, enemyRelief);
       const minZ = coreMet
         ? Math.max(0, p.progSojuszZaufanie - sojuszEase)
         : Math.max(0, diplomacyAllianceMinZaufanie(adj, milRatio, p) - sojuszEase);
