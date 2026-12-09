@@ -1,0 +1,135 @@
+/**
+ * R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1 — ETAP ALLY1A (wspólna wojna przeciw X).
+ *
+ * Czysta logika (bez stanu gry, bez DOM): kiedy cywilizacja A, będąca w wojnie z X, może
+ * zaproponować cywilizacji B „wspólną wojnę przeciw X", czy B to przyjmuje, oraz jaki skutek
+ * ma akceptacja (Zaufanie +90 dla pary A↔B raz na epizod, zniesienie wymogu Relacji na sojusz).
+ *
+ * Decyzje właściciela (dispatch DOPISEK 5/6):
+ *  - Q117=A: B przyjmuje PRAWIE ZAWSZE; odmawia tylko przy twardych przeszkodach
+ *    (patrz `WspolnaWojnaPowod`). Bez losowości, bez heurystyki gotowości.
+ *  - Q118=A: po akceptacji na czas wspólnej wojny wymóg Relacji ≥ progSojuszRelacja jest
+ *    ZNIESIONY dla pary (Zaufanie +90 daje sojusz od razu).
+ *  - Zwykłe wypowiedzenie wojny X przez B NIE daje premii (tu nie modelujemy wypowiedzenia).
+ *  - Bramki R1 (tura ≥ 40 dla wojen zwykłych; wojny epoki Brąz/Żelazo omijają R1) i R2
+ *    (Epoka Kamienia: najwyżej 1 wojna naraz na cywilizację AI) NIE są luzowane.
+ *
+ * Wartości liczbowe (Zaufanie +90) są parametrami; w tym etapie są jawnie eksportowane
+ * stałe `SHARED_WAR_PARAMS` (mirror w gra/data/diplomacy.json jest etapem następnym — patrz raport).
+ */
+
+export const SHARED_WAR_PARAMS = {
+  /** Jednorazowy przyrost Zaufania pary A↔B po akceptacji wspólnej wojny (clamp 0–100). */
+  wspolnaWojnaZaufanie: 90,
+  /** Próg R1: wojny zwykłe dopiero od tury (włącznie). */
+  r1MinTura: 40,
+  /** Epoka Kamienia: maksymalna liczba wojen naraz na cywilizację AI (R2). */
+  r2KamienMaxWojen: 1,
+} as const;
+
+export type WspolnaWojnaPowod =
+  | 'ok'
+  | 'brak_wojny_A_z_X'            // A nie jest w wojnie z X — nie ma czego proponować
+  | 'cel_barbarzyniec'            // X jest barbarzyńcą (to osobny mechanizm WspolnaWalkaBarbarzyncy)
+  | 'cel_to_B'                    // X = B — nie można zaproponować wojny przeciw adresatowi
+  | 'B_w_wojnie_z_X'              // B już walczy z X — nic do dołączenia
+  | 'B_w_wojnie_z_A'              // B walczy z proponującym — odmowa
+  | 'blokada_pokoju_B_X'          // B ma pokój/rozejm/NAP/sojusz z X blokujący wojnę
+  | 'r1_tura'                     // R1: tura < 40 dla wojny zwykłej
+  | 'r2_kamien_limit';            // R2: B w Kamieniu ma już wojnę
+
+export interface SharedWarProposalCtx {
+  /** Proponujący A jest w wojnie z X. */
+  aAtWarWithX: boolean;
+  /** B jest w wojnie z X. */
+  bAtWarWithX: boolean;
+  /** B jest w wojnie z A. */
+  bAtWarWithA: boolean;
+  /** Czy X jest barbarzyńcą / rebeliantem. */
+  xIsBarbarian: boolean;
+  /** Czy X to ten sam podmiot co B. */
+  xIsB: boolean;
+  /** Pokój, rozejm, NAP lub sojusz między B a X blokujący wypowiedzenie wojny. */
+  bXBlockingPact: boolean;
+  /** Bieżąca tura. */
+  turn: number;
+  /** Czy wojna jest wojną epoki (Brąz/Żelazo) — omija R1. */
+  eraForcedWar: boolean;
+  /** Czy B jest cywilizacją AI w Epoce Kamienia. */
+  bIsAiInStoneAge: boolean;
+  /** Liczba aktywnych wojen B (przed dołączeniem do X). */
+  bActiveWarCount: number;
+}
+
+/** Może A w ogóle złożyć propozycję wspólnej wojny przeciw X wobec B? (warunki wstępne) */
+export function canProposeSharedWar(ctx: SharedWarProposalCtx): WspolnaWojnaPowod {
+  if (!ctx.aAtWarWithX) return 'brak_wojny_A_z_X';
+  if (ctx.xIsBarbarian) return 'cel_barbarzyniec';
+  if (ctx.xIsB) return 'cel_to_B';
+  return 'ok';
+}
+
+/**
+ * Decyzja B po propozycji (Q117=A): akceptacja PRAWIE ZAWSZE; odmowa tylko przy twardych
+ * przeszkodach. Zwraca 'ok' gdy B przyjmuje (wojna B↔X zostanie zadeklarowana przez
+ * standardowy kanał), w przeciwnym razie powód odmowy.
+ */
+export function evaluateSharedWarAcceptance(ctx: SharedWarProposalCtx): WspolnaWojnaPowod {
+  const pre = canProposeSharedWar(ctx);
+  if (pre !== 'ok') return pre;
+  if (ctx.bAtWarWithX) return 'B_w_wojnie_z_X';
+  if (ctx.bAtWarWithA) return 'B_w_wojnie_z_A';
+  if (ctx.bXBlockingPact) return 'blokada_pokoju_B_X';
+  if (!ctx.eraForcedWar && ctx.turn < SHARED_WAR_PARAMS.r1MinTura) return 'r1_tura';
+  if (ctx.bIsAiInStoneAge && ctx.bActiveWarCount >= SHARED_WAR_PARAMS.r2KamienMaxWojen) {
+    return 'r2_kamien_limit';
+  }
+  return 'ok';
+}
+
+/** Klucz epizodu wspólnej wojny: para (nieuporządkowana) + cel X. Premia raz na epizod. */
+export function sharedWarEpisodeKey(a: number, b: number, x: number): string {
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  return `${lo}-${hi}-x${x}`;
+}
+
+export interface SharedWarEpisodeState {
+  /** Klucze epizodów, w których premia już została przyznana. */
+  readonly granted: readonly string[];
+}
+
+/**
+ * Przyznaje jednorazową premię Zaufania za akceptację wspólnej wojny. Idempotentne: drugi
+ * wywołany epizod tego samego klucza NIE daje ponownie premii (brak podwójnej premii).
+ */
+export function grantSharedWarTrust(
+  trust: number,
+  episodes: SharedWarEpisodeState,
+  a: number,
+  b: number,
+  x: number,
+): { trust: number; episodes: SharedWarEpisodeState; granted: boolean } {
+  const key = sharedWarEpisodeKey(a, b, x);
+  if (episodes.granted.includes(key)) {
+    return { trust, episodes, granted: false };
+  }
+  const next = Math.max(0, Math.min(100, trust + SHARED_WAR_PARAMS.wspolnaWojnaZaufanie));
+  return { trust: next, episodes: { granted: [...episodes.granted, key] }, granted: true };
+}
+
+/**
+ * Rdzeń sojuszu na czas wspólnej wojny (Q118=A): Zaufanie ≥ progSojuszZaufanie wymagane nadal,
+ * wymóg Relacji ZNIESIONY dla aktywnej wspólnej wojny tej pary.
+ */
+export function allianceCoreMetDuringSharedWar(
+  trust: number,
+  progSojuszZaufanie: number,
+  sharedWarActive: boolean,
+  relation: number,
+  progSojuszRelacja: number,
+): boolean {
+  if (trust < progSojuszZaufanie) return false;
+  if (sharedWarActive) return true;
+  return relation >= progSojuszRelacja;
+}
