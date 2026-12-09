@@ -1,0 +1,9 @@
+{
+  "_opis": "R-WEB-DIPLO-SHARED-ENEMY-ONGOING-WAR-RELIEF-PLAYER-AI-Q1 (ALLY1D, decyzja właściciela Q114=B + uwaga 2026-12-09): ulga wymagań sojuszu dla pary, która od kilku tur walczy z TĄ SAMĄ nie-barbarzyńską cywilizacją X. Ulga rośnie o N pkt na turę wspólnej wojny do sufitu.",
+  "ulgaZaufaniePerTura": 3,
+  "ulgaZaufanieSufit": 30,
+  "ulgaRelacjaPerTura": 3,
+  "ulgaRelacjaSufit": 30,
+  "minZaufaniePoUldze": 1,
+  "minRelacjaPoUldze": 1
+}
