@@ -1,3 +1,9 @@
+## ROBOCZA 066a88a7 -- 2026-12-09 -- FALA 982: Hot-seat: wczytanie w połowie rundy (testowa)
+
+- Hot-seat (HSFIX, K-HS2): zapis gry z kilkoma graczami-ludźmi przechowuje, kto już zakończył turę w bieżącej rundzie; wczytanie zapisu w połowie rundy nie cofa kolejki foteli (fotel, który skończył turę, nie gra jej drugi raz). Stare zapisy działają jak dotąd.
+- Weryfikacja: logic 213/213; hotseat-save-midround-seats 26/0 (mutacje wykrywane); hotseat-human-owners 29/0; hotseat-etap7-saveload 59/0; tsc tylko znany błąd eventViewport.ts:38; 5 bramek referencyjnych zielone
+- Limity: NIE ZMIERZONO: scenariusz na żywo w Chromium (zapis w połowie rundy → wczytanie); zasłona przekazania fotela (K-HS1) i blokada końca tury po wczytaniu (K-HS3) nadal otwarte
+
 ## ROBOCZA 3d16ab53 -- 2026-12-09 -- FALA 981: Nóż w plecy: słabsza AI z zerowym zaufaniem (testowa)
 
 - Nóż w plecy (KNIFE, Q: zasada właściciela 2026-12-09): na Normalnym i Trudnym słabsza AI z zerowym Zaufaniem do gracza NIE wypowiada mu wojny, dopóki gracz nie prowadzi wojny z inną cywilizacją (rebelianci i barbarzyńcy się nie liczą); wtedy może uderzyć w plecy (od Epoki Brązu; bramki R1 tura 40 i R2 Kamień bez zmian). Plus testy-only PANGEATD (pangea bboxFill i perf).
