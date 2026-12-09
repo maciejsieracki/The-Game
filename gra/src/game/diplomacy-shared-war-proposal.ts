@@ -42,7 +42,8 @@ export type WspolnaWojnaPowod =
   | 'B_w_wojnie_z_A'              // B walczy z proponującym — odmowa
   | 'blokada_pokoju_B_X'          // B ma pokój/rozejm/NAP/sojusz z X blokujący wojnę
   | 'r1_tura'                     // R1: tura < 40 dla wojny zwykłej
-  | 'r2_kamien_limit';            // R2: B w Kamieniu ma już wojnę
+  | 'r2_kamien_limit'             // R2: B w Kamieniu ma już wojnę
+  | 'r2_kamien_limit_cel';        // R2: cel X w Kamieniu ma już tyle wojen, ile limit (jak evaluateInterCivWarGate)
 
 export interface SharedWarProposalCtx {
   /** Proponujący A jest w wojnie z X. */
@@ -65,6 +66,10 @@ export interface SharedWarProposalCtx {
   bIsAiInStoneAge: boolean;
   /** Liczba aktywnych wojen B (przed dołączeniem do X). */
   bActiveWarCount: number;
+  /** Czy X jest cywilizacją AI w Epoce Kamienia (R2 dla celu, jak w evaluateInterCivWarGate). Domyślnie false. */
+  xIsAiInStoneAge?: boolean;
+  /** Liczba aktywnych wojen X (przed wypowiedzeniem B). Domyślnie 0. */
+  xActiveWarCount?: number;
 }
 
 /** Może A w ogóle złożyć propozycję wspólnej wojny przeciw X wobec B? (warunki wstępne) */
@@ -89,6 +94,9 @@ export function evaluateSharedWarAcceptance(ctx: SharedWarProposalCtx): WspolnaW
   if (!ctx.eraForcedWar && ctx.turn < SHARED_WAR_PARAMS.r1MinTura) return 'r1_tura';
   if (ctx.bIsAiInStoneAge && ctx.bActiveWarCount >= SHARED_WAR_PARAMS.r2KamienMaxWojen) {
     return 'r2_kamien_limit';
+  }
+  if (ctx.xIsAiInStoneAge && (ctx.xActiveWarCount ?? 0) >= SHARED_WAR_PARAMS.r2KamienMaxWojen) {
+    return 'r2_kamien_limit_cel';
   }
   return 'ok';
 }

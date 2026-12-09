@@ -14552,6 +14552,8 @@ async function boot(): Promise<void> {
         eraForcedWar: false,
         bIsAiInStoneAge: empireEpochForOwner(b) === 1,
         bActiveWarCount: countActiveWarsForOwnerExcludingBarbarians(b),
+        xIsAiInStoneAge: empireEpochForOwner(x) === 1,
+        xActiveWarCount: countActiveWarsForOwnerExcludingBarbarians(x),
       };
     }
 
@@ -14571,7 +14573,7 @@ async function boot(): Promise<void> {
      * pierwszemu (wg id) AI-B, który może dołączyć; po akceptacji B wypowiada wojnę X, a para A↔B
      * dostaje jednorazowo +wspolnaWojnaZaufanie Zaufania (epizod = para + X + tura startu). */
     function runAiAiSharedWarProposals(): void {
-      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o));
+      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
         let done = false;
         for (const x of owners) {
