@@ -116,7 +116,7 @@ runAll(M);
 // (F) mutacje wykonawcze: kazda musi czerwienic (wykryta = test zwraca bledy)
 const mutations = [
   ['M1 bez cooldownu', s => s.replace('ctx.turn - lastOfferTurn < SHARED_WAR_PARAMS.graczCooldownTur', 'false')],
-  ['M2 oferta ignoruje wojne gracza z X', s => s.replace("if (ctx.bAtWarWithX) return 'B_w_wojnie_z_X';\n  if (ctx.bAtWarWithA) return 'B_w_wojnie_z_A';\n  if (lastOfferTurn", "if (lastOfferTurn")],
+  ['M2 oferta ignoruje wojne gracza z X', s => s.replace("if (ctx.bAtWarWithX) return 'B_w_wojnie_z_X';\n  if (ctx.bAtWarWithA) return 'B_w_wojnie_z_A';\n  // Oferta", "if (ctx.bAtWarWithA) return 'B_w_wojnie_z_A';\n  // Oferta")],
   ['M3 zla premia', s => s.replace('trust + SHARED_WAR_PARAMS.wspolnaWojnaZaufanie', 'trust + 50')],
   ['M4 brak blokady epizodu', s => s.replace('if (episodes.granted.includes(key)) {', 'if (false) {')],
   ['M5 R1 wylaczona', s => s.replace("if (!ctx.eraForcedWar && ctx.turn < SHARED_WAR_PARAMS.r1MinTura) return 'r1_tura';", '')],

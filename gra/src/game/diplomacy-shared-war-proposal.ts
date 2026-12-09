@@ -267,7 +267,11 @@ export function evaluateSharedWarOfferToPlayer(
   if (pre !== 'ok') return pre;
   if (ctx.bAtWarWithX) return 'B_w_wojnie_z_X';
   if (ctx.bAtWarWithA) return 'B_w_wojnie_z_A';
-  if (lastOfferTurn !== undefined && ctx.turn - lastOfferTurn < SHARED_WAR_PARAMS.graczCooldownTur) {
+  // Oferta z tury późniejszej niż bieżąca pochodzi z innej gry (nowa gra zaczyna od tury 1) — nie blokuje.
+  if (
+    lastOfferTurn !== undefined && lastOfferTurn <= ctx.turn
+    && ctx.turn - lastOfferTurn < SHARED_WAR_PARAMS.graczCooldownTur
+  ) {
     return 'czestosc_oferty';
   }
   return 'ok';
