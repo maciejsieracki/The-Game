@@ -1,3 +1,9 @@
+## ROBOCZA 48fda480 -- 2026-12-09 -- FALA 978: Kreator: wyrównanie kart siatki kroku 4 (testowa)
+
+- Kreator nowej gry, krok 4: dwie ostatnie karty siatki ustawień („Administratorzy”, „Odkrywanie mapy klawiszem F”) nie są już wyższe z kontrolkami niżej — wszystkie 14 kart ma tę samą wysokość (101 px, +11 px względem poprzednich 90 px) i wyrównane kontrolki (ROWALIGN, zadanie #424); poprawione testy kreatora, panelu miasta i łodzi rybackich (TDWIZ, TDPANEL).
+- Weryfikacja: Merge e358242147 (ROWALIGN + TDWIZ) i ad1bdd19e (TDPANEL) na main 19084dc2b (merge f6347cc5d): logic-test 213/213, newgame-sett-grid-layout 76/0, adv-tooltip 30/0, bottom-navigation 270/0, menu-reorder PASS, city-panel pace-reason 16/0 i percent-separator 29/0, oboz-lowiecki-las-znika-render 28/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38
+- Limity: Wszystkie karty kroku 4 wyższe o 11 px (alternatywa: skrócić etykietę — decyzja wizualna); NIE uruchomiono newgame-prefs-notice-reset-test i newgame-adv-apply-btn-test (środowisko Playwright); zrzut dpr 2 NIE wykonano; 3 przedistniejące czerwone testy kreatora bez diagnozy (administrators-wizard, world-detail-wizard-live, adv-apply-btn)
+
 ## ROBOCZA a9f72e1e -- 2026-12-09 -- FALA 977: Panel miasta: składnik Cywilizacja zgodny z silnikiem (testowa)
 
 - Panel miasta rywala tej samej cywilizacji co gracz pokazuje składnik wzrostu „Cywilizacja” tak jak silnik po neutralizacji Q52 (0 zamiast 3; łącznie 1,5 zamiast 6,5); silnik bez zmian (CITYCIV, zadanie #406).

@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "a9f72e1e44fb641f17f0088538a6c551",
-  "bundleSha256": "689b086f7ff6082cb4f676c3808996fb01cf887f52e881782d9b18a35d2fdab6",
-  "bundleBytes": 17839583,
+  "bundleMd5": "48fda48000b8169abcbd63be13daa1e4",
+  "bundleSha256": "7c482d7e18ec158bb1728aa6416d97297c0ca3fdd5bc53c8f4e538b69c74624a",
+  "bundleBytes": 17840012,
   "sourceSnapshot": {
-    "source": "origin/main d87d33ba3 + CITYCIV r1 (refs/keep/CITYCIV-r1-fc 00479e067)",
+    "source": "origin/main 19084dc2b + ROWALIGN r1 (refs/keep/ROWALIGN-r1-fc a0ef9c32c) + TDPANEL r1 (refs/keep/TDPANEL-r1-fc d972eda8a)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 977: Panel miasta rywala tej samej cywilizacji co gracz pokazuje składnik wzrostu „Cywilizacja” tak jak silnik po neutralizacji Q52 (0 zamiast 3; łącznie 1,5 zamiast 6,5); silnik bez zmian (CITYCIV, zadanie #406)."
+    "FALA 978: Kreator nowej gry, krok 4: dwie ostatnie karty siatki ustawień („Administratorzy”, „Odkrywanie mapy klawiszem F”) nie są już wyższe z kontrolkami niżej — wszystkie 14 kart ma tę samą wysokość (101 px, +11 px względem poprzednich 90 px) i wyrównane kontrolki (ROWALIGN, zadanie #424); poprawione testy kreatora, panelu miasta i łodzi rybackich (TDWIZ, TDPANEL)."
   ],
   "verification": [
-    "Merge FC 208ea263e na main d87d33ba3 (merge 5001f2fdd): logic-test 213/213, test tematu 20/0 (mutacje czerwone), population-growth-v85-test 86/0, citystate-neutral 25/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38"
+    "Merge e358242147 (ROWALIGN + TDWIZ) i ad1bdd19e (TDPANEL) na main 19084dc2b (merge f6347cc5d): logic-test 213/213, newgame-sett-grid-layout 76/0, adv-tooltip 30/0, bottom-navigation 270/0, menu-reorder PASS, city-panel pace-reason 16/0 i percent-separator 29/0, oboz-lowiecki-las-znika-render 28/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38"
   ],
   "limits": [
-    "Render w przeglądarce NIE ZMIERZONO; podglądy turn-economy.ts NIE ZBADANO; 2 przedistniejące czerwone testy paneli miasta (pace-reason, percent-separator)"
+    "Wszystkie karty kroku 4 wyższe o 11 px (alternatywa: skrócić etykietę — decyzja wizualna); NIE uruchomiono newgame-prefs-notice-reset-test i newgame-adv-apply-btn-test (środowisko Playwright); zrzut dpr 2 NIE wykonano; 3 przedistniejące czerwone testy kreatora bez diagnozy (administrators-wizard, world-detail-wizard-live, adv-apply-btn)"
   ],
-  "finalControl": "FC PASS-WITH-NOTES (refs/keep/CITYCIV-r1-fc 00479e067, kod 208ea263e)",
+  "finalControl": "FC PASS-WITH-NOTES (ROWALIGN a0ef9c32c, TDPANEL d972eda8a, TDWIZ c4488a821)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-09T13:05:21",
+  "hubGeneratedAt": "2026-12-09T15:00:45",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "a9f72e1e44fb641f17f0088538a6c551",
-      "sizeBytes": 17839583
+      "md5": "48fda48000b8169abcbd63be13daa1e4",
+      "sizeBytes": 17840012
     }
   ],
-  "md5": "a9f72e1e44fb641f17f0088538a6c551",
+  "md5": "48fda48000b8169abcbd63be13daa1e4",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
