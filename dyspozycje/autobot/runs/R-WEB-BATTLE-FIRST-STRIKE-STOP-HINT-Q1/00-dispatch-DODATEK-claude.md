@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1 (runda 1/5, 2026-12-09)
+Zadanie = 00-dispatch.md. Operator HAIKU. Node/TS w gra/, npm ci --ignore-scripts w worktree; zakaz npm run build/dev/export-data. Chromium/Playwright wstępnie zainstalowane (require('playwright'); chromium.launch() bez opcji; helper gra/tools/_chrome-path.cjs jeśli istnieje na bazie). Testy zapisujące PNG do śledzonych runs/*/evidence — po uruchomieniach PRZYWRÓĆ (git checkout) i nie commituj.

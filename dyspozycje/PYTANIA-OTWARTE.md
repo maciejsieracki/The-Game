@@ -32942,3 +32942,7 @@ Turniej C-018 zakończony (projekt A, projekt B, Sędzia): dyspozycje/autobot/ru
 - **Q111 = A**: bez zmian, komputer zachowuje +10 zadowolenia z kultury i religii.
 - **Q112 = A**: bez zmian, komputer nie płaci za utrzymanie wojska do 40. tury, gracz od 16.
 Źródło: dyspozycje/autobot/runs/R-WEB-GROWTH-P1P3-QUESTIONS-DECISION-Q110-Q112/TURNIEJ-C018-SEDZIA.md. Pomiary izolujące (serie bez premii kultury/wojska AI) NIE są już potrzebne dla Q111/Q112 (decyzja: bez zmian); opcjonalnie po Q110 pomiar luki gracza aktywnego z domyślnie włączonymi zapasami.
+
+
+## ECHO Q113 (właściciel, 2026-12-09, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE
+**Q113 = B**: reguła zostaje (atakujący, który w pierwszej turze zbliżenia dochodzi do wroga, zatrzymuje się bez ciosu; pierwszy cios ma obrońca), ale gra czytelnie pokazuje przyczynę — zatrzymana jednostka ma widoczne oznaczenie/podpowiedź „cios w następnej turze”. Wyniki bitew bez zmian. Wykonanie: R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1 (zadanie #430). Źródło: dyspozycje/autobot/runs/R-WEB-BATTLE-FIRST-STRIKE-RULE-DECISION-Q113/TURNIEJ-C018-SEDZIA.md; pomiar: runs/R-WEB-BATTLE-SCENE-1V1-FIRST-STRIKE-ROUND1-TRACE-Q1/ (SCENE1V1 r2 FC 5ec86410a).
