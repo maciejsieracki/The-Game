@@ -49,6 +49,7 @@ Relacja i zwykły wskaźnik siły (respekt względny) nie wchodzą już do tej b
 - Wojny wymuszone przez epoki (Kamień, Brąz, Żelazo) startują dopiero od **tury 40** (licząc od wejścia właściciela w epokę).
 - W epoce **Kamienia** może trwać tylko **jedna** wojna naraz.
 - Każda cywilizacja może mieć **jedną** wymuszoną wojnę na epokę.
+- **Sojusznik jest chroniony przed wojną epoki:** cywilizacja, z którą masz sojusz (obronny lub pełny), nie zostanie wybrana na cel wymuszonej wojny epoki, także gdy sojusz łączy ją z komputerem. Wojna epoki nie zrywa sojuszu z trzecią cywilizacją.
 
 ### Plusy i minusy
 

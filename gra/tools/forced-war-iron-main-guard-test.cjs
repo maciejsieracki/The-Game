@@ -148,7 +148,7 @@ check(
 );
 check(
   'ai.ts: guard Żelaza to wczesny return z wypowiedz_wojne (stanWojny + sojusz; NAP/peaceLock nie blokują)',
-  /if \(inp\.ironForceWarTargetId != null\) \{[\s\S]{0,400}?!forcedRel\.stanWojny[\s\S]{0,300}?type:\s*'wypowiedz_wojne'/.test(ai) && !/if \(inp\.ironForceWarTargetId != null\) \{[\s\S]{0,400}?!forcedRel\.hasAllianceTreaty/.test(ai),
+  /if \(inp\.ironForceWarTargetId != null\) \{[\s\S]{0,400}?!forcedRel\.stanWojny[\s\S]{0,300}?type:\s*'wypowiedz_wojne'/.test(ai) && /if \(inp\.ironForceWarTargetId != null\) \{[\s\S]{0,400}?!forcedRel\.hasAllianceTreaty/.test(ai),
 );
 check(
   'ai.ts: guard Żelaza stoi PRZED ogólnymi regułami wojny (przed budową DiplomacjaParams `const p:`)',

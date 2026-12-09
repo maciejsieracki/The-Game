@@ -7346,17 +7346,18 @@ export function decideAIDiplomacy(
 
   // R-EPOKA-BRAZU-WYMUSZONA-WOJNA: wymuszona wojna głównej cywilizacji z sąsiadem
   // terytorialnym (awans do Brązu / nowy cel po odpoczynku) — patrz forced-war-bronze.ts.
-  // R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 (decyzja właściciela 2026-11-22): aktywny sojusz z celem
-  // NIE wyklucza wymuszonej wojny epoki (guard hasAllianceTreaty usunięty; sojusz jest tylko
-  // preferencją parowania w assignForcedWarPairings). Wykluczenia: stanWojny (już w wojnie).
-  // EN: R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: an active alliance with the target does NOT exclude
-  // the era-forced war (hasAllianceTreaty guard removed; alliance is only a pairing preference).
+  // R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (decyzja właściciela Q119=A, 2026-12-09; zmienia 2026-11-22):
+  // aktywny sojusz z celem WYKLUCZA wymuszoną wojnę epoki (guard hasAllianceTreaty; parowanie
+  // w main.ts/assignForcedWarPairings też go wyklucza). Wykluczenia: stanWojny, sojusz.
+  // EN: R-EPOKA-SOJUSZ-CHRONI-CEL-Q1: an active alliance with the target EXCLUDES the era-forced war.
   if (inp.bronzeForceWarTargetId != null) {
     const forcedId = String(inp.bronzeForceWarTargetId);
     const forcedRel = inp.relacje.find(r => r.partnerId === forcedId);
     if (
       forcedRel
       && !forcedRel.stanWojny
+      // R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (Q119=A): cel sojuszniczy nie jest celem wojny epoki (defensywnie; parowanie go wyklucza).
+      && !forcedRel.hasAllianceTreaty
     ) {
       return [{
         type:     'wypowiedz_wojne',
@@ -7376,6 +7377,8 @@ export function decideAIDiplomacy(
     if (
       forcedRel
       && !forcedRel.stanWojny
+      // R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (Q119=A): cel sojuszniczy nie jest celem wojny epoki (defensywnie; parowanie go wyklucza).
+      && !forcedRel.hasAllianceTreaty
     ) {
       return [{
         type:     'wypowiedz_wojne',
@@ -7399,6 +7402,8 @@ export function decideAIDiplomacy(
     if (
       forcedRel
       && !forcedRel.stanWojny
+      // R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (Q119=A): cel sojuszniczy nie jest celem wojny epoki (defensywnie; parowanie go wyklucza).
+      && !forcedRel.hasAllianceTreaty
     ) {
       return [{
         type:     'wypowiedz_wojne',

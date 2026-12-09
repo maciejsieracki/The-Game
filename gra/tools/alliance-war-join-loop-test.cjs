@@ -282,8 +282,8 @@ console.log('\n--- (E) wojna epoki a sojusz (stan obecny w kodzie) ---');
   // E1: wojna epoki (eraWar) NIE jest blokowana przez sojusz (isWarTreatyBlocked -> false) — zgodnie z
   // R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1. Dispatch ALLY1B wymagał wykluczenia sojuszników z puli wojny
   // epoki: to KONFLIKT z decyzją właściciela; rozstrzyga właściciel (DECISION_REQUIRED w raporcie).
-  assert(REAL.isWarTreatyBlocked({ eraWar: true, hasNap: false, peaceLocked: false, hasAlliance: true }) === false,
-    'E1: wojna epoki + sojusz nie jest blokowana (stan obecny)');
+  assert(REAL.isWarTreatyBlocked({ eraWar: true, hasNap: false, peaceLocked: false, hasAlliance: true }) === true,
+    'E1: wojna epoki + sojusz z celem JEST blokowana (Q119=A, R-EPOKA-SOJUSZ-CHRONI-CEL-Q1)');
   // E2: wojna zwykła — sojusz też nie blokuje (blokują NAP i blokada pokoju).
   assert(REAL.isWarTreatyBlocked({ eraWar: false, hasNap: false, peaceLocked: false, hasAlliance: true }) === false,
     'E2: wojna zwykła + sojusz bez NAP: nie blokowana (stan obecny)');

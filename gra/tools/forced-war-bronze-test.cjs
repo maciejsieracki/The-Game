@@ -316,8 +316,8 @@ const dipNoForceAlliance = decideAIDiplomacy({
   bronzeForceWarTargetId: 7,
 });
 assert(
-  dipNoForceAlliance.some(c => c.type === 'wypowiedz_wojne'),
-  'T10a: hasAllianceTreaty=true z celem → wymuszona wojna DOSTĘPNA (R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: sojusz nie blokuje)',
+  !dipNoForceAlliance.some(c => c.type === 'wypowiedz_wojne'),
+  'T10a: hasAllianceTreaty=true z celem → wymuszona wojna ZABLOKOWANA (R-EPOKA-SOJUSZ-CHRONI-CEL-Q1, Q119=A)',
 );
 const dipForceNoAlliance = decideAIDiplomacy({
   myPlayerId: '1',
