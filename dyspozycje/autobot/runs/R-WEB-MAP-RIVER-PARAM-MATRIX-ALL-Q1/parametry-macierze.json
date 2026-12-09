@@ -1,0 +1,3030 @@
+{
+  "checks": [
+    {
+      "nazwa": "over5 niezależny od poziomu (wszystkie masy ≥57, wszystkie rozmiary)",
+      "wynik": true
+    },
+    {
+      "nazwa": "avg zależy od poziomu (masy 930–2000)",
+      "wynik": true
+    },
+    {
+      "nazwa": "wartości stałe z riverTreeMinMass = 57",
+      "wynik": true
+    },
+    {
+      "nazwa": "Super Huge mapa 672×476 ma etykietę menu „Super Huge”",
+      "wynik": true
+    }
+  ],
+  "meta": {
+    "ticket": "R-WEB-MAP-RIVER-PARAM-MATRIX-ALL-Q1",
+    "baza": "19084dc2bd27850eaa9ff0e5312c98910f141292",
+    "narzedzie": "params-dump-v3.cjs",
+    "wersja": 3
+  },
+  "stale": [
+    {
+      "nazwa": "riverTreeMinMass()",
+      "wartosc": 57,
+      "zrodlo": "riverGenSwitch.ts:129",
+      "opis": "próg masy pełnego drzewa rzek (domyślnie 57)"
+    },
+    {
+      "nazwa": "RIVER_TREE_FULL_MIN_MASS_DEFAULT",
+      "wartosc": 57,
+      "zrodlo": "riverGenSwitch.ts:122",
+      "opis": "domyślny próg (57)"
+    },
+    {
+      "nazwa": "RIVER_TREE_LAND_PER_MAIN",
+      "wartosc": 140,
+      "zrodlo": "gen-helpers.ts:12123",
+      "opis": "pól lądu na jedną główną"
+    },
+    {
+      "nazwa": "RIVER_TREE_MEDIUMS_PER_MAIN",
+      "wartosc": 4,
+      "zrodlo": "gen-helpers.ts:12125",
+      "opis": "średnich na główną"
+    },
+    {
+      "nazwa": "RIVER_TREE_SMALLS_PER_MEDIUM",
+      "wartosc": 4,
+      "zrodlo": "gen-helpers.ts:12126",
+      "opis": "małych na średnią"
+    },
+    {
+      "nazwa": "RIVER_TREE_SHORT_STREAM_MAX_MASS",
+      "wartosc": 56,
+      "zrodlo": "gen-helpers.ts:12137",
+      "opis": "górna masa samodzielnego cieku"
+    },
+    {
+      "nazwa": "RIVER_TREE_SHORT_STREAM_MAX_LEN",
+      "wartosc": 8,
+      "zrodlo": "gen-helpers.ts:12139",
+      "opis": "długość samodzielnego cieku"
+    },
+    {
+      "nazwa": "MOUTH_GAP_REF_LAND_SIZE",
+      "wartosc": 57,
+      "zrodlo": "gen-helpers.ts:5852",
+      "opis": "masa referencyjna odstępu ujść"
+    },
+    {
+      "nazwa": "MAIN_RIVER_COAST_MOUTH_MAX_GAP",
+      "wartosc": 7,
+      "zrodlo": "gen-helpers.ts:5842",
+      "opis": "maks. odstęp ujść (7)"
+    },
+    {
+      "nazwa": "MAIN_RIVER_MIN_PATH_SEP",
+      "wartosc": 3,
+      "zrodlo": "gen-helpers.ts:5820",
+      "opis": "min. odległość między głównymi nurtami"
+    },
+    {
+      "nazwa": "RIVER_PROXIMITY_MAX_DIST",
+      "wartosc": 5,
+      "zrodlo": "gen-helpers.ts:10373",
+      "opis": "maks. odległość lądu od rzeki (bazowa)"
+    },
+    {
+      "nazwa": "SHORT_RIVER_MAX_DIST_FROM_MEDIUM",
+      "wartosc": 5,
+      "zrodlo": "gen-helpers.ts:8797",
+      "opis": "źródło cieku od średniej"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_COVER_MIN_MASS",
+      "wartosc": 57,
+      "zrodlo": "gen-helpers.ts:12195",
+      "opis": "min. masa dla pokrycia wnętrza"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_REF_MAP_AREA",
+      "wartosc": 5040,
+      "zrodlo": "gen-helpers.ts:12154",
+      "opis": "referencyjna powierzchnia (84×60)"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_KNOT_LO_MASS",
+      "wartosc": 930,
+      "zrodlo": "gen-helpers.ts:12151",
+      "opis": "węzeł dolny masy (930)"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_KNOT_HI_MASS",
+      "wartosc": 1100,
+      "zrodlo": "gen-helpers.ts:12152",
+      "opis": "węzeł górny masy (1100)"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_AVG_LO",
+      "wartosc": 0.5,
+      "zrodlo": "gen-helpers.ts:12155",
+      "opis": "avg dla małego lądu"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_AVG_HI",
+      "wartosc": 1.35,
+      "zrodlo": "gen-helpers.ts:12156",
+      "opis": "avg dla dużego lądu"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_TIER_SCALE",
+      "wartosc": "{\"low\":1.35,\"medium\":1.1,\"high\":1}",
+      "zrodlo": "gen-helpers.ts:12157",
+      "opis": "mnożnik per poziom (Mało 1,35 / Normalnie 1,1 / Dużo 1)"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_OVER5_LO",
+      "wartosc": 0,
+      "zrodlo": "gen-helpers.ts:12159",
+      "opis": "over5 dla małego lądu"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_OVER5_HI",
+      "wartosc": 0.02,
+      "zrodlo": "gen-helpers.ts:12160",
+      "opis": "over5 dla dużego lądu"
+    },
+    {
+      "nazwa": "RIVER_INTERIOR_GOAL_MAX_FAR_DIST",
+      "wartosc": 99,
+      "zrodlo": "gen-helpers.ts:12161",
+      "opis": "maxDist (99 = wyłączone)"
+    },
+    {
+      "nazwa": "RIVER_MIN_INLAND_FROM_SEA",
+      "wartosc": 2,
+      "zrodlo": "gen-helpers.ts:5803",
+      "opis": "min. odsunięcie od morza (stała)"
+    },
+    {
+      "nazwa": "RIVER_MIN_MAIN_LEN",
+      "wartosc": 3,
+      "zrodlo": "gen-helpers.ts:5809",
+      "opis": "próg degeneracji głównej"
+    },
+    {
+      "nazwa": "RIVER_HARD_MEANDER_LEN",
+      "wartosc": 8,
+      "zrodlo": "gen-helpers.ts:5814",
+      "opis": "twardy meander (domyślny, nadpisywany przez resolve)"
+    },
+    {
+      "nazwa": "RIVER_MOUTH_TAIL_LEN",
+      "wartosc": 5,
+      "zrodlo": "gen-helpers.ts:5817",
+      "opis": "domyślny ogon ujścia (nadpisywany przez resolve)"
+    },
+    {
+      "nazwa": "MEDIUM_TRIBUTARY_SPACING_HEX",
+      "wartosc": 4,
+      "zrodlo": "gen-helpers.ts:5823",
+      "opis": "odstęp spawnów średnich dopływów (stały 4)"
+    },
+    {
+      "nazwa": "mediumTributarySpacingHex(w,h,perf)",
+      "wartosc": 4,
+      "zrodlo": "gen-helpers.ts:5826",
+      "opis": "wynik funkcji: stały dla każdego rozmiaru i trybu perf"
+    },
+    {
+      "nazwa": "MEDIUM_TRIBUTARY_MIN_NET_LEN",
+      "wartosc": 7,
+      "zrodlo": "gen-helpers.ts:5831",
+      "opis": "domyślna min. długość dopływu netto"
+    },
+    {
+      "nazwa": "MIN_RIVER_SOURCES_PER_WATER_CELL",
+      "wartosc": 1,
+      "zrodlo": "gen-helpers.ts:1795",
+      "opis": "źródła na komórkę wody"
+    },
+    {
+      "nazwa": "RIVER_TURN_WINDOW_HEX",
+      "wartosc": 6,
+      "zrodlo": "gen-helpers.ts:7398",
+      "opis": "okno zakrętu (hex)"
+    },
+    {
+      "nazwa": "RIVER_TURN_WINDOW_MAX_SUM",
+      "wartosc": 1,
+      "zrodlo": "gen-helpers.ts:7399",
+      "opis": "maks. suma zakrętów w oknie"
+    },
+    {
+      "nazwa": "MAIN_RIVER_GRID_STRIDE",
+      "wartosc": 1,
+      "zrodlo": "gen-helpers.ts:8805",
+      "opis": "krok siatki głównych (1)"
+    },
+    {
+      "nazwa": "RIVER_REF_AREA",
+      "wartosc": 20160,
+      "zrodlo": "newGameMapDefaults.ts:292",
+      "opis": "referencyjna powierzchnia 168×120"
+    }
+  ],
+  "macierze": [
+    {
+      "id": "A-AREA",
+      "parametr": "riverMapAreaScale (skala wzgledem 168×120)",
+      "zrodlo": "newGameMapDefaults.ts:294",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "wynik",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "wartość"
+      ],
+      "komorki": [
+        [
+          0.4428
+        ],
+        [
+          0.6296
+        ],
+        [
+          1
+        ],
+        [
+          1.4142
+        ],
+        [
+          1.9916
+        ],
+        [
+          3.9833
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności. Poziom Rzeki: brak zależności.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "B01-minLen",
+      "parametr": "resolveRiverMapParams.minLen",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          10,
+          16,
+          18
+        ],
+        [
+          10,
+          16,
+          23
+        ],
+        [
+          15,
+          25,
+          35
+        ],
+        [
+          15,
+          25,
+          35
+        ],
+        [
+          15,
+          25,
+          35
+        ],
+        [
+          15,
+          25,
+          35
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "B02-maxLen",
+      "parametr": "resolveRiverMapParams.maxLen",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          30,
+          39,
+          39
+        ],
+        [
+          30,
+          48,
+          55
+        ],
+        [
+          45,
+          75,
+          90
+        ],
+        [
+          45,
+          75,
+          105
+        ],
+        [
+          52,
+          75,
+          105
+        ],
+        [
+          104,
+          104,
+          105
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "B03-mainCell",
+      "parametr": "resolveRiverMapParams.mainCell",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          10,
+          5,
+          5
+        ],
+        [
+          10,
+          5,
+          5
+        ],
+        [
+          10,
+          5,
+          5
+        ],
+        [
+          10,
+          5,
+          5
+        ],
+        [
+          10,
+          5,
+          5
+        ],
+        [
+          10,
+          5,
+          5
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "kolumny stałe (zależność od kolumny)"
+    },
+    {
+      "id": "B04-tributaryCell",
+      "parametr": "resolveRiverMapParams.tributaryCell",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          5,
+          3,
+          3
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "kolumny stałe (zależność od kolumny)"
+    },
+    {
+      "id": "B05-mainGridStride",
+      "parametr": "resolveRiverMapParams.mainGridStride",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "stalaWszedzie": true,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "stała we wszystkich komórkach"
+    },
+    {
+      "id": "B06-gridTraceMinLen",
+      "parametr": "resolveRiverMapParams.gridTraceMinLen",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          5,
+          6,
+          6
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "kolumny stałe (zależność od kolumny)"
+    },
+    {
+      "id": "B07-feederMinLen",
+      "parametr": "resolveRiverMapParams.feederMinLen",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          5,
+          5
+        ],
+        [
+          4,
+          5,
+          5
+        ],
+        [
+          4,
+          5,
+          5
+        ],
+        [
+          4,
+          5,
+          5
+        ],
+        [
+          4,
+          5,
+          5
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "B08-hardMeanderLen",
+      "parametr": "resolveRiverMapParams.hardMeanderLen",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "wiersze stałe (zależność od wiersza)"
+    },
+    {
+      "id": "B09-mouthTailLen",
+      "parametr": "resolveRiverMapParams.mouthTailLen",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "wiersze stałe (zależność od wiersza)"
+    },
+    {
+      "id": "B10-minInlandFromSea",
+      "parametr": "resolveRiverMapParams.minInlandFromSea",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "stalaWszedzie": true,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "stała we wszystkich komórkach"
+    },
+    {
+      "id": "B11-minInlandCell",
+      "parametr": "resolveRiverMapParams.minInlandCell",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          4,
+          5,
+          8
+        ],
+        [
+          5,
+          8,
+          12
+        ],
+        [
+          5,
+          8,
+          12
+        ],
+        [
+          5,
+          8,
+          12
+        ],
+        [
+          5,
+          8,
+          12
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "B12-reliefSearchMin",
+      "parametr": "resolveRiverMapParams.reliefSearchMin",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "stalaWszedzie": true,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "stała we wszystkich komórkach"
+    },
+    {
+      "id": "B13-reliefSearchMax",
+      "parametr": "resolveRiverMapParams.reliefSearchMax",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          14,
+          14,
+          14
+        ],
+        [
+          20,
+          20,
+          20
+        ],
+        [
+          28,
+          28,
+          28
+        ],
+        [
+          28,
+          28,
+          28
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "wiersze stałe (zależność od wiersza)"
+    },
+    {
+      "id": "B14-expandSourceRadius",
+      "parametr": "resolveRiverMapParams.expandSourceRadius",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "wiersze stałe (zależność od wiersza)"
+    },
+    {
+      "id": "B15-feederSourceSepMult",
+      "parametr": "resolveRiverMapParams.feederSourceSepMult",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35
+        ],
+        [
+          0.35,
+          0.35,
+          0.35
+        ]
+      ],
+      "stalaWszedzie": true,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "stała we wszystkich komórkach"
+    },
+    {
+      "id": "B16-feederPasses",
+      "parametr": "resolveRiverMapParams.feederPasses",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "wiersze stałe (zależność od wiersza)"
+    },
+    {
+      "id": "B17-topUpPasses",
+      "parametr": "resolveRiverMapParams.topUpPasses",
+      "zrodlo": "newGameMapDefaults.ts:326 (resolveRiverMapParams)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności (funkcja nie przyjmuje typu; profil „pangea” działa dopiero w generatorze po liczbie mas, patrz sekcja G).",
+      "zaleznosc": "wiersze stałe (zależność od wiersza)"
+    },
+    {
+      "id": "C-TIER",
+      "parametr": "riverMinPathLengthForTier / riverGridCellSizeForTier / maxRiversFromDensity (bazowe)",
+      "zrodlo": "newGameMapDefaults.ts:278, 285, 254",
+      "naglowekWiersza": "poziom",
+      "naglowekKolumny": "parametr",
+      "wiersze": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "kolumny": [
+        "min. długość (tier)",
+        "siatka N×N (tier)",
+        "maxRivers (bazowe, deprecated)"
+      ],
+      "komorki": [
+        [
+          15,
+          10,
+          20
+        ],
+        [
+          25,
+          5,
+          50
+        ],
+        [
+          35,
+          5,
+          120
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Stałe wobec wielkości mapy i typu lądu. Parametr maxRivers jest @deprecated (nieużywany przez generator).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "D-TRACE",
+      "parametr": "riverTraceLimitsForMap (minLen, maxLen, margin)",
+      "zrodlo": "newGameMapDefaults.ts:395",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "pole",
+      "wiersze": [
+        "malenki 76×52 (etykieta menu: Malenki)",
+        "maly 108×74 (etykieta menu: Mały)",
+        "standardowy 168×120 (etykieta menu: Standardowy)",
+        "duzy 240×168 (etykieta menu: Duży)",
+        "ogromny 336×238 (etykieta menu: Ogromny)",
+        "superogromny 672×476 (etykieta menu: Super Huge)"
+      ],
+      "kolumny": [
+        "minLen",
+        "maxLen",
+        "margin"
+      ],
+      "komorki": [
+        [
+          4,
+          40,
+          2
+        ],
+        [
+          4,
+          40,
+          2
+        ],
+        [
+          5,
+          40,
+          3
+        ],
+        [
+          5,
+          40,
+          4
+        ],
+        [
+          5,
+          52,
+          5
+        ],
+        [
+          5,
+          104,
+          11
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Typ lądu: brak zależności. Poziom: brak zależności (funkcja nie przyjmuje poziomu).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "D-MEDNET",
+      "parametr": "mediumTributaryMinNetLen (w,h) i mainRiverCoastMouthMaxGapForDims (w,h)",
+      "zrodlo": "gen-helpers.ts:5834, 5845",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "parametr",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "mediumTributaryMinNetLen",
+        "mainRiverCoastMouthMaxGapForDims"
+      ],
+      "komorki": [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Stałe wobec typu i poziomu (funkcje nie przyjmują tych argumentów).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "E-PROX",
+      "parametr": "riverProximityMaxDist(cellSize) — cellSize = mainCell z resolveRiverMapParams",
+      "zrodlo": "gen-helpers.ts:10375",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "stalaWszedzie": true,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności (zależy tylko od siatki, a ta od poziomu i wielkości).",
+      "zaleznosc": "stała we wszystkich komórkach"
+    },
+    {
+      "id": "E-MINLAND",
+      "parametr": "minLandHexesForRiverCell(cellSize) — cellSize = mainCell",
+      "zrodlo": "gen-helpers.ts:10368",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "stalaWszedzie": true,
+      "niezaleznaOdKolumn": true,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Typ lądu: brak zależności.",
+      "zaleznosc": "stała we wszystkich komórkach"
+    },
+    {
+      "id": "F-QUOTA",
+      "parametr": "riversQuotaForLandMass(masa, tier) — limit rzek na masę",
+      "zrodlo": "gen-helpers.ts:5478",
+      "naglowekWiersza": "masa lądu (hexy)",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "2 pól",
+        "5 pól",
+        "8 pól",
+        "14 pól",
+        "20 pól",
+        "28 pól",
+        "40 pól",
+        "56 pól",
+        "57 pól",
+        "100 pól",
+        "400 pól",
+        "930 pól",
+        "1100 pól",
+        "1512 pól",
+        "2000 pól",
+        "4800 pól",
+        "5000 pól"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          7,
+          14
+        ],
+        [
+          4,
+          10,
+          20
+        ],
+        [
+          6,
+          14,
+          28
+        ],
+        [
+          8,
+          20,
+          40
+        ],
+        [
+          11,
+          28,
+          56
+        ],
+        [
+          11,
+          29,
+          57
+        ],
+        [
+          20,
+          50,
+          100
+        ],
+        [
+          80,
+          200,
+          400
+        ],
+        [
+          186,
+          465,
+          930
+        ],
+        [
+          220,
+          550,
+          1100
+        ],
+        [
+          302,
+          756,
+          1512
+        ],
+        [
+          400,
+          1000,
+          2000
+        ],
+        [
+          960,
+          2400,
+          4800
+        ],
+        [
+          1000,
+          2500,
+          5000
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "MARTWY KOD: riversQuotaForLandMass nie ma wywołań w gra/src (grep 2026-12-09). Macierz pokazuje wartość funkcji, nie wartość używaną w grze. Typ lądu: przez masę. Wielkość mapy: brak zależności.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "F-TREEWANT",
+      "parametr": "budżet głównych gałęzi drzewa want = max(1, round(masa/140 × treeTierFactor))",
+      "zrodlo": "gen-helpers.ts:13101 (treeTierFactor), 13121 (want)",
+      "naglowekWiersza": "masa lądu (hexy)",
+      "naglowekKolumny": "poziom „Rzeki”",
+      "wiersze": [
+        "2 pól",
+        "5 pól",
+        "8 pól",
+        "14 pól",
+        "20 pól",
+        "28 pól",
+        "40 pól",
+        "56 pól",
+        "57 pól",
+        "100 pól",
+        "400 pól",
+        "930 pól",
+        "1100 pól",
+        "1512 pól",
+        "2000 pól",
+        "4800 pól",
+        "5000 pól"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          3,
+          9
+        ],
+        [
+          4,
+          7,
+          20
+        ],
+        [
+          5,
+          8,
+          24
+        ],
+        [
+          6,
+          11,
+          32
+        ],
+        [
+          9,
+          14,
+          43
+        ],
+        [
+          21,
+          34,
+          103
+        ],
+        [
+          21,
+          36,
+          107
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "WZÓR ODTWORZONY RĘCZNIE z kodu (funkcja lokalna, nieeksportowana). Brak wywołania realnej funkcji; sprawdzane w teście zgodności (sekcja weryfikacji).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "F-MOUTHGAP",
+      "parametr": "maxMouthGapForLandSize(masa, w, h) — dozwolony odstęp ujść wzdłuż wybrzeża",
+      "zrodlo": "gen-helpers.ts:5860",
+      "naglowekWiersza": "masa lądu (hexy)",
+      "naglowekKolumny": "rozmiar",
+      "wiersze": [
+        "2 pól",
+        "5 pól",
+        "8 pól",
+        "14 pól",
+        "20 pól",
+        "28 pól",
+        "40 pól",
+        "56 pól",
+        "57 pól",
+        "100 pól",
+        "400 pól",
+        "930 pól",
+        "1100 pól",
+        "1512 pól",
+        "2000 pól",
+        "4800 pól",
+        "5000 pól"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Poziom „Rzeki”: brak zależności (brak argumentu). Typ lądu: przez masę.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "F-COVERAVG",
+      "parametr": "riverInteriorCoverGoal(masa, pole mapy, poziom).avg — średnia odległość lądu od rzeki",
+      "zrodlo": "gen-helpers.ts:12179",
+      "naglowekWiersza": "masa lądu (hexy)",
+      "naglowekKolumny": "rozmiar · poziom",
+      "wiersze": [
+        "57 pól",
+        "100 pól",
+        "400 pól",
+        "930 pól",
+        "1100 pól",
+        "1512 pól",
+        "2000 pól",
+        "4800 pól",
+        "5000 pól"
+      ],
+      "kolumny": [
+        "malenki · Mało",
+        "malenki · Normalnie",
+        "malenki · Dużo",
+        "maly · Mało",
+        "maly · Normalnie",
+        "maly · Dużo",
+        "standardowy · Mało",
+        "standardowy · Normalnie",
+        "standardowy · Dużo",
+        "duzy · Mało",
+        "duzy · Normalnie",
+        "duzy · Dużo",
+        "ogromny · Mało",
+        "ogromny · Normalnie",
+        "ogromny · Dużo",
+        "superogromny · Mało",
+        "superogromny · Normalnie",
+        "superogromny · Dużo"
+      ],
+      "komorki": [
+        [
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5
+        ],
+        [
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5,
+          0.675,
+          0.55,
+          0.5
+        ],
+        [
+          0.675,
+          0.55,
+          0.5,
+          0.898,
+          0.732,
+          0.665,
+          1.536,
+          1.251,
+          1.138,
+          1.536,
+          1.251,
+          1.138,
+          1.536,
+          1.251,
+          1.138,
+          1.536,
+          1.251,
+          1.138
+        ],
+        [
+          0.675,
+          0.55,
+          0.5,
+          0.972,
+          0.792,
+          0.72,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Poniżej RIVER_INTERIOR_COVER_MIN_MASS (57) pokrycie wnętrza nie działa (brak wiersza). Typ lądu: przez masę.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "F-COVEROVER5",
+      "parametr": "riverInteriorCoverGoal(...).over5Share — dopuszczalny odsetek pól > 5 od rzeki",
+      "zrodlo": "gen-helpers.ts:12179",
+      "naglowekWiersza": "masa lądu (hexy)",
+      "naglowekKolumny": "rozmiar",
+      "wiersze": [
+        "57 pól",
+        "100 pól",
+        "400 pól",
+        "930 pól",
+        "1100 pól",
+        "1512 pól",
+        "2000 pól",
+        "4800 pól",
+        "5000 pól"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          "0%",
+          "0%",
+          "0%",
+          "0%",
+          "0%",
+          "0%"
+        ],
+        [
+          "0%",
+          "0%",
+          "0%",
+          "0%",
+          "0%",
+          "0%"
+        ],
+        [
+          "0%",
+          "0.389%",
+          "1.5%",
+          "1.5%",
+          "1.5%",
+          "1.5%"
+        ],
+        [
+          "0%",
+          "0.519%",
+          "2%",
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%",
+          "2%"
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Wartość podana dla poziomu „Dużo”. Niezależność od poziomu sprawdzona w sekcji Weryfikacja (check overLevelInvariant).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "G-TYP-LAND",
+      "parametr": "Typ lądu × wielkość: ARYTMETYCZNY LĄD (udział × powierzchnia) — NIE zmierzona masa",
+      "zrodlo": "gen-helpers.ts:3279 (udział), ROZMIAR_DIMS",
+      "naglowekWiersza": "typ lądu",
+      "naglowekKolumny": "rozmiar",
+      "wiersze": [
+        "pangea (udział 60%)",
+        "kontynenty (udział 30%)",
+        "wyspy (udział 50%)",
+        "ziemia (udział 21%)"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          2371,
+          4795,
+          12096,
+          24192,
+          47981,
+          191923
+        ],
+        [
+          1186,
+          2398,
+          6048,
+          12096,
+          23990,
+          95962
+        ],
+        [
+          1976,
+          3996,
+          10080,
+          20160,
+          39984,
+          159936
+        ],
+        [
+          830,
+          1678,
+          4234,
+          8467,
+          16793,
+          67173
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "NIE_ZMIERZONO: rzeczywiste masy po generacji (liczba i największa masa) nie zostały zmierzone w tej rundzie; wartość to udział × powierzchnia. Obrona/Evaluator: decyzja o pomiarze w rundzie 2.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "G-TYP-QUOTA",
+      "parametr": "Typ × wielkość × poziom: riversQuotaForLandMass(lad arytmetyczny, poziom)",
+      "zrodlo": "gen-helpers.ts:5478",
+      "naglowekWiersza": "typ lądu",
+      "naglowekKolumny": "rozmiar · poziom",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki · Mało",
+        "malenki · Normalnie",
+        "malenki · Dużo",
+        "maly · Mało",
+        "maly · Normalnie",
+        "maly · Dużo",
+        "standardowy · Mało",
+        "standardowy · Normalnie",
+        "standardowy · Dużo",
+        "duzy · Mało",
+        "duzy · Normalnie",
+        "duzy · Dużo",
+        "ogromny · Mało",
+        "ogromny · Normalnie",
+        "ogromny · Dużo",
+        "superogromny · Mało",
+        "superogromny · Normalnie",
+        "superogromny · Dużo"
+      ],
+      "komorki": [
+        [
+          474,
+          1186,
+          2371,
+          959,
+          2398,
+          4795,
+          2419,
+          6048,
+          12096,
+          4838,
+          12096,
+          24192,
+          9596,
+          23991,
+          47981,
+          38385,
+          95962,
+          191923
+        ],
+        [
+          237,
+          593,
+          1186,
+          480,
+          1199,
+          2398,
+          1210,
+          3024,
+          6048,
+          2419,
+          6048,
+          12096,
+          4798,
+          11995,
+          23990,
+          19192,
+          47981,
+          95962
+        ],
+        [
+          395,
+          988,
+          1976,
+          799,
+          1998,
+          3996,
+          2016,
+          5040,
+          10080,
+          4032,
+          10080,
+          20160,
+          7997,
+          19992,
+          39984,
+          31987,
+          79968,
+          159936
+        ],
+        [
+          166,
+          415,
+          830,
+          336,
+          839,
+          1678,
+          847,
+          2117,
+          4234,
+          1693,
+          4234,
+          8467,
+          3359,
+          8397,
+          16793,
+          13435,
+          33587,
+          67173
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Przybliżenie (patrz G-TYP-LAND).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "G-TYP-MOUTH",
+      "parametr": "Typ × wielkość: maxMouthGapForLandSize(lad arytmetyczny, w, h)",
+      "zrodlo": "gen-helpers.ts:5860",
+      "naglowekWiersza": "typ lądu",
+      "naglowekKolumny": "rozmiar",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          5,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": true,
+      "uwaga": "Przybliżenie (patrz G-TYP-LAND).",
+      "zaleznosc": "kolumny stałe (zależność od kolumny)"
+    },
+    {
+      "id": "G-TYP-WANT",
+      "parametr": "Typ × wielkość × poziom: budżet głównych gałęzi (want)",
+      "zrodlo": "gen-helpers.ts:13101, 13121 (wzór odtworzony ręcznie)",
+      "naglowekWiersza": "typ lądu",
+      "naglowekKolumny": "rozmiar · poziom",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki · Mało",
+        "malenki · Normalnie",
+        "malenki · Dużo",
+        "maly · Mało",
+        "maly · Normalnie",
+        "maly · Dużo",
+        "standardowy · Mało",
+        "standardowy · Normalnie",
+        "standardowy · Dużo",
+        "duzy · Mało",
+        "duzy · Normalnie",
+        "duzy · Dużo",
+        "ogromny · Mało",
+        "ogromny · Normalnie",
+        "ogromny · Dużo",
+        "superogromny · Mało",
+        "superogromny · Normalnie",
+        "superogromny · Dużo"
+      ],
+      "komorki": [
+        [
+          10,
+          17,
+          51,
+          21,
+          34,
+          103,
+          52,
+          86,
+          259,
+          104,
+          173,
+          518,
+          206,
+          343,
+          1028,
+          823,
+          1371,
+          4113
+        ],
+        [
+          5,
+          8,
+          25,
+          10,
+          17,
+          51,
+          26,
+          43,
+          130,
+          52,
+          86,
+          259,
+          103,
+          171,
+          514,
+          411,
+          685,
+          2056
+        ],
+        [
+          8,
+          14,
+          42,
+          17,
+          29,
+          86,
+          43,
+          72,
+          216,
+          86,
+          144,
+          432,
+          171,
+          286,
+          857,
+          685,
+          1142,
+          3427
+        ],
+        [
+          4,
+          6,
+          18,
+          7,
+          12,
+          36,
+          18,
+          30,
+          91,
+          36,
+          60,
+          181,
+          72,
+          120,
+          360,
+          288,
+          480,
+          1439
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Przybliżenie (patrz G-TYP-LAND). Wzór ręczny, bez wywołania realnej funkcji.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "G-TYP-COVERAVG",
+      "parametr": "Typ × wielkość × poziom: cel pokrycia wnętrza (avg) dla masy = lad arytmetyczny",
+      "zrodlo": "gen-helpers.ts:12179",
+      "naglowekWiersza": "typ lądu",
+      "naglowekKolumny": "rozmiar · poziom",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki · Mało",
+        "malenki · Normalnie",
+        "malenki · Dużo",
+        "maly · Mało",
+        "maly · Normalnie",
+        "maly · Dużo",
+        "standardowy · Mało",
+        "standardowy · Normalnie",
+        "standardowy · Dużo",
+        "duzy · Mało",
+        "duzy · Normalnie",
+        "duzy · Dużo",
+        "ogromny · Mało",
+        "ogromny · Normalnie",
+        "ogromny · Dużo",
+        "superogromny · Mało",
+        "superogromny · Normalnie",
+        "superogromny · Dużo"
+      ],
+      "komorki": [
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ],
+        [
+          0.675,
+          0.55,
+          0.5,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35,
+          1.823,
+          1.485,
+          1.35
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "Przybliżenie (patrz G-TYP-LAND).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "R-TREECAPS",
+      "parametr": "limity gałęzi na rodzica: maxMediums / maxSmalls (generateRiverTree)",
+      "zrodlo": "gen-helpers.ts:13099-13100",
+      "naglowekWiersza": "poziom",
+      "naglowekKolumny": "limit",
+      "wiersze": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "kolumny": [
+        "maxMediums",
+        "maxSmalls"
+      ],
+      "komorki": [
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "WARTOŚCI Z KODU (literały w generateRiverTree, funkcja nieeksportowana) — nie wywołane. Wobec wielkości i typu: stałe.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "R-PANGEA-BOOT",
+      "parametr": "pangeaBootstrapRiverTarget(areaScale, landHexCount) i pangeaBootstrapMouthMinSep / pangeaBootstrapMaxConsecutiveFails (skala rozmiaru)",
+      "zrodlo": "gen-helpers.ts:10507, 10526, 10531 (odtworzone ręcznie)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "parametr",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "cel bootstrap (ląd Pangea arytm.)",
+        "ujścia min. odstęp",
+        "max kolejnych porażek"
+      ],
+      "komorki": [
+        [
+          26,
+          8,
+          13
+        ],
+        [
+          29,
+          8,
+          14
+        ],
+        [
+          36,
+          8,
+          16
+        ],
+        [
+          43,
+          8,
+          18
+        ],
+        [
+          84,
+          8,
+          22
+        ],
+        [
+          391,
+          5,
+          34
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "WZORY ODTWORZONE RĘCZNIE z kodu (funkcje nieeksportowane). Cel bootstrap liczony dla lądu Pangea jako udział 60% × powierzchnia (przybliżenie, NIE_ZMIERZONO).",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    },
+    {
+      "id": "R-PANGEA-GROWTHCAP",
+      "parametr": "pangeaCoastRiverGrowthCap(maxLen, minDim) — limit wzrostu rzek od brzegu na Pangea",
+      "zrodlo": "gen-helpers.ts:10539 (odtworzone ręcznie)",
+      "naglowekWiersza": "rozmiar",
+      "naglowekKolumny": "poziom",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          32,
+          32,
+          32
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          74,
+          74,
+          74
+        ],
+        [
+          83,
+          104,
+          104
+        ],
+        [
+          96,
+          139,
+          147
+        ],
+        [
+          192,
+          192,
+          194
+        ]
+      ],
+      "stalaWszedzie": false,
+      "niezaleznaOdKolumn": false,
+      "niezaleznaOdWierszy": false,
+      "uwaga": "WZÓR RĘCZNY (funkcja nieeksportowana), argumenty z resolveRiverMapParams. Typ: stały; działa tylko przy profilu pangea.",
+      "zaleznosc": "zależy od wiersza i kolumny"
+    }
+  ],
+  "probka": [
+    {
+      "id": "F-COVERAVG",
+      "wiersz": "930 pól",
+      "kolumna": "maly · Mało",
+      "wartoscMacierzy": 0.972
+    },
+    {
+      "id": "F-MOUTHGAP",
+      "wiersz": "2000 pól",
+      "kolumna": "superogromny",
+      "wartoscMacierzy": 7
+    },
+    {
+      "id": "G-TYP-COVERAVG",
+      "wiersz": "kontynenty",
+      "kolumna": "malenki · Normalnie",
+      "wartoscMacierzy": 1.485
+    },
+    {
+      "id": "F-COVEROVER5",
+      "wiersz": "1100 pól",
+      "kolumna": "malenki",
+      "wartoscMacierzy": "2%"
+    },
+    {
+      "id": "G-TYP-QUOTA",
+      "wiersz": "pangea",
+      "kolumna": "standardowy · Normalnie",
+      "wartoscMacierzy": 6048
+    },
+    {
+      "id": "F-COVEROVER5",
+      "wiersz": "400 pól",
+      "kolumna": "standardowy",
+      "wartoscMacierzy": "1.5%"
+    },
+    {
+      "id": "F-MOUTHGAP",
+      "wiersz": "4800 pól",
+      "kolumna": "maly",
+      "wartoscMacierzy": 7
+    },
+    {
+      "id": "B10-minInlandFromSea",
+      "wiersz": "malenki 76×52",
+      "kolumna": "Mało",
+      "wartoscMacierzy": 2
+    },
+    {
+      "id": "B03-mainCell",
+      "wiersz": "ogromny 336×238",
+      "kolumna": "Mało",
+      "wartoscMacierzy": 10
+    },
+    {
+      "id": "B14-expandSourceRadius",
+      "wiersz": "duzy 240×168",
+      "kolumna": "Dużo",
+      "wartoscMacierzy": 3
+    },
+    {
+      "id": "C-TIER",
+      "wiersz": "Dużo",
+      "kolumna": "siatka N×N (tier)",
+      "wartoscMacierzy": 5
+    },
+    {
+      "id": "R-PANGEA-GROWTHCAP",
+      "wiersz": "ogromny 336×238",
+      "kolumna": "Dużo",
+      "wartoscMacierzy": 147
+    },
+    {
+      "id": "F-COVEROVER5",
+      "wiersz": "2000 pól",
+      "kolumna": "maly",
+      "wartoscMacierzy": "2%"
+    },
+    {
+      "id": "F-COVERAVG",
+      "wiersz": "5000 pól",
+      "kolumna": "ogromny · Mało",
+      "wartoscMacierzy": 1.823
+    },
+    {
+      "id": "F-QUOTA",
+      "wiersz": "28 pól",
+      "kolumna": "Mało",
+      "wartoscMacierzy": 6
+    }
+  ],
+  "rozmiary": [
+    {
+      "klucz": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "etykietaMenu": "Malenki"
+    },
+    {
+      "klucz": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "etykietaMenu": "Mały"
+    },
+    {
+      "klucz": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "etykietaMenu": "Standardowy"
+    },
+    {
+      "klucz": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "etykietaMenu": "Duży"
+    },
+    {
+      "klucz": "ogromny",
+      "dims": [
+        336,
+        238
+      ],
+      "etykietaMenu": "Ogromny"
+    },
+    {
+      "klucz": "superogromny",
+      "dims": [
+        672,
+        476
+      ],
+      "etykietaMenu": "Super Huge"
+    }
+  ]
+}
