@@ -117,7 +117,7 @@ async function main() {
     target: 'es2020',
     outfile: OUTFILE,
     absWorkingDir: GRA,
-    loader: { '.ts': 'ts' },
+    loader: { '.ts': 'ts', '.webp': 'dataurl' },
     plugins: [stubPlugin],
     logLevel: 'silent',
   });
