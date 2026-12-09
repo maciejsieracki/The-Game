@@ -42,7 +42,7 @@ const ARGV = process.argv.slice(2);
 const BEFORE = ARGV.includes('--before');
 const shotsIdx = ARGV.indexOf('--shots');
 const SHOTS = shotsIdx >= 0 ? ARGV[shotsIdx + 1] : null;
-const CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/opt/pw-browsers/chromium';
+const CHROME = require('./_chrome-path.cjs').resolveChromePath();
 
 let pass = 0, fail = 0;
 function check(name, cond, detail) {

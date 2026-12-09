@@ -23,7 +23,7 @@ const ENTRY = path.join(__dirname, '.recruit-reset-close-siege-entry.ts');
 const OUTDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'recruit-reset-close-'));
 const OUTFILE = path.join(OUTDIR, 'bundle.js');
 const SHOT_DIR = path.resolve(GRA, '..', 'dyspozycje', 'autobot', 'runs', 'R-WEB-UI-RECRUIT-PANEL-COUNTERS-RESET-ON-CLOSE-Q1');
-const CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/opt/pw-browsers/chromium';
+const CHROME = require('./_chrome-path.cjs').resolveChromePath();
 const MUT = process.env.RESET_CLOSE_MUTANT || '';
 
 const stubPlugin = { name: 'stub-brand', setup(b) { b.onResolve({ filter: /icons\/brandAssets$/ }, () => ({ path: BRAND_STUB })); } };

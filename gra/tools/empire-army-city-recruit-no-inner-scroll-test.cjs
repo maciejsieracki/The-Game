@@ -26,7 +26,7 @@ const BRAND_STUB = path.join(__dirname, '.stubs', 'recruit-list-visibility-ui-br
 const ENTRY = path.join(__dirname, '.empire-army-city-recruit-no-inner-scroll-entry.ts');
 const OUTDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'empire-army-city-noscroll-'));
 const OUTFILE = path.join(OUTDIR, 'bundle.js');
-const CHROME = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/opt/pw-browsers/chromium';
+const CHROME = require('./_chrome-path.cjs').resolveChromePath();
 const MUT = process.env.CITY_RECRUIT_UI_MUTANT || '';
 
 const stubPlugin = { name: 'stub-brand', setup(b) { b.onResolve({ filter: /icons\/brandAssets$/ }, () => ({ path: BRAND_STUB })); } };
