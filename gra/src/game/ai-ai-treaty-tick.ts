@@ -53,6 +53,8 @@ export interface AiAiNapPairInfo {
   zaufanie: number;
   /** aiDiplomacyStance(...).willingnessAlly celu (liczy wołający). */
   willingness: number;
+  /** ALLY1A (Q118=A): para ma trwającą wspólną wojnę — wymóg Relacji rdzenia sojuszu zniesiony. */
+  wspolnaWojnaAktywna?: boolean;
 }
 
 export interface AiAiNapPlanInput {

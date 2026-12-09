@@ -54,6 +54,18 @@ window.addEventListener('unhandledrejection', (e) => {
 // Imports
 
 import {
+  exportSharedWarEpisodes,
+  importSharedWarEpisodes,
+  getSharedWarEpisodeState,
+  grantSharedWarTrust,
+  isSharedWarActiveBetween,
+  pruneSharedWarEpisodesInPlace,
+  setSharedWarWarProvider,
+  canProposeSharedWar,
+  evaluateSharedWarAcceptance,
+  type SharedWarProposalCtx,
+} from './game/diplomacy-shared-war-proposal';
+import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
 } from './game/peace-tail-payment';
@@ -11932,6 +11944,7 @@ async function boot(): Promise<void> {
       for (const oid of plan.typCityCopyOwners) typCityCopyOwners.add(oid);
 
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -14569,6 +14582,97 @@ async function boot(): Promise<void> {
       updateHud();
       wireUnitRendererRingStance();
       return true;
+    }
+
+    /** R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (r2): wspólna wojna AI↔AI — wpięcie modułu
+     * diplomacy-shared-war-proposal.ts w silnik. Warunki i akceptacja z modułu (Q117=A).
+     * Pary z udziałem gracza na razie poza zakresem (ALLY1B / osobna ścieżka propozycji). */
+    function sharedWarBlockingPactBetween(b: number, x: number): boolean {
+      return isPeaceLockedBetween(b, x)
+        || hasTreaty(activeDeals, b, x, RodzajTraktatu.PaktNieagresji)
+        || allianceFormalKindBetween(activeDeals, b, x) !== null;
+    }
+
+    function sharedWarCtxFor(a: number, b: number, x: number): SharedWarProposalCtx {
+      return {
+        aAtWarWithX: getDiploRelation(a, x).status === 'wojna',
+        bAtWarWithX: getDiploRelation(b, x).status === 'wojna',
+        bAtWarWithA: getDiploRelation(a, b).status === 'wojna',
+        xIsBarbarian: isBarbarian(x),
+        xIsB: x === b,
+        bXBlockingPact: sharedWarBlockingPactBetween(b, x),
+        turn,
+        eraForcedWar: false,
+        bIsAiInStoneAge: empireEpochForOwner(b) === 1,
+        bActiveWarCount: countActiveWarsForOwnerExcludingBarbarians(b),
+        xIsAiInStoneAge: empireEpochForOwner(x) === 1,
+        xActiveWarCount: countActiveWarsForOwnerExcludingBarbarians(x),
+      };
+    }
+
+    /** Deklaracja wojny B→X przez wspólną propozycję: bez kary Wiarygodności (dopisek 5),
+     * z tym samym łańcuchem skutków co zwykłe wypowiedzenie (zerwanie traktatów, obowiązki sojuszników). */
+    function declareSharedWarOnX(b: number, x: number): boolean {
+      if (!warLimitAllowsDeclaration(b, x, 'naturalna')) return false;
+      breakTreatiesOnWar(b, x, false, { bezKary: true });
+      applyAllianceObligationsOnWar(b, x);
+      setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
+      setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'naturalna'));
+      zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');
+      return true;
+    }
+
+    /** Przebieg propozycji wspólnej wojny AI→AI na tę turę: każdy AI-A walczący z AI-X proponuje
+     * pierwszemu (wg id) AI-B, który może dołączyć; po akceptacji B wypowiada wojnę X, a para A↔B
+     * dostaje jednorazowo +wspolnaWojnaZaufanie Zaufania (epizod = para + X + tura startu). */
+    setSharedWarWarProvider((o, x) => getDiploRelation(o, x).status === 'wojna');
+
+    function runAiAiSharedWarProposals(): void {
+      // ALLY1A r4 (D): flaga reguł wielu wojen OFF = bazowe zachowanie (mechanizm wspólnej wojny wyłączony,
+      // parytet z innymi ścieżkami R1/R2); bramka R1/R2 liczona tą samą funkcją co standardowe wypowiedzenie AI.
+      if (!isWarRulesMultiwarEnabled()) return;
+      // ALLY1A r5 (zarzut 1): epizody zakończone (pokój / brak wojny z X) tracą klucz przed oceną tury.
+      pruneSharedWarEpisodesInPlace((o, x) => getDiploRelation(o, x).status === 'wojna');
+      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
+      for (const a of owners) {
+        let done = false;
+        for (const x of owners) {
+          if (done || x === a || getDiploRelation(a, x).status !== 'wojna') continue;
+          for (const b of owners) {
+            if (b === a || b === x) continue;
+            const ctx = sharedWarCtxFor(a, b, x);
+            if (canProposeSharedWar(ctx) !== 'ok') break;
+            if (evaluateSharedWarAcceptance(ctx) !== 'ok') continue;
+            if (interCivWarBlockedForAi(b, x)) continue;
+            if (!declareSharedWarOnX(b, x)) continue;
+            const granted = grantSharedWarTrust(
+              getDiploRelation(a, b).zaufanie, getSharedWarEpisodeState(), a, b, x, turn,
+            );
+            if (granted.granted) {
+              const trustBefore = getDiploRelation(a, b).zaufanie;
+              setDiploRelation(a, b, { ...getDiploRelation(a, b), zaufanie: granted.trust });
+              // Widoczność w panelu dyplomacji: wiersz czynnika „Wspólna wojna” (realna delta po clamp).
+              recordDiploFactor(a, b, 'wspolna_wojna', granted.trust - trustBefore);
+            }
+            importSharedWarEpisodes(granted.episodes.granted);
+            console.log(`[Dyplomacja] Wspolna wojna: AI${b} dolacza do wojny AI${a} przeciw AI${x}`);
+            // Komunikat dla gracza tylko, gdy zna wszystkie trzy strony (wzorzec komunikatów dyplomacji AI).
+            const seesOwner = (o: number): boolean =>
+              getDiplomaticContacts().has(o) || diplomaticallyDiscoveredOwnersSet().has(o);
+            if (seesOwner(a) && seesOwner(b) && seesOwner(x)) {
+              // ALLY1A r5 (zarzut 5): komunikat nie obiecuje sojuszu — sojusz nadal wymaga Zaufania ≥ 90,
+              // limitu sojuszy i gotowości AI.
+              showHintMessage(
+                `Wspólna wojna: ${ownerDiploLabel(b)} dołącza do ${ownerDiploLabel(a)} przeciw ${ownerDiploLabel(x)} — ` +
+                `zaufanie między nimi wzrosło; sojusz zależy jeszcze od pozostałych warunków`,
+                5000,
+              );
+            }
+            done = true;
+            break;
+          }
+        }
+      }
     }
 
     /** Wypowiedzenie wojny między dowolnymi państwami (ultimatum / odmowa negocjacji).
@@ -26380,6 +26484,8 @@ async function boot(): Promise<void> {
             militaryRatio: militaryRatioFromArmyM(sumArmyMForOwner(p), sumArmyMForOwner(t)),
             currentTurn: turn,
             turnsAtWar: 0,
+            // ALLY1A (Q118=A): wspólna wojna pary znosi wymóg Relacji rdzenia sojuszu.
+            wspolnaWojnaAktywna: isSharedWarActiveBetween(p, t),
           };
           return {
             warStatus: hasTreaty(activeDeals, p, t, RodzajTraktatu.Rozejm) ? 'rozejm' : rel.status,
@@ -26388,6 +26494,7 @@ async function boot(): Promise<void> {
             sharesBorder: ownersShareLandBorderLive(p, t),
             relacja: relationScore(rel),
             zaufanie: rel.zaufanie,
+            wspolnaWojnaAktywna: dipCtx.wspolnaWojnaAktywna,
             // Gotowość celu t wobec proponenta p (ta sama ścieżka co krok NAP i sojusze siostrzane).
             willingness: aiDiplomacyStance(stubOf(t), stubOf(p), rel, dipCtx).willingnessAlly,
             // R-WEB-AI-AI-ALLIANCES-E3-WILLINGNESS-MEASURE-Q1: dane tylko do pomiaru (nie wchodzą do decyzji).
@@ -43098,6 +43205,8 @@ async function boot(): Promise<void> {
         cityBuilt:      cityBuiltSave,
         aiResearchDone: aiResSave,
         diploRelations: diploSave,
+        // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: epizody wspólnej wojny (opcjonalne; stare zapisy bez pola)
+        sharedWarGranted: exportSharedWarEpisodes(),
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -47758,6 +47867,7 @@ async function boot(): Promise<void> {
                   militaryRatio,
                   currentTurn: turn,
                   turnsAtWar: diploWarStateFor(ownerId, ME()).turnsAtWar, // R-WEB-PEACE-RULES-Q1 R1
+                  wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
                 };
                 const plrTyp = ((player.civType ?? 'rzymianie') as TypCywilizacji);
                 const aiStub: Player = { ownerId, typCywilizacji: aiTyp } as unknown as Player;
@@ -47892,6 +48002,7 @@ async function boot(): Promise<void> {
                   partnerTypCywilizacji: civKeyForOwnerId(ME()),
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: gracz jako partner — flaga agresora (u innych AI).
                   celAgresorAktywny: czyAgresorAktywny(ME(), turn),
+                  wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
                   limitWojenNaturalnaZablokowana: !warLimitPermits(ownerId, ME(), 'naturalna'),
                   hasNapTreaty: hasTreaty(
@@ -47944,6 +48055,7 @@ async function boot(): Promise<void> {
                   partnerTypCywilizacji: civKeyForOwnerId(otherId),
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner AI — flaga agresora wpływa na sojusz/pakt.
                   celAgresorAktywny: czyAgresorAktywny(otherId, turn),
+                  wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, otherId),
                   // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: P4 (ai.ts) nie proponuje wojny naturalnej ponad limit.
                   limitWojenNaturalnaZablokowana: !warLimitPermits(ownerId, otherId, 'naturalna'),
                   hasNapTreaty: hasTreaty(
@@ -48813,6 +48925,13 @@ async function boot(): Promise<void> {
               } catch (eSurplus) {
                 console.error(`[AI] Zasada 3 (nadwyzka ulepszen) owner=${ownerId} error:`, eSurplus);
               }
+            }
+
+            // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: wspólna wojna AI↔AI (po pętli komend, przed CUDA-AI).
+            try {
+              runAiAiSharedWarProposals();
+            } catch (eSharedWar) {
+              console.error('[Dyplomacja] Blad wspolnej wojny AI:', eSharedWar);
             }
 
             // CUDA-AI (Maciej C-CUDA-AI=A, 2026-07-23): AI pełnych cywilizacji rozważa
@@ -51747,6 +51866,7 @@ async function boot(): Promise<void> {
       explored.clear();
       rebuildAllKeys();
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52116,6 +52236,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52370,6 +52491,7 @@ async function boot(): Promise<void> {
       units.length = 0;
       aiOwnerCivMap.clear();
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52605,6 +52727,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53717,6 +53840,7 @@ async function boot(): Promise<void> {
         loadEraChanged = syncOwnerEraFromResearch(oid) || loadEraChanged;
       }
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53792,6 +53916,7 @@ async function boot(): Promise<void> {
       if (saved.diploRelations) {
         for (const [key, rel] of Object.entries(saved.diploRelations)) diplomacyRelations.set(key, rel as any);
       }
+      importSharedWarEpisodes(saved.sharedWarGranted);
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {

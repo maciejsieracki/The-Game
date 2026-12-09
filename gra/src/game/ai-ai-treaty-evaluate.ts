@@ -82,6 +82,8 @@ export interface AiAiTreatyEvalContext {
   sharesBorder: boolean;
   /** Zmęczenie wojną pary L (0..1) — tylko do wyceny X (rozejm go używa; w E1 nieużywany dla 4 akcji). */
   wearinessLevel?: number;
+  /** ALLY1A (Q118=A): para ma trwającą wspólną wojnę — wymóg Relacji rdzenia sojuszu zniesiony (Zaufanie nadal). */
+  wspolnaWojnaAktywna?: boolean;
   /** Opcjonalne nadpisanie parametrów diplomacji (testy). Domyślnie getEffectiveDiplomacyParams(). */
   params?: DiplomacyParams;
   /** Opcjonalne nadpisanie parametrów AI↔AI (testy). Domyślnie gra/data/ai-ai-treaty-params.json. */
@@ -232,7 +234,7 @@ export function evaluateTreatyOffer(ctx: AiAiTreatyEvalContext): AiAiTreatyEvalR
       );
     }
   } else if (isAllianceAction(actionId)) {
-    if (!allianceCoreMet(ctx.zaufanie, ctx.relacja, params.progSojuszRelacja, params)) {
+    if (!allianceCoreMet(ctx.zaufanie, ctx.relacja, params.progSojuszRelacja, params, 0, ctx.wspolnaWojnaAktywna === true)) {
       return refuse(
         `Relacja ${ctx.relacja} / Zaufanie ${ctx.zaufanie} poniżej rdzenia sojuszu (${params.progSojuszRelacja} / ${params.progSojuszZaufanie})`,
         parity,

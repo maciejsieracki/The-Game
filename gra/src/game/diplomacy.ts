@@ -34,6 +34,7 @@ import { isBarbarian } from './barbarians';
 import { applyWiarygodnoscTempoDoDelty, zaufanieDryfOdWiarygodnosci } from './diplomacy-credibility';
 import { capZaufanieZaHandel, isHarderDiplomacyEnabled } from './diplomacy-harder';
 import { warWearinessLevel, WAR_WEARINESS_PARAMS } from './war-weariness';
+import { allianceCoreMetDuringSharedWar } from './diplomacy-shared-war-proposal';
 // R-WEB-DIPLO-WAR-LEVEL-SETTING-IMPL-Q1: poziom „Dyplomacja i wojna” (kary ×k, bonusy ÷k).
 import {
   getDiplomacyWarLevel,
@@ -709,10 +710,13 @@ export function allianceCoreMet(
   relThreshold: number,
   params: DiplomacyParams = getEffectiveDiplomacyParams(),
   zaufanieEase = 0,
+  sharedWarActive = false,
 ): boolean {
   const minZ = Math.max(0, params.progSojuszZaufanie - zaufanieEase);
   const minScore = diplomacyTreatyMinRelacja(relThreshold, params);
-  return zaufanie >= minZ && score >= minScore;
+  // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (Q118=A): na czas wspólnej wojny pary wymóg Relacji
+  // jest zniesiony, wymóg Zaufania (minZ) zostaje.
+  return allianceCoreMetDuringSharedWar(zaufanie, minZ, sharedWarActive, score, minScore);
 }
 
 /** v1.3 — premia proponenta + kara respondenta + strefa hegmona (Maciej 2026-06-30). */
@@ -1200,6 +1204,11 @@ export interface AIDiplomacyContext {
    * true = wyższy próg Relacji na sojusz i mnożnik willingnessAlly (parametry w JSON).
    */
   celAgresorAktywny?: boolean;
+  /**
+   * R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (Q118=A): między parą (AI, rozmówca) trwa wspólna wojna
+   * przeciw tej samej cywilizacji — wymóg Relacji na sojusz zniesiony, Zaufanie nadal wymagane.
+   */
+  wspolnaWojnaAktywna?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -1427,7 +1436,7 @@ export function aiDiplomacyStance(
   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wobec agresora (flaga aktywna) próg sojuszu wyżej o deltę z JSON.
   const agresorDeltaSojusz = deltaRelacjiSojusz(context.celAgresorAktywny === true);
   // Runda 2 (B): rdzeń 130/90 pomija hegemona i karę siły (gotowość zostaje) — jak evaluateProposal.
-  const coreMet = allianceCoreMet(zaufanie, score, p.progSojuszRelacja + agresorDeltaSojusz, p);
+  const coreMet = allianceCoreMet(zaufanie, score, p.progSojuszRelacja + agresorDeltaSojusz, p, 0, context.wspolnaWojnaAktywna === true);
   let minAllyZ = diplomacyAllianceMinZaufanie(adj, otherMilOverAi, p);
   let minAllyScore = diplomacyTreatyMinRelacja(
     p.progSojuszRelacja - adj.ease.scoreThresholdDelta + adj.penaltyScore + agresorDeltaSojusz,
