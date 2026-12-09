@@ -374,11 +374,6 @@
     "sekcja": "§6 Dyplomacja AI",
     "opis": "AI odmawia pomocy sojuszniczej gdy liczba aktywnych wojen >= ten próg."
   },
-  "ai_sojusz_pelny_wejscie_automatyczne": {
-    "wartosc": 1,
-    "sekcja": "§6 Dyplomacja AI",
-    "opis": "ALLY1B (Q114=B): 1 = sojusznik PEŁNY wchodzi do wojny sojusznika automatycznie (bez odmowy N4; R1/R2 nadal obowiązują). 0 = dawna heurystyka N4 także dla sojuszy pełnych."
-  },
   "ai_sojusz_obowiazek_min_zaufanie": {
     "wartosc": 20,
     "sekcja": "§6 Dyplomacja AI",

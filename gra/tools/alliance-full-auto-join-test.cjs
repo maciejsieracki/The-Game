@@ -75,7 +75,8 @@ console.log('\n--- 5: wiring (kontrola obecności przekazania flagi w źródle) 
 const root = path.resolve(__dirname, '..');
 const mainSrc = fs.readFileSync(path.join(root, 'src', 'main.ts'), 'utf8');
 assert(/sojuszPelny:\s*ob\.sojuszPelny === true/.test(mainSrc), 'wiring obecny: M1 ctx flagi w main.ts');
-assert(/pelnyAutomatyczny:\s*aiSojuszObowiazekParam\('ai_sojusz_pelny_wejscie_automatyczne', 1\) >= 1/.test(mainSrc), 'wiring obecny: M2 parametr w main.ts');
+// ALLY1B r3: flaga przeniesiona do data/diplomacy-alliance-war-params.json (plik objęty allowlistą diplomacy*.json).
+assert(/pelnyAutomatyczny:\s*isAutoAllianceJoinEnabled\(\)/.test(mainSrc), 'wiring obecny: M2 parametr w main.ts (flaga z diplomacy-alliance-war-params.json)');
 const honorSrc = fs.readFileSync(path.join(root, 'src', 'game', 'alliance-war-obligation.ts'), 'utf8');
 assert(/if \(inp\.sojuszPelny && inp\.pelnyAutomatyczny\) return true;/.test(honorSrc), 'wiring obecny: M3 skrót pełnego sojuszu w shouldHonor');
 const diplSrc = fs.readFileSync(path.join(root, 'src', 'game', 'diplomacy-treaties.ts'), 'utf8');

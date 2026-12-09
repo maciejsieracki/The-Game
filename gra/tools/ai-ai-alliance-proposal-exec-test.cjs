@@ -1,7 +1,7 @@
 'use strict';
 /**
  * ai-ai-alliance-proposal-exec-test.cjs -- R-WEB-DIPLO-AI-ALLIANCES-STAGE1B-AI-FULL-ALLIANCES-AUTOJOIN-Q1, CZĘŚĆ 1 (ALLY1B).
- * WYKONAWCZY test (esbuild na realnym module gra/src/game/diplomacy-ai-alliances.ts + ai-ai-treaty-evaluate.ts):
+ * WYKONAWCZY test (esbuild na realnym module gra/src/game/ai-ai-alliance-proposal.ts + ai-ai-treaty-evaluate.ts):
  *  (P1) wojna pary -> odmowa 'wojna' (nawet przy idealnych wartościach);
  *  (P2) rozejm -> odmowa 'rozejm';
  *  (P3) istniejący sojusz -> odmowa 'juz_sojusz';
@@ -23,7 +23,7 @@ const path = require('path');
 const esbuild = require('esbuild');
 
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'src/game/diplomacy-ai-alliances.ts');
+const SRC = path.join(ROOT, 'src/game/ai-ai-alliance-proposal.ts');
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'ai-alli-exec-'));
 
 function bundleFrom(source) {

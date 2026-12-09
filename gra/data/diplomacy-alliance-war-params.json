@@ -1,5 +1,7 @@
 {
   "_opis": "R-WEB-DIPLO-WAR-BY-ALLIANCE-STRENGTH-Q1 (etap C, część 2; ABC właściciela 2026-11-18): po zerwaniu umowy wojna tylko z siłą sojuszu — przewaga >= progu liczona dla BLOKU sojuszników (AI + sojusznicy vs partner + sojusznicy).",
   "_uwaga_flaga": "wojnaSilaSojuszuAktywna=true (domyślnie od decyzji właściciela 2026-11-19) = siła sojuszu w wojnie WŁĄCZONA; false = porównanie sprzed tematu. Ustawiane w danych / testach civTest, NIE w UI.",
-  "wojnaSilaSojuszuAktywna": true
+  "wojnaSilaSojuszuAktywna": true,
+  "_uwaga_sojusz_pelny": "ALLY1B (Q114=B): sojusznik SOJUSZU PEŁNEGO wchodzi do wojny sojusznika automatycznie (bez heurystyki odmowy N4; wyjątki R1/R2 i limit wojen nadal obowiązują; bez kary Wiarygodności). false = dawna heurystyka N4 także dla sojuszy pełnych.",
+  "sojuszPelnyWejscieAutomatyczne": true
 }

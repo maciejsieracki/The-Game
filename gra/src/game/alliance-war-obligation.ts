@@ -31,7 +31,7 @@ export interface AllianceWarObligationInput {
    * sprawdzane PRZED tą funkcją (main.ts applyAllianceObligationsOnWar) i nie są tu luzowane.
    */
   sojuszPelny?: boolean;
-  /** Flaga parametru `ai_sojusz_pelny_wejscie_automatyczne` (domyślnie wyłączona w czystej funkcji). */
+  /** Flaga `sojuszPelnyWejscieAutomatyczne` (data/diplomacy-alliance-war-params.json; w czystej funkcji domyślnie wyłączona). */
   pelnyAutomatyczny?: boolean;
 }
 
