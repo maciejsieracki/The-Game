@@ -84,6 +84,7 @@ import type { TypSwiata } from './map/gen-helpers';
 import { isAiAiTreatyTickEnabled, setAiAiTreatyTickEnabledForTest, planAiAiNapTreatyTickFull, applyAiAiNapBreachRelacja, aiAiNapBreachRelacjaDelta, type AiAiWarStatus } from './game/ai-ai-treaty-tick';
 import { isAiAiAllianceTickEnabled, setAiAiAllianceTickEnabledForTest, planAiAiAllianceTickFull, aiAiMaxSojuszyNaCywilizacje, type AiAiAllianceProbaDetal } from './game/ai-ai-alliance-tick';
 import { liczbaSojuszyCywilizacji, sojuszLimitPozwala, type AiAiAllianceLimitInput } from './game/ai-ai-alliance-limit';
+import { decideAiAiAllianceProposal } from './game/ai-ai-alliance-proposal';
 import { setAiAiDopłataMnoznikForTest } from './game/ai-ai-treaty-evaluate';
 import { isWarByAllianceStrengthEnabled, setWarByAllianceStrengthForTest, type BlokSojusznik } from './game/diplomacy-alliance-strength';
 import { isZeroTrustEnabled, setZeroTrustEnabledForTest, zeroZaufaniaProgTur, zeroTrustBreakOrders, zeroTrustCount, zeroTrustAdvancePair, zeroTrustPreferredTarget, zeroTrustRecordBreak, zeroTrustStats, resetZeroTrustSession } from './game/diplomacy-zero-trust';
@@ -1033,6 +1034,9 @@ import { setAiFreeUnitUpkeepContext, paceUtrzymaniaWlasciciela, PLAYER_UPKEEP_GR
 import { aiUpkeepRunwayAllowsRecruit } from './game/ai-upkeep-runway';
 // R-WEB-DIPLO-TICK-WAR-BRAKE-Q1 r2: P3/P4/P6/P7 — wszystko za flagą isDiploTickWarBrakeEnabled().
 import diplomacyTickParams from '../data/diplomacy-tick-params.json';
+import allianceWarParamsRaw from '../data/diplomacy-alliance-war-params.json';
+import { planDeclarationCredibility } from './game/war-declaration-credibility-plan';
+import { runAllianceWarJoinLoop } from './game/alliance-war-join-loop';
 import {
   aiAiPairs, crisisStepForPair, dobraWolaTurnStep, isAiAiEligibleOwner, isDiploTickWarBrakeEnabled,
   parseCrisisCounters, sortCrisisQueue, tradeTrustBonusPerTura,
@@ -13534,29 +13538,33 @@ async function boot(): Promise<void> {
     function chargeWarDeclarationCredibility(
       declarerId: number,
       targetId: number,
-      opts?: { skipN2AllianceDefense?: boolean },
+      opts?: { skipN2AllianceDefense?: boolean; bezKary?: boolean },
     ): boolean {
       if (isBarbarian(declarerId) || isBarbarian(targetId)) return false;
       const retaliation = isCredibilityRetaliation(declarerId, targetId);
-      const skipN2 = retaliation || opts?.skipN2AllianceDefense === true;
 
       // R-WEB-TRUCE-Q1 r3 (N1): wypowiedzenie wojny w oknie aktywnego rozejmu = złamanie,
       // karane jak złamanie paktu NAP (ta sama wartość N2). Zrywa rozejm (truceUntilTurn → undefined).
       // (B/N1) Okno rozejmu = aktywny rozejm LUB oferta pokoju po jego wygaśnięciu (isTruceWindowBreach).
       const truceBreach = isTruceWindowBreach(getDiploPairMeta(declarerId, targetId), turn);
-      if (!skipN2) {
-        const hasAlliance = activeDeals.some(
+      // ALLY1B (FC zarzut 6): plan kar wydzielony do czystego modułu (testowany wykonawczo).
+      const plan = planDeclarationCredibility({
+        retaliation,
+        skipN2AllianceDefense: opts?.skipN2AllianceDefense === true,
+        bezKary: opts?.bezKary === true,
+        hasAlliance: activeDeals.some(
           d => dealInvolvesOwners(d, declarerId, targetId) && isAllianceDealKind(d.rodzaj),
-        );
-        const hasNap = hasTreaty(activeDeals, declarerId, targetId, RodzajTraktatu.PaktNieagresji);
-        if (hasAlliance) {
-          appendWiarygodnoscEvent(declarerId, 'zlamanie_paktu_sojusz', _diplomacyParams().wiarygodnoscN2ZlamaniePaktuSojusz);
-        } else if (hasNap) {
-          appendWiarygodnoscEvent(declarerId, 'zlamanie_paktu_nap', _diplomacyParams().wiarygodnoscN2ZlamaniePaktuNap);
-        }
-        if (truceBreach) {
-          appendWiarygodnoscEvent(declarerId, 'zlamanie_paktu_nap', _diplomacyParams().wiarygodnoscN2ZlamaniePaktuNap);
-        }
+        ),
+        hasNap: hasTreaty(activeDeals, declarerId, targetId, RodzajTraktatu.PaktNieagresji),
+        truceBreach,
+      });
+      if (plan.n2Event === 'zlamanie_paktu_sojusz') {
+        appendWiarygodnoscEvent(declarerId, 'zlamanie_paktu_sojusz', _diplomacyParams().wiarygodnoscN2ZlamaniePaktuSojusz);
+      } else if (plan.n2Event === 'zlamanie_paktu_nap') {
+        appendWiarygodnoscEvent(declarerId, 'zlamanie_paktu_nap', _diplomacyParams().wiarygodnoscN2ZlamaniePaktuNap);
+      }
+      if (plan.truceBreachEvent) {
+        appendWiarygodnoscEvent(declarerId, 'zlamanie_paktu_nap', _diplomacyParams().wiarygodnoscN2ZlamaniePaktuNap);
       }
 
       // R-WEB-DIPLO-TRUCE-IMPL-Q1 (B): wojna wypowiedziana w trakcie oferty pokoju po rozejmie
@@ -13568,8 +13576,8 @@ async function boot(): Promise<void> {
         truceUntilTurn: undefined,
         truceInitiatorId: undefined,
         wojnaOdTury: turn,
-        n1Zastosowany: false,
-        ...(retaliation ? {} : {
+        n1Zastosowany: plan.n1Zastosowany,
+        ...(!plan.markOffense ? {} : {
           ostatniePrzewinienieWobecNas: {
             turn, typ: 'wypowiedzenie_wojny_bez_ostrzezenia' as CredibilityEvent,
             byOwnerId: declarerId, againstOwnerId: targetId,
@@ -13580,7 +13588,7 @@ async function boot(): Promise<void> {
       // P4 (§3/§9.3) — KAŻDA wojna zeruje licznik "bez wojny" OBU stron, globalnie.
       wiarygodnoscOstatniaWojnaTuraByOwner.set(declarerId, turn);
       wiarygodnoscOstatniaWojnaTuraByOwner.set(targetId, turn);
-      return truceBreach;
+      return plan.truceBreachResult;
     }
 
     /** Czy jednostka jest zwiadowcą — POLE DANYCH (units.json "Typ"==="Civilian"), NIE nazwa (C-WIAR-SKAUT=A, różne nazwy per nacja). */
@@ -26426,6 +26434,71 @@ async function boot(): Promise<void> {
       return !aiAiAllianceLimitPozwala(a, b);
     }
 
+    /**
+     * ALLY1B CZĘŚĆ 1: wykonanie komendy `zaproponuj_sojusz` AI→AI (dotąd gubionej po cichu w pętli komend).
+     * Ocena: decideAiAiAllianceProposal (bramki wojna/rozejm/sojusz/limit + E1 evaluateTreatyOffer, te same
+     * reguły co tor tickAiAiAllianceRequests). Zawarcie: ta sama końcówka co tor (addTreaty + syncRelationFromDeals),
+     * rodzaj traktatu wg allianceKind; dopłata D złotem z płatnika, skarbiec nigdy poniżej zera.
+     */
+    function applyAiAiAllianceProposalCmd(proponent: number, cel: number, allianceKind: 'defensywny' | 'pelny' | undefined): void {
+      if (!isAiAiAllianceTickEnabled()) return;
+      if (proponent === cel || proponent === 0 || cel === 0) return;
+      if (!isMajorAiCivForForcedPeace(proponent) || !isMajorAiCivForForcedPeace(cel)) return;
+      const rel = getDiploRelation(proponent, cel);
+      const stubOf = (oid: number): Player => ({ ownerId: oid, typCywilizacji: aiOwnerCivMap.get(oid) } as unknown as Player);
+      const sideOf = (oid: number) => ({
+        power: objectivePowerForOwner(oid),
+        treasuryGold: aiSkarbiecByOwner.get(oid) ?? 0,
+        allies: activeDeals
+          .filter(d => isAllianceDealKind(d.rodzaj) && d.strony.includes(oid))
+          .map(d => (d.strony[0] === oid ? d.strony[1] : d.strony[0])),
+        enemies: allPowerOwnerIds().filter(x => x !== oid && getDiploRelation(oid, x).status === 'wojna'),
+      });
+      const dipCtx: AIDiplomacyContext = {
+        isMinorCiv: false,
+        militaryRatio: militaryRatioFromArmyM(sumArmyMForOwner(proponent), sumArmyMForOwner(cel)),
+        currentTurn: turn,
+        turnsAtWar: 0,
+        wspolnaWojnaAktywna: isSharedWarActiveBetween(proponent, cel),
+      };
+      const hasRozejm = hasTreaty(activeDeals, proponent, cel, RodzajTraktatu.Rozejm);
+      const res = decideAiAiAllianceProposal({
+        proposer: sideOf(proponent),
+        target: sideOf(cel),
+        allianceKind,
+        relacja: relationScore(rel),
+        zaufanie: rel.zaufanie,
+        willingness: aiDiplomacyStance(stubOf(cel), stubOf(proponent), rel, dipCtx).willingnessAlly,
+        warStatus: hasRozejm ? 'rozejm' : rel.status,
+        hasRozejm,
+        hasAlliance: activeDeals.some(d => isAllianceDealKind(d.rodzaj) && dealInvolvesOwners(d, proponent, cel)),
+        limitPozwala: aiAiAllianceLimitPozwala(proponent, cel),
+        sharesBorder: ownersShareLandBorderLive(proponent, cel),
+        hasNap: hasTreaty(activeDeals, proponent, cel, RodzajTraktatu.PaktNieagresji),
+        wspolnaWojnaAktywna: dipCtx.wspolnaWojnaAktywna,
+      });
+      console.log(`[Dyplomacja] AI↔AI propozycja sojuszu AI${proponent}->AI${cel} (${allianceKind ?? 'defensywny'}): ${res.powod}`);
+      if (!res.accept || res.eval === null) return;
+      const [p0, p1] = pairOwnerIds(proponent, cel);
+      activeDeals = addTreaty(activeDeals, {
+        id: `sojusz_aiai_${p0}_${p1}_t${turn}`,
+        rodzaj: allianceKind === 'defensywny' ? 'sojusz_defensywny' : 'sojusz_pelny',
+        strony: [p0, p1],
+        wygasaTura: null,
+        zawartaTura: turn,
+      });
+      syncRelationFromDeals(proponent, cel);
+      if (res.eval.paymentGold > 0 && res.eval.payer !== null) {
+        const payerId = res.eval.payer === 'proposer' ? proponent : cel;
+        const recvId = payerId === proponent ? cel : proponent;
+        const skarbiec = aiSkarbiecByOwner.get(payerId) ?? 0;
+        const pay = Math.max(0, Math.min(res.eval.paymentGold, skarbiec));
+        aiSkarbiecByOwner.set(payerId, skarbiec - pay);
+        aiSkarbiecByOwner.set(recvId, (aiSkarbiecByOwner.get(recvId) ?? 0) + pay);
+      }
+      console.log(`[Dyplomacja] AI↔AI Sojusz AI${p0}-AI${p1} zawarty (${allianceKind ?? 'defensywny'}, bezterminowy)`);
+    }
+
     function tickAiAiAllianceRequests(): void {
       if (!isAiAiAllianceTickEnabled()) return;
       refreshObjectivePowerCache();
@@ -26733,7 +26806,14 @@ async function boot(): Promise<void> {
         maxWarsBeforeRefuse: aiSojuszObowiazekParam('ai_sojusz_obowiazek_max_wojny', 1),
         trustToRequestingAlly,
         minTrustHonor: aiSojuszObowiazekParam('ai_sojusz_obowiazek_min_zaufanie', 20),
+        // ALLY1B (Q114=B): sojusz pełny = automatyczne wejście sojusznika (flaga z diplomacy-alliance-war-params.json).
+        pelnyAutomatyczny: isAutoAllianceJoinEnabled(),
       };
+    }
+
+    /** ALLY1B (Q114=B): flaga automatycznego wejścia sojuszników PEŁNYCH (domyślnie włączona). */
+    function isAutoAllianceJoinEnabled(): boolean {
+      return (allianceWarParamsRaw as { sojuszPelnyWejscieAutomatyczne?: boolean }).sojuszPelnyWejscieAutomatyczne !== false;
     }
 
     function militaryRatioAllyVsTarget(allyId: number, targetId: number): number {
@@ -26748,13 +26828,16 @@ async function boot(): Promise<void> {
       allyId: number,
       mustDeclareWarOn: number,
       attackerId: number,
+      sojuszPelny = false,
     ): void {
       const skipN2AllianceDefense = isDefensiveAllianceWarObligation(
         mustDeclareWarOn,
         attackerId,
       );
+      // ALLY1B (FC zarzut 6): sojusz pełny wchodzi automatycznie BEZ kary Wiarygodności.
       chargeWarDeclarationCredibility(allyId, mustDeclareWarOn, {
         skipN2AllianceDefense,
+        bezKary: sojuszPelny && isAutoAllianceJoinEnabled(),
       });
       breakTreatiesOnWar(allyId, mustDeclareWarOn, isMe(allyId));
       setDiploRelation(
@@ -26823,59 +26906,50 @@ async function boot(): Promise<void> {
         obligationsRaw,
         (allyId, targetId) => isPeaceLockedBetween(allyId, targetId),
       );
-      const joinedWarOwnerIds: number[] = [attackerId, victimId];
       const pendingPlayer: Array<{ ob: AllianceObligation; attackerId: number; victimId: number }> = [];
 
-      for (const ob of obligations) {
-        for (const allyId of ob.obligatedAllies) {
-          if (joinedWarOwnerIds.includes(allyId)) continue;
-          if (getDiploRelation(allyId, ob.mustDeclareWarOn).status === 'wojna') {
-            joinedWarOwnerIds.push(allyId);
-            continue;
+      // ALLY1B (FC zarzuty 1/4): pętla wydzielona do alliance-war-join-loop.ts (testowana wykonawczo).
+      // Kolejność i efekty 1:1 z dawną pętlą; main.ts dostarcza tylko domknięcia na stan silnika.
+      const joinedWarOwnerIds: number[] = runAllianceWarJoinLoop<AllianceObligation>(obligations, [attackerId, victimId], {
+        isPlayer: ownerId => isMe(ownerId),
+        isAtWar: (a, b) => getDiploRelation(a, b).status === 'wojna',
+        blockedByWarRules: (allyId, targetId) => !isMe(allyId) && interCivWarBlockedForAi(allyId, targetId),
+        warLimitRefuses: (allyId, targetId) => !isMe(allyId) && !warLimitAllowsDeclaration(allyId, targetId, typWojny, pendingPrincipal),
+        honors: (allyId, targetId, ob) => aiHonorsAllianceWarObligation(allyId, targetId, attackerId, victimId, {
+          ...buildAllianceWarObligationCtx(allyId, targetId, attackerId, victimId),
+          sojuszPelny: ob.sojuszPelny === true,
+        }),
+        onRefused: (allyId, targetId) => {
+          if (
+            !isMe(allyId)
+            && (isMe(attackerId) || isMe(victimId) || isMe(targetId))
+          ) {
+            showHintMessage(
+              'Sojusznik ' + ownerDiploLabel(allyId) + ' odmawia pomocy — sojusz zerwany',
+              4500,
+            );
           }
-          // R-WEB-WAR-RULES-MULTIWAR-Q1 (R1/R2): sojusznik, który nie może dołączyć (Kamień:
-          // już ma wojnę; przed turą 40) traktowany jak odmowa obowiązku sojuszu.
-          if (!isMe(allyId) && interCivWarBlockedForAi(allyId, ob.mustDeclareWarOn)) continue;
-          // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: sojusznik nie dołącza, gdy limit wojen typu T jest przekroczony.
-          if (!isMe(allyId) && !warLimitAllowsDeclaration(allyId, ob.mustDeclareWarOn, typWojny, pendingPrincipal)) continue;
-
-          const obCtx = buildAllianceWarObligationCtx(allyId, ob.mustDeclareWarOn, attackerId, victimId);
-          if (!aiHonorsAllianceWarObligation(allyId, ob.mustDeclareWarOn, attackerId, victimId, obCtx)) {
-            if (
-              !isMe(allyId)
-              && (isMe(attackerId) || isMe(victimId) || isMe(ob.mustDeclareWarOn))
-            ) {
-              showHintMessage(
-                'Sojusznik ' + ownerDiploLabel(allyId) + ' odmawia pomocy — sojusz zerwany',
-                4500,
-              );
-            }
-            continue;
-          }
-
-          if (isMe(allyId)) {
-            pendingPlayer.push({ ob, attackerId, victimId });
-            continue;
-          }
-
-          if (isMe(ob.mustDeclareWarOn)) {
+        },
+        onPlayerPending: (allyId, ob) => {
+          pendingPlayer.push({ ob, attackerId, victimId });
+        },
+        onJoin: (allyId, targetId, ob) => {
+          if (isMe(targetId)) {
             showHintMessage(
               '\u2694 Sojusznik ' + ownerDiploLabel(allyId) + ' dołącza do wojny z tobą!',
               4500,
             );
           } else if (isMe(victimId) || isMe(attackerId)) {
             showHintMessage(
-              '\u2694 Sojusznik ' + ownerDiploLabel(allyId) + ' wchodzi do wojny z: ' + ownerDiploLabel(ob.mustDeclareWarOn),
+              '\u2694 Sojusznik ' + ownerDiploLabel(allyId) + ' wchodzi do wojny z: ' + ownerDiploLabel(targetId),
               4500,
             );
           }
-
-          joinAllyToWar(allyId, ob.mustDeclareWarOn, attackerId);
+          joinAllyToWar(allyId, targetId, attackerId, ob.sojuszPelny === true);
           // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: wojna dołączona przez sojusz dziedziczy typ wojny źródłowej.
-          setDiploPairMeta(allyId, ob.mustDeclareWarOn, withWarTyp(getDiploPairMeta(allyId, ob.mustDeclareWarOn), typWojny));
-          joinedWarOwnerIds.push(allyId);
-        }
-      }
+          setDiploPairMeta(allyId, targetId, withWarTyp(getDiploPairMeta(allyId, targetId), typWojny));
+        },
+      });
 
       if (pendingPlayer.length === 0) {
         finalizeAllianceObligationRefusals(obligations, joinedWarOwnerIds, attackerId, victimId);
@@ -48763,6 +48837,9 @@ async function boot(): Promise<void> {
                         ownerId, targetId, cmd.type,
                         cmd.type === 'zaproponuj_pokoj' && cmd.rodzaj === 'rozejm' ? 'rozejm' : 'pokoj',
                       );
+                    } else if (cmd.type === 'zaproponuj_sojusz') {
+                      // ALLY1B CZĘŚĆ 1: komenda AI→AI była dotąd gubiona po cichu (żadna gałąź); teraz ocena + zawarcie.
+                      applyAiAiAllianceProposalCmd(ownerId, targetId, cmd.allianceKind);
                     } else if (cmd.type === 'zaproponuj_handel_surowiec') {
                       applyAiAiHandelSurowiecCmd(ownerId, targetId, cmd);
                     }

@@ -191,6 +191,12 @@ export interface AllianceObligation {
   obligatedAllies: number[];
   /** Jeśli któryś sojusznik nie dołączy — zrywamy te traktaty. */
   treatyIdsToBreakOnRefusal: string[];
+  /**
+   * ALLY1B (Q114=B): true, gdy obowiązek wynika z sojuszu PEŁNEGO (sojusz_pelny). Dla sojuszy
+   * pełnych wejście sojusznika do wojny jest automatyczne (bez heurystyki odmowy N4);
+   * sojusz obronny (false/brak) zachowuje dotychczasowe zasady.
+   */
+  sojuszPelny?: boolean;
 }
 
 function pairKey(a: number, b: number): [number, number] {
@@ -341,6 +347,7 @@ export function allianceObligations(
         mustDeclareWarOn: aggressorOwnerId,
         obligatedAllies: [ally],
         treatyIdsToBreakOnRefusal: [deal.id],
+        sojuszPelny: kind === 'sojusz_pelny',
       });
     }
 
@@ -354,6 +361,7 @@ export function allianceObligations(
         mustDeclareWarOn: targetOwnerId,
         obligatedAllies: [ally],
         treatyIdsToBreakOnRefusal: [deal.id],
+        sojuszPelny: true,
       });
     }
   }
