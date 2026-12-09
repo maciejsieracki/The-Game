@@ -1,0 +1,49 @@
+{
+  "seed": 7,
+  "startTurn": 1,
+  "endTurn": 60,
+  "stop": null,
+  "counters": {
+    "gateActiveTurns": 1,
+    "bypassApplied": 1,
+    "stuckQueueHeals": 0,
+    "battlesAuto": 0,
+    "diploAudienceClosed": 0,
+    "armyMergeClosed": 0,
+    "techNoticeClosed": 0,
+    "aiOffersRejected": 0,
+    "aiOffersRejectAttempts": 0,
+    "forcedPeaceAccepted": 0
+  },
+  "wallSec": 403,
+  "resumed": false,
+  "rebalance": null,
+  "unitCostPace": "wysoki",
+  "difficulty": "trudny",
+  "endTurnHelper": true,
+  "mapHash": "69e45a91e4dee13f",
+  "readback": {
+    "settings": {
+      "diplomacyWarLevel": "latwa",
+      "kulturaReligiaLevel": null,
+      "kulturaReligiaLevelAI": null,
+      "wzrostSurowcowZEpoka": false,
+      "kosztJednostekPace": "niski",
+      "difficulty": "hard"
+    },
+    "owners": [
+      0,
+      1,
+      4,
+      7,
+      10,
+      13,
+      16,
+      19
+    ],
+    "civTypesRequested": null
+  },
+  "civTypesArg": 8,
+  "mapSizeArg": "Standardowy",
+  "difficultyArg": "trudny"
+}
