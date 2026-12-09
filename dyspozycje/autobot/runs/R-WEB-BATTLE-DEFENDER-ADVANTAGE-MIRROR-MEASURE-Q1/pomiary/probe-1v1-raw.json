@@ -1,0 +1,114 @@
+[
+  {
+    "path": "pomin",
+    "hit": "losowe",
+    "atkOwner": "barb",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 0,
+    "atkWinPct": 33.3,
+    "barbWinPct": 33.3,
+    "playerWinPct": 66.7,
+    "avgAtkLossPct": 70.8,
+    "avgDefLossPct": 47.3,
+    "avgBlowsAtk": 8.08,
+    "avgBlowsDef": 11.75,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 a2 a3 d3 d3 a3 a4 d4 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  },
+  {
+    "path": "pomin",
+    "hit": "losowe",
+    "atkOwner": "player",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 0,
+    "atkWinPct": 33.3,
+    "barbWinPct": 66.7,
+    "playerWinPct": 33.3,
+    "avgAtkLossPct": 70.8,
+    "avgDefLossPct": 47.3,
+    "avgBlowsAtk": 8.08,
+    "avgBlowsDef": 11.75,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 a2 a3 d3 d3 a3 a4 d4 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  },
+  {
+    "path": "auto",
+    "hit": "losowe",
+    "atkOwner": "barb",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 4,
+    "atkWinPct": 33.3,
+    "barbWinPct": 33.3,
+    "playerWinPct": 66.7,
+    "avgAtkLossPct": 68.6,
+    "avgDefLossPct": 47.3,
+    "avgBlowsAtk": 8.08,
+    "avgBlowsDef": 11.42,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 a2 a3 d3 d3 a3 a4 d4 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  },
+  {
+    "path": "auto",
+    "hit": "losowe",
+    "atkOwner": "player",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 3,
+    "atkWinPct": 33.3,
+    "barbWinPct": 66.7,
+    "playerWinPct": 33.3,
+    "avgAtkLossPct": 69.3,
+    "avgDefLossPct": 47.3,
+    "avgBlowsAtk": 8,
+    "avgBlowsDef": 11.42,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 a2 a3 d3 d3 a3 a4 d4 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  }
+]

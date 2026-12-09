@@ -1,0 +1,114 @@
+[
+  {
+    "path": "pomin",
+    "hit": "pewne",
+    "atkOwner": "barb",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 0,
+    "atkWinPct": 0,
+    "barbWinPct": 0,
+    "playerWinPct": 100,
+    "avgAtkLossPct": 100,
+    "avgDefLossPct": 27.3,
+    "avgBlowsAtk": 2,
+    "avgBlowsDef": 7,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 d3 d4 d5 d6",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  },
+  {
+    "path": "pomin",
+    "hit": "pewne",
+    "atkOwner": "player",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 0,
+    "atkWinPct": 0,
+    "barbWinPct": 100,
+    "playerWinPct": 0,
+    "avgAtkLossPct": 100,
+    "avgDefLossPct": 27.3,
+    "avgBlowsAtk": 2,
+    "avgBlowsDef": 7,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 d3 d4 d5 d6",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  },
+  {
+    "path": "auto",
+    "hit": "pewne",
+    "atkOwner": "barb",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 0,
+    "atkWinPct": 0,
+    "barbWinPct": 0,
+    "playerWinPct": 100,
+    "avgAtkLossPct": 100,
+    "avgDefLossPct": 27.3,
+    "avgBlowsAtk": 2,
+    "avgBlowsDef": 7,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 d3 d4 d5 d6",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  },
+  {
+    "path": "auto",
+    "hit": "pewne",
+    "atkOwner": "player",
+    "fortDef": false,
+    "reps": 12,
+    "decided": 12,
+    "inferred": 0,
+    "atkWinPct": 0,
+    "barbWinPct": 100,
+    "playerWinPct": 0,
+    "avgAtkLossPct": 100,
+    "avgDefLossPct": 27.3,
+    "avgBlowsAtk": 2,
+    "avgBlowsDef": 7,
+    "defStrikesFirstPct": 100,
+    "sampleSeq": "d1 a1 a2 d2 d2 d3 d4 d5 d6",
+    "startPos": {
+      "atk": [
+        31,
+        77
+      ],
+      "def": [
+        36,
+        77
+      ]
+    }
+  }
+]
