@@ -82,7 +82,8 @@ async function launchBrowser() {
   // Bez zahardkodowanych ścieżek: domyślny Chromium Playwrighta, a gdy go brak — ścieżka z env
   // PLAYWRIGHT_CHROMIUM_EXECUTABLE (np. /opt/pw-browsers/chromium).
   const args = ['--no-sandbox', '--disable-dev-shm-usage'];
-  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  // Brak env -> _chrome-path.cjs (CHROME_PATH, CHROMIUM_PATH, /usr/bin/google-chrome); inaczej Playwright domyślnie.
+  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || require(path.join(__dirname, '_chrome-path.cjs')).resolveChromePath();
   return exe
     ? chromium.launch({ executablePath: exe, headless: true, args })
     : chromium.launch({ headless: true, args });
