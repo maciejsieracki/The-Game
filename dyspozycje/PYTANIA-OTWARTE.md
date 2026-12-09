@@ -32697,3 +32697,8 @@ Właściciel zatwierdził pozycje 1–5 (Emporion per trasa +1 slot; zmęczenie 
 
 ## P-TECH-SZTUKA-WOJENNA-TOP3-20261110 — ODPOWIEDZIANE
 Wcześniej wysłane pytanie asynchroniczne o sprzeczność opisu24jednostki vsNIE_USTALONO. Odpowiedź właściciela2026-11-10: „Opis «Odblokowuje jednostki epoki Żelaza», bez liczby (zalecane)”. Wdrożyć w R-WEB-TECH-CARDS-TOP5-TEST-DEBT-Q1; nie zmieniać kosztów/prereq/odblokowań.
+
+
+## TRIAŻ 2026-12-09 — stare pozycje STATUS: OTWARTE (sierpień–wrzesień), R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE-Q1
+
+Pełna tabela werdyktów (Z/G/P/O/N) z dowodami SHA: `dyspozycje/autobot/runs/R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE-Q1/TRIAGE.md`. Kandydaci błędów gry (G): P-MILET-ATENY-PRACOWNICY-NA-CUDZYM-HEKSIE, P-UMOWA-SUROWCOW-TECH-CHIP-NADAL-WYBIERALNY-PO-DODANIU, P-OKOLICA-DUBLOWANIE-HEKSA-MIEDZY-MIASTAMI, P-PERF-SCENE-STYLEDOVERLAYS-WYCIEK. Pytania (P): P-CUDA-NIE-BLOKUJA-PRZEJSCIA-EPOKI, P-AI-PANSTWA-MIASTA-REKRUTACJA-JAKO-BUDYNKI, R-AI-WYRAB-PRZY-RZECE-FARMY-Q1, R-EPOKA-KAMIEN-PALEOLIT-NEOLIT, R-AI-PARYTET-EPOKA-I-TECHNOLOGIE-Q1. Stemple nakłada orkiestrator.
