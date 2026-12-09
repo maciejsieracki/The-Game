@@ -1,3 +1,3 @@
-# R-WEB-GROWTH-ACTIVE-PLAYER-VS-AI-GAP-MEASURE-Q1 — DODATEK orkiestratora (runda 1/5, 2026-12-07)
-Zadanie = sekcja „DOPISEK RUNDA 2” na końcu 00-dispatch.md (wiążąca). BAZA: 85d3aca8e6c7e4af474c5a3d57b5a765196756af (gałąź origin autobot-wip/GROWTHACT-r1). Runda 2/5, Operator HAIKU, etapy wiążące; limit użycia właściciela bliski — nie poszerzaj zakresu.
-ŚRODOWISKO: Node/TS w gra/; zakaz npm run build/dev/export-data; tsc tylko --noEmit; build przeglądarkowy tylko vite build --outDir /tmp/... MODEL: Operator HAIKU.
+# R-WEB-GROWTH-ACTIVE-PLAYER-VS-AI-GAP-MEASURE-Q1 — DODATEK orkiestratora (runda 3/5, 2026-12-09)
+Zadanie = sekcja „DOPISEK RUNDA 3” na końcu 00-dispatch.md (wiążąca). BAZA: 3c9f209c8 (gałąź origin autobot-wip/GROWTHACT-r2). Operator SONNET (haikuFailures=2). Limit użycia właściciela bliski — commituj wcześnie, dane małe.
+ŚRODOWISKO: Node/TS w gra/; zakaz npm run build/dev/export-data; tsc tylko --noEmit; build przeglądarkowy tylko vite build --outDir /tmp/... Narzędzia: runs/R-WEB-GROWTH-SAME-SIZE-CITY-PLAYER-VS-AI-CAUSE-DIAG-Q1/pomiary/e3-r3/narzedzia + ODTWORZENIE.txt (łańcuch patchy zaczyna się od gra/tools/egypt-growth-audit-patch.cjs), pomiary r1/r2 w runs/<ID>/pomiary.
