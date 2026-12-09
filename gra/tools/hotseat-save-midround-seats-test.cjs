@@ -142,6 +142,8 @@ console.log('(d) walidacja: id spoza humanOwnerIds odrzucone, duplikaty usuniete
   check('duplikaty usuniete', eq(sanitizeFinishedHumanSeats([1, 1, 0, 0], HUMANS), [1, 0]));
   check('nie-liczby i niecałkowite ignorowane', eq(sanitizeFinishedHumanSeats([null, '1', 1.5, {}, 1], HUMANS), [1]));
   check('single-player [0]: id 1 odrzucone', eq(sanitizeFinishedHumanSeats([0, 1], [0]), [0]));
+  check('aktywny fotel odrzucony z zbioru skonczonych', eq(sanitizeFinishedHumanSeats([0, 1], HUMANS, 1), [0]));
+  check('bez argumentu aktywnego zachowanie bez zmian', eq(sanitizeFinishedHumanSeats([0, 1], HUMANS), [0, 1]));
 }
 
 console.log('(e) kontrakt zrodlowy main.ts: zapis i przywrocenie pola podpiete');
@@ -149,8 +151,18 @@ console.log('(e) kontrakt zrodlowy main.ts: zapis i przywrocenie pola podpiete')
   const mainSrc = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'main.ts'), 'utf8');
   const hasWrite = mainSrc.includes('hotSeatFinishedOwnerIds: Array.from(seatsFinishedThisRound)');
   check('zapis: buildSaveGameSnapshot wypisuje pole z seatsFinishedThisRound', hasWrite);
-  const restoreIdx = mainSrc.indexOf('sanitizeFinishedHumanSeats(saved.hotSeatFinishedOwnerIds, humanSeats.humanOwnerIds)');
+  const restoreIdx = mainSrc.indexOf('sanitizeFinishedHumanSeats(saved.hotSeatFinishedOwnerIds, humanSeats.humanOwnerIds');
   check('przywrocenie: restoreGameFromSave odtwarza zbior z walidacja', restoreIdx > 0);
+  // Wiazanie wyniku walidacji z faktycznym zbiorem: petla musi dodawac kazdy oid do seatsFinishedThisRound.
+  // (Test textowy -- nie wykonuje restoreGameFromSave; patrz raport, zarzut 1 i 2.)
+  const loopIdx = mainSrc.indexOf('for (const oid of sanitizeFinishedHumanSeats(saved.hotSeatFinishedOwnerIds');
+  const loopBody = loopIdx > 0 ? mainSrc.slice(loopIdx, loopIdx + 220) : '';
+  check('przywrocenie: petla dodaje kazdy oid do seatsFinishedThisRound (.add(oid))',
+    /seatsFinishedThisRound\.add\(oid\)/.test(loopBody), loopBody.slice(0, 120));
+  const clearBeforeLoop = loopIdx > 0 && mainSrc.lastIndexOf('seatsFinishedThisRound.clear();', loopIdx) > loopIdx - 800;
+  check('przywrocenie: clear() przed petla odtwarzajaca zbior', clearBeforeLoop);
+  check('przywrocenie: walidacja dostaje aktywny fotel z zapisu (wykluczenie)',
+    loopIdx > 0 && /saved\.activeHumanOwnerId\)\)/.test(loopBody));
   const humanSeatsRestoreIdx = mainSrc.indexOf('humanSeats = {\n        humanOwnerIds: saved.humanOwnerIds.slice(),');
   check('przywrocenie: wykonywane po przypisaniu humanSeats z zapisu',
     restoreIdx > 0 && humanSeatsRestoreIdx > 0 && restoreIdx > humanSeatsRestoreIdx);

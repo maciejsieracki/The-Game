@@ -53202,7 +53202,7 @@ async function boot(): Promise<void> {
       // `resetEndTurnBlockers`) i PRZED wznowieniem kolejki. Walidacja: tylko id z
       // `humanOwnerIds`, bez duplikatów; stary zapis bez pola = pusty zbiór.
       seatsFinishedThisRound.clear();
-      for (const oid of sanitizeFinishedHumanSeats(saved.hotSeatFinishedOwnerIds, humanSeats.humanOwnerIds)) {
+      for (const oid of sanitizeFinishedHumanSeats(saved.hotSeatFinishedOwnerIds, humanSeats.humanOwnerIds, saved.activeHumanOwnerId)) {
         seatsFinishedThisRound.add(oid);
       }
       restoreHumanCivOwnerMaps(saved, humanSeats.humanOwnerIds);

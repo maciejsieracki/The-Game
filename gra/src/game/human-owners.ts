@@ -76,16 +76,19 @@ export function isHotSeat(seats: HumanSeats): boolean {
  * Zwraca wyłącznie id należące do `humanOwnerIds`, bez duplikatów, w kolejności
  * wejścia. Wartości spoza zbioru foteli (i nie-liczby) są ignorowane. Brak pola
  * lub nie-tablica = pusty wynik (zgodność wsteczna ze starymi zapisami).
+ * `activeId` (opcjonalny) = aktywny fotel; nie może być jednocześnie "skończonym" w tej rundzie.
  */
 export function sanitizeFinishedHumanSeats(
   raw: unknown,
   humanOwnerIds: readonly number[],
+  activeId?: number,
 ): number[] {
   if (!Array.isArray(raw)) return [];
   const out: number[] = [];
   for (const v of raw) {
     if (typeof v !== 'number' || !Number.isInteger(v)) continue;
     if (!humanOwnerIds.includes(v)) continue;
+    if (activeId !== undefined && v === activeId) continue;
     if (out.includes(v)) continue;
     out.push(v);
   }
