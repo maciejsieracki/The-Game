@@ -8766,6 +8766,7 @@ export class BattleScene {
       // Po zatrzasku wzwarcia: cios na dojsciu (_strikeOnArrival), potem ruch dalej (_continueAfterStrike).
       if (this._canAttackFrom(ru, ru.q, ru.r)) {
         if (this._strikeOnArrival(ru, () => this._pickAdjacentTargetByPriority(ru), done)) return;
+        this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       // Otherwise keep advancing while movement remains this turn.
@@ -10553,6 +10554,42 @@ export class BattleScene {
     // Routed units deliberately use _startRout/_fleeStep instead and remain
     // visible while leaving the battlefield.
     this._removeUnitFromScene(ru);
+  }
+
+  /**
+   * R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1 (Q113=B): jednostka wrecz, ktora dotarla do wroga i zatrzymala sie
+   * bez ciosu (zasada pierwszego zblizenia, zatrzask _meleeLatched jeszcze nieustawiony), pokazuje napis
+   * „Cios w następnej turze” i wpis w logu. Tylko warstwa wyswietlania -- nie zmienia logiki walki.
+   */
+  private _noteStrikeNextTurn(ru: RuntimeBattleUnit): void {
+    if (this._autoBatchPlanning || this._meleeLatched || canShoot(ru)) return;
+    this.log.push(ru.bu.nazwa + ' zatrzymuje się przy wrogu: Cios w następnej turze.');
+    if (this._ffActive) return;
+    const el = document.createElement('div');
+    el.textContent = 'Cios w następnej turze';
+    Object.assign(el.style, {
+      position:      'absolute',
+      pointerEvents: 'none',
+      color:         '#f5e6b0',
+      fontFamily:    'sans-serif',
+      fontSize:      '12px',
+      fontWeight:    'bold',
+      textShadow:    '0 0 6px #000, 1px 1px 2px #000',
+      whiteSpace:    'nowrap',
+      transform:     'translate(-50%, -50%)',
+      zIndex:        '10010',
+    });
+    this.overlay.appendChild(el);
+    const wp = cellToWorld(ru.q, ru.r);
+    const wpTopY = tileTopY(this.terrainMap, ru.q, ru.r);
+    this.floatLabels.push({
+      elem:      el,
+      startTime: this.vLastWall,
+      duration:  2200,
+      worldPos:  new THREE.Vector3(wp.x, wpTopY + HPBAR_Y + 0.9, wp.z),
+      riseRate:  0.00006,
+      owner:     ru,
+    });
   }
 
   private _spawnDamageLabel(ru: RuntimeBattleUnit, dmg: number): void {
