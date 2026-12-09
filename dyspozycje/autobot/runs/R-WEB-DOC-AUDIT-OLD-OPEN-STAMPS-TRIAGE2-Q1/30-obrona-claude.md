@@ -1,30 +1,18 @@
 STATUS: PASS-WITH-NOTES
 DOMAIN: INFORMATIONAL
 TEMAT: R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE2-Q1
-GOAL: dokończyć triaż starych stempli „STATUS: OTWARTE” niepokrytych przez TRIAGE r1; nadać werdykty z dowodem; odpowiedzieć na zarzuty Evaluatora (runda 1).
-ZMIANY/COMMIT: dyspozycje/autobot/runs/R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE2-Q1/TRIAGE2.md (przepisany), 30-obrona-claude.md (nowy). Kod gry bez zmian. PYTANIA-OTWARTE.md nie zmieniany. Commit: patrz sekcja SHA w odpowiedzi.
-TESTY: NIE WYKONANO (temat dokumentacyjny, bez cargo/npm). Dowody: grep na gałęzi rejestru (88 linii, 14 wyłączonych wg dispatchu = 74 do oceny); odczyt cytowanych linii rejestru (15105–15168, 15364–15387, 19035, 22278–22290, 16710–16718, 27792–27892, 32671–32692).
-BLOKADY: (1) Nierozstrzygnięte N (4): l. 13412 P-EPOKA-PRZEJSCIE-CZY-PER-CYWILIZACJA; l. 14756 P-MAPGEN-PANGEA-COASTRATIO-PROG (dług testowy); l. 21360 P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE; l. 28944 P-BITWA-PODSUMOWANIE-NIGDY-NIE-WIDOCZNE — wymagają reprodukcji w przeglądarce lub testu (NIE ZMIERZONO). (2) Status tematu P-ZUZYCIE-OBYWATELE-NEED-ZERO-PREMIA-Q1 (blok „Porządki” l. 16710) NIE sprawdzony. (3) Deploy na ROBOCZĄ dla ab8c180d (P-NEWGAME) nie zweryfikowany. (4) Pytania do właściciela P (7): CUDA, AI-PAŃSTWA, R-AI-WYRAB, R-EPOKA-KAMIEN, R-AI-PARYTET-AUDYT, R-SUROWCE-12, R-PLATFORMA — poza zakresem triażu.
-RUNDY: 1/5 (obrona r1)
-NASTĘPNY KROK: orkiestrator nakłada stemple wg tabeli „Stemple do nałożenia” w TRIAGE2.md (14050 → ZAMKNIĘTE; 15384 → ZAMKNIĘTE; 27792 → ZAMKNIĘTE; 32671 → ZAMKNIĘTE; 22290 — nagłówek ZAMKNIĘTE). N-pozycje (4) i sprawdzenie P-ZUZYCIE-OBYWATELE-NEED-ZERO-PREMIA-Q1 do osobnego tematu dowodowego.
+GOAL: odpowiedź Operatora (obrona) na 3 zarzuty Evaluatora (20-evaluator-claude.md, ac6eb10f3) wobec kandydata ecc0bd99e; poprawki w tej samej rundzie.
+ZMIANY/COMMIT: edbadae27 — TRIAGE2.md (wiersz 40 Z→N, cytat l. 24678 odrzucony, właściwy dowód PO.md l. 24273, dług N1 otwarty; sumy Z63/N2; sekcja N-2; rewizja 3) i 10-operator-claude.md (rewizja 3). Tylko te 2 ścieżki (git add ścieżek, bez -A). Kod gry bez zmian; PYTANIA-OTWARTE.md i rejestr nie zmieniane.
+TESTY: NIE WYKONANO (temat dokumentacyjny, bez cargo/npm). Dowody: git cat-file -t dda042bb = brak obiektu; git cat-file -t 993adab48 = commit; git merge-base --is-ancestor 993adab48 origin/main = TAK; PO.md (gałąź claude/sprawdzenie-funkcjonalnosci-ek4ra0) nagłówek „Evaluator: G1+G2 runda 4 (993adab48)” l. 24273; blok od l. 24481 = R-OBLEZENIE-REMIS (noty G1/G2 l. 24561, 24591); origin/main gra/src/ui/preBattle.ts:399 clearDeferredAutoPreBattleQueue nadal wywołuje clear() (wywołania gra/src/main.ts l. 10611, 39400, 44267); grep ID P-KONIEC-TURY-ZDARZENIA-NACHODZA w REJESTR-PROSB-I-ZADAN.md: brak wpisu o zamknięciu. git diff --check: czysto.
+BLOKADY: brak (dług N1 to decyzja inżynierska do domknięcia w osobnej turze, nie blokada obrony).
+RUNDY: 2/5 (obrona r2 po FC r1 i ocenie Evaluatora r2).
+
+ODPOWIEDZI NA ZARZUTY
+1. l. 21360 (wiersz 40): PRZYJMUJĘ. Cytat PO.md l. 24678 „STATUS: ZAMKNIĘTE — G1 i G2” leży w bloku R-OBLEZENIE-REMIS i dotyczy usterek testu oblezenie-remis-endsiege, nie KONIEC-TURY. Właściwy werdykt: PO.md l. 24273 (PASS-WITH-NOTES, 993adab48). Dług N1 (PO.md l. 24416: komentarz nieprawdziwy, clear() zamiast flush()) jest otwarty w kodzie na origin/main i nie ma wpisu o zamknięciu w rejestrze. Wiersz 40 zmieniony Z → N z opisem braków.
+2. dda042bb: PRZYJMUJĘ. Commit nie istnieje w repo (cat-file: brak obiektu). Wiersz 40 nie korzysta już z tego dowodu.
+3. Pokrycie 57+7 Z przeniesionych z rewizji 1 bez ponownej weryfikacji: PRZYJMUJĘ jako stan faktyczny. Nie wykonano ponownej weryfikacji wszystkich przeniesionych Z w tej rundzie; zakres i ryzyko opisane w TRIAGE2.md („Liczba linii i pokrycie”) dla FC.
+
+ZMIANY W LICZBACH: Z 64 → 63, N 1 → 2 (N-1 linia 26, N-2 linia 40), P 7, O 1, META 1, WYŁ 14; razem 88, ocenione 74. Stare liczby (rewizja 2, Z=64, N=1) są nieaktualne i oznaczone jako takie w obu plikach.
+
+UWAGI-DLA-ORKIESTRATORA: (a) nie nakładać stempla ZAMKNIĘTE na l. 21360; (b) domknięcie N1 (clear → flush albo poprawka komentarza) to osobny temat R-WEB-* z gra/src wymagający decyzji o zachowaniu (kolejka czyszczona przy healStale/resetEndTurnBlockers) — do zlecenia przez orkiestratora; (c) legenda TRIAGE2 podaje O = „odrzucone/nieaktualne”, a dispatch O = „otwarte kandydat błędu gry” — rozbieżność nieusunięta, wiersz 59 zostawiony bez zmian.
 DEPLOY/PUSH: NIE WYKONANO
-
-## Odpowiedzi na zarzuty Evaluatora
-
-1. PRZYJĘTE — R-KONWERTERY (l. 14050). Zamiast „brak odpowiedzi” jest ECHO właściciela l. 15168: „3a — R-KONWERTERY-TRUDNOSC-SPLASZCZONA-Q1 = A … ZAMKNIĘTE, zdejmuję blokadę deployu” (2026-08-12). Werdykt: **Z**. Cytat 6de392615 z 19-11 nie był właściwym dowodem.
-2. PRZYJĘTE — blokada wycofania w garnizonie (l. 15384 / nagłówek l. 15364). Stempel l. 15384 jest cytatem usterki w nocie Evaluatora. Temat P-GARNIZON-KONIUNKCJA-CZY-SAMO-INGARNIZON-Q1 ma nagłówek l. 15387 „STATUS: ZAMKNIĘTE” i ECHO Macieja l. 19035 (2026-08-13). Werdykt: **Z**.
-3. PRZYJĘTE — P-DECYZJE-ORKIESTRATORA-2026-11-06 (l. 32671). Nagłówek jest OTWARTE, ale wpis l. 32687 „P-DECYZJE-ORKIESTRATORA-2026-11-06 — ODPOWIEDŹ WŁAŚCICIELA 2026-11-07 · STATUS: ZAMKNIĘTE (zatwierdzone: wszystkie pozycje, bez zmian w grze)”. Werdykt: **Z**. Linie 30727–30744 (P-AUDYT-STATUS-OTWARTE-REGEX-SLEPOTA) są w mapie (Z, źródło TRIAGE r1: 9ad5d3ed8, 08907). Linia 32923 (nagłówek triażu poprzedniej rundy) jest w mapie jako META.
-4. PRZYJĘTE — pokrycie. Dodano jawne zdanie: 88 linii grep, 14 wyłączonych (Q44, Q53–Q72) = 74 do oceny; wszystkie 74 mają werdykt (Z 61 · P 7 · N 4 · O 1 · META 1). Zdanie o „9 pozycjach” usunięto; tabela ma komplet.
-5. PRZYJĘTE — mapa linia → werdykt dla wszystkich 88 linii dodana w TRIAGE2.md. Pozycje audytów §0c (l. 7225–10321), 17581, 19755, 22065 i 22290 mają własne wiersze z werdyktem i źródłem. Hipoteza „88 to powtórzenia ID” została zastąpiona liczeniem: 14 linii to Q-pozycje wyłączone dispatchem, pozostałe 74 to pozycje do oceny.
-6. CZĘŚCIOWO PRZYJĘTE / PRZYJĘTE Z DOWODEM:
-   - l. 22290 (N2): cytat nagłówka l. 22278: „STATUS: **ZAMKNIĘTE** (commit `47a2e1ff`, …)”. Werdykt Z z dowodem.
-   - l. 16710 (Porządki): grep na linii 16714/16718 wskazuje na przestemplowanie 3 pozycji (opis l. 16710–16718). Dla dwóch z trzech tematów (P-PROMOCJA-FRONT, P-BARBARZYNCY-KRAZENIE) werdykt Z ma dowód w TRIAGE r1 (ECHO l. 16754/16769, zamknięcie l. 17533). Trzeci temat (P-ZUZYCIE-OBYWATELE-NEED-ZERO-PREMIA-Q1) NIE został sprawdzony — wpisany jako N-5 w BLOKADACH. Bez tego dowodu nie twierdzę, że cały blok jest Z; sam stempel formatu zostaje Z.
-   - l. 27792 (P-NEWGAME): stempel „czeka na odpowiedź Macieja” jest nieaktualny. Odpowiedzi na punkt (c) l. 27805 i punkt (b) l. 27826 (2026-08-15) są w treści wpisu; runda 2 (ab8c180d) scaliła fix, Evaluator PASS-WITH-NOTES. Werdykt: **Z** (deploy NIE zweryfikowany — w BLOKADACH).
-   - Wpisy 30727–30744 (P-AUDYT-STATUS-OTWARTE) — dowód w TRIAGE r1 (9ad5d3ed8, 08907), nie re-weryfikowany w tej rundzie.
-7. PRZYJĘTE — 10-operator-claude.md był błędny (PASS-WITH-NOTES przy dwóch błędnych N i BLOKADACH „brak dowodu”, którego dowód leżał w rejestrze). Ten raport (30-obrona-claude.md) zastępuje raport rundy 1 w zakresie werdyktów; 10-operator-claude.md nie został zmieniony, ale jego treść jest nieaktualna wobec TRIAGE2.md.
-
-## Samoocena przy zakończeniu
-
-- Każdy zarzut ma werdykt PRZYJĘTE lub PRZYJĘTE Z DOWODEM; żaden nie został odrzucony.
-- Najwęższe miejsca: N-5 (P-ZUZYCIE-…) i wpisy Z opierające się wyłącznie na TRIAGE r1 (30727–30744, 53–57 w mapie). Są jawnie wskazane w BLOKADACH.
-- Dla pozycji Z wymagających deployu (P-NEWGAME, R-KONWERTERY) brak weryfikacji na ROBOCZEJ — zapisane.
