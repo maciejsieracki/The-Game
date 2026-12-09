@@ -137,17 +137,21 @@ async function measure(page) {
       aiPanel: rect(document.querySelector('.civ-newgame .ai-civ-panel')),
       startPreview: rect(document.querySelector('.civ-newgame .start-preview')),
       settActions: rect(document.querySelector('.civ-newgame .sett-actions')),
+      // R-WEB-UI-NEWGAME-ROW-ALIGN-LAST-TWO-CARDS-Q1 (G-2): napis „Epoka Kamienia” (`.stone-opp-notice`)
+      // jest zamierzonym elementem między siatką a „Twój start” (renderSettStep, newGameFlow.ts) —
+      // pojawia się tylko przy odchyleniach/limicie rywali; gdy go nie ma, pomiar jak dotąd.
+      stoneNote: rect(document.querySelector('.civ-newgame .stone-opp-notice')),
     };
   });
 }
 
 /** Asercje "geometria siatki 2×3 + reszta ekranu spójne" — jądro tego testu. */
 function assertGridGeometry(data, tag) {
-  assert(`[${tag}] dokładnie 13 kart bezpośrednio w .sett-grid (hipoteza (a): brak owijającego kontenera)`,
-    data.directChildrenCount === 13 && data.directChildrenClasses.every((c) => c === 'srow'));
+  assert(`[${tag}] dokładnie 14 kart bezpośrednio w .sett-grid (hipoteza (a): brak owijającego kontenera)`,
+    data.directChildrenCount === 14 && data.directChildrenClasses.every((c) => c.split(' ').includes('srow')));
 
   const c = data.cards;
-  if (c.length !== 13) {
+  if (c.length !== 14) {
     assert(`[${tag}] pomiar kart niekompletny — reszta asercji geometrii pominięta`, false);
     return;
   }
@@ -169,11 +173,11 @@ function assertGridGeometry(data, tag) {
   const relHdr = c.map((x) => x.hdrTop - x.row.top);
   const relSctl = c.map((x) => x.sctlTop - x.row.top);
   const relSv = c.map((x) => x.svTop - x.row.top);
-  assert(`[${tag}] offset nagłówka od topu karty identyczny na 13/13 kart (hipoteza (b))`,
+  assert(`[${tag}] offset nagłówka od topu karty identyczny na 14/14 kart (hipoteza (b))`,
     relHdr.every((v) => close(v, relHdr[0])));
-  assert(`[${tag}] offset kontrolek (‹ wartość ›) od topu karty identyczny na 13/13 kart`,
+  assert(`[${tag}] offset kontrolek (‹ wartość ›) od topu karty identyczny na 14/14 kart`,
     relSctl.every((v) => close(v, relSctl[0])));
-  assert(`[${tag}] offset wartości od topu karty identyczny na 13/13 kart`,
+  assert(`[${tag}] offset wartości od topu karty identyczny na 14/14 kart`,
     relSv.every((v) => close(v, relSv[0])));
 
   // Panel "Cywilizacje przeciwnika" wyrównany górą z siatką 2×3 (sett-layout ma align-items:start).
@@ -183,12 +187,23 @@ function assertGridGeometry(data, tag) {
 
   // Rytm 16px (1rem) pod całym blokiem: sett-layout -> start-preview -> sett-actions.
   if (data.startPreview && data.settActions) {
-    const gap1 = data.startPreview.top - data.layout.bottom;
     const gap2 = data.settActions.top - data.startPreview.bottom;
-    // Między „Twój start" a akcjami leży rząd przełącznika hot-seat (`.seat2-toggle-row`), więc
-    // odstęp 2 nie jest już pojedynczym marginesem 1rem; pilnujemy rytmu 1rem tylko pod siatką.
-    assert(`[${tag}] odstęp siatka->"Twój start" (${gap1.toFixed(2)}px) = 1rem (16px) — rytm pod siatką (hipoteza (c))`,
-      close(gap1, 16, 1.5));
+    if (data.stoneNote) {
+      // Napis „Epoka Kamienia” stoi między siatką a „Twój start” (zamierzony element, nie wada układu):
+      // siatka->napis = margines .35rem (5,6 px), napis->„Twój start” = 1rem (16 px).
+      const gapNote = data.stoneNote.top - data.layout.bottom;
+      const gapToStart = data.startPreview.top - data.stoneNote.bottom;
+      assert(`[${tag}] odstęp siatka->napis „Epoka Kamienia” (${gapNote.toFixed(2)}px) = .35rem (5,6px)`,
+        close(gapNote, 5.6, 1.5));
+      assert(`[${tag}] odstęp napis->"Twój start" (${gapToStart.toFixed(2)}px) = 1rem (16px) — rytm pod napisem`,
+        close(gapToStart, 16, 1.5));
+    } else {
+      const gap1 = data.startPreview.top - data.layout.bottom;
+      // Między „Twój start” a akcjami leży rząd przełącznika hot-seat (`.seat2-toggle-row`), więc
+      // odstęp 2 nie jest już pojedynczym marginesem 1rem; pilnujemy rytmu 1rem tylko pod siatką.
+      assert(`[${tag}] odstęp siatka->"Twój start" (${gap1.toFixed(2)}px) = 1rem (16px) — rytm pod siatką (hipoteza (c))`,
+        close(gap1, 16, 1.5));
+    }
     assert(`[${tag}] odstęp "Twój start"->akcje (${gap2.toFixed(2)}px) nie mniejszy niż 1rem`,
       gap2 >= 16 - 1.5);
   }
