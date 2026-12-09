@@ -1775,6 +1775,7 @@ import {
   isTruceActive,
   peaceFinalizeTrustEvent,
   truceEndTickPair,
+  truceEndOfferExpired,
   truceEndToWarCore,
   clearTruceEndOfferCore,
   truceEndAcceptCore,
@@ -18758,14 +18759,7 @@ async function boot(): Promise<void> {
     function executeFirstBlockingEvent(): void {
       const ev = collectTurnEvents().find(isActionableEvent);
       if (!ev) return;
-      if (ev.id.startsWith('diplo-pend-')) {
-        openDiplomacyPendingById(ev.id);
-        return;
-      }
-      if (ev.id.startsWith('negot-')) {
-        openDiplomacyAudienceForNegotiation(ev.id);
-        return;
-      }
+      if (openDiplomacyEventDecision(ev.id)) return;
       const cityId = cityIdFromRevoltEventId(ev.id)
         ?? cityIdFromProdEmptyEventId(ev.id);
       if (cityId) {
@@ -20494,6 +20488,7 @@ async function boot(): Promise<void> {
       }
       for (const p of pendingDiplomacyInbox) {
         if (p.allianceWar && !isMe(p.allianceWar.recipientOwnerId ?? ME())) continue;
+        if (p.id.startsWith('diplo-truce-end-') && !isCurrentTruceEndInboxOffer(p)) continue;
         events.push({
           id: p.id,
           icon: '\u{1F91D}',
@@ -20646,6 +20641,7 @@ async function boot(): Promise<void> {
       const out: Array<{ id: string; ownerId: number }> = [];
       for (const p of pendingDiplomacyInbox) {
         if (p.allianceWar && !isMe(p.allianceWar.recipientOwnerId ?? ME())) continue;
+        if (p.id.startsWith('diplo-truce-end-') && !isCurrentTruceEndInboxOffer(p)) continue;
         if (dismissedSidePanelEventIds.has(p.id)) continue;
         out.push({ id: p.id, ownerId: p.ownerId });
       }
@@ -20683,13 +20679,21 @@ async function boot(): Promise<void> {
       return next;
     }
 
-    function openDiploProposalQueueItem(item: { id: string; ownerId: number }): void {
-      diplomacyAudienceSourceEventId = item.id;
-      if (item.id.startsWith('diplo-pend-')) {
-        openDiplomacyPendingById(item.id);
-        return;
+    /** Shared decision dispatch: journal, Wykonaj and the next-offer carousel. */
+    function openDiplomacyEventDecision(id: string): boolean {
+      if (id.startsWith('diplo-pend-') || id.startsWith('diplo-truce-end-')) {
+        openDiplomacyPendingById(id);
+        return true;
       }
-      openDiplomacyAudienceForNegotiation(item.id);
+      if (id.startsWith('negot-')) {
+        openDiplomacyAudienceForNegotiation(id);
+        return true;
+      }
+      return false;
+    }
+
+    function openDiploProposalQueueItem(item: { id: string; ownerId: number }): void {
+      openDiplomacyEventDecision(item.id);
     }
 
     function openNextOpenDiploProposal(currentOwnerId: number): void {
@@ -23106,8 +23110,17 @@ async function boot(): Promise<void> {
       const idx = pendingDiplomacyInbox.findIndex(p => p.id === id);
       if (idx < 0) return;
       const p = pendingDiplomacyInbox[idx]!;
+      const isPricedTruce = p.id.startsWith('diplo-truce-end-');
+      if (isPricedTruce && !isCurrentTruceEndInboxOffer(p)) return;
       if (p.allianceWar || p.cmdType === 'alliance_war_call') {
         resolveAllianceWarCall(id, accept);
+        return;
+      }
+      // A regular peace row for the same pair cannot settle, cancel, or bypass a
+      // priced post-truce decision. Keep both records and let the player choose the exact row.
+      if (p.cmdType === 'zaproponuj_pokoj' && !isPricedTruce
+        && getDiploPairMeta(ME(), p.ownerId).truceEndOffer != null) {
+        showHintMessage('Najpierw rozpatrz osobną propozycję pokoju po rozejmie. Ta decyzja nie została zapisana.', 5500);
         return;
       }
       pendingDiplomacyInbox.splice(idx, 1);
@@ -23115,17 +23128,15 @@ async function boot(): Promise<void> {
       if (accept) {
         if (p.cmdType === 'zaproponuj_pokoj') {
           // PEACEVAZNE (R-WEB-UI-DIPLO-PEACE-CONCLUDED-VAZNE-ALWAYS-Q1): każdy pokój z graczem = wpis w „Ważne”.
-          // Znacznik końca rozejmu czytany PRZED finalize (finalize go czyści).
-          const koniecRozejmuPokoj = getDiploPairMeta(ME(), p.ownerId).truceEndOffer != null;
           // R-WEB-DIPLO-TRUCE-END-PEACE-PRICE-Q1: pokój po końcu rozejmu wchodzi dopiero po zapłacie ceny (wg reguły
           // siły); brak pełnej zapłaty = pokoju nie ma, wojna wraca bez kary (truceEndAcceptCore).
-          const pokojZawarty = koniecRozejmuPokoj
+          const pokojZawarty = isPricedTruce
             ? truceEndAcceptCore(truceEndPorts(), ME(), p.ownerId)
             : (finalizePeaceTreatyBetween(ME(), p.ownerId), true);
           if (pokojZawarty) {
             logPeaceVazne(
               ME(), p.ownerId, 'Pokój zawarty: ',
-              koniecRozejmuPokoj ? 'Koniec rozejmu: pokój przyjęty przez gracza' : 'Oferta pokoju od AI przyjęta przez gracza',
+              isPricedTruce ? 'Koniec rozejmu: pokój przyjęty przez gracza' : 'Oferta pokoju od AI przyjęta przez gracza',
             );
             showHintMessage('Pokój z: ' + p.civName, 4000);
           } else {
@@ -23163,7 +23174,7 @@ async function boot(): Promise<void> {
         }
       } else {
         // R-WEB-DIPLO-TRUCE-IMPL-Q1 (B): odmowa pokoju po wygaśnięciu rozejmu = wojna (bez kary).
-        if (p.cmdType === 'zaproponuj_pokoj' && getDiploPairMeta(ME(), p.ownerId).truceEndOffer != null) {
+        if (isPricedTruce) {
           truceEndToWar(ME(), p.ownerId);
         }
         if (p.cmdType === 'zadaj_trybut' || p.cmdType === 'oferuj_trybut_za_pokoj') {
@@ -23185,11 +23196,26 @@ async function boot(): Promise<void> {
       if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
     }
 
+    /** The inbox ID and the pair's live offer must point to the same decision and seat. */
+    function isCurrentTruceEndInboxOffer(p: (typeof pendingDiplomacyInbox)[number]): boolean {
+      if (p.cmdType !== 'zaproponuj_pokoj' || p.allianceWar || isMe(p.ownerId) || eliminatedOwners.has(p.ownerId)) return false;
+      const offer = getDiploPairMeta(ME(), p.ownerId).truceEndOffer;
+      return offer?.inboxId === p.id && offer.fromOwnerId === p.ownerId && isMe(offer.toOwnerId)
+        && offer.turn <= turn && !truceEndOfferExpired(offer.turn, turn);
+    }
+
     function openDiplomacyPendingById(id: string): void {
       const p = pendingDiplomacyInbox.find(x => x.id === id);
       if (!p) return;
       if (p.allianceWar && !isMe(p.allianceWar.recipientOwnerId ?? ME())) return;
+      const truceOffer = id.startsWith('diplo-truce-end-');
+      if (truceOffer && !isCurrentTruceEndInboxOffer(p)) return;
       diplomacyAudienceSourceEventId = id;
+      if (truceOffer && getDiplomaticContacts().has(p.ownerId)) {
+        // This proposal is an inbox decision (not a trade-table row). Open the proper
+        // audience and show the one existing decision dialog above it, without resolving it.
+        if (!isDiplomacyAudienceOpen() || diplomacyAudienceOwnerId !== p.ownerId) openDiplomacyAudience(p.ownerId);
+      }
       if (p.allianceWar) {
         const call = p.allianceWar;
         showAllianceObligationModal({
@@ -23215,6 +23241,11 @@ async function boot(): Promise<void> {
         {
           hasNext: hasNextOpenDiploProposal(p.ownerId, id),
           onNext: () => openNextOpenDiploProposal(p.ownerId),
+          ...(truceOffer ? {
+            onBack: () => {
+              document.querySelector<HTMLElement>('.civ-diplo-aud-back')?.focus({ preventScroll: true });
+            },
+          } : {}),
         },
       );
     }
@@ -30248,14 +30279,7 @@ async function boot(): Promise<void> {
           // R-MIASTA-ZDOBYCIE-RAPORT-TROFEA-Q1: karta zdobycia/utraty miasta -- kolejnosc
           // LUSTRZANA wobec `getEventLink` wyzej (prefiksy rozlaczne).
           if (openCityCaptureEventLink(id)) return;
-          if (id.startsWith('diplo-pend-')) {
-            openDiplomacyPendingById(id);
-            return;
-          }
-          if (id.startsWith('negot-')) {
-            openDiplomacyAudienceForNegotiation(id);
-            return;
-          }
+          if (openDiplomacyEventDecision(id)) return;
           const prodCityId = cityIdFromProdEmptyEventId(id);
           if (prodCityId) {
             const city = cities.find(c => c.id === prodCityId);

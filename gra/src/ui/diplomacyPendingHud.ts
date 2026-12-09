@@ -3,6 +3,7 @@
  */
 
 import { dipBrandIconHtml, DIPLO_1E_SHARED_CSS, ensureDiploBrandScope } from './diploUiSkin';
+import { pushOverlay, popOverlay } from './escapeOverlayStack';
 
 export interface DiplomacyPendingItem {
   id: string;
@@ -46,7 +47,7 @@ export function showDiplomacyPendingModal(
   item: DiplomacyPendingItem,
   onAccept: () => void,
   onReject: () => void,
-  opts?: { onNext?: () => void; hasNext?: boolean },
+  opts?: { onNext?: () => void; hasNext?: boolean; onBack?: () => void },
 ): void {
   hideDiplomacyPendingModal();
   ensureStyles();
@@ -56,6 +57,8 @@ export function showDiplomacyPendingModal(
   box.className = 'civ-dip-box';
   const dipIc = dipBrandIconHtml('tb-diplomacy', 24, 'dip-ic') ?? '';
   const hasNext = opts?.hasNext === true && opts.onNext != null;
+  const onBack = opts?.onBack;
+  const back = onBack ? () => { hideDiplomacyPendingModal(); onBack(); } : undefined;
   const nextBtn = hasNext
     ? '<button type="button" class="dip-gold-btn civ-dip-next">Następne</button>'
     : '';
@@ -63,11 +66,28 @@ export function showDiplomacyPendingModal(
     + '<p>' + esc(item.detail) + '</p>'
     + '<div class="civ-dip-btns">'
     + nextBtn
+    + (back ? '<button type="button" class="dip-muted-btn civ-dip-back">Wróć</button>' : '')
     + '<button type="button" class="dip-gold-btn civ-dip-acc">Akceptuj</button>'
     + '<button type="button" class="dip-muted-btn civ-dip-rej">Odrzuć</button>'
     + '</div>';
   root.appendChild(box);
   document.body.appendChild(root);
+  if (back) {
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', item.title);
+    pushOverlay('diplo-pending-review', back);
+    box.querySelector<HTMLButtonElement>('.civ-dip-back')?.focus();
+    box.querySelector('.civ-dip-back')?.addEventListener('click', back);
+    box.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const buttons = box.querySelectorAll<HTMLButtonElement>('button:not([disabled])');
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first && last) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last && first) { event.preventDefault(); first.focus(); }
+    });
+  }
   box.querySelector('.civ-dip-next')?.addEventListener('click', () => {
     hideDiplomacyPendingModal();
     opts?.onNext?.();
@@ -83,5 +103,5 @@ export function showDiplomacyPendingModal(
 }
 
 export function hideDiplomacyPendingModal(): void {
-  if (root !== null) { root.remove(); root = null; }
+  if (root !== null) { popOverlay('diplo-pending-review'); root.remove(); root = null; }
 }
