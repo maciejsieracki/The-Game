@@ -149,7 +149,14 @@ function isDesertAt(hexes, q, r) {
   const h = hexes[`${q},${r}`];
   return !!h && h.terenBazowy === M.TerenBazowy.Pustynia;
 }
-function endingInvariant(hexes, paths) {
+// Konwencja orientacji ścieżek (zmierzona na mapie pustynnej 24x24, ziarno 42, poziom DUŻO):
+//  - główna (main): ostatni hex = ujście przy morzu (index 0 = źródło w głębi lądu);
+//  - średnia (medium) i dopływ (tributary): index 0 = złącze z rodzicem (współdzielone pole),
+//    ostatni hex = źródło w głębi lądu.
+// Koniec dolny (ujście) jest więc ustalony per rodzaj — nie „którykolwiek z dwóch końców".
+// Krótki ciek (short) nie ma tu zmierzonej orientacji: akceptowany, gdy którykolwiek koniec
+// jest przy morzu lub na innej rzece (osobny licznik unknownShort, bez zaliczania jako pass ujścia).
+function endingInvariant(hexes, paths, kinds) {
   const owners = new Map();
   paths.forEach((p, i) => p.forEach((c) => {
     const k = `${c.q},${c.r}`;
@@ -164,13 +171,19 @@ function endingInvariant(hexes, paths) {
   };
   let landEnded = 0;
   let desertOnly = 0;
+  let unknownShort = 0;
   paths.forEach((p, i) => {
     const a = p[0];
     const b = p[p.length - 1];
-    if (!endOk(i, a) && !endOk(i, b)) landEnded++;
+    const kind = kinds[i];
+    let lowerOk;
+    if (kind === 'main') lowerOk = endOk(i, b);
+    else if (kind === 'medium' || kind === 'tributary') lowerOk = endOk(i, a);
+    else { lowerOk = endOk(i, a) || endOk(i, b); unknownShort++; }
+    if (!lowerOk) landEnded++;
     if (a && b && isDesertAt(hexes, a.q, a.r) && isDesertAt(hexes, b.q, b.r)) desertOnly++;
   });
-  return { landEnded, desertOnly, total: paths.length };
+  return { landEnded, desertOnly, unknownShort, total: paths.length };
 }
 function continentFixture() {
   const W = 24;
@@ -191,23 +204,34 @@ function continentFixture() {
 {
   let violations = 0;
   let desertViolations = 0;
+  let unknownShort = 0;
   let total = 0;
+  let determinismFails = 0;
   const cases = [];
   for (const seed of [42, 7, 123]) {
     cases.push({ name: `wyspa 14x14 ziarno ${seed}`, make: () => ({ hexes: generatorFixture(14, 14), W: 14, H: 14 }), seed });
     cases.push({ name: `kontynent+pustynia 24x24 ziarno ${seed}`, make: continentFixture, seed });
   }
-  for (const c of cases) {
+  const runCase = (c) => {
     const { hexes, W, H } = c.make();
     const res = M.generateRivers(hexes, W, H, seededRand(c.seed), { riversTier: 'high' });
-    const inv = endingInvariant(hexes, res.paths);
+    return { hexes, res };
+  };
+  for (const c of cases) {
+    const { hexes, res } = runCase(c);
+    const inv = endingInvariant(hexes, res.paths, res.kinds);
     violations += inv.landEnded;
     desertViolations += inv.desertOnly;
+    unknownShort += inv.unknownShort;
     total += inv.total;
-    console.log(`  ${c.name}: rzek=${inv.total} koniec w środku lądu=${inv.landEnded} oba końce na pustyni=${inv.desertOnly}`);
+    // Determinizm dla tego samego ziarna i tej samej mapy (świeża plansza, ten sam strumień).
+    const again = runCase(c).res;
+    if (JSON.stringify(again) !== JSON.stringify(res)) determinismFails++;
+    console.log(`  ${c.name}: rzek=${inv.total} koniec dolny poza morzem/rzeką=${inv.landEnded} oba końce na pustyni=${inv.desertOnly} krótkie (orientacja nieznana)=${inv.unknownShort}`);
   }
-  assert(violations === 0, `ujście: żadna rzeka nie kończy się w środku lądu (naruszeń=${violations} z ${total})`);
+  assert(violations === 0, `ujście: koniec dolny każdej rzeki przy morzu lub na innej rzece (naruszeń=${violations} z ${total})`);
   assert(desertViolations === 0, `ujście: żadna rzeka nie ma obu końców na pustyni (naruszeń=${desertViolations})`);
+  assert(determinismFails === 0, `determinizm: ten sam ziarno i mapa → ten sam wynik na 14×14 i 24×24 (różnic=${determinismFails})`);
 }
 
 console.log(`\n${passed} pass / ${failed} fail`);

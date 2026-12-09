@@ -1,91 +1,72 @@
-# R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 — obrona Operatora (runda 2/5)
+# R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 — obrona Operatora (runda 2/5, zlecenie „Zaktualizuj test”)
 
-STATUS: PASS-WITH-NOTES
+STATUS: BLOCK
 DOMAIN: GAME (generator rzek, wersja webowa)
 TEMAT: R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (tag RIVBEST)
-GOAL: zlikwidowanie zasady „wszystko albo nic” w generatorze rzek; parametry bez zmian (cele); gdy cel nieosiągalny, zostaje najlepszy możliwy wynik i rzeka powstaje.
-BAZA: origin/main `032cc1cc5084c91d902ad5e943fb74f57e6dbb18`. KANDYDAT r1: `54c5ea98c`. Czubek tej pracy: patrz pole `sha` w StructuredOutput (commit na gałęzi detached od `54c5ea98c`).
+GOAL: test dowodowy niezmiennika ujścia (rzeka kończy się przy morzu lub na innej rzece; nie na pustyni; nie w środku lądu) zaktualizowany i uruchomiony na kandydacie ef4ec844f oraz na bazie r1 025be28ce.
+BAZA: r1 = `025be28ce` (= kod r1, bez zmian w generatorze). KANDYDAT: `ef4ec844f` (r1 + test + raport r1). Generator `gra/src/map/*` w tej obronie NIE zmieniony.
+
+## Zakres tej obrony
+
+Zlecenie: „Zaktualizuj test”. Zmieniono wyłącznie `gra/tools/river-best-effort-no-all-or-nothing-test.cjs` oraz ten raport. Kod generatora nie był zmieniany, bo punkty 2–6 dispatchu R2 (schemat „najbliżej celu, ≤3 próby”, usunięcie progów 3/6/2, skracanie krótkich cieków od źródła, stała RIVER_MAX_ATTEMPTS) wymagają osobnej, większej zmiany w `gen-helpers.ts`, która nie była częścią tego zlecenia.
+
+## Odpowiedzi na zarzuty Evaluatora
+
+1. PRZYJMUJĘ — NIE NAPRAWIONE w tej rundzie. Zarzut prawdziwy: na bazie r1 i na kandydacie asercja „żadna rzeka nie ma obu końców na pustyni” daje 16 naruszeń. Dowód (ten sam zaktualizowany test uruchomiony na 025be28ce i na ef4ec844f, wynik surowy):
+   - r1 025be28ce: `ujście: żadna rzeka nie ma obu końców na pustyni (naruszeń=16)` — FAIL; 10 pass / 1 fail.
+   - kandydat ef4ec844f: `naruszeń=16` — FAIL; 10 pass / 1 fail.
+   Identyczny wynik potwierdza, że generator nie był zmieniony. Asercja zostaje czerwona do czasu zmiany generatora (R2 pkt 2–5). To jest oczekiwany stan czerwony, nie błąd testu.
+2. PRZYJMUJĘ i NAPRAWIONE. Stary `endingInvariant` sprawdzał „którykolwiek koniec” i był słaby. Zmierzona orientacja ścieżek (mapa pustynna 24×24, ziarno 42, DUŻO, instrumentacja 26 dopływów i 9 głównych, poza repo):
+   - `main`: ostatni hex = ujście przy morzu (`notShared(last)=9/9`, początek bez złącza);
+   - `medium` 8/8 i `tributary` 26/26: index 0 = złącze z rodzicem (współdzielone pole), ostatni = źródło w głębi lądu.
+   Nowy test ustala koniec dolny per rodzaj: `main` → ostatni hex przy morzu; `medium`/`tributary` → pierwszy hex na innej rzece; `short` bez zmierzonej orientacji → akceptowany, gdy którykolwiek koniec jest przy morzu lub na rzece (licznik `krótkie (orientacja nieznana)`, dziś 0).
+   Wynik na kandydacie: `koniec dolny poza morzem/rzeką=0 z 147` — PASS (wcześniej „środek lądu=0” sprawdzał słabszy warunek).
+3. PRZYJMUJĘ — NIE ZREALIZOWANE. Test nadal używa dwóch syntetycznych fixture (wyspa 14×14, kontynent+pustynia 24×24 z kwadratem pustyni), bez Pangei i bez realnego generatora mapy (Kontynenty/Wyspy/Pangea w `generator.ts`). Dodanie wymaga podłączenia pełnego pipeline'u mapy (harness `rv-measure2.cjs` z gałęzi dispatchu). Nie zrobiono w tej rundzie. Zob. BLOKADY.
+4. PRZYJMUJĘ — CZĘŚCIOWO NAPRAWIONE. Dodano test determinizmu na obu fixture i trzech ziarnach (ta sama mapa + ziarno → identyczny `paths`/`kinds`): `determinizm ... (różnic=0)` — PASS na kandydacie i na r1. Test limitu prób ≤ RIVER_MAX_ATTEMPTS NIE dodany: stała `RIVER_MAX_ATTEMPTS` nie istnieje w kodzie (`grep` = 0 trafień), więc nie ma czego testować. Zostaje po zmianie generatora.
+5. PRZYJMUJĘ i UDOKUMENTOWANE. Porównanie r1 vs kandydat wykonane (patrz pkt 1: 16 naruszeń na obu). Test na bazie r1 pokazuje wymagany „czerwony na bazie” dla asercji ujścia, z liczbą 16.
+6. PRZYJMUJĘ — NIE ZREALIZOWANE. Końcowe sprawdzenie po całym potoku generacji (dodatek R2 pkt 4) wymaga zmiany w `generator.ts`/`gen-helpers.ts`. Nie zrobiono. Punkty 2–6 R2 pozostają niewykonane.
 
 ## Zmiany w tej rundzie (allowlista zachowana)
 
-- `gra/src/map/gen-helpers.ts` (`generateRivers`, etap krótkich cieków, ~l.12900): zajęte pole na początku (źródle) krótkiej rzeki → przycięcie od strony źródła, ujście przy morzu zostaje; zamiast odrzucenia całej rzeki. Brak zmian w `rand()`, parametrach i progach.
-- `gra/tools/river-best-effort-no-all-or-nothing-test.cjs`: dodany eksport `generateRivers` i dwie asercje na poziomie generatora (poziom DUŻO, wyspa 10×10 na planszy 14×14): (a) główna powstaje, (b) ten sam ziarno → identyczny wynik.
-- Brak zmian w `newGameMapDefaults.ts`, `data/*.json`, `WERSJE.md`, `gra-robocza/`, `rust-port/`.
+- `gra/tools/river-best-effort-no-all-or-nothing-test.cjs`:
+  - `endingInvariant(hexes, paths, kinds)` — koniec dolny per rodzaj (pkt 2), licznik krótkich bez orientacji;
+  - sekcja 9: przekazuje `res.kinds`, dodaje asercję determinizmu (pkt 4), wypisuje licznik krótkich;
+  - sekcje 1–8 bez zmian asercji.
+- `dyspozycje/autobot/runs/R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1/30-obrona-claude.md` (ten raport).
+- Nie zmieniono: `gen-helpers.ts`, `generator.ts`, `riverGenSwitch.ts`, `newGameMapDefaults.ts`, `data/*.json`, `WERSJE.md`, `gra-robocza/`, `rust-port/`.
 
-## Odpowiedzi na zarzuty Evaluatora (commit 5a749180e)
+## TESTY (surowe wyniki)
 
-1. PRZYJMUJĘ (naprawione). Test filtra nie dowodził generatora. Dodano test generatora. Dowód:
-   - baza 032cc1cc5: `river-best-effort-no-all-or-nothing-test.cjs` = **2 pass / 6 fail** (w tym „wyspa 10×10 na 14×14: main=0”);
-   - kandydat (ta runda): **8 pass / 0 fail** (główna: main=2 na tej samej wyspie);
-   - mutacja (w kopii poza repo: wszystkie `shortPass = true; attempts = 0; failed.clear();` zastąpione `break;`): **7 pass / 1 fail** — test wykrywa wyłączenie przebiegu skróconego.
-2. CZĘŚCIOWO ODRZUCAM i CZĘŚCIOWO PRZYJMUJĘ.
-   - Poziom Mało: ODRZUCAM z dowodem: zasada testowania właściciela (2026-11-26) mówi „innych poziomów nie trzeba mierzyć”; pomiar wykonano na poziomie maksymalnym (DUŻO).
-   - Diagnostyka RIVFAIL (rawTooShort, failedFullTrees, removedPaths, dosiew, maxMainPathLength vs minLen) oraz podział kompletne/częściowe drzewa: PRZYJMUJĘ jako NIE_ZMIERZONO w tej rundzie. Nie wykonano; hipoteza centralna pozostaje nierozstrzygnięta.
-3. PRZYJMUJĘ jako NIE_ZMIERZONO. Spadek krótkich cieków na Wyspach (954→184 w raporcie r1) nie został zbadany przyczynowo. Pomiar kandydata z tą rundą (poniżej) daje te same liczby co raport r1, więc spadek jest powtarzalny, a przyczyna nieznana.
-4. PRZYJMUJĘ jako fakt i BLOKADĘ dla właściciela. Czas generowania wzrósł (raport r1: Standardowy DUŻO 45→110 s). Nie optymalizowano w tej rundzie. Decyzja: akceptacja kosztu czasu albo osobny temat optymalizacji.
-5. PRZYJMUJĘ (naprawione częściowo, dowód pomiarowy). Bramka „Generator mapy” na BAZIE 032cc1cc5 uruchomiona w całości: **EXIT=1, 4 FAIL** (`masy=1 dom=1.000 bboxFill=0.883/0.881/0.876/0.874`, `coast/√A=4.130/4.219/4.122/4.148`, `poprawność generatora: FAIL (4 twardych naruszeń)`). Te same cztery FAIL-e co na kandydacie — przedistniejące (potwierdzone uruchomieniem bazy, nie tylko równością hashLand). Log: `/tmp/claude-0/s/280692961569/scratchpad/rivbest/gates/mapgen-base.log`. Pełnej bramki mapgen NIE powtórzono na kandydacie z poprawką punktu 5 (≈1 h); patrz NIE_ZMIERZONO niżej.
-6. PRZYJMUJĘ (częściowo zrealizowane). Punkt (5) dispatchu: „krótkie cieki: za długi / zajęte pole → skrócenie zamiast odrzucenia”. Przypadek „za długi” był już obsłużony w kodzie przed tą rundą (`keys.slice(keys.length - coverMaxLen)`). Dołożono przycięcie „zajęte pole”. Pozostaje odrzucanie w ścieżce ujść (`reject('occupied')` w bloku mouth-gap, ~l.12800), które nie zostało zmienione — NIE_ZMIERZONO skutku.
-7. PRZYJMUJĘ (naprawione). Determinizm przebiegu skróconego: test generatora (ten sam ziarno → identyczny wynik, `JSON.stringify` wyniku) = PASS na kandydacie. Dodatkowo mapgen A=B (r1) PASS.
-8. ODRZUCAM z cytatem. Dispatch (00-dispatch.md, pkt ZADANIE) mówi, że końcowy filtr „MOŻE usuwać tylko to, co strukturalnie błędne (sieroty bez rodzica, duplikaty)”. To uprawnienie, nie wymóg. Nie ma w dispatchu zadania usuwania duplikatów. Zmiana wagi niskiej (zgodnie z oceną Evaluatora).
+Test zaktualizowany, uruchomiony w `gra/` (`node tools/river-best-effort-no-all-or-nothing-test.cjs`):
 
-## Pomiary (DUŻO = poziom maksymalny; Standardowy; ziarna 42/7/123; typy kontynenty/wyspy/pangea)
+- KANDYDAT ef4ec844f + nowy test: **10 pass / 1 fail**
+  - sekcje 1–8: 8× PASS (w tym determinizm przebiegu skróconego);
+  - `ujście: koniec dolny każdej rzeki przy morzu lub na innej rzece (naruszeń=0 z 147)` — PASS;
+  - `ujście: żadna rzeka nie ma obu końców na pustyni (naruszeń=16)` — FAIL (oczekiwany, pkt 1);
+  - `determinizm: ... (różnic=0)` — PASS.
+  - Szczegóły na mapach: wyspa 14×14 ziarna 42/7/123: rzek 4/5/3, oba końce na pustyni 0/0/0; kontynent+pustynia 24×24 ziarna 42/7/123: rzek 43/47/45, oba końce na pustyni 5/5/6.
+- BAZA r1 025be28ce + ten sam nowy test: **10 pass / 1 fail**; naruszeń ujścia (pustynia) = 16, identycznie jak kandydat (generator nietknięty).
+- Mutacja i test-only: nie wykonywano ponownie w tej rundzie.
 
-Harness: `dyspozycje/autobot/runs/R-WEB-MAP-RIVER-PARAMS-FULL-SPEC-BY-LEVEL-AND-FIX-CONCLUSIONS-Q1/pomiary/harness/rv-measure2.cjs` (z gałęzi dispatchu), kopia kodu poza repo (`/tmp/claude-0/s/280692961569/scratchpad/rivbest/new/gra`).
-
-Kandydat z poprawką punktu 5 (ta runda), 9 map (średnia z 3 ziaren):
-
-| typ | ścieżek | pól | główne | średnie | małe | krótkie |
-|---|---|---|---|---|---|---|
-| kontynenty | 682.7 | 3751 | 123.0 | 112.3 | 352.0 | 95.3 |
-| wyspy | 535.0 | 3101 | 144.7 | 107.0 | 99.0 | 184.3 |
-| pangea | 691.0 | 3843 | 57.3 | 103.7 | 528.0 | 2.0 |
-
-Porównanie: te liczby są IDENTYCZNE z tabelą „po” raportu r1 (kandydat 54c5ea98c, DUŻO Standardowy). Wniosek: poprawka punktu 5 nie zmieniła żadnej z 9 map (zajęte-pole-przy-źródle nie wystąpiło lub nie zmieniło wyniku); pomiar jest powtarzalny. Czas (94–97 s na mapę) nieporównywalny z r1 — pomiar równoległy z bramką mapgen.
-
-Pomiar „przed” (baza) dla tej rundy: NIE_ZMIERZONO ponownie; użyto tabeli „przed” z raportu r1 (ta sama harness, te same ziarna).
-
-## Bramki (kandydat z poprawką; uruchomione w `gra/`)
-
-- `npx tsc --noEmit`: **0 błędów**.
-- `tools/river-best-effort-no-all-or-nothing-test.cjs`: **8 pass / 0 fail** (baza: 2/6).
-- `tools/river-tree-proportion-test.cjs --quick`: **56 pass / 0 fail**.
-- `tools/river-sea-buffer-test.cjs`: **9 pass / 0 fail**.
-- `tools/river-mouth-gap-enforce-test.cjs`: **4 pass / 0 fail**.
-- `tools/logic-test.cjs`: **LOGIC OK (213/213)**.
-- `tools/tech-tree-test.cjs`: **20 pass, 0 fail**.
-- `tools/research-test.cjs`: **PASSED 33 / FAILED 0**.
-- `tools/unit-replace-test.cjs`: **21/21**.
-- `tools/combat-test.cjs`: **COMBAT TEST 6/6 pass**.
-- `tools/unit-power-test.cjs`: **6 pass, 0 fail**.
-- `tools/river-grid-coverage-test.cjs`: kandydat z poprawką **13 pass / 4 fail**: Std kontynenty hierarchia 105; Std kontynenty płat ≤30 103; Std Ziemia hierarchia 77; **Ogromny Ziemia hierarchia 194** (nowe w tabeli z pełnego wyjścia).
-  - baza 032cc1cc5 (pełne wyjście): **11 pass / 6 fail**: Std kont. hierarchia 307; Std kont. siatka 5/7; Std kont. płat 232; Std Ziemia hierarchia 93; **Ogromny Ziemia hierarchia 411**; plus jedna dodatkowa linia FAIL (w logu `gridcov-base.log`).
-  - Kandydat nie pogarsza względem bazy (4 < 6 FAIL-i; każda linia hierarchii spadła).
-  - Uwaga: raport r1 podawał 3 FAIL-e kandydata; pełne wyjście pokazuje 4 (dodana linia Ogromny). Różnica wynika z tego, że r1 nie wypisał wszystkich linii.
-- `tools/map-gen-regression-test.cjs` na BAZIE 032cc1cc5: **EXIT=1, 4 FAIL** (4× `masy=1 nieregularny obrys`), `poprawność generatora: FAIL (4 twardych naruszeń)`; sekcje rzek: „Główne rzeki OK 144/144”, „0 sierot”, „dopływy z junction PASS”, „determinizm PASS”, „spawn chat PASS”. AC czasowe: standard 34.6 s WARN, duża 111.4 s WARN (na bazie, pod obciążeniem równoległego pomiaru).
-
-## Mutacja pokrycia testem
-
-- Mutant (przebieg skrócony wyłączony w kopii): `river-best-effort-no-all-or-nothing-test` = **7 pass / 1 fail** (test generatora wykrywa).
+Bramki referencyjne (tsc, 5 bramek z R-PROC-AUTOBOT §Bramki): NIE_ZMIERZONO w tej rundzie — zmiana dotyczy wyłącznie pliku testu, kod gry bez zmian; wynik r1 dla tych bramek pozostaje w raporcie 10-operator-claude.md.
 
 ## NIE_ZMIERZONO (jawnie)
 
-- Diagnostyka RIVFAIL (rawTooShort, failedFullTrees, removedPaths, dosiew, maxMainPathLength vs minLen) i podział kompletne/częściowe drzewa.
-- Przyczyna spadku krótkich cieków na Wyspach.
-- Pełna bramka mapgen na kandydacie z poprawką punktu 5 (dotychczasowy wynik kandydata 54c5ea98c: EXIT=1, te same 4 FAIL-e pangea).
-- Linia `Ogromny Ziemia hierarchia` na bazie vs przed poprawką punktu 5 (`gridcov-prehead.log` w trakcie w chwili pisania raportu; po zakończeniu: `/tmp/claude-0/s/280692961569/scratchpad/rivbest/gates/gridcov-prehead.log`). Wynik 194 kandydata z poprawką jest zmierzony; wpływu poprawki na tę linię nie rozstrzygnięto.
-- Czas generowania po poprawce (nieporównywalny z r1 z powodu równoległego obciążenia).
+- Pomiary przed/po (punkt 7 R2) — nie wykonano, bo kandydat nie zmienia generatora.
+- Pokrycie Pangea i realny generator mapy (pkt 3) — nie wykonano.
+- Limit prób RIVER_MAX_ATTEMPTS (pkt 4) — stała nie istnieje.
 
 ## BLOKADY
 
-- Brak blokad kodowych. Ryzyka: wzrost czasu generowania (ok. 1,3–2,7× wg r1) — decyzja właściciela; spadek krótkich cieków na Wyspach bez przyczyny; bramka „Generator mapy” czerwona także na bazie (przedistniejące 4 FAIL-e kształtu lądu pangea).
-- Brak commit/push na main; brak deployu; brak merge.
+- Test czerwony na asercji pustyni jest POPRAWNY wskaźnikiem: jedyna droga do zielonego to zmiana generatora (R2 pkt 2–5: schemat „najbliżej celu” w ≤3 próbach, skracanie krótkich cieków wyłącznie od źródła, koniec dolny nigdy nie ucinany, końcowe sprawdzenie ujścia). To wykracza poza zlecenie „Zaktualizuj test”.
+- Decyzja orkiestratora: czy kolejna runda ma wykonać zmianę generatora (punkty 2–6 R2) i pomiary, czy zatwierdzić test w obecnym stanie jako dowód czerwony do czasu zmiany generatora.
 
 ## RUNDY
 
-2/5 (obrona, Operator HAIKU). Zarzuty 1, 5 (częściowo), 6 (częściowo), 7 zrealizowane z dowodem; 2, 3, 4 pozostają jako NIE_ZMIERZONO/blokada; 8 odrzucony z cytatem.
+2/5 (obrona, Operator HAIKU). Zarzuty 2, 4 (częściowo), 5 zrealizowane z dowodem; 1, 3, 6 przyjęte, niezrealizowane (wymagają zmiany generatora / pipeline'u mapy).
 
 ## NASTĘPNY KROK
 
-Evaluator (SONNET) weryfikuje: test generatora (baza 2/6, kandydat 8/0, mutant 7/1); poprawkę punktu 5 (pomiar identyczny z r1); decyzje dla właściciela: czas generowania (blokada), pozostałe NIE_ZMIERZONO. Ewentualnie osobny temat: diagnostyka RIVFAIL i przyczyna spadku krótkich cieków.
+Evaluator (SONNET): zweryfikować nowy `endingInvariant` (koniec dolny per rodzaj) i wynik 10/1 na r1 i kandydacie. Orkiestrator: decyzja o rundzie z zmianą generatora (R2 pkt 2–6) z pomiarami.
 
 DEPLOY/PUSH: NIE WYKONANO
