@@ -32,7 +32,6 @@ import { isRiverGenFull, isRiverGenMainOnly, isRiverTreeMode, isRiverCoastStream
 
 export type { RiverMapParams };
 import { earthPolarOceanRows, earthTemplateLandAt } from './earth-land-mask';
-import { riverSeedSpacing, type SeedSpacing } from './riverSeedSpacing';
 
 // ===========================================================================
 // 0. TYP SWIATA
@@ -12141,6 +12140,77 @@ export function riverInteriorCoverGoal(
 }
 /** Gęstość rzek ostatniego generateRiverTree (generator wywołuje enforceRiverTreeParentRatio w tym samym przebiegu). */
 let riverCoverTier: DensityTier = 'medium';
+/** R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (R3f/R3g/R3h): odstępy ziaren rozgałęzień rzek.
+ *  N = co ile heksów wzdłuż DUŻEJ rzeki wypływa ŚREDNIA; M = co ile heksów wzdłuż ŚREDNIEJ wypływa MAŁA.
+ *  Klucz: typ lądu × rozmiar mapy × poziom gęstości z kreatora (Mało/Normalnie/Dużo). Wartości per TYP
+ *  są na razie identyczne z tabelą bazową (nadpisania puste); komórki do wpisania po decyzji właściciela. */
+type SeedSpacingTyp = 'kontynenty' | 'pangea' | 'wyspy' | 'ziemia';
+type SeedSpacingSize = 'malenki' | 'maly' | 'standardowy' | 'duzy' | 'ogromny' | 'superogromny';
+
+interface SeedSpacing {
+  /** Średnia z dużej: co N heksów wzdłuż dużej. */
+  n: number;
+  /** Mała ze średniej: co M heksów wzdłuż średniej. */
+  m: number;
+}
+
+/** Wiersz: [Mało, Normalnie, Dużo]. */
+type SpacingRow = readonly [number, number, number];
+
+const BASE_N: Record<SeedSpacingSize, SpacingRow> = {
+  malenki: [4, 3, 2],
+  maly: [4, 3, 2],
+  standardowy: [5, 4, 3],
+  duzy: [6, 5, 4],
+  ogromny: [6, 5, 4],
+  superogromny: [7, 6, 5],
+};
+
+const BASE_M: Record<SeedSpacingSize, SpacingRow> = {
+  malenki: [3, 2, 1],
+  maly: [3, 2, 1],
+  standardowy: [4, 3, 2],
+  duzy: [4, 3, 2],
+  ogromny: [5, 4, 3],
+  superogromny: [5, 4, 3],
+};
+
+/** Nadpisania per typ lądu (puste na starcie = jak tabela bazowa). */
+const TYP_OVERRIDE_N: Partial<Record<SeedSpacingTyp, Partial<Record<SeedSpacingSize, SpacingRow>>>> = {};
+const TYP_OVERRIDE_M: Partial<Record<SeedSpacingTyp, Partial<Record<SeedSpacingSize, SpacingRow>>>> = {};
+
+const SIZE_BY_WIDTH: ReadonlyArray<readonly [number, SeedSpacingSize]> = [
+  [76, 'malenki'], [108, 'maly'], [168, 'standardowy'], [240, 'duzy'], [336, 'ogromny'], [672, 'superogromny'],
+];
+
+/** Rozmiar mapy z szerokości (kanoniczne wymiary ROZMIAR_DIMS); między progami — najbliższy. */
+function seedSpacingSizeFor(width: number): SeedSpacingSize {
+  let best = SIZE_BY_WIDTH[0]!;
+  for (const entry of SIZE_BY_WIDTH) {
+    if (Math.abs(entry[0] - width) < Math.abs(best[0] - width)) best = entry;
+  }
+  return best[1];
+}
+
+function riverSeedLevelIndex(tier: DensityTier): 0 | 1 | 2 {
+  if (tier === 'low') return 0;
+  if (tier === 'high') return 2;
+  return 1;
+}
+
+/** Odstępy ziaren (N, M) dla typu lądu, szerokości mapy i poziomu „Rzeki”. */
+export function riverSeedSpacing(
+  typ: SeedSpacingTyp | undefined,
+  width: number,
+  tier: DensityTier,
+): SeedSpacing {
+  const size = seedSpacingSizeFor(width);
+  const lvl = riverSeedLevelIndex(tier);
+  const rowN = (typ !== undefined ? TYP_OVERRIDE_N[typ]?.[size] : undefined) ?? BASE_N[size];
+  const rowM = (typ !== undefined ? TYP_OVERRIDE_M[typ]?.[size] : undefined) ?? BASE_M[size];
+  return { n: rowN[lvl], m: rowM[lvl] };
+}
+
 /** R3f/R3h: odstępy ziaren (N: średnia z dużej, M: mała ze średniej) — ustawiane w generateRiverTree z tabeli riverSeedSpacing. */
 let riverSeedSpacingCur: SeedSpacing = { n: 4, m: 1 };
 /** Q56=A (ECHO 2026-12-04: „pokrycie wnętrz DUŻYCH lądów”): faza pokrycia obejmuje tylko masy od 57 hexów (jak drzewo rzek). */
@@ -13096,6 +13166,7 @@ function generateRiverTree(
     const failed = new Set<string>();
     let placed = 0;
     let attempts = 0;
+    let failedSweepUsed = false;
     let mainsTraced = 0;
     let mainCandidates = 0;
     let rawTooShort = 0;
@@ -13158,7 +13229,14 @@ function generateRiverTree(
         const s = missingGap * 20 + (coastDistAtMouth ?? 0) + dmin + rand() * 3 - m.d * 0.5;
         if (s > bestScore) { bestScore = s; bestM = m; }
       }
-      if (!bestM) break;
+      if (!bestM) {
+        // Jedna powtórka z ujść oznaczonych failed (dispatch r1 pkt 6), z tą samą stałą prób na rzekę.
+        if (failedSweepUsed || failed.size === 0) break;
+        failedSweepUsed = true;
+        failed.clear();
+        attempts = 0;
+        continue;
+      }
       if (onMassDiagnostics) mainCandidates++;
       failed.add(hexKey(bestM.q, bestM.r));
       // Do RIVER_MAX_ATTEMPTS prób z tego ujścia (inny strumień losowań = inna trasa). Próba celuje w pełny
