@@ -189,8 +189,8 @@ const ADV_SPEC = [
         const okAll = res.settings.every((s) => s.ok);
         step('kreator-ustaw-maksima', okAll ? 'OK' : 'CZESCIOWO', { ustawien: res.settings.length, nieudane: res.settings.filter((s) => !s.ok).map((s) => s.ustawienie) });
         // napis o limicie rywali w Kamieniu (FALA 970): widoczny przy duzym/ogromnym rozmiarze i epoce Kamien
-        const limitNapis = await page.evaluate(() => { const t = document.querySelector('.civ-newgame')?.innerText || ''; const m = t.match(/[^\n]*(limit|Limit)[^\n]*(Kamie)[^\n]*/); return m ? m[0].slice(0, 200) : null; });
-        step('kreator-napis-limit-rywali-Kamien', limitNapis ? 'OK' : 'NIE ZMIERZONO', { tekst: limitNapis, uwaga: 'epoka startowa = domyslna (Kamien)' });
+        const limitNapis = await page.evaluate(() => { const t = document.querySelector('.civ-newgame')?.innerText || ''; const m = t.match(/W Epoce Kamienia jest tylko[^\n]*/); return m ? m[0].slice(0, 200) : null; });
+        step('kreator-napis-limit-rywali-Kamien', limitNapis ? 'OK (napis widoczny)' : (GEOM === 'max' ? 'BRAK napisu przy Bardzo ogromny (do oceny wg zrzutu)' : 'nie dotyczy (rozmiar Standardowy: napis tylko przy Duzy/Ogromny, Q104=C)'), { tekst: limitNapis, rozmiar: res.settings.find((x) => x.ustawienie === 'Rozmiar mapy')?.odczytane || 'Standardowy' });
         res.summaryAfterMax = await page.evaluate(() => (document.querySelector('.civ-newgame .start-preview')?.innerText || '').replace(/\s+/g, ' '));
         // 4) „Przywroc domyslne”: po zmianie ustawien na maksima — wartosci maja wrocic do standardowych
         const adjSnapshot = (await snapMain());
