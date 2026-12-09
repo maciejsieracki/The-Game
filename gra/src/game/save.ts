@@ -393,6 +393,14 @@ export interface SaveGame {
   activeHumanOwnerId: number;
 
   /**
+   * R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: fotele, które w chwili zapisu
+   * już zakończyły turę w BIEŻĄCEJ rundzie (main.ts::seatsFinishedThisRound). OPCJONALNE --
+   * zapis poza hot-seatem albo na granicy rundy nie ma pola; stary zapis bez pola = pusty
+   * zbiór. Walidacja względem `humanOwnerIds` przy wczytaniu (restoreGameFromSave).
+   */
+  hotSeatFinishedOwnerIds?: number[];
+
+  /**
    * @deprecated v2, USUNIĘTE z zapisu v3 (serializeGame/buildSaveGameSnapshot
    * go już nie wypisują). Zostaje w typie WYŁĄCZNIE opcjonalnie, żeby kod
    * czytający surowy, niezweryfikowany JSON (przed odrzuceniem w
@@ -759,6 +767,8 @@ export function deserializeGame(json: string): SaveGame {
     gracze: Array.isArray(obj2.gracze) ? obj2.gracze : [],
     humanOwnerIds: Array.isArray(obj2.humanOwnerIds) ? obj2.humanOwnerIds : [0],
     activeHumanOwnerId: typeof obj2.activeHumanOwnerId === 'number' ? obj2.activeHumanOwnerId : 0,
+    // R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: opcjonalne; walidacja przy wczytaniu.
+    hotSeatFinishedOwnerIds: Array.isArray(obj2.hotSeatFinishedOwnerIds) ? obj2.hotSeatFinishedOwnerIds : undefined,
     cityProd:       obj2.cityProd,
     cityBuilt:      obj2.cityBuilt,
     aiResearchDone: Array.isArray(obj2.aiResearchDone) ? obj2.aiResearchDone : undefined,
