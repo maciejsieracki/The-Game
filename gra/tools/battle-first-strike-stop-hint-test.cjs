@@ -60,11 +60,22 @@ check('H1b hook _noteStrikeNextTurn przed done() w KAZDYM z 4 miejsc', hookSites
 const defIdx = lines.findIndex(l => /private _noteStrikeNextTurn\(ru: RuntimeBattleUnit, pick: \(\) => RuntimeBattleUnit \| null\): void \{/.test(l));
 check('H2a definicja _noteStrikeNextTurn istnieje', defIdx >= 0);
 if (defIdx >= 0) {
-  const guard = lines.slice(defIdx + 1, defIdx + 6).join('\n');
-  check('H2b straz: _autoBatchPlanning, _meleeLatched, canShoot',
-    /_autoBatchPlanning/.test(guard) && /_meleeLatched/.test(guard) && /canShoot\(ru\)/.test(guard), guard.trim());
-  // H2c: oznaczenie tylko gdy jest cel do ciosu (przypadek „brak celu” nie jest zatrzymaniem przez regule)
-  check('H2c straz: pick() zwraca cel (brak celu = brak oznaczenia)', /!pick\(\)/.test(guard));
+  const guardEnd = lines.findIndex((l, i) => i > defIdx && /\) return;\s*$/.test(l));
+  const guard = lines.slice(defIdx + 1, guardEnd + 1).join('\n');
+  // H2b: kazdy z ponizszych warunkow MUSI byc w strazy (kazdy usuniety = FAIL, patrz mutacje w raporcie)
+  const tokens = [
+    ['_autoBatchPlanning', /_autoBatchPlanning/],
+    ['_meleeLatched', /_meleeLatched/],
+    ['siegeWallCol >= 0', /this\.siegeWallCol >= 0/],
+    ['canShoot(ru)', /canShoot\(ru\)/],
+    ['ru.routed', /ru\.routed/],
+    ['ru.dead', /ru\.dead/],
+    ['ru.removed', /ru\.removed/],
+    ['ru.struckRound === roundNo', /ru\.struckRound === this\.roundNo/],
+    ['!pick() (brak celu)', /!pick\(\)/],
+  ];
+  for (const [name, re] of tokens) check('H2b straz zawiera: ' + name, re.test(guard));
+  check('H2c straz konczy sie zwrotem (return), zanim powstanie znacznik', guardEnd > defIdx && guardEnd - defIdx < 12, guard.trim());
 }
 
 // H3: trwaly znacznik + usuwanie
@@ -80,7 +91,10 @@ check('H3b _tickFloatLabels usuwa znacznik po zatrzasku, smierci lub zejsciu',
 
 // H4: tresc napisu i wpis w logu
 check('H4a napis „Cios w następnej turze”', /Cios w następnej turze/.test(src));
-check('H4b wpis w logu bitwy', /this\.log\.push\(ru\.bu\.nazwa \+ ' zatrzymuje/.test(src));
+// H4b (KROK 2): ciało hooka NIE zmienia logu bitwy (zero this.log.push w definicji _noteStrikeNextTurn)
+const hookEnd = lines.findIndex((l, i) => i > defIdx && /^  \}\s*$/.test(l));
+const hookBody = defIdx >= 0 && hookEnd > defIdx ? lines.slice(defIdx, hookEnd + 1).join('\n') : '';
+check('H4b hook nie pisze do this.log (tylko warstwa wyswietlania)', hookBody.length > 0 && !/this\.log\.push/.test(hookBody));
 
 console.log('');
 console.log('RESULT: ' + pass + ' pass / ' + fail + ' fail');

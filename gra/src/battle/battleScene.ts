@@ -10570,9 +10570,12 @@ export class BattleScene {
    * „Cios w następnej turze” i wpis w logu. Tylko warstwa wyswietlania -- nie zmienia logiki walki.
    */
   private _noteStrikeNextTurn(ru: RuntimeBattleUnit, pick: () => RuntimeBattleUnit | null): void {
-    // Tylko zatrzymanie z reguly pierwszego zblizenia: jest cel do ciosu, zatrzask jeszcze nieustawiony, jednostka zywa i nie rozbita.
-    if (this._autoBatchPlanning || this._meleeLatched || canShoot(ru) || ru.routed || ru.dead || ru.removed || !pick()) return;
-    this.log.push(ru.bu.nazwa + ' zatrzymuje się przy wrogu: Cios w następnej turze.');
+    // Tylko zatrzymanie z reguly pierwszego zblizenia (warunki zgodne z _strikeOnArrival/_fullMoveRuleActive):
+    // jest cel do ciosu, zatrzask jeszcze nieustawiony, brak muru oblezenia, jednostka zywa i nie rozbita,
+    // jednostka nie uderzyla juz w tej rundzie. Inaczej zwrot false nie oznacza zatrzymania przez regule.
+    if (this._autoBatchPlanning || this._meleeLatched || this.siegeWallCol >= 0 || canShoot(ru) ||
+        ru.routed || ru.dead || ru.removed || ru.struckRound === this.roundNo || !pick()) return;
+    // KROK 2: wpis tylko w warstwie wyswietlania -- NIE do this.log (log bitwy jest porownywany przez testy/hashe).
     if (this._ffActive) return;
     const el = document.createElement('div');
     el.textContent = 'Cios w następnej turze';
