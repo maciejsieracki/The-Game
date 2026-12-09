@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "fc9ceff69a6ea461786366cd662a8599",
-  "bundleSha256": "15284b84caef5f4ac7798f1164274a67b9a583ecc1fe47beaf3733405e9026fd",
-  "bundleBytes": 17856263,
+  "bundleMd5": "51fe2ca7f3480020c63ebabc61cafcc2",
+  "bundleSha256": "1950353f8d0b42d263c758f76d457903bd87c46e7729a3dd8c69536af3dfcc9c",
+  "bundleBytes": 17860559,
   "sourceSnapshot": {
-    "source": "main e113ad611 + ALLY1B e666f9031; Vite poza repo",
+    "source": "main b2317acf5 + ALLY1D aa52390a2 (fast-forward); Vite poza repo",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 984: Sojusze komputerów (ALLY1B r2): komputer może zaproponować PEŁNY sojusz innemu komputerowi (dotąd takie propozycje były po cichu gubione); sojusz jest formalnym traktatem; sojusznik pełny wchodzi do wojny sojusznika AUTOMATYCZNIE (heurystyka odmowy N4 wyłączona dla sojuszy pełnych; parametr w gra/data/diplomacy-alliance-war-params.json), z wyjątkami R1 (tura 40 dla wojen zwykłych) i R2 (Kamień: 1 wojna naraz), bez kary Wiarygodności; sojusz obronny bez zmian; wpis w wiki. Reguła wojny epoki wobec sojuszników bez zmian (decyzja Q119=A czeka na wdrożenie osobnym tematem)."
+    "FALA 985: Ulga wspólnego wroga (ALLY1D, Q114=B): gdy gracz i komputer Y (albo dwa komputery) walczą jednocześnie z TĄ SAMĄ cywilizacją (nie barbarzyńcą/rebeliantem), wymagania sojuszu między nimi spadają stopniowo z liczbą tur wspólnej wojny aż do sufitu (Zaufanie i Relacja nadal muszą być dodatnie); komputer chętniej proponuje sojusz; ulga znika po zakończeniu wspólnej wojny; parametry w gra/data/diplomacy-shared-enemy-relief-params.json; zapis gry przechowuje opcjonalny licznik; wpis w wiki. Brak jeszcze: wiersza czynnika „Wspólny wróg” w panelu i podpowiedzi dla gracza (osobny temat)."
   ],
   "verification": [
-    "alliance-war-join-loop 32/0; wiring-ast 23/0; full-auto-join 16/0; ai-ai-alliance-proposal-exec zielone (5 mutantów); engine-r4 43/0; wiki-guard 18/0; diplomacy 149/0; ai-test 297/0; city-state-alliance 74/0; tick-brake 51/0; zero-trust 45/44/11; tsc tylko znany błąd eventViewport.ts:38; 6 bramek referencyjnych zielone"
+    "logic 213/213; relief ALL GREEN (13 przypadków, 5 mutantów); engine-r4 43/0; join-loop 32/0; full-auto-join 16/0; wiki-guard 18/0; diplomacy 149/0; ai-test 297/0; ai-ai-alliance-tick 19/19; city-state-alliance 74/0; tsc tylko znany błąd eventViewport.ts:38; 6 bramek referencyjnych zielone"
   ],
   "limits": [
-    "NIE ZMIERZONO: pomiar 40–60 tur 3 ziarna Trudny (rozmiar bloków sojuszy i wojen rozlewających się przez sojusze), determinizm x2, skutek braku kary Wiarygodności w pełnej grze; flaga auto-wejścia niechroniona testem wartości; ulgi wspólnego wroga dla pary gracz↔AI (ALLY1D) i kanały gracza (ALLY1C) jeszcze nie wdrożone"
+    "NIE ZMIERZONO: skutek w partiach 40–60 tur i determinizm x2; testy live; brak wiersza czynnika i podpowiedzi dla gracza; reset licznika przy nowej grze niewołany (ryzyko niskie); mutanty wiringu w diplomacy/ai poniżej wymaganych 6"
   ],
-  "finalControl": "ALLY1B r2 FC PASS-WITH-NOTES (refs/keep/ALLY1B-r2-fc 7e650194d)",
+  "finalControl": "ALLY1D r1 FC PASS-WITH-NOTES (refs/keep/ALLY1D-r1-fc 108d6e61b)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-09T22:15:02",
+  "hubGeneratedAt": "2026-12-09T23:08:39",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "fc9ceff69a6ea461786366cd662a8599",
-      "sizeBytes": 17856263
+      "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
+      "sizeBytes": 17860559
     }
   ],
-  "md5": "fc9ceff69a6ea461786366cd662a8599",
+  "md5": "51fe2ca7f3480020c63ebabc61cafcc2",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",

@@ -1,3 +1,9 @@
+## ROBOCZA 51fe2ca7 -- 2026-12-09 -- FALA 985: Ulga wspólnego wroga na trwających wojnach (testowa)
+
+- Ulga wspólnego wroga (ALLY1D, Q114=B): gdy gracz i komputer Y (albo dwa komputery) walczą jednocześnie z TĄ SAMĄ cywilizacją (nie barbarzyńcą/rebeliantem), wymagania sojuszu między nimi spadają stopniowo z liczbą tur wspólnej wojny aż do sufitu (Zaufanie i Relacja nadal muszą być dodatnie); komputer chętniej proponuje sojusz; ulga znika po zakończeniu wspólnej wojny; parametry w gra/data/diplomacy-shared-enemy-relief-params.json; zapis gry przechowuje opcjonalny licznik; wpis w wiki. Brak jeszcze: wiersza czynnika „Wspólny wróg” w panelu i podpowiedzi dla gracza (osobny temat).
+- Weryfikacja: logic 213/213; relief ALL GREEN (13 przypadków, 5 mutantów); engine-r4 43/0; join-loop 32/0; full-auto-join 16/0; wiki-guard 18/0; diplomacy 149/0; ai-test 297/0; ai-ai-alliance-tick 19/19; city-state-alliance 74/0; tsc tylko znany błąd eventViewport.ts:38; 6 bramek referencyjnych zielone
+- Limity: NIE ZMIERZONO: skutek w partiach 40–60 tur i determinizm x2; testy live; brak wiersza czynnika i podpowiedzi dla gracza; reset licznika przy nowej grze niewołany (ryzyko niskie); mutanty wiringu w diplomacy/ai poniżej wymaganych 6
+
 ## ROBOCZA fc9ceff6 -- 2026-12-09 -- FALA 984: Sojusze komputerów i automatyczne wejście sojuszników do wojny (testowa)
 
 - Sojusze komputerów (ALLY1B r2): komputer może zaproponować PEŁNY sojusz innemu komputerowi (dotąd takie propozycje były po cichu gubione); sojusz jest formalnym traktatem; sojusznik pełny wchodzi do wojny sojusznika AUTOMATYCZNIE (heurystyka odmowy N4 wyłączona dla sojuszy pełnych; parametr w gra/data/diplomacy-alliance-war-params.json), z wyjątkami R1 (tura 40 dla wojen zwykłych) i R2 (Kamień: 1 wojna naraz), bez kary Wiarygodności; sojusz obronny bez zmian; wpis w wiki. Reguła wojny epoki wobec sojuszników bez zmian (decyzja Q119=A czeka na wdrożenie osobnym tematem).
