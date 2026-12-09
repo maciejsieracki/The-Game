@@ -1,0 +1,59 @@
+'use strict';
+// R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1 r3: dowod IDENTYCZNE (wynik bitwy baza vs kandydat) na PRAWDZIWEJ scenie w Chromium.
+// Uzycie (z gra/ drzewa do zmierzenia): OUT=/sciezka/wynik.json [N=20] [PAR=3] node tools/stophint-identical-driver.cjs
+// Macierz: jednostka x liczba jednostek x sciezka (pomin/instant/manual-attack/manual-hold) x tryb trafien (losowe N ziaren, pewne 3)
+// x strona barbarzyncy/gracza x fort. Najwyzszy poziom ustawien: fort obroncy, oba tryby trafien, 3 jednostki na strone.
+// Wynik: surowe wyniki per bieg (zwyciezca, rundy, HP wszystkich jednostek, pozycje, sekwencja ciosow, skrot calego logu bitwy).
+// Porownanie dwoch plikow: node tools/stophint-identical-driver.cjs --compare base.json cand.json
+const fs = require('node:fs');
+const path = require('node:path');
+if (process.argv[2] === '--compare') {
+  const a = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')); const b = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));
+  const strip = (r) => { const c = { ...r }; delete c.hintsShown; return JSON.stringify(c); };
+  let same = 0; const diffs = []; const byGroup = {};
+  a.forEach((r, i) => {
+    const k = `${r.cfg.unit}|n${r.cfg.n ?? 1}|${r.cfg.path}|${r.cfg.hit}`;
+    byGroup[k] = byGroup[k] || { runs: 0, ident: 0, hintsCand: 0, finishedBase: 0 };
+    byGroup[k].runs++; if (r.finished) byGroup[k].finishedBase++;
+    byGroup[k].hintsCand += b[i] ? (b[i].hintsShown || 0) : 0;
+    if (b[i] && strip(r) === strip(b[i])) { same++; byGroup[k].ident++; } else diffs.push({ cfg: r.cfg, base: r, cand: b[i] });
+  });
+  console.log(JSON.stringify(byGroup, null, 1));
+  console.log(`RAZEM: ${a.length} biegow baza, ${b.length} kandydat, IDENTYCZNE ${same}, ROZNE ${diffs.length}, hintsShown(kandydat) suma ${b.reduce((s, r) => s + (r.hintsShown || 0), 0)}, hintsShown(baza) suma ${a.reduce((s, r) => s + (r.hintsShown || 0), 0)}`);
+  if (diffs.length) { console.log('PIERWSZA ROZNICA: ' + JSON.stringify(diffs[0]).slice(0, 1500)); process.exit(1); }
+  process.exit(0);
+}
+const { chromium } = require('playwright');
+const { createServer } = require('vite');
+const root = path.resolve(__dirname, '..');
+const N = Number(process.env.N || 20); const PEWNE_N = 3; const PAR = Number(process.env.PAR || 3);
+const OUT = process.env.OUT; const TMO = Number(process.env.TMO || 25000); const SEED0 = Number(process.env.SEED0 || 1000);
+(async () => {
+  const server = await createServer({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
+  await server.listen();
+  const exe = process.env.CHROMIUM_PATH || require('./_chrome-path.cjs').resolveChromePath() || '/opt/pw-browsers/chromium';
+  const browser = await chromium.launch({ headless: true, executablePath: exe, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const pages = [];
+  for (let i = 0; i < PAR; i++) {
+    const p = await browser.newPage({ viewport: { width: 640, height: 480 } });
+    p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+    await p.goto(`http://127.0.0.1:${server.httpServer.address().port}/tools/stophint-identical-entry.html`, { waitUntil: 'load', timeout: 90000 });
+    await p.waitForFunction(() => window.__probe?.ready === true, undefined, { timeout: 90000 });
+    await p.evaluate((t) => { window.__probeTimeoutMs = t; }, TMO);
+    pages.push(p);
+  }
+  const jobs = [];
+  const combos = [['Wojownik', 1, [false, true]], ['Wojownik', 3, [false]], ['Konnica', 1, [false]], ['Konnica', 3, [false]]];
+  for (const [unit, n, forts] of combos) for (const pth of ['pomin', 'instant', 'manual-attack', 'manual-hold']) for (const hit of ['losowe', 'pewne'])
+    for (const atkOwner of ['barb', 'player']) for (const fortDef of forts) {
+      const reps = hit === 'pewne' ? PEWNE_N : N;
+      for (let i = 0; i < reps; i++) jobs.push({ unit, n, path: pth, hit, atkOwner, fortDef, seed: SEED0 + i });
+    }
+  const results = new Array(jobs.length); let next = 0; let done = 0;
+  await Promise.all(pages.map(async (p) => {
+    for (;;) { const i = next++; if (i >= jobs.length) return; results[i] = await p.evaluate((c) => window.__probe.run(c), jobs[i]); if (++done % 100 === 0) console.log('postep', done, '/', jobs.length); }
+  }));
+  fs.writeFileSync(OUT, JSON.stringify(results));
+  console.log('ZAPISANO', OUT, jobs.length, 'biegow; hintsShown suma', results.reduce((s, r) => s + (r.hintsShown || 0), 0), '; niezakonczone', results.filter(r => !r.finished).length);
+  await browser.close(); await server.close();
+})().catch((e) => { console.error(e.stack || e); process.exit(1); });
