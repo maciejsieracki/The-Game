@@ -1,40 +1,33 @@
-# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — Final Control, RUNDA 3/5
+# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — Final Control, RUNDA 4/5
 
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1
-GOAL: niezalezny werdykt dla kandydata 8f35ccfc622cefc2acd4762e32eb8883a814bdc8 (baza e35a2b8ace04b080b2f4a3cd6c2ff1a85bc82c24).
-ZMIANY/COMMIT: kandydat jest potomkiem bazy (merge-base --is-ancestor: TAK). Diff vs baza: 8 plikow, wszystkie w allowliscie (gra/tools/*, runs/<ID>/*); ZERO zmian w gra/src i gra/data w tej rundzie. Ten raport = jedyny commit FC.
+GOAL: niezalezny werdykt dla kandydata 7524f184e (baza 8f35ccfc6): salwa hybryd (ruch -> wszystkie oszczepy -> cios, zasieg 1) bez regresji bitwy.
+ZMIANY/COMMIT: kandydat 7524f184e; `git merge-base --is-ancestor 8f35ccfc6 7524f184e` = TAK. `git diff --stat 8f35ccfc6..7524f184e`: 5 plikow — 3 w gra/tools (battle-dead-unit-e2e-entry.ts, battle-pursuit-move-behavior-test.cjs, battle-skip-equals-auto-resolve-test.cjs) + 2 raporty runs/<ID>/. Zero zmian w gra/src i gra/data (r4 tylko testy/raporty). Allowlista: OK. Ten raport = jedyny commit FC.
+TESTY (wlasne przebiegi na 7524f184e, node_modules dowiazany z innego worktree; surowe wyniki):
+- tsc --noEmit rc=0; logic 213/213; tech-tree 20/0; research 33/0 ALL GREEN; unit-replace 21/21; combat 6/6; unit-power 6/0.
+- battle-hybrid-salvo-test OK (3 bitwy AUTO); battle-hybrid-salvo-mutation-test OK 5/5 (rc=0); battle-engagement-lock-test OK (12 scen., violations 0); battle-engagement-lock-mutation-test OK 13 mutacji; battle-full-move-strike-test 9/9, mutacje 4/4.
+- battle-skip-equals-auto-resolve-test: 42 ok, 0 fail (ziarna 1,2,3,7) — zarzut r3 pkt 1 zamkniety (zegar fixtury, nie silnik; dowod w raporcie r4 sekcja 1 i komentarz w tescie).
+- battle-routed-pursued-destroyed-test: 48 PASS 0 FAIL (rerun solo; pierwszy przebieg rownolegly z 5 procesami: timeout 60 s = obciazenie, nie wynik).
+- battle-pursuit-move-behavior-test: 15/15, mutacje 6/6 (rerun solo; rownolegle: timeout).
+- battle-collision-arbitration-test, BCA_PART=live BCA_SEEDS=1 (mierzone przeze mnie na OBU wersjach, ten sam harness):
+  * baza 17743c20e: `5 ok, 0 FAIL`; BASE pingpong ustepujacych 2/8, z arbitrazem 2/8; kolizje lucznik->piechota 3.
+  * kandydat 7524f184e: `3 ok, 2 FAIL` rc=1; BASE 1/4, z arbitrazem 2/4 (FAIL ping-pong); kolizje lucznik->piechota 0 (FAIL realnosci scenariusza; ten drugi FAIL wynika czesciowo z uruchomienia tylko ziarna 1, ale na bazie to samo ziarno daje 3 > 0, wiec sklad scenariusza sie zmienil).
+  Regresja wzgledem bazy POTWIERDZONA, powtarzalna, przyczyna niezdiagnozowana, test nie dostosowany ani kod nie naprawiony.
+- NIE ZMIERZONO przeze mnie: pelny zestaw 84 plikow battle-* (baza ani kandydat); pomiar AUTO przed/po (cytowany z raportu r4, nie powtorzony).
 
-## TESTY (wlasne przebiegi na detached 8f35ccfc6; surowe wyjscie)
-- tsc --noEmit: rc=0
-- logic 213/213; tech-tree 20/0; research ALL GREEN; unit-replace 21/21; combat OK; unit-power 6/0
-- battle-engagement-lock OK (12 scen.); engagement-lock-mutation 13/13
-- battle-hybrid-salvo OK; battle-hybrid-salvo-mutation 5/5 (rc=0)
-- battle-full-move-strike 9/9, mutacje 4/4; battle-routed-pursued-destroyed 48/0
-- battle-skip-equals-auto-resolve-test (WSKIP_SEEDS=1,2, Chromium): rc=1, "22 ok, 6 fail" — B4, B5, B6 CZERWONE na obu ziarnach.
-  Seed 1: AUTO wygrywa atakujacy, ocalali 23/28, runda 27; SKIP inny wynik, runda 29, czas wirt. 77136 vs 79600 ms. Seed 2: AUTO runda 18 / SKIP 17.
-  Ten sam test na bazie 17743c20e wg obrony i Evaluatora: 28 ok / 0 fail (bazy nie odtwarzalem; kandydata odtworzylem niezaleznie).
+OCENA ZARZUTOW (bez etykiet rol):
+1. T5 wastedInf == 0 nie przywrocone (limit 3%): przyczyna (a) legalna i obecna na bazie; przyczyna (b) (Hastati, plan 4 kroki uciety do 1 przez arbitraz) to NOWE zachowanie zwyklej piechoty, udokumentowane i zmierzone (2/100, limit 3%), ale dispatch r4 pkt 2 pozwalal na limit tylko przy legalnej przyczynie; legalnosc (b) nie jest dowiedziona, a autor sam zalicza rozszerzenie PATH_RESERVE do decyzji zasad szyku. => ODDAL (uwaga do orkiestratora), nie samodzielna podstawa FAIL; wymaga akceptacji oslabienia asercji.
+2. collision-arbitration ziarno 1: ZARZUT TRAFNY, potwierdzony przeze mnie (baza zielona, kandydat czerwony, 2 FAIL). Wymog "wyjasnij lub napraw" niespelniony. Hipoteza do sprawdzenia: sklad fixtury (Hastati jako piechota zmienia, kto z kim koliduje; kolizje lucznik->piechota spadly 3 -> 0), czyli artefakt testu — ale to hipoteza, nie dowod. => NAPRAW (FAIL).
+3. Pelny zestaw battle-* baza vs kandydat nie domkniety (baza tylko 16 testow; przedistniejace czerwone live zadeklarowane, zmierzone dla czesci). Brak dowodu braku regresji w pozostalych plikach; zmiana zwyciezcy bitwa_duza_pole ziarno 1 nie wyjasniona przyczynowo (tylko rozrzut 14-31 rund). => NAPRAW (FAIL) w czesci pelnego zestawu; zmiane zwyciezcy mozna zaakceptowac jako uwage, jesli zestaw zostanie zamkniety.
 
-## OCENA ZARZUTOW
-1. skip != AUTO — ODTWORZONY przeze mnie; zarzut PRAWDZIWY, NIEZAMKNIETY. Skutek widoczny dla gracza: "pomin bitwe" daje inny wynik niz tryb automatyczny. Operator twierdzi, ze to wada przedistniejaca ujawniona przez zmiane armii (Triari na bazie tez czerwone na ziarnach 3,7) — hipoteza bez naprawy; zmiana (hybrydy jako piechota wrecz) i tak czyni test czerwonym na domyslnym zestawie. Obrona sama kwalifikuje to jako BLOCK. NAPRAW (diagnoza kolejnosci aktywacji skip vs AUTO) albo osobny temat plus jawna decyzja orkiestratora o zakresie.
-2. pursuit T5 wastedInf==0 -> <=3%: oslabienie bez wyjasnionej przyczyny (baza 0,6% vs kandydat 1,2%). NAPRAW/wyjasnic; ODDAL do orkiestratora, jesli uzna za dopuszczalne.
-3. routed-pursued ziarno 4: pomiar 10 ziaren Operatora spojny z Q107=A; scisla ochrona przeniesiona na Wojownika (48/0) — AKCEPTOWALNE (nota); 10 ziaren nieodtwarzane.
-4. full-move-strike: przeniesienie fixtur akceptowalne z opisem (Q64=A), ale brak asercji ruchu po ciosie dla hybryd i wyjatku rzymskiego — luka (nota).
-5. dead-unit-e2e Hastati->Procarz: maskuje skutek B4 (hybryda nie rani przez mur); DECYZJA ORKIESTRATORA; nie akceptuje z urzedu.
-6. Pelny zestaw battle-* baza vs kandydat: NIE ZMIERZONO kompletnie (11 plikow rc!=0 u kandydata, baza czesciowo; skip-siege-parity-live timeout; collision-arbitration ziarno 1 niewyjasnione). Warunek konca rundy niespelniony.
-7. AUTO: rzym_grecja dluzsza (26,75 -> 30,0 rund, 4 ziarna), zmiana zwyciezcy w bitwa_duza_pole na 1 z 4 ziaren — NIEROZSTRZYGNIETE; dane do ewentualnej decyzji o balansie.
-8. Guard canShoot / Triari: luka niskiego priorytetu (nota).
-
-## BLOKADY
-- skip != AUTO (zarzut 1): twarda regresja.
-- pelny zestaw battle-* nie zmierzony.
-- zarzuty 2 i 5 wymagaja diagnozy / decyzji orkiestratora.
-
-## UWAGI-DLA-ORKIESTRATORA
-- Rekomendacja: runda 4 (Sonnet) — diagnoza skip/AUTO (porownanie kolejnosci aktywacji _runFastForward vs AUTO przy isHybridSalvo on/off, ten sam seed), pelny zestaw battle-* na obu drzewach przez nohup, wyjasnienie wastedInf i zmiany zwyciezcy w bitwa_duza_pole.
-- Zmiana zwyciezcy / dluzsze bitwy to ewentualne pytanie ABC dopiero po pomiarze >=4 ziaren.
-
-RUNDY: 3/5 (FC). Ostatni werdykt: FAIL.
-NASTEPNY KROK: runda 4 Operatora z tym samym ID, potem Evaluator i FC.
+WERDYKT: FAIL. Kod gry (gra/src, gra/data) bez zmian od r3, bramki referencyjne i testy tematu sa zielone; blokuja dwa niedomkniete elementy dispatchu r4: (a) czerwony collision-arbitration ziarno 1 (regresja vs baza, bez diagnozy), (b) brak pelnego zestawu battle-* baza vs kandydat.
+BLOKADY: zarzut 2 (collision-arbitration) i zarzut 3 (pelny zestaw); T5 do akceptacji orkiestratora.
+RUNDY: 4/5; ostatni werdykt FAIL. Pozostala 1 runda (5/5).
+NASTEPNY KROK (runda 5, Operator): (1) trace per aktywacja ziarno 1 collision-arbitration — rozstrzygnac, czy ping-pong 2/4 vs 1/4 i spadek kolizji lucznik->piechota 3 -> 0 to artefakt skladu fixtury (wtedy przepisac fixture na prawdziwych dystansowych + osobny przypadek hybryd, bez oslabiania progu), czy regresja arbitrazu (wtedy naprawic kod); (2) pelny zestaw battle-* BAZA 17743c20e vs kandydat w partiach nohup (maks. 2-3 rownolegle, solo dla live), tabela rc; (3) T5: orkiestrator decyduje o limicie 3% albo o PATH_RESERVE dla zwyklej piechoty (zmiana zasad szyku W19 = osobny temat).
 DEPLOY/PUSH: NIE WYKONANO
+
+UWAGI-DLA-ORKIESTRATORA:
+- Uruchamianie wielu przegladarkowych testow rownolegle (5 naraz) daje timeouty 60 s; solo przechodza. Operator r4 mial ten sam efekt.
+- Baze do porownan zbudowalem przez git archive 17743c20e poza repo (/tmp/fc-r4) z dowiazanym node_modules; po pracy sprzatniete.
