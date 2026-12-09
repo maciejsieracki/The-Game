@@ -144,7 +144,8 @@ function close(kind: 'close' | 'audience'): void {
   const root = document.getElementById(ROOT_ID);
   const description = root?.querySelector<HTMLElement>('.cww-body');
   const scrollTop = description?.scrollTop ?? 0;
-  const canReturn = kind === 'audience' && root?.querySelector('[data-event-id="08"]');
+  const canReturn = kind === 'audience' && (root?.querySelector('[data-event-id="08"]')
+    || (cur.opts.firstContact === true && cur.opts.isCityState === true));
   cur.fit.destroy();
   root?.remove();
   // Audiencja przejmuje muzykę w startDiplomacyMusic: przywitanie cichnie (fade-out),
@@ -175,6 +176,7 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
   const portrait = leaderPortraitUrl(info.ikonaId, opts.era);
   const egyptBronzeContact = opts.firstContact === true && opts.isCityState === false
     && info.ikonaId === 'egipt' && opts.era === 2;
+  const accessibleFirstContact = egyptBronzeContact || (opts.firstContact === true && opts.isCityState === true);
   const contactIntro = egyptBronzeContact ? `
     <section class="cww-contact" data-event-id="08">
       <img class="cww-scene" src="${esc(egyptBronzeEmbassy)}" alt="Poselstwo z darami na egipskim dworze." width="1440" height="810">
@@ -203,7 +205,7 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
           <div class="cww-sub">${esc([info.styl, info.jednostka].filter(s => s && s !== '—').join(' · '))}</div>
         </div>
       </div>
-      <div class="cww-body"${egyptBronzeContact ? ' tabindex="0" role="region" aria-label="Opis pierwszego kontaktu"' : ''}>${contactIntro}${bodyHtml(info, greeting, opts.leaderName)}</div>
+      <div class="cww-body"${accessibleFirstContact ? ' tabindex="0" role="region" aria-label="Opis pierwszego kontaktu"' : ''}>${contactIntro}${bodyHtml(info, greeting, opts.leaderName)}</div>
       <div class="cww-foot">
         <button type="button" class="cww-btn primary" data-cww="audience">Audiencja</button>
         <button type="button" class="cww-btn" data-cww="close">Zamknij</button>
@@ -222,7 +224,7 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
     if (ev.target === root) close('close');
   });
   pushOverlay(OVERLAY_ID, () => close('close'));
-  if (egyptBronzeContact) root.querySelector<HTMLElement>('.cww-body')?.focus({ preventScroll: true });
+  if (accessibleFirstContact) root.querySelector<HTMLElement>('.cww-body')?.focus({ preventScroll: true });
   return true;
 }
 
