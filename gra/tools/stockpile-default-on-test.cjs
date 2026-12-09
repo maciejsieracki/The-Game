@@ -4,17 +4,21 @@
  * „Korzystaj z zapasów” (autoRationsStockpileOwners) WŁĄCZONE domyślnie w NOWEJ grze
  * dla gracza-człowieka; AI bez zmian; wczytanie zapisu nie zmienia zapisanej wartości.
  *
- * Test źródłowy (sonda main.ts, wzorem bloku (H) w autowyzywienie-stan-przycisku-test.cjs):
- *   (1) inicjalizacja nowej gry dodaje każdego właściciela-człowieka do zbioru,
- *   (2) inicjalizacja NIE dodaje właścicieli AI (aiStartHexes),
- *   (3) wczytanie: zbiór czyszczony, a członkostwo wyznacza wyłącznie zapis;
- *       brak pola w zapisie (stary zapis) → zbiór pusty = wartość „wyłączone” jak dotąd,
- *   (4) mutacja: cofnięcie domyślnej (brak add) czerwieni test.
- * NIE ZMIERZONO: wykonanie w przeglądarce (nowa gra w Chromium) i pomiar 40 tur.
+ * Dwie warstwy:
+ *   A. Wykonawcza (obrona R1, zarzut 1): WYCINA z bieżącego źródła main.ts ciało
+ *      initOwnerDefaultCityFields oraz blok wczytania (meta.autoRationsStockpileOwners)
+ *      i WYKONUJE je w vm z atrapami zależności. Sprawdza: nowa gra → włączone dla
+ *      człowieka, AI nie; wczytanie: zapis [] → false, [0] → true, brak pola → false.
+ *   B. Mutacja wykonawcza (zarzut 2, zastępuje tautologię): z ciała inicjalizacji
+ *      usuwa pętlę domyślnej i ponownie uruchamia te same asercje — MUSI czerwienić.
+ *   C. Źródłowa (sondy zapisu): zapis serializuje zbiór (round-trip).
+ *
+ * NIE ZMIERZONO w tym teście: nowa gra w przeglądarce (Chromium) i pomiar 40 tur.
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const GRA = path.resolve(__dirname, '..');
 const MAIN = path.resolve(GRA, 'src', 'main.ts');
@@ -26,46 +30,104 @@ function check(label, ok, detail) {
   else { fail++; console.log('FAIL ' + label + (detail !== undefined ? ' ' + JSON.stringify(detail) : '')); }
 }
 
+/** Wycina ciało funkcji (od pierwszego `{` po sygnaturze, dopasowanie klamer, z pominięciem komentarzy). */
+function functionBody(src, marker) {
+  const start = src.indexOf(marker);
+  if (start < 0) return null;
+  const open = src.indexOf('{', src.indexOf('):', start));
+  let depth = 0;
+  let i = open;
+  while (i < src.length) {
+    const two = src.slice(i, i + 2);
+    if (two === '//') { i = src.indexOf('\n', i); continue; }
+    if (two === '/*') { i = src.indexOf('*/', i) + 2; continue; }
+    const c = src[i];
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) return src.slice(open + 1, i); }
+    i++;
+  }
+  return null;
+}
+
+/** Blok wczytania: od odczytu meta.autoRationsStockpileOwners do początku następnego bloku. */
+function loadBlock(src) {
+  const a = src.indexOf('autoRationsStockpileOwners.clear();\n      const savedStockpileOwners');
+  const b = src.indexOf('ulepszeniaEmpireByOwner.clear();', a);
+  if (a < 0 || b < 0) return null;
+  return src.slice(a, b).replace(': unknown =', ' =');
+}
+
+/** Wykonuje ciało inicjalizacji nowej gry z atrapami zależności; zwraca zbiór domyślnych. */
+function runInit(initBody, humanOwnerIds) {
+  const ctx = {
+    HUMAN_OWNER_PRIMARY: 0,
+    humanOwnerIds,
+    aiStartHexes: [{ ownerId: 1 }, { ownerId: 2 }],
+    isBarbarian: () => false,
+    AI_FIXED_PROCENT_BUDYNKI: 70,
+    ownerDefaultPodzialPracy: new Map(),
+    ownerDefaultOkolicaFocus: new Map(),
+    ownerDefaultBudowaProfil: new Map(),
+    ownerDefaultPoziomRacji: new Map(),
+    autoRationsStockpileOwners: new Set(),
+    freshOwnerDefaultPodzialPracy: () => ({}),
+    freshOwnerDefaultOkolicaFocus: () => ({}),
+    freshOwnerDefaultBudowaProfilForOwner: () => ({}),
+    freshOwnerDefaultPoziomRacji: () => ({}),
+    freshAiOwnerDefaultPoziomRacji: () => ({}),
+  };
+  vm.createContext(ctx);
+  vm.runInContext('(function(){' + initBody + '\n})()', ctx);
+  return ctx.autoRationsStockpileOwners;
+}
+
+/** Wykonuje blok wczytania dla podanego meta; zbiór startuje z 0 (stan „przed wczytaniem”). */
+function runLoad(block, meta) {
+  const ctx = {
+    saved: { meta },
+    humanSeats: { humanOwnerIds: [0] },
+    autoRationsStockpileOwners: new Set([0]),
+  };
+  vm.createContext(ctx);
+  vm.runInContext('(function(){' + block + '\n})()', ctx);
+  return ctx.autoRationsStockpileOwners;
+}
+
 function main() {
   const src = fs.readFileSync(MAIN, 'utf8');
+  const initBody = functionBody(src, 'function initOwnerDefaultCityFields(');
+  check('(0) wycięto ciało initOwnerDefaultCityFields', typeof initBody === 'string' && initBody.length > 0);
+  const lBlock = loadBlock(src);
+  check('(0) wycięto blok wczytania autoRationsStockpileOwners', typeof lBlock === 'string' && lBlock.length > 0);
+  if (!initBody || !lBlock) { console.log('\nFAILED — brak bloków'); process.exit(1); }
 
-  // Blok inicjalizacji nowej gry (initOwnerDefaultCityFields) — od deklaracji do clear().
-  const initStart = src.indexOf('function initOwnerDefaultCityFields(');
-  check('(0) znaleziono initOwnerDefaultCityFields', initStart >= 0);
-  const clearIdx = src.indexOf('autoRationsStockpileOwners.clear();', initStart);
-  const initBlock = src.slice(clearIdx, clearIdx + 400);
+  // A. Nowa gra (wykonanie).
+  const newGame = runInit(initBody, [0]);
+  check('(A1) nowa gra: człowiek (0) domyślnie w „Korzystaj z zapasów”', newGame.has(0), [...newGame]);
+  const newGameAi = runInit(initBody, [0]);
+  check('(A2) nowa gra: AI (1, 2) NIE w zbiorze', !newGameAi.has(1) && !newGameAi.has(2), [...newGameAi]);
+  const twoHumans = runInit(initBody, [0, 3]);
+  check('(A3) dwóch ludzi: oba domyślnie włączone', twoHumans.has(0) && twoHumans.has(3), [...twoHumans]);
 
-  check('(1) nowa gra: zbiór czyszczony przed ustawieniem domyślnej',
-    clearIdx > initStart && clearIdx - initStart < 4000);
-  check('(1) nowa gra: każdy właściciel-człowiek dodany do autoRationsStockpileOwners',
-    /autoRationsStockpileOwners\.clear\(\);\s*for \(const ownerId of humanOwnerIds\) \{\s*autoRationsStockpileOwners\.add\(ownerId\);\s*\}/.test(initBlock),
-    initBlock.slice(0, 200));
+  // A. Wczytanie (wykonanie) — zapisana wartość wygrywa z domyślną.
+  const loadFalse = runLoad(lBlock, { autoRationsStockpileOwners: [] });
+  check('(A4) wczytanie zapisu z false zostaje false', !loadFalse.has(0), [...loadFalse]);
+  const loadTrue = runLoad(lBlock, { autoRationsStockpileOwners: [0] });
+  check('(A5) wczytanie zapisu z true zostaje true', loadTrue.has(0), [...loadTrue]);
+  const loadLegacy = runLoad(lBlock, {});
+  check('(A6) stary zapis bez pola = wyłączone jak dotąd', !loadLegacy.has(0), [...loadLegacy]);
 
-  // (2) AI nie trafia do zbioru w tej inicjalizacji (pętla po aiStartHexes nie dotyka zbioru).
-  const aiLoopStart = src.indexOf('for (const ai of aiStartHexes)', clearIdx);
-  const aiLoopBody = aiLoopStart >= 0 ? src.slice(aiLoopStart, aiLoopStart + 1200) : '';
-  check('(2) pętla AI w inicjalizacji nie dodaje do autoRationsStockpileOwners',
-    aiLoopStart > clearIdx && !/autoRationsStockpileOwners\.add/.test(aiLoopBody));
+  // B. Mutacja wykonawcza: cofnięcie domyślnej (usunięcie pętli add) MUSI czerwienić asercję A1.
+  const addLoop = /for \(const ownerId of humanOwnerIds\) \{\s*autoRationsStockpileOwners\.add\(ownerId\);\s*\}/;
+  const mutatedBody = initBody.replace(addLoop, '');
+  check('(B0) mutacja: wzorzec pętli add występuje dokładnie raz',
+    (initBody.match(new RegExp(addLoop.source, 'g')) || []).length === 1 && mutatedBody !== initBody);
+  const mutGame = runInit(mutatedBody, [0]);
+  check('(B1) mutacja (cofnięcie domyślnej) czerwieni A1', mutGame.has(0) === false, [...mutGame]);
 
-  // (3) Wczytanie: czyszczenie + wartość tylko z zapisu; brak pola → brak członkostw.
-  const loadIdx = src.indexOf('const savedStockpileOwners: unknown = saved.meta?.autoRationsStockpileOwners;');
-  check('(3) wczytanie czyta meta.autoRationsStockpileOwners', loadIdx >= 0);
-  const loadBlock = loadIdx >= 0 ? src.slice(loadIdx - 80, loadIdx + 420) : '';
-  check('(3) wczytanie: zbiór czyszczony przed odczytem zapisu',
-    /autoRationsStockpileOwners\.clear\(\);\s*const savedStockpileOwners/.test(loadBlock));
-  check('(3) wczytanie: dodanie tylko gdy pole jest tablicą (stary zapis bez pola = wyłączone)',
-    /if \(Array\.isArray\(savedStockpileOwners\)\)/.test(loadBlock));
-  check('(3) wczytanie: członkostwo wg zapisu (includes), zapis false zostaje false',
-    /if \(savedStockpileOwners\.includes\(ownerId\)\) autoRationsStockpileOwners\.add\(ownerId\);/.test(loadBlock));
-
-  // (4) Zapis: serializacja nadal zapisuje zbiór (round-trip).
-  check('(4) zapis gry serializuje autoRationsStockpileOwners',
+  // C. Źródłowa sonda zapisu (round-trip).
+  check('(C1) zapis gry serializuje autoRationsStockpileOwners',
     /autoRationsStockpileOwners:\s*Array\.from\(autoRationsStockpileOwners\)/.test(src));
-
-  // Mutacja: bez domyślnej (sam clear) regex z (1) musi nie przejść.
-  const mutated = initBlock.replace(/for \(const ownerId of humanOwnerIds\) \{\s*autoRationsStockpileOwners\.add\(ownerId\);\s*\}/, '');
-  check('(5) mutacja (cofnięcie domyślnej) wykrywana przez regex (1)',
-    !/autoRationsStockpileOwners\.clear\(\);\s*for \(const ownerId of humanOwnerIds\) \{\s*autoRationsStockpileOwners\.add\(ownerId\);\s*\}/.test(mutated));
 
   console.log('\n' + (fail === 0 ? 'OK' : 'FAILED') + ` — pass ${pass}, fail ${fail}`);
   process.exit(fail === 0 ? 0 : 1);
