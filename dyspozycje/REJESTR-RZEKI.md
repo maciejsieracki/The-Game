@@ -7,3 +7,4 @@
 - 2026-12-09 ECHO (żywa rozmowa, właściciel) RIVBEST r3b: duża rzeka budowana od ujścia w morzu w głąb lądu; średnia startuje z dużej co N heksów, mała ze średniej co M heksów, N/M zależne od wielkości mapy — reguły ziaren do ustalenia (pytanie ABC po inwentaryzacji, nie wybieram sam). Workflow r3 przerwany i uruchomiony od nowa (nie nieudana runda).
 - 2026-12-09 ECHO (żywa rozmowa, właściciel) RIVBEST r3c: rozgałęzienia idą od rodzica aż zatrzymają się 1 heks od INNEJ rzeki (nie wpadają do niej), omijają góry; znaczenie „1 heks” do potwierdzenia.
 - 2026-12-09 polecenie właściciela: przerwać wszystkie trwające testy; testy dopiero po wprowadzeniu zmian. Procesy testów zabite, run r3 zatrzymany (niedokończone zmiany Operatora zapisane jako patch), uruchomiony od nowa z zakazem testów do commitu.
+- 2026-12-09 polecenie właściciela: najpierw szczegółowy plan parametrów (typ×rozmiar×klasa×poziom); run r3 zatrzymany do decyzji; plan: PLAN-PARAMETROW-RZEK.md.
