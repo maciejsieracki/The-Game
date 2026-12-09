@@ -1,16 +1,17 @@
 STATUS: BLOCK
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1
-GOAL: gdy jednostka wrecz dochodzi do wroga i zatrzymuje sie bez ciosu (zasada pierwszego zblizenia, zatrzask _meleeLatched nieustawiony), scena bitwy pokazuje napis „Cios w następnej turze” (etykieta nad jednostka, ok. 2,2 s) oraz wpis w logu bitwy. Zmiana wylacznie warstwy wyswietlania; logika walki, warunki, kolejnosc i ciosy bez zmian.
-ZMIANY/COMMIT: allowlista: gra/src/battle/battleScene.ts (+37 linii: metoda _noteStrikeNextTurn przed _spawnDamageLabel oraz jedno wywolanie w _advanceStep w galezi zasiegu przed done(), znacznik /*STOP_HINT*/). Brak nowego testu i brak zmian w gra/data. SHA commita: podane w polu sha wyniku.
+GOAL: oznaczenie „Cios w następnej turze” przy jednostce zatrzymanej przez regułę pierwszego zbliżenia; zero zmiany wyników bitew (Q113=B)
+ZMIANY/COMMIT: runda 2/5, baza 08d15066b. Zmieniono gra/src/battle/battleScene.ts (hook _noteStrikeNextTurn dostaje pick(): oznaczenie tylko gdy jest cel do ciosu, jednostka żywa i nierozbita; 4 miejsca wywołania przekazują pick) oraz gra/tools/battle-first-strike-stop-hint-test.cjs (regex zaktualizowane; nowe H2c: straż pick(); mutacja usuwa straż -> FAIL). Brak zmian w logice walki, kolejności, MP, ciosach.
 TESTY:
-- baza 208e3dc38, kandydat: tsc --noEmit -> tylko znany blad eventViewport.ts:38 (TS2488), bez nowych.
-- bramki referencyjne (kandydat): logic-test LOGIC OK 213/213; tech-tree-test 20 pass 0 fail; research-test 33/0; unit-replace-test 21/21; combat-test 6/6.
-- battle-skip-equals-auto-resolve-test (kandydat): 42 ok, 0 fail (seed 7 auto=90992 ms, skip=90960 ms, tura 31).
-- tabela wynikow sondy battle-scene-probe.cjs (N=6, PAR=3, PATHS=pomin, HITS=pewne, FORTS=0,1, UNIT=Wojownik): plik JSON baza vs kandydat IDENTYCZNY (cmp). Zwyciezcy, straty, srednie ciosy i sekwencja ciosow takie same. ZAKRES NIEPELNY: tylko sciezka pomin i trafienia pewne; brak instant, manual-*, losowe i zestawu battle-* (12 plikow).
-- NIE ZMIERZONO: zrzut PRZED/PO w headless Chromium 1920x1080 (dpr 2) — wymog wizualny nie zamkniety; test mutacyjny (usuniecie hooka -> czerwien) nie napisany.
-BLOKADY: (1) brak zrzutow z zywej przegladarki (kryterium wizualne); (2) brak testu asercji „oznaczenie dokladnie gdy zadzialala regula” i mutacji; (3) tabela wynikow niepelna. Napis jest krotkotrwaly (2,2 s, jak etykieta obrazen) — „znika po pierwszym ciosie” nie jest realizowane wprost; decyzja do potwierdzenia w rundzie 2 (rekomendacja: trwaly znacznik do zatrzasku).
-RUNDY: 1/5 (ostatni werdykt: brak; decyzja wymagana: brak)
-NASTEPNY KROK: runda 2 Operatora — (a) zrzut PRZED/PO w headless Chromium (scena 1 na 1), (b) test mutacyjny w gra/tools/, (c) rozszerzona tabela sondy (PATHS=pomin,instant, HITS=losowe,pewne, N>=20) i reprezentatywne testy battle-*.
+- battle-first-strike-stop-hint-test.cjs: 9 pass / 0 fail; mutacja (bez !pick()) -> FAIL
+- tsc --noEmit: tylko przedistniejący błąd eventViewport.ts:38
+- logic-test 213/213; tech-tree-test 20/0; research-test ALL GREEN; unit-replace-test 21/21; combat-test passed
+- battle-skip-equals-auto-resolve-test: 42 ok, 0 fail
+- Pick-helpery (_cavAdjacentNonSpear, _pickAdjacentTargetByPriority, _priorityScore, _cavPriority) przeczytane: brak przypisań do stanu. Nie zmierzono dynamicznie.
+- NIE ZMIERZONO: tabela IDENTYCZNE wyników (AUTO/instant/ręczny, >=20 ziaren, 12 testów battle-* baza vs kandydat).
+- NIE ZMIERZONO: dowód wizualny KROK 5 (zrzuty Chromium 1920x1080 dpr 2 PRZED/PO zatrzymaniu i PO ciosie). Bez tego temat wizualny NIE jest zamknięty.
+BLOKADY: (1) brak zrzutów z żywej przeglądarki (KROK 5, twardy); (2) brak tabeli IDENTYCZNE (KROK 3); (3) symetria i tryb ręczny (KROK 4) tylko strukturalnie. Log bitwy: wpis log.push pozostał (battle-skip-equals-auto-resolve przechodzi); nie zbadano, czy inne bramki hashują log.
+RUNDY: 2/5
+NASTĘPNY KROK: runda 3 - zrzuty Chromium (scena 1 na 1, PRZED/PO/PO ciosie), tabela IDENTYCZNE przed/po, 12 testów battle-*.
 DEPLOY/PUSH: NIE WYKONANO
-UWAGI-DLA-ORKIESTRATORA: zachowanie zatrzymania przy wrogu dotyczy tez sytuacji, gdy zatrzask nie jest ustawiony przez zwarcie wielu jednostek (ta sama logika) — nie sprawdzano.

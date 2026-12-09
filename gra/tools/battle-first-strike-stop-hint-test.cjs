@@ -48,7 +48,7 @@ for (const i of strikeCallIdx) {
   // szukamy w oknie 3 linii: hook zanim wystapi done()
   let ok = false;
   for (let j = i + 1; j <= i + 3 && j < lines.length; j++) {
-    if (/_noteStrikeNextTurn\(ru\)/.test(lines[j])) { ok = true; break; }
+    if (/_noteStrikeNextTurn\(ru, /.test(lines[j])) { ok = true; break; }
     if (/\bdone\(\)/.test(lines[j])) break;
   }
   if (ok) hookSites++; else missing.push(i + 1);
@@ -57,12 +57,14 @@ check('H1b hook _noteStrikeNextTurn przed done() w KAZDYM z 4 miejsc', hookSites
   'brak hooka przy liniach: ' + missing.join(', '));
 
 // H2: straz w definicji hooka
-const defIdx = lines.findIndex(l => /private _noteStrikeNextTurn\(ru: RuntimeBattleUnit\): void \{/.test(l));
+const defIdx = lines.findIndex(l => /private _noteStrikeNextTurn\(ru: RuntimeBattleUnit, pick: \(\) => RuntimeBattleUnit \| null\): void \{/.test(l));
 check('H2a definicja _noteStrikeNextTurn istnieje', defIdx >= 0);
 if (defIdx >= 0) {
-  const guard = lines[defIdx + 1] || '';
+  const guard = lines.slice(defIdx + 1, defIdx + 6).join('\n');
   check('H2b straz: _autoBatchPlanning, _meleeLatched, canShoot',
     /_autoBatchPlanning/.test(guard) && /_meleeLatched/.test(guard) && /canShoot\(ru\)/.test(guard), guard.trim());
+  // H2c: oznaczenie tylko gdy jest cel do ciosu (przypadek „brak celu” nie jest zatrzymaniem przez regule)
+  check('H2c straz: pick() zwraca cel (brak celu = brak oznaczenia)', /!pick\(\)/.test(guard));
 }
 
 // H3: trwaly znacznik + usuwanie

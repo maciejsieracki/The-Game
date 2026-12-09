@@ -6763,7 +6763,7 @@ export class BattleScene {
       if (this.finished) { done(); return; }
       if (this._cavAdjacentNonSpear(ru)) {
         if (this._strikeOnArrival(ru, () => this._cavAdjacentNonSpear(ru), done)) return;
-        this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
+        this._noteStrikeNextTurn(ru, () => this._cavAdjacentNonSpear(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       if (ru.moveLeft > 0) {
@@ -6824,7 +6824,7 @@ export class BattleScene {
       // turn); else keep maneuvering while movement remains.
       if (this._cavAdjacentNonSpear(ru)) {
         if (this._strikeOnArrival(ru, () => this._cavAdjacentNonSpear(ru), done)) return;
-        this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
+        this._noteStrikeNextTurn(ru, () => this._cavAdjacentNonSpear(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       if (ru.moveLeft > 0) {
@@ -8709,7 +8709,7 @@ export class BattleScene {
             if (this.finished) { done(); return; }
             if (this._canAttackFrom(ru, ru.q, ru.r)) {
               if (this._strikeOnArrival(ru, () => this._pickAdjacentTargetByPriority(ru), done)) return;
-              this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
+              this._noteStrikeNextTurn(ru, () => this._pickAdjacentTargetByPriority(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
               done(); return;
             }
             if (ru.moveLeft > 0) {
@@ -8771,7 +8771,7 @@ export class BattleScene {
       // Po zatrzasku wzwarcia: cios na dojsciu (_strikeOnArrival), potem ruch dalej (_continueAfterStrike).
       if (this._canAttackFrom(ru, ru.q, ru.r)) {
         if (this._strikeOnArrival(ru, () => this._pickAdjacentTargetByPriority(ru), done)) return;
-        this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
+        this._noteStrikeNextTurn(ru, () => this._pickAdjacentTargetByPriority(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       // Otherwise keep advancing while movement remains this turn.
@@ -10569,8 +10569,9 @@ export class BattleScene {
    * bez ciosu (zasada pierwszego zblizenia, zatrzask _meleeLatched jeszcze nieustawiony), pokazuje napis
    * „Cios w następnej turze” i wpis w logu. Tylko warstwa wyswietlania -- nie zmienia logiki walki.
    */
-  private _noteStrikeNextTurn(ru: RuntimeBattleUnit): void {
-    if (this._autoBatchPlanning || this._meleeLatched || canShoot(ru)) return;
+  private _noteStrikeNextTurn(ru: RuntimeBattleUnit, pick: () => RuntimeBattleUnit | null): void {
+    // Tylko zatrzymanie z reguly pierwszego zblizenia: jest cel do ciosu, zatrzask jeszcze nieustawiony, jednostka zywa i nie rozbita.
+    if (this._autoBatchPlanning || this._meleeLatched || canShoot(ru) || ru.routed || ru.dead || ru.removed || !pick()) return;
     this.log.push(ru.bu.nazwa + ' zatrzymuje się przy wrogu: Cios w następnej turze.');
     if (this._ffActive) return;
     const el = document.createElement('div');
