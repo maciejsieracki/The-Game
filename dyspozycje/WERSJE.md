@@ -1,3 +1,9 @@
+## ROBOCZA 3a5cd8fa -- 2026-12-09 -- FALA 980: Higiena kodu obozu łowieckiego i wspólny wybór Chromium w testach (testowa)
+
+- Usunięty martwy wpis TERRAIN_ALLOW.lodzie_rybackie (zero zmiany zachowania gry, tabela teren×łodzie przed/po identyczna; HYGLODZIE) oraz jeden wspólny wybór Chromium w 24 testach live (CHROMEFB, tylko testy). Gra bez zmian po stronie gracza.
+- Weryfikacja: Merge FC 4cac000df (HYGLODZIE) i 144e38d40 (CHROMEFB) na main d16e1d044: logic-test 213/213, terrain-allow-lodzie-dead-entry 0 FAIL, oboz-lowiecki-las-znika-render 28/0, any-forest 32/0, wymaga-tartaku 33/0, highlight-lifecycle 39/0, chrome-path-helper 9/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38
+- Limity: Przedistniejący czerwony oboz-lowiecki-las-test na mapie 42 (1 FAIL); NIE ZMIERZONO: porównanie testów obozu z bazą, pozostałe przepięte testy live (CHROMEFB)
+
 ## ROBOCZA 9c76a93a -- 2026-12-09 -- FALA 979: Zapasy żywności domyślnie włączone w nowej grze (testowa)
 
 - Nowa gra startuje z włączonym „Korzystaj z zapasów” (decyzja właściciela Q110=A): miasta gracza od pierwszej tury żywią się z magazynu jak u komputera; AI i wczytywanie zapisów bez zmian (zapis bez pola = wyłączone jak dotąd); dodatkowo poprawione testy kreatora (3 testy: administrators-wizard, adv-apply-btn, world-detail-wizard-live) — STOCKDEF, TDWIZ2.

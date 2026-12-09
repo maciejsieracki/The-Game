@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-  "bundleSha256": "515291fe78938db16b49d35a2711b1591b719b3d2bcfb3226b05c4dd6024bf72",
-  "bundleBytes": 17840039,
+  "bundleMd5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+  "bundleSha256": "3a01c1b347630289c931a093dfd7cfa2b3088d9e129a006b064e817e5d050b46",
+  "bundleBytes": 17839987,
   "sourceSnapshot": {
-    "source": "origin/main 3e81324e8 + STOCKDEF r1 (refs/keep/STOCKDEF-r1-fc 3e20b1363) + TDWIZ2 r1 (refs/keep/TDWIZ2-r1-fc 4d433bde3)",
+    "source": "origin/main d16e1d044 + HYGLODZIE r1 (refs/keep/HYGLODZIE-r1-fc 058f4a2f2) + CHROMEFB r1 (refs/keep/CHROMEFB-r1-fc 3b7a917ec)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 979: Nowa gra startuje z włączonym „Korzystaj z zapasów” (decyzja właściciela Q110=A): miasta gracza od pierwszej tury żywią się z magazynu jak u komputera; AI i wczytywanie zapisów bez zmian (zapis bez pola = wyłączone jak dotąd); dodatkowo poprawione testy kreatora (3 testy: administrators-wizard, adv-apply-btn, world-detail-wizard-live) — STOCKDEF, TDWIZ2."
+    "FALA 980: Usunięty martwy wpis TERRAIN_ALLOW.lodzie_rybackie (zero zmiany zachowania gry, tabela teren×łodzie przed/po identyczna; HYGLODZIE) oraz jeden wspólny wybór Chromium w 24 testach live (CHROMEFB, tylko testy). Gra bez zmian po stronie gracza."
   ],
   "verification": [
-    "Merge FC 7f61a9f04 na main 3e81324e8 (merge 7bfb783af) + testy 133c6ebda: logic-test 213/213, stockpile-default-on-test 11/0 (baza fail 3), newgame-defaults 62/0, building-resource-visibility 15/0, wiki-rules-text-guard 18/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38"
+    "Merge FC 4cac000df (HYGLODZIE) i 144e38d40 (CHROMEFB) na main d16e1d044: logic-test 213/213, terrain-allow-lodzie-dead-entry 0 FAIL, oboz-lowiecki-las-znika-render 28/0, any-forest 32/0, wymaga-tartaku 33/0, highlight-lifecycle 39/0, chrome-path-helper 9/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38"
   ],
   "limits": [
-    "NIE ZMIERZONO: pomiar 40 tur (ziarno 42, Egipt), test live w przeglądarce, ręczny przegląd tekstów wiki/poradnika pod kątem „domyślnie wyłączone”; autowyzywienie-stan-przycisku-test i empire-stockpile-toggle-style nie uruchomione (esbuild: brak loadera .webp)"
+    "Przedistniejący czerwony oboz-lowiecki-las-test na mapie 42 (1 FAIL); NIE ZMIERZONO: porównanie testów obozu z bazą, pozostałe przepięte testy live (CHROMEFB)"
   ],
-  "finalControl": "FC PASS-WITH-NOTES (STOCKDEF 3e20b1363, TDWIZ2 4d433bde3)",
+  "finalControl": "FC PASS-WITH-NOTES (HYGLODZIE 058f4a2f2, CHROMEFB 3b7a917ec)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-09T15:49:34",
+  "hubGeneratedAt": "2026-12-09T17:36:23",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
-      "sizeBytes": 17840039
+      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+      "sizeBytes": 17839987
     }
   ],
-  "md5": "9c76a93a5d8b2a8f54fcf24ee0301ce8",
+  "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
