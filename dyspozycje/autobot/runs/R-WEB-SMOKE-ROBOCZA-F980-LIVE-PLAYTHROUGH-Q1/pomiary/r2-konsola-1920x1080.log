@@ -1,0 +1,1279 @@
+[log] [Diag:boot] start
+[startGroup] [The Game] Dane wczytane
+[log] Jednostki: 75, Technologie: 32
+[endGroup] console.groupEnd
+[info] [civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[info] [civ] mapGen ms | prep=2 terrain=24 landSea=204 relief=93 coast=19 riversMain=145 riversFill=467 forest=5 deposits=9 starts=99 total=1066
+[warning] [.WebGL-0x26e4001c1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[info] [civ] riverRenderStage 3
+[info] [civ] buildScene ms | hexes=68 coast=4 overlays=5 rivers=40 tail=14 total=131 | hexCount=1008 overlaysN=8 riverStage=3
+[info] [civ] buildScene detail heksy | alokacja=23 pryzmy=14 instancjeReliefu=2 styledWPetli=0 brzegWPetli=7 pustynia=13 finalizacja=0
+[info] [civ] buildScene detail nakladki | scalMerge=5 instancjePlazaWydmy=0 collapsed=5 skipMerged=0 skipLight=3
+[log] [main] hodowla złoże meshes synced · resource overlays: 58
+[log] [Diag:session] resetStuckInteractiveState
+[warning] [.WebGL-0x26e4001c1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [NewGame] Nacja gracza: Grecy (grecy)
+[log] [NewGame] AI nacje: {1: chinczycy, 2: zulusi, 3: harappa, 4: egipt, 5: sumer, 6: inkowie}
+[log] [NewGame] tempoGry = standardowa · kosztJednostekPace = normalny · buildingCostPace = normalny · wzrostLudnosciPace = normalny · ruchSwiataPace = normalny · epoka= 1 (kamien) · typSwiata= kontynenty (Kontynenty) · jakoscMapy= Średnia → render=medium, mapDetail=medium · advanced={"barbariansLevel":"normalny","battleAlwaysManual":true,"hitMode":"pewne","wzrostSurowcowZEpoka":false,"diplomacyWarLevel":"latwa","kulturaReligiaLevel":"latwy","kulturaReligiaLevelAI":"latwy","victoryMode":"moc_i_dominacja","buildingCostPace":"normalny","kosztJednostekPace":"normalny","wzrostLudnosciPace":"normalny","ruchSwiataPace":"normalny","landFractionPercent":30,"landFractionCustom":false,"cityStateDifficultyOverride":"normal","cityLimitBase":10}
+[log] [NewGame] Tech wcześniejszych epok: 0 · epoka start= kamien
+[info] [civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[info] [civ] mapGen ms | prep=12 terrain=112 landSea=1469 relief=1524 coast=267 riversMain=5053 riversFill=20236 forest=55 deposits=196 starts=2160 total=31084
+[info] [civ] riverRenderStage 3
+[info] [civ] buildScene ms | hexes=670 coast=17 overlays=19 rivers=3890 tail=19 total=4615 | hexCount=20160 overlaysN=112 riverStage=3
+[info] [civ] buildScene detail heksy | alokacja=63 pryzmy=160 instancjeReliefu=24 styledWPetli=1 brzegWPetli=27 pustynia=82 finalizacja=0
+[info] [civ] buildScene detail nakladki | scalMerge=19 instancjePlazaWydmy=0 collapsed=36 skipMerged=0 skipLight=76
+[log] [ClusterStart] typ=grecy rywale=6 (deferred) foreignAI=42 (deferred) typow=7
+[log] [NewGame] StartPreview: Ateny · rywale= 6 · typy= 7
+[info] [civ-perf] postScene — init sceny: 2 ms
+[info] [civ-perf] postScene — kamera: 0 ms
+[info] [civ-perf] postScene — renderery jednostek: 14 ms
+[info] [civ-perf] postScene — renderery miast: 19 ms
+[info] [civ-perf] postScene — markery oblężenia i cuda: 9 ms
+[info] [civ-perf] postScene — plan klastra startowego: 803 ms
+[info] [civ-perf] postScene — mgła startowa: 254 ms
+[info] [civ-perf] postScene — nakładki zasobów (defer): 4 ms
+[log] [NewGame] Mapa: 168x120 seed=95194 typ=kontynenty rywale=6 typy=7
+[info] [civ-perf] wall-clock Nowa gra → hide overlay: 37494 ms (postScene/finishLoading=1105 ms)
+[info] [civ-perf] === Civ — raport czasów ładowania mapy ===
+Data: 9.12.2026, 20:17:19
+rozmiar: Standardowy · kształt: Kontynenty
+20160 heksów · nakładek 112
+
+GENERATOR (ms):
+  Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)
+  Przygotowanie siatki: 12 ms
+  Klimat i teren bazowy: 112 ms
+  Ląd i ocean: 1469 ms
+  Relief (góry i wzgórza): 1524 ms
+  Płytkie morze: 267 ms
+  Rzeki — główne: 5053 ms
+  Rzeki — uzupełnianie: 20236 ms
+  Las i roślinność: 55 ms
+  Złoża mineralne: 196 ms
+  Pozycje startowe: 2160 ms
+  RAZEM: 31084 ms
+
+SCENA (ms):
+  Heksy: 670 ms
+  Brzeg: 17 ms
+  Nakładki: 19 ms
+  Rzeki: 3890 ms
+  Finał: 19 ms
+  RAZEM: 4615 ms
+
+Heksy — podetapy (ms):
+  alokacja=63 pryzmy=160 relief=24
+  styled=1 brzeg=27 pustynia=82 fin=0
+
+Nakładki — podetapy (ms):
+  scalMerge=19 instancje=0 collapsed=36 skipMerged=0 skipLight=76
+
+RAZEM (generator + scena): 35699 ms
+
+PO SCENIE / CAŁOŚĆ (ms):
+  Przekazanie z workera (ponad fazy gen): 606 ms
+  Po scenie / finishLoading: 1105 ms
+  WALL-CLOCK (Nowa gra → hide overlay): 37494 ms
+  Niemierzone (wall − suma faz): 84 ms
+
+POST-SCENE — podkroki (ms):
+  init sceny: 2 ms
+  kamera: 0 ms
+  renderery jednostek: 14 ms
+  renderery miast: 19 ms
+  markery oblężenia i cuda: 9 ms
+  plan klastra startowego: 803 ms
+  mgła startowa: 254 ms
+  nakładki zasobów (defer): 4 ms
+  RAZEM podkroki: 1105 ms
+
+Stempel builda: CIV-BUILD-STAMP-PENDING
+[warning] [.WebGL-0x26e4001c1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[info] [civ-perf] deferred resourceOverlays (post-hide): 1526 meshes in 875 ms
+[warning] [.WebGL-0x26e4001c1600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] [ClusterStart] deferred same-type rivals=6/6 epokaStart=kamien (actual player capital @ 39,59)
+[log] [ClusterStart] deferred foreign clusters=42/42
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 1
+[log] [Ekonomia] Tura 2: gracz(1 os.) ¤=2 N=4 Praca=2 | mapa(49 os.) ¤=71 N=207 Praca=131 wzrost=0 głód=0
+[log] [Porzadek] Tura 2 Ateny: tier=order porPct=120.0 szPct=100.7 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Sparta: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Korynt: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Teby: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Argos: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Milet: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Cusco: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Vilcabamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Rzym: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Akwileja: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Uruk: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Nippur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Eridu: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 uMgungundlovu: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Ondini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Ulundi: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Nobamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Xi'an: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Luoyang: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Pekin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Kaifeng: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Hangzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 2 Suzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-1 tura=2
+[log] [AI 1] Zbadano: Obróbka drewna (-20 nauki)
+[log] [Chatka] Owner 1: Chatka: +25 postępu badań (Obróbka drewna)
+[log] [Chatka] Owner 8: Chatka (skarb): +39 złota
+[log] [Chatka] Owner 15: Chatka (skarb): +45 złota
+[log] [Chatka] Owner 22: Chatka (skarb): +48 złota
+[log] [AI 36] Zbadano: Obróbka drewna (-20 nauki)
+[log] [Chatka] Owner 36: Chatka: +25 postępu badań (Obróbka drewna)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 2
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 2
+[log] [Ekonomia] Tura 3: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=71 N=207 Praca=153 wzrost=0 głód=0
+[log] [AI 36] Zbadano: Rolnictwo (-20 nauki)
+[log] [Porzadek] Tura 3 Ateny: tier=order porPct=120.0 szPct=100.7 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Sparta: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Korynt: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Teby: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Argos: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Milet: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Memfis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Cusco: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Vilcabamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Rzym: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Akwileja: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Uruk: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Nippur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Eridu: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 uMgungundlovu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Ondini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Ulundi: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Nobamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Xi'an: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Luoyang: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Pekin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Kaifeng: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Hangzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 3 Suzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-2 tura=3
+[log] [Rekrutacja] Cusco: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 8] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [Chatka] Owner 8: Chatka (skarb): +42 złota
+[log] [Rekrutacja] Rzym: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [Rekrutacja] Rzym: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 15] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [Chatka] Owner 15: Chatka (skarb): +32 złota
+[log] [Rekrutacja] Uruk: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 22] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [Chatka] Owner 29: Chatka (skarb): +20 złota
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 3
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 3
+[log] [Ekonomia] Tura 4: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=71 N=207 Praca=153 wzrost=0 głód=0
+[log] [AI 46] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 15] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 21] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 37] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 41] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 42] Zbadano: Obróbka drewna (-20 nauki)
+[log] [Porzadek] Tura 4 Ateny: tier=order porPct=120.0 szPct=100.7 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Sparta: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Korynt: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Teby: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Argos: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Milet: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Memfis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Cusco: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 4 Cusco: Zwiadowca gotowa @ (129,63)
+[log] [Porzadek] Tura 4 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Vilcabamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Rzym: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 4 Rzym: Wojownik gotowa @ (129,34)
+[log] [Porzadek] Tura 4 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Akwileja: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Uruk: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 4 Uruk: Zwiadowca gotowa @ (75,51)
+[log] [Porzadek] Tura 4 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Nippur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Eridu: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 uMgungundlovu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Ondini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Ulundi: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Nobamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Xi'an: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Luoyang: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Pekin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Kaifeng: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Hangzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 4 Suzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-3 tura=4
+[log] [Chatka] Owner 1: Chatka (skarb): +39 złota
+[log] [Rekrutacja] Rzym: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 15] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [AI 15] Wycinka @ (128,34) (-2.5 Pracy, +50 Drewna)
+[log] [Chatka] Owner 15: Chatka: dołączyła jednostka — Zwiadowca
+[log] [Rekrutacja] uMgungundlovu: Zwiadowca oplacone 6 — kolejka x1 (−0 MP)
+[log] [AI 29] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [Chatka] Owner 29: Chatka (skarb): +36 złota
+[log] [AI 36] Wycinka @ (33,31) (-2.5 Pracy, +50 Drewna)
+[log] [AI 36] Zbadano: Łowiectwo (-20 nauki)
+[log] [Chatka] Owner 36: Chatka: +25 postępu badań (Łowiectwo)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 4
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 4
+[log] [Ekonomia] Tura 5: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=71 N=203 Praca=149 wzrost=0 głód=0
+[log] [AI 43] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 44] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 45] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 48] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 8] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 12] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 14] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 22] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 23] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 27] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 30] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 31] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 34] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 35] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 36] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 38] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 40] Zbadano: Obróbka drewna (-20 nauki)
+[log] [Porzadek] Tura 5 Ateny: tier=order porPct=120.0 szPct=100.7 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Sparta: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Korynt: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Teby: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Argos: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Milet: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Memfis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Cusco: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Vilcabamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Rzym: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 5 Rzym: Zwiadowca gotowa @ (129,34)
+[log] [Porzadek] Tura 5 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Akwileja: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Uruk: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Nippur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Eridu: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 uMgungundlovu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 5 uMgungundlovu: Zwiadowca gotowa @ (34,87)
+[log] [Porzadek] Tura 5 Ondini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Ulundi: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Nobamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Xi'an: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Luoyang: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Pekin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Kaifeng: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Hangzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 5 Suzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-4 tura=5
+[log] [Rekrutacja] Memfis: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [Rekrutacja] Memfis: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 1] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [AI 8] Zbadano: Rolnictwo (-20 nauki)
+[log] [Chatka] Owner 8: Chatka: +25 postępu badań (Rolnictwo)
+[log] [Chatka] Owner 8: Chatka (skarb): +37 złota
+[log] [Chatka] Owner 15: Chatka (skarb): +23 złota
+[log] [Rekrutacja] Uruk: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [Rekrutacja] uMgungundlovu: Wojownik oplacone 8 — kolejka x1 (−1000 MP)
+[log] [Chatka] Owner 29: Chatka: dołączyła jednostka — Zwiadowca
+[log] [Rekrutacja] Ulundi: Wojownik oplacone 8 — kolejka x1 (−1000 MP)
+[log] [AI 31] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Nodwengu: Wojownik oplacone 8 — kolejka x1 (−1000 MP)
+[log] [AI 35] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Xi'an: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 36] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [Chatka] Owner 36: Chatka (skarb): +25 złota
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 5
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 5
+[log] [Ekonomia] Tura 6: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=71 N=203 Praca=149 wzrost=0 głód=0
+[log] [AI 5] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 16] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 18] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 19] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 25] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 28] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 32] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 33] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 39] Zbadano: Obróbka drewna (-20 nauki)
+[log] [Nauka] Tura 6: <span style="display:inline-flex;width:16px;height:16px;vertical-align:-3px;margin-right:5px;color:#e8d88a"><svg height="16" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 5 15.5"></path><path d="M13.5 4.2l5.2 5.2-3.1 1.4-3.5-3.5Z"></path><path d="M4 19.5h7M6 17.3h3.5"></path></svg></span>Zbadano: Obróbka drewna (-20 nauki)
+[log] [Nauka] Skarbiec=10 Nauka=0 Epoka=1 Zbadane=1
+[log] [Porzadek] Tura 6 Ateny: tier=order porPct=120.0 szPct=100.7 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Sparta: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Korynt: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Teby: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Argos: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Milet: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Memfis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 Memfis: Wojownik gotowa @ (92,62)
+[log] [Porzadek] Tura 6 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Cusco: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Vilcabamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Rzym: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 Rzym: Zwiadowca gotowa @ (129,34)
+[log] [Porzadek] Tura 6 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Akwileja: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Uruk: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 Uruk: Wojownik gotowa @ (75,51)
+[log] [Porzadek] Tura 6 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Nippur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Eridu: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 uMgungundlovu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 uMgungundlovu: Wojownik gotowa @ (34,87)
+[log] [Porzadek] Tura 6 Ondini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Ulundi: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 Ulundi: Wojownik gotowa @ (29,92)
+[log] [Porzadek] Tura 6 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Nobamba: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 Nodwengu: Wojownik gotowa @ (41,89)
+[log] [Porzadek] Tura 6 Xi'an: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 6 Xi'an: Zwiadowca gotowa @ (33,32)
+[log] [Porzadek] Tura 6 Luoyang: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Pekin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Kaifeng: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Hangzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 6 Suzhou: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-5 tura=6
+[log] [Rekrutacja] Sparta: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 43] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Korynt: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 44] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Teby: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 45] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Milet: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 48] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Memfis: Zwiadowca oplacone 8 — kolejka x1 (−0 MP)
+[log] [AI 1] Zakup jednostki za Skarbiec: Zwiadowca
+[log] [AI 1] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 1] Zbadano: Łowiectwo (-20 nauki)
+[log] [Chatka] Owner 1: Chatka: +25 postępu badań (Rolnictwo)
+[log] [Rekrutacja] Elefantyna: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 5] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 15: Chatka (skarb): +35 złota
+[log] [AI 15] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 15] Zbadano: Łowiectwo (-20 nauki)
+[log] [Chatka] Owner 15: Chatka: +25 postępu badań (Rolnictwo)
+[log] [Rekrutacja] Akwileja: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 21] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Ur: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 23] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 35: Chatka (skarb): +23 złota
+[log] [Rekrutacja] Xi'an: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [Chatka] Owner 36: Chatka: +25 postępu badań (Garncarstwo)
+[log] [Rekrutacja] Luoyang: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 37] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Hangzhou: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 41] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Suzhou: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 42] Zakup jednostki za Skarbiec: Wojownik
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 6
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 6
+[log] [Ekonomia] Tura 7: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=71 N=203 Praca=149 wzrost=0 głód=0
+[log] [AI 46] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 8] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 21] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 37] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 41] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 42] Zbadano: Rolnictwo (-20 nauki)
+[log] [Porzadek] Tura 7 Ateny: tier=order porPct=120.0 szPct=97.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Sparta: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Sparta: Wojownik gotowa @ (39,64)
+[log] [Porzadek] Tura 7 Korynt: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Korynt: Wojownik gotowa @ (40,54)
+[log] [Porzadek] Tura 7 Teby: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Teby: Wojownik gotowa @ (44,55)
+[log] [Porzadek] Tura 7 Argos: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Milet: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Milet: Wojownik gotowa @ (40,49)
+[log] [Porzadek] Tura 7 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Memfis: Zwiadowca gotowa @ (92,62)
+[log] [Porzadek] Tura 7 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Elefantyna: Wojownik gotowa @ (92,67)
+[log] [Porzadek] Tura 7 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Cusco: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Rzym: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Akwileja: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Akwileja: Wojownik gotowa @ (134,34)
+[log] [Porzadek] Tura 7 Uruk: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Ur: Wojownik gotowa @ (70,51)
+[log] [Porzadek] Tura 7 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Nippur: tier=order porPct=112.4 szPct=104.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Eridu: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 uMgungundlovu: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Ondini: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Ulundi: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Nobamba: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Xi'an: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Xi'an: Wojownik gotowa @ (33,32)
+[log] [Porzadek] Tura 7 Luoyang: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Luoyang: Wojownik gotowa @ (28,32)
+[log] [Porzadek] Tura 7 Pekin: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Kaifeng: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 7 Hangzhou: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Hangzhou: Wojownik gotowa @ (38,27)
+[log] [Porzadek] Tura 7 Suzhou: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 7 Suzhou: Wojownik gotowa @ (38,32)
+[log] [Chatka] Owner 43: Chatka: dołączyła jednostka — Zwiadowca
+[log] [AI 44] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 44] Zbadano: Łowiectwo (-20 nauki)
+[log] [Chatka] Owner 44: Chatka: +25 postępu badań (Rolnictwo)
+[log] [Chatka] Owner 45: Chatka (skarb): +37 złota
+[log] [AI 48] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 48] Zbadano: Łowiectwo (-20 nauki)
+[log] [Chatka] Owner 48: Chatka: +25 postępu badań (Rolnictwo)
+[log] [Autosave] rotacyjny slot=autosave-6 tura=7
+[log] [AI 1] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [Chatka] Owner 1: Chatka: +25 postępu badań (Oswojenie zwierząt)
+[log] [AI 8] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [Chatka] Owner 8: Chatka: +25 postępu badań (Oswojenie zwierząt)
+[log] [AI 15] Ulepszenie: farma @ (129,34) (-20 Pracy)
+[log] [AI 15] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [Chatka] Owner 15: Chatka: +25 postępu badań (Oswojenie zwierząt)
+[log] [Chatka] Owner 23: Chatka (skarb): +27 złota
+[log] [AI 36] Ulepszenie: farma @ (33,32) (-20 Pracy)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 7
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 7
+[log] [Ekonomia] Tura 8: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=73 N=207 Praca=153 wzrost=0 głód=0
+[log] [AI 43] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 45] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 47] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 3] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 4] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 9] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 10] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 11] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 20] Zbadano: Obróbka drewna (-20 nauki)
+[log] [Porzadek] Tura 8 Ateny: tier=order porPct=120.0 szPct=97.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Sparta: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Korynt: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Teby: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Argos: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Milet: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 8 Memfis: Zwiadowca gotowa @ (92,62)
+[log] [Porzadek] Tura 8 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Abydos: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Nekhen: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Cusco: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Rzym: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 8 Rzym: budynek palac
+[log] [Porzadek] Tura 8 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Akwileja: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 8 Akwileja: budynek palac
+[log] [Porzadek] Tura 8 Uruk: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Ur: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Nippur: tier=order porPct=112.4 szPct=104.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Eridu: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Umma: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 uMgungundlovu: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Ondini: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Ulundi: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Nobamba: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Xi'an: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Luoyang: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Pekin: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Kaifeng: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Hangzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 8 Suzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-7 tura=8
+[log] [Chatka] Owner 1: Chatka (skarb): +26 złota
+[log] [Chatka] Owner 1: Chatka (skarb): +34 złota
+[log] [Chatka] Owner 5: Chatka: dołączyła jednostka — Zwiadowca
+[log] [AI 8] Ulepszenie: farma @ (129,63) (-20 Pracy)
+[log] [AI 15] Wycinka @ (128,35) (-2.5 Pracy, +50 Drewna)
+[log] [Chatka] Owner 15: Chatka: dołączyła jednostka — Zwiadowca
+[log] [AI 21] Wycinka @ (133,34) (-2.5 Pracy, +50 Drewna)
+[log] [AI 21] Ulepszenie: farma @ (134,34) (-20 Pracy)
+[log] [Rekrutacja] Uruk: Oszczepnik oplacone 6 — kolejka x1 (−1000 MP)
+[log] [AI 22] Zakup jednostki za Skarbiec: Oszczepnik
+[log] [Rekrutacja] Ur: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 23] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 29: Chatka (skarb): +39 złota
+[log] [Rekrutacja] Xi'an: Oszczepnik oplacone 6 — kolejka x1 (−1000 MP)
+[log] [AI 36] Zakup jednostki za Skarbiec: Oszczepnik
+[log] [Chatka] Owner 36: Chatka (skarb): +38 złota
+[log] [AI 37] Wycinka @ (27,32) (-2.5 Pracy, +50 Drewna)
+[log] [AI 37] Wycinka @ (27,33) (-2.5 Pracy, +50 Drewna)
+[log] [AI 37] Ulepszenie: farma @ (28,32) (-20 Pracy)
+[log] [AI 41] Wycinka @ (37,27) (-2.5 Pracy, +50 Drewna)
+[log] [AI 41] Wycinka @ (38,26) (-2.5 Pracy, +50 Drewna)
+[log] [AI 41] Ulepszenie: farma @ (38,27) (-20 Pracy)
+[log] [AI 42] Wycinka @ (37,32) (-2.5 Pracy, +50 Drewna)
+[log] [AI 42] Wycinka @ (37,33) (-2.5 Pracy, +50 Drewna)
+[log] [AI 42] Ulepszenie: farma @ (38,32) (-20 Pracy)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 8
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 8
+[log] [Ekonomia] Tura 9: gracz(1 os.) ¤=2 N=4 Praca=3 | mapa(49 os.) ¤=93 N=238 Praca=171 wzrost=0 głód=0
+[log] [AI 12] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 14] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 22] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 23] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 27] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 30] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 31] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 34] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 35] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 38] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 40] Zbadano: Rolnictwo (-20 nauki)
+[log] [Porzadek] Tura 9 Ateny: tier=order porPct=120.0 szPct=97.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Sparta: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Korynt: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Teby: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Argos: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Milet: tier=order porPct=115.8 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Heliopolis: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Abydos: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Nekhen: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Elefantyna: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Sais: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Cusco: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Machu Picchu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Ollantaytambo: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Sacsayhuamán: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Cajamarca: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Rzym: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Kapua: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Mediolan: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Akwileja: tier=order porPct=120.0 szPct=120.0 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Uruk: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 9 Uruk: budynek palac
+[log] [Rekrutacja] Tura 9 Uruk: Oszczepnik gotowa @ (75,51)
+[log] [Porzadek] Tura 9 Ur: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 9 Ur: Wojownik gotowa @ (70,51)
+[log] [Porzadek] Tura 9 Lagasz: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Kisz: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Nippur: tier=order porPct=112.4 szPct=104.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Eridu: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Umma: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 9 Umma: budynek palac
+[log] [Porzadek] Tura 9 uMgungundlovu: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Ondini: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Ulundi: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Nobamba: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Nodwengu: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Xi'an: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 9 Xi'an: budynek palac
+[log] [Rekrutacja] Tura 9 Xi'an: Oszczepnik gotowa @ (33,32)
+[log] [Porzadek] Tura 9 Luoyang: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 9 Luoyang: budynek palac
+[log] [Porzadek] Tura 9 Pekin: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Nankin: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Kaifeng: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 9 Hangzhou: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 9 Hangzhou: budynek palac
+[log] [Porzadek] Tura 9 Suzhou: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 9 Suzhou: budynek palac
+[log] [AI 43] Ulepszenie: farma @ (39,64) (-20 Pracy)
+[log] [AI 44] Ulepszenie: farma @ (40,54) (-20 Pracy)
+[log] [Rekrutacja] Teby: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 45] Zakup jednostki za Skarbiec: Wojownik
+[log] [AI 45] Ulepszenie: farma @ (44,55) (-20 Pracy)
+[log] [Chatka] Owner 45: Chatka (skarb): +22 złota
+[log] [Autosave] rotacyjny slot=autosave-8 tura=9
+[log] [AI 48] Ulepszenie: farma @ (40,49) (-20 Pracy)
+[log] [Chatka] Owner 1: Chatka: dołączyła jednostka — Zwiadowca
+[log] [Chatka] Owner 1: Chatka (skarb): +47 złota
+[log] [AI 5] Ulepszenie: tartak @ (92,66) (-25 Pracy)
+[log] [AI 5] Wycinka @ (93,71) (-2.5 Pracy, +50 Drewna)
+[log] [Chatka] Owner 8: Chatka (skarb): +48 złota
+[log] [AI 12] Wycinka @ (128,69) (-2.5 Pracy, +50 Drewna)
+[log] [AI 12] Ulepszenie: farma @ (129,68) (-20 Pracy)
+[log] [AI 14] Ulepszenie: farma @ (134,63) (-20 Pracy)
+[log] [AI 22] Ulepszenie: farma @ (76,50) (-20 Pracy)
+[log] [AI 22] Ulepszenie: farma @ (74,50) (-20 Pracy)
+[log] [AI 23] Ulepszenie: tartak @ (65,53) (-25 Pracy)
+[log] [AI 26] Wycinka @ (79,55) (-2.5 Pracy, +50 Drewna)
+[log] [AI 28] Ulepszenie: tartak @ (85,47) (-25 Pracy)
+[log] [AI 29] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 29] Zbadano: Rolnictwo (-20 nauki)
+[log] [Chatka] Owner 29: Chatka: +25 postępu badań (Obróbka drewna)
+[log] [Rekrutacja] Ulundi: Wojownik oplacone 8 — kolejka x1 (−1000 MP)
+[log] [AI 31] Zakup jednostki za Skarbiec: Wojownik
+[log] [AI 31] Ulepszenie: farma @ (29,92) (-20 Pracy)
+[log] [Rekrutacja] Nodwengu: Wojownik oplacone 8 — kolejka x1 (−1000 MP)
+[log] [AI 35] Zakup jednostki za Skarbiec: Wojownik
+[log] [AI 35] Wycinka @ (45,87) (-2.5 Pracy, +50 Drewna)
+[log] [AI 35] Wycinka @ (46,86) (-2.5 Pracy, +50 Drewna)
+[log] [AI 35] Ulepszenie: farma @ (41,89) (-20 Pracy)
+[log] [AI 36] Wycinka @ (33,33) (-2.5 Pracy, +50 Drewna)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 9
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 9
+[log] [Ekonomia] Tura 10: gracz(1 os.) ¤=3 N=7 Praca=5 | mapa(49 os.) ¤=129 N=331 Praca=227 wzrost=0 głód=0
+[log] [AI 44] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 46] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 48] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 2] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 6] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 17] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 21] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 24] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 26] Zbadano: Obróbka drewna (-20 nauki)
+[log] [AI 28] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 37] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 41] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 42] Zbadano: Łowiectwo (-20 nauki)
+[log] [Porzadek] Tura 10 Ateny: tier=order porPct=120.0 szPct=87.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Sparta: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Korynt: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Teby: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 10 Teby: Wojownik gotowa @ (44,55)
+[log] [Porzadek] Tura 10 Argos: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Milet: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Heliopolis: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Abydos: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Nekhen: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Elefantyna: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 10 Elefantyna: budynek palac
+[log] [Porzadek] Tura 10 Sais: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Cusco: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 10 Cusco: budynek palac
+[log] [Porzadek] Tura 10 Machu Picchu: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Ollantaytambo: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Sacsayhuamán: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Cajamarca: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Rzym: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Ostia: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Kapua: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 10 Kapua: budynek palac
+[log] [Porzadek] Tura 10 Pompeje: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Tarent: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Mediolan: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Akwileja: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Uruk: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Ur: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 10 Ur: budynek palac
+[log] [Porzadek] Tura 10 Lagasz: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Kisz: tier=order porPct=99.9 szPct=84.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Nippur: tier=order porPct=104.9 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Eridu: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Umma: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 uMgungundlovu: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Ondini: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Ulundi: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 10 Ulundi: budynek palac
+[log] [Rekrutacja] Tura 10 Ulundi: Wojownik gotowa @ (29,92)
+[log] [Porzadek] Tura 10 kwaBulawayo: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 eMakhosini: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Nobamba: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Nodwengu: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 10 Nodwengu: Wojownik gotowa @ (41,89)
+[log] [Porzadek] Tura 10 Xi'an: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Luoyang: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Pekin: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Nankin: tier=order porPct=99.9 szPct=84.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Kaifeng: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Hangzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 10 Suzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-9 tura=10
+[log] [Rekrutacja] Sparta: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 43] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Korynt: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 44] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Milet: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 48] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 1: Chatka: dołączyła jednostka — Zwiadowca
+[log] [Chatka] Owner 1: Chatka (skarb): +46 złota
+[log] [Rekrutacja] Heliopolis: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 2] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Abydos: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 3] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Nekhen: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 4] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Sais: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 6] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 8: Chatka (skarb): +48 złota
+[log] [Chatka] Owner 15: Chatka (skarb): +50 złota
+[log] [AI 17] Ulepszenie: tartak @ (122,41) (-25 Pracy)
+[log] [AI 17] Wycinka @ (119,42) (-2.5 Pracy, +50 Drewna)
+[log] [Rekrutacja] Mediolan: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 20] Zakup jednostki za Skarbiec: Wojownik
+[log] [Rekrutacja] Lagasz: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 24] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 29: Chatka (skarb): +45 złota
+[log] [Chatka] Owner 36: Chatka (skarb): +22 złota
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 10
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 10
+[log] [Ekonomia] Tura 11: gracz(1 os.) ¤=3 N=7 Praca=5 | mapa(49 os.) ¤=141 N=352 Praca=244 wzrost=0 głód=0
+[log] [AI 43] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 45] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 5] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 12] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 14] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 16] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 18] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 19] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 22] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 25] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 32] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 33] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 39] Zbadano: Rolnictwo (-20 nauki)
+[log] [Nauka] Tura 11: <span style="display:inline-flex;width:16px;height:16px;vertical-align:-3px;margin-right:5px;color:#e8d88a"><svg height="16" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V6.5"></path><path d="M12 10.5C9.8 10 8.3 8.6 8 6.3c2.3.4 3.7 1.8 4 4.2ZM12 10.5c2.2-.5 3.7-1.9 4-4.2-2.3.4-3.7 1.8-4 4.2ZM12 15c-2.2-.5-3.7-1.9-4-4.2 2.3.4 3.7 1.8 4 4.2ZM12 15c2.2-.5 3.7-1.9 4-4.2-2.3.4-3.7 1.8-4 4.2Z"></path><path d="M12 6.5c-.7-.9-.9-2-.4-3.2.9.4 1.3 1.2 1.3 2.2"></path></svg></span>Zbadano: Rolnictwo (-20 nauki)
+[log] [Nauka] Skarbiec=22 Nauka=6 Epoka=1 Zbadane=2
+[log] [Porzadek] Tura 11 Ateny: tier=order porPct=120.0 szPct=87.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Sparta: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Sparta: budynek palac
+[log] [Rekrutacja] Tura 11 Sparta: Wojownik gotowa @ (39,64)
+[log] [Porzadek] Tura 11 Korynt: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Korynt: budynek palac
+[log] [Rekrutacja] Tura 11 Korynt: Wojownik gotowa @ (40,54)
+[log] [Porzadek] Tura 11 Teby: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Teby: budynek palac
+[log] [Porzadek] Tura 11 Argos: tier=order porPct=109.1 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Mykeny: tier=order porPct=114.1 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Milet: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Milet: budynek palac
+[log] [Rekrutacja] Tura 11 Milet: Wojownik gotowa @ (40,49)
+[log] [Porzadek] Tura 11 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Heliopolis: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 11 Heliopolis: Wojownik gotowa @ (87,62)
+[log] [Porzadek] Tura 11 Abydos: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 11 Abydos: Wojownik gotowa @ (87,67)
+[log] [Porzadek] Tura 11 Nekhen: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 11 Nekhen: Wojownik gotowa @ (92,57)
+[log] [Porzadek] Tura 11 Elefantyna: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Sais: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 11 Sais: Wojownik gotowa @ (97,57)
+[log] [Porzadek] Tura 11 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Cusco: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Machu Picchu: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Ollantaytambo: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Pisac: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Sacsayhuamán: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Sacsayhuamán: budynek palac
+[log] [Porzadek] Tura 11 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Cajamarca: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Cajamarca: budynek palac
+[log] [Porzadek] Tura 11 Rzym: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Rzym: budynek stolarnia
+[log] [Porzadek] Tura 11 Ostia: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Kapua: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Pompeje: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Tarent: tier=order porPct=99.9 szPct=84.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Mediolan: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Mediolan: budynek palac
+[log] [Rekrutacja] Tura 11 Mediolan: Wojownik gotowa @ (134,29)
+[log] [Porzadek] Tura 11 Akwileja: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Akwileja: budynek stolarnia
+[log] [Porzadek] Tura 11 Uruk: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Ur: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Lagasz: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Lagasz: budynek palac
+[log] [Rekrutacja] Tura 11 Lagasz: Wojownik gotowa @ (70,56)
+[log] [Porzadek] Tura 11 Kisz: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Nippur: tier=order porPct=104.9 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Nippur: budynek palac
+[log] [Porzadek] Tura 11 Eridu: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Eridu: budynek palac
+[log] [Porzadek] Tura 11 Umma: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 uMgungundlovu: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Ondini: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Ondini: budynek palac
+[log] [Porzadek] Tura 11 Ulundi: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 kwaBulawayo: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 eMakhosini: tier=order porPct=99.9 szPct=84.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Nobamba: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Nobamba: budynek palac
+[log] [Porzadek] Tura 11 Nodwengu: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Nodwengu: budynek palac
+[log] [Porzadek] Tura 11 Xi'an: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Luoyang: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Pekin: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Pekin: budynek palac
+[log] [Porzadek] Tura 11 Nankin: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Kaifeng: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 11 Kaifeng: budynek palac
+[log] [Porzadek] Tura 11 Hangzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 11 Suzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-10 tura=11
+[log] [Rekrutacja] Mykeny: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 47] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 1: Chatka: dołączyła jednostka — Zwiadowca
+[log] [AI 8] Ulepszenie: farma @ (129,62) (-20 Pracy)
+[log] [Chatka] Owner 8: Chatka: dołączyła jednostka — Zwiadowca
+[log] [AI 15] Ulepszenie: farma @ (128,34) (-20 Pracy)
+[log] [AI 20] Ulepszenie: tartak @ (132,29) (-25 Pracy)
+[log] [AI 20] Wycinka @ (134,28) (-2.5 Pracy, +50 Drewna)
+[log] [AI 21] Wycinka @ (133,35) (-2.5 Pracy, +55 Drewna)
+[log] [AI 21] Ulepszenie: farma @ (133,34) (-20 Pracy)
+[log] [AI 24] Ulepszenie: tartak @ (69,56) (-25 Pracy)
+[log] [AI 26] Ulepszenie: tartak @ (74,56) (-25 Pracy)
+[log] [AI 27] Ulepszenie: tartak @ (83,45) (-25 Pracy)
+[log] [Rekrutacja] uMgungundlovu: Oszczepnik Zulu (Izijula) oplacone 18 — kolejka x1 (−1000 MP)
+[log] [AI 29] Zakup jednostki za Skarbiec: Oszczepnik Zulu (Izijula)
+[log] [AI 29] Ulepszenie: farma @ (31,89) (-20 Pracy)
+[log] [AI 30] Ulepszenie: tartak @ (29,83) (-25 Pracy)
+[log] [AI 31] Ulepszenie: tartak @ (27,91) (-25 Pracy)
+[log] [AI 34] Ulepszenie: tartak @ (42,93) (-25 Pracy)
+[log] [AI 36] Wycinka @ (34,31) (-2.5 Pracy, +50 Drewna)
+[log] [AI 36] Ulepszenie: farma @ (33,31) (-20 Pracy)
+[log] [Chatka] Owner 36: Chatka (skarb): +35 złota
+[log] [AI 38] Ulepszenie: tartak @ (25,37) (-25 Pracy)
+[log] [AI 40] Ulepszenie: tartak @ (37,37) (-25 Pracy)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 11
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 11
+[log] [Ekonomia] Tura 12: gracz(1 os.) ¤=3 N=7 Praca=5 | mapa(49 os.) ¤=152 N=372 Praca=268 wzrost=0 głód=0
+[log] [AI 43] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 45] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 46] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 3] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 4] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 10] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 20] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 21] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 23] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 27] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 30] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 31] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 34] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 35] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 37] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 38] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 40] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 41] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 42] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [Porzadek] Tura 12 Ateny: tier=order porPct=120.0 szPct=87.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Sparta: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Korynt: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Teby: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Argos: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Argos: budynek palac
+[log] [Porzadek] Tura 12 Mykeny: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 12 Mykeny: Wojownik gotowa @ (44,60)
+[log] [Porzadek] Tura 12 Milet: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Heliopolis: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Abydos: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Abydos: budynek palac
+[log] [Porzadek] Tura 12 Nekhen: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Nekhen: budynek palac
+[log] [Porzadek] Tura 12 Elefantyna: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Sais: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Cusco: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Machu Picchu: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Ollantaytambo: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Pisac: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Sacsayhuamán: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Cajamarca: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Rzym: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Ostia: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Kapua: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Pompeje: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Tarent: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Mediolan: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Akwileja: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Uruk: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Ur: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Lagasz: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Kisz: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Nippur: tier=order porPct=120.0 szPct=104.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Eridu: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Umma: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Umma: budynek stolarnia
+[log] [Porzadek] Tura 12 uMgungundlovu: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 12 uMgungundlovu: Oszczepnik Zulu (Izijula) gotowa @ (34,87)
+[log] [Porzadek] Tura 12 Ondini: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Ulundi: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 kwaBulawayo: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 eMakhosini: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Nobamba: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Nodwengu: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Xi'an: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Luoyang: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Luoyang: budynek stolarnia
+[log] [Porzadek] Tura 12 Pekin: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Nankin: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Kaifeng: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 12 Hangzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Hangzhou: budynek stolarnia
+[log] [Porzadek] Tura 12 Suzhou: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 12 Suzhou: budynek stolarnia
+[log] [AI 43] Ulepszenie: farma @ (38,64) (-20 Pracy)
+[log] [AI 43] Ulepszenie: farma @ (36,64) (-20 Pracy)
+[log] [AI 44] Ulepszenie: farma @ (38,54) (-20 Pracy)
+[log] [AI 44] Ulepszenie: farma @ (39,53) (-20 Pracy)
+[log] [AI 45] Ulepszenie: farma @ (44,54) (-20 Pracy)
+[log] [AI 45] Ulepszenie: farma @ (45,55) (-20 Pracy)
+[log] [Autosave] rotacyjny slot=autosave-1 tura=12
+[log] [AI 46] Ulepszenie: tartak @ (38,71) (-25 Pracy)
+[log] [AI 48] Ulepszenie: farma @ (39,50) (-20 Pracy)
+[log] [AI 48] Ulepszenie: farma @ (37,52) (-20 Pracy)
+[log] [Dyplomacja] AI1 → MP2: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI1 → MP3: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI1 → MP4: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI1 → MP5: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI1 → MP6: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI1 → MP7: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Chatka] Owner 1: Chatka (skarb): +39 złota
+[log] [AI 3] Ulepszenie: farma @ (87,69) (-20 Pracy)
+[log] [AI 3] Ulepszenie: farma @ (88,68) (-20 Pracy)
+[log] [AI 4] Ulepszenie: farma @ (95,53) (-20 Pracy)
+[log] [AI 6] Wycinka @ (101,54) (-2.5 Pracy, +50 Drewna)
+[log] [Dyplomacja] AI8 → MP9: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI8 → MP10: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI8 → MP11: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI8 → MP12: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI8 → MP13: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI8 → MP14: trybut 5 ¤/turę (pierwszy_krok)
+[log] [AI 8] Ulepszenie: farma @ (127,63) (-20 Pracy)
+[log] [AI 10] Ulepszenie: farma @ (121,73) (-20 Pracy)
+[log] [AI 12] Ulepszenie: tartak @ (129,73) (-25 Pracy)
+[log] [AI 14] Ulepszenie: farma @ (134,64) (-20 Pracy)
+[log] [AI 14] Ulepszenie: farma @ (136,63) (-20 Pracy)
+[log] [Dyplomacja] AI15 → MP16: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI15 → MP17: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI15 → MP18: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI15 → MP19: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI15 → MP20: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI15 → MP21: trybut 5 ¤/turę (pierwszy_krok)
+[log] [AI 15] Wycinka @ (129,35) (-2.5 Pracy, +55 Drewna)
+[log] [AI 15] Ulepszenie: farma @ (128,35) (-20 Pracy)
+[log] [Dyplomacja] AI22 → MP24: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI22 → MP25: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI22 → MP26: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI22 → MP27: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI22 → MP28: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Rekrutacja] Uruk: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 22] Zakup jednostki za Skarbiec: Wojownik
+[log] [AI 22] Ulepszenie: farma @ (77,51) (-20 Pracy)
+[log] [AI 28] Ulepszenie: tartak @ (85,48) (-25 Pracy)
+[log] [Dyplomacja] AI29 → MP30: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI29 → MP31: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI29 → MP32: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI29 → MP33: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI29 → MP35: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI29 → MP34: trybut 5 ¤/turę (pierwszy_krok)
+[log] [AI 29] Zbadano: Łowiectwo (-20 nauki)
+[log] [Chatka] Owner 29: Chatka: +25 postępu badań (Łowiectwo)
+[log] [Dyplomacja] AI36 → MP37: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI36 → MP38: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI36 → MP39: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI36 → MP40: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI36 → MP41: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Dyplomacja] AI36 → MP42: trybut 5 ¤/turę (pierwszy_krok)
+[log] [Rekrutacja] Xi'an: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 36] Zakup jednostki za Skarbiec: Wojownik
+[log] [Chatka] Owner 36: Chatka (skarb): +30 złota
+[log] [AI 37] Ulepszenie: tartak @ (25,36) (-25 Pracy)
+[log] [AI 41] Wycinka @ (38,28) (-2.5 Pracy, +55 Drewna)
+[log] [AI 41] Ulepszenie: farma @ (37,27) (-20 Pracy)
+[log] [AI 42] Ulepszenie: tartak @ (41,31) (-25 Pracy)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 12
+[warning] [EndTurn] triggerPlayerEndTurn: START tura 12
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_1_2_12): brak 5 ¤ u gracza 2
+[log] [Dyplomacja] Trybut 5 ¤: 3 → 1
+[log] [Dyplomacja] Trybut 5 ¤: 4 → 1
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_1_5_12): brak 5 ¤ u gracza 5
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_1_6_12): brak 5 ¤ u gracza 6
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_1_7_12): brak 5 ¤ u gracza 7
+[log] [Dyplomacja] Trybut 5 ¤: 9 → 8
+[log] [Dyplomacja] Trybut 5 ¤: 10 → 8
+[log] [Dyplomacja] Trybut 5 ¤: 11 → 8
+[log] [Dyplomacja] Trybut 5 ¤: 12 → 8
+[log] [Dyplomacja] Trybut 5 ¤: 13 → 8
+[log] [Dyplomacja] Trybut 5 ¤: 14 → 8
+[log] [Dyplomacja] Trybut 5 ¤: 16 → 15
+[log] [Dyplomacja] Trybut 5 ¤: 17 → 15
+[log] [Dyplomacja] Trybut 5 ¤: 18 → 15
+[log] [Dyplomacja] Trybut 5 ¤: 19 → 15
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_15_20_12): brak 5 ¤ u gracza 20
+[log] [Dyplomacja] Trybut 5 ¤: 21 → 15
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_22_24_12): brak 5 ¤ u gracza 24
+[log] [Dyplomacja] Trybut 5 ¤: 25 → 22
+[log] [Dyplomacja] Trybut 5 ¤: 26 → 22
+[log] [Dyplomacja] Trybut 5 ¤: 27 → 22
+[log] [Dyplomacja] Trybut zerwany (ai_cs_trybut_22_28_12): brak 5 ¤ u gracza 28
+[log] [Dyplomacja] Trybut 5 ¤: 30 → 29
+[log] [Dyplomacja] Trybut 5 ¤: 31 → 29
+[log] [Dyplomacja] Trybut 5 ¤: 32 → 29
+[log] [Dyplomacja] Trybut 5 ¤: 33 → 29
+[log] [Dyplomacja] Trybut 5 ¤: 35 → 29
+[log] [Dyplomacja] Trybut 5 ¤: 34 → 29
+[log] [Dyplomacja] Trybut 5 ¤: 37 → 36
+[log] [Dyplomacja] Trybut 5 ¤: 38 → 36
+[log] [Dyplomacja] Trybut 5 ¤: 39 → 36
+[log] [Dyplomacja] Trybut 5 ¤: 40 → 36
+[log] [Dyplomacja] Trybut 5 ¤: 41 → 36
+[log] [Dyplomacja] Trybut 5 ¤: 42 → 36
+[warning] [NNS-AI 3] tura 13: po ticku skarbiec=-1 spichlerz=11 -> 11/11; akcje=podatek
+[warning] [NNS-AI 17] tura 13: po ticku skarbiec=-1 spichlerz=3 -> 5/3; akcje=podatek
+[warning] [NNS-AI 24] tura 13: po ticku skarbiec=-2 spichlerz=0 -> 3/0; akcje=podatek
+[log] [Ekonomia] Tura 13: gracz(1 os.) ¤=3 N=7 Praca=5 | mapa(49 os.) ¤=202 N=416 Praca=327 wzrost=0 głód=0
+[log] [AI 47] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 6] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 9] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 11] Zbadano: Rolnictwo (-20 nauki)
+[log] [AI 12] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 14] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 16] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 18] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 22] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 25] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 29] Zbadano: Oswojenie zwierząt (-20 nauki)
+[log] [AI 32] Zbadano: Łowiectwo (-20 nauki)
+[log] [AI 39] Zbadano: Łowiectwo (-20 nauki)
+[log] [Nauka] Tura 13: <span style="display:inline-flex;width:16px;height:16px;vertical-align:-3px;margin-right:5px;color:#e8d88a"><svg height="16" width="16" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5 16.5 7.5"></path><path d="M14.6 5.4 19 4l-1.4 4.4-3-3Z"></path><circle cx="18.2" cy="17.8" r="1.6"></circle><path d="M15.4 14.6v.01M18.2 13.6v.01M21 14.6v.01"></path></svg></span>Zbadano: Łowiectwo (-20 nauki)
+[log] [Nauka] Skarbiec=28 Nauka=0 Epoka=1 Zbadane=3
+[log] [Porzadek] Tura 13 Ateny: tier=order porPct=120.0 szPct=87.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Sparta: tier=order porPct=120.0 szPct=114.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Korynt: tier=order porPct=120.0 szPct=114.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Teby: tier=order porPct=120.0 szPct=114.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Argos: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Mykeny: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Milet: tier=order porPct=120.0 szPct=114.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Memfis: tier=order porPct=120.0 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Heliopolis: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Abydos: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Nekhen: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Elefantyna: tier=order porPct=120.0 szPct=108.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Sais: tier=order porPct=120.0 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Bubastis: tier=order porPct=107.4 szPct=94.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Cusco: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Machu Picchu: tier=order porPct=106.6 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Machu Picchu: budynek palac
+[log] [Porzadek] Tura 13 Ollantaytambo: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Ollantaytambo: budynek palac
+[log] [Porzadek] Tura 13 Pisac: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Sacsayhuamán: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Vilcabamba: tier=order porPct=105.8 szPct=91.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Cajamarca: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Rzym: tier=order porPct=120.0 szPct=97.6 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Ostia: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Ostia: budynek palac
+[log] [Porzadek] Tura 13 Kapua: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Pompeje: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Pompeje: budynek palac
+[log] [Porzadek] Tura 13 Tarent: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Mediolan: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Akwileja: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Akwileja: budynek palisada
+[log] [Porzadek] Tura 13 Uruk: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Rekrutacja] Tura 13 Uruk: Wojownik gotowa @ (75,51)
+[log] [Porzadek] Tura 13 Ur: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Ur: budynek stolarnia
+[log] [Porzadek] Tura 13 Lagasz: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Kisz: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Nippur: tier=order porPct=120.0 szPct=104.8 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Eridu: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Umma: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 uMgungundlovu: tier=order porPct=120.0 szPct=98.1 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 uMgungundlovu: budynek palac
+[log] [Porzadek] Tura 13 Ondini: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Ulundi: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 kwaBulawayo: tier=order porPct=108.3 szPct=101.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 eMakhosini: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Nobamba: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Nodwengu: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Xi'an: tier=order porPct=120.0 szPct=97.6 [osiedle: immunitet buntu]
+[log] [Produkcja] Tura 13 Xi'an: budynek stolarnia
+[log] [Rekrutacja] Tura 13 Xi'an: Wojownik gotowa @ (33,32)
+[log] [Porzadek] Tura 13 Luoyang: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Pekin: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Nankin: tier=order porPct=101.6 szPct=88.1 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Kaifeng: tier=order porPct=120.0 szPct=111.5 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Hangzhou: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Porzadek] Tura 13 Suzhou: tier=order porPct=120.0 szPct=94.4 [osiedle: immunitet buntu]
+[log] [Autosave] rotacyjny slot=autosave-2 tura=13
+[log] [Rekrutacja] Argos: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 46] Zakup jednostki za Skarbiec: Wojownik
+[log] [AI 4] Ulepszenie: farma @ (95,52) (-20 Pracy)
+[log] [AI 6] Ulepszenie: farma @ (99,56) (-20 Pracy)
+[log] [AI 8] Ulepszenie: farma @ (128,62) (-20 Pracy)
+[log] [Chatka] Owner 8: Chatka (skarb): +49 złota
+[log] [Chatka] Owner 8: Chatka (skarb): +43 złota
+[log] [Chatka] Owner 8: Chatka (skarb): +38 złota
+[log] [AI 9] Ulepszenie: farma @ (122,62) (-20 Pracy)
+[log] [Rekrutacja] Rzym: Wojownik oplacone 10 — kolejka x1 (−1000 MP)
+[log] [AI 15] Zakup jednostki za Skarbiec: Wojownik
+[log] [AI 15] Ulepszenie: farma @ (129,35) (-20 Pracy)
+[log] [AI 15] Ulepszenie: bydlo @ (129,34) (-20 Pracy)
+[log] [AI 16] Wycinka @ (124,36) (-2.5 Pracy, +50 Drewna)
+[log] [AI 16] Ulepszenie: farma @ (119,36) (-20 Pracy)
+[log] [AI 18] Wycinka @ (133,26) (-2.5 Pracy, +50 Drewna)
+[log] [AI 18] Ulepszenie: farma @ (133,25) (-20 Pracy)
+[log] [AI 21] Wycinka @ (135,33) (-2.5 Pracy, +55 Drewna)
+[log] [AI 21] Ulepszenie: farma @ (133,35) (-20 Pracy)
+[log] [Dyplomacja] AI22 → MP23: trybut 5 ¤/turę (pierwszy_krok)
+[log] [AI 22] Ulepszenie: owce @ (75,51) (-20 Pracy)
+[log] [AI 22] Ulepszenie: bydlo @ (76,50) (-20 Pracy)
+[log] [AI 22] Ulepszenie: bydlo @ (74,50) (-20 Pracy)
+[log] [AI 25] Ulepszenie: tartak @ (79,42) (-25 Pracy)
+[log] [AI 32] Wycinka @ (34,93) (-2.5 Pracy, +50 Drewna)
+[log] [AI 32] Ulepszenie: farma @ (34,94) (-20 Pracy)
+[log] [AI 36] Ulepszenie: farma @ (33,33) (-20 Pracy)
+[log] [AI 39] Ulepszenie: tartak @ (33,26) (-25 Pracy)
+[warning] [EndTurn] triggerPlayerEndTurn: DONE tura 13

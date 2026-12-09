@@ -1,0 +1,274 @@
+{
+  "viewport": [
+    1366,
+    768
+  ],
+  "setMax": true,
+  "steps": [
+    {
+      "name": "start-menu",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-intro",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-dalej-1",
+      "status": "OK",
+      "h": "Epoka Startowa"
+    },
+    {
+      "name": "kreator-krok3-cywilizacja",
+      "status": "OK",
+      "wybor": "Grecy"
+    },
+    {
+      "name": "kreator-ustaw-maksimum",
+      "status": "CZESCIOWO",
+      "wiersze": [
+        "Rozmiar mapy: Rozmiar mapyⓘ‹Standardowy›",
+        "Liczba cywilizacji: Liczba cywilizacjiⓘ‹4›",
+        "Typ świata: Typ świataⓘ‹Kontynenty›",
+        "Udział lądu: LdUdział lądu na mapieⓘ‹30% lądu / 70% morze›",
+        "Trudność: TMTrudność miast-państwⓘ‹Normalny›",
+        "Barbarzyńcy: BaBarbarzyńcyⓘ‹Normalny›",
+        "Wzrost ludności: NIE ZNALEZIONO",
+        "Koszty budynków: NIE ZNALEZIONO",
+        "Koszty jednostek: NIE ZNALEZIONO",
+        "Bitwy: NIE ZNALEZIONO"
+      ]
+    },
+    {
+      "name": "kreator-krok4-wysokosci-kart",
+      "status": "ZMIERZONO",
+      "unikalneWysokosciPx": [
+        31,
+        34,
+        96
+      ]
+    },
+    {
+      "name": "kreator-szczegolowosc-swiata",
+      "status": "OK",
+      "otwarteZaawansowane": true
+    },
+    {
+      "name": "kreator-przywroc-domyslne",
+      "status": "ZMIENIŁO",
+      "przedPo": "różne"
+    },
+    {
+      "name": "swiat-wygenerowany",
+      "status": "OK",
+      "sekundy": 147
+    },
+    {
+      "name": "start-zalozenie-stolicy",
+      "status": "OK",
+      "note": "przez hak testowy foundPlayerStartCity (nie klik na mapie)"
+    },
+    {
+      "name": "wyjatek",
+      "status": "BLAD",
+      "msg": "Error: page.evaluate: Target page, context or browser has been closed"
+    }
+  ],
+  "turns": [
+    {
+      "tura": 1,
+      "przed": 1,
+      "po": 2,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 0.5,
+      "czasTuryAISek": 3.4,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 2,
+      "przed": 2,
+      "po": 3,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 5.9,
+      "czasTuryAISek": 3.1,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 3,
+      "przed": 3,
+      "po": 4,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 7.1,
+      "czasTuryAISek": 3.1,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 4,
+      "przed": 4,
+      "po": 5,
+      "przeszla": true,
+      "zamknietoModale": [
+        "po-fazie-AI:Zamknij"
+      ],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": false,
+      "oczekiwanieNaPrzyciskSek": 120,
+      "czasTuryAISek": 17.6,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 5,
+      "przed": 5,
+      "po": 6,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 4.2,
+      "czasTuryAISek": 2.5,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 6,
+      "przed": 6,
+      "po": 7,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 3,
+      "czasTuryAISek": 2.5,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 7,
+      "przed": 7,
+      "po": 8,
+      "przeszla": true,
+      "zamknietoModale": [
+        "po-fazie-AI:Zamknij"
+      ],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": false,
+      "oczekiwanieNaPrzyciskSek": 120.1,
+      "czasTuryAISek": 19,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 8,
+      "przed": 8,
+      "po": 9,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 5.7,
+      "czasTuryAISek": 2.5,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 9,
+      "przed": 9,
+      "po": 10,
+      "przeszla": true,
+      "zamknietoModale": [],
+      "wymagaDecyzji": false,
+      "przyciskGotowy": true,
+      "oczekiwanieNaPrzyciskSek": 5.4,
+      "czasTuryAISek": 2.7,
+      "klikBlad": null,
+      "bledyKonsoliWTurze": 0
+    }
+  ],
+  "consoleCounts": {
+    "log": 794,
+    "startGroup": 1,
+    "endGroup": 1,
+    "info": 23,
+    "warning": 23
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "rawLog": "konsola-1366x768.log",
+  "setMaxRows": [
+    {
+      "label": "Rozmiar mapy",
+      "found": true,
+      "start": "Rozmiar mapyⓘ‹Standardowy›",
+      "end": "Rozmiar mapyⓘ‹Standardowy›",
+      "clicks": 6
+    },
+    {
+      "label": "Liczba cywilizacji",
+      "found": true,
+      "start": "Liczba cywilizacjiⓘ‹4›",
+      "end": "Liczba cywilizacjiⓘ‹4›",
+      "clicks": 3
+    },
+    {
+      "label": "Typ świata",
+      "found": true,
+      "start": "Typ świataⓘ‹Kontynenty›",
+      "end": "Typ świataⓘ‹Kontynenty›",
+      "clicks": 4
+    },
+    {
+      "label": "Udział lądu",
+      "found": true,
+      "start": "LdUdział lądu na mapieⓘ‹30% lądu / 70% morze›",
+      "end": "LdUdział lądu na mapieⓘ‹30% lądu / 70% morze›",
+      "clicks": 7
+    },
+    {
+      "label": "Trudność",
+      "found": true,
+      "start": "TMTrudność miast-państwⓘ‹Normalny›",
+      "end": "TMTrudność miast-państwⓘ‹Normalny›",
+      "clicks": 4
+    },
+    {
+      "label": "Barbarzyńcy",
+      "found": true,
+      "start": "BaBarbarzyńcyⓘ‹Normalny›",
+      "end": "BaBarbarzyńcyⓘ‹Normalny›",
+      "clicks": 4
+    },
+    {
+      "label": "Wzrost ludności",
+      "found": false
+    },
+    {
+      "label": "Koszty budynków",
+      "found": false
+    },
+    {
+      "label": "Koszty jednostek",
+      "found": false
+    },
+    {
+      "label": "Bitwy",
+      "found": false
+    }
+  ],
+  "worldStart": 1796848393152,
+  "worldSeconds": 147,
+  "uniqueConsoleErrors": [],
+  "consoleErrorCount": 0
+}
