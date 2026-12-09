@@ -12706,3 +12706,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-09 UTC — UTOCZNIENIE WŁAŚCICIELA do Q116=B (czat): dwie cywilizacje z zerowym Zaufaniem do gracza, które osobno są za słabe na wypowiedzenie wojny, zawiązują sojusz; ich siły liczone razem — gdy suma > 80% siły gracza, mogą wspólnie wypowiedzieć wojnę. Zapisane w PYTANIA-OTWARTE.md, trafia do dispatchu ALLY3.
 
 - 2026-12-09 UTC — UTOCZNIENIE 2 WŁAŚCICIELA do Q116=B (czat): w koalicji przeciw graczowi pomijany jest wymóg minimalnego wzajemnego Zaufania/Relacji między koalicjantami; sojusz zawiera się automatycznie (≈100% skłonności) z powodu bardzo niskiego Zaufania do gracza. Zapisane w PYTANIA-OTWARTE.md; trafia do dispatchu ALLY3.
+
+- 2026-12-09 UTC — UTOCZNIENIE 3 WŁAŚCICIELA do Q116=B (czat): koalicja przeciw graczowi może mieć najwyżej 2 sojuszników w Epoce Kamienia, 3 w Epoce Brązu, 4 w Epoce Żelaza. Zapisane w PYTANIA-OTWARTE.md; trafia do dispatchu ALLY3.
