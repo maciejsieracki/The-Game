@@ -438,6 +438,8 @@ export interface SaveGame {
   sharedWarGranted?: string[];
   /** ALLY1D: licznik tur wspolnej wojny (klucz lo-hi-xX -> tura startu), opcjonalne. */
   sharedEnemyWarSince?: Record<string, number>;
+  /** ALLY1C r3: tura ostatniej oferty wspolnej wojny AI->gracz (klucz id komputera A), opcjonalne. */
+  sharedWarOfferLastTurn?: Record<string, number>;
 
   /**
    * A3-P0-2: aktywny marsz (legacy — pierwszy / ostatni planowany).
@@ -779,6 +781,7 @@ export function deserializeGame(json: string): SaveGame {
     diploRelations: obj2.diploRelations,
     sharedWarGranted: Array.isArray(obj2.sharedWarGranted) ? obj2.sharedWarGranted : undefined,
     sharedEnemyWarSince: (obj2.sharedEnemyWarSince && typeof obj2.sharedEnemyWarSince === "object" && !Array.isArray(obj2.sharedEnemyWarSince)) ? obj2.sharedEnemyWarSince : undefined,
+    sharedWarOfferLastTurn: (obj2.sharedWarOfferLastTurn && typeof obj2.sharedWarOfferLastTurn === "object" && !Array.isArray(obj2.sharedWarOfferLastTurn)) ? obj2.sharedWarOfferLastTurn : undefined,
     autoMarch: obj2.autoMarch,
     plannedMarches: obj2.plannedMarches,
     recruitFollowGeneralDefault: typeof obj2.recruitFollowGeneralDefault === 'boolean'

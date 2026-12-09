@@ -134,6 +134,38 @@ export function importSharedWarEpisodes(raw: unknown): void {
   _grantedEpisodes = Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : [];
 }
 
+/** ALLY1C r3: tura ostatniej oferty „wspólna wojna" AI→gracz, klucz = id komputera A (cooldown na parę
+ * A–gracz). Zapisywane w save (opcjonalne pole `sharedWarOfferLastTurn`) — wczytanie nie zeruje cooldownu. */
+let _offerLastTurn: Record<string, number> = {};
+
+export function exportSharedWarOfferLastTurn(): Record<string, number> {
+  return { ..._offerLastTurn };
+}
+
+/** Import z zapisu; brak/zły format = pusty stan (stare zapisy ładują się bez zmian). */
+export function importSharedWarOfferLastTurn(raw: unknown): void {
+  const next: Record<string, number> = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (/^\d+$/.test(k) && typeof v === 'number' && Number.isFinite(v)) next[k] = v;
+    }
+  }
+  _offerLastTurn = next;
+}
+
+export function getSharedWarOfferLastTurn(a: number): number | undefined {
+  return _offerLastTurn[String(a)];
+}
+
+export function setSharedWarOfferLastTurn(a: number, turn: number): void {
+  _offerLastTurn[String(a)] = turn;
+}
+
+/** Reset stanu cooldownu (nowa gra / wczytanie) — ten sam moment co resetSharedEnemyWarSince. */
+export function resetSharedWarOfferLastTurn(): void {
+  _offerLastTurn = {};
+}
+
 /** Stan epizodów w pamięci (dla wywołującego, który nie chce globalnego stanu). */
 export function getSharedWarEpisodeState(): SharedWarEpisodeState {
   return { granted: _grantedEpisodes };
