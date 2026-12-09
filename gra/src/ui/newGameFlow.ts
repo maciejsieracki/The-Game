@@ -1295,7 +1295,10 @@ function ensureStyles(): void {
 .civ-newgame .qual-sect h3{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--tx2);margin-bottom:.65rem;font-family:Arial,sans-serif;font-weight:400;}
 .civ-newgame .qual-hint{color:#E8C060;font-size:12px;line-height:1.55;margin:.75rem auto 0;max-width:520px;font-family:Arial,sans-serif;}
 .civ-newgame .srow{background:var(--bg-card);border:1px solid var(--bd-sub);border-radius:var(--radius-lg);padding:12px 16px;display:flex;flex-direction:column;gap:8px;height:100%;min-height:76px;box-sizing:border-box;}
-.civ-newgame .srow-hdr{display:flex;align-items:center;gap:8px;min-height:28px;}
+/* R-WEB-UI-NEWGAME-ROW-ALIGN-LAST-TWO-CARDS-Q1: nagłówek karty rezerwuje wysokość na 3 linie etykiety
+   (najdłuższa „Odkrywanie mapy klawiszem F (tryb testowy)” zawija się do 3 linii przy szerokości karty),
+   więc kontrolki ‹ wartość › są na tej samej wysokości we wszystkich kartach siatki, także w wierszu rozciągniętym. */
+.civ-newgame .srow-hdr{display:flex;align-items:center;gap:8px;min-height:39px;}
 .civ-newgame .srow-ic{width:28px;height:28px;border-radius:8px;border:1px solid var(--bd-mid);display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(201,168,76,.07);flex-shrink:0;color:var(--gold-light);}
 .civ-newgame .srow-ic svg{display:block;width:18px;height:18px;}
 .civ-newgame .sl{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--tx2);font-family:Arial,sans-serif;line-height:1.3;flex:1;}

@@ -137,6 +137,10 @@ async function measure(page) {
       aiPanel: rect(document.querySelector('.civ-newgame .ai-civ-panel')),
       startPreview: rect(document.querySelector('.civ-newgame .start-preview')),
       settActions: rect(document.querySelector('.civ-newgame .sett-actions')),
+      // R-WEB-UI-NEWGAME-ROW-ALIGN-LAST-TWO-CARDS-Q1 (G-2): napis „Epoka Kamienia” (`.stone-opp-notice`)
+      // jest zamierzonym elementem między siatką a „Twój start” (renderSettStep, newGameFlow.ts) —
+      // pojawia się tylko przy odchyleniach/limicie rywali; gdy go nie ma, pomiar jak dotąd.
+      stoneNote: rect(document.querySelector('.civ-newgame .stone-opp-notice')),
     };
   });
 }
@@ -183,12 +187,23 @@ function assertGridGeometry(data, tag) {
 
   // Rytm 16px (1rem) pod całym blokiem: sett-layout -> start-preview -> sett-actions.
   if (data.startPreview && data.settActions) {
-    const gap1 = data.startPreview.top - data.layout.bottom;
     const gap2 = data.settActions.top - data.startPreview.bottom;
-    // Między „Twój start" a akcjami leży rząd przełącznika hot-seat (`.seat2-toggle-row`), więc
-    // odstęp 2 nie jest już pojedynczym marginesem 1rem; pilnujemy rytmu 1rem tylko pod siatką.
-    assert(`[${tag}] odstęp siatka->"Twój start" (${gap1.toFixed(2)}px) = 1rem (16px) — rytm pod siatką (hipoteza (c))`,
-      close(gap1, 16, 1.5));
+    if (data.stoneNote) {
+      // Napis „Epoka Kamienia” stoi między siatką a „Twój start” (zamierzony element, nie wada układu):
+      // siatka->napis = margines .35rem (5,6 px), napis->„Twój start” = 1rem (16 px).
+      const gapNote = data.stoneNote.top - data.layout.bottom;
+      const gapToStart = data.startPreview.top - data.stoneNote.bottom;
+      assert(`[${tag}] odstęp siatka->napis „Epoka Kamienia” (${gapNote.toFixed(2)}px) = .35rem (5,6px)`,
+        close(gapNote, 5.6, 1.5));
+      assert(`[${tag}] odstęp napis->"Twój start" (${gapToStart.toFixed(2)}px) = 1rem (16px) — rytm pod napisem`,
+        close(gapToStart, 16, 1.5));
+    } else {
+      const gap1 = data.startPreview.top - data.layout.bottom;
+      // Między „Twój start” a akcjami leży rząd przełącznika hot-seat (`.seat2-toggle-row`), więc
+      // odstęp 2 nie jest już pojedynczym marginesem 1rem; pilnujemy rytmu 1rem tylko pod siatką.
+      assert(`[${tag}] odstęp siatka->"Twój start" (${gap1.toFixed(2)}px) = 1rem (16px) — rytm pod siatką (hipoteza (c))`,
+        close(gap1, 16, 1.5));
+    }
     assert(`[${tag}] odstęp "Twój start"->akcje (${gap2.toFixed(2)}px) nie mniejszy niż 1rem`,
       gap2 >= 16 - 1.5);
   }
