@@ -23,14 +23,33 @@ function check(name, cond) {
 const count = (src, s) => src.split(s).length - 1;
 const once = (src, s) => count(src, s) === 1;
 
-// ---- D7: gracz nie wypowiada wojny z hamulca ----
-check('D7: gracz jako silniejsza strona nie deklaruje (guard mayDeclare w processDiploCrisisQueue)',
-  once(MAIN, 'if (!outcome.mayDeclare) continue;') && count(MAIN, 'diploMilitaryBrakeOutcome(') === 3);
+// ---- D7 (po R-WEB-DIPLO-ZERO-TRUST-WEAKER-AI-KNIFE-IN-BACK-Q1): gracz silniejszy nie deklaruje
+// z hamulca, CHYBA ŻE reguła „nóż w plecy” na to pozwala (jedyna ścieżka: strażnik diploKnifeInBackAllowed).
+const KNIFE_GUARD = 'if (!diploKnifeInBackAllowed(outcome.victim, outcome.declarer)) continue;';
+check('D7: gracz jako silniejsza strona deklaruje tylko przez „nóż w plecy” (strażnik diploKnifeInBackAllowed)',
+  once(MAIN, 'const knifeInBack = !outcome.mayDeclare;') && once(MAIN, KNIFE_GUARD) && count(MAIN, 'diploMilitaryBrakeOutcome(') === 3);
 check('D7: brak ostrzeżenia o automatycznej wojnie gdy gracz silniejszy (warOutcome.mayDeclare)',
   MAIN.includes('counter < nPair && warOutcome.mayDeclare'));
-// mutacje D7 (zachowaniowy test: diplo-war-peace-d7-test.cjs)
-check('mutacja D7 (usunięty guard) jest wykrywalna',
-  count(MAIN.replace('if (!outcome.mayDeclare) continue;', ''), 'if (!outcome.mayDeclare) continue;') === 0);
+// mutacja D7: usunięty strażnik „noża” => gracz silniejszy deklaruje bez warunku (test MUSI paść)
+check('mutacja D7 (usunięty strażnik noża) jest wykrywalna',
+  count(MAIN.replace(KNIFE_GUARD, ''), KNIFE_GUARD) === 0);
+// ---- Wiring „noża”: warunki wejścia w realnym kodzie main.ts (nie tylko czysta funkcja) ----
+const KNIFE_WRAPPER_ARGS = [
+  'difficulty: effectiveGameDifficultyForOwner(aiId),',
+  'aiEra: empireEpochForOwner(aiId),',
+  'playerWarsWithOthers: countKnifeWarsForPlayer(playerId, aiId),',
+  'playerStronger: isMe(playerId),',
+];
+const knifeWrapperOk = (src) => KNIFE_WRAPPER_ARGS.every((a) => once(src, a));
+check('Nóż/wiring: wojny gracza liczone bez tej AI, barbarzyńców (-1) i rebeliantów (-99)',
+  once(MAIN, 'oid === aiId || isBarbarian(oid) || oid === REBEL_FACTION_OWNER_ID'));
+check('Nóż/wiring: diploKnifeInBackAllowed podaje trudność, epokę, wojny gracza i siłę gracza z realnego stanu',
+  knifeWrapperOk(MAIN));
+// mutacja wiringu: wojny gracza zahardkodowane (gracz zawsze „w wojnie”) — MUSI być wykrywalne
+for (const a of KNIFE_WRAPPER_ARGS) {
+  const mut = MAIN.replace(a, a.replace(/:.*$/, ': 1,'));
+  check('mutacja wiringu noża (' + a + ' -> literał) jest wykrywalna', mut !== MAIN && !knifeWrapperOk(mut));
+}
 
 // ---- R7 (R-WEB-DIPLO-WAR-DECLARE-ZERO-TRUST-Q1): hamulec liczy ZAUFANIE = 0, N per para ----
 check('R7/ZT: diploBrakeCrisisStep czyta Zaufanie pary (nie łączną Relację)',

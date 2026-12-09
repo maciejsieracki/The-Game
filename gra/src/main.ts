@@ -12787,11 +12787,24 @@ async function boot(): Promise<void> {
      * wojnę graczowi `playerId` („nóż w plecy”). Warunki: poziom/epoka AI (dane), gracz walczy z kimś
      * innym (bez barbarzyńców; para nie jest w wojnie, bo kolejka ją pomija), counter dojrzał (wywołujący).
      */
+    /**
+     * Wojny gracza z INNYMI cywilizacjami do „noża w plecy”: bez tej AI, bez barbarzyńców (-1)
+     * i bez rebeliantów (-99 — nie są cywilizacją; isBarbarian obejmuje tylko -1).
+     */
+    function countKnifeWarsForPlayer(playerId: number, aiId: number): number {
+      return countActiveWarsExcluding(
+        playerId,
+        allPowerOwnerIds(),
+        (a, b) => getDiploRelation(a, b).status === 'wojna',
+        (oid) => oid === aiId || isBarbarian(oid) || oid === REBEL_FACTION_OWNER_ID,
+      );
+    }
+
     function diploKnifeInBackAllowed(aiId: number, playerId: number): boolean {
       return decideKnifeInBack({
         difficulty: effectiveGameDifficultyForOwner(aiId),
         aiEra: empireEpochForOwner(aiId),
-        playerWarsWithOthers: countActiveWarsForOwnerExcludingBarbarians(playerId),
+        playerWarsWithOthers: countKnifeWarsForPlayer(playerId, aiId),
         playerStronger: isMe(playerId),
         counterMature: true,
       }).allowed;
