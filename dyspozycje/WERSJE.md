@@ -1,3 +1,9 @@
+## ROBOCZA 3d16ab53 -- 2026-12-09 -- FALA 981: Nóż w plecy: słabsza AI z zerowym zaufaniem (testowa)
+
+- Nóż w plecy (KNIFE, Q: zasada właściciela 2026-12-09): na Normalnym i Trudnym słabsza AI z zerowym Zaufaniem do gracza NIE wypowiada mu wojny, dopóki gracz nie prowadzi wojny z inną cywilizacją (rebelianci i barbarzyńcy się nie liczą); wtedy może uderzyć w plecy (od Epoki Brązu; bramki R1 tura 40 i R2 Kamień bez zmian). Plus testy-only PANGEATD (pangea bboxFill i perf).
+- Weryfikacja: logic 213/213; knife-in-back 119/0; main-guard 41/0; tick-brake 51/0; zero-trust 45/0 i 44/0; diplomacy 149/0; ai 297/0; save-roundtrip 11/0; wiki-guard 18/0; 5 bramek referencyjnych; tsc tylko znany błąd eventViewport.ts:38
+- Limity: NIE ZMIERZONO: zachowanie na żywo w pełnej partii, zapis/wczytanie licznika w scenariuszu noża; ostrzeżenie dla gracza o ryzyku noża niewdrożone
+
 ## ROBOCZA 3a5cd8fa -- 2026-12-09 -- FALA 980: Higiena kodu obozu łowieckiego i wspólny wybór Chromium w testach (testowa)
 
 - Usunięty martwy wpis TERRAIN_ALLOW.lodzie_rybackie (zero zmiany zachowania gry, tabela teren×łodzie przed/po identyczna; HYGLODZIE) oraz jeden wspólny wybór Chromium w 24 testach live (CHROMEFB, tylko testy). Gra bez zmian po stronie gracza.

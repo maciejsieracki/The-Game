@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-  "bundleSha256": "3a01c1b347630289c931a093dfd7cfa2b3088d9e129a006b064e817e5d050b46",
-  "bundleBytes": 17839987,
+  "bundleMd5": "3d16ab53e1b23721352f25ee525cde52",
+  "bundleSha256": "ff973bb700e4d3207e83d8b2b290c2131a79f393bfedc6a409486f8d6baaf067",
+  "bundleBytes": 17841956,
   "sourceSnapshot": {
-    "source": "origin/main d16e1d044 + HYGLODZIE r1 (refs/keep/HYGLODZIE-r1-fc 058f4a2f2) + CHROMEFB r1 (refs/keep/CHROMEFB-r1-fc 3b7a917ec)",
+    "source": "main 208e3dc38 + KNIFE 8e640ec6d + PANGEATD 23a641a79; Vite poza repo",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 980: Usunięty martwy wpis TERRAIN_ALLOW.lodzie_rybackie (zero zmiany zachowania gry, tabela teren×łodzie przed/po identyczna; HYGLODZIE) oraz jeden wspólny wybór Chromium w 24 testach live (CHROMEFB, tylko testy). Gra bez zmian po stronie gracza."
+    "FALA 981: Nóż w plecy (KNIFE, Q: zasada właściciela 2026-12-09): na Normalnym i Trudnym słabsza AI z zerowym Zaufaniem do gracza NIE wypowiada mu wojny, dopóki gracz nie prowadzi wojny z inną cywilizacją (rebelianci i barbarzyńcy się nie liczą); wtedy może uderzyć w plecy (od Epoki Brązu; bramki R1 tura 40 i R2 Kamień bez zmian). Plus testy-only PANGEATD (pangea bboxFill i perf)."
   ],
   "verification": [
-    "Merge FC 4cac000df (HYGLODZIE) i 144e38d40 (CHROMEFB) na main d16e1d044: logic-test 213/213, terrain-allow-lodzie-dead-entry 0 FAIL, oboz-lowiecki-las-znika-render 28/0, any-forest 32/0, wymaga-tartaku 33/0, highlight-lifecycle 39/0, chrome-path-helper 9/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38"
+    "logic 213/213; knife-in-back 119/0; main-guard 41/0; tick-brake 51/0; zero-trust 45/0 i 44/0; diplomacy 149/0; ai 297/0; save-roundtrip 11/0; wiki-guard 18/0; 5 bramek referencyjnych; tsc tylko znany błąd eventViewport.ts:38"
   ],
   "limits": [
-    "Przedistniejący czerwony oboz-lowiecki-las-test na mapie 42 (1 FAIL); NIE ZMIERZONO: porównanie testów obozu z bazą, pozostałe przepięte testy live (CHROMEFB)"
+    "NIE ZMIERZONO: zachowanie na żywo w pełnej partii, zapis/wczytanie licznika w scenariuszu noża; ostrzeżenie dla gracza o ryzyku noża niewdrożone"
   ],
-  "finalControl": "FC PASS-WITH-NOTES (HYGLODZIE 058f4a2f2, CHROMEFB 3b7a917ec)",
+  "finalControl": "KNIFE r1 FC PASS-WITH-NOTES (refs/keep/KNIFE-r1-fc 766e8e6a3); PANGEATD FC PASS-WITH-NOTES (cf917a5df)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-09T17:36:23",
+  "hubGeneratedAt": "2026-12-09T19:51:00",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
-      "sizeBytes": 17839987
+      "md5": "3d16ab53e1b23721352f25ee525cde52",
+      "sizeBytes": 17841956
     }
   ],
-  "md5": "3a5cd8fa9b477a2b7812f0abdd31d711",
+  "md5": "3d16ab53e1b23721352f25ee525cde52",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
