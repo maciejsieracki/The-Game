@@ -43,7 +43,7 @@ const CHECKS = [
   ['P6: histereza = crisisStepForPair/advanceCrisisCounter', (m, mod) => has(m, 'crisisStepForPair(diplomacyCrisisCounters.get(key) ?? 0, zaufanie, atWar, { ...diploTickP6, kryzysTurDoWojny: w.n });') && has(mod, 'return advanceCrisisCounter(prevCounter, zaufanie, p);') && has(mod, 'const counter = prev + 1;') && /counter: 0, warningActive: false/.test(mod)],
   ['P6: kolejka wojen po N turach (end-turn)', (m) => has(m, 'processDiploCrisisQueue();') && has(m, 'if (counter >= nPair) ready.push')],
   ['P6: R1/R2 bramka wypowiedzenia', (m) => has(m, 'if (diploCrisisWarGateBlocked(declarer, victim)) continue;') && has(m, 'return evaluateInterCivWarGate({')],
-  ['P6: strona silniejsza wypowiada (diploMilitaryBrakeOutcome -> militaryBrakeOutcome, D7)', (m) => has(m, 'diploMilitaryBrakeOutcome(') && has(m, 'if (!outcome.mayDeclare) continue;')],
+  ['P6: strona silniejsza wypowiada (diploMilitaryBrakeOutcome -> militaryBrakeOutcome, D7)', (m) => has(m, 'diploMilitaryBrakeOutcome(') && has(m, 'const knifeInBack = !outcome.mayDeclare;') && has(m, 'if (!diploKnifeInBackAllowed(outcome.victim, outcome.declarer)) continue;') && has(m, 'playerWarsWithOthers: countKnifeWarsForPlayer(playerId, aiId),') && has(m, 'playerStronger: isMe(playerId),')],
   ['P6: pokoj blokuje wypowiedzenie', (m) => has(m, 'if (isPeaceLockedBetween(e.ownerA, e.ownerB)) continue;')],
   ['P6/ZT: ostrzezenie gracza raz na epizod zerowego Zaufania (flaga per epizod, bez rozejmu)', (m) => has(m, 'diploZeroTrustWarned.has(key)') && has(m, '!isPeaceLockedBetween(sa, sb)') && has(m, 'Zaufanie spadło do zera')],
   ['P6: zapis licznika w save (flaga ON)', (m) => has(m, 'diplomacyCrisisCounters: Object.fromEntries(diplomacyCrisisCounters.entries())')],
