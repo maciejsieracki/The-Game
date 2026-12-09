@@ -163,6 +163,7 @@ import {
   type PoziomRacji,
 } from '../game/population-growth-v85';
 import { applyPopulationGrowthPace, WZROST_LUDNOSCI_PACE } from '../game/population-growth-tempo';
+import { growthCivKeyForOwner } from '../game/growth-civ-neutral';
 import {
   cityHasSpichlerzBuilding,
   filterRuntimeActiveBuiltIds,
@@ -1461,6 +1462,10 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
     // return paths, so `resolveCitizenResourceCoverage(...)` here never actually ran; `!` because
     // the field is optional only in the `OrderState` TYPE (back-compat), not in practice here.
     const citizenUpkeep = ordState.citizenUpkeep!;
+    // R-WEB-UI-CITYPANEL-CIV-COMPONENT-Q52-NEUTRAL-Q1 (#406): wzrost i limit jak w silniku (main.ts,
+    // growthCivMap) -- rywal tej samej cywilizacji co gracz ma klucz neutralny (składnik „Cywilizacja” = 0).
+    // Premia trudności AI zostaje na surowym kluczu (silnik: difficultyCivByOwnerId = ownerCivMap).
+    const rawCivKeyForGrowth = cfg.getCivKey?.(city.ownerId) ?? null;
     const rawGrowthBreakdown = computeGrowthPercentV85({
       population: city.population,
       poziomRacji,
@@ -1468,7 +1473,8 @@ function computeView(city: City, map: GameMap, data: GameData): CityView | null 
       szczescieNetto: ordState.szczescie ?? 0,
       wealthPoziom: ws.poziom ?? 0,
       spichlerzState,
-      civKey: cfg.getCivKey?.(city.ownerId) ?? null,
+      civKey: growthCivKeyForOwner(city.ownerId, oid => cfg.getCivKey?.(oid), cfg.humanOwnerIds ?? [0]),
+      difficultyCivKey: rawCivKeyForGrowth,
       ownerEra: cfg.getEpoch?.(city.ownerId) ?? 1,
       isHumanOwner: cfg.humanOwnerIds?.includes(city.ownerId) ?? city.ownerId === 0,
       difficulty: cfg.getDifficulty?.() ?? 'normal',
