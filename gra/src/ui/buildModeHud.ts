@@ -13,7 +13,7 @@ import {
 } from './hudLayout';
 import { improvementIconSvg } from './icons/brandAssets';
 import { techIconSvg } from './techIcons';
-import { openEntityCard } from './entityCards/renderer';
+import { ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { AUTO_BUILD_DISABLED_HINT, AUTO_IMPROVE_NEEDS_ADMINISTRATOR_HINT } from '../game/auto-build-gate';
 import { sortTerrainImprovementsCanonical } from '../game/terrain-improvements';
 import { administratorIconHtml, ADMINISTRATOR_ICON_CSS } from './icons/administratorIcon';
@@ -480,6 +480,26 @@ function renderUlepszeniaPercentRow(
     + '</div>';
 }
 
+const BUILD_INFO_ENTITY_CARD_STYLE_ID = 'civ-build-info-entity-card-css-v1';
+const PERSISTENT_ENTITY_CARD_STYLE_IDS = [
+  BUILD_INFO_ENTITY_CARD_STYLE_ID,
+  'civ-sea-peoples-entity-card-css-v1',
+  'civ-unit-info-card-entity-css-v1',
+  'civ-city-panel-entity-card-css-v1',
+  'civ-tech-discovery-entity-card-css-v1',
+] as const;
+
+function openBuildInfoCard(kind: 'improvement' | 'wonder', id: string): void {
+  // Build info can be the first consumer, including for a locked item.
+  if (!PERSISTENT_ENTITY_CARD_STYLE_IDS.some(styleId => document.getElementById(styleId))) {
+    const style = document.createElement('style');
+    style.id = BUILD_INFO_ENTITY_CARD_STYLE_ID;
+    style.textContent = ENTITY_CARD_CSS;
+    document.head.appendChild(style);
+  }
+  openEntityCard(kind, id, { mode: 'dialog' });
+}
+
 /** Montuje banner + panel wyboru ulepszeń (D1B mockup G2). */
 export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi {
   ensureStyles();
@@ -520,6 +540,20 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
     });
   }
 
+  const ownedInfoBackdrops = new WeakSet<Element>();
+  function openOwnedBuildInfoCard(kind: 'improvement' | 'wonder', id: string): void {
+    // Renderer appends a newly opened dialog synchronously. Do not claim a reused foreign dialog.
+    const existing = new Set(Array.from(document.body.children));
+    openBuildInfoCard(kind, id);
+    const created = Array.from(document.body.children).filter(node =>
+      !existing.has(node) && node.classList.contains('entity-card-backdrop'));
+    const backdrop = created.length === 1 ? created[0] : undefined;
+    const entity = backdrop?.querySelector<HTMLElement>(':scope > .entity-card-dialog > .entity-card');
+    if (backdrop && entity?.dataset.entityKind === kind && entity.dataset.entityId === id) {
+      ownedInfoBackdrops.add(backdrop);
+    }
+  }
+
   let unbindOutside: (() => void) | null = null;
 
   function syncOutsideDismiss(): void {
@@ -532,6 +566,9 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       const target = ev.target;
       if (!(target instanceof Node)) return;
       if (el.contains(target) || bannerEl.contains(target)) return;
+      // Let the owned card handle swipes and backdrop dismissal without leaving build mode.
+      const cardBackdrop = target instanceof Element ? target.closest('.entity-card-backdrop') : null;
+      if (cardBackdrop?.parentElement === document.body && ownedInfoBackdrops.has(cardBackdrop)) return;
       // Panel wyboru administratora (modalny) leży poza `el` — klik w niego nie wychodzi z trybu budowy.
       if (target instanceof Element && target.closest('.civ-adm-panel-host')) return;
       // Cały lewy toolbar — przełączenie trybu w jednym kliknięciu (nie dismiss przed click).
@@ -918,7 +955,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       infoIc?.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const key = elItem.getAttribute('data-key') as ImprovementKey | null;
-        if (key) openEntityCard('improvement', key, { mode: 'dialog' });
+        if (key) openOwnedBuildInfoCard('improvement', key);
       });
       infoIc?.addEventListener('keydown', (ev) => {
         const key = (ev as KeyboardEvent).key;
@@ -926,7 +963,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
         ev.stopPropagation();
         ev.preventDefault();
         const impKey = elItem.getAttribute('data-key') as ImprovementKey | null;
-        if (impKey) openEntityCard('improvement', impKey, { mode: 'dialog' });
+        if (impKey) openOwnedBuildInfoCard('improvement', impKey);
       });
     });
 
@@ -965,7 +1002,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       infoIc?.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const wid = elItem.getAttribute('data-wonder-id');
-        if (wid) openEntityCard('wonder', wid, { mode: 'dialog' });
+        if (wid) openOwnedBuildInfoCard('wonder', wid);
       });
       infoIc?.addEventListener('keydown', (ev) => {
         const key = (ev as KeyboardEvent).key;
@@ -973,7 +1010,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
         ev.stopPropagation();
         ev.preventDefault();
         const wid = elItem.getAttribute('data-wonder-id');
-        if (wid) openEntityCard('wonder', wid, { mode: 'dialog' });
+        if (wid) openOwnedBuildInfoCard('wonder', wid);
       });
     });
 
