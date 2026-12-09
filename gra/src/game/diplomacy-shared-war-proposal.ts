@@ -197,6 +197,31 @@ export function isSharedWarActiveForPair(
   return false;
 }
 
+/**
+ * ALLY1A r5 (zarzut 1): usuwa z epizodów te, których wspólna wojna się ZAKOŃCZYŁA (para przestała
+ * być w wojnie z X). Bez tego stary klucz po pokoju i późniejszym NIEZALEŻNYM wypowiedzeniu wojny X
+ * przez obie strony znosiłby wymóg Relacji bez nowej zaakceptowanej propozycji. Zwraca nową listę
+ * (czysta funkcja); wywoływana przy każdej turze (runAiAiSharedWarProposals) i przy zapytaniu o stan.
+ */
+export function pruneEndedSharedWarEpisodes(
+  granted: readonly string[],
+  atWar: (owner: number, other: number) => boolean,
+): string[] {
+  return granted.filter(key => {
+    const m = /^(-?\d+)-(-?\d+)-x(-?\d+)-t\d+$/.exec(key);
+    if (!m) return false;
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    const x = Number(m[3]);
+    return atWar(a, x) && atWar(b, x);
+  });
+}
+
+/** Usuwa zakończone epizody z aktualnego stanu (wywoływane przez silnik co turę). */
+export function pruneSharedWarEpisodesInPlace(atWar: (owner: number, other: number) => boolean): void {
+  _grantedEpisodes = pruneEndedSharedWarEpisodes(_grantedEpisodes, atWar);
+}
+
 /** Dostawca stanu wojny (rejestrowany przez silnik, main.ts); null = brak silnika (testy czystych funkcji). */
 let _warProvider: ((owner: number, other: number) => boolean) | null = null;
 
@@ -207,5 +232,6 @@ export function setSharedWarWarProvider(fn: ((owner: number, other: number) => b
 /** Czy trwa wspólna wojna pary A–B wg stanu epizodów i dostawcy wojny silnika? */
 export function isSharedWarActiveBetween(a: number, b: number): boolean {
   if (!_warProvider) return false;
+  pruneSharedWarEpisodesInPlace(_warProvider);
   return isSharedWarActiveForPair(a, b, _grantedEpisodes, _warProvider);
 }

@@ -59,6 +59,7 @@ import {
   getSharedWarEpisodeState,
   grantSharedWarTrust,
   isSharedWarActiveBetween,
+  pruneSharedWarEpisodesInPlace,
   setSharedWarWarProvider,
   canProposeSharedWar,
   evaluateSharedWarAcceptance,
@@ -14580,6 +14581,8 @@ async function boot(): Promise<void> {
       // ALLY1A r4 (D): flaga reguł wielu wojen OFF = bazowe zachowanie (mechanizm wspólnej wojny wyłączony,
       // parytet z innymi ścieżkami R1/R2); bramka R1/R2 liczona tą samą funkcją co standardowe wypowiedzenie AI.
       if (!isWarRulesMultiwarEnabled()) return;
+      // ALLY1A r5 (zarzut 1): epizody zakończone (pokój / brak wojny z X) tracą klucz przed oceną tury.
+      pruneSharedWarEpisodesInPlace((o, x) => getDiploRelation(o, x).status === 'wojna');
       const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
         let done = false;
@@ -14607,9 +14610,11 @@ async function boot(): Promise<void> {
             const seesOwner = (o: number): boolean =>
               getDiplomaticContacts().has(o) || diplomaticallyDiscoveredOwnersSet().has(o);
             if (seesOwner(a) && seesOwner(b) && seesOwner(x)) {
+              // ALLY1A r5 (zarzut 5): komunikat nie obiecuje sojuszu — sojusz nadal wymaga Zaufania ≥ 90,
+              // limitu sojuszy i gotowości AI.
               showHintMessage(
                 `Wspólna wojna: ${ownerDiploLabel(b)} dołącza do ${ownerDiploLabel(a)} przeciw ${ownerDiploLabel(x)} — ` +
-                `mogą od razu zawrzeć sojusz`,
+                `zaufanie między nimi wzrosło; sojusz zależy jeszcze od pozostałych warunków`,
                 5000,
               );
             }

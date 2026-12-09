@@ -60,7 +60,7 @@ const ENTRY = [
   "export { allianceCoreMet, getEffectiveDiplomacyParams } from './diplomacy';",
   "export { evaluateTreatyOffer } from './ai-ai-treaty-evaluate';",
   "export { evaluateProposal } from './diplomacy-proposals';",
-  "export { isSharedWarActiveForPair, isSharedWarActiveBetween, setSharedWarWarProvider, importSharedWarEpisodes as impEp, exportSharedWarEpisodes as expEp, grantSharedWarTrust, getSharedWarEpisodeState } from './diplomacy-shared-war-proposal';",
+  "export { isSharedWarActiveForPair, isSharedWarActiveBetween, setSharedWarWarProvider, importSharedWarEpisodes as impEp, exportSharedWarEpisodes as expEp, grantSharedWarTrust, getSharedWarEpisodeState, pruneSharedWarEpisodesInPlace, pruneEndedSharedWarEpisodes } from './diplomacy-shared-war-proposal';",
 ].join('\n');
 const R = await bundleWith(ENTRY, {});
 const P = R.getEffectiveDiplomacyParams();
@@ -86,6 +86,17 @@ R.setSharedWarWarProvider(null);
 check('B5 bez dostawcy wojny isSharedWarActiveBetween = false', R.isSharedWarActiveBetween(1, 2) === false);
 R.setSharedWarWarProvider(atWar); R.impEp(EP);
 check('B6 z dostawca i epizodem isSharedWarActiveBetween = true', R.isSharedWarActiveBetween(1, 2) === true);
+// (B7) ALLY1A r5 (zarzut 1): koniec wspolnej wojny (pokoj) kasuje klucz; pozniejsza NIEZALEZNA wojna obu z X nie wznawia premii/rdzenia
+R.impEp(EP);
+wars.delete('2:3');
+R.pruneSharedWarEpisodesInPlace(atWar);
+check('B7a po pokoju epizod usuniety z zapisu', R.expEp().length === 0, R.expEp());
+wars.add('2:3');
+check('B7b niezalezna ponowna wojna obu z X NIE wznawia wspolnej wojny', R.isSharedWarActiveBetween(1, 2) === false);
+R.impEp(EP); // epizod zaakceptowany ponownie w tej samej turze startu -> wojna trwa
+check('B7c aktywny epizod zostaje (obie strony w wojnie) po prune', (R.pruneSharedWarEpisodesInPlace(atWar), R.expEp().length === 1));
+check('B7d pure prune: klucz z zakonczona wojna znika, aktywny zostaje', JSON.stringify(R.pruneEndedSharedWarEpisodes(['1-2-x3-t60', '1-4-x3-t61'], (o, x) => (o === 1 || o === 2) && x === 3)) === JSON.stringify(['1-2-x3-t60']));
+R.impEp(EP);
 
 // (C)
 const side = (power, gold) => ({ power, treasuryGold: gold, allies: [], enemies: [] });
@@ -172,7 +183,7 @@ await mutRed('M6 shared-war-proposal.ts: epizod nigdy nie jest aktywny', 'diplom
   (Mm) => Mm.isSharedWarActiveBetween(1, 2) === true);
 await mutRed('M7 shared-war-proposal.ts: epizod trwa po wyjsciu B z wojny', 'diplomacy-shared-war-proposal.ts',
   'if (atWar(a, x) && atWar(b, x)) return true;', 'if (atWar(a, x) || atWar(b, x)) return true;',
-  (Mm) => { wars.delete('2:3'); return Mm.isSharedWarActiveBetween(1, 2) === false; });
+  (Mm) => { wars.delete('2:3'); return Mm.isSharedWarActiveForPair(1, 2, ['1-2-x3-t60'], atWar) === false; });
 
 // (W) kontrakty wiringu main.ts / ai.ts (plik wykonywalny tylko w przegladarce)
 const wiring = (main, ai) => {
@@ -213,9 +224,10 @@ wireMut('W5 usunieta flaga pary gracz<->AI w ocenie AI', 'main', 'wspolnaWojnaAk
 wireMut('W6 usunieta flaga pary AI<->AI w decideAIDiplomacy', 'main', 'wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, otherId),', '');
 wireMut('W7 ai.ts: allianceCoreMet bez flagi', 'ai', '      0,\n      rel.wspolnaWojnaAktywna === true,\n    );', '      0,\n    );');
 wireMut('W8 usuniety +90 (grantSharedWarTrust)', 'main', 'const granted = grantSharedWarTrust(', 'const granted = { granted: false, trust: 0, episodes: getSharedWarEpisodeState() }; void (');
-wireMut('W9 usunieta bramka flagi multiwar', 'main', '      if (!isWarRulesMultiwarEnabled()) return;\n      const owners = allAiOwnerIdsOnMap()', '      const owners = allAiOwnerIdsOnMap()');
+wireMut('W9 usunieta bramka flagi multiwar', 'main', '      if (!isWarRulesMultiwarEnabled()) return;\n      // ALLY1A r5', '      // ALLY1A r5');
 wireMut('W10 usunieta bramka interCivWarBlockedForAi', 'main', 'if (interCivWarBlockedForAi(b, x)) continue;', '');
 wireMut('W11 usuniety wiersz czynnika w panelu', 'main', "recordDiploFactor(a, b, 'wspolna_wojna', granted.trust - trustBefore);", '');
+check('W13 prune epizodow wywolany co ture w silniku', /function runAiAiSharedWarProposals\(\): void \{[\s\S]{0,700}pruneSharedWarEpisodesInPlace\(/.test(MAIN_SRC));
 check('W12 etykieta czynnika w panelu istnieje', /wspolna_wojna:\s*'Wspólna wojna/.test(fs.readFileSync(F('diplomacy-factors.ts'), 'utf8')));
 
 console.log(`diplo-shared-war-engine-r4-test: ${passes} pass / ${failures} fail`);
