@@ -244,7 +244,7 @@ function continentFixture() {
     const b2 = path.join(__dirname, `.river-best-effort-hier-bundle-${tag}.cjs`);
     fs.writeFileSync(e2,
       `export { generujSwiat } from '../src/map/generator';
-export { RIVER_MAX_ATTEMPTS } from '../src/map/gen-helpers';
+export { RIVER_MAX_ATTEMPTS, pathEndsAtSea } from '../src/map/gen-helpers';
 export { TerenBazowy } from '../src/types/hex';`, 'utf8');
     esbuild.buildSync({
       entryPoints: [e2], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
@@ -273,7 +273,6 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
       };
       const mainCells = cellsOf('main');
       const medCells = cellsOf('medium');
-      const seaAdj = (c) => HEX_DIRS_T.some(([dq, dr]) => isSeaAt(hx, c.q + dq, c.r + dr));
       const touches = (c, cells) => HEX_DIRS_T.some(([dq, dr]) => cells.has(keyOf({ q: c.q + dq, r: c.r + dr }))) || cells.has(keyOf(c));
       paths.forEach((p, i) => {
         const k = kinds[i];
@@ -281,7 +280,9 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
         const b = p[p.length - 1];
         counts[k] = (counts[k] ?? 0) + 1;
         let ok;
-        if (k === 'main') ok = !!b && seaAdj(b);
+        // Ujście głównej: kanoniczna definicja generatora (ostatni hex w zbiorze oceanu lub przy nim),
+        // a nie sam Morze+sąsiedztwo (Wybrzeże też jest wodą oceanu).
+        if (k === 'main') ok = p.length > 0 && M2.pathEndsAtSea(hx, p, map.szerokoscQ, map.wysokoscR);
         else if (k === 'medium') ok = !!a && mainCells.has(keyOf(a));
         else if (k === 'tributary') ok = !!a && medCells.has(keyOf(a));
         else ok = (!!a && medCells.has(keyOf(a))) || (!!b && medCells.has(keyOf(b))) || p.some((c) => touches(c, medCells));
