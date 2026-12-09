@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-  "bundleSha256": "2916bb92cd93cdd09ef87a0b086de686ccda0d4d64d3b84d9aa376d7e709e4ed",
-  "bundleBytes": 17839332,
+  "bundleMd5": "a9f72e1e44fb641f17f0088538a6c551",
+  "bundleSha256": "689b086f7ff6082cb4f676c3808996fb01cf887f52e881782d9b18a35d2fdab6",
+  "bundleBytes": 17839583,
   "sourceSnapshot": {
-    "source": "origin/main 7b6d0abd0 + ENDHEAL r1 (refs/keep/ENDHEAL-r1-fc 45b6603bd)",
+    "source": "origin/main d87d33ba3 + CITYCIV r1 (refs/keep/CITYCIV-r1-fc 00479e067)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 976: Poprawka kolejki okna bitwy przy końcu tury (ENDHEAL, dług N1): zaległy atak AI/barbarzyńców jest pokazywany zamiast po cichu kasowany; podczas trwającego końca tury kolejka nie jest czyszczona, tylko wznawiana po jego zakończeniu; dodany strażnik na rozstrzyganie bitwy przychodzącej."
+    "FALA 977: Panel miasta rywala tej samej cywilizacji co gracz pokazuje składnik wzrostu „Cywilizacja” tak jak silnik po neutralizacji Q52 (0 zamiast 3; łącznie 1,5 zamiast 6,5); silnik bez zmian (CITYCIV, zadanie #406)."
   ],
   "verification": [
-    "Merge FC 610292005 na main 7b6d0abd0 (merge 674930655): logic-test 213/213, tsc tylko przedistniejący błąd eventViewport.ts:38, test wykonawczy tematu 7/0 (baza 3/4), pin 12/0, deadlock-exec 80/0, deadlock 38/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6"
+    "Merge FC 208ea263e na main d87d33ba3 (merge 5001f2fdd): logic-test 213/213, test tematu 20/0 (mutacje czerwone), population-growth-v85-test 86/0, citystate-neutral 25/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38"
   ],
   "limits": [
-    "Skutek na żywo w przeglądarce NIE ZMIERZONO (pokryte testem wykonawczym); 3 przedistniejące czerwone testy poza zakresem (load-game-blockers-exec, nondet-clock-forced/probe)"
+    "Render w przeglądarce NIE ZMIERZONO; podglądy turn-economy.ts NIE ZBADANO; 2 przedistniejące czerwone testy paneli miasta (pace-reason, percent-separator)"
   ],
-  "finalControl": "FC PASS-WITH-NOTES (refs/keep/ENDHEAL-r1-fc 45b6603bd, kod 610292005)",
+  "finalControl": "FC PASS-WITH-NOTES (refs/keep/CITYCIV-r1-fc 00479e067, kod 208ea263e)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-09T12:47:46",
+  "hubGeneratedAt": "2026-12-09T13:05:21",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
-      "sizeBytes": 17839332
+      "md5": "a9f72e1e44fb641f17f0088538a6c551",
+      "sizeBytes": 17839583
     }
   ],
-  "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+  "md5": "a9f72e1e44fb641f17f0088538a6c551",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",

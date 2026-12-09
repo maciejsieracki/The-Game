@@ -1,3 +1,9 @@
+## ROBOCZA a9f72e1e -- 2026-12-09 -- FALA 977: Panel miasta: składnik Cywilizacja zgodny z silnikiem (testowa)
+
+- Panel miasta rywala tej samej cywilizacji co gracz pokazuje składnik wzrostu „Cywilizacja” tak jak silnik po neutralizacji Q52 (0 zamiast 3; łącznie 1,5 zamiast 6,5); silnik bez zmian (CITYCIV, zadanie #406).
+- Weryfikacja: Merge FC 208ea263e na main d87d33ba3 (merge 5001f2fdd): logic-test 213/213, test tematu 20/0 (mutacje czerwone), population-growth-v85-test 86/0, citystate-neutral 25/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38
+- Limity: Render w przeglądarce NIE ZMIERZONO; podglądy turn-economy.ts NIE ZBADANO; 2 przedistniejące czerwone testy paneli miasta (pace-reason, percent-separator)
+
 ## ROBOCZA cb14909d -- 2026-12-09 -- FALA 976: Koniec tury: zaległa bitwa nie znika po cichu (kolejka okna bitwy) (testowa)
 
 - Poprawka kolejki okna bitwy przy końcu tury (ENDHEAL, dług N1): zaległy atak AI/barbarzyńców jest pokazywany zamiast po cichu kasowany; podczas trwającego końca tury kolejka nie jest czyszczona, tylko wznawiana po jego zakończeniu; dodany strażnik na rozstrzyganie bitwy przychodzącej.
