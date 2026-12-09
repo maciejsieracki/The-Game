@@ -1,117 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "075983f4f40a65d9ca4a3d3ddd71141f",
-  "bundleSha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690",
-  "bundleBytes": 16334318,
+  "bundleMd5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+  "bundleSha256": "2916bb92cd93cdd09ef87a0b086de686ccda0d4d64d3b84d9aa376d7e709e4ed",
+  "bundleBytes": 17839332,
   "sourceSnapshot": {
-    "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
-    "sourceCommit": "3e85f88af1c9d028f6b81784599efbdea94cde81",
-    "testedIndexSha256": "f6180acde6d6f3e0c59ded9098162ff2604f9b187e01b13d104f88171c0700cc",
-    "testedStampedHtmlSha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690",
-    "inlineTestedStampedHtmlSha256": "f9f7262ff802580aca13d9f1918d0f812bcb461662f3f728669bef0d32763b01",
-    "build": "Vite singlefile, four verified unchanged F974 WebP sidecars; byte-identical reconstruction"
+    "source": "origin/main 7b6d0abd0 + ENDHEAL r1 (refs/keep/ENDHEAL-r1-fc 45b6603bd)",
+    "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 975: Cztery poprawki okien i kreatora",
-    "1 (8/11): Czytelne okna wydarzeń przy powiększeniu",
-    "2 (8/11): Usunięcie dopisków „inne niż standard”",
-    "3 (8/11): Działająca strzałka „Typ świata” na małym ekranie",
-    "4 (8/11): Nagłówek kreatora bez nachodzenia przycisku na tytuł"
+    "FALA 976: Poprawka kolejki okna bitwy przy końcu tury (ENDHEAL, dług N1): zaległy atak AI/barbarzyńców jest pokazywany zamiast po cichu kasowany; podczas trwającego końca tury kolejka nie jest czyszczona, tylko wznawiana po jego zakończeniu; dodany strażnik na rozstrzyganie bitwy przychodzącej."
   ],
   "verification": [
-    "Zintegrowany build i test rzeczywistej gry na dokładnym pliku transportowym; testy kreatora i okien wydarzeń oraz odczyt zasobów."
+    "Merge FC 610292005 na main 7b6d0abd0 (merge 674930655): logic-test 213/213, tsc tylko przedistniejący błąd eventViewport.ts:38, test wykonawczy tematu 7/0 (baza 3/4), pin 12/0, deadlock-exec 80/0, deadlock 38/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6"
   ],
   "limits": [
-    "Publikacja tylko w Roboczej; bez zmian mechaniki, audio, pliku bitwy i wersji finalnej.",
-    "Cztery niezmienione ilustracje w istniejącym event-art-f974."
+    "Skutek na żywo w przeglądarce NIE ZMIERZONO (pokryte testem wykonawczym); 3 przedistniejące czerwone testy poza zakresem (load-game-blockers-exec, nondet-clock-forced/probe)"
   ],
-  "finalControl": "Cztery zmiany po niezależnej kontroli; exact transport SHA po teście integracji.",
+  "finalControl": "FC PASS-WITH-NOTES (refs/keep/ENDHEAL-r1-fc 45b6603bd, kod 610292005)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-08T23:13:00",
+  "hubGeneratedAt": "2026-12-09T12:47:46",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
-      "sizeBytes": 16334318,
-      "sha256": "e1e5e66854c9490e2e87c648939e4158b85d3d983ce4a4d06a768092c3d54690"
+      "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
+      "sizeBytes": 17839332
     }
   ],
-  "md5": "075983f4f40a65d9ca4a3d3ddd71141f",
+  "md5": "cb14909d05266c1e9dfcab3d3d2ecf63",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
@@ -154,19 +135,16 @@
     {
       "file": "audio-pack-1.js",
       "md5": "5b990bc33b4513f343ccc4bc7f12f26f",
-      "sha256": "98304f5a4289967484b478cef405302961eee11f6b97e46b7229e136d508991d",
       "sizeBytes": 39803262
     },
     {
       "file": "audio-pack-2.js",
       "md5": "0a9a10473f9d29bbe01fd9a4f592f89d",
-      "sha256": "9eeddb614f7a4ff47d49c43a9369d1eab551730ad31d530557c6deef959447e0",
       "sizeBytes": 39999512
     },
     {
       "file": "audio-pack-3.js",
       "md5": "9e88be9fa542eaf2f2a2ecb5c2424fa2",
-      "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb",
       "sizeBytes": 11556324
     }
   ],

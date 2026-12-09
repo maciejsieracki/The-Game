@@ -1,3 +1,9 @@
+## ROBOCZA cb14909d -- 2026-12-09 -- FALA 976: Koniec tury: zaległa bitwa nie znika po cichu (kolejka okna bitwy) (testowa)
+
+- Poprawka kolejki okna bitwy przy końcu tury (ENDHEAL, dług N1): zaległy atak AI/barbarzyńców jest pokazywany zamiast po cichu kasowany; podczas trwającego końca tury kolejka nie jest czyszczona, tylko wznawiana po jego zakończeniu; dodany strażnik na rozstrzyganie bitwy przychodzącej.
+- Weryfikacja: Merge FC 610292005 na main 7b6d0abd0 (merge 674930655): logic-test 213/213, tsc tylko przedistniejący błąd eventViewport.ts:38, test wykonawczy tematu 7/0 (baza 3/4), pin 12/0, deadlock-exec 80/0, deadlock 38/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6
+- Limity: Skutek na żywo w przeglądarce NIE ZMIERZONO (pokryte testem wykonawczym); 3 przedistniejące czerwone testy poza zakresem (load-game-blockers-exec, nondet-clock-forced/probe)
+
 ## ROBOCZA 075983f4 -- 2026-12-08 -- FALA 975: Cztery poprawki okien i kreatora (testowa)
 
 - Czytelne okna wydarzeń przy powiększeniu
