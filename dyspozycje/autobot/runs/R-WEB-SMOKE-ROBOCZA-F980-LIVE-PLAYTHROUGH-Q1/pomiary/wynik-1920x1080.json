@@ -1,0 +1,139 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "steps": [
+    {
+      "name": "start-menu",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-intro",
+      "status": "OK"
+    },
+    {
+      "name": "kreator-dalej-1",
+      "status": "OK",
+      "h": "Epoka Startowa"
+    },
+    {
+      "name": "kreator-krok3-cywilizacja",
+      "status": "OK",
+      "note": "wybór Grecy"
+    },
+    {
+      "name": "kreator-krok4-ustawienia",
+      "status": "OK",
+      "szczegolowoscWWidoku": false,
+      "przywrocWidoczny": true,
+      "fragment": "← Menu główneKreator Nowej GryTHE GAME1Intro2Epoka3Cywilizacja4Ustawienia5StartUstawienia RozgrywkiPrzywróć domyślneRozmiar mapyⓘ‹Standardowy›Liczba cywilizacjiⓘ‹7›Typ świataⓘ‹Kontynenty›Miasta-państw"
+    },
+    {
+      "name": "kreator-szczegolowosc-swiata",
+      "status": "OK",
+      "otwarteZaawansowane": true
+    },
+    {
+      "name": "kreator-przywroc-domyslne",
+      "status": "ZMIERZONO-KLIK"
+    },
+    {
+      "name": "swiat-wygenerowany",
+      "status": "OK",
+      "sekundy": 52
+    },
+    {
+      "name": "start-zalozenie-stolicy",
+      "status": "OK",
+      "note": "przez hak testowy foundPlayerStartCity (harness, nie klik na mapie)"
+    },
+    {
+      "name": "przelacznik-zapasow-widoczny",
+      "status": "NIE ZMIERZONO",
+      "probe": []
+    },
+    {
+      "name": "tura-5",
+      "status": "BLOKADA-lub-BLAD"
+    },
+    {
+      "name": "25-tur",
+      "status": "BLAD",
+      "przeszlo": 4
+    }
+  ],
+  "turns": [
+    {
+      "tura": 1,
+      "przed": 1,
+      "po": 2,
+      "przeszla": true,
+      "czasTurySek": 4.8,
+      "przyciskPrzed": {
+        "exists": true,
+        "disabled": false
+      },
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 2,
+      "przed": 2,
+      "po": 3,
+      "przeszla": true,
+      "czasTurySek": 7.8,
+      "przyciskPrzed": {
+        "exists": true,
+        "disabled": true
+      },
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 3,
+      "przed": 3,
+      "po": 4,
+      "przeszla": true,
+      "czasTurySek": 8.9,
+      "przyciskPrzed": {
+        "exists": true,
+        "disabled": true
+      },
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 4,
+      "przed": 4,
+      "po": 5,
+      "przeszla": true,
+      "czasTurySek": 7.6,
+      "przyciskPrzed": {
+        "exists": true,
+        "disabled": true
+      },
+      "bledyKonsoliWTurze": 0
+    },
+    {
+      "tura": 5,
+      "klikBlad": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.end-turn').first()\u001b[22m\n\u001b"
+    },
+    {
+      "tura": 5,
+      "przed": 5,
+      "po": 5,
+      "przeszla": false,
+      "czasTurySek": 141.2,
+      "przyciskPrzed": {
+        "exists": true,
+        "disabled": true
+      },
+      "bledyKonsoliWTurze": 0
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "worldStart": 1796843909006,
+  "worldSeconds": 52,
+  "stockProbe": [],
+  "uniqueConsoleErrors": [],
+  "consoleErrorCount": 0
+}
