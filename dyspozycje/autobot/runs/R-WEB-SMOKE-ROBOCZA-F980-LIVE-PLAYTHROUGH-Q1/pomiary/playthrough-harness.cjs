@@ -287,7 +287,9 @@ const ADV_SPEC = [
         out.po = await stateSnap();
         await openGranary(); out.stockPo = await readStock(); await shot('po-wczytaniu-spichlerz'); await page.evaluate(() => document.querySelector('.civ-emp-close')?.click()); await wait(300);
         await shot('po-wczytaniu');
-        out.zgodne = out.przed.turn === out.po.turn && out.przed.cities === out.po.cities && out.przed.units === out.po.units && JSON.stringify(out.stockPrzed) === JSON.stringify(out.stockPo);
+        // Zasoby (HUD, stateSnap.hud) wchodza do porownania zgodnosci zapis->wczytanie (zarzut r3 nr 3).
+        out.zgodneZasoby = !!out.przed.hud && out.przed.hud === out.po.hud;
+        out.zgodne = out.przed.turn === out.po.turn && out.przed.cities === out.po.cities && out.przed.units === out.po.units && out.zgodneZasoby && JSON.stringify(out.stockPrzed) === JSON.stringify(out.stockPo);
         out.ok = !!out.zgodne;
       } catch (e) { out.ok = false; out.blad = String(e).slice(0, 300); await shot('zapis-wczytanie-blad'); await dump('zapis-wczytanie-blad'); }
       res.saveLoad = out; step('zapis-wczytanie-UI-t' + turnNow, out.ok ? 'OK' : 'BLAD', { zgodne: out.zgodne, blad: out.blad });
