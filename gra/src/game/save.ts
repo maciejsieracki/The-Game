@@ -436,6 +436,8 @@ export interface SaveGame {
   diploRelations?: Record<string, any>;
   /** R-WEB-DIPLO-AI-ALLIANCES ALLY1A: epizody wspólnej wojny (opcjonalne). */
   sharedWarGranted?: string[];
+  /** ALLY1D: licznik tur wspolnej wojny (klucz lo-hi-xX -> tura startu), opcjonalne. */
+  sharedEnemyWarSince?: Record<string, number>;
 
   /**
    * A3-P0-2: aktywny marsz (legacy — pierwszy / ostatni planowany).
@@ -776,6 +778,7 @@ export function deserializeGame(json: string): SaveGame {
     aiResearchDone: Array.isArray(obj2.aiResearchDone) ? obj2.aiResearchDone : undefined,
     diploRelations: obj2.diploRelations,
     sharedWarGranted: Array.isArray(obj2.sharedWarGranted) ? obj2.sharedWarGranted : undefined,
+    sharedEnemyWarSince: (obj2.sharedEnemyWarSince && typeof obj2.sharedEnemyWarSince === "object" && !Array.isArray(obj2.sharedEnemyWarSince)) ? obj2.sharedEnemyWarSince : undefined,
     autoMarch: obj2.autoMarch,
     plannedMarches: obj2.plannedMarches,
     recruitFollowGeneralDefault: typeof obj2.recruitFollowGeneralDefault === 'boolean'

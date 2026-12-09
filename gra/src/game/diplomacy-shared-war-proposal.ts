@@ -1,3 +1,4 @@
+import { NO_SHARED_ENEMY_RELIEF, sharedEnemyReliefBetween, type SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 /**
  * R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1 — ETAP ALLY1A (wspólna wojna przeciw X).
  *
@@ -234,4 +235,13 @@ export function isSharedWarActiveBetween(a: number, b: number): boolean {
   if (!_warProvider) return false;
   pruneSharedWarEpisodesInPlace(_warProvider);
   return isSharedWarActiveForPair(a, b, _grantedEpisodes, _warProvider);
+}
+
+/**
+ * ALLY1D: ulga wspolnego wroga dla trwajacej wspolnej wojny pary (stan wojny z dostawcy silnika).
+ * Brak dostawcy (testy czystych funkcji) = zerowa ulga.
+ */
+export function sharedEnemyReliefForPair(a: number, b: number, currentTurn: number): SharedEnemyRelief {
+  if (!_warProvider) return NO_SHARED_ENEMY_RELIEF;
+  return sharedEnemyReliefBetween(a, b, currentTurn, _warProvider);
 }

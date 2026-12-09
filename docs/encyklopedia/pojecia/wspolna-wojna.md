@@ -44,3 +44,9 @@ Gdy sojusz jest **pełny**, sojusznik wypowiada wojnę temu, kto wypowiedział w
 
 **Dla AI**
 - Komputery proponują sobie wspólne wojny nawzajem; widzisz o tym komunikat, jeśli znasz wszystkie trzy strony.
+
+### Wspólny wróg w trwającej wojnie
+
+Gdy twoja cywilizacja (albo komputer) i inna cywilizacja **walczą z tym samym wrogiem** od kilku tur, ich wymogi sojuszu łagodnieją: z każdą turą wspólnej wojny progi Zaufania i Relacji obniżają się, aż do określonego sufitu. Ulga działa też dla pary gracz–komputer i dla dwóch komputerów. Progi nigdy nie spadają do zera — wrogowie, którzy się nie znoszą, nie zostaną sojusznikami wyłącznie dlatego, że mają wspólnego wroga. Ulga znika, gdy wspólna wojna się kończy (pokój lub rozejm z tym wrogiem przez jedną ze stron).
+
+Wartości ulgi są w pliku parametrów gry (diplomacy-shared-enemy-relief-params.json).

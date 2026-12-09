@@ -1,3 +1,4 @@
+import type { SharedEnemyRelief } from './diplomacy-shared-enemy-relief';
 /**
  * R-WEB-DIPLO-AI-ALLIANCES-STAGE1B-AI-FULL-ALLIANCES-AUTOJOIN-Q1 — CZĘŚĆ 1 (ALLY1B).
  *
@@ -40,6 +41,8 @@ export interface AiAiAllianceProposalInput {
   sharesBorder: boolean;
   hasNap: boolean;
   wspolnaWojnaAktywna?: boolean;
+  /** ALLY1D: ulga wspólnego wroga dla trwającej wspólnej wojny pary (0 = brak). */
+  enemyRelief?: SharedEnemyRelief;
 }
 
 export type AiAiAllianceProposalPowod =
@@ -80,6 +83,7 @@ export function decideAiAiAllianceProposal(inp: AiAiAllianceProposalInput): AiAi
     hasAlliance: inp.hasAlliance,
     sharesBorder: inp.sharesBorder,
     wspolnaWojnaAktywna: inp.wspolnaWojnaAktywna === true,
+    enemyRelief: inp.enemyRelief,
   });
   if (ev.accept) return { accept: true, powod: 'akceptacja', eval: ev };
   return { accept: false, powod: 'odmowa_e1', eval: ev };

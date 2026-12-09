@@ -226,6 +226,7 @@ export function planAiAiAllianceTickFull(input: AiAiAlliancePlanInput): AiAiAlli
       hasAlliance: info.hasAlliance,
       sharesBorder: info.sharesBorder,
       wspolnaWojnaAktywna: info.wspolnaWojnaAktywna === true,
+      enemyRelief: info.enemyRelief,
     });
     const powodKlucz = String(result.reason).replace(/[-+]?\d[\d.,]*/g, 'N');
     probyDetale.push({
