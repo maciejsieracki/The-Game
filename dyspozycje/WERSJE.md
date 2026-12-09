@@ -1,3 +1,9 @@
+## ROBOCZA 9c76a93a -- 2026-12-09 -- FALA 979: Zapasy żywności domyślnie włączone w nowej grze (testowa)
+
+- Nowa gra startuje z włączonym „Korzystaj z zapasów” (decyzja właściciela Q110=A): miasta gracza od pierwszej tury żywią się z magazynu jak u komputera; AI i wczytywanie zapisów bez zmian (zapis bez pola = wyłączone jak dotąd); dodatkowo poprawione testy kreatora (3 testy: administrators-wizard, adv-apply-btn, world-detail-wizard-live) — STOCKDEF, TDWIZ2.
+- Weryfikacja: Merge FC 7f61a9f04 na main 3e81324e8 (merge 7bfb783af) + testy 133c6ebda: logic-test 213/213, stockpile-default-on-test 11/0 (baza fail 3), newgame-defaults 62/0, building-resource-visibility 15/0, wiki-rules-text-guard 18/0; FC: tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6; tsc tylko przedistniejący błąd eventViewport.ts:38
+- Limity: NIE ZMIERZONO: pomiar 40 tur (ziarno 42, Egipt), test live w przeglądarce, ręczny przegląd tekstów wiki/poradnika pod kątem „domyślnie wyłączone”; autowyzywienie-stan-przycisku-test i empire-stockpile-toggle-style nie uruchomione (esbuild: brak loadera .webp)
+
 ## ROBOCZA 48fda480 -- 2026-12-09 -- FALA 978: Kreator: wyrównanie kart siatki kroku 4 (testowa)
 
 - Kreator nowej gry, krok 4: dwie ostatnie karty siatki ustawień („Administratorzy”, „Odkrywanie mapy klawiszem F”) nie są już wyższe z kontrolkami niżej — wszystkie 14 kart ma tę samą wysokość (101 px, +11 px względem poprzednich 90 px) i wyrównane kontrolki (ROWALIGN, zadanie #424); poprawione testy kreatora, panelu miasta i łodzi rybackich (TDWIZ, TDPANEL).
