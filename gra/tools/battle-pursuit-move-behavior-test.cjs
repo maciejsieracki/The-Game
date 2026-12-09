@@ -121,7 +121,7 @@ function metrics(r) {
     if (!isCav) {
       if (cls !== 'blocked' && cls !== 'arrived' && cls !== 'afterStrike') infActs++;
       if (cls === 'afterStrike') afterStrikeInf++;
-      if (cls === 'wasted') { wastedInf++; if (process.env.BPM_DEBUG) console.log('WASTED_INF', JSON.stringify({ k, mp: row.mp, end })); }
+      if (cls === 'wasted') { wastedInf++; if (process.env.BPM_DEBUG) { for (const kk of ['planTrace', 'moves', 'attackLog', 'arb', 'callers']) { const arr = (r[kk] || []).filter(x => x && x.round === row.round && (x.id === row.id || x.unitId === row.id || x.attacker === row.id || (x.id === undefined && JSON.stringify(x).includes('"' + row.id + '"')))); if (arr.length) console.log('TRACE', kk, row.round, row.id, JSON.stringify(arr).slice(0, 1500)); } console.log('WASTED_INF', JSON.stringify({ k, mp: row.mp, nazwa: row.nazwa, doctrine: row.doctrine, attacks: row.attacks, steps: row.steps, stepsPlan: row.stepsPlan, paceCap: row.paceCap, lineCap: row.lineCap, formation: row.formation, q0: row.q0, r0: row.r0, end })); } }
       continue;
     }
     allSteps += used; allPool += row.mp;
@@ -189,6 +189,12 @@ function authenticityChecks() {
     // (jednostki: strzelec bez pociskow 'cofnij sie i TRZYMAJ' oraz jednostka, ktorej cel padl w trakcie aktywacji; engaged=0 -- to nie zblokowanie):
     //   baza BATLOCK-r3: 1 / 177 aktywacji (0,6%), kandydat: 3 / 254 (1,2%) -- roznica w granicach szumu ziaren. Twarde "== 0" na 3 ziarnach zamieniono wiec na limit
     //   <= 3% aktywacji ocenionych (ponad 2x zmierzony poziom kandydata, ponizej 8% najslabszej mutacji D i 16% mutacji C, ktore nadal sa wykrywane przez wastedInf > 0).
+    // r4 (diagnoza przyczyn, ziarna 1-3, BPM_DEBUG=1 drukuje TRACE per aktywacja): kandydat daje 2 aktywacje 'wasted' na 100 ocenionych:
+    //  (a) seed 1 r12 atk13 = Archer bez pociskow (0 krokow, 0 atakow; regula 1A 'wyczerpane pociski: cofnij sie i TRZYMAJ') -- ta sama klasa co na bazie (ziarno 4);
+    //  (b) seed 3 r15 atk5 = Hastati: zamierzona sciezka 4 kroki (stepsPlan=4), ale PLAN PO ARBITRAZU ma 1 krok (moves: reason=plan_end, idx=1, plan=1) -- sciezka
+    //      uciana przez kolizje z zaakceptowanym planem sojusznika tej samej fali (arbitraz 'piechota wrecz pierwsza'); przeplanowanie PATH_RESERVE dotyczy tylko
+    //      konnicy i pieszych goniacych rozbitego, wiec zwykla piechota (do B3 Hastati byl strzelcem, ktory ustepowal) moze zostac z pula. To NIE jest salwa/cios hybrydy
+    //      (attacks=0, engaged=0). Limit 3% zostaje (2 z 100, zgodnie z 3/254 z r3 na 9 ziarnach), przyczyny opisane; mutacje C/D nadal wykrywane (wastedInf >> limit).
     check('T5 (r6, zarzut 2 FC/Evaluatora; r3 B3: limit zamiast zera) piechota i strzelcy atakujacy: aktywacje z wolna droga konczace sie z niewykorzystana pula <= 3% ocenionych (tury 9-16)', () => assert.ok(c.wastedInf <= Math.max(1, Math.floor(0.03 * c.infActs)), `wastedInf=${c.wastedInf} (aktywacji ocenionych ${c.infActs}, limit ${Math.max(1, Math.floor(0.03 * c.infActs))})`));
     check('T5b (r6) piechota: sa aktywacje ocenione (kontrola nie jest pusta)', () => assert.ok(c.infActs > 0, 'infActs=' + c.infActs));
   }

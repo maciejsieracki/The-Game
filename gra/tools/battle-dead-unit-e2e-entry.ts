@@ -12,6 +12,7 @@ const MAX_DIFF_COMBAT_MULT = 1 + 0.05; // ai-params.json trudnosc_poziom3_bonus_
 const mode = q.get('mode') ?? 'auto';
 // B3 (R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1, r3): hybrydy (Hastati) rzucaja oszczepy tylko w zwarciu (zasieg 1), wiec w oblezeniu
 // z murem nie zadaja obrazen -- scenariusz bez machin oblezniczych (B4) nie daje zabic (kills=0 w 150 rundach, pomiar r3), a test wymaga kills > 0,
+// ZALEZNOSC OD B4 (#382, machiny oblezenicze i mury): decyzja orkiestratora r4 -- wyjatek inzynierski AKCEPTOWANY, Hastati NIE wracaja do fixtury; po B4 (machiny) mozna wrocic do oryginalnego skladu.
 // zeby inwariant "duch" byl w ogole sprawdzany. W oblezeniu zamieniamy wiec Hastati atakujacych na Procarzy (strzelcy), zachowujac liczbe jednostek.
 if (siege) { const pre: any = (PRESETS as any).oblezenie_duze; pre.attacker = pre.attacker.map((a: any) => a.unitTypeId === 'Hastati' ? { ...a, unitTypeId: 'Procarz' } : a); }
 const armies = buildTestArmies(units, siege ? 'oblezenie_duze' : 'bitwa_duza_pole');
