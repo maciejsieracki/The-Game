@@ -93,6 +93,8 @@ export interface DiplomacyAudienceState {
   actions: readonly AudienceAction[];
   /** Suma zaufanie + respekt (0–200). */
   relacjaTotal?: number;
+  /** ALLY1C (KROK 2): wrogowie X, z którymi ten rozmówca walczy, a gracz jeszcze nie (lista „wspólna wojna”). */
+  sharedWarTargets?: ReadonlyArray<{ id: number; label: string }>;
   /** REL-WIARYG-DRIFT-Q1 — efektywna Δ Zaufania co turę (W + umowy). */
   zaufanieDeltaPerTurn?: number;
   /** REL-WIARYG-DRIFT-Q1 — Δ Relacji co turę (= Δ Zaufania; Respekt nie dryfuje). */
@@ -411,6 +413,11 @@ export interface DiplomacyAudienceConfig {
    * powitalny tej cywilizacji (main.ts). Nie zmienia stanu audiencji ani jej muzyki.
    */
   onOpenCivInfo?: (ownerId: number) => void;
+  /**
+   * ALLY1C (KROK 2, gracz→AI): gracz proponuje rozmówcy wspólną wojnę przeciw X. SILNIK decyduje
+   * (evaluateSharedWarAcceptance), przy akceptacji wypowiada wojnę X i pokazuje komunikat.
+   */
+  onSharedWarRequest?: (ownerId: number, x: number) => void;
 }
 
 let cfg: DiplomacyAudienceConfig | null = null;
@@ -2424,6 +2431,25 @@ function relBreakdownHtml(st: DiplomacyAudienceState): string {
   );
 }
 
+/**
+ * ALLY1C (KROK 2): przyciski „Zaproponuj wspólną wojnę przeciw X" — jeden na każdego wspólnego wroga
+ * (lista wyboru). Pusta lista = brak sekcji. Przycisk tylko gdy callback jest wpięty.
+ */
+function sharedWarRequestHtml(st: DiplomacyAudienceState): string {
+  const targets = st.sharedWarTargets ?? [];
+  if (targets.length === 0 || !cfg?.onSharedWarRequest) return '';
+  const btns = targets.map(t =>
+    '<button type="button" class="dip-muted-btn da-sharedwar-btn" data-sw-x="' + String(t.id) + '">'
+      + 'Zaproponuj wspólną wojnę przeciw ' + esc(t.label) + '</button>',
+  ).join('');
+  return (
+    '<div class="da-sharedwar" style="padding:6px 8px">'
+      + '<div class="da-sharedwar-h" style="font-size:0.85em;opacity:0.85">Wspólna wojna: ten rozmówca walczy z wrogiem, z którym Ty jeszcze nie walczysz.</div>'
+      + '<div class="da-btnrow">' + btns + '</div>'
+    + '</div>'
+  );
+}
+
 function render(): void {
   if (rootEl === null || cfg === null) return;
   const st = cfg.getState();
@@ -2465,6 +2491,7 @@ function render(): void {
             negotiationBalanceBarHtml(st) +
             negotiationActionBarHtml(st) +
           '</div>' +
+          sharedWarRequestHtml(st) +
           relBreakdownHtml(st) +
         '</div>' +
         otherCardHtml(st) +
@@ -2585,6 +2612,16 @@ function render(): void {
       (payload) => cfg!.onAction(cfg!.ownerId, '14', payload),
       () => { /* anulowano */ },
     );
+  });
+
+  /** ALLY1C (KROK 2): „Zaproponuj wspólną wojnę przeciw X" → SILNIK (onSharedWarRequest). */
+  rootEl.querySelectorAll<HTMLButtonElement>('button[data-sw-x]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled || cfg === null || !cfg.onSharedWarRequest) return;
+      const x = Number(btn.getAttribute('data-sw-x'));
+      if (!Number.isFinite(x)) return;
+      cfg.onSharedWarRequest(cfg.ownerId, x);
+    });
   });
 
   /** Zaległość #2 — „Zerwij": potwierdzenie (modal) → onBreakTreaty(dealId) w SILNIKU. */

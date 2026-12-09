@@ -308,3 +308,25 @@ export function evaluateSharedWarOfferToPlayer(
   }
   return 'ok';
 }
+
+/**
+ * ALLY1C (KROK 2, gracz→AI): tekst odmowy dla gracza, gdy cywilizacja A nie zgadza się na wspólną wojnę.
+ * `aLabel` = nazwa proponującego (A), `xLabel` = nazwa wspólnego wroga (X). Zero żargonu.
+ * Dla 'ok' zwraca pusty napis (brak odmowy).
+ */
+export function sharedWarRefusalText(reason: WspolnaWojnaPowod | 'czestosc_oferty', aLabel: string, xLabel: string): string {
+  switch (reason) {
+    case 'ok': return '';
+    case 'brak_wojny_A_z_X': return `${aLabel} nie prowadzi już wojny z ${xLabel} — nie ma czego dołączać.`;
+    case 'cel_barbarzyniec': return `Wspólnej wojny nie da się ogłosić przeciw barbarzyńcom (${xLabel}).`;
+    case 'cel_to_B': return `${aLabel} nie może proponować wojny przeciw tobie.`;
+    case 'B_w_wojnie_z_X': return `Już walczysz z ${xLabel} — nic do dołączenia.`;
+    case 'B_w_wojnie_z_A': return `${aLabel} walczy z tobą — nie zgodzi się na wspólną wojnę.`;
+    case 'blokada_pokoju_B_X': return `Masz z ${xLabel} pokój, rozejm, pakt lub sojusz, który blokuje wypowiedzenie wojny.`;
+    case 'r1_tura': return 'Wspólna wojna jest możliwa dopiero od 40. tury.';
+    case 'r2_kamien_limit': return 'W Epoce Kamienia możesz prowadzić najwyżej jedną wojnę naraz.';
+    case 'r2_kamien_limit_cel': return `${xLabel} prowadzi już najwyższą dozwoloną w Epoce Kamienia liczbę wojen.`;
+    case 'czestosc_oferty': return `${aLabel} niedawno proponowało już wspólną wojnę — spróbuj później.`;
+    default: return `${aLabel} odmawia wspólnej wojny przeciw ${xLabel}.`;
+  }
+}

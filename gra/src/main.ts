@@ -64,6 +64,7 @@ import {
   setSharedWarWarProvider,
   canProposeSharedWar,
   evaluateSharedWarAcceptance,
+  sharedWarRefusalText,
   evaluateSharedWarOfferToPlayer,
   exportSharedWarOfferLastTurn,
   importSharedWarOfferLastTurn,
@@ -14741,6 +14742,40 @@ async function boot(): Promise<void> {
       }
     }
 
+    /** ALLY1C (KROK 2): lista wspólnych wrogów X rozmówcy A, z którymi gracz jeszcze nie walczy (przyciski w audiencji). */
+    function sharedWarRequestTargetsFor(a: number): { id: number; label: string }[] {
+      if (!isWarRulesMultiwarEnabled()) return [];
+      const out: { id: number; label: string }[] = [];
+      for (const x of allAiOwnerIdsOnMap()) {
+        if (x === a || x === ME() || isBarbarian(x) || eliminatedOwners.has(x)) continue;
+        if (getDiploRelation(a, x).status !== 'wojna') continue;
+        if (getDiploRelation(ME(), x).status === 'wojna') continue;
+        if (!playerMayDeclareWarOn(x)) continue;
+        out.push({ id: x, label: ownerDiploLabel(x) });
+      }
+      return out;
+    }
+
+    /** ALLY1C (KROK 2, gracz→AI): gracz proponuje A wspólną wojnę przeciw X. Decyzja A wg modułu (Q117=A):
+     * akceptacja prawie zawsze, odmowa z powodem przy twardych przeszkodach. Akceptacja = ta sama ścieżka
+     * co KROK 1 (applySharedWarAcceptedByPlayer): wypowiedzenie X bez kary, +Zaufanie raz na epizod. */
+    function handlePlayerSharedWarRequest(a: number, x: number): void {
+      if (!isWarRulesMultiwarEnabled()) {
+        showHintMessage('Wspólna wojna nie jest dostępna przy tych ustawieniach', 4000);
+        return;
+      }
+      const reason = evaluateSharedWarAcceptance(sharedWarCtxFor(a, ME(), x));
+      if (reason !== 'ok') {
+        showHintMessage(sharedWarRefusalText(reason, ownerDiploLabel(a), ownerDiploLabel(x)), 5000);
+        return;
+      }
+      if (!playerMayDeclareWarOn(x)) {
+        showHintMessage('Nie możesz teraz wypowiedzieć wojny ' + ownerDiploLabel(x), 4000);
+        return;
+      }
+      applySharedWarAcceptedByPlayer(a, ME(), x);
+    }
+
     /** ALLY1C (KROK 1, akceptacja): gracz przyjął „wspólną wojnę" — wypowiada wojnę X BEZ kary Wiarygodności
      * (ten sam łańcuch skutków co zwykłe wypowiedzenie), para gracz–A dostaje +wspolnaWojnaZaufanie raz na epizod. */
     function applySharedWarAcceptedByPlayer(a: number, player: number, x: number | undefined): void {
@@ -28851,6 +28886,7 @@ async function boot(): Promise<void> {
             layer: layer === 'pre_contact' ? 'full' : layer,
             contactEstablished: diplomaticContactEstablishedSet().has(ownerId),
             actions: audienceActionsList,
+            sharedWarTargets: sharedWarRequestTargetsFor(ownerId),
             pendingNegotiations: buildPendingNegotiationRows(ownerId, audienceActionsList),
             otherRelations: buildAudienceOtherRelations(ownerId),
             // R-WEB-UI-DIPLO-WEARINESS-DESPAIR-DISPLAY-Q1: wojna gracz↔rozmówca — zmęczenie/desperacja obu stron.
@@ -29013,6 +29049,7 @@ async function boot(): Promise<void> {
         onBreakTreaty: (dealId: string) => breakTreatyVoluntarily(dealId),
         previewBreakTreatyPenalties: (dealId: string) => buildBreakTreatyPenaltyPreview(dealId),
         onAcceptNegotiation: (negotiationId: string) => handleNegotiationAccept(negotiationId),
+        onSharedWarRequest: (oid: number, x: number) => handlePlayerSharedWarRequest(oid, x),
         onRejectNegotiation: (negotiationId: string) => handleNegotiationReject(negotiationId),
         onAcceptNegotiationPackage: () => handleNegotiationAcceptPackage(ownerId),
         onRejectNegotiationPackage: () => handleNegotiationRejectPackage(ownerId),
