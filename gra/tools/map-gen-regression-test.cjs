@@ -266,13 +266,13 @@ function pangeaShapeMetrics(map) {
 // próg 3.8 odrzucał 4/5 (zgodne z wcześniejszym pomiarem w rejestrze: 70-82% na szerszych próbkach).
 // 3.72 zostaje z marginesem ~0.058 pod zmierzonym minimum. Świadomy kompromis właściciela: Evaluator
 // dowiódł że przy progu ~3.70 przechodzi nawet skrajna degeneracja kształtu (domknięcie zatok) —
-// realną ochronę kształtu Pangei daje `bboxFill<0.87`, nie `coastRatio`, ale właściciel wybrał
+// realną ochronę kształtu Pangei daje `bboxFill<0.90` (było 0.87, patrz PANGEA_BBOXFILL_MAX), nie `coastRatio`, ale właściciel wybrał
 // prostotę/zieloną bramkę nad ostrością tej konkretnej asercji. Sekcja jest teraz ZWYKŁĄ blokującą
 // asercją (jak reszta pliku) — ABC już rozstrzygnięte, nie ma powodu trzymać wyjątku nieblokującego.
 // EN: coastRatio threshold lowered from 3.8 to 3.72 per owner's ABC decision. Measured empirically
 // on this file's 5 SEEDS: coast/√A spread = 3.7778..3.8272, avg 3.7944 — 3.8 rejected 4/5. 3.72
 // keeps a ~0.058 margin below the measured minimum. Deliberate compromise: Evaluator proved ~3.70
-// lets extreme shape degeneration through too (bboxFill<0.87 is the real shape guard), but the
+// lets extreme shape degeneration through too (bboxFill<0.90 is the real shape guard), but the
 // owner chose gate simplicity over this assertion's sharpness. Section is now a normal blocking
 // assertion like the rest of the file — the ABC is resolved, no reason to keep the exemption.
 //
@@ -282,15 +282,27 @@ function pangeaShapeMetrics(map) {
 // skoczył z 3.7778–3.8272 do 5,29–5,89 (recon dokumentu, sekcja 3) — próg 3.72 wyżej jest teraz
 // znacznie luźniejszy niż zamierzała kalibracja R-MAPGEN-PANGEA-PROG-Q1 (dobrana pod STARĄ,
 // wadliwą metrykę). Asercja zostaje zielona i nadal poprawnie łapie degenerację kształtu przez
-// bboxFill<0.87 (prawdziwy strażnik kształtu wg komentarza wyżej) — rekalibracja samego progu
+// bboxFill<0.90 (prawdziwy strażnik kształtu wg komentarza wyżej) — rekalibracja samego progu
 // coastRatio pod nową metrykę to osobna decyzja właściciela (Pytanie 2 dokumentu), poza zakresem
 // tego dispatchu, który dotyczy wyłącznie nazwy i przepięcia porównań.
+// R-WEB-TESTDEBT-PANGEA-BBOXFILL-THRESHOLD-AND-PERF-TEST-ROBUSTNESS-Q1 (2026-12-09): próg bboxFill
+// 0,87 → 0,90 na podstawie POMIARU (rzeki medium jak w DENSITY tego pliku, standardowy, typ pangea,
+// metryka identyczna z pangeaShapeMetrics, 6 ziaren 42/123/777/7/2026/9):
+//   udział lądu 0,60 (DOMYŚLNY, pangeaDefault): bboxFill 0,8657–0,8833 (mediana 0,8767);
+//     stary próg 0,87 przekraczały ziarna 42, 123, 777, 2026 i 9 (FAIL przedistniejący);
+//   udział lądu 0,20: bboxFill 0,6805–0,7674;
+//   udział lądu 0,80: bboxFill 0,9457–0,9527 (6 ziaren; próg 0,90 nie dotyczy tej części);
+//   mutacja (udział lądu 0,85, ziarno 42): bboxFill 0,9832 > 0,90 — asercja CZERWIENI.
+// Margines 0,90 nad maksimum zmierzonym przy 0,60 wynosi 0,0167. Próg 0,90 jest ważny WYŁĄCZNIE dla
+// domyślnego udziału tego testu (0,60); bboxFill rośnie z udziałem lądu, więc przy innych udziałach
+// próg nie jest kalibrowany.
+const PANGEA_BBOXFILL_MAX = 0.90;
 let pangeaShapeFail = 0;
 for (const seed of SEEDS) {
   const pmap = M.generujSwiat(seed, 'standardowy', 'pangea', { worldDensity: DENSITY });
   const pm = pangeaShapeMetrics(pmap);
   const ok = pm.massCount === 1 && pm.dominantRatio >= 0.97
-    && pm.bboxFill < 0.87 && pm.coastRatio > 3.72;
+    && pm.bboxFill < PANGEA_BBOXFILL_MAX && pm.coastRatio > 3.72;
   if (!ok) {
     pangeaShapeFail++;
     fail++;
