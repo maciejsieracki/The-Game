@@ -32991,3 +32991,7 @@ Wojna epoki MOŻE wybuchnąć, a sojusznik AI może ją dostać (jako cel) — w
 - **Q117 = A**: komputer przyjmuje propozycję „wspólnej wojny przeciw X” prawie zawsze; odmawia TYLKO gdy reguły gry tego zabraniają (proponujący jest z nim w wojnie, blokada pokoju/pakt z wrogiem X, wojna z X nie trwa, bramki R1/R2).
 - **Q118 = A**: na czas wspólnej wojny wymóg Relacji (130) na sojusz jest ZNIESIONY — po przyjęciu wspólnej wojny (Zaufanie +90) sojusz można zawrzeć od razu; czynnik „Wspólna wojna” widoczny w oknie dyplomacji.
 Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i gracz może walczyć na kilku frontach. Polecenie: „Przygotuj pakiet zmian i wprowadź priorytetowo do roboczej.”
+
+
+## ECHO Q119 (właściciel, 2026-12-09, odpowiedź literą w oknie wyboru; zadane bez turnieju — konflikt dwóch decyzji właściciela wykryty przez subagenta ALLY1B) · STATUS: ZAMKNIĘTE
+- **Q119 = A**: sojusznik jest CHRONIONY przed wojną epoki — wojna epoki (wymuszona przy wejściu w nową epokę) nigdy nie wybiera za cel cywilizacji powiązanej sojuszem z wojującym (AI↔AI i AI↔gracz). Zmienia decyzję z 2026-11-22 („sojusz nie blokuje wojny epoki”). Wykonanie: temat ALLYEPOCH (R-WEB-DIPLO-ALLIED-CIV-EXCLUDED-FROM-ERA-WAR-TARGET-Q1).

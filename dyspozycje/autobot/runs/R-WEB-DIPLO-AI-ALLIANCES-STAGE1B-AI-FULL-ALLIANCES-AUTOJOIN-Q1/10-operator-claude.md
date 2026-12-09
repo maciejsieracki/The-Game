@@ -1,16 +1,54 @@
-STATUS: BLOCK
+# R-WEB-DIPLO-AI-ALLIANCES-STAGE1B-AI-FULL-ALLIANCES-AUTOJOIN-Q1 (ALLY1B) — raport Operatora, runda 2/5
+
+STATUS: DECISION_REQUIRED
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-ALLIANCES-STAGE1B-AI-FULL-ALLIANCES-AUTOJOIN-Q1
-GOAL: CZĘŚĆ 1 (formalne sojusze AI↔AI zamiast po cichu gubionego zaproponuj_sojusz), CZĘŚĆ 2 (automatyczne wejście sojuszników pełnych do wojny sojusznika, z wyjątkami R1/R2), CZĘŚĆ 3 (ulga wspólnego wroga dla trwających wojen, także para gracz↔AI), plus testy wykonawcze, regresje, regeneracja wikiBundle.json i pomiar 60-turowy (4 ziarna × Normalny/Trudny, baza vs kandydat).
-ZMIANY/COMMIT: brak zmian w kodzie gry. Baza e113ad6110e00c553131d1b7bea37cbd6c7b6f8e; worktree czysty (git status pusty). Ten raport jest jedynym plikiem do commitu.
-TESTY: NIE WYKONANO. Nie uruchomiono tsc, node tools/*-test.cjs, pomiarów ani Chromium. Powód: zakres trzech części nie mieści się w jednej rundzie Operatora (gra/src/main.ts ma ~54 600 linii; wiring w pętli AI↔AI i applyAllianceObligationsOnWar; zmiany w ai.ts, diplomacy*.ts, save, JSON, wiki + bundle, ≥6 testów mutacyjnych wiringu, 60-turowe partie). Częściowa implementacja bez bramek zostawiłaby sojusze w połowie podpięte, więc nie była wprowadzana.
-BLOKADY:
- - Zakres jednej rundy: sugerowany podział na trzy tematy/rundy (CZĘŚĆ 1 → 2 → 3, każda z własnym commitem i bramkami). Decyzja orkiestratora.
- - Punkt wejścia (odczytany, nie wykonany): gra/src/main.ts, gałąź komend AI→gracz (okolice l.48743) kieruje 'zaproponuj_sojusz' do enqueueDiplomacyPendingFromCmd; gałąź 'zaproponuj_pokoj'/'oferuj_trybut_za_pokoj' (okolice l.48759) obsługuje cele nie-gracza. Miejsca, w którym AI→AI 'zaproponuj_sojusz' jest gubione, nie potwierdzono wykonawczo; dispatch to podaje, odczyt tylko częściowo to potwierdza.
- - applyAllianceObligationsOnWar (gra/src/main.ts ~26818) jest wołane w wielu miejscach (m.in. ~12902, ~14568, ~14618, ~14703, ~46863, ~48594). Przy CZĘŚCI 2 trzeba przejść wszystkie.
- - Podpis commitów: commit.gpgsign=true, /tmp/code-sign obecny. Podpis nie jest blokadą.
- - Pytania do właściciela: brak. Pytanie ABC może być potrzebne tylko, jeśli pomiar pokaże bloki obejmujące > połowy cywilizacji w ≥2 z 4 ziaren.
-RUNDY: 1/5 (bez zmian kodu). Kolejna runda powinna mieć węższy zakres, np. wyłącznie CZĘŚĆ 1.
-NASTĘPNY KROK: orkiestrator decyduje o podziale na tematy CZĘŚĆ 1/2/3 i ponownym dispatchu. Najpierw CZĘŚĆ 1 z testem wykonawczym (esbuild na realnych modułach) i mutacjami wiringu.
+GOAL: sojusz pełny AI↔AI = automatyczne wejście sojusznika do wojny sojusznika (Q114=B); sojusz obronny bez zmian; R1/R2 nienaruszone; wiki zsynchronizowana.
+BAZA: e2b748765d26ea4b7c8dde53fbeb5c5af883f55a (origin/main po rundzie 1 CZĘŚCI 1)
+
+## ZMIANY / COMMITY
+
+- `30e38d1fe` — CZĘŚĆ 2 (kod + test):
+  - `gra/src/game/diplomacy-treaties.ts`: pole `sojuszPelny?: boolean` w `AllianceObligation`; ustawiane w `allianceObligations` (declared_war: zawsze true, attacked: `kind === 'sojusz_pelny'`).
+  - `gra/src/game/alliance-war-obligation.ts`: `sojuszPelny` + `pelnyAutomatyczny` w wejściu; skrót `if (inp.sojuszPelny && inp.pelnyAutomatyczny) return true;` PO sprawdzeniu gracza, PRZED heurystyką N4. Sojusz obronny i brak flagi → N4 bez zmian.
+  - `gra/src/main.ts`: `buildAllianceWarObligationCtx` dokłada `pelnyAutomatyczny: aiSojuszObowiazekParam('ai_sojusz_pelny_wejscie_automatyczne', 1) >= 1`; pętla `applyAllianceObligationsOnWar` przekazuje `sojuszPelny: ob.sojuszPelny === true`. R1 (`interCivWarBlockedForAi`) i R2 (`warLimitAllowsDeclaration`) są sprawdzane PRZED `aiHonorsAllianceWarObligation`, więc pozostają twarde i nie są luzowane.
+  - `gra/data/ai-params.json`: nowy klucz `ai_sojusz_pelny_wejscie_automatyczne` (wartość 1; 0 = dawna heurystyka także dla pełnych). Uwaga: klucz jest w ai-params.json (tam leżą wszystkie progi N4), nie w diplomacy*.json.
+  - `gra/tools/alliance-full-auto-join-test.cjs` (nowy): 16/0.
+- `94c3a5302` — CZĘŚĆ 3 wiki: `docs/encyklopedia/pojecia/wspolna-wojna.md` (sekcja „Sojusznicy pełni wchodzą do wojny automatycznie”); `gra/src/data/wikiBundle.json` regenerowany narzędziem `gra/tools/bundle-wiki-for-game.cjs` (22 rozdz. + 186 haseł).
+
+Commit `e2b748765` (runda 1 obrony) nie był zmieniany w tej rundzie.
+
+## TESTY (surowe wyniki z tej rundy)
+
+- `npx tsc --noEmit` (gra/): jedyny błąd `src/ui/eventViewport.ts(38,24)` — znany, nie z tej zmiany.
+- `node tools/alliance-full-auto-join-test.cjs`: 16 passed, 0 failed (macierz: pełny+auto × słaby/silny; obronny × słaby/silny; pełny bez flagi; obowiązek z realnych traktatów niesie `sojuszPelny`; kontrola wiringu M1–M4).
+- `node tools/alliance-war-obligation-test.cjs`: 14 passed, 0 failed (bez zmian asercji).
+- `node tools/ai-ai-alliance-proposal-exec-test.cjs`: WSZYSTKO ZIELONE.
+- `node tools/ai-ai-alliance-tick-test.cjs`: suite 19/19 OK; mutants 8/8.
+- `node tools/city-state-alliance-test.cjs`: 74 passed, 0 failed.
+- `node tools/diplomacy-treaties-test.cjs`: 17/17 PASS.
+- `node tools/diplomacy-peace-lock-test.cjs`: 9 pass, 0 fail.
+- `node tools/diplomacy-alliance-strength-unit-test.cjs`: 34 OK, 0 FAIL.
+- `node tools/ai-test.cjs`: 297 passed, 0 failed.
+- `node tools/wiki-rules-text-guard-test.cjs`: GREEN, 18 fraz PASS, 0 FAIL.
+
+Nie uruchamiano: zero-trust i tick-brake (nie trafiły w glob nazw plików; do sprawdzenia przez orkiestratora), ani żadnych testów live w przeglądarce.
+
+Sprzątanie: testy zapisały PNG pod `dyspozycje/autobot/runs/*/dowody|evidence` jako efekt uboczny; przywrócono `git checkout -- dyspozycje/autobot/runs` i usunięto nowy niepotrzebny PNG. Do commitów weszły wyłącznie pliki wymienione wyżej.
+
+## BLOKADY / DECYZJA WŁAŚCICIELA
+
+1. **Wojna epoki a sojusz — konflikt decyzji (wymaga odpowiedzi właściciela).** Dispatch (Q114=B) mówi: „Sojusze wykluczają wojnę epoki”, a test „pula celów wojny epoki pomija sojusznika” był wymagany. Kod tego NIE robi: `ai.ts` (~l. 7350) i `main.ts` (`isForcedWarPairBlocked`, ~l. 47199) wprost mówią, że sojusz NIE blokuje wojny epoki, zgodnie z decyzją R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 (2026-11-22). Nie zmieniałem tego, bo to reguła gry i kolidują dwie decyzje właściciela.
+   - Wariant A (zgodny z Q114): wykluczyć z puli wojny epoki każdego, z kim jest sojusz formalny (`allianceFormalKindBetween != null`) — skutek dla gracza: AI nie wypowie wojny epoki swojemu sojusznikowi; implementacja: `isForcedWarPairBlocked` + pula Brązu/Żelaza/Kamienia, testy pary.
+   - Wariant B (zgodny z 2026-11-22): zostawić jak jest — sojusz nie chroni przed wojną epoki; wtedy wojna epoki może zerwać sojusz z celem, a sojusznicy celu wejdą do wojny przez CZĘŚĆ 2.
+   - Rekomendacja Operatora: A (jednoznaczne brzmienie Q114); wymaga jednak potwierdzenia, bo B-2026-11-22 został wprost podtrzymany w kodzie i komentarzach.
+2. **Pomiar 40–60 tur, ≥3 ziarna, Trudny (krok 4): NIE ZMIERZONO** — brak czasu w tej rundzie na pełne partie AUTO (baza vs kandydat). Stąd nie da się ocenić warunku DECISION_REQUIRED „bloki > połowy cywilizacji w ≥2 ziarnach”.
+3. CZĘŚĆ 3 (ulgi wspólnego wroga) — poza tą rundą, zgodnie z dispatchem (#441 ALLY1D).
+
+## NASTĘPNY KROK
+
+- Orkiestrator: odpowiedź właściciela na pkt 1 (A/B). Przy A: osobna runda z ID tego tematu (wejście: pula wojny epoki, testy pary).
+- Pomiar (pkt 2) jako osobny przebieg na zgodę; najpierw determinizm ×2 i 3 ziarna.
+- Integracja i deploy wyłącznie przez orkiestratora po Final Control.
+
 DEPLOY/PUSH: NIE WYKONANO
-UWAGI-DLA-ORKIESTRATORA: ALLY1A (R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1) jest już w bazie: gra/src/game/diplomacy-shared-war-proposal.ts oraz runAiAiSharedWarProposals w gra/src/main.ts (~14630). ALLY1B powinien z niego korzystać, a nie go przepisywać.
