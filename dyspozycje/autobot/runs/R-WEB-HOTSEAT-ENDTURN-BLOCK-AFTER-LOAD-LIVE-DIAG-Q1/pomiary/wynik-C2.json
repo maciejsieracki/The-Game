@@ -1,0 +1,441 @@
+{
+  "seria": "C",
+  "przebieg": "2",
+  "steps": [
+    {
+      "krok": "K1 kreator: fotel 1 Grecy, hot-seat, fotel 2 Rzymianie, Blisko",
+      "status": "OK",
+      "dane": {
+        "p1": true,
+        "p2": true
+      }
+    },
+    {
+      "krok": "K2 swiat wygenerowany",
+      "status": "OK",
+      "dane": {
+        "ready": true
+      }
+    },
+    {
+      "krok": "K3 stan po starcie (pozycje startu do logu)",
+      "status": "OK",
+      "dane": {
+        "turn": 1,
+        "humanOwnerIds": [
+          0,
+          49
+        ],
+        "active": 0,
+        "civIdByOwner": {
+          "0": "grecy",
+          "49": "rzymianie"
+        },
+        "startHex": {
+          "0": {
+            "q": 101,
+            "r": 66
+          },
+          "49": {
+            "q": 112,
+            "r": 60
+          }
+        }
+      }
+    },
+    {
+      "krok": "K4 stolice obu foteli",
+      "status": "OK",
+      "dane": {
+        "active": 0,
+        "turn": 1
+      }
+    },
+    {
+      "krok": "przejscie s01-T1-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 319,
+        "handoff": null,
+        "przed": {
+          "turn": 1,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 1,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s02-T1-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 394,
+        "handoff": null,
+        "przed": {
+          "turn": 1,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 2,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 1",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 2"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s03-T2-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 426,
+        "handoff": null,
+        "przed": {
+          "turn": 2,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 2,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s04-T2-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 290,
+        "handoff": null,
+        "przed": {
+          "turn": 2,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 3,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 2",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 3"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s05-T3-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 395,
+        "handoff": null,
+        "przed": {
+          "turn": 3,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 3,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s06-T3-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 288,
+        "handoff": null,
+        "przed": {
+          "turn": 3,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 4,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 3",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 4"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s07-T4-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 656,
+        "handoff": null,
+        "przed": {
+          "turn": 4,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 4,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s08-T4-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 288,
+        "handoff": null,
+        "przed": {
+          "turn": 4,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 5,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 4",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 5"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s09-T5-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 505,
+        "handoff": null,
+        "przed": {
+          "turn": 5,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 5,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s10-T5-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 427,
+        "handoff": null,
+        "przed": {
+          "turn": 5,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 6,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 5",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 6"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s11-T6-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 377,
+        "handoff": null,
+        "przed": {
+          "turn": 6,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 6,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s12-T6-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 422,
+        "handoff": null,
+        "przed": {
+          "turn": 6,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 7,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 6",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 7"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "KONIEC petli: tura > 6",
+      "status": "OK",
+      "dane": {
+        "turn": 7
+      }
+    }
+  ],
+  "endTurnWarns": [
+    {
+      "krok": 0,
+      "typ": "warning",
+      "tekst": "[EndTurn] blocked: awaitingFirstPlayerCity"
+    },
+    {
+      "krok": 2,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 1"
+    },
+    {
+      "krok": 2,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 2"
+    },
+    {
+      "krok": 4,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 2"
+    },
+    {
+      "krok": 4,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 3"
+    },
+    {
+      "krok": 6,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 3"
+    },
+    {
+      "krok": 6,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 4"
+    },
+    {
+      "krok": 8,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 4"
+    },
+    {
+      "krok": 8,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 5"
+    },
+    {
+      "krok": 10,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 5"
+    },
+    {
+      "krok": 10,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 6"
+    },
+    {
+      "krok": 12,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 6"
+    },
+    {
+      "krok": 12,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 7"
+    }
+  ],
+  "errs": {
+    "console": [],
+    "pageerror": [],
+    "liczbaConsole": 0,
+    "liczbaPageerror": 0
+  }
+}
