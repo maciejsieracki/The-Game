@@ -53,6 +53,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Imports
 
+import { exportSharedWarEpisodes, importSharedWarEpisodes } from './game/diplomacy-shared-war-proposal';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -11925,6 +11926,7 @@ async function boot(): Promise<void> {
       for (const oid of plan.typCityCopyOwners) typCityCopyOwners.add(oid);
 
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -43042,6 +43044,8 @@ async function boot(): Promise<void> {
         cityBuilt:      cityBuiltSave,
         aiResearchDone: aiResSave,
         diploRelations: diploSave,
+        // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: epizody wspólnej wojny (opcjonalne; stare zapisy bez pola)
+        sharedWarGranted: exportSharedWarEpisodes(),
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -51691,6 +51695,7 @@ async function boot(): Promise<void> {
       explored.clear();
       rebuildAllKeys();
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52060,6 +52065,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52314,6 +52320,7 @@ async function boot(): Promise<void> {
       units.length = 0;
       aiOwnerCivMap.clear();
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52549,6 +52556,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53653,6 +53661,7 @@ async function boot(): Promise<void> {
         loadEraChanged = syncOwnerEraFromResearch(oid) || loadEraChanged;
       }
       diplomacyRelations.clear();
+      importSharedWarEpisodes([]);
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53728,6 +53737,7 @@ async function boot(): Promise<void> {
       if (saved.diploRelations) {
         for (const [key, rel] of Object.entries(saved.diploRelations)) diplomacyRelations.set(key, rel as any);
       }
+      importSharedWarEpisodes(saved.sharedWarGranted);
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {

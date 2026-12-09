@@ -426,6 +426,8 @@ export interface SaveGame {
    * P6: Diplomacy relations (key "a_b" -> Relation serialized).
    */
   diploRelations?: Record<string, any>;
+  /** R-WEB-DIPLO-AI-ALLIANCES ALLY1A: epizody wspólnej wojny (opcjonalne). */
+  sharedWarGranted?: string[];
 
   /**
    * A3-P0-2: aktywny marsz (legacy — pierwszy / ostatni planowany).
@@ -763,6 +765,7 @@ export function deserializeGame(json: string): SaveGame {
     cityBuilt:      obj2.cityBuilt,
     aiResearchDone: Array.isArray(obj2.aiResearchDone) ? obj2.aiResearchDone : undefined,
     diploRelations: obj2.diploRelations,
+    sharedWarGranted: Array.isArray(obj2.sharedWarGranted) ? obj2.sharedWarGranted : undefined,
     autoMarch: obj2.autoMarch,
     plannedMarches: obj2.plannedMarches,
     recruitFollowGeneralDefault: typeof obj2.recruitFollowGeneralDefault === 'boolean'

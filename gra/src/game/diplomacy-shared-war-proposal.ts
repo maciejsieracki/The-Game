@@ -14,17 +14,23 @@
  *  - Bramki R1 (tura ≥ 40 dla wojen zwykłych; wojny epoki Brąz/Żelazo omijają R1) i R2
  *    (Epoka Kamienia: najwyżej 1 wojna naraz na cywilizację AI) NIE są luzowane.
  *
- * Wartości liczbowe (Zaufanie +90) są parametrami; w tym etapie są jawnie eksportowane
- * stałe `SHARED_WAR_PARAMS` (mirror w gra/data/diplomacy.json jest etapem następnym — patrz raport).
+ * Wartości liczbowe pochodzą z gra/data/diplomacy.json (params.wspolnaWojna*), nie z kodu.
  */
 
+import diplomacyJson from '../../data/diplomacy.json';
+
+const JSON_PARAMS = (diplomacyJson as {
+  params: { wspolnaWojnaZaufanie: number; wspolnaWojnaR1MinTura: number; wspolnaWojnaR2KamienMaxWojen: number };
+}).params;
+
+/** Parametry wspólnej wojny — czytane z gra/data/diplomacy.json (params.wspolnaWojna*). */
 export const SHARED_WAR_PARAMS = {
   /** Jednorazowy przyrost Zaufania pary A↔B po akceptacji wspólnej wojny (clamp 0–100). */
-  wspolnaWojnaZaufanie: 90,
+  wspolnaWojnaZaufanie: JSON_PARAMS.wspolnaWojnaZaufanie,
   /** Próg R1: wojny zwykłe dopiero od tury (włącznie). */
-  r1MinTura: 40,
+  r1MinTura: JSON_PARAMS.wspolnaWojnaR1MinTura,
   /** Epoka Kamienia: maksymalna liczba wojen naraz na cywilizację AI (R2). */
-  r2KamienMaxWojen: 1,
+  r2KamienMaxWojen: JSON_PARAMS.wspolnaWojnaR2KamienMaxWojen,
 } as const;
 
 export type WspolnaWojnaPowod =
@@ -87,11 +93,34 @@ export function evaluateSharedWarAcceptance(ctx: SharedWarProposalCtx): WspolnaW
   return 'ok';
 }
 
-/** Klucz epizodu wspólnej wojny: para (nieuporządkowana) + cel X. Premia raz na epizod. */
-export function sharedWarEpisodeKey(a: number, b: number, x: number): string {
+/**
+ * Klucz epizodu wspólnej wojny: para (nieuporządkowana) + cel X + tura akceptacji (początek
+ * epizodu). Wspólna wojna może powstać tylko, gdy B nie walczy z X (warunek wstępny), więc każda
+ * akceptacja to NOWY epizod i dostaje nową premię; dwukrotne przyznanie w tym samym epizodzie
+ * jest blokowane przez zapisany klucz.
+ */
+export function sharedWarEpisodeKey(a: number, b: number, x: number, startTurn: number): string {
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
-  return `${lo}-${hi}-x${x}`;
+  return `${lo}-${hi}-x${x}-t${startTurn}`;
+}
+
+/** Stan epizodów zapisywany w save (opcjonalne pole `sharedWarGranted`). */
+let _grantedEpisodes: string[] = [];
+
+/** Eksport do zapisu. */
+export function exportSharedWarEpisodes(): string[] {
+  return _grantedEpisodes.slice();
+}
+
+/** Import z zapisu; brak/zły format = pusty stan (stare zapisy ładują się bez zmian). */
+export function importSharedWarEpisodes(raw: unknown): void {
+  _grantedEpisodes = Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : [];
+}
+
+/** Stan epizodów w pamięci (dla wywołującego, który nie chce globalnego stanu). */
+export function getSharedWarEpisodeState(): SharedWarEpisodeState {
+  return { granted: _grantedEpisodes };
 }
 
 export interface SharedWarEpisodeState {
@@ -109,8 +138,9 @@ export function grantSharedWarTrust(
   a: number,
   b: number,
   x: number,
+  startTurn: number,
 ): { trust: number; episodes: SharedWarEpisodeState; granted: boolean } {
-  const key = sharedWarEpisodeKey(a, b, x);
+  const key = sharedWarEpisodeKey(a, b, x, startTurn);
   if (episodes.granted.includes(key)) {
     return { trust, episodes, granted: false };
   }
