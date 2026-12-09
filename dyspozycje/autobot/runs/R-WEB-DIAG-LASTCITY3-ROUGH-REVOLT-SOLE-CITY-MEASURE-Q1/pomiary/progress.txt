@@ -1,0 +1,26 @@
+P5G0 123 hard exit=0
+P5G0 42 hard exit=0
+P5G0 7 hard exit=0
+P5G0 4242 hard exit=0
+P5G2 42 hard exit=0
+P5G2 123 hard exit=0
+P5G2 7 hard exit=0
+K0bN 123 normal exit=0
+P5G2 4242 hard exit=0
+K0bN 42 normal exit=0
+K0bH 123 hard SKIPPED
+K0bH 42 hard SKIPPED
+K0bH 7 hard SKIPPED
+K0bH 4242 hard SKIPPED
+K0bN 7 normal exit=0
+K0bN 4242 normal exit=0
+ALLDONE
+P5G0L 42 hard exit=0
+P5G0L 123 hard exit=0
+P5G2L 123 hard SKIPPED
+P5G2L 42 hard SKIPPED
+P5G2L 7 hard SKIPPED
+P5G2L 4242 hard SKIPPED
+P5G0L 7 hard exit=0
+P5G0L 4242 hard exit=0
+ALLDONE2
