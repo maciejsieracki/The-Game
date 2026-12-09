@@ -1,0 +1,2 @@
+# R-WEB-UI-CITYPANEL-CIV-COMPONENT-Q52-NEUTRAL-Q1 — DODATEK orkiestratora (runda 1/5, 2026-12-09)
+Zadanie = 00-dispatch.md. Operator HAIKU. Środowisko: Node/TS w gra/, npm ci --ignore-scripts w worktree; zakaz npm run build/dev/export-data. Jeśli po przeczytaniu kodu okaże się, że panel już zgadza się z silnikiem — zwróć PASS-WITH-NOTES z dowodem (test 3 przypadków zielony na bazie), bez zmian kodu.
