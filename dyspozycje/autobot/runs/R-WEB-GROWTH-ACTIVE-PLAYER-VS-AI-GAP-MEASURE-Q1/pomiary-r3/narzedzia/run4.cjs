@@ -51,7 +51,7 @@ async function pollUntil(page, fn, timeoutMs, what) {
 
 
 // ===== R3: gracz AKTYWNY, CZYSTA sciezka (bez fixture'ow): zalozenie miasta realnym kosztem, budowa z kolejki, decyzje przez UI =====
-const BUILD_LIST = ['spichlerz', 'studnia', 'garncarnia', 'stela', 'stolarnia', 'kamieniarski', 'targowisko', 'cegielnia', 'biblioteka', 'akwedukt'];
+const BUILD_LIST = (arg('blist', '') ? arg('blist', '').split(',') : ['spichlerz', 'studnia', 'garncarnia', 'stela', 'stolarnia', 'kamieniarski', 'targowisko', 'cegielnia', 'biblioteka', 'akwedukt']);
 const enqDone = {}; // cityId -> Set(id)
 const garrisoned = new Set();
 async function activeStep(page, res, tag) {
@@ -101,7 +101,7 @@ async function handleDecisions(page, res, turn) {
     if (res.active) res.active.decisions.push({ turn, id: info.id, title: info.title.slice(0, 60) });
     if (/^Produkcja/.test(info.title)) {
       const cs = await page.evaluate(() => window.__growthAudit.dump().cities.filter((c) => c.ownerId === 0).map((c) => c.id));
-      const more = ['koszary', 'mennica', 'magazyn', 'odlewnia_brazu', 'port', 'kuznia', 'spichlerz_ii'];
+      const more = arg('blist', '') ? ['spichlerz_ii', 'garncarnia', 'stolarnia', 'kamieniarski', 'targowisko'] : ['koszary', 'mennica', 'magazyn', 'odlewnia_brazu', 'port', 'kuznia', 'spichlerz_ii'];
       for (const cid of cs) {
         enqDone[cid] = enqDone[cid] || new Set();
         const extra = more.filter((x) => !enqDone[cid].has(x));
@@ -255,13 +255,13 @@ async function main() {
         });
         if (taxLabel) { res.actions = res.actions || []; res.actions.push({ turn, action: 'tax-raise', label: taxLabel }); save(); await wait(400); }
         if (ACTIVE && !taxLabel) { // blokada skarbca bez „Zwiększ podatek”: realne rozwiązanie jednostki (jak gracz), nigdy garnizonów dodanych przez scenariusz
-          const blocked = await page.evaluate(() => /rozwiąż jednostki|rozwiaz jednostki/i.test(document.body.innerText));
+          const blocked = await page.evaluate(() => /rozwiąż jednostki|rozwiaz jednostki/i.test(document.body.innerText) || (window.__dealsLiveDebug ? !window.__dealsLiveDebug.snapshot().canEnd : false));
           if (blocked) {
             const us = await page.evaluate(() => window.__growthAudit.unitsOf(0));
             let cand = us.filter((u) => !String(u.id).startsWith('civtest-0-'));
             if (!cand.length) cand = us.filter((u) => String(u.id).startsWith('civtest-0-')); // ostatecznosc: garnizon scenariusza (zapis w actions)
             const pick = cand.find((u) => !u.civ) || cand[0];
-            if (pick) { const okd = await page.evaluate((id) => window.__ledgerRealPathDebug.disband(id, 0), pick.id); res.actions = res.actions || []; res.actions.push({ turn, action: 'disband', unit: pick.id, typeId: pick.typeId, ok: okd }); save(); await wait(400); }
+            if (pick) { const okd = await page.evaluate((id) => window.__ledgerRealPathDebug.disband(id, 0), pick.id); res.actions = res.actions || []; res.actions.push({ turn, action: 'disband', unit: pick.id, typeId: pick.typeId, ok: okd }); save(); const c0 = await page.evaluate(() => window.__growthAudit.dump().cities.find((c) => c.ownerId === 0).id); await page.evaluate((cid) => window.__workPoolTestDebug.enqueueBuildings(cid, []), c0); await wait(400); }
             else { res.stalls = res.stalls || []; res.stalls.push({ turn, noDisbandCandidate: true, units: us.length }); }
           }
         }
