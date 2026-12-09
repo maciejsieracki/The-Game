@@ -12708,3 +12708,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-09 UTC — UTOCZNIENIE 2 WŁAŚCICIELA do Q116=B (czat): w koalicji przeciw graczowi pomijany jest wymóg minimalnego wzajemnego Zaufania/Relacji między koalicjantami; sojusz zawiera się automatycznie (≈100% skłonności) z powodu bardzo niskiego Zaufania do gracza. Zapisane w PYTANIA-OTWARTE.md; trafia do dispatchu ALLY3.
 
 - 2026-12-09 UTC — UTOCZNIENIE 3 WŁAŚCICIELA do Q116=B (czat): koalicja przeciw graczowi może mieć najwyżej 2 sojuszników w Epoce Kamienia, 3 w Epoce Brązu, 4 w Epoce Żelaza. Zapisane w PYTANIA-OTWARTE.md; trafia do dispatchu ALLY3.
+
+- 2026-12-09 UTC — ZASADA PROJEKTOWA WŁAŚCICIELA do pakietu SOJUSZE AI (czat): kluczowe, by gracz miał dobre relacje z częścią cywilizacji i własne sojusze (mechanizm równowagi wobec koalicji). Zapisane w PYTANIA-OTWARTE.md jako kryterium oceny ALLY1–ALLY3 (koalicja nie obejmuje cywilizacji z dodatnim Zaufaniem do gracza ani jego sojuszników; pomiar zależności koalicji od liczby sojuszy gracza; teksty o ryzyku osamotnienia).
