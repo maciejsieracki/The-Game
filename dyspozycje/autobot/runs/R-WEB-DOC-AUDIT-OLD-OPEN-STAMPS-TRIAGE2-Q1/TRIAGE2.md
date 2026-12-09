@@ -7,7 +7,7 @@ Legenda: **Z** zamknięte (dowód) · **G** błąd gry · **P** pytanie do wła�
 
 - `grep -nE 'STATUS:[[:space:]]*\*{0,2}OTWARTE'` na gałęzi = **88 linii**.
 - Wyłączone wg dispatchu: **14 linii** (Q44 · Q53–Q72), dispatch mówi o 74 pozycjach = 88 − 14. Zgodne.
-- Pozostaje **74 linie** do oceny (w tym META); **każda ma werdykt** (mapa niżej): Z = 64 · P = 7 · N = 1 · O = 1 · META = 1 (stan po rewizji 2; rewizja 1 podawała Z = 61, N = 4 — nieaktualne).
+- Pozostaje **74 linie** do oceny (w tym META); **każda ma werdykt** (mapa niżej): Z = 63 · P = 7 · N = 2 · O = 1 · META = 1 (stan po rewizji 3; rewizja 2 podawała Z = 64, N = 1 — nieaktualne po zarzucie 1 Evaluatora; rewizja 1 podawała Z = 61, N = 4 — nieaktualne).
 - Poprzednie zdanie „9 pozycji, 8 wierszy” było błędne; tabela poniżej jest pełna.
 - Uwaga: werdykty Z dla pozycji nie wymienionych w tabeli dowodowej poniżej (kolumna „źródło”) są przeniesione z TRIAGE.md (rewizja 2, runda 1, sprawdzone w tamtym pliku) i NIE zostały ponownie zweryfikowane w tej rundzie. Zweryfikowano w tej rundzie wszystkie pozycje wskazane w zarzutach 1–3, 6 oraz nagłówki 16710–16718, 22278–22290.
 
@@ -54,7 +54,7 @@ Legenda: **Z** zamknięte (dowód) · **G** błąd gry · **P** pytanie do wła�
 | 37 | 20980 | P-ZASOBY-IMPERIUM-REKRUCI (nagłówek) | Z | f536b7927 |
 | 38 | 20996 | P-ZASOBY-IMPERIUM-REKRUCI (ciąg) | Z | f536b7927 |
 | 39 | 21043 | P-MENU-ESCAPE-NIEPELNOEKRANOWE | Z | c3a5652ca, 4fc770ee4 |
-| 40 | 21360 | P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE | **Z** (korekta r2: było N) | PO.md l. 24678 „STATUS: ZAMKNIĘTE — G1 i G2 domknięte” (G2 = 678b31e1, na origin/main; G1 = dda042bb wg aktualizacji l. 24687 i rejestru); werdykt rundy 4 PASS-WITH-NOTES, commit 5a786441c (w historii origin/main, zob. 993adab48). Brak późniejszego FAIL. Reprodukcja w przeglądarce NIE ZMIERZONO; commit dda042bb NIE występuje w lokalnym repo (weryfikacja tylko z rejestru) |
+| 40 | 21360 | P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE | **N** (korekta r3: było Z) | Rewizja 3 (zarzuty 1–2 Evaluatora przyjęte): cytat PO.md l. 24678 „ZAMKNIĘTE — G1 i G2” NIE dotyczy tego tematu — leży w bloku R-OBLEZENIE-REMIS (blok od PO.md l. 24481, noty „G1/G2” l. 24561/24591). Właściwy werdykt tematu: PO.md l. 24273 „Evaluator: G1+G2 runda 4 (993adab48) — WERDYKT: PASS-WITH-NOTES” (993adab48 jest przodkiem origin/main). Dług N1 z tego werdyktu (PO.md l. 24416: komentarz „gdy kolejka faktycznie jest martwa… odblokowuje” nieprawdziwy; clear() zamiast flush()) jest OTWARTY: na origin/main funkcja clearDeferredAutoPreBattleQueue (gra/src/ui/preBattle.ts:399) nadal czyści kolejkę, wołana w gra/src/main.ts (ok. l. 10611, 39400, 44267). REJESTR-PROSB-I-ZADAN.md nie ma wpisu o zamknięciu ani deployu tego tematu (grep ID: 0 trafień). Dług N1 zapisany jako „do domknięcia w osobnej turze, nie warunek deployu”, więc stempel ZAMKNIĘTE nie jest uzasadniony. Reprodukcja w przeglądarce NIE ZMIERZONO. Następny krok: domknięcie N1 albo decyzja orkiestratora o przyjęciu długu i wpisie w rejestrze. |
 | 41 | 22065 | cytat w „5. Runda 2 (hud.ts)” — P-ZNACZNIK-POWER-HUD | Z | nagłówek l. 21000 = ZAMKNIĘTE; commit d2dd4b894; stempel to cytat |
 | 42 | 22290 | N2 — sanityzacja okolicaReczne (P-MILET) | **Z** | nagłówek l. 22278 (wykonany grep, zarzut 6 — cytat): „STATUS: **ZAMKNIĘTE** (commit `47a2e1ff`, 2026-08-14 — oba pozostałe punkty zrobione, gates zielone zweryfikowane niezależnie przez orkiestratora)”; l. 22290 to ryzyko procesowe opisane w treści |
 | 43 | 22837 | „Sprawdzone i ODRZUCONE” (hex tooltip) | Z | FALA 280 c438af753 |
@@ -104,15 +104,16 @@ Legenda: **Z** zamknięte (dowód) · **G** błąd gry · **P** pytanie do wła�
 | 87 | 32804 | Q70, Q71, Q72 | WYŁ | dispatch |
 | 88 | 32923 | nagłówek „TRIAŻ STARYCH „STATUS: OTWARTE”” (poprzednia runda orkiestratora) | META | nie jest pozycją tematu; dotyczy poprzedniej rundy (zarzut 3: traktowane jawnie) |
 
-Podsumowanie mapy (rewizja 2, po korektach r2): Z = 64 (w tym korekty 14050, 15384, 22290, 27792, 32671 z r1 oraz 13412, 21360, 28944 z r2), P = 7 (18, 60, 65, 66, 67, 72, 4), N = 1 (26), O = 1 (59), META = 1 (88), WYŁ = 14. Kontrola sumy: 64 + 7 + 1 + 1 + 1 (META) = 74 linii ocenianych (88 − 14 WYŁ). W rewizji 1 było Z = 61, N = 4 — te liczby są nieaktualne.
+Podsumowanie mapy (rewizja 3, po korekcie zarzutu 1 Evaluatora): Z = 63 (w tym korekty 14050, 15384, 22290, 27792, 32671 z r1 oraz 13412, 28944 z r2), P = 7 (18, 60, 65, 66, 67, 72, 4), N = 2 (26, 40), O = 1 (59), META = 1 (88), WYŁ = 14. Kontrola sumy: 63 + 7 + 2 + 1 + 1 (META) = 74 linii ocenianych (88 − 14 WYŁ). Rewizja 2 podawała Z = 64, N = 1 — nieaktualne. W rewizji 1 było Z = 61, N = 4 — te liczby są nieaktualne.
 
 ## Pozycje N i P, które NIE są zamknięte (czego brakuje)
 
-- N-1 (linia 26) P-MAPGEN-PANGEA-COASTRATIO-PROG — jedyna pozycja N po rewizji 2; dług testowy #315 (próg bboxFill), nie decyzja gry; brak ECHO i brak ZAMKNIĘTE.
-- Rozstrzygnięte w rewizji 2 (były N, nie są już nierozstrzygnięte): linia 17 P-EPOKA-PRZEJSCIE (Z, PO.md l. 13493), linia 40 P-KONIEC-TURY-ZDARZENIA (Z, PO.md l. 24678 — G1/G2 domknięte, rund 4 PASS-WITH-NOTES), linia 50 P-BITWA-PODSUMOWANIE (Z, FALA 295, fix 8f45ae6d na origin/main); pomocniczo linia 30 P-ZUZYCIE-OBYWATELE-NEED-ZERO-PREMIA-Q1 (Z, PO.md l. 16831).
+- N-1 (linia 26) P-MAPGEN-PANGEA-COASTRATIO-PROG — dług testowy #315 (próg bboxFill), nie decyzja gry; brak ECHO i brak ZAMKNIĘTE.
+- N-2 (linia 40) P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE — czego brakuje: domknięcie długu N1 (clear zamiast flush w gra/src/ui/preBattle.ts:399, komentarz nieprawdziwy) albo decyzja o przyjęciu długu, plus wpis w rejestrze; cytat l. 24678 odrzucony (dotyczy R-OBLEZENIE-REMIS).
+- Rozstrzygnięte w rewizji 2 (były N, nie są już nierozstrzygnięte): linia 17 P-EPOKA-PRZEJSCIE (Z, PO.md l. 13493), linia 50 P-BITWA-PODSUMOWANIE (Z, FALA 295, fix 8f45ae6d na origin/main); pomocniczo linia 30 P-ZUZYCIE-OBYWATELE-NEED-ZERO-PREMIA-Q1 (Z, PO.md l. 16831).
 - Pozycje P-1..P-7 (linie 18, 60, 65, 66, 67, 72, 4) — pytania do właściciela, bez zmian w tej rewizji.
 - P-1..P-7: pytania do właściciela (CUDA, AI-PAŃSTWA, R-AI-WYRAB, R-EPOKA-KAMIEN, R-AI-PARYTET-AUDYT, R-SUROWCE-12, R-PLATFORMA) — poza zakresem triażu, do ABC wg zasad.
-- Stemple do nałożenia przez orkiestratora (PYTANIA-OTWARTE.md NIE zmieniono): l. 14050 → ZAMKNIĘTE (ECHO A l. 15168); l. 15384 → ZAMKNIĘTE; l. 27792 → ZAMKNIĘTE (ab8c180d + ECHO b/c); l. 32671 → ZAMKNIĘTE (ECHO l. 32687); l. 22290 → cytat, nagłówek ZAMKNIĘTE. Rewizja 2 dokłada (do decyzji orkiestratora, nie nakładane tutaj): l. 13412 (nagłówek bloku P-EPOKA, już zastąpiony nagłówkiem ZAMKNIĘTE l. 13493); l. 21360 (blok P-KONIEC-TURY-ZDARZENIA, ZAMKNIĘTE l. 24678); l. 28944 (blok P-BITWA-PODSUMOWANIE, FALA 295 l. 32130).
+- Stemple do nałożenia przez orkiestratora (PYTANIA-OTWARTE.md NIE zmieniono): l. 14050 → ZAMKNIĘTE (ECHO A l. 15168); l. 15384 → ZAMKNIĘTE; l. 27792 → ZAMKNIĘTE (ab8c180d + ECHO b/c); l. 32671 → ZAMKNIĘTE (ECHO l. 32687); l. 22290 → cytat, nagłówek ZAMKNIĘTE. Rewizja 2 dokłada (do decyzji orkiestratora, nie nakładane tutaj): l. 13412 (nagłówek bloku P-EPOKA, już zastąpiony nagłówkiem ZAMKNIĘTE l. 13493); l. 21360 NIE stemplować ZAMKNIĘTE (rewizja 3: N, dług N1 otwarty; cytat l. 24678 dotyczy innego tematu); l. 28944 (blok P-BITWA-PODSUMOWANIE, FALA 295 l. 32130).
 
 ## Pokrycie triażu (rewizja 2)
 
@@ -126,3 +127,11 @@ Podsumowanie mapy (rewizja 2, po korektach r2): Z = 64 (w tym korekty 14050, 153
 - NIE ZMIERZONO: żadna pozycja nie została odtworzona w przeglądarce. Werdykty Z opierają się na commitach, rejestrze i kodzie na origin/main lub na gałęzi rejestru.
 - Deploy na ROBOCZĄ dla ab8c180d (P-NEWGAME) i kodu R-KONWERTERY nie został zweryfikowany w tej rundzie.
 - Kandydaci błędu gry (G/O): brak nowych. Nie założono żadnego tematu R-WEB-*.
+
+
+## Rewizja 3 (2026-12-09): odpowiedź na zarzuty Evaluatora (20-evaluator-claude.md, ac6eb10f3)
+
+- Zarzut 1 (dowód l. 21360): PRZYJĘTY. Cytat PO.md l. 24678 odrzucony: blok od l. 24481 to R-OBLEZENIE-REMIS (noty G1/G2 l. 24561/24591). Dowód właściwego werdyktu: PO.md l. 24273 (runda 4, PASS-WITH-NOTES, 993adab48 ∈ origin/main). Dług N1 (PO.md l. 24416–24480) pozostaje otwarty: clearDeferredAutoPreBattleQueue w gra/src/ui/preBattle.ts:399 nadal używa clear(), a rejestr nie ma wpisu o zamknięciu. Werdykt zmieniony Z → N (wiersz 40).
+- Zarzut 2 (dda042bb): PRZYJĘTY. git cat-file -t dda042bb nie znajduje obiektu; wiersz 40 nie powołuje się już na ten commit.
+- Zarzut 3 (pokrycie Z przeniesionych z rewizji 1 bez ponownej weryfikacji): PRZYJĘTY jako stan faktyczny. Ponownie zweryfikowano pozycje z zarzutów 1–3 i 6 oraz wszystkie N i O; pozostałe Z z rewizji 1 zostają przeniesione. Zakres dla FC: próbkowanie wierszy z dopiskiem „TRIAGE r1”.
+- Wpływ na liczby: Z 64 → 63, N 1 → 2 (sekcja „Podsumowanie mapy”).

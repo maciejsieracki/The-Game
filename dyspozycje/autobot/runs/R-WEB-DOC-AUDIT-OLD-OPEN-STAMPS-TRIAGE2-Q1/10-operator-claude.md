@@ -27,3 +27,12 @@ BLOKADY: (a) jedyna pozycja N, linia 26 (P-MAPGEN-PANGEA-COASTRATIO-PROG), wymag
 RUNDY: 2/5 (runda 1: FC FAIL, naprawiona w rundzie 2).
 NASTĘPNY KROK: FC r2 ma zweryfikować punkty 1–6 powyżej (w szczególności l. 21360 i ustalenie stanu G1 przez dda042bb). Orkiestrator nakłada stemple wg TRIAGE2.md „Stemple do nałożenia” (PYTANIA-OTWARTE.md NIE zmieniono).
 DEPLOY/PUSH: NIE WYKONANO
+
+
+## Rewizja 3 (2026-12-09): odpowiedź na zarzuty Evaluatora (ac6eb10f3)
+
+- Punkt 4 rewizji 2 (l. 21360 → Z) COFNIĘTY: cytat PO.md l. 24678 dotyczy R-OBLEZENIE-REMIS, nie KONIEC-TURY. Właściwy dowód: PO.md l. 24273 (PASS-WITH-NOTES, 993adab48); dług N1 otwarty (clear zamiast flush, gra/src/ui/preBattle.ts:399), brak wpisu w rejestrze. Wiersz 40 = N.
+- Zarzut 2 (dda042bb) PRZYJĘTY: commit nie istnieje w repo; wiersz 40 nie korzysta już z tego dowodu.
+- Zarzut 3 (pokrycie Z z rewizji 1) PRZYJĘTY jako stan faktyczny; zostaje dla FC.
+- Aktualne sumy: Z = 63 · P = 7 · N = 2 (26, 40) · O = 1 (59) · META = 1 · WYŁ = 14 (razem 88; 74 ocenione). Liczby z rewizji 2 (Z = 64, N = 1) są nieaktualne.
+- BLOKADY: (a) N-1 linia 26 (dług testowy #315); (b) N-2 linia 40 (dług N1 + wpis w rejestrze); (c) commity dda042bb i 8589d294 nie występują w lokalnym repo; (d) brak dowodu w przeglądarce (NIE ZMIERZONO).
