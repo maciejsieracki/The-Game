@@ -66,7 +66,7 @@ import {
   evaluateSharedWarAcceptance,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
-import { exportSharedEnemyWarSince, importSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
+import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -11951,6 +11951,7 @@ async function boot(): Promise<void> {
 
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -51966,6 +51967,7 @@ async function boot(): Promise<void> {
       rebuildAllKeys();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52336,6 +52338,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52591,6 +52594,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52827,6 +52831,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53940,6 +53945,7 @@ async function boot(): Promise<void> {
       }
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
