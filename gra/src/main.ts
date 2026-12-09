@@ -1756,6 +1756,7 @@ import {
   computeMilitaryStrength, readWarBattlePoints, isTributeBonusActive, militaryBrakeOutcome, peaceStanceOf,
   respektMilitaryCrossing, respektZKorektaMilitarna,
 } from './game/diplomacy-military-strength';
+import { decideKnifeInBack } from './game/diplomacy-knife-in-back';
 import { resolveWarPeaceProfile, brakeRelationThreshold, recordWarCityLoss, warStateFromRecord, evaluatePeaceAiGate, PEACE_STRENGTH_GAP_PROC, type WarPeaceProfile } from './game/diplomacy-war-peace-profile';
 import { buildWarCityTargets } from './game/ai-war-target-select';
 import {
@@ -12782,6 +12783,21 @@ async function boot(): Promise<void> {
     }
 
     /**
+     * R-WEB-DIPLO-ZERO-TRUST-WEAKER-AI-KNIFE-IN-BACK-Q1: czy słabsza AI `aiId` może wypowiedzieć
+     * wojnę graczowi `playerId` („nóż w plecy”). Warunki: poziom/epoka AI (dane), gracz walczy z kimś
+     * innym (bez barbarzyńców; para nie jest w wojnie, bo kolejka ją pomija), counter dojrzał (wywołujący).
+     */
+    function diploKnifeInBackAllowed(aiId: number, playerId: number): boolean {
+      return decideKnifeInBack({
+        difficulty: effectiveGameDifficultyForOwner(aiId),
+        aiEra: empireEpochForOwner(aiId),
+        playerWarsWithOthers: countActiveWarsForOwnerExcludingBarbarians(playerId),
+        playerStronger: isMe(playerId),
+        counterMature: true,
+      }).allowed;
+    }
+
+    /**
      * P6: wojny z progu. Po N kolejnych turach kryzysu wypowiada strona SILNIEJSZA, o ile
      * R1/R2 (interCivWarBlockedForAi) na to pozwalają; w przeciwnym razie para zostaje w
      * kolejce (licznik ≥ N). Gracz dostaje ostrzeżenie, gdy licznik ≥ N − ostrzeżenieTurPrzed.
@@ -12832,11 +12848,17 @@ async function boot(): Promise<void> {
         if (isPeaceLockedBetween(e.ownerA, e.ownerB)) continue;
         // R-WEB-DIPLO-WAR-DECLARE-ZERO-TRUST-Q1 (krok 3): silniejsza wg siły militarnej (remis: armia, id).
         const outcome = diploMilitaryBrakeOutcome(e.ownerA, e.ownerB);
-        // D7 (właściciel 2026-10-30): gracz NIGDY nie wypowiada wojny automatycznie z hamulca.
-        // Gdy silniejsza strona to gracz, para zostaje w kolejce bez deklaracji (AI↔AI bez zmian).
-        if (!outcome.mayDeclare) continue;
-        const declarer = outcome.declarer;
-        const victim = outcome.victim;
+        let declarer = outcome.declarer;
+        let victim = outcome.victim;
+        // R-WEB-DIPLO-ZERO-TRUST-WEAKER-AI-KNIFE-IN-BACK-Q1 („nóż w plecy”): gdy silniejszy jest gracz,
+        // słabsza AI może wypowiedzieć mu wojnę, jeśli gracz prowadzi wojnę z inną cywilizacją.
+        // Bez tego warunku para zostaje w kolejce bez deklaracji (D7; AI↔AI bez zmian).
+        const knifeInBack = !outcome.mayDeclare;
+        if (knifeInBack) {
+          if (!diploKnifeInBackAllowed(outcome.victim, outcome.declarer)) continue;
+          declarer = outcome.victim;
+          victim = outcome.declarer;
+        }
         // R1/R2 dotyczą też gracza jako strony silniejszej (wojna z progu jest automatyczna,
         // nie jego wyborem) — dlatego bez wyjątku isMe, w przeciwieństwie do interCivWarBlockedForAi.
         if (diploCrisisWarGateBlocked(declarer, victim)) continue;
@@ -12855,11 +12877,20 @@ async function boot(): Promise<void> {
         zarejestrujWypowiedzenie(declarer, turn, 'hamulec');
         if (isMe(declarer) || isMe(victim)) pruneTributeNegotiationsBetween(declarer, victim);
         // R-WEB-ERA-WAR-COUNTER-Q1 (6): wojna z progu (hamulec) — powód widoczny w karcie zdarzeń.
-        recordWarDeclarationEvent(declarer, victim, 'Wojna z progu zaufania');
+        recordWarDeclarationEvent(
+          declarer,
+          victim,
+          knifeInBack ? 'Nóż w plecy: zerowe Zaufanie, wojna na innym froncie' : 'Wojna z progu zaufania',
+        );
         pruneInvalidNegotiations();
         diplomacyCrisisCounters.delete(key);
         if (isMe(declarer) || isMe(victim)) {
-          showHintMessage('Wojna z ' + ownerDiploLabel(isMe(declarer) ? victim : declarer) + ': utrzymane Zaufanie spadło do progu krytycznego.', 4500);
+          showHintMessage(
+            knifeInBack
+              ? 'Nóż w plecy: ' + ownerDiploLabel(declarer) + ' wypowiada wojnę — zerowe Zaufanie, walczysz na innym froncie.'
+              : 'Wojna z ' + ownerDiploLabel(isMe(declarer) ? victim : declarer) + ': utrzymane Zaufanie spadło do progu krytycznego.',
+            4500,
+          );
           updateDiplomacyAudience();
           if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
           updateHud();

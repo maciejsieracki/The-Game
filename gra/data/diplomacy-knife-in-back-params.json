@@ -1,0 +1,7 @@
+{
+  "_opis": "R-WEB-DIPLO-ZERO-TRUST-WEAKER-AI-KNIFE-IN-BACK-Q1 (decyzja właściciela 2026-12-09, „nóż w plecy”): słabsza cywilizacja AI z Zaufaniem 0 wobec gracza może wypowiedzieć mu wojnę, gdy gracz prowadzi wojnę z inną cywilizacją.",
+  "_uwaga_flaga": "wlaczone=true = reguła działa; false = zachowanie sprzed tematu. Ustawiane w danych, NIE w UI.",
+  "wlaczone": true,
+  "poziomyTrudnosciAi": ["normal", "hard"],
+  "epokaMinimalnaAi": 2
+}
