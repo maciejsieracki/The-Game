@@ -124,7 +124,7 @@ async function main() {
     };
     await rec(turn);
     while (turn < TURNS) {
-      if (process.env.FORCEPOP) { const [fn, ft] = process.env.FORCEPOP.split(',').map(Number); if (turn >= ft) { res.lastForce = await page.evaluate((n) => window.__lc3.forcePop(n), fn); if (process.env.CLEARG) res.lastClear = await page.evaluate(() => window.__lc3.clearGarrison()); } }
+      if (process.env.FORCEPOP) { const [fn, ft] = process.env.FORCEPOP.split(',').map(Number); if (turn >= ft) { res.lastForce = await page.evaluate((n) => window.__lc3.forcePop(n), fn); if (process.env.CLEARG) res.lastClear = await page.evaluate(() => window.__lc3.clearGarrison()); if (process.env.REGARR && turn >= ft) res.lastRegarr = await page.evaluate((tid) => { const c = window.__growthAudit.dump().cities.find((x) => x.ownerId === 0); return c ? !!window.__civTest.addUnit(0, c.q, c.r, false, tid) : "no-city"; }, process.env.REGARR); } }
       if (GIVE.length && turn >= 3) await page.evaluate((ids) => window.__growthAudit.giveBuildings(0, ids), GIVE);
       let r = null;
       let retries = 0;
