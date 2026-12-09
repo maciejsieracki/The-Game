@@ -12718,3 +12718,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-09 UTC — UWAGA WŁAŚCICIELA (czat): dołączenie gracza do wojny sojusznika-kandydata ułatwia uzyskanie sojuszu. Zapisane jako doprecyzowanie Q114=B (efekt wspólnego wroga także dla pary gracz↔AI; test w ALLY1, dopisek 3).
 
 - 2026-12-09 UTC — DECYZJA WŁAŚCICIELA (czat): wypowiedzenie wojny cywilizacji walczącej z cywilizacją B daje A↔B od razu +90 Zaufania (możliwość sojuszu przeciw innym). Zapisane w PYTANIA-OTWARTE.md; dopisek 4 do dispatchu ALLY1.
+
+- 2026-12-09 UTC — KOREKTA WŁAŚCICIELA (czat): zamiast „+90 Zaufania przy zwykłym wypowiedzeniu wojny” — PROPOZYCJA WSPÓLNEJ WOJNY (B proponuje A, które walczy z X; A musi zaakceptować; po akceptacji +90 Zaufania i sojusz możliwy od razu). Zapisane w PYTANIA-OTWARTE.md; dispatch ALLY1 podzielony na ALLY1A (wspólna wojna) i ALLY1B (reszta).
