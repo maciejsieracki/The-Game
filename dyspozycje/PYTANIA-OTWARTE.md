@@ -32935,3 +32935,10 @@ Pokrycie: 88 linii komendy §0c; 74 ocenione (Z=63, P=7, N=2, O=1, META=1), 14 w
 
 ## Q110 / Q111 / Q112 (wzrost AI vs gracz; P1–P3 z GROWTHDIAG/GROWTHACT) · STATUS: CZEKA NA WŁAŚCICIELA (2026-12-09)
 Turniej C-018 zakończony (projekt A, projekt B, Sędzia): dyspozycje/autobot/runs/R-WEB-GROWTH-P1P3-QUESTIONS-DECISION-Q110-Q112/TURNIEJ-C018-SEDZIA.md (wersja końcowa). Q110: „Korzystaj z zapasów” domyślnie (A włączone / B podpowiedź w panelu, rek. / C bez zmian); Q111: +10 kultury i religii dla AI (A bez zmian, rek. / B zmniejszyć do +5 / C to samo dla gracza); Q112: utrzymanie wojska (A bez zmian, rek. / B gracz płaci stopniowo 16→40 / C gracz też nie płaci do 40). Pomiary izolujące (serie bez premii kultury, z płaceniem AI od T16, sam przełącznik zapasów) = decyzja inżynierska, osobny temat pomiarowy niezależnie od odpowiedzi.
+
+
+## ECHO Q110 / Q111 / Q112 (właściciel, 2026-12-09, odpowiedzi literą w oknie wyboru) · STATUS: ZAMKNIĘTE
+- **Q110 = A**: „Korzystaj z zapasów” włączone domyślnie w nowych grach (gracz może wyłączyć; stare zapisy bez zmian). Wykonanie: R-WEB-STOCKPILE-DEFAULT-ON-NEW-GAMES-Q1 (zadanie #425).
+- **Q111 = A**: bez zmian, komputer zachowuje +10 zadowolenia z kultury i religii.
+- **Q112 = A**: bez zmian, komputer nie płaci za utrzymanie wojska do 40. tury, gracz od 16.
+Źródło: dyspozycje/autobot/runs/R-WEB-GROWTH-P1P3-QUESTIONS-DECISION-Q110-Q112/TURNIEJ-C018-SEDZIA.md. Pomiary izolujące (serie bez premii kultury/wojska AI) NIE są już potrzebne dla Q111/Q112 (decyzja: bez zmian); opcjonalnie po Q110 pomiar luki gracza aktywnego z domyślnie włączonymi zapasami.
