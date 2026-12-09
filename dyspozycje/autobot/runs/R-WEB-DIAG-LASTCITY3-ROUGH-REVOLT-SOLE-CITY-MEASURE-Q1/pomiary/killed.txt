@@ -1,0 +1,8 @@
+P5G0 123 hard killed after revolt T10 at T33
+P5G0 42 hard killed after revolt T10 at T34
+P5G0 7 hard killed after revolt T10 at T33
+P5G0 4242 hard killed after revolt T10 at T13
+P5G0L 42 hard killed after revolt T24 at T27
+P5G0L 123 hard killed after revolt T24 at T27
+P5G0L 7 hard killed after revolt T24 at T27
+P5G0L 4242 hard killed after revolt T24 at T27
