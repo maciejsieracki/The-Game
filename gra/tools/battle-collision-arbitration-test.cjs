@@ -18,6 +18,8 @@
  * kandydat B3 i baza BATLOCK-r3 (17743c20e) daja IDENTYCZNY skrot zdarzen (md5) na ziarnach 1-3 -- kod salwy nie zmienia arbitrazu. Asercje BEZ ZMIAN.
  * Uwaga: asercja ping-ponga "z arbitrazem <= bez arbitrazu" porownuje DWIE ROZNE bitwy (po wylaczeniu arbitrazu trajektorie sie rozchodza)
  * i bywa szumem takze na BAZIE 17743c20e (Wojownik s1,s2; Triari:8 s2; Wojownik:8 s2,s3 -- FAIL na bazie); sklad Lucznik:6,Triari:6 vs Triari:6,Lucznik:6 jest 13/0 na bazie.
+ * LUKA POKRYCIA (r5, NIE ROZSTRZYGNIETA): ta fixtura NIE obejmuje arbitrazu z udzialem hybryd (Hastati po B3). Przypadek r4 (Hastati vs lucznik,
+ * ziarno 1: ping-pong z arbitrazem 2 > bez arbitrazu 1) nie jest tu sprawdzany. Wymaga osobnego testu hybrydowego (osobny temat, nie w tej rundzie).
  */
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');

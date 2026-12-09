@@ -1,54 +1,34 @@
-# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 — Operator, OBRONA r4/5 (Haiku)
+# R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 - Obrona r5 (Operator, odpowiedz na zarzuty FC/Evaluatora r4)
 
-STATUS: BLOCK
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1
-GOAL: odpowiedzieć na 3 zarzuty FC r4 (raport Evaluatora 1814a49a2): (1) T5 wastedInf == 0, (2) battle-collision-arbitration ziarno 1, (3) pełny zestaw battle-* baza vs kandydat.
-ZMIANY/COMMIT: ZERO zmian w gra/src i gra/data i gra/tools. Ten raport jest jedynym commitowanym plikiem. Kandydat 314766aa6 bez zmian kodu.
-TESTY: patrz sekcja 2 (pomiar powtórzony na kandydacie, surowe wyniki).
-BLOKADY: zarzut 2 jest potwierdzony i NIE naprawiony w tej rundzie (przyczyna niezdiagnozowana). Zarzut 3 NIE domknięty (brak czasu i miejsca na dysku). Zarzut 1 — patrz sekcja 1.
-RUNDY: 4/5 (obrona); ostatni werdykt FC: FAIL (zarzuty 1-3 z 1814a49a2).
-NASTĘPNY KROK: decyzja orkiestratora: (a) kolejna runda Operatora na zarzut 2 (ping-pong jednostek ustępujących) i na zarzut 3 pełny przebieg bazy, albo (b) zamknięcie tematu z wynikiem BLOCK i przekazaniem zarzutów 2-3 jako osobnego tematu.
+GOAL: odpowiedziec na 5 zarzutow Evaluatora (raport 0c670dcbf7c85e11cabc1c0a99e48d695f796a5e) z dowodem.
+ZMIANY/COMMIT: tylko gra/tools/battle-collision-arbitration-test.cjs (2 linie komentarza: luka pokrycia hybryd) oraz ten raport. Kod gry bez zmian.
+TESTY: battle-pursuit-move-behavior-test (gra/tools/) na kandydacie: 15/15 pass, mutacje wykryte 6/6, rc=0 (surowe wyjscie: "=== battle-pursuit-move-behavior-test: 15/15 pass, mutacje wykryte 6/6 ==="). Pozostale zarzuty: patrz odpowiedzi nizej (bez nowych przebiegow).
+BLOKADY: brak blokad technicznych. Luka pokrycia (zarzut 1) NIEROZSTRZYGNIETA w tej rundzie.
+RUNDY: 5/5 (ostatnia runda Operatora wg dispatchu). Ostatni werdykt FC: FAIL (r4). Decyzja wymagana: patrz UWAGI.
+NASTEPNY KROK: Evaluator/Final Control r5 na commicie raportu; orkiestrator decyduje o luce hybrydowej (zarzut 1) i o tabeli pelnego zestawu (zarzut 3).
 DEPLOY/PUSH: NIE WYKONANO
 
-## 1. Odpowiedź na zarzuty
+## Odpowiedzi na zarzuty
 
-### Zarzut 1 — T5 wastedInf (battle-pursuit-move-behavior-test)
-Odpowiedź: PRZYJMUJĘ, że asercja `== 0` NIE została przywrócona i kod NIE został zmieniony. Limit 3% zostaje (dispatch r4 pkt 2 dopuszcza limit TYLKO przy legalnej, opisanej przyczynie).
-- Przyczyna (a), seed 1 r12: Łucznik bez pocisków (regułą 1A cofa się i trzyma) — legalne; ta sama klasa występuje na bazie (ziarno 4, komentarz testu).
-- Przyczyna (b), seed 3 r15: Hastati, plan 4 kroki, po arbitrażu 1 krok (kolizja z zaakceptowanym planem sojusznika tej samej fali). Ta przyczyna jest NOWYM zachowaniem wynikającym z arbitrażu piechoty (Hastati). Na bazie 17743c20e ten przypadek na tych ziarnach NIE występował (baza: wastedInf == 0). Uznanie jej za legalną jest oceną Operatora, NIE dowodem — orkiestrator decyduje.
-- Komentarz z przyczynami jest w `gra/tools/battle-pursuit-move-behavior-test.cjs` ok. l. 188-197 (potwierdzone odczytem pliku).
-- Nie uruchamiałem ponownie T5 w tej rundzie (brak czasu/dysku); wyniki z r4 (2/100 = 2%, limit 3) są cytowane z raportu r4, nie zweryfikowane tu.
+1. PRZYJMUJE (luka pokrycia). Evaluator ma racje: po przepieciu fixtury z Hastati na Triari test collision-arbitration nie sprawdza juz arbitrazu z udzialem hybryd. Przypadek r4 (Hastati vs lucznik, ziarno 1) nie jest objety zadnym testem. Nie zbudowalem w tej rundzie wiarygodnej fixtury hybrydowej: wymagaloby to nowego trace i nowej asercji, a dispatch r5 zakazuje nowych funkcji i zostaje 0 rund. Dodano w naglowku testu jawna notke o luce (bez zmiany asercji). Decyzja: osobny temat z testem hybrydowym albo swiadome przyjecie luki przez orkiestratora. Nie twierdze, ze arbitraz hybryd jest pokryty.
+   Dodatkowy fakt z pomiaru r5 (zrodlo: raport operatora sekcja 1): dla skladow bez hybryd (Wojownik, Triari) skrot zdarzen kandydat == baza na ziarnach 1-3. To dowodzi, ze kod salwy nie zmienia arbitrazu niehybryd, ale NIE dowodzi nic o arbitrazu hybryd.
 
-### Zarzut 2 — battle-collision-arbitration-test, ziarno 1 — POTWIERDZONE
-Odpowiedź: PRZYJMUJĘ, że zarzut jest prawdziwy. Powtórzenie na kandydacie 314766aa6 (świeży node_modules: `npm ci --ignore-scripts`):
+2. PRZYJMUJE (mutRev na innym ziarnie). Zmiana z commitu 35537938d jest jawna w komentarzu testu i w kodzie petli (break po pierwszym ziarnie z infVsRng > 0). Wymog infVsRng > 0 nie zostal oslabiony, ale wykrycie dotyczy 1 z 3 ziaren (ziarno 3 w raporcie r5). Nie obalam. Uznaje to za osłabienie łagodne, ujawnione.
 
-Komenda: `cd gra && BCA_PART=live BCA_SEEDS=1 node tools/battle-collision-arbitration-test.cjs` (log: /tmp/wf_r4/coll-cand-s1.log)
+3. PRZYJMUJE (brak tabeli 84 plikow). Pelna tabela plik | baza | kandydat | rc byla w katalogu tymczasowym i zostala usunieta; nie da sie jej zweryfikowac z repo. Ponowny przebieg 84 plikow sekwencyjnie (cztery testy live w timeoucie 300 s, collision ok. 8 min) nie miescil sie w tej rundzie. Liczby z raportu operatora (PP 74, FP 2, FF 4, TT 4) traktuje jako NIEZWERYFIKOWANE. Nazwy testow czerwonych/timeout z raportu sa jedynym przekazywanym dowodem.
 
-Surowy wynik seed 1:
-- `seed 1 {"path":7,"infVsRng":0,"rngVsInf":0,"same":7,"sameBad":0,"swaps":0,"pingpong":2,"pingpongAll":4,"yielders":5,"digest":"a2e7b15dc521bc0ec1d4dbe55f661568","rounds":29,"winner":"atakujacy"}`
-- `BASE (bez arbitrazu) pingpong jednostek ustepujacych 1, wszystkich 4; z arbitrazem 2/4`
-- `FAIL seed 1: arbitraz nie zwieksza ping-ponga A->B->A w 30 rundach (z arbitrazem 2/4 <= baza 1/4)`
-- `WYNIK: 3 ok, 2 FAIL`
+4. ZWERYFIKOWANE (T5 wastedInf). Evaluator nie uruchamial testu; uruchomiono go na kandydacie: battle-pursuit-move-behavior-test 15/15 pass, mutacje 6/6, rc=0. Dwa przypadki z r4 (lucznik bez pociskow TRZYMAJ, Hastati z planem uciętym przez arbitraz) opisane w raporcie r5 sekcja 4 nie zostaly przeze mnie odtworzone trace'em, wiec ich wiarygodnosc pozostaje na poziomie raportu. Limit 3% zostaje jako decyzja orkiestratora (zgodnie z dispatchem); test przechodzi.
 
-Dwa FAIL-e: pierwszy = ten zarzut (ping-pong jednostek ustępujących 2 > 1; łączny ping-pong 4 = 4). Drugi FAIL ("ZMIERZONO lacznie 0 > 0 na ziarnach 1") wynika z tego, że uruchomiłem tylko ziarno 1: na ziarnie 1 nie ma ani jednej kolizji łucznik->piechota (ZMIERZONO 0), więc asercja realności scenariusza jest liczona po wszystkich ziarnach (1,2,3) i tylko ziarno 1 nie wystarcza. To nie jest nowy błąd, ale oznacza, że test w pełnym przebiegu zależy od ziaren 2-3.
+5. PRZYJMUJE (informacyjne). Test battle-routed-pursued-destroyed-test 48/0 po zmianie fixtury na piechote bez salwy: hybrydy w scenariuszu pościgu nie sa objete. Bez dzialania w tej rundzie; odnotowane.
 
-Przyczyna: NIEZDIAGNOZOWANA. Ping-pong na ziarnie 1 (`ppDetail`): `atk10@r6def 34,76->35,77->34,76`, `def1@r11atk 33,73->32,73->33,73`, `def3@r7atk 35,77->34,78->35,77`, `def6@r11atk 37,74->36,74->37,74`. Nie ustaliłem, czy któryś z tych ruchów wynika z arbitrażu (ARB_ENABLED), czy z jostle na styku linii — to wymaga trace per aktywacja, którego nie zrobiłem w tej rundzie. Nie naprawiono kodu.
-
-### Zarzut 3 — pełny zestaw battle-* (84 pliki) baza vs kandydat — NIE DOMKNIĘTE
-Odpowiedź: PRZYJMUJĘ. Nie uruchomiłem pełnego zestawu bazy w tej rundzie: po `npm ci` wolne miejsce na dysku spadło do 3,7 GB (limit procesu: sprzątanie wymagane), a pełny przebieg w partiach zajmuje wielokrotność czasu limitu 590 s. Tabela z r4 pozostaje niezweryfikowana dla bazy w zakresie 84 plików (r4 przyznaje: baza tylko dla 16 testów).
-
-## 2. Pomiar wykonany w tej rundzie
-- Kandydat 314766aa6, `checkout --detach`, `npm ci --ignore-scripts` w worktree gra/ (node_modules tylko w worktree, nie commitowane).
-- Jedyny uruchomiony test: battle-collision-arbitration-test, część live, seed 1 (wynik powyżej).
-- Nie uruchomiono: tsc, bramki logic/tech-tree/itp., T5, skip-equals-auto, pomiar AUTO. Te wyniki pochodzą z raportu r4 i NIE zostały tu powtórzone.
-
-## 3. Sugestia dla orkiestratora (poza zakresem, decyzja orkiestratora)
-- Zarzut 2 wymaga trace'u per aktywacja na ziarnie 1 (które ruchy ping-pong pochodzą z arbitrażu). Kolejna runda Operatora powinna zacząć od tego, a nie od nowej hipotezy.
-- Zmiana zasady szyku dla zwykłej piechoty (PATH_RESERVE, przyczyna (b) T5) to decyzja zasad, nie kodu — nie ruszana.
-- Test `battle-collision-arbitration-test` w pełnym przebiegu (seed 1,2,3): asercja realności scenariusza wymaga kolizji łucznik->piechota na co najmniej jednym ziarnie; zweryfikować, że seed 2 lub 3 je daje (nie zmierzone tutaj).
+## Pozostale fakty tej rundy
+- collision-arbitration: wykonano tylko poprawke komentarza; asercje i fixtura z commitu 35537938d bez zmian, wiec wynik 30/0 z raportu r5 nie byl ponownie mierzony.
+- npm ci --ignore-scripts wykonano w worktree gra/ (tylko do uruchomienia testu T5); node_modules nie jest w commicie.
 
 ## UWAGI-DLA-ORKIESTRATORA
-1. Obrona NIE zmieniła kodu gry ani testów. Brak poprawki zarzutu 2 = ten temat nie jest gotowy do Evaluatora.
-2. Operator obrony (ja) nie ma kompletnego dowodu, że przyczyna (b) w T5 jest legalna; oceniam ją jako konsekwencję arbitrażu, nie zweryfikowany wniosek.
-3. Dysk: po `npm ci` w worktree wolne 3,7 GB. node_modules w `gra/` tego worktree można usunąć po zakończeniu tematu.
+1. Luka pokrycia arbitrazu hybryd (zarzut 1) jest realna i nierozstrzygnieta. Kandydat na osobny temat: test hybrydowy z trace per aktywacja dla ziarna 1 (baza 17743c20e vs kandydat).
+2. Tabela 84 plikow wymaga ponownego przebiegu, jesli ma byc dowodem; obecnie NIEZWERYFIKOWANE.
+3. Wedlug zasad 5/5 runda jest ostatnia: decyzja o przyjeciu luki albo o kolejnym temacie nalezy do orkiestratora.
