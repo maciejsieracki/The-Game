@@ -57,3 +57,9 @@ KOLEJNOŚĆ BEZWZGLĘDNA: (1) wprowadź WSZYSTKIE zmiany z RUNDY 3 i DODATKÓW R
 
 ## DODATEK R3e (2026-12-09) — ECHO decyzji R-WEB-MAP-RIVER-BRANCH-STOP-DISTANCE-Q1 = A
 Górny koniec odgałęzienia (średniej i małej) zatrzymuje się tak, że między nim a CUDZĄ rzeką (nie rodzicem) zostaje dokładnie JEDNO PUSTE POLE przerwy (koniec jest 2 pola od cudzej rzeki, nie przylega do niej bokiem). Zastępuje niejasność z R3c. Test: koniec źródłowy odgałęzienia ma odległość ≥2 od każdej rzeki innej niż rodzic; wzrost zatrzymuje się dokładnie na 2, gdy dalej nie da się (góry/morze/zajęte pole — wtedy może być dalej). Run r3 wstrzymany do potwierdzenia decyzji Q1 (ziarna N/M).
+
+## DODATEK R3f (2026-12-09) — ECHO decyzji R-WEB-MAP-RIVER-SEED-SPACING-BY-MAP-SIZE-Q1 = C (±1 heks)
+Odstęp ziaren zależy od wielkości mapy i poziomu gęstości rzek (3 poziomy gry: Mało/Normalnie/Dużo). Normalnie = tabela bazowa; Mało = +1 heks (rzadziej), Dużo = −1 heks (gęściej).
+N (średnia z dużej), co ile heksów wzdłuż dużej rzeki: | rozmiar | Mało | Normalnie | Dużo | — Maleńki 4/3/2; Mały 4/3/2; Standardowy 5/4/3; Duży 6/5/4; Ogromny 6/5/4; Superogromny 7/6/5.
+M (mała ze średniej), co ile heksów wzdłuż średniej: Maleńki 3/2/1; Mały 3/2/1; Standardowy 4/3/2; Duży 4/3/2; Ogromny 5/4/3; Superogromny 5/4/3. (Liczby bazowe z tabeli B pytania; przesunięcie ±1 według polecenia właściciela.) Odstęp 1 = ziarno na każdym polu rodzica — Operator ma to zaimplementować jako stałe w JEDNEJ funkcji/tabeli (rozmiar × poziom), łatwej do zmiany, i opisać w raporcie wpływ na liczbę rzek i czas. Stan z dodatku R3b: dziś N=4 stałe, M brak jawnej reguły — Operator zinwentaryzuje i zastąpi tabelą powyżej.
+Uwaga procesowa: r3 uruchomić dopiero po zakończeniu RIVMATRIX (limit 1 Workflow naraz dla czatu rzek); BAZA kodu r3 bez zmian 7b314562a.
