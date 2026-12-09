@@ -234,6 +234,76 @@ function continentFixture() {
   assert(determinismFails === 0, `determinizm: ten sam ziarno i mapa → ten sam wynik na 14×14 i 24×24 (różnic=${determinismFails})`);
 }
 
+// 10. Hierarchia ujść (dispatch R3 + DODATEK R3, właściciel 2026-12-09): duża kończy w morzu, średnia
+// wpada do dużej, mała i krótki ciek wpadają do średniej. Realny generujSwiat, ziarna 42/7/123 ×
+// Kontynenty/Wyspy/Pangea, poziom DUŻO (high), rozmiar Standardowy 168×120.
+// Stała limitu prób (RIVER_MAX_ATTEMPTS) musi być ≤ 3 (jedna stała, łatwa do zmiany).
+{
+  const M2 = (() => {
+    const e2 = path.join(__dirname, `.river-best-effort-hier-entry-${tag}.ts`);
+    const b2 = path.join(__dirname, `.river-best-effort-hier-bundle-${tag}.cjs`);
+    fs.writeFileSync(e2,
+      `export { generujSwiat } from '../src/map/generator';
+export { RIVER_MAX_ATTEMPTS } from '../src/map/gen-helpers';
+export { TerenBazowy } from '../src/types/hex';`, 'utf8');
+    esbuild.buildSync({
+      entryPoints: [e2], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
+      loader: { '.ts': 'ts', '.json': 'json' }, outfile: b2, absWorkingDir: GRA, logLevel: 'silent',
+    });
+    const mod = require(b2);
+    try { fs.unlinkSync(e2); fs.unlinkSync(b2); } catch { /* ok */ }
+    return mod;
+  })();
+  assert(M2.RIVER_MAX_ATTEMPTS <= 3, `limit prób: RIVER_MAX_ATTEMPTS=${M2.RIVER_MAX_ATTEMPTS} ≤ 3`);
+  const density = { rivers: 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
+  const viol = { main: 0, medium: 0, tributary: 0, short: 0 };
+  const counts = { main: 0, medium: 0, tributary: 0, short: 0 };
+  const detFails = { n: 0 };
+  for (const typ of ['kontynenty', 'wyspy', 'pangea']) {
+    for (const seed of [42, 7, 123]) {
+      const map = M2.generujSwiat(seed, 'standardowy', typ, { worldDensity: density });
+      const paths = map.riverPaths ?? [];
+      const kinds = map.riverPathKinds ?? [];
+      const hx = map.hexes;
+      const keyOf = (c) => `${c.q},${c.r}`;
+      const cellsOf = (kind) => {
+        const s = new Set();
+        paths.forEach((p, i) => { if (kinds[i] === kind) p.forEach((c) => s.add(keyOf(c))); });
+        return s;
+      };
+      const mainCells = cellsOf('main');
+      const medCells = cellsOf('medium');
+      const seaAdj = (c) => HEX_DIRS_T.some(([dq, dr]) => isSeaAt(hx, c.q + dq, c.r + dr));
+      const touches = (c, cells) => HEX_DIRS_T.some(([dq, dr]) => cells.has(keyOf({ q: c.q + dq, r: c.r + dr }))) || cells.has(keyOf(c));
+      paths.forEach((p, i) => {
+        const k = kinds[i];
+        const a = p[0];
+        const b = p[p.length - 1];
+        counts[k] = (counts[k] ?? 0) + 1;
+        let ok;
+        if (k === 'main') ok = !!b && seaAdj(b);
+        else if (k === 'medium') ok = !!a && mainCells.has(keyOf(a));
+        else if (k === 'tributary') ok = !!a && medCells.has(keyOf(a));
+        else ok = (!!a && medCells.has(keyOf(a))) || (!!b && medCells.has(keyOf(b))) || p.some((c) => touches(c, medCells));
+        if (!ok) viol[k] = (viol[k] ?? 0) + 1;
+      });
+      // Determinizm tylko na jednej mapie (pełne generowanie Standardowy/DUŻO trwa ~60 s; 9 map × 2 za długo).
+      if (typ === 'kontynenty' && seed === 42) {
+        const again = M2.generujSwiat(seed, 'standardowy', typ, { worldDensity: density });
+        if (JSON.stringify(again.riverPaths) !== JSON.stringify(map.riverPaths)) detFails.n++;
+      }
+      console.log(`  ${typ} ziarno ${seed}: rzek=${paths.length} (duża=${paths.filter((_, i) => kinds[i] === 'main').length})`);
+    }
+  }
+  const totalViol = Object.values(viol).reduce((x, y) => x + y, 0);
+  console.log(`  naruszenia hierarchii: duża→morze=${viol.main} średnia→duża=${viol.medium} mała→średnia=${viol.tributary} ciek→średnia=${viol.short} (z ${JSON.stringify(counts)})`);
+  assert(viol.main === 0, `hierarchia: każda duża kończy bieg w morzu (naruszeń=${viol.main})`);
+  assert(viol.medium === 0, `hierarchia: każda średnia wpada do dużej (naruszeń=${viol.medium})`);
+  assert(viol.tributary === 0 && viol.short === 0, `hierarchia: każda mała/ciek wpada do średniej (naruszeń=${viol.tributary + viol.short})`);
+  assert(totalViol === 0, `hierarchia: łącznie zero naruszeń na 9 mapach (${totalViol})`);
+  assert(detFails.n === 0, `determinizm realnego generatora: ten sam ziarno → te same rzeki (różnic=${detFails.n})`);
+}
+
 console.log(`\n${passed} pass / ${failed} fail`);
 try { fs.unlinkSync(bundle); fs.unlinkSync(entry); } catch { /* ok */ }
 process.exit(failed === 0 ? 0 : 1);
