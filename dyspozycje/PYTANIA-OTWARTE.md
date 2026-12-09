@@ -32919,3 +32919,11 @@ Treść właściciela: „Czyli jeżeli chodzi o jednostki rzymskie to mamy tylk
 
 ### ECHO 2026-12-07 — Q109 (ostrzeżenie przed blokadą końca tury) — STATUS: ODPOWIEDZIANE
 - **Q109** = **A**: gra zapowiada problem ze skarbcem kilka tur przed blokadą końca tury (ile tur zostało i ile jednostek trzeba by rozwiązać), także gdy zapas jeszcze wystarcza; sama blokada bez zmian. Wykonanie: temat R-WEB-ECON-END-TURN-TREASURY-WARNING-AHEAD-Q1.
+
+## TRIAŻ STARYCH „STATUS: OTWARTE” (2026-12-09, orkiestrator; temat R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE-Q1, FC FAIL r2 z notatkami — wynik przyjęty z korektą orkiestratora)
+Źródło: `dyspozycje/autobot/runs/R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE-Q1/TRIAGE.md` (rew. 2; refs/keep/TRIAGE-r1-def 4cb64cd08). Sprawdzono 60 pozycji z sierpnia–września (z 74 trafień komendy §0c; pozostałe ~14 nagłówków nie sprawdzono pojedynczo — NIE ZMIERZONO, brak listy linii; komenda daje 74, nie 87 jak wcześniej zapisano).
+- **BŁĘDY GRY (G): 0.** Cztery kandydaci z pierwszej wersji (P-MILET-ATENY, P-UMOWA-SUROWCOW-TECH-CHIP, P-OKOLICA-DUBLOWANIE-HEKSA, P-PERF-SCENE-STYLEDOVERLAYS) są ZAMKNIĘTE na main (dowody: e6ebd8901, 684d646ca/aa096c73d, 35d1d2e1a, 0caaec93f) — NIE zakładać tematów naprawczych.
+- **Zamknięte (Z): 46** z dowodem SHA (patrz TRIAGE.md).
+- **Pytania/decyzje właściciela (P): 8** — R-EPOKA-KAMIEN-PALEOLIT-NEOLIT, P-CUDA-NIE-BLOKUJA-PRZEJSCIA-EPOKI (ABC zadane, brak odpowiedzi), P-AI-PANSTWA-MIASTA-REKRUTACJA-JAKO-BUDYNKI, R-SUROWCE-12-PROPOZYCJA-WZGORZA-GORY-Q1, R-PLATFORMA-DESKTOP-ROADMAP-Q1, R-AI-WYRAB-PRZY-RZECE-FARMY-Q1, R-AI-PARYTET-EPOKA-I-TECHNOLOGIE-Q1, R-AI-PARYTET-AUDYT-GLEBOKI-Q1 — żadne nie jest gotowe do zadania właścicielowi bez turnieju C-018; nie ponawiać bez zmiany stanu.
+- **Nie rozstrzygnięte (N): 4** — P-EPOKA-PRZEJSCIE-CZY-PER-CYWILIZACJA, P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE, P-BITWA-PODSUMOWANIE-NIGDY-NIE-WIDOCZNE (wymagają reprodukcji w przeglądarce), P-MAPGEN-PANGEA-COASTRATIO-PROG (dług testowy #315).
+- **Odrzucone (O): 1** — P-BITWA-ATAK-DYSTANSOWY-TELEPORT-Q1 (nieaktualne).
