@@ -1,17 +1,24 @@
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: INFORMATIONAL
 TEMAT: R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE2-Q1
-GOAL: dokończyć triaż starych stempli „STATUS: OTWARTE”, każda z 74 pozycji z werdyktem i dowodem.
-ZMIANY/COMMIT: kandydat d0c9f9a5d20613cd473bd3fed214eb1a130bc7bb (potomek bazy 3f56bb51d: `git merge-base --is-ancestor` = tak). `git diff --stat` baza..kandydat: 3 pliki, +163, wszystkie pod dyspozycje/autobot/runs/R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE2-Q1/ (TRIAGE2.md, 10-operator-claude.md, 30-obrona-claude.md). Allowlista zachowana, kod gry bez zmian.
-TESTY: tsc i 5 bramek referencyjnych NIE WYKONANE: diff nie dotyka gra/, więc nie mają czego mierzyć. Wykonano niezależną weryfikację z rejestru (PYTANIA-OTWARTE.md z gałęzi claude/sprawdzenie-funkcjonalnosci-ek4ra0, 32929 linii): grep `STATUS:[[:space:]]*\*{0,2}OTWARTE` = 88 linii (zgodne). Liczby z mapy policzone awk-iem po tabeli: Z 61, P 7, N 4, O 1, META 1, WYŁ 14 = 88 (zgodne z deklaracją). Zarzuty 1, 2, 3 (l. 15168, 15387, 19035, 32687) i 6 (l. 22278, 27805, 27826) potwierdzone w rejestrze: poprawki werdyktów na Z są słuszne.
-BLOKADY / OCENA ZARZUTÓW EVALUATORA: zarzuty 1–7 obrona przyjęła i naprawiła poprawnie (mapa 88 linii, liczba pokrycia, korekty 14050/15384/27792/32671/22290). ODDAJ: brak. NAPRAW (powód FAIL) — ten sam błąd klasy co zarzuty 1–2, czyli werdykt N wystawiony bez przeczytania rejestru, w pozostałych pozycjach N:
- (a) l. 13412 P-EPOKA-PRZEJSCIE-CZY-PER-CYWILIZACJA: rejestr l. 13493 ma nagłówek „ZAMKNIĘTE, BEZ ZMIAN KODU (audyt, 2026-08-12)” (epoka per owner, zamierzone wg owner-epoch.ts:9-16, test zielony). Poprawny werdykt: Z. Wiersz „brak werdyktu i śladu odpowiedzi” jest fałszywy.
- (b) l. 28944 P-BITWA-PODSUMOWANIE-NIGDY-NIE-WIDOCZNE: rejestr l. 32130 „ZDEPLOYOWANE FALA 295, PASS-WITH-NOTES; fix 8f45ae6d, test repro/negacji 16/16”. Poprawny werdykt: Z. Wiersz „brak testu i werdyktu” jest fałszywy.
- (c) N-5 P-ZUZYCIE-OBYWATELE-NEED-ZERO-PREMIA-Q1: rejestr l. 16831 „STATUS: ZAMKNIĘTE — zastąpione decyzją R-EKONOMIA-SUROWCE-SKALA-5X-Q1”. Obrona wpisała „NIE SPRAWDZONO” zamiast jednego grepa po ID.
- (d) l. 21360 P-KONIEC-TURY-ZDARZENIA-NACHODZA-NA-SIEBIE: w rejestrze są rundy 1–4 (FAIL l. 22520, PASS-WITH-NOTES l. 23257, runda 4 l. 24275), a stan końcowy i deploy nie są ustalone w TRIAGE2. Do ponownego sprawdzenia (commity a7de65b0, 136fefbb3, cb1ea991 i FALA w WERSJE.md); N dopuszczalne tylko z cytatem „co dokładnie brakuje”.
- (e) l. 14756 P-MAPGEN-PANGEA-COASTRATIO-PROG: N jako dług testowy (#315) uznaję za poprawny (rejestr l. 14734: odblokowanie tymczasowe scalone, próg nadal otwarty).
- Skutek: liczby w TRIAGE2 (Z 61 / N 4) są nieaktualne; po poprawce Z >= 64, N <= 2. Ryzyko praktyczne małe (N jest werdyktem zachowawczym i nie nakłada błędnego stempla), ale zadaniem tematu jest poprawny werdykt z dowodem, a dwa wiersze mają dowód sprzeczny z rejestrem.
- Uwaga (nie FAIL): werdykty Z przeniesione z TRIAGE r1 nie były re-weryfikowane (obrona jawnie to zapisała); 10-operator-claude.md pozostaje nieaktualny, bez adnotacji o zastąpieniu.
-RUNDY: FC po rundzie 1/5 (obrona r1); wymagana runda 2.
-NASTĘPNY KROK: runda 2 Operatora (Haiku, ten sam ID), wyłącznie dokumentacja: wiersze 17 i 50 na Z z cytatem l. 13493 / l. 32130 + 8f45ae6d, N-5 na Z (l. 16831), ustalić 21360 grepem, przeliczyć sumy, dopisać adnotację w 10-operator-claude.md. Stemple orkiestratora (14050, 15384, 27792, 32671 -> ZAMKNIĘTE) są poprawne i mogą być nałożone niezależnie od rundy 2.
+GOAL: niezależny werdykt końcowy dla kandydata 13e25558f (baza d0c9f9a5d20613cd473bd3fed214eb1a130bc7bb) po rundzie 2/5.
+ZMIANY-COMMIT: kandydat 13e25558f; zmienione tylko 3 pliki w runs/R-WEB-DOC-AUDIT-OLD-OPEN-STAMPS-TRIAGE2-Q1/ (10-operator-claude.md, 30-obrona-claude.md, TRIAGE2.md; 74 wstawienia, 44 usunięcia). Kod gry bez zmian. Ten raport: jedyny dodany plik.
+
+WERYFIKACJA (własna, z surowego wyjścia):
+- git merge-base --is-ancestor d0c9f9a5d bazy -> 13e25558f: TAK.
+- git diff --check d0c9f9a5d..13e25558f: czysto (brak wyjścia).
+- Allowlista: tylko runs/<ID>/, brak gra/, brak PYTANIA-OTWARTE.md, brak rejestru.
+- grep -nE 'STATUS:[[:space:]]*\*{0,2}OTWARTE' na PYTANIA-OTWARTE.md z gałęzi rejestru = 88 linii; 88 − 14 WYŁ = 74, zgodnie z TRIAGE2.md.
+- Zarzut 1 (wiersz 40, l. 21360): potwierdzone. PO.md l. 24678 „ZAMKNIĘTE — G1 i G2 (678b31e1, dda042bb)” leży w bloku od l. 24481 (ECHO R-OBLEZENIE-REMIS-MASZYNY-Q2), nie w KONIEC-TURY. Właściwy werdykt: l. 24273 „G1+G2 runda 4 (993adab4) PASS-WITH-NOTES”; l. 24416 „N1 — uzasadnienie w komentarzu jest nieprawdziwe, clear() gorszy od flush()”. 993adab48 jest przodkiem origin/main. Na origin/main gra/src/ui/preBattle.ts: clearDeferredAutoPreBattleQueue nadal robi deferredAutoRequests.length = 0 (dług N1 otwarty, komentarz „opróżnia kolejkę”). Wiersz 40 = N jest poprawny.
+- Zarzut 2 (dda042bb): wiersz 40 już się na ten commit nie powołuje; wzmianka została tylko w sekcji „Pokrycie” jako uczciwa uwaga o braku obiektu. OK.
+- Zarzut 3 (pokrycie Z z r1 przeniesione): próbkowanie przeze mnie, wszystko zgodne z mapą: commity 8f45ae6d, 993adab48, 47a2e1ff8, deccc6b49 są przodkami origin/main; f5cf982aa, c3a5652ca, 46ebea846, a6087c7f6, 9ad5d3ed8 istnieją i mają treść zgodną z wierszem (P-KOPALNIA, P-MENU-ESCAPE, P-TOOLTIP-CIV-UNIT-PANEL, P-BITWA-ATAK-MIASTO-STOS-MIESZANY, P-AUDYT-STATUS-OTWARTE-REGEX-SLEPOTA). Nagłówki rejestru: l. 13493 (P-EPOKA ZAMKNIĘTE), l. 22278 (N2 ZAMKNIĘTE 47a2e1ff), l. 32687 (P-DECYZJE ZAMKNIĘTE), l. 16831 (NEED-ZERO ZAMKNIĘTE), l. 15168 (3a = A) odpowiadają cytatom w mapie.
+- Arytmetyka: Z 63 + P 7 + N 2 + O 1 + META 1 = 74; + WYŁ 14 = 88. Zgodne we wszystkich miejscach TRIAGE2.md (nagłówek, podsumowanie mapy, sekcja Pokrycie).
+- Ocena zarzutów Evaluatora: 1 i 2 NAPRAWIONE przez obronę (przyjęte, zmiana Z→N); 3 = stan faktyczny, ODDAL jako uwaga (nie wada, brak przekłamania znalezionego w próbce).
+
+BŁĘDY GRY: brak nowych kandydatów G. Dług N1 (clear zamiast flush) to znany dług jakości z PO.md l. 24416, nie nowy błąd.
+TESTY: NIE WYKONANO tsc ani 5 bramek referencyjnych — kandydat zmienia wyłącznie pliki .md w runs/, gra/ nietknięta względem bazy (git diff --stat potwierdza), więc bramki kodu nie mają przedmiotu. Reprodukcja w przeglądarce NIE ZMIERZONO.
+BLOKADY: brak.
+UWAGI-DLA-ORKIESTRATORA: (1) nie nakładać stempla ZAMKNIĘTE na l. 21360; (2) stemple do nałożenia wg sekcji „Stemple do nałożenia” TRIAGE2.md (l. 14050, 15384, 27792, 32671, 22290; opcjonalnie 13412, 28944) wymagają osobnej zmiany PYTANIA-OTWARTE.md na gałęzi rejestru; (3) N1 jako osobny temat R-WEB-* albo przyjęcie długu z wpisem do rejestru; (4) pozostałe Z z r1 nie weryfikowane w całości (tylko próbka 9 pozycji).
+RUNDY: 2/5
+NASTĘPNY KROK: integracja orkiestratora (dokumentacja) i READY_FOR_DEPLOY nie dotyczy (brak zmian gra/).
 DEPLOY/PUSH: NIE WYKONANO
