@@ -8,3 +8,4 @@
 - 2026-12-09 ECHO (żywa rozmowa, właściciel) RIVBEST r3c: rozgałęzienia idą od rodzica aż zatrzymają się 1 heks od INNEJ rzeki (nie wpadają do niej), omijają góry; znaczenie „1 heks” do potwierdzenia.
 - 2026-12-09 polecenie właściciela: przerwać wszystkie trwające testy; testy dopiero po wprowadzeniu zmian. Procesy testów zabite, run r3 zatrzymany (niedokończone zmiany Operatora zapisane jako patch), uruchomiony od nowa z zakazem testów do commitu.
 - 2026-12-09 polecenie właściciela: najpierw szczegółowy plan parametrów (typ×rozmiar×klasa×poziom); run r3 zatrzymany do decyzji; plan: PLAN-PARAMETROW-RZEK.md.
+- 2026-12-09 ZLECENIE właściciela: macierze wszystkich parametrów rzek (typ lądu × wielkość × klasa × poziom), proces AutoBot: temat R-WEB-MAP-RIVER-PARAM-MATRIX-ALL-Q1 (dokumentacja/pomiar, bez zmian kodu gry). RIVBEST r3 pozostaje wstrzymany.
