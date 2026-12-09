@@ -695,7 +695,6 @@ const TERRAIN_ALLOW: Partial<Record<ImprovementKey, TerenSet | null>> = {
   kamieniolom: new Set([TerenBazowy.Wzgorza, TerenBazowy.Gory]), // Maciej 2026-07-24: Wzgórza+Góry
   oboz_lowiecki: null,
   wyrab: null,
-  lodzie_rybackie: new Set([TerenBazowy.PlytkieMorze, TerenBazowy.Morze]),
   tarasy: new Set([TerenBazowy.Wzgorza]),
   fort: null,
   droga: null,
