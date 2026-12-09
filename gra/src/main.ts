@@ -44214,9 +44214,10 @@ async function boot(): Promise<void> {
      * 1 (bramkowanej `aiTurnAwaitingBattle||aiCmdResume`, więc ślepej na bitwę BARBARZYŃSKĄ,
      * dla której obie te flagi są puste z definicji), ta funkcja patrzy WYŁĄCZNIE na wiek
      * najstarszego żądania w kolejce -- pokrywa więc też ścieżkę barbarzyńską. Efekt uboczny:
-     * gdy kolejka faktycznie jest martwa (jakiś inny błąd zablokował ją na stałe), pierwsze
-     * kliknięcie "Zakończ turę" ją odblokowuje -- dokładnie ten moment, w którym gracz i tak
-     * musi zauważyć problem.
+     * gdy po flushu (który najpierw POKAZUJE odłożoną bitwę) kolejka nadal stoi przez >8 s bez
+     * żadnego ekranu (jakiś inny błąd zablokował ją na stałe), pierwsze kliknięcie "Zakończ
+     * turę" ją odblokowuje -- dokładnie ten moment, w którym gracz i tak musi zauważyć problem.
+     * W trakcie tury świata (endTurnInProgress) ani przy battleUiResolving NIE czyścimy.
      * / EN: ROUND 4 (Evaluator FAIL 4f24bcda, verdict 43d4be34, G1+G2): cleans up a STALE
      * (>8000ms) deferred automatic preBattle queue -- ONLY when NO blocking modal (audience/
      * army-merge) is open, i.e. the reason for deferral genuinely no longer exists (G1: as
@@ -44252,6 +44253,10 @@ async function boot(): Promise<void> {
       // w finally endActiveHumanTurn(), a pokazanie bitwy w środku przejścia byłoby błędne.
       // / EN: not while a world turn is in progress (endTurnInProgress): the flush in the
       // finally of endActiveHumanTurn() handles that, and showing mid-transition would be wrong.
+      // N2 (ENDTURN-HEAL-STUCK-PREBATTLE-FLUSH-NOT-CLEAR-Q1): bitwa AKTUALNIE się rozstrzyga
+      // (battleUiResolving) -- nie flushujemy i nie czyścimy, jej finally wznowi kolejkę.
+      // / EN: a battle is resolving right now (battleUiResolving) -- neither flush nor clear; its finally resumes the queue.
+      if (battleUiResolving) return;
       if (!endTurnInProgress) flushDeferredPreBattleSafely('healStuck');
       if (isPreBattleOpen()) return;
       // NONDET-AUDIT r3 (zarzut 5 Evaluatora): flush wyżej jest no-op także przy otwartym
@@ -44261,6 +44266,15 @@ async function boot(): Promise<void> {
       // no-op while a tech-discovery notice is open (it is part of isOtherEndTurnModalOpen); without
       // this gate the 8 s clock would clear the queue under a live modal (contradicts G1).
       if (isTechDiscoveryNoticeOpen()) return;
+      // N2 (ENDTURN-HEAL-STUCK-PREBATTLE-FLUSH-NOT-CLEAR-Q1): w trakcie tury świata flush został
+      // pominięty wyżej -- kolejkę wznowi finally endActiveHumanTurn(); nie kasujemy jej tutaj,
+      // bo wyczyszczenie w tym oknie gubi zaległą bitwę po cichu. / EN: during a world turn the
+      // flush was skipped above; the finally of endActiveHumanTurn() resumes the queue -- do not
+      // clear here, that would silently drop the pending battle.
+      if (endTurnInProgress) return;
+      // Czyścimy TYLKO gdy kolejka po flushu nadal jest niepusta (flush nie mógł otworzyć żadnego ekranu).
+      // / EN: clear ONLY when the queue is still non-empty after the flush (it could open nothing).
+      if (!hasPendingAutoPreBattle()) return;
       const ageMs = oldestPendingAutoPreBattleAgeMs();
       if (ageMs <= 8000) return;
       console.warn('[EndTurn] Deferred preBattle queue stuck >8000ms with no blocking modal — clearing (interactive end-turn attempt)', { ageMs });
