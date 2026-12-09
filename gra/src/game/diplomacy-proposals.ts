@@ -105,7 +105,10 @@ export type ProposalActionId =
   /** Zakończenie wojny — stoł negocjacyjny, PN bazowe 500 (Maciej 2026-07-29). */
   | 'pokoj'
   /** R-WEB-TRUCE-Q1: rozejm 5/10/15 tur — te same bramki co pokój, PN baza z acceptance-points. */
-  | 'rozejm';
+  | 'rozejm'
+  /** ALLY1C: AI→gracz „wspólna wojna przeciw X" (payload.targetOwnerId = X). Akceptacja = gracz wypowiada wojnę X
+   * bez kary Wiarygodności + Zaufanie +90 dla pary (efekt w main.ts applyProposalOutcome). */
+  | 'wspolna_wojna';
 
 export interface ProposalPayload {
   /** NAP: 10–20 tur (terminowy); 0 lub brak po UI „bezterminowy” → wygasaTura null */
@@ -3030,6 +3033,11 @@ function resolvePlayerAcceptsAiPendingBase(
     }
   }
   switch (actionId) {
+    case 'wspolna_wojna': {
+      // ALLY1C: akceptacja przez gracza = wypowiedzenie wojny X (efekt skutkowy w main.ts). Bramki
+      // (czy oferta może powstać) sprawdza evaluateSharedWarOfferToPlayer przed wstawieniem na stół.
+      return { accepted: true, reason: 'Wspólna wojna' };
+    }
     case 'nap': {
       // PARYTET (rule_108) — R-DYPLO-PAKT-WETO-EKSPANSJA-Q1, zapis JAWNY, żeby asymetria
       // nie była przypadkowa. Ta ścieżka (AI zaproponowało pakt, GRACZ klika „Przyjmij")

@@ -64,9 +64,15 @@ import {
   setSharedWarWarProvider,
   canProposeSharedWar,
   evaluateSharedWarAcceptance,
+  evaluateSharedWarOfferToPlayer,
+  exportSharedWarOfferLastTurn,
+  importSharedWarOfferLastTurn,
+  getSharedWarOfferLastTurn,
+  setSharedWarOfferLastTurn,
+  resetSharedWarOfferLastTurn,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
-import { exportSharedEnemyWarSince, importSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
+import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -11951,6 +11957,7 @@ async function boot(): Promise<void> {
 
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -14683,6 +14690,94 @@ async function boot(): Promise<void> {
           }
         }
       }
+    }
+
+    /** ALLY1C: czy gracz może wypowiedzieć wojnę X (ta sama bramka co playerDeclareWarOnOwner). */
+    function playerMayDeclareWarOn(x: number): boolean {
+      if (isPeaceLockedBetween(ME(), x)) return false;
+      const layer = diplomacyLayerForOwner(x, simplifiedDiplomacyOwners, foreignTypeOwners, getDiplomaticContacts());
+      return playerDiplomacyActionAllowed(layer, 'war');
+    }
+
+    /** ALLY1C r3: oferta „wspólna wojna" nadal aktualna? (A nadal w wojnie z X, gracz może wypowiedzieć X,
+     * bramki R1/R2 nadal spełnione). Zero-trust: pokój A↔X po wystawieniu oferty unieważnia ją. */
+    function sharedWarOfferStillActual(n: PendingNegotiation): boolean {
+      const x = (n.payload as { targetOwnerId?: number }).targetOwnerId;
+      if (typeof x !== 'number' || !Number.isFinite(x)) return false;
+      if (getDiploRelation(n.proposerOwnerId, x).status !== 'wojna') return false;
+      if (getDiploRelation(ME(), x).status === 'wojna') return false;
+      if (!playerMayDeclareWarOn(x)) return false;
+      return evaluateSharedWarAcceptance(sharedWarCtxFor(n.proposerOwnerId, ME(), x)) === 'ok';
+    }
+
+    /** ALLY1C (KROK 1): kanał AI→gracz. Komputer A w wojnie z X (gracz nie walczy z X i może ją wypowiedzieć)
+     * kładzie na stole graczowi kartę „wspólna wojna przeciw X". Bramki: evaluateSharedWarOfferToPlayer
+     * (warunki wstępne + częstość) oraz evaluateSharedWarAcceptance (R1/R2). Jedna oferta na A naraz.
+     * Najpierw usuwa oferty, których warunki przestały obowiązywać (np. pokój A↔X). */
+    function runAiSharedWarOffersToPlayer(): void {
+      if (!isWarRulesMultiwarEnabled()) return;
+      for (let i = negotiationTable.length - 1; i >= 0; i--) {
+        const n = negotiationTable[i];
+        if (n && n.actionId === 'wspolna_wojna' && !sharedWarOfferStillActual(n)) negotiationTable.splice(i, 1);
+      }
+      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
+      for (const a of owners) {
+        if (getDiploRelation(a, ME()).status === 'wojna') continue;
+        if (negotiationTable.some(n => n.actionId === 'wspolna_wojna' && n.proposerOwnerId === a)) continue;
+        for (const x of owners) {
+          if (x === a || getDiploRelation(a, x).status !== 'wojna') continue;
+          const ctx = sharedWarCtxFor(a, ME(), x);
+          if (evaluateSharedWarOfferToPlayer(ctx, getSharedWarOfferLastTurn(a)) !== 'ok') continue;
+          if (evaluateSharedWarAcceptance(ctx) !== 'ok') continue;
+          if (!playerMayDeclareWarOn(x)) continue;
+          negotiationSeq += 1;
+          negotiationTable.push(createNegotiation(
+            { actionId: 'wspolna_wojna', proposerOwnerId: a, responderOwnerId: ME(), payload: { targetOwnerId: x } },
+            turn, 'ai', negotiationSeq,
+          ));
+          setSharedWarOfferLastTurn(a, turn);
+          break;
+        }
+      }
+    }
+
+    /** ALLY1C (KROK 1, akceptacja): gracz przyjął „wspólną wojnę" — wypowiada wojnę X BEZ kary Wiarygodności
+     * (ten sam łańcuch skutków co zwykłe wypowiedzenie), para gracz–A dostaje +wspolnaWojnaZaufanie raz na epizod. */
+    function applySharedWarAcceptedByPlayer(a: number, player: number, x: number | undefined): void {
+      if (x === undefined || !Number.isFinite(x) || x === a || x === player) {
+        showHintMessage('Wspólna wojna nie doszła do skutku', 4000);
+        return;
+      }
+      if (getDiploRelation(player, x).status === 'wojna' || !playerMayDeclareWarOn(x)) {
+        showHintMessage('Nie możesz teraz dołączyć do wojny przeciw ' + ownerDiploLabel(x), 4000);
+        return;
+      }
+      // ALLY1C r3: ponowna walidacja przy akceptacji — A musi nadal walczyć z X, bramki R1/R2 nadal spełnione
+      if (getDiploRelation(a, x).status !== 'wojna' || evaluateSharedWarAcceptance(sharedWarCtxFor(a, player, x)) !== 'ok') {
+        showHintMessage('Wspólna wojna przeciw ' + ownerDiploLabel(x) + ' nie jest już możliwa — warunki się zmieniły', 5000);
+        return;
+      }
+      breakTreatiesOnWar(player, x, true, { bezKary: true });
+      applyAllianceObligationsOnWar(player, x);
+      setDiploRelation(player, x, applyDiploEventTracked(player, x, getDiploRelation(player, x), 'wojna_wypowiedziana'));
+      zarejestrujWypowiedzenie(player, turn, 'wymuszona_inna');
+      pruneTributeNegotiationsBetween(player, x);
+      pruneInvalidNegotiations();
+      const trustBefore = getDiploRelation(a, player).zaufanie;
+      const granted = grantSharedWarTrust(trustBefore, getSharedWarEpisodeState(), a, player, x, turn);
+      if (granted.granted) {
+        setDiploRelation(a, player, { ...getDiploRelation(a, player), zaufanie: granted.trust });
+        recordDiploFactor(a, player, 'wspolna_wojna', granted.trust - trustBefore);
+      }
+      importSharedWarEpisodes(granted.episodes.granted);
+      showHintMessage(
+        '⚔ Wspólna wojna: wypowiedziałeś wojnę ' + ownerDiploLabel(x) + ' razem z ' + ownerDiploLabel(a),
+        5000,
+      );
+      updateDiplomacyAudience();
+      updateDiplomacyPanel();
+      updateHud();
+      wireUnitRendererRingStance();
     }
 
     /** Wypowiedzenie wojny między dowolnymi państwami (ultimatum / odmowa negocjacji).
@@ -22882,6 +22977,10 @@ async function boot(): Promise<void> {
         case 'ultimatum': return `Ultimatum — ${p.goldOnce ?? 0} ¤`;
         case 'wasal': return `Wasalizacja — ${p.goldPerTurn ?? 0} ¤/turę`;
         case 'wchloniecie': return `Wchłonięcie — ${p.goldOnce ?? 0} ¤`;
+        case 'wspolna_wojna': {
+          const wrog = typeof p.targetOwnerId === 'number' ? ownerDiploLabel(p.targetOwnerId) : 'wspólnym wrogiem';
+          return 'Wspólna wojna przeciw ' + wrog + ' (sojusznik dołącza do walki)';
+        }
         default: return basketDetail || entry.actionId;
       }
     }
@@ -27787,6 +27886,10 @@ async function boot(): Promise<void> {
           const cur = getDiploRelation(proposerId, responderId);
           setDiploRelation(proposerId, responderId, applyDiploEventTracked(proposerId, responderId, cur, 'trybut_odmowa'));
         }
+        return;
+      }
+      if (cywAction === 'wspolna_wojna') {
+        applySharedWarAcceptedByPlayer(proposerId, responderId, payload.targetOwnerId);
         return;
       }
       if (cywAction === 'wchloniecie') {
@@ -43288,6 +43391,8 @@ async function boot(): Promise<void> {
         // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: epizody wspólnej wojny (opcjonalne; stare zapisy bez pola)
         sharedWarGranted: exportSharedWarEpisodes(),
         sharedEnemyWarSince: exportSharedEnemyWarSince(),
+        // ALLY1C r3: cooldown oferty AI→gracz przeżywa zapis/wczytanie (opcjonalne pole)
+        sharedWarOfferLastTurn: exportSharedWarOfferLastTurn(),
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -49032,6 +49137,12 @@ async function boot(): Promise<void> {
             } catch (eSharedWar) {
               console.error('[Dyplomacja] Blad wspolnej wojny AI:', eSharedWar);
             }
+            // ALLY1C (KROK 1): AI→gracz „wspólna wojna przeciw X" — oferta na stole, gdy bramki pozwalają.
+            try {
+              runAiSharedWarOffersToPlayer();
+            } catch (eSharedWarOffer) {
+              console.error('[Dyplomacja] Blad oferty wspolnej wojny dla gracza:', eSharedWarOffer);
+            }
 
             // CUDA-AI (Maciej C-CUDA-AI=A, 2026-07-23): AI pełnych cywilizacji rozważa
             // budowę cudu -- miasta-państwa/kopie (opts.defensiveCopy) WYKLUCZONE (nigdy
@@ -51966,6 +52077,7 @@ async function boot(): Promise<void> {
       rebuildAllKeys();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52336,6 +52448,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52591,6 +52704,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52827,6 +52941,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53940,6 +54055,7 @@ async function boot(): Promise<void> {
       }
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -54017,6 +54133,7 @@ async function boot(): Promise<void> {
       }
       importSharedWarEpisodes(saved.sharedWarGranted);
       importSharedEnemyWarSince(saved.sharedEnemyWarSince);
+      importSharedWarOfferLastTurn(saved.sharedWarOfferLastTurn);
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {
