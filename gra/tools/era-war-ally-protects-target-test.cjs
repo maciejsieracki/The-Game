@@ -107,6 +107,17 @@ if (FWC && WR) {
     assert(!pairs.includes('1-2'), 'B1/' + era + ': sojusznicy 1-2 NIE tworzą pary wojny epoki (' + pairs.join(',') + ')');
     assert(pairs.length === 1 && (pairs[0] === '1-3' || pairs[0] === '2-3'), 'B2/' + era + ': jedna para z niesojuszniczym 3 (' + pairs.join(',') + ')');
   }
+  for (const era of ['stone', 'bronze', 'iron']) {
+    // B5 (kombinacja AI↔gracz): sojusz gracz(0)↔AI(2) blokuje parę z 0 w każdej epoce.
+    const allied = alliancePredicate([[0, 2]]);
+    const subjects = [subj(0, 0, 0, era), subj(2, 1, 0, era), subj(3, 4, 0, era)];
+    const res = assignForcedWarPairings(subjects, [], {
+      isPairBlocked: mainPredicate(allied), isAllied: allied, hexDistanceFn: dist,
+      totalActiveForcedWarsByOwner: () => 0,
+    });
+    const pairs = pairsOf(res.assignments);
+    assert(!pairs.includes('0-2'), 'B5/' + era + ': sojusz gracz(0)↔AI(2) NIE tworzy pary wojny epoki (' + pairs.join(',') + ')');
+  }
   {
     // Jedyny możliwy partner jest sojusznikiem -> brak pary, brak błędu (wojna się nie zaczyna).
     const allied = alliancePredicate([[1, 2]]);
@@ -190,6 +201,56 @@ if (AI) {
   const cmds5 = decide(M5, { hasAllianceTreaty: true }, { ironForceWarTargetId: 2 });
   assert(cmds5.some(c => c.type === 'wypowiedz_wojne' && c.targetId === '2'),
     'D5: MUTACJA M5 (guard Żelaza usunięty) -> czerwony (C, gałąź Żelaza)');
+}
+
+// ---------------------------------------------------------------------------
+console.log('--- E: treatiesBrokenByWar (prawdziwy moduł diplomacy-treaties.ts) -- wojna pary nie zrywa sojuszu z trzecią cywilizacją ---');
+let DT = null;
+let TD = null;
+try { DT = buildFile(path.join(SRC, 'game', 'diplomacy-treaties.ts'), 'dt-real'); } catch (e) { console.log('  FAIL: build diplomacy-treaties: ' + (e && e.message)); failed++; }
+try { TD = buildFile(path.join(SRC, 'types', 'diplomacy.ts'), 'td-real'); } catch (e) { console.log('  FAIL: build types/diplomacy: ' + (e && e.message)); failed++; }
+if (DT && TD) {
+  const R = TD.RodzajTraktatu;
+  const deal = (id, rodzaj, a, b) => ({ id, rodzaj, strony: [Math.min(a, b), Math.max(a, b)], wygasaTura: null });
+  {
+    // E1: wojna 1↔2; 1 ma sojusz z 3 (trzecia cywilizacja) i NAP z 2. Zrywany ma być tylko NAP pary 1↔2.
+    const st = [deal('ally13', R.SojuszWojskowy, 1, 3), deal('nap12', R.PaktNieagresji, 1, 2)];
+    const broken = DT.treatiesBrokenByWar(st, 1, 2);
+    assert(JSON.stringify(broken) === JSON.stringify(['nap12']), 'E1: wojna 1↔2 zrywa tylko traktat pary 1↔2 (' + broken.join(',') + ')');
+    const after = DT.removeTreatiesById(st, broken);
+    assert(DT.allianceFormalKindBetween(after, 1, 3) === 'wojskowy', 'E2: po wojnie 1↔2 sojusz 1↔3 TRWA (allianceFormalKindBetween = wojskowy)');
+  }
+  {
+    // E3 (kontrola dodatnia): sojusz pary wojującej jest zrywany przez breakTreatiesOnWar.
+    const st = [deal('ally12', R.SojuszWojskowy, 1, 2), deal('ally13', R.SojuszWojskowy, 1, 3)];
+    const broken = DT.treatiesBrokenByWar(st, 1, 2);
+    assert(JSON.stringify(broken) === JSON.stringify(['ally12']), 'E3: sojusz pary wojującej 1↔2 jest zrywany, sojusz 1↔3 nie (' + broken.join(',') + ')');
+  }
+  {
+    // E4: kombinacja AI↔gracz -- wojna gracz(0)↔AI(2) nie zrywa sojuszu AI(2)↔AI(3).
+    const st = [deal('ally23', R.SojuszWojskowy, 2, 3), deal('nap02', R.PaktNieagresji, 0, 2)];
+    const broken = DT.treatiesBrokenByWar(st, 0, 2);
+    assert(JSON.stringify(broken) === JSON.stringify(['nap02']), 'E4: wojna 0↔2 nie zrywa sojuszu 2↔3 (' + broken.join(',') + ')');
+  }
+}
+
+// ---------------------------------------------------------------------------
+console.log('--- F: wywołania w main.ts (STRUKTURALNE: main.ts nie jest importowalny; sprawdzamy dokładne wyrażenie predykatu alians) ---');
+// Każde wywołanie predykatu sojuszu w main.ts ma dokładnie jedną, znaną postać. Zmiana na `false`
+// (mutacja MB/MC) zabiera wyrażenie i test wykrywa to jako czerwony wynik.
+const MAIN_PATH = path.join(SRC, 'main.ts');
+const mainSrc = fs.readFileSync(MAIN_PATH, 'utf8');
+const CALL_SITES = [
+  { id: 'F1', label: 'parowanie: isForcedWarPairBlocked (hasAlliance)', re: /hasAlliance: allianceFormalKindBetween\(activeDeals, a, b\) !== null,/g },
+  { id: 'F2', label: 'relacja gracz↔AI przy wojnie epoki (hasAllianceTreaty, ownerId↔ME)', re: /hasAllianceTreaty: allianceFormalKindBetween\(activeDeals, ownerId, ME\(\)\) !== null,/g },
+  { id: 'F3', label: 'relacja AI↔AI przy wojnie epoki (hasAllianceTreaty, ownerId↔otherId)', re: /hasAllianceTreaty: allianceFormalKindBetween\(activeDeals, ownerId, otherId\) !== null,/g },
+  { id: 'F4', label: 'bramka wypowiedzenia AI (isWarTreatyBlocked hasAlliance, ownerId↔targetId)', re: /hasAlliance: allianceFormalKindBetween\(activeDeals, ownerId, targetId\) !== null,/g },
+];
+// Wykrycie mutacji (wyrażenie -> false) jest tu STRUKTURALNE: usunięcie wyrażenia z main.ts daje
+// 0 wystąpień zamiast 1, co czerwieni asercję poniżej. Test NIE dowodzi zachowania gry w main.ts.
+for (const site of CALL_SITES) {
+  const n = (mainSrc.match(site.re) || []).length;
+  assert(n === 1, site.id + ': ' + site.label + ' -- dokładnie 1 wystąpienie w main.ts (jest ' + n + '; mutacja -> false daje 0 = czerwony)');
 }
 
 console.log(`\nera-war-ally-protects-target-test: ${passed} pass, ${failed} fail`);
