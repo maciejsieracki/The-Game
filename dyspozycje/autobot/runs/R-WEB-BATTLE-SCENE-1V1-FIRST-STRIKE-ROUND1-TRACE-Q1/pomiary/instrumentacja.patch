@@ -1,0 +1,73 @@
+--- a/gra/tools/battle-scene-probe-entry.ts
++++ b/gra/tools/_trace-entry.ts
+@@ -25,16 +25,24 @@
+   unit: string; atkOwner: 'barb' | 'player'; hit: 'losowe' | 'pewne'; fortDef: boolean; fortAtk?: boolean;
+   path: 'auto' | 'pomin' | 'instant' | 'manual-attack' | 'manual-hold'; seed: number; terrain?: string;
+   playerHungry?: boolean; playerGoldDef?: boolean;
++  comp?: { atk: Record<string, number>; def: Record<string, number> }; ctrl?: 'none' | 'swap';
+ }
+ async function run(cfg: Cfg): Promise<any> {
+   setActiveHitMode(cfg.hit);
+   const atkBarb = cfg.atkOwner === 'barb';
+   const atkPlayerPenalty = !atkBarb ? { armyHungry: cfg.playerHungry === true, goldDeficit: cfg.playerGoldDef === true } : {};
+   const defPlayerPenalty = atkBarb ? { armyHungry: cfg.playerHungry === true, goldDeficit: cfg.playerGoldDef === true } : {};
+-  const A = bu('a0', cfg.unit, 0xc84040, { fortifiedInField: cfg.fortAtk === true, ...atkPlayerPenalty });
+-  const D = bu('d0', cfg.unit, 0xffd54a, { fortifiedInField: cfg.fortDef === true, ...defPlayerPenalty });
++  const mkRoster = (comp: Record<string, number> | undefined, side: string, color: number, fort: boolean, pen: any) => {
++    const list: any[] = [];
++    const entries = comp ? Object.entries(comp) : [[cfg.unit, 1]];
++    for (const [name, cnt] of entries) for (let i = 0; i < Number(cnt); i++) list.push(bu(side + list.length, name as string, color, { fortifiedInField: fort, ...pen }));
++    return list;
++  };
++  const atkList = mkRoster(cfg.comp?.atk, 'a', 0xc84040, cfg.fortAtk === true, atkPlayerPenalty);
++  const defList = mkRoster(cfg.comp?.def, 'd', 0xffd54a, cfg.fortDef === true, defPlayerPenalty);
++  const A = atkList[0]; const D = defList[0];
+   const scene: any = new BattleScene({
+-    attacker: [A], defender: [D], teren: cfg.terrain ?? 'Rownina',
++    attacker: atkList, defender: defList, teren: cfg.terrain ?? 'Rownina',
+     data: { units, counters, terrainCombat, cywilizacje: [] },
+     attackerIsBarbarian: atkBarb, defenderIsBarbarian: !atkBarb,
+     attackerCivLabel: atkBarb ? 'Barbarzyncy' : 'Gracz', defenderCivLabel: atkBarb ? 'Gracz' : 'Barbarzyncy',
+@@ -43,10 +51,30 @@
+   } as any);
+   scene.renderer.setPixelRatio(0.1);
+   // Licznik uderzen per strona i kolejnosc (a=atakujacy, d=obronca, liczba = numer rundy).
++  const trace: any[] = [];
++  let actSeq = 0;
++  const origAct = scene._activateUnit.bind(scene);
++  scene._activateUnit = (ru: any, done: any) => {
++    if (scene.roundNo === 1 && trace.length < 200) {
++      const enemies = (ru.side === 'atk' ? scene.def : scene.atk).filter((e: any) => !e.dead && !e.fadingOut && !e.removed);
++      let nearest = 999; for (const e of enemies) nearest = Math.min(nearest, Math.abs(e.q - ru.q) + Math.abs(e.r - ru.r));
++      trace.push({ n: ++actSeq, side: ru.side, id: ru.bu.id, q: ru.q, r: ru.r, dist: nearest, moveLeft: ru.moveLeft, morale: ru.morale, hp: ru.bu.hp, routed: !!ru.routed });
++    }
++    return origAct(ru, done);
++  };
++  if (cfg.ctrl === 'swap') {
++    let store: any[] = [];
++    const curOrder: any[] = scene.turnOrder.slice();
++    Object.defineProperty(scene, 'turnOrder', { configurable: true, get() { return store; },
++      set(v: any[]) { (scene as any).__setLog = ((scene as any).__setLog || []).concat([v.map((u: any) => u.side).join(',')]); const o = v.slice(); for (let i = 0; i + 1 < o.length; i += 2) { const t = o[i]; o[i] = o[i + 1]; o[i + 1] = t; } store = o; } });
++    scene.turnOrder = curOrder;
++    (scene as any).__ctrlInitOrder = curOrder.map((u: any) => u.side);
++  }
++  const blowEvents: any[] = [];
+   const blows: Record<string, number> = { atk: 0, def: 0 };
+   const blowSeq: string[] = [];
+   const origBlow = scene._singleBlow.bind(scene);
+-  scene._singleBlow = (a: any, d: any, r: boolean) => { blows[a.side]++; blowSeq.push(a.side[0] + scene.roundNo); return origBlow(a, d, r); };
++  scene._singleBlow = (a: any, d: any, r: boolean) => { blows[a.side]++; blowSeq.push(a.side[0] + scene.roundNo); const hb = d.bu.hp; const dmg = origBlow(a, d, r); if (scene.roundNo === 1 && blowEvents.length < 60) blowEvents.push({ att: a.side, attId: a.bu.id, defId: d.bu.id, ranged: !!r, dmg, defHpBefore: hb, defHpAfter: d.bu.hp, attHp: a.bu.hp, defMorale: d.morale, n: blowEvents.length + 1 }); return dmg; };
+   const startHp = { a: A.hp, d: D.hp };
+   const startPos = { atk: [scene.atk[0]?.q, scene.atk[0]?.r], def: [scene.def[0]?.q, scene.def[0]?.r] };
+   const wasManualAtStart = { v: null as null | boolean };
+@@ -87,8 +115,9 @@
+   }
+   const res = {
+     cfg, winner, finished: scene.finished, ms: Math.round(performance.now() - t0),
+-    atkHpLeft: scene.atk[0]?.bu.hp ?? null, defHpLeft: scene.def[0]?.bu.hp ?? null, startHp, startPos,
++    atkHpLeft: scene.atk.reduce((s: number, u: any) => s + (u.dead ? 0 : u.bu.hp), 0), defHpLeft: scene.def.reduce((s: number, u: any) => s + (u.dead ? 0 : u.bu.hp), 0), startHp: { a: atkList.reduce((s, u) => s + u.hp, 0), d: defList.reduce((s, u) => s + u.hp, 0) }, startPos,
+     manualAtStart: wasManualAtStart.v,
++    trace, blowEvents, ctrlInit: scene.__ctrlInitOrder ?? null, setLog: scene.__setLog ?? null, nAtk: atkList.length, nDef: defList.length,
+     firstBlows: (scene.log as string[]).filter(l => /trafia|chybia/.test(l)).slice(0, 4), tail: scene.log.slice(-12),
+     rounds: scene.roundNo, blows, blowSeq: blowSeq.slice(0, 40).join(' '), routed: scene.routedUnits.map((x: any) => x.side),
+     morale: { atk: [scene.atk[0]?.morale, scene.atk[0]?.fleeMorale, scene.atk[0]?.moraleMax], def: [scene.def[0]?.morale, scene.def[0]?.fleeMorale, scene.def[0]?.moraleMax] },
