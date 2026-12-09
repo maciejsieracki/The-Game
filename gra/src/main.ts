@@ -84,6 +84,7 @@ import type { TypSwiata } from './map/gen-helpers';
 import { isAiAiTreatyTickEnabled, setAiAiTreatyTickEnabledForTest, planAiAiNapTreatyTickFull, applyAiAiNapBreachRelacja, aiAiNapBreachRelacjaDelta, type AiAiWarStatus } from './game/ai-ai-treaty-tick';
 import { isAiAiAllianceTickEnabled, setAiAiAllianceTickEnabledForTest, planAiAiAllianceTickFull, aiAiMaxSojuszyNaCywilizacje, type AiAiAllianceProbaDetal } from './game/ai-ai-alliance-tick';
 import { liczbaSojuszyCywilizacji, sojuszLimitPozwala, type AiAiAllianceLimitInput } from './game/ai-ai-alliance-limit';
+import { decideAiAiAllianceProposal } from './game/diplomacy-ai-alliances';
 import { setAiAiDopłataMnoznikForTest } from './game/ai-ai-treaty-evaluate';
 import { isWarByAllianceStrengthEnabled, setWarByAllianceStrengthForTest, type BlokSojusznik } from './game/diplomacy-alliance-strength';
 import { isZeroTrustEnabled, setZeroTrustEnabledForTest, zeroZaufaniaProgTur, zeroTrustBreakOrders, zeroTrustCount, zeroTrustAdvancePair, zeroTrustPreferredTarget, zeroTrustRecordBreak, zeroTrustStats, resetZeroTrustSession } from './game/diplomacy-zero-trust';
@@ -26426,6 +26427,71 @@ async function boot(): Promise<void> {
       return !aiAiAllianceLimitPozwala(a, b);
     }
 
+    /**
+     * ALLY1B CZĘŚĆ 1: wykonanie komendy `zaproponuj_sojusz` AI→AI (dotąd gubionej po cichu w pętli komend).
+     * Ocena: decideAiAiAllianceProposal (bramki wojna/rozejm/sojusz/limit + E1 evaluateTreatyOffer, te same
+     * reguły co tor tickAiAiAllianceRequests). Zawarcie: ta sama końcówka co tor (addTreaty + syncRelationFromDeals),
+     * rodzaj traktatu wg allianceKind; dopłata D złotem z płatnika, skarbiec nigdy poniżej zera.
+     */
+    function applyAiAiAllianceProposalCmd(proponent: number, cel: number, allianceKind: 'defensywny' | 'pelny' | undefined): void {
+      if (!isAiAiAllianceTickEnabled()) return;
+      if (proponent === cel || proponent === 0 || cel === 0) return;
+      if (!isMajorAiCivForForcedPeace(proponent) || !isMajorAiCivForForcedPeace(cel)) return;
+      const rel = getDiploRelation(proponent, cel);
+      const stubOf = (oid: number): Player => ({ ownerId: oid, typCywilizacji: aiOwnerCivMap.get(oid) } as unknown as Player);
+      const sideOf = (oid: number) => ({
+        power: objectivePowerForOwner(oid),
+        treasuryGold: aiSkarbiecByOwner.get(oid) ?? 0,
+        allies: activeDeals
+          .filter(d => isAllianceDealKind(d.rodzaj) && d.strony.includes(oid))
+          .map(d => (d.strony[0] === oid ? d.strony[1] : d.strony[0])),
+        enemies: allPowerOwnerIds().filter(x => x !== oid && getDiploRelation(oid, x).status === 'wojna'),
+      });
+      const dipCtx: AIDiplomacyContext = {
+        isMinorCiv: false,
+        militaryRatio: militaryRatioFromArmyM(sumArmyMForOwner(proponent), sumArmyMForOwner(cel)),
+        currentTurn: turn,
+        turnsAtWar: 0,
+        wspolnaWojnaAktywna: isSharedWarActiveBetween(proponent, cel),
+      };
+      const hasRozejm = hasTreaty(activeDeals, proponent, cel, RodzajTraktatu.Rozejm);
+      const res = decideAiAiAllianceProposal({
+        proposer: sideOf(proponent),
+        target: sideOf(cel),
+        allianceKind,
+        relacja: relationScore(rel),
+        zaufanie: rel.zaufanie,
+        willingness: aiDiplomacyStance(stubOf(cel), stubOf(proponent), rel, dipCtx).willingnessAlly,
+        warStatus: hasRozejm ? 'rozejm' : rel.status,
+        hasRozejm,
+        hasAlliance: activeDeals.some(d => isAllianceDealKind(d.rodzaj) && dealInvolvesOwners(d, proponent, cel)),
+        limitPozwala: aiAiAllianceLimitPozwala(proponent, cel),
+        sharesBorder: ownersShareLandBorderLive(proponent, cel),
+        hasNap: hasTreaty(activeDeals, proponent, cel, RodzajTraktatu.PaktNieagresji),
+        wspolnaWojnaAktywna: dipCtx.wspolnaWojnaAktywna,
+      });
+      console.log(`[Dyplomacja] AI↔AI propozycja sojuszu AI${proponent}->AI${cel} (${allianceKind ?? 'defensywny'}): ${res.powod}`);
+      if (!res.accept || res.eval === null) return;
+      const [p0, p1] = pairOwnerIds(proponent, cel);
+      activeDeals = addTreaty(activeDeals, {
+        id: `sojusz_aiai_${p0}_${p1}_t${turn}`,
+        rodzaj: allianceKind === 'defensywny' ? 'sojusz_defensywny' : 'sojusz_pelny',
+        strony: [p0, p1],
+        wygasaTura: null,
+        zawartaTura: turn,
+      });
+      syncRelationFromDeals(proponent, cel);
+      if (res.eval.paymentGold > 0 && res.eval.payer !== null) {
+        const payerId = res.eval.payer === 'proposer' ? proponent : cel;
+        const recvId = payerId === proponent ? cel : proponent;
+        const skarbiec = aiSkarbiecByOwner.get(payerId) ?? 0;
+        const pay = Math.max(0, Math.min(res.eval.paymentGold, skarbiec));
+        aiSkarbiecByOwner.set(payerId, skarbiec - pay);
+        aiSkarbiecByOwner.set(recvId, (aiSkarbiecByOwner.get(recvId) ?? 0) + pay);
+      }
+      console.log(`[Dyplomacja] AI↔AI Sojusz AI${p0}-AI${p1} zawarty (${allianceKind ?? 'defensywny'}, bezterminowy)`);
+    }
+
     function tickAiAiAllianceRequests(): void {
       if (!isAiAiAllianceTickEnabled()) return;
       refreshObjectivePowerCache();
@@ -48763,6 +48829,9 @@ async function boot(): Promise<void> {
                         ownerId, targetId, cmd.type,
                         cmd.type === 'zaproponuj_pokoj' && cmd.rodzaj === 'rozejm' ? 'rozejm' : 'pokoj',
                       );
+                    } else if (cmd.type === 'zaproponuj_sojusz') {
+                      // ALLY1B CZĘŚĆ 1: komenda AI→AI była dotąd gubiona po cichu (żadna gałąź); teraz ocena + zawarcie.
+                      applyAiAiAllianceProposalCmd(ownerId, targetId, cmd.allianceKind);
                     } else if (cmd.type === 'zaproponuj_handel_surowiec') {
                       applyAiAiHandelSurowiecCmd(ownerId, targetId, cmd);
                     }
