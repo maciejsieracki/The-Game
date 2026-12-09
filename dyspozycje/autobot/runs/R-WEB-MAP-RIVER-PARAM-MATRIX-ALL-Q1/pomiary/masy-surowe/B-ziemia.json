@@ -1,0 +1,28 @@
+{
+  "filtr": "typy=ziemia;rozmiary=ogromny;ziarna=42",
+  "wiersze": [
+    {
+      "typ": "ziemia",
+      "rozmiar": "ogromny",
+      "dims": [
+        336,
+        238
+      ],
+      "ziarno": 42,
+      "liczbaMas": 30,
+      "lad": 19092,
+      "najwieksza": 11677,
+      "druga": 5639,
+      "mediana": 13,
+      "top5": [
+        11677,
+        5639,
+        983,
+        221,
+        106
+      ],
+      "masMniejszychNiz57": 22,
+      "czasMs": 969897
+    }
+  ]
+}

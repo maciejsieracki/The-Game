@@ -1,0 +1,24 @@
+{
+  "filtr": "typy=pangea;rozmiary=ogromny;ziarna=42",
+  "wiersze": [
+    {
+      "typ": "pangea",
+      "rozmiar": "ogromny",
+      "dims": [
+        336,
+        238
+      ],
+      "ziarno": 42,
+      "liczbaMas": 1,
+      "lad": 48683,
+      "najwieksza": 48683,
+      "druga": 0,
+      "mediana": 48683,
+      "top5": [
+        48683
+      ],
+      "masMniejszychNiz57": 0,
+      "czasMs": 1141790
+    }
+  ]
+}

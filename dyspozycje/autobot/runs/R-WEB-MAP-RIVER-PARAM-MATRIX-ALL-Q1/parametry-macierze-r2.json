@@ -1,0 +1,2231 @@
+{
+  "ticket": "R-WEB-MAP-RIVER-PARAM-MATRIX-ALL-Q1",
+  "wersja": "r2",
+  "masy": {
+    "kontynenty|malenki": [
+      {
+        "typ": "kontynenty",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 42,
+        "liczbaMas": 8,
+        "lad": 1185,
+        "najwieksza": 639,
+        "druga": 186,
+        "mediana": 79,
+        "top5": [
+          639,
+          186,
+          141,
+          108,
+          50
+        ],
+        "masMniejszychNiz57": 4,
+        "czasMs": 4938
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 7,
+        "liczbaMas": 7,
+        "lad": 1184,
+        "najwieksza": 792,
+        "druga": 201,
+        "mediana": 17,
+        "top5": [
+          792,
+          201,
+          157,
+          17,
+          10
+        ],
+        "masMniejszychNiz57": 4,
+        "czasMs": 3465
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 123,
+        "liczbaMas": 10,
+        "lad": 1184,
+        "najwieksza": 672,
+        "druga": 192,
+        "mediana": 15.5,
+        "top5": [
+          672,
+          192,
+          150,
+          114,
+          22
+        ],
+        "masMniejszychNiz57": 6,
+        "czasMs": 5338
+      }
+    ],
+    "kontynenty|maly": [
+      {
+        "typ": "kontynenty",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 42,
+        "liczbaMas": 11,
+        "lad": 2398,
+        "najwieksza": 789,
+        "druga": 480,
+        "mediana": 107,
+        "top5": [
+          789,
+          480,
+          348,
+          289,
+          228
+        ],
+        "masMniejszychNiz57": 5,
+        "czasMs": 10921
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 7,
+        "liczbaMas": 20,
+        "lad": 2396,
+        "najwieksza": 647,
+        "druga": 402,
+        "mediana": 18.5,
+        "top5": [
+          647,
+          402,
+          396,
+          293,
+          240
+        ],
+        "masMniejszychNiz57": 13,
+        "czasMs": 9979
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 123,
+        "liczbaMas": 15,
+        "lad": 2398,
+        "najwieksza": 1314,
+        "druga": 330,
+        "mediana": 18,
+        "top5": [
+          1314,
+          330,
+          255,
+          190,
+          125
+        ],
+        "masMniejszychNiz57": 10,
+        "czasMs": 9761
+      }
+    ],
+    "kontynenty|standardowy": [
+      {
+        "typ": "kontynenty",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 42,
+        "liczbaMas": 22,
+        "lad": 6047,
+        "najwieksza": 2005,
+        "druga": 1011,
+        "mediana": 64.5,
+        "top5": [
+          2005,
+          1011,
+          810,
+          590,
+          399
+        ],
+        "masMniejszychNiz57": 11,
+        "czasMs": 39580
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 7,
+        "liczbaMas": 29,
+        "lad": 6048,
+        "najwieksza": 1543,
+        "druga": 946,
+        "mediana": 44,
+        "top5": [
+          1543,
+          946,
+          707,
+          698,
+          509
+        ],
+        "masMniejszychNiz57": 15,
+        "czasMs": 37468
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 123,
+        "liczbaMas": 32,
+        "lad": 6046,
+        "najwieksza": 3163,
+        "druga": 560,
+        "mediana": 18.5,
+        "top5": [
+          3163,
+          560,
+          537,
+          403,
+          274
+        ],
+        "masMniejszychNiz57": 23,
+        "czasMs": 104210
+      }
+    ],
+    "kontynenty|duzy": [
+      {
+        "typ": "kontynenty",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 42,
+        "liczbaMas": 37,
+        "lad": 12096,
+        "najwieksza": 4008,
+        "druga": 2357,
+        "mediana": 19,
+        "top5": [
+          4008,
+          2357,
+          1321,
+          892,
+          562
+        ],
+        "masMniejszychNiz57": 23,
+        "czasMs": 127980
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 7,
+        "liczbaMas": 44,
+        "lad": 12095,
+        "najwieksza": 3151,
+        "druga": 2287,
+        "mediana": 26,
+        "top5": [
+          3151,
+          2287,
+          1129,
+          1075,
+          814
+        ],
+        "masMniejszychNiz57": 28,
+        "czasMs": 173955
+      },
+      {
+        "typ": "kontynenty",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 123,
+        "liczbaMas": 48,
+        "lad": 12096,
+        "najwieksza": 4591,
+        "druga": 1993,
+        "mediana": 24.5,
+        "top5": [
+          4591,
+          1993,
+          1254,
+          909,
+          765
+        ],
+        "masMniejszychNiz57": 37,
+        "czasMs": 208412
+      }
+    ],
+    "pangea|malenki": [
+      {
+        "typ": "pangea",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 42,
+        "liczbaMas": 1,
+        "lad": 2384,
+        "najwieksza": 2384,
+        "druga": 0,
+        "mediana": 2384,
+        "top5": [
+          2384
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 8755
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 7,
+        "liczbaMas": 1,
+        "lad": 2391,
+        "najwieksza": 2391,
+        "druga": 0,
+        "mediana": 2391,
+        "top5": [
+          2391
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 7110
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 123,
+        "liczbaMas": 1,
+        "lad": 2391,
+        "najwieksza": 2391,
+        "druga": 0,
+        "mediana": 2391,
+        "top5": [
+          2391
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 7072
+      }
+    ],
+    "pangea|maly": [
+      {
+        "typ": "pangea",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 42,
+        "liczbaMas": 1,
+        "lad": 4795,
+        "najwieksza": 4795,
+        "druga": 0,
+        "mediana": 4795,
+        "top5": [
+          4795
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 17000
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 7,
+        "liczbaMas": 1,
+        "lad": 4795,
+        "najwieksza": 4795,
+        "druga": 0,
+        "mediana": 4795,
+        "top5": [
+          4795
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 25247
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 123,
+        "liczbaMas": 1,
+        "lad": 4795,
+        "najwieksza": 4795,
+        "druga": 0,
+        "mediana": 4795,
+        "top5": [
+          4795
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 9374
+      }
+    ],
+    "pangea|standardowy": [
+      {
+        "typ": "pangea",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 42,
+        "liczbaMas": 1,
+        "lad": 11925,
+        "najwieksza": 11925,
+        "druga": 0,
+        "mediana": 11925,
+        "top5": [
+          11925
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 53411
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 7,
+        "liczbaMas": 1,
+        "lad": 11968,
+        "najwieksza": 11968,
+        "druga": 0,
+        "mediana": 11968,
+        "top5": [
+          11968
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 40061
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 123,
+        "liczbaMas": 1,
+        "lad": 11994,
+        "najwieksza": 11994,
+        "druga": 0,
+        "mediana": 11994,
+        "top5": [
+          11994
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 63385
+      }
+    ],
+    "pangea|duzy": [
+      {
+        "typ": "pangea",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 42,
+        "liczbaMas": 1,
+        "lad": 24436,
+        "najwieksza": 24436,
+        "druga": 0,
+        "mediana": 24436,
+        "top5": [
+          24436
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 250276
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 7,
+        "liczbaMas": 1,
+        "lad": 24333,
+        "najwieksza": 24333,
+        "druga": 0,
+        "mediana": 24333,
+        "top5": [
+          24333
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 216653
+      },
+      {
+        "typ": "pangea",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 123,
+        "liczbaMas": 1,
+        "lad": 24449,
+        "najwieksza": 24449,
+        "druga": 0,
+        "mediana": 24449,
+        "top5": [
+          24449
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 271060
+      }
+    ],
+    "wyspy|malenki": [
+      {
+        "typ": "wyspy",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 42,
+        "liczbaMas": 30,
+        "lad": 1971,
+        "najwieksza": 1160,
+        "druga": 131,
+        "mediana": 16,
+        "top5": [
+          1160,
+          131,
+          79,
+          61,
+          59
+        ],
+        "masMniejszychNiz57": 25,
+        "czasMs": 5390
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 7,
+        "liczbaMas": 33,
+        "lad": 1975,
+        "najwieksza": 1168,
+        "druga": 100,
+        "mediana": 14,
+        "top5": [
+          1168,
+          100,
+          62,
+          61,
+          57
+        ],
+        "masMniejszychNiz57": 28,
+        "czasMs": 4565
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 123,
+        "liczbaMas": 31,
+        "lad": 1971,
+        "najwieksza": 656,
+        "druga": 282,
+        "mediana": 37,
+        "top5": [
+          656,
+          282,
+          229,
+          57,
+          57
+        ],
+        "masMniejszychNiz57": 26,
+        "czasMs": 3910
+      }
+    ],
+    "wyspy|maly": [
+      {
+        "typ": "wyspy",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 42,
+        "liczbaMas": 57,
+        "lad": 3995,
+        "najwieksza": 1705,
+        "druga": 314,
+        "mediana": 14,
+        "top5": [
+          1705,
+          314,
+          176,
+          147,
+          138
+        ],
+        "masMniejszychNiz57": 45,
+        "czasMs": 23439
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 7,
+        "liczbaMas": 63,
+        "lad": 3994,
+        "najwieksza": 888,
+        "druga": 874,
+        "mediana": 10,
+        "top5": [
+          888,
+          874,
+          161,
+          131,
+          130
+        ],
+        "masMniejszychNiz57": 44,
+        "czasMs": 24977
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 123,
+        "liczbaMas": 67,
+        "lad": 3990,
+        "najwieksza": 425,
+        "druga": 413,
+        "mediana": 23,
+        "top5": [
+          425,
+          413,
+          358,
+          293,
+          174
+        ],
+        "masMniejszychNiz57": 46,
+        "czasMs": 26565
+      }
+    ],
+    "wyspy|standardowy": [
+      {
+        "typ": "wyspy",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 42,
+        "liczbaMas": 43,
+        "lad": 10080,
+        "najwieksza": 1301,
+        "druga": 638,
+        "mediana": 242,
+        "top5": [
+          1301,
+          638,
+          602,
+          590,
+          418
+        ],
+        "masMniejszychNiz57": 16,
+        "czasMs": 97858
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 7,
+        "liczbaMas": 71,
+        "lad": 10070,
+        "najwieksza": 1669,
+        "druga": 998,
+        "mediana": 23,
+        "top5": [
+          1669,
+          998,
+          948,
+          503,
+          387
+        ],
+        "masMniejszychNiz57": 46,
+        "czasMs": 100427
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 123,
+        "liczbaMas": 77,
+        "lad": 10069,
+        "najwieksza": 1444,
+        "druga": 1275,
+        "mediana": 34,
+        "top5": [
+          1444,
+          1275,
+          675,
+          410,
+          403
+        ],
+        "masMniejszychNiz57": 47,
+        "czasMs": 96708
+      }
+    ],
+    "wyspy|duzy": [
+      {
+        "typ": "wyspy",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 42,
+        "liczbaMas": 54,
+        "lad": 20160,
+        "najwieksza": 3070,
+        "druga": 2205,
+        "mediana": 119,
+        "top5": [
+          3070,
+          2205,
+          1136,
+          1113,
+          1026
+        ],
+        "masMniejszychNiz57": 19,
+        "czasMs": 283366
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 7,
+        "liczbaMas": 72,
+        "lad": 20158,
+        "najwieksza": 2770,
+        "druga": 1271,
+        "mediana": 63,
+        "top5": [
+          2770,
+          1271,
+          1046,
+          786,
+          777
+        ],
+        "masMniejszychNiz57": 34,
+        "czasMs": 258465
+      },
+      {
+        "typ": "wyspy",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 123,
+        "liczbaMas": 63,
+        "lad": 20160,
+        "najwieksza": 2518,
+        "druga": 2379,
+        "mediana": 65,
+        "top5": [
+          2518,
+          2379,
+          2118,
+          1242,
+          1090
+        ],
+        "masMniejszychNiz57": 30,
+        "czasMs": 280223
+      }
+    ],
+    "ziemia|malenki": [
+      {
+        "typ": "ziemia",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 42,
+        "liczbaMas": 7,
+        "lad": 591,
+        "najwieksza": 360,
+        "druga": 111,
+        "mediana": 36,
+        "top5": [
+          360,
+          111,
+          65,
+          36,
+          12
+        ],
+        "masMniejszychNiz57": 4,
+        "czasMs": 2875
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 7,
+        "liczbaMas": 7,
+        "lad": 591,
+        "najwieksza": 360,
+        "druga": 111,
+        "mediana": 36,
+        "top5": [
+          360,
+          111,
+          65,
+          36,
+          12
+        ],
+        "masMniejszychNiz57": 4,
+        "czasMs": 1887
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "malenki",
+        "dims": [
+          76,
+          52
+        ],
+        "ziarno": 123,
+        "liczbaMas": 7,
+        "lad": 591,
+        "najwieksza": 360,
+        "druga": 111,
+        "mediana": 36,
+        "top5": [
+          360,
+          111,
+          65,
+          36,
+          12
+        ],
+        "masMniejszychNiz57": 4,
+        "czasMs": 1841
+      }
+    ],
+    "ziemia|maly": [
+      {
+        "typ": "ziemia",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 42,
+        "liczbaMas": 10,
+        "lad": 1220,
+        "najwieksza": 745,
+        "druga": 228,
+        "mediana": 13.5,
+        "top5": [
+          745,
+          228,
+          139,
+          64,
+          18
+        ],
+        "masMniejszychNiz57": 6,
+        "czasMs": 4180
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 7,
+        "liczbaMas": 10,
+        "lad": 1220,
+        "najwieksza": 745,
+        "druga": 228,
+        "mediana": 13.5,
+        "top5": [
+          745,
+          228,
+          139,
+          64,
+          18
+        ],
+        "masMniejszychNiz57": 6,
+        "czasMs": 3256
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "maly",
+        "dims": [
+          108,
+          74
+        ],
+        "ziarno": 123,
+        "liczbaMas": 10,
+        "lad": 1220,
+        "najwieksza": 745,
+        "druga": 228,
+        "mediana": 13.5,
+        "top5": [
+          745,
+          228,
+          139,
+          64,
+          18
+        ],
+        "masMniejszychNiz57": 6,
+        "czasMs": 3315
+      }
+    ],
+    "ziemia|standardowy": [
+      {
+        "typ": "ziemia",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 42,
+        "liczbaMas": 17,
+        "lad": 3078,
+        "najwieksza": 1864,
+        "druga": 910,
+        "mediana": 11,
+        "top5": [
+          1864,
+          910,
+          164,
+          34,
+          21
+        ],
+        "masMniejszychNiz57": 14,
+        "czasMs": 27578
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 7,
+        "liczbaMas": 17,
+        "lad": 3078,
+        "najwieksza": 1864,
+        "druga": 910,
+        "mediana": 11,
+        "top5": [
+          1864,
+          910,
+          164,
+          34,
+          21
+        ],
+        "masMniejszychNiz57": 14,
+        "czasMs": 24585
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "standardowy",
+        "dims": [
+          168,
+          120
+        ],
+        "ziarno": 123,
+        "liczbaMas": 17,
+        "lad": 3078,
+        "najwieksza": 1864,
+        "druga": 910,
+        "mediana": 11,
+        "top5": [
+          1864,
+          910,
+          164,
+          34,
+          21
+        ],
+        "masMniejszychNiz57": 14,
+        "czasMs": 37873
+      }
+    ],
+    "ziemia|duzy": [
+      {
+        "typ": "ziemia",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 42,
+        "liczbaMas": 26,
+        "lad": 8156,
+        "najwieksza": 4934,
+        "druga": 2416,
+        "mediana": 6.5,
+        "top5": [
+          4934,
+          2416,
+          423,
+          91,
+          48
+        ],
+        "masMniejszychNiz57": 22,
+        "czasMs": 221816
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 7,
+        "liczbaMas": 26,
+        "lad": 8156,
+        "najwieksza": 4934,
+        "druga": 2416,
+        "mediana": 6.5,
+        "top5": [
+          4934,
+          2416,
+          423,
+          91,
+          48
+        ],
+        "masMniejszychNiz57": 22,
+        "czasMs": 103191
+      },
+      {
+        "typ": "ziemia",
+        "rozmiar": "duzy",
+        "dims": [
+          240,
+          168
+        ],
+        "ziarno": 123,
+        "liczbaMas": 26,
+        "lad": 8156,
+        "najwieksza": 4934,
+        "druga": 2416,
+        "mediana": 6.5,
+        "top5": [
+          4934,
+          2416,
+          423,
+          91,
+          48
+        ],
+        "masMniejszychNiz57": 22,
+        "czasMs": 137303
+      }
+    ],
+    "kontynenty|ogromny": [
+      {
+        "typ": "kontynenty",
+        "rozmiar": "ogromny",
+        "dims": [
+          336,
+          238
+        ],
+        "ziarno": 42,
+        "liczbaMas": 33,
+        "lad": 23990,
+        "najwieksza": 7990,
+        "druga": 4474,
+        "mediana": 30,
+        "top5": [
+          7990,
+          4474,
+          2213,
+          1763,
+          1412
+        ],
+        "masMniejszychNiz57": 18,
+        "czasMs": 1209686
+      }
+    ],
+    "pangea|ogromny": [
+      {
+        "typ": "pangea",
+        "rozmiar": "ogromny",
+        "dims": [
+          336,
+          238
+        ],
+        "ziarno": 42,
+        "liczbaMas": 1,
+        "lad": 48683,
+        "najwieksza": 48683,
+        "druga": 0,
+        "mediana": 48683,
+        "top5": [
+          48683
+        ],
+        "masMniejszychNiz57": 0,
+        "czasMs": 1141790
+      }
+    ],
+    "wyspy|ogromny": [
+      {
+        "typ": "wyspy",
+        "rozmiar": "ogromny",
+        "dims": [
+          336,
+          238
+        ],
+        "ziarno": 42,
+        "liczbaMas": 75,
+        "lad": 39984,
+        "najwieksza": 4833,
+        "druga": 3873,
+        "mediana": 115,
+        "top5": [
+          4833,
+          3873,
+          1870,
+          1777,
+          1749
+        ],
+        "masMniejszychNiz57": 30,
+        "czasMs": 1127165
+      }
+    ],
+    "ziemia|ogromny": [
+      {
+        "typ": "ziemia",
+        "rozmiar": "ogromny",
+        "dims": [
+          336,
+          238
+        ],
+        "ziarno": 42,
+        "liczbaMas": 30,
+        "lad": 19092,
+        "najwieksza": 11677,
+        "druga": 5639,
+        "mediana": 13,
+        "top5": [
+          11677,
+          5639,
+          983,
+          221,
+          106
+        ],
+        "masMniejszychNiz57": 22,
+        "czasMs": 969897
+      }
+    ]
+  },
+  "macierze": [
+    {
+      "id": "M-MASS-COUNT",
+      "parametr": "liczba mas lądu (spójne składowe) po generacji — ZMIERZONE",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          "1 / 1 / 1",
+          "1 / 1 / 1",
+          "1 / 1 / 1",
+          "1 / 1 / 1",
+          "1",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "7 / 8 / 10",
+          "20 / 11 / 15",
+          "29 / 22 / 32",
+          "44 / 37 / 48",
+          "33",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "33 / 30 / 31",
+          "63 / 57 / 67",
+          "71 / 43 / 77",
+          "72 / 54 / 63",
+          "75",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "7 / 7 / 7",
+          "10 / 10 / 10",
+          "17 / 17 / 17",
+          "26 / 26 / 26",
+          "30",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "M-MASS-MAX",
+      "parametr": "największa masa lądu (hexy) — ZMIERZONE",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          "2391 / 2384 / 2391",
+          "4795 / 4795 / 4795",
+          "11968 / 11925 / 11994",
+          "24333 / 24436 / 24449",
+          "48683",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "792 / 639 / 672",
+          "647 / 789 / 1314",
+          "1543 / 2005 / 3163",
+          "3151 / 4008 / 4591",
+          "7990",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "1168 / 1160 / 656",
+          "888 / 1705 / 425",
+          "1669 / 1301 / 1444",
+          "2770 / 3070 / 2518",
+          "4833",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "360 / 360 / 360",
+          "745 / 745 / 745",
+          "1864 / 1864 / 1864",
+          "4934 / 4934 / 4934",
+          "11677",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "M-MASS-MED",
+      "parametr": "mediana masy lądu (hexy) — ZMIERZONE",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          "2391 / 2384 / 2391",
+          "4795 / 4795 / 4795",
+          "11968 / 11925 / 11994",
+          "24333 / 24436 / 24449",
+          "48683",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "17 / 79 / 15.5",
+          "18.5 / 107 / 18",
+          "44 / 64.5 / 18.5",
+          "26 / 19 / 24.5",
+          "30",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "14 / 16 / 37",
+          "10 / 14 / 23",
+          "23 / 242 / 34",
+          "63 / 119 / 65",
+          "115",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "36 / 36 / 36",
+          "13.5 / 13.5 / 13.5",
+          "11 / 11 / 11",
+          "6.5 / 6.5 / 6.5",
+          "13",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "M-MASS-TIME",
+      "parametr": "czas generacji mapy (ms, pojedynczy proces, 4 procesy równolegle na 4 rdzeniach) — ZMIERZONE",
+      "wiersze": [
+        "pangea",
+        "kontynenty",
+        "wyspy",
+        "ziemia"
+      ],
+      "kolumny": [
+        "malenki",
+        "maly",
+        "standardowy",
+        "duzy",
+        "ogromny",
+        "superogromny"
+      ],
+      "komorki": [
+        [
+          "7110 / 8755 / 7072",
+          "25247 / 17000 / 9374",
+          "40061 / 53411 / 63385",
+          "216653 / 250276 / 271060",
+          "1141790",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "3465 / 4938 / 5338",
+          "9979 / 10921 / 9761",
+          "37468 / 39580 / 104210",
+          "173955 / 127980 / 208412",
+          "1209686",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "4565 / 5390 / 3910",
+          "24977 / 23439 / 26565",
+          "100427 / 97858 / 96708",
+          "258465 / 283366 / 280223",
+          "1127165",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "1887 / 2875 / 1841",
+          "3256 / 4180 / 3315",
+          "24585 / 27578 / 37873",
+          "103191 / 221816 / 137303",
+          "969897",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "G-MEAS-QUOTA",
+      "parametr": "riversQuotaForLandMass(największa masa zmierzona, poziom) — realna funkcja",
+      "wiersze": [
+        "pangea · malenki 76×52",
+        "pangea · maly 108×74",
+        "pangea · standardowy 168×120",
+        "pangea · duzy 240×168",
+        "pangea · ogromny 336×238",
+        "pangea · superogromny 672×476",
+        "kontynenty · malenki 76×52",
+        "kontynenty · maly 108×74",
+        "kontynenty · standardowy 168×120",
+        "kontynenty · duzy 240×168",
+        "kontynenty · ogromny 336×238",
+        "kontynenty · superogromny 672×476",
+        "wyspy · malenki 76×52",
+        "wyspy · maly 108×74",
+        "wyspy · standardowy 168×120",
+        "wyspy · duzy 240×168",
+        "wyspy · ogromny 336×238",
+        "wyspy · superogromny 672×476",
+        "ziemia · malenki 76×52",
+        "ziemia · maly 108×74",
+        "ziemia · standardowy 168×120",
+        "ziemia · duzy 240×168",
+        "ziemia · ogromny 336×238",
+        "ziemia · superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          477,
+          1192,
+          2384
+        ],
+        [
+          959,
+          2398,
+          4795
+        ],
+        [
+          2385,
+          5963,
+          11925
+        ],
+        [
+          4887,
+          12218,
+          24436
+        ],
+        [
+          9737,
+          24342,
+          48683
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          128,
+          320,
+          639
+        ],
+        [
+          158,
+          395,
+          789
+        ],
+        [
+          401,
+          1003,
+          2005
+        ],
+        [
+          802,
+          2004,
+          4008
+        ],
+        [
+          1598,
+          3995,
+          7990
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          232,
+          580,
+          1160
+        ],
+        [
+          341,
+          853,
+          1705
+        ],
+        [
+          260,
+          651,
+          1301
+        ],
+        [
+          614,
+          1535,
+          3070
+        ],
+        [
+          967,
+          2417,
+          4833
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          72,
+          180,
+          360
+        ],
+        [
+          149,
+          373,
+          745
+        ],
+        [
+          373,
+          932,
+          1864
+        ],
+        [
+          987,
+          2467,
+          4934
+        ],
+        [
+          2335,
+          5839,
+          11677
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "G-MEAS-MOUTH",
+      "parametr": "maxMouthGapForLandSize(największa masa zmierzona, w, h) — realna funkcja",
+      "wiersze": [
+        "pangea · malenki 76×52",
+        "pangea · maly 108×74",
+        "pangea · standardowy 168×120",
+        "pangea · duzy 240×168",
+        "pangea · ogromny 336×238",
+        "pangea · superogromny 672×476",
+        "kontynenty · malenki 76×52",
+        "kontynenty · maly 108×74",
+        "kontynenty · standardowy 168×120",
+        "kontynenty · duzy 240×168",
+        "kontynenty · ogromny 336×238",
+        "kontynenty · superogromny 672×476",
+        "wyspy · malenki 76×52",
+        "wyspy · maly 108×74",
+        "wyspy · standardowy 168×120",
+        "wyspy · duzy 240×168",
+        "wyspy · ogromny 336×238",
+        "wyspy · superogromny 672×476",
+        "ziemia · malenki 76×52",
+        "ziemia · maly 108×74",
+        "ziemia · standardowy 168×120",
+        "ziemia · duzy 240×168",
+        "ziemia · ogromny 336×238",
+        "ziemia · superogromny 672×476"
+      ],
+      "kolumny": [
+        "odstęp ujść"
+      ],
+      "komorki": [
+        [
+          5
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "G-MEAS-COVERAVG",
+      "parametr": "riverInteriorCoverGoal(największa masa, pole mapy, poziom).avg — realna funkcja",
+      "wiersze": [
+        "pangea · malenki 76×52",
+        "pangea · maly 108×74",
+        "pangea · standardowy 168×120",
+        "pangea · duzy 240×168",
+        "pangea · ogromny 336×238",
+        "pangea · superogromny 672×476",
+        "kontynenty · malenki 76×52",
+        "kontynenty · maly 108×74",
+        "kontynenty · standardowy 168×120",
+        "kontynenty · duzy 240×168",
+        "kontynenty · ogromny 336×238",
+        "kontynenty · superogromny 672×476",
+        "wyspy · malenki 76×52",
+        "wyspy · maly 108×74",
+        "wyspy · standardowy 168×120",
+        "wyspy · duzy 240×168",
+        "wyspy · ogromny 336×238",
+        "wyspy · superogromny 672×476",
+        "ziemia · malenki 76×52",
+        "ziemia · maly 108×74",
+        "ziemia · standardowy 168×120",
+        "ziemia · duzy 240×168",
+        "ziemia · ogromny 336×238",
+        "ziemia · superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          0.675,
+          0.55,
+          0.5
+        ],
+        [
+          0.9725,
+          0.7924,
+          0.7204
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          0.675,
+          0.55,
+          0.5
+        ],
+        [
+          0.9725,
+          0.7924,
+          0.7204
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          1.8225,
+          1.485,
+          1.35
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "G-MEAS-OVER5",
+      "parametr": "riverInteriorCoverGoal(największa masa, pole mapy, poziom).over5Share — realna funkcja",
+      "wiersze": [
+        "pangea · malenki 76×52",
+        "pangea · maly 108×74",
+        "pangea · standardowy 168×120",
+        "pangea · duzy 240×168",
+        "pangea · ogromny 336×238",
+        "pangea · superogromny 672×476",
+        "kontynenty · malenki 76×52",
+        "kontynenty · maly 108×74",
+        "kontynenty · standardowy 168×120",
+        "kontynenty · duzy 240×168",
+        "kontynenty · ogromny 336×238",
+        "kontynenty · superogromny 672×476",
+        "wyspy · malenki 76×52",
+        "wyspy · maly 108×74",
+        "wyspy · standardowy 168×120",
+        "wyspy · duzy 240×168",
+        "wyspy · ogromny 336×238",
+        "wyspy · superogromny 672×476",
+        "ziemia · malenki 76×52",
+        "ziemia · maly 108×74",
+        "ziemia · standardowy 168×120",
+        "ziemia · duzy 240×168",
+        "ziemia · ogromny 336×238",
+        "ziemia · superogromny 672×476"
+      ],
+      "kolumny": [
+        "Mało",
+        "Normalnie",
+        "Dużo"
+      ],
+      "komorki": [
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "0%",
+          "0%",
+          "0%"
+        ],
+        [
+          "0.5185%",
+          "0.5185%",
+          "0.5185%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "0%",
+          "0%",
+          "0%"
+        ],
+        [
+          "0.5185%",
+          "0.5185%",
+          "0.5185%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "2%",
+          "2%",
+          "2%"
+        ],
+        [
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO",
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "P-MASS-PROFILE",
+      "parametr": "masa × profil: idleBreakLimit / massRiverCoveragePasses / riverProximityMaxRounds (KOPIA funkcji nieeksportowanych)",
+      "wiersze": [
+        "57 pól",
+        "100 pól",
+        "400 pól",
+        "930 pól",
+        "1100 pól",
+        "2000 pól",
+        "4800 pól",
+        "5000 pól"
+      ],
+      "kolumny": [
+        "normal",
+        "large-map",
+        "huge-mass",
+        "pangea"
+      ],
+      "komorki": [
+        [
+          "idle 999 / passes 6 / rundy 22",
+          "idle 2 / passes 3 / rundy 6",
+          "idle 2 / passes 2 / rundy 6",
+          "idle 1 / passes 3 / rundy 3"
+        ],
+        [
+          "idle 999 / passes 6 / rundy 22",
+          "idle 2 / passes 3 / rundy 6",
+          "idle 2 / passes 2 / rundy 6",
+          "idle 1 / passes 3 / rundy 3"
+        ],
+        [
+          "idle 999 / passes 7 / rundy 22",
+          "idle 2 / passes 3 / rundy 6",
+          "idle 2 / passes 2 / rundy 6",
+          "idle 1 / passes 3 / rundy 3"
+        ],
+        [
+          "idle 999 / passes 7 / rundy 22",
+          "idle 2 / passes 4 / rundy 6",
+          "idle 2 / passes 2 / rundy 6",
+          "idle 1 / passes 3 / rundy 3"
+        ],
+        [
+          "idle 999 / passes 7 / rundy 22",
+          "idle 2 / passes 4 / rundy 6",
+          "idle 2 / passes 2 / rundy 6",
+          "idle 1 / passes 3 / rundy 3"
+        ],
+        [
+          "idle 999 / passes 8 / rundy 23",
+          "idle 2 / passes 4 / rundy 7",
+          "idle 2 / passes 3 / rundy 7",
+          "idle 1 / passes 3 / rundy 3"
+        ],
+        [
+          "idle 3 / passes 10 / rundy 31",
+          "idle 2 / passes 5 / rundy 10",
+          "idle 2 / passes 4 / rundy 8",
+          "idle 1 / passes 3 / rundy 4"
+        ],
+        [
+          "idle 3 / passes 10 / rundy 32",
+          "idle 2 / passes 5 / rundy 10",
+          "idle 2 / passes 4 / rundy 8",
+          "idle 1 / passes 3 / rundy 4"
+        ]
+      ]
+    },
+    {
+      "id": "P-MAP-PROFILE",
+      "parametr": "profil rzek per mapa (riverRoundProfile) dla największej masy zmierzonej",
+      "wiersze": [
+        "pangea · malenki 76×52",
+        "pangea · maly 108×74",
+        "pangea · standardowy 168×120",
+        "pangea · duzy 240×168",
+        "pangea · ogromny 336×238",
+        "pangea · superogromny 672×476",
+        "kontynenty · malenki 76×52",
+        "kontynenty · maly 108×74",
+        "kontynenty · standardowy 168×120",
+        "kontynenty · duzy 240×168",
+        "kontynenty · ogromny 336×238",
+        "kontynenty · superogromny 672×476",
+        "wyspy · malenki 76×52",
+        "wyspy · maly 108×74",
+        "wyspy · standardowy 168×120",
+        "wyspy · duzy 240×168",
+        "wyspy · ogromny 336×238",
+        "wyspy · superogromny 672×476",
+        "ziemia · malenki 76×52",
+        "ziemia · maly 108×74",
+        "ziemia · standardowy 168×120",
+        "ziemia · duzy 240×168",
+        "ziemia · ogromny 336×238",
+        "ziemia · superogromny 672×476"
+      ],
+      "kolumny": [
+        "profil · idle · passes · rundy"
+      ],
+      "komorki": [
+        [
+          "pangea · idle 1 · passes 3 · rundy 3"
+        ],
+        [
+          "pangea · idle 1 · passes 3 · rundy 4"
+        ],
+        [
+          "pangea · idle 1 · passes 4 · rundy 5"
+        ],
+        [
+          "pangea · idle 1 · passes 5 · rundy 6"
+        ],
+        [
+          "pangea · idle 1 · passes 5 · rundy 6"
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "normal · idle 999 · passes 7 · rundy 22"
+        ],
+        [
+          "normal · idle 999 · passes 7 · rundy 22"
+        ],
+        [
+          "normal · idle 999 · passes 8 · rundy 23"
+        ],
+        [
+          "huge-mass · idle 2 · passes 3 · rundy 8"
+        ],
+        [
+          "huge-mass · idle 2 · passes 4 · rundy 9"
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "normal · idle 999 · passes 7 · rundy 22"
+        ],
+        [
+          "normal · idle 999 · passes 8 · rundy 22"
+        ],
+        [
+          "normal · idle 999 · passes 8 · rundy 22"
+        ],
+        [
+          "huge-mass · idle 2 · passes 3 · rundy 7"
+        ],
+        [
+          "huge-mass · idle 2 · passes 4 · rundy 8"
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ],
+        [
+          "normal · idle 999 · passes 7 · rundy 22"
+        ],
+        [
+          "normal · idle 999 · passes 7 · rundy 22"
+        ],
+        [
+          "normal · idle 999 · passes 8 · rundy 23"
+        ],
+        [
+          "huge-mass · idle 2 · passes 4 · rundy 8"
+        ],
+        [
+          "huge-mass · idle 2 · passes 5 · rundy 11"
+        ],
+        [
+          "NIE_ZMIERZONO"
+        ]
+      ]
+    },
+    {
+      "id": "D-SEATRACE",
+      "parametr": "riverTraceBudgetForSeaDist(odległość od morza, minLen, maxLen, largeMapPerf) — KOPIA funkcji (Normalnie)",
+      "wiersze": [
+        "malenki 76×52",
+        "maly 108×74",
+        "standardowy 168×120",
+        "duzy 240×168",
+        "ogromny 336×238",
+        "superogromny 672×476"
+      ],
+      "kolumny": [
+        "5",
+        "10",
+        "20",
+        "40"
+      ],
+      "komorki": [
+        [
+          41,
+          49,
+          82,
+          149
+        ],
+        [
+          49,
+          51,
+          82,
+          149
+        ],
+        [
+          76,
+          78,
+          91,
+          158
+        ],
+        [
+          76,
+          78,
+          91,
+          158
+        ],
+        [
+          76,
+          78,
+          91,
+          158
+        ],
+        [
+          105,
+          107,
+          110,
+          158
+        ]
+      ]
+    }
+  ],
+  "kontrola": {
+    "wynik": "15/15",
+    "probka": [
+      "| B03-mainCell | malenki 76×52 | Mało | 10 | 10 | TAK |",
+      "| F-MOUTHGAP | 20 pól | duzy | 2 | 2 | TAK |",
+      "| B14-expandSourceRadius | ogromny 336×238 | Mało | 4 | 4 | TAK |",
+      "| B01-minLen | superogromny 672×476 | Mało | 15 | 15 | TAK |",
+      "| F-COVERAVG | 930 pól | maly · Mało | 0.972 | 0.9725 | TAK |",
+      "| F-COVERAVG | 2000 pól | duzy · Dużo | 1.35 | 1.35 | TAK |",
+      "| F-QUOTA | 100 pól | Mało | 20 | 20 | TAK |",
+      "| B10-minInlandFromSea | maly 108×74 | Normalnie | 2 | 2 | TAK |",
+      "| F-MOUTHGAP | 5 pól | ogromny | 2 | 2 | TAK |",
+      "| D-MEDNET | duzy 240×168 | mediumTributaryMinNetLen | 7 | 7 | TAK |",
+      "| B03-mainCell | malenki 76×52 | Normalnie | 5 | 5 | TAK |",
+      "| F-COVERAVG | 2000 pól | ogromny · Normalnie | 1.485 | 1.485 | TAK |",
+      "| F-MOUTHGAP | 100 pól | duzy | 7 | 7 | TAK |",
+      "| F-COVERAVG | 2000 pól | malenki · Mało | 1.823 | 1.8225 | TAK |",
+      "| F-COVERAVG | 4800 pól | superogromny · Mało | 1.823 | 1.8225 | TAK |"
+    ]
+  }
+}

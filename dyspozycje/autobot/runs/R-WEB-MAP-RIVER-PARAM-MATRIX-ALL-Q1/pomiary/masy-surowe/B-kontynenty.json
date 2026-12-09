@@ -1,0 +1,28 @@
+{
+  "filtr": "typy=kontynenty;rozmiary=ogromny;ziarna=42",
+  "wiersze": [
+    {
+      "typ": "kontynenty",
+      "rozmiar": "ogromny",
+      "dims": [
+        336,
+        238
+      ],
+      "ziarno": 42,
+      "liczbaMas": 33,
+      "lad": 23990,
+      "najwieksza": 7990,
+      "druga": 4474,
+      "mediana": 30,
+      "top5": [
+        7990,
+        4474,
+        2213,
+        1763,
+        1412
+      ],
+      "masMniejszychNiz57": 18,
+      "czasMs": 1209686
+    }
+  ]
+}

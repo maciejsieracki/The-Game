@@ -1,0 +1,281 @@
+{
+  "filtr": "typy=kontynenty;rozmiary=malenki,maly,standardowy,duzy;ziarna=42,7,123",
+  "wiersze": [
+    {
+      "typ": "kontynenty",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 42,
+      "liczbaMas": 8,
+      "lad": 1185,
+      "najwieksza": 639,
+      "druga": 186,
+      "mediana": 79,
+      "top5": [
+        639,
+        186,
+        141,
+        108,
+        50
+      ],
+      "masMniejszychNiz57": 4,
+      "czasMs": 4938
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 7,
+      "liczbaMas": 7,
+      "lad": 1184,
+      "najwieksza": 792,
+      "druga": 201,
+      "mediana": 17,
+      "top5": [
+        792,
+        201,
+        157,
+        17,
+        10
+      ],
+      "masMniejszychNiz57": 4,
+      "czasMs": 3465
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 123,
+      "liczbaMas": 10,
+      "lad": 1184,
+      "najwieksza": 672,
+      "druga": 192,
+      "mediana": 15.5,
+      "top5": [
+        672,
+        192,
+        150,
+        114,
+        22
+      ],
+      "masMniejszychNiz57": 6,
+      "czasMs": 5338
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 42,
+      "liczbaMas": 11,
+      "lad": 2398,
+      "najwieksza": 789,
+      "druga": 480,
+      "mediana": 107,
+      "top5": [
+        789,
+        480,
+        348,
+        289,
+        228
+      ],
+      "masMniejszychNiz57": 5,
+      "czasMs": 10921
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 7,
+      "liczbaMas": 20,
+      "lad": 2396,
+      "najwieksza": 647,
+      "druga": 402,
+      "mediana": 18.5,
+      "top5": [
+        647,
+        402,
+        396,
+        293,
+        240
+      ],
+      "masMniejszychNiz57": 13,
+      "czasMs": 9979
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 123,
+      "liczbaMas": 15,
+      "lad": 2398,
+      "najwieksza": 1314,
+      "druga": 330,
+      "mediana": 18,
+      "top5": [
+        1314,
+        330,
+        255,
+        190,
+        125
+      ],
+      "masMniejszychNiz57": 10,
+      "czasMs": 9761
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 42,
+      "liczbaMas": 22,
+      "lad": 6047,
+      "najwieksza": 2005,
+      "druga": 1011,
+      "mediana": 64.5,
+      "top5": [
+        2005,
+        1011,
+        810,
+        590,
+        399
+      ],
+      "masMniejszychNiz57": 11,
+      "czasMs": 39580
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 7,
+      "liczbaMas": 29,
+      "lad": 6048,
+      "najwieksza": 1543,
+      "druga": 946,
+      "mediana": 44,
+      "top5": [
+        1543,
+        946,
+        707,
+        698,
+        509
+      ],
+      "masMniejszychNiz57": 15,
+      "czasMs": 37468
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 123,
+      "liczbaMas": 32,
+      "lad": 6046,
+      "najwieksza": 3163,
+      "druga": 560,
+      "mediana": 18.5,
+      "top5": [
+        3163,
+        560,
+        537,
+        403,
+        274
+      ],
+      "masMniejszychNiz57": 23,
+      "czasMs": 104210
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 42,
+      "liczbaMas": 37,
+      "lad": 12096,
+      "najwieksza": 4008,
+      "druga": 2357,
+      "mediana": 19,
+      "top5": [
+        4008,
+        2357,
+        1321,
+        892,
+        562
+      ],
+      "masMniejszychNiz57": 23,
+      "czasMs": 127980
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 7,
+      "liczbaMas": 44,
+      "lad": 12095,
+      "najwieksza": 3151,
+      "druga": 2287,
+      "mediana": 26,
+      "top5": [
+        3151,
+        2287,
+        1129,
+        1075,
+        814
+      ],
+      "masMniejszychNiz57": 28,
+      "czasMs": 173955
+    },
+    {
+      "typ": "kontynenty",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 123,
+      "liczbaMas": 48,
+      "lad": 12096,
+      "najwieksza": 4591,
+      "druga": 1993,
+      "mediana": 24.5,
+      "top5": [
+        4591,
+        1993,
+        1254,
+        909,
+        765
+      ],
+      "masMniejszychNiz57": 37,
+      "czasMs": 208412
+    }
+  ]
+}

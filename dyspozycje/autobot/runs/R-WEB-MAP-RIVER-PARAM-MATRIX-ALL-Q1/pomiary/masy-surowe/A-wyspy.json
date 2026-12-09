@@ -1,0 +1,281 @@
+{
+  "filtr": "typy=wyspy;rozmiary=malenki,maly,standardowy,duzy;ziarna=42,7,123",
+  "wiersze": [
+    {
+      "typ": "wyspy",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 42,
+      "liczbaMas": 30,
+      "lad": 1971,
+      "najwieksza": 1160,
+      "druga": 131,
+      "mediana": 16,
+      "top5": [
+        1160,
+        131,
+        79,
+        61,
+        59
+      ],
+      "masMniejszychNiz57": 25,
+      "czasMs": 5390
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 7,
+      "liczbaMas": 33,
+      "lad": 1975,
+      "najwieksza": 1168,
+      "druga": 100,
+      "mediana": 14,
+      "top5": [
+        1168,
+        100,
+        62,
+        61,
+        57
+      ],
+      "masMniejszychNiz57": 28,
+      "czasMs": 4565
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "malenki",
+      "dims": [
+        76,
+        52
+      ],
+      "ziarno": 123,
+      "liczbaMas": 31,
+      "lad": 1971,
+      "najwieksza": 656,
+      "druga": 282,
+      "mediana": 37,
+      "top5": [
+        656,
+        282,
+        229,
+        57,
+        57
+      ],
+      "masMniejszychNiz57": 26,
+      "czasMs": 3910
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 42,
+      "liczbaMas": 57,
+      "lad": 3995,
+      "najwieksza": 1705,
+      "druga": 314,
+      "mediana": 14,
+      "top5": [
+        1705,
+        314,
+        176,
+        147,
+        138
+      ],
+      "masMniejszychNiz57": 45,
+      "czasMs": 23439
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 7,
+      "liczbaMas": 63,
+      "lad": 3994,
+      "najwieksza": 888,
+      "druga": 874,
+      "mediana": 10,
+      "top5": [
+        888,
+        874,
+        161,
+        131,
+        130
+      ],
+      "masMniejszychNiz57": 44,
+      "czasMs": 24977
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "maly",
+      "dims": [
+        108,
+        74
+      ],
+      "ziarno": 123,
+      "liczbaMas": 67,
+      "lad": 3990,
+      "najwieksza": 425,
+      "druga": 413,
+      "mediana": 23,
+      "top5": [
+        425,
+        413,
+        358,
+        293,
+        174
+      ],
+      "masMniejszychNiz57": 46,
+      "czasMs": 26565
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 42,
+      "liczbaMas": 43,
+      "lad": 10080,
+      "najwieksza": 1301,
+      "druga": 638,
+      "mediana": 242,
+      "top5": [
+        1301,
+        638,
+        602,
+        590,
+        418
+      ],
+      "masMniejszychNiz57": 16,
+      "czasMs": 97858
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 7,
+      "liczbaMas": 71,
+      "lad": 10070,
+      "najwieksza": 1669,
+      "druga": 998,
+      "mediana": 23,
+      "top5": [
+        1669,
+        998,
+        948,
+        503,
+        387
+      ],
+      "masMniejszychNiz57": 46,
+      "czasMs": 100427
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "standardowy",
+      "dims": [
+        168,
+        120
+      ],
+      "ziarno": 123,
+      "liczbaMas": 77,
+      "lad": 10069,
+      "najwieksza": 1444,
+      "druga": 1275,
+      "mediana": 34,
+      "top5": [
+        1444,
+        1275,
+        675,
+        410,
+        403
+      ],
+      "masMniejszychNiz57": 47,
+      "czasMs": 96708
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 42,
+      "liczbaMas": 54,
+      "lad": 20160,
+      "najwieksza": 3070,
+      "druga": 2205,
+      "mediana": 119,
+      "top5": [
+        3070,
+        2205,
+        1136,
+        1113,
+        1026
+      ],
+      "masMniejszychNiz57": 19,
+      "czasMs": 283366
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 7,
+      "liczbaMas": 72,
+      "lad": 20158,
+      "najwieksza": 2770,
+      "druga": 1271,
+      "mediana": 63,
+      "top5": [
+        2770,
+        1271,
+        1046,
+        786,
+        777
+      ],
+      "masMniejszychNiz57": 34,
+      "czasMs": 258465
+    },
+    {
+      "typ": "wyspy",
+      "rozmiar": "duzy",
+      "dims": [
+        240,
+        168
+      ],
+      "ziarno": 123,
+      "liczbaMas": 63,
+      "lad": 20160,
+      "najwieksza": 2518,
+      "druga": 2379,
+      "mediana": 65,
+      "top5": [
+        2518,
+        2379,
+        2118,
+        1242,
+        1090
+      ],
+      "masMniejszychNiz57": 30,
+      "czasMs": 280223
+    }
+  ]
+}
