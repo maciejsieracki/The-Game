@@ -1,0 +1,1 @@
+# DODATEK — ALLIANCEMEAS (runda 1/5, 2026-12-09). Operator HAIKU. NIE pisz harnessu od zera — rozszerz ai-economy-measure-run.cjs (kopia). Commit po każdej partii. Nie kończ raportem BLOCK bez wyników; przy FATAL harnessu popraw i powtórz.
