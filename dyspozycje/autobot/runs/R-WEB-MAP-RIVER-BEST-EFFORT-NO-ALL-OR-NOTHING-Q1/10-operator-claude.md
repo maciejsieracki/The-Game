@@ -130,3 +130,24 @@ Pozostaje do decyzji orkiestratora/Evaluatora: bramka „Generator mapy” jest 
 Evaluator (SONNET): sprawdzić diff (`gen-helpers.ts` ~12657–12850, ~13028–13120, ~13140–13240), potwierdzić czerwone→zielone testu nowego i zgodność asercji proporcji, ocenić koszt czasu (~2×) i decyzję właściciela o akceptacji. Final Control po werdykcie Evaluatora.
 
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+## RUNDA 2/5 — zakres tej rundy: „Zaktualizuj test” (żądanie właściciela)
+
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1
+GOAL: test dowodowy niezmiennika ujścia (rzeka kończy się na morzu lub na innej rzece; nie na pustyni, nie w środku lądu) zaktualizowany i uruchomiony na kandydacie 025be28ce.
+ZMIANY/COMMIT: gra/tools/river-best-effort-no-all-or-nothing-test.cjs (sekcja 9: niezmiennik ujścia na mapach wyspa 14x14 i kontynent+pustynia 24x24, ziarna 42/7/123, poziom DUŻO). Kod generatora (gen-helpers.ts) NIE zmieniony w tej rundzie.
+TESTY (wynik surowy, uruchomienie `node tools/river-best-effort-no-all-or-nothing-test.cjs` na 025be28ce):
+- 8 pass dla sekcji 1–8 (bez zmian asercji)
+- wyspa 14x14: ziarno 42 rzek=4, ziarno 7 rzek=5, ziarno 123 rzek=3; koniec w środku lądu=0; oba końce na pustyni=0
+- kontynent+pustynia 24x24: ziarno 42 rzek=43 (oba końce na pustyni=5), ziarno 7 rzek=47 (5), ziarno 123 rzek=45 (6)
+- ujście, koniec w środku lądu: PASS (naruszeń 0 z 147)
+- ujście, oba końce na pustyni: FAIL (naruszeń 16) — czerwone, zgodnie z zasadą właściciela; to wskazuje zakres poprawki generatora
+- razem: 9 pass / 1 fail
+BLOKADY: punkty 2–6 dispatchu R2 (usunięcie progów 3/6/2 jako warunków odrzucenia, schemat „najbliżej celu, ≤3 próby” w jednym przebiegu, skracanie krótkich cieków od źródła, stała RIVER_MAX_ATTEMPTS) NIE wykonane w tej rundzie — zakres zlecenia to aktualizacja testu. Test czeka na zieloną wersję generatora. Pomiary (pkt 7) NIE wykonane. Test limitu prób i determinizmu na nowej ścieżce: NIE dodane (stała RIVER_MAX_ATTEMPTS jeszcze nie istnieje).
+RUNDY: 2/5 (ta runda: test)
+NASTĘPNY KROK: runda z zmianą generatora (punkty 2–6 R2) względem tego testu; zielony wynik = zerowe naruszenia w obu asercjach ujścia.
+DEPLOY/PUSH: NIE WYKONANO

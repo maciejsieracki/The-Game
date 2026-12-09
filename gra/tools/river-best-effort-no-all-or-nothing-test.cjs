@@ -137,6 +137,79 @@ function seededRand(seed0) {
   assert(JSON.stringify(res) === JSON.stringify(again), 'generator: ten sam ziarno → identyczny wynik (determinizm przebiegu skróconego)');
 }
 
+// 9. Niezmiennik ujścia (dispatch R2, właściciel 2026-12-09): rzeka nie może zaczynać się i kończyć
+// na pustyni ani kończyć w środku lądu. Dla każdej ścieżki co najmniej jeden koniec musi być przy morzu
+// albo na innej rzece (wspólne pole). Ścieżka, której oba końce leżą na pustyni, jest błędem.
+const HEX_DIRS_T = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+function isSeaAt(hexes, q, r) {
+  const h = hexes[`${q},${r}`];
+  return !!h && h.terenBazowy === M.TerenBazowy.Morze;
+}
+function isDesertAt(hexes, q, r) {
+  const h = hexes[`${q},${r}`];
+  return !!h && h.terenBazowy === M.TerenBazowy.Pustynia;
+}
+function endingInvariant(hexes, paths) {
+  const owners = new Map();
+  paths.forEach((p, i) => p.forEach((c) => {
+    const k = `${c.q},${c.r}`;
+    if (!owners.has(k)) owners.set(k, new Set());
+    owners.get(k).add(i);
+  }));
+  const endOk = (i, c) => {
+    if (c === undefined) return false;
+    const k = `${c.q},${c.r}`;
+    if (owners.has(k) && [...owners.get(k)].some((j) => j !== i)) return true;
+    return HEX_DIRS_T.some(([dq, dr]) => isSeaAt(hexes, c.q + dq, c.r + dr));
+  };
+  let landEnded = 0;
+  let desertOnly = 0;
+  paths.forEach((p, i) => {
+    const a = p[0];
+    const b = p[p.length - 1];
+    if (!endOk(i, a) && !endOk(i, b)) landEnded++;
+    if (a && b && isDesertAt(hexes, a.q, a.r) && isDesertAt(hexes, b.q, b.r)) desertOnly++;
+  });
+  return { landEnded, desertOnly, total: paths.length };
+}
+function continentFixture() {
+  const W = 24;
+  const H = 24;
+  const hexes = {};
+  for (let r = 0; r < H; r++) {
+    for (let q = 0; q < W; q++) {
+      const water = r < 2 || r > H - 3 || q < 2 || q > W - 3;
+      const desert = !water && q >= 8 && q <= 15 && r >= 8 && r <= 15;
+      let t = M.TerenBazowy.Laka;
+      if (water) t = M.TerenBazowy.Morze;
+      else if (desert) t = M.TerenBazowy.Pustynia;
+      hexes[`${q},${r}`] = { terenBazowy: t, rzeka: { obecna: false, krawedzie: [] } };
+    }
+  }
+  return { hexes, W, H };
+}
+{
+  let violations = 0;
+  let desertViolations = 0;
+  let total = 0;
+  const cases = [];
+  for (const seed of [42, 7, 123]) {
+    cases.push({ name: `wyspa 14x14 ziarno ${seed}`, make: () => ({ hexes: generatorFixture(14, 14), W: 14, H: 14 }), seed });
+    cases.push({ name: `kontynent+pustynia 24x24 ziarno ${seed}`, make: continentFixture, seed });
+  }
+  for (const c of cases) {
+    const { hexes, W, H } = c.make();
+    const res = M.generateRivers(hexes, W, H, seededRand(c.seed), { riversTier: 'high' });
+    const inv = endingInvariant(hexes, res.paths);
+    violations += inv.landEnded;
+    desertViolations += inv.desertOnly;
+    total += inv.total;
+    console.log(`  ${c.name}: rzek=${inv.total} koniec w środku lądu=${inv.landEnded} oba końce na pustyni=${inv.desertOnly}`);
+  }
+  assert(violations === 0, `ujście: żadna rzeka nie kończy się w środku lądu (naruszeń=${violations} z ${total})`);
+  assert(desertViolations === 0, `ujście: żadna rzeka nie ma obu końców na pustyni (naruszeń=${desertViolations})`);
+}
+
 console.log(`\n${passed} pass / ${failed} fail`);
 try { fs.unlinkSync(bundle); fs.unlinkSync(entry); } catch { /* ok */ }
 process.exit(failed === 0 ? 0 : 1);
