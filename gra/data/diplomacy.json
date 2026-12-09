@@ -40,6 +40,7 @@
     "wspolnaWojnaZaufanie": 90,
     "wspolnaWojnaR1MinTura": 40,
     "wspolnaWojnaR2KamienMaxWojen": 1,
+    "wspolnaWojnaGraczCooldownTur": 10,
     "progUmowaMinRelacja": 130,
     "progNapBezterminowyRelacja": 151,
     "startZaufanie": 20,

@@ -21,7 +21,12 @@ import { NO_SHARED_ENEMY_RELIEF, sharedEnemyReliefBetween, type SharedEnemyRelie
 import diplomacyJson from '../../data/diplomacy.json';
 
 const JSON_PARAMS = (diplomacyJson as {
-  params: { wspolnaWojnaZaufanie: number; wspolnaWojnaR1MinTura: number; wspolnaWojnaR2KamienMaxWojen: number };
+  params: {
+    wspolnaWojnaZaufanie: number;
+    wspolnaWojnaR1MinTura: number;
+    wspolnaWojnaR2KamienMaxWojen: number;
+    wspolnaWojnaGraczCooldownTur: number;
+  };
 }).params;
 
 /** Parametry wspólnej wojny — czytane z gra/data/diplomacy.json (params.wspolnaWojna*). */
@@ -32,6 +37,8 @@ export const SHARED_WAR_PARAMS = {
   r1MinTura: JSON_PARAMS.wspolnaWojnaR1MinTura,
   /** Epoka Kamienia: maksymalna liczba wojen naraz na cywilizację AI (R2). */
   r2KamienMaxWojen: JSON_PARAMS.wspolnaWojnaR2KamienMaxWojen,
+  /** ALLY1C: minimalna liczba tur między kolejnymi ofertami AI→gracz dla tej samej pary (A, gracz). */
+  graczCooldownTur: JSON_PARAMS.wspolnaWojnaGraczCooldownTur,
 } as const;
 
 export type WspolnaWojnaPowod =
@@ -244,4 +251,24 @@ export function isSharedWarActiveBetween(a: number, b: number): boolean {
 export function sharedEnemyReliefForPair(a: number, b: number, currentTurn: number): SharedEnemyRelief {
   if (!_warProvider) return NO_SHARED_ENEMY_RELIEF;
   return sharedEnemyReliefBetween(a, b, currentTurn, _warProvider);
+}
+
+/**
+ * ALLY1C: kanał AI→gracz. Czy cywilizacja A może zaproponować GRACZOWI (B) wspólną wojnę przeciw X?
+ * Warunki te same co dla AI→AI (`canProposeSharedWar`), plus: gracz nie może już walczyć z X
+ * (wtedy nic nie ma do dołączenia) oraz częstość — nie częściej niż raz na `graczCooldownTur` tur
+ * dla tej pary. `lastOfferTurn` = tura ostatniej oferty tej pary (undefined = brak oferty).
+ */
+export function evaluateSharedWarOfferToPlayer(
+  ctx: SharedWarProposalCtx,
+  lastOfferTurn: number | undefined,
+): WspolnaWojnaPowod | 'czestosc_oferty' {
+  const pre = canProposeSharedWar(ctx);
+  if (pre !== 'ok') return pre;
+  if (ctx.bAtWarWithX) return 'B_w_wojnie_z_X';
+  if (ctx.bAtWarWithA) return 'B_w_wojnie_z_A';
+  if (lastOfferTurn !== undefined && ctx.turn - lastOfferTurn < SHARED_WAR_PARAMS.graczCooldownTur) {
+    return 'czestosc_oferty';
+  }
+  return 'ok';
 }
