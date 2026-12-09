@@ -2145,6 +2145,8 @@ interface FloatLabel {
   riseRate:  number;
   /** Jednostka, nad ktora unosi sie etykieta obrazen (R-WEB-UI-BATTLE-DAMAGE-LABELS-NO-OVERLAP-Q1). */
   owner?:    RuntimeBattleUnit;
+  /** Znacznik „Cios w następnej turze” (STOP_HINT): znika po zatrzasku wzwarcia lub śmierci jednostki. */
+  stopHint?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -6761,6 +6763,7 @@ export class BattleScene {
       if (this.finished) { done(); return; }
       if (this._cavAdjacentNonSpear(ru)) {
         if (this._strikeOnArrival(ru, () => this._cavAdjacentNonSpear(ru), done)) return;
+        this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       if (ru.moveLeft > 0) {
@@ -6821,6 +6824,7 @@ export class BattleScene {
       // turn); else keep maneuvering while movement remains.
       if (this._cavAdjacentNonSpear(ru)) {
         if (this._strikeOnArrival(ru, () => this._cavAdjacentNonSpear(ru), done)) return;
+        this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       if (ru.moveLeft > 0) {
@@ -8705,6 +8709,7 @@ export class BattleScene {
             if (this.finished) { done(); return; }
             if (this._canAttackFrom(ru, ru.q, ru.r)) {
               if (this._strikeOnArrival(ru, () => this._pickAdjacentTargetByPriority(ru), done)) return;
+              this._noteStrikeNextTurn(ru); // /*STOP_HINT*/ tylko warstwa wyswietlania
               done(); return;
             }
             if (ru.moveLeft > 0) {
@@ -9956,7 +9961,10 @@ export class BattleScene {
     this.floatLabels = this.floatLabels.filter(fl => {
       const age = t - fl.startTime;
       const p   = Math.min(1, age / fl.duration);
-      if (p >= 1) {
+      // Znacznik STOP_HINT znika po zatrzasku wzwarcia (pierwszy cios) albo gdy jednostka zginie/zejdzie.
+      const hintGone = fl.stopHint && fl.owner !== undefined &&
+        (this._meleeLatched || fl.owner.dead || fl.owner.removed || fl.owner.fadingOut);
+      if (p >= 1 || hintGone) {
         if (fl.elem.parentNode) fl.elem.parentNode.removeChild(fl.elem);
         return false;
       }
@@ -10585,10 +10593,11 @@ export class BattleScene {
     this.floatLabels.push({
       elem:      el,
       startTime: this.vLastWall,
-      duration:  2200,
+      duration:  Infinity, // trwaly do zatrzasku/ciosu (_tickFloatLabels), nie wygasa po czasie
       worldPos:  new THREE.Vector3(wp.x, wpTopY + HPBAR_Y + 0.9, wp.z),
-      riseRate:  0.00006,
+      riseRate:  0,
       owner:     ru,
+      stopHint:  true,
     });
   }
 
