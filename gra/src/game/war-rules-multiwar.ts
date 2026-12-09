@@ -445,12 +445,16 @@ export function evaluateEraForcedWarGate(
 }
 
 /**
- * R-WEB-ERA-WAR-IGNORE-TREATIES-Q1 (decyzja właściciela 2026-11-08): wojna epoki omija WSZYSTKIE
- * umowy i blokady pokoju pary (NAP, blokada pokoju/cooldown, umowy handlowe, Relacja). Od
- * R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 wojna epoki (eraWar=true) NIE jest blokowana niczym
- * (sojusz też nie). Zwykłe (nie-epokowe) wypowiedzenie wojny nadal respektuje
- * NAP i blokadę pokoju; sojusz w zwykłym wypowiedzeniu nie jest tą funkcją rozstrzygany (zostaje
- * dotychczasowy guard celu Kamienia/Żelaza w main.ts). Czysta funkcja — testowana wprost.
+ * R-WEB-ERA-WAR-IGNORE-TREATIES-Q1 (decyzja właściciela 2026-11-08): wojna epoki omija NAP,
+ * blokadę pokoju/cooldown, umowy handlowe i Relację. Zwykłe (nie-epokowe) wypowiedzenie wojny
+ * nadal respektuje NAP i blokadę pokoju.
+ * R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (decyzja właściciela Q119=A, 2026-12-09; zmienia decyzję
+ * R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 z 2026-11-22): sojusz formalny z celem (dowolna para:
+ * AI↔AI, AI↔gracz) JEST blokadą wojny epoki -- cywilizacja sojusznicza jest chroniona przed
+ * wojną epoki, także gdy wojna omija NAP i blokadę pokoju. Ta jedna funkcja jest wspólnym
+ * predykatem dla parowania (main.ts isForcedWarPairBlocked), wypowiedzenia wojny epoki (main.ts
+ * gate `isWarTreatyBlocked`) i dołączania/fallbacku (forced-war-common.ts przez isPairBlocked).
+ * Czysta funkcja — testowana wprost.
  */
 export function isWarTreatyBlocked(input: {
   eraWar: boolean;
@@ -458,10 +462,10 @@ export function isWarTreatyBlocked(input: {
   peaceLocked: boolean;
   hasAlliance: boolean;
 }): boolean {
-  // R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 (decyzja właściciela 2026-11-22): sojusz formalny NIE blokuje
-  // wojny epoki (wcześniej R-WEB-ERA-WAR-IGNORE-TREATIES-Q1 blokował). Preferencja bez sojuszu
-  // żyje w assignForcedWarPairings (forced-war-common.ts), nie tutaj.
-  if (input.eraWar) return false;
+  // Sojusz chroni cel wojny epoki (Q119=A). Preferencja „pary bez sojuszu” w assignForcedWarPairings
+  // (forced-war-common.ts, opts.isAllied) pozostaje jako dodatkowa preferencja dla par niesojuszniczych.
+  // Zwykłe (nie-epokowe) wypowiedzenie: sojusz NIE blokuje (zrywa go breakTreatiesOnWar), jak dotąd.
+  if (input.eraWar) return input.hasAlliance;
   return input.hasNap || input.peaceLocked;
 }
 

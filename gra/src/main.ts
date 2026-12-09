@@ -47308,9 +47308,9 @@ async function boot(): Promise<void> {
 
             // Krok E: R-WEB-ERA-WAR-IGNORE-TREATIES-Q1 (decyzja właściciela 2026-11-08): wojna
             // epoki omija NAP, blokadę pokoju/cooldown, umowy handlowe i Relację (R8 wyłączone
-            // dla wojen epoki) oraz sojusz (R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: nic nie blokuje
-            // pary wojny epoki; sojusz to tylko preferencja parowania). Predykat symetryczny --
-            // `isWarTreatyBlocked` (eraWar=true -> false) + ewentualne twarde blokady z assignForcedWarPairings.
+            // dla wojen epoki). R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (Q119=A, 2026-12-09): sojusz formalny
+            // (dowolna para) JEST blokadą -- cel sojuszniczy nie wchodzi w parę wojny epoki.
+            // Predykat symetryczny: `isWarTreatyBlocked` (eraWar=true -> hasAlliance) + blokady z assignForcedWarPairings.
             const isForcedWarPairBlocked = (a: number, b: number): boolean =>
               isWarTreatyBlocked({
                 eraWar: true,
@@ -47401,7 +47401,7 @@ async function boot(): Promise<void> {
               existingActivePairsForJoin,
               {
                 isPairBlocked: isForcedWarPairBlocked,
-                // R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: sojusz nie blokuje; tylko preferencja pary bez sojuszu.
+                // R-EPOKA-SOJUSZ-CHRONI-CEL-Q1: sojusz blokuje (isForcedWarPairBlocked wyżej); tu tylko preferencja pary bez sojuszu.
                 isAllied: (a: number, b: number): boolean => allianceFormalKindBetween(activeDeals, a, b) !== null,
                 hexDistanceFn: hexDistance,
                 totalActiveForcedWarsByOwner: totalActiveForcedWarsForPairing,
@@ -48762,10 +48762,10 @@ async function boot(): Promise<void> {
                         emRej('typCityCopyOwner');
                         continue;
                       }
-                      // R-WEB-ERA-WAR-IGNORE-TREATIES-Q1 + R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: wojna epoki
-                      // (powód R-EPOKA-*-WYMUSZONA-WOJNA) omija NAP, blokadę pokoju i sojusz (eraWar=true ->
-                      // isWarTreatyBlocked = false). Zwykłe wypowiedzenie AI nadal respektuje NAP i blokadę
-                      // pokoju (`isWarTreatyBlocked`, eraWar=false); sojusz zrywa breakTreatiesOnWar.
+                      // R-WEB-ERA-WAR-IGNORE-TREATIES-Q1 + R-EPOKA-SOJUSZ-CHRONI-CEL-Q1: wojna epoki
+                      // (powód R-EPOKA-*-WYMUSZONA-WOJNA) omija NAP i blokadę pokoju, ALE sojusz z celem
+                      // blokuje (eraWar=true -> isWarTreatyBlocked = hasAlliance, Q119=A). Zwykłe wypowiedzenie
+                      // AI nadal respektuje NAP i blokadę pokoju (eraWar=false); sojusz zrywa breakTreatiesOnWar.
                       if (isWarTreatyBlocked({
                         eraWar: gateForcedTagAny !== null,
                         hasNap: hasTreaty(activeDeals, ownerId, targetId, RodzajTraktatu.PaktNieagresji),

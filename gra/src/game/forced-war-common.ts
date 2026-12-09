@@ -216,13 +216,13 @@ export interface ForcedWarPairingOpts {
    * (dotyczy kandydatów gracza-pierwszego, parowania 1v1, dołączania trzeciego). Brak = brak bramki.
    */
   pairRelationScore?: (a: number, b: number) => number;
-  /** Symetryczny predykat pary (main.ts). Dla wojny epoki (R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: `isWarTreatyBlocked` = false) predykat NIE blokuje żadnej pary przez sojusz, NAP, peaceLocked ani Relację; blokuje tylko to, co przekaże main.ts. Zwykłe wypowiedzenie respektuje NAP i peaceLocked w main.ts. */
+  /** Symetryczny predykat pary (main.ts). Dla wojny epoki (R-EPOKA-SOJUSZ-CHRONI-CEL-Q1: `isWarTreatyBlocked` = hasAlliance) predykat blokuje parę tylko przez SOJUSZ formalny (Q119=A); NAP, peaceLocked i Relacja nie blokują wojny epoki. Zwykłe wypowiedzenie respektuje NAP i peaceLocked w main.ts. */
   isPairBlocked: (a: number, b: number) => boolean;
   /**
-   * R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 (decyzja właściciela 2026-11-22): sojusz formalny NIE blokuje
-   * wojny epoki. Predykat (symetryczny) używany WYŁĄCZNIE jako PREFERENCJA: pary bez sojuszu
-   * między stronami są brane pierwsze (dopasowanie maks. liczności, potem minimum par sojuszniczych);
-   * sojusznicy parują się dopiero, gdy nie ma innej możliwości. Brak = brak preferencji.
+   * R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (Q119=A, 2026-12-09): sojusz formalny BLOKUJE parę (isPairBlocked,
+   * main.ts). Ten predykat (symetryczny) pozostaje PREFERENCJĄ: między pozostałymi parami brane są
+   * pierwsze te bez sojuszu (dopasowanie maks. liczności, potem minimum par sojuszniczych).
+   * Brak = brak preferencji.
    */
   isAllied?: (a: number, b: number) => boolean;
   /**

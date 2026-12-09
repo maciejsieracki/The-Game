@@ -1,7 +1,9 @@
 /**
- * R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1 (decyzja właściciela 2026-11-22): sojusz formalny NIE blokuje
- * parowania wojen epoki. Parowanie ma dobierać innych graczy AI do skutku; pary bez sojuszu
- * między stronami są preferowane; gdy pary brak -- fallback (dołączenie trzeciego / wolny cel).
+ * R-EPOKA-SOJUSZ-CHRONI-CEL-Q1 (decyzja właściciela Q119=A, 2026-12-09; zmienia R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1
+ * z 2026-11-22): sojusz formalny z celem JEST blokadą pary (main.ts isPairBlocked = isWarTreatyBlocked eraWar=true ->
+ * hasAlliance). Moduł assignForcedWarPairings dostaje tę blokadę jako predykat isPairBlocked; isAllied pozostaje
+ * preferencją między pozostałymi parami (testy A/B/C używają noBlock = sprawdzają wyłącznie preferencję i fallback).
+ * Test D1 sprawdza regułę i mutację jej usunięcia.
  *
  * Część A -- PRAWDZIWY moduł (esbuild): game/forced-war-common.ts (assignForcedWarPairings).
  * Część B -- mutacja: przywrócenie dawnej blokady sojuszem musi dawać czerwony wynik.
@@ -183,23 +185,30 @@ if (api) {
     assert(res2.assignments.length === 0 && res2.unresolvedOwnerIds.join() === '3', 'C2b: brak par i brak wolnego celu -> unresolved (nie zgadujemy)');
   }
 
-  console.log('--- D1: mutacja -- przywrócenie dawnej blokady sojuszem MUSI dać czerwony wynik ---');
+  console.log('--- D1: REGUŁA Q119=A (sojusz blokuje parę) + mutacja usunięcia blokady MUSI dać czerwony wynik ---');
   {
     const subjects = [subj(1, 0, 0), subj(2, 1, 0)];
     const allied = alliancePredicate([[1, 2]]);
-    // Mutant: dawna reguła (sojusz jako isPairBlocked). Oczekujemy, że asercja A1 zawiedzie.
-    const mutant = assignForcedWarPairings(subjects, [], {
+    // Prawdziwa reguła (main.ts isForcedWarPairBlocked = isWarTreatyBlocked eraWar=true -> hasAlliance):
+    // sojusz jako isPairBlocked -> para niedozwolona, zero przydziałów.
+    const real = assignForcedWarPairings(subjects, [], {
       isPairBlocked: allied, isAllied: allied, hexDistanceFn: dist,
       totalActiveForcedWarsByOwner: () => 0,
     });
-    const mutantRed = mutant.assignments.length !== 2;
-    assert(mutantRed, 'D1: MUTACJA (blokada sojuszem przywrócona) daje czerwony wynik: assignments=' + mutant.assignments.length + ', unresolved=' + mutant.unresolvedOwnerIds.join());
+    assert(real.assignments.length === 0, 'D1: reguła (sojusz blokuje parę) -> zero przydziałów');
+    // Mutant: usunięta blokada sojuszem (isPairBlocked = noBlock). Asercja D1 musi wtedy być czerwona.
+    const mutant = assignForcedWarPairings(subjects, [], {
+      isPairBlocked: noBlock, isAllied: allied, hexDistanceFn: dist,
+      totalActiveForcedWarsByOwner: () => 0,
+    });
+    const mutantRed = mutant.assignments.length !== 0;
+    assert(mutantRed, 'D1: MUTACJA (blokada sojuszem usunięta) daje czerwony wynik: assignments=' + mutant.assignments.length);
   }
 
   console.log('--- E1/E2: isWarTreatyBlocked (PRAWDZIWY moduł war-rules-multiwar.ts) + mutacja ŹRÓDŁA ---');
   {
     const wrSrc = fs.readFileSync(path.join(SRC, 'game', 'war-rules-multiwar.ts'), 'utf8');
-    const orig = 'if (input.eraWar) return false;';
+    const orig = 'if (input.eraWar) return input.hasAlliance;';
     const buildWr = (contents, tag) => {
       const out = path.join(__dirname, '.era-war-pairing-wr-' + tag + '-bundle.cjs');
       try {
@@ -216,10 +225,10 @@ if (api) {
     const warIn = { eraWar: true, hasNap: true, peaceLocked: true, hasAlliance: true };
     assert(wrSrc.includes(orig), 'E0: wzorzec mutacji obecny w źródle isWarTreatyBlocked');
     const real = buildWr(wrSrc, 'real');
-    assert(real.isWarTreatyBlocked(warIn) === false, 'E1: wojna epoki (eraWar) z sojuszem/NAP/pokojem NIE jest blokowana (prawdziwy moduł)');
-    const mut = buildWr(wrSrc.replace(orig, 'if (input.eraWar) return input.hasAlliance;'), 'mut');
-    const mutRed = mut.isWarTreatyBlocked(warIn) !== false;
-    assert(mutRed, 'E2: MUTACJA ŹRÓDŁA (return hasAlliance przywrócony) daje czerwony wynik: isWarTreatyBlocked=' + mut.isWarTreatyBlocked(warIn));
+    assert(real.isWarTreatyBlocked(warIn) === true, 'E1: wojna epoki (eraWar) z sojuszem z celem JEST blokowana (prawdziwy moduł, Q119=A)');
+    const mut = buildWr(wrSrc.replace(orig, 'if (input.eraWar) return false;'), 'mut');
+    const mutRed = mut.isWarTreatyBlocked(warIn) !== true;
+    assert(mutRed, 'E2: MUTACJA ŹRÓDŁA (dawna reguła: return false) daje czerwony wynik: isWarTreatyBlocked=' + mut.isWarTreatyBlocked(warIn));
   }
 } else {
   failed++;

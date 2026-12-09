@@ -89,10 +89,8 @@ check(
 );
 
 check(
-  'ai.ts: decideAIDiplomacy guard bronzeForceWarTargetId NIE sprawdza sojuszu (R-WOJNA-EPOKA-SOJUSZ-NIE-BLOKUJE-Q1: '
-    + 'guard !forcedRel.stanWojny bez hasAllianceTreaty)',
-  /if \(inp\.bronzeForceWarTargetId != null\) \{[\s\S]{0,400}?&& !forcedRel\.stanWojny\s*\)/.test(aiSrc)
-    && !/if \(inp\.bronzeForceWarTargetId != null\) \{[\s\S]{0,400}?hasAllianceTreaty/.test(aiSrc),
+  'ai.ts: decideAIDiplomacy guard bronzeForceWarTargetId SPRAWDZA sojusz (R-EPOKA-SOJUSZ-CHRONI-CEL-Q1, Q119=A)',
+  /if \(inp\.bronzeForceWarTargetId != null\) \{[\s\S]{0,400}?!forcedRel\.hasAllianceTreaty/.test(aiSrc),
 );
 
 console.log('');
