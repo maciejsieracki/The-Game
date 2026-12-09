@@ -1,20 +1,28 @@
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
-TEMAT: R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1
-GOAL: wpiecie modulu wspolnej wojny w silnik (kroki 1-3 DODATKU r2: kanaly AI<->AI, AI->gracz, gracz->AI; +90 i zniesienie Relacji>=130; wiersz czynnika i komunikat; testy silnikowe z mutantami).
-ZMIANY/COMMIT: kandydat 87c6d93bdf2e64cac79bd502967c4b8009106d2d; baza c15f43f3e jest jego przodkiem (merge-base --is-ancestor: tak). Diff: main.ts (+85, runAiAiSharedWarProposals AI<->AI), diplomacy-shared-war-proposal.ts (+10, limit R2 celu), nowy gra/tools/diplo-shared-war-engine-test.cjs, raporty operatora i obrony. Brak zmian w diplomacy-factors.ts, diplomacy.ts, ai-ai-treaty-evaluate.ts, ai.ts.
-TESTY: sam NIE uruchomilem testow ani tsc (brak gra/node_modules w worktree, esbuild nie znaleziony) - NIE ZMIERZONO. Obrona deklaruje diplo-shared-war-engine-test 36 pass / 0 fail i tylko przedistniejacy blad tsc; regresje diplomacy-*, save-roundtrip, 5 bramek referencyjnych: NIE ZMIERZONO przez nikogo.
-OCENA ZARZUTOW (po dowodach z kodu):
-1 (brak kanalow gracz<->AI): ZASADNY, NAPRAW. Dodatek wymaga trzech kanalow; w kodzie jest tylko AI<->AI (filtr !isHuman). Obrona przyznaje.
-2 (brak zniesienia Relacji>=130): ZASADNY, NAPRAW. allianceCoreMetDuringSharedWar ma tylko definicje (grep: diplomacy-shared-war-proposal.ts:163, zero uzyc w silniku) - cel Q118=A niespelniony.
-3 (brak wiersza czynnika, komunikatu, tekstow): ZASADNY, NAPRAW. diplomacy-factors.ts bez zmian, grep po "Wspólna wojna" pusty.
-4 (test nie uruchamia silnika): ZASADNY, NAPRAW. Wymog KROK 4 (macierz silnikowa, mutanty zrodla) niespelniony; testy sprawdzaja modul na recznym ctx plus regexy po main.ts.
-5 (miasta-panstwa/wyeliminowani): NAPRAWIONE w 4926303 (filtr w main.ts potwierdzony w diffie).
-6 (limit R2 celu): CZESCIOWO naprawione (r2_kamien_limit_cel); flaga isWarRulesMultiwarEnabled / interCivWarBlockedForAi nadal ignorowana - ODDAL jako uwaga, do domkniecia razem z reszta.
-7 (brak pomiaru/determinizmu): ZASADNY, NAPRAW. Mechanizm dziala w kazdej partii AI i zmienia jej przebieg bez zadnego pomiaru (40 tur, 3 ziarna, Trudny).
-8 (brak round-tripu zapisu): ZASADNY, NAPRAW (zalezny od 7).
-BLOKADY: zarzuty 1,2,3,4,7,8 otwarte i przyznane przez obrone; kandydat nie spelnia kryteriow KROKU 1-4 DODATKU. Niezmierzony wplyw na balans AI przy zachowaniu aktywnym domyslnie.
-RUNDY: 3/5 zuzytych (kolejna: 4/5).
-NASTEPNY KROK: runda 4 do TEGO SAMEGO ID: (a) KROK 2 - podpiac allianceCoreMetDuringSharedWar w sciezkach allianceCoreMet (diplomacy.ts:1430, ai-ai-treaty-evaluate.ts:235, ai.ts:7881, diplomacy-proposals.ts:1734); (b) KROK 3 - wiersz czynnika i komunikat po akceptacji/odrzuceniu; (c) kanaly gracza - jesli wymagaja decyzji ALLY1A vs ALLY1B, zwrocic DECISION_REQUIRED (orkiestrator redaguje pytanie ABC); (d) test uruchamiajacy silnik z mutantami main.ts; (e) pomiar 40 tur/3 ziarna/Trudny i round-trip zapisu; (f) pelne bramki. Do czasu pomiaru rozwazyc wylaczenie za flaga.
-UWAGI-DLA-ORKIESTRATORA: nie integrowac 87c6d93 - mechanizm niepelny i niezmierzony.
+TEMAT: R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1 (ALLY1A, Final Control, kandydat b66cc0632959cda22493ac5d2084e28794e410fe, baza 87c6d93bdf2e64cac79bd502967c4b8009106d2d)
+GOAL: niezalezny werdykt dla czubka obrony; ocena zarzutow 1-6 Evaluatora i odpowiedzi obrony.
+
+ZMIANY/COMMIT: merge-base --is-ancestor baza -> kandydat: OK. diff --stat: 14 plikow, +449/-50 (modul diplomacy-shared-war-proposal.ts, diplomacy.ts, diplomacy-proposals.ts, ai.ts, ai-ai-treaty-evaluate.ts, ai-ai-treaty-tick.ts, ai-ai-alliance-tick.ts, diplomacy-factors.ts, main.ts, wikiBundle.json, wiki wspolna-wojna.md, test r4, raporty). Pliki poza allowlista dispatchu: ai-ai-treaty-tick.ts i ai-ai-alliance-tick.ts (jedynie przekazanie flagi, bez zmiany logiki).
+
+TESTY (wlasne uruchomienie, gra/, Node, wyniki z surowego wyjscia):
+- tsc --noEmit: tylko znany blad eventViewport.ts(38,24)
+- logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; unit-power 6/0 (5 bramek referencyjnych + moc jednostek zielone)
+- diplo-shared-war-engine-r4-test 43/0; diplo-shared-war-proposal-test zielony; diplomacy-test 149/0; wiki-rules-text-guard 18/0
+- alliance-war-obligation 14/0; city-state-alliance 74/0; ai-test 297/0; ai-ai-alliance-tick 19/19 (mutanty 8/8); ai-ai-alliance-limit OK; diplo-alliance-gate 21/0; diplomacy-zero-trust-unit 44/0
+NIE ZMIERZONO: save-roundtrip pelny srodka partii; pomiar krok E (40 tur, 3 ziarna, Trudny).
+
+OCENA ZARZUTOW:
+1 (klucze epizodow nie wygasaly): NAPRAWIONY. pruneEndedSharedWarEpisodes wywolywane co ture i przy zapytaniu isSharedWarActiveBetween; test B7a-B7d zielony. Znane ograniczenie: pokoj i ponowna wojna w tej samej turze nieodroznialne (zalozenie obrony przyjete, waga niska).
+2 (wiring tekstowy): ODDAJ jako uwage. Sciezka runAiAiSharedWarProposals nie jest wykonawczo uruchamiana; kompensuja mutacje (6-7 wykrywanych) i testy modulow.
+3 (krok E NIE ZMIERZONO): ODDAJ jako uwage. Dispatch r4 jawnie zezwala na NIE ZMIERZONO bez BLOCK, gdy kroki A-D sa w commitach (sa). Wymaga pomiaru w ALLY1B / osobnym temacie na poziomie Trudny.
+4 (allowlista): ODDAJ jako uwage formalna; zmiany minimalne (flaga), zgodne z krokiem A.
+5 (komunikat obiecujacy sojusz): NAPRAWIONY (nowy tekst bez obietnicy).
+6 (save-roundtrip): ODDAJ jako uwage; pokrycie zastepcze w tescie r4 i save-zero-trust.
+Zadne zarzuty nie wymagaja NAPRAW.
+
+BLOKADY: brak blokujacych; luki Z2, Z3, Z6 otwarte jako uwagi.
+RUNDY: Final Control tej rundy; wg dispatchu runda 5/5 tematu.
+UWAGI-DLA-ORKIESTRATORA: (a) przed deployem zmierzyc krok E (liczby propozycji/akceptacji/wspolnych wojen/sojuszy AI<->AI, Trudny, determinizm x2); (b) rozwazyc test wykonawczy sciezki main.ts w ALLY1B; (c) pelny save-roundtrip zapisu w polowie wspolnej wojny; (d) kanaly gracza to ALLY1C.
+NASTEPNY KROK: integracja orkiestratora (merge-tree b66cc0632 na main, bramki), potem READY_FOR_DEPLOY po decyzji.
 DEPLOY/PUSH: NIE WYKONANO
