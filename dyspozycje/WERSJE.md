@@ -1,3 +1,9 @@
+## ROBOCZA 941b65aa -- 2026-12-09 -- FALA 983: Wspólna wojna AI↔AI: propozycja, +90 Zaufania, sojusz od razu (testowa)
+
+- Wspólna wojna (ALLY1A, Q117=A/Q118=A): gdy cywilizacja A prowadzi wojnę z X, inna cywilizacja B (komputer) może jej zaproponować wspólną wojnę przeciw X; A przyjmuje prawie zawsze (bramki: tura 40 poza wojnami epoki, Kamień: 1 wojna naraz, brak paktu z X, brak wojny A↔B); B wypowiada wojnę X bez kary Wiarygodności; para A–B dostaje jednorazowo +90 Zaufania na epizod; na czas wspólnej wojny wymóg Relacji ≥130 na sojusz jest zniesiony (Zaufanie ≥90 nadal wymagane); nowy wiersz „Wspólna wojna” w panelu dyplomacji, komunikat dla gracza i wpis w wiki. Kanały gracza (oferta dla gracza, akcja gracza) wejdą osobno (ALLY1C).
+- Weryfikacja: logic 213/213; diplo-shared-war-engine-r4 43/0 (18 mutacji wykrywanych); shared-war-proposal zielony; knife 119/0; main-guard 41/0; hotseat-midround 26/0; wiki-guard 18/0; diplomacy 149/0; ai-test 297/0; alliance-war-obligation 14/0; city-state-alliance 74/0; tsc tylko znany błąd eventViewport.ts:38; 5 bramek referencyjnych zielone
+- Limity: NIE ZMIERZONO: pomiar 40 tur 3 ziarna Trudny (liczba wspólnych wojen i sojuszy), determinizm x2, pełny save-roundtrip w środku wspólnej wojny; wiring main.ts pokryty głównie testami źródłowymi; mechanizm działa teraz w każdej partii między komputerami (zmienia przebieg AI); brak kanałów gracza
+
 ## ROBOCZA 066a88a7 -- 2026-12-09 -- FALA 982: Hot-seat: wczytanie w połowie rundy (testowa)
 
 - Hot-seat (HSFIX, K-HS2): zapis gry z kilkoma graczami-ludźmi przechowuje, kto już zakończył turę w bieżącej rundzie; wczytanie zapisu w połowie rundy nie cofa kolejki foteli (fotel, który skończył turę, nie gra jej drugi raz). Stare zapisy działają jak dotąd.
