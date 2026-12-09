@@ -12716,3 +12716,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-09 UTC — DECYZJA WŁAŚCICIELA (czat): sojusznicy AI automatycznie wchodzą do wojny sojusznika (też wojny epoki, gdy sojusznik jest jej celem). Zmienia dotychczasową heurystykę N4 (odmowa przy słabości/wojnie/Zaufaniu < 20) dla sojuszy pełnych; wyjątki: R1 (tura 40) i limit 1 wojny w Epoce Kamienia. Zapisane w PYTANIA-OTWARTE.md i dopisku do dispatchu ALLY1.
 
 - 2026-12-09 UTC — UWAGA WŁAŚCICIELA (czat): dołączenie gracza do wojny sojusznika-kandydata ułatwia uzyskanie sojuszu. Zapisane jako doprecyzowanie Q114=B (efekt wspólnego wroga także dla pary gracz↔AI; test w ALLY1, dopisek 3).
+
+- 2026-12-09 UTC — DECYZJA WŁAŚCICIELA (czat): wypowiedzenie wojny cywilizacji walczącej z cywilizacją B daje A↔B od razu +90 Zaufania (możliwość sojuszu przeciw innym). Zapisane w PYTANIA-OTWARTE.md; dopisek 4 do dispatchu ALLY1.
