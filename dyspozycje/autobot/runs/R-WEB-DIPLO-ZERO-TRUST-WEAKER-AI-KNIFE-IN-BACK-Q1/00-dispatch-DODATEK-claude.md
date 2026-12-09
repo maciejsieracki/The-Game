@@ -1,0 +1,2 @@
+# DODATEK — R-WEB-DIPLO-ZERO-TRUST-WEAKER-AI-KNIFE-IN-BACK-Q1 (runda 1/5, 2026-12-09)
+Zadanie = 00-dispatch.md. Operator HAIKU. Node/TS w gra/, npm ci --ignore-scripts w worktree; zakaz npm run build/dev/export-data. Kod do zmiany jest w jednym miejscu (processDiploCrisisQueue); czysty moduł ma być testowalny bez DOM. Testy zapisujące PNG do śledzonych runs/*/evidence — po uruchomieniach PRZYWRÓĆ (git checkout) i nie commituj.
