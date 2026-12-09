@@ -1,0 +1,572 @@
+{
+  "seria": "A",
+  "przebieg": "1",
+  "steps": [
+    {
+      "krok": "K1 kreator: fotel 1 Grecy, hot-seat, fotel 2 Rzymianie, Blisko",
+      "status": "OK",
+      "dane": {
+        "p1": true,
+        "p2": true
+      }
+    },
+    {
+      "krok": "K2 swiat wygenerowany",
+      "status": "OK",
+      "dane": {
+        "ready": true
+      }
+    },
+    {
+      "krok": "K3 stan po starcie (pozycje startu do logu)",
+      "status": "OK",
+      "dane": {
+        "turn": 1,
+        "humanOwnerIds": [
+          0,
+          49
+        ],
+        "active": 0,
+        "civIdByOwner": {
+          "0": "grecy",
+          "49": "rzymianie"
+        },
+        "startHex": {
+          "0": {
+            "q": 75,
+            "r": 61
+          },
+          "49": {
+            "q": 70,
+            "r": 60
+          }
+        }
+      }
+    },
+    {
+      "krok": "K4 stolice obu foteli",
+      "status": "OK",
+      "dane": {
+        "active": 0,
+        "turn": 1
+      }
+    },
+    {
+      "krok": "przejscie s01-T1-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 261,
+        "handoff": null,
+        "przed": {
+          "turn": 1,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 1,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s02-T1-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 399,
+        "handoff": null,
+        "przed": {
+          "turn": 1,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 2,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 1",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 2"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s03-T2-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 943,
+        "handoff": null,
+        "przed": {
+          "turn": 2,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 2,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s04-T2-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 445,
+        "handoff": null,
+        "przed": {
+          "turn": 2,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 3,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 2",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 3"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "Z-A ZAPIS (seria A, tura 3, aktywny 0)",
+      "status": "OK",
+      "dane": {
+        "okSave": true,
+        "przed": {
+          "turn": 3,
+          "active": 0,
+          "humanOwnerIds": [
+            0,
+            49
+          ],
+          "myCities": 1,
+          "myUnits": 2
+        }
+      }
+    },
+    {
+      "krok": "Z-A WCZYTANIE: tura, aktywny fotel, lista foteli",
+      "status": "OK",
+      "dane": {
+        "po": {
+          "turn": 3,
+          "active": 0,
+          "humanOwnerIds": [
+            0,
+            49
+          ],
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnEnabled": true,
+          "handoffOpen": false,
+          "nns": {
+            "gate": {
+              "blokada": false,
+              "komunikat": "",
+              "dzwignie": [],
+              "zasob": null,
+              "prognoza": null,
+              "propozycjaPodatku": null,
+              "automatPoprawil": false,
+              "niewystarczajace": false
+            },
+            "canEnd": true,
+            "turn": 3,
+            "forecast": {
+              "turn": 3,
+              "skarbiecObecny": 6,
+              "skarbiecPo": 9,
+              "spichlerzObecny": 0,
+              "spichlerzPo": 0
+            },
+            "treasury": 6,
+            "granary": 0,
+            "podatekPunkty": 0,
+            "podatekZysk": 0,
+            "racjeZysk": 0,
+            "autoSpichlerzDelta": null,
+            "taxSteps": []
+          }
+        },
+        "przed": {
+          "turn": 3,
+          "active": 0
+        },
+        "dom": {
+          "open": [
+            {
+              "cls": "et-hint",
+              "id": null,
+              "text": "1 karta wymaga decyzji. Pokaż →"
+            },
+            {
+              "cls": "et-hint-ic",
+              "id": null,
+              "text": ""
+            },
+            {
+              "cls": "et-hint-text",
+              "id": null,
+              "text": "1 karta wymaga decyzji. Pokaż →"
+            },
+            {
+              "cls": "et-hint-show",
+              "id": null,
+              "text": "Pokaż →"
+            }
+          ],
+          "bottomBarText": "1 karta wymaga decyzji. Pokaż →Blokują zakończenie tury1 karta wymaga decyzji. Kliknij Wykonaj, aby przejść do pierwszej.Wykonaj1Zakończ turęTura 3 · 3900 p.n.e."
+        }
+      }
+    },
+    {
+      "krok": "przejscie s06-T3-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 243,
+        "handoff": null,
+        "przed": {
+          "turn": 3,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 3,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s07-T3-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 248,
+        "handoff": null,
+        "przed": {
+          "turn": 3,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 4,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 3",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 4"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s08-T4-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 299,
+        "handoff": null,
+        "przed": {
+          "turn": 4,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 4,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s09-T4-fotel49",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 321,
+        "handoff": null,
+        "przed": {
+          "turn": 4,
+          "active": 49,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 5,
+          "active": 0,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] triggerPlayerEndTurn: START tura 4",
+          "[EndTurn] triggerPlayerEndTurn: DONE tura 5"
+        ],
+        "pollReady": true
+      }
+    },
+    {
+      "krok": "przejscie s10-T5-fotel0",
+      "status": "OK",
+      "dane": {
+        "klik": "klik",
+        "czekanieNaWlaczenieMs": 247,
+        "handoff": null,
+        "przed": {
+          "turn": 5,
+          "active": 0,
+          "endTurnEnabled": true,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "po": {
+          "turn": 5,
+          "active": 49,
+          "myCities": 1,
+          "myUnits": 2,
+          "endTurnLabel": "Zakończ turę"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] blocked: otwarta karta odkrycia technologii"
+        ],
+        "pollReady": false
+      }
+    },
+    {
+      "krok": "BLOKADA s11-T5-fotel49: karta odkrycia (zamknieto przyciskiem: false)",
+      "status": "BLOKADA",
+      "dane": {
+        "rodzaj": "KARTA-ODKRYCIA",
+        "klik": "zablokowany",
+        "czekanieNaWlaczenieMs": 60515,
+        "przed": {
+          "turn": 5,
+          "active": 49,
+          "endTurnEnabled": false,
+          "endTurnLabel": "Zakończ turę",
+          "nns": {
+            "gate": {
+              "blokada": false,
+              "komunikat": "",
+              "dzwignie": [],
+              "zasob": null,
+              "prognoza": null,
+              "propozycjaPodatku": null,
+              "automatPoprawil": false,
+              "niewystarczajace": false
+            },
+            "canEnd": false,
+            "turn": 5,
+            "forecast": {
+              "turn": 5,
+              "skarbiecObecny": 8,
+              "skarbiecPo": 8,
+              "spichlerzObecny": 0,
+              "spichlerzPo": 0
+            },
+            "treasury": 8,
+            "granary": 0,
+            "podatekPunkty": 0,
+            "podatekZysk": 0,
+            "racjeZysk": 0,
+            "autoSpichlerzDelta": null,
+            "taxSteps": []
+          },
+          "endTurnBlockersOdczyt": "brak symbolu endTurnBlockers w kodzie; zamiast tego log [EndTurn] blocked (canPlayerInitiateEndTurn, main.ts ~44118)"
+        },
+        "ostrzezeniaEndTurn": [
+          "[EndTurn] blocked: otwarta karta odkrycia technologii"
+        ],
+        "komunikatGry": "1 karta wymaga decyzji. Pokaż →Blokują zakończenie tury1 karta wymaga decyzji. Kliknij Wykonaj, aby przejść do pierwszej.Wykonaj1Zakończ turęTura 5 · 3800 p.n.e.",
+        "dom": [
+          {
+            "cls": "wood-tech-pilot-backdrop",
+            "id": "wood-tech-pilot-27",
+            "text": "Twoja cywilizacja opanowuje obróbkę drewnaTło historyczneW neolitycznej Europie budowniczowie wznosili studnie z dębowyc"
+          },
+          {
+            "cls": "wood-tech-pilot",
+            "id": null,
+            "text": "Twoja cywilizacja opanowuje obróbkę drewnaTło historyczneW neolitycznej Europie budowniczowie wznosili studnie z dębowyc"
+          },
+          {
+            "cls": "wood-tech-pilot__art",
+            "id": null,
+            "text": ""
+          },
+          {
+            "cls": "wood-tech-pilot__view",
+            "id": null,
+            "text": "Twoja cywilizacja opanowuje obróbkę drewnaTło historyczneW neolitycznej Europie budowniczowie wznosili studnie z dębowyc"
+          },
+          {
+            "cls": "wood-tech-pilot__title",
+            "id": "wood-tech-pilot-title",
+            "text": "Twoja cywilizacja opanowuje obróbkę drewna"
+          },
+          {
+            "cls": "wood-tech-pilot__scroll",
+            "id": null,
+            "text": "Tło historyczneW neolitycznej Europie budowniczowie wznosili studnie z dębowych belek, które ciosali kamiennymi toporami"
+          },
+          {
+            "cls": "wood-tech-pilot__section wood-tech-pilot__history",
+            "id": null,
+            "text": "Tło historyczneW neolitycznej Europie budowniczowie wznosili studnie z dębowych belek, które ciosali kamiennymi toporami"
+          },
+          {
+            "cls": "wood-tech-pilot__section",
+            "id": null,
+            "text": "Co zmienia się dla CiebieTwoja cywilizacja zyskuje aktywny dostęp do Drewna i może budować Tartaki. Drewno mogło już wcz"
+          },
+          {
+            "cls": "wood-tech-pilot__footer",
+            "id": null,
+            "text": "WróćZobacz wpływ na gręOtwórz kartę wynalazkuOtwórz drzewoZamknij"
+          }
+        ],
+        "domPoKliku": [
+          {
+            "cls": "et-hint",
+            "id": null,
+            "text": "1 karta wymaga decyzji. Pokaż →"
+          },
+          {
+            "cls": "et-hint-ic",
+            "id": null,
+            "text": ""
+          },
+          {
+            "cls": "et-hint-text",
+            "id": null,
+            "text": "1 karta wymaga decyzji. Pokaż →"
+          },
+          {
+            "cls": "et-hint-show",
+            "id": null,
+            "text": "Pokaż →"
+          }
+        ],
+        "poZamknieciu": {
+          "endTurnEnabled": true,
+          "turn": 5,
+          "active": 49
+        }
+      }
+    }
+  ],
+  "endTurnWarns": [
+    {
+      "krok": 0,
+      "typ": "warning",
+      "tekst": "[EndTurn] blocked: awaitingFirstPlayerCity"
+    },
+    {
+      "krok": 2,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 1"
+    },
+    {
+      "krok": 2,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 2"
+    },
+    {
+      "krok": 4,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 2"
+    },
+    {
+      "krok": 4,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 3"
+    },
+    {
+      "krok": 7,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 3"
+    },
+    {
+      "krok": 7,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 4"
+    },
+    {
+      "krok": 9,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: START tura 4"
+    },
+    {
+      "krok": 9,
+      "typ": "warning",
+      "tekst": "[EndTurn] triggerPlayerEndTurn: DONE tura 5"
+    },
+    {
+      "krok": 10,
+      "typ": "warning",
+      "tekst": "[EndTurn] blocked: otwarta karta odkrycia technologii"
+    },
+    {
+      "krok": 11,
+      "typ": "warning",
+      "tekst": "[EndTurn] blocked: otwarta karta odkrycia technologii"
+    },
+    {
+      "krok": 11,
+      "typ": "warning",
+      "tekst": "[EndTurn] blocked: otwarta karta odkrycia technologii"
+    },
+    {
+      "krok": 11,
+      "typ": "warning",
+      "tekst": "[EndTurn] blocked: otwarta karta odkrycia technologii"
+    }
+  ],
+  "errs": {
+    "console": [],
+    "pageerror": [],
+    "liczbaConsole": 0,
+    "liczbaPageerror": 0
+  }
+}
