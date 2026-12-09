@@ -7,27 +7,35 @@
  *   - jednostkowe (pamięć porażek): w tym samym stanie sieci rzek łata dostaje MAX prób i nie więcej;
  *     po zmianie stanu sieci łata dostaje ponowną próbę; próba udana przed wyczerpaniem budżetu
  *     daje true (łata rozwiązywalna nie jest porzucona);
- *   - ziemia@123: riversFill <= 3 × mediana bazy (13 117 ms; limit 39 351 ms),
- *   - ziemia@9:   riversFill <= limit jak wyżej,
- *   - determinizm: dwa generowania ziarna 123 dają identyczny hash heksów.
+ *   - czas (R-WEB-TESTDEBT-PANGEA-BBOXFILL-THRESHOLD-AND-PERF-TEST-ROBUSTNESS-Q1): zamiast limitu
+ *     wall-clock — CZAS CPU procesu (process.cpuUsage) generowania ziarna 123 (mediana z 3 przebiegów)
+ *     względem PRZEBIEGU ODNIESIENIA w tym samym teście (ziarno 9, mediana z 3 przebiegów, ten sam
+ *     typ/rozmiar/gęstość). Próg względny: CPU(123) <= PERF_REL_MAX × CPU(9). Pomiar zmierzony na tej
+ *     maszynie: stosunek 1,17–1,19 w 3 przebiegach pod obciążeniem (2 procesy CPU, ~4 rdzenie);
+ *     kontrola (sztuczne opóźnienie = CPU odniesienia) daje 2,13. Próg 1,6 zostawia margines na szum
+ *     i wykrywa 2× regres.
+ *   - determinizm: trzy generowania ziarna 123 dają identyczny hash heksów.
  *
  * Tryby:
  *   node gra/tools/map-gen-dry-patch-perf-test.cjs            asercje powyżej (exit 0 = OK)
- *   node gra/tools/map-gen-dry-patch-perf-test.cjs --control  kontrola czerwona: pamięć porażek
- *       WYŁĄCZONA, ziemia@123 musi przekroczyć limit (exit 0 = kontrola czerwona potwierdzona)
+ *   node gra/tools/map-gen-dry-patch-perf-test.cjs --control  kontrola czerwona: każdy przebieg
+ *       ziarna 123 dostaje SZTUCZNE OPÓŹNIENIE równe CPU przebiegu odniesienia (= 2× regres);
+ *       test musi wykryć przekroczenie progu (exit 0 = kontrola czerwona potwierdzona)
  */
 
 const fs = require('fs');
 const path = require('path');
+const { cpuUsage } = process;
 
 const GRA = path.resolve(__dirname, '..');
 const ENTRY = path.join(__dirname, `.dry-patch-perf-entry-${process.pid}.ts`);
 const BUNDLE = path.join(__dirname, `.dry-patch-perf-bundle-${process.pid}.cjs`);
 
-/** Mediana bazy (dc4149b70) riversFill, standardowa mapa, rzeki medium, typ ziemia. */
-const MEDIAN_BASE_RIVERSFILL_MS = 13117;
-const LIMIT_MULT = 3;
-const LIMIT_MS = LIMIT_MULT * MEDIAN_BASE_RIVERSFILL_MS;
+/** Próg względny: CPU(ziarno 123) / CPU(ziarno 9, przebieg odniesienia w tym samym teście). */
+const PERF_REL_MAX = 1.6;
+const SEED_MEASURED = 123;
+const SEED_REFERENCE = 9;
+const REPEATS = 3;
 
 const DENSITY = { rivers: 'medium', forest: 'medium', desert: 'medium', relief: 'medium' };
 
@@ -70,22 +78,28 @@ function hexHash(hexes) {
   return (h >>> 0).toString(16);
 }
 
-/** Generuje mapę i zwraca czas fazy riversFill (z logu generatora) oraz hash heksów. */
-function runOnce(M, seed, typ) {
-  let riversFillMs = NaN;
-  const origInfo = console.info;
-  console.info = (...args) => {
-    const s = args.join(' ');
-    const m = /riversFill=(\d+)/.exec(s);
-    if (s.startsWith('[civ] mapGen ms') && m) riversFillMs = Number(m[1]);
-  };
-  let map;
-  try {
-    map = M.generujSwiat(seed, 'standardowy', typ, { worldDensity: DENSITY });
-  } finally {
-    console.info = origInfo;
+/** Busy-wait liczony w CZASIE CPU procesu (sztuczne opóźnienie kontroli). */
+function burnCpuMs(ms) {
+  const c0 = cpuUsage();
+  const target = ms * 1000;
+  for (;;) {
+    const c = cpuUsage(c0);
+    if (c.user + c.system >= target) break;
   }
-  return { riversFillMs, hash: hexHash(map.hexes) };
+}
+
+/** Generuje mapę i zwraca czas CPU procesu (user+system, ms) oraz hash heksów. */
+function runOnce(M, seed, typ, extraMs = 0) {
+  const c0 = cpuUsage();
+  const map = M.generujSwiat(seed, 'standardowy', typ, { worldDensity: DENSITY });
+  if (extraMs > 0) burnCpuMs(extraMs);
+  const c = cpuUsage(c0);
+  return { cpuMs: (c.user + c.system) / 1000, hash: hexHash(map.hexes) };
+}
+
+function median(xs) {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
 }
 
 /** Jednostkowe: zachowanie pamięci porażek (bez generowania mapy, natychmiast). */
@@ -139,23 +153,34 @@ function main() {
     if (!ok) failures++;
   };
   try {
+    memoUnitChecks(M, check);
+
+    // Przebieg odniesienia (ziarno 9) — bez sztucznego opóźnienia, zawsze.
+    const ref = [];
+    for (let i = 0; i < REPEATS; i++) ref.push(runOnce(M, SEED_REFERENCE, 'ziemia').cpuMs);
+    const refMs = median(ref);
+
+    // Mierzony (ziarno 123). Kontrola: każdy przebieg dostaje opóźnienie = refMs (2× regres).
+    const meas = [];
+    const hashes = new Set();
+    for (let i = 0; i < REPEATS; i++) {
+      const r = runOnce(M, SEED_MEASURED, 'ziemia', control ? refMs : 0);
+      meas.push(r.cpuMs);
+      hashes.add(r.hash);
+    }
+    const measMs = median(meas);
+    const ratio = measMs / refMs;
+    const limit = PERF_REL_MAX;
+    console.log(
+      `${control ? 'KONTROLA (sztuczne opóźnienie = CPU odniesienia) ' : ''}`
+      + `CPU ziarno 123 (mediana ${REPEATS}) = ${measMs.toFixed(0)} ms; ziarno 9 (odniesienie, mediana ${REPEATS}) = ${refMs.toFixed(0)} ms; `
+      + `stosunek ${ratio.toFixed(2)} (próg ${limit})`,
+    );
     if (control) {
-      M.setDryPatchFailMemoForTests(false);
-      const c = runOnce(M, 123, 'ziemia');
-      console.log(`KONTROLA (pamięć wyłączona) ziemia@123 riversFill=${c.riversFillMs}ms (limit ${LIMIT_MS}ms)`);
-      check(c.riversFillMs > LIMIT_MS, `kontrola czerwona: ${c.riversFillMs}ms > ${LIMIT_MS}ms`);
+      check(ratio > limit, `kontrola czerwona: stosunek ${ratio.toFixed(2)} > ${limit} (2× regres wykryty)`);
     } else {
-      memoUnitChecks(M, check);
-      const a = runOnce(M, 123, 'ziemia');
-      console.log(`ziemia@123 riversFill=${a.riversFillMs}ms (limit ${LIMIT_MS}ms, ratio ${(a.riversFillMs / MEDIAN_BASE_RIVERSFILL_MS).toFixed(2)}x, hash ${a.hash})`);
-      check(a.riversFillMs <= LIMIT_MS, `ziemia@123 riversFill ${a.riversFillMs}ms <= ${LIMIT_MS}ms`);
-
-      const b = runOnce(M, 9, 'ziemia');
-      console.log(`ziemia@9 riversFill=${b.riversFillMs}ms (limit ${LIMIT_MS}ms, ratio ${(b.riversFillMs / MEDIAN_BASE_RIVERSFILL_MS).toFixed(2)}x)`);
-      check(b.riversFillMs <= LIMIT_MS, `ziemia@9 riversFill ${b.riversFillMs}ms <= ${LIMIT_MS}ms`);
-
-      const a2 = runOnce(M, 123, 'ziemia');
-      check(a2.hash === a.hash, `determinizm ziemia@123 hash ${a.hash} === ${a2.hash}`);
+      check(ratio <= limit, `czas CPU ziarna 123 względem odniesienia: ${ratio.toFixed(2)} <= ${limit}`);
+      check(hashes.size === 1, `determinizm ziarna 123 w ${REPEATS} przebiegach: ${[...hashes].join(',')}`);
     }
   } finally {
     cleanup();

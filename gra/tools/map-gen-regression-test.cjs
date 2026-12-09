@@ -286,13 +286,16 @@ function pangeaShapeMetrics(map) {
 // coastRatio pod nową metrykę to osobna decyzja właściciela (Pytanie 2 dokumentu), poza zakresem
 // tego dispatchu, który dotyczy wyłącznie nazwy i przepięcia porównań.
 // R-WEB-TESTDEBT-PANGEA-BBOXFILL-THRESHOLD-AND-PERF-TEST-ROBUSTNESS-Q1 (2026-12-09): próg bboxFill
-// 0,87 → 0,90 na podstawie POMIARU (rzeki medium, standardowy, typ pangea, DOMYŚLNY udział lądu 0,60
-// = pangeaDefault w gen-helpers; 6 ziaren 42/123/777/7/2026/9; wynik w raporcie Operatora):
-// zmierzone bboxFill przy 0,60 = 0,874–0,876 (seed 777 i 2026 już PRZEKRACZAŁY stary 0,87 — FAIL
-// przedistniejący). Górna granica 0,90 = środek przerwy między kształtem nieregularnym (≈0,87–0,88)
-// a kształtem prawie prostokątnym (≈0,95 przy udziale 0,80, ten sam generator). Dla innych udziałów
-// lądu bboxFill rośnie z udziałem (0,72–0,76 przy 0,20; 0,84–0,86 przy 0,50), więc próg jest
-// ważny WYŁĄCZNIE dla domyślnego udziału tego testu (0,60).
+// 0,87 → 0,90 na podstawie POMIARU (rzeki medium jak w DENSITY tego pliku, standardowy, typ pangea,
+// metryka identyczna z pangeaShapeMetrics, 6 ziaren 42/123/777/7/2026/9):
+//   udział lądu 0,60 (DOMYŚLNY, pangeaDefault): bboxFill 0,8657–0,8833 (mediana 0,8767);
+//     stary próg 0,87 przekraczały ziarna 42, 123, 777, 2026 i 9 (FAIL przedistniejący);
+//   udział lądu 0,20: bboxFill 0,6805–0,7674;
+//   udział lądu 0,80: bboxFill 0,9457–0,9527 (6 ziaren; próg 0,90 nie dotyczy tej części);
+//   mutacja (udział lądu 0,85, ziarno 42): bboxFill 0,9832 > 0,90 — asercja CZERWIENI.
+// Margines 0,90 nad maksimum zmierzonym przy 0,60 wynosi 0,0167. Próg 0,90 jest ważny WYŁĄCZNIE dla
+// domyślnego udziału tego testu (0,60); bboxFill rośnie z udziałem lądu, więc przy innych udziałach
+// próg nie jest kalibrowany.
 const PANGEA_BBOXFILL_MAX = 0.90;
 let pangeaShapeFail = 0;
 for (const seed of SEEDS) {
