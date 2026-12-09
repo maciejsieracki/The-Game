@@ -53,7 +53,15 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Imports
 
-import { exportSharedWarEpisodes, importSharedWarEpisodes } from './game/diplomacy-shared-war-proposal';
+import {
+  exportSharedWarEpisodes,
+  importSharedWarEpisodes,
+  getSharedWarEpisodeState,
+  grantSharedWarTrust,
+  canProposeSharedWar,
+  evaluateSharedWarAcceptance,
+  type SharedWarProposalCtx,
+} from './game/diplomacy-shared-war-proposal';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -14521,6 +14529,72 @@ async function boot(): Promise<void> {
       updateHud();
       wireUnitRendererRingStance();
       return true;
+    }
+
+    /** R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A (r2): wspólna wojna AI↔AI — wpięcie modułu
+     * diplomacy-shared-war-proposal.ts w silnik. Warunki i akceptacja z modułu (Q117=A).
+     * Pary z udziałem gracza na razie poza zakresem (ALLY1B / osobna ścieżka propozycji). */
+    function sharedWarBlockingPactBetween(b: number, x: number): boolean {
+      return isPeaceLockedBetween(b, x)
+        || hasTreaty(activeDeals, b, x, RodzajTraktatu.PaktNieagresji)
+        || allianceFormalKindBetween(activeDeals, b, x) !== null;
+    }
+
+    function sharedWarCtxFor(a: number, b: number, x: number): SharedWarProposalCtx {
+      return {
+        aAtWarWithX: getDiploRelation(a, x).status === 'wojna',
+        bAtWarWithX: getDiploRelation(b, x).status === 'wojna',
+        bAtWarWithA: getDiploRelation(a, b).status === 'wojna',
+        xIsBarbarian: isBarbarian(x),
+        xIsB: x === b,
+        bXBlockingPact: sharedWarBlockingPactBetween(b, x),
+        turn,
+        eraForcedWar: false,
+        bIsAiInStoneAge: empireEpochForOwner(b) === 1,
+        bActiveWarCount: countActiveWarsForOwnerExcludingBarbarians(b),
+      };
+    }
+
+    /** Deklaracja wojny B→X przez wspólną propozycję: bez kary Wiarygodności (dopisek 5),
+     * z tym samym łańcuchem skutków co zwykłe wypowiedzenie (zerwanie traktatów, obowiązki sojuszników). */
+    function declareSharedWarOnX(b: number, x: number): boolean {
+      if (!warLimitAllowsDeclaration(b, x, 'naturalna')) return false;
+      breakTreatiesOnWar(b, x, false, { bezKary: true });
+      applyAllianceObligationsOnWar(b, x);
+      setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
+      setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'naturalna'));
+      zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');
+      return true;
+    }
+
+    /** Przebieg propozycji wspólnej wojny AI→AI na tę turę: każdy AI-A walczący z AI-X proponuje
+     * pierwszemu (wg id) AI-B, który może dołączyć; po akceptacji B wypowiada wojnę X, a para A↔B
+     * dostaje jednorazowo +wspolnaWojnaZaufanie Zaufania (epizod = para + X + tura startu). */
+    function runAiAiSharedWarProposals(): void {
+      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o));
+      for (const a of owners) {
+        let done = false;
+        for (const x of owners) {
+          if (done || x === a || getDiploRelation(a, x).status !== 'wojna') continue;
+          for (const b of owners) {
+            if (b === a || b === x) continue;
+            const ctx = sharedWarCtxFor(a, b, x);
+            if (canProposeSharedWar(ctx) !== 'ok') break;
+            if (evaluateSharedWarAcceptance(ctx) !== 'ok') continue;
+            if (!declareSharedWarOnX(b, x)) continue;
+            const granted = grantSharedWarTrust(
+              getDiploRelation(a, b).zaufanie, getSharedWarEpisodeState(), a, b, x, turn,
+            );
+            if (granted.granted) {
+              setDiploRelation(a, b, { ...getDiploRelation(a, b), zaufanie: granted.trust });
+            }
+            importSharedWarEpisodes(granted.episodes.granted);
+            console.log(`[Dyplomacja] Wspolna wojna: AI${b} dolacza do wojny AI${a} przeciw AI${x}`);
+            done = true;
+            break;
+          }
+        }
+      }
     }
 
     /** Wypowiedzenie wojny między dowolnymi państwami (ultimatum / odmowa negocjacji).
@@ -48761,6 +48835,13 @@ async function boot(): Promise<void> {
               } catch (eSurplus) {
                 console.error(`[AI] Zasada 3 (nadwyzka ulepszen) owner=${ownerId} error:`, eSurplus);
               }
+            }
+
+            // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: wspólna wojna AI↔AI (po pętli komend, przed CUDA-AI).
+            try {
+              runAiAiSharedWarProposals();
+            } catch (eSharedWar) {
+              console.error('[Dyplomacja] Blad wspolnej wojny AI:', eSharedWar);
             }
 
             // CUDA-AI (Maciej C-CUDA-AI=A, 2026-07-23): AI pełnych cywilizacji rozważa

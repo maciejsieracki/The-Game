@@ -1,11 +1,21 @@
-STATUS: BLOCK
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
-TEMAT: R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1 (zakres rundy: ALLY1A — wspólna wojna przeciw X)
-GOAL: Propozycja „wspólnej wojny przeciw X" (A w wojnie z X proponuje B; B przyjmuje prawie zawsze, Q117=A); po akceptacji B wypowiada wojnę X, para A↔B +90 Zaufania raz na epizod, wymóg Relacji na sojusz zniesiony na czas wspólnej wojny (Q118=A).
-ZMIANY/COMMIT: baza 208e3dc38. Nowe pliki: gra/src/game/diplomacy-shared-war-proposal.ts (czysta logika: warunki wstępne, decyzja akceptacji, R1/R2, premia +90 raz na epizod z clampem, rdzeń sojuszu po wspólnej wojnie); gra/tools/diplo-shared-war-proposal-test.cjs (testy na prawdziwym module przez esbuild); ten raport. Brak zmian w main.ts, diplomacy.ts, ai.ts, panelu, gra/data.
-TESTY: node gra/tools/diplo-shared-war-proposal-test.cjs -> WSZYSTKO ZIELONE (30 asercji: warunki wstępne, odmowy B-w-wojnie-z-X/A, blokada pokoju, R1 tura 39/40 i wyjątek epoki, R2 Kamień, +90 clamp, brak podwójnej premii, rdzeń sojuszu). tsc --noEmit: tylko znany przedistniejący błąd src/ui/eventViewport.ts(38,24). NIE WYKONANO: testy mutacji, bramki referencyjne (5), testy regresji diplomacy*/alliance*, determinizm w partii, zapis/wczytanie, pomiar 60-turowy.
-BLOKADY: (1) Wpięcie do silnika NIE wykonane: brak komendy propozycji A→B i AI→AI w pętli wykonawczej main.ts (~l.45545–45595), akcji gracza w oknie dyplomacji, zdarzenia w karcie „Wspólna wojna z A przeciw X", deklaracji wojny B↔X przez standardowy kanał (breakTreatiesOnWar, applyAllianceObligationsOnWar) po akceptacji, wpięcia premii +90 w applyDiplomaticEvent, wiersza „Wspólna wojna" w diplomacy-factors.ts. (2) Parametry nie przeniesione do gra/data/diplomacy.json (wspolnaWojnaZaufanie=90 jest na razie stałą w module; wymagane przez dispatch). (3) Wymóg Relacji w allianceCoreMet nie podpięty: funkcja allianceCoreMetDuringSharedWar istnieje, ale nie jest wywoływana. (4) Brak zapisu stanu epizodów (granted) w save. (5) Parametr sharedWarActive dostarczy wywołujący, którego jeszcze nie ma.
-RUNDY: 1/5. Ostatni werdykt: brak (pierwsza runda). Decyzja wymagana: nie. ZAŁOŻENIE: rdzeń sojuszu traktujemy jako nazwany czynnik „Wspólna wojna" (do potwierdzenia w rundzie 2).
-NASTĘPNY KROK: Runda 2 (ten sam ID): wpięcie komendy AI→AI i gracz→AI oraz deklaracji wojny po akceptacji w main.ts; przeniesienie parametru do gra/data/diplomacy.json z mirror w diplomacy.ts; testy macierzy w silniku, zapis/wczytanie, regresje.
-ZAŁOŻENIA: (a) „Wspólna wojna" widoczna jako czynnik w panelu (nie zdefiniowana w kodzie tej rundy); (b) relacja zniesiona do progu, nie do zera; (c) maksimum poziomu trudności nieistotne dla tej części (logika bez poziomów).
+TEMAT: R-WEB-DIPLO-AI-ALLIANCES-STAGE1-SHARED-ENEMY-Q1 (etap ALLY1A, runda 2/5)
+GOAL: wpiac modul wspolnej wojny (diplomacy-shared-war-proposal.ts) w silnik: AI<->AI propozycja wspolnej wojny przeciw X, akceptacja z modulu, wypowiedzenie wojny przez B tym samym lancuchem skutkow (bez kary Wiarygodnosci), jednorazowe +90 Zaufania dla pary A<->B na epizod.
+ZMIANY/COMMIT: gra/src/main.ts (import modulu; sharedWarBlockingPactBetween, sharedWarCtxFor, declareSharedWarOnX, runAiAiSharedWarProposals; wywolanie po petli wlascicieli AI, przed CUDA-AI); gra/tools/diplo-shared-war-engine-test.cjs (nowy); ten raport.
+TESTY:
+- gra/tools/diplo-shared-war-engine-test.cjs: 34 pass / 0 fail (bramki W1, akceptacja W2 z R1/R2/epoka, +90 clamp i idempotencja na epizod W3, zapis/wczytanie W4, rdzen sojuszu W5, wiring main.ts W6, 4 mutanty wykryte).
+- tsc --noEmit: tylko znany przedistniejacy blad gra/src/ui/eventViewport.ts(38,24).
+- Regresje (exit 0): alliance-war-obligation-test 14/0; city-state-alliance-test 74/0; ai-test 297/0; diplomacy-barbarian-cooperation-test 10/0; ai-ai-alliance-limit-test 4/4 mutantow.
+- NIE ZMIERZONO: 5 bramek referencyjnych, determinizm x2, zapis->wczytanie w polowie partii na zywo, pelne testy diplomacy-*, pomiar 60 tur (KROK 5).
+BLOKADY / LUKI:
+1. Relief rdzenia sojuszu (Q118=A): allianceCoreMetDuringSharedWar istnieje w module, ale NIE jest podpiete do wywolan allianceCoreMet (diplomacy.ts:1430, ai-ai-treaty-evaluate.ts:235, ai.ts:7881, diplomacy-proposals.ts:1734). Brak sharedWarActive w ctx.
+2. Sciezka gracz<->AI (AI->gracz oferta, gracz->AI przycisk „Zaproponuj wspolna wojne”) NIE wdrozona. Pary z graczem wykluczone z runAiAiSharedWarProposals (filtr isHuman).
+3. Wiersz czynnika „Wspolna wojna” w diplomacy-factors.ts NIE dodany; brak tekstow w panelu i karty zdarzenia.
+4. Komenda AI nie przechodzi przez union AIDiplomacyCommand ani petle komend (main.ts ~48560): wykonanie bezposrednie w runAiAiSharedWarProposals (jeden przebieg na ture, pierwszy wg id).
+5. Zapis: epizody zapisywane juz wczesniej (save.ts sharedWarGranted, main.ts export/import); nie dodawano nowych pol.
+6. Pomiar 60 tur (KROK 5) NIE ZMIERZONO.
+RUNDY: 2/5 (runda 1: Evaluator FAIL, Obrona BLOCK; runda 2: wpiecie rdzenia w silnik, luki 1-4 zgloszone).
+NASTEPNY KROK: runda 3 — podpiac relief (pkt 1) do allianceCoreMet/ctx; wiersz czynnika i zdarzenie (pkt 3); test macierzy na prawdziwym silniku; pomiar KROK 5 po zakonczeniu.
 DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: wspolna wojna AI<->AI dziala teraz w kazdej partii (zmienia przebieg AI); przed integracja wymagany pomiar wplywu (liczba propozycji/akceptacji, bloki) i pelne regresje diplomacy-*.
