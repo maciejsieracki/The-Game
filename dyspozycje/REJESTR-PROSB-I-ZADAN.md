@@ -12704,3 +12704,5 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - 2026-12-09 UTC — ODPOWIEDZI WŁAŚCICIELA Q114=B, Q115=B, Q116=B (turniej C-018 zakończony wcześniej): silny „wróg mojego wroga” + pełne sojusze komputerów; długa pamięć wspólnej wojny; koalicja przeciw liderowi (gracz najsilniejszy) z ostrzeżeniem i limitem 2; ECHO w PYTANIA-OTWARTE.md; wykonanie etapami ALLY1→ALLY2→ALLY3 po KNIFE i pomiarze bazowym.
 
 - 2026-12-09 UTC — UTOCZNIENIE WŁAŚCICIELA do Q116=B (czat): dwie cywilizacje z zerowym Zaufaniem do gracza, które osobno są za słabe na wypowiedzenie wojny, zawiązują sojusz; ich siły liczone razem — gdy suma > 80% siły gracza, mogą wspólnie wypowiedzieć wojnę. Zapisane w PYTANIA-OTWARTE.md, trafia do dispatchu ALLY3.
+
+- 2026-12-09 UTC — UTOCZNIENIE 2 WŁAŚCICIELA do Q116=B (czat): w koalicji przeciw graczowi pomijany jest wymóg minimalnego wzajemnego Zaufania/Relacji między koalicjantami; sojusz zawiera się automatycznie (≈100% skłonności) z powodu bardzo niskiego Zaufania do gracza. Zapisane w PYTANIA-OTWARTE.md; trafia do dispatchu ALLY3.
