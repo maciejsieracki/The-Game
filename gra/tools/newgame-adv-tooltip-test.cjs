@@ -164,7 +164,16 @@ async function main() {
 
   // file:// is blocked in some managed Chromium environments before the app loads.
   // Serve the single-file Vite bundle over loopback HTTP so this test exercises the UI.
-  const server = http.createServer((_req, res) => {
+  // Od R-WEB-BUILD-SPLIT-AUDIO-SIDECAR-Q1 (41d2b9f74) build ładuje audio z plików-sąsiadów
+  // audio-pack-N.js (<script src>). Serwer musi je oddać jako JS, inaczej przeglądarka dostaje HTML
+  // i zgłasza SyntaxError "Unexpected token '<'" (fałszywy błąd harnessu, nie gry).
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
+    if (/^\/audio-pack-\d+\.js$/.test(pathname)) {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+      fs.createReadStream(path.join(OUT_DIR, pathname.slice(1))).pipe(res);
+      return;
+    }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     fs.createReadStream(path.join(OUT_DIR, 'index.html')).pipe(res);
   });

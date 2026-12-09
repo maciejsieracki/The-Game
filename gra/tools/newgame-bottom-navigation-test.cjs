@@ -63,6 +63,13 @@ async function serveBundleOverHttp() {
       response.writeHead(204).end();
       return;
     }
+    // Pliki-sąsiedzi audio (R-WEB-BUILD-SPLIT-AUDIO-SIDECAR-Q1, 41d2b9f74) są częścią buildu i muszą
+    // być oddane; brak = fałszywe 404 w konsoli, które maskowało prawdziwą asercję „zero błędów konsoli”.
+    if (/^\/audio-pack-\d+\.js$/.test(pathname)) {
+      response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+      fs.createReadStream(path.join(OUT_DIR, pathname.slice(1))).pipe(response);
+      return;
+    }
     if (pathname !== '/') {
       response.writeHead(404).end();
       return;
