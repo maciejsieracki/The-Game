@@ -526,6 +526,8 @@ type ShowTechDiscoveryNoticeOpts = {
   eraIndex: number;
   /** Awans epoki zachowuje dotychczasowy nagłówek; completion i preview są jawne. */
   kind?: 'era' | 'completion' | 'preview';
+  /** Supplied only by the actual full-screen tree node opener. */
+  opaqueTreePreviewSurface?: HTMLElement;
   onOpenTree?: () => void;
   /** Opcjonalna, osobna akcja wyboru/rozpoczęcia badania z karty podglądu. */
   onStartResearch?: () => void;
@@ -700,6 +702,33 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
 }
 
 /** Nowa ścieżka (T3): `technologyAdapter.ts` + `renderEntityCard` (wspólny kontrakt T1/T1b). */
+// F977 preview-only bridge. Keep the existing icon until this exact image is ready.
+function mountPotteryTreePreviewArt(card: HTMLElement): void {
+  const header = card.querySelector<HTMLElement>('.entity-card-header.entity-card-diorama');
+  const stage = header?.querySelector<HTMLElement>(':scope > .entity-card-diorama-stage');
+  if (!header || !stage || stage.querySelector('.tdn-pottery-tree-illustration')) return;
+  const image = document.createElement('img');
+  image.className = 'tdn-pottery-tree-illustration';
+  image.alt = POTTERY_EVENT_ART.imageAlt;
+  image.dataset.sourceSha256 = '57d8a69e9e17b737718738cac8a968da3a1a5ce851bc6bac2c9d52a223a0d867';
+  image.hidden = true;
+  const abandon = () => {
+    header.classList.remove('tdn-pottery-tree-art-ready');
+    image.remove();
+  };
+  image.addEventListener('load', () => {
+    if (!card.isConnected || image.parentElement !== stage || !image.naturalWidth) {
+      abandon();
+      return;
+    }
+    image.hidden = false;
+    header.classList.add('tdn-pottery-tree-art-ready');
+  }, { once: true });
+  image.addEventListener('error', abandon, { once: true });
+  stage.appendChild(image);
+  image.src = POTTERY_EVENT_ART.imageUrl;
+}
+
 function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDiscoveryNoticeOpts): void {
   ensureStyles();
   ensureEntityCardOverrideStyles();
@@ -784,7 +813,46 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   // Zamknięcie karty technologii zamyka OBIE karty (wymóg 7 dyspozycji): satelita żyje
   // wewnątrz tego hosta, więc `host.remove()` usuwa ją razem z nim — zostaje tylko zdjęcie
   // jej wpisu ze stosu Esc, żeby stos nie trzymał martwego domknięcia.
-  const close = () => { popOverlay(SIDE_OVERLAY_ID); popOverlay(OVERLAY_ID); unbindTechNoticeFit(); host.remove(); };
+  const opaqueTree = isPreview && id === 'garncarstwo' ? opts.opaqueTreePreviewSurface : undefined;
+  const close = (restoreTreeFocus = false) => {
+    popOverlay(SIDE_OVERLAY_ID);
+    popOverlay(OVERLAY_ID);
+    unbindTechNoticeFit();
+    host.remove();
+    if (!restoreTreeFocus || !opaqueTree?.isConnected || opaqueTree.hidden
+        || opaqueTree.getAttribute('aria-hidden') === 'true'
+        || document.activeElement !== document.body) return;
+    // The tree action re-renders its nodes synchronously. Find the live opener
+    // inside the originating tree after closing rather than retaining a stale node.
+    const opener = opaqueTree.querySelector<HTMLElement>('.civ-ttv-tn[data-id="garncarstwo"] .ttv-info-ic');
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    const right = left + (viewport?.width ?? window.innerWidth);
+    const bottom = top + (viewport?.height ?? window.innerHeight);
+    const shell = opaqueTree.getBoundingClientRect();
+    const usable = (target: HTMLElement | null, clip?: DOMRect): target is HTMLElement => {
+      if (!target?.isConnected || !opaqueTree.contains(target) || target.tabIndex < 0
+          || target.matches(':disabled,[aria-disabled="true"]')
+          || target.closest('[inert],[hidden],[aria-hidden="true"]')
+          || getComputedStyle(target).visibility !== 'visible') return false;
+      const r = target.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0
+          || r.left < Math.max(left, shell.left, clip?.left ?? left)
+          || r.top < Math.max(top, shell.top, clip?.top ?? top)
+          || r.right > Math.min(right, shell.right, clip?.right ?? right)
+          || r.bottom > Math.min(bottom, shell.bottom, clip?.bottom ?? bottom)) return false;
+      const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      return hit !== null && target.contains(hit);
+    };
+    const treeViewport = opener?.closest('.civ-ttv-vp');
+    if (treeViewport && usable(opener, treeViewport.getBoundingClientRect())) {
+      opener.focus({ preventScroll: true });
+    } else {
+      const back = opaqueTree.querySelector<HTMLButtonElement>('button.civ-ttv-back');
+      if (usable(back)) back.focus({ preventScroll: true });
+    }
+  };
 
   const actions: EntityCardAction[] = [];
   if (opts.onStartResearch) {
@@ -796,7 +864,7 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   if (opts.onOpenTree) {
     actions.push({
       id: 'tree', label: 'Otwórz drzewo', kind: actions.length > 0 ? 'secondary' : 'primary',
-      onClick: () => { opts.onOpenTree?.(); close(); },
+      onClick: () => { opts.onOpenTree?.(); close(true); },
     });
   }
 
@@ -810,16 +878,18 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
 
   const card = renderEntityCard(finalData);
   card.classList.add('tdn-entity-card-v2');
-  addTdnCloseButton(card, 'Zamknij kartę technologii', close);
+  if (opaqueTree) card.classList.add('tdn-garncarstwo-tree-preview');
+  addTdnCloseButton(card, 'Zamknij kartę technologii', () => close(true));
 
   host.innerHTML = `<div class="tdn-back"></div><div class="tdn-stage"></div>`;
-  host.querySelector('.tdn-back')?.addEventListener('click', close);
+  host.querySelector('.tdn-back')?.addEventListener('click', () => close());
   const stage = host.querySelector('.tdn-stage') as HTMLElement;
   stage.appendChild(card);
   wireSideCardLinks(card, host, stage);
   document.body.appendChild(host);
   unbindTechNoticeFit();
-  techNoticeFit = bindEventViewport(host);
+  if (opaqueTree?.isConnected) mountPotteryTreePreviewArt(card);
+  techNoticeFit = bindEventViewport(host, undefined, opaqueTree);
   pushOverlay(OVERLAY_ID, close);
 }
 
@@ -1055,6 +1125,28 @@ function ensureEntityCardOverrideStyles(): void {
 #${HOST_ID} .tdn-side-card .entity-card-diorama-stage{padding-bottom:72px;}
 #${HOST_ID} .tdn-entity-card-v2 .entity-card-diorama-ground,
 #${HOST_ID} .tdn-side-card .entity-card-diorama-ground{bottom:70px;}
+#${HOST_ID} .tdn-garncarstwo-tree-preview .tdn-pottery-tree-illustration{display:none;}
+#${HOST_ID} .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready .tdn-pottery-tree-illustration:not([hidden]){
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+}
+#${HOST_ID} .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready
+  :is(.entity-card-diorama-ground,.entity-card-medallion){visibility:hidden;}
+/* Garncarstwo mobile from the full-screen tree: full original art and then title,
+   while the native sticky close and action row keep their existing stacking. */
+@media(max-width:480px){
+  #${HOST_ID}[data-event-opaque-mobile-underlay] .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready{
+    height:auto; isolation:isolate;
+  }
+  #${HOST_ID}[data-event-opaque-mobile-underlay] .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready::after{display:none;}
+  #${HOST_ID}[data-event-opaque-mobile-underlay] .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready .entity-card-diorama-stage{
+    position:relative;inset:auto;width:100%;height:auto;max-height:226px;
+    aspect-ratio:16/9;padding:0;background:#121820;
+  }
+  #${HOST_ID}[data-event-opaque-mobile-underlay] .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready .tdn-pottery-tree-illustration:not([hidden]){object-fit:contain;}
+  #${HOST_ID}[data-event-opaque-mobile-underlay] .tdn-garncarstwo-tree-preview:not(.entity-card--compact) .tdn-pottery-tree-art-ready .entity-card-title-wrap{
+    position:relative;inset:auto;padding:4px 14px;background:#121820;
+  }
+}
 #${HOST_ID} .tdn-entity-controls{position:sticky;top:0;z-index:10;min-height:36px;
   display:flex;justify-content:flex-end;align-items:center;padding:4px 9px;box-sizing:border-box;
   background:#121820;border-bottom:1px solid rgba(232,216,138,.18);}

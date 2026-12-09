@@ -16,12 +16,23 @@ html:has(body [data-event-hud-suppressed]:not([hidden])) > .civ-perf-chip{
 }
 
 /** Measures in viewport coordinates, then converts to the transformed host's CSS pixels. */
-export function bindEventViewport(host: HTMLElement, onCompact?: (compact: boolean) => void) {
+export function bindEventViewport(
+  host: HTMLElement,
+  onCompact?: (compact: boolean) => void,
+  opaqueMobileUnderlay?: HTMLElement,
+) {
   installCompactHudStyle();
   let frame = 0, stopped = false;
   const viewport = window.visualViewport;
   const observed = new Set<Element>();
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => schedule());
+  const observeUnderlay = opaqueMobileUnderlay && typeof MutationObserver !== 'undefined'
+    ? new MutationObserver(() => schedule()) : null;
+  if (opaqueMobileUnderlay) {
+    observer?.observe(opaqueMobileUnderlay);
+    observeUnderlay?.observe(opaqueMobileUnderlay, { attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
+    if (opaqueMobileUnderlay.parentElement) observeUnderlay?.observe(opaqueMobileUnderlay.parentElement, { childList: true });
+  }
   function refresh() {
     if (stopped || !host.isConnected || !host.offsetWidth || !host.offsetHeight) return;
     const rect = host.getBoundingClientRect();
@@ -35,7 +46,7 @@ export function bindEventViewport(host: HTMLElement, onCompact?: (compact: boole
     if (right <= left || bottom <= top) return;
     let hudTop = top, hudBottom = bottom;
     const scan = (selector: string, topEdge: boolean) => {
-      for (const el of document.querySelectorAll(selector)) {
+      for (const el of Array.from(document.querySelectorAll(selector))) {
         if (observer && !observed.has(el)) { observed.add(el); observer.observe(el); }
         const b = el.getBoundingClientRect();
         // A collapsed bar still has geometry: reserve it again as soon as the screen expands.
@@ -45,7 +56,17 @@ export function bindEventViewport(host: HTMLElement, onCompact?: (compact: boole
         else hudBottom = Math.min(hudBottom, Math.max(top, b.top));
       }
     };
-    scan(TOP_HUD, true); scan(BOTTOM_HUD, false);
+    // Opt in only when the opaque tree still covers the actual host, at unpinched
+    // phone width. Otherwise restore ordinary in-game HUD reservation immediately.
+    const tree = opaqueMobileUnderlay;
+    const t = tree?.getBoundingClientRect();
+    const cs = tree && getComputedStyle(tree);
+    const covered = Boolean(tree?.isConnected && !tree.hidden && tree.getAttribute('aria-hidden') !== 'true'
+      && t && cs?.display !== 'none' && cs?.visibility === 'visible' && Number(cs.opacity) === 1
+      && (viewport?.scale ?? 1) === 1 && window.matchMedia('(max-width: 480px)').matches
+      && t.left <= left + 1 && t.right >= right - 1 && t.top <= top + 1 && t.bottom >= bottom - 1);
+    if (tree) host.toggleAttribute('data-event-opaque-mobile-underlay', covered);
+    if (!covered) { scan(TOP_HUD, true); scan(BOTTOM_HUD, false); }
     const xGap = Math.min(7 * zx, (right - left) / 4);
     const footer = host.querySelector<HTMLElement>('.wood-tech-pilot__footer,.cww-foot,.tdn-foot,.tech-event-route-nav,.civ-ccn-foot,.cen-btnrow,.tn-btnrow,.wn-btnrow');
     const minDialogHeight = Math.max(110, (footer?.offsetHeight ?? 0) + 32);
@@ -85,6 +106,8 @@ export function bindEventViewport(host: HTMLElement, onCompact?: (compact: boole
       stopped = true;
       if (frame) cancelAnimationFrame(frame);
       observer?.disconnect();
+      observeUnderlay?.disconnect();
+      if (opaqueMobileUnderlay) host.removeAttribute('data-event-opaque-mobile-underlay');
       observed.clear();
       window.removeEventListener('resize', schedule);
       viewport?.removeEventListener('resize', schedule);

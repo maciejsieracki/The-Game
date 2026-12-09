@@ -923,12 +923,28 @@ function bindViewportInteractions(): void {
 
   const openTechPreview = (node: TreeNode, st: string | null): void => {
     if (st === 'lk' || st === 'ip' || st === 'od' || st === 'av') {
+      const previewTree = node.id === 'garncarstwo' ? overlayEl : null;
+      const previewOwner = activeOwner;
       showTechDiscoveryNotice({
         techName: node.nazwa,
         eraIndex: 1,
         kind: 'preview',
+        ...(previewTree ? { opaqueTreePreviewSurface: previewTree } : {}),
         onStartResearch: st === 'av' ? () => tryStartResearch(node) : undefined,
-        onOpenTree: () => showTechTreeView(activeOwner),
+        onOpenTree: () => {
+          if (previewTree?.isConnected && previewTree === overlayEl && previewOwner === activeOwner
+              && isTechTreeViewOpen() && window.matchMedia('(max-width: 480px)').matches
+              && (window.visualViewport?.scale ?? 1) === 1) {
+            // This action returns to the tree already under the preview.
+            // Refresh its nodes and stack entry without fitting the whole tree
+            // over the user's current pan/zoom (which can hide the live info button).
+            render();
+            applyTransform();
+            pushOverlay('tech-tree', handleTechTreeEscape);
+          } else {
+            showTechTreeView(activeOwner);
+          }
+        },
       });
     }
   };
