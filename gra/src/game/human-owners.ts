@@ -69,3 +69,25 @@ export function nextHumanSeat(seats: HumanSeats): number | null {
 export function isHotSeat(seats: HumanSeats): boolean {
   return seats.humanOwnerIds.length > 1;
 }
+
+/**
+ * R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: walidacja pola zapisu
+ * `hotSeatFinishedOwnerIds` (fotele, które już zakończyły turę w bieżącej rundzie).
+ * Zwraca wyłącznie id należące do `humanOwnerIds`, bez duplikatów, w kolejności
+ * wejścia. Wartości spoza zbioru foteli (i nie-liczby) są ignorowane. Brak pola
+ * lub nie-tablica = pusty wynik (zgodność wsteczna ze starymi zapisami).
+ */
+export function sanitizeFinishedHumanSeats(
+  raw: unknown,
+  humanOwnerIds: readonly number[],
+): number[] {
+  if (!Array.isArray(raw)) return [];
+  const out: number[] = [];
+  for (const v of raw) {
+    if (typeof v !== 'number' || !Number.isInteger(v)) continue;
+    if (!humanOwnerIds.includes(v)) continue;
+    if (out.includes(v)) continue;
+    out.push(v);
+  }
+  return out;
+}

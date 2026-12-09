@@ -1606,6 +1606,7 @@ import {
 import { isMajorAiOwner } from './game/owner-utils';
 import {
   type HumanSeats, HUMAN_OWNER_PRIMARY, isAiOwner, isHotSeat, isHumanOwner, nextHumanSeat,
+  sanitizeFinishedHumanSeats,
 } from './game/human-owners';
 import {
   pickAutoImprovements,
@@ -10595,6 +10596,11 @@ async function boot(): Promise<void> {
       // "skończone" z sesji SPRZED Nowej gry/loadu do nowej gry z tymi samymi ownerId --
       // pierwszy koniec tury po loadzie mógł natychmiast uznać rundę za kompletną i przejść
       // świat, mimo że żaden fotel załadowanej gry jeszcze nie grał w tej rundzie.
+      // R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: to czyszczenie jest tylko
+      // częścią resetu sesji. Load zapisu z połowy rundy odtwarza zbiór z pola
+      // `hotSeatFinishedOwnerIds` w `restoreGameFromSave()`, które działa PO tym resecie
+      // (`prepareSessionForLoad()` wołane przed nim). Nowa gra (`doStartGame`) nie ma zapisu
+      // i zostaje z pustym zbiorem.
       seatsFinishedThisRound.clear();
       // N2 (Evaluator, werdykt 6936d4d3, 2026-08-16): ta sama klasa wycieku co F4 wyżej —
       // awans epoki w trakcie fazy EOT ustawia pending toast, a load innej gry w tym oknie
@@ -43076,6 +43082,12 @@ async function boot(): Promise<void> {
         gracze: graczeSave,
         humanOwnerIds: humanSeats.humanOwnerIds.slice(),
         activeHumanOwnerId: humanSeats.activeHumanOwnerId,
+        // R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: fotele, które już skończyły turę
+        // w bieżącej rundzie (zapis w połowie rundy). Pole dopisywane TYLKO gdy zbiór niepusty;
+        // stary zapis / granica rundy = brak pola = pusty zbiór przy wczytaniu.
+        ...(seatsFinishedThisRound.size > 0
+          ? { hotSeatFinishedOwnerIds: Array.from(seatsFinishedThisRound) }
+          : {}),
         wzrostLudnosciPaceV85: gamePopulationGrowthPace,
         autoMarch: marchSave.autoMarch,
         plannedMarches: marchSave.plannedMarches,
@@ -53185,6 +53197,14 @@ async function boot(): Promise<void> {
         humanOwnerIds: saved.humanOwnerIds.slice(),
         activeHumanOwnerId: saved.activeHumanOwnerId,
       };
+      // R-WEB-HOTSEAT-LOAD-MIDROUND-SEATS-FINISHED-RESET-FIX-Q1: odtworzenie kolejki foteli
+      // z połowy rundy. Wykonywane PO `prepareSessionForLoad()` (które czyści zbiór przez
+      // `resetEndTurnBlockers`) i PRZED wznowieniem kolejki. Walidacja: tylko id z
+      // `humanOwnerIds`, bez duplikatów; stary zapis bez pola = pusty zbiór.
+      seatsFinishedThisRound.clear();
+      for (const oid of sanitizeFinishedHumanSeats(saved.hotSeatFinishedOwnerIds, humanSeats.humanOwnerIds)) {
+        seatsFinishedThisRound.add(oid);
+      }
       restoreHumanCivOwnerMaps(saved, humanSeats.humanOwnerIds);
       // UWAGA (alias): `exploredByHuman.get(HUMAN_OWNER_PRIMARY)` jest DZIŚ dosłownie
       // `explored` (main.ts ok. 10409, ten sam obiekt Set, nie kopia) -- zliczne inne
