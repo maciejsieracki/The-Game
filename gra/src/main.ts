@@ -14596,10 +14596,23 @@ async function boot(): Promise<void> {
               getDiploRelation(a, b).zaufanie, getSharedWarEpisodeState(), a, b, x, turn,
             );
             if (granted.granted) {
+              const trustBefore = getDiploRelation(a, b).zaufanie;
               setDiploRelation(a, b, { ...getDiploRelation(a, b), zaufanie: granted.trust });
+              // Widoczność w panelu dyplomacji: wiersz czynnika „Wspólna wojna” (realna delta po clamp).
+              recordDiploFactor(a, b, 'wspolna_wojna', granted.trust - trustBefore);
             }
             importSharedWarEpisodes(granted.episodes.granted);
             console.log(`[Dyplomacja] Wspolna wojna: AI${b} dolacza do wojny AI${a} przeciw AI${x}`);
+            // Komunikat dla gracza tylko, gdy zna wszystkie trzy strony (wzorzec komunikatów dyplomacji AI).
+            const seesOwner = (o: number): boolean =>
+              getDiplomaticContacts().has(o) || diplomaticallyDiscoveredOwnersSet().has(o);
+            if (seesOwner(a) && seesOwner(b) && seesOwner(x)) {
+              showHintMessage(
+                `Wspólna wojna: ${ownerDiploLabel(b)} dołącza do ${ownerDiploLabel(a)} przeciw ${ownerDiploLabel(x)} — ` +
+                `mogą od razu zawrzeć sojusz`,
+                5000,
+              );
+            }
             done = true;
             break;
           }

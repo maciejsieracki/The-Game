@@ -58,6 +58,8 @@ export const DIPLO_FACTOR_LABELS_PL: Record<string, string> = {
   handel_pn: 'Rozszerzenie handlu',
   wspolny_wrog: 'Wspólny wróg — nawiązanie kooperacji',
   wspolny_wrog_respekt: 'Wspólny wróg — akceptacja',
+  // ALLY1A: premia Zaufania za przyjętą wspólną wojnę (na jej czas sojusz nie wymaga Relacji).
+  wspolna_wojna: 'Wspólna wojna z tym samym wrogiem (sojusz bez wymogu Relacji na czas wojny)',
   pomoc_sojusznikowi: 'Pomoc w wojnie (historia)',
   zlamana_obietnica: 'Złamana umowa (Ty)',
   zlamana_obietnica_ai: 'Złamana umowa (przez AI, przeszłość)',
