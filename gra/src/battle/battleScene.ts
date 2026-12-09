@@ -10577,6 +10577,8 @@ export class BattleScene {
         ru.routed || ru.dead || ru.removed || ru.struckRound === this.roundNo || !pick()) return;
     // KROK 2: wpis tylko w warstwie wyswietlania -- NIE do this.log (log bitwy jest porownywany przez testy/hashe).
     if (this._ffActive) return;
+    // Straz srodowiska bezglowego (testy node bez DOM) i brak kontenera sceny: hook wraca bez DOM.
+    if (typeof document === 'undefined' || !this.overlay) return;
     const el = document.createElement('div');
     el.textContent = 'Cios w następnej turze';
     Object.assign(el.style, {
