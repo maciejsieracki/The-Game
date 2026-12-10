@@ -1,5 +1,5 @@
 {
- "katalog": "baza-s1337",
+ "katalog": "r2-base-s1337",
  "ziarno": 1337,
  "tury": {
   "pierwsza": 2,
@@ -19,11 +19,11 @@
   "tempoKosztowJednostek": "wysoki",
   "readback": {
    "settings": {
-    "diplomacyWarLevel": "latwa",
+    "diplomacyWarLevel": "trudna",
     "kulturaReligiaLevel": null,
     "kulturaReligiaLevelAI": null,
     "wzrostSurowcowZEpoka": false,
-    "kosztJednostekPace": "niski",
+    "kosztJednostekPace": "wysoki",
     "difficulty": "hard"
    },
    "owners": [
@@ -57,9 +57,11 @@
   "tura": 40,
   "sojuszeAIAI": 0,
   "sojuszeAIAIPary": [],
-  "wojnyAIAI": 1,
+  "wojnyAIAI": 3,
   "wojnyAIAIPary": [
-   "7-13"
+   "1-4",
+   "7-13",
+   "16-19"
   ],
   "wojnyZGraczem": 1,
   "wojnyZGraczemKto": [
@@ -109,17 +111,37 @@
   "odcinki": []
  },
  "wojnyAIAI": {
-  "starty": 1,
-  "maxJednoczesnie": 1,
+  "starty": 3,
+  "maxJednoczesnie": 3,
   "startyLista": [
    {
+    "para": "1-4",
+    "tura": 40
+   },
+   {
     "para": "7-13",
+    "tura": 40
+   },
+   {
+    "para": "16-19",
     "tura": 40
    }
   ],
   "odcinki": [
    {
+    "para": "1-4",
+    "od": 40,
+    "do": 60,
+    "trwa": 20
+   },
+   {
     "para": "7-13",
+    "od": 40,
+    "do": 60,
+    "trwa": 20
+   },
+   {
+    "para": "16-19",
     "od": 40,
     "do": 60,
     "trwa": 20
@@ -692,9 +714,11 @@
    "tura": 40,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -717,9 +741,11 @@
    "tura": 41,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -742,9 +768,11 @@
    "tura": 42,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -767,9 +795,11 @@
    "tura": 43,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -792,9 +822,11 @@
    "tura": 44,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -817,9 +849,11 @@
    "tura": 45,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -842,9 +876,11 @@
    "tura": 46,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -867,9 +903,11 @@
    "tura": 47,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -892,9 +930,11 @@
    "tura": 48,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -917,9 +957,11 @@
    "tura": 49,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -942,9 +984,11 @@
    "tura": 50,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -967,9 +1011,11 @@
    "tura": 51,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -992,9 +1038,11 @@
    "tura": 52,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1017,9 +1065,11 @@
    "tura": 53,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1042,9 +1092,11 @@
    "tura": 54,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1067,9 +1119,11 @@
    "tura": 55,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1092,9 +1146,11 @@
    "tura": 56,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1117,9 +1173,11 @@
    "tura": 57,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1142,9 +1200,11 @@
    "tura": 58,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1167,9 +1227,11 @@
    "tura": 59,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "7-13"
+    "1-4",
+    "7-13",
+    "16-19"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [

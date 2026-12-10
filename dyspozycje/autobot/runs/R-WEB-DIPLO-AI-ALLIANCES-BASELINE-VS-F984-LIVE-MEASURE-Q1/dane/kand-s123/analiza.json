@@ -1,5 +1,5 @@
 {
- "katalog": "kand-s123",
+ "katalog": "r2-kand-s123",
  "ziarno": 123,
  "tury": {
   "pierwsza": 2,
@@ -19,11 +19,11 @@
   "tempoKosztowJednostek": "wysoki",
   "readback": {
    "settings": {
-    "diplomacyWarLevel": "latwa",
+    "diplomacyWarLevel": "trudna",
     "kulturaReligiaLevel": null,
     "kulturaReligiaLevelAI": null,
     "wzrostSurowcowZEpoka": false,
-    "kosztJednostekPace": "niski",
+    "kosztJednostekPace": "wysoki",
     "difficulty": "hard"
    },
    "owners": [
@@ -57,8 +57,9 @@
   "tura": 40,
   "sojuszeAIAI": 0,
   "sojuszeAIAIPary": [],
-  "wojnyAIAI": 2,
+  "wojnyAIAI": 3,
   "wojnyAIAIPary": [
+   "1-19",
    "4-10",
    "13-16"
   ],
@@ -83,9 +84,11 @@
   "tura": 60,
   "sojuszeAIAI": 0,
   "sojuszeAIAIPary": [],
-  "wojnyAIAI": 1,
+  "wojnyAIAI": 3,
   "wojnyAIAIPary": [
-   "4-10"
+   "1-19",
+   "4-10",
+   "7-13"
   ],
   "wojnyZGraczem": 1,
   "wojnyZGraczemKto": [
@@ -112,9 +115,13 @@
   "odcinki": []
  },
  "wojnyAIAI": {
-  "starty": 3,
-  "maxJednoczesnie": 2,
+  "starty": 6,
+  "maxJednoczesnie": 3,
   "startyLista": [
+   {
+    "para": "1-19",
+    "tura": 40
+   },
    {
     "para": "4-10",
     "tura": 40
@@ -124,28 +131,56 @@
     "tura": 40
    },
    {
+    "para": "1-19",
+    "tura": 51
+   },
+   {
     "para": "4-10",
-    "tura": 56
+    "tura": 57
+   },
+   {
+    "para": "7-13",
+    "tura": 60
    }
   ],
   "odcinki": [
    {
+    "para": "1-19",
+    "od": 40,
+    "do": 50,
+    "trwa": 10
+   },
+   {
     "para": "4-10",
     "od": 40,
-    "do": 55,
-    "trwa": 15
+    "do": 56,
+    "trwa": 16
    },
    {
     "para": "13-16",
     "od": 40,
-    "do": 60,
-    "trwa": 20
+    "do": 59,
+    "trwa": 19
+   },
+   {
+    "para": "1-19",
+    "od": 51,
+    "do": null,
+    "trwa": 10,
+    "otwarty": true
    },
    {
     "para": "4-10",
-    "od": 56,
+    "od": 57,
     "do": null,
-    "trwa": 5,
+    "trwa": 4,
+    "otwarty": true
+   },
+   {
+    "para": "7-13",
+    "od": 60,
+    "do": null,
+    "trwa": 1,
     "otwarty": true
    }
   ]
@@ -716,8 +751,9 @@
    "tura": 40,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -742,8 +778,9 @@
    "tura": 41,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -768,8 +805,9 @@
    "tura": 42,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -794,8 +832,9 @@
    "tura": 43,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -820,8 +859,9 @@
    "tura": 44,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -846,8 +886,9 @@
    "tura": 45,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -872,8 +913,9 @@
    "tura": 46,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -898,8 +940,9 @@
    "tura": 47,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -924,8 +967,9 @@
    "tura": 48,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -950,8 +994,9 @@
    "tura": 49,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1002,8 +1047,9 @@
    "tura": 51,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1028,8 +1074,9 @@
    "tura": 52,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1054,8 +1101,9 @@
    "tura": 53,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1080,8 +1128,9 @@
    "tura": 54,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1106,8 +1155,10 @@
    "tura": 55,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
+    "4-10",
     "13-16"
    ],
    "wojnyZGraczem": 1,
@@ -1133,7 +1184,7 @@
    "sojuszeAIAIPary": [],
    "wojnyAIAI": 2,
    "wojnyAIAIPary": [
-    "4-10",
+    "1-19",
     "13-16"
    ],
    "wojnyZGraczem": 1,
@@ -1157,8 +1208,9 @@
    "tura": 57,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1183,8 +1235,9 @@
    "tura": 58,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 2,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
+    "1-19",
     "4-10",
     "13-16"
    ],
@@ -1211,8 +1264,8 @@
    "sojuszeAIAIPary": [],
    "wojnyAIAI": 2,
    "wojnyAIAIPary": [
-    "4-10",
-    "13-16"
+    "1-19",
+    "4-10"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [
@@ -1235,9 +1288,11 @@
    "tura": 60,
    "sojuszeAIAI": 0,
    "sojuszeAIAIPary": [],
-   "wojnyAIAI": 1,
+   "wojnyAIAI": 3,
    "wojnyAIAIPary": [
-    "4-10"
+    "1-19",
+    "4-10",
+    "7-13"
    ],
    "wojnyZGraczem": 1,
    "wojnyZGraczemKto": [

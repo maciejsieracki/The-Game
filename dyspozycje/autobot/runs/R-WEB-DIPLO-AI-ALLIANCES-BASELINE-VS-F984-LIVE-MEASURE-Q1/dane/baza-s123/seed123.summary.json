@@ -15,7 +15,7 @@
     "aiOffersRejectAttempts": 0,
     "forcedPeaceAccepted": 0
   },
-  "wallSec": 388,
+  "wallSec": 581,
   "resumed": false,
   "rebalance": null,
   "unitCostPace": "wysoki",
@@ -24,11 +24,11 @@
   "mapHash": "484245e446e3133a",
   "readback": {
     "settings": {
-      "diplomacyWarLevel": "latwa",
+      "diplomacyWarLevel": "trudna",
       "kulturaReligiaLevel": null,
       "kulturaReligiaLevelAI": null,
       "wzrostSurowcowZEpoka": false,
-      "kosztJednostekPace": "niski",
+      "kosztJednostekPace": "wysoki",
       "difficulty": "hard"
     },
     "owners": [

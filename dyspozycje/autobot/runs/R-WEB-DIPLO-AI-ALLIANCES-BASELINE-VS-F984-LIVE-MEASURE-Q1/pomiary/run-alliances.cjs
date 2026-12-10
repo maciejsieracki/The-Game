@@ -101,6 +101,9 @@ if (!['niski', 'normalny', 'wysoki'].includes(PACE)) throw new Error('--pace: do
 const DIFFICULTY = arg('difficulty', 'trudny');
 /** ALLIANCEMEAS: liczba cywilizacji w kreatorze (Standardowy, epoka Brazu: max = 8 wg e-start-params.json skala_mapy). */
 const CIV_TYPES = parseInt(arg('civ-types', '8'), 10);
+/** OBRONA r2 (zarzut 1): --diplo latwa|normalna|trudna = poziom „Dyplomacja i wojna” ustawiany w haku startGame (overlay testowy civTest, identyczny w bazie i kandydacie). Domyslnie trudna = MAKSIMUM. */
+const DIPLO = arg('diplo', 'trudna');
+if (!['latwa', 'normalna', 'trudna'].includes(DIPLO)) throw new Error('--diplo: dozwolone latwa|normalna|trudna (podano ' + DIPLO + ')');
 /** ALLIANCEMEAS: read-back ustawien po starcie (trudnosc, tempo kosztow jednostek, liczba wlascicieli). */
 let READBACK = null;
 if (!['latwy', 'normalny', 'trudny'].includes(DIFFICULTY)) throw new Error('--difficulty: dozwolone latwy|normalny|trudny (podano ' + DIFFICULTY + ')');
@@ -325,7 +328,7 @@ async function openGame(ctx, { fresh }) {
     REBALANCE_FLAG_STATE = await page.evaluate((on) => window.__econRebalanceMeasure.setEnabled(on), REBALANCE_ARG);
   }
   if (START === 'newgame') {
-    await page.evaluate(([seed, difficulty, civTypes]) => window.__nnsMeasureDebug.startGame({ seed, difficulty, civTypes }), [SEED, DIFFICULTY, CIV_TYPES]);
+    await page.evaluate(([seed, difficulty, civTypes, diplo]) => window.__nnsMeasureDebug.startGame({ seed, difficulty, civTypes, diplomacyWarLevel: diplo }), [SEED, DIFFICULTY, CIV_TYPES, DIPLO]);
     await page.waitForFunction(() => { try { return window.__aiTradeWiringTestDebug.state().turn >= 1; } catch (_) { return false; } }, null, { timeout: 180000 });
     // r3: doStartGame jest asynchroniczny -- klastry AI/miasta-panstwa powstaja DOPIERO po zniknieciu nakladki
     // „Tworzenie swiata”. Zalozenie miasta gracza przed tym (r1/r2) dawalo AI = 0 miast. Czekamy jak ai-army-live-measure.cjs.
@@ -600,6 +603,8 @@ async function runSeries(ctx, { resumeFromSlot, stopAt }) {
   if (!resumeFromSlot) {
     const got = await page.evaluate(p => window.__aiEconomyMeasure.setUnitCostPace(p), PACE);
     if (got !== PACE) throw new Error('setUnitCostPace: oczekiwano ' + PACE + ', jest ' + got);
+    // OBRONA r2 (zarzut 2): READBACK w openGame() jest pobierany PRZED ustawieniem tempa; tu uzupelniamy po ustawieniu.
+    if (READBACK && READBACK.settings) READBACK.settings.kosztJednostekPace = await page.evaluate(() => window.__settingsLive.getSettings().kosztJednostekPace);
   } else {
     const got = await page.evaluate(() => window.__aiEconomyMeasure.unitCostPaceState());
     if (got !== PACE) throw new Error('wznowienie: tempo w zapisie=' + got + ' != --pace ' + PACE);
