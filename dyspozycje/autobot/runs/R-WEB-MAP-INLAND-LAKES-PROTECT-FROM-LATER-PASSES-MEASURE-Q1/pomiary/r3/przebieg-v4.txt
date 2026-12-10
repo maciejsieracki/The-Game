@@ -1,0 +1,7 @@
+# done v4N6-s1 rc=0 load=3.42 3.84 4.81
+# done v4N6-s2 rc=0 load=3.43 3.80 4.77
+# done v4N6-s3 rc=0 load=2.67 3.48 4.59
+# done v4N6-s4 rc=0 load=2.95 3.49 4.56
+# done v4N6-s5 rc=0 load=3.06 3.44 4.50
+# done v4N6-s6 rc=0 load=3.35 3.46 4.47
+DONE

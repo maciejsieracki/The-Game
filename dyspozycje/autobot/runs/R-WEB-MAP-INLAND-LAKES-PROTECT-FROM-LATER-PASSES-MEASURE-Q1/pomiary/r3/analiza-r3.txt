@@ -1,0 +1,162 @@
+variant | seed | lakes | lakeHexes | landHexes | landWithFw | riverPaths | protComps | protHexes | ms
+base-s1 | 1 | 0 | 0 | 6048 | 3978 | 747 |  | 0 | 37475
+base-s1-rep2 | 1 | 0 | 0 | 6048 | 3978 | 747 |  | 0 | 37730
+base-s1-rep3 | 1 | 0 | 0 | 6048 | 3978 | 747 |  | 0 | 36326
+base-s2 | 2 | 0 | 0 | 6046 | 4011 | 702 |  | 0 | 31215
+base-s3 | 3 | 0 | 0 | 6048 | 4024 | 696 |  | 0 | 41673
+base-s4 | 4 | 0 | 0 | 6048 | 3887 | 672 |  | 0 | 27223
+base-s5 | 5 | 0 | 0 | 6046 | 3944 | 715 |  | 0 | 30616
+base-s6 | 6 | 0 | 0 | 6048 | 3869 | 678 |  | 0 | 29578
+v3N0-s1 | 1 | 0 | 0 | 6048 | 3978 | 747 |  | 0 | 36394
+v3N0-s2 | 2 | 0 | 0 | 6046 | 4011 | 702 |  | 0 | 32406
+v3N0-s3 | 3 | 0 | 0 | 6048 | 4024 | 696 |  | 0 | 46929
+v3N0-s4 | 4 | 0 | 0 | 6048 | 3887 | 672 |  | 0 | 27791
+v3N0-s5 | 5 | 0 | 0 | 6046 | 3944 | 715 |  | 0 | 25666
+v3N0-s6 | 6 | 0 | 0 | 6048 | 3869 | 678 |  | 0 | 28648
+v3N10-s1 | 1 | 0 | 0 | 6048 | 4051 | 668 |  | 0 | 43097
+v3N10-s2 | 2 | 0 | 0 | 6046 | 4011 | 702 |  | 0 | 31828
+v3N10-s3 | 3 | 0 | 0 | 6048 | 3912 | 740 |  | 0 | 35436
+v3N10-s4 | 4 | 0 | 0 | 6048 | 4076 | 643 |  | 0 | 26092
+v3N10-s5 | 5 | 0 | 0 | 6045 | 3803 | 696 |  | 0 | 36180
+v3N10-s6 | 6 | 0 | 0 | 6048 | 3976 | 636 |  | 0 | 39650
+v3N3-s1 | 1 | 0 | 0 | 6048 | 3871 | 607 |  | 0 | 46189
+v3N3-s2 | 2 | 0 | 0 | 6047 | 4001 | 766 |  | 0 | 26603
+v3N3-s3 | 3 | 0 | 0 | 6048 | 3764 | 637 |  | 0 | 72486
+v3N3-s4 | 4 | 0 | 0 | 6048 | 3884 | 657 |  | 0 | 34784
+v3N3-s5 | 5 | 0 | 0 | 6046 | 3815 | 664 |  | 0 | 35115
+v3N3-s6 | 6 | 0 | 0 | 6048 | 4093 | 731 |  | 0 | 40775
+v3N6-s1 | 1 | 0 | 0 | 6048 | 3871 | 607 |  | 0 | 41935
+v3N6-s1-rep2 | 1 | 0 | 0 | 6048 | 3871 | 607 |  | 0 | 48135
+v3N6-s1-rep3 | 1 | 0 | 0 | 6048 | 3871 | 607 |  | 0 | 48764
+v3N6-s2 | 2 | 0 | 0 | 6048 | 3980 | 633 |  | 0 | 34725
+v3N6-s3 | 3 | 0 | 0 | 6048 | 3764 | 637 |  | 0 | 74529
+v3N6-s4 | 4 | 0 | 0 | 6048 | 4076 | 643 |  | 0 | 27598
+v3N6-s5 | 5 | 0 | 0 | 6045 | 3803 | 696 |  | 0 | 39160
+v3N6-s6 | 6 | 0 | 0 | 6048 | 3976 | 636 |  | 0 | 40076
+v4N10-s1 | 1 | 2 | 44 | 6048 | 3968 | 677 |  | 44 | 45147
+v4N10-s2 | 2 | 0 | 0 | 6046 | 4011 | 702 |  | 0 | 27956
+v4N10-s3 | 3 | 0 | 0 | 6048 | 3912 | 740 |  | 0 | 30477
+v4N10-s4 | 4 | 0 | 0 | 6048 | 4076 | 643 |  | 0 | 22973
+v4N10-s5 | 5 | 0 | 0 | 6045 | 3803 | 696 |  | 0 | 35375
+v4N10-s6 | 6 | 0 | 0 | 6048 | 3976 | 636 |  | 0 | 38611
+v4N3-s1 | 1 | 2 | 44 | 6048 | 3955 | 645 |  | 44 | 37702
+v4N3-s2 | 2 | 0 | 0 | 6047 | 4001 | 766 |  | 0 | 23800
+v4N3-s3 | 3 | 0 | 0 | 6048 | 3764 | 637 |  | 0 | 64017
+v4N3-s4 | 4 | 0 | 0 | 6048 | 3884 | 657 |  | 0 | 30734
+v4N3-s5 | 5 | 0 | 0 | 6046 | 3815 | 664 |  | 0 | 31141
+v4N3-s6 | 6 | 0 | 0 | 6048 | 4093 | 731 |  | 0 | 33685
+v4N6-s1 | 1 | 2 | 44 | 6048 | 3955 | 645 |  | 44 | 33865
+v4N6-s1-rep2 | 1 | 2 | 44 | 6048 | 3955 | 645 |  | 44 | 34963
+v4N6-s1-rep3 | 1 | 2 | 44 | 6048 | 3955 | 645 |  | 44 | 39887
+v4N6-s2 | 2 | 0 | 0 | 6048 | 3980 | 633 |  | 0 | 26005
+v4N6-s3 | 3 | 0 | 0 | 6048 | 3764 | 637 |  | 0 | 71426
+v4N6-s4 | 4 | 0 | 0 | 6048 | 4076 | 643 |  | 0 | 25189
+v4N6-s5 | 5 | 0 | 0 | 6045 | 3803 | 696 |  | 0 | 32444
+v4N6-s6 | 6 | 0 | 0 | 6048 | 3976 | 636 |  | 0 | 38394
+
+# srednie po wariancie (ziarna 1-6, bez powtorek)
+variant | n | sr.lakes | sr.lakeHexes | sr.landHexes | sr.landWithFw | sr.riverPaths | sr.ms
+base-s1 | 1 | 0.00 | 0.0 | 6048.0 | 3978.0 | 747.0 | 37475
+base-s1-rep2 | 0 | NaN | NaN | NaN | NaN | NaN | NaN
+base-s1-rep3 | 0 | NaN | NaN | NaN | NaN | NaN | NaN
+base-s2 | 1 | 0.00 | 0.0 | 6046.0 | 4011.0 | 702.0 | 31215
+base-s3 | 1 | 0.00 | 0.0 | 6048.0 | 4024.0 | 696.0 | 41673
+base-s4 | 1 | 0.00 | 0.0 | 6048.0 | 3887.0 | 672.0 | 27223
+base-s5 | 1 | 0.00 | 0.0 | 6046.0 | 3944.0 | 715.0 | 30616
+base-s6 | 1 | 0.00 | 0.0 | 6048.0 | 3869.0 | 678.0 | 29578
+v3N0-s1 | 1 | 0.00 | 0.0 | 6048.0 | 3978.0 | 747.0 | 36394
+v3N0-s2 | 1 | 0.00 | 0.0 | 6046.0 | 4011.0 | 702.0 | 32406
+v3N0-s3 | 1 | 0.00 | 0.0 | 6048.0 | 4024.0 | 696.0 | 46929
+v3N0-s4 | 1 | 0.00 | 0.0 | 6048.0 | 3887.0 | 672.0 | 27791
+v3N0-s5 | 1 | 0.00 | 0.0 | 6046.0 | 3944.0 | 715.0 | 25666
+v3N0-s6 | 1 | 0.00 | 0.0 | 6048.0 | 3869.0 | 678.0 | 28648
+v3N10-s1 | 1 | 0.00 | 0.0 | 6048.0 | 4051.0 | 668.0 | 43097
+v3N10-s2 | 1 | 0.00 | 0.0 | 6046.0 | 4011.0 | 702.0 | 31828
+v3N10-s3 | 1 | 0.00 | 0.0 | 6048.0 | 3912.0 | 740.0 | 35436
+v3N10-s4 | 1 | 0.00 | 0.0 | 6048.0 | 4076.0 | 643.0 | 26092
+v3N10-s5 | 1 | 0.00 | 0.0 | 6045.0 | 3803.0 | 696.0 | 36180
+v3N10-s6 | 1 | 0.00 | 0.0 | 6048.0 | 3976.0 | 636.0 | 39650
+v3N3-s1 | 1 | 0.00 | 0.0 | 6048.0 | 3871.0 | 607.0 | 46189
+v3N3-s2 | 1 | 0.00 | 0.0 | 6047.0 | 4001.0 | 766.0 | 26603
+v3N3-s3 | 1 | 0.00 | 0.0 | 6048.0 | 3764.0 | 637.0 | 72486
+v3N3-s4 | 1 | 0.00 | 0.0 | 6048.0 | 3884.0 | 657.0 | 34784
+v3N3-s5 | 1 | 0.00 | 0.0 | 6046.0 | 3815.0 | 664.0 | 35115
+v3N3-s6 | 1 | 0.00 | 0.0 | 6048.0 | 4093.0 | 731.0 | 40775
+v3N6-s1 | 1 | 0.00 | 0.0 | 6048.0 | 3871.0 | 607.0 | 41935
+v3N6-s1-rep2 | 0 | NaN | NaN | NaN | NaN | NaN | NaN
+v3N6-s1-rep3 | 0 | NaN | NaN | NaN | NaN | NaN | NaN
+v3N6-s2 | 1 | 0.00 | 0.0 | 6048.0 | 3980.0 | 633.0 | 34725
+v3N6-s3 | 1 | 0.00 | 0.0 | 6048.0 | 3764.0 | 637.0 | 74529
+v3N6-s4 | 1 | 0.00 | 0.0 | 6048.0 | 4076.0 | 643.0 | 27598
+v3N6-s5 | 1 | 0.00 | 0.0 | 6045.0 | 3803.0 | 696.0 | 39160
+v3N6-s6 | 1 | 0.00 | 0.0 | 6048.0 | 3976.0 | 636.0 | 40076
+v4N10-s1 | 1 | 2.00 | 44.0 | 6048.0 | 3968.0 | 677.0 | 45147
+v4N10-s2 | 1 | 0.00 | 0.0 | 6046.0 | 4011.0 | 702.0 | 27956
+v4N10-s3 | 1 | 0.00 | 0.0 | 6048.0 | 3912.0 | 740.0 | 30477
+v4N10-s4 | 1 | 0.00 | 0.0 | 6048.0 | 4076.0 | 643.0 | 22973
+v4N10-s5 | 1 | 0.00 | 0.0 | 6045.0 | 3803.0 | 696.0 | 35375
+v4N10-s6 | 1 | 0.00 | 0.0 | 6048.0 | 3976.0 | 636.0 | 38611
+v4N3-s1 | 1 | 2.00 | 44.0 | 6048.0 | 3955.0 | 645.0 | 37702
+v4N3-s2 | 1 | 0.00 | 0.0 | 6047.0 | 4001.0 | 766.0 | 23800
+v4N3-s3 | 1 | 0.00 | 0.0 | 6048.0 | 3764.0 | 637.0 | 64017
+v4N3-s4 | 1 | 0.00 | 0.0 | 6048.0 | 3884.0 | 657.0 | 30734
+v4N3-s5 | 1 | 0.00 | 0.0 | 6046.0 | 3815.0 | 664.0 | 31141
+v4N3-s6 | 1 | 0.00 | 0.0 | 6048.0 | 4093.0 | 731.0 | 33685
+v4N6-s1 | 1 | 2.00 | 44.0 | 6048.0 | 3955.0 | 645.0 | 33865
+v4N6-s1-rep2 | 0 | NaN | NaN | NaN | NaN | NaN | NaN
+v4N6-s1-rep3 | 0 | NaN | NaN | NaN | NaN | NaN | NaN
+v4N6-s2 | 1 | 0.00 | 0.0 | 6048.0 | 3980.0 | 633.0 | 26005
+v4N6-s3 | 1 | 0.00 | 0.0 | 6048.0 | 3764.0 | 637.0 | 71426
+v4N6-s4 | 1 | 0.00 | 0.0 | 6048.0 | 4076.0 | 643.0 | 25189
+v4N6-s5 | 1 | 0.00 | 0.0 | 6045.0 | 3803.0 | 696.0 | 32444
+v4N6-s6 | 1 | 0.00 | 0.0 | 6048.0 | 3976.0 | 636.0 | 38394
+
+# przejscia: liczba wod srodladowych (lakes) po kazdym przejsciu, seed 1..6
+base-s1: s1[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+base-s2: s2[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=1,L379=1,L380=1,L390=1,L393=3,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+base-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=0,P3trim=0,P4fill4=2,L375=0,L376=0,L378=1,L379=1,L380=1,L390=0,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+base-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=1,L379=1,L380=1,L390=1,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+base-s5: s5[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+base-s6: s6[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=6,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=5,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N0-s1: s1[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N0-s2: s2[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=1,L379=1,L380=1,L390=1,L393=3,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N0-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=0,P3trim=0,P4fill4=2,L375=0,L376=0,L378=1,L379=1,L380=1,L390=0,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N0-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=1,L379=1,L380=1,L390=1,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N0-s5: s5[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N0-s6: s6[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=6,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=5,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N10-s1: s1[P1fill5=3,P2rm=2,P3trim=2,P4fill4=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2,L373=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L375=3,L376=3,L378=3,L379=3,L380=3,L390=3,L393=3,L395=1,L396=1,P1fill5=1,P2rm=1,P3trim=2,P4fill4=1,L397=1,L398=2,L399=2,L400=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2]
+v3N10-s2: s2[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=1,L379=1,L380=1,L390=1,L393=3,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N10-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=3,L375=1,L376=1,L378=3,L379=3,L380=3,L390=1,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N10-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=2,L379=2,L380=2,L390=2,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N10-s5: s5[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N10-s6: s6[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=6,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=5,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N3-s1: s1[P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L373=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L375=3,L376=3,L378=3,L379=3,L380=3,L390=3,L393=3,L395=1,L396=1,P1fill5=1,P2rm=1,P3trim=2,P4fill4=1,L397=1,L398=2,L399=2,L400=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2]
+v3N3-s2: s2[P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=2,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=2,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N3-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=3,L375=3,L376=3,L378=5,L379=5,L380=5,L390=3,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N3-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=0,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N3-s5: s5[P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N3-s6: s6[P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=2,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=2,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N6-s1: s1[P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L373=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L375=3,L376=3,L378=3,L379=3,L380=3,L390=3,L393=3,L395=1,L396=1,P1fill5=1,P2rm=1,P3trim=2,P4fill4=1,L397=1,L398=2,L399=2,L400=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2]
+v3N6-s2: s2[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L375=1,L376=1,L378=2,L379=2,L380=2,L390=1,L393=3,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N6-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=3,L375=2,L376=2,L378=4,L379=4,L380=4,L390=2,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N6-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=2,L379=2,L380=2,L390=2,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N6-s5: s5[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v3N6-s6: s6[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=6,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=5,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N10-s1: s1[P1fill5=3,P2rm=2,P3trim=2,P4fill4=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2,L373=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L375=3,L376=3,L378=3,L379=3,L380=3,L390=3,L393=3,L395=1,L396=1,P1fill5=1,P2rm=1,P3trim=2,P4fill4=1,L397=1,L398=2,L399=2,L400=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2]
+v4N10-s2: s2[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=1,L379=1,L380=1,L390=1,L393=3,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N10-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=3,L375=1,L376=1,L378=3,L379=3,L380=3,L390=1,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N10-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=2,L379=2,L380=2,L390=2,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N10-s5: s5[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N10-s6: s6[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=6,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=5,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N3-s1: s1[P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L373=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L375=3,L376=3,L378=3,L379=3,L380=3,L390=3,L393=3,L395=1,L396=1,P1fill5=1,P2rm=1,P3trim=2,P4fill4=1,L397=1,L398=2,L399=2,L400=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2]
+v4N3-s2: s2[P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=2,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=2,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N3-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=3,L375=3,L376=3,L378=5,L379=5,L380=5,L390=3,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N3-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=0,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N3-s5: s5[P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N3-s6: s6[P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L375=0,L376=0,L378=0,L379=0,L380=0,L390=0,L393=2,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=2,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N6-s1: s1[P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L373=3,P1fill5=3,P2rm=3,P3trim=3,P4fill4=3,L375=3,L376=3,L378=3,L379=3,L380=3,L390=3,L393=3,L395=1,L396=1,P1fill5=1,P2rm=1,P3trim=2,P4fill4=1,L397=1,L398=2,L399=2,L400=2,P1fill5=2,P2rm=2,P3trim=2,P4fill4=2]
+v4N6-s2: s2[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=1,L375=1,L376=1,L378=2,L379=2,L380=2,L390=1,L393=3,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N6-s3: s3[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=1,P1fill5=1,P2rm=1,P3trim=1,P4fill4=3,L375=2,L376=2,L378=4,L379=4,L380=4,L390=2,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=4,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N6-s4: s4[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=2,L379=2,L380=2,L390=2,L393=1,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=1,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N6-s5: s5[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=4,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=3,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]
+v4N6-s6: s6[P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0,L373=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=1,L375=1,L376=1,L378=1,L379=1,L380=1,L390=1,L393=6,L395=0,L396=0,P1fill5=0,P2rm=0,P3trim=5,P4fill4=0,L397=0,L398=0,L399=0,L400=0,P1fill5=0,P2rm=0,P3trim=0,P4fill4=0]

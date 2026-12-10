@@ -1,0 +1,72 @@
+diff -ruN a/src/map/gen-helpers.ts b/src/map/gen-helpers.ts
+--- a/src/map/gen-helpers.ts	2026-12-07 14:43:21.454498724 +0000
++++ b/src/map/gen-helpers.ts	2026-12-07 14:43:21.619594182 +0000
+@@ -4424,9 +4424,13 @@
+   height: number,
+ ): number {
+   let n = fillEnclosedWaterByLandNeighbors(hexes, 5);
++  (globalThis as any).__TR?.("P1fill5", hexes);
+   n += removeInlandWaterPools(hexes, width, height);
++  (globalThis as any).__TR?.("P2rm", hexes);
+   n += trimEnclosedOceanOnly(hexes, width, height);
++  (globalThis as any).__TR?.("P3trim", hexes);
+   n += fillEnclosedWaterByLandNeighbors(hexes, 4);
++  (globalThis as any).__TR?.("P4fill4", hexes);
+   n += removeInlandWaterPools(hexes, width, height);
+   return n;
+ }
+diff -ruN a/src/map/generator.ts b/src/map/generator.ts
+--- a/src/map/generator.ts	2026-12-07 14:43:21.454877974 +0000
++++ b/src/map/generator.ts	2026-12-07 14:43:21.596733382 +0000
+@@ -370,33 +370,51 @@
+   finalizeCoastAndInlandWater(hexes, width, height, 3, coastOpts);
+ 
+   // ── Przebieg 3c: ostatnie zamknięte morze w lądzie ─────────────────────────
++  (globalThis as any).__TR?.("L373", hexes, width, height);
+   purgeInlandWaterForMultiLandTyp(hexes, width, height);
+   if (typ === 'kontynenty' || typ === 'wyspy') {
++    (globalThis as any).__TR?.("L375", hexes, width, height);
+     trimEnclosedOceanOnly(hexes, width, height);
++    (globalThis as any).__TR?.("L376", hexes, width, height);
+     purgeReliefValleyWater(hexes, width, height);
+   }
++  (globalThis as any).__TR?.("L378", hexes, width, height);
+   enforceMapBorderOcean(hexes, width, height);
++  (globalThis as any).__TR?.("L379", hexes, width, height);
+   enforceLatitudinalOceanBuffer(hexes, width, height, typ === 'ziemia');
++  (globalThis as any).__TR?.("L380", hexes, width, height);
+   finalizeCoastAndInlandWater(hexes, width, height, 3, coastOpts);
+ 
+   // ── Przebieg 3d: docelowy udział lądu (po wypełnieniach wody→łąka) ─────────
+   if (typ === 'ziemia') {
++    (globalThis as any).__TR?.("L384", hexes, width, height);
+     enforceEarthTemplateOnHexes(hexes, width, height);
++    (globalThis as any).__TR?.("L385", hexes, width, height);
+     purgeOceanInsideEarthLandMask(hexes, width, height);
+   } else if (typ === 'pangea') {
++    (globalThis as any).__TR?.("L387", hexes, width, height);
+     rebalanceLandFractionPangea(hexes, landScores, landFraction, width, height, perm);
++    (globalThis as any).__TR?.("L388", hexes, width, height);
+     snapPangeaBagelAudit('03_po_rebalance2', hexes, width, height);
+   } else {
++    (globalThis as any).__TR?.("L390", hexes, width, height);
+     rebalanceLandFractionWithMargins(hexes, landScores, landFraction, width, height, typ === 'kontynenty');
+   }
+   if (typ !== 'ziemia' && typ !== 'pangea') {
++    (globalThis as any).__TR?.("L393", hexes, width, height);
+     applyJaggedCoastNoise(hexes, perm, width, height, 1);
+   }
++  (globalThis as any).__TR?.("L395", hexes, width, height);
+   removeSmallInlandWaterPools(hexes, width, height, 14);
++  (globalThis as any).__TR?.("L396", hexes, width, height);
+   purgeInlandWaterForMultiLandTyp(hexes, width, height);
++  (globalThis as any).__TR?.("L397", hexes, width, height);
+   trimDeepOceanBays(hexes, width, height);
++  (globalThis as any).__TR?.("L398", hexes, width, height);
+   finalizeCoastAndInlandWater(hexes, width, height, 2, coastOpts);
++  (globalThis as any).__TR?.("L399", hexes, width, height);
+   enforceMapBorderOcean(hexes, width, height);
++  (globalThis as any).__TR?.("L400", hexes, width, height);
+   enforceLatitudinalOceanBuffer(hexes, width, height, typ === 'ziemia');
+   if (typ === 'ziemia') {
+     enforceEarthTemplateOnHexes(hexes, width, height);
