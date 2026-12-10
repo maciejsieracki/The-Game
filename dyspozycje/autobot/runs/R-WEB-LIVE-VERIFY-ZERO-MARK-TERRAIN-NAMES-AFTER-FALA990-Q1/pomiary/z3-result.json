@@ -1,0 +1,118 @@
+{
+ "single_save": true,
+ "single_veil_before": {
+  "hotSeatHandoffOpen": false,
+  "domKliknij": false
+ },
+ "reassigned": "city_enemy_1",
+ "hs_save": true,
+ "z4_stockBefore": 4,
+ "z4_push": "negot-handel-0-1-t1-1000",
+ "z4_tableBefore": [
+  {
+   "id": "negot-handel-0-1-t1-1000",
+   "actionId": "handel",
+   "proposer": 0,
+   "responder": 1,
+   "awaiting": 1,
+   "cities": 0
+  }
+ ],
+ "z4_save": true,
+ "seat_before": 0,
+ "seat_after": 7,
+ "seat_world": {
+  "citiesLen": 2,
+  "unitsLen": 4,
+  "turn": 1
+ },
+ "seat_save": true,
+ "seat7_loadBtnCount": 1,
+ "seat7_rowCount": 0,
+ "seat7_turaRows": 4,
+ "seat7_veil": {
+  "hotSeatHandoffOpen": true,
+  "domKliknij": true
+ },
+ "seat7_hs": {
+  "activeHumanOwnerId": 7,
+  "hotSeatHandoffOpen": true
+ },
+ "seat7_world": {
+  "citiesLen": 2,
+  "unitsLen": 4,
+  "turn": 1
+ },
+ "seat7_dismiss": null,
+ "seat7_veilAfterClick": {
+  "hotSeatHandoffOpen": false,
+  "domKliknij": false
+ },
+ "single_loadBtnCount": 1,
+ "single_rowCount": 0,
+ "single_turaRows": 4,
+ "single_veil": {
+  "hotSeatHandoffOpen": false,
+  "domKliknij": false
+ },
+ "single_hs": {
+  "activeHumanOwnerId": 0,
+  "hotSeatHandoffOpen": false
+ },
+ "single_world": {
+  "citiesLen": 2,
+  "unitsLen": 4,
+  "turn": 1
+ },
+ "single_dismiss": null,
+ "hs_loadBtnCount": 1,
+ "hs_rowCount": 0,
+ "hs_turaRows": 4,
+ "hs_veil": {
+  "hotSeatHandoffOpen": true,
+  "domKliknij": true
+ },
+ "hs_hs": {
+  "activeHumanOwnerId": 0,
+  "hotSeatHandoffOpen": true
+ },
+ "hs_world": {
+  "citiesLen": 2,
+  "unitsLen": 4,
+  "turn": 1
+ },
+ "hs_dismiss": null,
+ "hs_veilAfterClick": {
+  "hotSeatHandoffOpen": false,
+  "domKliknij": false
+ },
+ "z4_loadBtnCount": 1,
+ "z4_rowCount": 0,
+ "z4_turaRows": 4,
+ "z4_veil": {
+  "hotSeatHandoffOpen": true,
+  "domKliknij": true
+ },
+ "z4_hs": {
+  "activeHumanOwnerId": 0,
+  "hotSeatHandoffOpen": true
+ },
+ "z4_world": {
+  "citiesLen": 2,
+  "unitsLen": 4,
+  "turn": 1
+ },
+ "z4_tableAfter": [
+  {
+   "id": "negot-handel-0-1-t1-1000",
+   "actionId": "handel",
+   "proposer": 0,
+   "responder": 1,
+   "awaiting": 1,
+   "cities": 0
+  }
+ ],
+ "z4_stockAfter": 4,
+ "z4_resave": true,
+ "consoleErrors": []
+}
