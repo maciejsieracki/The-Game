@@ -41,8 +41,8 @@ function ensureStyle(): void {
   box-sizing:border-box;overflow:hidden;margin:0 auto 10px;border:1px solid rgba(232,216,138,.45);
   border-radius:10px;background:#121820;}
 .tech-event-route-art img{display:block;width:100%;height:100%;object-fit:contain;}
+.tech-event-route-dialog .entity-card{max-width:100%;box-sizing:border-box;}
 @media(max-width:480px){
- .tech-event-route-dialog .entity-card{max-width:100%;box-sizing:border-box;}
  .tech-event-route-dialog .entity-card-body,.tech-event-route-dialog .entity-card-section{min-width:0;max-width:100%;}
 }
 .entity-card-backdrop.tech-event-route-backdrop{box-sizing:border-box;align-items:center;overflow:hidden;padding:var(--event-top,16px) var(--event-right,16px) var(--event-bottom,16px) var(--event-left,16px);}
@@ -55,8 +55,8 @@ function ensureStyle(): void {
 
 /** Decorate the original production technology dialog, preserving its renderer and native actions. */
 export function openTechEventCard(args: {
-  techName: 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Garncarstwo' | 'Koło' | 'Żegluga';
-  expectedId: 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'garncarstwo' | 'ko_o' | 'zegluga';
+  techName: 'Wojskowość' | 'Obróbka drewna' | 'Pismo' | 'Rolnictwo' | 'Garncarstwo' | 'Koło' | 'Żegluga';
+  expectedId: 'wojskowosc' | 'obrobka_drewna' | 'pismo' | 'rolnictwo' | 'garncarstwo' | 'ko_o' | 'zegluga';
   imageUrl: string;
   imageAlt: string;
   imageSha256?: string;
