@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 1/5, Operator HAIKU 5.5 (integracja z konfliktami danych; po 2 nieudanych rundach Haiku — Sonnet). `npm ci --ignore-scripts` w swoim worktree DOZWOLONE. Dysk ok. 15 GB. Równolegle trwa B5 (battleScene.ts) i pomiar Chromium (ALLY3MEAS) — nie czekaj na nie. Pierwszy commit (merge #1–#3 z rozwiązaniami) w 30 min. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
