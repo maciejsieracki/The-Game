@@ -32995,3 +32995,10 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q119 (właściciel, 2026-12-09, odpowiedź literą w oknie wyboru; zadane bez turnieju — konflikt dwóch decyzji właściciela wykryty przez subagenta ALLY1B) · STATUS: ZAMKNIĘTE
 - **Q119 = A**: sojusznik jest CHRONIONY przed wojną epoki — wojna epoki (wymuszona przy wejściu w nową epokę) nigdy nie wybiera za cel cywilizacji powiązanej sojuszem z wojującym (AI↔AI i AI↔gracz). Zmienia decyzję z 2026-11-22 („sojusz nie blokuje wojny epoki”). Wykonanie: temat ALLYEPOCH (R-WEB-DIPLO-ALLIED-CIV-EXCLUDED-FROM-ERA-WAR-TARGET-Q1).
+
+
+### ECHO 2026-12-10 — odpowiedzi właściciela (okno wyboru): Q120=A, STOPHINT-AUTO=A, K-HS1=A, zakres konnicy B2b = rozszerzyć o rydwany
+- **Q120=A** (R-WEB-DIPLO-AI-ALLIANCES-NONE-FORMED-INSTRUMENTED-DIAG-Q1): przyłączenie się komputera do wspólnej wojny NIE liczy się do limitu wojen z własnej inicjatywy. Wykonanie: R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1 (ALLYLIMIT). Opcja B (niższy próg sojuszu AI↔AI) NIE wybrana; wracamy do niej tylko jeśli po A sojusze nadal nie powstają.
+- **STOPHINT-AUTO=A** (R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1): znacznik „Cios w następnej turze” tylko w bitwie ręcznej; w AUTO bez zmian. Kandydat 61fb43d9e bez dalszych prac, do reintegracji w B7.
+- **K-HS1=A**: zasłona „Kliknij aby kontynuować” przy KAŻDYM przekazaniu fotela w hot-seat (produkcja). Wykonanie: R-WEB-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1 (HSVEIL).
+- **Zakres konnicy B2b**: wypowiedź właściciela: „Tą zasadą objęte są inne typy, takie jak rydwany też, nie tylko, czyli konnica i rydwany.” Interpretacja orkiestratora (DO POTWIERDZENIA w raporcie): wyjątek od zblokowania („uderz i odskocz”) obejmuje konnicę zwarciową ORAZ rydwany; konnica łucznicza i Jeździec z oszczepami — bez zmian, dopóki właściciel nie powie inaczej. Wykonanie: R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1 (B2c), sekwencyjnie po B4 (ten sam plik battleScene.ts).

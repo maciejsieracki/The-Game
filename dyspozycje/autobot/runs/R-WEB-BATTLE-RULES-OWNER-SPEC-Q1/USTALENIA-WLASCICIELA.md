@@ -37,3 +37,5 @@ A1. (Q98) Zasadzka: strona, która wpadła w zasadzkę, rozstawia się jak dziś
 
 ## Czego NIE ma w zakresie
 Wdrożenie (FALA) wymaga osobnej, jawnej zgody właściciela. Zestaw INTEG967 (refs/keep/INTEG967-r1-cand f3239c6ea) NIE jest wdrażany w obecnej postaci (Q85=A) — jego reguła po ciosie jest przeprojektowywana wg Z1–Z3.
+
+Z10. (2026-12-10, doprecyzowanie Q108) Wyjątek „uderz i odskocz” obejmuje także RYDWANY (oprócz konnicy zwarciowej). Konnica łucznicza i Jeździec z oszczepami: bez zmian (do potwierdzenia przez właściciela, jeśli mają też wejść).
