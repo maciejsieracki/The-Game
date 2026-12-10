@@ -1,0 +1,70 @@
+--- /home/user/vb-siege-r3/bs-ebfb.ts	2026-12-10 21:11:59.252666137 +0000
++++ battleScene.ts	2026-12-10 21:17:46.230813707 +0000
+@@ -1447,7 +1447,7 @@
+   const dyst  = norm(s['missileAttack'] ?? s['Atak dystansowy'], 0);
+   const reach = norm(statField(s, 'Zasieg ataku (hex)', 'Zasięg ataku (hex)'), 0);
+   // HYBRYDA (B3, H2, decyzja orkiestratora r2): zasieg wrecz 1; salwa oszczepow tylko w zwarciu, bez wymuszenia zasiegu 2.
+-  if (isHybridSalvo(bu)) return 1;
++  if (isHybridSalvo(bu) && !((globalThis as any).__MUT ?? {}).RNG) return 1;
+   if (reach >= 2) return Math.round(reach);               // explicit ranged reach
+   if (dyst > 0)   return Math.max(DEFAULT_RANGED_REACH, Math.round(reach)); // shooter, default reach
+   return 0;                                                // pure melee -> adjacency only
+@@ -1494,7 +1494,7 @@
+ function canShoot(ru: RuntimeBattleUnit): boolean {
+   // HYBRYDA (B3, Q83=A): piechota z oszczepami nie strzela z dystansu; rzuca WSZYSTKIE oszczepy
+   // jedna salwa dopiero w zwarciu (patrz _doAttack / _doHybridSalvo), wiec dla niej canShoot = false.
+-  return ru.rangedBase && ru.ammoLeft > 0 && !isHybridSalvo(ru.bu);
++  return ru.rangedBase && ru.ammoLeft > 0 && (!isHybridSalvo(ru.bu) || !!((globalThis as any).__MUT ?? {}).CS);
+ }
+ 
+ /** Nazwy jednostek hybrydowych "jak Hastati" (Q83=A, H1-H4): salwa wszystkich oszczepow w zwarciu, potem walka wrecz. */
+@@ -7182,7 +7182,7 @@
+     const meleeLine = (ru.side === 'atk' ? this.atk : this.def)
+       .some(u => !u.dead && !u.fadingOut && !u.removed && !u.routed
+         && !u.mounted && !u.rangedBase && !isSiegeUnit(u.bu));
+-    const stepAllowed = (col: number): boolean => meleeLine && this._effectiveMetaForUnit(ru).doctrine === 'steady'
++    const stepAllowed = (col: number): boolean => ((globalThis as any).__MUT ?? {}).A ? true : meleeLine && this._effectiveMetaForUnit(ru).doctrine === 'steady'
+       ? this._rangedFiringStepStaysBehindMelee(ru, col)
+       : this._compactAttackAllowsStep(ru, col);
+     let stepKey = this._bestForwardStep(ru, nearest);
+@@ -8370,6 +8370,7 @@
+     if (!(this.siegeWallCol >= 0) || ru.side !== 'atk') return false;
+     if (ru.routed || ru.onWallWalkway || isSiegeUnit(ru.bu)) return false;
+     if (ru.primaryRanged && canShoot(ru) && ru.shootingEnabled !== false) return false; // strzelec (luk/proca) -- nie wrecz
++    if (((globalThis as any).__MUT ?? {}).M2H && isHybridSalvo(ru.bu)) return false;
+     if (ru.mounted) {
+       const tileBreached = this.siegeWallTilesInit > 0 && this.wallTileHp.size < this.siegeWallTilesInit;
+       return !(this.gateOpen || tileBreached);
+@@ -8721,10 +8722,12 @@
+   /** A shooter may close to a firing tile while staying behind the melee line. */
+   private _rangedFiringStepStaysBehindMelee(ru: RuntimeBattleUnit, candidateCol: number): boolean {
+     if (this._effectiveMetaForUnit(ru).doctrine !== 'steady' || !ru.rangedBase || ru.mounted) return false;
++    const _p1 = !!((globalThis as any).__MUT ?? {}).P1;
++    const siegeFrozen = (u: RuntimeBattleUnit): boolean => _p1 && this.siegeWallCol >= 0 && this._siegeApproachRestricted(u);
+     const allies = (ru.side === 'atk' ? this.atk : this.def)
+       .filter(u => !u.dead && !u.fadingOut && !u.removed && !u.routed
+-        && !u.mounted && !u.rangedBase && !isSiegeUnit(u.bu));
+-    if (allies.length === 0) return false;
++        && !u.mounted && !u.rangedBase && !isSiegeUnit(u.bu) && !siegeFrozen(u));
++    if (allies.length === 0) return _p1 && this.siegeWallCol >= 0 && ru.side === 'atk';
+     const progress = (col: number): number => ru.side === 'atk' ? col : -col;
+     const nearestMeleeRowGap = Math.min(...allies.map(u => Math.abs(u.r - ru.r)));
+     const meleeLane = allies.filter(u => Math.abs(u.r - ru.r) === nearestMeleeRowGap);
+@@ -9424,7 +9427,7 @@
+       if (this._meleeBlockedByWall(attacker, defender)) { done(); return; } // /*LAND_NO_WALL_MELEE*/
+       // HYBRYDA (B3, Q83=A): dojscie do wroga, potem JEDNA salwa wszystkich oszczepow, potem cios wrecz w tej samej akcji.
+       // Zwiazana (zwarta) hybryda nie rzuca (Z1) -- bije wrecz jak zwykla piechota.
+-      if (isHybridSalvo(attacker.bu) && attacker.ammoLeft > 0 && this._liveEngagers(attacker).length === 0) {
++      if (!((globalThis as any).__MUT ?? {}).SALVO && isHybridSalvo(attacker.bu) && attacker.ammoLeft > 0 && this._liveEngagers(attacker).length === 0) {
+         this._doHybridSalvo(attacker, defender, done);
+         return;
+       }
+@@ -12401,7 +12404,7 @@
+   }
+ 
+   private _unitCanRangedAttack(ru: RuntimeBattleUnit, target: RuntimeBattleUnit): boolean {
+-    if (isHybridSalvo(ru.bu)) return false; // B3: hybryda nie strzela z dystansu (salwa dopiero w zwarciu)
++    if (isHybridSalvo(ru.bu) && !((globalThis as any).__MUT ?? {}).UC) return false; // B3: hybryda nie strzela z dystansu (salwa dopiero w zwarciu)
+     if (!ru.shootingEnabled && ru.rangedBase) return false;
+     if (!(ru.rangedBase || ru.primaryRanged)) return false;
+     const dist = Math.abs(ru.q - target.q) + Math.abs(ru.r - target.r);

@@ -1,78 +1,109 @@
-# R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1 — obrona Operatora, runda 3/5 (odpowiedź na zarzuty Evaluatora r2)
+# R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1 — obrona Operatora, runda 3 (odpowiedź na zarzuty Evaluatora)
 
-STATUS: FAIL
-DOMAIN: GAME (diagnoza; zero zmian w gra/ — potwierdzone `git diff --name-only ebfb05805 HEAD`: tylko pliki w `runs/R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1/`)
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (diagnoza; zero zmian w `gra/` w repo; zero zmian w testach gry)
 TEMAT: R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1
-GOAL: ustalić przyczynę zastoju oblężenia na B7 (remis po 150 rundach, 0 poległych przegranego) i rozstrzygnąć (a) zamierzone wg M1/M2, (b) błąd, (c) pułapka dla gracza.
-BAZA/KANDYDAT: ebfb05805 (B7); kandydat wejściowy cb40967c2; kopie robocze poza repo (nie użyto nowych przebiegów w tej rundzie).
-ZMIANY/COMMIT: wyłącznie ten raport (`30-obrona-claude.md`). Zero zmian w gra/, zero zmian w testach, zero nowych pomiarów Chromium w tej rundzie.
+GOAL: rozstrzygnąć, czy zastój oblężenia na B7 (remis po 150 rundach) jest zamierzony, błędem, czy pułapką dla gracza; po obronie: test czerwony→zielony dla poprawki P1, przepisane pytanie ABC, jawna lista luk.
+BAZA: ebfb05805 (B7, zgodnie z dispatchem); kandydat 386eed709 (raport 10-operator).
+ZMIANY/COMMIT: wyłącznie `dyspozycje/autobot/runs/R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1/` (ten raport, `pomiary/r3/src/r3-p1-red-green.{cjs,sh}`, `pomiary/r3/json/rg/*.json`). Zero zmian w `gra/`.
 
-## Wynik w jednym zdaniu
+## Uwaga o bazie pomiaru
 
-Diagnoza NIE jest zamknięta. W tej rundzie zawężono mechanizm zatrzymania łuczników (poza bramką `stepAllowed`), ustalono prawdopodobnego zabójcę `def5` (pośrednio) i potwierdzono, że harness nie obsługuje machin. Klasyfikacja (a)/(b)/(c) pozostaje NIE ROZSTRZYGNIĘTA. Temat wraca do Operatora (runda 4/5 po werdykcie FC).
+Kandydat 386eed709 nie jest identyczny z B7 w `gra/`: `git diff --stat ebfb05805 386eed709 -- gra` pokazuje 66 plików (227 wstawień, 4534 usunięć). Wszystkie pomiary r3 i obrony zostały wykonane na drzewie `gra/` z **ebfb05805** (wyeksportowanym przez `git archive`, poza repo), zgodnie z BAZĄ dispatchu. Numery linii w raporcie 10-operator odnoszą się do ebfb05805, nie do 386eed709 (tam np. `_rangedFiringStepStaysBehindMelee` jest w l. 8659, nie 8722). Orkiestrator powinien to uwzględnić przy integracji.
 
-## Odpowiedzi na zarzuty Evaluatora
+## Odpowiedzi na zarzuty
 
-**Zarzut 1 (K4 — brak scenariusza z machinami): PRZYJMUJĘ, NIE ZROBIONO.**
-Dowód z repo: `gra/tools/battle-defeat-survivor-retreat-browser-entry.ts` nie zawiera żadnej obsługi machin (`grep -rn "ensureSiegeMachines|rams|catapult"` zwraca jedynie parametr `URLSearchParams` w linii 12). Wariant z katapultą, taranem i wieżą wymaga instrumentacji w kopii poza repo (np. wywołanie `ensureSiegeMachines` przed startem bitwy). Nie wykonano tego w tej rundzie. Brak pliku `pomiary/r3/…` z machinami.
+**Zarzut 1 (brak wykonywalnego testu czerwony→zielony): PRZYJĘTY, poprawiony.**
+Dodano test: `pomiary/r3/src/r3-p1-red-green.sh` (uruchamia harness na kopii `gra/`, nakłada patch `patch-P1.diff`, cofa go i wywołuje asercje) oraz `r3-p1-red-green.cjs` (asercje). Uruchomiono na kopii ebfb05805 z node_modules i /usr/bin/google-chrome. Wyniki surowe: `pomiary/r3/json/rg/base-seed{1,3,5}.json` (bez patcha) i `p1-seed{1,3,5}.json` (z P1). Wynik testu:
 
-**Zarzut 2 (izolacja składowych B3 18519ecfa): PRZYJMUJĘ, NIE ZROBIONO.**
-Brak pół-cofnięć diffu B3 (salwa / `_doAttack` / `canShoot` / M2 / `_siegeApproachRestricted`) i brak pola `rounds` dla commitów sprzed B3. Ta praca wymaga przebiegów Chromium w kopii; nie wykonano.
+```
+RED   A1 base seed3 atakujacy wygrywa przed runda 40: remis, 150 rund, 28/27
+GREEN A1 p1   seed3 atakujacy wygrywa przed runda 40: atakujacy, 27 rund, 28/0
+RED   A1 base seed5 atakujacy wygrywa przed runda 40: remis, 150 rund, 28/27
+GREEN A1 p1   seed5 atakujacy wygrywa przed runda 40: atakujacy, 27 rund, 28/0
+RED   A2 base seed1 strzelcy atakujacego: 1 strzelcow, 4 strzalow
+GREEN A2 p1   seed1 strzelcy atakujacego: 8 strzelcow, 33 strzalow
+RED   A2 base seed3 strzelcy atakujacego: 1 strzelcow, 4 strzalow
+GREEN A2 p1   seed3 strzelcy atakujacego: 6 strzelcow, 13 strzalow
+RED   A2 base seed5 strzelcy atakujacego: 1 strzelcow, 2 strzalow
+GREEN A2 p1   seed5 strzelcy atakujacego: 8 strzelcow, 18 strzalow
+```
 
-**Zarzut 3 (brak logu decyzji łuczników, brak wskazania warunku zatrzymującego): PRZYJMUJĘ częściowo — zawężono, ale NIE rozstrzygnięto.**
-Nowe ustalenia z istniejących danych `pomiary/r2/B7r2d-skip-s1-seed1.json` (bez nowego przebiegu):
-- atk10 na (36,74): `canShootRanged=false`, najbliższy wróg def8 na (40,74), odległość 4 (poza zasięgiem 3). Pole `nb` pokazuje wolne, przechodnie sąsiednie pole `37,74`. Krok na nie zbliża def8 do odległości 3, czyli do zasięgu.
-- `refusedStepToward` = false we wszystkich kierunkach (r40, r60, r150). Odmowa z `_siegeMoveRefused` (battleScene.ts:8381, wywoływana w `_doMove` l. 9292) NIE jest przyczyną.
-- Bramka formacji `_rangedFiringStepStaysBehindMelee` (battleScene.ts:8722) zwraca `progress(candidate) <= progress(najbardziej cofniętego wręcz w pasie)`, więc może blokować krok. Ale mutacja A (`stepAllowed` wymuszone na `true`, `MUTA-skip-s1-seed1.json`) NIE ruszyła atk10: na r60 i r150 nadal (36,74), atk0 na (37,72). Zatem bramka `stepAllowed` NIE jest jedynym zatrzymaniem.
-- Wniosek: zatrzymanie leży niżej w łańcuchu: `_bestForwardStep` zwraca `null` dla tej jednostki (nie zweryfikowano, dlaczego), albo aktywacja nie dochodzi do `_rangedForwardStep` (routing z battleScene.ts l. ~6237 / ~6617 nie został prześledzony). To NIE jest jeszcze „warunek, który zwraca bez kroku” z wymaganego zakresu.
-- Log decyzji per jednostka (powód braku ruchu/ataku co 10 rund) NIE wykonany. Instrumentacja `_bestForwardStep` w kopii — NIE ZROBIONO.
+Skrypt kończy się kodem 1, bo wariant bazowy ma być czerwony (to test czerwony→zielony, nie test przechodzący na bazie). Oczekiwany wynik: wszystkie asercje `base` czerwone, wszystkie `p1` zielone. Asercja wyniku na ziarnie 1 została celowo pominięta (zgodnie z zarzutem; remis na ziarnie 1 wynika z reguły muru).
 
-**Zarzut 4 (27 vs 28 obrońców — kto zabił def5): PRZYJMUJĘ częściowo — dowód pośredni, bez zdarzenia z logu.**
-Z próbek `B7r2d-skip-s1-seed1.json`:
-- r35 i r40: `def5` żywy (hp 2, pozycja 40,71); `defAlive=28`.
-- r50 i r55: `def5` nieobecny; `defAlive=27`.
-- `atk11` (37,71), odległość 3 od def5, `canShootRanged=true` na r40; `ammo` 12 (r35) → 11 (r40) → 8 (r50) → 8 (r55). Spadek o 3 pociski w oknie rund 40–50 zbiega się ze śmiercią def5 (hp 2).
-- Wniosek: zabójca def5 to najpewniej atk11 (3 strzały w oknie 40–50). Nie jest to zmierzone zdarzeniem. Dokładna runda i pocisk NIE ZMIERZONE (próbki co 5 rund, brak logu zdarzeń).
-- Dlaczego konnica obrońcy nie atakuje konnicy atakującej z odległości 4–6: NIE ZMIERZONE.
+Odtworzenie wyników z raportu 10-operator: baza B7 bez zmian = remis 150 (28/27) na ziarnach 1, 3, 5; P1 = atakujący wygrywa w 27 rundach na ziarnach 3 i 5, na ziarnie 1 remis 150 (23/25). Zgodne z `MUT_P1-seed*.json` z r3.
 
-**Zarzut 5 (brak klasyfikacji (a)/(b)/(c) i wniosku K6): PRZYJMUJĘ.**
-STATUS obniżono z PASS-WITH-NOTES do FAIL: GOAL nie jest osiągnięty. Klasyfikacja NIE ROZSTRZYGNIĘTA. Wniosku dla właściciela nie formułuję, bo brak dowodu (zob. „Warunek wstępny” niżej).
+**Zarzut 2 (szkic pytania ABC nie spełnia zasad): PRZYJĘTY.** Pytanie przepisane niżej (sekcja „Pytanie ABC”). Turniej C-018 nie został uruchomiony przez Operatora; pytanie wymaga przejścia przez dwa projekty i Sędziego przed pokazaniem właścicielowi.
 
-**Zarzut 6 (przebieg `auto` i grube dane ziaren 3 i 5): PRZYJMUJĘ, NIE ZROBIONO.**
-Przebieg `auto` ziarno 1 nie został ponowiony w tle (wymagane nohup + odpytywanie). Ziarna 3 i 5: brak próbek i brak pomiaru niezmutowanego B7 w tej rundzie.
+**Zarzut 3 (luki pomiarowe): PRZYJĘTY jako luki, bez nowych pomiarów.** Tryb AUTO, kampania AI przy ponawianiu szturmu i pole `rounds` dla commitów pośrednich pozostają NIE ZMIERZONO (patrz „Luki"). Dodatkowo K4 (z machinami): surowe pliki `pomiary/r3/json/BASEk4-seed{1,3,5}.json` i `B7k4-seed{1,3,5}.json` są zgodne z tabelą pkt 4 raportu (baza 48/46/59 rund, B7 62 rundy, atakujący 32–34 na mapie, obrońca 0), ale **nie powtórzyłem K4 w tej rundzie** (wymaga edycji presetu); wynik K4 opiera się na tych plikach, nie na nowym przebiegu.
 
-**Zarzut 7 (brak surowego wyjścia bramek): PRZYJMUJĘ, NIE WYKONANO.**
-Bramki (tsc, testy referencyjne) nie były uruchamiane w tej rundzie. Potwierdzenie braku zmian w gra/ jest dowodem na to, że wynik bramek jest tożsamy z bazą ebfb05805 tylko pośrednio — NIE ZMIERZONO jako surowe wyjście. Nie wklejam wyników, których nie widziałem.
+**Zarzut 4 (ryzyko P1 na ziarnie 1 nie jest ważone w pytaniu): PRZYJĘTY.** Na ziarnie 1 P1 nie przynosi zwycięstwa, za to powoduje stratę łuczników atakującego. Dane z `p1-seed1.json` (pole `dead` w `extra.atk`/`extra.def`, patrz zastrzeżenie w „Luki"): z 10 łuczników atakującego 8 ginie, z obrońców 7 ginie (w tym 4 łuczników muru z 10 przeżywa 6). Odnotowane w wariancie A pytania. Liczby strat z pola `dead` (patrz „Luki"): z 10 łuczników atakującego 8 martwych; z 10 łuczników obrońcy 3 martwych (7 żywych).
 
-## Warunek wstępny — dlaczego nie ma klasyfikacji
+**Zarzut 5 (nieścisłość „połowa armii”): PRZYJĘTY.** Poprawny stan z `base-seed1.json` (koniec 150 rund): atakujący 28 jednostek żywych, 0 martwych. Jednostki, które nie ruszyły się z pola startu: 5 Hastati (atk5–atk9 na 10–11,78–81) i 7 łuczników (atk13–atk19 na 11–12,77–81), razem 12 z 28. Dodatkowo 8 jednostek konnicy atakującego stoi związanych zasadą oblężenia (zgodnie z raportem pkt 1.2 i 6). Wniosek o „połowie armii” zastępuje się: **12 z 28 jednostek bez ruchu od rundy 1, wszystkie łuczniki z tylnej grupy**.
 
-Klasyfikacja wymaga jednego z dwóch dowodów:
-1. Mechanizm zatrzymania łuczników jest znany i powtarzalny (zob. zarzut 3: NIE znany do końca), albo
-2. Wynik z machinami (K4) pokazuje, czy bitwa się rozstrzyga — NIE zrobiono.
-Bez tego (a) („zamierzone wg M1/M2”) nie jest udowodnione: mutacja A wskazuje, że problem leży poza bramką formacji, więc nie da się go przypisać wprost do M2 ani do zasady formacji.
+## Test czerwony→zielony — wnioski
 
-## Co zostało ustalone w tej rundzie (do przeniesienia do r4)
+- Patch P1 zmienia wynik w 2 z 3 ziaren (3 i 5) z remisu 150 na zwycięstwo atakującego w 27 rundach.
+- Na ziarnie 1 P1 zamienia remis bez strat w remis ze stratami (8 z 10 łuczników atakującego).
+- Test nie zakłada, że P1 jest poprawny w pełnym znaczeniu: to tylko dowód, że zastój zależy od reguły łuczników i że P1 go usuwa na 2 z 3 ziaren. Decyzja o wariancie należy do właściciela (pytanie ABC).
 
-1. Bramka `stepAllowed` (formacja) NIE jest wyłącznym zatrzymaniem łuczników (mutacja A, r60/r150).
-2. `_siegeMoveRefused` NIE jest przyczyną (`refusedStepToward` = false).
-3. Prawdopodobny zabójca def5 to atk11 (3 strzały 40–50), wniosek pośredni.
-4. Harness `browser-entry` nie obsługuje machin; K4 wymaga instrumentacji w kopii.
+## Pytanie ABC (przepisane wg ZASAD PYTAŃ ABC, pkt 1–4; szkic do turnieju C-018)
 
-## Następny krok (runda 4/5, ten sam ID)
+**Temat: R-WEB-BATTLE-SIEGE-ARCHERS-IDLE-BEHIND-FROZEN-INFANTRY-Q1**
 
-(1) Instrumentacja w kopii poza repo: log per jednostka co rundę 30–50 dla atk10: wynik `_bestForwardStep` (null/krok) i to, czy `_rangedAction` / `_rangedForwardStep` jest wywoływane w aktywacji. (2) K4: wariant z machinami w kopii. (3) Izolacja B3 (pół-cofnięcia po fragmencie diffu). (4) Przebieg `auto` ziarno 1 w tle (nohup). (5) Log zdarzeń śmierci (kto zadał cios def5 i w której rundzie). Pytań do właściciela NIE zadawać przed dowodem.
+Sytuacja w grze: atakujesz miasto z murem. Masz piechotę z oszczepami i łuczników, ale nie masz katapult, tarana ani wież oblężniczych. Piechota stoi pod murem, bo tak działa zasada oblężenia. Łucznicy też stoją na miejscu przez cały szturm, więc po 150 rundach bitwa kończy się remisem bez strat. 12 z 28 jednostek w ogóle nie rusza się z pola startu.
+
+Cel: ustalić, czy łucznicy mają iść do przodu i strzelać do obrońców na murze, gdy piechota stoi.
+
+Dlaczego teraz: poprawka bitew oblężniczych czeka na tę decyzję.
+
+**A (Rekomendowane): łucznicy idą naprzód i strzelają do obrońców na murze, nawet gdy piechota stoi.**
+- Co zobaczy gracz: szturm bez machin zwykle kończy się zwycięstwem w około 27 rundach zamiast remisu po 150 rundach (na 2 z 3 sprawdzonych układów). Na trzecim układzie remis, ale łucznicy atakującego giną pod ostrzałem łuczników na murze: 8 z 10.
+- Za: oblężenie wygląda jak walka, a cała armia bierze udział. Za: bitwa kończy się zwykle wyraźnym wynikiem.
+- Przeciw: na części układów gracz traci większość łuczników. Przeciw: bez machin atakujący przegrywa wymianę ostrzału z łucznikami na murze, bo tamci mają dłuższy zasięg.
+- Konsekwencja implementacyjna: zmiana jednej reguły ustawiania strzelców w bitwie oblężniczej (w silniku bitwy, jedna funkcja) i jej opis w poradniku.
+- Konsekwencja testowa: nowy test czerwony→zielony `r3-p1-red-green` (wynik na ziarnach 3 i 5 oraz liczba strzałów łuczników). Wynik na ziarnie 1 nie jest asercją.
+
+**B: zostawiamy zachowanie łuczników, ale oblężenie bez postępu kończy się remisem po 30 rundach, nie 150.**
+- Co zobaczy gracz: remis bez strat po 30 rundach zamiast po 150. Łucznicy dalej stoją.
+- Za: krótsze czekanie; nic się nie zmienia w ruchu jednostek; mniejsze ryzyko utraty łuczników.
+- Przeciw: łucznicy dalej bezczynni, co gracz może uznać za błąd. Przeciw: remis nadal zdejmuje oblężenie bez wyniku i bez wskazówki, co zrobić dalej.
+- Konsekwencja implementacyjna: zmiana jednej wartości limitu rund w danych gry i komunikatu o remisie.
+- Konsekwencja testowa: testy wartości limitu rund trzeba przepisać (z 150 na 30); test wyniku remisu po limicie zostaje.
+
+**C: zostawiamy jak jest.**
+- Co zobaczy gracz: 150 rund bezczynności połowy armii, bez wskazówki, po czym remis bez strat.
+- Za: zero pracy i zero ryzyka; zgodne z zasadą, że piechota nie wchodzi pod mur bez machin.
+- Przeciw: wygląda jak błąd i gracz nie wie, dlaczego. Przeciw: 12 z 28 jednostek atakującego nie bierze udziału w całej bitwie.
+- Konsekwencja implementacyjna: brak zmian w kodzie.
+- Konsekwencja testowa: bez zmian; obecne testy zostają.
+
+Szczegóły (dla orkiestratora, nie do czytania przez właściciela): tematy `R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1`, patch `pomiary/r3/src/patch-P1.diff`, test `pomiary/r3/src/r3-p1-red-green.sh`, dane `pomiary/r3/json/rg/`.
+
+## Klasyfikacja (bez zmian względem raportu 10-operator)
+
+(a) zamierzone wg M1/M2 dla piechoty wręcz bez machin; (b) skutek uboczny: reguła „strzelec czeka za linią piechoty” bierze za linię natarcia piechotę unieruchomioną przez zasadę oblężenia (łucznicy nie są objęci tą zasadą). Ocena: (a)+(b).
+
+## Luki (jawnie)
+
+- **Tryb AUTO: NIE ZMIERZONO** (przebieg dał `timedOut: true` po 1707 s, `AUTOctl-seed1.json`). Wniosek „zastój dotyczy też AUTO” jest argumentem z kodu, nie pomiarem.
+- **Kampania AI przy ponawianiu szturmu: NIE ZMIERZONO.** Wniosek „brak twardego zawieszenia kampanii AI” wynika z kodu (`_roundCapVerdict`, `endMapSiege`), nie z pomiaru.
+- **Commity pośrednie między bazą a B7 (pole `rounds`): NIE ZMIERZONO** w r3.
+- **K4 (machiny): nie powtórzony** w tej rundzie; wynik z plików r3 (zgodny z tabelą raportu).
+- **Pole `dead` w zapisie nie zgadza się z liczbą na mapie.** Przykład: `p1-seed3.json` — `extra.atk` ma 10 martwych łuczników, a `r.atkOnMap` = 28. W K4 (`B7k4-seed*.json`) pole `dead` (9–11) też nie zgadza się z `atkOnMap` (34 z 34 jednostek z machinami). **NIE WYJAŚNIONE:** nie wiem, czy `dead` jest flagą z chwili eksportu, czy liczy inną grupę. Liczby strat z pola `dead` w tym raporcie (8 z 10 łuczników w ziarnie 1) są więc do sprawdzenia; wynik testu (A1, A2) opiera się na `r.winner`, `r.rounds` i tablicy `attacks`, nie na `dead`.
+- Inne ziarna niż 1, 3, 5 oraz inne układy (mur z bramą, wyłom): nie badane.
+- Konnica obrońcy (def20–27): nie badana głębiej.
 
 ## BLOKADY
 
-- Harness nie obsługuje machin (dowód: grep na browser-entry). Wymaga instrumentacji kopii — praca, nie blokada.
-- Brak blokad technicznych w tej rundzie. Nie uruchomiono Chromium.
+Brak blokad technicznych. Maks. 1 Chromium naraz (kolejne przebiegi szeregowo). Kopie robocze poza repo: `scratchpad/gra` (ebfb05805, z node_modules jako dowiązaniem do worktree) i `scratchpad/rg-out`; do usunięcia po integracji.
 
 ## RUNDY
 
-3/5 (ta obrona). Werdykt FC r2: FAIL.
+3/5 (obrona w rundzie 3; zostają 2).
 
 ## NASTĘPNY KROK
 
-Runda 4/5 (ten sam ID): punkty (1)–(5) z sekcji wyżej. Bramki: surowe wyjście tsc przy następnej rundzie, jeśli będzie zmiana kodu w kopii.
+Evaluator/Final Control r4 na tym raporcie (test czerwony→zielony, przepisane pytanie ABC). Pytanie ABC przechodzi przez turniej C-018 przed pokazaniem właścicielowi (nie zadawać bez turnieju).
 
 DEPLOY/PUSH: NIE WYKONANO

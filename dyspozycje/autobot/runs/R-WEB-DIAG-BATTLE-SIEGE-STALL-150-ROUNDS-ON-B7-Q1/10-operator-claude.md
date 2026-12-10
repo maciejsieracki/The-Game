@@ -1,93 +1,137 @@
-# R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1 — raport Operatora, runda 2/5
+# R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1 — raport Operatora, runda 3/5
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME (diagnoza; zero zmian w gra/ w repo, zero zmian w testach)
 TEMAT: R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1
-GOAL: ustalić przyczynę zastoju oblężenia na B7 (ebfb05805: remis po 150 rundach, 0 poległych przegranego) i rozstrzygnąć (a) zamierzone wg M1/M2, (b) błąd, (c) pułapka dla gracza.
-BAZA: ebfb05805 (B7). Kopia robocza poza repo: /home/user/vb-siege-r2/gra (git archive ebfb05805), node_modules z `npm ci --ignore-scripts` w kopii.
-ZMIANY/COMMIT: tylko katalog `runs/R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1/` (ten raport + `pomiary/r2/`). Zero zmian w gra/.
+GOAL: ustalić przyczynę zastoju oblężenia na B7 (ebfb05805: remis po 150 rundach, atakujący 28 / obrońca 27) i rozstrzygnąć (a) zamierzone wg M1/M2, (b) błąd, (c) pułapka dla gracza.
+BAZA: ebfb05805 (B7); poprzedni etap `refs/keep/SIEGESTALL-r2-fc` fd526f00d. Kopie robocze POZA repo: `/home/user/vb-siege-r3` (B7 + mutacje + tracer), `/home/user/vb-siege-base` (886a4736a + ten sam harness). Po pracy kopie do usunięcia (patrz BLOKADY/sprzątanie).
+ZMIERZONE NA POZIOMIE MAKSYMALNYM (zasada testowania): atkhp=1 (100% HP atakującego), defhp=0.04, siege=1, mur zbudowany (`builtBuildingIds: mury`), preset oblezenie_duze (największy dostępny), tryb skip. Poziomy niższych HP atakującego nie mierzone (zbędne wg zasady).
+ZMIANY/COMMIT: wyłącznie katalog `runs/R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1/` (ten raport + `pomiary/r3/`). Zero zmian w `gra/`.
 
-## Wynik w jednym zdaniu (stan na koniec rundy 2)
+## 0. Wynik w jednym akapicie (język skutku dla gry)
 
-Zastój nie jest spowodowany brakiem ataku hybryd ani sprzętem bitwy; na B7 atakujący stoi za murem (154 kafle, brama zamknięta, brak wylomu), jego łucznicy (zasięg 3, 12 strzał) zatrzymują się 4 kratki od muru i nie robią kroku w kierunku obrońców, a falanga na murze ma 2/40 HP i nie ginie. Jednoznacznego winowajcy kodu NIE WSKAZANO: dwie hipotezy wytypowane w tej rundzie zostały obalone lub nie potwierdzone (patrz K2/K4). Klasyfikacja (a)/(b)/(c) NIE ROZSTRZYGNIĘTA — dowodu do niej jeszcze nie ma.
+Przy szturmie na miasto z murem **bez machin oblężniczych** atakujący na B7 nie rozstrzyga bitwy, bo (1) piechota z oszczepami (Hastati) po zmianach B3 jest „piechotą wręcz” i zgodnie z M1/M2 nie wolno jej bić obrońców na murze — to **zamierzone**; ale (2) **łucznicy atakującego, których M2 w ogóle nie dotyczy, też stoją bez ruchu**, bo reguła „strzelec czeka za linią piechoty” (`_rangedFiringStepStaysBehindMelee`) bierze za „linię” piechotę, która właśnie jest unieruchomiona przez M2 — to **błąd/skutek uboczny (kandydat (b))**. Efekt zmierzony: w całej bitwie (150 rund) padły **tylko 4 strzały** (jeden łucznik w rundach 39–42, zabity 1 obrońca), a **połowa armii atakującego (5 Hastati + 7 łuczników) nie ruszyła się z pola startowego ani o jedną kratkę**. Po obejściu tej reguły (patch P1, tylko kopia) bitwa kończy się zwycięstwem atakującego w 27 rundach na ziarnach 3 i 5; na ziarnie 1 nadal remis, bo łucznicy atakującego (zasięg 3) giną od łuczników na murze (zasięg 6) — to już zgodne z regułami muru. Z machinami (katapulta + taran + wieże) bitwa rozstrzyga się zarówno na bazie, jak i na B7. Poprzednia „obalona” hipoteza z r2 (mutacja A) była **błędnie zbudowana** (patrz pkt 1.3) — gate łuczników NIE został obalony, tylko źle wyłączony.
 
-## K1 — odtworzenie (ziarno 1, siege=1, skip, atkhp=1, defhp=0.04)
+## 1. Mechanizm — dokładna ścieżka decyzji (pkt 1 zadania)
 
-| wersja | wynik | rundy | atk na mapie | def na mapie | poległych przegranego |
-|---|---|---|---|---|---|
-| B7 ebfb05805 (run B7r2, instrumentacja) | remis (limit) | 150 | 28 | 27 | 0 (remis) |
-| B7 + mutacja A (kopia, patrz niżej) | remis (limit) | 150 | 28 | 27 | 0 |
+Metoda: tracer w kopii (`pomiary/r3/src/r3-siege-entry.ts`) owija na instancji sceny metody `_activateUnit`, `_engagedLockStep`, `_executeGroupDoctrineStep`, `_rangedAction`, `_rangedForwardStep`, `_bestForwardStep`, `_rangedFiringStepStaysBehindMelee`, `_compactAttackAllowsStep`, `_firstStepAlongPathToAttack`, `_doMove`, `_doAttack`, `_siegeMoveRefused`, `_fullMoveRuleActive` i loguje argumenty/wynik dla wskazanych jednostek. Surowe logi: `pomiary/r3/json/tr1-seed1.json` (atk10/11/12, r. 28–50), `tr2-seed1.json`, `tr3-seed1.json` (atk5/atk13, r. 1–3), `trA-seed1.json`.
 
-Surowe dane: `pomiary/r2/B7r2d-skip-s1-seed1.json` (próbki co 5 rund, pola per jednostka), `pomiary/r2/MUTA-skip-s1-seed1.json`.
-Reprodukcja potwierdzona (zgodna z r1: 28/27, remis 150 rund). Czas przebiegu ~17–27 s na ziarno.
+### 1.1 Łucznik atk10 (zasięg 3), ziarno 1, runda 45 (powtarza się w każdej rundzie 33–150)
 
-## K2 — scenariusz i pomiar (co 5 rund, z instrumentacji w kopii)
+Numery linii z `battleScene.ts` @ ebfb05805:
+1. `_activateUnit` (l. 6418) → `_engagedLockStep` = false → `_executeGroupDoctrineStep` (l. 19242). Gałąź doktryny „steady” + `canShoot` (l. 19290–19293) wywołuje `_rangedAction(ru, done)`; brak celu w zasięgu → `_rangedForwardStep` (l. 7172).
+2. `_bestForwardStep` (l. 7226) zwraca poprawny krok na wolne pole **37,74** (stąd cel def8@40,74 jest w odległości 3 = w zasięgu).
+3. **`stepAllowed(col)` (l. 7185–7187)**: `meleeLine && doctrine==='steady' ? this._rangedFiringStepStaysBehindMelee(ru, col) : this._compactAttackAllowsStep(ru, col)` → woła **`_rangedFiringStepStaysBehindMelee` (l. 8722–8736), który zwraca `false`**.
+4. Przez to `stepKey = null` (l. 7186), fallback BFS `_fullMoveRuleActive` = false (l. 7188), więc **`if (!stepKey) { done(); return; }` (l. 7197)** — jednostka kończy aktywację bez kroku i bez strzału. Doktryna zwraca `true` (l. 19290–19293), nic więcej się nie dzieje.
 
-Wpis harnessu: `gra/tools/battle-defeat-survivor-retreat-browser-entry.ts` (bez zmian). Kopia z instrumentacją: `pomiary/r2/r2-siege-entry.ts` (+ patch.cjs, patch2–4.cjs; sampler w `scene`, bez zmian w silniku poza mutacją A).
+Dlaczego gate zwraca false (log funkcji w `tr2-seed1.json`, r. 45): „sojusznicza linia wręcz” = `allies` (l. 8725–8727: żywi, nie konni, `!rangedBase`, nie machiny) = Hastati atk0@37,72 atk1@37,73 atk2@38,72 atk3@36,75 atk4@37,75 atk5–9@10,78..81. Najbliższy rząd (|Δrząd|=1: atk1, atk3, atk4) ma najmniej zaawansowaną jednostkę w kolumnie **36 (atk3)**; kandydat 37 > 36 → `progress(candidateCol) <= meleeLaneProgress` (l. 8735) = false. Te Hastati stoją, bo:
+- `_siegeApproachRestricted` (l. 8369–8378): po B3 Hastati nie spełnia „strzelec” (`canShoot` false dla hybrydy, l. 1497) → jest „piechotą wręcz” → M2 blokuje podejście, a `_doMove`→`_siegeMoveRefused` (l. 8381, wołane z `_doMove`, l. 9292) odmawia kroku w strefę ostrzału obrońców;
+- `_meleeBlockedByWall` (l. 8962–8973) wycina obrońców na murze z celów piechoty (`_makeCanAttackFromTest` l. 9059) — BFS `_firstStepAlongPathToAttack` (l. 9168) nie znajduje celu i zwraca null, więc zostaje tylko zachłanny `_stepToward` (l. 9016, wołany l. 8814).
 
-**Skład** (PRESETS.oblezenie_duze): atakujący 10 Hastati (hybryda, dystans wyłączony po B3, zasięg 1), 10 Łuczników (rangedBase, zasięg 3, 12 strzał), 8 Konnicy (rydwan/konnica, zasięg 0). Brak katapulty, tarana, wieży. Obrońca: 10 Falanga (na murze), 10 Łuczników na murze (zasięg 6, 12 strzał), 8 Konnicy za murem.
+### 1.2 Tył armii nigdy nie rusza (nowe ustalenie r3)
 
-**Mur**: `siegeWallCol = 40`, 154 kafle muru, wiersze 0–155 (pełna kolumna), `wallEverBreached = false`, `gateOpen = false`, `towerAtWallRows = 0`. W `siegeTowers` 39 wież (wiersze 2, 6, …, 154), żadna nie zniszczona. (Wieże to zapewne wieże obronne muru; ich rola w strzelaniu nie była sprawdzana.)
+Trace `tr3-seed1.json`, runda 1 i 2 (identycznie do 150): **atk5** (Hastati, 10,78): `_firstStepAlongPathToAttack` → null (brak celu, jw.), `_stepToward` nie ma wolnego pola bliżej (wschód 11,78 zajęte przez atk6, południe zajęte), `_compactAttackAllowsStep(col 9)` = false. **atk13** (łucznik, 12,77): ten sam gate zwraca false w rundzie 1, bo najbliższa wręcz w rzędzie to atk5@10,78 (kolumna 10 < 13). Koniec stanu: atk5–9 stoją na 10–11,78–81, atk13–19 na 11–12,77–80 przez cały przebieg (`tr2-seed1.json` → `extra.atk`). To znaczy, że zamrożenie piechoty M2 + gate „za linią” blokuje **całą tylną połowę atakującego od rundy 1**, a nie tylko trzech łuczników z przodu.
 
-**Stan w czasie** (zmierzone):
-- Rundy 15–40: obie strony w ustawieniu wyjściowym; atakujący Hastati/łucznicy zbliżają się do muru z wschodu (kol. 25 → 36–38 do r. 100).
-- Od ok. rundy 50 do 150: jedyna zmiana to śmierć obrońcy `def5` (falanga, HP 2, pozycja 40,71) między rundami 40 a 50. Jedyny zabity w bitwie. Nikt inny nie zmienia HP ani pozycji. Atakujący: 0 poległych.
-- Grupa Hastati (atk0–4) do r. 100 stoi w kol. 36–38, r. 71–76, najbliżej muru w odległości manhattan 2–4 od falangi na kol. 40. Zablokowana przez mur (M2); nie ma salwy (salwa wymaga zwarcia z sąsiadem, a sąsiad jest za murem).
-- Grupa łuczników (atk10–12, zasięg 3): stoi w kol. 36–37, r. 71–76; najbliższy wróg w odległości manhattan 4–5. Dwa z trzech mają w odległości 3 od siebie wolne, przechodnie pole (np. atk10 na 36,74 ma wolne 37,74, a z 37,74 cel def8 na 40,74 jest w zasięgu 3). Przez rundy 30–150 nie wykonali tego kroku. Zob. K2.1 — jednoznaczne wskazanie reguły NIE ZROBIONE.
-- Grupa łuczników obrońcy (def10–19, zasięg 6, 12 strzał): stoi na murze, kol. 40, r. 79–89. Najbliższy atakujący jest w odległości ≥7 od każdego z nich (np. atk12 na 36,76 — def10 na 40,79: 4+3=7). Brak celu w zasięgu — brak strzałów. Strzelanie obrońcy zatem NIE jest zablokowane, po prostu nikt nie wchodzi w zasięg 6.
-- Konnica atakująca (atk20–27, kol. 36–38, r. 24–30) i konnica obrońcy (def20–27, kol. 41–43, r. 23–31) stoją po obu stronach linii wiersza 23–31 w odległości 4–6 i przez całą bitwę się nie ruszają. Mur biegnie przez wszystkie wiersze (zob. wyżej), więc konnica atakująca jest związana zakazem M2 (`_siegeApproachRestricted`, gałąź konnicy: brak bramy i brak wylomu). Zachowanie obrońcy NIE WYJAŚNIONE.
+### 1.3 Dlaczego r1/r2 „obaliły” hipotezę błędnie
 
-**Dlaczego 10 łuczników nie zabija obrońców (K2 — pytanie kluczowe z r1):** zmierzony mechanizm to „łucznicy nie robią kroku naprzód", nie „strzał jest zablokowany". Na każdym pomiarze łucznik atakujący ma `primaryRanged = true`, `restricted = false` (nie jest związany zakazem muru), `moveLeft = 3`, `acted = false`, `shootingEnabled = true`, `ammo > 0`, a `_siegeMoveRefused` dla kroku w stronę wroga zwraca `false`. Mimo to łucznik nie wykonuje kroku na wolne pole, z którego cel byłby w zasięgu. Dokładne miejsce, w którym activation łucznika się zatrzymuje, NIE ZMIERZONO.
+Mutacja A z r2 (`pomiary/r2/mutA.cjs`) zamieniała `meleeLine && doctrine === 'steady' ? gate : compact` na `(col === col) || meleeLine && doctrine === 'steady' ? gate : compact`. Priorytet operatorów: `||` wiąże silniej niż `?:`, więc warunek stał się **zawsze prawdziwy → zawsze wołany gate** (odwrotnie niż zamierzone). Potwierdzone powtórzeniem: przy mojej kopii błędnej wersji (`!!MUT.A || ...`) trace nadal pokazywał wywołania gate i brak ruchu (`trA-seed1.json`). Po poprawnej mutacji (`MUT.A ? true : <oryginał>`) wynik się zmienia (pkt 3).
 
-## K2.1 — hipotezy sprawdzone w tej rundzie
+## 2. Zdarzenie śmierci def5 (pkt 2 zadania)
 
-1. **Bramka „zachowaj linię za wręcz" w `_rangedForwardStep`** (`battleScene.ts` ok. l. 7185: `stepAllowed = meleeLine && doctrine === 'steady' ? _rangedFiringStepStaysBehindMelee(...) : _compactAttackAllowsStep(...)`). Test: mutacja A w KOPII (wyłączenie bramki: `stepAllowed = true`), ziarna 1, 3, 5. **Wynik: obalona jako wystarczająca przyczyna.** Remis 150 rund, 28/27 na wszystkich trzech ziarnach; łucznicy nadal na 36,74 / 37,71 itd. (MUTA-skip-s1-seed1.json). Bramka może być współczynnikiem, ale sama jej usunięcie nie odblokowuje bitwy.
-2. **Zasięg ostrzału obrońców (wieże 39 szt. + łucznicy na murze)** blokujący krok łuczników: sprawdzone przez `_siegeMoveRefused` — zwraca `false` dla łuczników (nie są związane). Hipoteza nie potwierdzona przez ten kanał; inne ścieżki w `_rangedForwardStep`/`_bestForwardStep` NIE SPRAWDZONE.
-3. **Tryb harnessu `skip`** może nie wykonywać tych samych aktywacji co gra na żywo. Test w trybie `auto` (ziarno 1, real-time) przerwany po 480 s bez wyniku (`timedOut: true`) — NIE ROZSTRZYGNIĘTE; wymagałby dłuższego przebiegu w tle (nohup, >8 min).
+Z logu `_doAttack` (kopia, `tr2-seed1.json` → `attacks`, wszystkie ataki całej bitwy = **4**): `rn 39–42: atk11 (łucznik, 37,71) → def5 (falanga na murze 40,71, HP 2, odległość 3)`, amunicja atk11 12→9. Po 4 trafieniach def5 pada (HP 2). **To jedyne zdarzenie ataku w 150 rundach.** Po nim następny obrońca (def4@40,70) jest w odległości 4 > zasięg 3, a krok na kolumnę 38 blokuje ten sam gate (log atk11 r. 45: `_rangedFiringStepStaysBehindMelee(col 38) = false`). Brak jakichkolwiek ataków wręcz (zgodnie z M1/M2) i brak strzałów obrońców (żaden atakujący nie wchodzi w ich zasięg 6).
 
-## K3 — bisekcja i izolacja B3 (ZROBIONE CZĘŚCIOWO, ustalenia z r1 bez zmian)
+## 3. Mutacje i izolacja B3 (pkt 4 zadania) — ziarna 1 / 3 / 5
 
-Przy r1 wskazano wejście zmiany na 18519ecfa (B3). W r2 NIE WYKONANO izolacji składowych B3 (salwa/_doAttack/canShoot osobno) ani bisekcji ziaren 3 i 5. Wniosek z r1 („hipoteza hybryd obalona") pozostaje — mutacje Evaluatora z r1 + mutacja A w tej rundzie wskazują, że przyczyna leży w ruchu łuczników, nie w zasięgu hybryd.
+Wszystkie mutacje wyłącznie w kopii (`pomiary/r3/src/battleScene-mutacje-kopia.diff`), surowe wyniki `pomiary/r3/json/<label>-seedN.json`, log zbiorczy `pomiary/r3/json/iso.log`. Wynik = zwycięzca / rundy / (atakujący na mapie, obrońca na mapie).
 
-## K4 — oblężenie z machinami (NIE ZROBIONO)
+| wariant | ziarno 1 | ziarno 3 | ziarno 5 |
+|---|---|---|---|
+| **B7 bez zmian (kontrola)** | remis 150 (28/27) | remis 150 (28/27) | remis 150 (28/27) |
+| baza 886a4736a (kontrola, to samo pole `rounds` z harnessu r3) | atakujący 34 (28/0) | atakujący 34 (28/0) | atakujący 34 (28/0) |
+| CS: `canShoot` ignoruje hybrydę (cofnięcie B3 fragment 1, l. 1497) | remis 150 (28/27) | remis 150 (28/27) | remis 150 (28/27) |
+| UC: `_unitCanRangedAttack` bez wyłączenia (l. 12404) | remis 150 (28/27) | remis 150 (28/27) | remis 150 (28/27) |
+| CS+UC | remis 150 (28/27) | remis 150 (28/27) | remis 150 (28/27) |
+| SALVO: wyłączenie salwy w `_doAttack` (l. 9427) | remis 150 (28/27) | remis 150 (28/27) | remis 150 (28/27) |
+| M2H: hybryda zwolniona z blokady M2 | remis 150 (27/26) | remis 150 (26/25) | remis 150 (27/26) |
+| CS+UC+M2H | remis 150 (27/26) | remis 150 (26/25) | remis 150 (27/26) |
+| RNG: `attackRange` bez `return 1` dla hybrydy (l. 1450, dodane w 424f23802) | remis 150 (28/28) | remis 150 (28/28) | remis 150 (28/28) |
+| **CS+RNG** (hybryda znów strzela z zasięgu danych) | **atakujący 34 (28/0)** | **atakujący 34 (28/0)** | **atakujący 34 (28/0)** |
+| CS+UC+RNG | atakujący 34 (28/0) | atakujący 34 (28/0) | atakujący 34 (28/0) |
+| **A (poprawna): wyłączony gate „za linią” dla strzelców (l. 7185)** | remis 150 (23/25) | **atakujący 27 (28/0)** | **atakujący 27 (28/0)** |
+| **P1 (patch do wglądu): gate pomija piechotę zamrożoną przez M2** | remis 150 (23/25) | **atakujący 27 (28/0)** | **atakujący 27 (28/0)** |
 
-Harness nie ma parametrów `rams`/`towers` w trybie skip; zbudowanie wariantu wymaga instrumentacji `ensureSiegeMachines` w kopii. Nie wykonano w tej rundzie. Wniosek „zastój = brak machin" pozostaje NIETESTOWANY.
+Wnioski:
+- Żaden pojedynczy fragment B3 (`canShoot`, `_unitCanRangedAttack`, salwa) nie usuwa zastoju. Kontrola bazy i warianty CS+RNG pokazują, że **zmiana, która go wywołuje, to para: wyłączenie strzału hybrydy z dystansu (B3, l. 1497) razem z zasięgiem 1 dla hybrydy (`attackRange`, commit 424f23802, l. 1450)** — razem zmieniają Hastati ze strzelca zasięgu 3 w piechotę wręcz objętą M2. Przy takiej piechocie reszta armii (łucznicy) trafia w gate z pkt 1.
+- Wejście w bisekcji r1 na 18519ecfa (B3) jest zgodne: przed B3 hybryda była strzelcem.
+- Pole `rounds` dla bazy 886a4736a: 34 na ziarnach 1, 3, 5 (zmierzone harnessem r3 w kopii bazy). Dla commitów pośrednich (1052e6551, 17743c20e, 18519ecfa…) NIE MIERZONO ponownie w r3 (wyniki z r1: bez pola rounds).
 
-## K5 — co gra robi przy zastoju (kod, bez zmian w rundzie 2)
+## 4. K4 — oblężenie Z MACHINAMI (pkt 3 zadania)
 
-- `battleScene.ts` `_roundCapVerdict()` (l. ~10330–10336): mur stoi, brak wylomu → sufit `siegeNoBreachMaxRounds` (150) → werdykt REMIS „szturm odparty". Komentarz w kodzie wskazuje decyzję właściciela ABC 2026-11-10. Więc 150 rund jest celowym wyjściem z zastoju, nie błędem.
-- Skutek dla gracza: atak bez machin na mur bez wylomu kończy się po 150 rundach remisem bez strat obu stron (potwierdzone pomiarem: 28/27, 0 poległych atakującego).
-- Skutek dla AI: AI szturmująca miasto bez machin utknie na 150 rund (ta sama mechanika). Kampanie AI NIE ZMIERZONO na poziomie kampanii; tylko harness bitwy.
+Scenariusz zbudowany w kopii (nowy preset `oblezenie_machiny` w `testBattle.ts` — kopia, poza repo): atakujący 10 Hastati + 10 Łuczników + 8 Konnicy + **3 Katapulty + 1 Taran + 2 Wieże oblężnicze**; obrońca jak w oblezenie_duze (10 Falang + 10 Łuczników + 8 Konnicy na murze). Maks. parametry: atkhp=1, defhp=0.04, siege=1.
 
-## K6 — wniosek i rekomendacja
+| wersja | ziarno 1 | ziarno 3 | ziarno 5 |
+|---|---|---|---|
+| baza 886a4736a | atakujący 48 rund (32/0) | atakujący 46 (33/0) | atakujący 59 (33/0) |
+| B7 ebfb05805 | atakujący 62 (34/0) | atakujący 62 (34/0) | atakujący 62 (34/0) |
 
-Na dziś nie ma dowodu dla (a), (b) ani (c). Zachowanie łuczników w rundach 30–150 jest zmierzone (stoją w odległości 4 od muru, mimo wolnego pola w zasięgu 3), ale reguła, która je zatrzymuje, nie jest jeszcze zidentyfikowana. Dopóki to nie jest znane, nie wolno:
-- zmieniać testu bitwy (asercja „remis dozwolony" pozostaje),
-- zadawać pytania ABC do właściciela (r1 rekomendowała pytanie o hybrydy — to jest już wykluczone przez mutację A i pomiar, pytanie nie ma podstaw).
+Wniosek K4: na B7 szturm z machinami się rozstrzyga (wygrywa atakujący, 62 rundy), więc **brak rozstrzygnięcia bez machin jest zgodny z M2 po stronie piechoty wręcz**. Nie jest to jednak tłumaczeniem całego zastoju: patrz pkt 1.2 i 3 (łucznicy).
 
-Następny krok (r3, ten sam ID): (1) prześledzić `_rangedAction` → `_rangedForwardStep` → `_bestForwardStep` dla atk10 w rundzie 30 (instrumentacja: który warunek zwraca `null`/`done` bez kroku); (2) uruchomić `auto` w tle (nohup + odpytywanie), żeby odróżnić różnicę harness skip vs gra na żywo; (3) K4 z machinami (zbudować wariant); (4) izolacja B3 (salwa vs canShoot).
+## 5. Tryb AUTO vs skip
 
-## Czego NIE zmierzono (jawnie)
+Spróbowano w tle (nohup, 1 Chromium, `DRV_TO=1700000`): `mode=auto`, ziarno 1, B7 bez zmian — **bez wyniku po 1707 s** (`timedOut: true`, `AUTOctl-seed1.json`); drugi przebieg AUTO (ziarno 3, mutacja P1) przerwał się błędem „browser has been closed” (`auto.log`). **Wniosek: AUTO vs skip NIE ZMIERZONO.** Argument z kodu (nie pomiar): `_roundCapVerdict` jest wspólnym kryterium dla skip, AUTO i ręcznej (komentarz l. 10318–10320, wywołania l. 10305/11179), a ścieżka decyzji jednostek (`_activateUnit` → doktryna) jest ta sama; zatem zastój dotyczy też AUTO, ale czas jego dojścia do remisu w headless nie został zmierzony.
 
-- Powód, dla którego łucznik nie wykonuje kroku na wolne pole w zasięgu (K2.1 pkt 2–3 nierozstrzygnięte).
-- Ziarno 3 i 5 w tej rundzie: tylko wynik końcowy (mutacja A), bez próbek co 5 rund.
-- Kto zabił `def5` (rundy 40–50): prawdopodobnie łucznik atk11 z pozycji 37,71 (odległość 3 od 40,71) — NIE ZMIERZONO wprost.
-- Konnica obrońcy (def20–27) nie atakuje konnicy atakującej mimo odległości 4–6 — przyczyna NIE ZMIERZONA.
-- Przebieg `auto` (real-time): przerwany, bez wyniku.
-- Poziom „maksymalny" (ZASADA TESTOWANIA): parametry siły to atkhp=1 (100% HP atakującego) i defhp=0.04 (wybrane przez harness); nie sprawdzano innych ustawień trudności. Przyjęte jako maksimum dla tego scenariusza.
+## 6. K5 — co robi gra przy zastoju (kod @ ebfb05805)
+
+- Werdykt sufitu: `_roundCapVerdict` (l. 10330–10336) — mur stoi i brak wyłomu → `siegeNoBreachMaxRounds` (l. 2621, 150 rund, `combat-params.json`) → REMIS „SZTURM ODPARTY”. Wołane z przewijania (`_runFastForward` l. 10305), z `_checkEnd` w AUTO i ręcznej (l. 11179) → `_finishDraw` (l. 10349–10361): obie strony zachowują ocalałych, ekran wyniku „remis”.
+- Skutek na mapie (`main.ts` ~l. 43048–43060, komentarz R-OBLEZENIE-REMIS-MASZYNY-Q2=A): komunikat „Szturm: remis — wojska odepchnięte od murów, oblężenie zniesione”, `endMapSiege(city.id)`; miasto zostaje przy obrońcy; `applyPostBattleMap` przy remisie nie przyznaje strat ani nagród (`post-battle-map.ts` l. 609).
+- Skutek dla gracza: czeka do 150 rund (w skip natychmiast, w AUTO długo), bez strat po żadnej stronie; musi wrócić z machinami lub czekać na głód. Skutek dla AI: ta sama ścieżka, oblężenie jest zdejmowane po remisie, więc **twarde zawieszenie kampanii AI nie wynika z kodu**; ponawianie szturmu bez machin w kolejnych turach NIE ZMIERZONO na poziomie kampanii (tylko harness bitwy).
+
+## 7. KLASYFIKACJA (po dowodzie)
+
+- **(a) zamierzone wg M1/M2:** piechota wręcz (Hastati po B3) bez machin nie bije obrońców na murze; z machinami szturm się rozstrzyga (pkt 4).
+- **(b) BŁĄD / skutek uboczny:** gate „strzelec czeka za linią piechoty” (l. 7185 + 8722) traktuje piechotę unieruchomioną przez M2 jako linię natarcia. Skutek: cała tylna połowa armii atakującego nie rusza od rundy 1 (pkt 1.2), strzelcy nie biorą udziału, 4 strzały w 150 rundach. M2 nie dotyczy strzelców (l. 8372) — to więc nie jest reguła właściciela, tylko interakcja dwóch reguł.
+- **(c) pułapka dla gracza:** częściowo — gracz bez machin i z samymi strzelcami za piechotą czeka 150 rund na remis bez żadnej wskazówki; AUTO daje ten sam skutek.
+
+Ocena: klasyfikacja **(a)+(b)**. Poprawka (b) nie przywraca zwycięstwa bazowego: nawet z P1 na ziarnie 1 nie ma rozstrzygnięcia, bo łucznicy atakującego (zasięg 3) giną od łuczników na murze (zasięg 6; koniec bitwy: `MA-seed1.json` → `extra`: atk12–19 martwi lub w rozbiciu, def10–19 ze zdrowiem 1, 12 strzał). To zgodne z regułą „mur chroni obrońców przed krótkim zasięgiem”.
+
+## 8. Proponowana minimalna poprawka (do wglądu, NIE w repo) i test czerwony→zielony
+
+Patch: `pomiary/r3/src/patch-P1.diff` (1 funkcja `_rangedFiringStepStaysBehindMelee`): przy oblężeniu pomiń w „linii wręcz” jednostki z `_siegeApproachRestricted(u)`; gdy nie ma ruchomej linii — gate przepuszcza strzelców atakującego.
+
+Test (czerwony → zielony, harness `r3-siege-entry`, siege=1, atkhp=1, defhp=0.04, skip): B7 = remis 150 rund na ziarnach 3 i 5 (**czerwony**), z P1 = zwycięstwo atakującego w 27 rundach, 28/0 (**zielony**). Ziarno 1: remis w obu wersjach (nierozstrzygnięte regułami muru, patrz pkt 7) — asercję należy ograniczyć do „strzelcy atakującego wykonują co najmniej N strzałów i wszystkie jednostki opuszczają pole startu”, a nie do wyniku bitwy. Test w repo nie zmieniany.
+
+## 9. Pytanie do właściciela (propozycja, wymaga turnieju C-018 przed zadaniem; bez żargonu)
+
+Sytuacja w grze: atakujesz miasto z murem, masz piechotę z oszczepami i łuczników, ale **bez katapult, taranu i wież**. Piechota stoi pod murem (zgodnie z Twoją zasadą). Teraz łucznicy też stoją z tyłu i nic nie robią, więc po 150 rundach jest remis i oblężenie się kończy, bez strat.
+
+- A (Rekomendowane): **łucznicy idą naprzód i strzelają do obrońców na murze, choć piechota stoi.** Gracz zobaczy, że szturm bez machin kończy się albo szybkim zwycięstwem (obrońcy mają słabe zdrowie), albo stratą łuczników od łuczników na murze (mają dłuższy zasięg). Za: nikt nie czeka bez sensu; łucznicy mają sens w oblężeniu. Przeciw: bez machin da się czasem zdobyć miasto samymi łucznikami; łucznicy giną. Pracy: jedna reguła w bitwie + 1 test.
+- B: **zostawić jak jest, ale skrócić czekanie** (np. remis po 30 rundach bez żadnego trafienia). Za: mniej nudy; nic nie zmienia w walce. Przeciw: łucznicy dalej bezczynni, co wygląda jak błąd.
+- C: **zostawić jak jest.** Za: zero pracy. Przeciw: gracz widzi 150 rund bezczynności; połowa armii stoi na starcie.
+Rekomendacja: A.
+
+## 10. Czego NIE zmierzono (jawnie)
+
+- Pole `rounds` dla commitów pośrednich między bazą a B7 w r3 (tylko baza i B7).
+- Kampania AI na poziomie całej gry (ponawianie szturmu bez machin).
+- Inne ziarna niż 1, 3, 5 i inne układy (np. mur z bramą, wyłomem).
+- Tryb AUTO (real-time): wynik nie uzyskany (pkt 5).
+- Zachowanie po stronie obrońcy konnicy (def20–27): stoi za murem w odległości 4–6 od konnicy atakującej (konnica atakująca jest związana M2 — `_siegeApproachRestricted`, gałąź konnicy l. 8373–8376); nie badane głębiej.
 
 ## BLOKADY
 
-- Brak blokad technicznych po stronie repo. Chromium działało (`/usr/bin/google-chrome`, headless, jeden naraz). Auto-tryb przekroczył limit czasu (480 s) — nie blokada, tylko koszt.
-- Komunikaty proxy 403 (android.clients.google.com) pojawiły się przy przebiegu auto — nie dotyczą testu, nie wykonywano żadnych obejść.
+Brak blokad technicznych. Maks. 1 Chromium naraz zachowane. Podpis commitów: standardowy (bez obejść).
 
 ## RUNDY
 
-2/5 (ta runda: K1, K2 częściowo, K2.1 mutacja A, K5/K6 kod). K3 izolacja, K4 — NIE ZROBIONO w tej rundzie.
+3/5 (zużyte 3; zostają 2). Zrealizowane: pkt 1 (mechanizm, plik:linia), pkt 2 (def5), pkt 3 (K4), pkt 4 (izolacja B3), K5, K6/klasyfikacja, patch do wglądu.
 
 ## NASTĘPNY KROK
 
-Runda 3/5 (ten sam ID): (1) instrumentacja wyboru kroku łucznika (`_rangedForwardStep`, `_bestForwardStep`) dla atk10 r. 30–50; (2) przebieg `auto` w tle (nohup) dla ziarna 1; (3) K4 z machinami; (4) izolacja B3.
-Pytań do właściciela NIE zadawać.
+Evaluator / Final Control r3. Jeśli klasyfikacja (a)+(b) przyjęta: temat naprawczy (nowy ID, GAME) z patchem P1 + test i pytanie ABC (pkt 9) przez turniej C-018.
+
+## UWAGI-DLA-ORKIESTRATORA
+
+- Mutacja A z r2 była błędna (priorytet `||`/`?:`) — wnioski r2 „hipoteza gate obalona” należy uznać za nieważne.
+- Zaobserwowano, że bez machin tylna połowa atakujących nie opuszcza pola startu (pkt 1.2) — niezależnie od wyniku bitwy to wada widoczna dla gracza.
 
 DEPLOY/PUSH: NIE WYKONANO
