@@ -33011,3 +33011,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ### ECHO 2026-12-10 — odpowiedź właściciela: Q123=A („Płytkie morze” wszędzie)
 - **Q123=A** (nazwa terenu przy wybrzeżu): wszędzie (interfejs, dane widoczne dla gracza, wiki, poradnik) nazwa **„Płytkie morze”**; dotychczasowa „Wybrzeże” jest nieprawidłowa. Uwaga: w pytaniu zadanym właścicielowi była literówka „Ppłytkie” — to literówka pytania, nie nazwy. Wykonanie: R-WEB-UI-SHALLOW-SEA-NAME-EVERYWHERE-Q1 (SEANAME); zmieniać NAZWY WYŚWIETLANE i teksty, kluczy wewnętrznych danych nie ruszać bez dowodu, że są widoczne dla gracza.
+
+
+### ECHO 2026-12-10 — odpowiedź właściciela: Q60=B (obrońca miasta komputera)
+- **Q60=B** (R-WEB-AI-GARRISON-WEAKEST-UNIT-DECISION-Q60): zostawić jak jest — obrońcą miasta komputera zostaje najsłabsza jednostka bojowa w mieście, silniejsze idą do armii. Bez zmian w kodzie; temat zamknięty (FAKTY: GARRWEAK/GARRFIGHT).
