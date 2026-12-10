@@ -33007,3 +33007,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 ### ECHO 2026-12-10 — odpowiedzi właściciela (okno wyboru): Q121=B, Q122=B
 - **Q121=B** (handel rudą): rozdzielić „Ruda miedzi” i „Ruda żelaza” na dwa osobne surowce w handlu (osobny klucz, własny prawdziwy zapas, osobne oferty i kupno). Wykonanie: R-WEB-TRADE-IRON-ORE-SEPARATE-KEY-Q1 (RUDASPLIT).
 - **Q122=B** (Sól, Koń, Żelazo): liczyć je jak towary sztukowe (pokazywać „×N” z prawdziwą ilością; oferty tylko tyle, ile gracz ma). To NOWA MECHANIKA zapasu (ekonomia, zapis gry, handel). Najpierw plan bez zmiany kodu: R-WEB-ECON-SALT-HORSE-IRON-QUANTITY-STOCK-PLAN-Q1 (SALTQTY-PLAN); implementacja po planie i ewentualnych pytaniach o wpływ na grę. Dotychczasowe ukrycie „×0” przy tych surowcach (TERRLABEL r1/r2) jest rozwiązaniem tymczasowym do czasu wdrożenia B.
+
+
+### ECHO 2026-12-10 — odpowiedź właściciela: Q123=A („Płytkie morze” wszędzie)
+- **Q123=A** (nazwa terenu przy wybrzeżu): wszędzie (interfejs, dane widoczne dla gracza, wiki, poradnik) nazwa **„Płytkie morze”**; dotychczasowa „Wybrzeże” jest nieprawidłowa. Uwaga: w pytaniu zadanym właścicielowi była literówka „Ppłytkie” — to literówka pytania, nie nazwy. Wykonanie: R-WEB-UI-SHALLOW-SEA-NAME-EVERYWHERE-Q1 (SEANAME); zmieniać NAZWY WYŚWIETLANE i teksty, kluczy wewnętrznych danych nie ruszać bez dowodu, że są widoczne dla gracza.
