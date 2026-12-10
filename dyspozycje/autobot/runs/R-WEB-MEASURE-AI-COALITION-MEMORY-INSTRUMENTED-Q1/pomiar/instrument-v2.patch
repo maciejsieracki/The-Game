@@ -1,0 +1,111 @@
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -78,6 +78,7 @@
+ // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamięć wspólnej wojny ("towarzysze broni").
+ import {
+   planCoalitionTick, coalitionMarkDeclared, getCoalitionState, setCoalitionState, resetCoalition, importCoalitionState,
++  decideCoalition, isCoalitionCandidate, playerIsClearLeader, COALITION_PARAMS, coalitionParticipantLimit, isCoalitionEnabled, coalitionWarningDue,
+   type CoalitionCandidate, type CoalitionEra,
+ } from './game/diplomacy-coalition';
+ import {
+@@ -12879,6 +12880,7 @@
+       const aiIds = diploAiOwnersEligible().filter(o => isMajorAiCivForForcedPeace(o));
+       const prev = getCoalitionState();
+       if (aiIds.length < 2) {
++        console.log('[COALDBG] ' + JSON.stringify({ t: turn, powod: 'aiIds<2', nAi: aiIds.length, prev }));
+         if (prev) { setCoalitionState(null); }
+         return;
+       }
+@@ -12948,9 +12950,24 @@
+           refreshD1bHud();
+         }
+         for (const declarer of plan.wypowiedz) {
+-          if (getDiploRelation(declarer, me).status === 'wojna') { state = coalitionMarkDeclared(state, declarer); continue; }
+-          if (isPeaceLockedBetween(declarer, me)) continue;
+-          if (diploCrisisWarGateBlocked(declarer, me)) continue;
++          if (getDiploRelation(declarer, me).status === 'wojna') { console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'juz_wojna' })); state = coalitionMarkDeclared(state, declarer); continue; }
++          if (isPeaceLockedBetween(declarer, me)) { console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'pokoj_zablokowany' })); continue; }
++          if (diploCrisisWarGateBlocked(declarer, me)) {
++            let gateDetail: unknown = null;
++            try {
++              gateDetail = {
++                limitNaturalnych_dopuszcza: warLimitAllowsDeclaration(declarer, me, 'naturalna'),
++                multiwarFlag: isWarRulesMultiwarEnabled(),
++                evaluateInterCivWarGate: evaluateInterCivWarGate({ turn, attackerEra: empireEpochForOwner(declarer), attackerWarCount: countActiveWarsForOwnerExcludingBarbarians(declarer), targetIsPlayer: isHuman(me), targetEra: empireEpochForOwner(me), targetWarCount: countActiveWarsForOwnerExcludingBarbarians(me) }),
++                attackerWarCount: countActiveWarsForOwnerExcludingBarbarians(declarer), targetWarCount: countActiveWarsForOwnerExcludingBarbarians(me),
++                attackerEra: empireEpochForOwner(declarer), targetEra: empireEpochForOwner(me),
++                wojnyAtakujacego: allPowerOwnerIds().filter(o => o !== declarer && getDiploRelation(declarer, o).status === 'wojna'),
++              };
++            } catch (e) { gateDetail = String(e); }
++            console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'bramka_wojen_R1_R2_limit', gateDetail }));
++            continue;
++          }
++          console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'wypowiedziana' }));
+           const metaD = getDiploPairMeta(declarer, me);
+           setDiploPairMeta(declarer, me, withWarTyp({ ...metaD, wojnaOdTury: turn, n1Zastosowany: false }, 'naturalna'));
+           breakTreatiesOnWar(declarer, me, false, { bezKary: true });
+@@ -12970,8 +12987,64 @@
+           wireUnitRendererRingStance();
+         }
+       }
++      // [INSTR v2 R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1] tylko odczyt: wszystkie warunki koalicji naraz, KAZDA tura.
++      try {
++        const psIn = Number.isFinite(playerSila) ? playerSila : 0;
++        const dec = decideCoalition({ difficulty: _menuDifficulty, era, playerSila: psIn, candidates, pairOk: (a: number, b: number) => getDiploRelation(a, b).status !== 'wojna' && !isPeaceLockedBetween(a, b) });
++        const sortedC = candidates.filter(isCoalitionCandidate).slice().sort((a, b) => (b.sila - a.sila) || (a.id - b.id));
++        const zeroTrust = candidates.filter(c => c.zaufanieDoGracza <= 0);
++        const top2 = candidates.map(c => c.sila).sort((a, b) => b - a);
++        const maxAi = top2[0] ?? 0;
++        console.log('[COALDBG] ' + JSON.stringify({
++          t: turn, powod: dec.powod, tworzy: dec.tworzy, sumaSil: dec.sumaSil, playerSila: psIn, maxAiSila: maxAi,
++          stosunekGraczaDoMaxAi: maxAi > 0 ? Number((psIn / maxAi).toFixed(3)) : null,
++          warunki: {
++            flaga: isCoalitionEnabled(), poziomOk: COALITION_PARAMS.poziomyTrudnosci.includes(_menuDifficulty), difficulty: _menuDifficulty,
++            lider: playerIsClearLeader(psIn, candidates.map(c => c.sila)),
++            turaPowyzej40: turn >= COALITION_PARAMS.oknoWojenTur, limitEpoki: coalitionParticipantLimit(era), era,
++            nKandydatowB: sortedC.length, nZeroZaufanie: zeroTrust.length,
++            nZeroZaufanieBezUmow: candidates.filter(c => c.zaufanieDoGracza <= 0 && c.relacjaDoGracza === 0).length,
++            sumaSilTopKandydatow: sortedC.slice(0, coalitionParticipantLimit(era)).reduce((a, c) => a + (c.sila > 0 ? c.sila : 0), 0),
++            progSumy80: Number((psIn * COALITION_PARAMS.progSumySilProc / 100).toFixed(2)),
++            sumaDoGracza: psIn > 0 ? Number((sortedC.slice(0, coalitionParticipantLimit(era)).reduce((a, c) => a + (c.sila > 0 ? c.sila : 0), 0) / psIn).toFixed(3)) : null,
++            ostrzezenieDue: coalitionWarningDue(turn),
++          },
++          zdarzenie: plan.event, ostrz: plan.ostrzez, wypowiedz: plan.wypowiedz, sojusze: plan.sojusze,
++          prev, nowy: state,
++          kand: candidates.map(c => ({ id: c.id, sila: c.sila, ratioGracz: c.sila > 0 ? Number((psIn / c.sila).toFixed(3)) : null, zaufanie: c.zaufanieDoGracza, relacja: c.relacjaDoGracza, sojusz: c.jestSojusznikiemGracza, pokoj: c.wPokojuZGraczem, wojna: c.wWojnieZGraczem, kandydatB: isCoalitionCandidate(c) })),
++          memoria: getSharedWarMemoryState(),
++          czlonkowiePrev: prev ? prev.uczestnicy.map(id => {
++            const c = candidates.find(x => x.id === id);
++            return { id, kandydatB: c ? isCoalitionCandidate(c) : null, zaufanie: c?.zaufanieDoGracza, relacja: c?.relacjaDoGracza, pokoj: c?.wPokojuZGraczem, sojusz: c?.jestSojusznikiemGracza,
++              wojnaZInnymiCzlonkami: prev.uczestnicy.filter(o => o !== id && getDiploRelation(id, o).status === 'wojna'), pokojZablokowanyZInnymi: prev.uczestnicy.filter(o => o !== id && isPeaceLockedBetween(id, o)) };
++          }) : null,
++        }));
++      } catch (e) { console.log('[COALDBG] ' + JSON.stringify({ t: turn, blad: String(e) })); }
+       setCoalitionState(state);
+     }
++    (window as any).__coalMeasure = {
++      getState: () => getCoalitionState(),
++      setState: (s2: any) => { setCoalitionState(s2 ?? null); },
++      getMemory: () => getSharedWarMemoryState(),
++      setMemory: (m: any) => { setSharedWarMemoryState(m ?? {}); },
++      turn: () => turn,
++      /** COALMEAS scenariusz: ustawia Zaufanie AI -> gracz (para me,o) na wartosc v (tylko kopia pomiarowa, civTest). */
++      setTrust: (ids: number[], v: number): Array<{ id: number; zaufanie: number }> => ids.map(o => {
++        const rel = getDiploRelation(ME(), o);
++        setDiploRelation(ME(), o, { ...rel, zaufanie: v });
++        return { id: o, zaufanie: getDiploRelation(ME(), o).zaufanie ?? NaN };
++      }),
++      aiIds: (): number[] => diploAiOwnersEligible().filter(o => isMajorAiCivForForcedPeace(o)),
++      /** COALMEAS: aktualne sily (jak w tiku koalicji): sila gracza = min po parach, sily AI. */
++      strengths: (): { player: number; ais: Array<{ id: number; sila: number }> } => {
++        refreshObjectivePowerCache();
++        const me = ME();
++        const ids = diploAiOwnersEligible().filter(o => isMajorAiCivForForcedPeace(o));
++        let pl = Infinity;
++        const ais = ids.map(o => { pl = Math.min(pl, diploMilitarySideOf(me, o).sila); return { id: o, sila: diploMilitarySideOf(o, me).sila }; });
++        return { player: Number.isFinite(pl) ? pl : 0, ais };
++      },
++    };
+ 
+     /**
+      * P6: wojny z progu. Po N kolejnych turach kryzysu wypowiada strona SILNIEJSZA, o ile

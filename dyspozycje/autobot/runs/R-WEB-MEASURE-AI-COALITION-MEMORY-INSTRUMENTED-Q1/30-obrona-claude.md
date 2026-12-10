@@ -1,56 +1,67 @@
-STATUS: FAIL
-DOMAIN: GAME
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (pomiar; zero zmian w gra/ w repo)
 TEMAT: R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1
-GOAL: ustalić, czy koalicja AI przeciw graczowi-liderowi jest ŻYWA czy MARTWA i który warunek ją blokuje (pomiar instrumentowany, Trudny, 8 cywilizacji wg dispatchu, maksimum ustawień). Obrona po FC r2 (zarzuty 1–7 Evaluatora, commit 37b95458e). Kandydat do obrony: 33a1fd73c.
-ZMIANY/COMMIT: patrz sekcja SHA w odpowiedzi operatora (commit obrony zawiera tylko ścieżki pod runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/). Zmienione pliki: 30-obrona-claude.md (nowy), pomiar/instrument.patch (przywrócony z 1852caac6), pomiar/harness-coaldbg.patch (nagłówki ścieżek). Zero zmian w gra/. Brak nowych przebiegów i builda w tej obronie (wolny dysk 4,2 GB; kroki 3, 4, ziarno 7 wymagają ~40 min przebiegu każdy i NIE były wykonane).
-TESTY: w tej obronie NIE uruchomiono nowych testów ani pomiarów. Sprawdzenia wykonane (surowe wyniki):
-- `git merge-base 1852caac6 33a1fd73c` = f9d97307d; `git merge-base --is-ancestor 1852caac6 33a1fd73c` = NIE (kandydat nie jest potomkiem bazy).
-- `git diff --stat 1852caac6 33a1fd73c`: 28 plików, 197 insercji, 1612 usunięć.
-- `git cat-file -e 33a1fd73c:gra/src/game/diplomacy-coalition.ts`: fatal, plik nie istnieje w kandydacie.
-- `diff -q /home/user/vb-meas-src/gra/src/game/diplomacy-coalition.ts <(git show 1852caac6:gra/src/game/diplomacy-coalition.ts)`: identyczne (plik kopii pomiarowej = baza 1852caac6; sprawdzony tylko ten plik, nie cały bundle).
-- coaldbg.jsonl: 99 wierszy, długość `kand` = 13 w 99/99 wierszy, powód = `lider` w 99/99.
-- wojny-per-tura.json: maks. aiAi = 18 w t94 (withPlayer = 0); t40: aiAi 15 / withPlayer 1; t60: aiAi 11 / withPlayer 1; t90: aiAi 17; t100: aiAi 16.
-- gra/src/game/diplomacy-coalition.ts (baza 1852caac6): kolejność bramek w decideCoalition: `poziom` (linia 156) przed `lider` (linia 159); poziomy: 'easy' | 'normal' | 'hard'.
-- gra/src/main.ts (baza 1852caac6): setDiplomacyWarLevel(params.advanced?.diplomacyWarLevel) w linii 51625 (start nowej gry) i przy wczytaniu w 53590.
-BLOKADY:
-- Pomiar scenariusza lidera (krok 3), round-trip zapisu (krok 4), ziarno 7 (krok 5 z dispatchu) — NIE WYKONANO w tej obronie (koszt czasu ~40 min na przebieg; kandydat i baza wymagają decyzji orkiestratora, patrz zarzut 1).
-- Readback ustawień (diplomacyWarLevel = 'trudna', poziom Trudny) — NIE ZWERYFIKOWANO. Skrypt patch-diplo-hook.cjs, na który wskazuje dispatch, NIE istnieje w repo ani pod tą ścieżką w 1852caac6 (git cat-file: brak). Log nie zawiera ustawień startGame.
-- Werdykt ŻYWA/MARTWA — NIE WYDANO (patrz zarzut 5).
-RUNDY: 2/5 (obrona po FC r2; zarzuty 1–7 rozpatrzone w tej obronie, bez nowej rundy pomiarowej).
-NASTĘPNY KROK: decyzja orkiestratora o bazie: (a) pomiar na 1852caac6 (źródła w /home/user/vb-meas-src potwierdzone dla diplomacy-coalition.ts) i jawny zapis tej bazy w dispatchu, albo (b) przeniesienie kandydata 33a1fd73c na właściwą linię (kandydat nie ma pliku diplomacy-coalition.ts, więc instrumentacja z pomiar/instrument.patch się na nim nie skompiluje). Następnie runda 3: readback ustawień (poziom 'hard' i diplomacyWarLevel), przebieg z hakiem przewagi gracza (krok 3), round-trip zapisu (krok 4), ziarno 7 (krok 5), dane stanu koalicji (diploCoalition) do jsonl, werdykt.
+GOAL: obrona raportu operatora (10-operator-claude.md, kandydat 261903183) po zarzutach Evaluatora (commit ac6d4168248648b50229df26fb448de8d58527c1): poprawienie liczb, korekta wniosków, jawne oznaczenie luk.
+BAZA: 261903183 (checkout --detach); zmiany tylko w dyspozycje/autobot/runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/.
+
+## ODPOWIEDZI NA ZARZUTY
+
+### Zarzut 1 (wiersz PASYWNY s4242, siła gracza i stosunek) — PRZYJMUJĘ
+Sprawdzono własnym skryptem na `pomiar/dane/seed4242/coaldbg.jsonl` (99 wierszy tur z koalicją, pole `playerSila`, `kand[].sila`):
+- siła gracza przyjmuje wartości: 92,5 / 102,5 / 112,5 / 122,5 / 132,5 / 142,5 / 152,5 (t2–t58), 70 (t66–t74), 0 (od t82);
+- t2: gracz 92,5, AI 92,5–92,5 (stosunek 1,0); t20: gracz 142,5, AI 147,5–631,25; t42: gracz 152,5, AI 602,5–4302,5 (stosunek gracz/najsilniejsza AI = 152,5/4302,5 = 0,035); t82: gracz 0, AI 2580–7165.
+- Błąd w raporcie: „gracz 122,5 pkt” i „AI 1000–5000+” oraz „stosunek 0,02–0,12”. Poprawny zapis: gracz 92,5–152,5 pkt (potem 70, a od t82 0); AI od 92,5 (t2) do 7165 (t82); stosunek gracz/najsilniejsza AI = 1,0 (t2), ok. 0,035 (t42), 0 od t82. Wniosek „lider 99/99” pozostaje prawdziwy (powód `lider` we wszystkich 99 turach pasywnych).
+
+### Zarzut 2 (werdykt „ŻYWA” opiera się na scenariuszu sztucznym) — PRZYJMUJĘ
+Werdykt zostaje skorygowany (patrz sekcja WERDYKT poniżej). Dane naturalnego Zaufania istnieją tylko dla s4242 (`pomiar/dane/lider-s4242-natural-trust/`: lider 28 tur, brak_uczestnikow 41, ok 0, `agg.json`). Wariant naturalny na s7 NIE ZMIERZONO. Koalicja w zwykłej partii AUTO (0/99 tur pasywnie, 0/41 tur lidera przy naturalnym Zaufaniu na s4242) nie powstaje.
+
+### Zarzut 3 (brak gateDetail dla s4242; uogólnienie przyczyny) — PRZYJMUJĘ
+Sprawdzono: `pomiar/dane/lider-s4242-trust0-rt/decl.jsonl` ma 0 wierszy z polem `gateDetail` (4 wiersze, pole `wynik`: `bramka_wojen_R1_R2_limit` w t40, t41, t42 dla Celtów 13 oraz `wypowiedziana` dla 16). `lider-s7-trust0-rt/decl.jsonl` ma 12 wierszy z `gateDetail`. Przyczyna blokady s4242 (limit wojen naturalnych czy R1/R2) NIE ZMIERZONO. Etykieta `bramka_wojen_R1_R2_limit` jest nazwą wyniku z kodu, nie rozstrzygnięciem składowej; na s4242 nie można twierdzić, że to limit 1 wojny. Wniosek o limicie opiera się wyłącznie na s7.
+
+### Zarzut 4 (przykład pamięci s4242 t52 nie zgadza się z danymi) — PRZYJMUJĘ
+Sprawdzono `coaldbg.jsonl` (pole `memoria`):
+- `lider-s4242-trust0-v1`, t52: 3 wpisy: `1-4` (endTurn 50, applied 20), `4-7` (endTurn 50, applied 20), `10-16` (endTurn 50, applied 20). Wpis `7-13` (endTurn 56) pojawia się dopiero w t57 (applied 0), a `16-19` w t56.
+- `lider-s4242-trust0-rt`, t52: 2 wpisy w coaldbg (`1-4`, `4-7`).
+- Maksimum 5 wpisów jednocześnie potwierdzono: v1 t57 (`1-4`, `4-7`, `10-16`, `16-19`, `7-13`) i rt t58 (ta sama struktura, inne wartości applied).
+- Rozbieżność do zgłoszenia: `roundtrip.jsonl`, wpis t52, pole `pre.mem`, pokazuje 4 wpisy (`1-4`, `4-7` applied 20; `10-16` i `16-19` applied 0), a wiersz coaldbg dla t52 w tym samym przebiegu ma 2 wpisy. Przyczyny nie ustalono (prawdopodobnie inna faza ticka, w której zapisano snapshot); NIE ZMIERZONO. Dlatego w raporcie nie cytuje się już przykładu t52 jako jednego wiersza; liczby pamięci podaje się z konkretnych tur wskazanych wyżej.
+
+### Zarzut 5 (luki: round-trip z koalicją i pamięcią, rozpad przez pokój, sojusze, poziomy Normalny/Łatwy, koszty „wysoki”) — PRZYJMUJĘ
+Luki były oznaczone NIE ZMIERZONO już w raporcie operatora; nie wykonano nowych przebiegów w tej rundzie (brak aktualnego bundla, patrz zarzut 6). Hipoteza „koszty jednostek bez wpływu na warunki koalicji” jest oznaczona jako hipoteza, nie wynik. Round-trip NIE obejmuje jednoczesnej koalicji i niepustej pamięci (w danych te stany się nie nakładają: round-trip t38/t41/t52 ma pamięć pustą lub koalicję null, por. `roundtrip.jsonl`).
+
+### Zarzut 6 (bundle /home/user/vb-meas-inst2 nieobecny) — PRZYJMUJĘ
+Katalog bundla nie istnieje w tej sesji. Odtworzenie: `git archive 886a4736a` jako baza, następnie `pomiar/patch-diplo-hook.cjs` (hak startGame dla `diplomacyWarLevel`) i `pomiar/instrument-v2.patch` (dane koalicji `coaldbg`). Patch v2 po zastosowaniu daje bundle zgodny z opisem w raporcie operatora; zgodność `git apply --check` była sprawdzona przez Evaluatora i NIE była powtarzana w tej rundzie.
+
+## WERDYKT (skorygowany)
+
+Koalicja AI przeciw graczowi-liderowi jest zawiązywalna mechanicznie wyłącznie w scenariuszu z hakami (zerowe Zaufanie 7 AI od t30, gracz >=1,28x najsilniejszej AI przez dosypki klonów). W naturalnym Zaufaniu (s4242, 41 tur lidera) koalicja nie powstaje z powodu braku uczestników (brak_uczestnikow = 41, ok = 0). W zwykłej partii AUTO z pasywnym graczem koalicja nie powstaje nigdy (99/99 tur, powód `lider` przy zerowym udziale warunków (b) i (c)). Nie znaleziono warunku „martwego” nie do spełnienia.
+
+## TABELA POWODÓW (poprawiona wiersz PASYWNY)
+
+| Przebieg | Tur | lider (a) | brak_uczestnikow (b) | suma_sil (c) | ok | Maks. AI z Zaufaniem<=0 | Maks. stosunek gracz/najsilniejsza AI |
+|---|---|---|---|---|---|---|---|
+| PASYWNY s4242 t100 (`dane/seed4242`) | 99 | 99 | 0 | 0 | 0 | 0 (Zaufanie AI 3–25) | 1,0 (t2), 0,035 (t42), 0 od t82; gracz 92,5–152,5 (t2–t58), 70 (t66–74), 0 (t82) |
+
+Pozostałe wiersze tabeli operatora (v1, rt, s7, n100, natural-trust) bez zmian: nie były przedmiotem zarzutów.
+
+## ZMIANY/COMMIT
+- Zmieniono wyłącznie `dyspozycje/autobot/runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/30-obrona-claude.md` (nowy plik). Dane i skrypty pomiarowe bez zmian. Brak zmian w gra/.
+
+## TESTY
+- Weryfikacja liczb z surowych plików: `node` na `pomiar/dane/seed4242/coaldbg.jsonl` (siła gracza/AI, t2–t82) oraz na `pomiar/dane/lider-s4242-trust0-v1/coaldbg.jsonl`, `lider-s4242-trust0-rt/coaldbg.jsonl` i `roundtrip.jsonl` (pamięć, round-trip). Wyniki liczbowe przytoczone w odpowiedziach powyżej.
+- `grep -c gateDetail` na `decl.jsonl` s4242 (0) i s7 (12).
+- Nowe przebiegi live NIE wykonywano (brak bundla, koszt).
+
+## BLOKADY
+- Bundle `/home/user/vb-meas-inst2` nieobecny; do odtworzenia z patchy (zarzut 6).
+- Przyczyna blokady na s4242 (limit wojen czy R1/R2) NIE ZMIERZONA (zarzut 3).
+- Rozbieżność pamięci t52 między `roundtrip.jsonl` a `coaldbg.jsonl` NIE WYJAŚNIONA (zarzut 4).
+
+## NIE ZMIERZONO (jawnie, rozszerzone)
+- Wariant naturalnego Zaufania na s7.
+- Gate detail dla s4242.
+- Round-trip z jednoczesną koalicją i niepustą pamięcią.
+- Rozpad przez pokój z graczem; sojusze koalicyjne (f); poziomy Normalny/Łatwy; koszty jednostek „wysoki”.
+
+RUNDY: 4/5 (Operator, obrona r1)
+NASTĘPNY KROK: Evaluator — ponowna weryfikacja 30-obrona-claude.md względem danych; decyzja orkiestratora o pytaniach ABC (kandydaci z 10-operator-claude.md, sekcja „Dla orkiestratora”, po korekcie werdyktu).
 DEPLOY/PUSH: NIE WYKONANO
-
----
-
-## Odpowiedzi na zarzuty Evaluatora (commit 37b95458e)
-
-### Zarzut 1 — zła linia bazowa — PRZYJMUJĘ (fakt)
-Dowód: merge-base = f9d97307d, `--is-ancestor 1852caac6 33a1fd73c` = NIE, diff 28 plików (1612 usunięć, w tym gra/src/game/diplomacy-coalition.ts). Raport 10-operator-claude.md podawał kandydat 33a1fd73c jako zmierzony, a pomiar prowadzono na 1852caac6 (źródła kopii pomiarowej zgodne z 1852caac6 dla diplomacy-coalition.ts). Obie informacje były w raporcie wymieszane. Poprawka w tej obronie: ten raport jednoznacznie nazywa bazę pomiaru = 1852caac6 i kandydat = 33a1fd73c jako NIEZGODNY z instrumentacją (brak pliku). Decyzja, która linia jest właściwa, należy do orkiestratora (patrz NASTĘPNY KROK).
-
-### Zarzut 2 — brak instrument.patch w kandydacie — PRZYJMUJĘ (naprawione)
-Przywrócono `pomiar/instrument.patch` z 1852caac6 (24 linie, 1 plik gra/src/main.ts + import decideCoalition z ./game/diplomacy-coalition). Patch nie zastosuje się do 33a1fd73c, bo tam nie istnieje plik, do którego importuje. Wynik pomiaru jest odtwarzalny tylko z 1852caac6 (lub z kopii w /home/user/vb-meas-src, która ten plik zawiera).
-
-### Zarzut 3 — brak readback ustawień (trudność, diplomacyWarLevel) — PRZYJMUJĘ, z częściowym dowodem
-- ODRZUCAM część dotyczącą poziomu trudności, jako dowód niepełny: powód `poziom` = 0/99 wierszy, a bramka `poziom` (linia 156) stoi przed `lider` (linia 159). Zatem użyty poziom należał do params.poziomyTrudnosci w każdej turze. To NIE dowodzi, że był to 'hard' (zestaw dopuszczalnych wartości nie został wypisany, a input.difficulty nie jest logowany).
-- PRZYJMUJĘ brak readback diplomacyWarLevel: hak setDiplomacyWarLevel istnieje w main.ts (51625), ale nie zweryfikowano wartości w trakcie przebiegu; patch-diplo-hook.cjs nie istnieje w repo.
-- Maksimum: dla koalicji najwyższym poziomem jest 'hard' (typ CoalitionDifficulty), dla diplomacyWarLevel nie ustalono ostatecznego maksimum (NIE ZMIERZONO).
-
-### Zarzut 4 — liczba cywilizacji (8 vs 13 kandydatów) — PRZYJMUJĘ
-Każdy z 99 wierszy ma 13 kandydatów AI (kand.length = 13), czyli 14 cywilizacji łącznie z graczem. Liczba "8" z dispatchu nie została potwierdzona żadnym odczytem i w raporcie 10-operator-claude.md jest błędna lub nieweryfikowana. Poprawna wartość zmierzona: 13 AI + gracz = 14. Nie wyjaśniono, dlaczego dispatch podawał 8 (NIE ZMIERZONO).
-
-### Zarzut 5 — niekompletność GOAL, zawyżony PASS-WITH-NOTES — PRZYJMUJĘ
-Niewykonane: krok 3 (scenariusz lidera), krok 4 (round-trip zapisu, brak rekordów sharedWarMemory i stanu diploCoalition), ziarno 7, readback. Werdykt ŻYWA/MARTWA NIE został wydany. Status zmieniono z PASS-WITH-NOTES na FAIL. Wniosek "koalicja MARTWA" z poprzedniego raportu cofam: wiemy tylko, że przy pasywnym graczu bramka `lider` blokuje tworzenie koalicji w 99/99 tur. Wniosek "lider 99/99" jest tautologiczny, bo gracz jest w każdej turze słabszy niż AI (patrz zarzut 6), więc nie uprawnia do ogólnej oceny.
-
-### Zarzut 6 — pominięty spadek siły gracza — PRZYJMUJĘ (dane)
-coaldbg.jsonl (playerSila): t2–t16 = 92,5 / 122,5; t40–t63 = 152,5; t64–t77 = 70; t78–t100 = 0. Wojny z graczem (wojny-per-tura.json): withPlayer = 0 od t78. Zatem gracz prawdopodobnie utracił wojsko lub miasta w t64–t78 (przyczyna NIE ZBADANA w tej obronie). Metryka „stosunek 165,8” (t77 = (6095 + 5512,5) / 70) jest bezwartościowa i wycofana z wniosków; dane siły gracza są na innej skali niż siły AI.
-
-### Zarzut 7 — drobne — PRZYJMUJĘ
-- Wojny AI↔AI: poprawnie 0 w t10–t30; od t40 11–18 jednocześnie (maks. 18 w t94, withPlayer = 0). Wcześniejsze „12–17” było niedokładne.
-- Instrumentacja loguje tylko przy prev === null (warunek w instrument.patch), więc przy trwającej koalicji wiersza nie ma. Luka w danych zaakceptowana: rekordy koalicji istnieją tylko dla tur bez koalicji.
-- harness-coaldbg.patch: nagłówki zmienione na ścieżki względne a/ b/ (gra/tools/ai-economy-measure-run.cjs). Linia 7 zachowuje absolutną ścieżkę wyjścia (/home/user/vb-meas-run/coal4242/coaldbg.jsonl), ponieważ jest częścią kodu faktycznie uruchomionego; do odtworzenia należy ją podmienić na lokalną ścieżkę. Nie zmieniano wykonywanego kodu.
-
-## Stan danych po obronie (zmierzone wartości, bez wniosków spoza nich)
-- Przebieg: seed 4242, 100 tur, endTurn 100, stop null, wallSec 2470 (seed4242.summary.json). aiOffersRejected 40, forcedPeaceAccepted 1, battlesAuto 0.
-- Powód nieutworzenia koalicji: lider 99/99; suma_sil, brak_uczestnikow, poziom, wylaczona = 0.
-- Koalicja nie zawiązała się w żadnej z 99 zapisanych tur (zapis tylko przy pustym stanie).
-- Kandydaci z zaufaniem ≤ 0 (coaldbg.jsonl): maks. 1 (pierwsza tura: t41), w 37 z 99 zapisanych tur po 1 kandydacie, nigdy więcej.

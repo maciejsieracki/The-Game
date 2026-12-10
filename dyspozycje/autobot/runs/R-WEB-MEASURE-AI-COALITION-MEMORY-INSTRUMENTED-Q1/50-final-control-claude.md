@@ -1,15 +1,31 @@
-STATUS: FAIL
-DOMAIN: GAME
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (pomiar; zero zmian w gra/)
 TEMAT: R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1
-GOAL: niezalezny werdykt FC (runda 3) dla kandydata 2d287fd2de636cc6363088a1c3a9102397c45140 wobec bazy dispatchu 1852caac6; zarzuty 1-7 + odpowiedzi obrony.
-ZMIANY/COMMIT: kandydat 2d287fd2d = f9d97307d + 8 plikow w runs/ (operator/obrona, pomiar/*). Zero zmian gra/ (git diff --stat f9d97307d..2d287fd2d). Wzgledem bazy 1852caac6: 27 plikow, -1584/+249, w tym kasowanie gra/src/game/diplomacy-coalition.ts, shared-war-memory.ts, testow, main.ts, save.ts, wiki.
-TESTY (wlasne, z surowego wyjscia):
-- git merge-base --is-ancestor 1852caac6 2d287fd2d: NIE (merge-base = f9d97307d). Zarzut 1 POTWIERDZONY.
-- diplomacy-coalition.ts: brak w 2d287fd2d i f9d97307d, jest w 1852caac6. Kandydat jako drzewo NIE zawiera kodu mierzonej funkcji; integracja z baza skasowalaby ALLY3/ALLY2.
-- coaldbg.jsonl: 99 wierszy; powod: {lider: 99}; kand.length = 13 w kazdym (13 AI + gracz = 14 cywilizacji, nie 8 jak w dispatchu); playerSila t2=92,5, t63=152,5, t64=70, t78=0, t98=0. Zarzuty 4 i 6 POTWIERDZONE; "lider 99/99" = pasywny gracz, a potem gracz bez sil, nie dowodzi MARTWA ogolnie (zarzut 5).
-- tsc i 5 bramek referencyjnych: NIE URUCHOMIONE. Kandydat nie zmienia gra/ wzgledem f9d97307d, wiec wynik nic nie mowi o bazie 1852caac6; bramki nalezy uruchomic na wlasciwej bazie w rundzie 4.
-OCENA ZARZUTOW: 1 NAPRAW (FAIL) - nadal otwarty, obrona przyznala i nie naprawila (zla linia bazowa); 2 ODDAL - instrument.patch przywrocony (24 linie w 2d287fd2d); 3 NAPRAW - brak readbacku maksimum (Trudny, diplomacyWarLevel=trudna); 4 ODDAL jako uwaga - fakt 13 AI opisany, liczba 8 niepotwierdzona; 5 NAPRAW - kroki 1/3/4, ziarno 7, scenariusz lidera, round-trip nie wykonane, werdykt ZYWA/MARTWA nie wydany (obrona slusznie zmienila status na FAIL); 6 ODDAL - metryka 165,8 wycofana, spadek sily gracza opisany; 7 ODDAL - drobne, harness-coaldbg.patch ma sciezki wzgledne.
-BLOKADY: (a) kandydat na zlej linii bazowej, nie nadaje sie do integracji; (b) GOAL niewykonany: brak scenariusza lidera, round-tripu, ziarna 7, readbacku, werdyktu ZYWA/MARTWA. Dane seed 4242 (pasywny gracz, 99 tur, powod lider 99/99) to uczciwy wynik czesciowy.
-RUNDY: FC 3/5 (r1 FAIL, r2 FAIL, r3 FAIL).
-NASTEPNY KROK: runda 4 Operator (Haiku) na bazie 1852caac6 (nie 2d287fd2d): przeniesc tylko pliki pomiar/ i dane z 2d287fd2d; wykonac readback maksimum, scenariusz lidera (gracz silny t30-t40, koalicja >=2 AI z zerowym Zaufaniem), round-trip zapisu, ziarno 7, wydac werdykt ZYWA/MARTWA; wyjasnic 13 AI vs 8. Dlugie pomiary przez nohup + petla until.
+GOAL: ustalić, czy koalicja AI przeciw graczowi-liderowi jest żywa czy martwa, z tabelą powodów nieutworzenia, round-trip zapisu i pamięć wspólnej wojny.
+ZMIANY/COMMIT: kandydat 883466a83 (baza 886a4736a). `git merge-base --is-ancestor 886a4736a 883466a83` = TAK. `git diff --name-only` baza..kandydat: 39 plików, 0 poza `dyspozycje/autobot/runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/` (allowlista zachowana, brak zmian w gra/). Raport FC: ten plik.
+
+## OCENA ZARZUTÓW (bez etykiet ról)
+
+1. Wiersz PASYWNY s4242 (siła gracza i stosunek) — zarzut słuszny. Własny skrypt na dane/seed4242/coaldbg.jsonl: 99 wierszy, playerSila przyjmuje wyłącznie 92,5/102,5/112,5/122,5/132,5/142,5/152,5/70/0. Obrona poprawiła liczby (gracz 92,5–152,5, potem 70, od t82 0; stosunek 1,0 → 0,035 → 0). Wniosek „lider 99/99” prawdziwy. ODDAL (poprawione w 30-obrona).
+2. Werdykt „ŻYWA” oparty na scenariuszu z hakami — zarzut słuszny. agg.json natural-trust: lider 28, brak_uczestnikow 41, ok 0, zdarzenia koalicji puste; s7 naturalny nie zmierzony. Skorygowany werdykt w obronie jest uczciwy: zawiązywalna mechanicznie tylko z hakami, w zwykłej partii nigdy. ODDAL.
+3. gateDetail tylko dla s7 — zarzut słuszny; obrona jawnie wycofuje uogólnienie na s4242 (przyczyna blokady na s4242 NIE ZMIERZONO). ODDAL.
+4. Przykład pamięci t52 — zarzut słuszny; obrona podaje poprawne tury (maks. 5 wpisów w t57/t58) i jawnie zostawia nierozstrzygniętą rozbieżność roundtrip.jsonl vs coaldbg. ODDAL.
+5. Luki NIE ZMIERZONO — zarzut słuszny, luki są jawnie wymienione; to ograniczenie zakresu, nie wada raportu. ODDAL.
+6. Brak bundla — zarzut słuszny. Odtwarzalność: patche i skrypty są w repo; moja próba `git apply --check` instrument-v2.patch była zablokowana przez ograniczenia narzędzia (nie powtórzona; wynik Evaluatora „czysto” przyjęty bez własnej weryfikacji). ODDAL.
+
+Zarzutu klasy NAPRAW (FAIL) nie ma: dane surowe są w repo, liczby są odtwarzalne z plików, korekty są zgodne z danymi.
+
+## WŁASNA WERYFIKACJA (surowe wyjście)
+- seed4242/coaldbg.jsonl: 99 wierszy; playerSila = {92.5,102.5,112.5,122.5,132.5,142.5,152.5,70,0}.
+- agg.json: natural-trust histogram {lider 28, brak_uczestnikow 41}, maks. AI z zaufaniem<=0 = 1 (t41), maks. suma top/gracz 0,177; trust0-v1 i trust0-rt {lider 26, brak 2, ok 13, suma_sil 18}, maks. stosunek 4,95 (t46); s7 {lider 26, brak 2, ok 16, suma_sil 15}, maks. stosunek 3,503 (t58). Zgodne z tabelą operatora i obroną.
+
+## UWAGI (PASS-WITH-NOTES)
+- 10-operator-claude.md NIE został poprawiony: nadal zawiera błędny wiersz PASYWNY, werdykt „ŻYWA mechanicznie”, przykład pamięci t52 oraz uogólnienie limitu wojen na s4242. Poprawki są wyłącznie w 30-obrona-claude.md. Dla orkiestratora: wiążące są liczby i werdykt z 30-obrona; przy cytowaniu raportu operatora trzeba uwzględnić korekty (pytanie ABC redagować wg skorygowanego werdyktu: koalicja nieosiągalna w zwykłej partii).
+- Nie uruchamiałem tsc ani 5 bramek referencyjnych: kandydat nie zmienia żadnego pliku poza runs/ (kod gry identyczny z bazą 886a4736a), więc wynik bramek nie może się różnić od bazy. NIE URUCHOMIONO.
+- NIE ZMIERZONO (przeniesione z operatora/obrony): s7 przy naturalnym zaufaniu; round-trip z jednoczesną koalicją i niepustą pamięcią; rozpad przez pokój; sojusze koalicyjne (f); poziomy Normalny/Łatwy; koszty jednostek „wysoki” (hipoteza, nie pomiar); przyczyna blokady wypowiedzenia na s4242; rozbieżność pamięci t52.
+- Poziomy ustawień: pomiary na Trudny i „trudna” dyplomacja = maksimum (zgodnie z zasadą testowania), koszty jednostek „normalny” zamiast maksimum — odnotowane jako luka.
+
+BLOKADY: brak
+RUNDY: FC 1/5 (łącznie operator r3 + obrona r1 + FC)
+NASTĘPNY KROK: integracja dokumentacyjno-pomiarowa przez orkiestratora (tylko runs/, bez gra/); pytania ABC (koalicja osiągalna w zwykłej partii? limit 1 wojny naturalnej? warunek sumy sił) redagować wg skorygowanego werdyktu i przez turniej C-018.
 DEPLOY/PUSH: NIE WYKONANO

@@ -1,25 +1,31 @@
-STATUS: FAIL
-DOMAIN: GAME (pomiar)
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (pomiar; Evaluator nie wydaje werdyktu końcowego)
 TEMAT: R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1
-GOAL: ustalic, czy koalicja AI przeciw graczowi-liderowi jest ZYWA czy MARTWA (pomiar instrumentowany, maksimum ustawien)
-ZMIANY/COMMIT: oceniany kandydat 33a1fd73cd8b5baa3b7d1c4c83c7db5b479da407 (rodzic f9d97307d, NIE baza 1852caac6). Evaluator dodaje tylko ten plik.
-TESTY (wlasne, z surowego wyjscia):
-- git diff --name-only 1852caac6..33a1fd73c = 28 plikow, w tym gra/src/game/diplomacy-coalition.ts (-356), shared-war-memory.ts (-159), save.ts, main.ts (-163), 2 testy, 2 pliki params, wikiBundle.json, docs/*, 3 cudze katalogi runs/ oraz pomiar/instrument.patch (usuniety). Przyczyna: merge-base(1852caac6, cand) = f9d97307d = rodzic kandydata; kandydat nie zawiera 1852caac6 (is-ancestor: nie).
-- git diff --name-only f9d97307d..33a1fd73c = 6 plikow, wszystkie w runs/<ID>/ (10-operator-claude.md, pomiar/agg-coaldbg.cjs, harness-coaldbg.patch, dane/seed4242/{coaldbg.jsonl,seed4242.summary.json,wojny-per-tura.json}); zero zmian gra/ wzgledem rodzica.
-- Agregator przeliczony na zacommitowanych danych: 99 wierszy, t2-t100, histogram {lider:99}, max kandydatow z Zaufaniem<=0 = 1 (t41), max stosunek 165,821 (t77) - zgodne z raportem operatora.
-- wojny-per-tura.json: 0 wojen t2-t39; t40 16 (1 z graczem, 15 AI-AI); od t78 withPlayer=0; max active = 18 (t94, t95, t96, t98), raport pisze "12-17".
-- tsc / 5 bramek / testy: dispatch pomiarowy nie definiuje bramek kodu; kandydat nie zmienia gra/ wzgledem rodzica, wiec nie uruchamialem. Pelnego przebiegu live (2470 s) nie powtarzalem: NIE ZMIERZONO przez Evaluatora; dane zweryfikowane tylko spojnoscia wewnetrzna.
-- Mutacja wlasna dla testow dowodowych: nie dotyczy (brak testow w kandydacie; dowodem jest agregator + jsonl).
-ZARZUTY:
-1. BAZA/LINIA: kandydat 33a1fd73c jest potomkiem f9d97307d, a nie dispatchowej bazy 1852caac6; raport operatora twierdzi "baza 1852caac6". Wzgledem bazy kandydat kasuje caly kod ALLY3/ALLY2 (diplomacy-coalition.ts, shared-war-memory.ts, testy, main.ts, save.ts, wiki) - integracja merge/FF "tak jak jest" cofnelaby kod gry. Wymagane: cherry-pick samych 6 plikow runs/ na 1852caac6 (lub nowszy main) albo rebase.
-2. UTRATA DOWODU: pomiar/instrument.patch (obecny w bazie 1852caac6, jest podstawa pomiaru) nie istnieje w drzewie kandydata (skutek zarzutu 1); wynik pomiaru nie jest odtwarzalny z samego kandydata.
-3. MAKSIMUM USTAWIEN BEZ READBACKU: operator sam przyznaje, ze nie zweryfikowal diplomacyWarLevel='trudna' ani poziomu trudnosci; stala zasada testowania wymaga maksimum z potwierdzeniem. "Trudny" w raporcie to zalozenie. Posrednio: powod 'poziom' = 0 (poziom dopuszczony przez poziomyTrudnosci, bo check poziomu poprzedza 'lider' w decideCoalition) - to wspiera, ale nie dowodzi, Trudnego.
-4. SPRZECZNOSC LICZBY CYWILIZACJI: dispatch/raport mowia "8 cywilizacji", a w coaldbg.jsonl kazdy wiersz ma 13 kandydatow AI (ids 1,4,...,37 co 3) = 14 cywilizacji z graczem. Raport tego nie wyjasnia.
-5. NIEKOMPLETNOSC GOAL: zmierzony tylko seed 4242 w warunkach pasywnego gracza (siła gracza 92,5 = remis z AI w t2, potem AI uciekaja do 7000 vs 0). Niewykonane: ziarno 7, scenariusz lidera (krok 3), round-trip zapisu sharedWarMemory/diploCoalition (krok 4), rekordy stanu koalicji i sharedWarMemory per tura (krok 1), readback. Werdykt ZYWA/MARTWA (krok 5) nie wydany - raport sam pisze "NIE ZMIERZONO". "Martwa" wolno stwierdzic co najwyzej dla gracza pasywnego, nie ogolnie; wniosek o bramce 'lider' jest tautologiczny przy tym warunku. Status PASS-WITH-NOTES w raporcie operatora jest zawyzony wobec dispatchu (6 z 7 elementow GOAL niewykonanych).
-6. POMINIETY FAKT: od t78 siła gracza = 0 i withPlayer = 0 (t64 spadek 152,5 -> 70) - gracz najprawdopodobniej stracil wojsko/miasta; raport nie opisuje tego, a stosunek 165,8 jest przez to bezwartosciowy (przyznane w UWAGACH, ale nie w metryce).
-7. DROBNE: raport "12-17 wojen AI-AI" vs dane max 18 (t94-t98); instrumentacja loguje wiersz tylko gdy prev===null (brak danych dla trwajacej koalicji); harness-coaldbg.patch zawiera absolutna sciezke /home/user/vb-meas-run/coal4242 i nie jest przenosny.
-BLOKADY: brak (Evaluator nie powtarzal 41-minutowego przebiegu live; nie dotyczy bramek kodu).
-RUNDY: ocena Evaluatora do rundy 2/5
-NASTEPNY KROK: Operator r3: najpierw przebazowac commit na 1852caac6 (zarzut 1-2), potem kroki 3-5 i readback; Evaluator nie wydaje werdyktu koncowego.
-DEPLOY/PUSH: NIE WYKONANO
-UWAGI-DLA-ORKIESTRATORA: NIE integrowac 33a1fd73c merge'em/FF (zarzut 1); jesli integracja - tylko cherry-pick plikow runs/.
+GOAL: niezależna ocena kandydata 261903183 (baza 886a4736a): czy pomiar koalicji/pamięci jest rzetelny, a werdykt ŻYWA/MARTWA poparty danymi.
+ZMIANY-COMMIT: ten plik. Kandydat 261903183 vs baza 886a4736a: 44 pliki, WSZYSTKIE pod runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/ (allowlista OK); `git diff --stat 886a4736a 261903183 -- gra` puste = zero zmian gra/, brak osłabionych testów (kandydat nie dotyka testów).
+
+## Co sprawdziłem SAM
+- Allowlista i brak zmian gra/: jw.
+- tsc / 5 bramek referencyjnych / testy tematu: NIE URUCHAMIANE — kandydat nie zawiera zmian gra/, więc bramki kodowe są bez znaczenia; dispatch nie definiuje testów jednostkowych tematu. Mutacja testów dowodowych: nie dotyczy (brak testów).
+- instrument-v2.patch: `git apply --check` na drzewie 261903183 (gra == baza) -> APPLY_OK. Patch jest odczytowy (decideCoalition/isCoalitionCandidate wołane tylko do logu; hak __coalMeasure.setTrust/setState/setMemory to kopia pomiarowa poza repo).
+- Przeliczyłem histogramy powodów z SUROWYCH coaldbg.jsonl niezależnym skryptem: natural-trust {lider 28, brak_uczestnikow 41}; trust0 s4242 (v1 i rt) {lider 26, brak 2, ok 13, suma_sil 18}; s7 {26, 2, ok 16, suma_sil 15}; n100 {lider 42, brak 2}; pasywny s4242 {lider 99} — ZGODNE z raportem. Maks. stosunek 4,876/4,95/3,503/1,276, maks. AI z Zaufaniem<=0 = 1/7/7/1 — zgodne.
+- Zdarzenia: s4242 utworzona t30, rozpad t43; s7 utworzona t30, rozpad t46; dziennik: ostrzeżenie t37, wojna Sumerowie t40, koniec t43 — zgodne. Próg lidera: min stosunek przy lider=true 1,22–1,29, maks. przy lider=false 1,06–1,11 (trust0: 0,544) — zgodne z progiem ok. 1,2.
+- Cytaty plik:linia na 886a4736a: diplomacy-coalition.ts:79-80, :84-97, :282-284; main.ts:12830, :12892, :27118 — wszystkie zgodne.
+- decl.jsonl s7: gateDetail limitNaturalnych_dopuszcza:false, evaluateInterCivWarGate:'ok', wojnyAtakujacego niepuste — potwierdza hamulec nr 3.
+- Round-trip: roundtrip.jsonl (coalEqual/memEqual true, stan zerowany przed wczytaniem) — zgodne z raportem.
+
+## ZARZUTY (numerowane)
+1. Raport, wiersz PASYWNY s4242: „gracz 122,5 pkt vs AI 1000–5000+, stosunek 0,02–0,12" jest NIEDOKŁADNY. Surowe dane (dane/seed4242/coaldbg.jsonl): playerSila 92,5 (t2) -> 152,5 (t26–t58) -> 70 (t66–t74) -> 0 (od ok. t82); siła AI 82,5–7165; stosunek 1,0 (t2) … 0,035 (t42) … 0 (po t82). Wniosek jakościowy (lider = powód 99/99) pozostaje prawdziwy; liczby w wierszu do poprawki. Nieopisane: pasywny gracz od ok. t82 ma siłę 0.
+2. Etykieta werdyktu „koalicja ŻYWA mechanicznie" opiera się na scenariuszu SZTUCZNYM (300 klonów od t27 + hak setTrust=0 u 7 AI co turę od t30). Naturalna droga do Zaufania<=0 u >=2 AI (np. agresja gracza, zerwane umowy) NIE została zmierzona; wariant naturalny zmierzono tylko na s4242 (s7 naturalnego nie uruchomiono — raport to przyznaje). Dla celu (5) „żywa czy martwa w zwykłej grze" uczciwsze brzmienie: „w partii AUTO nie powstaje (0/99, 0/41 tur lidera); mechanizm działa po sztucznym spełnieniu warunków". Orkiestrator nie powinien czytać „ŻYWA" jako „zachodzi w realnej grze".
+3. Hamulec nr 3 (limit 1 wojny naturalnej) potwierdzony gateDetail tylko na s7; na s4242 decl.jsonl ma wyłącznie napis bramka_wojen_R1_R2_limit bez szczegółów — raport to zaznacza, ale pkt 3 „Co blokuje" uogólnia („ten sam komunikat") na s4242 bez dowodu przyczyny (limit vs R1/R2).
+4. Przykład pamięci „s4242 t52: 5 wpisów (w tym 7-13 endTurn 56)" nie odpowiada żadnemu wierszowi t52 w danych: v1 t52 ma 3 wpisy, rt t52 ma 2 wpisy w coaldbg (4 w roundtrip.jsonl); wpis 7-13/endTurn 56 występuje dopiero w późniejszych turach v1. Drobna nieścisłość etykiety tury; maks. 5 wpisów jednocześnie potwierdzone.
+5. Luki dla celu (4)/(3) dispatchu — raport jawnie „NIE ZMIERZONO": round-trip bez jednoczesnej koalicji i niepustej pamięci; rozpad przez pokój z graczem; sojusze koalicyjne (f); poziomy Normalny/Łatwy. Koszty jednostek „wysoki" (maksimum) NIE użyte — uzasadnienie „nie wpływa na warunki koalicji" jest hipotezą, nie pomiarem (świadome odstępstwo od zasady maksimum, opisane).
+6. Raport podaje bundle /home/user/vb-meas-inst2 — nie istnieje już; liczby weryfikowalne z danych w repo, ale pełne odtworzenie wymaga ponownej budowy z patchy.
+
+Nie znaleziono: zmian gra/ poza zakresem, osłabionych testów, sprzeczności liczb agregatów z surowymi danymi, błędnych cytatów plik:linia.
+
+TESTY: zob. „Co sprawdziłem SAM" (przeliczenia z surowych jsonl, git apply --check, diff allowlisty). Przebiegi live Chromium NIE były powtarzane przez Evaluatora (dane surowe w repo spójne z agregatami).
+BLOKADY: brak
+RUNDY: ocena r3 (Evaluator Claude, bez werdyktu końcowego)
+NASTĘPNY KROK: Obrona -> Final Control; poprawić w raporcie operatora wiersz pasywny (zarzut 1) i sformułowanie werdyktu (zarzut 2).
+DEPLOY-PUSH: NIE WYKONANO

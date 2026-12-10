@@ -1,0 +1,47 @@
+{
+  "wiersze": 69,
+  "zakresTur": [
+    2,
+    70
+  ],
+  "trudnosc": "hard",
+  "histogramPowodow": {
+    "lider": 28,
+    "brak_uczestnikow": 41
+  },
+  "pierwszaTuraPowodu": {
+    "lider": 2,
+    "brak_uczestnikow": 28
+  },
+  "turyZWarunkiem": {
+    "lider": 41,
+    "poziomOk": 69,
+    "kand2": 0,
+    "zero2": 0,
+    "sumaOk": 0,
+    "tura40": 31
+  },
+  "maksStosunekGraczaDoNajsilniejszejAi": {
+    "wartosc": 4.876,
+    "tura": 65,
+    "progLidera": 1.2
+  },
+  "maksLiczbaAiZZerowymZaufaniem": {
+    "liczba": 1,
+    "tura": 41
+  },
+  "maksSumaTopKandydatowDoGracza": {
+    "wartosc": 0.177,
+    "tura": 70,
+    "prog": 0.8
+  },
+  "zdarzeniaKoalicji": [],
+  "dziennikGracza": [],
+  "maxLiczbaWpisowPamieciWspolnejWojny": 5,
+  "stanKoalicjiPoTurze": [
+    {
+      "turn": 2,
+      "coal": null
+    }
+  ]
+}
