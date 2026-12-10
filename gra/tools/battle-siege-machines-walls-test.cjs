@@ -25,6 +25,7 @@ const QUERIES = [
   'sc=siege-land-wall-hold-then-gate',
   'sc=siege-def-ammo-walls',
   'sc=siege-def-ammo-nowalls',
+  'sc=siege-atk-ammo-wall',
 ];
 
 (async () => {
@@ -71,6 +72,9 @@ const QUERIES = [
   // P1: obronca w bitwie o mury nie zuzywa amunicji; bez murow zuzywa
   if (x[10] && x[10].ammoAfterTwoShots !== 3) fails.push(`P1 obronca w bitwie o mury zuzyl pociski (zapas 3 -> ${x[10].ammoAfterTwoShots}, ma byc 3)`);
   if (x[11] && x[11].ammoAfterTwoShots !== 1) fails.push(`P1 kontrola bez murow: pociski nie zmalaly (zapas 3 -> ${x[11].ammoAfterTwoShots}, ma byc 1)`);
+
+  // P1 (kontrola): pociski atakujacego przy murze maleja normalnie (nieskonczone tylko dla obroncy)
+  if (x[12] && x[12].ammoAfterTwoShots !== 1) fails.push(`P1 atakujacy przy murze: pociski nie zmalaly (zapas 3 -> ${x[12].ammoAfterTwoShots}, ma byc 1)`);
 
   const pe = Object.values(results).flatMap(v => v.pageErrors || []);
   if (pe.length) fails.push('pageErrors: ' + pe.slice(0, 3).join(' | '));

@@ -411,6 +411,18 @@ async function runScenario(name: string): Promise<any> {
       scene._doRangedAttack(w, t, () => {}, 1); await wait(1500);
       return { ammoAfterTwoShots: w.ammoLeft };
     }
+    case 'siege-atk-ammo-wall': {
+      // P1 (kontrola sondy): atakujacy lucznik przy murze oblezniczym NIE ma nieograniczonej amunicji (zuzywa pociski jak zwykle).
+      const A = mkBU('atk', 'FxArcher'); const D = mkBU('def', 'FxMelee');
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+      scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      parkAll(scene); place(scene, a, 37, R); place(scene, d, 38, R);
+      a.ammoLeft = 3;
+      scene._doRangedAttack(a, d, () => {}, 1); await wait(1500);
+      scene._doRangedAttack(a, d, () => {}, 1); await wait(1500);
+      return { ammoAfterTwoShots: a.ammoLeft };
+    }
     default: throw new Error('nieznany scenariusz ' + name);
   }
 }

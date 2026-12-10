@@ -64,6 +64,13 @@ const MUTANTS = [
     queries: ['sc=siege-def-ammo-walls'],
     detect: r => r['sc=siege-def-ammo-walls'].result.ammoAfterTwoShots !== 3,
   },
+  {
+    name: 'P1-atakujacy-nieskonczone-pociski',
+    from: "const wallDefenderAmmo = attacker.side === 'def' && this.siegeWallCol >= 0; // /*P1_WALL_DEFENDER_UNLIMITED_AMMO*/",
+    to: 'const wallDefenderAmmo = this.siegeWallCol >= 0; // mutant: atakujacy bez limitu',
+    queries: ['sc=siege-atk-ammo-wall'],
+    detect: r => r['sc=siege-atk-ammo-wall'].result.ammoAfterTwoShots !== 1,
+  },
 ];
 
 (async () => {
