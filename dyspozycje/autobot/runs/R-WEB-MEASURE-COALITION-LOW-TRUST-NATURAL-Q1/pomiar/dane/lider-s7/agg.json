@@ -1,0 +1,20 @@
+{
+  "wiersze": 69,
+  "zakresTur": [
+    2,
+    70
+  ],
+  "histogramPowodow": {
+    "lider": 26,
+    "ok": 15,
+    "suma_sil": 28
+  },
+  "maksKandZZaufaniemZero": {
+    "liczba": 2,
+    "tura": 41
+  },
+  "maksStosunekDwochNajsilniejszychDoGracza": {
+    "wartosc": 29.123,
+    "tura": 27
+  }
+}

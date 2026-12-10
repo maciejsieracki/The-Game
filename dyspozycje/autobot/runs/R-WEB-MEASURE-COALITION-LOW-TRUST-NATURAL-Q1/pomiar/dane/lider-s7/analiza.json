@@ -1,0 +1,182 @@
+{
+ "katalog": "lider-s7",
+ "wiersze": 69,
+ "powody": {
+  "lider": 26,
+  "ok": 15,
+  "suma_sil": 28
+ },
+ "formacje": [
+  {
+   "tura": 28,
+   "uczestnicy": [
+    1,
+    4,
+    16
+   ],
+   "turaOstrzezenia": 37,
+   "turaWojny": 40
+  }
+ ],
+ "rozpady": [
+  {
+   "tura": 43,
+   "ostatniUczestnicy": [
+    1,
+    4
+   ],
+   "turaUtworzenia": 28
+  }
+ ],
+ "liczbaFormacji": 1,
+ "liczbaRozpadow": 1,
+ "powtorzeniaTegoSamegoZestawu": {
+  "1-4-16": 1
+ },
+ "dziennikGracza": [
+  {
+   "t": 37,
+   "id": "coalition-warn-37",
+   "tytul": "Koalicja przeciw tobie: Zulusi, Inkowie, Celtowie — grozi wojna za 3 tur"
+  },
+  {
+   "t": 40,
+   "id": "war-40-16-0",
+   "tytul": "Koalicja przeciw liderowi — Celtowie wypowiedziało wojnę"
+  },
+  {
+   "t": 43,
+   "id": "coalition-end-43",
+   "tytul": "Koalicja przeciw tobie rozpadła się"
+  }
+ ],
+ "zdarzeniaTury": [
+  {
+   "t": 28,
+   "z": "utworzona",
+   "wypowiedz": []
+  },
+  {
+   "t": 43,
+   "z": "rozpad",
+   "wypowiedz": []
+  }
+ ],
+ "zaufanie_min_w_partii": {
+  "tura": 41,
+  "wartosc": 0
+ },
+ "zaufanie_maks_w_partii": {
+  "tura": 2,
+  "wartosc": 20
+ },
+ "zaufanie_histogram_co5": [
+  [
+   5,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   10,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   15,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   20,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   25,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   30,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   35,
+   3.4336003125,
+   15,
+   20,
+   3
+  ],
+  [
+   40,
+   3.80945296875,
+   15,
+   20,
+   3
+  ],
+  [
+   45,
+   0,
+   15,
+   20,
+   3
+  ],
+  [
+   50,
+   0,
+   15,
+   20,
+   3
+  ],
+  [
+   55,
+   0,
+   15,
+   20,
+   3
+  ],
+  [
+   60,
+   0,
+   15,
+   20,
+   3
+  ],
+  [
+   65,
+   0,
+   15,
+   20,
+   3
+  ],
+  [
+   70,
+   0,
+   15,
+   20,
+   3
+  ]
+ ],
+ "liczbaAiZZaufaniemPonizej10_maks": {
+  "t": 2,
+  "min": 3,
+  "med": 15,
+  "max": 20,
+  "lt10": 3,
+  "n": 7
+ },
+ "liczbaAiZZaufaniemPonizej10_srednia": 3
+}
