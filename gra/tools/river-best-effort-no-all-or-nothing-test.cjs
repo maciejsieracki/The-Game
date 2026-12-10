@@ -347,8 +347,18 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
           });
           const src = p[p.length - 1];
           clearanceChecked++;
-          const bad = paths.some((q, j) => !allowed.has(j) && q.some((c) => hexDist(c, src) <= 1));
-          if (bad) clearanceViolations++;
+          // Pole złącza rodzeństwa (start ścieżki rodzeństwa leży NA rodzicu) jest polem RODZICA, więc nie liczy się
+          // jako „cudza rzeka” (r5: fałszywy alarm 2 z 4130 — źródło małej obok złącza sąsiedniej małej na tej samej średniej).
+          const allowedCells = new Set();
+          allowed.forEach((j) => paths[j].forEach((c) => allowedCells.add(`${c.q},${c.r}`)));
+          const bad = paths.some((q, j) => !allowed.has(j) && q.some((c) => hexDist(c, src) <= 1 && !allowedCells.has(`${c.q},${c.r}`)));
+          if (bad) {
+            clearanceViolations++;
+            if (process.env.R3E_DEBUG) {
+              const nb = paths.map((q, j) => (!allowed.has(j) && q.some((c) => hexDist(c, src) <= 1 && !allowedCells.has(`${c.q},${c.r}`))) ? `${j}:${kinds[j]}:len${q.length}` : null).filter(Boolean);
+              console.log(`  R3E-VIOL ${typ} s${seed} i=${i} kind=${k} len=${p.length} src=${src.q},${src.r} start=${p[0].q},${p[0].r} nb=${nb.join(' ')}`);
+            }
+          }
         });
       }
       // Determinizm tylko na jednej mapie (pełne generowanie Standardowy/DUŻO trwa ~60 s; 9 map × 2 za długo).
