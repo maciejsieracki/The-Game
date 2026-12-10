@@ -53187,6 +53187,10 @@ async function boot(): Promise<void> {
     }
 
     async function loadGameFromSlot(slotId: string, fromInGamePause = false): Promise<void> {
+      // R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1 (K3): fotel aktywny PRZED wczytaniem --
+      // jego plansza mogła być widoczna pod menu pauzy; po wczytaniu zasłona przekazania
+      // musi przykryć planszę fotela z zapisu, jeśli to inny człowiek.
+      const prevActiveHumanOwnerId = humanSeats.activeHumanOwnerId;
       prepareSessionForLoad();
       hideSaveLoadDialog();
       diagInfo('load', `slot=${slotId} pause=${fromInGamePause}`);
@@ -53372,6 +53376,11 @@ async function boot(): Promise<void> {
         console.log('[Load] slot=' + slotId + ' tura=' + turn);
         diagInfo('load', `OK tura=${turn} miasta=${cities.length} seed=${_gameSeed}`);
         setLastPlayedSlotId(slotId);
+        // R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1 (K3): zasłona po wczytaniu w hot-seat.
+        // Bez zasłony, gdy gra skończona; no-op dla gry jednoosobowej i tego samego fotela.
+        if (!gameOver && prevActiveHumanOwnerId !== humanSeats.activeHumanOwnerId) {
+          showHotSeatVeilOnSeatChange(prevActiveHumanOwnerId, humanSeats.activeHumanOwnerId);
+        }
       } catch (e) {
         // R-HOTSEAT-ETAP7-SAVELOAD-Q1 (ABC-4): gałąź DEDYKOWANA dla starego formatu
         // zapisu (wersja < 3, save.ts::deserializeGame), wzorem istniejącej gałęzi
