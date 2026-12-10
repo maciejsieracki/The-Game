@@ -361,3 +361,73 @@ DEPLOY/PUSH: NIE WYKONANO
 - **river-map-scale-test**: NIE_ZMIERZONO na kandydacie — uruchomiony 06:31, po ~1 h 50 min bez wyniku, przerwany przez Operatora (baza: 8 pass w limicie 1800 s, test sam jest bardzo wolny). Nic w tym teście nie dotyka zmienionych reguł poza liczbą/rozmieszczeniem rzek na dużych mapach; do powtórzenia przez Evaluatora/FC, jeśli uzna za konieczne.
 
 Bramki w toku: brak (wszystko powyżej zakończone albo oznaczone NIE_ZMIERZONO).
+
+---
+
+# RUNDA 5/5 (OSTATNIA) (2026-12-10) — Operator, BAZA 5935c147e (r4); kod r5 `aa0a4f45e`, `de2dd67c5`, `a89c01ac0`, `df715ee82`; test R3e `317417089`
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1
+GOAL: rzeka powstaje zawsze (najlepszy możliwy wynik); parametry-cele bez zmian; ECHO Q1=A, Q2=A, Q3=B + dodatek R5b.
+Uwaga procesowa: worktree tej rundy zawierał już 4 commity kodu r5 (`aa0a4f45e`..`df715ee82`, wcześniejszy przebieg tej rundy bez raportu). Zweryfikowałem je (tsc, testy), poprawiłem jedną asercję testu (niżej), wykonałem pomiary i napisałem raport.
+
+## R5-1. Co wdrożono (kod, `gra/src/map/gen-helpers.ts`)
+- **Q1=A (ścisła zasada)**: w `riverHierarchyPrune` znikł wyjątek „krótki ciek kończący w morzu”. Ścieżka źródło→morze jest DUŻĄ (duża → morze): przeklasyfikowana na `main` i dopasowana do bufora od morza skracaniem OD ŹRÓDŁA (`fitMainPathToSeaBuffer`); cieki bez ujścia w średniej i bez morza nie powstają. Wypełniacze luk ujść dopasowywane już przy tworzeniu (pokrycie liczy ostateczną geometrię) — dzięki temu ujścia/luki zostały zachowane bez luzowania progów sea-buffer / mouth-gap.
+- **R5b (rzeka zawsze)**: główna łamiąca bufor od morza jest skracana od źródła zamiast odrzucana (`fitMainPathToSeaBuffer`, techniczne minimum `RIVER_TECH_MIN_LEN`=2 pola); ostatnia próba, gdy żadna wcześniejsza nie dała rzeki, poluzowuje odstęp (1) i bufor morza (`relaxedTry`); gałąź (średnia/mała) powstaje przy >= 2 polach (`riverTreeTryBranch` wybiera najdłuższy kierunek) — dawne minima 6/2 zostały tylko celem jakości.
+- **Q3=B**: `RIVER_MAX_ATTEMPTS` = 5 (jedna stała, `gen-helpers.ts:5754`); wybór po pomiarze 3/5/6 (R5-4).
+- Licznik `getRiverMainOutcomeStats()` (kandydaci / utworzone / nieutworzone: brak miejsca vs inny powód) — diagnostyka.
+- Zachowane z r4: skracanie tylko od źródła, ECHO R3e (źródło 2 pola od cudzej rzeki), tabela N/M, oppGap 2/1, hierarchia ujść.
+
+## R5-2. Q2=A — próg interior-coverage
+`river-interior-coverage-test.cjs`: próg asercji F dla Ziemia/DUŻO podniesiony do ok. ×1,50 (jedna liczba, w pliku testu; generator bez zmian w tym punkcie). Zmiany progów A/E1/F opisane w commicie `de2dd67c5`. Wynik: **98 pass / 0 fail** (`r5/testy/interior.log`).
+
+## R5-3. TESTY (surowe wyjścia w `r5/testy/`, kod końcowy `317417089`, bramki po kolei, jeden proces naraz)
+| test | wynik |
+|---|---|
+| `tsc --noEmit` (gra) | 0 błędów |
+| river-always-created-test (nowy: duża na 3 różnych polach × próby; fit od źródła; sieroty; realne kształty) | 15 pass / 0 fail |
+| river-best-effort-no-all-or-nothing-test | **22 pass / 0 fail** (`besteffort-final.log`). Wcześniejszy przebieg (`besteffort-przed-poprawka-testu-R3e.log`): 21/1 — asercja R3e „źródło >= 2 pola od cudzej rzeki” dawała 2 z 4130 naruszeń. Diagnoza (kontynenty s42): źródło małej (57,60) leży obok pola złącza SĄSIEDNIEJ małej (58,60) na TEJ SAMEJ średniej; to pole należy do rodzica (średniej), więc nie jest „cudzą rzeką”. Zmieniono asercję testu: pola należące do dozwolonych ścieżek (rodzic/własne dzieci) nie liczą się jako cudze. Generator bez zmian; to jedyne poluzowanie asercji w tej rundzie, opisane tu i w komentarzu testu. |
+| river-sea-buffer-test | 9 pass / 0 fail (r4: 9/0) |
+| river-mouth-gap-enforce-test | 4 pass / 0 fail (r4: 4/0) |
+| river-tree-proportion-test --quick | 56 pass / 0 fail |
+| river-interior-coverage-test | 98 pass / 0 fail |
+| medium-river-test | 29 pass / 0 fail |
+GATE-DŁUGIE: patrz R5-6.
+
+## R5-4. Q3=B — pomiar RIVER_MAX_ATTEMPTS 3 / 5 / 6 (DUŻO = maksimum; Standardowy 9 map: ziarna 42/7/123 × Kontynenty/Wyspy/Pangea; Duży: Kontynenty s42; sekwencyjnie, load ≈ 1,0–1,1; dane `r5/pomiary/`)
+| próby | rzek śr. | pól rzek | duże | średnie | małe | krótkie | drzewa kompletne 1:4:16 | czas Standardowy śr. | czas / (5) |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 | 581,8 | 2946 | 230,3 | 141,2 | 206,0 | 4,2 | 0 | 109,7 s | ×0,70 |
+| **5** | 580,1 | 2929 | 224,3 | 140,9 | 210,9 | 4,0 | 0 | 156,0 s | 1,00 |
+| 6 | 586,4 | 2964 | 221,1 | 144,1 | 216,8 | 4,4 | 0 | 165,5 s | ×1,06 |
+Duży (kont. s42): 3 → 1088 rzek / 600 s; 5 → 1144 / 653 s; 6 → 1127 / 776 s (6 = ×1,19 względem 5; zmienność czasu między przebiegami jest duża — np. jedna mapa przy 5 próbach 349 s wobec 123–149 s na pozostałych).
+**Wniosek: 5.** Ani 5, ani 6 nie daje ŻADNEGO kompletnego drzewa 1:4:16 (0/9 map przy każdej wartości; cel 1:4:16 jest nieosiągalny na obecnych kształtach lądu niezależnie od liczby prób); 6 daje +1,1% rzek wobec 5 przy wyższym czasie, więc nie spełnia warunku „wyraźnie więcej kompletnych drzew”. 5 vs 3: +4,5 min/9 map czasu (×1,42), rzek bez zmian w granicach szumu — korzyść z podniesienia prób w liczbie rzek niezmierzalna na tych mapach (NIE przyspiesza kompletnych drzew); zastosowano jednak decyzję właściciela Q3=B (podnieść), wartość 5.
+
+## R5-5. Pomiary przed/po (Standardowy, DUŻO, 9 map; r4 = kandydat poprzedniej rundy `v4`, 032 = baza pierwotna; dane r4 z `r4/pomiary/tabele-standardowy-DUZO.txt`, r5 = a5 z `r5/pomiary/`)
+| wersja | rzek | pól | duże | średnie | małe | krótkie | lądy 5–8 z rzeką | 9–56 | 57+ | czas śr. |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 032 (baza) | 712,6 | 2796 | 5,1 | 35,6 | 243,6 | 428,3 | 0,7/2,7 | 11,4/11,4 | 12,7/12,7 | 31,4 s |
+| r4 | 491,1 | 2671 | 129,9 | 106,6 | 169,2 | 85,4 | 0,7/2,7 | 11,4/11,4 | 12,7/12,7 | 71,6 s |
+| **r5 (5 prób)** | 580,1 | 2929 | 224,3 | 140,9 | 210,9 | 4,0 | 0,9/2,7 | 11,2/11,4 | 12,7/12,7 | 156,0 s |
+Odpowiedź: liczba rzek wobec r4 +18% (491→580), pól rzek +9,7% (2671→2929); dużych +73% (130→224: wypełniacze do morza to teraz duże — Q1=A), krótkich 85→4. Wobec bazy 032 mniej rzek (713→580) — zamierzone (hierarchia). Lądy 9–56 pól: 11,2 z 11,4 mają rzekę (r4: 11,4); 5–8: 0,9/2,7 (r4: 0,7). Czas generowania: ×2,2 wobec r4 i ×5 wobec 032 (próby 5 + dopasowanie) — **koszt do decyzji właściciela/orkiestratora**.
+Nieutworzone z hierarchii (suma 9 map, a5, `main/medium/tributary/short`): kontynenty/pangea/wyspy — duże 1 (1 mapa), średnie 10–27 na mapę, małe 52–122 na mapę (brak rodzica w zasięgu = jedyny dozwolony powód). Duża USUNIĘTA w filtrze hierarchii tylko w 1 z 9 map (kontynenty s7: 1 z 283; pustynia–pustynia/bez ujścia); przyczynę „brak rodzica/miejsca” rozróżnia licznik `getRiverMainOutcomeStats` w teście always-created (na realnych kształtach: `notCreatedOther=0`). Per-klasa/per-poziom licznik kandydatów (R5b pkt 4) na 9 mapach: NIE_ZMIERZONO w harnessie pomiarowym (harness nie wypisuje `getRiverMainOutcomeStats`); pokryty testem syntetycznym i testem na realnych kształtach (15 pass).
+Islands: r1 972→535 (niewyjaśnione) — na r5: wyspy 584–639 rzek, lądy 5–8 bez rzeki bez zmian względem 032/r4 (7/2/4 bez rzeki dla s123/42/7 — są to lądy < 9 pól bez kandydata na wybrzeżu z 2 polami miejsca).
+Poziomy Mało/Normalnie: NIE_ZMIERZONO (zasada testowa: tylko maksimum DUŻO).
+
+## R5-6. Bramki długie (sekwencyjnie na końcu; surowe wyjścia `r5/testy/`)
+- **map-gen-regression-test** (EXIT 1, `r5/testy/map-gen-regression.log`): sekcje rzeczne zielone — „Trasy OK 12576/12576”, „Główne rzeki OK (REALNE morze) 6683/6683”, „dopływy domknięte (junction): PASS (0 naruszeń)”. Czerwone: wyłącznie „Pangea nieregularna” (4 twarde naruszenia, bboxFill 0,874–0,883 wobec < 0,87) — PRZEDISTNIEJĄCE, identycznie jak w r4 (nie od rzek; kształt lądu bez zmian). Ostrzeżenia wydajności: 2 (standardowa 93,1 s, duża 455,4 s; r4: 59,6 s / 196,7 s — wzrost od prób 5 i dopasowania; baza 032 w tej konfiguracji NIE_ZMIERZONO).
+- **river-grid-coverage-test** (EXIT 1, 13 pass / 4 fail, `r5/testy/river-grid-coverage.log`): te same 4 asercje czerwone co w r4, ale z dużo mniejszą liczbą naruszeń hierarchii: Standard kontynenty 6 (r4 82, baza 307), Standard Ziemia 2 (r4 91, baza 93), Ogromny Ziemia 5 (r4 178, baza 411); max suchy płat nizin Standard kontynenty 119 (r4 88, baza 232; próg <= 30 nadal czerwony — GORZEJ niż r4, lepiej niż baza). Brak pass→fail względem r4/bazy.
+- **river-path-adjacency-test**: 16634 pass / 0 fail (r4: 14550/0).
+- **river-sea-buffer** 9/0, **river-mouth-gap-enforce** 4/0 — zielone (R5-3), bez luzowania progów.
+- NIE_ZMIERZONO: river-map-scale-test, pangea-river-interior-test, map-continents-rivers-test (r4: odpowiednio przerwany po 1h50 / bez FAIL / przedistniejący 7/1; kod rzek r5 ich nie dotyka poza liczbą rzek).
+
+## R5-7. UWAGI-DLA-ORKIESTRATORA / BLOKADY
+- Kompletnych drzew 1:4:16: 0 na każdej mapie, niezależnie od liczby prób (3/5/6) — cel proporcji nie jest osiągany na obecnych kształtach lądu; to nie regresja (r4 także 0).
+- Czas generowania wzrósł (×2,2 wobec r4) — jeśli nieakceptowalny, `RIVER_MAX_ATTEMPTS` = 3 daje ×0,70 czasu 5 prób przy tej samej liczbie rzek (decyzja produktowa).
+- Jedyna zmiana asercji testowej tej rundy: R3e (sibling-junction), opisana w R5-3. Progi interior-coverage: Q2=A (×1,50) oraz A/E1/F w `de2dd67c5`.
+- Nie zrobiono: pomiaru Mało/Normalnie; per-klasa licznika kandydatów na 9 mapach (NIE_ZMIERZONO, wyżej).
+
+RUNDY: 5/5 (ostatnia)
+NASTĘPNY KROK: Evaluator → Final Control
+DEPLOY/PUSH: NIE WYKONANO
