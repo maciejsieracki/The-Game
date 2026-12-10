@@ -7,7 +7,7 @@ Uruchamiane przez `tools/battle-engagement-lock-run.cjs` (funkcja `runProbes`), 
 ## Poziom "maksymalny" (ustawienia sondy)
 
 - Prędkość: `_setSpeedIdx(9, {clamp:true})`, `speedMul = 8` (najwyższy indeks prędkości wbudowany w sondę; to ta sama wartość co w dispatchu „speedIdx 9 / speedMul 8”).
-  Uwaga: w pomiarze `bitwa-duza` (AUTO, poprzednia runda) logowano `speedMul 512`; to inna ścieżka (`measure-auto.cjs`). Sonda `mode=battle` używa 8. Wynik logiczny nie zależy od prędkości (zegar klatek).
+  Obowiązuje wyłącznie `speedMul 8` dla K4 (sonda `mode=battle`). Wartość 512 pojawia się tylko w starym `measure-auto.cjs` (pomiar `bitwa-duza`), który NIE jest używany w K4 i nie wchodzi do żadnego wyniku S1–S4b. Wynik logiczny nie zależy od prędkości (zegar klatek).
 - Trudność: `attackerDifficultyCombatMult = defenderDifficultyCombatMult = 1.05`. W grze mnożnik `bonusWalka` z poziomu „Trudny” wynosi +0,05 (×1,05) i dotyczy tylko major AI (`ai-difficulty-bonus.ts`, `combat.ts`); gracz nie ma mnożnika. Najwyższy poziom = ×1,05 (poziom 3 z `ai.ts:692`). Sonda stosuje ×1,05 **symetrycznie** do obu stron — to przybliżenie, nie dokładna konfiguracja gry (wariant „gracz ×1,00 vs AI ×1,05” NIE ZMIERZONO).
 - Teren: `Rownina` (domyślny w sondzie).
 - Tryb: AUTO (`_manualMode` wyłączony). Tryb ręczny (S7) i zasadzka (S5) — NIE ZMIERZONO (sonda nie ma tych wariantów).
@@ -42,3 +42,15 @@ Obciążenie maszyny: `load-start.txt` (uptime przed startem). Maszyna współdz
 
 - Brak sumy MD5 artefaktu: sonda działa na Vite dev server z drzewa `gra`; identyfikacja kodu = hash drzewa git (podany wyżej), nie MD5 dist.
 - Stary `measure-auto.cjs` (bitwa-duza) ma twardą ścieżkę do `/home/user/vb-bmeas-cand/` i nie jest powtarzalny po usunięciu kopii; zachowany jako zapis, nie używany w K4.
+
+## Stan po rundzie 2 (poprawki dokumentacji)
+
+- Zdania sprzeczne z reszta pliku (speedMul 512 jako stan obecnego pomiaru; brak ustawienia trudności) nie występują w tej wersji pliku. Obowiązuje: prędkość idx 9 / speedMul 8 (sonda `mode=battle`), trudność ×1,05 symetrycznie (przybliżenie).
+- S5 (zasadzka), S7 (bitwa ręczna) i S6 (oblężenie) NIE ZMIERZONO w r2 — sonda nie ma wariantu rozstawienia zasadzki ani trybu ręcznego; wymagają rozszerzenia sondy na kopii (osobny temat).
+- Łucznicy (S3): 28 strzałów na bitwę = 2 salwy na łucznika, potem zwarcie (`rangedWhileEngaged` = 0). Pojedynczy strzał = max(1; 4−3) × 2 (mnożnik łuczników pieszych) = 2 pkt przed rzutem na trafienie; 8 ziaren w obu drzewach: 0 zabójstw (wniosek z kodu i danych).
+
+## Korekta r2 (obrona): liczniki bazy są artefaktem shimu
+
+- Wiersz `lockedStrikes = 0` w `base-battles.json` (wszystkie scenariusze, wszystkie ziarna) wynika z shimu `_liveEngagers` → `[]`, NIE z zachowania bazy. Nie wolno go porównywać z kandydatem (`lockedStrikes` 10–122 w `cand-battles.json`) jako dowodu, że baza nie ma zwarcia.
+- Naruszenia niezmiennika w kandydacie (`violations` = 1): S4b rydwany, ziarna 2, 4, 8 (zweryfikowane w `cand-battles.json`). Baza: porównanie niemożliwe z powodu shimu. Wniosek: nierozstrzygnięte (regresja czy przedistniejące), NIE ZMIERZONO.
+- Źródła S5 (zasadzka) i S7 (bitwa ręczna) wymagają rozszerzenia sondy o rozstawienie zasadzki i tryb ręczny. Kopie `/home/user/vb-bmeas-base` i `/home/user/vb-bmeas-cand` nie istnieją w tej sesji, więc pomiar nie został wykonany w tej rundzie.
