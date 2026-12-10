@@ -22,5 +22,20 @@ ok(/TEREN_LABEL_PL\[hex\.terenBazowy\]/.test(main), 'panel podziału heksów nie
 ok(/import \{ TEREN_LABEL_PL \} from '\.\/map\/terrain-names';/.test(main), 'main.ts nie importuje TEREN_LABEL_PL');
 ok(/labelPl: 'Polarny'/.test(tn), 'źródło nazw: Polarny nie ma etykiety Polarny');
 
+// Skan wszystkich plików src/**/*.ts: każda lokalna mapa etykiet z kluczem polarny musi
+// mieć etykietę 'Polarny' (ta sama wartość co TEREN_LABEL_PL), a 'Śnieg' nie może wystąpić jako etykieta.
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
+  e.isDirectory() ? walk(path.join(d, e.name)) : (e.name.endsWith('.ts') ? [path.join(d, e.name)] : []));
+const rozjazdy = [];
+for (const f of walk(path.join(GRA, 'src'))) {
+  const txt = fs.readFileSync(f, 'utf8');
+  txt.split('\n').forEach((line, i) => {
+    const m = line.match(/\bpolarny:\s*'([^']*)'/);
+    if (m && m[1] !== 'Polarny') rozjazdy.push(`${path.relative(GRA, f)}:${i + 1} polarny -> '${m[1]}'`);
+    if (/'Śnieg'/.test(line) && !/^\s*(\/\/|\*|\/\*\*)/.test(line)) rozjazdy.push(`${path.relative(GRA, f)}:${i + 1} etykieta 'Śnieg'`);
+  });
+}
+ok(rozjazdy.length === 0, 'lokalne mapy nazw terenów rozjeżdżają się z Polarny: ' + rozjazdy.join('; '));
+
 console.log(`terrain-names-display-guard: PASS=${pass} FAIL=${fail}`);
 process.exit(fail ? 1 : 0);
