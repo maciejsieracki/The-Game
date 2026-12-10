@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 1/5, Operator HAIKU 5.5. Poprzedni pomiar tego typu (ALLY3MEAS) Haiku zawalił przez odmowę „zakresu” — TERAZ: w pierwszych 15 min uruchom build kopii i pierwszy przebieg w tle (nohup), commit skryptu; nie czekaj z K3/K4 na koniec K2 jeśli load ≤ 8 (maks. 2 Chromium równolegle, tylko wtedy). Dysk ok. 14 GB. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
