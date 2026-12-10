@@ -1,61 +1,34 @@
-# R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 — raport Operatora, obrona r2 (Haiku)
-
 STATUS: PASS-WITH-NOTES
-DOMAIN: GAME (dyplomacja AI, pamięć wspólnej wojny)
+DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1
-GOAL: (1) implementacja pamięci + haki (AI↔AI i gracz↔AI); (2) zapis/wczytanie pola; (3) test node czerwony→zielony + mutanty; (4) pomiar K na maksimum (NIE ZMIERZONO — patrz BLOKADY).
-BAZA: f9d97307d (origin/main); kandydat r1: 102db3e68; ta runda od 102db3e68.
+GOAL: pamięć wspólnej wojny (towarzysze broni): po zakończonej wspólnej wojnie para dostaje zanikającą premię Zaufania; poprawki po zarzutach Evaluatora r2.
+ZMIANY/COMMIT: baza kandydat c9bc7cd24 (r2 Operatora). Zmienione pliki: gra/src/game/shared-war-memory.ts, gra/tools/shared-war-memory-test.cjs, gra/tools/wiki-rules-text-guard-test.cjs, docs/PORADNIK-GRACZA-SPIS-TRESCI.md, ten raport. Commit: patrz sekcja NASTĘPNY KROK (SHA w polu sha wyniku).
 
-## Odpowiedź na zarzuty Evaluatora
+ODPOWIEDZI NA ZARZUTY
+1. PRZYJĘTE. Błąd potwierdzony: recordSharedWarMemory zerował applied przy nadpisaniu wpisu, więc już naliczona premia zostawała w Zaufaniu bez cofnięcia. Poprawka: applied zachowane przy ponownym zapisie (gra/src/game/shared-war-memory.ts, recordSharedWarMemory). Dowód: test nowy "C: ponowny koniec zachowuje już naliczoną premię" PASS; test "C: dwie wojny pary w pełnym zaniku wracają do bazy Zaufania" (baza 40, dwie wojny, zanik do 0) daje 40 PASS. Mutacja starego kodu (HEAD c9bc7cd24 jako MEM_TS): wynik 40 -> 59, FAIL. Evaluator podał 60; w naszym symulatorze po starym kodzie 59 (różnica wynika z ticku przed drugą wojną; wniosek ten sam: zawyżenie).
+2. PRZYJĘTE CZĘŚCIOWO. Dodany test: "C: suma naliczeń pary nigdy nie przekracza min(maks, premia) przy kilku wojnach" (wojny w tur 0,3,7,40). Stary kod: FAIL (suma 40 > cap 20). Nowy kod: PASS. Uwaga: maks=40 jest NIE WIĄŻĄCY przy premia=20 (min(maks,premia)=20 zawsze); parametr maks nie ogranicza niczego w obecnym mechanizmie (brak kumulacji). DECYZJA DLA ORKIESTRATORA: czy wojny mają się kumulować do maks (zmiana zasad, pytanie o balans), czy usunąć maks. Nie zmieniano wartości parametrów.
+3. NIE ZMIERZONO (pomiar K). Powód: wolne miejsce na / = 2,2 GB (df -h, 95% zajęte); dispatch wymaga ok. 6 GB na npm ci i dwa buildy (baza f9d97307d i kandydat), a worktree nie ma node_modules. Harness K6 (runs/R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1/pomiary-k6/) nie występuje w tym worktree. Nie uruchamiano pomiaru, nie podaję liczb. Do wykonania po zwolnieniu dysku: pomiar K (Trudny, 8 AI, t60 i t100, ziarno 4242, maks. poziom).
+4. NIE ZMIERZONO (round-trip przez serializer silnika). Pokryte tylko na poziomie modułu (test F: eksport -> JSON -> import, śmieci odfiltrowane) i okablowania regexem (test H: save.ts, main.ts). Pełny zapis/wczytanie w silniku nie było uruchamiane.
+5. ODRZUCONE Z ZAŁOŻENIEM (decyzja orkiestratora). Premia dotyczy wyłącznie Zaufania (applySharedWarMemoryTrust), zgodnie z encyklopedią wspolna-wojna.md i poradnikiem §74.5. Dispatch wspomina Zaufanie/Relację; Relacja nie jest zmieniana, bo progi sojuszu (Zaufanie>=90, Relacja>=130) są wrażliwe. Założenie: Zaufanie-only. Do potwierdzenia.
+6. CZĘŚCIOWO ZWERYFIKOWANE (czytanie kodu, bez testu runtime). Hak końca epizodu (main.ts ok. l. 14679) filtruje tylko barbarzyńców i miasta-państwa, więc pary z graczem (isHuman) są zapisywane. Epizody są przycinane tylko w runAiAiSharedWarProposals, za bramką isWarRulesMultiwarEnabled (main.ts l. 14692). Przy fladze OFF nie powstają epizody i nie powstaje pamięć. Dodatkowo: gdy flaga zostanie wyłączona w trakcie gry, zanik się zatrzymuje (tick jest za tą samą bramką). Uznane za spójne z mechanizmem wspólnej wojny, ale do decyzji. NIE ZWERYFIKOWANO w grze.
+7. PRZYJĘTE (dokumentacja). Dodany punkt 74.5 "Towarzysze broni" w docs/PORADNIK-GRACZA-SPIS-TRESCI.md (poradnik §74). Strażnik gra/tools/wiki-rules-text-guard-test.cjs ma nową frazę TOC_WYMAGANE. Wynik: GREEN 18 fraz, 0 FAIL. Plik SPIS nie jest w wikiBundle, więc bundle nie wymagał regeneracji.
 
-1. GOAL(1) niespełniony (brak shared-war-memory.ts i haków): PRZYJĘTE i naprawione. Nowy moduł `gra/src/game/shared-war-memory.ts`; haczyk końca epizodu w `gra/src/game/diplomacy-shared-war-proposal.ts` (`setSharedWarEpisodeEndedHook`, wołany z `pruneSharedWarEpisodesInPlace` dla każdego epizodu, który przestał być aktywny); rejestracja w `gra/src/main.ts` (przy `setSharedWarWarProvider`) i zanik co turę w `runAiAiSharedWarProposals`. Epizody z udziałem gracza (`grantSharedWarTrust` w ścieżce gracza, main.ts ok. l. 14836) przechodzą tym samym haczykiem, więc para gracz↔AI jest objęta.
-2. Brak `gra/data/shared-war-memory-params.json`: PRZYJĘTE i dodane (premia 20, polokresZaniku 120, maks 40, progDlugiejWojny 10).
-3. Brak pola w zapisie gry: PRZYJĘTE. `gra/src/game/save.ts` (typ opcjonalny `sharedWarMemory` + parse z fallbackiem `undefined`); `gra/src/main.ts` eksport `sharedWarMemory: getSharedWarMemoryState()` obok `sharedWarOfferLastTurn`, import `setSharedWarMemoryState(importSharedWarMemory(saved.sharedWarMemory))`, reset `resetSharedWarMemory()` w 6 miejscach nowej gry/wczytania. Round-trip sprawdzony na poziomie modułu (eksport→JSON→import), a obecność wiązań sprawdzona testem statycznym. Pełny round-trip przez serializer silnika NIE ZMIERZONO (brak działającego buildu).
-4. Brak `shared-war-memory-test.cjs`, czerwony→zielony, mutanty: PRZYJĘTE. Test: `gra/tools/shared-war-memory-test.cjs`. Wyniki w sekcji TESTY.
-5. GOAL(4) brak pomiaru K: PRZYJĘTE jako NIE ZMIERZONO (powód w BLOKADY). Nie podaję żadnej liczby K.
-6. BLOCK bez kroków: PRZYJĘTE. Runda r2 wykonuje pełne kroki implementacyjne; nie wystawiam BLOCK.
-7. Luki rozstrzygnięte założeniem (zamiast "nie zidentyfikowano"):
-   - Hak końca wojny = moment, w którym epizod przestaje być aktywny (para nie jest już w wojnie z X), czyli zakończenie wspólnej wojny pokojem, rozejmem albo eliminacją X. Długość = `turn - startTurn` z klucza epizodu. Zapis tylko gdy długość >= progDlugiejWojny.
-   - Barbarzyńcy i miasta-państwa: pamięć NIE jest zapisywana, jeśli którakolwiek strona pary jest barbarzyńcą lub miastem-państwem (warunek w haczyku main.ts). Wojna z barbarzyńcą (X) i tak nie tworzy epizodu, bo `canProposeSharedWar` odrzuca barbarzyńcę jako cel.
-   - Zakres: premia dotyczy wyłącznie Zaufania (`Relation` nie ma pola "Relacja"; jest `zaufanie` i `respekt`). Progi sojuszu (Zaufanie ≥ 90, Relacja ≥ 130) NIE są zmieniane, a limity wojen i sufit ALLYCAP NIE są ruszane.
+ZMIANY KODU (skrót)
+- shared-war-memory.ts: recordSharedWarMemory zachowuje applied (komentarz i zmiana 4 linie).
+- shared-war-memory-test.cjs: 3 nowe testy w warstwie C (applied, pełny zanik do bazy, sufit sumy). Razem 674 PASS / 0 FAIL.
 
-## Implementacja (zmienione ścieżki)
+TESTY
+- node gra/tools/shared-war-memory-test.cjs: WYNIK 674 PASS / 0 FAIL.
+- Mutacja (stary kod): 670 PASS / 3 FAIL (applied, zaufanie po zaniku, suma > cap) — nowe testy wykrywają błąd Evaluatora.
+- node gra/tools/wiki-rules-text-guard-test.cjs: GREEN 18 fraz, 0 FAIL.
+- tsc na module shared-war-memory.ts (strict, bez tsconfig, --ignoreDeprecations 6.0): exit 0. Pełnego tsc projektu NIE ZMIERZONO (brak node_modules, dysk 2,2 GB).
+- Pomiar K: NIE ZMIERZONO (patrz punkt 3).
+- Round-trip silnika: NIE ZMIERZONO (patrz punkt 4).
 
-- `gra/data/shared-war-memory-params.json` (nowy): parametry.
-- `gra/src/game/shared-war-memory.ts` (nowy): `sharedWarMemoryBonus` (min(maks, premia)·0,5^(t/polokres), zaokr.), `recordSharedWarMemory` (próg długiej wojny, para lo-hi), `tickSharedWarMemory` (różnica względem `applied`, bez kumulacji, usuwanie po zaniku z cofnięciem), `applySharedWarMemoryTrust` (clamp 0–100), eksport/import (stare zapisy = pusty stan), magazyn modułowy (`noteSharedWarEnded`, `tickSharedWarMemoryStore`, get/set/reset).
-- `gra/src/game/diplomacy-shared-war-proposal.ts`: haczyk końca epizodu + `sharedWarEpisodeStartTurn`. Zmiana czysto dodatkowa, bez zmiany istniejącej logiki.
-- `gra/src/main.ts`: import, rejestracja haczyka, zanik co turę (po pruningu, w bloku po `runAiAiSharedWarProposals`), eksport/import pola, 6× reset.
-- `gra/src/game/save.ts`: pole opcjonalne `sharedWarMemory`.
-- `gra/tools/shared-war-memory-test.cjs` (nowy).
+BLOKADY
+- Dysk 2,2 GB wolnego; pomiar K i pełny tsc wymagają ok. 6 GB.
+- Decyzje: maks nie wiąże (punkt 2); Zaufanie vs Relacja (punkt 5); flaga OFF zatrzymuje zanik (punkt 6).
 
-Brak zmian w `gra/src/game/diplomacy-war-limit.ts` i w progach sojuszu. Brak zmian w `gra/data/diplomacy.json`.
-
-## TESTY
-
-- `node gra/tools/shared-war-memory-test.cjs` na kandydacie (zielony): **WYNIK: 665 PASS / 0 FAIL** (liczba zawiera pętle po turach; około 30 nazwanych sprawdzeń `check`, wszystkie PASS).
-- Czerwony na bazie: moduł nieobecny oraz `main.ts`/`save.ts`/`diplomacy-shared-war-proposal.ts` z bazy 102db3e68 → **WYNIK: 1 PASS / 7 FAIL** (wczytanie modułu ENOENT; brak haków, brak pola zapisu, brak resetów, brak typu).
-- Mutanty (każdy na kopii w scratchpadzie, nie w repo):
-  - M1 bez zaniku (mnożnik 1): **4 FAIL** (half, long, gone, net-zero).
-  - M2 bez progu długiej wojny: **2 FAIL** (short, note-short).
-  - M3 bez zapisu pola w main.ts: **1 FAIL** (H: export).
-  - M4 bez wywołania haczyka w prune (`void key`): **1 FAIL** (H: prune woła hak).
-- Typy (bez pełnego `tsc` projektu, patrz BLOKADY): `tsc --noEmit --ignoreConfig --ignoreDeprecations 6.0 --strict --resolveJsonModule --skipLibCheck` dla `gra/src/game/shared-war-memory.ts` i `gra/src/game/diplomacy-shared-war-proposal.ts` → **0 błędów** (rc=0, brak wyjścia).
-- Nie uruchomiono: bramek z listy dispatchu (diplomacy-test, ai-test, diplo-shared-war-cap-test, alliance-war-call-saveload-test, itd.) — NIE ZMIERZONO, bo brak `node_modules` w worktree; `npm ci` w tym worktree nie wykonano (wolne miejsce na `/`: 933 MB, zasada ≥4 GB dla web).
-
-## BLOKADY
-
-- GOAL(4) pomiar K (AUTO, Trudny, 8 AI, t60/t100, baza vs kandydat): **NIE ZMIERZONO**. Powody: (a) worktree bez `node_modules` (brak buildu i harnessu live); (b) wolne miejsce na `/` 933 MB — pełna partia w Chromium i `npm ci` nie mieszczą się w zasadzie ≥4 GB; (c) harness z katalogu `runs/R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1/pomiary-k6/` nie był uruchamiany w tej rundzie. Żadnej liczby K nie podaję.
-- Dokumentacja (poradnik/encyklopedia + `wikiBundle.json` regenerowany `gra/tools/bundle-wiki-for-game.cjs`, krótki opis „towarzysze broni”): **NIE ZROBIONE** w tej rundzie. Wymaga narzędzia bundlera i zgody na dotknięcie docs; nie edytowałem `wikiBundle.json` ręcznie.
-- Pełny round-trip przez serializer silnika (save → load w grze) NIE ZMIERZONY; zweryfikowany jest moduł i wiązania statyczne.
-- Zachowanie live (czy pamięć realnie zmienia decyzje AI) NIE ZMIERZONE.
-
-## DECISION_REQUIRED (z założenia, do potwierdzenia przez FC/właściciela)
-
-- Czy premia ma dotyczyć również wojny, która zakończyła się eliminacją X (obecnie tak, bo epizod przestaje być aktywny). Założenie: tak, "pokonany wróg" = koniec wspólnej wojny.
-- Parametry (premia 20, połowa zaniku 120 tur, maks. 40, próg 10 tur) są założeniami startowymi; wartości do strojenia po pomiarze K.
-
-## NASTĘPNY KROK
-
-FC: ocena kodu i testu na kandydacie; osobno temat pomiaru K (AUTO, maksimum, Trudny, 8 AI, t60/t100, baza vs kandydat) po zwolnieniu dysku i instalacji zależności w osobnym worktree; temat dokumentacji (bundler wiki).
-
+RUNDY: 2/5 (runda 2 obrony; poprzednie: Operator r2 i obrona r1).
+NASTĘPNY KROK: FC (Final Control) na commicie tej rundy; przed integracją: zwolnić dysk i wykonać pomiar K oraz pełny tsc; decyzja o maks i o Relacji.
 DEPLOY/PUSH: NIE WYKONANO

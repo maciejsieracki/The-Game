@@ -70,7 +70,11 @@ export function recordSharedWarMemory(
   p: SharedWarMemoryParams = SHARED_WAR_MEMORY_PARAMS,
 ): SharedWarMemoryState {
   if (a === b || durationTurns < p.progDlugiejWojny) return state;
-  return { ...state, [sharedWarMemoryKey(a, b)]: { endTurn, applied: 0 } };
+  const key = sharedWarMemoryKey(a, b);
+  // Już naliczona premia (applied) zostaje w Zaufaniu, więc musi zostać w wpisie; inaczej
+  // kolejna tura naliczyłaby pełną premię ponownie, a zanik nie cofnąłby pierwszej.
+  const applied = state[key] ? state[key].applied : 0;
+  return { ...state, [key]: { endTurn, applied } };
 }
 
 export interface SharedWarMemoryDelta {

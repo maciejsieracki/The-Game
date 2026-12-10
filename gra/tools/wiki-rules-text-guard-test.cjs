@@ -74,6 +74,7 @@ const EMPIRE_WYMAGANE = [
 const TOC_PLIK = path.resolve(GRA_DIR, '..', 'docs', 'PORADNIK-GRACZA-SPIS-TRESCI.md');
 const TOC_WYMAGANE = [
   { opis: 'TXTFIX3 spis treści: brak surowców obywateli obniża Rozwój o 1 pkt %', frag: 'osobno brak surowców budowlanych obywateli w magazynie państwa obniża Rozwój każdego miasta imperium o 1 pkt % za każdy brakujący surowiec' },
+  { opis: 'MEM spis treści: towarzysze broni — pamięć wspólnej wojny zapisuje się od 10 tur', frag: 'Pamięć zapisuje się tylko wtedy, gdy wspólna wojna trwała co najmniej 10 tur' },
 ];
 
 function main() {

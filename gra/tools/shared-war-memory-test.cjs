@@ -118,6 +118,45 @@ if (M) {
     eq('endTurn', s2['1-2'].endTurn, 90);
   });
 
+  check('C: ponowny koniec zachowuje już naliczoną premię (applied)', () => {
+    let st = M.recordSharedWarMemory({}, 1, 2, 0, 20);
+    st = M.tickSharedWarMemory(st, 0).state;
+    const before = st['1-2'].applied;
+    eq('przed>0', before > 0, true);
+    st = M.recordSharedWarMemory(st, 1, 2, 10, 20);
+    eq('applied zachowane', st['1-2'].applied, before);
+    eq('endTurn nowy', st['1-2'].endTurn, 10);
+  });
+  check('C: dwie wojny pary w pełnym zaniku wracają do bazy Zaufania (bez zawyżenia)', () => {
+    const base = 40;
+    let trust = base;
+    const apply = (r) => {
+      for (const d of r.deltas) if (d.a === 1 && d.b === 2) trust = M.applySharedWarMemoryTrust(trust, d.delta);
+      return r.state;
+    };
+    let st = M.recordSharedWarMemory({}, 1, 2, 0, 20);
+    for (let t = 0; t <= 5; t++) st = apply(M.tickSharedWarMemory(st, t));
+    st = M.recordSharedWarMemory(st, 1, 2, 5, 20);
+    for (let t = 6; t <= 6000; t++) st = apply(M.tickSharedWarMemory(st, t));
+    eq('zaufanie po zaniku = baza', trust, base);
+    eq('wpis usuniety', Object.keys(st).length, 0);
+  });
+  check('C: suma naliczeń pary nigdy nie przekracza min(maks, premia) przy kilku wojnach', () => {
+    const cap = Math.min(P.maks, P.premia);
+    let st = {};
+    let applied = 0;
+    const ends = [0, 3, 7, 40];
+    let ei = 0;
+    for (let t = 0; t <= 800; t++) {
+      while (ei < ends.length && ends[ei] === t) { st = M.recordSharedWarMemory(st, 1, 2, t, 20); ei++; }
+      const r = M.tickSharedWarMemory(st, t);
+      for (const d of r.deltas) applied += d.delta;
+      st = r.state;
+      assertTrue(`t=${t} suma ${applied} > cap ${cap}`, applied <= cap);
+    }
+    eq('net po zaniku', applied, 0);
+  });
+
   // ---- D. zanik ----
   check('D: pierwsza tura po zapisie nalicza pełną premię', () => {
     const st = M.recordSharedWarMemory({}, 1, 2, 100, 20);
