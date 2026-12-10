@@ -1,0 +1,132 @@
+{
+  "runs": [
+    {
+      "qty": 0,
+      "owner": 1,
+      "audienceHits": [
+        {
+          "w": "Sól",
+          "n": 0
+        },
+        {
+          "w": "Koń",
+          "n": 0
+        },
+        {
+          "w": "Żelazo",
+          "n": 0
+        },
+        {
+          "w": "Ruda żelaza",
+          "n": 0
+        },
+        {
+          "w": "×0",
+          "n": 1
+        },
+        {
+          "w": "×3",
+          "n": 2
+        }
+      ],
+      "resChips": [
+        "Glina3k",
+        "Drewno3k",
+        "Kamień500",
+        "Złoto60",
+        "Ruda mied…80"
+      ],
+      "basketText": "Umowa wymiany surowców partner: Grecy OFERUJEMY — OFERUJĄ — PUNKTY WYMIANY PW Wymiana MY ODDAJEMY 0 PW BILANS (ONI) 0 Brakuje 0 PW ONI ODDAJĄ 0 PW CZAS UMOWY Tryb wymiany Jednorazowo Co turę DODAJ DO OFERTY CO DODAJESZ Pieniądze Praca Żywność Technologia Surowiec Surowiec Glina 3k Drewno 3k Kamień 500 Złoto 60 Ruda mied… 80 Ilość (sztuki) (krok 50 szt.) +50 +500 +5000 + DODAJ PROPOZYCJĘ DODAJ DO KONTRPROPOZYCJI CO DODAJESZ Pieniądze Praca Żywność Technologia Surowiec Ilość +1 +10 +100 + DODAJ PROPOZYCJĘ Ultimatum wojenne — odmowa partnera = wypowiedzenie wojny Dodaj co najmniej jedną pozycję w „Co oddaję\" lub „Co dostaję\" Anuluj ZAPROPONUJ",
+      "bodyHits": [
+        {
+          "w": "Sól",
+          "n": 0
+        },
+        {
+          "w": "Koń",
+          "n": 0
+        },
+        {
+          "w": "Żelazo",
+          "n": 0
+        },
+        {
+          "w": "×0",
+          "n": 1
+        },
+        {
+          "w": "×3",
+          "n": 2
+        }
+      ]
+    },
+    {
+      "qty": 3,
+      "owner": 1,
+      "audienceHits": [
+        {
+          "w": "Sól",
+          "n": 0
+        },
+        {
+          "w": "Koń",
+          "n": 0
+        },
+        {
+          "w": "Żelazo",
+          "n": 0
+        },
+        {
+          "w": "Ruda żelaza",
+          "n": 0
+        },
+        {
+          "w": "×0",
+          "n": 1
+        },
+        {
+          "w": "×3",
+          "n": 5
+        }
+      ],
+      "resChips": [
+        "Glina3k",
+        "Drewno3k",
+        "Kamień500",
+        "Sól3",
+        "Złoto60",
+        "Ruda mied…80",
+        "Koń3",
+        "Żelazo3"
+      ],
+      "basketText": "Umowa wymiany surowców partner: Grecy OFERUJEMY — OFERUJĄ — PUNKTY WYMIANY PW Wymiana MY ODDAJEMY 0 PW BILANS (ONI) 0 Brakuje 0 PW ONI ODDAJĄ 0 PW CZAS UMOWY Tryb wymiany Jednorazowo Co turę DODAJ DO OFERTY CO DODAJESZ Pieniądze Praca Żywność Technologia Surowiec Surowiec Glina 3k Drewno 3k Kamień 500 Sól 3 Złoto 60 Ruda mied… 80 Koń 3 Żelazo 3 Ilość (sztuki) (krok 50 szt.) +50 +500 +5000 + DODAJ PROPOZYCJĘ DODAJ DO KONTRPROPOZYCJI CO DODAJESZ Pieniądze Praca Żywność Technologia Surowiec Ilość +1 +10 +100 + DODAJ PROPOZYCJĘ Ultimatum wojenne — odmowa partnera = wypowiedzenie wojny Dodaj co najmniej jedną pozycję w „Co oddaję\" lub „Co dostaję\" Anuluj ZAPROPONUJ",
+      "bodyHits": [
+        {
+          "w": "Sól",
+          "n": 1
+        },
+        {
+          "w": "Koń",
+          "n": 1
+        },
+        {
+          "w": "Żelazo",
+          "n": 1
+        },
+        {
+          "w": "×0",
+          "n": 1
+        },
+        {
+          "w": "×3",
+          "n": 5
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "cityId": "city0",
+    "warzelniaHex": "48,29"
+  },
+  "consoleErrors": []
+}
