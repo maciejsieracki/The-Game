@@ -762,8 +762,8 @@ function assertRest(m, faceVis, dist, src, unitRows) {
       && m.triari.anchors.weaponKind === 'spear-hasta',
       tri && { typ: tri['Typ'], ad: tri['Atak dystansowy'], bron: m.triari.anchors.weaponKind });
     const has = row('Hastati');
-    check('(0b) units.json: Hastati ma Atak dystansowy 3, zasięg 2, 2 pociski — model MUSI mieć pilum',
-      has && has['Atak dystansowy'] === 3 && has['Zasięg ataku (hex)'] === 2
+    check('(0b) units.json: Hastati ma Atak dystansowy 6 (siła rzutu, Q92), zasięg 1, 2 pociski — model MUSI mieć pilum',
+      has && has['Atak dystansowy'] === 6 && has['Zasięg ataku (hex)'] === 1
       && has['Ilość pocisków'] === 2 && m.hastati.anchors.missileKind === 'pilum',
       has && { ad: has['Atak dystansowy'], zasieg: has['Zasięg ataku (hex)'], pociski: has['Ilość pocisków'] });
     const hie = row('Hieros Lochos (Święty Zastęp)');
