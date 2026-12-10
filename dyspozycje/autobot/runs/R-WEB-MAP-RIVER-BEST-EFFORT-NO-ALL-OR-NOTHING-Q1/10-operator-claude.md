@@ -352,3 +352,12 @@ RUNDY: 4/5 (ta runda; jeszcze 1 w zapasie).
 NASTĘPNY KROK: Evaluator r4 (zwróć uwagę na DECISION_REQUIRED 1–3 i czerwoną asercję F); po odpowiedzi ABC ewentualna runda 5/5 (przepięcie N/M lub progu F).
 UWAGI-DLA-ORKIESTRATORA: (a) pomiary i bramki wykonywane sekwencyjnie, ale host miał niestabilną prędkość (opisane wyżej); (b) test best-effort trwa 17–18 min, river-grid-coverage ~54 min, map-gen-regression > 1 h na tym hoście; (c) w scratchpadzie zostały pliki pomocnicze — w commicie tylko `runs/…/r4/`, gen-helpers.ts i testy.
 DEPLOY/PUSH: NIE WYKONANO
+
+## 10. Bramki referencyjne wolne — wyniki (kod końcowy `ccededa72`, surowe wyjście w `r4/testy/`)
+- **map-gen-regression-test** (`r4/testy/map-gen-regression-kandydat.log`): sekcje rzeczne zielone — „0 tras bez ujścia: PASS (0 złych)” (11422/11422), „0 main bez REALNEGO morza: PASS (0 złych)” (2157/2157), „0 sierot w sieci: PASS (0 hex)”, „dopływy domknięte (junction): PASS (0)”, „determinizm: PASS”. Czerwone (EXIT 1, „4 twarde naruszenia”): wyłącznie „Pangea nieregularna” (seed 42/123/777/2026: bboxFill 0,874–0,883 wobec wymaganego < 0,87). To PRZEDISTNIEJĄCE i nie od rzek: ten sam kształt Pangei (land 11925/11994/11916/12085, bboxFill i coast/√A identyczne co do trzeciego miejsca) na `032cc1cc5` i na kandydacie — zmierzone `harness/pshape.cjs`. Ostrzeżenia czasu (próg < 7 s / < 15 s): Standardowa 59,6 s, Duża 196,7 s (to „pomiar wydajności, nie regresja” wg R-PROC-AUTOBOT §Bramki; baza NIE_ZMIERZONO w tej konfiguracji).
+- **river-path-adjacency-test**: 14550 pass / 0 fail (baza 18110/0; mniej asercji, bo mniej ścieżek).
+- **map-continents-rivers-test**: 7/1 — czerwone „wyspy 4x4: ~16 mas lądu (ok=0/4)”, identycznie na bazie 032 (przedistniejące, nie rzeki).
+- **pangea-river-interior-test**: brak linii PASS/FAIL w wyjściu (baza tak samo: „0/0, 309 s”), zakończony bez FAIL.
+- **river-map-scale-test**: NIE_ZMIERZONO na kandydacie — uruchomiony 06:31, po ~1 h 50 min bez wyniku, przerwany przez Operatora (baza: 8 pass w limicie 1800 s, test sam jest bardzo wolny). Nic w tym teście nie dotyka zmienionych reguł poza liczbą/rozmieszczeniem rzek na dużych mapach; do powtórzenia przez Evaluatora/FC, jeśli uzna za konieczne.
+
+Bramki w toku: brak (wszystko powyżej zakończone albo oznaczone NIE_ZMIERZONO).
