@@ -25,9 +25,9 @@
  * Selftest (bez przegladarki, atrapa strony): node tools/live-harness-endturn.cjs --selftest
  */
 
-const { rejectAwaitingAiOffers } = require(require('path').join(process.env.GRA_DIR_OVERRIDE || '/home/user/The-Game/.claude/worktrees/wf_dd325610-d36-1/gra', 'tools', 'measure-reject-offers.cjs'));
-const { acceptForcedPeace } = require(require('path').join(process.env.GRA_DIR_OVERRIDE || '/home/user/The-Game/.claude/worktrees/wf_dd325610-d36-1/gra', 'tools', 'measure-forced-peace.cjs'));
-const { TECH_SIDE_CLOSE_SEL, TECH_MAIN_CLOSE_SEL } = require(require('path').join(process.env.GRA_DIR_OVERRIDE || '/home/user/The-Game/.claude/worktrees/wf_dd325610-d36-1/gra', 'tools', 'measure-close-modals.cjs'));
+const { rejectAwaitingAiOffers } = require(require('path').join(process.env.GRA_DIR_OVERRIDE || '/home/user/The-Game/.claude/worktrees/wf_d7cd36c1-286-1/gra', 'tools', 'measure-reject-offers.cjs'));
+const { acceptForcedPeace } = require(require('path').join(process.env.GRA_DIR_OVERRIDE || '/home/user/The-Game/.claude/worktrees/wf_d7cd36c1-286-1/gra', 'tools', 'measure-forced-peace.cjs'));
+const { TECH_SIDE_CLOSE_SEL, TECH_MAIN_CLOSE_SEL } = require(require('path').join(process.env.GRA_DIR_OVERRIDE || '/home/user/The-Game/.claude/worktrees/wf_d7cd36c1-286-1/gra', 'tools', 'measure-close-modals.cjs'));
 
 const DEFAULTS = {
   maxAttempts: 40,      // laczna liczba iteracji petli obslugi blokad

@@ -81,6 +81,19 @@ const BOOST_EVERY = parseInt(arg('boost-every', '0'), 10);
 const BOOST_MAXN = parseInt(arg('boost-max-times', '1'), 10);
 let boostTimes = 0, lastBoostTurn = -999;
 const warLogSeen = new Set();
+/** --supply 1: po starcie boostu co tura skarbiec i spichlerz gracza = 1e6 (scenariusz: lider utrzymuje armie; bez tego deficyt rozwiazuje jednostki). */
+const SUPPLY = arg('supply', '1') === '1';
+/** --trust-zero-from T --trust-zero-n K: od tury T co tura Zaufanie K pierwszych AI -> gracz = 0 (hak __coalMeasure.setTrust; K=0 = nie ruszaj). */
+const TRUST_FROM = parseInt(arg('trust-zero-from', '0'), 10);
+const TRUST_N = parseInt(arg('trust-zero-n', '0'), 10);
+/** --ratio-target R: od BOOST_TURN co tura doklada klony tak, by sila gracza >= R * najsilniejsza AI (R=0 wylaczone). Nigdy nie zmniejsza armii. */
+/** --roundtrip-at 38,41,52: w tych turach (przed koncem tury) zapis do slotu i wczytanie, porownanie stanu koalicji i pamieci wspolnej wojny (przed vs po wczytaniu). */
+const RT_AT = arg('roundtrip-at', '').split(',').filter(Boolean).map(Number);
+const rtDone = new Set();
+const RATIO_TARGET = parseFloat(arg('ratio-target', '0'));
+const RATIO_MIN = parseFloat(arg('ratio-min', '1.25'));
+const RATIO_CAP_PER_TURN = parseInt(arg('ratio-cap', '400'), 10);
+let unitPts = 67.5;
 const SAVE_AT = parseInt(arg('save-at', '40'), 10);
 const MUTANT = arg('mutant', '0') === '1';
 /** R-WEB-ECONOMY-MEASURE-PLAYER-AUTOPILOT-Q1: --player-ai 1 = gracz (0) sterowany autopilotem AI (hak, domyślnie 0). */
@@ -315,7 +328,7 @@ function attachDiagnostics(page) {
   page.on('pageerror', e => log('pageerror', e && e.message));
   page.on('crash', () => log('crash', 'strona przegladarki padla'));
   page.on('close', () => log('close', 'strona zamknieta'));
-  page.on('console', m => { if (m.type() === 'error') log('console-error', m.text()); const tx = m.text(); if (tx.startsWith('[COALDBG]')) { try { fs.appendFileSync(path.join(OUT, 'coaldbg.jsonl'), tx.slice(9).trim() + '\n'); } catch (_) {} } else if (/Koalicj|koalicyjn|towarzysz|wspóln[ae] wojn/i.test(tx)) log('console-coal', tx); });
+  page.on('console', m => { if (m.type() === 'error') log('console-error', m.text()); const tx = m.text(); if (tx.startsWith('[COALDBG]')) { try { fs.appendFileSync(path.join(OUT, 'coaldbg.jsonl'), tx.slice(9).trim() + '\n'); } catch (_) {} } else if (tx.startsWith('[COALDBG-DECL]')) { try { fs.appendFileSync(path.join(OUT, 'decl.jsonl'), tx.slice(14).trim() + '\n'); } catch (_) {} } else if (/Koalicj|koalicyjn|towarzysz|wspóln[ae] wojn/i.test(tx)) log('console-coal', tx); });
   require(path.join(TOOLS, 'measure-close-modals.cjs')).attachEndTurnBlockLog(page, log); // R-WEB-MEASURE-STALL-T72-T80-Q1: powody blokady „Zakoncz ture”
   page.on('framenavigated', f => { if (f === page.mainFrame()) log('navigate', f.url().slice(0, 120)); });
 }
@@ -640,9 +653,41 @@ async function runSeries(ctx, { resumeFromSlot, stopAt }) {
   const rows = [];
   while (turn < stopAt) {
     if (BOOST_TURN > 0 && turn + 1 >= BOOST_TURN && boostTimes < BOOST_MAXN && (boostTimes === 0 || (BOOST_EVERY > 0 && turn - lastBoostTurn >= BOOST_EVERY))) {
-      const b = await page.evaluate(([n]) => window.__aiEconomyMeasure.spawnAiUnits(0, n), [BOOST_N]);
+      const b = await page.evaluate(([n]) => window.__nnsMeasureDebug.spawnAiUnits(0, n), [BOOST_N]);
       boostTimes++; lastBoostTurn = turn;
       fs.appendFileSync(path.join(OUT, 'boost.log'), JSON.stringify({ turnBefore: turn, boostNo: boostTimes, n: BOOST_N, res: b }) + '\n');
+    }
+    if (RT_AT.includes(turn) && !rtDone.has(turn)) {
+      rtDone.add(turn);
+      const rd = () => page.evaluate(() => ({ turn: window.__aiTradeWiringTestDebug.state().turn, coal: window.__coalMeasure.getState(), mem: window.__coalMeasure.getMemory() }));
+      const pre = await rd();
+      const slotName = 'coal-rt-t' + turn;
+      const saved = await page.evaluate(slot => window.__aiTradeWiringTestDebug.quickSave(slot), slotName);
+      let post = null, err = null;
+      if (saved) {
+        // zmiana stanu miedzy zapisem a wczytaniem (dowod, ze wczytanie naprawde nadpisuje): zerujemy koalicje i pamiec
+        await page.evaluate(() => { window.__coalMeasure.setState(null); window.__coalMeasure.setMemory({}); });
+        const wiped = await rd();
+        try { await page.evaluate(slot => window.__aiTradeWiringTestDebug.loadSlot(slot), slotName); await suppressVictory(page); if (FAST) await page.evaluate(() => window.__aiTradeWiringTestDebug.setFastMode(true)); post = await rd(); } catch (e) { err = String(e).slice(0, 300); }
+        fs.appendFileSync(path.join(OUT, 'roundtrip.jsonl'), JSON.stringify({ turn, saved, wipedBeforeLoad: { coal: wiped.coal, memKeys: Object.keys(wiped.mem || {}).length }, pre, post, err, coalEqual: JSON.stringify(pre.coal) === JSON.stringify(post && post.coal), memEqual: JSON.stringify(pre.mem) === JSON.stringify(post && post.mem) }) + '\n');
+      } else fs.appendFileSync(path.join(OUT, 'roundtrip.jsonl'), JSON.stringify({ turn, saved, pre, note: 'quickSave odrzucony' }) + '\n');
+    }
+    if (RATIO_TARGET > 0 && BOOST_TURN > 0 && turn + 1 >= BOOST_TURN) {
+      const s0 = await page.evaluate(() => window.__coalMeasure.strengths());
+      const maxAi = Math.max(0, ...s0.ais.map(a => a.sila));
+      let added = 0;
+      if (maxAi > 0 && s0.player < RATIO_MIN * maxAi) {
+        const need = Math.min(RATIO_CAP_PER_TURN, Math.ceil((RATIO_TARGET * maxAi - s0.player) / unitPts));
+        if (need > 0) { await page.evaluate(([n]) => window.__nnsMeasureDebug.spawnAiUnits(0, n), [need]); added = need; boostTimes = Math.max(boostTimes, 1); }
+      }
+      const s1 = added ? await page.evaluate(() => window.__coalMeasure.strengths()) : s0;
+      if (added > 0 && s1.player > s0.player) unitPts = (s1.player - s0.player) / added;
+      fs.appendFileSync(path.join(OUT, 'topup.log'), JSON.stringify({ turnBefore: turn, maxAi, playerBefore: s0.player, added, playerAfter: s1.player, ratioAfter: maxAi > 0 ? Number((s1.player / maxAi).toFixed(3)) : null, unitPts }) + '\n');
+    }
+    if (SUPPLY && boostTimes > 0) await page.evaluate(() => { window.__nnsMeasureDebug.setPlayerTreasury(1e6); window.__nnsMeasureDebug.setPlayerGranary(1e6); });
+    if (TRUST_N > 0 && TRUST_FROM > 0 && turn + 1 >= TRUST_FROM) {
+      const tr = await page.evaluate(([k]) => { const ids = window.__coalMeasure.aiIds().slice(0, k); return window.__coalMeasure.setTrust(ids, 0); }, [TRUST_N]);
+      if (turn % 5 === 0) fs.appendFileSync(path.join(OUT, 'trust.log'), JSON.stringify({ turn, tr }) + '\n');
     }
     const r = await playOneTurn(page, ctxState);
     if (r.stop) { stop = { reason: r.stop, tura: r.tura, why: r.why || null }; break; }
