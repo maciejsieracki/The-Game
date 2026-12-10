@@ -14631,12 +14631,13 @@ async function boot(): Promise<void> {
 
     /** Deklaracja wojny B→X przez wspólną propozycję: bez kary Wiarygodności (dopisek 5),
      * z tym samym łańcuchem skutków co zwykłe wypowiedzenie (zerwanie traktatów, obowiązki sojuszników). */
+    // Q120=A (R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1): przyłączenie się do wspólnej wojny nie podlega
+    // limitowi wojen (ani przyłączającemu się, ani atakowanemu) i tagowane 'wspolna' nie zajmuje miejsca w limicie.
     function declareSharedWarOnX(b: number, x: number): boolean {
-      if (!warLimitAllowsDeclaration(b, x, 'naturalna')) return false;
       breakTreatiesOnWar(b, x, false, { bezKary: true });
       applyAllianceObligationsOnWar(b, x);
       setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
-      setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'naturalna'));
+      setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'wspolna'));
       zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');
       return true;
     }

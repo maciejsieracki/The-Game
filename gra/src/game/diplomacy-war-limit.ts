@@ -13,7 +13,7 @@ import warLimitParamsJson from '../../data/diplomacy-war-limit-params.json';
 import type { DiploPairMeta } from './diplomacy-pn-engine';
 
 /** Typ wojny. Brak pola w starym zapisie = 'naturalna' (kompatybilność wsteczna). */
-export type TypWojny = 'epoki' | 'naturalna';
+export type TypWojny = 'epoki' | 'naturalna' | 'wspolna';
 
 export interface WarLimitParams {
   /** Egzekwowanie limitu. false = zachowanie jak dotąd (parytet). */
@@ -24,9 +24,12 @@ export interface WarLimitParams {
   maxWojenNaturalnych: number;
 }
 
-/** Normalizacja: wartość inna niż dokładnie 'epoki' (np. brak pola, null, stary zapis) = 'naturalna'. */
+/** Normalizacja: 'epoki' i 'wspolna' zachowane; inna wartość (brak pola, null, stary zapis) = 'naturalna'.
+ * 'wspolna' = wojna przyłączona przez wspólną propozycję (Q120=A): nie liczy się do limitu. */
 export function parseTypWojny(value: unknown): TypWojny {
-  return value === 'epoki' ? 'epoki' : 'naturalna';
+  if (value === 'epoki') return 'epoki';
+  if (value === 'wspolna') return 'wspolna';
+  return 'naturalna';
 }
 
 /** Parametry z JSON; niepoprawne pola wracają do wartości bezpiecznych (limit 1, flaga off). */
