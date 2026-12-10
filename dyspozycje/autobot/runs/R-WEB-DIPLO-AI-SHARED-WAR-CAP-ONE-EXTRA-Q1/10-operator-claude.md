@@ -1,15 +1,21 @@
-STATUS: PASS-WITH-NOTES
+STATUS: BLOCK
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1
-GOAL: sufit jednej wspolnej wojny ('wspolna') na komputer AI (Q124=C): B nie dolacza do drugiej wspolnej wojny, gdy juz prowadzi jedna; typy naturalna/epoki bez zmian; wspolna nadal poza limitem; zapis/wczytanie zachowuje typ.
-ZMIANY/COMMIT: baza 62bbb66d1 (origin/main). Zmienione pliki: gra/src/game/diplomacy-war-limit.ts (stala MAX_WOJEN_WSPOLNYCH_NA_KOMPUTER=1 i sharedWarCapAllows; flaga limitu OFF = parytet); gra/src/main.ts (import sharedWarCapAllows; declareSharedWarOnX liczy wojny 'wspolna' komputera B sposrod status==='wojna' i odmawia przy sufitcie, zwraca false, wiec runAiAiSharedWarProposals pomija pare); nowy gra/tools/diplo-shared-war-cap-test.cjs. Bez zmian w JSON, progach sojuszy, Zaufaniu, ALLY2/ALLY3. Sufit liczony tylko przy aktywnej wojnie (po zakonczeniu wojny licznik spada, bez resetu). Strona atakowana X: bez dodatkowej bramki (warLimitAllows dla 'wspolna' juz zwraca true; nie zaostrzano ponad cel).
-TESTY:
-- tsc --noEmit: jedyny blad znany (src/ui/eventViewport.ts(38,24) TS2488), bez nowych.
-- diplo-shared-war-cap-test: 8 pass / 0 fail (nowy; pisany po zmianie, NIE wykazano czerwieni na bazie 62bbb66d1 - brak kontroli czerwone-przed).
-- diplomacy-war-limit-unit-test 57/0; diplo-shared-war-limit-exempt-test 26/0; diplo-shared-war-proposal-test WSZYSTKO ZIELONE; diplo-shared-war-engine-test 36/0; alliance-war-call-saveload-test 7/0; ai-test 297/0; diplomacy-test 149/0; war-limit-truce-count 19/0; diplo-truce-r4-ai-test 24/0; diplomacy-trade-era-ai-test 14/0; followups-land-ai-test 9/0; fortifications-upgrade-chain-ai-test 13/0; no-negative-stocks-ai-test 8/0; pr141-matrix-only-ai-test 40/0; siege-ai-test 17/0.
-- NIE ZMIERZONO: testy ALLY1A/ALLY1B/ALLY1D/ALLYEPOCH jako osobne pliki (nazwy nie zidentyfikowane w gra/tools); war-limit-ai-natural-test (przedistniejacy czerwony, nie ruszany); mutacje K1 (usuniecie sufitu, sufit do naturalnych, sufit bez resetu) - NIE WYKONANO; pomiar K4 (12 partii, 100/60 tur, ALLYDIAG, Chromium) - NIE ZMIERZONO w tej rundzie.
-BLOKADY: pomiar K4 wymaga dlugich przebiegow przegladarkowych poza zakresem tej rundy; brak wyniku liczbowego (sojusze/wojny AI<->AI) dla kandydata.
-RUNDY: 1/5
-NASTEPNY KROK: runda 2 - red-first (test na bazie 62bbb66d1 + mutacje K1), pomiar K4 na maksimum (poziom dyplomacji wojen do potwierdzenia w kodzie kreatora; poprzednia seria 'latwa'), potem Final Control.
-UWAGI-DLA-ORKIESTRATORA: npm ci --ignore-scripts wykonane w worktree (gra/node_modules, niesledzone). Brak zmian poza allowlista.
+GOAL: K4 — pomiar baza 12af28608 vs kandydat 01e3aa9ee na maksimum dyplomacji wojen (diplomacyWarLevel='trudna'), 6 partii (ziarna 4242 i 7 x 60 tur; 4242 x 100 tur), tabela + odmowySufituWspolnej.
+ZMIANY/COMMIT: brak zmian kodu gry; ten raport.
+TESTY: NIE ZMIERZONO. Nie uruchomiono zadnej partii ani bundla.
+Ustalenia wstepne (sprawdzone):
+- Kandydat 01e3aa9ee wyciagniety (detach), HEAD zgodny z dispatchem.
+- Baza 12af28608 istnieje w repo (git cat-file -t: commit).
+- Harness (run-alliances.cjs, allydiag-patch.py, pomiary-k6/job.sh, zestaw.py, jobs.txt) NIE wystepuje w worktree na 01e3aa9ee; jest tylko w origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 pod runs/R-WEB-DIPLO-AI-*-Q1/pomiary*/. Wymaga checkoutu z tej galezi (sparse) przed startem.
+- Poziom maksimum potwierdzony w kodzie: gra/src/ui/newGameFlow.ts:2130-2131 (trudna = idx 2, kary x3, bonusy /3; linia 2637). Domyslnie 'latwa' (linia 311). Harness musi ustawic 'trudna' i potwierdzic to w readbacku kazdej partii — nie zrobiono.
+- Obciazenie maszyny: load average 17,5 przy 4 rdzeniach; na maszynie dzialaja procesy chrome o CPU 20–53% (sesje spoza tego tematu). Dispatch: przy obciazeniu > 20 przegladarka pada; szesc partii (~1,5–2 h) z dwoma kanalami Chromium w tym stanie grozi uszkodzeniem przebiegu i wynikami niewaznymi.
+- Wolne miejsce na / : 7,0 GB (83% uzycia).
+BLOKADY:
+1. Brak harnessu w worktree (wymaga checkoutu innej galezi z plikami runs/*).
+2. Obciazenie CPU, load 17,5 na 4 rdzeniach, z cudzymi procesami Chromium — pomiar niebezpieczny dla wiarygodnosci i dla maszyny; wymaga odciazenia lub wolnego okna czasowego.
+3. Bundle bazy/kandydata nie zbudowane (vite build poza repo).
+RUNDY: 2/5 (ta runda nie zakonczyla pomiaru; zuzyto runde na rozpoznanie i brak infrastruktury).
+NASTEPNY KROK: orkiestrator: (a) odciazyc maszyne (load < 8) albo wskazac okno; (b) zrobic sparse-checkout runs/R-WEB-DIPLO-AI-*-Q1/pomiary* z galezi claude/sprawdzenie-funkcjonalnosci-ek4ra0; (c) w nowej rundzie: zbudowac dist-base (12af28608) i dist-kand (01e3aa9ee) poza repo, wymusic diplomacyWarLevel='trudna', uruchomic job.sh z nohup, max 2 kanaly.
+UWAGI-DLA-ORKIESTRATORA: w poprzednich seriach domyslnie 'latwa' (newGameFlow.ts:311); harness musi zostawic 'trudna' zarowno dla bazy, jak i kandydata.
 DEPLOY/PUSH: NIE WYKONANO
