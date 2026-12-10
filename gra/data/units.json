@@ -935,7 +935,7 @@
     "Opis": "Rzymska piechota specjalna łącząca rzut oszczepem z walką wręcz. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
     "Top3": [
       {
-        "tytul": "Atak dystansowy 3",
+        "tytul": "Atak dystansowy 6",
         "tekst": "Może razić przeciwnika 2 oszczepami na zasięgu 2 przed przejściem do walki wręcz, czego brak u zwykłego mieczownika."
       },
       {
@@ -2112,7 +2112,7 @@
       },
       {
         "tytul": "Super-jednostka z atakiem dystansowym",
-        "tekst": "Jako jedna z dwóch super-jednostek tej partii dodatkowo razi na dystans (atak dystansowy 4, zasięg 2), czego zwykli piechurzy wręcz nie mają."
+        "tekst": "Jako super-jednostka dodatkowo razi na dystans (atak dystansowy 4, zasięg 2), czego zwykli piechurzy wręcz nie mają."
       }
     ]
   },

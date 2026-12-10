@@ -15,7 +15,7 @@
 
 ## Wiki‑S
 
-**Hastati** (Wręcz, Żelazo): rekrutacja **18** ¤ + **1** mieszk., utrzymanie **2** ¤/t i **1** żywn./t. Siła w polu **57.5**.
+**Hastati** (Wręcz, Żelazo): rekrutacja **18** ¤ + **1** mieszk., utrzymanie **2** ¤/t i **1** żywn./t. Siła w polu **58.5**.
 
 ---
 
@@ -30,7 +30,7 @@ Hastati to jednostka typu **Wręcz** z epoki **Żelazo**. Unikalna dla **Rzymska
 - **Utrzymanie:** 2 ¤/t, 1 żywności/t
 - **Ruch:** 2 (mapa) / 3 (bitwa)
 - **Zasięg:** 2 heksów
-- **Siła w polu:** 57.5
+- **Siła w polu:** 58.5
 ### Countery i taktyka
 - Bonus vs włócznik: **+15%**
 - Słabsza od strony: masowe dystansowce z tyłu
@@ -47,7 +47,7 @@ Hastati to jednostka typu **Wręcz** z epoki **Żelazo**. Unikalna dla **Rzymska
 - Złoto: 2 × 20 = **40 ¤**
 - Żywność: 1 × 20 = **20** (z zapasów państwa, jeśli masz Spichlerz; inaczej z bieżącej produkcji)
 
-**Siła w polu:** **57.5** — porównaj z **Wojownikiem (~27)** lub **Wojownikiem z mieczem (~39)** na tym samym terenie.
+**Siła w polu:** **58.5** — porównaj z **Wojownikiem (~27)** lub **Wojownikiem z mieczem (~39)** na tym samym terenie.
 
 **Ruch 2** na mapie: z miasta A do B (3 heksy lasu) ≈ **2** tur marszu lub mniej na drodze.
 
