@@ -148,6 +148,92 @@ if (M) {
     eq(d.tworzy, false, 'tworzy');
     eq(d.powod, 'wylaczona', 'powod');
   });
+  // ===== K3: tick koalicji (zachowanie planu na turę), zapis, wiring w main.ts =====
+  const PARA = [OBCY({ id: 1, sila: 405 }), OBCY({ id: 2, sila: 405 })];
+  const tick = (over) => M.planCoalitionTick(Object.assign(
+    { turn: 10, state: null, difficulty: 'normal', era: 'stone', playerSila: SILNY_GRACZ, candidates: PARA }, over));
+
+  check('tick: utworzenie w turze 10 -> ostrzeżenie dopiero 3 tury przed bramką 40 (tura 37), wojna od 40', () => {
+    const p = tick({});
+    eq(p.event, 'utworzona', 'event');
+    eq(p.state.turaWojny, 40, 'turaWojny');
+    eq(p.state.turaOstrzezenia, 37, 'turaOstrzezenia');
+    eq(p.ostrzez, false, 'ostrzez t10');
+    eq(p.wypowiedz.length, 0, 'wypowiedz t10');
+    const p37 = tick({ turn: 37, state: p.state });
+    eq(p37.ostrzez, true, 'ostrzez t37');
+    eq(p37.wypowiedz.length, 0, 'wypowiedz t37');
+    const p38 = tick({ turn: 38, state: p37.state });
+    eq(p38.ostrzez, false, 'ostrzez tylko raz');
+    const p40 = tick({ turn: 40, state: p38.state });
+    eq(p40.wypowiedz.join(','), '1,2', 'wypowiedz t40');
+  });
+  check('tick: utworzenie po turze 40 -> ostrzeżenie od razu, wojna po zapasie 3 tur', () => {
+    const p = tick({ turn: 50 });
+    eq(p.state.turaWojny, 53, 'turaWojny');
+    eq(p.ostrzez, true, 'ostrzez od razu');
+    eq(p.wypowiedz.length, 0, 'brak wojny w turze utworzenia');
+    eq(tick({ turn: 53, state: p.state }).wypowiedz.length, 2, 'wojna t53');
+  });
+  check('tick: sojusz koalicyjny dla pary uczestników; uczestnicy w wojnie ze sobą nie tworzą koalicji', () => {
+    const p = tick({});
+    eq(JSON.stringify(p.sojusze), '[[1,2]]', 'para');
+    const blocked = tick({ pairOk: () => false });
+    eq(blocked.state, null, 'wojna między AI -> brak koalicji (jedna AI < min 2)');
+  });
+  check('tick: wypowiedzieli po sukcesie nie są ponawiani; wojna z graczem liczy się jako wypowiedziana', () => {
+    let st = tick({}).state;
+    st = M.coalitionMarkDeclared(st, 1);
+    const p = tick({ turn: 40, state: st });
+    eq(p.wypowiedz.join(','), '2', 'tylko 2');
+    const wojna = tick({ turn: 40, state: st, candidates: [OBCY({ id: 1, sila: 405 }), OBCY({ id: 2, sila: 405, wWojnieZGraczem: true })] });
+    eq(wojna.wypowiedz.length, 0, 'obaj już w wojnie');
+  });
+  check('tick: rozpad przy pokoju uczestnika, przy Zaufaniu > 0, na Łatwym i przy fladze OFF', () => {
+    const st = tick({}).state;
+    eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, wPokojuZGraczem: true }), PARA[1]] }).event, 'rozpad', 'pokoj');
+    eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, zaufanieDoGracza: 4 }), PARA[1]] }).event, 'rozpad', 'zaufanie');
+    eq(tick({ turn: 20, state: st, difficulty: 'easy' }).event, 'rozpad', 'easy');
+    eq(tick({ turn: 20, state: st }).event, 'brak', 'trwa');
+    M.setCoalitionEnabledForTest(false);
+    const off = tick({ turn: 20, state: st }).event;
+    M.setCoalitionEnabledForTest(null);
+    eq(off, 'rozpad', 'flaga OFF');
+  });
+  check('tick: 3 uczestników, jeden robi pokój -> koalicja trwa z 2 (limit Brązu)', () => {
+    const c3 = [OBCY({ id: 1, sila: 300 }), OBCY({ id: 2, sila: 300 }), OBCY({ id: 3, sila: 300 })];
+    const st = tick({ era: 'bronze', candidates: c3 }).state;
+    eq(st.uczestnicy.length, 3, 'start 3');
+    const p = tick({ turn: 20, era: 'bronze', state: st, candidates: [c3[0], c3[1], OBCY({ id: 3, sila: 300, wPokojuZGraczem: true })] });
+    eq(p.state.uczestnicy.join(','), '1,2', 'zostaje 2');
+  });
+  check('tick: wymagane min. 2 uczestników (jedna AI nie tworzy koalicji)', () => {
+    eq(tick({ candidates: [OBCY({ id: 1, sila: 820 })] }).state, null);
+    eq(M.decideCoalition({ difficulty: 'normal', era: 'stone', playerSila: SILNY_GRACZ, candidates: [OBCY({ id: 1, sila: 820 })] }).tworzy, false, 'decide');
+  });
+  check('zapis: round-trip stanu; stary zapis bez pola i śmieci -> brak koalicji', () => {
+    const st = tick({ turn: 37, state: tick({}).state }).state;
+    eq(st.ostrzezono, true, 'ostrzezono');
+    M.setCoalitionState(st);
+    const raw = JSON.parse(JSON.stringify(M.getCoalitionState()));
+    M.resetCoalition();
+    eq(M.getCoalitionState(), null, 'reset');
+    M.setCoalitionState(M.importCoalitionState(raw));
+    eq(JSON.stringify(M.getCoalitionState()), JSON.stringify(st), 'round-trip');
+    eq(M.importCoalitionState(undefined), null, 'brak pola');
+    eq(M.importCoalitionState({ uczestnicy: 'x' }), null, 'śmieci');
+    M.resetCoalition();
+  });
+  check('wiring: main.ts woła tick po kolejce wojen, zapisuje/odtwarza i resetuje stan; save.ts niesie pole', () => {
+    const main = fs.readFileSync(path.resolve(ROOT, 'src', 'main.ts'), 'utf8');
+    const save = fs.readFileSync(path.resolve(ROOT, 'src', 'game', 'save.ts'), 'utf8');
+    if (!/processDiploCrisisQueue\(\);\s*\}\s*\/\/[^\n]*\n\s*tickDiploCoalition\(\);/.test(main)) throw new Error('brak wywołania tickDiploCoalition po processDiploCrisisQueue');
+    if (!/diploCoalition: getCoalitionState\(\)/.test(main)) throw new Error('brak zapisu stanu');
+    if (!/setCoalitionState\(importCoalitionState\(saved\.diploCoalition\)\)/.test(main)) throw new Error('brak odczytu stanu');
+    if (!/resetCoalition\(\);/.test(main)) throw new Error('brak resetu');
+    if (!/diploCoalition:/.test(save)) throw new Error('save.ts bez pola');
+    if (!/difficulty: _menuDifficulty/.test(main)) throw new Error('brak poziomu trudności');
+  });
 }
 
 console.log(`\nWynik: ${pass} PASS / ${fail} FAIL`);
