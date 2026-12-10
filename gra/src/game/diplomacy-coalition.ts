@@ -80,9 +80,10 @@ export function isCoalitionCandidate(c: CoalitionCandidate): boolean {
 export function playerIsClearLeader(playerSila: number, aiSily: ReadonlyArray<number>): boolean {
   if (aiSily.length === 0) return false;
   for (let i = 0; i < aiSily.length; i++) {
+    const sila = aiSily[i] ?? 0;
     const cmp = compareMilitaryStrength(
       { id: 'gracz', sila: playerSila, armiaPkt: 0 },
-      { id: `ai${i}`, sila: aiSily[i], armiaPkt: 0 },
+      { id: `ai${i}`, sila, armiaPkt: 0 },
       DEFAULT_MILITARY_STRENGTH_PARAMS,
     );
     if (cmp.przewaga !== 'A') return false;
