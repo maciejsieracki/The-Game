@@ -86,5 +86,17 @@ if (typeof sanitize !== 'function') {
   check('[3] zwykła nazwa bez zmian', sanitize(plain) === plain, JSON.stringify(sanitize(plain)));
   check('[3] pusty tekst', sanitize('') === '');
 
+  // [4] dowód podłączenia: adapter faktycznie woła sanitizer dla wierszy Teren i Warunek
+  // (testy wyżej dowodzą tylko funkcji; usunięcie wywołania w adapterze musi być czerwone).
+  const adapterSrc = fs.readFileSync(ADAPTER, 'utf8');
+  check(
+    '[4] adapter: wiersz Teren woła sanitizeTerrainProse',
+    adapterSrc.includes("{ label: 'Teren', ...proseRowFields(sanitizeTerrainProse(text(improvement.teren))) }"),
+  );
+  check(
+    '[4] adapter: wiersz Warunek woła sanitizeTerrainProse',
+    adapterSrc.includes(': sanitizeTerrainProse(text(improvement.warunek)),'),
+  );
+
   finish();
 }
