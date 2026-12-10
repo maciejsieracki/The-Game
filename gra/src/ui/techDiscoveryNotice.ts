@@ -664,8 +664,8 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
       fullImpact: isPismo ? [
         { heading: 'Biblioteka', paragraphs: ['Po ukończeniu Pisma możesz zbudować Bibliotekę, zgodnie z wymaganiami jej budowy. Po zbudowaniu zapewnia ona miastu 3 Nauki i 2 Kultury; wyższe poziomy zwiększają te przyrosty. Samo odkrycie Pisma nie buduje Biblioteki za Ciebie.'] },
         { heading: 'Spichlerz Królewski', paragraphs: [
-          'To ulepszenie istniejącego Spichlerza I, a nie osobny budynek. Możesz je wykonać od epoki brązu, po ukończeniu Pisma i uzyskaniu dostępu do Ceramiki oraz Soli.',
-          'Spichlerz I daje 5 Szczęścia; przy Ceramice otrzymujesz też 2 Żywności i tańsze racje. Po ulepszeniu Spichlerz Królewski nadal daje 5 Szczęścia i podnosi limit ludności do 12 bez Akweduktu. Ceramika i Sól zapewniają pełną premię 3 Żywności oraz pełną obniżkę racji; sama Ceramika daje premie jak w Spichlerzu I. Te korzyści pojawiają się po ulepszeniu, nie w chwili odkrycia Pisma.',
+          'Spichlerz Królewski ulepsza istniejący Spichlerz I. Wymaga epoki brązu, odkrytego Pisma oraz zapasów Ceramiki i Soli w skarbcu państwa.',
+          'Spichlerz I daje 5 Szczęścia; przy opłaceniu 10 Ceramiki ze skarbca co turę otrzymujesz też 2 Żywności i racje tańsze o 25%. Po ulepszeniu Spichlerz Królewski nadal daje 5 Szczęścia i podnosi bazowy limit ludności do 12 bez Akweduktu; końcowy limit zależy także od Twojej cywilizacji. Jeśli co turę ze skarbca państwa można pobrać 20 Ceramiki i 25 Soli na utrzymanie ulepszenia, otrzymujesz 3 Żywności i racje tańsze o 50%. Jeśli Ceramika jest opłacona, lecz brakuje Soli, działają premie jak przy Spichlerzu I; bez opłaconej Ceramiki te premie nie działają. Korzyści pojawiają się po ulepszeniu, nie w chwili odkrycia Pisma.',
         ] },
         { heading: 'Koszt i wybór', paragraphs: ['Podstawowy koszt badania Pisma wynosi 180 punktów nauki. Bibliotekę możesz zbudować po spełnieniu wymagań jej budowy; o tym, czy i kiedy ulepszyć istniejący Spichlerz I, decydujesz po spełnieniu warunków.'] },
       ] : [
