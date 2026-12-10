@@ -1,0 +1,134 @@
+{
+  "hexes": {
+    "workedHex": {
+      "q": 45,
+      "r": 34
+    },
+    "unworkedHex": {
+      "q": 39,
+      "r": 32
+    }
+  },
+  "force": true,
+  "layersAfterBuild": [
+    "stadnina"
+  ],
+  "toast": {
+    "display": "block",
+    "html": "Postawiono: stadnina · klik ponownie w turze = cofnij"
+  },
+  "layersAfterTurns": [
+    "stadnina"
+  ],
+  "world": {
+    "citiesLen": 2,
+    "unitsLen": 4,
+    "turn": 1
+  },
+  "stocks": {
+    "0": {
+      "kon": 0,
+      "sol": 0
+    },
+    "3": {
+      "kon": 3,
+      "sol": 3
+    }
+  },
+  "v0": {
+    "opened": 1,
+    "audience": {
+      "counts": {
+        "Sól ×0": 0,
+        "Koń ×0": 1,
+        "Żelazo ×0": 0,
+        "Sól ×3": 0,
+        "Koń ×3": 0,
+        "Żelazo ×3": 0,
+        "Dobra handlowe": 2
+      },
+      "items": [
+        "Koń ×0"
+      ]
+    },
+    "basketNoChip": {
+      "counts": {
+        "Sól ×0": 0,
+        "Koń ×0": 1,
+        "Żelazo ×0": 0,
+        "Sól ×3": 0,
+        "Koń ×3": 0,
+        "Żelazo ×3": 0,
+        "Dobra handlowe": 2
+      },
+      "items": [
+        "Koń ×0"
+      ]
+    },
+    "basket": {
+      "counts": {
+        "Sól ×0": 0,
+        "Koń ×0": 1,
+        "Żelazo ×0": 0,
+        "Sól ×3": 0,
+        "Koń ×3": 0,
+        "Żelazo ×3": 0,
+        "Dobra handlowe": 2
+      },
+      "items": [
+        "Koń ×0"
+      ]
+    },
+    "chips": []
+  },
+  "v3": {
+    "opened": 1,
+    "audience": {
+      "counts": {
+        "Sól ×0": 0,
+        "Koń ×0": 0,
+        "Żelazo ×0": 0,
+        "Sól ×3": 0,
+        "Koń ×3": 1,
+        "Żelazo ×3": 0,
+        "Dobra handlowe": 2
+      },
+      "items": [
+        "Koń ×3"
+      ]
+    },
+    "basketNoChip": {
+      "counts": {
+        "Sól ×0": 0,
+        "Koń ×0": 0,
+        "Żelazo ×0": 0,
+        "Sól ×3": 0,
+        "Koń ×3": 1,
+        "Żelazo ×3": 0,
+        "Dobra handlowe": 2
+      },
+      "items": [
+        "Koń ×3"
+      ]
+    },
+    "basket": {
+      "counts": {
+        "Sól ×0": 0,
+        "Koń ×0": 0,
+        "Żelazo ×0": 0,
+        "Sól ×3": 0,
+        "Koń ×3": 1,
+        "Żelazo ×3": 0,
+        "Dobra handlowe": 2
+      },
+      "items": [
+        "Koń ×3"
+      ]
+    },
+    "chips": [
+      "Koń3",
+      "Sól3"
+    ]
+  },
+  "consoleErrors": []
+}
