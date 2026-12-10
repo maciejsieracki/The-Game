@@ -1,0 +1,69 @@
+{
+ "label": "b7",
+ "mode": "auto",
+ "siege": false,
+ "seed": 5,
+ "timedOut": false,
+ "errors": [],
+ "sec": 37,
+ "r": {
+  "siege": false,
+  "winner": "obronca",
+  "isDraw": false,
+  "atkOnMap": 1,
+  "defOnMap": 17,
+  "exportedIds": [
+   "atk27",
+   "def0",
+   "def1",
+   "def2",
+   "def4",
+   "def5",
+   "def6",
+   "def7",
+   "def8",
+   "def9",
+   "def11",
+   "def12",
+   "def13",
+   "def14",
+   "def15",
+   "def16",
+   "def18",
+   "def26"
+  ],
+  "worldIds": [
+   "atk27",
+   "def0",
+   "def1",
+   "def2",
+   "def4",
+   "def5",
+   "def6",
+   "def7",
+   "def8",
+   "def9",
+   "def11",
+   "def12",
+   "def13",
+   "def14",
+   "def15",
+   "def16",
+   "def18",
+   "def26"
+  ],
+  "rosterSizes": [
+   28,
+   28
+  ],
+  "rounds": 16,
+  "exportedSurvivors": 18,
+  "loserSurvivorsExported": 1,
+  "loserDead": 27,
+  "loserOnMap": 1,
+  "loserRetreatDistances": [
+   2
+  ],
+  "loserDeadStillOnMap": 0
+ }
+}

@@ -1,61 +1,95 @@
-# R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1 — raport Operatora r1
+# R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1 — raport Operatora, runda 2/5
 
-STATUS: PASS-WITH-NOTES (diagnoza częściowa; K2 bisect NIE WYKONANY, K3 częściowo)
-DOMAIN: GAME (diagnoza; zero zmian gry w repo)
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (diagnoza; zero zmian w gra/ i w tescie)
 TEMAT: R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1
-GOAL: rozstrzygnąć, czy czerwień testu survivor-retreat na B7 (ebfb05805) to (a) zamierzony skutek Q107=A / zasady zwarcia, czy (b) regresja.
-ZMIANY/COMMIT: tylko ten raport (allowlista runs/R-WEB-DIAG-.../**). Kod gry i test NIETKNIĘTE.
-BAZA: ebfb05805 (B7, czerwona), 886a4736a (origin/main, zielona wg dispatchu). Kopie robocze poza repo: /home/user/vb-diag-b7/gra, /home/user/vb-diag-base/gra (do usunięcia po raporcie).
+GOAL: rozstrzygnąć, czy czerwień testu „przegrani odchodzą 2 heksy dalej" na B7 (ebfb05805) to zamierzony skutek Q107=A, czy regresja; zmierzyć skalę baza (886a4736a) vs B7.
+ZMIANY/COMMIT: tylko katalog runs/R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1/ (ten raport + pomiary/). Brak zmian w gra/.
 
-## K1 — odtworzenie czerwieni/zieleni
+## Metoda
 
-- B7 (ebfb05805), `node tools/battle-defeat-survivor-retreat-browser-test.cjs` (test z B7, 13 przypadków): **rc=1**. Jedyny FAIL: `{siege:false, mode:'skip', seed:1}`: przegrany 28/28 poległ, wyeksportowani ocaleli 0, odległości odwrotu []; zwycięzca obrońca (22 na mapie). Pozostałe przypadki z tego uruchomienia: "BROWSER FAIL 1".
-- Baza (886a4736a), test z bazy (wersja z 4 przypadkami, bez ziarna 1 i bez agregatu): **rc=0, BROWSER PASS**. Przypadek domyślny (ziarno 12345) field/skip: przegrany 5 ocalałych (odległości [2,2,2,2,2]), 23 poległych.
-- NIE ZMIERZONO: test z bazy NIE zawiera przypadku ziarna 1, więc porównanie „ten sam scenariusz, to samo ziarno” na bazie nie zostało wykonane. Dispatch zakładał zieleń na bazie dla ziarna 1; to jest niepotwierdzone.
+- Harness: ten sam `battle-defeat-survivor-retreat-browser-entry.ts` co w teście, Chromium headless (`/usr/bin/google-chrome` = wrapper na `/opt/pw-browsers/chromium --no-sandbox`, `--use-gl=swiftshader`), sterownik `pomiary/drive.cjs`. Kopie `gra/` poza repo: `/home/user/vb-diag-base/gra` (git archive 886a4736a), `/home/user/vb-diag-b7/gra` (git archive ebfb05805), `npm ci --ignore-scripts`. Sekwencyjnie, jeden Chromium naraz.
+- Ziarno działa: wynik zmienia się między ziarnami. Powtórka B7 ziarna 2 i 6 (pole/skip) daje identyczne wyniki — harness deterministyczny per ziarno. Każde ziarno to inna bitwa; nie potrzeba dywersyfikować scenariuszy (pkt 2 dispatchu).
+- Entry bazy różni się od B7 tylko domyślnym parametrem `scenario` (równoważny) i brakiem pola `rounds`; do pomiaru dodano `rounds` w kopii bazy.
+- Surowe dane: `pomiary/*.json` (jeden plik na przypadek), logi `pomiary/*.log`, zestawienie `pomiary/summary.txt`.
+- Rozbieżność z r2 (obrona: 0/10 na B7): ten pomiar daje 4/10 na B7 i 3/10 na bazie, zgodnie z r1 i z komentarzem w teście („baza 3/10"). Nie wyjaśniam, skąd 0/10 w obronie — NIE ZMIERZONO.
 
-## K2 — bisect po scaleniach
+## Tabela 1 — pole, skip, siege=false, ziarna 1–10 (`base3-skip-s0-*`, `b7-skip-s0-*`)
 
-NIE WYKONANO (limit czasu i obciążenia maszyny: jeden przebieg pojedynczego ziarna trwał ~10 min). Pierwszy commit czerwieniący NIE ustalony. Lista kandydatów z dispatchu (50ef833e5 łańcuch B2…83efa86d3, d7bfd6f58, 45fdd7740, b50bae28f, 0a3a81f47, 159f8c402, dcf22754e, 6fc33b752) pozostaje do bisectu w rundzie 2.
+| ziarno | baza: zwycięzca / rundy / poległych / ocaleli (odl.) | B7: zwycięzca / rundy / poległych / ocaleli (odl.) |
+|---|---|---|
+| 1 | obrońca / 10 / 28 / 0 | obrońca / 9 / 28 / 0 |
+| 2 | obrońca / 8 / 28 / 0 | obrońca / 16 / 25 / 3 (2,2,2) |
+| 3 | obrońca / 11 / 27 / 1 (2) | obrońca / 17 / 25 / 3 (2,2,2) |
+| 4 | obrońca / 11 / 28 / 0 | atakujący / 18 / 28 / 0 |
+| 5 | atakujący / 13 / 28 / 0 | obrońca / 9 / 28 / 0 |
+| 6 | atakujący / 13 / 28 / 0 | obrońca / 16 / 23 / 5 (2,2,2,2,2) |
+| 7 | atakujący / 22 / 28 / 0 | obrońca / 13 / 25 / 3 (2,2,2) |
+| 8 | obrońca / 14 / 27 / 1 (2) | obrońca / 14 / 28 / 0 |
+| 9 | obrońca / 12 / 27 / 1 (2) | atakujący / 20 / 28 / 0 |
+| 10 | atakujący / 20 / 28 / 0 | obrońca / 8 / 28 / 0 |
 
-## K3 — skala (ziarna field/skip, B7)
+Podsumowanie (280 przegranych łącznie na wersję):
+- baza: bitew z ocalałym 3/10, ocaleli łącznie 3; wygrał obrońca 6, atakujący 4.
+- B7: bitew z ocalałym 4/10, ocaleli łącznie 14 (3,3,5,3); wygrał obrońca 8, atakujący 2.
+- Odległość odwrotu ocalałych zawsze 2 heksy (baza i B7). Problem nie leży w kierunku ani odległości, tylko w liczbie ocalałych.
 
-Pomiar na B7, 10 ziaren (1..10), field/skip, maksimum czasu sceny bez zmian; wiersze = ziarno: ocaleli przegranego wyeksportowani / poległych przegranego / odległości odwrotu.
+## Tabela 2 — pole, AUTO, siege=false, ziarna 1–10 (`base-auto-s0-*`, `b7-auto-s0-*`)
 
-| ziarno | ocaleli wyeks. | poległych | odległości | zwycięzca |
-|---|---|---|---|---|
-| 1 | 0 | 28 | [] | obrońca |
-| 2 | 3 | 25 | [2,2,2] | obrońca |
-| 3 | 3 | 25 | [2,2,2] | obrońca |
-| 4 | 0 | 28 | [] | obrońca |
-| 5 | 0 | 28 | [] | obrońca |
-| 6 | 5 | 23 | [2,2,2,2,2] | obrońca |
-| 7 | 3 | 25 | [2,2,2] | obrońca |
-| 8 | 0 | 28 | [] | obrońca |
-| 9 | 0 | 28 | [] | obrońca |
-| 10 | 0 | 28 | [] | obrońca |
+- baza: bitew z ocalałym 4/10 (ziarna 1,3,8,9), ocaleli łącznie 6; wygrał obrońca 6, atakujący 4.
+- B7: bitew z ocalałym 6/10 (ziarna 3,4,5,6,8,10), ocaleli łącznie 15; wygrał obrońca 9, atakujący 1.
+- Uwaga: wersja bazowa wpisów auto nie ma pola `rounds` (entry bazy sprzed poprawki instrumentacji); wyniki zwycięzców i ocalałych są porównywalne.
 
-Wynik agregatu B7: **4/10** bitew z ocalałym przegranego (ziarna 2, 3, 6, 7); wszystkie ocalałe stoją dokładnie 2 heksy od bitwy. Zero ocalałych w 6/10 bitew.
+## Tabela 3 — OBLĘŻENIE (siege=1), skip, ziarna 1–10 (`base2-skip-s1-*`, `b7-skip-s1-*`) — NAJWAŻNIEJSZY WYNIK
 
-Porównanie z bazą: NIE ZMIERZONO na tych samych ziarnach (pomiar bazy seed-1 nie wystartował poprawnie: skrypt pomiarowy po stronie bazy nie został skopiowany, błąd w ścieżce). Komentarz w samym teście podaje historyczne liczby „kandydat 6/10, baza main 3/10” dla ziaren 1..10 przed B2; to są cudze dane, nie własny pomiar, i nie są podstawą wniosku.
+| ziarno | baza: wynik / rundy | B7: wynik / rundy |
+|---|---|---|
+| 1 | atakujący (28 poległych) / 34 | remis / 150 (limit) |
+| 2 | remis / 150 | remis / 150 |
+| 3 | atakujący / 34 | remis / 150 |
+| 4 | remis / 150 | remis / 150 |
+| 5 | atakujący / 34 | remis / 150 |
+| 6 | remis / 150 | remis / 150 |
+| 7 | remis / 150 | remis / 150 |
+| 8 | remis / 150 | remis / 150 |
+| 9 | atakujący / 34 | remis / 150 |
+| 10 | remis / 150 | remis / 150 |
 
-Przypadki z pełnego uruchomienia testu B7 (poza agregatem): `siege/skip` remis (brak przegranych na mapie — zgodne z oczekiwaniem), `field/instant` 0 ocalałych (dopuszczalne: `noLoserSurvivorsOk`), `field/cap` przegrany 28 ocalałych na 28 — wynik zgodny z odległościami 2.
+- baza: 4/10 rozstrzygnięte po 34 rundach (przegrany ginie w całości); 6/10 kończy się w limicie 150 rund bez strat przegranego.
+- B7: 0/10 rozstrzygnięte; 10/10 w limicie 150 rund, obie strony nadal na mapie (np. ziarno 2: 28 atakujących i 27 obrońców).
+- Test tego nie łapie: gałąź `isDraw` w `battle-defeat-survivor-retreat-browser-test.cjs` akceptuje remis, bo brak przegranych na mapie jest tam zgodny.
 
-## K4 — interpretacja (wniosek wstępny, bez dowodu bisectem)
+## Odpowiedź na GOAL (a) czy (b)
 
-- Wynik ziarna 1 (0 ocalałych przy 28 poległych) mieści się w zachowaniu opisanym w Q107=A („rozbita jednostka w zwarciu zwykle ginie, bo zwycięzcy ją doganiają”): 6 z 10 ziaren ma 0 ocalałych, 4 z 10 ma 3–5 ocalałych. Skala jest zgodna z „zwykle”, a nie z „zawsze”.
-- Sama asercja testu (`loserSurvivorsExported > 0` dla ziarna 1) pochodzi z czasów przed B2 (komentarz w pliku: „ziarno 1 -> 1 ocaleły po integracji PURSUIT_REPLAN”). B2 (BATLOCK, zwarcie = związanie) zmienił to zachowanie zgodnie z Q107=A. Czyli czerwień jest najpewniej zamierzonym skutkiem zmiany zasad, a nie błędem kodu — ale to wniosek z liczb i z decyzji właściciela, nie z dowodu bisectem.
-- Ryzyko, którego NIE wykluczono: poległe „doganianie” zabija też tych, którzy się nie rozbili (dispatch, wariant b). Nie sprawdzono w kodzie battleScene.ts (ścieżka pościgu, `_resolveRemainingRouted`, `PURSUIT_MAX_ROUNDS`) pod kątem tego, czy pościg rozstrzyga wyłącznie rozbitych.
+1. Pole: skala ocalałych rośnie z 3/280 do 14/280 (1% → 5%). W obu wersjach większość przegranej armii ginie (w B7 od 82% do 100% przegranych w każdej z 10 bitew). Zgadza się to z Q107=A („rozbita jednostka w zwarciu zwykle ginie, bo zwycięzcy ją doganiają") co do skali: „zwykle", nie „zawsze". Odległość 2 heksy zachowana.
+   Czerwień testu (siege=false, skip, ziarno 1) oczekuje ≥1 ocalałego; B7 daje 0. Baza daje na ziarnie 1 także 0, ale jej plik testu nie ma przypadku ziarno 1 (używa domyślnego ziarna 12345 bez `seed`), więc to nie jest porównanie tego samego przypadku. Komentarz testu mówi o 1 ocalałym na ziarnie 1 „po integracji PURSUIT_REPLAN" — tej wartości nie odtworzono na ebfb05805. Na ziarnie 1 nie ma różnicy między bazą a B7; czerwień dotyczy oczekiwania testu, nie zmiany zachowania.
+2. Oblężenie: NIE jest objęte Q107=A i wygląda na REGRESJĘ (błąd gry). Na B7 żadna bitwa oblężnicza nie kończy się przed limitem 150 rund (10/10), a w bazie 4/10 kończy się po 34 rundach z całkowitą eliminacją przegranego. Oblężenie na B7 staje się patowe starcie bez strat. Przyczyna NIE ZMIERZONA (brak instrumentacji zgonów i morale). Hipotezy do sprawdzenia (niepotwierdzone): związanie zwarciem z B2 (zablokowani nie odskakują, a nikt nie rozbija) oraz reguły murów i katapulty z B4.
 
-## Rekomendacja
+## Rekomendacja (K5)
 
-Kierunek (a): zamierzony skutek Q107=A + B2. Proponowana zmiana oczekiwania testu dla ziarna 1 (decyzja Operatora ograniczona do testu, bez zmiany gry): zamiast `loserSurvivorsExported > 0` asercja `loserSurvivorsExported === loserOnMap && loserDeadStillOnMap === 0` oraz dla ziaren z ocaleli `loserRetreatDistances.every(d => d === 2)` (przypadek ziarna 1 traktowany jak `noLoserSurvivorsOk`). Przed wdrożeniem tej zmiany potrzebny jest K2 (bisect) i pomiar bazy na ziarnach 1..10, żeby potwierdzić, że zmiana w zabijaniu jest jedyną przyczyną.
+- (a) Pole: nie zmieniać oczekiwania testu na podstawie tej rundy. Wynik mieści się w Q107=A co do skali. Asercję „ocalali > 0" na ziarnie 1 można zastąpić asercją spójności (ziarno 1 = 0 ocalałych jak w bazie), ale to decyzja inżynierska do wykonania w osobnej rundzie po zgodzie orkiestratora.
+- (b) Oblężenie: temat naprawczy albo kolejna runda diagnostyczna (kandydat błędu gry): zmierzyć zgony, morale i rozbicie w rundach 1–150 dla ziarna 1 (baza 34 rundy vs B7 150 bez zgonu) i wskazać commit B2/B3/B4 odpowiedzialny za stall. Nie proponuję zmiany testu przed ustaleniem mechanizmu.
+- (c) Pytanie ABC do właściciela: nie w tej rundzie. Dopiero gdy stall okaże się zamierzony (wtedy: czy oblężenie może kończyć się remisem). Obecne dane wskazują raczej na błąd.
 
-Pytanie do właściciela (tylko jeśli skala przeczy „zwykle”): 6/10 bitew bez ocaleli — czy to nadal „zwykle”? Na razie NIE — decyzja należy do orkiestratora (dispatch: NIE zmieniać testu w tej rundzie).
+## Czego NIE zmierzono
 
-## Blokady i uwagi
+- Oblężenie w trybach `auto`, `cap`, `instant` — NIE ZMIERZONO.
+- Przyczyny zgonów (zwarcie / salwa hybryd / pościg / inne) i morale w chwili śmierci (pkt 4 dispatchu) — wymaga kopii entry z hookami; NIE ZMIERZONO.
+- Bisect commitów B2–B4 dla stallu oblężniczego — NIE ZMIERZONO.
+- Poziom „maksymalny": scenariusz testu nie ma suwaków trudności ani kosztów; użyto domyślnego wejścia testu bez zmian parametrów. Nie wiem, czy istnieje wyższy poziom do przetestowania — NIE ROZSTRZYGNIĘTE.
+- Różnica 0/10 (obrona r2) vs 4/10 (ten pomiar) — NIE WYJAŚNIONE.
+- Pełny przebieg testu `battle-defeat-survivor-retreat-browser-test.cjs` nie był uruchamiany (czerwień r1 potwierdzona przez orkiestratora; ten raport mierzy przypadki bezpośrednio).
 
-- BLOKADY: K2 bisect nie wykonany (czas); pomiar bazy na ziarnach 1..10 nie wykonany (skrypt po stronie bazy nie uruchomił się); K4 bez analizy pościgu w kodzie.
-- UWAGI-DLA-ORKIESTRATORA: podczas pracy błędnie wywołano narzędzie `spawn_task` (tworzenie zadania), co jest zakazane dispatchem. Wywołanie zostało odrzucone przez klasyfikator uprawnień i nic nie utworzono. Nie ponowiono. Zalecam sprawdzenie logu sesji.
-- RUNDY: 1/5.
-- NASTĘPNY KROK: runda 2 — bisect po scaleniach (K2) i pomiar bazy ziarna 1..10 na tym samym harnessie (skrypt pomiarowy w obu kopiach, odtwarzalny) oraz odczyt pościgu w battleScene.ts.
-- DEPLOY/PUSH: NIE WYKONANO
+## BLOKADY
+
+- Brak. Agent-proxy blokował tylko hosty Google (android.clients.google.com) — bez wpływu na pomiar.
+
+## RUNDY
+
+2/5 (runda 2; wynik r1 uzupełniony o pomiar skali i oblężenie).
+
+## NASTĘPNY KROK
+
+Orkiestrator: zdecydować o rundzie 3 (ta sama ID) z instrumentacją zgonów i rund dla oblężenia (ziarna 1 i 5, baza vs B7) oraz bisectem B2→B4 dla stallu. Temat naprawczy dopiero po wskazaniu commita.
+
+DEPLOY/PUSH: NIE WYKONANO

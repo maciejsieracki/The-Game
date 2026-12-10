@@ -1,42 +1,42 @@
-# R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1 — Final Control (runda 2)
+# R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1 — Final Control, runda 2/5
 
 STATUS: PASS-WITH-NOTES
-DOMAIN: GAME (diagnoza; zero zmian gry i testu)
+DOMAIN: GAME (diagnoza; zero zmian w gra/ i w tescie)
 TEMAT: R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1
-GOAL: ustalić, czy czerwień testu survivor-retreat (ziarno 1, pole/skip) na B7 to zamierzony skutek zmiany zasad, czy regresja.
-ZMIANY/COMMIT: kandydat bed4282b8350cf7f29e8c0e186eb37b2788960ee; potomek ebfb05805 (merge-base --is-ancestor: tak); git diff --stat ebfb05805..bed4282b8: 2 pliki, oba w runs/R-WEB-DIAG-.../ (10-operator-claude.md, 30-obrona-claude.md), +181. gra/ nietknięte, allowlista zachowana. Własny raport FC: ten plik.
+GOAL: rozstrzygnąć, czy czerwień testu „przegrani odchodzą 2 heksy dalej" na B7 (ebfb05805) to zamierzony skutek Q107=A, czy regresja; zmierzyć skalę baza (886a4736a) vs B7.
+ZMIANY/COMMIT: kandydat 95b535458 (integration_sha). `git merge-base --is-ancestor ebfb05805 95b535458` = TAK. `git diff --stat ebfb05805 95b535458`: 106 plików, +9270, WYŁĄCZNIE pod dyspozycje/autobot/runs/R-WEB-DIAG-BATTLE-DEFEAT-SURVIVOR-RETREAT-RED-ON-B7-Q1/ (10-operator, 30-obrona, pomiary/*). `git diff ebfb05805 95b535458 -- gra` = pusty. Allowlista zachowana, brak zmian gry/testu, brak git add -A (nie weryfikowalne wprost, diff czysty).
 
-## Weryfikacja własna
-- Łańcuch: 18519ecfa (B3, Q83=A, salwa hybryd w zwarciu) istnieje, jest przodkiem ebfb05805; zmienia battleScene.ts (+44), nie dotyka B2. 17743c20e to B2 BATLOCK (r3 obrona) — zgodnie z raportem.
-- gra/ jest identyczna jak w ebfb05805 (zero zmian kodu), więc bramki tsc / 5 referencyjnych / testy tematu nie mają czego weryfikować w kandydacie; NIE URUCHAMIANO. Nie odtwarzałem też pomiarów 10 ziaren (ok. 10 min na przebieg), więc liczby K1/K2/K3 przejmuję z raportu obrony jako przeze mnie niezweryfikowane (NIE ZMIERZONO przeze mnie).
+## Własne bramki (gra/ identyczne z ebfb05805; node_modules z kopii vb-lakes-base, tylko zależności)
+- tsc --noEmit (5.9.3): 1 błąd TS2488 src/ui/eventViewport.ts(38,24) — ten sam błąd jest w logach bazy i B7 (/home/user/vb-eval-base-tsc.log, vb-eval-b7-tsc.log), gra/ niezmienione przez kandydata → przedistniejący, nie z tego tematu (kandydat do osobnego drobnego tematu: brak lib DOM.Iterable lub zmiana pętli).
+- logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; unit-power 6/0 — wszystkie rc=0 (surowe wyjście).
+- Pełnego testu battle-defeat-survivor-retreat-browser-test.cjs nie uruchamiałem (dysk wolny ~2 GB, build vite; kandydat nie zmienia gra/). Zamiast tego niezależnie przeliczyłem surowe JSON z pomiary/ (skrypt node, agregacja po etykietach).
 
-## Ocena zarzutów (bez etykiet ról)
-1. Brak bisectu — NAPRAWIONE: tabela 45 commitów + 8 merge'y, pierwszy PASS->FAIL 18519ecfa (B3).
-2. Baza niepotwierdzona na ziarnie 1 — NAPRAWIONE: 886a4736a ziarno 1 PASS (5 ocalałych).
-3. Teza „B2 zmienił zachowanie” — NAPRAWIONE przez odrzucenie: B2 (17743c20e) zielony. Dług: 16a640023 (PURSUIT_REPLAN) FAIL przy 1 ocalałym, niewyjaśnione.
-4. K3 niekompletne — ODDAL (uwaga): brak siege=true i AUTO; rozbieżność r1 (4/10) vs r2 (0/10) na tym samym commicie nierozstrzygnięta. Przyczyna (reguła, nie błąd kodu) od skali nie zależy; skala wymaga decyzji właściciela.
-5. K4 niepełne — ODDAL (uwaga): wariant (b) odrzucony kodem dla ścieżki pościgu (_resolveRemainingRouted tylko rozbici); mechanizm zgonów (zwarcie vs rozbicie) NIE ZMIERZONO.
-6. Przedwczesna rekomendacja osłabienia asercji — NAPRAWIONE: wycofana.
-7. spawn_task w r1 — naruszenie procesu odnotowane; odrzucone, nic nie utworzono; r2 czysta.
-8. Zawyżony status — NAPRAWIONE: r2 jawnie wypisuje NIE ZMIERZONO.
-Żaden zarzut nie wymaga FAIL.
+## Niezależna agregacja surowych JSON (liczby z plików, nie z raportów)
+| zestaw | n | ocaleli łącznie | bitew z ocalałym | remisów | odległość odwrotu | zabici wciąż na mapie |
+|---|---|---|---|---|---|---|
+| base3 / r3base (pole, skip) | 10 / 10 | 3 / 3 | 3 / 3 | 0 | 2 | 0 |
+| b7 / r3b7 (pole, skip) | 10 / 10 | 14 / 14 | 4 / 4 | 0 | 2 | 0 |
+| base-auto (pole) | 10 | 6 | 4 | 0 | 2 | 0 |
+| b7-auto (pole) | 10 | 15 | 6 | 0 | 2 | 0 |
+| base2-skip-s1 / base-skip-s1 (oblężenie) | 10 / 10 | 0 | 0 | 6 / 6 | — | 0 |
+| b7-skip-s1 (oblężenie) | 10 | 0 | 0 | 10 | — | 0 |
+Wynik zgodny z raportem Operatora i obrony; przebiegi r1 i r3 pola identyczne (powtarzalność potwierdzona na 20 plikach na wersję).
 
-## Wniosek
-Czerwień wprowadzają B3 (Q83=A) i B2b (Q108=B), nie B2/Q107=A. To zmiany zamierzone decyzjami właściciela; asercja „ziarno 1 -> >=1 ocalały” pochodzi sprzed B3. Brak dowodu błędu kodu. Otwarte: czy skala (0/10 wg r2 vs 4/10 wg r1) jest akceptowalna dla gracza.
+## Ocena zarzutów Evaluatora (bez etykiet ról)
+1. Dwa czyste przebiegi 10 ziaren + load average — ODDAL (uwaga rozstrzygnięta): obrona wykonała dwa sekwencyjne przebiegi (r3base/r3b7), identyczne z pierwszymi; load average zapisany w 30-obrona (3,99→4,97; 4,73→5,98). „0/10 w obronie r2" nie reprodukuje się, źródło niewyjaśnione — nie wpływa na wniosek, bo dwie serie + moja agregacja są zgodne.
+2. Przyczyny zgonów/morale, oblężenie w AUTO/cap/instant — ODDAL jako luka zakresu, NIE ZMIERZONO. Nie blokuje werdyktu diagnozy pola, ale blokuje ustalenie przyczyny stallu oblężenia (patrz niżej).
+3. Brak pola rounds w base-auto — ODDAL: porównywalne są zwycięzca i ocaleli; liczby rund bazy nieporównywalne (uczciwie oznaczone).
+4. Konkretna asercja — ODDAL (naprawione w obronie): ziarno 1 = loserSurvivorsExported===0 && loserOnMap===0 && loserDeadStillOnMap===0; potwierdzone moją agregacją (ziarno 1: 0 ocalałych na bazie i B7 w obu seriach).
+5. Poziom maksymalny — ODDAL jako notka: scenariusz testu nie ma suwaków; oblężenie z atkhp=1/defhp=0.04 to parametry testu. Uznaję je za jedyny dostępny poziom; NIE ROZSTRZYGNIĘTE czy istnieje wyższy.
+Zarzutów do NAPRAW (FAIL): brak.
 
-## TESTY
-Własne bramki nie uruchamiane (brak zmian kodu). Sprawdzone: ancestor, diff --stat, istnienie i zakres commitów B3/B2.
+## Wnioski
+- Pole (skip/AUTO, siege=false): ZAMIERZONY skutek co do skali. Ocalali przegranej armii: baza 3 z 280 (ok. 1%) → B7 14 z 280 (ok. 5%); w AUTO 6 → 15. Większość przegranych nadal ginie — „zwykle ginie" (Q107=A) zachowane; odległość odwrotu zawsze 2. Czerwień testu to nieaktualne oczekiwanie przypadku ziarna 1 (0 ocalałych na obu wersjach; komentarz „1 ocalały po PURSUIT_REPLAN" się nie reprodukuje), nie zmiana zachowania. Rekomendacja (a): zmienić oczekiwanie ziarna 1 jak w pkt 4 — osobna runda, za zgodą orkiestratora.
+- Oblężenie (siege=1, skip): KANDYDAT BŁĘDU GRY, NIEROZSTRZYGNIĘTY. Baza: 4/10 kończy się po 34 rundach eliminacją przegranego, 6/10 limit 150 rund; B7: 10/10 limit 150 rund bez rozstrzygnięcia. Zastój istnieje już na bazie (6/10), na B7 się domyka do 10/10. Przyczyna (B2/B3/B4) NIE ZMIERZONO. Test tego nie łapie (gałąź isDraw akceptuje remis). Dla gracza: oblężenia zamiast kończyć się zwycięstwem mogą ciągnąć się do limitu rund.
+- Pytanie ABC do właściciela: niepotrzebne teraz; dopiero gdy zastój okaże się zamierzony.
 
-## BLOKADY
-- Rozbieżność K3 r1 vs r2 nierozstrzygnięta; nie wiadomo, czy ziarno dociera do rozgrywki w harnessie.
-- Mechanizm zgonów, siege, AUTO: NIE ZMIERZONO.
-
-## UWAGI-DLA-ORKIESTRATORA
-1. Nie zmieniać testu.
-2. Zlecić czyste przebiegi 10 ziaren baza vs B7 x2, sprawdzenie przenoszenia ziarna i instrumentację logu zwarcie/rozbicie.
-3. Po potwierdzeniu skali pytanie ABC do właściciela w języku gry: czy przegrana armia, gdy hybrydy walczą w zwarciu, ma nadal wycofywać część żołnierzy, czy ginąć w całości (A: przyjąć 0 ocalałych i przepisać test; B: przywrócić część ucieczek, temat naprawczy).
-4. Dług: 16a640023 FAIL przy 1 ocalałym.
-
-RUNDY: 2/5 (FC po obronie r2)
-NASTĘPNY KROK: integracja dokumentacyjna przez orkiestratora; potwierdzenie K3 i decyzja właściciela wg wyżej.
+BLOKADY: brak (poza przedistniejącym błędem tsc wyżej).
+RUNDY: 2/5 użyte (FC po rundzie 2).
+NASTĘPNY KROK: orkiestrator — (1) runda 3 tego ID: instrumentacja zgonów/rund oblężenia (ziarna 1 i 5, baza vs B7) + bisect B2→B4 dla stallu, (2) osobna drobna runda: zmiana oczekiwania ziarna 1 w teście; (3) opcjonalnie drobny temat tsc TS2488.
+UWAGI-DLA-ORKIESTRATORA: przedistniejący błąd tsc TS2488 w eventViewport.ts:38 (baza i B7); nowych sesji nie zakładałem.
 DEPLOY/PUSH: NIE WYKONANO
