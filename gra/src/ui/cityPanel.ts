@@ -176,7 +176,7 @@ import { daninaLabel, daninaLabelGenitive, daninaLabelAccusative, type DaninaLab
 import type { CityManpowerSnapshot } from '../game/manpower';
 import { civManpowerMaxMult, cityLudnoscAbsolutna, formatManpowerCompact, formatObywateleLabel, unitManpowerCost, unitManpowerCostForType } from '../game/manpower';
 import { defaultOwnerColor, mountUnitMiniPreview } from './unitMiniPreview';
-import { unitEngineStats } from './unitEngineStats';
+import { isHybridThrower, unitEngineStats } from './unitEngineStats';
 import {
   unitInfographicMedallionHtml,
   unitInfographicSvg,
@@ -8340,7 +8340,9 @@ function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivElement 
   fight('HP', es.hp);
   fight('Ruch (mapa)', u.Ruch, n => `${n} hex`);
   fight('Ruch (bitwa)', u['Ruch w bitwie (heksy)'], n => `${n} hex`);
-  fight('Zasięg', u['Zasięg ataku (hex)']);
+  const hybrydaMiasto = isHybridThrower(u as unknown as Record<string, unknown>, es.atakDystansowy);
+  fight(hybrydaMiasto ? 'Zasięg wręcz' : 'Zasięg', u['Zasięg ataku (hex)']);
+  if (hybrydaMiasto) fight('Rzut (siła)', es.atakDystansowy);
   fight('Pociski', u['Ilość pocisków']);
   fight('Widok pola', u['Widok pola'], n => `${n} hex`);
   fight('Kara flanki', u['Kara obrony z flanki (%)'], n => `${n}%`);

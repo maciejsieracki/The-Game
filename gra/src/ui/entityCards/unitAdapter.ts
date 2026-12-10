@@ -40,7 +40,7 @@ import type { CounterDef, UnitDef } from '../../data/loader';
 import countersData from '../../../data/counters.json';
 import { categoryOf } from '../../units/setup';
 import { unitInfographicLabel, unitInfographicSvg } from '../unitInfographic';
-import { unitEngineStats } from '../unitEngineStats';
+import { isHybridThrower, unitEngineStats } from '../unitEngineStats';
 import { resolveTechnologyRow, resolveUnitRow, technologyIdFromName, unitToSlug } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { resourcesFromList, yieldValueFields } from './resourceRows';
@@ -240,6 +240,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   // --- 7a. STATYSTYKI BOJOWE — PODSTAWOWE, zawsze widoczne ------------------------------------
   // Wartości bojowe = silnik walki (ABC nr 8 = A, 2026-11-14), nie kolumny PL.
   const es = unitEngineStats(unit as unknown as Record<string, unknown>);
+  const hybrydaKarta = isHybridThrower(unit as unknown as Record<string, unknown>, es.atakDystansowy);
   const basicRows: EntityCardRow[] = [
     { label: 'Atak', value: text(es.atak) },
     { label: 'Obrona', value: text(es.obrona) },
@@ -247,8 +248,9 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
     { label: 'Pancerz', value: text(es.pancerz) },
     { label: 'Przebicie', value: text(es.przebicie) },
     { label: 'Ruch', value: hasValue(unit.Ruch) ? `${text(unit.Ruch)} hex` : '' },
-    { label: 'Zasięg', value: hasValue(unit['Zasięg ataku (hex)']) ? `${text(unit['Zasięg ataku (hex)'])} hex` : '' },
+    { label: hybrydaKarta ? 'Zasięg wręcz' : 'Zasięg', value: hasValue(unit['Zasięg ataku (hex)']) ? `${text(unit['Zasięg ataku (hex)'])} hex` : '' },
   ].filter((r) => hasValue(r.value));
+  if (hybrydaKarta) basicRows.push({ label: 'Rzut (siła)', value: text(es.atakDystansowy) });
   sections.push({ key: 'combat', title: 'Statystyki bojowe', rows: basicRows });
 
   // --- 7b. STATYSTYKI ZAAWANSOWANE — sekcja ROZWIJANA, domyślnie ZWINIĘTA ---------------------

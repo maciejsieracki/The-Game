@@ -31,6 +31,10 @@ Hastati to jednostka typu **Wręcz** z epoki **Żelazo**. Unikalna dla **Rzymska
 - **Ruch:** 2 (mapa) / 3 (bitwa)
 - **Zasięg:** 2 heksów
 - **Siła w polu:** 58.5
+### Walka: zasięg wręcz i rzut
+- **Zasięg wręcz:** 1 heks
+- **Rzut:** siła 6, 2 pociski; po wyczerpaniu pocisków walczy wręcz
+
 ### Countery i taktyka
 - Bonus vs włócznik: **+15%**
 - Słabsza od strony: masowe dystansowce z tyłu

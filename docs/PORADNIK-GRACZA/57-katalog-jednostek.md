@@ -633,6 +633,8 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 **Hastati** — wręcz, typ **Swordsman**. Rekrutacja: **18** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **2** ¤/turę, **1** żywności/turę. Ruch na mapie: **2** heksów. Jednostka **specjalna** cywilizacji **Rzymska**. Moc w polu: **58.5**. silna zbalansowana piechota; pilum — 2 rzuty przed zwarciem
 
+**Zasięg wręcz:** 1 heks · **Rzut:** siła 6, 2 pociski; po wyczerpaniu pocisków walczy wręcz.
+
 
 ### Przykład liczbowy
 
@@ -671,6 +673,8 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 **Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **31.5**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą prawie nago z torciem; najpierw rzucają oszczepami (gaesa), potem walczą długim mieczem z dużą tarczą; bez pancerza; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
 
+**Zasięg wręcz:** 1 heks · **Rzut:** siła 4, 4 pociski; po wyczerpaniu pocisków walczy wręcz.
+
 
 ### Przykład liczbowy
 
@@ -694,6 +698,8 @@ Utrzymanie **3** ¤/t × **10** tur = **30** ¤ — uwzględnij w bilansie skarb
 ### Wojownik germański
 
 **Wojownik germański** — wręcz, typ **Swordsman**. Rekrutacja: **16** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **2** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Germanie**. Moc w polu: **37**. NOWA; germański wojownik z frameą (krótka włócznia do pchnięcia i rzutu) + okrągła/heksagonalna tarcza drewniano-skórzana; futrzany płaszcz, mało/brak pancerza; walka w lesie i zasadzki
+
+**Zasięg wręcz:** 1 heks · **Rzut:** siła 4, 4 pociski; po wyczerpaniu pocisków walczy wręcz.
 
 
 ### Przykład liczbowy

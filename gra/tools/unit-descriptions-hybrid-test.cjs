@@ -134,5 +134,48 @@ assert(text('Wojownik germański').includes('framea') || text('Wojownik germańs
   assert(cyw.includes('elitarny łucznik (jednostka dystansowa) ochrony centrum'), 'Poradnik 13: brak opisu Medżaja jako łucznika dystansowego');
 }
 
+{
+  // R-WEB-BATTLE-TEXTS-UI-B6-Q1 r3 (zarzuty FC 1–6): rubryki WRĘCZ/RZUT, poprawna odmiana pocisków,
+  // podpowiedzi zasięgu w UI, pokrycie testem etykiet UI.
+  const hybrydy = ['Hastati', 'Gaesatae', 'Wojownik germański', 'Thorakites', 'Evocati', 'Drużynnik'];
+  const dataRaw = fs.readFileSync(path.join(GRA, 'data', 'units.json'), 'utf8');
+  for (const nazwa of hybrydy) {
+    const rec = (byName[nazwa]) || null;
+    assert(rec != null || dataRaw.includes(nazwa), `hybryda ${nazwa}: brak w units.json`);
+  }
+  assert(!/\d+ pocisków\b/.test(dataRaw.split('"Opis"').slice(1).filter((x) => /rzut: siła/.test(x)).join('"Opis"')),
+    'units.json: w opisach hybryd zostało „N pocisków” zamiast „N pociski” (odmiana po 2–4)');
+  assert(!/siła \d+, \d+ pocisków/.test(dataRaw), 'units.json: wciąż „siła N, M pocisków” (błąd odmiany)');
+
+  const uiFiles = {
+    unitInfoCard: fs.readFileSync(path.join(GRA, 'src', 'ui', 'unitInfoCard.ts'), 'utf8'),
+    cityPanel: fs.readFileSync(path.join(GRA, 'src', 'ui', 'cityPanel.ts'), 'utf8'),
+    unitAdapter: fs.readFileSync(path.join(GRA, 'src', 'ui', 'entityCards', 'unitAdapter.ts'), 'utf8'),
+    hexContextTooltip: fs.readFileSync(path.join(GRA, 'src', 'ui', 'hexContextTooltip.ts'), 'utf8'),
+    main: fs.readFileSync(path.join(GRA, 'src', 'main.ts'), 'utf8'),
+  };
+  assert(uiFiles.unitInfoCard.includes("'Zasięg wręcz'") && uiFiles.unitInfoCard.includes("'Rzut (siła)'"),
+    'unitInfoCard: brak etykiet „Zasięg wręcz” / „Rzut (siła)” dla hybryd');
+  assert(uiFiles.cityPanel.includes("'Zasięg wręcz'") && uiFiles.cityPanel.includes("'Rzut (siła)'"),
+    'cityPanel: brak etykiet hybryd (panel miasta)');
+  assert(uiFiles.unitAdapter.includes("'Zasięg wręcz'") && uiFiles.unitAdapter.includes("'Rzut (siła)'"),
+    'unitAdapter: brak etykiet hybryd (karta jednostki)');
+  assert(uiFiles.hexContextTooltip.includes("'Zasięg wręcz'") && uiFiles.hexContextTooltip.includes("'Rzut (siła)'")
+    && uiFiles.hexContextTooltip.includes('po wyczerpaniu walka wręcz'),
+    'hexContextTooltip: brak podpowiedzi zasięgu wręcz vs rzut (K2 pkt 2)');
+  assert(uiFiles.main.includes('rzut,') && uiFiles.main.includes('isHybridThrower('),
+    'main.ts: tooltip bitwy nie dostaje rzutu hybrydy');
+  assert(!/function isHybridThrower/.test(uiFiles.unitInfoCard), 'unitInfoCard: kopia isHybridThrower zamiast wspólnego helpera');
+
+  const ROOT_DOCS2 = path.resolve(GRA, '..');
+  const rd = (rel) => fs.readFileSync(path.join(ROOT_DOCS2, rel), 'utf8');
+  assert(rd('docs/encyklopedia/jednostki/gaesatae.md').includes('**Zasięg wręcz:** 1 heks') , 'Gaesatae encyklopedia: brak rubryki zasięgu wręcz');
+  assert(rd('docs/encyklopedia/jednostki/gaesatae.md').includes('siła 4, 4 pociski'), 'Gaesatae encyklopedia: brak rubryki rzutu');
+  assert(rd('docs/encyklopedia/jednostki/wojownik-germanski.md').includes('siła 4, 4 pociski'), 'Wojownik germański encyklopedia: brak rubryki rzutu');
+  assert(rd('docs/encyklopedia/jednostki/hastati.md').includes('siła 6, 2 pociski'), 'Hastati encyklopedia: brak rubryki rzutu');
+  assert(rd('docs/PORADNIK-GRACZA/57-katalog-jednostek.md').includes('**Rzut:** siła 6, 2 pociski'), 'Katalog: brak rubryki rzutu Hastati');
+  assert(rd('docs/PORADNIK-GRACZA/57-katalog-jednostek.md').includes('**Rzut:** siła 4, 4 pociski'), 'Katalog: brak rubryki rzutu Gaesatae/Wojownika');
+}
+
 console.log(`unit-descriptions-hybrid-test: ${passed} pass / ${failed} fail`);
 if (failed > 0) process.exit(1);

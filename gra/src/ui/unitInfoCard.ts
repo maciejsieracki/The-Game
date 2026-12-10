@@ -31,7 +31,7 @@ import type { EntityCardData } from './entityCards/types';
 import { categoryOf } from '../units/setup';
 import { unitInfographicLabel, unitInfographicMedallionHtml } from './unitInfographic';
 import { defaultOwnerColor, mountUnitMiniPreview } from './unitMiniPreview';
-import { unitEngineStats } from './unitEngineStats';
+import { isHybridThrower, unitEngineStats } from './unitEngineStats';
 import { isPiercingShotShooter } from '../game/combat';
 import { unitFoodCardValue, unitPieniadzUpkeepCardValue, unitResourceUpkeepCardAmount } from '../game/economy-upkeep';
 import { biezacyKosztJednostekPace } from '../game/unit-cost-tempo';
@@ -202,16 +202,6 @@ export function showUnitInfoCardDialog(
 // Stara implementacja (DOM-builder własny) — zachowana pod prywatną nazwą jako fallback
 // (wzorem `_legacyShowTechDiscoveryNotice` z T3). ZERO zmian w treści.
 // ---------------------------------------------------------------------------------------
-
-/**
- * R-WEB-BATTLE-TEXTS-UI-B6-Q1: hybryda „jak Hastati” = rola Wręcz, atak dystansowy > 0
- * i liczba pocisków z units.json (rzuty przed zwarciem, potem walka wręcz).
- */
-function isHybridThrower(u: Record<string, unknown>, atakDystansowyEngine: number): boolean {
-  const pociski = Number(u['Ilość pocisków']);
-  return String(u['Rola (linia)'] ?? '') === 'Wręcz' && atakDystansowyEngine > 0
-    && Number.isFinite(pociski) && pociski > 0;
-}
 
 function appendRow(grid: HTMLElement, label: string, value: unknown, emphasize = false): void {
   if (!hasValue(value)) return;

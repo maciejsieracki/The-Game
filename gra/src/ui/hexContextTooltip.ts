@@ -3,6 +3,7 @@
  */
 import type { Hex } from '../types/hex';
 import { Nakladka, TerenBazowy, Ulepszenie } from '../types/hex';
+import { formatPociski } from './unitEngineStats';
 import type { GameMap } from '../types/map';
 import { tileYield, type TileYield } from '../game/economy';
 import {
@@ -676,6 +677,8 @@ export interface UnitContextTooltipInput extends UnitSufferingStatusFields {
   marchQueuedEndTurn?: boolean;
   /** Zasięg ataku (z definicji jednostki). */
   zasieg?: number;
+  /** Hybryda „jak Hastati” (R-WEB-BATTLE-TEXTS-UI-B6-Q1): rzut obok zasięgu wręcz. */
+  rzut?: { sila: number; pociski: number };
   /** Kompakt (domyślnie) vs rozszerzony panel boczny. */
   expanded?: boolean;
   /** Pokaż przycisk „Więcej szczegółów” w treści (nad paskiem akcji). */
@@ -910,7 +913,8 @@ function buildUnitExpandedStatsHtml(u: UnitContextTooltipInput): string {
       // PROCARZ-PIERCING: strzał z przebiciem liczy się jak cios wręcz (decyzja właściciela 2026-11-17).
       + (isPiercingShotShooter({ counterTyp: combat.Typ }) && combat.piercingEffective > 0
         ? ` <span class="uc-stat-eff">przebicie ${combat.piercingEffective}: strzał liczy się jak cios wręcz</span>` : '') },
-    { label: 'Zasięg', html: `<span class="uc-stat-eff">${u.zasieg ?? 0}</span>` },
+    { label: u.rzut ? 'Zasięg wręcz' : 'Zasięg', html: `<span class="uc-stat-eff">${u.zasieg ?? 0}</span>` },
+    ...(u.rzut ? [{ label: 'Rzut (siła)', html: `<span class="uc-stat-eff">${u.rzut.sila}; ${formatPociski(u.rzut.pociski)}, po wyczerpaniu walka wręcz</span>` }] : []),
     { label: 'Ruch max', html: `<span class="uc-stat-eff">${u.ruchMax}</span>` },
   ];
   let html = '<div class="sp-unit-expanded-stats-head">Statystyki jednostki</div>'

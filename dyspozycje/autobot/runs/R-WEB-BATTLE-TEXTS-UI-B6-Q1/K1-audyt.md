@@ -6,10 +6,10 @@ Zakres: wszystkie trafienia w gra/src/ui/** (grep: zwarci, zblokow, hybryd, rzut
 |---|---|---|---|
 | src/ui/unitInfoCard.ts:351-355 | Panel jednostki: „Zasięg wręcz” (1), „Rzut (siła)”, „Rzut: pociski … po wyczerpaniu walka wręcz” dla hybryd | zgodne z H2/D2 i danymi (siła 6/4, pociski 2/4) | ZMIENIONE w r2 (rubryki) |
 | src/ui/unitInfoCard.ts:352 | „Zasięg” dla jednostek nie-hybrydowych | zgodne | bez zmian |
-| src/ui/entityCards/unitAdapter.ts:~250 | karta jednostki (encyklopedia/entity card): „Zasięg N hex” dla hybryd pokazuje 1 bez rozróżnienia wręcz/rzut | NIEZGODNE (niejednoznaczne) dla hybryd | NIE ZMIENIONE: test unit-card-stats-engine-canon zakazuje odczytu kolumn PL w unitAdapter.ts; poprawka wymaga pola roli z silnika (kandydat do osobnego tematu) |
-| src/ui/hexContextTooltip.ts:913 | tooltip bitwy: „Zasięg N” (u.zasieg) | NIEZGODNE (niejednoznaczne) dla hybryd: nie rozróżnia zasięgu wręcz od rzutu | NIE ZMIENIONE: obiekt combat nie zawiera roli; brak tekstu rzutu vs wręcz w tooltipie (K2 pkt 2 niewykonane) |
+| src/ui/entityCards/unitAdapter.ts:~250-265 | karta jednostki: „Zasięg wręcz N hex” + „Rzut (siła)” dla hybryd | NIEZGODNE (r2) → zgodne | ZMIENIONE w r3: rola z `isHybridThrower` (wspólny helper w unitEngineStats.ts, czyta tylko „Rola (linia)” i „Ilość pocisków”; test canon nie zabrania tych kluczy) |
+| src/ui/hexContextTooltip.ts:913-915 | tooltip bitwy: „Zasięg wręcz” + „Rzut (siła): siła N; M pocisków, po wyczerpaniu walka wręcz” (pole `rzut` w UnitContextTooltipInput) | NIEZGODNE (r2) → zgodne | ZMIENIONE w r3: pole `rzut` wypełnia main.ts (buildUnitContextTooltipForUnit) z danych; odmiana przez formatPociski |
 | src/ui/hexContextTooltip.ts:909 | „×N obrażeń pocisku” (łucznicy, mnożnik klasy strzelca) | zgodne | bez zmian |
-| src/ui/cityPanel.ts:8333–8344 | panel miasta (rekrutacja): „Atak w zwarciu”, „Zasięg”, „Pociski” | „Zasięg” dla hybryd niejednoznaczny (jak wyżej); „Pociski” zgodne | bez zmian (do decyzji w osobnym temacie) |
+| src/ui/cityPanel.ts:8333–8345 | panel miasta (rekrutacja): „Atak w zwarciu”, „Zasięg”, „Pociski” | „Zasięg” dla hybryd niejednoznaczny → zgodne po zmianie | ZMIENIONE w r3: hybryda → „Zasięg wręcz” + „Rzut (siła)”; „Pociski” bez zmian |
 | src/ui/entityCards/unitAdapter.ts:261 | „Pociski” = Ilość pocisków | zgodne | bez zmian |
 | src/ui/unitInfoCard.ts:291–302 | odznaka „Super-jednostka” | zgodne z danymi (9 jednostek Super=TAK); brak tekstu „jedyna super-jednostka” | bez zmian |
 | src/ui/unitRecruitCard.ts:86, unitMiniPreview.ts:86, unitInfographic.ts:98, icons/brandAssets.ts:183, cityPanel.ts:8321/8699, entityCards/unitAdapter.ts:165/338 | logika/etykiety Super (flaga TAK) | zgodne (bez tekstu reguł) | bez zmian |
