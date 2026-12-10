@@ -35,7 +35,7 @@ async function main() {
     await esbuild.build({
       entryPoints: [ENTRY], bundle: true, platform: 'node', format: 'cjs',
       target: 'node18', outfile: BUNDLE, absWorkingDir: GRA,
-      loader: { '.ts': 'ts' }, plugins: [stubIconsPlugin], logLevel: 'silent',
+      loader: { '.ts': 'ts', '.webp': 'dataurl' }, plugins: [stubIconsPlugin], logLevel: 'silent',
     });
 
     const dom = new JSDOM('<!doctype html><html><body></body></html>');

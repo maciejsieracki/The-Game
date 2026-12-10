@@ -932,7 +932,7 @@
     "fieldPower": 58.5,
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
-    "Opis": "Rzymska piechota specjalna łącząca rzut oszczepem z walką wręcz.",
+    "Opis": "Rzymska piechota specjalna łącząca rzut oszczepem z walką wręcz. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
     "Top3": [
       {
         "tytul": "Atak dystansowy 3",
@@ -2066,7 +2066,7 @@
     "Ilość pocisków": 6,
     "W zamian za": "—",
     "Super-jednostka": "TAK",
-    "Uwagi": "propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łuk+miecz+tarcza | BALANCE: Przebicie↑4 (wyrównanie do super-std)",
+    "Uwagi": "propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łucznik (łuk); w zwarciu krótkie włócznie, pałki i sztylety; rola dystansowa | BALANCE: Przebicie↑4 (wyrównanie do super-std)",
     "Rola (linia)": "Dystans",
     "Pancerz": 6,
     "Przebicie": 4,
@@ -2100,7 +2100,7 @@
     "Utrzymanie surowiec": "Brąz",
     "Utrzymanie surowiec (ilość)": 8,
     "Historia": "Nazwa Medżaj pierwotnie odnosiła się do ludu zamieszkującego Nubię w rejonie Pustyni Wschodniej, którego wojownicy od Starego Państwa służyli Egipcjanom jako najemnicy i zwiadowcy cenieni za znajomość pustynnego terenu. W okresie Średniego Państwa termin ten zaczął oznaczać formację pełniącą funkcje policyjne i strażnicze — patrolowanie granic, pilnowanie karawan oraz ochronę nekropolii tebańskich przed rabusiami grobów. Z czasem, w Nowym Państwie, Medżaj przestał być określeniem etnicznym, a stał się nazwą elitarnej służby przybocznej i policyjnej podległej bezpośrednio administracji faraona, rekrutowanej już niezależnie od pochodzenia. Najbardziej zaufani spośród nich pełnili straż przy osobie władcy i w obrębie pałacu królewskiego, łącząc funkcję gwardii honorowej z zadaniami bezpieczeństwa wewnętrznego. Ta podwójna spuścizna — nubijskich zwiadowców i egipskiej gwardii faraona — uczyniła z Medżaj jedną z najbardziej charakterystycznych instytucji porządkowych starożytnego Egiptu.",
-    "Opis": "Elitarna super-jednostka egipska, przyboczna gwardia faraona, łącząca ciężką zbroję z możliwością razenia z niewielkiego dystansu.",
+    "Opis": "Elitarna super-jednostka egipska, przyboczna gwardia faraona. Podstawowa broń to łuk: w bitwie strzela dopóki nie zostanie zaatakowany wręcz, wtedy walczy wręcz krótkimi włóczniami, pałkami i sztyletami.",
     "Top3": [
       {
         "tytul": "Atak 10 — remis z Gwardią Królewską Sumeru",
@@ -2112,7 +2112,7 @@
       },
       {
         "tytul": "Super-jednostka z atakiem dystansowym",
-        "tekst": "Jako jedna z dwóch super-jednostek tej partii dodatkowo razi na dystans (atak dystansowy 3, zasięg 2), czego zwykli piechurzy wręcz nie mają."
+        "tekst": "Jako jedna z dwóch super-jednostek tej partii dodatkowo razi na dystans (atak dystansowy 4, zasięg 2), czego zwykli piechurzy wręcz nie mają."
       }
     ]
   },
@@ -2942,7 +2942,7 @@
     "Ilość pocisków": 4,
     "W zamian za": "—",
     "Super-jednostka": "—",
-    "Uwagi": "Rename Wojownik celtycki → Gaesatae; elitarna piechota najemna; długi miecz sieczny + owalna tarcza; tunika + torc; brawura szarży",
+    "Uwagi": "Rename Wojownik celtycki → Gaesatae; elitarna piechota najemna; oszczepy (gaesa, kilka sztuk) jako podstawowa broń; potem długi miecz celtycki + duża tarcza; brak pancerza; tunika + torc; brawura szarży",
     "Rola (linia)": "Wręcz",
     "Pancerz": 3,
     "Przebicie": 4,
@@ -2975,8 +2975,8 @@
     "fieldPower": 31.5,
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
-    "Historia": "Gaesatae byli celtyckimi najemnikami z terenów dzisiejszej południowej Francji i doliny Rodanu, których nazwa wywodzi się od galijskiego słowa oznaczającego włócznię lub oszczep. Antyczni autorzy, w tym Polibiusz opisujący bitwę pod Telamonem w 225 roku p.n.e., podkreślali, że wojownicy ci szli do walki nadzy lub niemal nadzy, licząc na to, że odsłonięte, wytatuowane ciało wzmocni wrażenie odwagi i wzbudzi grozę wśród wrogów. Uzbrojeni w długie miecze sieczne i owalne tarcze, nosili charakterystyczne naszyjniki torc, uznawane za oznakę statusu wojownika i przychylności bogów. Walczyli w pierwszej linii jako elitarna, dobrze opłacana siła uderzeniowa, wynajmowana przez galijskich wodzów do najważniejszych starć. Ich brawurowa, niemal rytualna szarża budziła respekt nawet u rzymskich legionistów, choć bywała też krytykowana jako mniej skuteczna wobec zdyscyplinowanej piechoty formacyjnej.",
-    "Opis": "Elitarna, kosztowna piechota najemna Celtów, uderzająca brawurową szarżą w pierwszej linii walki.",
+    "Historia": "Gaesatae byli celtyckimi najemnikami z terenów dzisiejszej południowej Francji i doliny Rodanu, których nazwa wywodzi się od galijskiego słowa oznaczającego włócznię lub oszczep. Antyczni autorzy, w tym Polibiusz opisujący bitwę pod Telamonem w 225 roku p.n.e., podkreślali, że wojownicy ci szli do walki nadzy lub niemal nadzy, licząc na to, że odsłonięte, wytatuowane ciało wzmocni wrażenie odwagi i wzbudzi grozę wśród wrogów. Podstawową bronią były oszczepy (gaesa), kilka sztuk na wojownika, którymi obrzucali wroga przed starciem; w zwarciu sięgali po długi miecz celtycki i dużą tarczę, a pancerza nie nosili. Charakterystyczne naszyjniki torc, uznawane za oznakę statusu wojownika i przychylności bogów. Walczyli w pierwszej linii jako elitarna, dobrze opłacana siła uderzeniowa, wynajmowana przez galijskich wodzów do najważniejszych starć. Ich brawurowa, niemal rytualna szarża budziła respekt nawet u rzymskich legionistów, choć bywała też krytykowana jako mniej skuteczna wobec zdyscyplinowanej piechoty formacyjnej.",
+    "Opis": "Elitarna, kosztowna piechota najemna Celtów, uzbrojona w oszczepy (gaesa) i długi miecz, bez pancerza. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz, uderzając brawurową szarżą w pierwszej linii.",
     "Top3": [
       {
         "tytul": "Atak 8 — remis z Soldurii i Wojownikiem tyrreńskim",
@@ -3192,7 +3192,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 8,
     "Historia": "Ludy germańskie epoki żelaza, zamieszkujące lasy i bagna między Renem a Wisłą, wykształciły styl walki oparty na lekkim uzbrojeniu i znajomości trudnego terenu, co opisał rzymski historyk Tacyt w traktacie \"Germania\" z I wieku n.e. Podstawową bronią była framea — krótka, wąska włócznia zaostrzona z obu końców, którą można było równie dobrze pchać w zwarciu, jak i miotać na odległość, co czyniło ją bronią uniwersalną i tanią w produkcji. Wojownicy nosili niewiele lub wcale nie nosili pancerza, osłaniając się jedynie okrągłą lub sześciokątną tarczą z drewna obciągniętego skórą, a przed chłodem chroniły ich futrzane płaszcze. Tacyt podkreślał, że siła germańskich plemion tkwiła nie w uzbrojeniu, lecz w zaciekłości, znajomości puszcz oraz taktyce zasadzek, którą boleśnie odczuły legiony Warusa w lesie Teutoburskim w 9 roku n.e. Ten model lekkiej, ruchliwej piechoty pozostał charakterystyczny dla ludów germańskich przez całą epokę wędrówek ludów.",
-    "Opis": "Unikalna super-jednostka germańska, budowana wyłącznie w stolicy, łącząca walkę wręcz z rzutami frameą na dystans.",
+    "Opis": "Unikalna super-jednostka germańska, budowana wyłącznie w stolicy, łącząca walkę wręcz z rzutami frameą na dystans. W bitwie najpierw rzuca wszystkie frameae (oszczepy), potem walczy wręcz.",
     "Top3": [
       {
         "tytul": "Jedyna Super-jednostka w tej partii",
@@ -3957,7 +3957,7 @@
     "Ilość pocisków": 2,
     "W zamian za": "Włócznik",
     "Super-jednostka": "—",
-    "Uwagi": "Jednostka specjalna Słowian; elitarny wojownik drużyny księcia; piechota leśna",
+    "Uwagi": "Jednostka specjalna Słowian; elitarny wojownik drużyny księcia; piechota leśna; oszczepy do rzucania przed zwarciem",
     "Rola (linia)": "Wręcz",
     "Pancerz": 3,
     "Przebicie": 4,
@@ -3991,7 +3991,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
     "Historia": "Drużyna książęca była rdzeniem sił zbrojnych wczesnych władców słowiańskich — grupą wojowników związanych osobistą wiernością wobec księcia, utrzymywaną na jego dworze i wynagradzaną łupem oraz darami w zamian za służbę. Źródła bizantyjskie, takie jak przypisywany Maurycjuszowi Strategikon z przełomu VI i VII wieku, opisują Słowian jako wojowników dobrze obeznanych z walką w trudnym, zalesionym terenie, unikających otwartej bitwy na rzecz zasadzek i szybkich uderzeń. Z czasem, wraz z krzepnięciem wczesnych organizmów państwowych na ziemiach słowiańskich, drużyna przekształciła się w coraz lepiej uzbrojoną, zawodową gwardię przyboczną, wyposażoną w broń i pancerze wyraźnie przewyższające standard uzbrojenia pospolitego wojownika. Wykopaliska z terenów Wielkich Moraw oraz wczesnopiastowskiej Polski dostarczają licznych znalezisk broni i oporządzenia świadczących o istnieniu takiej elity wojskowej skupionej wokół władcy. Drużynnik był więc zarówno żołnierzem, jak i uczestnikiem dworskiego życia księcia, a jego lojalność stanowiła jeden z filarów władzy książęcej we wczesnym średniowieczu słowiańskim.",
-    "Opis": "Elitarny słowiański wojownik pieszy, uderzeniowy w walce wręcz, ale lżej opancerzony niż inne elitarne piechoty tej partii.",
+    "Opis": "Elitarny słowiański wojownik pieszy, uderzeniowy w walce wręcz, ale lżej opancerzony niż inne elitarne piechoty tej partii. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz.",
     "Top3": [
       {
         "tytul": "Wysoki atak, ale nie najwyższy",
@@ -4940,7 +4940,7 @@
     "Ilość pocisków": 2,
     "W zamian za": "Wojownik z mieczem i tarczą",
     "Super-jednostka": "—",
-    "Uwagi": "Żelazna piechota defensywna; tarcza (thureos) + włócznia (dory); profil obronny hoplitów późnego okresu",
+    "Uwagi": "Żelazna piechota; tarcza thureos + pancerz + długa włócznia (dory) + miecz; oszczepy (2) rzucane tuż przed starciem; profil obronny hoplitów późnego okresu",
     "Rola (linia)": "Wręcz",
     "Pancerz": 6,
     "Przebicie": 4,
@@ -4970,8 +4970,8 @@
     "missileAttack": 4,
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
-    "Historia": "Thorakici, których nazwa pochodzi od greckiego słowa thorax oznaczającego pancerz, byli średniozbrojną piechotą hellenistyczną uzbrojoną w kolczugę lub pancerz łuskowy, miecz oraz krótszą włócznię, co odróżniało ich od klasycznych falangitów dzierżących długą sarissę. Formacja ta rozwinęła się w armiach diadochów i ich następców jako odpowiedź na rosnące zapotrzebowanie na piechotę zdolną do walki na urozmaiconym terenie, gdzie ciężka, sztywna falanga traciła swoją skuteczność. Thorakici uzupełniali szyki falangi, osłaniając jej flanki lub wypełniając luki powstałe w trudnym terenie górzystym, gdzie długie sarissy stawały się przeszkodą. Armie hellenistyczne, w tym siły Seleukidów i Ptolemeuszy, wykorzystywały takie oddziały w bitwach przeciwko Rzymianom, których legiony operowały w bardziej elastycznym szyku manipularnym. Rozwój thorakitów bywa postrzegany przez historyków wojskowości jako świadectwo stopniowego odchodzenia świata hellenistycznego od sztywnej doktryny falangi w stronę taktyk bliższych rzymskiemu modelowi legionu.",
-    "Opis": "Grecka średniozbrojna piechota obronna z tarczą i włócznią, zastępująca Wojownika z mieczem i tarczą i stawiająca na wytrzymałość kosztem mobilności.",
+    "Historia": "Thorakici, których nazwa pochodzi od greckiego słowa thorax oznaczającego pancerz, byli średniozbrojną piechotą hellenistyczną uzbrojoną w pancerz łuskowy, miecz, tarczę thureos, długą włócznię (dory) i oszczepy rzucane tuż przed starciem, co odróżniało ich od klasycznych falangitów dzierżących sarissę. Formacja ta rozwinęła się w armiach diadochów i ich następców jako odpowiedź na rosnące zapotrzebowanie na piechotę zdolną do walki na urozmaiconym terenie, gdzie ciężka, sztywna falanga traciła swoją skuteczność. Thorakici uzupełniali szyki falangi, osłaniając jej flanki lub wypełniając luki powstałe w trudnym terenie górzystym, gdzie długie sarissy stawały się przeszkodą. Armie hellenistyczne, w tym siły Seleukidów i Ptolemeuszy, wykorzystywały takie oddziały w bitwach przeciwko Rzymianom, których legiony operowały w bardziej elastycznym szyku manipularnym. Rozwój thorakitów bywa postrzegany przez historyków wojskowości jako świadectwo stopniowego odchodzenia świata hellenistycznego od sztywnej doktryny falangi w stronę taktyk bliższych rzymskiemu modelowi legionu.",
+    "Opis": "Grecka średniozbrojna piechota z tarczą thureos, długą włócznią i oszczepami. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz; zastępuje Wojownika z mieczem i tarczą i stawia na wytrzymałość kosztem mobilności.",
     "Top3": [
       {
         "tytul": "Wysoka Obrona, z remisem",
@@ -5010,7 +5010,7 @@
     "Ilość pocisków": 2,
     "W zamian za": "—",
     "Super-jednostka": "TAK",
-    "Uwagi": "Super Brązu; weterani evocati; elitarna piechota Rzymu",
+    "Uwagi": "Super Brązu; weterani evocati; elitarna piechota Rzymu; pilum (oszczepy) rzucane przed zwarciem",
     "Rola (linia)": "Wręcz",
     "Pancerz": 6,
     "Przebicie": 4,
@@ -5041,7 +5041,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 8,
     "Historia": "Evocati byli rzymskimi weteranami, którzy odbyli już pełną służbę wojskową i formalnie uzyskali prawo do zwolnienia, lecz zostali ponownie powołani pod broń na mocy specjalnego wezwania, najczęściej w obliczu poważnego zagrożenia militarnego lub wybuchu wojny domowej. Jako ludzie doświadczeni w boju, cieszyli się wyższym statusem niż zwykli rekruci, a niektóre źródła wspominają o przywilejach zwalniających ich z części typowych obowiązków obozowych, choć wciąż podlegali dyscyplinie wojskowej. Rzymscy wodzowie, tacy jak Juliusz Cezar czy Oktawian August, chętnie sięgali po evocati w kluczowych momentach swoich kampanii, licząc na ich zaprawę bojową i lojalność wobec dowódcy, pod którym wcześniej służyli. W okresie schyłku republiki i wojen domowych I wieku p.n.e. tacy weterani stanowili często rdzeń oddziałów przybocznych ambitnych polityków-wodzów, wzmacniając ich pozycję wobec senatu i rywali. Praktyka ponownego powoływania weteranów świadczyła zarówno o wartości bojowego doświadczenia w rzymskiej sztuce wojennej, jak i o rosnącym znaczeniu osobistych więzi między żołnierzem a dowódcą w schyłkowym okresie republiki.",
-    "Opis": "Jedyna super-jednostka w tej partii — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale.",
+    "Opis": "Jedyna super-jednostka w tej partii — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
     "Top3": [
       {
         "tytul": "Najwyższe Health w partii",
@@ -5150,7 +5150,7 @@
     "Ilość pocisków": "—",
     "W zamian za": "Wojownik z toporem",
     "Super-jednostka": "—",
-    "Uwagi": "Elitarna gwardia Inków; maczuga gwiaździsta (champi); profil ofensywny",
+    "Uwagi": "Elitarna gwardia Inków; tylko maczuga gwiaździsta (champi), bez oszczepów; profil ofensywny",
     "Rola (linia)": "Wręcz",
     "Pancerz": 5,
     "Przebicie": 8,
@@ -5181,7 +5181,7 @@
     "Utrzymanie surowiec": "Brąz",
     "Utrzymanie surowiec (ilość)": 5,
     "Historia": "Champi, ciężka maczuga lub buława z drewna, kamienia bądź brązu, należała do podstawowego uzbrojenia elitarnych wojowników Inków, cesarstwa, które w XV i XVI wieku zdominowało rozległe tereny Andów od dzisiejszego Ekwadoru po środkową Chile. Gwardziści cesarscy, wywodzący się często z samej stolicy Cusco lub z ludów szczególnie lojalnych wobec Sapa Inki, otrzymywali starannie zdobione champi jako oznakę statusu, obok tarcz i pikowanych tunik chroniących przed ciosami. Broń tego typu sprawdzała się doskonale w górzystym terenie andyjskim, gdzie ciężkie ostrza sieczne byłyby mniej praktyczne niż uderzeniowa siła maczugi zdolnej łamać kości nawet przez warstwy pikowanej zbroi przeciwnika. Inkowie utrzymywali rozbudowaną armię stałą oraz system dróg i magazynów umożliwiający szybkie przerzucanie wojsk na krańce imperium, a elitarne oddziały przyboczne odgrywały kluczową rolę zarówno w ceremoniach, jak i w tłumieniu buntów podbitych ludów. Podbój hiszpański pod wodzą Francisco Pizarra w latach trzydziestych XVI wieku, wspomagany bronią palną, końmi i chorobami epidemicznymi, ostatecznie złamał opór wojowników uzbrojonych w tradycyjną broń białą, w tym champi.",
-    "Opis": "Elitarna gwardia cesarska Inków uzbrojona w maczugę champi, wyspecjalizowana w łamaniu pancerza i mieczy przeciwnika.",
+    "Opis": "Elitarna gwardia cesarska Inków uzbrojona w maczugę champi, wyspecjalizowana w łamaniu pancerza i mieczy przeciwnika. Walczy wyłącznie wręcz, bez oszczepów.",
     "Top3": [
       {
         "tytul": "Najwyższe Przebicie w partii",

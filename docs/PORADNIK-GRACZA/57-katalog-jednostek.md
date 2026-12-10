@@ -52,7 +52,7 @@ W grze jest **73** jednostki — standardowe (dla wielu cywilizacji), specjalne 
 | Łucznik egipski | Kamień | Dystans | 14 | 1 | Łucznictwo | Specjalna | 15 | 0 | [Łucznik egipski](../encyklopedia/jednostki/ucznik-egipski.md) |
 | Rydwan egipski | Brąz | Flanka | 32 | 1 | Jeździectwo | Specjalna | 53 | 0 | [Rydwan egipski](../encyklopedia/jednostki/rydwan-egipski.md) |
 | Wojownik z khopesh | Brąz | Wręcz | 18 | 1 | Brązownictwo | Specjalna | 33.5 | 0 | [Wojownik z khopesh](../encyklopedia/jednostki/wojownik-z-khopesh.md) |
-| Medżaj (Gwardia Faraona) | Brąz | Wręcz | 0 (super) | 1 | — | Super | 64.5 | 0 | [Medżaj (Gwardia Faraona)](../encyklopedia/jednostki/medzaj-gwardia-faraona.md) |
+| Medżaj (Gwardia Faraona) | Brąz | Dystans | 0 (super) | 1 | — | Super | 64.5 | 0 | [Medżaj (Gwardia Faraona)](../encyklopedia/jednostki/medzaj-gwardia-faraona.md) |
 | Łucznik sumeryjski | Kamień | Dystans | 9 | 1 | Łucznictwo | Specjalna | 12 | 0 | [Łucznik sumeryjski](../encyklopedia/jednostki/ucznik-sumeryjski.md) |
 | Rydwan sumeryjski | Brąz | Flanka | 38 | 1 | Jeździectwo | Specjalna | 54.5 | 0 | [Rydwan sumeryjski](../encyklopedia/jednostki/rydwan-sumeryjski.md) |
 | Włócznik sumeryjski | Brąz | Wręcz | 18 | 1 | Brązownictwo | Specjalna | 41 | 50 | [Włócznik sumeryjski](../encyklopedia/jednostki/w-ocznik-sumeryjski.md) |
@@ -473,7 +473,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Medżaj (Gwardia Faraona)
 
-**Medżaj (Gwardia Faraona)** — wręcz, typ **Swordsman**. Rekrutacja: **0** ¤ i **1** mieszkańców. Utrzymanie **0** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **super** cywilizacji **Egipt**. Moc w polu: **55.5**. propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łuk+miecz+tarcza
+**Medżaj (Gwardia Faraona)** — dystans (łucznik), typ **Swordsman**. Rekrutacja: **0** ¤ i **1** mieszkańców. Utrzymanie **0** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **super** cywilizacji **Egipt**. Moc w polu: **55.5**. propozycja; max 1, bezpłatna, stolica, respawn; elitarna gwardia faraona (Nubia); łucznik (łuk); w zwarciu krótkie włócznie, pałki i sztylety; rola dystansowa
 
 
 ### Przykład liczbowy
@@ -669,7 +669,7 @@ Utrzymanie **2** ¤/t × **10** tur = **20** ¤ — uwzględnij w bilansie skarb
 
 ### Gaesatae
 
-**Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **24**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą nago z torciem, owalną tarczą i włócznią/oszczepami; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
+**Gaesatae** — wręcz, typ **Swordsman**. Rekrutacja: **14** ¤ i **1** mieszkańców; technologia **Brązownictwo**. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Jednostka **specjalna** cywilizacji **Celtowie**. Moc w polu: **24**. NOWA; nadzy celtyccy wojownicy szturmowi; walczą prawie nago z torciem; najpierw rzucają oszczepami (gaesa), potem walczą długim mieczem z dużą tarczą; bez pancerza; berserk-szarża, bardzo wysokie morale, niemal zerowa obrona
 
 
 ### Przykład liczbowy

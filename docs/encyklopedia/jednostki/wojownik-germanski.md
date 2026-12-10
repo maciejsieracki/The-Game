@@ -34,6 +34,7 @@ Wojownik germański to jednostka typu **Wręcz** z epoki **Żelazo**. Unikalna d
 - Bonus vs włócznik: **+15%**
 - Słabsza od strony: masowe dystansowce z tyłu
 - W bitwie ręcznej: trzymaj linię, nie rozdzielaj na pojedyncze walki
+- W bitwie najpierw rzuca wszystkie frameae (oszczepy), potem walczy wręcz
 **Powiązane:** Rekrutacja · Walka · Wręcz
 
 ---

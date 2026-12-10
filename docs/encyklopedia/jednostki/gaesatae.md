@@ -34,6 +34,7 @@ Gaesatae to jednostka typu **Wręcz** z epoki **Żelazo**. Unikalna dla **Celtow
 - Bonus vs włócznik: **+15%**
 - Słabsza od strony: masowe dystansowce z tyłu
 - W bitwie ręcznej: trzymaj linię, nie rozdzielaj na pojedyncze walki
+- W bitwie najpierw rzuca wszystkie oszczepy (gaesa), potem walczy wręcz; brak pancerza
 **Powiązane:** Rekrutacja · Walka · Wręcz
 
 ---
