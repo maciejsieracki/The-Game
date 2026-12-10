@@ -1,0 +1,156 @@
+{
+  "mutate": "noorder",
+  "seed": 20261029,
+  "laneR": 23,
+  "hitPctObserved": [],
+  "playerAttackStarts": 0,
+  "playerDoctrine": [],
+  "playerHpLossEvents": 0,
+  "browserErrors": [],
+  "events": [
+    {
+      "type": "activation-start",
+      "turn": 1,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 1,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 2,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 2,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 3,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 3,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 4,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 4,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 5,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 5,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 6,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 6,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 7,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 7,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 8,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "none",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 8,
+      "unitId": "atk0"
+    }
+  ]
+}
