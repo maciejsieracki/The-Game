@@ -1,19 +1,22 @@
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1
-GOAL: koalicja AI przeciw graczowi-liderowi (warunki a-k dispatchu); oceniany kandydat f280def69 (baza 7f3bdf81a).
-ZMIANY-COMMIT: allowlista OK (git diff --name-only 7f3bdf81a..f280def69: raport operatora, diplomacy-coalition-params.json, diplomacy-coalition.ts, diplomacy-coalition-test.cjs; same nowe pliki, 361+/0-). Brak osłabionych testów, brak zmian logiki gry poza zakresem.
-TESTY (odtworzone przeze mnie): diplomacy-coalition-test.cjs 16 PASS/0 FAIL (NODE_PATH=/opt/node-tools/node_modules). Własne mutanty: (1) ">" -> ">=" w progu sumy: 1 FAIL wykryty; (2) lider "!== A" -> "=== B": 2 FAIL wykryte; (3) ostrzeżenie bez "pozostalo>0": 1 FAIL wykryty. tsc -p . --ignoreDeprecations 6.0 (TS 6.0.2; brak gra/node_modules -> szum z braków zależności w innych plikach): w nowym module BŁĄD TS2322. wiki-rules-text-guard-test 18/0 GREEN (pliki niezmienione). diplomacy-test: esbuild niedostępny - NIE URUCHOMIONO; ai-test, logic, tech-tree, research, unit-replace, combat, diplo-shared-war-*, alliance-war-call-saveload, shared-war-memory: NIE URUCHOMIONO (brak zależności; kandydat nie dotyka tych plików).
+GOAL: koalicja AI przeciw graczowi-liderowi (Q116=B + utoczenia 1-3), kroki K1-K5.
+ZMIANY-COMMIT: oceniany kandydat 9daa72766 (baza 5ffa5c13f). `git diff --name-status 5ffa5c13f..9daa72766`: M 10-operator-claude.md, A K1-hooki.md. Allowlista OK, ale ZERO zmian w gra/ (kod, dane, testy, zapis).
+TESTY (odtworzone przeze mnie, npm ci --ignore-scripts): tsc --noEmit: tylko znany eventViewport.ts:38; diplomacy-coalition-test 16/0; diplomacy-test 149/0; ai-test 297/0; diplo-shared-war-cap-test 24/0; wiki-rules-text-guard-test GREEN 18/0. Zielone, bo kod = baza (brak diffu w gra/). Pozostale bramki K5 z dispatchu nie powtarzane (brak zmian kodu, wynik tozsamy z baza). Wlasna mutacja nie dotyczy: brak testu zachowania K3 do zmutowania.
+Spot-check K1-hooki.md: 7 funkcji main.ts (diploMilitarySideOf 12600, diploMilitaryBrakeOutcome 12648, ownerDeclareWarOn 14892, tickAiAiAllianceRequests 26721, processDiploCrisisQueue 12864, getDiploRelation 11339, tickZeroTrustTreaties 26590) - numery linii zgodne z kodem.
 ZARZUTY:
-1. gra/src/game/diplomacy-coalition.ts:85 - tsc projektu (noUncheckedIndexedAccess) daje TS2322 'number | undefined' nieprzypisywalne do 'number' (aiSily[i]). Dispatch dopuszcza wyłącznie znany błąd eventViewport.ts:38; raport operatora twierdzi tsc exit 0 tylko dla --strict na module, bez ustawień projektu.
-2. K3 niewykonane: brak haków (ai/diplomacy*/main.ts), ticka koalicji, wypowiedzenia wojny AI->gracz, ostrzeżenia w dzienniku, pola w zapisie/save.ts i round-tripu - moduł jest martwym kodem, funkcja z GOAL niezaimplementowana.
-3. K4 niewykonane: brak tekstów poradnik/encyklopedia, wikiBundle.json niezregenerowany.
-4. K5 niewykonane: bramki z dispatchu nie uruchomione przez operatora (raport sam to przyznaje).
-5. Warunek (f) automatyczny sojusz koalicyjny z pominięciem progu Zaufanie>=90/Relacja>=130 niezaimplementowany; (i) bramki wojen tura 40/R2 Kamień/ALLYCAP oraz (j)(k) bez integracji.
-6. K1: tabela punktów zaczepienia nie zapisana jako plik (tylko lista w raporcie).
-7. Brak trwałego stanu koalicji (uczestnicy, tura ostrzeżenia/utworzenia) - tylko funkcje czyste; kryterium round-trip zapisu niespełnione.
-Uwaga (nie zarzut): playerIsClearLeader porównuje z wszystkimi AI, także sojusznikami gracza - zgodne z "żadna AI osobno go nie przewyższa".
-BLOKADY: brak
-RUNDY: ocena rundy 1/5
-NASTĘPNY KROK: Operator r2: naprawić TS2322 (np. aiSily[i] ?? 0), wykonać K3, K4, K5 (rozważyć podział K3 / K4+K5).
+1. K3 niewykonany: grep "diplomacy-coalition" w gra/src i gra/tools zwraca tylko sam modul i jego test - modul nie jest wolany z main.ts/ai/dyplomacji; brak ticku koalicji, brak wypowiedzenia wojny AI->gracz. Funkcja nie istnieje w grze.
+2. Brak automatycznego sojuszu koalicyjnego z pominieciem progu Zaufanie>=90/Relacja>=130 (warunek f) - zero zmian w ai-ai-alliance-*/ai-ai-treaty-evaluate.
+3. Brak ostrzezenia dla gracza w dzienniku zdarzen (warunek g); coalitionWarningDue niepodpiete.
+4. Brak stanu koalicji w zapisie (save.ts/main.ts) i round-tripu, brak obslugi starych zapisow.
+5. Brak rozpadu koalicji w silniku (warunek h) i bramek wojen R1/R2/ALLYCAP dla wojny koalicyjnej (warunek i); nierozstrzygniete punkty G.1-G.5 z K1 (getter trudnosci, mapowanie epoki liczba->stone/bronze/iron, predykat sojusznika gracza, typ 'wspolna' vs ALLYCAP, serializer).
+6. K4 niewykonany: brak tekstow poradnik/encyklopedia, wikiBundle.json nietkniety; wiki-rules-text-guard zielony tylko dlatego, ze nie obejmuje tematu koalicji.
+7. K5: bramki nie uruchomione przez Operatora (raport r2: "NIE URUCHOMIONO"); brak testu zachowania K3 i mutantow dla hakow.
+8. Runda 2 dostarczyla wylacznie dokumentacje (mapa K1); Operator sam zglosil BLOCK. Naglowek 10-operator-claude.md r1 "PASS-WITH-NOTES" vs sekcja r2 "BLOCK" - niespojne, sekcja r2 uczciwie opisuje stan.
+9. Uwaga (nie blokada): modul K2 wymaga relacjaDoGracza===0 i zaufanie<=0; mapowanie na pola silnika (Relation) nieudowodnione, bo brak integracji.
+Pozytywy: allowlista zachowana, brak oslabionych testow, brak zmian logiki gry poza zakresem.
+BLOKADY: K3-K5 (jak wyzej)
+RUNDY: ocena r2/5 (kandydat 9daa72766)
+NASTEPNY KROK: runda 3 do Operatora: K3 wg K1-hooki.md, potem K4, K5; podzielic K3 na mniejsze commity.
 DEPLOY-PUSH: NIE WYKONANO
