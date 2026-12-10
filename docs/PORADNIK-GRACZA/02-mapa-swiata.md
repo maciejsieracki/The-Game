@@ -58,7 +58,7 @@ Każdy heks ma **typ terenu** — decyduje o plonach bazowych i koszcie ruchu:
 | Góry | Kopalnia, złoża metali (po epokach) |
 | Pustynia | Tarasy, warzelnia soli (przy złożu) |
 | Rzeka | Bariera ruchu; sąsiad dla irygacji |
-| Morze, wybrzeże | Łodzie rybackie (w terytorium miasta) |
+| Morze, płytkie morze | Łodzie rybackie (w terytorium miasta) |
 
 Pełna tabela plonów — apendyks B.7 spisu; przypisanie pól do miasta — Część VII §43–44.
 
@@ -312,7 +312,7 @@ Klik docelowy heks — gra pokazuje **trasę** i koszt. Nie wejdziesz na **obce 
 
 ### 13.2. Łodzie rybackie
 
-Po odkryciu Żeglugi możesz budować **Łodzie rybackie** na **wybrzeżu lub morzu w swoim terytorium**. Pole nie musi mieć ławicy ryb. Poza własnym terytorium nie możesz budować tego ulepszenia.
+Po odkryciu Żeglugi możesz budować **Łodzie rybackie** na **płytkim morzu lub morzu w swoim terytorium**. Pole nie musi mieć ławicy ryb. Poza własnym terytorium nie możesz budować tego ulepszenia.
 
 ### 13.3. Transport morski
 

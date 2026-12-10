@@ -424,8 +424,8 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 - Las i wzgórze — drożej; droga — taniej (po wybudowaniu — Część V §31)
 - Rzeka — przeprawa lub most (status mostów v1)
 
-**13.2.** Łodzie rybackie — tylko w terytorium miasta (wybrzeże + morze)
-- **Łódź rybacka** jako ulepszenie — tylko na wybrzeżu w **twoim** terytorium
+**13.2.** Łodzie rybackie — tylko w terytorium miasta (płytkie morze + morze)
+- **Łódź rybacka** jako ulepszenie — tylko na płytkim morzu w **twoim** terytorium
 - Jednostki morskie / transport — zasięg morza przy wybrzeżu miasta
 - Poza terytorium — morze niedostępne dla budowy łodzi (v1)
 
@@ -782,7 +782,7 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 - **Droga** — tańszy ruch wojska i handel (§31.2)
 - **Posterunek** — małe terytorium (promień 3 heksów — Część II §9.1)
 - **Fort** — większe terytorium, obrona
-- **Łódź rybacka** — wybrzeże w terytorium miasta (§13.2)
+- **Łódź rybacka** — płytkie morze w terytorium miasta (§13.2)
 
 **28.5.** **Specjalne:** Warzelnia soli, Glinianka, Wycinka (FREE, usuwa las)
 - **Warzelnia soli** — luksus / handel (rzadki teren)
