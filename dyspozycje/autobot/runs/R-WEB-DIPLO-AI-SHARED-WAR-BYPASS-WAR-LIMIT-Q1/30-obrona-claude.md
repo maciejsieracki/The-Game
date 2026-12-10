@@ -2,47 +2,39 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1
 GOAL: Przyłączenie się komputera do wspólnej wojny (Q120=A) nie podlega limitowi wojen (przyłączający się i atakowany) i nie zajmuje miejsca w limicie późniejszych wojen z własnej inicjatywy. Zwykłe deklaracje wojen pod limitem bez zmian.
-ZMIANY/COMMIT: baza origin/main 12af286086543d03a22202a9352ae11223c0d8c1; kandydat wejściowy 7efaa5373417bd8002f709cf768a47a3db825620 (Operator r1); commit obrony: patrz pole sha w StructuredOutput (ścieżki: gra/src/game/diplomacy-war-limit.ts, gra/src/main.ts, gra/tools/diplo-shared-war-limit-exempt-test.cjs, runs/.../30-obrona-claude.md).
-  - gra/src/game/diplomacy-war-limit.ts: warLimitAllows zwraca true dla typu 'wspolna' (wcześniej typ 'wspolna' był liczony jak 'naturalna' przy bramce).
-  - gra/src/main.ts: declareSharedWarOnX wywołuje applyAllianceObligationsOnWar(b, x, 'wspolna') (sojusznicy wciągnięci wspólną wojną dostają typ 'wspolna', nie 'naturalna').
-  - gra/tools/diplo-shared-war-limit-exempt-test.cjs: nowy test (25 sprawdzeń).
+ZMIANY/COMMIT: baza 12af28608 (origin/main, przodek kandydata); kandydat wejściowy 2e80dbfac (obrona r1 Operatora). Commit obrony r2: patrz pole sha w StructuredOutput.
+  - gra/src/main.ts (declareSharedWarOnX): usunięta bramka warLimitAllowsDeclaration; applyAllianceObligationsOnWar(b, x) wraca do domyślnego typu 'naturalna' (jak w bazie). Para B-X tagowana 'wspolna'. ZMIANA r2: cofnięte rozszerzenie na sojuszników (zarzut 2).
+  - gra/src/game/diplomacy-war-limit.ts: TypWojny + 'wspolna'; parseTypWojny zachowuje 'wspolna'; warLimitAllows zwraca true dla 'wspolna' (po obu stronach); komentarz doprecyzowany do przyłączającego się (ZMIANA r2).
+  - gra/tools/diplo-shared-war-limit-exempt-test.cjs: test 26 sprawdzeń (+1 w r2: sojusznicy bez typu 'wspolna').
+  - dyspozycje/autobot/runs/R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1/30-obrona-claude.md (ten plik).
 
 ODPOWIEDZI NA ZARZUTY:
-1. Brak testu czerwony->zielony (K2) i mutacji (K4): PRZYJMUJĘ. Dodano gra/tools/diplo-shared-war-limit-exempt-test.cjs.
-   - Baza 12af28608 (kopia źródeł w katalogu scratch): 17 pass / 8 fail (czerwony). Fail: parse 'wspolna', 'wspolna' po stronie atakującego, roundtrip meta, collectWarTypes, liczenie naturalnych, brak bramki w declareSharedWarOnX, sojusznicy typu 'wspolna', tag pary 'wspolna'.
-   - Kandydat (ta poprawka): 25 pass / 0 fail.
-   - Mutacje na kopii kandydata (każda wykryta):
-     M1 przywrócona bramka warLimitAllowsDeclaration w declareSharedWarOnX -> 24/1 FAIL.
-     M2 usunięty wyjątek 'wspolna' w warLimitAllows -> 24/1 FAIL.
-     M3 'wspolna' liczona jako 'naturalna' w countWarsOfType -> 20/5 FAIL.
-     M4 'naturalna' zawsze dozwolona -> 22/3 FAIL (zwykłe deklaracje pod limitem zablokowane w testach).
-2. Brak pomiaru K6 (liczba wojen wspólnych, sojuszy AI<->AI, kaskada, tempo tury): PRZYJMUJĘ, NIE ZMIERZONO. Pomiar 6 partii AUTO (Trudny, 8 cywilizacji, 60 tur, ziarna 4242/7/1337/123; 100 tur 4242/7) wymaga zbudowanej gry i live harnessu; w tej rundzie nie uruchomiono (brak gra/node_modules, patrz pkt 5). Kaskada wojen AI<->AI po zmianie NIE ZBADANA. To jest główne otwarte ryzyko tej poprawki.
-3. Brak testu save-roundtrip dla tagu 'wspolna': PRZYJMUJĘ CZĘŚCIOWO. Test 'meta roundtrip' przechodzi JSON.parse(JSON.stringify(...)) na obiekcie z withWarTyp(...,'wspolna') i getWarTypFromMeta zwraca 'wspolna'. Serializacja pary w main.ts (ok. l. 33245, pairMeta: JSON.parse(JSON.stringify(m))) kopiuje cały obiekt, więc pole przeżywa zapis. Nie testowano pełnego zapisu i wczytania gry (NIE ZMIERZONO w przeglądarce).
-4. Sojusznicy wciągnięci wspólną wojną dostają 'naturalna' i blokują się limitem: PRZYJMUJĘ i NAPRAWIONO. declareSharedWarOnX przekazuje teraz 'wspolna' do applyAllianceObligationsOnWar, a warLimitAllows przepuszcza 'wspolna'. Konsekwencja GRY (do decyzji orkiestratora): sojusznicy wciągnięci wspólną wojną też nie są blokowani limitem i ich wojna nie zajmuje miejsca w limicie naturalnych. Uznałem to za wynik Q120=A (przyłączenie do wspólnej wojny), ale to rozszerzenie zakresu względem literalnego GOAL (który mówi o przyłączającym się B i atakowanym X). Jeśli właściciel chce, by sojusznicy byli limitowani, trzeba wrócić do 'naturalna' dla applyAllianceObligationsOnWar i usunąć tę zmianę. Wtedy test pkt 7 (sojusznicy z typem 'wspolna') trzeba zmienić.
-5. STATUS BLOCK (npm ci zakazane): ODRZUCAM. Dispatch (00-dispatch.md, sekcja ZAKAZY) wprost zabrania "npm ci --ignore-scripts". Operator poprawnie nie uruchomił npm ci. Evaluator uruchomił je wbrew dispatchowi. Nie wprowadzam tego wyjątku bez decyzji orkiestratora. Skutek: w worktree nie ma gra/node_modules ani esbuild, więc istniejące testy war-limit-* (esbuild) i logic-test/tsc z dispatchu NIE WYKONANE. Zamiast tego nowy test korzysta z kompilatora TypeScript (transpileModule) i działa bez node_modules: NODE_PATH=/opt/node22/lib/node_modules node tools/diplo-shared-war-limit-exempt-test.cjs.
-   Dodatkowo: global tsc (--ignoreConfig, bundler, skipLibCheck, strict) dla src/game/diplomacy-war-limit.ts: brak błędów w tym module. Błędy są tylko w src/render/* (brak modułu 'three', brak node_modules) i nie dotyczą zmienionych plików. main.ts NIE przeszedł osobnego tsc (zależności całej gry nieobecne); zmiana w main.ts to jedna linia wywołania z literałem 'wspolna' zgodnym z typem TypWojny.
+1. Brak pomiaru K6 (6 partii AUTO, baza vs kandydat; sojusze AI-AI, wspólne wojny, kaskada, tempo tury): PRZYJMUJĘ. NIE ZMIERZONO w tej rundzie. Harness (ai-ai-alliance-measure-run.cjs + analyze) istnieje i wymaga bundla budowanego poza repo oraz live Playwright (kilkadziesiąt minut na partię). Nie uruchomiłem go w tej rundzie, więc kryterium K6 pozostaje otwarte. Wynik tego tematu nie jest dowodem braku kaskady. Orkiestrator musi zaplanować pomiar (maksimum: Trudny, 8 cywilizacji, 60 tur ziarna 4242/7/1337/123; 100 tur 4242/7) i uruchomić go przed READY_FOR_DEPLOY.
+2. Rozszerzenie zakresu (sojusznicy wciągnięci wspólną wojną dostają typ 'wspolna'): PRZYJMUJĘ i COFAM. Sojusznicy wracają do typu 'naturalna' (stan bazy). Teraz zakres jest zgodny z GOAL: wolne od limitu są tylko przyłączający się i atakowany. Czy sojusznicy mają być wolni od limitu, to decyzja gry dla właściciela (pytanie ABC), a nie Operatora. Dowód: gra/src/main.ts, declareSharedWarOnX, wywołanie applyAllianceObligationsOnWar(b, x) bez trzeciego argumentu; test sekcja 7 sprawdza brak 'wspolna' dla sojuszników (wynik 26/0).
+3. Test pkt 7 sprawdza tylko tekst źródła (includes): PRZYJMUJĘ. Test wykonawczy declareSharedWarOnX wymagałby bootu main.ts (cała gra), NIE ZMIERZONO. Test sprawdza teraz dokładną sygnaturę wywołań (z bramką / bez bramki, typ sojuszników, tag pary). Pozostałe sekcje 1-6 wykonują prawdziwy kod modułu diplomacy-war-limit.ts (transpilacja TS, bez mocków).
+4. war-limit-ai-natural-test czerwony 14/1 ('bramka sojusznika dostaje pendingPrincipal'): PRZYJMUJĘ jako fakt, ODRZUCAM jako regresję tej zmiany. Dowód: ten sam wynik 14/1 na bazie 12af28608 (wg Evaluatora, ten sam test); po cofnięciu zmiany dla sojuszników test nadal daje 14/1 (uruchomione w tej rundzie, gra/tools/war-limit-ai-natural-test.cjs). Fail przedistniejący, nie naprawiany w tym temacie (poza zakresem). Opisany w BLOKADACH jako dług do osobnego tematu.
+5. Rozbieżność BAZA = KANDYDAT = 2e80dbfac (pusty diff): PRZYJMUJĘ wyjaśnienie. Pole BAZA w dispatchu było błędne (wskazywało kandydat, nie bazę). Prawdziwa baza to 12af28608 (przodek origin/main, sprawdzone git merge-base). Diff względem 12af28608 obejmuje 5 plików, wszystkie w allowliście, zgodnie z oceną Evaluatora. Diff obrony r2 pokazuje się przez git diff 2e80dbfac..<sha obrony>.
 
-TESTY:
-- Nowy test, kandydat: 25 pass / 0 fail (node tools/diplo-shared-war-limit-exempt-test.cjs, z NODE_PATH=/opt/node22/lib/node_modules).
-- Nowy test, baza 12af28608: 17 pass / 8 fail (czerwony, K2).
-- Mutacje M1–M4: wszystkie wykryte (patrz pkt 1).
-- Global tsc na diplomacy-war-limit.ts: 0 błędów w zmienionym module.
-- git diff --check: wykonane przed commitem (patrz sekcja DEPLOY/PUSH).
-- Logic-test, tech-tree, research, unit-replace, combat, diplomacy 149/0, ai-test 297/0, war-limit-unit/truce-count/ai-natural, ALLY1A/1B/1D/EPOCH: NIE WYKONANO (brak gra/node_modules i esbuild; npm ci zakazane w dispatchu).
+TESTY (uruchomione w tej rundzie, worktree na commicie 2e80dbfac + zmiany r2):
+- node tools/diplo-shared-war-limit-exempt-test.cjs (NODE_PATH=/opt/node22/lib/node_modules): 26 pass / 0 fail.
+- node tools/war-limit-unit-test.cjs: limit suite OK; mutants detected 4/4 + wiring 4/4.
+- node tools/war-limit-truce-count-test.cjs: 19 pass / 0 fail.
+- node tools/ai-ai-alliance-limit-audit.cjs: M5 WYKRYTY.
+- node tools/ai-ai-alliance-proposal-exec-test.cjs: WSZYSTKO ZIELONE.
+- node tools/war-limit-ai-natural-test.cjs: PASS 14 / FAIL 1 (przedistniejący, zob. pkt 4).
+- git diff --check: rc=0.
 - K6 pomiar 6+2 partii AUTO: NIE ZMIERZONO.
-- save.ts pełny roundtrip w grze: NIE ZMIERZONO.
+- Pełny roundtrip zapisu w grze: NIE ZMIERZONO.
+- Test wykonawczy declareSharedWarOnX: NIE ZMIERZONO (wymaga bootu gry).
 
 BLOKADY:
-(1) Brak gra/node_modules w worktree (npm ci --ignore-scripts zakazane w dispatchu). Orkiestrator musi zdecydować, czy dostarczyć środowisko, a wtedy uruchomić istniejące testy war-limit-* i bramki z dispatchu.
-(2) K6 (pomiar w grze): NIE ZMIERZONO. Nie wiadomo, czy usunięcie bramki po obu stronach dla wspólnej wojny nie wywoła kaskady wojen AI<->AI. Bez pomiaru wynik nie spełnia kryteriów końca ALLYLIMIT.
-(3) Decyzja gry (pkt 4): czy sojusznicy wciągnięci wspólną wojną mają być wolni od limitu. Zmiana wpływa na mechanikę, więc to pytanie do orkiestratora/właściciela, a nie decyzja Operatora.
-(4) Konflikt z tematem na main.ts (ok. l. 14634, declareSharedWarOnX) — uwaga z dispatchu, bez zmian w tej rundzie.
+(1) K6 (pomiar w grze) NIE ZMIERZONO: otwarte ryzyko kaskady wojen AI-AI. Kryterium K6 nie spełnione.
+(2) Decyzja gry: czy sojusznicy wciągnięci wspólną wojną mają być wolni od limitu (obecnie NIE, zgodnie z GOAL). Pytanie ABC do właściciela.
+(3) Dług przedistniejący: war-limit-ai-natural-test 14/1 (bramka sojusznika, pendingPrincipal) — poza tym tematem.
+(4) Test wiringu main.ts jest tekstowy (pkt 3).
 
-RUNDY: 3/5 (r1 Operator BLOCK bez kodu; r2 Operator BLOCK z K1-K3 w worktree; obrona r1 = ta runda, zarzuty 1-5).
+RUNDY: 4/5 (r1 Operator BLOCK bez kodu; r2 Operator BLOCK z K1-K3; obrona r1 = zarzuty 1-5 z poprzedniej rundy; obrona r2 = ta runda, wprowadzona zmiana pkt 2).
 
-NASTĘPNY KROK: (a) orkiestrator decyduje o środowisku gra/node_modules (npm ci --ignore-scripts w worktree albo dostarczenie) i uruchamia Evaluator na pełnym zestawie bramek; (b) pomiar K6 na maksymalnym poziomie (Trudny, dyplomacja trudna, 8 cywilizacji, 60 tur x 4242/7/1337/123; 100 tur x 4242/7), baza 12af28608 vs kandydat, z liczbami z surowego wyjścia; (c) decyzja gry z pkt 4.
-
-ZAŁOŻENIA:
-- Maksymalny poziom dla testu: test działa na logice modułu i na źródle main.ts, bez zależności od poziomu trudności. Dla pomiaru K6 maksimum to Trudny (wg dispatchu).
+NASTĘPNY KROK: (a) orkiestrator: pomiar K6 (harness ai-ai-alliance-measure-run.cjs, baza 12af28608 vs kandydat, maksimum) z liczbami z surowego wyjścia analizatora; (b) pytanie ABC o sojuszników wspólnej wojny (wolni od limitu czy nie) — zgodnie z obecnym kodem: nie; (c) Evaluator na commicie obrony r2.
 
 DEPLOY/PUSH: NIE WYKONANO
