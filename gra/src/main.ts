@@ -15719,6 +15719,22 @@ async function boot(): Promise<void> {
       // trakcie gry) -- patrz tam.
     }
 
+    /**
+     * R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1 (K-HS1=A): zasłona „Kliknij aby kontynuować”
+     * przy KAŻDYM przejściu aktywnego fotela na INNEGO człowieka w produkcji (advanceSeat --
+     * kolejny fotel w rundzie; endActiveHumanTurn -- nowa runda wraca na pierwszy fotel).
+     * Gra jednoosobowa i ten sam fotel: bez zasłony. Zasłona przykrywa planszę do kliknięcia.
+     * / EN: hot-seat handoff veil in production; no-op for single-player or same seat.
+     */
+    function showHotSeatVeilOnSeatChange(fromId: number, toId: number): void {
+      if (humanSeats.humanOwnerIds.length < 2) return;
+      if (fromId === toId) return;
+      showHotSeatHandoff(
+        { fromLabel: ownerDiploLabel(fromId), toLabel: ownerDiploLabel(toId) },
+        () => hideHotSeatHandoff(),
+      );
+    }
+
     overlayDepositEra = player.era;
     fillAiOwnerCivMap(_menuCivId, _gameSeed);
 
@@ -50809,6 +50825,8 @@ async function boot(): Promise<void> {
         // PIERWSZEGO fotela ludzkiego. No-op dla gry jednoosobowej i dla single-seat
         // (switchActiveHuman ma wczesny return gdy cel == już aktywny fotel).
         switchActiveHuman(humanSeats.humanOwnerIds[0]!);
+        // R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1: nowa runda wraca na pierwszy fotel -- zasłona.
+        showHotSeatVeilOnSeatChange(humanOwnerId, humanSeats.humanOwnerIds[0]!);
         } catch (errEndTurn) {
           console.error('[EndTurn] Blad przejscia tury:', errEndTurn);
         } finally {
@@ -50889,6 +50907,9 @@ async function boot(): Promise<void> {
     // call-site'y (HUD "Zakończ turę", __eraTestDebug.endTurn, skrót klawiszowy "N")
     // wołają TĘ funkcję, nie triggerPlayerEndTurn()/endActiveHumanTurn() bezpośrednio.
     function advanceSeat(): void {
+      // R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1: otwarta zasłona przekazania blokuje koniec tury
+      // (klawisz N, HUD) -- plansza następnego fotela nie może się zmienić przed kliknięciem.
+      if (isHotSeatHandoffOpen()) return;
       // R-WEB-ENDTURN-BATTLE-DEADLOCK-Q1: sprzątanie kolejki odłożonych bitew PRZED bramką.
       // Bramka poniżej odrzuca klik, gdy hasPendingAutoPreBattle(); a healStuck... żyje w
       // endActiveHumanTurn() -- czyli ZA bramką i nigdy nie była osiągalna przy zablokowanej
@@ -50963,6 +50984,7 @@ async function boot(): Promise<void> {
         if (isAwaitingFirstPlayerCity()) beginOnboardingFoundCity();
         // R-WEB-EVENTS-DEFER-TO-TURN-START-Q1 (hot-seat): odlozone modale fotela WCHODZACEGO w ture.
         flushDeferredNotices();
+        showHotSeatVeilOnSeatChange(activeId, nextSeat);
         return;
       }
       // Wszystkie fotele skończyły turę w tej rundzie -- reset PRZED wołaniem
