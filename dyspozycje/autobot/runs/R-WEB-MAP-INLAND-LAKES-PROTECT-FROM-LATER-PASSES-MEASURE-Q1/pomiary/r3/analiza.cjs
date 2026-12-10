@@ -1,6 +1,6 @@
 // Zestawienie wynikow pomiaru Q1 r3 (czyta out/wyniki.jsonl; linie JSON z entry.ts).
 const fs = require('fs');
-const path = process.argv[2] || '/home/user/vb-lakes-r3/out/wyniki.jsonl';
+const path = process.argv[2] || (process.env.VB_K ? process.env.VB_K + '/out/wyniki.jsonl' : 'out/wyniki.jsonl');
 const rows = fs.readFileSync(path, 'utf8').split('\n').filter((l) => l.trim().startsWith('{')).map((l) => JSON.parse(l));
 const by = {};
 for (const r of rows) (by[r.variant] ??= []).push(r);

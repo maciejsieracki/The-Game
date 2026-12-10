@@ -1,6 +1,6 @@
 #!/bin/bash
 # Pomiar Q1 r3: base vs v3 (ochrona N) na kopii poza repo. Kontynenty, worldDensity high (entry.ts).
-K=/home/user/vb-lakes-r3
+K=${VB_K:?ustaw VB_K na katalog kopii pomiarowej poza repo}
 OUT=$K/out
 mkdir -p $OUT
 : > $OUT/wyniki.jsonl

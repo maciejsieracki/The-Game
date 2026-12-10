@@ -1,5 +1,5 @@
 #!/bin/bash
-K=/home/user/vb-lakes-r3
+K=${VB_K:?ustaw VB_K na katalog kopii pomiarowej poza repo}
 OUT=$K/out
 LOG=$OUT/przebieg-v4b.log
 : > $LOG
