@@ -10,6 +10,7 @@
  *  - konnica zwarciowa zadaje cios wrecz (cavStrikes > 0 w bitwach z nia) i po ciosie moze odskoczyc (cavHops >= 1 w sumie);
  *  - kontrola: jednostki spoza wyjatku po ciosie wrecz nie ruszaja sie (postStrikeMoveNonExempt = 0) we wszystkich bitwach;
  *  - piechota nadal sie zwiera (lockedStrikes > 0 w sumie);
+ *  - konnica strzelecka i rydwany nadal wiaza sie w zwarciu (ctrlBound > 0 w sumie, poza wyjatkiem);
  *  - violations konnicy zwarciowej = 0 (brak komunikatow "konnica zwiazana");
  *  - brak bledow stron (pageErrors).
  * Uruchom z gra/: node tools/battle-cavalry-melee-exception-test.cjs
@@ -22,17 +23,20 @@ const BATTLES = [
   // trzy typy konnicy zwarciowej (Jeździec chiński, Konnica lancowa asyryjska, Konnica) vs piechota i konnica
   'mode=battle&seed=12&atk=Jeździec chiński:3,Konnica lancowa asyryjska:3,Wojownik tyrreński:4&def=Wojownik tyrreński:6,Konnica:2&max=240000',
   // kontrola: konnica strzelecka i rydwany (poza wyjatkiem) -- bez zmian
-  'mode=battle&seed=13&atk=Konnica łucznicza asyryjska:3,Rydwan egipski:2,Jeździec z oszczepami:2&def=Wojownik tyrreński:5&max=240000',
+  'mode=battle&seed=13&atk=Konnica łucznicza asyryjska:3,Rydwan egipski:2,Jeździec z oszczepami:2,Rydwan konny:2&def=Wojownik tyrreński:5&max=240000',
   // konnica zwarciowa vs Triari (wyjatek rzymski) i konnica
   'mode=battle&seed=14&atk=Konnica:4,Triari:3&def=Wojownik tyrreński:4,Konnica:3&max=240000',
+  // kontrola: konnica strzelecka i rydwany (poza wyjatkiem) -- wiecej ziaren, zeby mutacje wyjatku mialy szanse sie ujawnic
+  'mode=battle&seed=15&atk=Konnica łucznicza asyryjska:5,Jeździec z oszczepami:4&def=Wojownik tyrreński:6&max=240000',
+  'mode=battle&seed=16&atk=Rydwan konny:4,Rydwan sumeryjski:2&def=Wojownik tyrreński:6&max=240000',
 ];
 const CAV_BATTLES = [0, 1, 3];
-const CONTROL = 2;
+const CONTROL = [2, 4, 5];
 
 (async () => {
   const fails = [];
   const results = await runProbes(BATTLES, { maxMs: 260000 });
-  const agg = { cavStrikes: 0, cavHops: 0, lockedStrikes: 0 };
+  const agg = { cavStrikes: 0, cavHops: 0, lockedStrikes: 0, ctrlBound: 0 };
   BATTLES.forEach((q, i) => {
     const r = results[q] && results[q].result;
     if (!r) { fails.push(`bitwa ${i}: brak wyniku`); return; }
@@ -45,12 +49,14 @@ const CONTROL = 2;
       agg.cavStrikes += s.cavStrikes || 0; agg.cavHops += s.cavHops || 0;
     }
     agg.lockedStrikes += s.lockedStrikes || 0;
+    if (CONTROL.includes(i)) agg.ctrlBound += s.ctrlBound || 0;
     for (const v of r.V || []) if (/konnica zwiazana/.test(v)) fails.push(`${tag}: ${v}`);
-    if (i === CONTROL && (s.cavStrikes || 0) !== 0) fails.push(`${tag}: kontrola zawiera konnice zwarciowa (cavStrikes=${s.cavStrikes})`);
+    if (CONTROL.includes(i) && (s.cavStrikes || 0) !== 0) fails.push(`${tag}: kontrola zawiera konnice zwarciowa (cavStrikes=${s.cavStrikes})`);
     console.log('BITWA ' + q.slice(0, 90) + ' ' + JSON.stringify({ rounds: r.rounds, alive: r.alive, cavStrikes: s.cavStrikes, cavBound: s.cavBound, cavHops: s.cavHops, lockedStrikes: s.lockedStrikes, postStrikeMoveNonExempt: s.postStrikeMoveNonExempt, violations: r.violations, ms: r.ms }));
   });
   if (!(agg.cavStrikes >= 3)) fails.push(`pokrycie: ciosy konnicy zwarciowej ${agg.cavStrikes} (ma byc >= 3)`);
   if (!(agg.cavHops >= 1)) fails.push(`konnica zwarciowa nie odskoczyla po ciosie ani razu (cavHops=${agg.cavHops})`);
+  if (!(agg.ctrlBound >= 1)) fails.push(`kontrola: konnica strzelecka/rydwany nie wiaza sie w zwarciu (ctrlBound=${agg.ctrlBound}, ma byc >= 1)`);
   if (!(agg.lockedStrikes >= 1)) fails.push(`piechota nie zwiera sie (lockedStrikes=${agg.lockedStrikes})`);
   const pe = Object.values(results).flatMap(x => x.pageErrors || []);
   if (pe.length) fails.push('pageErrors: ' + pe.slice(0, 3).join(' | '));

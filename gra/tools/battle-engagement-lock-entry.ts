@@ -328,7 +328,7 @@ async function runBattle(): Promise<any> {
   const V: string[] = [];
   const stat: Record<string, any> = { lockedStrikes: 0, lockedMovesAttempted: 0, moves: 0, melee: 0, ranged: 0, romanHops: 0, latchRound: -1, rangedWhileEngaged: 0, strikesOnNonFirst: 0, postStrikeMoveNonExempt: 0, wrongTarget: 0,
     // konnica zwarciowa (Q108=B): ciosy, zwiazania przez wroga (ma byc 0) i ruchy po ciosie wrecz (ma byc > 0 przy zmianie)
-    cavStrikes: 0, cavBound: 0, cavHops: 0,
+    cavStrikes: 0, cavBound: 0, cavHops: 0, ctrlBound: 0, chariotBound: 0,
     // B3 (salwa hybryd): niezmienniki liczone na zdarzeniach silnika; stan kazdej jednostki hybrydowej.
     salvos: 0, salvoLog: [] as any[], hybSalvoUnits: 0, hybMeleeUnits: 0, hybEngagedNoSalvo: 0, hybNonAdj: 0, hybShotNoSpend: 0, hybMeleeBeforeSalvoRound: 0, salvoUnfollowed: 0 };
   const exemptNames = new Set(['hastati', 'evocati', 'triari']);
@@ -345,6 +345,10 @@ async function runBattle(): Promise<any> {
   // Konnica, Jezdziec chinski, Konnica lancowa asyryjska. Konnica strzelecka (Konnica lucznicza, Jezdziec z oszczepami) i rydwany poza lista.
   const CAV_MELEE = new Set(['konnica', 'jezdziec chinski', 'konnica lancowa asyryjska']);
   const isCav = (u: any): boolean => CAV_MELEE.has(normN(String(u.bu.stats?.['Jednostka'] ?? u.bu.nazwa ?? '')));
+  // kontrola (poza wyjatkiem): konnica strzelecka i rydwany NADAL wiaza sie w zwarciu (ctrlBound > 0 w sumie)
+  const CTRL_BOUND = new Set(['konnica lucznicza asyryjska', 'jezdziec z oszczepami']);
+  const CHARIOT = new Set(['rydwan konny', 'rydwan sumeryjski']);
+  const isCtrl = (u: any): boolean => CTRL_BOUND.has(normN(String(u.bu.stats?.['Jednostka'] ?? u.bu.nazwa ?? '')));
   const isExempt = (u: any) => exemptNames.has(String(u.bu.stats?.['Jednostka'] ?? '').toLowerCase()) || isCav(u);
   const adjEng = (u: any) => scene._liveEngagers(u).filter((e: any) => scene._canStrikeTargetFrom(u, u.q, u.r, e));
   const oMove = scene._doMove.bind(scene);
@@ -384,7 +388,11 @@ async function runBattle(): Promise<any> {
     }
     const res = oEngage(a, d);
     // konnica zwarciowa nie moze byc wiazana przez wroga (wyjatek Q108=B): zywy wiazacy = naruszenie
-    if (!scene._autoBatchPlanning) for (const x of [a, d]) if (isCav(x) && scene._liveEngagers(x).length > 0) { stat.cavBound++; V.push(`konnica zwiazana ${x.bu.id}`); }
+    if (!scene._autoBatchPlanning) for (const x of [a, d]) {
+      if (isCav(x) && scene._liveEngagers(x).length > 0) { stat.cavBound++; V.push(`konnica zwiazana ${x.bu.id}`); }
+      if (isCtrl(x) && scene._liveEngagers(x).length > 0) stat.ctrlBound++;
+      if (CHARIOT.has(normN(String(x.bu.stats?.['Jednostka'] ?? x.bu.nazwa ?? ''))) && scene._liveEngagers(x).length > 0) stat.chariotBound++;
+    }
     return res;
   };
   const oRanged = scene._doRangedAttack.bind(scene);

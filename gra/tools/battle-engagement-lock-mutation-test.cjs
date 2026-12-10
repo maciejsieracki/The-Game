@@ -15,7 +15,7 @@ const MUTATIONS = [
   ['ENGAGE_BOTH', [['link(d, a); // /*ENGAGE_BOTH*/', '']], ['lock-to-death', 'after-strike-stand-vs-roman', 'ranged-d1-d2']],
   ['NO_SHOOT_ENGAGED', [['const shoots = canShoot(attacker) && this._liveEngagers(attacker).length === 0; // /*NO_SHOOT_ENGAGED*/', 'const shoots = canShoot(attacker);']], ['ranged-d1-d2', 'mounted-ranged-locked']],
   ['LATCH_RANGED', [['(!u.rangedBase || !canShoot(u) || this._liveEngagers(u).length > 0 /*LATCH_RANGED*/)', '!u.rangedBase']], ['ranged-ammo-exhausted-and-latch', 'latch-ranged-only-engaged']],
-  ['STAND_AFTER_MELEE', [['ru.struckMelee && !isRomanManipleExempt(ru) /*STAND_AFTER_MELEE*/', 'false']], ['after-strike-stand-vs-roman']],
+  ['STAND_AFTER_MELEE', [['ru.struckMelee && !isRomanManipleExempt(ru) && !isMeleeCavalryExempt(ru) /*STAND_AFTER_MELEE*/', 'false']], ['after-strike-stand-vs-roman']],
   ['LOCK_STEP', [['if (this._engagedLockStep(ru, done)) return; // /*LOCK_STEP*/', '']], ['ranged-d1-d2', 'mounted-ranged-locked', 'manual-order-refused']],
   ['LOCK_ONE_STRIKE', [['ru.lockStruckRound === this.roundNo /*LOCK_ONE_STRIKE*/', 'false']], ['lock-one-strike-no-latch']],
   ['LOCK_ORDER_REFUSE', [['{ lockedRefused++; continue; }', '{ }']], ['manual-order-refused']],

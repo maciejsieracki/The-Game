@@ -1607,6 +1607,19 @@ const ROMAN_MANIPLE_EXEMPT_NAMES: ReadonlySet<string> = new Set(['hastati', 'evo
 function isRomanManipleExempt(ru: RuntimeBattleUnit): boolean {
   return ROMAN_MANIPLE_EXEMPT_NAMES.has(normName(String((ru.bu.stats as any)?.['Jednostka'] ?? ru.bu.nazwa ?? '')).trim());
 }
+/**
+ * Konnica zwarciowa (Q108=B, R-WEB-BATTLE-CAVALRY-MELEE-HIT-AND-RUN-EXCEPTION-Q1): jednostka konna BEZ ataku dystansowego
+ * (units.json Typ "Mount", "Atak dystansowy" 0 / brak; np. Konnica, Jezdziec chinski, Konnica lancowa asyryjska).
+ * Rydwany i konnica strzelecka (Atak dystansowy > 0, hybryda) sa POZA wyjatkiem -- ich zasady sa osobne.
+ */
+function isMeleeCavalryExempt(ru: RuntimeBattleUnit): boolean {
+  const bu = ru.bu;
+  const name = normName(String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa ?? ''));
+  const cat = normName(String(bu.kategoria ?? ''));
+  if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return false;
+  const mounted = normName(String((bu.stats as any)?.['Typ'] ?? '')) === 'mount' || cat === 'konnica';
+  return mounted && attackRange(bu) === 0;
+}
 function isSiegeUnit(bu: BattleUnit): boolean {
   const typ = String((bu.stats as any)?.['Typ'] ?? '').trim();
   if (typ === 'Siege') return true;
@@ -9402,6 +9415,7 @@ export class BattleScene {
   private _engageMelee(a: RuntimeBattleUnit, d: RuntimeBattleUnit): void {
     const link = (x: RuntimeBattleUnit, y: RuntimeBattleUnit): void => {
       if (isRomanManipleExempt(x)) return; // /*ROMAN_EXEMPT_LINK*/
+      if (isMeleeCavalryExempt(x)) return; // /*CAV_EXEMPT_LINK*/
       if (!x.engagedWith) x.engagedWith = [];
       if (!x.engagedWith.includes(y)) x.engagedWith.push(y);
     };
@@ -9462,8 +9476,8 @@ export class BattleScene {
     const doctrine = this._effectiveMetaForUnit(ru).doctrine;
     if (doctrine === 'defensive' || doctrine === 'skirmish') { done(); return; }
     // USTALENIA Z1/Z3 (2026-12-07): po ciosie WRECZ jednostka spoza wyjatku rzymskiego STOI (zwarta, bez ruchu i bez zmiany kata).
-    // Wyjatek (Hastati, Evocati, Triari) zachowuje dotychczasowa regule zmiany kata.
-    if (ru.struckMelee && !isRomanManipleExempt(ru) /*STAND_AFTER_MELEE*/) { ru.postStrikeBlocked = true; done(); return; }
+    // Wyjatek (Hastati, Evocati, Triari; konnica zwarciowa Q108=B) zachowuje regule zmiany kata / odskoku po ciosie.
+    if (ru.struckMelee && !isRomanManipleExempt(ru) && !isMeleeCavalryExempt(ru) /*STAND_AFTER_MELEE*/) { ru.postStrikeBlocked = true; done(); return; }
     const alive = (u: RuntimeBattleUnit | null): u is RuntimeBattleUnit => !!u && !u.dead && !u.fadingOut && !u.removed && !u.routed;
     const stay = (): void => {
       /*CONT_REATTACK*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony drugim ciosem w tej samej turze
