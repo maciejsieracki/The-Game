@@ -106,9 +106,9 @@ if (endBody) {
 
 // 4. Zasłona NIE jest wołana z żadnego innego miejsca produkcyjnego poza helperem/tymi dwoma.
 const callCount = (main.match(/showHotSeatVeilOnSeatChange\(/g) || []).length;
-// definicja (1) + advanceSeat (1) + endActiveHumanTurn (1) = 3
-check('showHotSeatVeilOnSeatChange wołana dokładnie w 2 miejscach produkcyjnych (+ definicja)',
-  callCount === 3, 'wystąpień=' + callCount);
+// definicja (1) + advanceSeat (1) + endActiveHumanTurn (1) + loadGameFromSlot (1, K3 LIVE-AND-LOAD) = 4
+check('showHotSeatVeilOnSeatChange wołana dokładnie w 3 miejscach produkcyjnych (+ definicja)',
+  callCount === 4, 'wystąpień=' + callCount);
 
 // 5. Moduł zasłony nadal eksportuje to, czego używa produkcja.
 check('hotSeatHandoff.ts eksportuje isHotSeatHandoffOpen',
