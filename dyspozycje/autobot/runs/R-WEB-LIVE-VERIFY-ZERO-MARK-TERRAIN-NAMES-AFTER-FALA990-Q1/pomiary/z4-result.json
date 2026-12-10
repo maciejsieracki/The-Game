@@ -1,0 +1,121 @@
+{
+  "stockBefore": 4,
+  "pushId": "negot-handel-0-1-t1-1000",
+  "tableBefore": [
+    {
+      "id": "negot-handel-0-1-t1-1000",
+      "actionId": "handel",
+      "proposer": 0,
+      "responder": 1,
+      "awaiting": 1,
+      "cities": 0
+    }
+  ],
+  "saveId": true,
+  "idbAfterSave": {
+    "dbs": [
+      {
+        "name": "thegame-fsa",
+        "stores": [
+          "handles"
+        ]
+      },
+      {
+        "name": "thegame-saves",
+        "stores": [
+          "kv"
+        ]
+      }
+    ],
+    "hits": 2,
+    "snippets": [
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "text": "\":\\\"reczny\\\",\\\"budowaLista\\\":[],\\\"rationMigratedV114\\\":true,\\\"poziomRacji\\\":4,\\\"wzrostUlamkowy\\\":0,\\\"turyBezDoplaty\\\":0,\\\"hungerLossUlamkowy\\\":0,\\\"surowce\\\":{\\\"ruda_zelaza\\\":4},\\\"postepBudynkowUsuniete\\\":{}},{\\\"id\\\":\\\"city_enemy_1\\\",\\\"owner"
+      },
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "text": "egot-handel-0-1-t1-1000\\\",\\\"proposerOwnerId\\\":0,\\\"responderOwnerId\\\":1,\\\"actionId\\\":\\\"handel\\\",\\\"payload\\\":{\\\"giveItems\\\":[{\\\"typ\\\":\\\"surowiec_ilosc\\\",\\\"id\\\":\\\"ruda_zelaza\\\",\\\"ilosc\\\":2}]},\\\"round\\\":1,\\\"awaitingOwnerId\\\":1,\\\"authorOwnerId\\\""
+      }
+    ],
+    "errors": [],
+    "giveItemsList": [
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "key": null,
+        "arr": "\"giveItems\":[{\"typ\":\"surowiec_ilosc\",\"id\":\"ruda_zelaza\",\"ilosc\":2}]"
+      }
+    ]
+  },
+  "turaRows": 1,
+  "tableAfterLoad": [
+    {
+      "id": "negot-handel-0-1-t1-1000",
+      "actionId": "handel",
+      "proposer": 0,
+      "responder": 1,
+      "awaiting": 1,
+      "cities": 0
+    }
+  ],
+  "stockAfterLoad": 4,
+  "resaveId": true,
+  "idbAfterLoadResave": {
+    "dbs": [
+      {
+        "name": "thegame-fsa",
+        "stores": [
+          "handles"
+        ]
+      },
+      {
+        "name": "thegame-saves",
+        "stores": [
+          "kv"
+        ]
+      }
+    ],
+    "hits": 4,
+    "snippets": [
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "text": "\":\\\"reczny\\\",\\\"budowaLista\\\":[],\\\"rationMigratedV114\\\":true,\\\"poziomRacji\\\":4,\\\"wzrostUlamkowy\\\":0,\\\"turyBezDoplaty\\\":0,\\\"hungerLossUlamkowy\\\":0,\\\"surowce\\\":{\\\"ruda_zelaza\\\":4},\\\"postepBudynkowUsuniete\\\":{}},{\\\"id\\\":\\\"city_enemy_1\\\",\\\"owner"
+      },
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "text": "egot-handel-0-1-t1-1000\\\",\\\"proposerOwnerId\\\":0,\\\"responderOwnerId\\\":1,\\\"actionId\\\":\\\"handel\\\",\\\"payload\\\":{\\\"giveItems\\\":[{\\\"typ\\\":\\\"surowiec_ilosc\\\",\\\"id\\\":\\\"ruda_zelaza\\\",\\\"ilosc\\\":2}]},\\\"round\\\":1,\\\"awaitingOwnerId\\\":1,\\\"authorOwnerId\\\""
+      },
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "text": "\":\\\"reczny\\\",\\\"budowaLista\\\":[],\\\"rationMigratedV114\\\":true,\\\"poziomRacji\\\":4,\\\"wzrostUlamkowy\\\":0,\\\"turyBezDoplaty\\\":0,\\\"hungerLossUlamkowy\\\":0,\\\"surowce\\\":{\\\"ruda_zelaza\\\":4},\\\"postepBudynkowUsuniete\\\":{}},{\\\"id\\\":\\\"city_enemy_1\\\",\\\"owner"
+      },
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "text": "egot-handel-0-1-t1-1000\\\",\\\"proposerOwnerId\\\":0,\\\"responderOwnerId\\\":1,\\\"actionId\\\":\\\"handel\\\",\\\"payload\\\":{\\\"giveItems\\\":[{\\\"typ\\\":\\\"surowiec_ilosc\\\",\\\"id\\\":\\\"ruda_zelaza\\\",\\\"ilosc\\\":50}]},\\\"round\\\":1,\\\"awaitingOwnerId\\\":1,\\\"authorOwnerId\\"
+      }
+    ],
+    "errors": [],
+    "giveItemsList": [
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "key": null,
+        "arr": "\"giveItems\":[{\"typ\":\"surowiec_ilosc\",\"id\":\"ruda_zelaza\",\"ilosc\":2}]"
+      },
+      {
+        "db": "thegame-saves",
+        "store": "kv",
+        "key": null,
+        "arr": "\"giveItems\":[{\"typ\":\"surowiec_ilosc\",\"id\":\"ruda_zelaza\",\"ilosc\":50}]"
+      }
+    ]
+  },
+  "consoleErrors": []
+}

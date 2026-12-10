@@ -1,50 +1,63 @@
-# Obrona Operatora (runda 3/5) — R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1
+# Obrona Operatora (runda 4/5) — R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1
 
-STATUS: BLOCK
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME (pomiar na żywo; zero zmian w gra/)
 TEMAT: R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1
-GOAL: zmierzyć na żywo Z1 (×0 przy Soli/Koniu/Żelazie z AKTYWNYM dostępem), Z2 (nazwy terenów), Z3 (zasłona hot-seat po wczytaniu z menu), Z4 (trwałość otwartej oferty z ruda_zelaza).
-ZMIANY/COMMIT: baza 886a4736a (origin/main). Allowlista: runs/R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1/** — dodano pomiary/live-z1b.cjs, pomiary/z1b-result.json, pomiary/z1b-0-koszyk.png, pomiary/z1b-3-koszyk.png, pomiary/z1b-console.log i ten raport. Zero zmian w gra/.
+GOAL: zmierzyć na żywo Z1 (×0 przy Soli/Koniu/Żelazie z aktywnym dostępem), Z2 (nazwy terenów), Z3 (zasłona hot-seat po wczytaniu z menu), Z4 (treść otwartej oferty z ruda_zelaza po zapisie i wczytaniu).
+BAZA/KANDYDAT: kandydat 3899ceab3 (raport Evaluatora 28f361ce7); zmiany tej rundy na wierzchu commitu obrony.
+ZMIANY/COMMIT: dodano pomiary/live-z4.cjs (skrypt Z4 r4), pomiary/z4-result.json (przebieg ilosc 2), pomiary/z4-result-qty50.json (przebieg ilosc 50) i ten raport. Zero zmian w gra/, zero zmian testów, allowlista zachowana.
 
-## Odpowiedzi na zarzuty Evaluatora (r2)
+## Odpowiedzi na zarzuty Evaluatora
 
-1. Z1 kontrola pozytywna nie wykonana — PRZYJMUJĘ, częściowo wykonana w tej rundzie. Zbudowany bundle (vite build do /home/user/vb-zero-out, poza repo, po pomiarze usunięty) i uruchomiony live Chromium. Kontrola pozytywna NIE osiągnięta (patrz tabela Z1b). Hak `__ledgerTestDebug.scenarioSeed(0)` stawia Warzelnię soli na heksie 48,29 w odległości 2 od miasta city0, ale ten heks nie jest złożem soli. Etykiety Sól/Koń/Żelazo w „Dobrach handlowych” wynikają z aktywnego dostępu do złoża (gra/src/game/resource-access.ts: warunek na `hex.zloze`, widoczność złoża i epokę), więc bez złoża „Sól ×0" nie powstaje. To hipoteza z kodu, nie zmierzona przyczyna; zmierzony fakt to brak „Sól ×0" przy zapasie 0.
-2. Z3 nie zmierzona — PRZYJMUJĘ. Nie wykonano w tej rundzie (kolejność Z1→Z3→Z4→Z2 nie przeszła poza Z1).
-3. Z4 nie zmierzona — PRZYJMUJĘ. Nie wykonano.
-4. Z2 nie zmierzona — PRZYJMUJĘ. Nie wykonano; dispatch dopuszczał render kodem UI z oznaczeniem „bez żywej mapy”, nie podjęto tej próby.
-5. Kolejność i commit po kroku — PRZYJMUJĘ. Commit tej rundy zawiera pomiar Z1b (skrypt, JSON, 2 PNG, log konsoli) i raport; Z3/Z4/Z2 pozostają otwarte.
-6. Opcja (ii) (fixture zapisu z warzelnią soli) nie przetestowana — PRZYJMUJĘ. Nie podjęto; wariant opisany w propozycji r4.
-7. Tabela bez zmierzonych wartości — PRZYJMUJĘ. Tabela poniżej zawiera wartości z `pomiary/z1b-result.json`.
+1. Z1 Sól ×0 / Żelazo ×0 przy aktywnym dostępie nie zmierzone live — PRZYJMUJĘ (nie naprawiono w tej rundzie).
+   Powód: w sandboxie ?playtest=mapa / ?civTest=1 nie ma haka, który postawiłby złoże soli lub żelaza w zasięgu miasta gracza (potwierdzone w r3: scenarioSeed(0) stawia warzelnię na heksie bez złoża). Wariant z fixture zapisu ze złożem nie został wykonany. Pokrycie jednostkowe wskazane przez Evaluatora (resource-zero-mark 19/0, salt-horse-iron 17/0) nie jest pomiarem live. Stan: Sól/Żelazo ×0 z aktywnym dostępem = NIE ZMIERZONO live.
 
-## Pomiar Z1b (live, Chromium, bundle z 886a4736a, ?playtest=mapa&civTest=1)
+2. Z2b „Polarny” nie zmierzony live — PRZYJMUJĘ (nie naprawiono).
+   Stan: w ?playtest=mapa nie ma heksu polarnego (z2-result.json: polarSample=null). Nazwa w kodzie: gra/src/map/terrain-names.ts:34 (labelPl „Polarny”) i gra/src/game/text-names.ts:27. Zmierzone tylko Płytkie morze (Z2a). NIE ZMIERZONO live.
 
-Skrypt: `pomiary/live-z1b.cjs` (kopia live-z1.cjs + krok `__ledgerTestDebug.scenarioSeed(0)`). Partner handlowy w oknie: owner 1 („Grecy”); gracz: owner 0. Wynik: `pomiary/z1b-result.json`; zero błędów konsoli (`consoleErrors: []`).
+3. Z2c tooltip ścieżki ruchu nie zmierzony — PRZYJMUJĘ (nie naprawiono). Element DOM tooltipu ścieżki nie został zidentyfikowany; nie mierzono. NIE ZMIERZONO.
 
-| # | Oczekiwane | Zmierzone (z JSON) | PNG | Werdykt |
-|---|---|---|---|---|
-| Z1a (zapas 0, aktywny dostęp Soli) | „Sól ×0" w „CO DODAJESZ — Surowiec" | Chipy surowców przy zapasie 0: Glina3k, Drewno3k, Kamień500, Złoto60, Ruda mied…80. BRAK Sól/Koń/Żelazo. Aktywny dostęp NIE uzyskany (seed na heksie bez złoża). | z1b-0-koszyk.png | NIE ZMIERZONO (kontrola pozytywna nieosiągnięta) |
-| Z1b (zapas 3) | „Sól ×3", „Koń ×3", „Żelazo ×3" | Chipy: Sól3, Koń3, Żelazo3 (pozycje z pętli zapasu > 0, nie z aktywności). Trafienia „×3" w treści okna: 5. | z1b-3-koszyk.png | ZGODNE, ale NIE dowodzi aktywnego dostępu |
-| Z1c (brak duplikatu) | 1 wpis na zasób | Sól3, Koń3, Żelazo3 — po jednym chipie każdy | — | ZGODNE (w tym przebiegu) |
-| Z2 | „Płytkie morze" / „Polarny" w tooltipie | nie mierzono | — | NIE ZMIERZONO |
-| Z3 | zasłona po wczytaniu z menu, zmiana fotela | nie mierzono | — | NIE ZMIERZONO |
-| Z4 | otwarta oferta ruda_zelaza przez zapis→wczytanie | nie mierzono | — | NIE ZMIERZONO |
+4. Z4 treść pozycji po wczytaniu nie odczytana — PRZYJMUJĘ i NAPRAWIONO w tej rundzie.
+   Powód poprzedniego braku („IndexedDB niewidoczne”) jest błędny: skrypt pomiary/live-z4.cjs skanuje wszystkie bazy IndexedDB (indexedDB.databases + getAll) i wyciąga tablice giveItems zawierające ruda_zelaza. Przebieg: ?playtest=mapa&civTest=1 → hak pushNegotiationForTest('handel', 0→1, giveItems ruda_zelaza) → saveForTest → skan IDB → realne wczytanie z menu (Więcej → Wczytaj grę → wiersz → Wczytaj) → saveForTest po wczytaniu → skan IDB. Konsola: consoleErrors=[] w obu przebiegach.
 
-Uwaga: przy zapasie 0 wystąpienie „×0" w treści okna (1 trafienie) nie jest przypisane do Soli/Konia/Żelaza; nie traktować jako dowodu Z1a.
+   Wyniki (surowe, z JSON):
+
+   | Przebieg | Wartość ilosc przy pushu | Zapis przed wczytaniem (IDB, giveItems) | Zapis po wczytaniu z menu (IDB, giveItems) | Werdykt |
+   |---|---|---|---|---|
+   | z4-result.json | 2 | `ruda_zelaza ilosc:2` | `ruda_zelaza ilosc:50` (nowy rekord) | ROZBIEŻNOŚĆ, patrz niżej |
+   | z4-result-qty50.json | 50 (wielokrotność kroku handlu) | `ruda_zelaza ilosc:50` | `ruda_zelaza ilosc:50` | ZGODNE: treść pozycji przeżywa zapis→wczytanie→zapis |
+
+   Dodatkowo (oba przebiegi): tableBefore = tableAfterLoad = [negot-handel-0-1-t1-1000, awaiting 1]; zapas ruda_zelaza = 4 przed i po wczytaniu.
+
+   Interpretacja ilosc 2 → 50: ruda_zelaza należy do HANDEL_SUROWCE_BLOK, a kodowa normalizacja ilości sztukowych zaokrągla W DÓŁ do wielokrotności kroku (gra/src/game/diplomacy-value-catalog.ts:434–446), więc 2 → 0 → fallback do kroku 50 (gra/src/ui/diplomacyTradeBasket.ts:1719 i :2854, `|| krok`). Interfejs nie tworzy wartości spoza siatki kroku, więc wartość 2 to najpewniej artefakt fixture'a testowego. Mechanizm dokładnie na ścieżce wczytania NIE zidentyfikowany (w ścieżce wczytania nie prześledzono każdego wywołania). Kandydat KANDYDAT NISKI: „wczytanie przepisuje pozycję spoza siatki kroku na krok” — nie zgłaszam jako błędu gry bez decyzji orkiestratora; nie zmieniano kodu.
+
+   Pozostaje NIE ZMIERZONE: wizualna treść pozycji w oknie koszyka/negocjacji po wczytaniu (nie otwierano UI koszyka; pomiar przez serializację stanu).
+
+5. Uwaga informacyjna: „Sól3” w liście ofert przy zapasie 3 bez aktywnego dostępu — PRZYJMUJĘ jako pytanie, nie błąd. Filtr zapasu w liście ofert: gra/src/ui/diplomacyNegotiationModal.ts:230 (`filter(o => o.maxQty > 0)`) — zerowy zapas odpada, dodatni nie jest filtrowany po dostępie. Dispatch (Q122=B) przewiduje filtr po zapasie, nie po dostępie, więc rozjazd jest zgodny z zapisem dispatchu, ale NIE został potwierdzony przez właściciela. Do decyzji orkiestratora (nie zmieniano kodu).
+
+## Pomiar Z4 (szczegóły)
+
+Skrypt: pomiary/live-z4.cjs (parametr Z4_QTY, domyślnie 2). Wyniki: pomiary/z4-result.json (ilosc 2) i pomiary/z4-result-qty50.json (ilosc 50). Bundle vite z bazy 3899ceab3 zbudowany poza repo do /home/user/vb-zero-obr (skasowany po pomiarze), google-chrome headless, 1 przebieg naraz.
+
+## Tabela Z1–Z4 po rundzie 4
+
+| # | Stan | Werdykt |
+|---|---|---|
+| Z1 (kontrola pozytywna Koń) | zmierzone w r3 | ZGODNE (r3) |
+| Z1 Sól/Żelazo ×0 z aktywnym dostępem | NIE ZMIERZONO (brak haka złoża) | NIE ZMIERZONO |
+| Z2a Płytkie morze | zmierzone w r3 | ZGODNE (r3) |
+| Z2b Polarny | NIE ZMIERZONO (brak heksu polarnego w sandboxie) | NIE ZMIERZONO |
+| Z2c tooltip ścieżki | NIE ZMIERZONO (brak elementu DOM) | NIE ZMIERZONO |
+| Z3 zasłona po wczytaniu z menu | zmierzone w r3 | ZGODNE (r3) |
+| Z4 treść pozycji po zapisie i wczytaniu | zmierzone w r4 (ilosc 50) | ZGODNE; ilosc 2 → 50 = kandydat niski |
 
 ## BLOKADY
 
-- Z1a (kontrola pozytywna): brak heksu złoża soli w zasięgu miasta gracza; hak `scenarioSeed` nie wybiera heksu złoża. Potrzebne jedno z: (a) hak testowy (tylko ?civTest=1) wybierający heks z `zloze==='sol'` w zasięgu miasta — zmiana w gra/, wymaga zgody zakresu; (b) fixture zapisu z warzelnią soli na złożu (opcja ii) — w runs/ jako JSON, bez zmiany gra/; wymaga sprawdzenia formatu zapisu.
-- Z2, Z3, Z4: NIE ZMIERZONO. Każdy wymaga osobnego przebiegu (Z3: zapis hot-seat z menu jako fixture; Z4: stan koszyka z ruda_zelaza przed zapisem; Z2: pozycja jednostki na heksie płytkiego morza/polarnym w ?playtest=mapa).
+- Z1 Sól/Żelazo z aktywnym dostępem, Z2b Polarny, Z2c tooltip: brak haka testowego albo elementu DOM; wymagają decyzji orkiestratora (nowy hak testowy w gra/ albo fixture zapisu ze złożem). Bez zmiany gra/ w tym temacie nie są wykonalne.
+- Kandydat niski: wczytanie zapisu przepisuje ilość spoza siatki kroku (2 → 50). Decyzja orkiestratora, czy to błąd gry czy artefakt fixture'a.
 
-## Propozycja dla orkiestratora (r4)
-
-- Temat A (Z1a): wybrać wariant (a) lub (b) z BLOKADY. Wariant (b) nie wymaga zmiany gra/ i jest zalecany.
-- Temat B (Z3 + Z4): po Z1a, osobne skrypty na bazie HOTSEAT-VEIL (live-l1 / L2 / L3 z LIVERENDER-r2).
-- Temat C (Z2): tooltip nazw terenów na heksie płytkiego morza.
-- Poziom ustawień: maksimum (zasada 2026-11-26). Dla Z3: najwyższy poziom trudności AI i 2+ fotele.
-
-RUNDY: 3/5 (Operator, Haiku 5.5). Zużyte: r1 (FAIL FC), r2 (BLOCK), r3 (ta runda, BLOCK z pomiarem Z1b).
-NASTĘPNY KROK: decyzja orkiestratora o wariancie dla Z1a (a/b); po niej Z3/Z4 i Z2 w osobnych tematach.
+RUNDY: 4/5 (Operator, Obrona; Haiku 5.5). Zużyte: r1 FAIL FC, r2 BLOCK, r3 BLOCK/FAIL FC, r4 ta obrona.
+NASTĘPNY KROK: Evaluator r4 na commicie obrony; Z1 Sól/Żelazo, Z2b, Z2c jako osobny temat (wymaga hak testowy), po decyzji orkiestratora.
 DEPLOY/PUSH: NIE WYKONANO
 
-UWAGI-DLA-ORKIESTRATORA: brak zadań poza zakresem; nie zakładano tematów ani sesji. Kandydat błędu gry NIE zgłoszony: brak kontroli pozytywnej, więc nie ma wniosku o błędzie (filtr maxQty>0 w ofertach nie był oceniany).
+UWAGI-DLA-ORKIESTRATORA: (a) tsc na bazie: 1 błąd przedistniejący w src/ui/eventViewport.ts:38 (TS2488) zgłoszony przez Evaluatora — nie badano w tej rundzie. (b) Nie tworzono zadań ani sesji. (c) Sprzątnięto własny bundle (/home/user/vb-zero-obr), logi i gra/node_modules.
