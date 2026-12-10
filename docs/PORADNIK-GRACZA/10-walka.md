@@ -277,7 +277,7 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 
 ### 63.0. Plansze wg terenu hexa świata (2026-07-23)
 
-Pole bitwy 3D **odzwierciedla teren heksu**, na którym starcie się rozgrywa — 8 presetów: **łąka** (jeziorka, gęstsza trawa), **równina** (rzadszy las), **wzgórza** (grzbiety, skały brzegowe), **góry** (mocniejsze wzniesienia niż wzgórza), **las** (nakładka gęstego lasu na dowolnej bazie), **pustynia** (paleta piasku, bez lasu), **płytkie morze** (pas wody wzdłuż jednej krawędzi), **rzeka** (patrz §63.1). Tryb debug `?bt=<nazwa>` w URL wymusza konkretną planszę do testów. Bitwy „legacy" (bez informacji o hexie źródłowym) renderują się dokładnie jak dawniej.
+Pole bitwy 3D **odzwierciedla teren heksu**, na którym starcie się rozgrywa — 8 presetów: **łąka** (jeziorka, gęstsza trawa), **równina** (rzadszy las), **wzgórza** (grzbiety, skały brzegowe), **góry** (mocniejsze wzniesienia niż wzgórza), **las** (nakładka gęstego lasu na dowolnej bazie), **pustynia** (paleta piasku, bez lasu), **płytkie morze** (pas wody wzdłuż jednej krawędzi), **rzeka** (patrz §63.1). Tryb debug `?bt=<nazwa>` w URL wymusza konkretną planszę do testów. Starcia zapisane bez informacji o polu źródłowym wyglądają dokładnie jak dawniej.
 
 ### 63.1. Rzeka — koryto ciągłe + brody
 
