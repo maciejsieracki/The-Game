@@ -6225,7 +6225,10 @@ export class BattleScene {
     targetId: string,
     done: () => void,
   ): void {
-    const target = this._findUnitById(targetId);
+    // BATAUTO-ENGAGED (USTALENIA Z7, Q100=A): zamrozony plan nie moze omijac zwarcia. Zwiazana jednostka bije PIERWSZEGO
+    // zywego wiazacego w zasiegu 1 (jak _engagedLockStep), takze gdy cel z zamrozonego planu jest inny.
+    const engagedFirst = this._liveEngagers(attacker).find(e => this._canStrikeTargetFrom(attacker, attacker.q, attacker.r, e));
+    const target = engagedFirst ?? this._findUnitById(targetId);
     if (!target || target.dead || target.fadingOut || target.removed
       || !this._enemiesOf(attacker).includes(target)
       || !this._canStrikeTargetFrom(attacker, attacker.q, attacker.r, target)) {
