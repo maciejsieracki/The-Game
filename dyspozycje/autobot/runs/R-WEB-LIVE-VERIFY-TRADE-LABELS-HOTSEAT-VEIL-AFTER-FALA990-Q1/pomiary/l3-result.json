@@ -1,0 +1,25 @@
+{
+  "A_before": {
+    "hotSeatHandoffOpen": false,
+    "domKliknij": false
+  },
+  "A_save": true,
+  "A_after_load": {
+    "hotSeatHandoffOpen": false,
+    "domKliknij": false
+  },
+  "B_awaiting_before": false,
+  "B_reassigned_city": "city_enemy_1",
+  "B_awaiting_after_seed": false,
+  "B_save": true,
+  "B_after_load": {
+    "hotSeatHandoffOpen": true,
+    "domKliknij": true
+  },
+  "B_veil_dismissed": null,
+  "B_after_dismiss": {
+    "hotSeatHandoffOpen": false,
+    "domKliknij": false
+  },
+  "consoleErrors": []
+}
