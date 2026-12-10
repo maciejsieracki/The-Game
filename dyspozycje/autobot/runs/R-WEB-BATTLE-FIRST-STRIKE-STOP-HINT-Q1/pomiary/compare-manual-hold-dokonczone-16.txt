@@ -1,0 +1,15 @@
+{
+ "Wojownik|n1|manual-hold|losowe": {
+  "runs": 12,
+  "ident": 12,
+  "hintsCand": 12,
+  "finishedBase": 12
+ },
+ "Wojownik|n1|manual-hold|pewne": {
+  "runs": 4,
+  "ident": 4,
+  "hintsCand": 4,
+  "finishedBase": 4
+ }
+}
+RAZEM: 16 biegow baza, 16 kandydat, IDENTYCZNE(dokonczone) 16, ZGODNY-PREFIKS(niedokonczone) 0, NIEROZSTRZYGNIETE 0, ROZNE 0, hintsShown(kandydat) suma 16, hintsShown(baza) suma 0
