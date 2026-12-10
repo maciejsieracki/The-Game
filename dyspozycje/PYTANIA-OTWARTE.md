@@ -33035,3 +33035,5 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q128 (właściciel, 2026-12-10, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
 - **Q128=B** (koalicja AI przeciw graczowi-liderowi, FALA 990): poluzować próg zaufania — koalicja powstaje już przy NISKIM zaufaniu (np. poniżej 10 ze 100) zamiast zerowego; nadal tylko gdy gracz jest wyraźnie najsilniejszy i uczestnicy nie mają umów z graczem; limit jednej wojny z własnej inicjatywy BEZ zmian (wariant C odrzucony). Wykonanie: R-WEB-DIPLO-AI-COALITION-TRUST-THRESHOLD-LOW-Q1 (próg jako parametr w gra/data, rozpad koalicji według tego samego progu, teksty w poradniku/encyklopedii, pomiar w pełnych partiach). Pomiar źródłowy: runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/ (refs/keep/ALLY3MEAS-r3-fc 7f52b8857): w zwykłej partii koalicja nie powstaje (lider 99/99; naturalne Zaufanie AI 3–25 → brak_uczestnikow 41/41).
+
+### ECHO 2026-12-10 — FALA 991 (wdrożenie koalicji przy niskim zaufaniu + poprawki kompilatora): odpowiedź właściciela = A (wdrożyć teraz). Wykonane: ROBOCZA MD5 4467421f, main 1a571aee1. STATUS: ZAMKNIĘTE
