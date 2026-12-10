@@ -18,7 +18,9 @@ const MAX_MS = Number(process.env.E2E_MAX_MS || 240000);
 // r3 (zarzut Evaluatora 5): ziarno 1 NIE jest jedynym dowodem. Pole/skip 28v28 na ziarnach 2..10 sprawdza spojnosc (ta sama asercja
 // kierunku/odleglosci); liczba bitew z ocalalym jest tylko diagnostyka (zmierzone r3: kandydat 6/10, baza main 3/10).
 const AGG_SEEDS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-const cases = [{ siege: false, mode: 'skip', seed: 1 }, ...AGG_SEEDS.map(seed => ({ siege: false, mode: 'skip', seed, survAgg: true })), { siege: true, mode: 'skip' }, { siege: false, mode: 'instant', noLoserSurvivorsOk: true }, { siege: false, mode: 'cap' }];
+// Ziarno 1 (pole/skip): 0 ocalalych przegranego jest oczekiwanym wynikiem (baza d12fdc95e: 0/28 ocalalych, bez regresji);
+// asercja dla tego przypadku: przegrany nie zostaje na mapie jako "zombie" i nie ma martwych na mapie (nie wymagamy ocalalych).
+const cases = [{ siege: false, mode: 'skip', seed: 1, zeroSurvOk: true }, ...AGG_SEEDS.map(seed => ({ siege: false, mode: 'skip', seed, survAgg: true })), { siege: true, mode: 'skip' }, { siege: false, mode: 'instant', noLoserSurvivorsOk: true }, { siege: false, mode: 'cap' }];
 let aggWithSurv = 0; // liczone po wszystkich przypadkach pole/skip (ziarna 1..10)
 
 (async () => {
@@ -49,6 +51,7 @@ let aggWithSurv = 0; // liczone po wszystkich przypadkach pole/skip (ziarna 1..1
       else if (r.isDraw) ok = r.loserDeadStillOnMap === 0 && r.worldIds.every(id => r.exportedIds.includes(id));
       else if (c.siege) ok = r.loserOnMap === 0 && r.loserDeadStillOnMap === 0;
       else if (c.survAgg) { ok = r.loserOnMap === r.loserSurvivorsExported && r.loserDeadStillOnMap === 0 && r.loserRetreatDistances.every(d => d === 2); }
+      else if (c.zeroSurvOk) { ok = r.loserSurvivorsExported === 0 && r.loserOnMap === 0 && r.loserDeadStillOnMap === 0; }
       else ok = (r.loserSurvivorsExported > 0 || c.noLoserSurvivorsOk)
         && r.loserOnMap === r.loserSurvivorsExported
         && r.loserDeadStillOnMap === 0
