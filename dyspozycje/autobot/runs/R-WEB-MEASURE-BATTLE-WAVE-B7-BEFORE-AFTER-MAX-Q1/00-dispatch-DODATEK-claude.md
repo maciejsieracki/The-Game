@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 1/5, Operator HAIKU 5.5. Pierwszy commit (K1-harness.md + wynik S1 na min. 4 ziarnach, baza i kandydat) w 40 min; kolejne scenariusze commituj po jednym. Dla zapewnienia różnorodności S2–S5 użyj istniejących scenariuszy z gra/tools/battle-*-browser-entry.js (np. hybrid-salvo, cavalry-melee, ambush-deploy) jako źródła. Maks. 1 Chromium naraz. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
