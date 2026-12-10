@@ -1,0 +1,69 @@
+# start base-s1 16:51:05 load=8.04 5.56 5.50
+# end base-s1 rc=0 wall_s=38 load=7.37 5.63 5.53
+# start base-s2 16:51:43 load=7.37 5.63 5.53
+# end base-s2 rc=0 wall_s=31 load=7.50 5.81 5.59
+# start base-s3 16:52:14 load=7.50 5.81 5.59
+# end base-s3 rc=0 wall_s=42 load=7.35 6.00 5.66
+# start base-s4 16:52:56 load=7.35 6.00 5.66
+# end base-s4 rc=0 wall_s=27 load=6.56 5.92 5.64
+# start base-s5 16:53:23 load=6.56 5.92 5.64
+# end base-s5 rc=0 wall_s=31 load=8.20 6.39 5.81
+# start base-s6 16:53:54 load=8.20 6.39 5.81
+# end base-s6 rc=0 wall_s=30 load=8.56 6.66 5.92
+# start v3N6-s1 16:54:24 load=8.56 6.66 5.92
+# end v3N6-s1 rc=0 wall_s=42 load=5.56 6.15 5.78
+# start v3N6-s2 16:55:06 load=5.56 6.15 5.78
+# end v3N6-s2 rc=0 wall_s=34 load=5.47 6.06 5.77
+# start v3N6-s3 16:55:40 load=5.47 6.06 5.77
+# end v3N6-s3 rc=0 wall_s=75 load=6.53 6.26 5.86
+# start v3N6-s4 16:56:55 load=6.53 6.26 5.86
+# end v3N6-s4 rc=0 wall_s=28 load=7.31 6.46 5.94
+# start v3N6-s5 16:57:23 load=7.31 6.46 5.94
+# end v3N6-s5 rc=0 wall_s=39 load=7.67 6.73 6.06
+# start v3N6-s6 16:58:02 load=7.67 6.73 6.06
+# end v3N6-s6 rc=0 wall_s=40 load=4.76 6.09 5.87
+# start v3N0-s1 16:58:42 load=4.76 6.09 5.87
+# end v3N0-s1 rc=0 wall_s=37 load=4.37 5.83 5.79
+# start v3N0-s2 16:59:19 load=4.37 5.83 5.79
+# end v3N0-s2 rc=0 wall_s=32 load=4.74 5.77 5.77
+# start v3N0-s3 16:59:51 load=4.74 5.77 5.77
+# end v3N0-s3 rc=0 wall_s=47 load=6.15 5.97 5.83
+# start v3N0-s4 17:00:38 load=6.15 5.97 5.83
+# end v3N0-s4 rc=0 wall_s=28 load=5.54 5.84 5.80
+# start v3N0-s5 17:01:06 load=5.54 5.84 5.80
+# end v3N0-s5 rc=0 wall_s=26 load=5.28 5.76 5.77
+# start v3N0-s6 17:01:32 load=5.28 5.76 5.77
+# end v3N0-s6 rc=0 wall_s=28 load=5.24 5.71 5.75
+# start base-s1-rep2 17:02:00 load=5.24 5.71 5.75
+# end base-s1-rep2 rc=0 wall_s=38 load=5.00 5.58 5.71
+# start base-s1-rep3 17:02:38 load=5.00 5.58 5.71
+# end base-s1-rep3 rc=0 wall_s=37 load=4.98 5.50 5.68
+# start v3N6-s1-rep2 17:03:15 load=4.98 5.50 5.68
+# end v3N6-s1-rep2 rc=0 wall_s=48 load=5.98 5.66 5.72
+# start v3N6-s1-rep3 17:04:03 load=5.98 5.66 5.72
+# end v3N6-s1-rep3 rc=0 wall_s=49 load=6.86 5.94 5.81
+# start v3N3-s1 17:04:52 load=6.86 5.94 5.81
+# end v3N3-s1 rc=0 wall_s=46 load=6.55 6.00 5.84
+# start v3N3-s2 17:05:38 load=6.55 6.00 5.84
+# end v3N3-s2 rc=0 wall_s=27 load=6.41 6.01 5.85
+# start v3N3-s3 17:06:05 load=6.41 6.01 5.85
+# end v3N3-s3 rc=0 wall_s=72 load=4.88 5.65 5.73
+# start v3N3-s4 17:07:17 load=4.88 5.65 5.73
+# end v3N3-s4 rc=0 wall_s=35 load=4.32 5.42 5.65
+# start v3N3-s5 17:07:52 load=4.32 5.42 5.65
+# end v3N3-s5 rc=0 wall_s=35 load=3.82 5.18 5.56
+# start v3N3-s6 17:08:27 load=3.82 5.18 5.56
+# end v3N3-s6 rc=0 wall_s=41 load=3.58 4.94 5.46
+# start v3N10-s1 17:09:08 load=3.58 4.94 5.46
+# end v3N10-s1 rc=0 wall_s=43 load=3.41 4.70 5.36
+# start v3N10-s2 17:09:51 load=3.41 4.70 5.36
+# end v3N10-s2 rc=0 wall_s=32 load=2.99 4.47 5.26
+# start v3N10-s3 17:10:23 load=2.99 4.47 5.26
+# end v3N10-s3 rc=0 wall_s=36 load=3.17 4.37 5.20
+# start v3N10-s4 17:10:59 load=3.17 4.37 5.20
+# end v3N10-s4 rc=0 wall_s=26 load=2.91 4.21 5.12
+# start v3N10-s5 17:11:25 load=2.91 4.21 5.12
+# end v3N10-s5 rc=0 wall_s=36 load=3.09 4.07 5.04
+# start v3N10-s6 17:12:01 load=3.09 4.07 5.04
+# end v3N10-s6 rc=0 wall_s=40 load=2.86 3.91 4.94
+DONE
