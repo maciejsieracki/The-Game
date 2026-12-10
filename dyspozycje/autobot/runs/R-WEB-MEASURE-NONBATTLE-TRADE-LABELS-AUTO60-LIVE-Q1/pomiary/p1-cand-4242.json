@@ -1,0 +1,565 @@
+{
+  "arm": "natural",
+  "seedNote": "ziarno z ?civSeed=4242 (tylko z civTest=1)",
+  "relationNote": "naturalny (brak haka ustawiania relacji)",
+  "seed": 4242,
+  "relTotalSet": null,
+  "relTotalAfter": null,
+  "offersCyclic": 0,
+  "offersOneShot": 0,
+  "offersOneShotAll": 0,
+  "otherActions": {},
+  "turnsRequested": 60,
+  "turnsRun": 9,
+  "offers": 0,
+  "activePrzyjmij": 0,
+  "pairs": {},
+  "cyclicDealsMax": 0,
+  "tableStart": 0,
+  "tableEnd": 0,
+  "tableGrowth": 0,
+  "scriptRejected": 0,
+  "rejectCooldownsMax": 0,
+  "per100": 0,
+  "aiOwner": 1,
+  "stoppedBy": "blad: page.evaluate: Target page, context or browser has been closed",
+  "autoBattles": 1,
+  "battleActs": {
+    "auto": 1,
+    "summary": 1
+  },
+  "consoleMatches": [],
+  "fastMode": true,
+  "consoleErrors": 0,
+  "offerLog": [],
+  "perTurn": [
+    {
+      "t": 2,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 9,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 5004,
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 32,
+            "kamien": 0
+          },
+          "1": {
+            "glina": 24
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 3,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 9,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4999,
+          "1": 5,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 64,
+            "kamien": 0
+          },
+          "1": {
+            "glina": 48
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 4,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 15,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4994,
+          "1": 10,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 96,
+            "kamien": 0
+          },
+          "1": {
+            "glina": 74
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 5,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 17,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4989,
+          "1": 14,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 128,
+            "kamien": 0
+          },
+          "1": {
+            "glina": 100
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 6,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 21,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4984,
+          "1": 19,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 160,
+            "kamien": 0
+          },
+          "1": {
+            "drewno": 0,
+            "glina": 131,
+            "kamien": 0
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 7,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 26,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4979,
+          "1": 25,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 192,
+            "kamien": 0
+          },
+          "1": {
+            "drewno": 0,
+            "glina": 170,
+            "kamien": 0
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 8,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 26,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4974,
+          "1": 30,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 224,
+            "kamien": 0
+          },
+          "1": {
+            "drewno": 0,
+            "glina": 209,
+            "kamien": 0
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 9,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 26,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4969,
+          "1": 36,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 256,
+            "kamien": 0
+          },
+          "1": {
+            "drewno": 0,
+            "glina": 248,
+            "kamien": 0
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    },
+    {
+      "t": 10,
+      "cities": 1,
+      "pending": 0,
+      "deals": 0,
+      "table": 0,
+      "rejCd": 0,
+      "scriptRejectedSoFar": 0,
+      "relBeforeEnd": null,
+      "relTotalAi": 26,
+      "relAtDecision": null,
+      "digest": {
+        "units": {
+          "0": 3,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "treasury": {
+          "0": 4966,
+          "1": 42,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0
+        },
+        "stock": {
+          "0": {
+            "drewno": 0,
+            "glina": 288,
+            "kamien": 0
+          },
+          "1": {
+            "drewno": 0,
+            "glina": 287,
+            "kamien": 0
+          },
+          "2": {},
+          "3": {},
+          "4": {},
+          "5": {},
+          "6": {}
+        }
+      }
+    }
+  ],
+  "econ": false,
+  "cdTurns": 15,
+  "funnel": {
+    "turns": 10,
+    "cdTurns": 0,
+    "cdWithPair": 0,
+    "noCdPair": 0,
+    "noCdNoPair": 10,
+    "noCdNoAiSurplus": 7,
+    "noCdNoMeDeficit": 0,
+    "noCdPairNullBothSides": 3
+  },
+  "lastFunnelTurn": {
+    "t": 10,
+    "cd": false,
+    "lastBarterTurn": null,
+    "pair": false,
+    "aiSurplus": 1,
+    "meDeficit": 14
+  },
+  "funnelLog": [
+    [
+      1,
+      0,
+      0,
+      0,
+      16
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      15
+    ],
+    [
+      3,
+      0,
+      0,
+      0,
+      14
+    ],
+    [
+      4,
+      0,
+      0,
+      0,
+      14
+    ],
+    [
+      5,
+      0,
+      0,
+      0,
+      14
+    ],
+    [
+      6,
+      0,
+      0,
+      0,
+      14
+    ],
+    [
+      7,
+      0,
+      0,
+      0,
+      14
+    ],
+    [
+      8,
+      0,
+      0,
+      1,
+      14
+    ],
+    [
+      9,
+      0,
+      0,
+      1,
+      14
+    ],
+    [
+      10,
+      0,
+      0,
+      1,
+      14
+    ]
+  ],
+  "endBlocks": [],
+  "diag": "eval-err page.evaluate: Target page, context or browser has been closed",
+  "consoleErrorSample": []
+}

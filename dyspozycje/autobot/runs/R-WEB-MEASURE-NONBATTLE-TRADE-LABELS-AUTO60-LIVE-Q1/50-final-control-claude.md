@@ -1,22 +1,22 @@
-# 50-final-control-claude — R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1
-
 STATUS: BLOCK
 DOMAIN: GAME (pomiar; gra/ bez zmian)
 TEMAT: R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1
-GOAL: dowody P1 (tabela baza vs kandydat: handel, umowy, wojny, sojusze, mediana tury; ziarna 4242 i 7), P2 (render etykiet), P3 (zapis->wczytanie) i dowód ustawień maksymalnych dla tematów TERRLABEL/TERRNAMES/RUDASPLIT/SALTFIX.
-ZMIANY/COMMIT: kandydat 9a6c57a5e17844735007f11c3077f5aecd42d605. Sprawdzono: a761524e7 jest przodkiem kandydata (merge-base --is-ancestor = tak); `git diff --stat a761524e7 9a6c57a5e17844735007f11c3077f5aecd42d605` = 1 plik, +52 linii, wyłącznie 30-obrona-claude.md. Allowlista zachowana, brak zmian w gra/. Jedyną pracą kandydata jest raport.
-TESTY: NIE ZMIERZONO. Własnych bramek (tsc, 5 bramek referencyjnych) nie uruchomiono: kod kandydata jest identyczny z bazą, więc wynik nie dowodziłby niczego o temacie. P1, P2, P3 i ustawienia maksymalne nie zostały zmierzone; w runs/<ID>/ są tylko dispatche i raport obrony, nie ma katalogu pomiary/.
-
-## Ocena zarzutów
-1. Brak P1 — trafny; obrona przyznaje NIE ZMIERZONO. NAPRAW.
-2. Brak P2 — trafny. NAPRAW.
-3. Brak P3 — trafny. NAPRAW.
-4. Brak raportu Operatora / commita z pracą — trafny; wg dispatchu to BLOCK, nie PASS. NAPRAW.
-5. Brak dowodu ustawień maksymalnych — trafny (zasada testowania: poziom maksymalny). NAPRAW.
-Obrona przyjęła wszystkie 5 zarzutów, nie dostarczyła dowodów; jej uwaga, że istniejące harnessy nie liczą wymaganych metryk, jest przesłanką do napisania harnessu, nie powodem pominięcia pomiaru.
-
-BLOKADY: brak jakiegokolwiek pomiaru; brak harnessu liczącego handel per towar, umowy AI<->AI i AI<->gracz, wojny, sojusze i medianę czasu tury; bundle bazy 12af28608 niezbudowany; maksimum ustawień nieustalone.
-RUNDY: FC po rundzie 1/5 (Operator bez pracy, obrona r1 BLOCK).
-NASTĘPNY KROK: zawrócić do Operatora z tym samym ID (nie zamykać jako NIE ZMIERZONO bez decyzji): napisać harness P1 z metrykami i weryfikacją ustawień maksymalnych, wykonać pomiar baza vs kandydat (ziarna 4242 i 7), P2 (render, zrzuty) i P3 (zapis->wczytanie); wynik w runs/<ID>/pomiary/. Integracja tematów TERRLABEL/TERRNAMES/RUDASPLIT/SALTFIX nie powinna nastąpić przed tym pomiarem.
-UWAGI-DLA-ORKIESTRATORA: temat jest wyłącznie pomiarowy; kandydat nie wnosi żadnej zmiany kodu, więc nie ma czego integrować.
+GOAL: dowody P1-P3 dla TERRLABEL/TERRNAMES/RUDASPLIT/SALTFIX (baza 12af28608 vs kandydat a761524e7), maksymalne ustawienia.
+ZMIANY/COMMIT: kandydat eb89307d7 (baza a761524e7). `git merge-base --is-ancestor a761524e7 eb89307d7` = OK. `git diff --stat a761524e7 eb89307d7`: 6 plikow, 3476 insertions, wszystkie pod runs/<ID>/ (30-obrona-claude.md, pomiary/run-p1.sh, harness-diag.cjs, p1-base-4242.json, p1-cand-4242.json, diag-base-4242.json). Plikow poza allowlista: 0. Zmian w gra/: 0.
+TESTY: tsc i 5 bramek referencyjnych NIE URUCHOMIONO - kandydat nie rozni sie od a761524e7 w gra/ (0 plikow poza runs/), wiec wynik bylby identyczny z bramka a761524e7; to zalozenie, nie pomiar. Pomiary P1 nie sa powtorzone przeze mnie: JSON-y z commita przejrzane (baza 4242: turnsRun=40, offersOneShotAll=12, rozejm 10, pokoj 2, offers cykliczne 0; kandydat 4242: turnsRun=9, offersOneShotAll=0). Liczby zgodne z raportem obrony.
+OCENA ZARZUTOW EVALUATORA (bez etykiet rol):
+1 brak harnessu: ODDAL - run-p1.sh i harness-diag.cjs sa w commicie.
+2 rodzic kandydata: ODDAL - 9ed61dad4 byl commitem raportu, a761524e7 jest potomkiem 12af28608; kod kandydata zweryfikowany powyzej.
+3 P1 niespelnione (40/60 i 9/60 tur, 0 ofert): NAPRAW - zarzut utrzymany; nie ma dowodu ani braku regresji, ani regresji. Hipoteza SIGSEGV Chromium nie jest dowodem przyczyny.
+4 ziarno 7: NAPRAW (NIE ZMIERZONO).
+5 metryki per surowiec, umowy, wojny, sojusze, mediana czasu: NAPRAW (NIE ZMIERZONO).
+6 ustawienia maksymalne: NAPRAW (NIE ZMIERZONO; stala zasada testowania naruszona).
+7 P2/P3: NAPRAW (NIE ZMIERZONO).
+8 surowe logi: ODDAL - JSON-y i logi sa w commicie, liczby weryfikowalne.
+9 BLOCK bez dowodu: ODDAL - dowody dolozone; BLOCK jest teraz uczciwy.
+WERDYKT: BLOCK (techniczny/INFRA). Zadanie pomiarowe niewykonane: P1 nie ukonczone na zadnym wariancie, P2/P3 brak. Nie wolno wystawic PASS ani wniosku "bez regresji". Brak niczego do integracji poza dokumentacja runu.
+BLOKADY: (1) niestabilna przegladarka pomiarowa (SIGSEGV / zamkniecie strony / timeout endTurn w turze 40); (2) brak haka maksymalnych ustawien i licznikow per surowiec w harnessie (zmiana w gra/tools/ poza zakresem tematu); (3) P2, P3, ziarno 7 niewykonane.
+RUNDY: FC po obronie r3; zuzyte 3/5.
+NASTEPNY KROK: powrot do Operatora tego samego ID ze stabilizacja pomiaru (restart przegladarki miedzy turami, nowy profil, flagi GPU, krotsze serie) ALBO osobny temat na hak maksymalnych ustawien w gra/tools/ - decyzja inzynierska orkiestratora. Zadnych zmian kodu gry z tego tematu.
 DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: kod a761524e7 (SALTFIX) nie ma zmierzonego dowodu zachowania AI w 60 turach; jesli pomiar jest wymagany do integracji, nie jest spelniony.

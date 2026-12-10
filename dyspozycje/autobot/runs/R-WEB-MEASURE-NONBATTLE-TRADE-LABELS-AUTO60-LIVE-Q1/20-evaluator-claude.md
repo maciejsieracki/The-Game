@@ -1,21 +1,20 @@
 STATUS: FAIL
 DOMAIN: GAME (pomiar)
 TEMAT: R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1
-GOAL: tabela baza (12af28608) vs kandydat (a761524e7) dla P1 (AUTO 60 tur, >=2 ziarna), P2 (render live), P3 (zapis/wczytanie) + werdykt
-ZMIANY/COMMIT: BRAK pracy Operatora. `git diff --name-only a761524e7 a761524e7` = 0 plikow (kandydat == baza z dispatchu Evaluatora). Na origin nie istnieje zadna galaz/commit tematu (przeszukano galezie i `git log --all --grep`); katalog runs/<ID>/ istnial tylko jako 00-dispatch*.md na galezi claude/sprawdzenie-funkcjonalnosci-ek4ra0; brak 10-operator-*.md i pomiary/.
-TESTY: Evaluator nie mial czego odtwarzac: brak skryptow pomiarowych, surowych wynikow P1/P2/P3 i zrzutow. Wlasnych pomiarow nie wykonywano (nie rola Evaluatora zastepowac Operatora; dysk 6 GB wolnego). NIE ZMIERZONO.
-BLOKADY: brak dostarczonej pracy Operatora.
-RUNDY: ocena rundy 1/5
-NASTEPNY KROK: powrot do Operatora (to samo ID): wykonac P1-P3 i zapisac 10-operator + pomiary/.
+GOAL: niezalezna ocena kandydata 9ed61dad4 (baza a761524e7) - dowody P1-P3.
+ZMIANY/COMMIT: ocena 9ed61dad4. `git diff --name-only 9ed61dad4~1 9ed61dad4` = tylko runs/<ID>/10-operator-claude.md (allowlista OK, gra/ bez zmian, brak oslabionych testow, brak skryptow pomiarowych). UWAGA: rodzicem 9ed61dad4 jest 12af28608 (baza main), NIE a761524e7 (merge-base = 12af28608); `git diff a761524e7 9ed61dad4` pokazuje cofniecie kodu SALTFIX/TERRLABEL/RUDASPLIT (artefakt innej bazy, nie zmiana operatora).
+TESTY: tsc i 5 bramek referencyjnych nie dotycza tego commita (zero zmian w gra/; nie uruchamiano). Mutacja wlasna: niemozliwa - brak testow dowodowych i harnessu w kandydacie. Niezalezne odtworzenie P1: NIE WYKONANO (kandydat nie zawiera harnessu ani konfiguracji; raport sam deklaruje 0 ofert w probie).
+ZARZUTY:
+1. 10-operator-claude.md: brak harnessu pomiarowego w commicie, mimo ze zadanie r2 pkt 1 wymagalo go w runs/<ID>/pomiary/ i commitu skryptow. Dowod: ls-tree runs/<ID> = tylko 10-operator-claude.md.
+2. Kandydat 9ed61dad4 ma rodzica 12af28608, nie a761524e7. Commit nie niesie testowanego kodu; deklarowane "bundle kandydata a761524e7" nie jest weryfikowalne z commita.
+3. P1 niespelniony: turnsRun=40 zamiast 60, oba warianty zatrzymane timeoutem 90 s w turze 40; offers=0 (proba zerowa), wiec "wynik identyczny" nie dowodzi braku regresji. Przyczyny zawieszenia nie zbadano.
+4. Ziarno 7: NIE ZMIERZONO (wymagane >=2 ziarna).
+5. Metryki wymagane, wszystkie NIE ZMIERZONO: transakcje per surowiec (Sol/Kon/Zelazo/Ruda miedzi/zelaza/cyny), umowy AI-AI i AI-gracz, wojny, sojusze, mediana czasu tury.
+6. Naruszona stala zasada testowania (ustawienia maksymalne: trudnosc AI, dyplomacja, koszt, suwak Pracy 100%, najwieksza mapa, 8 AI); uzyto domyslnych ustawien harnessu.
+7. P2 (render na zywo, zrzuty PNG) i P3 (zapis->wczytanie z ruda zelaza): NIE ZMIERZONO - zero dowodow dla etykiet Sol/Kon/Zelazo xN, Ruda zelaza, Polarny.
+8. Brak surowych logow w commicie; liczby niezweryfikowalne. Raport ma zalozenie MEAS_TURNS=60 przy turnsRun=40.
+9. Operator zglosil BLOCK bez commitowanego dowodu pracy i bez proby obejscia timeoutu (krotszy przebieg, hak per surowiec); zadanie praktycznie niewykonane.
+BLOKADY: kandydat nie dostarcza zadnego z P1-P3 w pelni.
+RUNDY: ocena Evaluatora, runda 2/5.
+NASTEPNY KROK: Operator (to samo ID): harness w runs/<ID>/pomiary/, zbadac zawieszenie w turze 40, ustawienia maksymalne, 2 ziarna, P2, P3; commit na bazie a761524e7.
 DEPLOY/PUSH: NIE WYKONANO
-
-ZARZUTY
-1. Brak P1: zadnej tabeli baza vs kandydat (transakcje handlu lacznie i per towar Sol/Kon/Zelazo/Ruda miedzi/zelaza/cyny, umowy AI-AI i AI-gracz, wojny, sojusze, mediana czasu tury; ziarna 4242 i 7). Dowod: brak plikow pod runs/<ID>/ poza dispatchem.
-2. Brak P2: brak zrzutow PNG i opisu renderu (Sol/Kon/Zelazo xN takze x0, Ruda miedzi/zelaza osobno, etykieta "Ruda zelaza", teren "Polarny"). Dowod: brak runs/<ID>/pomiary/.
-3. Brak P3: ani wynik zapis->wczytanie, ani jawne NIE ZMIERZONO z powodem.
-4. Brak raportu Operatora (10-operator-*.md) i commita z praca; wg dispatchu raport bez pracy = BLOCK, nie PASS. Brak werdyktu "bez regresji"/"regresja".
-5. Brak dowodu ustawien maksymalnych (AI hard, dyplomacja trudna, koszt max, suwak Pracy 100%, mapa najwieksza, 8 AI).
-
-UWAGI-DLA-ORKIESTRATORA
-- Dispatch Evaluatora podaje BAZE jako a761524e7 (== kandydat), a dispatch tematu: baza 12af28608. origin/main stoi na 12af28608; a761524e7 jest tylko na autobot-wip/SALTFIX-r1. Przy kolejnej rundzie podac poprawna pare baza/kandydat.
-- Zmian w gra/ brak (0 plikow roznicy) - allowlista technicznie nienaruszona, bo nic nie zrobiono.
