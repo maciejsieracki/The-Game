@@ -1,0 +1,815 @@
+{
+ "errors": {},
+ "scenarios": {
+  "S1_lustro_piechoty": {
+   "base": {
+    "n": 8,
+    "medRounds": 18.5,
+    "minRounds": 14,
+    "maxRounds": 20,
+    "atkWins": 3,
+    "defWins": 5,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 5.75,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 4886,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 14,
+      "outcome": "atakujacy",
+      "aliveA": 9,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 15,
+      "outcome": "atakujacy",
+      "aliveA": 8,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 18,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 8,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 19,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 8,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 19,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 9,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 20,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 6,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 19,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 18,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 11,
+      "violations": 0
+     }
+    ]
+   },
+   "cand": {
+    "n": 8,
+    "medRounds": 15,
+    "minRounds": 11,
+    "maxRounds": 17,
+    "atkWins": 3,
+    "defWins": 4,
+    "undecided": 1,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 2.5714285714285716,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 3695,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 14,
+      "outcome": "atakujacy",
+      "aliveA": 11,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 15,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 13,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 17,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 9,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 15,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 11,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 17,
+      "outcome": "nierozstrzygniete",
+      "aliveA": 6,
+      "aliveD": 5,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 11,
+      "outcome": "atakujacy",
+      "aliveA": 13,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 12,
+      "outcome": "atakujacy",
+      "aliveA": 12,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 16,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 11,
+      "violations": 0
+     }
+    ]
+   }
+  },
+  "S2_hybrydy_vs_piechota": {
+   "base": {
+    "n": 8,
+    "medRounds": 14,
+    "minRounds": 13,
+    "maxRounds": 16,
+    "atkWins": 8,
+    "defWins": 0,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 2.25,
+    "violationsSum": 333,
+    "pageErrorsSum": 0,
+    "medWallMs": 4137.5,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 16,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 42
+     },
+     {
+      "seed": 2,
+      "rounds": 16,
+      "outcome": "atakujacy",
+      "aliveA": 10,
+      "aliveD": 0,
+      "violations": 41
+     },
+     {
+      "seed": 3,
+      "rounds": 14,
+      "outcome": "atakujacy",
+      "aliveA": 8,
+      "aliveD": 0,
+      "violations": 41
+     },
+     {
+      "seed": 4,
+      "rounds": 13,
+      "outcome": "atakujacy",
+      "aliveA": 12,
+      "aliveD": 0,
+      "violations": 42
+     },
+     {
+      "seed": 5,
+      "rounds": 13,
+      "outcome": "atakujacy",
+      "aliveA": 13,
+      "aliveD": 0,
+      "violations": 42
+     },
+     {
+      "seed": 6,
+      "rounds": 15,
+      "outcome": "atakujacy",
+      "aliveA": 12,
+      "aliveD": 0,
+      "violations": 42
+     },
+     {
+      "seed": 7,
+      "rounds": 14,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 42
+     },
+     {
+      "seed": 8,
+      "rounds": 13,
+      "outcome": "atakujacy",
+      "aliveA": 11,
+      "aliveD": 0,
+      "violations": 41
+     }
+    ]
+   },
+   "cand": {
+    "n": 8,
+    "medRounds": 12.5,
+    "minRounds": 9,
+    "maxRounds": 16,
+    "atkWins": 8,
+    "defWins": 0,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 1,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 2841.5,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 12,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 14,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 12,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 14,
+      "outcome": "atakujacy",
+      "aliveA": 13,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 13,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 10,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 9,
+      "outcome": "atakujacy",
+      "aliveA": 14,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 16,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     }
+    ]
+   }
+  },
+  "S3_lucznicy_vs_piechota": {
+   "base": {
+    "n": 8,
+    "medRounds": 6.5,
+    "minRounds": 4,
+    "maxRounds": 8,
+    "atkWins": 0,
+    "defWins": 8,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 0,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 2052.5,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 7,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 4,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 6,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 4,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 5,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 8,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 7,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 8,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     }
+    ]
+   },
+   "cand": {
+    "n": 8,
+    "medRounds": 6.5,
+    "minRounds": 5,
+    "maxRounds": 7,
+    "atkWins": 0,
+    "defWins": 8,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 0,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 1537.5,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 6,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 5,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 6,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 7,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 7,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 7,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 5,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 7,
+      "outcome": "obronca",
+      "aliveA": 0,
+      "aliveD": 14,
+      "violations": 0
+     }
+    ]
+   }
+  },
+  "S4a_konnica_zwarciowa_vs_piechota": {
+   "base": {
+    "n": 8,
+    "medRounds": 5,
+    "minRounds": 4,
+    "maxRounds": 6,
+    "atkWins": 8,
+    "defWins": 0,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 0,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 1510.5,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 5,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 5,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 5,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 5,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 6,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     }
+    ]
+   },
+   "cand": {
+    "n": 8,
+    "medRounds": 4.5,
+    "minRounds": 4,
+    "maxRounds": 7,
+    "atkWins": 8,
+    "defWins": 0,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 0,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 1077,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 6,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 5,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 4,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 5,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 7,
+      "outcome": "atakujacy",
+      "aliveA": 7,
+      "aliveD": 0,
+      "violations": 0
+     }
+    ]
+   }
+  },
+  "S4b_rydwany_vs_piechota": {
+   "base": {
+    "n": 8,
+    "medRounds": 20.5,
+    "minRounds": 17,
+    "maxRounds": 22,
+    "atkWins": 8,
+    "defWins": 0,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 0,
+    "violationsSum": 0,
+    "pageErrorsSum": 0,
+    "medWallMs": 5038.5,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 18,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 22,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 3,
+      "rounds": 19,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 21,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 5,
+      "rounds": 22,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 17,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 22,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 20,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     }
+    ]
+   },
+   "cand": {
+    "n": 8,
+    "medRounds": 16,
+    "minRounds": 15,
+    "maxRounds": 19,
+    "atkWins": 8,
+    "defWins": 0,
+    "undecided": 0,
+    "meanSurvivorShareLoser": 0,
+    "meanWinnerLosses": 0,
+    "violationsSum": 3,
+    "pageErrorsSum": 0,
+    "medWallMs": 3288,
+    "perSeed": [
+     {
+      "seed": 1,
+      "rounds": 15,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 2,
+      "rounds": 15,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 1
+     },
+     {
+      "seed": 3,
+      "rounds": 16,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 4,
+      "rounds": 16,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 1
+     },
+     {
+      "seed": 5,
+      "rounds": 16,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 6,
+      "rounds": 15,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 7,
+      "rounds": 17,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 0
+     },
+     {
+      "seed": 8,
+      "rounds": 19,
+      "outcome": "atakujacy",
+      "aliveA": 4,
+      "aliveD": 0,
+      "violations": 1
+     }
+    ]
+   }
+  }
+ }
+}

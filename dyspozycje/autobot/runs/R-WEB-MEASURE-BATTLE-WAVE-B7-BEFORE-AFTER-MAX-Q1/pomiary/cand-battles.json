@@ -1,0 +1,2600 @@
+{
+ "mode=battle&seed=1&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 99,
+    "lockedMovesAttempted": 0,
+    "moves": 437,
+    "melee": 161,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 14,
+   "finished": true,
+   "alive": {
+    "atk": 11,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3730
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=1&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 35,
+    "lockedMovesAttempted": 0,
+    "moves": 420,
+    "melee": 132,
+    "ranged": 14,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 12,
+   "finished": true,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 2641
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=1&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 182,
+    "melee": 43,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 6,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 1520
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=1&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 11,
+    "lockedMovesAttempted": 0,
+    "moves": 96,
+    "melee": 27,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 16,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 4,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1019
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=1&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 27,
+    "lockedMovesAttempted": 0,
+    "moves": 268,
+    "melee": 27,
+    "ranged": 49,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 15,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3016
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=2&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 90,
+    "lockedMovesAttempted": 0,
+    "moves": 588,
+    "melee": 158,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 15,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 13
+   },
+   "latchEnd": true,
+   "ms": 3643
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=2&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 41,
+    "lockedMovesAttempted": 0,
+    "moves": 480,
+    "melee": 131,
+    "ranged": 14,
+    "romanHops": 2,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 14,
+   "finished": true,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3094
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=2&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 155,
+    "melee": 44,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 5,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 1555
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=2&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 10,
+    "lockedMovesAttempted": 0,
+    "moves": 137,
+    "melee": 31,
+    "ranged": 0,
+    "romanHops": 2,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 21,
+    "cavBound": 0,
+    "cavHops": 2,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 6,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1596
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=2&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 30,
+    "lockedMovesAttempted": 0,
+    "moves": 255,
+    "melee": 30,
+    "ranged": 49,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 1,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [
+    "cel nie jest pierwszym wiazacym def0->atk0 (pierwszy atk2)"
+   ],
+   "violations": 1,
+   "rounds": 15,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3056
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=3&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 93,
+    "lockedMovesAttempted": 0,
+    "moves": 506,
+    "melee": 152,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 17,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 9
+   },
+   "latchEnd": true,
+   "ms": 4149
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=3&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 40,
+    "lockedMovesAttempted": 0,
+    "moves": 373,
+    "melee": 112,
+    "ranged": 14,
+    "romanHops": 2,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 12,
+   "finished": true,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 2529
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=3&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 181,
+    "melee": 49,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 6,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 1501
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=3&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 11,
+    "lockedMovesAttempted": 0,
+    "moves": 99,
+    "melee": 25,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 14,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 4,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1010
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=3&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 36,
+    "lockedMovesAttempted": 0,
+    "moves": 307,
+    "melee": 38,
+    "ranged": 55,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 2,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 16,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3075
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=4&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 99,
+    "lockedMovesAttempted": 0,
+    "moves": 506,
+    "melee": 152,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 15,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 11
+   },
+   "latchEnd": true,
+   "ms": 3729
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=4&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 44,
+    "lockedMovesAttempted": 0,
+    "moves": 454,
+    "melee": 110,
+    "ranged": 14,
+    "romanHops": 0,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 14,
+   "finished": true,
+   "alive": {
+    "atk": 13,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3114
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=4&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 226,
+    "melee": 39,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 7,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 2026
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=4&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 12,
+    "lockedMovesAttempted": 0,
+    "moves": 108,
+    "melee": 29,
+    "ranged": 0,
+    "romanHops": 2,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 17,
+    "cavBound": 0,
+    "cavHops": 2,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 5,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1071
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=4&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 29,
+    "lockedMovesAttempted": 0,
+    "moves": 291,
+    "melee": 31,
+    "ranged": 50,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 1,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 2,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [
+    "cel nie jest pierwszym wiazacym def9->atk2 (pierwszy atk1)"
+   ],
+   "violations": 1,
+   "rounds": 16,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3548
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=5&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 122,
+    "lockedMovesAttempted": 0,
+    "moves": 560,
+    "melee": 158,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 17,
+   "finished": true,
+   "alive": {
+    "atk": 6,
+    "def": 5
+   },
+   "latchEnd": true,
+   "ms": 4082
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=5&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 41,
+    "lockedMovesAttempted": 0,
+    "moves": 469,
+    "melee": 131,
+    "ranged": 14,
+    "romanHops": 4,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 13,
+   "finished": true,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3042
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=5&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 232,
+    "melee": 43,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 7,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 1563
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=5&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 12,
+    "lockedMovesAttempted": 0,
+    "moves": 76,
+    "melee": 29,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 17,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 4,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1002
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=5&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 26,
+    "lockedMovesAttempted": 0,
+    "moves": 317,
+    "melee": 28,
+    "ranged": 53,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 2,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 16,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3523
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=6&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 92,
+    "lockedMovesAttempted": 0,
+    "moves": 313,
+    "melee": 139,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 11,
+   "finished": true,
+   "alive": {
+    "atk": 13,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 2600
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=6&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 41,
+    "lockedMovesAttempted": 0,
+    "moves": 324,
+    "melee": 105,
+    "ranged": 14,
+    "romanHops": 4,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 10,
+   "finished": true,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 2056
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=6&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 20,
+    "lockedMovesAttempted": 0,
+    "moves": 233,
+    "melee": 51,
+    "ranged": 29,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 7,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 1501
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=6&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 6,
+    "lockedMovesAttempted": 0,
+    "moves": 96,
+    "melee": 18,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 12,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 4,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1083
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=6&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 236,
+    "melee": 14,
+    "ranged": 53,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 15,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3043
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=7&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 91,
+    "lockedMovesAttempted": 0,
+    "moves": 353,
+    "melee": 143,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 12,
+   "finished": true,
+   "alive": {
+    "atk": 12,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3250
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=7&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 37,
+    "lockedMovesAttempted": 0,
+    "moves": 290,
+    "melee": 100,
+    "ranged": 14,
+    "romanHops": 4,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 9,
+   "finished": true,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 2107
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=7&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 163,
+    "melee": 40,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 5,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 1083
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=7&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 11,
+    "lockedMovesAttempted": 0,
+    "moves": 137,
+    "melee": 30,
+    "ranged": 0,
+    "romanHops": 9,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 19,
+    "cavBound": 0,
+    "cavHops": 9,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 5,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 1504
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=7&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 30,
+    "lockedMovesAttempted": 0,
+    "moves": 304,
+    "melee": 33,
+    "ranged": 56,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 3,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 17,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3501
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=8&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S1_lustro_piechoty": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 104,
+    "lockedMovesAttempted": 0,
+    "moves": 517,
+    "melee": 163,
+    "ranged": 0,
+    "romanHops": 0,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 16,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 11
+   },
+   "latchEnd": true,
+   "ms": 3661
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=8&atk=Hastati:7,Wojownik germański:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S2_hybrydy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 83,
+    "lockedMovesAttempted": 0,
+    "moves": 416,
+    "melee": 152,
+    "ranged": 14,
+    "romanHops": 2,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 14,
+    "salvoLog": [
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "wojownik germanski",
+      "ammo": 4,
+      "spend": 4,
+      "dist": 1,
+      "round": 2
+     },
+     {
+      "name": "hastati",
+      "ammo": 2,
+      "spend": 2,
+      "dist": 1,
+      "round": 2
+     }
+    ],
+    "hybSalvoUnits": 14,
+    "hybMeleeUnits": 14,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 16,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 3075
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=8&atk=Łucznik:14&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S3_lucznicy_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 14,
+    "lockedMovesAttempted": 0,
+    "moves": 248,
+    "melee": 52,
+    "ranged": 28,
+    "romanHops": 0,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 7,
+   "finished": true,
+   "alive": {
+    "atk": 0,
+    "def": 14
+   },
+   "latchEnd": true,
+   "ms": 2078
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=8&atk=Konnica:7&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4a_konnica_zwarciowa_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 12,
+    "lockedMovesAttempted": 0,
+    "moves": 192,
+    "melee": 35,
+    "ranged": 0,
+    "romanHops": 2,
+    "latchRound": 2,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 0,
+    "cavStrikes": 23,
+    "cavBound": 0,
+    "cavHops": 2,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 0,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [],
+   "violations": 0,
+   "rounds": 7,
+   "finished": true,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 2007
+  },
+  "pageErrors": []
+ },
+ "mode=battle&seed=8&atk=Rydwan egipski:4&def=Wojownik tyrreński:14&teren=Rownina&max=300000#S4b_rydwany_vs_piechota": {
+  "done": true,
+  "result": {
+   "stat": {
+    "lockedStrikes": 37,
+    "lockedMovesAttempted": 0,
+    "moves": 372,
+    "melee": 41,
+    "ranged": 52,
+    "romanHops": 0,
+    "latchRound": 3,
+    "rangedWhileEngaged": 0,
+    "strikesOnNonFirst": 0,
+    "postStrikeMoveNonExempt": 0,
+    "wrongTarget": 1,
+    "cavStrikes": 0,
+    "cavBound": 0,
+    "cavHops": 0,
+    "ctrlBound": 0,
+    "chariotBound": 0,
+    "chariotStrikes": 4,
+    "chariotHops": 0,
+    "salvos": 0,
+    "salvoLog": [],
+    "hybSalvoUnits": 0,
+    "hybMeleeUnits": 0,
+    "hybEngagedNoSalvo": 0,
+    "hybNonAdj": 0,
+    "hybShotNoSpend": 0,
+    "hybMeleeBeforeSalvoRound": 0,
+    "salvoUnfollowed": 0
+   },
+   "V": [
+    "cel nie jest pierwszym wiazacym def4->atk0 (pierwszy atk2)"
+   ],
+   "violations": 1,
+   "rounds": 19,
+   "finished": true,
+   "alive": {
+    "atk": 4,
+    "def": 0
+   },
+   "latchEnd": true,
+   "ms": 4028
+  },
+  "pageErrors": []
+ }
+}

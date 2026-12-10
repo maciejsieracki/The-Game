@@ -1,0 +1,27 @@
+--- /home/user/vb-bmeas-cand/gra/tools/battle-engagement-lock-entry.ts	2026-12-10 21:13:07.000000000 +0000
++++ /home/user/vb-bmeas-base/gra/tools/battle-engagement-lock-entry.ts	2026-12-10 21:21:16.693868449 +0000
+@@ -434,6 +434,7 @@
+   const scene: any = new BattleScene({ attacker: armies.attacker, defender: armies.defender, teren: armies.teren, data: { units, counters, terrainCombat, cywilizacje: [] }, attackerCivLabel: 'Rzym', defenderCivLabel: 'Grecja', attackerDifficultyCombatMult: 1.05, defenderDifficultyCombatMult: 1.05 } as any);
+   scene._combatRng = rng(seed ^ 0x9e3779b9);
+   scene.renderer.setPixelRatio(0.1); scene.renderer.render = () => {};
++  if (!(scene as any)._liveEngagers) (scene as any)._liveEngagers = () => [];
+   const V: string[] = [];
+   const stat: Record<string, any> = { lockedStrikes: 0, lockedMovesAttempted: 0, moves: 0, melee: 0, ranged: 0, romanHops: 0, latchRound: -1, rangedWhileEngaged: 0, strikesOnNonFirst: 0, postStrikeMoveNonExempt: 0, wrongTarget: 0,
+     // konnica zwarciowa (Q108=B): ciosy, zwiazania przez wroga (ma byc 0) i ruchy po ciosie wrecz (ma byc > 0 przy zmianie)
+@@ -460,7 +461,7 @@
+   const isChariot = (u: any): boolean => normN(String(u.bu.stats?.['Jednostka'] ?? u.bu.nazwa ?? '')).startsWith('rydwan');
+   const isCtrl = (u: any): boolean => CTRL_BOUND.has(normN(String(u.bu.stats?.['Jednostka'] ?? u.bu.nazwa ?? '')));
+   const isExempt = (u: any) => exemptNames.has(String(u.bu.stats?.['Jednostka'] ?? '').toLowerCase()) || isCav(u) || isChariot(u);
+-  const adjEng = (u: any) => scene._liveEngagers(u).filter((e: any) => scene._canStrikeTargetFrom(u, u.q, u.r, e));
++  const adjEng = (u: any) => (scene._liveEngagers ? scene._liveEngagers(u) : []).filter((e: any) => scene._canStrikeTargetFrom(u, u.q, u.r, e));
+   const oMove = scene._doMove.bind(scene);
+   scene._doMove = (ru: any, c: number, r: number, done: () => void) => {
+     if (!scene._autoBatchPlanning) {
+@@ -492,6 +493,7 @@
+     return oMelee(a, d, done);
+   };
+   // Zwarcie hybrydy bez zywych wiazacych = pierwsze wejscie w walke wrecz; musi byc poprzedzone salwa (zapas > 0 -> naruszenie).
++  if (!scene._engageMelee) scene._engageMelee = (_a: any, _d: any) => undefined;
+   const oEngage = scene._engageMelee.bind(scene);
+   scene._engageMelee = (a: any, d: any) => {
+     if (!scene._autoBatchPlanning && isHyb(a) && scene._liveEngagers(a).length === 0) {

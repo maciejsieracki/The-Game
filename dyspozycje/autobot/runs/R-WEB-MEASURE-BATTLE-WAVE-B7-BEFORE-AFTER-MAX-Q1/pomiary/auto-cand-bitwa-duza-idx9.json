@@ -1,0 +1,178 @@
+[
+ {
+  "label": "cand",
+  "wallS": 16.023,
+  "seed": 1,
+  "errors": [],
+  "winner": "atakujacy",
+  "round": 30,
+  "virtMs": 3080192,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 11,
+   "remaining": 17,
+   "hp": 376
+  },
+  "def": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 14.194,
+  "seed": 2,
+  "errors": [],
+  "winner": "obronca",
+  "round": 20,
+  "virtMs": 2170880,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  },
+  "def": {
+   "total": 28,
+   "lost": 10,
+   "remaining": 18,
+   "hp": 435
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 11.921,
+  "seed": 3,
+  "errors": [],
+  "winner": "obronca",
+  "round": 19,
+  "virtMs": 2179072,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  },
+  "def": {
+   "total": 28,
+   "lost": 9,
+   "remaining": 19,
+   "hp": 405
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 15.625,
+  "seed": 4,
+  "errors": [],
+  "winner": "atakujacy",
+  "round": 27,
+  "virtMs": 2768896,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 4,
+   "remaining": 24,
+   "hp": 669
+  },
+  "def": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 13.484,
+  "seed": 5,
+  "errors": [],
+  "winner": "atakujacy",
+  "round": 31,
+  "virtMs": 3555328,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 19,
+   "remaining": 9,
+   "hp": 279
+  },
+  "def": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 14.179,
+  "seed": 6,
+  "errors": [],
+  "winner": "obronca",
+  "round": 26,
+  "virtMs": 2465792,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  },
+  "def": {
+   "total": 28,
+   "lost": 17,
+   "remaining": 11,
+   "hp": 263
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 14.101,
+  "seed": 7,
+  "errors": [],
+  "winner": "atakujacy",
+  "round": 29,
+  "virtMs": 2965504,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 12,
+   "remaining": 16,
+   "hp": 314
+  },
+  "def": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  }
+ },
+ {
+  "label": "cand",
+  "wallS": 12.491,
+  "seed": 8,
+  "errors": [],
+  "winner": "obronca",
+  "round": 24,
+  "virtMs": 2834432,
+  "speedMul": 512,
+  "atk": {
+   "total": 28,
+   "lost": 28,
+   "remaining": 0,
+   "hp": 0
+  },
+  "def": {
+   "total": 28,
+   "lost": 20,
+   "remaining": 8,
+   "hp": 269
+  }
+ }
+]
