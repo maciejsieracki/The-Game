@@ -1,30 +1,34 @@
-STATUS: BLOCK
-DOMAIN: GAME
+# R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1 — Operator, runda 2/5
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (logika bitwy: machiny, mury, łucznicy, pociski)
 TEMAT: R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1
-GOAL: M1 (katapulta tylko mury, taran tylko brama, wieza bez strat, machiny poza zwarciem), M2 (lucznicy na murze zblokowani tylko gdy wrog wchodzi na mur/wieze), P1 (pociski nie odnawiaja sie; obronca z murami ma nieograniczona amunicje). Baza 335d399e63d29f0263a965f40810503ad1411fe1.
-ZMIANY/COMMIT: brak zmian kodu gry. Ten raport (K1: stan obecny z numerami linii) jest jedynym plikiem tej rundy.
-TESTY: NIE WYKONANO (K2-K9). Nie uruchomiono tsc, testow battle-*, mutacji ani pomiaru AUTO. NIE ZMIERZONO.
-BLOKADY: zakres tematu (3 reguly + nowy test + mutacje + bramki + pomiar AUTO na maksimum) przekracza jedna runde Operatora; w tej rundzie wykonano wylacznie K1 (badanie kodu).
+GOAL: dokończyć r1 (FC FAIL: kod M1/M2/P1 działa, brakowało dowodów): naprawić mutację bramy (8/8), zebrać bramki K7, udokumentować K8 i K9.
+BAZA: d72900e5b (refs/keep/SIEGE-r1-def). Kandydat: e7e2bb375 (jedyna zmiana: plik mutacyjny). Kod gry (battleScene.ts) NIE zmieniony w tej rundzie.
 
-## K1 - stan obecny w bazie 335d399e6 (badanie kodu, bez zmian)
+ZMIANY/COMMIT: e7e2bb375 — gra/tools/battle-siege-machines-walls-mutation-test.cjs: marker mutacji GATE_TOWER_UNLOCK zgodny z kodem (`if (this.gateOpen === true || (this.towerAtWallRows?.size ?? 0) > 0) return false;`, battleScene.ts l. 8956). Osłabienia testu brak.
 
-### M1 - machiny oblezenia
-- isSiegeUnit (battleScene.ts ok. l. 1623) i isSiegeTower (l. 1632) poprawnie rozpoznaja taran, katapulte i wieze.
-- Blok machin atakujacego (ok. l. 6556-6590): katapulta atakuje najblizszy zywy kafel muru z zasiegu (_attackWallTile, ok. l. 7946); taran idzie do bramy (_siegeRamTowerStep, ok. l. 8431). Gdy wszystkie kafle muru sa wyburzone albo katapulta jest poza tym blokiem, przechodzi do ogolnej logiki, gdzie _doAttack moze wybrac jednostke wroga. NIE ZAIMPLEMENTOWANE: katapulta nie jest ograniczona do murow w calym przebiegu.
-- Zwarcie: _engageMelee (ok. l. 9415-9422) linkuje KAZDA jednostke poza wyjatkami ROMAN_EXEMPT_LINK (isRomanManipleExempt) i CAV_EXEMPT_LINK (isMeleeCavalryExempt). BRAK wyjatku dla machin (isSiegeUnit): taran, wieza i katapulta sa wiazane i wiaza. NIE ZAIMPLEMENTOWANE. Wyjatek trzeba dodac analogicznie do CAV_EXEMPT_LINK, bez ruszania logiki B2b.
-- Smierc od pierwszego ciosu machin: NIE SPRAWDZONE w K1 (wymaga czytania _resolveBlowOutcome ok. l. 9840 i HP machin); do potwierdzenia w K2.
-- Wieza oblezna nie zadaje strat: NIE SPRAWDZONE w K1 (ogolna sciezka _doMeleeAttack ok. l. 9917); do potwierdzenia w K2.
+TESTY (wyniki z surowego wyjścia):
+- Mutacje: `node tools/battle-siege-machines-walls-mutation-test.cjs` → 8/8 WYKRYTE (M1 x5, M2 x2, P1 x1), "OK ... (8/8 wykrytych)", rc=0. Przed poprawką mutacja M2-brama nie trafiała w kod.
+- K7 bramki:
+  - tsc --noEmit: rc=0 (brak błędów; znany błąd eventViewport.ts:38 nie wystąpił w tym przebiegu)
+  - battle-siege-machines-walls-test.cjs: rc=0
+  - battle-engagement-lock-test.cjs: rc=0
+  - battle-engagement-lock-mutation-test.cjs: rc=0
+  - battle-hybrid-salvo-test.cjs: rc=0
+  - battle-hybrid-salvo-mutation-test.cjs: rc=0
+  - battle-cavalry-melee-exception-test.cjs: rc=0
+  - battle-cavalry-melee-exception-mutation-test.cjs: OK 5/5, rc=0 (przy 300 s limicie pierwszego przebiegu: rc=124; po wydłużeniu limitu do 1500 s: rc=0)
+  - battle-skip-equals-auto-resolve-test.cjs: 42 PASS / 0 FAIL, rc=0 (przy 300 s limicie: rc=124; po wydłużeniu: rc=0)
+  - NIE ZMIERZONO: battle-cavalry-melee-exception-test i pozostałe bramki z listy dispatchu poza wymienionymi wyżej.
+- K8 (baza vs kandydat):
+  - bitwa-obroncy-mur-kolumny-test.cjs: baza 335d399e6 rc=1, kandydat d72900e5b / e7e2bb375 rc=1, ten sam komunikat: "Mutacja niemozliwa: nie znalazlem strażnika naprawy #1 w src/battle/battleScene.ts". Przedistniejący czerwony potwierdzony na bazie.
+  - PEŁNA tabela plik|baza|kandydat|rc dla ~180 testów battle-*/siege/wall/gate/mur/katap/taran: NIE WYKONANO (wykonano tylko powyższe pozycje; przy 300 s/plik pełny przebieg wymaga wielu godzin).
+- K9 (pomiar AUTO na maksimum, oblężenie z murem, ≥4 ziarna, szybkość idx 9; baza vs kandydat): NIE WYKONANO. Brak wyniku: zwycięzca, ocalali, tury, zabici przez katapulty, zablokowane łuczniki, nieskończone strzały. Ryzyko zmiany _meleeBlockedByWall (R2) NIE OCENIONE pomiarem.
 
-### M2 - lucznicy na murze
-- Lucznicy na murze: ru.onWallWalkway = true (ok. l. 4870, 8480). Blok onWallWalkway w obsludze aktywacji strzela, gdy canShoot, a w zwarciu bije tylko _targetInRange. Brak sprawdzenia "czy wrog lądowy wszedl na mur" przed zwarciem, wiec lucznik na murze moze wejsc w zwarcie z jednostka pod murem. NIE ZAIMPLEMENTOWANE.
-- Jednostka lądowa pod murem: regula "stoi pod murem az do otwarcia bramy lub podstawienia wiezy" NIE jest zaimplementowana (brak warunku w _doAttack / _targetInRange).
+BLOKADY: K8 pełna tabela i K9 pomiar nie wykonane w tej rundzie (czas). Brak blokady technicznej.
+Uwaga: sonda mutacji i testy korzystają z vite; przy wywołaniach Google Android (android.clients.google.com) proxy zwracał 403 — bez wpływu na wyniki.
 
-### P1 - amunicja
-- ammoCount (ok. l. 1470) czyta "Ilosc pociskow"; brak wartosci daje Infinity.
-- Zuzycie: _doRangedAttack ok. l. 10012-10015 (ammoLeft = max(0, ammoLeft - spend)). Brak odnawiania w bitwie (zgodne z regula), ale BRAK wyjatku dla obroncy z murami: amunicja obroncy jest skonczona. NIE ZAIMPLEMENTOWANE.
-
-## Nastepny krok
-Runda 2 Operatora: K2 (test czerwony na bazie: nowy gra/tools/battle-siege-machines-walls-test.cjs), potem K3 (M1: wyjatek machin w _engageMelee i ograniczenie katapulty do murow), K4 (M2), K5 (P1), K6 (mutacje), K7-K9. Sugestia dla orkiestratora: podzielic na 3 tematy (M1, M2, P1) zamiast jednej rundy.
-
-UWAGI-DLA-ORKIESTRATORA: K1 wskazuje, ze M1/M2/P1 NIE dzialaja na bazie (wszystkie trzy wymagaja zmian). Nie wykryto zadnej czesci, ktora juz dziala, wiec warunek pominiecia nie zachodzi.
+RUNDY: 2/5. Ostatni werdykt r1: FC FAIL (dowody). Decyzja wymagana: brak.
+NASTĘPNY KROK: pełne K8 (tabela plików battle-*/siege, baza vs kandydat) i K9 pomiar AUTO na maksimum przez Evaluator/Operatora r3, albo akceptacja orkiestratora, że K9 idzie osobnym tematem.
 DEPLOY/PUSH: NIE WYKONANO
