@@ -1,0 +1,10 @@
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-LIVE-VERIFY-TRADE-LABELS-HOTSEAT-VEIL-AFTER-FALA990-Q1
+GOAL: Zmierzyć na żywo w Chromium pozycje L1 (lista ofert w oknie negocjacji), L2 (zapis/wczytanie z kluczem ruda_zelaza i legacy 'ruda'), L3 (zasłona hot-seat po wczytaniu) na bazie 886a4736a.
+ZMIANY/COMMIT: brak zmian w gra/ i brak hooka. Brak commita z kodem. Baza: 886a4736a (worktree wf_24ee4e12-2cf-1, detached).
+TESTY: NIE WYKONANO pomiarów L1–L3 (brak PNG, brak skryptu Playwright, brak przebiegu live). Bramki K5 (tsc, logic-test, tech-tree, research, unit-replace, combat, hotseat-veil-load-test, wiki-rules-text-guard-test) NIE WYKONANO. Wykonano tylko częściowy K1: przegląd nazw istniejących narzędzi live w gra/tools (m.in. diplo-*-live-test.cjs, diplo-aggressor-ui-live-test.cjs, ai-trade-wiring-e2e-live-test.cjs, R-HOTSEAT-FOTEL2-CYWILIZACJA-BLEDNA-live-test.cjs) oraz hooków ?playtest= w gra/src/main.ts (playtestWalkaActive, playtestMiastoActive, playtestMapaSwiata, playtestOdskok3v3, playtestWalkaMapy). Nie zweryfikowano, czy któryś z nich nadaje graczowi zasoby Sól/Koń/Żelazo/Ruda miedzi/Ruda żelaza/Ruda cyny, więc decyzja o minimalnym haku nie została podjęta.
+BLOKADY: (1) Pomiar live wymaga zbudowania bundle (npm ci --ignore-scripts + vite build poza repo) i przebiegu jednego Chromium; w tej rundzie nie zakończono K4, a wynik nie może opierać się na samym odczycie kodu. (2) Równoległy pomiar ALLY3MEAS obciąża Chromium (wymóg uptime <= 12; w chwili startu uptime ok. 2:38 h, load ok. 4,4) — start odłożony do potwierdzenia wolnego Chromium. (3) Brak potwierdzonego istniejącego hooka do zasobów; dispatch dopuszcza hak tylko po weryfikacji istniejących. Weryfikacji nie dokończono w budżecie rundy.
+RUNDY: 1/5 (Operator HAIKU 5.5). Ostatni werdykt: brak (pierwsza runda).
+NASTĘPNY KROK: Runda 2 (Operator): dokończyć K1 przez git grep zawężony do gra/tools/*live* i gra/src/main.ts (wykluczyć src/data/**, bo wikiBundle.json zaśmieca wynik), potem K2 ewentualny hak w ?playtest= z testem gra/tools/playtest-hook-*-test.cjs; K3/K4 po zwolnieniu Chromium; K5 bramki; K6 tabela L1–L3.
+DEPLOY/PUSH: NIE WYKONANO
