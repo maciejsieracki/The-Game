@@ -1,0 +1,27 @@
+{
+ "label": "b7",
+ "mode": "skip",
+ "siege": true,
+ "seed": 3,
+ "timedOut": false,
+ "errors": [],
+ "sec": 32,
+ "r": {
+  "siege": true,
+  "winner": "remis",
+  "isDraw": true,
+  "atkOnMap": 28,
+  "defOnMap": 27,
+  "rosterSizes": [
+   28,
+   28
+  ],
+  "rounds": 150,
+  "exportedSurvivors": 55,
+  "loserSurvivorsExported": 0,
+  "loserDead": 0,
+  "loserOnMap": 0,
+  "loserRetreatDistances": [],
+  "loserDeadStillOnMap": 0
+ }
+}
