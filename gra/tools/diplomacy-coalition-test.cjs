@@ -224,6 +224,21 @@ if (M) {
     const wojna = tick({ turn: 40, state: st, candidates: [OBCY({ id: 1, sila: 405 }), OBCY({ id: 2, sila: 405, wWojnieZGraczem: true })] });
     eq(wojna.wypowiedz.length, 0, 'obaj już w wojnie');
   });
+  check('tick: sekwencja wahań zaufania wokół progu 10 (5 -> 9 -> 10 -> 9): rozpad przy 10, ponowne utworzenie przy 9 (udokumentowane migotanie, bez histerezy)', () => {
+    const duo = (z) => [OBCY({ id: 1, sila: 405, zaufanieDoGracza: z }), OBCY({ id: 2, sila: 405, zaufanieDoGracza: z })];
+    const t1 = tick({ turn: 10, candidates: duo(5) });
+    eq(t1.event, 'utworzona', 't10 utworzona przy 5');
+    const t2 = tick({ turn: 11, state: t1.state, candidates: duo(9) });
+    eq(t2.event, 'brak', 't11 trwa przy 9');
+    eq(t2.state.uczestnicy.join(','), '1,2', 't11 uczestnicy');
+    const t3 = tick({ turn: 12, state: t2.state, candidates: duo(10) });
+    eq(t3.event, 'rozpad', 't12 rozpad przy 10');
+    eq(t3.state, null, 't12 stan po rozpadzie');
+    const t4 = tick({ turn: 13, state: t3.state, candidates: duo(9) });
+    eq(t4.event, 'utworzona', 't13 ponownie utworzona przy 9');
+    eq(t4.state.turaUtworzenia, 13, 't13 nowy licznik utworzenia');
+    eq(t4.state.ostrzezono, false, 't13 ostrzeżenie wydane od nowa (flaga zresetowana)');
+  });
   check('tick: rozpad przy pokoju uczestnika, przy Zaufaniu >= 10, na Łatwym i przy fladze OFF', () => {
     const st = tick({}).state;
     eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, wPokojuZGraczem: true }), PARA[1]] }).event, 'rozpad', 'pokoj');
@@ -269,6 +284,16 @@ if (M) {
     if (!/resetCoalition\(\);/.test(main)) throw new Error('brak resetu');
     if (!/diploCoalition:/.test(save)) throw new Error('save.ts bez pola');
     if (!/difficulty: _menuDifficulty/.test(main)) throw new Error('brak poziomu trudności');
+  });
+  check('wiring: tickDiploCoalition podaje Zaufanie gry (rel.zaufanie) bez zaszytego progu ani zerowego Zaufania', () => {
+    const main = fs.readFileSync(path.resolve(ROOT, 'src', 'main.ts'), 'utf8');
+    const i = main.indexOf('function tickDiploCoalition');
+    if (i < 0) throw new Error('brak tickDiploCoalition');
+    const body = main.slice(i, main.indexOf('\n    }\n', i));
+    if (!/zaufanieDoGracza: rel\.zaufanie \?\? 0,/.test(body)) throw new Error('kandydat nie niesie rel.zaufanie z gry');
+    if (/zaufanieDoGracza:\s*0\b/.test(body)) throw new Error('zerowe Zaufanie zaszyte w wiringu');
+    if (/progZaufania|zaufanie\s*(<|<=)\s*(0|10)\b/.test(body)) throw new Error('próg zaszyty w wiringu (powinien być w params)');
+    if (!/planCoalitionTick\(\{/.test(body)) throw new Error('brak planCoalitionTick');
   });
 }
 
