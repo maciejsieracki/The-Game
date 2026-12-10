@@ -1,0 +1,649 @@
+{
+ "errors": {},
+ "scenarios": {
+  "A_piechota_vs_piechota": {
+   "def": {
+    "base": {
+     "n": 8,
+     "medRounds": 17,
+     "minRounds": 14,
+     "maxRounds": 21,
+     "zastawiajacyWin": 6,
+     "zaskoczeniWin": 2,
+     "undecided": 0,
+     "meanAliveA": 7.125,
+     "meanAliveD": 2.25,
+     "meanMinGap": 5,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 16,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 2,
+       "rounds": 21,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 9,
+       "minGap": 5
+      },
+      {
+       "seed": 3,
+       "rounds": 15,
+       "outcome": "zastawiajacy",
+       "aliveA": 11,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 4,
+       "rounds": 14,
+       "outcome": "zastawiajacy",
+       "aliveA": 10,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 5,
+       "rounds": 18,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 6,
+       "rounds": 16,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 7,
+       "rounds": 21,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 9,
+       "minGap": 5
+      },
+      {
+       "seed": 8,
+       "rounds": 18,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 5
+      }
+     ]
+    },
+    "cand": {
+     "n": 8,
+     "medRounds": 15.5,
+     "minRounds": 13,
+     "maxRounds": 17,
+     "zastawiajacyWin": 8,
+     "zaskoczeniWin": 0,
+     "undecided": 0,
+     "meanAliveA": 11.375,
+     "meanAliveD": 0,
+     "meanMinGap": 5,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 16,
+       "outcome": "zastawiajacy",
+       "aliveA": 13,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 2,
+       "rounds": 17,
+       "outcome": "zastawiajacy",
+       "aliveA": 8,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 3,
+       "rounds": 15,
+       "outcome": "zastawiajacy",
+       "aliveA": 12,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 4,
+       "rounds": 14,
+       "outcome": "zastawiajacy",
+       "aliveA": 12,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 5,
+       "rounds": 15,
+       "outcome": "zastawiajacy",
+       "aliveA": 11,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 6,
+       "rounds": 16,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 7,
+       "rounds": 13,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 5
+      },
+      {
+       "seed": 8,
+       "rounds": 17,
+       "outcome": "zastawiajacy",
+       "aliveA": 12,
+       "aliveD": 0,
+       "minGap": 5
+      }
+     ]
+    }
+   },
+   "none": {
+    "base": {
+     "n": 8,
+     "medRounds": 18.5,
+     "minRounds": 14,
+     "maxRounds": 20,
+     "zastawiajacyWin": 3,
+     "zaskoczeniWin": 5,
+     "undecided": 0,
+     "meanAliveA": 3,
+     "meanAliveD": 5.25,
+     "meanMinGap": 4,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 14,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 2,
+       "rounds": 15,
+       "outcome": "zastawiajacy",
+       "aliveA": 8,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 3,
+       "rounds": 18,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 8,
+       "minGap": 4
+      },
+      {
+       "seed": 4,
+       "rounds": 19,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 8,
+       "minGap": 4
+      },
+      {
+       "seed": 5,
+       "rounds": 19,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 9,
+       "minGap": 4
+      },
+      {
+       "seed": 6,
+       "rounds": 20,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 6,
+       "minGap": 4
+      },
+      {
+       "seed": 7,
+       "rounds": 19,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 8,
+       "rounds": 18,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 11,
+       "minGap": 4
+      }
+     ]
+    },
+    "cand": {
+     "n": 8,
+     "medRounds": 15,
+     "minRounds": 11,
+     "maxRounds": 17,
+     "zastawiajacyWin": 3,
+     "zaskoczeniWin": 4,
+     "undecided": 1,
+     "meanAliveA": 5.25,
+     "meanAliveD": 6.125,
+     "meanMinGap": 4,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 14,
+       "outcome": "zastawiajacy",
+       "aliveA": 11,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 2,
+       "rounds": 15,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 13,
+       "minGap": 4
+      },
+      {
+       "seed": 3,
+       "rounds": 17,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 9,
+       "minGap": 4
+      },
+      {
+       "seed": 4,
+       "rounds": 15,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 11,
+       "minGap": 4
+      },
+      {
+       "seed": 5,
+       "rounds": 17,
+       "outcome": "nierozstrzygniete",
+       "aliveA": 6,
+       "aliveD": 5,
+       "minGap": 4
+      },
+      {
+       "seed": 6,
+       "rounds": 11,
+       "outcome": "zastawiajacy",
+       "aliveA": 13,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 7,
+       "rounds": 12,
+       "outcome": "zastawiajacy",
+       "aliveA": 12,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 8,
+       "rounds": 16,
+       "outcome": "zaskoczeni",
+       "aliveA": 0,
+       "aliveD": 11,
+       "minGap": 4
+      }
+     ]
+    }
+   }
+  },
+  "B_konnica_luk_vs_piechota": {
+   "def": {
+    "base": {
+     "n": 8,
+     "medRounds": 5,
+     "minRounds": 5,
+     "maxRounds": 5,
+     "zastawiajacyWin": 8,
+     "zaskoczeniWin": 0,
+     "undecided": 0,
+     "meanAliveA": 13.75,
+     "meanAliveD": 0,
+     "meanMinGap": 4,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 13,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 2,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 13,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 3,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 4,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 5,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 6,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 7,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 8,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      }
+     ]
+    },
+    "cand": {
+     "n": 8,
+     "medRounds": 6,
+     "minRounds": 4,
+     "maxRounds": 8,
+     "zastawiajacyWin": 8,
+     "zaskoczeniWin": 0,
+     "undecided": 0,
+     "meanAliveA": 13.75,
+     "meanAliveD": 0,
+     "meanMinGap": 4,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 2,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 13,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 3,
+       "rounds": 4,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 4,
+       "rounds": 8,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 5,
+       "rounds": 7,
+       "outcome": "zastawiajacy",
+       "aliveA": 13,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 6,
+       "rounds": 7,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 7,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 8,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 14,
+       "aliveD": 0,
+       "minGap": 4
+      }
+     ]
+    }
+   },
+   "none": {
+    "base": {
+     "n": 8,
+     "medRounds": 5,
+     "minRounds": 4,
+     "maxRounds": 7,
+     "zastawiajacyWin": 8,
+     "zaskoczeniWin": 0,
+     "undecided": 0,
+     "meanAliveA": 8.125,
+     "meanAliveD": 0,
+     "meanMinGap": 4,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 4,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 2,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 3,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 10,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 4,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 10,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 5,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 8,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 6,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 9,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 7,
+       "rounds": 7,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 8,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      }
+     ]
+    },
+    "cand": {
+     "n": 8,
+     "medRounds": 6,
+     "minRounds": 4,
+     "maxRounds": 6,
+     "zastawiajacyWin": 8,
+     "zaskoczeniWin": 0,
+     "undecided": 0,
+     "meanAliveA": 7.375,
+     "meanAliveD": 0,
+     "meanMinGap": 4,
+     "pageErrorsSum": 0,
+     "perSeed": [
+      {
+       "seed": 1,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 8,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 2,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 8,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 3,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 4,
+       "rounds": 4,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 5,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 6,
+       "rounds": 5,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 7,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 8,
+       "aliveD": 0,
+       "minGap": 4
+      },
+      {
+       "seed": 8,
+       "rounds": 6,
+       "outcome": "zastawiajacy",
+       "aliveA": 7,
+       "aliveD": 0,
+       "minGap": 4
+      }
+     ]
+    }
+   }
+  }
+ }
+}
