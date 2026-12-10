@@ -1,2 +1,2 @@
-# DODATEK (orkiestrator, 2026-12-10)
-Runda 1/5, Operator HAIKU 5.5. Pierwszy commit (K1: odtworzenie czerwieni/zieleni) w 25 min, bisect (K2) w 60 min. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
+# DODATEK r2 (orkiestrator, 2026-12-10)
+Runda 2/5, Operator HAIKU 5.5 (1. runda Haiku zakończona PASS-WITH-NOTES; pomiar skali niedomknięty). Pierwszy commit (K1: dwa czyste przebiegi baza vs B7 na min. 5 ziarnach) w 30 min. Przebiegi długie (do ~10 min na ziarno przy obciążeniu): nohup + odpytywanie co 60 s, Bash ≤ 590 s, MAKS. 1 Chromium naraz. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later (zakaz dispatchu). Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
