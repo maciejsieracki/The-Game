@@ -13074,11 +13074,17 @@ export function enforceRiverTreeParentRatio(
   riverBranchClearanceStats.trimmedCells += clearance.trimmedCells;
   riverBranchClearanceStats.droppedBranches += clearance.droppedBranches;
   const occupied = collectPathHexKeysForKinds(resultPaths, resultKinds, ['main', 'medium', 'tributary', 'short']);
+  // Pola przy źródłach gałęzi (halo): dokładane później cieki nie mogą ich użyć (także na polach wody/wybrzeża).
+  const branchHalo = new Set<string>();
   for (let i = 0; i < resultPaths.length; i++) {
     if (resultKinds[i] !== 'medium' && resultKinds[i] !== 'tributary') continue;
     const src = resultPaths[i]![resultPaths[i]!.length - 1];
     if (!src) continue;
-    for (const [dq, dr] of HEX_DIRECTIONS) occupied.add(hexKey(src.q + dq, src.r + dr));
+    for (const [dq, dr] of HEX_DIRECTIONS) {
+      const hk = hexKey(src.q + dq, src.r + dr);
+      occupied.add(hk);
+      branchHalo.add(hk);
+    }
   }
   // Q47=B (Q53=A): na lądach 57+ krótki ciek nie może wejść na pola drzew głównych (main/medium/tributary).
   // Sąsiedztwo tych pól NIE jest zablokowane — krótka rzeka może biec obok dużej rzeki.
@@ -13147,6 +13153,7 @@ export function enforceRiverTreeParentRatio(
           const ck = hexKey(path[pi]!.q, path[pi]!.r);
           const landCell = finalMassByKey.has(ck);
           if ((landCell && (!massSet.has(ck) || occupied.has(ck)))
+            || branchHalo.has(ck)
             || (isLargeMass && treeHalo.has(ck))) lastBad = pi;
         }
         if (lastBad >= 0) path = path.slice(lastBad + 1);
