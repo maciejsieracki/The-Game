@@ -12802,6 +12802,98 @@ function riverTreePruneToRatio(st: RiverTreeState): void {
   riverTreeRebuild(st);
 }
 
+/**
+ * ECHO R3e (R-WEB-MAP-RIVER-BRANCH-STOP-DISTANCE-Q1 = A): górny koniec (źródło) średniej i małej nie może leżeć
+ * na polu ani obok (bokiem) pola jakiejkolwiek rzeki INNEJ niż jego rodzic (i jego własne dzieci) — między źródłem
+ * a cudzą rzeką zostaje co najmniej JEDNO PUSTE POLE (odległość >= 2). Naruszające źródło jest skracane
+ * wyłącznie od strony źródła (ujście/złącze z rodzicem nigdy nie jest ruszane); gałąź, której nie da się skrócić
+ * do >= RIVER_TECH_MIN_LEN pól, odpada (jej dzieci odpadną w riverHierarchyPrune jako sieroty).
+ * Ścieżki gałęzi: indeks 0 = złącze z rodzicem, ostatni = źródło.
+ */
+function trimBranchSourcesForClearance(
+  paths: RiverCoord[][],
+  kinds: RiverPathKind[],
+): { paths: RiverCoord[][]; trimmedCells: number; droppedBranches: number } {
+  const out = paths.map((p) => p.slice());
+  const cellOwners = new Map<string, Set<number>>();
+  const addOwner = (i: number, c: RiverCoord): void => {
+    const k = hexKey(c.q, c.r);
+    let set = cellOwners.get(k);
+    if (!set) { set = new Set<number>(); cellOwners.set(k, set); }
+    set.add(i);
+  };
+  out.forEach((p, i) => p.forEach((c) => addOwner(i, c)));
+  const dropOwner = (i: number, c: RiverCoord): void => {
+    const k = hexKey(c.q, c.r);
+    const set = cellOwners.get(k);
+    if (!set) return;
+    set.delete(i);
+    if (set.size === 0) cellOwners.delete(k);
+  };
+  let trimmedCells = 0;
+  let droppedBranches = 0;
+  const keep: boolean[] = new Array<boolean>(out.length).fill(true);
+  // Najpierw średnie (rodzic = duża), potem małe (rodzic = średnia): skrócona średnia może zmienić dzieci.
+  for (const kind of ['medium', 'tributary'] as const) {
+    const parentKind: RiverPathKind = kind === 'medium' ? 'main' : 'medium';
+    for (let i = 0; i < out.length; i++) {
+      if (kinds[i] !== kind || !keep[i]) continue;
+      const p = out[i]!;
+      if (p.length === 0) { keep[i] = false; continue; }
+      const startKey = hexKey(p[0]!.q, p[0]!.r);
+      // Rodzice = ścieżki rodzica, na których leży złącze; dzieci = ścieżki niższego poziomu startujące na tej gałęzi.
+      const allowed = new Set<number>([i]);
+      for (const j of cellOwners.get(startKey) ?? []) if (j !== i && kinds[j] === parentKind) allowed.add(j);
+      const childKind: RiverPathKind | null = kind === 'medium' ? 'tributary' : null;
+      if (childKind) {
+        for (let j = 0; j < out.length; j++) {
+          if (kinds[j] !== childKind || !keep[j] || out[j]!.length === 0) continue;
+          const sk = hexKey(out[j]![0]!.q, out[j]![0]!.r);
+          if (out[i]!.some((c) => hexKey(c.q, c.r) === sk)) allowed.add(j);
+        }
+      }
+      const violates = (c: RiverCoord): boolean => {
+        const own = cellOwners.get(hexKey(c.q, c.r));
+        if (own) for (const j of own) if (!allowed.has(j)) return true;
+        for (const [dq, dr] of HEX_DIRECTIONS) {
+          const nb = cellOwners.get(hexKey(c.q + dq, c.r + dr));
+          if (nb) for (const j of nb) if (!allowed.has(j)) return true;
+        }
+        return false;
+      };
+      while (p.length >= 1 && violates(p[p.length - 1]!)) {
+        const cut = p.pop()!;
+        dropOwner(i, cut);
+        trimmedCells++;
+      }
+      if (p.length < RIVER_TECH_MIN_LEN) {
+        for (const c of p) dropOwner(i, c);
+        p.length = 0;
+        keep[i] = false;
+        droppedBranches++;
+      }
+    }
+  }
+  return { paths: out.map((p, i) => (keep[i] ? p : [])), trimmedCells, droppedBranches };
+}
+
+/** Diagnostyka limitu prób (nie wpływa na generację): największa liczba prób użyta na JEDNĄ rzekę (główna: trasowanie;
+ *  drzewo: budowa gałęzi). Test dowodowy sprawdza <= RIVER_MAX_ATTEMPTS. */
+const riverAttemptStats = { mainTraceMax: 0, treeBuildMax: 0 };
+export function getRiverAttemptStats(reset = false): { mainTraceMax: number; treeBuildMax: number } {
+  const out = { ...riverAttemptStats };
+  if (reset) { riverAttemptStats.mainTraceMax = 0; riverAttemptStats.treeBuildMax = 0; }
+  return out;
+}
+
+/** Diagnostyka R3e (nie wpływa na generację): ile pól źródłowych skrócono / ile gałęzi odpadło w trimBranchSourcesForClearance. */
+const riverBranchClearanceStats = { trimmedCells: 0, droppedBranches: 0 };
+export function getRiverBranchClearanceStats(reset = false): { trimmedCells: number; droppedBranches: number } {
+  const out = { ...riverBranchClearanceStats };
+  if (reset) { riverBranchClearanceStats.trimmedCells = 0; riverBranchClearanceStats.droppedBranches = 0; }
+  return out;
+}
+
 /** Diagnostyka (nie wpływa na generację): ile rzek per poziom nie powstało z braku ważnego ujścia / z powodu
  *  pustynia–pustynia (suma obu wywołań riverHierarchyPrune od ostatniego zerowania). Odczyt: getRiverHierarchyRemovedStats(). */
 const riverHierarchyRemovedStats: Record<RiverPathKind, number> = { main: 0, medium: 0, tributary: 0, short: 0 };
@@ -12826,7 +12918,7 @@ function riverHierarchyPrune(
   kinds: RiverPathKind[],
   mainOk: (p: RiverCoord[]) => boolean,
   endsAtSea: (p: RiverCoord[]) => boolean,
-): { paths: RiverCoord[][]; kinds: RiverPathKind[]; removed: number } {
+): { paths: RiverCoord[][]; kinds: RiverPathKind[]; removed: number; keep: boolean[] } {
   const n = paths.length;
   const keep: boolean[] = new Array<boolean>(n).fill(false);
   const isDesertAt = (c: RiverCoord | undefined): boolean =>
@@ -12880,7 +12972,7 @@ function riverHierarchyPrune(
     outPaths.push(paths[i]!);
     outKinds.push(kinds[i]!);
   }
-  return { paths: outPaths, kinds: outKinds, removed: n - outPaths.length };
+  return { paths: outPaths, kinds: outKinds, removed: n - outPaths.length, keep };
 }
 
 /**
@@ -12938,7 +13030,20 @@ export function enforceRiverTreeParentRatio(
   // Q40=C: check outlets after discarding unparented top-up paths, against final landmasses.
   const resultPaths = nextPaths.slice();
   const resultKinds = nextKinds.slice();
+  // ECHO R3e: źródła średnich/małych skrócone od strony źródła, gdy leżą przy cudzej rzece (nie rodzicu).
+  // Robione PRZED dokładaniem cieków przybrzeżnych (poniżej), które potem omijają pola przy źródłach gałęzi —
+  // gałąź ma pierwszeństwo, a źródło nie dostaje sąsiada-cieku (przerwa >= 1 pole zostaje).
+  const clearance = trimBranchSourcesForClearance(resultPaths, resultKinds);
+  for (let i = 0; i < resultPaths.length; i++) resultPaths[i] = clearance.paths[i]!;
+  riverBranchClearanceStats.trimmedCells += clearance.trimmedCells;
+  riverBranchClearanceStats.droppedBranches += clearance.droppedBranches;
   const occupied = collectPathHexKeysForKinds(resultPaths, resultKinds, ['main', 'medium', 'tributary', 'short']);
+  for (let i = 0; i < resultPaths.length; i++) {
+    if (resultKinds[i] !== 'medium' && resultKinds[i] !== 'tributary') continue;
+    const src = resultPaths[i]![resultPaths[i]!.length - 1];
+    if (!src) continue;
+    for (const [dq, dr] of HEX_DIRECTIONS) occupied.add(hexKey(src.q + dq, src.r + dr));
+  }
   // Q47=B (Q53=A): na lądach 57+ krótki ciek nie może wejść na pola drzew głównych (main/medium/tributary).
   // Sąsiedztwo tych pól NIE jest zablokowane — krótka rzeka może biec obok dużej rzeki.
   const treeHalo = new Set<string>();
@@ -13143,7 +13248,13 @@ export function enforceRiverTreeParentRatio(
   clearRiverMarks(hexes);
   for (const p of hierarchy.paths) markRiverPath(hexes, p);
   syncRiverEdgeBonusHexes(hexes);
-  return { paths: hierarchy.paths, kinds: hierarchy.kinds, removedPaths: paths.length - hierarchy.paths.length };
+  // removedPaths = ścieżki WEJŚCIOWE odrzucone (filtr struktury + hierarchia); dołożone tu cieki nie są liczone.
+  let hierarchyRemovedInputs = 0;
+  for (let i = 0; i < nextPaths.length; i++) if (!hierarchy.keep[i]) hierarchyRemovedInputs++;
+  return {
+    paths: hierarchy.paths, kinds: hierarchy.kinds,
+    removedPaths: (paths.length - nextPaths.length) + hierarchyRemovedInputs,
+  };
 }
 
 export type RiverTreeResult = GenerateRiversResult & { mainsPlaced: number };
@@ -13288,6 +13399,7 @@ function generateRiverTree(
       // cel (riverParams.minLen); gdy go nie osiąga, zostaje najdłuższa ważna (najbliższa celowi).
       let main: RiverCoord[] | null = null;
       for (let attemptMain = 0; attemptMain < RIVER_MAX_ATTEMPTS; attemptMain++) {
+        riverAttemptStats.mainTraceMax = Math.max(riverAttemptStats.mainTraceMax, attemptMain + 1);
         const raw = traceRiverFromCoast(
           hexes, bestM.q, bestM.r, riverParams.maxLen,
           {
@@ -13359,6 +13471,7 @@ function generateRiverTree(
       let partialBest = -1;
       let partialSet: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
       for (let attempt = 0; attempt < treeBuildAttemptCount; attempt++) {
+        riverAttemptStats.treeBuildMax = Math.max(riverAttemptStats.treeBuildMax, attempt + 1);
         const buildT0 = onMassDiagnostics ? Date.now() : 0;
         if (onMassDiagnostics) buildAttempts++;
         const meds = riverTreeAddBranches(st, mainIdx, maxMediums, 'medium', 3, centroid);

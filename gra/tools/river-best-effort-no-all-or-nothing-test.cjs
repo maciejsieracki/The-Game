@@ -60,8 +60,9 @@ const row = (q0, r, n) => Array.from({ length: n }, (_, i) => ({ q: q0 + i, r })
 {
   const hexes = landFixture();
   const main = row(3, 6, 6);
-  const medium = [{ q: 5, r: 6 }, { q: 5, r: 7 }, { q: 5, r: 8 }];
-  const tributaryA = [{ q: 5, r: 7 }, { q: 6, r: 7 }, { q: 7, r: 7 }];
+  // r4 (ECHO R3e): źródła gałęzi >= 2 pola od cudzych rzek (wcześniejsze fixtury kończyły małą przy samej głównej).
+  const medium = [{ q: 5, r: 6 }, { q: 5, r: 7 }, { q: 5, r: 8 }, { q: 5, r: 9 }];
+  const tributaryA = [{ q: 5, r: 8 }, { q: 6, r: 8 }, { q: 7, r: 8 }, { q: 8, r: 8 }];
   const tributaryB = [{ q: 5, r: 8 }, { q: 4, r: 8 }, { q: 3, r: 8 }];
   const res = M.enforceRiverTreeParentRatio(hexes, [main, medium, tributaryA, tributaryB],
     ['main', 'medium', 'tributary', 'tributary']);
@@ -93,10 +94,34 @@ const row = (q0, r, n) => Array.from({ length: n }, (_, i) => ({ q: q0 + i, r })
 {
   const hexes = landFixture();
   const main = row(3, 6, 6);
-  const medium = [{ q: 5, r: 6 }, { q: 5, r: 7 }, { q: 5, r: 8 }];
-  const small = [{ q: 5, r: 7 }, { q: 6, r: 7 }, { q: 7, r: 7 }];
+  const medium = [{ q: 5, r: 6 }, { q: 5, r: 7 }, { q: 5, r: 8 }, { q: 5, r: 9 }];
+  const small = [{ q: 5, r: 8 }, { q: 6, r: 8 }, { q: 7, r: 8 }, { q: 8, r: 8 }];
   const res = M.enforceRiverTreeParentRatio(hexes, [main, medium, small], ['main', 'medium', 'tributary']);
   assert(res.removedPaths === 0, `mała na zachowanej średniej zostaje (removedPaths=${res.removedPaths})`);
+}
+
+// 6. ECHO R3e (źródło gałęzi >= 2 pola od cudzej rzeki): średnia, której źródło dotykałoby drugiej głównej,
+// jest skracana OD ŹRÓDŁA (złącze z rodzicem zostaje), a nie odrzucana w całości.
+{
+  const hexes = landFixture();
+  const main = row(3, 6, 6);
+  const main2 = row(3, 9, 6);
+  const medium = [{ q: 5, r: 6 }, { q: 5, r: 7 }, { q: 5, r: 8 }];
+  const res = M.enforceRiverTreeParentRatio(hexes, [main, main2, medium], ['main', 'main', 'medium']);
+  const mi = res.kinds.indexOf('medium');
+  assert(mi >= 0 && res.paths[mi].length === 2 && res.paths[mi][0].q === 5 && res.paths[mi][0].r === 6
+    && res.paths[mi][1].q === 5 && res.paths[mi][1].r === 7,
+  `R3e: średnia przy cudzej głównej skrócona od źródła do 2 pól, złącze zostaje (len=${mi >= 0 ? res.paths[mi].length : 'brak'})`);
+}
+
+// 7. R3e: gałąź, której nie da się skrócić do >= 2 pól (źródło przy cudzej rzece już na pierwszym polu), nie powstaje.
+{
+  const hexes = landFixture();
+  const main = row(3, 6, 6);
+  const main2 = row(3, 8, 6);
+  const medium = [{ q: 5, r: 6 }, { q: 5, r: 7 }];
+  const res = M.enforceRiverTreeParentRatio(hexes, [main, main2, medium], ['main', 'main', 'medium']);
+  assert(res.kinds.indexOf('medium') === -1, 'R3e: średnia bez miejsca na >= 2 pola przy cudzej rzece nie powstaje');
 }
 
 // Granica short 8–56 (kontrakt sprzed zmiany) — bez zmian.
@@ -244,7 +269,7 @@ function continentFixture() {
     const b2 = path.join(__dirname, `.river-best-effort-hier-bundle-${tag}.cjs`);
     fs.writeFileSync(e2,
       `export { generujSwiat } from '../src/map/generator';
-export { RIVER_MAX_ATTEMPTS, pathEndsAtSea } from '../src/map/gen-helpers';
+export { RIVER_MAX_ATTEMPTS, pathEndsAtSea, getRiverHierarchyRemovedStats, getRiverBranchClearanceStats, getRiverAttemptStats } from '../src/map/gen-helpers';
 export { TerenBazowy } from '../src/types/hex';`, 'utf8');
     esbuild.buildSync({
       entryPoints: [e2], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
@@ -259,9 +284,22 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
   const viol = { main: 0, medium: 0, tributary: 0, short: 0 };
   const counts = { main: 0, medium: 0, tributary: 0, short: 0 };
   const detFails = { n: 0 };
+  M2.getRiverAttemptStats(true);
+  const removedTotal = { main: 0, medium: 0, tributary: 0, short: 0 };
+  const clearTotal = { trimmedCells: 0, droppedBranches: 0 };
+  let clearanceViolations = 0;
+  let clearanceChecked = 0;
+  const hexDist = (a, b) => Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs((a.q + a.r) - (b.q + b.r)));
   for (const typ of ['kontynenty', 'wyspy', 'pangea']) {
     for (const seed of [42, 7, 123]) {
+      M2.getRiverHierarchyRemovedStats(true);
+      M2.getRiverBranchClearanceStats(true);
       const map = M2.generujSwiat(seed, 'standardowy', typ, { worldDensity: density });
+      const removedStats = M2.getRiverHierarchyRemovedStats(true);
+      const clearStats = M2.getRiverBranchClearanceStats(true);
+      for (const kk of Object.keys(removedStats)) removedTotal[kk] += removedStats[kk];
+      clearTotal.trimmedCells += clearStats.trimmedCells;
+      clearTotal.droppedBranches += clearStats.droppedBranches;
       const paths = map.riverPaths ?? [];
       const kinds = map.riverPathKinds ?? [];
       const hx = map.hexes;
@@ -285,9 +323,32 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
         if (k === 'main') ok = p.length > 0 && M2.pathEndsAtSea(hx, p, map.szerokoscQ, map.wysokoscR);
         else if (k === 'medium') ok = !!a && mainCells.has(keyOf(a));
         else if (k === 'tributary') ok = !!a && medCells.has(keyOf(a));
-        else ok = (!!a && medCells.has(keyOf(a))) || (!!b && medCells.has(keyOf(b))) || p.some((c) => touches(c, medCells));
+        // r4: krótki ciek ma ważne ujście, gdy kończy bieg w morzu (ciek przybrzeżny małego lądu / wypełniacz luk
+        // ujść: „duża w wersji krótkiej”, duża → morze) ALBO styka się ze średnią.
+        else ok = M2.pathEndsAtSea(hx, p, map.szerokoscQ, map.wysokoscR)
+          || (!!a && medCells.has(keyOf(a))) || (!!b && medCells.has(keyOf(b))) || p.some((c) => touches(c, medCells));
         if (!ok) viol[k] = (viol[k] ?? 0) + 1;
       });
+      // ECHO R3e: źródło (ostatni hex) średniej i małej jest >= 2 pola od KAŻDEJ rzeki innej niż rodzic i własne
+      // dzieci (jedno puste pole przerwy). Geometria liczona wprost z odległości heksów (niezależnie od generatora).
+      {
+        const startsOn = (child, parent) => child.length > 0 && parent.some((c) => c.q === child[0].q && c.r === child[0].r);
+        paths.forEach((p, i) => {
+          const k = kinds[i];
+          if ((k !== 'medium' && k !== 'tributary') || p.length === 0) return;
+          const parentKind = k === 'medium' ? 'main' : 'medium';
+          const allowed = new Set([i]);
+          paths.forEach((q, j) => {
+            if (j === i) return;
+            if (kinds[j] === parentKind && startsOn(p, q)) allowed.add(j);
+            if (k === 'medium' && kinds[j] === 'tributary' && startsOn(q, p)) allowed.add(j);
+          });
+          const src = p[p.length - 1];
+          clearanceChecked++;
+          const bad = paths.some((q, j) => !allowed.has(j) && q.some((c) => hexDist(c, src) <= 1));
+          if (bad) clearanceViolations++;
+        });
+      }
       // Determinizm tylko na jednej mapie (pełne generowanie Standardowy/DUŻO trwa ~60 s; 9 map × 2 za długo).
       if (typ === 'kontynenty' && seed === 42) {
         const again = M2.generujSwiat(seed, 'standardowy', typ, { worldDensity: density });
@@ -302,6 +363,13 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
   assert(viol.medium === 0, `hierarchia: każda średnia wpada do dużej (naruszeń=${viol.medium})`);
   assert(viol.tributary === 0 && viol.short === 0, `hierarchia: każda mała/ciek wpada do średniej (naruszeń=${viol.tributary + viol.short})`);
   assert(totalViol === 0, `hierarchia: łącznie zero naruszeń na 9 mapach (${totalViol})`);
+  console.log(`  rzeki nieutworzone z braku ważnego ujścia / pustynia–pustynia (suma 9 map): ${JSON.stringify(removedTotal)}; R3e: skrócono pól źródłowych=${clearTotal.trimmedCells}, gałęzi odpadło=${clearTotal.droppedBranches}`);
+  assert(clearanceViolations === 0, `ECHO R3e: źródło średniej/małej >= 2 pola od cudzej rzeki (naruszeń=${clearanceViolations} z ${clearanceChecked})`);
+  const att = M2.getRiverAttemptStats();
+  assert(att.mainTraceMax >= 1 && att.mainTraceMax <= M2.RIVER_MAX_ATTEMPTS,
+    `limit prób: największa liczba prób na jedną główną=${att.mainTraceMax} ≤ RIVER_MAX_ATTEMPTS=${M2.RIVER_MAX_ATTEMPTS}`);
+  assert(att.treeBuildMax >= 1 && att.treeBuildMax <= M2.RIVER_MAX_ATTEMPTS,
+    `limit prób: największa liczba prób budowy drzewa jednej głównej=${att.treeBuildMax} ≤ RIVER_MAX_ATTEMPTS=${M2.RIVER_MAX_ATTEMPTS}`);
   assert(detFails.n === 0, `determinizm realnego generatora: ten sam ziarno → te same rzeki (różnic=${detFails.n})`);
 }
 
