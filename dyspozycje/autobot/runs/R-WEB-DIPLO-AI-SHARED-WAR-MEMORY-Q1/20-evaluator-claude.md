@@ -1,19 +1,27 @@
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1
-GOAL: pamiec wspolnej wojny (towarzysze broni) AI<->AI i gracz<->AI; zapis/wczytanie pola; test node + mutanty; pomiar K na maksimum (Trudny, dyplomacja trudna, 8 AI, t60/t100).
-ZMIANY/COMMIT: ocena kandydata 102db3e68 vs baza f9d97307d. `git diff --name-only f9d97307d 102db3e68` = JEDEN plik: dyspozycje/autobot/runs/R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1/10-operator-claude.md (w allowliscie). `git diff --stat f9d97307d 102db3e68 -- gra` = pusty. Brak gra/src/game/shared-war-memory.ts, gra/data/shared-war-memory-params.json, gra/tools/shared-war-memory-test.cjs (git ls-tree 102db3e68 potwierdza).
-TESTY: Bramki (tsc, 5 referencyjnych, testy tematu) NIE URUCHAMIANE przez Evaluatora: drzewo gra/ kandydata jest identyczne z baza, wiec wynik bylby identyczny z baza i nie mowi nic o pracy Operatora. Wlasna mutacja: NIE DOTYCZY (brak testu dowodowego i brak kodu do zmutowania). Zweryfikowano tylko punkty zaczepienia z raportu Operatora: declareSharedWarOnX main.ts:14640, runAiAiSharedWarProposals main.ts:14665, grantSharedWarTrust diplomacy-shared-war-proposal.ts:183 - istnieja w bazie, opis Operatora w tym zakresie rzetelny.
+GOAL: pamiec wspolnej wojny ("towarzysze broni", Q115=B) - Zaufanie po zakonczonej dlugiej wspolnej wojnie, zanikajace wolno.
+ROLA: Evaluator (runda 2), kandydat c9bc7cd24, baza 8228d0a6b. Brak werdyktu koncowego (FC).
+
+ALLOWLISTA: git diff --name-only 8228d0a6b..c9bc7cd24 = docs/encyklopedia/pojecia/wspolna-wojna.md, runs/.../10-operator-claude.md, gra/src/data/wikiBundle.json (1 linia), gra/src/game/shared-war-memory.ts. Wszystko w allowliscie, brak zmian logiki gry poza zakresem, brak oslabionych testow.
+
+TESTY (wlasny przebieg na c9bc7cd24, npm ci --ignore-scripts):
+- tsc --noEmit: tylko znany blad eventViewport.ts:38 (TS2488). TS2322 z r1 naprawione.
+- shared-war-memory 665/0; logic 213/213; tech-tree 20/0; research 33/33; unit-replace 21/21; combat 6/6; diplomacy 149/0; ai 297/0; diplo-shared-war-cap 24/0; limit-exempt 26/0; war-limit-unit 57/0; alliance-war-call-saveload 7/0; wiki-rules-text-guard 18 PASS / 0 FAIL.
+MUTACJE wlasne: (M1) usuniecie clamp 0-100 w applySharedWarMemoryTrust -> 663/2 (wykryta). (M2) poprawka przecieku z zarzutu 1 (zachowanie applied przy ponownym zapisie) -> 665/0 (NIEWYKRYTA - brak testu na ten przypadek).
+DOWOD ZARZUTU 1 (transpilacja realnego modulu, skrypt w scratchpad leak.cjs): Zaufanie bazowe 40; wojna 1 konczy sie t50 (+20 -> 60); wojna 2 konczy sie t100 przy applied=20 -> wpis przepisany {endTurn:100, applied:0}; tick t101 dodaje kolejne +20 -> 80; po pelnym zaniku koncowe Zaufanie = 60 zamiast 40 (trwaly przeciek +20).
+
 ZARZUTY:
-1. GOAL(1) niespelniony: brak modulu shared-war-memory.ts, brak hakow w dyplomacji AI, brak pamieci dla pary AI<->AI i gracz<->AI (dowod: pusty diff w gra/).
-2. Brak gra/data/shared-war-memory-params.json (premia, polokres zaniku 100+, maks., prog dlugiej wojny) - parametry nie istnieja.
-3. GOAL(2) niespelniony: brak pola w zapisie gry i round-tripu (brak implementacji i dowodu).
-4. GOAL(3) niespelniony: brak gra/tools/shared-war-memory-test.cjs; brak dowodu czerwony->zielony i mutantow (brak zapisu, brak zaniku, brak zapisu w save, sprzezenie z barbarzynca).
-5. GOAL(4) niespelniony: brak pomiaru K (sojusze/wojny AI<->AI t60/t100, baza vs kandydat); raport przyznaje NIE ZMIERZONO, harnessu nie odczytano.
-6. Uzasadnienie BLOCK ("zakres jednej rundy nie pozwala") nie jest blokada techniczna: dispatch zabrania BLOCK/PASS bez wykonanych krokow i nakazuje commit po kazdej grupie zmian; Operator nie wykonal zadnego kroku implementacyjnego (nawet modulu + params + testu node, niewymagajacych main.ts, co sam proponuje na runde 2). Nie uruchomiono tez tsc/bramek bazowych.
-7. Operator nie rozstrzygnal luk zalozeniem (dispatch: "Luki rozstrzygaj ZALOZENIEM"): hak "koniec wspolnej wojny" uznal za nieznaleziony zamiast wskazac kandydata miejsca w main.ts; zakaz pamieci dla barbarzyncow/miast-panstw podany jako "przyjeto" bez oparcia w kodzie.
-Uwaga pozytywna: brak naruszen zakazow (zmiany tylko w allowliscie, brak oslabionych testow, brak zmian logiki gry); raport uczciwy co do NIE ZMIERZONO.
-BLOKADY: brak po stronie Evaluatora.
-RUNDY: 1/5 (ocena rundy 1 Operatora)
-NASTEPNY KROK: Final Control; zalecenie dla orkiestratora: runda 2 tego samego ID z podzialem (a) modul+params+test+mutanty bez main.ts, (b) hak konca wojny + zapis/odczyt w main.ts, (c) pomiar K; dispatch wskazuje miejsca (main.ts:14640, :14665; diplomacy-shared-war-proposal.ts:183) i zalozenie dla konca wojny.
+1. gra/src/game/shared-war-memory.ts recordSharedWarMemory (l.~72): ponowne zakonczenie wspolnej wojny tej samej pary przed wygasnieciem poprzedniej pamieci nadpisuje wpis {endTurn, applied:0}, choc Zaufanie zawiera juz naliczone `applied`; wczesniejsza premia nigdy nie jest cofnieta -> trwale, kumulujace sie zawyzenie Zaufania (dowod: 60 zamiast 40; przy kolejnych wojnach rosnie do clamp 100). Lamie zasade "premia zanika". Test C (l.112) utrwala applied:0; mutacja M2 przechodzi. Wymagana poprawka + test na ponowny zapis.
+2. Parametr `maks` jest martwy: bonus = min(maks, premia), a premia=20 < maks=40, wiec nic nie ogranicza sumy dla pary (patrz zarzut 1); dispatch: "maks = gorny limit premii dla pary". Brak testu sumy dla pary.
+3. GOAL 4 (pomiar K: sojusze/wojny AI<->AI t60/t100 baza vs kandydat, Trudny, 8 AI): NIE ZMIERZONO w r2 (Operator wskazal czas/harness), mimo wprost polecenia w DODATKU. Brak liczb; nie uznaje za wykonane.
+4. Round-trip przez serializer silnika (save -> load) pola sharedWarMemory: NIE ZMIERZONO - pkt 4 DODATKU niewykonany. Warstwa H testu to regex po tekstach zrodlowych (main.ts/save.ts), nie zachowanie; brak testu serializacji (save.ts:444/789, main.ts:43520/54263).
+5. Dispatch: premia do "Zaufania/Relacji"; kod i dokumentacja tylko Zaufanie (decyzja inzynierska, udokumentowana w encyklopedii; do potwierdzenia przez orkiestratora).
+6. Pokrycie pary gracz<->AI niezweryfikowane: tick i zapis w main.ts dzialaja tylko w runAiAiSharedWarProposals za bramka isWarRulesMultiwarEnabled; przy fladze OFF pamiec nie powstaje ani nie zanika. Operator sam zapisal "NIE ZWERYFIKOWANO". Brak testu zachowania.
+7. Dokumentacja: dodano tylko encyklopedie (wspolna-wojna.md) + bundle; poradnik (Czesc XII par.74) bez wpisu "towarzysze broni" - dispatch wymagal "poradnik/encyklopedia"; spelnione czesciowo. wiki-rules-text-guard zielony, ale nie obejmuje nowej sekcji (brak frazy strazniczej).
+
+BLOKADY: brak
+RUNDY: ocena r2/5
+NASTEPNY KROK: runda 3 Operatora: poprawic zarzut 1 (test czerwony->zielony, M2), zarzuty 3 i 4 (pomiar K lub konkretne NIE ZMIERZONO; test save/load przez serializer), zweryfikowac pare gracz-AI.
 DEPLOY/PUSH: NIE WYKONANO
