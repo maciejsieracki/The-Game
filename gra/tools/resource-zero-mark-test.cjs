@@ -12,7 +12,7 @@ const BUNDLE = path.resolve(__dirname, '.res-zero-mark-bundle.cjs');
 const entry = path.resolve(__dirname, '.res-zero-mark-entry.ts');
 fs.writeFileSync(entry, `
 export { tradableGoodsForOwner, formatTradeGoodDisplayLabel } from '../src/game/diplomacy-goods.ts';
-export { goodsCategoryDisplayLabel, priceableGoodOptionLabel } from '../src/ui/diplomacyGoodsLabel.ts';
+export { priceableGoodOptionLabel } from '../src/ui/diplomacyGoodsLabel.ts';
 `);
 esbuild.buildSync({
   entryPoints: [entry],
@@ -23,7 +23,7 @@ esbuild.buildSync({
   absWorkingDir: path.resolve(__dirname, '..'),
   logLevel: 'silent',
 });
-const { tradableGoodsForOwner, formatTradeGoodDisplayLabel, goodsCategoryDisplayLabel, priceableGoodOptionLabel } = require(BUNDLE);
+const { tradableGoodsForOwner, formatTradeGoodDisplayLabel, priceableGoodOptionLabel } = require(BUNDLE);
 try { fs.unlinkSync(entry); } catch (_) { /* ignore */ }
 try { fs.unlinkSync(BUNDLE); } catch (_) { /* ignore */ }
 
@@ -38,14 +38,15 @@ const goods = tradableGoodsForOwner({
   citySurowceSum: {},
 });
 const byKey = Object.fromEntries(goods.map(g => [g.key, g]));
-const shown = g => goodsCategoryDisplayLabel(formatTradeGoodDisplayLabel(g));
+const shown = g => formatTradeGoodDisplayLabel(g);
 
 ok(byKey.sol && byKey.sol.ilosc === 0, 'Sól w indeksie z ilosc 0 (dane bez zmian)');
 ok(byKey.kon && byKey.kon.ilosc === 0, 'Koń w indeksie z ilosc 0 (dane bez zmian)');
 ok(byKey.zelazo && byKey.zelazo.ilosc === 0, 'Żelazo w indeksie z ilosc 0 (dane bez zmian)');
-ok(shown(byKey.sol) === 'Sól', 'Sól (dostępowy, zapas 0) → bez „×0"');
-ok(shown(byKey.kon) === 'Koń', 'Koń (dostępowy, zapas 0) → bez „×0"');
-ok(shown(byKey.zelazo) === 'Żelazo', 'Żelazo (dostępowy, zapas 0) → bez „×0"');
+// Q122=B (SALTFIX): Sól/Koń/Żelazo jak towary sztukowe — „×0" także przy zapasie 0.
+ok(shown(byKey.sol) === 'Sól ×0', 'Sól (zapas 0) → „×0" (Q122=B)');
+ok(shown(byKey.kon) === 'Koń ×0', 'Koń (zapas 0) → „×0" (Q122=B)');
+ok(shown(byKey.zelazo) === 'Żelazo ×0', 'Żelazo (zapas 0) → „×0" (Q122=B)');
 ok(shown(byKey.drewno) === 'Drewno ×0', 'Drewno (ilościowy, zapas 0) → „×0" zachowane');
 ok(shown(byKey.ruda) === 'Ruda miedzi ×0', 'Ruda (ilościowa, zapas 0) → „×0" zachowane');
 
@@ -54,18 +55,14 @@ const stocked = tradableGoodsForOwner({
   citySurowceSum: { sol: 4, drewno: 7 },
 });
 const st = Object.fromEntries(stocked.map(g => [g.key, g]));
-ok(shown(st.sol) === 'Sól ×4', 'Sól z zapasem 4 → „×4" jak dotąd (ukrywany tylko zapas 0)');
+ok(shown(st.sol) === 'Sól ×4', 'Sól z zapasem 4 → „×4"');
 ok(shown(st.drewno) === 'Drewno ×7', 'Drewno z zapasem 7 → „×7"');
-
-ok(goodsCategoryDisplayLabel('Żelazo ×0') === 'Żelazo', 'helper: Żelazo ×0 → Żelazo');
-ok(goodsCategoryDisplayLabel('Brąz ×0') === 'Brąz ×0', 'helper: Brąz ×0 bez zmian (ilościowy)');
-ok(goodsCategoryDisplayLabel('Sól ×2') === 'Sól ×2', 'helper: Sól ×2 bez zmian (nie zapas 0)');
 
 // Dropdown ofert (main.ts priceableTradableGoodOptions) — ta sama funkcja etykiety co w kategoriach.
 const offerLbl = g => priceableGoodOptionLabel(g);
-ok(offerLbl(byKey.sol) === 'Sól', 'oferta: Sól (zapas 0) → bez „×0" (dropdown jak kategorie)');
-ok(offerLbl(byKey.kon) === 'Koń', 'oferta: Koń (zapas 0) → bez „×0"');
-ok(offerLbl(byKey.zelazo) === 'Żelazo', 'oferta: Żelazo (zapas 0) → bez „×0"');
+ok(offerLbl(byKey.sol) === 'Sól ×0', 'oferta: Sól (zapas 0) → „×0" (Q122=B, jak kategorie)');
+ok(offerLbl(byKey.kon) === 'Koń ×0', 'oferta: Koń (zapas 0) → „×0"');
+ok(offerLbl(byKey.zelazo) === 'Żelazo ×0', 'oferta: Żelazo (zapas 0) → „×0"');
 ok(offerLbl(byKey.drewno) === 'Drewno ×0', 'oferta: Drewno (ilościowy, zapas 0) → „×0" zachowane');
 ok(offerLbl(st.sol) === 'Sól ×4', 'oferta: Sól z zapasem 4 → „×4"');
 ok(offerLbl(st.drewno) === 'Drewno ×7', 'oferta: Drewno z zapasem 7 → „×7"');
@@ -78,8 +75,9 @@ const collide = tradableGoodsForOwner({
   citySurowceSum: { ruda: 5 },
 });
 console.log('  MEASURE ruda-collision:', JSON.stringify(collide));
-ok(collide.length === 1 && collide[0].key === 'ruda', 'POMIAR kolizji: Ruda + Ruda żelaza → 1 wpis klucza ruda (obecne zachowanie, do decyzji)');
-ok(collide.length === 1 && collide[0].ilosc === 5, 'POMIAR kolizji: wpis niesie zapas rudy miedzi (5) dla obu nazw');
+// Q121=B (RUDASPLIT, wdrożone przed tym tematem): Ruda żelaza ma własny klucz ruda_zelaza — dwa wpisy.
+ok(collide.length === 2 && collide[0].key === 'ruda' && collide[0].ilosc === 5, 'POMIAR (po RUDASPLIT): Ruda miedzi → klucz ruda, zapas 5');
+ok(collide.length === 2 && collide[1].key === 'ruda_zelaza' && collide[1].ilosc === 0, 'POMIAR (po RUDASPLIT): Ruda żelaza → klucz ruda_zelaza, własny zapas 0 (nie zapas miedzi)');
 
 console.log(`resource-zero-mark-test: ${pass} pass / ${fail} fail`);
 process.exit(fail === 0 ? 0 : 1);

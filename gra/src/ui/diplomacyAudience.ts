@@ -43,7 +43,6 @@ import { civCardDisplayName, leaderName } from './leaderPortraits';
 import { formatFullNumber } from './formatCompactNumber';
 import { civBrandLineForKey } from './civBrandDisplay';
 import type { TradeGoodsCategories } from '../game/diplomacy-goods';
-import { goodsCategoryDisplayLabel } from './diplomacyGoodsLabel';
 import { renderNegotiationTableDealSideHtml, negotiationTableDealSideHasContent } from './diplomacyDealDisplay';
 import { bilateralTreatyDisplayPw, partnerTreatyDisplayPw, playerTreatyDisplayPw } from '../game/diplomacy-acceptance-points';
 import {
@@ -1493,7 +1492,7 @@ function goodsCategoriesHtml(cats: TradeGoodsCategories | undefined, side: Goods
     const bodyCls = 'da-goods-cat-body' + (expanded ? '' : ' is-collapsed');
     const pills = isEmpty
       ? '<span class="da-goods-cat-none">—</span>'
-      : items.map(g => '<span class="da-good">' + esc(goodsCategoryDisplayLabel(g)) + '</span>').join('');
+      : items.map(g => '<span class="da-good">' + esc(g) + '</span>').join('');
     html +=
       '<div class="da-goods-cat">' +
         '<button type="button" class="' + hdrCls + '" data-goods-cat="' + key + '">' +

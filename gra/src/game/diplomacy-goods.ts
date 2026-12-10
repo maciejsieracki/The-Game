@@ -41,8 +41,8 @@ export interface TradeGoodEntry {
   key: string;
   /** Etykieta PL do wyświetlenia. */
   label: string;
-  /** Ilość w magazynie (City.surowce) — obecna tylko dla dóbr ilościowych (v0.1: część
-   *  surowców to czysty dostęp boolean — brąk/żelazo/koń/owce/lama/trzoda/sól — bez sztuk). */
+  /** Ilość w magazynie (City.surowce) — obecna dla dóbr z liczonym zapasem, także Soli, Konia
+   *  i Żelaza (Q122=B: zapas 0 → „×0"); `undefined` tylko dla Ceramiki (NO_COUNT_KEYS). */
   ilosc?: number;
 }
 
