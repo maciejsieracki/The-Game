@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 1/5, Operator HAIKU 5.5. Poprzedni temat tej rodziny dwukrotnie przepadł na „nie zrobiono testów i pomiaru czasu” — dlatego K3 i K4 są obowiązkowe, a pierwszy commit (K1-kolejnosc.md) w 25 min, drugi (prototyp + patch) w 60 min. Chromium NIE jest potrzebny (Node). Maks. 1 ciężki proces naraz (obciążenie ≤ 6). Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
