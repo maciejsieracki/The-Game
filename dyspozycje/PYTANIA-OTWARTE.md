@@ -33023,3 +33023,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ### ECHO 2026-12-10 — odpowiedź właściciela: Q125=A (zasłona po KAŻDYM wczytaniu zapisu hot-seat)
 - **Q125=A** (R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1): w hot-seat po KAŻDYM wczytaniu zapisu (także z menu głównego i przy tym samym aktywnym graczu) pojawia się zasłona „Kliknij aby kontynuować”; plansza po kliknięciu. Wykonanie: HSVEIL3 (R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1) na bazie e8be3d585.
+
+
+### ECHO 2026-12-10 — odpowiedź właściciela: Q126=A (akceptacja skutku sufitu, wdrożenie na ROBOCZĄ)
+- **Q126=A** (R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1): właściciel akceptuje skutek (7–8 par wojen AI↔AI naraz, 1–2 sojusze, wspólne wojny) i zgadza się na wdrożenie na ROBOCZĄ. FALA 989 = ALLYCAP (kandydat 01e3aa9ee na main 12af28608). Po wdrożeniu: ALLY2 (Q115=B) i ALLY3 (Q116=B) odblokowane.
