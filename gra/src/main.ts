@@ -1775,7 +1775,7 @@ import {
 import {
   isWarLimitEnabled, parseTypWojny, setWarLimitEnabledForTest, warLimitAllows, type TypWojny,
   getWarTypFromMeta, withWarTyp, collectWarTypes, isWarForLimit, type WarPairRow,
-  type PendingPrincipalWar, pendingPrincipalCounts,
+  type PendingPrincipalWar, pendingPrincipalCounts, sharedWarCapAllows,
 } from './game/diplomacy-war-limit';
 import {
   addWarBattlePoints, resetWarBattlePoints, grantTributeBonus, loadMilitaryStrengthParams,
@@ -14635,6 +14635,13 @@ async function boot(): Promise<void> {
     // limitowi wojen (ani przyłączającemu się, ani atakowanemu) i tagowane 'wspolna' nie zajmuje miejsca w limicie.
     // Sojusznicy wciągnięci wojną zostają przy typie 'naturalna' (zakres GOAL bez zmian względem bazy).
     function declareSharedWarOnX(b: number, x: number): boolean {
+      // R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1 (Q124=C): B nie dołącza do drugiej wspólnej wojny naraz.
+      let bSharedWars = 0;
+      for (const o of allPowerOwnerIds()) {
+        if (o === b || getDiploRelation(b, o).status !== 'wojna') continue;
+        if (getWarTypFromMeta(getDiploPairMeta(b, o)) === 'wspolna') bSharedWars++;
+      }
+      if (!sharedWarCapAllows(bSharedWars)) return false;
       breakTreatiesOnWar(b, x, false, { bezKary: true });
       applyAllianceObligationsOnWar(b, x);
       setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));

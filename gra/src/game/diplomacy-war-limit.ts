@@ -165,3 +165,21 @@ export function pendingPrincipalCounts(
   if (partner < 0 || partner === ownerId || partner === pomijany) return false;
   return statusOf(ownerId, partner) !== 'wojna';
 }
+
+/**
+ * R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1 (Q124=C): sufit wojen wspólnych ('wspolna') na komputer.
+ * Komputer B nie przyłącza się do drugiej wspólnej wojny, gdy już prowadzi jedną (łącznie najwyżej
+ * limit naturalnych + 1 wojen z tych typów). Wojna wspólna nadal nie zajmuje miejsca w limicie
+ * 'naturalna'/'epoki'. Flaga limitu OFF = parytet (brak sufitu).
+ */
+export const MAX_WOJEN_WSPOLNYCH_NA_KOMPUTER = 1;
+
+/** Czy komputer z `sharedWarCount` aktywnymi wojnami 'wspolna' może dołączyć do kolejnej wspólnej wojny. */
+export function sharedWarCapAllows(
+  sharedWarCount: number,
+  params: WarLimitParams = WAR_LIMIT_PARAMS,
+  cap: number = MAX_WOJEN_WSPOLNYCH_NA_KOMPUTER,
+): boolean {
+  if (!isWarLimitEnabled(params)) return true;
+  return sharedWarCount < cap;
+}
