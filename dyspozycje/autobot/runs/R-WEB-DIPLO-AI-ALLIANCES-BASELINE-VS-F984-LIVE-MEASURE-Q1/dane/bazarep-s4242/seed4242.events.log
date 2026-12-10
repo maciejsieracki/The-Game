@@ -1,0 +1,69 @@
+2026-12-10T00:44:30.504Z navigate file:///home/user/ameas-base/index.html?civTest=1&civSeed=4242
+2026-12-10T00:47:08.163Z endturn-blocked [EndTurn] blocked: endTurnInProgress
+2026-12-10T00:47:10.273Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":1,"turnAfter":2,"attempts":1,"handled":0}
+2026-12-10T00:47:12.882Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":2,"turnAfter":3,"attempts":1,"handled":0}
+2026-12-10T00:47:15.581Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":3,"turnAfter":4,"attempts":1,"handled":0}
+2026-12-10T00:47:18.400Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":4,"turnAfter":5,"attempts":1,"handled":0}
+2026-12-10T00:47:20.905Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":5,"turnAfter":6,"attempts":1,"handled":0}
+2026-12-10T00:47:22.997Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":6,"turnAfter":7,"attempts":1,"handled":0}
+2026-12-10T00:47:26.103Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":7,"turnAfter":8,"attempts":1,"handled":0}
+2026-12-10T00:47:29.006Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":8,"turnAfter":9,"attempts":1,"handled":0}
+2026-12-10T00:47:32.439Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":9,"turnAfter":10,"attempts":1,"handled":0}
+2026-12-10T00:47:35.339Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":10,"turnAfter":11,"attempts":1,"handled":0}
+2026-12-10T00:47:38.235Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":11,"turnAfter":12,"attempts":1,"handled":0}
+2026-12-10T00:47:41.910Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":12,"turnAfter":13,"attempts":1,"handled":0}
+2026-12-10T00:47:45.561Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":13,"turnAfter":14,"attempts":1,"handled":0}
+2026-12-10T00:47:49.659Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":14,"turnAfter":15,"attempts":1,"handled":0}
+2026-12-10T00:47:54.738Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":15,"turnAfter":16,"attempts":1,"handled":0}
+2026-12-10T00:47:58.907Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":16,"turnAfter":17,"attempts":1,"handled":0}
+2026-12-10T00:48:03.104Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":17,"turnAfter":18,"attempts":1,"handled":0}
+2026-12-10T00:48:08.620Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":18,"turnAfter":19,"attempts":1,"handled":0}
+2026-12-10T00:48:15.004Z endturn-blocked [EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)
+2026-12-10T00:48:15.006Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":19,"turnAfter":20,"attempts":1,"handled":0}
+2026-12-10T00:48:15.911Z endturn-blocker {"kind":"endturn-blocker","type":"nns","turn":20,"detail":"dosypka gold=200 food=200 odblokowano=true"}
+2026-12-10T00:48:15.951Z endturn-blocked [EndTurn] blocked: endTurnInProgress
+2026-12-10T00:48:19.930Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":20,"turnAfter":21,"attempts":2,"handled":1}
+2026-12-10T00:48:24.853Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":21,"turnAfter":22,"attempts":1,"handled":0}
+2026-12-10T00:48:31.843Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":22,"turnAfter":23,"attempts":1,"handled":0}
+2026-12-10T00:48:37.483Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":23,"turnAfter":24,"attempts":1,"handled":0}
+2026-12-10T00:48:43.927Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":24,"turnAfter":25,"attempts":1,"handled":0}
+2026-12-10T00:48:50.212Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":25,"turnAfter":26,"attempts":1,"handled":0}
+2026-12-10T00:48:57.895Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":26,"turnAfter":27,"attempts":1,"handled":0}
+2026-12-10T00:49:07.321Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":27,"turnAfter":28,"attempts":1,"handled":0}
+2026-12-10T00:49:17.095Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":28,"turnAfter":29,"attempts":1,"handled":0}
+2026-12-10T00:49:26.051Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":29,"turnAfter":30,"attempts":1,"handled":0}
+2026-12-10T00:49:36.487Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":30,"turnAfter":31,"attempts":1,"handled":0}
+2026-12-10T00:49:49.583Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":31,"turnAfter":32,"attempts":1,"handled":0}
+2026-12-10T00:49:59.657Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":32,"turnAfter":33,"attempts":1,"handled":0}
+2026-12-10T00:50:08.542Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":33,"turnAfter":34,"attempts":1,"handled":0}
+2026-12-10T00:50:20.120Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":34,"turnAfter":35,"attempts":1,"handled":0}
+2026-12-10T00:50:29.901Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":35,"turnAfter":36,"attempts":1,"handled":0}
+2026-12-10T00:50:40.686Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":36,"turnAfter":37,"attempts":1,"handled":0}
+2026-12-10T00:50:50.742Z endturn-blocked [EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)
+2026-12-10T00:50:50.748Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":37,"turnAfter":38,"attempts":1,"handled":0}
+2026-12-10T00:50:52.662Z endturn-blocker {"kind":"endturn-blocker","type":"nns","turn":38,"detail":"dosypka gold=200 food=200 odblokowano=true"}
+2026-12-10T00:50:52.737Z endturn-blocked [EndTurn] blocked: endTurnInProgress
+2026-12-10T00:51:03.249Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":38,"turnAfter":39,"attempts":2,"handled":1}
+2026-12-10T00:51:15.401Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":39,"turnAfter":40,"attempts":1,"handled":0}
+2026-12-10T00:51:28.913Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":40,"turnAfter":41,"attempts":1,"handled":0}
+2026-12-10T00:51:41.421Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":41,"turnAfter":42,"attempts":1,"handled":0}
+2026-12-10T00:51:52.641Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":42,"turnAfter":43,"attempts":1,"handled":0}
+2026-12-10T00:52:04.238Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":43,"turnAfter":44,"attempts":1,"handled":0}
+2026-12-10T00:52:18.666Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":44,"turnAfter":45,"attempts":1,"handled":0}
+2026-12-10T00:52:32.159Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":45,"turnAfter":46,"attempts":1,"handled":0}
+2026-12-10T00:52:44.579Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":46,"turnAfter":47,"attempts":1,"handled":0}
+2026-12-10T00:52:56.633Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":47,"turnAfter":48,"attempts":1,"handled":0}
+2026-12-10T00:53:07.846Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":48,"turnAfter":49,"attempts":1,"handled":0}
+2026-12-10T00:53:20.039Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":49,"turnAfter":50,"attempts":1,"handled":0}
+2026-12-10T00:53:32.735Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":50,"turnAfter":51,"attempts":1,"handled":0}
+2026-12-10T00:53:49.079Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":51,"turnAfter":52,"attempts":1,"handled":0}
+2026-12-10T00:54:03.662Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":52,"turnAfter":53,"attempts":1,"handled":0}
+2026-12-10T00:54:18.219Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":53,"turnAfter":54,"attempts":1,"handled":0}
+2026-12-10T00:54:34.337Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":54,"turnAfter":55,"attempts":1,"handled":0}
+2026-12-10T00:54:49.497Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":55,"turnAfter":56,"attempts":1,"handled":0}
+2026-12-10T00:55:06.006Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":56,"turnAfter":57,"attempts":1,"handled":0}
+2026-12-10T00:55:26.748Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":57,"turnAfter":58,"attempts":1,"handled":0}
+2026-12-10T00:55:47.925Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":58,"turnAfter":59,"attempts":1,"handled":0}
+2026-12-10T00:56:11.549Z endturn-blocked [EndTurn] blocked: prognoza skarbca/spichlerza < 0 (NNS)
+2026-12-10T00:56:11.549Z endturn-result {"kind":"endturn-result","advanced":true,"reason":"ok","turnBefore":59,"turnAfter":60,"attempts":1,"handled":0}
+2026-12-10T00:56:15.079Z close strona zamknieta

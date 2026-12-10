@@ -1,0 +1,1260 @@
+{
+ "katalog": "r2-base-s4242rep",
+ "ziarno": 4242,
+ "tury": {
+  "pierwsza": 2,
+  "ostatnia": 60,
+  "probki": 59,
+  "stop": null
+ },
+ "civ": {
+  "wszystkie": 8,
+  "AI": 7,
+  "gracz": 0
+ },
+ "ustawienia": {
+  "mapa": "Standardowy",
+  "civTypes": 8,
+  "trudnosc": "trudny",
+  "tempoKosztowJednostek": "wysoki",
+  "readback": {
+   "settings": {
+    "diplomacyWarLevel": "trudna",
+    "kulturaReligiaLevel": null,
+    "kulturaReligiaLevelAI": null,
+    "wzrostSurowcowZEpoka": false,
+    "kosztJednostekPace": "wysoki",
+    "difficulty": "hard"
+   },
+   "owners": [
+    0,
+    1,
+    4,
+    7,
+    10,
+    13,
+    16,
+    19
+   ],
+   "civTypesRequested": null
+  }
+ },
+ "stanT20": {
+  "tura": 20,
+  "sojuszeAIAI": 0,
+  "sojuszeAIAIPary": [],
+  "wojnyAIAI": 0,
+  "wojnyAIAIPary": [],
+  "wojnyZGraczem": 0,
+  "wojnyZGraczemKto": [],
+  "blokiRozmiary": [],
+  "najwiekszyBlok": 1,
+  "najwiekszyBlokProcentWszystkich": 13,
+  "najwiekszyBlokProcentAI": 14,
+  "wojneEpoki": []
+ },
+ "stanT40": {
+  "tura": 40,
+  "sojuszeAIAI": 0,
+  "sojuszeAIAIPary": [],
+  "wojnyAIAI": 2,
+  "wojnyAIAIPary": [
+   "1-4",
+   "13-19"
+  ],
+  "wojnyZGraczem": 1,
+  "wojnyZGraczemKto": [
+   10
+  ],
+  "blokiRozmiary": [],
+  "najwiekszyBlok": 1,
+  "najwiekszyBlokProcentWszystkich": 13,
+  "najwiekszyBlokProcentAI": 14,
+  "wojneEpoki": [
+   {
+    "era": "bronze",
+    "attacker": 10,
+    "target": 0,
+    "startTurn": 40
+   }
+  ]
+ },
+ "stanT60": {
+  "tura": 60,
+  "sojuszeAIAI": 0,
+  "sojuszeAIAIPary": [],
+  "wojnyAIAI": 1,
+  "wojnyAIAIPary": [
+   "1-10"
+  ],
+  "wojnyZGraczem": 1,
+  "wojnyZGraczemKto": [
+   10
+  ],
+  "blokiRozmiary": [],
+  "najwiekszyBlok": 1,
+  "najwiekszyBlokProcentWszystkich": 13,
+  "najwiekszyBlokProcentAI": 14,
+  "wojneEpoki": [
+   {
+    "era": "bronze",
+    "attacker": 10,
+    "target": 0,
+    "startTurn": 40
+   }
+  ]
+ },
+ "sojusze": {
+  "zawarte": 0,
+  "zerwane": 0,
+  "maxJednoczesnie": 0,
+  "zawarteLista": [],
+  "odcinki": []
+ },
+ "wojnyAIAI": {
+  "starty": 3,
+  "maxJednoczesnie": 2,
+  "startyLista": [
+   {
+    "para": "1-4",
+    "tura": 40
+   },
+   {
+    "para": "13-19",
+    "tura": 40
+   },
+   {
+    "para": "1-10",
+    "tura": 51
+   }
+  ],
+  "odcinki": [
+   {
+    "para": "1-4",
+    "od": 40,
+    "do": 50,
+    "trwa": 10
+   },
+   {
+    "para": "13-19",
+    "od": 40,
+    "do": 60,
+    "trwa": 20
+   },
+   {
+    "para": "1-10",
+    "od": 51,
+    "do": null,
+    "trwa": 10,
+    "otwarty": true
+   }
+  ]
+ },
+ "wojnyZGraczem": {
+  "starty": 1,
+  "maxJednoczesnie": 1,
+  "startyLista": [
+   {
+    "para": "0-10",
+    "tura": 40
+   }
+  ],
+  "odcinki": [
+   {
+    "para": "0-10",
+    "od": 40,
+    "do": null,
+    "trwa": 21,
+    "otwarty": true
+   }
+  ]
+ },
+ "wejsciaSojusznikowDoWojny": {
+  "liczba": 0,
+  "lista": []
+ },
+ "blokiSojuszy": {
+  "maxRozmiar": 1,
+  "maxProcentWszystkich": 13,
+  "probkiPowyzej50ProcAll": 0
+ },
+ "wojneEpokiMaxJednoczesnie": 1,
+ "probkiSurowe": [
+  {
+   "tura": 2,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 3,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 4,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 5,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 6,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 7,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 8,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 9,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 10,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 11,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 12,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 13,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 14,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 15,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 16,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 17,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 18,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 19,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 20,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 21,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 22,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 23,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 24,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 25,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 26,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 27,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 28,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 29,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 30,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 31,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 32,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 33,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 34,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 35,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 36,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 37,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 38,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 39,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 0,
+   "wojnyAIAIPary": [],
+   "wojnyZGraczem": 0,
+   "wojnyZGraczemKto": [],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": []
+  },
+  {
+   "tura": 40,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 41,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 42,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 43,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 44,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 45,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 46,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 47,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 48,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 49,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-4",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 50,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 1,
+   "wojnyAIAIPary": [
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 51,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 52,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 53,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 54,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 55,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 56,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 57,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 58,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 59,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 2,
+   "wojnyAIAIPary": [
+    "1-10",
+    "13-19"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  },
+  {
+   "tura": 60,
+   "sojuszeAIAI": 0,
+   "sojuszeAIAIPary": [],
+   "wojnyAIAI": 1,
+   "wojnyAIAIPary": [
+    "1-10"
+   ],
+   "wojnyZGraczem": 1,
+   "wojnyZGraczemKto": [
+    10
+   ],
+   "blokiRozmiary": [],
+   "najwiekszyBlok": 1,
+   "najwiekszyBlokProcentWszystkich": 13,
+   "najwiekszyBlokProcentAI": 14,
+   "wojneEpoki": [
+    {
+     "era": "bronze",
+     "attacker": 10,
+     "target": 0,
+     "startTurn": 40
+    }
+   ]
+  }
+ ]
+}

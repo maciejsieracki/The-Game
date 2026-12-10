@@ -1,0 +1,1 @@
+# DODATEK — ALLYDIAG (runda 1/5, 2026-12-10). Operator HAIKU. Użyj istniejących skryptów z runs/R-WEB-DIPLO-AI-ALLIANCES-BASELINE-VS-F984-LIVE-MEASURE-Q1/pomiary/ (git show origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0:<ścieżka>). Commit po każdej partii; nie kończ raportem BLOCK bez wyników; przy FATAL harnessu popraw i powtórz.
