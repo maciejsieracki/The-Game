@@ -37,6 +37,7 @@ const CONTROL = [2, 4, 5];
   const fails = [];
   const results = await runProbes(BATTLES, { maxMs: 260000 });
   const agg = { cavStrikes: 0, cavHops: 0, lockedStrikes: 0, ctrlBound: 0 };
+  let cavHopBattles = 0; // bitwy z konnica zwarciowa, w ktorych byl choc jeden odskok (pokrycie rozkladu, nie tylko suma)
   BATTLES.forEach((q, i) => {
     const r = results[q] && results[q].result;
     if (!r) { fails.push(`bitwa ${i}: brak wyniku`); return; }
@@ -47,6 +48,7 @@ const CONTROL = [2, 4, 5];
     if (s.cavBound !== 0) fails.push(`${tag}: konnica zwarciowa zwiazana przez wroga = ${s.cavBound} (ma byc 0)`);
     if (CAV_BATTLES.includes(i)) {
       agg.cavStrikes += s.cavStrikes || 0; agg.cavHops += s.cavHops || 0;
+      if ((s.cavHops || 0) >= 1) cavHopBattles++;
     }
     agg.lockedStrikes += s.lockedStrikes || 0;
     if (CONTROL.includes(i)) agg.ctrlBound += s.ctrlBound || 0;
@@ -56,6 +58,7 @@ const CONTROL = [2, 4, 5];
   });
   if (!(agg.cavStrikes >= 3)) fails.push(`pokrycie: ciosy konnicy zwarciowej ${agg.cavStrikes} (ma byc >= 3)`);
   if (!(agg.cavHops >= 1)) fails.push(`konnica zwarciowa nie odskoczyla po ciosie ani razu (cavHops=${agg.cavHops})`);
+  if (!(cavHopBattles >= 2)) fails.push(`odskoki konnicy zwarciowej w ${cavHopBattles} z ${CAV_BATTLES.length} bitew z konnica (ma byc >= 2)`);
   if (!(agg.ctrlBound >= 1)) fails.push(`kontrola: konnica strzelecka/rydwany nie wiaza sie w zwarciu (ctrlBound=${agg.ctrlBound}, ma byc >= 1)`);
   if (!(agg.lockedStrikes >= 1)) fails.push(`piechota nie zwiera sie (lockedStrikes=${agg.lockedStrikes})`);
   const pe = Object.values(results).flatMap(x => x.pageErrors || []);
