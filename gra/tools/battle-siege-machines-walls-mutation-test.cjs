@@ -52,7 +52,7 @@ const MUTANTS = [
   },
   {
     name: 'M2-brama-nie-odblokowuje',
-    from: 'if (this.gateOpen || this.towerAtWallRows.size > 0) return false; // /*GATE_TOWER_UNLOCK*/',
+    from: 'if (this.gateOpen === true || (this.towerAtWallRows?.size ?? 0) > 0) return false; // /*GATE_TOWER_UNLOCK*/',
     to: '// mutant: brama i wieza nie odblokowuja',
     queries: ['sc=siege-land-wall-hold-then-gate'],
     detect: r => r['sc=siege-land-wall-hold-then-gate'].result.attemptsAfterGate === 0,
