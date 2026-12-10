@@ -14635,7 +14635,7 @@ async function boot(): Promise<void> {
     // limitowi wojen (ani przyłączającemu się, ani atakowanemu) i tagowane 'wspolna' nie zajmuje miejsca w limicie.
     function declareSharedWarOnX(b: number, x: number): boolean {
       breakTreatiesOnWar(b, x, false, { bezKary: true });
-      applyAllianceObligationsOnWar(b, x);
+      applyAllianceObligationsOnWar(b, x, 'wspolna');
       setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
       setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'wspolna'));
       zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');
