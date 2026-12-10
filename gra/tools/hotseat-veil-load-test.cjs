@@ -127,15 +127,55 @@ function mutants(src) {
   };
 }
 
+/**
+ * (d) Treść funkcji showHotSeatVeilOnLoad: pierwsza instrukcja to jednoosobowe wyjście
+ * `if (humanSeats.humanOwnerIds.length < 2) return;` oraz etykieta fromLine 'Wczytano zapis'.
+ * Bez tego sprawdzenia mutacje warunku i etykiety przechodziłyby niewykryte (luka z zarzutu Evaluatora).
+ */
+function checkVeilBody(text) {
+  const sf = ts.createSourceFile('main.ts', text, ts.ScriptTarget.Latest, true);
+  let fn = null;
+  const find = (n) => {
+    if (fn) return;
+    if (ts.isFunctionDeclaration(n) && n.name && n.name.text === 'showHotSeatVeilOnLoad' && n.body) { fn = n; return; }
+    ts.forEachChild(n, find);
+  };
+  find(sf);
+  if (!fn) return ['(d) showHotSeatVeilOnLoad nie znaleziony'];
+  const fails = [];
+  const first = fn.body.statements[0];
+  const guardCond = first && ts.isIfStatement(first) ? first.expression.getText(sf).replace(/\s+/g, '') : '';
+  const guardThen = first && ts.isIfStatement(first) ? first.thenStatement.getText(sf).replace(/\s+/g, '') : '';
+  if (guardCond !== 'humanSeats.humanOwnerIds.length<2' || !/^\{?return;?\}?$/.test(guardThen) || first.elseStatement) {
+    fails.push('(d) brak jednoosobowego wczesnego wyjścia humanOwnerIds.length < 2 jako pierwszej instrukcji');
+  }
+  if (!/fromLine:\s*'Wczytano zapis'/.test(fn.getText(sf))) fails.push("(d) brak etykiety fromLine 'Wczytano zapis'");
+  return fails;
+}
+
 const src = fs.readFileSync(MAIN, 'utf8');
 
 const realFails = checkVeilContract(src);
 check('kontrakt (a)(b)(c) spełniony w src/main.ts', realFails.length === 0, realFails.join('; '));
+const bodyFails = checkVeilBody(src);
+check('kontrakt (d) treści showHotSeatVeilOnLoad spełniony', bodyFails.length === 0, bodyFails.join('; '));
+
+// Mutanty treści funkcji (d): każdy musi zmienić tekst i być wykryty przez checkVeilBody.
+const bodyMutants = {
+  MD1: (s) => s.replace(/(function showHotSeatVeilOnLoad\([^)]*\): void \{\s*if \(humanSeats\.humanOwnerIds\.length < )2(\) return;)/, '$199$2'),
+  MD2: (s) => s.replace(/(function showHotSeatVeilOnLoad[\s\S]*?fromLine: )'Wczytano zapis'/, "$1'X'"),
+};
+for (const [name, mutate] of Object.entries(bodyMutants)) {
+  const mutated = mutate(src);
+  if (mutated === src) { check(`mutant ${name}: mutacja zastosowana`, false, 'tekst nie zmieniony'); continue; }
+  const f = checkVeilBody(mutated);
+  check(`mutant ${name} wykryty (d)`, f.length > 0, f.length ? '' : 'PRZEŻYŁ checker');
+}
 
 for (const [name, mutate] of Object.entries(mutants(src))) {
   const mutated = mutate(src);
   if (mutated === src) { check(`mutant ${name}: mutacja zastosowana`, false, 'tekst nie zmieniony'); continue; }
-  const f = checkVeilContract(mutated);
+  const f = checkVeilContract(mutated).concat(checkVeilBody(mutated));
   check(`mutant ${name} wykryty`, f.length > 0, f.length ? '' : 'PRZEŻYŁ checker');
 }
 
