@@ -2094,6 +2094,12 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 - Profil cywilizacji — modyfikuje progi (Część XIV §87)
 - Pełna tabela progów — §77 i Apendyks B.1
 
+**74.5.** Towarzysze broni — pamięć wspólnej wojny
+- Gdy wspólna wojna z twoim wrogiem dobiegnie końca (pokój lub rozejm), komputer, który walczył z tobą ramię w ramię, **zapamiętuje to**: dostaje do Zaufania premię (+20 na starcie), która powoli zanika (co około 120 tur spada o połowę), najwyżej do 40 w sumie
+- Pamięć zapisuje się tylko wtedy, gdy wspólna wojna trwała co najmniej 10 tur; krótsza nie zostawia śladu
+- Pamięć działa wyłącznie przez Zaufanie — nie zmienia progów sojuszu i nie omija limitów wojen
+- Wojny z barbarzyńcami i miastami-państwami jej nie tworzą
+
 ---
 
 ### 75. Lista dyplomatów

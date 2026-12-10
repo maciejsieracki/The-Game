@@ -1,0 +1,7 @@
+{
+  "_opis": "R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamiec wspolnej wojny (towarzysze broni). premia = jednorazowa wartosc Zaufania po zakonczeniu wspolnej wojny, zanikajaca wykladniczo; polokresZaniku = tury, po ktorych premia spada o polowe; maks = gorny limit premii dla pary; progDlugiejWojny = minimalna liczba tur wspolnej wojny, by pamiec sie zapisala.",
+  "premia": 20,
+  "polokresZaniku": 120,
+  "maks": 40,
+  "progDlugiejWojny": 10
+}
