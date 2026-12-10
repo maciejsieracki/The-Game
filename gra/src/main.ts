@@ -50909,7 +50909,11 @@ async function boot(): Promise<void> {
     function advanceSeat(): void {
       // R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1: otwarta zasłona przekazania blokuje koniec tury
       // (klawisz N, HUD) -- plansza następnego fotela nie może się zmienić przed kliknięciem.
-      if (isHotSeatHandoffOpen()) return;
+      // Zasłona bez komunikatu dawałaby cichy deadlock (zarzut 5 obrony): gracz musi wiedzieć, czemu N/HUD nie działa.
+      if (isHotSeatHandoffOpen()) {
+        showHintMessage('Najpierw kliknij „Kliknij aby kontynuować” na ekranie przekazania kontroli.', 4000);
+        return;
+      }
       // R-WEB-ENDTURN-BATTLE-DEADLOCK-Q1: sprzątanie kolejki odłożonych bitew PRZED bramką.
       // Bramka poniżej odrzuca klik, gdy hasPendingAutoPreBattle(); a healStuck... żyje w
       // endActiveHumanTurn() -- czyli ZA bramką i nigdy nie była osiągalna przy zablokowanej

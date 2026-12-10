@@ -29,8 +29,20 @@ function check(name, ok, detail) {
   else { fail++; console.log('FAIL  ' + name + (detail ? '  -- ' + detail : '')); }
 }
 
-const main = fs.readFileSync(MAIN, 'utf8');
-const handoff = fs.readFileSync(HANDOFF, 'utf8');
+/**
+ * Usuwa komentarze (bloki /* *\/ i całe linie //), żeby kontrakt nie przechodził na
+ * wywołaniu zakomentowanym (zarzut 2 obrony: `//` i if(false) dawały 14/0).
+ */
+function stripComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => (/^\s*\/\//.test(line) ? '' : line))
+    .join('\n');
+}
+
+const main = stripComments(fs.readFileSync(MAIN, 'utf8'));
+const handoff = stripComments(fs.readFileSync(HANDOFF, 'utf8'));
 
 /** Zwraca treść funkcji `function <name>(` do pasującego nawiasu klamrowego (po podpisie). */
 function functionBody(src, name) {
@@ -71,8 +83,12 @@ if (advBody) {
     'switch@' + idxSwitch + ' veil@' + idxVeil);
   check('advanceSeat: zasłona wołana z fotelem odchodzącym i wchodzącym (activeId, nextSeat)',
     /showHotSeatVeilOnSeatChange\(\s*activeId\s*,\s*nextSeat\s*\)/.test(advBody));
-  check('advanceSeat: blokada klawisza/HUD przy otwartej zasłonie (isHotSeatHandoffOpen -> return)',
-    /isHotSeatHandoffOpen\(\)\s*\)\s*return/.test(advBody));
+  check('advanceSeat: blokada klawisza/HUD przy otwartej zasłonie z komunikatem (isHotSeatHandoffOpen -> hint -> return)',
+    /isHotSeatHandoffOpen\(\)\s*\)\s*\{[^}]*showHintMessage\([^}]*return;\s*\}/.test(advBody));
+  check('advanceSeat: wywołanie zasłony nie jest pod if(false) ani &&false',
+    !/if\s*\(\s*false\s*\)|&&\s*false\b|\bfalse\s*&&/.test(advBody));
+  check('advanceSeat: wywołanie zasłony w gałęzi nextSeat (nie w bloku martwym)',
+    /if\s*\(\s*nextSeat\s*!==\s*undefined\s*\)\s*\{[\s\S]*showHotSeatVeilOnSeatChange\(\s*activeId\s*,\s*nextSeat\s*\)[\s\S]*return;\s*\}/.test(advBody));
 }
 
 // 3. endActiveHumanTurn(): zasłona przy przejściu na pierwszy fotel nowej rundy.
