@@ -8840,16 +8840,24 @@ export function buildOceanReachableRiverHexKeys(
     queue.push(k);
   };
 
-  const finalMassByKey = new Map<string, number>();
-  for (const mass of groupLandMassKeys(hexes)) {
-    for (const k of mass) finalMassByKey.set(k, mass.length);
-  }
+  // Wielkości mas lądu liczone leniwie — tylko gdy na liście jest krótki ciek (rzadkie w fazie dosiewu; wcześniej
+  // groupLandMassKeys przy każdym wywołaniu BFS kosztowało ~20% czasu generowania mapy). Wynik bez zmian.
+  let finalMassByKey: Map<string, number> | null = null;
+  const massSizeAt = (k: string): number | undefined => {
+    if (!finalMassByKey) {
+      finalMassByKey = new Map<string, number>();
+      for (const mass of groupLandMassKeys(hexes)) {
+        for (const mk of mass) finalMassByKey.set(mk, mass.length);
+      }
+    }
+    return finalMassByKey.get(k);
+  };
   for (let i = 0; i < paths.length; i++) {
     const kind = kinds[i];
     const path = paths[i];
     if (!path?.length || !pathEndsAtSea(hexes, path, width, height, ocean)) continue;
     const eligibleShort = kind === 'short' && path.some((p) => {
-      const size = finalMassByKey.get(hexKey(p.q, p.r));
+      const size = massSizeAt(hexKey(p.q, p.r));
       // Q47=B: krótkie cieki do morza liczą się na lądach od 8 pól wzwyż (także 57+), jak w coveredCoastalKeysFromMainRivers.
       return size != null && size >= 8
         && (isRiverCoastStreamsLarge() || size <= RIVER_TREE_SHORT_STREAM_MAX_MASS);
