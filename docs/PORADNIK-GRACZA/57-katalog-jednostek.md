@@ -14,7 +14,7 @@ W grze jest **73** jednostki — standardowe (dla wielu cywilizacji), specjalne 
 | Rola | Co robi |
 |------|---------|
 | Wręcz | Pierwsza linia, walka z bliska |
-| Dystans | Atak z bezpiecznej odległości — słaby w zwarciu |
+| Dystans | Atak z bezpiecznej odległości — słaby w zwarciu; zwarty z wrogiem zostaje związany i walczy do śmierci lub rozbicia (zasada zwarcia, patrz „Ruch i cios w bitwie”) |
 | Flanka | Szarża z boku, konnica i rydwany |
 | Wsparcie | Zwiadowca — widok, mała siła |
 | Morska | Walka na morzu |

@@ -5041,14 +5041,14 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 8,
     "Historia": "Evocati byli rzymskimi weteranami, którzy odbyli już pełną służbę wojskową i formalnie uzyskali prawo do zwolnienia, lecz zostali ponownie powołani pod broń na mocy specjalnego wezwania, najczęściej w obliczu poważnego zagrożenia militarnego lub wybuchu wojny domowej. Jako ludzie doświadczeni w boju, cieszyli się wyższym statusem niż zwykli rekruci, a niektóre źródła wspominają o przywilejach zwalniających ich z części typowych obowiązków obozowych, choć wciąż podlegali dyscyplinie wojskowej. Rzymscy wodzowie, tacy jak Juliusz Cezar czy Oktawian August, chętnie sięgali po evocati w kluczowych momentach swoich kampanii, licząc na ich zaprawę bojową i lojalność wobec dowódcy, pod którym wcześniej służyli. W okresie schyłku republiki i wojen domowych I wieku p.n.e. tacy weterani stanowili często rdzeń oddziałów przybocznych ambitnych polityków-wodzów, wzmacniając ich pozycję wobec senatu i rywali. Praktyka ponownego powoływania weteranów świadczyła zarówno o wartości bojowego doświadczenia w rzymskiej sztuce wojennej, jak i o rosnącym znaczeniu osobistych więzi między żołnierzem a dowódcą w schyłkowym okresie republiki.",
-    "Opis": "Jedyna super-jednostka w tej partii — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
+    "Opis": "Super-jednostka — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
     "Top3": [
       {
         "tytul": "Najwyższe Health w partii",
         "tekst": "55 punktów Health — najwyższa wartość spośród wszystkich 11 jednostek tej partii, bez remisu."
       },
       {
-        "tytul": "Jedyna super-jednostka partii",
+        "tytul": "Klasa Super (jedna z dziewięciu)",
         "tekst": "Klasa Super; własne pole W zamian za jest puste, ale to ona jest celem specjalnej ścieżki zamiany — Wojownik tyrreński (partia wcześniejsza) ma pole Zastąp specjalnie ustawione właśnie na Evocati."
       },
       {
