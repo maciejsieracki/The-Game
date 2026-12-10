@@ -1,3 +1,9 @@
+## ROBOCZA 1185a712 -- 2026-12-10 -- FALA 989: Sojusze AI↔AI: sufit jednej dodatkowej wspólnej wojny (Q124=C, Q126=A) (testowa)
+
+- AI może zawierać sojusze i prowadzić wspólne wojny poza limitem wojen naturalnych, z sufitem 1 dodatkowej wspólnej wojny na komputer; sojusznicy wciągnięci wspólną wojną wracają pod limit
+- Weryfikacja: tsc: tylko znany błąd eventViewport.ts:38; logic 213/213; diplomacy 149/0; ai 297/0; shared-war-cap 24/0; exempt 26/0; war-limit-unit 57/0; tech-tree 20/0; research 33/0; unit-replace 21/0; combat 6/6; alliance-war-call-saveload 7/0; wiki-guard 18/0; pomiar K4 na trudnej: pary wojen AI maks. 7/8/7 (baza 2/3/2), sojusze maks. 1/2/2 (baza 0), cel ≤6 par niespełniony, 100 tur jedno ziarno
+- Limity: wariant C niezmierzony; kaskada wojen 7–8 par naraz; war-limit-ai-natural-test 14/1 przedistniejący
+
 ## ROBOCZA 6654572c -- 2026-12-10 -- FALA 988: Wspólna wojna: przycisk gracza, wspólny wróg, poprawki oferty (testowa)
 
 - Wspólna wojna — kanały gracza (ALLYUI r3–r4): w oknie dyplomacji cywilizacji będącej w wojnie z X przycisk „Zaproponuj wspólną wojnę przeciw X” (decyzja komputera: prawie zawsze tak, odmowa z czytelnym powodem np. „możliwa dopiero od 40. tury”); wiersz „Wspólny wróg (niższy próg sojuszu)” w rozbiciu relacji; podpowiedź przy wejściu w wojnę z X, z którą komputer już walczy („Wspólny wróg: X. Tę samą wojnę prowadzi też: Y — wspólna wojna ułatwia sojusz.”), raz na parę; zapis i reset przy nowej grze; wiki. POPRAWKI BŁĘDÓW Z FALI 986 wykryte na żywo: karta oferty komputera miała etykietę „Traktat handlowy”, przycisk „Przyjmij” przy ofercie wspólnej wojny był zablokowany (oferty nie dało się przyjąć), komunikat o wspólnej wojnie był natychmiast zasłaniany.
