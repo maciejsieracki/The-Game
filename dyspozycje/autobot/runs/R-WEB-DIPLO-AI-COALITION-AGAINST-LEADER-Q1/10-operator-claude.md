@@ -20,3 +20,15 @@ ZAŁOŻENIA (do korekty przez orkiestratora, bez pytania właściciela):
 DECYZJA WYMAGANA: brak (wszystkie wartości z utoczeń 1–3 wpisane w params).
 
 Uwaga dla orkiestratora: PYTANIA-OTWARTE.md w bazie 7f3bdf81a NIE zawiera wpisów Q114–Q116. Są na gałęzi origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 (linie ~32955–32985). Treść decyzji użyto z dispatchu i z tej gałęzi.
+
+## RUNDA 2/5 (Operator HAIKU 5.5) — raport częściowy
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1
+GOAL: koalicja AI przeciw graczowi-liderowi (Q116=B + utoczenia 1–3 + zasada projektowa) — wykonanie K1→K5.
+ZMIANY/COMMIT: K1 wykonane: `runs/.../K1-hooki.md` (mapa punktów zaczepienia, plik:linia), commit 526574149. Baza 5ffa5c13f (K2 z r1: moduł czysty + params + test). Brak zmian w kodzie gry w tej rundzie.
+TESTY: NIE URUCHOMIONO. Brak `npm ci` w worktree (tsc, testy) — bramek K5 nie wykonano; brak testów zachowania K3 i mutantów.
+BLOKADY: K3 (haki w ai/dyplomacji, main.ts, save.ts, auto-sojusz koalicyjny bez progu 90/130, wypowiedzenie AI→gracz, ostrzeżenie, rozpad, stan w zapisie) NIE wykonane — zakres większy niż pozostały budżet rundy. Otwarte punkty z K1 §G: getter poziomu trudności silnika, mapowanie epoki liczbowej→'stone|bronze|iron', predykat „sojusznik gracza”, gate typu 'wspolna' vs ALLYCAP, serializer save.ts. K4 (teksty poradnik/wiki, wikiBundle) i K5 (bramki) NIE wykonane.
+RUNDY: 2/5; ostatni werdykt r1: FC FAIL (tylko K2).
+NASTĘPNY KROK: runda 3 — K3 wg K1-hooki.md: najpierw rozstrzygnąć §G (getter trudności, mapowanie epoki), potem tick koalicji po processDiploCrisisQueue (main.ts ~27598) z wzorcem ownerDeclareWarOn/processDiploCrisisQueue; zapis stanu w save.ts/restoreGameFromSave; potem K4 i K5 (npm ci --ignore-scripts; tsc bez --ignoreDeprecations).
+DEPLOY/PUSH: NIE WYKONANO
