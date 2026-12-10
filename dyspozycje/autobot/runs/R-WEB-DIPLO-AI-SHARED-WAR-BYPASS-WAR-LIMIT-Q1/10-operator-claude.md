@@ -1,0 +1,12 @@
+STATUS: BLOCK
+DOMAIN: GAME
+TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1
+GOAL: Przyłączenie się komputera do wspólnej wojny (Q120=A) nie podlega limitowi wojen (przyłączający i atakowany) i nie zajmuje miejsca w limicie późniejszych wojen z własnej inicjatywy. Zwykłe deklaracje pod limitem bez zmian.
+ZMIANY/COMMIT: baza 12af286086543d03a22202a9352ae11223c0d8c1. Zmienione: gra/src/game/diplomacy-war-limit.ts (typ 'wspolna' w TypWojny; parseTypWojny zachowuje 'wspolna'; countWarsOfType liczy tylko dokładny typ, więc nie wchodzi do limitu 'naturalna'/'epoki'); gra/src/main.ts (declareSharedWarOnX: usunięta bramka warLimitAllowsDeclaration po obu stronach, tag wojny 'wspolna' zamiast 'naturalna'). Commit: patrz pole sha w raporcie StructuredOutput.
+TESTY: NIE WYKONANO. tsc: brak gra/node_modules (w worktree i w /home/user/The-Game); npm ci jest zakazane w dispatchu, więc nie uruchomiono tsc ani testów (logic-test, diplomacy 149/0, ai-test 297/0, war-limit-*, ALLY1A/1B/1D/EPOCH). Test czerwony (K2), mutacje (K4), save-roundtrip (K4) i pomiar na 6 partiach AUTO (K6) NIE WYKONANO. K1 ustalono tylko czytaniem kodu: declareSharedWarOnX wołało warLimitAllowsDeclaration(b, x, 'naturalna'), a warLimitPermits (main.ts ok. l. 26926) liczy wojny naturalne zarówno atakującego b, jak i obrońcy x. Pomiar live: NIE ZMIERZONO.
+BLOKADY: (1) brak zależności gra/ (node_modules): nie da się uruchomić tsc ani testów bez npm ci, a npm ci jest zakazane; (2) brak testu czerwonego i mutacji (K2, K4); (3) brak pomiaru K6. Zapis/odczyt meta 'wspolna' w save.ts NIE ZMIERZONO (oznaczenie idzie kopią meta pary, więc powinno przeżyć serializację).
+RUNDY: 2/5 (korekta po r1 zastosowana; ten przebieg to pierwsza praca w kodzie).
+NASTĘPNY KROK: orkiestrator dostarcza środowisko z zależnościami gra/ (albo zezwala na npm ci --ignore-scripts w tym worktree); potem K2 test czerwony, K4 mutacje, K5 bramki, K6 pomiar na maksymalnym poziomie (Trudny, dyplomacja trudna, 8 cywilizacji, 60 tur x 4242/7/1337/123; 100 tur x 4242/7).
+NIEPEWNOŚĆ DO SPRAWDZENIA: applyAllianceObligationsOnWar(b, x) nadal wciąga sojuszników z domyślnym typem 'naturalna', więc ich wojny liczą się do limitu. To poza minimalną poprawką; decyzja orkiestratora.
+UWAGI-DLA-ORKIESTRATORA: możliwy konflikt z tematem na main.ts w okolicy declareSharedWarOnX (ok. l. 14634) i parseTypWojny (diplomacy-war-limit.ts).
+DEPLOY/PUSH: NIE WYKONANO
