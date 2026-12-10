@@ -131,7 +131,9 @@ const TOL = 1.1;
 const OVER5_SLACK = 0.005;
 const DRIFT = 1.05;
 // Q2=A (ECHO 2026-12-10, właściciel): gęstsza Ziemia przy DUŻO jest zamierzona (tabela ziaren N/M z R3f) — próg 1,35 → 1,50 (jedna liczba).
-const ZIEMIA_RH_RATIO = 1.55; // zmierzone r5: ×1,51–1,54 (gałęzie bez minimów 6/2 dodają pola); Q2=A: „ok. ×1,50”
+// Próg zatwierdzony przez właściciela (Q2=A): „ok. ×1,50”. Zmierzone r5 na kandydacie 034822c36: ×1,51–1,54 (ziarno 42: ×1,52),
+// więc asercja F na Ziemia/DUŻO jest CZERWONA przy 1,50 — to świadoma rozbieżność do decyzji właściciela (nie luzowana po cichu).
+const ZIEMIA_RH_RATIO = 1.50;
 // R5 (R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1): gałęzie (średnie/małe) powstają zawsze, gdy mają >= 2 pola
 // (decyzja właściciela: bez progów minimalnych), więc zajmują miejsce przy brzegu i przy Q1=A (brak cieków do morza)
 // pojedyncza masa potrafi przekroczyć limit odstępu ujść o kilka pól. Dawny próg: 0 łamań. Nowy: <= 1 masa na mapę i

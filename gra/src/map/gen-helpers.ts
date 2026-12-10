@@ -5746,7 +5746,7 @@ export const RIVER_MIN_INLAND_FROM_SEA = 2;
  *  fazy 1 (zob. RIVER_HARD_MEANDER_LEN / growRiverInlandBeforeDrainage), nie ten filtr.
  *  Filtr trzyma tylko próg degeneracji (odrzuca 1-2 hex) — na małej wyspie/ciasnym lądzie
  *  meander może przerwać się wcześniej (brak miejsca) i rzeka MA prawo być krótsza niż dawne 8. */
-export const RIVER_MIN_MAIN_LEN = 3;
+// (RIVER_MIN_MAIN_LEN usunięta w RIVBEST r6: nieużywana po zniesieniu progów minimalnych; zob. RIVER_MAX_ATTEMPTS.)
 
 /** R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (R3): najwyżej tyle prób na JEDNĄ rzekę (główna z ujścia,
  *  budowa gałęzi drzewa). Próba 1 celuje w pełny cel długości; bez osiągnięcia zostaje najlepsza ważna
