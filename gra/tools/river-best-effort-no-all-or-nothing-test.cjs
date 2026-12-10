@@ -84,9 +84,11 @@ const row = (q0, r, n) => Array.from({ length: n }, (_, i) => ({ q: q0 + i, r })
   const main = row(3, 6, 6);
   const orphanMedium = [{ q: 8, r: 8 }, { q: 9, r: 8 }, { q: 9, r: 7 }];
   const res = M.enforceRiverTreeParentRatio(hexes, [main, orphanMedium], ['main', 'medium']);
-  // Filtr może dołożyć krótkie cieki na masach 8–56 (istniejące zachowanie); tu sprawdzamy drzewo.
-  const treeKinds = res.kinds.filter((k) => k !== 'short');
-  assert(res.removedPaths === 1 && treeKinds.length === 1 && treeKinds[0] === 'main',
+  // Filtr może dołożyć wypełniacze luk ujść na masach 8–56; od Q1=A (ECHO 2026-12-10) wypełniacz kończący w morzu
+  // jest DUŻĄ (main), nie krótkim ciekiem — dlatego sprawdzamy: oryginalna główna zostaje na indeksie 0, sierota
+  // (średnia) znika, a żadna 'medium'/'tributary' nie została.
+  const treeKinds = res.kinds.filter((k) => k !== 'short' && k !== 'main');
+  assert(res.removedPaths === 1 && treeKinds.length === 0 && res.kinds[0] === 'main' && res.paths[0].length === main.length,
     `sierota (średnia bez rodzica) usuwana, główna zostaje (removedPaths=${res.removedPaths})`);
 }
 
