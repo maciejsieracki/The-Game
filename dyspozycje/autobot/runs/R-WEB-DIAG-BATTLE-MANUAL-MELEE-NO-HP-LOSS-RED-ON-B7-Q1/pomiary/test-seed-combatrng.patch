@@ -1,0 +1,11 @@
+--- a/gra/tools/battle-manual-melee-browser-entry.js
++++ b/gra/tools/battle-manual-melee-browser-entry.js
+@@ -24,6 +24,7 @@
+   teren: armies.teren,
+   data: { units, counters, terrainCombat, cywilizacje: [] },
+   attackerCivLabel: 'Rzym',
+   defenderCivLabel: 'Grecja',
++  combatRng: () => Math.random(),
+ });
+ scene.renderer.setPixelRatio(0.1);
+ scene.play(() => {});
