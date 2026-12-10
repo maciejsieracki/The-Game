@@ -14,6 +14,11 @@ export {
   tradableGoodsForOwner,
   formatTradeGoodDisplayLabel,
 } from '../src/game/diplomacy-goods.ts';
+export { resourceDisplayLabel } from '../src/game/diplomacy-display.ts';
+export {
+  diplomacyHandelSurowiecCenaZaBlok,
+  diplomacyHandelSurowiecKrok,
+} from '../src/game/diplomacy-value-catalog.ts';
 `);
 esbuild.buildSync({
   entryPoints: [entry],
@@ -24,7 +29,13 @@ esbuild.buildSync({
   absWorkingDir: path.resolve(__dirname, '..'),
   logLevel: 'silent',
 });
-const { tradableGoodsForOwner, formatTradeGoodDisplayLabel } = require(BUNDLE);
+const {
+  tradableGoodsForOwner,
+  formatTradeGoodDisplayLabel,
+  resourceDisplayLabel,
+  diplomacyHandelSurowiecCenaZaBlok,
+  diplomacyHandelSurowiecKrok,
+} = require(BUNDLE);
 
 let pass = 0;
 let fail = 0;
@@ -100,6 +111,23 @@ console.log('trade-iron-ore-separate-key-test');
   });
   const tin = find(goods, 'ruda_cyny');
   ok(goods.length === 1 && tin && tin.ilosc === 2, 'Ruda cyny: jeden wpis ruda_cyny ×2 (bez duplikatu)');
+}
+
+// 6) Etykiety wyświetlane w negocjacjach (koszyk, karta umowy): osobne rudy, nie surowy klucz.
+{
+  ok(resourceDisplayLabel('ruda_zelaza') === 'Ruda żelaza', 'koszyk: ruda_zelaza → „Ruda żelaza" (nie „Ruda_zelaza")');
+  ok(resourceDisplayLabel('ruda_cyny') === 'Ruda cyny', 'koszyk: ruda_cyny → „Ruda cyny"');
+  ok(resourceDisplayLabel('ruda') === 'Ruda miedzi', 'koszyk: ruda (miedź) → „Ruda miedzi" bez zmian');
+}
+
+// 7) Wycena AI osobna: żelazo ma własną pozycję cennika (cena_ruda_zelaza), nie cenę miedzi.
+{
+  const cuPrice = diplomacyHandelSurowiecCenaZaBlok('ruda');
+  const fePrice = diplomacyHandelSurowiecCenaZaBlok('ruda_zelaza');
+  ok(typeof fePrice === 'number' && fePrice > 0, 'wycena: ruda_zelaza ma własną cenę za blok (>0)');
+  ok(typeof cuPrice === 'number' && cuPrice > 0, 'wycena: ruda (miedź) ma cenę za blok (>0)');
+  ok(diplomacyHandelSurowiecKrok('ruda_zelaza') === diplomacyHandelSurowiecKrok('ruda'),
+    'krok handlu rudy żelaza = krok rudy miedzi (ta sama reguła bloku, osobna pozycja)');
 }
 
 console.log(`\nWynik: ${pass} OK / ${fail} FAIL`);
