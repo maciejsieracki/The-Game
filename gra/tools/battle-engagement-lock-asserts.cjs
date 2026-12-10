@@ -124,6 +124,10 @@ function checkMounted(r, f) {
     // "uderz i odskocz" -- po ataku wrecz NIE jest zblokowany (brak wiazania przez wroga), wiec ruch/strzal nie sa zakazane.
     if (nm === 'FxChariotArcher') {
       if (x.engBefore.length !== 0) f.push(`${nm}: rydwan zwiazany po ataku wrecz (wyjatek B2c)`);
+      // Pozytywny dowod wolnosci (zamiennik usunietych asercji "nie strzela/nie rusza"): rydwan po ciosie
+      // wykonuje w 2 turach ruch albo strzal, a walka wrecz nie zuzywa pociskow.
+      if (!x.ev.some(e => e.id === x.aId && (e.t === 'ranged' || e.t === 'move'))) f.push(`${nm}: rydwan po ataku wrecz nie wykonal ruchu ani strzalu (wyjatek B2c)`);
+      if (x.ammoEnd > x.ammo0) f.push(`${nm}: amunicja wzrosla`);
       continue;
     }
     if (x.engBefore.join() !== x.dId) f.push(`${nm}: atak wrecz nie zblokowal`);
