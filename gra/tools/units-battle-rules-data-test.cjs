@@ -47,11 +47,11 @@ function unit(name) {
 
 // (1) Liczby pociskow i atak dystansowy hybryd
 const hybrydy = {
-  'Hastati':            { ranged: 4, range: 2,   ammo: 2 },
+  'Hastati':            { ranged: 6, range: 2,   ammo: 2 },
   'Wojownik germański': { ranged: 4, range: 2,   ammo: 4 },
   'Evocati':            { ranged: 6, range: 2,   ammo: 2 },
-  'Thorakites':         { ranged: 6, range: 2,   ammo: 2 },
-  'Drużynnik':          { ranged: 7, range: 2,   ammo: 2 },
+  'Thorakites':         { ranged: 4, range: 2,   ammo: 2 },
+  'Drużynnik':          { ranged: 4, range: 2,   ammo: 2 },
   'Gaesatae':           { ranged: 4, range: 2,   ammo: 4 },
 };
 for (const [name, want] of Object.entries(hybrydy)) {
@@ -122,7 +122,7 @@ for (const [name, want] of Object.entries(hybrydy)) {
       num(u.meleeAttack) + num(u.weaponDamage) + num(u.piercing) + num(u.chargeBonus) / 2 +
       num(u.missileAttack) / 2 + num(u.meleeDefence) + num(u.armor) + num(u.health) / 2
     ) * 10) / 10;
-  for (const name of ['Gaesatae', 'Gwardzista z champi', 'Medżaj (Gwardia Faraona)']) {
+  for (const name of ['Hastati', 'Thorakites', 'Drużynnik', 'Gaesatae', 'Gwardzista z champi', 'Medżaj (Gwardia Faraona)']) {
     const u = unit(name);
     if (!u) continue;
     eq(u.fieldPower, fieldPowerOf(u), `${name}: fieldPower (cache) = moc z formuly runtime`);
