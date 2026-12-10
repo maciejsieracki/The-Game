@@ -9,5 +9,6 @@
   },
   "progSumySilProc": 80,
   "ostrzezenieTur": 3,
-  "oknoWojenTur": 40
+  "oknoWojenTur": 40,
+  "minUczestnikow": 2
 }

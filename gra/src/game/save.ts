@@ -442,6 +442,8 @@ export interface SaveGame {
   sharedWarOfferLastTurn?: Record<string, number>;
   /** R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: pamięć wspólnej wojny (klucz lo-hi -> {endTurn, applied}), opcjonalne. */
   sharedWarMemory?: Record<string, { endTurn: number; applied: number }>;
+  /** R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1 (ALLY3): koalicja AI przeciw graczowi-liderowi (opcjonalne; stare zapisy bez pola). */
+  diploCoalition?: { uczestnicy: number[]; turaUtworzenia: number; turaOstrzezenia: number; turaWojny: number; ostrzezono: boolean; wypowiedzieli: number[] };
   /** ALLY1D KROK 3: klucze podpowiedzi „Wspólny wróg" już pokazane (gracz-Y-xX), opcjonalne. */
   sharedEnemyHintShown?: string[];
 
@@ -787,6 +789,7 @@ export function deserializeGame(json: string): SaveGame {
     sharedEnemyWarSince: (obj2.sharedEnemyWarSince && typeof obj2.sharedEnemyWarSince === "object" && !Array.isArray(obj2.sharedEnemyWarSince)) ? obj2.sharedEnemyWarSince : undefined,
     sharedWarOfferLastTurn: (obj2.sharedWarOfferLastTurn && typeof obj2.sharedWarOfferLastTurn === "object" && !Array.isArray(obj2.sharedWarOfferLastTurn)) ? obj2.sharedWarOfferLastTurn : undefined,
     sharedWarMemory: (obj2.sharedWarMemory && typeof obj2.sharedWarMemory === "object" && !Array.isArray(obj2.sharedWarMemory)) ? obj2.sharedWarMemory : undefined,
+    diploCoalition: (obj2.diploCoalition && typeof obj2.diploCoalition === "object" && !Array.isArray(obj2.diploCoalition)) ? obj2.diploCoalition : undefined,
     autoMarch: obj2.autoMarch,
     plannedMarches: obj2.plannedMarches,
     recruitFollowGeneralDefault: typeof obj2.recruitFollowGeneralDefault === 'boolean'

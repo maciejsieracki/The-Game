@@ -28,6 +28,8 @@ export interface CoalitionParams {
   progSumySilProc: number;
   ostrzezenieTur: number;
   oknoWojenTur: number;
+  /** Minimalna liczba uczestników (koalicja = co najmniej 2 cywilizacje). */
+  minUczestnikow: number;
 }
 
 export const COALITION_PARAMS: CoalitionParams = coalitionParamsJson as CoalitionParams;
@@ -66,6 +68,8 @@ export interface CoalitionCandidate {
   jestSojusznikiemGracza: boolean;
   /** Czy cywilizacja ma pokój/rozejm z graczem. */
   wPokojuZGraczem: boolean;
+  /** Czy cywilizacja już prowadzi wojnę z graczem (wpływa tylko na wypowiedzenia, nie na członkostwo). */
+  wWojnieZGraczem?: boolean;
 }
 
 /** Czy AI spełnia warunki wejścia do koalicji przeciw graczowi (warunek (b)). */
@@ -113,6 +117,23 @@ export interface CoalitionInput {
   era: CoalitionEra;
   playerSila: number;
   candidates: ReadonlyArray<CoalitionCandidate>;
+  /** Czy dwaj uczestnicy mogą być razem (brak wojny/blokady pokoju-rozejmu między nimi). Domyślnie tak. */
+  pairOk?: (a: number, b: number) => boolean;
+}
+
+/** Zachłanny wybór zgodnych par: kolejność wejścia (po sile malejąco) = priorytet. */
+function pickCompatible(
+  sorted: ReadonlyArray<CoalitionCandidate>,
+  limit: number,
+  pairOk?: (a: number, b: number) => boolean,
+): CoalitionCandidate[] {
+  const out: CoalitionCandidate[] = [];
+  for (const c of sorted) {
+    if (out.length >= limit) break;
+    if (pairOk && out.some((o) => !pairOk(o.id, c.id))) continue;
+    out.push(c);
+  }
+  return out;
 }
 
 /**
@@ -138,12 +159,12 @@ export function decideCoalition(
   if (!playerIsClearLeader(input.playerSila, aiSily)) return none('lider');
 
   const limit = coalitionParticipantLimit(input.era, params);
-  const eligible = input.candidates
+  const sorted = input.candidates
     .filter(isCoalitionCandidate)
     .slice()
-    .sort((a, b) => (b.sila - a.sila) || (a.id - b.id))
-    .slice(0, limit);
-  if (eligible.length === 0) return none('brak_uczestnikow');
+    .sort((a, b) => (b.sila - a.sila) || (a.id - b.id));
+  const eligible = pickCompatible(sorted, limit, input.pairOk);
+  if (eligible.length < Math.max(1, params.minUczestnikow ?? 1)) return none('brak_uczestnikow');
 
   const sumaSil = eligible.reduce((acc, c) => acc + (c.sila > 0 ? c.sila : 0), 0);
   const przekracza = sumaSil * 100 > params.progSumySilProc * input.playerSila;
@@ -170,4 +191,160 @@ export function coalitionWarningDue(
 ): boolean {
   const pozostalo = params.oknoWojenTur - turaBiezaca;
   return pozostalo <= params.ostrzezenieTur && pozostalo > 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Stan koalicji i tick (K3): czysty plan na turę; silnik wykonuje skutki (ostrzeżenie, sojusz, wojna).
+// ---------------------------------------------------------------------------------------------
+
+export interface CoalitionState {
+  uczestnicy: number[];
+  turaUtworzenia: number;
+  /** Tura, od której gracz widzi ostrzeżenie (≥ turaUtworzenia). */
+  turaOstrzezenia: number;
+  /** Najwcześniejsza tura wypowiedzenia wojny (bramka R1 + zapas ostrzeżenia). */
+  turaWojny: number;
+  ostrzezono: boolean;
+  /** Uczestnicy, którzy już są w wojnie z graczem z tytułu koalicji. */
+  wypowiedzieli: number[];
+}
+
+export interface CoalitionTickInput {
+  turn: number;
+  state: CoalitionState | null;
+  difficulty: CoalitionDifficulty;
+  era: CoalitionEra;
+  playerSila: number;
+  candidates: ReadonlyArray<CoalitionCandidate>;
+  pairOk?: (a: number, b: number) => boolean;
+}
+
+export type CoalitionTickEvent = 'brak' | 'utworzona' | 'rozpad';
+
+export interface CoalitionTickPlan {
+  state: CoalitionState | null;
+  event: CoalitionTickEvent;
+  /** Pokaż graczowi ostrzeżenie w tej turze. */
+  ostrzez: boolean;
+  /** Uczestnicy, którzy w tej turze próbują wypowiedzieć wojnę graczowi (silnik zgłasza sukcesy). */
+  wypowiedz: number[];
+  /** Pary uczestników do automatycznego sojuszu koalicyjnego (silnik pomija istniejące i blokowane limitem). */
+  sojusze: Array<[number, number]>;
+}
+
+function allPairs(ids: ReadonlyArray<number>): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) out.push([ids[i]!, ids[j]!]);
+  }
+  return out;
+}
+
+export function planCoalitionTick(
+  input: CoalitionTickInput,
+  params: CoalitionParams = COALITION_PARAMS,
+): CoalitionTickPlan {
+  const { turn } = input;
+  const empty: CoalitionTickPlan = { state: null, event: 'brak', ostrzez: false, wypowiedz: [], sojusze: [] };
+
+  if (input.state === null) {
+    const d = decideCoalition(input, params);
+    if (!d.tworzy) return empty;
+    const turaWojny = Math.max(turn + params.ostrzezenieTur, params.oknoWojenTur);
+    const state: CoalitionState = {
+      uczestnicy: d.uczestnicy.slice(),
+      turaUtworzenia: turn,
+      turaOstrzezenia: Math.max(turn, turaWojny - params.ostrzezenieTur),
+      turaWojny,
+      ostrzezono: false,
+      wypowiedzieli: input.candidates.filter((c) => d.uczestnicy.includes(c.id) && c.wWojnieZGraczem === true).map((c) => c.id),
+    };
+    return { ...finishTick(state, turn, input), event: 'utworzona' };
+  }
+
+  // Trwająca koalicja: rozpad (h) — flaga/poziom wyłączone, uczestnik przestał spełniać (b), za mało uczestników.
+  const byId = new Map(input.candidates.map((c) => [c.id, c] as const));
+  const dissolve = (): CoalitionTickPlan => ({ ...empty, event: 'rozpad' });
+  if (!isCoalitionEnabled(params) || !params.poziomyTrudnosci.includes(input.difficulty)) return dissolve();
+
+  const stillIn = input.state.uczestnicy
+    .map((id) => byId.get(id))
+    .filter((c): c is CoalitionCandidate => c !== undefined && !coalitionMemberBreaks(c));
+  const kept = pickCompatible(
+    stillIn.slice().sort((a, b) => (b.sila - a.sila) || (a.id - b.id)),
+    Math.max(coalitionParticipantLimit(input.era, params), 1),
+    input.pairOk,
+  );
+  if (kept.length < Math.max(2, params.minUczestnikow ?? 2)) return dissolve();
+
+  const ids = kept.map((c) => c.id);
+  const wypowiedzieli = Array.from(new Set([
+    ...input.state.wypowiedzieli.filter((id) => ids.includes(id)),
+    ...kept.filter((c) => c.wWojnieZGraczem === true).map((c) => c.id),
+  ]));
+  const next: CoalitionState = { ...input.state, uczestnicy: ids, wypowiedzieli };
+  return { ...finishTick(next, turn, input), event: 'brak' };
+}
+
+function finishTick(state: CoalitionState, turn: number, input: CoalitionTickInput): CoalitionTickPlan {
+  let ostrzezono = state.ostrzezono;
+  let ostrzez = false;
+  if (!ostrzezono && turn >= state.turaOstrzezenia) {
+    ostrzezono = true;
+    ostrzez = true;
+  }
+  const wypowiedz = turn >= state.turaWojny
+    ? state.uczestnicy.filter((id) => !state.wypowiedzieli.includes(id))
+    : [];
+  return {
+    state: { ...state, ostrzezono },
+    event: 'brak',
+    ostrzez,
+    wypowiedz,
+    sojusze: allPairs(state.uczestnicy),
+  };
+}
+
+/** Zgłoszenie sukcesu wypowiedzenia wojny przez uczestnika (czysta: zwraca nowy stan). */
+export function coalitionMarkDeclared(state: CoalitionState, id: number): CoalitionState {
+  if (state.wypowiedzieli.includes(id)) return state;
+  return { ...state, wypowiedzieli: [...state.wypowiedzieli, id] };
+}
+
+// ---- magazyn modułowy używany przez silnik + zapis ----
+let _state: CoalitionState | null = null;
+
+export function getCoalitionState(): CoalitionState | null {
+  return _state === null ? null : exportCoalitionState(_state);
+}
+
+export function setCoalitionState(state: CoalitionState | null): void {
+  _state = state === null ? null : exportCoalitionState(state);
+}
+
+export function resetCoalition(): void {
+  _state = null;
+}
+
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+
+/** Eksport/walidacja do zapisu; zły format = null (stare zapisy bez pola ładują się bez koalicji). */
+export function exportCoalitionState(raw: unknown): CoalitionState | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  if (!Array.isArray(r.uczestnicy) || !r.uczestnicy.every(isInt) || r.uczestnicy.length < 1 || r.uczestnicy.length > 16) return null;
+  if (!isInt(r.turaUtworzenia) || !isInt(r.turaOstrzezenia) || !isInt(r.turaWojny)) return null;
+  const wyp = Array.isArray(r.wypowiedzieli) ? r.wypowiedzieli.filter(isInt) : [];
+  return {
+    uczestnicy: (r.uczestnicy as number[]).slice(),
+    turaUtworzenia: r.turaUtworzenia,
+    turaOstrzezenia: r.turaOstrzezenia,
+    turaWojny: r.turaWojny,
+    ostrzezono: r.ostrzezono === true,
+    wypowiedzieli: wyp,
+  };
+}
+
+export function importCoalitionState(raw: unknown): CoalitionState | null {
+  return exportCoalitionState(raw);
 }

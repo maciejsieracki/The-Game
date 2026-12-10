@@ -77,6 +77,10 @@ import {
 } from './game/diplomacy-shared-war-proposal';
 // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamięć wspólnej wojny ("towarzysze broni").
 import {
+  planCoalitionTick, coalitionMarkDeclared, getCoalitionState, setCoalitionState, resetCoalition, importCoalitionState,
+  type CoalitionCandidate, type CoalitionEra,
+} from './game/diplomacy-coalition';
+import {
   noteSharedWarEnded,
   tickSharedWarMemoryStore,
   applySharedWarMemoryTrust,
@@ -11971,6 +11975,7 @@ async function boot(): Promise<void> {
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
       resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
+      resetCoalition();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -12853,6 +12858,113 @@ async function boot(): Promise<void> {
         playerStronger: isMe(playerId),
         counterMature: true,
       }).allowed;
+    }
+
+    /**
+     * R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1 (ALLY3, Q116=B): tick koalicji AI przeciw GRACZOWI-liderowi.
+     * Raz na turę (po kolejce wojen z progu). Czysty plan (diplomacy-coalition.ts) + wykonanie skutków:
+     * ostrzeżenie w dzienniku, automatyczny sojusz koalicyjny uczestników (z pominięciem progu Zaufanie>=90/Relacja>=130,
+     * ale z limitem sojuszy AI), wypowiedzenie wojny graczowi jako wojna NATURALNA (G.4: bez sufitu ALLYCAP wspólnych wojen;
+     * R1 tura >= 40 w planie, R2 i limit wojen naturalnych w diploCrisisWarGateBlocked). Poziom trudności = _menuDifficulty,
+     * epoka = epoka gracza (1 Kamień, 2 Brąz, >=3 Żelazo). "Zerowe stosunki" = brak aktywnych umów z graczem.
+     */
+    function tickDiploCoalition(): void {
+      const me = ME();
+      const aiIds = diploAiOwnersEligible().filter(o => isMajorAiCivForForcedPeace(o));
+      const prev = getCoalitionState();
+      if (aiIds.length < 2) {
+        if (prev) { setCoalitionState(null); }
+        return;
+      }
+      refreshObjectivePowerCache();
+      let playerSila = Infinity;
+      const candidates: CoalitionCandidate[] = aiIds.map(o => {
+        const rel = getDiploRelation(me, o);
+        const dealsWithPlayer = activeDeals.filter(d => dealInvolvesOwners(d, me, o));
+        const sojusznik = rel.status === 'sojusz' || dealsWithPlayer.some(d => isAllianceDealKind(d.rodzaj));
+        const inWar = rel.status === 'wojna';
+        playerSila = Math.min(playerSila, diploMilitarySideOf(me, o).sila);
+        return {
+          id: o,
+          sila: diploMilitarySideOf(o, me).sila,
+          zaufanieDoGracza: rel.zaufanie ?? 0,
+          relacjaDoGracza: dealsWithPlayer.length,
+          jestSojusznikiemGracza: sojusznik,
+          wPokojuZGraczem: !inWar && (rel.status === 'pokoj' || isPeaceLockedBetween(me, o)),
+          wWojnieZGraczem: inWar,
+        };
+      });
+      const era: CoalitionEra = empireEpochForOwner(me) >= 3 ? 'iron' : empireEpochForOwner(me) === 2 ? 'bronze' : 'stone';
+      const plan = planCoalitionTick({
+        turn,
+        state: prev,
+        difficulty: _menuDifficulty,
+        era,
+        playerSila: Number.isFinite(playerSila) ? playerSila : 0,
+        candidates,
+        pairOk: (a, b) => getDiploRelation(a, b).status !== 'wojna' && !isPeaceLockedBetween(a, b),
+      });
+      let state = plan.state;
+      const labels = (ids: number[]) => ids.map(ownerDiploLabel).join(', ');
+      if (plan.event === 'rozpad' && prev) {
+        warEventLog.unshift({
+          id: `coalition-end-${turn}`, icon: '🕊', title: 'Koalicja przeciw tobie rozpadła się',
+          subtitle: labels(prev.uczestnicy), kind: 'enemy', turnCreated: turn,
+        });
+        trimWarEventLog();
+        showHintMessage('Koalicja cywilizacji przeciw tobie rozpadła się', 4000);
+        refreshD1bHud();
+      }
+      if (state) {
+        // (f) automatyczny sojusz koalicyjny — tylko pary bez istniejącego sojuszu i mieszczące się w limicie sojuszy AI.
+        for (const [a, b] of plan.sojusze) {
+          if (activeDeals.some(d => isAllianceDealKind(d.rodzaj) && dealInvolvesOwners(d, a, b))) continue;
+          if (!aiAiAllianceLimitPozwala(a, b)) continue;
+          const [p0, p1] = pairOwnerIds(a, b);
+          activeDeals = addTreaty(activeDeals, {
+            id: `sojusz_koalicja_${p0}_${p1}_t${turn}`,
+            rodzaj: 'sojusz_defensywny',
+            strony: [p0, p1],
+            wygasaTura: null,
+            zawartaTura: turn,
+          });
+          syncRelationFromDeals(a, b);
+          console.log(`[Dyplomacja] Koalicja: sojusz koalicyjny AI${p0}-AI${p1} (bez progu Zaufania/Relacji)`);
+        }
+        if (plan.ostrzez) {
+          const msg = 'Koalicja przeciw tobie: ' + labels(state.uczestnicy) + ' — grozi wojna za ' + Math.max(0, state.turaWojny - turn) + ' tur';
+          warEventLog.unshift({
+            id: `coalition-warn-${turn}`, icon: '⚔', title: msg,
+            subtitle: 'Dobre relacje i sojusze chronią przed osamotnieniem', kind: 'enemy', negative: true, turnCreated: turn,
+          });
+          trimWarEventLog();
+          showHintMessage(msg, 5000);
+          refreshD1bHud();
+        }
+        for (const declarer of plan.wypowiedz) {
+          if (getDiploRelation(declarer, me).status === 'wojna') { state = coalitionMarkDeclared(state, declarer); continue; }
+          if (isPeaceLockedBetween(declarer, me)) continue;
+          if (diploCrisisWarGateBlocked(declarer, me)) continue;
+          const metaD = getDiploPairMeta(declarer, me);
+          setDiploPairMeta(declarer, me, withWarTyp({ ...metaD, wojnaOdTury: turn, n1Zastosowany: false }, 'naturalna'));
+          breakTreatiesOnWar(declarer, me, false, { bezKary: true });
+          applyAllianceObligationsOnWar(declarer, me);
+          setDiploRelation(declarer, me, applyDiploEventTracked(declarer, me, getDiploRelation(declarer, me), 'wojna_wypowiedziana'));
+          // Wojna koalicyjna = casus belli (zerowe Zaufanie + izolacja gracza): bez flagi agresora.
+          zarejestrujWypowiedzenie(declarer, turn, 'hamulec');
+          pruneTributeNegotiationsBetween(declarer, me);
+          recordWarDeclarationEvent(declarer, me, 'Koalicja przeciw liderowi');
+          pruneInvalidNegotiations();
+          diplomacyCrisisCounters.delete(diploPairKey(declarer, me));
+          state = coalitionMarkDeclared(state, declarer);
+          showHintMessage('Wojna z ' + ownerDiploLabel(declarer) + ': koalicja cywilizacji przeciw tobie.', 4500);
+          updateDiplomacyAudience();
+          if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
+          updateHud();
+          wireUnitRendererRingStance();
+        }
+      }
+      setCoalitionState(state);
     }
 
     /**
@@ -27597,6 +27709,8 @@ async function boot(): Promise<void> {
         // P6: kolejka wojen z progu (po N turach).
         processDiploCrisisQueue();
       }
+      // ALLY3: koalicja AI przeciw graczowi-liderowi (Normalny/Trudny; raz na turę, po kolejce wojen z progu).
+      tickDiploCoalition();
       applyBorderMarchPenaltiesEndTurn();
     }
 
@@ -43518,6 +43632,8 @@ async function boot(): Promise<void> {
         sharedWarOfferLastTurn: exportSharedWarOfferLastTurn(),
         // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: pamięć wspólnej wojny (opcjonalne pole; stare zapisy bez niego)
         sharedWarMemory: getSharedWarMemoryState(),
+        // R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1 (ALLY3): stan koalicji AI przeciw graczowi (null = brak; stare zapisy bez pola)
+        diploCoalition: getCoalitionState() ?? undefined,
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -54261,6 +54377,7 @@ async function boot(): Promise<void> {
       importSharedEnemyHintShown(saved.sharedEnemyHintShown);
       importSharedWarOfferLastTurn(saved.sharedWarOfferLastTurn);
       setSharedWarMemoryState(importSharedWarMemory(saved.sharedWarMemory));
+      setCoalitionState(importCoalitionState(saved.diploCoalition));
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {
