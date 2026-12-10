@@ -19511,7 +19511,9 @@ export class BattleScene {
     }
     if (this._performSiegeManualOrder(ru, ord, done)) return true;
     if (ord.type === 'none') {
-      if (this._isUnitDoctrineAuto(ru)) {
+      // Q90 (wlasciciel 2026-12-07): w bitwie RECZNEJ jednostka gracza bez rozkazu nie wykonuje doktryny
+      // (domyslne autoPlay grupy nie jest wyborem gracza) -- rusza sie tylko wg swoich rozkazow.
+      if (!this._manualMode && this._isUnitDoctrineAuto(ru)) {
         const meta = this._effectiveMetaForUnit(ru);
         if (meta.doctrine !== 'manual') {
           return this._executeGroupDoctrineStep(ru, meta, done);
@@ -19713,8 +19715,10 @@ export class BattleScene {
       if ((this._isRam(ru.bu) && !this.gateOpen) || isSiegeTower(ru.bu)) return this._siegeRamTowerStep(ru, done);
       return false;
     }
+    // Q90: jednostka gracza w bitwie recznej bez rozkazu nie wchodzi w doktryne (patrz _performPlayerOrder).
     const doctrineAuto = ord.type === 'none' && this._isUnitDoctrineAuto(ru)
-      && this._effectiveMetaForUnit(ru).doctrine !== 'manual';
+      && this._effectiveMetaForUnit(ru).doctrine !== 'manual'
+      && !(this._manualMode && this._isPlayerSide(ru.side));
     if (ord.type === 'none' && !doctrineAuto) {
       // Bezczynny strzelec nadal strzela do celu w zasiegu (zrodlo ognia na mur po wiezach).
       if (canShoot(ru) && ru.shootingEnabled !== false) {
