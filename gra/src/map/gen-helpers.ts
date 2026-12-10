@@ -12921,40 +12921,58 @@ function riverHierarchyPrune(
 ): { paths: RiverCoord[][]; kinds: RiverPathKind[]; removed: number; keep: boolean[] } {
   const n = paths.length;
   const keep: boolean[] = new Array<boolean>(n).fill(false);
+  // Robocze kopie: skracanie od źródła (pustynia–pustynia) nie rusza tablic wejściowych.
+  const work: RiverCoord[][] = paths.map((p) => p.slice());
   const isDesertAt = (c: RiverCoord | undefined): boolean =>
     !!c && hexes[hexKey(c.q, c.r)]?.terenBazowy === TerenBazowy.Pustynia;
   const bothDesert = (p: RiverCoord[]): boolean =>
     p.length > 0 && isDesertAt(p[0]) && isDesertAt(p[p.length - 1]);
+  // Rzeka z obydwoma końcami na pustyni jest skracana OD ŹRÓDŁA do pierwszego pola poza pustynią (ujście/złącze
+  // nigdy nie jest ruszane); dopiero gdy się nie da (zostaje < RIVER_TECH_MIN_LEN pól), nie powstaje.
+  // Źródło: główna i krótki ciek przy morzu — indeks 0; średnia/mała (złącze → źródło) i ciek styczny — ostatni.
+  const trimDesertSource = (i: number): void => {
+    const p = work[i]!;
+    if (!bothDesert(p)) return;
+    const k = kinds[i]!;
+    const sourceFirst = k === 'main' || (k === 'short' && endsAtSea(p));
+    while (p.length >= RIVER_TECH_MIN_LEN && bothDesert(p)) {
+      if (sourceFirst) p.shift(); else p.pop();
+    }
+  };
   const cellsOfKept = (kind: RiverPathKind): Set<string> => {
     const out = new Set<string>();
     for (let i = 0; i < n; i++) {
       if (!keep[i] || kinds[i] !== kind) continue;
-      for (const c of paths[i] ?? []) out.add(hexKey(c.q, c.r));
+      for (const c of work[i] ?? []) out.add(hexKey(c.q, c.r));
     }
     return out;
   };
   for (let i = 0; i < n; i++) {
     if (kinds[i] !== 'main') continue;
-    const p = paths[i] ?? [];
+    trimDesertSource(i);
+    const p = work[i] ?? [];
     keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p) && mainOk(p);
   }
   const mainCells = cellsOfKept('main');
   for (let i = 0; i < n; i++) {
     if (kinds[i] !== 'medium') continue;
-    const p = paths[i] ?? [];
+    trimDesertSource(i);
+    const p = work[i] ?? [];
     keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p)
       && mainCells.has(hexKey(p[0]!.q, p[0]!.r));
   }
   const mediumCells = cellsOfKept('medium');
   for (let i = 0; i < n; i++) {
     if (kinds[i] !== 'tributary') continue;
-    const p = paths[i] ?? [];
+    trimDesertSource(i);
+    const p = work[i] ?? [];
     keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p)
       && mediumCells.has(hexKey(p[0]!.q, p[0]!.r));
   }
   for (let i = 0; i < n; i++) {
     if (kinds[i] !== 'short') continue;
-    const p = paths[i] ?? [];
+    trimDesertSource(i);
+    const p = work[i] ?? [];
     const touchesMedium = p.some((c) => HEX_DIRECTIONS.some(([dq, dr]) =>
       mediumCells.has(hexKey(c.q + dq, c.r + dr))));
     // Krótki ciek ma ważne ujście, gdy styka się ze średnią ALBO kończy bieg w morzu (ciek przybrzeżny
@@ -12969,7 +12987,7 @@ function riverHierarchyPrune(
   const outKinds: RiverPathKind[] = [];
   for (let i = 0; i < n; i++) {
     if (!keep[i]) continue;
-    outPaths.push(paths[i]!);
+    outPaths.push(work[i]!);
     outKinds.push(kinds[i]!);
   }
   return { paths: outPaths, kinds: outKinds, removed: n - outPaths.length, keep };
@@ -13030,6 +13048,24 @@ export function enforceRiverTreeParentRatio(
   // Q40=C: check outlets after discarding unparented top-up paths, against final landmasses.
   const resultPaths = nextPaths.slice();
   const resultKinds = nextKinds.slice();
+  // Gałąź (średnia/mała) płynie w obrębie masy lądu swojego złącza: ścieżka przecinająca wodę ku innemu lądowi jest
+  // skracana OD ŹRÓDŁA do ostatniego pola tej samej masy (rzeka nie płynie przez morze; ląd dostaje własne ujścia).
+  {
+    const massIdByKey = new Map<string, number>();
+    groupLandMassKeys(hexes).forEach((mass, mi) => { for (const k of mass) massIdByKey.set(k, mi); });
+    for (let i = 0; i < resultPaths.length; i++) {
+      if (resultKinds[i] !== 'medium' && resultKinds[i] !== 'tributary') continue;
+      const p = resultPaths[i]!;
+      if (p.length < 2) continue;
+      const home = massIdByKey.get(hexKey(p[0]!.q, p[0]!.r));
+      if (home === undefined) continue;
+      let cut = p.length;
+      for (let k = 1; k < p.length; k++) {
+        if (massIdByKey.get(hexKey(p[k]!.q, p[k]!.r)) !== home) { cut = k; break; }
+      }
+      if (cut < p.length) resultPaths[i] = p.slice(0, cut);
+    }
+  }
   // ECHO R3e: źródła średnich/małych skrócone od strony źródła, gdy leżą przy cudzej rzece (nie rodzicu).
   // Robione PRZED dokładaniem cieków przybrzeżnych (poniżej), które potem omijają pola przy źródłach gałęzi —
   // gałąź ma pierwszeństwo, a źródło nie dostaje sąsiada-cieku (przerwa >= 1 pole zostaje).
@@ -13101,9 +13137,21 @@ export function enforceRiverTreeParentRatio(
             - hexAxialDistance(a.q, a.r, centerPoint.q, centerPoint.r))[0];
         if (source) path = [source, { q: mouth.q, r: mouth.r }];
       }
-      if (path.length < 2 || path.length > RIVER_TREE_SHORT_STREAM_MAX_LEN
-        || !pathEndsAtSea(hexes, path, dims.width, dims.height, oceanConnected)) return reject('noSeaRaw');
-      if (isLargeMass && path.some((c) => treeHalo.has(hexKey(c.q, c.r)))) return reject('treeHalo');
+      if (path.length < 2 || !pathEndsAtSea(hexes, path, dims.width, dims.height, oceanConnected)) return reject('noSeaRaw');
+      // r4 (punkt 5 dispatchu): za długi ciek / pole zajęte / pole drzewa → skrócenie OD ŹRÓDŁA (ujście przy morzu,
+      // ostatni heks, zostaje), zamiast odrzucenia. Kolejność ścieżki: źródło → ujście.
+      if (path.length > RIVER_TREE_SHORT_STREAM_MAX_LEN) path = path.slice(path.length - RIVER_TREE_SHORT_STREAM_MAX_LEN);
+      {
+        let lastBad = -1;
+        for (let pi = 0; pi < path.length; pi++) {
+          const ck = hexKey(path[pi]!.q, path[pi]!.r);
+          const landCell = finalMassByKey.has(ck);
+          if ((landCell && (!massSet.has(ck) || occupied.has(ck)))
+            || (isLargeMass && treeHalo.has(ck))) lastBad = pi;
+        }
+        if (lastBad >= 0) path = path.slice(lastBad + 1);
+      }
+      if (path.length < 2) return reject('occupied');
       const landKeys = path.map((c) => hexKey(c.q, c.r)).filter((k) => finalMassByKey.has(k));
       if (landKeys.length < 2 || landKeys.some((k) => !massSet.has(k) || occupied.has(k))) return reject('occupied');
       const shortPath = trimRiverPathRingsFromSource(hexes, path);
