@@ -1,0 +1,18 @@
+{
+  "setStock": {
+    "ruda_zelaza": 4,
+    "ruda": 2
+  },
+  "before": {
+    "ruda_zelaza": 4,
+    "ruda": 2
+  },
+  "saveOk": true,
+  "after": {
+    "ruda_zelaza": 4,
+    "ruda": 2
+  },
+  "roundTripOk": true,
+  "uiTextRudaZelaza": false,
+  "pageErrors": []
+}

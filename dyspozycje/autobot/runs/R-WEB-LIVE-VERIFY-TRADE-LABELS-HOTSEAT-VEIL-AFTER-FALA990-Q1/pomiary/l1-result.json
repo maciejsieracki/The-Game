@@ -1,0 +1,95 @@
+{
+  "pre": {
+    "1": {
+      "found": true,
+      "disabled": true,
+      "title": "Koszyk towarów jednorazowo lub co turę (PN, surowce). Nie otwiera szlaków — wymaga osobnego traktatu handlowego (akcja 5) na trasy handlowe."
+    }
+  },
+  "owners": {
+    "1": {
+      "found": true,
+      "disabled": false,
+      "title": "Koszyk towarów jednorazowo lub co turę (PN, surowce). Nie otwiera szlaków — wymaga osobnego traktatu handlowego (akcja 5) na trasy handlowe."
+    }
+  },
+  "stock": {
+    "sol": 3,
+    "kon": 3,
+    "zelazo": 3,
+    "ruda": 3,
+    "ruda_zelaza": 3,
+    "ruda_cyny": 3
+  },
+  "contactsBefore": [
+    1
+  ],
+  "contactsAfter": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "chosenOwner": 1,
+  "basketResourceChips": [
+    "Sól3",
+    "Koń3",
+    "Żelazo3",
+    "Ruda mied…3",
+    "Ruda żela…3",
+    "Ruda cyny3"
+  ],
+  "bodyLabels": [
+    {
+      "w": "Sól",
+      "n": 2
+    },
+    {
+      "w": "Koń",
+      "n": 1
+    },
+    {
+      "w": "Żelazo",
+      "n": 1
+    },
+    {
+      "w": "Ruda miedzi",
+      "n": 1
+    },
+    {
+      "w": "Ruda żelaza",
+      "n": 1
+    },
+    {
+      "w": "Ruda cyny",
+      "n": 2
+    },
+    {
+      "w": "×0",
+      "n": 0
+    },
+    {
+      "w": "×3",
+      "n": 6
+    },
+    {
+      "w": "hex.zloze",
+      "n": 0
+    },
+    {
+      "w": "Płytkie morze",
+      "n": 0
+    },
+    {
+      "w": "Polarny",
+      "n": 0
+    },
+    {
+      "w": "Śnieg",
+      "n": 0
+    }
+  ],
+  "basketText": "Umowa wymiany surowców partner: Grecy OFERUJEMY — OFERUJĄ — PUNKTY WYMIANY PW Wymiana MY ODDAJEMY 0 PW BILANS (ONI) 0 Brakuje 0 PW ONI ODDAJĄ 0 PW CZAS UMOWY Tryb wymiany Jednorazowo Co turę DODAJ DO OFERTY CO DODAJESZ Pieniądze Praca Żywność Technologia Surowiec Surowiec Sól 3 Koń 3 Żelazo 3 Ruda mied… 3 Ruda żela… 3 Ruda cyny 3 Ilość (sztuki) (krok 50 szt.) +50 +500 +5000 + DODAJ PROPOZYCJĘ DODAJ DO KONTRPROPOZYCJI CO DODAJESZ Pieniądze Praca Żywność Technologia Surowiec Ilość +1 +10 +100 + DODAJ PROPOZYCJĘ Ultimatum wojenne — odmowa partnera = wypowiedzenie wojny Dodaj co najmniej jedną pozycję w „Co oddaję\" lub „Co dostaję\" Anuluj ZAPROPONUJ",
+  "consoleErrors": []
+}

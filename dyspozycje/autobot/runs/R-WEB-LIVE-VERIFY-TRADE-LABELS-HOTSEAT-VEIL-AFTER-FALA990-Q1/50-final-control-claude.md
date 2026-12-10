@@ -1,21 +1,32 @@
-STATUS: FAIL
-DOMAIN: GAME
+# R-WEB-LIVE-VERIFY-TRADE-LABELS-HOTSEAT-VEIL-AFTER-FALA990-Q1 — Final Control (Sonnet)
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (pomiar na zywo; zero zmian w grze)
 TEMAT: R-WEB-LIVE-VERIFY-TRADE-LABELS-HOTSEAT-VEIL-AFTER-FALA990-Q1
-GOAL: zmierzyc NA ZYWO L1 (lista ofert w oknie negocjacji), L2 (zapis/wczytanie ruda_zelaza + legacy 'ruda'), L3 (zaslona hot-seat po wczytaniu) na bazie 886a4736a, przy maksymalnych ustawieniach.
-ZMIANY/COMMIT: kandydat ae7223260; git merge-base --is-ancestor 886a4736a ae7223260 = TAK. git diff --name-only 886a4736a ae7223260: wylacznie runs/<ID>/10-operator-claude.md i runs/<ID>/30-obrona-claude.md (+40 linii). Allowlista OK; zero zmian w gra/, zero haka, zero skryptu Playwright, zero PNG.
-OCENA ZARZUTOW:
-1. Brak wykonanej pracy - SLUSZNY (potwierdzone diffem; obrona przyjmuje).
-2. K1 niepelny, K2-K6 niewykonane - SLUSZNY (obrona sama pisze, ze nie sprawdzila, ktory test live nadaje zasoby oferty; K1 robi sie czytaniem, bez Chromium).
-3. BLOCK z powodu zakresu/bundla niewystarczajacy - SLUSZNY: dispatch zakazuje BLOCK "bo zakres nie miesci sie w rundzie"; brak node_modules naprawia sie npm ci --ignore-scripts + vite build poza repo (dozwolone). Obrona wycofala blokade (2) (load 3.96); blokada (1) jest wlasnym zaniechaniem.
-4. Brak tabeli K6 w r1 - obrona uzupelnila w r2, ale wiersze to "NIE ZMIERZONO"; zarzut merytoryczny pozostaje.
-TESTY: wlasnych bramek (tsc, 5 referencyjnych) nie uruchamiano - kandydat nie zmienia kodu, nie ma czego bramkowac. Wynik pomiarow L1-L3: NIE ZMIERZONO (0 PNG).
-TABELA K6:
-| Punkt | Oczekiwane | Zmierzone | PNG | Werdykt |
-| L1 | Sol/Kon/Zelazo z x0, Ruda miedzi/zelaza/cyny, brak "(hex.zloze=sol)", "Plytkie morze", "Polarny" | NIE ZMIERZONO | 0/3 | NIE ZMIERZONO |
-| L2 | zapis->wczytanie ruda_zelaza i legacy 'ruda' bez bledu | NIE ZMIERZONO | 0 | NIE ZMIERZONO |
-| L3 | zaslona hot-seat po wczytaniu; brak w grze jednoosobowej | NIE ZMIERZONO | 0/2 | NIE ZMIERZONO |
-BLOKADY: brak wykonanej pracy pomiarowej; niezbudowany bundle poza repo; K1 niepelny (nie ustalono hooka do zasobow); brak skryptu Playwright. Brak decyzji wlasciciela (DECISION_REQUIRED nie dotyczy).
-RUNDY: 2/5 zuzyte (obie Haiku, BLOCK/BLOCK); werdykt FC po r2. Pozostaja 3 rundy.
-NASTEPNY KROK: runda 3 do TEGO SAMEGO ID. (a) K1 pelny - przeczytac live-verify-wave-689-697-a2-trade.cjs, diplo-treaty-pay-window-live-verify-2-test.cjs, diplo-truce-live-test.cjs, realdef-econ-live.cjs i hotseat-*-live pod katem nadawania zasobow i otwierania okna negocjacji; (b) npm ci --ignore-scripts + vite build do /home/user/vb-live-out (poza repo i /tmp); (c) skrypt Playwright L1-L3 przy maksymalnych ustawieniach, jeden Chromium; (d) hak ?playtest= tylko jesli brak istniejacego + test statyczny + mutant; (e) K5, K6 z PNG. Warunek CLAUDE.md dla Sonneta na Operatorze (2 nieudane rundy Haiku) jest spelniony, wymaga pisemnego uzasadnienia w dispatchu.
+GOAL: zmierzyc na zywo L1 (lista ofert / koszyk), L2 (zapis->wczytanie z ruda zelaza i legacy 'ruda'), L3 (zasłona hot-seat po wczytaniu).
+ZMIANY/COMMIT: kandydat 462bcb873 (baza 886a4736a). `git merge-base --is-ancestor 886a4736a 462bcb873` = TAK. `git diff --stat`: 12 plikow, +495, WSZYSTKIE pod runs/<ID>/ (10-operator, 30-obrona, pomiary/*.cjs, *.json, 4 PNG). Brak zmian w gra/src, gra/tools, gra/data -> allowlista zachowana.
+
+TESTY: bramki tsc i 5 referencyjnych NIE uruchomione swiadomie: diff nie dotyka gra/, wiec wynik = wynik bazy 886a4736a (nie zmierzono ponownie). Sprawdzono surowe wyniki pomiarow z JSON:
+- L1 (l1-result.json): chipy zasobow "Sol3, Kon3, Zelazo3, Ruda mied...3, Ruda zela...3, Ruda cyny3" = osobne pozycje rud (PASS); licznik "hex.zloze"=0 (PASS); consoleErrors [].
+- L2 (l2-result.json): ruda_zelaza=4 i ruda=2 przed = po zapisie/wczytaniu, roundTripOk true, pageErrors [] (PASS czesciowo).
+- L3 (l3-result.json): A jednoosobowa brak zaslony po wczytaniu (PASS); B hot-seat po wczytaniu zaslona true + tekst "Kliknij aby kontynuowac", po kliknieciu false (PASS dla tego samego aktywnego fotela).
+
+OCENA ZARZUTOW (bez etykiet rol):
+1. prepareContact istnieje (main.ts; uzycie w tools/diplo-live-verify-s2c-s3c.cjs:214) — obrona przyjela, hak nie dodany: odpowiedz wystarczajaca.
+2. Owner 1: przycisk 14 disabled przed kontaktem, aktywny po (pre/owners w JSON) — dowod jest; przyczyna (prog Relacji) niepotwierdzona tekstem: ODDAL jako uwaga, nie blokuje celu.
+3. Sciezki wzgledne (__dirname), probe z twardymi sciezkami usuniety: OK.
+4. L2 i L3 wykonane z jawnymi ograniczeniami: OK jako czesciowe.
+5. Zasoby gracza ustawione (setStock), lista niepusta: OK.
+
+BLOKADY (NIE ZMIERZONO, przeniesione, nie ukryte):
+- L1: "x0" przy Sol/Kon/Zelazo (chipy filtruja maxQty>0; etykieta x0 w innej liscie), nazwa "Plytkie morze", "Polarny" zamiast "Snieg".
+- L2: trwalosc otwartej oferty z kluczem ruda_zelaza; wczytanie prawdziwego pliku starego formatu (legacy 'ruda' ustawione przez stan, nie plik).
+- L3: wczytanie z menu glownego; zmiana fotela przy wczytaniu.
+- Przyczyna blokady przycisku 14 dla ownera 1 (hipoteza: prog Relacji).
+- Poziom: domyslne ustawienia ?playtest=mapa; zadnych suwakow/trudnosci nie zmieniano (zasada maksimum: nie dotyczy).
+
+UWAGI-DLA-ORKIESTRATORA: wynik NIE jest dowodem bledu gry; potwierdza rozdzielenie rud w koszyku i zasłone hot-seat po wczytaniu (ten sam fotel). Pozostale NIE ZMIERZONO mozna domknac malym osobnym tematem (L1 tooltip terenu + lista wyceny x0; L3 menu glowne); nie wymagaja zmian w kodzie gry.
+
+RUNDY: 3/5 (FC)
+NASTEPNY KROK: integracja dokumentacyjna przez orkiestratora (tylko runs/<ID>/), rejestr; opcjonalnie temat domykajacy NIE ZMIERZONO.
 DEPLOY/PUSH: NIE WYKONANO
-UWAGI-DLA-ORKIESTRATORA: brak znalezisk poza zakresem.
