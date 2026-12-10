@@ -43,6 +43,13 @@ export function sharedWarMemoryKey(a: number, b: number): string {
   return `${Math.min(a, b)}-${Math.max(a, b)}`;
 }
 
+/** Odczyt pary z klucza `lo-hi` (obsługuje też ujemne identyfikatory); niepoprawny klucz = null. */
+export function parseSharedWarMemoryKey(key: string): [number, number] | null {
+  const m = /^(-?\d+)-(-?\d+)$/.exec(key);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2])];
+}
+
 /** Premia (liczba całkowita) po `elapsed` turach od zakończenia wojny. */
 export function sharedWarMemoryBonus(elapsed: number, p: SharedWarMemoryParams = SHARED_WAR_MEMORY_PARAMS): number {
   if (!(elapsed >= 0)) return 0;
@@ -85,7 +92,9 @@ export function tickSharedWarMemory(
   const next: SharedWarMemoryState = {};
   const deltas: SharedWarMemoryDelta[] = [];
   for (const [key, entry] of Object.entries(state)) {
-    const [a, b] = key.split('-').map(Number);
+    const parsed = parseSharedWarMemoryKey(key);
+    if (!parsed) continue;
+    const [a, b] = parsed;
     const target = sharedWarMemoryBonus(turn - entry.endTurn, p);
     const delta = target - entry.applied;
     if (delta !== 0) deltas.push({ a, b, delta });
