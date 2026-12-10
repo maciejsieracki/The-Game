@@ -203,6 +203,16 @@ export function showUnitInfoCardDialog(
 // (wzorem `_legacyShowTechDiscoveryNotice` z T3). ZERO zmian w treści.
 // ---------------------------------------------------------------------------------------
 
+/**
+ * R-WEB-BATTLE-TEXTS-UI-B6-Q1: hybryda „jak Hastati” = rola Wręcz, atak dystansowy > 0
+ * i liczba pocisków z units.json (rzuty przed zwarciem, potem walka wręcz).
+ */
+function isHybridThrower(u: Record<string, unknown>, atakDystansowyEngine: number): boolean {
+  const pociski = Number(u['Ilość pocisków']);
+  return String(u['Rola (linia)'] ?? '') === 'Wręcz' && atakDystansowyEngine > 0
+    && Number.isFinite(pociski) && pociski > 0;
+}
+
 function appendRow(grid: HTMLElement, label: string, value: unknown, emphasize = false): void {
   if (!hasValue(value)) return;
   const row = node('div', emphasize ? 'unit-info-card-row unit-info-card-row-emphasis' : 'unit-info-card-row');
@@ -336,8 +346,14 @@ function _legacyBuildUnitInfoCard(
   appendRow(combat, 'Obrona', es.obrona);
   appendRow(combat, 'HP', es.hp);
   appendRow(combat, 'Ruch', unit.Ruch != null ? `${unit.Ruch} hex` : null);
-  appendRow(combat, 'Zasięg', unit['Zasięg ataku (hex)'], true);
-  appendRow(combat, 'Atak dystansowy', es.atakDystansowy > 0 ? es.atakDystansowy : null, true);
+  // R-WEB-BATTLE-TEXTS-UI-B6-Q1: hybrydy (zwarcie zasięgiem 1 + rzut do wyczerpania pocisków)
+  // dostają rubryki „Zasięg wręcz” i „Rzut”; pozostałe jednostki bez zmian.
+  const hybryda = isHybridThrower(unit as unknown as Record<string, unknown>, es.atakDystansowy);
+  appendRow(combat, hybryda ? 'Zasięg wręcz' : 'Zasięg', unit['Zasięg ataku (hex)'], true);
+  appendRow(combat, hybryda ? 'Rzut (siła)' : 'Atak dystansowy', es.atakDystansowy > 0 ? es.atakDystansowy : null, true);
+  if (hybryda) {
+    appendRow(combat, 'Rzut: pociski', `${Number((unit as unknown as Record<string, unknown>)['Ilość pocisków'])}; po wyczerpaniu walka wręcz`);
+  }
   appendRow(combat, 'Pancerz', es.pancerz);
   appendRow(combat, 'Przebicie', es.przebicie);
   // PROCARZ-PIERCING: strzał z przebiciem liczy się jak cios wręcz.

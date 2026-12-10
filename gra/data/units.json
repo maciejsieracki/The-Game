@@ -932,7 +932,7 @@
     "fieldPower": 58.5,
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
-    "Opis": "Rzymska piechota specjalna łącząca rzut oszczepem z walką wręcz. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
+    "Opis": "Rzymska piechota specjalna łącząca rzut oszczepem z walką wręcz. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 6, 2 pocisków; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
         "tytul": "Atak dystansowy 6",
@@ -2976,7 +2976,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
     "Historia": "Gaesatae byli celtyckimi najemnikami z terenów dzisiejszej południowej Francji i doliny Rodanu, których nazwa wywodzi się od galijskiego słowa oznaczającego włócznię lub oszczep. Antyczni autorzy, w tym Polibiusz opisujący bitwę pod Telamonem w 225 roku p.n.e., podkreślali, że wojownicy ci szli do walki nadzy lub niemal nadzy, licząc na to, że odsłonięte, wytatuowane ciało wzmocni wrażenie odwagi i wzbudzi grozę wśród wrogów. Podstawową bronią były oszczepy (gaesa), kilka sztuk na wojownika, którymi obrzucali wroga przed starciem; w zwarciu sięgali po długi miecz celtycki i dużą tarczę, a pancerza nie nosili. Charakterystyczne naszyjniki torc, uznawane za oznakę statusu wojownika i przychylności bogów. Walczyli w pierwszej linii jako elitarna, dobrze opłacana siła uderzeniowa, wynajmowana przez galijskich wodzów do najważniejszych starć. Ich brawurowa, niemal rytualna szarża budziła respekt nawet u rzymskich legionistów, choć bywała też krytykowana jako mniej skuteczna wobec zdyscyplinowanej piechoty formacyjnej.",
-    "Opis": "Elitarna, kosztowna piechota najemna Celtów, uzbrojona w oszczepy (gaesa) i długi miecz, bez pancerza. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz, uderzając brawurową szarżą w pierwszej linii.",
+    "Opis": "Elitarna, kosztowna piechota najemna Celtów, uzbrojona w oszczepy (gaesa) i długi miecz, bez pancerza. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz, uderzając brawurową szarżą w pierwszej linii. Zasięg wręcz: 1; rzut: siła 4, 4 pocisków; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
         "tytul": "Atak 8 — remis z Soldurii i Wojownikiem tyrreńskim",
@@ -3192,7 +3192,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 8,
     "Historia": "Ludy germańskie epoki żelaza, zamieszkujące lasy i bagna między Renem a Wisłą, wykształciły styl walki oparty na lekkim uzbrojeniu i znajomości trudnego terenu, co opisał rzymski historyk Tacyt w traktacie \"Germania\" z I wieku n.e. Podstawową bronią była framea — krótka, wąska włócznia zaostrzona z obu końców, którą można było równie dobrze pchać w zwarciu, jak i miotać na odległość, co czyniło ją bronią uniwersalną i tanią w produkcji. Wojownicy nosili niewiele lub wcale nie nosili pancerza, osłaniając się jedynie okrągłą lub sześciokątną tarczą z drewna obciągniętego skórą, a przed chłodem chroniły ich futrzane płaszcze. Tacyt podkreślał, że siła germańskich plemion tkwiła nie w uzbrojeniu, lecz w zaciekłości, znajomości puszcz oraz taktyce zasadzek, którą boleśnie odczuły legiony Warusa w lesie Teutoburskim w 9 roku n.e. Ten model lekkiej, ruchliwej piechoty pozostał charakterystyczny dla ludów germańskich przez całą epokę wędrówek ludów.",
-    "Opis": "Unikalna super-jednostka germańska, budowana wyłącznie w stolicy, łącząca walkę wręcz z rzutami frameą na dystans. W bitwie najpierw rzuca wszystkie frameae (oszczepy), potem walczy wręcz.",
+    "Opis": "Unikalna super-jednostka germańska, budowana wyłącznie w stolicy, łącząca walkę wręcz z rzutami frameą na dystans. W bitwie najpierw rzuca wszystkie frameae (oszczepy), potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 4, 4 pocisków; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
         "tytul": "Jedyna Super-jednostka w tej partii",
@@ -3991,7 +3991,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
     "Historia": "Drużyna książęca była rdzeniem sił zbrojnych wczesnych władców słowiańskich — grupą wojowników związanych osobistą wiernością wobec księcia, utrzymywaną na jego dworze i wynagradzaną łupem oraz darami w zamian za służbę. Źródła bizantyjskie, takie jak przypisywany Maurycjuszowi Strategikon z przełomu VI i VII wieku, opisują Słowian jako wojowników dobrze obeznanych z walką w trudnym, zalesionym terenie, unikających otwartej bitwy na rzecz zasadzek i szybkich uderzeń. Z czasem, wraz z krzepnięciem wczesnych organizmów państwowych na ziemiach słowiańskich, drużyna przekształciła się w coraz lepiej uzbrojoną, zawodową gwardię przyboczną, wyposażoną w broń i pancerze wyraźnie przewyższające standard uzbrojenia pospolitego wojownika. Wykopaliska z terenów Wielkich Moraw oraz wczesnopiastowskiej Polski dostarczają licznych znalezisk broni i oporządzenia świadczących o istnieniu takiej elity wojskowej skupionej wokół władcy. Drużynnik był więc zarówno żołnierzem, jak i uczestnikiem dworskiego życia księcia, a jego lojalność stanowiła jeden z filarów władzy książęcej we wczesnym średniowieczu słowiańskim.",
-    "Opis": "Elitarny słowiański wojownik pieszy, uderzeniowy w walce wręcz, ale lżej opancerzony niż inne elitarne piechoty tej partii. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz.",
+    "Opis": "Elitarny słowiański wojownik pieszy, uderzeniowy w walce wręcz, ale lżej opancerzony niż inne elitarne piechoty tej partii. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 4, 2 pocisków; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
         "tytul": "Wysoki atak, ale nie najwyższy",
@@ -4971,7 +4971,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 5,
     "Historia": "Thorakici, których nazwa pochodzi od greckiego słowa thorax oznaczającego pancerz, byli średniozbrojną piechotą hellenistyczną uzbrojoną w pancerz łuskowy, miecz, tarczę thureos, długą włócznię (dory) i oszczepy rzucane tuż przed starciem, co odróżniało ich od klasycznych falangitów dzierżących sarissę. Formacja ta rozwinęła się w armiach diadochów i ich następców jako odpowiedź na rosnące zapotrzebowanie na piechotę zdolną do walki na urozmaiconym terenie, gdzie ciężka, sztywna falanga traciła swoją skuteczność. Thorakici uzupełniali szyki falangi, osłaniając jej flanki lub wypełniając luki powstałe w trudnym terenie górzystym, gdzie długie sarissy stawały się przeszkodą. Armie hellenistyczne, w tym siły Seleukidów i Ptolemeuszy, wykorzystywały takie oddziały w bitwach przeciwko Rzymianom, których legiony operowały w bardziej elastycznym szyku manipularnym. Rozwój thorakitów bywa postrzegany przez historyków wojskowości jako świadectwo stopniowego odchodzenia świata hellenistycznego od sztywnej doktryny falangi w stronę taktyk bliższych rzymskiemu modelowi legionu.",
-    "Opis": "Grecka średniozbrojna piechota z tarczą thureos, długą włócznią i oszczepami. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz; zastępuje Wojownika z mieczem i tarczą i stawia na wytrzymałość kosztem mobilności.",
+    "Opis": "Grecka średniozbrojna piechota z tarczą thureos, długą włócznią i oszczepami. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz; zastępuje Wojownika z mieczem i tarczą i stawia na wytrzymałość kosztem mobilności. Zasięg wręcz: 1; rzut: siła 4, 2 pocisków; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
         "tytul": "Wysoka Obrona, z remisem",
@@ -5041,7 +5041,7 @@
     "Utrzymanie surowiec": "Żelazo",
     "Utrzymanie surowiec (ilość)": 8,
     "Historia": "Evocati byli rzymskimi weteranami, którzy odbyli już pełną służbę wojskową i formalnie uzyskali prawo do zwolnienia, lecz zostali ponownie powołani pod broń na mocy specjalnego wezwania, najczęściej w obliczu poważnego zagrożenia militarnego lub wybuchu wojny domowej. Jako ludzie doświadczeni w boju, cieszyli się wyższym statusem niż zwykli rekruci, a niektóre źródła wspominają o przywilejach zwalniających ich z części typowych obowiązków obozowych, choć wciąż podlegali dyscyplinie wojskowej. Rzymscy wodzowie, tacy jak Juliusz Cezar czy Oktawian August, chętnie sięgali po evocati w kluczowych momentach swoich kampanii, licząc na ich zaprawę bojową i lojalność wobec dowódcy, pod którym wcześniej służyli. W okresie schyłku republiki i wojen domowych I wieku p.n.e. tacy weterani stanowili często rdzeń oddziałów przybocznych ambitnych polityków-wodzów, wzmacniając ich pozycję wobec senatu i rywali. Praktyka ponownego powoływania weteranów świadczyła zarówno o wartości bojowego doświadczenia w rzymskiej sztuce wojennej, jak i o rosnącym znaczeniu osobistych więzi między żołnierzem a dowódcą w schyłkowym okresie republiki.",
-    "Opis": "Super-jednostka — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz.",
+    "Opis": "Super-jednostka — rzymscy weterani powołani ponownie do służby, przewyższający pozostałe jednostki wytrzymałością i morale. W bitwie najpierw rzuca wszystkie oszczepy (pila), potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 6, 2 pocisków; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
         "tytul": "Najwyższe Health w partii",

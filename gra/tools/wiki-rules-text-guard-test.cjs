@@ -55,7 +55,7 @@ const WYMAGANE = [
   { opis: 'R28 autozapis co 1 turę zamiast notatki technicznej', frag: 'Co **1** turę (domyślnie)' },
   { opis: 'B6 zasada zwarcia: nazwa i zdefiniowanie w pojęciach', frag: 'Zwarcie (zablokowanie)' },
   { opis: 'B6 zasada zwarcia: zwarta jednostka walczy do śmierci lub rozbicia', frag: 'walczy do śmierci lub rozbicia' },
-  { opis: 'B6 zasada zwarcia: dystansowi strzelają do atakującego wręcz', frag: 'Jednostki dystansowe strzelają do atakującego je wręcz' },
+  { opis: 'B6 zasada zwarcia (D2 USTALENIA): dystansowa zaatakowana wręcz nie strzela, walczy wręcz', frag: 'Jednostka dystansowa zaatakowana wręcz **nie strzela**' },
   { opis: 'B6 zasada zwarcia: rozbita jednostka w zwarciu zwykle ginie (Q107=A)', frag: 'Jednostka rozbita w zwarciu zwykle ginie' },
   { opis: 'B6 Dystans w katalogu jednostek opisuje zasadę zwarcia', frag: 'zwarty z wrogiem zostaje związany i walczy do śmierci lub rozbicia' },
   { opis: 'R16 brak surowców obywateli w magazynie państwa obniża Rozwój o 1 pkt %', frag: 'obniża **Rozwój** każdego miasta imperium o **1 pkt %** za każdy brakujący surowiec' },
@@ -64,6 +64,7 @@ const WYMAGANE = [
 const ZABRONIONE = [
   { opis: 'B6 Medżaj „z mocnym zwarciem” zastąpione danymi walki wręcz', frag: 'elitarny łucznik (jednostka dystansowa) ochrony centrum, z mocnym zwarciem' },
   { opis: 'B6 Evocati nie jest „jedyną” super-jednostką', frag: 'Jedyna super-jednostka w tej partii' },
+  { opis: 'B6 zasada zwarcia wbrew USTALENIA D2: dystansowe „strzelają” do atakującego wręcz', frag: 'Jednostki dystansowe strzelają do atakującego je wręcz' },
   { opis: 'R28 notatka techniczna usunięta z poradnika', frag: 'Status v1 — verify w buildzie' },
   { opis: 'R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1: obóz łowiecki nie wymaga już ukończonego tartaku', frag: 'ukończony Tartak na tym samym własnym heksie' },
   { opis: 'R08 stare zdanie bez wyjątku nie może zostać', frag: 'Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. Slot' },

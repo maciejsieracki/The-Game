@@ -55,6 +55,9 @@ for (const [name, kw] of Object.entries(hybrydy)) {
   assert(o.includes(HYBRID_SENTENCE), `${name}: Opis bez zdania „najpierw rzuca wszystkie … potem walczy wręcz”`);
   assert(o.includes('walczy wręcz'), `${name}: Opis bez „walczy wręcz”`);
   assert(text(name).toLowerCase().includes(kw), `${name}: brak slowa kluczowego „${kw}”`);
+  // R-WEB-BATTLE-TEXTS-UI-B6-Q1: rubryka zasięgu (zwarcie zasięgiem 1 + rzut z pociskami).
+  assert(o.includes('Zasięg wręcz: 1; rzut: siła '), `${name}: Opis bez rubryki „Zasięg wręcz: 1; rzut: siła …”`);
+  assert(o.includes('po wyczerpaniu pocisków walczy wręcz'), `${name}: Opis bez „po wyczerpaniu pocisków walczy wręcz”`);
 }
 
 // (2) Thorakites: oszczepy + dluga wloznia (dory) + miecz + tarcza thureos + pancerz
