@@ -79,6 +79,19 @@ async function launchBrowser(chromium) {
 
 async function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+/**
+ * Zamyka zasłonę przekazania kontroli (R-WEB-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1, K5):
+ * produkcyjny advanceSeat() ignoruje koniec tury, dopóki zasłona jest otwarta, więc każdy
+ * koniec tury po zmianie fotela poprzedza klik "Kliknij aby kontynuować" jak u gracza.
+ */
+async function dismissHandoffVeil(page) {
+  await page.evaluate(() => {
+    const btn = document.querySelector('.hot-seat-handoff-overlay .hsh-btn');
+    if (btn) btn.click();
+  });
+  await wait(100);
+}
+
 async function closeBrowserSafely(browser) {
   await Promise.race([
     browser.close().catch(() => { /* już martwy */ }),
@@ -231,6 +244,7 @@ async function runScenarioMain(chromium) {
     );
 
     // (c) Fotel 1 kończy turę — REALNA ścieżka (advanceSeat() przez ten sam hak co HUD/"N").
+    await dismissHandoffVeil(page);
     await page.evaluate(() => (window).__eraTestDebug.endTurn());
     await wait(200);
 
@@ -258,6 +272,9 @@ async function runScenarioMain(chromium) {
       `(e) heks startowy fotela 2 (aktywny) różny od fotela 1 — got ${JSON.stringify(hex2Active)} vs ${JSON.stringify(hex1)}`,
     );
 
+    // Gracz klika "Kliknij aby kontynuować" na zasłonie fotela 2 przed jego ruchem.
+    await dismissHandoffVeil(page);
+
     // (f) Fotel 2 zakłada miasto NA WŁASNYM heksie, kończy turę.
     const founded2 = await page.evaluate(() => (window).__hotSeatTestDebug.foundPlayerCityForActiveSeat());
     check(founded2 === true, '(f) fotel 2: foundPlayerCityForActiveSeat() zwraca true');
@@ -273,6 +290,7 @@ async function runScenarioMain(chromium) {
       `(f) miasto fotela 2 na WŁASNYM heksie startowym — got city=${JSON.stringify(city2)} hex=${JSON.stringify(hex2Active)}`,
     );
 
+    await dismissHandoffVeil(page);
     await page.evaluate(() => (window).__eraTestDebug.endTurn());
 
     // (g) DOWÓD: DOPIERO TERAZ tura rośnie ORAZ aktywny fotel wraca na fotel 1.
