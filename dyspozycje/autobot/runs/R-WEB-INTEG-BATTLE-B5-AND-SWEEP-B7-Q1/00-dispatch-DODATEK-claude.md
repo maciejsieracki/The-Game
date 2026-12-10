@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 1/5, Operator HAIKU 5.5. `npm ci --ignore-scripts` w swoim worktree DOZWOLONE. Sweep długi — nohup + pętla until (≤590 s na wywołanie). Dysk ok. 16 GB. Równolegle trwa pomiar koalicji (Chromium) — uptime ≤ 12 przed startem testów przeglądarkowych, inaczej poczekaj. Pierwszy commit (merge + bramki headless) w 30 min. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
