@@ -33031,3 +33031,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q127 (właściciel, 2026-12-10, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE
 - **Q127=A** (R-WEB-INTEG-NONBATTLE-CANDIDATES-FALA990-Q1): wdrożyć WSZYSTKO teraz na ROBOCZĄ — poprawki wyglądu (Polarny, Płytkie morze, osobne rudy żelaza i cyny, ×0), zasłona hot-seat po każdym wczytaniu, pamięć wspólnej wojny i koalicja AI przeciw graczowi-liderowi. FALA 990 = kandydat 11ce0df38 na main f9d97307d. Pomiar ALLY3MEAS (czy koalicja jest żywa) trwa równolegle; jego wynik może zrodzić poprawkę po wdrożeniu.
+
+
+## ECHO Q128 (właściciel, 2026-12-10, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
+- **Q128=B** (koalicja AI przeciw graczowi-liderowi, FALA 990): poluzować próg zaufania — koalicja powstaje już przy NISKIM zaufaniu (np. poniżej 10 ze 100) zamiast zerowego; nadal tylko gdy gracz jest wyraźnie najsilniejszy i uczestnicy nie mają umów z graczem; limit jednej wojny z własnej inicjatywy BEZ zmian (wariant C odrzucony). Wykonanie: R-WEB-DIPLO-AI-COALITION-TRUST-THRESHOLD-LOW-Q1 (próg jako parametr w gra/data, rozpad koalicji według tego samego progu, teksty w poradniku/encyklopedii, pomiar w pełnych partiach). Pomiar źródłowy: runs/R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1/ (refs/keep/ALLY3MEAS-r3-fc 7f52b8857): w zwykłej partii koalicja nie powstaje (lider 99/99; naturalne Zaufanie AI 3–25 → brak_uczestnikow 41/41).
