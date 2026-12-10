@@ -18,7 +18,22 @@ for (const side of [armies.attacker, armies.defender]) {
       kategoria: 'domyslny', stats: plainWarrior, hp: warriorHp, maxHp: warriorHp };
   }
 }
+// R-WEB-TEST-BATTLE-MANUAL-MELEE-SEED-COMBATRNG-AND-MANUAL-MODE-Q1: strumien rzutow
+// trafienia (_singleBlow) to combatRng, a nie Math.random przechwycone przy konstrukcji.
+// Seedowany generator mulberry32 gwarantuje powtarzalny wynik kazdego przebiegu.
+export function makeSeededCombatRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 0x100000000;
+  };
+}
+export const COMBAT_RNG_SEED = 20261029;
 const scene = new BattleScene({
+  combatRng: makeSeededCombatRng(COMBAT_RNG_SEED),
   attacker: armies.attacker,
   defender: armies.defender,
   teren: armies.teren,
@@ -28,4 +43,4 @@ const scene = new BattleScene({
 });
 scene.renderer.setPixelRatio(0.1);
 scene.play(() => {});
-window.__meleeBrowserBattle = { scene, rosterLabel: armies.label, ready: true };
+window.__meleeBrowserBattle = { scene, rosterLabel: armies.label, ready: true, makeSeededCombatRng, COMBAT_RNG_SEED };

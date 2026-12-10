@@ -124,6 +124,8 @@ async function main() {
         return allowed;
       };
       const run = async doctrine => {
+        // Kazdy doktryna startuje z tego samego seedu strumienia walki (niezalezna od kolejnosci).
+        s._combatRng = window.__meleeBrowserBattle.makeSeededCombatRng(window.__meleeBrowserBattle.COMBAT_RNG_SEED);
         s._manualMode = false; s.finished = false; s.roundNo = 0; s.engaged = new Set();
         s._groupMeta.get('chromium-atk').doctrine = doctrine;
         s._groupMeta.get('chromium-def').doctrine = doctrine;
