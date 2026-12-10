@@ -146,6 +146,16 @@ assert(text('Wojownik germański').includes('framea') || text('Wojownik germańs
   assert(!/\d+ pocisków\b/.test(dataRaw.split('"Opis"').slice(1).filter((x) => /rzut: siła/.test(x)).join('"Opis"')),
     'units.json: w opisach hybryd zostało „N pocisków” zamiast „N pociski” (odmiana po 2–4)');
   assert(!/siła \d+, \d+ pocisków/.test(dataRaw), 'units.json: wciąż „siła N, M pocisków” (błąd odmiany)');
+  // Zgodność liczb z danymi (zarzut FC 2): siła i liczba pocisków w Opisie = Atak dystansowy / Ilość pocisków.
+  const unitsArr = JSON.parse(dataRaw);
+  for (const u of unitsArr) {
+    const m = /rzut: siła (\d+), (\d+) pocisk/.exec(u.Opis || '');
+    if (!m) continue;
+    assert(Number(m[1]) === Number(u['Atak dystansowy']),
+      `${u.Jednostka}: Opis podaje siłę rzutu ${m[1]}, dane Atak dystansowy=${u['Atak dystansowy']}`);
+    assert(Number(m[2]) === Number(u['Ilość pocisków']),
+      `${u.Jednostka}: Opis podaje ${m[2]} pocisków, dane Ilość pocisków=${u['Ilość pocisków']}`);
+  }
 
   const uiFiles = {
     unitInfoCard: fs.readFileSync(path.join(GRA, 'src', 'ui', 'unitInfoCard.ts'), 'utf8'),

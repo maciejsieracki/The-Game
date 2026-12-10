@@ -936,7 +936,7 @@
     "Top3": [
       {
         "tytul": "Atak dystansowy 6",
-        "tekst": "Może razić przeciwnika 2 oszczepami na zasięgu 2 przed przejściem do walki wręcz, czego brak u zwykłego mieczownika."
+        "tekst": "Może razić przeciwnika 2 oszczepami (siła 6) przed przejściem do walki wręcz, czego brak u zwykłego mieczownika."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
@@ -3195,12 +3195,12 @@
     "Opis": "Unikalna super-jednostka germańska, budowana wyłącznie w stolicy, łącząca walkę wręcz z rzutami frameą na dystans. W bitwie najpierw rzuca wszystkie frameae (oszczepy), potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 4, 4 pociski; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
-        "tytul": "Jedyna Super-jednostka w tej partii",
-        "tekst": "Pole \"Super-jednostka\" = TAK i Klasa \"Super\" — żadna inna z 13 jednostek tej partii nie ma tego statusu; limit to max 1 sztuka, tylko w stolicy, Koszt 0."
+        "tytul": "Super-jednostka (klasa Super)",
+        "tekst": "Pole \"Super-jednostka\" = TAK i Klasa \"Super\" (jak u Evocati); limit to max 1 sztuka, tylko w stolicy, Koszt 0."
       },
       {
         "tytul": "Hybryda wręcz/dystans",
-        "tekst": "Walczy wręcz (Uderzenie 7) i dodatkowo miota frameą na dystans (Atak dystansowy 4, zasięg 2, 4 pociski) — jedyna taka kombinacja wśród jednostek wręcz tej partii."
+        "tekst": "Walczy wręcz (Uderzenie 7) i dodatkowo rzuca frameae (Atak dystansowy 4, 4 pociski) przed przejściem do walki wręcz — jedyna taka kombinacja wśród jednostek wręcz tej partii."
       },
       {
         "tytul": "Bonus vs Mount +50% — remis z Wojownikiem szekelesz",
