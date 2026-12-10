@@ -1,25 +1,42 @@
-STATUS: BLOCK
+STATUS: BLOCK (częściowo: część (a) GOAL zrobiona i udowodniona; część (b) nazwy terenów i K5 render NIE zrealizowane)
 DOMAIN: GAME
-TEMAT: R-WEB-UI-RESOURCE-ZERO-MARK-AND-TERRAIN-NAMES-Q1 (zadanie #252), obrona r1 (Operator Haiku)
-GOAL: (a) w kategoriach „Dobra handlowe" bez „×0" przy surowcach dostępowych (Sól, Koń, Żelazo); „×N" zostaje przy ilościowych; (b) poprawne nazwy terenów (K1).
-ZMIANY/COMMIT: kandydat 4b4cd0c0e cofnięty poza allowlistę (diplomacy-goods.ts, main.ts wracają do 12af28608). Poprawka przeniesiona do allowlisty: gra/src/ui/diplomacyGoodsLabel.ts (nowy, helper goodsCategoryDisplayLabel: zdejmuje „ ×0" tylko dla Sól/Koń/Żelazo), gra/src/ui/diplomacyAudience.ts (goodsCategoriesHtml używa helpera), gra/tools/resource-zero-mark-test.cjs (13 asercji). Indeks dóbr (ilosc, filtry oferty, kupno) bez zmian.
-TESTY:
-- resource-zero-mark-test: 13 pass / 0 fail. Mutacja (usunięcie 'Żelazo' z zestawu): 11 pass / 2 fail, czyli test wykrywa brak Żelaza.
-- diplomacy-goods-kat-test: PASS 18 FAIL 0.
-- wiki-rules-text-guard-test: 18 PASS, 0 FAIL.
-- logic-test: LOGIC OK (213/213). unit-replace-test: 21/21. tech-tree-test: 20/0. research-test: ALL GREEN. combat-test: NIE URUCHAMIANO w tej rundzie (zmiana UI nie dotyka bitwy; brak wyniku).
-- tsc --noEmit: jedyny błąd = znany eventViewport.ts:38 (TS2488). Nowych błędów brak.
-- NIE ZMIERZONO: K5 render w headless Chromium (listy dóbr w ofertach/audiencji). Nie wykonano w tej rundzie.
+TEMAT: R-WEB-UI-RESOURCE-ZERO-MARK-AND-TERRAIN-NAMES-Q1 (zadanie #252), obrona r2 (Operator Haiku) po FAIL Evaluatora 365a5f4fb
+GOAL: (a) w kategoriach i w dropdownie ofert bez „×0" przy surowcach dostępowych (Sól, Koń, Żelazo); „×N" zostaje przy ilościowych; (b) poprawne nazwy terenów (K1).
+ZMIANY/COMMIT: baza 365a5f4fb (kandydat Evaluatora). Zmienione pliki (allowlista r2 + rozszerzenie z DODATKU):
+- gra/src/ui/diplomacyGoodsLabel.ts: nowa funkcja `priceableGoodOptionLabel(g)` = goodsCategoryDisplayLabel(formatTradeGoodDisplayLabel(g)); eksport testowalny (zarzut 1 i 5).
+- gra/src/main.ts: priceableTradableGoodOptions używa `priceableGoodOptionLabel(g)` zamiast duplikatu formatowania „g.label + ' ×' + g.ilosc" (zarzut 5). `id` i ilość bez zmian.
+- gra/tools/resource-zero-mark-test.cjs: 9 nowych asercji dla funkcji używanej przez dropdown + 2 asercje POMIARU kolizji klucza 'ruda' (zarzut 1, 4).
+Commit: patrz sekcja DEPLOY/PUSH i sha w raporcie orkiestratora (czubek = commit tej rundy).
+
+ODPOWIEDZI NA ZARZUTY (Evaluator da204aeda, kandydat 365a5f4fb):
+1. Brak testu dowodowego dla main.ts:3936 — PRZYJMUJĘ, NAPRAWIONE. Logika dropdownu przeniesiona do testowalnej funkcji `priceableGoodOptionLabel` (ui/diplomacyGoodsLabel.ts); test wywołuje ją na indeksie z tradableGoodsForOwner. DOWÓD RED->GREEN (mutacja: w funkcji zwracane niesformatowane `formatTradeGoodDisplayLabel(g)` bez helpera zdejmującego ×0): wynik `19 pass / 3 fail` (FAIL: „oferta: Sól (zapas 0)", „oferta: Koń (zapas 0)", „oferta: Żelazo (zapas 0)"). Po przywróceniu: `22 pass / 0 fail`. Zarzut „mutacja w main.ts przeżywa" nie dotyczy już kodu main.ts, bo jego jedyną zmianą jest wywołanie tej funkcji; main.ts nie jest testowany bezpośrednio (funkcja domknięta w initie gry).
+2. K5 nie wykonany (render dropdownu w headless Chromium) — PRZYJMUJĘ, NIE ZROBIONO. NIE ZMIERZONO: w tej rundzie nie uruchomiono gry (zakaz npm run build/dev w gra/; brak gotowego skryptu live dla panelu negocjacji). Chrome jest dostępny (/usr/bin/google-chrome), ale pomiar na maksymalnych ustawieniach wymaga osobnego tematu live. Wynik wizualny dropdownu NIEZNANY.
+3. K1 nazwy terenów (tabela miejsce|obecne|oczekiwane) niezrobione — PRZYJMUJĘ, NIE ZROBIONO. Wstępny rozpoznanie (bez zmian kodu): gra/src/map/terrain-names.ts (TEREN_TABLE, labelPl) jest źródłem etykiet PL; klucze ASCII „Wybrzeze" występują jako klucze map kolorów w gra/src/ui/minimapHud.ts:138 i gra/src/ui/hud.ts:383 (klucze, nie tekst dla gracza — do sprawdzenia, czy gdzieś trafiają do UI), oraz w gra/src/battle/battle-terrain.ts:271 (do przeglądu). Pełna tabela z numerami linii wymaga osobnego tematu (plik poza allowlistą r2). Zalecenie: wydzielić jako nowy temat „nazwy terenów" (#252 część b).
+4. Kolizja klucza 'ruda' niezweryfikowana i bez testu — PRZYJMUJĘ, ZMIERZONO (bez zmiany mapowania). POMIAR (tradableGoodsForOwner, activeResourceLabels ['Ruda','Ruda żelaza'], citySurowceSum {ruda:5}): wynik `[{"key":"ruda","label":"Ruda miedzi","ilosc":5}]` — JEDEN wpis; pozycja „Ruda żelaza" nie pojawia się jako osobna oferta, a jej zapas jest czytany z klucza rudy miedzi. Potwierdzone dwoma asercjami POMIARU w teście (stan obecny, pinned do decyzji). Zmiana mapowania zmienia ilości i pulę ofert (maxQty) → DECISION_REQUIRED, nie zmieniano w tej rundzie.
+   Wariant A: zostawić (jeden wpis „Ruda miedzi" z zapasem miedzi; „Ruda żelaza" niewidoczna jako osobna oferta; ryzyko: fałszywy zapas żelaza).
+   Wariant B: osobny klucz 'ruda_zelaza' w indeksie (osobna oferta i własny zapas; zmiana ofert i kupna rudy żelaza).
+5. Nit: duplikacja formatowania w main.ts — PRZYJMUJĘ, NAPRAWIONE: main.ts używa priceableGoodOptionLabel (wewnątrz formatTradeGoodDisplayLabel z game/diplomacy-goods.ts).
+6. Zarzut 6 (w ocenie z r2 zakres „dostępowych" = Sól/Koń/Żelazo z komentarza; Złoto/Węgiel/Brąz nieweryfikowane) — PRZYJMUJĘ jako uwagę. Zakres zostaje sol/kon/zelazo (zgodnie z NO_COUNT_DISPLAY_LABELS r1, zaakceptowanym przez FC). Uwaga z danych: econ-params.json handel_surowce ma ceny ilościowe dla sol/kon/zelazo/braz (wg operatora r2), więc klasyfikacja „dostępowy" dla Żelaza/Soli jest sprzeczna z cennikiem — to decyzja o charakterze surowca → DECISION_REQUIRED (nie zmieniano). Złoto/Węgiel: NIE ZMIERZONO w tej rundzie.
+
+TESTY (uruchomione w tej rundzie, surowe wyniki):
+- node tools/resource-zero-mark-test.cjs: 22 pass / 0 fail (po mutacji: 19 pass / 3 fail).
+- node tools/diplomacy-goods-kat-test.cjs: PASS 18 FAIL 0.
+- node tools/diplomacy-resource-trade-pick-test.cjs: 13 passed, 0 failed.
+- node tools/wiki-rules-text-guard-test.cjs: GREEN 18 PASS / 0 FAIL.
+- npx tsc --noEmit: jedyny błąd = znany src/ui/eventViewport.ts(38,24) TS2488; brak nowych błędów.
+- git diff --check: czysto.
+- NIE URUCHAMIANO: logic-test, tech-tree, research, unit-replace, combat (zmiana UI prezentacyjna, nie dotyka logiki/bitwy; uruchomić w bramce FC). NIE ZMIERZONO: K5 render.
+- Nie uruchamiano npm run build/dev. wikiBundle nie zmieniany. node_modules zainstalowane przez `npm ci --ignore-scripts` (nie commitowane).
+
 BLOKADY:
-- ZARZUT 3 / K1 (nazwy terenów): NIE ZROBIONO. Brak tabeli miejsce|obecne|oczekiwane dla wszystkich widoków. Dowód stanu: gra/src/map/terrain-names.ts (TEREN_TABLE, labelPl) jest już jednym źródłem etykiet PL. Widoki z kluczem ASCII (np. „Wybrzeze” w gra/src/ui/minimapHud.ts:138, gra/src/ui/hud.ts:383, gra/src/battle/battle-terrain.ts:271) wymagają przeglądu w osobnym temacie. Część drugą GOAL uznaję za niezrealizowaną, stąd STATUS BLOCK.
-- ZARZUT 6 (zakres surowców): PRZYJMUJĘ. Zakres zostaje sol/kon/zelazo (wg komentarza). Złoto, Węgiel, Brąz nie zweryfikowane w tej rundzie — NIE ZMIERZONO.
-- ZARZUT 6 (kolizja klucza 'ruda'): PRZYJMUJĘ jako nierozstrzygnięte. LABEL_TO_ASCII_KEY w gra/src/game/diplomacy-goods.ts mapuje „Ruda żelaza” i „Ruda” na 'ruda'. Nie zweryfikowano w grze, czy obie pozycje mogą być aktywne równocześnie. Plik poza allowlistą.
-- ZARZUT 1 (allowlista): PRZYJMUJĘ — poprawka przeniesiona w obrębie allowlisty (patrz ZMIANY).
-- ZARZUT 1 (dropdown ofert): w gra/src/main.ts:3931 etykieta oferty („Sól ×0”) pozostaje, bo plik jest poza allowlistą. Ta część GOAL wymaga decyzji orkiestratora: rozszerzenie allowlisty o main.ts i diplomacy-goods.ts albo osobny temat.
-- ZARZUT 2 (test żelaza): PRZYJMUJĘ, naprawione (asercje dla Żelaza + mutacja).
-- ZARZUT 4 (K5 render): PRZYJMUJĘ, nie wykonano — NIE ZMIERZONO.
-- ZARZUT 5 (bramki): PRZYJMUJĘ, uruchomiono powyższe bramki; combat-test NIE URUCHOMIONO w tej rundzie.
-RUNDY: 2/5 (obrona r1 po FAIL Evaluatora; ten wpis = runda obrony)
-NASTĘPNY KROK: orkiestrator decyduje: (a) zaakceptować część goods (Sól/Koń/Żelazo w kategoriach) jako osobny PASS-WITH-NOTES i wydzielić K1 terenów oraz dropdown main.ts do nowego tematu; albo (b) rozszerzyć allowlistę o gra/src/main.ts i gra/src/game/diplomacy-goods.ts i wtedy Operator zamknie dropdown w r3. Evaluator powinien ponownie przejrzeć ten commit.
+- GOAL (b) nazwy terenów (K1) — niezrealizowane, wymaga osobnego tematu.
+- K5 render w Chromium — NIE ZMIERZONO.
+- Decyzje wymagające właściciela (DECISION_REQUIRED): (i) kolizja 'ruda' wariant A/B; (ii) klasyfikacja Żelaza/Soli jako dostępowych vs cennik ilościowy (econ-params handel_surowce).
+
+RUNDY: 2/5 (obrona r2 po FAIL Evaluatora r2 = 365a5f4fb).
+NASTĘPNY KROK: Evaluator ponownie ocenia czubek tej rundy (sekcje 1, 5, 6 zamknięte kodem i testem; 2, 3 jawnie NIE ZMIERZONO/NIE ZROBIONO). Orkiestrator decyduje: (a) zaakceptować część (a) jako PASS-WITH-NOTES i wydzielić K1 terenów + K5 do nowego tematu, albo (b) odrzucić temat do czasu K5. Pytania (i),(ii) — DECISION_REQUIRED dla właściciela (wg zasad ABC; wpływ na grę: ile ofert widać i czy Żelazo/Sól są „bez zapasu”).
 DEPLOY/PUSH: NIE WYKONANO
-UWAGI-DLA-ORKIESTRATORA: (1) kandydat błędu 'ruda' (Ruda żelaza / Ruda dzielą klucz) — poza tym tematem, wymaga weryfikacji w grze; (2) node_modules w worktree z npm ci --ignore-scripts (nie commitowane); (3) K1 terenów i K5 do osobnego tematu.
+
+UWAGI-DLA-ORKIESTRATORA:
+- Zalecany nowy temat: „nazwy terenów" (K1 z tabelą miejsce|obecne|oczekiwane, część b #252) oraz „K5 render dropdownu ofert" (live, maksymalne ustawienia).
+- Klucze ASCII w minimapHud.ts:138 / hud.ts:383 sprawdzić, czy trafiają do tekstu dla gracza.

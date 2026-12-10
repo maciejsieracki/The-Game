@@ -1681,7 +1681,7 @@ import {
   type AudienceOtherRelations, type AudienceRelationPartner,
   negotiationRoundCounterText,
 } from './ui/diplomacyAudience';
-import { goodsCategoryDisplayLabel } from './ui/diplomacyGoodsLabel';
+import { priceableGoodOptionLabel } from './ui/diplomacyGoodsLabel';
 import { civLeaderMedallionHtmlById } from './ui/diploUiSkin';
 import { showDiplomacyProposalBanner } from './ui/diplomacyProposalBanner';
 import { proposalActionIdFromPayload, actionNeedsNegotiation } from './ui/diplomacyNegotiationModal';
@@ -3933,7 +3933,7 @@ async function boot(): Promise<void> {
           id: g.key,
           // Prezentacja jak w kategoriach „Dobra handlowe" (R-WEB-UI-RESOURCE-ZERO-MARK, r2):
           // surowiec dostępowy (Sól/Koń/Żelazo) bez „×0". Klucz `id` i ilość bez zmian.
-          label: goodsCategoryDisplayLabel(g.ilosc != null ? g.label + ' ×' + g.ilosc : g.label),
+          label: priceableGoodOptionLabel(g),
         }));
     }
 
