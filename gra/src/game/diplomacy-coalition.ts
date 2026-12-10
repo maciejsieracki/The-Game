@@ -277,6 +277,12 @@ export function planCoalitionTick(
   );
   if (kept.length < Math.max(2, params.minUczestnikow ?? 2)) return dissolve();
 
+  // Warunki (a) i (c) są sprawdzane także przy trwającej koalicji (nie tylko (b) i (h)):
+  // gracz musi nadal być wyraźnie najsilniejszy, a suma sił uczestników nadal > progSumySilProc% siły gracza.
+  if (!playerIsClearLeader(input.playerSila, input.candidates.map((c) => c.sila))) return dissolve();
+  const sumaKept = kept.reduce((acc, c) => acc + (c.sila > 0 ? c.sila : 0), 0);
+  if (!(sumaKept * 100 > params.progSumySilProc * input.playerSila)) return dissolve();
+
   const ids = kept.map((c) => c.id);
   const wypowiedzieli = Array.from(new Set([
     ...input.state.wypowiedzieli.filter((id) => ids.includes(id)),

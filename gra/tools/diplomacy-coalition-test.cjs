@@ -168,6 +168,25 @@ if (M) {
     const p40 = tick({ turn: 40, state: p38.state });
     eq(p40.wypowiedz.join(','), '1,2', 'wypowiedz t40');
   });
+  check('tick: wojna NIE wcześniej niż tura 40 (tura 39 = brak wypowiedzenia; mutant turaWojny-1 ma paść)', () => {
+    const p = tick({});
+    const p39 = tick({ turn: 39, state: p.state });
+    eq(p39.wypowiedz.length, 0, 'wypowiedz t39');
+    eq(p39.state.turaWojny, 40, 'turaWojny t39');
+    eq(p.wypowiedz.length, 0, 'wypowiedz t10');
+  });
+  check('tick: trwająca koalicja odpada, gdy gracz przestaje być wyraźnym liderem (a)', () => {
+    const st = tick({}).state;
+    // AI 3 (850, poza koalicją, relacja != 0) przestaje dawać graczowi przewagę 'A'; suma uczestników 810 > 80% z 1000 zostaje
+    const c = [PARA[0], PARA[1], OBCY({ id: 3, sila: 850, relacjaDoGracza: 5 })];
+    eq(tick({ turn: 20, state: st, candidates: c, playerSila: 1000 }).event, 'rozpad', 'lider (a)');
+  });
+  check('tick: trwająca koalicja odpada, gdy suma sił uczestników spada do <= 80% siły gracza (c)', () => {
+    const st = tick({}).state;
+    // gracz 1000, uczestnicy 2x405 = 810 > 800 -> trwa; gracz 1100 -> 810*100 > 80*1100? 81000 > 88000 nie -> rozpad
+    eq(tick({ turn: 20, state: st, playerSila: 1100 }).event, 'rozpad', 'suma (c)');
+    eq(tick({ turn: 20, state: st }).event, 'brak', 'trwa przy 81%');
+  });
   check('tick: utworzenie po turze 40 -> ostrzeżenie od razu, wojna po zapasie 3 tur', () => {
     const p = tick({ turn: 50 });
     eq(p.state.turaWojny, 53, 'turaWojny');
@@ -202,9 +221,9 @@ if (M) {
   });
   check('tick: 3 uczestników, jeden robi pokój -> koalicja trwa z 2 (limit Brązu)', () => {
     const c3 = [OBCY({ id: 1, sila: 300 }), OBCY({ id: 2, sila: 300 }), OBCY({ id: 3, sila: 300 })];
-    const st = tick({ era: 'bronze', candidates: c3 }).state;
+    const st = tick({ era: 'bronze', candidates: c3, playerSila: 700 }).state;
     eq(st.uczestnicy.length, 3, 'start 3');
-    const p = tick({ turn: 20, era: 'bronze', state: st, candidates: [c3[0], c3[1], OBCY({ id: 3, sila: 300, wPokojuZGraczem: true })] });
+    const p = tick({ turn: 20, era: 'bronze', state: st, playerSila: 700, candidates: [c3[0], c3[1], OBCY({ id: 3, sila: 300, wPokojuZGraczem: true })] });
     eq(p.state.uczestnicy.join(','), '1,2', 'zostaje 2');
   });
   check('tick: wymagane min. 2 uczestników (jedna AI nie tworzy koalicji)', () => {
