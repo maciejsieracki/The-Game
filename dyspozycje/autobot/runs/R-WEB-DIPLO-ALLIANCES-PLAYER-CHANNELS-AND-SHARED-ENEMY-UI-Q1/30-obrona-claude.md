@@ -60,7 +60,7 @@ BLOKADY:
 - save.ts (opcjonalne pole sharedEnemyHintShown) poza wprost wymienioną allowlistą — do decyzji FC.
 - Wydajność sharedWarRequestTargetsFor — NIE ZMIERZONO czasowo.
 
-RUNDY: 3/5 (obrona r3)
-NASTĘPNY KROK: Final Control dla KROKÓW 1–4 oraz wiki/bundle. Status tematu FAIL, bo KROK 5 (zrzuty UI na żywo) jest niewykonany; kolejna runda do tego samego ID tylko na zrzuty i weryfikację na żywo.
+RUNDY: 4/5 (obrona po FC r4; kolejna runda po FC)
+NASTĘPNY KROK: Final Control na 0a8abba43 (ocena zarzutów 1–5; zrzut b1 bez paska, wydajność Ogromna NIE ZMIERZONO).
 UWAGI-DLA-ORKIESTRATORA: brak nowych sesji/tematów utworzonych przez Operatora. Znalezisko poza zakresem: test o nazwie zero-trust-test i tick-brake-test wymienione w dispatchu nie istnieją pod tymi nazwami w gra/tools — wpisać do listy bramek.
 DEPLOY/PUSH: NIE WYKONANO

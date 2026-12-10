@@ -1,0 +1,138 @@
+{
+ "turaStartScenariusza": 38,
+ "wojny1": [
+  "wojna",
+  "wojna",
+  "wojna"
+ ],
+ "gracz_vs": [
+  "pokoj",
+  "neutralni",
+  "neutralni",
+  "neutralni"
+ ],
+ "kontakty": [
+  1,
+  2,
+  4,
+  5
+ ],
+ "przyciski_przed40": [
+  {
+   "x": "2",
+   "t": "Zaproponuj wspólną wojnę przeciw Chińczycy"
+  },
+  {
+   "x": "4",
+   "t": "Zaproponuj wspólną wojnę przeciw Zulusi"
+  },
+  {
+   "x": "5",
+   "t": "Zaproponuj wspólną wojnę przeciw Egipt"
+  }
+ ],
+ "d1_odmowa_tekst": "Wspólna wojna jest możliwa dopiero od 40. tury.",
+ "d1_wojna_z_4_po_odmowie": "neutralni",
+ "tura_oferty": 42,
+ "oferta": {
+  "id": "negot-wspolna_wojna-0-1-t40-2",
+  "actionId": "wspolna_wojna",
+  "cyclic": false,
+  "proposer": 1,
+  "responder": 0
+ },
+ "gracz_vs_po_ofercie": [
+  "pokoj",
+  "neutralni",
+  "neutralni",
+  "neutralni"
+ ],
+ "karty_oferty": [
+  {
+   "id": "negot-wspolna_wojna-0-1-t40-2",
+   "t": "Ich propozycjaWspólna wojna przeciw ChińczycyOferująWspólna wojna przeciw Chińczycywygasa za 3 turUsuń"
+  }
+ ],
+ "przyciski_po_ofercie": [
+  {
+   "x": "2",
+   "t": "Zaproponuj wspólną wojnę przeciw Chińczycy"
+  },
+  {
+   "x": "4",
+   "t": "Zaproponuj wspólną wojnę przeciw Zulusi"
+  },
+  {
+   "x": "5",
+   "t": "Zaproponuj wspólną wojnę przeciw Egipt"
+  }
+ ],
+ "karta_html": "<div class=\"da-negot incoming da-negot-linked da-negot-linked-they can-edit\" data-negot-id=\"negot-wspolna_wojna-0-1-t40-2\" data-negot-linked=\"they\" data-negot-editable=\"1\" title=\"Użyj Edytuj, aby zmienić ilości w koszyku\"><div class=\"da-nm\"><span class=\"dir\"><svg class=\"da-dir-ic\" xmlns=\"http://www.w3.org/2000/svg\" width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#d08030\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4 21 19H3Z\"></path><path d=\"M12 10v4M12 16.6v.02\"></path></svg>Ich propozycja</span>Wspólna wojna przeciw Chińczycy</div><div class=\"da-deal-detail\"><div class=\"da-deal-single da-deal-side-only\"><div class=\"da-deal-col da-deal-col-they\"><div class=\"da-deal-col-head\">Oferują</div><div class=\"da-deal-col-body\"><div class=\"da-deal-item da-deal-treaty\"><span class=\"da-deal-amt\">Wspólna wojna przeciw Chińczycy</span></div></div></div></div></div><div class=\"da-meta\" title=\"Brak odpowiedzi — propozycja wygasa. Do 3 rund negocjacji (kontrofert); potem tylko Przyjmij lub Odrzuć.\">wygasa za 3 tur</div><div class=\"da-card-actions\"><button type=\"button\" class=\"da-rm-negot\" data-negot-id=\"negot-wspolna_wojna-0-1-t40-2\" data-negot-act=\"remove\">Usuń</button></div></div>",
+ "akceptacja_klik": "klik",
+ "b_toast_natychmiast": "⚔ Wspólna wojna: wypowiedziałeś wojnę Chińczycy razem z Grecy",
+ "b1_toast_po_zamknieciu": null,
+ "gracz_vs_po_przyjeciu": [
+  "pokoj",
+  "wojna",
+  "neutralni",
+  "neutralni"
+ ],
+ "b_rozbicie": [
+  "Wartość startowa (trudność)+20",
+  "Wieloletni pokój+2,6",
+  "Nieautoryzowany przemarsz-1",
+  "Wiarygodność (dryf)+0.6 / turę",
+  "Wspólna wojna z tym samym wrogiem (sojusz bez wymogu Relacji na czas wojny)+90",
+  "Różna kultura-5",
+  "Słabszy militarnie-10"
+ ],
+ "przyciski_po_przyjeciu": [
+  {
+   "x": "4",
+   "t": "Zaproponuj wspólną wojnę przeciw Zulusi"
+  },
+  {
+   "x": "5",
+   "t": "Zaproponuj wspólną wojnę przeciw Egipt"
+  }
+ ],
+ "turaNow": 42,
+ "d2_toast": "⚔ Wspólna wojna: wypowiedziałeś wojnę Zulusi razem z Grecy",
+ "gracz_vs_po_d2": [
+  "pokoj",
+  "wojna",
+  "wojna",
+  "neutralni"
+ ],
+ "d2_rozbicie": [
+  "Wartość startowa (trudność)+20",
+  "Wieloletni pokój+2,6",
+  "Nieautoryzowany przemarsz-1",
+  "Wiarygodność (dryf)+0.6 / turę",
+  "Wspólna wojna z tym samym wrogiem (sojusz bez wymogu Relacji na czas wojny)+9.3",
+  "Wspólna wojna z tym samym wrogiem (sojusz bez wymogu Relacji na czas wojny)+90",
+  "Różna kultura-5",
+  "Słabszy militarnie-10"
+ ],
+ "e_tura": 46,
+ "e_rozbicie": [
+  "Wartość startowa (trudność)+20",
+  "Wieloletni pokój+2,4",
+  "Nieautoryzowany przemarsz-0,9",
+  "Wiarygodność (dryf)+0.6 / turę",
+  "Wspólny wróg (niższy próg sojuszu)+9",
+  "Wspólna wojna z tym samym wrogiem (sojusz bez wymogu Relacji na czas wojny)+9.3",
+  "Wspólna wojna z tym samym wrogiem (sojusz bez wymogu Relacji na czas wojny)+90",
+  "Różna kultura-5",
+  "Słabszy militarnie-10"
+ ],
+ "f_klik_wojna": "klik",
+ "f_dialog": [
+  "dip-gold-btn cd-war-declare-only:Wypowiedz wojnę",
+  "dip-muted-btn cd-modal-cancel:Anuluj"
+ ],
+ "f_toast": "Wspólny wróg: Egipt. Tę samą wojnę prowadzi też: Grecy — wspólna wojna ułatwia sojusz.",
+ "f_wojna_z_5": "wojna",
+ "f_toast_po_czasie": null,
+ "bledy_konsoli": []
+}
