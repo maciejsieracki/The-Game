@@ -1,0 +1,117 @@
+{
+ "katalog": "passive-s4242",
+ "wiersze": 59,
+ "powody": {
+  "lider": 59
+ },
+ "formacje": [],
+ "rozpady": [],
+ "liczbaFormacji": 0,
+ "liczbaRozpadow": 0,
+ "powtorzeniaTegoSamegoZestawu": {},
+ "dziennikGracza": [],
+ "zdarzeniaTury": [],
+ "zaufanie_min_w_partii": {
+  "tura": 41,
+  "wartosc": 0
+ },
+ "zaufanie_maks_w_partii": {
+  "tura": 60,
+  "wartosc": 23.952272447916652
+ },
+ "zaufanie_histogram_co5": [
+  [
+   5,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   10,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   15,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   20,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   25,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   30,
+   3,
+   15,
+   20,
+   3
+  ],
+  [
+   35,
+   3,
+   15,
+   20.433600312499998,
+   3
+  ],
+  [
+   40,
+   3,
+   15,
+   20.809452968749994,
+   3
+  ],
+  [
+   45,
+   0,
+   9.5,
+   19.31193557291666,
+   4
+  ],
+  [
+   50,
+   0,
+   9.5,
+   21.253967395833325,
+   4
+  ],
+  [
+   55,
+   0,
+   9.5,
+   22.800051041666656,
+   4
+  ],
+  [
+   60,
+   0,
+   9.5,
+   23.952272447916652,
+   4
+  ]
+ ],
+ "liczbaAiZZaufaniemPonizej10_maks": {
+  "t": 41,
+  "min": 0,
+  "med": 9.5,
+  "max": 17.714795677083327,
+  "lt10": 4,
+  "n": 7
+ },
+ "liczbaAiZZaufaniemPonizej10_srednia": 3.34
+}
