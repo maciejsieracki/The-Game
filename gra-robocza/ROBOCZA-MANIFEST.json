@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "92b28c587b43ab74764d4124df11fcf7",
-  "bundleSha256": "e4af4609e41cd3cf71ce2a61d53090d07734045e829f5b2be2aeeda8398963da",
-  "bundleBytes": 17886596,
+  "bundleMd5": "4467421fa2f7c86b12801c6fa3cfe67e",
+  "bundleSha256": "775de8ce9f989ecfa473fce6a9d4a2418bf0771b36ec4ae428401c7f25c69433",
+  "bundleBytes": 17886895,
   "sourceSnapshot": {
-    "source": "INTEG990 kand. 11ce0df38 (A 26724737a + B b50d617d9 + C ca94c35bf) na main f9d97307d",
+    "source": "INTEG991 r1 kandydat 2ef7e3f2b (ALLY3B ea93fe86d + TSCFIX bb13156cf) na main 886a4736a",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 990: Nazwy terenów „Polarny” i „Płytkie morze”; osobne pozycje Ruda żelaza i Ruda cyny w handlu; Sól/Koń/Żelazo z liczbą także gdy 0; w hot-seat zasłona po każdym wczytaniu zapisu; pamięć wspólnej wojny (towarzysze broni, Zaufanie +20 słabnące); koalicja AI przeciw graczowi-liderowi (tylko Normalny i Trudny, ostrzeżenie 3 tury, wojna od tury 40, limity 2/3/4 wg epoki)"
+    "FALA 991: Koalicja AI przeciw graczowi-liderowi powstaje już gdy zaufanie co najmniej dwóch AI do gracza jest poniżej 10 (wcześniej tylko przy zerowym; Q128=B), ten sam próg dla rozpadu; teksty w poradniku i encyklopedii; poprawka błędu kompilatora w oknie zdarzeń (bez zmiany zachowania)"
   ],
   "verification": [
-    "tsc: tylko znany błąd eventViewport.ts:38; logic 213/213; diplomacy 149/0; ai 297/0; shared-war-cap 24/0; limit-exempt 26/0; war-limit-unit 57/0; shared-war-engine 36/0; shared-war-memory 674/0; diplomacy-coalition 28/0; tech-tree 20/0; research 33/0; unit-replace; combat 6/6; alliance-saveload 7/0; hotseat-veil-load 12/0; handoff-veil-production 17/0; wiki-guard 23; vite build rc=0; pomiar ALLY2MEAS: wojny i sojusze AI↔AI identyczne baza vs kandydat (ziarno 4242, t100, maksimum), pamięć widoczna +20 Zaufania"
+    "tsc EXIT 0 (po raz pierwszy bez znanego błędu), logic 213/213, tech-tree 20/0, research 33/33, combat 6/6, diplomacy 149/0, ai 297/0, diplomacy-coalition 35/0, unit-replace 21/21, wiki guard 25 fraz; mutacja progu czerwieni test; vite rc 0"
   ],
   "limits": [
-    "koalicja przeciw graczowi: NIE ZMIERZONO w pełnych partiach (pomiar ALLY3MEAS trwa); test połączenia ticka w main.ts tylko strażnik wiringu; render live listy ofert i zasłony po wczytaniu przy tym samym fotelu NIE ZMIERZONO; horse-resource-terrain-test 63 FAIL przedistniejące"
+    "Koalicja zmierzona tylko w 2 partiach z liderem wzmocnionym klonami (zawiązanie t28, wojna t40); w zwykłej partii skutek NIE ZMIERZONO; histereza progu NIE ZMIERZONO; brak testów Chromium/live"
   ],
-  "finalControl": "PASS-WITH-NOTES (refs/keep/INTEG990-r1-fc 0f21f8001)",
+  "finalControl": "FC PASS (refs/keep/INTEG991-r1-fc 0fca6f3a3)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-10T14:34:38",
+  "hubGeneratedAt": "2026-12-10T17:04:37",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "92b28c587b43ab74764d4124df11fcf7",
-      "sizeBytes": 17886596
+      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+      "sizeBytes": 17886895
     }
   ],
-  "md5": "92b28c587b43ab74764d4124df11fcf7",
+  "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",

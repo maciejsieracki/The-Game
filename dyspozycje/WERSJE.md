@@ -1,3 +1,9 @@
+## ROBOCZA 4467421f -- 2026-12-10 -- FALA 991: Koalicja AI przy niskim zaufaniu i poprawka kompilatora (testowa)
+
+- Koalicja AI przeciw graczowi-liderowi powstaje już gdy zaufanie co najmniej dwóch AI do gracza jest poniżej 10 (wcześniej tylko przy zerowym; Q128=B), ten sam próg dla rozpadu; teksty w poradniku i encyklopedii; poprawka błędu kompilatora w oknie zdarzeń (bez zmiany zachowania)
+- Weryfikacja: tsc EXIT 0 (po raz pierwszy bez znanego błędu), logic 213/213, tech-tree 20/0, research 33/33, combat 6/6, diplomacy 149/0, ai 297/0, diplomacy-coalition 35/0, unit-replace 21/21, wiki guard 25 fraz; mutacja progu czerwieni test; vite rc 0
+- Limity: Koalicja zmierzona tylko w 2 partiach z liderem wzmocnionym klonami (zawiązanie t28, wojna t40); w zwykłej partii skutek NIE ZMIERZONO; histereza progu NIE ZMIERZONO; brak testów Chromium/live
+
 ## ROBOCZA 92b28c58 -- 2026-12-10 -- FALA 990: Poprawki nazw i rud, zasłona hot-seat po wczytaniu, pamięć wspólnej wojny i koalicja AI (Q127=A) (testowa)
 
 - Nazwy terenów „Polarny” i „Płytkie morze”; osobne pozycje Ruda żelaza i Ruda cyny w handlu; Sól/Koń/Żelazo z liczbą także gdy 0; w hot-seat zasłona po każdym wczytaniu zapisu; pamięć wspólnej wojny (towarzysze broni, Zaufanie +20 słabnące); koalicja AI przeciw graczowi-liderowi (tylko Normalny i Trudny, ostrzeżenie 3 tury, wojna od tury 40, limity 2/3/4 wg epoki)
