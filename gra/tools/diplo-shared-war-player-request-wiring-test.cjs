@@ -174,7 +174,7 @@ const MUTANTS = [
   { id: 'M6 brak podpowiedzi przy wypowiedzeniu wojny', check: 'W6',
     main: mutate(MAIN_SRC, '      maybeShowSharedEnemyHint(ME(), ownerId);', ''), aud: AUD_SRC },
   { id: 'M7 brak podpowiedzi przy akceptacji wspólnej wojny', check: 'W6',
-    main: mutate(MAIN_SRC, '      maybeShowSharedEnemyHint(player, x);', ''), aud: AUD_SRC },
+    main: mutate(MAIN_SRC, '      maybeShowSharedEnemyHint(player, x, a);', ''), aud: AUD_SRC },
   { id: 'M8 brak zapisu podpowiedzi w save', check: 'W7',
     main: mutate(MAIN_SRC, '        sharedEnemyHintShown: exportSharedEnemyHintShown(),', ''), aud: AUD_SRC },
   { id: 'M9 brak wczytania podpowiedzi', check: 'W7',

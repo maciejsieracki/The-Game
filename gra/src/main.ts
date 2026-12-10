@@ -14779,10 +14779,10 @@ async function boot(): Promise<void> {
 
     /** ALLY1D (KROK 3): podpowiedź po wejściu gracza w wojnę z X, gdy inny znany graczowi komputer Y już z X walczy.
      * Raz na parę (gracz, Y) i wojnę z X (klucz w diplomacy-shared-enemy-relief, zapisywany w save). */
-    function maybeShowSharedEnemyHint(player: number, x: number): void {
+    function maybeShowSharedEnemyHint(player: number, x: number, exceptY?: number): void {
       const known = diplomaticContactEstablishedSet(player);
       for (const y of allAiOwnerIdsOnMap()) {
-        if (y === player || y === x || isBarbarian(y) || eliminatedOwners.has(y)) continue;
+        if (y === player || y === x || y === exceptY || isBarbarian(y) || eliminatedOwners.has(y)) continue;
         if (!known.has(y)) continue;
         if (getDiploRelation(y, x).status !== 'wojna') continue;
         const key = sharedEnemyHintKey(player, y, x);
@@ -14826,7 +14826,9 @@ async function boot(): Promise<void> {
         '⚔ Wspólna wojna: wypowiedziałeś wojnę ' + ownerDiploLabel(x) + ' razem z ' + ownerDiploLabel(a),
         5000,
       );
-      maybeShowSharedEnemyHint(player, x);
+      // ALLYUI r4 (zrzut na żywo): podpowiedź o wspólnym wrogu nie może zasłonić komunikatu „⚔ Wspólna wojna…"
+      // informacją o samym partnerze tej wojny (a) — pomijamy go; podpowiedź tylko o INNYCH komputerach.
+      maybeShowSharedEnemyHint(player, x, a);
       updateDiplomacyAudience();
       updateDiplomacyPanel();
       updateHud();
@@ -23070,6 +23072,13 @@ async function boot(): Promise<void> {
       };
       const relTotal = treatyEvalRelationTotal(ctx.relation);
       const incoming = isMe(entry.awaitingOwnerId);
+      // ALLYUI r4 (zrzut na żywo): „wspolna_wojna" od AI nie ma wyceny PW — bez tego wpadała w evaluateProposal
+      // default („Nieznana akcja dyplomatyczna") i Przyjmij było zablokowane. Podgląd = czy oferta jest nadal aktualna.
+      if (incoming && entry.actionId === 'wspolna_wojna') {
+        return sharedWarOfferStillActual(entry)
+          ? { accepted: true, reason: 'Wspólna wojna' }
+          : { accepted: false, reason: 'Wspólna wojna nie jest już możliwa — warunki się zmieniły' };
+      }
       if (incoming) {
         const playerAccept = previewIncomingPlayerAccept(
           entry.actionId,
@@ -23133,6 +23142,12 @@ async function boot(): Promise<void> {
         let actionLabel = actionsList.find(a => a.id === uiActionId)?.label ?? entry.actionId;
         if (entry.actionId === 'umowa_handlowa' || entry.actionId === 'umowa_szlakow') {
           actionLabel = TRAKTAT_HANDLOWY_LABEL;
+        }
+        // ALLYUI r4 (zrzut na żywo): „wspolna_wojna" nie ma wpisu w CYW_ACTION_TO_UI_ID → fallback '5' dawał kartę
+        // „Traktat handlowy". Etykieta karty = faktyczna treść oferty (wróg X po polsku).
+        if (entry.actionId === 'wspolna_wojna') {
+          const wx = (entry.payload as { targetOwnerId?: number }).targetOwnerId;
+          actionLabel = 'Wspólna wojna przeciw ' + (typeof wx === 'number' ? ownerDiploLabel(wx) : 'wspólnemu wrogowi');
         }
         const responderPreview = previewNegotiationEntry(entry);
         const legacyAccess = proposalHasResourceAccess(entry.payload);
