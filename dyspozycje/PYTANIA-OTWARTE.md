@@ -33002,3 +33002,8 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 - **STOPHINT-AUTO=A** (R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1): znacznik „Cios w następnej turze” tylko w bitwie ręcznej; w AUTO bez zmian. Kandydat 61fb43d9e bez dalszych prac, do reintegracji w B7.
 - **K-HS1=A**: zasłona „Kliknij aby kontynuować” przy KAŻDYM przekazaniu fotela w hot-seat (produkcja). Wykonanie: R-WEB-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1 (HSVEIL).
 - **Zakres konnicy B2b**: wypowiedź właściciela: „Tą zasadą objęte są inne typy, takie jak rydwany też, nie tylko, czyli konnica i rydwany.” Interpretacja orkiestratora (DO POTWIERDZENIA w raporcie): wyjątek od zblokowania („uderz i odskocz”) obejmuje konnicę zwarciową ORAZ rydwany; konnica łucznicza i Jeździec z oszczepami — bez zmian, dopóki właściciel nie powie inaczej. Wykonanie: R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1 (B2c), sekwencyjnie po B4 (ten sam plik battleScene.ts).
+
+
+### ECHO 2026-12-10 — odpowiedzi właściciela (okno wyboru): Q121=B, Q122=B
+- **Q121=B** (handel rudą): rozdzielić „Ruda miedzi” i „Ruda żelaza” na dwa osobne surowce w handlu (osobny klucz, własny prawdziwy zapas, osobne oferty i kupno). Wykonanie: R-WEB-TRADE-IRON-ORE-SEPARATE-KEY-Q1 (RUDASPLIT).
+- **Q122=B** (Sól, Koń, Żelazo): liczyć je jak towary sztukowe (pokazywać „×N” z prawdziwą ilością; oferty tylko tyle, ile gracz ma). To NOWA MECHANIKA zapasu (ekonomia, zapis gry, handel). Najpierw plan bez zmiany kodu: R-WEB-ECON-SALT-HORSE-IRON-QUANTITY-STOCK-PLAN-Q1 (SALTQTY-PLAN); implementacja po planie i ewentualnych pytaniach o wpływ na grę. Dotychczasowe ukrycie „×0” przy tych surowcach (TERRLABEL r1/r2) jest rozwiązaniem tymczasowym do czasu wdrożenia B.
