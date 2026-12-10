@@ -1,0 +1,12 @@
+battle-attack-dir-per-selection-test.cjs exit=0 sek=1
+battle-attack-move-order-test.cjs exit=0 sek=2
+battle-attack-move-pointer-test.cjs exit=0 sek=121
+battle-banner-retreat-overlap-live-test.cjs exit=0 sek=100
+battle-cap-500-test.cjs exit=0 sek=48
+battle-cavalry-flank-default-test.cjs exit=0 sek=4
+battle-cavalry-front-flank-placement-test.cjs exit=0 sek=4
+battle-collision-arbitration-test.cjs exit=0 sek=581
+battle-collision-manual-unselected-test.cjs exit=0 sek=1
+battle-commander-star-reset-test.cjs exit=0 sek=3
+battle-commander-star-test.cjs exit=0 sek=1
+battle-damage-colors-live-test.cjs exit=0 sek=252

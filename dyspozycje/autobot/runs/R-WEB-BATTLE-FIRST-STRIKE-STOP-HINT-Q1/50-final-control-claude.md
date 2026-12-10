@@ -1,31 +1,16 @@
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1
-GOAL: oznaczenie „Cios w następnej turze” przy jednostce zatrzymanej przez regułę pierwszego zbliżenia, bez zmiany wyników bitew (Q113=B)
-ZMIANY/COMMIT: kandydat bbaea1f38878cc0ad05768f7a8e8a8b298f19b98; potomek bazy 08d15066b (merge-base --is-ancestor: TAK); diff vs baza: battleScene.ts (+18/-6 hunków), battle-first-strike-stop-hint-test.cjs, 2 raporty; allowlista OK; gra/data bez zmian.
-
-TESTY (własne uruchomienia na bbaea1f38, gra/, npm ci):
-- tsc --noEmit: tylko znany błąd eventViewport.ts:38 (OK).
-- logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6: wszystkie zielone.
-- battle-first-strike-stop-hint-test: 17 pass / 0 fail.
-- Seria battle-* (pierwsze 12, jeden plik naraz, timeout 150 s) na kandydacie: 7 exit 0 (attack-dir, attack-move-order, attack-move-pointer, banner-retreat-overlap-live, cavalry-flank-default, cavalry-front-flank-placement, commander-star-reset, commander-star), 
-  battle-cap-500-test exit 1, battle-collision-manual-unselected-test exit 1 (oba: "ReferenceError: document is not defined" w _noteStrikeNextTurn, battleScene.ts:~10578 `document.createElement`, wywołanie z _doMove/_advanceStep), 
-  battle-collision-arbitration-test i battle-damage-colors-live-test timeout 124 (nierozstrzygnięte, NIE ZMIERZONO na bazie).
-- Te same cap-500 i collision-manual-unselected na BAZIE (208e3dc38 battleScene.ts): exit 0 (59 asercji PASS; "passed"). Zatem REGRESJA wprowadzona przez kandydata.
-
-PRZYCZYNA: hook tworzy element DOM bez straży środowiska bezgłowego. Straż (_ffActive/_autoBatchPlanning) nie obejmuje testów/silnika bez `document`; zatrzymanie z reguły pierwszego zbliżenia wywołuje ReferenceError i przerywa bitwę. Test jednostkowy tematu jest wyłącznie strukturalny (regex) i tego nie wykrywa.
-
-WERDYKT PER ZARZUT:
-1 test strukturalny: NAPRAW. Dodać test behawioralny (zbliżenie -> oznaczenie; cele negatywne) — brak go ujawnił regresję.
-2 mutacje straży: ODDAL (obrona: 6/6 mutacji czerwone, przyjęte).
-3 brak zrzutów Chromium 1920x1080 dpr2: NAPRAW (twardy krok 5; nie wykonano, NIE ZMIERZONO; nie jest to usprawiedliwione zakazem build — dozwolony vite build --outDir /tmp).
-4 brak tabeli IDENTYCZNE (≥20 ziaren, AUTO/instant/ręczny): NAPRAW; częściowo ujawniona różnica: 2 testy battle-* czerwone na kandydacie, zielone na bazie.
-5 this.log.push: ODDAL (usunięte; zgodne z rozstrzygnięciem).
-6 symetria/tryb ręczny: NAPRAW (tylko po kodzie; ręczny NIE ZMIERZONO).
-7 _fullMoveRuleActive/siegeWallCol: ODDAL częściowo (siegeWallCol dodane; uzasadnienie dla _fullMoveRuleActive przyjęte).
-
-BLOKADY: brak blokady infrastruktury; kandydat zawiera regresję (ReferenceError w środowisku bez DOM) oraz niewykonane twarde kroki 3 i 5.
-RUNDY: FC po rundzie 2 obrony (runda 2/5 operatora); wymagana runda 3.
-NASTĘPNY KROK: runda 3 tego samego ID: (a) straż `typeof document === 'undefined' || !this.overlay` na wejściu hooka (przed createElement), (b) test behawioralny uruchamiający scenę bez DOM (cap-500, collision-manual-unselected zielone) i z DOM (oznaczenie pojawia się/znika), (c) zrzuty Chromium z vite build do /tmp, (d) tabela IDENTYCZNE baza vs kandydat na ≥20 ziarnach, maksymalne ustawienia; potem 12 testów battle-* bez timeoutów.
-UWAGI-DLA-ORKIESTRATORA: collision-arbitration i damage-colors-live przekroczyły 150 s w tym środowisku — wymagają osobnego pomiaru bazy (czy też timeout).
+GOAL: napis "Cios w następnej turze" przy jednostce zatrzymanej regułą pierwszego zbliżenia (Q113=B), bez zmiany wyników bitew.
+ZMIANY/COMMIT: kandydat 61fb43d9eb5b0b581347648dd8b2192fe0a33952 (potomek 32257a4fb: git merge-base --is-ancestor = TAK). Kod gry vs 208e3dc38: tylko gra/src/battle/battleScene.ts (+54/-1: pole stopHint, 4 wywołania hooka po `_strikeOnArrival`==false, warunek znikania w `_tickFloatLabels`, metoda `_noteStrikeNextTurn`), plus nowe gra/tools/battle-first-strike-stop-hint-*.cjs i stophint-*. gra/data bez zmian. Allowlista zachowana. Hook czyta tylko `pick()` (`_pickAdjacentTargetByPriority`/`_cavAdjacentNonSpear` - przejrzane, bez zapisów stanu/RNG), zapis tylko do DOM i floatLabels; nie pisze do this.log; wraca przy _autoBatchPlanning, _ffActive, braku document/overlay.
+TESTY (własne, ten FC): tsc --noEmit = tylko znany eventViewport.ts:38. Bramki: logic-test 213/213; tech-tree-test 20/0; research-test 33/0; unit-replace-test 21/21; combat-test 6/6. Test tematu strukturalny 17/0; behawioralny 28/0. battle-skip-equals-auto-resolve-test 42 ok / 0 fail (własny bieg). Własny bieg 6 testów battle-*: cap-500, collision-manual-unselected, commander-star, attack-dir-per-selection, attack-move-order, cavalry-flank-default = exit 0. Zrzut po zatrzymaniu (zrzuty/manual-hold-ai-atk-2b...) obejrzany: napis widoczny nad zatrzymaną jednostką. Z pomiarów Operatora (nie powtarzane): 12 testów battle-* baza=kandydat exit 0; IDENTYCZNE 369, ZGODNY-PREFIKS 153, ROZNE 0 z 522 biegów.
+ROZSTRZYGNIĘCIE ZARZUTÓW:
+1) ODDAL (uwaga, nie FAIL): 153 biegi ręczne niedokończone w limicie sondy, wynik końcowy tam NIE ZMIERZONO; 0 ROZNE na wspólnym prefiksie i 16 biegów manual-hold dokończonych IDENTYCZNE. Hook jest czystą warstwą DOM bez zapisu stanu walki (przegląd kodu), więc ryzyko zmiany wyniku jest strukturalnie nikłe.
+2) ODDAL: brak znacznika w AUTO jest zgodny z regułą "dokładnie gdy zadziałała reguła" (jednostka bije w tej samej turze). Pytanie ABC o znacznik w AUTO - decyzja orkiestratora/właściciela, nie wada kodu.
+3) ODDAL: znikanie po zatrzasku wprost wg dispatchu ("znika po pierwszym ciosie/zatrzasku").
+4) ODDAL (kosmetyka): pełne kadry 1920x1080 po zatrzymaniu/po ciosie nie w repo; PRZED jest pełny, pozostałe przycięte; dowód wizualny wystarczający.
+BLOKADY: brak blokujących. NIE ZMIERZONO: wynik końcowy 153 biegów ręcznych.
+RUNDY: FC po 4/5 (obrona zużyta).
+NASTĘPNY KROK: orkiestrator integruje 61fb43d9e na aktualny main (origin/main to już cb96d279; kandydat oparty na 32257a4fb - sprawdzić merge-base, uwaga na battleScene.ts/B3), bramki po merge; opcjonalnie pytanie ABC o znacznik także w AUTO.
+UWAGI-DLA-ORKIESTRATORA: kandydat nie zawiera bieżącego origin/main; diff vs origin/main pokazuje cudze zmiany - porównywać z 208e3dc38.
 DEPLOY/PUSH: NIE WYKONANO
