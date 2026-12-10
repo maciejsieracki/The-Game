@@ -1183,7 +1183,7 @@ import {
 } from './game/defenseBreakdown';
 import {
   tradableGoodsForOwner as tradableGoodsIndexForOwnerPure, sumCitySurowce,
-  tradeGoodsCategoriesFromParts, formatTradeGoodDisplayLabel,
+  tradeGoodsCategoriesFromParts,
   type TradeGoodEntry,
   type TradeGoodsCategories,
 } from './game/diplomacy-goods';
@@ -3928,7 +3928,7 @@ async function boot(): Promise<void> {
       const priceable = diplomacyResourceAccessCatalog();
       return tradableGoodsIndexForOwner(ownerId)
         .filter(g => Object.prototype.hasOwnProperty.call(priceable, g.key))
-        .map(g => ({ id: g.key, label: formatTradeGoodDisplayLabel(g) }));
+        .map(g => ({ id: g.key, label: g.ilosc != null ? g.label + ' ×' + g.ilosc : g.label }));
     }
 
     /**

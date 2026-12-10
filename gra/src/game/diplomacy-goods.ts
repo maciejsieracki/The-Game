@@ -85,14 +85,6 @@ function dyplomacjaDisplayLabel(label: string): string {
 }
 
 /**
- * Dobra DOSTĘPOWE (boolean) — Sól, Koń, Żelazo nie mają liczonego zapasu sztuk w City.surowce,
- * więc `ilosc: 0` z indeksu to brak liczby, nie „zero sztuk". Tylko prezentacja: etykieta
- * bez „×N" (zapas i oferowalność zostają bez zmian). Surowce ilościowe (drewno, kamień,
- * glina, ruda, cegła, brąz) zachowują „×N" także przy zapasie 0.
- */
-const NO_COUNT_LABEL_KEYS: ReadonlySet<string> = new Set(['sol', 'kon', 'zelazo']);
-
-/**
  * Ceramika nie ma liczonego zapasu sztuk (Maciej 2026-07-23) — dla niej `ilosc` zostaje
  * `undefined` także przy aktywnym dostępie. Pozostałe aktywne surowce: brak/zero w magazynie
  * = `ilosc: 0` (widoczne „×0"). `ilosc: 0` NIE jest oferowalne: filtry ofert
@@ -138,8 +130,7 @@ export function tradableGoodsForOwner(input: OwnerGoodsIndexInput): TradeGoodEnt
 
 /** Etykieta wyświetlana w karcie „Dobra handlowe" (z ilością magazynu, jeśli znana). */
 export function formatTradeGoodDisplayLabel(g: TradeGoodEntry): string {
-  if (g.ilosc == null || NO_COUNT_LABEL_KEYS.has(g.key)) return g.label;
-  return g.label + ' ×' + g.ilosc;
+  return g.ilosc != null ? g.label + ' ×' + g.ilosc : g.label;
 }
 
 /**

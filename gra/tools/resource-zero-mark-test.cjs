@@ -1,9 +1,9 @@
 'use strict';
 /**
  * resource-zero-mark-test.cjs — R-WEB-UI-RESOURCE-ZERO-MARK-AND-TERRAIN-NAMES-Q1 (zadanie #252):
- * oznaczenie „×N" przy dobrach handlowych pokazuje się tylko dla surowców ILOŚCIOWYCH.
- * Sól i Koń (dostęp boolean, bez liczonego zapasu w City.surowce) nie dostają „×0".
- * Surowce ilościowe (Drewno, Ruda miedzi, …) z zapasem 0 zachowują „×0" (informacja o magazynie).
+ * oznaczenie „×N" w kategoriach „Dobra handlowe" nie pokazuje się przy surowcach DOSTĘPOWYCH
+ * (Sól, Koń, Żelazo — boolean, bez liczonego zapasu). Surowce ilościowe z zapasem 0 zachowują „×0".
+ * Indeks (ilosc, filtry oferty/kupna) pozostaje bez zmian — test sprawdza tylko etykiety.
  */
 const fs = require('fs');
 const path = require('path');
@@ -12,6 +12,7 @@ const BUNDLE = path.resolve(__dirname, '.res-zero-mark-bundle.cjs');
 const entry = path.resolve(__dirname, '.res-zero-mark-entry.ts');
 fs.writeFileSync(entry, `
 export { tradableGoodsForOwner, formatTradeGoodDisplayLabel } from '../src/game/diplomacy-goods.ts';
+export { goodsCategoryDisplayLabel } from '../src/ui/diplomacyGoodsLabel.ts';
 `);
 esbuild.buildSync({
   entryPoints: [entry],
@@ -22,7 +23,7 @@ esbuild.buildSync({
   absWorkingDir: path.resolve(__dirname, '..'),
   logLevel: 'silent',
 });
-const { tradableGoodsForOwner, formatTradeGoodDisplayLabel } = require(BUNDLE);
+const { tradableGoodsForOwner, formatTradeGoodDisplayLabel, goodsCategoryDisplayLabel } = require(BUNDLE);
 try { fs.unlinkSync(entry); } catch (_) { /* ignore */ }
 try { fs.unlinkSync(BUNDLE); } catch (_) { /* ignore */ }
 
@@ -33,23 +34,32 @@ function ok(c, m) { if (c) { pass++; console.log('  OK:', m); } else { fail++; c
 console.log('resource-zero-mark-test');
 
 const goods = tradableGoodsForOwner({
-  activeResourceLabels: ['Sól', 'Koń', 'Drewno', 'Ruda'],
+  activeResourceLabels: ['Sól', 'Koń', 'Żelazo', 'Drewno', 'Ruda'],
   citySurowceSum: {},
 });
 const byKey = Object.fromEntries(goods.map(g => [g.key, g]));
+const shown = g => goodsCategoryDisplayLabel(formatTradeGoodDisplayLabel(g));
 
-ok(formatTradeGoodDisplayLabel(byKey.sol) === 'Sól', 'Sól (boolean, zapas 0) → bez „×0"');
-ok(formatTradeGoodDisplayLabel(byKey.kon) === 'Koń', 'Koń (boolean, zapas 0) → bez „×0"');
-ok(formatTradeGoodDisplayLabel(byKey.drewno) === 'Drewno ×0', 'Drewno (ilościowy, zapas 0) → „×0" zachowane');
-ok(formatTradeGoodDisplayLabel(byKey.ruda) === 'Ruda miedzi ×0', 'Ruda (ilościowa, zapas 0) → „×0" zachowane');
+ok(byKey.sol && byKey.sol.ilosc === 0, 'Sól w indeksie z ilosc 0 (dane bez zmian)');
+ok(byKey.kon && byKey.kon.ilosc === 0, 'Koń w indeksie z ilosc 0 (dane bez zmian)');
+ok(byKey.zelazo && byKey.zelazo.ilosc === 0, 'Żelazo w indeksie z ilosc 0 (dane bez zmian)');
+ok(shown(byKey.sol) === 'Sól', 'Sól (dostępowy, zapas 0) → bez „×0"');
+ok(shown(byKey.kon) === 'Koń', 'Koń (dostępowy, zapas 0) → bez „×0"');
+ok(shown(byKey.zelazo) === 'Żelazo', 'Żelazo (dostępowy, zapas 0) → bez „×0"');
+ok(shown(byKey.drewno) === 'Drewno ×0', 'Drewno (ilościowy, zapas 0) → „×0" zachowane');
+ok(shown(byKey.ruda) === 'Ruda miedzi ×0', 'Ruda (ilościowa, zapas 0) → „×0" zachowane');
 
 const stocked = tradableGoodsForOwner({
   activeResourceLabels: ['Sól', 'Drewno'],
   citySurowceSum: { sol: 4, drewno: 7 },
 });
 const st = Object.fromEntries(stocked.map(g => [g.key, g]));
-ok(formatTradeGoodDisplayLabel(st.sol) === 'Sól', 'Sól z wpisem w magazynie → nadal bez liczby');
-ok(formatTradeGoodDisplayLabel(st.drewno) === 'Drewno ×7', 'Drewno z zapasem 7 → „×7"');
+ok(shown(st.sol) === 'Sól ×4', 'Sól z zapasem 4 → „×4" jak dotąd (ukrywany tylko zapas 0)');
+ok(shown(st.drewno) === 'Drewno ×7', 'Drewno z zapasem 7 → „×7"');
+
+ok(goodsCategoryDisplayLabel('Żelazo ×0') === 'Żelazo', 'helper: Żelazo ×0 → Żelazo');
+ok(goodsCategoryDisplayLabel('Brąz ×0') === 'Brąz ×0', 'helper: Brąz ×0 bez zmian (ilościowy)');
+ok(goodsCategoryDisplayLabel('Sól ×2') === 'Sól ×2', 'helper: Sól ×2 bez zmian (nie zapas 0)');
 
 console.log(`resource-zero-mark-test: ${pass} pass / ${fail} fail`);
 process.exit(fail === 0 ? 0 : 1);
