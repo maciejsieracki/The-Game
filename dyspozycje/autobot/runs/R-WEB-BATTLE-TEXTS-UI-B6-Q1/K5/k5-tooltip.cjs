@@ -1,0 +1,34 @@
+const fs = require('fs');
+const GRA = '/home/user/The-Game/.claude/worktrees/wf_3bc639cb-d4d-1/gra';
+const OUTDIR = '/home/user/The-Game/.claude/worktrees/wf_3bc639cb-d4d-1/dyspozycje/autobot/runs/R-WEB-BATTLE-TEXTS-UI-B6-Q1/K5';
+const esbuild = require(GRA + '/node_modules/esbuild');
+const { chromium } = require(GRA + '/node_modules/playwright');
+const OUT = '/tmp/claude-0/b6q1/bundle-t.js';
+const STUBF = '/tmp/claude-0/b6q1/brand-stub.ts';
+fs.writeFileSync(STUBF, "export function brandIconSvg(_k:any,_s?:any){return '';}\nexport function mapResourceIconSvg(_k:any,_s?:any){return '';}\nexport function terrainIconSvg(_k:any,_s?:any){return '';}\nexport function unitIconSvg(_k:any){return '';}\n");
+const stub = { name: 's', setup(b) { b.onResolve({ filter: /icons\/brandAssets$/ }, () => ({ path: STUBF })); } };
+(async () => {
+  const entry = GRA + '/tools/.k5t-entry.ts';
+  fs.writeFileSync(entry, "import { buildUnitContextTooltipHtml, UNIT_CONTEXT_PANEL_CSS } from '../src/ui/hexContextTooltip.ts';\nwindow.__t=buildUnitContextTooltipHtml;window.__css=UNIT_CONTEXT_PANEL_CSS;\n");
+  await esbuild.build({ entryPoints: [entry], bundle: true, platform: 'browser', format: 'iife', target: 'es2020', outfile: OUT, absWorkingDir: GRA, plugins: [stub], loader: { '.webp': 'dataurl', '.png': 'dataurl' }, logLevel: 'error' });
+  fs.unlinkSync(entry);
+  const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', args: ['--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage'] });
+  const page = await browser.newPage({ viewport: { width: 520, height: 900 } });
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await page.setContent('<body style="background:#1b1b1f"><div id="root" style="width:420px"></div></body>');
+  await page.addScriptTag({ content: fs.readFileSync(OUT, 'utf8') });
+  const combat = { atakBase: 7, atakEffective: 7, obronaBase: 7, obronaEffective: 7, hpMaxBase: 38, hpMaxEffective: 38, pancerzBase: 9, pancerzEffective: 9, weaponDamageBase: 3, weaponDamageEffective: 3, piercingBase: 3, piercingEffective: 3, chargeBonusBase: 0, chargeBonusEffective: 0, missileAttackBase: 6, missileAttackEffective: 6, rangedDamageMult: 1 };
+  const res = await page.evaluate(({ combat }) => {
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const st = document.createElement('style'); st.textContent = window.__css; document.head.appendChild(st);
+    const html = window.__t({ displayName: 'Hastati', q: 1, r: 2, ruchLeft: 2, ruchMax: 2, combat, hp: 38, zasieg: 1, rzut: { sila: 6, pociski: 2 }, expanded: true, esc });
+    document.getElementById('root').innerHTML = html;
+    return Array.from(document.querySelectorAll('.sp-unit-stat')).map((x) => x.textContent);
+  }, { combat });
+  console.log(JSON.stringify(res));
+  await page.locator('#root').screenshot({ path: OUTDIR + '/tooltip-Hastati.png' });
+  console.log('errors', JSON.stringify(errs));
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });
