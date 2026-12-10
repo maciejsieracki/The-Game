@@ -2120,6 +2120,8 @@ interface RuntimeBattleUnit {
   // attackers who climbed via a siege tower (onWallWalkway too).
   // Attackers can also get this flag after mounting via a siege tower.
   onWallWalkway: boolean;
+  /** R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1 (M1): czy taran/wieza oblezna przezyla juz pierwszy cios wrecz. */
+  siegeFirstBlowTaken?: boolean;
   playerOrder:   { type: 'none' } | { type: 'hold' } | { type: 'move'; col: number; row: number } | { type: 'attackMove'; col: number; row: number } | { type: 'attack'; targetId: string };
   // --- Tryby recz. sterowania ---
   rangedKite:       boolean; // true = kituje (domyslnie); false = stoi i bije bez cofania
@@ -8927,8 +8929,31 @@ export class BattleScene {
    * oblezenicze nie sa blokowani; po wylomie (wallEverBreached) blokada znika dla WSZYSTKICH
    * obroncow na murze, wiec melee moze wejsc i walczyc.
    */
+  /**
+   * M2 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): mur przestaje blokowac walke wrecz, gdy atakujacy
+   * sforsowal go: otwarta brama, wylom w murze albo podstawiona wieza oblezniza (wieza = wejscie na mur).
+   */
+  private _wallLockOpen(): boolean {
+    return this.gateOpen === true || this.wallEverBreached === true || (this.towerAtWallRows?.size ?? 0) > 0;
+  }
+
+  /**
+   * M2: lucznik stojacy na murze (def, onWallWalkway, dystansowy) NIE wiaze sie w zwarciu z jednostka ladowa
+   * stojaca pod murem, dopoki wrog nie wszedl na mur i nie ma wiezy/wylomu. Zwrot true = nie wiazac pary.
+   */
+  private _wallArcherLinkBlocked(x: RuntimeBattleUnit, y: RuntimeBattleUnit): boolean {
+    if (this.siegeWallCol < 0) return false;
+    const wallArcher = (u: RuntimeBattleUnit): boolean =>
+      u.side === 'def' && u.onWallWalkway === true && u.rangedBase === true && !isSiegeUnit(u.bu);
+    if (!wallArcher(x) && !wallArcher(y)) return false;
+    const other = wallArcher(x) ? y : x;
+    return other.onWallWalkway !== true && !this._wallLockOpen();
+  }
+
   private _meleeBlockedByWall(ru: RuntimeBattleUnit, e: RuntimeBattleUnit): boolean {
     if (this.siegeWallCol < 0) return false;
+    // M2: brama otwarta albo wieza przy murze tez zdejmuje blokade (patrz _wallLockOpen).
+    if (this.gateOpen === true || (this.towerAtWallRows?.size ?? 0) > 0) return false; // /*GATE_TOWER_UNLOCK*/
     return meleeBlockedByWall({
       // Po wylomie obroncy na koronie muru nie schodza z niej, wiec blokada musi
       // zniknac globalnie (inaczej melee wchodzi do miasta i nie ma kogo bic).
@@ -9363,6 +9388,10 @@ export class BattleScene {
       done();
       return;
     }
+    // M1 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): machiny oblezenicze atakujacego (katapulta, taran,
+    // wieza) NIE atakuja jednostek. Katapulta niszczy wylacznie mury (_attackWallTile), taran bramy (_attackGate),
+    // wieza tylko wchodzi na mur. Kontrbateria obrony (katapulta strony obrony) jest poza ta regula.
+    if (attacker.side === 'atk' && isSiegeUnit(attacker.bu)) { done(); return; } // /*SIEGE_NO_UNIT_STRIKE*/
     // R-WEB-BATTLE-FULL-MOVE-THEN-STRIKE-AT-END-Q1 (decyzja wlasciciela 2026-11-15): po pierwszym zderzeniu wrecz
     // (zatrzask _meleeLatched) jednostka zadaje CO NAJWYZEJ JEDEN cios na ture, a po ciosie, jesli zostal jej ruch,
     // po ciosie stoi, chyba ze moze stanac na korzystniejszym katem wzgledem tego samego wroga (_continueAfterStrike, decyzja 2026-12-05 Q64=A).
@@ -9382,6 +9411,8 @@ export class BattleScene {
     attacker.struckMelee = !shoots;
     if (shoots) this._doRangedAttack(attacker, defender, done);
     else {
+      // M2: jednostka lądowa pod murem, ktora go nie sforsowala, nie atakuje wrecz w sciane (stoi do otwarcia bramy/wiezy).
+      if (this._meleeBlockedByWall(attacker, defender)) { done(); return; } // /*LAND_NO_WALL_MELEE*/
       // HYBRYDA (B3, Q83=A): dojscie do wroga, potem JEDNA salwa wszystkich oszczepow, potem cios wrecz w tej samej akcji.
       // Zwiazana (zwarta) hybryda nie rzuca (Z1) -- bije wrecz jak zwykla piechota.
       if (isHybridSalvo(attacker.bu) && attacker.ammoLeft > 0 && this._liveEngagers(attacker).length === 0) {
@@ -9416,6 +9447,10 @@ export class BattleScene {
     const link = (x: RuntimeBattleUnit, y: RuntimeBattleUnit): void => {
       if (isRomanManipleExempt(x)) return; // /*ROMAN_EXEMPT_LINK*/
       if (isMeleeCavalryExempt(x)) return; // /*CAV_EXEMPT_LINK*/
+      // M1 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): machiny oblezenicze sa poza zasada zblokowania -- nie sa wiazane i nie wiaza.
+      if (isSiegeUnit(x.bu) || isSiegeUnit(y.bu)) return; // /*SIEGE_MACHINE_EXEMPT_LINK*/
+      // M2: lucznik na murze zblokowany w zwarciu dopiero, gdy wrog wszedl na mur albo atakuje z wiezy.
+      if (this._wallArcherLinkBlocked(x, y)) return; // /*WALL_ARCHER_EXEMPT_LINK*/
       if (!x.engagedWith) x.engagedWith = [];
       if (!x.engagedWith.includes(y)) x.engagedWith.push(y);
     };
@@ -9828,6 +9863,12 @@ export class BattleScene {
     else if (hitArc === 'rear') extraMorale += MORALE_REAR_HIT;
     if (!ranged && attacker.mounted && meleeCharge) extraMorale += MORALE_CHARGE_HIT;
 
+    // M1: katapulta zaatakowana wrecz ginie od pierwszego ciosu; taran i wieza oblezna od pierwszego ciosu nie gina.
+    if (!ranged && this._isCatapult(defender.bu)) defender.bu.hp = 0; // /*CATA_MELEE_ONE_BLOW*/
+    else if (!ranged && isSiegeUnit(defender.bu) && !defender.siegeFirstBlowTaken) {
+      defender.siegeFirstBlowTaken = true;
+      if (defender.bu.hp <= 0) defender.bu.hp = 1; // /*RAM_TOWER_SURVIVE_FIRST_BLOW*/
+    }
     return this._resolveBlowOutcome(attacker, defender, dmg, extraMorale);
   }
 
@@ -9900,6 +9941,10 @@ export class BattleScene {
   private _defenderCounters(defender: RuntimeBattleUnit, _attacker: RuntimeBattleUnit): boolean {
     if (defender.dead || defender.fadingOut || defender.routed) return false;
     if (defender.bu.hp <= 0) return false;
+    // M2: jednostka lądowa pod murem nie kontratakuje wrecz wroga stojacego na murze (ta sama blokada co w ataku).
+    if (this._meleeBlockedByWall(defender, _attacker)) return false;
+    // M1: machina obleznicza atakujacego nie kontratakuje jednostek (taran/wieza/katapulta zadaja straty tylko murom i bramie).
+    if (defender.side === 'atk' && isSiegeUnit(defender.bu)) return false; // /*SIEGE_NO_COUNTER*/
     // R-WALKA-PRZEWAGA-LICZEBNA-Q1-W2 GOAL 1: JEDEN kontratak na ture obroncy,
     // dla PIERWSZEGO atakujacego w kolejnosci ataku. Sprawdzane PRZED
     // wszystkimi pozostalymi warunkami dotyczacymi typu jednostki i BEZ
@@ -10009,7 +10054,9 @@ export class BattleScene {
     // Throwing this pilum costs one round of ammunition. Once it runs out
     // the unit can no longer shoot (canShoot -> false) and fights in melee.
     // (B6: Legionista has Ilosc pociskow = 2 -> throws 2 pila, then sword.)
-    if (Number.isFinite(attacker.ammoLeft)) {
+    // P1 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): jednostki obroncy w bitwie o mury maja NIEOGRANICZONA amunicje.
+    const wallDefenderAmmo = attacker.side === 'def' && this.siegeWallCol >= 0; // /*P1_WALL_DEFENDER_UNLIMITED_AMMO*/
+    if (Number.isFinite(attacker.ammoLeft) && !wallDefenderAmmo) {
       // spend = 1 dla zwyklego rzutu; salwa hybrydy (B3) zuzywa cala pozostala amunicje naraz.
       attacker.ammoLeft = Math.max(0, attacker.ammoLeft - spend);
       this._updateAmmoBar(attacker); // shrink the BLUE ammo bar (empties + hides at 0)

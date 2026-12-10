@@ -27,6 +27,11 @@ const FX: Record<string, { base: string; kat: string }> = {
   FxArcher: { base: 'Łucznik', kat: 'lucznik' },
   FxCavArcher: { base: 'Konnica łucznicza asyryjska', kat: 'konnica' },
   FxChariotArcher: { base: 'Rydwan egipski', kat: 'rydwan' },
+  // R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1: kopie wierszy machin oblezniczych (units.json Typ "Siege")
+  FxCatapult: { base: 'Katapulta', kat: 'katapulta' },
+  FxRam: { base: 'Taran', kat: 'taran' },
+  FxTower: { base: 'Wieża oblężnicza', kat: 'wieża' },
+  FxWall: { base: 'Wojownik tyrreński', kat: 'miecznik' }, // obronca na murze (rozrozniany w logu od FxMelee)
 };
 let uid = 0;
 function mkBU(side: 'atk' | 'def', fx: string, hp?: number): any {
@@ -314,6 +319,98 @@ async function runScenario(name: string): Promise<any> {
       return { pOrder: p.playerOrder.type, qOrder: qq.playerOrder.type, qTarget: qq.playerOrder.targetId ?? null, e2Id: e2.bu.id, pId: p.bu.id, qId: qq.bu.id, msgs };
     }
     // S9: reczny, zblokowany gracz z rozkazem RUCH: nie przesuwa sie (Z5).
+    // ---- R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1 (M1/M2/P1) ----
+    // Mur: kolumna WALL=40, brama w rzedzie R; kafle muru w rzedach 70..80 (HP 300). Obrona na koronie = onWallWalkway.
+    case 'siege-cata-no-unit-strike': case 'siege-ram-no-unit-strike': case 'siege-tower-no-unit-strike': {
+      const kind = name === 'siege-cata-no-unit-strike' ? 'FxCatapult' : name === 'siege-ram-no-unit-strike' ? 'FxRam' : 'FxTower';
+      const M = mkBU('atk', kind); const D = mkBU('def', 'FxMelee', 1000);
+      const scene = makeScene([M], [D]); const [m] = scene.atk; const [d] = scene.def;
+      // Wszystkie kafle muru wyburzone (pusta mapa HP) i brama otwarta: machina nie ma celu murowego, wiec w bazie wpada w ogolna logike walki z jednostka obok.
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = true;
+      scene.wallTileHp = new Map();
+      parkAll(scene); place(scene, m, 30, R); place(scene, d, 31, R);
+      const { ev } = instrument(scene);
+      const hp0 = d.bu.hp;
+      for (let i = 0; i < 3; i++) await turn(scene, [m, d]);
+      return { kind, hpBefore: hp0, hpAfter: d.bu.hp, dmgToUnit: hp0 - d.bu.hp, meleeEvents: ev.filter(e => e.t === 'melee' && e.id === m.bu.id).length, mEng: (m.engagedWith ?? []).length, dEng: (d.engagedWith ?? []).length };
+    }
+    // M1: katapulta zaatakowana wrecz ginie od pierwszego ciosu; taran i wieza nie gina od pierwszego ciosu.
+    case 'siege-machine-first-blow': {
+      const kind = q.get('kind') ?? 'FxCatapult';
+      const A = mkBU('atk', 'FxMelee', 1000); const M = mkBU('def', kind, Number(q.get('hp') ?? '1000'));
+      const scene = makeScene([A], [M]); const [a] = scene.atk; const [m] = scene.def;
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+      scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      parkAll(scene); place(scene, a, 30, R); place(scene, m, 31, R);
+      scene._doAttack(a, m, () => {}); await wait(2500);
+      return { kind, hpAfter: m.bu.hp, dead: !!m.dead || m.bu.hp <= 0, aEng: (a.engagedWith ?? []).length, mEng: (m.engagedWith ?? []).length };
+    }
+    // M1 (kontrola): zwykla jednostka zaatakowana wrecz nie ginie od pierwszego ciosu.
+    case 'siege-unit-control-first-blow': {
+      const A = mkBU('atk', 'FxMelee', 1000); const D = mkBU('def', 'FxMelee', 1000);
+      const scene = makeScene([A], [D]); const [a] = scene.atk; const [d] = scene.def;
+      parkAll(scene); place(scene, a, 30, R); place(scene, d, 31, R);
+      scene._doAttack(a, d, () => {}); await wait(2500);
+      return { hpAfter: d.bu.hp, dead: !!d.dead || d.bu.hp <= 0 };
+    }
+    // M2: lucznik na murze (bez amunicji, walczy wrecz) NIE wiaze sie z jednostka lądową pod murem.
+    case 'siege-wall-archer-not-locked': {
+      const W = mkBU('def', 'FxArcher'); const A = mkBU('atk', 'FxMelee');
+      const scene = makeScene([A], [W]); const [a] = scene.atk; const [w] = scene.def;
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+      scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      w.onWallWalkway = true; w.ammoLeft = 0;
+      parkAll(scene); place(scene, w, 40, R); place(scene, a, 39, R);
+      const { ev } = instrument(scene);
+      for (let i = 0; i < 3; i++) await turn(scene, [w, a]);
+      return { wEng: (w.engagedWith ?? []).length, aEng: (a.engagedWith ?? []).length, wallMelee: ev.filter(e => e.t === 'melee' && e.id === w.bu.id).length, aHp: a.bu.hp };
+    }
+    // M2 (kontrola dodatnia): gdy wrog wszedl na mur, lucznik na murze zwiera sie.
+    case 'siege-wall-archer-locked-when-climbed': {
+      const W = mkBU('def', 'FxArcher'); const A = mkBU('atk', 'FxMelee');
+      const scene = makeScene([A], [W]); const [a] = scene.atk; const [w] = scene.def;
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+      scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      w.onWallWalkway = true; w.ammoLeft = 0;
+      parkAll(scene); place(scene, w, 40, R); place(scene, a, 40, R - 1); a.onWallWalkway = true;
+      scene._doAttack(a, w, () => {}); await wait(2500);
+      return { wEng: (w.engagedWith ?? []).length, aEng: (a.engagedWith ?? []).length };
+    }
+    // M2: jednostka lądowa pod murem nie uderza wrecz w obrońcę na murze, dopóki brama nie jest otwarta; po otwarciu uderza.
+    case 'siege-land-wall-hold-then-gate': {
+      const W = mkBU('def', 'FxWall', 1000); const A = mkBU('atk', 'FxMelee', 1000);
+      const scene = makeScene([A], [W]); const [a] = scene.atk; const [w] = scene.def;
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+      scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      w.onWallWalkway = true;
+      parkAll(scene); place(scene, w, 40, R); place(scene, a, 39, R);
+      const hp0 = w.bu.hp; const aQ0 = a.q, aR0 = a.r;
+      // Proby ciosu atakujacego w obronce na murze = wpisy logu "FxMelee trafia/chybia ... FxWall".
+      const attemptsOnWall = () => (scene.log ?? []).filter((l: string) => /^FxMelee (trafia FxWall|chybia w FxWall)/.test(l)).length;
+      for (let i = 0; i < 2; i++) await turn(scene, [a, w]);
+      const hpBeforeGate = w.bu.hp;
+      const attemptsBeforeGate = attemptsOnWall();
+      const standsUnderWall = a.q === aQ0 && a.r === aR0;
+      scene.gateOpen = true;
+      for (let i = 0; i < 4; i++) await turn(scene, [a, w]);
+      const attemptsAfterGate = attemptsOnWall() - attemptsBeforeGate;
+      return { hp0, hpBeforeGate, hpAfterGate: w.bu.hp, standsUnderWall, attemptsBeforeGate, attemptsAfterGate };
+    }
+    // M2 (kontrola zwarcia): lucznik na murze z zapasem bije z dystansu; to nie jest zwarcie.
+    // P1: obronca w bitwie o mury nie zuzywa amunicji; kontrola bez murow zuzywa.
+    case 'siege-def-ammo-walls': case 'siege-def-ammo-nowalls': {
+      const W = mkBU('def', 'FxArcher'); const T = mkBU('atk', 'FxMelee');
+      const scene = makeScene([T], [W]); const [t] = scene.atk; const [w] = scene.def;
+      if (name === 'siege-def-ammo-walls') {
+        scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+        scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      }
+      parkAll(scene); place(scene, w, 45, R); place(scene, t, 41, R);
+      w.ammoLeft = 3;
+      scene._doRangedAttack(w, t, () => {}, 1); await wait(1500);
+      scene._doRangedAttack(w, t, () => {}, 1); await wait(1500);
+      return { ammoAfterTwoShots: w.ammoLeft };
+    }
     default: throw new Error('nieznany scenariusz ' + name);
   }
 }
