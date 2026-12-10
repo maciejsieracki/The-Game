@@ -1,0 +1,63 @@
+{
+ "label": "b7",
+ "mode": "auto",
+ "siege": false,
+ "seed": 7,
+ "timedOut": false,
+ "errors": [],
+ "sec": 46,
+ "r": {
+  "siege": false,
+  "winner": "atakujacy",
+  "isDraw": false,
+  "atkOnMap": 16,
+  "defOnMap": 0,
+  "exportedIds": [
+   "atk0",
+   "atk5",
+   "atk7",
+   "atk9",
+   "atk12",
+   "atk13",
+   "atk14",
+   "atk15",
+   "atk16",
+   "atk17",
+   "atk18",
+   "atk19",
+   "atk22",
+   "atk23",
+   "atk26",
+   "atk27"
+  ],
+  "worldIds": [
+   "atk0",
+   "atk5",
+   "atk7",
+   "atk9",
+   "atk12",
+   "atk13",
+   "atk14",
+   "atk15",
+   "atk16",
+   "atk17",
+   "atk18",
+   "atk19",
+   "atk22",
+   "atk23",
+   "atk26",
+   "atk27"
+  ],
+  "rosterSizes": [
+   28,
+   28
+  ],
+  "rounds": 19,
+  "exportedSurvivors": 16,
+  "loserSurvivorsExported": 0,
+  "loserDead": 28,
+  "loserOnMap": 0,
+  "loserRetreatDistances": [],
+  "loserDeadStillOnMap": 0
+ }
+}

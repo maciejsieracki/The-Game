@@ -1,0 +1,69 @@
+== logs/base3-skip-s0.log
+base3 skip siege0 seed1 sec=8 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base3 skip siege0 seed2 sec=6 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base3 skip siege0 seed3 sec=8 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+base3 skip siege0 seed4 sec=8 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base3 skip siege0 seed5 sec=10 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base3 skip siege0 seed6 sec=11 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base3 skip siege0 seed7 sec=12 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base3 skip siege0 seed8 sec=8 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+base3 skip siege0 seed9 sec=8 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+base3 skip siege0 seed10 sec=10 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+== logs/b7-skip-s0.log
+b7 skip siege0 seed1 sec=15 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege0 seed2 sec=12 winner=obronca draw=false loserDead=25 loserSurv=3 loserOnMap=3 dist=[2,2,2] err=0 to=false
+b7 skip siege0 seed3 sec=11 winner=obronca draw=false loserDead=25 loserSurv=3 loserOnMap=3 dist=[2,2,2] err=0 to=false
+b7 skip siege0 seed4 sec=13 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege0 seed5 sec=9 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege0 seed6 sec=13 winner=obronca draw=false loserDead=23 loserSurv=5 loserOnMap=5 dist=[2,2,2,2,2] err=0 to=false
+b7 skip siege0 seed7 sec=10 winner=obronca draw=false loserDead=25 loserSurv=3 loserOnMap=3 dist=[2,2,2] err=0 to=false
+b7 skip siege0 seed8 sec=9 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege0 seed9 sec=10 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege0 seed10 sec=9 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+== logs/base2-skip-s1.log
+base2 skip siege1 seed1 sec=7 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed2 sec=8 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed3 sec=5 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed4 sec=9 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed5 sec=5 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed6 sec=8 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed7 sec=9 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed8 sec=10 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed9 sec=6 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base2 skip siege1 seed10 sec=7 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+== logs/b7-skip-s1.log
+b7 skip siege1 seed1 sec=29 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed2 sec=25 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed3 sec=26 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed4 sec=23 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed5 sec=20 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed6 sec=28 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed7 sec=31 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed8 sec=25 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed9 sec=25 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 skip siege1 seed10 sec=34 winner=remis draw=true loserDead=0 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+== logs/base-auto-s0.log
+base auto siege0 seed1 sec=50 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+base auto siege0 seed2 sec=37 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base auto siege0 seed3 sec=42 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+base auto siege0 seed4 sec=34 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base auto siege0 seed5 sec=47 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base auto siege0 seed6 sec=50 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base auto siege0 seed7 sec=50 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+base auto siege0 seed8 sec=45 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+base auto siege0 seed9 sec=36 winner=obronca draw=false loserDead=25 loserSurv=3 loserOnMap=3 dist=[2,2,2] err=0 to=false
+base auto siege0 seed10 sec=55 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+== logs/b7-auto-s0.log
+b7 auto siege0 seed1 sec=31 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 auto siege0 seed2 sec=37 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 auto siege0 seed3 sec=35 winner=obronca draw=false loserDead=26 loserSurv=2 loserOnMap=2 dist=[2,2] err=0 to=false
+b7 auto siege0 seed4 sec=31 winner=obronca draw=false loserDead=26 loserSurv=2 loserOnMap=2 dist=[2,2] err=0 to=false
+b7 auto siege0 seed5 sec=37 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+b7 auto siege0 seed6 sec=35 winner=obronca draw=false loserDead=24 loserSurv=4 loserOnMap=4 dist=[2,2,2,2] err=0 to=false
+b7 auto siege0 seed7 sec=46 winner=atakujacy draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 auto siege0 seed8 sec=34 winner=obronca draw=false loserDead=23 loserSurv=5 loserOnMap=5 dist=[2,2,2,2,2] err=0 to=false
+b7 auto siege0 seed9 sec=21 winner=obronca draw=false loserDead=28 loserSurv=0 loserOnMap=0 dist=[] err=0 to=false
+b7 auto siege0 seed10 sec=30 winner=obronca draw=false loserDead=27 loserSurv=1 loserOnMap=1 dist=[2] err=0 to=false
+== logs/b7-rerun.log
+b7rep skip siege0 seed2 sec=9 winner=obronca draw=false loserDead=25 loserSurv=3 loserOnMap=3 dist=[2,2,2] err=0 to=false
+b7rep skip siege0 seed6 sec=9 winner=obronca draw=false loserDead=23 loserSurv=5 loserOnMap=5 dist=[2,2,2,2,2] err=0 to=false
