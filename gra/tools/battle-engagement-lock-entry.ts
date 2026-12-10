@@ -327,6 +327,8 @@ async function runBattle(): Promise<any> {
   scene.renderer.setPixelRatio(0.1); scene.renderer.render = () => {};
   const V: string[] = [];
   const stat: Record<string, any> = { lockedStrikes: 0, lockedMovesAttempted: 0, moves: 0, melee: 0, ranged: 0, romanHops: 0, latchRound: -1, rangedWhileEngaged: 0, strikesOnNonFirst: 0, postStrikeMoveNonExempt: 0, wrongTarget: 0,
+    // konnica zwarciowa (Q108=B): ciosy, zwiazania przez wroga (ma byc 0) i ruchy po ciosie wrecz (ma byc > 0 przy zmianie)
+    cavStrikes: 0, cavBound: 0, cavHops: 0,
     // B3 (salwa hybryd): niezmienniki liczone na zdarzeniach silnika; stan kazdej jednostki hybrydowej.
     salvos: 0, salvoLog: [] as any[], hybSalvoUnits: 0, hybMeleeUnits: 0, hybEngagedNoSalvo: 0, hybNonAdj: 0, hybShotNoSpend: 0, hybMeleeBeforeSalvoRound: 0, salvoUnfollowed: 0 };
   const exemptNames = new Set(['hastati', 'evocati', 'triari']);
@@ -338,7 +340,12 @@ async function runBattle(): Promise<any> {
   const pendingSalvo = new Map<string, number>(); // id -> runda salwy, dopoki nie nastapi cios wrecz tej jednostki
   const salvoIds = new Set<string>();
   const hybMeleeIds = new Set<string>();
-  const isExempt = (u: any) => exemptNames.has(String(u.bu.stats?.['Jednostka'] ?? '').toLowerCase());
+  // R-WEB-BATTLE-CAVALRY-MELEE-HIT-AND-RUN-EXCEPTION-Q1 (Q108=B): konnica zwarciowa (bez ataku dystansowego, nie rydwan) to wyjatek
+  // jak Rzymianie: nie jest wiazana przez wroga i po ciosie wrecz moze odskoczyc. Lista NIEZALEZNA od kodu gry (nazwy z units.json):
+  // Konnica, Jezdziec chinski, Konnica lancowa asyryjska. Konnica strzelecka (Konnica lucznicza, Jezdziec z oszczepami) i rydwany poza lista.
+  const CAV_MELEE = new Set(['konnica', 'jezdziec chinski', 'konnica lancowa asyryjska']);
+  const isCav = (u: any): boolean => CAV_MELEE.has(normN(String(u.bu.stats?.['Jednostka'] ?? u.bu.nazwa ?? '')));
+  const isExempt = (u: any) => exemptNames.has(String(u.bu.stats?.['Jednostka'] ?? '').toLowerCase()) || isCav(u);
   const adjEng = (u: any) => scene._liveEngagers(u).filter((e: any) => scene._canStrikeTargetFrom(u, u.q, u.r, e));
   const oMove = scene._doMove.bind(scene);
   scene._doMove = (ru: any, c: number, r: number, done: () => void) => {
@@ -347,6 +354,7 @@ async function runBattle(): Promise<any> {
       if (!ru.routed && adjEng(ru).length > 0) { stat.lockedMovesAttempted++; V.push(`ruch zblokowanej ${ru.bu.id} r${scene.roundNo}`); }
       if (!ru.routed && ru.struckRound === scene.roundNo && ru.struckMelee && !isExempt(ru)) { stat.postStrikeMoveNonExempt++; V.push(`ruch po ciosie wrecz nie-wyjatku ${ru.bu.id} r${scene.roundNo}`); }
       if (!ru.routed && ru.struckRound === scene.roundNo && ru.struckMelee && isExempt(ru)) stat.romanHops++;
+      if (!ru.routed && ru.struckRound === scene.roundNo && ru.struckMelee && isCav(ru)) stat.cavHops++;
     }
     return oMove(ru, c, r, done);
   };
@@ -354,6 +362,7 @@ async function runBattle(): Promise<any> {
   scene._doMeleeAttack = (a: any, d: any, done: () => void) => {
     if (!scene._autoBatchPlanning) {
       stat.melee++;
+      if (isCav(a)) stat.cavStrikes++;
       // atak zblokowanej jednostki idzie w pierwszego wiazacego w zasiegu (Q100); porownanie z ZYWYM stanem tuz przed ciosem (engagedWith juz zawiera d)
       const eng = (a.engagedWith ?? []).filter((e: any) => !e.dead && !e.fadingOut && !e.removed && !e.routed && scene._canStrikeTargetFrom(a, a.q, a.r, e));
       if (eng.length > 1 && eng[0] !== d) { stat.wrongTarget++; V.push(`cel nie jest pierwszym wiazacym ${a.bu.id}->${d.bu.id} (pierwszy ${eng[0].bu.id})`); }
@@ -373,7 +382,10 @@ async function runBattle(): Promise<any> {
       if (a.ammoLeft > 0) { stat.hybEngagedNoSalvo++; V.push(`hybryda ${a.bu.id} zwiera sie wrecz bez salwy (zapas ${a.ammoLeft})`); }
       if (hexD(a, d) > 1) { stat.hybNonAdj++; V.push(`hybryda ${a.bu.id} zwiera sie z odleglosci ${hexD(a, d)}`); }
     }
-    return oEngage(a, d);
+    const res = oEngage(a, d);
+    // konnica zwarciowa nie moze byc wiazana przez wroga (wyjatek Q108=B): zywy wiazacy = naruszenie
+    if (!scene._autoBatchPlanning) for (const x of [a, d]) if (isCav(x) && scene._liveEngagers(x).length > 0) { stat.cavBound++; V.push(`konnica zwiazana ${x.bu.id}`); }
+    return res;
   };
   const oRanged = scene._doRangedAttack.bind(scene);
   scene._doRangedAttack = (a: any, d: any, done: () => void, spend?: number) => {
