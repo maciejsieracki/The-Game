@@ -3931,8 +3931,8 @@ async function boot(): Promise<void> {
         .filter(g => Object.prototype.hasOwnProperty.call(priceable, g.key))
         .map(g => ({
           id: g.key,
-          // Prezentacja jak w kategoriach „Dobra handlowe" (R-WEB-UI-RESOURCE-ZERO-MARK, r2):
-          // surowiec dostępowy (Sól/Koń/Żelazo) bez „×0". Klucz `id` i ilość bez zmian.
+          // Prezentacja jak w kategoriach „Dobra handlowe" (Q122=B, SALTFIX): Sól/Koń/Żelazo
+          // z „×N" także „×0" (formatTradeGoodDisplayLabel). Klucz `id` i ilość bez zmian.
           label: priceableGoodOptionLabel(g),
         }));
     }

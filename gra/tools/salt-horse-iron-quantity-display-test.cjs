@@ -91,5 +91,14 @@ const measure = {
 console.log('  MEASURE salt-horse-iron-catalogs:', JSON.stringify(measure));
 ok(measure.quantity_ilosc.length === ACCESS.length, 'POMIAR: Sól/Koń/Żelazo mają pozycję ilościową (surowiec_ilosc) w katalogu handlu sztukowego');
 
+// STRAŻNIK ŹRÓDŁA (uzupełnienie braku testu renderu audiencji, zarzut 4 Evaluatora): moduł audiencji
+// ciągnie DOM/audio, więc nie da się go zbundlować w tym teście. Sprawdzamy więc, że render kategorii
+// nie wraca do helpera ukrywającego „×0" i że pozycja używa etykiety formatTradeGoodDisplayLabel.
+const fsSrc = require('fs');
+const audSrc = fsSrc.readFileSync(path.resolve(__dirname, '..', 'src', 'ui', 'diplomacyAudience.ts'), 'utf8');
+const labelSrc = fsSrc.readFileSync(path.resolve(__dirname, '..', 'src', 'ui', 'diplomacyGoodsLabel.ts'), 'utf8');
+ok(!/goodsCategoryDisplayLabel|NO_COUNT_DISPLAY_LABELS/.test(audSrc + labelSrc), 'STRAŻNIK: brak helpera ukrywającego „×0" w audiencji i etykietach dóbr');
+ok(/goodsCategoriesHtml[\s\S]*?esc\(g\)/.test(audSrc), 'STRAŻNIK: render kategorii audiencji wyświetla etykietę dobra przez esc(g)');
+
 console.log(`salt-horse-iron-quantity-display-test: ${pass} pass / ${fail} fail`);
 process.exit(fail === 0 ? 0 : 1);
