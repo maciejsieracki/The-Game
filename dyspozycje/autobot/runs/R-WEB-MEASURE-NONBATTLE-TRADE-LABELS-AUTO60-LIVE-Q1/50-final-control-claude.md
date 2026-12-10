@@ -1,28 +1,28 @@
-STATUS: BLOCK
-DOMAIN: GAME (pomiar; gra/ bez zmian)
+# R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1 — Final Control (runda 4/5)
+
+STATUS: FAIL (pomiar niekompletny; zadanie wraca do Operatora w zwężonym zakresie, patrz NASTĘPNY KROK)
+DOMAIN: GAME (pomiar; gra/ nietknięta)
 TEMAT: R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1
-GOAL: P1 (AUTO 60 tur, baza 12af28608 vs kandydat 26724737a, liczniki handlu per surowiec), P2 (render live listy ofert), P3 (zapis->wczytanie z oferta rudy zelaza), tabela baza vs kandydat i werdykt.
-ZMIANY/COMMIT: weryfikowany bbd8c19fe6c7a9d4173083ab0c2bb22207a45662. git merge-base --is-ancestor 26724737a bbd8c19fe = OK. git diff --stat 26724737a bbd8c19fe = 1 plik (30-obrona-claude.md, +31). Zmian w gra/ = 0 (git diff --name-only -- gra = 0 plikow). Allowlista zachowana (tylko runs/<ID>/).
-TESTY: nie uruchamiano tsc ani 5 bramek referencyjnych: kandydat nie zawiera zmiany kodu wzgledem 26724737a, wiec wyniki bylyby identyczne z baza i nie sa dowodem pracy tematu. Brak testow tematu (pomiarow) do uruchomienia: harness i buildy nie istnieja. P1/P2/P3: NIE ZMIERZONO.
+GOAL: baza 12af28608 vs kandydat gry 26724737a: AUTO 60 tur (handel, sojusze, wojny) + etykiety live (P2) + zapis/wczytanie z rudą żelaza (P3), na maksimum ustawień.
+ZMIANY/COMMIT: oceniany d0afa9def15f1cbe1585925f2ff046bf0251d015 (potomek 9184d153c; baza gałęzi f9d97307d = origin/main). Dwa commity pomiarowe dotykają wyłącznie runs/<ID>/** (13 plików, +4083). git diff f9d97307d..d0afa9def dla gra/, gra-robocza/, docs/ jest PUSTY: gra/ nietknięta, allowlista zachowana.
+UWAGA SHA: kandydat gry 26724737a NIE jest przodkiem d0afa9def (merge-base --is-ancestor = kod 1). Commit pomiarowy to osobna linia; kod kandydata jest tylko w bundlu /home/user/vb-cand. Bramki tsc i 5 referencyjnych oraz testy tematu: NIE URUCHOMIONO (zero zmian kodu gry względem main).
 
-OCENA ZARZUTOW EVALUATORA (bez etykiet rol):
-1. Kandydat identyczny z baza: argument literalny bledny (porownanie 26724737a z samym soba), ale wniosek zasadny: wzgledem 26724737a kandydat dodaje tylko raport Obrony; wzgledem 12af28608 (baza pomiaru) roznica to lancuch niebitewny bedacy PRZEDMIOTEM pomiaru, nie praca Operatora. Brak commita z praca pomiarowa i raportu 10-operator. NAPRAW (FAIL).
-2. Brak wynikow P1 (60 tur): potwierdzony przez Obrone. NAPRAW.
-3. Brak licznikow transakcji per surowiec i umow AI<->AI / AI<->gracz: potwierdzony; wymaga decyzji orkiestratora (hak tylko do odczytu w gra/src za ?civTest=1) albo oznaczenia NIE ZMIERZONO. NAPRAW/decyzja.
-4. Brak P2 (render live, PNG): potwierdzony. NAPRAW.
-5. Brak P3: potwierdzony. NAPRAW.
-6. Brak tabeli, werdyktu, konfiguracji maksimum: potwierdzone; Obrona podala konfiguracje czesciowo (trudny, dyplomacja trudna, 8 AI, koszt wysoki); suwak Pracy 100% i mapa Duzy niepotwierdzone. NAPRAW.
+## Ocena zarzutów
 
-Obrona nie obalila zadnego zarzutu merytorycznie; sama przyznala brak pomiarow. Jej raport rzetelnie oznacza NIE ZMIERZONO, ale nie dostarcza celu tematu.
+1. P2 (render live) niewykonany: POTWIERDZONE (brak PNG, raport: NIE ZMIERZONO). Główny cel tematu. FAIL.
+2. P3 (zapis→wczytanie z rudą żelaza) niewykonany: POTWIERDZONE.
+3. Brak liczników handlu i umów: POTWIERDZONE (summary.json: aiOffersRejectAttempts=0, brak tabeli handlu). Hak w gra/ zakazany w temacie, więc to osobny temat. Nagłówek operatora PASS-WITH-NOTES jest zawyżony.
+4. Ustawienia nie na maksimum: POTWIERDZONE z surowych plików: oba summary.json mają diplomacyWarLevel="latwa" (mimo --diplo trudna) i mapSizeArg="Standardowy". Przyczynę podaną przez obronę (hook startGame ignoruje te pola) przyjmuję, ale pomiar nie spełnia zasady testowania na maksimum. Trudność AI hard i koszt jednostek wysoki potwierdzone.
+5. Jedno ziarno (4242), jedna próba, brak mediany tury: POTWIERDZONE (wallSec 392 vs 353 s to pojedyncza próba, bez wniosku).
+6. Weryfikacja bundli: twierdzenie operatora o niewykonalności nietrafne wg obrony (vb-base „Wybrzeże lub morze”, vb-cand „Płytkie morze lub morze”); sam bundli nie sprawdzałem (katalogi spoza repo): NIE ZWERYFIKOWANO przeze mnie. Skrypty: bash -n 2/2 OK, node --check analiza.cjs OK.
+7. SHA: w obronie rozdzielone, w raporcie operatora nadal mylące.
 
-BLOKADY:
-- B1: brak licznika transakcji handlu per surowiec (decyzja orkiestratora: hak odczytowy w gra/src za ?civTest=1 albo NIE ZMIERZONO dla licznikow).
-- B2: brak zweryfikowanych buildow bazy 12af28608 i kandydata 26724737a (SHA bundli /home/user/vb-base, vb-cand niepotwierdzone).
-- B3: harness ALLYDIAG (refs/keep/ALLYDIAG-r1-fc f99101e41) wymaga przepiecia sciezek; maksimum ustawien niepelnie potwierdzone.
-- B4: P2/P3 nie uruchomione.
-Blokady techniczne/procesowe (poza B1) wracaja do Operatora z tym samym ID.
+## Co jest wiarygodne
 
-NIE ZMIERZONO: P1 (wszystkie wielkosci), P2, P3, PNG, tabela baza vs kandydat. Werdykt "bez regresji"/"regresja": NIE WYDANO.
-RUNDY: 4/5 zuzyte (to jest kontrola r4). Ostatni werdykt: BLOCK. Po r5 bez dostarczenia = LIMIT-5-EXCEEDED i decyzja orkiestratora/wlasciciela (np. zawezenie zakresu do P1 seed 4242 bez licznikow per surowiec).
-NASTEPNY KROK: orkiestrator rozstrzyga B1; Operator (r5) buduje bundle baza/kandydat z weryfikacja SHA, przepina ALLYDIAG, P1 seed 4242 kolejno (nohup, jeden Chromium), potem P2/P3; raport 10-operator-claude.md z commitem.
+P1, ziarno 4242, 60 tur, mapa Standardowy, dyplomacja łatwa (nie trudna): baza i kandydat dały identyczną analizę (JSON różni się tylko nazwą katalogu): wojny AI↔AI 3 start / max 2, t40: 2, t60: 1; wojny z graczem 1/1; sojusz AI↔AI 1 (para 4-7, t56); wojna epoki 1. Wniosek wąski: brak różnicy w sojuszach i wojnach dla tej konfiguracji. To NIE jest werdykt „bez regresji” dla handlu ani etykiet.
+
+TESTY: własne: is-ancestor (kod 1), diff gra/docs puste, bash -n 2/2 OK, node --check OK, porównanie summary/analiza baza vs kandydat; tsc i bramki NIE URUCHOMIONO.
+BLOKADY: P2, P3, liczniki handlu/umów, ziarno 7, maksimum (dyplomacja trudna, mapa Duży, suwak Pracy 100%) wymagają haka w gra/ lub osobnego harnessu live.
+RUNDY: 4/5
+NASTĘPNY KROK: Operator, runda 5 (ostatnia), zakres zwężony i wykonalny bez gra/: (a) P2 krótkim skryptem Playwright na bundlu kandydata: lista ofert Sól/Koń/Żelazo ×N (także ×0), Ruda miedzi i Ruda żelaza jako osobne pozycje, etykieta „Ruda żelaza”, „Polarny”, ≤2 PNG; (b) P3 zapis→wczytanie z ofertą rudy żelaza; (c) P1 opisać jako tylko 4242/łatwa/Standardowy. Liczniki handlu i maksimum ustawień: osobny temat z hakiem w gra/ (decyzja orkiestratora). Brak P2/P3 w rundzie 5 = LIMIT-5-EXCEEDED z DECISION_REQUIRED.
 DEPLOY/PUSH: NIE WYKONANO
