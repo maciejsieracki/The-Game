@@ -68,8 +68,23 @@ if (M) {
   check('(b) kandydat: zerowe Zaufanie i stosunki -> wchodzi', () => {
     eq(M.isCoalitionCandidate(OBCY({})), true);
   });
-  check('(b) kandydat: Zaufanie > 0 -> nie wchodzi', () => {
-    eq(M.isCoalitionCandidate(OBCY({ zaufanieDoGracza: 1 })), false);
+  check('(b) próg Zaufania: parametr progZaufaniaKoalicji = 10 (Q128=B)', () => {
+    eq(M.COALITION_PARAMS.progZaufaniaKoalicji, 10, 'prog');
+  });
+  check('(b) kandydat: Zaufanie 5 (niskie, < 10) -> wchodzi', () => {
+    eq(M.isCoalitionCandidate(OBCY({ zaufanieDoGracza: 5 })), true);
+  });
+  check('(b) kandydat: Zaufanie 9 (tuż poniżej progu) -> wchodzi', () => {
+    eq(M.isCoalitionCandidate(OBCY({ zaufanieDoGracza: 9 })), true);
+  });
+  check('(b) kandydat: Zaufanie 10 (= próg) -> nie wchodzi', () => {
+    eq(M.isCoalitionCandidate(OBCY({ zaufanieDoGracza: 10 })), false);
+  });
+  check('(b) kandydat: Zaufanie 15 -> nie wchodzi', () => {
+    eq(M.isCoalitionCandidate(OBCY({ zaufanieDoGracza: 15 })), false);
+  });
+  check('(b) próg z parametru, nie z kodu: prog 0 -> Zaufanie 5 nie wchodzi (mutant: próg wpisany na stałe)', () => {
+    eq(M.isCoalitionCandidate(OBCY({ zaufanieDoGracza: 5 }), Object.assign({}, M.COALITION_PARAMS, { progZaufaniaKoalicji: 0 })), false);
   });
   check('(b) kandydat: sojusznik gracza -> nie wchodzi', () => {
     eq(M.isCoalitionCandidate(OBCY({ jestSojusznikiemGracza: true })), false);
@@ -125,9 +140,10 @@ if (M) {
     eq(d.powod, 'lider', 'powod');
   });
 
-  check('(h) rozpad: pokój z graczem albo Zaufanie > 0 -> uczestnik odpada', () => {
+  check('(h) rozpad: pokój z graczem albo Zaufanie >= próg (10) -> uczestnik odpada', () => {
     eq(M.coalitionMemberBreaks(OBCY({ wPokojuZGraczem: true })), true, 'pokoj');
-    eq(M.coalitionMemberBreaks(OBCY({ zaufanieDoGracza: 3 })), true, 'zaufanie');
+    eq(M.coalitionMemberBreaks(OBCY({ zaufanieDoGracza: 10 })), true, 'zaufanie 10');
+    eq(M.coalitionMemberBreaks(OBCY({ zaufanieDoGracza: 5 })), false, 'zaufanie 5 trwa');
     eq(M.coalitionMemberBreaks(OBCY({})), false, 'trwa');
   });
 
@@ -208,10 +224,11 @@ if (M) {
     const wojna = tick({ turn: 40, state: st, candidates: [OBCY({ id: 1, sila: 405 }), OBCY({ id: 2, sila: 405, wWojnieZGraczem: true })] });
     eq(wojna.wypowiedz.length, 0, 'obaj już w wojnie');
   });
-  check('tick: rozpad przy pokoju uczestnika, przy Zaufaniu > 0, na Łatwym i przy fladze OFF', () => {
+  check('tick: rozpad przy pokoju uczestnika, przy Zaufaniu >= 10, na Łatwym i przy fladze OFF', () => {
     const st = tick({}).state;
     eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, wPokojuZGraczem: true }), PARA[1]] }).event, 'rozpad', 'pokoj');
-    eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, zaufanieDoGracza: 4 }), PARA[1]] }).event, 'rozpad', 'zaufanie');
+    eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, zaufanieDoGracza: 10 }), PARA[1]] }).event, 'rozpad', 'zaufanie 10');
+    eq(tick({ turn: 20, state: st, candidates: [OBCY({ id: 1, sila: 405, zaufanieDoGracza: 5 }), PARA[1]] }).event, 'brak', 'zaufanie 5 trwa (brak migotania)');
     eq(tick({ turn: 20, state: st, difficulty: 'easy' }).event, 'rozpad', 'easy');
     eq(tick({ turn: 20, state: st }).event, 'brak', 'trwa');
     M.setCoalitionEnabledForTest(false);
