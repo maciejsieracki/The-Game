@@ -1775,7 +1775,7 @@ import {
 import {
   isWarLimitEnabled, parseTypWojny, setWarLimitEnabledForTest, warLimitAllows, type TypWojny,
   getWarTypFromMeta, withWarTyp, collectWarTypes, isWarForLimit, type WarPairRow,
-  type PendingPrincipalWar, pendingPrincipalCounts,
+  type PendingPrincipalWar, pendingPrincipalCounts, sharedWarCapAllows,
 } from './game/diplomacy-war-limit';
 import {
   addWarBattlePoints, resetWarBattlePoints, grantTributeBonus, loadMilitaryStrengthParams,
@@ -14629,14 +14629,30 @@ async function boot(): Promise<void> {
       };
     }
 
+    /** R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1: licznik odmów sufitu wspólnej wojny (sw_declare=sufit_wspolnej), tylko odczyt pomiaru. */
+    let sharedWarCapRefusalsLacznie = 0;
+
     /** Deklaracja wojny B→X przez wspólną propozycję: bez kary Wiarygodności (dopisek 5),
      * z tym samym łańcuchem skutków co zwykłe wypowiedzenie (zerwanie traktatów, obowiązki sojuszników). */
+    // Q120=A (R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1): przyłączenie się do wspólnej wojny nie podlega
+    // limitowi wojen (ani przyłączającemu się, ani atakowanemu) i tagowane 'wspolna' nie zajmuje miejsca w limicie.
+    // Sojusznicy wciągnięci wojną zostają przy typie 'naturalna' (zakres GOAL bez zmian względem bazy).
     function declareSharedWarOnX(b: number, x: number): boolean {
-      if (!warLimitAllowsDeclaration(b, x, 'naturalna')) return false;
+      // R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1 (Q124=C): B nie dołącza do drugiej wspólnej wojny naraz.
+      let bSharedWars = 0;
+      for (const o of allPowerOwnerIds()) {
+        if (o === b || getDiploRelation(b, o).status !== 'wojna') continue;
+        if (getWarTypFromMeta(getDiploPairMeta(b, o)) === 'wspolna') bSharedWars++;
+      }
+      if (!sharedWarCapAllows(bSharedWars)) {
+        // Osobny licznik odmowy (klucz pomiaru sw_declare=sufit_wspolnej), skumulowany jak liczniki toru sojuszy.
+        sharedWarCapRefusalsLacznie++;
+        return false;
+      }
       breakTreatiesOnWar(b, x, false, { bezKary: true });
       applyAllianceObligationsOnWar(b, x);
       setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
-      setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'naturalna'));
+      setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'wspolna'));
       zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');
       return true;
     }
@@ -26795,6 +26811,8 @@ async function boot(): Promise<void> {
       naCywilizacje: Array<{ owner: number; n: number }>;
       proby: number;
       odmowy: number;
+      /** Odmowy sufitu wspólnej wojny (sw_declare=sufit_wspolnej), skumulowane. */
+      odmowySufituWspolnej: number;
       wojnyAiAi: number;
       sojuszeAiAi: number;
       powodyOdmow: Array<{ powod: string; n: number }>;
@@ -26837,6 +26855,7 @@ async function boot(): Promise<void> {
         naCywilizacje: owners.map(oid => ({ owner: oid, n: liczba.get(oid) ?? 0 })),
         proby: aiAiAllianceProbyLacznie,
         odmowy: aiAiAllianceOdmowyLacznie,
+        odmowySufituWspolnej: sharedWarCapRefusalsLacznie,
         wojnyAiAi: wojny,
         sojuszeAiAi,
         powodyOdmow: Array.from(aiAiAllianceOdmowyPowody.entries())

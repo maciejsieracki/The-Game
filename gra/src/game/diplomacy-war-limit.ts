@@ -13,7 +13,7 @@ import warLimitParamsJson from '../../data/diplomacy-war-limit-params.json';
 import type { DiploPairMeta } from './diplomacy-pn-engine';
 
 /** Typ wojny. Brak pola w starym zapisie = 'naturalna' (kompatybilność wsteczna). */
-export type TypWojny = 'epoki' | 'naturalna';
+export type TypWojny = 'epoki' | 'naturalna' | 'wspolna';
 
 export interface WarLimitParams {
   /** Egzekwowanie limitu. false = zachowanie jak dotąd (parytet). */
@@ -24,9 +24,12 @@ export interface WarLimitParams {
   maxWojenNaturalnych: number;
 }
 
-/** Normalizacja: wartość inna niż dokładnie 'epoki' (np. brak pola, null, stary zapis) = 'naturalna'. */
+/** Normalizacja: 'epoki' i 'wspolna' zachowane; inna wartość (brak pola, null, stary zapis) = 'naturalna'.
+ * 'wspolna' = wojna przyłączona przez wspólną propozycję (Q120=A): nie liczy się do limitu. */
 export function parseTypWojny(value: unknown): TypWojny {
-  return value === 'epoki' ? 'epoki' : 'naturalna';
+  if (value === 'epoki') return 'epoki';
+  if (value === 'wspolna') return 'wspolna';
+  return 'naturalna';
 }
 
 /** Parametry z JSON; niepoprawne pola wracają do wartości bezpiecznych (limit 1, flaga off). */
@@ -128,6 +131,9 @@ export function warLimitAllows(
   params: WarLimitParams = WAR_LIMIT_PARAMS,
 ): boolean {
   if (!isWarLimitEnabled(params)) return true;
+  // Q120=A (R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1): wojna wspólna (przyłączenie się do wspólnej wojny
+  // B→X) nie podlega limitowi po żadnej stronie. Sojusznicy wciągnięci wojną mają typ 'naturalna' (bez zmian).
+  if (typ === 'wspolna') return true;
   const max = typ === 'epoki' ? params.maxWojenEpoki : params.maxWojenNaturalnych;
   if (countWarsOfType(attackerWars, typ) >= max) return false;
   if (countWarsOfType(defenderWars, typ) >= max) return false;
@@ -158,4 +164,22 @@ export function pendingPrincipalCounts(
   const partner = pending.a === ownerId ? pending.b : pending.b === ownerId ? pending.a : -1;
   if (partner < 0 || partner === ownerId || partner === pomijany) return false;
   return statusOf(ownerId, partner) !== 'wojna';
+}
+
+/**
+ * R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1 (Q124=C): sufit wojen wspólnych ('wspolna') na komputer.
+ * Komputer B nie przyłącza się do drugiej wspólnej wojny, gdy już prowadzi jedną (łącznie najwyżej
+ * limit naturalnych + 1 wojen z tych typów). Wojna wspólna nadal nie zajmuje miejsca w limicie
+ * 'naturalna'/'epoki'. Flaga limitu OFF = parytet (brak sufitu).
+ */
+export const MAX_WOJEN_WSPOLNYCH_NA_KOMPUTER = 1;
+
+/** Czy komputer z `sharedWarCount` aktywnymi wojnami 'wspolna' może dołączyć do kolejnej wspólnej wojny. */
+export function sharedWarCapAllows(
+  sharedWarCount: number,
+  params: WarLimitParams = WAR_LIMIT_PARAMS,
+  cap: number = MAX_WOJEN_WSPOLNYCH_NA_KOMPUTER,
+): boolean {
+  if (!isWarLimitEnabled(params)) return true;
+  return sharedWarCount < cap;
 }
