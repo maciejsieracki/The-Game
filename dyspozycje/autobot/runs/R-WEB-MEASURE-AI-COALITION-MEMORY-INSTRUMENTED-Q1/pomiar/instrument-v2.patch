@@ -16,7 +16,7 @@
          if (prev) { setCoalitionState(null); }
          return;
        }
-@@ -12948,9 +12950,10 @@
+@@ -12948,9 +12950,24 @@
            refreshD1bHud();
          }
          for (const declarer of plan.wypowiedz) {
@@ -25,12 +25,26 @@
 -          if (diploCrisisWarGateBlocked(declarer, me)) continue;
 +          if (getDiploRelation(declarer, me).status === 'wojna') { console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'juz_wojna' })); state = coalitionMarkDeclared(state, declarer); continue; }
 +          if (isPeaceLockedBetween(declarer, me)) { console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'pokoj_zablokowany' })); continue; }
-+          if (diploCrisisWarGateBlocked(declarer, me)) { console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'bramka_wojen_R1_R2_limit' })); continue; }
++          if (diploCrisisWarGateBlocked(declarer, me)) {
++            let gateDetail: unknown = null;
++            try {
++              gateDetail = {
++                limitNaturalnych_dopuszcza: warLimitAllowsDeclaration(declarer, me, 'naturalna'),
++                multiwarFlag: isWarRulesMultiwarEnabled(),
++                evaluateInterCivWarGate: evaluateInterCivWarGate({ turn, attackerEra: empireEpochForOwner(declarer), attackerWarCount: countActiveWarsForOwnerExcludingBarbarians(declarer), targetIsPlayer: isHuman(me), targetEra: empireEpochForOwner(me), targetWarCount: countActiveWarsForOwnerExcludingBarbarians(me) }),
++                attackerWarCount: countActiveWarsForOwnerExcludingBarbarians(declarer), targetWarCount: countActiveWarsForOwnerExcludingBarbarians(me),
++                attackerEra: empireEpochForOwner(declarer), targetEra: empireEpochForOwner(me),
++                wojnyAtakujacego: allPowerOwnerIds().filter(o => o !== declarer && getDiploRelation(declarer, o).status === 'wojna'),
++              };
++            } catch (e) { gateDetail = String(e); }
++            console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'bramka_wojen_R1_R2_limit', gateDetail }));
++            continue;
++          }
 +          console.log('[COALDBG-DECL] ' + JSON.stringify({ t: turn, declarer, wynik: 'wypowiedziana' }));
            const metaD = getDiploPairMeta(declarer, me);
            setDiploPairMeta(declarer, me, withWarTyp({ ...metaD, wojnaOdTury: turn, n1Zastosowany: false }, 'naturalna'));
            breakTreatiesOnWar(declarer, me, false, { bezKary: true });
-@@ -12970,8 +12973,64 @@
+@@ -12970,8 +12987,64 @@
            wireUnitRendererRingStance();
          }
        }

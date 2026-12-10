@@ -1,0 +1,343 @@
+{
+  "wiersze": 59,
+  "zakresTur": [
+    2,
+    60
+  ],
+  "trudnosc": "hard",
+  "histogramPowodow": {
+    "lider": 26,
+    "brak_uczestnikow": 2,
+    "ok": 16,
+    "suma_sil": 15
+  },
+  "pierwszaTuraPowodu": {
+    "lider": 2,
+    "brak_uczestnikow": 28,
+    "ok": 30,
+    "suma_sil": 46
+  },
+  "turyZWarunkiem": {
+    "lider": 33,
+    "poziomOk": 59,
+    "kand2": 31,
+    "zero2": 31,
+    "sumaOk": 16,
+    "tura40": 21
+  },
+  "maksStosunekGraczaDoNajsilniejszejAi": {
+    "wartosc": 3.503,
+    "tura": 58,
+    "progLidera": 1.2
+  },
+  "maksLiczbaAiZZerowymZaufaniem": {
+    "liczba": 7,
+    "tura": 30
+  },
+  "maksSumaTopKandydatowDoGracza": {
+    "wartosc": 1.592,
+    "tura": 30,
+    "prog": 0.8
+  },
+  "zdarzeniaKoalicji": [
+    {
+      "t": 30,
+      "zdarzenie": "utworzona",
+      "ostrz": false,
+      "wypowiedz": [],
+      "prev": null,
+      "nowy": {
+        "uczestnicy": [
+          1,
+          19,
+          4
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": []
+      }
+    },
+    {
+      "t": 37,
+      "zdarzenie": "brak",
+      "ostrz": true,
+      "wypowiedz": [],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": []
+      }
+    },
+    {
+      "t": 40,
+      "zdarzenie": "brak",
+      "ostrz": false,
+      "wypowiedz": [
+        1,
+        4,
+        19
+      ],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "t": 41,
+      "zdarzenie": "brak",
+      "ostrz": false,
+      "wypowiedz": [
+        1,
+        4
+      ],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "t": 42,
+      "zdarzenie": "brak",
+      "ostrz": false,
+      "wypowiedz": [
+        1,
+        4
+      ],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "t": 43,
+      "zdarzenie": "brak",
+      "ostrz": false,
+      "wypowiedz": [
+        1,
+        4
+      ],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "t": 44,
+      "zdarzenie": "brak",
+      "ostrz": false,
+      "wypowiedz": [
+        1,
+        4
+      ],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "t": 45,
+      "zdarzenie": "brak",
+      "ostrz": false,
+      "wypowiedz": [
+        1,
+        4
+      ],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "t": 46,
+      "zdarzenie": "rozpad",
+      "ostrz": false,
+      "wypowiedz": [],
+      "prev": [
+        1,
+        4,
+        19
+      ],
+      "nowy": null
+    }
+  ],
+  "dziennikGracza": [
+    {
+      "turn": 37,
+      "id": "coalition-warn-37",
+      "title": "Koalicja przeciw tobie: Zulusi, Inkowie, Chińczycy — grozi wojna za 3 tur",
+      "subtitle": "Dobre relacje i sojusze chronią przed osamotnieniem"
+    },
+    {
+      "turn": 40,
+      "id": "war-40-19-0",
+      "title": "Koalicja przeciw liderowi — Chińczycy wypowiedziało wojnę"
+    },
+    {
+      "turn": 46,
+      "id": "coalition-end-46",
+      "title": "Koalicja przeciw tobie rozpadła się",
+      "subtitle": "Zulusi, Inkowie, Chińczycy"
+    }
+  ],
+  "maxLiczbaWpisowPamieciWspolnejWojny": 5,
+  "stanKoalicjiPoTurze": [
+    {
+      "turn": 2,
+      "coal": null
+    },
+    {
+      "turn": 30,
+      "coal": {
+        "uczestnicy": [
+          1,
+          19,
+          4
+        ],
+        "turaUtworzenia": 30,
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "ostrzezono": false,
+        "wypowiedzieli": []
+      }
+    },
+    {
+      "turn": 36,
+      "coal": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaUtworzenia": 30,
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "ostrzezono": false,
+        "wypowiedzieli": []
+      }
+    },
+    {
+      "turn": 37,
+      "coal": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaUtworzenia": 30,
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "ostrzezono": true,
+        "wypowiedzieli": []
+      }
+    },
+    {
+      "turn": 40,
+      "coal": {
+        "uczestnicy": [
+          1,
+          4,
+          19
+        ],
+        "turaUtworzenia": 30,
+        "turaOstrzezenia": 37,
+        "turaWojny": 40,
+        "ostrzezono": true,
+        "wypowiedzieli": [
+          19
+        ]
+      }
+    },
+    {
+      "turn": 46,
+      "coal": null
+    }
+  ]
+}
