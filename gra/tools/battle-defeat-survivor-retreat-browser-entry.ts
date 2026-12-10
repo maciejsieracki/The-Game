@@ -23,7 +23,8 @@ const q = new URLSearchParams(location.search);
 }
 const siege = q.has('siege');
 const mode = q.get('mode') ?? 'skip';
-const armies = buildTestArmies(units, siege ? 'oblezenie_duze' : 'bitwa_duza_pole');
+// r3: ?scenario=<nazwa presetu> (domyslnie 28v28 'bitwa_duza_pole' albo 'oblezenie_duze' przy siege) -- pomiar wielkosci bitwy.
+const armies = buildTestArmies(units, (q.get('scenario') as any) ?? (siege ? 'oblezenie_duze' : 'bitwa_duza_pole'));
 // Slabe armie: bitwa konczy sie lamaniem morale -> przegrani z HP>0 (rout) obecni w wyniku.
 const atkMul = Number(q.get('atkhp') ?? '0.35');
 for (const [side, mul] of [[armies.attacker, atkMul], [armies.defender, Number(q.get('defhp') ?? '0.35')]] as const) {
@@ -75,6 +76,7 @@ function finish(): void {
     siege, winner, isDraw, atkOnMap: world.filter(u => u.ownerId === 0).length, defOnMap: world.filter(u => u.ownerId === 1).length,
     exportedIds: survivors.map(s => String(s.id)), worldIds: world.map(u => u.id),
     rosterSizes: [atkIds.length, defIds.length],
+    rounds: scene.roundNo,
     exportedSurvivors: survivors.length,
     loserSurvivorsExported: loserSurvivorIds.length,
     loserDead: loserDeadIds.length,

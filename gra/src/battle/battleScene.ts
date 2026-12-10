@@ -1446,6 +1446,8 @@ function attackRange(bu: BattleUnit): number {
   const s: Record<string, unknown> = (bu.stats as Record<string, unknown>) ?? {};
   const dyst  = norm(s['missileAttack'] ?? s['Atak dystansowy'], 0);
   const reach = norm(statField(s, 'Zasieg ataku (hex)', 'Zasięg ataku (hex)'), 0);
+  // HYBRYDA (B3, H2, decyzja orkiestratora r2): zasieg wrecz 1; salwa oszczepow tylko w zwarciu, bez wymuszenia zasiegu 2.
+  if (isHybridSalvo(bu)) return 1;
   if (reach >= 2) return Math.round(reach);               // explicit ranged reach
   if (dyst > 0)   return Math.max(DEFAULT_RANGED_REACH, Math.round(reach)); // shooter, default reach
   return 0;                                                // pure melee -> adjacency only
@@ -1490,7 +1492,24 @@ function ammoCount(bu: BattleUnit): number {
  * melee Atak. Decision is deliberately grid-agnostic (B6 preserved).
  */
 function canShoot(ru: RuntimeBattleUnit): boolean {
-  return ru.rangedBase && ru.ammoLeft > 0;
+  // HYBRYDA (B3, Q83=A): piechota z oszczepami nie strzela z dystansu; rzuca WSZYSTKIE oszczepy
+  // jedna salwa dopiero w zwarciu (patrz _doAttack / _doHybridSalvo), wiec dla niej canShoot = false.
+  return ru.rangedBase && ru.ammoLeft > 0 && !isHybridSalvo(ru.bu);
+}
+
+/** Nazwy jednostek hybrydowych "jak Hastati" (Q83=A, H1-H4): salwa wszystkich oszczepow w zwarciu, potem walka wrecz. */
+const HYBRID_SALVO_NAMES: ReadonlySet<string> = new Set([
+  'Hastati', 'Evocati', 'Wojownik germański', 'Thorakites', 'Gaesatae', 'Drużynnik',
+].map(n => normName(n)));
+const _hybridSalvoCache = new WeakMap<BattleUnit, boolean>();
+/** True dla jednostki hybrydowej (po nazwie z listy H1). Triari, Medzaj i champi NIE sa hybrydami. */
+function isHybridSalvo(bu: BattleUnit): boolean {
+  const cached = _hybridSalvoCache.get(bu);
+  if (cached !== undefined) return cached;
+  const n = normName(String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa ?? '')).trim();
+  const res = HYBRID_SALVO_NAMES.has(n);
+  _hybridSalvoCache.set(bu, res);
+  return res;
 }
 
 /**
@@ -1584,6 +1603,26 @@ function isPhalanx(bu: BattleUnit): boolean {
  * Detected by "Typ" === "Siege" in stats (the units.json field set for these
  * three unit types). NAME fallback covers any naming variants.
  */
+/** Wyjatek rzymski (USTALENIA Z3, 2026-12-07): Hastati, Evocati, Triari -- po NAZWIE jednostki, nie po polu "Kultura". */
+const ROMAN_MANIPLE_EXEMPT_NAMES: ReadonlySet<string> = new Set(['hastati', 'evocati', 'triari']);
+function isRomanManipleExempt(ru: RuntimeBattleUnit): boolean {
+  return ROMAN_MANIPLE_EXEMPT_NAMES.has(normName(String((ru.bu.stats as any)?.['Jednostka'] ?? ru.bu.nazwa ?? '')).trim());
+}
+/**
+ * Konnica zwarciowa (Q108=B, R-WEB-BATTLE-CAVALRY-MELEE-HIT-AND-RUN-EXCEPTION-Q1): jednostka konna BEZ ataku dystansowego
+ * (units.json Typ "Mount", "Atak dystansowy" 0 / brak; np. Konnica, Jezdziec chinski, Konnica lancowa asyryjska).
+ * Rydwany i konnica strzelecka (Atak dystansowy > 0, hybryda) sa POZA wyjatkiem -- ich zasady sa osobne.
+ */
+function isMeleeCavalryExempt(ru: RuntimeBattleUnit): boolean {
+  const bu = ru.bu;
+  const name = normName(String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa ?? ''));
+  const cat = normName(String(bu.kategoria ?? ''));
+  // B2c (R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1, decyzja wlasciciela 2026-12-10): rydwany (takze z atakiem dystansowym,
+  // np. Rydwan egipski) maja ten sam wyjatek "uderz i odskocz" co konnica zwarciowa. Zdolnosc strzelania nie jest zmieniana.
+  if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return true;
+  const mounted = normName(String((bu.stats as any)?.['Typ'] ?? '')) === 'mount' || cat === 'konnica';
+  return mounted && attackRange(bu) === 0;
+}
 function isSiegeUnit(bu: BattleUnit): boolean {
   const typ = String((bu.stats as any)?.['Typ'] ?? '').trim();
   if (typ === 'Siege') return true;
@@ -2022,6 +2061,8 @@ interface RuntimeBattleUnit {
   struckTargetId?: string;
   /** Diagnostyka (T3): po ciosie nie bylo dokad isc (brak sciezki do nastepnego wroga) -- reszta ruchu przepadla zgodnie z regula. */
   postStrikeBlocked?: boolean;
+  /** Diagnostyka ruchu po ciosie (R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r4): powod przerwania marszu na lepszy kat. */
+  postStrikeAbort?: string;
   /** Pola odwiedzone przez jednostke w tej rundzie (zywy ruch) -- kontynuacja po ciosie nie wraca na nie (brak ping-ponga). */
   moveTrail?: Set<string>;
   moveTrailRound?: number;
@@ -2047,6 +2088,13 @@ interface RuntimeBattleUnit {
                           // primary shooter with no ammo retreats behind its own line instead of charging.
   ammoLeft:     number;   // throwing projectiles remaining; 0 => fights as pure melee from here on
   ammoMax:      number;   // starting finite ammo (for the ammo bar fraction); Infinity for pure shooters
+  // ZWARCIE (USTALENIA-WLASCICIELA Z1/Z2/D2, 2026-12-07): wrogowie, z ktorymi ta jednostka weszla w zwarcie wrecz
+  // (ona zadala cios WRECZ albo ona go dostala). Zwiazana jednostka nie rusza sie ani nie strzela, dopoki
+  // wiazacy zyje i nie jest rozbity. Puste/undefined = brak zwarcia. Wyjatek rzymski (Z3) nigdy nie wiaze.
+  engagedWith?: RuntimeBattleUnit[];
+  /** Runda, w ktorej zwiazana jednostka juz uderzyla (straznik jednego ciosu na ture w _engagedLockStep). */
+  lockStruckRound?: number;
+  struckMelee?: boolean; // ostatni cios aktywacji byl WRECZ (true) czy strzal (false/undefined); strzal nie wiaze (Z2)
   // OUT-OF-AMMO FALL-BACK tracking (TASK 4): when a PRIMARY shooter first runs
   // dry it records the column it stood on (dryCol). It then retreats only until
   // it is FALLBACK_TILES tiles back from that column OR FALLBACK_TILES tiles from
@@ -2075,6 +2123,8 @@ interface RuntimeBattleUnit {
   // attackers who climbed via a siege tower (onWallWalkway too).
   // Attackers can also get this flag after mounting via a siege tower.
   onWallWalkway: boolean;
+  /** R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1 (M1): czy taran/wieza oblezna przezyla juz pierwszy cios wrecz. */
+  siegeFirstBlowTaken?: boolean;
   playerOrder:   { type: 'none' } | { type: 'hold' } | { type: 'move'; col: number; row: number } | { type: 'attackMove'; col: number; row: number } | { type: 'attack'; targetId: string };
   // --- Tryby recz. sterowania ---
   rangedKite:       boolean; // true = kituje (domyslnie); false = stoi i bije bez cofania
@@ -5920,8 +5970,13 @@ export class BattleScene {
     if (/*PATH_RESERVE*/ true) { // marker mutacji testu behawioralnego (battle-pursuit-move-behavior-test.cjs)
       const truncated = resolutions.filter(r => {
         const it = intents.find(i => i.unitId === r.unitId);
-        return it !== undefined && it.steps.length > r.steps.length
-          && this._findUnitById(r.unitId)?.mounted === true;
+        if (it === undefined || it.steps.length <= r.steps.length) return false;
+        if (this._findUnitById(r.unitId)?.mounted === true) return true;
+        // R-WEB-BATTLE-FLEE-SPEED-VS-PURSUER-REGULAR-UNIT-Q1 (r3): pieszy zwyciezca, ktorego sciezka POSCIGU za rozbitym (uciekajacym)
+        // wrogiem zostala ucieta przez zaakceptowany plan sojusznika (ten sam kafel pierwszego kroku), tez przeplanowuje sie
+        // z zajetymi cudzymi sciezkami zamiast stac w miejscu, gdy uciekinier ucieka. Szyk W19 (piechota nie goni zywej linii)
+        // bez zmian: dotyczy tylko celu ze statusem routed.
+        return /*PURSUIT_REPLAN*/ true && it.targetId !== undefined && this._findUnitById(it.targetId)?.routed === true;
       });
       if (truncated.length > 0) {
         const reserved = new Map<string, string>();
@@ -6191,7 +6246,7 @@ export class BattleScene {
   /**
    * R-WEB-BATTLE-FULL-MOVE-THEN-STRIKE-AT-END-Q1 r5 (zarzut 6 FC): zamrozony plan skonczyl sie / zablokowal przed wyczerpaniem puli MP.
    * Po zatrzasku wzwarcia aktywacja trwa zywo: cios, jesli wrog w zasiegu i jednostka jeszcze nie bila w tej turze; w przeciwnym razie
-   * ruch ku najblizszemu wrogowi (bez drugiego ciosu, bez cofania na pola z tej aktywacji). Brak dokad isc = reszta ruchu przepada (DODATEK 5b).
+   * po ciosie stoi, chyba ze korzystniejszy kat (_continueAfterStrike, Q64=A 2026-12-05): bez drugiego ciosu, bez cofania na pola z tej aktywacji. Brak dokad isc = reszta ruchu przepada (DODATEK 5b).
    * Doktryny Obrona/Ostrzal oraz reczne rozkazy (wylaczone w _fullMoveRuleActive) zostaja bez zmian.
    */
   private _resumeFullMoveAfterPlan(ru: RuntimeBattleUnit, done: () => void): void {
@@ -6252,7 +6307,7 @@ export class BattleScene {
         this._resolveAutoBatchAttack(ru, resolution.targetId, done);
         return;
       }
-      // Plan krotszy niz pula ruchu: po zatrzasku wzwarcia aktywacja trwa zywo (cios w zasiegu / ruch ku najblizszemu wrogowi).
+      // Plan krotszy niz pula ruchu: po zatrzasku wzwarcia aktywacja trwa zywo (cios w zasiegu / ruch po ciosie wg Q64=A).
       this._resumeFullMoveAfterPlan(ru, done);
       return;
     }
@@ -6375,6 +6430,9 @@ export class BattleScene {
     // reflects where it stood when its turn began). The wall-walkway elevation
     // bonus (below) stacks additively on top of this terrain-adjusted value.
     this._applyTerrainRange(ru);
+
+    // ZWARCIE (Z1, Z2, D2): zwiazana jednostka nie rusza sie ani nie strzela; bije wiazacego (przed trybem recznym i AUTO).
+    if (this._engagedLockStep(ru, done)) return; // /*LOCK_STEP*/
 
     // STEROWANIE RECZNIE: jednostki gracza (atak lub obrona)
     if (this._manualMode && this._isPlayerSide(ru.side)) {
@@ -6721,7 +6779,8 @@ export class BattleScene {
     if (adjSpear) { this._doAttack(ru, adjSpear, done); return; }
     // Ostatnia szansa: BFS / najlepszy krok szarzy (omijanie lasu i wlasnej linii).
     const stepKey = this._bestChargeStepKey(ru, tgt);
-    if (stepKey && ru.moveLeft > 0) {
+    // R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r4 (zarzut Evaluatora 1): krok zapasowy szarzy nie wraca na pole tej aktywacji (ping-pong A->B->A).
+    if (stepKey && ru.moveLeft > 0 && !ru.cavTrail?.has(stepKey)) {
       const comma = stepKey.indexOf(',');
       const nc = parseInt(stepKey.slice(0, comma), 10);
       const nr = parseInt(stepKey.slice(comma + 1), 10);
@@ -8542,7 +8601,7 @@ export class BattleScene {
   /** Wzwarcie wrecz w tej chwili (ta sama definicja, co kontakt tempa): dowolna zywa, nierozbita jednostka bez zasiegu strzeleckiego, ktora moze atakowac z obecnego pola. */
   private _meleeContactNow(): boolean {
     return [...this.atk, ...this.def].some(u => !u.dead && !u.fadingOut && !u.removed && !u.routed
-      && !u.rangedBase && !isSiegeUnit(u.bu) && this._canAttackFrom(u, u.q, u.r));
+      && (!u.rangedBase || !canShoot(u) || this._liveEngagers(u).length > 0 /*LATCH_RANGED*/) && !isSiegeUnit(u.bu) && this._canAttackFrom(u, u.q, u.r));
   }
 
   /**
@@ -8873,8 +8932,31 @@ export class BattleScene {
    * oblezenicze nie sa blokowani; po wylomie (wallEverBreached) blokada znika dla WSZYSTKICH
    * obroncow na murze, wiec melee moze wejsc i walczyc.
    */
+  /**
+   * M2 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): mur przestaje blokowac walke wrecz, gdy atakujacy
+   * sforsowal go: otwarta brama, wylom w murze albo podstawiona wieza oblezniza (wieza = wejscie na mur).
+   */
+  private _wallLockOpen(): boolean {
+    return this.gateOpen === true || this.wallEverBreached === true || (this.towerAtWallRows?.size ?? 0) > 0;
+  }
+
+  /**
+   * M2: lucznik stojacy na murze (def, onWallWalkway, dystansowy) NIE wiaze sie w zwarciu z jednostka ladowa
+   * stojaca pod murem, dopoki wrog nie wszedl na mur i nie ma wiezy/wylomu. Zwrot true = nie wiazac pary.
+   */
+  private _wallArcherLinkBlocked(x: RuntimeBattleUnit, y: RuntimeBattleUnit): boolean {
+    if (this.siegeWallCol < 0) return false;
+    const wallArcher = (u: RuntimeBattleUnit): boolean =>
+      u.side === 'def' && u.onWallWalkway === true && u.rangedBase === true && !isSiegeUnit(u.bu);
+    if (!wallArcher(x) && !wallArcher(y)) return false;
+    const other = wallArcher(x) ? y : x;
+    return other.onWallWalkway !== true && !this._wallLockOpen();
+  }
+
   private _meleeBlockedByWall(ru: RuntimeBattleUnit, e: RuntimeBattleUnit): boolean {
     if (this.siegeWallCol < 0) return false;
+    // M2: brama otwarta albo wieza przy murze tez zdejmuje blokade (patrz _wallLockOpen).
+    if (this.gateOpen === true || (this.towerAtWallRows?.size ?? 0) > 0) return false; // /*GATE_TOWER_UNLOCK*/
     return meleeBlockedByWall({
       // Po wylomie obroncy na koronie muru nie schodza z niej, wiec blokada musi
       // zniknac globalnie (inaczej melee wchodzi do miasta i nie ma kogo bic).
@@ -9309,9 +9391,14 @@ export class BattleScene {
       done();
       return;
     }
+    // M1 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): machiny oblezenicze atakujacego (katapulta, taran,
+    // wieza) NIE atakuja jednostek. Katapulta niszczy wylacznie mury (_attackWallTile), taran bramy (_attackGate),
+    // wieza tylko wchodzi na mur. Kontrbateria obrony (katapulta strony obrony) jest poza ta regula.
+    if (attacker.side === 'atk' && isSiegeUnit(attacker.bu)) { done(); return; } // /*SIEGE_NO_UNIT_STRIKE*/
     // R-WEB-BATTLE-FULL-MOVE-THEN-STRIKE-AT-END-Q1 (decyzja wlasciciela 2026-11-15): po pierwszym zderzeniu wrecz
     // (zatrzask _meleeLatched) jednostka zadaje CO NAJWYZEJ JEDEN cios na ture, a po ciosie, jesli zostal jej ruch,
-    // idzie dalej ku NASTEPNEJ jednostce wroga (_continueAfterStrike). Przed zderzeniem obowiazuje dotychczasowy rowny tryb wejscia.
+    // po ciosie stoi, chyba ze moze stanac na korzystniejszym katem wzgledem tego samego wroga (_continueAfterStrike, decyzja 2026-12-05 Q64=A).
+    // Przed zderzeniem obowiazuje dotychczasowy rowny tryb wejscia.
     if (this._fullMoveRuleActive(attacker)) {
       // Drugi cios w tej samej turze jest zabroniony (marker mutacji testu: ONE_STRIKE).
       if (attacker.struckRound === this.roundNo) { done(); return; } // /*ONE_STRIKE*/
@@ -9321,8 +9408,77 @@ export class BattleScene {
       const afterStrike = done;
       done = () => this._continueAfterStrike(attacker, defender, afterStrike);
     }
-    if (canShoot(attacker)) this._doRangedAttack(attacker, defender, done);
-    else                    this._doMeleeAttack(attacker, defender, done);
+    // ZWARCIE (Z1, D2): cios WRECZ wiaze obie strony; jednostka dystansowa zwiazana zwarciem nie strzela, tylko bije wrecz
+    // (bez zuzycia pociskow). Samo ostrzelanie nie wiaze (Z2).
+    const shoots = canShoot(attacker) && this._liveEngagers(attacker).length === 0; // /*NO_SHOOT_ENGAGED*/
+    attacker.struckMelee = !shoots;
+    if (shoots) this._doRangedAttack(attacker, defender, done);
+    else {
+      // M2: jednostka lądowa pod murem, ktora go nie sforsowala, nie atakuje wrecz w sciane (stoi do otwarcia bramy/wiezy).
+      if (this._meleeBlockedByWall(attacker, defender)) { done(); return; } // /*LAND_NO_WALL_MELEE*/
+      // HYBRYDA (B3, Q83=A): dojscie do wroga, potem JEDNA salwa wszystkich oszczepow, potem cios wrecz w tej samej akcji.
+      // Zwiazana (zwarta) hybryda nie rzuca (Z1) -- bije wrecz jak zwykla piechota.
+      if (isHybridSalvo(attacker.bu) && attacker.ammoLeft > 0 && this._liveEngagers(attacker).length === 0) {
+        this._doHybridSalvo(attacker, defender, done);
+        return;
+      }
+      this._engageMelee(attacker, defender);
+      this._doMeleeAttack(attacker, defender, done);
+    }
+  }
+
+  /**
+   * HYBRYDA (B3, Q83=A, Q92): jedna salwa WSZYSTKICH pozostalych oszczepow (sila rzutu = Atak dystansowy, amunicja zuzyta
+   * w calosci), a potem zwarcie i cios wrecz w tej samej akcji. Po wyczerpaniu oszczepow canShoot = false i hybryda walczy
+   * jak zwykla piechota wrecz.
+   */
+  private _doHybridSalvo(attacker: RuntimeBattleUnit, defender: RuntimeBattleUnit, done: () => void): void {
+    this._doRangedAttack(attacker, defender, () => {
+      if (defender.dead || defender.fadingOut || defender.removed) { done(); return; }
+      this._engageMelee(attacker, defender);
+      this._doMeleeAttack(attacker, defender, done);
+    }, attacker.ammoLeft);
+  }
+
+  /** Zywi wiazacy (zwarcie wrecz): ich brak/smierc/rozbicie zrywa wiazanie (Z1). */
+  private _liveEngagers(ru: RuntimeBattleUnit): RuntimeBattleUnit[] {
+    return (ru.engagedWith ?? []).filter(e => !e.dead && !e.fadingOut && !e.removed && !e.routed);
+  }
+
+  /** Zwarcie wrecz: wiaze strone nie-wyjatkowa z przeciwnikiem (Z1, Z3). Wyjatek rzymski nigdy nie jest wiazany przez innych. */
+  private _engageMelee(a: RuntimeBattleUnit, d: RuntimeBattleUnit): void {
+    const link = (x: RuntimeBattleUnit, y: RuntimeBattleUnit): void => {
+      if (isRomanManipleExempt(x)) return; // /*ROMAN_EXEMPT_LINK*/
+      if (isMeleeCavalryExempt(x)) return; // /*CAV_EXEMPT_LINK*/
+      // M1 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): machiny oblezenicze sa poza zasada zblokowania -- nie sa wiazane i nie wiaza.
+      if (isSiegeUnit(x.bu) || isSiegeUnit(y.bu)) return; // /*SIEGE_MACHINE_EXEMPT_LINK*/
+      // M2: lucznik na murze zblokowany w zwarciu dopiero, gdy wrog wszedl na mur albo atakuje z wiezy.
+      if (this._wallArcherLinkBlocked(x, y)) return; // /*WALL_ARCHER_EXEMPT_LINK*/
+      if (!x.engagedWith) x.engagedWith = [];
+      if (!x.engagedWith.includes(y)) x.engagedWith.push(y);
+    };
+    link(a, d);
+    link(d, a); // /*ENGAGE_BOTH*/
+  }
+
+  /**
+   * ZWARCIE (USTALENIA Z1, Z2, D2): zwiazana jednostka nie rusza sie, nie strzela i nie odskakuje -- bije wiazacego w zasiegu 1
+   * (raz na ture). Zwraca true, gdy aktywacja zostala obsluzona. Wiazacy poza zasiegiem (np. wyjatek rzymski odszedl) zrywa wiazanie.
+   */
+  private _engagedLockStep(ru: RuntimeBattleUnit, done: () => void): boolean {
+    const engagers = this._liveEngagers(ru);
+    if (engagers.length === 0) return false;
+    // Wiazacy, ktory odszedl poza zasieg 1 (np. wyjatek rzymski zmienil kat), zrywa wiazanie z ta jednostka; kolejnosc (kto pierwszy) zostaje.
+    const adjacent = engagers.filter(e => this._canStrikeTargetFrom(ru, ru.q, ru.r, e));
+    if (adjacent.length === 0) { ru.engagedWith = []; return false; } // /*ENGAGED_RESET*/
+    if (adjacent.length < engagers.length) ru.engagedWith = adjacent; // /*PRUNE*/
+    // ONE_STRIKE dla zwarcia (zarzut 8 Evaluatora): marker wlasny zwarcia, niezalezny od reguly pelnego ruchu (_fullMoveRuleActive).
+    if (ru.lockStruckRound === this.roundNo /*LOCK_ONE_STRIKE*/) { done(); return true; }
+    ru.lockStruckRound = this.roundNo;
+    // Q100=A (wlasciciel 2026-12-07): bije PIERWSZEGO wiazacego (z ktorym zwarla sie pierwsza); kolejni nie zmieniaja celu,
+    // dopoki pierwszy zyje, nie uciekl i stoi w zasiegu 1 -- potem najstarszy z pozostalych (kolejnosc wstawienia w engagedWith).
+    this._doAttack(ru, adjacent[0]!, done); // /*LOCK_FIRST_ENGAGER*/
+    return true;
   }
 
   /** Czy dla tej jednostki obowiazuje regula "pelny ruch, cios, ruch dalej" (po pierwszym zderzeniu wrecz; nie w oblezeniu z murem). */
@@ -9343,42 +9499,157 @@ export class BattleScene {
   }
 
   /**
-   * Po ciosie: reszta puli ruchu (jesli jest) prowadzi ku NASTEPNEJ jednostce wroga -- bez drugiego ciosu w tej turze.
-   * Brak dokad isc (okrazona/zablokowana) = reszta ruchu przepada (decyzja wlasciciela 2026-11-15, "I tyle!").
-   * Dystansowi: dojscie tylko do pozycji, z ktorej nastepny cel jest w zasiegu (DO POTWIERDZENIA).
+   * Po ciosie (decyzja wlasciciela 2026-12-05, Q64 = A z modyfikacja; ta sama regula dla gracza i AI, obu stron bitwy):
+   * jednostka STOI i walczy dalej (reszta ruchu przepada) -- CHYBA ZE w ramach reszty zapasu ruchu moze stanac na polu,
+   * z ktorego jej nastepny cios w TEGO SAMEGO (uderzonego, zywego, niezalamanego) wroga bedzie korzystniejszy katem:
+   * front -> bok albo tyl (najkorzystniejsze osiagalne: tyl > bok), bok -> tylko tyl, tyl -> brak ruchu.
+   * Nigdy ruch ku NASTEPNEMU wrogowi ani na pole bez poprawy kata (stare zawracanie "po ciosie idz ku nastepnemu" WYLACZONE;
+   * zastepuje regule z 2026-11-15). Korzystnosc katow = relativeHit() + kary obrony z flanki/tylu (combat.ts flankRearDefensePenalty,
+   * units.json "Kara obrony z flanki/tylu (%)"). Jednostki z ROZKAZEM gracza ida wg rozkazu (_fullMoveRuleActive) -- to rozkaz, nie asymetria reguly.
+   * Zalozenie robocze (do potwierdzenia przez wlasciciela): uderzony wrog padl/zalamal sie => jednostka stoi.
    */
   private _continueAfterStrike(ru: RuntimeBattleUnit, struck: RuntimeBattleUnit | null, done: () => void): void {
     /*CONT_MOVE*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony `done(); return;` = brak ruchu po ciosie
-    // Doktryny pozycyjne (Obrona) i kitujace (Ostrzal) nie maszeruja po ciosie: ich cel to pozycja/dystans, nie pogon.
+    // Doktryny pozycyjne (Obrona) i kitujace (Ostrzal) nie przestawiaja sie po ciosie: ich cel to pozycja/dystans.
     const doctrine = this._effectiveMetaForUnit(ru).doctrine;
     if (doctrine === 'defensive' || doctrine === 'skirmish') { done(); return; }
-    const visited = new Set<string>([cellKey(ru.q, ru.r), ...(ru.moveTrailRound === this.roundNo && ru.moveTrail ? ru.moveTrail : [])]);
+    // USTALENIA Z1/Z3 (2026-12-07): po ciosie WRECZ jednostka spoza wyjatku rzymskiego STOI (zwarta, bez ruchu i bez zmiany kata).
+    // Wyjatek (Hastati, Evocati, Triari; konnica zwarciowa Q108=B) zachowuje regule zmiany kata / odskoku po ciosie.
+    if (ru.struckMelee && !isRomanManipleExempt(ru) && !isMeleeCavalryExempt(ru) /*STAND_AFTER_MELEE*/) { ru.postStrikeBlocked = true; done(); return; }
+    const alive = (u: RuntimeBattleUnit | null): u is RuntimeBattleUnit => !!u && !u.dead && !u.fadingOut && !u.removed && !u.routed;
+    const stay = (): void => {
+      /*CONT_REATTACK*/ // marker mutacji testu (battle-full-move-strike-test.cjs): zastapiony drugim ciosem w tej samej turze
+      ru.postStrikeBlocked = true; done();
+    };
+    ru.postStrikeBlocked = false;
+    ru.postStrikeAbort = undefined;
+    if (!alive(struck) || ru.moveLeft <= 0) { if (!alive(struck)) ru.postStrikeBlocked = true; done(); return; }
+    const rank = (h: FacingHit): number => (h === 'rear' ? 2 : h === 'flank' ? 1 : 0);
+    const curRank = rank(relativeHit(struck.facing, ru.q, ru.r, struck.q, struck.r));
+    if (curRank >= 2) { stay(); return; } // tyl = najkorzystniejszy cios, nigdzie nie idzie
+    const path = this._pathToBetterAngle(ru, struck, curRank);
+    if (!path || path.length === 0) { stay(); return; }
+    let i = 0;
+    let replans = 0;
+    let sig = struck.q + ',' + struck.r + ',' + struck.facing; // polozenie/zwrot uderzonego w chwili planowania (inne jednostki dzialaja w tej samej turze)
     const stepOn = (): void => {
-      if (this.finished || this._autoBattleSuspended || ru.dead || ru.fadingOut || ru.removed || ru.routed) { done(); return; }
-      if (ru.moveLeft <= 0) { done(); return; }
-      // Nastepny cel: najblizszy wrog (poza juz uderzonym), do ktorego istnieje wolna sciezka (kolejnosc: dystans, potem kolejnosc rosteru = deterministyczna).
-      const candidates = this._enemiesOf(ru).filter(e => e !== struck)
-        .map((e, i) => ({ e, i, d: manhattan(ru.q, ru.r, e.q, e.r) }))
-        .sort((a, b) => a.d - b.d || a.i - b.i);
-      if (candidates.length === 0) { ru.postStrikeBlocked = true; done(); return; } // nie ma juz zadnego wroga: brak dokad isc, reszta ruchu przepada (DODATEK 5b)
-      let key: string | null = null;
-      for (const c of candidates) {
-        if (this._canStrikeTargetFrom(ru, ru.q, ru.r, c.e)) { /*CONT_REATTACK*/ done(); return; } // juz przy nastepnym wrogu: drugiego ciosu nie ma
-        key = this._firstStepAlongPathToAttack(ru, (q, r) => !visited.has(cellKey(q, r)), c.e);
-        if (key) break;
+      if (this.finished || this._autoBattleSuspended || ru.dead || ru.fadingOut || ru.removed) { done(); return; }
+      if (!alive(struck)) { ru.postStrikeAbort = 'struck-gone'; done(); return; } // cel padl/zalamal sie w trakcie marszu (inna jednostka): stoi
+      if (ru.routed) { // morale: zalamana W TRAKCIE marszu po ciosie -- oddana do _fleeStep z zapasem tury = mnoznik ucieczki minus to, co juz przeszla (jak _manualOrderAfterStep)
+        ru.postStrikeAbort = 'routed';
+        if (ru.fleeBudgetRound !== this.roundNo) {
+          const spent = Math.max(0, this._movementPointsFor(ru.bu) - ru.moveLeft);
+          ru.fleeBudgetRound = this.roundNo;
+          ru.moveLeft = Math.max(0, Math.min(ru.moveLeft, this._fleeMovePointsFor(ru.bu) - spent)); // /*ROUTBUDGET*/
+        }
+        this._fleeStep(ru, done); /*POST_STRIKE_ROUT_FLEE*/
+        return;
       }
-      if (!key) { ru.postStrikeBlocked = true; done(); return; } // brak dokad isc: reszta ruchu przepada
-      const comma = key.indexOf(',');
-      const nc = parseInt(key.slice(0, comma), 10);
-      const nr = parseInt(key.slice(comma + 1), 10);
+      if (i >= path.length) { done(); return; }
+      const nowSig = struck.q + ',' + struck.r + ',' + struck.facing;
+      let [nc, nr] = path[i]!;
+      // r5 (A4): inne jednostki dzialaja miedzy krokami -- sprawdz dynamicznie, czy KROK nie zbliza do innego zywego wroga bez poprawy kata
+      // (geometria trasy z chwili planowania mogla sie zdezaktualizowac); wtedy przelicz sciezke z biezacej pozycji albo stoj.
+      const nearOther = (c: number, r: number): number => {
+        let m = Infinity;
+        for (const e of this._enemiesOf(ru)) { if (e === struck || e.dead || e.fadingOut || e.removed || e.routed) continue; m = Math.min(m, Math.abs(e.q - c) + Math.abs(e.r - r)); }
+        return m;
+      };
+      const rk = (c: number, r: number): number => rank(relativeHit(struck.facing, c, r, struck.q, struck.r));
+      const stepTowardOtherNoGain = nearOther(nc, nr) < nearOther(ru.q, ru.r) && rk(nc, nr) <= rk(ru.q, ru.r);
+      if (nowSig !== sig || stepTowardOtherNoGain || this.occByKey.has(cellKey(nc, nr))) {
+        // Uderzony wrog sie przestawil/obrocil albo pole zajela inna jednostka: przelicz sciezke z biezacej pozycji (max 2 razy), inaczej stoi.
+        const curRank2 = rank(relativeHit(struck.facing, ru.q, ru.r, struck.q, struck.r));
+        const np = replans++ < 2 && ru.moveLeft > 0 && curRank2 < 2 ? this._pathToBetterAngle(ru, struck, curRank2) : null;
+        if (!np || np.length === 0) { ru.postStrikeAbort = nowSig !== sig ? 'target-moved' : stepTowardOtherNoGain ? 'drift' : 'blocked'; done(); return; }
+        path.length = 0; path.push(...np); i = 0; sig = nowSig;
+        [nc, nr] = path[0]!;
+      }
+      i++;
       this._doMove(ru, nc, nr, () => {
-        visited.add(cellKey(ru.q, ru.r));
-        if (ru.moveLeft > 0 && !this.finished) this._schedule(STEP_GAP_MS, stepOn);
+        if (i < path.length && !this.finished) this._schedule(STEP_GAP_MS, stepOn);
         else done();
       });
     };
-    ru.postStrikeBlocked = false;
     stepOn();
+  }
+
+  /**
+   * Najtansza sciezka (Dijkstra po koszcie ruchu, krok wolno zaczac gdy zostal zapas > 0 -- jak w _doMove) w ramach reszty
+   * zapasu ruchu do pola, z ktorego cios w `target` ma WYZSZY rank kata niz obecny (0 front, 1 bok, 2 tyl). Wybor: najwyzszy rank,
+   * potem najmniejszy koszt, potem kolejnosc deterministyczna (col,row). null = brak osiagalnego lepszego pola.
+   */
+  private _pathToBetterAngle(ru: RuntimeBattleUnit, target: RuntimeBattleUnit, curRank: number): Array<[number, number]> | null {
+    const rankAt = (c: number, r: number): number => {
+      const h = relativeHit(target.facing, c, r, target.q, target.r);
+      return h === 'rear' ? 2 : h === 'flank' ? 1 : 0;
+    };
+    // Pola odwiedzone w tej aktywacji (slad ruchu) sa zamkniete: ruch po ciosie nie wraca na pole, z ktorego jednostka przyszla (zakaz ping-ponga A->B->A).
+    const trail = ru.moveTrailRound === this.roundNo && ru.moveTrail ? ru.moveTrail : null;
+    const otherFoes = this._enemiesOf(ru).filter(e => e !== target && !e.dead && !e.fadingOut && !e.removed && !e.routed);
+    const otherDist = (c: number, r: number): number => {
+      let m = Infinity;
+      for (const e of otherFoes) m = Math.min(m, Math.abs(e.q - c) + Math.abs(e.r - r));
+      return m;
+    };
+    const dist = new Map<string, number>();
+    const parent = new Map<string, string | null>();
+    const startKey = cellKey(ru.q, ru.r);
+    dist.set(startKey, 0);
+    parent.set(startKey, null);
+    const open: Array<{ c: number; r: number; d: number }> = [{ c: ru.q, r: ru.r, d: 0 }];
+    const done = new Set<string>();
+    let best: { key: string; rank: number; d: number; c: number; r: number } | null = null;
+    while (open.length > 0) {
+      let bi = 0;
+      for (let k = 1; k < open.length; k++) {
+        const a = open[k]!, b = open[bi]!;
+        if (a.d < b.d || (a.d === b.d && (a.c < b.c || (a.c === b.c && a.r < b.r)))) bi = k;
+      }
+      const cur = open.splice(bi, 1)[0]!;
+      const ck = cellKey(cur.c, cur.r);
+      if (done.has(ck)) continue;
+      done.add(ck);
+      if (cur.c !== ru.q || cur.r !== ru.r) {
+        if (this._canStrikeTargetFrom(ru, cur.c, cur.r, target)) {
+          const rk = rankAt(cur.c, cur.r);
+          if (rk > curRank && (!best || rk > best.rank || (rk === best.rank && (cur.d < best.d
+            || (cur.d === best.d && (cur.c < best.c || (cur.c === best.c && cur.r < best.r))))))) {
+            best = { key: ck, rank: rk, d: cur.d, c: cur.c, r: cur.r };
+          }
+        }
+      }
+      if (cur.d >= ru.moveLeft) continue; // zapas wyczerpany: dalej nie wolno zaczac kroku
+      const curOther = otherDist(cur.c, cur.r);
+      for (const [dc, dr] of DIRS4) {
+        const nc = cur.c + dc;
+        const nr = cur.r + dr;
+        if (nc < 0 || nc >= BF_COLS || nr < 0 || nr >= BF_ROWS) continue;
+        const nk = cellKey(nc, nr);
+        if (done.has(nk) || this.occByKey.has(nk) || (trail && trail.has(nk) && nk !== startKey)) continue;
+        if (!this._passableForUnit(ru, nc, nr)) continue;
+        // Q64=A (A4): krok po ciosie NIE zbliza do innego, zywego wroga, chyba ze jednoczesnie poprawia kat uderzenia w `target`.
+        if (otherDist(nc, nr) < curOther && rankAt(nc, nr) <= rankAt(cur.c, cur.r)) continue;
+        const enter = Math.max(1, Math.min(this._moveCostForUnit(ru, nc, nr), 99));
+        const wading = isFordTile(this.terrainMap, cur.c, cur.r) || isFordTile(this.terrainMap, nc, nr);
+        const nd = cur.d + (wading ? enter / BROD_RUCH_MULT : enter);
+        const old = dist.get(nk);
+        if (old === undefined || nd < old) {
+          dist.set(nk, nd);
+          parent.set(nk, ck);
+          open.push({ c: nc, r: nr, d: nd });
+        }
+      }
+    }
+    if (!best) return null;
+    const out: Array<[number, number]> = [];
+    let node: string | null = best.key;
+    while (node !== null && node !== startKey) {
+      const comma = node.indexOf(',');
+      out.push([parseInt(node.slice(0, comma), 10), parseInt(node.slice(comma + 1), 10)]);
+      node = parent.get(node) ?? null;
+    }
+    return out.reverse();
   }
 
   /**
@@ -9595,6 +9866,12 @@ export class BattleScene {
     else if (hitArc === 'rear') extraMorale += MORALE_REAR_HIT;
     if (!ranged && attacker.mounted && meleeCharge) extraMorale += MORALE_CHARGE_HIT;
 
+    // M1: katapulta zaatakowana wrecz ginie od pierwszego ciosu; taran i wieza oblezna od pierwszego ciosu nie gina.
+    if (!ranged && this._isCatapult(defender.bu)) defender.bu.hp = 0; // /*CATA_MELEE_ONE_BLOW*/
+    else if (!ranged && isSiegeUnit(defender.bu) && !defender.siegeFirstBlowTaken) {
+      defender.siegeFirstBlowTaken = true;
+      if (defender.bu.hp <= 0) defender.bu.hp = 1; // /*RAM_TOWER_SURVIVE_FIRST_BLOW*/
+    }
     return this._resolveBlowOutcome(attacker, defender, dmg, extraMorale);
   }
 
@@ -9667,6 +9944,10 @@ export class BattleScene {
   private _defenderCounters(defender: RuntimeBattleUnit, _attacker: RuntimeBattleUnit): boolean {
     if (defender.dead || defender.fadingOut || defender.routed) return false;
     if (defender.bu.hp <= 0) return false;
+    // M2: jednostka lądowa pod murem nie kontratakuje wrecz wroga stojacego na murze (ta sama blokada co w ataku).
+    if (this._meleeBlockedByWall(defender, _attacker)) return false;
+    // M1: machina obleznicza atakujacego nie kontratakuje jednostek (taran/wieza/katapulta zadaja straty tylko murom i bramie).
+    if (defender.side === 'atk' && isSiegeUnit(defender.bu)) return false; // /*SIEGE_NO_COUNTER*/
     // R-WALKA-PRZEWAGA-LICZEBNA-Q1-W2 GOAL 1: JEDEN kontratak na ture obroncy,
     // dla PIERWSZEGO atakujacego w kolejnosci ataku. Sprawdzane PRZED
     // wszystkimi pozostalymi warunkami dotyczacymi typu jednostki i BEZ
@@ -9764,7 +10045,7 @@ export class BattleScene {
 
   // ---- Ranged: ONE shot with a flying projectile, single blow on landing ----
 
-  private _doRangedAttack(attacker: RuntimeBattleUnit, defender: RuntimeBattleUnit, done: () => void): void {
+  private _doRangedAttack(attacker: RuntimeBattleUnit, defender: RuntimeBattleUnit, done: () => void, spend = 1): void {
     this.busy = true;
 
     const aw = cellToWorld(attacker.q, attacker.r);
@@ -9776,8 +10057,11 @@ export class BattleScene {
     // Throwing this pilum costs one round of ammunition. Once it runs out
     // the unit can no longer shoot (canShoot -> false) and fights in melee.
     // (B6: Legionista has Ilosc pociskow = 2 -> throws 2 pila, then sword.)
-    if (Number.isFinite(attacker.ammoLeft)) {
-      attacker.ammoLeft -= 1;
+    // P1 (R-WEB-BATTLE-SIEGE-MACHINES-AND-WALLS-RULES-Q1): jednostki obroncy w bitwie o mury maja NIEOGRANICZONA amunicje.
+    const wallDefenderAmmo = attacker.side === 'def' && this.siegeWallCol >= 0; // /*P1_WALL_DEFENDER_UNLIMITED_AMMO*/
+    if (Number.isFinite(attacker.ammoLeft) && !wallDefenderAmmo) {
+      // spend = 1 dla zwyklego rzutu; salwa hybrydy (B3) zuzywa cala pozostala amunicje naraz.
+      attacker.ammoLeft = Math.max(0, attacker.ammoLeft - spend);
       this._updateAmmoBar(attacker); // shrink the BLUE ammo bar (empties + hides at 0)
     }
 
@@ -12065,6 +12349,7 @@ export class BattleScene {
   }
 
   private _unitCanRangedAttack(ru: RuntimeBattleUnit, target: RuntimeBattleUnit): boolean {
+    if (isHybridSalvo(ru.bu)) return false; // B3: hybryda nie strzela z dystansu (salwa dopiero w zwarciu)
     if (!ru.shootingEnabled && ru.rangedBase) return false;
     if (!(ru.rangedBase || ru.primaryRanged)) return false;
     const dist = Math.abs(ru.q - target.q) + Math.abs(ru.r - target.r);
@@ -19621,16 +19906,22 @@ export class BattleScene {
   private _issueBattleAttack(targetId: string, queueOnly: boolean): void {
     const ids = this._collectOrderUnitIds();
     if (ids.length === 0) return;
+    let lockedRefused = 0; let acceptedOrders = 0;
     for (const id of ids) {
       const u = this._findPlayerUnit(id);
       if (!u || u.dead) continue;
+      // Q99=A (wlasciciel 2026-12-07): zblokowana jednostka walczy tylko z wiazacym -- rozkaz ataku na innego wroga nie jest przyjmowany.
+      if (this._liveEngagers(u).length > 0 && !this._liveEngagers(u).some(e => e.bu.id === targetId)) { lockedRefused++; continue; } // /*LOCK_ORDER_REFUSE*/
+      acceptedOrders++;
       u.playerOrder = { type: 'attack', targetId };
       if (queueOnly) this._queuedOrderUnitIds.add(id);
       else this._queuedOrderUnitIds.delete(id);
     }
     this._refreshQueuedOrderVisuals();
     const tgt = this._enemyRoster().find(d => d.bu.id === targetId);
-    this._showOrderFeedback(queueOnly ? 'Dyspozycja ATAK' : 'ATAK: ' + (tgt?.bu.nazwa ?? ''));
+    // Komunikat grupy: czesc zblokowana i czesc przyjeta -> potwierdzenie ataku + jawna uwaga o zablokowanych (nie tylko 'ZBLOKOWANA').
+    const base = queueOnly ? 'Dyspozycja ATAK' : 'ATAK: ' + (tgt?.bu.nazwa ?? '');
+    this._showOrderFeedback(lockedRefused === 0 ? base : acceptedOrders === 0 ? 'ZBLOKOWANA: walczy tylko z wiazacym' : base + ' (zablokowane: tylko z wiazacym)');
     if (!queueOnly) {
       this._executeUnitsImmediate(ids);
       this._advanceToNextBattleUnit(new Set(ids));

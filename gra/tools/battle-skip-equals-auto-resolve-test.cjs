@@ -98,7 +98,12 @@ function initDet(seed) {
   window.__rafQ = [];
   window.requestAnimationFrame = (cb) => { window.__rafQ.push(cb); return window.__rafQ.length; };
   window.cancelAnimationFrame = () => {};
-  performance.now = () => { window.__fakeNow += 0.01; return window.__fakeNow; };
+  // R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1 (r4): performance.now() rosnie o 0,01 ms na KAZDE wywolanie (budzet 40 ms petli FF
+  // musi sie konczyc), ale to przesuniecie NIE moze trafiac do znacznika czasu klatki (cb(window.__fakeNow)), bo wtedy delta zegara
+  // wirtualnego AUTO zalezy od liczby wywolan performance.now() w kodzie gry (inna w AUTO niz w FF) i AUTO != SKIP bez winy silnika
+  // (zmierzone r4: z zamrozonym performance.now AUTO == SKIP dokladnie, ziarno 1; z przesunieciem w klatce -- rozbieznosc od pierwszej tury).
+  window.__pnBump = 0;
+  performance.now = () => { window.__pnBump += 0.01; return window.__fakeNow + window.__pnBump; };
   window.__framesRun = 0;
   window.__pumpFrames = (n) => {
     const bs = window.__lastBattleScene;
