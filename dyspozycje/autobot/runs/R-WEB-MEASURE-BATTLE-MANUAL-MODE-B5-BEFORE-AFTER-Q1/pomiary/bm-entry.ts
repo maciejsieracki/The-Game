@@ -122,13 +122,19 @@ function assignOrders(): void {
     if (rec && !scene._autoBatchPlanning) { rec.steps++; rec.q1 = col; }
     return origMove(ru, col, row, done);
   };
-  for (const fn of ['_doMeleeAttack', '_doRangedAttack']) {
+  // Cios gracza w rozkazie recznym idzie przez _manualOrderStrike -> _doAttack (nie przez _doMeleeAttack), wiec
+  // liczymy na poziomie _doAttack i pozostalych. Licznik zagniezdzony (depth): kazdy cios liczony raz, na zewnatrz.
+  let strikeDepth = 0;
+  for (const fn of ['_doAttack', '_doMeleeAttack', '_doRangedAttack']) {
     const orig = scene[fn].bind(scene);
     scene[fn] = (attacker: any, defender: any, done: any) => {
-      const rec = curRows.get(attacker.bu.id);
-      if (rec && !scene._autoBatchPlanning) rec.attacks++;
-      if (!scene._autoBatchPlanning) api.attackLog.push({ round: scene.roundNo, id: attacker.bu.id, side: attacker.side, target: defender.bu.id, ranged: fn === '_doRangedAttack' });
-      return orig(attacker, defender, done);
+      if (strikeDepth === 0 && !scene._autoBatchPlanning) {
+        const rec = curRows.get(attacker.bu.id);
+        if (rec) rec.attacks++;
+        api.attackLog.push({ round: scene.roundNo, id: attacker.bu.id, side: attacker.side, target: defender.bu.id, ranged: fn === '_doRangedAttack', via: fn });
+      }
+      strikeDepth++;
+      try { return orig(attacker, defender, done); } finally { strikeDepth--; }
     };
   }
   if (SHIM) {
