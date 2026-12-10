@@ -12901,3 +12901,10 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Piechota vs piechota z zasadzką: zastawiający wygrywa 8/8 (kandydat) vs 6/8 (baza); mediana rund 15,5 vs 17; konnica+łucznicy bez zmian (8/8). Różnica nieistotna (Fisher p≈0,47).
 - **WNIOSEK: wpływ strefy C NIE ZMIERZONY** — sonda kończy fazę rozstawiania od razu (kształt C nie działa), a kandydat różni się od bazy 11 plikami (B5/B6). Geometria C jest sprawdzona testami (battle-ambush-c-shape 50/0, tożsamość 1776 pozycji w INTEGB7C), nie pomiarem bitew. Brak nowego tematu — do decyzji przy fali bitewnej.
 - Dysk/sprzątanie: worktree wf_280372b8-3a6-1..4 + /home/user/vb-amb-* do usunięcia.
+
+
+### 2026-12-10 — S4B r1 ZAKOŃCZONY: R-WEB-DIAG-BATTLE-S4B-ENGAGE-INVARIANT-VIOLATIONS-Q1 — FC PASS-WITH-NOTES (refs/keep/S4B-r1-fc 5e371c8a4; op 3f02df2b9, ev 51be3b52d PASS-WITH-NOTES 8 zarzutów, obrona d739d1d6d)
+- **WYNIK: BŁĄD GRY (kandydat bitewny ed46bfefe).** W bitwie automatycznej zwykła piechota broniąca (Wojownik tyrreński) uderza drugiego wiążącego rydwana zamiast pierwszego, łamiąc USTALENIA Z7 (Q100=A, pierwszeństwo wiążącego). 6 z 16 walk S4b (ziarna 2,4,8,10,11,14). Nie wyjątek rydwanów (Z10), nie przedistniejące (baza 1a571aee1-rodzina nie ma mechanizmu zwarcia).
+- Mechanizm: `_resolveAutoBatchAttack` (battleScene.ts ~l. 6223–6243) bije zamrożony cel i nie sprawdza `engagedWith`; `_engagedLockStep` działa tylko przy aktywacji (l. 6451).
+- Poprawka w kopii (cel → pierwszy wiążący): naruszeń 0/16, zwycięzca bez zmian (rydwany 16/16), długość walki zmienia się w 4/16 ziaren. Zakres: tylko S4b, AUTO, Równina; S1–S4a/Z9/ręczna NIE ZMIERZONO.
+- NASTĘPNY KROK: temat naprawczy BATFIX-ENGAGE (nowe ID) na bazie kandydata ed46bfefe, wchodzi do fali bitewnej.
