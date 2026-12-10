@@ -1,0 +1,23 @@
+{
+ "mapSize": "Standardowy",
+ "aiOwners": 14,
+ "turn": 1,
+ "przyciski": 13,
+ "openAudienceMs": [
+  50.5,
+  22.3,
+  20.3,
+  17.5,
+  85.4,
+  98.7,
+  18.7,
+  23.3,
+  18.1,
+  17.5,
+  17.9,
+  26.4
+ ],
+ "medianaMs": 22.3,
+ "maxMs": 98.7,
+ "bledy_konsoli": []
+}

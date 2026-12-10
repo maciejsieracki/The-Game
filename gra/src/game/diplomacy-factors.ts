@@ -130,6 +130,12 @@ export interface ContinuousFactorFlags {
   respektMilStan?: 'A' | 'B' | 'brak' | null;
   /** Faktyczna korekta Respektu z progu (DiploPairMeta.respektMilOffset, +15 / −10) — wartość wiersza. */
   respektMilOffset?: number;
+  /**
+   * ALLY1D (KROK 3, wiersz „Wspólny wróg"): bieżąca ulga progu Zaufania sojuszu z trwającej wspólnej
+   * wojny z tym samym wrogiem (SharedEnemyRelief.zaufanie, punkty progu, ≥ 0). Brak/0 = brak wiersza.
+   * Wiersz NIE jest częścią sumy Zaufania — pokazuje, o ile niżej leży próg sojuszu.
+   */
+  wspolnyWrogUlgaProguZaufania?: number;
 }
 
 /**
@@ -226,6 +232,12 @@ export function buildRelationBreakdown(
     pushRow(pozytywne, negatywne, 'Przewaga militarna', continuous.respektMilOffset ?? 0);
   } else if (continuous.respektMilStan === 'B') {
     pushRow(pozytywne, negatywne, 'Słabszy militarnie', continuous.respektMilOffset ?? 0);
+  }
+
+  // ALLY1D (KROK 3): wiersz „Wspólny wróg" — tylko gdy ulga jest realnie aktywna (trwająca wspólna wojna).
+  // Nie duplikuje wiersza „Wspólna wojna" (ten pochodzi z jednorazowego rejestru zdarzeń, nie z ulgi progu).
+  if ((continuous.wspolnyWrogUlgaProguZaufania ?? 0) > 0) {
+    pushRow(pozytywne, negatywne, 'Wspólny wróg (niższy próg sojuszu)', continuous.wspolnyWrogUlgaProguZaufania ?? 0);
   }
 
   for (let i = log.length - 1; i >= 0; i--) {

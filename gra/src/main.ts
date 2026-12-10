@@ -64,6 +64,7 @@ import {
   setSharedWarWarProvider,
   canProposeSharedWar,
   evaluateSharedWarAcceptance,
+  sharedWarRefusalText,
   evaluateSharedWarOfferToPlayer,
   exportSharedWarOfferLastTurn,
   importSharedWarOfferLastTurn,
@@ -72,7 +73,7 @@ import {
   resetSharedWarOfferLastTurn,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
-import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
+import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar, sharedEnemyHintKey, wasSharedEnemyHintShown, markSharedEnemyHintShown, exportSharedEnemyHintShown, importSharedEnemyHintShown } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -14598,6 +14599,7 @@ async function boot(): Promise<void> {
       updateDiplomacyPanel();
       updateHud();
       wireUnitRendererRingStance();
+      maybeShowSharedEnemyHint(ME(), ownerId);
       return true;
     }
 
@@ -14741,6 +14743,57 @@ async function boot(): Promise<void> {
       }
     }
 
+    /** ALLY1C (KROK 2): lista wspólnych wrogów X rozmówcy A, z którymi gracz jeszcze nie walczy (przyciski w audiencji). */
+    function sharedWarRequestTargetsFor(a: number): { id: number; label: string }[] {
+      if (!isWarRulesMultiwarEnabled()) return [];
+      const out: { id: number; label: string }[] = [];
+      for (const x of allAiOwnerIdsOnMap()) {
+        if (x === a || x === ME() || isBarbarian(x) || eliminatedOwners.has(x)) continue;
+        if (getDiploRelation(a, x).status !== 'wojna') continue;
+        if (getDiploRelation(ME(), x).status === 'wojna') continue;
+        if (!playerMayDeclareWarOn(x)) continue;
+        out.push({ id: x, label: ownerDiploLabel(x) });
+      }
+      return out;
+    }
+
+    /** ALLY1C (KROK 2, gracz→AI): gracz proponuje A wspólną wojnę przeciw X. Decyzja A wg modułu (Q117=A):
+     * akceptacja prawie zawsze, odmowa z powodem przy twardych przeszkodach. Akceptacja = ta sama ścieżka
+     * co KROK 1 (applySharedWarAcceptedByPlayer): wypowiedzenie X bez kary, +Zaufanie raz na epizod. */
+    function handlePlayerSharedWarRequest(a: number, x: number): void {
+      if (!isWarRulesMultiwarEnabled()) {
+        showHintMessage('Wspólna wojna nie jest dostępna przy tych ustawieniach', 4000);
+        return;
+      }
+      const reason = evaluateSharedWarAcceptance(sharedWarCtxFor(a, ME(), x));
+      if (reason !== 'ok') {
+        showHintMessage(sharedWarRefusalText(reason, ownerDiploLabel(a), ownerDiploLabel(x)), 5000);
+        return;
+      }
+      if (!playerMayDeclareWarOn(x)) {
+        showHintMessage('Nie możesz teraz wypowiedzieć wojny ' + ownerDiploLabel(x), 4000);
+        return;
+      }
+      applySharedWarAcceptedByPlayer(a, ME(), x);
+    }
+
+    /** ALLY1D (KROK 3): podpowiedź po wejściu gracza w wojnę z X, gdy inny znany graczowi komputer Y już z X walczy.
+     * Raz na parę (gracz, Y) i wojnę z X (klucz w diplomacy-shared-enemy-relief, zapisywany w save). */
+    function maybeShowSharedEnemyHint(player: number, x: number, exceptY?: number): void {
+      const known = diplomaticContactEstablishedSet(player);
+      for (const y of allAiOwnerIdsOnMap()) {
+        if (y === player || y === x || y === exceptY || isBarbarian(y) || eliminatedOwners.has(y)) continue;
+        if (!known.has(y)) continue;
+        if (getDiploRelation(y, x).status !== 'wojna') continue;
+        const key = sharedEnemyHintKey(player, y, x);
+        if (wasSharedEnemyHintShown(key)) continue;
+        markSharedEnemyHintShown(key);
+        // ALLYUI r5 (zarzut nr 3): bez odmiany nazw cywilizacji (brak danych o przypadkach) — „Grecy też walczy z Egipt” było niepoprawne.
+        showHintMessage('Wspólny wróg: ' + ownerDiploLabel(x) + '. Tę samą wojnę prowadzi też: ' + ownerDiploLabel(y) + ' — wspólna wojna ułatwia sojusz.', 5000);
+        return;
+      }
+    }
+
     /** ALLY1C (KROK 1, akceptacja): gracz przyjął „wspólną wojnę" — wypowiada wojnę X BEZ kary Wiarygodności
      * (ten sam łańcuch skutków co zwykłe wypowiedzenie), para gracz–A dostaje +wspolnaWojnaZaufanie raz na epizod. */
     function applySharedWarAcceptedByPlayer(a: number, player: number, x: number | undefined): void {
@@ -14774,6 +14827,9 @@ async function boot(): Promise<void> {
         '⚔ Wspólna wojna: wypowiedziałeś wojnę ' + ownerDiploLabel(x) + ' razem z ' + ownerDiploLabel(a),
         5000,
       );
+      // ALLYUI r4 (zrzut na żywo): podpowiedź o wspólnym wrogu nie może zasłonić komunikatu „⚔ Wspólna wojna…"
+      // informacją o samym partnerze tej wojny (a) — pomijamy go; podpowiedź tylko o INNYCH komputerach.
+      maybeShowSharedEnemyHint(player, x, a);
       updateDiplomacyAudience();
       updateDiplomacyPanel();
       updateHud();
@@ -23017,6 +23073,13 @@ async function boot(): Promise<void> {
       };
       const relTotal = treatyEvalRelationTotal(ctx.relation);
       const incoming = isMe(entry.awaitingOwnerId);
+      // ALLYUI r4 (zrzut na żywo): „wspolna_wojna" od AI nie ma wyceny PW — bez tego wpadała w evaluateProposal
+      // default („Nieznana akcja dyplomatyczna") i Przyjmij było zablokowane. Podgląd = czy oferta jest nadal aktualna.
+      if (incoming && entry.actionId === 'wspolna_wojna') {
+        return sharedWarOfferStillActual(entry)
+          ? { accepted: true, reason: 'Wspólna wojna' }
+          : { accepted: false, reason: 'Wspólna wojna nie jest już możliwa — warunki się zmieniły' };
+      }
       if (incoming) {
         const playerAccept = previewIncomingPlayerAccept(
           entry.actionId,
@@ -23080,6 +23143,12 @@ async function boot(): Promise<void> {
         let actionLabel = actionsList.find(a => a.id === uiActionId)?.label ?? entry.actionId;
         if (entry.actionId === 'umowa_handlowa' || entry.actionId === 'umowa_szlakow') {
           actionLabel = TRAKTAT_HANDLOWY_LABEL;
+        }
+        // ALLYUI r4 (zrzut na żywo): „wspolna_wojna" nie ma wpisu w CYW_ACTION_TO_UI_ID → fallback '5' dawał kartę
+        // „Traktat handlowy". Etykieta karty = faktyczna treść oferty (wróg X po polsku).
+        if (entry.actionId === 'wspolna_wojna') {
+          const wx = (entry.payload as { targetOwnerId?: number }).targetOwnerId;
+          actionLabel = 'Wspólna wojna przeciw ' + (typeof wx === 'number' ? ownerDiploLabel(wx) : 'wspólnemu wrogowi');
         }
         const responderPreview = previewNegotiationEntry(entry);
         const legacyAccess = proposalHasResourceAccess(entry.payload);
@@ -25505,6 +25574,8 @@ async function boot(): Promise<void> {
         // R-WEB-UI-DIPLO-FACTORS-MILITARY-ROW-CURRENT-ONLY-Q1: aktualny stan progu militarnego pary.
         respektMilStan: getDiploPairMeta(a, b).respektPrzewagaStan ?? null,
         respektMilOffset: getDiploPairMeta(a, b).respektMilOffset,
+        // ALLY1D KROK 3: bieżąca ulga progu Zaufania z trwającej wspólnej wojny z tym samym wrogiem (wiersz „Wspólny wróg").
+        wspolnyWrogUlgaProguZaufania: sharedEnemyReliefForPair(a, b, turn).zaufanie,
       };
       return buildRelationBreakdown(log, continuous, dip);
     }
@@ -28851,6 +28922,7 @@ async function boot(): Promise<void> {
             layer: layer === 'pre_contact' ? 'full' : layer,
             contactEstablished: diplomaticContactEstablishedSet().has(ownerId),
             actions: audienceActionsList,
+            sharedWarTargets: sharedWarRequestTargetsFor(ownerId),
             pendingNegotiations: buildPendingNegotiationRows(ownerId, audienceActionsList),
             otherRelations: buildAudienceOtherRelations(ownerId),
             // R-WEB-UI-DIPLO-WEARINESS-DESPAIR-DISPLAY-Q1: wojna gracz↔rozmówca — zmęczenie/desperacja obu stron.
@@ -29013,6 +29085,7 @@ async function boot(): Promise<void> {
         onBreakTreaty: (dealId: string) => breakTreatyVoluntarily(dealId),
         previewBreakTreatyPenalties: (dealId: string) => buildBreakTreatyPenaltyPreview(dealId),
         onAcceptNegotiation: (negotiationId: string) => handleNegotiationAccept(negotiationId),
+        onSharedWarRequest: (oid: number, x: number) => handlePlayerSharedWarRequest(oid, x),
         onRejectNegotiation: (negotiationId: string) => handleNegotiationReject(negotiationId),
         onAcceptNegotiationPackage: () => handleNegotiationAcceptPackage(ownerId),
         onRejectNegotiationPackage: () => handleNegotiationRejectPackage(ownerId),
@@ -43391,6 +43464,8 @@ async function boot(): Promise<void> {
         // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: epizody wspólnej wojny (opcjonalne; stare zapisy bez pola)
         sharedWarGranted: exportSharedWarEpisodes(),
         sharedEnemyWarSince: exportSharedEnemyWarSince(),
+        // ALLY1D KROK 3: podpowiedź „Wspólny wróg" już pokazana (raz na parę) — przeżywa zapis (opcjonalne pole)
+        sharedEnemyHintShown: exportSharedEnemyHintShown(),
         // ALLY1C r3: cooldown oferty AI→gracz przeżywa zapis/wczytanie (opcjonalne pole)
         sharedWarOfferLastTurn: exportSharedWarOfferLastTurn(),
         tradeRoutes:    tradeRoutes.slice(),
@@ -54133,6 +54208,7 @@ async function boot(): Promise<void> {
       }
       importSharedWarEpisodes(saved.sharedWarGranted);
       importSharedEnemyWarSince(saved.sharedEnemyWarSince);
+      importSharedEnemyHintShown(saved.sharedEnemyHintShown);
       importSharedWarOfferLastTurn(saved.sharedWarOfferLastTurn);
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
