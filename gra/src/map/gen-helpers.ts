@@ -12920,7 +12920,7 @@ export function getRiverHierarchyRemovedStats(reset = false): Record<RiverPathKi
  * Każda rzeka: nie może mieć obu końców na pustyni. Dziecko, którego rodzic odpadł, odpada z nim (kaskada).
  * Nic nie jest tu usuwane za niekompletność drzewa — tylko łamanie hierarchii / pustynia-pustynia.
  */
-function riverHierarchyPrune(
+export function riverHierarchyPrune(
   hexes: Record<string, Hex>,
   paths: RiverCoord[][],
   kinds: RiverPathKind[],
@@ -12983,10 +12983,9 @@ function riverHierarchyPrune(
     const p = work[i] ?? [];
     const touchesMedium = p.some((c) => HEX_DIRECTIONS.some(([dq, dr]) =>
       mediumCells.has(hexKey(c.q + dq, c.r + dr))));
-    // Krótki ciek ma ważne ujście, gdy styka się ze średnią ALBO kończy bieg w morzu (ciek przybrzeżny
-    // małego lądu 8–56 / wypełniacz luk ujść = „duża w wersji krótkiej”: duża → morze). Bez tego znikają
-    // cieki, które pokrywają ujścia na wybrzeżu (regresja sea-buffer / mouth-gap, r3→r4).
-    keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p) && (touchesMedium || endsAtSea(p));
+    // Krótki ciek (jak mała) wpada WYŁĄCZNIE do średniej (hierarchia właściciela, nieprzekraczalna: tylko duża
+    // może wpadać do morza). Brak ujścia w średniej = ciek nie powstaje (liczony w riverHierarchyRemovedStats).
+    keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p) && touchesMedium;
   }
   for (let i = 0; i < n; i++) {
     if (!keep[i]) riverHierarchyRemovedStats[kinds[i]!]++;

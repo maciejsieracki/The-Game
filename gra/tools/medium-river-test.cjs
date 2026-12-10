@@ -140,14 +140,11 @@ for (const { w, h, seed, typ, label } of cases) {
   }
 
   ok(mediumCount > 0, `${label} seed ${seed}: ${mediumCount} średnich (>0)`);
-  // R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (r4): progi minimalne długości średniej zniesione decyzją
-  // właściciela (2026-12-09 pkt b: akceptujemy KAŻDY osiągalny wynik, jedyna granica to >= 2 pola), a ECHO R3e
-  // skraca źródło średniej OD ŹRÓDŁA do 2 pól od cudzej rzeki — średnia może być więc krótsza niż dawne minNet.
-  // Asercje „min net" / „oxbow" stały się informacją (liczby w logu); gwarancja widoczności zostaje w renderInvisible.
-  console.log(`  info ${label} seed ${seed}: medium krotszych niz dawne min net ${minNet}: ${shortNet}, oxbow: ${oxbowStubs}`);
+  ok(shortNet === 0, `${label} seed ${seed}: 0 medium krotszych niz min net ${minNet} (${shortNet})`);
+  ok(oxbowStubs === 0, `${label} seed ${seed}: 0 oxbow stubow net<${minNet} (${oxbowStubs})`);
   ok(joinWrap === 0, `${label} seed ${seed}: 0 join hex-wrap przy ujsciu (${joinWrap})`);
   ok(branchWrap === 0, `${label} seed ${seed}: 0 branch hex-wrap przy odgalezieniu (${branchWrap})`);
-  console.log(`  info ${label} seed ${seed}: medium bez 3+ hex suchego ladu (dawna asercja = 0): ${coastalInvisible}`);
+  ok(coastalInvisible === 0, `${label} seed ${seed}: 0 medium bez 3+ hex suchego ladu (${coastalInvisible})`);
   ok(renderInvisible === 0, `${label} seed ${seed}: 0 medium niewidocznych po render path (${renderInvisible})`);
   ok(notFromMain === 0, `${label} seed ${seed}: wszystkie medium startują na main (${notFromMain} nie)`);
   ok(orphan === 0, `${label} seed ${seed}: 0 medium orphan bez sieci/morza (${orphan})`);

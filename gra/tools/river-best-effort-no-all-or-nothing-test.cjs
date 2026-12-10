@@ -16,7 +16,7 @@ const tag = String(process.pid);
 const entry = path.join(__dirname, `.river-best-effort-entry-${tag}.ts`);
 const bundle = path.join(__dirname, `.river-best-effort-bundle-${tag}.cjs`);
 fs.writeFileSync(entry,
-  `export { enforceRiverTreeParentRatio, generateRivers } from '../src/map/gen-helpers';
+  `export { enforceRiverTreeParentRatio, generateRivers, riverHierarchyPrune } from '../src/map/gen-helpers';
 export { TerenBazowy } from '../src/types/hex';`, 'utf8');
 esbuild.buildSync({
   entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
@@ -371,6 +371,23 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
   assert(att.treeBuildMax >= 1 && att.treeBuildMax <= M2.RIVER_MAX_ATTEMPTS,
     `limit prób: największa liczba prób budowy drzewa jednej głównej=${att.treeBuildMax} ≤ RIVER_MAX_ATTEMPTS=${M2.RIVER_MAX_ATTEMPTS}`);
   assert(detFails.n === 0, `determinizm realnego generatora: ten sam ziarno → te same rzeki (różnic=${detFails.n})`);
+}
+
+// 11. Mutacja M1 (dispatch r4, zarzut 5): średnia, której złącze (index 0) NIE leży na zachowanej dużej, odpada
+// (hierarchia: średnia wpada WYŁĄCZNIE do dużej). Syntetyczna plansza: duża w rzędzie r=6, jedna średnia startuje
+// na dużej (zostaje), druga startuje na lądzie 3 pola od dużej (sierota, odpada). Gdy warunek mainCells zniknie
+// (M1), obie zostają i test czerwieni się.
+{
+  const hexes = landFixture();
+  const main = row(3, 6, 6);
+  const medOn = [{ q: 5, r: 6 }, { q: 5, r: 5 }, { q: 5, r: 4 }];
+  const medOrphan = [{ q: 5, r: 9 }, { q: 5, r: 10 }, { q: 6, r: 10 }];
+  const res = M.riverHierarchyPrune(hexes, [main, medOn, medOrphan], ['main', 'medium', 'medium'],
+    () => true, () => false);
+  const kept = res.paths.map((p, i) => ({ k: res.kinds[i], first: p[0] }));
+  const keptMed = kept.filter((x) => x.k === 'medium');
+  assert(keptMed.length === 1 && keptMed[0].first.q === 5 && keptMed[0].first.r === 6,
+    `M1: średnia na głównej zostaje, sierota (start 3 pola od głównej) odpada (zostało średnich: ${keptMed.length})`);
 }
 
 console.log(`\n${passed} pass / ${failed} fail`);
