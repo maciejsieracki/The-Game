@@ -1616,7 +1616,9 @@ function isMeleeCavalryExempt(ru: RuntimeBattleUnit): boolean {
   const bu = ru.bu;
   const name = normName(String((bu.stats as any)?.['Jednostka'] ?? bu.nazwa ?? ''));
   const cat = normName(String(bu.kategoria ?? ''));
-  if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return false;
+  // B2c (R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1, decyzja wlasciciela 2026-12-10): rydwany (takze z atakiem dystansowym,
+  // np. Rydwan egipski) maja ten sam wyjatek "uderz i odskocz" co konnica zwarciowa. Zdolnosc strzelania nie jest zmieniana.
+  if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return true;
   const mounted = normName(String((bu.stats as any)?.['Typ'] ?? '')) === 'mount' || cat === 'konnica';
   return mounted && attackRange(bu) === 0;
 }

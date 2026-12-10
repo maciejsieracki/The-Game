@@ -14,6 +14,7 @@ const BATTLES = [
   'mode=battle&seed=14&atk=Konnica:4,Triari:3&def=Wojownik tyrreński:4,Konnica:3&max=240000',
   'mode=battle&seed=15&atk=Konnica łucznicza asyryjska:5,Jeździec z oszczepami:4&def=Wojownik tyrreński:6&max=240000',
   'mode=battle&seed=16&atk=Rydwan konny:4,Rydwan sumeryjski:2&def=Wojownik tyrreński:6&max=240000',
+  'mode=battle&seed=17&atk=Rydwan egipski:3,Rydwan konny:3&def=Wojownik tyrreński:6&max=240000',
 ];
 
 // Kazda mutacja: [nazwa, pary [z, na] w battleScene.ts]
@@ -22,7 +23,7 @@ const MUTATIONS = [
   ['CAV_STAND_AFTER_MELEE', [[' && !isMeleeCavalryExempt(ru) /*STAND_AFTER_MELEE*/', ' /*STAND_AFTER_MELEE*/']]],
   ['CAV_PREDICATE_ALL_MOUNTED_RANGED', [['return mounted && attackRange(bu) === 0;', 'return mounted;']]],
   ['CAV_PREDICATE_INFANTRY', [['return mounted && attackRange(bu) === 0;', 'return true;']]],
-  ['CAV_PREDICATE_CHARIOT', [["if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return false;", '']]],
+  ['CAV_PREDICATE_CHARIOT', [["if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return true;", "if (cat === 'rydwan' || name.includes('rydwan') || name.includes('chariot')) return false;"]]],
 ];
 
 (async () => {
@@ -43,7 +44,10 @@ const MUTATIONS = [
     const agg = BATTLES.reduce((a, q) => a + ((results[q] && results[q].result && results[q].result.stat && results[q].result.stat.cavHops) || 0), 0);
     if (agg === 0) detected.push('cavHops=0 (brak odskoku konnicy)');
     // konnica strzelecka nadal wiaze sie w zwarciu (kontrola): ctrlBound w sumie po bitwach kontrolnych musi byc >= 1
-    const ctrl = [2, 4, 5].reduce((x, i) => x + ((results[BATTLES[i]] && results[BATTLES[i]].result && results[BATTLES[i]].result.stat && results[BATTLES[i]].result.stat.ctrlBound) || 0), 0);
+    // rydwany (B2c): wyjatek -- po ciosie rydwany odskakuja (chariotHops > 0 w sumie po bitwach z rydwanami: indeksy 5, 6)
+    const chariotHops = [5, 6].reduce((x, i) => x + ((results[BATTLES[i]] && results[BATTLES[i]].result && results[BATTLES[i]].result.stat && results[BATTLES[i]].result.stat.chariotHops) || 0), 0);
+    if (chariotHops === 0) detected.push('chariotHops=0 (rydwany nie odskakuja po ciosie)');
+    const ctrl = [2, 4].reduce((x, i) => x + ((results[BATTLES[i]] && results[BATTLES[i]].result && results[BATTLES[i]].result.stat && results[BATTLES[i]].result.stat.ctrlBound) || 0), 0);
     if (ctrl === 0) detected.push('ctrlBound=0 (konnica strzelecka nie wiaze sie w zwarciu)');
     const ok = detected.length > 0;
     table.push(`${name}: ${ok ? 'WYKRYTA (' + detected.slice(0, 3).join('; ') + ')' : 'NIEWYKRYTA'}`);
