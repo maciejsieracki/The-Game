@@ -15735,6 +15735,20 @@ async function boot(): Promise<void> {
       );
     }
 
+    /**
+     * R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1 (Q125=A): zasłona po KAŻDYM wczytaniu zapisu
+     * w hot-seat, także gdy aktywny fotel się nie zmienił i gdy wczytanie idzie z menu głównego.
+     * Gra jednoosobowa: bez zasłony. Etykieta „od” = wczytanie zapisu (nie poprzedni fotel).
+     * / EN: veil after every save load in hot-seat; single-player: no-op.
+     */
+    function showHotSeatVeilOnLoad(activeId: number): void {
+      if (humanSeats.humanOwnerIds.length < 2) return;
+      showHotSeatHandoff(
+        { fromLabel: 'wczytanie zapisu', fromLine: 'Wczytano zapis', toLabel: ownerDiploLabel(activeId) },
+        () => hideHotSeatHandoff(),
+      );
+    }
+
     overlayDepositEra = player.era;
     fillAiOwnerCivMap(_menuCivId, _gameSeed);
 
@@ -53190,7 +53204,6 @@ async function boot(): Promise<void> {
       // R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1 (K3): fotel aktywny PRZED wczytaniem --
       // jego plansza mogła być widoczna pod menu pauzy; po wczytaniu zasłona przekazania
       // musi przykryć planszę fotela z zapisu, jeśli to inny człowiek.
-      const prevActiveHumanOwnerId = humanSeats.activeHumanOwnerId;
       prepareSessionForLoad();
       hideSaveLoadDialog();
       diagInfo('load', `slot=${slotId} pause=${fromInGamePause}`);
@@ -53376,11 +53389,10 @@ async function boot(): Promise<void> {
         console.log('[Load] slot=' + slotId + ' tura=' + turn);
         diagInfo('load', `OK tura=${turn} miasta=${cities.length} seed=${_gameSeed}`);
         setLastPlayedSlotId(slotId);
-        // R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1 (K3): zasłona po wczytaniu w hot-seat.
-        // Bez zasłony, gdy gra skończona; no-op dla gry jednoosobowej i tego samego fotela.
-        if (!gameOver && prevActiveHumanOwnerId !== humanSeats.activeHumanOwnerId) {
-          showHotSeatVeilOnSeatChange(prevActiveHumanOwnerId, humanSeats.activeHumanOwnerId);
-        }
+        // R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1 (Q125=A): zasłona po KAŻDYM wczytaniu
+        // w hot-seat (także przy tym samym aktywnym fotelu i z menu głównego). Bez zasłony,
+        // gdy gra skończona; no-op dla gry jednoosobowej (helper sprawdza liczbę ludzi).
+        if (!gameOver) showHotSeatVeilOnLoad(humanSeats.activeHumanOwnerId);
       } catch (e) {
         // R-HOTSEAT-ETAP7-SAVELOAD-Q1 (ABC-4): gałąź DEDYKOWANA dla starego formatu
         // zapisu (wersja < 3, save.ts::deserializeGame), wzorem istniejącej gałęzi

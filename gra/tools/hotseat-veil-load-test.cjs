@@ -2,20 +2,20 @@
 /**
  * hotseat-veil-load-test.cjs -- bramka R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1 (K3).
  *
- * Po WCZYTANIU zapisu w trybie hot-seat aktywny fotel z zapisu musi dostać zasłonę
- * „Kliknij aby kontynuować” (showHotSeatVeilOnSeatChange), zanim zobaczy planszę
- * poprzednika. Kontrakt strukturalny (main.ts, loadGameFromSlot), sprawdzany na AST
+ * Po KAŻDYM WCZYTANIU zapisu w trybie hot-seat (R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1,
+ * Q125=A, także bez zmiany fotela i z menu głównego) aktywny fotel dostaje zasłonę
+ * „Kliknij aby kontynuować” (showHotSeatVeilOnLoad), zanim zobaczy planszę. Kontrakt strukturalny (main.ts, loadGameFromSlot), sprawdzany na AST
  * TypeScript (komentarze i kod martwy poza ścieżką wykonania nie liczą się):
- *   (a) prevActiveHumanOwnerId zapamiętany na poziomie funkcji PRZED prepareSessionForLoad();
+ *   (a) brak warunku zmiany fotela (zmienna prevActiveHumanOwnerId nieobecna); prepareSessionForLoad() obecne;
  *   (b) w bloku try, który loguje '[Load] slot=', po logu stoi na poziomie bloku (nie
- *       zagnieżdżony w żadnym if/funkcji) warunek `!gameOver && prev !== aktywny` z JEDYNYM
- *       wywołaniem showHotSeatVeilOnSeatChange(prev, aktywny), bez else;
+ *       zagnieżdżony w żadnym if/funkcji) warunek `!gameOver` z JEDYNYM wywołaniem
+ *       showHotSeatVeilOnLoad(humanSeats.activeHumanOwnerId), bez else;
  *   (c) przed tym warunkiem w bloku try nie ma return/throw (wczesne wyjście omijałoby zasłonę).
  *
  * Samotest mutacyjny: ten sam checker uruchomiony na 9 mutantach źródła musi je wykryć
  * (MA wczesny return, MB owinięcie w martwy if, MF przeniesienie do niewywoływanej funkcji,
- * M1 usunięte wywołanie, M2 if(false), M3 bez !gameOver, M4 bez porównania fotela,
- * M5 zapamiętanie po prepareSessionForLoad). Każdy mutant musi realnie zmienić tekst.
+ * M1 usunięte wywołanie, M2 if(false), M3 bez !gameOver, M4 else,
+ * M5 przywrócenie zapamiętania prev fotela). Każdy mutant musi realnie zmienić tekst.
  *
  * ZASTRZEŻENIE: to kontrakt strukturalny, NIE wykonanie w przeglądarce. Zachowanie zasłony
  * po wczytaniu w runtime (zapis w połowie rundy) wymaga osobnego przebiegu live (NIE ZMIERZONO).
@@ -46,8 +46,8 @@ function check(name, ok, detail) {
   else { fail++; console.log('FAIL  ' + name + (detail ? '  -- ' + detail : '')); }
 }
 
-const COND = '!gameOver&&prevActiveHumanOwnerId!==humanSeats.activeHumanOwnerId';
-const THEN_RE = /^\{showHotSeatVeilOnSeatChange\(prevActiveHumanOwnerId,humanSeats\.activeHumanOwnerId\);?\}$/;
+const COND = '!gameOver';
+const THEN_RE = /^\{?showHotSeatVeilOnLoad\(humanSeats\.activeHumanOwnerId\);?\}?$/;
 
 /** Zwraca listę naruszeń kontraktu dla podanego tekstu main.ts (pusta = kontrakt spełniony). */
 function checkVeilContract(text) {
@@ -68,8 +68,9 @@ function checkVeilContract(text) {
   const capIdx = stmts.findIndex((s) => ts.isVariableStatement(s) && s.declarationList.declarations.some(
     (d) => d.name.getText(sf) === 'prevActiveHumanOwnerId' && d.initializer && norm(d.initializer) === 'humanSeats.activeHumanOwnerId'));
   const prepIdx = stmts.findIndex((s) => ts.isExpressionStatement(s) && norm(s.expression) === 'prepareSessionForLoad()');
-  if (capIdx < 0) fails.push('(a) brak zapamiętania prevActiveHumanOwnerId na poziomie funkcji');
-  else if (prepIdx < 0 || capIdx > prepIdx) fails.push('(a) zapamiętanie po prepareSessionForLoad()');
+  // (a) K-Q125=A: warunek zmiany fotela usunięty -- zasłona po każdym wczytaniu; brak zmiennej prev.
+  if (capIdx >= 0) fails.push('(a) zostało zapamiętanie prevActiveHumanOwnerId (warunek zmiany fotela)');
+  if (prepIdx < 0) fails.push('(a) brak prepareSessionForLoad() na poziomie funkcji');
 
   const isLog = (s) => ts.isExpressionStatement(s) && norm(s.expression).startsWith("console.log('[Load]slot='");
   const tryStmt = stmts.find((s) => ts.isTryStatement(s) && s.tryBlock.statements.some(isLog));
@@ -112,16 +113,17 @@ function checkVeilContract(text) {
 /** Mutanty źródła; każdy musi zmienić tekst (inaczej samotest jest bezwartościowy). */
 function mutants(src) {
   const rep = (re, to) => (s) => s.replace(re, to);
-  const veilBlock = /if \(!gameOver && prevActiveHumanOwnerId !== humanSeats\.activeHumanOwnerId\) \{\n\s*showHotSeatVeilOnSeatChange\(prevActiveHumanOwnerId, humanSeats\.activeHumanOwnerId\);\n\s*\}/;
+  const CALL = 'if (!gameOver) showHotSeatVeilOnLoad(humanSeats.activeHumanOwnerId);';
+  const veilBlock = /if \(!gameOver\) showHotSeatVeilOnLoad\(humanSeats\.activeHumanOwnerId\);/;
   return {
-    MA: rep(/(\n\s*)if \(!gameOver && prevActiveHumanOwnerId !==/, '$1if (slotId) return;$1if (!gameOver && prevActiveHumanOwnerId !=='),
-    MB: rep(/if \(!gameOver && prevActiveHumanOwnerId !== humanSeats\.activeHumanOwnerId\) \{/, 'if (Date.now() < 0) { if (!gameOver && prevActiveHumanOwnerId !== humanSeats.activeHumanOwnerId) {'),
-    MF: (s) => s.replace(veilBlock, '') + '\nfunction __deadVeil(prevActiveHumanOwnerId: number): void { if (!gameOver && prevActiveHumanOwnerId !== humanSeats.activeHumanOwnerId) { showHotSeatVeilOnSeatChange(prevActiveHumanOwnerId, humanSeats.activeHumanOwnerId); } }\n',
-    M1: rep(/showHotSeatVeilOnSeatChange\(prevActiveHumanOwnerId, humanSeats\.activeHumanOwnerId\);\n\s*\}/, 'void 0;\n        }'),
-    M2: rep(/if \(!gameOver && prevActiveHumanOwnerId/, 'if (false && prevActiveHumanOwnerId'),
-    M3: rep(/if \(!gameOver && prevActiveHumanOwnerId/, 'if (prevActiveHumanOwnerId'),
-    M4: rep(/ && prevActiveHumanOwnerId !== humanSeats\.activeHumanOwnerId\) \{\n\s*showHotSeatVeilOnSeatChange/, ') {\n          showHotSeatVeilOnSeatChange'),
-    M5: rep(/const prevActiveHumanOwnerId = humanSeats\.activeHumanOwnerId;\n(\s*)prepareSessionForLoad\(\);/, 'prepareSessionForLoad();\n$1const prevActiveHumanOwnerId = humanSeats.activeHumanOwnerId;'),
+    MA: rep(/(\n\s*)if \(!gameOver\) showHotSeatVeilOnLoad/, '$1if (slotId) return;$1if (!gameOver) showHotSeatVeilOnLoad'),
+    MB: rep(veilBlock, 'if (Date.now() < 0) { ' + CALL + ' }'),
+    MF: (s) => s.replace(veilBlock, '') + '\nfunction __deadVeil(): void { ' + CALL + ' }\n',
+    M1: rep(veilBlock, 'void 0;'),
+    M2: rep(veilBlock, 'if (false) showHotSeatVeilOnLoad(humanSeats.activeHumanOwnerId);'),
+    M3: rep(/if \(!gameOver\) showHotSeatVeilOnLoad/, 'if (true) showHotSeatVeilOnLoad'),
+    M4: rep(veilBlock, CALL + ' else void 0;'),
+    M5: rep(/prepareSessionForLoad\(\);\n(\s*)hideSaveLoadDialog\(\);/, 'prepareSessionForLoad();\n$1const prevActiveHumanOwnerId = humanSeats.activeHumanOwnerId;\n$1hideSaveLoadDialog();'),
   };
 }
 
