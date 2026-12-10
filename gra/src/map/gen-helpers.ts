@@ -13222,10 +13222,13 @@ export function enforceRiverTreeParentRatio(
       if (path.length < 2) return reject('occupied');
       const landKeys = path.map((c) => hexKey(c.q, c.r)).filter((k) => finalMassByKey.has(k));
       if (landKeys.length < 2 || landKeys.some((k) => !massSet.has(k) || occupied.has(k))) return reject('occupied');
-      const shortPath = trimRiverPathRingsFromSource(hexes, path);
+      let shortPath = trimRiverPathRingsFromSource(hexes, path);
       if (shortPath.length < 2) return reject('trimShort');
       // Q47=B: po przycięciu koniec ścieżki musi nadal dochodzić do morza.
       if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) return reject('trimNoSea');
+      // Q1=A: wypełniacz kończący w morzu to „duża” (duża → morze) — jego ciało musi trzymać bufor od morza; skracamy
+      // OD ŹRÓDŁA już TU (nie dopiero w filtrze hierarchii), by liczenie pokrycia widziało ostateczną geometrię.
+      shortPath = fitMainPathToSeaBuffer(hexes, shortPath, seaDist) ?? shortPath;
       riverInteriorCoverTuning.onAttempt?.({ massSize: mass.length, target: '', reason: 'ok', len: shortPath.length });
       resultPaths.push(shortPath);
       resultKinds.push('short');
@@ -13328,6 +13331,8 @@ export function enforceRiverTreeParentRatio(
         }
         // Obrona: żadne pole nowej rzeki nie może należeć do już położonej (także pole docelowe i dołożone źródło).
         if (shortPath.some((c) => occupied.has(hexKey(c.q, c.r)))) { note(targetKey, 'occupied', shortPath.length); return false; }
+        // Q1=A: jak wyżej — ciało wypełniacza (duża → morze) trzyma bufor od morza; skrócenie od źródła przed liczeniem pokrycia.
+        shortPath = fitMainPathToSeaBuffer(hexes, shortPath, seaDist) ?? shortPath;
         if (!shortPath.some((c) => hexKey(c.q, c.r) === targetKey)) skipTargets.add(targetKey);
         resultPaths.push(shortPath);
         resultKinds.push('short');

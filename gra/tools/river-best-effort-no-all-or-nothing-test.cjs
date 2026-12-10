@@ -262,7 +262,7 @@ function continentFixture() {
 // 10. Hierarchia ujść (dispatch R3 + DODATEK R3, właściciel 2026-12-09): duża kończy w morzu, średnia
 // wpada do dużej, mała i krótki ciek wpadają do średniej. Realny generujSwiat, ziarna 42/7/123 ×
 // Kontynenty/Wyspy/Pangea, poziom DUŻO (high), rozmiar Standardowy 168×120.
-// Stała limitu prób (RIVER_MAX_ATTEMPTS) musi być ≤ 3 (jedna stała, łatwa do zmiany).
+// Stała limitu prób (RIVER_MAX_ATTEMPTS): jedna stała, łatwa do zmiany; po ECHO Q3=B (2026-12-10) wartość 5–6.
 {
   const M2 = (() => {
     const e2 = path.join(__dirname, `.river-best-effort-hier-entry-${tag}.ts`);
@@ -279,7 +279,7 @@ export { TerenBazowy } from '../src/types/hex';`, 'utf8');
     try { fs.unlinkSync(e2); fs.unlinkSync(b2); } catch { /* ok */ }
     return mod;
   })();
-  assert(M2.RIVER_MAX_ATTEMPTS <= 3, `limit prób: RIVER_MAX_ATTEMPTS=${M2.RIVER_MAX_ATTEMPTS} ≤ 3`);
+  assert(M2.RIVER_MAX_ATTEMPTS >= 3 && M2.RIVER_MAX_ATTEMPTS <= 6, `limit prób: RIVER_MAX_ATTEMPTS=${M2.RIVER_MAX_ATTEMPTS} w zakresie 3–6 (Q3=B: właściciel „np. 5–6”)`);
   const density = { rivers: 'high', forest: 'medium', desert: 'medium', relief: 'medium' };
   const viol = { main: 0, medium: 0, tributary: 0, short: 0 };
   const counts = { main: 0, medium: 0, tributary: 0, short: 0 };
