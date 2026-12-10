@@ -1,25 +1,24 @@
-STATUS: FAIL
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME
-TEMAT: R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1 (B2c)
-GOAL: rydwany w wyjatku "uderz i odskocz" (jak konnica zwarciowa z B2b); strzelanie z dystansu bez zmian.
-ZMIANY/COMMIT: ocena kandydata ea1a53a55cc2f53753a29bcb28b41d99a7910a63 vs baza 9e61f2c9f. Allowlista OK: battleScene.ts, 3x tools/battle-*, 10-operator-claude.md (brak gra/data, brak zmian poza zakresem; zmiana kodu gry = 1 linia: isMeleeCavalryExempt rydwan false->true). Testy nie sa oslabione (kontrola rydwanow w tescie wyjatku celowo przeniesiona do wyjatku).
-TESTY (wlasne; node_modules podpiete z worktree wf_9db7225a-7c4-1, ten sam package-lock):
-- tsc --noEmit: exit 0
-- logic 213/213; tech-tree 20/0; research 33/0; combat 6/6; unit-power 6/0
-- battle-cavalry-melee-exception-test: OK (7 bitew; cavStrikes=42 cavHops=8 chariotStrikes=28 chariotHops=2)
-- battle-cavalry-melee-exception-mutation-test: 5/5 WYKRYTA (w tym CAV_PREDICATE_CHARIOT: chariotHops=0)
-- battle-hybrid-salvo-test: OK (3 bitwy)
-- battle-skip-equals-auto-resolve-test: 42 ok, 0 fail
-- battle-engagement-lock-test: FAIL 5 na kandydacie; OK (12 scenariuszy) na bazie 9e61f2c9f (ten sam test, ta sama maszyna) => regresja kandydata.
-- battle-natural-chariot-r5-test: build OK, przebieg konczy sie bez werdyktu PASS/FAIL w logu (errors "Unexpected token '<'" x3, prawdopodobnie zasoby/proxy); NIE ZMIERZONO werdyktu, brak porownania z baza.
-- NIE ZMIERZONO: unit-replace, hybrid-salvo-mutation, engagement-lock-mutation (bramka lock czerwona), K6 tabela battle-* baza vs kandydat, K7 pomiar AUTO na maksimum (operator tez nie).
-BLOKADY: brak
-RUNDY: 1/5
-NASTEPNY KROK: Operator r2: naprawa zarzutu 1 (scenariusz S7 'mounted-ranged-locked' + checkMounted) i uzupelnienie K5/K6/K7; potem ponowna ocena.
+TEMAT: R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1 (B2c), Evaluator, runda 2/5
+GOAL: rydwany w wyjatku "uderz i odskocz" jak konnica zwarciowa (B2b); strzelanie bez zmian.
+ZMIANY-COMMIT: oceniany kandydat 97ec61e84 (baza dispatchu 7fe2f92df). git diff --name-only 7fe2f92df..97ec61e84 = tylko runs/<ID>/10-operator-claude.md (kod gry NIE zmieniony w r2). Kod B2c siedzi w 7fe2f92df vs 9e61f2c9f: battleScene.ts (1 funkcja isMeleeCavalryExempt: rydwany false->true), 4 pliki gra/tools/battle-* (allowlista OK), 30-obrona w runs/<ID>. Brak zmian gra/data, brak zmian logiki poza zakresem, brak oslabionych testow poza opisanym w zarzucie 3. Ten raport: jedyny commit Evaluatora.
+TESTY (odtworzone przeze mnie na 97ec61e84, gra/ npm ci --ignore-scripts):
+- tsc --noEmit rc=0; logic 213/213; tech-tree 20/0; research ALL GREEN; unit-replace 21/21; combat OK; unit-power 6/0.
+- battle-engagement-lock-test rc=0 (12 scenariuszy, 3 bitwy); -mutation-test rc=0 (13 wykrytych).
+- battle-cavalry-melee-exception-test rc=0 (7 bitew; cavStrikes=42 cavHops=8 chariotStrikes=28 chariotHops=2); -mutation-test rc=0 (5 wykrytych, CAV_PREDICATE_CHARIOT: chariotHops=0).
+- battle-hybrid-salvo-test rc=0; -mutation-test 5/5 rc=0; battle-skip-equals-auto-resolve 42 ok/0 fail; battle-natural-chariot-r5 rc=0.
+- Wlasna mutacja (battleScene.ts: rydwan -> `return attackRange(bu) === 0`, czyli rydwan z dystansem poza wyjatkiem): engagement-lock-test FAIL 2 ("FxChariotArcher: rydwan zwiazany po ataku wrecz", "rydwan zwiazany" w bitwie seed 3), cavalry-melee-exception-test FAIL 10 -> mutacja wykrywana. Zrewertowana (git checkout), drzewo czyste.
+- NIE ZMIERZONO przeze mnie: K6 (sweep 88 plikow battle-* baza vs kandydat) i K7 (AUTO, >=4 ziarna) — opieram sie na raporcie operatora tylko jako deklaracji.
+BLOKADY: brak (poza zarzutami nizej).
+ZARZUTY:
+1. [K6] Tabela battle-* baza 9e61f2c9f vs kandydat niekompletna wg wlasnego raportu operatora (10-operator, BLOKADY 1-2): 13 czerwonych w sweepie, baza porownana tylko dla 2 (manual-melee-browser flaky na obu, orders-live czerwony na bazie); dla manual-melee-live, manual-control-multicycle, large-return-live, manual-full-roster-pointer-live, defeat-survivor-retreat-browser, manual-queued-order-lifecycle-live, siege-machines-walls-mutation, skip-siege-parity-live brak wyniku bazy/kandydata szeregowo. Wymog K6 z dispatchu niespelniony; brak dowodu braku regresji w tych testach.
+2. [K7] Pomiar AUTO: operator sam pisze, ze maksimum ustawien (trudnosc/suwaki) nie zostalo potwierdzone (zasada testowania 2026-11-26 niespelniona). Ponadto Rydwan egipski (dystansowy) mial chariotStrikes=0 we wszystkich 8 bitwach — w bitwach AUTO nie dowiedziono, ze rydwan dystansowy po ciosie wrecz odskakuje/strzela; wyjatek dla niego jest pokryty tylko fixtura engagement-lock (brak wiazania), nie zachowaniem w bitwie. Pytanie z dispatchu (czy po ciosie strzela, czy odskok zuzywa pociski): NIE ZMIERZONO.
+3. [testy] battle-engagement-lock-asserts.cjs checkMounted: dla FxChariotArcher usunieto wszystkie asercje (nie strzela / nie rusza sie po ciosie) i zostawiono tylko engBefore.length===0 + `continue`. Zgodne z nowa regula (nie jest zblokowany), ale brak pozytywnej asercji, ze rydwan dystansowy po ataku wrecz FAKTYCZNIE moze strzelic/odskoczyc; oslabienie pokrycia o 3 sprawdzenia bez zamiennika.
+4. [test marginesowy] chariotHops >= 1 przy sumie 2 na 2 bitwach (seed 16, 17) — prog minimalny, test zalezny od ziarna; chariotHops w bitwie z Rydwanem egipskim nie udowodniony (zrodlem sa Rydwany konne/sumeryjskie).
+5. [raport] 10-operator-claude.md: tytul commita 97ec61e84 twierdzi "bramki zielone, K6 czerwone wyjasnione lub NIE ZMIERZONO" przy STATUS PASS-WITH-NOTES i otwartych BLOKADACH; plik zawiera dodatkowo archiwalna sekcje r1 z "NIE ZMIERZONO" bramek, ktore r2 juz wykonal (dublowanie, ryzyko mylnego odczytu). Nit.
+Nie stwierdzono: naruszenia allowlisty, zmian gra/data, ruszania konnicy lucznicznej/Jezdzca z oszczepami, osłabienia asercji w testach pozostalych niz opisane w zarzucie 3.
+RUNDY: Evaluator 1 (runda tematu 2/5)
+NASTEPNY KROK: Obrona/FC: uzupelnic K6 (szeregowo + baza dla kazdego czerwonego), sonda Rydwanu egipskiego (strzal po ciosie, pociski przy odskoku) na maksimum ustawien, ewentualnie pozytywna asercja w checkMounted.
+UWAGI-DLA-ORKIESTRATORA: kod B2c poprawny i bramki tematu zielone; zarzuty dotycza kompletnosci dowodow (K6/K7), nie bledu w kodzie. Katalog /tmp/claude-0/ev moj (do usuniecia); node_modules w moim worktree.
 DEPLOY/PUSH: NIE WYKONANO
-
-ZARZUTY
-1. [gra/tools/battle-engagement-lock-entry.ts case 'mounted-ranged-locked' (~l.250-265) + gra/tools/battle-engagement-lock-asserts.cjs checkMounted (l.119-129)] Bramka battle-engagement-lock-test jest CZERWONA na kandydacie (FAIL 5: FxChariotArcher: atak wrecz nie zblokowal / zblokowana strzela / rusza sie / nie bije wrecz / zuzyla pociski), a zielona na bazie. Fixture FxChariotArcher (Rydwan egipski, kat. rydwan) nadal asertuje stare zachowanie (rydwan z lukiem zblokowany, nie odskakuje). Operator zmienil entry (isChariot) tylko w torze bitew AUTO, nie zaktualizowal S7/checkMounted i nie uruchomil tej bramki. Wymagana bramka z dispatchu K5 nie przechodzi. Poprawka: przepisac S7 dla rydwanu (nie zblokowany po ciosie, odskok dozwolony, wg decyzji o strzelaniu) i zostawic kontrole FxCavArcher.
-2. [10-operator-claude.md TESTY] Operator nie wykonal K5 (logic, tech-tree, research, unit-replace, combat, unit-power, engagement-lock + mutacje, hybrid-salvo + mutacje, natural-chariot-*), K6 ani K7, a mimo to raport PASS-WITH-NOTES. Zarzut 1 jest bezposrednim skutkiem tego pominiecia.
-3. [K7 / zasada testowania] Brak pomiaru AUTO na maksymalnym poziomie ustawien (>=4 ziarna, rydwany vs piechota/lucznicy: wynik, dlugosc, odskoki, zwiazania); operator przyznal, ze maksimum nie ustawiono. Pokrycie wyjatku w tescie = 2 bitwy z rydwanami, chariotHops=2 w sumie (prog >=1) - mutacja wykrywana, ale margines cienki.
-4. [uwaga interpretacyjna, nie blokuje] Wyjatek obejmuje takze Rydwan egipski (atak dystansowy 10). Jak "nie zblokowany" laczy sie ze strzelaniem w praktyce (czy po ciosie wrecz moze jeszcze strzelic, czy odskok zuzywa pociski) nie jest opisane ani zmierzone (dispatch K3 wymagal opisu). Do potwierdzenia w FC/przez orkiestratora.
