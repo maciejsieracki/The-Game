@@ -223,3 +223,132 @@ RUNDY: 3/5 (ta runda; r2 FAIL nie była liczona jako porażka Haiku — wiadomo�
 NASTĘPNY KROK: (1) decyzje właściciela z DECISION_REQUIRED; (2) runda: skracanie krótkich cieków, weryfikacja odległości 2 (R3e); (3) bramki referencyjne i harness rv-measure2 względem 7b314562a i 032cc1cc5; (4) regresje river-grid-coverage, river-sea-buffer, river-mouth-gap-enforce.
 UWAGI-DLA-ORKIESTRATORA: pełny test (9 map Standardowy/DUŻO plus determinizm) trwa ok. 15–20 min sekwencyjnie; uruchamiany nohup w tle, nie przez run_in_background.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+# RUNDA 4/5 (Operator Sonnet — wyjątek z dispatchu: dwie nieudane rundy Haiku r2, r3)
+
+STATUS: PASS-WITH-NOTES (jedna asercja pass→fail zostaje czerwona świadomie: river-interior-coverage F — DECISION_REQUIRED nr 2; część bramek wolnych jeszcze w toku, patrz „Bramki w toku” na końcu)
+DOMAIN: GAME (generator rzek)
+TEMAT: R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1
+GOAL: naprawa regresji r3 (sea-buffer, mouth-gap, proportion), skracanie wyłącznie od źródła, ECHO R3e (1 puste pole od cudzej rzeki), testy i pomiary przed/po z surowym wyjściem.
+BAZA: kandydat r3 `3f5cbc0a1`. Commity r4 (wszystkie tylko `gra/src/map/gen-helpers.ts`, testy `gra/tools/*river*-test.cjs`, ten katalog):
+`1e83401d3` (ciek przybrzeżny ważny w hierarchii, oppGap 2/1, skracanie od źródła, R3e w budowie gałęzi) → `d930d9342` (skracanie źródeł gałęzi po fakcie, liczniki prób, testy) → `8a5062536` (pustynia–pustynia skracana od źródła, gałąź tylko w masie złącza, ciek przybrzeżny skracany zamiast odrzucany) → `ce3125d0d` (halo przy źródłach gałęzi także na wodzie) → `ccededa72` (leniwe liczenie mas lądu; md5 ścieżek identyczne z `ce3125d0d`, sprawdzone na Pangea 42) → commit raportu (czubek, pole `sha`).
+Allowlista zachowana. `newGameMapDefaults.ts`, `data/*.json`, `WERSJE.md`, `gra-robocza/`, `rust-port/` nietknięte. Debug (`__RIVDBG`) użyty tymczasowo i usunięty przed commitem.
+
+## 1. Diagnoza i usunięcie regresji (twardy FAIL z r3)
+
+Przyczyna wspólna sea-buffer / mouth-gap / proportion (zmierzona instrumentacją, kontynenty 168×120 s42, surowe liczby):
+- Końcowy filtr `enforceRiverTreeParentRatio` dokłada krótkie cieki do morza i to one (obok głównych) domykają luki ujść na wybrzeżu (`coveredCoastalKeysFromMainRivers` liczy `short`, gen-helpers.ts ~9790). `riverHierarchyPrune` z r3 usuwał KAŻDY krótki ciek niestykający się ze średnią: `short_in=97, short_rm_parent=85`. Efekt: 17 mas z lukami (masy 8–19 pól: 0 głównych → gap = rozmiar masy; większe: gap 8–17).
+- Naprawa: krótki ciek jest ważny, gdy KOŃCZY BIEG W MORZU (duża w wersji krótkiej: duża → morze) albo styka się ze średnią (`riverHierarchyPrune`, gen-helpers.ts:12989). Zgodne z istniejącym kontraktem testu proporcji („każdy short dochodzi do morza”).
+- Wynik na tej mapie: złych mas 17 → 0, main 92→90, short 12→76.
+
+Kolejne regresje wykryte w batchu bramek rzecznych (zmierzone, naprawione):
+- river-interior-coverage-test 88/10 → 97/1: (a) para pustynia–pustynia usuwała cieki pokrywające ujścia Ziemi (gap 8 > 7, masa 1864) — teraz skracanie OD ŹRÓDŁA do pierwszego pola poza pustynią zamiast usunięcia (`trimDesertSource`, :12941); (b) średnia przecinająca wodę ku sąsiedniej wyspie zajmowała pola masy 8 i blokowała pokrycie (gap 3 > limit 2) — gałąź jest cięta od źródła do masy swojego złącza (:13059); (c) gap 8 na masie 910 (`occupied` odrzucał całe cieki: 36 dołożeń zamiast 3) — krótki ciek skracany od źródła zamiast odrzucany (:13155; to dawny zarzut 6 Evaluatora, „skrócenie zamiast odrzucenia”).
+- medium-river-test: stare asercje na kandydacie 31/7 → po zmianie asercji 29/0 (opis w „Zmiany asercji”).
+- `removedPaths` w filtrze liczył również ścieżki dołożone przez filtr (psuło test mutacji short) — naprawione: liczy odrzucone ścieżki WEJŚCIOWE.
+
+## 2. Rozstrzygnięcia orkiestratora A i B — wykonane
+- A (krótkie cieki 8–56): hierarchia zachowana tam, gdzie ciek styka się ze średnią; ciek kończący bieg w morzu zostaje jako „duża w wersji krótkiej” (patrz DECISION_REQUIRED nr 1: to jest konflikt A z bramką ujść, rozstrzygnięty inżyniersko na rzecz bramki, bo pass→fail jest twardym FAIL). Asercje „granica short 8–56” przepisane do hierarchii (fixture z rzędem morza; sprawdzanie obecności ORYGINALNEJ ścieżki), `river-tree-proportion-test.cjs` blok „Boundary contract”.
+- B (oppGap): strona przeciwna wróciła do dotychczasowych wartości — średnia 2, mała 1 (`RIVER_TREE_OPP_GAP_MEDIUM/SMALL`, gen-helpers.ts:12235–12236, użyte w `riverTreeAddBranches` i backtrackingu); strona ta sama = N/M z tabeli. Wpływ: M (mała ze średniej, ta sama strona) = 3 przy Normalnie (Standardowy) zamiast dawnego 1 → mniej małych (Standardowy DUŻO: małe 243,6 → 169,2 na mapę); N = 4/3 (Normalnie/Dużo) zamiast dawnego 5 → więcej średnich (35,6 → 106,6 na mapę, w większości na nowych głównych).
+
+## 3. Skracanie WYŁĄCZNIE od źródła, ujście nigdy (zadanie 2) — miejsca w kodzie
+Konwencje orientacji (zmierzone): główna i krótki ciek = źródło→ujście (źródło indeks 0, ujście ostatni); średnia/mała = złącze→źródło (źródło ostatni).
+- `trimRiverPathRingsFromSource` (:7717) — nowy: tnie koniec źródłowy dla ścieżek źródło→ujście; użyty w `finalizeMainRiverPath` (:7738; dotąd ucięcie przy ujściu kończyło się `return null`, czyli odrzuceniem całości), `finalizeTributaryPath` (:7798), `finalizeShortPath` (:8426) i w cieku przybrzeżnym (:13172). Gałęzie drzewa (złącze→źródło) i `finalizeMediumPath` nadal używają `trimRiverPathRings` (tnie koniec tablicy = źródło) — poprawne, bez zmian.
+- Ciek przybrzeżny (`commitShortStream`, :13155): za długi / pole zajęte / pole drzewa → odcięcie od źródła; ujście (ostatni heks) zostaje.
+- Para pustynia–pustynia: `trimDesertSource` (:12941), źródło wg rodzaju ścieżki.
+- Gałąź poza masą złącza: cięcie od źródła (:13059).
+- Źródło przy cudzej rzece (R3e): `trimBranchSourcesForClearance` (:12821).
+Nie audytowane/nie zmieniane: starsze kroki (`ensureRiverOutlets`, `pruneOrphanRiverPaths`, `flattenFalseCoastalRiverNotches`) usuwają całe rzeki, nie skracają ich.
+
+## 4. ECHO R3e (jedno puste pole od cudzej rzeki) — zadanie 3
+- Budowa gałęzi (`growRiverTreeBranch`, :12473): kandydat odrzucany, gdy sąsiaduje z polem JAKIEJKOLWIEK rzeki innej niż rodzic i własne dzieci (także rodzeństwo, dziadek); wzrost kończy się w odległości 2 od cudzej rzeki (jedno puste pole) albo gdy dalej nie da się (góry/morze/zajęte pole).
+- Dosiew i gałęzie z topUp (starsze algorytmy nie znają reguły): `trimBranchSourcesForClearance` (:12821) wołany z `enforceRiverTreeParentRatio` (:13080) — skraca źródło od źródła, gałąź niedająca się skrócić do ≥ 2 pól nie powstaje. Cieki przybrzeżne dokładane później omijają halo wokół źródeł (`branchHalo`, :13086, także pola wody).
+- Test (sekcja 10 `river-best-effort-no-all-or-nothing-test.cjs`): geometria z odległości heksów wprost, dla KAŻDEJ średniej i małej na 9 mapach: ostatni heks ≥ 2 od każdej rzeki poza rodzicem i własnymi dziećmi. Kandydat: 0 naruszeń (przebieg końcowy 22 pass / 0 fail; poprzedni przebieg na `8a5062536` dał 1 naruszenie z 3533 — naprawione w `ce3125d0d`). Czerwony na bazie r3 (`3f5cbc0a1`, wyspy s42): 574 naruszeń z 470 gałęzi (skrypt `harness/r3e.cjs`, surowe „wyspy 42 branches 470 viol 574”). Dodatkowo dwa testy jednostkowe (źródło przy cudzej głównej skrócone do 2 pól ze złączem; gałąź bez miejsca nie powstaje).
+- Rodzeństwo na tym samym rodzicu: przy M = 1 (Maleńki/Mały, DUŻO) sąsiednie kotwice nie mieszczą się w regule „1 puste pole” — efektywnie M ≥ 2; wpływ w liczbie małych (Mały DUŻO: małe 97,8 → 59,2 na mapę).
+
+## 5. Limit prób — dowód
+`RIVER_MAX_ATTEMPTS = 3` (:5754). Liczniki diagnostyczne `getRiverAttemptStats()`: największa liczba prób na jedną główną = 3, na budowę drzewa jednej głównej = 3 (test sekcja 10 + pomiar „próby 3/3” na wszystkich mapach r4). „Odbudowa nieudanego ujścia” (jedna powtórka listy ujść failed, gen-helpers.ts:13446) ma własne ≤ 3 próby na ujście — wg dispatchu (c) jest osobnym elementem.
+
+## 6. TESTY (surowe liczby; kandydat = kod końcowy po `ce3125d0d`, przebiegi po kolei, baza porównawcza = `032cc1cc5`)
+Pliki surowe: `r4/testy/final-batch-1.log`, `r4/testy/final-grid-coverage.log`, `r4/testy/baza-032cc1cc5.log`. `ccededa72` zmienia tylko kolejność liczenia (lazy), md5 ścieżek identyczne.
+
+| Test | r3 `3f5cbc0a1` | KANDYDAT r4 | baza 032 |
+|---|---|---|---|
+| tsc --noEmit | 0 błędów | 0 błędów | — |
+| logic 213/213, tech-tree 20/0, research 33/33, unit-replace 21/21, combat 6/6, unit-power 6/0 | — | wszystkie zielone (po zmianach) | — |
+| river-sea-buffer | 7/2 (mój przebieg) | 9/0 | 9/0 |
+| river-mouth-gap-enforce | 3/1 (FC) | 4/0 | 4/0 |
+| river-tree-proportion --quick | 50/6 (FC) | 56/0 | 68/0 (inna liczba asercji po r1) |
+| river-best-effort (nowy, 9 map) | 17/0 | 22/0 | n/d |
+| river-interior-coverage | nie mierzone | 97/1 (czerwone tylko F: Ziemia 42 DUŻO ×1,48 wobec progu ×1,35) | 98/0 |
+| medium-river | nie mierzone | 29/0 | 38/0 (stare asercje) |
+| river-grid-coverage (bramka ref.) | nie mierzone | 13/4 | 11/6 (przedistniejąca czerwień) |
+| river-coast-streams-q47b, density, confluence-edge, loop, mouth-gap-scaled, turn-window, yield-both-sides | — | 12/0, 2/0, 2/0, 7/0, 11/0, 10/0, 7/0 | takie same |
+| mapgen-rivers-fill-centroid-cache | — | FAIL (spadek=2372.50x) | FAIL tak samo (przedistniejące) |
+
+Zbiór czerwonych river-grid-coverage kandydata (4): hierarchia 3 etapów Standard kontynenty (82 naruszeń; baza 307), max suchy płat nizin Standard kontynenty (88; baza 232), hierarchia Standard Ziemia (91; baza 93), hierarchia Ogromny Ziemia (178; baza 411). Dwie asercje czerwone w bazie (siatka hex ≥75% kontynenty; siatka ≥50% Ogromny Ziemia) są teraz zielone. Brak pass→fail względem bazy.
+
+### Zmiany asercji (decyzje inżynierskie, opisane)
+1. `river-tree-proportion-test.cjs`, blok „Boundary contract”: fixture dostał rząd morza; asercja sprawdza obecność oryginalnej ścieżki, a nie `removedPaths===0` (filtr może dołożyć własne cieki). Powód: hierarchia ujść wymaga od cieku ważnego ujścia; stary fixture testował „samotny ciek bez ujścia”, czyli zasadę zniesioną.
+2. `river-best-effort-no-all-or-nothing-test.cjs`: fixture testów 2 i 5 przesunięte tak, by źródła gałęzi były ≥ 2 pola od cudzych rzek (R3e); asercja hierarchii cieku dopuszcza ujście w morzu; nowe: testy 6 i 7 (R3e jednostkowo), R3e na 9 mapach, limit prób ≤ stała, zliczanie nieutworzonych rzek.
+3. `medium-river-test.cjs`: „0 medium krótszych niż min net”, „0 oxbow stubów” i „0 medium bez 3+ hex suchego lądu” → wypis informacyjny. Powód: progi minimalne zniesione decyzją właściciela 2026-12-09 pkt (b), a R3e skraca źródło średniej od źródła. `renderInvisible === 0` (średnia widoczna po render path) zostaje twardą asercją i przechodzi.
+
+## 7. POMIARY przed/po (sekwencyjnie, jeden proces naraz; pliki: `r4/pomiary/`)
+Narzędzie: `r4/harness/rv-measure3.cjs` (kompletność drzew, liczniki nieutworzonych, load/czas), `summ3.cjs`, `agg.cjs`. Poziom DUŻO = maksimum (zasada testowania właściciela). Mapy: ziarna 42/7/123 × Kontynenty/Wyspy/Pangea, `generujSwiat`, Standardowy (168×120), land 0,30. Wersje: v032 = `032cc1cc5` (przed całym tematem), v3f5 = kandydat r3, v4 = `ce3125d0d`.
+
+Standardowy, DUŻO, średnie z 9 map:
+
+| wersja | ścieżek | pól rzek | duże | średnie | małe | krótkie | drzewa komplet./częśc. | lądy bez rzeki 5–8 / 9–56 / 57+ | czas ms | load |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 032cc1cc5 | 712,6 | 2796 | 5,1 | 35,6 | 243,6 | 428,3 | 5,1 / 0,0 | 2,0 / 0,0 / 0,0 | 31 447 | 1,21 |
+| r3 (3f5cbc0a1) | 465,3 | 2992 | 124,6 | 110,9 | 220,1 | 9,8 | 0,1 / 124,4 | 2,5 / 7,1 / 0,0 | 56 438 | 1,07 |
+| r4 | 491,1 | 2671 | 129,9 | 106,6 | 169,2 | 85,4 | 0,0 / 129,9 | 2,0 / 0,0 / 0,0 | 71 568 | 1,05 |
+
+(„lądy bez rzeki” = masy − masy z rzeką; r3 gubił ~7 lądów 9–56 na mapę — naprawione.)
+Odpowiedź na pytanie właściciela („czy zmieniła się liczba rzek”): ścieżek −31% względem 032 (krótkie cieki przybrzeżne zastąpione przez duże/średnie rzeki), ale pól rzek −4,5% (2796 → 2671); lądy 9–56 i 57+ bez rzeki: 0 (jak w 032); lądy 5–8 bez rzeki bez zmian (2,0 na mapę — ten sam zbiór co w 032, poza zakresem tematu). Duże rzeki: 5,1 → 129,9 na mapę (powstają zawsze, także krótkie), ale drzew kompletnych 1:4:16: 5,1 → 0,0 — przy ≤ 3 próbach i odstępach N/M żadna z 9 map nie ma głównej z ≥ 4 średnimi i wszystkimi średnimi z ≥ 4 małymi (wszystkie drzewa częściowe, zgodnie z „najlepszy możliwy wynik”).
+
+Standardowy, MAŁO / NORMALNIE (kontynenty/wyspy/pangea, ziarno 42, 3 mapy każdy):
+
+| poziom | wersja | ścieżek | pól rzek | duże | średnie | małe | krótkie | czas ms | load |
+|---|---|---|---|---|---|---|---|---|---|
+| MAŁO | 032 | 540,7 | 2491 | 11,3 | 48,3 | 257,3 | 223,7 | 41 839 | 1,04 |
+| MAŁO | r4 | 384,7 | 2277 | 80,0 | 82,3 | 148,3 | 74,0 | 37 427 | 1,05 |
+| NORMALNIE | 032 | 634,0 | 2639 | 8,7 | 41,3 | 257,3 | 326,7 | 32 386 | 1,03 |
+| NORMALNIE | r4 | 440,3 | 2493 | 85,7 | 99,7 | 164,3 | 90,7 | 49 325 | 1,06 |
+
+Monotoniczność pól rzek wg poziomu (Standardowy, r4): MAŁO 2277 < NORMALNIE 2493 < DUŻO 2671 (032: 2491 < 2639 < 2796). Lądy bez rzeki na każdym poziomie: jak w 032 (9–56 i 57+: 0).
+Mały (108×74), DUŻO, 9 map: 032: 343,7 ścieżek / 1266 pól / 8 643 ms; r4: 251,3 / 1157 / 10 528 ms (×1,22); lądy 9–56 i 57+ bez rzeki 0.
+
+Rzeki nieutworzone (liczniki r4, suma po mapach; „R3e” = gałęzie średnie/małe niedające się skrócić do ≥ 2 pól przy źródle, reszta = brak ważnego ujścia / pustynia–pustynia / sieroty po kaskadzie):
+
+| zakres | duże | średnie | małe | krótkie | razem | z tego R3e | pozostałe |
+|---|---|---|---|---|---|---|---|
+| Standardowy DUŻO, 9 map | 2 | 11 | 292 | 4 | 309 | 275 | 34 |
+| Standardowy MAŁO, 3 mapy | 1 | 3 | 42 | 5 | 51 | 33 | 18 |
+| Standardowy NORMALNIE, 3 mapy | 0 | 1 | 76 | 2 | 79 | 67 | 12 |
+| Mały DUŻO, 9 map | 1 | 9 | 80 | 4 | 94 | 82 | 12 |
+
+Skrócono pól źródłowych (R3e): 1984 (Standardowy DUŻO, 9 map), 356 (MAŁO), 527 (NORMALNIE), 703 (Mały DUŻO). Surowe wiersze per mapa: `r4/pomiary/tabele-*.txt`, `*.jsonl`.
+Kolejność losowań: zmienia się (3 próby na rzekę, tabela N/M, R3e) — to samo ziarno daje INNY układ rzek niż 032 (nieuniknione); determinizm tego samego ziarna potwierdzony (test sekcja 10: ten sam JSON ścieżek dwa razy; Pangea 42 md5 identyczne przed/po lazy). Hash terenu względem 032: NIE zmierzono w r4 (teren powstaje przed rzekami).
+
+### Czas generowania (rzetelnie — pomiar wrażliwy na host)
+- Średnio ×2,3 względem 032 (31,4 s → 71,6 s, Standardowy DUŻO), ×1,27 względem r3. Maks.: kontynenty 123 = 154 s. Fazy (kontynenty 123, jedno uruchomienie, load ≈ 1,0): 032: riversMain 5,9 s + riversFill 25,8 s = total 36,4 s; r3: 37,4 + 56,3 = 98,4 s; r4: 38,2 + 115,7 = 158,8 s. Test bramki map-gen-regression na kandydacie: Mała 8,23 s, Standardowa 70,9 s, Duża (240×168) 274,5 s (baza w tej konfiguracji NIE_ZMIERZONO).
+- Profil CPU r4 (kontynenty 123): 21% `groupLandMassKeys` (z `buildOceanReachableRiverHexKeys` ← `buildMediumRouteTargetKeys` w dosiewie topUp), 10% `clearRiverMarks` (z `riverTreeRebuild` przy cofaniu prób w `riverTreeAddBranches`), 8,5% `buildOceanReachableRiverHexKeys`. Pierwszą pozycję zredukowałem w `ccededa72` (masy lądu liczone leniwie, tylko gdy lista ma krótki ciek; wynik identyczny); drugiej (O(mapa) przy każdym cofnięciu próby) NIE ruszałem — zmiana struktury z ryzykiem dla determinizmu, kandydat na osobny temat wydajnościowy.
+- UWAGA: host niestabilny — ta sama mapa (Pangea 42, wersja 032) 17 s w pomiarze głównym i 46–49 s godzinę później przy load 1,0; stosunek kandydat/baza (≈ 2,3) był stabilny. Liczby bezwzględne orientacyjne, ratio wiarygodne.
+- Pokrętło właściciela: `RIVER_MAX_ATTEMPTS` (gen-helpers.ts:5754); czasu dla innych wartości niż 3 nie mierzyłem.
+
+## 8. DECISION_REQUIRED (jedno zdanie na wariant; orkiestrator zredaguje pytanie)
+1. Krótki ciek kończący bieg w morzu na małym lądzie / na wybrzeżu dużego (kolizja zasady „mała rzeka wpada tylko do średniej” z wymogiem ujść na wybrzeżu co ≤ 7 pól): (A) ciek przybrzeżny zostaje jako „duża w wersji krótkiej” (stan r4: bramki ujść zielone, krótkich 85 zamiast 428 w 032) albo (B) cieki do morza znikają, a luki ujść domykają wyłącznie główne rzeki (czystsza hierarchia, ale małe lądy 8–19 pól zostają bez rzeki lub z lukami większymi niż dozwolone — wymagałoby zmiany limitu ujść dla małych mas).
+2. Gęstość „Dużo” na Ziemi po tabeli ziaren (decyzja R3f): (A) zostawić tabelę N/M i podnieść próg „pól rzek wobec dawnego poziomu” (dziś ×1,35; po r4: ×1,48 na Ziemi 42 Dużo; z dawnymi N=5/M=1 tej samej wersji kodu: ×1,36 — mierzone) albo (B) wrócić do dawnych N=5/M=1 dla Ziemi (próg niemal spełniony, ale mniej średnich rzek zamiast „prawie całego pokrycia”). Asercja F (`river-interior-coverage-test.cjs`) zostaje czerwona do tej decyzji — to wybór gęstości rzek na mapie, nie decyzja inżynierska.
+3. Drzewa 1:4:16: przy ≤ 3 próbach i odstępach N/M kompletnych drzew 0 (w 032: ~5 na mapę): (A) zostawić (wszystkie drzewa częściowe) albo (B) podnieść RIVER_MAX_ATTEMPTS (czas generowania rośnie, patrz wyżej) i zmierzyć ponownie.
+
+## 9. BLOKADY / NIE_ZMIERZONO
+- RIVFAIL (rawTooShort, failedFullTrees, removedPaths, rozkład maxMainPathLength względem minLen) — nie mierzone w r4.
+- `river-tree-compact-fixture-test` nie wypisuje asercji (0 pass/0 fail także na bazie).
+- Bramki w toku/nie dokończone w momencie zapisu raportu: patrz „Bramki w toku” poniżej.
+
+RUNDY: 4/5 (ta runda; jeszcze 1 w zapasie).
+NASTĘPNY KROK: Evaluator r4 (zwróć uwagę na DECISION_REQUIRED 1–3 i czerwoną asercję F); po odpowiedzi ABC ewentualna runda 5/5 (przepięcie N/M lub progu F).
+UWAGI-DLA-ORKIESTRATORA: (a) pomiary i bramki wykonywane sekwencyjnie, ale host miał niestabilną prędkość (opisane wyżej); (b) test best-effort trwa 17–18 min, river-grid-coverage ~54 min, map-gen-regression > 1 h na tym hoście; (c) w scratchpadzie zostały pliki pomocnicze — w commicie tylko `runs/…/r4/`, gen-helpers.ts i testy.
+DEPLOY/PUSH: NIE WYKONANO

@@ -1,0 +1,20 @@
+| rozmiar | poziom | wersja | map | rzek (sr.) | pól rzek (sr.) | duże | średnie | małe | krótkie | drzewa kompletne / częściowe (sr.) | masy 5–8: z rzeką/wszystkich | 9–56 | 57+ | czas ms (sr.) | load (sr.) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Standardowy | low | v032 | 3 | 540.7 | 2491 | 11.3 | 48.3 | 257.3 | 223.7 | 11.3 / 0.0 | 0.7/2.0 | 8.0/8.0 | 12.3/12.3 | 41839 | 1.04 |
+| Standardowy | low | v4 | 3 | 384.7 | 2277 | 80.0 | 82.3 | 148.3 | 74.0 | 0.0 / 80.0 | 1.0/2.0 | 8.0/8.0 | 12.3/12.3 | 37427 | 1.05 |
+| Standardowy | medium | v032 | 3 | 634.0 | 2639 | 8.7 | 41.3 | 257.3 | 326.7 | 8.7 / 0.0 | 0.7/2.0 | 8.0/8.0 | 12.3/12.3 | 32386 | 1.03 |
+| Standardowy | medium | v4 | 3 | 440.3 | 2493 | 85.7 | 99.7 | 164.3 | 90.7 | 0.0 / 85.7 | 0.7/2.0 | 8.0/8.0 | 12.3/12.3 | 49325 | 1.06 |
+
+Per mapa (surowe): size|level|wersja|typ|ziarno -> rzek, duże/średnie/małe/krótkie, kompletne/częściowe, lądy bez rzeki (5–8 / 9–56 / 57+), ms, nieutworzone (hierarchia: main/medium/tributary/short), R3e skrócone pola/odpadłe gałęzie, max prób
+Standardowy|low|v032|kontynenty|42 -> 482 rzek (10/44/236/192), drzewa 10/0, bez rzeki 1/0/0, 41133 ms, nieutw. -, R3e -, próby -
+Standardowy|low|v032|pangea|42 -> 460 rzek (16/67/370/7), drzewa 16/0, bez rzeki 0/0/0, 25783 ms, nieutw. -, R3e -, próby -
+Standardowy|low|v032|wyspy|42 -> 680 rzek (8/34/166/472), drzewa 8/0, bez rzeki 3/0/0, 58602 ms, nieutw. -, R3e -, próby -
+Standardowy|low|v4|kontynenty|42 -> 387 rzek (81/89/140/77), drzewa 0/81, bez rzeki 0/0/0, 52590 ms, nieutw. 0/0/21/0, R3e 151/16, próby 3/3
+Standardowy|low|v4|pangea|42 -> 370 rzek (29/86/255/0), drzewa 0/29, bez rzeki 0/0/0, 19976 ms, nieutw. 0/3/8/0, R3e 105/9, próby 3/3
+Standardowy|low|v4|wyspy|42 -> 397 rzek (130/72/50/145), drzewa 0/130, bez rzeki 3/0/0, 39716 ms, nieutw. 1/0/13/5, R3e 100/8, próby 3/3
+Standardowy|medium|v032|kontynenty|42 -> 591 rzek (8/39/237/307), drzewa 8/0, bez rzeki 1/0/0, 28699 ms, nieutw. -, R3e -, próby -
+Standardowy|medium|v032|pangea|42 -> 493 rzek (11/57/393/32), drzewa 11/0, bez rzeki 0/0/0, 20613 ms, nieutw. -, R3e -, próby -
+Standardowy|medium|v032|wyspy|42 -> 818 rzek (7/28/142/641), drzewa 7/0, bez rzeki 3/0/0, 47847 ms, nieutw. -, R3e -, próby -
+Standardowy|medium|v4|kontynenty|42 -> 444 rzek (89/110/163/82), drzewa 0/89, bez rzeki 1/0/0, 75936 ms, nieutw. 0/0/33/0, R3e 211/28, próby 3/3
+Standardowy|medium|v4|pangea|42 -> 377 rzek (43/91/243/0), drzewa 0/43, bez rzeki 0/0/0, 27556 ms, nieutw. 0/0/22/0, R3e 167/20, próby 3/3
+Standardowy|medium|v4|wyspy|42 -> 500 rzek (125/98/87/190), drzewa 0/125, bez rzeki 3/0/0, 44482 ms, nieutw. 0/1/21/2, R3e 149/19, próby 3/3

@@ -1,0 +1,9 @@
+std-v032.jsonl high n 9 removed {"main":0,"medium":0,"tributary":0,"short":0} R3e trimmed/dropped 0 0 max attempts main/tree 0/0 ms avg 31447 min 16906 max 42240
+std-v3f5.jsonl high n 9 removed {"main":0,"medium":0,"tributary":0,"short":0} R3e trimmed/dropped 0 0 max attempts main/tree 0/0 ms avg 56438 min 44746 max 90749
+std-v4.jsonl high n 9 removed {"main":2,"medium":11,"tributary":292,"short":4} R3e trimmed/dropped 1984 275 max attempts main/tree 3/3 ms avg 71568 min 44834 max 154010
+lm-v032.jsonl low n 3 removed {"main":0,"medium":0,"tributary":0,"short":0} R3e trimmed/dropped 0 0 max attempts main/tree 0/0 ms avg 41839 min 25783 max 58602
+lm-v032.jsonl medium n 3 removed {"main":0,"medium":0,"tributary":0,"short":0} R3e trimmed/dropped 0 0 max attempts main/tree 0/0 ms avg 32386 min 20613 max 47847
+lm-v4.jsonl low n 3 removed {"main":1,"medium":3,"tributary":42,"short":5} R3e trimmed/dropped 356 33 max attempts main/tree 3/3 ms avg 37427 min 19976 max 52590
+lm-v4.jsonl medium n 3 removed {"main":0,"medium":1,"tributary":76,"short":2} R3e trimmed/dropped 527 67 max attempts main/tree 3/3 ms avg 49325 min 27556 max 75936
+mal-v032.jsonl high n 9 removed {"main":0,"medium":0,"tributary":0,"short":0} R3e trimmed/dropped 0 0 max attempts main/tree 0/0 ms avg 8643 min 5658 max 13786
+mal-v4.jsonl high n 9 removed {"main":1,"medium":9,"tributary":80,"short":4} R3e trimmed/dropped 703 82 max attempts main/tree 3/3 ms avg 10528 min 7751 max 13188
