@@ -33027,3 +33027,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ### ECHO 2026-12-10 — odpowiedź właściciela: Q126=A (akceptacja skutku sufitu, wdrożenie na ROBOCZĄ)
 - **Q126=A** (R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1): właściciel akceptuje skutek (7–8 par wojen AI↔AI naraz, 1–2 sojusze, wspólne wojny) i zgadza się na wdrożenie na ROBOCZĄ. FALA 989 = ALLYCAP (kandydat 01e3aa9ee na main 12af28608). Po wdrożeniu: ALLY2 (Q115=B) i ALLY3 (Q116=B) odblokowane.
+
+
+## ECHO Q127 (właściciel, 2026-12-10, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE
+- **Q127=A** (R-WEB-INTEG-NONBATTLE-CANDIDATES-FALA990-Q1): wdrożyć WSZYSTKO teraz na ROBOCZĄ — poprawki wyglądu (Polarny, Płytkie morze, osobne rudy żelaza i cyny, ×0), zasłona hot-seat po każdym wczytaniu, pamięć wspólnej wojny i koalicja AI przeciw graczowi-liderowi. FALA 990 = kandydat 11ce0df38 na main f9d97307d. Pomiar ALLY3MEAS (czy koalicja jest żywa) trwa równolegle; jego wynik może zrodzić poprawkę po wdrożeniu.
