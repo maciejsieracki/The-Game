@@ -7708,6 +7708,18 @@ function trimRiverPathRings(hexes: Record<string, Hex>, path: RiverCoord[]): Riv
   return path;
 }
 
+/**
+ * R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (r4, zasada ujścia): jak trimRiverPathRings, ale dla ścieżek
+ * zapisanych w kolejności ŹRÓDŁO → UJŚCIE (główne, krótkie cieki, dopływy dosiewu). Przycięcie zawsze odcina
+ * koniec ŹRÓDŁOWY (górny bieg); ujście (ostatni heks) nigdy nie jest skracane. Gałęzie drzewa (junction → źródło)
+ * używają zwykłego trimRiverPathRings, które tnie koniec tablicy = źródło.
+ */
+function trimRiverPathRingsFromSource(hexes: Record<string, Hex>, path: RiverCoord[]): RiverCoord[] {
+  if (path.length < 3) return path;
+  const trimmed = trimRiverPathRings(hexes, path.slice().reverse());
+  return trimmed.length === path.length ? path : trimmed.slice().reverse();
+}
+
 /** Finalizacja głównego nurtu: sanitize pętli, trim pierścieni krawędzi, weryfikacja ujścia. */
 function finalizeMainRiverPath(
   hexes: Record<string, Hex>,
@@ -7723,7 +7735,7 @@ function finalizeMainRiverPath(
     ? sanitizeRiverTurnWindow(cleaned, hexes, hexKey(path[0]!.q, path[0]!.r))
     : cleaned;
   if (turnSafe.length < RIVER_TECH_MIN_LEN) return null;
-  const trimmed = trimRiverPathRings(hexes, turnSafe);
+  const trimmed = trimRiverPathRingsFromSource(hexes, turnSafe);
   if (trimmed.length < RIVER_TECH_MIN_LEN) return null;
   if (!pathEndsAtSea(hexes, trimmed, width, height, oceanConnected)) return null;
   return trimmed;
@@ -7783,7 +7795,7 @@ function finalizeTributaryPath(
   height: number,
   oceanConnected: Set<string>,
 ): RiverCoord[] | null {
-  let out = trimRiverPathRings(hexes, path);
+  let out = trimRiverPathRingsFromSource(hexes, path);
   if (out.length < 3) return null;
   if (out.length >= 2) {
     const junction = out[out.length - 1]!;
@@ -8411,7 +8423,7 @@ function finalizeShortPath(
   height: number,
   oceanConnected: Set<string>,
 ): RiverCoord[] | null {
-  let out = trimRiverPathRings(hexes, path);
+  let out = trimRiverPathRingsFromSource(hexes, path);
   if (out.length < 3) return null;
   if (out.length >= 2) {
     const junction = out[out.length - 1]!;
@@ -12211,6 +12223,9 @@ export function riverSeedSpacing(
   return { n: rowN[lvl], m: rowM[lvl] };
 }
 
+/** Odstęp strony PRZECIWNEJ wzdłuż rodzica (heksy) — dotychczasowe wartości, bez zmian (r4/B). */
+const RIVER_TREE_OPP_GAP_MEDIUM = 2;
+const RIVER_TREE_OPP_GAP_SMALL = 1;
 /** R3f/R3h: odstępy ziaren (N: średnia z dużej, M: mała ze średniej) — ustawiane w generateRiverTree z tabeli riverSeedSpacing. */
 let riverSeedSpacingCur: SeedSpacing = { n: 4, m: 1 };
 /** Q56=A (ECHO 2026-12-04: „pokrycie wnętrz DUŻYCH lądów”): faza pokrycia obejmuje tylko masy od 57 hexów (jak drzewo rzek). */
@@ -12406,6 +12421,7 @@ function growRiverTreeBranch(
   minNet: number,
   rand: () => number,
   center: { q: number; r: number } | null,
+  parentCells?: Set<string>,
 ): RiverCoord[] {
   const path: RiverCoord[] = [{ q: start.q, r: start.r }];
   const visited = new Set<string>([hexKey(start.q, start.r)]);
@@ -12446,6 +12462,15 @@ function growRiverTreeBranch(
       // Wewnątrz własnego drzewa sąsiedztwo jest dozwolone (limit krawędzi pilnuje trimRiverPathRings).
       if (occupied.has(nk)) continue;
       if (riverTreeHexNearRiver(nq, nr, foreign)) continue;
+      // ECHO R3e (Q1=A): od KAŻDEJ rzeki innej niż rodzic (także z własnego drzewa: rodzeństwo, dziadek) zostaje
+      // co najmniej JEDNO PUSTE POLE — gałąź nie dotyka jej bokiem; wzrost staje 2 pola od cudzej rzeki.
+      if (parentCells) {
+        const nbrBlocked = HEX_DIRECTIONS.some(([eq, er]) => {
+          const ek = hexKey(nq + eq, nr + er);
+          return occupied.has(ek) && !parentCells.has(ek) && !visited.has(ek);
+        });
+        if (nbrBlocked) continue;
+      }
       let wrap = false;
       for (const [eq, er] of HEX_DIRECTIONS) {
         const ek = hexKey(nq + eq, nr + er);
@@ -12567,9 +12592,11 @@ function riverTreeTryBranch(
   for (let k = Math.max(0, i - 2); k <= Math.min(parent.length - 1, i + 2); k++) {
     allow.add(hexKey(parent[k]!.q, parent[k]!.r));
   }
+  const parentCellSet = new Set<string>(parent.map((c) => hexKey(c.q, c.r)));
   for (const { dir } of dirs) {
     const raw = growRiverTreeBranch(
       st.hexes, st.seaDist, st.occupied, st.foreign, J, dir, allow, targetNet, minNet, st.rand, center,
+      parentCellSet,
     );
     if (raw.length - 1 < minNet) continue;
     const trimmed = trimRiverPathRings(st.hexes, raw);
@@ -12599,9 +12626,10 @@ function riverTreeAddBranches(
   const sameGap = kind === 'medium'
     ? (riverTreeSearchTuningOverride?.mediumSameGap ?? riverSeedSpacingCur.n)
     : (riverTreeSearchTuningOverride?.smallSameGap ?? riverSeedSpacingCur.m);
+  // Rozstrzygnięcie orkiestratora (r4/B): strona PRZECIWNA zachowuje dotychczasowe odstępy (średnia 2, mała 1).
   const oppGap = kind === 'medium'
-    ? (riverTreeSearchTuningOverride?.mediumOppGap ?? riverSeedSpacingCur.n)
-    : (riverTreeSearchTuningOverride?.smallOppGap ?? riverSeedSpacingCur.m);
+    ? (riverTreeSearchTuningOverride?.mediumOppGap ?? RIVER_TREE_OPP_GAP_MEDIUM)
+    : (riverTreeSearchTuningOverride?.smallOppGap ?? RIVER_TREE_OPP_GAP_SMALL);
   let bestCount = 0;
   let bestPaths: Array<{ path: RiverCoord[]; kind: RiverPathKind; parent: number }> = [];
   const trialCount = riverTreeSearchTuningOverride?.branchTrials ?? RIVER_TREE_TRIALS;
@@ -12669,7 +12697,7 @@ function riverTreeBuildCompleteSubtreeBacktracking(
       for (const side of [1, -1]) {
         if (!canUseAnchor(taken, i, side,
           riverTreeSearchTuningOverride?.smallSameGap ?? riverSeedSpacingCur.m,
-          riverTreeSearchTuningOverride?.smallOppGap ?? riverSeedSpacingCur.m)) continue;
+          riverTreeSearchTuningOverride?.smallOppGap ?? RIVER_TREE_OPP_GAP_SMALL)) continue;
         if (!canExpand()) return false;
         expansions++;
         const base = st.paths.length;
@@ -12693,7 +12721,7 @@ function riverTreeBuildCompleteSubtreeBacktracking(
       for (const side of [1, -1]) {
         if (!canUseAnchor(taken, i, side,
           riverTreeSearchTuningOverride?.mediumSameGap ?? riverSeedSpacingCur.n,
-          riverTreeSearchTuningOverride?.mediumOppGap ?? riverSeedSpacingCur.n)) continue;
+          riverTreeSearchTuningOverride?.mediumOppGap ?? RIVER_TREE_OPP_GAP_MEDIUM)) continue;
         if (!canExpand()) return false;
         expansions++;
         const base = st.paths.length;
@@ -12774,6 +12802,15 @@ function riverTreePruneToRatio(st: RiverTreeState): void {
   riverTreeRebuild(st);
 }
 
+/** Diagnostyka (nie wpływa na generację): ile rzek per poziom nie powstało z braku ważnego ujścia / z powodu
+ *  pustynia–pustynia (suma obu wywołań riverHierarchyPrune od ostatniego zerowania). Odczyt: getRiverHierarchyRemovedStats(). */
+const riverHierarchyRemovedStats: Record<RiverPathKind, number> = { main: 0, medium: 0, tributary: 0, short: 0 };
+export function getRiverHierarchyRemovedStats(reset = false): Record<RiverPathKind, number> {
+  const out = { ...riverHierarchyRemovedStats };
+  if (reset) for (const k of Object.keys(riverHierarchyRemovedStats) as RiverPathKind[]) riverHierarchyRemovedStats[k] = 0;
+  return out;
+}
+
 /**
  * R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (R3, hierarchia ujść — nieprzekraczalna):
  *  - duża (main) kończy bieg WYŁĄCZNIE w morzu (ostatni hex; warunek `mainOk`);
@@ -12788,6 +12825,7 @@ function riverHierarchyPrune(
   paths: RiverCoord[][],
   kinds: RiverPathKind[],
   mainOk: (p: RiverCoord[]) => boolean,
+  endsAtSea: (p: RiverCoord[]) => boolean,
 ): { paths: RiverCoord[][]; kinds: RiverPathKind[]; removed: number } {
   const n = paths.length;
   const keep: boolean[] = new Array<boolean>(n).fill(false);
@@ -12827,7 +12865,13 @@ function riverHierarchyPrune(
     const p = paths[i] ?? [];
     const touchesMedium = p.some((c) => HEX_DIRECTIONS.some(([dq, dr]) =>
       mediumCells.has(hexKey(c.q + dq, c.r + dr))));
-    keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p) && touchesMedium;
+    // Krótki ciek ma ważne ujście, gdy styka się ze średnią ALBO kończy bieg w morzu (ciek przybrzeżny
+    // małego lądu 8–56 / wypełniacz luk ujść = „duża w wersji krótkiej”: duża → morze). Bez tego znikają
+    // cieki, które pokrywają ujścia na wybrzeżu (regresja sea-buffer / mouth-gap, r3→r4).
+    keep[i] = p.length >= RIVER_TECH_MIN_LEN && !bothDesert(p) && (touchesMedium || endsAtSea(p));
+  }
+  for (let i = 0; i < n; i++) {
+    if (!keep[i]) riverHierarchyRemovedStats[kinds[i]!]++;
   }
   const outPaths: RiverCoord[][] = [];
   const outKinds: RiverPathKind[] = [];
@@ -12957,7 +13001,7 @@ export function enforceRiverTreeParentRatio(
       if (isLargeMass && path.some((c) => treeHalo.has(hexKey(c.q, c.r)))) return reject('treeHalo');
       const landKeys = path.map((c) => hexKey(c.q, c.r)).filter((k) => finalMassByKey.has(k));
       if (landKeys.length < 2 || landKeys.some((k) => !massSet.has(k) || occupied.has(k))) return reject('occupied');
-      const shortPath = trimRiverPathRings(hexes, path);
+      const shortPath = trimRiverPathRingsFromSource(hexes, path);
       if (shortPath.length < 2) return reject('trimShort');
       // Q47=B: po przycięciu koniec ścieżki musi nadal dochodzić do morza.
       if (!pathEndsAtSea(hexes, shortPath, dims.width, dims.height, oceanConnected)) return reject('trimNoSea');
@@ -13094,7 +13138,8 @@ export function enforceRiverTreeParentRatio(
     }
   }
   const hierarchy = riverHierarchyPrune(hexes, resultPaths, resultKinds,
-    (p) => riverPathRespectsSeaBuffer(hexes, p, seaDist));
+    (p) => riverPathRespectsSeaBuffer(hexes, p, seaDist),
+    (p) => pathEndsAtSea(hexes, p, dims.width, dims.height, oceanConnected));
   clearRiverMarks(hexes);
   for (const p of hierarchy.paths) markRiverPath(hexes, p);
   syncRiverEdgeBonusHexes(hexes);
@@ -13409,6 +13454,7 @@ function generateRiverTree(
   }
   if (!onlyMain) riverTreePruneToRatio(st);
   const hierarchy = riverHierarchyPrune(hexes, st.paths, st.kinds,
+    (p) => pathEndsAtSea(hexes, p, width, height, oceanConnected),
     (p) => pathEndsAtSea(hexes, p, width, height, oceanConnected));
   if (hierarchy.removed > 0) {
     clearRiverMarks(hexes);
