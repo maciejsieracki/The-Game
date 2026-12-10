@@ -51,7 +51,7 @@
 
 import { terenLabelDoWyswietlenia } from '../map/terrain-names';
 import * as THREE from 'three';
-import { ambushLineIdeal, ambushFlankCells, ambushDeployFeedbackText } from './ambushDeploy';
+import { ambushLineIdeal, ambushFlankCells, ambushDeployFeedbackText, ambushCShapeAllowed, type AmbushCell } from './ambushDeploy';
 import { AMBUSH_FORMATION_MAX_WIDTH } from '../game/ambush';
 import {
   resolveCombat,
@@ -2262,6 +2262,8 @@ export class BattleScene {
   private _deployPlayerSideOpt: 'atk' | 'def' = 'atk';
   /** R-WEB-ARMY-AMBUSH-DEPLOY-BATTLE-Q1: strona zaskoczona zasadzka (null = zwykla bitwa). */
   private _ambushSurprisedSide: 'atk' | 'def' | null = null;
+  /** R-WEB-BATTLE-AMBUSH-C-SHAPE-DEPLOY-Q1: idealny blok zaskoczonych (strefa C zastawiajacego); null = brak ograniczenia. */
+  private _ambushSurprisedCells: AmbushCell[] | null = null;
   /** Tryb rozstawiania: gracz przesuwa jednostki przed walka. */
   private deployPhase = false;
   /** Zaznaczona jednostka atakujaca do przeniesienia. */
@@ -5703,6 +5705,7 @@ export class BattleScene {
       // Atakujacy: cala armia przy wlasnej krawedzi (kol 2+), formacja wrecz/oszczep/luki/siege;
       //   maszyny sa OSTATNIE (najdalej od muru), ale i tak sa daleko -- beда PODEJSC.
       // Obroncy: wrecz NA MURZE (siegeWallCol), reszta za murem.
+      this._ambushSurprisedCells = null; // oblezenie: bez strefy C (poza zakresem Q98)
       this.atk = place(atkArr, 'atk', SIEGE_ATK_FRONT_COL, SIEGE_ATK_COL_STEP, Dir.E);
       this._repositionSiegeAttackers(); // no-op; zachowany dla kompatybilnosci
       this.def = this._placeSiegeDefenders(defArr);
@@ -5711,6 +5714,17 @@ export class BattleScene {
       const atkStep  = this._deployMode ? DEPLOY_ATK_COL_STEP  : ATK_COL_STEP;
       const defFront = this._deployMode ? DEPLOY_DEF_FRONT_COL : DEF_FRONT_COL;
       const defStep  = this._deployMode ? DEPLOY_DEF_COL_STEP  : DEF_COL_STEP;
+      // R-WEB-BATTLE-AMBUSH-C-SHAPE-DEPLOY-Q1: blok zaskoczonych znany PRZED rozstawieniem obu stron.
+      if (this._ambushSurprisedSide != null) {
+        const surprisedAtk = this._ambushSurprisedSide === 'atk';
+        this._ambushSurprisedCells = this._ambushIdealCells(
+          surprisedAtk ? atkArr.length : defArr.length,
+          surprisedAtk ? atkFront : defFront,
+          surprisedAtk ? atkStep : defStep,
+        );
+      } else {
+        this._ambushSurprisedCells = null;
+      }
       this.atk = place(atkArr, 'atk', atkFront, atkStep, Dir.E);
       this.def = place(defArr, 'def', defFront, defStep, Dir.W);
     }
@@ -13572,7 +13586,7 @@ export class BattleScene {
     const cells = ambushFlankCells(
       units.length,
       { col0: PLAY_COL0, col1: PLAY_COL1, row0: PLAY_ROW0, row1: PLAY_ROW1 },
-      (c, r) => !this.occByKey.has(cellKey(c, r)) && this.terrainMap.passable(c, r),
+      (c, r) => !this.occByKey.has(cellKey(c, r)) && this.terrainMap.passable(c, r) && this._ambushCShapeOk(c, r),
       PLAY_MID_ROW,
       surprisedFront,
     );
@@ -13581,6 +13595,23 @@ export class BattleScene {
       idealCol[i] = cell.col;
       idealRow[i] = cell.row;
     });
+  }
+
+  /**
+   * R-WEB-BATTLE-AMBUSH-C-SHAPE-DEPLOY-Q1: idealne pola zaskoczonych (długa linia, przycięte do pola bitwy).
+   * Ten sam wzór co _applyAmbushDeployIdeal dla strony zaskoczonej.
+   */
+  private _ambushIdealCells(n: number, frontCol: number, rankStep: number): AmbushCell[] {
+    return ambushLineIdeal(n, frontCol, rankStep, PLAY_MID_ROW).map(cell => ({
+      col: Math.max(PLAY_COL0, Math.min(PLAY_COL1, cell.col)),
+      row: Math.max(PLAY_ROW0, Math.min(PLAY_ROW1, cell.row)),
+    }));
+  }
+
+  /** R-WEB-BATTLE-AMBUSH-C-SHAPE-DEPLOY-Q1: pole dozwolone dla zastawiającego (strefa C); bez zasadzki = tak. */
+  private _ambushCShapeOk(col: number, row: number): boolean {
+    if (this._ambushSurprisedSide == null || this._ambushSurprisedCells == null) return true;
+    return ambushCShapeAllowed(col, row, this._ambushSurprisedCells, this._ambushSurprisedSide);
   }
 
   /** R-WEB-ARMY-AMBUSH-DEPLOY-BATTLE-Q1: gracz jest stroną zaskoczoną (wpadł w zasadzkę). */
@@ -13603,7 +13634,8 @@ export class BattleScene {
   private _inDeployPlayerZone(col: number, row: number): boolean {
     if (this._isAmbushAmbusherPlayer()) {
       return col >= PLAY_COL0 && col <= PLAY_COL1
-        && row >= DEPLOY_MIN_ROW && row <= DEPLOY_MAX_ROW;
+        && row >= DEPLOY_MIN_ROW && row <= DEPLOY_MAX_ROW
+        && this._ambushCShapeOk(col, row);
     }
     const inNormalZone = this._playerControlSide() === 'atk'
       ? inDeployAtkZone(col, row)
