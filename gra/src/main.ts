@@ -71,8 +71,20 @@ import {
   getSharedWarOfferLastTurn,
   setSharedWarOfferLastTurn,
   resetSharedWarOfferLastTurn,
+  setSharedWarEpisodeEndedHook,
+  sharedWarEpisodeStartTurn,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
+// R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamięć wspólnej wojny ("towarzysze broni").
+import {
+  noteSharedWarEnded,
+  tickSharedWarMemoryStore,
+  applySharedWarMemoryTrust,
+  getSharedWarMemoryState,
+  setSharedWarMemoryState,
+  importSharedWarMemory,
+  resetSharedWarMemory,
+} from './game/shared-war-memory';
 import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar, sharedEnemyHintKey, wasSharedEnemyHintShown, markSharedEnemyHintShown, exportSharedEnemyHintShown, importSharedEnemyHintShown } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
@@ -11958,7 +11970,7 @@ async function boot(): Promise<void> {
 
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -14662,13 +14674,30 @@ async function boot(): Promise<void> {
      * dostaje jednorazowo +wspolnaWojnaZaufanie Zaufania (epizod = para + X + tura startu). */
     setSharedWarWarProvider((o, x) => getDiploRelation(o, x).status === 'wojna');
 
+    // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: koniec epizodu wspólnej wojny -> zapis pamięci pary
+    // (tylko wojna trwająca >= progDlugiejWojny tur; bez barbarzyńców i miast-państw).
+    setSharedWarEpisodeEndedHook((key) => {
+      const m = /^(-?\d+)-(-?\d+)-x-?\d+-t/.exec(key);
+      const start = sharedWarEpisodeStartTurn(key);
+      if (!m || start === null) return;
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      if (isBarbarian(a) || isBarbarian(b) || isCityStateOwner(a) || isCityStateOwner(b)) return;
+      noteSharedWarEnded(a, b, turn, turn - start);
+    });
+
     function runAiAiSharedWarProposals(): void {
       // ALLY1A r4 (D): flaga reguł wielu wojen OFF = bazowe zachowanie (mechanizm wspólnej wojny wyłączony,
       // parytet z innymi ścieżkami R1/R2); bramka R1/R2 liczona tą samą funkcją co standardowe wypowiedzenie AI.
       if (!isWarRulesMultiwarEnabled()) return;
       // ALLY1A r5 (zarzut 1): epizody zakończone (pokój / brak wojny z X) tracą klucz przed oceną tury.
       pruneSharedWarEpisodesInPlace((o, x) => getDiploRelation(o, x).status === 'wojna');
-      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
+      // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: zanik premii pamięci wspólnej wojny (tylko różnica tej tury).
+      for (const d of tickSharedWarMemoryStore(turn)) {
+        const memRel = getDiploRelation(d.a, d.b);
+        setDiploRelation(d.a, d.b, { ...memRel, zaufanie: applySharedWarMemoryTrust(memRel.zaufanie, d.delta) });
+      }
+      const owners =allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
         let done = false;
         for (const x of owners) {
@@ -43487,6 +43516,8 @@ async function boot(): Promise<void> {
         sharedEnemyHintShown: exportSharedEnemyHintShown(),
         // ALLY1C r3: cooldown oferty AI→gracz przeżywa zapis/wczytanie (opcjonalne pole)
         sharedWarOfferLastTurn: exportSharedWarOfferLastTurn(),
+        // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: pamięć wspólnej wojny (opcjonalne pole; stare zapisy bez niego)
+        sharedWarMemory: getSharedWarMemoryState(),
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -52171,7 +52202,7 @@ async function boot(): Promise<void> {
       rebuildAllKeys();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52542,7 +52573,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52798,7 +52829,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53035,7 +53066,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -54149,7 +54180,7 @@ async function boot(): Promise<void> {
       }
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -54229,6 +54260,7 @@ async function boot(): Promise<void> {
       importSharedEnemyWarSince(saved.sharedEnemyWarSince);
       importSharedEnemyHintShown(saved.sharedEnemyHintShown);
       importSharedWarOfferLastTurn(saved.sharedWarOfferLastTurn);
+      setSharedWarMemoryState(importSharedWarMemory(saved.sharedWarMemory));
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {

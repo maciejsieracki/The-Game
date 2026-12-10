@@ -259,7 +259,27 @@ export function pruneEndedSharedWarEpisodes(
 
 /** Usuwa zakończone epizody z aktualnego stanu (wywoływane przez silnik co turę). */
 export function pruneSharedWarEpisodesInPlace(atWar: (owner: number, other: number) => boolean): void {
-  _grantedEpisodes = pruneEndedSharedWarEpisodes(_grantedEpisodes, atWar);
+  const kept = pruneEndedSharedWarEpisodes(_grantedEpisodes, atWar);
+  if (_episodeEndedHook) {
+    for (const key of _grantedEpisodes) if (!kept.includes(key)) _episodeEndedHook(key);
+  }
+  _grantedEpisodes = kept;
+}
+
+/**
+ * R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: haczyk wołany dla każdego epizodu, który właśnie się
+ * zakończył (klucz `lo-hi-x<X>-t<startTura>`). Silnik (main.ts) zapisuje tu pamięć wspólnej wojny.
+ */
+let _episodeEndedHook: ((key: string) => void) | null = null;
+
+export function setSharedWarEpisodeEndedHook(fn: ((key: string) => void) | null): void {
+  _episodeEndedHook = fn;
+}
+
+/** Wyciąga turę startu z klucza epizodu (null, gdy klucz niepoprawny). */
+export function sharedWarEpisodeStartTurn(key: string): number | null {
+  const m = /-t(-?\d+)$/.exec(key);
+  return m ? Number(m[1]) : null;
 }
 
 /** Dostawca stanu wojny (rejestrowany przez silnik, main.ts); null = brak silnika (testy czystych funkcji). */
