@@ -1,24 +1,20 @@
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-TEXTS-UI-B6-Q1
-GOAL: teksty i UI bitwy zgodne z Z1-Z10 i danymi jednostek (hybrydy, zasada zwarcia, Evocati, zelazo-super, audyt K1)
-ZMIANY-COMMIT: oceniany kandydat 1c63450ab (baza ebfb05805). git diff --name-only: wylacznie runs/R-WEB-BATTLE-TEXTS-UI-B6-Q1/10-operator-claude.md i K1-audyt.md (allowlista OK, git diff --check czysty). Zero zmian w gra/ i docs/. Brak osłabionych testów i zmian logiki (brak jakiegokolwiek kodu).
-TESTY: tsc i bramki referencyjne NIE URUCHOMIONE: kandydat jest kodowo identyczny z baza, gra/node_modules brak w worktree, a wynik bylby tożsamy z baza i nie dowodzi pracy. Mutacja wlasna: NIE DOTYCZY (brak testów dowodowych do zmutowania). Zmierzone: dane units.json odczytane skryptem (Hastati 6/1, Evocati 6/1, Thorakites 4/1, Drużynnik 4/1, Wojownik germański 4/1, Gaesatae 4/1, Triari 0/-, Medżaj Dystans 4/2) - zgodne z tabela K1 operatora. git grep 'zasięg 2 wręcz' w gra/docs: 0 trafień. wiki-rules-text-guard-test.cjs: 0 wystąpień "zwarci" (strażnik zasady zwarcia nie istnieje). ruch-i-cios-w-bitwie.md nie zawiera ogólnej zasady zwarcia (Z1-Z3, Q107).
-BLOKADY: operator sam zglosil BLOCK z powodu "nie zmieści się w rundzie" - dispatch tego wprost zakazuje.
-RUNDY: 1/5
-NASTEPNY KROK: runda 2 do Operatora, ten sam ID: K1 do końca, K2, K3, K4, K5.
-DEPLOY-PUSH: NIE WYKONANO
+GOAL: teksty i UI bitwy zgodne z USTALENIAMI Z1-Z10 i danymi jednostek
+ZMIANY/COMMIT: ocena kandydata c36ae43cb (baza 9a82fa4af). Allowlista: 8 plików (docs/encyklopedia/pojecia, runs/**, units.json, wikiBundle.json, unitInfoCard.ts, 2 testy) - wszystkie w allowliście; units.json zmiana tylko pola Opis (6 hybryd); brak zmian liczb/logiki/battleScene.ts; testy nie osłabione (2 asercje dodane; strażnik zwarcia: fraza wymagana zamieniona na zgodną z USTALENIA D2, stara dodana do zakazanych - uzasadnione).
+TESTY (własny przebieg, gra/): tsc: 1 błąd znany eventViewport.ts:38. unit-descriptions-hybrid 66/0; units-battle-rules-data 76/0; wiki-rules-text-guard 28 PASS/6 zakazanych/0 FAIL; wiki-no-dev-keys GREEN; logic 213/213; tech-tree 20/0; research 33/0; combat 6/6; unit-power 6/0; unit-card-stats-engine-canon PASS; unit-context-card 29/0; unit-replace 21/21, archer-slinger 51/0, full-cost 40/0, promotion-table PASS; zelazo-super 92/0; unit-card-ranged-mult OK. Regeneracja wikiBundle: brak różnic (git status czysty). Dane zgodne z opisami (units.json: Hastati/Evocati 6/2, Wojownik germ./Gaesatae 4/4, Thorakites/Drużynnik 4/2). isHybridThrower trafia dokładnie w te 6 jednostek. ids-leak-audit 1731 ok/1 FAIL (poradnik 14-ai-zagrozenia snake_case) - plik niezmieniony w kandydacie, więc przedistniejące. entity-card-contract: błąd esbuild .webp w plikach niedotkniętych (przedistniejące, nie porównywano z bazą). Własna mutacja: NIE ZMIERZONO (nie wykonano).
+BLOKADY: brak (INFRA)
+RUNDY: 2/5 (ocena)
+NASTĘPNY KROK: Final Control; zarzuty poniżej do r3
+DEPLOY/PUSH: NIE WYKONANO
 
 ZARZUTY
-1. (10-operator-claude.md, STATUS) Raport BLOCK z powodu zakresu; dispatch zakazuje BLOCK "bo zakres sie nie mieści" - nalezało zrobić czesc i zacommitowac. Dowod: treść raportu "K2-K5 NIE wykonane".
-2. (K2, pkt 1 dispatchu) Brak dwóch rubryk WRECZ/RZUT w opisach hybryd (Hastati, Wojownik germański, Evocati, Thorakites, Drużynnik, Gaesatae) w UI/wiki/poradniku. Dowod: diff nie dotyka gra/ ani docs/.
-3. (K2, pkt 2) Brak tooltipów zasięgu rzutu vs wręcz w bitwie. Dowod: brak zmian w gra/src/ui.
-4. (K2, pkt 3) Brak ogólnej zasady zwarcia w poradniku/wiki (docs/encyklopedia/pojecia/ruch-i-cios-w-bitwie.md bez niej; 57-katalog-jednostek.md:17 wg audytu operatora niezgodny - niepoprawiony).
-5. (K2, pkt 4) Evocati "jedyna super-jednostka" - niesprawdzone.
-6. (K2, pkt 5) Test zelazo-super: operator nie uruchomil go ani nie ustalil stanu (K1 pkt 7: "NIE ZMIERZONO"); dispatch wymaga dopasowania z dowodem.
-7. (K1) Audyt niekompletny: nieprzejrzane gra/src/ui/**, wikiBundle.json, ruch-i-cios-w-bitwie.md; brak kolumn plik:linia dla pełnej tabeli; niezgodne miejsca nie poprawione. Liczby pocisków hybryd (H3) oznaczone NIE ZMIERZONO bez próby sprawdzenia w innych źródłach (gra/src/data, wiki).
-8. (K3) Brak rozszerzenia wiki-rules-text-guard-test o frazy zwarcia i zakazane sformułowania (0 zmian w gra/tools).
-9. (K4) Brak uruchomionych bramek (tsc, logic, tech-tree, research, unit-replace, combat, unit-power, units-battle-rules-data-test, unit-descriptions-*, wiki guardy, testy UI) - TESTY: "NIE URUCHOMIONO".
-10. (K5) Brak PNG panelu jednostki hybrydowej; UI niezmieniony, wiec formalnie NIE ZMIERZONO.
-11. (Medżaj) Zasięg 2 przy roli Dystans: operator zostawil "do weryfikacji vs D1" bez rozstrzygnięcia; resztki Medżaj w UI niespójne - niesprawdzone.
-UWAGI-DLA-ORKIESTRATORA: 6-8 mozna realizowac niezależnie; rozważyć dzielenie rundy 2 na mniejsze commity (K1 pelny -> K2 -> K3). Brak NODE_MODULES w worktree: npm ci --ignore-scripts potrzebne przed K4.
+1. Rubryki WRĘCZ/RZUT tylko w units.json i panelu unitInfoCard; dispatch wymaga też wiki/encyklopedii/poradnika. docs/encyklopedia/jednostki/gaesatae.md:37 i wojownik-germanski.md:37 nadal mają stary opis bez rubryki, katalog 57-katalog-jednostek.md (np. Hastati l.634, Gaesatae l.672) bez rubryki; grep "Zasięg wręcz" w docs = 0 trafień.
+2. K2 pkt 2 (podpowiedzi zasięgu w bitwie, hexContextTooltip.ts:913) niewykonane; (b) z rundy 2 dispatchu niespełnione. Operator sam wpisał to jako niezrobione.
+3. K5: brak PNG panelu hybrydy mimo zmiany UI (unitInfoCard.ts) - wymagane; Operator: NIE ZMIERZONO.
+4. K1 niekompletny: audyt tylko po słowach kluczowych (przyznane), 3 trafienia ocenione NIEZGODNE (unitAdapter.ts ~250, hexContextTooltip.ts:913, cityPanel.ts:8333-8344) i niepoprawione, wbrew "niezgodne popraw".
+5. Brak testu dla zmiany UI unitInfoCard.ts (etykiety Zasięg wręcz / Rzut (siła) / Rzut: pociski); strażnik tekstowy tego nie pokrywa.
+6. Gramatyka w opisach: "2 pocisków" (Hastati, Evocati, Thorakites, Drużynnik) - powinno być "2 pociski"; do poprawy w units.json i teście.
+7. Rozbieżność dispatch (R1: dystansowi strzelają do atakującego wręcz) vs USTALENIA D2 (nie strzelają) - Operator przyjął USTALENIA (zgodne z plikiem, które potwierdziłem); orkiestrator musi potwierdzić; bez zarzutu do kodu, uwaga.
+UWAGI-DLA-ORKIESTRATORA: Medżaj (Dystans, zasięg 2, atak 4) - kandydat pytania do właściciela. Mutacja własna niewykonana, ponieważ główne braki dotyczą zakresu.

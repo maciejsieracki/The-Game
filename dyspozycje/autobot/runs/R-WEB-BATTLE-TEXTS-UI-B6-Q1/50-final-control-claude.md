@@ -1,23 +1,37 @@
 STATUS: FAIL
-DOMAIN: GAME (teksty/UI/dokumentacja; bez zmian logiki)
+DOMAIN: GAME
 TEMAT: R-WEB-BATTLE-TEXTS-UI-B6-Q1
-GOAL: teksty i UI bitwy zgodne z USTALENIAMI Z1-Z10 oraz danymi jednostek
-ZMIANY/COMMIT: kandydat 9a82fa4af; git merge-base --is-ancestor ebfb05805 9a82fa4af = TAK. Diff vs baza: 10 plików (3 docs, units.json - tylko pola tekstowe Evocati, wikiBundle.json, 2 testy w gra/tools, 3 raporty runu). Wszystko w allowliście, zero zmian liczb ani logiki. wikiBundle zgodny z generatorem (ponowne uruchomienie: brak diffu).
-TESTY (własny przebieg na 9a82fa4af, gra/, npm ci --ignore-scripts): tsc - tylko znany eventViewport.ts:38; wiki-rules-text-guard GREEN 28 fraz/5 zakazanych/0 FAIL; unit-descriptions-hybrid 54/0; units-battle-rules-data 76/0; logic 213/213; research 33/0 ALL GREEN; tech-tree 20/0; combat 6/6; unit-power 6/0; unit-power-sort 13/0; wiki-no-dev-keys GREEN. NIE ZMIERZONO: unit-replace-*, zelazo-super render, Chromium/PNG (poza zakresem własnego przebiegu; wyniki obrony niezweryfikowane przeze mnie).
-OCENA ZARZUTÓW:
-1 (BLOCK z powodu zakresu) - zasadny, ale częściowo naprawiony w r2 (commit z pracą). Odd.
-2 (K2 pkt1 rubryki WRĘCZ/RZUT) - NAPRAW. Obrona odmówiła z powodu braku osobnego zasięgu rzutu w danych, ale rubryki można wdrożyć tekstowo bez nowej liczby (zasięg wręcz 1; rzut: siła ataku dystansowego + liczba pocisków, po wyczerpaniu walka wręcz - dane istnieją). Nie wykonano.
-3 (K2 pkt2 tooltipy) - NAPRAW, nie wykonano; gra/src/ui nie zmienione.
-4 (zasada zwarcia, 57:17, 13:192) - ODDAL (wykonane, strażnik pilnuje). Uwaga: wiersz zasady nie rozpisuje reguł machin/murów; obrona nie czytała USTALENIA-WLASCICIELA.md - zgodność treści z Z1-Z10 niezweryfikowana.
-5 (Evocati) - ODDAL (wykonane, 9 jednostek Super w danych; grep "Jedyna super-jednostka" = 0).
-6 (zelazo-super) - ODDAL w kodzie testu (oczekiwanie zgodne z units.json), render NIE ZMIERZONO.
-7 (K1 niekompletny) - NAPRAW: brak przeglądu gra/src/ui/**, brak tabeli plik:linia, liczby pocisków hybryd niesprawdzone.
-8 (K3) - ODDAL (wykonane, RED na bazie, GREEN na kandydacie wg obrony; GREEN potwierdzone).
-9 (K4) - ODDAL (bramki wykonane, moje potwierdzone wyżej).
-10 (K5 PNG) - NAPRAW po wdrożeniu rubryk/tooltipów (zależne od 2-3).
-11 (Medżaj zasięg 2 przy roli Dystans) - ODDAL jako DECISION: test danych wymaga zasięgu 2, zmiana to decyzja liczbowa (pytanie ABC wg zasad, nie moja).
-BLOKADY: K2 pkt1-2 i K1 niewykonane; K5 zależny. Brak blokady technicznej - zakres da się wykonać tekstowo.
-RUNDY: 2/5 zużyte (FC po rundzie 2); następna = runda 3.
-NASTĘPNY KROK: runda 3 Operatora na tym samym ID, baza 9a82fa4af: (a) rubryki WRĘCZ/RZUT (tekstowo, bez nowych liczb) w opisach hybryd UI/wiki/poradnik, (b) tooltipy zasięgu w gra/src/ui, (c) pełny K1 z tabelą plik:linia, (d) przeczytać USTALENIA-WLASCICIELA.md i zweryfikować tekst zasady zwarcia (w tym machiny/mury), (e) K5 PNG; Medżaj 1 vs 2 do orkiestratora jako pytanie ABC.
-UWAGI-DLA-ORKIESTRATORA: Medżaj (Dystans, zasięg 2) czeka na decyzję właściciela. Kandydat 9a82fa4af jest bezpiecznym, zielonym częściowym postępem - można go użyć jako bazy rundy 3.
+GOAL: teksty i UI bitwy po integracji B7: rubryki WRECZ/RZUT hybryd, podpowiedzi zasiegu, zasada zwarcia, K1 audyt, K5 dowod wizualny
+ZMIERZONE-NA: kandydat 0f5bf1b96 (merge-base --is-ancestor 9a82fa4af 0f5bf1b96 = TAK; 18 plikow, +227/-91; git diff --check czysty)
+
+ZMIANY/COMMIT:
+- Allowlista: wszystko w gra/src/ui/**, gra/data/units.json (tylko pole Opis), docs/encyklopedia, docs/PORADNIK-GRACZA, gra/tools/*-test.cjs, runs/<ID>. WYJATEK POZA ALLOWLISTA: gra/src/main.ts (+6 linii: import i wypelnienie pola rzut w danych tooltipa bitwy). To wiring danych, nie logika bitwy, ale plik nie jest na allowliscie dispatchu (UWAGA).
+- wikiBundle.json: ponowne uruchomienie node gra/tools/bundle-wiki-for-game.cjs nie zmienia drzewa = bundle zgodny z generatorem.
+- Logika bitwy, battleScene.ts i liczby danych: bez zmian (units.json: tylko pole Opis).
+
+TESTY (wlasne uruchomienie, surowe wyniki):
+- tsc --noEmit: 1 blad znany, eventViewport.ts(38,24) TS2488
+- unit-descriptions-hybrid 86/0; unit-context-card 29/0; wiki-rules-text-guard GREEN 28 fraz / 6 zakazanych / 0 FAIL; units-battle-rules-data 76/0
+- logic 213/213; combat 6/6; tech-tree 20/0; research 33/0; unit-power 6/0; unit-power-sort 13/0; unit-card-stats-engine-canon PASS; unit-card-ranged-mult OK; unit-replace-archer-slinger 51/0; ai-unit-replace-same-rules 45/0
+- zelazo-super-rzym-grecja-real-render-test.cjs: NIE URUCHOMIONO (wymaga build vite + Chromium)
+- K5 PNG panelu hybrydy: NIE ZMIERZONO
+
+OCENA ZARZUTOW EVALUATORA:
+1. Rubryki WRECZ/RZUT w encyklopedii i poradniku: ODDALONY (naprawione w 0f5bf1b96: hastati.md, gaesatae.md, wojownik-germanski.md, 57-katalog-jednostek.md; asercje w tescie). Evocati/Thorakites/Druzynnik bez osobnej prozy, rubryka w Opis units.json i bundlu.
+2. Podpowiedz zasiegu w bitwie: ODDALONY (hexContextTooltip + main.ts, asercje zrodlowe).
+3. K5 brak PNG mimo zmiany UI: NAPRAWA (FAIL). Dispatch K5 wymaga 1-2 PNG z Chromium gdy UI zmieniony; R-PROC-AUTOBOT sekcja 9 pkt 6: temat wizualny/UX bez weryfikacji w zywej przegladarce = FAIL. Obrona sama zapisuje NIE ZMIERZONO. Etykiety zmienione w 4 widokach (unitInfoCard, cityPanel, unitAdapter, hexContextTooltip) bez renderu.
+4. K1 niekompletny: CZESCIOWO ODDALONY (trzy wskazane miejsca poprawione); pelny ponowny skan gra/src/ui/** nie powtorzony. UWAGA, nie samodzielna podstawa FAIL.
+5. Brak testu etykiet UI: ODDALONY (asercje zrodlowe 86/0). Slabosc: sprawdzaja zrodlo, nie render (stad K5).
+6. Odmiana "2 pociski": ODDALONY (units.json poprawiony, asercja przeciw "N pocisków" po 2-4, formatPociski w UI; bundle zgodny).
+7. Zasada zwarcia wg D2 (dystans zaatakowany wrecz nie strzela): POTWIERDZAM zgodnosc z USTALENIA D2 (straznik 28/6 zielony). Do zatwierdzenia przez orkiestratora, ze USTALENIA nadpisuja sformulowanie dispatchu. Medzaj (Dystans, zasieg 2): bez zmian, kandydat pytania do wlasciciela.
+
+BLOKADY: K5 (PNG panelu hybrydy z zywego Chromium) niewykonany = powod FAIL; test zelazo-super NIE URUCHOMIONO.
+RUNDY: FC po rundzie 3/5; ostatni werdykt FAIL; zostaja rundy 4-5.
+NASTEPNY KROK: runda 4 do tego samego ID, wylacznie K5: build vite poza repo, HOTSEAT_CHROME_PATH=/usr/bin/google-chrome, 1-2 PNG panelu jednostki hybrydy (np. Hastati, Gaesatae; rubryki "Zasieg wreczy"/"Rzut (siła)"; poziom maksymalny), uruchomienie zelazo-super-rzym-grecja-real-render-test.cjs, dowod nietautologicznosci (mutacja etykiety -> test czerwony). Kod i teksty bez zmian; po K5 kandydat 0f5bf1b96 (lub potomek) jest gotowy do integracji.
+
+UWAGI-DLA-ORKIESTRATORA:
+- main.ts poza allowlista (+6 linii wiringu): zatwierdzic jawnie albo przeniesc.
+- Zatwierdzic nadrzednosc USTALENIA D2 nad dispatchem ("dystans strzela do atakujacego wrecz").
+- Medzaj: pytanie do wlasciciela (rola Dystans, zasieg 2).
+- Pelny skan K1 gra/src/ui/** nie powtorzony (NIE ZMIERZONO w calosci).
 DEPLOY/PUSH: NIE WYKONANO
