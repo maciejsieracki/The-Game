@@ -14788,7 +14788,8 @@ async function boot(): Promise<void> {
         const key = sharedEnemyHintKey(player, y, x);
         if (wasSharedEnemyHintShown(key)) continue;
         markSharedEnemyHintShown(key);
-        showHintMessage(ownerDiploLabel(y) + ' też walczy z ' + ownerDiploLabel(x) + ' — wspólna wojna ułatwia sojusz.', 5000);
+        // ALLYUI r5 (zarzut nr 3): bez odmiany nazw cywilizacji (brak danych o przypadkach) — „Grecy też walczy z Egipt” było niepoprawne.
+        showHintMessage('Wspólny wróg: ' + ownerDiploLabel(x) + '. Tę samą wojnę prowadzi też: ' + ownerDiploLabel(y) + ' — wspólna wojna ułatwia sojusz.', 5000);
         return;
       }
     }

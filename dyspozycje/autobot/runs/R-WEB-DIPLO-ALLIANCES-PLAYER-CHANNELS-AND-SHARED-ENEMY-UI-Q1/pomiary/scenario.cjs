@@ -108,7 +108,11 @@ const offerCards = (page) => page.evaluate(() => Array.from(document.querySelect
     rec('akceptacja_klik', acc);
     await wait(300);
     rec('b_toast_natychmiast', await toast(page));
+    // ALLYUI r5 (zarzut nr 2): pasek „⚔ Wspólna wojna: wypowiedziałeś…” zasłaniany audiencją — zrzut po zamknięciu audiencji.
+    await closeAud(page);
     await shot(page, 'b1-po-przyjeciu-komunikat.png');
+    rec('b1_toast_po_zamknieciu', await toast(page));
+    await openAud(page, 1);
     await wait(500);
     rec('gracz_vs_po_przyjeciu', await page.evaluate(() => [1, 2, 4, 5].map((x) => window.__eraTestDebug.getRelationStatus(0, x))));
     rec('b_rozbicie', await page.evaluate(() => Array.from(document.querySelectorAll('.civ-diplo-aud .da-rfact')).map((r) => (r.textContent || '').replace(/\s+/g, ' ')).slice(0, 30)));
@@ -157,6 +161,9 @@ const offerCards = (page) => page.evaluate(() => Array.from(document.querySelect
     await wait(400);
     rec('f_toast', await toast(page));
     rec('f_wojna_z_5', await rel(page, 0, 5));
+    // ALLYUI r5 (zarzut Evaluatora nr 2): podpowiedź w pasku pod audiencją nie była widoczna na zrzucie —
+    // zrzut po ZAMKNIĘCIU audiencji (pasek podpowiedzi w czasie 5 s), żeby pokazać sam pasek.
+    await closeAud(page);
     await shot(page, 'f-podpowiedz-wspolna-wojna-ulatwia-sojusz.png');
     await wait(5600);
     rec('f_toast_po_czasie', await toast(page));
