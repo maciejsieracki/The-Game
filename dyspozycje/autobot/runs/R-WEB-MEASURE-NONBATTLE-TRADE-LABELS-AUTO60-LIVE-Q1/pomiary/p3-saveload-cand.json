@@ -1,0 +1,69 @@
+{
+  "tag": "cand",
+  "pageErrors": [],
+  "aiOwner": 1,
+  "before": {
+    "tradeEra": 2,
+    "negotiation": [
+      {
+        "id": "negot-handel-0-1-t1-1",
+        "give": [
+          [
+            "drewno",
+            2
+          ]
+        ],
+        "receive": [
+          [
+            "kamien",
+            2
+          ]
+        ]
+      }
+    ],
+    "inbox": [
+      {
+        "id": "trade-era-legacy-inbox",
+        "key": "drewno",
+        "pakiety": 1
+      }
+    ]
+  },
+  "saved": true,
+  "peek": {
+    "negotiationInSlot": 1,
+    "contactsInSlot": "[[0,[1]]]",
+    "contactsLive": [
+      1
+    ]
+  },
+  "loadError": null,
+  "after": {
+    "tradeEra": 2,
+    "negotiation": [
+      {
+        "id": "negot-handel-0-1-t1-1",
+        "give": [
+          [
+            "drewno",
+            50
+          ]
+        ],
+        "receive": [
+          [
+            "kamien",
+            50
+          ]
+        ]
+      }
+    ],
+    "inbox": [
+      {
+        "id": "trade-era-legacy-inbox",
+        "key": "drewno",
+        "pakiety": 50
+      }
+    ]
+  },
+  "pageErrorsAfter": []
+}

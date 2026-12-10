@@ -1,0 +1,168 @@
+{
+  "base": {
+    "hasLabelModule": false,
+    "rows": [
+      {
+        "key": "sol",
+        "ilosc": 0,
+        "option": "Sól ×0"
+      },
+      {
+        "key": "kon",
+        "ilosc": 3,
+        "option": "Koń ×3"
+      },
+      {
+        "key": "zelazo",
+        "ilosc": 0,
+        "option": "Żelazo ×0"
+      },
+      {
+        "key": "ruda",
+        "ilosc": 5,
+        "option": "Ruda miedzi ×5"
+      },
+      {
+        "key": "ruda cyny",
+        "ilosc": 0,
+        "option": "Ruda cyny ×0"
+      },
+      {
+        "key": "drewno",
+        "ilosc": 7,
+        "option": "Drewno ×7"
+      },
+      {
+        "key": "ruda_zelaza",
+        "ilosc": 2,
+        "option": "Ruda_zelaza ×2"
+      }
+    ],
+    "fallbackRows": [
+      {
+        "key": "ruda_zelaza",
+        "option": "Ruda_zelaza ×4"
+      },
+      {
+        "key": "ruda",
+        "option": "Ruda miedzi ×1"
+      }
+    ],
+    "keyLabels": [
+      [
+        "ruda",
+        "Ruda miedzi"
+      ],
+      [
+        "ruda_zelaza",
+        "Ruda_zelaza"
+      ],
+      [
+        "ruda_cyny",
+        "Ruda_cyny"
+      ],
+      [
+        "sol",
+        "Sól"
+      ],
+      [
+        "kon",
+        "Koń"
+      ],
+      [
+        "zelazo",
+        "Żelazo"
+      ]
+    ],
+    "ter": {
+      "polarny": "Polarny",
+      "plytkie_morze": "Płytkie morze",
+      "morze": "Morze"
+    },
+    "wybrzezeInTerrainLabels": [],
+    "pageErrors": []
+  },
+  "cand": {
+    "hasLabelModule": true,
+    "rows": [
+      {
+        "key": "sol",
+        "ilosc": 0,
+        "option": "Sól ×0"
+      },
+      {
+        "key": "kon",
+        "ilosc": 3,
+        "option": "Koń ×3"
+      },
+      {
+        "key": "zelazo",
+        "ilosc": 0,
+        "option": "Żelazo ×0"
+      },
+      {
+        "key": "ruda",
+        "ilosc": 5,
+        "option": "Ruda miedzi ×5"
+      },
+      {
+        "key": "ruda_zelaza",
+        "ilosc": 2,
+        "option": "Ruda żelaza ×2"
+      },
+      {
+        "key": "ruda_cyny",
+        "ilosc": 0,
+        "option": "Ruda cyny ×0"
+      },
+      {
+        "key": "drewno",
+        "ilosc": 7,
+        "option": "Drewno ×7"
+      }
+    ],
+    "fallbackRows": [
+      {
+        "key": "ruda_zelaza",
+        "option": "Ruda żelaza ×4"
+      },
+      {
+        "key": "ruda",
+        "option": "Ruda miedzi ×1"
+      }
+    ],
+    "keyLabels": [
+      [
+        "ruda",
+        "Ruda miedzi"
+      ],
+      [
+        "ruda_zelaza",
+        "Ruda żelaza"
+      ],
+      [
+        "ruda_cyny",
+        "Ruda cyny"
+      ],
+      [
+        "sol",
+        "Sól"
+      ],
+      [
+        "kon",
+        "Koń"
+      ],
+      [
+        "zelazo",
+        "Żelazo"
+      ]
+    ],
+    "ter": {
+      "polarny": "Polarny",
+      "plytkie_morze": "Płytkie morze",
+      "morze": "Morze"
+    },
+    "wybrzezeInTerrainLabels": [],
+    "pageErrors": []
+  }
+}
