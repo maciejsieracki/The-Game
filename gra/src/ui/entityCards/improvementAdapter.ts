@@ -84,6 +84,23 @@ function text(value: unknown): string {
   return value == null ? '' : String(value).trim();
 }
 
+/**
+ * R-WEB-UI-SALT-WORKS-TERRAIN-FIELD-DEVKEY-Q1 (prezentacja, bez zmiany danych):
+ * pola `teren` / `warunek` z `terrain-improvements.json` mają dopiski deweloperskie
+ * w postaci kluczy technicznych (np. „(hex.zloze=sol)”, „lub hex.zloze=sol”,
+ * „lub legacy ZlozeRudy”). Gracz ich nie ma widzieć, więc przed wyświetleniem
+ * usuwamy je z etykiety. Dane źródłowe i logika budowy pozostają nietknięte.
+ */
+export function sanitizeTerrainProse(value: string): string {
+  return value
+    .replace(/\s*\([^()]*=[^()]*\)/g, '')            // nawiasy „(klucz=wartość)”
+    .replace(/\s+(?:lub\s+)?hex\.[\w.]+=\w+/g, '')   // „lub hex.zloze=sol”
+    .replace(/\s+lub\s+legacy\s+\S+/g, '')            // „lub legacy ZlozeRudy”
+    .replace(/\s+lub\s*$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function hasValue(value: unknown): boolean {
   const t = text(value);
   return t !== '' && t !== '—';
@@ -164,7 +181,7 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   const upgradeFromLinkTo = upgradeFromKey && resolveImprovementRow(upgradeFromKey) != null
     ? ({ kind: 'improvement', id: upgradeFromKey } as const) : undefined;
   const requirementRows: EntityCardRow[] = [
-    { label: 'Teren', ...proseRowFields(text(improvement.teren)) },
+    { label: 'Teren', ...proseRowFields(sanitizeTerrainProse(text(improvement.teren))) },
     {
       // T-KARTY-HISTORIA-INFRA-Q1 (c): `improvement.tech_uwaga` NIE jest już doklejane
       // do wartości — czysta nazwa technologii, bez dev-adnotacji w nawiasie. Pole
@@ -184,7 +201,7 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
       // Bieżące bramki budowy nie wykluczają złóż, mimo starszej notatki w JSON.
       key === 'tarasy'
         ? 'Na własnym wzgórzu bez lasu. Od epoki brązu, tylko dla Chińczyków i Inków. Na tym samym polu Tarasy zastępują dotychczasowe ulepszenia rolne, np. hodowlę owiec lub lam. Ich premie się nie sumują.'
-        : text(improvement.warunek),
+        : sanitizeTerrainProse(text(improvement.warunek)),
       true,
     ) },
     {

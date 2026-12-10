@@ -277,7 +277,7 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 
 ### 63.0. Plansze wg terenu hexa świata (2026-07-23)
 
-Pole bitwy 3D **odzwierciedla teren heksu**, na którym starcie się rozgrywa — 8 presetów: **łąka** (jeziorka, gęstsza trawa), **równina** (rzadszy las), **wzgórza** (grzbiety, skały brzegowe), **góry** (mocniejsze wzniesienia niż wzgórza), **las** (nakładka gęstego lasu na dowolnej bazie), **pustynia** (paleta piasku, bez lasu), **wybrzeże** (pas wody wzdłuż jednej krawędzi), **rzeka** (patrz §63.1). Tryb debug `?bt=<nazwa>` w URL wymusza konkretną planszę do testów. Bitwy „legacy" (bez informacji o hexie źródłowym) renderują się dokładnie jak dawniej.
+Pole bitwy 3D **odzwierciedla teren heksu**, na którym starcie się rozgrywa — 8 presetów: **łąka** (jeziorka, gęstsza trawa), **równina** (rzadszy las), **wzgórza** (grzbiety, skały brzegowe), **góry** (mocniejsze wzniesienia niż wzgórza), **las** (nakładka gęstego lasu na dowolnej bazie), **pustynia** (paleta piasku, bez lasu), **płytkie morze** (pas wody wzdłuż jednej krawędzi), **rzeka** (patrz §63.1). Tryb debug `?bt=<nazwa>` w URL wymusza konkretną planszę do testów. Starcia zapisane bez informacji o polu źródłowym wyglądają dokładnie jak dawniej.
 
 ### 63.1. Rzeka — koryto ciągłe + brody
 
@@ -295,9 +295,9 @@ Tooltip jednostki w brodzie pokazuje aktywny status w wierszu TEREN (kolor czerw
 
 **Wzgórze** — obrona ×1,5; **góra** — obrona ×1,75 (wartości w `terrain-combat.json`). Piechota na Górach: koszt ruchu **2** (jak na lądzie); konnica/rydwan — niedostępne. Atak z dołu trudniejszy. Na planszy „góry"/„wzgórza" (§63.0) wzniesienia są też **gęściej rozmieszczone i wyższe** niż na pozostałych presetach — łatwiej o naturalną osłonę.
 
-### 63.3. Las, miasto, morze, pustynia, wybrzeże
+### 63.3. Las, miasto, morze, pustynia, płytkie morze
 
-Las — cover dla dystansu (gęściej na presecie „las"). Miasto/mur — wysoka obrona w szturmie, zabudowa za murem i gruz w wyłomie (Część XI §70). Morze — jednostki morskie. Pustynia — brak lasu, twardszy teren otwarty. Wybrzeże — pas wody wzdłuż krawędzi planszy.
+Las — cover dla dystansu (gęściej na presecie „las"). Miasto/mur — wysoka obrona w szturmie, zabudowa za murem i gruz w wyłomie (Część XI §70). Morze — jednostki morskie. Pustynia — brak lasu, twardszy teren otwarty. Płytkie morze — pas wody wzdłuż krawędzi planszy.
 
 ### 63.4. Strategia vs taktyka
 

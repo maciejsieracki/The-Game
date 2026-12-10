@@ -22,7 +22,7 @@
 ## Wiki‑M
 
 ### Co robi
-Buduj **Łodzie rybackie** na **wybrzeżu lub morzu** w **swoim terytorium**, po odkryciu Żeglugi. **Ławica ryb nie jest wymagana.** Obowiązują zwykłe warunki budowy i łączenia ulepszeń na jednym polu.
+Buduj **Łodzie rybackie** na **płytkim morzu lub morzu** w **swoim terytorium**, po odkryciu Żeglugi. **Ławica ryb nie jest wymagana.** Obowiązują zwykłe warunki budowy i łączenia ulepszeń na jednym polu.
 ### Strategia
 - Buduj z trybu **Budowa** (lewy panel mapy) — koszt w **pracy** ze skarbca imperium.
 - Przypisz heks w **Okolica** miasta, które ma nadwyżkę pracy.

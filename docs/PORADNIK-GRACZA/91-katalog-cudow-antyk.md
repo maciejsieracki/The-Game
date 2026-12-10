@@ -116,7 +116,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 
 ### Kolos Rodyjski
 
-**Kolos Rodyjski** — Grecy, epoka **Brąz**. Tech: **Żegluga**; teren: **wybrzeże**. Koszt **230** pracy. +8 pojemność surowców / trade capacity (cywilizacja); +20% Handlu — dochodu z tras handlowych morskich, korzystających z portów (cywilizacja); NIE zwiększa Daniny miasta
+**Kolos Rodyjski** — Grecy, epoka **Brąz**. Tech: **Żegluga**; teren: **płytkie morze**. Koszt **230** pracy. +8 pojemność surowców / trade capacity (cywilizacja); +20% Handlu — dochodu z tras handlowych morskich, korzystających z portów (cywilizacja); NIE zwiększa Daniny miasta
 
 
 ### Przykład liczbowy

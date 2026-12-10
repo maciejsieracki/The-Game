@@ -19,12 +19,12 @@ Ulepszenia stawiasz z lewego panelu mapy (**Budowa**) na heksach w **swoim** ter
 | Owce | Kamień | 20 | +1 żywność, +2 praca | Wzgórza | Oswojenie zwierząt | [Owce](../encyklopedia/ulepszenia/owce.md) |
 | Tartak | Kamień | 25 | +3 praca | Ląd w terytorium (łąka, lasy, wzgórza…) | Obróbka drewna | [Tartak](../encyklopedia/ulepszenia/tartak.md) |
 | Wycinka | Kamień | 0 (wycinka) | — | Las | — | [Wycinka](../encyklopedia/ulepszenia/wyrab.md) |
-| Łodzie rybackie | Kamień | 20 | +6 żywność, +6 praca, +6 podatek | Wybrzeże, Morze (ryby) | Żegluga | [Łodzie rybackie](../encyklopedia/ulepszenia/lodzie_rybackie.md) |
+| Łodzie rybackie | Kamień | 20 | +6 żywność, +6 praca, +6 podatek | Płytkie morze, Morze (ryby) | Żegluga | [Łodzie rybackie](../encyklopedia/ulepszenia/lodzie_rybackie.md) |
 | Glinianka | Brąz | 20 | +1 praca | złoże Gliny | Garncarstwo | [Glinianka](../encyklopedia/ulepszenia/glinianka.md) |
 | Irygacja | Brąz | 30 | +5 żywność | Łąka, Równina, Pustynia | Irygacja | [Irygacja](../encyklopedia/ulepszenia/irygacja.md) |
 | Posterunek (Strażnica) | Brąz | 30 | —; +50% obrona (obóz) | ląd w/na krawędzi własnego zasięgu | — | [Posterunek (Strażnica)](../encyklopedia/ulepszenia/posterunek.md) |
 | Tarasy uprawne | Brąz | 25 | +3 żywność | Wzgórza | — | [Tarasy uprawne](../encyklopedia/ulepszenia/tarasy.md) |
-| Warzelnia soli | Brąz | 20 | +1 podatek, +1 żywność | złoże soli (Pustynia/Równina — hex.zloze=sol) | Garncarstwo | [Warzelnia soli](../encyklopedia/ulepszenia/warzelnia_soli.md) |
+| Warzelnia soli | Brąz | 20 | +1 podatek, +1 żywność | złoże soli (Pustynia/Równina) | Garncarstwo | [Warzelnia soli](../encyklopedia/ulepszenia/warzelnia_soli.md) |
 | Fort / umocnienia | Żelazo | 25 | —; +100% obrona (obóz) | dowolny ląd w terytorium | Wojskowosc | [Fort / umocnienia](../encyklopedia/ulepszenia/fort.md) |
 
 ---
@@ -113,7 +113,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 ### Łodzie rybackie
 
 **Łodzie rybackie** (epoka **Kamień**) kosztuje **20** pracy i wymaga technologii **Żegluga**. Daje: **+6 żywność, +6 praca, +6 podatek**.
-Dozwolony teren: Wybrzeże, Morze (ryby).
+Dozwolony teren: Płytkie morze, Morze (ryby).
 **Warunek:** ławica ryb
 
 
@@ -235,7 +235,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 ### Warzelnia soli
 
 **Warzelnia soli** (epoka **Brąz**) kosztuje **20** pracy i wymaga technologii **Garncarstwo**. Daje: **+1 podatek, +1 żywność**.
-Dozwolony teren: złoże soli (Pustynia/Równina — hex.zloze=sol).
+Dozwolony teren: złoże soli (Pustynia/Równina).
 **Warunek:** sól (konserwacja żywności + handel); bez wybrzeża bez złoża
 **Odblokowuje:** Sól
 **Surowiec:** odblokowuje dostęp do **sol** (model v1.0: tak/nie).

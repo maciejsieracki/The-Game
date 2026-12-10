@@ -1681,6 +1681,7 @@ import {
   type AudienceOtherRelations, type AudienceRelationPartner,
   negotiationRoundCounterText,
 } from './ui/diplomacyAudience';
+import { priceableGoodOptionLabel } from './ui/diplomacyGoodsLabel';
 import { civLeaderMedallionHtmlById } from './ui/diploUiSkin';
 import { showDiplomacyProposalBanner } from './ui/diplomacyProposalBanner';
 import { proposalActionIdFromPayload, actionNeedsNegotiation } from './ui/diplomacyNegotiationModal';
@@ -3928,7 +3929,12 @@ async function boot(): Promise<void> {
       const priceable = diplomacyResourceAccessCatalog();
       return tradableGoodsIndexForOwner(ownerId)
         .filter(g => Object.prototype.hasOwnProperty.call(priceable, g.key))
-        .map(g => ({ id: g.key, label: g.ilosc != null ? g.label + ' ×' + g.ilosc : g.label }));
+        .map(g => ({
+          id: g.key,
+          // Prezentacja jak w kategoriach „Dobra handlowe" (Q122=B, SALTFIX): Sól/Koń/Żelazo
+          // z „×N" także „×0" (formatTradeGoodDisplayLabel). Klucz `id` i ilość bez zmian.
+          label: priceableGoodOptionLabel(g),
+        }));
     }
 
     /**
@@ -16800,17 +16806,13 @@ async function boot(): Promise<void> {
         const hex = map.hexes[keyOf(q, r)];
         const target = dests.find(d => d.q === q && d.r === r);
         const visible = hex?.widocznosc?.[String(active.ownerId)] !== 'nieodkryty';
-        const terrainNames: Record<string, string> = {
-          laka: 'Łąka', rownina: 'Równina', wzgorza: 'Wzgórza', gory: 'Góry',
-          pustynia: 'Pustynia', polarny: 'Śnieg', plytkie_morze: 'Płytkie morze', morze: 'Morze',
-        };
         let reason = '';
         if (!hex) reason = 'Poza mapą';
         else if (!isHexPassableForUnit(q, r)) reason = 'Teren nieprzejezdny';
         else if (!canUnitOccupyCityHex(active.ownerId, q, r, cities)) reason = 'Miasto przeciwnika';
         else if (units.some(u => u.q === q && u.r === r && u.inGarnizon !== true && isUnitVisibleToViewer(u, active.ownerId))) reason = 'Heks zajęty';
         else if (stackFreeSlots(units, active.ownerId, q, r, armyStackLimit()) < 1) reason = 'Limit stosu osiągnięty';
-        const terrain = !hex ? 'Poza mapą' : !visible ? 'Nieodkryty heks' : (terrainNames[String(hex.terenBazowy)] ?? String(hex.terenBazowy));
+        const terrain = !hex ? 'Poza mapą' : !visible ? 'Nieodkryty heks' : (TEREN_LABEL_PL[hex.terenBazowy] ?? String(hex.terenBazowy));
         const overlay = visible && hex?.nakladka && String(hex.nakladka) !== 'brak'
           ? String(hex.nakladka).replace(/_/g, ' ') : '';
         return {
