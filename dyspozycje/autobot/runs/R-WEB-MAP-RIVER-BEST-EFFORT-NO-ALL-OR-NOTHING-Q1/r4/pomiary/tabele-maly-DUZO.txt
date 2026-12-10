@@ -1,0 +1,24 @@
+| rozmiar | poziom | wersja | map | rzek (sr.) | pól rzek (sr.) | duże | średnie | małe | krótkie | drzewa kompletne / częściowe (sr.) | masy 5–8: z rzeką/wszystkich | 9–56 | 57+ | czas ms (sr.) | load (sr.) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mały | high | v032 | 9 | 343.7 | 1266 | 2.8 | 14.9 | 97.8 | 228.2 | 2.8 / 0.0 | 1.2/4.1 | 11.7/11.7 | 7.3/7.3 | 8643 | 1.03 |
+| Mały | high | v4 | 9 | 251.3 | 1157 | 54.0 | 42.8 | 59.2 | 95.3 | 0.0 / 54.0 | 1.2/4.1 | 11.7/11.7 | 7.3/7.3 | 10528 | 1.04 |
+
+Per mapa (surowe): size|level|wersja|typ|ziarno -> rzek, duże/średnie/małe/krótkie, kompletne/częściowe, lądy bez rzeki (5–8 / 9–56 / 57+), ms, nieutworzone (hierarchia: main/medium/tributary/short), R3e skrócone pola/odpadłe gałęzie, max prób
+Mały|high|v032|kontynenty|123 -> 267 rzek (3/14/84/166), drzewa 3/0, bez rzeki 1/0/0, 5658 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|kontynenty|42 -> 378 rzek (3/13/83/279), drzewa 3/0, bez rzeki 0/0/0, 7259 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|kontynenty|7 -> 370 rzek (3/14/82/271), drzewa 3/0, bez rzeki 2/0/0, 6143 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|pangea|123 -> 245 rzek (5/29/202/9), drzewa 5/0, bez rzeki 0/0/0, 6109 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|pangea|42 -> 258 rzek (5/31/213/9), drzewa 5/0, bez rzeki 0/0/0, 5956 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|pangea|7 -> 265 rzek (6/33/216/10), drzewa 6/0, bez rzeki 0/0/0, 8610 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|wyspy|123 -> 413 rzek (0/0/0/413), drzewa 0/0, bez rzeki 7/0/0, 13786 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|wyspy|42 -> 472 rzek (0/0/0/472), drzewa 0/0, bez rzeki 3/0/0, 11985 ms, nieutw. -, R3e -, próby -
+Mały|high|v032|wyspy|7 -> 425 rzek (0/0/0/425), drzewa 0/0, bez rzeki 13/0/0, 12285 ms, nieutw. -, R3e -, próby -
+Mały|high|v4|kontynenty|123 -> 232 rzek (53/55/77/47), drzewa 0/53, bez rzeki 1/0/0, 13125 ms, nieutw. 1/2/18/0, R3e 133/18, próby 3/3
+Mały|high|v4|kontynenty|42 -> 214 rzek (59/44/36/75), drzewa 0/59, bez rzeki 0/0/0, 7811 ms, nieutw. 0/1/7/0, R3e 72/6, próby 3/3
+Mały|high|v4|kontynenty|7 -> 248 rzek (54/56/53/85), drzewa 0/54, bez rzeki 2/0/0, 7751 ms, nieutw. 0/1/6/1, R3e 79/7, próby 3/3
+Mały|high|v4|pangea|123 -> 193 rzek (39/42/112/0), drzewa 0/39, bez rzeki 0/0/0, 8776 ms, nieutw. 0/1/16/0, R3e 118/16, próby 3/3
+Mały|high|v4|pangea|42 -> 195 rzek (42/44/108/1), drzewa 0/42, bez rzeki 0/0/0, 9378 ms, nieutw. 0/3/14/0, R3e 108/17, próby 3/3
+Mały|high|v4|pangea|7 -> 243 rzek (51/49/143/0), drzewa 0/51, bez rzeki 0/0/0, 9419 ms, nieutw. 0/1/18/0, R3e 123/17, próby 3/3
+Mały|high|v4|wyspy|123 -> 298 rzek (65/30/0/203), drzewa 0/65, bez rzeki 7/0/0, 12848 ms, nieutw. 0/0/0/0, R3e 18/0, próby 3/3
+Mały|high|v4|wyspy|42 -> 321 rzek (64/42/4/211), drzewa 0/64, bez rzeki 3/0/0, 13188 ms, nieutw. 0/0/1/1, R3e 45/1, próby 3/3
+Mały|high|v4|wyspy|7 -> 318 rzek (59/23/0/236), drzewa 0/59, bez rzeki 13/0/0, 12456 ms, nieutw. 0/0/0/2, R3e 7/0, próby 3/3
