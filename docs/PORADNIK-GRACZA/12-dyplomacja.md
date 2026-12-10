@@ -284,7 +284,7 @@ Zerwanie **paktu/sojuszu** przed terminem — duży minus. Nie podpisuj NAP, je�
 
 **Zerowe zaufanie:** gdy zaufanie do nacji wynosi **0** przez **5 kolejnych tur**, komputer zrywa z tobą **umowę handlową** i **pakt o nieagresji**; sojusz i pokój zostają. Osobno, przy zerowym zaufaniu, komputer może wypowiedzieć wojnę po **3–7** turach, zależnie od profilu cywilizacji. Są to dwa różne liczniki: 5 tur zrywa umowy, 3–7 tur może zakończyć się wojną.
 
-**Koalicja przeciw liderowi:** jeśli jesteś wyraźnie najsilniejszy, a kilka cywilizacji komputera nie ma do ciebie zaufania i nie ma z tobą umów, mogą zawiązać **koalicję przeciw liderowi** (poziomy Normalny i Trudny). Dostaniesz ostrzeżenie w dzienniku zdarzeń na **3 tury** przed wojną, a wojny nie ruszają przed turą 40. Uczestników jest najwyżej **2 w Kamieniu, 3 w Brązie, 4 w Żelazie**. Chroń się dobrymi relacjami i sojuszami: cywilizacja z dodatnim Zaufaniem do ciebie albo twój sojusznik nigdy nie wejdzie do koalicji, a pokój lub rozejm z uczestnikiem rozbija koalicję.
+**Koalicja przeciw liderowi:** jeśli jesteś wyraźnie najsilniejszy, a kilka cywilizacji komputera ma do ciebie niskie zaufanie (poniżej 10 ze 100) i nie ma z tobą umów, mogą zawiązać **koalicję przeciw liderowi** (poziomy Normalny i Trudny). Dostaniesz ostrzeżenie w dzienniku zdarzeń na **3 tury** przed wojną, a wojny nie ruszają przed turą 40. Uczestników jest najwyżej **2 w Kamieniu, 3 w Brązie, 4 w Żelazie**. Chroń się dobrymi relacjami i sojuszami: cywilizacja z zaufaniem do ciebie na poziomie 10 lub wyższym (ze 100) albo twój sojusznik nigdy nie wejdzie do koalicji, a pokój lub rozejm albo wzrost zaufania do 10 lub więcej rozbija koalicję.
 
 ### 79.3. Pokój
 

@@ -2,8 +2,9 @@
 //
 // Warunki (decyzja właściciela 2026-12-09):
 //  (a) gracz jest wyraźnie najsilniejszy wg oceny siły militarnej (compareMilitaryStrength, przewaga 'A' wobec każdej AI);
-//  (b) uczestnicy = cywilizacje AI z ZEROWYM Zaufaniem do gracza i zerowymi stosunkami; poza nimi: sojusznicy gracza
-//      oraz cywilizacje z Zaufaniem > 0 nie wchodzą;
+//  (b) uczestnicy = cywilizacje AI z NISKIM Zaufaniem do gracza (poniżej progZaufaniaKoalicji, domyślnie 10 ze 100)
+//      i zerowymi stosunkami; poza nimi: sojusznicy gracza oraz cywilizacje z Zaufaniem >= próg nie wchodzą
+//      (decyzja Q128=B, 2026-12-10: zamiast zerowego Zaufania);
 //  (c) suma sił uczestników > 80% siły gracza;
 //  (d) tylko poziomy Normalny i Trudny;
 //  (e) limit uczestników zależy od epoki GRACZA (params: stone ≤2, bronze ≤3, iron ≤4).
@@ -30,6 +31,8 @@ export interface CoalitionParams {
   oknoWojenTur: number;
   /** Minimalna liczba uczestników (koalicja = co najmniej 2 cywilizacje). */
   minUczestnikow: number;
+  /** Zaufanie AI → gracz poniżej tego progu kwalifikuje AI do koalicji (i trzyma ją w koalicji). Skala 0–100. */
+  progZaufaniaKoalicji: number;
 }
 
 export const COALITION_PARAMS: CoalitionParams = coalitionParamsJson as CoalitionParams;
@@ -73,10 +76,10 @@ export interface CoalitionCandidate {
 }
 
 /** Czy AI spełnia warunki wejścia do koalicji przeciw graczowi (warunek (b)). */
-export function isCoalitionCandidate(c: CoalitionCandidate): boolean {
+export function isCoalitionCandidate(c: CoalitionCandidate, params: CoalitionParams = COALITION_PARAMS): boolean {
   if (c.jestSojusznikiemGracza) return false;
   if (c.wPokojuZGraczem) return false;
-  if (!(c.zaufanieDoGracza <= 0)) return false;
+  if (!(c.zaufanieDoGracza < params.progZaufaniaKoalicji)) return false;
   return c.relacjaDoGracza === 0;
 }
 
@@ -160,7 +163,7 @@ export function decideCoalition(
 
   const limit = coalitionParticipantLimit(input.era, params);
   const sorted = input.candidates
-    .filter(isCoalitionCandidate)
+    .filter((c) => isCoalitionCandidate(c, params))
     .slice()
     .sort((a, b) => (b.sila - a.sila) || (a.id - b.id));
   const eligible = pickCompatible(sorted, limit, input.pairOk);
@@ -177,8 +180,8 @@ export function decideCoalition(
  * Rozpad koalicji (warunek (h)): uczestnik przestaje spełniać (b) — pokój/rozejm z graczem
  * albo ustanie warunku zerowego Zaufania / zerowych stosunków.
  */
-export function coalitionMemberBreaks(c: CoalitionCandidate): boolean {
-  return !isCoalitionCandidate(c);
+export function coalitionMemberBreaks(c: CoalitionCandidate, params: CoalitionParams = COALITION_PARAMS): boolean {
+  return !isCoalitionCandidate(c, params);
 }
 
 /**
@@ -269,7 +272,7 @@ export function planCoalitionTick(
 
   const stillIn = input.state.uczestnicy
     .map((id) => byId.get(id))
-    .filter((c): c is CoalitionCandidate => c !== undefined && !coalitionMemberBreaks(c));
+    .filter((c): c is CoalitionCandidate => c !== undefined && !coalitionMemberBreaks(c, params));
   const kept = pickCompatible(
     stillIn.slice().sort((a, b) => (b.sila - a.sila) || (a.id - b.id)),
     Math.max(coalitionParticipantLimit(input.era, params), 1),
