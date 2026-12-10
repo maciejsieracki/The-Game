@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "1fde9d884fb52298b8ae987b66f5ea98",
-  "bundleSha256": "945184c4735f13e244f94a93ef5cf4cefe5fa9e7cf034a852bfab2927cdc9a1e",
-  "bundleBytes": 17864240,
+  "bundleMd5": "6654572c3a8ecaa698e9ffa3f3185c59",
+  "bundleSha256": "8879503ac357272317306b51fac535a68645d254b8e75699680c161555e468a2",
+  "bundleBytes": 17871718,
   "sourceSnapshot": {
-    "source": "main be6b8d20a + ALLYEPOCH ff3770a94 (merge; wikiBundle.json regenerowany); Vite poza repo",
+    "source": "main cb96d2799 + ALLYUI r4 284d246d4 (fast-forward); Vite poza repo",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 987: Wojna epoki a sojusze (ALLYEPOCH, Q119=A): wojna wymuszona przy wejściu w nową epokę nigdy nie wybiera za cel cywilizacji, z którą wojujący ma formalny sojusz (komputer↔komputer i komputer↔gracz, wszystkie trzy epoki); pakt o nieagresji i pokój nadal nie chronią; wojna epoki nie zrywa sojuszu z trzecią cywilizacją; zmienia decyzję z 22 listopada; wpis w wiki."
+    "FALA 988: Wspólna wojna — kanały gracza (ALLYUI r3–r4): w oknie dyplomacji cywilizacji będącej w wojnie z X przycisk „Zaproponuj wspólną wojnę przeciw X” (decyzja komputera: prawie zawsze tak, odmowa z czytelnym powodem np. „możliwa dopiero od 40. tury”); wiersz „Wspólny wróg (niższy próg sojuszu)” w rozbiciu relacji; podpowiedź przy wejściu w wojnę z X, z którą komputer już walczy („Wspólny wróg: X. Tę samą wojnę prowadzi też: Y — wspólna wojna ułatwia sojusz.”), raz na parę; zapis i reset przy nowej grze; wiki. POPRAWKI BŁĘDÓW Z FALI 986 wykryte na żywo: karta oferty komputera miała etykietę „Traktat handlowy”, przycisk „Przyjmij” przy ofercie wspólnej wojny był zablokowany (oferty nie dało się przyjąć), komunikat o wspólnej wojnie był natychmiast zasłaniany."
   ],
   "verification": [
-    "logic 213/213; era-war-ally-protects-target 38/0; offer-wiring 10/0; player-wiring-ast 13/0 (mutacje 10/10); join-loop 32/0; full-auto-join 16/0; engine-r4 43/0; knife 119/0; wiki-guard 18/0; diplomacy 149/0; ai-test 297/0; 9 istniejących testów wojny epoki zaktualizowanych świadomie; tsc tylko znany błąd eventViewport.ts:38; 5 bramek referencyjnych zielone"
+    "logic 213/213; ui-live-fixes 25/0 (8 mutantów); request-wiring 23/0 (mutacje 11/11); request 30/0; player-wiring-ast 13/0 (10/10); offer-wiring 10/0; engine-r4 43/0; wiki-guard 18/0; diplomacy 149/0; ai-test 297/0; tsc tylko znany błąd eventViewport.ts:38; 6 bramek referencyjnych zielone; scenariusz na żywo w Chromium (9 zrzutów dpr 2), konsola 0 błędów; wydajność okna dyplomacji mediana 22 ms, max 99 ms (14 AI)"
   ],
   "limits": [
-    "NIE ZMIERZONO: pomiar 40–60 tur (czy pula celów wojen epoki się nie wyczerpuje przy wielu sojuszach), 7 testów live nieuruchomionych (forced-war-player-target-live 12/0), mutacje wywołań w main.ts wykrywane tylko strukturalnie; merge z mainem: jedyny konflikt wikiBundle.json (regeneracja narzędziem projektu)"
+    "NIE ZMIERZONO: pasek komunikatu po zamknięciu audiencji (zrzut b1), mapa Ogromna, odmowy gracz→AI inne niż R1 tylko w logice; kandydat UX: przycisk „Usuń” przy lustrzanej karcie oferty AI→gracz; skutek pakietu w partiach — pomiar ALLIANCEMEAS: 0 sojuszy AI↔AI w 60 turach (diagnoza ALLYDIAG w toku)"
   ],
-  "finalControl": "ALLYEPOCH r1 FC PASS-WITH-NOTES (refs/keep/ALLYEPOCH-r1-fc 8501f9175)",
+  "finalControl": "ALLYUI r4 FC PASS-WITH-NOTES (refs/keep/ALLYUI-r4-fc 145ee4654)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-09T23:53:35",
+  "hubGeneratedAt": "2026-12-10T01:35:36",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "1fde9d884fb52298b8ae987b66f5ea98",
-      "sizeBytes": 17864240
+      "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
+      "sizeBytes": 17871718
     }
   ],
-  "md5": "1fde9d884fb52298b8ae987b66f5ea98",
+  "md5": "6654572c3a8ecaa698e9ffa3f3185c59",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
