@@ -2196,6 +2196,8 @@ interface FloatLabel {
   riseRate:  number;
   /** Jednostka, nad ktora unosi sie etykieta obrazen (R-WEB-UI-BATTLE-DAMAGE-LABELS-NO-OVERLAP-Q1). */
   owner?:    RuntimeBattleUnit;
+  /** Znacznik „Cios w następnej turze” (STOP_HINT): znika po zatrzasku wzwarcia lub śmierci jednostki. */
+  stopHint?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -6821,6 +6823,7 @@ export class BattleScene {
       if (this.finished) { done(); return; }
       if (this._cavAdjacentNonSpear(ru)) {
         if (this._strikeOnArrival(ru, () => this._cavAdjacentNonSpear(ru), done)) return;
+        this._noteStrikeNextTurn(ru, () => this._cavAdjacentNonSpear(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       if (ru.moveLeft > 0) {
@@ -6881,6 +6884,7 @@ export class BattleScene {
       // turn); else keep maneuvering while movement remains.
       if (this._cavAdjacentNonSpear(ru)) {
         if (this._strikeOnArrival(ru, () => this._cavAdjacentNonSpear(ru), done)) return;
+        this._noteStrikeNextTurn(ru, () => this._cavAdjacentNonSpear(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       if (ru.moveLeft > 0) {
@@ -8765,6 +8769,7 @@ export class BattleScene {
             if (this.finished) { done(); return; }
             if (this._canAttackFrom(ru, ru.q, ru.r)) {
               if (this._strikeOnArrival(ru, () => this._pickAdjacentTargetByPriority(ru), done)) return;
+              this._noteStrikeNextTurn(ru, () => this._pickAdjacentTargetByPriority(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
               done(); return;
             }
             if (ru.moveLeft > 0) {
@@ -8826,6 +8831,7 @@ export class BattleScene {
       // Po zatrzasku wzwarcia: cios na dojsciu (_strikeOnArrival), potem ruch dalej (_continueAfterStrike).
       if (this._canAttackFrom(ru, ru.q, ru.r)) {
         if (this._strikeOnArrival(ru, () => this._pickAdjacentTargetByPriority(ru), done)) return;
+        this._noteStrikeNextTurn(ru, () => this._pickAdjacentTargetByPriority(ru)); // /*STOP_HINT*/ tylko warstwa wyswietlania
         done(); return;
       }
       // Otherwise keep advancing while movement remains this turn.
@@ -10240,7 +10246,10 @@ export class BattleScene {
     this.floatLabels = this.floatLabels.filter(fl => {
       const age = t - fl.startTime;
       const p   = Math.min(1, age / fl.duration);
-      if (p >= 1) {
+      // Znacznik STOP_HINT znika po zatrzasku wzwarcia (pierwszy cios) albo gdy jednostka zginie/zejdzie.
+      const hintGone = fl.stopHint && fl.owner !== undefined &&
+        (this._meleeLatched || fl.owner.dead || fl.owner.removed || fl.owner.fadingOut);
+      if (p >= 1 || hintGone) {
         if (fl.elem.parentNode) fl.elem.parentNode.removeChild(fl.elem);
         return false;
       }
@@ -10838,6 +10847,49 @@ export class BattleScene {
     // Routed units deliberately use _startRout/_fleeStep instead and remain
     // visible while leaving the battlefield.
     this._removeUnitFromScene(ru);
+  }
+
+  /**
+   * R-WEB-BATTLE-FIRST-STRIKE-STOP-HINT-Q1 (Q113=B): jednostka wrecz, ktora dotarla do wroga i zatrzymala sie
+   * bez ciosu (zasada pierwszego zblizenia, zatrzask _meleeLatched jeszcze nieustawiony), pokazuje napis
+   * „Cios w następnej turze” i wpis w logu. Tylko warstwa wyswietlania -- nie zmienia logiki walki.
+   */
+  private _noteStrikeNextTurn(ru: RuntimeBattleUnit, pick: () => RuntimeBattleUnit | null): void {
+    // Tylko zatrzymanie z reguly pierwszego zblizenia (warunki zgodne z _strikeOnArrival/_fullMoveRuleActive):
+    // jest cel do ciosu, zatrzask jeszcze nieustawiony, brak muru oblezenia, jednostka zywa i nie rozbita,
+    // jednostka nie uderzyla juz w tej rundzie. Inaczej zwrot false nie oznacza zatrzymania przez regule.
+    if (this._autoBatchPlanning || this._meleeLatched || this.siegeWallCol >= 0 || canShoot(ru) ||
+        ru.routed || ru.dead || ru.removed || ru.struckRound === this.roundNo || !pick()) return;
+    // KROK 2: wpis tylko w warstwie wyswietlania -- NIE do this.log (log bitwy jest porownywany przez testy/hashe).
+    if (this._ffActive) return;
+    // Straz srodowiska bezglowego (testy node bez DOM) i brak kontenera sceny: hook wraca bez DOM.
+    if (typeof document === 'undefined' || !this.overlay) return;
+    const el = document.createElement('div');
+    el.textContent = 'Cios w następnej turze';
+    Object.assign(el.style, {
+      position:      'absolute',
+      pointerEvents: 'none',
+      color:         '#f5e6b0',
+      fontFamily:    'sans-serif',
+      fontSize:      '12px',
+      fontWeight:    'bold',
+      textShadow:    '0 0 6px #000, 1px 1px 2px #000',
+      whiteSpace:    'nowrap',
+      transform:     'translate(-50%, -50%)',
+      zIndex:        '10010',
+    });
+    this.overlay.appendChild(el);
+    const wp = cellToWorld(ru.q, ru.r);
+    const wpTopY = tileTopY(this.terrainMap, ru.q, ru.r);
+    this.floatLabels.push({
+      elem:      el,
+      startTime: this.vLastWall,
+      duration:  Infinity, // trwaly do zatrzasku/ciosu (_tickFloatLabels), nie wygasa po czasie
+      worldPos:  new THREE.Vector3(wp.x, wpTopY + HPBAR_Y + 0.9, wp.z),
+      riseRate:  0,
+      owner:     ru,
+      stopHint:  true,
+    });
   }
 
   private _spawnDamageLabel(ru: RuntimeBattleUnit, dmg: number): void {
