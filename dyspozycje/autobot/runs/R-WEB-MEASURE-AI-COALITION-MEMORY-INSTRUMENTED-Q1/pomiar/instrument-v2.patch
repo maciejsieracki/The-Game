@@ -1,0 +1,62 @@
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -78,6 +78,7 @@
+ // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamięć wspólnej wojny ("towarzysze broni").
+ import {
+   planCoalitionTick, coalitionMarkDeclared, getCoalitionState, setCoalitionState, resetCoalition, importCoalitionState,
++  decideCoalition, isCoalitionCandidate, playerIsClearLeader, COALITION_PARAMS, coalitionParticipantLimit, isCoalitionEnabled, coalitionWarningDue,
+   type CoalitionCandidate, type CoalitionEra,
+ } from './game/diplomacy-coalition';
+ import {
+@@ -12879,6 +12880,7 @@
+       const aiIds = diploAiOwnersEligible().filter(o => isMajorAiCivForForcedPeace(o));
+       const prev = getCoalitionState();
+       if (aiIds.length < 2) {
++        console.log('[COALDBG] ' + JSON.stringify({ t: turn, powod: 'aiIds<2', nAi: aiIds.length, prev }));
+         if (prev) { setCoalitionState(null); }
+         return;
+       }
+@@ -12970,8 +12972,43 @@
+           wireUnitRendererRingStance();
+         }
+       }
++      // [INSTR v2 R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1] tylko odczyt: wszystkie warunki koalicji naraz, KAZDA tura.
++      try {
++        const psIn = Number.isFinite(playerSila) ? playerSila : 0;
++        const dec = decideCoalition({ difficulty: _menuDifficulty, era, playerSila: psIn, candidates, pairOk: (a: number, b: number) => getDiploRelation(a, b).status !== 'wojna' && !isPeaceLockedBetween(a, b) });
++        const sortedC = candidates.filter(isCoalitionCandidate).slice().sort((a, b) => (b.sila - a.sila) || (a.id - b.id));
++        const zeroTrust = candidates.filter(c => c.zaufanieDoGracza <= 0);
++        const top2 = candidates.map(c => c.sila).sort((a, b) => b - a);
++        const maxAi = top2[0] ?? 0;
++        console.log('[COALDBG] ' + JSON.stringify({
++          t: turn, powod: dec.powod, tworzy: dec.tworzy, sumaSil: dec.sumaSil, playerSila: psIn, maxAiSila: maxAi,
++          stosunekGraczaDoMaxAi: maxAi > 0 ? Number((psIn / maxAi).toFixed(3)) : null,
++          warunki: {
++            flaga: isCoalitionEnabled(), poziomOk: COALITION_PARAMS.poziomyTrudnosci.includes(_menuDifficulty), difficulty: _menuDifficulty,
++            lider: playerIsClearLeader(psIn, candidates.map(c => c.sila)),
++            turaPowyzej40: turn >= COALITION_PARAMS.oknoWojenTur, limitEpoki: coalitionParticipantLimit(era), era,
++            nKandydatowB: sortedC.length, nZeroZaufanie: zeroTrust.length,
++            nZeroZaufanieBezUmow: candidates.filter(c => c.zaufanieDoGracza <= 0 && c.relacjaDoGracza === 0).length,
++            sumaSilTopKandydatow: sortedC.slice(0, coalitionParticipantLimit(era)).reduce((a, c) => a + (c.sila > 0 ? c.sila : 0), 0),
++            progSumy80: Number((psIn * COALITION_PARAMS.progSumySilProc / 100).toFixed(2)),
++            sumaDoGracza: psIn > 0 ? Number((sortedC.slice(0, coalitionParticipantLimit(era)).reduce((a, c) => a + (c.sila > 0 ? c.sila : 0), 0) / psIn).toFixed(3)) : null,
++            ostrzezenieDue: coalitionWarningDue(turn),
++          },
++          zdarzenie: plan.event, ostrz: plan.ostrzez, wypowiedz: plan.wypowiedz, sojusze: plan.sojusze,
++          prev, nowy: state,
++          kand: candidates.map(c => ({ id: c.id, sila: c.sila, ratioGracz: c.sila > 0 ? Number((psIn / c.sila).toFixed(3)) : null, zaufanie: c.zaufanieDoGracza, relacja: c.relacjaDoGracza, sojusz: c.jestSojusznikiemGracza, pokoj: c.wPokojuZGraczem, wojna: c.wWojnieZGraczem, kandydatB: isCoalitionCandidate(c) })),
++          memoria: getSharedWarMemoryState(),
++        }));
++      } catch (e) { console.log('[COALDBG] ' + JSON.stringify({ t: turn, blad: String(e) })); }
+       setCoalitionState(state);
+     }
++    (window as any).__coalMeasure = {
++      getState: () => getCoalitionState(),
++      setState: (s2: any) => { setCoalitionState(s2 ?? null); },
++      getMemory: () => getSharedWarMemoryState(),
++      setMemory: (m: any) => { setSharedWarMemoryState(m ?? {}); },
++      turn: () => turn,
++    };
+ 
+     /**
+      * P6: wojny z progu. Po N kolejnych turach kryzysu wypowiada strona SILNIEJSZA, o ile

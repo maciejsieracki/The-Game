@@ -1,0 +1,10 @@
+--- a/gra/tools/ai-economy-measure-run.cjs
++++ b/gra/tools/ai-economy-measure-run.cjs
+@@ -276,6 +276,7 @@
+   page.on('crash', () => log('crash', 'strona przegladarki padla'));
+   page.on('close', () => log('close', 'strona zamknieta'));
+   page.on('console', m => { if (m.type() === 'error') log('console-error', m.text()); });
++  page.on('console', m => { if (m.text().startsWith('[COALDBG]')) fs.appendFileSync('/home/user/vb-meas-run/coal4242/coaldbg.jsonl', m.text().slice(9) + '\n'); });
+   require('./measure-close-modals.cjs').attachEndTurnBlockLog(page, log); // R-WEB-MEASURE-STALL-T72-T80-Q1: powody blokady „Zakoncz ture”
+   page.on('framenavigated', f => { if (f === page.mainFrame()) log('navigate', f.url().slice(0, 120)); });
+ }

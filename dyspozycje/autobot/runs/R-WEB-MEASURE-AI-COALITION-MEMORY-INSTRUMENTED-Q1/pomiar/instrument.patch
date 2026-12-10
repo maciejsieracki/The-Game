@@ -1,0 +1,24 @@
+--- a/gra/src/main.ts
++++ b/gra/src/main.ts
+@@ -77,7 +77,7 @@
+ } from './game/diplomacy-shared-war-proposal';
+ // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamięć wspólnej wojny ("towarzysze broni").
+ import {
+-  planCoalitionTick, coalitionMarkDeclared, getCoalitionState, setCoalitionState, resetCoalition, importCoalitionState,
++  planCoalitionTick, decideCoalition, coalitionMarkDeclared, getCoalitionState, setCoalitionState, resetCoalition, importCoalitionState,
+   type CoalitionCandidate, type CoalitionEra,
+ } from './game/diplomacy-coalition';
+ import {
+@@ -12904,6 +12904,12 @@
+         candidates,
+         pairOk: (a, b) => getDiploRelation(a, b).status !== 'wojna' && !isPeaceLockedBetween(a, b),
+       });
++      // [INSTR R-WEB-MEASURE-AI-COALITION-MEMORY-INSTRUMENTED-Q1] tylko odczyt: powod nieutworzenia koalicji per tura
++      if (prev === null) {
++        const dbgInput = { turn, state: null, difficulty: _menuDifficulty, era, playerSila: Number.isFinite(playerSila) ? playerSila : 0, candidates, pairOk: (a: number, b: number) => getDiploRelation(a, b).status !== 'wojna' && !isPeaceLockedBetween(a, b) };
++        const dbg = decideCoalition(dbgInput);
++        console.log('[COALDBG] ' + JSON.stringify({ t: turn, powod: dbg.powod, sumaSil: dbg.sumaSil, playerSila: dbgInput.playerSila, zdarzenie: plan.event, kand: candidates.map(c => ({ id: c.id, sila: c.sila, zaufanie: c.zaufanieDoGracza, relacja: c.relacjaDoGracza, sojusz: c.jestSojusznikiemGracza, pokoj: c.wPokojuZGraczem, wojna: c.wWojnieZGraczem })) }));
++      }
+       let state = plan.state;
+       const labels = (ids: number[]) => ids.map(ownerDiploLabel).join(', ');
+       if (plan.event === 'rozpad' && prev) {
