@@ -1,0 +1,21 @@
+Zestawienie: scenariusz OBLEZENIE (siege=1, tryb skip, atkhp=1, defhp=0.04), preset oblezenie_duze.
+Skład (src/battle/testBattle.ts PRESETS.oblezenie_duze): atakujący 10 Hastati + 10 Łucznik + 8 Konnica (28, BEZ machin);
+obrońca 10 Falanga + 10 Łucznik + 8 Konnica (28), mury (builtBuildingIds: mury).
+Wpis: tools/battle-defeat-survivor-retreat-browser-entry.ts (bez zmian), kopie gra/ poza repo.
+
+ziarno | base 886a4736a (winner, atkOnMap, defOnMap, rounds) | B7 ebfb05805
+1      | atakujacy, 28, 0, (brak pola rounds w bazie; poprzednio 34) | remis, 28, 27, 150
+3      | NIE ZMIERZONO w tej rundzie (poprzednio atakujacy/34)        | remis, 28, 27, 150
+5      | atakujacy, 28, 0, (brak rounds)                              | remis, 28, 27, 150
+
+Bisekcja (ziarno 1, siege=1, skip; pola jak wyzej):
+commit    | opis                                          | wynik
+1052e6551 | B1b dane hybryd (JAVPOW)                      | atakujacy, 28, 0
+17743c20e | B2 BATLOCK (zwarcie)                          | atakujacy, 28, 0
+18519ecfa | B3 salwa hybryd w zwarciu (Q83=A)             | remis, 28, 28 (150 rund)
+9e61f2c9f | B4 koniec serii (regula murow, obrona r3)     | remis, 28, 27
+fdfeb1686 | B4 operator r1 (kod M1/M2/P1)                 | remis, 28, 27
+886a4736a | baza origin/main                              | atakujacy, 28, 0
+50ef833e5 | scalenie lancucha bitewnego do B7 (merge)     | remis, 28, 27
+
+Surowe JSON: pomiary/json/*.json (pole r.rounds brak w wpisach bazy i 17743c20e/1052e6551/18519ecfa = BRAK instrumentacji).

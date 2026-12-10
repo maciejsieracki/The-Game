@@ -1,0 +1,27 @@
+{
+ "label": "cfd",
+ "mode": "skip",
+ "siege": true,
+ "seed": 1,
+ "timedOut": false,
+ "errors": [],
+ "sec": 34,
+ "r": {
+  "siege": true,
+  "winner": "remis",
+  "isDraw": true,
+  "atkOnMap": 28,
+  "defOnMap": 27,
+  "rosterSizes": [
+   28,
+   28
+  ],
+  "rounds": 150,
+  "exportedSurvivors": 55,
+  "loserSurvivorsExported": 0,
+  "loserDead": 0,
+  "loserOnMap": 0,
+  "loserRetreatDistances": [],
+  "loserDeadStillOnMap": 0
+ }
+}

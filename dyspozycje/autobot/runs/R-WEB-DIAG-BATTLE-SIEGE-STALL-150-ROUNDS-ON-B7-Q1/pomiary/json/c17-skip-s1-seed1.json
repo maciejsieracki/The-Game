@@ -1,0 +1,27 @@
+{
+ "label": "c17",
+ "mode": "skip",
+ "siege": true,
+ "seed": 1,
+ "timedOut": false,
+ "errors": [],
+ "sec": 11,
+ "r": {
+  "siege": true,
+  "winner": "atakujacy",
+  "isDraw": false,
+  "atkOnMap": 28,
+  "defOnMap": 0,
+  "rosterSizes": [
+   28,
+   28
+  ],
+  "rounds": 34,
+  "exportedSurvivors": 28,
+  "loserSurvivorsExported": 0,
+  "loserDead": 28,
+  "loserOnMap": 0,
+  "loserRetreatDistances": [],
+  "loserDeadStillOnMap": 0
+ }
+}
