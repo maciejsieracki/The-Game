@@ -5853,9 +5853,11 @@ export function fitMainPathToSeaBuffer(
 /** Diagnostyka R5b (nie wpływa na generację): losy kandydatów na DUŻĄ rzekę (ujście wybrane przez pętlę drzewa).
  *  candidates = wybrane ujścia; created = główna powstała; rawTooShort / finalizeRejected = próby bez ważnej trasy
  *  (policzone per próba); relaxedUsed = próba ostatnia z poluzowanym odstępem/buforem dała rzekę;
- *  trimmedForBuffer = główna skrócona od źródła zamiast odrzucona; notCreated = kandydaci bez rzeki po wszystkich próbach. */
+ *  trimmedForBuffer = główna skrócona od źródła zamiast odrzucona; notCreated = kandydaci bez rzeki po wszystkich próbach, z czego
+ *  notCreatedNoRoom = KAŻDA próba (także poluzowana) nie znalazła miejsca na >= 2 pola (jedyny dozwolony powód),
+ *  notCreatedOther = inny powód (finalizacja/ujście) — każdy taki przypadek to BŁĄD do zbadania. */
 const riverMainOutcomeStats = {
-  candidates: 0, created: 0, notCreated: 0, rawTooShort: 0, finalizeRejected: 0, relaxedUsed: 0, trimmedForBuffer: 0,
+  candidates: 0, created: 0, notCreated: 0, notCreatedNoRoom: 0, notCreatedOther: 0, rawTooShort: 0, finalizeRejected: 0, relaxedUsed: 0, trimmedForBuffer: 0,
 };
 export function getRiverMainOutcomeStats(reset = false): typeof riverMainOutcomeStats {
   const out = { ...riverMainOutcomeStats };
@@ -13520,6 +13522,7 @@ function generateRiverTree(
       // cel (riverParams.minLen); gdy go nie osiąga, zostaje najdłuższa ważna (najbliższa celowi).
       let main: RiverCoord[] | null = null;
       riverMainOutcomeStats.candidates++;
+      let triedRawShort = 0;
       for (let attemptMain = 0; attemptMain < RIVER_MAX_ATTEMPTS; attemptMain++) {
         riverAttemptStats.mainTraceMax = Math.max(riverAttemptStats.mainTraceMax, attemptMain + 1);
         // R5b: ostatnia próba, gdy żadna wcześniejsza nie dała rzeki, poluzowuje odstęp od cudzych rzek (do 1 pola)
@@ -13536,6 +13539,7 @@ function generateRiverTree(
           },
         );
         if (raw.length < RIVER_TECH_MIN_LEN) {
+          triedRawShort++;
           riverMainOutcomeStats.rawTooShort++;
           if (onMassDiagnostics) rawTooShort++;
           continue;
@@ -13561,7 +13565,12 @@ function generateRiverTree(
         }
         if (main.length >= riverParams.minLen) break;
       }
-      if (main) riverMainOutcomeStats.created++; else riverMainOutcomeStats.notCreated++;
+      if (main) riverMainOutcomeStats.created++;
+      else {
+        riverMainOutcomeStats.notCreated++;
+        if (triedRawShort === RIVER_MAX_ATTEMPTS) riverMainOutcomeStats.notCreatedNoRoom++;
+        else riverMainOutcomeStats.notCreatedOther++;
+      }
       if (!main) continue;
       if (onMassDiagnostics) {
         mainsTraced++;

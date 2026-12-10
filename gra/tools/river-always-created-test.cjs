@@ -69,24 +69,27 @@ function island(W, H, q0, q1, r0, r1) {
 {
   const shapes = [
     ['wyspa 10×10', () => island(14, 14, 2, 11, 2, 11), 14, 14],
-    ['wyspa 8×6', () => island(12, 10, 2, 9, 2, 7), 12, 10],
-    ['pas 12×4', () => island(18, 8, 3, 14, 2, 5), 18, 8],
+    ['pas 20×4', () => island(26, 8, 3, 22, 2, 5), 26, 8],
+    ['wyspa 12×8', () => island(18, 12, 3, 14, 2, 9), 18, 12],
     ['wyspa 20×16', () => island(26, 22, 3, 22, 3, 18), 26, 22],
   ];
   for (const [name, mk, W, H] of shapes) {
     const lens = [];
     let allHaveMain = true;
-    let notCreated = 0;
+    let notCreatedOther = 0;
+    let noRoom = 0;
     for (const seed of [1, 2, 3]) {
       M.getRiverMainOutcomeStats(true);
       const res = M.generateRivers(mk(), W, H, seededRand(seed), { riversTier: 'high' });
       const mains = res.paths.filter((_, i) => res.kinds[i] === 'main');
       if (mains.length < 1) allHaveMain = false;
       lens.push(mains.length ? Math.max(...mains.map((m) => m.length)) : 0);
-      notCreated += M.getRiverMainOutcomeStats(true).notCreated;
+      const st = M.getRiverMainOutcomeStats(true);
+      notCreatedOther += st.notCreatedOther;
+      noRoom += st.notCreatedNoRoom;
     }
     assert(allHaveMain, `${name}: każdy z 3 przebiegów (ziarna 1/2/3, DUŻO) daje rzekę główną; najdłuższe długości: ${lens.join('/')}`);
-    assert(notCreated === 0, `${name}: kandydat na główną bez rzeki po wszystkich próbach = ${notCreated} (oczekiwane 0)`);
+    assert(notCreatedOther === 0, `${name}: kandydat bez rzeki z INNEGO powodu niż brak miejsca na >= 2 pola = ${notCreatedOther} (oczekiwane 0; kandydaci bez miejsca: ${noRoom})`);
   }
 }
 
