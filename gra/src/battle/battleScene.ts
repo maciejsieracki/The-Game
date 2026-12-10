@@ -6459,7 +6459,10 @@ export class BattleScene {
     // tez pomijaja doktryne -- doktryna AUTO wysylala tarany flanka wokol muru (zmierzone: rzedy 72/84
     // zamiast bramy), zanim kod dotarl do _siegeRamTowerStep (wspolnego z trybem recznym).
     const siegeMachineNeverDoctrine = ru.side === 'atk' && this.siegeWallCol >= 0 && isSiegeUnit(ru.bu);
-    if (!this._manualMode && !siegeDefenderNeverDoctrine && !siegeMachineNeverDoctrine) {
+    // Q71=B (wlasciciel 2026-12-07): komputer w bitwie RECZNEJ gra jak w AUTO -- doktryny stosuja sie takze
+    // do strony AI; jednostki gracza w trybie recznym nie wchodza tutaj (sterowanie: _performPlayerOrder).
+    const enemyDoctrineInManual = this._manualMode && !this._isPlayerSide(ru.side);
+    if ((!this._manualMode || enemyDoctrineInManual) && !siegeDefenderNeverDoctrine && !siegeMachineNeverDoctrine) {
       if (this._isUnitDoctrineAuto(ru)) {
         // Rowne tempo marszu calej armii do pierwszego wzwarcia (patrz _paceCapFor).
         const paceCap = this._paceCapFor(ru);
