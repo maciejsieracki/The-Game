@@ -12908,3 +12908,10 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Mechanizm: `_resolveAutoBatchAttack` (battleScene.ts ~l. 6223–6243) bije zamrożony cel i nie sprawdza `engagedWith`; `_engagedLockStep` działa tylko przy aktywacji (l. 6451).
 - Poprawka w kopii (cel → pierwszy wiążący): naruszeń 0/16, zwycięzca bez zmian (rydwany 16/16), długość walki zmienia się w 4/16 ziaren. Zakres: tylko S4b, AUTO, Równina; S1–S4a/Z9/ręczna NIE ZMIERZONO.
 - NASTĘPNY KROK: temat naprawczy BATFIX-ENGAGE (nowe ID) na bazie kandydata ed46bfefe, wchodzi do fali bitewnej.
+
+
+### 2026-12-10 — BATFIXENG r1 ZAKOŃCZONY: R-WEB-BATTLE-AUTOBATCH-ENGAGED-TARGET-PRIORITY-FIX-Q1 — FC PASS-WITH-NOTES (refs/keep/BATFIXENG-r1-{op,cand} d12fdc95e, ev 08252954f 0 zarzutów, fc 66c2acb6f; wip autobot-wip/BATFIXENG-r1)
+- Poprawka (4 linie w `_resolveAutoBatchAttack`, battleScene.ts): jednostka związana w zwarciu bije pierwszego żywego wiążącego (USTALENIA Z7/Q100=A). Baza kandydat bitewny ed46bfefe → d12fdc95e (3 pliki: battleScene.ts +4/−1, nowy test battle-autobatch-engaged-target-priority-test.cjs, raport).
+- S4b ziarna 1–16: naruszeń 6/16 → 0/16; zwycięzca bez zmian (rydwany 16/16); rundy zmieniają się o 1–2 w ziarnach 2,4,11,14. Test czerwony na bazie (ziarna 2,4,8,10,11,14), zielony po; mutacja potwierdzona przez FC. Bramki: logic 213/213, tech-tree 20/0, research 33/0, unit-replace 21/21, combat 6/6, units-battle-rules-data 76/0, engagement-lock + cavalry-melee-exception zielone, vite OK; tsc tylko znany eventViewport.ts:38.
+- NIE ZMIERZONO: S1–S4a, S3, bitwa ręczna, rzuty hybryd, ewentualny podwójny cios (brak lockStruckRound przy redirekcie).
+- Kandydat NOWY bazą fali bitewnej: **d12fdc95e** (zamiast ed46bfefe). NIE wdrożony — wymaga zgody właściciela na falę bitewną.
