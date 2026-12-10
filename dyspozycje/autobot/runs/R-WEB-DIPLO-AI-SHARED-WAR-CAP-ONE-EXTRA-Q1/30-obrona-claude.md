@@ -1,35 +1,46 @@
-STATUS: PASS-WITH-NOTES
+STATUS: DECISION_REQUIRED
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1
-GOAL: sufit jednej wspolnej wojny ('wspolna') na komputer AI (Q124=C); obrona po zarzutach FC r1 (kandydat 28693bbda, raport Evaluatora b62845b83).
-ZMIANY-COMMIT: baza kodu 62bbb66d1; obrona na 28693bbda. Commit 5f9002955 (gra/src/main.ts, gra/tools/diplo-shared-war-cap-test.cjs) + ten raport. Brak zmian poza allowlista. Stała sufitu i sharedWarCapAllows bez zmian (z kandydata).
+GOAL: K4 (runda 2) — pomiar 6 partii na MAKSIMUM dyplomacji wojen (diplomacyWarLevel='trudna'): baza 12af28608 vs kandydat 01e3aa9ee; ziarna 4242 i 7 x 60 tur oraz 4242 x 100 tur; tabela + odmowySufituWspolnej. Cel Q124=C: wojen AI<->AI naraz maks. ok. 6 z 28 (kaskada > 8), wspolne wojny zawarte > baza, sojusze AI-AI maks. >= baza.
+ZMIANY/COMMIT: brak zmian kodu gry. Wynik pomiaru: runs/R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1/pomiary-k4/ (summary.json, state.json, run.log, job.sh, jobs.txt, build-*.log, tabela-zestaw-k4.txt). Commit tej rundy: tylko katalog pomiary-k4/ i ten raport.
 
-ODPOWIEDZI NA ZARZUTY
-Z1 (test tylko funkcji pomocniczej; M1/M2 przechodziły): PRZYJMUJĘ. Dodano warstwę B (dopasowanie tekstowe main.ts, 5 asercji): liczenie wojen komputera B typu 'wspolna' ze statusem 'wojna'; sufit (sharedWarCapAllows) PRZED breakTreatiesOnWar; odmowa zwraca false; licznik odmowy; runAiAiSharedWarProposals pomija parę przy false; zawarta wojna zapisuje typ 'wspolna'. Mutacje na kopii main.ts (każda daje 1 FAIL): M1 usunięcie sufitu (if (false)), M2 liczenie 'naturalna' zamiast 'wspolna', M3 usunięcie warunku status==='wojna', M4 usunięcie inkrementacji licznika. OGRANICZENIE: warstwa B to dopasowanie tekstu, nie wykonanie silnika; main.ts nie da się załadować headless.
-Z2 (brak red-przed-zielonym; brak scenariusza silnikowego; brak zwolnienia sufitu): PRZYJMUJĘ, CZĘŚCIOWO. Red na bazie 62bbb66d1: test uruchomiony z plikami bazowymi (main.ts i diplomacy-war-limit.ts z 62bbb66d1, podmienione przez CAP_MAIN_TS/CAP_LIMIT_TS): 7 pass / 4 fail (brak sharedWarCapAllows i okablowania). Scenariusz silnikowy (B z jedną wspólną wojną nie dołącza do drugiej; z zerową dołącza) NIE WYKONANO: wymaga uruchomienia declareSharedWarOnX w środowisku silnika (main.ts, DOM/Pixi) — brak takiej ścieżki headless. Zwolnienie sufitu po zakończeniu wojny: pokryte tylko warunkiem status==='wojna' (B1 + M3), bez testu silnikowego.
-Z3 (brak osobnego licznika sw_* ): PRZYJMUJĘ, ZROBIONE. Licznik sharedWarCapRefusalsLacznie (let, w zakresie declareSharedWarOnX) inkrementowany przy odmowie sufitu; wystawiony w aiAiAllianceMeasureState jako pole odmowySufituWspolnej (klucz pomiaru sw_declare=sufit_wspolnej). Typ sprawdzony tsc --noEmit --ignoreDeprecations 6.0: brak błędów w liniach 14630–14660 i 26850–26860 (łącznie 187 błędów środowiskowych w całym projekcie, nie od tej zmiany; m.in. brak modułu 'three' i eventViewport.ts). Licznik jest skumulowany w pamięci jak pozostałe liczniki toru sojuszy (nie zapisywany w zapisie gry). Licznik liczy próby odmowy, nie unikalne pary.
-Z4 (brak testu zapisu typu 'wspolna'): PRZYJMUJĘ, ZROBIONE. Test C1 (serializer rzeczywisty save.ts, esbuild): wpis diplomacyPairMeta z typWojny 'wspolna' przeżywa serializeGame/deserializeGame. C2: 'naturalna' i 'epoki' nie zmieniają typu przy wczytaniu. Obie PASS na kandydacie.
-Z5 (pomiar K4 niewykonany, maksimum niezidentyfikowane): PRZYJMUJĘ. MAKSIMUM ZIDENTYFIKOWANE: poziom 'dyplomacja wojen' = 'trudna' (gra/src/ui/newGameFlow.ts ~2130: indeks 2 = 'trudna', opis „kary ×3, bonusy ÷3”); domyślny i używany w poprzedniej serii = 'latwa' (newGameFlow.ts:311) — poprzednia seria NIE była na maksimum. POMIAR 12 partii (ziarna 4242, 7 × 100 tur; 4242, 7, 1337, 123 × 60 tur; baza 12af28608 vs kandydat; ALLYDIAG; max 2 kanały Chromium) NIE ZMIERZONO w tej rundzie: wymaga wielu długich przebiegów przeglądarkowych (nohup, kolejne odpytania logu), których nie uruchomiono w tej obronie. Brak dowodu liczbowego celu Q124=C (do ok. 6 par AI↔AI naraz z 28).
-Z6 (założenie o stronie atakowanej X i symetrii meta pary): PRZYJMUJĘ JAKO ZAŁOŻENIE (zapisane). (a) Meta pary 'wspolna' jest symetryczna (getDiploPairMeta(b,o) = getDiploPairMeta(o,b)); licznik komputera B liczy wojny 'wspolna' niezależnie od tego, czy B był atakującym, czy atakowanym w tej wojnie. (b) Strona atakowana X NIE ma dodatkowej bramki w tej rundzie: warLimitAllows dla 'wspolna' zwraca true; X może być atakowany przez kolejnego komputera, nawet gdy już ma wspólną wojnę. (c) Gdy X sam przyłącza się do innej wspólnej wojny, jego wcześniejsza wspólna wojna wlicza się do sufitu (zgodnie z GOAL (1)). Założenie (b) to świadome nie-zaostrzenie ponad cel (GOAL (2)).
+ODPOWIEDZI NA ZARZUTY EWALUATORA
+1. Zadanie r2 (K4: 6 partii, tabela, licznik odmowySufituWspolnej) — PRZYJMUJE. Wykonane: 6 partii (bez zmian kodu), tabela i liczniki ponizej. Kandydat 01e3aa9ee zbudowany ponownie (nie uzyto starego bundla: scratch cand-gra byl wersja ALLYLIMIT bez sufitu, RÓŻNIŁ SIĘ od 01e3aa9ee w diplomacy-war-limit.ts; zweryfikowane przez porownanie z git show).
+2. Blokada "brak harnessu" — PRZYJMUJE. Harness istnieje (runs/R-WEB-DIPLO-AI-ALLIANCES-NONE-FORMED-INSTRUMENTED-DIAG-Q1/pomiary/ na origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 oraz kopia w scratchpad/allylimit-r3). Uzyto kopii ze scratchpad (NIE zweryfikowano bajt-w-bajt z galezia; zapis: skrypt job.sh z pomiary-k4/).
+3. Blokada "obciazenie CPU" — CZESCIOWO PRZYJMUJE. Pomiar wykonany (nie odlozony): max 2 kanaly Chromium naraz, load average 10–18 na 4 rdzeniach w trakcie (uptime 17,8 przy starcie, 10,2 na koncu). Bundly zbudowane (vite, poza repo, 23–32 s kazdy). Stan i logi zapisane w pomiary-k4/.
+4. Brak readbacku ustawien maksimum — PRZYJMUJE. Readback we wszystkich 6 partiach (summary.json, pole diplomacyWarLevel): "trudna". W readbacku pierwszej partii rowniez kosztJednostekPace="wysoki", difficulty="hard" (Trudny). Liczba cywilizacji: --civ-types 8 (argument harnessu); pelna liczba AI nie zostala osobno odczytana z partii (NIE ZMIERZONO osobno).
+5. Brak wnioskow dla orkiestratora — PRZYJMUJE. Wynik ponizej: DECISION_REQUIRED z konfliktem per wariant.
 
-ZMIANY W PLIKACH
-- gra/src/main.ts: let sharedWarCapRefusalsLacznie (przed declareSharedWarOnX); inkrementacja przy odmowie sufitu; pole odmowySufituWspolnej w aiAiAllianceMeasureState. Logika sufitu bez zmian względem kandydata.
-- gra/tools/diplo-shared-war-cap-test.cjs: warstwy A/B/C (24 asercje), nadpisanie ścieżek przez CAP_LIMIT_TS / CAP_MAIN_TS do testu czerwony-przed.
+WYNIKI (zestaw.py na surowych summary/jsonl; liczby max = maksimum po turach; odmowy = zliczenia zdarzen, nie unikalne wojny)
+| partia | wspolne wojny zawarte | odmowySufituWspolnej (zdarzenia) | sojusze AI-AI maks | wojny AI-AI pary maks (z 28) |
+| base 4242 t60 | 0 | — | 0 | 2 |
+| cand 4242 t60 | 10 | 4599 | 1 | 7 |
+| base 7 t60 | 0 | — | 0 | 3 |
+| cand 7 t60 | 7 | 4306 | 2 | 8 |
+| base 4242 t100 | 0 | — | 0 | 2 |
+| cand 4242 t100 | 19 | 8142 | 2 | 7 |
+Uwaga: wszystkie 6 partii potwierdzone jako trudna (readback). Kandydat 01e3aa9ee ma sufit 1 wspolnej wojny na komputer; baza 12af28608 nie ma sufitu.
 
-TESTY
-- node tools/diplo-shared-war-cap-test.cjs (kandydat + obrona): 24 pass / 0 fail.
-- Czerwony na bazie 62bbb66d1 (CAP_LIMIT_TS, CAP_MAIN_TS z bazy): 7 pass / 4 fail.
-- Mutacje (CAP_MAIN_TS na kopiach main.ts): M1 usun sufit: 1 FAIL; M2 liczenie naturalna: 1 FAIL; M3 bez statusu wojna: 1 FAIL; M4 bez licznika: 1 FAIL.
-- diplomacy-war-limit-unit-test 57/0; diplo-shared-war-limit-exempt-test 26/0; diplo-shared-war-engine-test 36/0; alliance-war-call-saveload-test 7/0; diplo-shared-war-proposal-test WSZYSTKO ZIELONE.
-- tsc --noEmit --ignoreDeprecations 6.0: bez błędów w zmienionych liniach (patrz Z3).
-- NIE ZMIERZONO: scenariusz silnikowy (Z2), pomiar K4 (Z5), testy ALLY1A/ALLY1B/ALLY1D/ALLYEPOCH/war-limit-truce-count/ai-test/diplomacy-test pełne (nie uruchamiane w tej rundzie; przedistniejący czerwony war-limit-ai-natural-test nie ruszany).
+OCENA CELU Q124=C
+- wojny AI<->AI naraz maks. ok. 6: NIE OSIAGNIETE (kandydat 7–8 par; baza 2–3). Kaskada (> 8) NIE wystapila w zadnej partii (maks. 8, granica nie przekroczona).
+- wspolne wojny zawarte > baza: OSIAGNIETE (7–19 vs 0).
+- sojusze AI-AI maks. >= baza: OSIAGNIETE (1–2 vs 0).
+- Ograniczenia: 3 partie na 60 tur (2 ziarna), 1 partia na 100 tur (1 ziarno); brak powtorzen ziaren; liczenie par z probek allyDiag; sufit liczony per komputer nie zostal rozbity na pojedyncze komputery w raporcie.
 
-BLOKADY
-- Scenariusz silnikowy B (Z2) i zwolnienie sufitu po wojnie jako test silnikowy: brak ścieżki headless do main.ts.
-- Pomiar K4 na maksimum (trudna) 12 partii: NIE ZMIERZONO; cel Q124=C niedowiedziony liczbowo.
-- Tabela pomiaru (wspólne wojny zawarte, sojusze AI↔AI maks., wojny AI↔AI pary naraz) bez danych.
+KONFLIKT DO DECYZJI WLASCICIELA (jedno zdanie per wariant)
+- Wariant A (zostawic sufit = 1 wspolna wojna na komputer, jak w 01e3aa9ee): ogranicza kaskade (nie przekracza 8 par), ale przy maksimum daje 7–8 par AI<->AI zamiast celu ok. 6; wspolne wojny dzialaja.
+- Wariant B (sufit = 0 dodatkowych wspolnych wojen na komputer, czyli brak sufitu rozszerzajacego, zachowanie bliskie bazy): zbliza liczbe par do bazy (2–3), ale kasuje efekt Q120=A — wspolne wojny zawarte spadaja do ok. zera jak w bazie.
+- Wariant C (sufit liczony globalnie, nie per komputer): nie zmierzony w tej rundzie; wymaga osobnej partii.
 
-RUNDY: 2/5 (runda 1: 10-operator-claude.md; ta runda: obrona)
-NASTĘPNY KROK: Evaluator/FC: ocenić warstwę B (dopasowanie tekstowe) i założenia Z6; pomiar K4 na 'trudna' jako osobny krok przed FC lub jawna decyzja o zakresie.
-UWAGI-DLA-ORKIESTRATORA: (1) poprzednia seria pomiarów (ALLYDIAG/K6) była na 'latwa' — nie maksimum; wymaga ponownego pomiaru. (2) npm ci --ignore-scripts wykonane w worktree (gra/node_modules, niesledzone). (3) tsc w tym środowisku zgłasza 187 przedistniejących błędów (m.in. brak modułu three); porównanie tylko na zmienionych liniach. (4) Git guard odrzucał złożone polecenia z przekierowaniem; wykonano je rozbite.
+PYTANIE DO WLASCICIELA (bez mechanizmow): ktory poziom wojen AI<->AI na maksimum akceptujesz — 6–8 par przy dzialajacych wspolnych wojnach (wariant A), czy 2–3 par kosztem prawie calkowitej utraty wspolnych wojen (wariant B)?
+
+BLOKADY:
+1. Brak pelnej liczby partii dla 4242 x 100 i 7 x 100 (poza zakresem zestawu) — NIE ZMIERZONO.
+2. Brak wariantu C (sufit globalny) — NIE ZMIERZONO.
+3. Brak weryfikacji bajt-w-bajt harnessu z galezi — NIE ZMIERZONO.
+4. Liczba AI w partiach nie odczytana osobno — NIE ZMIERZONO.
+
+RUNDY: 2/5 (ta obrona = runda 2 pomiaru K4; poprzednia runda BLOCK bez pomiaru; w tej rundzie wykonano pomiar, ponowna budowa bundla kandydata i readback).
+NASTEPNY KROK: orkiestrator: decyzja wlasciciela A/B/C (pytanie w raporcie); po decyzji — jesli wariant A, FC/integracja bez zmian kodu; jesli B/C, nowy temat na kodzie sufitu.
+UWAGI-DLA-ORKIESTRATORA: scratch allylimit-r3/k4 zawiera node_modules (dowiazanie z k4/base) i dwa bundle (~18 MB kazdy); dysk root 92% uzycia (3,5 GB wolne) po zakonczeniu — sprzatac po decyzji. Operator nie uruchamial Chromium ponad 2 kanaly.
 DEPLOY/PUSH: NIE WYKONANO

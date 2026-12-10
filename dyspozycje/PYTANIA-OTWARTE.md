@@ -33019,3 +33019,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ### ECHO 2026-12-10 — odpowiedź właściciela: Q124=C (wspólna wojna poza limitem, z twardym sufitem)
 - **Q124=C** (kaskada wojen po Q120=A): wspólna wojna nadal poza limitem wojen z własnej inicjatywy, ale komputer nie prowadzi więcej niż JEDNĄ wspólną wojnę ponad dzisiejszy limit (twardy sufit). Sojusznicy wciągnięci wspólną wojną zostają pod limitem (jak w kandydacie 62bbb66d1). Wykonanie: R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1 (ALLYCAP), po pomiarze 12 partii na maksimum.
+
+
+### ECHO 2026-12-10 — odpowiedź właściciela: Q125=A (zasłona po KAŻDYM wczytaniu zapisu hot-seat)
+- **Q125=A** (R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1): w hot-seat po KAŻDYM wczytaniu zapisu (także z menu głównego i przy tym samym aktywnym graczu) pojawia się zasłona „Kliknij aby kontynuować”; plansza po kliknięciu. Wykonanie: HSVEIL3 (R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1) na bazie e8be3d585.

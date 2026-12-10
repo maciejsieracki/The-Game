@@ -1,19 +1,18 @@
 STATUS: FAIL
 DOMAIN: GAME
 TEMAT: R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1
-GOAL: sufit jednej wspolnej wojny na komputer AI (Q124=C); ocena kandydata 28693bbda wzgledem bazy 62bbb66d1
-ZMIANY-COMMIT: kandydat 28693bbda; allowlista OK (git diff --name-only 62bbb66d1..28693bbda: diplomacy-war-limit.ts, main.ts, diplo-shared-war-cap-test.cjs, 10-operator-claude.md). Brak zmian JSON/save.ts/progow/ALLY2/3; brak oslabionych testow (nowy plik testowy). Logika gry: tylko sufit w declareSharedWarOnX.
-TESTY (wlasne odtworzenie, surowe wyniki): tsc: tylko znany blad eventViewport.ts(38,24); diplo-shared-war-cap 8/0; diplomacy-war-limit-unit 57/0; diplo-shared-war-limit-exempt 26/0; war-limit-truce-count 19/0; offer-wiring 10/0; engine-r4 43/0; era-war-ally-protects-target 38/0; proposal WSZYSTKO ZIELONE; logic 213/213; tech-tree 20/0; research 33/0; unit-replace 21/21; combat 6/6; diplomacy 149/0; ai-test 297/0; alliance-war-call-saveload 7/0; war-limit-ai-natural 14/1 (przedistniejacy).
-MUTACJE WLASNE (main.ts, po kazdej przywrocone git checkout): M1 usuniecie `if (!sharedWarCapAllows(bSharedWars)) return false;` -> cap-test 8/0, offer-wiring 10/0, engine-r4 43/0, proposal zielony, exempt 26/0, engine 36/0, saveload 7/0: ZADEN TEST NIE WYKRYWA. M2 licznik liczy 'naturalna' zamiast 'wspolna' -> cap-test 8/0, offer-wiring 10/0, engine-r4 43/0, player-wiring-ast 13/0: NIE WYKRYTA.
-BLOKADY: brak infrastruktury; K4 nie wykonano przez Operatora.
-RUNDY: ocena r1
-NASTEPNY KROK: runda 2 Operatora wg zarzutow
+GOAL: niezalezna ocena kandydata 201760078 (r2, K4 pomiar baza 12af28608 vs 01e3aa9ee na diplomacyWarLevel='trudna').
+ZMIANY-COMMIT: ocena 201760078 (baza 01e3aa9ee). git diff --name-only 01e3aa9ee..201760078 = wylacznie dyspozycje/autobot/runs/R-WEB-DIPLO-AI-SHARED-WAR-CAP-ONE-EXTRA-Q1/10-operator-claude.md (allowlista OK, zero zmian kodu/testow, brak oslabionych testow).
+TESTY (wlasne): gra/node_modules nie istnieje w worktree. node tools/diplo-shared-war-cap-test.cjs: 19 pass / 0 fail, sekcja C SKIP (brak esbuild), wiec NIE potwierdzono 24/0 z dispatchu. tsc, 5 bramek referencyjnych, mutacje: NIE ZMIERZONO (kod identyczny z 01e3aa9ee, ktory FC r1 uznal PASS-WITH-NOTES; w tej rundzie nie wykonano npm ci).
+Dowody dla zarzutow: uptime = load average 19.54 / 17.83 / 14.51 (obciazenie realne); git ls-tree origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 pokazuje job.sh, jobs.txt, zestaw.py, run-alliances.cjs, live-harness-endturn.cjs, allydiag-patch.py, run-lane.sh na galezi.
+ZARZUTY:
+1. Zadanie r2 (K4: 6 partii, tabela, odmowySufituWspolnej) niewykonane: raport = BLOCK, "TESTY: NIE ZMIERZONO", zero partii, zero wynikow. Cel Q124=C (wojny AI-AI pary naraz <= ok. 6 z 28) pozostaje niezweryfikowany.
+2. Blokada "brak harnessu" jest niesluszna: harness jest dostepny na origin/claude/sprawdzenie-funkcjonalnosci-ek4ra0 (dispatch podaje te galez wprost; dodatek podaje sciezki), a odczyt przez git show lub sparse checkout jest mozliwy. Operator sam to stwierdza w raporcie, a nie wykonal checkoutu.
+3. Blokada "obciazenie CPU" jest tylko czesciowo uzasadniona (load 17-20 jest faktem, dispatch mowi o psuciu przegladarki >20), ale nie podjeto proby: brak budowy bundli (vite build poza repo), brak zapisu stanu (job.sh/logow) i brak proby z 1 kanalem lub poczekania na okno; dispatch nakazywal przy braku dobiegu zapisac stan i oznaczyc NIE ZMIERZONO, a nie konczyc BLOCK bez pracy ("NIGDY BLOCK bez wykonanych krokow").
+4. Brak potwierdzenia ustawien maksimum w readbacku partii (diplomacyWarLevel='trudna', Trudny, koszt wysoki, 8 AI): potwierdzono tylko w kodzie newGameFlow.ts, zadnej partii nie uruchomiono.
+5. Raport nie zawiera DECISION_REQUIRED ani wnioskow o sufitach, wiec orkiestrator nie dostaje podstawy do decyzji; runda 2/5 zuzyta bez przyrostu.
+UWAGI: kod z r1 nie byl przedmiotem zmian w tej rundzie. Moj test cap pokazal 19/0 przy braku esbuild (C skip), co jest zgodne z raportem 24/0 tylko po doinstalowaniu zaleznosci (niezweryfikowane).
+BLOKADY: brak node_modules (nie instalowano), obciazenie maszyny 19,5 (pomiaru live nie podjeto, bo to zadanie Operatora).
+RUNDY: ocena r2.
+NASTEPNY KROK: powrot do Operatora (to samo ID) z K4: git show/sparse checkout harnessu, npm ci --ignore-scripts, build bundli poza repo i poza /tmp, 1 kanal Chromium przy load > 15, nohup + log, zapis pomiary-k4/ nawet czesciowy z NIE ZMIERZONO.
 DEPLOY-PUSH: NIE WYKONANO
-
-ZARZUTY
-1. Test dowodowy nie dotyka logiki gry: diplo-shared-war-cap-test.cjs sprawdza wylacznie czysta funkcje sharedWarCapAllows i stala, nie okablowanie w main.ts (declareSharedWarOnX). Dowod: mutacje M1 i M2 przechodza na zielono we wszystkich testach wspolnej wojny. Wymagane mutacje K1 (usuniecie sufitu, sufit do naturalnych) niewykrywalne.
-2. Brak testu czerwony-przed-zielony na bazie 62bbb66d1 (przyznane w raporcie operatora); brak scenariusza silnikowego (B z jedna wspolna wojna nie zawiera drugiej, z zerowa moze) i brak testu zwolnienia sufitu po zakonczeniu wojny.
-3. GOAL (1) wymaga osobnej odmowy w licznikach sw_* (np. sw_declare=sufit_wspolnej); w kodzie brak jakiegokolwiek licznika sw_* (grep 'sw_' w main.ts: 0 trafien); odmowa nierozroznialna od innych false.
-4. GOAL (5) zapis/wczytanie zachowuje typ 'wspolna' (test): brak testu tego punktu w kandydacie (alliance-war-call-saveload 7/0 go nie obejmuje).
-5. K4 pomiar (12 partii, maksimum, baza vs kandydat) NIE WYKONANY (przyznane przez Operatora); poziom "dyplomacja wojen" maksimum nie ustalony w kodzie kreatora; brak dowodu osiagniecia celu Q124=C (<= ok. 6 par AI-AI naraz z 28).
-6. Uwaga (niebokujaca): licznik opiera sie na meta pary 'wspolna' symetrycznym dla B i X, wiec atakowany X z taka wojna tez jest liczony jako majacy wspolna wojne przy przyszlym przylaczaniu; Operator opisal "bez dodatkowej bramki dla X" - zalozenie warto zapisac jawnie.

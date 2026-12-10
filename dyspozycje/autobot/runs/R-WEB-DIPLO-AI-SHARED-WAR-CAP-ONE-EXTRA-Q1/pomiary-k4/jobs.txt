@@ -1,0 +1,6 @@
+base 4242 60
+cand 4242 60
+base 7 60
+cand 7 60
+base 4242 100
+cand 4242 100
