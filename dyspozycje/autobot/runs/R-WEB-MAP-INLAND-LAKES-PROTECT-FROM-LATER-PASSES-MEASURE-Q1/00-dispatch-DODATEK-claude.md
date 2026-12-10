@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 3/5, Operator HAIKU 5.5 (1. nieudana runda Haiku tego ID = FC FAIL r2 za niedomknięty cel, nie BLOCK). Pierwszy commit z wynikami prototypu v3 w 30 min; długie przebiegi nohup + odpytywanie (Bash ≤ 590 s). Maks. 1 proces Chromium naraz — ten temat nie potrzebuje Chromium (Node). `npm ci --ignore-scripts` tylko w KOPII poza repo. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
