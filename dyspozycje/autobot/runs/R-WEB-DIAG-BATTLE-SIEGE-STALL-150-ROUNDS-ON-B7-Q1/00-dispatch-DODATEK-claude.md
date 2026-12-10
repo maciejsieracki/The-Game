@@ -1,4 +1,2 @@
-# DODATEK (orkiestrator, 2026-12-10)
-Runda 1/5, Operator HAIKU 5.5. To możliwy BŁĄD GRY (priorytet 1). Pierwszy commit (K1+K2: odtworzenie zastoju i opis scenariusza) w 30 min, bisect (K3) w 70 min. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later. Maks. 1 Chromium naraz. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
-# DODATEK r2 (orkiestrator, 2026-12-10)
-Runda 2/5, Operator HAIKU 5.5 (1. runda: FC FAIL za niedomkniętą diagnozę, nie BLOCK). To możliwy BŁĄD GRY. Pierwszy commit (instrumentacja K2 — pierwszy wynik) w 40 min, K4 i izolacja B3 w 90 min. Chromium: MAKS. 1 naraz; przebiegi do ~10 min — nohup + odpytywanie. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
+# DODATEK r3 (orkiestrator, 2026-12-10)
+Runda 3/5, Operator SONNET 5.5 — UZASADNIENIE: dwie nieudane rundy Haiku tego samego ID (r1: hipoteza obalona mutacjami; r2: brak mechanizmu, K4 i izolacji B3 niewykonane); zadanie to głębokie prześledzenie ścieżki decyzji w ~22 000-liniowym battleScene.ts. To możliwy BŁĄD GRY. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later. Maks. 1 Chromium naraz. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.
