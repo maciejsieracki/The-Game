@@ -1,3 +1,9 @@
+## ROBOCZA 92b28c58 -- 2026-12-10 -- FALA 990: Poprawki nazw i rud, zasłona hot-seat po wczytaniu, pamięć wspólnej wojny i koalicja AI (Q127=A) (testowa)
+
+- Nazwy terenów „Polarny” i „Płytkie morze”; osobne pozycje Ruda żelaza i Ruda cyny w handlu; Sól/Koń/Żelazo z liczbą także gdy 0; w hot-seat zasłona po każdym wczytaniu zapisu; pamięć wspólnej wojny (towarzysze broni, Zaufanie +20 słabnące); koalicja AI przeciw graczowi-liderowi (tylko Normalny i Trudny, ostrzeżenie 3 tury, wojna od tury 40, limity 2/3/4 wg epoki)
+- Weryfikacja: tsc: tylko znany błąd eventViewport.ts:38; logic 213/213; diplomacy 149/0; ai 297/0; shared-war-cap 24/0; limit-exempt 26/0; war-limit-unit 57/0; shared-war-engine 36/0; shared-war-memory 674/0; diplomacy-coalition 28/0; tech-tree 20/0; research 33/0; unit-replace; combat 6/6; alliance-saveload 7/0; hotseat-veil-load 12/0; handoff-veil-production 17/0; wiki-guard 23; vite build rc=0; pomiar ALLY2MEAS: wojny i sojusze AI↔AI identyczne baza vs kandydat (ziarno 4242, t100, maksimum), pamięć widoczna +20 Zaufania
+- Limity: koalicja przeciw graczowi: NIE ZMIERZONO w pełnych partiach (pomiar ALLY3MEAS trwa); test połączenia ticka w main.ts tylko strażnik wiringu; render live listy ofert i zasłony po wczytaniu przy tym samym fotelu NIE ZMIERZONO; horse-resource-terrain-test 63 FAIL przedistniejące
+
 ## ROBOCZA 1185a712 -- 2026-12-10 -- FALA 989: Sojusze AI↔AI: sufit jednej dodatkowej wspólnej wojny (Q124=C, Q126=A) (testowa)
 
 - AI może zawierać sojusze i prowadzić wspólne wojny poza limitem wojen naturalnych, z sufitem 1 dodatkowej wspólnej wojny na komputer; sojusznicy wciągnięci wspólną wojną wracają pod limit
