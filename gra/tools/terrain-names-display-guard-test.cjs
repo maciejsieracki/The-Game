@@ -37,5 +37,22 @@ for (const f of walk(path.join(GRA, 'src'))) {
 }
 ok(rozjazdy.length === 0, 'lokalne mapy nazw terenów rozjeżdżają się z Polarny: ' + rozjazdy.join('; '));
 
+// SEANAME (Q123=A): teren przy wybrzeżu nazywa się WSZĘDZIE „Płytkie morze”.
+// Etykieta „Wybrzeże” jako NAZWA TERENU nie może wystąpić w tekście dla gracza
+// (literał '…' w UI/main.ts poza komentarzem). Klucz danych 'Wybrzeże' (terrain-yields.json,
+// dataLabel w terrain-names.ts) jest kluczem wewnętrznym i tu nie podlega kontroli.
+const textNames = fs.readFileSync(path.join(GRA, 'src/game/text-names.ts'), 'utf8');
+ok(/^\s*wybrzeze: 'Płytkie morze',$/m.test(textNames), 'text-names.ts: wybrzeze nie ma etykiety „Płytkie morze”');
+ok(/labelPl: 'Płytkie morze'/.test(tn), 'terrain-names.ts: PlytkieMorze nie ma etykiety „Płytkie morze”');
+const wybrzezeLiteraly = [];
+const uiFiles = walk(path.join(GRA, 'src/ui')).concat([path.join(GRA, 'src/main.ts')]);
+for (const f of uiFiles) {
+  fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (/^\s*(\/\/|\*|\/\*\*)/.test(line)) return;
+    if (/'Wybrzeże'/.test(line)) wybrzezeLiteraly.push(`${path.relative(GRA, f)}:${i + 1}`);
+  });
+}
+ok(wybrzezeLiteraly.length === 0, "etykieta 'Wybrzeże' jako nazwa terenu w UI/main.ts: " + wybrzezeLiteraly.join('; '));
+
 console.log(`terrain-names-display-guard: PASS=${pass} FAIL=${fail}`);
 process.exit(fail ? 1 : 0);

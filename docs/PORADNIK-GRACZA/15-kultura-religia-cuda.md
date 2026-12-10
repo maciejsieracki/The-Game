@@ -149,7 +149,7 @@ Przegrany wyścig — strata pracy, bez cudu.
 
 - **Heks w twoim terytorium** (nie slot miasta).
 - **Koszt w pracy** — długa kolejka jak wielki projekt.
-- **Technologia** wymagana + często **typ terenu** (pustynia, wybrzeże…).
+- **Technologia** wymagana + często **typ terenu** (pustynia, płytkie morze…).
 - Szczegóły — [`91-katalog-cudow-antyk.md`](91-katalog-cudow-antyk.md).
 
 ### 94.4. Cuda a siła państwa

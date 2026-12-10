@@ -22,7 +22,7 @@ const NAZWY_TERENOW_I_WARUNKOW: Readonly<Record<string, string>> = {
   gory: 'Góry',
   pustynia: 'Pustynia',
   plytkie_morze: 'Płytkie morze',
-  wybrzeze: 'Wybrzeże',
+  wybrzeze: 'Płytkie morze',
   morze: 'Morze',
   polarny: 'Polarny',
   tropiki: 'Tropiki',
