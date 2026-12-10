@@ -166,7 +166,12 @@ async function main() {
         };
         const attack = await run('steady'); run.rng = 20261029;
         const charge = await run('aggressive');
-        return { attack, charge, events, laneR };
+        // K1 evidence: hit chance (hitPct) printed by _singleBlow on every miss, with the roll.
+        const hitPctMisses = s.log.filter(line => /chybia/.test(line)).map(line => {
+          const m = /\((\d+)>=(\d+)%\)/.exec(line);
+          return m ? { roll: Number(m[1]), hitPct: Number(m[2]), line } : null;
+        }).filter(Boolean);
+        return { attack, charge, events, laneR, hitPctMisses };
       } finally { Math.random = nativeRandom; }
     });
     const attackHits = paired.events.filter(e => e.type === 'attack-complete' && e.doctrine === 'steady');
@@ -178,6 +183,7 @@ async function main() {
     const chargeHp = chargeInfantry.filter(e => e.hpAfter < e.hpBefore);
     const firstId = paired.attack.units.find(u => u.side === 'atk' && u.melee)?.id;
     const trace = paired.events.filter(e => e.unitId === firstId || e.attackerId === firstId);
+    const hitPctValues = [...new Set(paired.hitPctMisses.filter(m => /Warrior|Wojownik/.test(m.line)).map(m => m.hitPct))].sort((a, b) => a - b);
     const report = { before, probeFixture: { warriorDataRow: 'Wojownik (Kamień)', sceneRoleFlagsOverridden: false,
         movementLane: paired.laneR }, roster: { attacker: 28, defender: 28, sameUnitIds: true, samePositionsAtReset: true },
       metrics: { attackInfantryStrikes: attackInfantry.length, attackInfantryHpLossEvents: attackHp.length,
@@ -194,6 +200,7 @@ async function main() {
       .then(() => null, e => `screenshot skipped: ${e.message}`);
     report.metrics.screenshotNote = screenshotNote;
     report.metrics.browserErrors = errors;
+    report.metrics.hitPctMissValues = hitPctValues;
     fs.writeFileSync(path.join(evidenceDir, 'paired-attack-charge-trace.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify({ before, metrics: report.metrics, errors }, null, 2));
     if (errors.length) throw new Error(`Chromium errors: ${JSON.stringify(errors)}`);
