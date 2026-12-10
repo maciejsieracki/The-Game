@@ -12,6 +12,7 @@ const esbuild = require(path.join(__dirname, '..', 'node_modules', 'esbuild'));
 const ROOT = path.resolve(__dirname, '..');
 const MUTATE = process.argv.includes('--mutate');
 const MUTATE_Q71 = process.argv.includes('--mutate-q71');
+const MUTATE_SIDE = process.argv.includes('--mutate-siege-side');
 const SRC = path.join(ROOT, 'src/battle/battleScene.ts');
 
 async function loadScene() {
@@ -19,6 +20,9 @@ async function loadScene() {
   const needle = 'if (!this._manualMode && this._isUnitDoctrineAuto(ru)) {';
   let source = MUTATE ? original.split(needle).join('if (this._isUnitDoctrineAuto(ru)) {') : original;
   if (MUTATE && source === original) throw new Error('mutacja nie trafila w battleScene.ts');
+  // mutacja strony (_performSiegeManualOrder): usuniety warunek !(_manualMode && _isPlayerSide) w doctrineAuto (ma byc CZERWONY w tescie 5)
+  const sideClause = ' && !(this._manualMode && this._isPlayerSide(ru.side));';
+  if (MUTATE_SIDE) { source = source.split(sideClause).join(';'); if (source === original) throw new Error('mutacja strony nie trafila'); }
   // mutacja Q71: AI w bitwie recznej bez doktryn (stara galaz: blok pomijany dla obu stron)
   const q71 = '(!this._manualMode || enemyDoctrineInManual)';
   if (MUTATE_Q71) { source = source.split(q71).join('!this._manualMode'); if (source === original) throw new Error('mutacja Q71 nie trafila'); }
@@ -116,6 +120,29 @@ function sceneFor(BattleScene, manual, own) {
     s._activateUnit.call(s, enemy, () => { done++; });
     results.push({ test: 'manual-ai-enemy-doctrine', doctrineCalls: s.doctrineCalls, done });
     assert.equal(s.doctrineCalls, 1, 'reczna: AI stosuje doktryne jak w AUTO (Q71=B)');
+  }
+
+
+  // 5. Q90 (strona bitwy zwarciowej przy murze): jednostka gracza bez rozkazu w bitwie RECZNEJ przy zamknietym murze
+  //    nie wchodzi w doktryne (warunek w _performSiegeManualOrder), ale bezczynny strzelec nadal strzela do celu w zasiegu.
+  {
+    const shooter = unit('strzelec-gracza', 'atk', 3, 10);
+    shooter.rangedBase = true; shooter.ammoLeft = 3; shooter.range = 3;
+    const target = unit('cel-ai', 'def', 6, 10);
+    const s = sceneFor(BattleScene, true, [shooter]);
+    s.def = [target];
+    s.siegeWallCol = 5;
+    let attacks = 0;
+    s._trySiegeTowerClimb = () => false;
+    s._siegeInfantryToTowerStep = () => false;
+    s._rangedTargetInRange = () => target;
+    s._doAttack = (u, t, done) => { attacks++; done(); };
+    let done = 0;
+    const handled = proto._performSiegeManualOrder.call(s, shooter, shooter.playerOrder, () => { done++; });
+    results.push({ test: 'manual-player-siege-idle-shooter', handled, attacks, doctrineCalls: s.doctrineCalls });
+    assert.equal(s.doctrineCalls, 0, 'reczna przy murze: brak doktryny dla jednostki gracza bez rozkazu (Q90)');
+    assert.equal(attacks, 1, 'reczna przy murze: bezczynny strzelec gracza strzela do celu w zasiegu (warunek strony Q90)');
+    assert.equal(handled, true, 'strzal obslugiwany przez galaz oblezniczą');
   }
 
   console.log(JSON.stringify(results, null, 2));
