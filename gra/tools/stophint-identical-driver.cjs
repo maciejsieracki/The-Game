@@ -10,18 +10,27 @@ const path = require('node:path');
 if (process.argv[2] === '--compare') {
   const a = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')); const b = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));
   const strip = (r) => { const c = { ...r }; delete c.hintsShown; return JSON.stringify(c); };
-  let same = 0; let unresolved = 0; const diffs = []; const byGroup = {};
+  let same = 0; let unresolved = 0; let prefixOk = 0; const diffs = []; const byGroup = {};
   a.forEach((r, i) => {
     const k = `${r.cfg.unit}|n${r.cfg.n ?? 1}|${r.cfg.path}|${r.cfg.hit}`;
     byGroup[k] = byGroup[k] || { runs: 0, ident: 0, hintsCand: 0, finishedBase: 0 };
     byGroup[k].runs++; if (r.finished) byGroup[k].finishedBase++;
     byGroup[k].hintsCand += b[i] ? (b[i].hintsShown || 0) : 0;
     // Bieg niedokonczony w ktorejs wersji (limit czasu rzeczywistego sondy, zalezny od obciazenia CPU) jest NIEROZSTRZYGNIETY -- nie liczy sie jako IDENTYCZNY ani ROZNY.
-    if (b[i] && (!r.finished || !b[i].finished)) { unresolved++; byGroup[k].unresolved = (byGroup[k].unresolved || 0) + 1; return; }
+    if (b[i] && (!r.finished || !b[i].finished)) {
+      // Dla biegow niedokonczonych (reczny tryb liczy czasem rzeczywistym animacji): deterministyczne PREFIKSY musza byc zgodne -- sekwencja ciosow jednej wersji jest prefiksem drugiej i pierwsze cztery wpisy trafien identyczne.
+      const sa = r.blowSeqFull || ''; const sb = b[i].blowSeqFull || '';
+      const pre = sa.startsWith(sb) || sb.startsWith(sa);
+      // firstBlows: porownanie na wspolnej dlugosci (krotszy bieg mogl nie dojsc do 4 trafien przed limitem czasu).
+      const fa = r.firstBlows || []; const fb = b[i].firstBlows || []; const m = Math.min(fa.length, fb.length);
+      const fbOk = JSON.stringify(fa.slice(0, m)) === JSON.stringify(fb.slice(0, m));
+      if (pre && fbOk) { prefixOk++; byGroup[k].prefixOk = (byGroup[k].prefixOk || 0) + 1; return; }
+      diffs.push({ cfg: r.cfg, base: r, cand: b[i], why: 'prefiks-niezgodny' }); return;
+    }
     if (b[i] && strip(r) === strip(b[i])) { same++; byGroup[k].ident++; } else diffs.push({ cfg: r.cfg, base: r, cand: b[i] });
   });
   console.log(JSON.stringify(byGroup, null, 1));
-  console.log(`RAZEM: ${a.length} biegow baza, ${b.length} kandydat, IDENTYCZNE ${same}, NIEROZSTRZYGNIETE(niedokonczone) ${unresolved}, ROZNE ${diffs.length}, hintsShown(kandydat) suma ${b.reduce((s, r) => s + (r.hintsShown || 0), 0)}, hintsShown(baza) suma ${a.reduce((s, r) => s + (r.hintsShown || 0), 0)}`);
+  console.log(`RAZEM: ${a.length} biegow baza, ${b.length} kandydat, IDENTYCZNE(dokonczone) ${same}, ZGODNY-PREFIKS(niedokonczone) ${prefixOk}, NIEROZSTRZYGNIETE ${unresolved}, ROZNE ${diffs.length}, hintsShown(kandydat) suma ${b.reduce((s, r) => s + (r.hintsShown || 0), 0)}, hintsShown(baza) suma ${a.reduce((s, r) => s + (r.hintsShown || 0), 0)}`);
   if (diffs.length) { console.log('PIERWSZA ROZNICA: ' + JSON.stringify(diffs[0]).slice(0, 1500)); process.exit(1); }
   process.exit(0);
 }
@@ -52,9 +61,11 @@ const OUT = process.env.OUT; const TMO = Number(process.env.TMO || 25000); const
     ['Konnica', 3, [false], ['pomin', 'instant']],
     ['Wojownik', 1, [false], ['manual-hold']],
   ];
+  const FILTER = process.env.FILTER ? new RegExp(process.env.FILTER) : null;
   for (const [unit, n, forts, paths] of combos) for (const pth of paths) for (const hit of ['losowe', 'pewne'])
     for (const atkOwner of ['barb', 'player']) for (const fortDef of forts) {
       const reps = pth === 'manual-hold' ? (hit === 'pewne' ? 2 : 6) : (hit === 'pewne' ? PEWNE_N : N);
+      if (FILTER && !FILTER.test(`${unit}|${n}|${pth}|${hit}`)) continue;
       for (let i = 0; i < reps; i++) jobs.push({ unit, n, path: pth, hit, atkOwner, fortDef, seed: SEED0 + i });
     }
   // Wznawianie po awarii przegladarki: wyniki czesciowe zapisywane co 20 biegow w OUT.partial.
