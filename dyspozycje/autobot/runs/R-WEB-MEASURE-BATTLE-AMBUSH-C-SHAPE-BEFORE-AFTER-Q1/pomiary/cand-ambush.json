@@ -1,0 +1,6082 @@
+{
+ "seed=1&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 1,
+   "finished": true,
+   "rounds": 16,
+   "ms": 4288,
+   "alive": {
+    "atk": 13,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 9167
+ },
+ "seed=1&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 1,
+   "finished": true,
+   "rounds": 14,
+   "ms": 3139,
+   "alive": {
+    "atk": 11,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5257
+ },
+ "seed=1&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 1,
+   "finished": true,
+   "rounds": 5,
+   "ms": 1627,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3703
+ },
+ "seed=1&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 1,
+   "finished": true,
+   "rounds": 6,
+   "ms": 1539,
+   "alive": {
+    "atk": 8,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3398
+ },
+ "seed=2&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 2,
+   "finished": true,
+   "rounds": 17,
+   "ms": 4185,
+   "alive": {
+    "atk": 8,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 6155
+ },
+ "seed=2&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 2,
+   "finished": true,
+   "rounds": 15,
+   "ms": 3669,
+   "alive": {
+    "atk": 0,
+    "def": 13
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5774
+ },
+ "seed=2&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 2,
+   "finished": true,
+   "rounds": 5,
+   "ms": 1578,
+   "alive": {
+    "atk": 13,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3664
+ },
+ "seed=2&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 2,
+   "finished": true,
+   "rounds": 6,
+   "ms": 1640,
+   "alive": {
+    "atk": 8,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3765
+ },
+ "seed=3&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 3,
+   "finished": true,
+   "rounds": 15,
+   "ms": 3657,
+   "alive": {
+    "atk": 12,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5945
+ },
+ "seed=3&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 3,
+   "finished": true,
+   "rounds": 17,
+   "ms": 3676,
+   "alive": {
+    "atk": 0,
+    "def": 9
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5768
+ },
+ "seed=3&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 3,
+   "finished": true,
+   "rounds": 4,
+   "ms": 1033,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 2953
+ },
+ "seed=3&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 3,
+   "finished": true,
+   "rounds": 5,
+   "ms": 1538,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3609
+ },
+ "seed=4&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 4,
+   "finished": true,
+   "rounds": 14,
+   "ms": 3766,
+   "alive": {
+    "atk": 12,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5771
+ },
+ "seed=4&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 4,
+   "finished": true,
+   "rounds": 15,
+   "ms": 3729,
+   "alive": {
+    "atk": 0,
+    "def": 11
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5721
+ },
+ "seed=4&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 4,
+   "finished": true,
+   "rounds": 8,
+   "ms": 2587,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 4422
+ },
+ "seed=4&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 4,
+   "finished": true,
+   "rounds": 4,
+   "ms": 1007,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3102
+ },
+ "seed=5&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 5,
+   "finished": true,
+   "rounds": 15,
+   "ms": 3689,
+   "alive": {
+    "atk": 11,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5486
+ },
+ "seed=5&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 5,
+   "finished": true,
+   "rounds": 17,
+   "ms": 4197,
+   "alive": {
+    "atk": 6,
+    "def": 5
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 6079
+ },
+ "seed=5&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 5,
+   "finished": true,
+   "rounds": 7,
+   "ms": 2125,
+   "alive": {
+    "atk": 13,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3961
+ },
+ "seed=5&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 5,
+   "finished": true,
+   "rounds": 6,
+   "ms": 1554,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3470
+ },
+ "seed=6&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 6,
+   "finished": true,
+   "rounds": 16,
+   "ms": 3727,
+   "alive": {
+    "atk": 9,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5632
+ },
+ "seed=6&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 6,
+   "finished": true,
+   "rounds": 11,
+   "ms": 2672,
+   "alive": {
+    "atk": 13,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 4859
+ },
+ "seed=6&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 6,
+   "finished": true,
+   "rounds": 7,
+   "ms": 2062,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 4040
+ },
+ "seed=6&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 6,
+   "finished": true,
+   "rounds": 5,
+   "ms": 1565,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3364
+ },
+ "seed=7&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 7,
+   "finished": true,
+   "rounds": 13,
+   "ms": 3181,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 4950
+ },
+ "seed=7&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 7,
+   "finished": true,
+   "rounds": 12,
+   "ms": 2685,
+   "alive": {
+    "atk": 12,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 4706
+ },
+ "seed=7&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 7,
+   "finished": true,
+   "rounds": 6,
+   "ms": 2072,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 4296
+ },
+ "seed=7&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 7,
+   "finished": true,
+   "rounds": 6,
+   "ms": 1543,
+   "alive": {
+    "atk": 8,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3341
+ },
+ "seed=8&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#A_piechota_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 8,
+   "finished": true,
+   "rounds": 17,
+   "ms": 4235,
+   "alive": {
+    "atk": 12,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 31,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 30,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 6357
+ },
+ "seed=8&atk=Wojownik tyrreński:14&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#A_piechota_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 8,
+   "finished": true,
+   "rounds": 16,
+   "ms": 3679,
+   "alive": {
+    "atk": 0,
+    "def": 11
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 70
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Wojownik tyrreński",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 5531
+ },
+ "seed=8&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=def&max=300000#B_konnica_luk_vs_piechota#amb=def": {
+  "done": true,
+  "result": {
+   "amb": "def",
+   "seed": 8,
+   "finished": true,
+   "rounds": 6,
+   "ms": 1595,
+   "alive": {
+    "atk": 14,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 31,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 29,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 30,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 31,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 37,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 38,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 39,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 40,
+     "r": 77
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3608
+ },
+ "seed=8&atk=Konnica:7,Łucznik:7&def=Wojownik tyrreński:14&teren=Rownina&amb=none&max=300000#B_konnica_luk_vs_piechota#amb=none": {
+  "done": true,
+  "result": {
+   "amb": "none",
+   "seed": 8,
+   "finished": true,
+   "rounds": 6,
+   "ms": 1604,
+   "alive": {
+    "atk": 7,
+    "def": 0
+   },
+   "totals": {
+    "atk": 14,
+    "def": 14
+   },
+   "start": [
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 73
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 81
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 82
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 71
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 32,
+     "r": 83
+    },
+    {
+     "side": "atk",
+     "name": "Konnica",
+     "q": 30,
+     "r": 72
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 74
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 75
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 76
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 77
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 78
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 79
+    },
+    {
+     "side": "atk",
+     "name": "Łucznik",
+     "q": 32,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 70
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 71
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 72
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 73
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 74
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 75
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 76
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 77
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 78
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 79
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 80
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 81
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 82
+    },
+    {
+     "side": "def",
+     "name": "Wojownik tyrreński",
+     "q": 36,
+     "r": 83
+    }
+   ]
+  },
+  "pageErrors": [],
+  "wallMs": 3543
+ }
+}

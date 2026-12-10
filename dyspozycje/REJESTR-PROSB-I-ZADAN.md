@@ -12894,3 +12894,10 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 
 
 ### 2026-12-10 — ECHO Q129 (Medżaj): właściciel = A (zostaje wojownikiem z krótkim ostrzałem; bez zmian w grze). Zapisane w PYTANIA-OTWARTE.md. Czterech slotów nie zmieniono: LAKES3, SIEGESTALL r3, MEASAMB, MEASMAN w toku.
+
+
+### 2026-12-10 — MEASAMB r1 ZAKOŃCZONY: R-WEB-MEASURE-BATTLE-AMBUSH-C-SHAPE-BEFORE-AFTER-Q1 — FC PASS-WITH-NOTES (refs/keep/MEASAMB-r1-fc 27ca84059; op e556bac40 BLOCK → ev fe7a5cdfb FAIL 6 zarzutów → obrona 68cb2a3ea uzupełniła pomiar)
+- Pomiar kompletny: 64/64 bitew (baza 1a571aee1 vs kandydat ed46bfefe, 2 składy × zasadzka/bez × 8 ziaren), 0 błędów; pozycje startowe IDENTYCZNE w 32/32 parach.
+- Piechota vs piechota z zasadzką: zastawiający wygrywa 8/8 (kandydat) vs 6/8 (baza); mediana rund 15,5 vs 17; konnica+łucznicy bez zmian (8/8). Różnica nieistotna (Fisher p≈0,47).
+- **WNIOSEK: wpływ strefy C NIE ZMIERZONY** — sonda kończy fazę rozstawiania od razu (kształt C nie działa), a kandydat różni się od bazy 11 plikami (B5/B6). Geometria C jest sprawdzona testami (battle-ambush-c-shape 50/0, tożsamość 1776 pozycji w INTEGB7C), nie pomiarem bitew. Brak nowego tematu — do decyzji przy fali bitewnej.
+- Dysk/sprzątanie: worktree wf_280372b8-3a6-1..4 + /home/user/vb-amb-* do usunięcia.
