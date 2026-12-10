@@ -1,0 +1,46 @@
+{
+ "seen": {
+  "Płytkie morze": 28,
+  "Łąka": 15,
+  "Równina": 15,
+  "Wzgórza": 9,
+  "Pustynia": 8,
+  "Góry": 4
+ },
+ "samples": {
+  "Płytkie morze": {
+   "x": 180,
+   "y": 90
+  },
+  "Łąka": {
+   "x": 315,
+   "y": 120
+  },
+  "Równina": {
+   "x": 405,
+   "y": 120
+  },
+  "Wzgórza": {
+   "x": 495,
+   "y": 120
+  },
+  "Pustynia": {
+   "x": 630,
+   "y": 120
+  },
+  "Góry": {
+   "x": 765,
+   "y": 180
+  }
+ },
+ "forbidden": [],
+ "scout": {
+  "f": {
+   "q": 48,
+   "r": 27
+  },
+  "id": "diffbonus_1_0_1l154vm"
+ },
+ "polarSample": null,
+ "consoleErrors": []
+}

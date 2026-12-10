@@ -1,49 +1,39 @@
-# Operator (runda 2/5) — R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1
+# Operator (runda 3/5, Sonnet) — R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1
 
-STATUS: BLOCK
+STATUS: PASS-WITH-NOTES
 DOMAIN: GAME (pomiar na żywo; zero zmian w gra/)
 TEMAT: R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1
-GOAL: zmierzyć na żywo Z1 (×0 przy Soli/Koniu/Żelazie, kontrola pozytywna z AKTYWNYM dostępem), Z2 (nazwy terenów), Z3 (zasłona hot-seat po wczytaniu z menu), Z4 (trwałość otwartej oferty z ruda_zelaza).
-ZMIANY/COMMIT: baza 886a4736a (origin/main, detach). Allowlista: runs/R-WEB-LIVE-VERIFY-ZERO-MARK-TERRAIN-NAMES-AFTER-FALA990-Q1/** — dodano wyłącznie pomiary/live-z1.cjs (kopia skryptu r1 z gałęzi dispatchów, bez zmian) i ten raport. Zero zmian w gra/. Bundle vite NIE budowany w tej rundzie (patrz BLOKADY).
+GOAL: zmierzyć na żywo Z1 (×0, kontrola pozytywna), Z2 (nazwy terenów), Z3 (zasłona hot-seat po wczytaniu z menu głównego), Z4 (trwałość otwartej oferty).
+ZMIERZONO NA: bundle vite z bazy 886a4736a zbudowany poza repo (/home/user/vb-zero-out, skasowany po pomiarze), Chromium (google-chrome, headless, 1 naraz), ?playtest=mapa&civTest=1. Zmian w gra/ brak. Poziom ustawień: dla tego pomiaru nie ma suwaków/trudności do ustawienia (mapa sandboxu); testy Z3 na hot-seat z 2 ludźmi = maksimum liczby foteli dostępne hakiem testowym.
+ZMIANY/COMMIT: tylko pliki w runs/<ID>/pomiary/ (live-z1a.cjs, live-z2.cjs, live-z3.cjs, wyniki JSON, 3 PNG) i ten raport. Commity: bd356e430 (Z1a), 2f87611dc (Z3/Z4), końcowy (Z2 + raport) — SHA czubka w polu sha.
 
-TESTY:
-- `npm ci --ignore-scripts` w gra/ (worktree): wykonane, node_modules obecne (57 wpisów).
-- Analiza kodu (bez przeglądarki) dla Z1 — wynik: patrz sekcja „Ustalenia Z1”.
-- Pomiar live Z1 z aktywnym dostępem: NIE ZMIERZONO (patrz BLOKADY).
-- Z2, Z3, Z4: NIE ZMIERZONO w tej rundzie.
+## Tabela Z1–Z4
 
-Tabela Z1–Z4:
-
-| # | Oczekiwane | Zmierzone | PNG | Werdykt |
+| # | Oczekiwane | Zmierzone (surowe wyjście: pomiary/*-result.json) | PNG | Werdykt |
 |---|---|---|---|---|
-| Z1a (zapas 0, AKTYWNY dostęp) | „Sól ×0" w liście dóbr / karcie umowy | NIE ZMIERZONO live. Kod: `tradableGoodsForOwner` (gra/src/game/diplomacy-goods.ts:110-125) dodaje wpis ×0 tylko dla etykiety z `activeResourceLabels`; test `gra/tools/resource-zero-mark-test.cjs` potwierdza „Sól ×0", „Koń ×0", „Żelazo ×0" (wpis node, nie live) | — | NIE ZMIERZONO (kontrola pozytywna nieosiągnięta) |
-| Z1b (zapas 3) | „×3" | r1: 3 trafienia „×3" w oknie audiencji; chipy Sól3/Koń3/Żelazo3 — patrz Ustalenia Z1 (źródło: gałąź zapasu, nie aktywność) | z1-3-koszyk.png (r1) | ZGODNE z kodem, ale NIE dowodzi aktywności |
-| Z1c (brak duplikatu) | 1 wpis na zasób | r1: po 1 trafieniu każdego zasobu | — | ZGODNE (r1) |
-| Z2 | „Płytkie morze" / „Polarny" w tooltipie ścieżki | NIE ZMIERZONO | — | NIE ZMIERZONO |
-| Z3 | zasłona „Kliknij aby kontynuować" po wczytaniu z menu; brak zasłony w 1-os. | NIE ZMIERZONO | — | NIE ZMIERZONO |
-| Z4 | otwarta oferta z ruda_zelaza przez zapis→wczytanie | NIE ZMIERZONO | — | NIE ZMIERZONO |
+| Z1a (zapas 0, AKTYWNY dostęp) | „×0” w liście dóbr audiencji i karcie umowy | Aktywny dostęp zbudowany bez zmian kodu: realny `applyBuildRequest('stadnina')` na heksie ze złożem konia (hak forceHorseDeposit), warstwa `stadnina` postawiona (layersAfterTurns=["stadnina"]). Zapas konia 0 → w oknie audiencji i w koszyku textContent zawiera „Koń ×0” (1 trafienie, items=["Koń ×0"]); po otwarciu koszyka też 1 trafienie. Sól ×0 / Żelazo ×0: 0 trafień (brak aktywnego dostępu do Soli/Żelaza w tym stanie — zgodnie z regułą aktywnego dostępu, kontrola negatywna) | z1a-0-audiencja.png | ZGODNE (Koń); Sól/Żelazo NIE ZMIERZONO z aktywnym dostępem (powód: brak haka na złoże soli/kopalnię żelaza; ścieżka stadniny wystarczyła do kontroli pozytywnej reguły) |
+| Z1b (zapas 3) | „×3” | po setStock 3: „Koń ×3” 1 trafienie, „Koń ×0” 0 trafień | — | ZGODNE |
+| Z1c (brak duplikatu) | 1 wpis na zasób | items = ["Koń ×0"] i ["Koń ×3"] — po jednym wpisie | — | ZGODNE |
+| Z1d (lista OFERT) | pozycja z zapasem 0 nieoferowana (filtr maxQty>0, zamierzone) | chips koszyka przy zapasie 0: [] ; przy 3: ["Koń3","Sól3"] | — | ZGODNE z założeniem (nie zgłaszane). Uwaga: „Sól3” w ofertach pojawia się przy zapasie 3 bez aktywnego dostępu (pętla po zapasie>0) — tak samo jak ustalono w r2 z kodu |
+| Z2a | „Płytkie morze” (nie „Wybrzeże”) w karcie terenu | double-click na heksach mapy: karta pola (.cp-hero-names) = „Płytkie morze” (28 trafień), pozostałe: Łąka 15, Równina 15, Wzgórza 9, Pustynia 8, Góry 4; „Wybrzeże”/„Śnieg”: 0 | z2-plytkie-morze.png | ZGODNE |
+| Z2b | „Polarny” (nie „Śnieg”) | NIE ZMIERZONO: w sandboxie ?playtest=mapa (okno ekranu) nie ma heksa polarnego (brak „Polarny” w zebranych kartach); zero „Śnieg” | — | NIE ZMIERZONO (brak heksa polarnego w sandboxie; nazwa „Polarny” potwierdzona tylko w kodzie: map/terrain-names.ts, game/text-names.ts) |
+| Z2c | nazwa w tooltipie ścieżki ruchu | NIE ZMIERZONO: przy zaznaczonej jednostce najechanie myszą nie wygenerowało żadnego elementu DOM z nazwą terenu (selektory .cp-hero-names/tooltip); tooltip ścieżki nie został zidentyfikowany w DOM | — | NIE ZMIERZONO (nie znaleziono elementu DOM tooltipu ścieżki) |
+| Z3a | wczytanie z MENU GŁÓWNEGO (Więcej → Wczytaj grę → wiersz → Wczytaj): hot-seat → zasłona | hs: hotSeatHandoffOpen=true, „Kliknij aby kontynuować” w DOM; po kliknięciu zasłona znika | z3-hs-po-wczytaniu.png | ZGODNE |
+| Z3b | gra jednoosobowa bez zasłony | single: hotSeatHandoffOpen=false, DOM bez „Kliknij…”, activeHumanOwnerId=0 | — | ZGODNE |
+| Z3c | zmiana aktywnego fotela w zapisie | zapis po realnym końcu tury fotela 0 (seat_after=7), wczytanie z menu: activeHumanOwnerId=7, zasłona otwarta, po kliknięciu zamknięta | — | ZGODNE |
+| Z4 | otwarta oferta z ruda_zelaza przez zapis→wczytanie | pushNegotiationForTest('handel', 0→1, giveItems ruda_zelaza×2) przed zapisem; po wczytaniu z menu tableSummary identyczna (id negot-handel-0-1-t1-1000, awaiting 1), zapas ruda_zelaza 4 zachowany, resave OK. Zawartość pozycji (ruda_zelaza w giveItems) po wczytaniu NIE odczytana: zapisy są w IndexedDB, skan localStorage ich nie widzi (scanStore: 0 trafień ruda_zelaza) | — | CZĘŚCIOWO: oferta (wpis) i zapas przeżywają; treść pozycji NIE ZMIERZONO |
 
-## Ustalenia Z1 (z kodu, nie z przeglądarki)
-
-1. `tradableGoodsForOwner` buduje indeks w dwóch pętlach: (a) po `activeResourceLabels` — każda aktywna etykieta dostaje wpis z `ilosc` = zapas lub 0; (b) po `citySurowceSum` — tylko klucze z zapasem > 0. Zatem wpis „×0" istnieje wyłącznie przy AKTYWNEJ etykiecie (dostęp przez warzelnię/kopalnię na złożu, `empireActiveResourceLabelsForOwnerRaw`, gra/src/main.ts:3846; dla Żelaza także `ownerHasNativeZelazoAccess`, main.ts:3889).
-2. Wniosek dla r1: w fixture `setStock(…, 0)` nie było aktywnej etykiety Soli/Konia/Żelaza (brak warzelni/kopalni), więc „×0" nie mogło się pojawić — i nie pojawiło się. Chipy „Sól3/Koń3/Żelazo3" przy zapasie 3 pochodzą z pętli (b) (zapas > 0), czyli NIE dowodzą aktywnego dostępu. R-WEB r1 słusznie wycofany kandydat błędu (FC r2: brak kontroli pozytywnej).
-3. Kontrola pozytywna LIVE wymaga zbudowania warzelni soli (na wybrzeżu/złożu soli) albo kopalni żelaza w zasięgu miasta gracza. Istniejące haki testowe (`__aiTradeWiringTestDebug.setStock`, `__audienceRelTestDebug`, `__dyploMapaOdkrycieTestDebug`) nie ustawiają budynków ani etykiet dostępu. Hak `cityBuilt.set` istnieje tylko w ścieżkach wczytania/presetu (main.ts:33806, 34415, 53058, 53301), nie jako test-hak dla gracza w ?playtest=mapa.
+## Ustalenia
+- Kontrola pozytywna Z1 wykonana: reguła „×0 tylko przy aktywnym dostępie” działa na żywo (Koń). Brak kandydata błędu gry.
+- Z3: zasłona hot-seat po wczytaniu z menu głównego działa dla zapisów hot-seat i zmienionego fotela; jednoosobowa bez zasłony. Brak kandydata błędu.
+- Wiersze listy zapisów w dialogu mają etykietę zapisu (nie ID slotu), kolejność od najnowszego — wybór po indeksie (zgodnie z live-z3.cjs).
 
 ## BLOKADY
+Brak blokady procesu. NIE ZMIERZONO: Z1 Sól/Żelazo z aktywnym dostępem (brak haka), Z2b Polarny i Z2c tooltip ścieżki (brak heksa/elementu), Z4 zawartość pozycji po wczytaniu (IndexedDB).
 
-- Z1 kontrola pozytywna LIVE (aktywny dostęp + zapas 0 → „Sól ×0") wymaga warzelni/kopalni w mieście gracza. Brak haka testowego do postawienia budynku w ?playtest=mapa bez zmiany gra/ — zgodnie z dispatchem nie dodaję hooków w gra/. Możliwe wyjścia do decyzji orkiestratora: (i) osobny temat z wąskim hakiem tylko za ?civTest=1 (zmiana gra/ — wymaga zgody zakresu), (ii) preset wczytania zapisu z warzelnią soli (zapis w allowliście runs/ jako fixture JSON) — wymaga sprawdzenia formatu zapisu.
-- Bundle `vite build --outDir /home/user/vb-zero-out` NIE uruchomiony w tej rundzie: priorytetem było ustalenie, czy kontrola pozytywna jest w ogóle osiągalna bez zmian kodu (odpowiedź: nie bez fixture'u budynku — patrz wyżej). Uruchomienie samego r1-skryptu odtworzyłoby wynik r1 i nie dałoby nowej informacji.
-- Z2, Z3, Z4: NIE ZMIERZONO. Powód techniczny: wymagają bundle + Chromium (HOTSEAT_CHROME_PATH) i odpowiednio: Z2 — tooltip ścieżki na heksie płytkiego morza/polarnym (wymaga ustawienia pozycji jednostki na takim heksie w ?playtest=mapa — brak haka w skrypcie r1); Z3 — zapis hot-seat z menu (wymaga zapisu wieloosobowego jako fixture); Z4 — zapis z otwartą ofertą ruda_zelaza (wymaga stanu koszyka przed zapisem, którego r1 nie tworzy). Każdy z tych przebiegów to osobny skrypt, nie kopia r1.
-- Kontrola Z1 wymaga zgody/decyzji orkiestratora co do źródła aktywnego dostępu (fixture zapisu vs hak w kodzie).
-
-## Propozycja dla orkiestratora (r3)
-
-- Rozbić temat na 3 krótsze: (A) Z1 kontrola pozytywna — fixture z warzelnią soli (zapis JSON w runs/ lub preset) → zmierzyć „Sól ×0" i „Żelazo ×0" live; (B) Z3 — zapis hot-seat z menu, zasłona po wczytaniu, zmiana fotela, kontrola 1-osobowa (na maksimum: 2+ fotele); (C) Z4 + Z2 — oferta ruda_zelaza przez zapis i tooltip nazw terenów.
-- Baza kodu dla r3: 886a4736a (ten raport i live-z1.cjs na gałęzi dispatchów; FC r2 zgłosił brak wspólnego commita — niniejszy commit zawiera oba pliki w allowliście).
-- Poziom ustawień: maksimum (zasada testowania 2026-11-26) — dla Z1 nie dotyczy suwaka; dla Z3 należy przyjąć najwyższy poziom trudności AI do pomiaru.
-
-RUNDY: 2/5 (Operator, Haiku 5.5). Zużyte: 1 runda r1 (FAIL FC) + ta runda (BLOCK z dokumentacją ustaleń).
-NASTĘPNY KROK: decyzja orkiestratora o zakresie r3 (fixture budynku dla Z1 — tryb wymaga zgody, bo dotyka sposobu testu, nie gry); po niej Z3/Z4/Z2 w osobnych tematach.
+TESTY: bez zmian kodu gry; pomiary live jak wyżej (Z1a/Z2/Z3 każdy 1 przebieg końcowy bez błędów konsoli, consoleErrors=[]; wcześniejsze przebiegi Z3 z błędną selekcją wiersza odrzucone i poprawione w skrypcie).
+RUNDY: 3/5 (Operator Sonnet po 2 nieudanych Haiku)
+NASTĘPNY KROK: Evaluator; ewentualnie osobny drobny pomiar Z2b/Z2c (heks polarny przez nową grę z mapą standardową) i Z4 treść pozycji.
 DEPLOY/PUSH: NIE WYKONANO
 
-UWAGI-DLA-ORKIESTRATORA: brak zadań poza zakresem. Nie zakładano żadnych tematów ani sesji. Kandydat błędu gry w tej rundzie NIE zgłoszony (r1 wycofany słusznie; brak kontroli pozytywnej = brak wniosku o błędzie).
+UWAGI-DLA-ORKIESTRATORA: brak zadań poza zakresem; żadnych sesji/zadań nie tworzono. Sprzątnięto własne: /home/user/vb-zero-out. node_modules w worktree (gra/) nieśledzone.
