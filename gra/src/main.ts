@@ -210,7 +210,6 @@ import { civIconSvg } from './ui/icons/brandAssets';
 import { showCivWelcomeScreen, isCivWelcomeScreenOpen, hideCivWelcomeScreen } from './ui/civWelcomeScreen';
 import { isFriendlyStance as civWelcomeIsFriendly, firstContactWelcomeDue, legacyShownMigration } from './ui/civWelcomeLogic';
 import { nastawienieLabelFromScore as civWelcomeNastawienieLabel } from './game/diplomacy-display';
-import { leaderName as civWelcomeLeaderName } from './ui/leaderPortraits';
 import {
   beginTurnTransition,
   endTurnTransition,
@@ -25298,7 +25297,7 @@ async function boot(): Promise<void> {
       });
       const civKey = civKeyForOwner(ownerId);
       const era = empireEpochForOwner(ownerId);
-      return { civKey, friendly: civWelcomeIsFriendly(label), era, leader: civWelcomeLeaderName(civKey, era) };
+      return { civKey, friendly: civWelcomeIsFriendly(label), era, leader: leaderNameForOwnerId(ownerId) };
     }
 
     /** Pierwszy kontakt: ekran powitalny RAZ (flaga = diplomaticDiscoveryPopupShown). „Audiencja" otwiera audiencję. */
