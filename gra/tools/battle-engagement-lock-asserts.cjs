@@ -120,6 +120,12 @@ function checkMounted(r, f) {
   for (const nm of ['FxCavArcher', 'FxChariotArcher']) {
     const x = r[nm];
     if (!x || !x.mounted || !x.ranged) { f.push(`${nm}: fixture nie jest konna jednostka z zasiegiem`); continue; }
+    // B2c (R-WEB-BATTLE-CHARIOT-HIT-AND-RUN-EXCEPTION-Q1, decyzja wlasciciela 2026-12-10): rydwan jest w wyjatku
+    // "uderz i odskocz" -- po ataku wrecz NIE jest zblokowany (brak wiazania przez wroga), wiec ruch/strzal nie sa zakazane.
+    if (nm === 'FxChariotArcher') {
+      if (x.engBefore.length !== 0) f.push(`${nm}: rydwan zwiazany po ataku wrecz (wyjatek B2c)`);
+      continue;
+    }
     if (x.engBefore.join() !== x.dId) f.push(`${nm}: atak wrecz nie zblokowal`);
     if (x.ev.some(e => e.id === x.aId && e.t === 'ranged')) f.push(`${nm}: zblokowana strzela`);
     if (x.ev.some(e => e.id === x.aId && e.t === 'move')) f.push(`${nm}: zblokowana rusza sie (kite/manewr/odskok)`);

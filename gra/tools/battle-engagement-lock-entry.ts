@@ -246,7 +246,7 @@ async function runScenario(name: string): Promise<any> {
       scene._refreshMeleeLatch();
       return { before, after: !!scene._meleeLatched, dEng: snapshot(d).eng, aEng: snapshot(a).eng, dAmmo: d.ammoLeft };
     }
-    // S7: konnica lucznicza i rydwan z lukiem po ataku wrecz: zblokowani (nie strzelaja, nie kituja, nie odskakuja), bija wrecz bez pociskow.
+    // S7: konnica lucznicza po ataku wrecz: zblokowana (nie strzela, nie kituje, nie odskakuje, bije wrecz bez pociskow). Rydwan z lukiem (B2c): wyjatek, nie wiazany (sprawdza checkMounted).
     case 'mounted-ranged-locked': {
       const res: any = {};
       for (const nm of ['FxCavArcher', 'FxChariotArcher']) {
