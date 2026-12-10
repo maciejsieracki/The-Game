@@ -1,22 +1,28 @@
 STATUS: BLOCK
 DOMAIN: GAME (pomiar; gra/ bez zmian)
 TEMAT: R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1
-GOAL: dowody P1-P3 dla TERRLABEL/TERRNAMES/RUDASPLIT/SALTFIX (baza 12af28608 vs kandydat a761524e7), maksymalne ustawienia.
-ZMIANY/COMMIT: kandydat eb89307d7 (baza a761524e7). `git merge-base --is-ancestor a761524e7 eb89307d7` = OK. `git diff --stat a761524e7 eb89307d7`: 6 plikow, 3476 insertions, wszystkie pod runs/<ID>/ (30-obrona-claude.md, pomiary/run-p1.sh, harness-diag.cjs, p1-base-4242.json, p1-cand-4242.json, diag-base-4242.json). Plikow poza allowlista: 0. Zmian w gra/: 0.
-TESTY: tsc i 5 bramek referencyjnych NIE URUCHOMIONO - kandydat nie rozni sie od a761524e7 w gra/ (0 plikow poza runs/), wiec wynik bylby identyczny z bramka a761524e7; to zalozenie, nie pomiar. Pomiary P1 nie sa powtorzone przeze mnie: JSON-y z commita przejrzane (baza 4242: turnsRun=40, offersOneShotAll=12, rozejm 10, pokoj 2, offers cykliczne 0; kandydat 4242: turnsRun=9, offersOneShotAll=0). Liczby zgodne z raportem obrony.
+GOAL: P1 (AUTO 60 tur, baza 12af28608 vs kandydat 26724737a, liczniki handlu per surowiec), P2 (render live listy ofert), P3 (zapis->wczytanie z oferta rudy zelaza), tabela baza vs kandydat i werdykt.
+ZMIANY/COMMIT: weryfikowany bbd8c19fe6c7a9d4173083ab0c2bb22207a45662. git merge-base --is-ancestor 26724737a bbd8c19fe = OK. git diff --stat 26724737a bbd8c19fe = 1 plik (30-obrona-claude.md, +31). Zmian w gra/ = 0 (git diff --name-only -- gra = 0 plikow). Allowlista zachowana (tylko runs/<ID>/).
+TESTY: nie uruchamiano tsc ani 5 bramek referencyjnych: kandydat nie zawiera zmiany kodu wzgledem 26724737a, wiec wyniki bylyby identyczne z baza i nie sa dowodem pracy tematu. Brak testow tematu (pomiarow) do uruchomienia: harness i buildy nie istnieja. P1/P2/P3: NIE ZMIERZONO.
+
 OCENA ZARZUTOW EVALUATORA (bez etykiet rol):
-1 brak harnessu: ODDAL - run-p1.sh i harness-diag.cjs sa w commicie.
-2 rodzic kandydata: ODDAL - 9ed61dad4 byl commitem raportu, a761524e7 jest potomkiem 12af28608; kod kandydata zweryfikowany powyzej.
-3 P1 niespelnione (40/60 i 9/60 tur, 0 ofert): NAPRAW - zarzut utrzymany; nie ma dowodu ani braku regresji, ani regresji. Hipoteza SIGSEGV Chromium nie jest dowodem przyczyny.
-4 ziarno 7: NAPRAW (NIE ZMIERZONO).
-5 metryki per surowiec, umowy, wojny, sojusze, mediana czasu: NAPRAW (NIE ZMIERZONO).
-6 ustawienia maksymalne: NAPRAW (NIE ZMIERZONO; stala zasada testowania naruszona).
-7 P2/P3: NAPRAW (NIE ZMIERZONO).
-8 surowe logi: ODDAL - JSON-y i logi sa w commicie, liczby weryfikowalne.
-9 BLOCK bez dowodu: ODDAL - dowody dolozone; BLOCK jest teraz uczciwy.
-WERDYKT: BLOCK (techniczny/INFRA). Zadanie pomiarowe niewykonane: P1 nie ukonczone na zadnym wariancie, P2/P3 brak. Nie wolno wystawic PASS ani wniosku "bez regresji". Brak niczego do integracji poza dokumentacja runu.
-BLOKADY: (1) niestabilna przegladarka pomiarowa (SIGSEGV / zamkniecie strony / timeout endTurn w turze 40); (2) brak haka maksymalnych ustawien i licznikow per surowiec w harnessie (zmiana w gra/tools/ poza zakresem tematu); (3) P2, P3, ziarno 7 niewykonane.
-RUNDY: FC po obronie r3; zuzyte 3/5.
-NASTEPNY KROK: powrot do Operatora tego samego ID ze stabilizacja pomiaru (restart przegladarki miedzy turami, nowy profil, flagi GPU, krotsze serie) ALBO osobny temat na hak maksymalnych ustawien w gra/tools/ - decyzja inzynierska orkiestratora. Zadnych zmian kodu gry z tego tematu.
+1. Kandydat identyczny z baza: argument literalny bledny (porownanie 26724737a z samym soba), ale wniosek zasadny: wzgledem 26724737a kandydat dodaje tylko raport Obrony; wzgledem 12af28608 (baza pomiaru) roznica to lancuch niebitewny bedacy PRZEDMIOTEM pomiaru, nie praca Operatora. Brak commita z praca pomiarowa i raportu 10-operator. NAPRAW (FAIL).
+2. Brak wynikow P1 (60 tur): potwierdzony przez Obrone. NAPRAW.
+3. Brak licznikow transakcji per surowiec i umow AI<->AI / AI<->gracz: potwierdzony; wymaga decyzji orkiestratora (hak tylko do odczytu w gra/src za ?civTest=1) albo oznaczenia NIE ZMIERZONO. NAPRAW/decyzja.
+4. Brak P2 (render live, PNG): potwierdzony. NAPRAW.
+5. Brak P3: potwierdzony. NAPRAW.
+6. Brak tabeli, werdyktu, konfiguracji maksimum: potwierdzone; Obrona podala konfiguracje czesciowo (trudny, dyplomacja trudna, 8 AI, koszt wysoki); suwak Pracy 100% i mapa Duzy niepotwierdzone. NAPRAW.
+
+Obrona nie obalila zadnego zarzutu merytorycznie; sama przyznala brak pomiarow. Jej raport rzetelnie oznacza NIE ZMIERZONO, ale nie dostarcza celu tematu.
+
+BLOKADY:
+- B1: brak licznika transakcji handlu per surowiec (decyzja orkiestratora: hak odczytowy w gra/src za ?civTest=1 albo NIE ZMIERZONO dla licznikow).
+- B2: brak zweryfikowanych buildow bazy 12af28608 i kandydata 26724737a (SHA bundli /home/user/vb-base, vb-cand niepotwierdzone).
+- B3: harness ALLYDIAG (refs/keep/ALLYDIAG-r1-fc f99101e41) wymaga przepiecia sciezek; maksimum ustawien niepelnie potwierdzone.
+- B4: P2/P3 nie uruchomione.
+Blokady techniczne/procesowe (poza B1) wracaja do Operatora z tym samym ID.
+
+NIE ZMIERZONO: P1 (wszystkie wielkosci), P2, P3, PNG, tabela baza vs kandydat. Werdykt "bez regresji"/"regresja": NIE WYDANO.
+RUNDY: 4/5 zuzyte (to jest kontrola r4). Ostatni werdykt: BLOCK. Po r5 bez dostarczenia = LIMIT-5-EXCEEDED i decyzja orkiestratora/wlasciciela (np. zawezenie zakresu do P1 seed 4242 bez licznikow per surowiec).
+NASTEPNY KROK: orkiestrator rozstrzyga B1; Operator (r5) buduje bundle baza/kandydat z weryfikacja SHA, przepina ALLYDIAG, P1 seed 4242 kolejno (nohup, jeden Chromium), potem P2/P3; raport 10-operator-claude.md z commitem.
 DEPLOY/PUSH: NIE WYKONANO
-UWAGI-DLA-ORKIESTRATORA: kod a761524e7 (SALTFIX) nie ma zmierzonego dowodu zachowania AI w 60 turach; jesli pomiar jest wymagany do integracji, nie jest spelniony.

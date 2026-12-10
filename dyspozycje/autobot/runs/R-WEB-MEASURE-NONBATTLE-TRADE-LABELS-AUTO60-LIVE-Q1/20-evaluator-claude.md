@@ -1,20 +1,21 @@
 STATUS: FAIL
-DOMAIN: GAME (pomiar)
+DOMAIN: GAME (pomiar; gra/ bez zmian)
 TEMAT: R-WEB-MEASURE-NONBATTLE-TRADE-LABELS-AUTO60-LIVE-Q1
-GOAL: niezalezna ocena kandydata 9ed61dad4 (baza a761524e7) - dowody P1-P3.
-ZMIANY/COMMIT: ocena 9ed61dad4. `git diff --name-only 9ed61dad4~1 9ed61dad4` = tylko runs/<ID>/10-operator-claude.md (allowlista OK, gra/ bez zmian, brak oslabionych testow, brak skryptow pomiarowych). UWAGA: rodzicem 9ed61dad4 jest 12af28608 (baza main), NIE a761524e7 (merge-base = 12af28608); `git diff a761524e7 9ed61dad4` pokazuje cofniecie kodu SALTFIX/TERRLABEL/RUDASPLIT (artefakt innej bazy, nie zmiana operatora).
-TESTY: tsc i 5 bramek referencyjnych nie dotycza tego commita (zero zmian w gra/; nie uruchamiano). Mutacja wlasna: niemozliwa - brak testow dowodowych i harnessu w kandydacie. Niezalezne odtworzenie P1: NIE WYKONANO (kandydat nie zawiera harnessu ani konfiguracji; raport sam deklaruje 0 ofert w probie).
-ZARZUTY:
-1. 10-operator-claude.md: brak harnessu pomiarowego w commicie, mimo ze zadanie r2 pkt 1 wymagalo go w runs/<ID>/pomiary/ i commitu skryptow. Dowod: ls-tree runs/<ID> = tylko 10-operator-claude.md.
-2. Kandydat 9ed61dad4 ma rodzica 12af28608, nie a761524e7. Commit nie niesie testowanego kodu; deklarowane "bundle kandydata a761524e7" nie jest weryfikowalne z commita.
-3. P1 niespelniony: turnsRun=40 zamiast 60, oba warianty zatrzymane timeoutem 90 s w turze 40; offers=0 (proba zerowa), wiec "wynik identyczny" nie dowodzi braku regresji. Przyczyny zawieszenia nie zbadano.
-4. Ziarno 7: NIE ZMIERZONO (wymagane >=2 ziarna).
-5. Metryki wymagane, wszystkie NIE ZMIERZONO: transakcje per surowiec (Sol/Kon/Zelazo/Ruda miedzi/zelaza/cyny), umowy AI-AI i AI-gracz, wojny, sojusze, mediana czasu tury.
-6. Naruszona stala zasada testowania (ustawienia maksymalne: trudnosc AI, dyplomacja, koszt, suwak Pracy 100%, najwieksza mapa, 8 AI); uzyto domyslnych ustawien harnessu.
-7. P2 (render na zywo, zrzuty PNG) i P3 (zapis->wczytanie z ruda zelaza): NIE ZMIERZONO - zero dowodow dla etykiet Sol/Kon/Zelazo xN, Ruda zelaza, Polarny.
-8. Brak surowych logow w commicie; liczby niezweryfikowalne. Raport ma zalozenie MEAS_TURNS=60 przy turnsRun=40.
-9. Operator zglosil BLOCK bez commitowanego dowodu pracy i bez proby obejscia timeoutu (krotszy przebieg, hak per surowiec); zadanie praktycznie niewykonane.
-BLOKADY: kandydat nie dostarcza zadnego z P1-P3 w pelni.
-RUNDY: ocena Evaluatora, runda 2/5.
-NASTEPNY KROK: Operator (to samo ID): harness w runs/<ID>/pomiary/, zbadac zawieszenie w turze 40, ustawienia maksymalne, 2 ziarna, P2, P3; commit na bazie a761524e7.
+GOAL: dowody P1-P3 (AUTO 60 tur, render live, zapis/wczytanie) dla lancucha niebitewnego 26724737a vs baza 12af28608.
+ZMIANY/COMMIT: ocena niezalezna kandydata 26724737a. Kandydat == baza z dispatchu (git diff --name-only 26724737a 26724737a = 0 plikow). W worktree Operatora (wf_f162e086-7d8-1) HEAD = 26724737a, bez zadnego commita; istnieja tylko NIEZACOMMITOWANE kopie skryptow z ALLYDIAG (pomiary/lane-trade.sh, live-harness-endturn.cjs, run-alliances.cjs, run-lane-allydiag.sh), bez raportu 10-operator-claude.md.
+TESTY (surowe obserwacje ok. 12:03-12:05 UTC 2026-12-10):
+ - Operator r3 w trakcie: run-alliances.cjs --dist /home/user/vb-base --seed 4242 --turns 60 --difficulty trudny --diplo trudna --civ-types 8 --pace wysoki dziala od 12:03; run.log: tura=6. Brak ukonczonych 60 tur, brak runu kandydata, brak ziarna 7, brak P2, brak P3.
+ - Wlasnego Chromium nie uruchamialem (dispatch r3: jeden Chromium naraz; maszyna przeciazona). tsc/bramki referencyjne nie sa miarodajne dla tematu bez zmian gra/ (diff pusty).
+ - Pliki p1-base/cand-4242.json i diag-base-4242.json na galezi dispatchow pochodza z r2 (a761524e7, 40 tur, timeout/SIGSEGV) i nie dotycza kandydata 26724737a.
+BLOKADY: brak raportu Operatora, brak commita z praca, brak liczb baza vs kandydat. NIE zweryfikowano, czy harness liczy transakcje per surowiec (Sol/Kon/Zelazo/Ruda miedzi/zelaza/cyny).
+RUNDY: 3/5 (ocena Evaluatora; ostatni werdykt FC r2 = BLOCK)
+NASTEPNY KROK: Operator konczy lane-trade (baza 4242 -> kandydat 4242 -> ziarno 7), commituje skrypty i 10-operator-claude.md z tabela baza vs kandydat, liczbami per surowiec, konfiguracja maksimum (trudny, dyplomacja trudna, 8 AI, tempo wysokie), P2 (<=2 PNG) i P3 albo jawne NIE ZMIERZONO; potem ponowny Evaluator.
 DEPLOY/PUSH: NIE WYKONANO
+
+ZARZUTY:
+1. (brak pracy) Kandydat identyczny z baza: zero commitow Operatora, brak raportu 10-operator-claude.md dla r3. Dowod: git diff --name-only 26724737a 26724737a = 0; HEAD worktree Operatora = 26724737a.
+2. (P1) Brak wynikow AUTO 60 tur: baza 4242 w toku (tura 6), kandydat 4242 nie uruchomiony, ziarno 7 nie uruchomione. Dowod: /home/user/alltrade-out/base-s4242/run.log ("tura=6").
+3. (P1 liczniki) Brak potwierdzenia liczenia transakcji per surowiec oraz umow AI<->AI i AI<->gracz; dispatch r3 wymaga dopisania licznikow, w commicie ich nie ma.
+4. (P2) Brak renderu live listy ofert (Sol/Kon/Zelazo xN takze x0, Ruda miedzi/zelaza osobno, "Polarny") i zrzutow PNG.
+5. (P3) Brak proby zapis->wczytanie z oferta rudy zelaza ani jawnego NIE ZMIERZONO.
+6. (tabela/werdykt) Brak tabeli baza vs kandydat, werdyktu "bez regresji"/"regresja" i zapisanej konfiguracji maksimum w raporcie.
