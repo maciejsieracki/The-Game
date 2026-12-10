@@ -9,7 +9,7 @@
 | kategoria | Dyplomacja |
 | poradnik_ref | Część XII §74 |
 | json_ref | `diplomacy.json` (params: `wspolnaWojna*`), `diplomacy-shared-war-proposal.ts` |
-| stan | Stan na 2026-12-09 (weryfikacja w kodzie) |
+| stan | Stan na 2026-12-10 (weryfikacja w kodzie; towarzysze broni: `shared-war-memory.ts`) |
 
 ---
 
@@ -50,6 +50,12 @@ Gdy sojusz jest **pełny**, sojusznik wypowiada wojnę temu, kto wypowiedział w
 Gdy twoja cywilizacja (albo komputer) i inna cywilizacja **walczą z tym samym wrogiem** od kilku tur, ich wymogi sojuszu łagodnieją: z każdą turą wspólnej wojny progi Zaufania i Relacji obniżają się, aż do określonego sufitu. Ulga działa też dla pary gracz–komputer i dla dwóch komputerów. Progi nigdy nie spadają do zera — wrogowie, którzy się nie znoszą, nie zostaną sojusznikami wyłącznie dlatego, że mają wspólnego wroga. Ulga znika, gdy wspólna wojna się kończy (pokój lub rozejm z tym wrogiem przez jedną ze stron).
 
 Wartości ulgi są w pliku parametrów gry (diplomacy-shared-enemy-relief-params.json).
+
+### Towarzysze broni: pamięć wspólnej wojny
+
+Gdy wspólna wojna dobiegnie końca (pokój lub rozejm z wrogiem), para, która razem ją toczyła, **zachowuje pamięć**: dostaje do Zaufania premię, która **powoli zanika**. Premia wynosi na starcie **+20** i co około **120 tur** spada o połowę, najwyżej do 40 w sumie (wartości w `gra/data/shared-war-memory-params.json`). Pamięć zapisuje się tylko wtedy, gdy wspólna wojna trwała co najmniej **10 tur**; krótsza nie zostawia śladu. Pamięć dotyczy wojen między komputerami i pary gracz–komputer; wojny z barbarzyńcami i miastami-państwami jej nie tworzą.
+
+Pamięć **nie zmienia progów sojuszu** i **nie obchodzi limitów wojen** ani sufitu wspólnych wojen. Działa wyłącznie przez Zaufanie, z zachowaniem granic 0–100. Stare zapisy gry bez tej pamięci wczytują się bez zmian.
 
 ### Kanały gracza: propozycja od komputera i twoja propozycja
 

@@ -49,6 +49,7 @@
  *   dispose(): void
  */
 
+import { terenLabelDoWyswietlenia } from '../map/terrain-names';
 import * as THREE from 'three';
 import { ambushLineIdeal, ambushFlankCells, ambushDeployFeedbackText } from './ambushDeploy';
 import { AMBUSH_FORMATION_MAX_WIDTH } from '../game/ambush';
@@ -2924,7 +2925,7 @@ export class BattleScene {
       textShadow:    '0 1px 4px #000',
       letterSpacing: '0.04em',
     });
-    titleBar.textContent = 'Bitwa Automatyczna -- ' + opts.teren;
+    titleBar.textContent = 'Bitwa Automatyczna -- ' + terenLabelDoWyswietlenia(opts.teren);
     titleBar.style.display = 'none';
     this.overlay.appendChild(titleBar);
 

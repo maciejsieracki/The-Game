@@ -108,7 +108,11 @@ const declBody = declStart >= 0 && declEnd > declStart ? MAIN_SRC.slice(declStar
 check('W6b declareSharedWarOnX istnieje', declBody.length > 0);
 check('W6c brak kary Wiarygodności w deklaracji wspólnej', declBody.length > 0 && !/chargeWarDeclarationCredibility/.test(declBody));
 check('W6d zerwanie traktatów bez kary', /breakTreatiesOnWar\(b, x, false, \{ bezKary: true \}\)/.test(declBody));
-check('W6e premia przez grantSharedWarTrust', /grantSharedWarTrust\(/.test(MAIN_SRC.slice(MAIN_SRC.indexOf('function runAiAiSharedWarProposals('), MAIN_SRC.indexOf('function runAiAiSharedWarProposals(') + 1500)));
+// Okno = treść funkcji do następnej deklaracji "function" na tym samym poziomie wcięcia (nie stały offset znaków).
+const propStart = MAIN_SRC.indexOf('function runAiAiSharedWarProposals(');
+const propNext = propStart >= 0 ? MAIN_SRC.indexOf('\n    function ', propStart + 10) : -1;
+const propBody = propStart >= 0 ? MAIN_SRC.slice(propStart, propNext > propStart ? propNext : propStart + 8000) : '';
+check('W6e premia przez grantSharedWarTrust', propBody.length > 0 && /grantSharedWarTrust\(/.test(propBody));
 
 // Mutanty na kopii źródła (w pamięci)
 function mutantFails(label, from, to) {

@@ -37,6 +37,11 @@ const WYMAGANE = [
   { opis: 'R19 zerwanie umowy handlowej i NAP po 5 kolejnych turach zerowego zaufania', frag: '5 kolejnych tur**, komputer zrywa z tobą' },
   { opis: 'R19 umowa handlowa i pakt o nieagresji wymienione przy zerwaniu', frag: 'umowę handlową** i **pakt o nieagresji**' },
   { opis: 'R19 sojusz i pokój zostają', frag: 'sojusz i pokój zostają' },
+  { opis: 'ALLY3 koalicja przeciw liderowi w encyklopedii (limity epok)', frag: '**Kamień do 2**, **Brąz do 3**, **Żelazo do 4**' },
+  { opis: 'ALLY3 koalicja przeciw liderowi: próg sumy sił', frag: 'suma ich sił przekracza **80%** twojej siły' },
+  { opis: 'ALLY3 koalicja: ostrzeżenie 3 tury przed wojną i bramka tury 40', frag: 'ostrzeżenie** w dzienniku zdarzeń na **3 tury**' },
+  { opis: 'ALLY3 poradnik: koalicja przeciw liderowi i ochrona relacjami', frag: '**Koalicja przeciw liderowi:** jeśli jesteś wyraźnie najsilniejszy' },
+  { opis: 'ALLY3 poradnik: limity uczestników', frag: '**2 w Kamieniu, 3 w Brązie, 4 w Żelazie**' },
   { opis: 'R19 osobny licznik wojny 3–7 tur', frag: 'po **3–7** turach' },
   { opis: 'R01 limit wojen epoki komputera', frag: 'najwyżej **1** wojnę wymuszoną przez epokę' },
   { opis: 'R02 rozejm liczy się do limitu wojen', frag: '**Rozejm liczy się do limitu**' },
@@ -74,6 +79,7 @@ const EMPIRE_WYMAGANE = [
 const TOC_PLIK = path.resolve(GRA_DIR, '..', 'docs', 'PORADNIK-GRACZA-SPIS-TRESCI.md');
 const TOC_WYMAGANE = [
   { opis: 'TXTFIX3 spis treści: brak surowców obywateli obniża Rozwój o 1 pkt %', frag: 'osobno brak surowców budowlanych obywateli w magazynie państwa obniża Rozwój każdego miasta imperium o 1 pkt % za każdy brakujący surowiec' },
+  { opis: 'MEM spis treści: towarzysze broni — pamięć wspólnej wojny zapisuje się od 10 tur', frag: 'Pamięć zapisuje się tylko wtedy, gdy wspólna wojna trwała co najmniej 10 tur' },
 ];
 
 function main() {

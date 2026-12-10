@@ -39,6 +39,11 @@ export const TEREN_LABEL_PL: Readonly<Record<TerenBazowy, string>> = Object.free
   Object.fromEntries(TEREN_TABLE.map(r => [r.id, r.labelPl])) as Record<TerenBazowy, string>,
 );
 
+/** Nazwa terenu dla gracza z surowego klucza (np. 'plytkie_morze' -> 'Płytkie morze'); nieznany klucz zwraca się bez zmian. */
+export function terenLabelDoWyswietlenia(raw: string): string {
+  return (TEREN_LABEL_PL as Readonly<Record<string, string>>)[raw] ?? raw;
+}
+
 /** Klucz ASCII minimapy, klucz: TerenBazowy. (dawniej minimap.TEREN_KEY) */
 export const TEREN_MINIMAP_KEY: Readonly<Record<TerenBazowy, string>> = Object.freeze(
   Object.fromEntries(TEREN_TABLE.map(r => [r.id, r.asciiKey])) as Record<TerenBazowy, string>,

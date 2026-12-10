@@ -22,7 +22,7 @@
 ## Wiki‑M
 
 ### Co robi
-Ulepszenie **Warzelnia soli** na polu w **twoim terytorium**. Teren: złoże soli (Pustynia/Równina — hex.zloze=sol).
+Ulepszenie **Warzelnia soli** na polu w **twoim terytorium**. Teren: złoże soli (Pustynia/Równina).
 **Warunek:** sól (konserwacja żywności + handel); bez wybrzeża bez złoża
 **Surowiec:** odblokowuje **sol**.
 ### Strategia

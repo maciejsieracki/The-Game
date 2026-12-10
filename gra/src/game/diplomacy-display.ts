@@ -531,6 +531,8 @@ const RESOURCE_KEY_LABEL: Readonly<Record<string, string>> = {
   kamien: 'Kamień',
   glina: 'Glina',
   ruda: 'Ruda miedzi',
+  ruda_zelaza: 'Ruda żelaza',
+  ruda_cyny: 'Ruda cyny',
   sol: 'Sól',
   zelazo: 'Żelazo',
   braz: 'Brąz',

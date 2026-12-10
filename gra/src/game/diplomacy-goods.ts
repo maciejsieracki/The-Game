@@ -41,20 +41,22 @@ export interface TradeGoodEntry {
   key: string;
   /** Etykieta PL do wyświetlenia. */
   label: string;
-  /** Ilość w magazynie (City.surowce) — obecna tylko dla dóbr ilościowych (v0.1: część
-   *  surowców to czysty dostęp boolean — brąk/żelazo/koń/owce/lama/trzoda/sól — bez sztuk). */
+  /** Ilość w magazynie (City.surowce) — obecna dla dóbr z liczonym zapasem, także Soli, Konia
+   *  i Żelaza (Q122=B: zapas 0 → „×0"); `undefined` tylko dla Ceramiki (NO_COUNT_KEYS). */
   ilosc?: number;
 }
 
 /** Etykieta PL (resource-access.ts SUROWIEC_KEY_LABEL) → klucz ASCII (cities.ts surowce /
- *  diplomacy-value-catalog katalog PN). „Ruda żelaza" i „Ruda" dzielą jeden klucz PN ('ruda') —
- *  katalog cenowy nie rozróżnia typu złoża pod kopalnią (patrz diplomacyResourceAccessCatalog). */
+ *  diplomacy-value-catalog katalog PN). „Ruda" (miedź) → 'ruda' i „Ruda żelaza" → 'ruda_zelaza' to
+ *  DWA osobne dobra handlowe (R-WEB-TRADE-IRON-ORE-SEPARATE-KEY-Q1, Q121=B): własny zapas, własne
+ *  oferty i własna wycena (cena_ruda_zelaza). */
 const LABEL_TO_ASCII_KEY: Readonly<Record<string, string>> = {
   'Drewno': 'drewno',
   'Kamień': 'kamien',
   'Glina': 'glina',
   'Ruda': 'ruda',
-  'Ruda żelaza': 'ruda',
+  'Ruda żelaza': 'ruda_zelaza',
+  'Ruda cyny': 'ruda_cyny',
   'Sól': 'sol',
   'Koń': 'kon',
   // Bydło/Owce/Lama celowo POMINIĘTE — nie są surowcami (decyzja Macieja 2026-07-23);
@@ -65,6 +67,12 @@ const LABEL_TO_ASCII_KEY: Readonly<Record<string, string>> = {
   'Ceramika': 'ceramika',
   'Złoto': 'zloto',
   'Węgiel': 'wegiel',
+};
+
+/** Etykieta PL dla klucza z magazynu, gdy surowiec nie ma aktywnej etykiety dostępu (fallback). */
+const KEY_FALLBACK_LABEL: Readonly<Record<string, string>> = {
+  ruda_zelaza: 'Ruda żelaza',
+  ruda_cyny: 'Ruda cyny',
 };
 
 function asciiKeyForLabel(label: string): string {
@@ -121,7 +129,7 @@ export function tradableGoodsForOwner(input: OwnerGoodsIndexInput): TradeGoodEnt
   for (const [key, qty] of Object.entries(input.citySurowceSum)) {
     if (seen.has(key) || typeof qty !== 'number' || !(qty > 0)) continue;
     seen.add(key);
-    const rawLabel = key.charAt(0).toUpperCase() + key.slice(1);
+    const rawLabel = KEY_FALLBACK_LABEL[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
     out.push({ key, label: dyplomacjaDisplayLabel(rawLabel), ilosc: Math.floor(qty) });
   }
 

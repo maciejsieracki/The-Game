@@ -157,7 +157,7 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 | **Tartak** | Las (po **wyrębie** zostaje puste pole pod farmę) |
 | **Kopalnia** | Wzgórze/góra; przy złożu rudy po odblokowaniu epoki |
 | **Glinianka** | Heks ze **złożem gliny** + tech Garncarstwo |
-| **Łodzie rybackie** | Wybrzeże/morze w **twoim** terytorium |
+| **Łodzie rybackie** | Płytkie morze/morze w **twoim** terytorium |
 
 Pełna tabela warunków — apendyks B.7 spisu treści i kolumna **Warunek** w [`28-katalog-ulepszen.md`](28-katalog-ulepszen.md).
 

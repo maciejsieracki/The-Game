@@ -71,8 +71,24 @@ import {
   getSharedWarOfferLastTurn,
   setSharedWarOfferLastTurn,
   resetSharedWarOfferLastTurn,
+  setSharedWarEpisodeEndedHook,
+  sharedWarEpisodeStartTurn,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
+// R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1 (Q115=B): pamięć wspólnej wojny ("towarzysze broni").
+import {
+  planCoalitionTick, coalitionMarkDeclared, getCoalitionState, setCoalitionState, resetCoalition, importCoalitionState,
+  type CoalitionCandidate, type CoalitionEra,
+} from './game/diplomacy-coalition';
+import {
+  noteSharedWarEnded,
+  tickSharedWarMemoryStore,
+  applySharedWarMemoryTrust,
+  getSharedWarMemoryState,
+  setSharedWarMemoryState,
+  importSharedWarMemory,
+  resetSharedWarMemory,
+} from './game/shared-war-memory';
 import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar, sharedEnemyHintKey, wasSharedEnemyHintShown, markSharedEnemyHintShown, exportSharedEnemyHintShown, importSharedEnemyHintShown } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
@@ -1681,6 +1697,7 @@ import {
   type AudienceOtherRelations, type AudienceRelationPartner,
   negotiationRoundCounterText,
 } from './ui/diplomacyAudience';
+import { priceableGoodOptionLabel } from './ui/diplomacyGoodsLabel';
 import { civLeaderMedallionHtmlById } from './ui/diploUiSkin';
 import { showDiplomacyProposalBanner } from './ui/diplomacyProposalBanner';
 import { proposalActionIdFromPayload, actionNeedsNegotiation } from './ui/diplomacyNegotiationModal';
@@ -3928,7 +3945,12 @@ async function boot(): Promise<void> {
       const priceable = diplomacyResourceAccessCatalog();
       return tradableGoodsIndexForOwner(ownerId)
         .filter(g => Object.prototype.hasOwnProperty.call(priceable, g.key))
-        .map(g => ({ id: g.key, label: g.ilosc != null ? g.label + ' ×' + g.ilosc : g.label }));
+        .map(g => ({
+          id: g.key,
+          // Prezentacja jak w kategoriach „Dobra handlowe" (Q122=B, SALTFIX): Sól/Koń/Żelazo
+          // z „×N" także „×0" (formatTradeGoodDisplayLabel). Klucz `id` i ilość bez zmian.
+          label: priceableGoodOptionLabel(g),
+        }));
     }
 
     /**
@@ -11958,7 +11980,8 @@ async function boot(): Promise<void> {
 
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
+      resetCoalition();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -12841,6 +12864,113 @@ async function boot(): Promise<void> {
         playerStronger: isMe(playerId),
         counterMature: true,
       }).allowed;
+    }
+
+    /**
+     * R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1 (ALLY3, Q116=B): tick koalicji AI przeciw GRACZOWI-liderowi.
+     * Raz na turę (po kolejce wojen z progu). Czysty plan (diplomacy-coalition.ts) + wykonanie skutków:
+     * ostrzeżenie w dzienniku, automatyczny sojusz koalicyjny uczestników (z pominięciem progu Zaufanie>=90/Relacja>=130,
+     * ale z limitem sojuszy AI), wypowiedzenie wojny graczowi jako wojna NATURALNA (G.4: bez sufitu ALLYCAP wspólnych wojen;
+     * R1 tura >= 40 w planie, R2 i limit wojen naturalnych w diploCrisisWarGateBlocked). Poziom trudności = _menuDifficulty,
+     * epoka = epoka gracza (1 Kamień, 2 Brąz, >=3 Żelazo). "Zerowe stosunki" = brak aktywnych umów z graczem.
+     */
+    function tickDiploCoalition(): void {
+      const me = ME();
+      const aiIds = diploAiOwnersEligible().filter(o => isMajorAiCivForForcedPeace(o));
+      const prev = getCoalitionState();
+      if (aiIds.length < 2) {
+        if (prev) { setCoalitionState(null); }
+        return;
+      }
+      refreshObjectivePowerCache();
+      let playerSila = Infinity;
+      const candidates: CoalitionCandidate[] = aiIds.map(o => {
+        const rel = getDiploRelation(me, o);
+        const dealsWithPlayer = activeDeals.filter(d => dealInvolvesOwners(d, me, o));
+        const sojusznik = rel.status === 'sojusz' || dealsWithPlayer.some(d => isAllianceDealKind(d.rodzaj));
+        const inWar = rel.status === 'wojna';
+        playerSila = Math.min(playerSila, diploMilitarySideOf(me, o).sila);
+        return {
+          id: o,
+          sila: diploMilitarySideOf(o, me).sila,
+          zaufanieDoGracza: rel.zaufanie ?? 0,
+          relacjaDoGracza: dealsWithPlayer.length,
+          jestSojusznikiemGracza: sojusznik,
+          wPokojuZGraczem: !inWar && (rel.status === 'pokoj' || isPeaceLockedBetween(me, o)),
+          wWojnieZGraczem: inWar,
+        };
+      });
+      const era: CoalitionEra = empireEpochForOwner(me) >= 3 ? 'iron' : empireEpochForOwner(me) === 2 ? 'bronze' : 'stone';
+      const plan = planCoalitionTick({
+        turn,
+        state: prev,
+        difficulty: _menuDifficulty,
+        era,
+        playerSila: Number.isFinite(playerSila) ? playerSila : 0,
+        candidates,
+        pairOk: (a, b) => getDiploRelation(a, b).status !== 'wojna' && !isPeaceLockedBetween(a, b),
+      });
+      let state = plan.state;
+      const labels = (ids: number[]) => ids.map(ownerDiploLabel).join(', ');
+      if (plan.event === 'rozpad' && prev) {
+        warEventLog.unshift({
+          id: `coalition-end-${turn}`, icon: '🕊', title: 'Koalicja przeciw tobie rozpadła się',
+          subtitle: labels(prev.uczestnicy), kind: 'enemy', turnCreated: turn,
+        });
+        trimWarEventLog();
+        showHintMessage('Koalicja cywilizacji przeciw tobie rozpadła się', 4000);
+        refreshD1bHud();
+      }
+      if (state) {
+        // (f) automatyczny sojusz koalicyjny — tylko pary bez istniejącego sojuszu i mieszczące się w limicie sojuszy AI.
+        for (const [a, b] of plan.sojusze) {
+          if (activeDeals.some(d => isAllianceDealKind(d.rodzaj) && dealInvolvesOwners(d, a, b))) continue;
+          if (!aiAiAllianceLimitPozwala(a, b)) continue;
+          const [p0, p1] = pairOwnerIds(a, b);
+          activeDeals = addTreaty(activeDeals, {
+            id: `sojusz_koalicja_${p0}_${p1}_t${turn}`,
+            rodzaj: 'sojusz_defensywny',
+            strony: [p0, p1],
+            wygasaTura: null,
+            zawartaTura: turn,
+          });
+          syncRelationFromDeals(a, b);
+          console.log(`[Dyplomacja] Koalicja: sojusz koalicyjny AI${p0}-AI${p1} (bez progu Zaufania/Relacji)`);
+        }
+        if (plan.ostrzez) {
+          const msg = 'Koalicja przeciw tobie: ' + labels(state.uczestnicy) + ' — grozi wojna za ' + Math.max(0, state.turaWojny - turn) + ' tur';
+          warEventLog.unshift({
+            id: `coalition-warn-${turn}`, icon: '⚔', title: msg,
+            subtitle: 'Dobre relacje i sojusze chronią przed osamotnieniem', kind: 'enemy', negative: true, turnCreated: turn,
+          });
+          trimWarEventLog();
+          showHintMessage(msg, 5000);
+          refreshD1bHud();
+        }
+        for (const declarer of plan.wypowiedz) {
+          if (getDiploRelation(declarer, me).status === 'wojna') { state = coalitionMarkDeclared(state, declarer); continue; }
+          if (isPeaceLockedBetween(declarer, me)) continue;
+          if (diploCrisisWarGateBlocked(declarer, me)) continue;
+          const metaD = getDiploPairMeta(declarer, me);
+          setDiploPairMeta(declarer, me, withWarTyp({ ...metaD, wojnaOdTury: turn, n1Zastosowany: false }, 'naturalna'));
+          breakTreatiesOnWar(declarer, me, false, { bezKary: true });
+          applyAllianceObligationsOnWar(declarer, me);
+          setDiploRelation(declarer, me, applyDiploEventTracked(declarer, me, getDiploRelation(declarer, me), 'wojna_wypowiedziana'));
+          // Wojna koalicyjna = casus belli (zerowe Zaufanie + izolacja gracza): bez flagi agresora.
+          zarejestrujWypowiedzenie(declarer, turn, 'hamulec');
+          pruneTributeNegotiationsBetween(declarer, me);
+          recordWarDeclarationEvent(declarer, me, 'Koalicja przeciw liderowi');
+          pruneInvalidNegotiations();
+          diplomacyCrisisCounters.delete(diploPairKey(declarer, me));
+          state = coalitionMarkDeclared(state, declarer);
+          showHintMessage('Wojna z ' + ownerDiploLabel(declarer) + ': koalicja cywilizacji przeciw tobie.', 4500);
+          updateDiplomacyAudience();
+          if (isDiplomacyPanelOpen()) updateDiplomacyPanel();
+          updateHud();
+          wireUnitRendererRingStance();
+        }
+      }
+      setCoalitionState(state);
     }
 
     /**
@@ -14662,13 +14792,30 @@ async function boot(): Promise<void> {
      * dostaje jednorazowo +wspolnaWojnaZaufanie Zaufania (epizod = para + X + tura startu). */
     setSharedWarWarProvider((o, x) => getDiploRelation(o, x).status === 'wojna');
 
+    // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: koniec epizodu wspólnej wojny -> zapis pamięci pary
+    // (tylko wojna trwająca >= progDlugiejWojny tur; bez barbarzyńców i miast-państw).
+    setSharedWarEpisodeEndedHook((key) => {
+      const m = /^(-?\d+)-(-?\d+)-x-?\d+-t/.exec(key);
+      const start = sharedWarEpisodeStartTurn(key);
+      if (!m || start === null) return;
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      if (isBarbarian(a) || isBarbarian(b) || isCityStateOwner(a) || isCityStateOwner(b)) return;
+      noteSharedWarEnded(a, b, turn, turn - start);
+    });
+
     function runAiAiSharedWarProposals(): void {
       // ALLY1A r4 (D): flaga reguł wielu wojen OFF = bazowe zachowanie (mechanizm wspólnej wojny wyłączony,
       // parytet z innymi ścieżkami R1/R2); bramka R1/R2 liczona tą samą funkcją co standardowe wypowiedzenie AI.
       if (!isWarRulesMultiwarEnabled()) return;
       // ALLY1A r5 (zarzut 1): epizody zakończone (pokój / brak wojny z X) tracą klucz przed oceną tury.
       pruneSharedWarEpisodesInPlace((o, x) => getDiploRelation(o, x).status === 'wojna');
-      const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
+      // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: zanik premii pamięci wspólnej wojny (tylko różnica tej tury).
+      for (const d of tickSharedWarMemoryStore(turn)) {
+        const memRel = getDiploRelation(d.a, d.b);
+        setDiploRelation(d.a, d.b, { ...memRel, zaufanie: applySharedWarMemoryTrust(memRel.zaufanie, d.delta) });
+      }
+      const owners =allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
         let done = false;
         for (const x of owners) {
@@ -15733,6 +15880,36 @@ async function boot(): Promise<void> {
       // onboarding "załóż pierwsze miasto" dla fotela wchodzącego w rundę idzie z
       // `advanceSeat()` (jedynego produkcyjnego wywołującego handoff między fotelami w
       // trakcie gry) -- patrz tam.
+    }
+
+    /**
+     * R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1 (K-HS1=A): zasłona „Kliknij aby kontynuować”
+     * przy KAŻDYM przejściu aktywnego fotela na INNEGO człowieka w produkcji (advanceSeat --
+     * kolejny fotel w rundzie; endActiveHumanTurn -- nowa runda wraca na pierwszy fotel).
+     * Gra jednoosobowa i ten sam fotel: bez zasłony. Zasłona przykrywa planszę do kliknięcia.
+     * / EN: hot-seat handoff veil in production; no-op for single-player or same seat.
+     */
+    function showHotSeatVeilOnSeatChange(fromId: number, toId: number): void {
+      if (humanSeats.humanOwnerIds.length < 2) return;
+      if (fromId === toId) return;
+      showHotSeatHandoff(
+        { fromLabel: ownerDiploLabel(fromId), toLabel: ownerDiploLabel(toId) },
+        () => hideHotSeatHandoff(),
+      );
+    }
+
+    /**
+     * R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1 (Q125=A): zasłona po KAŻDYM wczytaniu zapisu
+     * w hot-seat, także gdy aktywny fotel się nie zmienił i gdy wczytanie idzie z menu głównego.
+     * Gra jednoosobowa: bez zasłony. Etykieta „od” = wczytanie zapisu (nie poprzedni fotel).
+     * / EN: veil after every save load in hot-seat; single-player: no-op.
+     */
+    function showHotSeatVeilOnLoad(activeId: number): void {
+      if (humanSeats.humanOwnerIds.length < 2) return;
+      showHotSeatHandoff(
+        { fromLabel: 'wczytanie zapisu', fromLine: 'Wczytano zapis', toLabel: ownerDiploLabel(activeId) },
+        () => hideHotSeatHandoff(),
+      );
     }
 
     overlayDepositEra = player.era;
@@ -16800,17 +16977,13 @@ async function boot(): Promise<void> {
         const hex = map.hexes[keyOf(q, r)];
         const target = dests.find(d => d.q === q && d.r === r);
         const visible = hex?.widocznosc?.[String(active.ownerId)] !== 'nieodkryty';
-        const terrainNames: Record<string, string> = {
-          laka: 'Łąka', rownina: 'Równina', wzgorza: 'Wzgórza', gory: 'Góry',
-          pustynia: 'Pustynia', polarny: 'Śnieg', plytkie_morze: 'Płytkie morze', morze: 'Morze',
-        };
         let reason = '';
         if (!hex) reason = 'Poza mapą';
         else if (!isHexPassableForUnit(q, r)) reason = 'Teren nieprzejezdny';
         else if (!canUnitOccupyCityHex(active.ownerId, q, r, cities)) reason = 'Miasto przeciwnika';
         else if (units.some(u => u.q === q && u.r === r && u.inGarnizon !== true && isUnitVisibleToViewer(u, active.ownerId))) reason = 'Heks zajęty';
         else if (stackFreeSlots(units, active.ownerId, q, r, armyStackLimit()) < 1) reason = 'Limit stosu osiągnięty';
-        const terrain = !hex ? 'Poza mapą' : !visible ? 'Nieodkryty heks' : (terrainNames[String(hex.terenBazowy)] ?? String(hex.terenBazowy));
+        const terrain = !hex ? 'Poza mapą' : !visible ? 'Nieodkryty heks' : (TEREN_LABEL_PL[hex.terenBazowy] ?? String(hex.terenBazowy));
         const overlay = visible && hex?.nakladka && String(hex.nakladka) !== 'brak'
           ? String(hex.nakladka).replace(/_/g, ' ') : '';
         return {
@@ -27568,6 +27741,8 @@ async function boot(): Promise<void> {
         // P6: kolejka wojen z progu (po N turach).
         processDiploCrisisQueue();
       }
+      // ALLY3: koalicja AI przeciw graczowi-liderowi (Normalny/Trudny; raz na turę, po kolejce wojen z progu).
+      tickDiploCoalition();
       applyBorderMarchPenaltiesEndTurn();
     }
 
@@ -43487,6 +43662,10 @@ async function boot(): Promise<void> {
         sharedEnemyHintShown: exportSharedEnemyHintShown(),
         // ALLY1C r3: cooldown oferty AI→gracz przeżywa zapis/wczytanie (opcjonalne pole)
         sharedWarOfferLastTurn: exportSharedWarOfferLastTurn(),
+        // R-WEB-DIPLO-AI-SHARED-WAR-MEMORY-Q1: pamięć wspólnej wojny (opcjonalne pole; stare zapisy bez niego)
+        sharedWarMemory: getSharedWarMemoryState(),
+        // R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1 (ALLY3): stan koalicji AI przeciw graczowi (null = brak; stare zapisy bez pola)
+        diploCoalition: getCoalitionState() ?? undefined,
         tradeRoutes:    tradeRoutes.slice(),
         meta: {
           label: label ?? currentSaveLabel('manual'),
@@ -50828,6 +51007,8 @@ async function boot(): Promise<void> {
         // PIERWSZEGO fotela ludzkiego. No-op dla gry jednoosobowej i dla single-seat
         // (switchActiveHuman ma wczesny return gdy cel == już aktywny fotel).
         switchActiveHuman(humanSeats.humanOwnerIds[0]!);
+        // R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1: nowa runda wraca na pierwszy fotel -- zasłona.
+        showHotSeatVeilOnSeatChange(humanOwnerId, humanSeats.humanOwnerIds[0]!);
         } catch (errEndTurn) {
           console.error('[EndTurn] Blad przejscia tury:', errEndTurn);
         } finally {
@@ -50908,6 +51089,13 @@ async function boot(): Promise<void> {
     // call-site'y (HUD "Zakończ turę", __eraTestDebug.endTurn, skrót klawiszowy "N")
     // wołają TĘ funkcję, nie triggerPlayerEndTurn()/endActiveHumanTurn() bezpośrednio.
     function advanceSeat(): void {
+      // R-HOTSEAT-HANDOFF-VEIL-PRODUCTION-WIRING-Q1: otwarta zasłona przekazania blokuje koniec tury
+      // (klawisz N, HUD) -- plansza następnego fotela nie może się zmienić przed kliknięciem.
+      // Zasłona bez komunikatu dawałaby cichy deadlock (zarzut 5 obrony): gracz musi wiedzieć, czemu N/HUD nie działa.
+      if (isHotSeatHandoffOpen()) {
+        showHintMessage('Najpierw kliknij „Kliknij aby kontynuować” na ekranie przekazania kontroli.', 4000);
+        return;
+      }
       // R-WEB-ENDTURN-BATTLE-DEADLOCK-Q1: sprzątanie kolejki odłożonych bitew PRZED bramką.
       // Bramka poniżej odrzuca klik, gdy hasPendingAutoPreBattle(); a healStuck... żyje w
       // endActiveHumanTurn() -- czyli ZA bramką i nigdy nie była osiągalna przy zablokowanej
@@ -50982,6 +51170,7 @@ async function boot(): Promise<void> {
         if (isAwaitingFirstPlayerCity()) beginOnboardingFoundCity();
         // R-WEB-EVENTS-DEFER-TO-TURN-START-Q1 (hot-seat): odlozone modale fotela WCHODZACEGO w ture.
         flushDeferredNotices();
+        showHotSeatVeilOnSeatChange(activeId, nextSeat);
         return;
       }
       // Wszystkie fotele skończyły turę w tej rundzie -- reset PRZED wołaniem
@@ -52171,7 +52360,7 @@ async function boot(): Promise<void> {
       rebuildAllKeys();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52542,7 +52731,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -52798,7 +52987,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.clear();
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53035,7 +53224,7 @@ async function boot(): Promise<void> {
       aiOwnerCivMap.set(preset.aiOwnerId, 'grecy');
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -53180,6 +53369,9 @@ async function boot(): Promise<void> {
     }
 
     async function loadGameFromSlot(slotId: string, fromInGamePause = false): Promise<void> {
+      // R-WEB-HOTSEAT-HANDOFF-VEIL-LIVE-AND-LOAD-Q1 (K3): fotel aktywny PRZED wczytaniem --
+      // jego plansza mogła być widoczna pod menu pauzy; po wczytaniu zasłona przekazania
+      // musi przykryć planszę fotela z zapisu, jeśli to inny człowiek.
       prepareSessionForLoad();
       hideSaveLoadDialog();
       diagInfo('load', `slot=${slotId} pause=${fromInGamePause}`);
@@ -53365,6 +53557,10 @@ async function boot(): Promise<void> {
         console.log('[Load] slot=' + slotId + ' tura=' + turn);
         diagInfo('load', `OK tura=${turn} miasta=${cities.length} seed=${_gameSeed}`);
         setLastPlayedSlotId(slotId);
+        // R-WEB-HOTSEAT-HANDOFF-VEIL-AFTER-EVERY-LOAD-Q1 (Q125=A): zasłona po KAŻDYM wczytaniu
+        // w hot-seat (także przy tym samym aktywnym fotelu i z menu głównego). Bez zasłony,
+        // gdy gra skończona; no-op dla gry jednoosobowej (helper sprawdza liczbę ludzi).
+        if (!gameOver) showHotSeatVeilOnLoad(humanSeats.activeHumanOwnerId);
       } catch (e) {
         // R-HOTSEAT-ETAP7-SAVELOAD-Q1 (ABC-4): gałąź DEDYKOWANA dla starego formatu
         // zapisu (wersja < 3, save.ts::deserializeGame), wzorem istniejącej gałęzi
@@ -54149,7 +54345,7 @@ async function boot(): Promise<void> {
       }
       diplomacyRelations.clear();
       importSharedWarEpisodes([]);
-      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn();
+      resetSharedEnemyWarSince(); resetSharedWarOfferLastTurn(); resetSharedWarMemory();
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
@@ -54229,6 +54425,8 @@ async function boot(): Promise<void> {
       importSharedEnemyWarSince(saved.sharedEnemyWarSince);
       importSharedEnemyHintShown(saved.sharedEnemyHintShown);
       importSharedWarOfferLastTurn(saved.sharedWarOfferLastTurn);
+      setSharedWarMemoryState(importSharedWarMemory(saved.sharedWarMemory));
+      setCoalitionState(importCoalitionState(saved.diploCoalition));
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;
       if (savedEf?.length) {

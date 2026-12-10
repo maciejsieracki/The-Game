@@ -1,0 +1,14 @@
+{
+  "_opis": "R-WEB-DIPLO-AI-COALITION-AGAINST-LEADER-Q1 (ALLY3, Q116=B + utoczenia 1–3, 2026-12-09): koalicja AI przeciw GRACZOWI-liderowi. Parametry, nie kod.",
+  "aktywna": true,
+  "poziomyTrudnosci": ["normal", "hard"],
+  "maxUczestnikowPoEpoce": {
+    "stone": 2,
+    "bronze": 3,
+    "iron": 4
+  },
+  "progSumySilProc": 80,
+  "ostrzezenieTur": 3,
+  "oknoWojenTur": 40,
+  "minUczestnikow": 2
+}

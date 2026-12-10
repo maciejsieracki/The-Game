@@ -424,8 +424,8 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 - Las i wzgórze — drożej; droga — taniej (po wybudowaniu — Część V §31)
 - Rzeka — przeprawa lub most (status mostów v1)
 
-**13.2.** Łodzie rybackie — tylko w terytorium miasta (wybrzeże + morze)
-- **Łódź rybacka** jako ulepszenie — tylko na wybrzeżu w **twoim** terytorium
+**13.2.** Łodzie rybackie — tylko w terytorium miasta (płytkie morze + morze)
+- **Łódź rybacka** jako ulepszenie — tylko na płytkim morzu w **twoim** terytorium
 - Jednostki morskie / transport — zasięg morza przy wybrzeżu miasta
 - Poza terytorium — morze niedostępne dla budowy łodzi (v1)
 
@@ -782,7 +782,7 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 - **Droga** — tańszy ruch wojska i handel (§31.2)
 - **Posterunek** — małe terytorium (promień 3 heksów — Część II §9.1)
 - **Fort** — większe terytorium, obrona
-- **Łódź rybacka** — wybrzeże w terytorium miasta (§13.2)
+- **Łódź rybacka** — płytkie morze w terytorium miasta (§13.2)
 
 **28.5.** **Specjalne:** Warzelnia soli, Glinianka, Wycinka (FREE, usuwa las)
 - **Warzelnia soli** — luksus / handel (rzadki teren)
@@ -2093,6 +2093,12 @@ Panel miasta · Warstwa kultury na mapie · Kreator nowej gry · Zapis gry · Sk
 - Niska — ultimatum, wojna, odmowa audiencji
 - Profil cywilizacji — modyfikuje progi (Część XIV §87)
 - Pełna tabela progów — §77 i Apendyks B.1
+
+**74.5.** Towarzysze broni — pamięć wspólnej wojny
+- Gdy wspólna wojna z twoim wrogiem dobiegnie końca (pokój lub rozejm), komputer, który walczył z tobą ramię w ramię, **zapamiętuje to**: dostaje do Zaufania premię (+20 na starcie), która powoli zanika (co około 120 tur spada o połowę), najwyżej do 40 w sumie
+- Pamięć zapisuje się tylko wtedy, gdy wspólna wojna trwała co najmniej 10 tur; krótsza nie zostawia śladu
+- Pamięć działa wyłącznie przez Zaufanie — nie zmienia progów sojuszu i nie omija limitów wojen
+- Wojny z barbarzyńcami i miastami-państwami jej nie tworzą
 
 ---
 

@@ -2,6 +2,7 @@
  * postBattleSummary.ts — wynik po bitwie mapowej (layout TW jak preBattle C-01 v3).
  */
 
+import { terenLabelDoWyswietlenia } from '../map/terrain-names';
 import type { PostBattleSummaryData, BattleSummaryUnitCard, BattleSummarySide } from '../game/battle-summary';
 import { buildPostBattleSummary, formatAnnihilationLine } from '../game/battle-summary';
 import {
@@ -409,7 +410,7 @@ function buildCenterPanel(data: PostBattleSummaryData, statusHeading?: string): 
   const body = el('div');
   css(body, { padding: '24px', textAlign: 'center' });
 
-  const subParts = [data.subtitle, data.teren ? 'Teren: ' + data.teren : ''].filter(Boolean);
+  const subParts = [data.subtitle, data.teren ? 'Teren: ' + terenLabelDoWyswietlenia(data.teren) : ''].filter(Boolean);
   if (subParts.length) {
     const sub = el('div');
     css(sub, { fontSize: '11px', color: BATTLE_TEXT_DIM, marginBottom: '12px' });
