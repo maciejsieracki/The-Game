@@ -136,9 +136,45 @@ export function importSharedEnemyWarSince(raw: unknown): void {
   _sharedEnemyWarSince = next;
 }
 
-/** Reset stanu (nowa gra / test). */
+/** Reset stanu (nowa gra / test). Czyści też podpowiedzi „wspólny wróg" (ALLY1D KROK 3). */
 export function resetSharedEnemyWarSince(): void {
   _sharedEnemyWarSince = {};
+  _sharedEnemyHintShown = new Set<string>();
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* ALLY1D KROK 3 — podpowiedź „Cywilizacja Y też walczy z X" (raz na parę gracz–Y i wojnę z X). */
+/* ------------------------------------------------------------------------------------------ */
+
+let _sharedEnemyHintShown: Set<string> = new Set<string>();
+
+/** Klucz podpowiedzi: gracz, komputer Y już walczący z X, wspólny wróg X. */
+export function sharedEnemyHintKey(player: number, ally: number, x: number): string {
+  return `${player}-${ally}-x${x}`;
+}
+
+export function wasSharedEnemyHintShown(key: string): boolean {
+  return _sharedEnemyHintShown.has(key);
+}
+
+export function markSharedEnemyHintShown(key: string): void {
+  _sharedEnemyHintShown.add(key);
+}
+
+/** Eksport do zapisu (kopia, posortowana — deterministyczny zapis). */
+export function exportSharedEnemyHintShown(): string[] {
+  return [..._sharedEnemyHintShown].sort();
+}
+
+/** Import z zapisu; śmieci (nie-tekst, zły format klucza) są odrzucane. Brak = pusty zbiór. */
+export function importSharedEnemyHintShown(raw: unknown): void {
+  const next = new Set<string>();
+  if (Array.isArray(raw)) {
+    for (const v of raw) {
+      if (typeof v === 'string' && /^-?\d+-\d+-x-?\d+$/.test(v)) next.add(v);
+    }
+  }
+  _sharedEnemyHintShown = next;
 }
 
 /**

@@ -440,6 +440,8 @@ export interface SaveGame {
   sharedEnemyWarSince?: Record<string, number>;
   /** ALLY1C r3: tura ostatniej oferty wspolnej wojny AI->gracz (klucz id komputera A), opcjonalne. */
   sharedWarOfferLastTurn?: Record<string, number>;
+  /** ALLY1D KROK 3: klucze podpowiedzi „Wspólny wróg" już pokazane (gracz-Y-xX), opcjonalne. */
+  sharedEnemyHintShown?: string[];
 
   /**
    * A3-P0-2: aktywny marsz (legacy — pierwszy / ostatni planowany).

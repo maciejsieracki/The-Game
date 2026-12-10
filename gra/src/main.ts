@@ -73,7 +73,7 @@ import {
   resetSharedWarOfferLastTurn,
   type SharedWarProposalCtx,
 } from './game/diplomacy-shared-war-proposal';
-import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar } from './game/diplomacy-shared-enemy-relief';
+import { exportSharedEnemyWarSince, importSharedEnemyWarSince, resetSharedEnemyWarSince, tickSharedEnemyWar, sharedEnemyHintKey, wasSharedEnemyHintShown, markSharedEnemyHintShown, exportSharedEnemyHintShown, importSharedEnemyHintShown } from './game/diplomacy-shared-enemy-relief';
 import {
   PEACE_TAIL_ORDER, peacePlanWithTail, peaceTailHoldings, peaceTailPricingForPayer, type PeaceTailWiringDeps, peaceTailPnPerUnit, peaceTailStep, peaceTailBasketItems,
   type PeaceTailPricing,
@@ -14599,6 +14599,7 @@ async function boot(): Promise<void> {
       updateDiplomacyPanel();
       updateHud();
       wireUnitRendererRingStance();
+      maybeShowSharedEnemyHint(ME(), ownerId);
       return true;
     }
 
@@ -14776,6 +14777,22 @@ async function boot(): Promise<void> {
       applySharedWarAcceptedByPlayer(a, ME(), x);
     }
 
+    /** ALLY1D (KROK 3): podpowiedź po wejściu gracza w wojnę z X, gdy inny znany graczowi komputer Y już z X walczy.
+     * Raz na parę (gracz, Y) i wojnę z X (klucz w diplomacy-shared-enemy-relief, zapisywany w save). */
+    function maybeShowSharedEnemyHint(player: number, x: number): void {
+      const known = diplomaticContactEstablishedSet(player);
+      for (const y of allAiOwnerIdsOnMap()) {
+        if (y === player || y === x || isBarbarian(y) || eliminatedOwners.has(y)) continue;
+        if (!known.has(y)) continue;
+        if (getDiploRelation(y, x).status !== 'wojna') continue;
+        const key = sharedEnemyHintKey(player, y, x);
+        if (wasSharedEnemyHintShown(key)) continue;
+        markSharedEnemyHintShown(key);
+        showHintMessage(ownerDiploLabel(y) + ' też walczy z ' + ownerDiploLabel(x) + ' — wspólna wojna ułatwia sojusz.', 5000);
+        return;
+      }
+    }
+
     /** ALLY1C (KROK 1, akceptacja): gracz przyjął „wspólną wojnę" — wypowiada wojnę X BEZ kary Wiarygodności
      * (ten sam łańcuch skutków co zwykłe wypowiedzenie), para gracz–A dostaje +wspolnaWojnaZaufanie raz na epizod. */
     function applySharedWarAcceptedByPlayer(a: number, player: number, x: number | undefined): void {
@@ -14809,6 +14826,7 @@ async function boot(): Promise<void> {
         '⚔ Wspólna wojna: wypowiedziałeś wojnę ' + ownerDiploLabel(x) + ' razem z ' + ownerDiploLabel(a),
         5000,
       );
+      maybeShowSharedEnemyHint(player, x);
       updateDiplomacyAudience();
       updateDiplomacyPanel();
       updateHud();
@@ -25540,6 +25558,8 @@ async function boot(): Promise<void> {
         // R-WEB-UI-DIPLO-FACTORS-MILITARY-ROW-CURRENT-ONLY-Q1: aktualny stan progu militarnego pary.
         respektMilStan: getDiploPairMeta(a, b).respektPrzewagaStan ?? null,
         respektMilOffset: getDiploPairMeta(a, b).respektMilOffset,
+        // ALLY1D KROK 3: bieżąca ulga progu Zaufania z trwającej wspólnej wojny z tym samym wrogiem (wiersz „Wspólny wróg").
+        wspolnyWrogUlgaProguZaufania: sharedEnemyReliefForPair(a, b, turn).zaufanie,
       };
       return buildRelationBreakdown(log, continuous, dip);
     }
@@ -43428,6 +43448,8 @@ async function boot(): Promise<void> {
         // R-WEB-DIPLO-AI-ALLIANCES-STAGE1 ALLY1A: epizody wspólnej wojny (opcjonalne; stare zapisy bez pola)
         sharedWarGranted: exportSharedWarEpisodes(),
         sharedEnemyWarSince: exportSharedEnemyWarSince(),
+        // ALLY1D KROK 3: podpowiedź „Wspólny wróg" już pokazana (raz na parę) — przeżywa zapis (opcjonalne pole)
+        sharedEnemyHintShown: exportSharedEnemyHintShown(),
         // ALLY1C r3: cooldown oferty AI→gracz przeżywa zapis/wczytanie (opcjonalne pole)
         sharedWarOfferLastTurn: exportSharedWarOfferLastTurn(),
         tradeRoutes:    tradeRoutes.slice(),
@@ -54170,6 +54192,7 @@ async function boot(): Promise<void> {
       }
       importSharedWarEpisodes(saved.sharedWarGranted);
       importSharedEnemyWarSince(saved.sharedEnemyWarSince);
+      importSharedEnemyHintShown(saved.sharedEnemyHintShown);
       importSharedWarOfferLastTurn(saved.sharedWarOfferLastTurn);
       empireFoodStates.clear();
       const savedEf = saved.meta?.empireFoodStates as Array<[number, EmpireFoodState]> | undefined;

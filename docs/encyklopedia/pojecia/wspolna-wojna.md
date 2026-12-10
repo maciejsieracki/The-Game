@@ -50,3 +50,10 @@ Gdy sojusz jest **pełny**, sojusznik wypowiada wojnę temu, kto wypowiedział w
 Gdy twoja cywilizacja (albo komputer) i inna cywilizacja **walczą z tym samym wrogiem** od kilku tur, ich wymogi sojuszu łagodnieją: z każdą turą wspólnej wojny progi Zaufania i Relacji obniżają się, aż do określonego sufitu. Ulga działa też dla pary gracz–komputer i dla dwóch komputerów. Progi nigdy nie spadają do zera — wrogowie, którzy się nie znoszą, nie zostaną sojusznikami wyłącznie dlatego, że mają wspólnego wroga. Ulga znika, gdy wspólna wojna się kończy (pokój lub rozejm z tym wrogiem przez jedną ze stron).
 
 Wartości ulgi są w pliku parametrów gry (diplomacy-shared-enemy-relief-params.json).
+
+### Kanały gracza: propozycja od komputera i twoja propozycja
+
+- **Komputer proponuje tobie.** Gdy cywilizacja A prowadzi wojnę z X, a ty nie walczysz z X i możesz ją wypowiedzieć, A może zaproponować ci wspólną wojnę przeciw X. Propozycja pojawia się w oknie negocjacji z przyciskami **Przyjmij** i **Odrzuć**. Przyjęcie to wypowiedzenie wojny X bez kary Wiarygodności plus +90 Zaufania dla pary (ty–A). Odrzucenie nie zmienia relacji; komputer ponowi propozycję dopiero po kilku turach.
+- **Ty proponujesz komputerowi.** W oknie dyplomacji cywilizacji A, która walczy z X (ty nie walczysz z X), jest przycisk **„Zaproponuj wspólną wojnę przeciw X”** (gdy takich X jest kilku — lista wyboru). Komputer zwykle przyjmuje. Jeśli odmówi, komunikat podaje powód: np. że sam walczy z tobą, że ma pokój z X, albo że obowiązuje limit wojen.
+- **Podpowiedź przy wejściu w wojnę.** Gdy wypowiadasz wojnę X, a inny komputer Y, którego znasz, już z X walczy, gra pokaże: „Y też walczy z X — wspólna wojna ułatwia sojusz.” Podpowiedź pojawia się raz dla każdej pary (ty–Y) i wojny z X; zapamiętuje się w zapisie gry.
+- **Wiersz „Wspólny wróg”.** W rozbiciu relacji (panel dyplomacji, „Za co Cię lubią”) widać wiersz „Wspólny wróg (niższy próg sojuszu)” z aktualną ulgą progu Zaufania. To NIE jest część sumy Zaufania — pokazuje tylko, o ile niżej leży próg sojuszu w trwającej wspólnej wojnie. Wiersz znika, gdy wspólna wojna się kończy.
