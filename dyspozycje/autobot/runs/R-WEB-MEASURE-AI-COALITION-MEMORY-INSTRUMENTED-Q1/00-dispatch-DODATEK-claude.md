@@ -1,0 +1,2 @@
+# DODATEK (orkiestrator, 2026-12-10)
+Runda 1/5, Operator HAIKU 5.5. Gotowe katalogi z poprzedniego pomiaru (NIE kasuj ich przed przejrzeniem; możesz użyć jako szablonu): /home/user/vb-meas-run (harness), /home/user/vb-meas-base i /home/user/vb-meas-cand (bundle; kopie gra/ z hookiem diplo) oraz tary vb-meas-*.tar. Przebuduj kandydata z instrumentacją do /home/user/vb-meas-inst (poza repo i /tmp). Dysk wolny ~8 GB — nie klonuj repo; użyj git archive. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO.

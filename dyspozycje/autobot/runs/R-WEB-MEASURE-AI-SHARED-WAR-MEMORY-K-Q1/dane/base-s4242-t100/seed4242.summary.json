@@ -1,0 +1,49 @@
+{
+  "seed": 4242,
+  "startTurn": 1,
+  "endTurn": 100,
+  "stop": null,
+  "counters": {
+    "gateActiveTurns": 4,
+    "bypassApplied": 4,
+    "stuckQueueHeals": 0,
+    "battlesAuto": 0,
+    "diploAudienceClosed": 0,
+    "armyMergeClosed": 0,
+    "techNoticeClosed": 0,
+    "aiOffersRejected": 15,
+    "aiOffersRejectAttempts": 15,
+    "forcedPeaceAccepted": 1
+  },
+  "wallSec": 2063,
+  "resumed": false,
+  "rebalance": null,
+  "unitCostPace": "wysoki",
+  "difficulty": "trudny",
+  "endTurnHelper": true,
+  "mapHash": null,
+  "readback": {
+    "settings": {
+      "diplomacyWarLevel": "trudna",
+      "kulturaReligiaLevel": null,
+      "kulturaReligiaLevelAI": null,
+      "wzrostSurowcowZEpoka": false,
+      "kosztJednostekPace": "wysoki",
+      "difficulty": "hard"
+    },
+    "owners": [
+      0,
+      1,
+      4,
+      7,
+      10,
+      13,
+      16,
+      19
+    ],
+    "civTypesRequested": null
+  },
+  "civTypesArg": 8,
+  "mapSizeArg": "Standardowy",
+  "difficultyArg": "trudny"
+}
