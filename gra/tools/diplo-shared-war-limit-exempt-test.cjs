@@ -102,7 +102,8 @@ const endIdx = startIdx < 0 ? -1 : mainSrc.indexOf('\n    }\n', startIdx);
 const body = startIdx < 0 || endIdx < 0 ? '' : mainSrc.slice(startIdx, endIdx);
 eq('declareSharedWarOnX istnieje', body.length > 0, true);
 eq('declareSharedWarOnX bez bramki limitu', body.includes('warLimitAllowsDeclaration'), false);
-eq('declareSharedWarOnX: sojusznicy z typem wspolna', body.includes("applyAllianceObligationsOnWar(b, x, 'wspolna')"), true);
+eq('declareSharedWarOnX: sojusznicy zostaja przy typie domyslnym (naturalna, jak w bazie)', body.includes('applyAllianceObligationsOnWar(b, x);'), true);
+eq('declareSharedWarOnX: brak typu wspolna dla sojusznikow', body.includes("applyAllianceObligationsOnWar(b, x, 'wspolna')"), false);
 eq('declareSharedWarOnX: para tagowana wspolna', body.includes("withWarTyp(getDiploPairMeta(b, x), 'wspolna')"), true);
 
 console.log(`diplo-shared-war-limit-exempt-test: ${pass} pass / ${fail} fail`);

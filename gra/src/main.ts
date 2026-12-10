@@ -14633,9 +14633,10 @@ async function boot(): Promise<void> {
      * z tym samym łańcuchem skutków co zwykłe wypowiedzenie (zerwanie traktatów, obowiązki sojuszników). */
     // Q120=A (R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1): przyłączenie się do wspólnej wojny nie podlega
     // limitowi wojen (ani przyłączającemu się, ani atakowanemu) i tagowane 'wspolna' nie zajmuje miejsca w limicie.
+    // Sojusznicy wciągnięci wojną zostają przy typie 'naturalna' (zakres GOAL bez zmian względem bazy).
     function declareSharedWarOnX(b: number, x: number): boolean {
       breakTreatiesOnWar(b, x, false, { bezKary: true });
-      applyAllianceObligationsOnWar(b, x, 'wspolna');
+      applyAllianceObligationsOnWar(b, x);
       setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
       setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'wspolna'));
       zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');

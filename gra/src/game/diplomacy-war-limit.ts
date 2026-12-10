@@ -131,8 +131,8 @@ export function warLimitAllows(
   params: WarLimitParams = WAR_LIMIT_PARAMS,
 ): boolean {
   if (!isWarLimitEnabled(params)) return true;
-  // Q120=A (R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1): wojna wspólna (przyłączenie do wspólnej wojny,
-  // także sojusznicy wciągnięci tą wojną) nie podlega limitowi po żadnej stronie.
+  // Q120=A (R-WEB-DIPLO-AI-SHARED-WAR-BYPASS-WAR-LIMIT-Q1): wojna wspólna (przyłączenie się do wspólnej wojny
+  // B→X) nie podlega limitowi po żadnej stronie. Sojusznicy wciągnięci wojną mają typ 'naturalna' (bez zmian).
   if (typ === 'wspolna') return true;
   const max = typ === 'epoki' ? params.maxWojenEpoki : params.maxWojenNaturalnych;
   if (countWarsOfType(attackerWars, typ) >= max) return false;
