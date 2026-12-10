@@ -84,6 +84,13 @@ async function main() {
   ok(allowed(18, 5, surpDef, 'def') === true, 'C def: czolo (kolumna 18) dozwolone');
   ok(allowed(23, 5, surpDef, 'def') === false, 'C def: tyl (kolumna 23 za najwieksza kolumna bloku) zamkniety');
   ok(allowed(19, 5, surpDef, 'def') === false, 'C def: pole sasiadujace odrzucone');
+  // Granice tylu (kolumna rowna minC / maxC, poza wierszami bloku) -- zabijaja mutacje c>=minC -> c>minC i c<=maxC -> c<maxC.
+  ok(allowed(10, 9, surpAtk, 'atk') === true, 'C atk: kolumna rowna minC (10), poza wierszami bloku, dozwolona');
+  ok(allowed(12, 9, surpAtk, 'atk') === true, 'C atk: kolumna rowna maxC (12), poza wierszami bloku, dozwolona');
+  ok(allowed(9, 9, surpAtk, 'atk') === false, 'C atk: kolumna minC-1 (9) zamknieta -- granica tylu po drugiej stronie');
+  ok(allowed(21, 9, surpDef, 'def') === true, 'C def: kolumna rowna maxC (21), poza wierszami bloku, dozwolona');
+  ok(allowed(20, 9, surpDef, 'def') === true, 'C def: kolumna rowna minC (20), poza wierszami bloku, dozwolona');
+  ok(allowed(22, 9, surpDef, 'def') === false, 'C def: kolumna maxC+1 (22) zamknieta');
 
   // Wspolne wspolrzedne sceny: kolumna srodkowa pola i wiersz srodkowy z realnej sceny (bez stalych modulu).
   const probe = makeScene(BattleScene, { control: 'def', surprised: 'atk' });
@@ -140,6 +147,42 @@ async function main() {
   surp._applyAmbushDeployIdeal('atk', [{}, {}, {}], r2, c2, colMid, -1);
   ok(c2.every(c => c === colMid) && r2.join(',') === [midRow - 1, midRow, midRow + 1].join(','),
     'zaskoczony: szyk linii (3 w szeregu wokol srodka) nie jest filtrowany przez strefe C');
+
+  // (5) Pelna sciezka _placeUnits (start bitwy z zasadzki): pole _ambushSurprisedCells wypelnia sie
+  // w realnym przebiegu (zabija mutacje "linia 5718 wylaczona") i pozycje REALNE zastawiajacego
+  // spelniaja regule C wzgledem REALNEGO bloku zaskoczonych (nie tylko idealnego).
+  const unitAt = (id, cat, name) => ({ id, nazwa: name, kategoria: cat, ownerColor: '#48c', hp: 100, maxHp: 100, morale: 100,
+    stats: { Jednostka: name, Atak: 8, Obrona: 8, Pancerz: 2, Ruch: 4 } });
+  const roster = (n, prefix) => {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(unitAt(prefix + 'i' + i, 'miecznik', 'Wojownik'));
+    out.push(unitAt(prefix + 'leader', 'dowodca', 'Wodz'));
+    return out;
+  };
+  const fullScene = (control, surprised) => {
+    const sc = makeScene(BattleScene, { control, surprised });
+    sc._deployMode = true; sc.deployPhase = false; sc.siegeWallCol = -1;
+    sc._deployMeleeLines = 1; sc._deployArcherLines = 1;
+    sc._playerControlSide = () => control;
+    sc._updateHpBar = sc._updateMoraleBar = sc._updateAmmoBar = () => {};
+    sc._debugRecordSiegeColumns = sc._repositionSiegeAttackers = () => {};
+    sc._placeSiegeDefenders = () => []; sc._savedAtkBUs = sc._savedDefBUs = [];
+    sc.terrainMap = { passable: () => true, at: () => 'plains' };
+    return sc;
+  };
+  for (const control of ['atk', 'def']) for (const N of [2, 5, 14, 30]) {
+    const sc = fullScene(control, 'atk');
+    const atkR = roster(N, 'a'), defR = roster(N + 4, 'd');
+    sc._placeUnits(atkR, defR, false);
+    ok(Array.isArray(sc._ambushSurprisedCells) && sc._ambushSurprisedCells.length === atkR.length,
+      `_placeUnits (N=${N}, control=${control}, zaskoczony=atk): _ambushSurprisedCells wypelnione (${sc._ambushSurprisedCells && sc._ambushSurprisedCells.length} pol)`);
+    const realSurprised = sc.atk.map(u => ({ col: u.q, row: u.r }));
+    const ambusherUnits = sc.def;
+    const badIdeal = ambusherUnits.filter(u => !allowed(u.q, u.r, sc._ambushSurprisedCells, 'atk'));
+    ok(badIdeal.length === 0, `_placeUnits (N=${N}, control=${control}): zastawiajacy (def) spelnia C wzgledem bloku IDEALNEGO (zlych: ${badIdeal.length})`);
+    const badReal = ambusherUnits.filter(u => !allowed(u.q, u.r, realSurprised, 'atk'));
+    ok(badReal.length === 0, `_placeUnits (N=${N}, control=${control}): zastawiajacy (def) spelnia C wzgledem REALNYCH pozycji zaskoczonych (zlych: ${badReal.length})`);
+  }
 
   console.log(`\nWYNIK: ${checks} OK / 0 FAIL`);
 }
