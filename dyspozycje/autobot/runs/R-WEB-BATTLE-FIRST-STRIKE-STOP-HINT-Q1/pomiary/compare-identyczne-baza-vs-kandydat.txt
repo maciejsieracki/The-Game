@@ -1,0 +1,117 @@
+{
+ "Wojownik|n1|pomin|losowe": {
+  "runs": 80,
+  "ident": 80,
+  "hintsCand": 0,
+  "finishedBase": 80
+ },
+ "Wojownik|n1|pomin|pewne": {
+  "runs": 12,
+  "ident": 12,
+  "hintsCand": 0,
+  "finishedBase": 12
+ },
+ "Wojownik|n1|instant|losowe": {
+  "runs": 80,
+  "ident": 80,
+  "hintsCand": 0,
+  "finishedBase": 80
+ },
+ "Wojownik|n1|instant|pewne": {
+  "runs": 12,
+  "ident": 12,
+  "hintsCand": 0,
+  "finishedBase": 12
+ },
+ "Wojownik|n1|manual-attack|losowe": {
+  "runs": 80,
+  "ident": 0,
+  "hintsCand": 0,
+  "finishedBase": 0,
+  "prefixOk": 80
+ },
+ "Wojownik|n1|manual-attack|pewne": {
+  "runs": 12,
+  "ident": 0,
+  "hintsCand": 0,
+  "finishedBase": 0,
+  "prefixOk": 12
+ },
+ "Wojownik|n3|pomin|losowe": {
+  "runs": 40,
+  "ident": 40,
+  "hintsCand": 0,
+  "finishedBase": 40
+ },
+ "Wojownik|n3|pomin|pewne": {
+  "runs": 6,
+  "ident": 6,
+  "hintsCand": 0,
+  "finishedBase": 6
+ },
+ "Wojownik|n3|instant|losowe": {
+  "runs": 40,
+  "ident": 40,
+  "hintsCand": 0,
+  "finishedBase": 40
+ },
+ "Wojownik|n3|instant|pewne": {
+  "runs": 6,
+  "ident": 6,
+  "hintsCand": 0,
+  "finishedBase": 6
+ },
+ "Wojownik|n3|manual-attack|losowe": {
+  "runs": 40,
+  "ident": 0,
+  "hintsCand": 100,
+  "finishedBase": 0,
+  "prefixOk": 40
+ },
+ "Wojownik|n3|manual-attack|pewne": {
+  "runs": 6,
+  "ident": 0,
+  "hintsCand": 13,
+  "finishedBase": 0,
+  "prefixOk": 6
+ },
+ "Konnica|n3|pomin|losowe": {
+  "runs": 40,
+  "ident": 40,
+  "hintsCand": 0,
+  "finishedBase": 40
+ },
+ "Konnica|n3|pomin|pewne": {
+  "runs": 6,
+  "ident": 6,
+  "hintsCand": 0,
+  "finishedBase": 6
+ },
+ "Konnica|n3|instant|losowe": {
+  "runs": 40,
+  "ident": 40,
+  "hintsCand": 0,
+  "finishedBase": 40
+ },
+ "Konnica|n3|instant|pewne": {
+  "runs": 6,
+  "ident": 6,
+  "hintsCand": 0,
+  "finishedBase": 6
+ },
+ "Wojownik|n1|manual-hold|losowe": {
+  "runs": 12,
+  "ident": 0,
+  "hintsCand": 12,
+  "finishedBase": 0,
+  "prefixOk": 12
+ },
+ "Wojownik|n1|manual-hold|pewne": {
+  "runs": 4,
+  "ident": 1,
+  "hintsCand": 4,
+  "finishedBase": 4,
+  "prefixOk": 3
+ }
+}
+RAZEM: 522 biegow baza, 522 kandydat, IDENTYCZNE(dokonczone) 369, ZGODNY-PREFIKS(niedokonczone) 153, NIEROZSTRZYGNIETE 0, ROZNE 0, hintsShown(kandydat) suma 129, hintsShown(baza) suma 0

@@ -1,0 +1,70 @@
+[
+  {
+    "name": "manual-hold-ai-atk",
+    "before": {
+      "hints": 0,
+      "dom": 0,
+      "state": {
+        "round": 0,
+        "latched": false,
+        "atk": [
+          31,
+          77
+        ],
+        "def": [
+          36,
+          77
+        ],
+        "blows": 0,
+        "manual": true
+      }
+    },
+    "hintSeen": true,
+    "stopped": {
+      "hints": 1,
+      "dom": 1,
+      "state": {
+        "round": 1,
+        "latched": false,
+        "atk": [
+          35,
+          77
+        ],
+        "def": [
+          36,
+          77
+        ],
+        "blows": 0,
+        "manual": true
+      }
+    },
+    "labelBox": {
+      "x": 919.21875,
+      "y": 519.109375,
+      "w": 130.03125,
+      "h": 14,
+      "text": "Cios w następnej turze",
+      "color": "rgb(245, 230, 176)",
+      "ownerSide": "atk"
+    },
+    "hintGoneAfterBlow": true,
+    "afterBlow": {
+      "hints": 0,
+      "dom": 0,
+      "state": {
+        "round": 2,
+        "latched": true,
+        "atk": [
+          35,
+          77
+        ],
+        "def": [
+          36,
+          77
+        ],
+        "blows": 2,
+        "manual": true
+      }
+    }
+  }
+]

@@ -14,8 +14,14 @@ const SC = {
   'auto-atk-barb':  { atkOwner: 'barb', manual: false },
   'auto-atk-player': { atkOwner: 'player', manual: false },
   'manual-attack-player-atk': { atkOwner: 'player', manual: true },
+  'manual-attack-barb-atk': { atkOwner: 'barb', manual: true },
+  // Tryb reczny, gracz trzyma pozycje, a komputer podchodzi i zatrzymuje sie przed pierwszym ciosem (hint przy jednostce KOMPUTERA).
+  'manual-hold-ai-atk': { atkOwner: 'barb', manual: true, hold: true },   // komputer = atakujacy
+  'manual-hold-ai-def': { atkOwner: 'player', manual: true, hold: true }, // komputer = obronca (symetria stron)
 };
-const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SC);
+// Domyslnie tylko scenariusze reczne: w AUTO czasu rzeczywistego (fala planowana na klonach + zasada pelnego ruchu) jednostka po dojsciu
+// uderza w tej samej turze -- zatrzymania z reguly pierwszego zblizenia nie ma, wiec oznaczenia tez nie (zmierzone: dbg + sonda).
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['manual-hold-ai-atk', 'manual-hold-ai-def'];
 (async () => {
   const server = await createServer({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
   await server.listen();
@@ -38,20 +44,22 @@ const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(
     const r = { name, before: { hints: await hintCount(), dom: await domHint(), state: await state() } };
     await p.screenshot({ path: path.join(OUT, `${name}-1-przed.png`) });
     await p.evaluate((c) => {
-      const s = window.__scene; s.paused = false; s._setSpeedIdx(3, { clamp: true });
+      const s = window.__scene; s.paused = false; s._setSpeedIdx(Number(window.__speedIdx ?? 5), { clamp: true });
       if (c.manual) {
         // tryb reczny: gracz (strona gracza) dostaje rozkaz ataku na jedyna jednostke wroga; start tury po rozkazie jak w sondzie.
         const playerSide = c.atkOwner === 'barb' ? 'def' : 'atk';
         const player = s[playerSide][0]; const enemy = s[playerSide === 'atk' ? 'def' : 'atk'][0];
         window.__manualIv = setInterval(() => {
           if (s.finished) { clearInterval(window.__manualIv); return; }
-          if (s._battleAwaitingOrders && !s.busy) { player.playerOrder = { type: 'attack', targetId: enemy.bu.id }; s._kickoffBattleTurn(); }
+          if (s._battleAwaitingOrders && !s.busy) { player.playerOrder = c.hold ? { type: 'hold' } : { type: 'attack', targetId: enemy.bu.id }; s._kickoffBattleTurn(); }
         }, 20);
       } else if (s._manualMode) { s._toggleManualMode(); }
     }, sc);
     // Czekaj na oznaczenie (zatrzymanie przed pierwszym ciosem).
+    // Wykrycie po stronie strony (interwal 4 ms) -- polling z Node przy renderze swiftshader 1920x1080 dpr 2 jest za wolny.
+    await p.evaluate(() => { window.__hintSeen = false; window.__hivA = setInterval(() => { const s = window.__scene; if (s.floatLabels.some((f) => f.stopHint)) { s.paused = true; window.__hintSeen = true; clearInterval(window.__hivA); } }, 4); });
     let seen = false;
-    for (let i = 0; i < 1500 && !seen; i++) { if ((await hintCount()) > 0) seen = true; else await p.waitForTimeout(20); }
+    try { await p.waitForFunction(() => window.__hintSeen === true, undefined, { timeout: Number(process.env.WAIT_MS || 240000), polling: 100 }); seen = true; } catch { seen = false; }
     r.hintSeen = seen;
     if (seen) {
       await p.waitForTimeout(250); // kilka klatek, zeby etykieta dostala pozycje ekranowa
@@ -60,14 +68,15 @@ const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(
       r.stopped = { hints: await hintCount(), dom: await domHint(), state: await state() };
       await p.screenshot({ path: path.join(OUT, `${name}-2-po-zatrzymaniu.png`) });
       // Zblizony kadr przy jednostce (clip w px CSS, dpr 2 => ostre).
-      const pos = await p.evaluate(() => { const l = window.__scene.floatLabels.find((f) => f.stopHint); const el = l.elem.getBoundingClientRect(); return { x: el.x, y: el.y, w: el.width, h: el.height, text: l.elem.textContent, color: l.elem.style.color }; });
+      const pos = await p.evaluate(() => { const l = window.__scene.floatLabels.find((f) => f.stopHint); const el = l.elem.getBoundingClientRect(); return { x: el.x, y: el.y, w: el.width, h: el.height, text: l.elem.textContent, color: l.elem.style.color, ownerSide: l.owner && l.owner.side }; });
       r.labelBox = pos;
       const cx = Math.max(0, Math.min(1920 - 480, pos.x + pos.w / 2 - 240)); const cy = Math.max(0, Math.min(1080 - 300, pos.y - 120));
       await p.screenshot({ path: path.join(OUT, `${name}-2b-po-zatrzymaniu-kadr.png`), clip: { x: cx, y: cy, width: 480, height: 300 } });
       await p.evaluate(() => { window.__scene.paused = false; });
       // Czekaj na pierwszy cios i zniknięcie oznaczenia.
+      await p.evaluate(() => { window.__gone = false; window.__hivB = setInterval(() => { const s = window.__scene; const bl = (s.log || []).filter((l) => /trafia|chybia/.test(l)).length; if (!s.floatLabels.some((f) => f.stopHint) && bl > 0) { s.paused = true; window.__gone = true; clearInterval(window.__hivB); } }, 4); });
       let gone = false;
-      for (let i = 0; i < 1500 && !gone; i++) { if ((await hintCount()) === 0 && (await state()).blows > 0) gone = true; else await p.waitForTimeout(20); }
+      try { await p.waitForFunction(() => window.__gone === true, undefined, { timeout: Number(process.env.WAIT_MS || 240000), polling: 100 }); gone = true; } catch { gone = false; }
       r.hintGoneAfterBlow = gone;
       await p.waitForTimeout(200);
       await p.evaluate(() => { window.__scene.paused = true; });
