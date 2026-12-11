@@ -19791,6 +19791,13 @@ export class BattleScene {
   }
 
   private _manualOrderStrike(ru: RuntimeBattleUnit, target: RuntimeBattleUnit, done: () => void): void {
+    // Przy pelnym ruchu (zatrzask wzwarcia) cios z rozkazu NIE moze byc polkniety przez ONE_STRIKE w _doAttack:
+    // znacznik struckRound ustawia tam sam _doAttack, a drugi cios w tej rundzie nadal jest zabroniony.
+    if (this._fullMoveRuleActive(ru)) {
+      if (ru.struckRound === this.roundNo) { done(); return; } // ONE_STRIKE rozkazu
+      this._doAttack(ru, target, done);
+      return;
+    }
     ru.struckRound = this.roundNo;
     this._doAttack(ru, target, done);
   }
