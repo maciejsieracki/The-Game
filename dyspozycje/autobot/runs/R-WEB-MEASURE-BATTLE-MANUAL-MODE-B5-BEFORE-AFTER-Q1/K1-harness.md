@@ -39,3 +39,8 @@ Zależności: `npm ci --ignore-scripts` w kopii kandydata; baza używa tego same
   `atkMoves/defMoves`, `timedOut`, `result.capped`). Cap tur = 30; `capped=true` = bitwa nieskończona w limicie.
 - Smoke (kandydat, lustro, ziarno 1, move, shim=0): 9 tur do capu 8, 59 ciosów komputera, 0 ciosów gracza
   (rozkazy marszu nie zadają ciosów), 6 vs 6 jednostek przy końcu — dowód, że harness działa end-to-end.
+
+## Dopisek r3 (Operator, obrona r2 → runda 3): pola harnessu z HP
+- Każdy rekord JSON (`dowody/r2-*.json`) ma: `blows` (każdy cios: runda, strona, atakujący, cel, `ranged`, `hit`, `dmg`, `hpBefore`, `hpAfter`, `killed`), `attackLog` (wywołania ataku z `via`), `orders` (rozkazy wydane, `type` move/attack, runda), `endHp` (HP i stan każdej jednostki PO zakończeniu bitwy, nie snapshot), `playerOrders` (liczba rozkazów, także re-wydanych po zabiciu celu).
+- Trafienie = cios z `dmg > 0`; chybienie = `hit: false, dmg: 0`. `strikesAtk` liczy wywołania, `blowsAtk` ciosy — w r2 różnią się (43 vs 39 na ziarnie 1 kandydata).
+- Brak zmiany w kodzie harnessu w r3; dane powyżej są z przebiegów r2.
