@@ -38,6 +38,8 @@ const WYMAGANE = [
   { opis: 'R19 umowa handlowa i pakt o nieagresji wymienione przy zerwaniu', frag: 'umowę handlową** i **pakt o nieagresji**' },
   { opis: 'R19 sojusz i pokój zostają', frag: 'sojusz i pokój zostają' },
   { opis: 'ALLY3 koalicja przeciw liderowi w encyklopedii (limity epok)', frag: '**Kamień do 2**, **Brąz do 3**, **Żelazo do 4**' },
+  { opis: 'Q128 koalicja przeciw liderowi w encyklopedii: próg niskiego zaufania (poniżej 10 ze 100)', frag: 'cywilizacje z **niskim Zaufaniem** do ciebie (poniżej 10 ze 100)' },
+  { opis: 'Q128 koalicja przeciw liderowi w poradniku: próg niskiego zaufania (poniżej 10 ze 100)', frag: 'ma do ciebie niskie zaufanie (poniżej 10 ze 100)' },
   { opis: 'ALLY3 koalicja przeciw liderowi: próg sumy sił', frag: 'suma ich sił przekracza **80%** twojej siły' },
   { opis: 'ALLY3 koalicja: ostrzeżenie 3 tury przed wojną i bramka tury 40', frag: 'ostrzeżenie** w dzienniku zdarzeń na **3 tury**' },
   { opis: 'ALLY3 poradnik: koalicja przeciw liderowi i ochrona relacjami', frag: '**Koalicja przeciw liderowi:** jeśli jesteś wyraźnie najsilniejszy' },
@@ -67,6 +69,8 @@ const ZABRONIONE = [
   { opis: 'B6 zasada zwarcia wbrew USTALENIA D2: dystansowe „strzelają” do atakującego wręcz', frag: 'Jednostki dystansowe strzelają do atakującego je wręcz' },
   { opis: 'R28 notatka techniczna usunięta z poradnika', frag: 'Status v1 — verify w buildzie' },
   { opis: 'R-WEB-OBOZ-LOWIECKI-ANY-FOREST-WITHIN-BORDERS-Q1: obóz łowiecki nie wymaga już ukończonego tartaku', frag: 'ukończony Tartak na tym samym własnym heksie' },
+  { opis: 'Q128 stary warunek koalicji: zerowe Zaufanie w encyklopedii nie może wrócić', frag: 'cywilizacje z **zerowym Zaufaniem** do ciebie, bez żadnych umów' },
+  { opis: 'Q128 stary warunek koalicji: zerowe Zaufanie w poradniku nie może wrócić', frag: 'a kilka cywilizacji komputera nie ma do ciebie zaufania' },
   { opis: 'R08 stare zdanie bez wyjątku nie może zostać', frag: 'Na **ekranie przed bitwą** (preBattle — Część X §57) możesz użyć **szybkiego zapisu** przed ryzykowną walką ręczną. Slot' },
 ];
 

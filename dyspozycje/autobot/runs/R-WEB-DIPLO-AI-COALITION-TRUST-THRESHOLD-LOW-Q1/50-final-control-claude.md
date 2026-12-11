@@ -1,0 +1,11 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-WEB-DIPLO-AI-COALITION-TRUST-THRESHOLD-LOW-Q1
+GOAL: koalicja AI przeciw liderowi przy niskim zaufaniu (poniżej 10 ze 100) zamiast zerowego (Q128=B).
+ZMIANY/COMMIT: kandydat ea93fe86d; merge-base --is-ancestor 886a4736a ea93fe86d = TAK. Diff (9 plików): diplomacy-coalition.ts, diplomacy-coalition-params.json (progZaufaniaKoalicji=10), diplomacy-coalition-test.cjs, wiki-rules-text-guard-test.cjs, poradnik 12-dyplomacja.md, encyklopedia wypowiedzenie-wojny.md, wikiBundle.json, raporty 10/30. Wszystko w allowliście; main.ts bez zmian (wiring przekazuje zaufanie bez filtra, próg stosuje czysta funkcja). Ponowne wygenerowanie wikiBundle = brak różnic.
+TESTY (własny przebieg, surowe wyjścia): tsc: tylko znany błąd eventViewport.ts:38; logic 213/213; tech-tree 20/0; research ALL GREEN; unit-replace 21/21; combat OK; diplomacy 149/0; ai 297/0; diplo-shared-war-cap 24/0; limit-exempt 26/0; diplomacy-war-limit-unit 57/0; diplo-shared-war-engine 36/0; alliance-war-call-saveload 7/0; shared-war-memory 674/0; diplomacy-coalition 35 PASS/0 FAIL; wiki-rules-text-guard 25 fraz + 5 zakazanych PASS; wiki-no-dev-keys-guard GREEN; dodatkowo diplomacy-zero-trust-unit 44/0, ai-ai-coalition ZIELONE. Mutant (próg=0 w params): diplomacy-coalition 15 PASS / 20 FAIL, czyli test wykrywa.
+OCENA ZARZUTÓW: 1 (brak pomiaru live) — NIE ZMIERZONO live; obrona dała dane pośrednie z istniejącego przebiegu (zaufanie AI mediana ok. 15, maks 25,4; w turach lidera AI często poniżej 10). Pełny pomiar (zawiązanie, rozpad, wojny, ziarna 4242/7) pozostaje otwarty: nota. 2 (histereza) — rozpad przy tym samym progu, migotanie 9/10 możliwe i potwierdzone testem sekwencji; histereza to zmiana zachowania, decyzja właściciela: nota. 3 — naprawione (frazy strażnika). 4 — dodany test statyczny wiringu; brak scenariusza w grze: nota.
+BLOKADY: brak blokujących. Noty: (a) pomiar live NIE ZMIERZONO; (b) DECISION_REQUIRED histerezy: A) próg 10 bez histerezy (obecne; koalicja może migotać, gdy zaufanie waha się wokół 10), B) rozpad dopiero przy zaufaniu 15 lub więcej (stabilniejsza koalicja, ale trudniej ją rozbić dyplomacją).
+RUNDY: 3/5 (FC)
+NASTĘPNY KROK: integracja orkiestratora ea93fe86d; osobne zlecenie pomiaru live i decyzja A/B.
+DEPLOY/PUSH: NIE WYKONANO
