@@ -134,8 +134,9 @@ for (const [w, h, seed, kind] of maps) {
   const label = `${w}x${h} ${kind} s${seed}`;
   console.log(`  ${label}: main=${a.main} medium=${a.medium} tributary=${a.tributary} short=${a.shortCount} (${Date.now() - t0} ms)`);
   assert(a.main >= 1, `${label}: >=1 główna rzeka`);
-  assert(a.mainsBelowFourMediums === 0, `${label}: każde main ma >=4 medium (min=${a.minMediumsPerMain}, violations=${a.mainsBelowFourMediums})`);
-  assert(a.mediumsBelowFourTributaries === 0, `${label}: każde medium ma >=4 tributary (min=${a.minTributariesPerMedium}, violations=${a.mediumsBelowFourTributaries})`);
+  // R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1: 1:4:16 jest celem, nie warunkiem zachowania —
+  // niepełne drzewa są dozwolone. Raportujemy proporcję; twardo pilnujemy tylko struktury (badRoot, nonAdj).
+  console.log(`  ${label}: proporcja (cel 1:4:16) mainsBelow4Medium=${a.mainsBelowFourMediums} mediumsBelow4Tributary=${a.mediumsBelowFourTributaries} (informacyjnie)`);
   assert(a.badRoot === 0, `${label}: każda gałąź startuje na heksie rodzica (badRoot=${a.badRoot})`);
   assert(a.other === 0, `${label}: brak nieznanych typów ścieżek (${a.other})`);
   assert(a.shortScopeViolations === 0, `${label}: short tylko na końcowych masach 8–56 (violations=${a.shortScopeViolations})`);
@@ -165,11 +166,18 @@ for (const [w, h, seed, kind] of maps) {
 
 // Boundary contract: 7/8 and 56/57/59/60 verify that standalone outlets are accepted
 // only on 8–56 final land hexes; 57–59 stay outside the exception even when geometry is simple.
+// R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (r4): fixture dostaje rząd MORZA na brzegu siatki (r=0),
+// bo hierarchia ujść wymaga od cieku ważnego ujścia (koniec w morzu albo styk ze średnią); wcześniejszy fixture
+// bez morza testował „zachowanie samotnego cieku bez ujścia", czyli dokładnie zasadę zniesioną decyzją właściciela.
+// Zachowanie sprawdzamy po obecności ORYGINALNEJ ścieżki w wyniku (filtr może dołożyć własne cieki przybrzeżne).
 for (const size of [7, 8, 56, 57, 59, 60]) {
   const fixture = {};
   const coords = [];
-  for (let r = 0; coords.length < size; r++) {
+  for (let r = 1; coords.length < size; r++) {
     for (let q = 0; q < 12 && coords.length < size; q++) coords.push({ q, r });
+  }
+  for (let q = 0; q < 12; q++) {
+    fixture[`${q},0`] = { terenBazowy: M.TerenBazowy.Morze, rzeka: { obecna: false, krawedzie: [] } };
   }
   for (const c of coords) {
     fixture[`${c.q},${c.r}`] = {
@@ -177,11 +185,15 @@ for (const size of [7, 8, 56, 57, 59, 60]) {
       rzeka: { obecna: false, krawedzie: [] },
     };
   }
-  const result = M.enforceRiverTreeParentRatio(fixture, [[coords[0], coords[1]]], ['short']);
+  const original = [coords[0], coords[1]];
+  const result = M.enforceRiverTreeParentRatio(fixture, [original], ['short']);
+  const kept = result.paths.some((p) => p.length === 2
+    && p[0].q === original[0].q && p[0].r === original[0].r
+    && p[1].q === original[1].q && p[1].r === original[1].r);
   const expectedKeep = size >= 8 && size <= 56;
   assert(
-    (result.removedPaths === 0) === expectedKeep,
-    `granica short 8–56 / pełne drzewo od 57: masa=${size}, zachowany=${result.removedPaths === 0}`,
+    kept === expectedKeep,
+    `granica short 8–56 / pełne drzewo od 57: masa=${size}, zachowany=${kept}`,
   );
 }
 

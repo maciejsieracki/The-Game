@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "4467421fa2f7c86b12801c6fa3cfe67e",
-  "bundleSha256": "775de8ce9f989ecfa473fce6a9d4a2418bf0771b36ec4ae428401c7f25c69433",
-  "bundleBytes": 17886895,
+  "bundleMd5": "ba2dbb20893957412b532d29a5fe34a0",
+  "bundleSha256": "2c7725072bc0542add639ef6e0780c5a99ef4c62a77f277ebf38d198aab53447",
+  "bundleBytes": 17898161,
   "sourceSnapshot": {
-    "source": "INTEG991 r1 kandydat 2ef7e3f2b (ALLY3B ea93fe86d + TSCFIX bb13156cf) na main 886a4736a",
+    "source": "RIVREPIN1-wip/cand 8b95fd9ea (czat Rzeki) zmergowany do main 8490ea96e; wdrożenie na życzenie właściciela",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 991: Koalicja AI przeciw graczowi-liderowi powstaje już gdy zaufanie co najmniej dwóch AI do gracza jest poniżej 10 (wcześniej tylko przy zerowym; Q128=B), ten sam próg dla rozpadu; teksty w poradniku i encyklopedii; poprawka błędu kompilatora w oknie zdarzeń (bez zmiany zachowania)"
+    "FALA 992: Generator rzek: parametry jako cele — gdy nieosiągalne, akceptowany niższy osiągnięty wynik (RIVBEST r5, kod 034822c36 na main 8490ea96e; konflikt gen-helpers.ts rozwiązany przez Operatora czatu Rzeki)"
   ],
   "verification": [
-    "tsc EXIT 0 (po raz pierwszy bez znanego błędu), logic 213/213, tech-tree 20/0, research 33/33, combat 6/6, diplomacy 149/0, ai 297/0, diplomacy-coalition 35/0, unit-replace 21/21, wiki guard 25 fraz; mutacja progu czerwieni test; vite rc 0"
+    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; vite OK. Długie bramki rzek i generatora (map-gen-regression, river-*, world-density, hash-identity) NIE uruchomione (decyzja właściciela: testy później)"
   ],
   "limits": [
-    "Koalicja zmierzona tylko w 2 partiach z liderem wzmocnionym klonami (zawiązanie t28, wojna t40); w zwykłej partii skutek NIE ZMIERZONO; histereza progu NIE ZMIERZONO; brak testów Chromium/live"
+    "Znana wada: różnica Dużo vs Normalnie może być niewidoczna; wzorce map-gen-hash-identity mogą być czerwone; bramki rzek NIE ZMIERZONO"
   ],
-  "finalControl": "FC PASS (refs/keep/INTEG991-r1-fc 0fca6f3a3)",
+  "finalControl": "BRAK Final Control orkiestratora — kod przygotowany przez czat Rzeki, wdrożony na polecenie właściciela; weryfikacja rzek przez właściciela",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-10T17:04:37",
+  "hubGeneratedAt": "2026-12-11T07:54:01",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
-      "sizeBytes": 17886895
+      "md5": "ba2dbb20893957412b532d29a5fe34a0",
+      "sizeBytes": 17898161
     }
   ],
-  "md5": "4467421fa2f7c86b12801c6fa3cfe67e",
+  "md5": "ba2dbb20893957412b532d29a5fe34a0",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",

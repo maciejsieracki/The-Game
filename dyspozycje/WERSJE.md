@@ -1,3 +1,9 @@
+## ROBOCZA ba2dbb20 -- 2026-12-11 -- FALA 992: Rzeki: najlepszy osiągalny wynik zamiast „wszystko albo nic” (Q106) (testowa)
+
+- Generator rzek: parametry jako cele — gdy nieosiągalne, akceptowany niższy osiągnięty wynik (RIVBEST r5, kod 034822c36 na main 8490ea96e; konflikt gen-helpers.ts rozwiązany przez Operatora czatu Rzeki)
+- Weryfikacja: tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; vite OK. Długie bramki rzek i generatora (map-gen-regression, river-*, world-density, hash-identity) NIE uruchomione (decyzja właściciela: testy później)
+- Limity: Znana wada: różnica Dużo vs Normalnie może być niewidoczna; wzorce map-gen-hash-identity mogą być czerwone; bramki rzek NIE ZMIERZONO
+
 ## ROBOCZA 4467421f -- 2026-12-10 -- FALA 991: Koalicja AI przy niskim zaufaniu i poprawka kompilatora (testowa)
 
 - Koalicja AI przeciw graczowi-liderowi powstaje już gdy zaufanie co najmniej dwóch AI do gracza jest poniżej 10 (wcześniej tylko przy zerowym; Q128=B), ten sam próg dla rozpadu; teksty w poradniku i encyklopedii; poprawka błędu kompilatora w oknie zdarzeń (bez zmiany zachowania)
