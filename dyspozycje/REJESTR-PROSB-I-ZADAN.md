@@ -13037,3 +13037,11 @@ PASS, ambush-c-shape-deploy 50/0, zelazo-gate 24/24, defeat-survivor-retreat-two
 - Bramki dep3: tsc 0, logic 213/213, tech-tree 20/0, research 33/33, combat 6/6, unit-replace 21/21, unit-power 6/0, units-battle-rules-data 76/0, wiki-rules-text-guard PASS, manual-order-strike i engagement-lock zielone, vite 0.
 - Zawartość: B2–B6 (zwarcie, hybrydy, machiny/mury, zasadzka C, bitwa ręczna), dane jednostek/JAVPOW/FLANK6/REAR6, teksty, MANFIX (rozkaz ataku zadaje cios), Q133=A bez zmian kodu.
 - Ograniczenia: testy map/rzek nieuruchamiane; mała próba bitew ręcznych (12 na wersję); przeglądarkowy wygląd na żywo NIE ZMIERZONO wzrokiem.
+
+### 2026-12-11 — INTEGL r1 FC PASS-WITH-NOTES: R-WEB-INTEG-LAKES-ON-RIVERS-FALA992-Q1 (refs/keep/INTEGL-r1-{op ee3aa8271 BLOCK, ev de9c4ab81 FAIL 1 zarzut blokujący, def/cand 27774e07c, fc 2e81f9998}; wip autobot-wip/INTEGL-r1)
+- **Kandydat FALI MAPOWEJ (jeziora) = 27774e07c** (merge a22c45d98 = main 118dbc683 + LAKES5 25d8c2cd3, 0 konfliktów; 15 plików gra/ względem 118dbc683; potomek 118dbc683). Zawiera odświeżone wzorce map-gen-hash-identity (20/20) i poprawioną stałą rzek BASE_RIVER w map-lakes-end-test (3287/497/f43965fd — rzeki z FALI 992, jeziora ich nie zmieniają).
+- Hash-identity: 8 konfiguracji bez zmian względem main, 12 z różnicą; WSZYSTKIE zmiany = teren→Morze (jezioro), 0 rzek/nakładek/wiosek (tabela hash-identity-diff.md; Evaluator sprawdził heks po heksie 3 konfiguracje, FC przyjął od Operatora).
+- Bramki FC: tsc 0, logic 213/213, tech-tree, research, unit-replace 21/21, combat, map-lakes-no-ships 40/0, naval-gate 40/0, port-vs-mill, map-lakes-end 25/0, freshwater 37/0, river-sea-buffer 9/0, fishing-boats 26/0, trade-sea 30/0, barbarians 213/0, map-field-battle 24/0, hash-identity 20 OK, vite 0; world-density 30/1 (rzeki sum) identyczne na main 118dbc683.
+- NOTATKA: naval-water-access-gate-test nie wykrywa mutacji isOpenSeaHex (pinuje źródło); wykrywa map-lakes-no-ships-test. Brak testu AI osadnictwa nad jeziorem. Pełny cmp 20 konfiguracji NIE ZMIERZONO.
+- Main przesunął się na 0acb3061b (FALA 993, bitwy): `git merge-tree` origin/main + 27774e07c = BRAK konfliktów; fala mapowa nie dotyka battleScene.
+- NASTĘPNY KROK: pytanie do właściciela o zgodę na FALĘ MAPOWĄ (deploy dep3 z 27774e07c na aktualny main + testy map-gen-hash-identity po scaleniu).
