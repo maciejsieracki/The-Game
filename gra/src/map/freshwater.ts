@@ -112,6 +112,18 @@ export function isLakeHex(map: Pick<GameMap, 'hexes'>, q: number, r: number): bo
   return getLakeHexSet(map).has(`${q},${r}`);
 }
 
+/**
+ * MORZE OTWARTE (R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1, decyzja właściciela Q131=C): heks wodny
+ * (Morze / PlytkieMorze), który NIE jest jeziorem. Jezioro = woda zamknięta w lądzie: daje słodką wodę
+ * (isLakeAdjacent), ale NIE daje portu, statków, łodzi rybackich ani rajdów morskich. Jedyne źródło
+ * prawdy o rozróżnieniu — wszystkie gate'y „nadmorskości” / żeglugi wołają tę funkcję.
+ */
+export function isOpenSeaHex(map: Pick<GameMap, 'hexes'>, q: number, r: number): boolean {
+  const hex = map.hexes[`${q},${r}`];
+  if (!isWaterHex(hex?.terenBazowy)) return false;
+  return !getLakeHexSet(map).has(`${q},${r}`);
+}
+
 /** Czy heks (q,r) leży NA heksie jeziora albo SĄSIADUJE z heksem jeziora? */
 export function isLakeAdjacent(map: Pick<GameMap, 'hexes'>, q: number, r: number): boolean {
   const lake = getLakeHexSet(map);

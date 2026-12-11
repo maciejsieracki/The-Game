@@ -24,31 +24,32 @@ const crypto = require('crypto');
 const GRA = path.resolve(__dirname, '..');
 
 // Skroty referencyjne (zebrane na bazie 0d3b4cdf0d2a858d5b98f5370c89ba4512fef425).
+// R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1 (r3): 17 skrotow odswiezonych przez --capture
+// na kandydacie z jeziorami (LAKES4/LAKES5: lakes-end.ts zmienia mape). Przed jeziorami
+// (1a571aee1) wszystkie 20 zgodne; po jeziorach 17 roznic zamierzonych, 3 bez zmian.
+// Skroty referencyjne: stan kandydata po integracji z main 118dbc683 (merge LAKES5 25d8c2cd3).
+// Kazda zmiana wzgledem main = wylacznie teren->Morze (jezioro), zob. runs/R-WEB-INTEG-LAKES-ON-RIVERS-FALA992-Q1/hash-identity-diff.md.
 const REF_HASHES = {
-  'pangea-Maly-rzNormalnie-s42': 'bf8b9015e3c1711abcc8964c3202e0ae',
-  'pangea-Maly-rzDużo-s42': '488f1d90967e39e253171d644bcc1efb',
-  'pangea-Standardowy-rzNormalnie-s42': '5b3ccaba1a51c2ef0000a0048e6c766a',
-  'pangea-Standardowy-rzDużo-s42': '9e9991672a09dbcb56405bfd96be2d21',
-  'kontynenty-Maly-rzNormalnie-s42': '244655f2233ad7b46630c2f1d8059731',
-  'kontynenty-Maly-rzDużo-s42': '83cd2890783002900a5601d42e7424e2',
-  'kontynenty-Standardowy-rzNormalnie-s42': '4c4dcd24c0146fe2024abbd9152efe94',
-  'kontynenty-Standardowy-rzDużo-s42': 'a3d3b9ccdc040a99e17ffaefe8538157',
-  'ziemia-Maly-rzNormalnie-s42': '2d9621db3730baf5ed0f7fabfaca37ff',
-  'ziemia-Maly-rzDużo-s42': 'd6450391a7222eec7997a24a8f1bad26',
-  'ziemia-Standardowy-rzNormalnie-s42': '348151525d7ce6b054499d8b5a96b8bf',
-  'ziemia-Standardowy-rzDużo-s42': '88cfd2209bb2f43de86749ac190b3020',
-  'pangea-Standardowy-rzDuzo-s7': '777301fdaf8d76ce8ef6fd977d6ca77d',
-  'kontynenty-Standardowy-rzDuzo-s7': '6f19db9eaa2975157f151c58fabd68d6',
-  'pangea-Standardowy-rzDuzo-pustynDuzo-s42': '218e5f7e25c836debf66206aac02c6e5',
-  'pangea-Maly-rzNormalnie-land80-s42': 'd0d077058d74177edce482893d803fff',
-  // NOWE skroty (R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1 obrona r2): szczegolowosc
-  // swiata low/high po przejsciu na shiftCoastBandRings (przesuniecie pasa o -1/+1 pierscien
-  // na koncu wybrzeza). Poprzednie skroty (r2: stala szerokosc w thicken + stacking) sa wycofane.
-  // Skroty istniejacych konfiguracji (wyzej, bez worldDetail = srednia) NIE zmienione.
-  'kontynenty-Standardowy-rzDużo-s42-wdLow': 'ae0b4cde8126cd64e42b887e8a4951e0',
-  'kontynenty-Standardowy-rzDużo-s42-wdHigh': '776eeb677c26a4648a17eb0655539280',
-  'pangea-Maly-rzNormalnie-s42-wdLow': 'a81b539271c2fcc4da599b1ccd2510f2',
-  'pangea-Maly-rzNormalnie-s42-wdHigh': 'd35076094a178a8359194785c98a8ea5',
+  'pangea-Maly-rzNormalnie-s42': '944183a2096aad8724c5100dd4d1ebdb',
+  'pangea-Maly-rzDużo-s42': '8858319863b477aafa9351a14618eade',
+  'pangea-Standardowy-rzNormalnie-s42': 'c6fe5ad3e4ef4f27956b78ca60690ed5',
+  'pangea-Standardowy-rzDużo-s42': '54051f7d1486a8253f55095f42429c24',
+  'kontynenty-Maly-rzNormalnie-s42': '83554eb42dc5c63951c84ce554cd8db7',
+  'kontynenty-Maly-rzDużo-s42': '764033d6f1569f5c6ca6bea74c048d9c',
+  'kontynenty-Standardowy-rzNormalnie-s42': '000ffc4ee7f2cb4e44c745379369e048',
+  'kontynenty-Standardowy-rzDużo-s42': '8c5569446dea8384f5a57eb63369a537',
+  'ziemia-Maly-rzNormalnie-s42': '62dc6627c928d5d8b1ec1809efe19239',
+  'ziemia-Maly-rzDużo-s42': 'e52bd2e0ffaa80da1d9470be6ad4ca15',
+  'ziemia-Standardowy-rzNormalnie-s42': 'bcb956e05f671765b0db16f79564f005',
+  'ziemia-Standardowy-rzDużo-s42': 'dfddb08261a0fcf9417077fe38068ee0',
+  'pangea-Standardowy-rzDuzo-s7': 'e7616eff367a16a24d7904aa5255fa1a',
+  'kontynenty-Standardowy-rzDuzo-s7': '89401415c594b1b50aade37f3b35cc50',
+  'pangea-Standardowy-rzDuzo-pustynDuzo-s42': '774acf2c08edabc689b98b2fbb5b5b1a',
+  'pangea-Maly-rzNormalnie-land80-s42': '8a24502fa150179c98cfbb93bb0a7f93',
+  'kontynenty-Standardowy-rzDużo-s42-wdLow': 'f888d32016a0814247bc6fe3fb81f30d',
+  'kontynenty-Standardowy-rzDużo-s42-wdHigh': 'd6801b48c435dc5e4c97e92321dc64d2',
+  'pangea-Maly-rzNormalnie-s42-wdLow': 'fb6e85aaca6276d9eda6c8d1e156272e',
+  'pangea-Maly-rzNormalnie-s42-wdHigh': 'ff63cfd9fd743bc03c51d4208d4f626a',
 };
 
 const CONFIGS = [];

@@ -1,6 +1,7 @@
 /**
  * hexContextTooltip.ts — treść panelu kontekstowego mapy (heks / jednostka, D17=A).
  */
+import { isOpenSeaHex } from '../map/freshwater';
 import type { Hex } from '../types/hex';
 import { Nakladka, TerenBazowy, Ulepszenie } from '../types/hex';
 import { formatPociski } from './unitEngineStats';
@@ -413,6 +414,8 @@ function listTerrainPossibleImprovements(
   adjacentBuiltStudOwn = false,
 ): string[] {
   const active = new Set(improvementKeysForHex(hex));
+  // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1: łodzie rybackie tylko na morzu otwartym (nie na jeziorze).
+  const openSea = map ? isOpenSeaHex(map, hex.coords.q, hex.coords.r) : true;
   const teren = hex.terenBazowy;
   const nakladka = hex.nakladka;
   const zloze = (hex as { zloze?: string }).zloze;
@@ -421,7 +424,7 @@ function listTerrainPossibleImprovements(
   for (const key of sortTerrainImprovementsCanonical(IMPROVEMENT_KEYS, k => k)) {
     if (active.has(key)) continue;
     if (!isImprovementAllowedForCiv(key, playerCivType)) continue;
-    if (!galleryTerrainEligible(key as ImprovementKey, teren)) continue;
+    if (!galleryTerrainEligible(key as ImprovementKey, teren, openSea)) continue;
     // Ulepszenia zablokowane pod lasem (irygacja/tarasy/farma — trzeba najpierw wyrąbać);
     // tartak/wyrąb/glinianka/obóz łowiecki MOGĄ stać na Lesie — wyjątki żyją w tej funkcji.
     // `farma` dołączyła do zablokowanych 2026-08-27 (R-ULEPSZENIA-FARMA-NIE-W-LESIE-Q1,

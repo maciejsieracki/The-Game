@@ -20,6 +20,7 @@ import { keyOf, isWaterTerrain, embarkMoveCost, terrainMoveCost } from '../units
 import { TerenBazowy } from '../types/hex';
 import type { CivBonusEntry } from './civ-bonuses';
 import { civEmbarkationMovementMultiplier } from './civ-bonuses';
+import { getLakeHexSet, isOpenSeaHex } from '../map/freshwater';
 
 /** Slug technologii wymaganej do embarkacji (tech.json „Technologia"). */
 export const EMBARK_TECH = 'Żegluga';
@@ -42,18 +43,36 @@ export function canUnitEmbark(
   return ownerHasSeafaring;
 }
 
+/** Czy heks należy do jeziora (zbiór kluczy „q,r” z getLakeHexSet). Brak współrzędnych = false. */
+function isLakeKey(lake: ReadonlySet<string>, hex: Hex): boolean {
+  const c = hex.coords;
+  return c !== undefined && lake.has(`${c.q},${c.r}`);
+}
+
+/**
+ * Koszt ruchu po wodzie TYLKO po morzu otwartym (R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1, Q131=C):
+ * jezioro jest nieprzejezdne (Infinity) — ani zaokrętowanie, ani ruch po nim. Ląd jak zwykle.
+ */
+export function openSeaEmbarkMoveCost(map: Pick<GameMap, 'hexes'>): (hex: Hex) => number {
+  const lake = getLakeHexSet(map);
+  return (hex: Hex) => (lake.size > 0 && isLakeKey(lake, hex) ? Infinity : embarkMoveCost(hex));
+}
+
 /**
  * Funkcja kosztu ruchu dla danej jednostki: woda przejezdna (embarkMoveCost)
  * gdy jednostka może się zaokrętować, w przeciwnym razie undefined
  * (wywołujący używa domyślnego terrainMoveCost — woda nieprzejezdna).
+ * `lake` (opcjonalnie, getLakeHexSet mapy): heksy jeziora są nieprzejezdne (Infinity).
  */
 export function moveCostFnFor(
   unit: Pick<RuntimeUnit, 'category' | 'embarked' | 'typeId'>,
   ownerHasSeafaring: boolean,
   civBonusy: readonly CivBonusEntry[] = [],
+  lake?: ReadonlySet<string>,
 ): ((hex: Hex) => number) | undefined {
   if (!canUnitEmbark(unit, ownerHasSeafaring)) return undefined;
   return (hex: Hex) => {
+    if (lake !== undefined && lake.size > 0 && isLakeKey(lake, hex)) return Infinity;
     const base = embarkMoveCost(hex);
     if (hex.terenBazowy !== TerenBazowy.PlytkieMorze) return base;
     const unitShape = { typNazwa: String(unit.typeId ?? unit.category), rola: String(unit.category) };
@@ -80,7 +99,8 @@ export function applyEmbarkStateAfterMove(
 ): boolean {
   let changed = false;
   for (const u of units) {
-    const onWater = isWaterHexAt(map, u.q, u.r);
+    // Jezioro nie jest wodą żeglowną: jednostka na jeziorze nie jest zaokrętowana (R-…-NO-SHIPS-Q1).
+    const onWater = isWaterHexAt(map, u.q, u.r) && isOpenSeaHex(map, u.q, u.r);
     if (onWater && u.embarked !== true) {
       u.embarked = true;
       changed = true;
@@ -110,7 +130,8 @@ export function nearestFreeWaterHex(
     const k = keyOf(nq, nr);
     const hex = map.hexes[k];
     if (hex === undefined || occupied.has(k)) return false;
-    return isWaterTerrain(hex.terenBazowy);
+    // Powrót rajdów tylko na morze otwarte — jezioro nie jest celem (R-…-NO-SHIPS-Q1).
+    return isWaterTerrain(hex.terenBazowy) && isOpenSeaHex(map, nq, nr);
   };
   for (const [dq, dr] of NEI) {
     if (isFreeWater(q + dq, r + dr)) return { q: q + dq, r: r + dr };

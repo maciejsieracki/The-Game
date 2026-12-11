@@ -76,6 +76,7 @@ import { TerenBazowy } from '../types/hex';
 import { hexDistance, hexNeighborCoords, keyOf, isWaterTerrain } from '../units/setup';
 import type { City } from './cities';
 import { territoryOwnerAt, cityTerritoryRadius, type TerritoryNode } from '../map/territory';
+import { getLakeHexSet } from '../map/freshwater';
 
 export type { TerritoryNode };
 
@@ -202,6 +203,15 @@ function isLandPassable(tb: TerenBazowy): boolean {
 /** Woda żeglowna dla trasy morskiej: Morze lub PlytkieMorze (obie klasyfikowane jako woda). */
 function isWaterHex(tb: TerenBazowy): boolean {
   return isWaterTerrain(tb);
+}
+
+/**
+ * Predykat wody żeglownej dla trasy morskiej po KLUCZU heksu (R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1):
+ * woda, która NIE jest jeziorem. Jezioro (woda zamknięta w lądzie) nie tworzy szlaku morskiego.
+ */
+function seaPassableFor(map: GameMap): (tb: TerenBazowy, key: string) => boolean {
+  const lake = getLakeHexSet(map);
+  return (tb, key) => isWaterHex(tb) && !lake.has(key);
 }
 
 /** Budynki portowe — odblokowują szlak morski (dowolny poziom Portu). */
@@ -411,14 +421,14 @@ function cacheKeyFor(
  */
 function computeConnectivityComponents(
   map: GameMap,
-  passable: (tb: TerenBazowy) => boolean,
+  passable: (tb: TerenBazowy, key: string) => boolean,
 ): Map<string, number> {
   const comp = new Map<string, number>();
   let nextId = 0;
   for (const key of Object.keys(map.hexes)) {
     if (comp.has(key)) continue;
     const hex = map.hexes[key];
-    if (!hex || !passable(hex.terenBazowy)) continue;
+    if (!hex || !passable(hex.terenBazowy, key)) continue;
 
     const id = nextId++;
     comp.set(key, id);
@@ -431,7 +441,7 @@ function computeConnectivityComponents(
           const nKey = keyOf(n.q, n.r);
           if (comp.has(nKey)) continue;
           const nHex = map.hexes[nKey];
-          if (!nHex || !passable(nHex.terenBazowy)) continue;
+          if (!nHex || !passable(nHex.terenBazowy, nKey)) continue;
           comp.set(nKey, id);
           next.push(nKey);
         }
@@ -448,7 +458,7 @@ const __seaComponentsCache = new WeakMap<GameMap, Map<string, number>>();
 function getLandComponents(map: GameMap): Map<string, number> {
   let c = __landComponentsCache.get(map);
   if (!c) {
-    c = computeConnectivityComponents(map, isLandPassable);
+    c = computeConnectivityComponents(map, (tb) => isLandPassable(tb));
     __landComponentsCache.set(map, c);
   }
   return c;
@@ -457,7 +467,7 @@ function getLandComponents(map: GameMap): Map<string, number> {
 function getSeaComponents(map: GameMap): Map<string, number> {
   let c = __seaComponentsCache.get(map);
   if (!c) {
-    c = computeConnectivityComponents(map, isWaterHex);
+    c = computeConnectivityComponents(map, seaPassableFor(map));
     __seaComponentsCache.set(map, c);
   }
   return c;
@@ -533,7 +543,7 @@ function multiSourceBfs(
   map: GameMap,
   starts: ReadonlyArray<{ q: number; r: number }>,
   goalKeys: ReadonlySet<string>,
-  passable: (tb: TerenBazowy) => boolean,
+  passable: (tb: TerenBazowy, key: string) => boolean,
   maxSteps: number,
 ): string[] | null {
   if (starts.length === 0 || goalKeys.size === 0) return null;
@@ -564,7 +574,7 @@ function multiSourceBfs(
         const isGoal = goalKeys.has(nKey);
         if (!isGoal) {
           const hex = map.hexes[nKey];
-          if (!hex || !passable(hex.terenBazowy)) continue;
+          if (!hex || !passable(hex.terenBazowy, nKey)) continue;
         }
 
         visited.add(nKey);
@@ -594,9 +604,11 @@ function multiSourceBfs(
 /** Heksy sąsiadujące z danym miastem, które są wodą (potencjalne wyjście w morze). */
 function coastalWaterNeighbors(map: GameMap, city: TradeRouteCityRef): Array<{ q: number; r: number }> {
   const out: Array<{ q: number; r: number }> = [];
+  const seaPassable = seaPassableFor(map);
   for (const n of hexNeighborCoords(city.q, city.r)) {
-    const hex = map.hexes[keyOf(n.q, n.r)];
-    if (hex && isWaterHex(hex.terenBazowy)) out.push(n);
+    const key = keyOf(n.q, n.r);
+    const hex = map.hexes[key];
+    if (hex && seaPassable(hex.terenBazowy, key)) out.push(n);
   }
   return out;
 }
@@ -743,7 +755,7 @@ function computeCityConnection(
       map,
       [{ q: fromCity.q, r: fromCity.r }],
       new Set([goalKey]),
-      isLandPassable,
+      (tb) => isLandPassable(tb),
       maxSteps,
     );
     if (!path) return NOT_CONNECTED;
@@ -770,7 +782,7 @@ function computeCityConnection(
     map,
     fromWater,
     goalKeys,
-    isWaterHex,
+    seaPassableFor(map),
     maxSteps,
   );
   if (!waterPath) return NOT_CONNECTED;
