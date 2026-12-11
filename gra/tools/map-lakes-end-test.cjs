@@ -16,8 +16,8 @@
  *   - determinizm: ten sam stan i ziarno → identyczny wynik (3×);
  *   - integracja (generujSwiat, Kontynenty ziarno 42, gęstość wysoka):
  *       * jezioro ≥1, każdy heks jeziora ≥3 od rzeki i ≥2 od morza,
- *       * rzeki bez zmian względem bazy 1a571aee1: liczba heksów rzek, liczba ścieżek
- *         i hash pozycji heksów rzecznych (wartości zmierzone na bazie, patrz BASE_RIVER),
+ *       * rzeki bez zmian względem bazy 118dbc683 (origin/main): liczba heksów rzek, liczba ścieżek
+ *         i hash pozycji heksów rzecznych (wartości zmierzone na main, patrz BASE_RIVER),
  *       * ląd spada o ≤1% (wg liczby heksów jeziora),
  *       * trzy generowania tego samego ziarna mają identyczny hash;
  *   - statyczne: brak process.env w kodzie gry (lakes-end.ts i hook w generator.ts).
@@ -34,10 +34,11 @@ const ENTRY = path.join(__dirname, `.map-lakes-end-entry-${process.pid}.ts`);
 const BUNDLE = path.join(__dirname, `.map-lakes-end-bundle-${process.pid}.cjs`);
 
 /**
- * Wartości rzek zmierzone na bazie 1a571aee1 (generujSwiat, Kontynenty, ziarno 42, gęstość wysoka).
- * Kandydat musi dać te same liczby i ten sam hash pozycji rzek.
+ * Wartości rzek zmierzone na bazie 118dbc683 (origin/main; generujSwiat, Kontynenty, ziarno 42,
+ * gęstość wysoka, wszystkie cztery suwaki „high”). Pomiar na main bez jezior: 3287 heksów, 497 ścieżek,
+ * hash f43965fd. Jeziora nie mogą zmieniać rzek, więc kandydat musi dać te same liczby i ten sam hash.
  */
-const BASE_RIVER = { riverHexes: 2844, riverPaths: 704, riverKeysHash: '2cefeb92' };
+const BASE_RIVER = { riverHexes: 3287, riverPaths: 497, riverKeysHash: 'f43965fd' };
 
 let failed = 0;
 let passed = 0;
