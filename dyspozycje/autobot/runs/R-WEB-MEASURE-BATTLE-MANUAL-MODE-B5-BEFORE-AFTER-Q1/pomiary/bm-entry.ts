@@ -52,7 +52,7 @@ scene.speedMul = Number(q.get('speed') ?? '8');
 
 const api: any = {
   ready: true, done: false, result: null as any, rows: [] as any[], ends: [] as any[], rounds: [] as any[],
-  orders: [] as any[], attackLog: [] as any[], shim: SHIM, mode,
+  orders: [] as any[], attackLog: [] as any[], blows: [] as any[], shim: SHIM, mode,
 };
 (window as any).__bm = api;
 (window as any).__scene = scene;
@@ -111,6 +111,7 @@ function assignOrders(): void {
       if (scene.roundNo > CAP && !api.done) {
         api.done = true;
         api.endAlive = { atk: scene.atk.filter(alive).length, def: scene.def.filter(alive).length }; // stan przy limicie tur
+        api.endHp = endHpSnapshot(); // R2: HP przy limicie tur
         api.result = { timedOut: false, capped: true, roundNo: scene.roundNo, finished: !!scene.finished };
         return undefined;
       }
@@ -138,6 +139,22 @@ function assignOrders(): void {
       try { return orig(attacker, defender, done); } finally { strikeDepth--; }
     };
   }
+
+  // R2: HP i obrazenia. Kazdy wywolany cios _singleBlow: dmg=0 => chybienie (rzut > hitPct), dmg>0 => trafienie.
+  // Rejestrujemy HP obrońcy PRZED i PO (stan po ciosie), flage zabicia i zadane obrazenia po stronie.
+  {
+    const origBlow = scene._singleBlow.bind(scene);
+    scene._singleBlow = (attacker: any, defender: any, ranged: boolean) => {
+      const hpBefore = defender.bu.hp;
+      const dmg = origBlow(attacker, defender, ranged);
+      api.blows.push({
+        round: scene.roundNo, side: attacker.side, att: attacker.bu.id, def: defender.bu.id,
+        ranged: !!ranged, dmg, hit: dmg > 0, hpBefore, hpAfter: defender.bu.hp,
+        killed: !!(defender.dead || defender.fadingOut || defender.removed) && hpBefore > 0,
+      });
+      return dmg;
+    };
+  }
   if (SHIM) {
     const origAct = scene._activateUnit.bind(scene);
     scene._activateUnit = (ru: any, done: any) => {
@@ -148,10 +165,19 @@ function assignOrders(): void {
   }
 }
 
+function endHpSnapshot(): any[] {
+  return [...scene.atk, ...scene.def].map((u: any) => ({
+    side: u.side, id: u.bu.id, nazwa: u.bu.nazwa, hp: u.bu.hp, maxHp: u.bu.maxHp,
+    alive: alive(u), routed: !!u.routed, dead: !!u.dead,
+  }));
+}
+
 function finish(): void {
   if (!api.result) api.result = { timedOut: false, capped: false, roundNo: scene.roundNo, finished: !!scene.finished, winner: scene._endWinner ?? null };
   // Stan KONCOWY (rundy 2): zywi po zakonczeniu bitwy, a nie z poczatku ostatniej rundy.
   api.endAlive = { atk: scene.atk.filter(alive).length, def: scene.def.filter(alive).length };
+  // R2: HP na koncu bitwy (stan koncowy): per jednostka id, hp, maxHp, zywa/martwa, rozbita.
+  api.endHp = endHpSnapshot();
   api.done = true;
 }
 

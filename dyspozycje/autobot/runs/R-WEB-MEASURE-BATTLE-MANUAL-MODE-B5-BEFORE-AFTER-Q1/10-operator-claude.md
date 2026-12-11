@@ -1,59 +1,44 @@
-STATUS: PASS-WITH-NOTES
-DOMAIN: GAME (pomiar na kopiach poza repo; zero zmian w gra/ i w testach repo)
+STATUS: BLOCK
+DOMAIN: GAME (pomiar; zero zmian w gra/)
 TEMAT: R-WEB-MEASURE-BATTLE-MANUAL-MODE-B5-BEFORE-AFTER-Q1
-GOAL: zmierzyć, jak zmiana bitwy ręcznej między bazą 1a571aee1 a kandydatem ed46bfefe zmienia przebieg bitwy ręcznej przy tym samym skrypcie rozkazów gracza: liczba tur, rozkazy, wynik, straty, zachowanie komputera.
-ZMIANY/COMMIT: commit z harnessem i opisem K1: 701830c0f (dyspozycje/.../K1-harness.md, pomiary/bm-entry.ts, bm-entry.html, bm-measure.cjs, bm-run.sh, bm-sweep.sh, bm-analyze.cjs). Surowe wyniki: dowody/cand-shim0.json, dowody/base-shim1.json, dowody/base-shim0.json, tabela dowody/k4-tabela.md. Ten raport jest commitowany osobno. Zmian w gra/ brak.
-TESTY: tsc i bramki repo NIE URUCHOMIONO (brak zmian kodu gry; pomiar tylko w kopiach poza repo). Pomiar: 52 przebiegi bitew w Chromium headless, 0 błędów strony (pageerror), 0 przebiegów z timedOut. Kopie: /home/user/vb-bmq1-base/gra (git archive 1a571aee1) i /home/user/vb-bmq1-cand/gra (kopia drzewa ed46bfefe, npm ci --ignore-scripts). Kopie do usunięcia po raporcie.
+GOAL: zmierzyc, jak B5 zmienia bitwe reczna wzgledem bazy (tury, rozkazy, wynik, straty, brak dublowania ruchow przez komputer); >=6 ziaren, >=2 sklady. Runda 2: odtworzyc anomalie "obronca bez strat" i rozstrzygnac, czy to blad gry czy artefakt harnessu.
+ZMIANY/COMMIT: kod gry bez zmian. Zmiany tylko w runs/<ID>/ (harness HP/obrazenia w pomiary/bm-entry.ts i bm-measure.cjs, analyze-k4.cjs, dowody/r2-*). Kopie poza repo: /home/user/vb-manr2-cand (ed46bfefe, gra/ z git archive), /home/user/vb-manr2-base (1a571aee1). Wartosci: patrz commit tej rundy (SHA w polu sha odpowiedzi orkiestratora).
+TESTY:
+- Harness HP/obrazenia (krok 1): DZIALA. Cios = jedno wywolanie _singleBlow; trafienie = dmg>0, chybienie = dmg 0. Rejestrowane: ciosy, trafienia, obrazenia, zabici po obu stronach, HP i stan kazdej jednostki na koncu bitwy (endHp, bez snapshotu poczatku rundy). Wynik: cand shim0 (6 ziaren, move; 6 ziaren attack — identyczne), base shim1 (6 ziaren x 2 tryby). Surowe JSON: dowody/r2-cand-shim0.json, dowody/r2-base-shim1.json. Tabela: dowody/r2-k4-tabela.md (liczby z analyze-k4.cjs na surowych rekordach).
+- Naglowek K4 poprawiony (wygrana atakujacego / obroncy / limit) i zgodny z kodem analizy.
+- Pageerror: 0 w przebiegach r2 (pole errors pusta we wszystkich rekordach).
+- Kontrola AUTO (krok 3): NIE ZMIERZONO (nie wykonano w tej rundzie).
+- Kopia baza + tylko B5 (krok 4, ebfb05805 vs ce03de1b3): NIE ZMIERZONO.
+- Poziom maksymalny (krok 5): NIE ZMIERZONO jako suwak gry. Pomiar uzywa speed=8 (mnoznik zegara harnessu, nie indeks suwaka 9) i trudnosci AI domyslnej. Maksimum nie zostalo ustawione; zasada testowania na maksimum NIE SPELNIONA.
+- Tsc / bramki referencyjne: NIE URUCHOMIONO (gra/ bez zmian).
 
-## Co zostało zmierzone (K1 harness, pełny opis w K1-harness.md)
-- Bitwa: preset `maly`, Rownina, ziarna 1–6 (cand i baza shim=1), ziarna 1–2 (baza shim=0).
-- Składy: A) piechota lustro Hastati 6 vs Hastati 6; B) mieszana Hastati 6 + Łucznik 4 vs Hastati 6 + Łucznik 4.
-- Rozkazy gracza (strona atk, tryb ręczny): `move` = marsz 6 kolumn do przodu raz; `attack` = atak na najbliższego żywego wroga, ponowny wybór po zabiciu celu.
-- Limit: 30 tur (`capped` = bitwa nieskończona w limicie). Zegar: speedMul 8 (mnożnik harnessu, nie suwak gry).
-- Wariant strony komputera: shim=1 na bazie (aktywacja def jak AUTO w _activateUnit, ten sam wzorzec co repro); shim=0 na kandydacie (produkcyjna ścieżka) i na bazie dla ziaren 1–2 jako kontrola.
+WYNIKI (kandydat ed46bfefe, shim=0, lustro Hastati 6 vs Hastati 6, cap 40, ziarna 1-6; baza 1a571aee1, shim=1, te same skladow i ziarna):
 
-## Tabela K4 (średnie na 6 ziaren; wynik z dowody/k4-tabela.md)
-| scenariusz | rozkazy | wersja | wygrana obrony / ataku / limit | tury | rozkazy gracza | ciosy gracza | ciosy komputera | żywi gracz | żywi komputer |
-|---|---|---|---|---|---|---|---|---|---|
-| lustro | move | kandydat | 5 / 0 / 1 | 26.8 | 6 | 37–72 (śr. 50.8) | 137 | 1.2 | 6 |
-| lustro | attack | kandydat | 5 / 0 / 1 | 26.8 | 6 | 50.8 | 137 | 1.2 | 6 |
-| mieszana | move | kandydat | 6 / 0 / 0 | 24.3 | 10 | 42.3 | 172 | 1.2 | 10 |
-| mieszana | attack | kandydat | 6 / 0 / 0 | 22.2 | 10 | 64.3 | 163 | 1.0 | 10 |
-| lustro | move | baza shim=1 | 0 / 0 / 6 | 31 (limit) | 6 | 48.2 | 56.8 | 5.0 | 5.2 |
-| lustro | attack | baza shim=1 | 0 / 3 / 3 | 28.3 | 12.2 | 104.3 | 51.0 | 5.3 | 3.0 |
-| mieszana | move | baza shim=1 | 0 / 0 / 6 | 31 (limit) | 10 | 47.7 | 103.5 | 6.8 | 8.8 |
-| mieszana | attack | baza shim=1 | 0 / 1 / 5 | 30.5 | 14.8 | 104.0 | 99.0 | 7.3 | 7.0 |
-| lustro | move/attack | baza shim=0 (ziarna 1–2) | 0 / 0 / 2 (move); 1 / 0 / 1 (attack) | 31 / 28.5 | 6 / 13.5 | 45.5 / 141 | 53 / 56.5 | 5.0 / 5.5 | 5.5 / 2.0 |
-| mieszana | move/attack | baza shim=0 (ziarna 1–2) | 0 / 0 / 2 (oba) | 31 | 10 | 47 / 91 | 102.5 / 97 | 6.5 / 7.5 | 9 / 7 |
+| wersja | tryb | wygrana atak/obr/limit | tury sr. | ciosy gracza | trafienia gracza | obrazenia gracza | zabici przez gracza | ciosy komputera | trafienia komputera | obrazenia komputera | zabici przez komputer | HP obroncy koniec (sr., max 228) | zywi atak/obr koniec |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| kandydat | move | 0/6/0 | 27.2 | 44.7 | 18.5 | 55.5 | 0.0 | 137.3 | 55.2 | 221.5 | 5.0 | 172.5 | 0.0 / 6.0 |
+| kandydat | attack | 0/6/0 | 27.2 | 44.7 | 18.5 | 55.5 | 0.0 | 137.3 | 55.2 | 221.5 | 5.0 | 172.5 | 0.0 / 6.0 |
+| baza (shim1) | move | 0/6/0 | 35.5 | 83.8 | 33.5 | 96.0 | 0.0 | 88.3 | 35.8 | 121.5 | 0.0 | 132.0 | 0.0 / 4.7 |
+| baza (shim1) | attack | 4/2/0 | 29.2 | 138.3 | 55.3 | 189.0 | 3.7 | 86.7 | 34.8 | 104.7 | 0.0 | 45.3 | 3.5 / 2.0 |
 
-Uwaga do kolumny „tury”: dla bazy większość przebiegów zatrzymał limit 30 tur, więc średnie są dolną granicą.
+WNIOSEK ROBOCZY (bez rozstrzygniecia BLAD GRY vs ARTEFAKT do czasu kontroli AUTO i sladu kodu):
+1. Anomalia "obronca bez strat" NIE jest artefaktem liczenia zywych. Harness z HP pokazuje, ze obrażenia docieraja: na kandydacie gracz zadaje 55,5 obrazen, komputer 221,5, a obronca konczy z 172 z 228 HP. Wynik "0 zabitych obroncow" wynika z tego, ze 55 obrazen rozklada sie na 6 jednostek po ~38 HP.
+2. Przyczyna ilosciowa: na kandydacie jednostki gracza wykonuja srednio 44,7 ciosow na bitwe, baza w trybie attack 138,3 (ok. 3x wiecej). Komputer na kandydacie zadaje 137 ciosow, o ~50% wiecej niz baza. Jednostki gracza gina zanim zadadza 13 trafien potrzebnych na zabicie obroncy (kandydat: 5 z 6 jednostek gracza ginie, 0 obroncow).
+3. Sladu z bledem gry: w sekwencji ciosow (ziarno 1, tryb attack) jednostka gracza po trafieniu/chybieniu znika z ciosow na 1–3 rundy, co zgadza sie z regula jednego ciosu na ture i ruchu po ciosie (BATTLEREG/FULLMOVE, _fullMoveRuleActive, _continueAfterStrike). Czy to zamierzone dla gracza, czy regresja B-serii, NIE ROZSTRZYGNIETE tym pomiarem.
+4. Tryby move i attack daja na kandydacie identyczne wyniki (te same liczby ciosow i HP) dla wszystkich 6 ziaren, bo jednostki zaczynaja w zasiegu uderzenia. Rozkaz marszu nie zmienia przebiegu.
+5. Kierunek dla gry (jezyk gry): na kandydacie reczna bitwa lustrzana jest dla gracza wyraznie trudniejsza niz w bazie (0/6 zwyciestw gracza wobec 4/6 w bazie przy atakach). Komputer gra wiecej ciosow, gracz mniej. To jest pomiar tej konkretnej bitwy, nie dowod na uczciwosc komputera w ogole.
 
-## Wniosek (w języku gry)
-1. Bitwa ręczna z tymi rozkazami jest na kandydacie wyraźnie krótsza: 16–27 tur (średnio 22–27) zamiast w większości przypadków dobijania do limitu. Na bazie 20 z 24 przebiegów nie rozstrzygnęło się do 30. Gracz nie traci przy tym czasu na „zawieszone” tury. Dotyczy to jednak tylko tego skryptu rozkazów.
-2. Na kandydacie komputer (obrona) wygrywa 22 z 24 bitew, a gracz zostaje z około 1 z 6 (lub 1 z 10) jednostek. Na bazie komputer nie wygrał żadnej z 24 bitew, a gracz zostawał z 5–7 jednostkami. Komputer zadaje na kandydacie 100–206 ciosów w bitwie (baza 40–110). Oznacza to, że komputer gra znacznie ostrzej, a bitwa ręczna przestała być wyrównana. Porównanie z bitwą AUTO nie zostało wykonane (NIE ZMIERZONO).
-3. Ze względu na zmianę wyników w stronę obrony nie da się rozstrzygnąć, czy komputer gra uczciwie. Obrona wygrywa 22 z 24 bitew (oba składy), co jest zgodne z wcześniejszym ustaleniem DEFADV (obrońca wygrywa 9 z 10 w lustrzanych bitwach). To nie dowodzi błędu, ale wymaga decyzji właściciela lub pomiaru AUTO.
-4. Rozkaz `move` i `attack` dają na kandydacie identyczne wyniki w lustrze dla wszystkich 6 ziaren (liczby tur, ciosów, strat). Na bazie różnią się wyraźnie. NIE ZMIERZONO, dlaczego. Możliwe wyjaśnienia: po zmianach kandydata marsz z rozkazem `move` kończy się zawsze zwarciem z najbliższym wrogiem, tak że oba rozkazy redukują się do tego samego ruchu. To wymaga osobnej sondy.
+BLOKADY:
+- Kontrola AUTO (ta sama bitwa w AUTO na obu wersjach) — NIE WYKONANO w tej rundzie.
+- Rozdzielenie efektu B5 od reszty B2–B6 (ebfb05805 vs ce03de1b3) — NIE WYKONANO.
+- Poziom maksymalny jako suwak gry (indeks 9) i trudnosc AI — NIE USTAWIONO.
+- Zrodlo mechanizmu (plik:linia) dla skrocenia zycia jednostek gracza — NIE ZIDENTYFIKOWANE; wymaga prześledzenia _performPlayerOrder / _continueAfterStrike na kandydacie w osobnej rundzie.
+- Sesja nie dokonczyla pelnego zakresu rundy 2 (krok 2 czesciowo, kroki 3–5 nie). Zgodnie z dispatchem nie odkladam zakresu na osobna runde bez powodu: blokada to czas/limit przebiegow w tej sesji (kazdy przebieg 6 ziaren x 2 tryby ~25 min).
 
-## Zastrzeżenia (ważne przy czytaniu wniosku)
-- Różnica bazy i kandydata NIE jest wyłącznie efektem B5. Kandydat ed46bfefe zawiera całą falę bitewną (B2–B4, B2b, zasadzkę B6/Q98 i pozostałe zmiany między 1a571aee1 a ed46bfefe). Ten pomiar mierzy całą falę, a nie samo B5. Wyodrębnienie B5 wymagałoby kopii „baza + tylko B5”; nie wykonano (NIE ZMIERZONO).
-- shim=1 vs shim=0 na bazie: wyniki dla ziaren 1–2 są prawie identyczne (np. lustro, ziarno 1, move: 43 vs 43 ciosów obrony; ziarno 2, attack: identyczny wynik). Hipoteza „bez obejścia bitwa bazowa stoi” w tym pomiarze się NIE potwierdziła. Obejście nie zmienia wyniku, więc różnica baza–kandydat nie wynika z obejścia.
-- Liczniki ciosów: pierwsza wersja harnessu liczyła tylko _doMeleeAttack/_doRangedAttack i pokazywała 0 ciosów gracza. Poprawiono na _doAttack z licznikiem zagnieżdżonym (ciosy gracza 35–152 w poprawionym przebiegu). Stare wyniki z pierwszej wersji (sweep przerwany, pliki w /home/user/vb-bmq1-out/old/) nie są używane.
-- Zegar: speedMul 8. Poziom maksymalny suwaka prędkości w grze (indeks 9) NIE ZMIERZONO, czy daje te same wyniki. Trudność AI (premia ×1,05 z poprzedniej rundy) nie jest ustawiana w bitwie testowej: NIE ZMIERZONO.
-- Rozkazy są proste (marsz i atak na najbliższego). Nie testowano jednostek hybrydowych, machin ani murów; nie testowano scenariuszy oblężniczych.
-- Łucznicy (skład B) strzelają tylko przez instrumentację _doRangedAttack; po poprawce liczymy ciosy wszystkich typów przez _doAttack, ale pole `ranged` jest wiarygodne tylko dla bezpośredniego _doRangedAttack (`via` w logu).
-- Ruch gracza: nie sprawdzono automatycznie, że gracz nie rusza się poza rozkazami. Kroki gracza wynikają z rozkazów `move`/`attack` (w logu `atkMoves`), ale nie dowiedziono, że komputer nie wykonuje ruchów za gracza (NIE ZMIERZONO w sensie ścisłym; w logu widać tylko kroki po stronie def, bez przypisania do źródła).
+RUNDY: 2/5 (Operator HAIKU). Poprzednia runda r1: FC FAIL (50-final-control-claude.md).
+NASTEPNY KROK: runda 3 z tym samym ID: (a) prześledzic ciosy jednostek gracza na kandydacie (ziarno 1, attack): dlaczego jednostka gracza przestaje bic po 1–3 rundach — dane z dowody/r2-cand-shim0.json (pole blows, side=atk); (b) kontrola AUTO na obu wersjach tego samego ustawienia; (c) baza + tylko B5 (ebfb05805 vs ce03de1b3); (d) poziom maksymalny ustawic w harnessie wg suwaka predkosci (indeks 9) i trudnosci AI maksymalnej.
+DEPLOY/PUSH: NIE WYKONANO
 
-## BLOKADY
-- Brak pomiaru bitwy AUTO na tym samym ziarnie i składzie (potrzebny do oceny uczciwości).
-- Brak kopii „baza + tylko B5” (potrzebna do wyodrębnienia efektu B5).
-- Brak wyjaśnienia identyczności move/attack na kandydacie.
-- Brak pomiaru poziomu trudności AI i suwaka prędkości w grze.
-
-## RUNDY
-1/5 (ta runda). Operator HAIKU zgodnie z dispatchem.
-
-## NASTĘPNY KROK
-Orkiestrator decyduje: (a) osobny pomiar AUTO na tych samych 6 ziarnach i składach (ten sam harness, tryb bez rozkazów gracza); (b) kopia „baza + tylko B5” do wyodrębnienia efektu B5; (c) sonda identyczności move/attack na kandydacie. Pytanie do właściciela (wg ZASAD ABC, do przygotowania przez orkiestratora): czy komputer w ręcznej bitwie ma być tak samo silny jak w AUTO (obecny wynik: 22 z 24 wygranych obrony w lustrze).
-
-## DEPLOY/PUSH
-NIE WYKONANO. Brak push na main, brak deployu. Commity wyłącznie w gałęzi roboczej tego worktree (pliki tylko w allowliście dyspozycje/autobot/runs/R-WEB-MEASURE-BATTLE-MANUAL-MODE-B5-BEFORE-AFTER-Q1/).
+UWAGI-DLA-ORKIESTRATORA:
+- Kopie vb-manr2-cand i vb-manr2-base usuniete po pomiarze (kolejna runda odtwarza je z git archive). Logi i JSON w dowody/r2-*.
+- Wzmianka: Chromium uruchomiony tylko jeden naraz; harness dziala z /usr/bin/google-chrome bez zmian w repo.
