@@ -20,6 +20,8 @@
  *  (L) powrót rajdów: nearestFreeWaterHex nie wybiera jeziora; przy morzu zwraca heks morski (kontrola).
  *  (M) openSeaEmbarkMoveCost (szlak rajdów/wojny AI): jezioro = Infinity; morze = koszt wodny (kontrola).
  *  (N) szlak handlowy morski: dwa miasta nad jeziorem NIE są połączone morzem; dwa miasta nad oceanem — połączone (kontrola).
+ *  (P) bramka budowy/zakupu jednostki Naval (navalUnitWaterGateOk, używana przez main.ts): miasto nad jeziorem = ZABLOKOWANA;
+ *      miasto nad morzem = dozwolona (kontrola); jednostka nie-Naval nad jeziorem = dozwolona (kontrola).
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -32,7 +34,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lakes-no-ships-'));
 const entry = path.join(temp, 'entry.ts');
 const bundle = path.join(temp, 'bundle.cjs');
 fs.writeFileSync(entry, [
-  `export { isCoastalCity, cityPortWaterAccess, spawnSeaCamps, FALLBACK_BARB_PARAMS, FALLBACK_SEA_BARB_PARAMS } from ${JSON.stringify(SRC + '/game/barbarians')};`,
+  `export { isCoastalCity, cityPortWaterAccess, navalUnitWaterGateOk, spawnSeaCamps, FALLBACK_BARB_PARAMS, FALLBACK_SEA_BARB_PARAMS } from ${JSON.stringify(SRC + '/game/barbarians')};`,
   `export { terrainMoveCost } from ${JSON.stringify(SRC + '/units/setup')};`,
   `export { isOpenSeaHex, isLakeHex, hasFreshwaterAccess, hasRiverWaterAccess, invalidateFreshwaterCache } from ${JSON.stringify(SRC + '/map/freshwater')};`,
   `export { buildImprovementQualifier, galleryTerrainEligible } from ${JSON.stringify(SRC + '/map/improvement-build')};`,
@@ -200,6 +202,14 @@ console.log('(O) statek (galera): nie zaokrętowuje się i ścieżka ruchu domy�
   ok(M.EMB.moveCostFnFor(galera, true, [], lakeSet) === undefined, 'galera: brak kosztu zaokrętowania (ścieżka domyślna)');
   ok(M.terrainMoveCost(hexAt(0, 0)) === Infinity, 'ścieżka domyślna: heks jeziora = Infinity (nie jest przejezdny)');
   ok(M.terrainMoveCost(hexAt(6, 0)) === Infinity, 'ścieżka domyślna: woda (morze) też Infinity — jezioro nie daje szlaku ponad to (kontrola)');
+}
+
+console.log('(P) bramka budowy jednostki Naval w mieście (navalUnitWaterGateOk = ścieżka main.ts 5091/5254)');
+{
+  ok(M.navalUnitWaterGateOk(map, lakeCity, 'Naval') === false, 'Naval w mieście nad jeziorem: bramka ZABLOKOWANA');
+  ok(M.navalUnitWaterGateOk(map, seaCity, 'Naval') === true, 'Naval w mieście nad morzem: bramka OTWARTA (kontrola pozytywna)');
+  ok(M.navalUnitWaterGateOk(map, lakeCity, 'Infantry') === true, 'typ nie-Naval nad jeziorem: bramka bez zmian (kontrola)');
+  ok(M.navalUnitWaterGateOk(map, lakeCity, undefined) === true, 'brak typu (undefined): bramka bez zmian (kontrola)');
 }
 
 console.log(`\nWYNIK: ${passed} pass / ${failed} fail`);

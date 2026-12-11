@@ -1555,7 +1555,7 @@ import {
   seaPeoplesBoostActive, boostBarbParamsForSeaPeoples, shouldEmitSeaPeoplesEpochNotice,
   BARBARIAN_OWNER_ID, isBarbarian,
   loadSeaBarbParams, spawnSeaPeoplesRaiders, purgeNavalCamps, decideSeaPeoplesRaids,
-  collectSeaRaidTargets, cityPortWaterAccess, SEA_WAVE_CAMP_ID,
+  collectSeaRaidTargets, cityPortWaterAccess, navalUnitWaterGateOk, SEA_WAVE_CAMP_ID,
   destroyCampAt,
   shouldAllowBarbCityCapture, isCityCaptureBlockedByDefenders,
   tickBarbarianCityGarrisons,
@@ -5088,7 +5088,7 @@ async function boot(): Promise<void> {
           return false;
         }
       }
-      if ((unitDefForGate?.Typ ?? '').toString().trim() === 'Naval' && !cityHasCoastOrRiverAccess(city)) {
+      if (!navalUnitWaterGateOk(map, city, unitDefForGate?.Typ)) {
         if (ownerId === ME()) {
           showHintMessage('Jednostka morska wymaga dostępu do wody (morze lub rzeka)', 2800);
         }
@@ -5251,7 +5251,7 @@ async function boot(): Promise<void> {
           return false;
         }
       }
-      if ((unitDef.Typ ?? '').toString().trim() === 'Naval' && !cityHasCoastOrRiverAccess(city)) {
+      if (!navalUnitWaterGateOk(map, city, unitDef.Typ)) {
         if (ownerId === ME()) {
           showHintMessage('Jednostka morska wymaga dostępu do wody (morze lub rzeka)', 2800);
         }

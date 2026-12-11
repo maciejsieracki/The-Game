@@ -2664,6 +2664,14 @@ export function cityPortWaterAccess(map: GameMap, city: HasQR): boolean {
   return isCoastalCity(map, city) || hasRiverWaterAccess(map, city.q, city.r);
 }
 
+/**
+ * Bramka wody jednostki morskiej (R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1, Q131=C): jednostka Typ='Naval'
+ * (np. galera) wymaga dostępu portowego miasta (cityPortWaterAccess); jezioro go nie daje. Inne typy: bez zmian.
+ */
+export function navalUnitWaterGateOk(map: GameMap, city: HasQR, typ: unknown): boolean {
+  return String(typ ?? '').trim() !== 'Naval' || cityPortWaterAccess(map, city);
+}
+
 /** Najbliższy heks wody na mapie względem (q,r) — powrót rajdera w morze. */
 function nearestWaterHexOnMap(map: GameMap, q: number, r: number): { q: number; r: number } | undefined {
   let best: { q: number; r: number } | undefined;

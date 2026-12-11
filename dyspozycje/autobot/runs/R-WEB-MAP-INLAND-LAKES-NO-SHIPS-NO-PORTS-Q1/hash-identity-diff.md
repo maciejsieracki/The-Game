@@ -5,6 +5,7 @@ Metoda: generujSwiat() z bazy i kandydata dla 20 konfiguracji testu map-gen-hash
 | konfiguracja | heksy | zmienione (-> morze) | składowe (jeziora ~) | inne różnice poza terenem |
 |---|---|---|---|---|
 | pangea-Maly-rzNormalnie-s42 | 7992 | 21 | 4 | 0 |
+| pangea-Maly-rzNormalnie-s42-wdHigh | 7992 | 21 | 4 | 0 |
 | pangea-Maly-rzDużo-s42 | 7992 | 5 | 1 | 0 |
 | pangea-Standardowy-rzNormalnie-s42 | 20160 | 21 | 6 | 0 |
 | pangea-Standardowy-rzDużo-s42 | 20160 | 27 | 4 | 0 |
@@ -24,6 +25,16 @@ Metoda: generujSwiat() z bazy i kandydata dla 20 konfiguracji testu map-gen-hash
 | kontynenty-Standardowy-rzDużo-s42-wdHigh | 20160 | 21 | 4 | 0 |
 | pangea-Maly-rzNormalnie-s42-wdLow | 7992 | 21 | 4 | 0 |
 
-Uwaga: konfiguracja pangea-Maly-rzNormalnie-s42-wdHigh pominięta w tabeli (wynik ze starego przebiegu klasyfikatora, bez poprawnego zliczenia kierunku zmian); jej skrót (REF) zgadza się z hash-identity 20/20 — kierunek zmian dla tej konfiguracji NIE ZWERYFIKOWANY. Wiersze 'zmienione 0' (kontynenty Maly rzN, ziemia Maly rzN, ziemia Maly rzD) = brak jezior na tych mapach.
 
 Skróty hash-identity: 20/20 OK (log: /home/user/vb-lakes5-logs/hash.log).
+
+## Obrona r4 (Operator, runda 4): uzupełnienie wiersza pangea-Maly-rzNormalnie-s42-wdHigh
+
+- Wiersz dopisany i zweryfikowany ponownie (surowe wyjście `cmp.cjs`, konfiguracja pangea-Maly-rzNormalnie-s42-wdHigh, baza 1a571aee1 vs kandydat 206343cc0):
+  `hexy=7992 zmienione_teren=21 na_Morze=21 inne_niz_Morze=0 skladowe=4 inne_roznice_poza_terenem=0`.
+  Kierunek zmian: wszystkie 21 zmienionych heksów zmieniło terenBazowy NA 'morze' (zero zmian w inną stronę).
+  Poprzedni przebieg klasyfikatora dał dla tej konfiguracji `na_Morze=0 inne_niz_Morze=21` (błąd kierunku, błędny przebieg; NIE używać).
+- Skrót REF tej konfiguracji (28bbfac0...): sprawdzenie w przebiegu map-gen-hash-identity-test r4 (log: /home/user/vb-lakes5-r4/hash.log) — przy zakończeniu rundy wpis w tym logu był w toku; NIE podaję wyniku bez surowego wyjścia.
+- Pozostałe 19 wierszy: generator (`gra/src`) nie zmienił się między 38284195 a 206343cc0 (`git diff --stat` puste dla gra/src i gra/data),
+  więc wiersze z r3 pozostają aktualne. Pełny ponowny przebieg 20/20 (cmp.cjs, pliki: /home/user/vb-lakes5-r4/cmp-all.log) był w toku
+  przy zakończeniu rundy; wyniki częściowe NIE zmieniają tabeli. NIE ZMIERZONO ponownie: skutek jezior w pozostałych 19 konfiguracjach (zakładany z r3).

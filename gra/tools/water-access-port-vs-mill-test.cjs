@@ -71,7 +71,10 @@ ok(ids(true).includes('port'), 'Port dostępny przy dostępie do wody');
 ok(!ids(false).includes('port'), 'Port niedostępny bez dostępu do wody');
 console.log('(D) pin main.ts');
 const mainTxt = fs.readFileSync(path.join(SRC, 'main.ts'), 'utf8');
-ok(/return isCoastalCity\(map, city\) \|\| hasRiverWaterAccess\(map, city\.q, city\.r\);/.test(mainTxt), 'cityHasCoastOrRiverAccess = isCoastalCity || hasRiverWaterAccess (jezioro NIE daje portu)');
+const barbTxt = fs.readFileSync(path.join(SRC, 'game', 'barbarians.ts'), 'utf8');
+ok(/return cityPortWaterAccess\(map, city\);/.test(mainTxt)
+  && /export function cityPortWaterAccess\(map: GameMap, city: HasQR\): boolean \{\s*return isCoastalCity\(map, city\) \|\| hasRiverWaterAccess\(map, city\.q, city\.r\);/.test(barbTxt),
+  'cityHasCoastOrRiverAccess -> cityPortWaterAccess = isCoastalCity || hasRiverWaterAccess (jezioro NIE daje portu; delegacja main.ts -> barbarians.ts)');
 try { fs.rmSync(temp, { recursive: true, force: true }); } catch (_) { /* */ }
 console.log(failed === 0 ? 'ALL PASS' : `FAILED=${failed}`);
 process.exit(failed === 0 ? 0 : 1);
