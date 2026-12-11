@@ -460,14 +460,17 @@ async function runScenario(name: string): Promise<any> {
       scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
       w.onWallWalkway = true; w.ammoLeft = 30;
       parkAll(scene);
-      place(scene, f1, 33, R - 1); f1.onWallWalkway = true; // niezamrozona linia na wierszu lucznikow
+      const FL = Number(q.get('fl') ?? '33'), AX = Number(q.get('ax') ?? '28'), TURNS = Number(q.get('turns') ?? '8');
+      place(scene, f1, FL, R - 1); f1.onWallWalkway = true; // niezamrozona linia na wierszu lucznikow
       place(scene, f2, 38, R + 6);
-      place(scene, x1, 28, R - 1); place(scene, x2, 28, R + 1);
+      place(scene, x1, AX, R - 1); place(scene, x2, AX, R + 1);
       place(scene, w, 40, R);
       const { ev } = instrument(scene);
       let maxExcess = -999; const cols: number[] = [];
-      for (let i = 0; i < 8; i++) {
-        await turn(scene, [...scene.atk, ...scene.def]);
+      // static=1: niezamrozona linia (f1) nie aktywuje sie -- stoi na wierszu lucznikow (kontrola straznika, nie wyscig predkosci).
+      const ORDER = q.get('static') ? [...scene.atk.slice(1), ...scene.def] : [...scene.atk, ...scene.def];
+      for (let i = 0; i < TURNS; i++) {
+        await turn(scene, ORDER);
         maxExcess = Math.max(maxExcess, x1.q - f1.q); cols.push(x1.q);
       }
       const shots = ev.filter(e => e.t === 'ranged' && (e.id === x1.bu.id || e.id === x2.bu.id)).length;
