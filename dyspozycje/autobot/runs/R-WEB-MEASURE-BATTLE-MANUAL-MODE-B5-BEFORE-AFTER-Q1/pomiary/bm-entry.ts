@@ -110,6 +110,7 @@ function assignOrders(): void {
       snapshot();
       if (scene.roundNo > CAP && !api.done) {
         api.done = true;
+        api.endAlive = { atk: scene.atk.filter(alive).length, def: scene.def.filter(alive).length }; // stan przy limicie tur
         api.result = { timedOut: false, capped: true, roundNo: scene.roundNo, finished: !!scene.finished };
         return undefined;
       }
@@ -149,6 +150,8 @@ function assignOrders(): void {
 
 function finish(): void {
   if (!api.result) api.result = { timedOut: false, capped: false, roundNo: scene.roundNo, finished: !!scene.finished, winner: scene._endWinner ?? null };
+  // Stan KONCOWY (rundy 2): zywi po zakonczeniu bitwy, a nie z poczatku ostatniej rundy.
+  api.endAlive = { atk: scene.atk.filter(alive).length, def: scene.def.filter(alive).length };
   api.done = true;
 }
 

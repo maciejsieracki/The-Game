@@ -41,10 +41,11 @@ const only = process.env.BM_SCEN ? process.env.BM_SCEN.split(',').map(Number) : 
           await page.waitForFunction(() => window.__bm?.ready === true, undefined, { timeout: 60000 });
           let timedOut = false;
           try { await page.waitForFunction(() => window.__bm.done === true, undefined, { timeout: MAX_MS, polling: 500 }); } catch { timedOut = true; }
-          const d = await page.evaluate(() => ({ result: window.__bm.result, rows: window.__bm.rows, ends: window.__bm.ends, orders: window.__bm.orders, attackLog: window.__bm.attackLog, rounds: window.__bm.rounds }));
+          const d = await page.evaluate(() => ({ result: window.__bm.result, endAlive: window.__bm.endAlive, rows: window.__bm.rows, ends: window.__bm.ends, orders: window.__bm.orders, attackLog: window.__bm.attackLog, rounds: window.__bm.rounds }));
           await page.close();
-          const atkAlive = (d.rounds.at(-1) || {}).nAtk ?? null;
-          const defAlive = (d.rounds.at(-1) || {}).nDef ?? null;
+          // Zywi: stan koncowy (endAlive, rundy 2). Fallback na poczatek ostatniej rundy tylko dla starych plikow.
+          const atkAlive = d.endAlive ? d.endAlive.atk : ((d.rounds.at(-1) || {}).nAtk ?? null);
+          const defAlive = d.endAlive ? d.endAlive.def : ((d.rounds.at(-1) || {}).nDef ?? null);
           const rec = {
             tag: TAG, shim: SHIM, scen: sc.name, seed, mode, timedOut, wallMs: Date.now() - t0, errors,
             result: d.result, rounds: d.rounds.length, roundsLast: d.rounds.at(-1)?.round ?? null,
