@@ -1,0 +1,320 @@
+{
+  "mutate": null,
+  "seed": 20261029,
+  "laneR": 23,
+  "hitPctObserved": [
+    40,
+    42
+  ],
+  "playerAttackStarts": 8,
+  "playerDoctrine": [
+    "manual",
+    "manual",
+    "manual",
+    "manual",
+    "manual",
+    "manual",
+    "manual",
+    "manual"
+  ],
+  "playerHpLossEvents": 3,
+  "browserErrors": [],
+  "events": [
+    {
+      "type": "activation-start",
+      "turn": 1,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": false,
+      "engaged": 0,
+      "hpDef": 22
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": false,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 22,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": false,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 22,
+      "distance": 1,
+      "hpAfter": 22
+    },
+    {
+      "type": "activation-end",
+      "turn": 1,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 2,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 22
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 22,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 22,
+      "distance": 1,
+      "hpAfter": 19
+    },
+    {
+      "type": "activation-end",
+      "turn": 2,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 3,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 19
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 19,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 19,
+      "distance": 1,
+      "hpAfter": 19
+    },
+    {
+      "type": "activation-end",
+      "turn": 3,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 4,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 19
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 19,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 19,
+      "distance": 1,
+      "hpAfter": 19
+    },
+    {
+      "type": "activation-end",
+      "turn": 4,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 5,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 19
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 19,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 19,
+      "distance": 1,
+      "hpAfter": 16
+    },
+    {
+      "type": "activation-end",
+      "turn": 5,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 6,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 16
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 16,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 16,
+      "distance": 1,
+      "hpAfter": 16
+    },
+    {
+      "type": "activation-end",
+      "turn": 6,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 7,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 16
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 16,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 16,
+      "distance": 1,
+      "hpAfter": 16
+    },
+    {
+      "type": "activation-end",
+      "turn": 7,
+      "unitId": "atk0"
+    },
+    {
+      "type": "activation-start",
+      "turn": 8,
+      "unitId": "atk0",
+      "side": "atk",
+      "playerOrder": "attack",
+      "acted": false,
+      "moveLeft": 4,
+      "dead": false,
+      "canStrike": true,
+      "engaged": 1,
+      "hpDef": 16
+    },
+    {
+      "type": "attack-start",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 16,
+      "distance": 1
+    },
+    {
+      "type": "attack-complete",
+      "lockCounter": true,
+      "doctrine": "manual",
+      "attackerId": "atk0",
+      "targetId": "def0",
+      "hpBefore": 16,
+      "distance": 1,
+      "hpAfter": 13
+    },
+    {
+      "type": "activation-end",
+      "turn": 8,
+      "unitId": "atk0"
+    }
+  ]
+}
