@@ -24,3 +24,18 @@ Definicja: `isOpenSeaHex(map,q,r)` (gra/src/map/freshwater.ts) = heks Morze/Plyt
 | 17 | handel morski (trade-routes.ts) | trasy morskie | NIE SPRAWDZONO (NIE ZMIERZONO); trasy wymagają portu, a port nie powstaje na jeziorze |
 
 Otwarte (do zgłoszenia orkiestratorowi): pkt 16–17 nie zostały zmierzone; zakres „AI i handel" wymaga osobnego tematu lub jawnej akceptacji niezmierzenia.
+
+## Runda 2 (baza ad3dc40fd) — uzupełnienie punktów 15–17 i nowe miejsca
+
+| # | Plik:linia | Co robi | Stan (r2) |
+|---|---|---|---|
+| 15 | src/game/embarkation.ts `moveCostFnFor` (+ parametr `lake`), `openSeaEmbarkMoveCost` (nowy) | zaokrętowanie i ruch zaokrętowanych: heks jeziora = Infinity | ZMIENIONE; wpięte w main.ts `moveCostFnForUnit` (`getLakeHexSet(map)`) |
+| 15a | src/game/embarkation.ts `applyEmbarkStateAfterMove` | jednostka na jeziorze nie jest „zaokrętowana” | ZMIENIONE |
+| 15b | src/game/embarkation.ts `nearestFreeWaterHex` | powrót rajdów: tylko morze otwarte | ZMIENIONE |
+| 15c | src/units/setup.ts `isWaterTerrain`/`embarkMoveCost` | predykaty terenu bez mapy | NIEZMIENIONE (wołane tylko z kosztów, które dostają jezioro z góry; lub przez `openSeaEmbarkMoveCost`) |
+| 15d | ruch statków (galera) | galera nie może się zaokrętować (`canUnitEmbark`); startuje tylko z portu (bramka 6) | NIEZMIENIONE: jezioro jest z definicji niepołączone wodą z oceanem, więc szlak statku nie wejdzie na jezioro; NIE ZMIERZONO osobnym testem ruchu |
+| 17 | src/game/trade-routes.ts `seaPassableFor`, `coastalWaterNeighbors`, `getSeaComponents`, `multiSourceBfs` | szlak morski handlu | ZMIENIONE: jezioro nie jest wodą żeglowną; test (N) |
+| 18 | src/game/barbarians.ts `firstStep` ×3 (cele rajdów, obozy, woda) | ruch Ludów Morza | ZMIENIONE: `openSeaEmbarkMoveCost(map)` |
+| 19 | src/game/warAllInCapital.ts `distanceField`, `navMoveCost` | szlak wojny AI przez morze | ZMIENIONE: jezioro nie jest szlakiem morskim |
+| 20 | src/game/auto-improvements.ts ~802, ~950 | liczenie nowych heksów terytorium (fort) | NIE DOTYCZY: to nie gate żeglugi, tylko liczenie terytorium; wybór łodzi idzie przez qualifier (pkt 7) |
+| 21 | src/game/ai*.ts | AI: osadnictwo nadmorskie i jednostki morskie | BRAK osobnej logiki „nadmorskiej” w ai.ts (grep: brak isCoastal/naval); ruch AI morski idzie przez moveCostFnForUnit (pkt 15) i warAllInCapital (pkt 19). NIE ZMIERZONO w grze (bez testu AI) |
