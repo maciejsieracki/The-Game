@@ -33054,3 +33054,6 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q133 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (bez zmian kodu)
 - **Q133=A** (szturm bez machin, remis po 150 rundach): uciekinierzy/rozbici liczą się jak polegli — szturm bez machin kończy się wygraną atakującego, gdy każdy obrońca jest martwy lub rozbity (zgodne z obecnym `_checkEnd`); remis po 150 rundach bez zmian. Zero dodatkowej pracy.
+
+## ECHO Q134 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
+- **Q134=A** (zgoda na FALĘ MAPOWĄ z jeziorami; kandydat 27774e07c, temat R-WEB-INTEG-LAKES-ON-RIVERS-FALA992-Q1): wdrożyć jeziora śródlądowe (Q131=C) na ROBOCZĄ teraz. Wykonanie: FALA 994 (dep3 + finalize), merge z aktualnym main 0acb3061b.
