@@ -1,0 +1,23 @@
+Efekt samego B5 (ebfb05805 bez B5 vs ce03de1b3 z B5), tryb reczny, produkcja (shim=0), rozkaz attack, 6 ziaren; poziom max
+
+## mieszana: Hastati 6 + Lucznik 4 vs Hastati 6 + Lucznik 4
+ziarno | rundy bez/z B5 | ciosy atk/obr bez | z | zywi atk/obr koniec bez | z | kroki komputera bez/z | IDENT?
+1 | 26 / 27 | 29 177 | 29 174 | 0 10 | 0 10 | 227 / 377 | ROZNE
+2 | 25 / 28 | 30 172 | 30 181 | 0 10 | 0 10 | 222 / 402 | ROZNE
+3 | 15 / 20 | 31 133 | 31 151 | 0 10 | 0 10 | 139 / 241 | ROZNE
+4 | 19 / 17 | 43 150 | 43 144 | 0 10 | 0 10 | 158 / 168 | ROZNE
+5 | 28 / 28 | 40 187 | 40 182 | 0 10 | 0 10 | 225 / 388 | ROZNE
+6 | 25 / 28 | 33 170 | 33 171 | 0 10 | 0 10 | 228 / 417 | ROZNE
+mediana rund bez B5 25.0 z B5 27.5 ; kroki komputera srednio bez 200 z 332
+wygrane obroncy bez B5 6 z B5 6 z 6
+
+## piechota lustro: Hastati 6 vs Hastati 6
+ziarno | rundy bez/z B5 | ciosy atk/obr bez | z | zywi atk/obr koniec bez | z | kroki komputera bez/z | IDENT?
+1 | 28 / 28 | 32 119 | 32 119 | 0 6 | 0 6 | 227 / 227 | IDENT
+2 | 32 / 32 | 56 175 | 56 175 | 2 6 | 2 6 | 159 / 159 | IDENT
+3 | 22 / 22 | 32 100 | 32 100 | 0 6 | 0 6 | 180 / 180 | IDENT
+4 | 27 / 27 | 31 122 | 31 122 | 0 6 | 0 6 | 203 / 203 | IDENT
+5 | 30 / 30 | 68 168 | 68 168 | 0 6 | 0 6 | 165 / 165 | IDENT
+6 | 28 / 28 | 42 123 | 42 123 | 0 6 | 0 6 | 216 / 216 | IDENT
+mediana rund bez B5 28.0 z B5 28.0 ; kroki komputera srednio bez 192 z 192
+wygrane obroncy bez B5 5 z B5 5 z 6

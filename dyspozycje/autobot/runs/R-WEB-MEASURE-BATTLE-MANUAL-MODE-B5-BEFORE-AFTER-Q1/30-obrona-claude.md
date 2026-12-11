@@ -1,3 +1,58 @@
+# RUNDA 4 (Operator SONNET 5.5 w obronie, odpowiedź na zarzuty Evaluatora r3 z commita e6bbbbe8c; kandydat f12ffbf9c) — 2026-12-11
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME (pomiar; zero zmian w gra/ i w testach repo)
+TEMAT: R-WEB-MEASURE-BATTLE-MANUAL-MODE-B5-BEFORE-AFTER-Q1
+GOAL: odpowiedzieć na 5 zarzutów Evaluatora r3; zmierzyć bazę 1a571aee1 w trybie ręcznym na poziomie maksymalnym (zarzut 2); przeliczyć tabelę K4 z surowych JSON (zarzut 5).
+ZMIANY/COMMIT: pomiary/bm3-run.sh (BM_ENTRY zamiast nadpisywania bm3-entry.ts), pomiary/bm3-step{A2,A3,E,E2,F}.sh (export BM_ENTRY), pomiary/bm4-base-manual.sh (nowy), pomiary/recheck-k4.py (nowy), dowody/r4-base-manual-attack-shim0.json (nowy), K1-harness.md (korekta opisu poziomu), ten raport. gra/ bez zmian. Kopie /home/user/vb-manr4-{base,cand} poza repo (usunięte po pracy).
+POZIOM MAKSYMALNY (r4): suwak prędkości indeks 9 (512×), trudność walki obu stron ×1,05 symetrycznie (BM_DIFF=1.05), cap 30 tur. Każdy rekord ma pola `diff` i `speedIdx`. Inne poziomy nie mierzone.
+
+## Odpowiedź na zarzuty Evaluatora r3
+1. PRZYJMUJĘ (sformułowanie), warunek mechanizmu potwierdzony kodem. Zarzut ma rację, że rozstrzygnięcie „BŁĄD GRY” dotyczy sceny bez grup. Sprawdzenie stanu domyślnego w kodzie: (a) grupa tworzona w fazie rozstawiania dostaje `_setGroupDoctrine(gid,'steady')` → `autoPlay=true` (battleScene.ts:19175–19186, 21187–21189); (b) grupa tworzona w bitwie (`_groupSelected`, l.21189–21193) dostaje `autoPlay=true`, o ile doktryna nie jest `manual`; (c) jednostka bez grupy → `_isUnitDoctrineAuto` = true (l.18932–18941). Wyjątek (`_fullMoveRuleActive` l.9511 przestaje działać) zachodzi WYŁĄCZNIE gdy gracz sam ustawi doktrynę grupy na `manual` (panel grupy, l.19511–19516). W stanie domyślnym warunek błędu ZACHODZI. Zmierzone: tylko w scenie (grupa bez doktryny). NIE ZMIERZONO w UI na żywo z grupą domyślną. Sformułowanie w raporcie zmienione z „BŁĄD GRY” na „błąd trybu ręcznego potwierdzony w scenie; w stanie domyślnym grupy warunek zachodzi (kod); UI NIE ZMIERZONO”.
+2. PRZYJMUJĘ i ZROBIONE. Baza 1a571aee1 w trybie ręcznym, rozkaz attack, produkcja (shim=0), poziom maksymalny, 6 ziaren × 2 składy = 12 bitew, 0 błędów strony, 0 timeoutów (`dowody/r4-base-manual-attack-shim0.json`, `pomiary/bm4-base-manual.sh`). Porównanie ze zmierzonymi wariantami (średnie na bitwę, tabela K4 r3 i przeliczenie z JSON):
+   | wariant (tryb ręczny, attack, max) | lustro A/O/L | mieszana A/O/L | ciosy gracza (lustro / mieszana) | zabici przez gracza (lustro / mieszana) |
+   |---|---|---|---|---|
+   | baza 1a571aee1 (R4) | 3/0/3 | 1/0/5 | 137 / 136 | 3,5 / 1,7 |
+   | B7 bez B5 ebfb05805 (r3) | 0/5/1 | 0/6/0 | 44 / 34 | 0,0 / 0,0 |
+   | B7+B5 ce03de1b3 (r3) | 0/5/1 | 0/6/0 | 44 / 34 | 0,0 / 0,0 |
+   | kandydat ed46 z MUTACJĄ nofmr (r3, NIE w repo) | 3/1/2 | 2/2/2 | 131 / 147 | 3,5 / 4,2 |
+   Wniosek: ręczna bitwa na bazie kończy się częściej wygraną gracza (4 z 12), a na wariantach B7 gracz nie wygrywa żadnej (0 z 12). Mutacja nofmr przywraca wyniki zbliżone do bazy. Pozostała różnica baza↔mutacja (np. obrona wygrywa 3 z 12 w mutacji, 0 w bazie) NIE ROZSTRZYGNIĘTA; zmiany B2–B4 są w wariancie B7 i nie są wydzielone osobno.
+   Ważne ograniczenie: ślad ONE_STRIKE (rozkaz ataku połykany) zmierzono na kandydacie (r3: 46/46 wywołań). Na bazie kod warunku jest ten sam (`_fullMoveRuleActive` 9329–9334, `_doAttack` 9315–9318, `_manualOrderStrike` 19412–19415 vs kandydat 19786), a mimo to gracz na bazie zadaje ciosy (65–203 na bitwę). Dlaczego ścieżka na bazie nie połyka ciosu: NIE ZMIERZONO. Stąd „błąd istnieje już w bazie” NIE JEST udowodnione.
+3. PRZYJMUJĘ i NAPRAWIONE. K1-harness.md: zdanie „trudność NIE ustawiana” dotyczy tylko harnessu r1/r2 (`bm`); r3 i r4 (`bm3`, `bm4`) ustawiają `BM_DIFF=1.05` (pole `diff` w każdym rekordzie). Sekcja „Poziom maksymalny” przepisana z rozróżnieniem wersji harnessu.
+4. PRZYJMUJĘ i NAPRAWIONE. `bm3-run.sh` przyjmuje wejście przez `BM_ENTRY` (domyślnie `bm3-entry.ts`) i kopiuje je do `tools/bm3-entry.ts`; źródło w `pomiary/` NIE jest nadpisywane. `bm3-stepA2/A3/E/E2/F.sh` używają `export BM_ENTRY=...` zamiast `cp ... bm3-entry.ts`. Zastrzeżenie: `bm3-stepA.sh` (r3, A: move, ziarna 1–2, plain/nofmr) nie ustawiał wejścia; użyty był plik w `pomiary/bm3-entry.ts` w chwili uruchomienia (zacommitowany `bm3-entry.ts` = `bm3b-entry.ts` bajt w bajt; które wejście było w pliku w chwili A — NIE ZMIERZONO, bo log nie zapisywał nazwy). Dane A (plain 21 ciosów gracza) zgadzają się z odtworzeniem Evaluatora (bm3c), co sugeruje, że wejście to bm3c/bm3b, ale nie jest to dowiedzione.
+5. PRZYJMUJĘ i SPRAWDZONO: `pomiary/recheck-k4.py` przelicza tabelę K4 WYŁĄCZNIE z surowych JSON w `dowody/` (zero symulacji). Wynik zgodny z tabelą r3 we wszystkich wierszach po użyciu pola `result.winner` (silnik) do klasyfikacji A/O/L. Pierwsza wersja skryptu klasyfikowała po liczbie żywych i dała błędne A/O/L (AUTO kandydat ziarno 4 ma `winner=obronca` przy 3 żywych atakujących i 3 obrońcach) — poprawiono. Ujawnione: pole `endHp.alive` liczy też jednostki rozbite, ale żyjące, więc kolumna „żywi” znaczy „nie-martwi”, nie „walczący”. Ponowne przebiegi przeglądarki dla mutacji nofmr na ziarnach 2–6 NIE wykonano (zarzut dotyczył przeliczenia, nie reprodukcji; dane istnieją w JSON).
+
+## Stan dowodów po rundzie 4
+- `pomiary/recheck-k4.py` (uruchomienie: `python3 -I pomiary/recheck-k4.py`) — wszystkie wiersze K4 z JSON.
+- `dowody/r4-base-manual-attack-shim0.json` — 12 bitew bazy w trybie ręcznym (max).
+- Poprzednie pliki dowodów r3 bez zmian.
+
+## WNIOSEK (język gry, r4)
+- Bitwa ręczna na bazie (12 bitew, poziom max): gracz wygrywa 4, limit tur 8, obrońca 0; gracz zabija średnio 3,5 jednostek w lustrze i 1,7 w mieszanej.
+- Na wariancie B7 (z i bez B5 identycznie w produkcji): gracz wygrywa 0 z 12, obrońca 11 z 12, gracz nie zabija nikogo. To jest REGRES względem bazy w trybie ręcznym i to właśnie zobaczy gracz.
+- Mutacja nofmr (NIE w repo) przywraca większość wygranych gracza (5 z 12). Czyli główna część regresu zgadza się z mechanizmem połykania ciosu, ale nie wszystko i nie jest to poprawka.
+- Efekt samego B5: zmierzony w r3 (ebfb vs ce03de1b3) — brak różnicy w lustrze, różnica długości bitwy w mieszanej. Nie zmieniono.
+- Czy komputer dubluje ruchy gracza: w r3 śladem nie zaobserwowano; NIE ZMIERZONO ponownie w r4.
+- Balans „obrońca wygrywa 9/10” z r2 jest w trybie ręcznym NIEWIARYGODNY: wynika z wariantów z połykaniem ciosu. Do ponownego oceny po poprawce.
+
+## BLOKADY / NIE ZMIERZONO (r4)
+- Ślad połykania ciosu na bazie (dlaczego na bazie ciosy gracza są) — NIE ZMIERZONO.
+- Wersja wdrożona na ROBOCZEJ i UI z grupą domyślną — NIE ZMIERZONO.
+- Pozostałe ziarna mutacji nofmr w przeglądarce — NIE PONOWIONO (dane z r3 JSON).
+- Baza vs kandydat ed46 plain attack 6×2 — NIE ZMIERZONO (kandydat ed46 mierzony tylko na ziarnach 1–2 i w mutacji).
+- Poziom maksymalny poza indeksem 9 i ×1,05: NIE ZMIERZONO.
+
+## UWAGI-DLA-ORKIESTRATORA (r4)
+- Temat naprawczy połykania ciosu (ONE_STRIKE przy rozkazie ataku) nadal wart założenia, ale z zastrzeżeniem: dowód na kandydacie; na bazie mechanizm nie jest zrozumiany. Pierwszy krok tematu: zlokalizować, czemu na bazie ciosy są.
+- Wynik r2 („obrona wygrywa 9/10”) i wnioski balansowe z r1–r3 traktować jako nieważne do poprawki.
+
+RUNDY: 4/5 (Operator SONNET 5.5; uzasadnienie: trzy nieudane rundy poprzednie; Haiku odkładał zakres).
+NASTĘPNY KROK: Evaluator → Final Control (ten sam ID, czubek = commit tej rundy).
+DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+# HISTORIA — runda 2 i 3 (wcześniejsze raporty obrony)
+
 STATUS: PASS-WITH-NOTES
 DOMAIN: GAME (pomiar; zero zmian w gra/ i w testach repo)
 TEMAT: R-WEB-MEASURE-BATTLE-MANUAL-MODE-B5-BEFORE-AFTER-Q1
