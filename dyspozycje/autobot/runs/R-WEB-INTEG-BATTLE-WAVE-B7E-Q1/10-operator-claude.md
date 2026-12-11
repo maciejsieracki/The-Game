@@ -33,7 +33,7 @@ TESTY (surowe wyniki z tego worktree, HEAD = merge):
   - battle-siege-archers-advance-when-infantry-frozen-test (przeglądarka): PASS (10 sond/fixture, 8 pełnych bitew presetu), exit 0
   - battle-defeat-survivor-retreat-browser-test: BROWSER PASS, exit 0
   - battle-manual-melee-browser-test: exit 0
-  - battle-line-advance-uniform-browser-test: exit 0, errors [] 
+  - battle-line-advance-uniform-browser-test: exit 0, errors []
   - vite build --outDir /home/user/vb-integb7e-out (poza repo): exit 0, built in 13.46 s
   NIE URUCHOMIONO: testy map/rzek (zgodnie z dispatchem: FALA 992 ma własne bramki); ids-leak-audit i entity-card-contract (przedistniejące czerwone, nie naprawiano — nie uruchamiano w tej rundzie).
   NIE ZMIERZONO: poziom maksymalny suwaków (nie dotyczy testów bitewnych w tym zestawie poza domyślnymi konfiguracjami testów).
