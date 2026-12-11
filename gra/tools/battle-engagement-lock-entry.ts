@@ -423,6 +423,31 @@ async function runScenario(name: string): Promise<any> {
       scene._doRangedAttack(a, d, () => {}, 1); await wait(1500);
       return { ammoAfterTwoShots: a.ammoLeft };
     }
+    // R-WEB-BATTLE-SIEGE-ARCHERS-ADVANCE-WHEN-INFANTRY-FROZEN-FIX-Q1: piechota atakujacego zamrozona pod murem (M2, brama zamknieta),
+    // lucznicy atakujacego (steady) za nia maja wyjsc na pozycje strzalu i strzelac -- nie stoja w miejscu.
+    case 'siege-archers-advance-frozen': {
+      const F = [mkBU('atk', 'FxMelee', 1000), mkBU('atk', 'FxMelee', 1000), mkBU('atk', 'FxMelee', 1000)];
+      const X = [mkBU('atk', 'FxArcher'), mkBU('atk', 'FxArcher'), mkBU('atk', 'FxArcher')];
+      const W = mkBU('def', 'FxArcher');
+      const scene = makeScene([...F, ...X], [W]); const [f1, f2, f3] = scene.atk.slice(0, 3); const [x1, x2, x3] = scene.atk.slice(3); const [w] = scene.def;
+      for (const x of [x1, x2, x3]) x.unitDoctrine = 'steady';
+      scene.siegeWallCol = 40; scene.siegeGateCol = 40; scene.siegeGateRow = R; scene.gateOpen = false;
+      scene.wallTileHp = new Map(Array.from({ length: 11 }, (_, i) => [70 + i, 300]));
+      w.onWallWalkway = true; w.ammoLeft = 30;
+      parkAll(scene);
+      const FZ = Number(q.get('fz') ?? '38'); const AC = Number(q.get('ac') ?? '30');
+      // jedna piechota pod murem na linii strzelcow (pozostale daleko, nie blokuja); strzelcy wokol niej
+      place(scene, f1, FZ, R); place(scene, f2, FZ, R - 6); place(scene, f3, FZ, R + 6);
+      place(scene, x1, AC, R - 1); place(scene, x2, AC, R + 1); place(scene, x3, AC, R - 2);
+      place(scene, w, 40, R);
+      const { ev } = instrument(scene);
+      const archerIds = new Set([x1, x2, x3].map(x => x.bu.id));
+      for (let i = 0; i < 8; i++) await turn(scene, [...scene.atk, ...scene.def]);
+      const shots = ev.filter(e => e.t === 'ranged' && archerIds.has(e.id)).length;
+      const ne = scene._nearestEnemy(x1);
+      const dbg = { step: scene._bestForwardStep(x1, ne), stay36: scene._rangedFiringStepStaysBehindMelee(x1, 36), stay37: scene._rangedFiringStepStaysBehindMelee(x1, 37), moveLeft: x1.moveLeft, dead: !!x1.dead, routed: !!x1.routed, ne: ne ? [ne.q, ne.r] : null, siegeRestrFront: scene._siegeApproachRestricted(f1), log: (scene.log ?? []).slice(-6) };
+      return { dbg, range: x1.range ?? x1.bu.range, archerCols: [x1, x2, x3].map(x => x.q), archerShots: shots, frontCols: [f1, f2, f3].map(f => f.q), wallDefHp: w.bu.hp };
+    }
     default: throw new Error('nieznany scenariusz ' + name);
   }
 }

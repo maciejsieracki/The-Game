@@ -8741,10 +8741,15 @@ export class BattleScene {
   /** A shooter may close to a firing tile while staying behind the melee line. */
   private _rangedFiringStepStaysBehindMelee(ru: RuntimeBattleUnit, candidateCol: number): boolean {
     if (this._effectiveMetaForUnit(ru).doctrine !== 'steady' || !ru.rangedBase || ru.mounted) return false;
+    // R-WEB-BATTLE-SIEGE-ARCHERS-ADVANCE-WHEN-INFANTRY-FROZEN-FIX-Q1: piechota zamrozona przez
+    // blokade M2 pod murem (_siegeApproachRestricted) nie jest "linia" dla lucznikow -- inaczej
+    // lucznicy atakujacego czekaja za nieruchoma piechota w nieskonczonosc (remis po 150 rundach).
     const allies = (ru.side === 'atk' ? this.atk : this.def)
       .filter(u => !u.dead && !u.fadingOut && !u.removed && !u.routed
-        && !u.mounted && !u.rangedBase && !isSiegeUnit(u.bu));
-    if (allies.length === 0) return false;
+        && !u.mounted && !u.rangedBase && !isSiegeUnit(u.bu)
+        && !this._siegeApproachRestricted(u));
+    // Brak "linii" (cala piechota zamrozona przez M2) -> nie ma czego pilnowac: krok dozwolony.
+    if (allies.length === 0) return true;
     const progress = (col: number): number => ru.side === 'atk' ? col : -col;
     const nearestMeleeRowGap = Math.min(...allies.map(u => Math.abs(u.r - ru.r)));
     const meleeLane = allies.filter(u => Math.abs(u.r - ru.r) === nearestMeleeRowGap);
