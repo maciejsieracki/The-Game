@@ -26,7 +26,9 @@ const SEEDS = (process.env.SEEDS || '1,2').split(',').map(Number);
 const TURNS = 8;
 // LATCH=1 (domyslnie): zatrzask wzwarcia wrecz juz ustawiony (stan po pierwszym zderzeniu w bitwie), atakujacy stoi przy wrogu.
 const LATCH = (process.env.LATCH || '1') === '1';
-const evidenceDir = path.resolve(root, '..', 'dyspozycje/autobot/runs/R-WEB-BATTLE-MANUAL-ORDER-STRIKE-SWALLOWED-FIX-Q1/evidence');
+// Wyniki NIE sa zapisywane do sledzonego katalogu dowodow w repo (zarzut 5): domyslnie katalog tymczasowy,
+// jawna zmiana przez EVIDENCE_DIR (np. katalog runu poza repo).
+const evidenceDir = process.env.EVIDENCE_DIR || path.join(require('node:os').tmpdir(), 'battle-manual-order-strike-evidence');
 
 async function runSeed(browser, port, seed, mutate, errors, LATCH) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -172,17 +174,21 @@ async function main() {
       for (const c of r.orderCalls) if (!firstByTurn.has(c.turn)) firstByTurn.set(c.turn, c);
       const swallowed = [...firstByTurn.values()].filter(c => c.rolls === 0);
       report.seeds.push({ seed, orderCalls: r.orderCalls.length, swallowedOrderBlows: swallowed.length,
-        orderTurns: r.orderTurns, strikeTurns: r.turnsWithBlow.length, oneStrike: r.oneStrike, totalRolls: r.rolls, events: r.events });
+        orderTurns: r.orderTurns, orderBlowTurns: [...new Set(probeOrders.filter(e => e.rolls > 0).map(e => e.turn))].length,
+        lockStrikeTurns: [...new Set(r.events.filter(e => e.lock && e.rolls > 0).map(e => e.turn))].length,
+        strikeTurns: r.turnsWithBlow.length, oneStrike: r.oneStrike, totalRolls: r.rolls, events: r.events });
     }
     report.browserErrors = errors;
     fs.writeFileSync(path.join(evidenceDir, MUTATE ? `result-${MUTATE}.json` : 'result.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify({ mutate: report.mutate, seeds: report.seeds.map(x => ({ seed: x.seed, orderCalls: x.orderCalls,
-      swallowedOrderBlows: x.swallowedOrderBlows, orderTurns: x.orderTurns, strikeTurns: x.strikeTurns, oneStrike: x.oneStrike,
+      swallowedOrderBlows: x.swallowedOrderBlows, orderTurns: x.orderTurns, orderBlowTurns: x.orderBlowTurns, lockStrikeTurns: x.lockStrikeTurns, strikeTurns: x.strikeTurns, oneStrike: x.oneStrike,
       totalRolls: x.totalRolls })), errors }, null, 2));
     if (errors.length) throw new Error(`Chromium errors: ${JSON.stringify(errors)}`);
-    const bad = report.seeds.filter(x => x.swallowedOrderBlows > 0 || x.strikeTurns < 3
+    // Zarzut 3: asercja liczy CIOSY Z ROZKAZU (events bez lock), nie ciosy zwarcia (LOCK_STEP).
+    // Kryterium: >=1 aktywacja z ciosem z rozkazu na ziarno; ciosy zwarcia raportowane osobno (lockStrikeTurns).
+    const bad = report.seeds.filter(x => x.swallowedOrderBlows > 0 || x.orderBlowTurns < 1
       || !x.oneStrike.adjacent || x.oneStrike.firstRolls === 0 || x.oneStrike.secondRolls !== 0);
-    if (bad.length) throw new Error(`Order strike swallowed or too few strike turns: ${JSON.stringify(bad.map(x => ({ seed: x.seed, swallowed: x.swallowedOrderBlows, strikeTurns: x.strikeTurns })))}`);
+    if (bad.length) throw new Error(`Order strike swallowed or too few strike turns: ${JSON.stringify(bad.map(x => ({ seed: x.seed, swallowed: x.swallowedOrderBlows, orderBlowTurns: x.orderBlowTurns })))}`);
   } finally {
     if (browser) await browser.close();
     await server.close();

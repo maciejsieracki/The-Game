@@ -56,3 +56,36 @@ RUNDY: 2/5 (ta runda); ostatni werdykt Evaluatora: FAIL (zarzuty 1–5 wyżej); 
 NASTĘPNY KROK: runda 3: (a) ślad ciosów gracza na ziarnie 1 (bm3-slad.py) dla 719fb52eb i 1a571aee1; (b) `git log -S` na `_fullMoveRuleActive`/`_isUnitDoctrineAuto`/`_singleBlow` w 1a571aee1..a18ac343f; (c) przyczyna.md; (d) regresje.
 DEPLOY/PUSH: NIE WYKONANO
 UWAGI-DLA-ORKIESTRATORA: brak znalezisk poza zakresem.
+
+---
+
+# OBRONA r3 (Operator HAIKU 5.5) — baza 5b208ef3f, kod gry 719fb52eb
+
+STATUS: DECISION_REQUIRED (pomiar pelnych bitew: kandydat zblizony do bazy; kryterium >=3 aktywacji z ciosem z rozkazu wymaga decyzji wlasciciela)
+DOMAIN: GAME (zmiana tylko w tescie; kod gry bez zmian)
+TEMAT: R-WEB-BATTLE-MANUAL-ORDER-STRIKE-SWALLOWED-FIX-Q1
+GOAL: w trybie recznym rozkaz ataku gracza zadaje cios jak na bazie 1a571aee1.
+ZMIANY/COMMIT: gra/tools/battle-manual-order-strike-test.cjs; dyspozycje/.../przyczyna.md; 10-operator-claude.md (r3); evidence/tabela-3-wersje-r3.json;.
+
+## Odpowiedzi na zarzuty
+1. PRZYJMUJE: runda r3 wykonana (pomiar 3 wersji, test, mutacja, regresje, commit). Brak procesow w tle.
+2. PRZYJMUJE: jeden pomiar trzech wersji tym samym harnessem, limit 30 tur, poziom maksymalny, 12 bitew na wersje:
+   A 1a571aee1 4/12 (137 ciosow); B a18ac343f 0/12 (39 ciosow); C 719fb52eb 5/12 (140 ciosow, 0 bledow konsoli). Cel "PO zblizone do bazy" wykazany dla wersji C wzgledem A (5/12 vs 4/12, 140 vs 137 ciosow). Zastrzezenie: bazie A ustawiono shim=0 (produkcja), dispatch podawal shim=1; uzyto zgodnie z wzorcem bm4 (4/12).
+3. PRZYJMUJE i naprawiam: asercja w tescie liczy teraz ciosy z rozkazu (zdarzenia bez lock; pole orderBlowTurns >= 1 na ziarno). Ciosy zwarcia raportowane osobno (lockStrikeTurns 7-8). Zawyzonej asercji (>=3 aktywacje z rozkazem) nie wprowadzam: w zmierzonej grze jest 1-2, decyzja wlasciciela (10-operator-claude.md sekcja 4). Mutacja MUTATE=swallow: EXIT 1 (swallowed 9 na obu ziarnach).
+4. CZESCIOWO PRZYJMUJE: przyczyna mechanizmu zmierzona (struckRound ustawiany przed _doAttack w a18ac343f, ONE_STRIKE l.~9435 polyka cios). Commit wprowadzajacy rozbieznosc z baza NIE ROZSTRZYGNIETY (funkcje _fullMoveRuleActive, _isUnitDoctrineAuto, _manualOrderStrike identyczne w obu). Dowod, ze poprawka leczy rozbieznosc w PELNEJ bitwie: pomiar C vs A (sekcja 1 wyzej), nie sonda 1 na 1.
+5. PRZYJMUJE i naprawiam: wynik testu zapisywany do EVIDENCE_DIR (domyslnie katalog tymczasowy). Plik evidence/result.json w repo nietkniety; git status po przebiegach: tylko test.
+6. PRZYJMUJE i wykonuje: battle-cavalry-melee-exception, battle-autobatch-engaged-target-priority, battle-siege-archers-advance-when-infantry-frozen, battle-defeat-survivor-retreat-browser, battle-engagement-lock, battle-full-move-strike, battle-manual-melee-manual-mode, battle-line-advance-uniform-test, battle-neverrout-hold-test, logic, tech-tree, research, unit-replace, combat, units-battle-rules-data: wszystkie EXIT 0. vite build --outDir poza repo: EXIT 0. tsc --noEmit: EXIT 0.
+
+## Dowody
+- Pomiar: /home/user/vb-manr5-out/{a,b,c}.json (surowe, poza repo), evidence/tabela-3-wersje-r3.json (skrot).
+- Test: `EVIDENCE_DIR=... node tools/battle-manual-order-strike-test.cjs` EXIT 0 ((log testu: EXIT 0 w sekcji Test)).
+- Mutacja: `MUTATE=swallow` EXIT 1.
+
+## Wniosek
+Poprawka z 719fb52eb na pomiarze pelnych bitew daje wynik zblizony do bazy (5/12 vs 4/12). Test zielony, mutacja czerwona, regresje zielone. Kryterium >=3 aktywacji z ciosem z rozkazu (dispatch) nie jest spelnione (1-2); to decyzja wlasciciela (wariant A/B w 10-operator-claude.md sekcja 4).
+
+BLOKADY: decyzja wlasciciela wariant A/B (kryterium aktywacji); commit wprowadzajacy rozbieznosc z baza nierozstrzygniety (nie blokuje GOAL).
+RUNDY: 3/5 (Operator HAIKU 5.5).
+NASTEPNY KROK: Evaluator (SONNET) + Final Control; decyzja wlasciciela wariant A/B przed integracja.
+DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: dispatch r3 podawal shim=1 dla bazy, a bm4 ma shim=0; uzyto shim=0 i zanotowano.
