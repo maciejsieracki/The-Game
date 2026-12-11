@@ -1,36 +1,22 @@
 STATUS: FAIL
 DOMAIN: GAME (pomiar; zero zmian w gra/)
 TEMAT: R-WEB-MEASURE-BATTLE-MANUAL-MODE-B5-BEFORE-AFTER-Q1
-GOAL: zmierzyc, jak B5 zmienia bitwe reczna wzgledem bazy (tury, rozkazy, wynik, straty, brak dublowania ruchow przez komputer); >=6 ziaren, >=2 sklady.
-ZMIANY/COMMIT: kandydat a1fe4356b, baza ed46bfefe. `git merge-base --is-ancestor ed46bfefe a1fe4356b` = OK. `git diff --stat`: 13 plikow, 490 wstawien, wszystkie pod dyspozycje/autobot/runs/R-WEB-MEASURE-BATTLE-MANUAL-MODE-B5-BEFORE-AFTER-Q1/ (allowlista OK, gra/ nietkniete).
-TESTY:
-- tsc / 5 bramek referencyjnych: NIE URUCHOMIONO, bo gra/ bez zmian (diff nie dotyka kodu gry).
-- Przeliczenie tabeli: `node pomiary/bm-analyze.cjs dowody/cand-shim0.json dowody/base-shim1.json dowody/base-shim0.json` dziala i odtwarza k4-tabela.md (cand lustro move 0/5/1, tury 26.83, obronca zywy 6.00).
-- Harness zmieniony po rundzie 1 (bm-entry.ts: endAlive; bm-measure.cjs) NIGDY nie uruchomiony; kopie /home/user/vb-bmq1-base i -cand nie istnieja (jest tylko vb-bmq1-out). Zmiana nieprzetestowana, brak nowych danych.
-
-## Ocena zarzutow (obrona przyjela wszystkie)
-1 (naglowek K4 odwrocony): ODDAL, zamkniete. Poprawione i sprawdzone przeliczeniem.
-2 (ciosy = wywolania, brak HP): wniosek wycofany, ale brak HP/obrazen/zabitych nadal uniemozliwia wnioski o sile komputera. Otwarte jako BLOKADA.
-3 (obronca bez strat 24/24 na kandydacie): ODDAL jako uwaga, lecz to najwazniejsze znalezisko: moze byc blad gry. Przyczyna NIEROZSTRZYGNIETA.
-4 (move == attack w lustrze, brak atrybucji): uwaga. Cel "komputer nie dubluje ruchow gracza" NIEWYKAZANY.
-5 (stan koncowy z poczatku ostatniej rundy): NAPRAW tylko w kodzie, bez przebiegu. Dane w tabeli nadal zanizaja straty o ostatnia runde. Otwarte.
-6 (zakres tur): ODDAL, poprawione w tekscie.
-7 (brak AUTO i kopii baza+tylko B5): NAPRAW, NIE naprawione. Pomiar mierzy cala fale B2-B6, nie B5; to istota GOAL.
-8 (poziom maksymalny): NAPRAW, NIE naprawione. speedMul 8 to mnoznik harnessu, nie suwak gry (indeks 9); trudnosc AI nie ustawiona; zasada testowania na maksimum niespelniona.
-
-## Uzasadnienie werdyktu
-GOAL (efekt B5 przed/po) nie osiagniety: B5 nie wyodrebniono (7), brak odniesienia AUTO, nie spelniono zasady testowania na poziomie maksymalnym (8), metryka strat zaniza ostatnia runde (5), brak HP (2). Dispatch zakazywal odkladania zakresu, a obrona zostawia kroki orkiestratorowi. Obserwacja "obronca nie traci jednostek 24/24" jest wartosciowa, ale bez HP nie odroznia bledu gry od artefaktu harnessu. Raport uczciwie oznacza NIE ZMIERZONO, jednak zakres niezrealizowany, wiec FAIL, nie PASS-WITH-NOTES.
-
-## BLOKADY
-Zarzuty 5 (przebieg), 7, 8; zarzut 2 (HP) potrzebny do rozstrzygniecia 3.
-
-## RUNDY
-Final Control po rundzie 2/5 (obrona). Pozostaje do 3 rund.
-
-## NASTEPNY KROK
-Runda Operatora z TYM SAMYM ID: odtworzyc kopie poza repo (base, cand, baza+B5-only, AUTO), dodac HP/zabici do harnessu, uruchomic z endAlive przy maksymalnych ustawieniach (suwak predkosci 9, najwyzsza trudnosc AI), wyjasnic anomalie obroncy (KANDYDAT-BLAD-GRY, bez pytania do wlasciciela).
-
-## UWAGI-DLA-ORKIESTRATORA
-Anomalia "obronca bez strat na kandydacie ed46bfefe (24/24)" moze byc bledem gry (ciosy gracza bez skutku); po potwierdzeniu z HP warto zalozyc temat R-WEB-*.
-
+GOAL: zmierzyc efekt B5 w bitwie recznej (przed/po) i rozstrzygnac anomalie "obronca bez strat" (BLAD GRY vs ARTEFAKT HARNESSU), >=6 ziaren, >=2 sklady, poziom maksymalny.
+ZMIANY/COMMIT: kandydat 29a059e5e; baza af68cf665 jest przodkiem (merge-base --is-ancestor: TAK). git diff --stat af68cf665..29a059e5e: tylko runs/<ID>/** (10-operator, 30-obrona, K1-harness, dowody/r2-*, pomiary/*); poza allowlista 0 plikow; gra/ bez zmian. Ostatni commit 29a059e5e dodaje tylko tekst (30-obrona, K1-harness) - ZERO nowych przebiegow w rundzie 3.
+TESTY: tsc i 5 bramek referencyjnych NIE URUCHOMIONE - gra/ identyczne z baza, temat to pomiar bez zmian kodu; brak wplywu. Przebiegi Chromium nie powtorzone: nowych danych brak, ocena na surowych JSON r2 (cand-shim0 i base-shim1) i tabeli r2-k4-tabela.md.
+OCENA ZARZUTOW (nr wg Evaluatora):
+1 (krok 2, brak wniosku BLAD/ARTEFAKT, brak sladu ataku na 2 ziarnach): NAPRAW. Obrona dala hipoteze _isUnitDoctrineAuto (battleScene.ts:18932) wprost oznaczona jako NIEZWERYFIKOWANA, slad tylko dla ziarna 1, ziarno 2 brak. Wniosku jednoznacznego brak.
+2 (kontrola AUTO): NAPRAW. Niewykonana trzecia runda z rzedu.
+3 (efekt samego B5, ebfb05805 vs ce03de1b3): NAPRAW. Niewykonany; porownanie kandydat(shim0) vs baza(shim1) miesza B2-B6 i shim.
+4 (poziom maksymalny): NAPRAW. speed=8 to mnoznik zegara harnessu, nie indeks suwaka 9; trudnosc AI x1,05 nieustawiona; narusza stala zasade testowania na maksimum.
+5 (jeden sklad): NAPRAW. Zmierzone tylko lustro Hastati 6 vs 6; wymagane 2 sklady (piechota+lucznicy).
+6 (move==attack na kandydacie): ODDAL jako uwaga. Wyjasnienie obrony (brak zabic, wiec brak ponownego wydania rozkazu; baza roznicuje tryby) jest wiarygodne, ale nieweryfikowane przebiegiem ani dowodem w kodzie.
+7 (wniosek "0/6 vs 4/6", brak wniosku koncowego, hipoteza bez dowodu): NAPRAW. Porownanie roznych konfiguracji; wniosek koncowy w jezyku gry nie jest rozstrzygniety.
+8 (K1-harness.md nieaktualny): ODDAL. Obrona dopisala 5 linii o polach HP - zalatane.
+9 (odlozenie krokow 3-5): NAPRAW. Dispatch zakazuje odkladania zakresu; obrona przyznaje, ze to blad Operatora, i kroki 3-5 nadal nie wykonane.
+USTALENIA POZYTYWNE: harness HP/obrazen dziala; anomalia "obronca bez strat" NIE jest artefaktem liczenia zywych (55,5 obrazen gracza rozlozone na 6 jednostek, obronca konczy z 172,5 z 228 HP) - wartosciowe, uczciwie opisane z zaznaczeniem NIE ZMIERZONO.
+BLOKADY (do wykonania w rundzie 4, bez dalszego odkladania): (a) potwierdzic lub obalic hipoteze _isUnitDoctrineAuto/_fullMoveRuleActive przebiegiem na kandydacie, 2 ziarna z sladem kazdego ataku gracza; jednoznaczny wniosek BLAD GRY (plik:linia) / ARTEFAKT; (b) kontrola AUTO obie wersje, ziarna 1-6; (c) ebfb05805 vs ce03de1b3 w trybie recznym; (d) poziom maksymalny (suwak indeks 9, trudnosc AI x1,05 symetrycznie); (e) drugi sklad piechota+lucznicy; (f) wniosek koncowy w jezyku gry.
+RUNDY: 3/5 zuzyte (po FC); werdykt FC r3: FAIL. Operator HAIKU - nie dwie nieudane rundy Haiku nie uzasadniaja zmiany modelu automatycznie, ale to juz trzecia nieudana runda tego samego ID; decyzja o Sonnet na Operatorze nalezy do orkiestratora z pisemnym uzasadnieniem (limit: >=2 nieudane rundy Haiku spelniony).
+NASTEPNY KROK: runda 4 z tym samym ID, zakres a-f w calosci; przebiegi dlugie przez nohup + odpytywanie; commit po kazdym kroku.
 DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: jesli hipoteza _isUnitDoctrineAuto (battleScene.ts:18932) sie potwierdzi, to blad gry wspolny dla bazy i kandydata - osobny temat R-WEB-*, bez pytania ABC (blad, nie decyzja). Kryteria co do liczb w raporcie operatora pochodza z r2-k4-tabela.md; nie weryfikowane na nowo.
