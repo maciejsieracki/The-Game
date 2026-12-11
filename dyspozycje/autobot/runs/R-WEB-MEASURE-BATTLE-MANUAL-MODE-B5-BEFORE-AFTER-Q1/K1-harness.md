@@ -27,11 +27,13 @@ Zależności: `npm ci --ignore-scripts` w kopii kandydata; baza używa tego same
   i sposobu obejścia. Dlatego raportowany jest też stall bazy i dokładnie ten wariant, który go wyjaśnia.
 
 ## Poziom maksymalny (ZASADA TESTOWANIA)
-- Prędkość: `speedMul = 8` (mnożnik zegara wirtualnego ustawiany w harnessie, jak w repro/B7). Nie jest to
-  suwak gry; suwak prędkości bitwy w grze ma indeks maksymalny 9 — NIE ZMIERZONO, czy wyniki (rundy, straty,
-  zwycięzca) zależą od mnożnika; mnożnik nie zmienia logiki walki, tylko tempo zegara.
-- Trudność AI (×1,05 symetrycznie z poprzedniej rundy) NIE jest w tym harnessie ustawiana: bitwa testowa
-  nie przenosi poziomu trudności kampanii. NIE ZMIERZONO.
+- [R4 — KOREKTA: ten opis dotyczy harnessu r1/r2 (`bm`), NIE r3/r4 (`bm3`).] Prędkość r1/r2: `speedMul = 8`.
+  Prędkość r3/r4 (`bm3`, `bm4`): `speedIdx = 9` (`_setSpeedIdx(9)` = 512×, indeks maksymalny suwaka); oba parametry
+  to tempo zegara wirtualnego, nie logika walki. Wpływ mnożnika na wyniki: w r3 zmierzony tylko na ziarnie 1
+  (speed 8×/trudność 1,0 vs indeks 9/1,05: 28 rund i 0 zabitych obrońców w obu; ciosy gracza 39 → 32). NIE ZMIERZONO na pozostałych ziarnach.
+- Trudność AI: w r1/r2 NIE ustawiana (bitwa testowa nie przenosi poziomu trudności kampanii). W r3 i r4 ustawiana
+  przez `BM_DIFF=1.05` = `attackerDifficultyCombatMult` = `defenderDifficultyCombatMult` = 1,05 (symetrycznie, mnożnik
+  walki obu stron). Każdy rekord JSON z r3/r4 ma pole `diff` — to jest źródło prawdy dla poziomu.
 - Składy: 6 ziaren × 2 składy (piechota lustro; piechota + łucznicy) × 2 tryby rozkazów.
 
 ## Bramki i wyniki
