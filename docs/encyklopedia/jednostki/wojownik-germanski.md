@@ -30,10 +30,15 @@ Wojownik germański to jednostka typu **Wręcz** z epoki **Żelazo**. Unikalna d
 - **Ruch:** 3 (mapa) / 4 (bitwa)
 - **Zasięg:** 2 heksów
 - **Siła w polu:** 37
+### Walka: zasięg wręcz i rzut
+- **Zasięg wręcz:** 1 heks
+- **Rzut:** siła 4, 4 pociski; po wyczerpaniu pocisków walczy wręcz
+
 ### Countery i taktyka
 - Bonus vs włócznik: **+15%**
 - Słabsza od strony: masowe dystansowce z tyłu
 - W bitwie ręcznej: trzymaj linię, nie rozdzielaj na pojedyncze walki
+- W bitwie najpierw rzuca wszystkie frameae (oszczepy), potem walczy wręcz
 **Powiązane:** Rekrutacja · Walka · Wręcz
 
 ---

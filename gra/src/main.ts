@@ -53,6 +53,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Imports
 
+import { isHybridThrower, unitEngineStats } from './ui/unitEngineStats';
 import {
   exportSharedWarEpisodes,
   importSharedWarEpisodes,
@@ -7415,6 +7416,10 @@ async function boot(): Promise<void> {
       const status = unitCardStatusFields(u);
       const combat = unitCardCombatFor(u, def);
       const zasieg = normFieldVal(def['Zasi\u0119g'] ?? def['Zasieg'], 0);
+      const defRec = def as unknown as Record<string, unknown>;
+      const esDef = unitEngineStats(defRec);
+      const rzut = isHybridThrower(defRec, esDef.atakDystansowy)
+        ? { sila: esDef.atakDystansowy, pociski: Number(defRec['Ilość pocisków']) } : undefined;
       const expanded = unitSideDetailExpanded;
       const stackState = !opts.readOnly && isMe(u.ownerId)
         ? buildArmyStackHudStateInner()
@@ -7428,6 +7433,7 @@ async function boot(): Promise<void> {
         r: u.r,
         ruchLeft: u.ruchLeft,
         ruchMax: u.ruch,
+        rzut,
         combat,
         hp: u.hp,
         category: u.category,

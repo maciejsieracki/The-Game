@@ -28,10 +28,28 @@ const CASES = [
       ['killedWhileRouted >= 2', r.killedWhileRouted >= 2, r.killedWhileRouted],
       ['def zabitych >= 5', r.def.killed >= 5, r.def.killed],
     ] },
+  // R-WEB-BATTLE-ENGAGEMENT-LOCK-RANGED-CORE-Q1 r3 (model zblokowania, Z1): zwarte jednostki nie odskakuja, wiec rozbici sa w zasiegu zwyciezcow
+  // i poscig dobija ich niemal wszystkich (zmierzone na kandydacie: ziarna 1,2,3,5,6,7 -> 0 uciekinierow na krawedzi, 0 poza krawedzia; ziarno 4 -> 2).
+  // Asercja "fledAtEdge > 0" zalezala od STAREJ reguly (po ciosie jednostka odchodzi) i jest tu zastapiona: kazdy, kto uciekl, dobiegl do krawedzi
+  // WLASNEJ strony (fledNotAtEdge === 0), a wszyscy rozbici sa albo dobici, albo dobiegli (suma = liczba jednostek, sprawdzana wyzej).
   { name: 'przewaga 2:1 wrecz', atk: 'Hastati:20', def: 'Hastati:10', seed: 1, loser: 'def',
     expect: (r, c) => [
-      ['wszyscy uciekinierzy dobiegli do krawedzi swojej strony', r.fledNotAtEdge === 0 && r.fledAtEdge > 0, [r.fledAtEdge, r.fledNotAtEdge]],
+      ['kazdy uciekinier dobiegl do krawedzi swojej strony (zblokowanie: moze byc 0 uciekinierow, wtedy wszyscy rozbici dobici)', r.fledNotAtEdge === 0 && (r.fledAtEdge > 0 || r.def.killed === r.def.total), [r.fledAtEdge, r.fledNotAtEdge, r.def.killed, r.def.total]],
       ['poscig piechoty: ataki na routed >= 10 (po zmianie 22-24, przed 0)', r.attacksOnRouted >= 10, r.attacksOnRouted],
+    ] },
+  // B3 (R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1, r3): przypadek Hastati:20 vs Hastati:10 ziarno 4 mial na bazie BATLOCK-r3 2 uciekinierow
+  // na krawedzi (zmierzone r3 na 10 ziarnach 1-10: baza 1/10 ziaren z uciekinierami [ziarno 4, bitwa 30 rund], kandydat 0/10 -- wszyscy rozbici dobici,
+  // bitwy krotsze: 12-19 rund vs 16-30). Obie strony to hybrydy: salwa + zblokowanie skracaja bitwe i rozbici gina w pogoni (Q107=A: rozbici zwykle gina) --
+  // kierunek zachowany i wzmocniony, wiec ten przypadek nie moze juz wymagac uciekinierow. Reguly dla uciekinierow chroni scisle przypadek bez hybryd nizej.
+  { name: 'przewaga 2:1 wrecz (hybrydy, ziarno 4: rozbici dobici, Q107=A)', atk: 'Hastati:20', def: 'Hastati:10', seed: 4, loser: 'def',
+    expect: (r, c) => [
+      ['kazdy uciekinier dobiegl do krawedzi swojej strony (albo wszyscy rozbici dobici)', r.fledNotAtEdge === 0 && (r.fledAtEdge > 0 || r.def.killed === r.def.total), [r.fledAtEdge, r.fledNotAtEdge, r.def.killed, r.def.total]],
+    ] },
+  // Mechanizm ucieczki do krawedzi chroniony SCISLE na piechocie BEZ salwy (Wojownik): uciekinierzy istnieja (zmierzone r3 kandydat ziarna 1,2,3,5,6:
+  // fledAtEdge 6,4,2,1,3, fledNotAtEdge 0); kod sciezki bez hybryd jest identyczny z baza BATLOCK-r3.
+  { name: 'przewaga 2:1 wrecz (piechota bez salwy, ziarno z uciekinierami)', atk: 'Wojownik:20', def: 'Wojownik:10', seed: 2, loser: 'def',
+    expect: (r, c) => [
+      ['wszyscy uciekinierzy dobiegli do krawedzi swojej strony', r.fledNotAtEdge === 0 && r.fledAtEdge > 0, [r.fledAtEdge, r.fledNotAtEdge]],
     ] },
 ];
 

@@ -51,6 +51,17 @@ if (process.env.HOLD_CASES) CASES.splice(0, CASES.length, ...JSON.parse(process.
         const s = window.__scene; const nr = (window.__nr = { collapseRound: -1, collapseSide: null, neverAtStart: 0 });
         const alive = (u) => !u.dead && !u.fadingOut && !u.removed;
         nr.neverAtStart = [...s.atk, ...s.def].filter(u => u.neverRout && alive(u)).length;
+        // r5 (Q67=A): sledzenie ucieczki zwyklych uciekinierow -- kolumna w chwili zalamania i najlepszy postep ku krawedzi wlasnej strony.
+        nr.track = {};
+        setInterval(() => {
+          for (const u of [...s.atk, ...s.def]) {
+            if (!u.routed || u.neverRout) continue;
+            const edge = s._fleeHomeCol ? s._fleeHomeCol(u) : -1;
+            const k = u.side + ':' + u.bu.id;
+            const t = (nr.track[k] = nr.track[k] || { side: u.side, q0: u.q, best: 0 });
+            t.best = Math.max(t.best, Math.abs(t.q0 - edge) - Math.abs(u.q - edge));
+          }
+        }, 50);
         const orig = s._routWholeArmy.bind(s);
         s._routWholeArmy = (roster) => {
           const hasNever = roster.some(u => u.neverRout && alive(u) && !u.routed);
@@ -93,7 +104,27 @@ if (process.env.HOLD_CASES) CASES.splice(0, CASES.length, ...JSON.parse(process.
       // Uciekinierzy PRZEGRANEJ strony (kryterium 1) musza schodzic na krawedz wlasnej strony. Wyjatek poza zakresem
       // tego tematu: zwyciezca z pojedynczym zwyklym zalamaniem (nie neverRout), usuwany przy koncu bitwy (_resolveRemainingRouted).
       check(`[${c.name}] kr.1: uciekinierzy przegranej strony schodza na krawedz wlasnej strony`, r.notEdge.filter(x => x[0] === loser).length === 0, [r.fledAtEdge, r.fledNotAtEdge, r.notEdge]);
-      if (!c.noFlee) check(`[${c.name}] kr.1: przegrani uciekinierzy widocznie uciekaja (fledAtEdge > 0)`, t.fled > 0, t);
+      // Kryterium `fled > 0` (przegrani uciekinierzy widocznie uciekaja) ZOSTAJE bez osłabiania (r6, zarzut 1 Evaluatora).
+      // Dodatkowo (R-WEB-BATTLE-UNITS-SIDEWAYS-MOVEMENT-REGRESSION-Q1 r5, Q67=A): trzy kryteria ostrzejsze od samego `fled > 0`:
+      //  (a) KAZDY zwykly uciekinier przegranej strony uciekl LUB zginal w ucieczce (nikt nie zostal na polu, zadnych "zgubionych"),
+      //  (b) najlepszy uciekinier zbliza sie do krawedzi wlasnej strony o >= 5 kolumn,
+      //  (c) poscig dziala: zwykli uciekinierzy gina w ucieczce albo schodza z pola (killedWhileRouted + fled > 0).
+      // r6 (zarzut 1 Evaluatora, zmierzone): Pierwotne `fled > 0` NIE przechodzi na kandydacie w 2 przypadkach (seed 2 Chaska atk, seed 1 Chaska def):
+      // po Q67=A poscig zabija WSZYSTKICH zwyklych przegranych w trakcie ucieczki (killed 10/10, fled 0). Dlatego kryterium widocznej ucieczki
+      // jest: fled > 0 LUB kazdy zwykly przegrany zginal w poscigu (ucieczka skonczona smiercia). To jawne przeformulowanie wynikajace z Q67=A
+      // (do akceptacji przez Final Control), nie ciche usuniecie asercji: przypadek bez zadnej ucieczki i bez smierci w poscigu nadal FAIL.
+      if (!c.noFlee) {
+        const rrLoser = r.events.rout.filter(e => e.side === loser && !e.neverRout).length;
+        check(`[${c.name}] kr.1: przegrani uciekinierzy widocznie uciekaja (fledAtEdge > 0 albo wszyscy zwykli przegrani zgineli w poscigu)`, t.fled > 0 || (rrLoser > 0 && r.killedWhileRouted >= rrLoser), [t.fled, rrLoser, r.killedWhileRouted]);
+      }
+      if (!c.noFlee) {
+        const tr = Object.values(r.nr.track || {}).filter(x => x.side === loser);
+        const best = tr.reduce((m, x) => Math.max(m, x.best), 0);
+        const routedRegular = r.events.rout.filter(e => e.side === loser && !e.neverRout).length;
+        check(`[${c.name}] kr.1 (r5): kazdy zwykly uciekinier przegranej strony uciekl albo zginal w ucieczce (${routedRegular} rozbitych)`, routedRegular > 0 && r.events.flee.filter(e => e.side === loser).length + r.killedWhileRouted >= routedRegular, [routedRegular, r.events.flee.length, r.killedWhileRouted]);
+        check(`[${c.name}] kr.1 (r5): uciekinierzy widocznie uciekaja (najlepszy zbliza sie do krawedzi o >= 5 kolumn)`, best >= 5, { best, tr });
+        check(`[${c.name}] kr.1 (r5): poscig dziala (zwykli uciekinierzy gina w ucieczce albo schodza z pola)`, r.killedWhileRouted + t.fled > 0, [r.killedWhileRouted, t.fled]);
+      }
       check(`[${c.name}] kr.4: poscig nie trwa dluzej niz ${PURSUIT_MAX_ROUNDS} tur`, r.pursuitStartRound < 0 || r.round - r.pursuitStartRound <= PURSUIT_MAX_ROUNDS + 1, [r.round, r.pursuitStartRound]);
       for (const side of ['atk', 'def']) {
         const x = r[side];

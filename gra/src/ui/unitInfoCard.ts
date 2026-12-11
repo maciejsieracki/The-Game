@@ -31,7 +31,7 @@ import type { EntityCardData } from './entityCards/types';
 import { categoryOf } from '../units/setup';
 import { unitInfographicLabel, unitInfographicMedallionHtml } from './unitInfographic';
 import { defaultOwnerColor, mountUnitMiniPreview } from './unitMiniPreview';
-import { unitEngineStats } from './unitEngineStats';
+import { isHybridThrower, unitEngineStats } from './unitEngineStats';
 import { isPiercingShotShooter } from '../game/combat';
 import { unitFoodCardValue, unitPieniadzUpkeepCardValue, unitResourceUpkeepCardAmount } from '../game/economy-upkeep';
 import { biezacyKosztJednostekPace } from '../game/unit-cost-tempo';
@@ -336,8 +336,14 @@ function _legacyBuildUnitInfoCard(
   appendRow(combat, 'Obrona', es.obrona);
   appendRow(combat, 'HP', es.hp);
   appendRow(combat, 'Ruch', unit.Ruch != null ? `${unit.Ruch} hex` : null);
-  appendRow(combat, 'Zasięg', unit['Zasięg ataku (hex)'], true);
-  appendRow(combat, 'Atak dystansowy', es.atakDystansowy > 0 ? es.atakDystansowy : null, true);
+  // R-WEB-BATTLE-TEXTS-UI-B6-Q1: hybrydy (zwarcie zasięgiem 1 + rzut do wyczerpania pocisków)
+  // dostają rubryki „Zasięg wręcz” i „Rzut”; pozostałe jednostki bez zmian.
+  const hybryda = isHybridThrower(unit as unknown as Record<string, unknown>, es.atakDystansowy);
+  appendRow(combat, hybryda ? 'Zasięg wręcz' : 'Zasięg', unit['Zasięg ataku (hex)'], true);
+  appendRow(combat, hybryda ? 'Rzut (siła)' : 'Atak dystansowy', es.atakDystansowy > 0 ? es.atakDystansowy : null, true);
+  if (hybryda) {
+    appendRow(combat, 'Rzut: pociski', `${Number((unit as unknown as Record<string, unknown>)['Ilość pocisków'])}; po wyczerpaniu walka wręcz`);
+  }
   appendRow(combat, 'Pancerz', es.pancerz);
   appendRow(combat, 'Przebicie', es.przebicie);
   // PROCARZ-PIERCING: strzał z przebiciem liczy się jak cios wręcz.

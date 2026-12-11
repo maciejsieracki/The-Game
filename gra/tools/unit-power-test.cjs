@@ -103,7 +103,9 @@ const fp = fieldPower(hastati);
 // Klasa A (R-WEB-TEST-DEBT-PREEXISTING-B-Q1): wartosc 50 byla nieaktualna wobec swiadomego
 // balansu 37db6cdc4 ("Balans: 2x zywnosc..."), ktory zmienil Hastati fieldPower 50.0 -> 57.5
 // (ta sama wartosc w gra/data/units.json). Formula i dane sa zgodne; zmienia sie tylko oczekiwana liczba.
-assert(fp.total === 57.5, 'Hastati M_pole=57.5 (got ' + fp.total + ')');
+// B1b JAVPOW (Q92, R-WEB-BATTLE-HYBRID-SALVO-THROW-THEN-STRIKE-Q1): Hastati Atak dystansowy 4 -> 6 (sila rzutu salwy),
+// fieldPower 57.5 -> 58.5 (ta sama wartosc w gra/data/units.json).
+assert(fp.total === 58.5, 'Hastati M_pole=58.5 (got ' + fp.total + ')');
 
 const kat = byName['Katapulta'];
 assert(isSiegeUnit(kat), 'Katapulta is siege');
@@ -113,8 +115,8 @@ assert(sp.total > 0, 'Katapulta M_siege>0 (got ' + sp.total + ')');
 
 const wojsko = [hastati, hastati, byName['Falanga']];
 const sum = sumArmyFieldPower(wojsko);
-// Falanga = 58.5 (units.json fieldPower po DODATKU 2: Atak 7, Obrona 12, Przebicie 4; ta sama kalibracja co Hastati); 57.5 + 57.5 + 58.5.
-assert(sum === 57.5 + 57.5 + 58.5, 'sumArmyFieldPower 3 units (got ' + sum + ')');
+// Falanga = 58.5 (units.json fieldPower po DODATKU 2: Atak 7, Obrona 12, Przebicie 4; ta sama kalibracja co Hastati); 58.5 + 58.5 + 58.5.
+assert(sum === 58.5 + 58.5 + 58.5, 'sumArmyFieldPower 3 units (got ' + sum + ')');
 
 const cached = byName['Triari'];
 if (typeof cached.fieldPower === 'number') {

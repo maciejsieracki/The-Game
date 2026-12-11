@@ -27,6 +27,7 @@ W bitwie jednostka wykorzystuje **cały swój ruch**. Do **pierwszego zderzenia 
 | Po pierwszym zderzeniu wręcz | Pełny ruch; **cios przy dojściu**; potem ruch ku następnemu wrogowi (reszta puli ruchu). |
 | Limit | **Jeden cios na jednostkę na turę** (piechota, konnica, rydwany, strzelcy). Po ciosie jednostka może tylko dojść do kolejnego wroga, nie uderzy go drugi raz. |
 | Brak drogi | Okrążona lub zablokowana jednostka traci resztę ruchu bez kompensacji. |
+| Zwarcie (zablokowanie) | Jednostka zwarta z wrogiem **walczy do śmierci lub rozbicia** i nie odchodzi od niego. Jednostka dystansowa zaatakowana wręcz **nie strzela**: walczy wręcz (zasięg 1) z atakującym, także po wyczerpaniu pocisków. Wyjątki: manipuły (Hastati, Evocati, Triari) — po ciosie mogą odskoczyć i uderzyć z innej strony; konnica zwarciowa i rydwany („uderz i odskocz”); machiny i mury — katapulta atakuje wyłącznie mury, taran i wieża oblężnicza nie giną od pierwszego ciosu, a łucznicy na murach są zblokowani dopiero, gdy wróg wejdzie na mur. Jednostka rozbita w zwarciu zwykle ginie, bo zwycięzcy ją doganiają. |
 
 **Wyjątki od reguły pełnego ruchu:** doktryny Obrona i Ostrzał (jednostka po ciosie lub strzale nie maszeruje), ręczne rozkazy gracza w trybie ręcznym, uciekający oraz oblężenie muru. Gdy zaplanowana ścieżka kończy się wcześniej niż pula ruchu albo jej pole zajmie inna jednostka, jednostka po zderzeniu wręcz nie kończy tury: uderza, jeśli wróg jest w zasięgu, a w przeciwnym razie idzie dalej ku najbliższemu wrogowi, nie wracając na pola przebyte w tej turze.
 

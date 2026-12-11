@@ -1,0 +1,293 @@
+{
+ "zrodlo": "gra/tools/battle-siege-archers-advance-when-infantry-frozen-preset-entry.ts + drive-r3.cjs (harness r3), zapis: out/<wersja>/<wersja>-seedN.json",
+ "wiersze": [
+  {
+   "wersja": "base",
+   "ziarno": 1,
+   "rundy": 150,
+   "zwyciezca": "remis",
+   "strzaly_lucznikow_atakujacego_dystansowe": 4,
+   "obroncy": {
+    "zywi": 27,
+    "rozbici": 0,
+    "martwi": 1
+   },
+   "atakujacy": {
+    "zywi": 28,
+    "rozbici": 0,
+    "martwi": 0
+   },
+   "sek_harness": 17
+  },
+  {
+   "wersja": "base",
+   "ziarno": 2,
+   "rundy": 150,
+   "zwyciezca": "remis",
+   "strzaly_lucznikow_atakujacego_dystansowe": 1,
+   "obroncy": {
+    "zywi": 27,
+    "rozbici": 0,
+    "martwi": 1
+   },
+   "atakujacy": {
+    "zywi": 28,
+    "rozbici": 0,
+    "martwi": 0
+   },
+   "sek_harness": 17
+  },
+  {
+   "wersja": "base",
+   "ziarno": 3,
+   "rundy": 150,
+   "zwyciezca": "remis",
+   "strzaly_lucznikow_atakujacego_dystansowe": 4,
+   "obroncy": {
+    "zywi": 27,
+    "rozbici": 0,
+    "martwi": 1
+   },
+   "atakujacy": {
+    "zywi": 28,
+    "rozbici": 0,
+    "martwi": 0
+   },
+   "sek_harness": 14
+  },
+  {
+   "wersja": "base",
+   "ziarno": 4,
+   "rundy": 150,
+   "zwyciezca": "remis",
+   "strzaly_lucznikow_atakujacego_dystansowe": 7,
+   "obroncy": {
+    "zywi": 27,
+    "rozbici": 0,
+    "martwi": 1
+   },
+   "atakujacy": {
+    "zywi": 28,
+    "rozbici": 0,
+    "martwi": 0
+   },
+   "sek_harness": 16
+  },
+  {
+   "wersja": "base",
+   "ziarno": 5,
+   "rundy": 150,
+   "zwyciezca": "remis",
+   "strzaly_lucznikow_atakujacego_dystansowe": 2,
+   "obroncy": {
+    "zywi": 27,
+    "rozbici": 0,
+    "martwi": 1
+   },
+   "atakujacy": {
+    "zywi": 28,
+    "rozbici": 0,
+    "martwi": 0
+   },
+   "sek_harness": 16
+  },
+  {
+   "wersja": "cand",
+   "ziarno": 1,
+   "rundy": 150,
+   "zwyciezca": "remis",
+   "strzaly_lucznikow_atakujacego_dystansowe": 33,
+   "obroncy": {
+    "zywi": 21,
+    "rozbici": 4,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 20,
+    "rozbici": 8,
+    "martwi": 0
+   },
+   "sek_harness": 29
+  },
+  {
+   "wersja": "cand",
+   "ziarno": 2,
+   "rundy": 33,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 39,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 18,
+    "rozbici": 10,
+    "martwi": 0
+   },
+   "sek_harness": 10
+  },
+  {
+   "wersja": "cand",
+   "ziarno": 3,
+   "rundy": 27,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 13,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 18,
+    "rozbici": 10,
+    "martwi": 0
+   },
+   "sek_harness": 7
+  },
+  {
+   "wersja": "cand",
+   "ziarno": 4,
+   "rundy": 30,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 29,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 18,
+    "rozbici": 10,
+    "martwi": 0
+   },
+   "sek_harness": 7
+  },
+  {
+   "wersja": "cand",
+   "ziarno": 5,
+   "rundy": 27,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 18,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 18,
+    "rozbici": 10,
+    "martwi": 0
+   },
+   "sek_harness": 8
+  },
+  {
+   "wersja": "k4base",
+   "ziarno": 1,
+   "rundy": 62,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 14,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 23,
+    "rozbici": 11,
+    "martwi": 0
+   },
+   "sek_harness": 10
+  },
+  {
+   "wersja": "k4base",
+   "ziarno": 3,
+   "rundy": 62,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 15,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 25,
+    "rozbici": 9,
+    "martwi": 0
+   },
+   "sek_harness": 8
+  },
+  {
+   "wersja": "k4base",
+   "ziarno": 5,
+   "rundy": 62,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 15,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 25,
+    "rozbici": 9,
+    "martwi": 0
+   },
+   "sek_harness": 7
+  },
+  {
+   "wersja": "k4cand",
+   "ziarno": 1,
+   "rundy": 41,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 19,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 24,
+    "rozbici": 10,
+    "martwi": 0
+   },
+   "sek_harness": 11
+  },
+  {
+   "wersja": "k4cand",
+   "ziarno": 3,
+   "rundy": 42,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 19,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 26,
+    "rozbici": 8,
+    "martwi": 0
+   },
+   "sek_harness": 8
+  },
+  {
+   "wersja": "k4cand",
+   "ziarno": 5,
+   "rundy": 44,
+   "zwyciezca": "atakujacy",
+   "strzaly_lucznikow_atakujacego_dystansowe": 22,
+   "obroncy": {
+    "zywi": 0,
+    "rozbici": 25,
+    "martwi": 3
+   },
+   "atakujacy": {
+    "zywi": 26,
+    "rozbici": 8,
+    "martwi": 0
+   },
+   "sek_harness": 7
+  }
+ ]
+}

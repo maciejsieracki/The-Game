@@ -189,7 +189,7 @@ Bonusy **mnożą** lub **dodają** do wartości bazowych — nie zastępują Spi
 
 - **+20% ataku dystansowego** (łucznicy, rydwany z zapasem strzał).
 - **+15% ruchu w bitwie** rydwanów.
-- **Medżaj** — elitarna piechota ochrony centrum.
+- **Medżaj** — elitarny łucznik (jednostka dystansowa) ochrony centrum; w zwarciu broni się krótką bronią (atak wręcz 10).
 - **Profil:** mobilność i ostrzał; słabsza ciężka piechota frontalna.
 
 #### Sumerowie — ciężka piechota i rydwany

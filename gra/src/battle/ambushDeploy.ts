@@ -56,6 +56,32 @@ export function ambushLineIdeal(
 }
 
 /**
+ * R-WEB-BATTLE-AMBUSH-C-SHAPE-DEPLOY-Q1 (Q98): strefa rozstawienia zastawiajacego ksztalt litery C
+ * wokol zaskoczonych. Pole (c,r) nalezy do strefy, gdy:
+ *  - nie sasiaduje (Chebyshev <= 1) z zadnym polem zaskoczonych -- jedno pole odstepu;
+ *  - nie lezy za tylem zaskoczonych (tyl = strona wlasnej krawedzi zaskoczonych: dla 'atk
+ *    kolumny mniejsze niz najmniejsza kolumna zaskoczonych, dla 'def' wieksze niz najwieksza).
+ * Otwarta strona C = tyl zaskoczonych; trzy strony (gora, dol, czolo) sa dostepne.
+ * Pusta lista zaskoczonych = brak ograniczenia (zwykla bitwa / brak danych).
+ */
+export function ambushCShapeAllowed(
+  c: number,
+  r: number,
+  surprised: ReadonlyArray<AmbushCell>,
+  surprisedSide: 'atk' | 'def',
+): boolean {
+  if (surprised.length === 0) return true;
+  let minC = Infinity;
+  let maxC = -Infinity;
+  for (const s of surprised) {
+    if (Math.max(Math.abs(c - s.col), Math.abs(r - s.row)) <= 1) return false;
+    if (s.col < minC) minC = s.col;
+    if (s.col > maxC) maxC = s.col;
+  }
+  return surprisedSide === 'atk' ? c >= minC : c <= maxC;
+}
+
+/**
  * Przydzial idealnych pozycji do wolnych pol: kazda pozycja bierze siebie, jesli
  * wolna (i w granicach), inaczej najblizsze wolne pole w granicach (pierscienie
  * Chebysheva, przy remisie mniejsze |dwiersz|). Null gdy brak miejsca.

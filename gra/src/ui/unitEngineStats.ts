@@ -39,3 +39,22 @@ export function unitEngineStats(def: Record<string, unknown>): UnitEngineStats {
     atakDystansowy: c.missileAttack,
   };
 }
+
+/**
+ * Hybryda „jak Hastati” (R-WEB-BATTLE-TEXTS-UI-B6-Q1): rola Wręcz, atak dystansowy > 0
+ * i liczba pocisków z danych. Taka jednostka ma dwie rubryki: zasięg wręcz i rzut.
+ */
+export function isHybridThrower(def: Record<string, unknown>, atakDystansowyEngine: number): boolean {
+  const pociski = Number(def['Ilość pocisków']);
+  return String(def['Rola (linia)'] ?? '') === 'Wręcz' && atakDystansowyEngine > 0
+    && Number.isFinite(pociski) && pociski > 0;
+}
+
+/** Liczba pocisków z odmianą: 1 pocisk, 2–4 pociski, 5+ pocisków (12–14 → pocisków). */
+export function formatPociski(n: number): string {
+  const r10 = n % 10;
+  const r100 = n % 100;
+  if (n === 1) return `${n} pocisk`;
+  if (r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14)) return `${n} pociski`;
+  return `${n} pocisków`;
+}
