@@ -33048,3 +33048,9 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q131 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
 - **Q131=C** (jeziora śródlądowe, temat R-WEB-MAP-INLAND-LAKES-ADD-AT-END-PRODUCTION-Q1): zwykłe jezioro bez statków i portów — słodka woda dla miast tak, ale żadnych portów, statków, łodzi rybackich ani rajdów morskich na jeziorze. Wykonanie: LAKES5.
+
+## ECHO Q132 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
+- **Q132=A** (zgoda na FALĘ BITEWNĄ; temat R-WEB-INTEG-BATTLE-WAVE-B7E-Q1, kandydat 37e907335): wdrożyć całą paczkę zmian w bitwach na ROBOCZĄ (zwarcie wiąże, hybrydy rzut→wręcz, machiny i mury, zasadzka C, bitwa ręczna bez dublowania ruchów, rozkaz ataku zadaje cios). Wykonanie: FALA 993 (dep3 + finalize).
+
+## ECHO Q133 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (bez zmian kodu)
+- **Q133=A** (szturm bez machin, remis po 150 rundach): uciekinierzy/rozbici liczą się jak polegli — szturm bez machin kończy się wygraną atakującego, gdy każdy obrońca jest martwy lub rozbity (zgodne z obecnym `_checkEnd`); remis po 150 rundach bez zmian. Zero dodatkowej pracy.
