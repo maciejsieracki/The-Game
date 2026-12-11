@@ -1,0 +1,10 @@
+| rozmiar | poziom | wersja | map | rzek (sr.) | pól rzek (sr.) | duże | średnie | małe | krótkie | drzewa kompletne / częściowe (sr.) | masy 5–8: z rzeką/wszystkich | 9–56 | 57+ | czas ms (sr.) | load (sr.) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Duży | high | a3 | 1 | 1088.0 | 5814 | 354.0 | 304.0 | 423.0 | 7.0 | 0.0 / 354.0 | 1.0/1.0 | 20.0/20.0 | 14.0/14.0 | 600494 | 1.07 |
+| Duży | high | a5 | 1 | 1144.0 | 6050 | 358.0 | 312.0 | 468.0 | 6.0 | 0.0 / 358.0 | 1.0/1.0 | 20.0/20.0 | 14.0/14.0 | 653321 | 1.02 |
+| Duży | high | a6 | 1 | 1127.0 | 6058 | 358.0 | 301.0 | 464.0 | 4.0 | 0.0 / 358.0 | 1.0/1.0 | 20.0/20.0 | 14.0/14.0 | 776080 | 1.06 |
+
+Per mapa (surowe): size|level|wersja|typ|ziarno -> rzek, duże/średnie/małe/krótkie, kompletne/częściowe, lądy bez rzeki (5–8 / 9–56 / 57+), ms, nieutworzone (hierarchia: main/medium/tributary/short), R3e skrócone pola/odpadłe gałęzie, max prób
+Duży|high|a3|kontynenty|42 -> 1088 rzek (354/304/423/7), drzewa 0/354, bez rzeki 0/0/0, 600494 ms, nieutw. 0/24/159/0, R3e 682/177, próby 3/3
+Duży|high|a5|kontynenty|42 -> 1144 rzek (358/312/468/6), drzewa 0/358, bez rzeki 0/0/0, 653321 ms, nieutw. 1/35/187/0, R3e 745/208, próby 5/5
+Duży|high|a6|kontynenty|42 -> 1127 rzek (358/301/464/4), drzewa 0/358, bez rzeki 0/0/0, 776080 ms, nieutw. 0/26/167/0, R3e 687/183, próby 6/6
