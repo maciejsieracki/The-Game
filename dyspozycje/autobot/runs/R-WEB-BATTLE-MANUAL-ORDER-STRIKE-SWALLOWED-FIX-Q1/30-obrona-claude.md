@@ -23,3 +23,36 @@ RUNDY: 1/5 obrony (Operator HAIKU 5.5), dalsza runda 2/5 nie byla potrzebna.
 NASTEPNY KROK: Evaluator (SONNET) ocenia: kryterium pkt 1 (czy ciosy zwarcia wystarczaja) oraz pomiar PO z pkt 4 przed integracja.
 UWAGI-DLA-ORKIESTRATORA: pytanie gameplay (rozkaz ataku w zwarciu vs cios zwarcia) do zdecydowania przez wlasciciela wg zasad ABC; nie wykonywalem zmiany kolejnosci LOCK/ORDER bez decyzji.
 DEPLOY/PUSH: NIE WYKONANO
+
+---
+
+# OBRONA r2 (Operator HAIKU 5.5) — kandydat 719fb52eb
+
+STATUS: BLOCK (fix z r1 nie dowodzi zbliżenia do bazy 1a571aee1 w pełnych bitwach; przyczyna nierozstrzygnięta)
+DOMAIN: GAME (bez zmian w kodzie w tej rundzie; tylko pomiar i raport)
+TEMAT: R-WEB-BATTLE-MANUAL-ORDER-STRIKE-SWALLOWED-FIX-Q1
+GOAL: w trybie ręcznym rozkaz ataku gracza zadaje cios jak na bazie 1a571aee1.
+ZMIANY/COMMIT: brak zmian gry; dowody: evidence/pomiar-PO-cand-719fb52eb.json (surowy wynik 12 bitew, ten sam harness co bm3 na kandydacie).
+
+## Odpowiedź na zarzuty
+1. Runda 2 nie wykonana — PRZYJMUJĘ. Wykonana teraz: `npm ci --ignore-scripts` (exit 0), pomiar PO, test, tsc.
+2. Brak pełnego pomiaru PO — PRZYJMUJĘ, ZMIERZONO CZĘŚCIOWO: 12 bitew (lustro Hastati 6 v 6 + mieszana Hastati 6 + Łucznik 4, ziarna 1–6, tryb ręczny, rozkaz attack, prędkość indeks 9, trudność ×1,05, cap 8 rund). Wynik: 0/12 zwycięstw gracza; wszystkie 12 bitew zakończone limitem rund (roundNo 9, `capped`), 0 timeoutów, 0 błędów konsoli. Ciosy gracza (blowsAtk) na bitwę: piechota 80–98, mieszana 95–121 (średnio ok. 91 i ok. 107); baza 1a571aee1 wg dispatchu ~137 ciosów i 4/12 wygranych. Różnica: ciosy są już bliżej bazy niż na a18ac343f, ale zwycięstw brak. Cel NIE osiągnięty.
+   Dla pełnej tabeli brak świeżego pomiaru a18ac343f i 1a571aee1 w tym samym przebiegu — NIE ZMIERZONO w tej rundzie (wartości wzorcowe pochodzą z dispatchu).
+3. Przyczyna regresji względem 1a571aee1 — PRZYJMUJĘ, NIEROZSTRZYGNIĘTE. Ustalone: na 1a571aee1 `_manualOrderStrike` jest identyczny (ustawia `struckRound` przed `_doAttack`), więc sam guard nie jest różnicą między bazą a a18ac343f. Różnica leży poza tą funkcją (ścieżka ciosu w pełnej bitwie: lock/`_singleBlow` poza `_doAttack`, albo zmiana `_fullMoveRuleActive`/`_isUnitDoctrineAuto`). Nie zrobiono `git log -S` po pełnej historii (brak czasu w rundzie) — do zrobienia w następnej rundzie.
+4. Tabela regresji exit/wynik na kandydacie i a18ac343f — PRZYJMUJĘ, CZĘŚCIOWO: kandydat ma wyniki pomiaru (wyżej). Dla a18ac343f brak świeżego przebiegu.
+5. Bramki logic, tech-tree, research, unit-replace, combat, units-battle-rules-data, vite build — PRZYJMUJĘ, NIE ZMIERZONO w tej rundzie (wykonane: tsc --noEmit exit 0; test battle-manual-order-strike-test.cjs exit 0 na kandydacie). Pozostałe bramki i regresje battle-* nie uruchomione.
+
+## Dowody
+- `cd gra && npm ci --ignore-scripts` exit 0.
+- `npx tsc --noEmit` exit 0.
+- `node tools/battle-manual-order-strike-test.cjs` (HOTSEAT_CHROME_PATH=/usr/bin/google-chrome) exit 0 na 719fb52eb.
+- Pomiar: harness bm3 (pliki z gałęzi dispatchów) skopiowany poza repo, uruchomiony `BM_TAG=cand719 BM_SCEN=0,1 BM_MODES=attack BM_SEEDS=1..6 BM_SPEEDIDX=9 BM_DIFF=1.05`; surowe dane: evidence/pomiar-PO-cand-719fb52eb.json.
+
+## Wniosek
+Poprawka r1 (`_manualOrderStrike` omija ustawienie znacznika przy pełnym ruchu) nie wystarcza do zrównania wyników z bazą: zwycięstwa gracza 0/12 (baza 4/12). Liczba ciosów wzrosła, ale nie przekłada się na wygrane. Przyczyna (co jeszcze połyka lub zmienia ciosy w pełnej bitwie) wymaga kolejnej rundy z śledzeniem ciosów (bm3-slad.py) i porównaniem ścieżki na 1a571aee1 vs 719fb52eb.
+
+BLOKADY: brak świeżego pomiaru baza/a18ac343f w tym samym przebiegu; brak `git log -S` po pełnej historii; regresje battle-* (cavalry, autobatch, siege, defeat-survivor, neverrout-hold, line-advance) i vite build NIE ZMIERZONO.
+RUNDY: 2/5 (ta runda); ostatni werdykt Evaluatora: FAIL (zarzuty 1–5 wyżej); decyzja wymagana: brak (DECISION_REQUIRED nie dotyczy; rozstrzygnięcie techniczne).
+NASTĘPNY KROK: runda 3: (a) ślad ciosów gracza na ziarnie 1 (bm3-slad.py) dla 719fb52eb i 1a571aee1; (b) `git log -S` na `_fullMoveRuleActive`/`_isUnitDoctrineAuto`/`_singleBlow` w 1a571aee1..a18ac343f; (c) przyczyna.md; (d) regresje.
+DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: brak znalezisk poza zakresem.
