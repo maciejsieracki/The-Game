@@ -33041,3 +33041,6 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q129 (właściciel, 2026-12-10, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (bez zmian w grze)
 - **Q129=A** (Medżaj, Gwardia Faraona — rola w bitwie): zostaje twardym wojownikiem z krótkim ostrzałem (zasięg 2, 6 pocisków, rola „Wręcz"); NIE zmieniamy go w łucznika. Skutek: zero zmian danych i balansu; do wykonania tylko ewentualny dopisek w opisie/USTALENIA (D5 rozumiane jako „elitarny wojownik z rzutem"). Test danych (zasięg 2) pozostaje zgodny.
+
+## ECHO Q130 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
+- **Q130=A z dopiskiem** (szturm miasta z murem bez machin; temat R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1): łucznicy atakującego idą pod mur i strzelają, gdy piechota stoi; szturm nadal **kończy się remisem, chyba że padną wszystkie jednostki obrońców**. Wykonanie: poprawka bramki łuczników (P1) bez zmiany reguły remisu po limicie rund.
