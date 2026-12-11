@@ -10,7 +10,10 @@
  *  (C) kontrola: miasto przy jeziorze ma nadal dostęp do wody słodkiej (hasFreshwaterAccess).
  *  (D) nie-rzeka: hasRiverWaterAccess dla miasta przy jeziorze = NIE (port nie może przyjść z jeziora).
  *  (E) spawnSeaCamps (obozy Ludów Morza na wodzie): żaden obóz nie leży na jeziorze, a na morzu powstają.
- *  (F) main.ts: bramka portu cityHasCoastOrRiverAccess używa hasRiverWaterAccess, nie cityHasWaterAccess.
+ *  (F) main.ts: bramka portu cityHasCoastOrRiverAccess używa hasRiverWaterAccess, nie cityHasWaterAccess (pin tekstowy).
+ *  (G) kwalifikator budowy (buildImprovementQualifier): łodzie rybackie na jeziorze = NIE, na morzu = TAK (kontrola).
+ *  (H) galleryTerrainEligible (podpowiedź heksu): łodzie na jeziorze = NIE; na morzu = TAK.
+ *  (I) komputer nie buduje portu na jeziorze: złożenie bramki portu (isCoastalCity || hasRiverWaterAccess) = NIE dla jeziora.
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -25,6 +28,7 @@ const bundle = path.join(temp, 'bundle.cjs');
 fs.writeFileSync(entry, [
   `export { isCoastalCity, spawnSeaCamps, FALLBACK_BARB_PARAMS, FALLBACK_SEA_BARB_PARAMS } from ${JSON.stringify(SRC + '/game/barbarians')};`,
   `export { isOpenSeaHex, isLakeHex, hasFreshwaterAccess, hasRiverWaterAccess, invalidateFreshwaterCache } from ${JSON.stringify(SRC + '/map/freshwater')};`,
+  `export { buildImprovementQualifier, galleryTerrainEligible } from ${JSON.stringify(SRC + '/map/improvement-build')};`,
 ].join('\n') + '\n');
 esbuild.buildSync({
   entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
@@ -97,6 +101,26 @@ const mainSrc = fs.readFileSync(path.join(SRC, 'main.ts'), 'utf8');
 const m = mainSrc.match(/function cityHasCoastOrRiverAccess\([^)]*\)[^{]*\{([\s\S]*?)\n\s{4}\}/);
 ok(!!m, 'znaleziono cityHasCoastOrRiverAccess w main.ts');
 ok(!!m && /hasRiverWaterAccess\(/.test(m[1]) && !/cityHasWaterAccess\(/.test(m[1]), 'bramka portu używa rzeki (bez jezior), nie cityHasWaterAccess');
+
+console.log('(G) kwalifikator budowy: łodzie rybackie tylko na morzu otwartym');
+{
+  const state = {
+    map, cityNodes: [{ q: -1, r: 0, pop: 10, level: 1 }], territoryNodes: [],
+    playerOwnerIdNum: 0, playerEra: 1, researchedTechs: new Set(), placedImprovements: new Map(),
+    ownUnitHexKeys: new Set(), clearingHexKeys: new Set(), pendingUndoKeys: new Set(),
+  };
+  const qual = M.buildImprovementQualifier(state);
+  ok(qual('lodzie_rybackie', 0, 0) === false, 'łodzie rybackie NIE na jeziorze (0,0)');
+  ok(qual('lodzie_rybackie', 6, 0) === true, 'łodzie rybackie NA morzu otwartym (6,0) — kontrola pozytywna');
+}
+
+console.log('(H) podpowiedź heksu (galleryTerrainEligible z openSea)');
+ok(M.galleryTerrainEligible('lodzie_rybackie', 'plytkie_morze', false) === false, 'jezioro (openSea=false): łodzie NIE podpowiadane');
+ok(M.galleryTerrainEligible('lodzie_rybackie', 'plytkie_morze', true) === true, 'morze otwarte (openSea=true): łodzie podpowiadane');
+
+console.log('(I) bramka portu (isCoastalCity || hasRiverWaterAccess) dla miasta nad jeziorem');
+ok((M.isCoastalCity(map, lakeCity) || M.hasRiverWaterAccess(map, lakeCity.q, lakeCity.r)) === false, 'port na jeziorze: bramka = NIE');
+ok((M.isCoastalCity(map, seaCity) || M.hasRiverWaterAccess(map, seaCity.q, seaCity.r)) === true, 'port nad morzem: bramka = TAK (kontrola)');
 
 console.log(`\nWYNIK: ${passed} pass / ${failed} fail`);
 process.exit(failed === 0 ? 0 : 1);

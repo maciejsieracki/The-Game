@@ -97,7 +97,7 @@ import {
 import { humanizeId, nazwaCywilizacji, nazwaWyswietlana } from './game/text-names';
 import { nazwaMiastaDyplomacji, setDiplomacyCityNameResolver } from './game/diplomacy-city-name';
 import { TEREN_LABEL_PL } from './map/terrain-names';
-import { hasRiverWaterAccess } from './map/freshwater';
+import { hasRiverWaterAccess, isOpenSeaHex } from './map/freshwater';
 import { normalizeDetDigestStackGroups } from './game/det-digest-normalize';
 import { resolvePopulationGrowthPaceFromSave, type WzrostLudnosciPace } from './game/population-growth-tempo';
 import { AMBUSH_BLOCK_MESSAGES, canSetAmbush, cancelAmbush, isStackAmbushed, isUnitVisibleToViewer, resolveAmbushTrigger, setAmbush, truncatePathAtAmbush } from './game/ambush';
@@ -19205,11 +19205,12 @@ async function boot(): Promise<void> {
     // ?demo=ulepszenia lub plik *DEMO-ULEPSZENIA*: zasiewa ulepszenia na KAŻDYM heksie
     // prawdziwej mapy (realna skala) wg terenu/surowca — do oceny układu sektorowego.
     // BEZ drogi (na razie). Osobny plik podglądu; zwykłej gry nie dotyczy.
-    function demoKeysForHex(hex: { terenBazowy: TerenBazowy; nakladka: Nakladka }): ImprovementKey[] {
+    function demoKeysForHex(hex: { terenBazowy: TerenBazowy; nakladka: Nakladka }, openSea: boolean): ImprovementKey[] {
       const t = hex.terenBazowy;
       const n = hex.nakladka;
       if (t === TerenBazowy.Morze) return [];
-      if (t === TerenBazowy.PlytkieMorze) return ['lodzie_rybackie'];
+      // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1: łodzie tylko na morzu otwartym (jezioro = nie).
+      if (t === TerenBazowy.PlytkieMorze) return openSea ? ['lodzie_rybackie'] : [];
       if (n === Nakladka.Las) return ['farma', 'tartak', 'oboz_lowiecki', 'droga'];
       const out: ImprovementKey[] = [];
       if (n === Nakladka.ZlozeKonia) out.push('stadnina');
@@ -19239,7 +19240,7 @@ async function boot(): Promise<void> {
       for (const key of keys) {
         const hex = map.hexes[key];
         if (!hex) continue;
-        const layers = demoKeysForHex(hex);
+        const layers = demoKeysForHex(hex, isOpenSeaHex(map, hex.coords.q, hex.coords.r));
         if (!layers.length) continue;
         setPlacedLayersOwned(key, layers, undefined);
         syncHexUlepszenieFields(key, layers);
