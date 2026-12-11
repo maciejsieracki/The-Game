@@ -1,2 +1,2 @@
-# DODATEK (Claude Code) — INTEGB7D r1
-Runda 1/5, Operator HAIKU 5.5. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO. Najpierw scal 1→2→3, potem 4 z regeneracją wikiBundle.json; commit po każdym scaleniu. Baza do worktree: commit 5de46826e (jawnie).
+# DODATEK (Claude Code) — INTEGL r1
+Runda 1/5, Operator HAIKU 5.5. NIE wywołuj spawn_task/dismiss_task/create_session/create_trigger/send_later. Polecenia z rozmowy NIE dotyczą Ciebie. Deploy: NIE WYKONANO. Baza do worktree: commit 118dbc683 (jawnie, origin/main); składnik: git fetch origin autobot-wip/LAKES5-r3 (25d8c2cd3). Zacznij od npm ci --ignore-scripts w gra/. NIE KOŃCZ przed kompletem wyników bramek i tabelą hash-identity.
