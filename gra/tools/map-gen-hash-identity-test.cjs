@@ -27,31 +27,29 @@ const GRA = path.resolve(__dirname, '..');
 // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1 (r3): 17 skrotow odswiezonych przez --capture
 // na kandydacie z jeziorami (LAKES4/LAKES5: lakes-end.ts zmienia mape). Przed jeziorami
 // (1a571aee1) wszystkie 20 zgodne; po jeziorach 17 roznic zamierzonych, 3 bez zmian.
+// Skroty referencyjne: stan kandydata po integracji z main 118dbc683 (merge LAKES5 25d8c2cd3).
+// Kazda zmiana wzgledem main = wylacznie teren->Morze (jezioro), zob. runs/R-WEB-INTEG-LAKES-ON-RIVERS-FALA992-Q1/hash-identity-diff.md.
 const REF_HASHES = {
-  'pangea-Maly-rzNormalnie-s42': 'cabb83c1327568c6afac1941002f9911',
-  'pangea-Maly-rzDużo-s42': '1bf3b22103d200ac6564936815494f38',
-  'pangea-Standardowy-rzNormalnie-s42': 'fcad2b2cf3473f471ec59288bb199dbf',
-  'pangea-Standardowy-rzDużo-s42': '291e3be4926983f7286cd1d96bf22576',
-  'kontynenty-Maly-rzNormalnie-s42': '244655f2233ad7b46630c2f1d8059731',
-  'kontynenty-Maly-rzDużo-s42': '3f091e8ae45893de52de2866ecb58ae2',
-  'kontynenty-Standardowy-rzNormalnie-s42': '2af141b451617dcf6426713f66de4f33',
-  'kontynenty-Standardowy-rzDużo-s42': '621194e252c3a349c8be27e285850e4e',
-  'ziemia-Maly-rzNormalnie-s42': '2d9621db3730baf5ed0f7fabfaca37ff',
-  'ziemia-Maly-rzDużo-s42': 'd6450391a7222eec7997a24a8f1bad26',
-  'ziemia-Standardowy-rzNormalnie-s42': 'f05090a89a8ee48c10e1173a5ff9e231',
-  'ziemia-Standardowy-rzDużo-s42': '323a0b74b4df597e5b472e68d14f2c27',
-  'pangea-Standardowy-rzDuzo-s7': '77cc94b154f18214fcfcf618e3b64865',
-  'kontynenty-Standardowy-rzDuzo-s7': '7da62c1a1ca349f3add868672cfa3739',
-  'pangea-Standardowy-rzDuzo-pustynDuzo-s42': 'cd6a98ffddc0ecf08dd04e0d6d296f5e',
-  'pangea-Maly-rzNormalnie-land80-s42': 'df528643458dc0205417c7b638b321a5',
-  // NOWE skroty (R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1 obrona r2): szczegolowosc
-  // swiata low/high po przejsciu na shiftCoastBandRings (przesuniecie pasa o -1/+1 pierscien
-  // na koncu wybrzeza). Poprzednie skroty (r2: stala szerokosc w thicken + stacking) sa wycofane.
-  // Skroty istniejacych konfiguracji (wyzej, bez worldDetail = srednia) NIE zmienione.
-  'kontynenty-Standardowy-rzDużo-s42-wdLow': '2a37fb729d8b1f55fdf0d6050da70162',
-  'kontynenty-Standardowy-rzDużo-s42-wdHigh': 'b1d7dabc79f99ae1857c2e142ccddd69',
-  'pangea-Maly-rzNormalnie-s42-wdLow': 'b3ab9da9bd193f2ea2798855273b62c3',
-  'pangea-Maly-rzNormalnie-s42-wdHigh': '28bbfac0aa2fbe58fd27c11609666bcb',
+  'pangea-Maly-rzNormalnie-s42': '944183a2096aad8724c5100dd4d1ebdb',
+  'pangea-Maly-rzDużo-s42': '8858319863b477aafa9351a14618eade',
+  'pangea-Standardowy-rzNormalnie-s42': 'c6fe5ad3e4ef4f27956b78ca60690ed5',
+  'pangea-Standardowy-rzDużo-s42': '54051f7d1486a8253f55095f42429c24',
+  'kontynenty-Maly-rzNormalnie-s42': '83554eb42dc5c63951c84ce554cd8db7',
+  'kontynenty-Maly-rzDużo-s42': '764033d6f1569f5c6ca6bea74c048d9c',
+  'kontynenty-Standardowy-rzNormalnie-s42': '000ffc4ee7f2cb4e44c745379369e048',
+  'kontynenty-Standardowy-rzDużo-s42': '8c5569446dea8384f5a57eb63369a537',
+  'ziemia-Maly-rzNormalnie-s42': '62dc6627c928d5d8b1ec1809efe19239',
+  'ziemia-Maly-rzDużo-s42': 'e52bd2e0ffaa80da1d9470be6ad4ca15',
+  'ziemia-Standardowy-rzNormalnie-s42': 'bcb956e05f671765b0db16f79564f005',
+  'ziemia-Standardowy-rzDużo-s42': 'dfddb08261a0fcf9417077fe38068ee0',
+  'pangea-Standardowy-rzDuzo-s7': 'e7616eff367a16a24d7904aa5255fa1a',
+  'kontynenty-Standardowy-rzDuzo-s7': '89401415c594b1b50aade37f3b35cc50',
+  'pangea-Standardowy-rzDuzo-pustynDuzo-s42': '774acf2c08edabc689b98b2fbb5b5b1a',
+  'pangea-Maly-rzNormalnie-land80-s42': '8a24502fa150179c98cfbb93bb0a7f93',
+  'kontynenty-Standardowy-rzDużo-s42-wdLow': 'f888d32016a0814247bc6fe3fb81f30d',
+  'kontynenty-Standardowy-rzDużo-s42-wdHigh': 'd6801b48c435dc5e4c97e92321dc64d2',
+  'pangea-Maly-rzNormalnie-s42-wdLow': 'fb6e85aaca6276d9eda6c8d1e156272e',
+  'pangea-Maly-rzNormalnie-s42-wdHigh': 'ff63cfd9fd743bc03c51d4208d4f626a',
 };
 
 const CONFIGS = [];
