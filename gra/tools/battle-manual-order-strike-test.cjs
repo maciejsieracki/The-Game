@@ -97,16 +97,51 @@ async function runSeed(browser, port, seed, mutate, errors, LATCH) {
         try { return lock0.call(this, u, done); } finally { this._engagedLockDepth--; }
       };
 
+      // MUTATE=swallow: test-side reproduction of the pre-fix path (a18ac343f): struckRound is set BEFORE the
+      // blow, so _doAttack ONE_STRIKE swallows the order blow. The game code is not changed by the test.
+      if (mutate === 'swallow') {
+        s._manualOrderStrike = function (ru, target, done) {
+          ru.struckRound = this.roundNo;
+          this._doAttack(ru, target, done);
+        };
+      }
+      // Order path: record each call of _manualOrderStrike for the probe (rolls made by that call).
+      const orderCalls = [];
+      const mos = s._manualOrderStrike;
+      s._manualOrderStrike = function (ru, target, done) {
+        if (ru.bu.id !== meleeAtk.bu.id) return mos.call(this, ru, target, done);
+        const turn = this.roundNo;
+        const rb = rolls;
+        return mos.call(this, ru, target, () => { orderCalls.push({ turn, rolls: rolls - rb }); done(); });
+      };
+
       const turnsWithBlow = new Set();
       for (let turn = 1; turn <= TURNS; turn++) {
         s.roundNo = turn;
         if (mutate !== 'noorder' || turn === 0) meleeAtk.playerOrder = { type: 'attack', targetId: meleeDef.bu.id };
         meleeAtk.moveLeft = s._movementPointsFor(meleeAtk.bu);
-        const before = rolls;
         await new Promise(resolve => s._activateUnit(meleeAtk, resolve));
-        if (rolls > before) turnsWithBlow.add(turn);
       }
-      return { seed, events, turnsWithBlow: [...turnsWithBlow], rolls, mutate: mutate || null };
+      // Probe blows (order path or lock path against the ordered target), counted from the blow events only.
+      for (const ev of events) if (ev.rolls > 0) turnsWithBlow.add(ev.turn);
+      const orderTurns = [...new Set(orderCalls.filter(c => c.rolls > 0).map(c => c.turn))];
+
+      // ONE_STRIKE check (second order blow in the same round must be swallowed by _doAttack's guard).
+      // Round TURNS+1: first direct order call must strike, second must make 0 rolls.
+      const extraTurn = TURNS + 1;
+      s.roundNo = extraTurn;
+      if (meleeDef.dead || meleeDef.fadingOut || meleeDef.removed) {
+        meleeDef.dead = false; meleeDef.fadingOut = false; meleeDef.removed = false; meleeDef.bu.hp = meleeDef.bu.maxHp ?? meleeDef.bu.hp;
+      }
+      const adjacentNow = s._canStrikeTargetFrom(meleeAtk, meleeAtk.q, meleeAtk.r, meleeDef);
+      const rbFirst = rolls;
+      await new Promise(resolve => s._manualOrderStrike(meleeAtk, meleeDef, resolve));
+      const firstRolls = rolls - rbFirst;
+      const rbSecond = rolls;
+      await new Promise(resolve => s._manualOrderStrike(meleeAtk, meleeDef, resolve));
+      const secondRolls = rolls - rbSecond;
+      const oneStrike = { adjacent: adjacentNow, firstRolls, secondRolls };
+      return { seed, events, turnsWithBlow: [...turnsWithBlow], orderTurns, orderCalls, oneStrike, rolls, mutate: mutate || null };
     }, { seed, mutate, TURNS, LATCH });
   } finally {
     await page.close();
@@ -132,16 +167,21 @@ async function main() {
     for (const seed of SEEDS) {
       const r = await runSeed(browser, port, seed, MUTATE, errors, LATCH);
       const probeOrders = r.events.filter(e => !e.lock);
-      const swallowed = probeOrders.filter(e => e.rolls === 0);
-      report.seeds.push({ seed, orderBlows: probeOrders.length, swallowedOrderBlows: swallowed.length,
-        strikeTurns: r.turnsWithBlow.length, totalRolls: r.rolls, events: r.events });
+      // Swallowed = the FIRST order call of a round made 0 rolls (a later call in the same round is ONE_STRIKE by design).
+      const firstByTurn = new Map();
+      for (const c of r.orderCalls) if (!firstByTurn.has(c.turn)) firstByTurn.set(c.turn, c);
+      const swallowed = [...firstByTurn.values()].filter(c => c.rolls === 0);
+      report.seeds.push({ seed, orderCalls: r.orderCalls.length, swallowedOrderBlows: swallowed.length,
+        orderTurns: r.orderTurns, strikeTurns: r.turnsWithBlow.length, oneStrike: r.oneStrike, totalRolls: r.rolls, events: r.events });
     }
     report.browserErrors = errors;
     fs.writeFileSync(path.join(evidenceDir, MUTATE ? `result-${MUTATE}.json` : 'result.json'), JSON.stringify(report, null, 2) + '\n');
-    console.log(JSON.stringify({ mutate: report.mutate, seeds: report.seeds.map(x => ({ seed: x.seed, orderBlows: x.orderBlows,
-      swallowedOrderBlows: x.swallowedOrderBlows, strikeTurns: x.strikeTurns, totalRolls: x.totalRolls })), errors }, null, 2));
+    console.log(JSON.stringify({ mutate: report.mutate, seeds: report.seeds.map(x => ({ seed: x.seed, orderCalls: x.orderCalls,
+      swallowedOrderBlows: x.swallowedOrderBlows, orderTurns: x.orderTurns, strikeTurns: x.strikeTurns, oneStrike: x.oneStrike,
+      totalRolls: x.totalRolls })), errors }, null, 2));
     if (errors.length) throw new Error(`Chromium errors: ${JSON.stringify(errors)}`);
-    const bad = report.seeds.filter(x => x.swallowedOrderBlows > 0 || x.strikeTurns < 3);
+    const bad = report.seeds.filter(x => x.swallowedOrderBlows > 0 || x.strikeTurns < 3
+      || !x.oneStrike.adjacent || x.oneStrike.firstRolls === 0 || x.oneStrike.secondRolls !== 0);
     if (bad.length) throw new Error(`Order strike swallowed or too few strike turns: ${JSON.stringify(bad.map(x => ({ seed: x.seed, swallowed: x.swallowedOrderBlows, strikeTurns: x.strikeTurns })))}`);
   } finally {
     if (browser) await browser.close();
