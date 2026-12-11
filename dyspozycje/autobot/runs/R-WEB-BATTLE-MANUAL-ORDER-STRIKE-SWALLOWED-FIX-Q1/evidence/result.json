@@ -1,0 +1,201 @@
+{
+  "mutate": null,
+  "latch": true,
+  "seeds": [
+    {
+      "seed": 1,
+      "orderCalls": 3,
+      "swallowedOrderBlows": 0,
+      "orderTurns": [
+        1
+      ],
+      "strikeTurns": 8,
+      "oneStrike": {
+        "adjacent": true,
+        "firstRolls": 1,
+        "secondRolls": 0
+      },
+      "totalRolls": 10,
+      "events": [
+        {
+          "attackerId": "atk0",
+          "turn": 1,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": false,
+          "rolls": 2
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 2,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 3,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 4,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 5,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 6,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 7,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 8,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 9,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": false,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 9,
+          "isProbe": true,
+          "entryStruck": true,
+          "lock": false,
+          "rolls": 0
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "orderCalls": 3,
+      "swallowedOrderBlows": 0,
+      "orderTurns": [
+        1
+      ],
+      "strikeTurns": 8,
+      "oneStrike": {
+        "adjacent": true,
+        "firstRolls": 1,
+        "secondRolls": 0
+      },
+      "totalRolls": 10,
+      "events": [
+        {
+          "attackerId": "atk0",
+          "turn": 1,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": false,
+          "rolls": 2
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 2,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 3,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 4,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 5,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 6,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 7,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 8,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": true,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 9,
+          "isProbe": true,
+          "entryStruck": false,
+          "lock": false,
+          "rolls": 1
+        },
+        {
+          "attackerId": "atk0",
+          "turn": 9,
+          "isProbe": true,
+          "entryStruck": true,
+          "lock": false,
+          "rolls": 0
+        }
+      ]
+    }
+  ],
+  "browserErrors": []
+}
