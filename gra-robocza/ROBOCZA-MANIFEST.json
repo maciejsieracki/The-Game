@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "679baf3acd8a35628f541d711c4dd49a",
-  "bundleSha256": "b3d800b06359d32bf3ce5e3fa0c140442fbaac646ef05f46efecb9ea384b3f4c",
-  "bundleBytes": 17912116,
+  "bundleMd5": "a8810b3188258a53f87bcd2f826acd6b",
+  "bundleSha256": "fb1f98d381a0aa8f9e11db9a9eccc2228dc02935f729b9153687467fbed78a23",
+  "bundleBytes": 17917300,
   "sourceSnapshot": {
-    "source": "kandydat 37e907335 (INTEGB7E: MANFIX r3 816513445 + B7D a18ac343f + main 118dbc683); zgoda właściciela Q132=A, Q133=A (2026-12-11)",
+    "source": "kandydat 27774e07c (INTEGL r1: LAKES5 25d8c2cd3 + main 118dbc683) scalony z main 0acb3061b; zgoda właściciela Q134=A (2026-12-11), Q131=C",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 993: Zwarcie wiąże jednostki do końca walki (wyjątek konnica/rydwany: uderz i odskocz); jednostki z oszczepami najpierw rzucają, potem biją wręcz; katapulta tylko na mury, taran na bramę, łucznicy pod murem; zasadzka dostaje obszar w kształcie C; w bitwie ręcznej komputer nie dubluje ruchów gracza, a rozkaz ataku gracza zadaje cios; dane i opisy jednostek hybrydowych, kara od tyłu 80% jawnie, flanki, teksty wiki i poradnika; szturm bez machin kończy się remisem, chyba że każdy obrońca jest martwy lub rozbity (Q133=A)"
+    "FALA 994: Część lądu na nowych mapach staje się jeziorem (teren zamieniony w wodę, rzeki bez zmian); miasto nad jeziorem ma słodką wodę, ale nie ma portu; na jeziorze nie ma statków, łodzi rybackich, rajdów morskich ani zaokrętowania; szlaki handlu, rajdy i wojna AI liczą tylko morze otwarte; zapisane gry nie zmieniają map; wzorce map odświeżone (12 z 20 ustawień zmienia się wyłącznie w teren→woda)"
   ],
   "verification": [
-    "tsc 0; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; unit-power 6/0; units-battle-rules-data 76/0; wiki-rules-text-guard PASS; battle-manual-order-strike i battle-engagement-lock zielone; vite 0. Integracja INTEGB7E: pełny zestaw testów bitewnych (w tym przeglądarkowych) zielony u Operatora, Evaluatora i FC. Pomiar bitew ręcznych: baza 4/12, bez poprawki 0/12, z poprawką 5/12 wygranych gracza (12 bitew)"
+    "tsc 0; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; map-lakes-no-ships 40/0; map-lakes-end 25/0; naval-water-access-gate 40/0; water-access-port-vs-mill ALL PASS; freshwater-access 37/0; barbarians 213/0; fishing-boats-666 26/0; trade-sea-bonus 30/0; map-gen-hash-identity PASS (20 konfiguracji); vite 0. Integracja INTEGL: FC PASS-WITH-NOTES; Evaluator heks po heksie sprawdził 3 konfiguracje: zmiany tylko teren→Morze"
   ],
   "limits": [
-    "Testy map i rzek nie uruchamiane (FALA 992 ma własne odłożone bramki); próba 12 bitew ręcznych jest mała; wygląd i płynność bitew na żywo w przeglądarce nie oglądane wzrokiem; przyczyna rozbieżności bazy w pełnych bitwach nierozstrzygnięta"
+    "NIE ZMIERZONO: pełne porównanie 20 konfiguracji heks po heksie; zachowanie AI osadnictwa nad jeziorem (tylko wniosek z kodu); wygląd jezior na żywo w przeglądarce. world-density 30/1 (rzeki sum) to ta sama znana czerwień co przed zmianą. Zamiana jednostki na Naval liczy miasta całego imperium, więc Naval można dostać także przy mieście nad jeziorem, jeśli imperium ma miasto nad oceanem"
   ],
-  "finalControl": "FC PASS-WITH-NOTES (refs/keep/INTEGB7E-r1-fc 85749ddba)",
+  "finalControl": "FC PASS-WITH-NOTES (refs/keep/INTEGL-r1-fc 2e81f9998)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-11T12:07:51",
+  "hubGeneratedAt": "2026-12-11T14:03:26",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "679baf3acd8a35628f541d711c4dd49a",
-      "sizeBytes": 17912116
+      "md5": "a8810b3188258a53f87bcd2f826acd6b",
+      "sizeBytes": 17917300
     }
   ],
-  "md5": "679baf3acd8a35628f541d711c4dd49a",
+  "md5": "a8810b3188258a53f87bcd2f826acd6b",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",
