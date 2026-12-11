@@ -1,0 +1,2 @@
+# DODATEK orkiestratora czatu rzek — R-WEB-MAP-RIVER-BEST-EFFORT-REPIN-ONTO-MAIN-Q1
+BAZA: 8490ea96ee057c926dec24185bb03e93c997296d (origin/main). Kandydat do nałożenia: 034822c363595fd8a77ec0486f3f1da8a746a5e5. Zadanie, zasady rozwiązania konfliktu i bramki: patrz 00-dispatch.md w tym katalogu (treść obowiązująca). Testy WOLNO uruchamiać (kod gotowy), ale sekwencyjnie. Czasem main idzie naprzód — baza pozostaje powyższym SHA.
