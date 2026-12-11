@@ -35,9 +35,10 @@ import { addForeignCityBlocks } from './city-hex-movement';
 import { canCaptureCityWithoutBattle, type CityDefRosterOptions } from './siegeDefenders';
 import type { Hex } from '../types/hex';
 import type { RuntimeUnit } from '../units/setup';
-import { hexDistance, computePath, pathCost, keyOf, isWaterTerrain, embarkMoveCost, terrainMoveCost, isCivilianUnit, buildMoveOccupancy, endBlockedKeys, MoveOccupancy } from '../units/setup';
+import { hexDistance, computePath, pathCost, keyOf, isWaterTerrain, terrainMoveCost, isCivilianUnit, buildMoveOccupancy, endBlockedKeys, MoveOccupancy } from '../units/setup';
 import { farthestStepWithinBudget } from './ai-move-range';
 import { isOpenSeaHex } from '../map/freshwater';
+import { openSeaEmbarkMoveCost } from './embarkation';
 import { isWarAllInCapitalEnabled, planWarAllInCapital, type WarAllInContext } from './warAllInCapital';
 
 // ---------------------------------------------------------------------------
@@ -2749,7 +2750,7 @@ export function decideSeaPeoplesRaids(
       targets.sort((a, b) => a.d - b.d);
       const target = targets[0];
       if (target !== undefined) {
-        const step = firstStep(unit, map, target.q, target.r, occ, embarkMoveCost);
+        const step = firstStep(unit, map, target.q, target.r, occ, openSeaEmbarkMoveCost(map));
         if (step !== null) {
           commands.push({ type: 'move', unitId: unit.id, toQ: step.q, toR: step.r });
         }
@@ -2773,7 +2774,7 @@ export function decideSeaPeoplesRaids(
         commands.push({ type: 'raid', unitId: unit.id, toQ: nearestImpr.q, toR: nearestImpr.r });
         continue;
       }
-      const step = firstStep(unit, map, nearestImpr.q, nearestImpr.r, occ, embarkMoveCost);
+      const step = firstStep(unit, map, nearestImpr.q, nearestImpr.r, occ, openSeaEmbarkMoveCost(map));
       if (step !== null) {
         commands.push({ type: 'move', unitId: unit.id, toQ: step.q, toR: step.r });
         continue;
@@ -2783,7 +2784,7 @@ export function decideSeaPeoplesRaids(
     // 3. Powrót w morze (auto-zaokrętowanie po wejściu na wodę).
     const water = nearestWaterHexOnMap(map, unit.q, unit.r);
     if (water !== undefined) {
-      const step = firstStep(unit, map, water.q, water.r, occ, embarkMoveCost);
+      const step = firstStep(unit, map, water.q, water.r, occ, openSeaEmbarkMoveCost(map));
       if (step !== null) {
         commands.push({ type: 'move', unitId: unit.id, toQ: step.q, toR: step.r });
       }

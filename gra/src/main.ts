@@ -97,7 +97,7 @@ import {
 import { humanizeId, nazwaCywilizacji, nazwaWyswietlana } from './game/text-names';
 import { nazwaMiastaDyplomacji, setDiplomacyCityNameResolver } from './game/diplomacy-city-name';
 import { TEREN_LABEL_PL } from './map/terrain-names';
-import { hasRiverWaterAccess, isOpenSeaHex } from './map/freshwater';
+import { getLakeHexSet, hasRiverWaterAccess, isOpenSeaHex } from './map/freshwater';
 import { normalizeDetDigestStackGroups } from './game/det-digest-normalize';
 import { resolvePopulationGrowthPaceFromSave, type WzrostLudnosciPace } from './game/population-growth-tempo';
 import { AMBUSH_BLOCK_MESSAGES, canSetAmbush, cancelAmbush, isStackAmbushed, isUnitVisibleToViewer, resolveAmbushTrigger, setAmbush, truncatePathAtAmbush } from './game/ambush';
@@ -16558,7 +16558,7 @@ async function boot(): Promise<void> {
     }
 
     function moveCostFnForUnit(u: RuntimeUnit): ((hex: Hex) => number) | undefined {
-      return moveCostFnFor(u, ownerHasSeafaring(u.ownerId), civBonusyForOwnerId(u.ownerId));
+      return moveCostFnFor(u, ownerHasSeafaring(u.ownerId), civBonusyForOwnerId(u.ownerId), getLakeHexSet(map));
     }
 
     /** Wypchnij obce jednostki z heksów miasta (naprawa stanu / AI / barbarzyńcy). */

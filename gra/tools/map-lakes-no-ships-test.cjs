@@ -14,6 +14,11 @@
  *  (G) kwalifikator budowy (buildImprovementQualifier): łodzie rybackie na jeziorze = NIE, na morzu = TAK (kontrola).
  *  (H) galleryTerrainEligible (podpowiedź heksu): łodzie na jeziorze = NIE; na morzu = TAK.
  *  (I) komputer nie buduje portu na jeziorze: złożenie bramki portu (isCoastalCity || hasRiverWaterAccess) = NIE dla jeziora.
+ *  (J) zaokrętowanie: jednostka lądowa nie wchodzi na jezioro (moveCostFnFor z jeziorem = Infinity); morze otwarte = kontrola.
+ *  (K) zaokrętowana jednostka stojąca na jeziorze nie jest „na wodzie” (applyEmbarkStateAfterMove); na morzu = kontrola.
+ *  (L) powrót rajdów: nearestFreeWaterHex nie wybiera jeziora; przy morzu zwraca heks morski (kontrola).
+ *  (M) openSeaEmbarkMoveCost (szlak rajdów/wojny AI): jezioro = Infinity; morze = koszt wodny (kontrola).
+ *  (N) szlak handlowy morski: dwa miasta nad jeziorem NIE są połączone morzem; dwa miasta nad oceanem — połączone (kontrola).
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -29,6 +34,9 @@ fs.writeFileSync(entry, [
   `export { isCoastalCity, spawnSeaCamps, FALLBACK_BARB_PARAMS, FALLBACK_SEA_BARB_PARAMS } from ${JSON.stringify(SRC + '/game/barbarians')};`,
   `export { isOpenSeaHex, isLakeHex, hasFreshwaterAccess, hasRiverWaterAccess, invalidateFreshwaterCache } from ${JSON.stringify(SRC + '/map/freshwater')};`,
   `export { buildImprovementQualifier, galleryTerrainEligible } from ${JSON.stringify(SRC + '/map/improvement-build')};`,
+  `import * as EMB from ${JSON.stringify(SRC + '/game/embarkation')};`,
+  `import * as TR from ${JSON.stringify(SRC + '/game/trade-routes')};`,
+  `export { EMB, TR };`,
 ].join('\n') + '\n');
 esbuild.buildSync({
   entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', target: 'node18',
@@ -121,6 +129,63 @@ ok(M.galleryTerrainEligible('lodzie_rybackie', 'plytkie_morze', true) === true, 
 console.log('(I) bramka portu (isCoastalCity || hasRiverWaterAccess) dla miasta nad jeziorem');
 ok((M.isCoastalCity(map, lakeCity) || M.hasRiverWaterAccess(map, lakeCity.q, lakeCity.r)) === false, 'port na jeziorze: bramka = NIE');
 ok((M.isCoastalCity(map, seaCity) || M.hasRiverWaterAccess(map, seaCity.q, seaCity.r)) === true, 'port nad morzem: bramka = TAK (kontrola)');
+
+const hexAt = (q, r) => map.hexes[K(q, r)];
+const landUnit = { category: 'miecznik', typeId: 'miecznik' };
+
+console.log('(J) zaokrętowanie: jezioro nieprzejezdne dla jednostek lądowych');
+{
+  const costFn = M.EMB.moveCostFnFor(landUnit, true, [], lakeSet);
+  ok(typeof costFn === 'function', 'moveCostFnFor(lądowa, Żegluga, jezioro) zwraca funkcję kosztu');
+  ok(costFn && costFn(hexAt(0, 0)) === Infinity, 'wejście na heks jeziora = Infinity (zakaz żeglugi po jeziorze)');
+  ok(costFn && Number.isFinite(costFn(hexAt(6, 0))), 'wejście na morze otwarte = skończony koszt (kontrola pozytywna)');
+  ok(costFn && Number.isFinite(costFn(hexAt(4, 0))), 'ląd = skończony koszt (kontrola)');
+}
+
+console.log('(K) zaokrętowanie a jezioro: stan po ruchu');
+{
+  const onLake = { category: 'miecznik', q: 0, r: 0, id: 'u-lake' };
+  const onSea = { category: 'miecznik', q: 6, r: 0, id: 'u-sea' };
+  M.EMB.applyEmbarkStateAfterMove([onLake, onSea], map);
+  ok(onLake.embarked !== true, 'jednostka na jeziorze NIE jest zaokrętowana');
+  ok(onSea.embarked === true, 'jednostka na morzu otwartym JEST zaokrętowana (kontrola pozytywna)');
+}
+
+console.log('(L) powrót rajdów: wolna woda z jeziora nie jest celem');
+{
+  const fromLakeShore = M.EMB.nearestFreeWaterHex(map, -1, 0, new Set());
+  ok(fromLakeShore === null, 'przy jeziorze (tylko jezioro w zasięgu 2) nearestFreeWaterHex = null');
+  const fromSea = M.EMB.nearestFreeWaterHex(map, 5, 0, new Set());
+  ok(fromSea !== null && M.isOpenSeaHex(map, fromSea.q, fromSea.r), 'przy morzu otwartym zwraca heks morza otwartego (kontrola)');
+}
+
+console.log('(M) szlak wodny rajdów/wojny AI: openSeaEmbarkMoveCost');
+{
+  if (typeof M.EMB.openSeaEmbarkMoveCost !== 'function') {
+    ok(false, 'openSeaEmbarkMoveCost istnieje w embarkation.ts');
+  } else {
+    const cost = M.EMB.openSeaEmbarkMoveCost(map);
+    ok(cost(hexAt(0, 0)) === Infinity, 'jezioro: koszt szlaku morskiego = Infinity');
+    ok(Number.isFinite(cost(hexAt(6, 0))), 'morze otwarte: koszt szlaku skończony (kontrola)');
+  }
+}
+
+console.log('(N) szlak handlowy morski: jezioro nie łączy miast');
+{
+  const builtByCity = new Map([['lakeA', ['port']], ['lakeB', ['port']], ['seaA', ['port']], ['seaB', ['port']]]);
+  const lakeA = { id: 'lakeA', ownerId: 0, q: -1, r: 0 };
+  const lakeB = { id: 'lakeB', ownerId: 0, q: 1, r: -1 };
+  const seaA = { id: 'seaA', ownerId: 0, q: 5, r: 0 };
+  const seaB = { id: 'seaB', ownerId: 0, q: 5, r: 1 };
+  if (typeof M.TR.findCityConnection !== 'function') {
+    ok(false, 'findCityConnection istnieje w trade-routes.ts');
+  } else {
+    const lakeLink = M.TR.findCityConnection(lakeA, lakeB, map, 'morze', M.TR.DEFAULT_TRADE_ROUTE_PARAMS, builtByCity, undefined, undefined, false);
+    ok(lakeLink.connected === false, 'dwa miasta nad jeziorem: szlak morski NIE istnieje');
+    const seaLink = M.TR.findCityConnection(seaA, seaB, map, 'morze', M.TR.DEFAULT_TRADE_ROUTE_PARAMS, builtByCity, undefined, undefined, false);
+    ok(seaLink.connected === true, 'dwa miasta nad oceanem: szlak morski istnieje (kontrola pozytywna)');
+  }
+}
 
 console.log(`\nWYNIK: ${passed} pass / ${failed} fail`);
 process.exit(failed === 0 ? 0 : 1);
