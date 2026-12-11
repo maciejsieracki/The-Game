@@ -13045,3 +13045,8 @@ PASS, ambush-c-shape-deploy 50/0, zelazo-gate 24/24, defeat-survivor-retreat-two
 - NOTATKA: naval-water-access-gate-test nie wykrywa mutacji isOpenSeaHex (pinuje źródło); wykrywa map-lakes-no-ships-test. Brak testu AI osadnictwa nad jeziorem. Pełny cmp 20 konfiguracji NIE ZMIERZONO.
 - Main przesunął się na 0acb3061b (FALA 993, bitwy): `git merge-tree` origin/main + 27774e07c = BRAK konfliktów; fala mapowa nie dotyka battleScene.
 - NASTĘPNY KROK: pytanie do właściciela o zgodę na FALĘ MAPOWĄ (deploy dep3 z 27774e07c na aktualny main + testy map-gen-hash-identity po scaleniu).
+
+### 2026-12-11 — FALA 994 WDROŻONA na ROBOCZĄ (zgoda właściciela Q134=A): jeziora śródlądowe (Q131=C), kandydat 27774e07c
+- main **346cb657f**, MD5 ROBOCZEJ **a8810b31** (GitHub Raw zgodny; sidecary audio-pack-1/2/3 zgodne). Merge b4d95452b = main 0acb3061b (FALA 993) + 27774e07c; 0 konfliktów.
+- Bramki dep3: tsc 0, logic 213/213, tech-tree 20/0, research 33/33, combat 6/6, unit-replace 21/21, map-lakes-no-ships 40/0, map-lakes-end 25/0, naval-water-access-gate 40/0, water-access-port-vs-mill ALL PASS, freshwater-access 37/0, barbarians 213/0, fishing-boats-666 26/0, trade-sea-bonus 30/0, map-gen-hash-identity PASS (20 konfiguracji, po scaleniu z falą bitewną), vite 0.
+- Ograniczenia: NIE ZMIERZONO pełny cmp 20 konfiguracji heks po heksie (Evaluator 3), zachowanie AI osadnictwa nad jeziorem, wygląd na żywo; world-density 30/1 znana czerwień rzek; uwaga: zamiana jednostki na Naval liczy miasta imperium (Naval możliwy przy mieście nad jeziorem, jeśli imperium ma miasto nad oceanem).
