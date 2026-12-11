@@ -12967,3 +12967,13 @@ R-WEB-NONDETERMINISM-AUDIT-GAME-LOGIC-Q1 r2 (Operator 4307ed02f — raport bez n
 - Czerwone: map-gen-hash-identity 17 FAIL (wzorce hashów map — oczekiwane po zmianie map; ODŚWIEŻENIE wzorców = decyzja inżynierska, wykonana razem z wdrożeniem), world-density 1 FAIL (rzeki sum — identyczne na bazie).
 - NIE ZMIERZONO: zachowanie jeziora w grze (statki, porty, łodzie rybackie, AI osadnictwa, widoczność); czysty pomiar czasu (maszyna obciążona).
 - DECYZJA WŁAŚCICIELA (Q131): czym jest jezioro dla statków/portów/rajdów: A = „morze” (stan obecny kodu: TerenBazowy.Morze → statki, port, rajdy morskie barbarzyńców), B = „płytka woda” (łodzie rybackie), C = osobna woda słodka (bez statków i portów). Pytanie zadane w czacie.
+
+
+### 2026-12-11 — ECHO Q131 (właściciel, odpowiedź literą w oknie wyboru): jeziora śródlądowe = **C: zwykłe jezioro bez statków i portów** — słodka woda dla miast (już działa), ale brak portu, statków, łodzi rybackich i rajdów morskich na jeziorze. Wykonanie: temat LAKES5 (rozróżnienie jeziora od morza w regułach portów/statków/rajdów + test + odświeżenie wzorców map-gen-hash-identity razem ze zmianą map — decyzja inżynierska) na bazie LAKES4 2191b65e6.
+
+### 2026-12-11 — INTEGB7D r1 ZAKOŃCZONY: R-WEB-INTEG-BATTLE-WAVE-B7D-Q1 — FC PASS-WITH-NOTES (refs/keep/INTEGB7D-r1-{op 768836927, ev 90748c641, def/cand a18ac343f, fc 6a8e87c80}; wip autobot-wip/INTEGB7D-r1)
+- **KANDYDAT FALI BITEWNEJ = a18ac343f** (merge 170c54adb: baza 5de46826e [= ed46bfefe B7C + d12fdc95e BATFIXENG + SIEGEFIX r3] + efa1e235f DEFSURVASSERT + 8c4f80fcb TESTMELEE + main 8490ea96e; jedyny konflikt wikiBundle.json rozwiązany regeneracją skryptem, bajt w bajt zgodny). Wszystkie składniki przodkami kandydata; 30 plików = suma składników.
+- Bramki: tsc 0 błędów (main naprawił znany błąd), logic 213/213, tech-tree 20/0, research ALL GREEN, unit-replace 21/21, combat, unit-power 6/0, units-battle-rules-data 76/0, unit-descriptions-hybrid 98/0, wiki-rules-text-guard 30+8 PASS, diplomacy-coalition 35/0, battle-siege-archers 
+PASS, ambush-c-shape-deploy 50/0, zelazo-gate 24/24, defeat-survivor-retreat-two-hex 44/0; WSZYSTKIE 6 testów battle-*-browser w Chromium exit 0 (w tym defeat-survivor ZIELONY i manual-melee po seedowaniu); vite build OK. Mutacja DEFSURVASSERT (ocalali>0 dla ziarna 1) wykrywana.
+- NIE ZMIERZONO: lista browser-testów B7C (nieosiągalna), mutacja przeciwna testu ocalałych, bitwa ręczna B5 (MEASMAN r3 w toku — może dodać poprawkę), inne układy muru. Dług testowy: testy browser nadpisują śledzone evidence w runs/R-BITWA-MANUAL-MELEE-ATTACK-STUCK-Q1.
+- NASTĘPNY KROK: po wyniku MEASMAN r3 pytanie o zgodę na FALĘ BITEWNĄ (deploy na ROBOCZĄ przez dep3/finalize).

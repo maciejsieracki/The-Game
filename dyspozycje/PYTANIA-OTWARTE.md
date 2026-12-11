@@ -33044,3 +33044,7 @@ Właściciel zaakceptował ryzyko: wróg może mieć więcej sojuszników i grac
 
 ## ECHO Q130 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
 - **Q130=A z dopiskiem** (szturm miasta z murem bez machin; temat R-WEB-DIAG-BATTLE-SIEGE-STALL-150-ROUNDS-ON-B7-Q1): łucznicy atakującego idą pod mur i strzelają, gdy piechota stoi; szturm nadal **kończy się remisem, chyba że padną wszystkie jednostki obrońców**. Wykonanie: poprawka bramki łuczników (P1) bez zmiany reguły remisu po limicie rund.
+
+
+## ECHO Q131 (właściciel, 2026-12-11, odpowiedź literą w oknie wyboru) · STATUS: ZAMKNIĘTE (do wykonania)
+- **Q131=C** (jeziora śródlądowe, temat R-WEB-MAP-INLAND-LAKES-ADD-AT-END-PRODUCTION-Q1): zwykłe jezioro bez statków i portów — słodka woda dla miast tak, ale żadnych portów, statków, łodzi rybackich ani rajdów morskich na jeziorze. Wykonanie: LAKES5.
