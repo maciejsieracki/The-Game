@@ -1,0 +1,28 @@
+# R-WEB-BATTLE-SIEGE-ARCHERS-ADVANCE-WHEN-INFANTRY-FROZEN-FIX-Q1 — Evaluator (Claude), runda 2/5
+
+STATUS: FAIL
+DOMAIN: GAME
+TEMAT: R-WEB-BATTLE-SIEGE-ARCHERS-ADVANCE-WHEN-INFANTRY-FROZEN-FIX-Q1
+GOAL: lucznicy atakujacego pod murem strzelaja gdy piechota zamrozona (M2); wygrana atakujacego tylko po wybiciu obroncow, inaczej remis 150 rund; limit i _roundCapVerdict bez zmian.
+ZMIANY/COMMIT: kandydat fceb38251 (baza dd13eaf2c). `git diff --name-only dd13eaf2c..fceb38251` = tylko 10-operator-claude.md + pomiary-r2/*.json (12 plikow, docs). Kod gry i test IDENTYCZNE z dd13eaf2c. Kod gry vs d12fdc95e: tylko battleScene.ts (+7/-2, bramka lucznikow) + nowe tools/*-entry.ts/.html/-test.cjs. Allowlista OK; brak zmian logiki poza zakresem; limitu 150 i _roundCapVerdict nie dotknieto.
+TESTY (wlasne, na fceb38251, gra/, npm ci --ignore-scripts, Chrome systemowy):
+- tsc --noEmit: jedyny blad eventViewport.ts:38 TS2488 (znany).
+- battle-siege-archers-advance-when-infantry-frozen-test.cjs: PASS (8 zapytan). SONDA ac=28: kol. [38,38,39], 15 strzalow; ac=27: 14 strzalow; mixed: maxExcess -2; PELNA seed 1..5: IDENTYCZNIE remis, 150 rund, defAlive 1, atkAlive 6, 36 strzalow.
+- Wlasna mutacja MUT-A (kopia pliku, BEL_BASE_SRC): w straznik niezamrozonej linii `<= meleeLaneProgress` -> `<= meleeLaneProgress + 8`. Test nadal PASS (8/8) => przeszla niezauwazona.
+- Odczyt JSON pomiary-r2 (liczone z jednostek: martwy-nie-rozbity / rozbity / zywy): BASE seed1..5 remis, def zywi 27 z 28. CAND seed1 remis (def zywi 21, rozbici 4, martwi 3; atk rozbici 8); CAND seed2..5 wygrana atakujacego, def zywi 0, ROZBICI 25, martwi 3 (atk rozbici 10). Zgodne z raportem Operatora (27/33/30/27 rund wg raportu; rundy nie sa w eksporcie JSON - nie zweryfikowano niezaleznie).
+NIE ZMIERZONO przeze mnie: wlasne uruchomienie harnessu r3 (preset siege/atkhp/defhp) na baze i kandydacie, K4 z machinami, regresje battle-* na obu wersjach, logic/tech-tree/research/unit-replace/combat/units-battle-rules-data, vite build — Operator tez ich NIE wykonal (patrz zarzut 3), wiec nie ma czego odtwarzac.
+
+ZARZUTY
+1. [test] Test tematu NIE zawiera asercji pozytywnej z dispatchu r2 (ziarna 3 i 5 presetu r3: wygrana atakujacego i 0 zywych obroncow). Miejsce: gra/tools/battle-siege-archers-advance-when-infantry-frozen-test.cjs, blok `siege-full` (tylko implikacje "wygrana => defAlive==0" i "remis => defAlive>0"). Dowod: wlasny przebieg — wszystkie 5 PELNA = remis/150/defAlive 1; test przechodzi tez gdyby kazda bitwa konczyla sie remisem. Operator sam to przyznaje (10-operator-claude.md, "Nowe asercje ... NIE dopisane").
+2. [test] "Pelna bitwa" w ttescie to fixture (3 lucznikow, 3 piechoty, 1 obronca), nie preset r3 (28v28, siege=1, atkhp=1, defhp=0.04). Ziarno nie ma wplywu: 5 przebiegow identycznych (36 strzalow, remis) — to jedna probka, nie 5. Dowod: log PELNA seed 1..5. Wyniki presetu r3 (wygrana 27–33 rund) istnieja tylko jako surowe JSON w pomiary-r2, bez asercji w tescie.
+3. [niewykonane zadania r2] Operator zwrocil BLOCK i nie wykonal: krok 2 (asercje + czesciowe zamrozenie), K4 z machinami (baza i kandydat), regresje battle-siege-machines-walls / cavalry-melee-exception / engagement-lock / autobatch-engaged-target-priority / siege-nearby-units-join na obu wersjach, bramki (logic, tech-tree, research, unit-replace, combat, units-battle-rules-data, vite build), mutacje. Dispatch zakazuje odkladania zakresu na osobna runde.
+4. [czerwony na bazie] Brak dowodu czerwony->zielony na pelnej bitwie: test na kopii bazy nie dziala (brak modulu); pelna bitwa presetu r3 na bazie to tylko JSON, nie test. Sonda zasiegu jest czerwona na bazie wg obrony (BEL_BASE_SRC) — tego nie powtorzylem, ale to tylko sonda zasiegu, nie wynik bitwy.
+5. [straznik niezamrozonej linii] Przypadek czesciowego zamrozenia nie jest chroniony: sonda `siege-archers-mixed` przechodzi na bazie (przyznaje obrona) ORAZ po mojej mutacji MUT-A (+8 kolumn luzu) — nie wykrywa zniesienia warunku "za niezamrozona linia". Dispatch wymaga, by ten przypadek byl zachowany i pokryty.
+6. [wynik mierzony] "Wybicie obroncow" = w eksporcie 25 z 28 obroncow ROZBITYCH (routed) i 3 martwych; defOnMap 0 oznacza zejscie z mapy, nie smierc. Operator nie rozdzielil martwych i rozbitych (wymagane dispatchem r1/r2). Zgodnosc z Q130=A ("padna wszystkie jednostki obroncow") wymaga potwierdzenia, ze _checkEnd traktuje rozbitych jak wyeliminowanych — niezweryfikowane w raporcie. Strzaly lucznikow atakujacego w pelnym presecie: NIE ZMIERZONO (tracer wylaczony).
+7. [uwaga, nie blokuje] Roznica wzgledem P1: `if (allies.length === 0) return true` bezwarunkowo (P1: tylko oblezenie i atakujacy). Przeanalizowalem: _siegeApproachRestricted zwraca false gdy siegeWallCol<0 lub strona != atk, a wywolujacy (_rangedForwardStep) wola bramke tylko gdy istnieje niefiltrowana piechota — wiec gałąź `allies.length===0` jest osiagalna tylko w oblezeniu strony atakujacej; brak regresji poza oblezeniem (wniosek z kodu, nie z pomiaru). Operator zapisal to jako "nie sprawdzone" — brak testu.
+8. [uwaga] Ziarno 1 presetu r3: remis 150 rund (atk zywi 20/rozbici 8, def zywi 21) — zgodne z oczekiwaniem r3, ale bez asercji ani wyjasnienia w tescie.
+
+BLOKADY: brak infrastruktury (podpis dziala). Kod poprawki wyglada poprawnie i zgodnie z pomiarem JSON, ale dowody wymagane w r2 (testy, K4, regresje, mutacje) nie zostaly dostarczone.
+RUNDY: 2/5 (Evaluator)
+NASTEPNY KROK: Operator r3 — zarzuty 1–6: test na pelnym presecie r3 (ziarna 3,5 wygrana + 0 zywych obroncow, ziarno 1 remis; rozdzielic martwych/rozbitych i potwierdzic _checkEnd), czerwony na bazie, mocniejszy straznik czesciowego zamrozenia (taki, ktory zabija MUT-A), K4, regresje na obu wersjach, bramki.
+DEPLOY/PUSH: NIE WYKONANO
