@@ -1,0 +1,12 @@
+{"s":42,"size":"standardowy","typ":"kontynenty","ms":52033,"land":6022,"landInlandWater":25,"lakeComponents":6,"riverPaths":704,"riverHexes":2844,"hash":"522c2a78"}
+{"s":7,"size":"standardowy","typ":"kontynenty","ms":50102,"land":6024,"landInlandWater":24,"lakeComponents":6,"riverPaths":738,"riverHexes":2927,"hash":"edf75edd"}
+{"s":123,"size":"standardowy","typ":"kontynenty","ms":46079,"land":6027,"landInlandWater":20,"lakeComponents":5,"riverPaths":631,"riverHexes":2630,"hash":"a7f377c6"}
+{"s":777,"size":"standardowy","typ":"kontynenty","ms":51228,"land":6025,"landInlandWater":23,"lakeComponents":6,"riverPaths":706,"riverHexes":3130,"hash":"8028e56c"}
+{"s":1,"size":"standardowy","typ":"kontynenty","ms":37551,"land":6023,"landInlandWater":25,"lakeComponents":5,"riverPaths":747,"riverHexes":2621,"hash":"39d0aeaa"}
+{"s":2024,"size":"standardowy","typ":"kontynenty","ms":43699,"land":6035,"landInlandWater":10,"lakeComponents":3,"riverPaths":730,"riverHexes":2885,"hash":"947dec10"}
+{"s":42,"size":"standardowy","typ":"pangea","ms":59219,"land":11901,"landInlandWater":26,"lakeComponents":6,"riverPaths":369,"riverHexes":2474,"hash":"88632dc8"}
+{"s":123,"size":"standardowy","typ":"pangea","ms":52168,"land":11976,"landInlandWater":20,"lakeComponents":6,"riverPaths":500,"riverHexes":3134,"hash":"b0e373c0"}
+{"s":777,"size":"standardowy","typ":"pangea","ms":57347,"land":11888,"landInlandWater":24,"lakeComponents":6,"riverPaths":378,"riverHexes":2667,"hash":"443f900e"}
+{"s":42,"size":"malenki","typ":"kontynenty","ms":2213,"land":1179,"landInlandWater":7,"lakeComponents":2,"riverPaths":208,"riverHexes":706,"hash":"81e69fdc"}
+{"s":123,"size":"malenki","typ":"kontynenty","ms":1980,"land":1175,"landInlandWater":9,"lakeComponents":2,"riverPaths":218,"riverHexes":719,"hash":"7cfd8327"}
+{"s":777,"size":"malenki","typ":"kontynenty","ms":2625,"land":1177,"landInlandWater":8,"lakeComponents":2,"riverPaths":231,"riverHexes":770,"hash":"9eefad2c"}

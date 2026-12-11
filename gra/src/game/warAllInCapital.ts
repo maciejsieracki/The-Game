@@ -25,6 +25,8 @@
  */
 
 import type { GameMap } from '../types/map';
+import { isOpenSeaHex } from '../map/freshwater';
+import { openSeaEmbarkMoveCost } from './embarkation';
 import warAllInParamsRaw from '../../data/war-allin-params.json';
 import { hexDistance, hexNeighborCoords, keyOf, terrainMoveCost, embarkMoveCost, isWaterTerrain } from '../units/setup';
 import {
@@ -169,7 +171,8 @@ export function classifyWarTargetRoutes(
       const hex = map.hexes[nextKey];
       if (hex === undefined) continue;
       const isWater = isWaterTerrain(hex.terenBazowy);
-      if (isWater && !allowSea) continue;
+      // Jezioro (woda zamknięta w lądzie) nie jest szlakiem morskim (R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1).
+      if (isWater && (!allowSea || !isOpenSeaHex(map, next.q, next.r))) continue;
       const enterCost = isWater ? embarkMoveCost(hex) : terrainMoveCost(hex);
       if (enterCost === Infinity) continue;
       const nextUsedSea = usedSea || isWater;
@@ -234,7 +237,7 @@ export interface WarAllInNav {
 
 function navMoveCost(nav: WarAllInNav, hex: NonNullable<GameMap['hexes'][string]>): number {
   const landCost = terrainMoveCost(hex);
-  return landCost !== Infinity ? landCost : nav.allowSea === true ? embarkMoveCost(hex) : Infinity;
+  return landCost !== Infinity ? landCost : nav.allowSea === true ? openSeaEmbarkMoveCost(nav.map)(hex) : Infinity;
 }
 
 function distanceField(

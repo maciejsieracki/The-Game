@@ -97,6 +97,7 @@ import {
 import { humanizeId, nazwaCywilizacji, nazwaWyswietlana } from './game/text-names';
 import { nazwaMiastaDyplomacji, setDiplomacyCityNameResolver } from './game/diplomacy-city-name';
 import { TEREN_LABEL_PL } from './map/terrain-names';
+import { getLakeHexSet, isOpenSeaHex } from './map/freshwater';
 import { normalizeDetDigestStackGroups } from './game/det-digest-normalize';
 import { resolvePopulationGrowthPaceFromSave, type WzrostLudnosciPace } from './game/population-growth-tempo';
 import { AMBUSH_BLOCK_MESSAGES, canSetAmbush, cancelAmbush, isStackAmbushed, isUnitVisibleToViewer, resolveAmbushTrigger, setAmbush, truncatePathAtAmbush } from './game/ambush';
@@ -733,7 +734,6 @@ import {
   computeTerritoryResourceYieldByCity,
   computeWorkedMagazynYieldsByCity,
   ownerResourceCap,
-  cityHasWaterAccess,
   militaryFoodConsumptionWithSpichlerz,
   setArmyFoodUpkeepResolver,
   setOwnerCapitalCityResolver,
@@ -1554,7 +1554,7 @@ import {
   seaPeoplesBoostActive, boostBarbParamsForSeaPeoples, shouldEmitSeaPeoplesEpochNotice,
   BARBARIAN_OWNER_ID, isBarbarian,
   loadSeaBarbParams, spawnSeaPeoplesRaiders, purgeNavalCamps, decideSeaPeoplesRaids,
-  collectSeaRaidTargets, isCoastalCity, SEA_WAVE_CAMP_ID,
+  collectSeaRaidTargets, cityPortWaterAccess, navalUnitWaterGateOk, SEA_WAVE_CAMP_ID,
   destroyCampAt,
   shouldAllowBarbCityCapture, isCityCaptureBlockedByDefenders,
   tickBarbarianCityGarrisons,
@@ -5087,7 +5087,7 @@ async function boot(): Promise<void> {
           return false;
         }
       }
-      if ((unitDefForGate?.Typ ?? '').toString().trim() === 'Naval' && !cityHasCoastOrRiverAccess(city)) {
+      if (!navalUnitWaterGateOk(map, city, unitDefForGate?.Typ)) {
         if (ownerId === ME()) {
           showHintMessage('Jednostka morska wymaga dostępu do wody (morze lub rzeka)', 2800);
         }
@@ -5250,7 +5250,7 @@ async function boot(): Promise<void> {
           return false;
         }
       }
-      if ((unitDef.Typ ?? '').toString().trim() === 'Naval' && !cityHasCoastOrRiverAccess(city)) {
+      if (!navalUnitWaterGateOk(map, city, unitDef.Typ)) {
         if (ownerId === ME()) {
           showHintMessage('Jednostka morska wymaga dostępu do wody (morze lub rzeka)', 2800);
         }
@@ -6407,7 +6407,9 @@ async function boot(): Promise<void> {
      * building-resource-gate.ts są pure-logic (patrz wzorzec hasKopalniaNaZlozuZelaza wyżej).
      */
     function cityHasCoastOrRiverAccess(city: Pick<City, 'q' | 'r'>): boolean {
-      return isCoastalCity(map, city) || cityHasWaterAccess(city, map);
+      // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1: jezioro daje wodę słodką, ale NIE port —
+      // port wymaga morza otwartego (isCoastalCity) albo rzeki (hasRiverWaterAccess, bez jezior).
+      return cityPortWaterAccess(map, city);
     }
 
     /**
@@ -16555,7 +16557,7 @@ async function boot(): Promise<void> {
     }
 
     function moveCostFnForUnit(u: RuntimeUnit): ((hex: Hex) => number) | undefined {
-      return moveCostFnFor(u, ownerHasSeafaring(u.ownerId), civBonusyForOwnerId(u.ownerId));
+      return moveCostFnFor(u, ownerHasSeafaring(u.ownerId), civBonusyForOwnerId(u.ownerId), getLakeHexSet(map));
     }
 
     /** Wypchnij obce jednostki z heksów miasta (naprawa stanu / AI / barbarzyńcy). */
@@ -19202,11 +19204,12 @@ async function boot(): Promise<void> {
     // ?demo=ulepszenia lub plik *DEMO-ULEPSZENIA*: zasiewa ulepszenia na KAŻDYM heksie
     // prawdziwej mapy (realna skala) wg terenu/surowca — do oceny układu sektorowego.
     // BEZ drogi (na razie). Osobny plik podglądu; zwykłej gry nie dotyczy.
-    function demoKeysForHex(hex: { terenBazowy: TerenBazowy; nakladka: Nakladka }): ImprovementKey[] {
+    function demoKeysForHex(hex: { terenBazowy: TerenBazowy; nakladka: Nakladka }, openSea: boolean): ImprovementKey[] {
       const t = hex.terenBazowy;
       const n = hex.nakladka;
       if (t === TerenBazowy.Morze) return [];
-      if (t === TerenBazowy.PlytkieMorze) return ['lodzie_rybackie'];
+      // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1: łodzie tylko na morzu otwartym (jezioro = nie).
+      if (t === TerenBazowy.PlytkieMorze) return openSea ? ['lodzie_rybackie'] : [];
       if (n === Nakladka.Las) return ['farma', 'tartak', 'oboz_lowiecki', 'droga'];
       const out: ImprovementKey[] = [];
       if (n === Nakladka.ZlozeKonia) out.push('stadnina');
@@ -19236,7 +19239,7 @@ async function boot(): Promise<void> {
       for (const key of keys) {
         const hex = map.hexes[key];
         if (!hex) continue;
-        const layers = demoKeysForHex(hex);
+        const layers = demoKeysForHex(hex, isOpenSeaHex(map, hex.coords.q, hex.coords.r));
         if (!layers.length) continue;
         setPlacedLayersOwned(key, layers, undefined);
         syncHexUlepszenieFields(key, layers);

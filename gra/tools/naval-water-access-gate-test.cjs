@@ -358,17 +358,24 @@ console.log('\nDodatkowe piny źródłowe main.ts (import, gate zakupu za złoto
   ok(purchaseIdx >= 0, 'znaleziono function purchaseRecruitmentUnit(');
   // R-WEB-TEST-DEBT-Q13 r5 (B): bramka Naval jest ~4300 zn. od kotwicy (blok walidacji generałów/limitów przed nią) -- okno 3400 -> 4800 (pomiar: Naval przy ~4300).
   const purchaseWin = purchaseIdx >= 0 ? mainTs.slice(purchaseIdx, purchaseIdx + 4800) : '';
-  ok(/unitDefForGate\?\.Typ.*'Naval'.*!cityHasCoastOrRiverAccess\(city\)/s.test(purchaseWin),
-    'purchaseRecruitmentUnit zawiera bramkę Naval + !cityHasCoastOrRiverAccess(city) (siatka bezpieczeństwa dla zakupu za złoto)');
+  // Bramka Naval wyniesiona do helpera navalUnitWaterGateOk (barbarians.ts) -- pin akceptuje obie formy (stara i helper).
+  ok(/unitDefForGate\?\.Typ.*'Naval'.*!cityHasCoastOrRiverAccess\(city\)/s.test(purchaseWin)
+    || /!navalUnitWaterGateOk\(map, city, unitDefForGate\?\.Typ\)/.test(purchaseWin),
+    'purchaseRecruitmentUnit zawiera bramkę Naval (helper navalUnitWaterGateOk lub stara forma) (siatka bezpieczeństwa dla zakupu za złoto)');
 
-  ok(/function cityHasCoastOrRiverAccess\(city: Pick<City, 'q' \| 'r'>\): boolean \{\s*return isCoastalCity\(map, city\) \|\| cityHasWaterAccess\(city, map\);/.test(mainTs),
-    'cityHasCoastOrRiverAccess = isCoastalCity(...) || cityHasWaterAccess(...) -- rzeka traktowana jak woda (decyzja Macieja, pokrywa scenariusz (b))');
+  // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1 (Q131=C): jezioro NIE daje portu. Bramka = morze otwarte LUB
+  // rzeka (hasRiverWaterAccess, bez jezior). Pin zaktualizowany do nowej definicji; rzeka nadal traktowana jak woda.
+  // Delegacja: main.ts cityHasCoastOrRiverAccess -> cityPortWaterAccess (barbarians.ts) = isCoastalCity || hasRiverWaterAccess.
+  const barbTsPin = fs.readFileSync(path.join(path.dirname(MAIN_TS), 'game', 'barbarians.ts'), 'utf8');
+  ok(/function cityHasCoastOrRiverAccess\(city: Pick<City, 'q' \| 'r'>\): boolean \{[\s\S]*?return cityPortWaterAccess\(map, city\);/.test(mainTs)
+    && /export function cityPortWaterAccess\(map: GameMap, city: HasQR\): boolean \{\s*return isCoastalCity\(map, city\) \|\| hasRiverWaterAccess\(map, city\.q, city\.r\);/.test(barbTsPin),
+    'cityHasCoastOrRiverAccess = isCoastalCity(...) || hasRiverWaterAccess(...) -- morze otwarte lub rzeka; jezioro NIE (Q131=C)');
 
   // N1 (runda 3, tanie przy okazji): zaostrzenie pina zakupu -- wymóg obecności "return false;"
   // W CIELE bloku bramki Naval, nie tylko samego warunku "if (...)". Bez tego mutacja, która
   // usuwa "return false;" (zostawiając pusty/no-op blok if) nie jest łapana, mimo że zakup
   // przechodzi mimo braku dostępu do wody.
-  const purchaseGateReturnFalseRe = /unitDefForGate\?\.Typ.*?'Naval'.*?!cityHasCoastOrRiverAccess\(city\)\)\s*\{[\s\S]{0,250}?return false;/s;
+  const purchaseGateReturnFalseRe = /(?:unitDefForGate\?\.Typ.*?'Naval'.*?!cityHasCoastOrRiverAccess\(city\)\)|!navalUnitWaterGateOk\(map, city, unitDefForGate\?\.Typ\)\))\s*\{[\s\S]{0,250}?return false;/s;
   ok(purchaseGateReturnFalseRe.test(purchaseWin),
     'purchaseRecruitmentUnit: bramka Naval zawiera "return false;" w ciele bloku (nie tylko sam warunek if)');
 }

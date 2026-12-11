@@ -4,7 +4,7 @@
  * callbacki do wpiecia przez MASTER (tryb Budowa jak „Załóż miasto").
  */
 
-import { getRiverPathHexSet } from './freshwater';
+import { getRiverPathHexSet, isOpenSeaHex } from './freshwater';
 import type { GameMap } from '../types/map';
 import { TerenBazowy, Nakladka, Ulepszenie } from '../types/hex';
 import type { ImprovementKey } from '../render/improvements';
@@ -1273,8 +1273,10 @@ function createQualifier(state: ImprovementBuildState, opts: ImprovementQualifie
           && !hasBlockingDepositForFarm(hex)
           && teren === TerenBazowy.Wzgorza;
         break;
+      // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1 (Q131=C): łodzie rybackie tylko na MORZU OTWARTYM;
+      // jezioro (woda zamknięta w lądzie) nie daje łodzi.
       case 'lodzie_rybackie':
-        terrainOk = inPlayerTerritory(q, r) && isWaterTerrain(teren);
+        terrainOk = inPlayerTerritory(q, r) && isWaterTerrain(teren) && isOpenSeaHex(map, q, r);
         break;
       default: {
         const allowed = TERRAIN_ALLOW[key];
@@ -1308,7 +1310,7 @@ export function buildImprovementQualifier(
  * Galeria 3D (improvepreview) — czy pokazać model na danym terenie.
  * Bez terytorium / złoża / rzeki — tylko reguła „na jakim terenie w ogóle może stać”.
  */
-export function galleryTerrainEligible(key: ImprovementKey, teren: TerenBazowy): boolean {
+export function galleryTerrainEligible(key: ImprovementKey, teren: TerenBazowy, openSea = true): boolean {
   switch (key) {
     case 'farma':
       // R-ULEPSZENIA-FARMA-NIE-W-LESIE-Q1 (2026-08-27): `|| teren === Wzgorza` USUNIĘTE.
@@ -1342,7 +1344,8 @@ export function galleryTerrainEligible(key: ImprovementKey, teren: TerenBazowy):
       if (teren === TerenBazowy.Pustynia || teren === TerenBazowy.Morze) return false;
       return TERRAIN_ALLOW.lama?.has(teren) ?? false;
     case 'lodzie_rybackie':
-      return isWaterTerrain(teren);
+      // openSea=false: heks to jezioro (R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1) — brak łodzi.
+      return isWaterTerrain(teren) && openSea;
     case 'kamieniolom':
     case 'kopalnia_miedzi':
     case 'kopalnia_zelaza':

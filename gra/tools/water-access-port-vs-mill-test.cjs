@@ -4,10 +4,10 @@
  * „porty: morze i rzeka; młyn: tylko rzeka”). Run z gra/:  node tools/water-access-port-vs-mill-test.cjs
  * Mutacje: WATERPM_SRC_DIR=<kopia gra/src> node tools/water-access-port-vs-mill-test.cjs
  *
- * (A) Port = isCoastalCity || cityHasWaterAccess (formuła main.ts cityHasCoastOrRiverAccess): morze TAK, rzeka TAK, sucho NIE.
+ * (A) Port = isCoastalCity || hasRiverWaterAccess (formuła main.ts cityHasCoastOrRiverAccess, R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1): morze TAK, rzeka TAK, jezioro NIE, sucho NIE.
  * (B) „Tylko rzeka” (cityHasWaterAccess): morze NIE, rzeka TAK, ujście rzeki TAK (przez rzekę).
  * (C) production.ts: Port wymaga ctx.cityHasCoastOrRiver; 'mlyn' nie jest w WATER_ACCESS_BUILDING_IDS.
- * (D) pin tekstowy main.ts: cityHasCoastOrRiverAccess = isCoastalCity(...) || cityHasWaterAccess(...).
+ * (D) pin tekstowy main.ts: cityHasCoastOrRiverAccess = isCoastalCity(...) || hasRiverWaterAccess(...).
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -21,6 +21,7 @@ const bundle = path.join(temp, 'bundle.cjs');
 fs.writeFileSync(entry, [
   `export { isCoastalCity } from ${JSON.stringify(SRC + '/game/barbarians')};`,
   `export { cityHasWaterAccess } from ${JSON.stringify(SRC + '/game/turn-economy')};`,
+  `export { hasRiverWaterAccess } from ${JSON.stringify(SRC + '/map/freshwater')};`,
   `export { availableProduction } from ${JSON.stringify(SRC + '/game/production')};`,
   `export { WATER_ACCESS_BUILDING_IDS } from ${JSON.stringify(SRC + '/game/building-resource-gate')};`,
 ].join('\n') + '\n');
@@ -29,7 +30,7 @@ esbuild.buildSync({
   loader: { '.ts': 'ts', '.json': 'json' }, absWorkingDir: GRA_ROOT, logLevel: 'error',
   nodePaths: [path.resolve(GRA_ROOT, 'node_modules')],
 });
-const { isCoastalCity, cityHasWaterAccess, availableProduction, WATER_ACCESS_BUILDING_IDS } = require(bundle);
+const { isCoastalCity, cityHasWaterAccess, hasRiverWaterAccess, availableProduction, WATER_ACCESS_BUILDING_IDS } = require(bundle);
 let failed = 0;
 const ok = (c, m) => { if (c) console.log('  [OK] ' + m); else { failed++; console.error('  [FAIL] ' + m); } };
 const K = (q, r) => `${q},${r}`;
@@ -43,7 +44,7 @@ function makeMap({ river = [] } = {}) {
   for (const [q, r] of river) hexes[K(q, r)].rzeka = { obecna: true, krawedzie: [] };
   return { szerokoscQ: 20, wysokoscR: 20, hexes, seed: 1, riverPaths: river.length ? [river.map(([q, r]) => ({ q, r }))] : [] };
 }
-const portAccess = (c, m) => isCoastalCity(m, c) || cityHasWaterAccess(c, m);
+const portAccess = (c, m) => isCoastalCity(m, c) || hasRiverWaterAccess(m, c.q, c.r);
 
 const map = makeMap({ river: [[10, 10], [10, 11]] });
 const SEA = { q: 1, r: 5 }, RIVER = { q: 10, r: 10 }, RIVER_NB = { q: 11, r: 10 }, DRY = { q: 6, r: 14 };
@@ -70,7 +71,10 @@ ok(ids(true).includes('port'), 'Port dostępny przy dostępie do wody');
 ok(!ids(false).includes('port'), 'Port niedostępny bez dostępu do wody');
 console.log('(D) pin main.ts');
 const mainTxt = fs.readFileSync(path.join(SRC, 'main.ts'), 'utf8');
-ok(/return isCoastalCity\(map, city\) \|\| cityHasWaterAccess\(city, map\);/.test(mainTxt), 'cityHasCoastOrRiverAccess = isCoastalCity || cityHasWaterAccess');
+const barbTxt = fs.readFileSync(path.join(SRC, 'game', 'barbarians.ts'), 'utf8');
+ok(/return cityPortWaterAccess\(map, city\);/.test(mainTxt)
+  && /export function cityPortWaterAccess\(map: GameMap, city: HasQR\): boolean \{\s*return isCoastalCity\(map, city\) \|\| hasRiverWaterAccess\(map, city\.q, city\.r\);/.test(barbTxt),
+  'cityHasCoastOrRiverAccess -> cityPortWaterAccess = isCoastalCity || hasRiverWaterAccess (jezioro NIE daje portu; delegacja main.ts -> barbarians.ts)');
 try { fs.rmSync(temp, { recursive: true, force: true }); } catch (_) { /* */ }
 console.log(failed === 0 ? 'ALL PASS' : `FAILED=${failed}`);
 process.exit(failed === 0 ? 0 : 1);
