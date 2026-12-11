@@ -13031,3 +13031,9 @@ PASS, ambush-c-shape-deploy 50/0, zelazo-gate 24/24, defeat-survivor-retreat-two
 - Bramki (Operator + Evaluator + FC niezależnie): tsc 0; logic 213/213; tech-tree, research, unit-replace, combat, unit-power, units-battle-rules-data, unit-descriptions-hybrid, wiki-rules-text-guard, diplomacy-coalition, zelazo-gate/super, wszystkie testy battle-* (engagement-lock, cavalry-melee-exception, full-move-strike, neverrout-hold, autobatch, line-advance, manual-order-strike [MUTATE=swallow czerwony], manual-melee-manual-mode, ambush-c-shape-deploy 50/0) zielone; przeglądarkowe siege-archers PASS, defeat-survivor PASS, manual-melee-browser, line-advance-browser exit 0; vite exit 0 (Op i Ev; FC nie powtarzał przeglądarkowych ani vite).
 - NOTATKI: testy map/rzek nieuruchamiane (poza zakresem); ids-leak-audit i entity-card-contract przedistniejące czerwone, nieuruchamiane; pomiar B5/ręczna: baza 4/12 · fala bez poprawki 0/12 · z poprawką 5/12 (MANFIX r3).
 - NASTĘPNY KROK: pytanie do właściciela o zgodę na FALĘ BITEWNĄ (deploy dep3 + finalize FALA 993).
+
+### 2026-12-11 — FALA 993 WDROŻONA na ROBOCZĄ (zgoda właściciela Q132=A): fala bitewna (INTEGB7E kandydat 37e907335)
+- main **0acb3061b**, MD5 ROBOCZEJ **679baf3a** (GitHub Raw zgodny; sidecary audio-pack-1/2/3 zgodne). Merge FC fe28ff574 = main 118dbc683 + 37e907335.
+- Bramki dep3: tsc 0, logic 213/213, tech-tree 20/0, research 33/33, combat 6/6, unit-replace 21/21, unit-power 6/0, units-battle-rules-data 76/0, wiki-rules-text-guard PASS, manual-order-strike i engagement-lock zielone, vite 0.
+- Zawartość: B2–B6 (zwarcie, hybrydy, machiny/mury, zasadzka C, bitwa ręczna), dane jednostek/JAVPOW/FLANK6/REAR6, teksty, MANFIX (rozkaz ataku zadaje cios), Q133=A bez zmian kodu.
+- Ograniczenia: testy map/rzek nieuruchamiane; mała próba bitew ręcznych (12 na wersję); przeglądarkowy wygląd na żywo NIE ZMIERZONO wzrokiem.
