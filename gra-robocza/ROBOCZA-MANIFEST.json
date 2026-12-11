@@ -1,98 +1,98 @@
 {
   "releaseState": "ROBOCZA FALA 975 — opublikowana",
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "ba2dbb20893957412b532d29a5fe34a0",
-  "bundleSha256": "2c7725072bc0542add639ef6e0780c5a99ef4c62a77f277ebf38d198aab53447",
-  "bundleBytes": 17898161,
+  "bundleMd5": "679baf3acd8a35628f541d711c4dd49a",
+  "bundleSha256": "b3d800b06359d32bf3ce5e3fa0c140442fbaac646ef05f46efecb9ea384b3f4c",
+  "bundleBytes": 17912116,
   "sourceSnapshot": {
-    "source": "RIVREPIN1-wip/cand 8b95fd9ea (czat Rzeki) zmergowany do main 8490ea96e; wdrożenie na życzenie właściciela",
+    "source": "kandydat 37e907335 (INTEGB7E: MANFIX r3 816513445 + B7D a18ac343f + main 118dbc683); zgoda właściciela Q132=A, Q133=A (2026-12-11)",
     "build": "Vite direct, outDir poza repo; ROBOCZA stamp"
   },
   "scope": [
-    "FALA 992: Generator rzek: parametry jako cele — gdy nieosiągalne, akceptowany niższy osiągnięty wynik (RIVBEST r5, kod 034822c36 na main 8490ea96e; konflikt gen-helpers.ts rozwiązany przez Operatora czatu Rzeki)"
+    "FALA 993: Zwarcie wiąże jednostki do końca walki (wyjątek konnica/rydwany: uderz i odskocz); jednostki z oszczepami najpierw rzucają, potem biją wręcz; katapulta tylko na mury, taran na bramę, łucznicy pod murem; zasadzka dostaje obszar w kształcie C; w bitwie ręcznej komputer nie dubluje ruchów gracza, a rozkaz ataku gracza zadaje cios; dane i opisy jednostek hybrydowych, kara od tyłu 80% jawnie, flanki, teksty wiki i poradnika; szturm bez machin kończy się remisem, chyba że każdy obrońca jest martwy lub rozbity (Q133=A)"
   ],
   "verification": [
-    "tsc 0 błędów; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; vite OK. Długie bramki rzek i generatora (map-gen-regression, river-*, world-density, hash-identity) NIE uruchomione (decyzja właściciela: testy później)"
+    "tsc 0; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; unit-power 6/0; units-battle-rules-data 76/0; wiki-rules-text-guard PASS; battle-manual-order-strike i battle-engagement-lock zielone; vite 0. Integracja INTEGB7E: pełny zestaw testów bitewnych (w tym przeglądarkowych) zielony u Operatora, Evaluatora i FC. Pomiar bitew ręcznych: baza 4/12, bez poprawki 0/12, z poprawką 5/12 wygranych gracza (12 bitew)"
   ],
   "limits": [
-    "Znana wada: różnica Dużo vs Normalnie może być niewidoczna; wzorce map-gen-hash-identity mogą być czerwone; bramki rzek NIE ZMIERZONO"
+    "Testy map i rzek nie uruchamiane (FALA 992 ma własne odłożone bramki); próba 12 bitew ręcznych jest mała; wygląd i płynność bitew na żywo w przeglądarce nie oglądane wzrokiem; przyczyna rozbieżności bazy w pełnych bitwach nierozstrzygnięta"
   ],
-  "finalControl": "BRAK Final Control orkiestratora — kod przygotowany przez czat Rzeki, wdrożony na polecenie właściciela; weryfikacja rzek przez właściciela",
+  "finalControl": "FC PASS-WITH-NOTES (refs/keep/INTEGB7E-r1-fc 85749ddba)",
   "startHub": "START.html",
-  "hubGeneratedAt": "2026-12-11T07:54:01",
+  "hubGeneratedAt": "2026-12-11T12:07:51",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-BITWA-DUZA.html",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-DUZE.html",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MAPA.html",
       "label": "Playtest: mapa świat",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "href": "Gra-ROBOCZA-PLAYTEST-MIASTO.html",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "href": "Gra-ROBOCZA-PLAYTEST-WALKA.html",
       "label": "Playtest: walka na mapie",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK.html",
       "label": "Playtest: odskok 3v3",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "href": "Gra-ROBOCZA-PLAYTEST-ODSKOK-OBLEZENIE.html",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     },
     {
       "file": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "href": "Gra-ROBOCZA-PLAYTEST-OBLEZENIE-3v3.html",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "ba2dbb20893957412b532d29a5fe34a0",
-      "sizeBytes": 17898161
+      "md5": "679baf3acd8a35628f541d711c4dd49a",
+      "sizeBytes": 17912116
     }
   ],
-  "md5": "ba2dbb20893957412b532d29a5fe34a0",
+  "md5": "679baf3acd8a35628f541d711c4dd49a",
   "sizeBytes": 16334318,
   "publisher": "CIV Web",
   "source": "3e85f88af1c9d028f6b81784599efbdea94cde81",

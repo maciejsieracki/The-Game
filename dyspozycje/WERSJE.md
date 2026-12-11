@@ -1,3 +1,9 @@
+## ROBOCZA 679baf3a -- 2026-12-11 -- FALA 993: Fala bitewna: zwarcie wiąże, hybrydy rzut→wręcz, machiny i mury, zasadzka C, bitwa ręczna (testowa)
+
+- Zwarcie wiąże jednostki do końca walki (wyjątek konnica/rydwany: uderz i odskocz); jednostki z oszczepami najpierw rzucają, potem biją wręcz; katapulta tylko na mury, taran na bramę, łucznicy pod murem; zasadzka dostaje obszar w kształcie C; w bitwie ręcznej komputer nie dubluje ruchów gracza, a rozkaz ataku gracza zadaje cios; dane i opisy jednostek hybrydowych, kara od tyłu 80% jawnie, flanki, teksty wiki i poradnika; szturm bez machin kończy się remisem, chyba że każdy obrońca jest martwy lub rozbity (Q133=A)
+- Weryfikacja: tsc 0; logic 213/213; tech-tree 20/0; research 33/33; combat 6/6; unit-replace 21/21; unit-power 6/0; units-battle-rules-data 76/0; wiki-rules-text-guard PASS; battle-manual-order-strike i battle-engagement-lock zielone; vite 0. Integracja INTEGB7E: pełny zestaw testów bitewnych (w tym przeglądarkowych) zielony u Operatora, Evaluatora i FC. Pomiar bitew ręcznych: baza 4/12, bez poprawki 0/12, z poprawką 5/12 wygranych gracza (12 bitew)
+- Limity: Testy map i rzek nie uruchamiane (FALA 992 ma własne odłożone bramki); próba 12 bitew ręcznych jest mała; wygląd i płynność bitew na żywo w przeglądarce nie oglądane wzrokiem; przyczyna rozbieżności bazy w pełnych bitwach nierozstrzygnięta
+
 ## ROBOCZA ba2dbb20 -- 2026-12-11 -- FALA 992: Rzeki: najlepszy osiągalny wynik zamiast „wszystko albo nic” (Q106) (testowa)
 
 - Generator rzek: parametry jako cele — gdy nieosiągalne, akceptowany niższy osiągnięty wynik (RIVBEST r5, kod 034822c36 na main 8490ea96e; konflikt gen-helpers.ts rozwiązany przez Operatora czatu Rzeki)
