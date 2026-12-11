@@ -24,31 +24,34 @@ const crypto = require('crypto');
 const GRA = path.resolve(__dirname, '..');
 
 // Skroty referencyjne (zebrane na bazie 0d3b4cdf0d2a858d5b98f5370c89ba4512fef425).
+// R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1 (r3): 17 skrotow odswiezonych przez --capture
+// na kandydacie z jeziorami (LAKES4/LAKES5: lakes-end.ts zmienia mape). Przed jeziorami
+// (1a571aee1) wszystkie 20 zgodne; po jeziorach 17 roznic zamierzonych, 3 bez zmian.
 const REF_HASHES = {
-  'pangea-Maly-rzNormalnie-s42': 'bf8b9015e3c1711abcc8964c3202e0ae',
-  'pangea-Maly-rzDużo-s42': '488f1d90967e39e253171d644bcc1efb',
-  'pangea-Standardowy-rzNormalnie-s42': '5b3ccaba1a51c2ef0000a0048e6c766a',
-  'pangea-Standardowy-rzDużo-s42': '9e9991672a09dbcb56405bfd96be2d21',
+  'pangea-Maly-rzNormalnie-s42': 'cabb83c1327568c6afac1941002f9911',
+  'pangea-Maly-rzDużo-s42': '1bf3b22103d200ac6564936815494f38',
+  'pangea-Standardowy-rzNormalnie-s42': 'fcad2b2cf3473f471ec59288bb199dbf',
+  'pangea-Standardowy-rzDużo-s42': '291e3be4926983f7286cd1d96bf22576',
   'kontynenty-Maly-rzNormalnie-s42': '244655f2233ad7b46630c2f1d8059731',
-  'kontynenty-Maly-rzDużo-s42': '83cd2890783002900a5601d42e7424e2',
-  'kontynenty-Standardowy-rzNormalnie-s42': '4c4dcd24c0146fe2024abbd9152efe94',
-  'kontynenty-Standardowy-rzDużo-s42': 'a3d3b9ccdc040a99e17ffaefe8538157',
+  'kontynenty-Maly-rzDużo-s42': '3f091e8ae45893de52de2866ecb58ae2',
+  'kontynenty-Standardowy-rzNormalnie-s42': '2af141b451617dcf6426713f66de4f33',
+  'kontynenty-Standardowy-rzDużo-s42': '621194e252c3a349c8be27e285850e4e',
   'ziemia-Maly-rzNormalnie-s42': '2d9621db3730baf5ed0f7fabfaca37ff',
   'ziemia-Maly-rzDużo-s42': 'd6450391a7222eec7997a24a8f1bad26',
-  'ziemia-Standardowy-rzNormalnie-s42': '348151525d7ce6b054499d8b5a96b8bf',
-  'ziemia-Standardowy-rzDużo-s42': '88cfd2209bb2f43de86749ac190b3020',
-  'pangea-Standardowy-rzDuzo-s7': '777301fdaf8d76ce8ef6fd977d6ca77d',
-  'kontynenty-Standardowy-rzDuzo-s7': '6f19db9eaa2975157f151c58fabd68d6',
-  'pangea-Standardowy-rzDuzo-pustynDuzo-s42': '218e5f7e25c836debf66206aac02c6e5',
-  'pangea-Maly-rzNormalnie-land80-s42': 'd0d077058d74177edce482893d803fff',
+  'ziemia-Standardowy-rzNormalnie-s42': 'f05090a89a8ee48c10e1173a5ff9e231',
+  'ziemia-Standardowy-rzDużo-s42': '323a0b74b4df597e5b472e68d14f2c27',
+  'pangea-Standardowy-rzDuzo-s7': '77cc94b154f18214fcfcf618e3b64865',
+  'kontynenty-Standardowy-rzDuzo-s7': '7da62c1a1ca349f3add868672cfa3739',
+  'pangea-Standardowy-rzDuzo-pustynDuzo-s42': 'cd6a98ffddc0ecf08dd04e0d6d296f5e',
+  'pangea-Maly-rzNormalnie-land80-s42': 'df528643458dc0205417c7b638b321a5',
   // NOWE skroty (R-WEB-MAP-WORLD-DETAIL-SETTING-AND-COAST-WIDTH-Q1 obrona r2): szczegolowosc
   // swiata low/high po przejsciu na shiftCoastBandRings (przesuniecie pasa o -1/+1 pierscien
   // na koncu wybrzeza). Poprzednie skroty (r2: stala szerokosc w thicken + stacking) sa wycofane.
   // Skroty istniejacych konfiguracji (wyzej, bez worldDetail = srednia) NIE zmienione.
-  'kontynenty-Standardowy-rzDużo-s42-wdLow': 'ae0b4cde8126cd64e42b887e8a4951e0',
-  'kontynenty-Standardowy-rzDużo-s42-wdHigh': '776eeb677c26a4648a17eb0655539280',
-  'pangea-Maly-rzNormalnie-s42-wdLow': 'a81b539271c2fcc4da599b1ccd2510f2',
-  'pangea-Maly-rzNormalnie-s42-wdHigh': 'd35076094a178a8359194785c98a8ea5',
+  'kontynenty-Standardowy-rzDużo-s42-wdLow': '2a37fb729d8b1f55fdf0d6050da70162',
+  'kontynenty-Standardowy-rzDużo-s42-wdHigh': 'b1d7dabc79f99ae1857c2e142ccddd69',
+  'pangea-Maly-rzNormalnie-s42-wdLow': 'b3ab9da9bd193f2ea2798855273b62c3',
+  'pangea-Maly-rzNormalnie-s42-wdHigh': '28bbfac0aa2fbe58fd27c11609666bcb',
 };
 
 const CONFIGS = [];

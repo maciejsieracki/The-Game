@@ -97,7 +97,7 @@ import {
 import { humanizeId, nazwaCywilizacji, nazwaWyswietlana } from './game/text-names';
 import { nazwaMiastaDyplomacji, setDiplomacyCityNameResolver } from './game/diplomacy-city-name';
 import { TEREN_LABEL_PL } from './map/terrain-names';
-import { getLakeHexSet, hasRiverWaterAccess, isOpenSeaHex } from './map/freshwater';
+import { getLakeHexSet, isOpenSeaHex } from './map/freshwater';
 import { normalizeDetDigestStackGroups } from './game/det-digest-normalize';
 import { resolvePopulationGrowthPaceFromSave, type WzrostLudnosciPace } from './game/population-growth-tempo';
 import { AMBUSH_BLOCK_MESSAGES, canSetAmbush, cancelAmbush, isStackAmbushed, isUnitVisibleToViewer, resolveAmbushTrigger, setAmbush, truncatePathAtAmbush } from './game/ambush';
@@ -1555,7 +1555,7 @@ import {
   seaPeoplesBoostActive, boostBarbParamsForSeaPeoples, shouldEmitSeaPeoplesEpochNotice,
   BARBARIAN_OWNER_ID, isBarbarian,
   loadSeaBarbParams, spawnSeaPeoplesRaiders, purgeNavalCamps, decideSeaPeoplesRaids,
-  collectSeaRaidTargets, isCoastalCity, SEA_WAVE_CAMP_ID,
+  collectSeaRaidTargets, cityPortWaterAccess, SEA_WAVE_CAMP_ID,
   destroyCampAt,
   shouldAllowBarbCityCapture, isCityCaptureBlockedByDefenders,
   tickBarbarianCityGarrisons,
@@ -6410,7 +6410,7 @@ async function boot(): Promise<void> {
     function cityHasCoastOrRiverAccess(city: Pick<City, 'q' | 'r'>): boolean {
       // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1: jezioro daje wodę słodką, ale NIE port —
       // port wymaga morza otwartego (isCoastalCity) albo rzeki (hasRiverWaterAccess, bez jezior).
-      return isCoastalCity(map, city) || hasRiverWaterAccess(map, city.q, city.r);
+      return cityPortWaterAccess(map, city);
     }
 
     /**

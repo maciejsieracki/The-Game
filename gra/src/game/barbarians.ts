@@ -37,7 +37,7 @@ import type { Hex } from '../types/hex';
 import type { RuntimeUnit } from '../units/setup';
 import { hexDistance, computePath, pathCost, keyOf, isWaterTerrain, terrainMoveCost, isCivilianUnit, buildMoveOccupancy, endBlockedKeys, MoveOccupancy } from '../units/setup';
 import { farthestStepWithinBudget } from './ai-move-range';
-import { isOpenSeaHex } from '../map/freshwater';
+import { hasRiverWaterAccess, isOpenSeaHex } from '../map/freshwater';
 import { openSeaEmbarkMoveCost } from './embarkation';
 import { isWarAllInCapitalEnabled, planWarAllInCapital, type WarAllInContext } from './warAllInCapital';
 
@@ -2654,6 +2654,14 @@ export function isCoastalCity(map: GameMap, city: HasQR): boolean {
     if (isOpenSeaHex(map, city.q + dq, city.r + dr)) return true;
   }
   return false;
+}
+
+/**
+ * Dostęp portowy miasta (bramka budowy portu/Galery, R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1):
+ * morze otwarte (isCoastalCity) albo rzeka (hasRiverWaterAccess). Jezioro NIE daje portu.
+ */
+export function cityPortWaterAccess(map: GameMap, city: HasQR): boolean {
+  return isCoastalCity(map, city) || hasRiverWaterAccess(map, city.q, city.r);
 }
 
 /** Najbliższy heks wody na mapie względem (q,r) — powrót rajdera w morze. */
