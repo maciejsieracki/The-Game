@@ -68,3 +68,11 @@ Predkosc: indeks 9 (512x). Trudnosc: mnoznik walki 1,05 dla obu stron symetryczn
 speed 8x/trudnosc 1,0 = 28 rund, 0 zabitych obroncow; speedIdx 9/trudnosc 1,05 = 28 rund, 0 zabitych obroncow (wynik tej samej klasy, liczby szczegolowe sie roznia:
 ciosy gracza 39 -> 32, obrazenia obroncy 214 -> 227). Wszystkie pomiary r3 wykonano na speedIdx 9 i trudnosc 1,05. Czas scianowy 1 bitwy recznej ok. 100-130 s, AUTO ok. 30 s
 (renderer, nie logika, ogranicza tempo; indeks 9 nie przyspiesza ponad ok. 100 s).
+
+### Wyniki r3 w jednym miejscu (szczegoly: 10-operator-claude.md, dowody/r3-*)
+- Krok 1 (anomalia): BLAD GRY, nie artefakt harnessu. Dowod bezposredni (bm3c, `attackLog.syncDone`): 46 z 46 wywolan `_doAttack` z rozkazu gracza (ziarna 1 i 2, kandydat, rundy 1-4)
+  wchodzi z `struckRound == roundNo` i `_fullMoveRuleActive == true` i konczy sie `done()` wywolanym synchronicznie = 0 ciosow. Z mutacja `nofmr`: 0 z 45 polknietych.
+- Krok 2 (AUTO): `dowody/r3-B-auto-tabela.txt`. Krok 3 (B5): `dowody/r3-B5-efekt-parami.txt`, `dowody/r3-C-tabela.txt`. Krok 1d (poprawka): `dowody/r3-F-tabela.txt`. Tabela zbiorcza: `dowody/r3-k4-tabela.md`.
+- Uwaga o wczesniejszych opisach w tym pliku (r2): zdanie "na bazie komputer w RECZNYM nie wykonuje aktywacji doktryny (tura nie domyka sie)" jest NIEPRECYZYJNE — w r3 `base-shim0`
+  (dowody/base-shim0.json, r2) pokazuje, ze komputer na bazie bil (43-104 wywolan ataku obroncy) i bitwy sie toczyly do limitu tur; nie bylo zawieszenia tury. Roznica B5 jest miedzy
+  "komputer gra wg ogolnej logiki jednostki" (bez B5) a "komputer gra wg doktryny jak w AUTO" (z B5); zmierzona w r3 (B7 bez B5 vs z B5).
