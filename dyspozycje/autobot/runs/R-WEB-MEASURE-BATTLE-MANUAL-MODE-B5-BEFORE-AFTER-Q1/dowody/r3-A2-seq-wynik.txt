@@ -1,0 +1,4 @@
+r3-A2-cand-plain.json seed 1 mut - : manualStrike 22 -> dalo cios gracza 0 | ciosy gracza razem 21 w tym kontry po ciosie obroncy 21
+r3-A2-cand-plain.json seed 2 mut - : manualStrike 24 -> dalo cios gracza 0 | ciosy gracza razem 21 w tym kontry po ciosie obroncy 21
+r3-A2-cand-nofmr.json seed 1 mut nofmr : manualStrike 23 -> dalo cios gracza 23 | ciosy gracza razem 55 w tym kontry po ciosie obroncy 20
+r3-A2-cand-nofmr.json seed 2 mut nofmr : manualStrike 22 -> dalo cios gracza 22 | ciosy gracza razem 55 w tym kontry po ciosie obroncy 21

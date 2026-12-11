@@ -60,6 +60,7 @@ scene.play(() => {});
 if (q.get('speedIdx') != null) scene._setSpeedIdx(Number(q.get('speedIdx')), { clamp: true });
 else scene.speedMul = Number(q.get('speed') ?? '8');
 
+let SEQ = 0;
 const api: any = {
   ready: true, done: false, result: null as any, rows: [] as any[], ends: [] as any[], rounds: [] as any[],
   orders: [] as any[], trace: [] as any[], attackLog: [] as any[], blows: [] as any[], shim: SHIM, mode,
@@ -161,7 +162,7 @@ function assignOrders(): void {
       const dmg = origBlow(attacker, defender, ranged);
       const lg = scene.log[scene.log.length - 1];
       api.blows.push({
-        round: scene.roundNo, side: attacker.side, att: attacker.bu.id, def: defender.bu.id,
+        seq: ++SEQ, round: scene.roundNo, side: attacker.side, att: attacker.bu.id, def: defender.bu.id,
         ranged: !!ranged, dmg, hit: dmg > 0, roll: (window as any).__lastRoll, missPct: (/\((\d+)>=(\d+)%\)/.exec(String(lg)) || [])[2] ?? null, hpBefore, hpAfter: defender.bu.hp,
         killed: !!(defender.dead || defender.fadingOut || defender.removed) && hpBefore > 0,
       });
@@ -173,24 +174,24 @@ function assignOrders(): void {
     const stackFns = (): string => (new Error().stack || '').split('\n').slice(2, 9).map(l => (/at (?:\S+\.)?(\w+)/.exec(l) || [])[1] || '?').join('<');
     const origAct2 = scene._activateUnit.bind(scene);
     scene._activateUnit = (ru: any, done: any) => {
-      if (ru.side === 'atk') {
-        api.trace.push({ ev: 'act', round: scene.roundNo, id: ru.bu.id, q: ru.q, r: ru.r, ord: ru.playerOrder.type, moveLeft: ru.moveLeft, struckRound: ru.struckRound, routed: !!ru.routed, engaged: (ru.engagedWith?.size ?? ru.engagedWith?.length ?? null), hp: ru.bu.hp });
+      if (ru.side === 'atk' || ru.side === 'def') {
+        api.trace.push({ seq: ++SEQ, ev: 'act', side: ru.side, round: scene.roundNo, id: ru.bu.id, q: ru.q, r: ru.r, ord: ru.playerOrder.type, moveLeft: ru.moveLeft, struckRound: ru.struckRound, routed: !!ru.routed, engaged: (ru.engagedWith?.size ?? ru.engagedWith?.length ?? null), hp: ru.bu.hp });
       }
       return origAct2(ru, done);
     };
     const origMove2 = scene._doMove.bind(scene);
     scene._doMove = (ru: any, col: number, row: number, done: any) => {
-      if (ru.side === 'atk' && !scene._autoBatchPlanning) api.trace.push({ ev: 'move', round: scene.roundNo, id: ru.bu.id, from: [ru.q, ru.r], to: [col, row], ord: ru.playerOrder.type, via: stackFns() });
+      if (ru.side === 'atk' && !scene._autoBatchPlanning) api.trace.push({ seq: ++SEQ, ev: 'move', round: scene.roundNo, id: ru.bu.id, from: [ru.q, ru.r], to: [col, row], ord: ru.playerOrder.type, via: stackFns() });
       return origMove2(ru, col, row, done);
     };
     const origStrike = scene._manualOrderStrike.bind(scene);
     scene._manualOrderStrike = (ru: any, tgt: any, done: any) => {
-      api.trace.push({ ev: 'manualStrike', round: scene.roundNo, id: ru.bu.id, tgt: tgt.bu.id, struckRoundBefore: ru.struckRound });
+      api.trace.push({ seq: ++SEQ, ev: 'manualStrike', round: scene.roundNo, id: ru.bu.id, tgt: tgt.bu.id, struckRoundBefore: ru.struckRound });
       return origStrike(ru, tgt, done);
     };
     const origPPO = scene._performPlayerOrder.bind(scene);
     scene._performPlayerOrder = (ru: any, done: any) => {
-      api.trace.push({ ev: 'ppo', round: scene.roundNo, id: ru.bu.id, ord: ru.playerOrder.type, tgt: ru.playerOrder.targetId ?? null, col: ru.playerOrder.col ?? null, adj: !!scene._adjacentEnemy(ru), chain: !!scene._manualOrderChainActive(ru), fmr: !!scene._fullMoveRuleActive(ru), latched: !!scene._meleeLatched });
+      api.trace.push({ seq: ++SEQ, ev: 'ppo', round: scene.roundNo, id: ru.bu.id, ord: ru.playerOrder.type, tgt: ru.playerOrder.targetId ?? null, col: ru.playerOrder.col ?? null, adj: !!scene._adjacentEnemy(ru), chain: !!scene._manualOrderChainActive(ru), fmr: !!scene._fullMoveRuleActive(ru), latched: !!scene._meleeLatched });
       return origPPO(ru, done);
     };
   }
