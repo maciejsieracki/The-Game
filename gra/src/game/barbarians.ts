@@ -37,6 +37,7 @@ import type { Hex } from '../types/hex';
 import type { RuntimeUnit } from '../units/setup';
 import { hexDistance, computePath, pathCost, keyOf, isWaterTerrain, embarkMoveCost, terrainMoveCost, isCivilianUnit, buildMoveOccupancy, endBlockedKeys, MoveOccupancy } from '../units/setup';
 import { farthestStepWithinBudget } from './ai-move-range';
+import { isOpenSeaHex } from '../map/freshwater';
 import { isWarAllInCapitalEnabled, planWarAllInCapital, type WarAllInContext } from './warAllInCapital';
 
 // ---------------------------------------------------------------------------
@@ -1173,13 +1174,13 @@ export function spawnSeaCamps(
     if (campHexIsCleared(clearedHexes, q, r)) continue;
     let ok = false;
     if (hex.terenBazowy === TerenBazowy.PlytkieMorze) {
-      ok = true; // (a) obóz plażowy na płytkiej wodzie
+      ok = isOpenSeaHex(map, q, r); // (a) obóz plażowy na płytkiej wodzie (jezioro = nie morze)
     } else if (!isImpassableTerrain(hex.terenBazowy)) {
       // (b) wysepka: większość sąsiadów to woda
       let waterN = 0;
       for (const [dq, dr] of HEX_NEIGHBORS) {
         const nHex = map.hexes[keyOf(q + dq, r + dr)];
-        if (nHex !== undefined && isWaterTerrain(nHex.terenBazowy)) waterN++;
+        if (nHex !== undefined && isOpenSeaHex(map, q + dq, r + dr)) waterN++;
       }
       ok = waterN >= 4;
     }
@@ -1291,7 +1292,7 @@ export function spawnSeaPeoplesRaiders(
     const hex = map.hexes[key];
     if (hex === undefined) continue;
     if (hex.wlasciciel !== null) continue;
-    if (!isWaterTerrain(hex.terenBazowy)) continue;
+    if (!isOpenSeaHex(map, hex.coords.q, hex.coords.r)) continue;
 
     const { q, r } = hex.coords;
     if (occupied.has(key)) continue;
@@ -1556,7 +1557,7 @@ function freeAdjacentWaterHex(
     const k = keyOf(nq, nr);
     const hex = map.hexes[k];
     if (hex === undefined || occupied.has(k)) return false;
-    return isWaterTerrain(hex.terenBazowy);
+    return isOpenSeaHex(map, nq, nr);
   };
   for (const [dq, dr] of HEX_NEIGHBORS) {
     if (isFreeWater(q + dq, r + dr)) return { q: q + dq, r: r + dr };
@@ -2649,8 +2650,7 @@ export function collectSeaRaidTargets(map: GameMap): SeaRaidTarget[] {
 /** Miasto nadmorskie = heks miasta ma ≥1 sąsiada-wodę (cel podejścia rajdu). */
 export function isCoastalCity(map: GameMap, city: HasQR): boolean {
   for (const [dq, dr] of HEX_NEIGHBORS) {
-    const hex = map.hexes[keyOf(city.q + dq, city.r + dr)];
-    if (hex !== undefined && isWaterTerrain(hex.terenBazowy)) return true;
+    if (isOpenSeaHex(map, city.q + dq, city.r + dr)) return true;
   }
   return false;
 }
@@ -2661,7 +2661,7 @@ function nearestWaterHexOnMap(map: GameMap, q: number, r: number): { q: number; 
   let bestDist = Infinity;
   for (const key of Object.keys(map.hexes)) {
     const hex = map.hexes[key];
-    if (hex === undefined || !isWaterTerrain(hex.terenBazowy)) continue;
+    if (hex === undefined || !isOpenSeaHex(map, hex.coords.q, hex.coords.r)) continue;
     const d = hexDistance(q, r, hex.coords.q, hex.coords.r);
     if (d < bestDist) { bestDist = d; best = { q: hex.coords.q, r: hex.coords.r }; }
   }

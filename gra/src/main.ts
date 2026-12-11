@@ -97,6 +97,7 @@ import {
 import { humanizeId, nazwaCywilizacji, nazwaWyswietlana } from './game/text-names';
 import { nazwaMiastaDyplomacji, setDiplomacyCityNameResolver } from './game/diplomacy-city-name';
 import { TEREN_LABEL_PL } from './map/terrain-names';
+import { hasRiverWaterAccess } from './map/freshwater';
 import { normalizeDetDigestStackGroups } from './game/det-digest-normalize';
 import { resolvePopulationGrowthPaceFromSave, type WzrostLudnosciPace } from './game/population-growth-tempo';
 import { AMBUSH_BLOCK_MESSAGES, canSetAmbush, cancelAmbush, isStackAmbushed, isUnitVisibleToViewer, resolveAmbushTrigger, setAmbush, truncatePathAtAmbush } from './game/ambush';
@@ -734,7 +735,6 @@ import {
   computeTerritoryResourceYieldByCity,
   computeWorkedMagazynYieldsByCity,
   ownerResourceCap,
-  cityHasWaterAccess,
   militaryFoodConsumptionWithSpichlerz,
   setArmyFoodUpkeepResolver,
   setOwnerCapitalCityResolver,
@@ -6408,7 +6408,9 @@ async function boot(): Promise<void> {
      * building-resource-gate.ts są pure-logic (patrz wzorzec hasKopalniaNaZlozuZelaza wyżej).
      */
     function cityHasCoastOrRiverAccess(city: Pick<City, 'q' | 'r'>): boolean {
-      return isCoastalCity(map, city) || cityHasWaterAccess(city, map);
+      // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1: jezioro daje wodę słodką, ale NIE port —
+      // port wymaga morza otwartego (isCoastalCity) albo rzeki (hasRiverWaterAccess, bez jezior).
+      return isCoastalCity(map, city) || hasRiverWaterAccess(map, city.q, city.r);
     }
 
     /**

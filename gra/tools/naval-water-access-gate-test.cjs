@@ -361,8 +361,10 @@ console.log('\nDodatkowe piny źródłowe main.ts (import, gate zakupu za złoto
   ok(/unitDefForGate\?\.Typ.*'Naval'.*!cityHasCoastOrRiverAccess\(city\)/s.test(purchaseWin),
     'purchaseRecruitmentUnit zawiera bramkę Naval + !cityHasCoastOrRiverAccess(city) (siatka bezpieczeństwa dla zakupu za złoto)');
 
-  ok(/function cityHasCoastOrRiverAccess\(city: Pick<City, 'q' \| 'r'>\): boolean \{\s*return isCoastalCity\(map, city\) \|\| cityHasWaterAccess\(city, map\);/.test(mainTs),
-    'cityHasCoastOrRiverAccess = isCoastalCity(...) || cityHasWaterAccess(...) -- rzeka traktowana jak woda (decyzja Macieja, pokrywa scenariusz (b))');
+  // R-WEB-MAP-INLAND-LAKES-NO-SHIPS-NO-PORTS-Q1 (Q131=C): jezioro NIE daje portu. Bramka = morze otwarte LUB
+  // rzeka (hasRiverWaterAccess, bez jezior). Pin zaktualizowany do nowej definicji; rzeka nadal traktowana jak woda.
+  ok(/function cityHasCoastOrRiverAccess\(city: Pick<City, 'q' \| 'r'>\): boolean \{[\s\S]*?return isCoastalCity\(map, city\) \|\| hasRiverWaterAccess\(map, city\.q, city\.r\);/.test(mainTs),
+    'cityHasCoastOrRiverAccess = isCoastalCity(...) || hasRiverWaterAccess(...) -- morze otwarte lub rzeka; jezioro NIE (Q131=C)');
 
   // N1 (runda 3, tanie przy okazji): zaostrzenie pina zakupu -- wymóg obecności "return false;"
   // W CIELE bloku bramki Naval, nie tylko samego warunku "if (...)". Bez tego mutacja, która
