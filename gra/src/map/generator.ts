@@ -12,6 +12,7 @@
  */
 
 import type { GameMap } from '../types/map';
+import { addInlandLakesAtEnd } from './lakes-end';
 import type { Hex, HexCoords } from '../types/hex';
 import { Ulepszenie, Widocznosc, TerenBazowy, Nakladka } from '../types/hex';
 import {
@@ -96,7 +97,7 @@ import {
   type StartPosition,
   type TypSwiata,
 } from './gen-helpers';
-import { enforceRiverTreeParentRatio, clearOrphanGlinaDeposits, pruneOrphanRiverPaths, pruneRiversNotReachingRealSea, flattenFalseCoastalRiverNotches, ensureRiverOutlets, purgeOpenOceanLandSpecksAndReconcileRivers, refillMainRiverCoastMouthGapsOnMap } from './gen-helpers';
+import { enforceRiverTreeParentRatio, clearOrphanGlinaDeposits, pruneOrphanRiverPaths, pruneRiversNotReachingRealSea, flattenFalseCoastalRiverNotches, ensureRiverOutlets, purgeOpenOceanLandSpecksAndReconcileRivers, refillMainRiverCoastMouthGapsOnMap, hexKey } from './gen-helpers';
 import { placeVillages, targetVillageHutCount, expectedStartCityCount } from './villages';
 import {
   resolveWorldGenNumbers,
@@ -778,6 +779,17 @@ export function generateMap(
   relocateForestHorses(hexes);
 
   reportMapGenPhase(onProgress, 10, MAP_GEN_PHASE_LABELS.starts, 100);
+  // Jeziora śródlądowe jako OSTATNI krok (po rzekach i reliefie): nie zmieniają przebiegów rzek.
+  {
+    const riverKeys = new Set<string>();
+    for (const path of riverPaths) for (const pt of path) riverKeys.add(hexKey(pt.q, pt.r));
+    addInlandLakesAtEnd(
+      hexes,
+      effectiveSeed,
+      startPositions.map((sp) => hexKey(sp.q, sp.r)),
+      riverKeys,
+    );
+  }
   const mapGenTimings = genTimer.finish();
   console.info(
     `[civ] mapGen ms | prep=${mapGenTimings.prep} terrain=${mapGenTimings.terrain}`
