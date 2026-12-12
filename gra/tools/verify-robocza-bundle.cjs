@@ -5,8 +5,9 @@ const crypto = require('crypto');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
-const htmlPath = path.join(root, 'gra-robocza', 'Gra-ROBOCZA.html');
-const manifestPath = path.join(root, 'gra-robocza', 'ROBOCZA-MANIFEST.json');
+const directory = process.argv[3] || path.join(root, 'gra-robocza');
+const htmlPath = path.join(directory, 'Gra-ROBOCZA.html');
+const manifestPath = path.join(directory, 'ROBOCZA-MANIFEST.json');
 const marker = process.argv[2] || '';
 
 if (!fs.existsSync(htmlPath)) {
@@ -26,6 +27,39 @@ if (fs.existsSync(manifestPath)) {
   try {
     manifestMd5 = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).md5;
   } catch (_) { /* ignore */ }
+}
+
+function verifyGitCandidate(buf, mf) {
+  const assert = require('node:assert/strict');
+  const hash = (bytes, alg) => crypto.createHash(alg).update(bytes).digest('hex');
+  const text = buf.toString('utf8');
+  assert.equal(mf.schema, 'hutnictwo-git-rc1');
+  assert(!text.includes('CIV-BUILD-STAMP-PENDING'), 'PENDING');
+  assert(!text.includes('__dealsLiveDebug'), 'test diagnostics');
+  const blocks = text.match(/<!-- CIV-BUILD-STAMP -->[\s\S]*?<!-- \/CIV-BUILD-STAMP -->\n/g) || [];
+  assert.equal(blocks.length, 1, 'single stamp');
+  const label = mf.buildStamp + ' PL · MD5 przed stemplem ' + mf.preStamp.md5.slice(0, 12);
+  assert(blocks[0].includes('title="MD5 przed stemplem: ' + mf.preStamp.md5 + '"'), 'stamp MD5');
+  assert(blocks[0].includes('>ROBOCZA · ' + label + '</div>'), 'stamp label');
+  const body = text.replace(blocks[0], '');
+  assert.equal(body.split(label).length, 2, 'menu stamp');
+  const raw = Buffer.from(body.replace(label, 'CIV-BUILD-STAMP-PENDING'));
+  assert.equal(raw.length, mf.preStamp.sizeBytes);
+  for (const alg of ['md5', 'sha256']) {
+    assert.equal(hash(raw, alg), mf.preStamp[alg], 'pre-stamp ' + alg);
+    assert.equal(hash(buf, alg), mf[alg], 'file ' + alg);
+    assert.equal(hash(buf, alg), mf[alg === 'md5' ? 'bundleMd5' : 'bundleSha256']);
+  }
+  assert.equal(buf.length, mf.sizeBytes);
+  assert.equal(buf.length, mf.bundleBytes);
+  assert.equal(mf.bundles.length, 10);
+  assert(mf.bundles.every(b => b.file === 'Gra-ROBOCZA.html' && b.md5 === mf.md5 && b.sizeBytes === buf.length));
+  console.log('STAMP OK (pre-stamp MD5/SHA-256, final MD5/SHA-256)');
+}
+
+if (process.argv[3] || text.includes('MD5 przed stemplem:') ||
+    (fs.existsSync(manifestPath) && fs.readFileSync(manifestPath, 'utf8').includes('hutnictwo-git-rc1'))) {
+  verifyGitCandidate(buf, JSON.parse(fs.readFileSync(manifestPath, 'utf8')));
 }
 
 const okManifest = !manifestMd5 || manifestMd5 === md5;
