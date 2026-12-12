@@ -258,7 +258,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   const advancedRows: EntityCardRow[] = [
     { label: 'Atak dystansowy', value: es.atakDystansowy > 0 ? text(es.atakDystansowy) : '' },
     { label: 'Obrażenia broni', value: text(es.obrazeniaBroni) },
-    { label: 'Bonus szarży', value: extra(unit, 'Bonus szarży') },
+    { label: 'Bonus szarży', value: extra(unit, 'chargeBonus') },
     { label: 'Ruch (bitwa)', value: hasValue(unit['Ruch w bitwie (heksy)']) ? `${text(unit['Ruch w bitwie (heksy)'])} hex` : '' },
     { label: 'Pociski', value: text(unit['Ilość pocisków']) },
     { label: 'Widok pola', value: hasValue(unit['Widok pola']) ? `${text(unit['Widok pola'])} hex` : '' },
