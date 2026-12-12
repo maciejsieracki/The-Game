@@ -664,8 +664,8 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
       fullImpact: isPismo ? [
         { heading: 'Biblioteka', paragraphs: ['Po ukończeniu Pisma możesz zbudować Bibliotekę, zgodnie z wymaganiami jej budowy. Po zbudowaniu zapewnia ona miastu 3 Nauki i 2 Kultury; wyższe poziomy zwiększają te przyrosty. Samo odkrycie Pisma nie buduje Biblioteki za Ciebie.'] },
         { heading: 'Spichlerz Królewski', paragraphs: [
-          'To ulepszenie istniejącego Spichlerza I, a nie osobny budynek. Możesz je wykonać od epoki brązu, po ukończeniu Pisma i uzyskaniu dostępu do Ceramiki oraz Soli.',
-          'Spichlerz I zapewnia miastu bazowo 2 Żywności i 4 zadowolenia. Po ulepszeniu Spichlerz Królewski zapewnia bazowo 3 Żywności i nadal 4 zadowolenia, a także podnosi pułapy populacji i armii. Te skutki pojawiają się po ulepszeniu, nie w chwili odkrycia Pisma.',
+          'Spichlerz Królewski ulepsza istniejący Spichlerz I. Wymaga epoki brązu, odkrytego Pisma oraz zapasów Ceramiki i Soli w skarbcu państwa.',
+          'Premie żywnościowe i obniżka kosztu racji zależą od bieżących zapasów: Ceramika uruchamia część tych premii, a pełna premia żywnościowa i większa obniżka kosztu racji wymagają także opłacenia Soli. Limit ludności po ulepszeniu zależy od posiadania Spichlerza Królewskiego, nie od bieżących zapasów.',
         ] },
         { heading: 'Koszt i wybór', paragraphs: ['Podstawowy koszt badania Pisma wynosi 180 punktów nauki. Bibliotekę możesz zbudować po spełnieniu wymagań jej budowy; o tym, czy i kiedy ulepszyć istniejący Spichlerz I, decydujesz po spełnieniu warunków.'] },
       ] : [
