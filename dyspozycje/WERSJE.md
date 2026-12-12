@@ -1,3 +1,9 @@
+## ROBOCZA fd634294 -- 2026-12-12 -- FALA 995 — Hutnictwo żelaza, Civpedia, START i stempel (testowa)
+
+- Hutnictwo żelaza w Civpedii. Koszt bazowy 480 PN. Bez zmiany balansu. START kieruje osiem scen do głównego HTML. Diagnostyka dyplomacji wymaga kompilacji testowej lub DEV. Stempel opisuje wejściowy MD5. Manifest identyfikuje gotowy HTML.
+- Weryfikacja: tsc 0, Vite 0, logic 213/213, tech-tree 20/0, research 33/33, unit-replace 21/21, combat 6/6 Chromium HTTP 8/8 PLAYTEST i trzy widoki Civpedii. 17/17 prób uszkodzenia odrzuconych.
+- NIE ZMIERZONO: file:// zablokowane w Chromium, zakup technologii, odblokowanie, dalsza rozgrywka, wydajność i odtwarzanie audio. Sam HTML nie zawiera trzech plików audio. skipMenuRedirect=1 nadal pokazuje menu.
+
 ## ROBOCZA a8810b31 -- 2026-12-11 -- FALA 994: Jeziora śródlądowe: słodka woda dla miast, bez portów, statków i łodzi rybackich (testowa)
 
 - Część lądu na nowych mapach staje się jeziorem (teren zamieniony w wodę, rzeki bez zmian); miasto nad jeziorem ma słodką wodę, ale nie ma portu; na jeziorze nie ma statków, łodzi rybackich, rajdów morskich ani zaokrętowania; szlaki handlu, rajdy i wojna AI liczą tylko morze otwarte; zapisane gry nie zmieniają map; wzorce map odświeżone (12 z 20 ustawień zmienia się wyłącznie w teren→woda)
