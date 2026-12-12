@@ -57,6 +57,7 @@ import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard 
 import { technologyIdFromName } from './entityCards/registry';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
 import { mountSailingTechEvent } from './sailingTechEvent';
+import { mountMilitaryTechEvent } from './militaryTechEvent';
 import { FARMING_EVENT_ART, POTTERY_EVENT_ART, WHEEL_EVENT_ART, openWheelTechCard, openFarmingTechCard, openPotteryTechCard, openWoodTechCard, openPismoTechCard } from './woodTechCardRoute';
 import woodTechPilotImageUrl from '../assets/events/tech-woodworking.webp';
 import pismoPilotImageUrl from '../assets/events/tech-writing.webp';
@@ -642,6 +643,17 @@ export function showTechDiscoveryNotice(opts: ShowTechDiscoveryNoticeOpts): void
     activeWoodTechPilot = mounted;
     return;
   }
+  if (opts.kind === 'completion' && opts.techName === 'Wojskowość') {
+    hideTechDiscoveryNotice();
+    ensureEntityCardOverrideStyles();
+    const mounted = mountMilitaryTechEvent(opts.onOpenTree, () => {
+      if (activeWoodTechPilot === mounted) activeWoodTechPilot = null;
+    });
+    activeWoodTechPilot = mounted;
+    return;
+  }
+
+
   // Private, single-technology pilot: keep the established research-completion
   // trigger, but route Woodworking through its isolated illustrated presentation.
   // Era notices and previews continue through the existing renderer unchanged.
