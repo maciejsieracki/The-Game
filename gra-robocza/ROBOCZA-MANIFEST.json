@@ -1,101 +1,101 @@
 {
-  "hubGeneratedAt": "2026-12-12T06:57:16",
-  "md5": "fd634294271b82a2dacb3a7bcf36fde5",
+  "hubGeneratedAt": "2026-12-12T10:47:04",
+  "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=bitwa-duza",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=oblezenie-duze",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=mapa",
       "label": "Playtest: mapa świat",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=miasto",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=walka",
       "label": "Playtest: walka na mapie",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok",
       "label": "Playtest: odskok 3v3",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-obl",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-miasto",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "fd634294271b82a2dacb3a7bcf36fde5",
-      "sizeBytes": 17916343
+      "md5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+      "sizeBytes": 18266049
     }
   ],
   "startHub": "START.html",
-  "sha256": "fda732dadae7625e90aa360e34dae159b4834644378c730c9168c2648a56eb32",
-  "sizeBytes": 17916343,
+  "sha256": "4f65659bfdaefe2fdd9059d79d0fbfa50ea7b685f429fe16c6b537f248d70819",
+  "sizeBytes": 18266049,
   "schema": "hutnictwo-git-rc1",
-  "wave": 995,
-  "releaseState": "ROBOCZA FALA 995 — testowa",
-  "releaseScope": "FALA 995 — Hutnictwo żelaza, Civpedia, START i stempel",
-  "buildStamp": "2026-12-12 07:57",
-  "generatedUTC": "2026-12-12T06:57:16Z",
-  "source": "e0088eb3562316f415776dd65e04459f00579005",
+  "wave": 996,
+  "releaseState": "ROBOCZA FALA 996 — testowa",
+  "releaseScope": "FALA 996 — Wojskowość, START i stempel",
+  "buildStamp": "2026-12-12 11:47",
+  "generatedUTC": "2026-12-12T10:47:04Z",
+  "source": "f6d81bf1c79d13ada6a38254dcb08746cab7ca44",
   "preStamp": {
-    "md5": "79cbb5e3648244d504b893eb6f805116",
-    "sha256": "7bd047a75070775d9165f6b0be93c19cc54e33d9ce057fe025873419ffc856a6",
-    "sizeBytes": 17915929
+    "md5": "72c92dbe9ca855af3a99df09a37ec870",
+    "sha256": "ea07a101be3ffea54b64341ba713a5f7a3e6e20add06e48ed6fe6b0e9e6744dc",
+    "sizeBytes": 18265635
   },
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "fd634294271b82a2dacb3a7bcf36fde5",
-  "bundleSha256": "fda732dadae7625e90aa360e34dae159b4834644378c730c9168c2648a56eb32",
-  "bundleBytes": 17916343,
+  "bundleMd5": "0cd78a6a8cad65b9393c4abbe4bf0a74",
+  "bundleSha256": "4f65659bfdaefe2fdd9059d79d0fbfa50ea7b685f429fe16c6b537f248d70819",
+  "bundleBytes": 18266049,
   "startMetadata": {
     "file": "START.html",
-    "md5": "2e1804c050385c9faadbdf653b5f61ae",
-    "sha256": "1fee1101a72a7e95222d397f2c1051ed82b7f66c64358cd6676235121801b69b",
+    "md5": "eaceb23743088cf95de7d6ff1691f576",
+    "sha256": "ce90ad024d81a9df887b2c778c13407e67d4347042da04638193fb88d73ff9d9",
     "sizeBytes": 7002
   },
   "sidecars": [
@@ -151,43 +151,43 @@
     }
   ],
   "previousRelease": {
-    "md5": "a8810b3188258a53f87bcd2f826acd6b",
-    "sha256": "fb1f98d381a0aa8f9e11db9a9eccc2228dc02935f729b9153687467fbed78a23",
-    "sizeBytes": 17917300,
-    "wave": 994,
-    "publicationCommit": "346cb657fc253d68381e0217ed901f9b35f4f75e"
+    "md5": "fd634294271b82a2dacb3a7bcf36fde5",
+    "sha256": "fda732dadae7625e90aa360e34dae159b4834644378c730c9168c2648a56eb32",
+    "sizeBytes": 17916343,
+    "wave": 995,
+    "publicationCommit": "9d99718acabc217bfb3eb649a30f36e95d7eb14a"
   },
   "immediatePreviousRelease": {
-    "md5": "a8810b3188258a53f87bcd2f826acd6b",
-    "sha256": "fb1f98d381a0aa8f9e11db9a9eccc2228dc02935f729b9153687467fbed78a23",
-    "sizeBytes": 17917300,
-    "wave": 994,
-    "publicationCommit": "346cb657fc253d68381e0217ed901f9b35f4f75e"
+    "md5": "fd634294271b82a2dacb3a7bcf36fde5",
+    "sha256": "fda732dadae7625e90aa360e34dae159b4834644378c730c9168c2648a56eb32",
+    "sizeBytes": 17916343,
+    "wave": 995,
+    "publicationCommit": "9d99718acabc217bfb3eb649a30f36e95d7eb14a"
   },
   "rollbackPlan": {
-    "method": "Restore F994 files via a new commit",
-    "previousPublicationCommit": "346cb657fc253d68381e0217ed901f9b35f4f75e",
-    "previousBundleBytes": 17917300,
-    "previousBundleMd5": "a8810b3188258a53f87bcd2f826acd6b",
-    "previousBundleSha256": "fb1f98d381a0aa8f9e11db9a9eccc2228dc02935f729b9153687467fbed78a23",
+    "method": "Restore F995 files via a new commit",
+    "previousPublicationCommit": "9d99718acabc217bfb3eb649a30f36e95d7eb14a",
+    "previousBundleBytes": 17916343,
+    "previousBundleMd5": "fd634294271b82a2dacb3a7bcf36fde5",
+    "previousBundleSha256": "fda732dadae7625e90aa360e34dae159b4834644378c730c9168c2648a56eb32",
     "restore": [
       {
         "file": "Gra-ROBOCZA.html",
-        "md5": "a8810b3188258a53f87bcd2f826acd6b",
-        "sha256": "fb1f98d381a0aa8f9e11db9a9eccc2228dc02935f729b9153687467fbed78a23",
-        "sizeBytes": 17917300
+        "md5": "fd634294271b82a2dacb3a7bcf36fde5",
+        "sha256": "fda732dadae7625e90aa360e34dae159b4834644378c730c9168c2648a56eb32",
+        "sizeBytes": 17916343
       },
       {
         "file": "START.html",
-        "md5": "b24df82a4be7c0469bbe5bb1ac4c519a",
-        "sha256": "d7c6049149977c4865c488bce889aa637dc07883a7118de38d8b2af5ff7ee66e",
-        "sizeBytes": 7014
+        "md5": "2e1804c050385c9faadbdf653b5f61ae",
+        "sha256": "1fee1101a72a7e95222d397f2c1051ed82b7f66c64358cd6676235121801b69b",
+        "sizeBytes": 7002
       },
       {
         "file": "ROBOCZA-MANIFEST.json",
-        "md5": "fb31c25a95ed9da5cb1ddd1f3e89fd4c",
-        "sha256": "8ba6f6aa7252c2b7d4c325ca3270353df58c46cf991c36ea50b2fc528929f47c",
-        "sizeBytes": 7409
+        "md5": "7873ed1664a2fa731b4525987dd0fd88",
+        "sha256": "da2376f5676a1af5419d8140b204da68dbf64721ea71eaaddd9f618e0d6d2623",
+        "sizeBytes": 8357
       },
       {
         "file": "audio-pack-1.js",
@@ -212,20 +212,6 @@
   "publishPlan": {
     "status": "ROBOCZA only",
     "target": "origin/main",
-    "sourceCommit": "e0088eb3562316f415776dd65e04459f00579005"
-  },
-  "scope": [
-    "Hutnictwo żelaza w Civpedii. Koszt bazowy 480 PN. Bez zmiany balansu.",
-    "START kieruje osiem scen do głównego HTML. Diagnostyka dyplomacji wymaga kompilacji testowej lub DEV.",
-    "Stempel opisuje wejściowy MD5. Manifest identyfikuje gotowy HTML."
-  ],
-  "verification": [
-    "tsc 0, Vite 0, logic 213/213, tech-tree 20/0, research 33/33, unit-replace 21/21, combat 6/6",
-    "Chromium HTTP 8/8 PLAYTEST i trzy widoki Civpedii. 17/17 prób uszkodzenia odrzuconych."
-  ],
-  "limits": [
-    "NIE ZMIERZONO: file:// zablokowane w Chromium, zakup technologii, odblokowanie, dalsza rozgrywka, wydajność i odtwarzanie audio.",
-    "Sam HTML nie zawiera trzech plików audio. skipMenuRedirect=1 nadal pokazuje menu."
-  ],
-  "finalControl": "PASS WITH NOTES dla kandydata e0088eb3562316f415776dd65e04459f00579005 i próby Chromium po HTTP."
+    "sourceCommit": "f6d81bf1c79d13ada6a38254dcb08746cab7ca44"
+  }
 }
