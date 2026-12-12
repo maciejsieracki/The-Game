@@ -24,12 +24,20 @@ CIV-0 uzgadnia zależności; CIV1–CIV4 pozostają właścicielami rozpoczętej
 
 Przed nowym lub wznawianym przebiegiem potwierdzić kartę z grafem i odczytem w Kanbanie AutoBot oraz zapisać `00-dispatch` przed startem. Brak odczytu to blokada, nie zgoda na wpis wstecz. Operator → niezależny Ewaluator → Obrona tylko przy konkretnych zarzutach → osobny Final Control → integracja po zaliczeniu. Nie oznaczać czynności jako wykonanej bez dowodu ani kontroli źródła jako testu gry. Ta gałąź dokumentacyjna nie zmienia kodu, nie upoważnia do integracji na `main` ani do wdrożenia.
 
-## Pilotaż awaryjny: CIV1-25 / zależność materii seed/map · próba APPLYCHECK
+## Pilotaż awaryjny: CIV1-25 / zależność seed/map · próba APPLYCHECK
 
-**Stan:** karta robocza do potwierdzenia wejść i zapisania prospektywnego `00-dispatch.md`. Nie jest kartą natywną `the-game-real24`, nie potwierdza jeszcze START i nie nadaje nowego ID tematowi w tamtym Kanbanie.
+**Stan:** zamknięta po pojedynczej próbie. Operator, niezależny Ewaluator i osobny Final Control potwierdzili wynik w ograniczonym zakresie. Karta jest jednorazowym zapisem pilotażu i nie nadaje nowego ID w `the-game-real24`.
 
 - **Zgoda i granica:** decyzja właściciela z 12 grudnia, 20:41 PL. To jedna próba dla tej zależności na tej gałęzi dokumentacyjnej. Koordynacja CIV-0; wykonanie oraz niezależne kontrole CIV2, właściciel nadrzędnego tematu pozostaje CIV1. Dalsze tematy nie przechodzą na tę ścieżkę automatycznie.
 - **GOAL / kryterium binarne:** wykazać, czy istniejący patch testowy seed/map daje się zastosować do dokładnej bazy `49078c976cfc27964b7eb9c1223baf1ff9ee4343` bez modyfikacji plików. **PRAWDA:** `git apply --check` w odizolowanym i czystym worktree wychodzi 0, patch odpowiada deklaracji i stan drzewa jest taki sam przed i po. **FAŁSZ:** kod wyjścia niezerowy lub rozbieżny stan; rozbieżne wejście albo brak odczytu to BLOCK przed wykonaniem.
 - **Wejście, zakres i zależności:** temat nadrzędny `CIV1-25` (brak potwierdzonego natywnego ID); patch testowy 1 682 B, SHA-256 `30295ab60b8bf1c5ffec00f742624a6fcac011c459d149c0b4b7031be2bf6869`. Spodziewana jedyna ścieżka `rust-port/engine/tests/playable_map_generation.rs`. Zależności: zgodne bajty patcha, potwierdzona baza i czysty worktree, odczyt tej karty i kompletny zapis z szablonu przed Operatorem. Nie stosować patcha, nie uruchamiać Cargo, buildu lub GitHub Actions; bez zmian produktu, pushu kandydata, main i wdrożenia.
 - **Graf i rozdzielenie ról:** `karta/odczyt + 00-dispatch → Operator (jedno sprawdzenie) → niezależny Ewaluator`. Brak zarzutów → osobny Final Control → odbiór wyniku przez CIV-0. Konkretny FAIL → Obrona tego samego Operatora wyłącznie w zakresie dowodu, następnie niezależna ocena. Rozbieżność lub błąd środowiska → utrwalenie dowodu i STOP; brak automatycznej kolejnej próby. Przyszłe fazy są zablokowane do odczytu wyniku poprzednika. Pilotaż ma limit **jednego wykonania**; historycznych liczników nie zmienia. Zaciągnięcie do dalszych testów i publikacja poza zakresem.
 - **Dowód i przekazanie:** dokładny ref i hash wejścia, jeden wynik polecenia z kodem wyjścia, porównany stan drzewa przed/po; osobne werdykty z zakresem. Po faktycznym START lub wyniku koordynator zgłasza go bezpośrednio CIV-0; ten odczytuje i przekazuje legalnego następcę. Raport nie jest testem Rust ani wynikiem produktu.
+
+### Wynik próby — 12 grudnia, 20:52 PL
+
+W izolowanym worktree na dokładnej zadeklarowanej bazie wykonano jedno `git apply --check`. Samo polecenie zwróciło **0**, a drzewo pozostało czyste. Patch ma zadeklarowane 1 682 B i SHA-256, dotyczy tylko wskazanego pliku testowego. Operator, niezależny Ewaluator i osobny Final Control potwierdzili sprawdzenie; kontrole nie powtarzały polecenia.
+
+Ograniczenie śladu: zewnętrzne narzędzie raportujące zwróciło **1**; nie ma osobnego dowodu przyczyny. Odczyt logu i manifestu potwierdza **0 dla samego polecenia**, nie wynik narzędzia raportującego. SHA-256 logu: `c6cd834056325e39226d00512ee7c06b3c3f09d179ced984e1d66ccdeaa33843`; SHA-256 manifestu: `4a28742c3e4d262c64e43198a8612d5ee4910d65464c977df410982c0feda57b`.
+
+To potwierdza stosowalność patcha na sprawdzonej bazie. Nie zastosowano patcha, nie uruchomiono Cargo, kompilacji, testu ani GitHub Actions. Nie zmieniono `main` i niczego nie wdrożono. Kolejny etap wymaga odrębnego dopuszczonego zakresu i środowiska; pilotaż jest zakończony.
