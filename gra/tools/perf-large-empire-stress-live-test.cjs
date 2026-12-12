@@ -775,7 +775,7 @@ async function build() {
       return { code: output, map: null };
     },
   };
-  await viteBuild(mergeConfig(base, { root, plugins: [plugin], build: { outDir: out, emptyOutDir: true } }));
+  await viteBuild(mergeConfig(base, { root, mode: 'deals-test', plugins: [plugin], build: { outDir: out, emptyOutDir: true } }));
   const htmlPath = path.join(out, 'index.html');
   const html = await fs.promises.readFile(htmlPath);
   const sourceAfterBuild = sourceIdentity();

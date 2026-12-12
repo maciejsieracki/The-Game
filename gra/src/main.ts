@@ -31823,12 +31823,11 @@ async function boot(): Promise<void> {
     // puli Pracy, żeby test mierzył WYŁĄCZNIE zachowanie `applyBuildRequest`, nie inne,
     // niezwiązane bramki (koszt/technologia) które i tak stoją PRZED nim w kodzie.
     // R-WEB-DIPLO-DEALS-SENSIBLE-Q1 (B4): hak POMIAROWY dla tools/diplomacy-sensible-deals-live-test.cjs.
-    // Hak wystawiany WYŁĄCZNIE w trybie dev (import.meta.env.DEV) albo w sandboxie ?playtest=*
-    // (ten sam warunek URL co test live). `injectAiTradeOffer` ZMIENIA stan gry (skarbiec AI,
-    // stan wojny/pokoju, cooldown NO-NAG) -- dlatego nie może istnieć w zwykłej sesji produkcyjnej.
-    // Pozostałe funkcje: odczyt stanu stołu, przełączniki flag, zakończenie tury.
+    // Stan sesji mogą zmieniać tylko narzędzia DEV i osobna kompilacja testowa.
+    // Parametr playtest wybiera scenę, ale sam nie włącza diagnostyki.
     const dealsLiveHookAllowed = import.meta.env.DEV
-      || new URLSearchParams(typeof location !== 'undefined' ? location.search : '').has('playtest');
+      || (import.meta.env.MODE === 'deals-test'
+        && new URLSearchParams(typeof location !== 'undefined' ? location.search : '').has('playtest'));
     if (dealsLiveHookAllowed) (window as any).__dealsLiveDebug = {
       snapshot: () => {
         const rel = (n: PendingNegotiation) => getDiploRelation(n.proposerOwnerId, ME());

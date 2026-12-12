@@ -57,8 +57,8 @@ function guardResults(main) {
     ['kontroferta AI (resolveNegotiationEntryAt) podlega filtrowi bilansu PW gracza (B9)',
       resolveFn.includes("sensibleBalanceFilterApplies(isDiploSensibleDealsEnabled(), 'zaproponuj_handel')")
       && resolveFn.includes('!isPlayerBalanceAcceptable(')],
-    ['hak __dealsLiveDebug (injectAiTradeOffer zmienia stan gry) wystawiany warunkowo: DEV albo ?playtest',
-      /const dealsLiveHookAllowed = import\.meta\.env\.DEV\s*\n?\s*\|\|\s*new URLSearchParams\([^)]*\)\.has\('playtest'\);\s*\n\s*if \(dealsLiveHookAllowed\) \(window as any\)\.__dealsLiveDebug = \{/.test(main)],
+    ['hak __dealsLiveDebug tylko dla DEV lub oddzielnej kompilacji deals-test z playtest',
+      /const dealsLiveHookAllowed = import\.meta\.env\.DEV\s*\|\|\s*\(import\.meta\.env\.MODE === 'deals-test'\s*&&\s*new URLSearchParams\([^)]*\)\.has\('playtest'\)\);\s*if \(dealsLiveHookAllowed\) \(window as any\)\.__dealsLiveDebug = \{/.test(main)],
     ['opcja nowej gry: doStartGame ustawia dealsEndTurnGateEnabled z params (domyślnie ON)',
       /dealsEndTurnGateEnabled = params\.dealsEndTurnGate \?\? true;/.test(main)],
     ['zapis: meta.dealsEndTurnGate; odczyt: stary zapis = OFF',
@@ -96,6 +96,7 @@ for (const [label, ok] of real) report(`realne main.ts: ${label}`, ok);
 
 // 2. MUTACJE: każde usunięcie kluczowego wywołania MUSI wywołać co najmniej jedną czerwień.
 const mutations = [
+  { name: 'pominięcie warunku kompilacji', from: "import.meta.env.MODE === 'deals-test'", to: 'true' },
   {
     name: 'usunięcie wywołania filtru bilansu',
     from: 'sensibleBalanceFilterApplies(isDiploSensibleDealsEnabled(), workingCmd.type)',

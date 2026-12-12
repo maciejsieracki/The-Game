@@ -48,7 +48,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 function buildBundle() {
   console.log(`[deals-live] build vite -> ${OUT_DIR}`);
   execSync(
-    `node ./node_modules/vite/bin/vite.js build --outDir ${JSON.stringify(OUT_DIR)} --emptyOutDir`,
+    `node ./node_modules/vite/bin/vite.js build --mode deals-test --outDir ${JSON.stringify(OUT_DIR)} --emptyOutDir`,
     { cwd: GRA_DIR, stdio: 'pipe' },
   );
   if (!fs.existsSync(path.join(OUT_DIR, 'index.html'))) throw new Error('Build bez index.html');
