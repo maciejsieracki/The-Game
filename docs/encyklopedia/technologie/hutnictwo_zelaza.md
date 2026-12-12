@@ -15,7 +15,7 @@
 
 ## Wiki‑S
 
-**Hutnictwo żelaza** — epoka **Brąz** (poziom 6), koszt **240** PN (tempo Szybka), wymaga: Brązownictwo. Odblokowuje budynki: Odlewnia żelaza, Kuźnia żelaza; surowce: żelazo.
+**Hutnictwo żelaza** — epoka **Brąz** (poziom 6), koszt bazowy **480** PN, wymaga: Brązownictwo. Odblokowuje budynki: Odlewnia żelaza, Kuźnia żelaza; surowce: żelazo.
 
 ---
 
@@ -26,7 +26,7 @@
 - **Wymaga (prereq):** Brązownictwo
 - **Wymagany budynek:** Odlewnia brązu
 - **Dostęp do surowca:** Dostęp do żelazo
-- **Koszt nauki:** 240 PN (baza, tempo Szybka — mnożnik tempa wg `tech-tempo.ts`)
+- **Koszt nauki:** 480 PN przed zastosowaniem mnożników. Koszt w bieżącej grze sprawdzisz w drzewie technologii.
 
 ### Co odblokowuje
 - **Budynki:** Odlewnia żelaza, Kuźnia żelaza
