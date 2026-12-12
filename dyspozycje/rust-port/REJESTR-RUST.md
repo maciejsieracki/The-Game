@@ -1,0 +1,25 @@
+# Tauri: rejestr operacyjny CIV1–CIV4
+
+Cel: przenieść grę z Web do Tauri z zachowaniem funkcji i zachowania gry. Ten plik porządkuje odsyłacze, odpowiedzialność, potwierdzone wyniki i następne kroki. Nie powiela planu portu i nie zastępuje technicznego Kanbana AutoBot `the-game-real24`.
+
+## Co już jest na Git
+
+- [Pełny plan Web → Rust/Tauri, P0–P11](https://github.com/maciejsieracki/The-Game/blob/6f7e324fe296912d71951442c7c5ea5cf9a4ba1a/dyspozycje/rust-port/PLAN-PORT-RUST-TAURI-20261020.md#4-graf-faz-i-zadań): etapy, zależności i kryteria. Plan pozostaje źródłem zakresu; daty, dawna obsada i historyczne wyniki nie opisują bieżącego stanu.
+- [Podział P0–P11 między CIV1–CIV4](https://github.com/maciejsieracki/The-Game/blob/b820f80ab15a48a10a9a6f9141409b304c070a32/dyspozycje/autobot/CIV-CHAT-P0-P11-20261204/01-PLAN-P0-P11-DISTRIBUTION.md) i [tablica z 4 grudnia](https://github.com/maciejsieracki/The-Game/blob/b820f80ab15a48a10a9a6f9141409b304c070a32/dyspozycje/autobot/CIV-CHAT-P0-P11-20261204/02-COORDINATION-BOARD-SNAPSHOT.md): używać do odzyskiwania historii i właścicieli, nie jako aktualnego Kanbana ani dowodu gotowości.
+- [Ledger portu](https://github.com/maciejsieracki/The-Game/blob/main/dyspozycje/rust-port/LEDGER.md): historia przebiegów, nie kolejka bieżąca.
+- [Profil Rust/Tauri](https://github.com/maciejsieracki/The-Game/blob/49078c976cfc27964b7eb9c1223baf1ff9ee4343/docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md), [norma AutoBot](https://github.com/maciejsieracki/The-Game/blob/49078c976cfc27964b7eb9c1223baf1ff9ee4343/docs/decyzje/R-PROC-AUTOBOT.md) i [wzór 00-dispatch](https://github.com/maciejsieracki/The-Game/blob/49078c976cfc27964b7eb9c1223baf1ff9ee4343/dyspozycje/autobot/SZABLON-00-DISPATCH.md). Ostatnia odczytana baza Rust: `49078c976cfc27964b7eb9c1223baf1ff9ee4343` (12 grudnia 2026).
+
+## Bieżące przekazania
+
+| Tor | Zakres | Ostatni potwierdzony wynik i ograniczenie | Następny krok |
+| --- | --- | --- | --- |
+| CIV1 | Frontend, rozpoczęcie sesji, zapis i odczyt gry | CIV1-25: zwykły kreator otwiera się w Chromium i przewija. To nie jest połączenie z silnikiem Rust; zachowania wartości `false` jeszcze nie potwierdzono. | Kontynuować rozpoczęty temat, zweryfikować wartości po powrocie do edycji. Docelowo zwykły Start ma wysłać jedno rzeczywiste `CreateSession` i wyrenderować odpowiedź Rust, bez zastępowania jej atrapą. |
+| CIV2 | Silnik Rust, dane i zgodność reguł z Web | Punktowa kontrola portu generowania pierwszej mapy gotowa do weryfikacji zastosowania. Ledger i historyczna tablica nie zawierają aktualnej karty READY dla tego testu ani dla danych ofert dyplomatycznych. | Potwierdzić właściwą kartę, jej zależności i bazę; dopiero potem sprawdzić zastosowanie istniejącej zmiany testowej bez edycji produktu. |
+| CIV3 | Runtime, renderer i karty | CIV3-08: kontrole mapy i pierwszej klatki przygotowane jako patche testowe; nie uruchomiono ich z Cargo. | Zweryfikować istniejące patche na kwalifikującym się runnerze Rust; odrębnie uzgodnić dostępność zasobu dla testu 3D. |
+| CIV4 | Integracja Tauri, build i dostarczenie | P5.13-P: nie ma kwalifikującego się bieżącego artefaktu CIV1 z manifestem; historyczny Windows/WebView2 i sam build Vite nie są odbiorem aktualnego Tauri. | Po przekazaniu zaakceptowanego wejścia wykonać natywne sprawdzenie Tauri. Nie odbudowywać historycznego artefaktu jako zastępstwa. |
+
+## Zasady aktualizacji i przekazania
+
+CIV-0 uzgadnia zależności; CIV1–CIV4 pozostają właścicielami rozpoczętej pracy. Koordynatorzy zlecają wykonanie subagentom, odbierają dowód i weryfikują przekazanie. Wpis zmienia się na podstawie źródła: ID, etap, baza i dowód, właściciel następnego kroku, blokada lub rezultat. Nie należy przenosić statusów z dawnej tablicy Hermesa ani tworzyć duplikatów pracy, która już ma właściciela.
+
+Przed nowym lub wznawianym przebiegiem potwierdzić kartę z grafem i odczytem w Kanbanie AutoBot oraz zapisać `00-dispatch` przed startem. Brak odczytu to blokada, nie zgoda na wpis wstecz. Operator → niezależny Ewaluator → Obrona tylko przy konkretnych zarzutach → osobny Final Control → integracja po zaliczeniu. Nie oznaczać czynności jako wykonanej bez dowodu ani kontroli źródła jako testu gry. Ta gałąź dokumentacyjna nie zmienia kodu, nie upoważnia do integracji na `main` ani do wdrożenia.
