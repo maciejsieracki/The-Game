@@ -1763,9 +1763,7 @@ function evaluateProposalImpl(
       }
       if (relation.zaufanie < minZ) {
         const reason = wspolnaWojna
-          ? score < minScore
-            ? `Sojusz podczas wspólnej wojny wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Relację ${score} i Zaufanie ${relation.zaufanie})`
-            : `Sojusz podczas wspólnej wojny wymaga Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})`
+          ? `Sojusz podczas wspólnej wojny wymaga Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})`
           : `Sojusz wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})`;
         return { accepted: false, pwBalance: -1, reason };
       }
