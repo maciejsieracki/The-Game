@@ -2,6 +2,13 @@
 
 Cel: przenieść grę z Web do Tauri z zachowaniem funkcji i zachowania gry. Ten plik porządkuje odsyłacze, odpowiedzialność, potwierdzone wyniki i następne kroki. Nie powiela planu portu i nie zastępuje technicznego Kanbana AutoBot `the-game-real24`.
 
+
+## Jeden cel projektu i sposób obsługi rejestru
+
+**GOAL projektu:** przenieść uzgodniony zakres The Game z przypiętego Web do natywnego Rust/Tauri, osiągnąć pełny odbiór kryteriów P0–P11 i przygotować zweryfikowany pakiet dla właściciela. Wydanie pozostaje osobną decyzją. **Aktualna linia pracy:** domknąć P0–P7, zaczynając od mierzalnej ścieżki zwykłej „Nowej gry”, bez przesuwania zadań późniejszych przed ich bramki. Cele własne CIV1–4 są wkładami do tego jednego GOAL, a nie osobnymi projektami.
+
+Ten plik jest wspólnym indeksem projektu. Każdy z czterech istniejących czatów czyta całość: własną kolumnę, zależności i dowody innych. Nie tworzyć osobnych równoległych list prawdy. Kanoniczny dispatcher AutoBot pozostaje wykonawczym źródłem prawdy o karcie i slocie; wiąż go z tym samym identyfikatorem w indeksie. Wpis projektu nie zastępuje dostępu do dispatchera. Właściciel toru nie przejmuje oceny własnego wyniku. Stan karty: oczekuje na zależność → gotowa → przydzielona → faktyczny START → odbiór i dowód; blokada ma właściciela i warunek wznowienia. CIV-0 aktualizuje tylko rzeczywiste zmiany, nie kopiuje historycznych wyników na nowy SHA.
+
 ## Co już jest na Git
 
 - [Pełny plan Web → Rust/Tauri, P0–P11](https://github.com/maciejsieracki/The-Game/blob/6f7e324fe296912d71951442c7c5ea5cf9a4ba1a/dyspozycje/rust-port/PLAN-PORT-RUST-TAURI-20261020.md#4-graf-faz-i-zadań): etapy, zależności i kryteria. Plan pozostaje źródłem zakresu; daty, dawna obsada i historyczne wyniki nie opisują bieżącego stanu.
@@ -94,7 +101,7 @@ CIV-0 odbiera terminalne wyniki bezpośrednio z istniejących wątków. Godzinna
 
 ## Cele właścicieli i pokrycie P0–P7 · 13 grudnia
 
-**Wspólny GOAL:** doprowadzić do pełnego odbioru P0–P7 według §4 planu. Pierwszy kamień milowy to jeden zwykły „Nowa gra” → jedna prawdziwa sesja Rust → pierwsza mapa z tej samej sesji w natywnym Tauri. To jeszcze nie oznacza 100% P7: domknąć także zwykłą akcję i turę, stany UI, payloady, restart/odtworzenie, błędne komendy oraz niezależną bramkę P7.10. Nie uruchamiać zakresu P8–P11 na podstawie samego pionowego przebiegu.
+**Pierwszy etap wspólnego GOAL:** pełny odbiór P0–P7 według §4 planu. Pierwszy kamień milowy to jeden zwykły „Nowa gra” → jedna prawdziwa sesja Rust → pierwsza mapa z tej samej sesji w natywnym Tauri. To jeszcze nie oznacza 100% P7: domknąć także zwykłą akcję i turę, stany UI, payloady, restart/odtworzenie, błędne komendy oraz niezależną bramkę P7.10. Nie uruchamiać zakresu P8–P11 na podstawie samego pionowego przebiegu.
 
 | Tor | Cel własny i kolejność prac | Warunek odbioru |
 | --- | --- | --- |
@@ -130,3 +137,20 @@ Identyfikatory są z §4 planu (113 numerów). To mapa pokrycia, nie 113 nowych 
 - **Właściciel wykonania:** CIV1 (źródła Web i manifest); CIV-0 przyjmuje wynik i koordynuje kolejność. CIV2 odbiera wpływ na kontrakt, reguły i dane; CIV3 na runtime, scenę i assety; CIV4 na fixtures, build i macierz testów.
 - **Zadanie:** odczytać bieżące `origin/main` Web, zapisać dokładny SHA, datę, manifest i zakres różnic wobec poprzedniego pinu. Każdą istotną różnicę przekazać raz właściwemu torowi jako aktualizację kodu, kontraktu, danych, assetu lub scenariusza albo udokumentowane «bez wpływu». Nie przestawiać pinu w środku innej próby.
 - **Dowód ukończenia:** niezależnie odczytany nowy punkt odniesienia Web oraz porównanie zmian z przypisaniami; po dopasowaniu zmian pełna macierz P8 na dokładnie tej parze wersji. Na teraz nie zmieniać pinu i nie aktualizować Web ani portu w ramach tego wpisu.
+
+### Pokrycie P8–P11 · aktywacja tylko po bramkach
+
+P8 zawiera numery z §4 planu. W P9–P11 plan nie numeruje wszystkich kryteriów, dlatego poniższe oznaczenia po ukośniku to stabilne identyfikatory robocze, a nie nowe fazy ani deklaracja START. Dla każdej rozbieżności najpierw ustal, czy przyczyna leży w UI, silniku, renderingu czy środowisku testowym; nie zakładaj czterech kart na jeden błąd.
+
+| ID/grupa | Właściciel | Zakres i kryterium przekazania | Zależność |
+| --- | --- | --- | --- |
+| P8.1 · REPIN-WEB | CIV1 | Nowy PIN, manifest, seedy/ustawienia, porównanie zmian i rozdzielenie wpływu. Każdy tor odbiera tylko swoją część, całość widoczna tutaj. | Pełny P7 |
+| P8.2–.4, .14 | CIV1 | Start i kreator, cywilizacje i konfiguracje, porównanie ekranów, komunikatów i assetów z nowym pinem. | P8.1 |
+| P8.7–.9, .11, .13 | CIV2 | Miasta/ekonomia, tury/AI, walka, zwycięstwo/porażka, porównanie stanu po akcjach. Zmiany tylko przy potwierdzonych różnicach. | P8.1 i właściwy scenariusz; mechanika bitew zgodnie z osobnymi granicami |
+| P8.5–.6, .10 | CIV3 | Mapa, ruch/selekcja oraz natywne odtworzenie widoku po zapisie i odczycie; CIV1/CIV2 przekazują stan i kontrakt. | P8.1 i odpowiadająca sesja Rust |
+| P8.12, .15–.16 | CIV4 | Macierz błędów, kontrola śladu poprawka→test→dowód→odczyt i przekazanie do niezależnego odbioru pełnego parytetu. Właściciel różnicy ją poprawia. | P8.1–.14; odbiór przez nieautora |
+| P9 / KANDYDAT, OCENA, OBRONA, FC, INTEGRACJA | CIV-0 integruje; CIV4 organizuje bramki | Zamrozić dokładne wejścia; niezależna ocena, ewentualna obrona pierwotnego autora i reocena, odrębny FC, dopiero potem uprawniona integracja i odczyt. CIV1–3 dostarczają swoje rozłączne poprawki, CIV4 swoje dowody, nie certyfikuje własnej pracy. | Pełny P8 i właściwe zgody |
+| P10 / BASELINE, LATENCY, CPU-RSS, DŁUGA-SESJA, REGRESJE | CIV4: BASELINE i powtórki; CIV3: LATENCY; CIV2: CPU/RSS i długa sesja; CIV1: przebiegi/zachowanie Web | Jeden jawny scenariusz Web/Rust; porównać opóźnienie startu/mapy/akcji, zużycie przy większym świecie, stabilność długich sesji; każdy regres po poprawce powtórnie zmierzyć. | Pełny P9 |
+| P11 / PLATFORMY, BUILD, ASSETY, CZYSTY-START, DOSTAWA | CIV4 koordynuje pakiet i odbiór; CIV1 komplet frontendu; CIV2 stan/zapisy; CIV3 pierwsza mapa na docelowych platformach; CIV-0 przekazanie | Potwierdzić docelowe platformy; zbudować pakiet, sprawdzić assety, czystą instalację i uruchomienie, sumy oraz odbiór. Bez samodzielnej dystrybucji. | Pełny P10 i odrębna zgoda właściciela |
+
+**Najbliższy etap operacyjny:** CIV1 i CIV2 potwierdziły odczyt wcześniejszej dyspozycji, ale nie mają bieżącego odczytu karty i wolnego slotu w kanonicznym AutoBocie. Dodatkowo CIV1 potrzebuje źródeł dokładnego lokalnego kandydata albo odrębnie uzgodnionego, jasno nazwanego kandydata na potwierdzonej bazie; CIV2 potrzebuje kwalifikującego się środowiska do testu. CIV3 i CIV4 nie dostają drugiej dyspozycji w trakcie tej samej pracy; przy następnym kontakcie potwierdzają odczyt wspólnego indeksu i swoją pierwszą wykonalną kartę. Brak wejścia w jednym torze nie blokuje niezależnego przygotowania w drugim. Nie powtarzać sprawdzonych preflightów bez nowej przesłanki.
