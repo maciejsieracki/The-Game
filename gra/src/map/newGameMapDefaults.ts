@@ -760,6 +760,22 @@ export function civTypesMenuForMapLabel(
     epochId,
     civRoster,
   );
+  // R-WEB-MAPA-LIMIT-CYWILIZACJI-Q1: od mapy Standardowej w górę gracz
+  // może ustawić pełną pulę nacji dostępnych w epoce startowej. Mniejsze mapy
+  // zachowują dotychczasowy limit z macierzy Panel-E. Liczba nadal oznacza
+  // unikalne typy (wliczając cywilizację gracza), a nie liczbę frakcji AI.
+  if (
+    mapMenuTierIndex(menuLabel) >= 2
+    && civRoster != null
+    && civRoster.length > 0
+  ) {
+    const epochMax = maxCivTypesForStartEpoch(epochId, civRoster);
+    if (epochMax > 0) {
+      triple.max = epochMax;
+      triple.default = Math.min(triple.default, triple.max);
+      triple.min = Math.min(triple.min, triple.max);
+    }
+  }
   return menuBundleFromTriple(
     triple,
     'Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)',
