@@ -1,0 +1,17 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const file = path.resolve(__dirname, '../data/terrain-improvements.json');
+const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+const camp = data.oboz_lowiecki;
+const expectedWork = Number(process.argv[2] ?? 3);
+assert.ok(Number.isInteger(expectedWork), 'expected work must be an integer');
+assert.equal(camp.bonus.praca, expectedWork, 'hunting camp work/tick');
+assert.equal(camp.koszt_praca, 5, 'base construction cost remains 5');
+assert.equal(camp.bonus.zywnosc, 1, 'food bonus unchanged');
+assert.equal(camp.bonus.pieniadz, 1, 'money bonus unchanged');
+assert.equal(camp.bonus.handel, 2, 'trade bonus unchanged');
+assert.equal(camp.epoka, 1, 'era unchanged');
+assert.equal(camp.tech, 'Łowiectwo', 'unlock unchanged');
+console.log(`PASS oboz_lowiecki work=${camp.bonus.praca}, baseCost=${camp.koszt_praca}, other selected parameters unchanged`);
