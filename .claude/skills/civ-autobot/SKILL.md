@@ -37,6 +37,16 @@ sprawdzaj realne artefakty i status operatora. Raportuj etap 1–11 według
 oznacza `WSTRZYMANY/BLOCKED` z przyczyną. Po raporcie wykonaj readback i dispatch
 kwalifikowanego następnego etapu.
 
+**BLOCK → CONTINUE (C-064):** w tym samym cyklu zapisz dokładny krok, ref/SHA i wynik
+ostatniej próby, wymagany input/decyzję, odpowiedzialnego oraz warunek wznowienia.
+Sprawdź jedną nową bezpieczną alternatywę bez powtarzania pomiaru; potem odczytaj
+kolejkę i od razu dispatchuj najwyższy niezależny `READY`, jeżeli istnieje i slot,
+wejście oraz wykonawca są potwierdzone. `START` wymaga artefaktu pierwszej czynności.
+Jeśli `READY` nie ma, podaj konkretny brak i kto/co go usuwa; nie wymuszaj czterech
+slotów i nie oznaczaj przydziału jako aktywnego/żółtego. BLOCK karty nie zatrzymuje
+niezależnego READY, ale nie omija kolejnej roli w tym samym temacie. Nie powtarzaj
+zamkniętych prób bez nowego wejścia. Pełny kanon: `R-PROC-AUTOBOT.md` §2d.
+
 ## Kolejność czytania na starcie sesji
 
 Przed analizą kodu, dispatchiem lub edycją przeczytaj w tej kolejności:

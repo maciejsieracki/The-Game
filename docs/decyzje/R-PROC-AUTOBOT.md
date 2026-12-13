@@ -148,6 +148,24 @@ niezależne role; etapy 9–11 to integracja `main`, deploy do Roboczej i `git p
 odczytem potwierdzającym. Numer etapu jest ostatnim potwierdzonym artefaktem, nie
 szacunkiem. Obrona uruchamia się wyłącznie, gdy Evaluator podał konkretne zarzuty.
 
+### 2d. BLOCK → CONTINUE (C-064)
+
+Każdy raport `BLOCKED` uruchamia w tym samym cyklu obowiązkową decyzję
+`BLOCK → CONTINUE`; sam opis blokady ani nowy plan nie kończą raportu. Zapisz dokładny
+zablokowany krok, wejście/ref/SHA i wynik ostatniej próby, czego konkretnie brakuje,
+kto może to dostarczyć lub zatwierdzić oraz warunek wznowienia. Sprawdź najwyżej jedną
+nową, bezpieczną alternatywę, która nie powtarza wcześniejszego pomiaru.
+Następnie odczytaj istniejącą kolejkę i sprawdź zasoby/kolizje: jeśli jest najwyższy
+kwalifikowany `READY` z potwierdzonym wejściem, wolnym slotem i uprawnionym wykonawcą,
+uruchom go od razu; `START` liczy się dopiero po pierwszej wykonanej czynności i jej
+artefakcie. Blokada jednej karty nie zatrzymuje niezależnej pracy nad innym `READY`,
+lecz nie pozwala ominąć zablokowanej roli w tym samym temacie. Jeżeli nie ma `READY`,
+zapisz konkretny brak, jego właściciela i warunek dalszego ruchu; nie twórz zastępczego
+zadania, nie wymuszaj czterech zajętych slotów i nie oznaczaj niewystartowanej pracy
+jako aktywnej/żółtej. Po `DONE` lub zmianie statusu ponownie wykonaj readback kolejki.
+Reguła nie zmienia sekwencji ról, limitu rund, limitu aktywnych tematów, uprawnień,
+zakresu ani bramek. Szczegóły skrótu wykonawczego: playbook C-064.
+
 ### 2a. Zapis dispatchu — przed dispatchem, nie po
 
 `dyspozycje/autobot/runs/<ID>/00-dispatch.md` powstaje **zanim** ruszy Operator.

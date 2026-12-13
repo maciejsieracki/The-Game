@@ -1,5 +1,20 @@
 # REJESTR PRÓŚB I ZADAŃ — kanoniczny indeks + historia
 
+## `R-AUTOBOT-BLOCK-TO-READY-CONTINUITY-Q1` — Operator Defense r1 complete; Evaluator recheck next
+
+- **STATUS:** `OPERATOR DEFENSE R1 COMPLETE / STAGE 6/11` — after Evaluator r1 FAIL, both specific objections were addressed in `21-operator-response-r1.md`; independent Evaluator recheck is next. Starts: Operator r1 2026-12-13 00:47:24 UTC; Defense r1 2026-12-13 01:02:00 UTC; Defense continuation 2026-12-13 01:11:09 UTC.
+- **DOMAIN:** `PROCESS`.
+- **GOAL:** aktywne wejścia AutoBot wymagają udokumentowanego przejścia BLOCK→CONTINUE: jedna nowa bezpieczna alternatywa bez powtórki, natychmiastowy dispatch najwyższego kwalifikowanego READY jeśli istnieje, a gdy nie istnieje — dokładny brak, wymagany input/decyzja i właściciel; START potwierdza pierwsza czynność.
+- **POWIĄZANIE:** `[related_to R-PROC-CODEX-FOUR-TOPICS-20261110]`; doprecyzowanie egzekucyjne, bez zmiany limitu, kolejności ról, modeli ani autoryzacji publikacji.
+- **WYZWALACZ:** bezpośrednia prośba właściciela z 2026-12-13 o trwałe zapisanie zasad w aktywnych plikach i rozpoczęcie ich stosowania.
+- **BAZA:** świeże `origin/main` F997, `ee777dd0572c854eb2c9e2dc4aafd64777fbc5c9`.
+- **RUN:** `dyspozycje/autobot/runs/R-AUTOBOT-BLOCK-TO-READY-CONTINUITY-Q1/00-dispatch.md`.
+- **ALLOWLISTA:** `README.md`, `docs/decyzje/R-PROC-AUTOBOT.md`, `.claude/skills/civ-autobot/SKILL.md`, `.cursor/rules/autobot-evaluator-operator.mdc`, `playbook.md`, wygenerowany `dyspozycje/autobot/playbook.json`, rejestr i ten run. Tylko dokumentacja procesu; zero zmian gry, buildów, CI i publikacji.
+- **MODEL:** AutoBot Operator/Evaluator/Final Control `gpt-6-luna/high`; role sekwencyjne i niezależne.
+- **WYNIK:** process-doc audit PASS (14 plików, 5 szablonów, 13 statusów); playbook generator WRITE then DRY-RUN PASS, 64/64 OK, no drift, C-064 0/0; `git diff --check` PASS. Defense removed the canonical-only reversibility constraint; no gameplay changes.
+- **KOLEJKA / PRODUKT:** current canonical queue readback 2026-12-13 01:11:09 UTC: latest 14-card snapshot block `4a4264c7-b167-43b9-96f0-59576be5c7ca` at index 561 plus continuation `fcf1b0e0-ce62-4fb9-9451-1d9970c78160` at index 562. The prior table block `2b3e855d-74c6-4168-8d13-892094bb5ee4` is stale (index 85). No currently active product actor is evidenced after latest completed record at index 905; Stadnina artifact prep is complete and runtime is blocked. Dom Top5 Operator/Evaluator/FC source chain is complete at indices 674/686/707; only runtime remains. Other open rows lack the protected WebGL runner or exact candidate/report/save/owner decision listed in the response. This process-only run advanced no product stage.
+- **BLOCK/OWNER MAP:** per-card exact input and accountable role are listed in `21-operator-response-r1.md`; unrecorded source-artifact holders are explicitly marked unknown, with Maciej responsible for identifying/recovering those inputs rather than an invented assignment.
+
 ## `R-PROC-CODEX-FOUR-TOPICS-20261110` — aktywna zmiana procesu
 
 - **STATUS:** `OPERATOR` — runda 3/5, administracyjna korekta aktywna po `FINAL CONTROL FAIL`; po raporcie Operatora wymagane są niezależny Evaluator i Final Control. Bieżące artefakty: `dyspozycje/autobot/runs/R-PROC-CODEX-FOUR-TOPICS-20261110/00-dispatch.md`, `50-final-control.md` i `22-operator-response-r3.md`.

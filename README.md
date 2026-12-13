@@ -15,6 +15,7 @@ numerze ID, nie po dacie incydentu w treści — reguły odzyskane z archiwum po
 niższym numerem (np. C-046…C-049, wstawione 2026-08-20) tu się nie pojawią,
 mimo że tego dnia też trafiły do playbooka.
 
+- **C-064** (2026-12-13, decyzja właściciela) — po każdym `BLOCK`: zapisz dokładny krok/próbę/brak/odpowiedzialnego/warunek wznowienia, wykonaj najwyżej jedną nową bezpieczną alternatywę i od razu routuj najwyższy kwalifikowany niezależny `READY`; gdy go nie ma, podaj konkretny input/decision, bez fikcyjnego START lub żółtego statusu.
 - **C-063** (2026-10-29, zmiana decyzją właściciela) — Kanban nie jest używany w tym repozytorium. Każdy temat jest prowadzony w `dyspozycje/autobot/runs/<ID>/`, a raport podaje ostatni potwierdzony etap 1–11; niedziałający proces lub brak artefaktu oznacza `WSTRZYMANY/BLOCKED` z przyczyną. Po readbacku runu, statusu operatora, commita i testów orkiestrator uruchamia kwalifikowany następny etap; Obrona powstaje tylko dla konkretnych zarzutów Evaluatora.
 - **C-062** (2026-08-21) — przywrócono zapis: Final Control (Claude Code) = Sonnet 5 effort High, zawsze osobny subagent, nigdy główny orkiestrator — zaginął z §5a przy nadpisaniu pliku przez równoległą sesję, przywrócony po audycie właściciela.
 - **C-061** (2026-08-21) — dwie ścieżki dispatchu Operator/Evaluator: różnicowanie `effort` per rola tylko przez narzędzie Workflow (gdy dostępne i autoryzowane), inaczej wyłącznie przez treść promptu.
@@ -26,7 +27,6 @@ mimo że tego dnia też trafiły do playbooka.
 - **C-055** (2026-08-20) — każdy raport etapu dostaje pole `DOMAIN:` (`GAME`/`PROCESS`/`INFRA`/`INFORMATIONAL`) zaraz po `STATUS:`.
 - **C-054** (2026-08-20) — `DECISION_REQUIRED` to nie `BLOCK` i nie zastępuje turnieju ABC (C-018); konflikt z wpływem na gameplay/UX wymaga pełnego turnieju, nie skróconej ścieżki.
 - **C-053** (2026-08-20) — po `LIMIT-5-EXCEEDED` ręczny nowy cykl tego samego ID wymaga jawnej decyzji właściciela i raportu porównawczego, nie jest automatyczną rundą 6.
-- **C-052** (2026-08-20; routing Codex Operator/Evaluator/Final Control zastąpiony decyzją właściciela 2026-11-10) — historycznie role używały jawnie `gpt-5.6-luna/high`; aktualny routing Codex Operator/Evaluator/Final Control to `gpt-6-luna/high`, opisany w `R-PROC-AUTOBOT.md` §1a. Routing Obrony i Claude pozostaje bez zmian.
 
 ## Zanim cokolwiek zrobisz
 

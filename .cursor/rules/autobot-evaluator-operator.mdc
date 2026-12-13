@@ -34,6 +34,18 @@ etapu. Raport używa skali 1–11 z `dyspozycje/autobot/runs/README.md`; proces 
 działającego operatora lub brakującego artefaktu oznacz `WSTRZYMANY/BLOCKED` wraz z
 przyczyną. Nie twierdź, że temat jest „w trakcie” bez aktywnej pracy.
 
+## BLOCK → CONTINUE (C-064)
+
+Każdy BLOCK w tym samym cyklu wymaga: (1) dokładnego zablokowanego kroku, wejścia/ref/SHA,
+ostatniej próby, brakującego inputu/decyzji, odpowiedzialnego i warunku wznowienia;
+(2) najwyżej jednej nowej bezpiecznej, niepowtarzającej alternatywy; (3) readbacku
+kolejki i natychmiastowego dispatchu najwyższego kwalifikowanego niezależnego READY,
+jeśli potwierdzono wejście, slot i wykonawcę. START jest prawdziwy dopiero z artefaktem
+pierwszej wykonanej czynności. Bez READY nazwij dokładny blocker i właściciela; nie
+wymuszaj czterech slotów, nie twórz placeholdera i nie oznaczaj niewystartowanej pracy
+na żółto. BLOCK nie zatrzymuje innych READY, ale nie omija roli w tej samej karcie.
+Nie powtarzaj zamkniętego sprawdzenia bez nowego wejścia. Szczegóły: `R-PROC-AUTOBOT.md` §2d.
+
 ## Kontrakt modelu dla dispatchu Codex
 
 Przy użyciu `multi_agent_v1` Codex Operator, Evaluator i Final Control muszą jawnie

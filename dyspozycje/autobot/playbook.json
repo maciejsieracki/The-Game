@@ -1,6 +1,6 @@
 {
-  "version": 45,
-  "updatedAtIso": "2026-10-29T23:23:13.142Z",
+  "version": 47,
+  "updatedAtIso": "2026-12-13T01:05:46.885Z",
   "min_confidence_threshold": 0.6,
   "thresholds": {
     "promoteMinWinRate": 0.6,
@@ -719,6 +719,16 @@
       "fail_count": 0,
       "win_rate": 0,
       "lastUpdatedIso": "2026-09-12T21:52:56.264Z"
+    },
+    {
+      "id": "rule_172",
+      "rule_text": "**BLOCK → CONTINUE, nie bezczynność ani pozorny START (decyzja właściciela, 2026-12-13):** Przy każdym BLOCK w tym samym cyklu zapisz dokładny zablokowany krok, wejście/ref/SHA, wynik i ostatnią próbę, konkretny brak, odpowiedzialnego oraz warunek wznowienia. Sprawdź najwyżej jedną nową, bezpieczną alternatywę, bez powtarzania ukończonego pomiaru. Następnie odczytaj kolejkę/sloty/kolizje i od razu dispatchuj najwyższy kwalifikowany, niezależny READY, jeśli ma potwierdzone wejście, wolny slot i uprawnionego wykonawcę. START wymaga artefaktu pierwszej wykonanej czynności. BLOCK jednej karty nie zatrzymuje niezależnego READY, ale nie omija roli w tym samym temacie. Gdy READY brak, wskaż dokładny potrzebny input/decyzję, odpowiedzialnego i warunek dalszego ruchu; nie twórz placeholdera, nie wymuszaj czterech slotów i nie oznaczaj niewystartowanej pracy jako aktywnej/żółtej. Po DONE/status change wykonaj readback kolejki. Nie zmienia limitu tematów/rund, sekwencji ról, uprawnień, zakresu ani bramek. [C-064]",
+      "status": "ACTIVE",
+      "protected": false,
+      "win_count": 0,
+      "fail_count": 0,
+      "win_rate": 0,
+      "lastUpdatedIso": "2026-12-13T00:51:40.451Z"
     }
   ],
   "quarantine_rules": []
