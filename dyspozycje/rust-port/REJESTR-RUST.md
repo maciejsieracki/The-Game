@@ -153,4 +153,16 @@ P8 zawiera numery z §4 planu. W P9–P11 plan nie numeruje wszystkich kryterió
 | P10 / BASELINE, LATENCY, CPU-RSS, DŁUGA-SESJA, REGRESJE | CIV4: BASELINE i powtórki; CIV3: LATENCY; CIV2: CPU/RSS i długa sesja; CIV1: przebiegi/zachowanie Web | Jeden jawny scenariusz Web/Rust; porównać opóźnienie startu/mapy/akcji, zużycie przy większym świecie, stabilność długich sesji; każdy regres po poprawce powtórnie zmierzyć. | Pełny P9 |
 | P11 / PLATFORMY, BUILD, ASSETY, CZYSTY-START, DOSTAWA | CIV4 koordynuje pakiet i odbiór; CIV1 komplet frontendu; CIV2 stan/zapisy; CIV3 pierwsza mapa na docelowych platformach; CIV-0 przekazanie | Potwierdzić docelowe platformy; zbudować pakiet, sprawdzić assety, czystą instalację i uruchomienie, sumy oraz odbiór. Bez samodzielnej dystrybucji. | Pełny P10 i odrębna zgoda właściciela |
 
-**Najbliższy etap operacyjny:** CIV1 i CIV2 potwierdziły odczyt wcześniejszej dyspozycji, ale nie mają bieżącego odczytu karty i wolnego slotu w kanonicznym AutoBocie. Dodatkowo CIV1 potrzebuje źródeł dokładnego lokalnego kandydata albo odrębnie uzgodnionego, jasno nazwanego kandydata na potwierdzonej bazie; CIV2 potrzebuje kwalifikującego się środowiska do testu. CIV3 i CIV4 nie dostają drugiej dyspozycji w trakcie tej samej pracy; przy następnym kontakcie potwierdzają odczyt wspólnego indeksu i swoją pierwszą wykonalną kartę. Brak wejścia w jednym torze nie blokuje niezależnego przygotowania w drugim. Nie powtarzać sprawdzonych preflightów bez nowej przesłanki.
+
+### Odbiór wspólnego rejestru i celów · 13 grudnia, 10:41 PL
+
+**CIV1–CIV4 potwierdziły odczyt własnych zakresów i wspólnego celu.** CIV1 i CIV2 uzgodniły indeks P0–P7 na `cc7948b5…`; CIV3 i CIV4 potwierdziły także pełny indeks P0–P11 na `55a57db6…`. Trwałą wersją dla wszystkich jest ten rejestr. Nie potwierdzono żadnego natywnego Goal; ACK nie jest START-em ani potwierdzeniem kompletu aktywnych kart w dispatcherze.
+
+| Tor | Dowód odebrany | Następna zależność do odblokowania |
+| --- | --- | --- |
+| CIV1 | Cel własny i wspólny, lista istniejących prac przy kreatorze, główna karta CIV1-25. | CIV1 potwierdza exact źródła kandydata `ef16ab…` lub osobno nazywa nowy kandydat na uzgodnionej bazie; CIV-0 potwierdza kartę i slot AutoBot. Bez START. |
+| CIV2 | Cel kontraktu i seed/map, rozpoznane kryteria P4/P6/P7 i wąska, już zaliczona kontrola metadanych patcha. | CIV-0: aktualny odczyt karty/slotu; CIV2: runner Rust/Cargo i rzeczywista odpowiedź do CIV1/CIV3. Bez START. |
+| CIV3 | Cel runtime, karta CIV3-08 i dostępny lokalny kandydat `102fb07d…`; statycznie potwierdzono brak produkcyjnego połączenia Tauri z RenderClient. | CIV2 przekazuje ID sesji i mapę; CIV-0 potwierdza routing oraz M18; CIV3 przygotowuje natywny dowód. Bez nowego Operatora. |
+| CIV4 | Cel buildu i odbioru, P5.13-P; Operator, Ewaluator i Final Control zaliczyli statyczną konfigurację checkpointu `1e6c469…`. | CIV1 dostarcza zaakceptowany Start oraz dokładny build z manifestem; CIV-0 potwierdza kwalifikujący się runner i slot. Brak natywnego odbioru. |
+
+Nie powtarzać zaliczonych preflightów. Nie zamieniać 113 pozycji katalogu P0–P7 w 113 nowych kart. Najpierw potwierdzić istniejącą kartę, jej właściciela, dowód i wykonalnego następcę. P8.1 / REPIN-WEB utrzymuje WAIT.
