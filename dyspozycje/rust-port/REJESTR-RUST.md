@@ -123,3 +123,10 @@ Identyfikatory są z §4 planu (113 numerów). To mapa pokrycia, nie 113 nowych 
 ### Kiedy robić nowy PIN Web
 
 **Po pełnym odbiorze P7, bezpośrednio przed startem P8.** Do końca P7 zamrożony jest referencyjny zakres; nie przełączać źródeł w środku trwającej karty. P0 oznacza pierwszy PIN, a P8 zaczyna się od nowego PIN aktualnego `origin/main` Web: dokładny SHA, data, manifest oraz porównanie zmian od poprzedniego pinu. Następnie odświeżyć dotknięte fixtures, kontrakty, dane, assety i scenariusze, przenosić potwierdzone różnice w rozłącznych kartach, a na końcu uruchomić całą macierz parytetu na jednej nowej bazie. Nie nadpisywać Rust hurtowo Web-em; niezmienione wyniki zachować, lecz zweryfikować pełną bramkę P8. Wyjątek przed P7 tylko dla konkretnego niezgodnego fragmentu, który blokuje P7: osobny, jawny REPIN z porównaniem i testem; bez przesuwania całej bazy.
+
+#### Zadanie celu: P8.1 / REPIN-WEB
+
+- **Stan: WAIT.** Odblokowanie dopiero po niezależnym pełnym odbiorze P7 na ustalonym commicie portu, w tym normalnej sesji, mapy, akcji i tury, restartu oraz błędnych komend. Pierwsza mapa sama nie otwiera tego zadania.
+- **Właściciel wykonania:** CIV1 (źródła Web i manifest); CIV-0 przyjmuje wynik i koordynuje kolejność. CIV2 odbiera wpływ na kontrakt, reguły i dane; CIV3 na runtime, scenę i assety; CIV4 na fixtures, build i macierz testów.
+- **Zadanie:** odczytać bieżące `origin/main` Web, zapisać dokładny SHA, datę, manifest i zakres różnic wobec poprzedniego pinu. Każdą istotną różnicę przekazać raz właściwemu torowi jako aktualizację kodu, kontraktu, danych, assetu lub scenariusza albo udokumentowane «bez wpływu». Nie przestawiać pinu w środku innej próby.
+- **Dowód ukończenia:** niezależnie odczytany nowy punkt odniesienia Web oraz porównanie zmian z przypisaniami; po dopasowaniu zmian pełna macierz P8 na dokładnie tej parze wersji. Na teraz nie zmieniać pinu i nie aktualizować Web ani portu w ramach tego wpisu.
