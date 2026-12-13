@@ -53,6 +53,8 @@ async function main() {
       'AI prefers synchronized effective runtime maximum HP');
     assert.match(mainCard, /battleLengthPace: 'normalna'/,
       'new games default to Normalna ×2 as approved');
+    assert.match(mainCard, /Skaluje maksymalne PŻ obu stron\.[\s\S]*procentowego tempa leczenia; liczba leczonych HP\/turę rośnie proporcjonalnie do maksymalnego PŻ\./,
+      'visible copy distinguishes unchanged healing percentage from proportionally larger absolute HP');
     console.log('PASS battle-length-hp-contract-test (matrix 1/2/4, legacy fallback, source-flow guards)');
   } finally {
     try { fs.unlinkSync(OUT); } catch (_) { /* best effort */ }

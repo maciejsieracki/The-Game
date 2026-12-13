@@ -2078,7 +2078,7 @@ function advancedSettingRows(): AdvSettingRow[] {
     {
       key: 'battleLengthPace',
       lbl: 'Długość bitwy',
-      hint: 'Mnożnik PŻ wszystkich jednostek obu stron. Nie zmienia ataku, obrony, obrażeń ani leczenia.',
+      hint: 'Skaluje maksymalne PŻ obu stron. Nie zmienia ataku, obrony, obrażeń ani procentowego tempa leczenia; liczba leczonych HP/turę rośnie proporcjonalnie do maksymalnego PŻ.',
       opts: ['Krótka (×1 PŻ)', 'Normalna (×2 PŻ)', 'Długa (×4 PŻ)'],
       getIdx: () => advOpts.battleLengthPace === 'dluga' ? 2 : advOpts.battleLengthPace === 'krotka' ? 0 : 1,
       setIdx: (i) => { advOpts.battleLengthPace = i === 0 ? 'krotka' : i === 2 ? 'dluga' : 'normalna'; },
