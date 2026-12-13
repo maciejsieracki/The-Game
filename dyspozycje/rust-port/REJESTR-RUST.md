@@ -90,3 +90,36 @@ Pętla przeniesiona z CIV6: **wynik → następna rola → dowód START**. Prowa
 CIV-0 odbiera terminalne wyniki bezpośrednio z istniejących wątków. Godzinna kontrola ma wychwycić brakujące przekazanie albo gotową, bezczynną kartę; nie jest drugim dyspozytorem i nie oczekuje na nią poprawnie działająca kolejka. Dowód działania zegara to nie samo przebudzenie: w pierwszym kwalifikującym się przypadku muszą być widoczne odczyt poprzedniego wyniku, jedno zlecenie do właściwego istniejącego właściciela, jego ACK i pierwszy krok wykonawcy. Jeśli nie ma gotowego kroku, zapisz dlaczego; nie licz tego jako udanego wznowienia. Nie deklaruj natywnego celu Codex ani pracy bez nadzoru, dopóki brak dowodu, że działa po zamknięciu tury. Profil modeli i limity Rust/Tauri pozostają bez zmian.
 
 **Odbiór wspólnego przebiegu P7:** jedna karta odbioru musi wskazać zintegrowany commit i hash pakietu, wersję kontraktu, seed, zwrócony przez Rust identyfikator sesji oraz pierwszą ramkę Tauri powstałą z odpowiedzi dokładnie tej sesji. Dopisz liczbę wywołań CreateSession (wymagane 1) i niezależny werdykt dla tego pakietu. Cząstkowe testy zapisuj jako dowody etapów, nie jako odbiór całości.
+
+
+## Cele właścicieli i pokrycie P0–P7 · 13 grudnia
+
+**Wspólny GOAL:** doprowadzić do pełnego odbioru P0–P7 według §4 planu. Pierwszy kamień milowy to jeden zwykły „Nowa gra” → jedna prawdziwa sesja Rust → pierwsza mapa z tej samej sesji w natywnym Tauri. To jeszcze nie oznacza 100% P7: domknąć także zwykłą akcję i turę, stany UI, payloady, restart/odtworzenie, błędne komendy oraz niezależną bramkę P7.10. Nie uruchamiać zakresu P8–P11 na podstawie samego pionowego przebiegu.
+
+| Tor | Cel własny i kolejność prac | Warunek odbioru |
+| --- | --- | --- |
+| CIV1 | Docelowy frontend i ścieżka użytkownika: odzyskać dotychczasowe prace CIV1-25 / P5.13-A–E; rzeczywisty transport, kreator z obsługiwanymi ustawieniami, stan sesji bez domyślnej atrapy; następnie zwykłe akcje i tura, stany UI, pozostałe ekrany oraz część frontendowa save/load. | Z właściwego pakietu wynik zwykłego Startu i testy ekranów; osobne testy błędów, stanu oczekiwania, responsywności i powrotu do gry. Przekazanie do CIV3 i CIV4 na tej samej wersji kontraktu. |
+| CIV2 | Autorytatywny Rust: kontrakt i wynik CreateSession oraz deterministyczna mapa z ustalonego seedu; potem poprawność reguł w kolejności normalnych zależności gry: stan i komendy, jednostki/miasta/tura, AI i pozostałe systemy, zapis/odczyt/replay. Użyć obecnego kodu i testów, nie restartować tematów. | Dla każdej reguły dokładne źródło oczekiwania, stan przed/po i negatywny test; dla wspólnej sesji podać seed, kontrakt, ID i dane zwrócone rzeczywiście z Rust. |
+| CIV3 | W natywnym runtime odebrać mapę i pierwszą ramkę tej samej sesji Rust; potem rzeki/warstwy, powierzchnia, assety, tooltipy, interakcja i odtworzenie sceny po odczycie. Korzystać z istniejącego CIV3-08 i testów CPU/GPU, ale odróżniać je od natywnego odbioru. | Natywna pierwsza ramka i działająca klikalna mapa, później interakcyjna kontrola i odtworzenie sceny. Przekazanie do CIV4 na identycznym SHA. |
+| CIV4 | Równolegle kwalifikować istniejącą konfigurację i środowisko: P5.13-F–J i odbiór P5.13-P; po kandydacie integrowalnym z CIV1–3 powtarzalny build oraz natywne próby end-to-end. Zebrać bramki P3/P4/P5/P6/P7. | Manifest buildu i dokładny SHA, dowód natywnego przebiegu, osobne błędne przypadki i niezależni Ewaluator/Final Control. CIV4 nie ocenia własnych zmian konfiguracyjnych ani harnessu. |
+
+### Indeks wszystkich kryteriów P0–P7
+
+Identyfikatory są z §4 planu (113 numerów). To mapa pokrycia, nie 113 nowych kart. Przed przydziałem odszukaj istniejące zadanie, zachowaj jego właściciela i dowód, a brak karty odnotuj bez pozorowania wpisu do aktywnego AutoBota. W spornych punktach poniższy właściciel jest właścicielem odbioru danego kryterium, nie automatycznym nowym autorem. Role pomocnicze są dopisywane w istniejącej karcie zamiast kopiowania pracy.
+
+| Faza | CIV1 · frontend | CIV2 · Rust | CIV3 · runtime | CIV4 · bramki i build |
+| --- | --- | --- | --- | --- |
+| P0, 6 ID | P0.1–2: pin i manifest Web | P0.3–4: inwentarz i referencja Rust | — | P0.5–6: izolacja i dowód uruchomienia planu |
+| P1, 18 ID | P1.1, .3–.10, .13, .15–.16: ekrany, źródła, ślad referencyjny | P1.12, .14, .17: dane i odwzorowanie reguł | P1.11: inwentarz assetów i map | P1.2, .18: toolchain i macierz odbioru |
+| P2, 13 ID | P2.5–6: kontrakt wywołań i zdarzeń od strony UI | P2.1–4, .7, .9, .11: domena, ID, RNG, save i dane | P2.8: granica adaptera i runtime | P2.10, .12–13: fixtures, pokrycie i niezależna kontrola |
+| P3, 13 ID | — | P3.3–7, .9–10: diagnostyka, dane, loader i fixtures | P3.8: assety dostępne w runtime | P3.1–2, .11–13: toolchain, testy danych i niezależna bramka |
+| P4, 14 ID | — | P4.1–5: heksy, generator, teren, rzeki i model świata | P4.6–13: render, kamera, picking, selekcja, tooltipy, assety i fixture | P4.14: niezależna kontrola wizualna/interakcyjna |
+| P5, 15 ID | P5.1–13: ekrany, obsługa, style, responsywność i transport; config P5.13-F–J zostaje u CIV4 | Wsparcie kontraktu i danych, bez duplikatu karty | Wsparcie widoku mapy, bez duplikatu karty | P5.14–15: porównania i niezależna kontrola; P5.13-P odbiór buildu |
+| P6, 24 ID | Wsparcie zwykłych akcji oraz save/load w UI | P6.1–22: reguły i stan silnika, podzielone na istniejące karty | Wsparcie produkcyjnego caller/runtime, bez duplikatu | P6.23–24: macierz testów i niezależna bramka gameplayu |
+| P7, 10 ID | P7.3, .5: stany UI i usunięcie atrap | P7.1, .6: komendy i serializacja po stronie Rust | P7.2, .4: eventy i normalne połączenie stanu z mapą | P7.7–10: restart, natywny przebieg, błędy i niezależny odbiór |
+
+**Krytyczna kolejność bez czekania na całą fazę:** równolegle CIV1+CIV2 uzgadniają sesję i wejście, CIV3 domyka przygotowanie prawdziwego renderera, CIV4 kwalifikuje konfigurację/runner. Po pionowym przebiegu domykać pozostałe kryteria P3–P7 przez istniejących właścicieli; P0–P2 pozostają historycznie odebrane dla ich przypiętego zakresu, dopóki nie stwierdzono istotnej zmiany. Niezależne kartoteki weryfikacji nie są wykonywane przez autora. Zmiana planu nie rozszerza uprawnień, dostępności slotów ani warunków AutoBota.
+
+### Kiedy robić nowy PIN Web
+
+**Po pełnym odbiorze P7, bezpośrednio przed startem P8.** Do końca P7 zamrożony jest referencyjny zakres; nie przełączać źródeł w środku trwającej karty. P0 oznacza pierwszy PIN, a P8 zaczyna się od nowego PIN aktualnego `origin/main` Web: dokładny SHA, data, manifest oraz porównanie zmian od poprzedniego pinu. Następnie odświeżyć dotknięte fixtures, kontrakty, dane, assety i scenariusze, przenosić potwierdzone różnice w rozłącznych kartach, a na końcu uruchomić całą macierz parytetu na jednej nowej bazie. Nie nadpisywać Rust hurtowo Web-em; niezmienione wyniki zachować, lecz zweryfikować pełną bramkę P8. Wyjątek przed P7 tylko dla konkretnego niezgodnego fragmentu, który blokuje P7: osobny, jawny REPIN z porównaniem i testem; bez przesuwania całej bazy.
