@@ -14882,6 +14882,31 @@ async function boot(): Promise<void> {
       return evaluateSharedWarAcceptance(sharedWarCtxFor(n.proposerOwnerId, ME(), x)) === 'ok';
     }
 
+    /** R-WEB-DIPLO-EGIPT-WSPOLNA-WOJNA-Q1 R1: cleanup only objectively expired incoming AI offers.
+     * Keep eligibility / ordinary acceptance refusals in the table for the existing preview reason;
+     * sharedWarOfferStillActual remains the unchanged accept-time guard. */
+    function incomingAiSharedWarOfferExpired(n: PendingNegotiation): boolean {
+      if (n.actionId !== 'wspolna_wojna' || n.source !== 'ai') return false;
+      if (isHuman(n.proposerOwnerId) || !isMe(n.responderOwnerId) || !isMe(n.awaitingOwnerId)) return false;
+      const targetOwnerId = (n.payload as { targetOwnerId?: number }).targetOwnerId;
+      if (typeof targetOwnerId !== 'number' || !Number.isInteger(targetOwnerId)) return true;
+      if (
+        !allAiOwnerIdsOnMap().includes(targetOwnerId)
+        || !allAiOwnerIdsOnMap().includes(n.proposerOwnerId)
+        || isHuman(targetOwnerId)
+        || isBarbarian(targetOwnerId)
+        || isCityStateOwner(targetOwnerId)
+        || eliminatedOwners.has(targetOwnerId)
+        || isBarbarian(n.proposerOwnerId)
+        || isCityStateOwner(n.proposerOwnerId)
+        || eliminatedOwners.has(n.proposerOwnerId)
+        || targetOwnerId === n.proposerOwnerId
+      ) return true;
+      if (getDiploRelation(n.proposerOwnerId, targetOwnerId).status !== 'wojna') return true;
+      if (getDiploRelation(ME(), targetOwnerId).status === 'wojna') return true;
+      return false;
+    }
+
     /** ALLY1C (KROK 1): kanał AI→gracz. Komputer A w wojnie z X (gracz nie walczy z X i może ją wypowiedzieć)
      * kładzie na stole graczowi kartę „wspólna wojna przeciw X". Bramki: evaluateSharedWarOfferToPlayer
      * (warunki wstępne + częstość) oraz evaluateSharedWarAcceptance (R1/R2). Jedna oferta na A naraz.
@@ -14890,7 +14915,7 @@ async function boot(): Promise<void> {
       if (!isWarRulesMultiwarEnabled()) return;
       for (let i = negotiationTable.length - 1; i >= 0; i--) {
         const n = negotiationTable[i];
-        if (n && n.actionId === 'wspolna_wojna' && !sharedWarOfferStillActual(n)) negotiationTable.splice(i, 1);
+        if (n && incomingAiSharedWarOfferExpired(n)) negotiationTable.splice(i, 1);
       }
       const owners = allAiOwnerIdsOnMap().filter(o => !isBarbarian(o) && !isHuman(o) && !isCityStateOwner(o) && !eliminatedOwners.has(o));
       for (const a of owners) {
