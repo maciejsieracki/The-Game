@@ -2115,6 +2115,7 @@ function mountMapToolbar(): void {
     isDiploListActive: base.isDiploListActive,
     isScienceHubActive: base.isScienceHubActive,
     getResearchProgress: () => resolveResearchProgress(hudStateSnapshot()),
+    getCurrentResearch: () => hudStateSnapshot().badana ?? null,
   });
 }
 
