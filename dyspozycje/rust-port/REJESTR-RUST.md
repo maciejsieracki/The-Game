@@ -421,3 +421,7 @@ CIV1 terminal `01a270c2-ee70-7172-9fc8-da9af10ccdb3`: exact roster 9 875 B odebr
 ### CIV4 · mapa śladów odebrana, tor czeka na kandydata
 
 `01a270d7-8e70-7447-951e-f3d99eee83b0`: EVAL i odrębny FC PASS mapy źródeł i lokalnego ZIP-a. Baza `49078c9`: `frontend` zamiast `frontend-v2/dist`; `CreateSession` widoczny w kodzie, brak natywnego pomiaru jednego wywołania. `requestId` i `session_id` zależne od cywilizacji/seedu nie identyfikują jednoznacznie nowej instancji; brak tokena pierwszej ramki. Mapa SHA `300b9bc3…5f2e71d`; ZIP 10 014 B SHA `0618da63…770a44`, lokalnie sprawdzony, odczyt Library 403. CIV4 czeka na exact kandydata, instrumentację instancji i runner Windows/WebView2; bez CI, zmian produktu, odbioru P5.13-P/P7. CIV1–2 niezależnie kontynuują integrację.
+
+### CIV1-25 · trzy zapytania świata i handoff CIV1
+
+CIV2 `01a270dc-02a8-7725-9446-97f080bb8e7a`: statyczne EVAL i odrębny FC PASS ograniczonego `worldQueries`: typ świata, domyślny procent lądu, preset. Brak wykonania Cargo/runtime i odrębnej ujemnej asercji niepełnej pary wejść. Zweryfikowany exact przyrost 12 112 B / SHA-256 `9268c16dcc1ee3f575652d20a05a3b47b9f8ca2271b19cc25e2ba5a243d16d2c`, dwie ścieżki, bajty prywatne. 00-dispatch: jeden Operator w CIV1, apply-check na zachowanym `abb46a9b…`, integracja adaptera 3 zapytań i test pary wejść, niezależny EVAL i FC. Nie zalicza natywnego Startu; CIV4 czeka na kandydata.
