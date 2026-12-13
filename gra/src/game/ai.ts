@@ -3608,6 +3608,12 @@ function isFlankingUnit(unit: RuntimeUnit, data: GameData): boolean {
 
 /** Max health from data.units (kanoniczne pole `health`, skala bojowa = ta sama co silnik walki), default 30. */
 function _unitMaxHealth(unit: RuntimeUnit, data: GameData): number {
+  // RuntimeUnit.hpMax is synchronized by main.ts from the selected campaign
+  // HP pace plus building/veteran bonuses. Prefer it so AI ratios and combat
+  // valuation use the same max HP as map/manual/auto battle; old or synthetic
+  // units without the cache retain the legacy definition fallback.
+  const runtimeMax = Number(unit.hpMax);
+  if (Number.isFinite(runtimeMax) && runtimeMax > 0) return runtimeMax;
   const def = data.units.find(u => u.Jednostka === unit.typeId);
   const h = def?.health ?? null;
   return (h !== null && h !== undefined && Number(h) > 0) ? Number(h) : 30;

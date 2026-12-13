@@ -238,6 +238,8 @@ export type KulturaReligiaOption = 'latwy' | 'normalny' | 'trudny';
 export interface NewGameAdvancedOptions {
   barbariansLevel: BarbariansLevel;
   battleAlwaysManual: boolean;
+  /** R-WEB-BATTLE-LENGTH-HP-Q1: Krótka ×1 / Normalna ×2 / Długa ×4 PŻ. Missing legacy value = ×1. */
+  battleLengthPace?: 'krotka' | 'normalna' | 'dluga';
   /**
    * Trafienia w bitwach: 'pewne' (domyślne dla nowych gier) = każde uderzenie trafia;
    * 'losowe' = rzut na każde uderzenie. Brak pola (stare zapisy) = 'losowe'.
@@ -306,6 +308,7 @@ export interface NewGameAdvancedOptions {
 const DEFAULT_ADVANCED: NewGameAdvancedOptions = {
   barbariansLevel: 'normalny',
   battleAlwaysManual: true,
+  battleLengthPace: 'normalna',
   hitMode: 'pewne',
   wzrostSurowcowZEpoka: false,
   diplomacyWarLevel: 'latwa',
@@ -468,6 +471,9 @@ function migrateAdvanced(raw: Record<string, unknown>): NewGameAdvancedOptions {
   }
   if (raw.ruchSwiataPace === 'krotki' || raw.ruchSwiataPace === 'normalny' || raw.ruchSwiataPace === 'dlugi') {
     base.ruchSwiataPace = raw.ruchSwiataPace;
+  }
+  if (raw.battleLengthPace === 'krotka' || raw.battleLengthPace === 'normalna' || raw.battleLengthPace === 'dluga') {
+    base.battleLengthPace = raw.battleLengthPace;
   }
   if (
     raw.cityStateDifficultyOverride === 'easy'
@@ -2070,6 +2076,14 @@ function mainGridExtraRows(): AdvSettingRow[] {
 function advancedSettingRows(): AdvSettingRow[] {
   return [
     {
+      key: 'battleLengthPace',
+      lbl: 'Długość bitwy',
+      hint: 'Mnożnik PŻ wszystkich jednostek obu stron. Nie zmienia ataku, obrony, obrażeń ani leczenia.',
+      opts: ['Krótka (×1 PŻ)', 'Normalna (×2 PŻ)', 'Długa (×4 PŻ)'],
+      getIdx: () => advOpts.battleLengthPace === 'dluga' ? 2 : advOpts.battleLengthPace === 'krotka' ? 0 : 1,
+      setIdx: (i) => { advOpts.battleLengthPace = i === 0 ? 'krotka' : i === 2 ? 'dluga' : 'normalna'; },
+    },
+    {
       key: 'ruchSwiataPace',
       lbl: 'Zasięg ruchu',
       hint: 'Mnożnik punktów ruchu WSZYSTKICH jednostek na mapie świata — bitwa bez zmian. Bazowy = Krótki (×1).',
@@ -2628,6 +2642,9 @@ function renderGenStep(host: HTMLElement): void {
     rows.push(
       ['Barbarzyńcy', bLabel],
       ['Bitwy', p.advanced.battleAlwaysManual ? 'Bitwa ręczna i automatyczna' : 'Bitwa automatyczna'],
+      ['Długość bitwy', p.advanced.battleLengthPace === 'dluga'
+        ? 'Długa (×4 PŻ)'
+        : p.advanced.battleLengthPace === 'krotka' ? 'Krótka (×1 PŻ)' : 'Normalna (×2 PŻ)'],
       ['Zwycięstwo', vLabel],
       ['Koszty budynków', costLabel],
       ['Koszty jednostek', unitCostLabel],
