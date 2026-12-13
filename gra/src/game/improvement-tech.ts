@@ -100,12 +100,23 @@ function readMeta(key: string, ownerEra?: number): ImprovementMeta | null {
         tury: row.wycinka.tury ?? 3,
       }
     : undefined;
+  const scaledWorkCost = scaleTerrainImprovementWorkCostForOwner(
+    baseKosztPracaUlepszenia(row), row.epoka, ownerEra,
+  );
+  const normalizedOwnerEra = typeof ownerEra === 'number' && Number.isFinite(ownerEra)
+    ? Math.floor(ownerEra)
+    : 1;
+  // R-WEB-FARMA-KAMIEN-KOSZT-Q1: Stone-era Farm discount is key-specific and does not
+  // depend on difficulty; later owner eras and all other improvements keep the shared rate.
+  const workCost = key === 'farma' && normalizedOwnerEra <= 1
+    ? scaledWorkCost * 0.5
+    : scaledWorkCost;
   return {
     key,
     nazwa: row.nazwa ?? humanizeId(key),
     epoka: row.epoka ?? 1,
     // R-WEB-ECONOMY-IMPROVEMENT-COST-OWNER-ERA-AND-ORE-MINES-X2-Q1: koszt wg epoki WŁAŚCICIELA (ownerEra).
-    kosztPraca: scaleTerrainImprovementWorkCostForOwner(baseKosztPracaUlepszenia(row), row.epoka, ownerEra),
+    kosztPraca: workCost,
     techId: normalizeTech(row.tech ?? null),
     typ,
     clearing,
