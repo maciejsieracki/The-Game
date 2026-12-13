@@ -26,6 +26,8 @@ export interface MapToolbarHudConfig {
   isScienceHubActive?: () => boolean;
   /** Postęp badań [0..1] — pierścień na medalionie Nauki. */
   getResearchProgress?: () => number;
+  /** Nazwa technologii wskazanej obecnie w stanie gracza (`badana`). */
+  getCurrentResearch?: () => string | null | undefined;
   getWarBadge?: () => number;
   isBuildModeActive?: () => boolean;
   isCultureRangeActive?: () => boolean;
@@ -112,6 +114,16 @@ function interHumanDiploIconHtml(): string {
   return INTER_HUMAN_DIPLO_SVG.replace('<svg ', '<svg width="26" height="26" ');
 }
 
+function escapeTooltipText(value: string): string {
+  return value.replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[char]!);
+}
+
 /** Toolbar imperium — medaliony 1E (strefa B mockupu). */
 export function createMapToolbarHud(config: MapToolbarHudConfig): MapToolbarHudApi {
   ensureStyles();
@@ -126,6 +138,10 @@ export function createMapToolbarHud(config: MapToolbarHudConfig): MapToolbarHudA
     const diploListOn = config.isDiploListActive?.() ?? false;
     const scienceOn = config.isScienceHubActive?.() ?? false;
     const researchFrac = config.getResearchProgress?.() ?? 0;
+    const researchTarget = config.getCurrentResearch?.() ?? null;
+    const researchTooltip = researchTarget
+      ? `Badania: ${escapeTooltipText(researchTarget)}`
+      : 'Brak wybranej technologii';
     const scienceRing = scienceProgressRingHtml(researchFrac, 52, 2);
     // R-HOTSEAT-ETAP8-DYPLOMACJA-UI-Q1: CAŁKOWICIE nieobecny w DOM poza hot-seatem
     // (nie disabled) — brak `isInterHumanDiploVisible` albo `false` => nie renderuj.
@@ -135,7 +151,7 @@ export function createMapToolbarHud(config: MapToolbarHudConfig): MapToolbarHudA
 
     let html = '';
     html += `<button type="button" class="tb${cityListOn ? ' on' : ''}" data-act="cities" title="Miasto — lista i produkcja">${tbIcon('tb-cities')}</button>`;
-    html += `<button type="button" class="tb science${scienceOn ? ' on' : ''}" data-act="science" title="Badania">`
+    html += `<button type="button" class="tb science${scienceOn ? ' on' : ''}" data-act="science" title="${researchTooltip}">`
       + `${scienceRing}<span class="tb-ring-wrap">${tbIcon('tb-science')}</span></button>`;
     const diploExtra = (wars > 0 ? ' at-war' : '') + (diploListOn ? ' on' : '');
     html += `<button type="button" class="tb${diploExtra}" data-act="diplo" title="Dyplomacja">${tbIcon('tb-diplomacy')}`
