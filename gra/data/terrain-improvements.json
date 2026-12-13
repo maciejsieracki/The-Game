@@ -159,7 +159,7 @@
     "bonus": {
       "zywnosc": 1,
       "pieniadz": 1,
-      "praca": 1,
+      "praca": 3,
       "handel": 2
     },
     "surowiecOdblokowany": null,
