@@ -429,3 +429,7 @@ CIV2 `01a270dc-02a8-7725-9446-97f080bb8e7a`: statyczne EVAL i odrębny FC PASS o
 ### CIV1-25 · świat zintegrowany w adapterze, cztery braki
 
 CIV1 `01a270e7-96c0-72e3-9cfe-7655cd9daafb`: przyrost 12 112 B zweryfikowany; exact staged `322e23de7d3470f5c613a2cdd4ebfa8d86f7b62c`, Node 13/13, niezależny EVAL i FC PASS. Nie potwierdzono ponownie aggregate backend przez FC, zwykłego montażu, builda, Cargo i native. 00-dispatch: jeden Operator CIV2 R1-CODEX-PROVIDER-REMAINDER, pozostałe `clampMiastaPanstwaCount`, `buildStartPreview`, `civMatrixProfile`, `civAvailableAtEpoch`; dopiąć tylko kanoniczną semantykę i testy, jawnie podać pozostałą decyzję montażu. Bez zmian reguł, produktu main/Roboczej i uruchomień CI.
+
+### CIV1-25 · dane wejściowe przyjęte statycznie, priorytet montażu
+
+CIV2 `01a270f5-ecf2-70e3-821a-8f5efd5d51d1` po Obronie, reocenie i FC PASS: rzeczywisty clamp, profil oraz dostępność `epokiStartowe`; podgląd odrębny. Testów Cargo nie uruchomiono. Transport `01a27112-6ef2-7457-b706-e33f2a860c85` potwierdził pełny diff 56 156 B, SHA `d6eae91e29ec4df0691f58b2163f911352175afc9652f80b30d00c2b9141c295`, cztery ścieżki od exact `49078c9`. Nie jest to przyrost do apply na WORLD; prywatne bajty poza Git. 00-dispatch: jeden Operator CIV1 R1-CODEX-MOUNT-REAL-START, zachować staged WORLD, exact odtworzenie i porównanie backendu w izolacji, następnie normalny kreator z rzeczywistym odczytem i jednym wywołaniem Rust. Niezależny EVAL i odrębny FC; tylko szersze, nieobowiązkowe testy później; bez P7, dopóki brak native. CIV4 czeka.
