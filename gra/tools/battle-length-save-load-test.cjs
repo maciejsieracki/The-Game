@@ -83,6 +83,10 @@ async function main() {
       'production load path restores and re-synchronizes runtime units');
     assert.match(main, /function syncUnitsRender\([\s\S]*?syncAllRuntimeUnitHpState\(\)/,
       'map render path synchronizes HP after manual/automatic battle return');
+    assert.match(main, /function finishIncomingBattleUi\(\): void \{\s*syncUnitsRender\(\);/,
+      'manual battle completion enters the shared HP synchronization path');
+    assert.match(main, /function applyMapBattleOutcome\([\s\S]{0,30000}syncUnitsRender\(\);/,
+      'automatic map battle completion enters the shared HP synchronization path');
     assert.match(ng, /Skaluje maksymalne PŻ obu stron\.[\s\S]*procentowego tempa leczenia; liczba leczonych HP\/turę rośnie proporcjonalnie do maksymalnego PŻ\./,
       'visible advanced-option copy accurately states the healing-rate relationship');
 
