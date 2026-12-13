@@ -47,6 +47,8 @@ slotów i nie oznaczaj przydziału jako aktywnego/żółtego. BLOCK karty nie za
 niezależnego READY, ale nie omija kolejnej roli w tym samym temacie. Nie powtarzaj
 zamkniętych prób bez nowego wejścia. Pełny kanon: `R-PROC-AUTOBOT.md` §2d.
 
+**Blokada techniczna — C-065:** diagnozuj i rozwiązuj ją samodzielnie w ramach istniejących uprawnień, zakresu, dozwolonych narzędzi i zasobów; nie pytaj właściciela o wybór technicznej metody/narzędzia. Sprawdź dozwolone bezpłatne możliwości; przy `BLOCK` respektuj limit C-064: najwyżej jedna nowa bezpieczna alternatywa. Zapisz próby i dowody. Pytaj tylko o nierozstrzygniętą decyzję gameplay/design/balans albo konkretną brakującą zgodę/uprawnienie/koszt, którego nie da się wywnioskować. Przed prośbą o zgodę sprawdź dozwolone alternatywy bez kosztu i podaj dokładne działanie oraz konsekwencję zgody/odmowy. Nie obchodź zabezpieczeń ani bramek.
+
 ## Kolejność czytania na starcie sesji
 
 Przed analizą kodu, dispatchiem lub edycją przeczytaj w tej kolejności:

@@ -166,6 +166,25 @@ jako aktywnej/żółtej. Po `DONE` lub zmianie statusu ponownie wykonaj readback
 Reguła nie zmienia sekwencji ról, limitu rund, limitu aktywnych tematów, uprawnień,
 zakresu ani bramek. Szczegóły skrótu wykonawczego: playbook C-064.
 
+### 2e. Technical blockers are the agent’s responsibility (C-065)
+
+The Operator/coordinator owns diagnosing and resolving technical blockers within the
+current authorization, task scope, approved tools and available resources. Do not ask the
+owner which technical tool, implementation method or workaround to choose. Read the
+existing instructions and evidence, inspect already-authorized options, and choose the
+safest suitable permitted method; at each `BLOCK`, respect C-064’s limit of at most one
+new safe alternative, and record exact attempts/results without repeating completed checks. This rule does not authorize bypassing access,
+security, cost, gameplay, scope, or release gates.
+
+Ask the owner only when the unresolved choice changes gameplay/design/balance and sources
+do not decide it, or when a specific permission or cost approval is genuinely absent and
+cannot be inferred from prior authorization. Before asking for permission/cost approval,
+check permitted no-cost alternatives. State the exact proposed action, its consequence,
+and what proceeds or remains blocked if approved or declined; never ask an open-ended
+technical-method question. If no permitted solution remains, record the exact technical
+limit and the owner/role responsible for the missing resource or approval, then apply
+C-064’s queue/readiness handling.
+
 ### 2a. Zapis dispatchu — przed dispatchem, nie po
 
 `dyspozycje/autobot/runs/<ID>/00-dispatch.md` powstaje **zanim** ruszy Operator.

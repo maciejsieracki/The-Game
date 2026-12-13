@@ -46,6 +46,10 @@ wymuszaj czterech slotów, nie twórz placeholdera i nie oznaczaj niewystartowan
 na żółto. BLOCK nie zatrzymuje innych READY, ale nie omija roli w tej samej karcie.
 Nie powtarzaj zamkniętego sprawdzenia bez nowego wejścia. Szczegóły: `R-PROC-AUTOBOT.md` §2d.
 
+## Właściciel technicznego rozwiązania (C-065)
+
+Operator/koordynator sam diagnozuje i rozwiązuje blokady techniczne w granicach istniejących uprawnień, zakresu, dozwolonych narzędzi i zasobów; nie pyta właściciela o wybór technicznej metody/narzędzia. Sprawdza dozwolone bezpłatne alternatywy; przy `BLOCK` respektuje limit C-064: najwyżej jedna nowa bezpieczna alternatywa. Zapisuje próby/dowody. Pyta właściciela tylko o nierozstrzygniętą decyzję gameplay/design/balans albo konkretną brakującą zgodę, uprawnienie lub koszt, którego nie można wywnioskować. Przed prośbą o zgodę sprawdza dozwolone alternatywy bez kosztu i podaje dokładne działanie oraz konsekwencję zgody/odmowy. Nie obchodzi zabezpieczeń ani bramek.
+
 ## Kontrakt modelu dla dispatchu Codex
 
 Przy użyciu `multi_agent_v1` Codex Operator, Evaluator i Final Control muszą jawnie
