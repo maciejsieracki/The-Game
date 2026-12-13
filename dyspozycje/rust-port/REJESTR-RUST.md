@@ -425,3 +425,7 @@ CIV1 terminal `01a270c2-ee70-7172-9fc8-da9af10ccdb3`: exact roster 9 875 B odebr
 ### CIV1-25 · trzy zapytania świata i handoff CIV1
 
 CIV2 `01a270dc-02a8-7725-9446-97f080bb8e7a`: statyczne EVAL i odrębny FC PASS ograniczonego `worldQueries`: typ świata, domyślny procent lądu, preset. Brak wykonania Cargo/runtime i odrębnej ujemnej asercji niepełnej pary wejść. Zweryfikowany exact przyrost 12 112 B / SHA-256 `9268c16dcc1ee3f575652d20a05a3b47b9f8ca2271b19cc25e2ba5a243d16d2c`, dwie ścieżki, bajty prywatne. 00-dispatch: jeden Operator w CIV1, apply-check na zachowanym `abb46a9b…`, integracja adaptera 3 zapytań i test pary wejść, niezależny EVAL i FC. Nie zalicza natywnego Startu; CIV4 czeka na kandydata.
+
+### CIV1-25 · świat zintegrowany w adapterze, cztery braki
+
+CIV1 `01a270e7-96c0-72e3-9cfe-7655cd9daafb`: przyrost 12 112 B zweryfikowany; exact staged `322e23de7d3470f5c613a2cdd4ebfa8d86f7b62c`, Node 13/13, niezależny EVAL i FC PASS. Nie potwierdzono ponownie aggregate backend przez FC, zwykłego montażu, builda, Cargo i native. 00-dispatch: jeden Operator CIV2 R1-CODEX-PROVIDER-REMAINDER, pozostałe `clampMiastaPanstwaCount`, `buildStartPreview`, `civMatrixProfile`, `civAvailableAtEpoch`; dopiąć tylko kanoniczną semantykę i testy, jawnie podać pozostałą decyzję montażu. Bez zmian reguł, produktu main/Roboczej i uruchomień CI.
