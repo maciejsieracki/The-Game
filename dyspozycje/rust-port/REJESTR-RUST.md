@@ -417,3 +417,7 @@ CIV4 terminal `01a270c0-3f53-72ad-b9e0-e157a3ef2796`: Operator, EVAL, Obrona, re
 ### CIV1-25 · naprawa transportu zaliczona, kolejna grupa świata
 
 CIV1 terminal `01a270c2-ee70-7172-9fc8-da9af10ccdb3`: exact roster 9 875 B odebrany, apply-check i backend SHA zgodne. Staged tree `abb46a9b247eb4731b1bc820747305357919b181`, Node 10/10, osobny EVAL i FC PASS ograniczonego adaptera, bez montażu, commita/pushu, Cargo i native. Następny właściciel: CIV2, R1-CODEX-PROVIDER-WORLD. 00-dispatch: jeden Operator w torze integracji, bez zmian reguł gry; trzy zapytania świata z istniejących helperów (`typSwiataFromMenuLabel`, `defaultLandFractionPercentForTyp`, `worldGenerationPresetFromLabels`), test kontraktu i odrębne kontrole, exact prywatny przyrost. `allow_zero` i pozostałe nieuzgodnione metody bez zgadywania. Równoległy CIV4 tylko na swoim torze.
+
+### CIV4 · mapa śladów odebrana, tor czeka na kandydata
+
+`01a270d7-8e70-7447-951e-f3d99eee83b0`: EVAL i odrębny FC PASS mapy źródeł i lokalnego ZIP-a. Baza `49078c9`: `frontend` zamiast `frontend-v2/dist`; `CreateSession` widoczny w kodzie, brak natywnego pomiaru jednego wywołania. `requestId` i `session_id` zależne od cywilizacji/seedu nie identyfikują jednoznacznie nowej instancji; brak tokena pierwszej ramki. Mapa SHA `300b9bc3…5f2e71d`; ZIP 10 014 B SHA `0618da63…770a44`, lokalnie sprawdzony, odczyt Library 403. CIV4 czeka na exact kandydata, instrumentację instancji i runner Windows/WebView2; bez CI, zmian produktu, odbioru P5.13-P/P7. CIV1–2 niezależnie kontynuują integrację.
