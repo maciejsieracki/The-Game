@@ -235,3 +235,15 @@ Obowiązuje [wspólna mapa zdarzeń AutoBot](https://github.com/maciejsieracki/T
 | Koniec tury | Pokaż następny wykonalny krok albo dokładny BLOCK. Jeżeli inny tor ma prawdziwe READY, nie zatrzymuj całego portu. | W tym samym wątku przekaż krok raz. Godzinny nadzór odzyskuje lukę, nie zastępuje zwykłego przekazania. Weryfikuj odbiór i pierwszą czynność, także gdy główny czat nie dostaje wiadomości użytkownika. |
 
 **Próba odbiorowa w toku:** CONTR-READ-1 z planu: wynik CIV2 odebrano, a identyczne źródło skierowano raz do CIV1 i CIV3. CIV3 potwierdził odczyt i nazwał lukę korelacji sesji; odbiór drugiego toru i następny krok należy sprawdzić w wątku. To dowód przekazania roboczego, nie uruchomienia gry ani trwałej autonomii. Następna kwalifikacja ma sprawdzić utratę kontekstu lub zakończenie tury oraz jeden rzeczywisty ponowny START na istniejącym wątku bez wiadomości Macieja. Nie zmieniaj zegara, nie instaluj Hooków i nie traktuj planu jako nowego zezwolenia na produkt.
+
+
+#### Następstwo CONTR-READ-1 · wspólny kontrakt instancji sesji (do niezależnego odbioru)
+
+CIV1 i CIV3 potwierdzili odbiór i wymaganie korelacji. CIV2 przedstawił propozycję jako uzupełnienie istniejącej zależności CIV1-25 / ustaleń CIV1-26, a nie drugą kartę. Zachować istniejące `sessionId` dla danych gry i `requestId` dla operacji. Nowy nieprzezroczysty `sessionInstanceId` ma pozwolić odróżnić kolejne udane starty także przy tym samym seedzie i tej samej cywilizacji.
+
+- `CreateSession`: jawne `expectedSessionInstanceId` dla stanu zastanego; osobno zdefiniować pierwsze wywołanie bez aktywnej sesji (jawne `null`, nie pomylone z brakiem pola). Porównanie, walidacja, utworzenie i podmiana pod tą samą blokadą. W przypadku niezgodności brak mutacji. Odpowiedź i zdarzenie niosą ID nowej instancji i `requestId`.
+- `GetRenderMap`/`GetRenderFrame`: żądanie z identyfikatorem instancji, pod tą samą blokadą sprawdzenie i budowa odpowiedzi z tym samym ID. Niepasujące ID → `StaleSession`, bez odczytu lub zmiany cudzej instancji; zachować istniejące działanie poprawnego odczytu ramki.
+- Błąd emisji po zatwierdzonej mutacji: wynik jawnie rozróżnia zatwierdzoną sesję (jej ID, `committed: true`) od błędu dostarczenia zdarzenia. UI uzgadnia przez odczyt, nie powtarza mutacji. W wersjonowaniu mostu nie zmieniaj milcząco znaczenia starych pól.
+- TEST A: zwykły Start → dokładnie jeden invoke, ten sam identyfikator instancji sesji aż do pierwszej natywnej ramki. Drugi klik w trakcie → busy, liczba mutacji 1. TEST B: dwa identyczne starty ze zdarzeniem A dostarczonym po B; stare zapytania/odpowiedzi odrzucone, obraz B pozostaje. TEST C: emisja po mutacji zakończona błędem bez retry. Oddzielny dowód pierwszego pionowego przebiegu nie zamyka współbieżności, restartu ani pełnego P7.
+
+Następny krok: odrębny odbiór kompatybilności i testowalności zapisu przed implementacją, właściciel odbioru CIV4, źródło kontraktu CIV2, odbiorcy CIV1 i CIV3. To projekt kontraktu, nie otwarta bramka wydania, produktowy START, aktor Cargo/M18 ani dowód wykonania któregokolwiek testu.
