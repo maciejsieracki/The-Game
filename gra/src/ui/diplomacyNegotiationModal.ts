@@ -72,6 +72,11 @@ export interface NegotiationPayload {
 
 export interface NegotiationModalContext {
   civName: string;
+  /**
+   * R-WEB-DIPLO-SOJUSZ-Q1: rzeczywisty podgląd decyzji partnera dla bieżącego
+   * payloadu koszyka. Rozdziela werdykt silnika od lokalnej estymacji PN/relacji.
+   */
+  previewNegotiation?: (payload: NegotiationPayload) => { accepted: boolean; reason?: string };
   aiCounterOffer?: string;
   rivalOptions?: ReadonlyArray<{ ownerId: number; label: string }>;
   /** Legacy/pojedynczy kierunek (akcja '6' „sprzedaj technologię" — gracz → responder). */

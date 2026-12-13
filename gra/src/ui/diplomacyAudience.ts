@@ -2500,14 +2500,21 @@ function render(): void {
     '</div>';
 
   /** Dopełnia kontekst koszyka polami wspólnymi ze stanu audiencji (jak dotąd inline w handlerze). */
-  const mergeBasketCtx = (negCtx: NegotiationModalContext): NegotiationModalContext => ({
-    ...negCtx,
-    relacjaTotal: negCtx.relacjaTotal ?? st.relacjaTotal ?? (st.zaufanie + st.respekt),
-    trustPnGainedThisTurn: negCtx.trustPnGainedThisTurn ?? st.trustPnGainedThisTurn ?? 0,
-    progDarRelacja: negCtx.progDarRelacja ?? st.progDarRelacja,
-    playerSkarbiec: negCtx.playerSkarbiec ?? st.playerSkarbiec,
-    atWar: negCtx.atWar ?? audienceAtWar(st),
-  });
+  const mergeBasketCtx = (negCtx: NegotiationModalContext): NegotiationModalContext => {
+    const previewNegotiation = cfg?.previewNegotiation;
+    const ownerId = cfg?.ownerId;
+    return {
+      ...negCtx,
+      previewNegotiation: negCtx.previewNegotiation ?? (previewNegotiation && ownerId != null
+        ? (payload) => previewNegotiation(ownerId, payload)
+        : undefined),
+      relacjaTotal: negCtx.relacjaTotal ?? st.relacjaTotal ?? (st.zaufanie + st.respekt),
+      trustPnGainedThisTurn: negCtx.trustPnGainedThisTurn ?? st.trustPnGainedThisTurn ?? 0,
+      progDarRelacja: negCtx.progDarRelacja ?? st.progDarRelacja,
+      playerSkarbiec: negCtx.playerSkarbiec ?? st.playerSkarbiec,
+      atWar: negCtx.atWar ?? audienceAtWar(st),
+    };
+  };
 
   rootEl.querySelector('.civ-diplo-aud-back')?.addEventListener('click', () => cfg!.onBack());
   rootEl.querySelector('.civ-diplo-aud-next')?.addEventListener('click', () => {

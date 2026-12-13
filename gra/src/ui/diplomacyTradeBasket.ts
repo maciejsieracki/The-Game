@@ -1145,6 +1145,11 @@ function treatySummaryHtml(
   const theirPw = sideDisplayOfferPw(sides.their, bil);
   const basketGivePn = sumBasketPn(giveItems, ctx, 'give', resourceTradeMode, dealTurns) ?? 0;
   const basketReceivePn = sumBasketPn(receiveItems, ctx, 'receive', resourceTradeMode, dealTurns) ?? 0;
+  // Use the same non-finalizing engine evaluation as the later proposal/acceptance
+  // path. Local treaty balance is still displayed as a separate PN measure.
+  const responderPreview = (cywId === 'sojusz_pelny' || cywId === 'sojusz_defensywny')
+    ? ctx.previewNegotiation?.(payload)
+    : undefined;
 
   let html = '';
   if (bil != null && bil > 0) {
@@ -1154,6 +1159,7 @@ function treatySummaryHtml(
     const treatyMetaLabel = cywId === 'pokoj' ? 'Traktat pokoju' : 'Traktat';
     html += renderPnBalancePanelForTreaty(
       playerPw, basketGivePn, basketReceivePn, rel, action.label, relRequired, treatyMetaLabel, treatyBasePw, partnerPw,
+      responderPreview,
     );
   } else if (myPw > 0 || theirPw > 0) {
     html += renderPnBalancePanelFromBasket(myPw, theirPw, rel, action.label);

@@ -1762,7 +1762,10 @@ function evaluateProposalImpl(
         };
       }
       if (relation.zaufanie < minZ) {
-        return { accepted: false, pwBalance: -1, reason: `Sojusz wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})` };
+        const reason = wspolnaWojna
+          ? `Sojusz podczas wspólnej wojny wymaga Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})`
+          : `Sojusz wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Zaufanie ${relation.zaufanie})`;
+        return { accepted: false, pwBalance: -1, reason };
       }
       if (score < minScore && !(wspolnaWojna && coreMet)) {
         return { accepted: false, pwBalance: -1, reason: `Sojusz wymaga Relacji ${minScore} i Zaufania ${minZ} (masz Relację ${score})` };

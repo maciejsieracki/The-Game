@@ -929,6 +929,7 @@ export function renderPnBalancePanelForTreaty(
   treatyMetaLabel = 'Traktat',
   treatyBasePw?: number,
   partnerTreatyPw?: number,
+  responderPreview?: { accepted: boolean; reason?: string },
 ): string {
   const base = treatyBasePw ?? partnerTreatyPw ?? playerTreatyPw;
   const partnerPw = partnerTreatyPw ?? treatyPwForRole(base, relTotal, 'partner');
@@ -960,7 +961,10 @@ export function renderPnBalancePanelForTreaty(
     : 0;
   const basketFair = basketReceivePn <= 0
     || pnDealAcceptedByAi(basketGivePn, basketReceivePn, relTotal);
-  const accepted = relOk && asymBalance >= 0 && basketFair;
+  // When available, the game-layer evaluation is authoritative for the partner's
+  // decision (including active shared-war relation relief and AI willingness).
+  // Keep the locally calculated PW number intact as a separate economic measure.
+  const accepted = responderPreview?.accepted ?? (relOk && asymBalance >= 0 && basketFair);
   const balancePn = basketFair ? asymBalance : (basketGivePn - basketFairMin);
   const balCls = accepted ? 'ok' : 'no';
   const delta = formatBalanceDelta(balancePn, accepted);
@@ -986,7 +990,11 @@ export function renderPnBalancePanelForTreaty(
   // points to a separate deal rather than "top up" an empty basket. R-DYP-STOL-A part
   // C is effectively done for these types; the only real gap is war, outside this
   // proposal system entirely.
-  const hint = !relOk
+  const hint = responderPreview && !responderPreview.accepted
+    ? (responderPreview.reason || 'Partner odmawia tej propozycji')
+    : responderPreview?.accepted
+      ? 'Partner zaakceptuje tę propozycję'
+    : !relOk
     ? `Relacja ${formatLiczbaPl(relTotal)} — wym. ${formatLiczbaPl(relRequired!)}`
     : !basketFair
       ? `Brakuje ${Math.abs(balancePn)} PW w koszyku @ Relacji`
@@ -995,7 +1003,11 @@ export function renderPnBalancePanelForTreaty(
         : balancePn > 0
           ? `Nadwyżka ${balancePn} PW`
           : 'Równo — spełnia');
-  const verdict = !relOk
+  const verdict = responderPreview
+    ? (responderPreview.accepted
+      ? 'Partner zaakceptuje tę propozycję'
+      : (responderPreview.reason || 'Partner odmawia tej propozycji'))
+    : !relOk
     ? `Relacja ${formatLiczbaPl(relTotal)} — wymagane ≥ ${formatLiczbaPl(relRequired!)}`
     : !basketFair
       ? `Oferta nieuczciwa dla partnera — poniżej wartości PW @ Relacji (masz ${basketGivePn} PW, potrzeba więcej wobec ${basketReceivePn} PW od partnera)`
@@ -1005,7 +1017,7 @@ export function renderPnBalancePanelForTreaty(
           ? 'Partner prawdopodobnie przyjmie — nadwyżka ' + balancePn + ' PW'
           : treatyMetaLabel + ': Ty ' + playerPw + ' PW · Oni ' + partnerPw + ' PW — spełnione');
 
-  const relNote = !relOk
+  const relNote = !responderPreview && !relOk
     ? '<div class="da-pn-bal-meta warn">Relacja ' + formatLiczbaPl(relTotal)
       + ' — wym. ' + formatLiczbaPl(relRequired!) + '</div>'
     : '';
