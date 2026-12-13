@@ -19441,6 +19441,13 @@ async function boot(): Promise<void> {
       // The city panel reads the owner's live era when rebuilding recruitment. Refresh it
       // on the real transition so an already-open panel cannot keep showing stale availability.
       refreshCityPanelIfOpen();
+      // Rebuild an open build-mode snapshot using the new owner era. The current selection and
+      // already-created ImprovementBuildRequest objects remain unchanged; only future quotes/requests
+      // use the refreshed API. If build mode is closed, entering it already rebuilds this API.
+      if (buildModeOpen) {
+        refreshBuildApi();
+        refreshBuildHighlight();
+      }
       const toastHtml = eraChangeNotifyToastHtml(player.era);
       // P-EPOKA-TOAST-EOT-POLYKANY: podczas endTurnInProgress showHintMessage() i tak
       // zdeferowałby ten toast do generycznej kolejki (znika jako toast, wraca jako bierna
