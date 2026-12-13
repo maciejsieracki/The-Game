@@ -63,8 +63,11 @@ try {
   const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
   assert(egypt.accepted === true, `Egypt shared-war control should pass: ${JSON.stringify(egypt)}`);
   assert(zulu.accepted === false && /0\.34.*0\.54/.test(zulu.reason), `Zulu willingness control should refuse: ${JSON.stringify(zulu)}`);
-  const trustRefusal = evalFor('egipt', undefined, 60, 55);
+  const trustRefusal = evalFor('egipt', undefined, 60, 80);
   assert(trustRefusal.accepted === false && /podczas wspólnej wojny wymaga Zaufania 90/.test(trustRefusal.reason), `shared-war low-trust reason should omit the waived relation requirement: ${JSON.stringify(trustRefusal)}`);
+  const dualRefusal = evalFor('egipt', undefined, 60, 55);
+  assert(dualRefusal.accepted === false && /wymaga Relacji 130 i Zaufania 90/.test(dualRefusal.reason)
+    && /masz Relację 115 i Zaufanie 60/.test(dualRefusal.reason), `shared-war low-trust plus low-relation refusal must expose both active thresholds: ${JSON.stringify(dualRefusal)}`);
   R.importSharedWarEpisodes([]);
   const ordinaryRelationRefusal = evalFor('egipt', undefined, 90, 25);
   assert(ordinaryRelationRefusal.accepted === false && /wymaga Relacji 130 i Zaufania 90/.test(ordinaryRelationRefusal.reason), `ordinary alliance relation refusal remains explicit: ${JSON.stringify(ordinaryRelationRefusal)}`);
@@ -113,7 +116,7 @@ try {
   assert(modalEgypt.html.includes('Partner zaakceptuje tę propozycję') && modalEgypt.html.includes('da-pn-balance-bar ok'), 'modal must show live shared-war acceptance');
   const modalZulu = renderModal('zulusi', 'Zulusi');
   assert(modalZulu.seenPayload?.actionId === '3' && modalZulu.html.includes('Brak gotowości do sojuszu'), `modal must show live AI willingness refusal; payload=${JSON.stringify(modalZulu.seenPayload)} result=${JSON.stringify(modalZulu.seenResult)} panel=${modalZulu.html.match(/<div class="da-pn-balance-bar[\s\S]{0,900}/)?.[0]}`);
-  console.log('diplomacy-sojusz-shared-war-panel-test: 15 pass / 0 fail');
+  console.log('diplomacy-sojusz-shared-war-panel-test: 16 pass / 0 fail');
 } finally {
   // All compilation is `write:false`; this test creates or removes no files.
 }
