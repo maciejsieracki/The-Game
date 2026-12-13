@@ -504,6 +504,7 @@ import {
   applyCityStateDifficultyTrust,
 } from './game/diplomacy-layers';
 import { buildAudienceActionsList } from './game/diplomacy-audience-actions';
+import { diplomacyAudienceHasDiscoveredOwner } from './game/diplomacy-audience-entry';
 import { grantTechEpokWczesniejszych } from './game/research';
 import { computeOwnerEraFromResearch, computeMainCivEraFromResearch } from './game/owner-epoch';
 import { allEraTechsResearched, eraOwnWonderSatisfied, eraOwnWonderIds } from './game/owner-epoch';
@@ -29017,6 +29018,13 @@ async function boot(): Promise<void> {
     }
 
     function openDiplomacyAudience(ownerId: number, returnToWelcome?: () => void): void {
+      // Protect the discovery rule at the entry point as well as in getState below.
+      // Keep pending notification/proposal state untouched so it can be opened if discovery
+      // becomes valid later; this guard never establishes contact itself.
+      if (!diplomacyAudienceHasDiscoveredOwner(ownerId, getDiplomaticContacts())) {
+        showHintMessage('Audiencja niedostępna — brak odkrycia dyplomatycznego', 3000);
+        return;
+      }
       // N2 (R-DYPLOMACJA-LISTA-I-PODGLAD-PRZED-WIZYTA, Evaluator): pop-up podsumowania
       // pary NIE chowa się sam, gdy audiencja jest otwierana z innej ścieżki niż jego
       // własny przycisk (5 miejsc wywołania `openDiplomacyAudience` w kodzie) — jeden
