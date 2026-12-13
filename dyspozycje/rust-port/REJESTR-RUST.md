@@ -1,5 +1,7 @@
 # Tauri: rejestr operacyjny CIV1–CIV4
 
+**Obowiązujący punkt wejścia przy każdym wznowieniu:** [projektowy skill AutoBot Tauri](../../.agents/skills/autobot-tauri/SKILL.md) → [rdzeń AutoBot `6eb79e8`](https://github.com/maciejsieracki/The-Game-Autobot/blob/6eb79e8f6c033bab8bd5cee60ba4a29369297792/.agents/skills/autobot-orchestration/SKILL.md) → profil Rust/Tauri. Odbiory wcześniejszych wersji pozostają historyczne; nie aktywują starszych rewizji ani profilu Web.
+
 Cel: przenieść grę z Web do Tauri z zachowaniem funkcji i zachowania gry. Ten plik porządkuje odsyłacze, odpowiedzialność, potwierdzone wyniki i następne kroki. Nie powiela planu portu i nie zastępuje technicznego Kanbana AutoBot `the-game-real24`.
 
 
@@ -224,7 +226,7 @@ Odczyt: [typy mostu](https://github.com/maciejsieracki/The-Game/blob/49078c976cf
 
 ### Adapter zarządzania CIV1–CIV4: zdarzenia i zapis wznowienia
 
-Obowiązuje [wspólna mapa zdarzeń AutoBot](https://github.com/maciejsieracki/The-Game-Autobot/blob/487027eaf82a0df9ce72d402b4d9ec2ed71c3e27/.agents/skills/autobot-orchestration/references/03-automatyzacja.md). W Tauri stosujemy ją przez istniejące wątki i ten rejestr, nie przez nową tablicę. Dzisiaj potwierdzono możliwość bezpośredniego wysłania dyspozycji i odebrania końca tury; nie potwierdzono natywnego Goal, uprawnionych Hooks ani App Servera dla tych czterech sesji. Poniżej procedura działa teraz przez odczyt i przekazania CIV-0; konfiguracja nowych mechanizmów to osobny pilotaż, nie warunek kontynuowania dopuszczonych prac.
+Obowiązuje [wspólna mapa zdarzeń AutoBot](https://github.com/maciejsieracki/The-Game-Autobot/blob/6eb79e8f6c033bab8bd5cee60ba4a29369297792/.agents/skills/autobot-orchestration/references/03-automatyzacja.md). W Tauri stosujemy ją przez istniejące wątki i ten rejestr, nie przez nową tablicę. Dzisiaj potwierdzono możliwość bezpośredniego wysłania dyspozycji i odebrania końca tury; nie potwierdzono natywnego Goal, uprawnionych Hooks ani App Servera dla tych czterech sesji. Poniżej procedura działa teraz przez odczyt i przekazania CIV-0; konfiguracja nowych mechanizmów to osobny pilotaż, nie warunek kontynuowania dopuszczonych prac.
 
 | Moment | CIV1–CIV4 | CIV-0 i dowód |
 | --- | --- | --- |
