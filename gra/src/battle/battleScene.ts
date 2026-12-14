@@ -1393,6 +1393,7 @@ function toCombatUnit(
   skipHunger = false,
   goldDeficitStatMult = 0.75,
   skipGoldDeficit = false,
+  currentHp?: number,
 ): CombatUnit {
   const s: Record<string, unknown> = (bu.stats as Record<string, unknown>) ?? {};
   const cu = combatUnitFromDef(s, {
@@ -1408,6 +1409,11 @@ function toCombatUnit(
   }
   if (bu.goldDeficit && !skipGoldDeficit) {
     scaled = applyGoldDeficitStatMultToCombatUnit(scaled, goldDeficitStatMult);
+  }
+  // Only the instant resolver supplies a changing live HP. Keep every other
+  // consumer's existing health projection unchanged.
+  if (Number.isFinite(scaled.canonicalEffectiveMaxHp) && Number.isFinite(currentHp)) {
+    scaled = { ...scaled, health: currentHp!, canonicalCurrentHp: currentHp! };
   }
   return scaled;
 }
@@ -21824,10 +21830,11 @@ function computeInstantResult(
       const d = lD[i % lD.length];
       if (!a || !d || a.hp <= 0 || d.hp <= 0) continue;
 
-      const cu_a = toCombatUnit(a.ru.bu, armyHungerStatMult, true, goldDeficitStatMult, true);
-      const cu_d = toCombatUnit(d.ru.bu, armyHungerStatMult, true, goldDeficitStatMult, true);
-      cu_a.health = a.hp;
-      cu_d.health = d.hp;
+      const cu_a = toCombatUnit(a.ru.bu, armyHungerStatMult, true, goldDeficitStatMult, true, a.hp);
+      const cu_d = toCombatUnit(d.ru.bu, armyHungerStatMult, true, goldDeficitStatMult, true, d.hp);
+      // Legacy units without canonical max HP retain the historical live-state override.
+      if (!Number.isFinite(cu_a.canonicalEffectiveMaxHp)) cu_a.health = a.hp;
+      if (!Number.isFinite(cu_d.canonicalEffectiveMaxHp)) cu_d.health = d.hp;
 
       // FACING (SS5l) for the instant/skip resolve too: classify where the
       // attacker strikes relative to the defender's facing so flank/rear

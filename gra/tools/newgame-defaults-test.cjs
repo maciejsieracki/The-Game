@@ -46,6 +46,7 @@ const EXPECTED_GRID = {
 const EXPECTED_ADV = {
   'Wymagaj rozpatrzenia ofert handlowych przed końcem tury': 'Włączona',
   'Bitwy': 'Bitwa ręczna i automatyczna',
+  'Długość bitwy': 'Normalna (×2 PŻ)',
   'Koszty budynków': 'Normalny',
   'Koszty jednostek': 'Normalny',
   'Wzrost ludności': 'Normalny',
@@ -62,6 +63,7 @@ const EXPECTED_ADV = {
 /** Parametry startu gry (window.__params.advanced) dla świeżego profilu = tabela domyślnych. */
 const EXPECTED_PARAMS_ADVANCED = {
   battleAlwaysManual: true,
+  battleLengthPace: 'normalna',
   ruchSwiataPace: 'normalny',
   buildingCostPace: 'normalny',
   wzrostLudnosciPace: 'normalny',
@@ -253,7 +255,7 @@ async function main() {
     console.log('== 3. krok Start: podsumowanie + parametry startu');
     await gotoStep(a.page, 'Start');
     const summary = await a.page.evaluate(() => (document.querySelector('.civ-newgame')?.textContent || ''));
-    for (const needle of ['Bitwa ręczna i automatyczna', 'Moc + dominacja', 'Standardowy', 'Normalny']) {
+    for (const needle of ['Bitwa ręczna i automatyczna', 'Długość bitwy', 'Normalna (×2 PŻ)', 'Moc + dominacja', 'Standardowy', 'Normalny']) {
       check(`krok Start zawiera „${needle}"`, summary.includes(needle));
     }
     // Krok 5 (Start) sam wywołuje onStart(params) przy renderze (newGameFlow.ts ~l.2271) — nie ma już przycisku nav.
