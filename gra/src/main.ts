@@ -23283,9 +23283,16 @@ async function boot(): Promise<void> {
       // ALLYUI r4 (zrzut na żywo): „wspolna_wojna" od AI nie ma wyceny PW — bez tego wpadała w evaluateProposal
       // default („Nieznana akcja dyplomatyczna") i Przyjmij było zablokowane. Podgląd = czy oferta jest nadal aktualna.
       if (incoming && entry.actionId === 'wspolna_wojna') {
-        return sharedWarOfferStillActual(entry)
-          ? { accepted: true, reason: 'Wspólna wojna' }
-          : { accepted: false, reason: 'Wspólna wojna nie jest już możliwa — warunki się zmieniły' };
+        if (sharedWarOfferStillActual(entry)) return { accepted: true, reason: 'Wspólna wojna' };
+        const x = (entry.payload as { targetOwnerId?: number }).targetOwnerId;
+        // Powody ujawniają wyłącznie jawny stan gracza; wynik warunków AI pozostaje ukryty.
+        if (typeof x === 'number' && getDiploRelation(ME(), x).status === 'wojna') {
+          return { accepted: false, reason: 'Już prowadzisz wojnę z ' + ownerDiploLabel(x) };
+        }
+        if (typeof x === 'number' && isPeaceLockedBetween(ME(), x)) {
+          return { accepted: false, reason: 'Obowiązuje pokój. Nie możesz teraz wypowiedzieć tej wojny.' };
+        }
+        return { accepted: false, reason: 'Wspólna wojna nie jest już możliwa — warunki się zmieniły' };
       }
       if (incoming) {
         const playerAccept = previewIncomingPlayerAccept(
