@@ -183,8 +183,8 @@ async function main() {
     ok(tip.includes("if (key === 'stadnina' && !hexHasHorseDeposit({ nakladka, zloze })) {"),
       'hexContextTooltip.ts: bramka stadniny poza złożem obecna');
     const json = fs2.readFileSync(path.resolve(__dirname, '..', 'data', 'terrain-improvements.json'), 'utf8');
-    ok(json.includes('od epoki Żelaza (3) także bez złoża'),
-      'terrain-improvements.json: warunek stadniny podaje epokę Żelaza (3)');
+    ok(json.includes('Poza złożem — dopiero od epoki Żelaza,'),
+      'terrain-improvements.json: warunek stadniny podaje epokę Żelaza jako próg poza złożem');
   }
 
   try { fs.unlinkSync(ENTRY); } catch (_) { /* ignore */ }
