@@ -21040,7 +21040,7 @@ async function boot(): Promise<void> {
         // Keep shared-war offers from undiscovered owners in the negotiation table, but do
         // not expose a blocking inbox card until the audience entry guard can open them.
         if (n.actionId === 'wspolna_wojna'
-          && !diplomacyAudienceHasDiscoveredOwner(aiOwnerId, getDiplomaticContacts())) continue;
+          && !getDiplomaticContacts().has(aiOwnerId)) continue;
         events.push({
           id: n.id,
           icon: '\u{1F91D}',
@@ -21186,7 +21186,7 @@ async function boot(): Promise<void> {
         if (dismissedSidePanelEventIds.has(n.id)) continue;
         const aiOwnerId = isMe(n.proposerOwnerId) ? n.responderOwnerId : n.proposerOwnerId;
         if (n.actionId === 'wspolna_wojna'
-          && !diplomacyAudienceHasDiscoveredOwner(aiOwnerId, getDiplomaticContacts())) continue;
+          && !getDiplomaticContacts().has(aiOwnerId)) continue;
         out.push({ id: n.id, ownerId: aiOwnerId });
       }
       return out;
