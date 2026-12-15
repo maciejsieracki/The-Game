@@ -724,8 +724,8 @@
         "tekst": "Zachowuje przewagę taktyczną przeciw włócznikom również w starciach morskich."
       },
       {
-        "tytul": "Pancerz 0",
-        "tekst": "Brak opancerzenia sprawia, że jest wrażliwa na silne uderzenia przeciwnika."
+        "tytul": "Pancerz 2",
+        "tekst": "Pancerz 2 zmniejsza otrzymywane obrażenia od trafień przeciwnika."
       }
     ]
   },
@@ -1600,8 +1600,8 @@
         "tekst": "Największy zapas amunicji w tej grupie, pozwalający razić przeciwnika wielokrotnie."
       },
       {
-        "tytul": "Niski koszt (8 pieniędzy)",
-        "tekst": "Bardzo tania jednostka dystansowa dostępna od epoki Brąz."
+        "tytul": "Koszt zależny od tempa",
+        "tekst": "Kwota rekrutacji zależy od wybranego tempa kosztów jednostek."
       }
     ]
   },

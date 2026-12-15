@@ -353,7 +353,7 @@ function _legacyBuildUnitInfoCard(
   commitSection(card, combat);
 
   const economy = appendSection('Koszty i utrzymanie');
-  appendRow(economy, 'Koszt Pieniądza', unit['Pieniądz (koszt)']);
+  appendRow(economy, unit.Jednostka === 'Procarz (Huaracoc)' ? 'Koszt przed mnożnikami' : 'Koszt Pieniądza', unit['Pieniądz (koszt)']);
   appendRow(economy, 'Koszt surowca', hasValue(unit.Surowiec)
     ? `${text(unit.Surowiec)} × ${text(unit['Surowiec (ilość)'])}` : null);
   const pace = biezacyKosztJednostekPace();
