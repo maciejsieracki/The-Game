@@ -15601,9 +15601,9 @@ export class BattleScene {
   /**
    * Baner dowodcow (commanderPanel) nie moze zaslaniac blokow gornego paska (lewy: tura/predkosc/pauza;
    * prawy: zebatka/Pomin do wyniku/Wycofaj sie) ani lewej kolumny rostera. Szerokosc i pozycja liczone
-   * z realnych rectow: gdy w gornym wierszu baner da sie wycentrowac przy skali >= 0,7 naturalnej szerokosci
-   * (transform: scale, max 760 px), zostaje w gornym wierszu; w przeciwnym razie schodzi pod pasek i zajmuje
-   * wolna przestrzen od prawej krawedzi rostera do prawej krawedzi okna (skala dopasowana do tej szerokosci).
+   * z realnych rectow: centruj w rzeczywistym korytarzu miedzy blokami akcji, a nie wzgledem okna.
+   * To zachowuje gorny wiersz, gdy lewy i prawy blok maja rozne szerokosci; dopiero gdy panel nie miesci
+   * sie tam czytelnie przy skali >= 0,7 naturalnej szerokosci (max 760 px), schodzi pod pasek.
    */
   private _syncCommanderPanelLayout(): void {
     const panel = this._commanderPanel;
@@ -15614,13 +15614,17 @@ export class BattleScene {
     const TOP_ROW_MAX = 760;
     const TOP_ROW_MIN_SCALE = 0.7;
     const vw = window.innerWidth;
-    const cx = vw / 2;
     const barRect = bar.getBoundingClientRect();
     const leftBlock = bar.children[0] as HTMLElement | undefined;
     const rightBlock = bar.children[bar.children.length - 1] as HTMLElement | undefined;
     const leftEdge = leftBlock ? leftBlock.getBoundingClientRect().right : 0;
     const rightEdge = rightBlock ? rightBlock.getBoundingClientRect().left : vw;
-    const halfTop = Math.min(cx - leftEdge, rightEdge - cx) - GAP;
+    // Korytarz moze byc przesuniety od srodka okna (np. asymetryczne akcje po lewej i prawej).
+    // Liczenie po mniejszej polowie wzgledem cx niepotrzebnie spycha panel pod HUD i nad mape.
+    const laneLeft = Math.min(vw - GAP, Math.max(GAP, leftEdge + GAP));
+    const laneRight = Math.max(laneLeft, Math.min(vw - GAP, rightEdge - GAP));
+    const laneWidth = laneRight - laneLeft;
+    const laneCenter = laneLeft + laneWidth / 2;
     // Tresc banera (dwie karty dowodcow + zegar) ma naturalna szerokosc. Gdy nie miesci sie w wolnym
     // miejscu, skalowany jest CALY baner (transform: scale), a nie tylko ramka: inaczej karta wychodzi
     // poza baner i zaslania zebatke / Pomin / Wycofaj sie.
@@ -15628,10 +15632,10 @@ export class BattleScene {
     panel.style.maxWidth = 'none';
     const natural = panel.getBoundingClientRect().width;
     if (natural <= 0) return;
-    const topScale = Math.min(1, Math.min(TOP_ROW_MAX, 2 * halfTop) / natural);
+    const topScale = Math.min(1, TOP_ROW_MAX / natural, laneWidth / natural);
     if (topScale >= TOP_ROW_MIN_SCALE) {
       panel.style.top = '12px';
-      panel.style.left = '50%';
+      panel.style.left = Math.round(laneCenter) + 'px';
       panel.style.transformOrigin = 'center top';
       panel.style.transform = `translateX(-50%) scale(${Math.floor(topScale * 100) / 100})`;
       return;
