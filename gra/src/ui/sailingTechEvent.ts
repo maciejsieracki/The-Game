@@ -3,7 +3,7 @@ import { openTechEventCard } from './woodTechCardRoute';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
 
 const imageAlt = 'Drewniany statek z epoki brązu przy nabrzeżu.';
-const imageSha256 = '57989c625b16381a5a499c67791fc95969ebd808cb54e8bc06eb9292b3001087';
+const imageSha256 = 'b12e6aaf45c241a99afa0fb5ee833e53cd646ddc5092554cf0d4cfeef430c036';
 
 /** WEB-1 #20: completion presentation only; the engine owns every unlock. */
 export function mountSailingTechEvent(

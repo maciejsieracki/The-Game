@@ -40,14 +40,19 @@ function ensureSeaPeoplesRouteStyles(): void {
   document.head.appendChild(style);
 }
 
+/** Artwork is mounted before the journal title on each panel refresh. */
+export function createSeaPeoplesImage(): HTMLImageElement {
+  const image = document.createElement('img');
+  image.className = 'sp-sea-peoples-image';
+  image.src = fleetImage;
+  image.alt = 'Flota na horyzoncie widziana ze strażnicy.';
+  return image;
+}
+
 /** One journal row; its content is retained across the side panel's periodic DOM refresh. */
 export function createSeaPeoplesDescription(returnFocus: (id: string) => void): HTMLElement {
   const section = document.createElement('section');
   section.className = 'sp-sea-peoples';
-  const image = document.createElement('img');
-  image.src = fleetImage;
-  image.alt = 'Flota na horyzoncie widziana ze strażnicy.';
-  section.appendChild(image);
 
   const history = document.createElement('p');
   history.textContent = 'U schyłku epoki brązu egipskie kroniki wspominają o grupach nazywanych dziś Ludami Morza. Część osiedlała się na nowych ziemiach, część napadała na wybrzeża; nie wiemy dokładnie, skąd przybyły ani co je połączyło.';
