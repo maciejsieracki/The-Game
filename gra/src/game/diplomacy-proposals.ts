@@ -38,6 +38,8 @@ import { resolveWarPeaceProfile, evaluatePeaceAiGate } from './diplomacy-war-pea
 import type { PeaceMilitaryPosition } from './diplomacy-military-strength';
 import { peaceProposalBlocked, PEACE_PROPOSAL_MIN_WAR_TURNS } from './diplomacy-peace-proposal-timing';
 import { warWearinessLevel, wearinessPeaceCashPn, peacePwPointsByPowerRatio, type PeacePwPowerSplit, type PeacePowerSplitInfo } from './war-weariness';
+import { evaluateWarHelpTerms } from './diplomacy-war-help';
+import { decideNewSharedWar } from './diplomacy-new-shared-war';
 import type { Player } from '../types/player';
 import { TypCywilizacji } from '../types/player';
 import {
@@ -108,7 +110,10 @@ export type ProposalActionId =
   | 'rozejm'
   /** ALLY1C: AI→gracz „wspólna wojna przeciw X" (payload.targetOwnerId = X). Akceptacja = gracz wypowiada wojnę X
    * bez kary Wiarygodności + Zaufanie +90 dla pary (efekt w main.ts applyProposalOutcome). */
-  | 'wspolna_wojna';
+  | 'wspolna_wojna'
+  | 'wspolna_wojna_nowa'
+  /** R46: helper joins a specific already-active ally war; payload.warHelpTargetOwnerId = enemy. */
+  | 'pomoc_wojnie';
 
 export interface ProposalPayload {
   /** NAP: 10–20 tur (terminowy); 0 lub brak po UI „bezterminowy” → wygasaTura null */
@@ -179,6 +184,12 @@ export interface ProposalPayload {
   treatyTurns?: number;
   /** Ultimatum wojenne — odmowa respondenta = casus belli (wypowiedzenie wojny przez proponenta). */
   warThreat?: boolean;
+  /** R46: target of the already-active war being joined; never a new-war declaration. */
+  warHelpTargetOwnerId?: number;
+  /** R46: beneficiary pays the helper; remains stable through counteroffers. */
+  warHelpPayerOwnerId?: number;
+  /** R46: new shared-war proposal target (both parties are at peace before consent). */
+  sharedWarNewTargetOwnerId?: number;
 }
 
 export interface DiplomaticProposal {
@@ -262,6 +273,20 @@ export interface ProposalEvalContext {
    * (sojusz, NAP, przemarsz, wasal — flaga `parytet` w diplomacy-acceptance-points.json). Brak = bramka parytetu pominięta.
    */
   treatyPower?: { powerPlayer: number; powerOther: number };
+  /** R46: live-war eligibility and exact minimum benefit for the named war. */
+  warHelp?: {
+    targetOwnerId: number;
+    helperOwnerId: number;
+    beneficiaryOwnerId: number;
+    payerOwnerId: number;
+    warActive: boolean;
+    allied: boolean;
+    helperAlreadyAtWarWithTarget: boolean;
+    warDeclarationAllowed: boolean;
+    peaceLocked: boolean;
+    minimumBenefitPn: number;
+  };
+  newSharedWar?: { targetOwnerId: number; legalForBoth: boolean; aiReady: boolean };
   /** Realne sąsiedztwo terytorialne (granica lądowa) + obie strony >2 miasta. */
   karaWspolnaGranica?: boolean;
   /** Benchmark wartości handlu (fair value) */
@@ -2637,6 +2662,42 @@ function evaluateProposalImpl(
       return { accepted: true, reason: `Wchłonięcie zaakceptowane (${koszt} ¤)` };
     }
 
+    case 'pomoc_wojnie': {
+      // AI ocenia prośbę gracza o dołączenie do konkretnej, już trwającej wojny.
+      // Kontekst live jest ponownie budowany przez main.ts; ta akcja nie tworzy nowej wojny.
+      const help = ctx.warHelp;
+      if (!help || typeof payload.warHelpTargetOwnerId !== 'number' || typeof payload.warHelpPayerOwnerId !== 'number') {
+        return { accepted: false, pwBalance: -1, reason: 'Pomoc w wojnie nie jest już legalna — warunki się zmieniły' };
+      }
+      const { givePn, receivePn } = resolveProposalPn(payload, pnOpts);
+      const terms = evaluateWarHelpTerms({
+        eligibility: {
+          hasAlliance: help.allied, warIsActive: help.warActive, targetOwnerId: help.targetOwnerId,
+          helperOwnerId: help.helperOwnerId, beneficiaryOwnerId: help.beneficiaryOwnerId,
+          helperAlreadyAtWarWithTarget: help.helperAlreadyAtWarWithTarget,
+          warDeclarationAllowed: help.warDeclarationAllowed, peaceLocked: help.peaceLocked,
+        },
+        targetOwnerId: payload.warHelpTargetOwnerId,
+        payerOwnerId: payload.warHelpPayerOwnerId,
+        proposerOwnerId,
+        givePn,
+        receivePn,
+        minimumBenefitPn: help.minimumBenefitPn,
+        payerOffersItems: help.payerOwnerId === proposerOwnerId
+          ? (payload.giveItems?.length ?? 0) > 0
+          : (payload.receiveItems?.length ?? 0) > 0,
+      });
+      return { ...terms, oneShotTrade: terms.accepted };
+    }
+
+    case 'wspolna_wojna_nowa': {
+      const request = ctx.newSharedWar;
+      if (!request || request.targetOwnerId !== payload.sharedWarNewTargetOwnerId) return { accepted: false, reason: 'Nieaktualny cel nowej wspólnej wojny' };
+      const decision = decideNewSharedWar({ aiReady: request.aiReady, bothPeaceful: true, allied: true, bothDeclarationsLegal: request.legalForBoth });
+      if (!decision.accepted) return { accepted: false, reason: decision.reason };
+      return { accepted: true, reason: 'AI akceptuje wspólną deklarację nowej wojny' };
+    }
+
     default:
       return { accepted: false, reason: 'Nieznana akcja dyplomatyczna' };
   }
@@ -2974,7 +3035,10 @@ export function resolvePlayerAcceptsAiPending(
   // TEN SAM nośnik dopłaty D co wiersz okna (attachTreatyCarrier z zapasów GRACZA) albo odmowę, gdy zapasów brak.
   opts?: { atWar?: boolean; hasTradeTech?: (ownerId: number) => boolean; tradeEra?: number; carrierCtx?: ProposalEvalContext },
 ): ProposalEvalResult {
-  const result = resolvePlayerAcceptsAiPendingBase(pending, turn, difficulty, opts);
+  const result = resolvePlayerAcceptsAiPendingBase(pending, turn, difficulty, {
+    ...opts,
+    warHelp: opts?.carrierCtx?.warHelp,
+  });
   return applyTreatyCarrierToAiAcceptance(pending, difficulty, opts?.carrierCtx, result);
 }
 
@@ -3021,7 +3085,12 @@ function resolvePlayerAcceptsAiPendingBase(
   pending: PendingProposal,
   turn: number,
   difficulty: GameDifficulty,
-  opts?: { atWar?: boolean; hasTradeTech?: (ownerId: number) => boolean; tradeEra?: number },
+  opts?: {
+    atWar?: boolean;
+    hasTradeTech?: (ownerId: number) => boolean;
+    tradeEra?: number;
+    warHelp?: ProposalEvalContext['warHelp'];
+  },
 ): ProposalEvalResult {
   const { actionId, fromOwnerId, toOwnerId, payload } = pending;
   if (opts?.atWar === true) {
@@ -3037,6 +3106,39 @@ function resolvePlayerAcceptsAiPendingBase(
       // ALLY1C: akceptacja przez gracza = wypowiedzenie wojny X (efekt skutkowy w main.ts). Bramki
       // (czy oferta może powstać) sprawdza evaluateSharedWarOfferToPlayer przed wstawieniem na stół.
       return { accepted: true, reason: 'Wspólna wojna' };
+    }
+    case 'pomoc_wojnie': {
+      const help = opts?.warHelp;
+      if (!help || typeof payload.warHelpTargetOwnerId !== 'number' || typeof payload.warHelpPayerOwnerId !== 'number') {
+        return { accepted: false, pwBalance: -1, reason: 'Pomoc w wojnie nie jest już legalna — warunki się zmieniły' };
+      }
+      const pnOpts: ResolveProposalPnOptions = {
+        difficulty,
+        proposerOwnerId: fromOwnerId,
+        playerOwnerId: 0,
+        actionId,
+        tradeEra: opts?.tradeEra,
+        ...proposalPnTurnsMultiplier(payload),
+      };
+      const { givePn, receivePn } = resolveProposalPn(payload, pnOpts);
+      const terms = evaluateWarHelpTerms({
+        eligibility: {
+          hasAlliance: help.allied, warIsActive: help.warActive, targetOwnerId: help.targetOwnerId,
+          helperOwnerId: help.helperOwnerId, beneficiaryOwnerId: help.beneficiaryOwnerId,
+          helperAlreadyAtWarWithTarget: help.helperAlreadyAtWarWithTarget,
+          warDeclarationAllowed: help.warDeclarationAllowed, peaceLocked: help.peaceLocked,
+        },
+        targetOwnerId: payload.warHelpTargetOwnerId,
+        payerOwnerId: payload.warHelpPayerOwnerId,
+        proposerOwnerId: fromOwnerId,
+        givePn,
+        receivePn,
+        minimumBenefitPn: help.minimumBenefitPn,
+        payerOffersItems: help.payerOwnerId === fromOwnerId
+          ? (payload.giveItems?.length ?? 0) > 0
+          : (payload.receiveItems?.length ?? 0) > 0,
+      });
+      return { ...terms, oneShotTrade: terms.accepted };
     }
     case 'nap': {
       // PARYTET (rule_108) — R-DYPLO-PAKT-WETO-EKSPANSJA-Q1, zapis JAWNY, żeby asymetria

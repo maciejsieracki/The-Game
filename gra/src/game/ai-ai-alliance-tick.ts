@@ -25,6 +25,7 @@
  * (gracz i sojusze z graczem poza limitem); wołający podaje `alliancesCount` dla owners.
  */
 import aiAiTreatyParamsJson from '../../data/ai-ai-treaty-params.json';
+import { getAllianceDifficulty, shouldPrioritizeAntiPlayerAlliance, shouldDeferAiAiAllianceForPlayer } from './alliance-difficulty';
 import { evaluateTreatyOffer } from './ai-ai-treaty-evaluate';
 import type {
   AiAiTreatyEvalContext,
@@ -123,8 +124,14 @@ export interface AiAiAlliancePlanInput {
   treasury: ReadonlyMap<number, number>;
   /** Limit sojuszy na cywilizację; domyślnie aiAiMaxSojuszyNaCywilizacje(). */
   maxSojuszy?: number;
+  /** Opcjonalny limit per owner (np. mechanika zależna od epoki); domyślnie bierze maxSojuszy. */
+  maxSojuszyDlaOwner?: (ownerId: number) => number;
   /** Co ile tur ponawia proponent z 1 sojuszem; domyślnie aiAiAlliancePonowneProbyTur(). */
   ponowneProbyTur?: number;
+  /** R46: wszystkie ownerId foteli ludzkich, żeby preferencja nie zakładała stałego ID 0. */
+  humanOwnerIds?: readonly number[];
+  /** R46: proposers with an outstanding player-first offer for this turn. */
+  playerProposalPendingOwners?: ReadonlySet<number>;
   /** Domyślnie evaluateTreatyOffer (E1); wstrzykiwalne tylko w testach (mutanty). */
   evaluate?: (ctx: AiAiTreatyEvalContext) => AiAiTreatyEvalResult;
   /**
@@ -162,6 +169,7 @@ export interface AiAiAlliancePlanResult {
 export function planAiAiAllianceTickFull(input: AiAiAlliancePlanInput): AiAiAlliancePlanResult {
   const evaluate = input.evaluate ?? evaluateTreatyOffer;
   const maxSojuszy = input.maxSojuszy ?? aiAiMaxSojuszyNaCywilizacje();
+  const maxDlaOwner = (ownerId: number): number => input.maxSojuszyDlaOwner?.(ownerId) ?? maxSojuszy;
   const ponowne = input.ponowneProbyTur ?? aiAiAlliancePonowneProbyTur();
   const treasury = new Map<number, number>(input.treasury);
   const counts = new Map<number, number>(input.alliancesCount);
@@ -178,8 +186,9 @@ export function planAiAiAllianceTickFull(input: AiAiAlliancePlanInput): AiAiAlli
   const liczba = (oid: number): number => counts.get(oid) ?? 0;
 
   for (const p of owners) {
+    if (shouldDeferAiAiAllianceForPlayer(getAllianceDifficulty(), input.playerProposalPendingOwners?.has(p) === true)) continue;
     const ileP = liczba(p);
-    if (ileP >= maxSojuszy) continue;
+    if (ileP >= maxDlaOwner(p)) continue;
     // 0 sojuszy: próba co turę; 1 sojusz: próba tylko co `ponowne` tur (rzadziej, bez dodatkowego stanu).
     if (ileP >= 1 && (ponowne <= 0 || input.turn % ponowne !== 0)) continue;
 
@@ -188,7 +197,7 @@ export function planAiAiAllianceTickFull(input: AiAiAlliancePlanInput): AiAiAlli
     const sideP = input.sideOf(p);
     for (const t of owners) {
       if (t === p || zawartePary.has(kluczPary(p, t))) continue;
-      if (liczba(t) >= maxSojuszy) continue;
+      if (liczba(t) >= maxDlaOwner(t)) continue;
       if (!input.pairPrefilter(p, t)) continue;
       const info = input.pairInfo(p, t);
       if (info.warStatus === 'wojna' || info.warStatus === 'rozejm') continue;
@@ -196,7 +205,9 @@ export function planAiAiAllianceTickFull(input: AiAiAlliancePlanInput): AiAiAlli
       const sideT = input.sideOf(t);
       const sharesEnemy = sideP.enemies.some(x => sideT.enemies.includes(x));
       // R-WEB-AI-AI-COALITION-ANTI-LEADER-Q1: premia koalicji wyprzedza willingness (tylko kolejność celu).
-      const premia = maPremieKoalicji(p, t, input.koalicja) || (input.preferowanyCel?.(p, t) ?? false);
+      const premia = maPremieKoalicji(p, t, input.koalicja)
+        || shouldPrioritizeAntiPlayerAlliance(getAllianceDifficulty(), sideP.enemies, sideT.enemies, input.humanOwnerIds ?? [])
+        || (input.preferowanyCel?.(p, t) ?? false);
       const kandydat = { t, premia, willingness: info.willingness, sharesEnemy, info };
       if (
         best === null

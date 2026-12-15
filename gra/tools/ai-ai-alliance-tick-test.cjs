@@ -72,6 +72,7 @@ function makeInput(o) {
     }),
     treasury: new Map(o.treasury || o.owners.map(x => [x, 500])),
     maxSojuszy: o.maxSojuszy,
+    maxSojuszyDlaOwner: o.maxSojuszyDlaOwner,
     ponowneProbyTur: o.ponowne,
     evaluate: o.real ? undefined : (o.evaluate || ACCEPT_ALL),
   };
@@ -112,6 +113,23 @@ function runSuite(M) {
     const max = Math.max(...recount.values());
     if (max > 2) return `max sojuszy ${max} > 2`;
     if (pairs.size < 2) return 'za mało sojuszy (test bez treści)';
+    return true;
+  });
+
+  check('S2b limit per owner: Kamień jeden, Brąz bez limitu', () => {
+    const owners = [1, 2, 3, 4, 5];
+    const pairs = new Set();
+    const counts = new Map(owners.map(x => [x, 0]));
+    for (const turn of [1, 2, 3, 4, 5, 6]) {
+      const r = M.planAiAiAllianceTickFull(makeInput({
+        turn, owners, counts, pairs, maxSojuszy: 2,
+        maxSojuszyDlaOwner: owner => owner === 1 ? 1 : Number.MAX_SAFE_INTEGER,
+      }));
+      for (const a of r.accepted) pairs.add(a.proposer < a.target ? `${a.proposer}_${a.target}` : `${a.target}_${a.proposer}`);
+      for (const [k, v] of r.alliancesCountPo) counts.set(k, v);
+    }
+    if ((counts.get(1) ?? 0) > 1) return `Stone alliances ${counts.get(1)} > 1`;
+    if (Math.max(...owners.slice(1).map(oid => counts.get(oid) ?? 0)) <= 1) return 'Bronze owners did not demonstrate no-cap behavior';
     return true;
   });
 
@@ -272,8 +290,8 @@ function main() {
 
   const mutants = {
     M1_limit_removed: [
-      ['if (ileP >= maxSojuszy) continue;', 'if (false) continue;'],
-      ['if (liczba(t) >= maxSojuszy) continue;', 'if (false) continue;'],
+      ['if (ileP >= maxDlaOwner(p)) continue;', 'if (false) continue;'],
+      ['if (liczba(t) >= maxDlaOwner(t)) continue;', 'if (false) continue;'],
     ],
     M2_war_gate_removed: [
       ["if (info.warStatus === 'wojna' || info.warStatus === 'rozejm') continue;", "if (info.warStatus === 'rozejm') continue;"],
@@ -291,7 +309,7 @@ function main() {
       ['if (D > have) continue;', ''],
     ],
     M7_proposer_limit_off_by_one: [
-      ['if (ileP >= maxSojuszy) continue;', 'if (ileP > maxSojuszy) continue;'],
+      ['if (ileP >= maxDlaOwner(p)) continue;', 'if (ileP > maxDlaOwner(p)) continue;'],
     ],
     M8_has_alliance_gate_removed: [
       ['if (info.hasAlliance) continue;', ''],

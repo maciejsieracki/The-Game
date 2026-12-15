@@ -13,6 +13,7 @@
 
 import { formatTurCountAcc } from '../ui/formatPl';
 import { scalePenaltyForWarLevel } from './diplomacy-war-level';
+import { getAllianceDifficulty, prioritizeAllianceProposalCommands } from './alliance-difficulty';
 import type { GameMap } from '../types/map';
 import type { Hex }     from '../types/hex';
 import { Nakladka }     from '../types/hex';
@@ -6726,6 +6727,8 @@ export const AI_MAJOR_EARLY_NO_WAR_TURNS = 25;
 export interface RelacjaWejscie {
   /** Id cywilizacji partnera (klucz silnikowy, np. 'rzym-1'). */
   partnerId: string;
+  /** R46: identyfikuje partnera ludzkiego niezależnie od numeru ownera (hot-seat included). */
+  isHumanPartner?: boolean;
   /** R-WEB-WAR-AGGRESSOR-FLAG-Q1: partner ma aktywną flagę agresora (main.ts: czyAgresorAktywny). */
   celAgresorAktywny?: boolean;
   /** ALLY1A (Q118=A): z partnerem trwa wspólna wojna — wymóg Relacji na sojusz zniesiony, Zaufanie zostaje. */
@@ -8017,7 +8020,11 @@ export function decideAIDiplomacy(
     // Neutralne/przyjazne relacje, niespełnione progi → AI nie interweniuje dyplomatycznie.
   }
 
-  return komendy;
+  return prioritizeAllianceProposalCommands(
+    getAllianceDifficulty(),
+    komendy,
+    targetId => inp.relacje.some(rel => rel.partnerId === targetId && rel.isHumanPartner === true),
+  );
 }
 
 /**

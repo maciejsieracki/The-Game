@@ -232,6 +232,9 @@ export type HitMode = 'losowe' | 'pewne';
  */
 export type DiplomacyWarLevelOption = 'latwa' | 'normalna' | 'trudna';
 
+/** R46 Kreator „Sojusze”: niezależny poziom relacji AI z graczem. */
+export type AllianceDifficultyOption = 'latwy' | 'normalny' | 'trudny';
+
 /** R-WEB-CULT-REL-IMPL-Q1: ustawienie „Kultura i religia” (MUSI być zgodne z `game/culture-religion-level.ts`). */
 export type KulturaReligiaOption = 'latwy' | 'normalny' | 'trudny';
 
@@ -257,6 +260,8 @@ export interface NewGameAdvancedOptions {
    * = 'latwa'. / EN: diplomacy war level; missing = 'latwa'.
    */
   diplomacyWarLevel?: DiplomacyWarLevelOption;
+  /** R46 Kreator: easy priorytetowo traktuje gracza, hard organizuje AI przeciw graczowi; brak = normalny legacy. */
+  allianceDifficulty?: AllianceDifficultyOption;
   /**
    * R-WEB-CULT-REL-IMPL-Q1 „Kultura i religia”: Mały wpływ (łatwy, domyślnie) / Neutralny (normalny)
    * / Duży wpływ (trudny). Brak pola (zapisy sprzed zmiany) = tryb zgodności (bez linii Prawa).
@@ -312,6 +317,7 @@ const DEFAULT_ADVANCED: NewGameAdvancedOptions = {
   hitMode: 'pewne',
   wzrostSurowcowZEpoka: false,
   diplomacyWarLevel: 'latwa',
+  allianceDifficulty: 'normalny',
   kulturaReligiaLevel: 'latwy',
   kulturaReligiaLevelAI: 'latwy',
   victoryMode: 'moc_i_dominacja',
@@ -418,6 +424,10 @@ function migrateAdvanced(raw: Record<string, unknown>): NewGameAdvancedOptions {
   base.diplomacyWarLevel = raw.diplomacyWarLevel === 'normalna' || raw.diplomacyWarLevel === 'trudna'
     ? raw.diplomacyWarLevel
     : 'latwa';
+  // Brak pola w starych zapisach zachowuje dotychczasowe relacje.
+  base.allianceDifficulty = raw.allianceDifficulty === 'latwy' || raw.allianceDifficulty === 'trudny'
+    ? raw.allianceDifficulty
+    : 'normalny';
   // R-WEB-CULT-REL-IMPL-Q1: brak/zła wartość = Mały wpływ (łatwy) — nowa gra domyślnie.
   base.kulturaReligiaLevel = raw.kulturaReligiaLevel === 'normalny' || raw.kulturaReligiaLevel === 'trudny'
     ? raw.kulturaReligiaLevel
@@ -2145,6 +2155,14 @@ function advancedSettingRows(): AdvSettingRow[] {
       setIdx: (i) => { advOpts.diplomacyWarLevel = i === 2 ? 'trudna' : i === 1 ? 'normalna' : 'latwa'; },
     },
     {
+      key: 'allianceDifficulty',
+      lbl: 'Sojusze',
+      hint: 'Niezależna od trudności gry opcja zachowania AI wobec gracza. Łatwy: AI w pierwszej kolejności rozważa sojusz z graczem. Normalny: dotychczasowe relacje i kolejność. Trudny: AI priorytetowo organizuje sojusze przeciw graczowi. Legalność, wymagania epoki i limity pozostają bez zmian.',
+      opts: ['Łatwy', 'Normalny', 'Trudny'],
+      getIdx: () => (advOpts.allianceDifficulty === 'trudny' ? 2 : advOpts.allianceDifficulty === 'latwy' ? 0 : 1),
+      setIdx: (i) => { advOpts.allianceDifficulty = i === 0 ? 'latwy' : i === 2 ? 'trudny' : 'normalny'; },
+    },
+    {
       key: 'kulturaReligiaLevel',
       lbl: 'Kultura i religia — dla gracza',
       hint: 'Ile kultura i religia wpływają na Szczęście i Prawo Twoich miast (każda linia osobno; epoka 1 → epoka 3). Mały wpływ (łatwy, domyślnie): od −10 do +10 → od −23 do +23. Neutralny (normalny): od −15 do +5 → od −28 do +18. Duży wpływ (trudny): od −20 do 0 → od −33 do +13. Minus i plus rosną o tę samą wartość w każdej epoce. Ustawienie dla komputera jest osobne.',
@@ -2652,6 +2670,7 @@ function renderGenStep(host: HTMLElement): void {
       ['Zasięg ruchu', ruchSwiataLabel],
       ['Trudność miast-państw', csLabel],
       ['Dyplomacja i wojna', p.advanced.diplomacyWarLevel === 'trudna' ? 'Trudna (kary ×3, bonusy ÷3)' : p.advanced.diplomacyWarLevel === 'normalna' ? 'Normalna (kary ×2, bonusy ÷2)' : 'Łatwa (jak dotąd)'],
+      ['Sojusze', p.advanced.allianceDifficulty === 'latwy' ? 'Łatwy (AI priorytetowo rozważa gracza)' : p.advanced.allianceDifficulty === 'trudny' ? 'Trudny (AI preferuje sojusze przeciw graczowi)' : 'Normalny (dotychczasowe relacje)'],
       ['Kultura i religia (gracz)', p.advanced.kulturaReligiaLevel === 'trudny' ? 'Duży wpływ (trudny)' : p.advanced.kulturaReligiaLevel === 'normalny' ? 'Neutralny (normalny)' : 'Mały wpływ (łatwy)'],
       ['Kultura i religia (komputer)', (p.advanced.kulturaReligiaLevelAI ?? p.advanced.kulturaReligiaLevel) === 'trudny' ? 'Duży wpływ (trudny)' : (p.advanced.kulturaReligiaLevelAI ?? p.advanced.kulturaReligiaLevel) === 'normalny' ? 'Neutralny (normalny)' : 'Mały wpływ (łatwy)'],
       ['Limit miast zakładanych (baza)', cityLimitLabel],
