@@ -39,6 +39,8 @@ export interface BattleSummarySide {
   totalBefore: number;
   totalAfter: number;
   totalDead: number;
+  /** Rzeczywiste, nieujemne HP utracone przez tę stronę w tej bitwie. */
+  totalHpLoss: number;
 }
 
 /**
@@ -70,6 +72,8 @@ export interface PostBattleSummaryData {
   obronca: BattleSummarySide;
   /** Strona gracza sterowana przez UI; role pozostają opisem przebiegu walki. */
   playerSide?: 'atk' | 'def';
+  /** Widoczność automatycznego bilansu HP w podsumowaniu. */
+  showTotalHpLoss: boolean;
   /** Krótki opis łupu (np. „+16 Pieniądz, +2 Brąz”) — tylko gdy gracz wygrał. */
   lootNote?: string;
   /** Linia „Unicestwienie” — tylko gdy limit odwrotów zniszczył armię tej bitwy. */
@@ -97,6 +101,8 @@ export interface BuildBattleSummaryInput {
   defBefore: BattleUnitBeforeSnap[];
   lookupHp: (id: string) => number | null;
   playerSide?: 'atk' | 'def';
+  /** Nadpisz domyślną widoczność dla ręcznego szturmu. */
+  showTotalHpLoss?: boolean;
   /** LINIA-UNICESTWIENIE: wynik applyPostBattleMap (liczniki > 0 = unicestwienie tej strony). */
   annihilatedAtkUnits?: number;
   annihilatedDefUnits?: number;
@@ -151,11 +157,13 @@ function buildSideUnits(
   lookupHp: (id: string) => number | null,
 ): Omit<BattleSummarySide, 'label' | 'civLabel'> {
   const units: BattleSummaryUnitCard[] = [];
+  let totalHpLoss = 0;
 
   for (const snap of before) {
     const afterRaw = lookupHp(snap.id);
     const dead = afterRaw === null || afterRaw <= 0;
     const hpAfter = dead ? 0 : afterRaw;
+    totalHpLoss += Math.max(0, snap.hp - hpAfter);
     const hpBeforePct = pct(snap.hp, snap.maxHp);
     const hpAfterPct = dead ? 0 : pct(hpAfter, snap.maxHp);
     const lossPct = dead
@@ -185,6 +193,7 @@ function buildSideUnits(
     totalBefore: units.length,
     totalAfter: units.length - totalDead,
     totalDead,
+    totalHpLoss,
   };
 }
 
@@ -238,6 +247,7 @@ export function buildPostBattleSummary(input: BuildBattleSummaryInput): PostBatt
     atakujacy: atkSide,
     obronca: defSide,
     playerSide: input.playerSide ?? 'atk',
+    showTotalHpLoss: input.showTotalHpLoss ?? (input.mode === 'auto' || input.mode === 'szturm'),
     ...(annihilation ? { annihilation } : {}),
   };
 }

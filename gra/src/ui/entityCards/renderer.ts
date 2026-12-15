@@ -1257,6 +1257,57 @@ button.entity-card-civpedia-link:focus-visible{outline:2px solid var(--tg-focus-
   bottom:auto;z-index:3;min-width:0;padding:0 14px 12px;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8);}
 .entity-card-building .entity-card-title-row h2{min-width:0;overflow-wrap:anywhere;}
 /* R-BUDYNKI-KARTY-GRAFIKA-TEKST-OVERLAP-Q1 — BUILDING FLOW END */
+/* R58: wspólna oprawa pięciu rodzajów kart encji. Karta powiadomienia o badaniu ma
+   osobną oprawę i nie jest objęta tymi regułami; DOM, dane i akcje pozostają bez zmian. */
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2){
+  background:#0b141a;border-color:#c3a95b;color:#f2ecdd;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-diorama{
+  height:auto;overflow:visible;background:#0b141a;border-bottom:1px solid rgba(217,185,92,.42);}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-diorama::after{display:none;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-diorama-stage{
+  position:relative;inset:auto;width:auto;height:150px;margin:10px 10px 0;padding:0;
+  border-bottom:1px solid #c9ab52;background:radial-gradient(ellipse at center,#27343a,#111b22 75%);}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-diorama .entity-card-medallion{
+  width:120px;height:120px;max-width:100%;border:0;box-shadow:none;background:transparent;overflow:visible;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-medallion > svg,
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-medallion img,
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-medallion .unit-mini-canvas{
+  display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-diorama .entity-card-title-wrap{
+  position:relative;inset:auto;min-width:0;padding:18px 18px 14px;text-align:center;text-shadow:none;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-title-row,
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-header-chips{justify-content:center;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2):not(.entity-card--compact) .entity-card-title-row h2{
+  color:#efd17a;font-size:clamp(20px,4vw,27px);line-height:1.2;overflow-wrap:anywhere;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-body{
+  padding:16px clamp(14px,4vw,24px);}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-section-heading,
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-section-head{
+  color:#efd17a;font:600 17px/1.3 Georgia,'Times New Roman',serif;opacity:1;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-section-heading{
+  display:flex;align-items:center;gap:12px;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-section-heading::after{
+  content:'';height:1px;flex:1;background:#c9ab52;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-section-heading-label{flex:0 1 auto;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-row,
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-prose{
+  line-height:1.5;overflow-wrap:anywhere;}
+:is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-actions{flex-wrap:wrap;}
+@media (max-width:420px){
+  :is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-row{flex-wrap:wrap;}
+  :is(.entity-card-unit,.entity-card-building,.entity-card-technology,.entity-card-improvement,.entity-card-wonder):not(.tdn-entity-card-v2) .entity-card-actions > *{max-width:100%;}
+}
+/* Trasa z istniejącą ilustracją: scena/medalion nie dubluje obrazka nad kartą.
+   Selektor obejmuje wyłącznie dialog udekorowany przez openTechEventCard; inne karty
+   zachowują własne medaliony oraz dotychczasowe zachowanie rozwijania sekcji. */
+.tech-event-route-dialog .tech-event-route-art{margin-bottom:0;}
+.tech-event-route-dialog .entity-card-technology .entity-card-diorama-stage{display:none;}
+.tech-event-route-dialog .entity-card-technology .entity-card-header.entity-card-diorama{
+  display:block;height:auto;min-height:0;padding:0;overflow:visible;}
+.tech-event-route-dialog .entity-card-technology .entity-card-diorama .entity-card-title-wrap{
+  position:relative;inset:auto;min-width:0;padding:24px 18px 14px;text-align:center;text-shadow:none;}
+.tech-event-route-dialog .entity-card-technology .entity-card-title-row,
+.tech-event-route-dialog .entity-card-technology .entity-card-header-chips{justify-content:center;}
 /* R-WEB-UI-RESOURCE-ICONS-ENTITYCARDS-Q1: chipy surowców (liczba + ikona) w komórce wartości. */
 .entity-card-row-res{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;}
 ${RESOURCE_CHIP_CSS}

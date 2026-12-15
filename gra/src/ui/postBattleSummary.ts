@@ -88,9 +88,9 @@ function ensureStyles(): void {
   const s = document.createElement('style');
   s.textContent = [
     ':root{--pbs-roster-w:clamp(160px,14vw,220px);}',
-    '.pbs-roster-col{scrollbar-width:thin;scrollbar-color:rgba(232,216,138,.25) transparent}',
-    '.pbs-roster-col::-webkit-scrollbar{width:5px}',
-    '.pbs-roster-col::-webkit-scrollbar-thumb{background:rgba(232,216,138,.22);border-radius:4px}',
+    '.pbs-roster-col,.pbs-roster-list{scrollbar-width:thin;scrollbar-color:rgba(232,216,138,.25) transparent}',
+    '.pbs-roster-col::-webkit-scrollbar,.pbs-roster-list::-webkit-scrollbar{width:5px}',
+    '.pbs-roster-col::-webkit-scrollbar-thumb,.pbs-roster-list::-webkit-scrollbar-thumb{background:rgba(232,216,138,.22);border-radius:4px}',
     '@keyframes pbs-fadeIn{from{opacity:0}to{opacity:1}}',
   ].join('\n');
   document.head.appendChild(s);
@@ -317,6 +317,7 @@ function buildRosterColumn(
   side: BattleSummarySide,
   role: 'atk' | 'def',
   playerSide: 'atk' | 'def',
+  showTotalHpLoss: boolean,
 ): HTMLElement {
   const isPlayer = role === playerSide;
   const col = el('div');
@@ -330,7 +331,7 @@ function buildRosterColumn(
     display: 'flex',
     flexDirection: 'column',
     gap: '7px',
-    overflowY: 'auto',
+    overflowY: showTotalHpLoss ? 'hidden' : 'auto',
     overflowX: 'hidden',
     ...(isPlayer ? { left: '20px' } : { right: '20px' }),
   });
@@ -359,10 +360,43 @@ function buildRosterColumn(
     + (side.totalDead > 0 ? ' \u00B7 poleg\u0142o: ' + side.totalDead : '');
   col.appendChild(tot);
 
-  if (side.units.length === 0) {
-    col.appendChild(el('div', 'Brak jednostek'));
+  const rosterList = el('div');
+  rosterList.className = 'pbs-roster-list';
+  if (!showTotalHpLoss) {
+    // Zachowaj dotychczasowe przewijanie całej kolumny w widokach ręcznej bitwy.
+    css(rosterList, { display: 'contents' });
   } else {
-    for (const u of side.units) col.appendChild(buildUnitRow(u, role, playerSide));
+    css(rosterList, {
+      flex: '1 1 auto',
+      minHeight: '0',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '7px',
+      overflowY: 'auto',
+      overflowX: 'hidden',
+    });
+  }
+  if (side.units.length === 0) {
+    rosterList.appendChild(el('div', 'Brak jednostek'));
+  } else {
+    for (const u of side.units) rosterList.appendChild(buildUnitRow(u, role, playerSide));
+  }
+  col.appendChild(rosterList);
+  if (showTotalHpLoss) {
+    const hpLoss = el('div', 'Łączne straty HP: ' + side.totalHpLoss);
+    hpLoss.setAttribute('data-total-hp-loss', String(side.totalHpLoss));
+    hpLoss.setAttribute('data-side', role);
+    css(hpLoss, {
+      flexShrink: '0',
+      marginTop: '4px',
+      padding: '9px 11px',
+      borderTop: '1px solid rgba(232,216,138,.28)',
+      fontSize: '11px',
+      fontWeight: '700',
+      color: isPlayer ? BATTLE_PLAYER_TEXT : BATTLE_ENEMY_TEXT,
+      textAlign: isPlayer ? 'left' : 'right',
+    });
+    col.appendChild(hpLoss);
   }
   return col;
 }
@@ -541,8 +575,8 @@ function buildOverlay(
 
   overlay.appendChild(buildCommanderCorner(data.atakujacy, 'atk', playerSide));
   overlay.appendChild(buildCommanderCorner(data.obronca, 'def', playerSide));
-  overlay.appendChild(buildRosterColumn(data.atakujacy, 'atk', playerSide));
-  overlay.appendChild(buildRosterColumn(data.obronca, 'def', playerSide));
+  overlay.appendChild(buildRosterColumn(data.atakujacy, 'atk', playerSide, data.showTotalHpLoss));
+  overlay.appendChild(buildRosterColumn(data.obronca, 'def', playerSide, data.showTotalHpLoss));
   overlay.appendChild(buildCenterPanel(data, opts?.statusHeading));
   overlay.appendChild(buildContinueButton(onContinue, opts?.continueLabel));
 
