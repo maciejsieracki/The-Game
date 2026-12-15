@@ -73,7 +73,7 @@ async function main() {
     target: 'node18',
     outfile: BUNDLE,
     absWorkingDir: GRA,
-    loader: { '.ts': 'ts' },
+    loader: { '.ts': 'ts', '.webp': 'dataurl' },
     plugins: [stubIconsPlugin],
     logLevel: 'silent',
   });

@@ -159,7 +159,7 @@ async function main() {
   await esbuild.build({
     entryPoints: [ENTRY], bundle: true, platform: 'node', format: 'cjs',
     target: 'node18', outfile: BUNDLE, absWorkingDir: GRA,
-    loader: { '.ts': 'ts', '.json': 'json', '.png': 'dataurl', '.jpg': 'dataurl' },
+    loader: { '.ts': 'ts', '.json': 'json', '.png': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl' },
     plugins: [viteCompatPlugin, spyPlugin], logLevel: 'silent',
   });
 
