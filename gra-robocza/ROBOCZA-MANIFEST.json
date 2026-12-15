@@ -1,101 +1,101 @@
 {
-  "hubGeneratedAt": "2026-12-14T19:00:18",
-  "md5": "fcb5861079ab96ae8792c54d079b6c24",
+  "hubGeneratedAt": "2026-12-15T07:22:45",
+  "md5": "f90d97a76293f716459208f8ddb0aa2c",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=bitwa-duza",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=oblezenie-duze",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=mapa",
       "label": "Playtest: mapa świat",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=miasto",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=walka",
       "label": "Playtest: walka na mapie",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok",
       "label": "Playtest: odskok 3v3",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-obl",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-miasto",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "fcb5861079ab96ae8792c54d079b6c24",
-      "sizeBytes": 18268170
+      "md5": "f90d97a76293f716459208f8ddb0aa2c",
+      "sizeBytes": 18268918
     }
   ],
   "startHub": "START.html",
-  "sha256": "3480fc772b124e3126daa8c3d53f152d38f258fffa18753ae072f79bdf1de64f",
-  "sizeBytes": 18268170,
+  "sha256": "062c0566355f1da75ee273566388b00425036ba72ece88a6a14e9290baefda21",
+  "sizeBytes": 18268918,
   "schema": "hutnictwo-git-rc1",
-  "wave": 999,
-  "releaseState": "ROBOCZA FALA 999 — RC",
-  "releaseScope": "FALA 999 — Długość bitwy",
-  "buildStamp": "2026-12-14 20:00",
-  "generatedUTC": "2026-12-14T19:00:18Z",
-  "source": "d5a4bf21718a7494602cb2dc001ba0102ae7f15b",
+  "wave": 1000,
+  "releaseState": "ROBOCZA FALA 1000 — RC",
+  "releaseScope": "FALA 1000 — opis Stadniny, otwieranie audiencji Inków i komunikaty Egiptu",
+  "buildStamp": "2026-12-15 08:22",
+  "generatedUTC": "2026-12-15T07:22:45Z",
+  "source": "1f1dae38b4fb04978e01889070cd400a5a6d3838",
   "preStamp": {
-    "md5": "f328c50d8949e3aab729d7f9e6b37326",
-    "sha256": "b72cfb972145afe039a63ac7a90e8eb0dce67ee699f40ba5a425bc954dc42798",
-    "sizeBytes": 18267756
+    "md5": "6d6577e042891acce538ab41dfe1e7ad",
+    "sha256": "4292ffc63ad05dbce7f248ae2a77d3e4b0c578bfdd7063810080261b87020f1b",
+    "sizeBytes": 18268504
   },
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "fcb5861079ab96ae8792c54d079b6c24",
-  "bundleSha256": "3480fc772b124e3126daa8c3d53f152d38f258fffa18753ae072f79bdf1de64f",
-  "bundleBytes": 18268170,
+  "bundleMd5": "f90d97a76293f716459208f8ddb0aa2c",
+  "bundleSha256": "062c0566355f1da75ee273566388b00425036ba72ece88a6a14e9290baefda21",
+  "bundleBytes": 18268918,
   "startMetadata": {
     "file": "START.html",
-    "md5": "f4e568cb2520407598fa10d45e841970",
-    "sha256": "82b3d3a313b818e63e93ddac67ba3f99219060d5778e982b08138b9ababc1a54",
+    "md5": "c00e0207be2ac9790d70128aef0ed6ab",
+    "sha256": "61c49c4d90243b7eabee24e31c3bd9a31ea26383da83f907d848e32cd19126e9",
     "sizeBytes": 7002
   },
   "sidecars": [
@@ -151,43 +151,43 @@
     }
   ],
   "previousRelease": {
-    "md5": "e150a8bce0b3442e9939375867aa37bd",
-    "sha256": "61971feb9e0d111f55fb83f1d876cb6ed8051c9f66199816d9f79ca7c2d9a365",
-    "sizeBytes": 18266641,
-    "wave": 998,
-    "publicationCommit": "7c132ce505895a5321dc9e982999581d4b037848"
+    "md5": "fcb5861079ab96ae8792c54d079b6c24",
+    "sha256": "3480fc772b124e3126daa8c3d53f152d38f258fffa18753ae072f79bdf1de64f",
+    "sizeBytes": 18268170,
+    "wave": 999,
+    "publicationCommit": "8c2e39541b125f3bb1e9440c905e6ad02a5b1805"
   },
   "immediatePreviousRelease": {
-    "md5": "e150a8bce0b3442e9939375867aa37bd",
-    "sha256": "61971feb9e0d111f55fb83f1d876cb6ed8051c9f66199816d9f79ca7c2d9a365",
-    "sizeBytes": 18266641,
-    "wave": 998,
-    "publicationCommit": "7c132ce505895a5321dc9e982999581d4b037848"
+    "md5": "fcb5861079ab96ae8792c54d079b6c24",
+    "sha256": "3480fc772b124e3126daa8c3d53f152d38f258fffa18753ae072f79bdf1de64f",
+    "sizeBytes": 18268170,
+    "wave": 999,
+    "publicationCommit": "8c2e39541b125f3bb1e9440c905e6ad02a5b1805"
   },
   "rollbackPlan": {
-    "method": "Restore F998 files via a new commit",
-    "previousPublicationCommit": "7c132ce505895a5321dc9e982999581d4b037848",
-    "previousBundleBytes": 18266641,
-    "previousBundleMd5": "e150a8bce0b3442e9939375867aa37bd",
-    "previousBundleSha256": "61971feb9e0d111f55fb83f1d876cb6ed8051c9f66199816d9f79ca7c2d9a365",
+    "method": "Restore F999 files via a new commit",
+    "previousPublicationCommit": "8c2e39541b125f3bb1e9440c905e6ad02a5b1805",
+    "previousBundleBytes": 18268170,
+    "previousBundleMd5": "fcb5861079ab96ae8792c54d079b6c24",
+    "previousBundleSha256": "3480fc772b124e3126daa8c3d53f152d38f258fffa18753ae072f79bdf1de64f",
     "restore": [
       {
         "file": "Gra-ROBOCZA.html",
-        "md5": "e150a8bce0b3442e9939375867aa37bd",
-        "sha256": "61971feb9e0d111f55fb83f1d876cb6ed8051c9f66199816d9f79ca7c2d9a365",
-        "sizeBytes": 18266641
+        "md5": "fcb5861079ab96ae8792c54d079b6c24",
+        "sha256": "3480fc772b124e3126daa8c3d53f152d38f258fffa18753ae072f79bdf1de64f",
+        "sizeBytes": 18268170
       },
       {
         "file": "START.html",
-        "md5": "e444ea5e93a7338c2a6275c3df68cd43",
-        "sha256": "9ce16fb4af2a9be878be76879e2fd8eaff233268708f8cb849306ad90fe757c9",
+        "md5": "f4e568cb2520407598fa10d45e841970",
+        "sha256": "82b3d3a313b818e63e93ddac67ba3f99219060d5778e982b08138b9ababc1a54",
         "sizeBytes": 7002
       },
       {
         "file": "ROBOCZA-MANIFEST.json",
-        "md5": "68efe451cdc45e35fedd12e7d3720489",
-        "sha256": "55b5f1dbf1226bc2ac8ecd58d401e052a7fdd4d921ab447139d7da729c5d183e",
-        "sizeBytes": 7468
+        "md5": "beaf2e5410dea429f403ed8cb46803f3",
+        "sha256": "578fd8f681fef7da1b5b862b9d40b9eb96145896a5e2a22caee50bc04689df16",
+        "sizeBytes": 8605
       },
       {
         "file": "audio-pack-1.js",
@@ -241,6 +241,6 @@
   },
   "publishPlan": {
     "status": "RC ONLY",
-    "sourceCommit": "d5a4bf21718a7494602cb2dc001ba0102ae7f15b"
+    "sourceCommit": "1f1dae38b4fb04978e01889070cd400a5a6d3838"
   }
 }
