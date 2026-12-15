@@ -3801,7 +3801,7 @@ function buildPorzadekDetailCard(city: City, state: OrderState): HTMLDivElement 
   const daninaLbl = daninaLabelForCity(city);
   appendDetailAlgo(card, 'Łańcuch przyczynowy', [
     `Suwak Zamożność (${daninaLbl.toLowerCase()}) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).`,
-    'Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.',
+    'Budynki (Akademia, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.',
     'Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.',
     'Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.',
     'Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.',
@@ -3825,7 +3825,7 @@ function buildPorzadekDetailCard(city: City, state: OrderState): HTMLDivElement 
   actions.innerHTML = cpInlineIcons(
     `<b>Podnieś Szczęście:</b> przesuń suwak podatku na <b>${HANDEL_ZAMOZNOSC_LABEL}</b> ` +
     `(obecnie ${podzial.procentLuksus}% — im wyżej, tym więcej zamożności z podatku zamiast skarbca/nauki). ` +
-    'Długoterminowo: Teatr, Łaźnia, wyższe W.<br><br>' +
+    'Długoterminowo: Akademia, Łaźnia, wyższe W.<br><br>' +
     `<b>Podnieś Prawo:</b> stacjonuj wojsko w mieście (obecnie ${gCount} jedn. w garnizonie) ` +
     'lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; ' +
     'Pałac w stolicy), Trybunał albo Sąd.<br><br>' +
@@ -4157,7 +4157,7 @@ function buildKulturaDetailCard(
     'Kultura to „miękkie” rozszerzanie wpływów — bez wojska zyskujesz więcej pól do pracy (👤 na mapie okolicy).',
     'Im więcej kultury zgromadzisz, tym dalej sięgają granice miasta (+pierścienie wokół centrum).',
     'Kultura dominująca (własna vs obca) wpływa też na szczęście — podbój obcej kultury może obniżyć porządek.',
-    'Źródła: budynki (Teatr, Muzeum…), cuda, specjalne bonusy cywilizacji, plony z pól.',
+    'Źródła: Akademia i inne dostępne budynki kultury, cuda, specjalne bonusy cywilizacji, plony z pól.',
   ]);
 
   if (cultState) {
@@ -6306,7 +6306,7 @@ function buildTopBarKulturaDetailCard(
   } else {
     appendDetailSection(card, 'Skąd bierze się kultura');
     const g1 = appendDetailGrid(card);
-    gridDetailRow(g1, 'Plony + budynki', 'Teatr, Świątynia, cuda — patrz karta miasta.');
+    gridDetailRow(g1, 'Plony + budynki', 'Akademia, Świątynia, cuda — patrz karta miasta.');
     gridDetailRow(g1, 'Efekt', 'Więcej kultury → dalsze granice terytorium na mapie okolicy.');
   }
 
