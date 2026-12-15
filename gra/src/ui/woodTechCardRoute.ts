@@ -94,11 +94,11 @@ export function openTechEventCard(args: {
     img.src = args.imageUrl;
     img.alt = args.imageAlt;
     if (args.imageSha256) img.dataset.sourceSha256 = args.imageSha256;
-    else if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '6fc2c52d1d84c2a1b1ddb1d5970a32ab7c146c9e260b922a1cd2655e9875f52e';
-    else if (args.expectedId === 'rolnictwo') img.dataset.sourceSha256 = 'efdac7ae2f121f8ec2f71dfbc19651e25e73b37da619ec746a94dea6eddf408c';
-    else if (args.expectedId === 'garncarstwo') img.dataset.sourceSha256 = '57d8a69e9e17b737718738cac8a968da3a1a5ce851bc6bac2c9d52a223a0d867';
-    else if (args.expectedId === 'ko_o') img.dataset.sourceSha256 = 'eeda062f93a6b6d2d631499dafe56519e2d904ea7beb3bbefe4a5ceacaaf4571';
-    else img.dataset.sourceSha256 = '6a3d559852892a528bdee38e75874d7223638863ef21702a9ca8cdbde4f632ee';
+    else if (args.expectedId === 'pismo') img.dataset.sourceSha256 = '19d224898ae8302e14ea23efc5f18c01c4653840311865f9c829819098a67c39';
+    else if (args.expectedId === 'rolnictwo') img.dataset.sourceSha256 = '316968af6525f7a7dcdd8b7978a661d6f0cf38a5c2385b02a5d84c21a7a8d991';
+    else if (args.expectedId === 'garncarstwo') img.dataset.sourceSha256 = 'd89b2242a8bb2ea51826e71bcdc056356ba13b5201036147c10b76c59fd4398e';
+    else if (args.expectedId === 'ko_o') img.dataset.sourceSha256 = '9f43461ed9a7df8c72eccf8a6d031e94de4419852fad404a28d0a146b6ea97bb';
+    else img.dataset.sourceSha256 = 'fe5b1e114f5fb2beeb6e7bc3b436cea703af040113ecf1fbdaf36dcbf8ffe61c';
     art.appendChild(img);
     nav.appendChild(back);
     dialog.insertBefore(nav, entityCard);

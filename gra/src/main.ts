@@ -39981,6 +39981,8 @@ async function boot(): Promise<void> {
      */
     type MapBattleSummaryMeta = {
       mode: 'auto' | 'manual' | 'szturm';
+      /** Czy osobne podsumowanie HP ma być widoczne w tym scenariuszu szturmu. */
+      showTotalHpLoss?: boolean;
       atkLabel: string;
       defLabel: string;
       atkCivLabel?: string;
@@ -40059,6 +40061,7 @@ async function boot(): Promise<void> {
         teren: summary.teren,
         placeLabel: summary.placeLabel,
         mode: summary.mode,
+        showTotalHpLoss: summary.mode === 'auto' || summary.showTotalHpLoss === true,
         atkBefore,
         defBefore,
         lookupHp: makeHpLookupAfterBattle(),
@@ -43635,6 +43638,7 @@ async function boot(): Promise<void> {
       function siegeSummaryMeta(mode: 'auto' | 'manual') {
         return {
           mode: 'szturm' as const,
+          showTotalHpLoss: mode === 'auto',
           atkLabel: pbInfo.atakujacy.nazwa,
           defLabel: pbInfo.obronca.nazwa,
           atkCivLabel: pbInfo.atakujacy.cywilizacja,

@@ -3,7 +3,7 @@ import { openTechEventCard } from './woodTechCardRoute';
 import { mountWoodTechPilot, type MountedWoodTechPilot } from './woodTechPilot';
 
 const imageAlt = 'Sumeryjscy żołnierze stoją w szeregu na placu starożytnego miasta.';
-const imageSha256 = 'c1555941dd260af27ce012cf6fdffeb2d5f7c62fe1c9facacdb5eaf1c71d9d9c';
+const imageSha256 = '9894a4c6a7c5d54789d6ecb3054a8974e546be64a4b85f7d2f2cfe61d2ba7979';
 
 /** WEB-1 #26: presentation only; existing technology and construction gates still apply. */
 export function mountMilitaryTechEvent(

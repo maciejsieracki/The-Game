@@ -87,6 +87,15 @@ function ensureStyles(): void {
 #${ROOT_ID} .cww-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere;padding:4px 18px 8px;font-size:14px;line-height:1.5;}
 #${ROOT_ID} .cww-scene{display:block;width:100%;height:auto;border-radius:var(--civ-radius-btn,6px);}
 #${ROOT_ID} .cww-contact p{margin:8px 0;}
+#${ROOT_ID}.cww-illustrated .cww-card{background:#0d1922;border-color:#c3a95b;color:#f0eadd;}
+#${ROOT_ID}.cww-illustrated .cww-head{padding:24px 0 10px;}
+#${ROOT_ID}.cww-illustrated .cww-name{color:#f1d27a;font-weight:700;}
+#${ROOT_ID}.cww-illustrated .cww-scene{border-radius:0;border-bottom:1px solid #c9ab52;aspect-ratio:2.4 / 1;object-fit:cover;object-position:center 42%;}
+#${ROOT_ID}.cww-illustrated .cww-contact p{margin:16px 0;color:#f0eadd;font-size:16px;line-height:1.5;}
+#${ROOT_ID}.cww-illustrated .cww-sec h3{display:flex;align-items:center;gap:12px;color:#f1d27a;font:700 19px/1.3 Georgia,serif;text-transform:none;letter-spacing:normal;}
+#${ROOT_ID}.cww-illustrated .cww-sec h3::after{content:'';flex:1;height:1px;background:#c9ab52;}
+#${ROOT_ID}.cww-illustrated .cww-foot{border-top:1px solid #c9ab52;}
+
 #${ROOT_ID} .cww-body:focus-visible{outline:2px solid var(--tg-focus-ring,#e8d88a);outline-offset:-2px;}
 #${ROOT_ID} .cww-sec{margin-top:12px;}
 #${ROOT_ID} .cww-sec h3{margin:0 0 4px;font-family:var(--civ-font-title,Georgia,'Times New Roman',serif);font-weight:400;
@@ -175,34 +184,37 @@ export function showCivWelcomeScreen(opts: CivWelcomeOpts): boolean {
   const portrait = leaderPortraitUrl(info.ikonaId, opts.era);
   const egyptBronzeContact = opts.firstContact === true && opts.isCityState === false
     && info.ikonaId === 'egipt' && opts.era === 2;
-  const contactIntro = egyptBronzeContact ? `
-    <section class="cww-contact" data-event-id="08">
-      <img class="cww-scene" src="${esc(egyptBronzeEmbassy)}" alt="Poselstwo z darami na egipskim dworze." width="1440" height="810">
-      <p>W epoce brązu posłowie przynosili na egipski dwór listy i dary od odległych władców.</p>
-      <p>Odkryłeś Egipt i nawiązałeś pierwszy kontakt z tą cywilizacją. Możesz przejść do audiencji z przedstawicielem Egiptu.</p>
-      <div class="cww-sec"><h3>W grze</h3>
-        <p>Gdy na mapie po raz pierwszy dostrzeżesz miasto lub zwykłą jednostkę Egiptu, pojawi się ekran powitania. Z przycisku możesz przejść do audiencji.</p>
-      </div>
-    </section>` : '';
   const medal = portrait
     ? `<img alt="" src="${esc(portrait)}">`
     : civIconSvg(info.ikonaId, 48);
-
-  const root = document.createElement('div');
-  root.id = ROOT_ID;
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Odkryłeś nową cywilizację: ' + info.name);
-  root.innerHTML = `
-    <div class="cww-card">
-      <div class="cww-head">
+  const head = `<div class="cww-head">
         <div class="cww-medal">${medal}</div>
         <div>
           <div class="cww-kicker">Odkryłeś nową cywilizację</div>
           <div class="cww-name">${egyptBronzeContact ? 'Pierwszy kontakt z Egiptem' : esc(info.name)}</div>
           <div class="cww-sub">${esc([info.styl, info.jednostka].filter(s => s && s !== '—').join(' · '))}</div>
         </div>
+      </div>`;
+  const contactIntro = egyptBronzeContact ? `
+    <section class="cww-contact" data-event-id="08">
+      <img class="cww-scene" src="${esc(egyptBronzeEmbassy)}" alt="Poselstwo z darami na egipskim dworze." width="1672" height="941">
+      ${head}
+      <p>W epoce brązu posłowie przynosili na egipski dwór listy i dary od odległych władców.</p>
+      <p>Odkryłeś Egipt i nawiązałeś pierwszy kontakt z tą cywilizacją. Możesz przejść do audiencji z przedstawicielem Egiptu.</p>
+      <div class="cww-sec"><h3>W grze</h3>
+        <p>Gdy na mapie po raz pierwszy dostrzeżesz miasto lub zwykłą jednostkę Egiptu, pojawi się ekran powitania. Z przycisku możesz przejść do audiencji.</p>
       </div>
+    </section>` : '';
+
+  const root = document.createElement('div');
+  root.id = ROOT_ID;
+  if (egyptBronzeContact) root.classList.add('cww-illustrated');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', 'Odkryłeś nową cywilizację: ' + info.name);
+  root.innerHTML = `
+    <div class="cww-card">
+      ${egyptBronzeContact ? '' : head}
       <div class="cww-body"${egyptBronzeContact ? ' tabindex="0" role="region" aria-label="Opis pierwszego kontaktu"' : ''}>${contactIntro}${bodyHtml(info, greeting, opts.leaderName)}</div>
       <div class="cww-foot">
         <button type="button" class="cww-btn primary" data-cww="audience">Audiencja</button>

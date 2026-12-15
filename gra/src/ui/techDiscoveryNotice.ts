@@ -1026,6 +1026,15 @@ function ensureEntityCardOverrideStyles(): void {
 #${HOST_ID} .tdn-foot{flex-wrap:wrap;}
 #${HOST_ID} .tdn-foot button{max-width:100%;overflow-wrap:anywhere;}
 #${HOST_ID} .tdn-entity-card-v2 > .entity-card-actions{position:sticky;bottom:0;z-index:2;background:#121820;flex-wrap:wrap;}
+/* R58: oprawa wyłącznie powiadomienia technologii, bez zmian geometrii diaromy. */
+#${HOST_ID} .tdn-entity-card-v2{background:#0d1922;border-color:#c3a95b;color:#f0eadd;}
+#${HOST_ID} .tdn-entity-card-v2 .entity-card-title-row h2{color:#f1d27a;}
+#${HOST_ID} .tdn-entity-card-v2 .entity-card-section-heading,
+#${HOST_ID} .tdn-entity-card-v2 .entity-card-section-head{color:#f1d27a;font-family:Georgia,'Times New Roman',serif;}
+#${HOST_ID} .tdn-entity-card-v2 .entity-card-section-heading{display:flex;align-items:center;gap:12px;}
+#${HOST_ID} .tdn-entity-card-v2 .entity-card-section-heading::after{content:'';height:1px;flex:1;background:#c9ab52;}
+#${HOST_ID} .tdn-entity-card-v2 > .entity-card-actions{background:#0d1922;border-color:#c3a95b;}
+
 #${HOST_ID}[data-event-compact] .tdn-head{gap:8px;padding:8px 10px;}
 #${HOST_ID}[data-event-compact] .tdn-medallion{width:36px;height:36px;}
 /* P-TECHDISCOVERY-BADGE-DUPLIKAT-NACHODZENIE-Q1 — NACHODZENIE TEKSTU NA GRAFIKĘ DIAROMY.

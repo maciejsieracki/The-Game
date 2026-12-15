@@ -4,7 +4,7 @@
  * Karta jednostki: osobny dock lewy-dół, nad minimapą (Maciej 2026-07-28).
  */
 
-import { createSeaPeoplesDescription, isSeaPeoplesEpochEntry, seaPeoplesTitle } from './seaPeoplesJournal';
+import { createSeaPeoplesDescription, createSeaPeoplesImage, isSeaPeoplesEpochEntry, seaPeoplesTitle } from './seaPeoplesJournal';
 import { brandIconSvg } from './icons/brandAssets';
 import { administratorIconHtml, ADMINISTRATOR_ICON_CSS } from './icons/administratorIcon';
 import { ensureBrandRootTokens, CIV_BRAND_SCOPE_VARS } from './brandTokenVars';
@@ -440,8 +440,8 @@ html.civ-ui-zoom-active .civ-side-ctx-dock{left:${SIDE_PANEL_LEFT};
 .civ-side-panel .sp-event:not(.sp-blocking):hover .sp-goto-cta{border-color:rgba(232,216,138,.65);}
 /* R-WEB-UI-END-TURN-BLOCK-EVENT-Q1: przyciski akcji w karcie wydarzenia (np. „Zwiększ podatek do X%”). */
 .civ-side-panel .sp-act-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
-.sp-sea-peoples img{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:6px;}
-.sp-sea-peoples p{font-size:14px;line-height:1.4;margin:8px 0;color:var(--civ-text-pergament,#c8b898);}
+.sp-sea-peoples-image{display:block;width:100%;height:auto;aspect-ratio:2.4 / 1;object-fit:cover;object-position:center 42%;margin:0 0 24px;border-bottom:1px solid #c9ab52;}
+.sp-sea-peoples p{font-size:14px;line-height:1.5;margin:12px 0;color:#f0eadd;}
 .sp-sea-peoples summary{color:var(--civ-gold-primary,#e8d88a);cursor:pointer;}
 .sp-sea-peoples button{margin:4px 4px 0 0;}
 .civ-side-panel .sp-act-btn{padding:4px 9px;font-size:11px;border:1px solid rgba(232,216,138,.55);border-radius:4px;background:rgba(232,216,138,.12);color:#f3e7b8;cursor:pointer;}
@@ -975,6 +975,8 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
         }) };
       }
       slot.appendChild(seaEntry.description);
+      const title = slot.parentElement?.querySelector<HTMLElement>('.sp-title');
+      if (title) title.before(createSeaPeoplesImage());
       scrollEl.scrollTop = journalTop;
       if (focused instanceof HTMLElement && seaEntry.description.contains(focused)) {
         focused.focus({ preventScroll: true });
