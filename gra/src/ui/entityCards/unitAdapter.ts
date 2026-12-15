@@ -295,7 +295,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   // --- 9. KOSZTY — DWIE osobne pod-sekcje: „Koszt rekrutacji" i „Utrzymanie" (dotąd jedna
   // sekcja „Koszty i utrzymanie" mieszała jednorazowy wydatek z co-turowym) -------------------
   const recruitRows: EntityCardRow[] = [
-    { label: 'Koszt Pieniądza', ...yieldRowIfValue('pieniadz', text(unit['Pieniądz (koszt)'])) },
+    { label: unit.Jednostka === 'Procarz (Huaracoc)' ? 'Koszt bazowy' : 'Koszt Pieniądza', ...yieldRowIfValue('pieniadz', text(unit['Pieniądz (koszt)'])) },
     unitResourceRow('Koszt surowca', unit.Surowiec, unit['Surowiec (ilość)']),
     { label: 'Ludność', value: text(unit.Ludność) },
   ].filter((r) => hasValue(r.value) || (r.resources?.length ?? 0) > 0);
