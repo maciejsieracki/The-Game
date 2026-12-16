@@ -5925,6 +5925,35 @@ export function getRiverMainOutcomeStats(reset = false): typeof riverMainOutcome
   return out;
 }
 
+/** R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1 (pkt 3): licznik per klasa (średnia/mała) — diagnostyka, nie wpływa na generację.
+ *  candidates = próby założenia gałęzi (każda próba z punktu odgałęzienia, także powtórzenia/rollback prób drzewa) + oczekiwane
+ *  gałęzie bez rodzica; created = próba dała gałąź; notCreatedNoParent = brak rodzica (główna nie powstała albo rodzic bez punktów
+ *  odgałęzienia: oczekiwane 4 średnie na główną i 4 małe na średnią); notCreatedNoRoom = brak miejsca >= RIVER_TECH_MIN_LEN pól
+ *  (żaden kierunek nie dał gałęzi >= 2 pól; w tym pole złącza z pełnym limitem krawędzi = noRoomJunction); notCreatedOther = inny
+ *  powód (kod nie ma innej ścieżki odrzucenia — każdy taki przypadek to BŁĄD do zbadania). */
+type RiverBranchClassStats = {
+  candidates: number; created: number; notCreated: number;
+  notCreatedNoParent: number; notCreatedNoRoom: number; noRoomJunction: number; notCreatedOther: number;
+};
+const newRiverBranchClassStats = (): RiverBranchClassStats => ({
+  candidates: 0, created: 0, notCreated: 0, notCreatedNoParent: 0, notCreatedNoRoom: 0, noRoomJunction: 0, notCreatedOther: 0,
+});
+const riverBranchOutcomeStats: Record<'medium' | 'tributary', RiverBranchClassStats> = {
+  medium: newRiverBranchClassStats(), tributary: newRiverBranchClassStats(),
+};
+export function getRiverBranchOutcomeStats(reset = false): Record<'medium' | 'tributary', RiverBranchClassStats> {
+  const out = { medium: { ...riverBranchOutcomeStats.medium }, tributary: { ...riverBranchOutcomeStats.tributary } };
+  if (reset) {
+    riverBranchOutcomeStats.medium = newRiverBranchClassStats();
+    riverBranchOutcomeStats.tributary = newRiverBranchClassStats();
+  }
+  return out;
+}
+function noteRiverBranchNoParent(kind: 'medium' | 'tributary', expected: number): void {
+  const c = riverBranchOutcomeStats[kind];
+  c.candidates += expected; c.notCreated += expected; c.notCreatedNoParent += expected;
+}
+
 /** Czy krok drenażu dozwolony po fazie lądowej (bufor 2 hex; w korytarzu ujścia od ≤5 do oceanu). */
 function canRiverDrainStep(
   nk: string,
@@ -12217,7 +12246,12 @@ export const RIVER_INTERIOR_GOAL_KNOT_HI_MASS = 1100;
 export const RIVER_INTERIOR_GOAL_REF_MAP_AREA = 84 * 60;
 export const RIVER_INTERIOR_GOAL_AVG_LO = 0.5;
 export const RIVER_INTERIOR_GOAL_AVG_HI = 1.35;
-export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 1 };
+/** R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1: mnożnik celu pokrycia wnętrza per poziom „Rzeki”. Dla „Dużo” 1 → 0,7: przy 1,0 cel
+ *  (śr. odległość 0,50 na małych lądach) był praktycznie ten sam co dla „Normalnie” (0,55) i faza pokrycia nasycała oba poziomy do tej
+ *  samej liczby pól (Kontynenty 84×60: 824 vs 821); przy 0,7 „Dużo” ma wyraźnie więcej rzek. „Mało”/„Normalnie” bez zmian. */
+export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 0.7 };
+/** Ziemia (szablon) ma własną, gęstszą z założenia tabelę (Q2=A) i próg F (≤ 1,55× dawne pola rzek Ziemi/Dużo) — mnożniki bez zmian. */
+export const RIVER_INTERIOR_GOAL_TIER_SCALE_ZIEMIA: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 1 };
 /** Odsetek pól >5 od rzeki: 0 przy poziomie LO (dawny: 0–0,3%), 2% przy poziomie HI (dawny Ziemia 0,3–4% per masa, 1,6–2,9% na całej mapie). */
 export const RIVER_INTERIOR_GOAL_OVER5_LO = 0;
 export const RIVER_INTERIOR_GOAL_OVER5_HI = 0.02;
@@ -12243,17 +12277,20 @@ export function riverInteriorCoverGoal(
   massSize: number,
   mapArea: number,
   tier: DensityTier,
+  worldTyp?: TypSwiata,
 ): { avg: number; over5Share: number; maxDist: number } {
   const e = riverInteriorGoalSlack(massSize, mapArea);
+  const tierScale = (worldTyp === 'ziemia' ? RIVER_INTERIOR_GOAL_TIER_SCALE_ZIEMIA : RIVER_INTERIOR_GOAL_TIER_SCALE)[tier];
   return {
     avg: (RIVER_INTERIOR_GOAL_AVG_LO + (RIVER_INTERIOR_GOAL_AVG_HI - RIVER_INTERIOR_GOAL_AVG_LO) * e)
-      * RIVER_INTERIOR_GOAL_TIER_SCALE[tier],
+      * tierScale,
     over5Share: RIVER_INTERIOR_GOAL_OVER5_LO + (RIVER_INTERIOR_GOAL_OVER5_HI - RIVER_INTERIOR_GOAL_OVER5_LO) * e,
     maxDist: RIVER_INTERIOR_GOAL_MAX_FAR_DIST,
   };
 }
 /** Gęstość rzek ostatniego generateRiverTree (generator wywołuje enforceRiverTreeParentRatio w tym samym przebiegu). */
 let riverCoverTier: DensityTier = 'medium';
+let riverCoverTyp: TypSwiata | undefined;
 /** R-WEB-MAP-RIVER-BEST-EFFORT-NO-ALL-OR-NOTHING-Q1 (R3f/R3g/R3h): odstępy ziaren rozgałęzień rzek.
  *  N = co ile heksów wzdłuż DUŻEJ rzeki wypływa ŚREDNIA; M = co ile heksów wzdłuż ŚREDNIEJ wypływa MAŁA.
  *  Klucz: typ lądu × rozmiar mapy × poziom gęstości z kreatora (Mało/Normalnie/Dużo). Wartości per TYP
@@ -12656,6 +12693,63 @@ function riverTreeRollback(st: RiverTreeState, count: number): void {
   riverTreeRebuild(st);
 }
 
+/** Wspólne wejście jednej próby trasowania DUŻEJ rzeki z ujścia (R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1, pkt 4):
+ *  generator drzewa i test (testRiverMainAttempt) używają tego samego kodu. Ostatnia próba (RIVER_MAX_ATTEMPTS-1), gdy żadna
+ *  wcześniejsza nie dała rzeki, jest POLUZOWANA: odstęp od cudzych rzek 1 zamiast RIVER_TREE_MAIN_SEP i brak bufora od morza. */
+interface RiverMainAttemptCtx {
+  hexes: Record<string, Hex>;
+  seaDist: Map<string, number>;
+  openOceanDist: Map<string, number>;
+  oceanConnected: Set<string>;
+  width: number;
+  height: number;
+  rand: () => number;
+  foreign: Set<string>;
+  minLen: number;
+  maxLen: number;
+  centroid: { q: number; r: number } | null;
+  centerSquare: ContinentCenterSquare | null;
+  traceBase: { hardMeanderLen: number; mouthTailLen: number };
+}
+function riverTraceMainAttempt(
+  ctx: RiverMainAttemptCtx,
+  mouth: { q: number; r: number },
+  attemptMain: number,
+  haveMain: boolean,
+): { raw: RiverCoord[]; relaxedTry: boolean } {
+  const relaxedTry = attemptMain === RIVER_MAX_ATTEMPTS - 1 && !haveMain && attemptMain > 0;
+  const raw = traceRiverFromCoast(
+    ctx.hexes, mouth.q, mouth.r, ctx.maxLen,
+    {
+      seaDist: ctx.seaDist, openOceanDist: ctx.openOceanDist, oceanConnected: ctx.oceanConnected,
+      mapWidth: ctx.width, mapHeight: ctx.height, rand: ctx.rand,
+      minLen: ctx.minLen, blockRiverKeys: ctx.foreign,
+      minPathSep: relaxedTry ? 1 : RIVER_TREE_MAIN_SEP, landCentroid: ctx.centroid, landCenterSquare: ctx.centerSquare,
+      ...(relaxedTry ? { relaxSeaBuffer: true } : {}),
+      ...ctx.traceBase,
+    },
+  );
+  return { raw, relaxedTry };
+}
+/** Test-only: jedna próba trasowania głównej z ujścia (ten sam kod co generateRiverTree). `foreign` = pola cudzych rzek. */
+export function testRiverMainAttempt(
+  hexes: Record<string, Hex>, width: number, height: number, mouth: { q: number; r: number },
+  attemptMain: number, haveMain: boolean, foreign: Set<string>, seed: number,
+): { raw: RiverCoord[]; relaxedTry: boolean } {
+  const { seaDist, oceanConnected, openOceanDist } = buildRiverFieldCache(hexes, width, height);
+  const params = resolveRiverMapParams('medium', width, height);
+  let a = seed >>> 0;
+  const rand = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return riverTraceMainAttempt(
+    {
+      hexes, seaDist, openOceanDist, oceanConnected, width, height, rand, foreign,
+      minLen: params.minLen, maxLen: params.maxLen, centroid: null, centerSquare: null,
+      traceBase: { hardMeanderLen: params.hardMeanderLen, mouthTailLen: params.mouthTailLen },
+    },
+    mouth, attemptMain, haveMain,
+  );
+}
+
 /** Spróbuj założyć jedną gałąź z heksa parent[i]; zwraca zatwierdzoną ścieżkę lub null. */
 function riverTreeTryBranch(
   st: RiverTreeState,
@@ -12669,9 +12763,14 @@ function riverTreeTryBranch(
   const J = parent[i]!;
   const prev = parent[i - 1]!;
   const next = parent[i + 1]!;
+  const bstat = riverBranchOutcomeStats[kind];
+  bstat.candidates++;
   // Heks z 4 krawędziami rzeki nie przyjmie kolejnej (limit junctionu) — tylko heksy-zakręty.
   if ((st.hexes[hexKey(J.q, J.r)]?.rzeka?.krawedzie?.length ?? 0)
-    >= (riverTreeSearchTuningOverride?.maxJunctionEdges ?? 4)) return null;
+    >= (riverTreeSearchTuningOverride?.maxJunctionEdges ?? 4)) {
+    bstat.notCreated++; bstat.notCreatedNoRoom++; bstat.noRoomJunction++;
+    return null;
+  }
   const [targetNet, minNet] = kind === 'medium'
     ? (riverTreeSearchTuningOverride?.mediumNet ?? RIVER_TREE_MEDIUM_NET)
     : (riverTreeSearchTuningOverride?.smallNet ?? RIVER_TREE_SMALL_NET);
@@ -12710,7 +12809,8 @@ function riverTreeTryBranch(
     if (!bestBranch || trimmed.length > bestBranch.length) bestBranch = trimmed;
     if (bestBranch.length - 1 >= targetNet) break;
   }
-  if (!bestBranch) return null;
+  if (!bestBranch) { bstat.notCreated++; bstat.notCreatedNoRoom++; return null; }
+  bstat.created++;
   riverTreeCommit(st, bestBranch, kind, parentIdx);
   return bestBranch;
 }
@@ -12729,6 +12829,7 @@ function riverTreeAddBranches(
 ): number {
   const parentLen = st.paths[parentIdx]!.length;
   const base = st.paths.length;
+  if (parentLen < 3) noteRiverBranchNoParent(kind, kind === 'medium' ? RIVER_TREE_MEDIUMS_PER_MAIN : RIVER_TREE_SMALLS_PER_MEDIUM);
   // Rozstaw wzdłuż rodzica (w heksach): ta sama strona / strona przeciwna.
   // R3f/R3h: odstęp ziaren z tabeli (średnia co N od dużej, mała co M od średniej); tuning testowy nadpisuje.
   const sameGap = kind === 'medium'
@@ -13336,7 +13437,7 @@ export function enforceRiverTreeParentRatio(
       const note = (target: string, reason: string, len: number) =>
         tune.onAttempt?.({ massSize: mass.length, target, reason, len, avg: lastAvg });
       const skipTargets = new Set<string>();
-      const coverGoal = riverInteriorCoverGoal(mass.length, dims.width * dims.height, riverCoverTier);
+      const coverGoal = riverInteriorCoverGoal(mass.length, dims.width * dims.height, riverCoverTier, riverCoverTyp);
       // najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
       const bfsStream = (targetKey: string): boolean => {
         const prev = new Map<string, string | null>([[targetKey, null]]);
@@ -13463,6 +13564,20 @@ export type RiverTreeMassDiagnostics = {
   acceptedMainCandidates: Array<{ mouth: string; length: number }>;
 };
 
+/** Budżet drzewa per poziom „Rzeki”: ile głównych na masę (mnożnik 1 główna / RIVER_TREE_LAND_PER_MAIN pól) oraz maks. średnich/małych
+ *  na rodzica. R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1: „Mało” poza Ziemią = minimalne kompletne drzewo 1:4:16 (4 średnie, 4 małe)
+ *  i 0,4 głównej na 140 pól — przy dawnych 0,6/5/6 „Mało” bywało gęstsze od „Normalnie” (Pangea ziarno 7: 2041 vs 1979 pól rzek,
+ *  Kontynenty ziarno 7: 2285 vs 2303), bo więcej głównych „Normalnie” wypychało własne gałęzie z tej samej, nasyconej masy. */
+export function riverTreeTierBudget(tier: DensityTier, worldTyp?: TypSwiata): { maxMediums: number; maxSmalls: number; mainFactor: number } {
+  if (tier === 'low') {
+    return worldTyp === 'ziemia'
+      ? { maxMediums: 5, maxSmalls: 6, mainFactor: 0.6 }
+      : { maxMediums: RIVER_TREE_MEDIUMS_PER_MAIN, maxSmalls: RIVER_TREE_SMALLS_PER_MEDIUM, mainFactor: 0.4 };
+  }
+  if (tier === 'high') return { maxMediums: 10, maxSmalls: 12, mainFactor: 3 };
+  return { maxMediums: RIVER_TREE_MAX_MEDIUMS, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1 };
+}
+
 /**
  * Generator rzek w trybie „drzewo”. Kolejność wyniku: główna, jej średnie, ich małe, …
  * `onlyMain` — faza „main”: tylko rzeki główne (bez gałęzi, bez bilansu).
@@ -13483,6 +13598,7 @@ function generateRiverTree(
 ): RiverTreeResult {
   const { seaDist, oceanConnected, openOceanDist } = fieldCache;
   riverCoverTier = tier;
+  riverCoverTyp = worldTyp;
   riverSeedSpacingCur = riverSeedSpacing(worldTyp, width, tier);
   const st: RiverTreeState = {
     hexes, seaDist, rand, paths: [], kinds: [], parent: [], tree: [], curTree: -1,
@@ -13491,9 +13607,9 @@ function generateRiverTree(
   const totalLand = masses.reduce((a, m) => a + m.length, 0) || 1;
   let doneLand = 0;
   // Suwak gęstości rzek skaluje budżet drzew (niska < średnia < wysoka).
-  const maxMediums = tier === 'low' ? 5 : tier === 'high' ? 10 : RIVER_TREE_MAX_MEDIUMS;
-  const maxSmalls = tier === 'low' ? 6 : tier === 'high' ? 12 : RIVER_TREE_MAX_SMALLS;
-  const treeTierFactor = tier === 'low' ? 0.6 : tier === 'high' ? 3 : 1;
+  const budget = riverTreeTierBudget(tier, worldTyp);
+  const { maxMediums, maxSmalls } = budget;
+  const treeTierFactor = budget.mainFactor;
   const traceBase = {
     hardMeanderLen: riverParams.hardMeanderLen,
     mouthTailLen: riverParams.mouthTailLen,
@@ -13598,17 +13714,13 @@ function generateRiverTree(
       for (let attemptMain = 0; attemptMain < RIVER_MAX_ATTEMPTS; attemptMain++) {
         riverAttemptStats.mainTraceMax = Math.max(riverAttemptStats.mainTraceMax, attemptMain + 1);
         // R5b: ostatnia próba, gdy żadna wcześniejsza nie dała rzeki, poluzowuje odstęp od cudzych rzek (do 1 pola)
-        // i bufor od morza (ciało skrócimy od źródła niżej) — zamiast kończyć „brakiem rzeki".
-        const relaxedTry = attemptMain === RIVER_MAX_ATTEMPTS - 1 && !main && attemptMain > 0;
-        const raw = traceRiverFromCoast(
-          hexes, bestM.q, bestM.r, riverParams.maxLen,
+        // i bufor od morza (ciało skrócimy od źródła niżej) — zamiast kończyć „brakiem rzeki” (patrz riverTraceMainAttempt).
+        const { raw, relaxedTry } = riverTraceMainAttempt(
           {
-            seaDist, openOceanDist, oceanConnected, mapWidth: width, mapHeight: height, rand,
-            minLen: riverParams.minLen, blockRiverKeys: st.foreign,
-            minPathSep: relaxedTry ? 1 : RIVER_TREE_MAIN_SEP, landCentroid: centroid, landCenterSquare: centerSquare,
-            ...(relaxedTry ? { relaxSeaBuffer: true } : {}),
-            ...traceBase,
+            hexes, seaDist, openOceanDist, oceanConnected, width, height, rand, foreign: st.foreign,
+            minLen: riverParams.minLen, maxLen: riverParams.maxLen, centroid, centerSquare, traceBase,
           },
+          bestM, attemptMain, main != null,
         );
         if (raw.length < RIVER_TECH_MIN_LEN) {
           triedRawShort++;
@@ -13642,6 +13754,10 @@ function generateRiverTree(
         riverMainOutcomeStats.notCreated++;
         if (triedRawShort === RIVER_MAX_ATTEMPTS) riverMainOutcomeStats.notCreatedNoRoom++;
         else riverMainOutcomeStats.notCreatedOther++;
+        if (!onlyMain) {
+          noteRiverBranchNoParent('medium', RIVER_TREE_MEDIUMS_PER_MAIN);
+          noteRiverBranchNoParent('tributary', RIVER_TREE_MEDIUMS_PER_MAIN * RIVER_TREE_SMALLS_PER_MEDIUM);
+        }
       }
       if (!main) continue;
       if (onMassDiagnostics) {
