@@ -1,101 +1,101 @@
 {
-  "hubGeneratedAt": "2026-12-15T23:50:01",
-  "md5": "d8284987c005c1c160f3cbe27ccf6786",
+  "hubGeneratedAt": "2026-12-16T07:41:04",
+  "md5": "797767eae780d2a3ffd81995518fcd9e",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=bitwa-duza",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=oblezenie-duze",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=mapa",
       "label": "Playtest: mapa świat",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=miasto",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=walka",
       "label": "Playtest: walka na mapie",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok",
       "label": "Playtest: odskok 3v3",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-obl",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-miasto",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "d8284987c005c1c160f3cbe27ccf6786",
-      "sizeBytes": 21595622
+      "md5": "797767eae780d2a3ffd81995518fcd9e",
+      "sizeBytes": 21596604
     }
   ],
   "startHub": "START.html",
-  "sha256": "3bc69142d256fcf5fa5fb792d4fce25167b1b2c0f45be652750ddbbd046c4bd4",
-  "sizeBytes": 21595622,
+  "sha256": "57d976fb1986ef89a75fd111f2d5e609c16123455c74f3f61d282047049f7a5e",
+  "sizeBytes": 21596604,
   "schema": "hutnictwo-git-rc1",
-  "wave": 1004,
-  "releaseState": "ROBOCZA FALA 1004 — RC",
-  "releaseScope": "FALA 1004 — R58: dziewięć ilustracji i oprawa wydarzeń/kart oraz obsługa WebP w testach; R59: wyświetlanie sum utraconych HP po automatycznej bitwie i szturmie; Top3 Łucznika sumeryjskiego i Halabardnika Shang; wyłącznie warstwa prezentacji, bez zmian mechaniki bitew.",
-  "buildStamp": "2026-12-16 00:50",
-  "generatedUTC": "2026-12-15T23:50:01Z",
-  "source": "09ed871c1d06c76176298d5bd3c7bbbfb666a156",
+  "wave": 1005,
+  "releaseState": "ROBOCZA FALA 1005 — RC",
+  "releaseScope": "FALA 1005 — wyłącznie panel bitwy oraz komunikat odmowy sojuszu; poprawki prezentacji/UI, bez zmian mechaniki.",
+  "buildStamp": "2026-12-16 08:41",
+  "generatedUTC": "2026-12-16T07:41:04Z",
+  "source": "3375dc6e52d7eea38e508b5fd4165c4a0ef346de",
   "preStamp": {
-    "md5": "aa946e90fa3bc21991d979da4337fd52",
-    "sha256": "82514a8a9b10d0777f80a75d81ac2dec5899e757d38335791f237523c378e421",
-    "sizeBytes": 21595208
+    "md5": "cd6aace566065ac99b059a553ca4dc66",
+    "sha256": "83e43d876264b50f39811c9033863828a573e49b108bc97a2386ac274387c56c",
+    "sizeBytes": 21596190
   },
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "d8284987c005c1c160f3cbe27ccf6786",
-  "bundleSha256": "3bc69142d256fcf5fa5fb792d4fce25167b1b2c0f45be652750ddbbd046c4bd4",
-  "bundleBytes": 21595622,
+  "bundleMd5": "797767eae780d2a3ffd81995518fcd9e",
+  "bundleSha256": "57d976fb1986ef89a75fd111f2d5e609c16123455c74f3f61d282047049f7a5e",
+  "bundleBytes": 21596604,
   "startMetadata": {
     "file": "START.html",
-    "md5": "a5855cdd6e5364974fc31b92117095dc",
-    "sha256": "08ae6ee944f7213d89b1f535d1a39949ee1e638661eb1822796d648dd99b25bf",
+    "md5": "cac58020e6aca3048f361a481e404496",
+    "sha256": "94d0bfa2f7cbc05c0ba130d97a9a3b7d086983ecab14859932ccfa0f151d95fa",
     "sizeBytes": 7002
   },
   "sidecars": [
@@ -151,43 +151,43 @@
     }
   ],
   "previousRelease": {
-    "md5": "6765c791609c5e3d60a3cfecee3d7187",
-    "sha256": "3a2424c4cf0f05d3cb1d5cd2defd56d7721ab6b6dcf4c01c988b82af4eb90d35",
-    "sizeBytes": 18286313,
-    "wave": 1003,
-    "publicationCommit": "48d202654a58b75a3c882d422f5c905675cbe329"
+    "md5": "d8284987c005c1c160f3cbe27ccf6786",
+    "sha256": "3bc69142d256fcf5fa5fb792d4fce25167b1b2c0f45be652750ddbbd046c4bd4",
+    "sizeBytes": 21595622,
+    "wave": 1004,
+    "publicationCommit": "30be161b84a1a65b6d0d5857f124284c34f95cc7"
   },
   "immediatePreviousRelease": {
-    "md5": "6765c791609c5e3d60a3cfecee3d7187",
-    "sha256": "3a2424c4cf0f05d3cb1d5cd2defd56d7721ab6b6dcf4c01c988b82af4eb90d35",
-    "sizeBytes": 18286313,
-    "wave": 1003,
-    "publicationCommit": "48d202654a58b75a3c882d422f5c905675cbe329"
+    "md5": "d8284987c005c1c160f3cbe27ccf6786",
+    "sha256": "3bc69142d256fcf5fa5fb792d4fce25167b1b2c0f45be652750ddbbd046c4bd4",
+    "sizeBytes": 21595622,
+    "wave": 1004,
+    "publicationCommit": "30be161b84a1a65b6d0d5857f124284c34f95cc7"
   },
   "rollbackPlan": {
-    "method": "Restore F1003 files via a new commit",
-    "previousPublicationCommit": "48d202654a58b75a3c882d422f5c905675cbe329",
-    "previousBundleBytes": 18286313,
-    "previousBundleMd5": "6765c791609c5e3d60a3cfecee3d7187",
-    "previousBundleSha256": "3a2424c4cf0f05d3cb1d5cd2defd56d7721ab6b6dcf4c01c988b82af4eb90d35",
+    "method": "Restore F1004 files via a new commit",
+    "previousPublicationCommit": "30be161b84a1a65b6d0d5857f124284c34f95cc7",
+    "previousBundleBytes": 21595622,
+    "previousBundleMd5": "d8284987c005c1c160f3cbe27ccf6786",
+    "previousBundleSha256": "3bc69142d256fcf5fa5fb792d4fce25167b1b2c0f45be652750ddbbd046c4bd4",
     "restore": [
       {
         "file": "Gra-ROBOCZA.html",
-        "md5": "6765c791609c5e3d60a3cfecee3d7187",
-        "sha256": "3a2424c4cf0f05d3cb1d5cd2defd56d7721ab6b6dcf4c01c988b82af4eb90d35",
-        "sizeBytes": 18286313
+        "md5": "d8284987c005c1c160f3cbe27ccf6786",
+        "sha256": "3bc69142d256fcf5fa5fb792d4fce25167b1b2c0f45be652750ddbbd046c4bd4",
+        "sizeBytes": 21595622
       },
       {
         "file": "START.html",
-        "md5": "ba3fac9c246b653c60c478b71687f32f",
-        "sha256": "d3b432d99010406d283b00b2410f31d4c9de1c751473b3f5f971ec1ff7631aa1",
+        "md5": "a5855cdd6e5364974fc31b92117095dc",
+        "sha256": "08ae6ee944f7213d89b1f535d1a39949ee1e638661eb1822796d648dd99b25bf",
         "sizeBytes": 7002
       },
       {
         "file": "ROBOCZA-MANIFEST.json",
-        "md5": "a612644f55885266f30f06a977de3064",
-        "sha256": "4f2328a79dd4898e579bdf8dd3e2ff9954112da92f5fad3be5b4c3faeb3bc9a4",
-        "sizeBytes": 9030
+        "md5": "74cc1dc3b4e3570c3ae4f8a90e2e5e00",
+        "sha256": "7032b25b13aebec6a7fe46012f3d02f9ae6408da91c67b3e66bde0f401d0a011",
+        "sizeBytes": 9230
       },
       {
         "file": "audio-pack-1.js",
@@ -240,14 +240,12 @@
     ]
   },
   "approvedCards": [
-    "R58 — dziewięć ilustracji wydarzeń i oprawa kart z obsługą WebP w testach",
-    "R59 — wyświetlanie sum utraconych HP po automatycznej bitwie i szturmie",
-    "Łucznik sumeryjski — Top3 (tekst prezentacyjny)",
-    "Halabardnik Shang — Top3 (tekst prezentacyjny)"
+    "R62 — Panel bitwy — poprawka widoku UI",
+    "R62 — Odmowa sojuszu — poprawka komunikatu UI"
   ],
   "publishPlan": {
     "status": "RC ONLY",
-    "sourceCommit": "09ed871c1d06c76176298d5bd3c7bbbfb666a156",
+    "sourceCommit": "3375dc6e52d7eea38e508b5fd4165c4a0ef346de",
     "verifyMarker": "CIV-BUNDLE-MARKER-map-perf-20260705-c3"
   }
 }
