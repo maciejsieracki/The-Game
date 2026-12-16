@@ -5,7 +5,7 @@
  * Domyślnie WYŁĄCZONA; brak pola w nowej grze / zapisie = WYŁĄCZONA; opcja nie wpływa na AI.
  *
  * (A) czysta bramka game/fog-reveal-key-f.ts (domyślne, odczyt z parametrów i zapisu),
- * (B) dane: ui-params.json — opcja w GŁÓWNYCH ustawieniach nowej gry, domyślnie „Wyłączone”,
+ * (B) dane: ui-params.json — opcja w zaawansowanych ustawieniach nowej gry, domyślnie „Wyłączone”,
  * (C) sondy tekstowe: bramka w obsłudze klawisza F (przed preventDefault/toggle), zapis/odczyt meta,
  *     parametr nowej gry, przepięcie z newGameFlow,
  * (D) FOG_F_SRC_DIR podmienia katalog src (mutacje: bramka usunięta => FAIL).
@@ -40,7 +40,7 @@ ok(G.fogRevealKeyFFromSaveMeta(true) === true, 'zapis: true => WŁĄCZONA (round
 ok(G.isFogRevealKeyFActive(false) === false, 'opcja OFF => klawisz F nieaktywny');
 ok(G.isFogRevealKeyFActive(true) === true, 'opcja ON => klawisz F aktywny');
 
-console.log('(B) dane: główne ustawienia nowej gry');
+console.log('(B) dane: ustawienia nowej gry');
 const params = JSON.parse(fs.readFileSync(path.resolve(GRA_ROOT, 'data', 'ui-params.json'), 'utf8'));
 const row = params.nowa_gra.ustawienia.find(s => s.key === 'fog_reveal_key_f');
 ok(!!row, 'ui-params.json: nowa_gra.ustawienia ma klucz fog_reveal_key_f');
@@ -48,9 +48,11 @@ ok(row && row.opts[row.domyslny] === 'Wyłączone', 'domyślna wartość = „Wy
 ok(row && row.label === 'Odkrywanie mapy klawiszem F (tryb testowy)', 'etykieta „Odkrywanie mapy klawiszem F (tryb testowy)”');
 ok(row && row.opts.length === 2 && row.descs.length === 2, 'dwie opcje i dwa opisy');
 const flow = fs.readFileSync(path.join(SRC, 'ui', 'newGameFlow.ts'), 'utf8');
-const mainIdx = flow.indexOf('renderSettingRows(layout, [');
-const mainBlock = flow.slice(mainIdx, flow.indexOf(']);', mainIdx));
-ok(/'fog_reveal_key_f'/.test(mainBlock), 'newGameFlow: opcja w GŁÓWNEJ siatce ustawień');
+const mainIdx = flow.indexOf('const SETT_MAIN_GRID_KEYS');
+const mainBlock = flow.slice(mainIdx, flow.indexOf('];', mainIdx));
+ok(!/'fog_reveal_key_f'/.test(mainBlock), 'newGameFlow: opcja nie jest w głównej siatce');
+ok(/advRowFromSett\(\s*'fog_reveal_key_f'/.test(flow), 'newGameFlow: opcja jest wierszem zaawansowanym');
+ok(/'Mapa i narzędzia testowe'/.test(flow), 'newGameFlow: opcja trafia do grupy mapy i narzędzi testowych');
 ok(/fogRevealKeyFEnabled:\s*settingValue\('fog_reveal_key_f'\) === 'Włączone'/.test(flow), 'newGameFlow: parametr gry = (wartość === „Włączone”) — brak wyboru => false');
 
 console.log('(C) sondy tekstowe main.ts');
@@ -58,7 +60,7 @@ const main = fs.readFileSync(path.join(SRC, 'main.ts'), 'utf8');
 ok(/let fogRevealKeyFEnabled = FOG_REVEAL_KEY_F_DEFAULT;/.test(main), 'main.ts: stan fogRevealKeyFEnabled startuje z domyślnej (false)');
 ok(/fogRevealKeyFEnabled = fogRevealKeyFFromNewGameParam\(params\.fogRevealKeyFEnabled\)/.test(main), 'main.ts: doStartGame czyta parametr nowej gry');
 ok(/fogRevealKeyFEnabled = fogRevealKeyFFromSaveMeta\(saved\.meta\?\.fogRevealKeyFEnabled\)/.test(main), 'main.ts: wczytanie zapisu (brak pola => false)');
-ok(/improvementAdministratorNoticeShown,\s*(?:\/\/[^\n]*\n\s*)*fogRevealKeyFEnabled,/.test(main), 'main.ts: zapis gry niesie meta.fogRevealKeyFEnabled');
+ok(/improvementAdministratorNoticeShown,[\s\S]{0,300}?stateImprovementAdministrators:[\s\S]{0,300}?fogRevealKeyFEnabled,/.test(main), 'main.ts: zapis gry niesie meta.fogRevealKeyFEnabled');
 // Obsługa F: bramka musi stać PRZED preventDefault i toggleDevFogFull, w gałęzi KeyF.
 const fIdx = main.indexOf("if (e.code === 'KeyF' || e.key.toLowerCase() === 'f') {");
 const fEnd = fIdx >= 0 ? main.indexOf('toggleDevFogFull();', fIdx) : -1;

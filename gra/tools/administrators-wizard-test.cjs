@@ -3,7 +3,7 @@
  * R-WEB-SETTINGS-ADMINISTRATORS-WIZARD-Q1 — opcja „Administratorzy” w kreatorze nowej gry
  * (zastąpiła przełącznik „Automatyzacja budowy” z ustawień; R-WEB-SETTINGS-AUTOBUILD-TOGGLE-Q1).
  * (A) czysta bramka game/auto-build-gate.ts: OFF => brak automatyzacji gracza; ON => zasady CITY/IMPROVEMENT; AI bez zmian,
- * (B) dane: ui-params.json — „Administratorzy” w głównych ustawieniach kreatora, domyślnie „Wyłączone”, brak starego klucza,
+ * (B) dane: ui-params.json — „Administratorzy” w opcjach zaawansowanych kreatora, domyślnie „Wyłączone”, brak starego klucza,
  * (C) sondy tekstowe: zapis/wczytanie, migracja starych zapisów + powiadomienie, brak przełącznika w menu gry, UI bez administratora przy OFF,
  * (D) parytet AI + armia niezależna od opcji.
  * Run z gra/:  node tools/administrators-wizard-test.cjs   (env ADMINWIZ_SRC_DIR podmienia katalog src — mutacje)
@@ -64,8 +64,9 @@ const flow = fs.readFileSync(path.join(SRC, 'ui', 'newGameFlow.ts'), 'utf8');
 // Główna siatka = stała SETT_MAIN_GRID_KEYS (od 6721d9bac), renderowana przez renderSettingRows(layout, SETT_MAIN_GRID_KEYS).
 const mainIdx = flow.indexOf('const SETT_MAIN_GRID_KEYS');
 const mainBlock = mainIdx < 0 ? '' : flow.slice(mainIdx, flow.indexOf('];', mainIdx));
-ok(/renderSettingRows\(layout,\s*SETT_MAIN_GRID_KEYS\)/.test(flow) && /'administrators_enabled'/.test(mainBlock), 'newGameFlow: opcja w GŁÓWNEJ siatce ustawień kreatora');
-ok(!/advRowFromSett\(\s*'administrators_enabled'/.test(flow), 'newGameFlow: opcja NIE jest wierszem zaawansowanym');
+ok(/renderSettingRows\(layout,\s*SETT_MAIN_GRID_KEYS\)/.test(flow) && !/'administrators_enabled'/.test(mainBlock), 'newGameFlow: opcja nie jest w głównej siatce');
+ok(/advRowFromSett\(\s*'administrators_enabled'/.test(flow), 'newGameFlow: opcja jest wierszem zaawansowanym');
+ok(/group: mapKeys\.has\(row\.key\) \? 'Mapa i narzędzia testowe' : 'Reguły gry i zarządzanie'/.test(flow), 'newGameFlow: Administratorzy trafiają do grupy reguł i zarządzania');
 ok(/administratorsEnabled:\s*settingValue\('administrators_enabled'\) === 'Włączone'/.test(flow), 'newGameFlow: parametr gry = (wartość === „Włączone”) — brak wyboru => false');
 ok(!/auto_build_enabled|autoBuildEnabled/.test(flow), 'newGameFlow: brak starego klucza/parametru');
 

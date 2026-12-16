@@ -583,6 +583,10 @@ interface AdvSettingRow {
   key: string;
   lbl: string;
   hint: string;
+  /** Opcjonalny tooltip zależny od aktualnie wybranej wartości ustawienia z ui-params. */
+  getHint?: () => string;
+  /** Grupa widoczna w oknie opcji zaawansowanych. */
+  group?: string;
   opts: string[];
   /** Dla pól boolean — indeks 0 = true-ish, 1 = false-ish */
   getIdx: () => number;
@@ -944,7 +948,6 @@ const SETT_MAIN_GRID_KEYS: string[] = [
   'game_speed', 'player_epoch_war',
   'difficulty', 'barbariansLevel',
   'victory_mode', 'village_rewards_enabled',
-  'administrators_enabled', 'fog_reveal_key_f',
 ];
 
 /** Wszystkie wiersze ustawień widoczne w kreatorze (główna siatka + Zaawansowane), bez duplikatów. */
@@ -1423,6 +1426,8 @@ function ensureStyles(): void {
 .civ-newgame .adv-modal h3{font-size:18px;font-weight:400;letter-spacing:.12em;color:var(--gold-light);margin-bottom:4px;}
 .civ-newgame .adv-sub{font-size:11px;color:var(--tx-muted);font-family:Arial,sans-serif;margin-bottom:.75rem;line-height:1.45;}
 .civ-newgame .adv-modal-body{flex:1;overflow-y:auto;padding:.5rem 1.4rem;min-height:0;}
+.civ-newgame .adv-group-title{margin:1rem 0 .45rem;color:var(--gold-light);font:600 13px/1.35 Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;}
+.civ-newgame .adv-group-title:first-child{margin-top:.25rem;}
 .civ-newgame .adv-row{background:var(--bg-card);border:1px solid var(--bd-sub);border-radius:var(--radius);padding:8px 12px;margin-bottom:6px;}
 .civ-newgame .adv-row .sv{min-height:auto;font-size:14px;}
 .civ-newgame .adv-lbl-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
@@ -2009,6 +2014,7 @@ function advRowFromSett(key: string, hint: string): AdvSettingRow {
     key,
     lbl: s?.lbl ?? humanizeId(key),
     hint,
+    getHint: () => hint || s?.descs[s.idx] || '',
     opts: s?.opts ?? [],
     getIdx: () => s?.idx ?? 0,
     setIdx: (i) => { if (s) s.idx = i; },
@@ -2084,6 +2090,10 @@ function mainGridExtraRows(): AdvSettingRow[] {
 }
 
 function advancedSettingRows(): AdvSettingRow[] {
+  const mapKeys = new Set([
+    'map_quality', 'world_detail', 'resources_density', 'rivers_density',
+    'desert_density', 'forest_density', 'relief_density', 'fog_reveal_key_f',
+  ]);
   return [
     {
       key: 'battleLengthPace',
@@ -2224,6 +2234,7 @@ function advancedSettingRows(): AdvSettingRow[] {
         advOpts.kosztJednostekPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
       },
     },
+    advRowFromSett('administrators_enabled', ''),
     advRowFromSett('map_quality', 'Jakość renderu mapy 3D — niska / średnia / wysoka (GPU).'),
     advRowFromSett(
       'world_detail',
@@ -2243,7 +2254,11 @@ function advancedSettingRows(): AdvSettingRow[] {
       'relief_density',
       'Fair play: min. 2 góry / komórkę żelaza + 2 wzgórza / komórkę miedzi (Mało 35/21 · Normalnie 25/15 · Dużo 20/12). Wyższy tier = gęstsza siatka + bonus ukształtowania.',
     ),
-  ];
+    advRowFromSett('fog_reveal_key_f', ''),
+  ].map(row => ({
+    ...row,
+    group: mapKeys.has(row.key) ? 'Mapa i narzędzia testowe' : 'Reguły gry i zarządzanie',
+  }));
 }
 
 let advOverlayEl: HTMLDivElement | null = null;
@@ -2275,11 +2290,17 @@ function showAdvancedModal(): void {
   // Pozycje przeniesione do głównej siatki kroku 4 nie są już w tej liście
   // (advancedSettingRows zawiera wyłącznie opcje zaawansowane, bez duplikatów).
   const rows = advancedSettingRows();
+  let activeGroup = '';
   for (const row of rows) {
+    if (row.group && row.group !== activeGroup) {
+      body.appendChild(el('h4', 'adv-group-title', row.group));
+      activeGroup = row.group;
+    }
     const box = el('div', 'adv-row');
     const lblRow = el('div', 'adv-lbl-row');
     lblRow.appendChild(el('span', 'adv-lbl', row.lbl));
-    lblRow.appendChild(makeInfoIcon(row.hint));
+    const infoIcon = makeInfoIcon(row.getHint?.() ?? row.hint);
+    lblRow.appendChild(infoIcon);
     box.appendChild(lblRow);
     const ctl = el('div', 'sctl');
     const left = el('button', 'arr', '&#8249;');
@@ -2296,6 +2317,11 @@ function showAdvancedModal(): void {
       const next = (cur + d + row.opts.length) % row.opts.length;
       row.setIdx(next);
       refresh();
+      if (row.getHint) {
+        const hint = row.getHint();
+        infoIcon.title = hint;
+        infoIcon.setAttribute('aria-label', 'Informacja: ' + hint);
+      }
       applySettingDiffMark(box, row.key);
       markNewGamePrefsDirtyAndSave();
     };
