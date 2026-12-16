@@ -15601,9 +15601,10 @@ export class BattleScene {
   /**
    * Baner dowodcow (commanderPanel) nie moze zaslaniac blokow gornego paska (lewy: tura/predkosc/pauza;
    * prawy: zebatka/Pomin do wyniku/Wycofaj sie) ani lewej kolumny rostera. Szerokosc i pozycja liczone
-   * z realnych rectow: gdy w gornym wierszu baner da sie wycentrowac przy skali >= 0,7 naturalnej szerokosci
-   * (transform: scale, max 760 px), zostaje w gornym wierszu; w przeciwnym razie schodzi pod pasek i zajmuje
-   * wolna przestrzen od prawej krawedzi rostera do prawej krawedzi okna (skala dopasowana do tej szerokosci).
+   * z realnych rectow: centruj w rzeczywistym korytarzu miedzy blokami akcji, a nie wzgledem okna.
+   * To zachowuje gorny wiersz, gdy lewy i prawy blok maja rozne szerokosci; w gornym wierszu panel
+   * jest przypiety do y=0. Dopiero gdy nie miesci sie tam czytelnie przy skali >= 0,7 (max 760 px),
+   * schodzi pod pasek; przed wyborem top sprawdzany jest tez pionowy zasieg rostera.
    */
   private _syncCommanderPanelLayout(): void {
     const panel = this._commanderPanel;
@@ -15614,39 +15615,75 @@ export class BattleScene {
     const TOP_ROW_MAX = 760;
     const TOP_ROW_MIN_SCALE = 0.7;
     const vw = window.innerWidth;
-    const cx = vw / 2;
+    const roster = this._rosterBar;
+    // Recompute from the normal roster anchor on every layout pass so a prior narrow
+    // viewport reflow does not leave extra whitespace after the viewport grows again.
+    if (roster && roster.isConnected) roster.style.top = (BATTLE_TOP_BAR_H + 8) + 'px';
     const barRect = bar.getBoundingClientRect();
     const leftBlock = bar.children[0] as HTMLElement | undefined;
     const rightBlock = bar.children[bar.children.length - 1] as HTMLElement | undefined;
     const leftEdge = leftBlock ? leftBlock.getBoundingClientRect().right : 0;
     const rightEdge = rightBlock ? rightBlock.getBoundingClientRect().left : vw;
-    const halfTop = Math.min(cx - leftEdge, rightEdge - cx) - GAP;
+    // Korytarz moze byc przesuniety od srodka okna (np. asymetryczne akcje po lewej i prawej).
+    // Liczenie po mniejszej polowie wzgledem cx niepotrzebnie spycha panel pod HUD i nad mape.
+    let laneLeft = Math.min(vw - GAP, Math.max(GAP, leftEdge + GAP));
+    const laneRight = Math.max(laneLeft, Math.min(vw - GAP, rightEdge - GAP));
     // Tresc banera (dwie karty dowodcow + zegar) ma naturalna szerokosc. Gdy nie miesci sie w wolnym
     // miejscu, skalowany jest CALY baner (transform: scale), a nie tylko ramka: inaczej karta wychodzi
     // poza baner i zaslania zebatke / Pomin / Wycofaj sie.
     panel.style.transform = 'none';
     panel.style.maxWidth = 'none';
-    const natural = panel.getBoundingClientRect().width;
+    const naturalRect = panel.getBoundingClientRect();
+    const natural = naturalRect.width;
     if (natural <= 0) return;
-    const topScale = Math.min(1, Math.min(TOP_ROW_MAX, 2 * halfTop) / natural);
+    if (roster && roster.isConnected) {
+      const rr = roster.getBoundingClientRect();
+      // Panel przypiety do y=0 nie moze nachodzic na roster, gdy jego naturalna wysokosc
+      // przecina pionowy poczatek rostera. W takim wypadku korytarz zaczyna sie za rosterem.
+      if (rr.width > 0 && rr.top < naturalRect.height && rr.right + GAP > laneLeft) {
+        laneLeft = Math.min(vw - GAP, rr.right + GAP);
+      }
+    }
+    const laneWidth = Math.max(0, laneRight - laneLeft);
+    const laneCenter = laneLeft + laneWidth / 2;
+    const topScale = Math.min(1, TOP_ROW_MAX / natural, laneWidth / natural);
     if (topScale >= TOP_ROW_MIN_SCALE) {
-      panel.style.top = '12px';
-      panel.style.left = '50%';
+      panel.style.top = '0px';
+      panel.style.left = Math.round(laneCenter) + 'px';
       panel.style.transformOrigin = 'center top';
       panel.style.transform = `translateX(-50%) scale(${Math.floor(topScale * 100) / 100})`;
       return;
     }
     let left = MARGIN;
-    const roster = this._rosterBar;
     if (roster && roster.isConnected) {
       const rr = roster.getBoundingClientRect();
       if (rr.width > 0 && rr.bottom > barRect.bottom) left = rr.right + GAP;
     }
     const belowAvail = Math.max(240, vw - left - MARGIN);
+    const belowScale = Math.floor(Math.min(1, belowAvail / natural) * 100) / 100;
+    if (left + natural * belowScale > vw - MARGIN) {
+      // On very narrow screens the roster can be wider than the viewport. The usual
+      // roster.right + GAP fallback would put the commander panel entirely offscreen.
+      // Keep it just below turn/speed controls, fit to the viewport, then move the roster
+      // below the panel so neither overlay occludes the other.
+      const compactLeft = MARGIN;
+      const compactAvail = Math.max(0, vw - 2 * MARGIN);
+      const compactScale = Math.min(1, compactAvail / natural);
+      const compactTop = Math.round(barRect.bottom + GAP);
+      panel.style.top = compactTop + 'px';
+      panel.style.left = compactLeft + 'px';
+      panel.style.transformOrigin = 'left top';
+      panel.style.transform = `scale(${Math.floor(compactScale * 100) / 100})`;
+      if (roster && roster.isConnected) {
+        const rosterTop = Math.ceil(compactTop + naturalRect.height * compactScale + GAP);
+        roster.style.top = Math.max(BATTLE_TOP_BAR_H + 8, rosterTop) + 'px';
+      }
+      return;
+    }
     panel.style.top = Math.round(barRect.bottom + GAP / 2) + 'px';
     panel.style.left = Math.round(left) + 'px';
     panel.style.transformOrigin = 'left top';
-    panel.style.transform = `scale(${Math.floor(Math.min(1, belowAvail / natural) * 100) / 100})`;
+    panel.style.transform = `scale(${belowScale})`;
   }
 
   /** Układ kart wewnątrz bloku grupy — stałe 6 kolumn, scroll w pionie. */

@@ -533,7 +533,17 @@ function incomingTradeBalanceHint(netPw: number): string {
   return 'Równo — symetryczna wymiana';
 }
 
+function isNonPwAllianceRefusal(data: PnBalancePanelData): boolean {
+  return data.uiActionId === '3'
+    && data.canAccept === false
+    && data.responderPreview?.accepted === false
+    && typeof data.responderPreview.reason === 'string';
+}
+
 function verdictHtml(data: PnBalancePanelData): { html: string; tone: 'ok' | 'no' | 'wait' } {
+  if (isNonPwAllianceRefusal(data)) {
+    return { tone: 'no', html: esc(data.responderPreview?.reason ?? 'Warunki sojuszu niespełnione') };
+  }
   const their = data.theirBalance;
   if (data.direction === 'incoming') {
     if (isIncomingBasketTradePanel(data) && data.canAccept === false) {
@@ -727,6 +737,7 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
   // gate-consistent number into. This renderer never read it, so round 1's fix
   // (adding pwBalance to ProposalEvalResult) never reached the "Traktat handlowy"
   // screen. Both modes now read the same source.
+  const nonPwAllianceRefusal = isNonPwAllianceRefusal(data);
   const netPw = incomingTrade
     ? incomingTradeNetBalancePw(data)
     : their.balancePn;
@@ -747,12 +758,14 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
     : isTreatyMode
       ? (treatyModeAccepted ? 'ok' : 'no')
       : (treatyAccepted ? 'ok' : 'no');
-  const delta = incomingTrade || isTreatyMode
+  const delta = nonPwAllianceRefusal ? '—' : incomingTrade || isTreatyMode
     ? (netPw > 0 ? `+${netPw}` : String(netPw))
     : formatBalanceDelta(their.balancePn, their.accepted);
-  const deltaCls = netPw >= 0 ? 'pos' : 'neg';
-  const centerLabel = incomingTrade || isTreatyMode ? 'Bilans (netto)' : 'Bilans (Oni)';
-  const hint = incomingTrade
+  const deltaCls = nonPwAllianceRefusal ? 'neutral' : netPw >= 0 ? 'pos' : 'neg';
+  const centerLabel = nonPwAllianceRefusal ? 'Bilans PW' : incomingTrade || isTreatyMode ? 'Bilans (netto)' : 'Bilans (Oni)';
+  const hint = nonPwAllianceRefusal
+    ? (data.responderPreview?.reason ?? 'Warunki sojuszu niespełnione')
+    : incomingTrade
     ? incomingTradeBalanceHint(netPw)
     : isTreatyMode
       ? (!treatyModeAccepted
