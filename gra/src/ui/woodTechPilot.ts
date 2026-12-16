@@ -38,81 +38,47 @@ const STYLE_ID = 'wood-tech-pilot-v1-style';
 const OVERLAY_ID = 'wood-tech-pilot-27';
 
 const STYLE = `
-#wood-tech-pilot-27.wood-tech-pilot-backdrop{position:fixed;inset:0;z-index:510;display:flex;align-items:center;justify-content:center;padding:6px;background:rgba(0,0,0,.62);}
-.wood-tech-pilot-backdrop[hidden]{display:none!important;}
-#wood-tech-pilot-27 [hidden]{display:none!important;}
-#wood-tech-pilot-27 .wood-tech-pilot{--wood-panel:#121820;--wood-gold:#e8d88a;--wood-text:#e8e0c8;--wood-muted:#c6bfae;--wood-edge:rgba(232,216,138,.45);position:relative;inset:auto;transform:none;box-sizing:border-box;width:min(540px,calc(100vw - 12px));height:min(80dvh,calc(100dvh - 20px));min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--wood-panel);color:var(--wood-text);border:2px solid var(--wood-edge);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-family:'Segoe UI',Tahoma,sans-serif;}
+#wood-tech-pilot-27.wood-tech-pilot-backdrop{position:fixed;inset:0;z-index:510;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:var(--event-top,8px) var(--event-right,8px) var(--event-bottom,8px) var(--event-left,8px);background:rgba(0,0,0,.62);}
+.wood-tech-pilot-backdrop[hidden],#wood-tech-pilot-27 [hidden]{display:none!important;}
+#wood-tech-pilot-27 .wood-tech-pilot{--wood-panel:#0d1922;--wood-gold:#f1d27a;--wood-text:#f0eadd;--wood-muted:#c9c4b8;--wood-edge:rgba(222,190,103,.72);position:relative;box-sizing:border-box;width:min(660px,100%);height:min(80dvh,var(--event-h,100%));max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--wood-panel);color:var(--wood-text);border:1px solid var(--wood-edge);border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-family:'Segoe UI',Tahoma,sans-serif;}
 .wood-tech-pilot *{box-sizing:border-box;}
-#wood-tech-pilot-27 .wood-tech-pilot__art{position:relative;inset:auto;transform:none;flex:0 0 auto;width:calc(100% - 36px);max-width:400px;margin:10px auto 0;overflow:hidden;aspect-ratio:16/9;background:#10161d;}
-.wood-tech-pilot__art img{display:block;width:100%;height:auto;aspect-ratio:16/9;}
-#wood-tech-pilot-27 .wood-tech-pilot__view{position:relative;inset:auto;transform:none;flex:1 1 0%;min-width:0;min-height:0;display:flex;flex-direction:column;padding:10px 0 0;}
-#wood-tech-pilot-27 .wood-tech-pilot__title{position:relative;inset:auto;transform:none;flex:0 0 auto;width:calc(100% - 36px);max-width:504px;margin:0 auto 8px;color:var(--wood-gold);font:400 27px/1.18 Georgia,'Times New Roman',serif;}
-#wood-tech-pilot-27 .wood-tech-pilot__scroll{position:relative;inset:auto;transform:none;flex:1 1 0%;min-width:0;min-height:0;width:calc(100% - 36px);max-width:504px;margin:0 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;padding:0 4px 14px 0;outline:none;}
+#wood-tech-pilot-27 .wood-tech-pilot__art{position:relative;flex:0 0 auto;width:100%;max-width:none;margin:0 auto 12px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--wood-edge);border-radius:8px;background:#0d1922;}
+.wood-tech-pilot__art img{display:block;width:100%;height:100%;object-fit:contain;}
+#wood-tech-pilot-27 .wood-tech-pilot__view{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;}
+#wood-tech-pilot-27 .wood-tech-pilot__title{display:block;width:100%;max-width:none;margin:0 auto 16px;color:var(--wood-gold);text-align:center;font:600 20px/1.2 Georgia,'Times New Roman',serif;}
+#wood-tech-pilot-27 .wood-tech-pilot__title:focus{outline:none;}
+#wood-tech-pilot-27 .wood-tech-pilot__scroll{flex:1 1 0%;min-width:0;min-height:0;width:calc(100% - 28px);max-width:660px;margin:0 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;padding:8px 6px 14px 0;outline:none;}
 .wood-tech-pilot__scroll:focus-visible{outline:2px solid var(--wood-gold);outline-offset:2px;}
-.wood-tech-pilot__section{margin:0 0 14px;}
-.wood-tech-pilot__section h3{margin:0 0 6px;color:var(--wood-gold);font:400 19px/1.25 Georgia,'Times New Roman',serif;}
-.wood-tech-pilot__section p{margin:0 0 9px;font-size:17px;line-height:1.42;}
+.wood-tech-pilot__section{margin:0 0 12px;}
+.wood-tech-pilot__section h3{display:flex;align-items:center;gap:10px;margin:0 0 5px;color:var(--wood-gold);font:600 14px/1.25 Georgia,'Times New Roman',serif;}
+.wood-tech-pilot__section h3::after{content:'';flex:1;min-width:12px;height:1px;background:var(--wood-edge);}
+.wood-tech-pilot__section p{margin:0 0 8px;font-size:14px;line-height:1.42;}
 .wood-tech-pilot__section p:last-child{margin-bottom:0;}
 .wood-tech-pilot__history{color:var(--wood-muted);}
-.wood-tech-pilot__game{border-top:1px solid var(--wood-edge);padding-top:10px;}
+.wood-tech-pilot__game{border-top:1px solid var(--wood-edge);padding-top:8px;}
 .wood-tech-pilot__game strong{color:var(--wood-gold);}
-#wood-tech-pilot-27 .wood-tech-pilot__continue{position:relative;inset:auto;transform:none;flex:0 0 auto;width:calc(100% - 36px);max-width:504px;margin:3px auto 0;color:var(--wood-muted);font-size:13px;line-height:1.3;}
+#wood-tech-pilot-27 .wood-tech-pilot__continue{flex:0 0 auto;width:calc(100% - 28px);max-width:660px;margin:2px auto 0;color:var(--wood-muted);font-size:12px;line-height:1.3;}
 .wood-tech-pilot__continue[hidden]{display:none;}
-#wood-tech-pilot-27 .wood-tech-pilot__footer{position:relative;inset:auto;transform:none;z-index:auto;float:none;clear:none;flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;width:100%;margin:0;padding:9px 18px;border-top:1px solid var(--wood-edge);background:var(--wood-panel);}
-.wood-tech-pilot__footer button{min-width:0;max-width:100%;padding:8px 11px;border:1px solid var(--wood-edge);border-radius:6px;background:#19232d;color:var(--wood-gold);font:600 14px/1.2 'Segoe UI',Tahoma,sans-serif;white-space:normal;cursor:pointer;}
+#wood-tech-pilot-27 .wood-tech-pilot__footer{position:relative;z-index:1;flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;width:100%;margin:0;padding:8px 12px;border-top:1px solid var(--wood-edge);background:var(--wood-panel);}
+.wood-tech-pilot__footer button{min-width:0;max-width:100%;padding:7px 10px;border:1px solid var(--wood-edge);border-radius:6px;background:#19232d;color:var(--wood-gold);font:600 13px/1.2 'Segoe UI',Tahoma,sans-serif;white-space:normal;cursor:pointer;}
 .wood-tech-pilot__footer button[data-primary]{background:linear-gradient(180deg,#f0dc88,#b99a28);border-color:#6a5212;border-top-color:#f8eea8;color:#2e2708;font-weight:700;}
 .wood-tech-pilot__footer button:hover,.wood-tech-pilot__footer button:focus-visible{outline:2px solid var(--wood-gold);outline-offset:2px;background-color:#24313b;}
 .wood-tech-pilot__footer button[data-primary]:hover,.wood-tech-pilot__footer button[data-primary]:focus-visible{background:linear-gradient(180deg,#f5e6a3,#c6a943);}
+#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__footer{padding:6px 8px;gap:4px;}
+#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__footer button{font-size:12px;padding:6px 8px;}
 @media(max-width:480px){
- .wood-tech-pilot-backdrop{padding:6px;}
- #wood-tech-pilot-27 .wood-tech-pilot{width:calc(100vw - 12px);height:min(88dvh,calc(100dvh - 12px));}
-#wood-tech-pilot-27 .wood-tech-pilot__art{width:calc(100% - 24px);max-width:400px;margin-top:8px;}
- #wood-tech-pilot-27 .wood-tech-pilot__view{padding-top:8px;}
- #wood-tech-pilot-27 .wood-tech-pilot__title,#wood-tech-pilot-27 .wood-tech-pilot__scroll,#wood-tech-pilot-27 .wood-tech-pilot__continue{width:calc(100% - 24px);}
- #wood-tech-pilot-27 .wood-tech-pilot__title{font-size:23px;}
- .wood-tech-pilot__section h3{font-size:18px;}
- .wood-tech-pilot__section p{font-size:16px;line-height:1.4;}
- #wood-tech-pilot-27 .wood-tech-pilot__footer{gap:6px;padding:7px 10px;}
- .wood-tech-pilot__footer button{font-size:13px;padding:7px 9px;}
+ #wood-tech-pilot-27 .wood-tech-pilot{width:100%;height:min(88dvh,var(--event-h,100%));}
+ #wood-tech-pilot-27 .wood-tech-pilot__scroll,#wood-tech-pilot-27 .wood-tech-pilot__continue{width:calc(100% - 24px);}
+ #wood-tech-pilot-27 .wood-tech-pilot__title{font-size:18px;}
+ .wood-tech-pilot__section h3{font-size:13px;}
+ .wood-tech-pilot__section p{font-size:13px;line-height:1.4;}
+ #wood-tech-pilot-27 .wood-tech-pilot__footer{justify-content:center;padding:7px 8px;gap:5px;}
+ #wood-tech-pilot-27 .wood-tech-pilot__footer button{font-size:12px;padding:6px 8px;}
 }
 @media(max-height:600px){
- #wood-tech-pilot-27 .wood-tech-pilot__art{width:min(260px,calc(100% - 24px));max-width:260px;margin-top:7px;}
- #wood-tech-pilot-27 .wood-tech-pilot__view{padding-top:7px;}
-}
-#wood-tech-pilot-27.wood-tech-pilot-backdrop{box-sizing:border-box;padding:var(--event-top,6px) var(--event-right,6px) var(--event-bottom,6px) var(--event-left,6px);}
-#wood-tech-pilot-27 .wood-tech-pilot{width:min(540px,100%);height:min(80dvh,var(--event-h,100%));max-height:100%;}
-#wood-tech-pilot-27 .wood-tech-pilot__footer button{overflow-wrap:anywhere;}
-#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__art{max-width:260px;margin:0 auto 8px;}
-#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__scroll > .wood-tech-pilot__title{width:100%;margin:0 0 8px;}
-#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__footer{padding:6px 9px;gap:5px;}
-@media(max-width:480px){#wood-tech-pilot-27 .wood-tech-pilot{height:min(88dvh,var(--event-h,100%));}}
-/* Illustrated discoveries share the approved dark-and-gold event presentation. */
-#wood-tech-pilot-27 .wood-tech-pilot{--wood-panel:#0d1922;--wood-gold:#f1d27a;--wood-text:#f0eadd;--wood-muted:#e6e0d4;--wood-edge:rgba(222,190,103,.72);width:min(1060px,100%);height:min(92dvh,var(--event-h,100%));}
-#wood-tech-pilot-27 .wood-tech-pilot__art{width:calc(100% - 20px);max-width:none;margin:10px auto 0;aspect-ratio:auto;background:#0d1922;}
-#wood-tech-pilot-27 .wood-tech-pilot__art img{width:100%;height:auto;max-height:none;aspect-ratio:2.4 / 1;object-fit:cover;object-position:center 42%;}
-#wood-tech-pilot-27:is([data-event-id="17"],[data-event-id="18"],[data-event-id="19"],[data-event-id="22"],[data-event-id="27"]) .wood-tech-pilot__art img{object-position:center top;}
-#wood-tech-pilot-27 .wood-tech-pilot__view{padding-top:24px;}
-#wood-tech-pilot-27 .wood-tech-pilot__title:focus{outline:none;}
-#wood-tech-pilot-27 .wood-tech-pilot__title{width:calc(100% - 72px);max-width:none;margin:0 auto 20px;text-align:center;font-size:clamp(24px,3.8vw,46px);font-weight:700;}
-#wood-tech-pilot-27 .wood-tech-pilot__scroll,#wood-tech-pilot-27 .wood-tech-pilot__continue{width:calc(100% - 72px);max-width:none;}
-#wood-tech-pilot-27 .wood-tech-pilot__section{margin-bottom:20px;}
-#wood-tech-pilot-27 .wood-tech-pilot__section h3{display:flex;align-items:center;gap:16px;font-size:clamp(20px,2.4vw,29px);font-weight:700;}
-#wood-tech-pilot-27 .wood-tech-pilot__section h3::after{content:'';flex:1;min-width:16px;height:1px;background:var(--wood-gold);}
-#wood-tech-pilot-27 .wood-tech-pilot__section p{font-size:clamp(16px,1.8vw,22px);line-height:1.42;}
-#wood-tech-pilot-27 .wood-tech-pilot__footer{gap:10px;padding:20px 36px 26px;justify-content:center;}
-#wood-tech-pilot-27 .wood-tech-pilot__footer button{padding:10px 16px;font-size:clamp(14px,1.6vw,19px);font-weight:400;border-color:var(--wood-gold);}
-#wood-tech-pilot-27 .wood-tech-pilot__footer button[data-primary]{font-family:Georgia,'Times New Roman',serif;font-weight:700;}
-#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__art{max-width:none;margin:0 auto 24px;}
-#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__art img{max-height:none;}
-#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__scroll > .wood-tech-pilot__title{margin:0 0 24px;}
-@media(min-height:900px) and (min-width:481px){
- #wood-tech-pilot-27 .wood-tech-pilot{height:min(96dvh,var(--event-h,100%));}
-}
-@media(max-width:480px){
  #wood-tech-pilot-27 .wood-tech-pilot{height:min(92dvh,var(--event-h,100%));}
- #wood-tech-pilot-27 .wood-tech-pilot__title,#wood-tech-pilot-27 .wood-tech-pilot__scroll,#wood-tech-pilot-27 .wood-tech-pilot__continue{width:calc(100% - 24px);}
- #wood-tech-pilot-27 .wood-tech-pilot__footer{padding:9px 10px;gap:6px;}
- #wood-tech-pilot-27 .wood-tech-pilot__footer button{font-size:13px;padding:7px 9px;}
+ #wood-tech-pilot-27 .wood-tech-pilot__art{margin-bottom:8px;}
+ #wood-tech-pilot-27 .wood-tech-pilot__title{margin-bottom:10px;}
 }
 `;
 
@@ -249,17 +215,11 @@ export function mountWoodTechPilot(options: MountWoodTechPilotOptions): MountedW
   let compact = false;
   let fit: ReturnType<typeof bindEventViewport> | undefined;
   const placeArtwork = (): void => {
-    if (compact) {
-      if (title.parentElement !== summaryScroll) summaryScroll.prepend(title);
-      if (detailTitle.parentElement !== detailScroll) detailScroll.prepend(detailTitle);
-      const shownScroll = state === 'summary' ? summaryScroll : detailScroll;
-      const shownTitle = state === 'summary' ? title : detailTitle;
-      if (art.parentElement !== shownScroll || art.nextElementSibling !== shownTitle) shownTitle.before(art);
-    } else {
-      if (title.parentElement !== summary) summary.insertBefore(title, summaryScroll);
-      if (detailTitle.parentElement !== detail) detail.insertBefore(detailTitle, detailScroll);
-      if (art.parentElement !== dialog) dialog.insertBefore(art, summary);
-    }
+    if (title.parentElement !== summaryScroll) summaryScroll.prepend(title);
+    if (detailTitle.parentElement !== detailScroll) detailScroll.prepend(detailTitle);
+    const shownScroll = state === 'summary' ? summaryScroll : detailScroll;
+    const shownTitle = state === 'summary' ? title : detailTitle;
+    if (art.parentElement !== shownScroll || art.nextElementSibling !== shownTitle) shownTitle.before(art);
   };
   let originFocus: HTMLElement | null = null;
   let originSummaryTop = 0;
