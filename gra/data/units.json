@@ -63,8 +63,8 @@
         "tekst": "Ma wyraźną przewagę taktyczną w starciu z włócznikami dzięki bonusowi +15% do ataku przeciw temu typowi."
       },
       {
-        "tytul": "Zrównoważone statystyki",
-        "tekst": "Atak 6 i Obrona 6 na tym samym poziomie czynią ją wszechstronną jednostką liniową bez wyraźnych słabości."
+        "tytul": "Atak 4 i Obrona 4",
+        "tekst": "Wojownik ma po 4 punkty ataku i obrony."
       },
       {
         "tytul": "Awans na Wojownika z mieczem i tarczą",
@@ -278,12 +278,12 @@
     "Opis": "Dystansowa jednostka strzelecka o najwyższej sile rażenia z dystansu wśród podstawowych jednostek strzeleckich.",
     "Top3": [
       {
-        "tytul": "Atak dystansowy 5",
-        "tekst": "Najwyższa wartość ataku dystansowego wśród trzech jednostek strzeleckich tej partii (procarz 4, oszczepnik 4)."
+        "tytul": "Atak dystansowy 4",
+        "tekst": "Łucznik, Procarz i Oszczepnik mają po 4 punkty ataku dystansowego."
       },
       {
-        "tytul": "Obrona 6",
-        "tekst": "Solidniejsza obrona niż u procarza i oszczepnika (4), lepiej znosi kontratak."
+        "tytul": "Obrona 2",
+        "tekst": "Obrona Łucznika wynosi 2 — o punkt więcej niż u Procarza i Oszczepnika (po 1)."
       },
       {
         "tytul": "Zasięg 3 i 12 pocisków",
@@ -505,8 +505,8 @@
         "tekst": "Zachowuje przewagę taktyczną przeciw włócznikom odziedziczoną po Wojowniku."
       },
       {
-        "tytul": "Health 100",
-        "tekst": "Znacznie wyższa wytrzymałość niż u Wojownika (Health 60) pozwala dłużej przetrwać w walce."
+        "tytul": "Zdrowie 28",
+        "tekst": "Wojownik z mieczem i tarczą ma 28 punktów zdrowia, o 6 więcej niż Wojownik (22)."
       }
     ]
   },
@@ -943,8 +943,8 @@
         "tekst": "Zachowuje przewagę taktyczną przeciw włócznikom w starciu wręcz."
       },
       {
-        "tytul": "Health 120",
-        "tekst": "Wyższa wytrzymałość niż u Wojownika z mieczem i tarczą (Health 100), za którego wchodzi do służby."
+        "tytul": "Zdrowie 38",
+        "tekst": "Hastati ma 38 punktów zdrowia, o 10 więcej niż Wojownik z mieczem i tarczą (28)."
       }
     ]
   },
@@ -1304,8 +1304,8 @@
         "tekst": "Spory zapas amunicji jak na wczesną jednostkę dystansową epoki kamienia."
       },
       {
-        "tytul": "Zasięg ataku 2 / Atak dystansowy 4",
-        "tekst": "Krótki, ale solidny zasięg rażenia, taki sam jak u Oszczepnika (Estólica) w tej grupie."
+        "tytul": "Zasięg 2 i atak dystansowy 5",
+        "tekst": "Izijula i Estólica mają zasięg 2 i atak dystansowy 5; Izijula zabiera 10 pocisków, a Estólica 6."
       },
       {
         "tytul": "Dostępny już w epoce Kamień",
@@ -1377,8 +1377,8 @@
         "tekst": "W odróżnieniu od innych super-jednostek tej grupy (np. Triari z Ruchem 2) zachowuje wysoką mobilność."
       },
       {
-        "tytul": "Health 170",
-        "tekst": "Bardzo wysoka wytrzymałość, taka sama jak u Triari."
+        "tytul": "Zdrowie 42",
+        "tekst": "uThulwana i Triari mają po 42 punkty zdrowia."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
@@ -1450,8 +1450,8 @@
         "tekst": "Wyraźna przewaga przeciw jednostkom mieczniczym, taka sama jak u Wojownika z toporem."
       },
       {
-        "tytul": "Przebicie 6",
-        "tekst": "Wysokie jak na piechotę wręcz tej epoki, dzięki gwiaździstej głowicy maczugi."
+        "tytul": "Przebicie 2 — remis z Topornikiem",
+        "tekst": "Chaska ma 2 punkty przebicia, tyle samo co Wojownik z toporem."
       },
       {
         "tytul": "Zastępuje Wojownika",
@@ -1523,8 +1523,8 @@
         "tekst": "Taka sama przewaga przeciw miecznikom jak u Wojownika z maczugą (Chaska)."
       },
       {
-        "tytul": "Przebicie 8",
-        "tekst": "Wyższe niż u Wojownika z maczugą (6), dzięki metalowemu ostrzu toporu."
+        "tytul": "Przebicie 2 — remis z Chaską",
+        "tekst": "Wojownik z toporem i Chaska mają po 2 punkty przebicia."
       },
       {
         "tytul": "Zastępuje Wojownika z mieczem i tarczą",
@@ -1811,12 +1811,12 @@
     "Opis": "Wczesny rydwan bojowy ciągnięty przez konie, mobilna jednostka Flanka o wysokiej wytrzymałości, ale słabej obronie.",
     "Top3": [
       {
-        "tytul": "Health 180",
-        "tekst": "Najwyższa wytrzymałość spośród wszystkich 13 jednostek tej partii."
+        "tytul": "Zdrowie 112",
+        "tekst": "Rydwan konny ma 112 punktów zdrowia; tyle samo ma Rydwan egipski w kolejnej partii."
       },
       {
-        "tytul": "Obrona 2",
-        "tekst": "Najniższa obrona w tej grupie, rekompensowana wysoką mobilnością (Ruch 4, Ruch w bitwie 6)."
+        "tytul": "Obrona 8 — remis w grupie",
+        "tekst": "Obrona 8 Rydwanu konnego dorównuje Triari, Jeźdźcowi chińskiemu i Królewskiej Gwardii."
       },
       {
         "tytul": "Bonus vs Distance 50% i vs Slinger 50%",
@@ -2399,8 +2399,8 @@
         "tekst": "Ogromna przewaga przeciw jednostkom konnym (+50% do ataku), dzielona w tej partii tylko z Wojownikiem mykeńskim."
       },
       {
-        "tytul": "Obrona 8 — remis z dwiema innymi jednostkami",
-        "tekst": "Najwyższa obrona w partii, ale identyczną mają też Medżaj i Gwardia Królewska Sumeru — to nie unikalne maksimum."
+        "tytul": "Obrona 6",
+        "tekst": "Obrona Włócznika sumeryjskiego wynosi 6 — o 2 mniej niż u Medżaja i Gwardii Królewskiej Sumeru (po 8)."
       },
       {
         "tytul": "Awans na lepszego włócznika",
@@ -2614,8 +2614,8 @@
     "Opis": "Grecki rydwan bojowy wykorzystujący mobilność do uderzeń z flanki i osłabiania jednostek dystansowych.",
     "Top3": [
       {
-        "tytul": "Obrona 2 — najniższa w partii, remis z dwoma rydwanami",
-        "tekst": "Obrona 2 to najniższa wartość wśród tych 13 jednostek, dzielona z Rydwanem egipskim i Rydwanem Shang — okupiona wysoką mobilnością i uderzeniem."
+        "tytul": "Obrona 6",
+        "tekst": "Rydwan mykeński ma obronę 6, tyle samo co Włócznik sumeryjski; Rydwan egipski i sumeryjski mają po 8."
       },
       {
         "tytul": "180 zdrowia — remis z Rydwanem egipskim",
@@ -2687,8 +2687,8 @@
     "Opis": "Najemny wojownik z Ludów Morza, ciężkozbrojny piechur charakterystyczny dla epoki brązu wschodniej części Morza Śródziemnego.",
     "Top3": [
       {
-        "tytul": "Atak 7 — remis z Halabardnikiem Shang",
-        "tekst": "Atak 7 to druga najwyższa wartość w partii, dokładnie taka sama jak u Halabardnika Shang."
+        "tytul": "Atak 6 — remis w grupie",
+        "tekst": "Wojownik Sherden ma taki sam atak (6) jak Wojownik z khopesh, Wojownik mykeński i Halabardnik Shang."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
@@ -2979,16 +2979,16 @@
     "Opis": "Elitarna, kosztowna piechota najemna Celtów, uzbrojona w oszczepy (gaesa) i długi miecz, bez pancerza. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz, uderzając brawurową szarżą w pierwszej linii. Zasięg wręcz: 1; rzut: siła 4, 4 pociski; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
-        "tytul": "Atak 8 — remis z Soldurii i Wojownikiem tyrreńskim",
-        "tekst": "Ma jeden z wyższych ataków tej partii (8), remisując z Soldurii i Wojownikiem tyrreńskim; wyżej jest tylko Berserker germański i Konnica lancowa asyryjska (Atak 10)."
+        "tytul": "Atak 7 — remis z Soldurii i Tyrreńskim",
+        "tekst": "Gaesatae i Wojownik tyrreński mają po 7 punktów ataku, tyle samo co Soldurii; Berserker germański ma 8, a Konnica lancowa asyryjska 18."
       },
       {
         "tytul": "Bonus vs Spearman +15%",
         "tekst": "Zadaje o 15% więcej obrażeń włócznikom, co czyni ją skuteczną kontrą dla formacji spearmanów."
       },
       {
-        "tytul": "Health 110",
-        "tekst": "Wysoka wytrzymałość pozwala jej dłużej trwać w pierwszej linii niż identycznie uzbrojonej Soldurii, która ma tylko 44 Health."
+        "tytul": "Zdrowie 22",
+        "tekst": "Gaesatae ma 22 punkty zdrowia, o połowę mniej niż Soldurii (44)."
       }
     ]
   },
@@ -3268,8 +3268,8 @@
     "Opis": "Wojownik w bojowym szale, rzucający się do walki wręcz z ogromną furią, ale bez pancerza i realnej obrony.",
     "Top3": [
       {
-        "tytul": "Atak 10 — remis z Konnicą lancową asyryjską, najwyższy w tej partii",
-        "tekst": "Osiąga Atak 10, remisując z Konnicą lancową asyryjską — to najwyższa wartość ataku spośród wszystkich 13 jednostek tej partii."
+        "tytul": "Atak 8",
+        "tekst": "Berserker germański ma atak 8; to mniej niż Konnica lancowa asyryjska (18) i Rydwan celtycki (16)."
       },
       {
         "tytul": "Morale bazowe 120 i próg ucieczki tylko 5",
@@ -3347,8 +3347,8 @@
         "tekst": "Budowana w 1 turę podczas oblężenia i przeznaczona do burzenia bram i murów, nie do walki z jednostkami w polu (Rola (linia): Oblężnicza)."
       },
       {
-        "tytul": "Wysokie Przebicie 8 i Uderzenie 10 skierowane na fortyfikacje",
-        "tekst": "Te wartości działają przeciw murom i bramom — w starciu polowym Atak wynosi tylko 3, więc jest słaba przeciw zwykłym jednostkom (zgodnie z Uwagami)."
+        "tytul": "Atak przeciw murom 14",
+        "tekst": "Siła ataku przeciw murom wynosi 14. Atak wręcz wynosi 0."
       },
       {
         "tytul": "Niezłomna",
@@ -3568,16 +3568,16 @@
     "Opis": "Nieuzbrojona machina oblężnicza, która sama nie walczy, lecz umożliwia piechocie wejście na mur po opuszczonym pomoście.",
     "Top3": [
       {
-        "tytul": "Health 3600 — najwyższe w całej tej partii",
-        "tekst": "Ma najwięcej punktów zdrowia spośród wszystkich 13 jednostek tej partii, w tym pozostałych machin oblężniczych (Taran okuty 3000, Taran 2800, Katapulta 1000)."
+        "tytul": "Zdrowie 900",
+        "tekst": "Wieża oblężnicza ma 900 punktów zdrowia; Taran okuty ma 750, Taran 700, a Katapulta 250."
       },
       {
         "tytul": "Nie atakuje",
         "tekst": "Atak i Uderzenie wynoszą 0 — jej rolą jest podstawienie pomostu pod mur, by piechota mogła wejść na blanki, nie prowadzenie ostrzału."
       },
       {
-        "tytul": "Pancerz 6",
-        "tekst": "Solidna osłona zbliżającej się do murów konstrukcji — niżej niż Taran/Taran okuty (Pancerz 8), ale wyżej niż Katapulta (Pancerz 0)."
+        "tytul": "Pancerz 1 — remis z Taranami",
+        "tekst": "Pancerz Wieży oblężniczej wynosi 1, tyle samo co u Tarana i Tarana okutego; Katapulta ma 0."
       }
     ]
   },
@@ -3649,8 +3649,8 @@
         "tekst": "Tylko ta jednostka w tej partii ma niepuste pole \"Zastąp specjalnie\" (Evocati) — specjalna ścieżka zastąpienia, jakiej nie mają pozostałe 12 jednostek."
       },
       {
-        "tytul": "Atak 8 — remis z Gaesatae i Soldurii",
-        "tekst": "Ma jeden z wyższych ataków tej partii (8), remisując z Gaesatae i Soldurii; wyżej jest tylko Berserker germański i Konnica lancowa asyryjska (Atak 10)."
+        "tytul": "Atak 7 — remis z Gaesatae i Soldurii",
+        "tekst": "Wojownik tyrreński i Gaesatae mają po 7 punktów ataku, tyle samo co Soldurii; Berserker ma 8, a Konnica lancowa asyryjska 18."
       }
     ]
   },
@@ -3714,8 +3714,8 @@
     "Opis": "Wytrzymały włócznik jednego z Ludów Morza, ceniony za solidną obronę i skuteczność przeciw kawalerii.",
     "Top3": [
       {
-        "tytul": "Obrona 7 — najwyższa w całej tej partii",
-        "tekst": "Wartość Obrona 7 jest najwyższa spośród wszystkich 13 jednostek tej partii (kolejne miejsce zajmują Łucznik akadyjski i Wojownik germański z Obroną 6)."
+        "tytul": "Obrona 5",
+        "tekst": "Obrona Wojownika szekelesz wynosi 5 — więcej niż u Wojownika tyrreńskiego (4), mniej niż u Konnicy lancowej asyryjskiej (10)."
       },
       {
         "tytul": "Bonus vs Mount +50% — remis z Wojownikiem germańskim",
@@ -4274,16 +4274,16 @@
     "Opis": "Żelazna piechota garnizonowa broniąca terytorium miasta-państwa Harappa, mocniejsza od wcześniejszego Strażnika bram.",
     "Top3": [
       {
-        "tytul": "Atak 8",
-        "tekst": "Remis z Drużynnikiem i Rydwanem Kapadokijskim; najwyższy w partii (9) mają tylko Gwardia hetycka i Gwardia Ishtar."
+        "tytul": "Atak 5",
+        "tekst": "Atak Garnizonu Harappy wynosi 5, o 2 mniej niż u Gwardii hetyckiej (7)."
       },
       {
         "tytul": "Obrona 8",
-        "tekst": "Remis z Piechotą hetycką, Gwardią hetycką i Gwardią Ishtar."
+        "tekst": "Garnizon Harappy i Piechota hetycka mają po 8 obrony; Strażnik bram Harappy ma 9, a Gwardia Ishtar 7."
       },
       {
         "tytul": "Pancerz 5",
-        "tekst": "Remis z czterema innymi jednostkami tej partii — wspólne maksimum pancerza."
+        "tekst": "Pancerz 5 Garnizonu Harappy jest taki sam jak u Strażnika bram Harappy, Piechoty hetyckiej, Gwardii hetyckiej i Gwardii Ishtar."
       }
     ]
   },
@@ -4554,16 +4554,16 @@
     "Opis": "Elitarna gwardia świątynno-pałacowa Babilonii, siłą dorównująca Gwardii hetyckiej.",
     "Top3": [
       {
-        "tytul": "Najwyższy Atak w partii",
-        "tekst": "Atak 9 — remis z Gwardią hetycką; pozostałe jednostki tej partii mają najwyżej 8."
+        "tytul": "Atak 8 — trzecia wartość w U5",
+        "tekst": "Gwardia Ishtar ma atak 8; wyżej są Rydwan Kapadokijski (14) i Jeździec z oszczepami (12), a Konnica łucznicza asyryjska ma również 8."
       },
       {
-        "tytul": "Obrona 8",
-        "tekst": "Remis z Garnizonem Harappy, Piechotą hetycką i Gwardią hetycką."
+        "tytul": "Obrona 7",
+        "tekst": "Gwardia Ishtar i Gwardia hetycka mają po 7 obrony; Garnizon Harappy i Piechota hetycka mają po 8."
       },
       {
-        "tytul": "Uderzenie 8",
-        "tekst": "Remis z Gwardią hetycką; wyżej w partii jest tylko Rydwan Kapadokijski (9)."
+        "tytul": "Bonus szarży 8",
+        "tekst": "Bonus szarży Gwardii Ishtar wynosi 8, tyle samo co u Gwardii hetyckiej; Rydwan Kapadokijski ma 18."
       }
     ]
   },
@@ -4698,8 +4698,8 @@
         "tekst": "Obrona 8 — czwarta wartość w partii, niżej niż Mur tarcz Sargonid (10) oraz Thorakites i Evocati (po 9)."
       },
       {
-        "tytul": "Atak 8, remis w partii",
-        "tekst": "Remis z Tyrskim miecznikiem, Gwardią Tyreńską, Gwardzistą z champi i Wojownikiem z żelaznym khopesh (razem 5 jednostek na wartości 8); wyżej są tylko Evocati i Miecznik galijski (po 9)."
+        "tytul": "Atak 6 — remis z Wojownikiem z żelaznym khopesh",
+        "tekst": "Piechota neobabilońska i Wojownik z żelaznym khopesh mają po 6 ataku; Evocati i Miecznik galijski mają po 8."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
@@ -4764,8 +4764,8 @@
     "Opis": "Miejska piechota kolonialna Tyru, mocna ofensywnie; w obronie remisuje z Wojownikiem fenickim i ustępuje tylko Gwardii Tyreńskiej wśród fenickich jednostek specjalnych tej partii.",
     "Top3": [
       {
-        "tytul": "Atak 8, remis w partii",
-        "tekst": "Remis z Piechotą neobabilońską, Gwardią Tyreńską, Gwardzistą z champi i Wojownikiem z żelaznym khopesh (razem 5 jednostek na wartości 8); wyżej są tylko Evocati i Miecznik galijski (po 9)."
+        "tytul": "Atak 7 — remis w grupie",
+        "tekst": "Tyrski miecznik, Gwardia Tyreńska i Gwardzista z champi mają po 7 ataku; Evocati i Miecznik galijski mają po 8."
       },
       {
         "tytul": "Niska Obrona",
@@ -4904,12 +4904,12 @@
     "Opis": "Elitarna gwardia przyboczna władców Tyru, łącząca wysoki atak z lepszą obroną niż pozostałe fenickie jednostki miejskie tej partii.",
     "Top3": [
       {
-        "tytul": "Atak 8, remis w partii",
-        "tekst": "Remis z Piechotą neobabilońską, Tyrskim miecznikiem, Gwardzistą z champi i Wojownikiem z żelaznym khopesh (razem 5 jednostek na wartości 8); wyżej są tylko Evocati i Miecznik galijski (po 9)."
+        "tytul": "Atak 7 — remis w grupie",
+        "tekst": "Gwardia Tyreńska, Tyrski miecznik i Gwardzista z champi mają po 7 ataku; Evocati i Miecznik galijski mają po 8."
       },
       {
-        "tytul": "Lepsza Obrona niż siostrzane jednostki fenickie",
-        "tekst": "Obrona 7 — remis z iButho z iklwa, Gwardzistą z champi i Wojownikiem z żelaznym khopesh; wyższa niż u Tyrskiego miecznika i Wojownika fenickiego (po 6)."
+        "tytul": "Obrona 6",
+        "tekst": "Obrona Gwardii Tyreńskiej wynosi 6 — tyle samo co u Wojownika z żelaznym khopesh i o 3 więcej niż u Tyrskiego miecznika (3)."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
