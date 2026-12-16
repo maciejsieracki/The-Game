@@ -25,3 +25,11 @@
 - 2026-12-11 ECHO (odpowiedź literą, właściciel): po RIVBEST r5 (FC FAIL) wybór B — wdrożyć kandydata 034822c36 na ROBOCZĄ mimo FAIL, test osobisty, poprawki w rundzie 6. Czat główny nieosiągalny z tej sesji; merge-tree kandydata z main (8490ea96ee057c926dec24185bb03e93c997296d) = KONFLIKT w gen-helpers.ts → temat R-WEB-MAP-RIVER-BEST-EFFORT-REPIN-ONTO-MAIN-Q1 (nałożenie kandydata na main przez Workflow), potem czat główny wdraża. Deploy/integracja do main: NIE z czatu rzek.
 - 2026-12-11 polecenie właściciela: wprowadzić zmianę do ROBOCZEJ przez AutoBot, testy później. REPIN zatrzymany (wf_00eb2eec-94e) po rozwiązaniu konfliktu przez Operatora; tsc 0 błędów; commit 8b95fd9ea (main 8490ea96e + kandydat 034822c36), refs/keep/RIVREPIN1-cand, RIVREPIN1-wip/cand. Bramki NIE uruchomione. Wdrożenie: czat główny.
 - 2026-12-16 STAN: kandydat rzek 8b95fd9ea ZINTEGROWANY do main przez czat główny (FALA 992, ROBOCZA ba2dbb20, Q106) — zgodnie z decyzją właściciela B. Testy właściciela/automatyczne po wdrożeniu — NIE_ZMIERZONO w tej sesji. Start rundy 6 (naprawa wad kandydata): temat R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1, baza main b8e312917fc6b22124ba370b34c3f37d22e50e26, Operator SONNET (2 nieudane rundy Haiku w tym temacie + diagnoza generatora), testy dopiero po zmianach, długie bramki raz (Operator), Evaluator/FC ufają logom (R1b).
+
+## 2026-12-16 · RIVLEVEL1 r1 (R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1) — FC: DECISION_REQUIRED
+- Baza: main b8e312917 (= F1005; rzeki weszły w FALI 992, ROBOCZA ba2dbb20). Kandydat integracyjny FC: 8441e6878 (refs/keep/RIVLEVEL1-r1-cand, gałąź RIVLEVEL1-wip/cand).
+- Operator (Sonnet) 737dd3f74 PASS-WITH-NOTES; Evaluator PASS-WITH-NOTES (6 zarzutów); FC DECISION_REQUIRED.
+- Dostarczone: Mało < Normalnie < Dużo ściśle na 21 mapach; Normalnie bit-identyczne z bazą; liczniki; test relaxedTry (mutacja 10 pass/6 fail); E1 ściśle monotoniczne.
+- Powód DECISION_REQUIRED: Operator zmienił parametry-cele (Dużo mnożnik 1→0,7; Mało poza Ziemią: 0,6→0,4 głównej, 5→4 średnich, 6→4 małych) — Mało −2..18% pól rzek, Dużo +5..18%. Wymaga ABC (C-018) przed integracją.
+- Czerwone: map-gen-hash-identity 7/20 (zamierzone, Dużo; --capture po decyzji); grid-coverage 13/4 i world-detail landTouchingSea (pre-istniejące wg Operatora, na bazie niezweryfikowane poza 1 przypadkiem).
+- NIE integrowano, NIE wdrożono.
