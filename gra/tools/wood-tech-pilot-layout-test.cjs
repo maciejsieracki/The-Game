@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const esbuild = require('/workspace/scratch/civ-web-chargebonus-candidate/gra/node_modules/esbuild');
-const { JSDOM } = require('/workspace/scratch/civ-web-chargebonus-candidate/gra/node_modules/jsdom');
+const esbuild = require('esbuild');
+const { JSDOM } = require('jsdom');
 
 const gra = path.resolve(__dirname, '..');
 const source = path.join(gra, 'src/ui/woodTechPilot.ts');
@@ -16,6 +16,10 @@ assert.match(src, /width:min\(660px,100%\)/, 'dialog uses Civpedia technology-ca
 assert.match(src, /aspect-ratio:16\/9/, 'artwork uses the technology-card 16:9 frame');
 assert.match(src, /object-fit:contain/, 'the entire illustration remains visible');
 assert.match(src, /overflow-y:auto/, 'event content remains scrollable');
+assert.match(src, /data-event-compact\].*?max-height:min\(140px,calc\(var\(--event-h,320px\) \* \.35\)\)/, 'compact artwork follows the technology route 140px cap');
+assert.match(src, /font:600 17px\/1\.15 Georgia/, 'title typography follows the Civpedia technology heading');
+assert.match(src, /\.wood-tech-pilot__section h3\{[^}]*font:600 13px/, 'section typography follows the Civpedia card scale');
+assert.match(src, /__title:focus-visible\{outline:2px solid/, 'programmatic title focus remains visibly indicated');
 assert.doesNotMatch(src, /width:min\(1060px,100%\)|aspect-ratio:2\.4 \/ 1/, 'wide static discovery artwork overrides are removed');
 assert.match(src, /shownTitle\.before\(art\)/, 'artwork is inserted in the visible state scroll region');
 assert.match(src, /summaryScroll\.prepend\(title\)/, 'summary title is inside the summary scroll region');
@@ -98,4 +102,4 @@ assert.equal(document.activeElement, root.querySelector('[data-open-tech-card]')
 mounted.destroy();
 fs.rmSync(bundlePath, { force: true });
 
-console.log('PASS: 28 targeted source, DOM, action, focus-flow and scroll assertions');
+console.log('PASS: 32 targeted source, DOM, action, focus-flow and scroll assertions');

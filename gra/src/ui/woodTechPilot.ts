@@ -45,12 +45,12 @@ const STYLE = `
 #wood-tech-pilot-27 .wood-tech-pilot__art{position:relative;flex:0 0 auto;width:100%;max-width:none;margin:0 auto 12px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--wood-edge);border-radius:8px;background:#0d1922;}
 .wood-tech-pilot__art img{display:block;width:100%;height:100%;object-fit:contain;}
 #wood-tech-pilot-27 .wood-tech-pilot__view{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;}
-#wood-tech-pilot-27 .wood-tech-pilot__title{display:block;width:100%;max-width:none;margin:0 auto 16px;color:var(--wood-gold);text-align:center;font:600 20px/1.2 Georgia,'Times New Roman',serif;}
-#wood-tech-pilot-27 .wood-tech-pilot__title:focus{outline:none;}
+#wood-tech-pilot-27 .wood-tech-pilot__title{display:block;width:100%;max-width:none;margin:0 auto 12px;color:var(--wood-gold);text-align:center;font:600 17px/1.15 Georgia,'Times New Roman',serif;}
+#wood-tech-pilot-27 .wood-tech-pilot__title:focus-visible{outline:2px solid var(--wood-gold);outline-offset:3px;}
 #wood-tech-pilot-27 .wood-tech-pilot__scroll{flex:1 1 0%;min-width:0;min-height:0;width:calc(100% - 28px);max-width:660px;margin:0 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;padding:8px 6px 14px 0;outline:none;}
 .wood-tech-pilot__scroll:focus-visible{outline:2px solid var(--wood-gold);outline-offset:2px;}
-.wood-tech-pilot__section{margin:0 0 12px;}
-.wood-tech-pilot__section h3{display:flex;align-items:center;gap:10px;margin:0 0 5px;color:var(--wood-gold);font:600 14px/1.25 Georgia,'Times New Roman',serif;}
+.wood-tech-pilot__section{margin:0 0 10px;}
+.wood-tech-pilot__section h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:var(--wood-gold);font:600 13px/1.25 Georgia,'Times New Roman',serif;}
 .wood-tech-pilot__section h3::after{content:'';flex:1;min-width:12px;height:1px;background:var(--wood-edge);}
 .wood-tech-pilot__section p{margin:0 0 8px;font-size:14px;line-height:1.42;}
 .wood-tech-pilot__section p:last-child{margin-bottom:0;}
@@ -64,12 +64,13 @@ const STYLE = `
 .wood-tech-pilot__footer button[data-primary]{background:linear-gradient(180deg,#f0dc88,#b99a28);border-color:#6a5212;border-top-color:#f8eea8;color:#2e2708;font-weight:700;}
 .wood-tech-pilot__footer button:hover,.wood-tech-pilot__footer button:focus-visible{outline:2px solid var(--wood-gold);outline-offset:2px;background-color:#24313b;}
 .wood-tech-pilot__footer button[data-primary]:hover,.wood-tech-pilot__footer button[data-primary]:focus-visible{background:linear-gradient(180deg,#f5e6a3,#c6a943);}
+#wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__art{max-height:min(140px,calc(var(--event-h,320px) * .35));margin-bottom:8px;}
 #wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__footer{padding:6px 8px;gap:4px;}
 #wood-tech-pilot-27[data-event-compact] .wood-tech-pilot__footer button{font-size:12px;padding:6px 8px;}
 @media(max-width:480px){
  #wood-tech-pilot-27 .wood-tech-pilot{width:100%;height:min(88dvh,var(--event-h,100%));}
  #wood-tech-pilot-27 .wood-tech-pilot__scroll,#wood-tech-pilot-27 .wood-tech-pilot__continue{width:calc(100% - 24px);}
- #wood-tech-pilot-27 .wood-tech-pilot__title{font-size:18px;}
+ #wood-tech-pilot-27 .wood-tech-pilot__title{font-size:17px;}
  .wood-tech-pilot__section h3{font-size:13px;}
  .wood-tech-pilot__section p{font-size:13px;line-height:1.4;}
  #wood-tech-pilot-27 .wood-tech-pilot__footer{justify-content:center;padding:7px 8px;gap:5px;}
