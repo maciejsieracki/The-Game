@@ -172,6 +172,15 @@ async function main() {
   check(g(1500, kontArea, 'high').avg > g(400, kontArea, 'high').avg && g(1864, ziemiaArea, 'high').avg >= g(910, ziemiaArea, 'high').avg,
     'E0c cel: nie maleje z wielkością lądu', `${g(400, kontArea, 'high').avg.toFixed(2)} → ${g(1500, kontArea, 'high').avg.toFixed(2)}`);
 
+  // E0d (zarzut Evaluatora 5): wyjątek Ziemi — worldTyp 'ziemia' bierze mnożniki ZIEMIA (high 1,0), pozostałe typy high 0,7.
+  if (hasGoalFn) {
+    const rZ = riverInteriorCoverGoal(900, ziemiaArea, 'high', 'ziemia').avg / riverInteriorCoverGoal(900, ziemiaArea, 'medium', 'ziemia').avg;
+    const rK = riverInteriorCoverGoal(900, ziemiaArea, 'high', 'kontynenty').avg / riverInteriorCoverGoal(900, ziemiaArea, 'medium', 'kontynenty').avg;
+    check(Math.abs(rZ - 1 / 1.1) < 1e-9 && Math.abs(rK - 0.7 / 1.1) < 1e-9,
+      'E0d wyjątek Ziemi: cel high/medium = 1,0/1,1 na Ziemi, 0,7/1,1 na pozostałych typach',
+      `Ziemia ${rZ.toFixed(4)} (oczek. ${(1 / 1.1).toFixed(4)}), kontynenty ${rK.toFixed(4)} (oczek. ${(0.7 / 1.1).toFixed(4)})`);
+  }
+
   const ALL = [...CASES, ...INFO_CASES, ...EXTRA_CASES];
   const rows = await runAll(ALL.map((c) => () => measure(c.map.w, c.map.h, c.seed, c.map.typ, c.tier)), 3);
   const byKey = new Map();

@@ -6,7 +6,10 @@
  *      Wyspy, Pangea × ziarna 42/7/777; dodatkowo Kontynenty 84×60 × 42/7/777 — mapa testu river-interior-coverage-test);
  *  D2. różnica jest WYRAŹNA: high ≥ MIN_RATIO × medium i medium ≥ MIN_RATIO × low (MIN_RATIO = 1,03);
  *  D3. liczniki per klasa (duża / średnia / mała) i poziom: kandydaci = utworzone + nieutworzone, nieutworzone = brak rodzica +
- *      brak miejsca ≥ 2 pól + inny; „inny” = 0 (każdy taki przypadek to błąd do zbadania). Tabela do --out <plik.json>;
+ *      brak miejsca ≥ 2 pól + inny. „inny” = 0 jest ASERCJĄ tylko dla dużej rzeki (główna ma realne odrzucenia: finalizacja,
+ *      bufor morza). Dla średniej/małej kod nie ma ścieżki „inny” (próba gałęzi kończy się albo złączem z pełnym limitem,
+ *      albo brakiem gałęzi ≥ 2 pól = „brak miejsca”), więc ich „inny” jest tylko INFO — asercja byłaby tautologią (zarzut Evaluatora 2).
+ *      Tabela do --out <plik.json>;
  *  D4. ostatnia, POLUZOWANA próba głównej (relaxedTry) na 3 realnych przybrzeżnych polach × 3 próby (0 = ścisła, 3 = ścisła,
  *      4 = ostatnia): ścisłe próby nie dają trasy, ostatnia daje trasę ≥ 2 pól i jest oznaczona jako poluzowana; mutacja
  *      relaxedTry = false w generatorze czerwieni ten test.
@@ -189,7 +192,9 @@ async function main() {
         check(s.candidates === s.created + nc && nc === reasons,
           `D3 ${tag} ${t} klasa ${cls}: kandydaci = utworzone + nieutworzone, nieutworzone = brak rodzica + brak miejsca + inny`,
           `${s.candidates} = ${s.created} + ${nc}; rodzic ${s.notCreatedNoParent ?? 0} + miejsce ${s.notCreatedNoRoom} + inny ${s.notCreatedOther}`);
-        check(s.notCreatedOther === 0, `D3 ${tag} ${t} klasa ${cls}: powód „inny” = 0`, `inny ${s.notCreatedOther}`);
+        if (cls === 'duża') check(s.notCreatedOther === 0, `D3 ${tag} ${t} klasa ${cls}: powód „inny” = 0`, `inny ${s.notCreatedOther}`);
+        else if (s.notCreatedOther !== 0) { fail++; console.log(`FAIL D3 ${tag} ${t} klasa ${cls}: powód „inny” ${s.notCreatedOther} (błąd do zbadania)`); }
+        else console.log(`INFO D3 ${tag} ${t} klasa ${cls}: powód „inny” = 0 (ścieżki „inny” dla gałęzi nie istnieją w kodzie — bez asercji)`);
       }
     }
   }
