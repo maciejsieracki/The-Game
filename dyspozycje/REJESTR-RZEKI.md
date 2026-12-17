@@ -33,3 +33,8 @@
 - Powód DECISION_REQUIRED: Operator zmienił parametry-cele (Dużo mnożnik 1→0,7; Mało poza Ziemią: 0,6→0,4 głównej, 5→4 średnich, 6→4 małych) — Mało −2..18% pól rzek, Dużo +5..18%. Wymaga ABC (C-018) przed integracją.
 - Czerwone: map-gen-hash-identity 7/20 (zamierzone, Dużo; --capture po decyzji); grid-coverage 13/4 i world-detail landTouchingSea (pre-istniejące wg Operatora, na bazie niezweryfikowane poza 1 przypadkiem).
 - NIE integrowano, NIE wdrożono.
+
+## 2026-12-17 · RIVLEVEL1 — turniej C-018 ukończony; pytanie ABC zadane właścicielowi (CZEKA NA WŁAŚCICIELA)
+- Pytanie R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1: A (Rekomendowane) Mało rzadziej/Dużo gęściej/Normalnie bez zmian · B Mało bez zmian, Normalnie gęstsze (niezmierzone) · C tylko Dużo (Pangea Mało>Normalnie zostaje).
+- Sędzia: nie powtarzać „Dużo +5–18%” (z tabeli 0–19%, Pangea ≈0); Pangea Mało −17…−21%.
+- Wynik turnieju: run wf_ce1883ec-1e0. Do odpowiedzi literą kod 8441e6878 stoi niezintegrowany.
