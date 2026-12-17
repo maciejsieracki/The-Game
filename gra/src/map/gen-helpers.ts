@@ -12248,8 +12248,8 @@ export const RIVER_INTERIOR_GOAL_AVG_LO = 0.5;
 export const RIVER_INTERIOR_GOAL_AVG_HI = 1.35;
 /** R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1: mnożnik celu pokrycia wnętrza per poziom „Rzeki”. Dla „Dużo” 1 → 0,7: przy 1,0 cel
  *  (śr. odległość 0,50 na małych lądach) był praktycznie ten sam co dla „Normalnie” (0,55) i faza pokrycia nasycała oba poziomy do tej
- *  samej liczby pól (Kontynenty 84×60: 824 vs 821); przy 0,7 „Dużo” ma wyraźnie więcej rzek. „Mało”/„Normalnie” bez zmian. */
-export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 0.7 };
+ *  samej liczby pól (Kontynenty 84×60: 824 vs 821); przy 0,7 „Dużo” ma wyraźnie więcej rzek. „Mało” bez zmian. „Normalnie” 1,1 → 1,0 (patrz riverTreeTierBudget). */
+export const RIVER_INTERIOR_GOAL_TIER_SCALE: Record<DensityTier, number> = { low: 1.35, medium: 1.0, high: 0.7 };
 /** Ziemia (szablon) ma własną, gęstszą z założenia tabelę (Q2=A) i próg F (≤ 1,55× dawne pola rzek Ziemi/Dużo) — mnożniki bez zmian. */
 export const RIVER_INTERIOR_GOAL_TIER_SCALE_ZIEMIA: Record<DensityTier, number> = { low: 1.35, medium: 1.1, high: 1 };
 /** Odsetek pól >5 od rzeki: 0 przy poziomie LO (dawny: 0–0,3%), 2% przy poziomie HI (dawny Ziemia 0,3–4% per masa, 1,6–2,9% na całej mapie). */
@@ -13566,7 +13566,7 @@ export type RiverTreeMassDiagnostics = {
 
 /** Budżet drzewa per poziom „Rzeki”: ile głównych na masę (mnożnik 1 główna / RIVER_TREE_LAND_PER_MAIN pól) oraz maks. średnich/małych
  *  na rodzica. R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1 (runda 2, decyzja właściciela B): „Mało” = BEZ ZMIAN względem bazy
- *  (0,6 / 5 / 6); „Normalnie” poza Ziemią dostaje WIĘCEJ rzek (1,6 głównej na 140 pól, do 7 średnich, do 8 małych; dawne 1 / 6 / 8)
+ *  (0,6 / 5 / 6); „Normalnie” poza Ziemią dostaje WIĘCEJ rzek (1,15 głównej na 140 pól, do 7 średnich, do 8 małych; dawne 1 / 6 / 8) razem z celem pokrycia „Normalnie” 1,0 (dawniej 1,1)
  *  — domyślna mapa celowo gęstsza, by Normalnie > Mało także na Pangei (ziarno 7: Mało 2041 vs dawne Normalnie 1979); „Dużo” 3 / 10 / 12
  *  (jak dotąd) + niższy cel pokrycia wnętrza (RIVER_INTERIOR_GOAL_TIER_SCALE.high 0,7), co daje Dużo > Normalnie. Ziemia: bez zmian. */
 export function riverTreeTierBudget(tier: DensityTier, worldTyp?: TypSwiata): { maxMediums: number; maxSmalls: number; mainFactor: number } {
@@ -13574,7 +13574,7 @@ export function riverTreeTierBudget(tier: DensityTier, worldTyp?: TypSwiata): { 
   if (tier === 'high') return { maxMediums: 10, maxSmalls: 12, mainFactor: 3 };
   return worldTyp === 'ziemia'
     ? { maxMediums: RIVER_TREE_MAX_MEDIUMS, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1 }
-    : { maxMediums: 7, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1.6 };
+    : { maxMediums: 7, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1.15 };
 }
 
 /**

@@ -176,9 +176,9 @@ async function main() {
   if (hasGoalFn) {
     const rZ = riverInteriorCoverGoal(900, ziemiaArea, 'high', 'ziemia').avg / riverInteriorCoverGoal(900, ziemiaArea, 'medium', 'ziemia').avg;
     const rK = riverInteriorCoverGoal(900, ziemiaArea, 'high', 'kontynenty').avg / riverInteriorCoverGoal(900, ziemiaArea, 'medium', 'kontynenty').avg;
-    check(Math.abs(rZ - 1 / 1.1) < 1e-9 && Math.abs(rK - 0.7 / 1.1) < 1e-9,
-      'E0d wyjątek Ziemi: cel high/medium = 1,0/1,1 na Ziemi, 0,7/1,1 na pozostałych typach',
-      `Ziemia ${rZ.toFixed(4)} (oczek. ${(1 / 1.1).toFixed(4)}), kontynenty ${rK.toFixed(4)} (oczek. ${(0.7 / 1.1).toFixed(4)})`);
+    check(Math.abs(rZ - 1 / 1.1) < 1e-9 && Math.abs(rK - 0.7 / 1.0) < 1e-9,
+      'E0d wyjątek Ziemi: cel high/medium = 1,0/1,1 na Ziemi, 0,7/1,0 na pozostałych typach (medium 1,1 → 1,0 w r3)',
+      `Ziemia ${rZ.toFixed(4)} (oczek. ${(1 / 1.1).toFixed(4)}), kontynenty ${rK.toFixed(4)} (oczek. ${(0.7 / 1.0).toFixed(4)})`);
   }
 
   const ALL = [...CASES, ...INFO_CASES, ...EXTRA_CASES];

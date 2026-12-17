@@ -21,12 +21,24 @@ const esbuild = require('esbuild');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const crypto = require('crypto');
 
 const GRA = path.resolve(__dirname, '..');
 const BUNDLE = path.join(__dirname, '.river-level-density-bundle.cjs');
 const ENTRY = path.join(__dirname, '.river-level-density-entry.ts');
 const MIN_RATIO = 1.03;
 const TIERS = ['low', 'medium', 'high'];
+/** D5 (zarzut Evaluatora 5): „Mało” ma być BIT-IDENTYCZNE z bazą b8e312917 (sprzed R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1).
+ *  Skrót = md5(JSON.stringify(riverPaths)) wygenerowanej mapy „Mało” (rivers: low); wartości policzone na bazie b8e312917
+ *  (generator bazy: git show b8e312917:gra/src/map/gen-helpers.ts; odtworzenie: md5 riverPaths z generateMap, rivers 'low').
+ *  Klucz: typ:szerokość:ziarno. */
+const MALO_BASE_PATHS_MD5 = {
+  'kontynenty:84:42': '7c119285390eb25ac6d5b94281e5660e',
+  'kontynenty:84:7': '5068b7e272ff26afd4db6e015f54a548',
+  'kontynenty:168:7': '2f3db5aab885281ac637b0c34809a415',
+  'pangea:168:7': '55260a10892b721123b36c36f0485fe0',
+  'wyspy:168:42': '3b173aa705d2f1ab74538843762ed9ab',
+};
 
 function buildBundle() {
   fs.writeFileSync(ENTRY,
@@ -60,6 +72,7 @@ if (process.argv[2] === '--one') {
   console.log(JSON.stringify({
     typ, w: Number(w), h: Number(h), seed: Number(seed), tier,
     riverHexes: keys.size, paths: (map.riverPaths ?? []).length, kinds,
+    pathsMd5: crypto.createHash('md5').update(JSON.stringify(map.riverPaths ?? [])).digest('hex'),
     main: M.getRiverMainOutcomeStats(true), branch: M.getRiverBranchOutcomeStats(true),
   }));
   process.exit(0);
@@ -180,6 +193,8 @@ async function main() {
     const hi = g('high').riverHexes;
     const tag = `${m.typ} ${m.w}x${m.h} ziarno ${m.seed}`;
     check(lo < me && me < hi, `D1 ${tag}: pól rzek Mało < Normalnie < Dużo`, `${lo} < ${me} < ${hi}`);
+    const maloRef = MALO_BASE_PATHS_MD5[`${m.typ}:${m.w}:${m.seed}`];
+    if (maloRef) check(g('low').pathsMd5 === maloRef, `D5 ${tag}: Mało bit-identyczne z bazą (md5 riverPaths)`, g('low').pathsMd5);
     check(me >= lo * MIN_RATIO && hi >= me * MIN_RATIO,
       `D2 ${tag}: różnica wyraźna (każdy poziom ≥ ${MIN_RATIO}× niższego)`, `Normalnie/Mało ${(me / lo).toFixed(3)}, Dużo/Normalnie ${(hi / me).toFixed(3)}`);
     for (const t of TIERS) {
