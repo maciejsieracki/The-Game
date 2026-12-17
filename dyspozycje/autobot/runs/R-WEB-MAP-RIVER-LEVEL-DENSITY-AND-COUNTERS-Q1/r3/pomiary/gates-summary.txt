@@ -1,0 +1,12 @@
+always-created EXIT=0
+best-effort EXIT=0
+sea-buffer EXIT=0
+mouth-gap EXIT=0
+tree-proportion EXIT=0
+interior-coverage EXIT=0
+medium-river EXIT=0
+level-density EXIT=0
+hash-identity EXIT=1
+path-adjacency EXIT=0
+world-detail-coast-river EXIT=1
+CHAIN_DONE

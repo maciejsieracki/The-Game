@@ -1,29 +1,33 @@
 STATUS: DECISION_REQUIRED
 DOMAIN: GAME
 TEMAT: R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1
-GOAL: obrona operatora r1 na raport Evaluatora 2748effd6 (zarzuty 1–6). Kod generatora bez zmian w tej rundzie (kandydat 737dd3f74 + poprawki wyłącznie w testach, commit 018febed0).
-ZMIANY/COMMIT: 018febed0 (gra/tools/river-level-density-test.cjs, gra/tools/river-interior-coverage-test.cjs). Ten raport: commit w tej samej rundzie (ścieżka dyspozycje/.../30-obrona-claude.md). Nic poza allowlistą.
+GOAL: obrona r2 na raport Evaluatora (zarzuty 1–5, kandydat 7fde83c24): Normalnie > Mało i Dużo > Normalnie na wszystkich 15 mapach (margines ≥ 3%), Mało bit-identyczne z bazą b8e312917, Normalnie więcej rzek niż baza, czas Normalnie ≤ +15%.
+ZMIANY/COMMIT: kod gra/src/map/gen-helpers.ts (Normalnie: budżet 1,15 głównej / 7 średnich / 8 małych; cel pokrycia medium 1,1 → 1,0); testy gra/tools/river-interior-coverage-test.cjs (E0d 0,7/1,1 → 0,7/1,0), gra/tools/river-level-density-test.cjs (+D5: Mało bit-identyczne z bazą, md5 riverPaths na 5 mapach). Pomiary: r3/pomiary/. Commit w tej rundzie (czubek = SHA w polu sha).
 
 ODPOWIEDZI NA ZARZUTY
-1. PRZYJMUJĘ (zarzut istotny). Zmiana parametrów-celów (RIVER_INTERIOR_GOAL_TIER_SCALE high 1→0,7; riverTreeTierBudget „Mało” poza Ziemią: mainFactor 0,6→0,4, maxMediums 5→4, maxSmalls 6→4) była wdrożona w kandydacie i opisana jako PASS-WITH-NOTES. Dispatch wymaga DECISION_REQUIRED przy zmianie parametrów-celów. Kod NIE został cofnięty, bo bez obu zmian monotoniczność D1/E1 nie przechodzi (dowód z raportu operatora 10-operator-claude.md i z pomiaru Evaluatora: cofnięcie high 0,7→1 daje Kontynenty 84x60 z42 772<824<821 i z7 698<836<827 — czerwone D1/D2). Status zmieniony na DECISION_REQUIRED. Wariant do wyboru przez właściciela (pytanie ABC wyłącznie przez orkiestratora):
-   A (kandydat): Dużo +5–18% pól rzek; Mało −2–18% na mapach poza Ziemią (np. Kontynenty 168x120 z42: 2141→1760); monotoniczność na wszystkich zmierzonych mapach.
-   B (cofnięcie budżetu Mało, zostaje 0,7 dla Dużo): Mało ≥ Normalnie na Pangea ziarno 7 (2041 vs 1979, dawny pomiar operatora) — D1 czerwone.
-   C (cofnięcie obu): Dużo ≈ Normalnie (824 vs 821) — wada z dispatchu wraca.
-   Do decyzji: wariant A jest jedynym spełniającym cel dispatchu bez zmiany N/M.
-2. PRZYJMUJĘ, naprawiono. Dla średniej i małej gałęzi kod nie ma ścieżki „inny” (riverTreeTryBranch kończy się: złączem z pełnym limitem = noRoom, albo brakiem bestBranch = noRoom, albo created). Asercja „inny = 0” była tautologią i została zamieniona na INFO dla klas średnia/mała; dla dużej rzeki (gdzie „inny” ma realne ścieżki: finalizacja, bufor morza) asercja zostaje. Nie zmieniono statystyk generatora. Uwaga: „kandydaci” dla gałęzi to próby (z rollbackami), nie miejsca — opisane w komentarzu testu. Dowód: river-level-density-test.cjs (nagłówek D3, linie z INFO D3); --quick 114 pass / 0 fail (poprzednio 156: różnica 42 = usunięte asercje „inny” dla gałęzi, 2 klasy × 3 poziomy × 7 map).
-3. PRZYJMUJĘ (fakt). map-gen-hash-identity czerwone: 7 FAIL z 20 (wszystkie „Dużo” — zamierzona zmiana z TIER_SCALE high). Nie odświeżam REF_HASHES w tej rundzie: plik spoza allowlisty i decyzja zależy od zarzutu 1 (wariant A/B/C zmienia hashe Dużo i Mało). Bramka pozostaje czerwona do --capture po decyzji właściciela. Nie zmierzono ponownie w tej rundzie (generator nietknięty od 737dd3f74).
-4. PRZYJMUJĘ, NIE NAPRAWIONO w tej rundzie. Test D4 wywołuje riverTraceMainAttempt przez testRiverMainAttempt (haveMain jako argument). Mutacja w wywołaniu (haveMain = main != null → stała false) NIE jest równoważna: main może być niepustą, krótką główną z wcześniejszej próby (wtedy relaxedTry musi być false), więc takie mutacje zmieniają zachowanie. Pokrycie wywołania wymagałoby testu na generateRiverTree; koszt i zakres wykraczają poza tę rundę. Zostaje do zadania na kolejną rundę (lub do bramki regresji generatora).
-5. PRZYJMUJĘ, naprawiono. Dodana asercja E0d w river-interior-coverage-test.cjs: cel high/medium dla worldTyp 'ziemia' = 1,0/1,1 (0,9091), dla 'kontynenty' = 0,7/1,1 (0,6364). Wynik: PASS E0d; interior-coverage 99 pass / 0 fail (poprzednio 98 + nowa asercja).
-6. PRZYJMUJĘ jako informację, bez zmian. Marginesy D2 (min 1,038 / 1,052) zostają odnotowane. Uwaga: czerwone grid-coverage i world-detail landTouchingSea pozostają NIE ZMIERZONE jako pre-istniejące w tej rundzie (poza wcześniejszym odczytem operatora i jednym przypadkiem Evaluatora).
+1. PRZYJMUJĘ, częściowo naprawiono. Normalnie spadało vs baza na 6 z 12 map (nie licząc Ziemi). Po zmianie spada na 2 z 15 (Pangea ziarno 42: 2203 → 2082, −5,5%; Wyspy ziarno 777: 2502 → 2445, −2,3%). Pozostałe: 10 map w górę (+0,4% … +9,5%), Ziemia bez zmian (0%). Cel „więcej rzek na Normalnie wszędzie" NIE jest spełniony na tych 2 mapach. Próby dalszego podniesienia (MF 1,2–1,6, MM 6–7, cel pokrycia 0,95–1,0; ponad 20 konfiguracji zmierzonych) wracają albo do czasu Pangei ponad +15%, albo łamią Normalnie > Mało/Dużo na innych mapach. Decyzja dla właściciela (patrz BLOKADY).
+2. PRZYJMUJĘ, naprawiono. Czas Pangea 168x120 Normalnie: r2 +19…+35% (MF 1,6). Teraz MF 1,15: pomiar sekwencyjny baza 47,7 s / r3 48,5 s; naprzemiennie baza 49,6 / 54,6 s, r3 54,1 / 54,9 s. Szacunek +2…+10% (szum ~±8%). Mieści się w +15%, ale pomiar nie jest w pełni czysty (Pangea z42 r3 49,7 s bez pary równoległej). NIE_ZMIERZONE: dokładna wartość przy pełnym obciążeniu hosta.
+3. PRZYJMUJĘ jako informację. Najmniejszy margines D2: Dużo/Normalnie Kontynenty 84x60 ziarno 777 = 1,034 (≥1,03, przechodzi), Normalnie/Mało Pangea z42 = 1,045. Marginesy są niskie, zmiana generatora wymaga ponownego testu D2.
+4. PRZYJMUJĘ, częściowo. Uruchomione w tej rundzie (surowe logi r3/pomiary/gate-*.log, gates-summary.txt): tsc EXIT=0; river-always-created 15/0; river-best-effort 22/0; river-sea-buffer 9/0; river-mouth-gap-enforce 4/0; river-tree-proportion --quick 56/0; river-interior-coverage 99/0 (E1 ścisłe, E0d 1,0/1,1 Ziemia, 0,7/1,0 pozostałe); medium-river 29/0; river-level-density 231/0 (D1–D5); river-path-adjacency 17794/0; map-gen-hash-identity 6 OK / 14 FAIL (zamierzone: Normalnie i Dużo, Ziemia OK; REF_HASHES poza allowlistą, do --capture po decyzji); world-detail-coast-river: 48 naruszeń landTouchingSea (ten sam wynik co w r1; w r1 zmierzone na bazie: Kontynenty 42 Dużo landTouchingSea=50 — asercja była czerwona przed zmianą).
+   NIE URUCHOMIONE w tej rundzie (NIE_ZMIERZONE): map-gen-regression i river-grid-coverage (długie, >1,5 h łącznie wg r2; nie zmieściły się w rundzie). Evaluator/FC muszą je uruchomić przed READY_FOR_DEPLOY lub zlecić jako osobną bramkę.
+5. PRZYJMUJĘ, naprawiono. Dodany test D5 w river-level-density-test.cjs: md5 riverPaths „Mało” na 5 mapach (kontynenty 84x60 z42/z7, kontynenty 168x120 z7, pangea 168x120 z7, wyspy 168x120 z42) porównany z wartościami policzonymi na bazie b8e312917 (r3/pomiary/mallo-md5-baza.txt). Wynik: 5/5 zgodne (mallo-md5-r3.txt), także zgodność „kinds”. Pokrycie 5 map, nie 15 — rozszerzenie do pozostałych wymaga kolejnych md5 z bazy.
 
-TESTY (uruchomione na 018febed0 w worktree, surowe wyjścia w scratchpad):
-- tsc --noEmit: EXIT=0
-- river-level-density-test.cjs --quick: WYNIK 114 pass / 0 fail, EXIT=0
-- river-interior-coverage-test.cjs: WYNIK 99 pass / 0 fail, EXIT=0
-- Pozostałe bramki z dispatchu NIE powtórzone w tej rundzie: generator (gen-helpers.ts) nie zmieniony po 737dd3f74 (diff tylko w testach); wyniki bramek z raportu Operatora/Evaluatora bez zmian.
+TABELA PRZED → PO: r3/pomiary/tabela-pola-rzek-r3.md (Mało = baza; Normalnie baza → r3 z %; Dużo bez zmian względem r2; Ziemia Normalnie bez zmian).
+Czynności pomocnicze (usunięte przed commitem): zmienne środowiskowe RW_* do strojenia w źródle, bundle w scratchpadzie, tools/.rw-sweep-entry.ts.
 
-BLOKADY: decyzja właściciela (zarzut 1: wariant A/B/C) — bez niej status DECISION_REQUIRED; map-gen-hash-identity czerwone do --capture; D4 call-site bez pokrycia (zarzut 4).
-RUNDY: obrona r1 (runda tematu 2/5 wg kontraktu: Operator r1 → Evaluator r1 → Obrona r1).
-NASTĘPNY KROK: orkiestrator zadaje pytanie ABC o wariant zarzutu 1 (pełne ID R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1); po odpowiedzi: wariant A → --capture REF_HASHES (osobny temat, allowlista) i Evaluator/FC; wariant B/C → nowa runda Operatora z parametrami.
-UWAGI-DLA-ORKIESTRATORA: brak wpisów poza zakresem; w tej rundzie nie uruchamiano nowych sesji ani tasków.
+Kolejne sprawdzenia i zmiana względem r2 (dla orkiestratora): w r2 Normalnie spadało na 6 mapach; w r3 na 2. Dużo i Mało nie zmieniły się względem r2/bazy.
+
+BLOKADY: DECISION_REQUIRED — 2 mapy (Pangea 168x120 z42 −5,5%, Wyspy 168x120 z777 −2,3%) mają Normalnie poniżej bazy. Na Pangei z42 podniesienie Normalnie powyżej bazy wymaga mnożnika głównych wyższego niż 1,15, a to podnosi czas Pangei Normalnie ponad +15% (zmierzone: MF 1,3 → +25% w jednym pomiarze, MF 1,6 → +35% w r2). Wariant do wyboru przez właściciela (pytanie ABC przez orkiestratora, pełne ID R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1):
+  A (obecny kandydat r3): Normalnie wyżej niż baza na 10 z 15 map (Ziemia bez zmian), 2 mapy niżej o 2–6%; czas +2…+10%; Mało i Dużo kolejność OK na wszystkich mapach.
+  B: podnieść Normalnie na Pangei i Wyspach kosztem czasu Pangei ponad +15% (MF ~1,3–1,6): Normalnie > bazy wszędzie, czas +25…+35% tylko na Pangei.
+  C: zostawić Normalnie jak w bazie na Pangei i Wyspach (MF tylko na Kontynentach): czas bez zmian, ale kolejność Normalnie > Mało na Pangei z7 zależy od tego, czy Mało zostaje (dziś 2153 vs 2041, +5,5%).
+  Do decyzji; rekomendacja: A (najbliższe celowi z zachowaniem limitu czasu; 2 mapy poniżej bazy o 2–6% są widoczne w liczbach).
+Dodatkowo: map-gen-hash-identity czerwone do --capture (REF_HASHES poza allowlistą); map-gen-regression i river-grid-coverage NIE URUCHOMIONE.
+
+UWAGI-DLA-ORKIESTRATORA:
+- Wszystkie tymczasowe zmienne RW_* usunięte z kodu przed commitem (kontrola: grep RW_ w gra/src = 0).
+- Skrót dla orkiestratora przy pytaniu do właściciela (język gry): „Normalnie” na większości map ma więcej rzek niż dotąd (do +10%), ale na Pangei ziarno 42 i na Wyspach ziarno 777 o 2–6% mniej niż dotąd; podniesienie tych dwóch map kosztuje ok. 25–35% dłuższe generowanie Pangei.
+- Operator nie uruchamiał dłuższych bramek ponad limit; w razie decyzji B Evaluator/FC uruchamiają map-gen-regression i river-grid-coverage raz.
+- Nie uruchamiano nowych sesji ani tasków.
+
 DEPLOY/PUSH: NIE WYKONANO

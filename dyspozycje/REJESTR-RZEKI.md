@@ -40,3 +40,8 @@
 - Wynik turnieju: run wf_ce1883ec-1e0. Do odpowiedzi literą kod 8441e6878 stoi niezintegrowany.
 
 ## 2026-12-17 · ECHO RIVLEVEL1: właściciel odpowiedział B (Mało bez zmian, Normalnie gęstsze, Dużo rośnie). Runda 2 tematu R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1; kod rundy 1 (8441e6878, wariant A) NIE jest integrowany.
+
+## 2026-12-17 · RIVLEVEL2 r2 (wariant B) — FC: DECISION_REQUIRED
+- Kandydat FC: a6b8974cf (refs/keep/RIVLEVEL2-r2-cand, RIVLEVEL2-wip/cand); Operator 7fde83c24 DECISION_REQUIRED (czas Pangei +19…+35%), Evaluator FAIL (Normalnie maleje na 6 mapach, czas), Obrona poprawiła: Normalnie w górę na 10/15 map (+0,4…+9,5%), Ziemia bez zmian, Mało bit-identyczne (md5 5/5), 2 mapy poniżej bazy: Pangea z42 −5,5%, Wyspy z777 −2,3%; czas Pangei Normalnie +2…+10% (szum ±8%).
+- Bramki zielone: tsc, level-density 231/0, always-created, best-effort, sea-buffer, mouth-gap, tree-proportion, interior-coverage, medium-river, path-adjacency 17794/0. Czerwone/niemierzone: hash-identity 14/20 (zamierzone), world-detail 48 (czerwone też na bazie), map-gen-regression i river-grid-coverage NIE URUCHOMIONE.
+- Decyzja właściciela (ABC, turniej C-018 w toku): A zostawić kandydata (2 mapy poniżej bazy, czas ok) · B podnieść Normalnie wszędzie kosztem czasu Pangei +25…+35% · C Normalnie jak baza na Pangei i Wyspach.
