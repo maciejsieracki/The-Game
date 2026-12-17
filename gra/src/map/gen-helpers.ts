@@ -13565,17 +13565,16 @@ export type RiverTreeMassDiagnostics = {
 };
 
 /** Budżet drzewa per poziom „Rzeki”: ile głównych na masę (mnożnik 1 główna / RIVER_TREE_LAND_PER_MAIN pól) oraz maks. średnich/małych
- *  na rodzica. R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1: „Mało” poza Ziemią = minimalne kompletne drzewo 1:4:16 (4 średnie, 4 małe)
- *  i 0,4 głównej na 140 pól — przy dawnych 0,6/5/6 „Mało” bywało gęstsze od „Normalnie” (Pangea ziarno 7: 2041 vs 1979 pól rzek,
- *  Kontynenty ziarno 7: 2285 vs 2303), bo więcej głównych „Normalnie” wypychało własne gałęzie z tej samej, nasyconej masy. */
+ *  na rodzica. R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1 (runda 2, decyzja właściciela B): „Mało” = BEZ ZMIAN względem bazy
+ *  (0,6 / 5 / 6); „Normalnie” poza Ziemią dostaje WIĘCEJ rzek (1,6 głównej na 140 pól, do 7 średnich, do 8 małych; dawne 1 / 6 / 8)
+ *  — domyślna mapa celowo gęstsza, by Normalnie > Mało także na Pangei (ziarno 7: Mało 2041 vs dawne Normalnie 1979); „Dużo” 3 / 10 / 12
+ *  (jak dotąd) + niższy cel pokrycia wnętrza (RIVER_INTERIOR_GOAL_TIER_SCALE.high 0,7), co daje Dużo > Normalnie. Ziemia: bez zmian. */
 export function riverTreeTierBudget(tier: DensityTier, worldTyp?: TypSwiata): { maxMediums: number; maxSmalls: number; mainFactor: number } {
-  if (tier === 'low') {
-    return worldTyp === 'ziemia'
-      ? { maxMediums: 5, maxSmalls: 6, mainFactor: 0.6 }
-      : { maxMediums: RIVER_TREE_MEDIUMS_PER_MAIN, maxSmalls: RIVER_TREE_SMALLS_PER_MEDIUM, mainFactor: 0.4 };
-  }
+  if (tier === 'low') return { maxMediums: 5, maxSmalls: 6, mainFactor: 0.6 };
   if (tier === 'high') return { maxMediums: 10, maxSmalls: 12, mainFactor: 3 };
-  return { maxMediums: RIVER_TREE_MAX_MEDIUMS, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1 };
+  return worldTyp === 'ziemia'
+    ? { maxMediums: RIVER_TREE_MAX_MEDIUMS, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1 }
+    : { maxMediums: 7, maxSmalls: RIVER_TREE_MAX_SMALLS, mainFactor: 1.6 };
 }
 
 /**
