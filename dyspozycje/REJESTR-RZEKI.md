@@ -38,3 +38,5 @@
 - Pytanie R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1: A (Rekomendowane) Mało rzadziej/Dużo gęściej/Normalnie bez zmian · B Mało bez zmian, Normalnie gęstsze (niezmierzone) · C tylko Dużo (Pangea Mało>Normalnie zostaje).
 - Sędzia: nie powtarzać „Dużo +5–18%” (z tabeli 0–19%, Pangea ≈0); Pangea Mało −17…−21%.
 - Wynik turnieju: run wf_ce1883ec-1e0. Do odpowiedzi literą kod 8441e6878 stoi niezintegrowany.
+
+## 2026-12-17 · ECHO RIVLEVEL1: właściciel odpowiedział B (Mało bez zmian, Normalnie gęstsze, Dużo rośnie). Runda 2 tematu R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1; kod rundy 1 (8441e6878, wariant A) NIE jest integrowany.
