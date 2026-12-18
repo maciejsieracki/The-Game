@@ -1,0 +1,2 @@
+# DODATEK czatu rzek — R-WEB-MAP-RIVER-LEVEL-REFHASH-VERIFY-Q1
+Środowisko: 4 rdzenie, brak GPU; długie bramki uruchamiaj powłokowo (nohup, odpytywanie ≤590 s). Operator = HAIKU (runda audytowo-dokumentacyjna, ECHO A zamknęło decyzję produktową). Stan: ECHO właściciela 2026-12-18: wariant A (obecny wynik a6b8974cf: Normalnie gęstsze na 10/15 map, 2 mapy poniżej bazy o 2–6%, czas Pangei w limicie). Znane niemierzone do uzupełnienia: map-gen-regression, river-grid-coverage.

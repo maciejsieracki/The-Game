@@ -47,3 +47,5 @@
 - Decyzja właściciela (ABC, turniej C-018 w toku): A zostawić kandydata (2 mapy poniżej bazy, czas ok) · B podnieść Normalnie wszędzie kosztem czasu Pangei +25…+35% · C Normalnie jak baza na Pangei i Wyspach.
 
 ## 2026-12-17 · RIVLEVEL2 — turniej C-018 ukończony; pytanie ABC (A/B/C: obecny wynik / podnieść Normalnie też na Pangei 42 i Wyspach 777 kosztem czasu +25…+35% / Normalnie jak dziś na Pangei i Wyspach) zadane właścicielowi — CZEKA NA WŁAŚCICIELA. Run wf_e487623f-9e5. Rekomendacja A. Kod a6b8974cf niezintegrowany.
+
+## 2026-12-18 · ECHO RIVLEVEL2: właściciel odpowiedział A (zostawić obecny wynik a6b8974cf). Decyzja produktowa zamknięta. Kolejny temat: R-WEB-MAP-RIVER-LEVEL-REFHASH-VERIFY-Q1 (REF_HASHES + długie bramki, Haiku), potem przekazanie SHA czatowi głównemu do integracji/ROBOCZEJ.
