@@ -49,3 +49,9 @@
 ## 2026-12-17 · RIVLEVEL2 — turniej C-018 ukończony; pytanie ABC (A/B/C: obecny wynik / podnieść Normalnie też na Pangei 42 i Wyspach 777 kosztem czasu +25…+35% / Normalnie jak dziś na Pangei i Wyspach) zadane właścicielowi — CZEKA NA WŁAŚCICIELA. Run wf_e487623f-9e5. Rekomendacja A. Kod a6b8974cf niezintegrowany.
 
 ## 2026-12-18 · ECHO RIVLEVEL2: właściciel odpowiedział A (zostawić obecny wynik a6b8974cf). Decyzja produktowa zamknięta. Kolejny temat: R-WEB-MAP-RIVER-LEVEL-REFHASH-VERIFY-Q1 (REF_HASHES + długie bramki, Haiku), potem przekazanie SHA czatowi głównemu do integracji/ROBOCZEJ.
+
+## 2026-12-18 · RIVREFH1 r1 (R-WEB-MAP-RIVER-LEVEL-REFHASH-VERIFY-Q1) — FC: PASS-WITH-NOTES
+- Kandydat do integracji: fc9b7c620 (refs/keep/RIVREFH1-r1-cand, RIVREFH1-wip/cand), potomek a6b8974cf i main b8e312917. Zmiany w kodzie: tylko 14 REF_HASHES (hash-identity 20/20) + testy rundy 2 (poziomy gęstości, E1/E0d). Gra/src zmieniona tylko względem F1005 przez gen-helpers z rund 1–2.
+- Bramki: tsc 0; hash-identity 20/20; river-grid-coverage 13/4 (znane); world-detail EXIT=1 (znane, na bazie czerwone).
+- NOWE ZNALEZISKO (zmierzone w obronie): map-gen-regression na main b8e312917 = EXIT=0, na a6b8974cf = EXIT=1 → REGRESJA z zmiany gęstości: seed 7 pangea 1/335 trasa bez ujścia; seed 123 wyspy 2 sieroty rzeki; 2 twarde naruszenia poprawności generatora. Skutek w grze: na jednej mapie rzeka bez ujścia, na jednej 2 pola rzeki odcięte od sieci.
+- Stan: nie zintegrowano, nie wdrożono. Czeka decyzja: wdrożyć z regresją / osobny temat naprawy (R-WEB-*, stała zgoda 2026-11-01).
