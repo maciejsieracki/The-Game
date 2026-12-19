@@ -55,3 +55,5 @@
 - Bramki: tsc 0; hash-identity 20/20; river-grid-coverage 13/4 (znane); world-detail EXIT=1 (znane, na bazie czerwone).
 - NOWE ZNALEZISKO (zmierzone w obronie): map-gen-regression na main b8e312917 = EXIT=0, na a6b8974cf = EXIT=1 → REGRESJA z zmiany gęstości: seed 7 pangea 1/335 trasa bez ujścia; seed 123 wyspy 2 sieroty rzeki; 2 twarde naruszenia poprawności generatora. Skutek w grze: na jednej mapie rzeka bez ujścia, na jednej 2 pola rzeki odcięte od sieci.
 - Stan: nie zintegrowano, nie wdrożono. Czeka decyzja: wdrożyć z regresją / osobny temat naprawy (R-WEB-*, stała zgoda 2026-11-01).
+
+## 2026-12-19 · ECHO: właściciel „Napraw najpierw” (regresja map-gen-regression z a6b8974cf). Temat R-WEB-MAP-RIVER-LEVEL-REGRESSION-FIX-Q1, baza fc9b7c620, Operator Haiku. Integracja/ROBOCZA dopiero po naprawie.
