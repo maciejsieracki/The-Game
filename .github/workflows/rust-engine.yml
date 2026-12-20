@@ -45,10 +45,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Public parity and golden vectors
-        run: cargo test --test parity_suite
+        run: cargo test --locked --test parity_suite
 
       - name: All engine targets
-        run: cargo test --all-targets
+        run: cargo test --locked --all-targets
 
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
@@ -60,7 +60,7 @@ jobs:
       # target is therefore executed in the optimized release test profile so
       # every deterministic microbenchmark emits its checksum and timing.
       - name: Deterministic module benchmark smoke
-        run: cargo test --release --bench engine_modules -- --nocapture
+        run: cargo test --locked --release --bench engine_modules -- --nocapture
 
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
@@ -95,10 +95,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Public parity and golden vectors
-        run: cargo test --test parity_suite
+        run: cargo test --locked --test parity_suite
 
       - name: All engine targets
-        run: cargo test --all-targets
+        run: cargo test --locked --all-targets
 
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
@@ -107,4 +107,4 @@ jobs:
         run: cargo bench --bench engine_modules --no-run
 
       - name: Deterministic module benchmark smoke
-        run: cargo test --release --bench engine_modules -- --nocapture
+        run: cargo test --locked --release --bench engine_modules -- --nocapture
