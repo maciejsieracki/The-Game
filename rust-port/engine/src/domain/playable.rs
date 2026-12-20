@@ -1350,6 +1350,15 @@ impl PlayableGame {
         &self.state
     }
 
+    /// USTAW-SZYBKOSC-A: stan gracza (badania) nowej sesji z tempem `params.speed` (web `main.ts:44498`).
+    /// Tempo jest wyprowadzane ze stanu sesji (`params.speed` jest zapisywane), wiec nie ma osobnego
+    /// pola ani zmiany formatu zapisu. Zakres A: tylko tempo kosztu badan (`tempo_gry`); pace budynkow,
+    /// jednostek i wzrostu (czesc B) pozostaja z tabeli poczatkowej.
+    pub fn human_player_state(&self) -> Result<super::player::PlayerState, serde_json::Error> {
+        Ok(super::player::PlayerRules::load()?
+            .create_player_state_for_speed(&self.state.params.speed))
+    }
+
     /// R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: stan mgly sesji (odczyt).
     pub fn fog_session(&self) -> &PlayableFogSession {
         &self.fog
