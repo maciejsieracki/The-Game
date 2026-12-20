@@ -1,4 +1,12 @@
-﻿## [2026-10-27 18:05 PL] ROOT → RELEASE — ALL-TOPICS ROBOCZA
+﻿## [2026-12-20 12:00 UTC] ROOT → RELEASE — FALA 1006 · 23 kart Top3
+
+STATUS: DEPLOY-ROBOCZA / REMOTE-READBACK-PASS — F1006 opublikowane w `origin/main` commit `c812edc641a608d87c7fbadd2a3f33084334058e`; źródło `a4380d4093b76838a3a12623b4a94fdd1af3ca8f`.
+- Zakres: 23 karty jednostek, wyłącznie teksty Top3 zgodne ze statystykami silnika; bez marszu.
+- Bundle: MD5 `a61260b87def9e991f6dc6e082309ee6`; SHA-256 `93425420d9480f5143721a961a2f97cce225b660eb71abc7c78e1a845c4f1c9b`; `21,595,159` B. GitHub Raw readback: bundle, START i manifest HTTP 200; SHA-256/rozmiary zgodne. Rollback F1005 odczytany 11/11.
+- Nie wykonano ani nie deklaruje się testu gameplayu na komputerze użytkownika.
+CZEKAM-NA: właściciel — ewentualny Ctrl+F5 i własny playtest przez `gra-robocza/START.html`.
+
+## [2026-10-27 18:05 PL] ROOT → RELEASE — ALL-TOPICS ROBOCZA
 
 STATUS: DEPLOYED / REMOTE-READBACK-PASS. Source main `92d124b`; release commit `fc18c02e`; bundle MD5 `2f4d87176ffcfc2aa6cdf44e3e562981`, SHA-256 `38526ae35906328b1e2a76c4158f28795c04c7ad945ad9d03a452993e023d692`, 69,998,033 B. Zakres i limity w `dyspozycje/autobot/runs/R-CIV-ALL-TOPICS-ROBOCZA-20261027/` i `dyspozycje/WERSJE.md`. Pomiar wydajności i pełny test 100 tur/save-load poza zakresem.
 CZEKAM-NA: właściciel — Ctrl+F5 w Roboczej i playtest; zgłosić błędy osobno.

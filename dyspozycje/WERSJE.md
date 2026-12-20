@@ -1,3 +1,11 @@
+## ROBOCZA a61260b8 -- 2026-12-20 -- FALA 1006: 23 kart jednostek — korekta tekstów Top3 zgodnie ze statystykami silnika (testowa)
+
+- Zakres: wyłącznie `gra/data/units.json` — 23 karty i teksty Top3; bez marszu.
+- Źródło: `a4380d4093b76838a3a12623b4a94fdd1af3ca8f`; commit publikacji na `main`: `c812edc641a608d87c7fbadd2a3f33084334058e`.
+- Bundle Robocza: MD5 `a61260b87def9e991f6dc6e082309ee6`, SHA-256 `93425420d9480f5143721a961a2f97cce225b660eb71abc7c78e1a845c4f1c9b`, `21,595,159` B; stempel `2026-12-20 12:44 PL`.
+- Weryfikacja publikacji: GitHub Raw HTTP 200 dla bundle, `START.html` i manifestu; rozmiary i SHA-256 zgodne z commitem. Final Control wydania PASS; rollback F1005 odczytany 11/11.
+- Ograniczenie: wpis dokumentuje publikację artefaktów w repozytorium i readback; nie deklaruje testu gameplayu na komputerze użytkownika.
+
 ## ROBOCZA fd634294 -- 2026-12-12 -- FALA 995 — Hutnictwo żelaza, Civpedia, START i stempel (testowa)
 
 - Hutnictwo żelaza w Civpedii. Koszt bazowy 480 PN. Bez zmiany balansu. START kieruje osiem scen do głównego HTML. Diagnostyka dyplomacji wymaga kompilacji testowej lub DEV. Stempel opisuje wejściowy MD5. Manifest identyfikuje gotowy HTML.
