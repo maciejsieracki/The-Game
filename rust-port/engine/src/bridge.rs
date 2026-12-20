@@ -550,8 +550,9 @@ impl NewGameQueriesDto {
                 descs: menu.descs,
                 domyslny: menu.domyslny,
             },
-            default_miasta_panstwa_from_map_label:
-                params::default_miasta_panstwa_from_map_label(&map_size_menu_label),
+            default_miasta_panstwa_from_map_label: params::default_miasta_panstwa_from_map_label(
+                &map_size_menu_label,
+            ),
             civ_types,
         })
     }
@@ -594,12 +595,12 @@ impl NewGameCatalogDto {
                 "new_game_catalog: civs.json contains no civilizations",
             ));
         }
-        let city_names_pools: CityNamesPoolsFile =
-            serde_json::from_str(city_names_pools_json).map_err(|error| {
-            BridgeError::engine_rejected(format!(
-                "new_game_catalog: invalid city-names-pools.json: {error}"
-            ))
-        })?;
+        let city_names_pools: CityNamesPoolsFile = serde_json::from_str(city_names_pools_json)
+            .map_err(|error| {
+                BridgeError::engine_rejected(format!(
+                    "new_game_catalog: invalid city-names-pools.json: {error}"
+                ))
+            })?;
         if city_names_pools.is_empty() {
             return Err(BridgeError::engine_rejected(
                 "new_game_catalog: city-names-pools.json contains no pools",
@@ -625,11 +626,12 @@ impl NewGameCatalogDto {
                 "new_game_catalog: city-names-pools.json contains an empty city-name pool",
             ));
         }
-        let start_params: EStartParams = serde_json::from_str(start_params_json).map_err(|error| {
-            BridgeError::engine_rejected(format!(
-                "new_game_catalog: invalid e-start-params.json: {error}"
-            ))
-        })?;
+        let start_params: EStartParams =
+            serde_json::from_str(start_params_json).map_err(|error| {
+                BridgeError::engine_rejected(format!(
+                    "new_game_catalog: invalid e-start-params.json: {error}"
+                ))
+            })?;
         let ui_params: UiParams = serde_json::from_str(ui_params_json).map_err(|error| {
             BridgeError::engine_rejected(format!(
                 "new_game_catalog: invalid ui-params.json: {error}"
@@ -1082,9 +1084,7 @@ where
             if let (Some(start_epochs), Some(selected_epoch_id)) =
                 (civ_start_epochs, civ_selected_epoch_id)
             {
-                use civ_engine::domain::unit_epoch::{
-                    is_civ_available_at_game_epoch, CivEntryRow,
-                };
+                use civ_engine::domain::unit_epoch::{is_civ_available_at_game_epoch, CivEntryRow};
                 let epoch_refs: Vec<&str> = start_epochs.iter().map(String::as_str).collect();
                 catalog.civ_available_at_epoch = Some(is_civ_available_at_game_epoch(
                     CivEntryRow {
@@ -1200,9 +1200,7 @@ fn require_session_generation(
     command: &str,
 ) -> Result<u64, BridgeError> {
     let requested = requested.ok_or_else(|| {
-        BridgeError::engine_rejected(format!(
-            "{command}: sessionGeneration is required"
-        ))
+        BridgeError::engine_rejected(format!("{command}: sessionGeneration is required"))
     })?;
     if current != Some(requested) {
         return Err(BridgeError::engine_rejected(format!(
@@ -1643,23 +1641,43 @@ mod new_game_catalog_bridge_tests {
             .expect("embedded Rust wizard catalog is complete");
 
         let response_json = serde_json::to_value(&dispatch.response).expect("response serializes");
-        assert!(dispatch.events.is_empty(), "catalog reads emit no game event");
-        assert_eq!(bridge.adapter().state(), &before, "catalog reads do not mutate the game");
+        assert!(
+            dispatch.events.is_empty(),
+            "catalog reads emit no game event"
+        );
+        assert_eq!(
+            bridge.adapter().state(),
+            &before,
+            "catalog reads do not mutate the game"
+        );
         let Some(catalog) = dispatch.response.new_game_catalog else {
             panic!("catalog query returns the newGameCatalog payload");
         };
-        assert!(matches!(dispatch.response.result, BridgeResult::State { .. }));
+        assert!(matches!(
+            dispatch.response.result,
+            BridgeResult::State { .. }
+        ));
         assert!(!catalog.civs["cywilizacje"].as_array().unwrap().is_empty());
         assert!(!catalog.city_names_pools.as_object().unwrap().is_empty());
         assert!(catalog.e_start_params["defaulty"].is_object());
         assert!(catalog.ui_params["nowa_gra"].is_object());
         assert_eq!(response_json["requestId"], "catalog-read");
         assert_eq!(response_json["result"]["kind"], "state");
-        assert!(response_json["newGameCatalog"].get("newGameQueries").is_none());
-        assert!(response_json["newGameCatalog"].get("worldQueries").is_none());
-        assert!(response_json["newGameCatalog"].get("cityStatesCountClamped").is_none());
-        assert!(response_json["newGameCatalog"].get("civMatrixProfile").is_none());
-        assert!(response_json["newGameCatalog"].get("civAvailableAtEpoch").is_none());
+        assert!(response_json["newGameCatalog"]
+            .get("newGameQueries")
+            .is_none());
+        assert!(response_json["newGameCatalog"]
+            .get("worldQueries")
+            .is_none());
+        assert!(response_json["newGameCatalog"]
+            .get("cityStatesCountClamped")
+            .is_none());
+        assert!(response_json["newGameCatalog"]
+            .get("civMatrixProfile")
+            .is_none());
+        assert!(response_json["newGameCatalog"]
+            .get("civAvailableAtEpoch")
+            .is_none());
         assert_eq!(
             response_json["newGameCatalog"]["civs"]["cywilizacje"]
                 .as_array()
@@ -1721,7 +1739,9 @@ mod new_game_catalog_bridge_tests {
             .expect_err("incomplete source documents must not become an empty catalog");
 
         assert_eq!(error.code, BridgeErrorCode::EngineRejected);
-        assert!(error.message.starts_with("new_game_catalog: invalid civs.json:"));
+        assert!(error
+            .message
+            .starts_with("new_game_catalog: invalid civs.json:"));
     }
 
     #[test]
@@ -1736,8 +1756,8 @@ mod new_game_catalog_bridge_tests {
         )
         .expect_err("every civilization needs its source city-name pool");
 
-        assert!(error.message.starts_with(
-            "new_game_catalog: city-names-pools.json is missing civilization keys:"
-        ));
+        assert!(error
+            .message
+            .starts_with("new_game_catalog: city-names-pools.json is missing civilization keys:"));
     }
 }

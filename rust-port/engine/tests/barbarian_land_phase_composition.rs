@@ -5,9 +5,10 @@ use std::collections::BTreeSet;
 
 #[test]
 fn newly_spawned_land_camp_is_ticked_without_mutating_raw_map_owners() {
-    let map = BarbarianMap::from_tiles((0..5).flat_map(|q| {
-        (0..5).map(move |r| (HexCoord::new(q, r), MapTile::new(Terrain::Plains)))
-    }));
+    let map =
+        BarbarianMap::from_tiles((0..5).flat_map(|q| {
+            (0..5).map(move |r| (HexCoord::new(q, r), MapTile::new(Terrain::Plains)))
+        }));
     let original_map = map.clone();
     let params = BarbParams {
         max_camps: 1,
@@ -18,16 +19,8 @@ fn newly_spawned_land_camp_is_ticked_without_mutating_raw_map_owners() {
         ..BarbParams::default()
     };
 
-    let (camps, spawns) = spawn_and_tick_land_camps(
-        &map,
-        &[],
-        &[],
-        &params,
-        17,
-        &BTreeSet::new(),
-        &[],
-        &[],
-    );
+    let (camps, spawns) =
+        spawn_and_tick_land_camps(&map, &[], &[], &params, 17, &BTreeSet::new(), &[], &[]);
 
     assert_eq!(map, original_map);
     assert_eq!(camps.len(), 1);

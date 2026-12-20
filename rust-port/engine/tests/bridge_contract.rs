@@ -442,11 +442,8 @@ fn assert_civ_roster_query_matches_canonical_helpers(map_label: &str, epoch_id: 
     let query = &response["newGameCatalog"]["newGameQueries"];
     assert_eq!(query["mapSizeMenuLabel"], map_label);
     assert_eq!(query["civTypes"]["startEpochId"], epoch_id);
-    let expected_menu = params::civ_types_menu_for_map_label(
-        map_label,
-        Some(epoch_id),
-        Some(&civ_roster),
-    );
+    let expected_menu =
+        params::civ_types_menu_for_map_label(map_label, Some(epoch_id), Some(&civ_roster));
     assert_eq!(
         query["civTypes"]["civTypesMenuForMapLabel"]["opts"],
         json!(expected_menu.opts)
@@ -594,10 +591,7 @@ fn get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire() {
         },
     );
     let encoded = serde_json::to_value(&request).expect("request serializes");
-    assert_eq!(
-        encoded["command"],
-        json!({"kind": "get_new_game_catalog"})
-    );
+    assert_eq!(encoded["command"], json!({"kind": "get_new_game_catalog"}));
 }
 
 #[test]
@@ -624,11 +618,18 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
         .expect("read-only clamp query succeeds");
 
     assert!(dispatch.events.is_empty(), "clamp query emits no events");
-    assert_eq!(bridge.adapter().state(), &before, "clamp query does not mutate state");
+    assert_eq!(
+        bridge.adapter().state(),
+        &before,
+        "clamp query does not mutate state"
+    );
     let response = serde_json::to_value(&dispatch.response).expect("response serializes");
     assert_eq!(
         response["newGameCatalog"]["cityStatesCountClamped"],
-        json!(params::clamp_miasta_panstwa_count(raw.as_f64().unwrap(), false))
+        json!(params::clamp_miasta_panstwa_count(
+            raw.as_f64().unwrap(),
+            false
+        ))
     );
     assert!(response["newGameCatalog"]["newGameQueries"].is_null());
     assert!(response["newGameCatalog"]["worldQueries"].is_null());
@@ -654,7 +655,10 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
     let zero_response = serde_json::to_value(&zero_dispatch.response).expect("response serializes");
     assert_eq!(
         zero_response["newGameCatalog"]["cityStatesCountClamped"],
-        json!(params::clamp_miasta_panstwa_count(zero_raw.as_f64().unwrap(), false))
+        json!(params::clamp_miasta_panstwa_count(
+            zero_raw.as_f64().unwrap(),
+            false
+        ))
     );
 }
 
@@ -681,7 +685,11 @@ fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_u
             ))
             .expect("read-only civ matrix profile query succeeds");
         assert!(dispatch.events.is_empty(), "profile query emits no events");
-        assert_eq!(bridge.adapter().state(), &before, "profile query does not mutate state");
+        assert_eq!(
+            bridge.adapter().state(),
+            &before,
+            "profile query does not mutate state"
+        );
         let response = serde_json::to_value(&dispatch.response).expect("response serializes");
         response["newGameCatalog"]["civMatrixProfile"].clone()
     }
@@ -700,24 +708,56 @@ fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_u
             Some(reason) => assert_eq!(actual["blockedReasonPl"], reason),
             None => assert!(actual.get("blockedReasonPl").is_none()),
         }
-        assert_eq!(actual["cells"].as_array().unwrap().len(), expected.cells.len());
+        assert_eq!(
+            actual["cells"].as_array().unwrap().len(),
+            expected.cells.len()
+        );
         for (actual_cell, expected_cell) in actual["cells"]
             .as_array()
             .unwrap()
             .iter()
             .zip(expected.cells.iter())
         {
-            assert_eq!(actual_cell["paramLabel"], semantic::civ_matrix_parameter_label_pl(&expected_cell.parameter_id));
-            assert_eq!(actual_cell["formatted"], semantic::civ_matrix_formatted_value(expected_cell.raw_value, &expected_cell.unit));
-            assert_eq!(actual_cell["intensity"], json!(expected_cell.signed_intensity));
-            assert_eq!(actual_cell["visibleByDefault"], json!(semantic::status_allows_default_visibility(expected_cell.consumer_status)));
-            assert_eq!(actual_cell["baselineFormatted"], semantic::civ_matrix_formatted_value(expected_cell.baseline_value, &expected_cell.unit));
-            assert_eq!(actual_cell["intensityLabel"], semantic::civ_matrix_intensity_label(expected_cell.signed_intensity));
+            assert_eq!(
+                actual_cell["paramLabel"],
+                semantic::civ_matrix_parameter_label_pl(&expected_cell.parameter_id)
+            );
+            assert_eq!(
+                actual_cell["formatted"],
+                semantic::civ_matrix_formatted_value(expected_cell.raw_value, &expected_cell.unit)
+            );
+            assert_eq!(
+                actual_cell["intensity"],
+                json!(expected_cell.signed_intensity)
+            );
+            assert_eq!(
+                actual_cell["visibleByDefault"],
+                json!(semantic::status_allows_default_visibility(
+                    expected_cell.consumer_status
+                ))
+            );
+            assert_eq!(
+                actual_cell["baselineFormatted"],
+                semantic::civ_matrix_formatted_value(
+                    expected_cell.baseline_value,
+                    &expected_cell.unit
+                )
+            );
+            assert_eq!(
+                actual_cell["intensityLabel"],
+                semantic::civ_matrix_intensity_label(expected_cell.signed_intensity)
+            );
             assert_eq!(actual_cell["parameterId"], expected_cell.parameter_id);
             assert_eq!(actual_cell["domain"], expected_cell.domain);
-            assert_eq!(actual_cell["consumerStatus"], expected_cell.consumer_status.name());
+            assert_eq!(
+                actual_cell["consumerStatus"],
+                expected_cell.consumer_status.name()
+            );
             assert_eq!(actual_cell["statusLabelPl"], expected_cell.status_label_pl);
-            assert_eq!(actual_cell["statusReasonPl"], expected_cell.status_reason_pl);
+            assert_eq!(
+                actual_cell["statusReasonPl"],
+                expected_cell.status_reason_pl
+            );
             assert_eq!(actual_cell["explanationPl"], expected_cell.explanation_pl);
             assert_eq!(actual_cell["label"], expected_cell.label.name());
             assert_eq!(actual_cell["polarity"], expected_cell.polarity.name());
@@ -797,7 +837,10 @@ fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_cano
     let out_of_order_epochs = ["zelazo", "braz"].map(str::to_owned);
     assert!(query_availability(&out_of_order_epochs, "braz"));
     assert!(!query_availability(&out_of_order_epochs, "kamien"));
-    assert!(query_availability(&out_of_order_epochs, "unrecognized-epoch"));
+    assert!(query_availability(
+        &out_of_order_epochs,
+        "unrecognized-epoch"
+    ));
 }
 
 #[test]
@@ -875,7 +918,10 @@ fn render_queries_through_real_adapter_answer_their_variant_without_events() {
         );
         assert_eq!(dispatch.response.request_id, kind);
         assert_eq!(dispatch.response.contract_version, CONTRACT_VERSION);
-        assert_eq!(dispatch.response.session_generation, Some(session_generation));
+        assert_eq!(
+            dispatch.response.session_generation,
+            Some(session_generation)
+        );
         assert_eq!(result_kind(&dispatch.response.result), expected);
     }
 }
@@ -1106,8 +1152,7 @@ fn request_and_response_use_the_versioned_frontend_shape() {
         })
     );
     let render_request = serde_json::to_value(
-        BridgeRequest::new("map-req", EngineCommand::GetRenderMap)
-            .with_session_generation(42),
+        BridgeRequest::new("map-req", EngineCommand::GetRenderMap).with_session_generation(42),
     )
     .expect("session-scoped render request serializes");
     assert_eq!(
