@@ -8,7 +8,7 @@ Odnośniki `M:n`/`A:n` = numery linii w pinie. Stan „NIE_ZMIERZONO" = odczyt k
 
 - Wejście końca tury: `runWorldEndTurn(humanOwnerId)` M:38130, wołane z M:43733 (`await runWorldEndTurn`). Fazy (`phaseMark`): WORLD_START M:38132 -> ECONOMY M:38221 -> AI_START M:40305 -> AI_END M:43050 -> (Barbarzyńcy, M:43065+) -> PLAYER_TURN_BEGIN M:43572.
 - Reset na starcie (M:38133-38165): flagi buntu, `evictForeignUnitsFromCityHexes`, `enforceArmyStackLimit`, `sweepFortCaptures`, `healInconsistentUnits`, odnowienie ruchu WSZYSTKICH jednostek (`u.ruchLeft = u.ruch`), `turn++`.
-- Pętla AI: `runAiPhase` (M:~40380) -> `ownerLoop: for (oi…)` M:40774 po `ownerLoopList` (M:40769; partner pary gracza na czele, D2). Lista właścicieli `aiOwnerList` = każdy `isAiOwner` z jednostką lub miastem, minus `eliminatedOwners` (M:40399-40404).
+- Pętla AI: faza AI inline w `runWorldEndTurn` (AI_START M:40305, `aiOwnerList` M:40378) -> `ownerLoop: for (oi…)` M:40779 po `ownerLoopList` (M:40773; partner pary gracza na czele, D2). Lista właścicieli `aiOwnerList` = każdy `isAiOwner` z jednostką lub miastem, minus `eliminatedOwners` (M:40399-40404).
 - Właściwy planista: `decideAITurn` (A:3479) -> `decideAITurnCore` (A:3819); dla miast-państw/kopii `opts.defensiveCopy` -> `decideDefensiveCopyTurn` (A:5397, przekierowanie A:3835). Wołanie w main: M:42127 (`commands = decideAITurn(ownerId, units, cities, map, data, opts)`).
 
 ## 2. Kolejność faz w jednym końcu tury (web)
@@ -18,7 +18,7 @@ A. PRZED pętlą AI, w fazie ECONOMY (M:38221-40300): ekonomia wszystkich właś
    2. administratorzy miast: `aiHireAdministrators` M:10237, wołane M:38996-39003 (tylko major AI),
    3. NIE-AI w tej fazie: handel, religia, wzrost miast, produkcja miast (tick `cityProd`), rekrutacja `rec_*` z `Math.random` M:39827.
 B. Faza AI start (M:40305): `pruneInvalidNegotiations` raz na turę (M:~40385), `reconcileAllOwnerErasFromResearch`, lista właścicieli, wasalizacja PM, rzut wojny klastra PM->gracz (`resolveClusterCityStateWarOnPlayer`, `Math.random` M:40435, tylko trudność `hard`), przydział wojen wymuszonych epoki (kroki A-E M:40478-40676, wynik `forcedWarPairingResult` ~M:40755).
-C. Per właściciel AI (M:40774-42990), w tej kolejności:
+C. Per właściciel AI (M:40779-42990), w tej kolejności:
    1. `ensureAiOwnerStartEra`, `upgradeAiUnitsForEra` (M:~40800; nie przy wznowieniu po bitwie `isCommandResume`),
    2. suwaki ekonomii `decideAIEconomySliders` (M:~40810-40900, raz na turę właściciela),
    3. przygotowanie `opts: AITurnOpts` (profil civ, `forcedWarDirective` M:~40940-41052, `computeAbsolutePowerRank`, mgła `visibleHexes`),
@@ -49,7 +49,7 @@ Komendy ruchu/gospodarki (`AICommand` A:200-206): `move`, `foundCityAt`, `attack
 - Faza `Ai`: JEDYNIE komentarz — punkt podpięcia zamiany jednostek, "Galaz celowo nie wykonuje nic" (playable.rs:2153-2158). Brak wywołania `decide_ai_turn`.
 - `domain/ai_turn.rs` (1453 l.): czysty planista (`plan_ai_turn` l.1045: `Build` -> ruch/`FoundCity`/`Attack` -> `EndTurn`; `AiCommand` l.681; `AiTurnInput` l.650; wybór lokacji `find_settler_target` l.809, produkcja `choose_city_production` l.865). NIE jest w drzewie modułów: `domain/mod.rs` go nie deklaruje, ładowany wyłącznie `#[path]` z `tests/ai_turn.rs` (417 l., 28 pozycji) i `tests/terrain_movement_fix.rs`; używa własnych typów (`AiUnit`, `AiCity`, `UnitKind`, `Terrain`), nie `PlayableState`. Pokrycie wobec weba: tylko mała część `decideAITurnCore` (brak dyplomacji, badań, cudów, ulepszeń terenu, kampanii wodza, mgły per właściciel, buildImprovement).
 - Moduły-klocki w drzewie (zaimplementowane, w większości niepodpięte do `advance_turn`): `ai_diplomacy_turn`, `ai_era_unit_promotion`, `ai_general_war_campaign`, `ai_move_range`, `ai_peace_city_offer`, `ai_resource_needs`, `ai_war_march_plan` (planer marszu wojennego, zwraca `MarchCommand`, mod.rs:3-10), `ai_zakup_jednostki` (zakup za złoto), `war_turn_ai_ai` (tiki pokoju i zmęczenia AI-AI), `unit_replace`, `barbarians` (nie wołane z `advance_turn`, NIE_ZMIERZONO poza grep: brak `barbarians::` w playable.rs), `turn_economy_*` (pętla ekonomii miast: `advance_city_economy_loop` turn_economy_loop.rs:475 — brak wywołania z `advance_turn`; konsumowana tylko przez moduły `turn_economy_*`).
-- Dane gracza: `PlayableState.players` (playable.rs:615-621), `PlayablePlayer {id,name,civilization,is_human}` (l.377); `PlayableUnitKind` zawiera tylko `Warrior` (playable.rs:411-413); `PlayableUnit` bez typu zadania (l.417); `PlayableStores.researched_techs_by_owner` (l.971) istnieje na dane do wojny, ale brak symulacji badań; skarbce AI `economy` (l.562, `set_owner_treasury`).
+- Dane gracza: `PlayableState.players` (`pub players`, playable.rs:620; `add_player` playable.rs:1655 wpisuje is_human=false, tylko ścieżka testowa), `PlayablePlayer {id,name,civilization,is_human}` (l.377); `PlayableUnitKind` zawiera tylko `Warrior` (playable.rs:411-413); `PlayableUnit` bez typu zadania (l.417); `PlayableStores.researched_techs_by_owner` (l.971) istnieje na dane do wojny, ale brak symulacji badań; skarbce AI `economy` (l.562, `set_owner_treasury`).
 - AI w sesji: tylko `start_plan.ai_owners: Vec<PlayableAiOwner>` (playable.rs:799; spawn miast/jednostek w `found_first_city` first_city.rs:92 + `register_ai_owner` first_city.rs:~305). Brak wpisów AI w `state.players`.
 
 ## 7. Czego brakuje (luki)
