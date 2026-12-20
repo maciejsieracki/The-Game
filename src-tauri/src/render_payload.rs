@@ -1,0 +1,458 @@
+//! Compact `render_session` payload, `format: 2` (R-CLAUDE-RENDER-PAYLOAD-A-20261220).
+//!
+//! Transport-only DTO of the Tauri shell. The engine contract (`engine_command`,
+//! `GetRenderMap`, `GetRenderFrame`, `rust-port/view-model`) is unchanged; this module
+//! only re-encodes the already composed [`MapViewDto`] / [`RenderLayersDto`] into a form
+//! without per-hex defaults (decision ECHO-ABC-20261220-D, variant B):
+//!
+//! * `map.terrain`: `dict` of used base terrains + `runs` = flat `[dictIndex, length, ...]`
+//!   run-length encoding in `hexes` order (`r`-major, `q`-minor); `coord` is derived from
+//!   the index (`hexes[i].coord == (i % width, i / width)`, contract §1.4);
+//! * `map.riverEdges`: sparse `[hexIndex, [edges]]` for hexes with a non-empty
+//!   `rzekaKrawedzie`;
+//! * `frame.hexState`: sparse list of `{ "i": hexIndex, ...fields != default }`;
+//! * `frame.fog`: flat run-length `[state, length, ...]`;
+//! * remaining frame layers (`viewer`, `turn`, `owners`, `cities`, ...) unchanged.
+//!
+//! Decoding (`decode_*`) restores the full DTOs bit-for-bit; it is the Rust reference for
+//! the frontend decoder (part B).
+
+use civ_view_model::map::FogRevealDto;
+use civ_view_model::{
+    BattleViewDto, CityViewDto, FogState, FogViewDto, HexCoord, HexDynDto, HexStaticDto,
+    MapViewDto, Nakladka, OverlaysViewDto, OwnerViewDto, PlacedWonderDto, RenderLayersDto,
+    RiverPathDto, SiegeViewDto, StackViewDto, Terrain, TerritoryViewDto, Ulepszenie, UnitViewDto,
+    ViewerDto,
+};
+use serde::{Deserialize, Serialize};
+
+/// Value of the `format` field of the compact response.
+pub const COMPACT_FORMAT: u32 = 2;
+
+/// Error of decoding a compact payload (never produced for a payload made by the encoder).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DecodeError(pub String);
+
+impl std::fmt::Display for DecodeError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "compact render payload: {}", self.0)
+    }
+}
+
+impl std::error::Error for DecodeError {}
+
+fn err<T>(message: impl Into<String>) -> Result<T, DecodeError> {
+    Err(DecodeError(message.into()))
+}
+
+/// Compact response of `render_session` with `format: 2`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CompactRenderSession {
+    /// Always [`COMPACT_FORMAT`].
+    pub format: u32,
+    /// Generation token of the session this payload belongs to.
+    pub session_generation: u64,
+    /// Static map, column form.
+    pub map: CompactMap,
+    /// Dynamic layers, sparse/RLE form.
+    pub frame: CompactFrame,
+}
+
+/// Terrain column: dictionary + runs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompactTerrain {
+    /// Distinct terrains in first-seen order.
+    pub dict: Vec<Terrain>,
+    /// Flat `[dictIndex, runLength, ...]` covering all `width * height` hexes.
+    pub runs: Vec<u32>,
+}
+
+/// Compact form of [`MapViewDto`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CompactMap {
+    /// `MapViewDto.width`.
+    pub width: u32,
+    /// `MapViewDto.height`.
+    pub height: u32,
+    /// `MapViewDto.seed`.
+    pub seed: f64,
+    /// `hexes[].terenBazowy`.
+    pub terrain: CompactTerrain,
+    /// Sparse `[hexIndex, edges]` for hexes with non-empty `rzekaKrawedzie`.
+    pub river_edges: Vec<(u32, Vec<u8>)>,
+    /// `MapViewDto.rivers`.
+    pub rivers: Vec<RiverPathDto>,
+    /// `MapViewDto.riverRenderPaths`.
+    pub river_render_paths: Vec<Vec<HexCoord>>,
+}
+
+/// One sparse `hexState` entry: only fields different from the default hex.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SparseHex {
+    /// Index into `map.hexes`.
+    pub i: u32,
+    /// Omitted when `brak`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nakladka: Option<Nakladka>,
+    /// Omitted when `brak`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ulepszenie: Option<Ulepszenie>,
+    /// Omitted when `null`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ulepszenia: Option<Vec<String>>,
+    /// Omitted when `null`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub improvement_key: Option<String>,
+    /// Omitted when `null`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zloze: Option<String>,
+    /// Omitted when `false`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub village_present: bool,
+    /// Omitted when `false`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub terraces: bool,
+    /// Omitted when `false`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub covering_improvement: bool,
+    /// Omitted when `0`.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub road_mask: u8,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+fn is_zero(value: &u8) -> bool {
+    *value == 0
+}
+
+/// Compact form of [`RenderLayersDto`]: `hexState` sparse, `fog` run-length encoded.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CompactFrame {
+    /// `contractVersion` of the view model.
+    pub contract_version: u16,
+    /// The viewer.
+    pub viewer: ViewerDto,
+    /// `PlayableState.turn`.
+    pub turn: u32,
+    /// Hexes different from the default hex.
+    pub hex_state: Vec<SparseHex>,
+    /// Flat `[state, runLength, ...]` (state codes `0/1/2`) over all hexes.
+    pub fog: Vec<u32>,
+    /// Owners.
+    pub owners: Vec<OwnerViewDto>,
+    /// Cities.
+    pub cities: Vec<CityViewDto>,
+    /// Units.
+    pub units: Vec<UnitViewDto>,
+    /// Stack display.
+    pub stacks: StackViewDto,
+    /// Sieges.
+    pub sieges: Vec<SiegeViewDto>,
+    /// Wonders.
+    pub wonders: Vec<PlacedWonderDto>,
+    /// Territory.
+    pub territory: TerritoryViewDto,
+    /// Overlays.
+    pub overlays: OverlaysViewDto,
+    /// Battle.
+    pub battle: Option<BattleViewDto>,
+    /// Fog reveal options, omitted when `None` (as in [`RenderLayersDto`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reveal: Option<FogRevealDto>,
+}
+
+fn is_default_hex(hex: &HexDynDto) -> bool {
+    hex.nakladka == Nakladka::Brak
+        && hex.ulepszenie == Ulepszenie::Brak
+        && hex.ulepszenia.is_none()
+        && hex.improvement_key.is_none()
+        && hex.zloze.is_none()
+        && !hex.village_present
+        && !hex.terraces
+        && !hex.covering_improvement
+        && hex.road_mask == 0
+}
+
+pub(crate) fn default_hex() -> HexDynDto {
+    HexDynDto {
+        nakladka: Nakladka::Brak,
+        ulepszenie: Ulepszenie::Brak,
+        ulepszenia: None,
+        improvement_key: None,
+        zloze: None,
+        village_present: false,
+        terraces: false,
+        covering_improvement: false,
+        road_mask: 0,
+    }
+}
+
+fn index_u32(index: usize) -> u32 {
+    u32::try_from(index).unwrap_or(u32::MAX)
+}
+
+/// Flat run-length encoding `[value, length, ...]`.
+fn rle<T: Copy + PartialEq>(values: impl Iterator<Item = T>, code: impl Fn(T) -> u32) -> Vec<u32> {
+    let mut out: Vec<u32> = Vec::new();
+    let mut current: Option<(T, u32)> = None;
+    for value in values {
+        match &mut current {
+            Some((held, count)) if *held == value => *count += 1,
+            slot => {
+                if let Some((held, count)) = slot.take() {
+                    out.push(code(held));
+                    out.push(count);
+                }
+                *slot = Some((value, 1));
+            }
+        }
+    }
+    if let Some((held, count)) = current {
+        out.push(code(held));
+        out.push(count);
+    }
+    out
+}
+
+/// Encodes the static map into its compact form.
+#[must_use]
+pub fn encode_map(map: &MapViewDto) -> CompactMap {
+    let mut dict: Vec<Terrain> = Vec::new();
+    let mut dict_index = |terrain: Terrain| -> u32 {
+        let position = dict
+            .iter()
+            .position(|known| *known == terrain)
+            .unwrap_or_else(|| {
+                dict.push(terrain);
+                dict.len() - 1
+            });
+        index_u32(position)
+    };
+    // Runs reference dictionary positions assigned in first-seen order.
+    let indices: Vec<u32> = map
+        .hexes
+        .iter()
+        .map(|hex| dict_index(hex.teren_bazowy))
+        .collect();
+    let runs = rle(indices.into_iter(), |value| value);
+    let river_edges = map
+        .hexes
+        .iter()
+        .enumerate()
+        .filter(|(_, hex)| !hex.rzeka_krawedzie.is_empty())
+        .map(|(index, hex)| (index_u32(index), hex.rzeka_krawedzie.clone()))
+        .collect();
+    CompactMap {
+        width: map.width,
+        height: map.height,
+        seed: map.seed,
+        terrain: CompactTerrain { dict, runs },
+        river_edges,
+        rivers: map.rivers.clone(),
+        river_render_paths: map.river_render_paths.clone(),
+    }
+}
+
+/// Decodes the compact map back into the full [`MapViewDto`].
+///
+/// # Errors
+/// Returns [`DecodeError`] for runs that do not cover exactly `width * height` hexes, a
+/// dictionary index out of range or a river edge entry out of range.
+pub fn decode_map(map: &CompactMap) -> Result<MapViewDto, DecodeError> {
+    let width = usize::try_from(map.width).unwrap_or(usize::MAX).max(1);
+    let cells = usize::try_from(u64::from(map.width) * u64::from(map.height))
+        .map_err(|_| DecodeError("map size overflow".into()))?;
+    if map.terrain.runs.len() % 2 != 0 {
+        return err("terrain.runs has an odd length");
+    }
+    let mut hexes: Vec<HexStaticDto> = Vec::with_capacity(cells);
+    for pair in map.terrain.runs.chunks_exact(2) {
+        let Some(terrain) = map.terrain.dict.get(pair[0] as usize).copied() else {
+            return err(format!("terrain dict index {} out of range", pair[0]));
+        };
+        for _ in 0..pair[1] {
+            let index = hexes.len();
+            if index >= cells {
+                return err("terrain.runs cover more hexes than width * height");
+            }
+            hexes.push(HexStaticDto {
+                coord: HexCoord::new(
+                    i32::try_from(index % width).unwrap_or(i32::MAX),
+                    i32::try_from(index / width).unwrap_or(i32::MAX),
+                ),
+                teren_bazowy: terrain,
+                rzeka_krawedzie: Vec::new(),
+            });
+        }
+    }
+    if hexes.len() != cells {
+        return err(format!(
+            "terrain.runs cover {} hexes, expected {cells}",
+            hexes.len()
+        ));
+    }
+    for (index, edges) in &map.river_edges {
+        let Some(hex) = hexes.get_mut(*index as usize) else {
+            return err(format!("riverEdges index {index} out of range"));
+        };
+        hex.rzeka_krawedzie = edges.clone();
+    }
+    Ok(MapViewDto {
+        width: map.width,
+        height: map.height,
+        seed: map.seed,
+        hexes,
+        rivers: map.rivers.clone(),
+        river_render_paths: map.river_render_paths.clone(),
+    })
+}
+
+/// Encodes the dynamic layers into their compact form.
+#[must_use]
+pub fn encode_frame(frame: &RenderLayersDto) -> CompactFrame {
+    let hex_state = frame
+        .hex_state
+        .iter()
+        .enumerate()
+        .filter(|(_, hex)| !is_default_hex(hex))
+        .map(|(index, hex)| SparseHex {
+            i: index_u32(index),
+            nakladka: (hex.nakladka != Nakladka::Brak).then_some(hex.nakladka),
+            ulepszenie: (hex.ulepszenie != Ulepszenie::Brak).then_some(hex.ulepszenie),
+            ulepszenia: hex.ulepszenia.clone(),
+            improvement_key: hex.improvement_key.clone(),
+            zloze: hex.zloze.clone(),
+            village_present: hex.village_present,
+            terraces: hex.terraces,
+            covering_improvement: hex.covering_improvement,
+            road_mask: hex.road_mask,
+        })
+        .collect();
+    CompactFrame {
+        contract_version: frame.contract_version,
+        viewer: frame.viewer,
+        turn: frame.turn,
+        hex_state,
+        fog: rle(
+            frame.fog.state.iter().copied().map(FogState::code),
+            u32::from,
+        ),
+        owners: frame.owners.clone(),
+        cities: frame.cities.clone(),
+        units: frame.units.clone(),
+        stacks: frame.stacks.clone(),
+        sieges: frame.sieges.clone(),
+        wonders: frame.wonders.clone(),
+        territory: frame.territory.clone(),
+        overlays: frame.overlays.clone(),
+        battle: frame.battle.clone(),
+        reveal: frame.reveal.clone(),
+    }
+}
+
+/// Decodes the compact layers back into the full [`RenderLayersDto`]; `cells` is
+/// `width * height` of the matching map.
+///
+/// # Errors
+/// Returns [`DecodeError`] for an out-of-range / unordered sparse index, an unknown fog
+/// code or fog runs that do not cover exactly `cells` hexes.
+pub fn decode_frame(frame: &CompactFrame, cells: usize) -> Result<RenderLayersDto, DecodeError> {
+    let mut hex_state: Vec<HexDynDto> = vec![default_hex(); cells];
+    let mut previous: Option<u32> = None;
+    for entry in &frame.hex_state {
+        if previous.is_some_and(|last| entry.i <= last) {
+            return err("hexState indices are not strictly ascending");
+        }
+        previous = Some(entry.i);
+        let Some(slot) = hex_state.get_mut(entry.i as usize) else {
+            return err(format!("hexState index {} out of range", entry.i));
+        };
+        *slot = HexDynDto {
+            nakladka: entry.nakladka.unwrap_or(Nakladka::Brak),
+            ulepszenie: entry.ulepszenie.unwrap_or(Ulepszenie::Brak),
+            ulepszenia: entry.ulepszenia.clone(),
+            improvement_key: entry.improvement_key.clone(),
+            zloze: entry.zloze.clone(),
+            village_present: entry.village_present,
+            terraces: entry.terraces,
+            covering_improvement: entry.covering_improvement,
+            road_mask: entry.road_mask,
+        };
+    }
+    if frame.fog.len() % 2 != 0 {
+        return err("fog has an odd length");
+    }
+    let mut state: Vec<FogState> = Vec::with_capacity(cells);
+    for pair in frame.fog.chunks_exact(2) {
+        let Some(fog) = u8::try_from(pair[0]).ok().and_then(FogState::from_code) else {
+            return err(format!("unknown fog code {}", pair[0]));
+        };
+        for _ in 0..pair[1] {
+            if state.len() >= cells {
+                return err("fog runs cover more hexes than width * height");
+            }
+            state.push(fog);
+        }
+    }
+    if state.len() != cells {
+        return err(format!(
+            "fog runs cover {} hexes, expected {cells}",
+            state.len()
+        ));
+    }
+    Ok(RenderLayersDto {
+        contract_version: frame.contract_version,
+        viewer: frame.viewer,
+        turn: frame.turn,
+        hex_state,
+        fog: FogViewDto { state },
+        owners: frame.owners.clone(),
+        cities: frame.cities.clone(),
+        units: frame.units.clone(),
+        stacks: frame.stacks.clone(),
+        sieges: frame.sieges.clone(),
+        wonders: frame.wonders.clone(),
+        territory: frame.territory.clone(),
+        overlays: frame.overlays.clone(),
+        battle: frame.battle.clone(),
+        reveal: frame.reveal.clone(),
+    })
+}
+
+/// Builds the whole compact response.
+#[must_use]
+pub fn encode_session(
+    session_generation: u64,
+    map: &MapViewDto,
+    frame: &RenderLayersDto,
+) -> CompactRenderSession {
+    CompactRenderSession {
+        format: COMPACT_FORMAT,
+        session_generation,
+        map: encode_map(map),
+        frame: encode_frame(frame),
+    }
+}
+
+/// Decodes the whole compact response into the full DTO pair.
+///
+/// # Errors
+/// Returns [`DecodeError`] for a wrong `format` or any malformed part.
+pub fn decode_session(
+    session: &CompactRenderSession,
+) -> Result<(MapViewDto, RenderLayersDto), DecodeError> {
+    if session.format != COMPACT_FORMAT {
+        return err(format!("unsupported format {}", session.format));
+    }
+    let map = decode_map(&session.map)?;
+    let frame = decode_frame(&session.frame, map.hexes.len())?;
+    Ok((map, frame))
+}
