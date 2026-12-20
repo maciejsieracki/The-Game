@@ -1,0 +1,9 @@
+# Dispatch — R-CLAUDE-TESTY-KONTRAKT-A2-20261220 (kontynuacja A, część A2) · runda 1/5
+Źródło: raport TESTY-KONTRAKT-A (`raport-10-operator-r1.md` w katalogu A). Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = <SHA commitu tego dispatchu>.
+GOAL: testy Rust, które padają z „get_render_map/… sessionGeneration is required” (wymóg od ebaae9e22, CIV3-08), przekazują poprawne `sessionGeneration` z utworzonej/wczytanej sesji — bez zmian kodu produktu i bez osłabiania asercji. Wzorzec: `rust-port/client/tests/advance_turn_cpu_snapshot.rs` po A (32e2ee398). Gdzie powtarza się kod — wspólny helper testowy (np. `tests/common/mod.rs` w danym crate).
+Zakres: rust-port/client: `engine_bridge_renderer`, `save_load_client`, `siege_battle_client` (i każdy inny czerwony z tą przyczyną); rust-port/engine: `p4_364_render_frame`, `p4_371_reselect`, `p4_save_load_bridge` i inne z tą przyczyną. Testy czerwone z INNEJ przyczyny — tylko wypisz w raporcie (nie naprawiaj).
+NIE dotykaj: `rust-port/engine/tests/bridge_contract.rs`, `p4_1h_move_model.rs` (zmienia je trwający MAPGEN-A), kodu produktu, gra/, golden.
+ALLOWLISTA: `rust-port/client/tests/**`, `rust-port/engine/tests/**` z wyjątkiem dwóch plików wyżej.
+Kryteria końca: `cargo test --locked --no-fail-fast` w rust-port/client — liczba FAILED przed/po (cel 0 dla tej przyczyny); w engine — uruchomienie per plik (`cargo test --test <nazwa>`) dla każdego zmienionego pliku + lista przebiegu; pełny engine opcjonalnie z pominięciem `p6_k5loop_wiring_a_pin` (zmierz i podaj czas). `git diff --check`. Nie commituj wygenerowanego `rust-port/engine/Cargo.lock`. Env: `CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/civ3-target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0`.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
