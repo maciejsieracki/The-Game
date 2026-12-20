@@ -1,0 +1,62 @@
+PASS: główna bez średnich zostaje (removedPaths=0)
+PASS: częściowe drzewo (1 średnia, 2 małe) zostaje (removedPaths=0)
+PASS: dosiew (główna bez rodzica) nie jest usuwany (removedPaths=0)
+PASS: sierota (średnia bez rodzica) usuwana, główna zostaje (removedPaths=1)
+PASS: mała na zachowanej średniej zostaje (removedPaths=0)
+PASS: R3e: średnia przy cudzej głównej skrócona od źródła do 2 pól, złącze zostaje (len=2)
+PASS: R3e: średnia bez miejsca na >= 2 pola przy cudzej rzece nie powstaje
+PASS: short na masie 7 nadal odrzucany (kontrakt 8–56 bez zmian)
+PASS: generator: wyspa 10×10 na 14×14 (DUŻO) dostaje główną rzekę (main=2)
+PASS: generator: ten sam ziarno → identyczny wynik (determinizm przebiegu skróconego)
+  wyspa 14x14 ziarno 42: rzek=7 koniec dolny poza morzem/rzeką=0 oba końce na pustyni=0 krótkie (orientacja nieznana)=0
+  kontynent+pustynia 24x24 ziarno 42: rzek=47 koniec dolny poza morzem/rzeką=0 oba końce na pustyni=0 krótkie (orientacja nieznana)=0
+  wyspa 14x14 ziarno 7: rzek=4 koniec dolny poza morzem/rzeką=0 oba końce na pustyni=0 krótkie (orientacja nieznana)=0
+  kontynent+pustynia 24x24 ziarno 7: rzek=36 koniec dolny poza morzem/rzeką=0 oba końce na pustyni=0 krótkie (orientacja nieznana)=0
+  wyspa 14x14 ziarno 123: rzek=4 koniec dolny poza morzem/rzeką=0 oba końce na pustyni=0 krótkie (orientacja nieznana)=0
+  kontynent+pustynia 24x24 ziarno 123: rzek=42 koniec dolny poza morzem/rzeką=0 oba końce na pustyni=0 krótkie (orientacja nieznana)=0
+PASS: ujście: koniec dolny każdej rzeki przy morzu lub na innej rzece (naruszeń=0 z 140)
+PASS: ujście: żadna rzeka nie ma obu końców na pustyni (naruszeń=0)
+PASS: determinizm: ten sam ziarno i mapa → ten sam wynik na 14×14 i 24×24 (różnic=0)
+PASS: limit prób: RIVER_MAX_ATTEMPTS=5 w zakresie 3–6 (Q3=B: właściciel „np. 5–6”)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=11 terrain=155 landSea=2186 relief=3377 coast=501 riversMain=122945 riversFill=57739 forest=114 deposits=214 starts=54281 total=241523
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=10 terrain=121 landSea=1492 relief=1961 coast=391 riversMain=94016 riversFill=33427 forest=59 deposits=122 starts=36565 total=168165
+  kontynenty ziarno 42: rzek=624 (duża=244)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=10 terrain=93 landSea=1331 relief=1519 coast=329 riversMain=94702 riversFill=42332 forest=57 deposits=151 starts=35818 total=176344
+  kontynenty ziarno 7: rzek=683 (duża=332)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=8 terrain=96 landSea=1228 relief=1744 coast=314 riversMain=83770 riversFill=162717 forest=62 deposits=137 starts=38037 total=288112
+  kontynenty ziarno 123: rzek=613 (duża=255)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=86 landSea=1179 relief=1784 coast=269 riversMain=212546 riversFill=70233 forest=90 deposits=148 starts=63885 total=350225
+  wyspy ziarno 42: rzek=1036 (duża=493)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=88 landSea=1019 relief=1587 coast=220 riversMain=179709 riversFill=54043 forest=73 deposits=138 starts=58205 total=295087
+  wyspy ziarno 7: rzek=978 (duża=463)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=66 landSea=1111 relief=1571 coast=249 riversMain=190465 riversFill=50097 forest=79 deposits=138 starts=54304 total=298084
+  wyspy ziarno 123: rzek=1076 (duża=533)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=144 landSea=1525 relief=2432 coast=885 riversMain=217956 riversFill=16047 forest=105 deposits=148 starts=89091 total=328335
+  pangea ziarno 42: rzek=711 (duża=255)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=153 landSea=1712 relief=2856 coast=1300 riversMain=321423 riversFill=22846 forest=107 deposits=161 starts=77904 total=428462
+  pangea ziarno 7: rzek=801 (duża=263)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=182 landSea=1992 relief=2703 coast=1134 riversMain=287955 riversFill=21369 forest=151 deposits=196 starts=84837 total=400519
+  pangea ziarno 123: rzek=836 (duża=260)
+  naruszenia hierarchii: duża→morze=0 średnia→duża=0 mała→średnia=0 ciek→średnia=0 (z {"main":3098,"medium":1694,"tributary":2436,"short":130})
+PASS: hierarchia: każda duża kończy bieg w morzu (naruszeń=0)
+PASS: hierarchia: każda średnia wpada do dużej (naruszeń=0)
+PASS: hierarchia: każda mała/ciek wpada do średniej (naruszeń=0)
+PASS: hierarchia: łącznie zero naruszeń na 9 mapach (0)
+  rzeki nieutworzone z braku ważnego ujścia / pustynia–pustynia (suma 9 map): {"main":2,"medium":207,"tributary":988,"short":2}; R3e: skrócono pól źródłowych=4049, gałęzi odpadło=1120
+PASS: ECHO R3e: źródło średniej/małej >= 2 pola od cudzej rzeki (naruszeń=0 z 4130)
+PASS: limit prób: największa liczba prób na jedną główną=5 ≤ RIVER_MAX_ATTEMPTS=5
+PASS: limit prób: największa liczba prób budowy drzewa jednej głównej=5 ≤ RIVER_MAX_ATTEMPTS=5
+PASS: determinizm realnego generatora: ten sam ziarno → te same rzeki (różnic=0)
+
+22 pass / 0 fail
+EXIT=0

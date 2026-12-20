@@ -9155,7 +9155,87 @@ export function ensureRiverOutlets(
   result = pruneInvalidShortRiverPaths(hexes, result.paths, result.kinds, width, height, ocean);
   scrubStrayRiverHexMarks(hexes, result.paths);
   syncRiverEdgeBonusHexes(hexes);
-  return result;
+  clearUnreachedRiverFlags(hexes, result.paths, result.kinds, width, height);
+  return sortRiverPathsParentsFirst(hexes, result, width, height);
+}
+
+/**
+ * Zdejmuje znacznik rzeki z heksów, które NIE należą do żadnej trasy i NIE są w sieci spływającej do
+ * morza (wyłącznie krawędziowe „wąsy” sync bonusu na płytkiej wodzie/jeziorze obok ujścia, dopisane po
+ * ostatnim prune). Nie zmienia tras ani terenu; zbiór osiągalnych heksów pozostaje ten sam.
+ */
+function finalizeRiverArraysInPlace(
+  hexes: Record<string, Hex>,
+  paths: RiverCoord[][],
+  kinds: RiverPathKind[],
+  width: number,
+  height: number,
+): void {
+  const sorted = sortRiverPathsParentsFirst(hexes, { paths: paths.slice(), kinds: kinds.slice() }, width, height);
+  paths.length = 0;
+  for (const p of sorted.paths) paths.push(p);
+  kinds.length = 0;
+  for (const k of sorted.kinds) kinds.push(k);
+  clearUnreachedRiverFlags(hexes, paths, kinds, width, height);
+}
+
+function clearUnreachedRiverFlags(
+  hexes: Record<string, Hex>,
+  paths: RiverCoord[][],
+  kinds: RiverPathKind[],
+  width: number,
+  height: number,
+): void {
+  const onPath = new Set<string>();
+  for (const path of paths) for (const c of path ?? []) onPath.add(hexKey(c.q, c.r));
+  const reached = buildOceanReachableRiverHexKeys(hexes, paths, kinds, width, height);
+  for (const k in hexes) {
+    const h = hexes[k]!;
+    if (!h.rzeka?.obecna || onPath.has(k) || reached.has(k)) continue;
+    h.rzeka = { obecna: false, krawedzie: [] };
+  }
+}
+
+/**
+ * Porządek „rodzic przed dopływem” BEZ przestawiania tras, które już są w porządku: trasa, która nie ma
+ * ujścia względem PREFIKSU listy (dopływ dołożony przed swoją średnią/główną), jest odkładana na koniec,
+ * a potem wraca, gdy jej rodzic już jest na liście. Bramka (pathHasValidRiverOutlet) sprawdza trasę na
+ * prefiksie — bez tego dopływ z późniejszą średnią wyglądałby na osierocony, choć sieć jest spójna.
+ * Gdy wszystkie trasy są poprawne na prefiksie, zwraca wejście bez zmian (hash mapy bez zmian).
+ */
+export function sortRiverPathsParentsFirst(
+  hexes: Record<string, Hex>,
+  r: { paths: RiverCoord[][]; kinds: RiverPathKind[] },
+  width: number,
+  height: number,
+): { paths: RiverCoord[][]; kinds: RiverPathKind[] } {
+  const accPaths: RiverCoord[][] = [];
+  const accKinds: RiverPathKind[] = [];
+  let pending = r.paths.map((_, i) => i);
+  while (pending.length > 0) {
+    const next: number[] = [];
+    let progressed = false;
+    for (const i of pending) {
+      const p = r.paths[i]!;
+      // Główne nie zależą od rodzica — zostają na swoim miejscu (bez względu na ujście na prefiksie).
+      if (r.kinds[i] === 'main' || pathHasValidRiverOutlet(hexes, p, accPaths, accKinds, width, height)) {
+        accPaths.push(p);
+        accKinds.push(r.kinds[i]!);
+        progressed = true;
+      } else {
+        next.push(i);
+      }
+    }
+    if (!progressed) {
+      for (const i of next) {
+        accPaths.push(r.paths[i]!);
+        accKinds.push(r.kinds[i]!);
+      }
+      break;
+    }
+    pending = next;
+  }
+  return { paths: accPaths, kinds: accKinds };
 }
 
 /**
@@ -10233,6 +10313,7 @@ export function refillMainRiverCoastMouthGapsOnMap(
       2,
     );
   }
+  finalizeRiverArraysInPlace(hexes, riverPaths, riverKinds, width, height);
   return placed;
 }
 
@@ -13544,11 +13625,13 @@ export function enforceRiverTreeParentRatio(
   clearRiverMarks(hexes);
   for (const p of hierarchy.paths) markRiverPath(hexes, p);
   syncRiverEdgeBonusHexes(hexes);
+  const finalRiver = sortRiverPathsParentsFirst(hexes, { paths: hierarchy.paths, kinds: hierarchy.kinds }, dims.width, dims.height);
+  clearUnreachedRiverFlags(hexes, finalRiver.paths, finalRiver.kinds, dims.width, dims.height);
   // removedPaths = ścieżki WEJŚCIOWE odrzucone (filtr struktury + hierarchia); dołożone tu cieki nie są liczone.
   let hierarchyRemovedInputs = 0;
   for (let i = 0; i < nextPaths.length; i++) if (!hierarchy.keep[i]) hierarchyRemovedInputs++;
   return {
-    paths: hierarchy.paths, kinds: hierarchy.kinds,
+    paths: finalRiver.paths, kinds: finalRiver.kinds,
     removedPaths: (paths.length - nextPaths.length) + hierarchyRemovedInputs,
   };
 }
