@@ -111,8 +111,10 @@ export function createSessionEventTransport(
         return transport.invoke<T>(command, args);
       }
 
-      const isCreateSession = engineCommand.kind === 'create_session';
-      const needsSessionGeneration = engineCommand.kind === 'get_render_map' || engineCommand.kind === 'get_render_frame';
+      // Zawężenie `typeof kind === 'string'` nie przeżywa domknięć (invokeTracked) — stały string.
+      const commandKind: string = engineCommand.kind;
+      const isCreateSession = commandKind === 'create_session';
+      const needsSessionGeneration = commandKind === 'get_render_map' || commandKind === 'get_render_frame';
       if (isCreateSession && createSessionInFlight) throw new CreateSessionBusyError();
       const requestSessionGeneration = activeSessionGeneration;
       if (needsSessionGeneration && requestSessionGeneration === null) {
@@ -164,7 +166,7 @@ export function createSessionEventTransport(
               || response.requestId !== requestId
               || response.sessionGeneration !== requestSessionGeneration
               || activeSessionGeneration !== requestSessionGeneration) {
-              throw new StaleSessionResponseError(engineCommand.kind);
+              throw new StaleSessionResponseError(commandKind);
             }
           }
           return response;

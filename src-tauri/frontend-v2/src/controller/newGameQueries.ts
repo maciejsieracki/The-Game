@@ -25,6 +25,11 @@ import type {
 } from '../viewmodel/types';
 import type { NewGameCatalogDto } from './newGameCatalog.ts';
 
+/** Odczytowy katalog Rust (`readonly`) → mutowalny `NewGameMenuBundleDto` interfejsu kreatora (kopia, bez zmiany wartości). */
+function menuBundle(bundle: { readonly opts: readonly string[]; readonly descs: readonly string[]; readonly domyslny: number }): NewGameMenuBundleDto {
+  return { opts: [...bundle.opts], descs: [...bundle.descs], domyslny: bundle.domyslny };
+}
+
 export interface NewGameQueriesProvider {
   /** Web `miastaPanstwaMenuForMapLabel(mapLabel)` (`map/newGameMapDefaults.ts:695-703`). */
   miastaPanstwaMenuForMapLabel(mapLabel: string): NewGameMenuBundleDto;
@@ -98,11 +103,11 @@ export function createRustNewGameQueriesProvider(
   return {
     miastaPanstwaMenuForMapLabel(label) {
       if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);
-      return mapQueries.miastaPanstwaMenuForMapLabel;
+      return menuBundle(mapQueries.miastaPanstwaMenuForMapLabel);
     },
     civTypesMenuForMapLabel(label, epoch) {
       if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalog not loaded for requested map/epoch');
-      return civTypes.civTypesMenuForMapLabel;
+      return menuBundle(civTypes.civTypesMenuForMapLabel);
     },
     defaultMiastaPanstwaFromMapLabel(label) {
       if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);

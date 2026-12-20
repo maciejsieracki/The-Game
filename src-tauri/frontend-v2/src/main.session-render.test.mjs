@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import ts from 'typescript';
 
 const source = readFileSync(new URL('./main.ts', import.meta.url), 'utf8');
 const start = source.indexOf('function shouldPresentRenderResult(');
 const end = source.indexOf('\nfunction node<', start);
 assert.notEqual(start, -1, 'main.ts must define the tested presentation gate');
 assert.notEqual(end, -1, 'presentation gate must remain before the DOM helpers');
+// main.ts to TypeScript (typy parametrów) — wycinek funkcji transpilowany do JS przed `Function`.
+const gateJs = ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 const shouldPresentRenderResult = Function(
-  `${source.slice(start, end)}; return shouldPresentRenderResult;`,
+  `${gateJs}; return shouldPresentRenderResult;`,
 )();
 const onStart = source.indexOf('onStart: async (newGameParams) => {');
 const currentAttemptUpdate = source.indexOf('latestStartAttempt = attempt;', onStart);

@@ -233,6 +233,32 @@ try {
   check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga <b>x</b>&amp; startNotice' && w.children === 0), warn);
   check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód <b>x</b>&amp; blokady' && errP.children === 0 && errP.role === 'alert', errP);
   check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === 'Start zablokowany' && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn));
+  // 3) dane katalogu Rust z `<b>x</b>` (nazwa cywilizacji, wiersze podsumowania startu) — dosłowny tekst, nie HTML
+  //    (R-CLAUDE-CIV1-UI-FIX-B: innerHTML w ścieżce Start Rust). Ścieżka tylko-asercje (bez porównania z pinem).
+  const EVIL = '<b>x</b>';
+  reset();
+  const evilData = { ...pinData, civs: { ...pinData.civs, cywilizacje: pinData.civs.cywilizacje.map((c) => ({ ...c, ikonaId: c.ikonaId ?? c.Cywilizacja, Cywilizacja: EVIL + ' ' + c.Cywilizacja, 'Jednostka specjalna': EVIL + ' unit' })) } };
+  const evilProvider = {
+    ...provider,
+    buildStartPreview: (input) => ({ ...provider.buildStartPreview(input), summaryRows: [['<i>K</i>', EVIL + '&amp;']] }),
+  };
+  v2['controller/newGameQueries.ts'].installNewGameQueries(evilProvider);
+  S.showNewGameFlow({ data: evilData, prepareQueries: async () => evilProvider, onStart: () => {}, onCancel: () => {} });
+  await sleep(50);
+  await click('.cta-hero'); await click('.nb.next');
+  const evilNames = [...document.querySelectorAll('.civ-newgame .card .cn')];
+  check('kreator: nazwy cywilizacji obecne (krok 3)', evilNames.length > 0, evilNames.length);
+  check('kreator: nazwa cywilizacji z <b> = dosłowny tekst, brak <b>', evilNames.every((n) => n.textContent.startsWith(EVIL) && n.querySelector('b') === null), evilNames.slice(0, 2).map((n) => n.innerHTML));
+  await click('.card');
+  const dn = document.querySelector('.civ-newgame .dn');
+  const su = document.querySelector('.civ-newgame .su .v');
+  check('kreator: nazwa w panelu szczegółów (.dn) dosłowna', dn && dn.textContent.startsWith(EVIL) && dn.querySelector('b') === null, dn?.innerHTML);
+  check('kreator: jednostka specjalna dosłowna', !su || (su.textContent.startsWith(EVIL) && su.querySelector('b') === null), su?.innerHTML);
+  await click('.nb.next'); await click('.nb.next');
+  const prRows = [...document.querySelectorAll('.civ-newgame .gp .pr')];
+  const evilRow = prRows.find((r) => r.querySelector('.k')?.textContent === '<i>K</i>');
+  report.step5Rows = prRows.map((r) => r.innerHTML);
+  check('podsumowanie: wiersz startPreview.summaryRows dosłowny (klucz i wartość)', evilRow && evilRow.querySelector('.v').textContent === EVIL + '&amp;' && evilRow.querySelector('b, i') === null, evilRow?.innerHTML);
   reset();
   report.jsdomErrors = jsdomErrors;
   if (report.failures.length) exitCode = 1;
