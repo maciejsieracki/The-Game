@@ -61,7 +61,7 @@ Interpretacja (z zastrzeżeniem): zmierzone w próbie 366 ms „create_session�
 
 ## 5. Propozycje redukcji (PRZED → PO; PO = prototyp na zmierzonym ładunku, NIE wdrożone)
 
-Prototyp liczony Pythonem na `map.json`/`frame.json` wygenerowanych harnessem (ten sam seed). Warianty dotyczą TYLKO odpowiedzi `render_session` (DTO powłoki `RenderSessionSnapshot`, `lib.rs:84`), nie kontraktu `engine_command`/`GetRenderMap`/`GetRenderFrame`.
+Prototyp liczony Pythonem na `map.json`/`frame.json` wygenerowanych harnessem (ten sam seed). Warianty dotyczą TYLKO odpowiedzi `render_session` (DTO powłoki `RenderSessionSnapshot`, `lib.rs:173`), nie kontraktu `engine_command`/`GetRenderMap`/`GetRenderFrame`.
 
 | # | Wariant | Rozmiar odp. | Redukcja | Ryzyko dla kontraktu mostu |
 |---|---|---:|---:|---|
