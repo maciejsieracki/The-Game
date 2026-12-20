@@ -1,0 +1,178 @@
+{
+  "format": 2,
+  "frame": {
+    "battle": null,
+    "cities": [],
+    "contractVersion": 2,
+    "fog": [
+      2,
+      6,
+      1,
+      3,
+      0,
+      14,
+      1,
+      1
+    ],
+    "hexState": [
+      {
+        "i": 3,
+        "nakladka": "las"
+      },
+      {
+        "i": 5,
+        "roadMask": 42,
+        "ulepszenie": "droga_brukowana"
+      },
+      {
+        "coveringImprovement": true,
+        "i": 9,
+        "improvementKey": "tarasy",
+        "terraces": true,
+        "ulepszenia": [],
+        "villagePresent": true,
+        "zloze": "zelazo"
+      },
+      {
+        "i": 10,
+        "ulepszenia": [
+          "farma",
+          "droga"
+        ]
+      },
+      {
+        "i": 23,
+        "roadMask": 1
+      }
+    ],
+    "overlays": {
+      "buildHighlight": {
+        "hexes": [],
+        "kind": "foundCity"
+      },
+      "cultureRange": null,
+      "okolica": null,
+      "pathRoute": null,
+      "reachable": [],
+      "religionRange": null,
+      "selection": null,
+      "tradeRoutes": [],
+      "workerFields": []
+    },
+    "owners": [],
+    "reveal": {
+      "revealAllLand": false,
+      "riverRevealKeys": [
+        {
+          "q": 1,
+          "r": 1
+        }
+      ]
+    },
+    "sieges": [],
+    "stacks": {
+      "badgeByRepId": [],
+      "goldDeficitRepIds": [],
+      "starvingRepIds": [],
+      "visibleIds": [],
+      "vitalsByRepId": []
+    },
+    "territory": {
+      "byOwner": []
+    },
+    "turn": 7,
+    "units": [],
+    "viewer": {
+      "fogActive": true,
+      "ownerId": 0
+    },
+    "wonders": []
+  },
+  "map": {
+    "height": 4,
+    "riverEdges": [
+      [
+        7,
+        [
+          0,
+          3,
+          5
+        ]
+      ],
+      [
+        23,
+        [
+          2
+        ]
+      ]
+    ],
+    "riverRenderPaths": [
+      [
+        {
+          "q": 1,
+          "r": 1
+        },
+        {
+          "q": 2,
+          "r": 1
+        }
+      ]
+    ],
+    "rivers": [
+      {
+        "hexes": [
+          {
+            "q": 1,
+            "r": 1
+          },
+          {
+            "q": 2,
+            "r": 1
+          }
+        ],
+        "kind": null
+      }
+    ],
+    "seed": 13732.0,
+    "terrain": {
+      "dict": [
+        "laka",
+        "gory",
+        "morze",
+        "rownina",
+        "pustynia",
+        "wzgorza",
+        "polarny",
+        "plytkie_morze"
+      ],
+      "runs": [
+        0,
+        3,
+        1,
+        1,
+        2,
+        2,
+        0,
+        1,
+        3,
+        2,
+        1,
+        1,
+        2,
+        1,
+        4,
+        1,
+        5,
+        4,
+        6,
+        2,
+        7,
+        1,
+        0,
+        5
+      ]
+    },
+    "width": 6
+  },
+  "sessionGeneration": 5
+}

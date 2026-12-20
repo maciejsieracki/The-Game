@@ -7,6 +7,9 @@
  *   - liczba `<path data-terrain>` == liczba typów terenu obecnych w danych (jedna ścieżka na teren),
  *   - suma `data-tiles` == szerokość × wysokość, brak `<polygon>`,
  *   - brak błędów konsoli i wyjątków strony.
+ * Dodatkowo (R-CLAUDE-RENDER-PAYLOAD-B-20261220): ta sama mapa jako pełne DTO `render_session` i jako kompaktowe `format: 2`
+ * (koder JS tylko w harnessie, wg schematu z src-tauri/src/render_payload.rs) — ROZMIAR JSON obu odpowiedzi (kompakt ≤ 500 kB)
+ * oraz czas i poprawność `decodeRenderSession` (głęboka równość z pełnym DTO) w tej samej przeglądarce.
  * Czas renderu (projekcja + budowa SVG + layout/malowanie) jest tylko ZAPISYWANY (próg informacyjny, nie bramka).
  * Opcje: `--mutate` (wstrzykuje drugą ścieżkę na teren — oczekiwane rc=1), `--chromium <ścieżka>`, `--playwright <katalog>`.
  * EXIT: 0 = OK; 1 = asercja nie przeszła; 2 = błąd harnessu (brak Chromium/Playwright/esbuild).
@@ -42,7 +45,8 @@ try {
   const { writeFileSync } = await import('node:fs');
   writeFileSync(entry, `import { projectVisibleMap } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/visibleMap.ts'))};\n`
     + `import { renderVisibleMapSvg } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/visibleMapSvg.ts'))};\n`
-    + `(globalThis as any).__mapa = { projectVisibleMap, renderVisibleMapSvg };\n`);
+    + `import { decodeRenderSession } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/renderPayload.ts'))};\n`
+    + `(globalThis as any).__mapa = { projectVisibleMap, renderVisibleMapSvg, decodeRenderSession };\n`);
   const bundle = await esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser', logLevel: 'silent' });
   const script = bundle.outputFiles[0].text;
 
@@ -50,6 +54,20 @@ try {
   for (let r = 0; r < HEIGHT; r += 1) for (let q = 0; q < WIDTH; q += 1) hexes.push({ coord: { q, r }, terenBazowy: TERRAINS[(q * 7 + r * 3) % TERRAINS.length], rzekaKrawedzie: [] });
   const riverHexes = [{ q: 10, r: 10 }, { q: 11, r: 10 }, { q: 12, r: 11 }];
   const map = { width: WIDTH, height: HEIGHT, seed: 1, hexes, rivers: [{ hexes: riverHexes, kind: 'main' }], riverRenderPaths: [riverHexes] };
+  // Pełna i kompaktowa odpowiedź `render_session` dla tej mapy (hexState domyślny, mgła: lewa połowa widoczna, reszta nieodkryta).
+  const defaultHex = { nakladka: 'brak', ulepszenie: 'brak', ulepszenia: null, improvementKey: null, zloze: null, villagePresent: false, terraces: false, coveringImprovement: false, roadMask: 0 };
+  const fogState = hexes.map((h) => (h.coord.q < WIDTH / 2 ? 2 : 0));
+  const frameRest = { contractVersion: 2, viewer: { ownerId: 0, fogActive: true }, turn: 1, owners: [], cities: [], units: [], stacks: { visibleIds: [], badgeByRepId: [], starvingRepIds: [], goldDeficitRepIds: [], vitalsByRepId: [] }, sieges: [], wonders: [], territory: { byOwner: [] }, overlays: { cultureRange: null, religionRange: null, tradeRoutes: [], okolica: null, workerFields: [], reachable: [], buildHighlight: { kind: 'foundCity', hexes: [] }, selection: null, pathRoute: null }, battle: null };
+  const fullResponse = { sessionGeneration: 1, map, frame: { ...frameRest, hexState: hexes.map(() => ({ ...defaultHex })), fog: { state: fogState } } };
+  const rle = (values) => { const out = []; for (const v of values) { if (out.length && out[out.length - 2] === v) out[out.length - 1] += 1; else out.push(v, 1); } return out; };
+  const dict = [...new Set(hexes.map((h) => h.terenBazowy))];
+  const compactResponse = {
+    format: 2, sessionGeneration: 1,
+    map: { width: WIDTH, height: HEIGHT, seed: 1, terrain: { dict, runs: rle(hexes.map((h) => dict.indexOf(h.terenBazowy))) }, riverEdges: [], rivers: map.rivers, riverRenderPaths: map.riverRenderPaths },
+    frame: { ...frameRest, hexState: [], fog: rle(fogState) },
+  };
+  const fullBytes = Buffer.byteLength(JSON.stringify(fullResponse));
+  const compactBytes = Buffer.byteLength(JSON.stringify(compactResponse));
   const expectedTerrains = new Set(hexes.map((h) => h.terenBazowy)).size;
 
   const browser = await chromium.launch({ executablePath: chromiumPath, headless: true, args: ['--no-sandbox'] });
@@ -60,8 +78,14 @@ try {
     page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ content: script });
-    const res = await page.evaluate(async ({ map, mutate }) => {
-      const { projectVisibleMap, renderVisibleMapSvg } = globalThis.__mapa;
+    const res = await page.evaluate(async ({ map, mutate, fullResponse, compactResponse }) => {
+      const { projectVisibleMap, renderVisibleMapSvg, decodeRenderSession } = globalThis.__mapa;
+      const d0 = performance.now();
+      const decoded = decodeRenderSession(JSON.parse(JSON.stringify(compactResponse)));
+      const decodeMs = performance.now() - d0;
+      const same = (a, b) => (a === b) || (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)
+        && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && same(a[k], b[k])));
+      const decodeEqualsFull = same(decoded, fullResponse);
       const t0 = performance.now();
       const projection = projectVisibleMap(map);
       const t1 = performance.now();
@@ -73,6 +97,7 @@ try {
       const t2 = performance.now();
       const paths = [...svg.querySelectorAll('path[data-terrain]')];
       return {
+        decodeMs, decodeEqualsFull,
         projectMs: t1 - t0, renderMs: t2 - t1, totalMs: t2 - t0,
         pathCount: paths.length,
         distinctDataTerrains: new Set(paths.map((p) => p.getAttribute('data-terrain'))).size,
@@ -81,7 +106,7 @@ try {
         polylines: svg.querySelectorAll('polyline').length,
         tileCountAttr: svg.getAttribute('data-tile-count'),
       };
-    }, { map, mutate });
+    }, { map, mutate, fullResponse, compactResponse });
 
     const checks = [
       [`liczba <path> (${res.pathCount}) == liczba typów terenu w danych (${expectedTerrains})`, res.pathCount === expectedTerrains],
@@ -89,13 +114,16 @@ try {
       [`suma data-tiles (${res.tileSum}) == ${WIDTH * HEIGHT}`, res.tileSum === WIDTH * HEIGHT],
       [`brak <polygon> (${res.polygons})`, res.polygons === 0],
       [`data-tile-count == ${WIDTH * HEIGHT}`, res.tileCountAttr === String(WIDTH * HEIGHT)],
+      [`odpowiedź kompaktowa format 2 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
+      ['decodeRenderSession(format 2) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
       [`brak błędów konsoli/strony (${consoleErrors.length})`, consoleErrors.length === 0],
     ];
     for (const [name, ok] of checks) { console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}`); if (!ok) rc = 1; }
     for (const e of consoleErrors) console.log(`  konsola: ${e}`);
+    console.log(`ROZMIAR (render_session, mapa ${WIDTH}x${HEIGHT}, wzorzec harnessu = najgorszy przypadek RLE): pełna ${fullBytes} B, kompaktowa ${compactBytes} B (${(fullBytes / compactBytes).toFixed(1)}x mniej); dekodowanie w przeglądarce ${res.decodeMs.toFixed(0)} ms`);
     const over = res.totalMs > INFO_THRESHOLD_MS;
     console.log(`CZAS (informacyjnie, bez bramki): projekcja ${res.projectMs.toFixed(0)} ms, SVG+layout+paint ${res.renderMs.toFixed(0)} ms, razem ${res.totalMs.toFixed(0)} ms (próg informacyjny ${INFO_THRESHOLD_MS} ms: ${over ? 'PRZEKROCZONY' : 'w normie'})`);
-    console.log(`WYNIK ${JSON.stringify({ map: `${WIDTH}x${HEIGHT}`, mutate, ...res, consoleErrors: consoleErrors.length, rc })}`);
+    console.log(`WYNIK ${JSON.stringify({ map: `${WIDTH}x${HEIGHT}`, mutate, fullBytes, compactBytes, ...res, consoleErrors: consoleErrors.length, rc })}`);
   } finally {
     await browser.close();
   }

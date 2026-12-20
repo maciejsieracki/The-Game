@@ -11,7 +11,8 @@ import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
 import type { StartGameParams } from './controller/commands';
 import { projectVisibleMap } from './rendering/visibleMap.ts';
-import type { RenderMapDto } from './rendering/visibleMap.ts';
+import { decodeRenderSession } from './rendering/renderPayload.ts';
+import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 
 type SessionState = {
@@ -21,11 +22,6 @@ type SessionState = {
   params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown };
 };
 
-type RenderSessionSnapshot = {
-  sessionGeneration: number;
-  map: RenderMapDto;
-  frame: { turn: number; units: unknown[]; hexState: unknown[] };
-};
 
 function isSessionGeneration(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
@@ -232,9 +228,11 @@ async function boot(): Promise<void> {
               throw new Error('Rust nie zwrócił tokenu sessionGeneration z tej mutacji. Nie ponawiamy CreateSession.');
             }
             const sessionGeneration = response.sessionGeneration;
-            const rendered = await tauriTransport.invoke<RenderSessionSnapshot>('render_session', {
+            // format 2 = kompaktowe DTO (R-CLAUDE-RENDER-PAYLOAD); dekoder przywraca pełne typy, a odpowiedź bez formatu 2 przechodzi bez zmian.
+            const rendered = decodeRenderSession(await tauriTransport.invoke<unknown>('render_session', {
               sessionGeneration,
-            });
+              format: 2,
+            }));
             if (attempt !== latestStartAttempt) return;
             if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, rendered)) {
               throw new Error('RenderClient zwrócił mapę/ramkę z innej lub nieoznaczonej generacji sesji.');
