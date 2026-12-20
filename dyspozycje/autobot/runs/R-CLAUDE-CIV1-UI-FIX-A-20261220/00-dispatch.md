@@ -22,3 +22,8 @@ Kryteria końca:
 
 ZAKAZ: natywnego uruchomienia Tauri (bez osobnej zgody właściciela), `git add -A`, zmian w WERSJE.md.
 Raporty: `10-operator.md`, `20-evaluator.md`, (`30-obrona.md`), `40-final-control.md` (kontrakt z CLAUDE.md). Zapis do repo i push robi orkiestrator.
+
+## Dopisek — Obrona (runda 1, po Evaluatorze PASS-WITH-NOTES), 2026-12-20
+BAZA: lokalny commit Operatora 2283ffb63 (gałąź claude-wip/civ1-ui-fix-a, worktree op-a-wt).
+Ustalenie Evaluatora 1: po naprawie `el()` dane tekstowe (`message`, `cfg.startNotice`, `cfg.startBlockedReason`, `label` w notatce niedostępnego ustawienia) trafiają do innerHTML → tekst z `<`/`&` renderuje się jako HTML.
+Zadanie Obrony (SONNET = Operator): te wartości ustawiać przez `textContent` (np. `const p = el('p', cls); p.textContent = …`), literały stałe mogą zostać. Rozszerzyć `run-newgame-rust-path.mjs` o przypadek z `<b>x</b>&amp;` w komunikacie (oczekiwane: dosłowny tekst, brak elementu `b`). Kryteria i allowlista jak wyżej; nowy commit na claude-wip/civ1-ui-fix-a.
