@@ -21,7 +21,7 @@
  *      Dawny poziom dla tych ziaren NIE ZMIERZONO — brak B3a/B3b, tylko INFO z wartościami.
  *  ZNANA KRUCHOŚĆ (zarzut 4): F dla pól rzek Ziemi 42 high ma luz ~0,7% (1,34× wobec progu 1,35×); próg zostaje bez zmian —
  *      zmiana progu byłaby dopasowaniem do wyniku. Przy zmianie generatora asercja F może zaświecić bez błędu kandydata.
- *  E1. suwak gęstości: liczba PÓL rzek rośnie low < medium < high (Kontynenty 42/7/777, Ziemia 42/7);
+ *  E1. suwak gęstości: liczba PÓL rzek rośnie ŚCIŚLE low < medium < high (Kontynenty 42/7/777, Ziemia 42/7);
  *  E2. Ziemia: liczba ŚCIEŻEK rośnie low < medium < high (Ziemia 42/7). Kontynenty — INFO (ścieżki to głównie krótkie
  *      rzeki ≤ 8 pól; zmierzona niemonotoniczność 244<279<268 / 258<258<255, zob. raport r5 §Znane ograniczenia);
  *  F.  Ziemia: liczba PÓL rzek ≤ 1,35× dawne (zmierzone max 1,34×). Liczba ścieżek ≤ 1,25× dawne — NIE stosowana
@@ -138,9 +138,9 @@ const ZIEMIA_RH_RATIO = 1.55; // zmierzone r5: ×1,51–1,54 (gałęzie bez mini
 // przekroczenie <= 3 pola (zmierzone: masa 16 → 3 > 2, masa 24 → 6 > 3, masa 910 → 9 > 7). Decyzja inżynierska, opisana w raporcie.
 const A_MAX_VIOLATIONS = 1;
 const A_MAX_EXCESS = 3;
-// E1: tolerancja monotoniczności „high >= medium”: przy braku minimów gałęzi medium i high różnią się o < 3% pól
-// (kontynenty 84x60: 824 vs 821); low < medium zostaje ściśle.
-const E1_HIGH_TOL = 0.97;
+// E1: ŚCISŁA monotoniczność low < medium < high (R-WEB-MAP-RIVER-LEVEL-DENSITY-AND-COUNTERS-Q1). Dawniej high ≥ 0,97× medium
+// (E1_HIGH_TOL = 0.97; kontynenty 84x60 ziarno 42: 824 vs 821 pól rzek); po naprawie poziomów gęstości (mnożnik celu pokrycia
+// dla „Dużo” 1 → 0,7) high jest wyraźnie wyższe niż medium, więc tolerancja zniknęła.
 
 const KONT = { typ: 'kontynenty', w: 84, h: 60 };
 const ZIEMIA = { typ: 'ziemia', w: 168, h: 120 };
@@ -171,6 +171,15 @@ async function main() {
     `${g(900, ziemiaArea, 'high').avg.toFixed(2)} > ${g(900, kontArea, 'high').avg.toFixed(2)}`);
   check(g(1500, kontArea, 'high').avg > g(400, kontArea, 'high').avg && g(1864, ziemiaArea, 'high').avg >= g(910, ziemiaArea, 'high').avg,
     'E0c cel: nie maleje z wielkością lądu', `${g(400, kontArea, 'high').avg.toFixed(2)} → ${g(1500, kontArea, 'high').avg.toFixed(2)}`);
+
+  // E0d (zarzut Evaluatora 5): wyjątek Ziemi — worldTyp 'ziemia' bierze mnożniki ZIEMIA (high 1,0), pozostałe typy high 0,7.
+  if (hasGoalFn) {
+    const rZ = riverInteriorCoverGoal(900, ziemiaArea, 'high', 'ziemia').avg / riverInteriorCoverGoal(900, ziemiaArea, 'medium', 'ziemia').avg;
+    const rK = riverInteriorCoverGoal(900, ziemiaArea, 'high', 'kontynenty').avg / riverInteriorCoverGoal(900, ziemiaArea, 'medium', 'kontynenty').avg;
+    check(Math.abs(rZ - 1 / 1.1) < 1e-9 && Math.abs(rK - 0.7 / 1.0) < 1e-9,
+      'E0d wyjątek Ziemi: cel high/medium = 1,0/1,1 na Ziemi, 0,7/1,0 na pozostałych typach (medium 1,1 → 1,0 w r3)',
+      `Ziemia ${rZ.toFixed(4)} (oczek. ${(1 / 1.1).toFixed(4)}), kontynenty ${rK.toFixed(4)} (oczek. ${(0.7 / 1.0).toFixed(4)})`);
+  }
 
   const ALL = [...CASES, ...INFO_CASES, ...EXTRA_CASES];
   const rows = await runAll(ALL.map((c) => () => measure(c.map.w, c.map.h, c.seed, c.map.typ, c.tier)), 3);
@@ -227,8 +236,8 @@ async function main() {
     for (const seed of seeds) {
       const get = (t) => byKey.get(`${t}:${map.typ}:${seed}`);
       const h = (t) => get(t).riverHexes;
-      check(h('low') < h('medium') && h('high') >= h('medium') * E1_HIGH_TOL,
-        `E1 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: pól rzek low < medium, high ≥ ${E1_HIGH_TOL}×medium`, `${h('low')} < ${h('medium')} < ${h('high')}`);
+      check(h('low') < h('medium') && h('medium') < h('high'),
+        `E1 ${map.typ} ${map.w}x${map.h} ziarno ${seed}: pól rzek low < medium < high (ściśle)`, `${h('low')} < ${h('medium')} < ${h('high')}`);
       const n = (t) => get(t).paths;
       const mono = n('low') < n('medium') && n('medium') < n('high');
       if (map === ZIEMIA) {

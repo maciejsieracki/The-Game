@@ -1,0 +1,44 @@
+PASS: spacing constant = 4 hex
+PASS: min net len >= 6 (7)
+PASS: unit: branch wrap wykryty
+PASS: unit: trim branch → a→c
+PASS: unit: po trim brak branch wrap
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=111 landSea=1163 relief=1252 coast=439 riversMain=23711 riversFill=6914 forest=46 deposits=100 starts=15515 total=49252
+PASS: Pangea mini seed 42: 103 średnich (>0)
+  info Pangea mini seed 42: medium krotszych niz dawne min net 5: 33, oxbow: 33
+PASS: Pangea mini seed 42: 0 join hex-wrap przy ujsciu (0)
+PASS: Pangea mini seed 42: 0 branch hex-wrap przy odgalezieniu (0)
+  info Pangea mini seed 42: medium bez 3+ hex suchego ladu (dawna asercja = 0): 8
+PASS: Pangea mini seed 42: 0 medium niewidocznych po render path (0)
+PASS: Pangea mini seed 42: wszystkie medium startują na main (0 nie)
+PASS: Pangea mini seed 42: 0 medium orphan bez sieci/morza (0)
+PASS: Pangea mini seed 42: 0 medium łamie okno skrętu (0)
+PASS: Pangea mini seed 42: 0 medium samotnych do oceanu (0)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=23 landSea=294 relief=332 coast=86 riversMain=2269 riversFill=3494 forest=13 deposits=30 starts=2221 total=8766
+PASS: Kontynenty mini seed 7: 36 średnich (>0)
+  info Kontynenty mini seed 7: medium krotszych niz dawne min net 4: 14, oxbow: 14
+PASS: Kontynenty mini seed 7: 0 join hex-wrap przy ujsciu (0)
+PASS: Kontynenty mini seed 7: 0 branch hex-wrap przy odgalezieniu (0)
+  info Kontynenty mini seed 7: medium bez 3+ hex suchego ladu (dawna asercja = 0): 4
+PASS: Kontynenty mini seed 7: 0 medium niewidocznych po render path (0)
+PASS: Kontynenty mini seed 7: wszystkie medium startują na main (0 nie)
+PASS: Kontynenty mini seed 7: 0 medium orphan bez sieci/morza (0)
+PASS: Kontynenty mini seed 7: 0 medium łamie okno skrętu (0)
+PASS: Kontynenty mini seed 7: 0 medium samotnych do oceanu (0)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=64 landSea=863 relief=888 coast=178 riversMain=13069 riversFill=26392 forest=31 deposits=66 starts=14925 total=56476
+PASS: Standard mini seed 99: 68 średnich (>0)
+  info Standard mini seed 99: medium krotszych niz dawne min net 5: 30, oxbow: 30
+PASS: Standard mini seed 99: 0 join hex-wrap przy ujsciu (0)
+PASS: Standard mini seed 99: 0 branch hex-wrap przy odgalezieniu (0)
+  info Standard mini seed 99: medium bez 3+ hex suchego ladu (dawna asercja = 0): 7
+PASS: Standard mini seed 99: 0 medium niewidocznych po render path (0)
+PASS: Standard mini seed 99: wszystkie medium startują na main (0 nie)
+PASS: Standard mini seed 99: 0 medium orphan bez sieci/morza (0)
+PASS: Standard mini seed 99: 0 medium łamie okno skrętu (0)
+PASS: Standard mini seed 99: 0 medium samotnych do oceanu (0)
+
+medium-river-test: 29 pass, 0 fail
+EXIT=0

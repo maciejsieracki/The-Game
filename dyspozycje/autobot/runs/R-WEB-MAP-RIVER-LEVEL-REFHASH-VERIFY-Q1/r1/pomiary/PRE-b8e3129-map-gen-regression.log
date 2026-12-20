@@ -1,0 +1,218 @@
+=== Czasy generacji (seed 42, kontynenty) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=37 landSea=388 relief=466 coast=70 riversMain=2632 riversFill=2248 forest=16 deposits=41 starts=443 total=6346
+  mała (108×74): 6.35s
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=57 landSea=832 relief=1114 coast=276 riversMain=27420 riversFill=18148 forest=49 deposits=97 starts=1625 total=49624
+  standardowa (168×120): 49.63s
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=135 landSea=2199 relief=3142 coast=630 riversMain=134065 riversFill=113598 forest=119 deposits=196 starts=2841 total=256939
+  duża (240×168): 256.94s
+
+=== Rzeki bez ujścia (5 seedów × 4 typy × [rivers medium, rivers high], mała mapa) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=25 landSea=308 relief=470 coast=72 riversMain=3245 riversFill=2080 forest=14 deposits=27 starts=328 total=6572
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=40 landSea=438 relief=574 coast=271 riversMain=13320 riversFill=205 forest=20 deposits=32 starts=471 total=15372
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=17 landSea=221 relief=361 coast=55 riversMain=4590 riversFill=9475 forest=19 deposits=34 starts=530 total=15305
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=31 landSea=309 relief=463 coast=49 riversMain=466 riversFill=8351 forest=12 deposits=27 starts=487 total=10195
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=23 landSea=307 relief=493 coast=81 riversMain=4026 riversFill=3257 forest=13 deposits=29 starts=410 total=8641
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=34 landSea=372 relief=562 coast=250 riversMain=13518 riversFill=280 forest=27 deposits=40 starts=569 total=15652
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=19 landSea=293 relief=448 coast=68 riversMain=4546 riversFill=14586 forest=24 deposits=39 starts=697 total=20722
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=17 landSea=285 relief=501 coast=42 riversMain=872 riversFill=1555 forest=12 deposits=26 starts=387 total=3697
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=18 landSea=325 relief=397 coast=73 riversMain=3934 riversFill=1565 forest=15 deposits=28 starts=408 total=6765
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=28 landSea=379 relief=594 coast=222 riversMain=13055 riversFill=211 forest=22 deposits=36 starts=1343 total=15890
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=15 landSea=260 relief=395 coast=62 riversMain=4432 riversFill=12081 forest=19 deposits=34 starts=763 total=18063
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=17 landSea=279 relief=457 coast=40 riversMain=765 riversFill=694 forest=12 deposits=26 starts=420 total=2709
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=22 landSea=303 relief=398 coast=73 riversMain=2827 riversFill=1547 forest=14 deposits=28 starts=451 total=5666
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=35 landSea=399 relief=538 coast=240 riversMain=12517 riversFill=265 forest=27 deposits=40 starts=703 total=14764
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=18 landSea=292 relief=438 coast=70 riversMain=4196 riversFill=11344 forest=19 deposits=35 starts=734 total=17147
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=18 landSea=311 relief=495 coast=44 riversMain=448 riversFill=1849 forest=12 deposits=25 starts=437 total=3641
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=14 landSea=296 relief=357 coast=68 riversMain=5277 riversFill=1312 forest=16 deposits=32 starts=516 total=7891
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=29 landSea=399 relief=589 coast=247 riversMain=13154 riversFill=251 forest=20 deposits=37 starts=500 total=15226
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=12 landSea=273 relief=367 coast=57 riversMain=3816 riversFill=12923 forest=23 deposits=39 starts=804 total=18315
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=13 landSea=322 relief=541 coast=46 riversMain=1118 riversFill=4938 forest=14 deposits=28 starts=488 total=7509
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=24 landSea=343 relief=530 coast=81 riversMain=9473 riversFill=5201 forest=16 deposits=31 starts=446 total=16148
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=38 landSea=444 relief=614 coast=280 riversMain=36910 riversFill=229 forest=22 deposits=37 starts=682 total=39255
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=16 landSea=248 relief=442 coast=67 riversMain=12519 riversFill=9321 forest=22 deposits=39 starts=671 total=23345
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=17 landSea=325 relief=527 coast=45 riversMain=3928 riversFill=427 forest=12 deposits=25 starts=403 total=5709
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=21 landSea=282 relief=471 coast=80 riversMain=10636 riversFill=3511 forest=15 deposits=30 starts=402 total=15448
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=34 landSea=404 relief=552 coast=231 riversMain=32882 riversFill=189 forest=19 deposits=36 starts=572 total=34919
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=11 landSea=281 relief=428 coast=68 riversMain=10595 riversFill=12222 forest=18 deposits=34 starts=752 total=24410
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=13 landSea=298 relief=542 coast=47 riversMain=3787 riversFill=454 forest=12 deposits=26 starts=397 total=5575
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=15 landSea=292 relief=369 coast=68 riversMain=7925 riversFill=2262 forest=17 deposits=32 starts=473 total=11454
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=31 landSea=440 relief=670 coast=243 riversMain=32967 riversFill=214 forest=21 deposits=37 starts=400 total=35023
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=12 landSea=296 relief=440 coast=70 riversMain=12237 riversFill=15581 forest=22 deposits=39 starts=884 total=29581
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=15 landSea=332 relief=544 coast=47 riversMain=5297 riversFill=1432 forest=14 deposits=29 starts=484 total=8194
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=18 landSea=345 relief=447 coast=82 riversMain=7809 riversFill=1337 forest=16 deposits=32 starts=466 total=10554
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=30 landSea=415 relief=576 coast=235 riversMain=31080 riversFill=292 forest=26 deposits=44 starts=473 total=33170
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=12 landSea=291 relief=423 coast=69 riversMain=11933 riversFill=14394 forest=22 deposits=38 starts=822 total=28005
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=18 landSea=344 relief=533 coast=47 riversMain=3214 riversFill=1117 forest=14 deposits=29 starts=483 total=5798
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=28 landSea=359 relief=424 coast=81 riversMain=12101 riversFill=1289 forest=17 deposits=33 starts=498 total=14832
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=30 landSea=392 relief=575 coast=252 riversMain=31181 riversFill=197 forest=20 deposits=36 starts=1411 total=34094
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=12 landSea=286 relief=445 coast=62 riversMain=11830 riversFill=12438 forest=24 deposits=39 starts=892 total=26029
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=14 landSea=335 relief=541 coast=46 riversMain=4154 riversFill=527 forest=14 deposits=28 starts=473 total=6131
+Trasy OK (ujście morze lub rzeka): 12576/12576
+Główne rzeki OK (REALNE morze): 6683/6683 (0 przypadków fail)
+
+=== Sieć rzek + dopływy (5 seedów × 4 typy, standardowy) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=52 landSea=1114 relief=1497 coast=272 riversMain=32456 riversFill=16789 forest=52 deposits=116 starts=1554 total=53909
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=83 landSea=1389 relief=2591 coast=904 riversMain=57513 riversFill=665 forest=69 deposits=108 starts=31574 total=94895
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=33 landSea=1011 relief=1500 coast=223 riversMain=53474 riversFill=40483 forest=50 deposits=92 starts=1370 total=98238
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=51 landSea=820 relief=1412 coast=107 riversMain=3935 riversFill=24553 forest=33 deposits=67 starts=1225 total=32204
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=46 landSea=862 relief=1189 coast=208 riversMain=23640 riversFill=135575 forest=45 deposits=85 starts=1366 total=163022
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=82 landSea=1276 relief=2301 coast=897 riversMain=74418 riversFill=684 forest=74 deposits=118 starts=38908 total=118759
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=30 landSea=755 relief=1236 coast=221 riversMain=53049 riversFill=68898 forest=50 deposits=90 starts=1648 total=125979
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=27 landSea=875 relief=1371 coast=107 riversMain=3999 riversFill=25473 forest=36 deposits=70 starts=1268 total=33226
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=46 landSea=944 relief=1231 coast=234 riversMain=32670 riversFill=44430 forest=49 deposits=87 starts=1655 total=81352
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=84 landSea=1503 relief=2610 coast=874 riversMain=63566 riversFill=534 forest=56 deposits=95 starts=40867 total=110189
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=66 landSea=919 relief=1394 coast=216 riversMain=53265 riversFill=44236 forest=57 deposits=94 starts=1850 total=102100
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=28 landSea=811 relief=1423 coast=106 riversMain=4862 riversFill=13792 forest=33 deposits=67 starts=1107 total=22230
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=40 landSea=990 relief=1182 coast=216 riversMain=24374 riversFill=24267 forest=37 deposits=75 starts=1023 total=52207
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=76 landSea=1111 relief=1807 coast=694 riversMain=74973 riversFill=752 forest=74 deposits=112 starts=26600 total=106201
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=33 landSea=788 relief=1220 coast=196 riversMain=50900 riversFill=53939 forest=49 deposits=90 starts=1664 total=108882
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=29 landSea=778 relief=1406 coast=108 riversMain=2807 riversFill=17409 forest=37 deposits=69 starts=1097 total=23740
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=40 landSea=809 relief=1292 coast=205 riversMain=32442 riversFill=35657 forest=49 deposits=90 starts=1737 total=72326
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=82 landSea=1460 relief=2682 coast=914 riversMain=67583 riversFill=544 forest=70 deposits=98 starts=17027 total=90460
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=32 landSea=758 relief=1169 coast=172 riversMain=61869 riversFill=56188 forest=67 deposits=108 starts=2061 total=122426
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=70 landSea=953 relief=1715 coast=122 riversMain=3415 riversFill=11838 forest=35 deposits=69 starts=1116 total=19333
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=44 landSea=885 relief=1297 coast=239 riversMain=66200 riversFill=18482 forest=52 deposits=89 starts=1307 total=88599
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=82 landSea=1274 relief=2375 coast=895 riversMain=161929 riversFill=724 forest=75 deposits=115 starts=56801 total=224270
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=30 landSea=894 relief=1286 coast=208 riversMain=152316 riversFill=43857 forest=63 deposits=103 starts=1971 total=200730
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=33 landSea=989 relief=1641 coast=128 riversMain=25273 riversFill=6488 forest=43 deposits=80 starts=1307 total=35982
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=49 landSea=1037 relief=1497 coast=264 riversMain=64706 riversFill=167154 forest=48 deposits=89 starts=1319 total=236168
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=83 landSea=1230 relief=2298 coast=878 riversMain=189893 riversFill=686 forest=61 deposits=106 starts=36476 total=231711
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=59 landSea=926 relief=1363 coast=219 riversMain=131401 riversFill=35879 forest=68 deposits=107 starts=2270 total=172294
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=34 landSea=1036 relief=1763 coast=139 riversMain=25249 riversFill=24647 forest=41 deposits=76 starts=1264 total=54249
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=7 terrain=50 landSea=1071 relief=1322 coast=227 riversMain=70695 riversFill=34295 forest=48 deposits=90 starts=1332 total=109137
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=78 landSea=1356 relief=2487 coast=847 riversMain=188276 riversFill=805 forest=71 deposits=113 starts=28405 total=222439
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=35 landSea=871 relief=1195 coast=180 riversMain=125475 riversFill=47952 forest=69 deposits=105 starts=2202 total=178088
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=63 landSea=993 relief=1652 coast=114 riversMain=29779 riversFill=11049 forest=36 deposits=69 starts=1203 total=44959
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=46 landSea=991 relief=1027 coast=232 riversMain=57750 riversFill=28399 forest=41 deposits=77 starts=1225 total=89793
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=83 landSea=1309 relief=1909 coast=801 riversMain=188205 riversFill=795 forest=56 deposits=99 starts=24083 total=217340
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=29 landSea=699 relief=1268 coast=213 riversMain=126394 riversFill=34009 forest=48 deposits=90 starts=1546 total=164299
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=28 landSea=762 relief=1396 coast=103 riversMain=21538 riversFill=10709 forest=33 deposits=65 starts=960 total=35593
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=4 terrain=52 landSea=803 relief=1111 coast=204 riversMain=68256 riversFill=11556 forest=36 deposits=75 starts=1380 total=83479
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=100 landSea=1267 relief=2435 coast=812 riversMain=174889 riversFill=660 forest=65 deposits=102 starts=30385 total=210715
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=2 terrain=31 landSea=723 relief=1243 coast=223 riversMain=147012 riversFill=60753 forest=64 deposits=104 starts=1960 total=212116
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=29 landSea=876 relief=1472 coast=117 riversMain=22905 riversFill=10768 forest=37 deposits=71 starts=1087 total=37362
+  0 sierot w sieci: PASS (0 hex)
+  dopływy domknięte (junction): PASS (0 naruszeń)
+
+=== Determinizm (seed 42, standardowy, kontynenty ×2) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=46 landSea=981 relief=1377 coast=266 riversMain=29745 riversFill=14264 forest=42 deposits=81 starts=1066 total=47873
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=6 terrain=66 landSea=844 relief=1215 coast=229 riversMain=29211 riversFill=14043 forest=42 deposits=82 starts=1154 total=46891
+  hash A=130c3c07 B=130c3c07 → IDENTYCZNY
+
+=== AC ===
+  standard <7s: WARN (49.63s)
+  duża <15s: WARN (256.94s)
+  0 tras bez ujścia: PASS (0 złych)
+  0 main bez REALNEGO morza: PASS (0 złych)
+  0 sierot sieci rzecznej: PASS (0)
+  dopływy z junction: PASS (0)
+  determinizm: PASS
+
+=== Pangea nieregularna (FALA 187, 5 seedów standardowy) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=77 landSea=1125 relief=2006 coast=808 riversMain=48513 riversFill=487 forest=54 deposits=94 starts=24857 total=78021
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=74 landSea=1028 relief=1739 coast=716 riversMain=55961 riversFill=478 forest=56 deposits=95 starts=26714 total=86861
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=73 landSea=1208 relief=2162 coast=798 riversMain=62275 riversFill=689 forest=69 deposits=109 starts=36334 total=103717
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=73 landSea=1110 relief=1779 coast=681 riversMain=67017 riversFill=737 forest=73 deposits=112 starts=27160 total=98742
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=81 landSea=1312 relief=2414 coast=801 riversMain=68302 riversFill=527 forest=54 deposits=95 starts=21055 total=94640
+  1 masa + nieregularny obrys: PASS (0 fail)
+
+=== Chat ze skarbami (miasta x trudnosc) ===
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=5 terrain=50 landSea=1001 relief=1374 coast=251 riversMain=32413 riversFill=16845 forest=52 deposits=88 starts=1353 total=53433
+  miasta=35 typow=5 panstw=6 -> target=70, placed=70
+  przyklad 1 typ + 10 panstw Normal -> 22 chat (11 miast): PASS
+  przyklad 8 miast Normal -> 16 chat: PASS
+  spawn chat (63..70): PASS
+  poprawność generatora: PASS (0 twardych naruszeń)
+  ostrzeżenia wydajności: 2
+EXIT=0

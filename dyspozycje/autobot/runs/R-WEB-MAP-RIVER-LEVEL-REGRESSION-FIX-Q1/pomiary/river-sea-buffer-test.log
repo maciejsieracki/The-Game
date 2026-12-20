@@ -1,0 +1,18 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=17 terrain=174 landSea=1640 relief=2012 coast=435 riversMain=46710 riversFill=53802 forest=65 deposits=189 starts=32202 total=137246
+PASS: kontynenty seed 42: 0 krawędzi rzeki na czystym morzu (0)
+PASS: kontynenty seed 42: główne nurty respektują bufor 2 hex (0 złych)
+PASS: kontynenty seed 42: ujścia main co ≤7 hex wzdłuż brzegu (złe masy 0, worst 7)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=128 landSea=2117 relief=2422 coast=1902 riversMain=54525 riversFill=21362 forest=70 deposits=130 starts=45804 total=128461
+PASS: pangea seed 7: 0 krawędzi rzeki na czystym morzu (0)
+PASS: pangea seed 7: główne nurty respektują bufor 2 hex (0 złych)
+PASS: pangea seed 7: ujścia main co ≤7 hex wzdłuż brzegu (złe masy 0, worst 2)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=88 landSea=1353 relief=2366 coast=245 riversMain=7886 riversFill=64508 forest=58 deposits=113 starts=9462 total=86079
+PASS: ziemia seed 99: 0 krawędzi rzeki na czystym morzu (0)
+PASS: ziemia seed 99: główne nurty respektują bufor 2 hex (0 złych)
+PASS: ziemia seed 99: ujścia main co ≤42 hex wzdłuż brzegu (złe masy 0, worst 6)
+
+river-sea-buffer-test: 9 pass, 0 fail
+EXIT=0

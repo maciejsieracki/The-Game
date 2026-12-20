@@ -1,0 +1,8 @@
+base pangea 168 7 medium 4307c5d4e57897f29a8e1c2b3b81098f 47221ms
+new pangea 168 7 medium a62635c909359679ced2b28c59bfe8b6 64725ms
+base pangea 168 7 medium 4307c5d4e57897f29a8e1c2b3b81098f 48968ms
+new pangea 168 7 medium a62635c909359679ced2b28c59bfe8b6 65753ms
+base pangea 168 42 medium 5bd5a218d66b0290baf8e3015ef54275 56303ms
+new pangea 168 42 medium 5f7ac8983324086834dbcfe33df3f74b 73492ms
+base pangea 168 42 medium 5bd5a218d66b0290baf8e3015ef54275 59196ms
+new pangea 168 42 medium 5f7ac8983324086834dbcfe33df3f74b 68765ms
