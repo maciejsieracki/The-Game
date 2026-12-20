@@ -39,6 +39,11 @@ const TERRAIN_COLORS: Record<string, string> = {
   polarny: '#c5d8dc',
 };
 
+function terrainFill(terrain: unknown): string {
+  const own = typeof terrain === 'string' && Object.prototype.hasOwnProperty.call(TERRAIN_COLORS, terrain);
+  return (own ? TERRAIN_COLORS[terrain as string] : undefined) ?? '#8b9694';
+}
+
 function center({ q, r }: MapCoord): [number, number] {
   return [HEX_SIZE * SQRT_3 * (q + r / 2), HEX_SIZE * 1.5 * r];
 }
@@ -77,9 +82,9 @@ export function projectVisibleMap(map: RenderMapDto): VisibleMapProjection {
     coordinates.add(key);
     return {
       coord,
-      fill: TERRAIN_COLORS[hex.terenBazowy] ?? '#8b9694',
+      fill: terrainFill(hex.terenBazowy),
       points: hexPoints(coord),
-      terrain: hex.terenBazowy,
+      terrain: String(hex.terenBazowy),
     };
   });
 

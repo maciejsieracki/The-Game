@@ -254,7 +254,15 @@ async function boot(): Promise<void> {
             result.append(node('p', mapSummary));
             result.append(node('p', `RenderClient odebrał mapę ${rendered.map.width} × ${rendered.map.height} i pierwszą ramkę tury ${rendered.frame.turn} dla sessionGeneration ${rendered.sessionGeneration}.`));
             result.append(node('p', 'Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.'));
-            const projection = projectVisibleMap(rendered.map);
+            let projection: ReturnType<typeof projectVisibleMap>;
+            try {
+              projection = projectVisibleMap(rendered.map);
+            } catch (error) {
+              // Sesja już istnieje w Rust (CreateSession potwierdzony, ta sama generacja) — nie udawaj błędu mutacji.
+              result.append(node('p', `Nie można narysować mapy: ${errorText(error)}`));
+              app.replaceChildren(result);
+              return;
+            }
             const mapFigure = node('figure');
             mapFigure.style.cssText = 'margin:12px 0;padding:12px;background:#101923;border:1px solid #43505c;border-radius:8px;';
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

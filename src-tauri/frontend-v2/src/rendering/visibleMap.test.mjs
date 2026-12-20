@@ -42,3 +42,10 @@ test('rejects incomplete or duplicate maps instead of drawing stale or ambiguous
   assert.throws(() => projectVisibleMap({ ...map, hexes: [map.hexes[0], map.hexes[0], ...map.hexes.slice(2)] }), /duplicate hex/);
   assert.throws(() => projectVisibleMap({ ...map, riverRenderPaths: [[]] }), /invalid map size, hex list, or river path lists/);
 });
+
+test('unknown or prototype-named terrain falls back to the neutral colour', () => {
+  const odd = { ...map, hexes: map.hexes.map((hex, i) => (i === 0 ? { ...hex, terenBazowy: '__proto__' } : i === 1 ? { ...hex, terenBazowy: 'constructor' } : hex)) };
+  const view = projectVisibleMap(odd);
+  assert.equal(view.hexes[0].fill, '#8b9694');
+  assert.equal(view.hexes[1].fill, '#8b9694');
+});
