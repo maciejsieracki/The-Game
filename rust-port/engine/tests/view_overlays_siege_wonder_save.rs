@@ -37,7 +37,7 @@ const PRE_ETAP2_STATE: &str = include_str!("p6_unit_replace_l3_state_vectors/pre
 const OLD_STATE_PRE_POP: &str = include_str!("p6_wire_war_pop_vectors/old_state_pre_pop.json");
 
 fn started_state() -> PlayableState {
-    PlayableGame::new(StartGameParams::default())
+    PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("scenario")
         .state()
         .clone()

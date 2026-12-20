@@ -79,7 +79,8 @@ fn owners_of(value: &Value) -> Vec<i64> {
 }
 
 fn finished_game() -> PlayableGame {
-    let mut game = PlayableGame::new(params_with_epoch("zelazo")).expect("nowa gra");
+    let mut game =
+        PlayableGame::new_with_founded_start_city(params_with_epoch("zelazo")).expect("nowa gra");
     game.advance_turn().expect("koniec tury");
     assert!(
         game.state().koniec_gry.is_some(),
@@ -194,7 +195,8 @@ fn blok_po_turze_pina_zgodny_z_decyzja_wiringu() {
 
 #[test]
 fn nowa_gra_ma_flage_bo_stolica_jest_zalozona_jak_w_pinie() {
-    let game = PlayableGame::new(params_with_epoch("kamien")).expect("nowa gra");
+    let game =
+        PlayableGame::new_with_founded_start_city(params_with_epoch("kamien")).expect("nowa gra");
     let state = game.state();
     assert_eq!(state.koniec_gry, None);
     assert!(
@@ -216,7 +218,8 @@ fn nowa_gra_ma_flage_bo_stolica_jest_zalozona_jak_w_pinie() {
 
 #[test]
 fn kamien_nie_daje_dominacji_po_turze() {
-    let mut game = PlayableGame::new(params_with_epoch("kamien")).expect("nowa gra");
+    let mut game =
+        PlayableGame::new_with_founded_start_city(params_with_epoch("kamien")).expect("nowa gra");
     game.advance_turn().expect("koniec tury");
     assert_eq!(
         game.state().koniec_gry,
@@ -228,7 +231,8 @@ fn kamien_nie_daje_dominacji_po_turze() {
 
 #[test]
 fn dominacja_w_epoce_zelaza_konczy_gre_po_turze() {
-    let mut game = PlayableGame::new(params_with_epoch("zelazo")).expect("nowa gra");
+    let mut game =
+        PlayableGame::new_with_founded_start_city(params_with_epoch("zelazo")).expect("nowa gra");
     game.advance_turn().expect("koniec tury");
     let result = game.state().koniec_gry.expect("dominacja po turze");
     assert_eq!(result.rodzaj, VictoryKind::Dominacja);
@@ -250,7 +254,8 @@ fn bramka_konca_tury_zgodna_z_pinem() {
         let mut game = if game_over {
             finished_game()
         } else {
-            PlayableGame::new(params_with_epoch("kamien")).expect("nowa gra")
+            PlayableGame::new_with_founded_start_city(params_with_epoch("kamien"))
+                .expect("nowa gra")
         };
         let before: PlayableState = game.state().clone();
         let result = game.advance_turn();
@@ -279,7 +284,8 @@ fn reset_nowej_gry_i_wczytania_zgodny_z_pinem() {
         match reset["reset"].as_str().expect("reset") {
             "resetNewGame" => {
                 // Pin main.ts:45160 (gameOver=false). Rust: nowa gra = brak konca gry.
-                let fresh = PlayableGame::new(params_with_epoch("zelazo")).expect("nowa gra");
+                let fresh = PlayableGame::new_with_founded_start_city(params_with_epoch("zelazo"))
+                    .expect("nowa gra");
                 assert_eq!(
                     fresh.state().koniec_gry.is_none(),
                     reset["gameOver"] == false
@@ -294,7 +300,8 @@ fn reset_nowej_gry_i_wczytania_zgodny_z_pinem() {
             }
             "flagPreset" => {
                 // Pin main.ts:45645-45646: clear + add(HUMAN_OWNER_PRIMARY) => flaga = true.
-                let fresh = PlayableGame::new(params_with_epoch("kamien")).expect("nowa gra");
+                let fresh = PlayableGame::new_with_founded_start_city(params_with_epoch("kamien"))
+                    .expect("nowa gra");
                 assert_eq!(
                     fresh.state().gracz_kiedys_mial_miasto,
                     reset["flagaPinuPo"].as_bool().expect("flaga")
@@ -330,7 +337,8 @@ fn reset_nowej_gry_i_wczytania_zgodny_z_pinem() {
 #[test]
 fn wczytany_zapis_bez_pola_flagi_laduje_sie_z_domyslami() {
     // Pole flagi nie jest w JSON (pin go nie zapisuje), wiec zapis sprzed tematu laduje sie bez zmian.
-    let game = PlayableGame::new(params_with_epoch("kamien")).expect("nowa gra");
+    let game =
+        PlayableGame::new_with_founded_start_city(params_with_epoch("kamien")).expect("nowa gra");
     let mut value = serde_json::to_value(game.state()).expect("serializacja");
     let object = value.as_object_mut().expect("obiekt");
     assert!(

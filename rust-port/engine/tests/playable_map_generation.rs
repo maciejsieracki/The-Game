@@ -106,10 +106,8 @@ fn seed_zero_losuje_seed_jak_web_math_random_i_zapisuje_go_w_stanie() {
     // Zapisany seed odtwarza dokladnie ta sama mape (seed w stanie = seed uzyty w generatorze).
     let replay = PlayableGame::new(params("Malenki", sa)).expect("replay");
     assert_eq!(a.state().map, replay.state().map);
-    assert_eq!(
-        a.state().cities[0].position,
-        replay.state().cities[0].position
-    );
+    // R-CLAUDE-SESJA-AI-A-20261220: sesja startuje bez miasta - heks pierwszego miasta to `start_plan`.
+    assert_eq!(a.state().start_plan, replay.state().start_plan);
     // `PlayableGame::new` (zrodlo = czas systemowy) tez nie daje 42 ani 0.
     let fresh = PlayableGame::new(params("Malenki", 0)).expect("fresh");
     assert!(fresh.state().params.seed >= 1);
@@ -216,7 +214,9 @@ fn rzutowanie_terenu_generatora_na_teren_sesji() {
 #[test]
 fn start_stolicy_i_jednostki_lezy_na_przejezdnym_ladzie_i_sasiaduje() {
     for seed in [1_u32, 42, 99, 12_345] {
-        let game = PlayableGame::new(params("Malenki", seed)).expect("sesja");
+        // Stan webu tuz po zalozeniu pierwszego miasta (sama `new` startuje bez miasta i jednostek).
+        let game =
+            PlayableGame::new_with_founded_start_city(params("Malenki", seed)).expect("sesja");
         let state = game.state();
         let capital = state.cities[0].position;
         let unit = state.units[0].position;

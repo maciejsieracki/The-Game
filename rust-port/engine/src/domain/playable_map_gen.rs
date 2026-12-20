@@ -20,19 +20,152 @@
 //! - (MAPGEN-C) seed 0 = web `params.seed > 0 ? seed : Math.floor(Math.random() * 1e9)` (`main.ts:44944`):
 //!   losowanie z jawnego zrodla ([`random_session_seed`]), wynik zapisany w parametrach sesji.
 
+use std::sync::OnceLock;
+
+use crate::data::civilizations::{
+    parse_city_names_pools, parse_civs, CityNamesPoolsFile, CivsFile,
+};
+use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{generate_map, GeneratedMap, Terrain, WorldType};
+use crate::domain::mapgen::cluster_compute::{build_cluster_spawn_plan, BuildClusterSpawnInput};
 use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use crate::domain::mapgen::params::menu_label_to_dims;
 use crate::domain::mapgen::prims::HEX_DIRECTIONS;
 use crate::domain::playable::{PlayableError, PlayableMap, PlayableTerrain, PlayableTile};
-use crate::domain::PositionDto;
+use crate::domain::start_city_names::StartCityNamePicker;
+use crate::domain::start_position::{
+    build_cluster_start_plan, land_hexes_from_terrain, BuildClusterStartInput, ClusterSpawnPlan,
+    ClusterStartPlan,
+};
+use crate::domain::{PlayerId, PositionDto};
 
 /// Wynik generacji mapy sesji: mapa + pozycje startowe (stolica gracza i pierwsza jednostka).
+///
+/// R-CLAUDE-SESJA-AI-A-20261220: dla sesji z generatora (`web_start == true`) `capital` to
+/// `plan.playerStartHex` (heks, na ktorym gracz ZALOZY pierwsze miasto - web startuje bez miasta i bez
+/// jednostek, `units/setup.ts:476-480`, `cluster-spawn.ts:212`), a `unit` jest nieuzywane (rowne
+/// `capital`). Dla fixture testowego (`web_start == false`) `capital`/`unit` to dawna stolica i jednostka.
 #[derive(Debug, Clone)]
 pub struct SessionMapPlan {
     pub map: PlayableMap,
     pub capital: PositionDto,
     pub unit: PositionDto,
+    /// `true` = start jak web (bez stolicy i jednostek); `false` = fixture testowy.
+    pub web_start: bool,
+    /// Plan klastra (`buildClusterStartPlan`) w przestrzeni id portu (czlowiek = 1, AI od 2). `None`,
+    /// gdy generator klastrow nie dal planu (wtedy start gracza z `find_best_player_start_hex`, bez AI).
+    pub cluster_start: Option<ClusterStartPlan>,
+}
+
+/// Parametry kreatora czytane przez plan klastra (web `applyClusterStartPlan`, `main.ts:45176`).
+#[derive(Debug, Clone, Copy)]
+pub struct SessionClusterSpec<'a> {
+    /// Web `playerCivId` (`_menuCivId`) = `playerTyp` planu.
+    pub player_civ_id: &'a str,
+    /// Web `_menuEpochId || 'kamien'`.
+    pub epoch_id: &'a str,
+    /// Web `aktywneTypy` (`_menuCivTypesCount`).
+    pub civ_types_count: u16,
+    /// Web `rywaleNaKlaster` (`_menuCityStates`).
+    pub city_states_count: u16,
+    /// Web `preferredCivIds` (`_menuSelectedAiCivIds`); puste = brak preferencji.
+    pub selected_ai_civ_ids: &'a [String],
+}
+
+fn civs_data() -> &'static CivsFile {
+    static DATA: OnceLock<CivsFile> = OnceLock::new();
+    DATA.get_or_init(|| parse_civs().expect("civs.json must parse"))
+}
+
+fn city_name_pools() -> &'static CityNamesPoolsFile {
+    static DATA: OnceLock<CityNamesPoolsFile> = OnceLock::new();
+    DATA.get_or_init(|| parse_city_names_pools().expect("city-names-pools.json must parse"))
+}
+
+/// Przesuniecie przestrzeni id web -> port (`rust = web + 1`, `turn_war_inputs.rs:150-157`): czlowiek ma
+/// w porcie id 1, a plan klastra numeruje AI od 1 (kolizja z graczem bez przesuniecia).
+pub const OWNER_ID_SHIFT: u64 = 1;
+
+fn shifted(id: PlayerId) -> PlayerId {
+    PlayerId::new(id.get() + OWNER_ID_SHIFT)
+}
+
+/// Plan klastra `buildClusterSpawnPlan` z id AI przesunietymi o [`OWNER_ID_SHIFT`] (sloty, grupy obcych
+/// typow, stolice klastrow i zarezerwowane id miast-panstw tego samego typu).
+fn shift_spawn_plan_owner_ids(plan: &mut ClusterSpawnPlan) {
+    for slot in &mut plan.slots {
+        slot.owner_id = shifted(slot.owner_id);
+    }
+    for group in &mut plan.foreign_type_clusters {
+        for owner in &mut group.owner_ids {
+            *owner = shifted(*owner);
+        }
+    }
+    for owner in &mut plan.cluster_capital_owner_ids {
+        *owner = shifted(*owner);
+    }
+    for owner in &mut plan.pending_same_type_rival_owner_ids {
+        *owner = shifted(*owner);
+    }
+}
+
+/// Web `buildClusterStartPlan` (`cluster-start.ts:128`) dla mapy sesji: plan rozmieszczenia klastrow
+/// (`buildClusterSpawnPlan` -> `computeClusters`), przesuniecie id AI +1 i akceptacja slotow z kolizja
+/// dystansu miast, nazwy miast z globalnym zbiorem uzytych. `None` przy bledzie generatora klastrow
+/// albo gdy stolica gracza z planu nie lezy na przejezdnym heksie mapy sesji.
+pub fn build_session_cluster_start_plan(
+    generated: &GeneratedMap,
+    map: &PlayableMap,
+    seed: u32,
+    spec: &SessionClusterSpec<'_>,
+) -> Option<ClusterStartPlan> {
+    let preferred = (!spec.selected_ai_civ_ids.is_empty()).then_some(spec.selected_ai_civ_ids);
+    let pools = city_name_pools();
+    let spawn_plan = build_cluster_spawn_plan(&BuildClusterSpawnInput {
+        map: generated,
+        civs: civs_data(),
+        seed,
+        player_typ: spec.player_civ_id,
+        rywale_na_klaster: i64::from(spec.city_states_count),
+        aktywne_typy: Some(i64::from(spec.civ_types_count)),
+        start_epoch_id: Some(spec.epoch_id),
+        city_names_pools: Some(pools),
+        preferred_civ_ids: preferred,
+    })
+    .ok()?;
+    // Brak klastra gracza = zastepcze (0,0) bez slotow: to nie jest plan startu (web: `capitalOf(...) ??
+    // fallbackHex`, `cluster-spawn.ts:248`).
+    let player_cluster_missing = spawn_plan
+        .placement
+        .klastry
+        .get(spawn_plan.placement.player_typ_index)
+        .is_none_or(|k| k.miasta.is_empty());
+    let start = spawn_plan.player_start_hex;
+    if player_cluster_missing || !tile_at(map, start.q, start.r).is_some_and(|t| t.passable) {
+        return None;
+    }
+    let mut start_spawn = spawn_plan.to_start_plan();
+    shift_spawn_plan_owner_ids(&mut start_spawn);
+    let land = land_hexes_from_terrain(
+        generated
+            .tiles
+            .iter()
+            .map(|tile| (HexCoord::new(tile.coord.q, tile.coord.r), tile.terrain)),
+    );
+    let mut picker = StartCityNamePicker::new(pools, &start_spawn.player_start_city_name);
+    build_cluster_start_plan(
+        &BuildClusterStartInput {
+            seed,
+            player_civ_id: spec.player_civ_id,
+            second_human_civ_id: None,
+            human_distance_mode: None,
+            second_human_owner_id: None,
+        },
+        &start_spawn,
+        &land,
+        Some(&mut picker),
+    )
+    .ok()
 }
 
 /// Web `menuLabelToDims(label)` (`generator.ts:823`): wymiary `(szerokosc, wysokosc)` siatki hex.
@@ -104,11 +237,33 @@ fn too_big(generated: &GeneratedMap) -> PlayableError {
     ))
 }
 
-/// Generuje mape sesji jak web: wymiary z rozmiaru menu, typ swiata, seed.
+/// Generuje mape sesji jak web: wymiary z rozmiaru menu, typ swiata, seed. Bez planu klastra: stolica =
+/// `findBestPlayerStartHex`, jednostka = sasiad (dawna sciezka, zachowana dla testow generatora).
 pub fn generate_session_map(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
+) -> Result<SessionMapPlan, PlayableError> {
+    generate_session_map_inner(map_size, world_type_id, seed, None)
+}
+
+/// Jak [`generate_session_map`], ale z planem klastra (web `doStartGame` -> `applyClusterStartPlan`,
+/// `main.ts:45176`): start gracza = `plan.playerStartHex`, rejestr AI i relacje startowe w
+/// [`SessionMapPlan::cluster_start`]. Sesja startuje BEZ miasta i BEZ jednostek (`web_start == true`).
+pub fn generate_session_map_with_clusters(
+    map_size: &str,
+    world_type_id: &str,
+    seed: u32,
+    spec: &SessionClusterSpec<'_>,
+) -> Result<SessionMapPlan, PlayableError> {
+    generate_session_map_inner(map_size, world_type_id, seed, Some(spec))
+}
+
+fn generate_session_map_inner(
+    map_size: &str,
+    world_type_id: &str,
+    seed: u32,
+    spec: Option<&SessionClusterSpec<'_>>,
 ) -> Result<SessionMapPlan, PlayableError> {
     let (width, height) = session_map_dimensions(map_size);
     let generated = generate_map(
@@ -119,11 +274,46 @@ pub fn generate_session_map(
     )
     .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")))?;
     let map = playable_map_from_generated(&generated)?;
-    let (capital, unit) = match best_start_with_neighbor(&generated, &map) {
-        Some(start) => start,
-        None => pick_start(&map)?,
+    let Some(spec) = spec else {
+        let (capital, unit) = match best_start_with_neighbor(&generated, &map) {
+            Some(start) => start,
+            None => pick_start(&map)?,
+        };
+        return Ok(SessionMapPlan {
+            map,
+            capital,
+            unit,
+            web_start: false,
+            cluster_start: None,
+        });
     };
-    Ok(SessionMapPlan { map, capital, unit })
+    let cluster_start = build_session_cluster_start_plan(&generated, &map, seed, spec);
+    let (capital, unit) = match &cluster_start {
+        Some(plan) => {
+            let hex = plan.player_start_hex;
+            let here = PositionDto::new(
+                u16::try_from(hex.q).unwrap_or_default(),
+                u16::try_from(hex.r).unwrap_or_default(),
+            );
+            (here, here)
+        }
+        None => {
+            // Zastepczo (generator klastrow bez planu): dawny wybor pola startu, ale BEZ AI i bez
+            // jednostki - tak samo jak web, gracz zaklada miasto sam.
+            let (capital, _) = match best_start_with_neighbor(&generated, &map) {
+                Some(start) => start,
+                None => pick_start(&map)?,
+            };
+            (capital, capital)
+        }
+    };
+    Ok(SessionMapPlan {
+        map,
+        capital,
+        unit,
+        web_start: true,
+        cluster_start,
+    })
 }
 
 /// Web `Math.floor(Math.random() * 1e9)` (`main.ts:44944`): seed `1..=999_999_999` z jawnego `entropy`
@@ -170,6 +360,20 @@ fn best_start_with_neighbor(
         ))
     };
     Some((to_dto(here)?, to_dto(neighbor)?))
+}
+
+/// Pierwszy przejezdny sasiad heksu wg `HEX_DIRECTIONS` (kolejnosc jak przy dawnym wyborze jednostki
+/// startowej). `None`, gdy heks nie ma przejezdnego sasiada.
+pub fn first_passable_neighbor(map: &PlayableMap, position: PositionDto) -> Option<PositionDto> {
+    let (q, r) = (i32::from(position.x()), i32::from(position.y()));
+    HEX_DIRECTIONS.iter().find_map(|(dq, dr)| {
+        let (nq, nr) = (q + dq, r + dr);
+        tile_at(map, nq, nr).filter(|n| n.passable)?;
+        Some(PositionDto::new(
+            u16::try_from(nq).ok()?,
+            u16::try_from(nr).ok()?,
+        ))
+    })
 }
 
 /// (odleglosc od srodka, pole stolicy, pole jednostki) w `(q, r)`.
@@ -300,5 +504,7 @@ pub fn fixture_session_map(map_size: &str, seed: u32) -> SessionMapPlan {
         },
         capital: PositionDto::new(1, 1),
         unit: PositionDto::new(2, 1),
+        web_start: false,
+        cluster_start: None,
     }
 }

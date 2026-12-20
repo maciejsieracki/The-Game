@@ -68,7 +68,7 @@ fn expected_without_own() -> PlayableState {
 
 /// `own`: `Some(attack)` = wstaw wpisy `OWN` do 4 map; `None` = pomin wszystkie wpisy `OWN`.
 fn build_state(own: Option<Option<u64>>) -> PlayableState {
-    let mut state = PlayableGame::new(StartGameParams::default())
+    let mut state = PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("scenariusz startowy")
         .state()
         .clone();
@@ -161,7 +161,8 @@ fn c_force_clears_plain_plan() {
 #[test]
 fn d_no_plan_is_ok_without_changes() {
     for force in [false, true] {
-        let mut game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams::default())
+            .expect("scenariusz");
         let before = game.state().clone();
         assert_eq!(game.cancel_planned_march(OWN, force), Ok(()));
         assert_eq!(game.state(), &before);
@@ -192,7 +193,8 @@ fn e_double_call_is_idempotent() {
         state.clear_planned_march_for_unit(UnitId::new(OWN), force);
         assert_eq!(state, after_first);
     }
-    let mut game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+    let mut game =
+        PlayableGame::new_with_founded_start_city(StartGameParams::default()).expect("scenariusz");
     assert_eq!(game.cancel_planned_march(OWN, true), Ok(()));
     let after_first = game.state().clone();
     assert_eq!(game.cancel_planned_march(OWN, true), Ok(()));
@@ -230,7 +232,8 @@ fn f_other_units_untouched_and_order_kept() {
 #[test]
 fn g_unknown_unit_is_rejected_without_changes() {
     for force in [false, true] {
-        let mut game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams::default())
+            .expect("scenariusz");
         let before = game.state().clone();
         assert_eq!(
             game.cancel_planned_march(999_999, force),
@@ -244,6 +247,10 @@ fn g_unknown_unit_is_rejected_without_changes() {
 // `playable.rs::cancel_planned_march_game_tests` (wynik mutacji w raportach 01/02a).
 
 // Kontrakt bridge: ten sam w obu adapterach.
+//
+// R-CLAUDE-SESJA-AI-A-20261220: sesja z generatora startuje jak web - BEZ jednostek (`units/setup.ts:476-480`),
+// wiec komenda dla jednostki `OWN` jest odrzucana jednakowo przez oba adaptery; sciezke `Ok` (komenda na
+// istniejacej jednostce) sprawdza adapter na fixture z jednostka startowa.
 #[test]
 fn bridge_adapters_share_the_contract() {
     let create = EngineCommand::CreateSession {
@@ -252,16 +259,18 @@ fn bridge_adapters_share_the_contract() {
     let mut civ = CivEngineAdapter::default();
     let mut mock = MockEngineAdapter::default();
     let civ_start = civ.execute(create.clone()).expect("civ create");
-    let mock_start = mock.execute(create).expect("mock create");
+    let mock_start = mock.execute(create.clone()).expect("mock create");
     assert_eq!(civ_start, mock_start);
 
     for force in [false, true] {
-        let ok = EngineCommand::CancelPlannedMarch {
+        let missing_own = EngineCommand::CancelPlannedMarch {
             unit_id: OWN,
             force,
         };
-        assert_eq!(civ.execute(ok.clone()).expect("civ ok"), civ_start);
-        assert_eq!(mock.execute(ok).expect("mock ok"), mock_start);
+        let civ_err = civ.execute(missing_own.clone()).expect_err("civ no unit");
+        let mock_err = mock.execute(missing_own).expect_err("mock no unit");
+        assert_eq!(civ_err, mock_err);
+        assert_eq!(civ_err.message, "unit 1 does not exist");
 
         let unknown = EngineCommand::CancelPlannedMarch {
             unit_id: 999_999,
@@ -273,6 +282,17 @@ fn bridge_adapters_share_the_contract() {
         assert_eq!(civ_err.message, "unit 999999 does not exist");
         assert_eq!(civ.state(), &civ_start);
         assert_eq!(mock.state(), &mock_start);
+    }
+
+    // Sciezka `Ok`: jednostka startowa istnieje tylko na fixture.
+    let mut fixture = CivEngineAdapter::with_fixture_map();
+    let fixture_start = fixture.execute(create).expect("fixture create");
+    for force in [false, true] {
+        let ok = EngineCommand::CancelPlannedMarch {
+            unit_id: OWN,
+            force,
+        };
+        assert_eq!(fixture.execute(ok).expect("fixture ok"), fixture_start);
     }
 }
 

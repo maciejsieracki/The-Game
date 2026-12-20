@@ -37,7 +37,7 @@ fn data() -> SessionData {
 /// Stan gry: miasto pierwszego gracza z murem, atakujący gracz `+100` w wojnie, jednostki na heksie miasta (obrońcy)
 /// i obok (atakujący, kotwica = pierwsza jednostka atakującego).
 fn state_for(s: &Scn) -> (PlayableState, SiegeSessionInput) {
-    let mut st = PlayableGame::new(StartGameParams::default())
+    let mut st = PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("start")
         .state()
         .clone();
