@@ -1,0 +1,63 @@
+name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
+
+"on":
+  pull_request:
+    paths:
+      - "src-tauri/frontend-v2/**"
+      - ".github/workflows/frontend-v2.yml"
+  push:
+    paths:
+      - "src-tauri/frontend-v2/**"
+      - ".github/workflows/frontend-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-v2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Playwright NIE jest zaleznoscia frontend-v2 (brak w package.json/package-lock.json),
+# harness czyta go z PLAYWRIGHT_DIR (domyslnie lokalne /opt/node-tools). Dlatego wersja
+# jest przypieta tutaj (zgodna z uzywana lokalnie przy harness:mapa-duza), instalowana
+# poza drzewem repo, a przegladarke wykrywa tools/dom-harness/chromium-path.mjs
+# przez PLAYWRIGHT_BROWSERS_PATH.
+jobs:
+  frontend-v2:
+    name: Typecheck i harness:mapa-duza
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src-tauri/frontend-v2
+    env:
+      PLAYWRIGHT_VERSION: "1.63.0"
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+      PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src-tauri/frontend-v2/package-lock.json
+
+      - name: Instalacja zaleznosci frontendu
+        run: npm ci
+
+      - name: Instalacja Playwright (przypieta wersja, poza repo)
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p pw-tool
+          cd pw-tool
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Harness mapy 168x120 (Chromium)
+        run: npm run harness:mapa-duza
