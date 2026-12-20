@@ -1,0 +1,18 @@
+PASS: fit: ścieżka łamiąca bufor nie jest odrzucana (wynik != null)
+PASS: fit: wynik >= 2 pól (len=5)
+PASS: fit: ujście (ostatni heks) nietknięte
+PASS: fit: wynik to sufiks wejścia (skrócenie wyłącznie od źródła)
+PASS: fit: ścieżka 1-polowa (poniżej minimum technicznego) → null
+PASS: wyspa 10×10: każdy z 3 przebiegów (ziarna 1/2/3, DUŻO) daje rzekę główną; najdłuższe długości: 10/10/10
+PASS: wyspa 10×10: kandydat bez rzeki z INNEGO powodu niż brak miejsca na >= 2 pola = 0 (oczekiwane 0; kandydaci bez miejsca: 0)
+PASS: pas 20×4: każdy z 3 przebiegów (ziarna 1/2/3, DUŻO) daje rzekę główną; najdłuższe długości: 6/6/5
+PASS: pas 20×4: kandydat bez rzeki z INNEGO powodu niż brak miejsca na >= 2 pola = 0 (oczekiwane 0; kandydaci bez miejsca: 0)
+PASS: wyspa 12×8: każdy z 3 przebiegów (ziarna 1/2/3, DUŻO) daje rzekę główną; najdłuższe długości: 9/9/9
+PASS: wyspa 12×8: kandydat bez rzeki z INNEGO powodu niż brak miejsca na >= 2 pola = 0 (oczekiwane 0; kandydaci bez miejsca: 0)
+PASS: wyspa 20×16: każdy z 3 przebiegów (ziarna 1/2/3, DUŻO) daje rzekę główną; najdłuższe długości: 16/16/16
+PASS: wyspa 20×16: kandydat bez rzeki z INNEGO powodu niż brak miejsca na >= 2 pola = 0 (oczekiwane 0; kandydaci bez miejsca: 2)
+PASS: limit prób: główna 5 ≤ RIVER_MAX_ATTEMPTS=5
+PASS: limit prób: drzewo 5 ≤ RIVER_MAX_ATTEMPTS=5
+
+15 pass / 0 fail
+EXIT=0

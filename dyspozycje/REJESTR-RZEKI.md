@@ -57,3 +57,10 @@
 - Stan: nie zintegrowano, nie wdrożono. Czeka decyzja: wdrożyć z regresją / osobny temat naprawy (R-WEB-*, stała zgoda 2026-11-01).
 
 ## 2026-12-19 · ECHO: właściciel „Napraw najpierw” (regresja map-gen-regression z a6b8974cf). Temat R-WEB-MAP-RIVER-LEVEL-REGRESSION-FIX-Q1, baza fc9b7c620, Operator Haiku. Integracja/ROBOCZA dopiero po naprawie.
+
+## 2026-12-20 · RIVFIX1 r1 (R-WEB-MAP-RIVER-LEVEL-REGRESSION-FIX-Q1) — FC: PASS-WITH-NOTES
+- KANDYDAT DO INTEGRACJI: 502f6108b0aafc578c5f40bba11d751e4bae4ce9 (refs/keep/RIVFIX1-r1-cand, gałąź RIVFIX1-wip/cand). Potomek main b8e312917 (F1005); diff vs main: gen-helpers.ts + 3 pliki testów (REF_HASHES, interior-coverage, level-density). Zawiera całość pracy rzek: wariant A (RIVLEVEL2) + REF_HASHES + naprawa regresji.
+- Przyczyna regresji: (1) dopływ dołożony przed swoją średnią (kolejność listy tras) → fałszywe „bez ujścia” w bramce; (2) 2 płytkie pola z flagą rzeki poza trasami po ostatniej bramce ujść. Naprawa: sortRiverPathsParentsFirst + clearUnreachedRiverFlags. Obrona skróciła koszt sortowania (czas Pangea 168x120 Normalnie: +48% → +2,6%, pomiar szumny).
+- Wyniki: map-gen-regression EXIT=0 (tylko log Obrony, FC nie powtarzał), tsc 0, hash-identity 20/20, level-density 231/0, always-created 15/0, best-effort, sea-buffer 9/0, mouth-gap 4/0, medium-river 29/0, path-adjacency, interior-coverage 99/0, tree-proportion 56/0. Liczby pól rzek Normalnie/Dużo na 15 mapach: 30/30 identyczne z poprzednim kandydatem. Znane czerwone: river-grid-coverage 13/4, world-detail 48 (na bazie też).
+- Uwagi: czas Pangei zmierzony tylko przez Obronę (zalecany jeden spokojny pomiar przed deployem); zmiana kolejności riverPaths do akceptacji orkiestratora (hash-identity bez zmian).
+- Stan: czeka na integrację/ROBOCZĄ przez czat główny (zgoda właściciela na wdrożenie: patrz poprzednie ECHO — „wprowadzić do roboczej przez AutoBot”; dla tej partii zgoda na wdrożenie po naprawie = do potwierdzenia).
