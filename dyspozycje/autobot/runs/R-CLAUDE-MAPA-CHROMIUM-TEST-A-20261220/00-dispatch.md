@@ -1,0 +1,8 @@
+# Dispatch — R-CLAUDE-MAPA-CHROMIUM-TEST-A-20261220 (część A/2) · runda 1/5
+Źródło: task Q31; raport MAPGEN-B (`runs/R-CLAUDE-MAPGEN-B-*/raport-*`): pomiar 168×120 w Chromium 1,3–1,6 s robiony skryptami tylko w scratchpadzie. Modele: SONNET (frontend, nie renderer).
+BAZA: rust-port-wip/civ3-claude-20261220 = SHA commitu tego dispatchu.
+GOAL: stały, powtarzalny test w repo: render mapy 168×120 (wzorzec danych jak MAPGEN-B: `visibleMapSvg.ts`) w headless Chromium (Playwright, wykrywanie przez istniejący `tools/dom-harness/chromium-path.mjs`), asercje: liczba `<path>` = liczba typów terenu obecnych w danych (jedna ścieżka na teren), brak błędów konsoli, czas renderu zapisany w wyniku (próg informacyjny, NIE twarda bramka — progi liczbowe to decyzja właściciela; tylko zapis). Uruchamiany skryptem npm `harness:mapa-duza` (dopisz linię na KOŃCU sekcji scripts — równolegle inny temat zmienia harness:newgame).
+ALLOWLISTA: `src-tauri/frontend-v2/tools/dom-harness/run-mapa-duza.mjs` (nowy) + ewentualne pomocnicze pliki w tym katalogu (nowe), `src-tauri/frontend-v2/package.json` (jedna linia). Zakaz: `src/**` (poza czytaniem), `run-newgame*`, `chromium-path.mjs`, gra/, Rust.
+Kryteria końca: `npm run harness:mapa-duza` rc=0 dwa razy z rzędu (wynik w raporcie z czasami); mutacja (np. 2 ścieżki na teren) daje rc≠0 — pokaż; `npx tsc --noEmit` bez nowych błędów; `git diff --check`.
+Część B (osobny dispatch później): wpięcie do CI, jeśli A PASS.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
