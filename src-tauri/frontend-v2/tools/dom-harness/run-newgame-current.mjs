@@ -9,7 +9,9 @@
  *   - Chromium wykrywany automatycznie (`chromium-path.mjs`; `--chromium`/`CHROMIUM_PATH`/`PLAYWRIGHT_BROWSERS_PATH`),
  *   - `--mutate` uruchamia `mutate-repin-ui2f.mjs` zamiast porównania (`npm run harness:newgame:mutate`).
  * Pozostałe argumenty są przekazywane dalej (np. `--no-png`, `--only <scenariusz>`, `--out <plik>`).
- * EXIT jak `run-repin-ui2f.mjs`: 0 = brak różnic; 1 = różnice (baza oczekiwanych różnic = część B); 2 = błąd harnessu.
+ * Baza oczekiwanych różnic (R-CLAUDE-HARNESS-NEWGAME-B-20261220): `expected-newgame-diffs.json` (domyślnie; `--raw` = bez bazy).
+ * EXIT: 0 = tylko różnice oczekiwane (lub KNOWN_BUG — raportowane osobno; `--fail-on-known-bug` daje 3); 1 = ≥ 1 różnica NIEOCZEKIWANA
+ * albo nieaktualny wpis bazy; 2 = błąd harnessu. Z `--raw`: 0 = brak różnic, 1 = różnice. `--mutate` liczy mutację jako wykrytą tylko, gdy jest różnica nieoczekiwana.
  */
 import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -22,7 +24,8 @@ const PIN = process.env.NEWGAME_PIN ?? '86d510c66';
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const args = process.argv.slice(2);
 const mutate = args.includes('--mutate');
-const rest = args.filter((a) => a !== '--mutate');
+const raw = args.includes('--raw');
+const rest = args.filter((a) => a !== '--mutate' && a !== '--raw');
 const has = (k) => rest.includes(k);
 
 function ensureWebDir() {
@@ -41,10 +44,13 @@ function ensureWebDir() {
 }
 
 const out = [];
+const EXPECTED = join(V2_ROOT, 'tools/dom-harness/expected-newgame-diffs.json');
 if (!has('--web-dir')) out.push('--web-dir', ensureWebDir());
 if (!mutate) {
   if (!has('--chromium')) out.push('--chromium', detectChromium());
 }
+// Baza oczekiwanych różnic (część B): domyślnie porównanie z bazą; `--raw` = surowe porównanie bez bazy (jak w części A).
+if (!raw && !has('--expected')) out.push('--expected', EXPECTED);
 const script = mutate ? 'mutate-repin-ui2f.mjs' : 'run-repin-ui2f.mjs';
 const r = spawnSync(process.execPath, [join(V2_ROOT, 'tools/dom-harness', script), ...out, ...rest], { stdio: 'inherit', cwd: V2_ROOT });
 process.exit(r.status ?? 2);

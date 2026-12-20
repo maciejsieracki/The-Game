@@ -78,6 +78,7 @@ const MUT = [
 const from = Number(argOf('--from') ?? 1);
 const to = Number(argOf('--to') ?? MUT.length);
 const OLD = argOf('--old-port');
+const EXPECTED = argOf('--expected'); // z bazą: mutacja WYKRYTA ⇔ EXIT 1 i nieoczekiwane > 0 (a nie sama różnica względem weba)
 const src0 = readFileSync(join(V2_ROOT, 'src', FILE), 'utf8');
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'mutate-ui2f-'));
 const runOne = (label, text) => {
@@ -85,10 +86,12 @@ const runOne = (label, text) => {
   rmSync(srcDir, { recursive: true, force: true });
   cpSync(join(V2_ROOT, 'src'), srcDir, { recursive: true });
   writeFileSync(join(srcDir, FILE), text);
-  const r = spawnSync(process.execPath, [HARNESS, '--web-dir', WEB_DIR, '--src', srcDir, '--tmp-dir', TMP, ...(args.includes('--png') ? [] : ['--no-png'])], { encoding: 'utf8', cwd: V2_ROOT, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [HARNESS, '--web-dir', WEB_DIR, '--src', srcDir, '--tmp-dir', TMP, ...(args.includes('--png') ? [] : ['--no-png']), ...(EXPECTED ? ['--expected', EXPECTED] : [])], { encoding: 'utf8', cwd: V2_ROOT, maxBuffer: 64 * 1024 * 1024 });
   const last = (r.stdout ?? '').trim().split('\n').filter((l) => l.startsWith('run-repin-ui2f:')).pop() ?? '';
   const firstDiff = (r.stdout ?? '').split('\n').find((l) => / RÓŻNICE=/.test(l))?.trim().split(/\s+/)[0] ?? '';
-  return { code: r.status, last, firstDiff, err: (r.stderr ?? '').split('\n').slice(0, 2).join(' ') };
+  const unexp = Number(/nieoczekiwane=(\d+)/.exec(r.stdout ?? '')?.[1] ?? 0);
+  const firstUnexp = ((r.stdout ?? '').split('\n').find((l) => /^NIEOCZEKIWANE/.test(l)) ? ((r.stdout ?? '').split('\n')[(r.stdout ?? '').split('\n').findIndex((l) => /^NIEOCZEKIWANE/.test(l)) + 1] ?? '').trim().split(/\s+/)[0] : '');
+  return { code: r.status, unexp, firstUnexp, last, firstDiff, err: (r.stderr ?? '').split('\n').slice(0, 2).join(' ') };
 };
 let detected = 0;
 let total = 0;
@@ -97,7 +100,7 @@ try {
   if (OLD) {
     total++;
     const r = runOne('M00', readFileSync(OLD, 'utf8'));
-    const ok = r.code === 1;
+    const ok = r.code === 1 && (!EXPECTED || r.unexp > 0);
     detected += ok ? 1 : 0;
     console.log(`M00 port sprzed repinu (${OLD}) → EXIT ${r.code} ${ok ? 'WYKRYTA' : 'NIE WYKRYTA'} ${r.last.replace(/webVectorsSha256=\S+/, '')}`);
   }
@@ -110,10 +113,10 @@ try {
       continue;
     }
     const r = runOne(id, src0.replace(pat, rep));
-    const ok = r.code === 1;
+    const ok = r.code === 1 && (!EXPECTED || r.unexp > 0);
     if (r.code === 2) harnessErr++;
     detected += ok ? 1 : 0;
-    console.log(`${id} ${desc} → EXIT ${r.code} ${ok ? 'WYKRYTA' : 'NIE WYKRYTA'}${r.firstDiff ? ' (pierwszy scenariusz: ' + r.firstDiff + ')' : ''}${r.code === 2 ? ' ' + r.err : ''}`);
+    console.log(`${id} ${desc} → EXIT ${r.code} ${ok ? 'WYKRYTA' : 'NIE WYKRYTA'}${EXPECTED ? ` nieoczekiwane=${r.unexp}${r.firstUnexp ? ' (pierwsze: ' + r.firstUnexp + ')' : ''}` : r.firstDiff ? ' (pierwszy scenariusz: ' + r.firstDiff + ')' : ''}${r.code === 2 ? ' ' + r.err : ''}`);
   }
 } finally {
   rmSync(TMP, { recursive: true, force: true });
