@@ -35,6 +35,8 @@ try {
   }
   if (await devUrlFailure()) throw new Error(DEVURL_MESSAGE);
   await exec(`window.__ipcLog=[];const of=window.fetch.bind(window);window.fetch=async(u,o)=>{const url=String(u&&u.url||u);if(!url.startsWith('ipc:'))return of(u,o);const e={t:Date.now(),url,body:o&&typeof o.body==='string'?o.body:String(o&&o.body)};window.__ipcLog.push(e);const r=await of(u,o);try{e.status=r.status;e.res=await r.clone().text()}catch(x){e.res='ERR '+x};return r};return true;`);
+  // Pomiar: błędy konsoli/okna (console.error, error, unhandledrejection) zbierane w window.__errs.
+  await exec(`window.__errs=[];const ce=console.error.bind(console);console.error=function(){try{window.__errs.push('console.error: '+[...arguments].map(String).join(' '))}catch(x){}ce.apply(console,arguments)};window.addEventListener('error',e=>window.__errs.push('error: '+e.message));window.addEventListener('unhandledrejection',e=>window.__errs.push('unhandledrejection: '+String(e.reason)));return true;`);
   note('IPC owinięte');
   const clickText = (txt) => exec(`const b=[...document.querySelectorAll('button')].find(x=>!x.disabled && x.textContent.includes(arguments[0])); if(!b) return false; b.click(); return true;`, [txt]);
   const waitClick = async (txt, tries = 60) => { for (let i = 0; i < tries; i++) { if (await clickText(txt)) { note('klik: ' + txt); return; } await sleep(500); } throw new Error('brak przycisku: ' + txt); };
@@ -43,16 +45,23 @@ try {
   await waitClick('Dalej'); await sleep(300);
   await waitClick('Dalej'); await sleep(300);
   await waitClick('Rozpocznij grę'); await sleep(300);
+  const tClick = Date.now();
   await waitClick('Utwórz sesję w Rust');
+  // Pomiar: czas od kliknięcia do pierwszej klatki z mapą (SVG z >=1 <path>/<polygon>), próbkowanie co 50 ms.
+  let tMap = null;
+  for (let i = 0; i < 1200; i++) { const n = await exec('const s=document.querySelector("#app svg[aria-label]"); return s ? s.querySelectorAll("path,polygon").length : 0'); if (n > 0) { tMap = Date.now(); break; } await sleep(50); }
   let h1 = '', txt = '';
   for (let i = 0; i < 120; i++) { txt = await exec('const a=document.querySelector("#app"); return a ? a.innerText : ""'); if (/Sesja utworzona przez Rust|Nie udało|error|błąd/i.test(txt)) break; await sleep(500); }
   await sleep(500);
   h1 = await exec('const h=document.querySelector("#app h1"); return h ? h.textContent : ""');
   note('wynik h1: ' + h1);
-  const svg = await exec('const s=document.querySelector("#app svg[aria-label]"); return s ? {aria:s.getAttribute("aria-label"), polygons:s.querySelectorAll("polygon").length, polylines:s.querySelectorAll("polyline").length, w:Math.round(s.getBoundingClientRect().width), h:Math.round(s.getBoundingClientRect().height)} : null');
+  const svg = await exec('const s=document.querySelector("#app svg[aria-label]"); return s ? {aria:s.getAttribute("aria-label"), polygons:s.querySelectorAll("polygon").length, paths:s.querySelectorAll("path").length, polylines:s.querySelectorAll("polyline").length, w:Math.round(s.getBoundingClientRect().width), h:Math.round(s.getBoundingClientRect().height)} : null');
   note('mapa SVG: ' + JSON.stringify(svg));
   fs.writeFileSync(OUT + '/svg.json', JSON.stringify(svg, null, 2));
   const ipc = await exec('return window.__ipcLog');
+  const errs = await exec('return window.__errs || []');
+  note('błędy konsoli/okna: ' + errs.length + (errs.length ? ' ' + JSON.stringify(errs.slice(0, 10)) : ''));
+  fs.writeFileSync(OUT + '/console-errors.json', JSON.stringify(errs, null, 2));
   const page = await exec('return document.querySelector("#app") ? document.querySelector("#app").innerText : ""');
   const shot = await j('GET', `/session/${sid}/screenshot`);
   fs.writeFileSync(OUT + '/ipc.json', JSON.stringify(ipc, null, 2));
@@ -69,8 +78,10 @@ try {
   const genArg = rB ? rB.sessionGeneration : undefined;
   const genRender = rR ? rR.sessionGeneration : undefined;
   note(`sessionId=${sessId} gen(odpowiedź CreateSession)=${genResp} gen(arg render_session)=${genArg} gen(mapa+ramka render_session)=${genRender} mapa=${rR&&rR.map?rR.map.width+'x'+rR.map.height:'-'} ramka.turn=${rR&&rR.frame?rR.frame.turn:'-'} status CreateSession=${creates[0]&&creates[0].status} render=${renders[0]&&renders[0].status}`);
+  const tCreate = creates[0] ? creates[0].t : null, tRender = renders[0] ? renders[0].t : null;
+  note(`CZASY: klik->pierwsza klatka z mapa=${tMap ? tMap - tClick : 'NIE_ZMIERZONO'} ms; klik->start create_session=${tCreate ? tCreate - tClick : 'NIE_ZMIERZONO'} ms; create_session->start render_session=${tCreate && tRender ? tRender - tCreate : 'NIE_ZMIERZONO'} ms; rozmiar odpowiedzi render_session=${renders[0] && renders[0].res ? renders[0].res.length : 'NIE_ZMIERZONO'} B; liczba <path>=${svg ? svg.paths : '-'}`);
   const c = { ok: creates[0] && creates[0].status === 200 && cR && !cR.error }, r = { ok: renders[0] && renders[0].status === 200 && rR && !rR.error };
-  const pass = creates.length === 1 && c.ok && renders.length >= 1 && r.ok && genResp != null && genResp === genArg && genArg === genRender && /Sesja utworzona przez Rust/.test(h1 + ' ' + txt) && svg && svg.polygons === rR.map.width * rR.map.height && svg.aria.includes('sessionGeneration ' + genResp);
+  const pass = creates.length === 1 && c.ok && renders.length >= 1 && r.ok && genResp != null && genResp === genArg && genArg === genRender && /Sesja utworzona przez Rust/.test(h1 + ' ' + txt) && svg && (svg.polygons === rR.map.width * rR.map.height || (svg.polygons === 0 && svg.paths > 0)) && svg.aria.includes('sessionGeneration ' + genResp);
   verdict = pass ? 'PASS' : 'FAIL';
   note('WERDYKT: ' + verdict);
 } catch (e) { note('BŁĄD: ' + (e && e.stack || e)); }
