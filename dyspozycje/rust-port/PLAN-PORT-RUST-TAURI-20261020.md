@@ -18,6 +18,31 @@
 
 ---
 
+## 0aa. STAN NA 2026-12-20 (aktualizacja orkiestratora Claude Code, na prośbę właściciela)
+
+**Punkty odniesienia (zmierzone 2026-12-20):** `origin/rust-port/parity-v2` = `3c9696e87` (FF z `c1038bf29` po PASS natywnej próby „Nowa gra”, ECHO-ABC-20261220-B). Od 2026-11-08 na parity-v2: 1461 commitów (bez merge), w tym 440 w `rust-port/engine/src` i 49 w `rust-port/renderer/src`. Bramka `cargo test` na `9ffe82df5` (= parity-v2 w Rust): renderer 758/0, view-model 119/0, src-tauri rc=0, engine 286 passed / 1 failed, client 5/1 — obie porażki to testy nieaktualne od CIV3 (naprawa: R-CLAUDE-TESTY-KONTRAKT-A w toku). Uwaga: przy uruchomieniu bez `--locked` engine zgłasza 286 testów — wcześniejsze liczby LEDGER (2122, 3278) liczyły inne zestawy; NIE_ZMIERZONO pełny `--no-fail-fast` na całym crate po zmianach z listopada.
+
+**Procenty — metoda.** Właściciel poprosił 2026-12-20 o procent realizacji. Wcześniej (RPLAN r3) procenty usunięto, bo nie było metody. Poniższe liczby to **szacunek orkiestratora**, nie pomiar: dla faz z podziałem na pozycje = (ZROBIONE×1 + CZĘŚĆ×0,5) / liczba pozycji; dla pozostałych — udział kryteriów końca z §4 spełnionych z dowodem. Błąd szacunku ±10 pp.
+
+| Faza | Status 2026-12-20 | Szac. % | Podstawa |
+|---|---|---|---|
+| P0 kalibracja | ZROBIONE | 100% | PASS 2026-10-20 |
+| P1 audyt + reference pack | ZROBIONE z uwagami | 100% | P1.1–P1.18 PASS, synteza PASS |
+| P2 kontrakt domeny + adapter | ZROBIONE | 100% | P2.1–P2.13; kontrakt `engine_command` + `render_session` używany natywnie |
+| P3 dane/assety | ZROBIONE z uwagami | 95% | bramka P3 zamknięta administracyjnie (P3-13R); test formatu `kolor_hex` dodany (KOLORHEX-B) |
+| P4 model świata + renderer | CPU zrobione, GPU/3D w toku (kolejka 3D wstrzymana 2026-11-27) | 75% | CPU/model + bitwa 3D + REPIN-3D PASS; otwarte L3 jednostek, RR-T1 GPU na maszynie właściciela, upload indeksów wgpu, treści 3D z wstrzymanej kolejki |
+| P5 frontend/UI 1:1 | zrobione do webu `9b019a7d8`, dryf do nowszego webu | 80% | REPIN-UI-2/3 + INTEGRACJA; manifest repin-ui3 zielony (Porządki B); otwarte REPIN-UI-4, K09C/K09D, 15 ustawień kreatora NOT_IMPLEMENTED (rozpoznanie d98408f90) |
+| P6 gameplay core | W TOKU | 45% | 17 pozycji P6-ZAMKNIECIE-PLAN: 2 ZROBIONE, 13 CZĘŚĆ, 2 NIEROZPOCZĘTE → 50%, minus produkcyjna pętla tury wciąż niepełna (sesja = 1 gracz, 1 miasto, bez AI) |
+| P7 integracja Rust↔Tauri↔frontend | **ROZPOCZĘTE** (było: nierozpoczęte) | 20% | 2026-12-20: natywna „Nowa gra” PASS (1× create_session, render_session, mapa SVG 8×5, sessionGeneration), kontrakt `newGameCatalog`, typy mostu i guardy runtime; w toku: MAPGEN-A (prawdziwy generator), USTAW-TRUDNOSC-A, USTAW-SZYBKOSC-A; brak: tura, AI, zapis w sesji natywnej |
+| P8 parity pass | NIEROZPOCZĘTE | 2% | tylko narzędzia: harness DOM `newgame` (nieaktualny pin edb8fb56 — rozpoznanie 1194), harness natywny w repo; brak bramki seedów web vs Rust |
+| P9 kontrola + integracja | NIEROZPOCZĘTE | 0% | |
+| P10 wydajność | NIEROZPOCZĘTE | 0% | |
+| P11 packaging | częściowo przygotowane | 10% | CI `tauri-windows.yml` buduje niepodpisane MSI+NSIS (run 50624195667, PASS); brak podpisu, testu instalatora na Windows/WebView2, dystrybucji — wymaga osobnej zgody |
+
+**Całość (ważona szacunkami czasu z §6, środki przedziałów):** ok. **45–50%** — NIE_ZMIERZONO, rząd wielkości.
+
+**Najbliższe kroki P7 (kolejka orkiestratora):** MAPGEN-A/B (duża mapa w sesji i froncie), SESJA-AI-A (rywale i miasta-państwa), USTAW-* A/B (szybkość, trudność, zaawansowane, jakość — ABC-1=A), HARNESS-NEWGAME-A (harness na właściwy pin), Cargo.lock dla engine/view-model, test instalatora Windows (maszyna właściciela).
+
 ## 0a. STAN NA 2026-11-07 (aktualizacja planu, temat `R-RUSTPORT-PLAN-UPDATE-2026-11-07-Q1`)
 
 **Źródła tej sekcji (bez uruchamiania `cargo test`):** `LEDGER.md` (cały), `GOAL-RUST-PORT-20261020.md`, `PLAN-AKTUALIZACJI-PORTU-DO-WEBA-20261030.md`, `dyspozycje/REJESTR-PROSB-I-ZADAN.md` (FALA 509–543), `git ls-tree -r origin/rust-port/parity-v2`. Liczby oznaczone „wg LEDGER" pochodzą z ostatniego wpisu rejestru, nie z nowego uruchomienia testów.
