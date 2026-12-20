@@ -405,6 +405,15 @@ do limitu 5 rund, format tabeli śladu dla właściciela): `R-PROC-AUTOBOT.md` �
 | Izolacja z jawną bazą | agent pracuje na gałęzi o kilka fal wstecz i „gubi" cudzą pracę (C-035) |
 | Jawny `model` + `effort` | przydział z `R-PROC-AUTOBOT.md` §5a nie został zastosowany — to jest właśnie powód istnienia tej ścieżki (C-052, C-061) |
 
+## 6b. Ciągłość pracy w Claude Code (właściciel, 2026-12-20; wiążące)
+
+- Zawsze **4 niezależne tematy** w toku, każdy jako osobny `Workflow` (nie `Agent`), skrypt
+  `workflows/scripts/autobot-temat-wf.js`.
+- W taskach/planie zawsze **≥ 10 niepodjętych zadań**; kończy się temat → integracja, push,
+  sprzątanie, natychmiast start kolejnego.
+- **Heartbeat co 15 min** (CronCreate) + zapasowy scheduled task co godzinę pilnują obu warunków.
+- Pełna treść: `docs/decyzje/R-PROC-AUTOBOT.md` §5e.
+
 ## 7. Powiązane
 
 - `docs/decyzje/R-PROC-AUTOBOT.md` §5a (uzasadnienie effort per rola), §1a (jawny model Codex),

@@ -85,6 +85,10 @@ zapełniaj całej dostępnej puli tylko dlatego, że istnieje więcej pozycji w 
 Stan operacyjny kolejki i jej readback zapisuj w
 [`dyspozycje/autobot/KOLEJKA-CODEX-FOUR-TOPICS-20261110.md`](../../dyspozycje/autobot/KOLEJKA-CODEX-FOUR-TOPICS-20261110.md).
 
+**Claude Code (cloud) — nadpisanie od 2026-12-20:** limit czterech jest jednocześnie
+**wymaganym minimum**: zawsze działają 4 niezależne tematy przez narzędzie Workflow,
+a w kolejce czeka ≥ 10 niepodjętych zadań. Szczegóły: §5e.
+
 ### 1b. Co NIE jest dowodem zakończenia
 
 Najczęstsze źródło fałszywego „gotowe". Żadna z poniższych rzeczy **sama w sobie**
@@ -1059,3 +1063,26 @@ Dotyczy poprawek i zmian w wersji webowej oraz — tam, gdzie ma to zastosowanie
 Wynik Evaluatora (nawet z adnotacjami) nie zalicza całego procesu: potrzebna jest też obrona (gdy były zarzuty), potem Final Control. Starsze wdrożenia Roboczej są osobnymi wydaniami i nie zaliczają etapów 9–11 dla nowych poprawek.
 
 **Zasada raportowania:** gdy właściciel pyta o postępy / etap danej zmiany lub poprawki błędu, orkiestrator podaje dla KAŻDEGO tematu **numer aktualnego etapu (1–11)** z tej ścieżki, jego nazwę i jednozdaniowy powód (co zrobione, czego brakuje). Tematy odłożone przed etapem 1 oznacza jako „odłożone przed etapem 1”.
+
+## §5e — Ciągłość pracy w Claude Code (cloud): 4 Workflow + kolejka ≥ 10 + heartbeat (właściciel, 2026-12-20; wiążące)
+
+Dotyczy orkiestratora działającego w Claude Code (sesja chmurowa / CLI) z dostępnym narzędziem **Workflow**.
+Nadrzędne wobec zdania „nie zapełniaj całej puli” z §1 „Limit czterech tematów” — w Claude Code cztery to stan docelowy.
+
+1. **Zawsze 4 niezależne tematy w toku**, każdy jako osobne wywołanie narzędzia **Workflow** — nie zwykły
+   subagent `Agent`. Wszystkie etapy (Operator → Evaluator → [Obrona] → Final Control, max 5 rund, FAIL wraca
+   do tego samego ID) idą wewnątrz Workflow. Skrypt pętli: `workflows/scripts/autobot-temat-wf.js`
+   (args: `id`, `dispatchRef` = `<sha>:<ścieżka 00-dispatch.md>`, `worktree`, `branch`, `opModel`,
+   `start` = operator|obrona|evaluator, opcjonalnie `opCommit`, `runDir`, `defenseBrief`, `maxRounds`).
+   Evaluator i FC są w skrypcie zawsze Sonnet; Operator/Obrona = `opModel` (wg tabeli modeli w CLAUDE.md).
+2. **Kolejka ≥ 10 niepodjętych zadań** w taskach sesji i w planie. Gdy zapas spada poniżej 10 — orkiestrator
+   dopisuje tematy z planu/rozpoznań, zanim cokolwiek innego.
+3. **Natychmiastowe dobieranie:** gdy Workflow się kończy — integracja wyniku (sprawdzenie `merge-base --is-ancestor`,
+   `diff --stat`), push, sprzątanie worktree/`target`, `df -h /`, i od razu dispatch (zapisany i wypchnięty
+   PRZED startem) oraz start kolejnego tematu z kolejki, tak by znów działały 4.
+4. **Heartbeat co 15 min** (CronCreate w sesji, np. `7,22,37,52 * * * *`) sprawdza: liczbę trwających Workflow (= 4),
+   zapas kolejki (≥ 10), wolny dysk; braki uzupełnia. **Zapasowy scheduled task co godzinę** odtwarza heartbeat,
+   gdy go brak (cron sesyjny ginie po restarcie kontenera).
+5. Wyjątki bez zmian: tematy wymagające zgody właściciela (natywne próby, merge do gałęzi głównej portu, deploy)
+   czekają na ABC i nie liczą się jako aktywne; przy wolnym dysku < 8 GB (Rust) / < 4 GB (web) — brak NOWYCH
+   startów do czasu sprzątania; tematy 3D renderera nadal po jednym naraz (decyzja 2026-11-26).
