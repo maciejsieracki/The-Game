@@ -189,7 +189,7 @@ async function boot(): Promise<void> {
       if (typeof result.civAvailableAtEpoch !== 'boolean') throw new Error(`Brak odpowiedzi dostępności Rust: ${key}`);
       availability.set(key, result.civAvailableAtEpoch);
     }
-    return createRustNewGameQueriesProvider(base, input, availability);
+    return createRustNewGameQueriesProvider(base, { ...input, epochId: input.startEpochId }, availability);
   };
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
