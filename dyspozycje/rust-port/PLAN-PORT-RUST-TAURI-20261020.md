@@ -56,14 +56,21 @@
 | USTAW-SZYBKOSC-A (`df8ebde25`) | `params.speed` -> `tempo_gry` gracza nowej sesji (jak `main.ts:44488-44498`); 4 testy; `human_player_state()` nie napędza jeszcze rozgrywki |
 | USTAW-TRUDNOSC-A (`7c59fd840`) | `params.difficulty` trafia do ctx wojny/religii zamiast twardego Normal; testy `p6_ustaw_trudnosc_a`; **FC: NIE_ZMIERZONO (pełny dysk), powtórzenie testów i clippy wymagane przy integracji** |
 | USTAW-JAKOSC-A (`84000c7d9`) | `mapQuality`/`renderQuality`/`mapDetailQuality` przechowywane przez silnik (sesja + sejw), zdjęte z `unsupported_features`; `ustaw_jakosc_a_save` 3/3 |
+| MAPGEN-PODLACZENIE-A (`6af38593c`, integracja `8be5ca1ec`) | `PlayableGame::new` buduje mapę z `generate_map` (wymiary/typ/seed jak web, `main.ts:44941/44956`, `generator.ts:846-848`), Standardowy 168x120; zastępuje LCG 8x5. Testy FC: `playable_map_generation` 8 ok/1 ign, `playable_slice` 7, `p4_1h_move_model` 9, `p4_364_fog_save` 6. Luki: `genOpts`, rzeki/wioski, rzutowanie 4 terenów, seed 0->42 (domknięte w C). Pełny engine NIE_ZMIERZONO przez FC (dysk 97%) |
+| MAPGEN-PODLACZENIE-B (`e6b6ce946`, integracja `3bef72a14`) | mapa SVG: jedna ścieżka na teren; Chromium: 168x120 wall 1638 ms (project 78 ms, render 10 ms, 20160 kafli), 76x52 468 ms, Ogromny 336x238 ok. 5 s (Evaluator; FC nie powtórzył); `node --test` 61/61. NIE_ZMIERZONO: natywny WebView, Super Huge |
+| MAPGEN-PODLACZENIE-C (`db73cb493`, integracja `e1a488996`) | stolica startu = `find_best_player_start_hex`, seed 0 losowy jak web (`main.ts:44944`, `units/setup.ts:522`); `playable_map_generation` 10 ok/1 ign, `bridge_contract` 26, lib playable 21; brak wektora z webu (test = tożsamość z portem) |
+| HARNESS-NEWGAME-A (`9206b494a`) / -B (`66570c4fc`) | harness `harness:newgame` przepięty na pin `86d510c66`, autodetekcja Chromium; A: 35 scen., 99 różnic, 0 błędów konsoli; B: baza oczekiwanych różnic, rc=0 przy 120 oczekiwanych + 6 `known_bug`, mutacje M01-M03/M14/M33 wykryte; **uwaga:** ASYNC_QUERY_DEFAULT z komentarza kodu, nie z pomiaru natywnego; pełne 34/34 nie powtórzone przez FC |
+| MAPA-CHROMIUM-TEST-A (`21ddfe539`) / -B (`e1acbaa9e`, `93b2f9185`) | `npm run harness:mapa-duza` (168x120 w headless Chromium: 8 path = 8 terenów, 20160 kafli, 0 błędów konsoli, mutacja wykrywana) + workflow CI `frontend-v2.yml` (typecheck + harness); **CI NIE uruchamiane** (YAML sprawdzony statycznie), Playwright przypięty w env, nie w lockfile |
 | MAPGEN-D1-A (`a360ca324`, merge `5d05e6389`) | `GenOpts` (gęstość świata, udział lądu) w generatorze mapy; złote hashe 12/12 bez zmian; `mapgen_gen_opts` 6/6; **niewpięte jeszcze w sesję (część B)** |
 | RENDER-PAYLOAD-A (`af6eed313`) / -B (`582281ac7`) | `render_session` format 2: 4 945 633 B -> 53 554 B (A, asercja <=500 kB), front dekoduje do dotychczasowych typów: 82 708 B vs 4 966 231 B (B, harness `mapa-duza`, deep-equal OK, 0 błędów konsoli); `civ-desktop` 10 passed |
 | NATIVE-MAPA-DUZA (`f5dbe5d53`) | próba natywna Tauri (Linux/WebKitGTK/Xvfb): PASS, mapa 168x120, `create_session` 1x, 876 ms, 0 błędów konsoli; PASS-WITH-NOTES (kryterium osłabione do `polygons==0 && paths>0`); Windows/WebView2 NIE_ZMIERZONO |
 | CI-FMT-A (`dbe9d418d`) | `cargo fmt --check` zielony w `rust-port/engine`; clippy `-D warnings` nadal czerwony (2 błędy pre-existing: `barbarians.rs:580`, `start_diplomacy.rs:70`) -> osobny temat CI-CLIPPY-A |
 | TESTY-ENGINE-24-A (baza `2951ed567`) | 24 FAILED z 0aa nie występują: brak zmian kodu, świeży worktree 0 failed, log `full2.log` 568 „test result”, 0 z failed != 0; **brak tabeli 24 testów z commitem-sprawcą** (wada dokumentacji); pełnego przebiegu FC nie powtórzył |
-| TESTY-KONTRAKT-A (`32e2ee398`) | 2 testy czerwone z 0aa (engine `bridge_contract`, client `advance_turn_cpu_snapshot`) zielone bez osłabiania (26/26, 6/6); client `--locked --no-fail-fast` nadal ~67 trafień „sessionGeneration is required” w testach poza allowlistą -> A2 |
+| TESTY-KONTRAKT-A (`32e2ee398`) + A2 (`b5b481823`, `cb00355f5`) | 2 testy czerwone z 0aa (engine `bridge_contract`, client `advance_turn_cpu_snapshot`) zielone bez osłabiania (26/26, 6/6). **A2 zintegrowany w punkcie odniesienia `5db3bacde`:** `sessionGeneration` dodane w testach client i engine, client `--no-fail-fast` 0 failed (FC PASS-WITH-NOTES r2); wcześniejsze ~67 trafień „sessionGeneration is required” nie występuje |
 
-**Poprawka do 0aa:** wiersz „engine 286 passed / 1 failed” z 0aa jest nieaktualny — po TESTY-ENGINE-24-A i TESTY-KONTRAKT-A zmierzono 0 failed (patrz wyżej; pełny przebieg NIE_ZMIERZONO przez FC).
+**Poprawka do 0aa (MAPGEN-A):** 0aa miał MAPGEN-A „w toku” — jest zintegrowany (MAPGEN-PODLACZENIE-A/B/C, wyżej); pozostały `genOpts`/`GenOpts` w sesji (MAPGEN-D1-B), rzeki/wioski i rzutowanie 4 terenów.
+
+**Poprawka do 0aa (testy):** wiersz „engine 286 passed / 1 failed” z 0aa jest nieaktualny — po TESTY-ENGINE-24-A i TESTY-KONTRAKT-A/A2 zmierzono 0 failed (patrz wyżej; pełny przebieg NIE_ZMIERZONO przez FC).
 
 **Przeliczenie % (ta sama metoda, tylko tam, gdzie jest dowód):**
 
@@ -73,14 +80,14 @@
 | P4 | 75% | 75% | bez zmian; NIE_ZMIERZONO (GPU/3D bez nowych dowodów) |
 | P5 | 80% | 80% | bez zmiany; front dekoduje format 2 (RENDER-PAYLOAD-B), ale 15 ustawień kreatora nadal NOT_IMPLEMENTED w UI; NIE_ZMIERZONO |
 | P6 | 45% | 45% | bez zmiany: SESJA-AI-A/B i USTAW-*-A dodają start sesji i parametry, ale pętla tury nadal nie produkcyjna, AI poza `state.players`; brak nowego podziału 17 pozycji P6-ZAMKNIECIE-PLAN -> NIE_ZMIERZONO |
-| P7 | 20% | **30%** | z 10 kryteriów P7.1–P7.10: 0aa liczyło 2; doliczone: P7.6–P7.7 częściowo (payload `render_session` format 2 53,6 kB / 82,7 kB, `RENDER-PAYLOAD-A/B`) i P7.1–P7.2 częściowo (komenda `found_first_city`, `SESJA-AI-B`; próba natywna dużej mapy `NATIVE-MAPA-DUZA`) = +1 (2 x 0,5); brak: tura, AI w sesji, zapis w sesji natywnej (P7.8–P7.9). Wynik 3/10 w granicach błędu ±10 pp |
+| P7 | 20% | **40%** | metoda jak w 0aa (kryteria P7.1–P7.10 z §4, spełnione z dowodem = 1, częściowe = 0,5; ±10 pp). 0aa: 2,0/10 = 20%. Doliczone **+2,0**: P7.1 częściowo +0,5 (komenda `found_first_city`, `SESJA-AI-B`; `render_session` w `generate_handler`, `TESTY-KONTRAKT-A`); P7.2 częściowo +0,5 (testy kontraktu mostu `bridge_contract` 26/27 zielone); P7.4 częściowo +0,5 (mapa 168x120 z `generate_map` rysowana w froncie: `MAPGEN-PODLACZENIE-A/B`, natywnie `NATIVE-MAPA-DUZA`, `harness:mapa-duza`); P7.6 częściowo +0,5 (serializacja payloadu `render_session` format 2: 53,6 kB / 82,7 kB, `RENDER-PAYLOAD-A/B`). **P7.7 (restart aplikacji i odtworzenie stanu) NIE doliczone** — payload `render_session` tego nie dowodzi; round-trip sejwu w silniku (`SESJA-AI-A`) nie jest testem restartu aplikacji natywnej: NIE_ZMIERZONO. Razem 4,0/10 = **40%**. Brak: tura, AI w sesji, zapis w sesji natywnej (P7.8–P7.9), P7.3, P7.5, P7.10. Wynik jest górną połową przedziału błędu — nie wolno czytać go dokładniej niż ±10 pp |
 | P8 | 2% | 2% | bez zmian |
 | P9, P10 | 0% | 0% | bez zmian |
 | P11 | 10% | 10% | bez zmian; Windows/WebView2 NIE_ZMIERZONO |
 
-**Całość:** nadal ok. **45–50%** (ważenie §6; zmiana P7 o +10 pp przy wadze 3–6 tyg. z ok. 24–45 tyg. mieści się w błędzie) — NIE_ZMIERZONO, rząd wielkości.
+**Całość:** nadal ok. **45–50%** (ważenie §6; zmiana P7 o +20 pp przy wadze 3–6 tyg. z ok. 24–45 tyg. daje ok. +1–3 pp całości, mieści się w błędzie) — NIE_ZMIERZONO, rząd wielkości.
 
-**Najbliższe kroki:** USTAW-SZYBKOSC-B / TRUDNOSC-B / JAKOSC-B (wpięcie w front i sejw), MAPGEN-D1-B (wpięcie `generate_map_opts` w sesję; relief tier = `relief ?? rivers ?? medium` wg `generator.ts:345`), SESJA-AI-C (AI w `state.players`), CI-CLIPPY-A, TESTY-KONTRAKT-A2 (helper `sessionGeneration`), powtórzenie testów USTAW-TRUDNOSC-A na wolnym dysku.
+**Najbliższe kroki:** USTAW-SZYBKOSC-B / TRUDNOSC-B / JAKOSC-B (wpięcie w front i sejw), MAPGEN-D1-B (wpięcie `generate_map_opts` w sesję; relief tier = `relief ?? rivers ?? medium` wg `generator.ts:345`), SESJA-AI-C (AI w `state.players`), CI-CLIPPY-A, powtórzenie testów USTAW-TRUDNOSC-A na wolnym dysku.
 
 ---
 
