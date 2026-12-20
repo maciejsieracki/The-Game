@@ -7,18 +7,19 @@
 
 #[path = "../../rust-port/engine/src/bridge.rs"]
 pub mod bridge;
+pub mod render_payload;
 
 use std::sync::{Arc, Mutex};
 
+use bridge::{
+    BridgeError, BridgeRequest, BridgeResponse, BridgeResult, CivEngineAdapter, EngineBridge,
+    EngineCommand,
+};
 use civ_client::{
     ClientError, MapDetailQuality, RenderClient, RenderFramePayload, RenderMapPayload,
     RenderSource, RenderUiParams, SessionRenderFrame, SessionRenderMap,
 };
 use serde::Serialize;
-use bridge::{
-    BridgeError, BridgeRequest, BridgeResponse, CivEngineAdapter, EngineBridge, EngineCommand,
-    BridgeResult,
-};
 use tauri::{AppHandle, Emitter, Runtime, State};
 
 /// Tauri-managed owner of the one engine instance used by the window.
@@ -44,10 +45,7 @@ struct EngineBridgeRenderSource {
 }
 
 impl EngineBridgeRenderSource {
-    fn new(
-        engine: Arc<Mutex<EngineBridge<CivEngineAdapter>>>,
-        session_generation: u64,
-    ) -> Self {
+    fn new(engine: Arc<Mutex<EngineBridge<CivEngineAdapter>>>, session_generation: u64) -> Self {
         Self {
             engine,
             session_generation,
@@ -60,7 +58,10 @@ impl EngineBridgeRenderSource {
     fn dispatch(&mut self, command: EngineCommand) -> Result<BridgeResponse, BridgeError> {
         self.next_request_id += 1;
         let request = BridgeRequest::new(
-            format!("tauri-render-{}-{}", self.session_generation, self.next_request_id),
+            format!(
+                "tauri-render-{}-{}",
+                self.session_generation, self.next_request_id
+            ),
             command,
         )
         .with_session_generation(self.session_generation);
@@ -88,7 +89,9 @@ impl EngineBridgeRenderSource {
         expected_generation: u64,
     ) -> Result<SessionRenderMap, BridgeError> {
         if expected_generation != self.session_generation {
-            return Err(BridgeError::internal("render map requested for another session"));
+            return Err(BridgeError::internal(
+                "render map requested for another session",
+            ));
         }
         let response = self.dispatch(EngineCommand::GetRenderMap)?;
         let map = match response.result {
@@ -113,7 +116,9 @@ impl EngineBridgeRenderSource {
         ui: Option<RenderUiParams>,
     ) -> Result<SessionRenderFrame, BridgeError> {
         if expected_generation != self.session_generation {
-            return Err(BridgeError::internal("render frame requested for another session"));
+            return Err(BridgeError::internal(
+                "render frame requested for another session",
+            ));
         }
         let response = self.dispatch(EngineCommand::GetRenderFrame { seat, ui })?;
         let frame = match response.result {
@@ -162,7 +167,8 @@ impl RenderSource for EngineBridgeRenderSource {
         seat: Option<u64>,
         ui: Option<RenderUiParams>,
     ) -> Result<Option<SessionRenderFrame>, Self::Error> {
-        self.frame_for_session(expected_generation, seat, ui).map(Some)
+        self.frame_for_session(expected_generation, seat, ui)
+            .map(Some)
     }
 }
 
@@ -201,15 +207,23 @@ fn engine_command<R: Runtime>(
     Ok(dispatch.response)
 }
 
-/// Read and compose the first map/frame for the session returned by a prior
-/// successful `CreateSession`. Both reads use the managed engine instance; the
-/// generation token rejects a replacement session between map and frame reads.
-#[tauri::command]
-fn render_session(
-    state: State<'_, EngineStateHandle>,
+/// Response of `render_session`: the full DTO pair (default, `format` absent) or the
+/// compact `format: 2` payload (R-CLAUDE-RENDER-PAYLOAD-A-20261220). Untagged: the JSON
+/// of each variant is exactly the variant's own object.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(untagged)]
+enum RenderSessionResponse {
+    Full(RenderSessionSnapshot),
+    Compact(render_payload::CompactRenderSession),
+}
+
+/// Composes the first map/frame of the session with the production `RenderClient` and
+/// returns the accepted payloads.
+fn compose_render_session(
+    engine: Arc<Mutex<EngineBridge<CivEngineAdapter>>>,
     session_generation: u64,
-) -> Result<RenderSessionSnapshot, BridgeError> {
-    let source = EngineBridgeRenderSource::new(state.0.clone(), session_generation);
+) -> Result<(RenderMapPayload, RenderFramePayload), BridgeError> {
+    let source = EngineBridgeRenderSource::new(engine, session_generation);
     let mut client = RenderClient::new(source, MapDetailQuality::High);
     client
         .on_session_created_for_generation(session_generation)
@@ -232,11 +246,52 @@ fn render_session(
             "RenderClient did not compose the requested session generation",
         ));
     }
-    Ok(RenderSessionSnapshot {
-        session_generation,
-        map,
-        frame,
+    Ok((map, frame))
+}
+
+fn render_session_response(
+    engine: Arc<Mutex<EngineBridge<CivEngineAdapter>>>,
+    session_generation: u64,
+    format: Option<u32>,
+) -> Result<RenderSessionResponse, BridgeError> {
+    if !matches!(
+        format,
+        None | Some(1) | Some(render_payload::COMPACT_FORMAT)
+    ) {
+        return Err(BridgeError::internal(format!(
+            "unsupported render_session format {format:?}"
+        )));
+    }
+    let (map, frame) = compose_render_session(engine, session_generation)?;
+    Ok(if format == Some(render_payload::COMPACT_FORMAT) {
+        RenderSessionResponse::Compact(render_payload::encode_session(
+            session_generation,
+            &map.0,
+            &frame.0,
+        ))
+    } else {
+        RenderSessionResponse::Full(RenderSessionSnapshot {
+            session_generation,
+            map,
+            frame,
+        })
     })
+}
+
+/// Read and compose the first map/frame for the session returned by a prior
+/// successful `CreateSession`. Both reads use the managed engine instance; the
+/// generation token rejects a replacement session between map and frame reads.
+///
+/// `format`: absent or `1` = full DTO pair (`{sessionGeneration, map, frame}`, the legacy
+/// shape the current frontend reads); `2` = compact payload
+/// (`render_payload::CompactRenderSession`, ~50x smaller).
+#[tauri::command]
+fn render_session(
+    state: State<'_, EngineStateHandle>,
+    session_generation: u64,
+    format: Option<u32>,
+) -> Result<RenderSessionResponse, BridgeError> {
+    render_session_response(state.0.clone(), session_generation, format)
 }
 
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
@@ -293,7 +348,10 @@ mod tests {
         assert!(client_a.last_frame().is_none());
 
         let generation_b = create_identical_session(&engine, "same-params-b");
-        assert_ne!(generation_a, generation_b, "identical starts are distinct instances");
+        assert_ne!(
+            generation_a, generation_b,
+            "identical starts are distinct instances"
+        );
 
         // This is the old request completing after session B replaced A. The
         // production source sends A's token to the same bridge, which rejects
@@ -316,11 +374,167 @@ mod tests {
         assert_eq!(client_b.session_generation(), Some(generation_b));
         assert!(client_b.map().is_some());
         assert!(client_b.last_frame().is_some());
-        assert!(client_b.scene().is_some(), "matching frame builds CPU scene state");
+        assert!(
+            client_b.scene().is_some(),
+            "matching frame builds CPU scene state"
+        );
         assert_eq!(
             client_b.source().last_map.as_ref().map(|map| map.0.seed),
             client_b.map().map(|map| map.map().seed),
             "the accepted map is the DTO used by RenderClient"
+        );
+    }
+
+    /// Standardowy 168x120, seed 13732, jak natywna proba R-CLAUDE-NATIVE-MAPA-DUZA.
+    fn create_standard_session(engine: &Arc<Mutex<EngineBridge<CivEngineAdapter>>>) -> u64 {
+        let request: BridgeRequest = serde_json::from_value(serde_json::json!({
+            "contractVersion": 1,
+            "requestId": "payload-standard",
+            "command": {"kind": "create_session", "params": {
+                "civId": "rzymianie", "civName": "Rzymianie", "epoch": "Epoka Kamienia",
+                "epochId": "kamien", "difficulty": "Normalny", "mapSize": "Standardowy",
+                "speed": "Standardowa", "worldType": "Kontynenty", "typSwiata": "kontynenty",
+                "seed": 13732, "mapQuality": "medium", "renderQuality": "medium",
+                "mapDetailQuality": "medium", "civTypesCount": 7, "cityStatesCount": 6,
+                "landFractionPercent": 30
+            }}
+        }))
+        .expect("create_session request");
+        let dispatch = engine
+            .lock()
+            .expect("engine lock")
+            .handle(request)
+            .expect("CreateSession standard");
+        dispatch.response.session_generation.expect("generation")
+    }
+
+    #[test]
+    fn compact_render_session_standard_168x120_is_small_and_lossless() {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let generation = create_standard_session(&engine);
+
+        let full = render_session_response(engine.clone(), generation, None).expect("full");
+        let compact =
+            render_session_response(engine.clone(), generation, Some(2)).expect("compact");
+        let (RenderSessionResponse::Full(full_snapshot), RenderSessionResponse::Compact(packed)) =
+            (&full, &compact)
+        else {
+            panic!("unexpected response variants");
+        };
+        assert_eq!(full_snapshot.map.0.width, 168);
+        assert_eq!(full_snapshot.map.0.height, 120);
+        assert_eq!(full_snapshot.map.0.hexes.len(), 20_160);
+
+        let full_bytes = serde_json::to_string(&full).expect("full json").len();
+        let compact_json = serde_json::to_string(&compact).expect("compact json");
+        eprintln!(
+            "render_session 168x120 seed 13732: full={full_bytes} B, compact={} B",
+            compact_json.len()
+        );
+        assert!(
+            full_bytes > 4_000_000,
+            "baseline is the multi-megabyte full DTO"
+        );
+        assert!(
+            compact_json.len() <= 500_000,
+            "compact render_session must be <= 500 kB, got {}",
+            compact_json.len()
+        );
+        assert!(compact_json.starts_with("{\"format\":2,"));
+
+        // The wire form decodes (through JSON text, as the frontend receives it) into DTOs
+        // equal to the full ones, without any loss.
+        let wire: render_payload::CompactRenderSession =
+            serde_json::from_str(&compact_json).expect("compact wire parses");
+        assert_eq!(&wire, packed);
+        let (map, frame) = render_payload::decode_session(&wire).expect("decode");
+        assert_eq!(map, full_snapshot.map.0);
+        assert_eq!(frame, full_snapshot.frame.0);
+        assert_eq!(wire.session_generation, generation);
+        assert_eq!(wire.frame.turn, full_snapshot.frame.0.turn);
+    }
+
+    #[test]
+    fn compact_payload_round_trips_non_default_hexes_fog_and_rivers() {
+        use civ_view_model::{FogState, Nakladka, Terrain, Ulepszenie};
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let generation = create_standard_session(&engine);
+        let (map, frame) = compose_render_session(engine, generation).expect("compose");
+        let (mut map, mut frame) = (map.0, frame.0);
+        // Exercise every sparse field and the non-trivial run boundaries.
+        map.hexes[0].teren_bazowy = Terrain::Gory;
+        map.hexes[7].rzeka_krawedzie = vec![0, 3, 5];
+        let last = map.hexes.len() - 1;
+        map.hexes[last].rzeka_krawedzie = vec![2];
+        frame.hex_state[3].nakladka = Nakladka::Las;
+        frame.hex_state[5].ulepszenie = Ulepszenie::DrogaBrukowana;
+        frame.hex_state[5].road_mask = 0b10_1010;
+        frame.hex_state[9].ulepszenia = Some(vec![]);
+        frame.hex_state[9].improvement_key = Some("tarasy".to_owned());
+        frame.hex_state[9].zloze = Some("zelazo".to_owned());
+        frame.hex_state[9].village_present = true;
+        frame.hex_state[9].terraces = true;
+        frame.hex_state[9].covering_improvement = true;
+        frame.hex_state[last].road_mask = 1;
+        frame.fog.state[0] = FogState::Visible;
+        frame.fog.state[1] = FogState::Explored;
+        frame.fog.state[last] = FogState::Explored;
+
+        let packed = render_payload::encode_session(generation, &map, &frame);
+        let json = serde_json::to_string(&packed).expect("json");
+        let wire: render_payload::CompactRenderSession =
+            serde_json::from_str(&json).expect("parse");
+        let (map_back, frame_back) = render_payload::decode_session(&wire).expect("decode");
+        assert_eq!(map_back, map);
+        assert_eq!(frame_back, frame);
+        let non_default = frame
+            .hex_state
+            .iter()
+            .filter(|hex| **hex != render_payload::default_hex())
+            .count();
+        assert!(non_default >= 4, "the test hexes above are non-default");
+        assert_eq!(
+            packed.frame.hex_state.len(),
+            non_default,
+            "exactly the non-default hexes are sent"
+        );
+    }
+
+    #[test]
+    fn compact_decoder_rejects_malformed_payloads() {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let generation = create_standard_session(&engine);
+        let (map, frame) = compose_render_session(engine, generation).expect("compose");
+        let good = render_payload::encode_session(generation, &map.0, &frame.0);
+
+        let mut short_terrain = good.clone();
+        short_terrain
+            .map
+            .terrain
+            .runs
+            .truncate(short_terrain.map.terrain.runs.len() - 2);
+        assert!(render_payload::decode_session(&short_terrain).is_err());
+
+        let mut bad_dict = good.clone();
+        bad_dict.map.terrain.runs[0] = 99;
+        assert!(render_payload::decode_session(&bad_dict).is_err());
+
+        let mut bad_fog = good.clone();
+        bad_fog.frame.fog[0] = 7;
+        assert!(render_payload::decode_session(&bad_fog).is_err());
+
+        let mut bad_format = good;
+        bad_format.format = 3;
+        assert!(render_payload::decode_session(&bad_format).is_err());
+
+        let rejected = render_session_response(
+            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default()))),
+            1,
+            Some(9),
+        );
+        assert!(
+            rejected.is_err(),
+            "unknown format is refused before any work"
         );
     }
 }
