@@ -1,0 +1,360 @@
+    Updating crates.io index
+     Locking 16 packages to latest compatible versions
+    Blocking waiting for file lock on build directory
+   Compiling civ-view-model v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/rust-port/view-model)
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/rust-port/engine)
+    Finished `test` profile [unoptimized] target(s) in 6m 34s
+     Running unittests src/lib.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/civ_engine-2fe7983e104f4122)
+
+running 214 tests
+test domain::battle_setup_units::tests::deploy_constants_match_pin_arithmetic ... ok
+test domain::economy_city_fns::tests::corruption_rate_caps_and_scales ... ok
+test domain::economy_city_fns::tests::corruption_rate_nan_cap_propagates ... ok
+test domain::economy_city_fns::tests::corruption_reduction_each_building_and_ceiling ... ok
+test domain::economy_city_fns::tests::happiness_entries_sum_and_nan_level_propagates ... ok
+test domain::economy_city_fns::tests::happiness_from_built_ids_duplicate_catalog_ids_use_first_entry ... ok
+test domain::economy_city_fns::tests::happiness_from_built_ids_skips_unknown_and_uses_first_match ... ok
+test domain::economy_city_fns::tests::production_progress_branches ... ok
+test domain::economy_city_fns::tests::city_entries_duplicate_catalog_ids_use_first_entry ... ok
+test domain::economy_city_fns::tests::city_entries_skip_unknown_and_keep_order ... ok
+test domain::economy_city_fns::tests::happiness_from_built_ids_empty_is_zero ... ok
+test domain::economy_city_terrain::tests::row_nullish_falls_back_to_handel_and_zero ... ok
+test domain::economy_city_terrain::tests::js_number_from_str_edges ... ok
+test domain::map_generator::tests::axial_distance_and_neighbours_match_hex_contract ... ok
+test domain::map_generator::tests::mulberry32_matches_typescript_first_values ... ok
+test domain::map_generator::tests::terrain_bias_and_classification_match_typescript_golden_vectors ... ok
+test domain::economy_city_terrain::tests::build_skips_unknown_label_and_last_duplicate_wins ... ok
+test domain::map_generator::tests::value_noise_and_fbm_match_typescript_golden_vectors ... ok
+test domain::map_generator::tests::canonical_climate_band_vectors_match_typescript ... ok
+test domain::okolica::sort::tests::compare_scored_nan_score_is_tie_without_further_criteria ... ok
+test domain::map_view::tests::wymiary_i_rodzaje ... ok
+test domain::okolica::sort::tests::js_cmp_diff_nan_is_equal_like_v8_compare ... ok
+test domain::map_generator::tests::canonical_mask_vectors_match_typescript ... ok
+test domain::map_view::tests::heksy_r_major_i_maska_bez_sasiadow_spoza_mapy ... ok
+test domain::overlays_view::q6_unit_overlays_tests::q6_brak_zaznaczenia_bez_pol_jednostki ... ok
+test domain::overlays_view::q6_unit_overlays_tests::q6_tryby_budowy_przez_agregator ... ok
+test domain::okolica::sort::tests::v8_sort_matches_node_v8_on_nan_ties_and_runs ... ok
+test domain::overlays_view::q6_unit_overlays_tests::q6_agregator_wola_zasieg_trase_zaznaczenie_i_budowe ... ok
+test domain::overlays_view::q6_unit_overlays_tests::q6_selection_z_wejscia_ui_nie_ze_stanu ... ok
+test domain::playable::cancel_planned_march_game_tests::attack_plan_survives_without_force_and_is_cleared_with_force ... ok
+test domain::playable::cancel_planned_march_game_tests::foreign_and_unknown_units_are_rejected_without_changes ... ok
+test domain::playable::cancel_planned_march_game_tests::plain_plan_is_cleared_without_force ... ok
+test domain::playable::replace_difficulty_label_tests::kazda_etykieta_trudnosci_ma_mapowanie ... ok
+test domain::playable::replace_difficulty_label_tests::nieznana_etykieta_trudnosci_jest_bledem ... ok
+test domain::playable::awaiting_seat_rollback_tests::pelna_kolejka_zapisuje_wpis_wlasciciela_2 ... ok
+test domain::playable::r7k7c_rollback_tests::niekompletna_kolejka_cofa_przyrost_skarbca_z_fazy_dyplomacji ... ok
+test domain::playable::awaiting_seat_rollback_tests::niekompletna_kolejka_cofa_wpis_zbioru_z_fazy_victory ... ok
+test domain::playable::unit_replace_error_tests::bez_zapamietanego_miasta_utrata_miast_nie_daje_przegranej ... ok
+test domain::playable::unit_replace_error_tests::jednostka_innego_gracza_daje_unit_not_owned ... ok
+test domain::playable::unit_replace_error_tests::blad_sprawdzenia_zwyciestwa_nie_cofa_tury ... ok
+test domain::playable::unit_replace_error_tests::brak_miasta_gracza_daje_no_city_for_replace ... ok
+test domain::playable::unit_replace_error_tests::miasto_gracza_bez_stolicy_daje_no_city_for_replace ... ok
+test domain::playable::unit_replace_error_tests::nieistniejaca_jednostka_daje_unit_not_found ... ok
+test domain::playable::unit_replace_error_tests::przegrana_po_utracie_wszystkich_miast_konczy_gre ... ok
+test domain::playable::unit_replace_error_tests::set_capital_stock_odrzuca_nieskonczone_wartosci ... ok
+test domain::playable::unit_replace_error_tests::wczytany_zapis_odtwarza_flage_ze_miast_przed_utrata ... ok
+test domain::playable::war_pipeline_advance_tests::advance_turn_with_ai_city_passes_three_turns_after_stores ... ok
+test domain::road_network::tests::single_neighbour_sets_its_bit ... ok
+test domain::playable::war_pipeline_advance_tests::failing_war_phase_restores_queue_turn_and_war_state ... ok
+test domain::save_migrations::tests::flag_reads_only_json_true ... ok
+test domain::save_migrations::tests::keeps_oldest_up_to_era_limit ... ok
+test domain::save_migrations::tests::negative_zero_owner_is_same_key ... ok
+test domain::save_migrations::tests::non_finite_or_small_era_uses_web_limit ... ok
+test domain::save_migrations::tests::non_generals_do_not_take_slots ... ok
+test domain::save_migrations::tests::owners_are_counted_separately ... ok
+test domain::siege_surrender::tests::besieger_explicit_then_stored_then_adjacent ... ok
+test domain::siege_surrender::tests::capitulation_phase_resolves_only_when_pending ... ok
+test domain::siege_surrender::tests::capitulation_phase_sets_pending_on_empty_stock ... ok
+test domain::siege_surrender::tests::end_siege_resets_starvation_fields ... ok
+test domain::siege_surrender::tests::enemy_check_skipped_without_owner_change ... ok
+test domain::siege_surrender::tests::linker_legacy_routes_to_phase_and_surrender_to_resolve ... ok
+test domain::siege_surrender::tests::linker_none_without_decision ... ok
+test domain::siege_surrender::tests::population_floor_matches_js_max ... ok
+test domain::siege_surrender::tests::removal_ids_only_old_owner_on_city_hex ... ok
+test domain::siege_surrender::tests::surrender_path_branches ... ok
+test domain::siege_tactics_actions::tests::bufor_starc_najnowszy_na_poczatku_max_10 ... ok
+test domain::siege_tactics_actions::tests::to_fixed0_jak_js ... ok
+test domain::siege_tactics_activate::js_max0_zero_sign_tests::js_max0_zero_sign_jak_math_max ... ok
+test domain::siege_tactics_activate::tests::domyslna_melee_bez_celu_idzie_naprzod ... ok
+test domain::playable::war_pipeline_advance_tests::repeated_advance_after_failure_fails_the_same_way_not_with_queue_incomplete ... ok
+test domain::siege_surrender::tests::capitulation_phase_holds_with_food ... ok
+test domain::siege_tactics_atk::tests::wejscie_na_mur_wymaga_wiezy_obok_i_wolnej_korony ... ok
+test domain::siege_tactics_activate::tests::nan_morale_przy_otoczeniu_rozbija ... ok
+test domain::siege_tactics_atk_b::tests::indeks_kafla_w_zakresie_jak_pin ... ok
+test domain::siege_tactics_atk_b::tests::obrazenia_bramy_jak_pin ... ok
+test domain::siege_tactics_atk_b::tests::obrazenia_kafla_jak_pin ... ok
+test domain::siege_tactics_atk_b::tests::odwrot_z_muru_kolejnosc_pol ... ok
+test domain::siege_tactics_blow::tests_js_round::js_round_jak_math_round ... ok
+test domain::siege_tactics_blow_env::tests::brod_i_brzeg_z_mapy ... ok
+test domain::siege_tactics_blow_env::tests::chodnik_muru_podstawia_plaskie_i_wzgorze_miasta ... ok
+test domain::siege_tactics_blow_env::tests::mapa_poza_siatka_to_plains_i_nazwa_plaska ... ok
+test domain::siege_tactics_blow_env::tests::kierunek_trafienia_z_relative_hit ... ok
+test domain::siege_tactics_blow_env::tests::nazwa_kombatowa_z_kodu_jak_w_pinie ... ok
+test domain::siege_tactics_blow_env::tests::odbiorca_strony_atk_nie_dostaje_bonusu_muru ... ok
+test domain::siege_tactics_blow_env::tests::rzeka_flagi_daja_ten_sam_mnoznik_co_po_nazwie ... ok
+test domain::siege_tactics_blow_inputs::tests::mnoznik_rzeki_tylko_dla_rzeki_z_wierszem ... ok
+test domain::siege_tactics_breach::js_max0_zero_sign_tests::js_max0_zero_sign_jak_math_max ... ok
+test domain::siege_tactics_end::js_max0_zero_sign_tests::js_max0_zero_sign_jak_math_max ... ok
+test domain::siege_tactics_endcheck::js_max0_zero_sign_tests::js_max0_zero_sign_jak_math_max ... ok
+test domain::siege_tactics_endcheck::tests::js_number_string_zgodne_z_string_js_powyzej_2_53 ... ok
+test domain::siege_tactics_inputs_pos::tests::bro_i_brzeg ... ok
+test domain::siege_tactics_inputs_pos::tests::facing_i_opposite ... ok
+test domain::siege_tactics_inputs_pos::tests::relative_hit_tabela ... ok
+test domain::siege_tactics_inputs_pos::tests::to_number_napisy ... ok
+test domain::siege_tactics_inputs_pos::tests::trudnosc_i_kara ... ok
+test domain::siege_tactics_inputs_terrain::tests::bonus_podstawy ... ok
+test domain::siege_tactics_inputs_terrain::tests::kanoniczne_przestawianie_przez_granice_wejscia ... ok
+test domain::siege_tactics_inputs_terrain::tests::kanoniczne_przestawianie_tybetanskie ... ok
+test domain::siege_tactics_inputs_terrain::tests::mnozniki_podstawy ... ok
+test domain::siege_tactics_atk::tests::marsz_zachlanny_kolejnosc_kierunkow_i_nan ... ok
+test domain::siege_tactics_inputs_terrain::tests::norm_podstawy ... ok
+test domain::siege_tactics_inputs_terrain::tests::tabela_ccc_jest_posortowana_i_bez_starterow ... ok
+test domain::siege_tactics_inputs_terrain::tests::tabela_nfd_jest_posortowana ... ok
+test domain::siege_tactics_inputs_unit::tests::wartosci_domyslne_z_pustej_definicji ... ok
+test domain::siege_tactics_inputs_unit::tests::norm_field_brak_i_napisy ... ok
+test domain::siege_tactics_inputs_unit::tests::js_num_to_string_zgodne_z_js ... ok
+test domain::siege_tactics_inputs_unit::tests::weteran_skaluje_i_zachowuje_pancerz ... ok
+test domain::siege_tactics_loop::march_incremental_tests::cios_przy_kolejnym_wejsciu_od_chwili_wejscia ... ok
+test domain::siege_tactics_loop::march_incremental_tests::etapy_marszu_krok_po_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::decyzja_kolejnego_kroku_ze_stanu_w_chwili_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::drugi_marsz_w_slocie_to_blad_kontraktu - should panic ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_c_flank_cel_z_chwili_callbacku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_cel_i_koniec_bitwy_z_chwili_callbacku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_kolejny_krok_z_callbacku_bez_przerwy ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_szarza_bez_ruchu_konczy_bez_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_callback_nan_konczy ... ok
+test domain::siege_tactics_loop::march_incremental_tests::koniec_bitwy_w_trakcie_kroku_konczy_marsz ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_ze_start_marsz_w_toku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::krok_c_flank_nie_zapisuje_last_auto_move_from ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_machiny_bfs_z_chwili_wejscia ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_machiny_krok_po_kroku_i_arrive ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_machiny_smierc_w_trakcie_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_machiny_z_aktywacji_krok_po_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_routed_z_chwili_wejscia ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_strzelca_bez_ruchu_konczy_od_razu ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_strzelca_nan_konczy_po_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::odwrot_dnow_z_najblizszego_wroga_nie_z_pierwszego ... ok
+test domain::siege_tactics_loop::march_incremental_tests::odwrot_koniec_bitwy_w_callbacku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::odwrot_krok_po_kroku_i_smierc_przed_kolejnym_wejsciem ... ok
+test domain::siege_tactics_loop::march_incremental_tests::odwrot_ze_start_marsz_w_toku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::p413_cios_wreczny_ma_plan_raf_od_chwili_wywolania ... ok
+test domain::siege_tactics_loop::march_incremental_tests::p413_koniec_kroku_marszu_ma_plan_raf ... ok
+test domain::siege_tactics_loop::march_incremental_tests::p413_krok_advance_toward_ma_plan_raf ... ok
+test domain::siege_tactics_loop::march_incremental_tests::p413_krok_falangi_ma_plan_raf ... ok
+test domain::siege_tactics_loop::march_incremental_tests::p413_ogon_wypadu_liczony_siatka_z_chwili_ciosu ... ok
+test domain::siege_tactics_loop::march_incremental_tests::p413_trafienie_strzalu_w_klatce_odpalenia ... ok
+test domain::siege_tactics_loop::march_incremental_tests::przerwa_strzelca_wraca_do_ranged_forward_step ... ok
+test domain::siege_tactics_loop::march_incremental_tests::rozbicie_w_trakcie_marszu_widoczne_w_bramce_kolejnego_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::smierc_miedzy_krokami_konczy_marsz ... ok
+test domain::siege_tactics_loop::march_incremental_tests::sterownik_koniec_kroku_po_zegarach_i_done_w_tej_samej_klatce ... ok
+test domain::siege_tactics_loop::march_incremental_tests::strzal_z_pierwszego_wejscia_marszu_ma_czas_do_skutku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::strzal_z_wejscia_marszu_jest_zegarem_z_nominalnym_due ... ok
+test domain::siege_tactics_loop::march_incremental_tests::strzelec_koniec_bitwy_w_trakcie_kroku_bez_strzalu ... ok
+test domain::siege_tactics_loop::march_incremental_tests::marsz_strzelca_preludium_przy_wejsciu ... ok
+test domain::siege_tactics_loop::march_incremental_tests::trafienie_strzalu_w_fazie_zegarow_wg_due ... ok
+test domain::siege_tactics_loop::march_incremental_tests::strzelec_rozbicie_w_trakcie_marszu_widoczne_w_bramce_kolejnego_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::ucieczka_krok_po_kroku_zejscie_w_chwili_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::ucieczka_martwy_przed_wejsciem_bez_kroku ... ok
+test domain::siege_tactics_loop::march_incremental_tests::ucieczka_pole_z_chwili_wejscia ... ok
+test domain::siege_tactics_loop::march_incremental_tests::ucieczka_skutki_start_w_stanie_od_razu ... ok
+test domain::siege_tactics_loop::march_incremental_tests::ucieczka_smierc_w_trakcie_kroku_bez_zejscia ... ok
+test domain::siege_tactics_loop::march_incremental_tests::wejscie_w_zasieg_po_kroku_wola_ranged_action_od_nowa ... ok
+test domain::siege_tactics_loop::march_incremental_tests::ucieczka_ze_start_move_left_w_complete ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::czas_kroku_kwantyzowany_klatka ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::krok_w_tej_samej_chwili_co_zegar ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::krok_z_zegara_w_klatce_wg_nominalnego_due ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::marsz_oblezniczy_krok_po_przerwie_ma_klucz_due_przerwy ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::pozycja_po_kroku_synchronicznym_i_przed_krokiem_raf ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::przyszle_kroki_przy_rozbiciu_w_chwili_kroku ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::rozbicie_w_trakcie_marszu_nie_cofa_zwrotu_z_pozniejszego_kroku ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::trafienie_wiezy_czyta_os_celu_wg_due ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::wywolanie_ciala_zeruje_due_przerwy_poprzedniego_marszu ... ok
+test domain::siege_tactics_loop::plains_cell_tests::krok_przez_wyburzony_kafel_placi_koszt_rowniny ... ok
+test domain::siege_tactics_loop::pin3_timeline_tests::zegar_i_krok_w_tej_samej_chwili_krok_wygrywa ... ok
+test domain::siege_tactics_loop::plains_cell_tests::wyburzony_kafel_jest_rownina_jak_pin ... ok
+test domain::siege_tactics_loop::prod_tag_tests::advance_toward_outside_siege_atk_has_explicit_tag ... ok
+test domain::siege_tactics_loop::respeed_tests::cios_w_trakcie_wypadu_na_nowej_siatce_w_dol ... ok
+test domain::siege_tactics_loop::march_incremental_tests::jazda_c_flank_brak_kroku_skierowanego_konczy_bez_manewru ... ok
+test domain::siege_tactics_loop::respeed_tests::koniec_kroku_marszu_na_nowej_siatce ... ok
+test domain::siege_tactics_loop::respeed_tests::dwie_zmiany_druga_po_koncu_lunge_nie_rusza_settle ... ok
+test domain::siege_tactics_loop::respeed_tests::dwie_zmiany_w_jednym_ogonie_po_ciosie ... ok
+test domain::siege_tactics_loop::respeed_tests::krok_konczacy_aktywacje_na_nowej_siatce ... ok
+test domain::siege_tactics_loop::respeed_tests::ogon_wypadu_po_zmianie_przed_ciosem ... ok
+test domain::siege_tactics_loop::respeed_tests::plan_niezgodny_z_due_odrzucony ... ok
+test domain::siege_tactics_loop::respeed_tests::respeed_przy_tej_samej_klatce_tozsamosc ... ok
+test domain::siege_tactics_loop::respeed_tests::koniec_lunge_po_ciosie_na_nowej_siatce ... ok
+test domain::siege_tactics_loop::respeed_tests::plany_odpalonych_klockow_nie_zalegaja ... ok
+test domain::siege_tactics_loop::tower_target_tests::czas_rzeczywisty_faza_krokow_po_zegarach_tej_klatki ... ok
+test domain::siege_tactics_loop::tower_target_tests::nearest_in_range_wins_with_hp_tie_break ... ok
+test domain::siege_tactics_loop::tower_target_tests::no_target_in_range_returns_none ... ok
+test domain::siege_tactics_loop::tower_target_tests::target_is_chosen_at_shot_time_not_at_planning ... ok
+test domain::siege_tactics_loop::tower_target_tests::unit_without_cell_is_skipped ... ok
+test domain::siege_tactics_loop::tower_target_tests::wieza_czyta_os_celu_z_nominalnym_due_wystrzalu_i_trafienia ... ok
+test domain::siege_tactics_loop::tower_target_tests::wieza_w_locie_nominalny_due_a_land_at_z_siatki_klatki ... ok
+test domain::siege_tactics_unit::js_max0_zero_sign_tests::js_max0_zero_sign_jak_math_max ... ok
+test domain::siege_tactics_unit::tests::alive_rozni_sie_od_alive_a_na_removed_i_routed ... ok
+test domain::siege_tactics_unit::tests::js_max0_zachowuje_nan ... ok
+test domain::siege_tactics_unit::tests::nan_prog_ucieczki_daje_rozbicie ... ok
+test domain::siege_tactics_unit::tests::total_dead_nie_liczy_routed ... ok
+test domain::siege_turn::tests::attrition_applied_and_city_holds_when_above_half ... ok
+test domain::siege_turn::tests::first_starving_tick_records_start_without_attrition ... ok
+test domain::siege_turn::tests::food_helpers_follow_js_nullish_rules ... ok
+test domain::siege_turn::tests::food_positive_holds ... ok
+test domain::siege_turn::tests::no_garrison_sets_legacy_pending_not_surrender ... ok
+test domain::siege_turn::tests::surrender_without_attrition_when_already_below_half ... ok
+test domain::unit_replace_cost::tests::bez_postepu_max_hp_to_baza_zaokraglona ... ok
+test domain::unit_replace_cost::tests::weteran_i_parametry_dodawane_przed_jednym_mnozeniem ... ok
+test domain::unit_replace_wiring::tests::pay_stock_pomija_wartosci_niepoprawne ... ok
+test domain::unit_replace_wiring::tests::wektory_execute_przez_adapter_zgodne_z_webem ... ok
+test domain::unit_replace_wiring::tests::wektory_afford_przez_adapter_zgodne_z_webem ... ok
+test domain::victory::tests::eliminacja_i_przegrana_z_flaga ... ok
+test domain::victory::tests::flagi_stanu_domyslnie_bez_przegranej ... ok
+test domain::victory::tests::nauka_galaz_bez_wymogu_rakiety_jak_w_pinie ... ok
+test domain::victory::tests::nauka_nieosiagalna_bez_rakiety ... ok
+test domain::victory::tests::power_share_propaguje_nan_jak_math_max ... ok
+test domain::victory::tests::power_share_przycina_ujemne_w_sumie_i_w_mocy_gracza ... ok
+test domain::victory::tests::tech_scope_przycina_i_filtruje_epoki ... ok
+test domain::victory::tests::tryb_blokuje_sciezki ... ok
+test domain::war_turn_ai_ai::tests::gates_match_web_early_returns ... ok
+test domain::war_turn_ai_ai::tests::peace_gate_threshold_is_ten_turns ... ok
+test domain::war_turn_ai_ai::tests::war_pairs_sorted_and_upper_triangular ... ok
+test domain::victory::tests::fallback_deprecated_tylko_gdy_nowe_pola_brak ... ok
+test domain::victory::tests::dominacja_wymaga_ostatniej_epoki_i_progu_stricte ... ok
+test domain::playable::siege_battle_exit_tests::finish_z_bledem_zamyka_bitwe_bez_zmiany_stanu ... ok
+
+test result: ok. 214 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.95s
+
+     Running tests/ai_turn.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/ai_turn-f9dda1e2ce67c5c1)
+
+running 13 tests
+test command_wire_shape_is_stable_for_engine_integration ... ok
+test civilian_units_do_not_receive_combat_orders ... ok
+test hex_city_score_enemy_penalty_follows_threat_range_option ... ok
+test ai_turn_default_city_parameters_match_ai_params_json ... ok
+test planner_returns_production_then_actions_and_always_ends_the_turn ... ok
+test ai_turn_input_serde_round_trip_uses_json_map_entries ... ok
+test nearest_unreachable_enemy_city_is_skipped_for_a_reachable_target ... ok
+test planner_uses_deterministic_pathfinding_and_never_walks_through_mountains ... ok
+test production_matches_spec_priority_and_skips_already_built_buildings ... ok
+test planner_uses_dijkstra_weighted_terrain_costs_and_stable_tie_breaking ... ok
+test wounded_units_retreat_before_attacking ... ok
+test ranged_units_hold_back_when_an_enemy_city_is_close ... ok
+test settler_founds_only_on_a_qualifying_village_and_respects_city_spacing ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/assets_manifest.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/assets_manifest-2fc246cff647f3b5)
+
+running 13 tests
+test byte_sums_per_category_match_p1_11 ... ok
+test counts_per_extension_match_p1_11 ... ok
+test manifest_dest_paths_are_unique ... ok
+test manifest_has_header_and_428_data_rows ... ok
+test negative_validator_rejects_duplicate_dest ... ok
+test negative_parser_rejects_bad_header_and_columns ... ok
+test negative_validator_rejects_missing_file ... ok
+test negative_validator_rejects_wrong_sha ... ok
+test negative_validator_rejects_wrong_size ... ok
+test sha1_matches_known_vectors ... ok
+test no_files_outside_manifest_in_assets_dir ... ok
+test every_manifest_entry_exists_with_declared_size ... ok
+test every_entry_blob_sha1_matches_manifest_column ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+
+     Running tests/barbarian_land_phase_composition.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/barbarian_land_phase_composition-3b683e6c14d783bd)
+
+running 1 test
+test newly_spawned_land_camp_is_ticked_without_mutating_raw_map_owners ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/barbarian_raw_owner_boundary.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/barbarian_raw_owner_boundary-1f3e47f84e91d36d)
+
+running 1 test
+test raw_neutral_tile_can_be_inside_computed_city_territory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/barbarian_session_map_projection.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/barbarian_session_map_projection-36a0471c6d72a225)
+
+running 4 tests
+test rejects_missing_owner_instead_of_treating_it_as_known_neutral ... ok
+test rejects_terrain_without_a_confirmed_barbarian_mapping ... ok
+test rejects_owner_data_keyed_to_a_different_coordinate ... ok
+test projects_supported_terrain_and_explicit_raw_owner_with_session_coordinates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/barbarians.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/barbarians-badd6c88efa7be9d)
+
+running 10 tests
+test camp_destruction_removes_only_the_entered_camp ... ok
+test camp_spawning_is_deterministic_and_honours_city_and_camp_spacing ... ok
+test camp_tick_decrements_cooldown_and_respects_owned_unit_cap ... ok
+test camp_spawning_rejects_owned_and_permanently_cleared_hexes ... ok
+test empty_city_capture_is_hard_only_and_defenders_block_barbarians ... ok
+test naval_camps_are_purged_without_spawning_sea_peoples ... ok
+test rally_moves_multiple_units_toward_their_shared_camp ... ok
+test movement_prioritizes_retreat_then_adjacent_attack_then_nearest_target ... ok
+test barbarian_city_garrison_spawns_units_without_a_building_queue ... ok
+test state_round_trip_preserves_camp_identity_and_visit_memory ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bridge_add_player.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/bridge_add_player-9e843572ee2f2cc8)
+
+running 5 tests
+test bridge::new_game_catalog_bridge_tests::catalog_source_with_missing_civilization_pool_is_an_explicit_error ... ok
+test bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_rust_sources_without_mutating_or_emitting ... ok
+test bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_the_five_canonical_new_game_constants ... ok
+test bridge::new_game_catalog_bridge_tests::incomplete_catalog_source_is_an_explicit_error ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/bridge_contract.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/bridge_contract-e9dcf771afef5660)
+
+running 26 tests
+test bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test bridge::new_game_catalog_bridge_tests::catalog_source_with_missing_civilization_pool_is_an_explicit_error ... ok
+test bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_the_five_canonical_new_game_constants ... ok
+test bridge::new_game_catalog_bridge_tests::incomplete_catalog_source_is_an_explicit_error ... ok
+test bridge_invokes_mock_adapter_and_emits_only_for_mutations ... ok
+test bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_rust_sources_without_mutating_or_emitting ... ok
+test invalid_request_is_rejected_before_the_adapter_runs ... ok
+test every_command_serializes_with_its_wire_kind_and_round_trips ... ok
+test new_game_catalog_civ_availability_rejects_unpaired_inputs ... ok
+test failed_create_keeps_the_previous_session_generation_and_state ... ok
+test get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire ... ok
+test new_game_catalog_query_returns_confirmed_city_state_menu_helpers ... ok
+test new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_unknown_keys ... ok
+test new_game_catalog_roster_queries_pass_unknown_map_label_to_canonical_helpers ... ok
+test new_game_catalog_roster_queries_match_canonical_helpers_for_valid_inputs ... ok
+test new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_read_only ... ok
+test non_default_frontend_start_values_deserialize_into_the_rust_dto ... ok
+test new_game_catalog_world_queries_delegate_unknown_labels_to_canonical_helpers ... ok
+test new_game_catalog_world_queries_match_canonical_helpers_for_valid_inputs ... ok
+test real_engine_adapter_maps_domain_state_and_rejections ... ok
+test request_and_response_use_the_versioned_frontend_shape ... ok
+test siege_battle_commands_have_a_fixed_wire_shape_and_old_responses_are_unchanged ... ok
+test tauri_shell_wires_the_same_command_and_event_contract ... FAILED
+test session_generation_distinguishes_identical_starts_and_binds_render_reads ... ok
+test render_queries_through_real_adapter_answer_their_variant_without_events ... ok
+test new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_canonical_helper ... ok
+
+failures:
+
+---- tauri_shell_wires_the_same_command_and_event_contract stdout ----
+
+thread 'tauri_shell_wires_the_same_command_and_event_contract' (12822) panicked at tests/bridge_contract.rs:1330:5:
+assertion failed: TAURI_SHELL.contains("generate_handler![engine_command]")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tauri_shell_wires_the_same_command_and_event_contract
+
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `--test bridge_contract`

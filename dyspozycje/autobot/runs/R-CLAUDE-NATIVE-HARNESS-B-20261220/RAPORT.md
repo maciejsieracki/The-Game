@@ -9,3 +9,12 @@ BUILD: `npx vite build` rc=0.
 WYNIK próby 2 (run.log): create_session ×1 (status 200), render_session ×1 (200), wszystkie IPC 11; sessionId=rzymianie-959865; sessionGeneration=1 w odpowiedzi CreateSession, argumencie render_session i w mapie+ramce; mapa 8×5, ramka tura 1; SVG polygony=40 (=8×5), polyline=0, aria „Mapa 8 × 5, sessionGeneration 1”; h1 „Sesja utworzona przez Rust”. WERDYKT harnessu: PASS, rc=0. Po zakończeniu: brak procesów Xvfb/tauri-driver (civ-desktop zombie bez działania).
 NIE_ZMIERZONO: zrzut ekranu pod Xvfb może być starą klatką (znane ograniczenie); mapa to nadal placeholder 8×5 (MAPGEN-A w toku); Windows/WebView2.
 DEPLOY/PUSH: push gałęzi wip z dowodami — WYKONANO po zapisie.
+
+## Bramka cargo test przed FF parity-v2 (stan 9ffe82df5)
+- view-model: 119/0 (bez --locked — brak Cargo.lock w repo).
+- engine: 286 passed / 1 failed: `bridge_contract::tauri_shell_wires_the_same_command_and_event_contract` (oczekuje `generate_handler![engine_command]`, a lib.rs ma `[engine_command, render_session]` od CIV3).
+- client: 5/1 failed: `advance_turn_snapshot_matches_cpu_inputs_on_the_same_map` („get_render_map: sessionGeneration is required”).
+- Obie porażki są ISTNIEJĄCE na parity-v2 c1038bf29 (wip różni się w rust-port/src-tauri/src tylko dodanym testem data_civilizations.rs) — nie regresje. Temat naprawy w kolejce.
+- renderer / src-tauri: logi w tym katalogu (jeśli rc≠0 — patrz plik).
+## FF parity-v2
+c1038bf29 → 3c9696e87 (fast-forward, zgoda ECHO-ABC-20261220-B pkt 4 po PASS próby natywnej).
