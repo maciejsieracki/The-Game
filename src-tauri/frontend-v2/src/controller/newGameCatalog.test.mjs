@@ -34,6 +34,22 @@ function constants() {
   };
 }
 
+function matrixCell(overrides = {}) {
+  return {
+    paramLabel: 'Produkcja', formatted: '+10%', intensity: 0.5, visibleByDefault: true,
+    baselineFormatted: '0%', intensityLabel: 'Umiarkowana', parameterId: 'prod', domain: 'economy',
+    consumerStatus: 'ACTIVE', statusLabelPl: 'Aktywny', statusReasonPl: '', explanationPl: 'x',
+    label: 'POZYTYWNY', polarity: 'beneficial', ...overrides,
+  };
+}
+
+function matrixProfile(overrides = {}) {
+  return {
+    civilizationId: 'rome', civilizationName: 'Rome', parameterCount: 1, activeCount: 1, inactiveCount: 0,
+    cells: [matrixCell()], ...overrides,
+  };
+}
+
 function catalogFixture(overrides = {}) {
   return {
     civs: { cywilizacje: [{ ikonaId: 'rome' }] },
@@ -523,7 +539,7 @@ test('Rust query adapter maps clamp, matrix profile and per-civilization availab
       worldGenerationPreset: { resources: 'medium', rivers: 'medium', desert: 'medium', forest: 'medium', relief: 'medium' },
     },
     cityStatesCountClamped: 4,
-    civMatrixProfile: { civilizationId: 'rome', civilizationName: 'Rome', cells: [] },
+    civMatrixProfile: matrixProfile(),
     civAvailableAtEpoch: false,
   };
   const controlledTransport = {
@@ -586,4 +602,33 @@ test('Rust query adapter rejects incomplete availability inputs and mismatched o
   await assert.rejects(reader.load(), /unexpected civilization availability result/);
   assert.equal(reader.getState().status, 'error');
   assert.equal(calls, 1, 'a mismatched optional result is surfaced without an automatic retry');
+});
+
+test('civMatrixProfile runtime guard: valid passes, malformed shape is a contract error', async () => {
+  const load = (profile) => createNewGameCatalogReader({
+    source: 'TAURI',
+    async invoke(_c, { request }) { return catalogResponse(request, catalogFixture({ civMatrixProfile: profile })); },
+    async listen() { throw new Error('unused'); },
+  }, undefined, undefined, undefined, undefined, { civMatrixCivKey: 'rome' }).load();
+  const ok = await load(matrixProfile({ blockedReasonPl: 'powód' }));
+  assert.equal(ok.civMatrixProfile.cells.length, 1);
+  assert.equal(ok.civMatrixProfile.blockedReasonPl, 'powód');
+  const bad = [
+    matrixProfile({ civilizationName: undefined }),
+    matrixProfile({ parameterCount: '1' }),
+    matrixProfile({ activeCount: -1 }),
+    matrixProfile({ cells: {} }),
+    matrixProfile({ blockedReasonPl: 5 }),
+    matrixProfile({ cells: [matrixCell({ intensity: '0.5' })] }),
+    matrixProfile({ cells: [matrixCell({ intensity: NaN })] }),
+    matrixProfile({ cells: [matrixCell({ visibleByDefault: 1 })] }),
+    matrixProfile({ cells: [matrixCell({ paramLabel: undefined })] }),
+    matrixProfile({ cells: [matrixCell({ label: 'X' })] }),
+    matrixProfile({ cells: [matrixCell({ polarity: 'x' })] }),
+    matrixProfile({ cells: [null] }),
+  ];
+  for (const profile of bad) {
+    await assert.rejects(() => load(profile), /get_new_game_catalog: invalid civilization matrix/);
+  }
+  await assert.rejects(() => load(matrixProfile({ civilizationId: 'other' })), /missing or stale/);
 });
