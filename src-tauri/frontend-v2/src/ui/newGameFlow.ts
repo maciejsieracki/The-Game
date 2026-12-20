@@ -705,7 +705,7 @@ function civMedallionHtml(
   const size = variant === 'detail' ? 28 : 24;
   const dim = variant === 'detail' ? 58 : 52;
   const cls = 'tg-medallion' + (active ? ' tg-medallion--active' : '');
-  const border = kolorHex ? `border-color:${kolorHex};` : '';
+  const border = kolorHex ? `border-color:${escHtml(kolorHex)};` : '';
   const svg = civIconSvg(ikonaId, size);
   return `<span class="${cls}" style="width:${dim}px;height:${dim}px;flex-shrink:0;${border}">${svg}</span>`;
 }
@@ -1194,6 +1194,24 @@ function ensureStyles(): void {
 // Render
 // ---------------------------------------------------------------------------
 
+/** Escapowanie tekstu z katalogu Rust (nazwy, etykiety, wiersze podsumowania) przed wstawieniem do `innerHTML`. */
+function escHtml(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Jak `el`, ale treść jako `textContent` (dane z Rust nigdy nie są interpretowane jako HTML). */
+function elText(tag: string, cls: string, text: string): HTMLElement {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.textContent = text;
+  return n;
+}
+
 function el(tag: string, cls?: string, html?: string): HTMLElement {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -1245,10 +1263,10 @@ function currentStartPreview(): StartPreview | null {
 function appendKlasterBlock(parent: HTMLElement, preview: StartPreview): void {
   const block = el('div', 'klaster');
   block.appendChild(el('div', 'kh', '&#9670; Start w klastrze typu'));
-  block.appendChild(el('div', 'kv', 'Stolica: ' + preview.playerCapitalName));
+  block.appendChild(elText('div', 'kv', 'Stolica: ' + preview.playerCapitalName));
   const rivals = preview.sameTypeRivalNames.slice(0, 5).join(', ')
     + (preview.sameTypeRivalNames.length > 5 ? '…' : '');
-  block.appendChild(el('div', 'kv', 'Rywale (' + preview.sameTypeRivalCount + '): ' + rivals));
+  block.appendChild(elText('div', 'kv', 'Rywale (' + preview.sameTypeRivalCount + '): ' + rivals));
   if (preview.foreignTypesCount > 0) {
     block.appendChild(el('div', 'kv', 'Obce typy na mapie: ' + preview.foreignTypesCount));
   }
@@ -1301,8 +1319,8 @@ function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): 
   const summary = document.createElement('summary');
   summary.className = 'civ-matrix-cell-head';
   const head = summary;
-  head.appendChild(el('div', 'civ-matrix-cell-name', cell.paramLabel));
-  const badge = el('span', 'civ-matrix-cell-badge', cell.label);
+  head.appendChild(elText('div', 'civ-matrix-cell-name', cell.paramLabel));
+  const badge = elText('span', 'civ-matrix-cell-badge', cell.label);
   badge.dataset.label = cell.label;
   badge.setAttribute('aria-label', `Etykieta: ${cell.label}`);
   head.appendChild(badge);
@@ -1314,13 +1332,13 @@ function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): 
   const body = el('div', 'civ-matrix-cell-body');
 
   const meta = el('div', 'civ-matrix-cell-meta');
-  meta.appendChild(el('span', '', `Wartość: ${cell.formatted}`));
-  meta.appendChild(el('span', '', `Mediana Normal: ${cell.baselineFormatted}`));
-  meta.appendChild(el('span', '', `Siła: ${cell.intensityLabel} / 10`));
-  meta.appendChild(el('span', '', polarityLabelPl(cell.polarity)));
+  meta.appendChild(elText('span', '', `Wartość: ${cell.formatted}`));
+  meta.appendChild(elText('span', '', `Mediana Normal: ${cell.baselineFormatted}`));
+  meta.appendChild(elText('span', '', `Siła: ${cell.intensityLabel} / 10`));
+  meta.appendChild(elText('span', '', polarityLabelPl(cell.polarity)));
   body.appendChild(meta);
 
-  const status = el('div', 'civ-matrix-cell-status', cell.statusLabelPl);
+  const status = elText('div', 'civ-matrix-cell-status', cell.statusLabelPl);
   status.dataset.status = cell.consumerStatus;
   status.setAttribute('aria-label', `Status konsumenta: ${cell.statusLabelPl}`);
   body.appendChild(status);
@@ -1452,13 +1470,13 @@ function renderCivStep(host: HTMLElement): void {
   const available = civsForEpoch(selEpoch);
   const ep = EPOCHS.find(e => e.id === selEpoch);
   const epName = ep?.name ?? selEpoch;
-  host.appendChild(el('div', 'epoch-navhint', epName + ' — dostępnych cywilizacji: ' + available.length));
+  host.appendChild(elText('div', 'epoch-navhint', epName + ' — dostępnych cywilizacji: ' + available.length));
 
   const layout = el('div', 'civ-layout');
   const grid = el('div', 'civ-grid');
   for (const c of available) {
     const card = el('div', 'card' + (selCiv === c.id ? ' sel' : ''));
-    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class="cn">' + c.name + '</div>';
+    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
     card.addEventListener('click', () => { selCiv = c.id; markNewGamePrefsDirtyAndSave(); render(); });
     grid.appendChild(card);
   }
@@ -1474,7 +1492,7 @@ function renderCivStep(host: HTMLElement): void {
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + c.name + '</div><div class="civ-dmeta">Cywilizacja</div></div>';
+    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(c.name) + '</div><div class="civ-dmeta">Cywilizacja</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
     ds.appendChild(el('div', 'dlbl', 'Parametry cywilizacji'));
@@ -1495,7 +1513,7 @@ function renderCivStep(host: HTMLElement): void {
     }
     detail.appendChild(ds);
     if (c.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 Jednostka specjalna</div><div class="v">' + c.superJednostka + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 Jednostka specjalna</div><div class="v">' + escHtml(c.superJednostka) + '</div>'));
     }
     const preview = currentStartPreview();
     if (preview) appendKlasterBlock(detail, preview);
@@ -1575,7 +1593,7 @@ function renderSeat2Step(host: HTMLElement): void {
     const isPlayer1Civ = c.id === selCiv; // ABC-Q3: obrona w głębi — wyszarzone, nieklikalne.
     const isSel = selCiv2 === c.id;
     const card = el('div', 'card' + (isSel ? ' sel' : '') + (isPlayer1Civ ? ' disabled' : ''));
-    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + c.name + '</div>';
+    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
     if (isPlayer1Civ) {
       (card as HTMLElement).title = 'Cywilizacja fotela 1 — niedostępna dla fotela 2.';
     } else {
@@ -1595,7 +1613,7 @@ function renderSeat2Step(host: HTMLElement): void {
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + c2.name + '</div><div class="civ-dmeta">Cywilizacja fotela 2</div></div>';
+    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(c2.name) + '</div><div class="civ-dmeta">Cywilizacja fotela 2</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
     ds.appendChild(el('div', 'dlbl', 'Parametry cywilizacji'));
@@ -1606,7 +1624,7 @@ function renderSeat2Step(host: HTMLElement): void {
     }
     detail.appendChild(ds);
     if (c2.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 Jednostka specjalna</div><div class="v">' + c2.superJednostka + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 Jednostka specjalna</div><div class="v">' + escHtml(c2.superJednostka) + '</div>'));
     }
     appendCivMatrixProfile(detail, c2.id);
   }
@@ -1661,7 +1679,7 @@ function renderEpochStep(host: HTMLElement): void {
     const count = civsForEpoch(e.id).length;
     const ec = el('div', 'ec' + (hasCivs ? (selEpoch === e.id ? ' sel' : '') : ' lock'));
     const badge = hasCivs ? (count + ' cyw.') : 'Brak cywilizacji';
-    ec.innerHTML = '<div class="ec-icon">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class="en">' + e.name + '</div><div class="bdg">' + badge + '</div><div class="fl">' + e.flavor + '</div>';
+    ec.innerHTML = '<div class="ec-icon">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class="en">' + escHtml(e.name) + '</div><div class="bdg">' + escHtml(badge) + '</div><div class="fl">' + escHtml(e.flavor) + '</div>';
     if (hasCivs) {
       ec.addEventListener('click', () => {
         selEpoch = e.id;
@@ -1690,7 +1708,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
         const setting = mainGridExtraRows().find(x => x.key === key);
         if (!setting) continue;
         const row = el('div', 'srow');
-        row.innerHTML = '<div class="srow-hdr"><div class="srow-ic">' + settingIcon(key) + '</div><div class="sl">' + setting.lbl + '</div></div><div class="sctl"></div>';
+        row.innerHTML = '<div class="srow-hdr"><div class="srow-ic">' + settingIcon(key) + '</div><div class="sl">' + escHtml(setting.lbl) + '</div></div><div class="sctl"></div>';
         const hdr = row.querySelector('.srow-hdr') as HTMLElement;
         const infoIcon = makeInfoIcon(setting.hint);
         hdr.appendChild(infoIcon);
@@ -1717,7 +1735,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
       continue;
     }
     const row = el('div', 'srow');
-    row.innerHTML = '<div class="srow-hdr"><div class="srow-ic">' + settingIcon(s.key) + '</div><div class="sl">' + s.lbl + '</div></div><div class="sctl"></div>';
+    row.innerHTML = '<div class="srow-hdr"><div class="srow-ic">' + settingIcon(s.key) + '</div><div class="sl">' + escHtml(s.lbl) + '</div></div><div class="sctl"></div>';
     const hdr = row.querySelector('.srow-hdr') as HTMLElement;
     const infoIcon = makeInfoIcon(s.descs[s.idx] ?? '');
     hdr.appendChild(infoIcon);
@@ -1986,7 +2004,7 @@ function showAdvancedModal(): void {
   for (const row of rows) {
     const box = el('div', 'adv-row');
     const lblRow = el('div', 'adv-lbl-row');
-    lblRow.appendChild(el('span', 'adv-lbl', row.lbl));
+    lblRow.appendChild(elText('span', 'adv-lbl', row.lbl));
     lblRow.appendChild(makeInfoIcon(row.hint));
     box.appendChild(lblRow);
     const ctl = el('div', 'sctl');
@@ -2067,7 +2085,7 @@ function renderAiCivPicker(host: HTMLElement): void {
       const isSel = selAiCivIds.includes(c.id);
       const atCap = isAiCivCardDisabled(isSel, selAiCivIds.length, cap);
       const card = el('div', 'card' + (isSel ? ' sel' : '') + (atCap ? ' disabled' : ''));
-      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + c.name + '</div>';
+      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
       if (atCap) {
         (card as HTMLElement).title = 'Limit „Liczba cywilizacji” (' + cap + ') osiągnięty — zwiększ suwak albo odznacz inną cywilizację.';
       } else {
@@ -2125,7 +2143,7 @@ function renderSettStep(host: HTMLElement): void {
   if (preview) {
     const box = el('div', 'start-preview');
     box.appendChild(el('div', 'kh', 'Twój start (podgląd)'));
-    box.appendChild(el('div', 'kv', preview.modelLine));
+    box.appendChild(elText('div', 'kv', preview.modelLine));
     // Maciej 2026-07-24: bez prozy (modelDetail) — tylko zwięzła linia parametrów.
     host.appendChild(box);
   }
@@ -2373,7 +2391,7 @@ function renderGenStep(host: HTMLElement): void {
     }
   }
   const gp = el('div', 'gp');
-  gp.innerHTML = rows.map(r => '<div class="pr"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join('');
+  gp.innerHTML = rows.map(r => '<div class="pr"><span class="k">' + escHtml(r[0]) + '</span><span class="v">' + escHtml(r[1]) + '</span></div>').join('');
   wrap.appendChild(gp);
   host.appendChild(wrap);
   if (cfg?.previewAvailable === false) {

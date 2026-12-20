@@ -28,14 +28,13 @@ function isSessionGeneration(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
-/**
- * @param {number} attempt
- * @param {number} latestAttempt
- * @param {number} expectedGeneration
- * @param {RenderSessionSnapshot} result
- * @returns {boolean}
- */
-function shouldPresentRenderResult(attempt, latestAttempt, expectedGeneration, result) {
+/** Czy wynik renderu należy jeszcze zaprezentować (ta sama próba i ta sama generacja sesji). */
+function shouldPresentRenderResult(
+  attempt: number,
+  latestAttempt: number,
+  expectedGeneration: number,
+  result: RenderSessionSnapshot,
+): boolean {
   return attempt === latestAttempt
     && Number.isSafeInteger(expectedGeneration)
     && expectedGeneration > 0

@@ -8,7 +8,7 @@
  */
 import { createTauriTransport } from './transport.ts';
 import type { Transport } from './transport.ts';
-import type { CivMatrixProfileDto } from '../viewmodel/types.ts';
+import type { CivMatrixProfileDto, DensityTierDto } from '../viewmodel/types.ts';
 
 // The read-only envelope is intentionally local so the standalone Node test does
 // not load the broad commands module and its extensionless runtime imports.
@@ -59,11 +59,11 @@ export interface WorldDensityLabelsInput {
 }
 
 export interface WorldGenerationPresetDto {
-  resources: string;
-  rivers: string;
-  desert: string;
-  forest: string;
-  relief: string;
+  resources: DensityTierDto;
+  rivers: DensityTierDto;
+  desert: DensityTierDto;
+  forest: DensityTierDto;
+  relief: DensityTierDto;
 }
 
 /** Exact Rust query result for a world-type label and its density labels. */
@@ -180,13 +180,18 @@ function worldDensityLabelsFromUnknown(value: unknown, label: string): WorldDens
   };
 }
 
+/** Rust `DensityTier::key()` (`params.rs:94-100`): "low" | "medium" | "high". */
+function isDensityTier(value: unknown): value is DensityTierDto {
+  return value === 'low' || value === 'medium' || value === 'high';
+}
+
 function worldGenerationPresetFromUnknown(value: unknown): WorldGenerationPresetDto {
   if (!isRecord(value)
-    || typeof value.resources !== 'string'
-    || typeof value.rivers !== 'string'
-    || typeof value.desert !== 'string'
-    || typeof value.forest !== 'string'
-    || typeof value.relief !== 'string') {
+    || !isDensityTier(value.resources)
+    || !isDensityTier(value.rivers)
+    || !isDensityTier(value.desert)
+    || !isDensityTier(value.forest)
+    || !isDensityTier(value.relief)) {
     throw new Error('get_new_game_catalog: invalid world generation preset');
   }
   return {
@@ -381,7 +386,7 @@ function catalogFromResponse(
     };
   }
   if (extraQueries.cityStatesCountRaw !== undefined) dto.cityStatesCountClamped = clampedCount as number;
-  if (extraQueries.civMatrixCivKey !== undefined) dto.civMatrixProfile = matrixProfile as CivMatrixProfileDto;
+  if (extraQueries.civMatrixCivKey !== undefined) dto.civMatrixProfile = matrixProfile as unknown as CivMatrixProfileDto; // isRecord + civilizationId zweryfikowane wyżej; reszta kształtu = kontrakt Rust (jak dotąd)
   if (hasAvailabilityInput) dto.civAvailableAtEpoch = availableAtEpoch as boolean;
   return dto;
 }

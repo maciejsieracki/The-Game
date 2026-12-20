@@ -542,6 +542,8 @@ export type _SiegeError = Expect<
 >;
 
 // 6d. Koperty mostu (bridge.rs:190-225). Z2: zawężona `BridgeResponse` ma dokładny kształt.
+// `sessionGeneration?: number` odpowiada Rust `BridgeResponse.session_generation: Option<u64>` z
+// `#[serde(default, skip_serializing_if = "Option::is_none")]` (bridge.rs:661-664) → pole opcjonalne, camelCase.
 export type _EngineResult = Expect<
   Equal<
     EngineBridgeResult,
@@ -558,6 +560,7 @@ export type _EngineResponse = Expect<
       contractVersion: number;
       requestId: string;
       result: EngineBridgeResult;
+      sessionGeneration?: number;
       siegeBattle?: SiegeBattlePayload;
       saveGame?: string;
     }
@@ -570,6 +573,7 @@ export type _NarrowResponse = Expect<
       contractVersion: number;
       requestId: string;
       result: { kind: 'state'; state: unknown };
+      sessionGeneration?: number;
       siegeBattle?: SiegeBattlePayload;
       saveGame?: string;
     }
