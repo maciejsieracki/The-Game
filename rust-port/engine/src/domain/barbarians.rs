@@ -165,7 +165,9 @@ pub fn project_session_map_for_barbarians(
             PlayableTerrain::Plains if tile.passable => Terrain::Plains,
             PlayableTerrain::Hills if tile.passable => Terrain::Hills,
             PlayableTerrain::Plains | PlayableTerrain::Hills => {
-                return Err(SessionMapProjectionError::UnsupportedPassability(tile.terrain));
+                return Err(SessionMapProjectionError::UnsupportedPassability(
+                    tile.terrain,
+                ));
             }
             other => return Err(SessionMapProjectionError::UnsupportedTerrain(other)),
         };
@@ -586,7 +588,11 @@ pub fn spawn_and_tick_land_camps(
     all_units: &[BarbUnit],
 ) -> (Vec<BarbCamp>, Vec<BarbSpawn>) {
     let new_camps = spawn_camps_with_cleared(map, existing, cities, params, seed, cleared_hexes);
-    let camps = existing.iter().cloned().chain(new_camps).collect::<Vec<_>>();
+    let camps = existing
+        .iter()
+        .cloned()
+        .chain(new_camps)
+        .collect::<Vec<_>>();
     tick_camps(&camps, barb_units, all_units, map, params)
 }
 

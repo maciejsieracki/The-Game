@@ -55,7 +55,10 @@ fn rejects_missing_owner_instead_of_treating_it_as_known_neutral() {
     )
     .expect_err("missing owner is not neutral");
 
-    assert_eq!(error, SessionMapProjectionError::MissingRawOwner(coordinate));
+    assert_eq!(
+        error,
+        SessionMapProjectionError::MissingRawOwner(coordinate)
+    );
 }
 
 #[test]
@@ -84,6 +87,9 @@ fn rejects_terrain_without_a_confirmed_barbarian_mapping() {
         )
         .expect_err("terrain mapping is unresolved");
 
-        assert_eq!(error, SessionMapProjectionError::UnsupportedTerrain(terrain));
+        assert_eq!(
+            error,
+            SessionMapProjectionError::UnsupportedTerrain(terrain)
+        );
     }
 }
