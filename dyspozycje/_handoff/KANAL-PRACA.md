@@ -1,3 +1,11 @@
+## [2026-12-20 14:28 UTC] ROOT → RELEASE — FALA 1008 · MOVE-INF + ALLY-PW + WEB60-NUM
+
+STATUS: DEPLOY-ROBOCZA / REMOTE-READBACK-PASS — F1008 opublikowane w `origin/main` commit `25d47c9311c1879235dba013c6e85de034a9b7e8`; źródło `4530d9f56d570e0a350e7ed0e83a0168de5700a6`.
+- Zakres: wyłącznie cel nieprzejezdny, prezentacja salda sojuszu i 28 liczb Top3; bez innych tematów i marszu.
+- Bundle: MD5 `e99a9cd91463aaf7f340a649dd6c42d7`; SHA-256 `f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b`; `21,590,313` B. Final Control 4/4 PASS. GitHub Raw readback 14:28 UTC: bundle, START, manifest i trzy audio sidecary — 6/6 SHA-256 zgodne. Rollback do F1007 odczytany 11/11.
+- Nie wykonano ani nie deklaruje się pełnego gameplayu lub marszu.
+CZEKAM-NA: właściciel — ewentualny własny playtest w Roboczej; marsz pozostaje osobno.
+
 ﻿## [2026-12-20 13:10 UTC] ROOT → RELEASE — FALA 1007 · ADV-858 + EVENT-860
 
 STATUS: DEPLOY-ROBOCZA / REMOTE-READBACK-PASS — F1007 opublikowane w `origin/main` commit `550002ba20e858c8bd8e496e954815c252e42aee`; źródło `227336602d7ce51b7fafe630b75626928a6872da`.
