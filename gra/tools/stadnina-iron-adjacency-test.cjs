@@ -19,9 +19,11 @@ const ENTRY = path.resolve(__dirname, '.stadnina-iron-adjacency-entry.ts');
 const BUNDLE = path.resolve(__dirname, '.stadnina-iron-adjacency-bundle.cjs');
 
 fs.writeFileSync(ENTRY, `
-export { buildImprovementQualifier, hasBuiltOwnStudNeighbor, builtStudHexKeys } from ${JSON.stringify(SRC + '/map/improvement-build')};
+export { createImprovementBuildApi, buildImprovementQualifier, hasBuiltOwnStudNeighbor, builtStudHexKeys } from ${JSON.stringify(SRC + '/map/improvement-build')};
 export {
   isLivestockUnlockedForPlacement,
+  stadninaImperialKonUnlocked,
+  STADNINA_HORSE_COST,
   STADNINA_FREE_FROM_ERA,
 } from ${JSON.stringify(SRC + '/game/livestock-unlock')};
 export { buildHexContextTooltipHtml } from ${JSON.stringify(SRC + '/ui/hexContextTooltip')};
@@ -116,9 +118,27 @@ async function main() {
     ok(qual(2, 50, false, STUD_AT_CENTER)('stadnina', 1, 0) === false, 'epoka 2 + sąsiad + magazyn 50 -> NIE (era gate)');
     ok(qual(3, 49, false, STUD_AT_CENTER)('stadnina', 1, 0) === false, 'epoka 3 + sąsiad + magazyn 49 -> NIE (próg 50)');
     ok(qual(3, 50, false, STUD_AT_CENTER)('stadnina', 1, 0) === true, 'epoka 3 + sąsiad + magazyn DOKŁADNIE 50 -> TAK (próg >=)');
-    ok(qual(3, 0, true, STUD_AT_CENTER)('stadnina', 1, 0) === true, 'epoka 3 + sąsiad + trasa handlowa (magazyn 0) -> TAK');
+    ok(qual(3, 0, true, STUD_AT_CENTER)('stadnina', 1, 0) === false, 'epoka 3 + sąsiad + szlak, ale 0 Koni -> NIE (osobny koszt 50)');
+    ok(M.stadninaImperialKonUnlocked(true, 0) === true, 'kontrakt dostępu pozostaje: szlak odblokowuje dostęp niezależnie od zapasu');
     ok(qual(4, 50, false, STUD_AT_CENTER)('stadnina', 1, 0) === true, 'epoka 4 + sąsiad + magazyn 50 -> TAK');
     ok(qual(3, 0, false, STUD_AT_CENTER)('stadnina', 1, 0) === false, 'epoka 3 + sąsiad, bez odblokowania Konia -> NIE');
+  }
+
+  console.log('\n--- (3b) finalny callback UI: request dopiero przy 50 ---');
+  {
+    const selected = [];
+    const api49 = M.createImprovementBuildApi({ map, cityNodes, territoryNodes, playerOwnerIdNum: 0,
+      playerCivArchetype: 'rzym', playerEra: 3, researchedTechs: new Set(['Jeździectwo']),
+      horseStockAvailable: 49, tradeRouteKonUnlocked: true, placedImprovements: STUD_AT_CENTER },
+      { activeKey: 'stadnina', onSelect: (req) => selected.push(req) });
+    ok(api49.handleHexClick(1, 0) === null && selected.length === 0,
+      'handleHexClick: 49 + szlak + własny sąsiad nie tworzy requestu i nie wywołuje onSelect');
+    const api50 = M.createImprovementBuildApi({ map, cityNodes, territoryNodes, playerOwnerIdNum: 0,
+      playerCivArchetype: 'rzym', playerEra: 3, researchedTechs: new Set(['Jeździectwo']),
+      horseStockAvailable: 50, tradeRouteKonUnlocked: true, placedImprovements: STUD_AT_CENTER },
+      { activeKey: 'stadnina', onSelect: (req) => selected.push(req) });
+    ok(!!api50.handleHexClick(1, 0) && selected.length === 1,
+      'handleHexClick: 50 + szlak + własny sąsiad tworzy request i wywołuje onSelect');
   }
 
   console.log('\n--- (4) kolejka tury (pending) nie liczy się jako istniejąca stadnina ---');
@@ -186,6 +206,12 @@ async function main() {
     };
     ok(hasStadnina({ currentEra: 3, konImperialUnlocked: true, hasBuiltOwnStudNeighbor: true }) === true,
       'tooltip era 3 + Koń + sąsiad -> Stadnina TAK');
+    const routeCostCovered49 = 49 >= M.STADNINA_HORSE_COST && M.stadninaImperialKonUnlocked(true, 49);
+    const routeCostCovered50 = 50 >= M.STADNINA_HORSE_COST && M.stadninaImperialKonUnlocked(true, 50);
+    ok(hasStadnina({ currentEra: 3, konImperialUnlocked: routeCostCovered49, hasBuiltOwnStudNeighbor: true }) === false,
+      'tooltip: sam szlak + 49 Koni nie pokazuje Stadniny jako możliwej');
+    ok(hasStadnina({ currentEra: 3, konImperialUnlocked: routeCostCovered50, hasBuiltOwnStudNeighbor: true }) === true,
+      'tooltip: szlak + 50 Koni + sąsiad pokazuje Stadninę');
     ok(hasStadnina({ currentEra: 3, konImperialUnlocked: true, hasBuiltOwnStudNeighbor: false }) === false,
       'tooltip era 3 + Koń, bez sąsiada -> Stadnina NIE');
     ok(hasStadnina({ currentEra: 3, konImperialUnlocked: true }) === false,

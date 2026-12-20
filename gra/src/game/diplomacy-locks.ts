@@ -61,6 +61,8 @@ export interface DiplomacyActionLockContext {
   /** Czy nawiązano formalny kontakt dyplomatyczny (poza akcją '1'). */
   contact: boolean;
   atWar: boolean;
+  /** Active shared-war episode for this exact player/partner pair. */
+  wspolnaWojnaAktywna?: boolean;
   /** Relacja ogólna (Zaufanie + Respekt wg silnika, 0–200). */
   relTotal: number;
   zaufanie: number;
@@ -257,7 +259,9 @@ export function resolveDiplomacyActionLock(ctx: DiplomacyActionLockContext): Dip
     case '3': { // Sojusz wojskowy
       if (ctx.hasSojusz) return { locked: false, active: true, note: ALREADY_NOTE['3']! };
       if (ctx.atWar) return { locked: true, note: 'zablokowany — trwa wojna' };
-      const gate = dualGate(ctx.relTotal, ctx.zaufanie, ctx.progSojuszRelacja, ctx.progSojuszZaufanie);
+      const gate = ctx.wspolnaWojnaAktywna
+        ? zaufanieGate(ctx.progSojuszZaufanie, ctx.zaufanie)
+        : dualGate(ctx.relTotal, ctx.zaufanie, ctx.progSojuszRelacja, ctx.progSojuszZaufanie);
       if (gate) return gate;
       return { locked: false, note: '' };
     }

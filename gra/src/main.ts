@@ -1013,7 +1013,7 @@ import {
   improvementYieldForEra,
   resourceProductionAmountForEra,
 } from './game/terrain-improvements';
-import { isLivestockAllowed, isLamaDepositVisibleForCiv, hexHasHorseDeposit, stadninaImperialKonUnlocked } from './game/livestock-unlock';
+import { isLivestockAllowed, isLamaDepositVisibleForCiv, hexHasHorseDeposit, STADNINA_HORSE_COST, stadninaImperialKonUnlocked } from './game/livestock-unlock';
 import { hasBuiltOwnStudNeighbor } from './map/improvement-build';
 import { ikonaIdToBronzeCiv, type BronzeCiv } from './render/bronzeCity';
 import { buildSettlementModel } from './render/settlementModel';
@@ -5122,6 +5122,8 @@ async function boot(): Promise<void> {
         effectiveGameDifficultyForOwner(ownerId),
       );
       if (!item) return false;
+      // Isolated candidate fix: reject stale caller prices before any economic mutation.
+      if (koszt !== item.koszt) return false;
       // JEDNOSTKI-SUROWIEC-01 (Maciej 2026-07-24): jednostka konsumuje Surowiec/Surowiec (ilość)
       // z units.json Z PULI PAŃSTWA (civ-wide, suma po wszystkich miastach ownera) — dokładnie
       // tak samo jak koszt_surowce budynku (game/building-stock-cost.ts). Sprawdzane PRZED
@@ -7286,6 +7288,7 @@ async function boot(): Promise<void> {
         });
         hexWorkedForMagazyn = workedMap.has(hexKey);
       }
+      const tooltipHorseStock = citySurowceSumForOwner(ME()).kon ?? 0;
       return buildHexContextTooltipHtml({
         q: hexDetailHex.q,
         r: hexDetailHex.r,
@@ -7301,10 +7304,11 @@ async function boot(): Promise<void> {
         currentEra: player.era,
         // R-WEB-STABLE-STADNINA-ONLY-ON-HORSE-DEPOSIT-EARLY-ERAS-Q1: ta sama bramka Konia co silnik
         // (horseStockAvailable/tradeRouteKonUnlocked przy buildImprovementState, main.ts ~15667).
-        konImperialUnlocked: stadninaImperialKonUnlocked(
-          hasTradeRouteResourceAccess(tradeRouteResourceGrants, ME(), 'kon'),
-          citySurowceSumForOwner(0).kon ?? 0,
-        ),
+        konImperialUnlocked: tooltipHorseStock >= STADNINA_HORSE_COST
+          && stadninaImperialKonUnlocked(
+            hasTradeRouteResourceAccess(tradeRouteResourceGrants, ME(), 'kon'),
+            tooltipHorseStock,
+          ),
         // R-WEB-IRON-STUD-ADJACENCY-Q1: bezpośredni sąsiad = zbudowana stadnina we własnym terytorium (ta sama reguła co silnik).
         hasBuiltOwnStudNeighbor: hasBuiltOwnStudNeighbor({
           map,
@@ -29155,6 +29159,7 @@ async function boot(): Promise<void> {
         hasTradeTechOther: ownerHasTradeTech(ownerId),
         hasWymiana: hasWymianaTreaty(activeDeals, ME(), ownerId),
         hasSojusz,
+        wspolnaWojnaAktywna: isSharedWarActiveBetween(ownerId, ME()),
         // R-WEB-DIPLO-PEACE-WINNER-PROPOSAL-FLOW-Q1: ta sama para/orientacja co peaceProposalIsTooEarly (gracz → partner).
         // Ścieżka renderu: odczyt BEZ zapisu stempla wojny (diploWarStateForRead, nie diploWarStateFor).
         turnsAtWar: atWar ? diploWarStateForRead(ME(), ownerId).turnsAtWar : 0,

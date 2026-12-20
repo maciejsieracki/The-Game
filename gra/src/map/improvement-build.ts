@@ -1166,7 +1166,9 @@ function createQualifier(state: ImprovementBuildState, opts: ImprovementQualifie
           && (teren === TerenBazowy.Laka || teren === TerenBazowy.Rownina)
           && isLivestockAllowed(playerCivArchetype, key, playerEra)
           && isLivestockUnlockedForPlacement(key, hex, tradeRouteKonUnlocked, horseStockAvailable, playerEra,
-            hasBuiltOwnStudNeighbor(state, q, r, builtStudsAtStart));
+            hasBuiltOwnStudNeighbor(state, q, r, builtStudsAtStart))
+          // Dostęp przez szlak pozostaje dostępem, ale każda budowa poza złożem pobiera 50 Koni.
+          && (hexHasHorseDeposit(hex) || horseStockAvailable >= STADNINA_HORSE_COST);
         break;
       case 'droga':
         return TERENY_LADU.has(teren) && inPlayerTerritory(q, r) && isRoadQualified(q, r);

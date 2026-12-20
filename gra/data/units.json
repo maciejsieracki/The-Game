@@ -356,7 +356,7 @@
       },
       {
         "tytul": "Ruch 3 (5 w bitwie)",
-        "tekst": "Najszybsza jednostka tej partii, zdolna do szybkiego przemieszczania się i ucieczki przed zagrożeniem."
+        "tekst": "Zwiadowca ma Ruch 3, a jego ruch w bitwie wynosi 5."
       },
       {
         "tytul": "Brak zdolności bojowych",
@@ -863,7 +863,7 @@
     "Top3": [
       {
         "tytul": "Atak 8 i Obrona 10",
-        "tekst": "Najwyższy Atak w tej partii i Obrona zaraz za Falangą (10 wobec 12) — łącznie najmocniejszy profil bojowy, przewyższa Wojownika z mieczem i tarczą (Atak 6, Obrona 6) na obu osiach."
+        "tekst": "Bazowy atak wręcz wynosi 8, a bazowa obrona wręcz 10."
       },
       {
         "tytul": "Status Super-jednostki",
@@ -2914,8 +2914,8 @@
         "tekst": "Ma 14 pocisków, więcej niż Wojownik germański (4) czy Katapulta (10) — jedyna jednostka z tak dużym zapasem strzał w tej grupie."
       },
       {
-        "tytul": "Uderzenie wręcz tylko 2",
-        "tekst": "To najniższa wartość walki wręcz spośród jednostek nieoblężniczych tej partii — wymaga osłony piechoty przy bezpośrednim starciu."
+        "tytul": "Obrażenia broni wręcz 0",
+        "tekst": "Bazowe obrażenia broni wręcz wynoszą 0."
       }
     ]
   },
@@ -3199,8 +3199,8 @@
         "tekst": "Pole \"Super-jednostka\" = TAK i Klasa \"Super\" (jak u Evocati); limit to max 1 sztuka, tylko w stolicy, Koszt 0."
       },
       {
-        "tytul": "Hybryda wręcz/dystans",
-        "tekst": "Walczy wręcz (Uderzenie 7) i dodatkowo rzuca frameae (Atak dystansowy 4, 4 pociski) przed przejściem do walki wręcz — jedyna taka kombinacja wśród jednostek wręcz tej partii."
+        "tytul": "Walka wręcz i dystansowa",
+        "tekst": "Bazowe obrażenia broni wynoszą 5; atak dystansowy wynosi 4, a jednostka ma 4 pociski."
       },
       {
         "tytul": "Bonus vs Mount +50% — remis z Wojownikiem szekelesz",
@@ -3497,12 +3497,12 @@
         "tekst": "Atakuje z 6 heksów, więcej niż Łucznik akadyjski (4) i Wojownik germański (2) — może razić mur zza linii wroga."
       },
       {
-        "tytul": "Health tylko 1000 — najniższe wśród 4 jednostek oblężniczych tej partii",
-        "tekst": "Ma najmniej punktów zdrowia spośród machin oblężniczych (Taran 2800, Taran okuty 3000, Wieża oblężnicza 3600) — krucha i wymaga osłony."
+        "tytul": "wallAttack 16",
+        "tekst": "Wartość wallAttack wynosi 16; to pole opisuje atak przeciw murom."
       },
       {
-        "tytul": "Słaba w zwarciu",
-        "tekst": "Pancerz 0 (remis z Berserkerem germańskim, najniższa wartość w tej partii) — burzy mury z dystansu, ale nie nadaje się do bezpośredniej walki."
+        "tytul": "Pancerz 0",
+        "tekst": "Bazowe pole armor wynosi 0."
       }
     ]
   },
@@ -3792,8 +3792,8 @@
         "tekst": "Osiąga Ruch 4, remisując z Rydwanem celtyckim — to najwyższa wartość ruchu spośród wszystkich 13 jednostek tej partii."
       },
       {
-        "tytul": "Health zaledwie 34 — najniższe w całej tej partii",
-        "tekst": "Ma najmniej punktów zdrowia spośród wszystkich 13 jednostek tej partii — krucha mimo ofensywnej siły uderzenia."
+        "tytul": "Pancerz 10",
+        "tekst": "Bazowe pole Pancerz wynosi 10."
       }
     ]
   },
@@ -3928,8 +3928,8 @@
         "tekst": "Zasięg ataku 4 heksy — jedyna taka wartość wśród jednostek z atakiem dystansowym w tej partii, bez remisu (Konnica łucznicza asyryjska ma 2)."
       },
       {
-        "tytul": "Najniższe Health w partii",
-        "tekst": "16 punktów Health — najniższa wartość spośród wszystkich 12 jednostek tej partii, bez remisu."
+        "tytul": "Pociski 14",
+        "tekst": "Jednostka ma zapisane 14 pocisków."
       },
       {
         "tytul": "Wzmocniona jednostka specjalna",
@@ -3994,16 +3994,16 @@
     "Opis": "Elitarny słowiański wojownik pieszy, uderzeniowy w walce wręcz, ale lżej opancerzony niż inne elitarne piechoty tej partii. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz. Zasięg wręcz: 1; rzut: siła 4, 2 pociski; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
-        "tytul": "Wysoki atak, ale nie najwyższy",
-        "tekst": "Atak 8 — remis z Garnizonem Harappy i Rydwanem Kapadokijskim; najwyższy w partii (9) mają tylko Gwardia hetycka i Gwardia Ishtar."
+        "tytul": "Atak 7",
+        "tekst": "Bazowy atak wręcz Drużynnika wynosi 7."
       },
       {
         "tytul": "Najlżejszy pancerz wśród piechoty",
         "tekst": "Pancerz 3 — najniższa wartość spośród pieszych jednostek tej partii (pozostała piechota ma 4-5); dorównują mu tylko jednostki konne."
       },
       {
-        "tytul": "Uderzenie 7",
-        "tekst": "Remis z Garnizonem Harappy; wyżej w partii są Gwardia hetycka i Gwardia Ishtar (8), a najwyżej Rydwan Kapadokijski (9)."
+        "tytul": "Obrażenia broni 6",
+        "tekst": "Bazowe obrażenia broni Drużynnika wynoszą 6."
       }
     ]
   },
@@ -4138,12 +4138,12 @@
         "tekst": "Obrona 9 — jedyna taka wartość spośród 12 jednostek tej partii, bez remisu."
       },
       {
-        "tytul": "Najwyższe Health, z remisem",
-        "tekst": "Health 40 — remis z Gwardią hetycką; to wspólne maksimum tej partii."
+        "tytul": "Health 40 — remis z Gwardią hetycką",
+        "tekst": "Strażnik bram Harappy i Gwardia hetycka mają po 40 bazowego health; to remis, nie maksimum kohorty."
       },
       {
-        "tytul": "Pancerz 5",
-        "tekst": "Remis z Garnizonem Harappy, Piechotą hetycką, Gwardią hetycką i Gwardią Ishtar — wspólne maksimum pancerza w tej partii."
+        "tytul": "Pancerz 5 — wspólny z czterema jednostkami",
+        "tekst": "Pancerz wynosi 5, podobnie jak u Garnizonu Harappy, Piechoty hetyckiej, Gwardii hetyckiej i Gwardii Ishtar; trzy jednostki konne mają po 6."
       }
     ]
   },
@@ -4212,8 +4212,8 @@
         "tekst": "Remis ze Strażnikiem bram Harappy i Piechotą hetycką — wspólna cecha wszystkich włóczników tej partii."
       },
       {
-        "tytul": "Niskie Health",
-        "tekst": "Health 24 — remis z Wojownikiem babilońskim jako jedna z niższych wartości w partii (najniższa to 16 u Łucznika asyryjskiego)."
+        "tytul": "Health 24 — remis z Wojownikiem babilońskim",
+        "tekst": "Piechota induska i Wojownik babiloński mają po 24 bazowego health."
       }
     ]
   },
@@ -4352,8 +4352,8 @@
         "tekst": "Ruch 5 — jedyna taka wartość, bez remisu (drugie miejsce: 4, dzielone przez Konnicę łuczniczą asyryjską i Jeźdźca z oszczepami)."
       },
       {
-        "tytul": "Krucha obrona",
-        "tekst": "Obrona 3 — remis z Konnicą łuczniczą asyryjską jako najniższa wartość w tej partii."
+        "tytul": "Obrona 6",
+        "tekst": "Bazowa obrona wręcz wynosi 6; Konnica łucznicza asyryjska ma 4."
       }
     ]
   },
@@ -4488,12 +4488,12 @@
         "tekst": "Bazowy Atak wynosi 7."
       },
       {
-        "tytul": "Najwyższe Health, z remisem",
-        "tekst": "Health 40 — remis ze Strażnikiem bram Harappy jako wspólne maksimum tej partii."
+        "tytul": "Health 40 — remis ze Strażnikiem bram Harappy",
+        "tekst": "Gwardia hetycka i Strażnik bram Harappy mają po 40 bazowego health; to remis, nie maksimum kohorty."
       },
       {
-        "tytul": "Najwyższa fieldPower w partii",
-        "tekst": "fieldPower 40 — jedyna taka wartość, bez remisu (najbliżej: Gwardia Ishtar, 39,5)."
+        "tytul": "fieldPower 40",
+        "tekst": "Zapisane pole fieldPower wynosi 40; Gwardia Ishtar ma 39,5."
       }
     ]
   },
@@ -4628,8 +4628,8 @@
         "tekst": "Bazowy Atak 6 i Obrona 5; wartości są równe wartościom Piechoty induskiej."
       },
       {
-        "tytul": "Health 24",
-        "tekst": "Remis z Piechotą induską jako jedna z niższych wartości w partii (najniższa to 16 u Łucznika asyryjskiego)."
+        "tytul": "Health 24 — remis z Piechotą induską",
+        "tekst": "Wojownik babiloński i Piechota induska mają po 24 bazowego health."
       },
       {
         "tytul": "Jednostka bazowa",
@@ -5118,8 +5118,8 @@
         "tekst": "Ruch 4 — najwyższa wartość spośród wszystkich 11 jednostek tej partii, bez remisu (drugie miejsce: Miecznik galijski, 3)."
       },
       {
-        "tytul": "Najniższy Atak w partii",
-        "tekst": "Atak 5 — najniższa wartość w partii, bez remisu; okupiona wysoką mobilnością i zwinnością na polu bitwy."
+        "tytul": "Atak 5",
+        "tekst": "Bazowy atak wręcz wynosi 5."
       },
       {
         "tytul": "Bonus vs Mount 50%",
@@ -5324,8 +5324,8 @@
     "Opis": "Sumeryjska formacja muru tarcz, najbardziej defensywna jednostka tej partii, poświęcająca atak i mobilność na rzecz niezłomnej obrony.",
     "Top3": [
       {
-        "tytul": "Druga Obrona w partii",
-        "tekst": "Obrona 10 — druga wartość spośród jednostek tej partii (razem z Hieros Lochos), zaraz za Falangą (12)."
+        "tytul": "Obrona 10",
+        "tekst": "Bazowa obrona wręcz wynosi 10."
       },
       {
         "tytul": "Najwyższy Pancerz w partii",
