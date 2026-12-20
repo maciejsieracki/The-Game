@@ -1,0 +1,90 @@
+[
+  {
+    "status": 200,
+    "t": 1797783491846,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vg91-2\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1417550 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vg91-2\",\"command\":{\"kind\":\"get_new_game_catalog\",\"map_size_menu_label\":\"Standardowy\",\"start_epoch_id\":\"kamien\",\"world_type_menu_label\":\"Kontynenty\",\"world_density_labels\":{\"resources\":\"Normalnie\",\"rivers\":\"Normalnie\",\"desert\":\"Normalnie\",\"forest\":\"Normalnie\",\"relief\":\"Normalnie\"},\"city_states_count_raw\":6,\"civ_matrix_civ_key\":\"rzymianie\",\"civ_start_epochs\":[\"kamien\"],\"civ_selected_epoch_id\":\"kamien\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1417550
+  },
+  {
+    "status": 200,
+    "t": 1797783492047,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-3\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353721 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-3\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"kamien\"],\"civ_selected_epoch_id\":\"braz\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353721
+  },
+  {
+    "status": 200,
+    "t": 1797783492050,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-4\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353721 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-4\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"kamien\"],\"civ_selected_epoch_id\":\"zelazo\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353721
+  },
+  {
+    "status": 200,
+    "t": 1797783492050,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-5\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353722 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-5\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"braz\"],\"civ_selected_epoch_id\":\"kamien\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353722
+  },
+  {
+    "status": 200,
+    "t": 1797783492050,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-6\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353721 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-6\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"braz\"],\"civ_selected_epoch_id\":\"braz\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353721
+  },
+  {
+    "status": 200,
+    "t": 1797783492050,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-7\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353721 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-7\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"braz\"],\"civ_selected_epoch_id\":\"zelazo\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353721
+  },
+  {
+    "status": 200,
+    "t": 1797783492050,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-8\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353722 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-8\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"zelazo\"],\"civ_selected_epoch_id\":\"kamien\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353722
+  },
+  {
+    "status": 200,
+    "t": 1797783492053,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-9\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"re…[ucięte do 600 z 1353722 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-9\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"zelazo\"],\"civ_selected_epoch_id\":\"braz\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353722
+  },
+  {
+    "status": 200,
+    "t": 1797783492053,
+    "res": "{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-10\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-42\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Normalna\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":42,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":6,\"cityStatesCount\":6,\"worldDensity\":{\"r…[ucięte do 600 z 1353722 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"new-game-catalog-mxw1vgen-10\",\"command\":{\"kind\":\"get_new_game_catalog\",\"civ_start_epochs\":[\"zelazo\"],\"civ_selected_epoch_id\":\"zelazo\"}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1353722
+  },
+  {
+    "status": 200,
+    "t": 1797783494257,
+    "res": "{\"contractVersion\":1,\"requestId\":\"v2-mxw1vi40-1\",\"result\":{\"kind\":\"state\",\"state\":{\"stateVersion\":1,\"sessionId\":\"rzymianie-13732\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"rivals\":6,\"speed\":\"Standardowa\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":13732,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":7,\"cityStatesCount\":6,\"worldDensity\":{\"resourc…[ucięte do 600 z 1300348 B]",
+    "body": "{\"request\":{\"contractVersion\":1,\"requestId\":\"v2-mxw1vi40-1\",\"command\":{\"kind\":\"create_session\",\"params\":{\"civId\":\"rzymianie\",\"civName\":\"Rzymianie\",\"epoch\":\"Epoka Kamienia\",\"epochId\":\"kamien\",\"difficulty\":\"Normalny\",\"mapSize\":\"Standardowy\",\"speed\":\"Standardowa\",\"worldType\":\"Kontynenty\",\"typSwiata\":\"kontynenty\",\"seed\":13732,\"mapQualityLabel\":\"Średnia\",\"mapQuality\":\"medium\",\"renderQualityLabel\":\"Średnia\",\"renderQuality\":\"medium\",\"mapDetailQualityLabel\":\"Średnia\",\"mapDetailQuality\":\"medium\",\"civTypesCount\":7,\"cityStatesCount\":6,\"worldDensity\":{\"resources\":\"medium\",\"rivers\":\"medium\",\"desert\":\"medium\",\"forest\":\"medium\",\"relief\":\"medium\"},\"worldDensityLabels\":{\"resources\":\"Normalnie\",\"rivers\":\"Normalnie\",\"desert\":\"Normalnie\",\"forest\":\"Normalnie\",\"relief\":\"Normalnie\"},\"landFractionPercent\":30,\"advanced\":{\"barbariansLevel\":\"normalny\",\"battleAlwaysManual\":true,\"victoryMode\":\"moc_i_dominacja\",\"buildingCostPace\":\"normalny\",\"kosztJednostekPace\":\"normalny\",\"wzrostLudnosciPace\":\"normalny\",\"ruchSwiataPace\":\"normalny\",\"landFractionPercent\":30,\"landFractionCustom\":false,\"cityStateDifficultyOverride\":\"normal\",\"cityLimitBase\":10},\"selectedAiCivIds\":[],\"villageRewardsEnabled\":true}}}}",
+    "url": "ipc://localhost/engine_command",
+    "resLen": 1300348
+  },
+  {
+    "status": 200,
+    "t": 1797783494623,
+    "res": "{\"sessionGeneration\":1,\"map\":{\"width\":168,\"height\":120,\"seed\":13732.0,\"hexes\":[{\"coord\":{\"q\":0,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":1,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":2,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":3,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":4,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":5,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":6,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzie\":[]},{\"coord\":{\"q\":7,\"r\":0},\"terenBazowy\":\"morze\",\"rzekaKrawedzi…[ucięte do 600 z 4944357 B]",
+    "body": "{\"sessionGeneration\":1}",
+    "url": "ipc://localhost/render_session",
+    "resLen": 4944357
+  }
+]
