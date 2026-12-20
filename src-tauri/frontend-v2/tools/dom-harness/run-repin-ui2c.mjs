@@ -13,7 +13,7 @@
  *   unitRecruitCard.ts   — wiersz w jednej linii (head/sub), `unitLabel`, `disabledReason`, `manpowerStatusTitle`, „brak N”.
  *
  * WEB:  moduły z URUCHOMIONEGO weba — `git archive origin/main gra/src gra/data` (`--web-dir`), pakowane `build.mjs`
- *       i WYKONANE w Chromium (Playwright `/opt/node-tools`, przeglądarka `/opt/pw-browsers/chromium-1194`), HTTP localhost.
+ *       i WYKONANE w Chromium (Playwright `/opt/node-tools`, przeglądarka z `/opt/pw-browsers` (autodetekcja)), HTTP localhost.
  * PORT: `src/ui/**` frontend-v2 (`--src`), ten sam `build.mjs`, ta sama instancja Chromium. Rolę „Rust” (producent DTO:
  *       `StaticCatalogDto`, `EmpireQueriesProvider`, `PerfDiagnosticsDto`, `UnitCardBadgesDto`, pola snapshotu v2) grają
  *       funkcje i dane TEGO SAMEGO weba (jak `run-hud-empire.mjs`, tylko na `origin/main`).
@@ -32,6 +32,7 @@
  *   node tools/dom-harness/run-repin-ui2c.mjs --web-dir <WEB_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--tmp-dir <dir>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -57,7 +58,7 @@ const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const WEB_DATA = join(resolve(WEB_DIR), 'gra/data');
 const OUT = argOf('--out');
 const PNG_DIR = argOf('--png-dir');
-const CHROMIUM = argOf('--chromium') ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROMIUM = detectChromium(argOf('--chromium'));
 const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
 const MODULES = ['hud', 'empireDetailPanel', 'empireDetailTypes', 'armyStackHud', 'unitRecruitCard'];
 for (const m of MODULES) {

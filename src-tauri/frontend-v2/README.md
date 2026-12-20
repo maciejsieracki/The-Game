@@ -101,3 +101,23 @@ The binary MUST embed the frontend, otherwise a debug build loads `devUrl` 127.0
 (or `cargo tauri build`); binary: `<target>/debug/civ-desktop`.
 Requirements, the PASS criterion and known limitations: `tools/native-harness/README.md`.
 It is not part of `npm run check` and needs the owner's consent to run against the real app.
+
+## DOM/Chromium harnesses (`tools/dom-harness/`)
+
+`npm run harness:newgame` compares the new-game wizard `src/ui/newGameFlow.ts` with the CURRENT web pin
+`86d510c66` (REPIN UI-2-F) via `run-repin-ui2f.mjs` (Chromium + Playwright from `/opt/node-tools`), with no manual
+arguments: the web tree is extracted with `git archive 86d510c66 gra/src gra/data` into `<tmp>/civ-newgame-pin-86d510c66`
+(cached; override with `--web-dir <dir>` or env `NEWGAME_PIN`), the browser is auto-detected. Extra flags are passed
+through (`--no-png`, `--only <scenario>`, `--out <file>`). Exit: 0 = no differences, 1 = differences, 2 = harness error.
+Until the expected-differences baseline lands (task HARNESS-NEWGAME-B) the exit code is 1: the known 99 differences in
+23 of 35 scenarios are port decisions (NOT_IMPLEMENTED settings shown as `disabled`, step 5 "create Rust session") and
+open parity questions (default `city_states_count`/`civ_types_count`).
+`npm run harness:newgame:mutate` runs the mutation test (`mutate-repin-ui2f.mjs`).
+
+Chromium detection (`tools/dom-harness/chromium-path.mjs`, used by `run-newgame-current.mjs` and all `run-repin-ui*.mjs`):
+`--chromium <path>` > env `CHROMIUM_PATH` > newest `chromium-<rev>/chrome-linux64/chrome` (or `chrome-linux/chrome`) under
+`PLAYWRIGHT_BROWSERS_PATH` / `/opt/pw-browsers` > `chromium_headless_shell-<rev>`. The old hard-coded `chromium-1194` path is gone.
+
+`npm run harness:newgame:edb8fb56` (and `:mutate`) is the HISTORICAL jsdom harness against the old pin `edb8fb56`
+(`--pin-dir <dir>` required). After REPIN UI-2-F it reports every case as different (1194/1194) — a stale-pin artefact,
+not a set of regressions; keep it only to reproduce the P5.7 r2 result.

@@ -17,7 +17,7 @@
  *   worldOverlayLayer.ts     kopia bajtowa (NOWY: `WORLD_OVERLAY_Z_INDEX`, warstwa nakładek świata pod UI)
  *
  * WEB:  `git archive 9b019a7d8 gra/src gra/data` (`--web-dir`), moduły spakowane `build.mjs`, wykonane w Chromium
- *       (Playwright `/opt/node-tools`, `/opt/pw-browsers/chromium-1194`), serwowane po HTTP z localhost.
+ *       (Playwright `/opt/node-tools`, `/opt/pw-browsers` (autodetekcja)), serwowane po HTTP z localhost.
  * PORT: `src/ui/**` frontend-v2 (`--src`), ten sam `build.mjs`, ta sama instancja Chromium.
  * Każda scena w dwóch oknach 1280×720 i 360×640 (deviceScaleFactor 1, `reducedMotion`), PRAWDZIWE zdarzenia przeglądarki.
  *
@@ -33,6 +33,7 @@
  *   node tools/dom-harness/run-repin-ui3a.mjs --web-dir <WEB3_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -57,7 +58,7 @@ const SRC = resolve(argOf('--src') ?? join(V2_ROOT, 'src'));
 const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const OUT = argOf('--out');
 const PNG_DIR = argOf('--png-dir');
-const CHROMIUM = argOf('--chromium') ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROMIUM = detectChromium(argOf('--chromium'));
 const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
 const ALL_KINDS = 'label,merge,pick,split,pause,chip,tabs,side,recruit,icon';
 const KINDS = new Set((argOf('--kinds') ?? ALL_KINDS).split(','));

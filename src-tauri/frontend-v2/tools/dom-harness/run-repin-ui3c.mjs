@@ -17,7 +17,7 @@
  * WEB:  moduły z URUCHOMIONEGO weba (`--web-dir`): zalecany katalog `WEB86U3` = `repin-ui2-overlay.mjs --pin-dir $WEB86
  *       --web-dir $WEB86 --web3-dir $WEB3` (web 86d510c66 + pliki UI-3 z 9b019a7d8 — partie B/D/E przepinają rozłączne pliki,
  *       ZAŁOŻENIE U3C-Z5); także pełny `git archive 9b019a7d8` (różnice wyłącznie z plików innych partii — raport informacyjny).
- *       Pakowane `build.mjs`, wykonane w Chromium (Playwright `/opt/node-tools`, `/opt/pw-browsers/chromium-1194`), HTTP localhost.
+ *       Pakowane `build.mjs`, wykonane w Chromium (Playwright `/opt/node-tools`, `/opt/pw-browsers` (autodetekcja)), HTTP localhost.
  *       Strona web liczy też DTO dla portu funkcjami weba („Rust”): `HexTooltipViewDto` (transkrypcja `hexContextTooltip.ts`
  *       9b019a7d8 — możliwe ulepszenia wg `hexHasHorseDeposit`/`hexHasRiverAccess`→`isHexNearRiver`), `StaticCatalogDto`,
  *       `EmpireQueriesProvider`, pola snapshotu v2 (jak `run-repin-ui2c.mjs`).
@@ -36,6 +36,7 @@
  *   node tools/dom-harness/run-repin-ui3c.mjs --web-dir <WEB_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>] [--tmp-dir <dir>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -61,7 +62,7 @@ const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const WEB_DATA = join(resolve(WEB_DIR), 'gra/data');
 const OUT = argOf('--out');
 const PNG_DIR = argOf('--png-dir');
-const CHROMIUM = argOf('--chromium') ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROMIUM = detectChromium(argOf('--chromium'));
 const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
 const ALL_KINDS = 'hex,unit,bm,emp,pix';
 const KINDS = new Set((argOf('--kinds') ?? ALL_KINDS).split(','));

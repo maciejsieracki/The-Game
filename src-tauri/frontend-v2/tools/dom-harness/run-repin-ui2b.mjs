@@ -37,6 +37,7 @@
  *        [--png-dir <dir>] [--kinds <lista>] [--tmp-dir <dir>] [--chromium <ścieżka>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -61,7 +62,7 @@ const SRC = resolve(argOf('--src') ?? join(V2_ROOT, 'src'));
 const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const OUT = argOf('--out');
 const PNG_DIR = argOf('--png-dir');
-const CHROMIUM = argOf('--chromium') ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROMIUM = detectChromium(argOf('--chromium'));
 const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
 const MODULES = ['aiOwnerProgressFrame', 'armyMergePanel', 'armySplitPanel', 'unitReplacePicker', 'siegeMapPanel', 'escapeOverlayStack'];
 const VIEWPORTS = [{ width: 1280, height: 720 }, { width: 360, height: 640 }];
