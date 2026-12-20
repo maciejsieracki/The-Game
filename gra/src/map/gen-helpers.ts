@@ -9211,6 +9211,55 @@ export function sortRiverPathsParentsFirst(
 ): { paths: RiverCoord[][]; kinds: RiverPathKind[] } {
   const accPaths: RiverCoord[][] = [];
   const accKinds: RiverPathKind[] = [];
+  // Woda oceaniczna zależy tylko od terenu (nie od tras) — liczona raz.
+  const ocean = oceanConnectedWaterKeys(hexes, width, height);
+  // Zbiór osiągalnych heksów rośnie przyrostowo: zasięg (buildOceanReachableRiverHexKeys) jest sumą zasięgów
+  // poszczególnych tras w tym samym grafie krawędzi, więc po przyjęciu trasy dorzucamy tylko jej nowe heksy.
+  // Wynik identyczny jak przeliczanie BFS dla całego prefiksu, ale bez kosztu O(n^2).
+  const reached = new Set<string>();
+  const isRiverHex = (k: string): boolean => !!hexes[k]?.rzeka?.obecna;
+  let finalMassByKey: Map<string, number> | null = null;
+  const massSizeAt = (k: string): number | undefined => {
+    if (!finalMassByKey) {
+      finalMassByKey = new Map<string, number>();
+      for (const mass of groupLandMassKeys(hexes)) {
+        for (const mk of mass) finalMassByKey.set(mk, mass.length);
+      }
+    }
+    return finalMassByKey.get(k);
+  };
+  const extendReached = (path: RiverCoord[], kind: RiverPathKind): void => {
+    if (!path?.length || !pathEndsAtSea(hexes, path, width, height, ocean)) return;
+    const eligibleShort = kind === 'short' && path.some((p) => {
+      const size = massSizeAt(hexKey(p.q, p.r));
+      return size != null && size >= 8
+        && (isRiverCoastStreamsLarge() || size <= RIVER_TREE_SHORT_STREAM_MAX_MASS);
+    });
+    if (kind !== 'main' && !eligibleShort) return;
+    const queue: string[] = [];
+    for (const p of path) {
+      const k = hexKey(p.q, p.r);
+      if (!isRiverHex(k) || reached.has(k)) continue;
+      reached.add(k);
+      queue.push(k);
+    }
+    let queueHead = 0;
+    while (queueHead < queue.length) {
+      const k = queue[queueHead++]!;
+      const { q, r } = parseHexKey(k);
+      const h = hexes[k];
+      if (!h?.rzeka?.krawedzie?.length) continue;
+      for (const edgeIdx of h.rzeka.krawedzie) {
+        const dir = HEX_DIRECTIONS[edgeIdx];
+        if (!dir) continue;
+        const nk = hexKey(q + dir[0], r + dir[1]);
+        if (isRiverHex(nk) && !reached.has(nk)) {
+          reached.add(nk);
+          queue.push(nk);
+        }
+      }
+    }
+  };
   let pending = r.paths.map((_, i) => i);
   while (pending.length > 0) {
     const next: number[] = [];
@@ -9218,9 +9267,12 @@ export function sortRiverPathsParentsFirst(
     for (const i of pending) {
       const p = r.paths[i]!;
       // Główne nie zależą od rodzica — zostają na swoim miejscu (bez względu na ujście na prefiksie).
-      if (r.kinds[i] === 'main' || pathHasValidRiverOutlet(hexes, p, accPaths, accKinds, width, height)) {
+      const hasOutlet = !!p?.length
+        && (pathEndsAtSea(hexes, p, width, height, ocean) || tributaryTouchesOceanReachable(p, reached));
+      if (r.kinds[i] === 'main' || hasOutlet) {
         accPaths.push(p);
         accKinds.push(r.kinds[i]!);
+        extendReached(p, r.kinds[i]!);
         progressed = true;
       } else {
         next.push(i);
