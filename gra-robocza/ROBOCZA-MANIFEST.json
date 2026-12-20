@@ -1,6 +1,6 @@
 {
-  "hubGeneratedAt": "2026-12-20 13:48",
-  "md5": "85d14834665e5cd3b54e1b4d5afdb719",
+  "hubGeneratedAt": "2026-12-20T14:16:11",
+  "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
   "sha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
   "sizeBytes": 21592447,
   "bundles": [
@@ -8,93 +8,93 @@
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=bitwa-duza",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=oblezenie-duze",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=mapa",
       "label": "Playtest: mapa świat",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=miasto",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=walka",
       "label": "Playtest: walka na mapie",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok",
       "label": "Playtest: odskok 3v3",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-obl",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-miasto",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "85d14834665e5cd3b54e1b4d5afdb719",
-      "sizeBytes": 21592447
+      "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
+      "sizeBytes": 21590313
     }
   ],
-  "wave": 1007,
-  "releaseState": "ROBOCZA FALA 1007 — RC",
-  "releaseScope": "FALA 1007 — ADV-858 + EVENT-860; wyłącznie zatwierdzone zmiany z exact source commit, bez kart i marszu.",
-  "buildStamp": "2026-12-20 13:48",
-  "generatedUTC": "2026-12-20T12:48:05Z",
-  "source": "227336602d7ce51b7fafe630b75626928a6872da",
-  "sourceTree": "34564a89c080800b789d93a27d939d80ba99e80c",
+  "wave": 1008,
+  "releaseState": "ROBOCZA FALA 1008 — RC",
+  "releaseScope": "FALA 1008 — wyłącznie cel nieprzejezdny, prezentacja salda sojuszu i 28 liczb Top3; tylko zatwierdzone zmiany dokładnego source commit, bez innych kart i marszu.",
+  "buildStamp": "2026-12-20 15:16",
+  "generatedUTC": "2026-12-20T14:16:11Z",
+  "source": "4530d9f56d570e0a350e7ed0e83a0168de5700a6",
+  "sourceTree": "a414630f699dd91fa82e111bf1d67a913d81b857",
   "preStamp": {
-    "md5": "e689ca113c089545b761f6b4e027ace3",
-    "sha256": "51332b7ce01871cbd395e789028c60d4be59ec426f40911701c7d4ce18f51b55",
-    "sizeBytes": 21592062
+    "md5": "8a5aa7cb44c186a8832555b487b49770",
+    "sha256": "6461ebeeb560e624f8cb032e3a15093a73cc8d5737de121945c08c2eb5cae0b3",
+    "sizeBytes": 21589922
   },
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "85d14834665e5cd3b54e1b4d5afdb719",
-  "bundleSha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
-  "bundleBytes": 21592447,
+  "bundleMd5": "e99a9cd91463aaf7f340a649dd6c42d7",
+  "bundleSha256": "f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b",
+  "bundleBytes": 21590313,
   "startMetadata": {
     "file": "START.html",
-    "md5": "0dc33e5b78156eb8b20072ebd2972db0",
-    "sha256": "c74a8ff14b16ff99dabf31e8cfe0a9df592d633b20a31d38ca072ce8a3cde0ef",
+    "md5": "706ad988d5f953178866c432ecbb623d",
+    "sha256": "706dbe2c18e422273ea1a10199b04b1a0ee3054a6a4401f49e476cefbaa8fe2a",
     "sizeBytes": 7002
   },
   "sidecars": [
@@ -118,43 +118,43 @@
     }
   ],
   "previousRelease": {
-    "md5": "a61260b87def9e991f6dc6e082309ee6",
-    "sha256": "93425420d9480f5143721a961a2f97cce225b660eb71abc7c78e1a845c4f1c9b",
-    "sizeBytes": 21595159,
-    "wave": 1006,
-    "publicationCommit": "c812edc641a608d87c7fbadd2a3f33084334058e"
+    "md5": "85d14834665e5cd3b54e1b4d5afdb719",
+    "sha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
+    "sizeBytes": 21592447,
+    "wave": 1007,
+    "publicationCommit": "3273240935c1ad7c05f52226aa07a6b904839ebd"
   },
   "immediatePreviousRelease": {
-    "md5": "a61260b87def9e991f6dc6e082309ee6",
-    "sha256": "93425420d9480f5143721a961a2f97cce225b660eb71abc7c78e1a845c4f1c9b",
-    "sizeBytes": 21595159,
-    "wave": 1006,
-    "publicationCommit": "c812edc641a608d87c7fbadd2a3f33084334058e"
+    "md5": "85d14834665e5cd3b54e1b4d5afdb719",
+    "sha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
+    "sizeBytes": 21592447,
+    "wave": 1007,
+    "publicationCommit": "3273240935c1ad7c05f52226aa07a6b904839ebd"
   },
   "rollbackPlan": {
-    "method": "Restore F1006 files via a new commit",
-    "previousPublicationCommit": "c812edc641a608d87c7fbadd2a3f33084334058e",
-    "previousBundleBytes": 21595159,
-    "previousBundleMd5": "a61260b87def9e991f6dc6e082309ee6",
-    "previousBundleSha256": "93425420d9480f5143721a961a2f97cce225b660eb71abc7c78e1a845c4f1c9b",
+    "method": "Restore F1007 files via a new commit",
+    "previousPublicationCommit": "3273240935c1ad7c05f52226aa07a6b904839ebd",
+    "previousBundleBytes": 21592447,
+    "previousBundleMd5": "85d14834665e5cd3b54e1b4d5afdb719",
+    "previousBundleSha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
     "restore": [
       {
         "file": "Gra-ROBOCZA.html",
-        "md5": "a61260b87def9e991f6dc6e082309ee6",
-        "sha256": "93425420d9480f5143721a961a2f97cce225b660eb71abc7c78e1a845c4f1c9b",
-        "sizeBytes": 21595159
+        "md5": "85d14834665e5cd3b54e1b4d5afdb719",
+        "sha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
+        "sizeBytes": 21592447
       },
       {
         "file": "START.html",
-        "md5": "6e7ffb37801b4dfaf879b2bd0604fce1",
-        "sha256": "ade758a1c8f1c055711267a4dbc6e4d133c8099861555604c71858d4da776eb5",
+        "md5": "0dc33e5b78156eb8b20072ebd2972db0",
+        "sha256": "c74a8ff14b16ff99dabf31e8cfe0a9df592d633b20a31d38ca072ce8a3cde0ef",
         "sizeBytes": 7002
       },
       {
         "file": "ROBOCZA-MANIFEST.json",
-        "md5": "62cdfb58a16c136cb3dfe79c96ab0a88",
-        "sha256": "c0c850f962dbbe1a4d4fd9b744f4ab1f827d69f87a8b3103e11d5e78326fd9c4",
-        "sizeBytes": 9370
+        "md5": "0d7610976a89a947b7a8ee36dd621f6c",
+        "sha256": "2a49e8e33a5bd658987e73b622da5af5adb843eb098cbdfd33f07a0fa343cf57",
+        "sizeBytes": 7653
       },
       {
         "file": "audio-pack-1.js",
@@ -207,12 +207,22 @@
     ]
   },
   "approvedCards": [
-    "ADV-858",
-    "EVENT-860"
+    "cel nieprzejezdny",
+    "prezentacja salda sojuszu",
+    "28 liczb Top3"
   ],
   "publishPlan": {
     "status": "RC ONLY",
-    "sourceCommit": "227336602d7ce51b7fafe630b75626928a6872da",
+    "sourceCommit": "4530d9f56d570e0a350e7ed0e83a0168de5700a6",
     "verifyMarker": "CIV-BUNDLE-MARKER-map-perf-20260705-c3"
+  },
+  "startHub": "START.html",
+  "build": {
+    "tool": "Vite 5.4.21",
+    "exitCode": 0,
+    "startedUTC": "2026-12-20T14:09:19Z",
+    "endedUTC": "2026-12-20T14:09:45Z",
+    "lockfileSha256": "d3d517c5ba26aed50ea886e811312061d036bcdc39561db1eaa218a05f82c676",
+    "outputBytes": 112949020
   }
 }
