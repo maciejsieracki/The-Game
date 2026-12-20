@@ -1,0 +1,579 @@
+{
+  "frame": {
+    "battle": null,
+    "cities": [],
+    "contractVersion": 2,
+    "fog": {
+      "state": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "hexState": [
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "las",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 42,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "droga_brukowana",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": true,
+        "improvementKey": "tarasy",
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": true,
+        "ulepszenia": [],
+        "ulepszenie": "brak",
+        "villagePresent": true,
+        "zloze": "zelazo"
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": [
+          "farma",
+          "droga"
+        ],
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 1,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null
+      }
+    ],
+    "overlays": {
+      "buildHighlight": {
+        "hexes": [],
+        "kind": "foundCity"
+      },
+      "cultureRange": null,
+      "okolica": null,
+      "pathRoute": null,
+      "reachable": [],
+      "religionRange": null,
+      "selection": null,
+      "tradeRoutes": [],
+      "workerFields": []
+    },
+    "owners": [],
+    "reveal": {
+      "revealAllLand": false,
+      "riverRevealKeys": [
+        {
+          "q": 1,
+          "r": 1
+        }
+      ]
+    },
+    "sieges": [],
+    "stacks": {
+      "badgeByRepId": [],
+      "goldDeficitRepIds": [],
+      "starvingRepIds": [],
+      "visibleIds": [],
+      "vitalsByRepId": []
+    },
+    "territory": {
+      "byOwner": []
+    },
+    "turn": 7,
+    "units": [],
+    "viewer": {
+      "fogActive": true,
+      "ownerId": 0
+    },
+    "wonders": []
+  },
+  "map": {
+    "height": 4,
+    "hexes": [
+      {
+        "coord": {
+          "q": 0,
+          "r": 0
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 1,
+          "r": 0
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 2,
+          "r": 0
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 3,
+          "r": 0
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "gory"
+      },
+      {
+        "coord": {
+          "q": 4,
+          "r": 0
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "morze"
+      },
+      {
+        "coord": {
+          "q": 5,
+          "r": 0
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "morze"
+      },
+      {
+        "coord": {
+          "q": 0,
+          "r": 1
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 1,
+          "r": 1
+        },
+        "rzekaKrawedzie": [
+          0,
+          3,
+          5
+        ],
+        "terenBazowy": "rownina"
+      },
+      {
+        "coord": {
+          "q": 2,
+          "r": 1
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "rownina"
+      },
+      {
+        "coord": {
+          "q": 3,
+          "r": 1
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "gory"
+      },
+      {
+        "coord": {
+          "q": 4,
+          "r": 1
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "morze"
+      },
+      {
+        "coord": {
+          "q": 5,
+          "r": 1
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "pustynia"
+      },
+      {
+        "coord": {
+          "q": 0,
+          "r": 2
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "wzgorza"
+      },
+      {
+        "coord": {
+          "q": 1,
+          "r": 2
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "wzgorza"
+      },
+      {
+        "coord": {
+          "q": 2,
+          "r": 2
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "wzgorza"
+      },
+      {
+        "coord": {
+          "q": 3,
+          "r": 2
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "wzgorza"
+      },
+      {
+        "coord": {
+          "q": 4,
+          "r": 2
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "polarny"
+      },
+      {
+        "coord": {
+          "q": 5,
+          "r": 2
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "polarny"
+      },
+      {
+        "coord": {
+          "q": 0,
+          "r": 3
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "plytkie_morze"
+      },
+      {
+        "coord": {
+          "q": 1,
+          "r": 3
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 2,
+          "r": 3
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 3,
+          "r": 3
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 4,
+          "r": 3
+        },
+        "rzekaKrawedzie": [],
+        "terenBazowy": "laka"
+      },
+      {
+        "coord": {
+          "q": 5,
+          "r": 3
+        },
+        "rzekaKrawedzie": [
+          2
+        ],
+        "terenBazowy": "laka"
+      }
+    ],
+    "riverRenderPaths": [
+      [
+        {
+          "q": 1,
+          "r": 1
+        },
+        {
+          "q": 2,
+          "r": 1
+        }
+      ]
+    ],
+    "rivers": [
+      {
+        "hexes": [
+          {
+            "q": 1,
+            "r": 1
+          },
+          {
+            "q": 2,
+            "r": 1
+          }
+        ],
+        "kind": null
+      }
+    ],
+    "seed": 13732.0,
+    "width": 6
+  },
+  "sessionGeneration": 5
+}

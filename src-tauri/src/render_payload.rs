@@ -225,6 +225,15 @@ fn rle<T: Copy + PartialEq>(values: impl Iterator<Item = T>, code: impl Fn(T) ->
 /// Encodes the static map into its compact form.
 #[must_use]
 pub fn encode_map(map: &MapViewDto) -> CompactMap {
+    // Contract §1.4: `coord` is derived by the decoder from the index, so it must match.
+    debug_assert!(
+        map.hexes.iter().enumerate().all(|(i, hex)| {
+            let width = map.width.max(1) as usize;
+            i32::try_from(i % width).ok() == Some(hex.coord.q)
+                && i32::try_from(i / width).ok() == Some(hex.coord.r)
+        }),
+        "hexes must be in r-major order with coord == (i % width, i / width)"
+    );
     let mut dict: Vec<Terrain> = Vec::new();
     let mut dict_index = |terrain: Terrain| -> u32 {
         let position = dict
@@ -434,6 +443,16 @@ pub fn encode_session(
     map: &MapViewDto,
     frame: &RenderLayersDto,
 ) -> CompactRenderSession {
+    debug_assert_eq!(
+        frame.hex_state.len(),
+        map.hexes.len(),
+        "hexState is parallel to map.hexes"
+    );
+    debug_assert_eq!(
+        map.hexes.len() as u64,
+        u64::from(map.width) * u64::from(map.height),
+        "map.hexes covers width * height"
+    );
     CompactRenderSession {
         format: COMPACT_FORMAT,
         session_generation,
@@ -455,4 +474,153 @@ pub fn decode_session(
     let map = decode_map(&session.map)?;
     let frame = decode_frame(&session.frame, map.hexes.len())?;
     Ok((map, frame))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::path::PathBuf;
+
+    /// Small hand-built session (6x4) exercising every sparse field, river edges, runs and fog.
+    fn small_session() -> (MapViewDto, RenderLayersDto) {
+        let terrains = [
+            "laka",
+            "laka",
+            "laka",
+            "gory",
+            "morze",
+            "morze", // r = 0
+            "laka",
+            "rownina",
+            "rownina",
+            "gory",
+            "morze",
+            "pustynia", // r = 1
+            "wzgorza",
+            "wzgorza",
+            "wzgorza",
+            "wzgorza",
+            "polarny",
+            "polarny", // r = 2
+            "plytkie_morze",
+            "laka",
+            "laka",
+            "laka",
+            "laka",
+            "laka", // r = 3
+        ];
+        let hexes: Vec<_> = terrains
+            .iter()
+            .enumerate()
+            .map(|(i, terrain)| {
+                let edges = match i {
+                    7 => json!([0, 3, 5]),
+                    23 => json!([2]),
+                    _ => json!([]),
+                };
+                json!({
+                    "coord": { "q": i % 6, "r": i / 6 },
+                    "terenBazowy": terrain,
+                    "rzekaKrawedzie": edges,
+                })
+            })
+            .collect();
+        let map: MapViewDto = serde_json::from_value(json!({
+            "width": 6, "height": 4, "seed": 13732.0,
+            "hexes": hexes,
+            "rivers": [{ "hexes": [{ "q": 1, "r": 1 }, { "q": 2, "r": 1 }], "kind": null }],
+            "riverRenderPaths": [[{ "q": 1, "r": 1 }, { "q": 2, "r": 1 }]],
+        }))
+        .expect("map json");
+        let mut hex_state: Vec<_> = (0..24)
+            .map(|_| serde_json::to_value(default_hex()).expect("default hex"))
+            .collect();
+        hex_state[3]["nakladka"] = json!("las");
+        hex_state[5]["ulepszenie"] = json!("droga_brukowana");
+        hex_state[5]["roadMask"] = json!(42);
+        hex_state[9]["ulepszenia"] = json!([]);
+        hex_state[9]["improvementKey"] = json!("tarasy");
+        hex_state[9]["zloze"] = json!("zelazo");
+        hex_state[9]["villagePresent"] = json!(true);
+        hex_state[9]["terraces"] = json!(true);
+        hex_state[9]["coveringImprovement"] = json!(true);
+        hex_state[10]["ulepszenia"] = json!(["farma", "droga"]);
+        hex_state[23]["roadMask"] = json!(1);
+        let fog: Vec<u8> = (0..24)
+            .map(|i| match i {
+                0..=5 => 2,
+                6..=8 | 23 => 1,
+                _ => 0,
+            })
+            .collect();
+        let frame: RenderLayersDto = serde_json::from_value(json!({
+            "contractVersion": 2,
+            "viewer": { "ownerId": 0, "fogActive": true },
+            "turn": 7,
+            "hexState": hex_state,
+            "fog": { "state": fog },
+            "owners": [], "cities": [], "units": [],
+            "stacks": {
+                "visibleIds": [], "badgeByRepId": [], "starvingRepIds": [],
+                "goldDeficitRepIds": [], "vitalsByRepId": []
+            },
+            "sieges": [], "wonders": [],
+            "territory": { "byOwner": [] },
+            "overlays": {
+                "cultureRange": null, "religionRange": null, "tradeRoutes": [],
+                "okolica": null, "workerFields": [], "reachable": [],
+                "buildHighlight": { "kind": "foundCity", "hexes": [] },
+                "selection": null, "pathRoute": null
+            },
+            "battle": null,
+            "reveal": { "revealAllLand": false, "riverRevealKeys": [{ "q": 1, "r": 1 }] },
+        }))
+        .expect("frame json");
+        (map, frame)
+    }
+
+    fn fixture_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("frontend-v2/src/rendering/fixtures")
+    }
+
+    /// Fixtures read by `frontend-v2/src/rendering/renderPayload.test.mjs`: the full `render_session`
+    /// response and the compact (`format: 2`) one for the same small session. Regenerate with
+    /// `RENDER_PAYLOAD_WRITE_FIXTURES=1 cargo test -p civ-desktop render_payload`.
+    #[test]
+    fn frontend_fixtures_match_encoder() {
+        let (map, frame) = small_session();
+        let generation = 5_u64;
+        let full = json!({ "sessionGeneration": generation, "map": map, "frame": frame });
+        let compact =
+            serde_json::to_value(encode_session(generation, &map, &frame)).expect("compact json");
+        let (back_map, back_frame) =
+            decode_session(&serde_json::from_value(compact.clone()).expect("compact parses"))
+                .expect("decode");
+        assert_eq!(back_map, map);
+        assert_eq!(back_frame, frame);
+
+        let render = |value: &serde_json::Value| {
+            let mut text = serde_json::to_string_pretty(value).expect("pretty");
+            text.push('\n');
+            text
+        };
+        let dir = fixture_dir();
+        let files = [
+            ("render-session-full.json", render(&full)),
+            ("render-session-compact.json", render(&compact)),
+        ];
+        if std::env::var_os("RENDER_PAYLOAD_WRITE_FIXTURES").is_some() {
+            std::fs::create_dir_all(&dir).expect("fixture dir");
+            for (name, text) in &files {
+                std::fs::write(dir.join(name), text).expect("write fixture");
+            }
+        }
+        for (name, text) in &files {
+            let on_disk = std::fs::read_to_string(dir.join(name)).unwrap_or_else(|_| {
+                panic!("missing fixture {name}; run with RENDER_PAYLOAD_WRITE_FIXTURES=1")
+            });
+            assert_eq!(&on_disk, text, "fixture {name} is stale");
+        }
+    }
 }
