@@ -1,0 +1,8 @@
+# Dispatch — R-CLAUDE-HARNESS-NEWGAME-B-20261220 (część B z 2) · runda 1/5
+Źródło: HARNESS-NEWGAME-A (zintegrowane; 35 scenariuszy, 99 różnic, rc=1) + rozpoznanie 1194. Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = <SHA commitu tego dispatchu>.
+GOAL: `npm run harness:newgame` daje rc=0, gdy jedyne różnice to OCZEKIWANE (udokumentowane) odstępstwa portu, i rc≠0 przy każdej nowej różnicy. Plik bazy (np. `tools/dom-harness/expected-newgame-diffs.json`) — każdy wpis: scenariusz, klucz/selektor różnicy, kategoria (NOT_IMPLEMENTED-disabled, krok „Utwórz sesję w Rust”, itp.), uzasadnienie z odwołaniem (rozpoznanie d98408f90 / 1194 / ECHO). Wpisy dopasowane ściśle (nie wildcard na cały scenariusz).
+NIE wpisuj do bazy różnic, które są prawdopodobnie BŁĘDEM portu — w szczególności domyślne `city_states_count`/`civ_types_count` 0 w porcie vs 1/2 w webie: wypisz je w raporcie jako „do naprawy” (zadanie Q27) i zostaw jako różnicę (wtedy rc≠0 jest uczciwy) ALBO oznacz w bazie kategorią `KNOWN_BUG` z odwołaniem do zadania, tak by raport harnessu wyświetlał je osobno — wybierz i uzasadnij.
+ALLOWLISTA: `src-tauri/frontend-v2/tools/dom-harness/**`, sekcja harnessów w `src-tauri/frontend-v2/README.md`. Zakaz: kod produktu, gra/, Rust.
+Kryteria końca: bieg z bazą: wynik (oczekiwane/nieoczekiwane/KNOWN_BUG); mutacja produktu (np. M01/M02 z `harness:newgame:mutate`) nadal wykrywana jako nieoczekiwana; usunięcie wpisu z bazy → rc≠0; `npm run check` rc=0; `node --test` bez regresji; `git diff --check`.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
