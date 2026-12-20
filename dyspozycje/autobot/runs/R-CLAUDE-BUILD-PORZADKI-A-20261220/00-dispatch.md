@@ -22,3 +22,6 @@ Zadanie Obrony (SONNET = Operator): stan części buildu = stan po patchu p513/0
 ALLOWLISTA rozszerzona o: `src-tauri/frontend-v2/vite.config.ts`, `src-tauri/frontend-v2/README.md`. Kryteria końca jak wyżej + `git diff --check`, poprawny JSON tauri.conf.json, `cargo build --locked` rc=0.
 Temat R-CLAUDE-CIV4-P513-ROZPOZNANIE-20261220 zamknięty przez wchłonięcie do porządków A.
 Od tej rundy etapy idą przez narzędzie Workflow (uwaga właściciela 2026-12-20).
+
+## Integracja orkiestratora — 2026-12-20
+Workflow wf_fd474e0c-a99: Obrona r1 69a5c358a → Evaluator PASS-WITH-NOTES → FC PASS-WITH-NOTES. Merge --no-ff do rust-port-wip/civ3-claude-20261220. parity-v2 bez zmian (decyzja właściciela przy następnej integracji). Otwarte: CI tauri-windows.yml (tauri-cli 2.6.0 vs README 2.13.0, brak npm ci) → zadanie Q2; zawężony BridgeResponse w commands.ts → Q3; cwd hooków/wykonanie beforeBuildCommand NIE_ZMIERZONO (brak cargo tauri).
