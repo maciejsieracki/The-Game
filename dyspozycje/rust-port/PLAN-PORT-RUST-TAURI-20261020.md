@@ -43,6 +43,47 @@
 
 **Najbliższe kroki P7 (kolejka orkiestratora):** MAPGEN-A/B (duża mapa w sesji i froncie), SESJA-AI-A (rywale i miasta-państwa), USTAW-* A/B (szybkość, trudność, zaawansowane, jakość — ABC-1=A), HARNESS-NEWGAME-A (harness na właściwy pin), Cargo.lock dla engine/view-model, test instalatora Windows (maszyna właściciela).
 
+## 0ab. AKTUALIZACJA STANU P0–P11 PO INTEGRACJI NA `rust-port-wip/civ3-claude-20261220` (2026-12-20, temat `R-CLAUDE-PLAN-P0P11-AKT-20261220`)
+
+**Punkt odniesienia:** `origin/rust-port-wip/civ3-claude-20261220` = `5db3bacde`. Dowody: raporty `dyspozycje/autobot/runs/<ID>/raport-*.md` na tej gałęzi (cytowane niżej po ID i SHA). Sekcja 0aa (commit `de99b5b50`) zostaje bez zmian jako stan wyjściowy. **Metoda przeliczenia ta sama co w `de99b5b50`** (udział kryteriów końca z §4 spełnionych z dowodem; pozycje częściowe ×0,5; błąd ±10 pp); tam, gdzie nie ma dowodu na zmianę — wartość bez zmiany i NIE_ZMIERZONO.
+
+**Dostarczone od `de99b5b50` (wszystko FC PASS lub PASS-WITH-NOTES, deploy/push NIE WYKONANO przez operatorów):**
+
+| Temat | Wynik (dowód) |
+|---|---|
+| SESJA-AI-A (`2780afed1`) | start sesji jak web: nowa sesja bez stolicy i jednostek, plan klastra, rejestr AI (+1), relacje startowe, round-trip sejwu; `p6_sesja_ai_a` 12/12; pełny engine 4542 passed, 0 failed (log Evaluatora; FC nie powtórzył pełnego przebiegu) |
+| SESJA-AI-B (`6fb35f441`, `d08ff9653`) | komenda mostu `found_first_city` i spawn startowy jak web (tabele jednostek zgodne z `ai-difficulty-bonus.ts:139-162`, `main.ts:11227-11233` przy pinie `07d2fbd72`); `p6_sesja_ai_b` 18/18, `bridge_contract` 27/27. **Ograniczenie: AI tylko w `start_plan.ai_owners`, nie w `state.players`** |
+| USTAW-SZYBKOSC-A (`df8ebde25`) | `params.speed` -> `tempo_gry` gracza nowej sesji (jak `main.ts:44488-44498`); 4 testy; `human_player_state()` nie napędza jeszcze rozgrywki |
+| USTAW-TRUDNOSC-A (`7c59fd840`) | `params.difficulty` trafia do ctx wojny/religii zamiast twardego Normal; testy `p6_ustaw_trudnosc_a`; **FC: NIE_ZMIERZONO (pełny dysk), powtórzenie testów i clippy wymagane przy integracji** |
+| USTAW-JAKOSC-A (`84000c7d9`) | `mapQuality`/`renderQuality`/`mapDetailQuality` przechowywane przez silnik (sesja + sejw), zdjęte z `unsupported_features`; `ustaw_jakosc_a_save` 3/3 |
+| MAPGEN-D1-A (`a360ca324`, merge `5d05e6389`) | `GenOpts` (gęstość świata, udział lądu) w generatorze mapy; złote hashe 12/12 bez zmian; `mapgen_gen_opts` 6/6; **niewpięte jeszcze w sesję (część B)** |
+| RENDER-PAYLOAD-A (`af6eed313`) / -B (`582281ac7`) | `render_session` format 2: 4 945 633 B -> 53 554 B (A, asercja <=500 kB), front dekoduje do dotychczasowych typów: 82 708 B vs 4 966 231 B (B, harness `mapa-duza`, deep-equal OK, 0 błędów konsoli); `civ-desktop` 10 passed |
+| NATIVE-MAPA-DUZA (`f5dbe5d53`) | próba natywna Tauri (Linux/WebKitGTK/Xvfb): PASS, mapa 168x120, `create_session` 1x, 876 ms, 0 błędów konsoli; PASS-WITH-NOTES (kryterium osłabione do `polygons==0 && paths>0`); Windows/WebView2 NIE_ZMIERZONO |
+| CI-FMT-A (`dbe9d418d`) | `cargo fmt --check` zielony w `rust-port/engine`; clippy `-D warnings` nadal czerwony (2 błędy pre-existing: `barbarians.rs:580`, `start_diplomacy.rs:70`) -> osobny temat CI-CLIPPY-A |
+| TESTY-ENGINE-24-A (baza `2951ed567`) | 24 FAILED z 0aa nie występują: brak zmian kodu, świeży worktree 0 failed, log `full2.log` 568 „test result”, 0 z failed != 0; **brak tabeli 24 testów z commitem-sprawcą** (wada dokumentacji); pełnego przebiegu FC nie powtórzył |
+| TESTY-KONTRAKT-A (`32e2ee398`) | 2 testy czerwone z 0aa (engine `bridge_contract`, client `advance_turn_cpu_snapshot`) zielone bez osłabiania (26/26, 6/6); client `--locked --no-fail-fast` nadal ~67 trafień „sessionGeneration is required” w testach poza allowlistą -> A2 |
+
+**Poprawka do 0aa:** wiersz „engine 286 passed / 1 failed” z 0aa jest nieaktualny — po TESTY-ENGINE-24-A i TESTY-KONTRAKT-A zmierzono 0 failed (patrz wyżej; pełny przebieg NIE_ZMIERZONO przez FC).
+
+**Przeliczenie % (ta sama metoda, tylko tam, gdzie jest dowód):**
+
+| Faza | 0aa | Teraz | Podstawa zmiany |
+|---|---|---|---|
+| P0, P1, P2, P3 | 100/100/100/95 | bez zmian | brak nowych dowodów |
+| P4 | 75% | 75% | bez zmian; NIE_ZMIERZONO (GPU/3D bez nowych dowodów) |
+| P5 | 80% | 80% | bez zmiany; front dekoduje format 2 (RENDER-PAYLOAD-B), ale 15 ustawień kreatora nadal NOT_IMPLEMENTED w UI; NIE_ZMIERZONO |
+| P6 | 45% | 45% | bez zmiany: SESJA-AI-A/B i USTAW-*-A dodają start sesji i parametry, ale pętla tury nadal nie produkcyjna, AI poza `state.players`; brak nowego podziału 17 pozycji P6-ZAMKNIECIE-PLAN -> NIE_ZMIERZONO |
+| P7 | 20% | **30%** | z 10 kryteriów P7.1–P7.10: 0aa liczyło 2; doliczone: P7.6–P7.7 częściowo (payload `render_session` format 2 53,6 kB / 82,7 kB, `RENDER-PAYLOAD-A/B`) i P7.1–P7.2 częściowo (komenda `found_first_city`, `SESJA-AI-B`; próba natywna dużej mapy `NATIVE-MAPA-DUZA`) = +1 (2 x 0,5); brak: tura, AI w sesji, zapis w sesji natywnej (P7.8–P7.9). Wynik 3/10 w granicach błędu ±10 pp |
+| P8 | 2% | 2% | bez zmian |
+| P9, P10 | 0% | 0% | bez zmian |
+| P11 | 10% | 10% | bez zmian; Windows/WebView2 NIE_ZMIERZONO |
+
+**Całość:** nadal ok. **45–50%** (ważenie §6; zmiana P7 o +10 pp przy wadze 3–6 tyg. z ok. 24–45 tyg. mieści się w błędzie) — NIE_ZMIERZONO, rząd wielkości.
+
+**Najbliższe kroki:** USTAW-SZYBKOSC-B / TRUDNOSC-B / JAKOSC-B (wpięcie w front i sejw), MAPGEN-D1-B (wpięcie `generate_map_opts` w sesję; relief tier = `relief ?? rivers ?? medium` wg `generator.ts:345`), SESJA-AI-C (AI w `state.players`), CI-CLIPPY-A, TESTY-KONTRAKT-A2 (helper `sessionGeneration`), powtórzenie testów USTAW-TRUDNOSC-A na wolnym dysku.
+
+---
+
 ## 0a. STAN NA 2026-11-07 (aktualizacja planu, temat `R-RUSTPORT-PLAN-UPDATE-2026-11-07-Q1`)
 
 **Źródła tej sekcji (bez uruchamiania `cargo test`):** `LEDGER.md` (cały), `GOAL-RUST-PORT-20261020.md`, `PLAN-AKTUALIZACJI-PORTU-DO-WEBA-20261030.md`, `dyspozycje/REJESTR-PROSB-I-ZADAN.md` (FALA 509–543), `git ls-tree -r origin/rust-port/parity-v2`. Liczby oznaczone „wg LEDGER" pochodzą z ostatniego wpisu rejestru, nie z nowego uruchomienia testów.
