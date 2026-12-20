@@ -1,0 +1,7 @@
+# Dispatch — R-CLAUDE-KATALOG-PAYLOAD-A-20261220 (część A/2) · runda 1/5
+Źródło: runs/R-CLAUDE-KATALOG-PAYLOAD-ROZPOZNANIE-20261220/10-rozpoznanie.md §5 K1, §6 A. Decyzja techniczna orkiestratora (K1 bez zmiany kontraktu, nie wymaga ABC). Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = SHA commitu tego dispatchu.
+GOAL: odpowiedź `get_new_game_catalog` (bridge.rs ~:1098) nie dokleja pełnego stanu z `map.tiles` (20 160 kafli); `result.kind=="state"` i `state` zostają (lekki stan bez tiles, bez klonowania mapy). Zmierz rozmiar odpowiedzi przed/po (start i wariant z civ/epoką).
+ALLOWLISTA: `rust-port/engine/src/bridge.rs` (handler katalogu + metoda adaptera), `rust-port/engine/tests/bridge_contract.rs` (test: odpowiedź katalogu < 200 kB i brak/puste tiles), ewentualnie komentarz w `src-tauri/frontend-v2/src/controller/newGameCatalog.ts`. Zakaz: playable.rs, kontrakt State innych komend (to B, czeka na ABC), gra/.
+Kryteria końca: nowy test zielony; `cargo test --no-fail-fast` engine 0 FAILED (baza 0 — zob. TESTY-ENGINE-24-A); `cargo fmt --all -- --check` i clippy z flagami CI na zmienionych plikach bez nowych ostrzeżeń; front `npx tsc --noEmit` jeśli dotknięty; `git diff --check`. Env: `CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/civ3-target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0`; nie commituj zmian Cargo.lock.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
