@@ -1,8 +1,8 @@
 {
   "hubGeneratedAt": "2026-12-20T14:16:11",
   "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
-  "sha256": "140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783",
-  "sizeBytes": 21592447,
+  "sha256": "f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b",
+  "sizeBytes": 21590313,
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
@@ -207,9 +207,9 @@
     ]
   },
   "approvedCards": [
-    "cel nieprzejezdny",
-    "prezentacja salda sojuszu",
-    "28 liczb Top3"
+    "MOVE-INF",
+    "ALLY-PW",
+    "WEB60-NUM"
   ],
   "publishPlan": {
     "status": "RC ONLY",
