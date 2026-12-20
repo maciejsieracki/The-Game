@@ -1,0 +1,10 @@
+[package]
+name = "payload-probe"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+civ-engine = { path = "/tmp/claude-0/s/652261097068/op-rp-wt/rust-port/engine" }
+civ-client = { path = "/tmp/claude-0/s/652261097068/op-rp-wt/rust-port/client" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+[workspace]
