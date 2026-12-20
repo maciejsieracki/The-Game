@@ -18,3 +18,6 @@ DEPLOY/PUSH: push gałęzi wip z dowodami — WYKONANO po zapisie.
 - renderer: 758/0; src-tauri: rc=0 (cargo test --locked).
 ## FF parity-v2
 c1038bf29 → 3c9696e87 (fast-forward, zgoda ECHO-ABC-20261220-B pkt 4 po PASS próby natywnej).
+
+## KOREKTA (2026-12-20, po TESTY-KONTRAKT-A)
+Wpis „Bramka cargo test” wyżej był NIEPEŁNY: `cargo test` bez `--no-fail-fast` zatrzymuje się na pierwszej czerwonej binarce testów, więc liczby engine (286/1) i client (5/1) obejmowały tylko część suit. Pomiar Operatora TESTY-KONTRAKT-A z `--no-fail-fast`: client 72 FAILED przed (70 po naprawie), engine — co najmniej 3 pliki czerwone (`p4_364_render_frame`, `p4_371_reselect`, `p4_save_load_bridge`), pełny przebieg engine niedokończony (943 pliki testów, `p6_k5loop_wiring_a_pin` > 10 min). Wspólna przyczyna: `sessionGeneration is required` od ebaae9e22 (CIV3-08) — testy nie zaktualizowane. Stan był taki sam na parity-v2 c1038bf29, więc FF nie pogorszył bramki, ale twierdzenie „poza 2 testami bramka zielona” było błędne. Naprawa: R-CLAUDE-TESTY-KONTRAKT-A2.
