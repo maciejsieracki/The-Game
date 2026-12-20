@@ -1095,7 +1095,11 @@ where
                     &selected_epoch_id,
                 ));
             }
-            let state = self.adapter.execute(EngineCommand::GetState)?;
+            // R-CLAUDE-KATALOG-PAYLOAD-A-20261220 (K1): the wizard reads the catalog, not the map tiles, so the
+            // `state` of the catalog answer is light (`map.tiles` empty; width/height and the rest stay). The
+            // contract (`result.kind == "state"`) is unchanged; other commands still return the full state.
+            let mut state = self.adapter.execute(EngineCommand::GetState)?;
+            state.map.tiles = Vec::new();
             return Ok(BridgeDispatch {
                 response: BridgeResponse {
                     contract_version: CONTRACT_VERSION,
