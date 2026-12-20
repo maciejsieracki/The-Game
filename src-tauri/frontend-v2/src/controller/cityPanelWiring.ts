@@ -25,18 +25,19 @@ import { installK08dWiring, type K08dRuleHost } from './k08dWiring';
 import { installK08eWiring, type K08eRuleHost } from './k08eWiring';
 import { installK09aWiring, type K09aWiringHost } from './k09aWiring';
 import { K06B_PORT_DELEGATES } from './cityPanelK06bDelegates';
+import { asCityK06, asCityK07List, asGameDataK05b, asGameDataK05bOrNull, asPanelCity } from './cityPanelGuards';
 import { engineIdHook, toEngineCityId } from './cityIdAdapter';
 import { setK06bDeps } from '../ui/cityPanel/k06b-deps';
 import { showEraBuildingPreview } from '../ui/cityPanel/k01a-fundament';
 import { clearPinnedDetail as clearHoverPinnedDetail } from '../ui/hoverDetailDock';
 import {
   getK06aState, headerOrderBadge as headerOrderBadgeK06, drawerTabButtons as drawerTabButtonsK06,
-  navigateCityPanel as navigateK06a, type CityK06,
+  navigateCityPanel as navigateK06a,
 } from '../ui/cityPanel/k06a-fundament';
 import { clearCityPanelUxMode as clearK08a } from '../ui/cityPanel/k08a-fundament';
 import { paintCityPanelSections as paintK09a } from '../ui/cityPanel/k09a-paint';
 import { requireK09aDeps, setK09aDeps } from '../ui/cityPanel/k09a-deps';
-import { setK07aExt, type CityK07, type K07aCfg, type K07aExt } from '../ui/cityPanel/k07a-fundament';
+import { setK07aExt, type K07aCfg, type K07aExt } from '../ui/cityPanel/k07a-fundament';
 import { daninaLabelForCity as daninaLabelK01 } from '../ui/cityPanel/k01b-t';
 import { resolveEmpireSnapK } from '../ui/cityPanel/k04c-model';
 import type { City } from '../ui/cityPanel/k05b-host';
@@ -107,7 +108,7 @@ export const cityPanelUxImpl: CityPanelUxImpl = {
     if (map === null) {
       throw new Error('CityPanelWiring: brak mapy (K06A activeMap) przy malowaniu sekcji panelu miasta; showCityPanel musi ustawić mapę');
     }
-    paintK09a(mounts, city as unknown as City, map, refresh, onClose);
+    paintK09a(mounts, asPanelCity(city, 'paintCityPanelSections.city'), map, refresh, onClose);
   },
   clearCityPanelUxMode: () => clearK08a(),
   navigateCityPanel: (dir) => navigateK06a(dir),
@@ -141,9 +142,6 @@ function cfgFn<T>(cfg: Record<string, unknown>, name: string): T | undefined {
   return typeof f === 'function' ? (f as T) : undefined;
 }
 
-/** `GameData` z K05B (wejście reguł K08C/K08E). */
-type GameDataK05b = NonNullable<Parameters<K08cHostInputs['readPodzialHandlu']>[1]>;
-
 /** Delegat K07A bez portu w v2: głośny błąd z nazwą długu (nie `undefined`, nie cicha wartość). */
 function niePodpiete(name: string, dlug: string): (...args: unknown[]) => never {
   return () => {
@@ -165,22 +163,25 @@ function buildK07aExt(host: CityPanelWiringHost, cfgRec: Record<string, unknown>
   return {
     cfg,
     isMeCity: (ownerId) => k08c.isMeCity(ownerId),
-    ownerCities: (city) => host.k08e.ownerCities(city as unknown as City) as unknown as CityK07[],
-    cityPanelTitle: (city) => host.k08e.cityPanelTitle(city as unknown as City),
-    headerOrderBadge: (city) => headerOrderBadgeK06(city as unknown as CityK06),
+    ownerCities: (city) => asCityK07List(host.k08e.ownerCities(asPanelCity(city, 'ownerCities.city')), 'ownerCities.result'),
+    cityPanelTitle: (city) => host.k08e.cityPanelTitle(asPanelCity(city, 'cityPanelTitle.city')),
+    headerOrderBadge: (city) => headerOrderBadgeK06(asCityK06(city, 'headerOrderBadge.city')),
     drawerTabButtons: () => drawerTabButtonsK06(),
     formatManpower: (n) => k08c.rules.formatManpower(n),
-    daninaLabelForCity: (city) => daninaLabelK01(city as unknown as Parameters<typeof daninaLabelK01>[0]) as unknown as string,
+    daninaLabelForCity: (city) => daninaLabelK01(city),
     resolveEmpireSnap: (city, _map, _data) =>
       resolveEmpireSnapK(k08c.getEmpireHud?.(city.ownerId), k08c.cfg.getTreasury?.(city.ownerId) ?? undefined),
     // Brak portu w v2 (dług K09B-D2): pin `cityPracaSplit` (K04B/K08C) — podział pracy dla K07A.
     cityPracaSplit: niePodpiete('K07A cityPracaSplit', 'K09B-D2'),
     // Typy `GameData` K05A (`k05a-fundament`) i K05B (`k05b-host`) są rozbieżne (dług K09B-D5): seam jawny.
-    readPodzialHandlu: (city, data) => k08c.readPodzialHandlu(city as unknown as City, data as unknown as GameDataK05b),
+    readPodzialHandlu: (city, data) => k08c.readPodzialHandlu(asPanelCity(city, 'readPodzialHandlu.city'), asGameDataK05bOrNull(data, 'readPodzialHandlu.data')),
     // Brak portu w v2 (dług K09B-D2): `game/empire-hud-totals` nie istnieje w `src/` (pin: `civWideSixStatsFromEmpireSnap`).
     civWideSixStatsFromEmpireSnap: niePodpiete('civWideSixStatsFromEmpireSnap', 'K09B-D2') as K07aExt['civWideSixStatsFromEmpireSnap'],
-    resolveOrderState: (city, data) =>
-      host.k08e.resolveOrderState(city as unknown as City, data as unknown as GameDataK05b) as unknown as ReturnType<K07aExt['resolveOrderState']>,
+    resolveOrderState: (city, data) => {
+      const { state } = host.k08e.resolveOrderState(asPanelCity(city, 'resolveOrderState.city'), asGameDataK05b(data, 'resolveOrderState.data'));
+      // K07A czyta `porPct != null` — `null` z K08E i brak są równoważne; mapowanie zamiast rzutowania.
+      return { state: { porPct: state.porPct ?? undefined } };
+    },
   };
 }
 

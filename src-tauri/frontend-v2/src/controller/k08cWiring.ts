@@ -23,6 +23,7 @@
  *
  * Granice: produkcyjny wywołujący (panel miasta, blok 9) NIE istnieje — podpięcie = K09 (NIE_ZROBIONE).
  */
+import { readStoredPodzialPracy } from './cityPanelGuards';
 import { setK08aDeps } from '../ui/cityPanel/k08a-fundament';
 import { setK05bHost, type City, type GameData, type K05bCfg, type K05bRules } from '../ui/cityPanel/k05b-host';
 import { setK06bDeps } from '../ui/cityPanel/k06b-deps';
@@ -109,10 +110,9 @@ export const K08C_K06B_NAMES = [
 
 /** Źródła podziału pracy miasta (pin :1022-1030 kolejność: hook → zapis → parametr silnika). */
 function podzialSources(h: K08cHostInputs, city: City, data: GameData | null): PodzialPracySources {
-  const ext = city as unknown as { podzialPracy?: { procentBudynki: number }; podziałPracy?: { procentBudynki: number } };
   return {
     hook: h.getPodzialPracy?.(city.id) ?? null,
-    stored: ext.podzialPracy ?? ext.podziałPracy ?? null,
+    stored: readStoredPodzialPracy(city),
     engineParam: h.engineSuwaakPracaBudynki(data),
   };
 }

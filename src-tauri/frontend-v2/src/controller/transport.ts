@@ -21,8 +21,14 @@ interface TauriGlobal {
   event?: { listen?: (event: string, cb: (e: { payload: unknown }) => void) => Promise<() => void> };
 }
 
+declare global {
+  interface Window {
+    __TAURI__?: TauriGlobal;
+  }
+}
+
 function tauriGlobal(): TauriGlobal | undefined {
-  return (window as unknown as { __TAURI__?: TauriGlobal }).__TAURI__;
+  return window.__TAURI__;
 }
 
 export function isTauriAvailable(): boolean {
