@@ -9,7 +9,7 @@ export type VisibleMapSvgMeta = {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
- * Czysta funkcja rysowania podglądu mapy: zamienia projekcję DTO (`projectVisibleMap`) na element SVG.
+ * Czysta funkcja rysowania podglądu mapy: zamienia projekcję DTO (`projectVisibleMap`) na element SVG (kafle scalone w `<path>` per teren).
  * Bez innerHTML — wyłącznie `createElementNS`/`setAttribute`; dokument przekazywany jawnie (test: jsdom).
  */
 export function renderVisibleMapSvg(
@@ -22,14 +22,17 @@ export function renderVisibleMapSvg(
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `Mapa ${meta.width} × ${meta.height}, sessionGeneration ${meta.sessionGeneration}`);
   svg.style.cssText = 'display:block;width:100%;max-height:55vh;';
-  for (const hex of projection.hexes) {
-    const polygon = doc.createElementNS(SVG_NS, 'polygon');
-    polygon.setAttribute('points', hex.points);
-    polygon.setAttribute('fill', hex.fill);
-    polygon.setAttribute('stroke', '#19252c');
-    polygon.setAttribute('stroke-width', '1.5');
-    polygon.setAttribute('data-terrain', hex.terrain);
-    svg.append(polygon);
+  // Jedna ścieżka na teren (nie `<polygon>` na heks): DOM rzędu kilku węzłów także dla 80k+ kafli.
+  svg.setAttribute('data-tile-count', String(projection.groups.reduce((sum, group) => sum + group.count, 0)));
+  for (const group of projection.groups) {
+    const path = doc.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', group.d);
+    path.setAttribute('fill', group.fill);
+    path.setAttribute('stroke', '#19252c');
+    path.setAttribute('stroke-width', '1.5');
+    path.setAttribute('data-terrain', group.terrain);
+    path.setAttribute('data-tiles', String(group.count));
+    svg.append(path);
   }
   for (const river of projection.rivers) {
     const line = doc.createElementNS(SVG_NS, 'polyline');

@@ -22,6 +22,9 @@ const map = {
 test('projects the returned map DTO into terrain hexes and river line geometry', () => {
   const view = projectVisibleMap(map);
   assert.equal(view.hexes.length, 4);
+  assert.equal(view.groups.length, 4);
+  assert.equal(view.groups.reduce((sum, group) => sum + group.count, 0), 4);
+  assert.match(view.groups[0].d, /^M[\d. -]+l[\d. -]+v18l.*z$/);
   assert.equal(view.hexes[0].fill, '#78b96b');
   assert.equal(view.hexes[1].fill, '#5daabd');
   assert.notEqual(view.hexes[0].points, view.hexes[1].points);

@@ -20,9 +20,20 @@ export type VisibleHex = {
   terrain: string;
 };
 
+/** Kafle jednego terenu scalone w jedną ścieżkę SVG (jeden węzeł DOM zamiast tysięcy `<polygon>`). */
+export type VisibleTerrainGroup = {
+  terrain: string;
+  fill: string;
+  /** Podścieżki `M x y` + wspólny, względny kształt heksa (`HEX_SHAPE`). */
+  d: string;
+  count: number;
+};
+
 export type VisibleMapProjection = {
   viewBox: string;
   hexes: VisibleHex[];
+  /** Kafle pogrupowane per teren (kolejność pierwszego wystąpienia); suma `count` = width × height. */
+  groups: VisibleTerrainGroup[];
   rivers: Array<{ points: string }>;
 };
 
@@ -46,6 +57,14 @@ function terrainFill(terrain: unknown): string {
 
 function center({ q, r }: MapCoord): [number, number] {
   return [HEX_SIZE * SQRT_3 * (q + r / 2), HEX_SIZE * 1.5 * r];
+}
+
+const HALF_W = (HEX_SIZE * SQRT_3) / 2;
+/** Obrys heksa względem górnego wierzchołka (-90°), identyczny z `hexPoints`: 5 odcinków + `z`. */
+const HEX_SHAPE = `l${format3(HALF_W)} ${format3(HEX_SIZE / 2)}v${HEX_SIZE}l${format3(-HALF_W)} ${format3(HEX_SIZE / 2)}l${format3(-HALF_W)} ${format3(-HEX_SIZE / 2)}v${-HEX_SIZE}z`;
+
+function format3(value: number): string {
+  return String(Math.round(value * 1000) / 1000);
 }
 
 function format(value: number): string {
@@ -100,6 +119,23 @@ export function projectVisibleMap(map: RenderMapDto): VisibleMapProjection {
     return [{ points: validPath.map(coord => center(coord).map(format).join(',')).join(' ') }];
   });
 
+  const groupMap = new Map<string, { terrain: string; fill: string; parts: string[] }>();
+  for (const hex of hexes) {
+    let group = groupMap.get(hex.terrain);
+    if (!group) {
+      group = { terrain: hex.terrain, fill: hex.fill, parts: [] };
+      groupMap.set(hex.terrain, group);
+    }
+    const [cx, cy] = center(hex.coord);
+    group.parts.push(`M${format(cx)} ${format(cy - HEX_SIZE)}${HEX_SHAPE}`);
+  }
+  const groups: VisibleTerrainGroup[] = [...groupMap.values()].map(group => ({
+    terrain: group.terrain,
+    fill: group.fill,
+    d: group.parts.join(''),
+    count: group.parts.length,
+  }));
+
   const bounds = hexes.reduce((result, hex) => {
     const [x, y] = center(hex.coord);
     result.minX = Math.min(result.minX, x - HEX_SIZE);
@@ -116,6 +152,7 @@ export function projectVisibleMap(map: RenderMapDto): VisibleMapProjection {
   return {
     viewBox: `${format(minX)} ${format(minY)} ${format(maxX - minX)} ${format(maxY - minY)}`,
     hexes,
+    groups,
     rivers,
   };
 }
