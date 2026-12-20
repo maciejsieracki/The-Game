@@ -1,0 +1,7 @@
+# Dispatch — R-CLAUDE-CIVMATRIX-GUARD-B-20261220 (część B z 2) · runda 1/5
+Źródło: raport CIVMATRIX-GUARD-A (zintegrowane dcd18707d). Modele: Operator/Obrona/Evaluator/FC = SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = <SHA commitu tego dispatchu>.
+GOAL: w `src-tauri/frontend-v2/src/controller/*` nie zostaje żadne `as unknown as` (wg A: `transport.ts:25`, `cityPanelWiring.ts` ×7, `k08cWiring.ts:112`). Każde zastępujesz walidacją runtime (type guard zgodny z kształtem DTO z Rust, `bridge.rs`/odpowiednie serializacje) albo poprawnym typowaniem bez rzutowania, gdy wartość jest już typu właściwego. Zły kształt → kontrolowany błąd kontraktu jak w `newGameCatalog.ts` (wzorzec z A). Zachowanie dla poprawnych danych bez zmian.
+ALLOWLISTA: pliki `src-tauri/frontend-v2/src/controller/*.ts` z tymi rzutowaniami, testy `*.test.mjs` obok; manifesty `tools/*manifest*.json` tylko jeśli `npm run check` tego wymaga (uzasadnij; jeśli plik jest kopią bajtową pinu web — NIE zmieniaj go, zostaw rzutowanie i opisz w raporcie). Zakaz: Rust, gra/.
+Kryteria końca: `grep -rn "as unknown as" src/controller` — wynik w raporcie (cel 0 poza uzasadnionymi kopiami pinu); testy guardów (poprawny / zły kształt); `npx tsc --noEmit -p .` = 0; `npm run check` rc=0; `node --test` bez regresji; `git diff --check`.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
