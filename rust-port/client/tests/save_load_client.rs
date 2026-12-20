@@ -10,6 +10,8 @@
 #[path = "../../engine/src/bridge.rs"]
 #[allow(dead_code)]
 mod bridge;
+#[allow(dead_code)]
+mod common;
 
 use bridge::{
     BridgeDispatch, BridgeError, BridgeEvent, BridgeRequest, BridgeResult, CivEngineAdapter,
@@ -47,6 +49,8 @@ struct BridgeSource {
     last_map: Option<RenderMapPayload>,
     /// `GetRenderMap` fails (transport) while set: the refresh path after an accepted load.
     fail_map: bool,
+    /// Generation of the session created/loaded through this bridge (CIV3-08: required by render reads).
+    generation: Option<u64>,
 }
 
 impl BridgeSource {
@@ -57,13 +61,20 @@ impl BridgeSource {
             log: Vec::new(),
             last_map: None,
             fail_map: false,
+            generation: None,
         }
     }
 
     fn request(&mut self, command: EngineCommand) -> Result<BridgeDispatch, BridgeError> {
         self.next_id += 1;
-        self.bridge
-            .handle(BridgeRequest::new(format!("409-{}", self.next_id), command))
+        let request = common::request_with_generation(
+            format!("409-{}", self.next_id),
+            command,
+            self.generation,
+        );
+        let dispatch = self.bridge.handle(request)?;
+        common::track_generation(&dispatch, &mut self.generation);
+        Ok(dispatch)
     }
 
     /// A game command; `true` when the answer carries `StateChanged`.

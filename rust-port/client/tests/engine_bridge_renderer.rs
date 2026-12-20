@@ -16,6 +16,8 @@
 #[path = "../../engine/src/bridge.rs"]
 #[allow(dead_code)]
 mod bridge;
+#[allow(dead_code)]
+mod common;
 
 use bridge::{
     BridgeDispatch, BridgeError, BridgeEvent, BridgeRequest, BridgeResult, CivEngineAdapter,
@@ -46,6 +48,8 @@ struct BridgeSource {
     next_id: u64,
     map_calls: usize,
     frame_calls: usize,
+    /// Generation of the session created/loaded through this bridge (CIV3-08: required by render reads).
+    generation: Option<u64>,
 }
 
 impl BridgeSource {
@@ -55,13 +59,20 @@ impl BridgeSource {
             next_id: 0,
             map_calls: 0,
             frame_calls: 0,
+            generation: None,
         }
     }
 
     fn request(&mut self, command: EngineCommand) -> Result<BridgeDispatch, BridgeError> {
         self.next_id += 1;
-        self.bridge
-            .handle(BridgeRequest::new(format!("t2-{}", self.next_id), command))
+        let request = common::request_with_generation(
+            format!("t2-{}", self.next_id),
+            command,
+            self.generation,
+        );
+        let dispatch = self.bridge.handle(request)?;
+        common::track_generation(&dispatch, &mut self.generation);
+        Ok(dispatch)
     }
 
     /// A game command; `true` when the answer carries `StateChanged`.
@@ -598,7 +609,9 @@ fn invalid_map_for_new_session_drops_old_cache_and_allows_recovery() {
         .command(EngineCommand::CreateSession {
             params: StartGameParams::default(),
         }));
-    client.on_session_created().expect("valid map for session A");
+    client
+        .on_session_created()
+        .expect("valid map for session A");
     client.on_state_changed().expect("first frame of session A");
     let map_a = client.map().expect("map A").map().clone();
     assert!(client.last_frame().is_some());
@@ -645,7 +658,9 @@ fn invalid_map_for_new_session_drops_old_cache_and_allows_recovery() {
     assert!(client.scene().is_none());
 
     client.source_mut().truncate_map = false;
-    client.on_session_created().expect("valid map for session B");
+    client
+        .on_session_created()
+        .expect("valid map for session B");
     assert_eq!(client.map().expect("map B").map(), &map_b.0);
     assert!(client
         .source_mut()
@@ -660,9 +675,9 @@ fn invalid_map_for_new_session_drops_old_cache_and_allows_recovery() {
 
 #[test]
 fn source_errors_are_typed_and_keep_the_cache() {
-    // The bridge without a session still has the default game in
-    // `CivEngineAdapter`, so an unknown seat is the reachable source error:
-    // drive it through a source that asks for seat 99.
+    // An unknown seat is the reachable source error: drive it through a
+    // source that asks for seat 99. Render reads need a session generation
+    // (CIV3-08), so the session is created through the bridge first.
     struct BadSeat(BridgeSource);
     impl RenderSource for BadSeat {
         type Error = BridgeError;
@@ -679,9 +694,12 @@ fn source_errors_are_typed_and_keep_the_cache() {
         }
     }
     let mut client = RenderClient::new(BadSeat(BridgeSource::new()), MapDetailQuality::High);
+    assert!(client.source_mut().0.command(EngineCommand::CreateSession {
+        params: StartGameParams::default(),
+    }));
     client
         .on_session_created()
-        .expect("map of the default game");
+        .expect("map of the created session");
     let err = client.on_state_changed().expect_err("unknown seat");
     assert!(matches!(err, ClientError::Source(_)), "{err:?}");
     assert!(err.to_string().starts_with("render source:"));
@@ -875,11 +893,17 @@ fn first_frame_recovers_after_one_source_error_without_reloading_map() {
     assert!(client.frame_inputs().is_none());
     assert!(client.scene().is_none());
 
-    client.on_state_changed().expect("next ordinary frame refresh");
+    client
+        .on_state_changed()
+        .expect("next ordinary frame refresh");
     assert_eq!(client.source().frame_requests, 2);
     assert_eq!(client.source().inner.map_calls, 1);
     assert_eq!(client.map(), Some(&map));
-    let expected = client.source().delivered_frame.as_ref().expect("source frame");
+    let expected = client
+        .source()
+        .delivered_frame
+        .as_ref()
+        .expect("source frame");
     assert_eq!(client.last_frame(), Some(expected));
     let inputs = client.frame_inputs().expect("first CPU inputs");
     assert_eq!(inputs.turn, expected.turn);
@@ -976,8 +1000,13 @@ fn accepted_load_keeps_its_map_when_the_first_frame_fails() {
     );
 
     client.source_mut().reject_next_frame = true;
-    let err = client.load_game(&save).expect_err("first loaded frame fails");
-    assert!(matches!(err, LoadGameError::Refresh(ClientError::Source(_))));
+    let err = client
+        .load_game(&save)
+        .expect_err("first loaded frame fails");
+    assert!(matches!(
+        err,
+        LoadGameError::Refresh(ClientError::Source(_))
+    ));
     assert_eq!(client.source().load_calls, 1);
     assert_eq!(client.source().inner.map_calls, 2);
     assert_eq!(client.source().inner.frame_calls, 2);
@@ -993,7 +1022,10 @@ fn accepted_load_keeps_its_map_when_the_first_frame_fails() {
     assert_eq!(client.source().load_calls, 1);
     assert_eq!(client.source().inner.map_calls, 2);
     assert_eq!(client.source().inner.frame_calls, 3);
-    assert_eq!(client.map().expect("map after refresh").map(), &expected_map);
+    assert_eq!(
+        client.map().expect("map after refresh").map(),
+        &expected_map
+    );
     assert_eq!(
         client.last_frame().expect("loaded frame").turn,
         saved_state.turn
@@ -1946,11 +1978,13 @@ mod fog_reveal_frame {
 
     impl BridgeSource {
         fn with_game(game: PlayableGame) -> Self {
+            let (bridge, generation) = common::bridge_over_game(game);
             Self {
-                bridge: EngineBridge::new(CivEngineAdapter::from_game(game)),
+                bridge,
                 next_id: 0,
                 map_calls: 0,
                 frame_calls: 0,
+                generation: Some(generation),
             }
         }
     }

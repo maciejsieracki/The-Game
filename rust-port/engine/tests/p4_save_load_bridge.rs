@@ -11,6 +11,9 @@
 
 #[path = "../src/bridge.rs"]
 mod bridge;
+#[allow(dead_code)]
+#[path = "common/render_session.rs"]
+mod render_session;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -47,7 +50,8 @@ fn send(
     b: &mut EngineBridge<CivEngineAdapter>,
     cmd: EngineCommand,
 ) -> Result<BridgeDispatch, BridgeError> {
-    b.handle(BridgeRequest::new("r", cmd))
+    let request = render_session::request_for_session(b, "r", cmd);
+    b.handle(request)
 }
 
 fn state_of(d: &BridgeDispatch) -> &PlayableState {
@@ -353,13 +357,18 @@ fn kolejne_komendy_po_wczytaniu_daja_ten_sam_wynik_bajt_w_bajt() {
         EngineCommand::GetRenderLayers { seat: None },
         EngineCommand::SaveGame,
     ];
+    // `sessionGeneration` to tozsamosc instancji sesji (kazda ma wlasna, CIV3-08), nie tresc gry: poza porownaniem.
+    let mut answer = |bridge: &mut EngineBridge<CivEngineAdapter>, cmd: &EngineCommand| {
+        let response = send(bridge, cmd.clone()).map(|mut d| {
+            d.response.session_generation = None;
+            d.response
+        });
+        serde_json::to_string(&response).expect("json")
+    };
     for cmd in commands {
-        let ra =
-            serde_json::to_string(&send(&mut a, cmd.clone()).map(|d| d.response)).expect("json");
-        let rb =
-            serde_json::to_string(&send(&mut b, cmd.clone()).map(|d| d.response)).expect("json");
-        let ro = serde_json::to_string(&send(&mut original, cmd.clone()).map(|d| d.response))
-            .expect("json");
+        let ra = answer(&mut a, &cmd);
+        let rb = answer(&mut b, &cmd);
+        let ro = answer(&mut original, &cmd);
         assert_eq!(ra, rb, "dwie wczytane sesje: {cmd:?}");
         assert_eq!(
             ra, ro,

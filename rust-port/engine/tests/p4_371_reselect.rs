@@ -10,6 +10,9 @@
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
 mod bridge;
+#[allow(dead_code)]
+#[path = "common/render_session.rs"]
+mod render_session;
 
 use bridge::{
     BridgeRequest, BridgeResult, CivEngineAdapter, EngineBridge, EngineCommand, RenderUiParams,
@@ -399,9 +402,8 @@ fn most_get_render_frame_z_flaga() {
     let mut get = |ui: Value| -> RenderLayersDto {
         let cmd: EngineCommand =
             serde_json::from_value(json!({"kind": "get_render_frame", "ui": ui})).expect("komenda");
-        let d = bridge
-            .handle(BridgeRequest::new("frame", cmd))
-            .expect("ramka");
+        let request = render_session::request_for_session(&mut bridge, "frame", cmd);
+        let d = bridge.handle(request).expect("ramka");
         assert!(d.events.is_empty());
         match d.response.result {
             BridgeResult::RenderFrame { frame } => frame.0,
