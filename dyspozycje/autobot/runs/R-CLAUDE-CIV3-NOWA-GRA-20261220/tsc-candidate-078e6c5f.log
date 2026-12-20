@@ -1,0 +1,34 @@
+src/controller/bridgeTypes.typetest.ts(555,3): error TS2344: Type 'false' does not satisfy the constraint 'true'.
+src/controller/bridgeTypes.typetest.ts(567,3): error TS2344: Type 'false' does not satisfy the constraint 'true'.
+src/controller/newGameCatalog.ts(384,74): error TS2352: Conversion of type 'Record<string, unknown> | undefined' to type 'CivMatrixProfileDto' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'Record<string, unknown>' is missing the following properties from type 'CivMatrixProfileDto': civilizationId, civilizationName, parameterCount, activeCount, and 2 more.
+src/controller/newGameQueries.ts(99,5): error TS2322: Type '(label: string) => NewGameMenuBundleDto' is not assignable to type '(mapLabel: string) => NewGameMenuBundleDto'.
+  Call signature return types 'NewGameMenuBundleDto' and 'NewGameMenuBundleDto' are incompatible.
+    The types of 'opts' are incompatible between these types.
+      The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'string[]'.
+src/controller/newGameQueries.ts(103,5): error TS2322: Type '(label: string, epoch: string) => NewGameMenuBundleDto' is not assignable to type '(mapLabel: string, epochId: string, roster: readonly CivDefDto[]) => NewGameMenuBundleDto'.
+  Call signature return types 'NewGameMenuBundleDto' and 'NewGameMenuBundleDto' are incompatible.
+    The types of 'opts' are incompatible between these types.
+      The type 'readonly string[]' is 'readonly' and cannot be assigned to the mutable type 'string[]'.
+src/controller/newGameQueries.ts(135,5): error TS2322: Type '(labels: { resources: string; rivers: string; desert: string; forest: string; relief?: string | undefined; }) => import("/tmp/claude-0/s/652261097068/civ3-wt/src-tauri/frontend-v2/src/controller/newGameCatalog").WorldGenerationPresetDto' is not assignable to type '(labels: { resources: string; rivers: string; desert: string; forest: string; relief?: string | undefined; }) => import("/tmp/claude-0/s/652261097068/civ3-wt/src-tauri/frontend-v2/src/viewmodel/types").WorldGenerationPresetDto'.
+  Call signature return types 'WorldGenerationPresetDto' and 'WorldGenerationPresetDto' are incompatible.
+    The types of 'resources' are incompatible between these types.
+      Type 'string' is not assignable to type 'DensityTierDto'.
+src/controller/sessionEvents.ts(167,51): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/main.ts(38,36): error TS7006: Parameter 'attempt' implicitly has an 'any' type.
+src/main.ts(38,45): error TS7006: Parameter 'latestAttempt' implicitly has an 'any' type.
+src/main.ts(38,60): error TS7006: Parameter 'expectedGeneration' implicitly has an 'any' type.
+src/main.ts(38,80): error TS7006: Parameter 'result' implicitly has an 'any' type.
+src/main.ts(192,51): error TS2345: Argument of type 'NewGameFlowQueryInput' is not assignable to parameter of type '{ mapSizeLabel: string; epochId: string; worldTypeLabel: string; worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief?: string | undefined; }; cityStatesCountRaw: number; civKey: string; }'.
+  Property 'epochId' is missing in type 'NewGameFlowQueryInput' but required in type '{ mapSizeLabel: string; epochId: string; worldTypeLabel: string; worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief?: string | undefined; }; cityStatesCountRaw: number; civKey: string; }'.
+src/ui/newGameFlow.ts(1702,14): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(1702,31): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(1730,10): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(1730,27): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2001,10): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2001,27): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2388,9): error TS2339: Property 'type' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2389,9): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2393,11): error TS2339: Property 'disabled' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2492,13): error TS2339: Property 'type' does not exist on type 'HTMLElement'.
+src/ui/newGameFlow.ts(2496,14): error TS2339: Property 'type' does not exist on type 'HTMLElement'.

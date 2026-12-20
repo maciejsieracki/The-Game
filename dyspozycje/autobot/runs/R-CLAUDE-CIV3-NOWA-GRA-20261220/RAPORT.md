@@ -10,7 +10,7 @@ GOAL: zwykła „Nowa gra” w natywnym Tauri wykonuje dokładnie jedno Rust Cre
 
 ## Zmiany do testu (commit 03cefde51, nie przeszły EVAL/FC)
 1. `src-tauri/frontend-v2/src/main.ts:192`: `{ ...input, epochId: input.startEpochId }` — kandydat przekazywał pole `startEpochId`, dostawca czyta `epochId` (TS2345); kreator kończył się „missing the exact map/epoch query result” mimo poprawnych odpowiedzi Rust (diag/diag5-catalog-ipc.json: 9/9 odczytów 200).
-2. `src-tauri/Cargo.lock`: kandydat bez `civ-client` → `cargo --locked` niemożliwe; świeże rozwiązanie dawało `owned_ttf_parser 0.25.3` i błąd kompilacji `ab_glyph` (cargo-build1-fail-ab_glyph.log). Wersje wyrównane do `rust-port/client/Cargo.lock` (lock-alignment.diff; smallvec 1.16.0 → 1.16.7).
+2. `src-tauri/Cargo.lock`: kandydat bez `civ-client` → `cargo --locked` niemożliwe; świeże rozwiązanie dawało `owned_ttf_parser 0.25.3` i błąd kompilacji `ab_glyph` (cargo-build1-fail-ab_glyph.log). Wersje wyrównane do `rust-port/client/Cargo.lock` (lock-alignment.diff). Odstępstwa od locka klienta (wskazane przez Evaluatora): smallvec 1.16.7 (klient 1.16.6; w kandydacie było 1.16.0) i arrayvec 0.7.9 (klient 0.7.8) — przy próbie przypięcia arrayvec 0.7.8 rozwiązywanie zależności się nie powiodło (wymagane ≥0.7.9 w grafie desktop), więc zostawiono 0.7.9; obie to nowsze wersje patch, build przechodzi bez ostrzeżeń.
 - `frontendDist` podany przez `TAURI_CONFIG={"build":{"frontendDist":"frontend-v2/dist"}}` (bez zmiany tauri.conf.json).
 
 ## Środowisko
@@ -29,5 +29,7 @@ Ubuntu 24.04, rustc/cargo 1.97, Node 22.23.5, GTK3 3.24.41, WebKitGTK 4.1 2.52.6
 - Parytet z Web: mapa „Standardowy” 8×5; 15 ustawień `NOT_IMPLEMENTED` w odpowiedzi Rust.
 - TypeScript: 22 błędy po poprawce (tsc-after-fix.log). Błąd CIV1: `el(tag, cls, html)` wołane z przestawionymi argumentami w `ui/newGameFlow.ts` (przycisk startu i komunikaty bez widocznego tekstu).
 - Brak niezależnego Evaluatora i Final Control dla poprawki.
+
+Uwaga do pakowania: logi `*.log` są w `.gitignore`; w commicie 74752a274 ich zabrakło (wykrył Evaluator, `sha256sum -c` z błędem), dodane później przez `git add -f`.
 
 DEPLOY/PUSH: tylko ta gałąź `rust-port-wip/civ3-claude-20261220`; bez merge, PR i zmian w `parity-v2`.

@@ -1,0 +1,12 @@
+2026-12-20T09:30:58.887Z webdriver session 496e3e28-f357-4dbc-81c2-39b7c2fa07a2
+2026-12-20T09:31:00.411Z IPC owinięte
+2026-12-20T09:31:00.418Z klik: Nowa gra
+2026-12-20T09:31:00.952Z klik: Rozpocznij konfigurację
+2026-12-20T09:31:00.973Z klik: Dalej
+2026-12-20T09:31:01.308Z klik: Dalej
+2026-12-20T09:31:01.623Z klik: Rozpocznij grę
+2026-12-20T09:31:01.933Z klik: Utwórz sesję w Rust
+2026-12-20T09:31:01.954Z wynik h1: Civ The Game — sesja Rust
+2026-12-20T09:31:02.207Z engine_command create_session: 1, render_session: 1, wszystkie wywołania IPC: 11
+2026-12-20T09:31:02.208Z sessionId=rzymianie-827858 gen(odpowiedź CreateSession)=1 gen(arg render_session)=1 gen(mapa+ramka render_session)=1 mapa=8x5 ramka.turn=1 status CreateSession=200 render=200
+2026-12-20T09:31:02.208Z WERDYKT: FAIL
