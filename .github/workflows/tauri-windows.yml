@@ -43,8 +43,19 @@ jobs:
           cargo --version
           rustup show active-toolchain
 
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src-tauri/frontend-v2/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: src-tauri/frontend-v2
+        run: npm ci
+
       - name: Install pinned Tauri CLI
-        run: cargo install tauri-cli --version 2.6.0 --locked
+        run: cargo install tauri-cli --version 2.11.5 --locked
 
       - name: Build unsigned Windows installers
         working-directory: src-tauri

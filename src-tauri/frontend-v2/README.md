@@ -6,11 +6,12 @@ otherwise.
 
 ## Requirements
 
-- Node.js and npm
-- Rust 1.92 or newer to install the pinned Tauri CLI, plus the Tauri v2 system prerequisites for your platform
-- Tauri CLI 2.13.0 installed as the Cargo subcommand (`cargo install tauri-cli --version 2.13.0 --locked`).
-  Compatibility of this CLI with the locked crate `tauri =2.11.5` was NOT MEASURED here (the CLI is not
-  available in this environment); the pin comes from the P5.13 handoff.
+- Node.js 22 (the lockfile requires `^20.19.0 || ^22.12.0 || >=24.0.0`; CI uses 22) and npm
+- Rust (the CLI's declared `rust-version` is 1.77.2 per crates.io metadata) plus the Tauri v2 system prerequisites for your platform
+- Tauri CLI 2.11.5 installed as the Cargo subcommand (`cargo install tauri-cli --version 2.11.5 --locked`).
+  It matches the locked crates (`tauri =2.11.5`, `tauri-build =2.6.3`, `tauri-utils 2.9.3` in `src-tauri/Cargo.lock`):
+  `tauri-cli 2.11.5` requires `tauri-utils ^2.9.3` and `tauri-bundler ^2.9.4` (crates.io dependency metadata).
+  The same version is pinned in `.github/workflows/tauri-windows.yml`. Running the CLI end to end was NOT MEASURED here.
 
 Install frontend dependencies once:
 
@@ -31,8 +32,10 @@ cd src-tauri && cargo tauri dev
 ```
 
 Tauri detects `src-tauri/frontend-v2` as the frontend directory. Its hook
-working directory is set explicitly to `frontend-v2` relative to `src-tauri`,
-so the command runs there as `npm run dev` without repeating the directory
+working directory is set explicitly to `frontend-v2`; tauri-cli 2.11.5 changes its own
+working directory to `src-tauri` before running hooks (`src/build.rs:158`, `src/dev.rs:148`)
+and runs the hook with `current_dir(cwd)` (`src/helpers/mod.rs:83-97`), so the relative `cwd` resolves against `src-tauri`
+and the command runs there as `npm run dev` without repeating the directory
 prefix. Vite binds to `127.0.0.1:1420`; that address and port are fixed so
 Tauri's `devUrl` always matches it.
 
@@ -86,5 +89,5 @@ The `frontendDist` configuration is set to `"frontend-v2/dist"` but this path do
 ```
 
 The hooks do not run `npm ci` (so a shared or symlinked `node_modules` is not touched); install
-dependencies once with `npm ci`. `.github/workflows/tauri-windows.yml` runs `cargo tauri build` without an
-`npm ci` step, so it needs one added (out of scope of this change).
+dependencies once with `npm ci`. `.github/workflows/tauri-windows.yml` installs Node 22 and runs `npm ci` in
+`src-tauri/frontend-v2` before `cargo tauri build`.
