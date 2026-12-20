@@ -695,6 +695,16 @@ const EPOCHS: EpochOption[] = [
   { id: 'zelazo', name: 'Epoka Zelaza', icon: 'Z', flavor: 'Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.', avail: true, badge: 'Dostepna' },
 ];
 
+/**
+ * Deklaracja `border-color` medalionu cywilizacji. `kolorHex` pochodzi z katalogu Rust (nie jest zaufany):
+ * do atrybutu `style` trafia wyłącznie ścisły `#rrggbb` / `#rgb`. Web (pin 07d2fbd72) nie waliduje wartości —
+ * wstawia ją wprost; fallback dla wartości niepoprawnej = brak deklaracji (jak dla pustego `kolorHex`).
+ */
+export function civMedallionBorderDecl(kolorHex?: string): string {
+  const v = typeof kolorHex === 'string' ? kolorHex.trim() : '';
+  return /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(v) ? `border-color:${v};` : '';
+}
+
 /** Medalion cywilizacji (Brand Book W1b — SVG z civ-icon-map). */
 function civMedallionHtml(
   ikonaId: string,
@@ -705,7 +715,7 @@ function civMedallionHtml(
   const size = variant === 'detail' ? 28 : 24;
   const dim = variant === 'detail' ? 58 : 52;
   const cls = 'tg-medallion' + (active ? ' tg-medallion--active' : '');
-  const border = kolorHex ? `border-color:${escHtml(kolorHex)};` : '';
+  const border = civMedallionBorderDecl(kolorHex);
   const svg = civIconSvg(ikonaId, size);
   return `<span class="${cls}" style="width:${dim}px;height:${dim}px;flex-shrink:0;${border}">${svg}</span>`;
 }
