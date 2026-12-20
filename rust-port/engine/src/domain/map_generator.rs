@@ -9,6 +9,7 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
+use super::mapgen::params::{self, DensityTier, WorldGenerationPreset};
 use super::mapgen::prims;
 use super::mapgen::prims::fbm;
 
@@ -329,6 +330,69 @@ pub fn generate_map(
     seed: u32,
     world_type: WorldType,
 ) -> Result<GeneratedMap, MapGeneratorError> {
+    generate_map_opts(width, height, seed, world_type, &GenOpts::default())
+}
+
+/// Opcje generowania jak web `WorldGenOptions` (pin `07d2fbd72`: `generator.ts:162-168`,
+/// `newGameMapDefaults.ts:442-478`). `GenOpts::default()` (oba pola `None`) daje DOKLADNIE mape
+/// z `generate_map` sprzed wprowadzenia opcji.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct GenOpts {
+    /// Web `worldDensity`: poziomy low/medium/high dla pustyni, lasu i reliefu (gory/wzgorza).
+    pub world_density: Option<WorldGenerationPreset>,
+    /// Web `landFraction` w procentach (suwak kreatora, np. 20..80); ograniczane do 0.15..0.85
+    /// jak `resolveLandFraction`.
+    pub land_fraction_percent: Option<u32>,
+}
+
+/// Progi szumu klasyfikatora terenu (`classify_terrain` + flaga lasu).
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct TerrainThresholds {
+    mountain: f64,
+    hills: f64,
+    desert: f64,
+    forest: f64,
+}
+
+impl TerrainThresholds {
+    /// Progi rdzenia przy poziomie `medium` (dzisiejsze stale; wartosci bazowe tego portu).
+    const BASE: Self = Self {
+        mountain: 0.75,
+        hills: 0.60,
+        desert: 0.63,
+        forest: 0.62,
+    };
+
+    /// Rdzen ma wlasne stale bazowe (inne niz tabela weba: gory 0.75 vs 0.68 dla `medium`), wiec
+    /// poziom gestosci przesuwa prog o ROZNICE miedzy poziomem a `medium` w tabeli weba
+    /// (`mountain/highland/desert/forest_noise_threshold_from_tier`). `medium` => przesuniecie 0.
+    fn from_density(preset: Option<&WorldGenerationPreset>) -> Self {
+        let Some(preset) = preset else {
+            return Self::BASE;
+        };
+        let medium = DensityTier::Medium;
+        let shift = |tier: DensityTier, f: fn(DensityTier) -> f64| f(tier) - f(medium);
+        Self {
+            mountain: Self::BASE.mountain
+                + shift(preset.relief, params::mountain_noise_threshold_from_tier),
+            hills: Self::BASE.hills
+                + shift(preset.relief, params::highland_noise_threshold_from_tier),
+            desert: Self::BASE.desert
+                + shift(preset.desert, params::desert_noise_threshold_from_tier),
+            forest: Self::BASE.forest
+                + shift(preset.forest, params::forest_noise_threshold_from_tier),
+        }
+    }
+}
+
+/// Jak `generate_map`, z opcjami generowania (`GenOpts`).
+pub fn generate_map_opts(
+    width: u32,
+    height: u32,
+    seed: u32,
+    world_type: WorldType,
+    opts: &GenOpts,
+) -> Result<GeneratedMap, MapGeneratorError> {
     if width == 0 {
         return Err(MapGeneratorError::ZeroWidth);
     }
@@ -344,7 +408,17 @@ pub fn generate_map(
     let permutation = build_permutation(&mut rng);
     let size_norm = f64::from(width.max(height)) / 36.0;
     let shape = ShapeParams::from_rng(&mut rng, size_norm.max(1.0));
-    let land_fraction = default_land_fraction(world_type);
+    let land_fraction = match opts.land_fraction_percent {
+        Some(percent) => params::resolve_land_fraction(
+            Some(&params::WorldGenOptions {
+                land_fraction: Some(f64::from(percent) / 100.0),
+                ..params::WorldGenOptions::default()
+            }),
+            world_type,
+        ),
+        None => default_land_fraction(world_type),
+    };
+    let thresholds = TerrainThresholds::from_density(opts.world_density.as_ref());
     let centers = build_world_centers(&mut rng, width, height, world_type, land_fraction);
     let mask_context = MaskContext {
         width,
@@ -392,11 +466,12 @@ pub fn generate_map(
                 desert_noise,
                 climate_band_at(r, height, world_type == WorldType::Earth),
                 cell_bias,
+                &thresholds,
             );
             let forest = matches!(
                 terrain,
                 Terrain::Grassland | Terrain::Plains | Terrain::Hills
-            ) && forest_noise > 0.62;
+            ) && forest_noise > thresholds.forest;
             tiles.push(HexTile {
                 coord: HexCoord::new(q as i32, r as i32),
                 terrain,
@@ -863,6 +938,8 @@ fn apply_climate_bands(tiles: &mut [HexTile], height: u32, seed: u32, is_earth: 
     }
 }
 
+// Port 1:1 klasyfikatora weba (szumy + progi); osiem argumentow to jego sygnatura.
+#[allow(clippy::too_many_arguments)]
 fn classify_terrain(
     elevation: f64,
     land_mask: f64,
@@ -871,6 +948,7 @@ fn classify_terrain(
     desert_noise: f64,
     climate_band: ClimateBand,
     cell_bias: f64,
+    thresholds: &TerrainThresholds,
 ) -> Terrain {
     if elevation < 0.14 {
         return if land_mask < 0.22 {
@@ -879,14 +957,14 @@ fn classify_terrain(
             Terrain::Grassland
         };
     }
-    if mountain_noise > 0.75 && land_mask > 0.35 && elevation > 0.22 {
+    if mountain_noise > thresholds.mountain && land_mask > 0.35 && elevation > 0.22 {
         return Terrain::Mountains;
     }
-    if mountain_noise > 0.60 && land_mask > 0.30 && elevation > 0.18 {
+    if mountain_noise > thresholds.hills && land_mask > 0.30 && elevation > 0.18 {
         return Terrain::Hills;
     }
     if climate_band == ClimateBand::Desert
-        && desert_noise > 0.63
+        && desert_noise > thresholds.desert
         && (0.18..0.45).contains(&elevation)
     {
         return Terrain::Desert;
@@ -1083,6 +1161,7 @@ mod tests {
                 0.20,
                 ClimateBand::TemperateNorth,
                 0.0,
+                &TerrainThresholds::BASE,
             ),
             classify_terrain(
                 0.10,
@@ -1092,6 +1171,7 @@ mod tests {
                 0.20,
                 ClimateBand::TemperateNorth,
                 0.0,
+                &TerrainThresholds::BASE,
             ),
             classify_terrain(
                 0.25,
@@ -1101,6 +1181,7 @@ mod tests {
                 0.20,
                 ClimateBand::TemperateNorth,
                 0.0,
+                &TerrainThresholds::BASE,
             ),
             classify_terrain(
                 0.20,
@@ -1110,8 +1191,18 @@ mod tests {
                 0.20,
                 ClimateBand::TemperateNorth,
                 0.0,
+                &TerrainThresholds::BASE,
             ),
-            classify_terrain(0.30, 0.40, 0.20, 0.20, 0.70, ClimateBand::Desert, 0.0),
+            classify_terrain(
+                0.30,
+                0.40,
+                0.20,
+                0.20,
+                0.70,
+                ClimateBand::Desert,
+                0.0,
+                &TerrainThresholds::BASE,
+            ),
             classify_terrain(
                 0.40,
                 0.40,
@@ -1120,6 +1211,7 @@ mod tests {
                 0.20,
                 ClimateBand::TemperateNorth,
                 1.0,
+                &TerrainThresholds::BASE,
             ),
         ];
         assert_eq!(
@@ -1133,6 +1225,40 @@ mod tests {
                 Terrain::Plains,
             ]
         );
+    }
+
+    #[test]
+    fn density_tiers_shift_classifier_thresholds_by_web_deltas() {
+        use crate::domain::mapgen::params::{DensityTier::*, WorldGenerationPreset};
+        let preset = |desert, forest, relief| WorldGenerationPreset {
+            resources: Medium,
+            rivers: Medium,
+            desert,
+            forest,
+            relief,
+        };
+        assert_eq!(
+            TerrainThresholds::from_density(None),
+            TerrainThresholds::BASE
+        );
+        assert_eq!(
+            TerrainThresholds::from_density(Some(&preset(Medium, Medium, Medium))),
+            TerrainThresholds::BASE
+        );
+        // Web: gory low/medium/high = 0.80/0.68/0.52, wzgorza 0.66/0.50/0.38, pustynia 0.68/0.63/0.58.
+        let high = TerrainThresholds::from_density(Some(&preset(High, High, High)));
+        assert!((high.mountain - (0.75 + 0.52 - 0.68)).abs() < 1e-12);
+        assert!((high.hills - (0.60 + 0.38 - 0.50)).abs() < 1e-12);
+        assert!((high.desert - 0.58).abs() < 1e-12);
+        assert!((high.forest - (0.62 + 0.38 - 0.46)).abs() < 1e-12);
+        let low = TerrainThresholds::from_density(Some(&preset(Low, Low, Low)));
+        assert!((low.desert - 0.68).abs() < 1e-12);
+        // Klasyfikator: szum pustyni 0.60 to pustynia przy progu high (0.58), nie przy low (0.68).
+        let classify = |t: &TerrainThresholds| {
+            classify_terrain(0.30, 0.40, 0.20, 0.20, 0.60, ClimateBand::Desert, 0.0, t)
+        };
+        assert_eq!(classify(&high), Terrain::Desert);
+        assert_ne!(classify(&low), Terrain::Desert);
     }
 
     #[test]
