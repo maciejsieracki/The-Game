@@ -76,7 +76,7 @@ fn pin_max_hp(doc: &Value, unit: &str, param: f64, battles: f64) -> f64 {
 }
 
 fn game() -> PlayableGame {
-    PlayableGame::new(StartGameParams {
+    PlayableGame::new_with_founded_start_city(StartGameParams {
         seed: 7,
         ..StartGameParams::default()
     })

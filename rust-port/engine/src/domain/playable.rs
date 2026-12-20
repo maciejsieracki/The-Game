@@ -727,6 +727,158 @@ pub struct PlayableState {
     /// pomijane.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub oblega_city_by_unit: BTreeMap<UnitId, CityId>,
+    /// R-CLAUDE-SESJA-AI-A-20261220: plan startu sesji z kreatora (web `applyClusterStartPlan`,
+    /// `main.ts:10842-11001`): heks pierwszego miasta gracza, rejestr AI (id w przestrzeni portu: AI od 2),
+    /// kolejki miast do spawnu po zalozeniu pierwszego miasta. `None` = sesja bez planu (fixture testowy,
+    /// zapis sprzed zmiany) - pole pomijane w DTO i zapisie, wiec stan bez pola jest bajt w bajt jak dawniej.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_plan: Option<PlayableStartPlan>,
+}
+
+/// Wpis rejestru AI planu startu (web `aiOwnerCivMap` + `ownerDisplayName`, `main.ts:10936-10943`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableAiOwner {
+    pub owner_id: PlayerId,
+    /// Typ cywilizacji wlasciciela (`ikonaId`, web `aiOwnerCivMap`).
+    pub civ_id: String,
+    /// Etykieta wyswietlana (web `ownerDisplayName`).
+    pub display_name: String,
+}
+
+/// Miasto AI/miasto-panstwo do zalozenia po pierwszym miescie gracza (web `pendingForeignSpawnCities`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableSpawnCity {
+    pub owner_id: PlayerId,
+    pub position: PositionDto,
+    pub name: String,
+}
+
+/// Grupa obcego typu klastra (web `foreignTypeClusters`); `owner_ids[i]` stoi na `positions[i]`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableForeignCluster {
+    pub typ: String,
+    pub owner_ids: Vec<PlayerId>,
+    pub positions: Vec<PositionDto>,
+}
+
+/// Plan startu sesji (web `ClusterStartPlan` bez `placement` i bez pol drugiego fotela hot-seat, ktorych
+/// port nie obsluguje). Wszystkie id wlascicieli w przestrzeni portu (czlowiek = 1, AI od 2).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableStartPlan {
+    /// Web `playerStartHex`: heks, na ktorym gracz zaklada pierwsze miasto.
+    pub player_start_hex: PositionDto,
+    /// Web `playerStartCityName`.
+    pub player_start_city_name: String,
+    /// Rejestr AI w kolejnosci wstawiania (web `aiOwnerCivMap`/`ownerDisplayName`).
+    pub ai_owners: Vec<PlayableAiOwner>,
+    /// Web `spawnCities`/`pendingForeignSpawnCities`: miasta obcych klastrow do zalozenia.
+    pub spawn_cities: Vec<PlayableSpawnCity>,
+    /// Web `foreignTypeClusters`.
+    pub foreign_type_clusters: Vec<PlayableForeignCluster>,
+    /// Web `simplifiedDiplomacyOwners` (miasta-panstwa tego samego typu).
+    pub simplified_diplomacy_owners: Vec<PlayerId>,
+    /// Web `foreignTypeOwners`.
+    pub foreign_type_owners: Vec<PlayerId>,
+    /// Web `typCityCopyOwners` (miasta-kopie, profil `kopia_typu_obronna`).
+    pub typ_city_copy_owners: Vec<PlayerId>,
+    /// Web `clusterCapitalOwnerIds`.
+    pub cluster_capital_owner_ids: Vec<PlayerId>,
+    /// Web `pendingSameTypeRivalCount` / `pendingSameTypeRivalHexes` / `pendingSameTypeRivalOwnerIds`:
+    /// miasta-panstwa gracza, spawnowane po zalozeniu jego pierwszego miasta.
+    pub pending_same_type_rivals: u32,
+    pub pending_same_type_rival_hexes: Vec<PositionDto>,
+    pub pending_same_type_rival_owner_ids: Vec<PlayerId>,
+}
+
+fn position_of_hex(hex: super::hex::HexCoord) -> PositionDto {
+    PositionDto::new(
+        u16::try_from(hex.q).unwrap_or_default(),
+        u16::try_from(hex.r).unwrap_or_default(),
+    )
+}
+
+impl PlayableStartPlan {
+    /// Plan startu sesji z wyniku `buildClusterStartPlan` (id juz w przestrzeni portu). Bez wyniku
+    /// (generator klastrow nie dal planu) plan ma tylko heks startu gracza i pusty rejestr AI.
+    pub fn from_cluster_plan(
+        fallback_start: PositionDto,
+        plan: Option<&super::start_position::ClusterStartPlan>,
+    ) -> Self {
+        let Some(plan) = plan else {
+            return Self {
+                player_start_hex: fallback_start,
+                player_start_city_name: String::new(),
+                ai_owners: Vec::new(),
+                spawn_cities: Vec::new(),
+                foreign_type_clusters: Vec::new(),
+                simplified_diplomacy_owners: Vec::new(),
+                foreign_type_owners: Vec::new(),
+                typ_city_copy_owners: Vec::new(),
+                cluster_capital_owner_ids: Vec::new(),
+                pending_same_type_rivals: 0,
+                pending_same_type_rival_hexes: Vec::new(),
+                pending_same_type_rival_owner_ids: Vec::new(),
+            };
+        };
+        let ai_owners = plan
+            .ai_owner_civ_map
+            .iter()
+            .map(|(owner_id, civ_id)| PlayableAiOwner {
+                owner_id: *owner_id,
+                civ_id: civ_id.clone(),
+                display_name: plan
+                    .owner_display_name
+                    .iter()
+                    .find(|(id, _)| id == owner_id)
+                    .map(|(_, label)| label.clone())
+                    .unwrap_or_default(),
+            })
+            .collect();
+        Self {
+            player_start_hex: position_of_hex(plan.player_start_hex),
+            player_start_city_name: plan.player_start_city_name.clone(),
+            ai_owners,
+            spawn_cities: plan
+                .spawn_cities
+                .iter()
+                .map(|(hex, owner_id, name)| PlayableSpawnCity {
+                    owner_id: *owner_id,
+                    position: position_of_hex(*hex),
+                    name: name.clone(),
+                })
+                .collect(),
+            foreign_type_clusters: plan
+                .foreign_type_clusters
+                .iter()
+                .map(|group| PlayableForeignCluster {
+                    typ: group.typ.clone(),
+                    owner_ids: group.owner_ids.clone(),
+                    positions: group
+                        .positions
+                        .iter()
+                        .copied()
+                        .map(position_of_hex)
+                        .collect(),
+                })
+                .collect(),
+            simplified_diplomacy_owners: plan.simplified_diplomacy_owners.clone(),
+            foreign_type_owners: plan.foreign_type_owners.clone(),
+            typ_city_copy_owners: plan.typ_city_copy_owners.clone(),
+            cluster_capital_owner_ids: plan.cluster_capital_owner_ids.clone(),
+            pending_same_type_rivals: plan.pending_same_type_rivals,
+            pending_same_type_rival_hexes: plan
+                .pending_same_type_rival_hexes
+                .iter()
+                .copied()
+                .map(position_of_hex)
+                .collect(),
+            pending_same_type_rival_owner_ids: plan.pending_same_type_rival_owner_ids.clone(),
+        }
+    }
 }
 
 /// P4-1F3: web `SiegeMachineKind` (`game/siegeMachines.ts:6`); forma serde = napisy weba.
@@ -1006,6 +1158,7 @@ impl PlayableState {
             placed_world_wonders: Vec::new(),
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
+            start_plan: None,
         }
     }
 }
@@ -1152,11 +1305,15 @@ impl PlayableFogSession {
         // Promien to mala liczba calkowita z danych (5 / 8 / 10) - JS `number`.
         #[allow(clippy::cast_precision_loss)]
         let start_reveal_radius = start_reveal_radius_for_difficulty(diff) as f64;
+        // Web `playerStartHex` (`main.ts:10875`, `:12886-12895`): przed zalozeniem pierwszego miasta promien
+        // odkrycia dotyczy heksu startu z planu.
         let player_start_hex_by_owner = state
             .cities
             .iter()
             .find(|c| c.owner_id == HUMAN_PLAYER_ID && c.is_capital)
-            .map(|c| (HUMAN_PLAYER_ID, klucz_of(c.position)))
+            .map(|c| c.position)
+            .or_else(|| state.start_plan.as_ref().map(|plan| plan.player_start_hex))
+            .map(|position| (HUMAN_PLAYER_ID, klucz_of(position)))
             .into_iter()
             .collect();
         let mut explored_by_human = ExploredByHuman::new();
@@ -1216,12 +1373,73 @@ impl PlayableGame {
         }
         let params = params.normalized();
         params.validate()?;
-        let plan = super::playable_map_gen::generate_session_map(
+        // R-CLAUDE-SESJA-AI-A-20261220: start jak web (pin `07d2fbd72`, `doStartGame` -> `applyClusterStartPlan`):
+        // plan klastra liczony z parametrow kreatora; sesja BEZ stolicy i BEZ jednostek gracza.
+        let plan = super::playable_map_gen::generate_session_map_with_clusters(
             &params.map_size,
             &params.world_type_id,
             params.seed,
+            &super::playable_map_gen::SessionClusterSpec {
+                player_civ_id: &params.civ_id,
+                epoch_id: &params.epoch_id,
+                civ_types_count: params.civ_types_count,
+                city_states_count: params.city_states_count,
+                selected_ai_civ_ids: &params.selected_ai_civ_ids,
+            },
         )?;
         Self::from_params_and_plan(params, plan)
+    }
+
+    /// Scenariusz testowy: stan webu TUZ PO zalozeniu pierwszego miasta gracza na `start_plan.player_start_hex`
+    /// (web `main.ts:16479-16499`): stolica gracza i jedna jednostka na przejezdnym sasiadzie. Bez spawnu
+    /// rywali i miast-panstw (to czesc B: komenda zalozenia miasta). Produkcyjna `new` NIE zaklada stolicy ani
+    /// jednostek - ta metoda istnieje dla testow i scenariuszy, ktore potrzebuja gotowego miasta gracza na mapie
+    /// z generatora.
+    pub fn new_with_founded_start_city(params: StartGameParams) -> Result<Self, PlayableError> {
+        let mut game = Self::new(params)?;
+        game.found_start_city_for_scenario()?;
+        Ok(game)
+    }
+
+    fn found_start_city_for_scenario(&mut self) -> Result<(), PlayableError> {
+        let Some(start) = self
+            .state
+            .start_plan
+            .as_ref()
+            .map(|plan| plan.player_start_hex)
+        else {
+            return Err(PlayableError::InvalidStartParams(
+                "sesja bez planu startu nie ma heksu pierwszego miasta".to_owned(),
+            ));
+        };
+        let unit_position =
+            super::playable_map_gen::first_passable_neighbor(&self.state.map, start)
+                .unwrap_or(start);
+        self.state.cities.push(PlayableCity {
+            id: CityId::new(CAPITAL_ID),
+            owner_id: HUMAN_PLAYER_ID,
+            name: capital_name(&self.state.params),
+            position: start,
+            is_capital: true,
+            population: FOUNDING_CITY_POPULATION,
+            culture: 0,
+        });
+        self.state.units.push(PlayableUnit {
+            id: UnitId::new(STARTING_UNIT_ID),
+            owner_id: HUMAN_PLAYER_ID,
+            kind: PlayableUnitKind::Warrior,
+            position: unit_position,
+            movement: MovementPoints::from(1_u8),
+            movement_max: MovementPoints::from(1_u8),
+            selected: false,
+        });
+        self.state.gracz_kiedys_mial_miasto = true;
+        self.state.status = format!(
+            "Sesja {} · {} · mapa {}. Wybierz jednostkę.",
+            self.state.params.civ_name, self.state.params.epoch, self.state.params.map_size
+        );
+        self.fog = PlayableFogSession::for_new_game(&self.state);
+        Ok(())
     }
 
     /// Skrot testowy: sesja na fixture 8x5 (`fixture_session_map`) z seedem z `params`.
@@ -1252,31 +1470,63 @@ impl PlayableGame {
             civilization: params.civ_id.clone(),
             is_human: true,
         }];
-        let cities = vec![PlayableCity {
-            id: CityId::new(CAPITAL_ID),
-            owner_id: HUMAN_PLAYER_ID,
-            name: capital_name(&params),
-            position: plan.capital,
-            is_capital: true,
-            population: FOUNDING_CITY_POPULATION,
-            culture: 0,
-        }];
-        let units = vec![PlayableUnit {
-            id: UnitId::new(STARTING_UNIT_ID),
-            owner_id: HUMAN_PLAYER_ID,
-            kind: PlayableUnitKind::Warrior,
-            position: plan.unit,
-            movement: MovementPoints::from(1_u8),
-            movement_max: MovementPoints::from(1_u8),
-            selected: false,
-        }];
+        // Start jak web (`web_start`): gracz NIE ma miasta ani jednostek (`units/setup.ts:476-480`) - pierwsze
+        // miasto zaklada sam na `start_plan.player_start_hex`. Fixture testowy zachowuje dawna stolice i
+        // jednostke.
+        let (cities, units) = if plan.web_start {
+            (Vec::new(), Vec::new())
+        } else {
+            (
+                vec![PlayableCity {
+                    id: CityId::new(CAPITAL_ID),
+                    owner_id: HUMAN_PLAYER_ID,
+                    name: capital_name(&params),
+                    position: plan.capital,
+                    is_capital: true,
+                    population: FOUNDING_CITY_POPULATION,
+                    culture: 0,
+                }],
+                vec![PlayableUnit {
+                    id: UnitId::new(STARTING_UNIT_ID),
+                    owner_id: HUMAN_PLAYER_ID,
+                    kind: PlayableUnitKind::Warrior,
+                    position: plan.unit,
+                    movement: MovementPoints::from(1_u8),
+                    movement_max: MovementPoints::from(1_u8),
+                    selected: false,
+                }],
+            )
+        };
+        let start_plan = plan.web_start.then(|| {
+            PlayableStartPlan::from_cluster_plan(plan.capital, plan.cluster_start.as_ref())
+        });
+        // Relacje startowe (web `main.ts:10980-11001`): czlowiek <-> AI, potem pary major <-> major.
+        let mut war = WarTurnState::default();
+        if let Some(cluster) = &plan.cluster_start {
+            let difficulty =
+                replace_difficulty_of(&params.difficulty).unwrap_or(Difficulty::Normal);
+            super::start_diplomacy::apply_start_relations(
+                &mut war.diplomacy,
+                HUMAN_PLAYER_ID,
+                &params.civ_id,
+                cluster,
+                difficulty,
+            );
+        }
         // P6-ZWYCIESTWO-WIRING: flaga startowa = miasto gracza zalozone przy starcie (pin main.ts:16508 /
         // nowa gra main.ts:45645-45646 dodaja fotel do zbioru miast). Nie jest sztywnym `true`.
         let gracz_kiedys_mial_miasto = cities.iter().any(|city| city.owner_id == HUMAN_PLAYER_ID);
-        let status = format!(
-            "Sesja {} · {} · mapa {}. Wybierz jednostkę.",
-            params.civ_name, params.epoch, params.map_size
-        );
+        let status = if plan.web_start {
+            format!(
+                "Sesja {} · {} · mapa {}. Załóż pierwsze miasto.",
+                params.civ_name, params.epoch, params.map_size
+            )
+        } else {
+            format!(
+                "Sesja {} · {} · mapa {}. Wybierz jednostkę.",
+                params.civ_name, params.epoch, params.map_size
+            )
+        };
         let state = PlayableState {
             state_version: PLAYABLE_STATE_VERSION,
             session_id: format!("{}-{}", params.civ_id, params.seed),
@@ -1290,7 +1540,7 @@ impl PlayableGame {
             phase: TurnPhase::PlayerActions,
             last_advanced_phases: Vec::new(),
             status,
-            war: WarTurnState::default(),
+            war,
             stores: PlayableStores::default(),
             economy: PlayableReplaceEconomy::default(),
             forts: Vec::new(),
@@ -1313,6 +1563,7 @@ impl PlayableGame {
             placed_world_wonders: Vec::new(),
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
+            start_plan,
         };
         // R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: nowa gra = swieza mgla sesji (`seedStartingFog`).
         let fog = PlayableFogSession::for_new_game(&state);
@@ -2498,7 +2749,7 @@ mod unit_replace_error_tests {
     }
 
     fn game_with_treasury() -> PlayableGame {
-        let mut game = PlayableGame::new(StartGameParams {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
             seed: 7,
             ..StartGameParams::default()
         })
@@ -2601,7 +2852,7 @@ mod unit_replace_error_tests {
     /// i stracil wszystkie, przegrywa na fazie Victory. Test w module, bo wymaga ustawienia stanu miast.
     #[test]
     fn przegrana_po_utracie_wszystkich_miast_konczy_gre() {
-        let mut game = PlayableGame::new(StartGameParams {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
             epoch_id: "kamien".to_owned(),
             ..StartGameParams::default()
         })
@@ -2621,7 +2872,7 @@ mod unit_replace_error_tests {
     }
 
     fn kamien_game() -> PlayableGame {
-        PlayableGame::new(StartGameParams {
+        PlayableGame::new_with_founded_start_city(StartGameParams {
             epoch_id: "kamien".to_owned(),
             ..StartGameParams::default()
         })
@@ -2710,7 +2961,8 @@ mod cancel_planned_march_game_tests {
     }
 
     fn game_with_plan(attack: Option<u64>) -> PlayableGame {
-        let mut game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams::default())
+            .expect("scenariusz");
         let mut foreign = game.state.units[0].clone();
         foreign.id = UnitId::new(FOREIGN_UNIT);
         foreign.owner_id = PlayerId::new(2);

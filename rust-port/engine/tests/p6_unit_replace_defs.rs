@@ -113,7 +113,7 @@ fn zamiana_produkcyjna_pobiera_koszt_z_tabeli() {
     let money = procarz.money_cost;
     assert!(money > 0.0, "koszt Pieniadz Procarza");
 
-    let mut game = PlayableGame::new(StartGameParams {
+    let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
         seed: 7,
         ..StartGameParams::default()
     })
@@ -141,7 +141,7 @@ fn zamiana_produkcyjna_pobiera_koszt_z_tabeli() {
 
 #[test]
 fn zamiana_produkcyjna_odrzuca_nieznany_typ_bez_zmiany_stanu() {
-    let mut game = PlayableGame::new(StartGameParams {
+    let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
         seed: 7,
         ..StartGameParams::default()
     })

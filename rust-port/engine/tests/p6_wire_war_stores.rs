@@ -18,7 +18,7 @@ use civ_engine::domain::{CityId, PlayableCity, PlayerId, PositionDto};
 const SAVE_PRE_STORES: &str = include_str!("p6_wire_war_stores_vectors/save_pre_stores.json");
 
 fn state_with_ai() -> PlayableState {
-    let mut game = PlayableGame::new(StartGameParams {
+    let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
         seed: 11,
         ..StartGameParams::default()
     })

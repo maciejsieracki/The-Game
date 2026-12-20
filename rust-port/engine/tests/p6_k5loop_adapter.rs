@@ -1093,7 +1093,7 @@ fn doktryna_auto_ze_stanu_ciala() {
 
 #[test]
 fn stan_gry_mapowany_na_wejscia_rosterow() {
-    let mut st = PlayableGame::new(StartGameParams::default())
+    let mut st = PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("start")
         .state()
         .clone();
@@ -1778,7 +1778,7 @@ fn definicja_milicji_wiersze_syntetyczne_jak_pin() {
 fn stan_gry_wojna_sojusz_mury_postep() {
     use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
     use civ_engine::domain::playable::{PlayablePlayer, PlayableReplaceUnit};
-    let mut st = PlayableGame::new(StartGameParams::default())
+    let mut st = PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("start")
         .state()
         .clone();

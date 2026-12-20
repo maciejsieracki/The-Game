@@ -48,7 +48,7 @@ fn city(id: u64, owner: u64, x: u16, y: u16, pop: u32, culture: u32) -> Playable
 
 /// Gracz 1 (czlowiek) + AI 2 na mapie 40x40 z rowniny; miasta podane przez wolajacego.
 fn state_with(cities: Vec<PlayableCity>) -> PlayableState {
-    let mut game = PlayableGame::new(StartGameParams {
+    let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
         seed: 11,
         ..StartGameParams::default()
     })
@@ -91,7 +91,8 @@ fn state_saved_before_population_fields_loads_with_defaults() {
 
 #[test]
 fn new_game_capital_starts_with_founding_population() {
-    let game = PlayableGame::new(StartGameParams::default()).expect("scenario");
+    let game =
+        PlayableGame::new_with_founded_start_city(StartGameParams::default()).expect("scenario");
     let city = &game.state().cities[0];
     assert_eq!(city.population, FOUNDING_CITY_POPULATION);
     assert_eq!(city.culture, 0);

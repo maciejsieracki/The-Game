@@ -42,7 +42,8 @@ fn n(v: &Value) -> u64 {
 }
 
 fn base_state() -> PlayableState {
-    PlayableGame::new(StartGameParams::default())
+    // R-CLAUDE-SESJA-AI-A-20261220: `new` startuje jak web (bez miasta); scenariusz potrzebuje miasta gracza.
+    PlayableGame::new_with_founded_start_city(StartGameParams::default())
         .expect("scenariusz startowy")
         .state()
         .clone()

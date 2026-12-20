@@ -27,8 +27,11 @@ fn create_session_is_deterministic_and_contains_playable_entities() {
     assert_eq!(first.state().map.height, 120);
     assert!(!first.state().map.tiles.is_empty());
     assert!(first.state().players.iter().any(|player| player.is_human));
-    assert!(first.state().cities.iter().any(|city| city.is_capital));
-    assert!(!first.state().units.is_empty());
+    // R-CLAUDE-SESJA-AI-A-20261220: start jak web (`units/setup.ts:476-480`) - bez stolicy i bez jednostek;
+    // heks pierwszego miasta i rejestr AI siedza w planie startu.
+    assert!(first.state().cities.is_empty());
+    assert!(first.state().units.is_empty());
+    assert!(first.state().start_plan.is_some());
 }
 
 #[test]

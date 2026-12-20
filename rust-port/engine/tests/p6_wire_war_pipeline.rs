@@ -279,7 +279,9 @@ fn border_flag_and_epoch_penalty_are_wired_into_the_tick() {
 
 #[test]
 fn playable_advance_turn_runs_the_diplomacy_phase_without_ai_owners() {
-    let mut game = PlayableGame::new(StartGameParams {
+    // R-CLAUDE-SESJA-AI-A-20261220: sesja z generatora ma relacje startowe z rejestrem AI (stan wojny nie
+    // jest pusty), wiec scenariusz "bez par AI" idzie na fixture bez rywali.
+    let mut game = PlayableGame::new_with_fixture_map(StartGameParams {
         civ_id: "rzymianie".to_owned(),
         civ_name: "Rzymianie".to_owned(),
         seed: 42,
@@ -298,7 +300,7 @@ fn playable_advance_turn_runs_the_diplomacy_phase_without_ai_owners() {
 
 #[test]
 fn from_playable_reads_contacts_from_the_raw_war_key() {
-    let game = PlayableGame::new(StartGameParams {
+    let game = PlayableGame::new_with_founded_start_city(StartGameParams {
         seed: 7,
         ..StartGameParams::default()
     })
