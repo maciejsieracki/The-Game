@@ -220,6 +220,18 @@ pub fn tech_cost(t: &Technologia) -> i64 {
     t.koszt_nauki
 }
 
+/// Web `tempoMap` (`main.ts:44488-44497`, nowa gra): etykieta `params.speed` kreatora -> klucz `TempoGry`
+/// (`szybka` / `standardowa` / `dluga`, osie `research-costs.json`). Etykiety spoza mapy daja
+/// `standardowa` (web `?? 'standardowa'`); wielkosc liter jak w webie (mapa jest wrazliwa na wielkosc).
+pub fn tempo_gry_from_speed(speed: &str) -> &'static str {
+    match speed {
+        "Szybka" | "szybka" => "szybka",
+        "Długa" | "dluga" => "dluga",
+        // 'Standardowa', 'Normalna', 'standardowa' i kazda nieznana etykieta.
+        _ => "standardowa",
+    }
+}
+
 /// Web `eraAdvanceTarget` (playerState.ts:299): docelowy numer epoki po ukonczeniu techu.
 pub fn era_advance_target(t: &Technologia) -> Option<i64> {
     t.awans_do_epoki
@@ -380,6 +392,15 @@ impl PlayerRules {
             civ_bonusy: Vec::new(),
             rakieta_wystrzelona: init.rakieta_wystrzelona,
         }
+    }
+
+    /// Stan poczatkowy gracza z tempem wybranym w kreatorze nowej gry: web `main.ts:44498`
+    /// (`player.tempoGry = tempoMap[params.speed] ?? 'standardowa'`) po `createPlayerState`.
+    /// Pozostale pola jak [`Self::create_player_state`].
+    pub fn create_player_state_for_speed(&self, speed: &str) -> PlayerState {
+        let mut state = self.create_player_state();
+        state.tempo_gry = tempo_gry_from_speed(speed).to_owned();
+        state
     }
 
     fn is_no_prereq(&self, lowered: &str) -> bool {
