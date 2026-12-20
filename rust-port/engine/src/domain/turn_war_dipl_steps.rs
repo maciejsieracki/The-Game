@@ -95,7 +95,7 @@ pub struct DiplStepsInputs {
     /// Moc armii (web `sumArmyMForOwner`) per wlasciciel; wymagana, gdy rozejm AI-AI wygasa.
     pub army_m: BTreeMap<i64, f64>,
     /// Trudnosc gry (web `_menuDifficulty`): start/wagi strumieni wiarygodnosci. Domyslnie normalna (jak `default:`
-    /// w webie). Uwaga: `StartGameParams.difficulty` nie jest jeszcze zmapowane przez producenta (BRAK).
+    /// w webie); producent `dipl_steps_inputs` bierze ja z `StartGameParams.difficulty`.
     pub difficulty: Difficulty,
     /// Wlasciciele bez wiarygodnosci (barbarzyncy, web `allWiarygodnoscOwnerIds` ich pomija) - wykluczeni z P4.
     pub credibility_excluded_owners: BTreeSet<i64>,
