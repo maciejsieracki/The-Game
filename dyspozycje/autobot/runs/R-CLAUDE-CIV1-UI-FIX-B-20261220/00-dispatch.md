@@ -24,3 +24,7 @@ Kryteria końca:
 - `cargo build --locked` w src-tauri NIE jest wymagany (brak zmian Rust), chyba że zmienisz coś poza frontendem (zakaz).
 - Commit w worktree Operatora (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`, bez nazwy modelu). Bez push/merge/PR. Zakaz natywnego Tauri, `git add -A`.
 Raporty: 10-operator.md, 20-evaluator.md, (30-obrona.md), 40-final-control.md.
+
+## Integracja orkiestratora — 2026-12-20
+Operator 016604d49 → Evaluator PASS-WITH-NOTES → FC PASS-WITH-NOTES (bez rundy Obrony). Merge --no-ff do rust-port-wip/civ3-claude-20261220. parity-v2 bez zmian.
+Otwarte (osobne tematy): brak pola `newGameCatalog` w typach TS BridgeResponse (Rust bridge.rs ok. 685); `civMatrixProfile` przez `as unknown as` bez walidacji runtime; dryf manifestu repin-ui3 (`npm run check` czerwony od bazy); harness:newgame 1194/1194 różnic od bazy; natywny test po CIV1 — wymaga zgody właściciela.
