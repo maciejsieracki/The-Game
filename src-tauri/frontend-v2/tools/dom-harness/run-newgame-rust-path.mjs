@@ -169,7 +169,7 @@ try {
   const S = await imp(v2Out, 'ui/newGameFlow.ts');
   Math.random = () => 0.4242;
 
-  const snap = (n) => n ? { tag: n.tagName.toLowerCase(), className: n.className, textContent: n.textContent, role: n.getAttribute('role'), type: n.type ?? null, disabled: n.disabled ?? null } : null;
+  const snap = (n) => n ? { tag: n.tagName.toLowerCase(), className: n.className, textContent: n.textContent, role: n.getAttribute('role'), type: n.type ?? null, disabled: n.disabled ?? null, children: n.children.length } : null;
   const check = (name, cond, detail) => { report.cases.push({ name, ok: !!cond, detail }); if (!cond) report.failures.push(name); };
   const root = () => document.querySelector('.civ-newgame');
   const click = async (sel) => { const e = document.querySelector('.civ-newgame ' + sel); e.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(5); };
@@ -197,10 +197,19 @@ try {
   fail.querySelectorAll('button')[1].dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
   check('błąd: „Wróć” wywołuje onCancel', report.cancelled === true);
 
+  // 1b) komunikaty dynamiczne z `<`/`&` — dosłowny tekst, brak elementów potomnych (textContent, nie innerHTML)
+  const MALICIOUS = '<b>x</b>&amp;';
+  reset();
+  S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error(MALICIOUS)), onStart: () => {}, onCancel: () => {} });
+  await sleep(50);
+  const xp = root().querySelector('section[role="alert"] > p');
+  check('komunikat błędu z HTML: dosłowny textContent', xp.textContent === 'Nie udało się odczytać danych startowych z Rust: ' + MALICIOUS, snap(xp));
+  check('komunikat błędu z HTML: brak elementów potomnych', xp.children.length === 0 && root().querySelector('section[role="alert"] b') === null, xp.innerHTML);
+
   // 2) krok 4 z ustawieniem niedostępnym przy Starcie Rust + krok 5 z komunikatami
   reset();
   v2['controller/newGameQueries.ts'].installNewGameQueries(provider);
-  const cfg = { data: pinData, prepareQueries: async () => provider, previewAvailable: false, startNotice: 'Uwaga testowa startNotice', startBlockedReason: 'Powód blokady testowy', onStart: () => { report.started = true; }, onCancel: () => {} };
+  const cfg = { data: pinData, prepareQueries: async () => provider, previewAvailable: false, startNotice: 'Uwaga <b>x</b>&amp; startNotice', startBlockedReason: 'Powód <b>x</b>&amp; blokady', onStart: () => { report.started = true; }, onCancel: () => {} };
   S.showNewGameFlow(cfg);
   await sleep(50);
   await click('.cta-hero'); await click('.nb.next'); await click('.nb.next');
@@ -221,8 +230,8 @@ try {
   const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz sesję w Rust/.test(b.textContent));
   report.step5 = { warn, errP, startBtn: snap(startBtn) };
   check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'), warn);
-  check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga testowa startNotice'), warn);
-  check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód blokady testowy' && errP.role === 'alert', errP);
+  check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga <b>x</b>&amp; startNotice' && w.children === 0), warn);
+  check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód <b>x</b>&amp; blokady' && errP.children === 0 && errP.role === 'alert', errP);
   check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === 'Start zablokowany' && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn));
   reset();
   report.jsdomErrors = jsdomErrors;

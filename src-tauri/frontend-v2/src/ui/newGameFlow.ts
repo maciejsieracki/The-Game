@@ -1765,7 +1765,8 @@ function unsupportedStartSetting(key: string): string | null {
 }
 
 function unsupportedStartNote(label: string): HTMLElement {
-  const note = el('p', 'v2-query-warning', `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`);
+  const note = el('p', 'v2-query-warning');
+  note.textContent = `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`;
   note.setAttribute('role', 'note');
   return note;
 }
@@ -2378,9 +2379,14 @@ function renderGenStep(host: HTMLElement): void {
   if (cfg?.previewAvailable === false) {
     host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));
   }
-  if (cfg?.startNotice) host.appendChild(el('p', 'v2-query-warning', cfg.startNotice));
+  if (cfg?.startNotice) {
+    const notice = el('p', 'v2-query-warning');
+    notice.textContent = cfg.startNotice;
+    host.appendChild(notice);
+  }
   if (cfg?.startBlockedReason) {
-    const blocked = el('p', 'v2-query-error', cfg.startBlockedReason);
+    const blocked = el('p', 'v2-query-error');
+    blocked.textContent = cfg.startBlockedReason;
     blocked.setAttribute('role', 'alert');
     host.appendChild(blocked);
   }
@@ -2487,7 +2493,9 @@ function render(): void {
       const failure = el('section', 'v2-new-game-query-error');
       failure.setAttribute('role', 'alert');
       const message = error instanceof Error ? error.message : String(error);
-      failure.append(el('p', undefined, `Nie udało się odczytać danych startowych z Rust: ${message}`));
+      const errorText = el('p');
+      errorText.textContent = `Nie udało się odczytać danych startowych z Rust: ${message}`;
+      failure.append(errorText);
       const retry = el('button', 'nb next', 'Ponów odczyt danych') as HTMLButtonElement;
       retry.type = 'button';
       retry.addEventListener('click', () => render());
