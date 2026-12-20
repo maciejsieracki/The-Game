@@ -7,6 +7,9 @@
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
 mod bridge;
+#[allow(dead_code)]
+#[path = "common/render_session.rs"]
+mod render_session;
 
 use std::collections::BTreeSet;
 
@@ -81,9 +84,8 @@ fn frame(
     seat: Option<u64>,
     ui: Option<RenderUiParams>,
 ) -> RenderLayersDto {
-    let dispatch = bridge
-        .handle(BridgeRequest::new("frame", frame_cmd(seat, ui)))
-        .expect("zapytanie ramki");
+    let request = render_session::request_for_session(bridge, "frame", frame_cmd(seat, ui));
+    let dispatch = bridge.handle(request).expect("zapytanie ramki");
     assert!(
         dispatch.events.is_empty(),
         "GetRenderFrame nie emituje StateChanged ({} zdarzen)",
@@ -97,9 +99,8 @@ fn frame(
 }
 
 fn map(bridge: &mut EngineBridge<CivEngineAdapter>) -> MapViewDto {
-    let dispatch = bridge
-        .handle(BridgeRequest::new("map", EngineCommand::GetRenderMap))
-        .expect("zapytanie mapy");
+    let request = render_session::request_for_session(bridge, "map", EngineCommand::GetRenderMap);
+    let dispatch = bridge.handle(request).expect("zapytanie mapy");
     assert!(dispatch.events.is_empty(), "GetRenderMap bez StateChanged");
     match dispatch.response.result {
         BridgeResult::RenderMap { map } => map.0,
@@ -276,9 +277,9 @@ fn d_fotel_2_daje_inny_viewer_i_inna_mgle() {
 #[test]
 fn d_nieznany_fotel_odrzucony() {
     let mut bridge = session_bridge();
-    let err = bridge
-        .handle(BridgeRequest::new("frame", frame_cmd(Some(99), None)))
-        .expect_err("fotel 99 nie istnieje");
+    let request =
+        render_session::request_for_session(&mut bridge, "frame", frame_cmd(Some(99), None));
+    let err = bridge.handle(request).expect_err("fotel 99 nie istnieje");
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
 }
 
@@ -399,9 +400,8 @@ fn g_json_komend_i_odpowiedzi() {
 
     // Odpowiedzi: `kind` i camelCase pol ramki.
     let mut bridge = session_bridge();
-    let d = bridge
-        .handle(BridgeRequest::new("f", frame_cmd(None, None)))
-        .expect("frame");
+    let request = render_session::request_for_session(&mut bridge, "f", frame_cmd(None, None));
+    let d = bridge.handle(request).expect("frame");
     let v: Value = serde_json::to_value(&d.response).expect("json");
     assert_eq!(v["result"]["kind"], "render_frame");
     let fr = &v["result"]["frame"];
@@ -428,9 +428,9 @@ fn g_json_komend_i_odpowiedzi() {
     assert_eq!(fr["battle"], Value::Null);
     let back: bridge::BridgeResponse = serde_json::from_value(v).expect("odczyt odpowiedzi");
     assert_eq!(back, d.response);
-    let dm = bridge
-        .handle(BridgeRequest::new("m", EngineCommand::GetRenderMap))
-        .expect("map");
+    let request =
+        render_session::request_for_session(&mut bridge, "m", EngineCommand::GetRenderMap);
+    let dm = bridge.handle(request).expect("map");
     let vm_json: Value = serde_json::to_value(&dm.response).expect("json");
     assert_eq!(vm_json["result"]["kind"], "render_map");
     assert!(vm_json["result"]["map"]["riverRenderPaths"].is_array());
@@ -1837,9 +1837,8 @@ fn r403a_json_ramki_addytywny() {
 #[test]
 fn r403a_most_get_render_frame_niesie_reveal() {
     let mut bridge = session_bridge();
-    let d = bridge
-        .handle(BridgeRequest::new("f", frame_cmd(None, None)))
-        .expect("frame");
+    let request = render_session::request_for_session(&mut bridge, "f", frame_cmd(None, None));
+    let d = bridge.handle(request).expect("frame");
     let v: Value = serde_json::to_value(&d.response).expect("json");
     assert_eq!(
         v["result"]["frame"]["reveal"],

@@ -23,6 +23,8 @@
 #[path = "../../engine/src/bridge.rs"]
 #[allow(dead_code)]
 mod bridge;
+#[allow(dead_code)]
+mod common;
 
 use bridge::{
     BridgeDispatch, BridgeError, BridgeEvent, BridgeRequest, BridgeResult, CivEngineAdapter,
@@ -177,12 +179,15 @@ struct BridgeSource {
     tamper_start: Option<fn(&mut SiegeBattlePayload)>,
     /// R-RUSTPORT-P4-407-FQ-SPEED-BRIDGE-Q1: applied to the `siegeBattle` of a `SetSiegeBattleSpeed` answer.
     tamper_speed: Option<fn(&mut SiegeBattlePayload)>,
+    /// Generation of the session created/loaded through this bridge (CIV3-08: required by render reads).
+    generation: Option<u64>,
 }
 
 impl BridgeSource {
-    fn new(bridge: EngineBridge<CivEngineAdapter>) -> Self {
+    fn new(bridge: EngineBridge<CivEngineAdapter>, generation: Option<u64>) -> Self {
         Self {
             bridge,
+            generation,
             next_id: 0,
             seen: Seen::default(),
             tamper_start: None,
@@ -192,8 +197,14 @@ impl BridgeSource {
 
     fn request(&mut self, command: EngineCommand) -> Result<BridgeDispatch, BridgeError> {
         self.next_id += 1;
-        self.bridge
-            .handle(BridgeRequest::new(format!("1i6-{}", self.next_id), command))
+        let request = common::request_with_generation(
+            format!("1i6-{}", self.next_id),
+            command,
+            self.generation,
+        );
+        let dispatch = self.bridge.handle(request)?;
+        common::track_generation(&dispatch, &mut self.generation);
+        Ok(dispatch)
     }
 
     /// The game state (`GetState`).
@@ -335,8 +346,11 @@ fn direct_actions(st: &PlayableState, skip_after_one_step: bool) -> usize {
 // ------------------------------------------------------------ helpers
 
 fn client_for(st: PlayableState) -> Client {
-    let bridge = EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(st)));
-    let mut c = RenderClient::new(BridgeSource::new(bridge), MapDetailQuality::Low);
+    let (bridge, generation) = common::bridge_over_game(PlayableGame::from_state(st));
+    let mut c = RenderClient::new(
+        BridgeSource::new(bridge, Some(generation)),
+        MapDetailQuality::Low,
+    );
     c.on_session_created().expect("GetRenderMap");
     c.on_state_changed().expect("first frame");
     c
@@ -710,7 +724,7 @@ fn faza_bitwy_not_finished_i_odmowy_bez_wolania_silnika() {
 #[test]
 fn create_session_i_bledy_startu() {
     let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
-    bridge
+    let created = bridge
         .handle(BridgeRequest::new(
             "cs",
             EngineCommand::CreateSession {
@@ -718,7 +732,10 @@ fn create_session_i_bledy_startu() {
             },
         ))
         .expect("CreateSession");
-    let mut c = RenderClient::new(BridgeSource::new(bridge), MapDetailQuality::Low);
+    let mut c = RenderClient::new(
+        BridgeSource::new(bridge, created.response.session_generation),
+        MapDetailQuality::Low,
+    );
     assert_eq!(
         c.start_siege_storm(CITY, ANCHOR, false).err(),
         Some(SiegeClientError::NoSession)
