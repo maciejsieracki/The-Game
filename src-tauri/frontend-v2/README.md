@@ -96,5 +96,8 @@ dependencies once with `npm ci`. `.github/workflows/tauri-windows.yml` installs 
 
 `tools/native-harness/` drives one "New game" attempt in a built Tauri binary through
 Xvfb + `tauri-driver` + `WebKitWebDriver`: `NATIVE_APP=<binary> npm run harness:native`.
+The binary MUST embed the frontend, otherwise a debug build loads `devUrl` 127.0.0.1:1420 ("Could not connect"):
+`npx vite build` here, then in `src-tauri`: `cargo build --locked --features tauri/custom-protocol`
+(or `cargo tauri build`); binary: `<target>/debug/civ-desktop`.
 Requirements, the PASS criterion and known limitations: `tools/native-harness/README.md`.
 It is not part of `npm run check` and needs the owner's consent to run against the real app.

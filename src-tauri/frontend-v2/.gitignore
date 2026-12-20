@@ -1,2 +1,4 @@
 node_modules/
 dist/
+# domyślny katalog wyjścia tools/native-harness/run.sh (out-<znacznik czasu>)
+out-*/
