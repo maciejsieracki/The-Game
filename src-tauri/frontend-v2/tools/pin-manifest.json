@@ -335,8 +335,9 @@
     {
       "path": "src/ui/diploUiSkin.ts",
       "pin": "edb8fb56:gra/src/ui/diploUiSkin.ts",
-      "sha256": "b51c74906785f375aab6edf06e4b2450c38154077451639671fb5f1234476340",
-      "bytes": 11908
+      "sha256": "3e9d2031ceb026bfd7eeafe5e1004d0fda652d7eeef38ed5bdd63c6ff85e863a",
+      "bytes": 12032,
+      "note": "R-CLAUDE-KOLORHEX-B-20261220: odstępstwo od kopii bajtowej pinu — kolorHex walidowany przez ./kolorHex (safeKolorHex6) przed wstawieniem do style; dla poprawnych kolorów #rrggbb wyjście identyczne z pinem"
     },
     {
       "path": "src/ui/empireBalance.ts",

@@ -50,6 +50,7 @@ import {
 import { civIconSvg, epochIconSvg, newGameIntroEmblemSvg, settingIconSvg } from './icons/brandAssets';
 import heroIntroUrl from './assets/hero/hero-intro.png?url';
 import { installHudTitleTooltips } from './hudTitleTooltip';
+import { safeKolorHex } from './kolorHex';
 
 /** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */
 const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;
@@ -701,8 +702,8 @@ const EPOCHS: EpochOption[] = [
  * wstawia ją wprost; fallback dla wartości niepoprawnej = brak deklaracji (jak dla pustego `kolorHex`).
  */
 export function civMedallionBorderDecl(kolorHex?: string): string {
-  const v = typeof kolorHex === 'string' ? kolorHex.trim() : '';
-  return /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(v) ? `border-color:${v};` : '';
+  const v = safeKolorHex(kolorHex);
+  return v ? `border-color:${v};` : '';
 }
 
 /** Medalion cywilizacji (Brand Book W1b — SVG z civ-icon-map). */

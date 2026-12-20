@@ -295,15 +295,15 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "494454eb2742f49b06c1c72163002fb12a00c0d47bcaae60d269414388d6a06b",
-      "bytes": 135363,
+      "sha256": "8878ed48e31db214d08acf49c6975658eeea18b3bcea6415a68a01e91faa3b0a",
+      "bytes": 135332,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba",
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex)",
       "onlyPort": [
         [
           "+",
@@ -819,11 +819,11 @@
         ],
         [
           "+",
-          "  const v = typeof kolorHex === 'string' ? kolorHex.trim() : '';"
+          "  const v = safeKolorHex(kolorHex);"
         ],
         [
           "+",
-          "  return /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(v) ? `border-color:${v};` : '';"
+          "  return v ? `border-color:${v};` : '';"
         ],
         [
           "+",
@@ -1468,6 +1468,10 @@
         [
           "−",
           "import { newGameQueries } from '../controller/newGameQueries';"
+        ],
+        [
+          "+",
+          "import { safeKolorHex } from './kolorHex';"
         ]
       ]
     },
