@@ -1,0 +1,7 @@
+# DO WDROŻENIA NA ROBOCZĄ — rzeki (zgoda właściciela 2026-12-21: „Przekaż do wdrożenia”)
+KANDYDAT: 502f6108b0aafc578c5f40bba11d751e4bae4ce9 (gałąź origin/RIVFIX1-wip/cand, ref refs/keep/RIVFIX1-r1-cand). Final Control: PASS-WITH-NOTES (raport d5b40dfbea5c0911457f963ed102d927dfd13943, run R-WEB-MAP-RIVER-LEVEL-REGRESSION-FIX-Q1).
+BAZA: main b8e312917 (F1005) jest przodkiem kandydata → fast-forward (sprawdź ponownie: git merge-base --is-ancestor origin/main 502f6108b…; gdy main poszedł dalej — merge przez Workflow, nie ręcznie).
+ZAWARTOŚĆ: gra/src/map/gen-helpers.ts (poziomy gęstości rzek Mało<Normalnie<Dużo; Normalnie gęstsze na 10/15 map; naprawa rzek bez ujścia/sierot; sortRiverPathsParentsFirst + clearUnreachedRiverFlags) + testy: map-gen-hash-identity (REF_HASHES 14 odświeżonych), river-interior-coverage, river-level-density (nowy). Mało i Ziemia bit-identyczne z F1005.
+WYNIKI: tsc 0; hash-identity 20/20; level-density 231/0; always-created 15/0; best-effort, sea-buffer 9/0, mouth-gap 4/0, medium-river 29/0, path-adjacency, interior-coverage 99/0, tree-proportion 56/0; map-gen-regression EXIT=0 (log Obrony). Znane czerwone na bazie: river-grid-coverage 13/4, world-detail-coast-river 48.
+UWAGI: (1) czas Pangea 168×120 Normalnie ≈ +2,6% (pomiar Obrony, szumny) — zalecany jeden spokojny pomiar przed/po deployu; (2) zmiana kolejności riverPaths w danych (hash 20/20 bez zmian).
+NIE ROBIĆ: nie ruszać RIVER_MAX_ATTEMPTS, F×1,55, Mało. Deploy wyłącznie na ROBOCZĄ.
