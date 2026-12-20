@@ -1,0 +1,1472 @@
+{
+ "topic": "R-CLAUDE-HARNESS-NEWGAME-B-20261220",
+ "pin": "86d510c66",
+ "purpose": "Baza oczekiwanych różnic `npm run harness:newgame` (web 86d510c66 vs port newGameFlow.ts). Dopasowanie ŚCISŁE: scenariusz + rodzaj + część + id (SHA-256 pełnej treści różnicy). Każda inna/nowa różnica = nieoczekiwana (rc 1). Nie edytuj ręcznie hashy; odśwież bazę po świadomej zmianie portu (patrz README, sekcja harness:newgame).",
+ "categories": {
+  "NOT_IMPLEMENTED_DISABLED": {
+   "desc": "Ustawienie kreatora jest w porcie świadomie wyłączone (NOT_IMPLEMENTED w Rust CreateSession): strzałki `.arr` mają `disabled`, pod wierszem jest ostrzeżenie `p.v2-query-warning`; kliknięcia w scenariuszu nie zmieniają wartości, więc zapis prefs/onStart zostaje na wartości domyślnej. Pochodne: wyższy panel (max-height ustawiany z wysokości siatki) i geometria przewijania `.content`.",
+   "ref": "rozpoznanie d98408f90 (15 ustawień NOT_IMPLEMENTED vs web); newGameFlow.ts (port) `v2-query-warning` ~l.1797",
+   "bug": false
+  },
+  "RUST_START_STEP": {
+   "desc": "Start w porcie nie wywołuje onStart od razu i nie pokazuje ekranu „Generowanie świata…” z weba: pokazuje krok „Podsumowanie nowej sesji Rust” z przyciskiem „Utwórz sesję w Rust” (harness klika go i porównuje parametry onStart). Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
+   "ref": "newGameFlow.ts (port) ~l.2422 `Utwórz sesję w Rust`; rozpoznanie 1194 (krok „Utwórz sesję w Rust”)",
+   "bug": false
+  },
+  "PORT_ONLY_FIELD": {
+   "desc": "Port dokłada do params onStart pole `autoBuildEnabled` (ustawienie `auto_build_enabled`), którego web nie ma — odstępstwo kontraktu startu Rust, nie błąd.",
+   "ref": "newGameFlow.ts (port) l.2293 `autoBuildEnabled: settingValue(auto_build_enabled)`; brak w gra/src/ui/newGameFlow.ts @86d510c66",
+   "bug": false
+  },
+  "ASYNC_QUERY_DEFAULT": {
+   "desc": "Domyślny udział lądu po zmianie typu świata port ustawia dopiero po asynchronicznym snapshocie zapytań Rust (`resetAdvLandOnWorldTypeChange` tylko zeruje landFractionCustom), harness dostarcza zapytania synchronicznie bez snapshotu — wartość prefs pozostaje poprzednia (60/50 zamiast 50/20). Do potwierdzenia w natywnym biegu (nie w harnessie).",
+   "ref": "newGameFlow.ts (port) ~l.519 komentarz „exact Rust default is applied after the next asynchronous query snapshot”; web l.465 ustawia od razu",
+   "bug": false
+  },
+  "PIX_DERIVED": {
+   "desc": "Zrzut PNG różny wyłącznie jako skutek różnic DOM tego samego scenariusza (dopuszczalne tylko, gdy scenariusz ma też różnicę DOM).",
+   "ref": "kategorie NOT_IMPLEMENTED_DISABLED / RUST_START_STEP",
+   "bug": false
+  },
+  "KNOWN_BUG_Q27": {
+   "desc": "PRAWDOPODOBNY BŁĄD PORTU, nie odstępstwo: zapisane w prefs domyślne `city_states_count` i `civ_types_count` wynoszą 0 w porcie, a 1 / 2 w webie (po wejściu w krok 3). Raportowane osobno, niewliczane do „oczekiwanych”; do naprawy w zadaniu Q27.",
+   "ref": "zadanie Q27 (parytet domyślnych city_states_count/civ_types_count); rozpoznanie 1194",
+   "bug": true
+  }
+ },
+ "entries": [
+  {
+   "scenario": "k4-typ-wyspy",
+   "kind": "LOG",
+   "part": "log",
+   "id": "1ee85c2073e6fab4",
+   "viewports": [],
+   "category": "ASYNC_QUERY_DEFAULT",
+   "note": "web=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=50 | port=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=60"
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "LOG",
+   "part": "log",
+   "id": "8559dcd915e5c2b2",
+   "viewports": [],
+   "category": "ASYNC_QUERY_DEFAULT",
+   "note": "web=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=20 | port=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=50"
+  },
+  {
+   "scenario": "getCivs-k3",
+   "kind": "LOG",
+   "part": "log",
+   "id": "3e4c828b6bb3feb5",
+   "viewports": [],
+   "category": "KNOWN_BUG_Q27",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.civ_types_count=2 | port=ls[civ-new-game-prefs-v1].settings.civ_types_count=0"
+  },
+  {
+   "scenario": "getCivs-k3",
+   "kind": "LOG",
+   "part": "log",
+   "id": "9013e00b42c60a3a",
+   "viewports": [],
+   "category": "KNOWN_BUG_Q27",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.city_states_count=1 | port=ls[civ-new-game-prefs-v1].settings.city_states_count=0"
+  },
+  {
+   "scenario": "k3-inna-cyw",
+   "kind": "LOG",
+   "part": "log",
+   "id": "3e4c828b6bb3feb5",
+   "viewports": [],
+   "category": "KNOWN_BUG_Q27",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.civ_types_count=2 | port=ls[civ-new-game-prefs-v1].settings.civ_types_count=0"
+  },
+  {
+   "scenario": "k3-inna-cyw",
+   "kind": "LOG",
+   "part": "log",
+   "id": "9013e00b42c60a3a",
+   "viewports": [],
+   "category": "KNOWN_BUG_Q27",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.city_states_count=1 | port=ls[civ-new-game-prefs-v1].settings.city_states_count=0"
+  },
+  {
+   "scenario": "k3-pusty-profil",
+   "kind": "LOG",
+   "part": "log",
+   "id": "3e4c828b6bb3feb5",
+   "viewports": [],
+   "category": "KNOWN_BUG_Q27",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.civ_types_count=2 | port=ls[civ-new-game-prefs-v1].settings.civ_types_count=0"
+  },
+  {
+   "scenario": "k3-pusty-profil",
+   "kind": "LOG",
+   "part": "log",
+   "id": "9013e00b42c60a3a",
+   "viewports": [],
+   "category": "KNOWN_BUG_Q27",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.city_states_count=1 | port=ls[civ-new-game-prefs-v1].settings.city_states_count=0"
+  },
+  {
+   "scenario": "k4-fotel2",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-fotel2",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "k4-fotel2",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "k4-fotel2",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "k4-fotel2",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "ff9fbd7cd2c0fbaf",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1055x396 | port=content:1581x396"
+  },
+  {
+   "scenario": "k4-fotel2-wstecz",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-fotel2-wstecz",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "k4-fotel2-wstecz",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "k4-fotel2-wstecz",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "k4-fotel2-wstecz",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "ff9fbd7cd2c0fbaf",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1055x396 | port=content:1581x396"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "0edc195d7a7fe61d",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=onStart.dealsEndTurnGate=false | port=onStart.dealsEndTurnGate=true"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "61024683d31d79ec",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.deals_end_turn_gate=1 | port=ls[civ-new-game-prefs-v1].settings.deals_end_turn_gate=0"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "9631305f709e3c62",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=ls[civ-new-game-prefs-v1].settingLabels.deals_end_turn_gate=\"Wyłączona\" | port=ls[civ-new-game-prefs-v1].settingLabels.deals_end_turn_gate=\"Włączona\""
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "LOG",
+   "part": "log",
+   "id": "1e9dc65d2985c006",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=onStart.playerEpochWarEnabled=false | port=onStart.playerEpochWarEnabled=true"
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "LOG",
+   "part": "log",
+   "id": "7eaf62e296b92528",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=ls[civ-new-game-prefs-v1].settingLabels.player_epoch_war=\"Wyłączona\" | port=ls[civ-new-game-prefs-v1].settingLabels.player_epoch_war=\"Włączona\""
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "LOG",
+   "part": "log",
+   "id": "8993292decb8fd60",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.player_epoch_war=1 | port=ls[civ-new-game-prefs-v1].settings.player_epoch_war=0"
+  },
+  {
+   "scenario": "k4-typ-wyspy",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-typ-wyspy",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "k4-typ-wyspy",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "k4-typ-wyspy",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "k4-typ-wyspy",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "ff9fbd7cd2c0fbaf",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1055x396 | port=content:1581x396"
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "4c29108776c03f3d",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1002x396 | port=content:1528x396"
+  },
+  {
+   "scenario": "k4-ustawienia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-ustawienia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "k4-ustawienia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "k4-ustawienia",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "k4-ustawienia",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "ff9fbd7cd2c0fbaf",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1055x396 | port=content:1581x396"
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "1e9dc65d2985c006",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=onStart.playerEpochWarEnabled=false | port=onStart.playerEpochWarEnabled=true"
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "7eaf62e296b92528",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=ls[civ-new-game-prefs-v1].settingLabels.player_epoch_war=\"Wyłączona\" | port=ls[civ-new-game-prefs-v1].settingLabels.player_epoch_war=\"Włączona\""
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "8993292decb8fd60",
+   "viewports": [],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=ls[civ-new-game-prefs-v1].settings.player_epoch_war=1 | port=ls[civ-new-game-prefs-v1].settings.player_epoch_war=0"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "body",
+   "id": "856db74ac3dcbc5c",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.adv-modal > div.adv-modal-body > div.adv-row > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8f2e39cfb3301a35",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.adv-overlay.open > div.adv-modal > div.adv-modal-body > div.adv-row | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wymagaj rozpatrzenia ofert przed końce"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "ff9fbd7cd2c0fbaf",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1055x396 | port=content:1581x396"
+  },
+  {
+   "scenario": "prefs-v4-ziemia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "351546c852bd8324",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.sett-layout > div.sett-grid > div.srow > div.sctl | web=<button class=\"arr\"> | port=<button class=\"arr\" disabled=\"\">"
+  },
+  {
+   "scenario": "prefs-v4-ziemia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "8988a18123f8601e",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ body > div.flow-body > div.content > div.sett-layout | web=<div class=\"ai-civ-panel\" style=\"max-height: 628px;\"> | port=<div class=\"ai-civ-panel\" style=\"max-height: 758px;\">"
+  },
+  {
+   "scenario": "prefs-v4-ziemia",
+   "kind": "DOM",
+   "part": "body",
+   "id": "cc76be837572b4b5",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "@ div.content > div.sett-layout > div.sett-grid > div.srow | web= | port=<p class=\"v2-query-warning\" role=\"note\">\"Niedostępne przy Starcie Rust: Wojna epoki z udziałem gracza. To usta"
+  },
+  {
+   "scenario": "prefs-v4-ziemia",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "26e8b239aedbaaf6",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:952x550 | port=content:1082x550"
+  },
+  {
+   "scenario": "prefs-v4-ziemia",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "4c29108776c03f3d",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "NOT_IMPLEMENTED_DISABLED",
+   "note": "web=content:1002x396 | port=content:1528x396"
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "PIX",
+   "part": "png",
+   "id": "png",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "PIX_DERIVED",
+   "note": ""
+  },
+  {
+   "scenario": "k4-typ-ziemia",
+   "kind": "PIX",
+   "part": "png",
+   "id": "png",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "PIX_DERIVED",
+   "note": ""
+  },
+  {
+   "scenario": "k4-ustawienia",
+   "kind": "PIX",
+   "part": "png",
+   "id": "png",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "PIX_DERIVED",
+   "note": ""
+  },
+  {
+   "scenario": "k4-zaawansowane",
+   "kind": "PIX",
+   "part": "png",
+   "id": "png",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "PIX_DERIVED",
+   "note": ""
+  },
+  {
+   "scenario": "getCivs-start",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-bitwy-auto",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-fotel2-start",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-siatka-dodatkowe",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-typ-pangea",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-typ-ziemia-start",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "k4-zaawansowane-wszystkie",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "prefs-v4-start",
+   "kind": "LOG",
+   "part": "log",
+   "id": "c15662ff20faf32b",
+   "viewports": [],
+   "category": "PORT_ONLY_FIELD",
+   "note": "web= | port=onStart.autoBuildEnabled=false"
+  },
+  {
+   "scenario": "getCivs-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "getCivs-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "getCivs-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "getCivs-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "getCivs-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-bitwy-auto",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-bitwy-auto",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-bitwy-auto",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-bitwy-auto",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-bitwy-auto",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-fotel2-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-fotel2-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-fotel2-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-fotel2-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-fotel2-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-oferty-off",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-siatka-cykle",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-siatka-dodatkowe",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-siatka-dodatkowe",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-siatka-dodatkowe",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-siatka-dodatkowe",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-siatka-dodatkowe",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-start-domyslne",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-typ-pangea",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-typ-pangea",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-typ-pangea",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-typ-pangea",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-typ-pangea",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-typ-ziemia-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-typ-ziemia-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-typ-ziemia-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-typ-ziemia-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-typ-ziemia-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-wojna-epoki-off",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "dbc27c9ce0672227",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1102x601 | port=content:842x601"
+  },
+  {
+   "scenario": "k4-zaawansowane-wszystkie",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "k4-zaawansowane-wszystkie",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "k4-zaawansowane-wszystkie",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "k4-zaawansowane-wszystkie",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "k4-zaawansowane-wszystkie",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "a2e9ae89339c060f",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1086x601 | port=content:826x601"
+  },
+  {
+   "scenario": "prefs-v4-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "466c261f733d96a2",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content | web= | port=<button class=\"nb next\" disabled=\"\" type=\"button\">\"Utwórz sesję w Rust\"</button>"
+  },
+  {
+   "scenario": "prefs-v4-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "939208e27bc61ca8",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ div.flow-body > div.content > div.gen > div.gt | web=\"Generowanie świata…\"</div><div class=\"gen-status\">\"🗺 Generowanie heksów mapy…\" | port=\"Podsumowanie nowej sesji Rust\""
+  },
+  {
+   "scenario": "prefs-v4-start",
+   "kind": "DOM",
+   "part": "body",
+   "id": "a6ff70e7a082faeb",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "@ body > div.flow-body > div.content > div.gen | web=<div class=\"gen-visual\"><div class=\"gen-hex ocean\" style=\"animation-delay: 0s;\"></div><div class=\"gen-hex\" sty | port="
+  },
+  {
+   "scenario": "prefs-v4-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "1781dbbe5a7a0db7",
+   "viewports": [
+    "360x640"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1134x461 | port=content:901x461"
+  },
+  {
+   "scenario": "prefs-v4-start",
+   "kind": "DOM",
+   "part": "layout",
+   "id": "385d7d6921a993fc",
+   "viewports": [
+    "1280x720"
+   ],
+   "category": "RUST_START_STEP",
+   "note": "web=content:1118x601 | port=content:858x601"
+  }
+ ]
+}

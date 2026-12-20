@@ -108,11 +108,23 @@ It is not part of `npm run check` and needs the owner's consent to run against t
 `86d510c66` (REPIN UI-2-F) via `run-repin-ui2f.mjs` (Chromium + Playwright from `/opt/node-tools`), with no manual
 arguments: the web tree is extracted with `git archive 86d510c66 gra/src gra/data` into `<tmp>/civ-newgame-pin-86d510c66`
 (cached; override with `--web-dir <dir>` or env `NEWGAME_PIN`), the browser is auto-detected. Extra flags are passed
-through (`--no-png`, `--only <scenario>`, `--out <file>`). Exit: 0 = no differences, 1 = differences, 2 = harness error.
-Until the expected-differences baseline lands (task HARNESS-NEWGAME-B) the exit code is 1: the known 99 differences in
-23 of 35 scenarios are port decisions (NOT_IMPLEMENTED settings shown as `disabled`, step 5 "create Rust session") and
-open parity questions (default `city_states_count`/`civ_types_count`).
-`npm run harness:newgame:mutate` runs the mutation test (`mutate-repin-ui2f.mjs`).
+through (`--no-png`, `--only <scenario>`, `--out <file>`, `--dump-diffs <file>`).
+
+Expected-differences baseline (R-CLAUDE-HARNESS-NEWGAME-B): the run is classified against
+`tools/dom-harness/expected-newgame-diffs.json` (`--raw` = old behaviour, raw comparison without baseline). Every difference is a
+structured record (scenario, kind LOG/DOM/PIX, part, `id` = SHA-256 of the full web+port content of that single hunk), matched
+STRICTLY — no wildcard per scenario, any change of content or a new viewport is a new difference. Categories (see `categories` in
+the JSON, each with description and reference): `NOT_IMPLEMENTED_DISABLED` (settings the port shows as `disabled`),
+`RUST_START_STEP` (step "Utwórz sesję w Rust" instead of web generation screen; the harness clicks it so the port `onStart(...)`
+params are compared too), `PORT_ONLY_FIELD` (`autoBuildEnabled`), `ASYNC_QUERY_DEFAULT` (land fraction default applied after the
+async Rust snapshot), `PIX_DERIVED` (PNG differs only where the DOM differs) and `KNOWN_BUG_Q27` (probable port bug: default
+`city_states_count`/`civ_types_count` 0 vs 1/2 — listed separately, tracked by task Q27). Exit: 0 = only expected differences
+(KNOWN_BUG are printed in their own section and do not fail the run; `--fail-on-known-bug` makes them exit 3), 1 = at least one
+UNEXPECTED difference or a stale baseline entry (a listed difference that no longer occurs — delete it), 2 = harness error.
+Deleting a baseline entry makes the run fail; fixing a known bug makes its entry stale (remove it). Refreshing the baseline after a
+deliberate port change: `npm run harness:newgame -- --raw --dump-diffs <file>`, review each new record, then add it with a category.
+`npm run harness:newgame:mutate` runs the mutation test (`mutate-repin-ui2f.mjs`); with the baseline a mutation counts as detected
+only when it produces an UNEXPECTED difference (not merely a difference from web).
 
 Chromium detection (`tools/dom-harness/chromium-path.mjs`, used by `run-newgame-current.mjs` and all `run-repin-ui*.mjs`):
 `--chromium <path>` > env `CHROMIUM_PATH` > newest `chromium-<rev>/chrome-linux64/chrome` (or `chrome-linux/chrome`) under

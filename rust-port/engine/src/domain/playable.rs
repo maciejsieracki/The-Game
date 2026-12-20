@@ -570,7 +570,7 @@ fn is_zero_opt_f64(value: &Option<f64>) -> bool {
 /// Etykieta trudnosci stanu (`StartGameParams.difficulty`, domyslnie "Normalny") -> `Difficulty`.
 /// Mapa 1:1 z web `main.ts:44372-44374` (`'Łatwy': 'easy'`, `'Normalny': 'normal'`, `'Trudny': 'hard'`)
 /// oraz klucze `_menuDifficulty` (`easy` / `normal` / `hard`). Nieznana etykieta = blad.
-fn replace_difficulty_of(label: &str) -> Result<Difficulty, PlayableError> {
+pub(crate) fn replace_difficulty_of(label: &str) -> Result<Difficulty, PlayableError> {
     match label {
         "Normalny" | "normal" => Ok(Difficulty::Normal),
         "Łatwy" | "easy" => Ok(Difficulty::Easy),

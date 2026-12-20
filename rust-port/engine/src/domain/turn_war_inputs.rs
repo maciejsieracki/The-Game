@@ -59,7 +59,8 @@ use super::order_effects_culture::{
     civ_religion_for_key, load_religion_params, resolve_city_religion_state,
 };
 use super::playable::{
-    PlayableFortKind, PlayableMap, PlayableState, PlayableTerrain, PlayableUnitKind,
+    replace_difficulty_of, PlayableFortKind, PlayableMap, PlayableState, PlayableTerrain,
+    PlayableUnitKind,
 };
 use super::recruitment::manpower::{civ_manpower_max_mult, civ_manpower_mults, ManpowerCity};
 use super::terrain::{
@@ -99,7 +100,7 @@ pub const KNOWN_GAPS: [&str; 5] = [
     "epoka wlasciciela: producent turn_war_epoch (web empireEpochForOwner main.ts:2419); brak badan/era per owner w PlayableState => jawny fallback gameStartEra (main.ts:2415) i czlowiek DerivedFromStartEra; LUKA: epoka STATYCZNA miedzy turami (awans badan nie jest odtwarzany: web syncOwnerEraFromResearch / reconcilePlayerEraFromResearch main.ts:2521)",
     "wspolna granica: producent shared_border_pairs (web karaWspolnaGranica main.ts:22876 -> ownersShareLandBorderLive main.ts:5690 -> ownersHaveSharedLandBorder trade-routes.ts:264) na wezlach miast z populacji i fortow/posterunkow stanu (cityTerritoryRadius; P6-STAN-ULEPSZENIA zamknal brak fortow); LUKA: pozycja x,y mapy jest czytana jako (q,r) jak w ManpowerCity (NIE_ZMIERZONO zgodnosc siatki z mapa weba)",
     "populacja i kultura miast sa polami stanu (PlayableCity.population/culture), ale NIE ROSNA miedzy turami (brak fazy Economy); ludki, rekruci, terytorium, kultura licza sie z tych wartosci; manpower biezacy miasta nie jest w stanie (web undefined = max)",
-    "budynki (infra), tech zbadane, religia: magazyny PlayableStores (buildings_by_city, researched_techs_by_owner, religion_by_city) sa PUSTE w produkcyjnym stanie i nie zmieniaja sie miedzy turami (brak Economy/badan); puste = Provided(0) jako realny stan pusty, nie brak danych. Religia panstwowa = religia cywilizacji (civs.json), trudnosc = Normal (difficulty:NOT_IMPLEMENTED w StartGameParams); stan religii miasta bez wpisu = default z populacji (resolveCityReligionState)",
+    "budynki (infra), tech zbadane, religia: magazyny PlayableStores (buildings_by_city, researched_techs_by_owner, religion_by_city) sa PUSTE w produkcyjnym stanie i nie zmieniaja sie miedzy turami (brak Economy/badan); puste = Provided(0) jako realny stan pusty, nie brak danych. Religia panstwowa = religia cywilizacji (civs.json), trudnosc = `params.difficulty` (web `_menuDifficulty`); stan religii miasta bez wpisu = default z populacji (resolveCityReligionState)",
     "TickContext: handel, religia, dobra wola, wiarygodnosc = domyslne (PlayableState ich nie niesie)",
 ];
 
@@ -121,6 +122,8 @@ pub enum WarInputsError {
     BadMeta(&'static str, String),
     /// P6-WIRE-WAR-R7K7-C: wpis `ai_treasury_by_owner` dla gracza ludzkiego (jego skarbiec to `economy.treasury`).
     HumanOwnerInAiTreasury(i64),
+    /// `params.difficulty` spoza `Łatwy`/`Normalny`/`Trudny` (nie zgadujemy, nie podstawiamy Normalnego).
+    UnknownDifficulty(String),
 }
 
 impl std::fmt::Display for WarInputsError {
@@ -136,6 +139,9 @@ impl std::fmt::Display for WarInputsError {
             Self::NoWarriorRecord => write!(f, "war inputs: brak rekordu Wojownik w units.json"),
             Self::BadPairKey(k) => write!(f, "war inputs: zly klucz pary '{k}'"),
             Self::BadMeta(key, why) => write!(f, "war inputs: {key}: {why}"),
+            Self::UnknownDifficulty(label) => {
+                write!(f, "war inputs: nieznana trudnosc gry '{label}'")
+            }
             Self::HumanOwnerInAiTreasury(id) => write!(
                 f,
                 "war inputs: skarbiec AI zawiera gracza ludzkiego {id} (wlasciwe pole: economy.treasury)"
@@ -373,10 +379,17 @@ fn civs_value() -> &'static Value {
     })
 }
 
+/// Trudnosc gry ze stanu (`params.difficulty`, web `_menuDifficulty`): ta sama mapa etykiet co zastepowanie
+/// jednostek (`replace_difficulty_of`); nieznana etykieta = blad, nie cicha podmiana na Normalna.
+pub fn game_difficulty_of(state: &PlayableState) -> Result<Difficulty, WarInputsError> {
+    replace_difficulty_of(&state.params.difficulty)
+        .map_err(|_| WarInputsError::UnknownDifficulty(state.params.difficulty.clone()))
+}
+
 /// Producent `religia` (web `countCitiesWithDominantStateReligion`, main.ts:2773): religia panstwowa =
 /// religia cywilizacji wlasciciela (`ownerReligionForOwnerId`, main.ts:5535), stan miasta =
 /// `resolveCityReligionState(cityRelig.get(id), population, religia wlasciciela)` (main.ts:5539),
-/// prog dominacji z `loadReligionParams(societyParams, trudnosc)`; trudnosc = Normal (luka KNOWN_GAPS).
+/// prog dominacji z `loadReligionParams(societyParams, trudnosc)`, trudnosc ze stanu gry (`game_difficulty_of`).
 fn religion_unity_for_owner(state: &PlayableState, owner_id: i64) -> Result<f64, WarInputsError> {
     let society = society_params();
     let civs = civs_value();
@@ -402,7 +415,7 @@ fn religion_unity_for_owner(state: &PlayableState, owner_id: i64) -> Result<f64,
         return Ok(0.0);
     }
     let own_religion = religion_of(owner_id)?;
-    let params = load_religion_params(Some(society), Difficulty::Normal);
+    let params = load_religion_params(Some(society), game_difficulty_of(state)?);
     let mut states: Vec<(i64, ReligionState)> = Vec::new();
     for c in state
         .cities
@@ -716,7 +729,10 @@ pub fn shared_border_pairs(state: &PlayableState) -> Result<BTreeSet<PairKey>, W
 /// - stolica: miasto z `is_capital` (pierwsze w kolejnosci stanu),
 /// - moc armii (web `sumArmyMForOwner`): ten sam producent co skladnik `jednostki` mocy obiektywnej.
 pub fn dipl_steps_inputs(state: &PlayableState) -> Result<DiplStepsInputs, WarInputsError> {
-    let mut out = DiplStepsInputs::default();
+    let mut out = DiplStepsInputs {
+        difficulty: game_difficulty_of(state)?,
+        ..DiplStepsInputs::default()
+    };
     if let Some(human) = state.players.iter().find(|p| p.is_human) {
         out.treasury
             .insert(human.id.get() as i64, state.economy.treasury);
