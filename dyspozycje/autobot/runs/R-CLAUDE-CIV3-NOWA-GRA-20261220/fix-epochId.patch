@@ -1,0 +1,13 @@
+diff --git a/src-tauri/frontend-v2/src/main.ts b/src-tauri/frontend-v2/src/main.ts
+index bf1e35620..d30411ab8 100644
+--- a/src-tauri/frontend-v2/src/main.ts
++++ b/src-tauri/frontend-v2/src/main.ts
+@@ -189,7 +189,7 @@ async function boot(): Promise<void> {
+       if (typeof result.civAvailableAtEpoch !== 'boolean') throw new Error(`Brak odpowiedzi dostępności Rust: ${key}`);
+       availability.set(key, result.civAvailableAtEpoch);
+     }
+-    return createRustNewGameQueriesProvider(base, input, availability);
++    return createRustNewGameQueriesProvider(base, { ...input, epochId: input.startEpochId }, availability);
+   };
+ 
+   let flow: typeof import('./ui/newGameFlow') | null = null;
