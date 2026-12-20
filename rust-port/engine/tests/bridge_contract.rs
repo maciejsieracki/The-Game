@@ -1327,7 +1327,11 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
     assert!(TAURI_SHELL.contains("#[tauri::command]"));
     assert!(TAURI_SHELL.contains("fn engine_command"));
     assert!(!TAURI_SHELL.contains("pub fn engine_command"));
-    assert!(TAURI_SHELL.contains("generate_handler![engine_command]"));
+    // CIV3: second command `render_session` (first map/frame for a created session), same shape.
+    assert!(TAURI_SHELL.contains("#[tauri::command]\nfn render_session("));
+    assert!(!TAURI_SHELL.contains("pub fn render_session"));
+    assert_eq!(TAURI_SHELL.matches("#[tauri::command]").count(), 2);
+    assert!(TAURI_SHELL.contains("generate_handler![engine_command, render_session]"));
     assert!(TAURI_SHELL.contains("event.channel()"));
     assert!(TAURI_SHELL.contains("app.emit("));
     assert!(TAURI_SHELL.contains(TAURI_COMMAND));
