@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.civ.thegame",
   "build": {
-    "frontendDist": "frontend-v2/dist"
+    "frontendDist": "frontend-v2/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm --prefix src-tauri/frontend-v2 run build || npm --prefix frontend-v2 run build",
+    "beforeDevCommand": "npm --prefix src-tauri/frontend-v2 run dev || npm --prefix frontend-v2 run dev"
   },
   "app": {
     "withGlobalTauri": true,

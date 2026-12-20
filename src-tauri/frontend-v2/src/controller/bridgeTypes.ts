@@ -6,7 +6,7 @@
  *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 19 wariantów, lista = `COMMAND_KINDS`
  *    w `rust-port/engine/tests/bridge_contract.rs:34-54`;
  *  - `BridgeResult` (`tag = "kind"`, 4 warianty) i `BridgeResponse` (camelCase) z polami
- *    rodzeństwa `siegeBattle?` i `saveGame?` (`skip_serializing_if = Option::is_none`);
+ *    rodzeństwa `siegeBattle?`, `saveGame?` i `newGameCatalog?` (`skip_serializing_if = Option::is_none`);
  *  - `BridgeError` z `siegeBattle?: SiegeBattleErrorDto`;
  *  - `SiegeBattlePayload` i jego DTO (`engine/src/domain/siege_battle_apply.rs`), w tym
  *    `speedIdx?` / `speedMul?` (D-407-1);
@@ -23,6 +23,8 @@
  * konsument to renderer Rust (`renderer/src/battle/playback.rs`), nie panele TS.
  */
 import type { MapViewDto, RenderLayersDto, RenderLayersPayloadDto } from '../viewmodel/types';
+// Tylko typ (znika po kompilacji); `newGameCatalog.ts` NIE importuje `bridgeTypes.ts`, więc brak cyklu.
+import type { NewGameCatalogDto } from './newGameCatalog';
 
 // ─── Wejścia komend ──────────────────────────────────────────────────────────
 
@@ -233,6 +235,12 @@ export interface EngineBridgeResponse<S = unknown> {
   sessionGeneration?: number;
   siegeBattle?: SiegeBattlePayload;
   saveGame?: string;
+  /**
+   * Rust `BridgeResponse.new_game_catalog: Option<NewGameCatalogDto>` (`bridge.rs:675-677`,
+   * `#[serde(default, skip_serializing_if = "Option::is_none")]`, camelCase) → `?:`. Odpowiedź tylko
+   * komendy katalogu kreatora; pozostałe komendy pomijają klucz.
+   */
+  newGameCatalog?: NewGameCatalogDto;
 }
 
 // ─── Budowniczowie komend (D-411-1, D-411-2) ─────────────────────────────────
