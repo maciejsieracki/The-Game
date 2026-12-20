@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on build directory
+   Compiling civ-desktop v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/src-tauri)
+    Finished `test` profile [unoptimized] target(s) in 1m 41s
+     Running unittests src/lib.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/civ_desktop_lib-299a7692489d193e)
+
+running 6 tests
+test bridge::add_player_atomicity_tests::add_player_leaves_mock_state_untouched_when_the_game_rejects_it ... ok
+test bridge::new_game_catalog_bridge_tests::incomplete_catalog_source_is_an_explicit_error ... ok
+test bridge::new_game_catalog_bridge_tests::catalog_source_with_missing_civilization_pool_is_an_explicit_error ... ok
+test bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_rust_sources_without_mutating_or_emitting ... ok
+test bridge::new_game_catalog_bridge_tests::get_new_game_catalog_returns_the_five_canonical_new_game_constants ... ok
+test tests::identical_starts_get_distinct_generations_and_old_frame_is_rejected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/main.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/civ_desktop-8027561f872963f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests civ_desktop_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

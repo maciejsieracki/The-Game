@@ -15,6 +15,6 @@ DEPLOY/PUSH: push gałęzi wip z dowodami — WYKONANO po zapisie.
 - engine: 286 passed / 1 failed: `bridge_contract::tauri_shell_wires_the_same_command_and_event_contract` (oczekuje `generate_handler![engine_command]`, a lib.rs ma `[engine_command, render_session]` od CIV3).
 - client: 5/1 failed: `advance_turn_snapshot_matches_cpu_inputs_on_the_same_map` („get_render_map: sessionGeneration is required”).
 - Obie porażki są ISTNIEJĄCE na parity-v2 c1038bf29 (wip różni się w rust-port/src-tauri/src tylko dodanym testem data_civilizations.rs) — nie regresje. Temat naprawy w kolejce.
-- renderer / src-tauri: logi w tym katalogu (jeśli rc≠0 — patrz plik).
+- renderer: 758/0; src-tauri: rc=0 (cargo test --locked).
 ## FF parity-v2
 c1038bf29 → 3c9696e87 (fast-forward, zgoda ECHO-ABC-20261220-B pkt 4 po PASS próby natywnej).

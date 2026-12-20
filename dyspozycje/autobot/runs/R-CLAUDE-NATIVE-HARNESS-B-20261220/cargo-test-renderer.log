@@ -773,3 +773,582 @@ test sha256_matches_standard_vectors ... ok
 test fixtures_match_manifest_sha256 ... ok
 test trees_match_the_web_bit_for_bit ... ok
 test textures_match_golden_hashes ... ok
+test rendering_twice_is_identical ... ok
+test textures_match_chromium ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+
+     Running tests/overlays_units_q6.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/overlays_units_q6-9d9ca86604721c79)
+
+running 15 tests
+test q6_apply_matches_pin_calls_on_the_unit_renderer ... ok
+test q6_empty_unit_fields_clear_the_previous_snapshot ... ok
+test q6_overlay_layers_carry_reachable_selection_and_route ... ok
+test q6_siege_map_panel_clears_reachable_only ... ok
+test q6_sync_units_matches_direct_sync ... ok
+test t5b_build_writer_shows_the_build_layer ... ok
+test q6_build_highlight_four_kinds ... ok
+test t5b_default_priority_is_q6_2 ... ok
+test t5b_reachable_writer_shows_the_range ... ok
+test t5c_cleared_writer_is_no_discs_and_keeps_ring_and_route ... ok
+test t5b_ring_and_route_do_not_depend_on_the_writer ... ok
+test t5c_web_scenario_on_hand_dtos ... ok
+test t5b_web_scenario_on_hand_dtos ... ok
+test t5b_reachable_writer_with_siege_map_panel_clears ... ok
+test t5c_reachable_writer_with_empty_range_is_no_discs ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pick_golden.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/pick_golden-023afb5ca54c2385)
+
+running 7 tests
+test client_rect_to_ndc_matches_web ... ok
+test prism_geometry_is_bitwise_three_cylinder ... ok
+test terrain_scene_instances_are_bitwise_web ... ok
+test js_round_matches_math_round ... ok
+test world_to_axial_both_variants_match_web ... ok
+test camera_matrices_and_rays_are_bitwise_three ... ok
+test golden_picks_match_web_100_percent ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+     Running tests/raster_api_closed.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/raster_api_closed-f589f8783ca8d1d4)
+
+running 3 tests
+test all_28_shape_members_of_p4_25_are_covered ... ok
+test canvas_api_is_exactly_the_web_subset ... ok
+test unused_canvas_members_are_not_implemented ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/raster_color.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/raster_color-a5a3d96ade83468e)
+
+running 5 tests
+test invalid_assignment_keeps_previous_value ... ok
+test opaque_colours_are_bit_exact ... ok
+test every_web_colour_is_accepted ... ok
+test acceptance_matches_chromium_except_documented_scope ... ok
+test filled_pixel_matches_chromium_within_one_step ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raster_scenes.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/raster_scenes-82a94be39e0517c5)
+
+running 4 tests
+test manifest_hashes_are_listed_for_every_reference ... ok
+test scenes_match_golden_hashes ... ok
+test rendering_twice_is_identical ... ok
+test scenes_match_chromium ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.06s
+
+     Running tests/raster_unit.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/raster_unit-08e839fd97feb103)
+
+running 32 tests
+test antialiased_vertical_edge_has_known_coverage ... ok
+test circle_area_matches_pi_r_squared ... ok
+test clear_rect_respects_clip ... ok
+test clip_limits_drawing_and_restore_removes_it ... ok
+test color_stop_errors ... ok
+test default_fill_style_is_opaque_black ... ok
+test degenerate_gradients_paint_nothing ... ok
+test draw_image_copies_and_scales ... ok
+test empty_clip_path_clips_everything ... ok
+test equal_offset_stops_keep_insertion_order ... ok
+test gradient_follows_the_ctm_at_paint_time ... ok
+test integer_fill_rect_is_exact ... ok
+test line_joins_differ_only_at_the_outer_corner ... ok
+test line_to_without_subpath_acts_as_move_to ... ok
+test line_width_is_ignored_when_not_positive ... ok
+test miter_limit_ten_bevels_sharp_angles ... ok
+test miter_limit_ten_keeps_a_20_degree_miter ... ok
+test negative_radii_are_errors ... ok
+test non_finite_arguments_are_ignored ... ok
+test path_survives_fill_and_overlapping_fills_accumulate ... ok
+test quadratic_curve_without_subpath_starts_at_control_point ... ok
+test round_rect_radius_is_clamped_to_half_side ... ok
+test begin_path_clears_the_path ... ok
+test save_restore_restores_style_and_transform ... ok
+test shadow_blur_spreads_and_conserves_mass ... ok
+test straight_output_unpremultiplies ... ok
+test stroke_rect_one_pixel_on_half_pixels ... ok
+test shadow_is_drawn_below_and_offset ... ok
+test zero_size_canvas_is_an_error ... ok
+test arc_to_corner_matches_quarter_circle ... ok
+test translate_rotate_and_set_transform ... ok
+test vertical_gradient_hits_control_points ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/repin3d_a1.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_a1-7fd50bea64f263e5)
+
+running 6 tests
+test activation_queue_matches_web ... ok
+test kill_guard_removed_alone_is_a_no_op ... ok
+test queued_attack_move_arrows_match_web ... ok
+test issue_and_cancel_attack_move_match_web ... ok
+test wall_breach_removes_defender_catapult_like_web ... ok
+test killed_units_are_removed_at_once_like_web ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/repin3d_a2.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_a2-0063652e5b7eb1f7)
+
+running 4 tests
+test wall_tower_models_match_web ... ok
+test palisade_sweep_matches_web ... ok
+test placed_wall_and_towers_match_web ... ok
+test walls_every_civ_and_kind_match_web ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+
+     Running tests/repin3d_a3.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_a3-fea94e87f826d906)
+
+running 3 tests
+test wall_and_palisade_gate_breach_match_web ... ok
+test wall_and_palisade_breach_with_towers_match_web ... ok
+test tower_volley_shot_and_flight_match_web ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.45s
+
+     Running tests/repin3d_a5.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_a5-41b660c5f669b154)
+
+running 1 test
+test fort_picking_matches_web ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.48s
+
+     Running tests/repin3d_b1.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_b1-749d840f399def58)
+
+running 4 tests
+test js_num_matches_the_web_template_literal ... ok
+test constants_match_the_web_bit_for_bit ... ok
+test filter_build_highlight_hexes_matches_the_web ... ok
+test deposit_display_scale_matches_the_web ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/repin3d_b2.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_b2-d5c747166b607a20)
+
+running 8 tests
+test commander_star_update_edges ... ok
+test normalize_ring_hex_edges ... ok
+test plate_owner_icon_size_is_the_web_constant ... ok
+test emblem_keys_with_ring_hex_match_the_web ... ok
+test commander_star_matches_the_web_bit_for_bit ... ok
+test plate_owner_icon_matches_the_web ... ok
+test ring_colour_reaches_the_pixels ... ok
+test ring_textures_match_chromium ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/repin3d_b4.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/repin3d_b4-cbc6930f207e5bf7)
+
+running 3 tests
+test registry_edge_cases ... ok
+test builders_alone_carry_no_registry ... ok
+test settlement_models_carry_the_web_resource_registry ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+     Running tests/reveal_l12.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/reveal_l12-4ed6cd39ce2ffb30)
+
+running 7 tests
+test fog_off_drops_the_river_keys ... ok
+test reveal_dto_json_is_strict_camel_case ... ok
+test reveal_requires_every_non_sea_hex_explored ... ok
+test empty_river_keys_stay_distinct_from_none ... ok
+test river_key_outside_the_map_is_rejected ... ok
+test reveal_without_active_fog_is_rejected ... ok
+test reveal_matches_pinned_web_vectors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/revolt_wiring_r6.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/revolt_wiring_r6-064a4d48c2f5a435)
+
+running 7 tests
+test sprite_reattached_when_group_rebuilt ... ok
+test sync_revolt_before_sync_makes_no_sprite ... ok
+test sync_revolt_matches_direct_revolt_sync ... ok
+test sync_then_sync_revolt_creates_sprite_for_revolt_city ... ok
+test sprite_removed_when_city_leaves_list ... ok
+test sprite_removed_when_revolt_ends ... ok
+test sync_with_revolt_matches_two_step_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rivers_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/rivers_web_parity-74d97ca2cb1c0ee6)
+
+running 8 tests
+test colours_and_constants_match_web ... ok
+test render_paths_must_be_one_to_one_with_rivers ... ok
+test fixture_record_counts ... ok
+test ribbon_geometry_matches_web ... ok
+test point_walk_matches_web ... ok
+test delta_hexes_match_web ... ok
+test straight_river_segments_and_point_order ... ok
+test scenarios_match_web_bit_for_bit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/terrain_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/terrain_web_parity-db240bf0f0c73bf1)
+
+running 5 tests
+test js_pow_special_cases_follow_v8 ... ok
+test fog_hides_unknown_and_dims_explored ... ok
+test color_math_matches_three ... ok
+test terrain_fog_matches_web ... ok
+test terrain_build_matches_web ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/territory_ranges_f2.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/territory_ranges_f2-3f4bc7beb05a0a12)
+
+running 8 tests
+test adapter_rejects_wrong_borders ... ok
+test constants_match_pin ... ok
+test by_owner_matches_pin ... ok
+test borders_match_pin ... ok
+test dto_json_round_trip ... ok
+test renderer_rule_matches_pin_edges ... ok
+test vectors_cover_the_cases ... ok
+test border_group_from_ranges ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/text_api_closed.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/text_api_closed-b64fd3f0a8990107)
+
+running 3 tests
+test shapes_file_gained_no_public_method ... ok
+test unused_text_members_are_not_implemented ... ok
+test text_api_is_exactly_the_six_web_members ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/text_edge_cases.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/text_edge_cases-371952bf90829de3)
+
+running 5 tests
+test non_finite_position_draws_nothing ... ok
+test combining_marks_follow_gpos_offsets_like_chromium ... ok
+test ascii_whitespace_shapes_as_space ... ok
+test truncation_through_a_surrogate_pair_matches_chromium ... ok
+test whitespace_and_lone_surrogate_widths_match_chromium ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/text_fonts.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/text_fonts-a80009e66c448734)
+
+running 6 tests
+test emoji_are_out_of_scope_and_render_notdef ... ok
+test sha256_matches_standard_vectors ... ok
+test charset_has_no_notdef ... ok
+test symbols_fall_back_to_dejavu ... ok
+test fonts_match_manifest_sha256 ... ok
+test fixtures_match_manifest_sha256 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/text_metrics.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/text_metrics-628b3d4b2f7cf2ea)
+
+running 6 tests
+test font_shorthand_parsing_matches_chromium ... ok
+test default_font_is_10px_sans_serif ... ok
+test invalid_font_keeps_previous_value ... ok
+test baselines_match_chromium ... ok
+test measure_text_widths_match_chromium ... ok
+test truncation_decisions_match_the_web ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.80s
+
+     Running tests/text_scenes.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/text_scenes-5c71458abc68456c)
+
+running 5 tests
+test manifest_lists_every_fixture ... ok
+test scenes_match_golden_hashes ... ok
+test rotated_text_origin_is_not_quantised ... ok
+test rendering_twice_is_identical ... ok
+test scenes_match_chromium ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+
+     Running tests/text_upper.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/text_upper-b5b9aafdcbdd8306)
+
+running 3 tests
+test the_22_city_name_letters_upper_case_like_js ... ok
+test all_city_names_upper_case_like_js ... ok
+test whole_unicode_table_agrees_on_european_scripts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/textmix_chromium.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/textmix_chromium-39d70ad8ac5de2ef)
+
+running 6 tests
+test textmix_baselines_match_chromium ... ok
+test textmix_stroke_probe_matches_chromium ... ok
+test textmix_aa_controls_localise_the_m01_m15_exception ... ok
+test textmix_widths_match_chromium_bit_for_bit ... ok
+test textmix_golden_hashes ... ok
+test textmix_scenes_match_chromium ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/textmix_manifest.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/textmix_manifest-d301ee34897064cb)
+
+running 2 tests
+test sha256_matches_standard_vectors ... ok
+test textmix_fixtures_match_manifest_sha256 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/textmix_unify.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/textmix_unify-06ca0a4e949ee099)
+
+running 4 tests
+test fill_text_draws_colour_glyphs_not_notdef ... ok
+test text_without_colour_glyphs_is_the_rr_t8b_pipeline ... ok
+test emoji_measure_text_is_canvas_measure_text ... ok
+test image_text_scenes_through_canvas_fill_text_match_rr_t8c_golden ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/unit_core_json.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/unit_core_json-6005374981c9a4b5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/unit_core_model_rule.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/unit_core_model_rule-dbf2ffdf46ecb547)
+
+running 7 tests
+test pending_registry_is_explicit ... ok
+test legacy_en_path_reproduces_exactly_the_three_web_divergences ... ok
+test unknown_type_falls_back_to_category_with_a_warning ... ok
+test table_equals_the_legacy_pl_route_and_names_never_matter ... ok
+test rule_table_covers_exactly_the_77_unit_types ... ok
+test norm_name_and_culture_match_the_web ... ok
+test web_signature_classes_equal_rust_model_id_classes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/unit_core_trig.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/unit_core_trig-ea92b831cb202633)
+
+running 2 tests
+test quat_from_euler_honours_every_order ... ok
+test js_trig_matches_v8_bit_for_bit_and_libm_does_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/unit_core_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/unit_core_web_parity-bcfda8a417e7bcb2)
+
+running 3 tests
+test signature_is_sensitive_to_owner_colour_and_pose ... ok
+test part_catalogues_match_the_web_singletons ... ok
+test every_web_case_is_reproduced_bit_for_bit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/units_braz_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/units_braz_web_parity-8ce676859bff65f7)
+
+running 4 tests
+test unit_core_record_signatures_of_the_bronze_records_match ... ok
+test routing_no_longer_returns_not_yet_ported_for_the_bronze_package ... ok
+test the_records_cover_every_mod06_builder_and_counts_match_the_web ... ok
+test every_web_case_is_reproduced_bit_for_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests/units_kamien_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/units_kamien_web_parity-fb908e6c3b43b100)
+
+running 5 tests
+test asin_matches_v8 ... ok
+test the_ten_records_cover_every_mod05_builder_and_counts_match_the_web ... ok
+test routing_no_longer_returns_not_yet_ported_for_the_stone_package ... ok
+test unit_core_record_signatures_of_the_stone_records_match ... ok
+test every_web_case_is_reproduced_bit_for_bit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/units_zelazo_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/units_zelazo_web_parity-bcc73e4076b06fa7)
+
+running 4 tests
+test no_unit_builder_is_a_stub_any_more ... ok
+test the_records_cover_every_mod07_builder_and_counts_match_the_web ... ok
+test unit_core_record_signatures_of_the_iron_records_match ... ok
+test every_web_case_is_reproduced_bit_for_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/view_adapter_battle.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/view_adapter_battle-6f1eca51d72bc3b3)
+
+running 13 tests
+test battle_view_uses_setup ... ok
+test deploy_side_other_than_player_side_is_an_error ... ok
+test fort_none_is_web_none ... ok
+test fort_present_is_one_to_one ... ok
+test grid_of_wrong_size_is_an_error ... ok
+test ammo_none_is_infinity ... ok
+test ammo_null_from_json_is_infinity ... ok
+test setup_maps_to_web_inputs ... ok
+test sides_are_not_swapped ... ok
+test field_battle_maps_to_web_inputs ... ok
+test siege_without_civ_is_an_error ... ok
+test spawn_order_is_kept ... ok
+test scene_from_adapter_equals_scene_from_web_inputs ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/view_adapter_cities.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/view_adapter_cities-1af239bb6d6361ab)
+
+running 17 tests
+test barbarian_emblem_has_no_civ_id ... ok
+test cities_become_renderer_cities_in_dto_order ... ok
+test city_fog_hides_foreign_cities_outside_visible ... ok
+test city_owner_overflow_is_an_error ... ok
+test city_state_emblem_has_no_ring ... ok
+test badge_each_field_reaches_the_input ... ok
+test badge_maps_every_dto_field ... ok
+test city_renderer_sync_uses_the_options ... ok
+test own_city_outside_visible_stays_visible ... ok
+test fixture_badges_follow_their_owner ... ok
+test player_emblem_has_civ_id ... ok
+test render_options_follow_city_render_opts ... ok
+test renderers_take_the_static_map ... ok
+test viewer_owner_overflow_is_an_error ... ok
+test contract_violations_are_errors ... ok
+test wonder_fog_hides_wonder_outside_visible ... ok
+test wonders_become_placed_wonders_with_civ_color ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/view_adapter_core.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/view_adapter_core-d29bb9f09feabd44)
+
+running 23 tests
+test fog_all_unexplored_hides_every_prism ... ok
+test battle_side_maps_every_variant ... ok
+test fog_active_builds_three_sets_and_prism_hidden ... ok
+test fog_length_mismatch_is_an_error ... ok
+test fog_off_is_all_keys ... ok
+test ids_are_decimal_strings ... ok
+test map_outline_kind_maps_every_variant_by_web_id ... ok
+test missing_river_kind_stays_none ... ok
+test owner_i32_fits ... ok
+test owner_i32_overflow_is_an_error ... ok
+test owner_i64_and_f64_are_the_legacy_number ... ok
+test hex_coord_four_shapes ... ok
+test seed_minus_zero_is_zero ... ok
+test siege_machine_kind_maps_every_variant_by_web_id ... ok
+test fort_kind_maps_every_variant ... ok
+test river_kind_maps_every_variant_by_web_id ... ok
+test seed_is_js_to_int32 ... ok
+test unknown_enum_values_are_errors ... ok
+test trade_medium_maps_every_variant ... ok
+test terrain_maps_every_variant_by_web_id ... ok
+test tower_material_maps_every_variant_by_web_id ... ok
+test vectors_distinguish_wrap_from_saturation ... ok
+test wall_kind_maps_every_variant_by_web_id ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/view_adapter_overlays.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/view_adapter_overlays-8080fb83fdc00a6c)
+
+running 24 tests
+test okolica_yield_table_must_cover_the_range_once ... ok
+test mine_layer_matches_web_inputs ... ok
+test range_hex_key_set_keeps_first_position ... ok
+test ranges_match_web_inputs_and_gate_on_city_panel ... ok
+test relation_border_colors_match_pin_literals ... ok
+test relation_color_own_is_viewer_color ... ok
+test relation_mismatch_is_an_error ... ok
+test siege_camp_owner_without_owner_entry_is_an_error ... ok
+test siege_inputs_match_web_maps ... ok
+test siege_sync_uses_the_picking_scene_top_y ... ok
+test territory_by_owner_one_entry_per_owner ... ok
+test territory_gate_follows_switch_and_city_panel ... ok
+test territory_group_matches_web_inputs ... ok
+test territory_missing_or_duplicate_owner_is_an_error ... ok
+test trade_routes_gate ... ok
+test trade_routes_match_web_inputs ... ok
+test ui_web_initial_matches_pin ... ok
+test worked_by_owner_is_a_js_map ... ok
+test worker_fields_gate ... ok
+test worker_fields_match_web_inputs_with_fog ... ok
+test worker_fields_without_fog_are_all_visible ... ok
+test okolica_gate_on_city_panel ... ok
+test overlay_layers_single_ui_entry_point ... ok
+test okolica_matches_web_inputs ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/view_adapter_terrain.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/view_adapter_terrain-e3f4b661f598fc6a)
+
+running 18 tests
+test duplicate_coords_are_rejected_by_validate_map ... ok
+test fog_length_mismatch_is_an_error ... ok
+test hex_state_length_mismatch_is_an_error ... ok
+test map_hexes_fog_off ... ok
+test apply_terrain_fog_matches_set_fog ... ok
+test map_hexes_full_fixture ... ok
+test okolica_without_covering_is_empty ... ok
+test okolica_covering_improvement_only_where_set ... ok
+test overlay_map_terrain_and_raw_seed ... ok
+test seed_goes_through_to_int32 ... ok
+test solid_hidden_city_and_wonder_on_one_hex_neighbour_not ... ok
+test apply_terrain_fog_off_is_all_keys ... ok
+test terraces_are_copied_one_to_one ... ok
+test rivers_kind_none_and_empty_hexes ... ok
+test solid_hidden_covers_cities_and_wonders_including_ruins ... ok
+test solid_hidden_wonder_without_city ... ok
+test tile_yield_is_field_by_field ... ok
+test terrain_data_copies_size_hexes_terraces_and_rivers ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/view_frame.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/view_frame-4cd94b086bd833bf)
+
+running 28 tests
+test adapter_errors_are_passed_on ... ok
+test city_fog_comes_after_city_sync ... ok
+test apply_is_idempotent ... ok
+test contract_version_is_checked_first ... ok
+test frame_inputs_hold_every_adapter_input ... ok
+test city_hex_keys_reach_the_unit_renderer ... ok
+test apply_matches_the_web_call_sequence ... ok
+test invalid_static_map_is_an_error ... ok
+test contract_version_other_than_2_is_an_error ... ok
+test next_frame_updates_the_state ... ok
+test non_start_ui_state_reaches_overlays_and_units ... ok
+test reveal_river_keys_come_from_the_frame ... ok
+test frame_without_fog_matches_the_web_else_branch ... ok
+test reveal_without_fog_is_no_reveal_or_an_error ... ok
+test siege_map_panel_gate_is_applied ... ok
+test reveal_key_outside_the_map_is_a_frame_error ... ok
+test revolt_sprite_follows_city_sync ... ok
+test reveal_land_comes_from_the_frame_and_reaches_the_scene ... ok
+test siege_marker_of_the_besieged_city ... ok
+test t5b_from_dto_is_the_build_priority ... ok
+test t5b_priority_selects_the_highlight_layer_of_the_frame ... ok
+test terrain_fog_is_applied ... ok
+test wonder_fog_comes_after_wonder_sync ... ok
+test unit_tokens_are_synced ... ok
+test wrong_fog_state_length_is_an_error ... ok
+test unexplored_hex_hides_the_ocean_backdrop ... ok
+test wrong_hex_state_length_is_an_error ... ok
+test t5c_empty_range_and_cleared_writer_on_the_frame ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/wonders_web_parity.rs (/tmp/claude-0/s/652261097068/civ3-target/debug/deps/wonders_web_parity-aa28576c2283f6b8)
+
+running 4 tests
+test renderer_scenario_is_bit_identical_to_web ... ok
+test js_trig_is_bit_identical_to_v8 ... ok
+test registry_matches_web_ids ... ok
+test models_are_bit_identical_to_web ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+   Doc-tests civ_renderer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
