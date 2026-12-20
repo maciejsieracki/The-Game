@@ -33,8 +33,6 @@ jobs:
         working-directory: src-tauri/frontend-v2
     env:
       PLAYWRIGHT_VERSION: "1.63.0"
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
-      PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
     steps:
       - uses: actions/checkout@v4
 
@@ -49,6 +47,8 @@ jobs:
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
         run: |
           mkdir -p pw-tool
           cd pw-tool
@@ -61,3 +61,6 @@ jobs:
 
       - name: Harness mapy 168x120 (Chromium)
         run: npm run harness:mapa-duza
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
