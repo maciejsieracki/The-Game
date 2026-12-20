@@ -295,15 +295,1141 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "28f8d2f5fdc163a8f1d8566dcec95ce990693592ed1665099d3d4bd3d1e6f1d2",
-      "bytes": 127618,
+      "sha256": "e655e3f0e1c80a078649f51b2ea5adecec7847bdeba6e288e291ff40dd308084",
+      "bytes": 134821,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4)"
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba",
+      "onlyPort": [
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "        const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "        const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "        const selectedProvider = await prepare(synchronized);"
+        ],
+        [
+          "+",
+          "        const unsupportedStart = unsupportedStartSetting(key);"
+        ],
+        [
+          "+",
+          "        if (generation !== renderGeneration || rootEl === null) return;"
+        ],
+        [
+          "+",
+          "        if (unsupportedStart) row.appendChild(unsupportedStartNote(unsupportedStart));"
+        ],
+        [
+          "+",
+          "        installNewGameQueries(selectedProvider);"
+        ],
+        [
+          "+",
+          "        left.disabled = right.disabled = !!unsupportedStart;"
+        ],
+        [
+          "+",
+          "        row.innerHTML = '<div class=\"srow-hdr\"><div class=\"srow-ic\">' + settingIcon(key) + '</div><div class=\"sl\">' + escHtml(setting.lbl) + '</div></div><div class=\"sctl\"></div>';"
+        ],
+        [
+          "+",
+          "      : (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' Dodaj drugiego gracza (hot-seat)',"
+        ],
+        [
+          "+",
+          "      : typeof record['Cywilizacja'] === 'string' ? record['Cywilizacja'] : '';"
+        ],
+        [
+          "+",
+          "      : typeof record['epokaWejscia'] === 'string' ? [record['epokaWejscia']] : [];"
+        ],
+        [
+          "+",
+          "      ? 'Hot-seat niedostępny w bieżącym kontrakcie Rust'"
+        ],
+        [
+          "+",
+          "      ? record['epokiStartowe'].filter((value): value is string => typeof value === 'string')"
+        ],
+        [
+          "+",
+          "      ? record['ikonaId']"
+        ],
+        [
+          "+",
+          "      cancel.addEventListener('click', () => cancelNewGameFlow());"
+        ],
+        [
+          "+",
+          "      cancel.type = 'button';"
+        ],
+        [
+          "+",
+          "      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(c.name) + '</div>';"
+        ],
+        [
+          "+",
+          "      const cancel = el('button', 'nb back', 'Wróć') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "      const errorText = el('p');"
+        ],
+        [
+          "+",
+          "      const failure = el('section', 'v2-new-game-query-error');"
+        ],
+        [
+          "+",
+          "      const firstProvider = await prepare(requested);"
+        ],
+        [
+          "+",
+          "      const message = error instanceof Error ? error.message : String(error);"
+        ],
+        [
+          "+",
+          "      const requested = currentQueryInput();"
+        ],
+        [
+          "+",
+          "      const retry = el('button', 'nb next', 'Ponów odczyt danych') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "      const synchronized = currentQueryInput();"
+        ],
+        [
+          "+",
+          "      desert: get('desert_density', 'Normalnie'),"
+        ],
+        [
+          "+",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 Jednostka specjalna</div><div class=\"v\">' + escHtml(c.superJednostka) + '</div>'));"
+        ],
+        [
+          "+",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 Jednostka specjalna</div><div class=\"v\">' + escHtml(c2.superJednostka) + '</div>'));"
+        ],
+        [
+          "+",
+          "      ensureSelCivForEpoch();"
+        ],
+        [
+          "+",
+          "      errorText.textContent = `Nie udało się odczytać danych startowych z Rust: ${message}`;"
+        ],
+        [
+          "+",
+          "      failure.append(cancel);"
+        ],
+        [
+          "+",
+          "      failure.append(errorText);"
+        ],
+        [
+          "+",
+          "      failure.append(retry);"
+        ],
+        [
+          "+",
+          "      failure.setAttribute('role', 'alert');"
+        ],
+        [
+          "+",
+          "      forest: get('forest_density', 'Normalnie'),"
+        ],
+        [
+          "+",
+          "      if (JSON.stringify(requested) !== JSON.stringify(synchronized)) {"
+        ],
+        [
+          "+",
+          "      if (generation !== renderGeneration || rootEl === null) return;"
+        ],
+        [
+          "+",
+          "      if (generation !== renderGeneration || rootEl === null) return;"
+        ],
+        [
+          "+",
+          "      installNewGameQueries(firstProvider);"
+        ],
+        [
+          "+",
+          "      relief: get('relief_density', 'Normalnie'),"
+        ],
+        [
+          "+",
+          "      renderReady();"
+        ],
+        [
+          "+",
+          "      resources: get('resources_density', 'Normalnie'),"
+        ],
+        [
+          "+",
+          "      retry.addEventListener('click', () => render());"
+        ],
+        [
+          "+",
+          "      retry.type = 'button';"
+        ],
+        [
+          "+",
+          "      rivers: get('rivers_density', 'Normalnie'),"
+        ],
+        [
+          "+",
+          "      rootEl.appendChild(failure);"
+        ],
+        [
+          "+",
+          "      rootEl.innerHTML = '';"
+        ],
+        [
+          "+",
+          "      syncAdvLandFromWorldType();"
+        ],
+        [
+          "+",
+          "      }"
+        ],
+        [
+          "+",
+          "    .replace(/\"/g, '&quot;')"
+        ],
+        [
+          "+",
+          "    .replace(/&/g, '&amp;')"
+        ],
+        [
+          "+",
+          "    .replace(/'/g, '&#39;');"
+        ],
+        [
+          "+",
+          "    .replace(/</g, '&lt;')"
+        ],
+        [
+          "+",
+          "    .replace(/>/g, '&gt;')"
+        ],
+        [
+          "+",
+          "    auto_build_enabled: 'Automatyzacja budowy',"
+        ],
+        [
+          "+",
+          "    blocked.setAttribute('role', 'alert');"
+        ],
+        [
+          "+",
+          "    blocked.textContent = cfg.startBlockedReason;"
+        ],
+        [
+          "+",
+          "    box.appendChild(elText('div', 'kv', preview.modelLine));"
+        ],
+        [
+          "+",
+          "    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(c.name) + '</div>';"
+        ],
+        [
+          "+",
+          "    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class=\"cn\">' + escHtml(c.name) + '</div>';"
+        ],
+        [
+          "+",
+          "    cfg?.hotSeatSupported === false"
+        ],
+        [
+          "+",
+          "    cityStatesCountRaw: Number.isFinite(count) ? count : 0,"
+        ],
+        [
+          "+",
+          "    civKey: selCiv ?? civilizations[0]?.id ?? DEFAULT_PLAYER_CIV_ID,"
+        ],
+        [
+          "+",
+          "    civilizations,"
+        ],
+        [
+          "+",
+          "    const blocked = el('p', 'v2-query-error');"
+        ],
+        [
+          "+",
+          "    const epochs = Array.isArray(record['epokiStartowe'])"
+        ],
+        [
+          "+",
+          "    const id = typeof record['ikonaId'] === 'string'"
+        ],
+        [
+          "+",
+          "    const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "    const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "    const notice = el('p', 'v2-query-warning');"
+        ],
+        [
+          "+",
+          "    const record = raw as unknown as Record<string, unknown>;"
+        ],
+        [
+          "+",
+          "    const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "    const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "    const unsupportedStart = unsupportedStartSetting(row.key);"
+        ],
+        [
+          "+",
+          "    const unsupportedStart = unsupportedStartSetting(s.key);"
+        ],
+        [
+          "+",
+          "    deals_end_turn_gate: 'Wymagaj rozpatrzenia ofert przed końcem tury',"
+        ],
+        [
+          "+",
+          "    ec.innerHTML = '<div class=\"ec-icon\">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class=\"en\">' + escHtml(e.name) + '</div><div class=\"bdg\">' + escHtml(badge) + '</div><div class=\"fl\">' + escHtml(e.flavor) + '</div>';"
+        ],
+        [
+          "+",
+          "    epochIds: EPOCHS.map((epoch) => epoch.id),"
+        ],
+        [
+          "+",
+          "    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class=\"dn\">' + escHtml(c.name) + '</div><div class=\"civ-dmeta\">Cywilizacja</div></div>';"
+        ],
+        [
+          "+",
+          "    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class=\"dn\">' + escHtml(c2.name) + '</div><div class=\"civ-dmeta\">Cywilizacja fotela 2</div></div>';"
+        ],
+        [
+          "+",
+          "    host.appendChild(blocked);"
+        ],
+        [
+          "+",
+          "    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));"
+        ],
+        [
+          "+",
+          "    host.appendChild(notice);"
+        ],
+        [
+          "+",
+          "    if (startSubmitted || !cfg || cfg.startBlockedReason) return;"
+        ],
+        [
+          "+",
+          "    if (unsupportedStart) box.appendChild(unsupportedStartNote(unsupportedStart));"
+        ],
+        [
+          "+",
+          "    if (unsupportedStart) row.appendChild(unsupportedStartNote(unsupportedStart));"
+        ],
+        [
+          "+",
+          "    lblRow.appendChild(elText('span', 'adv-lbl', row.lbl));"
+        ],
+        [
+          "+",
+          "    left.disabled = right.disabled = !!unsupportedStart;"
+        ],
+        [
+          "+",
+          "    left.disabled = right.disabled = !!unsupportedStart;"
+        ],
+        [
+          "+",
+          "    mapSizeLabel: get('map_size', 'Standardowy'),"
+        ],
+        [
+          "+",
+          "    notice.textContent = cfg.startNotice;"
+        ],
+        [
+          "+",
+          "    player_epoch_war: 'Wojna epoki z udziałem gracza',"
+        ],
+        [
+          "+",
+          "    renderReady();"
+        ],
+        [
+          "+",
+          "    return [];"
+        ],
+        [
+          "+",
+          "    return { id, startEpochs: epochs };"
+        ],
+        [
+          "+",
+          "    return;"
+        ],
+        [
+          "+",
+          "    row.innerHTML = '<div class=\"srow-hdr\"><div class=\"srow-ic\">' + settingIcon(s.key) + '</div><div class=\"sl\">' + escHtml(s.lbl) + '</div></div><div class=\"sctl\"></div>';"
+        ],
+        [
+          "+",
+          "    start.disabled = true;"
+        ],
+        [
+          "+",
+          "    startEpochId: selEpoch,"
+        ],
+        [
+          "+",
+          "    startSubmitted = true;"
+        ],
+        [
+          "+",
+          "    try {"
+        ],
+        [
+          "+",
+          "    void cfg.onStart(p);"
+        ],
+        [
+          "+",
+          "    worldDensityLabels: {"
+        ],
+        [
+          "+",
+          "    worldTypeLabel: get('world_type', 'Kontynenty'),"
+        ],
+        [
+          "+",
+          "    }"
+        ],
+        [
+          "+",
+          "    } catch (error) {"
+        ],
+        [
+          "+",
+          "    },"
+        ],
+        [
+          "+",
+          "  ) as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "  /** Blocks the explicit mutation when the current UI cannot provide a required parameter honestly. */"
+        ],
+        [
+          "+",
+          "  /** Obecny kontrakt Rust nie zawiera podglądu startu. */"
+        ],
+        [
+          "+",
+          "  /** Odczytuje i instaluje dokładny snapshot Rust przed każdym renderem używającym reguł. */"
+        ],
+        [
+          "+",
+          "  /** Ograniczenia konkretnego Rust start DTO. */"
+        ],
+        [
+          "+",
+          "  // The exact Rust default is applied after the next asynchronous query snapshot arrives."
+        ],
+        [
+          "+",
+          "  block.appendChild(elText('div', 'kv', 'Rywale (' + preview.sameTypeRivalCount + '): ' + rivals));"
+        ],
+        [
+          "+",
+          "  block.appendChild(elText('div', 'kv', 'Stolica: ' + preview.playerCapitalName));"
+        ],
+        [
+          "+",
+          "  cityStatesCountRaw: number;"
+        ],
+        [
+          "+",
+          "  civKey: string;"
+        ],
+        [
+          "+",
+          "  civilizations: readonly { id: string; startEpochs: readonly string[] }[];"
+        ],
+        [
+          "+",
+          "  const badge = elText('span', 'civ-matrix-cell-badge', cell.label);"
+        ],
+        [
+          "+",
+          "  const border = kolorHex ? `border-color:${escHtml(kolorHex)};` : '';"
+        ],
+        [
+          "+",
+          "  const civilizations = (data?.civs?.cywilizacje ?? []).map((raw) => {"
+        ],
+        [
+          "+",
+          "  const count = Number.parseInt(get('city_states_count', '0'), 10);"
+        ],
+        [
+          "+",
+          "  const data = gameData();"
+        ],
+        [
+          "+",
+          "  const generation = ++renderGeneration;"
+        ],
+        [
+          "+",
+          "  const get = (key: string, fallback: string) => settingValue(key) || fallback;"
+        ],
+        [
+          "+",
+          "  const labels: Record<string, string> = {"
+        ],
+        [
+          "+",
+          "  const load = async () => {"
+        ],
+        [
+          "+",
+          "  const loading = el('section', 'v2-new-game-loading');"
+        ],
+        [
+          "+",
+          "  const n = document.createElement(tag);"
+        ],
+        [
+          "+",
+          "  const note = el('p', 'v2-query-warning');"
+        ],
+        [
+          "+",
+          "  const prepare = cfg?.prepareQueries;"
+        ],
+        [
+          "+",
+          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "  const startPreview = data && cfg?.previewAvailable !== false"
+        ],
+        [
+          "+",
+          "  const status = elText('div', 'civ-matrix-cell-status', cell.statusLabelPl);"
+        ],
+        [
+          "+",
+          "  epochIds: readonly string[];"
+        ],
+        [
+          "+",
+          "  gp.innerHTML = rows.map(r => '<div class=\"pr\"><span class=\"k\">' + escHtml(r[0]) + '</span><span class=\"v\">' + escHtml(r[1]) + '</span></div>').join('');"
+        ],
+        [
+          "+",
+          "  head.appendChild(elText('div', 'civ-matrix-cell-name', cell.paramLabel));"
+        ],
+        [
+          "+",
+          "  host.appendChild(elText('div', 'epoch-navhint', epName + ' — dostępnych cywilizacji: ' + available.length));"
+        ],
+        [
+          "+",
+          "  host.appendChild(start);"
+        ],
+        [
+          "+",
+          "  hotSeatSupported?: boolean;"
+        ],
+        [
+          "+",
+          "  if (!data || !selCiv || cfg?.previewAvailable === false) return null;"
+        ],
+        [
+          "+",
+          "  if (!prepare) {"
+        ],
+        [
+          "+",
+          "  if (cfg?.previewAvailable === false) {"
+        ],
+        [
+          "+",
+          "  if (cfg?.startBlockedReason) {"
+        ],
+        [
+          "+",
+          "  if (cfg?.startNotice) {"
+        ],
+        [
+          "+",
+          "  if (cls) n.className = cls;"
+        ],
+        [
+          "+",
+          "  if (rootEl === null) return;"
+        ],
+        [
+          "+",
+          "  loading.setAttribute('role', 'status');"
+        ],
+        [
+          "+",
+          "  loading.textContent = 'Wczytywanie katalogu Rust…';"
+        ],
+        [
+          "+",
+          "  mapSizeLabel: string;"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', `Mediana Normal: ${cell.baselineFormatted}`));"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', `Siła: ${cell.intensityLabel} / 10`));"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', `Wartość: ${cell.formatted}`));"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', polarityLabelPl(cell.polarity)));"
+        ],
+        [
+          "+",
+          "  n.textContent = text;"
+        ],
+        [
+          "+",
+          "  note.setAttribute('role', 'note');"
+        ],
+        [
+          "+",
+          "  note.textContent = `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`;"
+        ],
+        [
+          "+",
+          "  onStart: (params: NewGameParams) => void | Promise<void>;"
+        ],
+        [
+          "+",
+          "  prepareQueries?: (input: NewGameFlowQueryInput) => Promise<NewGameQueriesProvider>;"
+        ],
+        [
+          "+",
+          "  previewAvailable?: boolean;"
+        ],
+        [
+          "+",
+          "  return String(value)"
+        ],
+        [
+          "+",
+          "  return epokiStartowe[0] ?? '';"
+        ],
+        [
+          "+",
+          "  return labels[key] ?? null;"
+        ],
+        [
+          "+",
+          "  return n;"
+        ],
+        [
+          "+",
+          "  return note;"
+        ],
+        [
+          "+",
+          "  return out;"
+        ],
+        [
+          "+",
+          "  return {"
+        ],
+        [
+          "+",
+          "  rootEl.appendChild(loading);"
+        ],
+        [
+          "+",
+          "  rootEl.innerHTML = '';"
+        ],
+        [
+          "+",
+          "  seat2Btn.disabled = cfg?.hotSeatSupported === false;"
+        ],
+        [
+          "+",
+          "  start.addEventListener('click', () => {"
+        ],
+        [
+          "+",
+          "  start.disabled = startSubmitted || !!cfg?.startBlockedReason;"
+        ],
+        [
+          "+",
+          "  start.type = 'button';"
+        ],
+        [
+          "+",
+          "  startBlockedReason?: string;"
+        ],
+        [
+          "+",
+          "  startEpochId: string;"
+        ],
+        [
+          "+",
+          "  startNotice?: string;"
+        ],
+        [
+          "+",
+          "  startSubmitted = false;"
+        ],
+        [
+          "+",
+          "  void load();"
+        ],
+        [
+          "+",
+          "  worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief: string };"
+        ],
+        [
+          "+",
+          "  worldTypeLabel: string;"
+        ],
+        [
+          "+",
+          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej sesji Rust'));"
+        ],
+        [
+          "+",
+          "  }"
+        ],
+        [
+          "+",
+          "  }"
+        ],
+        [
+          "+",
+          "  }"
+        ],
+        [
+          "+",
+          "  }).filter((entry) => entry.id.length > 0);"
+        ],
+        [
+          "+",
+          "  });"
+        ],
+        [
+          "+",
+          "  };"
+        ],
+        [
+          "+",
+          "  };"
+        ],
+        [
+          "+",
+          "  };"
+        ],
+        [
+          "+",
+          " * Keep their saved values intact for other consumers, but don't present them as"
+        ],
+        [
+          "+",
+          " * editable choices for a Rust-backed new session. */"
+        ],
+        [
+          "+",
+          "/** Escapowanie tekstu z katalogu Rust (nazwy, etykiety, wiersze podsumowania) przed wstawieniem do `innerHTML`. */"
+        ],
+        [
+          "+",
+          "/** Jak `el`, ale treść jako `textContent` (dane z Rust nigdy nie są interpretowane jako HTML). */"
+        ],
+        [
+          "+",
+          "/** These WEB settings are intentionally not represented in Rust StartGameParams."
+        ],
+        [
+          "+",
+          "export interface NewGameFlowQueryInput {"
+        ],
+        [
+          "+",
+          "function currentQueryInput(): NewGameFlowQueryInput {"
+        ],
+        [
+          "+",
+          "function elText(tag: string, cls: string, text: string): HTMLElement {"
+        ],
+        [
+          "+",
+          "function escHtml(value: unknown): string {"
+        ],
+        [
+          "+",
+          "function renderReady(): void {"
+        ],
+        [
+          "+",
+          "function unsupportedStartNote(label: string): HTMLElement {"
+        ],
+        [
+          "+",
+          "function unsupportedStartSetting(key: string): string | null {"
+        ],
+        [
+          "+",
+          "import type { NewGameQueriesProvider } from '../controller/newGameQueries';"
+        ],
+        [
+          "+",
+          "import { installNewGameQueries, newGameQueries } from '../controller/newGameQueries';"
+        ],
+        [
+          "+",
+          "let renderGeneration = 0;"
+        ],
+        [
+          "+",
+          "let startSubmitted = false;"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "−",
+          "        const left = el('button', 'arr', '&#8249;');"
+        ],
+        [
+          "−",
+          "        const right = el('button', 'arr', '&#8250;');"
+        ],
+        [
+          "−",
+          "        ensureSelCivForEpoch();"
+        ],
+        [
+          "−",
+          "        if (curStep === 2) ensureSelCivForEpoch();"
+        ],
+        [
+          "−",
+          "        row.innerHTML = '<div class=\"srow-hdr\"><div class=\"srow-ic\">' + settingIcon(key) + '</div><div class=\"sl\">' + setting.lbl + '</div></div><div class=\"sctl\"></div>';"
+        ],
+        [
+          "−",
+          "        syncCivTypesOptions();"
+        ],
+        [
+          "−",
+          "      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + c.name + '</div>';"
+        ],
+        [
+          "−",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 Jednostka specjalna</div><div class=\"v\">' + c.superJednostka + '</div>'));"
+        ],
+        [
+          "−",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 Jednostka specjalna</div><div class=\"v\">' + c2.superJednostka + '</div>'));"
+        ],
+        [
+          "−",
+          "      if (s.key === 'map_size') syncMapScaleOptions();"
+        ],
+        [
+          "−",
+          "    (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' Dodaj drugiego gracza (hot-seat)',"
+        ],
+        [
+          "−",
+          "    box.appendChild(el('div', 'kv', preview.modelLine));"
+        ],
+        [
+          "−",
+          "    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class=\"cn\">' + c.name + '</div>';"
+        ],
+        [
+          "−",
+          "    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class=\"cn\">' + c.name + '</div>';"
+        ],
+        [
+          "−",
+          "    const left = el('button', 'arr', '&#8249;');"
+        ],
+        [
+          "−",
+          "    const left = el('button', 'arr', '&#8249;');"
+        ],
+        [
+          "−",
+          "    const right = el('button', 'arr', '&#8250;');"
+        ],
+        [
+          "−",
+          "    const right = el('button', 'arr', '&#8250;');"
+        ],
+        [
+          "−",
+          "    ec.innerHTML = '<div class=\"ec-icon\">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class=\"en\">' + e.name + '</div><div class=\"bdg\">' + badge + '</div><div class=\"fl\">' + e.flavor + '</div>';"
+        ],
+        [
+          "−",
+          "    ensureSelCivForEpoch();"
+        ],
+        [
+          "−",
+          "    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class=\"dn\">' + c.name + '</div><div class=\"civ-dmeta\">Cywilizacja</div></div>';"
+        ],
+        [
+          "−",
+          "    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class=\"dn\">' + c2.name + '</div><div class=\"civ-dmeta\">Cywilizacja fotela 2</div></div>';"
+        ],
+        [
+          "−",
+          "    lblRow.appendChild(el('span', 'adv-lbl', row.lbl));"
+        ],
+        [
+          "−",
+          "    migrateAdvLandFractionFromLegacy();"
+        ],
+        [
+          "−",
+          "    return [...DEFAULT_CIV_START_EPOCHS];"
+        ],
+        [
+          "−",
+          "    row.innerHTML = '<div class=\"srow-hdr\"><div class=\"srow-ic\">' + settingIcon(s.key) + '</div><div class=\"sl\">' + s.lbl + '</div></div><div class=\"sctl\"></div>';"
+        ],
+        [
+          "−",
+          "    syncAdvLandFromWorldType();"
+        ],
+        [
+          "−",
+          "    syncAdvLandFromWorldType();"
+        ],
+        [
+          "−",
+          "  );"
+        ],
+        [
+          "−",
+          "  advOpts.landFractionPercent = defaultLandFractionPercentForTyp(typSwiataFromMenuLabel(worldLabel));"
+        ],
+        [
+          "−",
+          "  block.appendChild(el('div', 'kv', 'Rywale (' + preview.sameTypeRivalCount + '): ' + rivals));"
+        ],
+        [
+          "−",
+          "  block.appendChild(el('div', 'kv', 'Stolica: ' + preview.playerCapitalName));"
+        ],
+        [
+          "−",
+          "  const badge = el('span', 'civ-matrix-cell-badge', cell.label);"
+        ],
+        [
+          "−",
+          "  const border = kolorHex ? `border-color:${kolorHex};` : '';"
+        ],
+        [
+          "−",
+          "  const startPreview = data"
+        ],
+        [
+          "−",
+          "  const status = el('div', 'civ-matrix-cell-status', cell.statusLabelPl);"
+        ],
+        [
+          "−",
+          "  const worldLabel = settingValue('world_type') || 'Kontynenty';"
+        ],
+        [
+          "−",
+          "  ensureSelCivForEpoch();"
+        ],
+        [
+          "−",
+          "  ensureSelCivForEpoch();"
+        ],
+        [
+          "−",
+          "  gp.innerHTML = rows.map(r => '<div class=\"pr\"><span class=\"k\">' + r[0] + '</span><span class=\"v\">' + r[1] + '</span></div>').join('');"
+        ],
+        [
+          "−",
+          "  head.appendChild(el('div', 'civ-matrix-cell-name', cell.paramLabel));"
+        ],
+        [
+          "−",
+          "  host.appendChild(el('div', 'epoch-navhint', epName + ' — dostępnych cywilizacji: ' + available.length));"
+        ],
+        [
+          "−",
+          "  if (!data || !selCiv) return null;"
+        ],
+        [
+          "−",
+          "  if (advOpts.landFractionCustom) return;"
+        ],
+        [
+          "−",
+          "  if (advOpts.landFractionPercent === 20) {"
+        ],
+        [
+          "−",
+          "  if (cfg) cfg.onStart(p);"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', `Mediana Normal: ${cell.baselineFormatted}`));"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', `Siła: ${cell.intensityLabel} / 10`));"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', `Wartość: ${cell.formatted}`));"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', polarityLabelPl(cell.polarity)));"
+        ],
+        [
+          "−",
+          "  onStart: (params: NewGameParams) => void;"
+        ],
+        [
+          "−",
+          "  return epokiStartowe[0] ?? 'kamien';"
+        ],
+        [
+          "−",
+          "  return out.length > 0 ? out : [...DEFAULT_CIV_START_EPOCHS];"
+        ],
+        [
+          "−",
+          "  syncMapScaleOptions();"
+        ],
+        [
+          "−",
+          "  wrap.appendChild(buildGenVisual());"
+        ],
+        [
+          "−",
+          "  wrap.appendChild(el('div', 'gen-status', GEN_STATUS[0]));"
+        ],
+        [
+          "−",
+          "  wrap.appendChild(el('div', 'gt', 'Generowanie świata…'));"
+        ],
+        [
+          "−",
+          "  wrap.appendChild(el('div', 'ring'));"
+        ],
+        [
+          "−",
+          "/** Stary kanon 20% lądu (2026-07-04) → per typ przy wczytaniu prefs. */"
+        ],
+        [
+          "−",
+          "const DEFAULT_CIV_START_EPOCHS = ['kamien', 'braz', 'zelazo'] as const;"
+        ],
+        [
+          "−",
+          "function migrateAdvLandFractionFromLegacy(): void {"
+        ],
+        [
+          "−",
+          "import { newGameQueries } from '../controller/newGameQueries';"
+        ]
+      ]
     },
     {
       "path": "src/ui/empireDetailTypes.ts",
