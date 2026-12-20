@@ -1,0 +1,5 @@
+2026-12-20T12:29:27.599Z webdriver session 83c05c2b-4aa6-44cb-bdb3-b488cdd8bfe5
+2026-12-20T12:29:58.790Z IPC owinięte
+2026-12-20T12:30:29.020Z BŁĄD: Error: brak przycisku: Nowa gra
+    at waitClick (file:///tmp/claude-0/s/652261097068/civ3-wt/src-tauri/frontend-v2/tools/native-harness/run-newgame.mjs:32:170)
+    at async file:///tmp/claude-0/s/652261097068/civ3-wt/src-tauri/frontend-v2/tools/native-harness/run-newgame.mjs:33:3

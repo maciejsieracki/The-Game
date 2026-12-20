@@ -1,0 +1,13 @@
+2026-12-20T12:36:09.904Z webdriver session a4c21860-55d4-4274-96b8-056542036e41
+2026-12-20T12:36:11.267Z IPC owinięte
+2026-12-20T12:36:11.281Z klik: Nowa gra
+2026-12-20T12:36:11.885Z klik: Rozpocznij konfigurację
+2026-12-20T12:36:11.964Z klik: Dalej
+2026-12-20T12:36:12.408Z klik: Dalej
+2026-12-20T12:36:12.747Z klik: Rozpocznij grę
+2026-12-20T12:36:13.078Z klik: Utwórz sesję w Rust
+2026-12-20T12:36:13.710Z wynik h1: Sesja utworzona przez Rust
+2026-12-20T12:36:13.724Z mapa SVG: {"h":383,"polygons":40,"w":830,"polylines":0,"aria":"Mapa 8 × 5, sessionGeneration 1"}
+2026-12-20T12:36:13.900Z engine_command create_session: 1, render_session: 1, wszystkie wywołania IPC: 11
+2026-12-20T12:36:13.900Z sessionId=rzymianie-959865 gen(odpowiedź CreateSession)=1 gen(arg render_session)=1 gen(mapa+ramka render_session)=1 mapa=8x5 ramka.turn=1 status CreateSession=200 render=200
+2026-12-20T12:36:13.900Z WERDYKT: PASS
