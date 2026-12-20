@@ -19,7 +19,7 @@
     "renderQuality": "medium",
     "mapDetailQualityLabel": "Średnia",
     "mapDetailQuality": "medium",
-    "civTypesCount": 6,
+    "civTypesCount": 5,
     "cityStatesCount": 6,
     "worldDensity": {
       "resources": "medium",
@@ -53,16 +53,12 @@
     "villageRewardsEnabled": true,
     "unsupportedFeatures": [
       "rivals:NOT_IMPLEMENTED",
-      "difficulty:NOT_IMPLEMENTED",
       "speed:NOT_IMPLEMENTED",
       "worldType:NOT_IMPLEMENTED",
       "typSwiata:NOT_IMPLEMENTED",
-      "civTypesCount:NOT_IMPLEMENTED",
-      "cityStatesCount:NOT_IMPLEMENTED",
       "worldDensity:NOT_IMPLEMENTED",
       "landFractionPercent:NOT_IMPLEMENTED",
       "advanced:NOT_IMPLEMENTED",
-      "selectedAiCivIds:NOT_IMPLEMENTED",
       "villageRewardsEnabled:NOT_IMPLEMENTED"
     ]
   },
