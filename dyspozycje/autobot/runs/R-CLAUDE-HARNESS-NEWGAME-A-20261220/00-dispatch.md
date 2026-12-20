@@ -1,0 +1,8 @@
+# Dispatch — R-CLAUDE-HARNESS-NEWGAME-A-20261220 (część A z 2) · runda 1/5
+Źródło: rozpoznanie R-CLAUDE-HARNESS-1194-ROZPOZNANIE-20261220 (`10-rozpoznanie.md`). Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = <SHA commitu tego dispatchu>.
+GOAL: `npm run harness:newgame` w `src-tauri/frontend-v2` przestaje być stale czerwony przez nieaktualny pin: uruchamia porównanie na właściwym pinie po repinie (`run-repin-ui2f.mjs` lub równoważny), z automatycznym wykryciem Chromium (`/opt/pw-browsers/chromium-*/chrome-linux64/chrome`, `PLAYWRIGHT_BROWSERS_PATH`, argument `--chromium`) zamiast twardej ścieżki chromium-1194. Stary harness edb8fb56 — przemianuj na jawnie historyczny (np. `harness:newgame:edb8fb56`) albo usuń z package.json z uzasadnieniem.
+Zakres A: przepięcie + wykrywanie przeglądarki + README narzędzi; wynik bieżący (liczba różnic) zmierzony i zapisany w raporcie. Baza oczekiwanych różnic (NOT_IMPLEMENTED jako disabled, domyślne city_states_count/civ_types_count itp.) = część B.
+ALLOWLISTA: `src-tauri/frontend-v2/tools/dom-harness/**` i/lub katalog run-repin-ui2f, `src-tauri/frontend-v2/package.json` (skrypty), `src-tauri/frontend-v2/README.md` (sekcja harnessów). Zakaz: kod produktu, gra/, Rust.
+Kryteria końca: `npm run harness:newgame` uruchamia się bez ręcznych argumentów w tym kontenerze; wynik (przypadki/różnice) w raporcie z porównaniem do 99 różnic/23 scenariuszy z rozpoznania; `npm run check` rc=0; `node --test` bez regresji; `git diff --check`.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
