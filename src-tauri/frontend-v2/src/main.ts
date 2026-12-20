@@ -276,11 +276,15 @@ async function boot(): Promise<void> {
             const renderData = node('details');
             renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));
             const renderJson = node('pre');
-            renderJson.textContent = JSON.stringify({
-              sessionGeneration: rendered.sessionGeneration,
-              map: rendered.map,
-              frame: rendered.frame,
-            }, null, 2);
+            // Surowe DTO (MB przy dużych mapach) serializujemy dopiero po rozwinięciu — nie blokuje pierwszego rysunku.
+            renderData.addEventListener('toggle', () => {
+              if (!renderData.open || renderJson.textContent) return;
+              renderJson.textContent = JSON.stringify({
+                sessionGeneration: rendered.sessionGeneration,
+                map: rendered.map,
+                frame: rendered.frame,
+              }, null, 2);
+            });
             renderData.append(renderJson);
             result.append(renderData);
             result.append(node('h2', 'Ustawienia oznaczone przez Rust jako niewykonywane'));
