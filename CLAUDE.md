@@ -118,6 +118,12 @@ Workflow uruchamiaj z czytelną nazwą: `scripts/mkwf.sh <ID> "<opis po polsku>"
    w Rust. Pytasz właściciela (pytanie ABC wg zasady 10) WYŁĄCZNIE, gdy web nie rozstrzyga sprawy
    gameplay. Zasady, których nie ma w webie, nie wymyślasz.
 
+12. **Ciągłość pracy (właściciel, 2026-12-20; wiążące).** Zawsze działają 4 niezależne tematy przez narzędzie
+   **Workflow** (nie zwykłe subagenty `Agent`); skrypt pętli: `workflows/scripts/autobot-temat-wf.js` (args: id, dispatchRef,
+   worktree, branch, opModel, start, runDir). W taskach/planie zawsze **≥ 10 niepodjętych zadań** do dobrania; gdy temat się
+   kończy — integracja, sprzątanie i natychmiast dobranie kolejnego. Heartbeat co 15 min (CronCreate w sesji) + zapasowy co godzinę
+   (scheduled task) pilnuje obu warunków.
+
 ## Bariery krytyczne
 
 - Każdy temat ma pełne ID, `GOAL`, kryteria końca, allowlistę i izolowany worktree.
