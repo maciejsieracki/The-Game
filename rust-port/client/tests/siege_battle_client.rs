@@ -82,7 +82,7 @@ fn add_unit(st: &mut PlayableState, id: u64, owner: u64, pos: (u16, u16), ty: &s
 
 /// The player (1) besieges the palisaded capital of 101 with a ram: the attacker wins with a breach.
 fn siege_state(seed: u32) -> PlayableState {
-    let mut st = PlayableGame::new(StartGameParams {
+    let mut st = PlayableGame::new_with_fixture_map(StartGameParams {
         seed,
         ..StartGameParams::default()
     })
@@ -709,7 +709,7 @@ fn faza_bitwy_not_finished_i_odmowy_bez_wolania_silnika() {
 /// No map session: refused before any engine call.
 #[test]
 fn create_session_i_bledy_startu() {
-    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     bridge
         .handle(BridgeRequest::new(
             "cs",

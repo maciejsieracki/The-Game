@@ -49,7 +49,7 @@ fn defs() -> BTreeMap<String, ReplaceUnitDef> {
 }
 
 fn game() -> PlayableGame {
-    PlayableGame::new(StartGameParams {
+    PlayableGame::new_with_fixture_map(StartGameParams {
         seed: 7,
         ..StartGameParams::default()
     })
@@ -78,7 +78,7 @@ fn game_with(civ: &str, pace: &str, difficulty: &str) -> PlayableGame {
     params.civ_id = civ.to_owned();
     params.difficulty = difficulty.to_owned();
     params.advanced.unit_cost_pace = pace.to_owned();
-    PlayableGame::new(params).expect("scenariusz startowy")
+    PlayableGame::new_with_fixture_map(params).expect("scenariusz startowy")
 }
 
 /// P6-UNIT-REPLACE-L3-KOSZT (kryteria 2 i 3): e2e komendy gracza na PRODUKCYJNEJ tabeli. Wartosci

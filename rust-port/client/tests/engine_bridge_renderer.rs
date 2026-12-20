@@ -51,7 +51,7 @@ struct BridgeSource {
 impl BridgeSource {
     fn new() -> Self {
         Self {
-            bridge: EngineBridge::new(CivEngineAdapter::default()),
+            bridge: EngineBridge::new(CivEngineAdapter::with_fixture_map()),
             next_id: 0,
             map_calls: 0,
             frame_calls: 0,
@@ -941,7 +941,7 @@ fn accepted_load_keeps_its_map_when_the_first_frame_fails() {
         }
     }
 
-    let mut saved_game = PlayableGame::new(StartGameParams {
+    let mut saved_game = PlayableGame::new_with_fixture_map(StartGameParams {
         seed: 43,
         ..StartGameParams::default()
     })
@@ -1956,7 +1956,7 @@ mod fog_reveal_frame {
     }
 
     fn start_state() -> PlayableState {
-        PlayableGame::new(StartGameParams::default())
+        PlayableGame::new_with_fixture_map(StartGameParams::default())
             .expect("start scenario")
             .state()
             .clone()

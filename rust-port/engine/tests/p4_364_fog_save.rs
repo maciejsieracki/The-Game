@@ -78,7 +78,8 @@ fn layers(game: &mut PlayableGame, seat: Option<u64>) -> RenderLayersPayload {
 /// Gra po starcie, z odkryciem po pierwszym zapytaniu warstw i po ruchu jednostki (jak web: kazdy
 /// `refreshFog` dopisuje widoczne heksy do eksploracji fotela).
 fn explored_game() -> PlayableGame {
-    let mut game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+    let mut game =
+        PlayableGame::new_with_fixture_map(StartGameParams::default()).expect("scenariusz");
     layers(&mut game, None);
     game.select_unit(1).expect("wybor jednostki");
     game.move_unit_with_attack(1, PositionDto::new(3, 1), None)
@@ -223,7 +224,7 @@ fn b_zapis_sprzed_zmiany_wczytuje_sie_z_pusta_mgla() {
 
 #[test]
 fn c_zapis_bez_eksploracji_bajt_w_bajt_jak_dotad() {
-    let game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+    let game = PlayableGame::new_with_fixture_map(StartGameParams::default()).expect("scenariusz");
     // Nowa gra: pusty wpis fotela glownego (web `[[0, []]]`); pusty zbior nie zostawia klucza.
     assert_eq!(
         game.fog_session().explored_by_human[&PlayerId::new(HUMAN)].len(),
