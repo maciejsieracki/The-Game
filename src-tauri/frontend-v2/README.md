@@ -91,3 +91,10 @@ The `frontendDist` configuration is set to `"frontend-v2/dist"` but this path do
 The hooks do not run `npm ci` (so a shared or symlinked `node_modules` is not touched); install
 dependencies once with `npm ci`. `.github/workflows/tauri-windows.yml` installs Node 22 and runs `npm ci` in
 `src-tauri/frontend-v2` before `cargo tauri build`.
+
+## Native "New game" harness
+
+`tools/native-harness/` drives one "New game" attempt in a built Tauri binary through
+Xvfb + `tauri-driver` + `WebKitWebDriver`: `NATIVE_APP=<binary> npm run harness:native`.
+Requirements, the PASS criterion and known limitations: `tools/native-harness/README.md`.
+It is not part of `npm run check` and needs the owner's consent to run against the real app.
