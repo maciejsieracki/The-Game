@@ -1,0 +1,7 @@
+# Dispatch — R-CLAUDE-NATIVE-MAPA-DUZA-20261220 (próba, jednoczęściowa) · runda 1/5
+Zgoda właściciela: ECHO-ABC-20261220-C pkt 2 (jedna próba). Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = SHA commitu tego dispatchu.
+GOAL: JEDNA próba natywna Tauri (Linux, WebKitGTK, Xvfb) z mapą Standardowy 168×120 (generate_map, MAPGEN-A/C) przez harness w repo `src-tauri/frontend-v2/tools/native-harness/run.sh` (README: build `npx vite build` + `cargo build --locked --features tauri/custom-protocol` w src-tauri; `NATIVE_APP=<bin>`). Zmierz: 1× create_session, wymiary mapy w odpowiedzi (168×120), czas od kliknięcia do pierwszej klatki z mapą, liczba `<path>` w SVG mapy, błędy konsoli, zrzut ekranu (PNG do runs/<ID>/). Jeśli harness wymaga parametru mapy — dopuszczalna minimalna zmiana harnessu (allowlista).
+ALLOWLISTA: `runs/R-CLAUDE-NATIVE-MAPA-DUZA-20261220/**` (raport, PNG, log), ewentualnie `src-tauri/frontend-v2/tools/native-harness/**`. Zakaz: kod gry, src/**, Rust.
+Kryteria końca: raport z liczbami (NIE_ZMIERZONO tam, gdzie się nie da); dokładnie jedna próba (druga tylko gdy pierwsza padła na infrastrukturze harnessu/buildu — opisz). Env cargo: `CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/civ3-target-native CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0`; po próbie usuń ten katalog target.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
