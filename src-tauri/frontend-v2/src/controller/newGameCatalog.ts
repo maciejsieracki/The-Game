@@ -125,6 +125,11 @@ interface GetNewGameCatalogResponse {
   contractVersion: number;
   requestId: string;
   result: { kind: 'state'; state: unknown };
+  /**
+   * Celowo `unknown`: to granica zaufania (surowa odpowiedź IPC), którą `catalogFromResponse` waliduje
+   * do `NewGameCatalogDto`. Typ w kontrakcie mostu: `EngineBridgeResponse.newGameCatalog` w
+   * `bridgeTypes.ts` (ten moduł go nie importuje — brak cyklu i brak ładowania szerokiego grafu w teście node).
+   */
   newGameCatalog?: unknown;
 }
 

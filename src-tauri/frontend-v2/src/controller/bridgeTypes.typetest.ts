@@ -47,6 +47,7 @@ import type {
   SiegeUnitHpDto,
   StartGameParams,
 } from './bridgeTypes';
+import type { NewGameCatalogDto } from './newGameCatalog';
 import type { BridgeError, BridgeErrorCode, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
 import type {
   FogRevealDto,
@@ -563,6 +564,7 @@ export type _EngineResponse = Expect<
       sessionGeneration?: number;
       siegeBattle?: SiegeBattlePayload;
       saveGame?: string;
+      newGameCatalog?: NewGameCatalogDto;
     }
   >
 >;
@@ -579,6 +581,20 @@ export type _NarrowResponse = Expect<
     }
   >
 >;
+/** Rust `new_game_catalog: Option<NewGameCatalogDto>` z `skip_serializing_if` → opcjonalne, nie `| null`. */
+export type _EngineCatalog = Expect<Equal<EngineBridgeResponse['newGameCatalog'], NewGameCatalogDto | undefined>>;
+export const CATALOG_RESPONSE_LITERAL = {
+  contractVersion: 1,
+  requestId: 'c',
+  result: { kind: 'state', state: {} },
+  newGameCatalog: {
+    civs: {},
+    cityNamesPools: {},
+    eStartParams: {},
+    uiParams: {},
+    constants: {} as NewGameCatalogDto['constants'],
+  },
+} satisfies EngineBridgeResponse;
 export type _NarrowSiege = Expect<Equal<BridgeResponse['siegeBattle'], SiegeBattlePayload | undefined>>;
 export type _NarrowSave = Expect<Equal<BridgeResponse['saveGame'], string | undefined>>;
 export type _BridgeError = Expect<
