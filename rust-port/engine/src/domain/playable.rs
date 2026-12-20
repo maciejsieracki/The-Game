@@ -141,6 +141,8 @@ pub struct StartGameParams {
     pub advanced: PlayableAdvancedParams,
     pub selected_ai_civ_ids: Vec<String>,
     pub village_rewards_enabled: bool,
+    /// `mapQuality`/`renderQuality`/`mapDetailQuality` sa prezentacyjne: silnik je tylko przechowuje
+    /// (sesja + zapis, web `main.ts:37473-37475`), bez wplywu na rozgrywke.
     /// Feature-level status prevents unsupported wizard values being silently
     /// presented as implemented gameplay.
     pub unsupported_features: Vec<String>,
@@ -186,9 +188,6 @@ impl Default for StartGameParams {
                 "speed:NOT_IMPLEMENTED".to_owned(),
                 "worldType:NOT_IMPLEMENTED".to_owned(),
                 "typSwiata:NOT_IMPLEMENTED".to_owned(),
-                "mapQuality:NOT_IMPLEMENTED".to_owned(),
-                "renderQuality:NOT_IMPLEMENTED".to_owned(),
-                "mapDetailQuality:NOT_IMPLEMENTED".to_owned(),
                 "civTypesCount:NOT_IMPLEMENTED".to_owned(),
                 "cityStatesCount:NOT_IMPLEMENTED".to_owned(),
                 "worldDensity:NOT_IMPLEMENTED".to_owned(),
