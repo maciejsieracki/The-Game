@@ -12,6 +12,7 @@ import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands
 import type { StartGameParams } from './controller/commands';
 import { projectVisibleMap } from './rendering/visibleMap.ts';
 import type { RenderMapDto } from './rendering/visibleMap.ts';
+import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 
 type SessionState = {
   sessionId?: unknown;
@@ -265,30 +266,11 @@ async function boot(): Promise<void> {
             }
             const mapFigure = node('figure');
             mapFigure.style.cssText = 'margin:12px 0;padding:12px;background:#101923;border:1px solid #43505c;border-radius:8px;';
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('viewBox', projection.viewBox);
-            svg.setAttribute('role', 'img');
-            svg.setAttribute('aria-label', `Mapa ${rendered.map.width} × ${rendered.map.height}, sessionGeneration ${rendered.sessionGeneration}`);
-            svg.style.cssText = 'display:block;width:100%;max-height:55vh;';
-            for (const hex of projection.hexes) {
-              const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-              polygon.setAttribute('points', hex.points);
-              polygon.setAttribute('fill', hex.fill);
-              polygon.setAttribute('stroke', '#19252c');
-              polygon.setAttribute('stroke-width', '1.5');
-              polygon.setAttribute('data-terrain', hex.terrain);
-              svg.append(polygon);
-            }
-            for (const river of projection.rivers) {
-              const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-              line.setAttribute('points', river.points);
-              line.setAttribute('fill', 'none');
-              line.setAttribute('stroke', '#55c8f3');
-              line.setAttribute('stroke-width', '3');
-              line.setAttribute('stroke-linecap', 'round');
-              line.setAttribute('stroke-linejoin', 'round');
-              svg.append(line);
-            }
+            const svg = renderVisibleMapSvg(document, projection, {
+              width: rendered.map.width,
+              height: rendered.map.height,
+              sessionGeneration: rendered.sessionGeneration,
+            });
             mapFigure.append(svg);
             result.append(mapFigure);
             const renderData = node('details');
