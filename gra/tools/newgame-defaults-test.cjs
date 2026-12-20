@@ -26,7 +26,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'newgame-defaults-'));
 const PREFS_KEY = 'civ-new-game-prefs-v1';
 const EVIDENCE = path.resolve(GRA, '..', 'dyspozycje', 'autobot', 'runs', 'R-WEB-NEWGAME-DEFAULTS-Q1', 'evidence');
 
-// Po scaleniu z R-WEB-NEWGAME-MENU-REORDER-Q1: siatka kroku 4 ma 14 kart (12 + „Administratorzy” [zamiast „Automatyzacja budowy”], R-WEB-SETTINGS-ADMINISTRATORS-WIZARD-Q1; + „Odkrywanie mapy klawiszem F (tryb testowy)”, R-WEB-SETTINGS-FOG-REVEAL-KEY-F-OPTION-Q1, domyślnie Wyłączone) (warunki zwycięstwa, trudność miast-państw,
+// Siatka kroku 4 ma 12 kart; Administratorzy i testowe odkrywanie mapy są w grupach opcji zaawansowanych.
+// Po scaleniu z R-WEB-NEWGAME-MENU-REORDER-Q1 (warunki zwycięstwa, trudność miast-państw,
 // barbarzyńcy, „Wojna epoki”, chatki z nagrodami przeszły z „Zaawansowanych” do siatki).
 const EXPECTED_GRID = {
   'Rozmiar mapy': 'Standardowy',
@@ -39,8 +40,6 @@ const EXPECTED_GRID = {
   'Barbarzyńcy': 'Normalny',
   'Wojna epoki': 'Włączona',
   'Chatki z nagrodami': 'Włączone',
-  'Administratorzy': 'Wyłączone', // R-WEB-SETTINGS-ADMINISTRATORS-WIZARD-Q1 (właściciel 2026-11-11): domyślnie WYŁĄCZONE
-  'Odkrywanie mapy klawiszem F (tryb testowy)': 'Wyłączone', // R-WEB-SETTINGS-FOG-REVEAL-KEY-F-OPTION-Q1: domyślnie WYŁĄCZONA
 };
 
 const EXPECTED_ADV = {
@@ -58,6 +57,8 @@ const EXPECTED_ADV = {
   'Pustynie': 'Normalnie',
   'Las': 'Normalnie',
   'Góry i wzgórza': 'Normalnie',
+  'Administratorzy': 'Wyłączone',
+  'Odkrywanie mapy klawiszem F (tryb testowy)': 'Wyłączone',
 };
 
 /** Parametry startu gry (window.__params.advanced) dla świeżego profilu = tabela domyślnych. */

@@ -2,7 +2,7 @@
 
 /**
  * Real Chromium regression for the new-game settings layout (krok 4 kreatora).
- * R-WEB-NEWGAME-MENU-REORDER-Q1: układ 14 kart głównej siatki (2 kolumny) + 18 pozycji okna zaawansowanego (stan po R-WEB-CULT-REL-AI-PLUS10-Q1)
+ * R-WEB-NEWGAME-MENU-REORDER-Q1: układ 12 kart głównej siatki (2 kolumny) + 23 pozycje okna zaawansowanego
  * okna „Zaawansowane opcje" bez duplikatów; wartości zapisują się i trafiają do parametrów startu.
  */
 const assert = require('assert');
@@ -24,17 +24,15 @@ const MAIN_GRID_ORDER = [
   'Prędkość gry', 'Wojna epoki',
   'Poziom trudności', 'Barbarzyńcy',
   'Warunki zwycięstwa', 'Chatki z nagrodami',
-  'Administratorzy', // R-WEB-SETTINGS-ADMINISTRATORS-WIZARD-Q1 (dawniej Automatyzacja budowy): 13. karta (główne ustawienia, nie zaawansowane)
-  'Odkrywanie mapy klawiszem F (tryb testowy)', // R-WEB-SETTINGS-FOG-REVEAL-KEY-F-OPTION-Q1: 14. karta (główne ustawienia)
 ];
-/** Kolejność okna zaawansowanych (18 pozycji, bez duplikatów z siatką; R-WEB-BATTLE-HIT-MODE-SETTING-Q1 dodał „Trafienia”; „Wzrost surowców z epoką” i „Dyplomacja i wojna” dodane wcześniej; R-WEB-AI-CULT-REL-AI-PLUS10-Q1 dodał dwa selektory „Kultura i religia”: dla gracza i dla komputera (AI)). */
+/** Kolejność okna zaawansowanych (23 pozycje, bez duplikatów z siatką; dwa ustawienia mają grupę tematyczną). */
 const ADV_ORDER = [
-  'Zasięg ruchu', 'Limit miast zakładanych (baza)', 'Bitwy', 'Trafienia',
-  'Wzrost surowców z epoką', 'Dyplomacja i wojna',
+  'Długość bitwy', 'Zasięg ruchu', 'Limit miast zakładanych (baza)', 'Bitwy', 'Trafienia',
+  'Wzrost surowców z epoką', 'Dyplomacja i wojna', 'Sojusze',
   'Kultura i religia — dla gracza', 'Kultura i religia — dla komputera (AI)',
   'Wymagaj rozpatrzenia ofert handlowych przed końcem tury', 'Wzrost ludności',
-  'Koszty budynków', 'Koszty jednostek', 'Jakość grafiki mapy', 'Szczegółowość świata', 'Surowce na mapie',
-  'Rzeki', 'Pustynie', 'Las', 'Góry i wzgórza',
+  'Koszty budynków', 'Koszty jednostek', 'Administratorzy', 'Jakość grafiki mapy', 'Szczegółowość świata', 'Surowce na mapie',
+  'Rzeki', 'Pustynie', 'Las', 'Góry i wzgórza', 'Odkrywanie mapy klawiszem F (tryb testowy)',
 ];
 
 async function main() {
@@ -97,7 +95,7 @@ window.__openWizard();
 
     // 1. Główna siatka: 12 kart w dokładnej kolejności, 2 kolumny wypełniane rzędami.
     const labels = (await page.locator('.civ-newgame .sett-grid .srow .sl').allTextContents()).map(x => x.trim());
-    assert.deepStrictEqual(labels, MAIN_GRID_ORDER, 'main grid shows 14 cards in the agreed left/right order');
+    assert.deepStrictEqual(labels, MAIN_GRID_ORDER, 'main grid shows 12 cards in the agreed left/right order');
     const rects = await page.locator('.civ-newgame .sett-grid .srow').evaluateAll(els => els.map(e => {
       const r = e.getBoundingClientRect(); return { x: r.x, y: r.y };
     }));
@@ -115,11 +113,27 @@ window.__openWizard();
     assert.strictEqual(await glyphOf('Trudność miast-państw'), 'TM', 'city-state difficulty uses its own glyph');
     assert.strictEqual(await glyphOf('Chatki z nagrodami'), 'Ch', 'village rewards uses its own glyph');
 
-    // 3. Okno zaawansowane: 18 pozycji w dokładnej kolejności, bez duplikatów z siatką.
+    // 3. Okno zaawansowane: 23 pozycje w dokładnej kolejności, bez duplikatów z siatką.
     await page.locator('.civ-newgame .btn-adv').click();
     await page.waitForSelector('.civ-newgame .adv-overlay.open');
     const advLabels = (await page.locator('.civ-newgame .adv-modal .adv-lbl').allTextContents()).map(x => x.trim());
-    assert.deepStrictEqual(advLabels, ADV_ORDER, 'advanced window lists 19 options in the agreed order');
+    assert.deepStrictEqual(advLabels, ADV_ORDER, 'advanced window lists 23 options in the agreed order');
+    const groups = (await page.locator('.civ-newgame .adv-modal .adv-group-title').allTextContents()).map(x => x.trim());
+    assert.deepStrictEqual(groups, ['Reguły gry i zarządzanie', 'Mapa i narzędzia testowe'], 'advanced options show thematic groups');
+    const adminRow = advRowOf('Administratorzy');
+    assert.strictEqual((await adminRow.locator('.sv').innerText()).trim(), 'Wyłączone', 'Administratorzy default is retained');
+    assert.strictEqual(await adminRow.locator('.ng-info').getAttribute('title'), 'Brak administratorów i automatyzacji budowy — budynki i ulepszenia terenu budujesz ręcznie. Wybór obowiązuje przez całą grę', 'Administratorzy default tooltip is retained');
+    await adminRow.locator('.arr').nth(0).click();
+    assert.strictEqual((await adminRow.locator('.sv').innerText()).trim(), 'Włączone', 'Administratorzy setting still changes');
+    assert.strictEqual(await adminRow.locator('.ng-info').getAttribute('title'), 'Możesz zatrudniać administratora państwa i administratorów miast (koszt ze skarbca państwa); tylko z nimi działa automatyczna budowa budynków i automatyczne ulepszenia terenu. Wybór obowiązuje przez całą grę', 'Administratorzy tooltip follows selected value');
+    await adminRow.locator('.arr').nth(1).click();
+    const fogRow = advRowOf('Odkrywanie mapy klawiszem F (tryb testowy)');
+    assert.strictEqual((await fogRow.locator('.sv').innerText()).trim(), 'Wyłączone', 'map reveal default is retained');
+    assert.strictEqual(await fogRow.locator('.ng-info').getAttribute('title'), 'Klawisz F nic nie robi; mgła wojny działa normalnie', 'map reveal default tooltip is retained');
+    await fogRow.locator('.arr').nth(0).click();
+    assert.strictEqual((await fogRow.locator('.sv').innerText()).trim(), 'Włączone', 'map reveal setting still changes');
+    assert.strictEqual(await fogRow.locator('.ng-info').getAttribute('title'), 'Klawisz F odkrywa całą mapę (wyłącza mgłę wojny) — tylko do testów', 'map reveal tooltip follows selected value');
+    await fogRow.locator('.arr').nth(1).click();
     for (const l of advLabels) assert(!MAIN_GRID_ORDER.includes(l), `no duplicate "${l}" between grid and advanced`);
     await page.locator('.civ-newgame .adv-close').click();
 
