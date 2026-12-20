@@ -58,7 +58,8 @@
     "harness:repin-ui3d": "node tools/dom-harness/run-repin-ui3d.mjs",
     "harness:repin-ui3d:mutate": "node tools/dom-harness/mutate-repin-ui3d.mjs",
     "harness:native": "bash tools/native-harness/run.sh",
-    "verify:repin-ui3d:self-test": "node tools/selftest-verify-repin-ui3d.mjs"
+    "verify:repin-ui3d:self-test": "node tools/selftest-verify-repin-ui3d.mjs",
+    "harness:mapa-duza": "node tools/dom-harness/run-mapa-duza.mjs"
   },
   "devDependencies": {
     "esbuild": "0.21.5",
