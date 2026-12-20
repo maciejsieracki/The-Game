@@ -8,7 +8,7 @@
  */
 import { createTauriTransport } from './transport.ts';
 import type { Transport } from './transport.ts';
-import type { CivMatrixProfileDto, DensityTierDto } from '../viewmodel/types.ts';
+import type { CivMatrixCellDto, CivMatrixProfileDto, DensityTierDto } from '../viewmodel/types.ts';
 
 // The read-only envelope is intentionally local so the standalone Node test does
 // not load the broad commands module and its extensionless runtime imports.
@@ -161,6 +161,71 @@ function menuBundleFromUnknown(value: unknown, label: string): NewGameMenuBundle
     descs: [...(value.descs as string[])],
     domyslny: value.domyslny as number,
   };
+}
+
+function civMatrixCellFromUnknown(value: unknown, index: number): CivMatrixCellDto {
+  const label = `civilization matrix cell ${index}`;
+  if (!isRecord(value)) throw new Error(`get_new_game_catalog: invalid ${label}`);
+  for (const key of ['paramLabel', 'formatted', 'baselineFormatted', 'intensityLabel', 'parameterId', 'domain',
+    'consumerStatus', 'statusLabelPl', 'statusReasonPl', 'explanationPl'] as const) {
+    if (typeof value[key] !== 'string') throw new Error(`get_new_game_catalog: invalid ${label} ${key}`);
+  }
+  if (typeof value.intensity !== 'number' || !Number.isFinite(value.intensity)) {
+    throw new Error(`get_new_game_catalog: invalid ${label} intensity`);
+  }
+  if (typeof value.visibleByDefault !== 'boolean') {
+    throw new Error(`get_new_game_catalog: invalid ${label} visibleByDefault`);
+  }
+  if (value.label !== 'POZYTYWNY' && value.label !== 'NEGATYWNY' && value.label !== 'NEUTRALNY') {
+    throw new Error(`get_new_game_catalog: invalid ${label} label`);
+  }
+  if (value.polarity !== 'beneficial' && value.polarity !== 'harmful' && value.polarity !== 'neutral/not-applicable') {
+    throw new Error(`get_new_game_catalog: invalid ${label} polarity`);
+  }
+  return {
+    paramLabel: value.paramLabel as string,
+    formatted: value.formatted as string,
+    intensity: value.intensity,
+    visibleByDefault: value.visibleByDefault,
+    baselineFormatted: value.baselineFormatted as string,
+    intensityLabel: value.intensityLabel as string,
+    parameterId: value.parameterId as string,
+    domain: value.domain as string,
+    consumerStatus: value.consumerStatus as string,
+    statusLabelPl: value.statusLabelPl as string,
+    statusReasonPl: value.statusReasonPl as string,
+    explanationPl: value.explanationPl as string,
+    label: value.label,
+    polarity: value.polarity,
+  };
+}
+
+function civMatrixProfileFromUnknown(value: unknown, expectedCivKey: string): CivMatrixProfileDto {
+  if (!isRecord(value) || value.civilizationId !== expectedCivKey) {
+    throw new Error('get_new_game_catalog: missing or stale civilization matrix profile');
+  }
+  if (typeof value.civilizationName !== 'string') {
+    throw new Error('get_new_game_catalog: invalid civilization matrix profile civilizationName');
+  }
+  for (const key of ['parameterCount', 'activeCount', 'inactiveCount'] as const) {
+    if (!nonNegativeSafeInteger(value[key])) {
+      throw new Error(`get_new_game_catalog: invalid civilization matrix profile ${key}`);
+    }
+  }
+  if (!Array.isArray(value.cells)) throw new Error('get_new_game_catalog: invalid civilization matrix profile cells');
+  if (value.blockedReasonPl !== undefined && typeof value.blockedReasonPl !== 'string') {
+    throw new Error('get_new_game_catalog: invalid civilization matrix profile blockedReasonPl');
+  }
+  const profile: CivMatrixProfileDto = {
+    civilizationId: value.civilizationId,
+    civilizationName: value.civilizationName,
+    parameterCount: value.parameterCount as number,
+    activeCount: value.activeCount as number,
+    inactiveCount: value.inactiveCount as number,
+    cells: value.cells.map((cell, index) => civMatrixCellFromUnknown(cell, index)),
+  };
+  if (value.blockedReasonPl !== undefined) profile.blockedReasonPl = value.blockedReasonPl;
+  return profile;
 }
 
 function nonNegativeSafeInteger(value: unknown): value is number {
@@ -333,9 +398,10 @@ function catalogFromResponse(
   const matrixProfile = catalog.civMatrixProfile;
   if (extraQueries.civMatrixCivKey === undefined) {
     if (matrixProfile !== undefined) throw new Error('get_new_game_catalog: unexpected civilization matrix profile');
-  } else if (!isRecord(matrixProfile) || matrixProfile.civilizationId !== extraQueries.civMatrixCivKey) {
-    throw new Error('get_new_game_catalog: missing or stale civilization matrix profile');
   }
+  const validatedMatrixProfile = extraQueries.civMatrixCivKey === undefined
+    ? undefined
+    : civMatrixProfileFromUnknown(matrixProfile, extraQueries.civMatrixCivKey);
 
   const hasAvailabilityInput = extraQueries.civStartEpochs !== undefined
     && extraQueries.civSelectedEpochId !== undefined;
@@ -391,7 +457,7 @@ function catalogFromResponse(
     };
   }
   if (extraQueries.cityStatesCountRaw !== undefined) dto.cityStatesCountClamped = clampedCount as number;
-  if (extraQueries.civMatrixCivKey !== undefined) dto.civMatrixProfile = matrixProfile as unknown as CivMatrixProfileDto; // isRecord + civilizationId zweryfikowane wyżej; reszta kształtu = kontrakt Rust (jak dotąd)
+  if (extraQueries.civMatrixCivKey !== undefined) dto.civMatrixProfile = validatedMatrixProfile as CivMatrixProfileDto;
   if (hasAvailabilityInput) dto.civAvailableAtEpoch = availableAtEpoch as boolean;
   return dto;
 }
