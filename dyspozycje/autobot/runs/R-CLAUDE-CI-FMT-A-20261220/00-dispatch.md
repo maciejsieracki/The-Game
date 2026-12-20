@@ -1,0 +1,7 @@
+# Dispatch — R-CLAUDE-CI-FMT-A-20261220 (porządek, jednoczęściowy) · runda 1/5
+Źródło: CI `rust-engine.yml` (Linux i Windows) pada w kroku „Format check” (`cargo fmt --all -- --check`, linie 45/95) na każdym pushu od ≥ 74752a274. Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = SHA commitu tego dispatchu.
+GOAL: `cargo fmt --all -- --check` zielony we wszystkich crate'ach sprawdzanych przez `rust-engine.yml` (sprawdź, w których katalogach CI to uruchamia). Zmiana wyłącznie formatowania (rustfmt), zero zmian semantyki. Następnie sprawdź lokalnie kolejny krok CI po Format check (np. clippy z flagami z workflowu) i ZAPISZ wynik w raporcie (bez naprawiania — to ewentualny osobny temat).
+ALLOWLISTA: pliki `.rs` zmienione wyłącznie przez `cargo fmt` w katalogach crate'ów z `rust-engine.yml`. Zakaz: ręczne zmiany kodu, Cargo.toml, rustfmt.toml (chyba że istnieje i CI go wymaga), gra/, frontend.
+Kryteria końca: `cargo fmt --all -- --check` rc=0 (każdy crate z CI); `git diff --stat` + potwierdzenie, że `git diff -w --word-diff` nie zmienia tokenów (lub równoważny dowód: `cargo build` i `cargo test --no-run` rc=0); wynik kroku clippy z CI zapisany; `git diff --check`. Env: `CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/civ3-target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0`; nie commituj zmian Cargo.lock.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
