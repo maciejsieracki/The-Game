@@ -17,13 +17,14 @@ fn params() -> StartGameParams {
 
 #[test]
 fn create_session_is_deterministic_and_contains_playable_entities() {
+    // Sciezka produkcyjna (mapa z generatora): wymiary Standardowy = web `ROZMIAR_DIMS.standardowy` 168x120.
     let first = PlayableGame::new(params()).expect("default scenario is valid");
     let second = PlayableGame::new(params()).expect("same scenario is valid");
 
     assert_eq!(first.state(), second.state());
     assert_eq!(first.state().turn, 1);
-    assert_eq!(first.state().map.width, 8);
-    assert_eq!(first.state().map.height, 5);
+    assert_eq!(first.state().map.width, 168);
+    assert_eq!(first.state().map.height, 120);
     assert!(!first.state().map.tiles.is_empty());
     assert!(first.state().players.iter().any(|player| player.is_human));
     assert!(first.state().cities.iter().any(|city| city.is_capital));
@@ -32,7 +33,7 @@ fn create_session_is_deterministic_and_contains_playable_entities() {
 
 #[test]
 fn select_and_move_unit_updates_only_the_selected_unit_position() {
-    let mut game = PlayableGame::new(params()).expect("default scenario is valid");
+    let mut game = PlayableGame::new_with_fixture_map(params()).expect("default scenario is valid");
     let before = game.state().clone();
 
     game.select_unit(1).expect("human unit can be selected");
@@ -54,7 +55,7 @@ fn movement_rejects_route_less_destinations_and_plans_multi_hex_marches() {
     // P4-1H Q6: `move_unit` = web `planMarchTo` (`main.ts:31213-31298` @ `07d2fbd72`) - brak reguly
     // "tylko sasiad". Cel poza mapa: `computePath` -> `[]` (`setup.ts`, `!map.hexes.has(dest)`) ->
     // „Marsz przerwany: brak trasy do celu” (`main.ts:31267-31270`), stan bez zmian.
-    let mut game = PlayableGame::new(params()).expect("default scenario is valid");
+    let mut game = PlayableGame::new_with_fixture_map(params()).expect("default scenario is valid");
     game.select_unit(1).expect("human unit can be selected");
     let before = game.state().clone();
 
@@ -74,7 +75,7 @@ fn movement_rejects_route_less_destinations_and_plans_multi_hex_marches() {
 
 #[test]
 fn advance_turn_drains_the_canonical_phase_queue_and_refreshes_state() {
-    let mut game = PlayableGame::new(params()).expect("default scenario is valid");
+    let mut game = PlayableGame::new_with_fixture_map(params()).expect("default scenario is valid");
     game.select_unit(1).expect("human unit can be selected");
     game.move_unit(1, PositionDto::new(3, 1))
         .expect("adjacent plains tile is a legal destination");
@@ -133,7 +134,7 @@ fn selected_start_values_change_the_scenario_without_claiming_unsupported_effect
         ..params()
     };
 
-    let game = PlayableGame::new(selected).expect("selected scenario is valid");
+    let game = PlayableGame::new_with_fixture_map(selected).expect("selected scenario is valid");
     let state = game.state();
     assert_eq!(state.map.width, 6);
     assert_eq!(state.map.height, 4);
@@ -148,7 +149,7 @@ fn selected_start_values_change_the_scenario_without_claiming_unsupported_effect
         .iter()
         .any(|entry| entry == "advanced:NOT_IMPLEMENTED"));
 
-    let super_huge = PlayableGame::new(StartGameParams {
+    let super_huge = PlayableGame::new_with_fixture_map(StartGameParams {
         map_size: "Super Huge".to_owned(),
         ..params()
     })
@@ -210,7 +211,8 @@ fn frontend_non_default_payload_reaches_the_rust_start_dto() {
     assert_eq!(params.selected_ai_civ_ids, vec!["egipcjanie"]);
     assert!(!params.village_rewards_enabled);
 
-    let game = PlayableGame::new(params).expect("selected frontend payload starts a game");
+    let game = PlayableGame::new_with_fixture_map(params)
+        .expect("selected frontend payload starts a game");
     assert_eq!(game.state().params.seed, 99);
     assert_eq!(game.state().params.civ_id, "grecy");
 }

@@ -52,7 +52,7 @@ struct BridgeSource {
 impl BridgeSource {
     fn new() -> Self {
         Self {
-            bridge: EngineBridge::new(CivEngineAdapter::default()),
+            bridge: EngineBridge::new(CivEngineAdapter::with_fixture_map()),
             next_id: 0,
             log: Vec::new(),
             last_map: None,

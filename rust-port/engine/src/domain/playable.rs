@@ -44,9 +44,6 @@ const DEFAULT_SEED: u32 = 42;
 const HUMAN_PLAYER_ID: PlayerId = PlayerId::new(1);
 const CAPITAL_ID: u64 = 1;
 const STARTING_UNIT_ID: u64 = 1;
-const START_X: u16 = 2;
-const START_Y: u16 = 1;
-const MOVE_TARGET_X: u16 = 3;
 
 /// World-generation density controls collected by the web-parity wizard.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1202,10 +1199,41 @@ pub struct PlayableGame {
 }
 
 impl PlayableGame {
+    /// Nowa sesja: mapa z przeniesionego generatora (`generate_map`) - wymiary z rozmiaru menu, typ swiata
+    /// i seed jak web `generujSwiat` (patrz `playable_map_gen`).
     pub fn new(params: StartGameParams) -> Result<Self, PlayableError> {
         let params = params.normalized();
         params.validate()?;
-        let map = build_map(&params);
+        let plan = super::playable_map_gen::generate_session_map(
+            &params.map_size,
+            &params.world_type_id,
+            params.seed,
+        )?;
+        Self::from_params_and_plan(params, plan)
+    }
+
+    /// Skrot testowy: sesja na fixture 8x5 (`fixture_session_map`) z seedem z `params`.
+    pub fn new_with_fixture_map(params: StartGameParams) -> Result<Self, PlayableError> {
+        let plan = super::playable_map_gen::fixture_session_map(&params.map_size, params.seed);
+        Self::new_with_session_map(params, plan)
+    }
+
+    /// Nowa sesja na jawnie zadanej mapie (fixture testowy `fixture_session_map`); reszta startu jak
+    /// w [`PlayableGame::new`].
+    pub fn new_with_session_map(
+        params: StartGameParams,
+        plan: super::playable_map_gen::SessionMapPlan,
+    ) -> Result<Self, PlayableError> {
+        let params = params.normalized();
+        params.validate()?;
+        Self::from_params_and_plan(params, plan)
+    }
+
+    fn from_params_and_plan(
+        params: StartGameParams,
+        plan: super::playable_map_gen::SessionMapPlan,
+    ) -> Result<Self, PlayableError> {
+        let map = plan.map;
         let players = vec![PlayablePlayer {
             id: HUMAN_PLAYER_ID,
             name: params.civ_name.clone(),
@@ -1216,7 +1244,7 @@ impl PlayableGame {
             id: CityId::new(CAPITAL_ID),
             owner_id: HUMAN_PLAYER_ID,
             name: capital_name(&params),
-            position: PositionDto::new(1, 1),
+            position: plan.capital,
             is_capital: true,
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
@@ -1225,7 +1253,7 @@ impl PlayableGame {
             id: UnitId::new(STARTING_UNIT_ID),
             owner_id: HUMAN_PLAYER_ID,
             kind: PlayableUnitKind::Warrior,
-            position: PositionDto::new(START_X, START_Y),
+            position: plan.unit,
             movement: MovementPoints::from(1_u8),
             movement_max: MovementPoints::from(1_u8),
             selected: false,
@@ -2241,71 +2269,6 @@ fn capital_name(params: &StartGameParams) -> String {
     } else {
         format!("Stolica {}", params.civ_name)
     }
-}
-
-fn map_dimensions(map_size: &str) -> (u16, u16) {
-    let normalized = map_size.to_lowercase();
-    if normalized.contains("malenki")
-        || normalized.contains("maleńki")
-        || normalized.contains("tiny")
-    {
-        (5, 4)
-    } else if normalized.contains("mały")
-        || normalized.contains("maly")
-        || normalized.contains("small")
-    {
-        (6, 4)
-    } else if normalized.contains("duż")
-        || normalized.contains("duz")
-        || normalized.contains("large")
-    {
-        (10, 6)
-    } else if normalized.contains("super") {
-        (16, 10)
-    } else if normalized.contains("ogrom") || normalized.contains("huge") {
-        (12, 8)
-    } else {
-        (8, 5)
-    }
-}
-
-fn build_map(params: &StartGameParams) -> PlayableMap {
-    let (width, height) = map_dimensions(&params.map_size);
-    let mut state = params.seed;
-    let mut tiles = Vec::with_capacity(usize::from(width) * usize::from(height));
-    for y in 0..height {
-        for x in 0..width {
-            let sample = next_seed(&mut state);
-            let terrain = if (x == 0 && y == 0) || (x == 0 && y == 1) {
-                PlayableTerrain::Water
-            } else if y == 1 && x <= MOVE_TARGET_X + 1 {
-                PlayableTerrain::Plains
-            } else {
-                match sample % 10 {
-                    0 => PlayableTerrain::Water,
-                    1..=2 => PlayableTerrain::Hills,
-                    3..=4 => PlayableTerrain::Forest,
-                    _ => PlayableTerrain::Plains,
-                }
-            };
-            tiles.push(PlayableTile {
-                position: PositionDto::new(x, y),
-                terrain,
-                passable: terrain.is_passable(),
-            });
-        }
-    }
-    PlayableMap {
-        width,
-        height,
-        tiles,
-        improvements: Vec::new(),
-    }
-}
-
-fn next_seed(state: &mut u32) -> u32 {
-    *state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-    *state
 }
 
 fn event_for_phase(turn: u32, phase: TurnPhase) -> TurnEvent {

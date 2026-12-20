@@ -1216,6 +1216,9 @@ fn require_session_generation(
 #[derive(Debug, Clone)]
 pub struct CivEngineAdapter {
     game: PlayableGame,
+    /// Fixture testowy: `CreateSession` buduje stara mape 8x5 (`fixture_session_map`) zamiast mapy
+    /// z generatora. Domyslnie `false` (sciezka produkcyjna).
+    fixture_map: bool,
 }
 
 impl Default for CivEngineAdapter {
@@ -1223,6 +1226,7 @@ impl Default for CivEngineAdapter {
         Self {
             game: PlayableGame::new(StartGameParams::default())
                 .expect("default playable scenario must be valid"),
+            fixture_map: false,
         }
     }
 }
@@ -1231,7 +1235,25 @@ impl CivEngineAdapter {
     /// R-RUSTPORT-P6-K5LOOP-WIRING-B-Q1: adapter over an existing game (scenario or loaded game; the first
     /// slice `CreateSession` has no enemy city to storm).
     pub fn from_game(game: PlayableGame) -> Self {
-        Self { game }
+        Self {
+            game,
+            fixture_map: false,
+        }
+    }
+
+    /// Adapter testowy z malym, znanym fixture 8x5 (domyslna sesja i kazde `CreateSession`) zamiast mapy
+    /// z generatora - dla testow logiki ruchu / mgly / zapisu na jawnie zadanej siatce.
+    pub fn with_fixture_map() -> Self {
+        let params = StartGameParams::default();
+        let plan = civ_engine::domain::playable_map_gen::fixture_session_map(
+            &params.map_size,
+            params.seed,
+        );
+        Self {
+            game: PlayableGame::new_with_session_map(params, plan)
+                .expect("fixture playable scenario must be valid"),
+            fixture_map: true,
+        }
     }
 
     pub fn state(&self) -> &PlayableState {
@@ -1248,8 +1270,16 @@ impl EnginePort for CivEngineAdapter {
     fn execute(&mut self, command: EngineCommand) -> Result<EngineState, BridgeError> {
         match command {
             EngineCommand::CreateSession { params } => {
-                self.game = PlayableGame::new(params)
-                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.game = if self.fixture_map {
+                    let plan = civ_engine::domain::playable_map_gen::fixture_session_map(
+                        &params.map_size,
+                        params.seed,
+                    );
+                    PlayableGame::new_with_session_map(params, plan)
+                } else {
+                    PlayableGame::new(params)
+                }
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
             }
             EngineCommand::AddPlayer { id, name } => self
                 .game

@@ -74,7 +74,7 @@ fn save(b: &mut EngineBridge<CivEngineAdapter>) -> String {
 
 /// Nowa sesja (inna gra startowa) + `LoadGame`; zwraca most i dispatch wczytania.
 fn load_in_new_session(text: &str) -> (EngineBridge<CivEngineAdapter>, BridgeDispatch) {
-    let mut b = EngineBridge::new(CivEngineAdapter::default());
+    let mut b = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     send(
         &mut b,
         EngineCommand::CreateSession {
@@ -96,7 +96,7 @@ fn load_in_new_session(text: &str) -> (EngineBridge<CivEngineAdapter>, BridgeDis
 }
 
 fn session() -> EngineBridge<CivEngineAdapter> {
-    let mut b = EngineBridge::new(CivEngineAdapter::default());
+    let mut b = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     send(
         &mut b,
         EngineCommand::CreateSession {
@@ -172,7 +172,7 @@ fn add_unit(st: &mut PlayableState, id: u64, owner: u64, pos: (u16, u16), ty: &s
 
 /// Scenariusz bitwy oblezniczej (jak `p6_k5loop_wiring_b.rs`): gracz oblega obwarowane miasto wroga.
 fn siege_state(seed: u32) -> PlayableState {
-    let mut st = PlayableGame::new(StartGameParams {
+    let mut st = PlayableGame::new_with_fixture_map(StartGameParams {
         seed,
         ..StartGameParams::default()
     })
@@ -371,7 +371,7 @@ fn kolejne_komendy_po_wczytaniu_daja_ten_sam_wynik_bajt_w_bajt() {
 #[test]
 fn zapis_bez_sesji_gry_nie_zmienia_starego_formatu() {
     // `SaveSnapshot` bez ciala sesji i bez fotela: brak nowych kluczy (zapis sprzed tematu bajt w bajt).
-    let game = PlayableGame::new(StartGameParams::default()).expect("gra");
+    let game = PlayableGame::new_with_fixture_map(StartGameParams::default()).expect("gra");
     let mut snap = json_of(&game.save_json().expect("zapis"));
     let obj = snap.as_object_mut().expect("obiekt");
     obj.remove("playable");
@@ -476,7 +476,7 @@ fn mgla_eksploracji_przezywa_zapis_w_kluczu_weba() {
 }
 
 fn custom_state() -> PlayableState {
-    let mut st = PlayableGame::new(StartGameParams::default())
+    let mut st = PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("gra")
         .state()
         .clone();
@@ -832,7 +832,7 @@ fn zly_zapis_jest_odrzucony_a_sesja_nietknieta() {
 #[test]
 fn migracja_stosu_przy_wczytaniu_przenosi_jednostki_w_stanie_gry() {
     // Web `main.ts:46566-46573`: stosy ponad limitem dzielone na sasiednie heksy przy wczytaniu.
-    let mut st = PlayableGame::new(StartGameParams::default())
+    let mut st = PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("gra")
         .state()
         .clone();

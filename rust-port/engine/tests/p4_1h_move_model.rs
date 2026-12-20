@@ -26,7 +26,7 @@ const HUMAN: u64 = 1;
 const ENEMY: u64 = 2;
 
 fn base_state() -> PlayableState {
-    PlayableGame::new(StartGameParams::default())
+    PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("scenariusz startowy")
         .state()
         .clone()
@@ -329,7 +329,7 @@ fn pass_through_z_adaptera_przycina_segment_na_wlasnej_jednostce() {
 
 #[test]
 fn moved_by_player_ustawiane_po_ruchu_i_czyszczone_w_advance_turn() {
-    let mut game = PlayableGame::new(StartGameParams::default()).expect("start");
+    let mut game = PlayableGame::new_with_fixture_map(StartGameParams::default()).expect("start");
     let id = UnitId::new(1);
     assert!(!game.state().is_moved_by_player_this_turn(id));
     // Odrzucony rozkaz (jednostka niezaznaczona) nie oznacza ruchu (web: return przed :31284).

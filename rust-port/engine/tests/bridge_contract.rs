@@ -1257,7 +1257,7 @@ fn bridge_invokes_mock_adapter_and_emits_only_for_mutations() {
 
 #[test]
 fn real_engine_adapter_maps_domain_state_and_rejections() {
-    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
 
     let created = bridge
         .handle(BridgeRequest::new(
