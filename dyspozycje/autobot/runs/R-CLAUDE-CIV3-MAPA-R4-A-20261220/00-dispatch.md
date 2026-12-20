@@ -22,3 +22,7 @@ Kryteria końca: tsc 0; testy node (controller/*.test.mjs, main.session-render.t
 Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR, bez natywnego Tauri, bez `git add -A`.
 Część B (po integracji A): natywna próba „Nowa gra” z widoczną mapą — wymaga osobnej zgody właściciela.
 Raporty: 10-operator.md, 20-evaluator.md, (30-obrona.md), 40-final-control.md.
+
+## Integracja orkiestratora — 2026-12-20
+57d5c1227 (patch handoff bez zmian) + 4b94464c6 (Operator) → Evaluator PASS-WITH-NOTES → FC PASS-WITH-NOTES. Merge --no-ff do rust-port-wip/civ3-claude-20261220. parity-v2 NIE zmieniane (czeka na część B: natywna próba z mapą, zgoda właściciela).
+Otwarte: brak `beforeBuildCommand` (frontend-v2/dist w .gitignore → przed cargo build trzeba `npx vite build`); brak testu jednostkowego rysowania SVG w main.ts; duże mapy niesprawdzone; ab_glyph 0.2.33 z R4 świadomie nieprzeniesione.
