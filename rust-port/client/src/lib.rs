@@ -103,6 +103,23 @@ use civ_view_model::RenderLayersDto;
 /// `bridge.rs`; `session_render_frame` defaults to `fog.active_seat`).
 pub const VIEWER_SEAT: Option<u64> = None;
 
+/// One render-map payload together with the session identity echoed by the
+/// bridge response that produced it. The DTO itself intentionally stays
+/// compatible with the renderer view-model contract.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionRenderMap {
+    pub session_generation: u64,
+    pub payload: RenderMapPayload,
+}
+
+/// One render-frame payload together with the session identity echoed by the
+/// bridge response that produced it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionRenderFrame {
+    pub session_generation: u64,
+    pub payload: RenderFramePayload,
+}
+
 // ------------------------------------------------------------ UI state
 
 /// The one UI state of the client (decision D-371-3).
@@ -236,6 +253,30 @@ pub trait RenderSource {
         seat: Option<u64>,
         ui: Option<RenderUiParams>,
     ) -> Result<RenderFramePayload, Self::Error>;
+
+    /// Generation-bound map query for production session handoffs.
+    ///
+    /// Legacy sources may leave this unsupported; generation-aware callers
+    /// fail closed when it returns `None`.
+    fn render_map_for_session(
+        &mut self,
+        _expected_generation: u64,
+    ) -> Result<Option<SessionRenderMap>, Self::Error> {
+        Ok(None)
+    }
+
+    /// Generation-bound frame query for production session handoffs.
+    ///
+    /// Legacy sources may leave this unsupported; generation-aware callers
+    /// fail closed when it returns `None`.
+    fn render_frame_for_session(
+        &mut self,
+        _expected_generation: u64,
+        _seat: Option<u64>,
+        _ui: Option<RenderUiParams>,
+    ) -> Result<Option<SessionRenderFrame>, Self::Error> {
+        Ok(None)
+    }
 }
 
 // ------------------------------------------------------------ errors
@@ -248,6 +289,15 @@ pub enum ClientError<E> {
     NoSession,
     /// The [`RenderSource`] failed.
     Source(E),
+    /// The source does not implement the generation-bound production seam.
+    SessionGenerationUnsupported,
+    /// The source result is not for the requested session instance.
+    SessionGenerationMismatch {
+        /// The session the caller requested.
+        expected: u64,
+        /// The session reported by the source or cached client state.
+        actual: Option<u64>,
+    },
     /// The renderer adapters rejected the DTO ([`FrameError`]).
     Frame(FrameError),
 }
@@ -257,6 +307,13 @@ impl<E: fmt::Display> fmt::Display for ClientError<E> {
         match self {
             Self::NoSession => write!(f, "no render map: on_session_created was not called"),
             Self::Source(e) => write!(f, "render source: {e}"),
+            Self::SessionGenerationUnsupported => {
+                write!(f, "render source does not support session generations")
+            }
+            Self::SessionGenerationMismatch { expected, actual } => write!(
+                f,
+                "render session generation mismatch: expected {expected}, got {actual:?}"
+            ),
             Self::Frame(e) => write!(f, "render frame: {e}"),
         }
     }
@@ -280,6 +337,9 @@ pub struct RenderClient<S> {
     inputs: Option<FrameInputs>,
     /// The renderer state; built from the first frame of a session.
     scene: Option<MapScene>,
+    /// Generation of the session whose map/frame are cached, when the caller
+    /// uses the generation-aware production path.
+    session_generation: Option<u64>,
     /// The running siege battle (P4-1I6).
     battle: Option<SiegeBattleView>,
     /// How the last siege battle ended (P4-1I6, D-1I6-5).
@@ -302,6 +362,7 @@ impl<S: RenderSource> RenderClient<S> {
             frame: None,
             inputs: None,
             scene: None,
+            session_generation: None,
             battle: None,
             battle_end: None,
             battle_closed: None,
@@ -330,6 +391,12 @@ impl<S: RenderSource> RenderClient<S> {
     #[must_use]
     pub const fn map(&self) -> Option<&MapStatic> {
         self.map.as_ref()
+    }
+
+    /// Generation whose map/frame are currently cached.
+    #[must_use]
+    pub const fn session_generation(&self) -> Option<u64> {
+        self.session_generation
     }
 
     /// The cached DTO of the last frame taken by the renderer.
@@ -367,19 +434,49 @@ impl<S: RenderSource> RenderClient<S> {
     /// when the map fails validation. The previous session state is dropped
     /// in both cases (no frame can be shown on a map that failed).
     pub fn on_session_created(&mut self) -> Result<(), ClientError<S::Error>> {
+        self.reset_session_state();
+        let map = self.source.render_map().map_err(ClientError::Source)?;
+        self.map = Some(MapStatic::from_dto(&map.0).map_err(ClientError::Frame)?);
+        Ok(())
+    }
+
+    /// Start the renderer from the map belonging to the exact session token
+    /// returned by `CreateSession`. A source must echo the generation that the
+    /// bridge attached to its map response; missing or mismatched tokens fail
+    /// closed before the map enters the client cache.
+    pub fn on_session_created_for_generation(
+        &mut self,
+        expected_generation: u64,
+    ) -> Result<(), ClientError<S::Error>> {
+        self.reset_session_state();
+        let result = self
+            .source
+            .render_map_for_session(expected_generation)
+            .map_err(ClientError::Source)?
+            .ok_or(ClientError::SessionGenerationUnsupported)?;
+        if result.session_generation != expected_generation {
+            return Err(ClientError::SessionGenerationMismatch {
+                expected: expected_generation,
+                actual: Some(result.session_generation),
+            });
+        }
+        self.map = Some(MapStatic::from_dto(&result.payload.0).map_err(ClientError::Frame)?);
+        self.session_generation = Some(expected_generation);
+        Ok(())
+    }
+
+    fn reset_session_state(&mut self) {
         self.map = None;
         self.frame = None;
         self.inputs = None;
         self.scene = None;
+        self.session_generation = None;
         // A new session has no battle (`CreateSession` = new game, D-WIRB-2)
         // and no screen of the last one (r2, Z2: both "last battle"
         // accessors agree).
         self.battle = None;
         self.battle_end = None;
         self.battle_closed = None;
-        let map = self.source.render_map().map_err(ClientError::Source)?;
-        self.map = Some(MapStatic::from_dto(&map.0).map_err(ClientError::Frame)?);
-        Ok(())
     }
 
     /// After every bridge answer carrying `StateChanged`: `GetRenderFrame`
@@ -400,6 +497,46 @@ impl<S: RenderSource> RenderClient<S> {
             .render_frame(VIEWER_SEAT, Some(self.ui.frame_ui.clone()))
             .map_err(ClientError::Source)?;
         self.present(frame)
+    }
+
+    /// Generation-bound variant used by the production Tauri connector.
+    /// Stale/missing-generation frames are rejected before they can replace
+    /// the frame cache or mutate the CPU scene.
+    pub fn on_state_changed_for_generation(
+        &mut self,
+        expected_generation: u64,
+    ) -> Result<(), ClientError<S::Error>> {
+        if self.session_generation != Some(expected_generation) {
+            return Err(ClientError::SessionGenerationMismatch {
+                expected: expected_generation,
+                actual: self.session_generation,
+            });
+        }
+        if self.map.is_none() {
+            return Err(ClientError::NoSession);
+        }
+        let result = self
+            .source
+            .render_frame_for_session(
+                expected_generation,
+                VIEWER_SEAT,
+                Some(self.ui.frame_ui.clone()),
+            )
+            .map_err(ClientError::Source)?
+            .ok_or(ClientError::SessionGenerationUnsupported)?;
+        if result.session_generation != expected_generation {
+            return Err(ClientError::SessionGenerationMismatch {
+                expected: expected_generation,
+                actual: Some(result.session_generation),
+            });
+        }
+        if self.session_generation != Some(expected_generation) {
+            return Err(ClientError::SessionGenerationMismatch {
+                expected: expected_generation,
+                actual: self.session_generation,
+            });
+        }
+        self.present(result.payload)
     }
 
     /// Sets the frame UI parameters. A change asks the engine for a new frame

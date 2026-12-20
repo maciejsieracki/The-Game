@@ -1,113 +1,287 @@
-/**
- * main.ts — punkt wejścia szkieletu frontend-v2 (P5.1, UI-Q1=A).
- *
- * Nie jest kopią `gra/src/main.ts` (to spoiwo z logiką gry, P5.13). Montuje tokeny marki
- * (kopia `ui/brandTokenVars.ts`), podpina kontroler z atrapą MOCK i pokazuje jawną etykietę MOCK.
- * Panele zależne od logiki (PORTING-QUEUE.md) dochodzą w kolejnych tematach.
- *
- * P5.2: przed jakimkolwiek panelem instaluje `StaticCatalogDto` (z `get_view { staticCatalog }`),
- * diagnostykę D-UI-7 i usługę slotów zapisu — atrapy MOCK (ZAŁOŻENIE P5.2-Z1: panele poziomu 0
- * czytające katalog przy ewaluacji modułu są importowane dopiero po instalacji).
- */
-import { ensureBrandRootTokens } from './ui/brandTokenVars';
-import { formatLiczbaPl } from './ui/formatPl';
-import {
-  createController,
-  createMockAudioService,
-  createMockDiplomacyQueries,
-  createMockEmpireQueries,
-  createMockNewGameQueries,
-  createMockSaveSlotsService,
-  createMockTransport,
-  installAudioService,
-  installDiplomacyQueries,
-  installEmpireQueries,
-  installNewGameQueries,
-  installPerfDiagnostics,
-  installSaveSlotsService,
-  installStaticCatalog,
-  MOCK_LABEL,
-  MOCK_PERF_DIAGNOSTICS,
-} from './controller';
+/** Normal frontend-v2 entry point for the Rust-backed New Game flow. */
+import { createController, createTauriTransport, installStaticCatalog, isTauriAvailable } from './controller';
 import type { StaticCatalogDto } from './viewmodel/types';
-import type { MockViewPayload } from './controller/mock';
+import type { NewGameFlowQueryInput } from './ui/newGameFlow';
+import type { NewGameParams } from './ui/newGameFlow';
+import type { NewGameCatalogReader } from './controller/newGameCatalog.ts';
+import { createNewGameCatalogReader } from './controller/newGameCatalog.ts';
+import { createRustNewGameQueriesProvider } from './controller/newGameQueries';
+import type { NewGameCatalogDto } from './controller/newGameCatalog.ts';
+import { createSessionEventTransport } from './controller/sessionEvents.ts';
+import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
+import type { StartGameParams } from './controller/commands';
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
+type SessionState = {
+  sessionId?: unknown;
+  turn?: unknown;
+  map?: { width?: unknown; height?: unknown; tiles?: unknown[] };
+  params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown };
+};
+
+type RenderSessionSnapshot = {
+  sessionGeneration: number;
+  map: { width: number; height: number; seed: number; hexes: unknown[]; rivers: unknown[] };
+  frame: { turn: number; units: unknown[]; hexState: unknown[] };
+};
+
+function isSessionGeneration(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+/**
+ * @param {number} attempt
+ * @param {number} latestAttempt
+ * @param {number} expectedGeneration
+ * @param {RenderSessionSnapshot} result
+ * @returns {boolean}
+ */
+function shouldPresentRenderResult(attempt, latestAttempt, expectedGeneration, result) {
+  return attempt === latestAttempt
+    && Number.isSafeInteger(expectedGeneration)
+    && expectedGeneration > 0
+    && result !== null
+    && typeof result === 'object'
+    && Number.isSafeInteger(result.sessionGeneration)
+    && result.sessionGeneration === expectedGeneration;
+}
+
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function createParams(params: NewGameParams): StartGameParams {
+  // `rivals` is deliberately omitted. Serde's documented StartGameParams default is 6,
+  // and Rust marks that feature NOT_IMPLEMENTED; it is not mapped from cityStatesCount.
+  return {
+    civId: params.civId,
+    civName: params.civName,
+    epoch: params.epoch,
+    epochId: params.epochId,
+    difficulty: params.difficulty,
+    mapSize: params.mapSize,
+    speed: params.speed,
+    worldType: params.worldType,
+    typSwiata: params.typSwiata,
+    seed: params.seed,
+    mapQualityLabel: params.mapQualityLabel,
+    mapQuality: params.mapQuality,
+    renderQualityLabel: params.renderQualityLabel,
+    renderQuality: params.renderQuality,
+    mapDetailQualityLabel: params.mapDetailQualityLabel,
+    mapDetailQuality: params.mapDetailQuality,
+    civTypesCount: params.civTypesCount,
+    cityStatesCount: params.cityStatesCount,
+    worldDensity: params.worldDensity,
+    worldDensityLabels: params.worldDensityLabels,
+    landFractionPercent: params.landFractionPercent,
+    advanced: params.advanced,
+    selectedAiCivIds: params.selectedAiCivIds,
+    villageRewardsEnabled: params.villageRewardsEnabled,
+  };
 }
 
 async function boot(): Promise<void> {
-  ensureBrandRootTokens();
   const app = document.getElementById('app');
-  if (!app) throw new Error('frontend-v2: brak #app w index.html');
+  if (!app) throw new Error('frontend-v2: brak #app');
+  app.replaceChildren(node('h1', 'Civ The Game'), node('p', 'Łączenie z silnikiem Rust…'));
+  if (!isTauriAvailable()) {
+    app.replaceChildren(node('h1', 'Silnik Rust niedostępny'), node('p', 'Uruchom aplikację Tauri. Tryb MOCK nie zastępuje zwykłego startu.'));
+    return;
+  }
 
-  const controller = createController(createMockTransport());
-  installStaticCatalog(await controller.getView<StaticCatalogDto>({ kind: 'staticCatalog' }));
-  installPerfDiagnostics(MOCK_PERF_DIAGNOSTICS);
-  installSaveSlotsService(createMockSaveSlotsService());
-  // P5.6: atrapy MOCK zapytań koszyka PW (`controller/diplomacyQueries.ts`) i muzyki nakładek (`controller/audio.ts`).
-  installDiplomacyQueries(createMockDiplomacyQueries());
-  installAudioService(createMockAudioService());
-  // P5.7: atrapa MOCK zapytań suwaków panelu imperium (`controller/empireQueries.ts`).
-  installEmpireQueries(createMockEmpireQueries());
-  // P5.7 r2: atrapa MOCK zapytań kreatora nowej gry (`controller/newGameQueries.ts`).
-  installNewGameQueries(createMockNewGameQueries());
+  const tauriTransport = createTauriTransport();
+  const commandTransport = createSessionEventTransport(tauriTransport, {
+    commandName: TAURI_ENGINE_COMMAND,
+    eventName: EVENT_STATE_CHANGED,
+  });
+  const controller = createController(commandTransport);
+  let initialCatalog: NewGameCatalogDto;
+  try {
+    initialCatalog = await createNewGameCatalogReader(tauriTransport).load();
+  } catch (error) {
+    app.replaceChildren(node('h1', 'Nie udało się połączyć z Rust'), node('p', errorText(error)));
+    return;
+  }
 
-  const shell = el('section', undefined, 'v2-shell');
-  shell.style.cssText =
-    'display:flex;flex-direction:column;gap:8px;padding:16px 20px;border:1px solid #555;border-radius:8px;min-width:320px;';
-  const badge = el('span', controller.source, 'v2-mock-badge');
-  badge.setAttribute('data-source', controller.source);
-  badge.style.cssText = 'align-self:flex-start;padding:2px 8px;border-radius:4px;background:#b8860b;color:#000;font-weight:bold;';
-  shell.append(el('h1', 'Civ The Game — frontend-v2 (szkielet P5.1)'), badge);
-
-  const view = await controller.getView<MockViewPayload>({ kind: 'city', id: 1 });
-  const mockTag = view.mock === MOCK_LABEL ? ` [${MOCK_LABEL}]` : '';
-  shell.append(
-    el('p', `Miasto: ${view.city?.name ?? '—'}${mockTag}`),
-    el('p', `Wzrost/turę (DTO): ${view.growth ? formatLiczbaPl(view.growth.pctPerTurn) : '—'}%${mockTag}`),
-  );
-  // P5.2: panele poziomu 0 ładowane po instalacji katalogu (ZAŁOŻENIE P5.2-Z1); nic nie montują.
-  const level0 = await import('./ui/portLevel0');
-  shell.append(el('p', `Panele poziomu 0 (P5.2): ${level0.PORTED_LEVEL0.length}${mockTag}`));
-  // P5.3: panele poziomu 1 bez cyklu — jw., nic nie montują.
-  const level1a = await import('./ui/portLevel1a');
-  shell.append(el('p', `Panele poziomu 1 bez cyklu (P5.3): ${level1a.PORTED_LEVEL1A.length}${mockTag}`));
-  // P5.4: cykl C4 (karty encji + nauka) — jw., nic nie montują.
-  const cycleC4 = await import('./ui/portCycleC4');
-  shell.append(el('p', `Moduły cyklu C4 (P5.4): ${cycleC4.PORTED_CYCLE_C4.length}${mockTag}`));
-  // P5.5: poziom 2 (+ przechodnie poziomu 1 i poziom 3 bez cyklu) — jw., nic nie montują.
-  const level2 = await import('./ui/portLevel2');
-  shell.append(el('p', `Panele poziomu 2 (P5.5): ${level2.PORTED_LEVEL2.length}${mockTag}`));
-  // P5.6: cykle C2, C5 + `hexContextTooltip.ts`, `preBattle.ts` — jw., nic nie montują.
-  const cycles = await import('./ui/portCycles');
-  shell.append(el('p', `Moduły cykli C2/C5 i poziomu 4–7 (P5.6): ${cycles.PORTED_CYCLES.length}${mockTag}`));
-  // P5.7 r1: cykl C3 (`hud.ts`, panel imperium) + `sceneTimingReport.ts` — jw., nic nie montują.
-  const hudEmpire = await import('./ui/portHudEmpire');
-  shell.append(el('p', `Moduły cyklu C3 i diagnostyki (P5.7): ${hudEmpire.PORTED_HUD_EMPIRE.length}${mockTag}`));
-  // P5.7 r2: kreator nowej gry (`newGameFlow.ts`) — jw., nic nie montuje.
-  const newGame = await import('./ui/portNewGame');
-  shell.append(el('p', `Kreator nowej gry (P5.7 r2): ${newGame.PORTED_NEW_GAME.length}${mockTag}`));
-  // P5.7 r3: ramka panelu miasta (`cityUxFrame.ts`, cykl C1; `cityPanel.ts` → r4 przez most) — jw., nic nie montuje.
-  const cityUx = await import('./ui/portCityUx');
-  shell.append(el('p', `Ramka panelu miasta (P5.7 r3): ${cityUx.PORTED_CITY_UX.length}${mockTag}`));
-  const status = el('p', `Źródło danych: ${controller.source}`, 'v2-status');
+  // NewGameFlow consumes only these exact catalog sections. Other panels stay unmounted.
+  installStaticCatalog(initialCatalog as unknown as StaticCatalogDto);
+  const shell = node('section');
+  shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
+  shell.append(node('h1', 'Civ The Game — sesja Rust'));
+  const status = node('p', 'Katalog startowy odczytany z Rust.');
   shell.append(status);
-
-  await controller.onStateChanged<{ revision?: { turn: number } }>((event) => {
-    status.textContent = `Źródło danych: ${controller.source} · tura ${event.state.revision?.turn ?? '?'}`;
-  });
-  const endTurn = el('button', 'Koniec tury (MOCK)');
-  endTurn.type = 'button';
-  endTurn.addEventListener('click', () => {
-    void controller.send({ kind: 'advance_turn' });
-  });
-  shell.append(endTurn);
-
+  const newGame = node('button', 'Nowa gra');
+  newGame.type = 'button';
+  shell.append(newGame);
   app.replaceChildren(shell);
+
+  const catalogReads = new Map<string, Promise<NewGameCatalogDto>>();
+  type CatalogReadOptions = {
+    map?: string;
+    epoch?: string;
+    world?: string;
+    densities?: NewGameFlowQueryInput['worldDensityLabels'];
+    extras?: {
+      cityStatesCountRaw?: number;
+      civMatrixCivKey?: string;
+      civStartEpochs?: readonly string[];
+      civSelectedEpochId?: string;
+    };
+  };
+  const readCatalog = (
+    key: string,
+    args: CatalogReadOptions,
+  ): Promise<NewGameCatalogDto> => {
+    const cached = catalogReads.get(key);
+    if (cached) return cached;
+    const reader: NewGameCatalogReader = createNewGameCatalogReader(
+      tauriTransport, args.map, args.epoch, args.world, args.densities, args.extras,
+    );
+    const promise = reader.load().catch((error) => {
+      if (catalogReads.get(key) === promise) catalogReads.delete(key);
+      throw error;
+    });
+    catalogReads.set(key, promise);
+    return promise;
+  };
+
+  const prepareQueries = async (input: NewGameFlowQueryInput) => {
+    const missingEpochs = input.civilizations.find((civ) => civ.startEpochs.length === 0);
+    if (missingEpochs) throw new Error(`Katalog Rust nie zawiera epok startu cywilizacji: ${missingEpochs.id}`);
+    const selected = input.civilizations.find((civ) => civ.id === input.civKey);
+    if (!selected) throw new Error(`Brak wpisu cywilizacji w katalogu Rust: ${input.civKey}`);
+    const baseKey = JSON.stringify(['base', input.mapSizeLabel, input.startEpochId, input.worldTypeLabel,
+      input.worldDensityLabels, input.cityStatesCountRaw, input.civKey, selected.startEpochs]);
+    const base = await readCatalog(baseKey, {
+      map: input.mapSizeLabel,
+      epoch: input.startEpochId,
+      world: input.worldTypeLabel,
+      densities: input.worldDensityLabels,
+      extras: {
+        cityStatesCountRaw: input.cityStatesCountRaw,
+        civMatrixCivKey: input.civKey,
+        civStartEpochs: selected.startEpochs,
+        civSelectedEpochId: input.startEpochId,
+      },
+    });
+    const uniqueAvailability = new Map<string, Promise<NewGameCatalogDto>>();
+    for (const civ of input.civilizations) {
+      for (const epoch of input.epochIds) {
+        const key = `${JSON.stringify(civ.startEpochs)}\u0000${epoch}`;
+        if (key === `${JSON.stringify(selected.startEpochs)}\u0000${input.startEpochId}`) continue;
+        if (!uniqueAvailability.has(key)) {
+          uniqueAvailability.set(key, readCatalog(JSON.stringify(['available', civ.startEpochs, epoch]), {
+            extras: { civStartEpochs: civ.startEpochs, civSelectedEpochId: epoch },
+          }));
+        }
+      }
+    }
+    const availability = new Map<string, boolean>();
+    availability.set(`${JSON.stringify(selected.startEpochs)}\u0000${input.startEpochId}`, base.civAvailableAtEpoch!);
+    for (const [key, promise] of uniqueAvailability) {
+      const result = await promise;
+      if (typeof result.civAvailableAtEpoch !== 'boolean') throw new Error(`Brak odpowiedzi dostępności Rust: ${key}`);
+      availability.set(key, result.civAvailableAtEpoch);
+    }
+    return createRustNewGameQueriesProvider(base, input, availability);
+  };
+
+  let flow: typeof import('./ui/newGameFlow') | null = null;
+  let nextStartAttempt = 0;
+  let latestStartAttempt = 0;
+  const startButton = async () => {
+    if (flow) return;
+    newGame.disabled = true;
+    status.textContent = 'Otwieranie kreatora z katalogiem Rust…';
+    try {
+      flow = await import('./ui/newGameFlow');
+      flow.showNewGameFlow({
+        previewAvailable: false,
+        hotSeatSupported: false,
+        startNotice: 'Pole rivals jest nieedytowalne: serde użyje wartości domyślnej Rust 6 i oznacza je NOT_IMPLEMENTED. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końcem tury”, „Wojna epoki z udziałem gracza” i „Automatyzacja budowy” nie należą do CreateSession; w tym kreatorze są nieaktywne i nie zostaną zastosowane do sesji. Podgląd i hot-seat nie są dostępne.',
+        prepareQueries,
+        onCancel: () => {
+          latestStartAttempt = ++nextStartAttempt;
+          flow?.hideNewGameFlow();
+          flow = null;
+          newGame.disabled = false;
+          status.textContent = 'Kreator zamknięty. Brak nowej sesji.';
+        },
+        onStart: async (newGameParams) => {
+          const attempt = ++nextStartAttempt;
+          // A newer user start supersedes any older render request immediately,
+          // before the new CreateSession response can be delayed or rejected.
+          latestStartAttempt = attempt;
+          const params = createParams(newGameParams);
+          status.textContent = 'Wysyłanie jednego CreateSession do Rust…';
+          try {
+            const response = await controller.send<SessionState>({ kind: 'create_session', params });
+            const state = response.result.state;
+            if (!state || typeof state.sessionId !== 'string') {
+              throw new Error('Rust zwrócił odpowiedź bez sessionId; wynik mutacji jest niejednoznaczny. Nie ponawiamy CreateSession.');
+            }
+            if (!isSessionGeneration(response.sessionGeneration)) {
+              throw new Error('Rust nie zwrócił tokenu sessionGeneration z tej mutacji. Nie ponawiamy CreateSession.');
+            }
+            const sessionGeneration = response.sessionGeneration;
+            const rendered = await tauriTransport.invoke<RenderSessionSnapshot>('render_session', {
+              sessionGeneration,
+            });
+            if (attempt !== latestStartAttempt) return;
+            if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, rendered)) {
+              throw new Error('RenderClient zwrócił mapę/ramkę z innej lub nieoznaczonej generacji sesji.');
+            }
+            flow?.hideNewGameFlow();
+            const unsupported = Array.isArray(state.params?.unsupportedFeatures)
+              ? state.params.unsupportedFeatures.map(String).join('\n')
+              : 'Brak listy unsupportedFeatures w odpowiedzi Rust.';
+            const mapSummary = typeof state.map?.width === 'number' && typeof state.map?.height === 'number'
+              ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${state.map.tiles?.length ?? 'brak liczby'} kafli).`
+              : 'Odpowiedź nie zawierała rozmiaru mapy.';
+            const result = node('section');
+            result.append(node('h1', 'Sesja utworzona przez Rust'));
+            result.append(node('p', `sessionId: ${state.sessionId}`));
+            result.append(node('p', `Cywilizacja ID (odpowiedź Rust): ${typeof state.params?.civId === 'string' ? state.params.civId : 'brak pola civId w odpowiedzi Rust'}`));
+            result.append(node('p', `Cywilizacja (odpowiedź Rust): ${typeof state.params?.civName === 'string' ? state.params.civName : 'brak pola civName w odpowiedzi Rust'}`));
+            result.append(node('p', `Tura: ${typeof state.turn === 'number' ? state.turn : '—'}`));
+            result.append(node('p', mapSummary));
+            result.append(node('p', `RenderClient odebrał mapę ${rendered.map.width} × ${rendered.map.height} i pierwszą ramkę tury ${rendered.frame.turn} dla sessionGeneration ${rendered.sessionGeneration}.`));
+            result.append(node('p', 'Pokazuję rzeczywiste DTO zwrócone przez silnik i przetworzone przez RenderClient. To nie jest obraz natywnej sceny 3D.'));
+            const renderData = node('details');
+            renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));
+            const renderJson = node('pre');
+            renderJson.textContent = JSON.stringify({
+              sessionGeneration: rendered.sessionGeneration,
+              map: rendered.map,
+              frame: rendered.frame,
+            }, null, 2);
+            renderData.append(renderJson);
+            result.append(renderData);
+            result.append(node('h2', 'Ustawienia oznaczone przez Rust jako niewykonywane'));
+            result.append(node('pre', unsupported));
+            app.replaceChildren(result);
+          } catch (error) {
+            if (attempt !== latestStartAttempt) return;
+            flow?.hideNewGameFlow();
+            app.replaceChildren(
+              node('h1', 'CreateSession nie potwierdził wyniku'),
+              node('p', `Wynik może być niejednoznaczny. Nie ponowiono mutacji. ${errorText(error)}`),
+            );
+          }
+        },
+      });
+    } catch (error) {
+      newGame.disabled = false;
+      status.textContent = `Nie udało się otworzyć kreatora: ${errorText(error)}`;
+    }
+  };
+  newGame.addEventListener('click', () => { void startButton(); });
 }
 
 void boot();

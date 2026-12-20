@@ -2,7 +2,7 @@ import type { StateChangedEvent } from './commands.ts';
 import type { Transport, Unlisten } from './transport.ts';
 
 interface TrackedEventRequest {
-  sessionGeneration: number;
+  sessionGeneration: number | null;
   pendingCreate: boolean;
 }
 
@@ -16,6 +16,24 @@ class CreateSessionBusyError extends Error {
   }
 }
 
+class SessionGenerationRequiredError extends Error {
+  readonly code = 'SESSION_GENERATION_REQUIRED';
+
+  constructor(command: string) {
+    super(`${command} requires the sessionGeneration from a successful Rust session response`);
+    this.name = 'SessionGenerationRequiredError';
+  }
+}
+
+class StaleSessionResponseError extends Error {
+  readonly code = 'STALE_SESSION_RESPONSE';
+
+  constructor(command: string) {
+    super(`${command} response belongs to a missing, stale, or different sessionGeneration`);
+    this.name = 'StaleSessionResponseError';
+  }
+}
+
 const COMMANDS_WITHOUT_STATE_EVENT = new Set([
   'get_state', 'get_render_layers', 'get_render_map', 'get_render_frame', 'save_game',
   'start_siege_storm', 'step_siege_battle', 'skip_siege_battle', 'abort_siege_battle',
@@ -24,6 +42,10 @@ const COMMANDS_WITHOUT_STATE_EVENT = new Set([
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isSessionGeneration(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
 /**
@@ -35,8 +57,7 @@ export function createSessionEventTransport(
   transport: Transport,
   channels: { commandName: string; eventName: string },
 ): Transport {
-  let nextGeneration = 0;
-  let activeGeneration = 0;
+  let activeSessionGeneration: number | null = null;
   const requests = new Map<string, TrackedEventRequest>();
   const pendingEvents: StateChangedEvent<unknown>[] = [];
   const subscribers = new Set<(event: StateChangedEvent<unknown>) => void>();
@@ -52,12 +73,14 @@ export function createSessionEventTransport(
     if (!isRecord(payload) || payload.kind !== 'state_changed' || typeof payload.requestId !== 'string') return;
     const tracked = requests.get(payload.requestId);
     if (!tracked) return;
+    if (!isSessionGeneration(payload.sessionGeneration)) return;
     if (tracked.pendingCreate) {
       pendingEvents.push(payload);
       return;
     }
     requests.delete(payload.requestId);
-    if (tracked.sessionGeneration === activeGeneration) notify(payload);
+    if (tracked.sessionGeneration === payload.sessionGeneration
+      && tracked.sessionGeneration === activeSessionGeneration) notify(payload);
   };
 
   const ensureStateListener = async (): Promise<Unlisten> => {
@@ -89,33 +112,59 @@ export function createSessionEventTransport(
       }
 
       const isCreateSession = engineCommand.kind === 'create_session';
+      const needsSessionGeneration = engineCommand.kind === 'get_render_map' || engineCommand.kind === 'get_render_frame';
       if (isCreateSession && createSessionInFlight) throw new CreateSessionBusyError();
+      const requestSessionGeneration = activeSessionGeneration;
+      if (needsSessionGeneration && requestSessionGeneration === null) {
+        throw new SessionGenerationRequiredError(engineCommand.kind);
+      }
       if (isCreateSession) createSessionInFlight = true;
 
-      const sessionGeneration = isCreateSession ? ++nextGeneration : activeGeneration;
+      const sessionGeneration = isCreateSession ? null : requestSessionGeneration;
       if (isCreateSession || !COMMANDS_WITHOUT_STATE_EVENT.has(engineCommand.kind)) {
         requests.set(requestId, { sessionGeneration, pendingCreate: isCreateSession });
       }
 
+      const invokeArgs = needsSessionGeneration
+        ? {
+          ...args,
+          request: { ...args.request, sessionGeneration: requestSessionGeneration },
+        }
+        : args;
+
       const invokeTracked = async (): Promise<T> => {
         try {
-          const response = await transport.invoke<T>(command, args);
+          const response = await transport.invoke<T>(command, invokeArgs);
           if (isCreateSession) {
+            if (!isRecord(response) || response.requestId !== requestId || !isSessionGeneration(response.sessionGeneration)) {
+              // CreateSession may already have mutated Rust. Without its authentic token the
+              // client must fail closed; never invent a generation or repeat the mutation.
+              activeSessionGeneration = null;
+              throw new StaleSessionResponseError('create_session');
+            }
+            activeSessionGeneration = response.sessionGeneration;
             const acceptedRequest = requests.get(requestId);
-            if (acceptedRequest) acceptedRequest.pendingCreate = false;
-            // A later CreateSession request is the newer UI generation even if its
-            // invoke Promise settles first. Never let an older response move us back.
-            activeGeneration = Math.max(activeGeneration, sessionGeneration);
+            if (acceptedRequest) {
+              acceptedRequest.sessionGeneration = response.sessionGeneration;
+              acceptedRequest.pendingCreate = false;
+            }
             for (const [id, tracked] of requests) {
-              if (tracked.sessionGeneration === activeGeneration) tracked.pendingCreate = false;
-              else if (tracked.sessionGeneration < activeGeneration && !tracked.pendingCreate) requests.delete(id);
+              if (tracked.pendingCreate) continue;
+              if (tracked.sessionGeneration !== activeSessionGeneration) requests.delete(id);
             }
             const queued = pendingEvents.splice(0);
             for (const event of queued) {
               const tracked = requests.get(event.requestId);
               if (tracked?.pendingCreate) pendingEvents.push(event);
-              else if (tracked?.sessionGeneration === activeGeneration) routeEvent(event);
+              else if (tracked?.sessionGeneration === activeSessionGeneration) routeEvent(event);
               else if (tracked) requests.delete(event.requestId);
+            }
+          } else if (needsSessionGeneration) {
+            if (!isRecord(response)
+              || response.requestId !== requestId
+              || response.sessionGeneration !== requestSessionGeneration
+              || activeSessionGeneration !== requestSessionGeneration) {
+              throw new StaleSessionResponseError(engineCommand.kind);
             }
           }
           return response;

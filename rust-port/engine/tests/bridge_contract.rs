@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 19] = [
+const COMMAND_KINDS: [&str; 20] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -51,6 +51,7 @@ const COMMAND_KINDS: [&str; 19] = [
     "save_game",
     "load_game",
     "set_siege_battle_speed",
+    "get_new_game_catalog",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -76,6 +77,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::SaveGame => 16,
         EngineCommand::LoadGame { .. } => 17,
         EngineCommand::SetSiegeBattleSpeed { .. } => 18,
+        EngineCommand::GetNewGameCatalog { .. } => 19,
     }
 }
 
@@ -145,6 +147,16 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::SetSiegeBattleSpeed {
             idx: 3,
             clamp: false,
+        },
+        EngineCommand::GetNewGameCatalog {
+            map_size_menu_label: Some("Standardowy".to_owned()),
+            start_epoch_id: None,
+            world_type_menu_label: None,
+            world_density_labels: None,
+            city_states_count_raw: None,
+            civ_matrix_civ_key: None,
+            civ_start_epochs: None,
+            civ_selected_epoch_id: None,
         },
     ]
 }
@@ -336,9 +348,490 @@ fn every_command_serializes_with_its_wire_kind_and_round_trips() {
 }
 
 #[test]
+fn new_game_catalog_query_returns_confirmed_city_state_menu_helpers() {
+    use civ_engine::domain::mapgen::params;
+
+    let map_label = "Standardowy";
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "catalog-city-states",
+            EngineCommand::GetNewGameCatalog {
+                map_size_menu_label: Some(map_label.to_owned()),
+                start_epoch_id: None,
+                world_type_menu_label: None,
+                world_density_labels: None,
+                city_states_count_raw: None,
+                civ_matrix_civ_key: None,
+                civ_start_epochs: None,
+                civ_selected_epoch_id: None,
+            },
+        ))
+        .expect("read-only catalog query succeeds");
+
+    assert!(dispatch.events.is_empty(), "catalog query emits no events");
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    let query = &response["newGameCatalog"]["newGameQueries"];
+    let expected_menu = params::miasta_panstwa_menu_for_map_label(map_label);
+    assert_eq!(query["mapSizeMenuLabel"], map_label);
+    assert_eq!(
+        query["miastaPanstwaMenuForMapLabel"]["opts"],
+        json!(expected_menu.opts)
+    );
+    assert_eq!(
+        query["miastaPanstwaMenuForMapLabel"]["descs"],
+        json!(expected_menu.descs)
+    );
+    assert_eq!(
+        query["miastaPanstwaMenuForMapLabel"]["domyslny"],
+        json!(expected_menu.domyslny)
+    );
+    assert_eq!(
+        query["defaultMiastaPanstwaFromMapLabel"],
+        params::default_miasta_panstwa_from_map_label(map_label)
+    );
+}
+
+fn assert_civ_roster_query_matches_canonical_helpers(map_label: &str, epoch_id: &str) {
+    use civ_engine::data::civilizations::{CivsFile, CIVS_JSON};
+    use civ_engine::domain::mapgen::params;
+    use civ_engine::domain::unit_epoch::CivEntryRow;
+
+    let civs: CivsFile = serde_json::from_str(CIVS_JSON).expect("embedded civ roster parses");
+    let start_epochs: Vec<Vec<&str>> = civs
+        .cywilizacje
+        .iter()
+        .map(|civ| civ.epoki_startowe.iter().map(String::as_str).collect())
+        .collect();
+    let civ_roster: Vec<CivEntryRow<'_>> = civs
+        .cywilizacje
+        .iter()
+        .zip(start_epochs.iter())
+        .map(|(civ, legacy_epochs)| CivEntryRow {
+            ikona_id: Some(civ.ikona_id.as_str()),
+            epoka_wejscia: Some(civ.epoka_wejscia.as_str()),
+            epoki_startowe: Some(legacy_epochs.as_slice()),
+        })
+        .collect();
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let before = bridge.adapter().state().clone();
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "catalog-civ-types",
+            EngineCommand::GetNewGameCatalog {
+                map_size_menu_label: Some(map_label.to_owned()),
+                start_epoch_id: Some(epoch_id.to_owned()),
+                world_type_menu_label: None,
+                world_density_labels: None,
+                city_states_count_raw: None,
+                civ_matrix_civ_key: None,
+                civ_start_epochs: None,
+                civ_selected_epoch_id: None,
+            },
+        ))
+        .expect("read-only roster query succeeds for a supported epoch");
+    assert!(dispatch.events.is_empty(), "roster query emits no events");
+    assert_eq!(
+        bridge.adapter().state(),
+        &before,
+        "roster query does not mutate state"
+    );
+
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    let query = &response["newGameCatalog"]["newGameQueries"];
+    assert_eq!(query["mapSizeMenuLabel"], map_label);
+    assert_eq!(query["civTypes"]["startEpochId"], epoch_id);
+    let expected_menu = params::civ_types_menu_for_map_label(
+        map_label,
+        Some(epoch_id),
+        Some(&civ_roster),
+    );
+    assert_eq!(
+        query["civTypes"]["civTypesMenuForMapLabel"]["opts"],
+        json!(expected_menu.opts)
+    );
+    assert_eq!(
+        query["civTypes"]["civTypesMenuForMapLabel"]["descs"],
+        json!(expected_menu.descs)
+    );
+    assert_eq!(
+        query["civTypes"]["civTypesMenuForMapLabel"]["domyslny"],
+        json!(expected_menu.domyslny)
+    );
+    assert_eq!(
+        query["civTypes"]["defaultCivTypesFromMapLabel"],
+        params::default_civ_types_from_map_label(map_label, Some(epoch_id), Some(&civ_roster))
+    );
+    assert_eq!(
+        query["civTypes"]["maxCivTypesForStartEpoch"],
+        params::max_civ_types_for_start_epoch(epoch_id, &civ_roster)
+    );
+}
+
+#[test]
+fn new_game_catalog_roster_queries_match_canonical_helpers_for_valid_inputs() {
+    assert_civ_roster_query_matches_canonical_helpers("Standardowy", "braz");
+}
+
+#[test]
+fn new_game_catalog_roster_queries_pass_unknown_map_label_to_canonical_helpers() {
+    assert_civ_roster_query_matches_canonical_helpers("Unknown map label", "braz");
+}
+
+fn assert_world_queries_match_canonical_helpers(
+    world_type_menu_label: &str,
+    world_density_labels: bridge::WorldDensityLabelsInput,
+) {
+    use civ_engine::domain::mapgen::params;
+
+    let expected_world_type = params::typ_swiata_from_menu_label(world_type_menu_label);
+    let expected_land_fraction = params::default_land_fraction_percent_for_typ(expected_world_type);
+    let expected_preset = params::world_generation_preset_from_labels(
+        &world_density_labels.resources,
+        &world_density_labels.rivers,
+        &world_density_labels.desert,
+        &world_density_labels.forest,
+        world_density_labels.relief.as_deref(),
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let before = bridge.adapter().state().clone();
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "catalog-world-queries",
+            EngineCommand::GetNewGameCatalog {
+                map_size_menu_label: None,
+                start_epoch_id: None,
+                world_type_menu_label: Some(world_type_menu_label.to_owned()),
+                world_density_labels: Some(world_density_labels.clone()),
+                city_states_count_raw: None,
+                civ_matrix_civ_key: None,
+                civ_start_epochs: None,
+                civ_selected_epoch_id: None,
+            },
+        ))
+        .expect("world query returns canonical helper results");
+
+    assert!(dispatch.events.is_empty(), "world query emits no events");
+    assert_eq!(
+        bridge.adapter().state(),
+        &before,
+        "world query does not mutate state"
+    );
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    let query = &response["newGameCatalog"]["worldQueries"];
+    assert_eq!(query["worldTypeMenuLabel"], world_type_menu_label);
+    assert_eq!(
+        query["worldDensityLabels"],
+        serde_json::to_value(&world_density_labels).expect("labels serialize")
+    );
+    assert_eq!(query["worldType"], expected_world_type.to_string());
+    assert_eq!(query["defaultLandFractionPercent"], expected_land_fraction);
+    assert_eq!(
+        query["worldGenerationPreset"]["resources"],
+        expected_preset.resources.key()
+    );
+    assert_eq!(
+        query["worldGenerationPreset"]["rivers"],
+        expected_preset.rivers.key()
+    );
+    assert_eq!(
+        query["worldGenerationPreset"]["desert"],
+        expected_preset.desert.key()
+    );
+    assert_eq!(
+        query["worldGenerationPreset"]["forest"],
+        expected_preset.forest.key()
+    );
+    assert_eq!(
+        query["worldGenerationPreset"]["relief"],
+        expected_preset.relief.key()
+    );
+}
+
+#[test]
+fn new_game_catalog_world_queries_match_canonical_helpers_for_valid_inputs() {
+    assert_world_queries_match_canonical_helpers(
+        "Wyspy",
+        bridge::WorldDensityLabelsInput {
+            resources: "Normalnie".to_owned(),
+            rivers: "Normalnie".to_owned(),
+            desert: "Normalnie".to_owned(),
+            forest: "Normalnie".to_owned(),
+            relief: None,
+        },
+    );
+}
+
+#[test]
+fn new_game_catalog_world_queries_delegate_unknown_labels_to_canonical_helpers() {
+    assert_world_queries_match_canonical_helpers(
+        "Unknown world label",
+        bridge::WorldDensityLabelsInput {
+            resources: "Unknown density".to_owned(),
+            rivers: "Unknown density".to_owned(),
+            desert: "Unknown density".to_owned(),
+            forest: "Unknown density".to_owned(),
+            relief: Some(String::new()),
+        },
+    );
+}
+
+#[test]
+fn get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire() {
+    let request = BridgeRequest::new(
+        "catalog-empty-world-inputs",
+        EngineCommand::GetNewGameCatalog {
+            map_size_menu_label: None,
+            start_epoch_id: None,
+            world_type_menu_label: None,
+            world_density_labels: None,
+            city_states_count_raw: None,
+            civ_matrix_civ_key: None,
+            civ_start_epochs: None,
+            civ_selected_epoch_id: None,
+        },
+    );
+    let encoded = serde_json::to_value(&request).expect("request serializes");
+    assert_eq!(
+        encoded["command"],
+        json!({"kind": "get_new_game_catalog"})
+    );
+}
+
+#[test]
+fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_read_only() {
+    use civ_engine::domain::mapgen::params;
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let before = bridge.adapter().state().clone();
+    let raw = serde_json::Number::from_f64(3.75).expect("finite JSON number");
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "catalog-city-state-clamp",
+            EngineCommand::GetNewGameCatalog {
+                map_size_menu_label: None,
+                start_epoch_id: None,
+                world_type_menu_label: None,
+                world_density_labels: None,
+                city_states_count_raw: Some(raw.clone()),
+                civ_matrix_civ_key: None,
+                civ_start_epochs: None,
+                civ_selected_epoch_id: None,
+            },
+        ))
+        .expect("read-only clamp query succeeds");
+
+    assert!(dispatch.events.is_empty(), "clamp query emits no events");
+    assert_eq!(bridge.adapter().state(), &before, "clamp query does not mutate state");
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    assert_eq!(
+        response["newGameCatalog"]["cityStatesCountClamped"],
+        json!(params::clamp_miasta_panstwa_count(raw.as_f64().unwrap(), false))
+    );
+    assert!(response["newGameCatalog"]["newGameQueries"].is_null());
+    assert!(response["newGameCatalog"]["worldQueries"].is_null());
+
+    let zero_raw = serde_json::Number::from_f64(0.0).expect("finite JSON number");
+    let zero_dispatch = bridge
+        .handle(BridgeRequest::new(
+            "catalog-city-state-clamp-zero",
+            EngineCommand::GetNewGameCatalog {
+                map_size_menu_label: None,
+                start_epoch_id: None,
+                world_type_menu_label: None,
+                world_density_labels: None,
+                city_states_count_raw: Some(zero_raw.clone()),
+                civ_matrix_civ_key: None,
+                civ_start_epochs: None,
+                civ_selected_epoch_id: None,
+            },
+        ))
+        .expect("default clamp query handles zero input");
+    assert!(zero_dispatch.events.is_empty());
+    assert_eq!(bridge.adapter().state(), &before);
+    let zero_response = serde_json::to_value(&zero_dispatch.response).expect("response serializes");
+    assert_eq!(
+        zero_response["newGameCatalog"]["cityStatesCountClamped"],
+        json!(params::clamp_miasta_panstwa_count(zero_raw.as_f64().unwrap(), false))
+    );
+}
+
+#[test]
+fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_unknown_keys() {
+    use civ_engine::domain::civ_matrix::{load_civ_matrix, semantic};
+
+    fn query_profile(civ_key: &str) -> serde_json::Value {
+        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let before = bridge.adapter().state().clone();
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                "catalog-civ-matrix-profile",
+                EngineCommand::GetNewGameCatalog {
+                    map_size_menu_label: None,
+                    start_epoch_id: None,
+                    world_type_menu_label: None,
+                    world_density_labels: None,
+                    city_states_count_raw: None,
+                    civ_matrix_civ_key: Some(civ_key.to_owned()),
+                    civ_start_epochs: None,
+                    civ_selected_epoch_id: None,
+                },
+            ))
+            .expect("read-only civ matrix profile query succeeds");
+        assert!(dispatch.events.is_empty(), "profile query emits no events");
+        assert_eq!(bridge.adapter().state(), &before, "profile query does not mutate state");
+        let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+        response["newGameCatalog"]["civMatrixProfile"].clone()
+    }
+
+    let data = load_civ_matrix();
+    let context = semantic::SemanticContext::new(data);
+    for civ_key in ["grecy", "unknown-civ-for-contract-test"] {
+        let expected = semantic::build_civ_matrix_semantic_profile(&context, civ_key);
+        let actual = query_profile(civ_key);
+        assert_eq!(actual["civilizationId"], expected.civilization_id);
+        assert_eq!(actual["civilizationName"], expected.civilization_name);
+        assert_eq!(actual["parameterCount"], json!(expected.parameter_count));
+        assert_eq!(actual["activeCount"], json!(expected.active_count));
+        assert_eq!(actual["inactiveCount"], json!(expected.inactive_count));
+        match expected.blocked_reason_pl {
+            Some(reason) => assert_eq!(actual["blockedReasonPl"], reason),
+            None => assert!(actual.get("blockedReasonPl").is_none()),
+        }
+        assert_eq!(actual["cells"].as_array().unwrap().len(), expected.cells.len());
+        for (actual_cell, expected_cell) in actual["cells"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(expected.cells.iter())
+        {
+            assert_eq!(actual_cell["paramLabel"], semantic::civ_matrix_parameter_label_pl(&expected_cell.parameter_id));
+            assert_eq!(actual_cell["formatted"], semantic::civ_matrix_formatted_value(expected_cell.raw_value, &expected_cell.unit));
+            assert_eq!(actual_cell["intensity"], json!(expected_cell.signed_intensity));
+            assert_eq!(actual_cell["visibleByDefault"], json!(semantic::status_allows_default_visibility(expected_cell.consumer_status)));
+            assert_eq!(actual_cell["baselineFormatted"], semantic::civ_matrix_formatted_value(expected_cell.baseline_value, &expected_cell.unit));
+            assert_eq!(actual_cell["intensityLabel"], semantic::civ_matrix_intensity_label(expected_cell.signed_intensity));
+            assert_eq!(actual_cell["parameterId"], expected_cell.parameter_id);
+            assert_eq!(actual_cell["domain"], expected_cell.domain);
+            assert_eq!(actual_cell["consumerStatus"], expected_cell.consumer_status.name());
+            assert_eq!(actual_cell["statusLabelPl"], expected_cell.status_label_pl);
+            assert_eq!(actual_cell["statusReasonPl"], expected_cell.status_reason_pl);
+            assert_eq!(actual_cell["explanationPl"], expected_cell.explanation_pl);
+            assert_eq!(actual_cell["label"], expected_cell.label.name());
+            assert_eq!(actual_cell["polarity"], expected_cell.polarity.name());
+        }
+    }
+}
+
+#[test]
+fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_canonical_helper() {
+    use civ_engine::data::civilizations::{CivsFile, CIVS_JSON};
+    use civ_engine::domain::unit_epoch::{is_civ_available_at_game_epoch, CivEntryRow};
+
+    fn query_availability(epoki_startowe: &[String], epoch_id: &str) -> bool {
+        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let before = bridge.adapter().state().clone();
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                "catalog-civ-availability",
+                EngineCommand::GetNewGameCatalog {
+                    map_size_menu_label: None,
+                    start_epoch_id: None,
+                    world_type_menu_label: None,
+                    world_density_labels: None,
+                    city_states_count_raw: None,
+                    civ_matrix_civ_key: None,
+                    civ_start_epochs: Some(epoki_startowe.to_vec()),
+                    civ_selected_epoch_id: Some(epoch_id.to_owned()),
+                },
+            ))
+            .expect("paired availability query succeeds");
+        assert!(dispatch.events.is_empty());
+        assert_eq!(bridge.adapter().state(), &before);
+        let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+        response["newGameCatalog"]["civAvailableAtEpoch"]
+            .as_bool()
+            .expect("availability result is a boolean")
+    }
+
+    fn canonical_availability(epoki_startowe: &[String], epoch_id: &str) -> bool {
+        let epoch_refs: Vec<&str> = epoki_startowe.iter().map(String::as_str).collect();
+        is_civ_available_at_game_epoch(
+            CivEntryRow {
+                ikona_id: None,
+                epoka_wejscia: None,
+                epoki_startowe: Some(&epoch_refs),
+            },
+            epoch_id,
+        )
+    }
+
+    // Use the exact current CIVS_JSON row consumed by the catalog, but pass only its legacy list,
+    // matching the frontend provider signature and deliberately omitting epokaWejscia.
+    let civs: CivsFile = serde_json::from_str(CIVS_JSON).expect("embedded civ roster parses");
+    let current_row = civs
+        .cywilizacje
+        .iter()
+        .find(|civ| civ.ikona_id == "grecy")
+        .expect("current roster contains the Greci row");
+    let current_start_epochs = current_row.epoki_startowe.clone();
+    for epoch_id in ["kamien", "braz", "zelazo", "unrecognized-epoch"] {
+        assert_eq!(
+            query_availability(&current_start_epochs, epoch_id),
+            canonical_availability(&current_start_epochs, epoch_id),
+            "current roster row at {epoch_id}"
+        );
+    }
+
+    let fallback_default = ["kamien", "braz", "zelazo"].map(str::to_owned);
+    for epoch_id in ["kamien", "braz", "zelazo", "unrecognized-epoch"] {
+        assert_eq!(
+            query_availability(&[], epoch_id),
+            query_availability(&fallback_default, epoch_id),
+            "empty input matches the frontend's normalized default at {epoch_id}"
+        );
+    }
+
+    let out_of_order_epochs = ["zelazo", "braz"].map(str::to_owned);
+    assert!(query_availability(&out_of_order_epochs, "braz"));
+    assert!(!query_availability(&out_of_order_epochs, "kamien"));
+    assert!(query_availability(&out_of_order_epochs, "unrecognized-epoch"));
+}
+
+#[test]
+fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
+    let inputs = [
+        (Some(vec!["kamien".to_owned()]), None),
+        (None, Some("braz".to_owned())),
+    ];
+    for (civ_start_epochs, civ_selected_epoch_id) in inputs {
+        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let error = bridge
+            .handle(BridgeRequest::new(
+                "catalog-civ-availability-unpaired",
+                EngineCommand::GetNewGameCatalog {
+                    map_size_menu_label: None,
+                    start_epoch_id: None,
+                    world_type_menu_label: None,
+                    world_density_labels: None,
+                    city_states_count_raw: None,
+                    civ_matrix_civ_key: None,
+                    civ_start_epochs,
+                    civ_selected_epoch_id,
+                },
+            ))
+            .err()
+            .expect("half-present availability inputs are rejected");
+        assert_eq!(error.code, BridgeErrorCode::EngineRejected);
+    }
+}
+
+#[test]
 fn render_queries_through_real_adapter_answer_their_variant_without_events() {
     let mut bridge = EngineBridge::new(CivEngineAdapter::default());
-    bridge
+    let created = bridge
         .handle(BridgeRequest::new(
             "create",
             EngineCommand::CreateSession {
@@ -346,24 +839,34 @@ fn render_queries_through_real_adapter_answer_their_variant_without_events() {
             },
         ))
         .expect("create session succeeds");
+    let session_generation = created
+        .response
+        .session_generation
+        .expect("successful create returns a session generation");
     let cases = [
         (
             EngineCommand::GetRenderLayers { seat: None },
             "RenderLayers",
+            false,
         ),
-        (EngineCommand::GetRenderMap, "RenderMap"),
+        (EngineCommand::GetRenderMap, "RenderMap", true),
         (
             EngineCommand::GetRenderFrame {
                 seat: None,
                 ui: None,
             },
             "RenderFrame",
+            true,
         ),
     ];
-    for (command, expected) in cases {
+    for (command, expected, needs_session_generation) in cases {
         let kind = command_kind(&command);
+        let mut request = BridgeRequest::new(kind, command);
+        if needs_session_generation {
+            request = request.with_session_generation(session_generation);
+        }
         let dispatch = bridge
-            .handle(BridgeRequest::new(kind, command))
+            .handle(request)
             .unwrap_or_else(|error| panic!("{kind} succeeds: {error:?}"));
         assert!(
             dispatch.events.is_empty(),
@@ -372,8 +875,216 @@ fn render_queries_through_real_adapter_answer_their_variant_without_events() {
         );
         assert_eq!(dispatch.response.request_id, kind);
         assert_eq!(dispatch.response.contract_version, CONTRACT_VERSION);
+        assert_eq!(dispatch.response.session_generation, Some(session_generation));
         assert_eq!(result_kind(&dispatch.response.result), expected);
     }
+}
+
+#[test]
+fn session_generation_distinguishes_identical_starts_and_binds_render_reads() {
+    let params = StartGameParams::default();
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+
+    let first = bridge
+        .handle(BridgeRequest::new(
+            "start-a",
+            EngineCommand::CreateSession {
+                params: params.clone(),
+            },
+        ))
+        .expect("first session starts");
+    let first_generation = first
+        .response
+        .session_generation
+        .expect("first start returns a generation");
+    let first_state = state_from(&first.response.result);
+    let first_session_id = first_state.session_id.clone();
+    assert_eq!(first.events.len(), 1);
+    match &first.events[0] {
+        BridgeEvent::StateChanged {
+            session_generation, ..
+        } => assert_eq!(*session_generation, Some(first_generation)),
+    }
+    assert_eq!(
+        serde_json::to_value(&first.response).expect("first response serializes")
+            ["sessionGeneration"],
+        first_generation
+    );
+    assert_eq!(
+        serde_json::to_value(&first.events[0]).expect("first event serializes")
+            ["sessionGeneration"],
+        first_generation
+    );
+
+    let second = bridge
+        .handle(BridgeRequest::new(
+            "start-b",
+            EngineCommand::CreateSession { params },
+        ))
+        .expect("second identical session starts");
+    let second_generation = second
+        .response
+        .session_generation
+        .expect("second start returns a generation");
+    assert_ne!(first_generation, second_generation);
+    assert_eq!(
+        state_from(&second.response.result).session_id,
+        first_session_id,
+        "the deterministic session ID stays the same for the identical seed and civ"
+    );
+    assert_eq!(second.events.len(), 1);
+    match &second.events[0] {
+        BridgeEvent::StateChanged {
+            session_generation, ..
+        } => assert_eq!(*session_generation, Some(second_generation)),
+    }
+
+    let missing = bridge
+        .handle(BridgeRequest::new(
+            "map-without-generation",
+            EngineCommand::GetRenderMap,
+        ))
+        .expect_err("render map refuses a request without a generation");
+    assert_eq!(missing.code, BridgeErrorCode::EngineRejected);
+    assert!(missing.message.contains("sessionGeneration is required"));
+    let missing_frame = bridge
+        .handle(BridgeRequest::new(
+            "frame-without-generation",
+            EngineCommand::GetRenderFrame {
+                seat: None,
+                ui: None,
+            },
+        ))
+        .expect_err("render frame refuses a request without a generation");
+    assert_eq!(missing_frame.code, BridgeErrorCode::EngineRejected);
+    assert!(missing_frame
+        .message
+        .contains("sessionGeneration is required"));
+
+    let stale = bridge
+        .handle(
+            BridgeRequest::new("map-from-old-start", EngineCommand::GetRenderMap)
+                .with_session_generation(first_generation),
+        )
+        .expect_err("render map refuses the superseded session generation");
+    assert_eq!(stale.code, BridgeErrorCode::EngineRejected);
+    assert!(stale.message.contains("stale or foreign sessionGeneration"));
+    let stale_frame = bridge
+        .handle(
+            BridgeRequest::new(
+                "frame-from-old-start",
+                EngineCommand::GetRenderFrame {
+                    seat: None,
+                    ui: None,
+                },
+            )
+            .with_session_generation(first_generation),
+        )
+        .expect_err("render frame refuses the superseded session generation");
+    assert_eq!(stale_frame.code, BridgeErrorCode::EngineRejected);
+    assert!(stale_frame
+        .message
+        .contains("stale or foreign sessionGeneration"));
+
+    let map = bridge
+        .handle(
+            BridgeRequest::new("map-for-new-start", EngineCommand::GetRenderMap)
+                .with_session_generation(second_generation),
+        )
+        .expect("render map reads the current session");
+    assert_eq!(map.response.session_generation, Some(second_generation));
+    assert!(map.events.is_empty());
+
+    let frame = bridge
+        .handle(
+            BridgeRequest::new(
+                "frame-for-new-start",
+                EngineCommand::GetRenderFrame {
+                    seat: None,
+                    ui: None,
+                },
+            )
+            .with_session_generation(second_generation),
+        )
+        .expect("render frame reads the current session");
+    assert_eq!(frame.response.session_generation, Some(second_generation));
+    assert!(frame.events.is_empty());
+
+    let mut other_bridge = EngineBridge::new(CivEngineAdapter::default());
+    let foreign_session = other_bridge
+        .handle(BridgeRequest::new(
+            "foreign-start",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("other bridge starts its own session");
+    let foreign_generation = foreign_session
+        .response
+        .session_generation
+        .expect("other bridge returns a generation");
+    assert_ne!(foreign_generation, second_generation);
+    let foreign = bridge
+        .handle(
+            BridgeRequest::new("map-from-other-bridge", EngineCommand::GetRenderMap)
+                .with_session_generation(foreign_generation),
+        )
+        .expect_err("render map refuses a generation from another bridge owner");
+    assert_eq!(foreign.code, BridgeErrorCode::EngineRejected);
+    let foreign_frame = bridge
+        .handle(
+            BridgeRequest::new(
+                "frame-from-other-bridge",
+                EngineCommand::GetRenderFrame {
+                    seat: None,
+                    ui: None,
+                },
+            )
+            .with_session_generation(foreign_generation),
+        )
+        .expect_err("render frame refuses a generation from another bridge owner");
+    assert_eq!(foreign_frame.code, BridgeErrorCode::EngineRejected);
+}
+
+#[test]
+fn failed_create_keeps_the_previous_session_generation_and_state() {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let first = bridge
+        .handle(BridgeRequest::new(
+            "valid-start",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("valid session starts");
+    let generation = first.response.session_generation.unwrap();
+    let state = state_from(&first.response.result).clone();
+
+    let mut invalid_params = StartGameParams::default();
+    invalid_params.civ_id.clear();
+    let error = bridge
+        .handle(BridgeRequest::new(
+            "invalid-start",
+            EngineCommand::CreateSession {
+                params: invalid_params,
+            },
+        ))
+        .expect_err("invalid replacement session is rejected");
+    assert_eq!(error.code, BridgeErrorCode::EngineRejected);
+
+    let current = bridge
+        .handle(BridgeRequest::new("read-current", EngineCommand::GetState))
+        .expect("previous session remains readable");
+    assert_eq!(current.response.session_generation, Some(generation));
+    assert_eq!(state_from(&current.response.result), &state);
+
+    let map = bridge
+        .handle(
+            BridgeRequest::new("map-after-failed-start", EngineCommand::GetRenderMap)
+                .with_session_generation(generation),
+        )
+        .expect("the old generation still names the unchanged session");
+    assert_eq!(map.response.session_generation, Some(generation));
 }
 
 #[test]
@@ -392,6 +1103,20 @@ fn request_and_response_use_the_versioned_frontend_shape() {
             "contractVersion": CONTRACT_VERSION,
             "requestId": "req-1",
             "command": {"kind": "add_player", "id": 7, "name": "Ada"}
+        })
+    );
+    let render_request = serde_json::to_value(
+        BridgeRequest::new("map-req", EngineCommand::GetRenderMap)
+            .with_session_generation(42),
+    )
+    .expect("session-scoped render request serializes");
+    assert_eq!(
+        render_request,
+        json!({
+            "contractVersion": CONTRACT_VERSION,
+            "requestId": "map-req",
+            "command": {"kind": "get_render_map"},
+            "sessionGeneration": 42
         })
     );
 

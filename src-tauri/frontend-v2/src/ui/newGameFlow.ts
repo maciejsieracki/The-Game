@@ -37,7 +37,8 @@ import type {
   WzrostLudnosciPaceDto as WzrostLudnosciPace,
 } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
-import { newGameQueries } from '../controller/newGameQueries';
+import { installNewGameQueries, newGameQueries } from '../controller/newGameQueries';
+import type { NewGameQueriesProvider } from '../controller/newGameQueries';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
 import { UI_PARAMS } from './uiParams';
 import {
@@ -494,7 +495,6 @@ function loadNewGamePrefs(): void {
     }
     if (parsed.settings && typeof parsed.settings === 'object') {
       applySettingFromPrefs(parsed, 'map_size');
-      syncMapScaleOptions();
       for (const s of SETT) {
         if (s.key === 'map_size') continue;
         applySettingFromPrefs(parsed, s.key);
@@ -503,9 +503,6 @@ function loadNewGamePrefs(): void {
     if (parsed.advanced && typeof parsed.advanced === 'object') {
       advOpts = migrateAdvanced(parsed.advanced as unknown as Record<string, unknown>);
     }
-    migrateAdvLandFractionFromLegacy();
-    syncAdvLandFromWorldType();
-    ensureSelCivForEpoch();
     sanitizeSelAiCivIds();
   } catch {
     /* ignore corrupt prefs — nie zapisuj domyślnych nadpisując stare dane */
@@ -520,17 +517,8 @@ function syncAdvLandFromWorldType(): void {
 
 /** Zmiana typu świata → domyślny udział lądu per typ (chyba że gracz znów ruszy suwak). */
 function resetAdvLandOnWorldTypeChange(): void {
-  const worldLabel = settingValue('world_type') || 'Kontynenty';
-  advOpts.landFractionPercent = defaultLandFractionPercentForTyp(typSwiataFromMenuLabel(worldLabel));
+  // The exact Rust default is applied after the next asynchronous query snapshot arrives.
   advOpts.landFractionCustom = false;
-}
-
-/** Stary kanon 20% lądu (2026-07-04) → per typ przy wczytaniu prefs. */
-function migrateAdvLandFractionFromLegacy(): void {
-  if (advOpts.landFractionCustom) return;
-  if (advOpts.landFractionPercent === 20) {
-    syncAdvLandFromWorldType();
-  }
 }
 
 function landFractionOptLabels(): string[] {
@@ -553,10 +541,30 @@ export interface NewGameFlowConfig {
   data?: GameData;
   /** Nadpisanie listy cywilizacji; domyslnie z data.civs. */
   getCivs?: () => CivOption[];
+  /** Odczytuje i instaluje dokładny snapshot Rust przed każdym renderem używającym reguł. */
+  prepareQueries?: (input: NewGameFlowQueryInput) => Promise<NewGameQueriesProvider>;
+  /** Obecny kontrakt Rust nie zawiera podglądu startu. */
+  previewAvailable?: boolean;
+  /** Ograniczenia konkretnego Rust start DTO. */
+  hotSeatSupported?: boolean;
+  startNotice?: string;
+  /** Blocks the explicit mutation when the current UI cannot provide a required parameter honestly. */
+  startBlockedReason?: string;
   /** Silnik startuje gre z wybranymi parametrami. */
-  onStart: (params: NewGameParams) => void;
+  onStart: (params: NewGameParams) => void | Promise<void>;
   /** Powrot do menu glownego (przycisk Wstecz na kroku 1). */
   onCancel?: () => void;
+}
+
+export interface NewGameFlowQueryInput {
+  mapSizeLabel: string;
+  startEpochId: string;
+  worldTypeLabel: string;
+  worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief: string };
+  cityStatesCountRaw: number;
+  civKey: string;
+  epochIds: readonly string[];
+  civilizations: readonly { id: string; startEpochs: readonly string[] }[];
 }
 
 let cfg: NewGameFlowConfig | null = null;
@@ -573,7 +581,6 @@ function gameData(): GameData | null {
   return cachedData;
 }
 
-const DEFAULT_CIV_START_EPOCHS = ['kamien', 'braz', 'zelazo'] as const;
 // P5.7 r2: `START_EPOCH_ORDER`, `startEpochIndex`, `civMinStartEpochIndex` (pin `:510-521`, kolejność epok startu i
 // najwcześniejsza epoka cywilizacji) → zapytanie `civAvailableAtEpoch` (reguła dostępności, P5-0 §6.10).
 
@@ -582,16 +589,16 @@ function parseEpokiStartowe(raw: Record<string, unknown>): string[] {
   if (!Array.isArray(arr)) {
     const ew = raw['epokaWejscia'];
     if (typeof ew === 'string' && ew.length > 0) return [ew];
-    return [...DEFAULT_CIV_START_EPOCHS];
+    return [];
   }
   const out = arr.filter((x): x is string => typeof x === 'string' && x.length > 0);
-  return out.length > 0 ? out : [...DEFAULT_CIV_START_EPOCHS];
+  return out;
 }
 
 function parseEpokaWejscia(raw: Record<string, unknown>, epokiStartowe: string[]): string {
   const ew = raw['epokaWejscia'];
   if (typeof ew === 'string' && ew.length > 0) return ew;
-  return epokiStartowe[0] ?? 'kamien';
+  return epokiStartowe[0] ?? '';
 }
 
 function civsFromData(data: GameData): CivOption[] {
@@ -843,7 +850,6 @@ function resetSettingsFromParams(): void {
       idx: s.domyslny,
     });
   }
-  syncMapScaleOptions();
   applyDifficultyTooltipContent();
   advOpts = { ...DEFAULT_ADVANCED };
 }
@@ -854,6 +860,7 @@ function resetSettingsFromParams(): void {
 
 let rootEl: HTMLDivElement | null = null;
 let curStep = 1;
+let startSubmitted = false;
 let selCiv: string | null = null;
 let civProfileCollapsed = true;
 /**
@@ -1221,7 +1228,7 @@ function selectedCiv(): CivOption | null {
 
 function currentStartPreview(): StartPreview | null {
   const data = gameData();
-  if (!data || !selCiv) return null;
+  if (!data || !selCiv || cfg?.previewAvailable === false) return null;
   const mapLabel = curStep >= 4 ? settingValue('map_size') : 'Standardowy';
   const cityN = curStep >= 4 ? parseInt(settingValue('city_states_count'), 10) : NaN;
   const typesN = curStep >= 4 ? parseInt(settingValue('civ_types_count'), 10) : NaN;
@@ -1442,7 +1449,6 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
 }
 
 function renderCivStep(host: HTMLElement): void {
-  ensureSelCivForEpoch();
   const available = civsForEpoch(selEpoch);
   const ep = EPOCHS.find(e => e.id === selEpoch);
   const epName = ep?.name ?? selEpoch;
@@ -1659,8 +1665,6 @@ function renderEpochStep(host: HTMLElement): void {
     if (hasCivs) {
       ec.addEventListener('click', () => {
         selEpoch = e.id;
-        ensureSelCivForEpoch();
-        syncCivTypesOptions();
         markNewGamePrefsDirtyAndSave();
         render();
       });
@@ -1694,6 +1698,8 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
         const left = el('button', 'arr', '&#8249;');
         const sv = el('div', 'sv');
         const right = el('button', 'arr', '&#8250;');
+        const unsupportedStart = unsupportedStartSetting(key);
+        left.disabled = right.disabled = !!unsupportedStart;
         const refreshSv = () => { sv.textContent = setting.opts[setting.getIdx()] ?? ''; };
         refreshSv();
         const ch = (d: number) => {
@@ -1705,6 +1711,7 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
         left.addEventListener('click', () => ch(-1));
         right.addEventListener('click', () => ch(1));
         ctl.appendChild(left); ctl.appendChild(sv); ctl.appendChild(right);
+        if (unsupportedStart) row.appendChild(unsupportedStartNote(unsupportedStart));
         grid.appendChild(row);
       }
       continue;
@@ -1719,6 +1726,8 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
     const sv = el('div', 'sv');
     sv.textContent = s.opts[s.idx] ?? '';
     const right = el('button', 'arr', '&#8250;');
+    const unsupportedStart = unsupportedStartSetting(s.key);
+    left.disabled = right.disabled = !!unsupportedStart;
     const refreshSv = () => {
       sv.textContent = s.opts[s.idx] ?? '';
       const desc = s.descs[s.idx] ?? '';
@@ -1727,7 +1736,6 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
     };
     const ch = (d: number) => {
       s.idx = (s.idx + d + s.opts.length) % s.opts.length;
-      if (s.key === 'map_size') syncMapScaleOptions();
       if (s.key === 'world_type') resetAdvLandOnWorldTypeChange();
       refreshSv();
       markNewGamePrefsDirtyAndSave();
@@ -1738,9 +1746,28 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
     left.addEventListener('click', () => ch(-1));
     right.addEventListener('click', () => ch(1));
     ctl.appendChild(left); ctl.appendChild(sv); ctl.appendChild(right);
+    if (unsupportedStart) row.appendChild(unsupportedStartNote(unsupportedStart));
     grid.appendChild(row);
   }
   host.appendChild(grid);
+}
+
+/** These WEB settings are intentionally not represented in Rust StartGameParams.
+ * Keep their saved values intact for other consumers, but don't present them as
+ * editable choices for a Rust-backed new session. */
+function unsupportedStartSetting(key: string): string | null {
+  const labels: Record<string, string> = {
+    deals_end_turn_gate: 'Wymagaj rozpatrzenia ofert przed końcem tury',
+    player_epoch_war: 'Wojna epoki z udziałem gracza',
+    auto_build_enabled: 'Automatyzacja budowy',
+  };
+  return labels[key] ?? null;
+}
+
+function unsupportedStartNote(label: string): HTMLElement {
+  const note = el('p', `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`, 'v2-query-warning');
+  note.setAttribute('role', 'note');
+  return note;
 }
 
 function advRowFromSett(key: string, hint: string): AdvSettingRow {
@@ -1970,6 +1997,8 @@ function showAdvancedModal(): void {
     };
     refresh();
     const right = el('button', 'arr', '&#8250;');
+    const unsupportedStart = unsupportedStartSetting(row.key);
+    left.disabled = right.disabled = !!unsupportedStart;
     const ch = (d: number) => {
       const cur = row.getIdx();
       const next = (cur + d + row.opts.length) % row.opts.length;
@@ -1982,6 +2011,7 @@ function showAdvancedModal(): void {
     ctl.appendChild(left);
     ctl.appendChild(sv);
     ctl.appendChild(right);
+    if (unsupportedStart) box.appendChild(unsupportedStartNote(unsupportedStart));
     box.appendChild(ctl);
     body.appendChild(box);
   }
@@ -2106,8 +2136,11 @@ function renderSettStep(host: HTMLElement): void {
   const seat2Btn = el(
     'button',
     'seat2-toggle-btn' + (hotSeatEnabled ? ' on' : ''),
-    (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' Dodaj drugiego gracza (hot-seat)',
-  );
+    cfg?.hotSeatSupported === false
+      ? 'Hot-seat niedostępny w bieżącym kontrakcie Rust'
+      : (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' Dodaj drugiego gracza (hot-seat)',
+  ) as HTMLButtonElement;
+  seat2Btn.disabled = cfg?.hotSeatSupported === false;
   seat2Btn.addEventListener('click', () => {
     hotSeatEnabled = !hotSeatEnabled;
     if (!hotSeatEnabled) {
@@ -2168,7 +2201,7 @@ function buildParams(): NewGameParams {
     ? maxCivTypesForStartEpoch(selEpoch, civRosterRows())
     : MAX_TYPY_CYWILIZACJI_MENU;
   const data = gameData();
-  const startPreview = data
+  const startPreview = data && cfg?.previewAvailable !== false
     ? buildStartPreview({
         civs: data.civs,
         cityNamesPools: data.cityNamesPools,
@@ -2255,10 +2288,7 @@ const GEN_STATUS = [
 function renderGenStep(host: HTMLElement): void {
   const p = buildParams();
   const wrap = el('div', 'gen');
-  wrap.appendChild(buildGenVisual());
-  wrap.appendChild(el('div', 'ring'));
-  wrap.appendChild(el('div', 'gt', 'Generowanie świata…'));
-  wrap.appendChild(el('div', 'gen-status', GEN_STATUS[0]));
+  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej sesji Rust'));
   const rows: [string, string][] = [
     ['Cywilizacja', p.civName || '(nie wybrano)'],
     ['Epoka startowa', p.epoch],
@@ -2345,8 +2375,26 @@ function renderGenStep(host: HTMLElement): void {
   gp.innerHTML = rows.map(r => '<div class="pr"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join('');
   wrap.appendChild(gp);
   host.appendChild(wrap);
+  if (cfg?.previewAvailable === false) {
+    host.appendChild(el('p', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.', 'v2-query-warning'));
+  }
+  if (cfg?.startNotice) host.appendChild(el('p', cfg.startNotice, 'v2-query-warning'));
+  if (cfg?.startBlockedReason) {
+    const blocked = el('p', cfg.startBlockedReason, 'v2-query-error');
+    blocked.setAttribute('role', 'alert');
+    host.appendChild(blocked);
+  }
+  const start = el('button', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust');
+  start.type = 'button';
+  start.disabled = startSubmitted || !!cfg?.startBlockedReason;
+  start.addEventListener('click', () => {
+    if (startSubmitted || !cfg || cfg.startBlockedReason) return;
+    startSubmitted = true;
+    start.disabled = true;
+    void cfg.onStart(p);
+  });
+  host.appendChild(start);
   flushNewGamePrefs();
-  if (cfg) cfg.onStart(p);
 }
 
 function mountHeroBackground(host: HTMLElement): void {
@@ -2370,7 +2418,91 @@ function appendMenuBackButton(parent: HTMLElement, className = 'hdr-menu-back'):
   parent.appendChild(btn);
 }
 
+let renderGeneration = 0;
+
+function currentQueryInput(): NewGameFlowQueryInput {
+  const data = gameData();
+  const get = (key: string, fallback: string) => settingValue(key) || fallback;
+  const civilizations = (data?.civs?.cywilizacje ?? []).map((raw) => {
+    const record = raw as unknown as Record<string, unknown>;
+    const id = typeof record['ikonaId'] === 'string'
+      ? record['ikonaId']
+      : typeof record['Cywilizacja'] === 'string' ? record['Cywilizacja'] : '';
+    const epochs = Array.isArray(record['epokiStartowe'])
+      ? record['epokiStartowe'].filter((value): value is string => typeof value === 'string')
+      : typeof record['epokaWejscia'] === 'string' ? [record['epokaWejscia']] : [];
+    return { id, startEpochs: epochs };
+  }).filter((entry) => entry.id.length > 0);
+  const count = Number.parseInt(get('city_states_count', '0'), 10);
+  return {
+    mapSizeLabel: get('map_size', 'Standardowy'),
+    startEpochId: selEpoch,
+    worldTypeLabel: get('world_type', 'Kontynenty'),
+    worldDensityLabels: {
+      resources: get('resources_density', 'Normalnie'),
+      rivers: get('rivers_density', 'Normalnie'),
+      desert: get('desert_density', 'Normalnie'),
+      forest: get('forest_density', 'Normalnie'),
+      relief: get('relief_density', 'Normalnie'),
+    },
+    cityStatesCountRaw: Number.isFinite(count) ? count : 0,
+    civKey: selCiv ?? civilizations[0]?.id ?? DEFAULT_PLAYER_CIV_ID,
+    epochIds: EPOCHS.map((epoch) => epoch.id),
+    civilizations,
+  };
+}
+
 function render(): void {
+  if (rootEl === null) return;
+  const prepare = cfg?.prepareQueries;
+  if (!prepare) {
+    renderReady();
+    return;
+  }
+  const generation = ++renderGeneration;
+  rootEl.innerHTML = '';
+  const loading = el('section', undefined, 'v2-new-game-loading');
+  loading.setAttribute('role', 'status');
+  loading.textContent = 'Wczytywanie katalogu Rust…';
+  rootEl.appendChild(loading);
+  const load = async () => {
+    try {
+      const requested = currentQueryInput();
+      const firstProvider = await prepare(requested);
+      if (generation !== renderGeneration || rootEl === null) return;
+      installNewGameQueries(firstProvider);
+      ensureSelCivForEpoch();
+      syncMapScaleOptions();
+      syncAdvLandFromWorldType();
+      const synchronized = currentQueryInput();
+      if (JSON.stringify(requested) !== JSON.stringify(synchronized)) {
+        const selectedProvider = await prepare(synchronized);
+        if (generation !== renderGeneration || rootEl === null) return;
+        installNewGameQueries(selectedProvider);
+      }
+      renderReady();
+    } catch (error) {
+      if (generation !== renderGeneration || rootEl === null) return;
+      rootEl.innerHTML = '';
+      const failure = el('section', undefined, 'v2-new-game-query-error');
+      failure.setAttribute('role', 'alert');
+      const message = error instanceof Error ? error.message : String(error);
+      failure.append(el('p', `Nie udało się odczytać danych startowych z Rust: ${message}`));
+      const retry = el('button', 'Ponów odczyt danych');
+      retry.type = 'button';
+      retry.addEventListener('click', () => render());
+      failure.append(retry);
+      const cancel = el('button', 'Wróć');
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => cancelNewGameFlow());
+      failure.append(cancel);
+      rootEl.appendChild(failure);
+    }
+  };
+  void load();
+}
+
+function renderReady(): void {
   if (rootEl === null) return;
   hideAdvancedModal();
   advOverlayEl = null;
@@ -2460,7 +2592,6 @@ function render(): void {
       next.addEventListener('click', () => {
         if (curStep === 2 && !epochHasCivs(selEpoch)) return;
         if (curStep === 3 && (!selCiv || !civsForEpoch(selEpoch).some(c => c.id === selCiv))) return;
-        if (curStep === 2) ensureSelCivForEpoch();
         curStep += 1;
         render();
       });
@@ -2523,6 +2654,7 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
   cfg = config;
   prefsDirty = false;
   curStep = 1;
+  startSubmitted = false;
   selCiv = DEFAULT_PLAYER_CIV_ID;
   civProfileCollapsed = true;
   selCiv2 = null;
@@ -2531,7 +2663,6 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
   showSeat2Screen = false;
   selEpoch = DEFAULT_START_EPOCH_ID;
   selAiCivIds = [];
-  ensureSelCivForEpoch();
   resetSettingsFromParams();
   loadNewGamePrefs();
   ensureStyles();

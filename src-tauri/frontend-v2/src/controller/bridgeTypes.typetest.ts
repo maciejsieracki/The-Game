@@ -47,7 +47,7 @@ import type {
   SiegeUnitHpDto,
   StartGameParams,
 } from './bridgeTypes';
-import type { BridgeError, BridgeErrorCode, BridgeRequest, BridgeResponse } from './commands';
+import type { BridgeError, BridgeErrorCode, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
 import type {
   FogRevealDto,
   FogStateCode,
@@ -160,7 +160,24 @@ export const REQUEST_FIXTURE = {
   contractVersion: 1,
   requestId: 'req-1',
   command: { kind: 'add_player', id: 7, name: 'Ada' },
+  sessionGeneration: 42,
 } satisfies BridgeRequest<EngineCommand>;
+
+/** P7.4: response and event use the same Rust-owned camelCase generation as render-read envelopes. */
+export const SESSION_GENERATION_RESPONSE = {
+  contractVersion: 1,
+  requestId: 'create-1',
+  result: { kind: 'state', state: { sessionId: 'opaque-session' } },
+  sessionGeneration: 42,
+} satisfies EngineBridgeResponse<{ sessionId: string }>;
+
+export const SESSION_GENERATION_STATE_EVENT = {
+  kind: 'state_changed',
+  contractVersion: 1,
+  requestId: 'create-1',
+  state: { sessionId: 'opaque-session' },
+  sessionGeneration: 42,
+} satisfies StateChangedEvent<{ sessionId: string }>;
 
 // Negatywne (silnik odrzuca albo nie istnieje):
 // @ts-expect-error — p4_364_render_frame.rs:378: nieznane pole `selected` w `ui` (`deny_unknown_fields`).

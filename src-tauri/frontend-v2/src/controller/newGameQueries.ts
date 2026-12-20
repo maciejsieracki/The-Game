@@ -23,6 +23,7 @@ import type {
   TypSwiataDto,
   WorldGenerationPresetDto,
 } from '../viewmodel/types';
+import type { NewGameCatalogDto } from './newGameCatalog.ts';
 
 export interface NewGameQueriesProvider {
   /** Web `miastaPanstwaMenuForMapLabel(mapLabel)` (`map/newGameMapDefaults.ts:695-703`). */
@@ -52,6 +53,106 @@ export interface NewGameQueriesProvider {
    * w epoce `epochId` — reguła pinu `newGameFlow.ts:509-521,580-582` (najwcześniejsza epoka startu ≤ wybrana).
    */
   civAvailableAtEpoch(epokiStartowe: readonly string[], epochId: string): boolean;
+}
+
+/**
+ * Creates a synchronous view over already fetched Rust answers for one exact wizard snapshot.
+ * It deliberately does not reproduce Web rules: every rule-shaped value must be present in
+ * the matching Rust DTO, otherwise the consumer gets an explicit error.
+ */
+export function createRustNewGameQueriesProvider(
+  catalog: NewGameCatalogDto,
+  expected: {
+    mapSizeLabel: string;
+    epochId: string;
+    worldTypeLabel: string;
+    worldDensityLabels: { resources: string; rivers: string; desert: string; forest: string; relief?: string };
+    cityStatesCountRaw: number;
+    civKey: string;
+  },
+  availability: ReadonlyMap<string, boolean>,
+): NewGameQueriesProvider {
+  const mapQueries = catalog.newGameQueries;
+  const civTypes = mapQueries?.civTypes;
+  const world = catalog.worldQueries;
+  const matrix = catalog.civMatrixProfile;
+  if (!mapQueries || mapQueries.mapSizeMenuLabel !== expected.mapSizeLabel || !civTypes
+    || civTypes.startEpochId !== expected.epochId) {
+    throw new Error('Rust new-game catalog is missing the exact map/epoch query result');
+  }
+  if (!world || world.worldTypeMenuLabel !== expected.worldTypeLabel
+    || world.worldDensityLabels.resources !== expected.worldDensityLabels.resources
+    || world.worldDensityLabels.rivers !== expected.worldDensityLabels.rivers
+    || world.worldDensityLabels.desert !== expected.worldDensityLabels.desert
+    || world.worldDensityLabels.forest !== expected.worldDensityLabels.forest
+    || world.worldDensityLabels.relief !== expected.worldDensityLabels.relief) {
+    throw new Error('Rust new-game catalog is missing the exact world query result');
+  }
+  if (catalog.cityStatesCountClamped === undefined || !Number.isSafeInteger(catalog.cityStatesCountClamped)) {
+    throw new Error('Rust new-game catalog is missing the city-state clamp result');
+  }
+  if (!matrix || matrix.civilizationId !== expected.civKey) {
+    throw new Error('Rust new-game catalog is missing the selected civilization matrix profile');
+  }
+  const availabilityKey = (epochs: readonly string[], epoch: string) => `${JSON.stringify(epochs)}\u0000${epoch}`;
+  return {
+    miastaPanstwaMenuForMapLabel(label) {
+      if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);
+      return mapQueries.miastaPanstwaMenuForMapLabel;
+    },
+    civTypesMenuForMapLabel(label, epoch) {
+      if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalog not loaded for requested map/epoch');
+      return civTypes.civTypesMenuForMapLabel;
+    },
+    defaultMiastaPanstwaFromMapLabel(label) {
+      if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);
+      return mapQueries.defaultMiastaPanstwaFromMapLabel;
+    },
+    defaultCivTypesFromMapLabel(label, epoch) {
+      if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalog not loaded for requested map/epoch');
+      return civTypes.defaultCivTypesFromMapLabel;
+    },
+    maxCivTypesForStartEpoch(epoch) {
+      if (epoch !== expected.epochId) throw new Error(`Rust catalog not loaded for epoch: ${epoch}`);
+      return civTypes.maxCivTypesForStartEpoch;
+    },
+    clampMiastaPanstwaCount(raw) {
+      if (raw !== expected.cityStatesCountRaw) throw new Error('Rust catalog not loaded for this city-state count');
+      return catalog.cityStatesCountClamped!;
+    },
+    typSwiataFromMenuLabel(label) {
+      if (label !== expected.worldTypeLabel) throw new Error(`Rust catalog not loaded for world type: ${label}`);
+      const value = world.worldType;
+      if (value !== 'kontynenty' && value !== 'pangea' && value !== 'wyspy' && value !== 'ziemia') {
+        throw new Error(`Rust returned an unknown world type: ${value}`);
+      }
+      return value;
+    },
+    defaultLandFractionPercentForTyp(type) {
+      if (type !== world.worldType) throw new Error(`Rust catalog not loaded for world type: ${type}`);
+      return world.defaultLandFractionPercent;
+    },
+    worldGenerationPresetFromLabels(labels) {
+      if (labels.resources !== expected.worldDensityLabels.resources || labels.rivers !== expected.worldDensityLabels.rivers
+        || labels.desert !== expected.worldDensityLabels.desert || labels.forest !== expected.worldDensityLabels.forest
+        || (labels.relief ?? '') !== (expected.worldDensityLabels.relief ?? '')) {
+        throw new Error('Rust catalog not loaded for these world-density labels');
+      }
+      return world.worldGenerationPreset;
+    },
+    buildStartPreview() {
+      throw new Error('Rust start preview is unavailable in this bridge contract');
+    },
+    civMatrixProfile(civKey) {
+      if (civKey !== expected.civKey) throw new Error(`Rust catalog not loaded for civilization matrix: ${civKey}`);
+      return matrix;
+    },
+    civAvailableAtEpoch(epochs, epoch) {
+      const value = availability.get(availabilityKey(epochs, epoch));
+      if (value === undefined) throw new Error(`Rust catalog missing civilization availability for ${epoch}`);
+      return value;
+    },
+  };
 }
 
 let current: NewGameQueriesProvider | null = null;

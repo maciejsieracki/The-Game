@@ -77,6 +77,8 @@ export interface BridgeRequest<C = EngineCommand> {
   contractVersion: number;
   requestId: string;
   command: C;
+  /** Opaque Rust-owned identity of the session used by session-scoped render reads. */
+  sessionGeneration?: number;
 }
 
 /**
@@ -89,6 +91,8 @@ export interface BridgeResponse<S = unknown> {
   contractVersion: number;
   requestId: string;
   result: { kind: 'state'; state: S };
+  /** Opaque Rust-owned session identity; absent before a session exists. */
+  sessionGeneration?: number;
   siegeBattle?: SiegeBattlePayload;
   saveGame?: string;
 }
@@ -109,4 +113,6 @@ export interface StateChangedEvent<S = unknown> {
   contractVersion: number;
   requestId: string;
   state: S;
+  /** Opaque Rust-owned session identity for the state snapshot. */
+  sessionGeneration?: number;
 }

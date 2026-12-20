@@ -5,11 +5,14 @@ import { createSessionEventTransport } from './sessionEvents.ts';
 const EVENT_STATE_CHANGED = 'engine_state_changed';
 const TAURI_ENGINE_COMMAND = 'engine_command';
 
-function createFakeTransport({ holdCreates = false, rejectFirstListen = false } = {}) {
+function createFakeTransport({ holdCreates = false, holdRenderReads = false, rejectFirstListen = false, omitCreateGeneration = false } = {}) {
   const listeners = new Set();
   const calls = [];
   const releases = new Map();
   const callWaiters = [];
+  const requestGenerations = new Map();
+  let nextSessionGeneration = 0;
+  let activeSessionGeneration = null;
   let listenCalls = 0;
   const transport = {
     source: 'TAURI',
@@ -19,12 +22,37 @@ function createFakeTransport({ holdCreates = false, rejectFirstListen = false } 
       for (let index = callWaiters.length - 1; index >= 0; index -= 1) {
         if (calls.length >= callWaiters[index].count) callWaiters.splice(index, 1)[0].resolve();
       }
+      const kind = request.command.kind;
+      let sessionGeneration;
+      if (kind === 'create_session') {
+        sessionGeneration = ++nextSessionGeneration;
+        activeSessionGeneration = sessionGeneration;
+        requestGenerations.set(request.requestId, sessionGeneration);
+      } else if (kind === 'get_render_map' || kind === 'get_render_frame') {
+        sessionGeneration = request.sessionGeneration;
+      } else {
+        sessionGeneration = activeSessionGeneration;
+        requestGenerations.set(request.requestId, sessionGeneration);
+      }
       const response = {
         contractVersion: 1,
         requestId: request.requestId,
-        result: { kind: 'state', state: { sessionId: request.command.kind === 'create_session' ? 'same-session-id' : request.requestId } },
+        ...(kind === 'create_session' && omitCreateGeneration ? {} : sessionGeneration === null || sessionGeneration === undefined ? {} : { sessionGeneration }),
+        result: kind === 'get_render_map'
+          ? { kind: 'render_map', map: { token: sessionGeneration } }
+          : kind === 'get_render_frame'
+            ? { kind: 'render_frame', frame: { token: sessionGeneration } }
+            : { kind: 'state', state: { sessionId: kind === 'create_session' ? 'same-session-id' : request.requestId } },
       };
       if (holdCreates && request.command.kind === 'create_session') {
+        return new Promise((resolve, reject) => {
+          releases.set(request.requestId, {
+            resolve: () => resolve(response),
+            reject,
+          });
+        });
+      }
+      if (holdRenderReads && (kind === 'get_render_map' || kind === 'get_render_frame')) {
         return new Promise((resolve, reject) => {
           releases.set(request.requestId, {
             resolve: () => resolve(response),
@@ -53,6 +81,7 @@ function createFakeTransport({ holdCreates = false, rejectFirstListen = false } 
     emit(requestId, sessionId) {
       for (const listener of listeners) listener({
         kind: 'state_changed', contractVersion: 1, requestId, state: { sessionId },
+        sessionGeneration: requestGenerations.get(requestId) ?? activeSessionGeneration,
       });
     },
     releaseCreate(requestId) {
@@ -64,6 +93,11 @@ function createFakeTransport({ holdCreates = false, rejectFirstListen = false } 
       const release = releases.get(requestId);
       releases.delete(requestId);
       release?.reject(error);
+    },
+    releaseRead(requestId) {
+      const release = releases.get(requestId);
+      releases.delete(requestId);
+      release?.resolve();
     },
   };
 }
@@ -92,6 +126,7 @@ test('a rejected state listener registration can be explicitly retried and clean
   assert.equal(fake.listenCalls, 2, 'the next explicit listen performs one fresh registration');
   assert.equal(fake.activeListenerCount, 1);
 
+  await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('listener-retry-create', 'create_session') });
   await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('listener-retry-turn', 'advance_turn') });
   fake.emit('listener-retry-turn', 'session-1');
   assert.equal(deliveries, 1, 'event is delivered exactly once');
@@ -113,6 +148,7 @@ test('concurrent listens share a rejected registration and a later explicit list
     invoke: async (_command, args) => ({
       contractVersion: 1,
       requestId: args.request.requestId,
+      sessionGeneration: args.request.command.kind === 'create_session' ? 1 : undefined,
       result: { kind: 'state', state: { sessionId: 'session-1' } },
     }),
     listen: async (_event, handler) => {
@@ -139,9 +175,11 @@ test('concurrent listens share a rejected registration and a later explicit list
 
   const unlisten = await transport.listen(EVENT_STATE_CHANGED, handler);
   assert.equal(registrationCalls, 2, 'one later explicit listen starts exactly one registration');
+  await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('shared-listen-create', 'create_session') });
   await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('shared-listen-turn', 'advance_turn') });
   registeredHandler({
     kind: 'state_changed', contractVersion: 1, requestId: 'shared-listen-turn', state: { sessionId: 'session-1' },
+    sessionGeneration: 1,
   });
   assert.equal(deliveries, 1, 'the event reaches the subscriber exactly once');
 
@@ -156,9 +194,11 @@ test('rejects concurrent B as busy, then accepts an explicit B and routes events
     eventName: EVENT_STATE_CHANGED,
   });
   let displayedSessionId = 'initial';
+  let displayedGeneration = null;
   let mapFrameRefreshes = 0;
   await transport.listen(EVENT_STATE_CHANGED, (event) => {
     displayedSessionId = event.state.sessionId;
+    displayedGeneration = event.sessionGeneration;
     mapFrameRefreshes += 1;
   });
 
@@ -180,6 +220,7 @@ test('rejects concurrent B as busy, then accepts an explicit B and routes events
   fake.releaseCreate('session-a-create');
   const responseA = await startA;
   assert.equal(responseA.requestId, 'session-a-create');
+  assert.equal(displayedGeneration, responseA.sessionGeneration, 'accepted state event carries the authentic Rust generation');
   assert.equal(displayedSessionId, 'same-session-id');
   assert.equal(mapFrameRefreshes, 1);
 
@@ -192,6 +233,7 @@ test('rejects concurrent B as busy, then accepts an explicit B and routes events
   fake.releaseCreate('session-b-create');
   const responseB = await explicitB;
   assert.equal(responseB.requestId, 'session-b-create');
+  assert.equal(displayedGeneration, responseB.sessionGeneration, 'new session event updates client state with Rust generation');
   assert.equal(displayedSessionId, 'same-session-id', 'B early event is delivered after B acceptance');
   assert.equal(mapFrameRefreshes, 2);
 
@@ -247,4 +289,63 @@ test('buffers an early CreateSession event until invoke accepts the start', asyn
   const response = await startPromise;
   assert.equal(response.requestId, 'early-create', 'ordinary start resolves without waiting on the event handler');
   assert.equal(displayedSessionId, 'new-session', 'buffered event is delivered after acceptance');
+});
+
+test('renderer reads require and carry the Rust sessionGeneration; delayed old responses are rejected', async () => {
+  const fake = createFakeTransport({ holdRenderReads: true });
+  const transport = createSessionEventTransport(fake.transport, {
+    commandName: TAURI_ENGINE_COMMAND,
+    eventName: EVENT_STATE_CHANGED,
+  });
+
+  await assert.rejects(
+    transport.invoke(TAURI_ENGINE_COMMAND, { request: request('map-without-session', 'get_render_map') }),
+    (error) => error.code === 'SESSION_GENERATION_REQUIRED',
+  );
+  await assert.rejects(
+    transport.invoke(TAURI_ENGINE_COMMAND, { request: request('frame-without-session', 'get_render_frame') }),
+    (error) => error.code === 'SESSION_GENERATION_REQUIRED',
+  );
+  assert.equal(fake.calls.length, 0, 'missing-generation renderer commands never reach Tauri invoke');
+
+  const createdA = await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('render-session-a', 'create_session') });
+  const generationA = createdA.sessionGeneration;
+  assert.equal(typeof generationA, 'number');
+  assert.equal(fake.calls[0].sessionGeneration, undefined, 'CreateSession does not guess or send a generation');
+
+  const delayedMapA = transport.invoke(TAURI_ENGINE_COMMAND, { request: request('delayed-map-a', 'get_render_map') });
+  await fake.waitForCallCount(2);
+  assert.equal(fake.calls[1].sessionGeneration, generationA, 'the transport copies the authentic generation into the actual invoke envelope');
+  assert.equal(JSON.parse(JSON.stringify(fake.calls[1])).sessionGeneration, generationA, 'camelCase JSON retains sessionGeneration');
+
+  const createdB = await transport.invoke(TAURI_ENGINE_COMMAND, { request: request('render-session-b', 'create_session') });
+  const generationB = createdB.sessionGeneration;
+  assert.notEqual(generationB, generationA, 'Rust generation differs from requestId and prior session token');
+  fake.releaseRead('delayed-map-a');
+  await assert.rejects(delayedMapA, (error) => error.code === 'STALE_SESSION_RESPONSE');
+
+  const pendingFrameB = transport.invoke(TAURI_ENGINE_COMMAND, { request: request('frame-session-b', 'get_render_frame') });
+  await fake.waitForCallCount(4);
+  fake.releaseRead('frame-session-b');
+  const frameB = await pendingFrameB;
+  assert.equal(fake.calls.at(-1).sessionGeneration, generationB);
+  assert.equal(frameB.sessionGeneration, generationB);
+});
+
+test('CreateSession without an authentic generation fails closed and never enables renderer reads', async () => {
+  const fake = createFakeTransport({ omitCreateGeneration: true });
+  const transport = createSessionEventTransport(fake.transport, {
+    commandName: TAURI_ENGINE_COMMAND,
+    eventName: EVENT_STATE_CHANGED,
+  });
+
+  await assert.rejects(
+    transport.invoke(TAURI_ENGINE_COMMAND, { request: request('create-without-generation', 'create_session') }),
+    (error) => error.code === 'STALE_SESSION_RESPONSE',
+  );
+  await assert.rejects(
+    transport.invoke(TAURI_ENGINE_COMMAND, { request: request('map-after-missing-generation', 'get_render_map') }),
+    (error) => error.code === 'SESSION_GENERATION_REQUIRED',
+  );
+  assert.deepEqual(fake.calls.map((call) => call.command.kind), ['create_session']);
 });

@@ -229,6 +229,8 @@ export interface EngineBridgeResponse<S = unknown> {
   contractVersion: number;
   requestId: string;
   result: EngineBridgeResult<S>;
+  /** Opaque Rust-owned session identity; required by the client for renderer reads. */
+  sessionGeneration?: number;
   siegeBattle?: SiegeBattlePayload;
   saveGame?: string;
 }
