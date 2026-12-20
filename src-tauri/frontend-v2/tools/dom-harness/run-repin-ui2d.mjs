@@ -35,6 +35,7 @@
  *        [--chromium <ścieżka>] [--png-dir <dir>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -60,7 +61,7 @@ const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const WEB_DATA = join(resolve(WEB_DIR), 'gra/data');
 const OUT = argOf('--out');
 const PNG_DIR = argOf('--png-dir');
-const CHROMIUM = argOf('--chromium') ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROMIUM = detectChromium(argOf('--chromium'));
 const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'repin-ui2d-'));
 

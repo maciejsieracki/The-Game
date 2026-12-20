@@ -25,6 +25,7 @@
  *   node tools/dom-harness/run-repin-ui2e.mjs --web-dir <WEB_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--tmp-dir <dir>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -60,7 +61,7 @@ const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const WEB_DATA = join(resolve(WEB_DIR), 'gra/data');
 const OUT = argOf('--out');
 const PNG_DIR = argOf('--png-dir');
-const CHROMIUM = argOf('--chromium') ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROMIUM = detectChromium(argOf('--chromium'));
 const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
 let TMP = null;
 const UI_MODS = ['diploListHud', 'diplomacyPanel', 'diplomacyNegotiationModal', 'diplomacyTradeBasket', 'diplomacyAudience'];
