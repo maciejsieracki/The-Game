@@ -684,7 +684,7 @@
       {
         "tytul": "Stadnina: +25 koni na turę (tyle kosztuje 1 jednostka konna)",
         "liczba": "+25",
-        "zdanie": "Ulepszenie na złożu koni; 25 koni to koszt rekrutacji jednej jednostki konnej.",
+        "zdanie": "Na własnej Łące lub Równinie bez Lasu. Na złożu konia budowa nie zużywa Koni. Poza złożem od epoki Żelaza wymaga sąsiedniej własnej Stadniny i 50 Koni.",
         "dowod": "gra/data/terrain-improvements.json:100; gra/data/terrain-improvements.json:109; gra/src/game/building-stock-cost.ts:362-369"
       },
       {

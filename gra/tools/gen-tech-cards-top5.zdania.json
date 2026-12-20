@@ -20,11 +20,16 @@
   },
   "Garncarstwo": {
     "top5": [
-      { "z": "Top1_GLOWNA", "zdanie": "Spichlerz (wymaga ceramiki) pozwala miastu urosnąć z 5 do 8 mieszkańców." },
+      { "z": "Top1_GLOWNA", "tytul": "Spichlerz: domyślny limit ludności miasta 5 → 8", "powodTytulu": "Zachowanie tytułu z już wydanego JSON Garncarstwa.", "zdanie": "Sam Spichlerz podnosi domyślny limit ludności z 5 do 8 w mieście bez Akweduktu, także bez Ceramiki na utrzymanie." },
       { "z": "Top2", "zdanie": "Ulepszenie na złożu gliny; glina idzie na ceramikę i cegłę." },
-      { "z": "Top3", "zdanie": "Przerabia glinę i drewno na ceramikę, której potrzebuje Spichlerz." },
+      { "z": "Top3", "zdanie": "Przerabia Glinę i Drewno na Ceramikę; Spichlerz I zużywa jej 10 na turę, a Królewski 20, by zapewnić premie, a nie podtrzymywać limit ludności." },
       { "z": "Top4", "zdanie": "Cegielnia jest dostępna od epoki Brązu; cegła jest potrzebna m.in. do zbadania Pisma." },
       { "z": "Top5", "zdanie": "Ulepszenie na złożu soli; sól trafia do magazynu państwa." }
+    ],
+    "cmzZamiany": [
+      { "z": "Zbuduj Spichlerz (gdy masz ceramikę)", "na": "Zbuduj Spichlerz", "powod": "Zachowanie CMZ z już wydanego JSON Garncarstwa." },
+      { "z": "podnieść limit ludności miasta z 5 do 8", "na": "podnieść domyślny limit ludności miasta bez Akweduktu z 5 do 8", "powod": "Zachowanie CMZ z już wydanego JSON Garncarstwa." },
+      { "z": "Zbuduj Garncarnię przy dostępie do gliny", "na": "Zbuduj Garncarnię, gdy masz glinę w magazynie państwa", "powod": "Zachowanie CMZ z już wydanego JSON Garncarstwa." }
     ]
   },
   "Murarstwo": {
@@ -141,7 +146,7 @@
   },
   "Jeździectwo": {
     "top5": [
-      { "z": "Top1_GLOWNA", "zdanie": "Ulepszenie na złożu koni; 25 koni to koszt rekrutacji jednej jednostki konnej." },
+      { "z": "Top1_GLOWNA", "zdanie": "Na własnej Łące lub Równinie bez Lasu. Na złożu konia budowa nie zużywa Koni. Poza złożem od epoki Żelaza wymaga sąsiedniej własnej Stadniny i 50 Koni." },
       { "z": "Top2", "zdanie": "Technologia odblokowuje sześć standardowych i narodowych rydwanów epoki Brązu." },
       { "z": "Top3", "zdanie": "Rydwan zaprzężony w konie — trwalszy od Konnicy przy tym samym ruchu." },
       { "z": "Top4", "zdanie": "Sześć cywilizacji dostaje własne rydwany lub jeźdźców." }
