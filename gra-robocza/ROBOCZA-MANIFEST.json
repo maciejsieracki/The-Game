@@ -1,103 +1,103 @@
 {
-  "hubGeneratedAt": "2026-12-20T17:44:36",
-  "md5": "4964370c1fcacacfa04e740cc912e04e",
+  "hubGeneratedAt": "2026-12-20T22:58:28",
+  "md5": "98be69fb160830ebb108c9472f1f5c56",
   "bundles": [
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?skipMenuRedirect=1",
       "label": "Pełna gra ROBOCZA",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html",
       "label": "Pełna gra (z menu)",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=bitwa-duza",
       "label": "Playtest: DUŻA bitwa (pole) — NOWE",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=oblezenie-duze",
       "label": "Playtest: DUŻE oblężenie (mur) — NOWE",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=mapa",
       "label": "Playtest: mapa świat",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=miasto",
       "label": "Playtest: miasto / ekonomia",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=walka",
       "label": "Playtest: walka na mapie",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok",
       "label": "Playtest: odskok 3v3",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-obl",
       "label": "Playtest: odskok + oblężenie",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     },
     {
       "file": "Gra-ROBOCZA.html",
       "href": "Gra-ROBOCZA.html?playtest=odskok-miasto",
       "label": "Playtest: oblężenie 3v3",
-      "md5": "4964370c1fcacacfa04e740cc912e04e",
-      "sizeBytes": 21590459
+      "md5": "98be69fb160830ebb108c9472f1f5c56",
+      "sizeBytes": 21589018
     }
   ],
   "startHub": "START.html",
-  "sha256": "62f9b3ca0b8f0cd688af801b7934be366ed09ed647a3d507a5a539152cca4b8c",
-  "sizeBytes": 21590459,
+  "sha256": "9126fb6e7be5c8f87331257631ab20766d438a6b6a97d68093c4df5b710d00db",
+  "sizeBytes": 21589018,
   "schema": "hutnictwo-git-rc1",
-  "wave": 1009,
-  "releaseState": "ROBOCZA FALA 1009 — RC",
-  "releaseScope": "FALA 1009 — wyłącznie poprawiony opis Stadniny; trzy zatwierdzone źródła; bez marszu.",
-  "buildStamp": "2026-12-20 18:44",
-  "generatedUTC": "2026-12-20T17:44:36Z",
-  "source": "5dd7ad2550607804636395a0ca770502a2a22cf3",
-  "sourceCommit": "5dd7ad2550607804636395a0ca770502a2a22cf3",
-  "sourceTree": "3ef07503ae66748e43b3406d4ed93a0218c5151c",
+  "wave": 1010,
+  "releaseState": "ROBOCZA FALA 1010 — RC",
+  "releaseScope": "FALA 1010 — wyłącznie cztery zatwierdzone zakresy: Stadnina, sojusz, koszt rekrutacji i ranking Top3; bez marszu.",
+  "buildStamp": "2026-12-20 23:58",
+  "generatedUTC": "2026-12-20T22:58:28Z",
+  "source": "922e6e3f70897ee2e17af8b8db491915a40d3b5e",
+  "sourceCommit": "922e6e3f70897ee2e17af8b8db491915a40d3b5e",
+  "sourceTree": "878d8eb6206fb0c8f5d070af9aa1e0171a86f48a",
   "preStamp": {
-    "md5": "cd2966aa2c5b8912486e9e471bc34810",
-    "sha256": "bbfcfa817fe532262a2ced89a2dbdea46f14444ae71f519c108d2680afb363fc",
-    "sizeBytes": 21590045
+    "md5": "5b4adecdf8a80fc6d68a555155ab5ba5",
+    "sha256": "33d47adeef05831eabc4c318eee8f1916383330c067043bc4f8e0bd1c093e025",
+    "sizeBytes": 21588604
   },
   "bundle": "Gra-ROBOCZA.html",
-  "bundleMd5": "4964370c1fcacacfa04e740cc912e04e",
-  "bundleSha256": "62f9b3ca0b8f0cd688af801b7934be366ed09ed647a3d507a5a539152cca4b8c",
-  "bundleBytes": 21590459,
+  "bundleMd5": "98be69fb160830ebb108c9472f1f5c56",
+  "bundleSha256": "9126fb6e7be5c8f87331257631ab20766d438a6b6a97d68093c4df5b710d00db",
+  "bundleBytes": 21589018,
   "startMetadata": {
     "file": "START.html",
-    "md5": "93deb3727f91f9c0e7124600d1c6010e",
-    "sha256": "a48437b8360b9a1e1fbb02948f65a36ce1f1fd65b1826921121b90973b60c9ce",
+    "md5": "2d05efbb1e901257bf3df550e63b8f3a",
+    "sha256": "c4cf27e0c1922315251d2864cd8dc3beebe029c5ed05ce2feabaad155f7524ee",
     "sizeBytes": 7002
   },
   "sidecars": [
@@ -121,29 +121,29 @@
     }
   ],
   "rollbackPlan": {
-    "method": "Restore F1008 files via a new commit",
-    "previousPublicationCommit": "8215b038db40a1ac1523c422f68090254841340a",
-    "previousBundleBytes": 21590313,
-    "previousBundleMd5": "e99a9cd91463aaf7f340a649dd6c42d7",
-    "previousBundleSha256": "f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b",
+    "method": "Restore exact F1009 release files via a new commit",
+    "previousPublicationCommit": "2698808482daa1ed4381ff1feb2965320bacafce",
+    "previousBundleBytes": 21590459,
+    "previousBundleMd5": "4964370c1fcacacfa04e740cc912e04e",
+    "previousBundleSha256": "62f9b3ca0b8f0cd688af801b7934be366ed09ed647a3d507a5a539152cca4b8c",
     "restore": [
       {
         "file": "Gra-ROBOCZA.html",
-        "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
-        "sha256": "f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b",
-        "sizeBytes": 21590313
+        "md5": "4964370c1fcacacfa04e740cc912e04e",
+        "sha256": "62f9b3ca0b8f0cd688af801b7934be366ed09ed647a3d507a5a539152cca4b8c",
+        "sizeBytes": 21590459
       },
       {
         "file": "START.html",
-        "md5": "706ad988d5f953178866c432ecbb623d",
-        "sha256": "706dbe2c18e422273ea1a10199b04b1a0ee3054a6a4401f49e476cefbaa8fe2a",
+        "md5": "93deb3727f91f9c0e7124600d1c6010e",
+        "sha256": "a48437b8360b9a1e1fbb02948f65a36ce1f1fd65b1826921121b90973b60c9ce",
         "sizeBytes": 7002
       },
       {
         "file": "ROBOCZA-MANIFEST.json",
-        "md5": "d540ff7dfa5746bbbc61d02cdacca956",
-        "sha256": "ddd143fdb959a9f23117dd3be2288e86463edeeb4fca0e494ade312e929bbf0a",
-        "sizeBytes": 8023
+        "md5": "b136fae780d2aecb6794fed619f7427f",
+        "sha256": "1e6522d7477be84a0f87a29325c5ed46507fb760b61fa26eab92cd360fd01fd0",
+        "sizeBytes": 6853
       },
       {
         "file": "audio-pack-1.js",
@@ -162,37 +162,70 @@
         "md5": "9e88be9fa542eaf2f2a2ecb5c2424fa2",
         "sha256": "68880c1ddf486519eaad1f06583fd401191bcdee7d3d7b35c4991059ae194adb",
         "sizeBytes": 11556324
+      },
+      {
+        "file": "Gra-ROBOCZA-POLE-BITWY.html",
+        "md5": "daf66e2423e0f550db70ee41d8cdf12f",
+        "sha256": "ecf1e42a8ec6eeaddca66a86596c34614199f101b253c73c98e266ca16fde4ec",
+        "sizeBytes": 57380299
+      },
+      {
+        "file": "event-art-f974/first-contact-egypt-bronze.webp",
+        "md5": "4b6a3458a6b1c05f869540b68185f2ce",
+        "sha256": "a51ef96fab9191af595cbf40efe38127d17a7478701d5750b7c2c9e48e4dc732",
+        "sizeBytes": 295574
+      },
+      {
+        "file": "event-art-f974/tech-pottery.webp",
+        "md5": "70bc6d6d0b83930ca5f112864ebfab7c",
+        "sha256": "57d8a69e9e17b737718738cac8a968da3a1a5ce851bc6bac2c9d52a223a0d867",
+        "sizeBytes": 272062
+      },
+      {
+        "file": "event-art-f974/tech-sailing.webp",
+        "md5": "38df1568da35215b1cc3626178987fc6",
+        "sha256": "57989c625b16381a5a499c67791fc95969ebd808cb54e8bc06eb9292b3001087",
+        "sizeBytes": 345538
+      },
+      {
+        "file": "event-art-f974/tech-wheel.webp",
+        "md5": "859f1a355b3f57cde59def5203f3f1bc",
+        "sha256": "eeda062f93a6b6d2d631499dafe56519e2d904ea7beb3bbefe4a5ceacaaf4571",
+        "sizeBytes": 215606
       }
     ],
-    "privateRollbackSnapshot": "/dev/shm/f1009-980/base/gra-robocza"
+    "privateRollbackSnapshot": "/dev/shm/f1009-980/rc-prestamp-r2"
   },
   "previousRelease": {
-    "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
-    "sha256": "f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b",
-    "sizeBytes": 21590313,
-    "wave": 1008,
-    "publicationCommit": "8215b038db40a1ac1523c422f68090254841340a"
+    "md5": "4964370c1fcacacfa04e740cc912e04e",
+    "sha256": "62f9b3ca0b8f0cd688af801b7934be366ed09ed647a3d507a5a539152cca4b8c",
+    "sizeBytes": 21590459,
+    "wave": 1009,
+    "publicationCommit": "2698808482daa1ed4381ff1feb2965320bacafce"
   },
   "immediatePreviousRelease": {
-    "md5": "e99a9cd91463aaf7f340a649dd6c42d7",
-    "sha256": "f003c909edceac37c01ff39a8fa0de09ee97a47bc87acc08054f8bee77fcd38b",
-    "sizeBytes": 21590313,
-    "wave": 1008,
-    "publicationCommit": "8215b038db40a1ac1523c422f68090254841340a"
+    "md5": "4964370c1fcacacfa04e740cc912e04e",
+    "sha256": "62f9b3ca0b8f0cd688af801b7934be366ed09ed647a3d507a5a539152cca4b8c",
+    "sizeBytes": 21590459,
+    "wave": 1009,
+    "publicationCommit": "2698808482daa1ed4381ff1feb2965320bacafce"
   },
   "approvedCards": [
-    "STADNINA-DESCRIPTION"
+    "STADNINA-DESCRIPTION",
+    "ALLY-PW",
+    "PURCHASE-PRICE-GUARD",
+    "TOP3-UNIT-RANKING"
   ],
   "publishPlan": {
     "status": "RC ONLY",
-    "sourceCommit": "5dd7ad2550607804636395a0ca770502a2a22cf3"
+    "sourceCommit": "922e6e3f70897ee2e17af8b8db491915a40d3b5e"
   },
   "build": {
     "tool": "Vite 5.4.21",
     "exitCode": 0,
-    "startedUTC": "2026-12-20T17:26:44Z",
-    "endedUTC": "2026-12-20T17:27:33Z",
+    "startedUTC": "2026-12-20T22:55:26Z",
+    "endedUTC": "2026-12-20T22:55:55Z",
     "lockfileSha256": "d3d517c5ba26aed50ea886e811312061d036bcdc39561db1eaa218a05f82c676",
-    "outputBytes": 112949143
+    "outputBytes": 112947702
   }
 }
