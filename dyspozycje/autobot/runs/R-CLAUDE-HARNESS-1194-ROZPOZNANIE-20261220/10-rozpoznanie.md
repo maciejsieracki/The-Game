@@ -39,8 +39,11 @@ więc nie sumują się arytmetycznie; zestawienie rozłączne poniżej).
 | (b) oczekiwane, port | krok 5: pin = animacja `gen-visual`, v2 = „Podsumowanie nowej sesji Rust” + przycisk „Utwórz sesję w Rust”; `summaryRows` w logu | 758 | `dane/brak/s4:klik#0` |
 | (a) prawdziwe braki portu | NIE WYKRYTO w tym harnessie (zasłonięte przez (c)) | 0 zmierzone | — |
 
+Liczby przypadków w tabeli kategorii nakładają się (jeden przypadek ma zwykle kilka kategorii), więc nie sumują się do 1194; sumują się dopiero w zestawieniu rozłącznym poniżej.
+
 Zestawienie rozłączne (zbiory kategorii na przypadek): tylko CSS = 137; CSS+prefs = 25; CSS+Rust-krok+etykiety = 238; CSS+prefs+Rust-krok+etykiety = 373;
-reszta (≈421) = kombinacje z macierzą/INNE/prefs/Rust-krok. Pełna lista 22 kombinacji: `scratchpad/harness-1194-rz/cls2.out`.
+reszta = 421 przypadków (kombinacje z macierzą/INNE/prefs/Rust-krok), rozkład wg `cls2.out`: 132+91+46+32+32+31+16+12+9+7+7+2+1+1+1+1 = 421.
+Kontrola: 137+25+238+373+421 = 1194. Pełna lista kombinacji (z zestawami kategorii): `scratchpad/harness-1194-rz/cls2.out`.
 
 (a) nie da się rozstrzygnąć na tym harnessie — każda prawdziwa regresja byłaby niewidoczna wśród 1194 „różnic”. To główny
 koszt problemu: harness stracił zdolność wykrywania regresji (zawsze czerwony).
