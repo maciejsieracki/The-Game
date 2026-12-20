@@ -1,0 +1,4 @@
+# Dispatch — R-CLAUDE-TURA-AI-ROZPOZNANIE-20261220 (rozpoznanie, tylko odczyt, jednoczęściowe) · runda 1/5
+GOAL: mapa tury AI w webie (pin 07d2fbd72, `git show`/`git grep` w `gra/src/**`) vs port Rust (`rust-port/engine`, stan po SESJA-AI-B: AI tylko w start_plan.ai_owners). Wypisz: gdzie web wywołuje decyzje AI w końcu tury (pliki:linie), kolejność faz, co AI robi (ruch, budowa, badania, dyplomacja, wojna, zakładanie miast), zależności od danych (players, cities, units), deterministyczność/RNG. Dla portu: które moduły już istnieją (np. ai_*, advance_turn), czego brak. Zaproponuj podział na tematy implementacyjne A/B (SESJA-AI-C: AI w state.players jako warunek wstępny) z allowlistami i kryteriami testów parytetu.
+ALLOWLISTA: tylko raport `10-rozpoznanie.md` w runDir. Zakaz zmian w kodzie i gra/.
+Kryteria: każde twierdzenie z plikiem:linią; braki NIE_ZMIERZONO; bez commitów kodu.
