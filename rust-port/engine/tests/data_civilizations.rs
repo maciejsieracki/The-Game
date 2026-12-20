@@ -167,3 +167,22 @@ fn city_names_pools_json_parses_and_spot_checks() {
     );
     assert_roundtrip("city-names-pools.json", CITY_NAMES_POOLS_JSON, &f);
 }
+
+/// R-CLAUDE-KOLORHEX-B: `kolorHex` z katalogu trafia do atrybutu `style` frontu — format musi być
+/// gwarantowany. Dozwolone: `#rrggbb` albo pusty (city_view.rs: pusty → kolor domyślny).
+#[test]
+fn civs_kolor_hex_ma_format_rrggbb_lub_pusty() {
+    let f = parse_civs().expect("civs.json parse");
+    let mut zle: Vec<String> = Vec::new();
+    for c in &f.cywilizacje {
+        let k = c.kolor_hex.as_str();
+        let ok = k.is_empty()
+            || (k.len() == 7
+                && k.starts_with('#')
+                && k[1..].chars().all(|ch| ch.is_ascii_hexdigit()));
+        if !ok {
+            zle.push(format!("{}: {:?}", c.cywilizacja, k));
+        }
+    }
+    assert!(zle.is_empty(), "kolorHex poza formatem #rrggbb: {zle:?}");
+}

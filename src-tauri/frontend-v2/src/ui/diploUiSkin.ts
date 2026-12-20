@@ -5,6 +5,7 @@ import { brandIconSvg, civIconSvg, type BrandIconSize } from './icons/brandAsset
 import civMapJson from './icons/brand/civ-icon-map.json';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
 import { leaderPortraitUrl } from './leaderPortraits';
+import { safeKolorHex6 } from './kolorHex';
 
 export function ensureDiploBrandScope(): void {
   ensureBrandRootTokens();
@@ -65,8 +66,9 @@ export function civPennantHtmlById(
     : dipBrandIconHtml('tb-diplomacy', 24, 'dip-pennant-civ-ic');
   const tone = pennantTone(tier);
   const cls = large ? 'dip-pennant dip-pennant-lg' : 'dip-pennant';
-  const borderStyle = kolorHex
-    ? ` style="border-color:${kolorHex};box-shadow:0 0 8px ${kolorHex}55"`
+  const safeHex = safeKolorHex6(kolorHex);
+  const borderStyle = safeHex
+    ? ` style="border-color:${safeHex};box-shadow:0 0 8px ${safeHex}55"`
     : '';
   return `<span class="${cls} ${tone}"${borderStyle}><span class="dip-pennant-inner">${ic}</span></span>`;
 }
@@ -105,8 +107,9 @@ export function civLeaderMedallionHtmlById(
       ? svg.replace('<svg ', '<svg class="dip-leader-ic" ')
       : dipBrandIconHtml('tb-diplomacy', 72, 'dip-leader-ic');
   }
-  const border = kolorHex ?? 'var(--tg-gold-primary,#e8d88a)';
-  const glow = kolorHex ? `${kolorHex}33` : 'rgba(232,216,138,.2)';
+  const safeHex = safeKolorHex6(kolorHex);
+  const border = safeHex ?? 'var(--tg-gold-primary,#e8d88a)';
+  const glow = safeHex ? `${safeHex}33` : 'rgba(232,216,138,.2)';
   const style = ` style="border-color:${border};box-shadow:inset 0 3px 8px ${glow},0 0 40px ${glow}"`;
   return `<div class="dip-leader-medallion"${style}>${ic}</div>`;
 }
