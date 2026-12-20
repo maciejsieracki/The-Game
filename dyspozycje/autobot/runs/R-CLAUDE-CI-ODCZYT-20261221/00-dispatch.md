@@ -1,0 +1,4 @@
+# Dispatch — R-CLAUDE-CI-ODCZYT-20261221 (rozpoznanie, tylko odczyt, jednoczęściowe) · runda 1/5
+GOAL: odczytać wyniki GitHub Actions dla gałęzi `rust-port-wip/civ3-claude-20261220` po merge CI-CLIPPY-A (b502de5c6 i nowsze): `gh api repos/maciejsieracki/The-Game/actions/runs?branch=rust-port-wip/civ3-claude-20261220&per_page=20` oraz `.../actions/runs/<id>/jobs` (tylko REST, bez porcelany gh). Dla rust-engine.yml (Linux/Windows), frontend-v2.yml i ewentualnych innych: status każdego kroku, przy porażce — log kroku (`.../actions/jobs/<id>/logs`) i przyczyna z plikiem:linią. Zaproponuj tematy naprawcze A/B z allowlistami. Bez re-runów, bez zapisów do GitHub.
+ALLOWLISTA: tylko raport `10-rozpoznanie.md` w runDir. Zakaz zmian w kodzie i gra/.
+Kryteria: każdy wynik z run_id i SHA; brak przebiegu — NIE_ZMIERZONO.
