@@ -379,10 +379,6 @@ fn civs_value() -> &'static Value {
     })
 }
 
-/// Producent `religia` (web `countCitiesWithDominantStateReligion`, main.ts:2773): religia panstwowa =
-/// religia cywilizacji wlasciciela (`ownerReligionForOwnerId`, main.ts:5535), stan miasta =
-/// `resolveCityReligionState(cityRelig.get(id), population, religia wlasciciela)` (main.ts:5539),
-/// prog dominacji z `loadReligionParams(societyParams, trudnosc)`; trudnosc = Normal (luka KNOWN_GAPS).
 /// Trudnosc gry ze stanu (`params.difficulty`, web `_menuDifficulty`): ta sama mapa etykiet co zastepowanie
 /// jednostek (`replace_difficulty_of`); nieznana etykieta = blad, nie cicha podmiana na Normalna.
 pub fn game_difficulty_of(state: &PlayableState) -> Result<Difficulty, WarInputsError> {
@@ -390,6 +386,10 @@ pub fn game_difficulty_of(state: &PlayableState) -> Result<Difficulty, WarInputs
         .map_err(|_| WarInputsError::UnknownDifficulty(state.params.difficulty.clone()))
 }
 
+/// Producent `religia` (web `countCitiesWithDominantStateReligion`, main.ts:2773): religia panstwowa =
+/// religia cywilizacji wlasciciela (`ownerReligionForOwnerId`, main.ts:5535), stan miasta =
+/// `resolveCityReligionState(cityRelig.get(id), population, religia wlasciciela)` (main.ts:5539),
+/// prog dominacji z `loadReligionParams(societyParams, trudnosc)`, trudnosc ze stanu gry (`game_difficulty_of`).
 fn religion_unity_for_owner(state: &PlayableState, owner_id: i64) -> Result<f64, WarInputsError> {
     let society = society_params();
     let civs = civs_value();
