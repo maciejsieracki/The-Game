@@ -10,6 +10,8 @@ import type { NewGameCatalogDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
 import type { StartGameParams } from './controller/commands';
+import { projectVisibleMap } from './rendering/visibleMap.ts';
+import type { RenderMapDto } from './rendering/visibleMap.ts';
 
 type SessionState = {
   sessionId?: unknown;
@@ -20,7 +22,7 @@ type SessionState = {
 
 type RenderSessionSnapshot = {
   sessionGeneration: number;
-  map: { width: number; height: number; seed: number; hexes: unknown[]; rivers: unknown[] };
+  map: RenderMapDto;
   frame: { turn: number; units: unknown[]; hexState: unknown[] };
 };
 
@@ -251,7 +253,44 @@ async function boot(): Promise<void> {
             result.append(node('p', `Tura: ${typeof state.turn === 'number' ? state.turn : '—'}`));
             result.append(node('p', mapSummary));
             result.append(node('p', `RenderClient odebrał mapę ${rendered.map.width} × ${rendered.map.height} i pierwszą ramkę tury ${rendered.frame.turn} dla sessionGeneration ${rendered.sessionGeneration}.`));
-            result.append(node('p', 'Pokazuję rzeczywiste DTO zwrócone przez silnik i przetworzone przez RenderClient. To nie jest obraz natywnej sceny 3D.'));
+            result.append(node('p', 'Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.'));
+            let projection: ReturnType<typeof projectVisibleMap>;
+            try {
+              projection = projectVisibleMap(rendered.map);
+            } catch (error) {
+              // Sesja już istnieje w Rust (CreateSession potwierdzony, ta sama generacja) — nie udawaj błędu mutacji.
+              result.append(node('p', `Nie można narysować mapy: ${errorText(error)}`));
+              app.replaceChildren(result);
+              return;
+            }
+            const mapFigure = node('figure');
+            mapFigure.style.cssText = 'margin:12px 0;padding:12px;background:#101923;border:1px solid #43505c;border-radius:8px;';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', projection.viewBox);
+            svg.setAttribute('role', 'img');
+            svg.setAttribute('aria-label', `Mapa ${rendered.map.width} × ${rendered.map.height}, sessionGeneration ${rendered.sessionGeneration}`);
+            svg.style.cssText = 'display:block;width:100%;max-height:55vh;';
+            for (const hex of projection.hexes) {
+              const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+              polygon.setAttribute('points', hex.points);
+              polygon.setAttribute('fill', hex.fill);
+              polygon.setAttribute('stroke', '#19252c');
+              polygon.setAttribute('stroke-width', '1.5');
+              polygon.setAttribute('data-terrain', hex.terrain);
+              svg.append(polygon);
+            }
+            for (const river of projection.rivers) {
+              const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+              line.setAttribute('points', river.points);
+              line.setAttribute('fill', 'none');
+              line.setAttribute('stroke', '#55c8f3');
+              line.setAttribute('stroke-width', '3');
+              line.setAttribute('stroke-linecap', 'round');
+              line.setAttribute('stroke-linejoin', 'round');
+              svg.append(line);
+            }
+            mapFigure.append(svg);
+            result.append(mapFigure);
             const renderData = node('details');
             renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));
             const renderJson = node('pre');
