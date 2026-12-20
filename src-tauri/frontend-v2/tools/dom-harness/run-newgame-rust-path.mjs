@@ -1,0 +1,238 @@
+#!/usr/bin/env node
+/**
+ * run-newgame-rust-path.mjs — test DOM ścieżki Start Rust kreatora „Nowa gra” (R-CLAUDE-CIV1-UI-FIX-A-20261220).
+ * Sprawdza, że `el(tag, cls, html)` dostaje argumenty we właściwej kolejności: tekst w `textContent`, klasa w `className`
+ * (nie odwrotnie) w miejscach: sekcja ładowania, sekcja błędu odczytu (komunikat + „Ponów odczyt danych”/„Wróć”),
+ * komunikaty kroku 5 (podgląd niedostępny, startNotice, startBlockedReason, przycisk startu) oraz notatka ustawienia
+ * niedostępnego przy Starcie Rust (krok 4). Nie porównuje z pinem — tylko asercje (pin = źródło DTO jak w run-newgame.mjs).
+ * Użycie: node tools/dom-harness/run-newgame-rust-path.mjs --pin-dir <PIN_DIR> [--json <plik>]
+ * EXIT 0 ⇔ wszystkie asercje spełnione; 1 ⇔ ≥1 niespełniona; 2 ⇔ błąd harnessu.
+ */
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { JSDOM, VirtualConsole } from 'jsdom';
+import { bundle } from './build.mjs';
+
+const args = process.argv.slice(2);
+const argOf = (k) => {
+  const i = args.indexOf(k);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const PIN_DIR = argOf('--pin-dir');
+const JSON_OUT = argOf('--json');
+if (!PIN_DIR) {
+  console.error('Użycie: node tools/dom-harness/run-newgame-rust-path.mjs --pin-dir <katalog z gra/src i gra/data z edb8fb56>');
+  process.exit(2);
+}
+const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const PIN_SRC = resolve(PIN_DIR, 'gra/src');
+const PIN_DATA = resolve(PIN_DIR, 'gra/data');
+
+const MODS = ['newGameFlow.ts'];
+/** Moduły pinu używane przez harness jako „Rust”. */
+const PIN_REF = ['data/loader.ts', 'map/newGameMapDefaults.ts', 'game/start-preview.ts', 'game/civ-matrix-semantic.ts', 'ui/uiParams.ts'];
+const V2_CTRL = ['controller/staticCatalog.ts', 'controller/newGameQueries.ts'];
+
+// ─── jsdom ───────────────────────────────────────────────────────────────────
+const jsdomErrors = [];
+const vc = new VirtualConsole();
+let curCase = '';
+vc.on('jsdomError', (e) => jsdomErrors.push(String(e?.message ?? e).split('\n')[0] + ' @' + curCase));
+const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {
+  url: 'http://localhost/',
+  pretendToBeVisual: true,
+  virtualConsole: vc,
+});
+const W = dom.window;
+const GLOBALS = [
+  'window', 'document', 'Node', 'Element', 'HTMLElement', 'HTMLDivElement', 'HTMLCanvasElement', 'HTMLButtonElement',
+  'HTMLParagraphElement', 'HTMLPreElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement',
+  'HTMLSpanElement', 'HTMLImageElement', 'HTMLVideoElement', 'HTMLMediaElement', 'HTMLAudioElement', 'Audio', 'Event',
+  'MouseEvent', 'KeyboardEvent', 'CustomEvent', 'PointerEvent', 'WheelEvent', 'FocusEvent', 'getComputedStyle',
+  'requestAnimationFrame', 'cancelAnimationFrame', 'localStorage', 'sessionStorage', 'location', 'DOMParser', 'SVGElement',
+  'navigator', 'matchMedia', 'ResizeObserver', 'HTMLDetailsElement',
+];
+for (const k of GLOBALS) {
+  const v = k === 'window' ? W : W[k];
+  if (v === undefined) continue;
+  Object.defineProperty(globalThis, k, { value: typeof v === 'function' && k !== 'window' && /^[a-z]/.test(k) ? v.bind(W) : v, configurable: true, writable: true });
+}
+W.Element.prototype.scrollIntoView = function scrollIntoView() {};
+W.Element.prototype.scrollTo = function scrollTo() {};
+W.HTMLMediaElement.prototype.play = function play() { return Promise.resolve(); };
+W.HTMLMediaElement.prototype.pause = function pause() {};
+W.HTMLMediaElement.prototype.load = function load() {};
+// Pobieranie pliku (`perfReport.downloadTextFile`): klik w link = wpis do logu akcji (nazwa pliku + URL blob); sam węzeł
+// `<a download>` usuwany od razu po kliku (moduł usuwa go timerem 200 ms — zależność od obciążenia pętli zdarzeń, nie
+// od kodu; późniejsze `a.remove()` modułu = no-op po obu stronach).
+let onDownload = () => {};
+W.HTMLAnchorElement.prototype.click = function click() { if (this.hasAttribute('download')) { onDownload(this); this.remove(); } };
+let blobSeq = 0;
+URL.createObjectURL = () => `blob:harness/${++blobSeq}`;
+URL.revokeObjectURL = () => {};
+W.URL.createObjectURL = URL.createObjectURL;
+W.URL.revokeObjectURL = URL.revokeObjectURL;
+const FIXED = Date.UTC(2026, 9, 22, 10, 30, 15);
+const RealDate = Date;
+class FrozenDate extends RealDate {
+  constructor(...a) { if (a.length === 0) super(FIXED); else super(...a); }
+  static now() { return FIXED; }
+}
+globalThis.Date = FrozenDate;
+W.Date = FrozenDate;
+const origWarn = console.warn;
+const origError = console.error;
+const origLog = console.log;
+const origInfo = console.info;
+console.warn = () => {};
+console.info = () => {};
+const consoleErrors = [];
+console.error = (...a) => { consoleErrors.push(a.map(String).join(' ').slice(0, 200)); };
+
+const tmp = mkdtempSync(join(tmpdir(), 'civ1-ui-fix-a-'));
+const pinOut = join(tmp, 'pin');
+const v2Out = join(tmp, 'v2');
+let exitCode = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const report = { cases: [], failures: [] };
+try {
+  await bundle(PIN_REF.map((m) => join(PIN_SRC, m)), pinOut, { urlAsHash: true });
+  await bundle([...V2_CTRL.map((m) => join(V2_ROOT, 'src', m)), ...MODS.map((m) => join(V2_ROOT, 'src/ui', m))], v2Out, { urlAsHash: true });
+  const imp = (base, rel) => import(pathToFileURL(join(base, rel.replace(/\.ts$/, '.js'))).href);
+  const pin = {};
+  for (const m of PIN_REF) pin[m] = await imp(pinOut, m);
+  const json = (f) => JSON.parse(readFileSync(join(PIN_DATA, f), 'utf8'));
+  const ND = pin['map/newGameMapDefaults.ts'];
+  const SP = pin['game/start-preview.ts'];
+  const CM = pin['game/civ-matrix-semantic.ts'];
+  const pinData = pin['data/loader.ts'].loadGameData();
+
+  // „Rust”: StaticCatalogDto (pola czytane przez kreator) z danych i stałych pinu.
+  const catalog = {
+    contentHash: 'harness-pin-edb8fb56',
+    buildings: [], units: [], tech: { technologie: [] }, terrainImprovements: {}, wonders: { cuda: [] }, counters: {},
+    civs: pinData.civs, cityNamesPools: pinData.cityNamesPools, powerParams: {},
+    uiParams: json('ui-params.json'), wiki: { poradnik: [], encyklopedia: [] },
+    constants: {
+      newGameDefaultPlayerCivId: ND.DEFAULT_PLAYER_CIV_ID,
+      newGameDefaultStartEpochId: ND.DEFAULT_START_EPOCH_ID,
+      newGameDefaultRenderQuality: ND.DEFAULT_RENDER_QUALITY,
+      maxTypyCywilizacjiMenu: ND.MAX_TYPY_CYWILIZACJI_MENU,
+      landFractionPercentOpts: [...ND.LAND_FRACTION_PERCENT_OPTS],
+    },
+    labels: {}, unitCategory: {}, unitCategoryNameOnly: {}, techTerrainUnlockLabels: {},
+  };
+  // Transkrypcja pinu `newGameFlow.ts:509-521,580-582` (reguła dostępności cywilizacji w epoce startu).
+  const START_EPOCH_ORDER = ['kamien', 'braz', 'zelazo'];
+  const startEpochIndex = (id) => { const i = START_EPOCH_ORDER.indexOf(id); return i >= 0 ? i : START_EPOCH_ORDER.length; };
+  const civMinStartEpochIndex = (ep) => (ep.length === 0 ? 0 : Math.min(...ep.map(startEpochIndex)));
+  const queryLog = [];
+  const q = (name, fn) => (...a) => { queryLog.push(name); return fn(...a); };
+  const provider = {
+    miastaPanstwaMenuForMapLabel: q('miastaPanstwaMenuForMapLabel', (l) => ND.miastaPanstwaMenuForMapLabel(l)),
+    civTypesMenuForMapLabel: q('civTypesMenuForMapLabel', (l, e, r) => ND.civTypesMenuForMapLabel(l, e, r)),
+    defaultMiastaPanstwaFromMapLabel: q('defaultMiastaPanstwaFromMapLabel', (l) => ND.defaultMiastaPanstwaFromMapLabel(l)),
+    defaultCivTypesFromMapLabel: q('defaultCivTypesFromMapLabel', (l, e, r) => ND.defaultCivTypesFromMapLabel(l, e, r)),
+    maxCivTypesForStartEpoch: q('maxCivTypesForStartEpoch', (e, r) => ND.maxCivTypesForStartEpoch(e, r)),
+    clampMiastaPanstwaCount: q('clampMiastaPanstwaCount', (n) => ND.clampMiastaPanstwaCount(n)),
+    typSwiataFromMenuLabel: q('typSwiataFromMenuLabel', (l) => ND.typSwiataFromMenuLabel(l)),
+    defaultLandFractionPercentForTyp: q('defaultLandFractionPercentForTyp', (t) => ND.defaultLandFractionPercentForTyp(t)),
+    worldGenerationPresetFromLabels: q('worldGenerationPresetFromLabels', (x) => ND.worldGenerationPresetFromLabels(x)),
+    buildStartPreview: q('buildStartPreview', (input) => {
+      const p = SP.buildStartPreview(input);
+      return { ...p, summaryRows: SP.startPreviewSummaryRows(p) };
+    }),
+    civMatrixProfile: q('civMatrixProfile', (civKey) => {
+      const pr = CM.buildCivMatrixSemanticProfile(civKey);
+      return {
+        civilizationId: pr.civilizationId, civilizationName: pr.civilizationName, parameterCount: pr.parameterCount,
+        activeCount: pr.activeCount, inactiveCount: pr.inactiveCount, blockedReasonPl: pr.blockedReasonPl,
+        cells: pr.cells.map((c) => ({
+          paramLabel: CM.civMatrixParameterLabelPl(c.parameterId),
+          formatted: CM.civMatrixFormattedValue(c.rawValue, c.unit),
+          baselineFormatted: CM.civMatrixFormattedValue(c.baselineValue, c.unit),
+          intensity: c.signedIntensity,
+          intensityLabel: CM.civMatrixIntensityLabel(c.signedIntensity),
+          visibleByDefault: CM.statusAllowsDefaultVisibility(c.consumerStatus),
+          parameterId: c.parameterId, domain: c.domain, consumerStatus: c.consumerStatus, statusLabelPl: c.statusLabelPl,
+          statusReasonPl: c.statusReasonPl, explanationPl: c.explanationPl, label: c.label, polarity: c.polarity,
+        })),
+      };
+    }),
+    civAvailableAtEpoch: q('civAvailableAtEpoch', (ep, epochId) => civMinStartEpochIndex(ep) <= startEpochIndex(epochId)),
+  };
+  const v2 = {};
+  for (const m of V2_CTRL) v2[m] = await imp(v2Out, m);
+  v2['controller/staticCatalog.ts'].installStaticCatalog(catalog);
+  const S = await imp(v2Out, 'ui/newGameFlow.ts');
+  Math.random = () => 0.4242;
+
+  const snap = (n) => n ? { tag: n.tagName.toLowerCase(), className: n.className, textContent: n.textContent, role: n.getAttribute('role'), type: n.type ?? null, disabled: n.disabled ?? null } : null;
+  const check = (name, cond, detail) => { report.cases.push({ name, ok: !!cond, detail }); if (!cond) report.failures.push(name); };
+  const root = () => document.querySelector('.civ-newgame');
+  const click = async (sel) => { const e = document.querySelector('.civ-newgame ' + sel); e.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(5); };
+  const reset = () => { S.hideNewGameFlow(); localStorage.clear(); };
+
+  // 1) sekcja ładowania (synchronicznie po show) + sekcja błędu odczytu (prepareQueries odrzuca = brak IPC Rust)
+  reset();
+  S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error('IPC Rust niedostępny (test)')), onStart: () => {}, onCancel: () => { report.cancelled = true; } });
+  const loading = snap(root().querySelector('section'));
+  check('ładowanie: className=v2-new-game-loading', loading.className === 'v2-new-game-loading', loading);
+  check('ładowanie: tekst niepusty, nie jest klasą', loading.textContent === 'Wczytywanie katalogu Rust…', loading);
+  await sleep(50);
+  const fail = root().querySelector('section');
+  const failSnap = snap(fail);
+  const pEl = fail.querySelector('p');
+  const btns = [...fail.querySelectorAll('button')].map(snap);
+  report.errorSection = { section: failSnap, p: snap(pEl), buttons: btns };
+  check('błąd: section.className=v2-new-game-query-error', failSnap.className === 'v2-new-game-query-error', failSnap);
+  check('błąd: role=alert', failSnap.role === 'alert', failSnap);
+  check('błąd: komunikat w textContent', pEl.textContent === 'Nie udało się odczytać danych startowych z Rust: IPC Rust niedostępny (test)', snap(pEl));
+  check('błąd: komunikat nie jest className', pEl.className === '', snap(pEl));
+  check('błąd: dwa przyciski', btns.length === 2, btns);
+  check('błąd: „Ponów odczyt danych” text, type=button, klasa ≠ tekst', btns[0].textContent === 'Ponów odczyt danych' && btns[0].type === 'button' && btns[0].className === 'nb next', btns[0]);
+  check('błąd: „Wróć” text, type=button, klasa ≠ tekst', btns[1].textContent === 'Wróć' && btns[1].type === 'button' && btns[1].className === 'nb back', btns[1]);
+  fail.querySelectorAll('button')[1].dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+  check('błąd: „Wróć” wywołuje onCancel', report.cancelled === true);
+
+  // 2) krok 4 z ustawieniem niedostępnym przy Starcie Rust + krok 5 z komunikatami
+  reset();
+  v2['controller/newGameQueries.ts'].installNewGameQueries(provider);
+  const cfg = { data: pinData, prepareQueries: async () => provider, previewAvailable: false, startNotice: 'Uwaga testowa startNotice', startBlockedReason: 'Powód blokady testowy', onStart: () => { report.started = true; }, onCancel: () => {} };
+  S.showNewGameFlow(cfg);
+  await sleep(50);
+  await click('.cta-hero'); await click('.nb.next'); await click('.nb.next');
+  const notes = [...document.querySelectorAll('.civ-newgame p.v2-query-warning[role="note"]')].map(snap);
+  report.unsupportedNotes = notes;
+  // ustawienia nieobsługiwane mogą być w modalu zaawansowanych — otwórz, jeśli brak w głównej siatce
+  let allNotes = notes;
+  if (allNotes.length === 0) { await click('.btn-adv'); allNotes = [...document.querySelectorAll('.civ-newgame p.v2-query-warning[role="note"]')].map(snap); report.unsupportedNotes = allNotes; await click('.adv-close'); }
+  check('notatka niedostępnego ustawienia: klasa v2-query-warning + tekst', allNotes.length > 0 && allNotes.every((n) => n.className === 'v2-query-warning' && n.textContent.startsWith('Niedostępne przy Starcie Rust: ')), allNotes);
+  const disabledArrows = [...document.querySelectorAll('.civ-newgame .srow button.arr, .civ-newgame .adv-row button.arr')].filter((b) => b.disabled).length;
+  report.disabledArrows = disabledArrows;
+  check('strzałki niedostępnych ustawień disabled', disabledArrows > 0 || allNotes.length === 0, disabledArrows);
+  // krok 5: seat2 przycisk lub „Rozpocznij grę”
+  const nav = document.querySelector('.civ-newgame .nav .nb.next[data-seat-ready]');
+  if (nav) { nav.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(20); }
+  const warn = [...document.querySelectorAll('.civ-newgame p.v2-query-warning:not([role="note"])')].map(snap);
+  const errP = snap(document.querySelector('.civ-newgame p.v2-query-error'));
+  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz sesję w Rust/.test(b.textContent));
+  report.step5 = { warn, errP, startBtn: snap(startBtn) };
+  check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'), warn);
+  check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga testowa startNotice'), warn);
+  check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód blokady testowy' && errP.role === 'alert', errP);
+  check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === 'Start zablokowany' && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn));
+  reset();
+  report.jsdomErrors = jsdomErrors;
+  if (report.failures.length) exitCode = 1;
+} catch (e) {
+  origError(e);
+  exitCode = 2;
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
+origLog(`run-newgame-rust-path: exit=${exitCode} przypadków=${report.cases.length} niespełnionych=${report.failures.length}${report.failures.length ? ' → ' + report.failures.join(' | ') : ''}`);
+process.exit(exitCode);

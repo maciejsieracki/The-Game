@@ -1695,9 +1695,9 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
         const infoIcon = makeInfoIcon(setting.hint);
         hdr.appendChild(infoIcon);
         const ctl = row.querySelector('.sctl') as HTMLElement;
-        const left = el('button', 'arr', '&#8249;');
+        const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;
         const sv = el('div', 'sv');
-        const right = el('button', 'arr', '&#8250;');
+        const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;
         const unsupportedStart = unsupportedStartSetting(key);
         left.disabled = right.disabled = !!unsupportedStart;
         const refreshSv = () => { sv.textContent = setting.opts[setting.getIdx()] ?? ''; };
@@ -1722,10 +1722,10 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
     const infoIcon = makeInfoIcon(s.descs[s.idx] ?? '');
     hdr.appendChild(infoIcon);
     const ctl = row.querySelector('.sctl') as HTMLElement;
-    const left = el('button', 'arr', '&#8249;');
+    const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;
     const sv = el('div', 'sv');
     sv.textContent = s.opts[s.idx] ?? '';
-    const right = el('button', 'arr', '&#8250;');
+    const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;
     const unsupportedStart = unsupportedStartSetting(s.key);
     left.disabled = right.disabled = !!unsupportedStart;
     const refreshSv = () => {
@@ -1765,7 +1765,7 @@ function unsupportedStartSetting(key: string): string | null {
 }
 
 function unsupportedStartNote(label: string): HTMLElement {
-  const note = el('p', `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`, 'v2-query-warning');
+  const note = el('p', 'v2-query-warning', `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`);
   note.setAttribute('role', 'note');
   return note;
 }
@@ -1989,14 +1989,14 @@ function showAdvancedModal(): void {
     lblRow.appendChild(makeInfoIcon(row.hint));
     box.appendChild(lblRow);
     const ctl = el('div', 'sctl');
-    const left = el('button', 'arr', '&#8249;');
+    const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;
     const sv = el('div', 'sv');
     const refresh = () => {
       const i = row.getIdx();
       sv.textContent = row.opts[i] ?? '';
     };
     refresh();
-    const right = el('button', 'arr', '&#8250;');
+    const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;
     const unsupportedStart = unsupportedStartSetting(row.key);
     left.disabled = right.disabled = !!unsupportedStart;
     const ch = (d: number) => {
@@ -2376,15 +2376,15 @@ function renderGenStep(host: HTMLElement): void {
   wrap.appendChild(gp);
   host.appendChild(wrap);
   if (cfg?.previewAvailable === false) {
-    host.appendChild(el('p', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.', 'v2-query-warning'));
+    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));
   }
-  if (cfg?.startNotice) host.appendChild(el('p', cfg.startNotice, 'v2-query-warning'));
+  if (cfg?.startNotice) host.appendChild(el('p', 'v2-query-warning', cfg.startNotice));
   if (cfg?.startBlockedReason) {
-    const blocked = el('p', cfg.startBlockedReason, 'v2-query-error');
+    const blocked = el('p', 'v2-query-error', cfg.startBlockedReason);
     blocked.setAttribute('role', 'alert');
     host.appendChild(blocked);
   }
-  const start = el('button', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust');
+  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust') as HTMLButtonElement;
   start.type = 'button';
   start.disabled = startSubmitted || !!cfg?.startBlockedReason;
   start.addEventListener('click', () => {
@@ -2461,7 +2461,7 @@ function render(): void {
   }
   const generation = ++renderGeneration;
   rootEl.innerHTML = '';
-  const loading = el('section', undefined, 'v2-new-game-loading');
+  const loading = el('section', 'v2-new-game-loading');
   loading.setAttribute('role', 'status');
   loading.textContent = 'Wczytywanie katalogu Rust…';
   rootEl.appendChild(loading);
@@ -2484,15 +2484,15 @@ function render(): void {
     } catch (error) {
       if (generation !== renderGeneration || rootEl === null) return;
       rootEl.innerHTML = '';
-      const failure = el('section', undefined, 'v2-new-game-query-error');
+      const failure = el('section', 'v2-new-game-query-error');
       failure.setAttribute('role', 'alert');
       const message = error instanceof Error ? error.message : String(error);
-      failure.append(el('p', `Nie udało się odczytać danych startowych z Rust: ${message}`));
-      const retry = el('button', 'Ponów odczyt danych');
+      failure.append(el('p', undefined, `Nie udało się odczytać danych startowych z Rust: ${message}`));
+      const retry = el('button', 'nb next', 'Ponów odczyt danych') as HTMLButtonElement;
       retry.type = 'button';
       retry.addEventListener('click', () => render());
       failure.append(retry);
-      const cancel = el('button', 'Wróć');
+      const cancel = el('button', 'nb back', 'Wróć') as HTMLButtonElement;
       cancel.type = 'button';
       cancel.addEventListener('click', () => cancelNewGameFlow());
       failure.append(cancel);
