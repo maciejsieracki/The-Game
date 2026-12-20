@@ -1,3 +1,11 @@
+## ROBOCZA 85d14834 -- 2026-12-20 -- FALA 1007: ADV-858 + EVENT-860 (testowa)
+
+- Zakres: ADV-858 i EVENT-860; bez kart i marszu.
+- Źródło: `227336602d7ce51b7fafe630b75626928a6872da`; commit publikacji na `main`: `550002ba20e858c8bd8e496e954815c252e42aee`.
+- Bundle Robocza: MD5 `85d14834665e5cd3b54e1b4d5afdb719`, SHA-256 `140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783`, `21,592,447` B; stempel `2026-12-20 13:48 PL`.
+- Weryfikacja publikacji: Final Control PASS; GitHub Raw readback 13:10:39 UTC dla bundle, `START.html`, manifestu i trzech audio sidecarów — 6/6 SHA-256 zgodne; linki START sprawdzone. Rollback F1006 odczytany strumieniowo 11/11.
+- Ograniczenie: wpis dokumentuje publikację artefaktów w repozytorium i readback; nie deklaruje testu gameplayu na komputerze użytkownika.
+
 ## ROBOCZA a61260b8 -- 2026-12-20 -- FALA 1006: 23 kart jednostek — korekta tekstów Top3 zgodnie ze statystykami silnika (testowa)
 
 - Zakres: wyłącznie `gra/data/units.json` — 23 karty i teksty Top3; bez marszu.

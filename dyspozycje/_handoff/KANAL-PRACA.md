@@ -1,4 +1,13 @@
-﻿## [2026-12-20 12:00 UTC] ROOT → RELEASE — FALA 1006 · 23 kart Top3
+﻿## [2026-12-20 13:10 UTC] ROOT → RELEASE — FALA 1007 · ADV-858 + EVENT-860
+
+STATUS: DEPLOY-ROBOCZA / REMOTE-READBACK-PASS — F1007 opublikowane w `origin/main` commit `550002ba20e858c8bd8e496e954815c252e42aee`; źródło `227336602d7ce51b7fafe630b75626928a6872da`.
+- Zakres: ADV-858 i EVENT-860; bez kart i marszu.
+- Bundle: MD5 `85d14834665e5cd3b54e1b4d5afdb719`; SHA-256 `140ecfbec275ee2e626ed4caf4828792632cb7aa8cb7525ec2cda7276baa1783`; `21,592,447` B. GitHub Raw readback bundle, START, manifestu i trzech audio sidecarów: 6/6 SHA-256 zgodne; START linki sprawdzone.
+- Rollback F1006 odczytany strumieniowo 11/11.
+- Nie wykonano ani nie deklaruje się testu gameplayu na komputerze użytkownika.
+CZEKAM-NA: właściciel — ewentualny Ctrl+F5 i własny playtest przez `gra-robocza/START.html`.
+
+## [2026-12-20 12:00 UTC] ROOT → RELEASE — FALA 1006 · 23 kart Top3
 
 STATUS: DEPLOY-ROBOCZA / REMOTE-READBACK-PASS — F1006 opublikowane w `origin/main` commit `c812edc641a608d87c7fbadd2a3f33084334058e`; źródło `a4380d4093b76838a3a12623b4a94fdd1af3ca8f`.
 - Zakres: 23 karty jednostek, wyłącznie teksty Top3 zgodne ze statystykami silnika; bez marszu.
