@@ -1,0 +1,6 @@
+   Compiling civ-view-model v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/rust-port/view-model)
+   Compiling civ-desktop v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/src-tauri)
+   Compiling civ-renderer v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/rust-port/renderer)
+   Compiling civ-engine v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/rust-port/engine)
+   Compiling civ-client v0.1.0 (/tmp/claude-0/s/652261097068/civ3-wt/rust-port/client)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 31s
