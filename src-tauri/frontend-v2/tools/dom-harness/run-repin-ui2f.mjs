@@ -43,6 +43,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { classify, describe, mergeRecs, scenarioDiffs } from './newgame-diff.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -60,6 +61,9 @@ const WEB_SRC = join(resolve(WEB_DIR), 'gra/src');
 const WEB_DATA = join(resolve(WEB_DIR), 'gra/data');
 const OUT = argOf('--out');
 const ONLY = argOf('--only');
+const EXPECTED = argOf('--expected'); // baza oczekiwanych różnic (JSON) — tryb klasyfikacji; bez niej: surowe porównanie
+const DUMP = argOf('--dump-diffs'); // zapis strukturalnych różnic (JSON) do pliku
+const FAIL_KNOWN = args.includes('--fail-on-known-bug');
 const NO_PNG = args.includes('--no-png');
 const PNG_DIR = argOf('--png-dir'); // diagnostyka: zapis zrzutów `<scenariusz>-<strona>-<w>x<h>.png`
 const CHROMIUM = detectChromium(argOf('--chromium'));
@@ -238,7 +242,17 @@ const DRIVER = async (sc) => {
     else if (k === 'hide') G.flow.hideNewGameFlow();
     else if (k === 'flag') globalThis.__ngEmpty = true;
     else if (k === 'click') { const el = $$(a)[b ?? 0]; if (el) el.click(); else missing.push(a + '#' + (b ?? 0)); }
-    else if (k === 'nav') { const el = $$('.nav .nb.next')[0]; if (el) el.click(); else missing.push('nav'); }
+    else if (k === 'nav') {
+      const el = $$('.nav .nb.next')[0];
+      if (el) el.click(); else missing.push('nav');
+      // PORT: start przechodzi przez krok podsumowania „Utwórz sesję w Rust” (web wywołuje onStart od razu) — harness klika
+      // go, żeby parametry `onStart(...)` obu stron trafiły do logu i były porównywane (inaczej mutacje wejść startu byłyby ślepe).
+      if (G.side === 'port') {
+        await sleep();
+        const go = [...document.querySelectorAll('.civ-newgame .nb.next')].find((b) => b.textContent === 'Utwórz sesję w Rust');
+        if (go) go.click();
+      }
+    }
     else if (k === 'input') {
       const el = $$(a)[0];
       if (!el) missing.push(a);
@@ -378,6 +392,7 @@ try {
   }
   let diffs = 0;
   const fixture = [];
+  const observed = [];
   for (const sc of scen) {
     const w = res.web[sc.name];
     const p = res.port[sc.name];
@@ -400,9 +415,13 @@ try {
     if (w.missing.length) problems.push(`BRAK elementów scenariusza (web): ${w.missing.join(',')}`);
     const cover = evalCover(sc.expect, w);
     for (const c of cover) if (!c.ok) problems.push(`COVER-FAIL ${c.exp}`);
+    if (EXPECTED || DUMP) {
+      observed.push(...scenarioDiffs(sc.name, w, p, VIEWPORTS));
+      for (const c of cover) if (!c.ok) observed.push({ scenario: sc.name, kind: 'COVER', part: 'expect', id: c.exp, viewports: [], sel: '', web: c.exp, port: '' });
+    }
     diffs += problems.length;
     console.log(`${sc.name.padEnd(38)} ${problems.length === 0 ? 'OK' : 'RÓŻNICE=' + problems.length} cover=${cover.filter((c) => c.ok).length}/${cover.length} png=${w.shots.length}`);
-    for (const pr of problems.slice(0, 4)) console.log('   ' + pr);
+    if (!EXPECTED) for (const pr of problems.slice(0, 4)) console.log('   ' + pr);
     fixture.push({ name: sc.name, log: w.log, ls: w.ls, domSha256: w.doms.map((d) => sha(d.body + '\n' + d.styles + '\n' + d.layout)), pngSha256: w.shots.map((s) => sha(s)), cover });
   }
   const used = res.port['k4-start-domyslne']?.used;
@@ -411,16 +430,33 @@ try {
       'maxCivTypesForStartEpoch', 'typSwiataFromMenuLabel', 'defaultLandFractionPercentForTyp', 'worldGenerationPresetFromLabels',
       'buildStartPreview', 'civMatrixProfile', 'civAvailableAtEpoch'];
     const miss = NEED.filter((n) => !used.includes(n));
-    if (miss.length) { diffs++; console.log(`ASERCJA_PORT zapytania nieużyte: ${miss.join(',')}`); }
+    if (miss.length) { diffs++; observed.push({ scenario: '*', kind: 'ASSERT', part: 'port-queries', id: miss.join(','), viewports: [], sel: '', web: '', port: miss.join(',') }); console.log(`ASERCJA_PORT zapytania nieużyte: ${miss.join(',')}`); }
     else console.log(`ASERCJA_PORT zapytania silnika użyte przez kreator: ${NEED.length}/${NEED.length}`);
   }
-  if (errors.length) { diffs += errors.length; console.log('ERR: ' + [...new Set(errors)].slice(0, 8).join(' | ')); }
+  if (errors.length) { diffs += errors.length; for (const e of new Set(errors)) observed.push({ scenario: '*', kind: 'ERR', part: 'browser', id: e, viewports: [], sel: '', web: '', port: e }); console.log('ERR: ' + [...new Set(errors)].slice(0, 8).join(' | ')); }
   const webHash = sha(JSON.stringify(fixture));
   console.log(`Chromium: ${ua}`);
   if (OUT) writeFileSync(OUT, JSON.stringify({ topic: 'R-RUSTPORT-REPIN-UI-2-F-Q1', source: 'web 86d510c66 gra/src/ui/newGameFlow.ts (Chromium)', viewports: VIEWPORTS, webVectorsSha256: webHash, scenarios: fixture }, null, 1) + '\n');
   const nPng = fixture.reduce((a, f) => a + f.pngSha256.length, 0);
   console.log(`run-repin-ui2f: scenariuszy=${scen.length} zrzutów_PNG=${nPng}×2 pageerror+console.error=${errors.length} różnic=${diffs} webVectorsSha256=${webHash}`);
   exitCode = diffs === 0 ? 0 : 1;
+  if (EXPECTED || DUMP) {
+    const merged = mergeRecs(observed);
+    if (DUMP) writeFileSync(DUMP, JSON.stringify(merged, null, 1) + '\n');
+    if (EXPECTED) {
+      const baseline = JSON.parse(readFileSync(EXPECTED, 'utf8'));
+      const cl = classify(merged, baseline, { scenarios: new Set(scen.map((s) => s.name)), pngRun: !NO_PNG && scen.some((s) => s.png) });
+      const sect = (title, list, fmt) => { if (list.length) { console.log(`${title} (${list.length}):`); for (const r of list) console.log('  ' + fmt(r)); } };
+      sect('NIEOCZEKIWANE różnice (nowe względem bazy)', cl.unexpected, (r) => `${describe(r)}\n      powód: ${r.why}`);
+      sect('NIEAKTUALNE wpisy bazy (różnica już nie występuje — usuń wpis)', cl.stale, (e) => `${e.scenario} [${e.kind}:${e.part}] #${e.id} (${e.category})`);
+      sect('KNOWN_BUG (do naprawy, odrębnie od oczekiwanych odstępstw)', cl.knownBug, (r) => `${r.scenario} [${r.kind}] ${r.category} #${r.id} ${r.sel ? '@ ' + r.sel + ' ' : ''}web=${r.web.slice(0, 80)} port=${r.port.slice(0, 80)}`);
+      const byCat = {};
+      for (const r of cl.expected) byCat[r.category] = (byCat[r.category] ?? 0) + 1;
+      console.log('OCZEKIWANE wg kategorii: ' + (Object.entries(byCat).map(([k, v]) => `${k}=${v}`).join(' ') || 'brak'));
+      console.log(`run-repin-ui2f-baza: oczekiwane=${cl.expected.length} known_bug=${cl.knownBug.length} nieoczekiwane=${cl.unexpected.length} nieaktualne=${cl.stale.length} baza=${EXPECTED}`);
+      exitCode = cl.unexpected.length || cl.stale.length ? 1 : FAIL_KNOWN && cl.knownBug.length ? 3 : 0;
+    }
+  }
 } catch (e) {
   console.error('BŁĄD harnessu:', e && e.stack ? e.stack : e);
   exitCode = 2;
