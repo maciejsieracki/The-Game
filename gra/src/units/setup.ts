@@ -1165,9 +1165,9 @@ function computePathImpl(
       if (siegeBlocksEntry(unit, nq, nr)) continue;
 
       if (nKey === destKey) {
-        // Destination: always passable as final step.
-        // Use its terrain cost but do not block due to occupied.
-        const enterCost = movCost === Infinity ? 1 : movCost;
+        // Destination may be occupied, but its terrain still must be enterable.
+        if (movCost === Infinity) continue;
+        const enterCost = movCost;
         const newCost = cost + enterCost;
         const prevDist = dist.get(nKey);
         if (prevDist === undefined || newCost < prevDist) {

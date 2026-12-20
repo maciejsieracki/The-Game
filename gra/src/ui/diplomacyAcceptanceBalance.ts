@@ -758,10 +758,13 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
     : isTreatyMode
       ? (treatyModeAccepted ? 'ok' : 'no')
       : (treatyAccepted ? 'ok' : 'no');
-  const delta = nonPwAllianceRefusal ? '—' : incomingTrade || isTreatyMode
+  // Display only: alliance PW center reflects the two already-rendered offer sides.
+  // Keep the engine preview and `canAccept` gate untouched; refusal reason remains in hint.
+  const allianceSideNet = data.uiActionId === '3' ? data.myOfferPn - data.theirOfferPn : netPw;
+  const delta = data.uiActionId === '3' ? (allianceSideNet > 0 ? `+${allianceSideNet}` : String(allianceSideNet)) : nonPwAllianceRefusal ? '—' : incomingTrade || isTreatyMode
     ? (netPw > 0 ? `+${netPw}` : String(netPw))
     : formatBalanceDelta(their.balancePn, their.accepted);
-  const deltaCls = nonPwAllianceRefusal ? 'neutral' : netPw >= 0 ? 'pos' : 'neg';
+  const deltaCls = data.uiActionId === '3' ? (allianceSideNet >= 0 ? 'pos' : 'neg') : nonPwAllianceRefusal ? 'neutral' : netPw >= 0 ? 'pos' : 'neg';
   const centerLabel = nonPwAllianceRefusal ? 'Bilans PW' : incomingTrade || isTreatyMode ? 'Bilans (netto)' : 'Bilans (Oni)';
   const hint = nonPwAllianceRefusal
     ? (data.responderPreview?.reason ?? 'Warunki sojuszu niespełnione')

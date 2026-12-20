@@ -209,8 +209,8 @@
         "tekst": "Skutecznie razi przeciwnika oszczepami na krótszym dystansie niż procarz czy łucznik."
       },
       {
-        "tytul": "Wyższy atak podstawowy",
-        "tekst": "Atak 4 daje jej lepsze szanse niż procarzowi, jeśli wróg zdąży się zbliżyć do walki wręcz."
+        "tytul": "Atak podstawowy 1",
+        "tekst": "Atak 1 w zwarciu; opis nie porównuje skuteczności z innymi jednostkami."
       },
       {
         "tytul": "Ograniczony zapas pocisków",
@@ -578,8 +578,8 @@
         "tekst": "Wysoka mobilność pozwala na szybkie manewry flankujące."
       },
       {
-        "tytul": "Niska obrona i pancerz",
-        "tekst": "Obrona 2 i pancerz 2 czynią ją podatną na kontratak mimo wysokiego ataku."
+        "tytul": "Obrona 8 i pancerz 6",
+        "tekst": "Bazowa Obrona 8 i pancerz 6 opisują parametry w karcie; wynik walki może zależeć od modyfikatorów."
       }
     ]
   },
@@ -651,8 +651,8 @@
         "tekst": "Miażdżąca przewaga nad jednostkami dystansowymi, podobnie jak u rydwanu."
       },
       {
-        "tytul": "Pancerz 4",
-        "tekst": "Wyższy pancerz niż u rydwanu (2) pozwala lepiej znosić kontratak po szarży."
+        "tytul": "Pancerz 8",
+        "tekst": "Pancerz 8 — więcej niż bazowe 6 u Rydwanu (woły)."
       }
     ]
   },
@@ -1236,7 +1236,7 @@
       },
       {
         "tytul": "Niski koszt (16 pieniędzy)",
-        "tekst": "Rekompensuje niski Atak 3, pozwalając wystawiać liczne oddziały tanim kosztem."
+        "tekst": "Rekompensuje bazowy Atak 5, pozwalając wystawiać liczne oddziały tanim kosztem."
       }
     ]
   },
@@ -1892,8 +1892,8 @@
         "tekst": "Solidny zasięg i zapas amunicji dzięki łukowi dwuwypukłemu (self bow)."
       },
       {
-        "tytul": "Obrona 6",
-        "tekst": "Najwyższa obrona wśród jednostek dystansowych tej grupy."
+        "tytul": "Obrona 2",
+        "tekst": "Bazowa Obrona w zwarciu wynosi 2."
       }
     ]
   },
@@ -1966,7 +1966,7 @@
       },
       {
         "tytul": "Atak dystansowy z rydwanu",
-        "tekst": "Oprócz uderzenia wręcz (6) zadaje obrażenia na dystans (atak dystansowy 4, zasięg 3, 14 pocisków), łącząc mobilność z ostrzałem."
+        "tekst": "Oprócz obrażeń broni 10 zadaje bazowy atak dystansowy 10 (zasięg 3, 14 pocisków)."
       }
     ]
   },
@@ -2176,8 +2176,8 @@
     "Opis": "Egipska jednostka łucznicza rekrutowana z Nubii, wysuwana na dystans, by osłabiać wroga ostrzałem przed starciem wręcz.",
     "Top3": [
       {
-        "tytul": "Najwyższy atak dystansowy w partii (7)",
-        "tekst": "Atak dystansowy 7 to unikalne maksimum wśród tych 13 jednostek — najsilniejszy ostrzał."
+        "tytul": "Bazowy atak dystansowy 6",
+        "tekst": "Atak dystansowy 6 to wartość bazowa tej jednostki."
       },
       {
         "tytul": "Najdłuższy zasięg (5 heksów)",
@@ -2326,8 +2326,8 @@
         "tekst": "Uderzenie 10 to unikalne maksimum wśród tych 13 jednostek — najsilniejszy pojedynczy cios."
       },
       {
-        "tytul": "190 zdrowia — remis z Rydwanem Shang",
-        "tekst": "Najwyższa wytrzymałość w partii, ale dokładnie taką samą (190) ma też Rydwan Shang — to nie unikalne maksimum."
+        "tytul": "112 HP",
+        "tekst": "Bazowe zdrowie wynosi 112 HP."
       },
       {
         "tytul": "Bonus vs Distance/Slinger 50%",
@@ -2760,8 +2760,8 @@
     "Opis": "Chiński piechur epoki brązu z dynastii Shang, uzbrojony w halabardę do walki wręcz.",
     "Top3": [
       {
-        "tytul": "Atak 7 — remis z Wojownikiem Sherden",
-        "tekst": "Atak 7 to druga najwyższa wartość w partii, taka sama jak u Wojownika Sherden."
+        "tytul": "Atak 6",
+        "tekst": "Bazowy Atak 6; tekst nie zakłada rankingu w grupie."
       },
       {
         "tytul": "Pancerz 4 — przewaga nad Wojownikiem Sherden",
@@ -2837,8 +2837,8 @@
         "tekst": "Najwyższa wytrzymałość w partii, dzielona wyłącznie z Rydwanem sumeryjskim."
       },
       {
-        "tytul": "Obrona 2 — najniższa w partii, remis z dwoma rydwanami",
-        "tekst": "Taką samą, najniższą w tej partii obronę mają Rydwan egipski i Rydwan mykeński."
+        "tytul": "Obrona 10",
+        "tekst": "Bazowa Obrona wynosi 10."
       },
       {
         "tytul": "Bonus vs Distance/Slinger 50%",
@@ -3049,8 +3049,8 @@
     "Opis": "Elitarna przyboczna gwardia celtyckiego wodza, złożona z wojowników związanych przysięgą wierności aż po śmierć.",
     "Top3": [
       {
-        "tytul": "Identyczne parametry bojowe co Gaesatae",
-        "tekst": "Atak 8, Uderzenie 6 i Obrona 5 są dokładnie takie same jak u Gaesatae — remis wprost we wszystkich trzech statystykach walki."
+        "tytul": "Parametry bazowe: Atak 7, obrażenia broni 5, Obrona 2",
+        "tekst": "Karta pokazuje bazowy Atak 7, obrażenia broni 5 i Obronę 2; modyfikatory jednostki są odrębne."
       },
       {
         "tytul": "Niższe Health (44) niż Gaesatae (110)",
@@ -3418,8 +3418,8 @@
     "Opis": "Ulepszona wersja Taranu z okutą brązem głowicą, jeszcze skuteczniej burząca mury i bramy oblężonych miast.",
     "Top3": [
       {
-        "tytul": "Przebicie 10 — najwyższe w całej tej partii",
-        "tekst": "Wartość Przebicie 10 jest najwyższa spośród wszystkich 13 jednostek tej partii (drugie miejsce zajmuje Taran z Przebiciem 8)."
+        "tytul": "Przebicie 1",
+        "tekst": "Bazowe Przebicie wynosi 1; tekst nie zakłada rankingu w grupie."
       },
       {
         "tytul": "wallAttack 18 — najwyższe wśród 4 jednostek oblężniczych tej partii",
@@ -3784,8 +3784,8 @@
     "Opis": "Elitarna, szybka konnica szturmowa Asyrii, uderzająca lancą z impetem, lecz krucha przy bezpośrednim kontrataku.",
     "Top3": [
       {
-        "tytul": "Atak 10 i Uderzenie 12 — oba remisują z najwyższymi wartościami w tej partii",
-        "tekst": "Atak 10 remisuje z Berserkerem germańskim, a Uderzenie 12 remisuje z Taranem okutym — obie to najwyższe wartości wśród 13 jednostek tej partii."
+        "tytul": "Atak 18 i obrażenia broni 16",
+        "tekst": "Bazowy Atak 18 i obrażenia broni 16 to odrębne pola karty."
       },
       {
         "tytul": "Ruch 4 heksy — remis z Rydwanem celtyckim, najwyższy w tej partii",
@@ -3858,12 +3858,12 @@
         "tekst": "20 pocisków — najwyższa wartość spośród 12 jednostek tej partii, bez remisu (drugie miejsce: Łucznik asyryjski, 14)."
       },
       {
-        "tytul": "Silny ostrzał, krótki zasięg",
-        "tekst": "Atak dystansowy 6 przy zasięgu 2 heksów — remis z Łucznikiem asyryjskim pod względem siły ostrzału, ale przy o połowę krótszym zasięgu (Łucznik ma 4)."
+        "tytul": "Atak dystansowy 12",
+        "tekst": "Bazowy atak dystansowy wynosi 12."
       },
       {
-        "tytul": "Krucha w zwarciu",
-        "tekst": "Obrona 3 — najniższa wartość w całej partii, remis z Rydwanem Kapadokijskim; dodatkowo dzieli z nim i z Jeźdźcem z oszczepami identyczny zestaw bonusów konnicy (Offensive +25%, Distance i Slinger +50%)."
+        "tytul": "Obrona 4",
+        "tekst": "Bazowa Obrona wynosi 4."
       }
     ]
   },
@@ -4072,8 +4072,8 @@
         "tekst": "Bonus vs Offensive 25%, vs Distance i vs Slinger po 50% — identyczny zestaw jak u pozostałych dwóch jednostek konnych tej partii (remis trójstronny)."
       },
       {
-        "tytul": "Słaby komponent strzelecki",
-        "tekst": "Atak dystansowy 2 przy 5 pociskach — najsłabszy ostrzał spośród jednostek z atakiem dystansowym w tej partii (Konnica i Łucznik asyryjski mają po 6)."
+        "tytul": "Atak dystansowy 14",
+        "tekst": "Bazowy atak dystansowy wynosi 14; tekst nie klasyfikuje go jako najsłabszego."
       }
     ]
   },
@@ -4204,8 +4204,8 @@
     "Opis": "Podstawowa piechota cywilizacji doliny Indusu, o wyrównanych statystykach ataku i obrony.",
     "Top3": [
       {
-        "tytul": "Zrównoważony profil",
-        "tekst": "Atak 7 i Obrona 7 — brak wyraźnej przewagi w żadną stronę, w przeciwieństwie np. do Strażnika bram Harappy (Obrona 9 przy Ataku 6)."
+        "tytul": "Atak 6 i Obrona 5",
+        "tekst": "Bazowy Atak 6 i Obrona 5 nie są wartościami równymi."
       },
       {
         "tytul": "Bonus vs Mount 50%",
@@ -4484,8 +4484,8 @@
     "Opis": "Elitarna żelazna gwardia pałacowa Hetytów, jedna z najsilniejszych jednostek tej partii pod względem ogólnej mocy bojowej.",
     "Top3": [
       {
-        "tytul": "Najwyższy Atak w partii",
-        "tekst": "Atak 9 — remis tylko z Gwardią Ishtar; pozostałe jednostki tej partii mają najwyżej 8."
+        "tytul": "Atak 7",
+        "tekst": "Bazowy Atak wynosi 7."
       },
       {
         "tytul": "Najwyższe Health, z remisem",
@@ -4624,8 +4624,8 @@
     "Opis": "Standardowy piechur babiloński uzbrojony w khopesh, bazowa jednostka miecznicza tej cywilizacji.",
     "Top3": [
       {
-        "tytul": "Zrównoważony profil bojowy",
-        "tekst": "Atak 7 i Obrona 7 — remis z Piechotą induską pod względem obu tych wartości."
+        "tytul": "Atak 6 i Obrona 5",
+        "tekst": "Bazowy Atak 6 i Obrona 5; wartości są równe wartościom Piechoty induskiej."
       },
       {
         "tytul": "Health 24",
@@ -4694,8 +4694,8 @@
     "Opis": "Zbalansowana ciężka piechota Babilonu, silna zarówno w ataku, jak i w obronie, zastępująca podstawowego Wojownika z mieczem i tarczą.",
     "Top3": [
       {
-        "tytul": "Wysoka Obrona, ale nie najwyższa",
-        "tekst": "Obrona 8 — czwarta wartość w partii, niżej niż Mur tarcz Sargonid (10) oraz Thorakites i Evocati (po 9)."
+        "tytul": "Obrona 7",
+        "tekst": "Bazowa Obrona wynosi 7."
       },
       {
         "tytul": "Atak 6 — remis z Wojownikiem z żelaznym khopesh",
@@ -4768,8 +4768,8 @@
         "tekst": "Tyrski miecznik, Gwardia Tyreńska i Gwardzista z champi mają po 7 ataku; Evocati i Miecznik galijski mają po 8."
       },
       {
-        "tytul": "Niska Obrona",
-        "tekst": "Obrona 6 — remis z Wojownikiem fenickim, druga najniższa wartość w partii (niżej jest tylko Miecznik galijski z Obroną 5)."
+        "tytul": "Obrona 3",
+        "tekst": "Bazowa Obrona wynosi 3."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
@@ -4974,8 +4974,8 @@
     "Opis": "Grecka średniozbrojna piechota z tarczą thureos, długą włócznią i oszczepami. W bitwie najpierw rzuca wszystkie oszczepy, potem walczy wręcz; zastępuje Wojownika z mieczem i tarczą i stawia na wytrzymałość kosztem mobilności. Zasięg wręcz: 1; rzut: siła 4, 2 pociski; po wyczerpaniu pocisków walczy wręcz.",
     "Top3": [
       {
-        "tytul": "Wysoka Obrona, z remisem",
-        "tekst": "Obrona 9 — remis z Evocati, druga wartość w partii; wyżej jest tylko Mur tarcz Sargonid (10)."
+        "tytul": "Obrona 8",
+        "tekst": "Bazowa Obrona wynosi 8."
       },
       {
         "tytul": "Bonus vs Mount 50%",
@@ -5394,12 +5394,12 @@
     "Opis": "Ofensywna galijska piechota z długim mieczem, remisująca o najwyższy atak w tej partii (z Evocati) kosztem najsłabszej obrony.",
     "Top3": [
       {
-        "tytul": "Najwyższy Atak, z remisem",
-        "tekst": "Atak 9 — remis z Evocati, najwyższa wartość w partii."
+        "tytul": "Atak 8",
+        "tekst": "Bazowy Atak wynosi 8."
       },
       {
-        "tytul": "Najniższa Obrona w partii",
-        "tekst": "Obrona 5 — najniższa wartość spośród wszystkich 11 jednostek tej partii, bez remisu."
+        "tytul": "Obrona 2",
+        "tekst": "Bazowa Obrona wynosi 2."
       },
       {
         "tytul": "Wysoki Ruch",
