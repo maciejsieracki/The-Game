@@ -50,7 +50,7 @@ const AI: u64 = 2;
 const WARRIOR: u64 = 1;
 
 fn session_bridge() -> EngineBridge<CivEngineAdapter> {
-    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     bridge
         .handle(BridgeRequest::new(
             "create",
@@ -503,7 +503,7 @@ fn h_pola_ramki_scenariusza_startowego() {
 
 /// Dwa stosy: dwie jednostki gracza na jednym heksie (plakietka x2) i wrog poza widokiem (filtr mgly).
 fn two_stacks_state() -> PlayableState {
-    let mut state = PlayableGame::new(StartGameParams::default())
+    let mut state = PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("scenariusz")
         .state()
         .clone();
@@ -650,7 +650,7 @@ fn city(id: u64, owner: u64, x: u16, y: u16) -> PlayableCity {
 }
 
 fn start_state() -> PlayableState {
-    PlayableGame::new(StartGameParams::default())
+    PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("scenariusz")
         .state()
         .clone()

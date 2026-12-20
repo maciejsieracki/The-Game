@@ -25,7 +25,7 @@ const HUMAN: u64 = 1;
 const AI: u64 = 2;
 
 fn session_bridge() -> EngineBridge<CivEngineAdapter> {
-    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     bridge
         .handle(BridgeRequest::new(
             "create",
@@ -158,7 +158,7 @@ fn promien_startu_z_trudnosci_wg_pinu() {
         ("easy", 10.0),
         ("hard", 5.0),
     ] {
-        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
         bridge
             .handle(BridgeRequest::new(
                 "create",
@@ -436,7 +436,7 @@ fn mock_adapter_odrzuca_zapytanie_warstw() {
 
 #[test]
 fn execute_get_render_layers_bezposrednio_kumuluje_i_zwraca_niezmieniony_stan() {
-    let mut adapter = CivEngineAdapter::default();
+    let mut adapter = CivEngineAdapter::with_fixture_map();
     adapter
         .execute(EngineCommand::CreateSession {
             params: StartGameParams::default(),

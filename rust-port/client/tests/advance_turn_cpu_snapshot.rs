@@ -29,7 +29,7 @@ fn read_map(
 
 #[test]
 fn advance_turn_snapshot_matches_cpu_inputs_on_the_same_map() {
-    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    let mut game = PlayableGame::new_with_fixture_map(StartGameParams::default()).expect("new game");
     let turn_before = game.state().turn;
     let session_id = game.state().session_id.clone();
     // A non-default reveal value makes dropping the original reveal visible at the CPU seam.

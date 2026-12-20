@@ -37,7 +37,7 @@ const SECOND: u64 = 5;
 
 /// Scenariusz startowy na rowninach (stolica (1,1)), z druga jednostka gracza w (4,3).
 fn state() -> PlayableState {
-    let mut state = PlayableGame::new(StartGameParams::default())
+    let mut state = PlayableGame::new_with_fixture_map(StartGameParams::default())
         .expect("scenariusz")
         .state()
         .clone();
@@ -390,7 +390,7 @@ fn reselected_without_hover() -> RenderUiParams {
 /// Most: `GetRenderFrame` z flaga w JSON daje przywrocone zaznaczenie przy otwartym panelu.
 #[test]
 fn most_get_render_frame_z_flaga() {
-    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
     bridge
         .handle(BridgeRequest::new(
             "create",
