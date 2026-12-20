@@ -9,7 +9,26 @@ Uruchomienie natywnej aplikacji wymaga zgody właściciela; samo repo nic nie bu
 ## Wymagania
 
 - Linux z `Xvfb`, `tauri-driver` (2.2.0), `WebKitWebDriver` i `node` (>= 22) w PATH.
-- Zbudowana binarka Tauri (np. `cargo build` / `cargo tauri build` w `src-tauri`), wskazana przez `NATIVE_APP`.
+- Binarka Tauri z WBUDOWANYM frontendem (sekcja „Budowa binarki do próby”), wskazana przez `NATIVE_APP`.
+
+## Budowa binarki do próby
+
+Zwykły `cargo build` (debug) bez cechy `tauri/custom-protocol` ładuje `devUrl` z `tauri.conf.json`
+(`http://127.0.0.1:1420`), a nie wbudowany frontend — okno pokazuje „Could not connect to 127.0.0.1”
+(próba 1 z NATIVE-HARNESS-B). Budowa w dwóch krokach:
+
+```bash
+# 1. frontend do frontend-v2/dist (z katalogu src-tauri/frontend-v2; wymaga npm ci)
+npx vite build
+# 2. binarka z wbudowanym frontendem (z katalogu src-tauri)
+cd .. && CARGO_TARGET_DIR=/ścieżka/do/target cargo build --locked --features tauri/custom-protocol
+```
+
+Alternatywa: `cargo tauri build` (tauri-cli 2.11.5; sam woła `npm run build` z `beforeBuildCommand`).
+Binarka: `$CARGO_TARGET_DIR/debug/civ-desktop` (domyślnie `src-tauri/target/debug/civ-desktop`;
+po `cargo build --release`/`cargo tauri build` — `release/civ-desktop`). Tę ścieżkę podaj jako `NATIVE_APP`.
+Jeśli mimo to binarka ładuje devUrl, `run-newgame.mjs` kończy próbę (rc=1) komunikatem
+„binarka ładuje devUrl — zbuduj z custom-protocol” zamiast ogólnego „brak przycisku”.
 
 ## Użycie
 
@@ -25,7 +44,8 @@ Zmienne środowiskowe: `NATIVE_APP` (wymagana), `NATIVE_OUT`, `NATIVE_DISPLAY` (
 
 `run.sh` sprawdza binarkę i narzędzia PRZED startem jakiegokolwiek procesu (brak binarki: komunikat
 „brak binarki”, rc=2), startuje Xvfb i tauri-driver, uruchamia `run-newgame.mjs` i na wyjściu
-(trap EXIT/INT/TERM) zabija procesy, które sam wystartował.
+(trap EXIT; INT/TERM kończą skrypt przez `exit`, więc też sprzątają) zabija procesy, które sam wystartował.
+Po starcie Xvfb `run.sh` sprawdza, czy proces żyje (zajęty display → komunikat i rc=1, bez dalszych procesów).
 `run-newgame.mjs` można też uruchomić bezpośrednio, gdy tauri-driver już działa:
 `node run-newgame.mjs <binarka> <katalog-wyjścia>` (`NATIVE_DRIVER_URL`, domyślnie `http://127.0.0.1:4444`).
 
@@ -44,6 +64,7 @@ Kod wyjścia: 0 = PASS, 1 = FAIL lub błąd w trakcie próby, 2 = brak binarki/n
 
 ## Artefakty wyjściowe
 
+Domyślny katalog wyjścia `out-<znacznik czasu>` jest w `.gitignore` (frontend-v2).
 `run.log`, `ipc.json`, `svg.json`, `page.txt`, `screen.png`, `xvfb.log`, `tauri-driver.log`.
 
 ## Znane ograniczenia
@@ -53,3 +74,9 @@ Kod wyjścia: 0 = PASS, 1 = FAIL lub błąd w trakcie próby, 2 = brak binarki/n
 - Zdarzenia `engine_state_changed` nie są zbierane (tylko wywołania `ipc:` przez `fetch`).
 - Klikanie po widocznym `textContent` przycisków (polskie etykiety) — zmiana tekstów UI wymaga aktualizacji skryptu.
 - Port 4444 i display `:99` muszą być wolne; zajęte kończą próbę błędem w `xvfb.log` / `tauri-driver.log`.
+
+## Testy narzędzia (bez uruchamiania aplikacji)
+
+`node --test tools/native-harness/detect-devurl.test.mjs` (rozpoznawanie strony „Could not connect”),
+`node --check tools/native-harness/run-newgame.mjs`, `bash -n tools/native-harness/run.sh`;
+bez `NATIVE_APP` skrypt kończy się rc=2.

@@ -6,6 +6,7 @@
 //   albo env NATIVE_APP / NATIVE_OUT; adres tauri-driver: NATIVE_DRIVER_URL (domyślnie http://127.0.0.1:4444).
 // Kod wyjścia: 0 = PASS, 1 = FAIL/błąd, 2 = błąd użycia lub brak binarki.
 import fs from 'node:fs';
+import { isDevUrlFailure, DEVURL_MESSAGE } from './detect-devurl.mjs';
 const APP = process.argv[2] || process.env.NATIVE_APP;
 const OUT = process.argv[3] || process.env.NATIVE_OUT;
 if (!APP) { console.error('BŁĄD UŻYCIA: brak binarki (argument 1 lub NATIVE_APP)'); process.exit(2); }
@@ -25,7 +26,14 @@ try {
   sid = s.sessionId; note('webdriver session ' + sid);
   const exec = (script, args = []) => j('POST', `/session/${sid}/execute/sync`, { script, args });
   const execA = (script, args = []) => j('POST', `/session/${sid}/execute/async`, { script, args });
-  for (let i = 0; i < 60; i++) { const ok = await exec('return !!(window.__TAURI_INTERNALS__ && document.querySelector("#app button"))'); if (ok) break; await sleep(500); }
+  // Wczesne wykrycie: binarka zbudowana bez custom-protocol ładuje devUrl (127.0.0.1:1420) i pokazuje stronę błędu.
+  const devUrlFailure = async () => isDevUrlFailure(...(await exec('return [document.body ? document.body.innerText : "", document.title, location.href]')));
+  for (let i = 0; i < 60; i++) {
+    const ok = await exec('return !!(window.__TAURI_INTERNALS__ && document.querySelector("#app button"))'); if (ok) break;
+    if (await devUrlFailure()) throw new Error(DEVURL_MESSAGE);
+    await sleep(500);
+  }
+  if (await devUrlFailure()) throw new Error(DEVURL_MESSAGE);
   await exec(`window.__ipcLog=[];const of=window.fetch.bind(window);window.fetch=async(u,o)=>{const url=String(u&&u.url||u);if(!url.startsWith('ipc:'))return of(u,o);const e={t:Date.now(),url,body:o&&typeof o.body==='string'?o.body:String(o&&o.body)};window.__ipcLog.push(e);const r=await of(u,o);try{e.status=r.status;e.res=await r.clone().text()}catch(x){e.res='ERR '+x};return r};return true;`);
   note('IPC owinięte');
   const clickText = (txt) => exec(`const b=[...document.querySelectorAll('button')].find(x=>!x.disabled && x.textContent.includes(arguments[0])); if(!b) return false; b.click(); return true;`, [txt]);
