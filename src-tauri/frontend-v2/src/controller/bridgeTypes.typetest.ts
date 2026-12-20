@@ -578,6 +578,7 @@ export type _NarrowResponse = Expect<
       sessionGeneration?: number;
       siegeBattle?: SiegeBattlePayload;
       saveGame?: string;
+      newGameCatalog?: NewGameCatalogDto;
     }
   >
 >;
@@ -596,6 +597,7 @@ export const CATALOG_RESPONSE_LITERAL = {
   },
 } satisfies EngineBridgeResponse;
 export type _NarrowSiege = Expect<Equal<BridgeResponse['siegeBattle'], SiegeBattlePayload | undefined>>;
+export type _NarrowCatalog = Expect<Equal<BridgeResponse['newGameCatalog'], NewGameCatalogDto | undefined>>;
 export type _NarrowSave = Expect<Equal<BridgeResponse['saveGame'], string | undefined>>;
 export type _BridgeError = Expect<
   Equal<BridgeError, { code: BridgeErrorCode; message: string; siegeBattle?: SiegeBattleErrorDto }>

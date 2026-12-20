@@ -24,6 +24,7 @@ export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
 // Mapowanie HexCoord ↔ PositionDto: NIE_ZMIERZONO (P5-0 §10 pkt 5).
 import type { EngineCommand } from './bridgeTypes';
 import type { SiegeBattleErrorDto, SiegeBattlePayload } from './bridgeTypes';
+import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
   EngineBridgeResponse,
   EngineBridgeResult,
@@ -84,8 +85,9 @@ export interface BridgeRequest<C = EngineCommand> {
 /**
  * Koperta `BridgeResponse` zawężona do `result.kind = 'state'` (ścieżka `getView`/atrapy MOCK).
  * Pełny `BridgeResult` (także `render_layers`/`render_map`/`render_frame`) = `EngineBridgeResponse`
- * w `bridgeTypes.ts`. Pola rodzeństwa `siegeBattle?` (komendy bitwy) i `saveGame?` (`SaveGame`)
- * towarzyszą wyłącznie `result.kind = 'state'` (`bridge.rs` D-WIRB-5), więc są i tutaj.
+ * w `bridgeTypes.ts`. Pola rodzeństwa `siegeBattle?` (komendy bitwy), `saveGame?` (`SaveGame`) i
+ * `newGameCatalog?` (`GetNewGameCatalog`, bridge.rs ~l. 1098-1108) towarzyszą wyłącznie
+ * `result.kind = 'state'` (`bridge.rs` D-WIRB-5), więc są i tutaj.
  */
 export interface BridgeResponse<S = unknown> {
   contractVersion: number;
@@ -95,6 +97,8 @@ export interface BridgeResponse<S = unknown> {
   sessionGeneration?: number;
   siegeBattle?: SiegeBattlePayload;
   saveGame?: string;
+  /** `GetNewGameCatalog` → `new_game_catalog: Option<NewGameCatalogDto>` (`skip_serializing_if`, więc opcjonalne). */
+  newGameCatalog?: NewGameCatalogDto;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */
