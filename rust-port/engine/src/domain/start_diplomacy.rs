@@ -67,7 +67,7 @@ pub fn apply_credibility_d4_to_relation(
     Relation {
         trust: first_contact_trust_d4(relation.trust, credibility_a, credibility_b),
         respect: relation.respect,
-        status: relation.status.clone(),
+        status: relation.status,
     }
 }
 

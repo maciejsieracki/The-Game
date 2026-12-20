@@ -577,6 +577,7 @@ pub fn tick_camps(
 ///
 /// This composes the existing pure rules only. Callers remain responsible for
 /// supplying authoritative snapshots and applying the returned camp/unit data.
+#[allow(clippy::too_many_arguments)] // sygnatura 1:1 z wersją webową (pin 07d2fbd72)
 pub fn spawn_and_tick_land_camps(
     map: &BarbarianMap,
     existing: &[BarbCamp],

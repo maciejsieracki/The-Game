@@ -358,7 +358,7 @@ fn kolejne_komendy_po_wczytaniu_daja_ten_sam_wynik_bajt_w_bajt() {
         EngineCommand::SaveGame,
     ];
     // `sessionGeneration` to tozsamosc instancji sesji (kazda ma wlasna, CIV3-08), nie tresc gry: poza porownaniem.
-    let mut answer = |bridge: &mut EngineBridge<CivEngineAdapter>, cmd: &EngineCommand| {
+    let answer = |bridge: &mut EngineBridge<CivEngineAdapter>, cmd: &EngineCommand| {
         let response = send(bridge, cmd.clone()).map(|mut d| {
             d.response.session_generation = None;
             d.response

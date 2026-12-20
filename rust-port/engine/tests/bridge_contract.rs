@@ -865,8 +865,7 @@ fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
                     civ_selected_epoch_id,
                 },
             ))
-            .err()
-            .expect("half-present availability inputs are rejected");
+            .expect_err("half-present availability inputs are rejected");
         assert_eq!(error.code, BridgeErrorCode::EngineRejected);
     }
 }
