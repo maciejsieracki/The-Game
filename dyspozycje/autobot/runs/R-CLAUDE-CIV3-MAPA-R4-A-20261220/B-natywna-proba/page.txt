@@ -1,0 +1,26 @@
+Sesja utworzona przez Rust
+sessionId: rzymianie-633626
+Cywilizacja ID (odpowiedź Rust): rzymianie
+Cywilizacja (odpowiedź Rust): Rzymianie
+Tura: 1
+Rust zwrócił mapę 8 × 5 (40 kafli).
+RenderClient odebrał mapę 8 × 5 i pierwszą ramkę tury 1 dla sessionGeneration 1.
+Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.
+
+Dane mapy i pierwszej ramki RenderClient
+Ustawienia oznaczone przez Rust jako niewykonywane
+rivals:NOT_IMPLEMENTED
+difficulty:NOT_IMPLEMENTED
+speed:NOT_IMPLEMENTED
+worldType:NOT_IMPLEMENTED
+typSwiata:NOT_IMPLEMENTED
+mapQuality:NOT_IMPLEMENTED
+renderQuality:NOT_IMPLEMENTED
+mapDetailQuality:NOT_IMPLEMENTED
+civTypesCount:NOT_IMPLEMENTED
+cityStatesCount:NOT_IMPLEMENTED
+worldDensity:NOT_IMPLEMENTED
+landFractionPercent:NOT_IMPLEMENTED
+advanced:NOT_IMPLEMENTED
+selectedAiCivIds:NOT_IMPLEMENTED
+villageRewardsEnabled:NOT_IMPLEMENTED
