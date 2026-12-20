@@ -295,8 +295,8 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "e655e3f0e1c80a078649f51b2ea5adecec7847bdeba6e288e291ff40dd308084",
-      "bytes": 134821,
+      "sha256": "494454eb2742f49b06c1c72163002fb12a00c0d47bcaae60d269414388d6a06b",
+      "bytes": 135363,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
@@ -815,7 +815,47 @@
         ],
         [
           "+",
-          "  const border = kolorHex ? `border-color:${escHtml(kolorHex)};` : '';"
+          "  const border = civMedallionBorderDecl(kolorHex);"
+        ],
+        [
+          "+",
+          "  const v = typeof kolorHex === 'string' ? kolorHex.trim() : '';"
+        ],
+        [
+          "+",
+          "  return /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(v) ? `border-color:${v};` : '';"
+        ],
+        [
+          "+",
+          " * Deklaracja `border-color` medalionu cywilizacji. `kolorHex` pochodzi z katalogu Rust (nie jest zaufany):"
+        ],
+        [
+          "+",
+          " * do atrybutu `style` trafia wyłącznie ścisły `#rrggbb` / `#rgb`. Web (pin 07d2fbd72) nie waliduje wartości —"
+        ],
+        [
+          "+",
+          " * wstawia ją wprost; fallback dla wartości niepoprawnej = brak deklaracji (jak dla pustego `kolorHex`)."
+        ],
+        [
+          "+",
+          " */"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "/**"
+        ],
+        [
+          "+",
+          "export function civMedallionBorderDecl(kolorHex?: string): string {"
+        ],
+        [
+          "+",
+          "}"
         ],
         [
           "+",
