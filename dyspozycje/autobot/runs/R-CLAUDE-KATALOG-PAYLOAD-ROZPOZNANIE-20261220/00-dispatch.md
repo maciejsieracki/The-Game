@@ -1,0 +1,7 @@
+# Dispatch — R-CLAUDE-KATALOG-PAYLOAD-ROZPOZNANIE-20261220 (rozpoznanie, tylko odczyt, jednoczęściowe) · runda 1/5
+Źródło: RENDER-PAYLOAD-ROZPOZNANIE §6 (RENDER-PAYLOAD-C/D): `get_new_game_catalog` wysyłany ~9× po ~1,35 MB (12,25 MB) w kreatorze; `create_session` 1,3 MB (`state.map.tiles`). Modele: SONNET.
+BAZA: rust-port-wip/civ3-claude-20261220 = SHA commitu tego dispatchu.
+GOAL: (D) dlaczego katalog kreatora ma ~1,35 MB (co w nim jest — np. mapa podglądu? pełne dane cywilizacji?), ile razy i przy jakich zdarzeniach front go pobiera (`src-tauri/frontend-v2/src/**`, `bridge.rs` catalog ~:466-560,1064), jak web (pin 07d2fbd72) to robi (czy w ogóle liczy katalog/podgląd w kreatorze i kiedy); (C) kto zależy od `state.map.tiles` w odpowiedzi create_session (front, testy bridge_contract/p4_save_load_bridge, zapis). Zmierz rozkład pól (skrypt jednorazowy w runDir). Wynik: tabela, propozycje (cache frontu, delta, osobna komenda podglądu, pomijanie tiles w odpowiedzi) z zyskiem/ryzykiem, plan A/B z allowlistami, ewentualne pytania ABC (bez decyzji progów).
+ALLOWLISTA: tylko `dyspozycje/autobot/runs/R-CLAUDE-KATALOG-PAYLOAD-ROZPOZNANIE-20261220/10-rozpoznanie.md`. Env cargo: `CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/civ3-target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0`.
+Kryteria końca: liczby lub NIE_ZMIERZONO z powodem; plik:linia; `git diff --check`.
+Commit w worktree (autor Claude <noreply@anthropic.com>, ostatnia linia tylko `Claude-Session: https://claude.ai/code/session_01Eq7NKGj1PasjUCd7VCtYbZ`). Bez push/merge/PR.
