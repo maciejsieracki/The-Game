@@ -1,2 +1,0 @@
-git diff --check c8782b58d HEAD -- . ':(exclude)<ten plik>'  (pusty wynik = brak bialych znakow na koncu linii / konfliktow)
-EXIT=0

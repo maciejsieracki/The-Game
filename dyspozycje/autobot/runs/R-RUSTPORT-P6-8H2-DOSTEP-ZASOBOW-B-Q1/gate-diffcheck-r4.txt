@@ -1,2 +1,0 @@
-# git diff --cached --check (zakres: pliki commitu kodu runda 4)
-EXIT=0

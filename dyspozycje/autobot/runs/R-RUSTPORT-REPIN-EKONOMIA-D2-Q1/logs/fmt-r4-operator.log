@@ -1,4 +1,0 @@
-$ cargo fmt --all -- --check
-(brak wyjscia = zgodne)
-
-EXIT=0

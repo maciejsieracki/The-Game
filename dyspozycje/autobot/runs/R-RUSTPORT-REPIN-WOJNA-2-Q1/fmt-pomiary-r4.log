@@ -1,1 +1,0 @@
-EXIT=0 (cargo fmt --all -- --check, bez wyjscia = zgodne)

@@ -1,0 +1,6 @@
+Odbierz materiały tylko do odczytu, bez START. Są w publicznym repo maciejsieracki/The-Game na gałęzi handoff/tauri-claude-2026-12-20: https://github.com/maciejsieracki/The-Game/tree/handoff/tauri-claude-2026-12-20. To gałąź wyłącznie do przekazania plików, nie gałąź do scalenia ani baza kodu gry.
+
+Otwórz TAURI-PISMO-ZDAWCZE.md i pobierz cztery pliki: CIV1-HANDOFF.zip, CIV2-HANDOFF.zip, CIV3-HANDOFF.zip, CIV4-HANDOFF.zip. Rozpakuj je osobno do katalogu roboczego na materiały, nie do checkoutu produktu. Przeczytaj HANDOFF i MANIFEST.txt w każdej paczce. Policz SHA-256 oraz rozmiary plików i porównaj z manifestami. CIV3 ma również oryginalny manifest w test-only/. Nie podstawiaj main ani F1005 jako bazy, nie duplikuj przyrostu sesji CIV2 na finalnym CIV1, nie łącz test-only, łącznika ani mapy R4 w jeden tor. Nie odtwarzaj braków.
+
+Oddaj jeden raport z czterema wierszami: CIV1–CIV4 | kompletność i wynik kontroli SHA-256 | dokładna baza i oczekiwane tree z manifestu (odróżnij od faktycznie odtworzonego; tu nie odtwarzasz) | BRAK/NIEZGODNOŚĆ i czy blokuje dalsze działanie. Dopisz: ODBIÓR TYLKO DO ODCZYTU; START NIE. Nie nakładaj patchy, nie zmieniaj kodu, nie uruchamiaj testów, builda, CI ani agentów, nie pushuj, nie twórz PR i nie wdrażaj. Zatrzymaj się po raporcie i czekaj na moje osobne polecenie.
+

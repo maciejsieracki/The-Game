@@ -1,4 +1,0 @@
-$ git diff --check
-EXIT=0
-$ git diff --cached --check
-EXIT=0
