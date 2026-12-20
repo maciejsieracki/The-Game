@@ -2,6 +2,7 @@
 //! (web `generujSwiat`, pin `07d2fbd72`: `gra/src/map/generator.ts:837-851`), nie z placeholdera LCG.
 
 use civ_engine::domain::map_generator::{generate_map, Terrain, WorldType};
+use civ_engine::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use civ_engine::domain::mapgen::params::menu_label_to_dims;
 use civ_engine::domain::playable_map_gen::{
     generate_session_map, playable_terrain_of, session_map_dimensions, world_type_of,
@@ -90,11 +91,60 @@ fn ta_sama_para_seed_i_params_daje_identyczna_sesje_a_inny_seed_inna_mape() {
 }
 
 #[test]
-fn seed_zero_jest_normalizowany_jak_web_i_generator() {
-    let zero = PlayableGame::new(params("Malenki", 0)).expect("zero");
-    let default = PlayableGame::new(params("Malenki", 42)).expect("42");
-    assert_eq!(zero.state().map, default.state().map);
-    assert_eq!(zero.state().params.seed, 42);
+fn seed_zero_losuje_seed_jak_web_math_random_i_zapisuje_go_w_stanie() {
+    // Web `main.ts:44944`: `params.seed > 0 ? seed : Math.floor(Math.random() * 1e9)`. Rust: jawne zrodlo
+    // entropii (`new_with_entropy`), wylosowany seed zapisany w `state.params.seed`.
+    let a = PlayableGame::new_with_entropy(params("Malenki", 0), 1).expect("a");
+    let b = PlayableGame::new_with_entropy(params("Malenki", 0), 2).expect("b");
+    let a2 = PlayableGame::new_with_entropy(params("Malenki", 0), 1).expect("a2");
+    let (sa, sb) = (a.state().params.seed, b.state().params.seed);
+    assert_ne!(sa, 42, "seed 0 nie daje juz stalego 42");
+    assert_ne!(sb, 42);
+    assert_ne!(sa, sb, "inna entropia, inny seed");
+    assert!((1..1_000_000_000).contains(&sa) && (1..1_000_000_000).contains(&sb));
+    assert_eq!(a.state(), a2.state(), "ta sama entropia = ta sama sesja");
+    // Zapisany seed odtwarza dokladnie ta sama mape (seed w stanie = seed uzyty w generatorze).
+    let replay = PlayableGame::new(params("Malenki", sa)).expect("replay");
+    assert_eq!(a.state().map, replay.state().map);
+    assert_eq!(
+        a.state().cities[0].position,
+        replay.state().cities[0].position
+    );
+    // `PlayableGame::new` (zrodlo = czas systemowy) tez nie daje 42 ani 0.
+    let fresh = PlayableGame::new(params("Malenki", 0)).expect("fresh");
+    assert!(fresh.state().params.seed >= 1);
+}
+
+#[test]
+fn seed_niezerowy_jest_deterministyczny_i_zachowany_w_stanie() {
+    let a = PlayableGame::new_with_entropy(params("Malenki", 777), 1).expect("a");
+    let b = PlayableGame::new_with_entropy(params("Malenki", 777), 999).expect("b");
+    assert_eq!(a.state().params.seed, 777);
+    assert_eq!(a.state(), b.state(), "entropia nie wplywa na seed != 0");
+}
+
+#[test]
+fn stolica_to_wynik_find_best_player_start_hex_weba() {
+    // `find_best_player_start_hex` = port `startScoring.ts:102` (zgodnosc z webem: testy
+    // `p6_m10_start_scoring`); web `computeStartPlacements` (`units/setup.ts:522`) bierze ten hex jako
+    // start gracza. Sesja ma uzyc dokladnie tego hexa, gdy jest przejezdny i ma przejezdnego sasiada.
+    for (map_size, seed) in [
+        ("Malenki", 1_u32),
+        ("Malenki", 42),
+        ("Malenki", 12_345),
+        ("Mały", 7),
+    ] {
+        let (w, h) = session_map_dimensions(map_size);
+        let generated = generate_map(u32::from(w), u32::from(h), seed, WorldType::Continents)
+            .expect("generate_map");
+        let best = find_best_player_start_hex(&generated).expect("algorytm weba daje start");
+        let plan = generate_session_map(map_size, "kontynenty", seed).expect("plan");
+        assert_eq!(
+            (i32::from(plan.capital.x()), i32::from(plan.capital.y())),
+            (best.q, best.r),
+            "{map_size} seed {seed}: stolica = findBestPlayerStartHex"
+        );
+    }
 }
 
 #[test]

@@ -13,9 +13,15 @@
 //!   jest stratne (patrz [`playable_terrain_of`]), kontrakt DTO bez zmian;
 //! - rzeki (`HexTile.river`), wioski, zloza, `startPositions` (`findBestPlayerStartHex`) nie sa w stanie
 //!   sesji / nie sa przeniesione (`mapgen/starts.rs`, `villages.rs`, `deposits.rs` to puste szkielety);
-//! - pozycja startowa stolicy to deterministyczny PLACEHOLDER ([`pick_start`]), nie reguly weba.
+//! - (MAPGEN-C) stolica = `find_best_player_start_hex` (port `startScoring.ts:102`, uzywany przez web
+//!   `computeStartPlacements`, `units/setup.ts:522`); [`pick_start`] zostaje tylko jako awaryjny fallback
+//!   (web: `bestStart ?? candidates[0]`), gdy algorytm nie znajdzie pola; jednostka = sasiad stolicy
+//!   (web startuje bez jednostek, A-START-01 - sesja natywna potrzebuje jednej);
+//! - (MAPGEN-C) seed 0 = web `params.seed > 0 ? seed : Math.floor(Math.random() * 1e9)` (`main.ts:44944`):
+//!   losowanie z jawnego zrodla ([`random_session_seed`]), wynik zapisany w parametrach sesji.
 
 use crate::domain::map_generator::{generate_map, GeneratedMap, Terrain, WorldType};
+use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use crate::domain::mapgen::params::menu_label_to_dims;
 use crate::domain::mapgen::prims::HEX_DIRECTIONS;
 use crate::domain::playable::{PlayableError, PlayableMap, PlayableTerrain, PlayableTile};
@@ -113,8 +119,57 @@ pub fn generate_session_map(
     )
     .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")))?;
     let map = playable_map_from_generated(&generated)?;
-    let (capital, unit) = pick_start(&map)?;
+    let (capital, unit) = match best_start_with_neighbor(&generated, &map) {
+        Some(start) => start,
+        None => pick_start(&map)?,
+    };
     Ok(SessionMapPlan { map, capital, unit })
+}
+
+/// Web `Math.floor(Math.random() * 1e9)` (`main.ts:44944`): seed `1..=999_999_999` z jawnego `entropy`
+/// (splitmix64). Deterministyczne dla danego `entropy` - zrodlo entropii podaje wolajacy
+/// ([`fresh_entropy`]), dzieki czemu test moze podac stala. 0 z losowania webu -> w Rust 1 (0 oznacza
+/// "losuj" w DTO).
+pub fn random_session_seed(entropy: u64) -> u32 {
+    let mut z = entropy.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^= z >> 31;
+    u32::try_from(z % 1_000_000_000).unwrap_or(1).max(1)
+}
+
+/// Zrodlo entropii dla seeda 0 (czas systemowy w nanosekundach; odpowiednik `Math.random()` weba).
+pub fn fresh_entropy() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX))
+        .unwrap_or(0)
+}
+
+/// Stolica = `findBestPlayerStartHex`; musi byc przejezdna po rzutowaniu i miec przejezdnego sasiada
+/// (jednostka). Inaczej `None` -> fallback [`pick_start`].
+fn best_start_with_neighbor(
+    generated: &GeneratedMap,
+    map: &PlayableMap,
+) -> Option<(PositionDto, PositionDto)> {
+    let best = find_best_player_start_hex(generated)?;
+    let here = (best.q, best.r);
+    if !tile_at(map, here.0, here.1).is_some_and(|t| t.passable) {
+        return None;
+    }
+    let neighbor = HEX_DIRECTIONS.iter().find_map(|(dq, dr)| {
+        let (nq, nr) = (here.0 + dq, here.1 + dr);
+        tile_at(map, nq, nr)
+            .filter(|n| n.passable)
+            .map(|_| (nq, nr))
+    })?;
+    let to_dto = |(q, r): (i32, i32)| {
+        Some(PositionDto::new(
+            u16::try_from(q).ok()?,
+            u16::try_from(r).ok()?,
+        ))
+    };
+    Some((to_dto(here)?, to_dto(neighbor)?))
 }
 
 /// (odleglosc od srodka, pole stolicy, pole jednostki) w `(q, r)`.
@@ -134,8 +189,7 @@ fn tile_at(map: &PlayableMap, q: i32, r: i32) -> Option<&PlayableTile> {
     map.tiles.get(index)
 }
 
-/// PLACEHOLDER pozycji startowej (web `findBestPlayerStartHex` / `startPositions` nie jest przeniesiony,
-/// `mapgen/starts.rs` jest szkieletem): stolica = przejezdny heks ladowy NAJBLIZSZY srodka mapy
+/// FALLBACK pozycji startowej (gdy `find_best_player_start_hex` nie da przejezdnego pola z sasiadem): stolica = przejezdny heks ladowy NAJBLIZSZY srodka mapy
 /// (remis: pierwszy w kolejnosci wierszowej), ktory ma przejezdnego sasiada; jednostka = pierwszy taki
 /// sasiad wg `HEX_DIRECTIONS`. Deterministyczne, zalezne tylko od mapy.
 fn pick_start(map: &PlayableMap) -> Result<(PositionDto, PositionDto), PlayableError> {
