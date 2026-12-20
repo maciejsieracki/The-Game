@@ -82,6 +82,29 @@ fn city_name_pools() -> &'static CityNamesPoolsFile {
     DATA.get_or_init(|| parse_city_names_pools().expect("city-names-pools.json must parse"))
 }
 
+/// Pule nazw miast sesji (web `data.cityNamesPools`) - wspolne dla planu klastra i spawnu po zalozeniu miasta.
+pub fn session_city_name_pools() -> &'static CityNamesPoolsFile {
+    city_name_pools()
+}
+
+/// Odtwarza `GeneratedMap` sesji (ten sam deterministyczny generator co przy `PlayableGame::new`). Mapa sesji
+/// (`PlayableMap`) gubi gory/polar/trawe, a komenda zalozenia pierwszego miasta potrzebuje pelnego terenu
+/// (`canFoundCity`: gory, `landHexesFromMap`: bez gor i polarnych).
+pub fn regenerate_session_generated_map(
+    map_size: &str,
+    world_type_id: &str,
+    seed: u32,
+) -> Result<GeneratedMap, PlayableError> {
+    let (width, height) = session_map_dimensions(map_size);
+    generate_map(
+        u32::from(width),
+        u32::from(height),
+        seed,
+        world_type_of(world_type_id),
+    )
+    .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")))
+}
+
 /// Przesuniecie przestrzeni id web -> port (`rust = web + 1`, `turn_war_inputs.rs:150-157`): czlowiek ma
 /// w porcie id 1, a plan klastra numeruje AI od 1 (kolizja z graczem bez przesuniecia).
 pub const OWNER_ID_SHIFT: u64 = 1;
