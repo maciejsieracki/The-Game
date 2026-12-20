@@ -1202,6 +1202,18 @@ impl PlayableGame {
     /// Nowa sesja: mapa z przeniesionego generatora (`generate_map`) - wymiary z rozmiaru menu, typ swiata
     /// i seed jak web `generujSwiat` (patrz `playable_map_gen`).
     pub fn new(params: StartGameParams) -> Result<Self, PlayableError> {
+        Self::new_with_entropy(params, super::playable_map_gen::fresh_entropy())
+    }
+
+    /// Jak [`PlayableGame::new`], ale z jawnym zrodlem entropii dla seeda 0 (web `Math.random()`,
+    /// `main.ts:44944`); wylosowany seed trafia do `params.seed` stanu sesji. Seed != 0 jest deterministyczny.
+    pub fn new_with_entropy(
+        mut params: StartGameParams,
+        entropy: u64,
+    ) -> Result<Self, PlayableError> {
+        if params.seed == 0 {
+            params.seed = super::playable_map_gen::random_session_seed(entropy);
+        }
         let params = params.normalized();
         params.validate()?;
         let plan = super::playable_map_gen::generate_session_map(
