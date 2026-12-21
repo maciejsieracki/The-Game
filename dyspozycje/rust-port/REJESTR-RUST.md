@@ -4195,3 +4195,6 @@ Konsekwencje dla kolejki:
 - G2: zakres pierwszej serii SZERSZY niż rekomendacja: także surowce, epoki, ustroje i religie.
 - G3: wektory webowe bez regeneracji — warstwa tłumacząca nazwa PL→id w harnessie testów.
 - G4: `ikonaId` cywilizacji zostaje jako osobne pole.
+
+## ECHO H — spike RR-T1 (2026-12-21)
+- Zgoda właściciela: jeden przebieg spike-gpu-embed natywnie pod Xvfb w kontenerze (Linux) + przebieg u właściciela na Windows wg recepty z tematu.
