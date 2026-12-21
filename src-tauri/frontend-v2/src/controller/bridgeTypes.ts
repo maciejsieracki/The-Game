@@ -22,7 +22,7 @@
  * Zagnieżdżone DTO bitwy (akcje, ramka, scena startu, wynik zdobycia) są nieprzezroczyste —
  * konsument to renderer Rust (`renderer/src/battle/playback.rs`), nie panele TS.
  */
-import type { MapViewDto, RenderLayersDto, RenderLayersPayloadDto } from '../viewmodel/types';
+import type { FieldPowerDto, MapViewDto, RenderLayersDto, RenderLayersPayloadDto } from '../viewmodel/types';
 // Tylko typ (znika po kompilacji); `newGameCatalog.ts` NIE importuje `bridgeTypes.ts`, więc brak cyklu.
 import type { NewGameCatalogDto } from './newGameCatalog';
 
@@ -70,6 +70,11 @@ export type EngineCommand =
    * człowieka (web `tryFoundPlayerCityAt`). Brak `position` = `start_plan.playerStartHex`; klucz pomijany, gdy brak.
    */
   | { kind: 'found_first_city'; position?: PositionDto }
+  /**
+   * `GetFieldPower { unit_ids: Vec<u64> }` (R-CLAUDE-FIELD-POWER-DTO-A1-20261221): Moc pola jednostek
+   * (web `fieldPower`, `game/unit-power.ts:113`). Odpowiedź: `State` (stan bez zmian) + `fieldPower`.
+   */
+  | { kind: 'get_field_power'; unit_ids: number[] }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -117,6 +122,19 @@ export type SiegeBattleCommand = Extract<
       | 'set_siege_battle_speed';
   }
 >;
+
+// ─── Odpowiedź GetFieldPower (view-model/src/units.rs:104-127) ───────────────
+
+/** `UnitFieldPowerDto` (camelCase, `deny_unknown_fields`): Moc pola jednej jednostki (`unitId` = `UnitId` jako liczba). */
+export interface UnitFieldPowerDto {
+  unitId: number;
+  power: FieldPowerDto;
+}
+
+/** `FieldPowerQueryDto` (camelCase): jeden wpis na każde żądane id, w kolejności żądania. */
+export interface FieldPowerQueryDto {
+  units: UnitFieldPowerDto[];
+}
 
 // ─── Odpowiedzi bitwy oblężniczej (siege_battle_apply.rs) ────────────────────
 
@@ -246,6 +264,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * komendy katalogu kreatora; pozostałe komendy pomijają klucz.
    */
   newGameCatalog?: NewGameCatalogDto;
+  /**
+   * Rust `BridgeResponse.field_power: Option<FieldPowerQueryDto>` (`bridge.rs:746-750`,
+   * `skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Tylko odpowiedź `get_field_power`.
+   */
+  fieldPower?: FieldPowerQueryDto;
 }
 
 // ─── Budowniczowie komend (D-411-1, D-411-2) ─────────────────────────────────
@@ -296,6 +319,20 @@ export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineC
 /** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */
 export function foundFirstCityCommand(position?: PositionDto): Extract<EngineCommand, { kind: 'found_first_city' }> {
   return position === undefined ? { kind: 'found_first_city' } : { kind: 'found_first_city', position };
+}
+
+/**
+ * `GetFieldPower { unit_ids }`. Id muszą być bezpiecznymi nieujemnymi liczbami całkowitymi (serde `u64`
+ * odrzuca ułamki i liczby ujemne); pusta lista jest dozwolona (silnik zwraca pustą odpowiedź).
+ * Kopia tablicy — późniejsza mutacja wejścia nie zmienia komendy.
+ */
+export function getFieldPower(unitIds: readonly number[]): Extract<EngineCommand, { kind: 'get_field_power' }> {
+  for (const id of unitIds) {
+    if (!Number.isSafeInteger(id) || id < 0) {
+      throw new RangeError(`get_field_power: unit_id musi być nieujemną liczbą całkowitą (u64), dostałem ${String(id)}`);
+    }
+  }
+  return { kind: 'get_field_power', unit_ids: [...unitIds] };
 }
 
 /** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */

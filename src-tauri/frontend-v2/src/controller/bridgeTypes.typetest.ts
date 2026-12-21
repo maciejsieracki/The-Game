@@ -33,6 +33,8 @@ import type {
   EngineBridgeResult,
   EngineCommand,
   EngineCommandKind,
+  FieldPowerQueryDto,
+  UnitFieldPowerDto,
   PositionDto,
   RenderUiParams,
   SiegeBattleCommand,
@@ -48,6 +50,7 @@ import type {
   StartGameParams,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
+import type { UnitContextTooltipInput } from '../ui/hexContextTooltip';
 import type { BridgeError, BridgeErrorCode, BridgeRequest, BridgeResponse, StateChangedEvent } from './commands';
 import type {
   FogRevealDto,
@@ -69,7 +72,7 @@ type Expect<T extends true> = T;
 
 // ─── 1. Komplet wariantów EngineCommand ──────────────────────────────────────
 
-/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (20 wariantów po `found_first_city`), kolejność jak w tablicy poniżej. */
+/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (21 wariantów po `get_field_power`), kolejność jak w tablicy poniżej. */
 const RUST_COMMAND_KINDS = [
   'create_session',
   'add_player',
@@ -91,9 +94,10 @@ const RUST_COMMAND_KINDS = [
   'save_game',
   'load_game',
   'set_siege_battle_speed',
+  'get_field_power',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 20>>;
+export type _TwentyOneKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 21>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -126,6 +130,8 @@ export const COMMAND_FIXTURES = {
   cancel_planned_march: [{ kind: 'cancel_planned_march', unit_id: 1, force: false }],
   // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
+  // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
+  get_field_power: [{ kind: 'get_field_power', unit_ids: [1, 2] }, { kind: 'get_field_power', unit_ids: [] }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -434,6 +440,7 @@ export type _CmdCancelMarch = Expect<
 export type _CmdFoundFirstCity = Expect<
   Equal<Cmd<'found_first_city'>, { kind: 'found_first_city'; position?: PositionDto }>
 >;
+export type _CmdFieldPower = Expect<Equal<Cmd<'get_field_power'>, { kind: 'get_field_power'; unit_ids: number[] }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -571,6 +578,7 @@ export type _EngineResponse = Expect<
       siegeBattle?: SiegeBattlePayload;
       saveGame?: string;
       newGameCatalog?: NewGameCatalogDto;
+      fieldPower?: FieldPowerQueryDto;
     }
   >
 >;
@@ -585,6 +593,7 @@ export type _NarrowResponse = Expect<
       siegeBattle?: SiegeBattlePayload;
       saveGame?: string;
       newGameCatalog?: NewGameCatalogDto;
+      fieldPower?: FieldPowerQueryDto;
     }
   >
 >;
@@ -691,3 +700,19 @@ export const BAD_UI_AFTER_NULL: RenderUiParams = { unitSelectedAfterBuildOpen: n
 export const OK_UI_OPTION_NULL = { selectedUnitId: null, hover: null, activeImprovementKey: null } satisfies RenderUiParams;
 // @ts-expect-error — maszyna spoza `PlayableSiegeMachineKind` (Z3, mutant E19).
 export const BAD_MACHINE: SiegeBattleResultDto['consumedMachines'] = ['katapulta'];
+
+// ─── 8. GetFieldPower (R-CLAUDE-FIELD-POWER-DTO-B-20261221) ──────────────────
+
+/** `fieldPower` odpowiedzi = `Option<FieldPowerQueryDto>` + `skip_serializing_if` → opcjonalne, nie `| null`. */
+export type _EngineFieldPower = Expect<Equal<EngineBridgeResponse['fieldPower'], FieldPowerQueryDto | undefined>>;
+export type _NarrowFieldPower = Expect<Equal<BridgeResponse['fieldPower'], FieldPowerQueryDto | undefined>>;
+/** Wpis odpowiedzi trafia bez konwersji do `UnitContextTooltipInput.fieldPower` (linia „Moc pola”). */
+export type _FieldPowerFeedsTooltip = Expect<
+  Equal<UnitFieldPowerDto['power'], UnitContextTooltipInput['fieldPower']>
+>;
+export const FIELD_POWER_RESPONSE_LITERAL = {
+  contractVersion: 1,
+  requestId: 'fp',
+  result: { kind: 'state', state: {} },
+  fieldPower: { units: [{ unitId: 7, power: { attack: 12.5, defense: 8, total: 20.5 } }] },
+} satisfies EngineBridgeResponse;
