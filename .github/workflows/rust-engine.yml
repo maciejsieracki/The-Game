@@ -50,6 +50,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The web pin commit is not an ancestor of the checked-out ref and the
+      # checkout is shallow, so tests that read pinned web sources via
+      # `git show <pin>:...` need the pin object fetched explicitly.
+      - name: Fetch web pin object
+        shell: bash
+        working-directory: .
+        run: |
+          git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
+          git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
+
       - name: Install stable Rust with quality tools
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -99,6 +109,16 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+
+      # The web pin commit is not an ancestor of the checked-out ref and the
+      # checkout is shallow, so tests that read pinned web sources via
+      # `git show <pin>:...` need the pin object fetched explicitly.
+      - name: Fetch web pin object
+        shell: bash
+        working-directory: .
+        run: |
+          git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
+          git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
 
       - name: Install stable Rust with quality tools
         uses: dtolnay/rust-toolchain@stable
