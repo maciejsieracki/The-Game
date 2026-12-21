@@ -28,6 +28,9 @@
 //!   labels) drawn through the same mesh pipeline;
 //! - [`plates`] (R-CLAUDE-R3D-ETYKIETY-B): unit stat plates (movement / HP
 //!   bars) as tilted unlit meshes like the web;
+//! - [`decor`] (R-CLAUDE-R3D-DEKOR-A): forest / jungle clumps (instanced
+//!   like the web `InstancedMesh` layers), improvements, deposit overlays
+//!   and villages of the CPU modules, drawn through [`draw`];
 //! - [`pick`] (R-CLAUDE-R3D-ETYKIETY-B): pixel → unit / city / hex /
 //!   background on the GPU frame, through the CPU raycast of [`crate::pick`].
 //!
@@ -35,6 +38,7 @@
 //! use exactly the version pinned in `Cargo.toml`.
 
 pub mod context;
+pub mod decor;
 pub mod draw;
 pub mod error;
 pub mod image;
@@ -47,6 +51,7 @@ pub mod sprites;
 pub mod terrain;
 
 pub use context::GpuContext;
+pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
 pub use draw::{
     render_batches, BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading,
 };
