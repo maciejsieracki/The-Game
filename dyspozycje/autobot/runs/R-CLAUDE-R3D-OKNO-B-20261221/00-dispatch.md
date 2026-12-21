@@ -29,3 +29,6 @@ gra/, rust-port/renderer, engine; push/merge/PR; natywny start okna; git add -A.
 
 ## Decyzja orkiestratora po BLOCK r1 (2026-12-21)
 BLOCK techniczny: renderer nie udostępnia tekstury klatki. Decyzja techniczna: OKNO-B wstrzymane do zakończenia KAMERA-A i CUDA-A (te same pliki renderera). Kolejna runda r2 z rozszerzoną allowlistą o rust-port/renderer/src/gpu/draw.rs + lib.rs (API render_world_texture / render_batches_with_target wg raportu r1), Operator OPUS (zmiana w rendererze).
+
+## Runda 2 (2026-12-21) — BAZA: wip @ 5d61d8db7 (po KAMERA-A i CUDA-A)
+Operator OPUS. Allowlista rozszerzona o rust-port/renderer/src/gpu/draw.rs i rust-port/renderer/src/lib.rs (+ nowe testy rust-port/renderer/tests/gpu_render_target*.rs): dodaj render_batches_with_target / render_world_texture zwracające wgpu::Texture (istniejące funkcje = nakładka z odczytem, bez zmiany zachowania; testy renderera bez regresji). Potem src-tauri wg kryteriów 1-4. Nie dotykaj tests/cities_sync_stat_chips.rs (trwa R3D-TEST-STATCHIPS).
