@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221 (tylko odczyt, jednoczęściowy)
+GOAL: plan wprowadzenia stabilnych identyfikatorów slug (ASCII, angielskie) dla jednostek, technologii, cywilizacji (i innych encji danych, gdzie polska nazwa jest kluczem) wraz z migracją sejwu — decyzja właściciela ECHO F2 (REJESTR-RUST.md na claude/rust-sivvrn).
+ZAKRES ODCZYTU: rust-port/** (data/*.rs, JSON danych, save/load, wektory testowe, SHA-256 w testach), src-tauri/frontend-v2/src/** (gdzie front porównuje po nazwie PL), web pin 07d2fbd72 (`git show`; jak web identyfikuje encje — slug przez stripDiacritics?).
+WYNIK (raport): (1) inwentarz encji z kluczem-nazwą PL: liczba, pliki, miejsca porównań; (2) gdzie nazwa trafia do sejwu i do wektorów/golden (ile plików, MB, które testy SHA); (3) projekt: pole `id` + mapowanie nazwa→id, kolejność tematów A/B (dane → silnik → DTO/front → migracja sejwu → wektory), strategia dla wektorów webowych (web dalej używa nazw PL — warstwa tłumacząca w harnessie zamiast regeneracji?); (4) ryzyka i bramki; (5) pytania ABC, jeśli web nie rozstrzyga (np. format slugów).
+ZAKAZY: zmiany w repo (poza raportem w runDir), push, PR, merge, deploy.
