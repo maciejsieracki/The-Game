@@ -3,7 +3,7 @@
  *
  * Lustro JSON `rust-port/engine/src/bridge.rs` @ baza `3f98dd284`:
  *  - `EngineCommand` (`#[serde(tag = "kind", rename_all = "snake_case")]`, pola wariantów snake_case,
- *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 19 wariantów, lista = `COMMAND_KINDS`
+ *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 20 wariantów (19 + `found_first_city`), lista = `COMMAND_KINDS`
  *    w `rust-port/engine/tests/bridge_contract.rs:34-54`;
  *  - `BridgeResult` (`tag = "kind"`, 4 warianty) i `BridgeResponse` (camelCase) z polami
  *    rodzeństwa `siegeBattle?`, `saveGame?` i `newGameCatalog?` (`skip_serializing_if = Option::is_none`);
@@ -65,6 +65,11 @@ export type EngineCommand =
   | { kind: 'move_unit'; unit_id: number; destination: PositionDto; attack_unit_id?: number }
   /** `CancelPlannedMarch { unit_id: u64, force: bool }` (oba wymagane). */
   | { kind: 'cancel_planned_march'; unit_id: number; force: boolean }
+  /**
+   * `FoundFirstCity { #[serde(default, skip_serializing_if)] position }` (R-CLAUDE-SESJA-AI-B-20261220): pierwsze miasto
+   * człowieka (web `tryFoundPlayerCityAt`). Brak `position` = `start_plan.playerStartHex`; klucz pomijany, gdy brak.
+   */
+  | { kind: 'found_first_city'; position?: PositionDto }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -286,6 +291,11 @@ export function getRenderFrame(
 /** `StartSiegeStorm { city_id, unit_id }`. */
 export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineCommand, { kind: 'start_siege_storm' }> {
   return { kind: 'start_siege_storm', city_id: cityId, unit_id: unitId };
+}
+
+/** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */
+export function foundFirstCityCommand(position?: PositionDto): Extract<EngineCommand, { kind: 'found_first_city' }> {
+  return position === undefined ? { kind: 'found_first_city' } : { kind: 'found_first_city', position };
 }
 
 /** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */
