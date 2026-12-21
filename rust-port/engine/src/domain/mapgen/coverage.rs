@@ -1,5 +1,5 @@
 //! R-CLAUDE-MAPGEN-M08-C-20261221 - deposit / forest grid coverage and final cleanup helpers.
-//! Owner topic: R-RUSTPORT-P6-M08-ZLOZA-LAS-FAIRPLAY-Q1 (part C closes the gap found in M13-A).
+//! Temat wlasciciel: R-RUSTPORT-P6-M08-ZLOZA-LAS-FAIRPLAY-Q1 (part C closes the gap found in M13-A).
 //! Web scope (pin `07d2fbd72`, `gra/src/map/gen-helpers.ts:12479-12680`):
 //! `ensureDepositGridCoverage` (:12479), `forestGridCoverageRatio` (:12541), `ensureForestGridCoverage` (:12559),
 //! `stripDepositsFromWater` (:12603), `relocateForestHorses` (:12626), `countDepositsOnWater` (:12672).
