@@ -1,7 +1,7 @@
 {
   "meta": {
     "status": "BOOTSTRAP: wartosci startowe rozwiniete z regul weba. Zrodlem prawdy do recznego balansu jest TA tabela (edytuj liczby, nie mnozniki). Tabela NIE jest porownywana ze wzorem przy buildzie.",
-    "zrodlo": "gra/data/buildings.json @ 638e90bea (identyczny z rust-port/engine/data/buildings.json)",
+    "zrodlo": "gra/data/buildings.json @ 07d2fbd72 (identyczny z rust-port/engine/data/buildings.json)",
     "regula_weba": "building-stock-cost.ts buildingStockCost (l.84-98) = r-stawki-strojenie.ts scaleStockCostRecord x2 (l.36-47), potem buildingEraCostMultiplier (l.74-81); economy-upkeep.ts buildingResourceUpkeep (l.686-698, N=5)",
     "wygenerowano": "R-RUSTPORT-P3-19-FLATTEN-MULTIPLIERS-Q1 (2026-10-21), generator: P3-19 sekcja 5",
     "uwaga_epoka": "Mnoznik epoki wynika z pola Epoka (jednostka) / epokaWejscia (budynek) danego wiersza, NIE z aktualnej epoki gry (web nie ma kosztow zaleznych od czasu)."
@@ -334,6 +334,25 @@
       },
       "baza_koszt_surowce": {
         "drewno": 60
+      }
+    },
+    {
+      "budynek": "mury_kamienne",
+      "epokaWejscia": 1,
+      "koszt_surowce": {
+        "cegla": 160,
+        "drewno": 160,
+        "kamien": 160
+      },
+      "utrzymanie_surowcowe_na_ture": {
+        "cegla": 5,
+        "drewno": 5,
+        "kamien": 5
+      },
+      "baza_koszt_surowce": {
+        "cegla": 80,
+        "drewno": 80,
+        "kamien": 80
       }
     },
     {

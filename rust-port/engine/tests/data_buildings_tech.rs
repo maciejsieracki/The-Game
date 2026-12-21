@@ -10,20 +10,20 @@ use buildings_tech::{parse_buildings, parse_tech, parse_wonders};
 #[test]
 fn buildings_json_parses() {
     let buildings = parse_buildings().expect("buildings.json musi się sparsować");
-    // Niezależnie policzone z gra/data/buildings.json @638e90bea: 43 rekordy, 42 z `koszt_surowce`.
-    assert_eq!(buildings.len(), 43);
+    // Niezależnie policzone z gra/data/buildings.json @07d2fbd72: 44 rekordy, 43 z `koszt_surowce`.
+    assert_eq!(buildings.len(), 44);
     assert_eq!(
         buildings
             .iter()
             .filter(|b| b.koszt_surowce.is_some())
             .count(),
-        42
+        43
     );
-    // Suma `kosztBudowy` po wszystkich rekordach = 1786; suma `epokaWejscia` = 91 (638e90bea).
+    // Suma `kosztBudowy` po wszystkich rekordach = 1821; suma `epokaWejscia` = 92 (07d2fbd72).
     let suma_koszt: i64 = buildings.iter().map(|b| b.koszt_budowy).sum();
-    assert_eq!(suma_koszt, 1786);
+    assert_eq!(suma_koszt, 1821);
     let suma_epoka: i64 = buildings.iter().map(|b| b.epoka_wejscia).sum();
-    assert_eq!(suma_epoka, 91);
+    assert_eq!(suma_epoka, 92);
     // Spot-check: pierwszy rekord `stolarnia`.
     let st = &buildings[0];
     assert_eq!(st.id, "stolarnia");

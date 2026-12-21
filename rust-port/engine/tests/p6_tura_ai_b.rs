@@ -220,20 +220,8 @@ fn parity_for(class: &str) -> (usize, usize, Vec<String>) {
     (ok, total, failures)
 }
 
-/// Znane luki portu (nieportowane galezie weba, opisane w raporcie): scenariusze
-/// losowe, w ktorych web wybiera mury_kamienne (galaz obrony ai.ts poza zakresem B).
-const KNOWN_GAPS: [&str; 2] = ["afr13_losowy_afford", "afr19_losowy_afford"];
-
 fn assert_class(class: &str, min_total: usize) {
     let (ok, total, failures) = parity_for(class);
-    let failures: Vec<String> = failures
-        .into_iter()
-        .filter(|f| {
-            !KNOWN_GAPS
-                .iter()
-                .any(|g| f.starts_with(&format!("\"{g}\":")))
-        })
-        .collect();
     assert!(total >= min_total, "{class}: za malo scenariuszy {total}");
     assert!(
         failures.is_empty(),

@@ -33,7 +33,7 @@ const KNOWN_STOCK_KEYS: &[&str] = &[
     "kon",
 ];
 
-const CANONICAL_BUILDING_IDS: [&str; 43] = [
+const CANONICAL_BUILDING_IDS: [&str; 44] = [
     "stolarnia",
     "kamieniarski",
     "kuznia",
@@ -55,6 +55,7 @@ const CANONICAL_BUILDING_IDS: [&str; 43] = [
     "mennica",
     "palisada",
     "mury",
+    "mury_kamienne",
     "koszary",
     "emporion",
     "magazyn",
@@ -239,7 +240,7 @@ fn unit_table_keeps_the_units_json_base_as_provenance() {
 }
 
 #[test]
-fn building_table_has_exactly_the_43_canonical_ids_once_each() {
+fn building_table_has_exactly_the_44_canonical_ids_once_each() {
     let table = parse_building_stock_costs().expect("building table parses");
     assert_eq!(table.wiersze.len(), CANONICAL_BUILDING_IDS.len());
 
@@ -351,7 +352,7 @@ fn domain_building_costs_read_the_building_table_values_without_recomputing_them
 // ---------------------------------------------------------------------------
 
 #[test]
-fn work_table_has_exactly_the_43_buildings_once_each_and_positive_values() {
+fn work_table_has_exactly_the_44_buildings_once_each_and_positive_values() {
     use civ_engine::data::derived::parse_building_work_costs;
 
     let table = parse_building_work_costs().expect("work table parses");
@@ -360,7 +361,7 @@ fn work_table_has_exactly_the_43_buildings_once_each_and_positive_values() {
         .iter()
         .map(|row| row.budynek.as_str())
         .collect();
-    assert_eq!(table.wiersze.len(), 43, "one work row per building");
+    assert_eq!(table.wiersze.len(), 44, "one work row per building");
     assert_eq!(ids.len(), table.wiersze.len(), "no duplicate work rows");
     for row in &table.wiersze {
         assert!(
@@ -500,7 +501,7 @@ fn building_work_states_cover_each_building_level_and_axis_combination_exactly_o
     let table = parse_building_work_states().expect("building work states parse");
 
     let expected_rows: usize = buildings.iter().map(|b| b.maks_poziom as usize).sum();
-    assert_eq!(expected_rows, 66, "43 budynki, poziomy 1..maks (638e90bea)");
+    assert_eq!(expected_rows, 68, "44 budynki, poziomy 1..maks (07d2fbd72)");
     assert_eq!(table.wiersze.len(), expected_rows);
     assert_eq!(table.osie["pace"], serde_json::json!(PACE_AXIS));
     assert_eq!(table.osie["tryb"], serde_json::json!(TRYB_AXIS));
