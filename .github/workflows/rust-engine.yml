@@ -31,8 +31,22 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
       CARGO_BUILD_JOBS: 2
     steps:
+      # Runner ubuntu-latest ma ~14 GB wolnego; build testow (all-targets) z
+      # 595 plikami tests/ pada na "No space left on device".  Usuwamy
+      # preinstalowane, nieuzywane SDK (dotnet, ghc, android, codeql, boost).
+      - name: Free disk space
+        working-directory: .
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo apt-get clean || true
+          df -h /
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -72,6 +86,8 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
       CARGO_BUILD_JOBS: 2
     steps:
       - name: Checkout
@@ -91,8 +107,12 @@ jobs:
           cargo --version
           rustup show active-toolchain
 
-      - name: Format check
-        run: cargo fmt --all -- --check
+      # `cargo fmt --all` podaje wszystkie pliki w jednym wywolaniu i na Windows
+      # przekracza limit dlugosci linii polecenia (os error 206).  Skrypt wola
+      # rustfmt partiami (te same pliki, ta sama edycja).
+      - name: Format check (batched)
+        shell: bash
+        run: bash ../../.github/scripts/fmt-check-batches.sh
 
       - name: Public parity and golden vectors
         run: cargo test --locked --test parity_suite
