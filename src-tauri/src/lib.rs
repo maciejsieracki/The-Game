@@ -7,6 +7,8 @@
 
 #[path = "../../rust-port/engine/src/bridge.rs"]
 pub mod bridge;
+#[cfg(feature = "gpu3d")]
+pub mod gpu3d;
 pub mod render_payload;
 pub mod settings;
 
@@ -205,6 +207,14 @@ fn engine_command<R: Runtime>(
             .map_err(|error| BridgeError::event_emission(error.to_string()))?;
     }
 
+    // Feature `gpu3d`: a state change of a session refreshes the native 3D window.
+    #[cfg(feature = "gpu3d")]
+    if !dispatch.events.is_empty() {
+        if let Some(generation) = dispatch.response.session_generation {
+            gpu3d::notify_state_changed(&app, generation);
+        }
+    }
+
     Ok(dispatch.response)
 }
 
@@ -308,9 +318,23 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.
 pub fn run() {
-    configure(tauri::Builder::default())
+    let builder = configure(tauri::Builder::default());
+    #[cfg(not(feature = "gpu3d"))]
+    builder
         .run(tauri::generate_context!())
         .expect("error while running Tauri application");
+    #[cfg(feature = "gpu3d")]
+    builder
+        .setup(gpu3d::setup)
+        .build(tauri::generate_context!())
+        .expect("error while building Tauri application")
+        .run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(handle) = tauri::Manager::try_state::<gpu3d::Gpu3dHandle>(app) {
+                    handle.shutdown();
+                }
+            }
+        });
 }
 
 #[cfg(test)]
