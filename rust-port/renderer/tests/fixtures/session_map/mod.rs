@@ -169,3 +169,4 @@ pub fn compact(full: &FullMap) -> Compact {
         },
     }
 }
+pub mod objects;

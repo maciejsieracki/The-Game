@@ -29,6 +29,8 @@
 //!   change no output (same order, same result); [`build_chunks`] reproduces
 //!   the slicing so the progressive build of part B can follow it.
 
+pub mod objects;
+
 use std::ops::Range;
 
 use civ_view_model as vm;

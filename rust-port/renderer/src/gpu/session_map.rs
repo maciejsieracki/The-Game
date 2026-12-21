@@ -5,14 +5,20 @@
 //! `InstancedMesh` layers (`scene.ts:1788, 1866-1883`).
 
 use super::context::GpuContext;
+use super::decor::{forest_batches, map_object_batches};
 use super::draw::render_batches;
+use super::draw::MeshBatch;
 use super::error::GpuError;
 use super::fog_of_war::{apply_fog_of_war, fog_hidden_clear_color, fog_of_war_batches, FogOfWar};
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
+use super::objects::{city_batches, city_outline_batches, unit_batches};
 use super::terrain::{terrain_batches, TerrainBatch};
+use super::wonders::wonder_batches;
 use crate::pick::camera::PickCamera;
+use crate::session_map::objects::SessionObjects;
 use crate::session_map::SessionTerrain;
+use crate::view::FogSets;
 
 /// Draw statistics of a session map frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -88,6 +94,92 @@ pub fn render_session_map_fogged(
 ) -> Result<(RgbaImage, SessionMapStats, bool), GpuError> {
     let show = apply_fog_of_war(&mut terrain.scene, fog);
     let batches = fog_of_war_batches(&terrain.scene, fog, show);
+    let stats = SessionMapStats {
+        hexes: terrain.data.hexes.len(),
+        chunks: terrain.chunks.len(),
+        batches: batches.len(),
+        instances: batches.iter().map(|b| b.matrices.len()).sum(),
+    };
+    let clear = if show {
+        backdrop_clear
+    } else {
+        fog_hidden_clear_color()
+    };
+    let image = render_batches(
+        ctx,
+        width,
+        height,
+        &batches,
+        camera,
+        &SceneLights::web_roblox(),
+        clear,
+    )?;
+    Ok((image, stats, show))
+}
+
+/// Draw batches of the session map objects (R-CLAUDE-R3D-MGLA-WOJNY-B), in
+/// the web scene insertion order: forest / jungle clumps (`applyLasFog` with
+/// `fog`, only with `styled_decor`), improvements / deposits / villages,
+/// wonders, cities, city outlines, unit tokens. Objects hidden by the fog
+/// (`visible = false`) produce no batch; forest clumps keep their instance
+/// slot with `ZERO_MATRIX`.
+#[must_use]
+pub fn session_object_batches(
+    objects: &SessionObjects,
+    fog: &FogSets,
+    styled_decor: bool,
+) -> Vec<MeshBatch> {
+    let mut out = Vec::new();
+    if styled_decor {
+        out.extend(forest_batches(&objects.forests, Some(fog)));
+    }
+    out.extend(map_object_batches(&objects.map_objects));
+    out.extend(wonder_batches(&objects.wonders));
+    out.extend(city_batches(&objects.cities));
+    out.extend(city_outline_batches(&objects.cities));
+    out.extend(unit_batches(&objects.units));
+    out
+}
+
+/// [`FogOfWar`] of the terrain pass from the session [`FogSets`].
+#[must_use]
+pub fn fog_of_war_from_sets(fog: &FogSets, land_reveal: bool) -> FogOfWar {
+    FogOfWar {
+        active: fog.fog_on,
+        visible: fog.visible.clone(),
+        explored: fog.explored.clone(),
+        land_reveal,
+    }
+}
+
+/// [`render_session_map_fogged`] plus the session map objects: the fogged
+/// terrain draw list (with `styled_decor = false` the mountain / hill solids
+/// and coast instances are dropped, `zoomLod.ts`, `scene.ts:3373-3392`), then
+/// [`session_object_batches`]. Returns the frame, the stats over all batches
+/// and `showOceanBackdrop`.
+///
+/// # Errors
+///
+/// As [`super::terrain::render_terrain`].
+#[allow(clippy::too_many_arguments)]
+pub fn render_session_world_fogged(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    terrain: &mut SessionTerrain,
+    objects: &SessionObjects,
+    fog: &FogSets,
+    styled_decor: bool,
+    camera: &PickCamera,
+    backdrop_clear: [f64; 4],
+) -> Result<(RgbaImage, SessionMapStats, bool), GpuError> {
+    let fow = fog_of_war_from_sets(fog, false);
+    let show = apply_fog_of_war(&mut terrain.scene, &fow);
+    let mut batches = fog_of_war_batches(&terrain.scene, &fow, show);
+    if !styled_decor {
+        batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
+    }
+    batches.extend(session_object_batches(objects, fog, styled_decor));
     let stats = SessionMapStats {
         hexes: terrain.data.hexes.len(),
         chunks: terrain.chunks.len(),
