@@ -34,6 +34,8 @@
 //! - [`effects`] (R-CLAUDE-R3D-CIENIE-MGLA-A): the sun shadow map
 //!   (`PCFSoftShadowMap`) and the scene fog of the web, driven by the render
 //!   quality tier ([`QualityTier`]), through [`render_batches_with`];
+//! - [`wonders`] (R-CLAUDE-R3D-CUDA-A): world wonder models of the CPU
+//!   `WonderRenderer` drawn through [`draw`];
 //! - [`pick`] (R-CLAUDE-R3D-ETYKIETY-B): pixel → unit / city / hex /
 //!   background on the GPU frame, through the CPU raycast of [`crate::pick`].
 //!
@@ -53,6 +55,7 @@ pub mod pick;
 pub mod plates;
 pub mod sprites;
 pub mod terrain;
+pub mod wonders;
 
 pub use context::GpuContext;
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
@@ -79,3 +82,4 @@ pub use plates::{
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;
+pub use wonders::{placed_wonder_scene, wonder_batches};
