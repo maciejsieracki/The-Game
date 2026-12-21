@@ -566,6 +566,15 @@ pub struct PlayableReplaceEconomy {
     /// gracza). Brak wpisu = producent nieobecny (blad przy uzyciu), NIE zero.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub praca_pool_by_owner: BTreeMap<u64, f64>,
+    /// R-CLAUDE-TURA-AI-D-A-20261221: pula Nauki AI (web `aiNaukaPoolByOwner`, `main.ts:10304`), klucz: id
+    /// wlasciciela AI. Brak wpisu = 0 (web `?? 0`). Zasila ja faza AI (`ai_turn_research`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ai_science_pool_by_owner: BTreeMap<u64, f64>,
+    /// R-CLAUDE-TURA-AI-D-A-20261221: Manpower miast (web `City.manpower`), klucz: id miasta. Brak wpisu =
+    /// web `manpower === undefined` = pelny limit (`city_manpower_current`). Zmienia sie tylko przy zakupie
+    /// jednostki (`ai_turn_purchase`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub manpower_by_city: BTreeMap<u64, f64>,
 }
 
 impl PlayableReplaceEconomy {

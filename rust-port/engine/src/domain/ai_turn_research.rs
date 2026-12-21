@@ -23,7 +23,8 @@ use std::sync::OnceLock;
 
 use crate::data::buildings_tech::{parse_buildings, parse_tech, Technologia};
 use crate::domain::playable::PlayableState;
-use crate::domain::player::{PlayerRules, ResearchGate};
+use crate::domain::player::{tempo_gry_from_speed, PlayerRules, ResearchCompletion, ResearchGate};
+use crate::domain::Difficulty;
 use crate::domain::PlayerId;
 
 /// Web `AIResearchOpts` (`ai.ts:690`); `mods` jest w webie ignorowane, `techData` to argument funkcji.
@@ -304,22 +305,139 @@ pub fn empire_gate_for_owner(state: &PlayableState, owner: PlayerId) -> EmpireRe
     }
 }
 
-/// Czesc `runAiResearchForOwner` (`main.ts:34917`) bez puli Nauki (zob. DECISION w naglowku): wybiera
-/// technologie, gdy brak aktualnej albo przestala byc dostepna. Zwraca wybrany tech.
-pub fn choose_for_owner(
-    state: &mut PlayableState,
-    rules: &PlayerRules,
-    techs: &[Technologia],
-    owner: PlayerId,
+/// Wejscie wyboru badania (web `runAiResearchForOwner` `main.ts:34917`: `badanaStillValid` + `chooseAIResearch`).
+pub struct OwnerResearchContext<'a> {
+    pub rules: &'a PlayerRules,
+    pub techs: &'a [Technologia],
+    pub gate: &'a EmpireResearchGate,
+    /// Liczba miast wlasciciela (web `myCitiesCount`).
+    pub my_cities: usize,
+    /// Zbudowane budynki w calym imperium (web `allBuiltBuildings`).
+    pub all_built: Vec<String>,
+}
+
+/// Stan badan jednego wlasciciela AI (web `aiNaukaPoolByOwner` / `aiBadanaByOwner` / zbior ukonczonych).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OwnerResearchState {
+    pub pool: f64,
+    pub done: BTreeSet<String>,
+    pub current: Option<String>,
+}
+
+/// Wybor aktualnego badania (web `main.ts:34921-34934`): zachowaj poprzednie, dopoki jest dostepne
+/// (`badanaStillValid`), inaczej `chooseAIResearch`. Zwraca nowy `current`.
+pub fn select_current_research(
+    ctx: &OwnerResearchContext<'_>,
+    done: &BTreeSet<String>,
+    current: Option<&String>,
 ) -> Option<String> {
-    let done = state
-        .stores
-        .researched_techs_by_owner
-        .get(&owner.get())
-        .cloned()
+    if let Some(cur) = current {
+        let still_valid = !done.contains(cur)
+            && ctx
+                .rules
+                .available_techs(ctx.techs, done, Some(ctx.gate))
+                .iter()
+                .any(|t| &t.technologia == cur);
+        if still_valid {
+            return Some(cur.clone());
+        }
+    }
+    let opts = AiResearchOpts {
+        my_cities_count: Some(ctx.my_cities),
+        under_threat: false,
+        all_built_buildings: ctx.all_built.clone(),
+        gate: Some(ctx.gate),
+    };
+    choose_ai_research(ctx.rules, ctx.techs, done, &opts)
+}
+
+/// Cala `runAiResearchForOwner` (web `main.ts:34917-34970`) dla jednego wlasciciela: wybor badania, potem
+/// `researchStep` na `PlayerState` zlozonym z puli (`nauka`), zbioru ukonczonych i wybranego celu; wynik
+/// (pula, ukonczone, `badana`) wraca do `research`. `tempo` = `PlayerState.tempoGry` (web uzywa tempa
+/// czlowieka, `player.tempoGry`), `difficulty` = `_menuDifficulty`. Pozostale pola `PlayerState` web
+/// zeruje/ustawia stalymi (`researchQueue: []`, `skarbiec: 0`); `era` nie wchodzi do kosztu ani wyboru.
+/// Zwraca ukonczone technologie tej tury.
+pub fn run_owner_research(
+    ctx: &OwnerResearchContext<'_>,
+    research: &mut OwnerResearchState,
+    tempo: &str,
+    difficulty: Difficulty,
+) -> Vec<ResearchCompletion> {
+    research.current = select_current_research(ctx, &research.done, research.current.as_ref());
+    let mut ai_state = ctx.rules.create_player_state_for_speed("");
+    ai_state.skarbiec = 0.0;
+    ai_state.nauka = research.pool;
+    ai_state.zbadane = research.done.clone();
+    ai_state.badana = research.current.clone();
+    ai_state.player_research_target_id = research.current.clone();
+    ai_state.research_queue = Vec::new();
+    ai_state.tempo_gry = tempo.to_owned();
+    // Web wywoluje `researchStep` bez obslugi bledu; brak kosztu w tabeli nie zdarza sie na danych gry
+    // (Err zostawia stan nietkniety - pula nadal rosnie, badanie czeka).
+    let completed = ctx
+        .rules
+        .research_step(&mut ai_state, ctx.techs, Some(ctx.gate), difficulty)
+        .map(|r| r.completed)
         .unwrap_or_default();
-    let gate = empire_gate_for_owner(state, owner);
-    let cities = state.cities.iter().filter(|c| c.owner_id == owner).count();
+    research.pool = ai_state.nauka;
+    research.current = ai_state.badana;
+    research.done = ai_state.zbadane;
+    completed
+}
+
+/// Web `difficultyScienceBonusForOwner` (`main.ts`): bonus Nauki trudnosci na ture, wylacznie dla glownych AI
+/// (nie miasta-panstwa, nie barbarzyncy); `max(0, trudnosc_poziom{level}_bonus_nauka)`.
+pub fn difficulty_science_bonus(level: u8) -> f64 {
+    let fallback = match level {
+        1 => 0.0,
+        2 => 1.0,
+        _ => 2.0,
+    };
+    let key = format!("trudnosc_poziom{level}_bonus_nauka");
+    let value = crate::domain::ai_turn_core::ai_param(&key, fallback);
+    value.max(0.0)
+}
+
+/// Zrodlo Nauki z ekonomii miast AI na ture (web `aiEcon.nauka`, `main.ts:38975`).
+///
+/// DECISION (luka calego portu): `advance_turn` nie symuluje ekonomii miast (brak liczenia produkcji/nauki
+/// miast), wiec dochod Nauki z miast jest tu 0.0. Pula AI rosnie wylacznie o premie trudnosci. Wstrzykniecie
+/// dochodu to parametr [`bank_ai_science`] (testy i przyszla ekonomia miast).
+pub fn ai_city_economy_science(_state: &PlayableState, _owner: PlayerId) -> f64 {
+    0.0
+}
+
+/// Dopisanie Nauki do puli wlasciciela (web `aiNaukaPoolByOwner += aiEcon.nauka + bonus`, `main.ts:38985`).
+pub fn bank_ai_science(state: &mut PlayableState, owner: PlayerId, income: f64) {
+    if income == 0.0 {
+        // Web dopisuje takze 0, ale brak wpisu == 0 (`?? 0`): nie tworzymy pustych wpisow.
+        return;
+    }
+    *state
+        .economy
+        .ai_science_pool_by_owner
+        .entry(owner.get())
+        .or_insert(0.0) += income;
+}
+
+fn research_data() -> Option<&'static (PlayerRules, Vec<Technologia>)> {
+    static DATA: OnceLock<Option<(PlayerRules, Vec<Technologia>)>> = OnceLock::new();
+    DATA.get_or_init(|| {
+        let rules = PlayerRules::load().ok()?;
+        let file = parse_tech().ok()?;
+        Some((rules, file.technologie))
+    })
+    .as_ref()
+}
+
+fn owner_context<'a>(
+    state: &PlayableState,
+    rules: &'a PlayerRules,
+    techs: &'a [Technologia],
+    gate: &'a EmpireResearchGate,
+    owner: PlayerId,
+) -> OwnerResearchContext<'a> {
+    let my_cities = state.cities.iter().filter(|c| c.owner_id == owner).count();
     let all_built: Vec<String> = state
         .cities
         .iter()
@@ -333,23 +451,36 @@ pub fn choose_for_owner(
                 .unwrap_or_default()
         })
         .collect();
-    if let Some(cur) = state.stores.ai_research_current_by_owner.get(&owner.get()) {
-        let still_valid = !done.contains(cur)
-            && rules
-                .available_techs(techs, &done, Some(&gate))
-                .iter()
-                .any(|t| &t.technologia == cur);
-        if still_valid {
-            return Some(cur.clone());
-        }
+    OwnerResearchContext {
+        rules,
+        techs,
+        gate,
+        my_cities,
+        all_built,
     }
-    let opts = AiResearchOpts {
-        my_cities_count: Some(cities),
-        under_threat: false,
-        all_built_buildings: all_built,
-        gate: Some(&gate),
-    };
-    let chosen = choose_ai_research(rules, techs, &done, &opts);
+}
+
+/// Wybor badania wlasciciela z danych stanu sesji (bez puli; samo `badanaStillValid` + `chooseAIResearch`).
+/// Zwraca wybrany tech i zapisuje go w `stores.ai_research_current_by_owner`.
+pub fn choose_for_owner(
+    state: &mut PlayableState,
+    rules: &PlayerRules,
+    techs: &[Technologia],
+    owner: PlayerId,
+) -> Option<String> {
+    let done = state
+        .stores
+        .researched_techs_by_owner
+        .get(&owner.get())
+        .cloned()
+        .unwrap_or_default();
+    let gate = empire_gate_for_owner(state, owner);
+    let ctx = owner_context(state, rules, techs, &gate, owner);
+    let chosen = select_current_research(
+        &ctx,
+        &done,
+        state.stores.ai_research_current_by_owner.get(&owner.get()),
+    );
     match &chosen {
         Some(t) => {
             state
@@ -368,19 +499,89 @@ pub fn choose_for_owner(
 }
 
 /// Wpiecie w faze AI: dla kazdego wlasciciela AI wybor badania PRZED petla decyzji (web `:38990`).
-pub fn run_ai_research_selection(state: &mut PlayableState, owners: &[PlayerId]) {
-    static DATA: OnceLock<Option<(PlayerRules, Vec<Technologia>)>> = OnceLock::new();
-    let Some((rules, techs)) = DATA
-        .get_or_init(|| {
-            let rules = PlayerRules::load().ok()?;
-            let file = parse_tech().ok()?;
-            Some((rules, file.technologie))
-        })
-        .as_ref()
-    else {
-        return;
+///
+/// R-CLAUDE-TURA-AI-D-A-20261221: wlasciciel z miastami dostaje najpierw dopisanie Nauki do puli (web
+/// `main.ts:38985`: `aiNaukaPoolByOwner += aiEcon.nauka + difficultyScienceBonusForOwner`), potem pelny
+/// `runAiResearchForOwner` ([`run_owner_research`]): pula jest konsumowana przez `researchStep`, ukonczone
+/// technologie trafiaja do `stores.researched_techs_by_owner`. Wlasciciel bez miast tylko wybiera badanie
+/// (jak dotad). Zwraca liczbe technologii ukonczonych w tej turze przez wszystkich wlascicieli.
+///
+/// Znane luki (nie ten temat): `syncOwnerEraFromResearch` (epoka AI z badan - wymaga
+/// `computeMainCivEraFromResearch` i cudow), sprawdzenie wyeliminowanego wlasciciela (port nie ma stanu
+/// eliminacji), wlasciciele miasto-panstwo spoza `ai_owner_list` (bonus 0, dochod 0 - bez efektu).
+pub fn run_ai_research_selection(state: &mut PlayableState, owners: &[PlayerId]) -> usize {
+    let Some((rules, techs)) = research_data() else {
+        return 0;
     };
+    let level = crate::domain::ai_turn_core::difficulty_level(&state.params.difficulty);
+    let difficulty = crate::domain::playable::replace_difficulty_of(&state.params.difficulty)
+        .unwrap_or(Difficulty::Normal);
+    let tempo = tempo_gry_from_speed(&state.params.speed);
+    let mut completed_total = 0;
     for owner in owners {
-        choose_for_owner(state, rules, techs, *owner);
+        let has_cities = state.cities.iter().any(|c| c.owner_id == *owner);
+        if !has_cities {
+            choose_for_owner(state, rules, techs, *owner);
+            continue;
+        }
+        let income = ai_city_economy_science(state, *owner) + difficulty_science_bonus(level);
+        bank_ai_science(state, *owner, income);
+        let gate = empire_gate_for_owner(state, *owner);
+        let ctx = owner_context(state, rules, techs, &gate, *owner);
+        let mut research = OwnerResearchState {
+            pool: state
+                .economy
+                .ai_science_pool_by_owner
+                .get(&owner.get())
+                .copied()
+                .unwrap_or(0.0),
+            done: state
+                .stores
+                .researched_techs_by_owner
+                .get(&owner.get())
+                .cloned()
+                .unwrap_or_default(),
+            current: state
+                .stores
+                .ai_research_current_by_owner
+                .get(&owner.get())
+                .cloned(),
+        };
+        let completed = run_owner_research(&ctx, &mut research, tempo, difficulty);
+        completed_total += completed.len();
+        if research.pool == 0.0 {
+            state.economy.ai_science_pool_by_owner.remove(&owner.get());
+        } else {
+            state
+                .economy
+                .ai_science_pool_by_owner
+                .insert(owner.get(), research.pool);
+        }
+        if !research.done.is_empty()
+            || state
+                .stores
+                .researched_techs_by_owner
+                .contains_key(&owner.get())
+        {
+            state
+                .stores
+                .researched_techs_by_owner
+                .insert(owner.get(), research.done);
+        }
+        match research.current {
+            Some(t) => {
+                state
+                    .stores
+                    .ai_research_current_by_owner
+                    .insert(owner.get(), t);
+            }
+            None => {
+                state
+                    .stores
+                    .ai_research_current_by_owner
+                    .remove(&owner.get());
+            }
+        }
     }
+    completed_total
 }
