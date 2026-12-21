@@ -4198,3 +4198,5 @@ Konsekwencje dla kolejki:
 
 ## ECHO H — spike RR-T1 (2026-12-21)
 - Zgoda właściciela: jeden przebieg spike-gpu-embed natywnie pod Xvfb w kontenerze (Linux) + przebieg u właściciela na Windows wg recepty z tematu.
+
+- ECHO H2 (2026-12-21): zgoda na 1 drugi przebieg natywny spike RR-T1 pod Xvfb po R3D-SPIKE-FIX (autopilot).
