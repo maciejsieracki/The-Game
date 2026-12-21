@@ -1,5 +1,5 @@
 //! P6.M07D (stan czesciowy): zaleznosci M07C-B wprowadzone wczesniej - TYLKO nizej wymienione.
-//! Temat wlasciciel dopisanych funkcji: R-CLAUDE-MAPGEN-M07C-B-20261221; reszta zakresu
+//! Temat wlasciciel: R-RUSTPORT-P6-M07D-RZEKI-D-WALIDACJA-PRZYCINANIE-Q1 (funkcje dopisane wczesniej w R-CLAUDE-MAPGEN-M07C-B-20261221); reszta zakresu
 //! (gen-helpers.ts wg P6-25 §6: 8338-9558, wg pinu `07d2fbd72` od :8488) - M07D.
 //!
 //! Funkcje (numery linii wg pinu `07d2fbd72`): `RiverPathKind` (:8527), `collectRiverHexKeys`
