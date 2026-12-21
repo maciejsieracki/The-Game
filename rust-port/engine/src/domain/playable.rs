@@ -39,6 +39,8 @@ use super::victory::{
 use super::war_turn_state::WarTurnState;
 use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
 
+mod first_city;
+
 pub const PLAYABLE_STATE_VERSION: u16 = 1;
 const DEFAULT_SEED: u32 = 42;
 const HUMAN_PLAYER_ID: PlayerId = PlayerId::new(1);
@@ -148,6 +150,29 @@ pub struct StartGameParams {
     pub unsupported_features: Vec<String>,
 }
 
+/// Domyslna liczba miast-panstw dla etykiety rozmiaru mapy (web `defaultMiastaPanstwaFromMapLabel`,
+/// `newGameMapDefaults.ts:689`): jedyne zrodlo defaultu `city_states_count` w silniku.
+pub fn default_city_states_count(map_size_label: &str) -> u16 {
+    u16::try_from(
+        super::mapgen::params::default_miasta_panstwa_from_map_label(map_size_label).max(0),
+    )
+    .unwrap_or(u16::MAX)
+}
+
+/// Domyslna liczba typow cywilizacji dla etykiety rozmiaru mapy i epoki startu (web `defaultCivTypesFromMapLabel`,
+/// `newGameMapDefaults.ts:712`, bez rosteru): jedyne zrodlo defaultu `civ_types_count` w silniku.
+pub fn default_civ_types_count(map_size_label: &str, epoch_id: &str) -> u16 {
+    u16::try_from(
+        super::mapgen::params::default_civ_types_from_map_label(
+            map_size_label,
+            Some(epoch_id),
+            None,
+        )
+        .max(1),
+    )
+    .unwrap_or(u16::MAX)
+}
+
 impl Default for StartGameParams {
     fn default() -> Self {
         Self {
@@ -168,8 +193,10 @@ impl Default for StartGameParams {
             render_quality: "medium".to_owned(),
             map_detail_quality_label: "Średnia".to_owned(),
             map_detail_quality: "medium".to_owned(),
-            civ_types_count: 6,
-            city_states_count: 6,
+            // Jedno zrodlo defaultow (Q27): te same funkcje, z ktorych kreator dostaje `default*FromMapLabel`
+            // (web `newGameMapDefaults.ts:689` i `:712`), dla domyslnego rozmiaru mapy i epoki.
+            civ_types_count: default_civ_types_count("Standardowy", "kamien"),
+            city_states_count: default_city_states_count("Standardowy"),
             world_density: PlayableWorldDensity::default(),
             world_density_labels: PlayableWorldDensity {
                 resources: "Normalnie".to_owned(),
@@ -184,16 +211,12 @@ impl Default for StartGameParams {
             village_rewards_enabled: true,
             unsupported_features: vec![
                 "rivals:NOT_IMPLEMENTED".to_owned(),
-                "difficulty:NOT_IMPLEMENTED".to_owned(),
                 "speed:NOT_IMPLEMENTED".to_owned(),
                 "worldType:NOT_IMPLEMENTED".to_owned(),
                 "typSwiata:NOT_IMPLEMENTED".to_owned(),
-                "civTypesCount:NOT_IMPLEMENTED".to_owned(),
-                "cityStatesCount:NOT_IMPLEMENTED".to_owned(),
                 "worldDensity:NOT_IMPLEMENTED".to_owned(),
                 "landFractionPercent:NOT_IMPLEMENTED".to_owned(),
                 "advanced:NOT_IMPLEMENTED".to_owned(),
-                "selectedAiCivIds:NOT_IMPLEMENTED".to_owned(),
                 "villageRewardsEnabled:NOT_IMPLEMENTED".to_owned(),
             ],
         }
@@ -1207,6 +1230,9 @@ pub enum PlayableError {
     SiegeBattleInProgress {
         city_id: u64,
     },
+    /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
+    /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
+    FirstCityRejected(String),
 }
 
 impl fmt::Display for PlayableError {
@@ -1260,6 +1286,9 @@ impl fmt::Display for PlayableError {
             Self::VictoryCheck(message) => write!(formatter, "victory check: {message}"),
             Self::SiegeBattleInProgress { city_id } => {
                 write!(formatter, "siege battle in progress (city {city_id})")
+            }
+            Self::FirstCityRejected(reason) => {
+                write!(formatter, "Nie można założyć pierwszego miasta: {reason}")
             }
         }
     }

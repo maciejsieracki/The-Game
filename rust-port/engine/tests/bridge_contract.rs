@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 20] = [
+const COMMAND_KINDS: [&str; 21] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -52,6 +52,7 @@ const COMMAND_KINDS: [&str; 20] = [
     "load_game",
     "set_siege_battle_speed",
     "get_new_game_catalog",
+    "found_first_city",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -78,6 +79,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::LoadGame { .. } => 17,
         EngineCommand::SetSiegeBattleSpeed { .. } => 18,
         EngineCommand::GetNewGameCatalog { .. } => 19,
+        EngineCommand::FoundFirstCity { .. } => 20,
     }
 }
 
@@ -157,6 +159,9 @@ fn every_command() -> Vec<EngineCommand> {
             civ_matrix_civ_key: None,
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
+        },
+        EngineCommand::FoundFirstCity {
+            position: Some(civ_engine::PositionDto::new(3, 4)),
         },
     ]
 }
@@ -1441,4 +1446,43 @@ fn new_game_catalog_response_is_light_without_map_tiles() {
         );
         assert!(response["newGameCatalog"].is_object());
     }
+}
+
+/// R-CLAUDE-SESJA-AI-B-20261220: `found_first_city` (web `tryFoundPlayerCityAt`, `main.ts:16445-16530`) through the
+/// bridge: the wire JSON without `position` stays `{"kind":"found_first_city"}`, the first command founds the
+/// capital and emits one `StateChanged`, the second command is rejected.
+#[test]
+fn found_first_city_command_founds_capital_and_second_is_rejected() {
+    let command: EngineCommand =
+        serde_json::from_str(r#"{"kind":"found_first_city"}"#).expect("command from JSON");
+    assert_eq!(command, EngineCommand::FoundFirstCity { position: None });
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"found_first_city"}"#
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams {
+                    seed: 11,
+                    ..StartGameParams::default()
+                },
+            },
+        ))
+        .expect("create_session");
+    let found = bridge
+        .handle(BridgeRequest::new("found", command.clone()))
+        .expect("found_first_city");
+    let state = state_from(&found.response.result);
+    assert!(state.cities.iter().any(|city| city.owner_id.get() == 1));
+    assert!(!state.units.is_empty());
+    assert_eq!(found.events.len(), 1, "StateChanged after founding");
+
+    assert!(
+        bridge.handle(BridgeRequest::new("again", command)).is_err(),
+        "second command rejected by the bridge"
+    );
 }
