@@ -1,0 +1,451 @@
+//! Window input -> map camera of the 3D window (R-CLAUDE-R3D-KAMERA-B-20261221).
+//!
+//! The camera logic itself is the web `CameraController` already ported in
+//! `civ_renderer::camera` (parameters 1:1 with `camera.ts` / `main.ts`
+//! `cameraControllerOpts` at pin `07d2fbd72`). This module only translates the
+//! host's window events ([`WindowInput`], physical pixels, DOM key names) into
+//! [`CameraInput`] (CSS pixels) and owns the controller of the render thread
+//! ([`CameraRig`]). Everything here is pure: no window, no GPU.
+//!
+//! Input sources: Tauri window events (resize, scale factor, focus loss) are
+//! forwarded by `mod.rs`; pointer, wheel and keyboard events arrive as the
+//! app event [`INPUT_EVENT`] whose payload is one serialised [`WindowInput`]
+//! (Tauri has no pointer/keyboard window events: they belong to the webview).
+//!
+//! Gate: the native window has no HTML overlays, so nothing blocks the
+//! pointer or the wheel; edge-pan is off as in the web outside the
+//! unit-command mode (`edgePanActive: () => isWorldMapUnitMode()`,
+//! `main.ts:2219` @07d2fbd72) - the 3D window has no unit mode yet.
+
+use civ_renderer::camera::{CameraController, CameraInput, FocusState, NoGate};
+use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
+use civ_renderer::pick::hex::ClientRect;
+use serde::Deserialize;
+
+/// App event carrying one [`WindowInput`] as JSON (pointer, wheel, keys).
+pub const INPUT_EVENT: &str = "gpu3d://input";
+
+/// One native input event of the 3D window. Coordinates are **physical**
+/// pixels relative to the window's client area (as Tauri/winit report them);
+/// `delta_y` follows the DOM `WheelEvent.deltaY` sign (positive = zoom out).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum WindowInput {
+    /// Button pressed (`0` = left, DOM numbering).
+    MouseDown { button: i32, x: f64, y: f64 },
+    /// Cursor moved.
+    MouseMove { x: f64, y: f64 },
+    /// Any button released.
+    MouseUp,
+    /// Wheel turned (only the sign of `delta_y` is used, as in the web).
+    #[serde(rename_all = "camelCase")]
+    Wheel { x: f64, y: f64, delta_y: f64 },
+    /// Key pressed: DOM `KeyboardEvent.key` or `.code` (`"KeyW"`, `"ArrowUp"`).
+    KeyDown { key: String },
+    /// Key released.
+    KeyUp { key: String },
+    /// Window focus changed (`false` = web `blur`).
+    Focus { focused: bool },
+    /// Cursor left the window (web `mouseleave`).
+    CursorLeft,
+    /// Client area resized (physical pixels).
+    Resize { width: u32, height: u32 },
+    /// DPI scale factor changed (physical / CSS pixels).
+    #[serde(rename_all = "camelCase")]
+    ScaleFactor { scale: f64 },
+}
+
+/// DOM `KeyboardEvent.code` -> the `key` the web camera reads
+/// (`camera.ts` lower-cases `KeyboardEvent.key`): `KeyW` -> `w`; anything
+/// else (`ArrowUp`, `w`, `W`) passes unchanged.
+#[must_use]
+pub fn normalize_key(key: &str) -> String {
+    match key.strip_prefix("Key") {
+        Some(letter) if letter.chars().count() == 1 => letter.to_lowercase(),
+        _ => key.to_owned(),
+    }
+}
+
+fn sanitize_scale(scale: f64) -> f64 {
+    if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    }
+}
+
+/// CSS-pixel canvas rect of a `width` x `height` physical client area.
+#[must_use]
+pub fn client_rect(width: u32, height: u32, scale: f64) -> ClientRect {
+    let s = sanitize_scale(scale);
+    ClientRect {
+        left: 0.0,
+        top: 0.0,
+        width: f64::from(width) / s,
+        height: f64::from(height) / s,
+    }
+}
+
+/// Maps one window event onto the camera inputs of the web listeners
+/// (`camera.ts:225-234`). Physical pixels are divided by `scale` (CSS px).
+/// `ScaleFactor` maps to nothing here: [`CameraRig`] re-derives the rect.
+#[must_use]
+pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
+    let s = sanitize_scale(scale);
+    match input {
+        WindowInput::MouseDown { button, x, y } => vec![CameraInput::MouseDown {
+            button: *button,
+            x: x / s,
+            y: y / s,
+        }],
+        WindowInput::MouseMove { x, y } => vec![CameraInput::MouseMove { x: x / s, y: y / s }],
+        WindowInput::MouseUp => vec![CameraInput::MouseUp],
+        WindowInput::Wheel { x, y, delta_y } => vec![CameraInput::Wheel {
+            x: x / s,
+            y: y / s,
+            delta_y: *delta_y,
+        }],
+        WindowInput::KeyDown { key } => vec![CameraInput::KeyDown(normalize_key(key))],
+        WindowInput::KeyUp { key } => vec![CameraInput::KeyUp(normalize_key(key))],
+        // Web `blur` also ends a drag (camera.ts); keys are dropped by the
+        // browser on focus loss, so release the pan keys too.
+        WindowInput::Focus { focused: false } => {
+            let mut v = vec![CameraInput::Blur];
+            v.extend(PAN_KEYS.iter().map(|k| CameraInput::KeyUp((*k).to_owned())));
+            v
+        }
+        WindowInput::Focus { focused: true } | WindowInput::ScaleFactor { .. } => Vec::new(),
+        WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
+        WindowInput::Resize { width, height } => {
+            vec![CameraInput::Resize(client_rect(*width, *height, s))]
+        }
+    }
+}
+
+/// Keys the web camera pans with (`camera.ts:277-288`).
+const PAN_KEYS: [&str; 8] = [
+    "w",
+    "a",
+    "s",
+    "d",
+    "arrowup",
+    "arrowdown",
+    "arrowleft",
+    "arrowright",
+];
+
+/// The camera of the render thread: the web controller of the current map
+/// plus the window geometry it needs.
+#[derive(Clone, Debug)]
+pub struct CameraRig {
+    controller: Option<CameraController>,
+    map_size: Option<(u32, u32)>,
+    size: (u32, u32),
+    scale: f64,
+}
+
+impl CameraRig {
+    /// Rig for a `width` x `height` physical window, no map yet.
+    #[must_use]
+    pub const fn new(width: u32, height: u32) -> Self {
+        Self {
+            controller: None,
+            map_size: None,
+            size: (width, height),
+            scale: 1.0,
+        }
+    }
+
+    /// Binds the rig to a map. A new map size starts the web start camera
+    /// (`CameraController::for_world_map`); the same size keeps the user's
+    /// camera (a state refresh must not reset the view).
+    pub fn set_map(&mut self, map_w: u32, map_h: u32) {
+        if self.map_size == Some((map_w, map_h)) && self.controller.is_some() {
+            return;
+        }
+        self.map_size = Some((map_w, map_h));
+        self.controller = Some(CameraController::for_world_map(
+            map_w,
+            map_h,
+            client_rect(self.size.0, self.size.1, self.scale),
+        ));
+    }
+
+    /// Applies one window event. Returns `true` when the camera moved
+    /// (target or distance changed) and the frame must be redrawn.
+    pub fn apply(&mut self, input: &WindowInput) -> bool {
+        match input {
+            WindowInput::Resize { width, height } => self.size = (*width, *height),
+            WindowInput::ScaleFactor { scale } => {
+                self.scale = sanitize_scale(*scale);
+                let rect = client_rect(self.size.0, self.size.1, self.scale);
+                if let Some(c) = self.controller.as_mut() {
+                    c.apply(&CameraInput::Resize(rect), &NoGate);
+                }
+                return false;
+            }
+            _ => {}
+        }
+        let Some(controller) = self.controller.as_mut() else {
+            return false;
+        };
+        let before = controller.focus_state();
+        for camera_input in to_camera_inputs(input, self.scale) {
+            controller.apply(&camera_input, &NoGate);
+        }
+        controller.focus_state() != before
+    }
+
+    /// One frame of continuous pan (WASD/arrows) lasting `dt` seconds.
+    /// Returns `true` when the camera moved.
+    pub fn tick(&mut self, dt: f64) -> bool {
+        let Some(controller) = self.controller.as_mut() else {
+            return false;
+        };
+        let before = controller.focus_state();
+        controller.apply(&CameraInput::Frame { dt }, &NoGate);
+        controller.focus_state() != before
+    }
+
+    /// Current target and distance (`None` before a map is bound).
+    #[must_use]
+    pub fn focus_state(&self) -> Option<FocusState> {
+        self.controller.as_ref().map(CameraController::focus_state)
+    }
+
+    /// The controller (tests, diagnostics).
+    #[must_use]
+    pub const fn controller(&self) -> Option<&CameraController> {
+        self.controller.as_ref()
+    }
+
+    /// The camera the frame is rendered with (roblox far plane), `None`
+    /// before a map is bound.
+    #[must_use]
+    pub fn pick_camera(&self) -> Option<PickCamera> {
+        let (w, h) = self.map_size?;
+        self.controller
+            .as_ref()
+            .map(|c| c.pick_camera(far_clip_roblox(w, h)))
+    }
+
+    /// View-projection (wgpu clip space) for the current window size.
+    #[must_use]
+    pub fn view_proj(&self) -> Option<[f32; 16]> {
+        let (w, h) = self.map_size?;
+        self.controller
+            .as_ref()
+            .map(|c| c.view_proj_wgpu(far_clip_roblox(w, h), self.size.0, self.size.1))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rig() -> CameraRig {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.set_map(40, 30);
+        rig
+    }
+
+    #[test]
+    fn keys_are_normalised_like_keyboard_event_key() {
+        assert_eq!(normalize_key("KeyW"), "w");
+        assert_eq!(normalize_key("KeyD"), "d");
+        assert_eq!(normalize_key("ArrowUp"), "ArrowUp");
+        assert_eq!(normalize_key("W"), "W");
+        assert_eq!(normalize_key("Keyboard"), "Keyboard");
+    }
+
+    #[test]
+    fn physical_pixels_become_css_pixels() {
+        let got = to_camera_inputs(
+            &WindowInput::MouseDown {
+                button: 0,
+                x: 200.0,
+                y: 100.0,
+            },
+            2.0,
+        );
+        assert_eq!(
+            got,
+            vec![CameraInput::MouseDown {
+                button: 0,
+                x: 100.0,
+                y: 50.0
+            }]
+        );
+        let got = to_camera_inputs(
+            &WindowInput::Resize {
+                width: 1280,
+                height: 800,
+            },
+            2.0,
+        );
+        assert_eq!(
+            got,
+            vec![CameraInput::Resize(ClientRect {
+                left: 0.0,
+                top: 0.0,
+                width: 640.0,
+                height: 400.0
+            })]
+        );
+        // Broken scale factors fall back to 1.
+        let got = to_camera_inputs(&WindowInput::MouseMove { x: 3.0, y: 4.0 }, f64::NAN);
+        assert_eq!(got, vec![CameraInput::MouseMove { x: 3.0, y: 4.0 }]);
+    }
+
+    #[test]
+    fn blur_ends_drag_and_releases_pan_keys() {
+        let got = to_camera_inputs(&WindowInput::Focus { focused: false }, 1.0);
+        assert_eq!(got[0], CameraInput::Blur);
+        assert!(got.contains(&CameraInput::KeyUp("arrowleft".into())));
+        assert!(to_camera_inputs(&WindowInput::Focus { focused: true }, 1.0).is_empty());
+        assert_eq!(
+            to_camera_inputs(&WindowInput::CursorLeft, 1.0),
+            vec![CameraInput::MouseLeave]
+        );
+    }
+
+    #[test]
+    fn json_payload_of_the_input_event_parses() {
+        let w: WindowInput =
+            serde_json::from_str(r#"{"kind":"wheel","x":1,"y":2,"deltaY":-120}"#).unwrap();
+        assert_eq!(
+            w,
+            WindowInput::Wheel {
+                x: 1.0,
+                y: 2.0,
+                delta_y: -120.0
+            }
+        );
+        let k: WindowInput = serde_json::from_str(r#"{"kind":"keyDown","key":"KeyA"}"#).unwrap();
+        assert_eq!(k, WindowInput::KeyDown { key: "KeyA".into() });
+        let s: WindowInput = serde_json::from_str(r#"{"kind":"scaleFactor","scale":1.5}"#).unwrap();
+        assert_eq!(s, WindowInput::ScaleFactor { scale: 1.5 });
+    }
+
+    #[test]
+    fn no_map_no_camera() {
+        let mut rig = CameraRig::new(800, 600);
+        assert!(!rig.apply(&WindowInput::Wheel {
+            x: 1.0,
+            y: 1.0,
+            delta_y: 1.0
+        }));
+        assert!(!rig.tick(1.0 / 60.0));
+        assert!(rig.view_proj().is_none());
+    }
+
+    #[test]
+    fn start_camera_is_the_web_world_map_camera() {
+        let rig = rig();
+        let web = CameraController::for_world_map(40, 30, client_rect(1280, 800, 1.0));
+        assert_eq!(rig.focus_state(), Some(web.focus_state()));
+        assert_eq!(
+            rig.view_proj(),
+            Some(web.view_proj_wgpu(far_clip_roblox(40, 30), 1280, 800))
+        );
+    }
+
+    #[test]
+    fn input_sequence_gives_the_controller_view_proj() {
+        // Same events straight into the web controller (CSS px = physical / 2).
+        let mut rig = CameraRig::new(1280, 800);
+        rig.apply(&WindowInput::ScaleFactor { scale: 2.0 });
+        rig.set_map(40, 30);
+        let mut web = CameraController::for_world_map(40, 30, client_rect(1280, 800, 2.0));
+        let seq = [
+            WindowInput::MouseDown {
+                button: 0,
+                x: 400.0,
+                y: 400.0,
+            },
+            WindowInput::MouseMove { x: 500.0, y: 460.0 },
+            WindowInput::MouseUp,
+            WindowInput::Wheel {
+                x: 400.0,
+                y: 400.0,
+                delta_y: -100.0,
+            },
+            WindowInput::KeyDown { key: "KeyD".into() },
+        ];
+        for ev in &seq {
+            rig.apply(ev);
+        }
+        rig.tick(1.0 / 60.0);
+        for ci in [
+            CameraInput::MouseDown {
+                button: 0,
+                x: 200.0,
+                y: 200.0,
+            },
+            CameraInput::MouseMove { x: 250.0, y: 230.0 },
+            CameraInput::MouseUp,
+            CameraInput::Wheel {
+                x: 200.0,
+                y: 200.0,
+                delta_y: -100.0,
+            },
+            CameraInput::KeyDown("d".into()),
+            CameraInput::Frame { dt: 1.0 / 60.0 },
+        ] {
+            web.apply(&ci, &NoGate);
+        }
+        assert_eq!(rig.focus_state(), Some(web.focus_state()));
+        assert_eq!(
+            rig.view_proj(),
+            Some(web.view_proj_wgpu(far_clip_roblox(40, 30), 1280, 800))
+        );
+        assert_ne!(
+            rig.view_proj(),
+            CameraRig::new(1280, 800).tap_map(40, 30).view_proj(),
+            "the view moved away from the start camera"
+        );
+    }
+
+    #[test]
+    fn change_reports_drive_redraws() {
+        let mut rig = rig();
+        assert!(!rig.apply(&WindowInput::MouseMove { x: 5.0, y: 5.0 }));
+        assert!(rig.apply(&WindowInput::Wheel {
+            x: 5.0,
+            y: 5.0,
+            delta_y: 1.0
+        }));
+        assert!(!rig.tick(1.0 / 60.0), "no key held: no pan");
+        rig.apply(&WindowInput::KeyDown {
+            key: "ArrowUp".into(),
+        });
+        assert!(rig.tick(1.0 / 60.0), "held key pans each frame");
+        rig.apply(&WindowInput::Focus { focused: false });
+        assert!(!rig.tick(1.0 / 60.0), "focus loss released the key");
+    }
+
+    #[test]
+    fn refresh_keeps_the_view_new_map_resets_it() {
+        let mut rig = rig();
+        rig.apply(&WindowInput::Wheel {
+            x: 1.0,
+            y: 1.0,
+            delta_y: 1.0,
+        });
+        let moved = rig.focus_state();
+        rig.set_map(40, 30);
+        assert_eq!(rig.focus_state(), moved);
+        rig.set_map(8, 5);
+        assert_eq!(
+            rig.focus_state(),
+            Some(CameraController::for_world_map(8, 5, client_rect(1280, 800, 1.0)).focus_state())
+        );
+    }
+
+    impl CameraRig {
+        fn tap_map(mut self, w: u32, h: u32) -> Self {
+            self.set_map(w, h);
+            self
+        }
+    }
+}

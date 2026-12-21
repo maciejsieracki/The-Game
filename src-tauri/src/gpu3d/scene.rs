@@ -119,8 +119,9 @@ impl SessionScene {
         Ok(self.scene()?.terrain().prisms.len())
     }
 
-    /// Renders the world offscreen at `width` x `height` with the map camera
-    /// (the web start camera over the whole map).
+    /// Renders the world offscreen at `width` x `height` with `camera` (the
+    /// window's [`super::camera::CameraRig`], or [`world_camera`] = the web
+    /// start camera over the whole map).
     ///
     /// # Errors
     ///
@@ -132,16 +133,16 @@ impl SessionScene {
         width: u32,
         height: u32,
         objects: &[MeshBatch],
+        camera: &PickCamera,
     ) -> Result<RgbaImage, String> {
         let scene = self.scene()?;
-        let camera = world_camera(self.map_size, width, height);
         render_world(
             ctx,
             width,
             height,
             scene.terrain(),
             objects,
-            &camera,
+            camera,
             CLEAR_COLOR,
         )
         .map_err(|e| format!("render_world {width}x{height}: {e}"))
@@ -161,9 +162,9 @@ impl SessionScene {
         width: u32,
         height: u32,
         objects: &[MeshBatch],
+        camera: &PickCamera,
     ) -> Result<wgpu::Texture, String> {
         let scene = self.scene()?;
-        let camera = world_camera(self.map_size, width, height);
         let mut batches = terrain_batches(scene.terrain());
         batches.extend_from_slice(objects);
         render_batches_with_target(
@@ -171,7 +172,7 @@ impl SessionScene {
             width,
             height,
             &batches,
-            &camera,
+            camera,
             &SceneLights::web_roblox(),
             CLEAR_COLOR,
             &FrameEffects::NONE,
@@ -198,6 +199,7 @@ pub fn world_camera(map_size: (u32, u32), width: u32, height: u32) -> PickCamera
 mod tests {
     use super::*;
     use crate::bridge::{BridgeRequest, EngineCommand};
+    use crate::gpu3d::camera::{CameraRig, WindowInput};
     use civ_renderer::gpu::GpuError;
 
     fn engine_with_session() -> (SharedEngine, u64) {
@@ -266,7 +268,10 @@ mod tests {
         let (engine, generation) = engine_with_session();
         let scene = SessionScene::load(engine, generation).expect("load");
         let objects = scene.object_batches().expect("objects");
-        let image = scene.render(&ctx, 320, 200, &objects).expect("render");
+        let camera = world_camera(scene.map_size(), 320, 200);
+        let image = scene
+            .render(&ctx, 320, 200, &objects, &camera)
+            .expect("render");
         assert_eq!((image.width, image.height), (320, 200));
         let first = image.pixel(0, 0).expect("pixel");
         assert!(
@@ -274,15 +279,39 @@ mod tests {
             "the frame holds more than one colour (terrain is drawn)"
         );
         let again = scene
-            .render(&ctx, 320, 200, &objects)
+            .render(&ctx, 320, 200, &objects, &camera)
             .expect("render again");
         assert_eq!(image, again, "rendering is deterministic");
         // The GPU path (no readback) holds exactly the same bytes.
         let texture = scene
-            .render_texture(&ctx, 320, 200, &objects)
+            .render_texture(&ctx, 320, 200, &objects, &camera)
             .expect("render texture");
         let back = civ_renderer::gpu::read_texture_rgba8(&ctx, &texture, 320, 200)
             .expect("texture readback");
         assert_eq!(back, image, "texture frame == render_world frame");
+
+        // KAMERA-B: the window camera drives the frame. The rig's start
+        // camera gives the same frame; after a wheel zoom and a pan the
+        // frame differs.
+        let (mw, mh) = scene.map_size();
+        let mut rig = CameraRig::new(320, 200);
+        rig.set_map(mw, mh);
+        let start = rig.pick_camera().expect("rig camera");
+        let same = scene
+            .render(&ctx, 320, 200, &objects, &start)
+            .expect("render rig start");
+        assert_eq!(same, image, "rig start camera == world_camera frame");
+        assert!(rig.apply(&WindowInput::Wheel {
+            x: 160.0,
+            y: 100.0,
+            delta_y: -1.0,
+        }));
+        rig.apply(&WindowInput::KeyDown { key: "KeyD".into() });
+        assert!(rig.tick(0.1));
+        let moved = rig.pick_camera().expect("rig camera");
+        let panned = scene
+            .render(&ctx, 320, 200, &objects, &moved)
+            .expect("render panned");
+        assert_ne!(panned, image, "the frame changes after zoom + pan");
     }
 }
