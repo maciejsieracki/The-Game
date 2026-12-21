@@ -15,22 +15,30 @@
 //!   CPU terrain build ([`crate::terrain::build_terrain`]: ocean backdrop,
 //!   hex prisms, mountain / hill solids, coast) with web colours, lit like
 //!   the web world map ([`lighting`], R-CLAUDE-R3D-TEREN-B), into an sRGB
-//!   target.
+//!   target;
+//! - [`draw`] (R-CLAUDE-R3D-JEDNOSTKI-A): the shared mesh pipeline (lit /
+//!   unlit, opaque / transparent, three's draw order), used by the terrain;
+//! - [`objects`] (R-CLAUDE-R3D-JEDNOSTKI-A): unit tokens and city models of
+//!   the CPU renderers exported and drawn on the terrain.
 //!
 //! The pinned `wgpu` crate is re-exported so that tests and follow-up topics
 //! use exactly the version pinned in `Cargo.toml`.
 
 pub mod context;
+pub mod draw;
 pub mod error;
 pub mod image;
 pub mod lighting;
+pub mod objects;
 pub mod offscreen;
 pub mod terrain;
 
 pub use context::GpuContext;
+pub use draw::{render_batches, BatchMaterial, FaceSide, MeshBatch};
 pub use error::GpuError;
 pub use image::RgbaImage;
 pub use lighting::{DirLight, SceneLights};
+pub use objects::{city_batches, render_world, scene_batches, unit_batches};
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };
