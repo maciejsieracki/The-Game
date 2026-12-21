@@ -30,6 +30,7 @@
 
 pub mod consts;
 pub mod general_ring;
+pub mod move_anim;
 pub mod overlays;
 pub mod token;
 
