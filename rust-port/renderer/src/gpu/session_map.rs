@@ -1,0 +1,67 @@
+//! Whole session map on the GPU (R-CLAUDE-R3D-MAPA-SESJI-A): the terrain
+//! scene of [`crate::session_map::build_session_terrain`] drawn through the
+//! terrain draw list ([`super::terrain::terrain_batches`]): one instanced
+//! batch per terrain type / relief variant / coast layer, like the web
+//! `InstancedMesh` layers (`scene.ts:1788, 1866-1883`).
+
+use super::context::GpuContext;
+use super::draw::render_batches;
+use super::error::GpuError;
+use super::image::RgbaImage;
+use super::lighting::SceneLights;
+use super::terrain::{terrain_batches, TerrainBatch};
+use crate::pick::camera::PickCamera;
+use crate::session_map::SessionTerrain;
+
+/// Draw statistics of a session map frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SessionMapStats {
+    /// Hexes of the map.
+    pub hexes: usize,
+    /// Web C3 build slices.
+    pub chunks: usize,
+    /// Instanced draw batches.
+    pub batches: usize,
+    /// Instances over all batches.
+    pub instances: usize,
+}
+
+/// Draw list of a session map and its statistics.
+#[must_use]
+pub fn session_map_batches(terrain: &SessionTerrain) -> (Vec<TerrainBatch>, SessionMapStats) {
+    let batches = terrain_batches(&terrain.scene);
+    let stats = SessionMapStats {
+        hexes: terrain.data.hexes.len(),
+        chunks: terrain.chunks.len(),
+        batches: batches.len(),
+        instances: batches.iter().map(|b| b.matrices.len()).sum(),
+    };
+    (batches, stats)
+}
+
+/// Renders the session map under the web world-map lights into a new
+/// `width × height` offscreen target and reads it back.
+///
+/// # Errors
+///
+/// As [`super::terrain::render_terrain`].
+pub fn render_session_map(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    terrain: &SessionTerrain,
+    camera: &PickCamera,
+    clear_color: [f64; 4],
+) -> Result<(RgbaImage, SessionMapStats), GpuError> {
+    let (batches, stats) = session_map_batches(terrain);
+    let image = render_batches(
+        ctx,
+        width,
+        height,
+        &batches,
+        camera,
+        &SceneLights::web_roblox(),
+        clear_color,
+    )?;
+    Ok((image, stats))
+}
