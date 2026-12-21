@@ -36,6 +36,7 @@ pub mod pacing;
 pub mod present;
 pub mod runtime;
 pub mod scene;
+pub mod surface;
 
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
@@ -54,6 +55,7 @@ use crate::EngineStateHandle;
 use camera::{WindowInput, INPUT_EVENT};
 use pacing::LoopCmd;
 use runtime::{Autopilot, LoopStats, ThreadArgs};
+use surface::{AttemptOutcome, SurfacePhase};
 
 /// Label of the separate 3D window.
 pub const WINDOW_LABEL: &str = "map3d";
@@ -137,6 +139,22 @@ pub struct Gpu3dHandle {
     tx: Mutex<Sender<LoopCmd>>,
     join: Mutex<Option<JoinHandle<()>>>,
     stats: Arc<Mutex<LoopStats>>,
+    surface: Mutex<SurfaceSlot>,
+}
+
+/// Surface phase plus what the render thread needs while it is not started.
+struct SurfaceSlot {
+    phase: SurfacePhase,
+    start: Option<PendingStart>,
+}
+
+/// Render-thread inputs kept until the surface exists (lazy path).
+struct PendingStart {
+    instance: wgpu::Instance,
+    engine: Arc<Mutex<crate::bridge::EngineBridge<crate::bridge::CivEngineAdapter>>>,
+    rx: mpsc::Receiver<LoopCmd>,
+    autopilot: Option<Autopilot>,
+    on_done: Option<Box<dyn FnOnce() + Send>>,
 }
 
 impl Gpu3dHandle {
@@ -208,11 +226,97 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
     }
 }
 
-/// Whether the window must be shown before `create_surface`: only the
-/// hidden separate window on Linux/GTK (Windows/macOS keep the old path).
-#[must_use]
-pub fn needs_realize_before_surface(target: Target, linux: bool) -> bool {
-    linux && target == Target::SeparateWindow
+/// Creates the surface of `window` (main thread) and starts the render
+/// thread; a surface failure hands `start` back for a later attempt
+/// (`None` = nothing left to retry with).
+fn create_and_spawn<R: Runtime>(
+    window: &WebviewWindow<R>,
+    start: PendingStart,
+    stats: &Arc<Mutex<LoopStats>>,
+) -> Result<JoinHandle<()>, (Option<PendingStart>, String)> {
+    let size = match window.inner_size() {
+        Ok(size) => size,
+        Err(e) => return Err((Some(start), format!("inner_size: {e}"))),
+    };
+    let surface = match start.instance.create_surface(window.clone()) {
+        Ok(surface) => surface,
+        Err(e) => {
+            let error = format!("create_surface({}): {e}", window.label());
+            return Err((Some(start), error));
+        }
+    };
+    let PendingStart {
+        instance,
+        engine,
+        rx,
+        autopilot,
+        on_done,
+    } = start;
+    runtime::spawn(ThreadArgs {
+        instance,
+        surface,
+        size: (size.width, size.height),
+        engine,
+        rx,
+        stats: Arc::clone(stats),
+        autopilot,
+        on_done,
+    })
+    .map_err(|e| (None, format!("render thread: {e}")))
+}
+
+/// Lazy path (Linux/GTK): tries to create the surface of the shown 3D window
+/// and start the render thread. Must run on the main thread; called after
+/// `apply_view(3D)` and on window events. A no-op unless pending and shown.
+pub fn attempt_surface<R: Runtime>(app: &AppHandle<R>) {
+    let Some(handle) = app.try_state::<Gpu3dHandle>() else {
+        return;
+    };
+    let Some(window) = app.get_webview_window(WINDOW_LABEL) else {
+        return;
+    };
+    let visible = window.is_visible().unwrap_or(false);
+    let outcome = {
+        let Ok(mut slot) = handle.surface.lock() else {
+            return;
+        };
+        if !slot.phase.wants_attempt(visible) {
+            return;
+        }
+        let Some(start) = slot.start.take() else {
+            return;
+        };
+        match create_and_spawn(&window, start, &handle.stats) {
+            Ok(join) => {
+                if let Ok(mut j) = handle.join.lock() {
+                    *j = Some(join);
+                }
+                slot.phase.record(Ok(()))
+            }
+            Err((start, error)) => {
+                let outcome = if start.is_some() {
+                    slot.phase.record(Err(error))
+                } else {
+                    // Thread refused: no retry possible.
+                    slot.phase = SurfacePhase::Failed(error.clone());
+                    AttemptOutcome::GiveUp(error)
+                };
+                if !matches!(outcome, AttemptOutcome::GiveUp(_)) {
+                    slot.start = start;
+                }
+                outcome
+            }
+        }
+    };
+    match outcome {
+        AttemptOutcome::Created => log::info!("gpu3d: surface of {WINDOW_LABEL} created"),
+        AttemptOutcome::Retry => log::info!("gpu3d: surface of {WINDOW_LABEL} not ready yet"),
+        AttemptOutcome::GiveUp(reason) => {
+            eprintln!("gpu3d: 3D view disabled, back to 2D: {reason}");
+            log::error!("gpu3d: 3D view disabled, back to 2D: {reason}");
+            switch_to_2d(&window);
+        }
+    }
 }
 
 /// Engine session for the autopilot (default new-game parameters).
@@ -270,7 +374,13 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
 /// Whether the separate 3D window works (loop running, window alive).
 #[must_use]
 pub fn is_available<R: Runtime>(app: &AppHandle<R>) -> bool {
-    app.try_state::<Gpu3dHandle>().is_some() && app.get_webview_window(WINDOW_LABEL).is_some()
+    let phase_ok = app.try_state::<Gpu3dHandle>().is_some_and(|h| {
+        h.surface
+            .lock()
+            .map(|slot| slot.phase.is_available())
+            .unwrap_or(false)
+    });
+    phase_ok && app.get_webview_window(WINDOW_LABEL).is_some()
 }
 
 /// Shows and focuses (3D) or hides (2D) the 3D window. "Close" is a hide:
@@ -287,14 +397,21 @@ pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), S
         MapView::ThreeD => window
             .show()
             .and_then(|()| window.unminimize())
-            .and_then(|()| window.set_focus()),
+            .and_then(|()| window.set_focus())
+            .map(|()| {
+                // Lazy surface: the show request is handled by the event loop
+                // later, so try after it (and again on window events).
+                let app = app.clone();
+                let _ = window.run_on_main_thread(move || attempt_surface(&app));
+            }),
         MapView::TwoD => window.hide(),
     }
     .map_err(|e| format!("{WINDOW_LABEL}: {e}"))
 }
 
-/// The player closed the 3D window: hide it, store 2D and tell `main`.
-fn on_player_closed<R: Runtime>(window: &WebviewWindow<R>) {
+/// The player closed the 3D window (or its surface failed): hide it, store
+/// 2D and tell `main`.
+fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>) {
     if let Err(e) = window.hide() {
         log::warn!("gpu3d: hide {WINDOW_LABEL}: {e}");
     }
@@ -331,26 +448,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         std::env::var("CIV_GPU3D_OUT").ok().as_deref(),
     );
     let window = window_for(app, target)?;
-    let size = window
-        .inner_size()
-        .map_err(|e| format!("inner_size: {e}"))?;
     let instance = make_instance(&window);
-    // The surface is created on the main thread (setup) - required on macOS.
-    // Linux/GTK: a never-shown window is not realized, so its raw handle is
-    // missing ("the underlying handle is not available"). Show it for the
-    // call; `apply_view` below sets the final visibility (2D hides it again).
-    let realize = needs_realize_before_surface(target, cfg!(target_os = "linux"));
-    if realize {
-        window
-            .show()
-            .map_err(|e| format!("show {} before create_surface: {e}", target.label()))?;
-    }
-    let surface = instance.create_surface(window.clone());
-    if realize && surface.is_err() {
-        let _ = window.hide();
-    }
-    let surface = surface.map_err(|e| format!("create_surface({}): {e}", target.label()))?;
-
     let (tx, rx) = mpsc::channel();
     let stats = Arc::new(Mutex::new(LoopStats::default()));
     let engine = Arc::clone(&app.state::<EngineStateHandle>().0);
@@ -358,17 +456,43 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     let on_done: Option<Box<dyn FnOnce() + Send>> = autopilot
         .as_ref()
         .map(|_| Box::new(move || handle_for_exit.exit(0)) as Box<dyn FnOnce() + Send>);
-    let join = runtime::spawn(ThreadArgs {
+    let start = PendingStart {
         instance,
-        surface,
-        size: (size.width, size.height),
         engine,
         rx,
-        stats: Arc::clone(&stats),
         autopilot: autopilot.clone(),
         on_done,
-    })
-    .map_err(|e| format!("render thread: {e}"))?;
+    };
+    let deferred = surface::deferred(target == Target::SeparateWindow, cfg!(target_os = "linux"));
+    let (slot, join) = if deferred {
+        // Linux/GTK: the hidden window has no raw handle yet and `show()` is
+        // asynchronous; the surface is created in `attempt_surface` once the
+        // window is shown. 3D is offered only if an adapter exists at all.
+        let options = wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::from_env().unwrap_or_default(),
+            ..Default::default()
+        };
+        pollster::block_on(start.instance.request_adapter(&options))
+            .map_err(|e| format!("request_adapter: {e}"))?;
+        (
+            SurfaceSlot {
+                phase: SurfacePhase::default(),
+                start: Some(start),
+            },
+            None,
+        )
+    } else {
+        // Windows/macOS/`main`: eager surface on the main thread (setup),
+        // required on macOS; a failure disables 3D as before.
+        let join = create_and_spawn(&window, start, &stats).map_err(|(_, e)| e)?;
+        (
+            SurfaceSlot {
+                phase: SurfacePhase::Ready,
+                start: None,
+            },
+            Some(join),
+        )
+    };
 
     // Camera (KAMERA-B): DPI first, so the start rect is in CSS pixels.
     if let Ok(scale) = window.scale_factor() {
@@ -377,39 +501,30 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     let events_tx = tx.clone();
     let separate = target == Target::SeparateWindow;
     let events_window = window.clone();
-    window.on_window_event(move |event| match event {
-        WindowEvent::Resized(s) => {
-            let _ = events_tx.send(LoopCmd::Resize {
-                width: s.width,
-                height: s.height,
-            });
+    window.on_window_event(move |event| {
+        // Lazy surface: the window is realized once it really is shown;
+        // these events arrive after that (main thread).
+        if deferred
+            && matches!(
+                event,
+                WindowEvent::Resized(_)
+                    | WindowEvent::Moved(_)
+                    | WindowEvent::Focused(true)
+                    | WindowEvent::ScaleFactorChanged { .. }
+            )
+        {
+            attempt_surface(events_window.app_handle());
         }
-        WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
-            let _ = events_tx.send(LoopCmd::Input(WindowInput::ScaleFactor {
-                scale: *scale_factor,
-            }));
-        }
-        WindowEvent::Focused(focused) => {
-            let _ = events_tx.send(LoopCmd::Input(WindowInput::Focus { focused: *focused }));
-        }
-        // Closing the separate window only hides it (= switch to 2D), so the
-        // 3D view can be shown again; the loop ends with the app.
-        WindowEvent::CloseRequested { api, .. } if separate => {
-            api.prevent_close();
-            on_player_closed(&events_window);
-        }
-        WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed => {
-            let _ = events_tx.send(LoopCmd::Shutdown);
-        }
-        _ => {}
+        on_event(event, &events_tx, separate, &events_window);
     });
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
-        join: Mutex::new(Some(join)),
+        join: Mutex::new(join),
         stats,
+        surface: Mutex::new(slot),
     });
     if target == Target::SeparateWindow {
         let view = if autopilot.is_some() {
@@ -429,17 +544,44 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     Ok(())
 }
 
+/// Forwards one window event to the render loop.
+fn on_event<R: Runtime>(
+    event: &WindowEvent,
+    events_tx: &Sender<LoopCmd>,
+    separate: bool,
+    window: &WebviewWindow<R>,
+) {
+    match event {
+        WindowEvent::Resized(s) => {
+            let _ = events_tx.send(LoopCmd::Resize {
+                width: s.width,
+                height: s.height,
+            });
+        }
+        WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+            let _ = events_tx.send(LoopCmd::Input(WindowInput::ScaleFactor {
+                scale: *scale_factor,
+            }));
+        }
+        WindowEvent::Focused(focused) => {
+            let _ = events_tx.send(LoopCmd::Input(WindowInput::Focus { focused: *focused }));
+        }
+        // Closing the separate window only hides it (= switch to 2D), so the
+        // 3D view can be shown again; the loop ends with the app.
+        WindowEvent::CloseRequested { api, .. } if separate => {
+            api.prevent_close();
+            switch_to_2d(window);
+        }
+        WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed => {
+            let _ = events_tx.send(LoopCmd::Shutdown);
+        }
+        _ => {}
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn only_the_hidden_linux_window_is_realized_before_the_surface() {
-        assert!(needs_realize_before_surface(Target::SeparateWindow, true));
-        assert!(!needs_realize_before_surface(Target::SeparateWindow, false));
-        assert!(!needs_realize_before_surface(Target::MainWindow, true));
-        assert!(!needs_realize_before_surface(Target::MainWindow, false));
-    }
 
     #[test]
     fn target_defaults_to_the_separate_window() {
