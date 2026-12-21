@@ -29,7 +29,8 @@
 //! - `MeshNormalMaterial` and sprites are not drawn by this pass: the
 //!   exported unit and city trees contain no sprite (the revolt sprite and
 //!   stat chips of `cities.ts` live outside the city model, and their glyph
-//!   maps need the text rasteriser — labels are a later topic);
+//!   maps need the text rasteriser — they are drawn by [`super::sprites`],
+//!   R-CLAUDE-R3D-ETYKIETY-A);
 //! - `polygonOffset` → pipeline depth bias;
 //! - `map`: the only [`crate::scene::Texture`] variant is a canvas glyph,
 //!   used by sprites only; no unit / city / terrain mesh of the web has a

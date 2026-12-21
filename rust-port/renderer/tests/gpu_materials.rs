@@ -371,6 +371,7 @@ fn test_texture(srgb: bool) -> BatchTexture {
         rgba,
         srgb,
         flip_y: true,
+        mipmaps: true,
     }
 }
 

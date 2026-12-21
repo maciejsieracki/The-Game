@@ -1,0 +1,351 @@
+//! Sprites and their canvas labels on the world map
+//! (R-CLAUDE-R3D-ETYKIETY-A).
+//!
+//! The web draws every map label as a `THREE.Sprite` with a
+//! `SpriteMaterial` whose `map` is a `CanvasTexture` painted with the 2D
+//! canvas (pin `07d2fbd72`):
+//! - the revolt glyph of a city (`gra/src/render/cities.ts:791-831`:
+//!   64 × 64 canvas, `'48px serif'`, `fillText('🔥', 32, 36)`,
+//!   `SpriteMaterial({ map, transparent: true, depthTest: false })`,
+//!   scale 0.9, position (0, 1.35, 0) in the city group);
+//! - the city map badge (`gra/src/render/cityMapStatChip.ts:1111-1124`:
+//!   `SpriteMaterial({ map, transparent: true, depthTest: false,
+//!   toneMapped: false })`, world height 0.52, position (0, 0.92, 0),
+//!   `renderOrder` 12; texture `minFilter = LinearFilter`, sRGB);
+//! - the yield labels of the city surroundings
+//!   (`gra/src/render/cityOkolicaOverlay.ts:214-231`: `depthTest: false`,
+//!   `depthWrite: false`, `renderOrder` 20, `center` (0.5, 0.5));
+//! - the siege glyph (`gra/src/render/siegeMarker.ts:35-49`, exported by the
+//!   CPU siege model with [`crate::scene::Scene::export_gpu`]).
+//!
+//! The CPU side already ports these canvases 1:1 ([`Canvas2dLite`] text
+//! rasteriser with the bundled fonts of `assets/fonts/**` and the colour
+//! emoji bitmaps; `ab_glyph` + `rustybuzz`, already dependencies of the
+//! crate, so no new font crate is needed). This module turns them into
+//! [`BatchTexture`]s and draws each sprite as a camera-facing quad through
+//! the shared mesh pipeline ([`super::draw`]).
+//!
+//! Billboard = three r169 `sprite.glsl.js` vertex shader, evaluated on the
+//! CPU per frame:
+//!
+//! ```text
+//! mvPosition = modelViewMatrix * vec4(0, 0, 0, 1)
+//! scale      = (length(modelMatrix[0].xyz), length(modelMatrix[1].xyz))
+//! if !sizeAttenuation && isPerspective: scale *= -mvPosition.z
+//! aligned    = (position.xy - (center - 0.5)) * scale
+//! rotated    = rotate(aligned, rotation)
+//! mvPosition.xy += rotated
+//! ```
+//!
+//! The view-space offset `(rx, ry, 0)` is the world offset
+//! `rx · cameraRight + ry · cameraUp` (the camera world matrix has a unit
+//! scale), so a sprite becomes one [`MeshBatch`] whose vertices are those
+//! world offsets and whose instance matrix is the translation to the
+//! sprite's world origin; the transparent draw order of [`super::draw`]
+//! then sorts it by its origin exactly like three sorts sprites
+//! (`matrixWorld` position).
+//!
+//! Material = `SpriteMaterial` defaults (white, opacity 1, `transparent:
+//! true`, `depthTest: true`, `depthWrite: true`, `sizeAttenuation: true`,
+//! `rotation` 0, `center` (0.5, 0.5)) overridden per web call site; unlit,
+//! `diffuseColor = color × map`, no tone mapping (the mesh pipeline has
+//! none, so `toneMapped: false` changes nothing). Canvas textures are
+//! straight alpha (`premultiplyAlpha` false), `flipY` true, `NoColorSpace`
+//! unless the web sets `SRGBColorSpace`.
+//!
+//! Out of scope (later topics): HP bars, picking of sprites, fog opacity of
+//! worker icons.
+
+use super::draw::{BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading};
+use crate::cities::overlay::{CanvasTexture, SpriteNode, TextureFilter};
+use crate::jsmath::{js_cos, js_sin};
+use crate::pick::camera::PickCamera;
+use crate::pick::three::{Mat4, Quat, Vec3};
+use crate::raster::{Canvas2dLite, RasterError};
+use crate::scene::{GlyphTexture, GpuExport, GpuSprite, Texture};
+
+/// One `THREE.Sprite` to draw.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SpriteDraw {
+    /// Debug label of the batch.
+    pub label: String,
+    /// `sprite.matrixWorld`.
+    pub world: Mat4,
+    /// `sprite.center`.
+    pub center: [f64; 2],
+    /// `material.rotation` (radians).
+    pub rotation: f64,
+    /// `material.sizeAttenuation`.
+    pub size_attenuation: bool,
+    /// `material.color` (linear).
+    pub color: [f32; 3],
+    /// `material.opacity`.
+    pub opacity: f32,
+    /// `material.transparent`.
+    pub transparent: bool,
+    /// `material.depthTest`.
+    pub depth_test: bool,
+    /// `material.depthWrite`.
+    pub depth_write: bool,
+    /// `sprite.renderOrder`.
+    pub render_order: i32,
+    /// `material.map` (`None` = white).
+    pub texture: Option<BatchTexture>,
+}
+
+impl SpriteDraw {
+    /// `new THREE.Sprite(new THREE.SpriteMaterial({ map }))` with
+    /// `matrixWorld = world`: every other parameter at its three r169
+    /// default.
+    #[must_use]
+    pub fn new(label: impl Into<String>, world: Mat4, texture: Option<BatchTexture>) -> Self {
+        Self {
+            label: label.into(),
+            world,
+            center: [0.5, 0.5],
+            rotation: 0.0,
+            size_attenuation: true,
+            color: [1.0; 3],
+            opacity: 1.0,
+            transparent: true,
+            depth_test: true,
+            depth_write: true,
+            render_order: 0,
+            texture,
+        }
+    }
+
+    /// An overlay [`SpriteNode`] (city badge, yield label, worker icon) of a
+    /// group whose `matrixWorld` is `parent_world`, with its painted canvas.
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn from_overlay(
+        label: impl Into<String>,
+        node: &SpriteNode,
+        parent_world: &Mat4,
+        texture: &CanvasTexture,
+    ) -> Self {
+        let local = Mat4::compose(
+            Vec3::new(node.position[0], node.position[1], node.position[2]),
+            Quat {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 1.0,
+            },
+            Vec3::new(node.scale[0], node.scale[1], node.scale[2]),
+        );
+        let m = &node.material;
+        Self {
+            label: label.into(),
+            world: Mat4::multiply(parent_world, &local),
+            center: node.center,
+            rotation: 0.0,
+            size_attenuation: true,
+            color: [m.color[0] as f32, m.color[1] as f32, m.color[2] as f32],
+            opacity: m.opacity as f32,
+            transparent: m.transparent,
+            depth_test: m.depth_test,
+            depth_write: m.depth_write,
+            render_order: node.render_order,
+            texture: Some(canvas_texture(texture)),
+        }
+    }
+
+    /// A sprite of [`GpuExport::sprites`] with its map (a glyph canvas)
+    /// rasterised.
+    ///
+    /// # Errors
+    /// [`RasterError`] when the glyph canvas cannot be created.
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn from_export(label: impl Into<String>, s: &GpuSprite) -> Result<Self, RasterError> {
+        let m = &s.material;
+        let texture = match m.map {
+            Some(Texture::Glyph(g)) => Some(glyph_texture(&g)?),
+            None => None,
+        };
+        Ok(Self {
+            label: label.into(),
+            world: Mat4::from_f32(&s.world),
+            center: [0.5, 0.5],
+            rotation: 0.0,
+            size_attenuation: true,
+            color: s.base_color,
+            opacity: m.opacity as f32,
+            transparent: m.transparent,
+            depth_test: m.depth_test,
+            depth_write: m.depth_write,
+            render_order: s.render_order,
+            texture,
+        })
+    }
+
+    /// `(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz))`.
+    #[must_use]
+    pub fn world_scale(&self) -> [f64; 2] {
+        let e = &self.world.e;
+        [
+            Vec3::new(e[0], e[1], e[2]).length(),
+            Vec3::new(e[4], e[5], e[6]).length(),
+        ]
+    }
+
+    /// View-space corners of the quad (three's sprite geometry order:
+    /// (−½, −½), (½, −½), (½, ½), (−½, ½)) for a camera with
+    /// `matrixWorldInverse = view` and a perspective projection.
+    #[must_use]
+    pub fn view_corners(&self, view: &Mat4) -> [[f64; 3]; 4] {
+        let mv = self.world.position().apply_matrix4(view);
+        let mut scale = self.world_scale();
+        if !self.size_attenuation {
+            scale = [scale[0] * -mv.z, scale[1] * -mv.z];
+        }
+        // GLSL `sin` / `cos` of the shader; `Math`-exact helpers of the crate.
+        let (s, c) = (js_sin(self.rotation), js_cos(self.rotation));
+        let corner = |px: f64, py: f64| {
+            let ax = (px - (self.center[0] - 0.5)) * scale[0];
+            let ay = (py - (self.center[1] - 0.5)) * scale[1];
+            [mv.x + (c * ax - s * ay), mv.y + (s * ax + c * ay), mv.z]
+        };
+        [
+            corner(-0.5, -0.5),
+            corner(0.5, -0.5),
+            corner(0.5, 0.5),
+            corner(-0.5, 0.5),
+        ]
+    }
+
+    /// The camera-facing quad of this sprite for `camera` on a
+    /// `width × height` viewport.
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn batch(&self, camera: &PickCamera, width: u32, height: u32) -> MeshBatch {
+        let cam_world = camera.matrices(f64::from(width), f64::from(height)).world;
+        let view = cam_world.invert();
+        let mv = self.world.position().apply_matrix4(&view);
+        let e = &cam_world.e;
+        let right = Vec3::new(e[0], e[1], e[2]);
+        let up = Vec3::new(e[4], e[5], e[6]);
+        let mut positions = Vec::with_capacity(12);
+        for [x, y, _] in self.view_corners(&view) {
+            let off = right.scale(x - mv.x).add_vec(up.scale(y - mv.y));
+            positions.extend_from_slice(&[off.x as f32, off.y as f32, off.z as f32]);
+        }
+        let origin = self.world.position();
+        let mut m = [0.0f32; 16];
+        m[0] = 1.0;
+        m[5] = 1.0;
+        m[10] = 1.0;
+        m[15] = 1.0;
+        m[12] = origin.x as f32;
+        m[13] = origin.y as f32;
+        m[14] = origin.z as f32;
+        MeshBatch {
+            label: self.label.clone(),
+            positions,
+            vertex_colors: vec![1.0; 12],
+            normals: Vec::new(),
+            uvs: vec![0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            topology: BatchTopology::Triangles,
+            texture: self.texture.clone(),
+            matrices: vec![m],
+            colors: vec![self.color],
+            material: BatchMaterial {
+                shading: Shading::Unlit,
+                flat: false,
+                emissive: [0.0; 3],
+                opacity: self.opacity,
+                transparent: self.transparent,
+                depth_write: self.depth_write,
+                depth_test: self.depth_test,
+                side: FaceSide::Front,
+                polygon_offset: None,
+            },
+            render_order: self.render_order,
+        }
+    }
+}
+
+/// A canvas texture of the CPU overlay modules as a [`BatchTexture`]
+/// (straight alpha, its `colorSpace`, `flipY` and minification filter).
+#[must_use]
+pub fn canvas_texture(t: &CanvasTexture) -> BatchTexture {
+    BatchTexture {
+        width: t.width,
+        height: t.height,
+        rgba: t.rgba.clone(),
+        srgb: t.srgb,
+        flip_y: t.flip_y,
+        mipmaps: t.min_filter == TextureFilter::LinearMipmapLinear && t.generate_mipmaps,
+    }
+}
+
+/// The canvas of a [`GlyphTexture`] (`size × size`, `ctx.font = font`,
+/// `textAlign = 'center'`, `textBaseline = 'middle'`, default black
+/// `fillStyle`, `fillText(glyph, x, y)`) as `new THREE.CanvasTexture(c)`
+/// leaves it: `NoColorSpace`, `flipY`, mipmapped minification.
+///
+/// # Errors
+/// [`RasterError`] for an invalid canvas size.
+pub fn glyph_texture(g: &GlyphTexture) -> Result<BatchTexture, RasterError> {
+    let mut ctx = Canvas2dLite::new(g.size, g.size)?;
+    ctx.set_font(g.font);
+    ctx.set_text_align("center");
+    ctx.set_text_baseline("middle");
+    let mut buf = [0u8; 4];
+    ctx.fill_text(
+        g.glyph.encode_utf8(&mut buf),
+        f64::from(g.x),
+        f64::from(g.y),
+    );
+    Ok(BatchTexture {
+        width: g.size,
+        height: g.size,
+        rgba: ctx.to_rgba8_straight(),
+        srgb: false,
+        flip_y: true,
+        mipmaps: true,
+    })
+}
+
+/// Every sprite of a scene export as a camera-facing batch.
+///
+/// # Errors
+/// See [`SpriteDraw::from_export`].
+pub fn export_sprite_batches(
+    export: &GpuExport,
+    prefix: &str,
+    camera: &PickCamera,
+    width: u32,
+    height: u32,
+) -> Result<Vec<MeshBatch>, RasterError> {
+    export
+        .sprites
+        .iter()
+        .map(|s| {
+            SpriteDraw::from_export(format!("{prefix}/sprite#{}", s.node), s)
+                .map(|d| d.batch(camera, width, height))
+        })
+        .collect()
+}
+
+/// Screen-space height in pixels of a sprite of world height `world_h`
+/// at view depth `depth` (`-mvPosition.z`) on a viewport `height` px tall
+/// with vertical projection factor `p11` (`projectionMatrix[1][1]`), as
+/// three's sprite shader projects it.
+#[must_use]
+pub fn projected_height_px(
+    world_h: f64,
+    depth: f64,
+    p11: f64,
+    height: u32,
+    size_attenuation: bool,
+) -> f64 {
+    let h = if size_attenuation {
+        world_h
+    } else {
+        world_h * depth
+    };
+    h * p11 / depth * f64::from(height) * 0.5
+}
