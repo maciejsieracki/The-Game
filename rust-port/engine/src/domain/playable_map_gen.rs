@@ -26,12 +26,17 @@ use crate::data::civilizations::{
     parse_city_names_pools, parse_civs, CityNamesPoolsFile, CivsFile,
 };
 use crate::domain::hex::HexCoord;
-use crate::domain::map_generator::{generate_map, GeneratedMap, Terrain, WorldType};
+use crate::domain::map_generator::{generate_map_opts, GenOpts, GeneratedMap, Terrain, WorldType};
 use crate::domain::mapgen::cluster_compute::{build_cluster_spawn_plan, BuildClusterSpawnInput};
 use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
-use crate::domain::mapgen::params::menu_label_to_dims;
+use crate::domain::mapgen::params::{
+    default_land_fraction_percent_for_typ, default_world_density, menu_label_to_dims, DensityTier,
+    WorldGenerationPreset,
+};
 use crate::domain::mapgen::prims::HEX_DIRECTIONS;
-use crate::domain::playable::{PlayableError, PlayableMap, PlayableTerrain, PlayableTile};
+use crate::domain::playable::{
+    PlayableError, PlayableMap, PlayableTerrain, PlayableTile, StartGameParams,
+};
 use crate::domain::start_city_names::StartCityNamePicker;
 use crate::domain::start_position::{
     build_cluster_start_plan, land_hexes_from_terrain, BuildClusterStartInput, ClusterSpawnPlan,
@@ -70,6 +75,8 @@ pub struct SessionClusterSpec<'a> {
     pub city_states_count: u16,
     /// Web `preferredCivIds` (`_menuSelectedAiCivIds`); puste = brak preferencji.
     pub selected_ai_civ_ids: &'a [String],
+    /// Opcje generatora mapy z parametrow kreatora ([`session_gen_opts`]); `GenOpts::default()` = mapa bazowa.
+    pub gen_opts: GenOpts,
 }
 
 fn civs_data() -> &'static CivsFile {
@@ -87,6 +94,42 @@ pub fn session_city_name_pools() -> &'static CityNamesPoolsFile {
     city_name_pools()
 }
 
+/// Opcje generatora z parametrow kreatora (web `doStartGame`: `worldDensity` + `landFraction`,
+/// `main.ts:44839`, `generator.ts:345-346,494`). Poziomy gestosci: `desert`/`forest` osobno, relief =
+/// `relief ?? rivers ?? medium`. Udzial ladu = `land_fraction_percent`; gdy rowny domyslnemu dla typu swiata
+/// (kreator ustawia go tak, gdy gracz nie ruszyl suwaka; patrz `explicit` nizej) generator dostaje `None`, wiec mapa jest
+/// identyczna z bazowa (brak zaokraglen typu 0.21 -> 20%).
+pub fn session_gen_opts(params: &StartGameParams) -> GenOpts {
+    let density = &params.world_density;
+    let tier = |key: &str| DensityTier::from_key(key);
+    let medium = DensityTier::Medium;
+    let rivers = tier(&density.rivers).unwrap_or(medium);
+    let preset = WorldGenerationPreset {
+        resources: tier(&density.resources).unwrap_or(medium),
+        rivers,
+        desert: tier(&density.desert).unwrap_or(medium),
+        forest: tier(&density.forest).unwrap_or(medium),
+        // Web: `relief ?? rivers ?? medium`.
+        relief: tier(&density.relief).unwrap_or(rivers),
+    };
+    let world_density = (preset != default_world_density()).then_some(preset);
+    let typ = world_type_of(&params.world_type_id);
+    let percent = u32::from(params.land_fraction_percent);
+    let default_percent = u32::try_from(default_land_fraction_percent_for_typ(typ)).ok();
+    // 30 to wartosc domyslna DTO (`StartGameParams::default`), a nie wybor gracza: bez flagi
+    // `advanced.landFractionCustom` traktujemy ja jako "nie ustawiono" i bierzemy domyslny udzial typu swiata
+    // (kreator webu robi to samo: suwak sledzi typ swiata, dopoki gracz go nie ruszy,
+    // `newGameFlow.ts:514-522`).
+    let explicit = params.advanced.land_fraction_custom || percent != DEFAULT_DTO_LAND_PERCENT;
+    GenOpts {
+        world_density,
+        land_fraction_percent: (explicit && Some(percent) != default_percent).then_some(percent),
+    }
+}
+
+/// Domyslny `landFractionPercent` DTO sesji (`StartGameParams::default`).
+const DEFAULT_DTO_LAND_PERCENT: u32 = 30;
+
 /// Odtwarza `GeneratedMap` sesji (ten sam deterministyczny generator co przy `PlayableGame::new`). Mapa sesji
 /// (`PlayableMap`) gubi gory/polar/trawe, a komenda zalozenia pierwszego miasta potrzebuje pelnego terenu
 /// (`canFoundCity`: gory, `landHexesFromMap`: bez gor i polarnych).
@@ -94,13 +137,15 @@ pub fn regenerate_session_generated_map(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
+    gen_opts: &GenOpts,
 ) -> Result<GeneratedMap, PlayableError> {
     let (width, height) = session_map_dimensions(map_size);
-    generate_map(
+    generate_map_opts(
         u32::from(width),
         u32::from(height),
         seed,
         world_type_of(world_type_id),
+        gen_opts,
     )
     .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")))
 }
@@ -267,7 +312,7 @@ pub fn generate_session_map(
     world_type_id: &str,
     seed: u32,
 ) -> Result<SessionMapPlan, PlayableError> {
-    generate_session_map_inner(map_size, world_type_id, seed, None)
+    generate_session_map_inner(map_size, world_type_id, seed, &GenOpts::default(), None)
 }
 
 /// Jak [`generate_session_map`], ale z planem klastra (web `doStartGame` -> `applyClusterStartPlan`,
@@ -279,21 +324,23 @@ pub fn generate_session_map_with_clusters(
     seed: u32,
     spec: &SessionClusterSpec<'_>,
 ) -> Result<SessionMapPlan, PlayableError> {
-    generate_session_map_inner(map_size, world_type_id, seed, Some(spec))
+    generate_session_map_inner(map_size, world_type_id, seed, &spec.gen_opts, Some(spec))
 }
 
 fn generate_session_map_inner(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
+    gen_opts: &GenOpts,
     spec: Option<&SessionClusterSpec<'_>>,
 ) -> Result<SessionMapPlan, PlayableError> {
     let (width, height) = session_map_dimensions(map_size);
-    let generated = generate_map(
+    let generated = generate_map_opts(
         u32::from(width),
         u32::from(height),
         seed,
         world_type_of(world_type_id),
+        gen_opts,
     )
     .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")))?;
     let map = playable_map_from_generated(&generated)?;

@@ -27,7 +27,9 @@ use crate::domain::map_generator::{GeneratedMap, Terrain};
 use crate::domain::mapgen::cluster_rivals::{
     build_same_type_rival_candidate_hexes, min_dist_start_city_state,
 };
-use crate::domain::playable_map_gen::{regenerate_session_generated_map, session_city_name_pools};
+use crate::domain::playable_map_gen::{
+    regenerate_session_generated_map, session_city_name_pools, session_gen_opts,
+};
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
 use crate::domain::start_diplomacy::{
     apply_credibility_d4_to_relation, start_relation_for_ai_major_same_civ_city_state,
@@ -107,8 +109,12 @@ impl PlayableGame {
         let difficulty = difficulty_of_label(&params.difficulty);
         let override_level =
             difficulty_of_override(params.advanced.city_state_difficulty_override.as_deref());
-        let generated =
-            regenerate_session_generated_map(&params.map_size, &params.world_type_id, params.seed)?;
+        let generated = regenerate_session_generated_map(
+            &params.map_size,
+            &params.world_type_id,
+            params.seed,
+            &session_gen_opts(&params),
+        )?;
         let ctx = FoundContext {
             generated,
             difficulty,

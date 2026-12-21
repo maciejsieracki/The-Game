@@ -56,8 +56,6 @@
       "speed:NOT_IMPLEMENTED",
       "worldType:NOT_IMPLEMENTED",
       "typSwiata:NOT_IMPLEMENTED",
-      "worldDensity:NOT_IMPLEMENTED",
-      "landFractionPercent:NOT_IMPLEMENTED",
       "advanced:NOT_IMPLEMENTED",
       "villageRewardsEnabled:NOT_IMPLEMENTED"
     ]
