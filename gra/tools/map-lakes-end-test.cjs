@@ -16,8 +16,9 @@
  *   - determinizm: ten sam stan i ziarno → identyczny wynik (3×);
  *   - integracja (generujSwiat, Kontynenty ziarno 42, gęstość wysoka):
  *       * jezioro ≥1, każdy heks jeziora ≥3 od rzeki i ≥2 od morza,
- *       * rzeki bez zmian względem bazy 118dbc683 (origin/main): liczba heksów rzek, liczba ścieżek
- *         i hash pozycji heksów rzecznych (wartości zmierzone na main, patrz BASE_RIVER),
+ *       * rzeki bez zmian względem kandydata rzek 502f6108b (wartości zmierzone na kandydacie, patrz BASE_RIVER;
+ *         odświeżone w R-WEB-INTEG-RIVERS-LEVEL-RIVFIX1-Q1 r2, dowód: runs/.../pin-refresh-proof.md): liczba heksów rzek,
+ *         liczba ścieżek i hash pozycji heksów rzecznych,
  *       * ląd spada o ≤1% (wg liczby heksów jeziora),
  *       * trzy generowania tego samego ziarna mają identyczny hash;
  *   - statyczne: brak process.env w kodzie gry (lakes-end.ts i hook w generator.ts).
@@ -34,11 +35,12 @@ const ENTRY = path.join(__dirname, `.map-lakes-end-entry-${process.pid}.ts`);
 const BUNDLE = path.join(__dirname, `.map-lakes-end-bundle-${process.pid}.cjs`);
 
 /**
- * Wartości rzek zmierzone na bazie 118dbc683 (origin/main; generujSwiat, Kontynenty, ziarno 42,
- * gęstość wysoka, wszystkie cztery suwaki „high”). Pomiar na main bez jezior: 3287 heksów, 497 ścieżek,
- * hash f43965fd. Jeziora nie mogą zmieniać rzek, więc kandydat musi dać te same liczby i ten sam hash.
+ * Wartości rzek zmierzone na kandydacie rzek 502f6108b bez jezior (generujSwiat, Kontynenty, ziarno 42,
+ * gęstość wysoka, wszystkie cztery suwaki „high”): 3725 heksów, 626 ścieżek, hash b5d4a2e3. Poprzednie piny
+ * (3287 / 497 / f43965fd) pochodziły sprzed poziomów gęstości rzek (kandydat zmienia liczbę rzek dla tej konfiguracji,
+ * zamierzone wg river-level-density-test). Jeziora nie mogą zmieniać rzek: wynik z jeziorami ma te same liczby i hash.
  */
-const BASE_RIVER = { riverHexes: 3287, riverPaths: 497, riverKeysHash: 'f43965fd' };
+const BASE_RIVER = { riverHexes: 3725, riverPaths: 626, riverKeysHash: 'b5d4a2e3' };
 
 let failed = 0;
 let passed = 0;
@@ -352,7 +354,7 @@ function integrationChecks(M) {
   check(riverViol === 0, `heksy jeziora ≥3 heksy od rzeki (naruszeń: ${riverViol})`);
   check(seaViol === 0, `heksy jeziora ≥2 heksy od morza (naruszeń: ${seaViol})`);
 
-  // Rzeki bez zmian względem bazy 1a571aee1 (liczby i pozycje).
+  // Rzeki bez zmian względem kandydata 502f6108b (liczby i pozycje; piny w BASE_RIVER).
   const riverKeysHash = strHash(riverHexKeys.slice().sort().join('|'));
   const riverPaths = (map.riverPaths || []).length;
   check(BASE_RIVER.riverHexes !== null, 'wartości bazowe rzek ustalone (BASE_RIVER)');
