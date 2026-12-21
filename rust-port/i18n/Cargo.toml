@@ -1,0 +1,17 @@
+[package]
+name = "civ-i18n"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+description = "Fluent-based localization infrastructure (PL/EN) for the Rust port; engine core does not depend on it (R-CLAUDE-I18N-INFRA-A-20261221)"
+publish = false
+
+# Standalone crate (like rust-port/engine, view-model, renderer): no workspace.
+# civ-engine must NOT depend on this crate (ECHO E2/F3).
+
+[dependencies]
+fluent-bundle = "0.16"
+fluent-langneg = "0.14"
+unic-langid = "0.9"
+fluent-syntax = "0.12"
+log = "0.4"
