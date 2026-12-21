@@ -44,6 +44,7 @@
 use std::collections::HashMap;
 
 use super::context::GpuContext;
+use super::effects::{casts_shadow, receives_shadow, FrameEffects, ShadowSettings};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
@@ -79,6 +80,8 @@ const FLAG_UNLIT: u32 = 1;
 const FLAG_SMOOTH: u32 = 2;
 /// Shader flag: opaque material (three `#define OPAQUE`: alpha written as 1).
 const FLAG_OPAQUE: u32 = 4;
+/// Shader flag: the batch receives the sun shadow (three `receiveShadow`).
+const FLAG_RECEIVE_SHADOW: u32 = 8;
 
 /// Shading model ids of the shader (`pbr.z`).
 const MODEL_LAMBERT: f32 = 0.0;
@@ -408,6 +411,9 @@ impl MeshBatch {
         if !self.material.flat && self.normals.len() == self.positions.len() {
             f |= FLAG_SMOOTH;
         }
+        if receives_shadow(self) {
+            f |= FLAG_RECEIVE_SHADOW;
+        }
         f
     }
 
@@ -734,6 +740,190 @@ fn create_pipeline(
     })
 }
 
+fn shadow_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("sun shadow bind group layout"),
+        entries: &[wgpu::BindGroupLayoutEntry {
+            binding: 0,
+            visibility: wgpu::ShaderStages::FRAGMENT,
+            ty: wgpu::BindingType::Texture {
+                sample_type: wgpu::TextureSampleType::Depth,
+                view_dimension: wgpu::TextureViewDimension::D2,
+                multisampled: false,
+            },
+            count: None,
+        }],
+    })
+}
+
+/// WGSL source of the shadow (depth-only) pass.
+pub const SHADOW_WGSL: &str = include_str!("shadow.wgsl");
+
+/// Culling of a caster in the shadow pass: three `shadowSide` renders the
+/// opposite side of single-sided materials (`FrontSide` → back faces).
+fn shadow_cull(side: FaceSide) -> Option<wgpu::Face> {
+    match side {
+        FaceSide::Front => Some(wgpu::Face::Front),
+        FaceSide::Back => Some(wgpu::Face::Back),
+        FaceSide::Double => None,
+    }
+}
+
+/// Clears `view` to depth 1 and, with `shadow` set, draws the depth of every
+/// caster of `batches` seen from the light camera.
+#[allow(clippy::cast_possible_truncation)]
+fn encode_shadow_pass(
+    ctx: &GpuContext,
+    encoder: &mut wgpu::CommandEncoder,
+    view: &wgpu::TextureView,
+    shadow: Option<&ShadowSettings>,
+    batches: &[MeshBatch],
+) {
+    let device = &ctx.device;
+    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+        label: Some("sun shadow pass"),
+        color_attachments: &[],
+        depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+            view,
+            depth_ops: Some(wgpu::Operations {
+                load: wgpu::LoadOp::Clear(1.0),
+                store: wgpu::StoreOp::Store,
+            }),
+            stencil_ops: None,
+        }),
+        timestamp_writes: None,
+        occlusion_query_set: None,
+        multiview_mask: None,
+    });
+    let Some(shadow) = shadow else {
+        return;
+    };
+    let casters: Vec<&MeshBatch> = batches
+        .iter()
+        .filter(|b| casts_shadow(b) && !b.matrices.is_empty() && !b.indices.is_empty())
+        .collect();
+    if casters.is_empty() {
+        return;
+    }
+    let light_vp: Vec<u8> = shadow
+        .view_proj()
+        .iter()
+        .flat_map(|v| (*v as f32).to_le_bytes())
+        .collect();
+    let uniform = buffer_init(
+        ctx,
+        "sun shadow uniform",
+        &light_vp,
+        wgpu::BufferUsages::UNIFORM,
+    );
+    let bgl = bind_group_layout(device);
+    let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("sun shadow pipeline layout"),
+        bind_group_layouts: &[Some(&bgl)],
+        immediate_size: 0,
+    });
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("shadow.wgsl"),
+        source: wgpu::ShaderSource::Wgsl(SHADOW_WGSL.into()),
+    });
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("sun shadow uniform bind group"),
+        layout: &bgl,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: uniform.as_entire_binding(),
+        }],
+    });
+    let vertex_attrs = [wgpu::VertexAttribute {
+        format: wgpu::VertexFormat::Float32x3,
+        offset: 0,
+        shader_location: 0,
+    }];
+    let instance_attrs: [wgpu::VertexAttribute; 4] =
+        std::array::from_fn(|i| wgpu::VertexAttribute {
+            format: wgpu::VertexFormat::Float32x4,
+            offset: (i * 16) as u64,
+            shader_location: u32::try_from(i + 3).unwrap_or(3),
+        });
+    let mut pipelines: HashMap<(FaceSide, bool), wgpu::RenderPipeline> = HashMap::new();
+    let mut draws = Vec::with_capacity(casters.len());
+    for b in casters {
+        let key = (b.material.side, b.flipped());
+        pipelines.entry(key).or_insert_with(|| {
+            let buffers = [
+                Some(wgpu::VertexBufferLayout {
+                    array_stride: (VERTEX_FLOATS * 4) as u64,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &vertex_attrs,
+                }),
+                Some(wgpu::VertexBufferLayout {
+                    array_stride: (INSTANCE_FLOATS * 4) as u64,
+                    step_mode: wgpu::VertexStepMode::Instance,
+                    attributes: &instance_attrs,
+                }),
+            ];
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some("sun shadow pipeline"),
+                layout: Some(&layout),
+                vertex: wgpu::VertexState {
+                    module: &module,
+                    entry_point: Some("vs_shadow"),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    buffers: &buffers,
+                },
+                primitive: wgpu::PrimitiveState {
+                    topology: wgpu::PrimitiveTopology::TriangleList,
+                    front_face: if key.1 {
+                        wgpu::FrontFace::Cw
+                    } else {
+                        wgpu::FrontFace::Ccw
+                    },
+                    cull_mode: shadow_cull(key.0),
+                    ..Default::default()
+                },
+                depth_stencil: Some(wgpu::DepthStencilState {
+                    format: MESH_DEPTH_FORMAT,
+                    depth_write_enabled: Some(true),
+                    depth_compare: Some(wgpu::CompareFunction::LessEqual),
+                    stencil: wgpu::StencilState::default(),
+                    bias: wgpu::DepthBiasState::default(),
+                }),
+                multisample: wgpu::MultisampleState::default(),
+                fragment: None,
+                multiview_mask: None,
+                cache: None,
+            })
+        });
+        let idx: Vec<u8> = b.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
+        draws.push((
+            key,
+            buffer_init(
+                ctx,
+                "shadow vertices",
+                &b.vertex_bytes(),
+                wgpu::BufferUsages::VERTEX,
+            ),
+            buffer_init(ctx, "shadow indices", &idx, wgpu::BufferUsages::INDEX),
+            buffer_init(
+                ctx,
+                "shadow instances",
+                &b.instance_bytes(),
+                wgpu::BufferUsages::VERTEX,
+            ),
+            u32::try_from(b.indices.len()).unwrap_or(u32::MAX),
+            u32::try_from(b.matrices.len()).unwrap_or(u32::MAX),
+        ));
+    }
+    pass.set_bind_group(0, &bind_group, &[]);
+    for (key, vertices, indices, instances, index_count, instance_count) in &draws {
+        pass.set_pipeline(&pipelines[key]);
+        pass.set_vertex_buffer(0, vertices.slice(..));
+        pass.set_vertex_buffer(1, instances.slice(..));
+        pass.set_index_buffer(indices.slice(..), wgpu::IndexFormat::Uint32);
+        pass.draw_indexed(0..*index_count, 0, 0..*instance_count);
+    }
+}
+
 /// View depth (clip `z / w`) of the origin of the first instance.
 fn view_depth(view_proj: &[f32; 16], b: &MeshBatch) -> f64 {
     let Some(m) = b.matrices.first() else {
@@ -782,7 +972,6 @@ pub fn draw_order(batches: &[MeshBatch], view_proj: &[f32; 16]) -> Vec<usize> {
 ///
 /// [`GpuError::InvalidSize`] for a zero or oversized target and
 /// [`GpuError::Readback`] when the readback fails.
-#[allow(clippy::too_many_lines, clippy::cast_possible_truncation)]
 pub fn render_batches(
     ctx: &GpuContext,
     width: u32,
@@ -792,7 +981,48 @@ pub fn render_batches(
     lights: &SceneLights,
     clear_color: [f64; 4],
 ) -> Result<RgbaImage, GpuError> {
+    render_batches_with(
+        ctx,
+        width,
+        height,
+        batches,
+        camera,
+        lights,
+        clear_color,
+        &FrameEffects::NONE,
+    )
+}
+
+/// [`render_batches`] with the sun shadow and the scene fog of `effects`
+/// (R-CLAUDE-R3D-CIENIE-MGLA-A, see [`super::effects`]): when
+/// `effects.shadow` is set, the casters ([`casts_shadow`]) are first drawn
+/// into a depth map from the light camera, then the receivers sample it with
+/// three's `PCFSoftShadowMap` filter; `effects.fog` is mixed into every
+/// fragment after the sRGB encoding.
+///
+/// # Errors
+///
+/// As [`render_batches`]; [`GpuError::InvalidSize`] also for a zero or
+/// oversized shadow map.
+#[allow(
+    clippy::too_many_lines,
+    clippy::cast_possible_truncation,
+    clippy::too_many_arguments
+)]
+pub fn render_batches_with(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    batches: &[MeshBatch],
+    camera: &PickCamera,
+    lights: &SceneLights,
+    clear_color: [f64; 4],
+    effects: &FrameEffects,
+) -> Result<RgbaImage, GpuError> {
     check_size(ctx, width, height)?;
+    if let Some(s) = &effects.shadow {
+        check_size(ctx, s.map_size, s.map_size)?;
+    }
     let device = &ctx.device;
 
     let color = target_texture(
@@ -825,6 +1055,7 @@ pub fn render_batches(
     uniform_floats.extend_from_slice(&view);
     uniform_floats.extend_from_slice(&[eye.x as f32, eye.y as f32, eye.z as f32, 1.0]);
     uniform_floats.extend(lights.uniform_floats());
+    uniform_floats.extend(effects.uniform_floats());
     let uniform_bytes: Vec<u8> = uniform_floats
         .iter()
         .flat_map(|f| f.to_le_bytes())
@@ -837,10 +1068,11 @@ pub fn render_batches(
     );
     let bgl = bind_group_layout(device);
     let map_bgl = map_bind_group_layout(device);
+    let shadow_bgl = shadow_bind_group_layout(device);
     let sampler = map_sampler(device);
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("mesh pipeline layout"),
-        bind_group_layouts: &[Some(&bgl), Some(&map_bgl)],
+        bind_group_layouts: &[Some(&bgl), Some(&map_bgl), Some(&shadow_bgl)],
         immediate_size: 0,
     });
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -928,10 +1160,38 @@ pub fn render_batches(
         })
         .collect();
 
-    let [r, g, b, a] = clear_color;
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("mesh frame"),
     });
+    // Sun shadow map (a 1 × 1 cleared map when shadows are off: the shader
+    // does not read it then, but the binding must exist).
+    let shadow_size = effects.shadow.as_ref().map_or(1, |s| s.map_size);
+    let shadow_map = target_texture(
+        device,
+        "sun shadow map",
+        shadow_size,
+        shadow_size,
+        MESH_DEPTH_FORMAT,
+        wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+    );
+    let shadow_view = shadow_map.create_view(&wgpu::TextureViewDescriptor::default());
+    encode_shadow_pass(
+        ctx,
+        &mut encoder,
+        &shadow_view,
+        effects.shadow.as_ref(),
+        batches,
+    );
+    let shadow_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("sun shadow bind group"),
+        layout: &shadow_bgl,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: wgpu::BindingResource::TextureView(&shadow_view),
+        }],
+    });
+
+    let [r, g, b, a] = clear_color;
     {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("mesh pass"),
@@ -957,6 +1217,7 @@ pub fn render_batches(
             multiview_mask: None,
         });
         pass.set_bind_group(0, &bind_group, &[]);
+        pass.set_bind_group(2, &shadow_group, &[]);
         for gb in &draws {
             pass.set_pipeline(&pipelines[&gb.key]);
             pass.set_bind_group(1, gb.map.as_ref().unwrap_or(&white_group), &[]);

@@ -33,11 +33,21 @@ struct Scene {
     sun_dir: vec4<f32>,
     fill_color: vec4<f32>,
     fill_dir: vec4<f32>,
+    // World -> shadow coordinates (u, v in 0..1 over the map, z light depth)
+    // of the sun (R-CLAUDE-R3D-CIENIE-MGLA-A, gpu/effects.rs).
+    shadow_matrix: mat4x4<f32>,
+    // x: shadows enabled (1/0), y: map size, z: bias, w: normal bias.
+    shadow_params: vec4<f32>,
+    // rgb: fog colour (sRGB-encoded), w: 0 none, 1 linear, 2 exp2.
+    fog_color: vec4<f32>,
+    // x: near, y: far, z: density.
+    fog_params: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> scene: Scene;
 @group(1) @binding(0) var map_tex: texture_2d<f32>;
 @group(1) @binding(1) var map_sampler: sampler;
+@group(2) @binding(0) var shadow_map: texture_depth_2d;
 
 const PI: f32 = 3.141592653589793;
 const RECIPROCAL_PI: f32 = 0.3183098861837907;
@@ -46,6 +56,7 @@ const EPSILON: f32 = 1e-6;
 const FLAG_UNLIT: u32 = 1u;
 const FLAG_SMOOTH: u32 = 2u;
 const FLAG_OPAQUE: u32 = 4u;
+const FLAG_RECEIVE_SHADOW: u32 = 8u;
 // Shading models of `pbr.z`.
 const MODEL_PHONG: u32 = 1u;
 const MODEL_STANDARD: u32 = 2u;
@@ -137,6 +148,66 @@ fn brdf_blinn_phong(l: vec3<f32>, v: vec3<f32>, n: vec3<f32>, spec: vec3<f32>, s
     return f * (0.25 * d);
 }
 
+// three `texture2DCompare` on a NearestFilter / ClampToEdge depth map:
+// 1 when the fragment is not behind the stored depth.
+fn shadow_compare(uv: vec2<f32>, z: f32) -> f32 {
+    let size = scene.shadow_params.y;
+    let n = i32(size + 0.5);
+    let texel = clamp(vec2<i32>(floor(uv * size)), vec2<i32>(0), vec2<i32>(n - 1));
+    let depth = textureLoad(shadow_map, texel, 0);
+    return step(z, depth);
+}
+
+// three r169 `getShadow` with SHADOWMAP_TYPE_PCF_SOFT.
+fn sun_shadow(world: vec3<f32>, normal: vec3<f32>) -> f32 {
+    let p = world + normal * scene.shadow_params.w;
+    let c = scene.shadow_matrix * vec4<f32>(p, 1.0);
+    let coord = vec3<f32>(c.xy / c.w, c.z / c.w + scene.shadow_params.z);
+    let in_frustum = coord.x >= 0.0 && coord.x <= 1.0 && coord.y >= 0.0 && coord.y <= 1.0;
+    if (!(in_frustum && coord.z <= 1.0)) {
+        return 1.0;
+    }
+    let size = scene.shadow_params.y;
+    let t = 1.0 / size;
+    let f = fract(coord.xy * size + 0.5);
+    let uv = coord.xy - f * t;
+    let z = coord.z;
+    let s = shadow_compare(uv, z)
+        + shadow_compare(uv + vec2<f32>(t, 0.0), z)
+        + shadow_compare(uv + vec2<f32>(0.0, t), z)
+        + shadow_compare(uv + vec2<f32>(t, t), z)
+        + mix(shadow_compare(uv + vec2<f32>(-t, 0.0), z),
+              shadow_compare(uv + vec2<f32>(2.0 * t, 0.0), z), f.x)
+        + mix(shadow_compare(uv + vec2<f32>(-t, t), z),
+              shadow_compare(uv + vec2<f32>(2.0 * t, t), z), f.x)
+        + mix(shadow_compare(uv + vec2<f32>(0.0, -t), z),
+              shadow_compare(uv + vec2<f32>(0.0, 2.0 * t), z), f.y)
+        + mix(shadow_compare(uv + vec2<f32>(t, -t), z),
+              shadow_compare(uv + vec2<f32>(t, 2.0 * t), z), f.y)
+        + mix(mix(shadow_compare(uv + vec2<f32>(-t, -t), z),
+                  shadow_compare(uv + vec2<f32>(2.0 * t, -t), z), f.x),
+              mix(shadow_compare(uv + vec2<f32>(-t, 2.0 * t), z),
+                  shadow_compare(uv + vec2<f32>(2.0 * t, 2.0 * t), z), f.x), f.y);
+    return s * (1.0 / 9.0);
+}
+
+// three r169 `fog_fragment` on the sRGB-encoded colour.
+fn apply_fog(srgb: vec3<f32>, world: vec3<f32>) -> vec3<f32> {
+    let mode = u32(scene.fog_color.w + 0.5);
+    if (mode == 0u) {
+        return srgb;
+    }
+    let depth = -(scene.view * vec4<f32>(world, 1.0)).z;
+    var factor: f32;
+    if (mode == 2u) {
+        let d = scene.fog_params.z;
+        factor = 1.0 - exp(-d * d * depth * depth);
+    } else {
+        factor = smoothstep(scene.fog_params.x, scene.fog_params.y, depth);
+    }
+    return mix(srgb, scene.fog_color.rgb, factor);
+}
+
 @fragment
 fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
     let flags = u32(v.params.w + 0.5);
@@ -170,7 +241,11 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         let view_dir = normalize(scene.camera_pos.xyz - v.world);
         let w = 0.5 * dot(n, scene.hemi_dir.xyz) + 0.5;
         let indirect = scene.ambient.rgb + mix(scene.hemi_ground.rgb, scene.hemi_sky.rgb, w);
-        let sun = saturate(dot(n, scene.sun_dir.xyz)) * scene.sun_color.rgb;
+        var shadow = 1.0;
+        if (scene.shadow_params.x > 0.5 && (flags & FLAG_RECEIVE_SHADOW) != 0u) {
+            shadow = sun_shadow(v.world, normalize(v.normal));
+        }
+        let sun = saturate(dot(n, scene.sun_dir.xyz)) * scene.sun_color.rgb * shadow;
         let fill = saturate(dot(n, scene.fill_dir.xyz)) * scene.fill_color.rgb;
         if (model == MODEL_STANDARD) {
             let metalness = v.pbr.x;
@@ -193,5 +268,5 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     if ((flags & FLAG_OPAQUE) != 0u) {
         alpha = 1.0;
     }
-    return vec4<f32>(linear_to_srgb(saturate(rgb)), alpha);
+    return vec4<f32>(apply_fog(linear_to_srgb(saturate(rgb)), v.world), alpha);
 }

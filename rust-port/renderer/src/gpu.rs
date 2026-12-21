@@ -31,6 +31,9 @@
 //! - [`decor`] (R-CLAUDE-R3D-DEKOR-A): forest / jungle clumps (instanced
 //!   like the web `InstancedMesh` layers), improvements, deposit overlays
 //!   and villages of the CPU modules, drawn through [`draw`];
+//! - [`effects`] (R-CLAUDE-R3D-CIENIE-MGLA-A): the sun shadow map
+//!   (`PCFSoftShadowMap`) and the scene fog of the web, driven by the render
+//!   quality tier ([`QualityTier`]), through [`render_batches_with`];
 //! - [`pick`] (R-CLAUDE-R3D-ETYKIETY-B): pixel → unit / city / hex /
 //!   background on the GPU frame, through the CPU raycast of [`crate::pick`].
 //!
@@ -40,6 +43,7 @@
 pub mod context;
 pub mod decor;
 pub mod draw;
+pub mod effects;
 pub mod error;
 pub mod image;
 pub mod lighting;
@@ -53,7 +57,12 @@ pub mod terrain;
 pub use context::GpuContext;
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
 pub use draw::{
-    render_batches, BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading,
+    render_batches, render_batches_with, BatchMaterial, BatchTexture, BatchTopology, FaceSide,
+    MeshBatch, Shading,
+};
+pub use effects::{
+    casts_shadow, pcf_soft, receives_shadow, FrameEffects, QualityTier, RenderPreset, SceneFog,
+    ShadowSettings,
 };
 pub use error::GpuError;
 pub use image::RgbaImage;
