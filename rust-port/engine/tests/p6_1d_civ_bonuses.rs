@@ -161,6 +161,16 @@ fn embedded_data_is_byte_identical_to_data_used_for_vectors() {
     assert_eq!(fnv["units"], fnv1a64(UNITS_JSON.as_bytes()));
 }
 
+/// Litery dodane do Unicode PO wersji ICU Node (generator wektorow), pomijane w wektorze
+/// (U+A7CE, U+A7D2, U+A7D4: brak w danych ICU).
+const SKIPPED_BY_VECTOR: [u32; 3] = [0xA7CE, 0xA7D2, 0xA7D4];
+
+/// Litery, ktore ICU Node (starsze Unicode) zostawia bez zmian, a nowsze toolchainy Rust
+/// zamieniaja w `char::to_lowercase`: rustc 1.97 daje identycznosc, rustc 1.100.1 daje
+/// A7DD->0277, A7E2->027C, AB6C->AB4B, AB6D->AB4C. Test liczy dla nich wynik ICU (znak bez
+/// zmian), zeby hash nie zalezal od wersji Unicode toolchainu. Nie wystepuja w danych gry.
+const UNCHANGED_IN_ICU: [u32; 4] = [0xA7DD, 0xA7E2, 0xAB6C, 0xAB6D];
+
 #[test]
 fn strip_diacritics_matches_web_function_cut_verbatim() {
     let strip = &web()["strip"];
@@ -178,14 +188,19 @@ fn strip_diacritics_matches_web_function_cut_verbatim() {
     let mut buf = String::new();
     for cp in 0u32..=0xFFFF {
         // Hangul (dekompozycja algorytmiczna) i trzy litery z nowszego Unicode niz ICU Node
-        // (U+A7CE, U+A7D2, U+A7D4) sa poza domena - to samo pominiecie robi generator wektorow.
-        if (0xAC00..=0xD7A3).contains(&cp) || matches!(cp, 0xA7CE | 0xA7D2 | 0xA7D4) {
+        // sa poza domena - to samo pominiecie robi generator wektorow.
+        if (0xAC00..=0xD7A3).contains(&cp) || SKIPPED_BY_VECTOR.contains(&cp) {
             continue;
         }
         let Some(ch) = char::from_u32(cp) else {
             continue;
         };
-        buf.push_str(&format!("{cp}:{}\n", strip_diacritics(&ch.to_string())));
+        let out = if UNCHANGED_IN_ICU.contains(&cp) {
+            ch.to_string()
+        } else {
+            strip_diacritics(&ch.to_string())
+        };
+        buf.push_str(&format!("{cp}:{out}\n"));
     }
     assert_eq!(strip["bmpHash"], fnv1a64(buf.as_bytes()), "BMP");
 
@@ -206,6 +221,12 @@ fn strip_diacritics_matches_web_function_cut_verbatim() {
     walk(
         &serde_json::from_str(UNITS_JSON).expect("units"),
         &mut strings,
+    );
+    assert!(
+        strings
+            .iter()
+            .all(|s| s.chars().all(|c| !UNCHANGED_IN_ICU.contains(&(c as u32)))),
+        "dane gry nie moga zawierac znakow wykluczonych z domeny parytetu"
     );
     assert_eq!(
         strings.len() as u64,
