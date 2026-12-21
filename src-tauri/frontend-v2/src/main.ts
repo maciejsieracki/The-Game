@@ -28,7 +28,8 @@ import type { RivalsState } from './ui/rivalsPanel.ts';
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
   turn?: unknown;
-  map?: { width?: unknown; height?: unknown; tiles?: unknown[] };
+  // R-CLAUDE-KATALOG-PAYLOAD-B: odpowiedz State nie niesie `tiles` (mapa idzie przez render_session), tylko `tileCount`.
+  map?: { width?: unknown; height?: unknown; tileCount?: unknown };
   params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown };
 };
 
@@ -232,7 +233,7 @@ async function boot(): Promise<void> {
       ? state.params.unsupportedFeatures.map(String).join('\n')
       : 'Brak listy unsupportedFeatures w odpowiedzi Rust.';
     const mapSummary = typeof state.map?.width === 'number' && typeof state.map?.height === 'number'
-      ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${state.map.tiles?.length ?? 'brak liczby'} kafli).`
+      ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${typeof state.map.tileCount === 'number' ? state.map.tileCount : 'brak liczby'} kafli).`
       : 'Odpowiedź nie zawierała rozmiaru mapy.';
     const result = node('section');
     result.append(node('h1', 'Sesja utworzona przez Rust'));

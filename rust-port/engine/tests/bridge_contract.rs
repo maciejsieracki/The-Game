@@ -1447,6 +1447,84 @@ fn new_game_catalog_response_is_light_without_map_tiles() {
     }
 }
 
+/// R-CLAUDE-KATALOG-PAYLOAD-B-20261220 (K4, ECHO-ABC-20261220-D pkt 3): odpowiedz `create_session` i zdarzenie
+/// `StateChanged` niosa `state.map` BEZ `tiles`, z `tileCount` (+ width/height). Zapis gry (save/load) zostaje
+/// pelny: drut != zapis.
+#[test]
+fn state_wire_has_no_map_tiles_but_tile_count_and_save_stays_full() {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "wire-create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create session");
+    let full_tiles = match &created.response.result {
+        bridge::BridgeResult::State { state } => state.map.tiles.len(),
+        other => panic!("expected state, got {other:?}"),
+    };
+    let encoded = serde_json::to_string(&created.response).expect("response serializes");
+    eprintln!("KATALOG-PAYLOAD-B create_session: {} B", encoded.len());
+    assert!(
+        encoded.len() < 200_000,
+        "create_session wire is {} B",
+        encoded.len()
+    );
+    let response: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+    let map = &response["result"]["state"]["map"];
+    assert!(map.get("tiles").is_none(), "wire map has no tiles");
+    assert_eq!(map["tileCount"].as_u64(), Some(full_tiles as u64));
+    assert_eq!(
+        map["tileCount"].as_u64(),
+        Some(20_160),
+        "Standardowy 168x120"
+    );
+    assert_eq!(
+        map["tileCount"].as_u64(),
+        Some(u64::from(created_dim(map, "width")) * u64::from(created_dim(map, "height")))
+    );
+    let event = serde_json::to_value(&created.events).expect("events serialize");
+    let event_map = &event[0]["state"]["map"];
+    assert!(event_map.get("tiles").is_none(), "event map has no tiles");
+    assert_eq!(event_map["tileCount"], map["tileCount"]);
+
+    // The wire still deserializes (tiles come back empty) and save -> load stays byte for byte.
+    let back: bridge::BridgeResponse = serde_json::from_str(&encoded).expect("wire deserializes");
+    assert!(matches!(back.result, bridge::BridgeResult::State { .. }));
+    let saved = bridge
+        .handle(BridgeRequest::new("wire-save", EngineCommand::SaveGame))
+        .expect("save");
+    let save_text = saved.response.save_game.clone().expect("save text");
+    let save_json: serde_json::Value = serde_json::from_str(&save_text).unwrap();
+    assert!(
+        save_text.contains("\"tiles\""),
+        "save keeps the full map tiles"
+    );
+    let _ = save_json;
+    let mut other = EngineBridge::new(CivEngineAdapter::default());
+    other
+        .handle(BridgeRequest::new(
+            "wire-load",
+            EngineCommand::LoadGame {
+                save: save_text.clone(),
+            },
+        ))
+        .expect("load");
+    let resaved = other
+        .handle(BridgeRequest::new("wire-resave", EngineCommand::SaveGame))
+        .expect("resave")
+        .response
+        .save_game
+        .expect("save text");
+    assert_eq!(resaved, save_text, "save -> load -> save is byte for byte");
+}
+
+fn created_dim(map: &serde_json::Value, key: &str) -> u16 {
+    map[key].as_u64().expect("dimension") as u16
+}
+
 /// R-CLAUDE-SESJA-AI-B-20261220: `found_first_city` (web `tryFoundPlayerCityAt`, `main.ts:16445-16530`) through the
 /// bridge: the wire JSON without `position` stays `{"kind":"found_first_city"}`, the first command founds the
 /// capital and emits one `StateChanged`, the second command is rejected.
