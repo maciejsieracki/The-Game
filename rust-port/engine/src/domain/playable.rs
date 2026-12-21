@@ -1041,6 +1041,33 @@ impl PlayableState {
         all
     }
 
+    /// R-CLAUDE-SESJA-AI-C-A-20261221 (D1/D2): rejestr AI planu startu -> `players`. Web nie ma rekordow
+    /// graczy AI (rejestry per ownerId: `aiOwnerCivMap`, `ownerDisplayName`, `main.ts:10936-10943`), a silnik
+    /// portu wymaga wpisu w `players` dla kazdego wlasciciela (`UnknownOwner`, `turn_war_inputs.rs:519-545`,
+    /// `city_view.rs:280-289`). Idempotentne: dopisuje brakujacych (kolejnosc planu), aktualizuje nazwe i
+    /// cywilizacje wpisow nie-ludzkich, nie rusza czlowieka. Zrodlem prawdy silnika jest `players`;
+    /// `start_plan.ai_owners` zostaje rejestrem planu dla frontu.
+    pub fn sync_ai_players_from_plan(&mut self) {
+        let Some(plan) = self.start_plan.as_ref() else {
+            return;
+        };
+        for entry in &plan.ai_owners {
+            match self.players.iter_mut().find(|p| p.id == entry.owner_id) {
+                Some(existing) if existing.is_human => {}
+                Some(existing) => {
+                    existing.name.clone_from(&entry.display_name);
+                    existing.civilization.clone_from(&entry.civ_id);
+                }
+                None => self.players.push(PlayablePlayer {
+                    id: entry.owner_id,
+                    name: entry.display_name.clone(),
+                    civilization: entry.civ_id.clone(),
+                    is_human: false,
+                }),
+            }
+        }
+    }
+
     /// R-RUSTPORT-P4-364-AWAITING-SEAT-R1: web `isAwaitingFirstPlayerCity(ownerId)` (`main.ts:12882-12884`,
     /// `first-player-city.ts:14-20`) dla DOWOLNEGO fotela: `!playerEverOwnedCityByOwner.has(ownerId)` i
     /// zadne miasto stanu nie nalezy do `ownerId`.
@@ -1554,7 +1581,7 @@ impl PlayableGame {
                 params.civ_name, params.epoch, params.map_size
             )
         };
-        let state = PlayableState {
+        let mut state = PlayableState {
             state_version: PLAYABLE_STATE_VERSION,
             session_id: format!("{}-{}", params.civ_id, params.seed),
             params,
@@ -1592,6 +1619,7 @@ impl PlayableGame {
             oblega_city_by_unit: BTreeMap::new(),
             start_plan,
         };
+        state.sync_ai_players_from_plan();
         // R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: nowa gra = swieza mgla sesji (`seedStartingFog`).
         let fog = PlayableFogSession::for_new_game(&state);
         let mut game = Self {
@@ -2445,6 +2473,8 @@ impl PlayableGame {
             .ok_or(PlayableSaveError::MissingPlayableSession)?;
         let mut state = body.state.clone();
         state.war = snapshot.war_turn_state().clone();
+        // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
+        state.sync_ai_players_from_plan();
         for id in &migration.moved_units {
             let moved = snapshot.state().units().iter().find(|u| u.id() == *id);
             let unit = state.units.iter_mut().find(|u| u.id == *id);
@@ -2595,7 +2625,12 @@ mod war_pipeline_advance_tests {
             ..StartGameParams::default()
         })
         .expect("scenario");
-        game.add_player(2, "AI".to_owned()).expect("ai");
+        // Wlasciciel 2 jest juz AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+        assert!(game
+            .state
+            .players
+            .iter()
+            .any(|p| p.id == PlayerId::new(2) && !p.is_human));
         game.state.cities.push(PlayableCity {
             id: CityId::new(900),
             owner_id: PlayerId::new(2),
@@ -2670,7 +2705,12 @@ mod awaiting_seat_rollback_tests {
             ..StartGameParams::default()
         })
         .expect("scenario");
-        game.add_player(2, "AI".to_owned()).expect("wlasciciel 2");
+        // Wlasciciel 2 jest juz AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+        assert!(game
+            .state
+            .players
+            .iter()
+            .any(|p| p.id == PlayerId::new(2) && !p.is_human));
         game.state.cities.push(PlayableCity {
             id: CityId::new(900),
             owner_id: PlayerId::new(2),
@@ -2809,7 +2849,12 @@ mod unit_replace_error_tests {
     #[test]
     fn jednostka_innego_gracza_daje_unit_not_owned() {
         let mut game = game_with_treasury();
-        game.add_player(2, "AI".to_owned()).expect("ai");
+        // Wlasciciel 2 jest juz AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+        assert!(game
+            .state
+            .players
+            .iter()
+            .any(|p| p.id == PlayerId::new(2) && !p.is_human));
         game.state.units.push(PlayableUnit {
             id: UnitId::new(900),
             owner_id: PlayerId::new(2),
@@ -3075,12 +3120,17 @@ mod r7k7c_rollback_tests {
     use crate::domain::PlayerId;
 
     fn tribute_game() -> PlayableGame {
-        let mut game = PlayableGame::new(StartGameParams {
+        let game = PlayableGame::new(StartGameParams {
             seed: 11,
             ..StartGameParams::default()
         })
         .expect("scenario");
-        game.add_player(2, "AI".to_owned()).expect("ai");
+        // Wlasciciel 2 jest juz AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+        assert!(game
+            .state
+            .players
+            .iter()
+            .any(|p| p.id == PlayerId::new(2) && !p.is_human));
         let mut deal = ActiveDeal::new(
             TreatyKind::Vassalization,
             PlayerId::new(2),

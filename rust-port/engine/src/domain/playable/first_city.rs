@@ -147,6 +147,8 @@ impl PlayableGame {
         self.spawn_pending_same_type_rivals(&ctx, &mut plan, start);
         self.spawn_pending_foreign_clusters(&ctx, &mut plan);
         self.state.start_plan = Some(plan);
+        // R-CLAUDE-SESJA-AI-C-A-20261221 (D1): nowi wlasciciele (PM/kopie, obce klastry) -> `players`.
+        self.state.sync_ai_players_from_plan();
         self.state.selected_unit_id = None;
         self.state.status = format!("Miasto {city_name} założone!");
         self.fog = super::PlayableFogSession::for_new_game(&self.state);
