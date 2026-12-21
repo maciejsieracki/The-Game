@@ -1873,6 +1873,8 @@ impl PlayableGame {
         match siege_battle_apply::finish(&mut next, battle) {
             Ok(payload) => {
                 self.state = next;
+                // Zdobycie miasta w szturmie zmienia wlasciciela: etykiety wlascicieli (obrona r2).
+                self.state.refresh_owner_labels();
                 self.siege_battle = None;
                 Ok(payload)
             }
@@ -2242,6 +2244,9 @@ impl PlayableGame {
         }
         self.enqueue_turn_phases(self.state.turn);
         self.state.status = format!("Tura {} rozpoczęta.", self.state.turn);
+        // R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): faza AI zaklada miasta, a zdobycie zmienia wlasciciela;
+        // web liczy `ownerDiploLabel` przy kazdym odczycie, wiec cache etykiet odswiezamy po przejsciu tury.
+        self.state.refresh_owner_labels();
         Ok(())
     }
 
@@ -3323,5 +3328,71 @@ mod siege_battle_exit_tests {
             g.finish_siege_battle(),
             Err(SiegeBattleError::NoActiveBattle)
         );
+    }
+}
+
+#[cfg(test)]
+mod owner_labels_refresh_tests {
+    //! R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): etykiety wlascicieli sa odswiezane po `advance_turn`
+    //! (AI zaklada miasta, miasta zmieniaja wlasciciela), nie tylko przy starcie/wczytaniu/pierwszym miescie.
+    use super::*;
+
+    fn founded() -> PlayableGame {
+        let mut game = PlayableGame::new(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("sesja");
+        game.found_first_city(None).expect("pierwsze miasto");
+        game
+    }
+
+    #[test]
+    fn advance_turn_refreshes_labels_after_city_state_city_appears() {
+        let mut game = founded();
+        let owner = game
+            .state
+            .owner_labels
+            .iter()
+            .find(|l| l.is_city_state)
+            .map(|l| l.owner_id)
+            .expect("miasto-panstwo");
+        // Miasto-panstwo traci miasto (stan sprzed zalozenia przez AI): etykieta bez nazwy miasta.
+        let template = game
+            .state
+            .cities
+            .iter()
+            .find(|c| c.owner_id == owner)
+            .expect("miasto PM")
+            .clone();
+        game.state.cities.retain(|c| c.owner_id != owner);
+        game.state.refresh_owner_labels();
+        let stale = game
+            .state
+            .owner_labels
+            .iter()
+            .find(|l| l.owner_id == owner)
+            .expect("etykieta")
+            .label
+            .clone();
+        assert!(!stale.contains("Zalozone przez AI"), "{stale}");
+        // Miasto pojawia sie miedzy odswiezeniami (jak zalozenie AI / zdobycie): cache jest nieaktualny.
+        let mut founded_city = template;
+        founded_city.name = "Zalozone przez AI".to_owned();
+        game.state.cities.push(founded_city);
+        game.advance_turn().expect("tura");
+        let label = game
+            .state
+            .owner_labels
+            .iter()
+            .find(|l| l.owner_id == owner)
+            .expect("etykieta po turze")
+            .label
+            .clone();
+        assert!(
+            label.starts_with("Zalozone przez AI"),
+            "etykieta po turze: {label}"
+        );
+        assert_eq!(game.state.owner_labels, game.state.compute_owner_labels());
     }
 }
