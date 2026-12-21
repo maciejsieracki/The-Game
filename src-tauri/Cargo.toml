@@ -12,6 +12,12 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [build-dependencies]
 tauri-build = { version = "=2.6.3", features = [] }
 
+# `gpu3d` (OFF by default, R-CLAUDE-R3D-OKNO-A): native wgpu 3D map window next to
+# the HTML window. Without it the game is byte-for-byte the same as before.
+[features]
+default = []
+gpu3d = ["dep:civ-renderer", "dep:pollster"]
+
 [dependencies]
 civ-client = { package = "civ-client", path = "../rust-port/client" }
 civ-engine = { package = "civ-engine", path = "../rust-port/engine" }
@@ -21,3 +27,7 @@ log = "0.4"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tauri = { version = "=2.11.5", features = [] }
+# gpu3d only: the GPU layer of the renderer (wgpu pinned there) and the
+# executor for wgpu's async adapter/device requests (same as the renderer).
+civ-renderer = { path = "../rust-port/renderer", features = ["gpu"], optional = true }
+pollster = { version = "0.4", optional = true }
