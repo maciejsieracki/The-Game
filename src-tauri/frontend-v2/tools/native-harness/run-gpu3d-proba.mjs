@@ -40,7 +40,7 @@ try {
   note('PRZED: ' + JSON.stringify(res.before.toggle) + ' get_map_view=' + JSON.stringify(res.before.mapView) + ' map3d=' + JSON.stringify(res.before.x.map3d));
   shotRoot('00-przed');
   // sesja silnika -> scena w oknie 3D
-  const cs = await inv('engine_command', { request: { requestId: 'proba-gpu3d-1', command: { kind: 'create_session', params: {} } } });
+  const cs = await inv('engine_command', { request: { contractVersion: 1, requestId: 'proba-gpu3d-1', command: { kind: 'create_session', params: {} } } });
   note('create_session: ' + JSON.stringify(cs).slice(0, 200));
   await sleep(4000);
   // Punkt 1: przełącznik z okna main

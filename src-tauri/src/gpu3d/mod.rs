@@ -208,6 +208,13 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
     }
 }
 
+/// Whether the window must be shown before `create_surface`: only the
+/// hidden separate window on Linux/GTK (Windows/macOS keep the old path).
+#[must_use]
+pub fn needs_realize_before_surface(target: Target, linux: bool) -> bool {
+    linux && target == Target::SeparateWindow
+}
+
 /// Engine session for the autopilot (default new-game parameters).
 fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
     let state = app.state::<EngineStateHandle>();
@@ -329,9 +336,20 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         .map_err(|e| format!("inner_size: {e}"))?;
     let instance = make_instance(&window);
     // The surface is created on the main thread (setup) - required on macOS.
-    let surface = instance
-        .create_surface(window.clone())
-        .map_err(|e| format!("create_surface({}): {e}", target.label()))?;
+    // Linux/GTK: a never-shown window is not realized, so its raw handle is
+    // missing ("the underlying handle is not available"). Show it for the
+    // call; `apply_view` below sets the final visibility (2D hides it again).
+    let realize = needs_realize_before_surface(target, cfg!(target_os = "linux"));
+    if realize {
+        window
+            .show()
+            .map_err(|e| format!("show {} before create_surface: {e}", target.label()))?;
+    }
+    let surface = instance.create_surface(window.clone());
+    if realize && surface.is_err() {
+        let _ = window.hide();
+    }
+    let surface = surface.map_err(|e| format!("create_surface({}): {e}", target.label()))?;
 
     let (tx, rx) = mpsc::channel();
     let stats = Arc::new(Mutex::new(LoopStats::default()));
@@ -414,6 +432,14 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_hidden_linux_window_is_realized_before_the_surface() {
+        assert!(needs_realize_before_surface(Target::SeparateWindow, true));
+        assert!(!needs_realize_before_surface(Target::SeparateWindow, false));
+        assert!(!needs_realize_before_surface(Target::MainWindow, true));
+        assert!(!needs_realize_before_surface(Target::MainWindow, false));
+    }
 
     #[test]
     fn target_defaults_to_the_separate_window() {
