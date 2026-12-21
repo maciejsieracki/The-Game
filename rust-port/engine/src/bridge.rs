@@ -10,6 +10,7 @@ use civ_engine::domain::siege_battle_apply::SiegeBattleError;
 pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattlePayload, WallMs};
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
+use civ_view_model::{FieldPowerDto, FieldPowerQueryDto, UnitFieldPowerDto, UnitId as VmUnitId};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fmt;
@@ -92,6 +93,12 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         seat: Option<u64>,
     },
+    /// R-CLAUDE-FIELD-POWER-DTO-A1-20261221: field power ("Moc pola", web `fieldPower`, `game/unit-power.ts:113`
+    /// @ `07d2fbd72`; tooltip line `ui/hexContextTooltip.ts:827-857`) of the listed units - one id for a unit,
+    /// the members of a stack for a stack. Answered with `State` (unchanged state) plus `fieldPower`
+    /// (one entry per requested id, request order); no `StateChanged`, no session generation required.
+    /// An unknown id is rejected. Additive: `CONTRACT_VERSION` stays 1.
+    GetFieldPower { unit_ids: Vec<u64> },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -736,6 +743,11 @@ pub struct BridgeResponse {
     /// Read-only Rust catalog/settings; absent for every other command so existing response JSON is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub new_game_catalog: Option<NewGameCatalogDto>,
+    /// R-CLAUDE-FIELD-POWER-DTO-A1-20261221: answer of [`EngineCommand::GetFieldPower`] next to `result`
+    /// (`State`); a sibling field like `siegeBattle` (no new `BridgeResult` variant, which would break the
+    /// exhaustive matches of the `client` tests). Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field_power: Option<FieldPowerQueryDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -891,6 +903,18 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-FIELD-POWER-DTO-A1-20261221: [`EngineCommand::GetFieldPower`]: the unchanged state and the field
+    /// power of the listed units. Adapters without a game session reject it.
+    fn field_power(
+        &mut self,
+        unit_ids: &[u64],
+    ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
+        let _ = unit_ids;
+        Err(BridgeError::engine_rejected(
+            "get_field_power: this adapter does not provide a game session",
+        ))
+    }
+
     /// Read the authoritative wizard catalog/settings. Test and mock adapters reject this rather than
     /// silently substituting fixture data.
     fn new_game_catalog(&mut self) -> Result<NewGameCatalogDto, BridgeError> {
@@ -927,6 +951,117 @@ pub trait EnginePort {
             "load_game: this adapter does not provide a game session",
         ))
     }
+}
+
+/// R-CLAUDE-FIELD-POWER-DTO-A1-20261221: builder of [`FieldPowerQueryDto`] - web `fieldPower(...)`
+/// (`game/unit-power.ts:113` @ `07d2fbd72`) fed with the stats the unit tooltip reads
+/// (`ui/hexContextTooltip.ts:827-857`). The stats are the definition from `units.json` scaled like the web
+/// `combatPowerFullDisplayDefFor` (`main.ts:33936-33962`; the same definition `StackVitalsDto.fieldPowerM`
+/// is built from in `render_frame::full_display_def`): veteran fraction on attack/defence/weapon/piercing/
+/// charge/health/missile, then the difficulty multiplier of an AI owner on attack/defence/missile.
+/// KNOWN GAP (kept explicit): building bonuses of the tooltip `*Effective` values (armour/soft path,
+/// `unit-building-bonuses.ts`) are not applied here - the state has no per-unit building progress for the
+/// bridge; the same gap exists in `StackVitalsDto.fieldPowerM`.
+fn field_power_for_units(
+    state: &EngineState,
+    unit_ids: &[u64],
+) -> Result<FieldPowerQueryDto, BridgeError> {
+    use civ_engine::data::economy_society_part2::parse_ai_params;
+    use civ_engine::data::units_combat::parse_units;
+    use civ_engine::domain::brake_power_army::ArmyUnitDef;
+    use civ_engine::domain::playable_movement::ruch_jednostki_from_state;
+    use civ_engine::domain::turn_war_inputs::HUMAN_OWNER_ID;
+    use civ_engine::domain::unit_health::veteran_combat_bonus_frac;
+    use civ_engine::domain::unit_power::{field_power, UnitPowerCoeffs};
+
+    let records = parse_units()
+        .map_err(|e| BridgeError::internal(format!("get_field_power: units.json: {e}")))?;
+    let coeffs = UnitPowerCoeffs::from_params();
+    let ruch = ruch_jednostki_from_state(state);
+    let mut units = Vec::with_capacity(unit_ids.len());
+    for &id in unit_ids {
+        let unit = state
+            .units
+            .iter()
+            .find(|u| u.id.get() == id)
+            .ok_or_else(|| {
+                BridgeError::engine_rejected(format!("get_field_power: unit {id} does not exist"))
+            })?;
+        let type_id = ruch
+            .iter()
+            .find(|rj| rj.id == id.to_string())
+            .and_then(|rj| rj.type_id.as_deref())
+            .ok_or_else(|| {
+                BridgeError::engine_rejected(format!("get_field_power: unit {id} has no unit type"))
+            })?;
+        let record = records
+            .iter()
+            .find(|r| r.jednostka == type_id)
+            .ok_or_else(|| {
+                BridgeError::engine_rejected(format!(
+                    "get_field_power: unknown unit type {type_id}"
+                ))
+            })?;
+        let mut def = ArmyUnitDef::from_unit_record(record).power;
+        // `if (!frac) return def` (veteran.ts / main.ts:33065).
+        let frac = veteran_combat_bonus_frac(
+            state
+                .economy
+                .units
+                .get(&id)
+                .and_then(|r| r.battles_survived),
+        );
+        if frac != 0.0 && !frac.is_nan() {
+            let up = 1.0 + frac;
+            def.melee_attack *= up;
+            def.melee_defence *= up;
+            def.weapon_damage *= up;
+            def.piercing *= up;
+            def.charge_bonus *= up;
+            def.health *= up;
+            def.missile_attack *= up;
+        }
+        // `difficultyCombatMultForOwner` (main.ts:9506-9511): 1 for the primary human seat.
+        let owner = i64::try_from(unit.owner_id.get())
+            .map_err(|_| BridgeError::internal("get_field_power: owner id out of range"))?;
+        if owner != HUMAN_OWNER_ID {
+            let p = parse_ai_params().map_err(|e| {
+                BridgeError::internal(format!("get_field_power: ai-params.json: {e}"))
+            })?;
+            let bonus = match state.params.difficulty.as_str() {
+                "Łatwy" | "easy" => p.trudnosc_poziom1_bonus_walka.wartosc,
+                #[allow(clippy::cast_precision_loss)]
+                "Normalny" | "normal" => p.trudnosc_poziom2_bonus_walka.wartosc as f64,
+                "Trudny" | "hard" => p.trudnosc_poziom3_bonus_walka.wartosc,
+                other => {
+                    return Err(BridgeError::engine_rejected(format!(
+                        "get_field_power: unknown difficulty {other}"
+                    )))
+                }
+            };
+            let mult = 1.0 + if bonus.is_finite() { bonus } else { 0.0 };
+            if mult != 1.0 {
+                def.melee_attack *= mult;
+                def.melee_defence *= mult;
+                def.missile_attack *= mult;
+            }
+        }
+        let power = field_power(&def, &coeffs);
+        units.push(UnitFieldPowerDto {
+            unit_id: VmUnitId::try_new(id).map_err(|_| {
+                BridgeError::invalid_request("get_field_power: unit id out of range")
+            })?,
+            power: FieldPowerDto {
+                attack: power.attack,
+                defense: power.defense,
+                total: power.total,
+            },
+        });
+    }
+    let query = FieldPowerQueryDto { units };
+    civ_view_model::validate_field_power(&query)
+        .map_err(|e| BridgeError::internal(format!("get_field_power: {e:?}")))?;
+    Ok(query)
 }
 
 /// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save of a game session (shared by the real and the mock adapter).
@@ -1037,6 +1172,7 @@ where
                     siege_battle: None,
                     save_game: None,
                     new_game_catalog: None,
+                    field_power: None,
                 },
                 events: Vec::new(),
             });
@@ -1058,6 +1194,7 @@ where
                     siege_battle: None,
                     save_game: None,
                     new_game_catalog: None,
+                    field_power: None,
                 },
                 events: Vec::new(),
             });
@@ -1079,6 +1216,24 @@ where
                     siege_battle: None,
                     save_game: None,
                     new_game_catalog: None,
+                    field_power: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetFieldPower { unit_ids } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, field_power) = self.adapter.field_power(unit_ids)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: Some(field_power),
                 },
                 events: Vec::new(),
             });
@@ -1193,6 +1348,7 @@ where
                     siege_battle: None,
                     save_game: None,
                     new_game_catalog: Some(catalog),
+                    field_power: None,
                 },
                 events: Vec::new(),
             });
@@ -1209,6 +1365,7 @@ where
                     siege_battle: None,
                     save_game: Some(save),
                     new_game_catalog: None,
+                    field_power: None,
                 },
                 events: Vec::new(),
             });
@@ -1236,6 +1393,7 @@ where
                     siege_battle: Some(battle),
                     save_game: None,
                     new_game_catalog: None,
+                    field_power: None,
                 },
                 events,
             });
@@ -1266,6 +1424,7 @@ where
             siege_battle: None,
             save_game: None,
             new_game_catalog: None,
+            field_power: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -1404,6 +1563,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetRenderLayers { seat } => {
                 self.render_layers(seat)?;
             }
+            EngineCommand::GetFieldPower { unit_ids } => {
+                self.field_power(&unit_ids)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -1448,6 +1610,14 @@ impl EnginePort for CivEngineAdapter {
     ) -> Result<(EngineState, SiegeBattlePayload), BridgeError> {
         let battle = siege_battle_on_game(&mut self.game, command)?;
         Ok((self.game.state().clone(), battle))
+    }
+
+    fn field_power(
+        &mut self,
+        unit_ids: &[u64],
+    ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
+        let power = field_power_for_units(self.game.state(), unit_ids)?;
+        Ok((self.game.state().clone(), power))
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
@@ -1606,6 +1776,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetRenderLayers { seat } => {
                 return self.render_layers(seat).map(|_| self.state.clone());
             }
+            EngineCommand::GetFieldPower { unit_ids } => {
+                return self.field_power(&unit_ids).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -1631,6 +1804,20 @@ impl EnginePort for MockEngineAdapter {
         }
 
         Ok(self.state.clone())
+    }
+
+    fn field_power(
+        &mut self,
+        unit_ids: &[u64],
+    ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
+        self.calls.push(EngineCommand::GetFieldPower {
+            unit_ids: unit_ids.to_vec(),
+        });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_field_power: mock adapter has no game session")
+        })?;
+        let power = field_power_for_units(game.state(), unit_ids)?;
+        Ok((self.state.clone(), power))
     }
 
     fn siege_battle(
@@ -1861,5 +2048,62 @@ mod new_game_catalog_bridge_tests {
         assert!(error
             .message
             .starts_with("new_game_catalog: city-names-pools.json is missing civilization keys:"));
+    }
+}
+
+#[cfg(test)]
+mod field_power_scaling_tests {
+    use super::*;
+
+    /// Vectors computed by hand from web `fieldPower` (`unit-power.ts:113` @ `07d2fbd72`) of the start Wojownik
+    /// (meleeAttack 4, weaponDamage 4, piercing 1, chargeBonus 2/2, melee defence 4, armor 2, health 22/2) with
+    /// `combatPowerFullDisplayDefFor` scaling (`main.ts:33936-33962`): veteran fraction on all seven fields, then
+    /// the AI difficulty multiplier on meleeAttack/meleeDefence/missileAttack only; totals use the unrounded sum.
+    fn power_of(state: &EngineState, id: u64) -> (f64, f64, f64) {
+        let q = field_power_for_units(state, &[id]).expect("field power");
+        let p = &q.units[0].power;
+        (p.attack, p.defense, p.total)
+    }
+
+    fn base_state() -> (EngineState, u64) {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let state = adapter.state().clone();
+        let id = state.units[0].id.get();
+        (state, id)
+    }
+
+    #[test]
+    fn veteran_scaling_and_ai_difficulty_multiplier_match_web_vectors() {
+        let (mut state, id) = base_state();
+        assert_eq!(power_of(&state, id), (10.0, 17.0, 27.0), "human, no stars");
+
+        // 3 battles = 3 stars = +20% on attack/defence/weapon/piercing/charge/health (armor untouched):
+        // attack 4.8+4.8+1.2+1.2 = 12.0, defense 4.8+2+13.2 = 20.0.
+        state.economy.units.entry(id).or_default().battles_survived = Some(3.0);
+        assert_eq!(power_of(&state, id), (12.0, 20.0, 32.0), "human veteran");
+
+        // AI owner (id != human 1): difficulty multiplier on meleeAttack/meleeDefence only.
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        // Hard = +5%: attack 4.8*1.05+4.8+1.2+1.2 = 12.24, defense 4.8*1.05+2+13.2 = 20.24, total 32.48.
+        state.params.difficulty = "hard".to_owned();
+        assert_eq!(power_of(&state, id), (12.2, 20.2, 32.5), "AI hard veteran");
+        // Easy = -5%: attack 4.8*0.95+7.2 = 11.76, defense 4.8*0.95+15.2 = 19.76, total 31.52.
+        state.params.difficulty = "easy".to_owned();
+        assert_eq!(power_of(&state, id), (11.8, 19.8, 31.5), "AI easy veteran");
+        // Normal = +0%.
+        state.params.difficulty = "normal".to_owned();
+        assert_eq!(
+            power_of(&state, id),
+            (12.0, 20.0, 32.0),
+            "AI normal veteran"
+        );
+
+        // No veteran: hard AI Wojownik: attack 4.2+6 = 10.2, defense 4.2+2+11 = 17.2, total 27.4.
+        state.economy.units.entry(id).or_default().battles_survived = None;
+        state.params.difficulty = "hard".to_owned();
+        assert_eq!(power_of(&state, id), (10.2, 17.2, 27.4), "AI hard rookie");
+
+        state.params.difficulty = "bogus".to_owned();
+        assert!(field_power_for_units(&state, &[id]).is_err());
     }
 }

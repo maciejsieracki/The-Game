@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 21] = [
+const COMMAND_KINDS: [&str; 22] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -53,6 +53,7 @@ const COMMAND_KINDS: [&str; 21] = [
     "set_siege_battle_speed",
     "get_new_game_catalog",
     "found_first_city",
+    "get_field_power",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -80,6 +81,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::SetSiegeBattleSpeed { .. } => 18,
         EngineCommand::GetNewGameCatalog { .. } => 19,
         EngineCommand::FoundFirstCity { .. } => 20,
+        EngineCommand::GetFieldPower { .. } => 21,
     }
 }
 
@@ -164,6 +166,7 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::FoundFirstCity {
             position: Some(civ_engine::PositionDto::new(3, 4)),
         },
+        EngineCommand::GetFieldPower { unit_ids: vec![1] },
     ]
 }
 
@@ -1696,5 +1699,90 @@ fn found_first_city_command_founds_capital_and_second_is_rejected() {
     assert!(
         bridge.handle(BridgeRequest::new("again", command)).is_err(),
         "second command rejected by the bridge"
+    );
+}
+
+/// R-CLAUDE-FIELD-POWER-DTO-A1-20261221: `get_field_power` - wire shape of the command, the response carries the
+/// `fieldPower` sibling field (unchanged `State`, no event, no session generation needed), entries follow the
+/// request order, an unknown id is rejected and every other response has no `fieldPower` key.
+#[test]
+fn get_field_power_command_wire_shape_and_response() {
+    let command: EngineCommand =
+        serde_json::from_str(r#"{"kind":"get_field_power","unit_ids":[1]}"#)
+            .expect("command from JSON");
+    assert_eq!(command, EngineCommand::GetFieldPower { unit_ids: vec![1] });
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"get_field_power","unit_ids":[1]}"#
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let unit_id = state_from(&created.response.result).units[0].id.get();
+    let created_json = serde_json::to_value(&created.response).expect("json");
+    assert!(
+        created_json.get("fieldPower").is_none(),
+        "old responses unchanged"
+    );
+
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "fp",
+            EngineCommand::GetFieldPower {
+                unit_ids: vec![unit_id, unit_id],
+            },
+        ))
+        .expect("get_field_power");
+    assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+    assert_eq!(
+        state_from(&dispatch.response.result),
+        state_from(&created.response.result),
+        "state unchanged"
+    );
+    let json = serde_json::to_value(&dispatch.response).expect("json");
+    let entries = json["fieldPower"]["units"].as_array().expect("units array");
+    assert_eq!(
+        entries.len(),
+        2,
+        "one entry per requested id, request order"
+    );
+    for entry in entries {
+        assert_eq!(entry["unitId"], json!(unit_id));
+        let power = entry["power"].as_object().expect("power object");
+        let mut keys: Vec<_> = power.keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["attack", "defense", "total"]);
+        // Web vector (pin 07d2fbd72, `fieldPower` of the start Wojownik from units.json: meleeAttack 4,
+        // weaponDamage 4, piercing 1, chargeBonus 2/2, missile 0 -> attack 10; meleeDefence 4, armor 2,
+        // health 22/2 -> defense 17; total 27 = the `fieldPower` cache of the record).
+        assert_eq!(
+            entry["power"],
+            json!({"attack": 10.0, "defense": 17.0, "total": 27.0})
+        );
+    }
+
+    assert!(bridge
+        .handle(BridgeRequest::new(
+            "fp-missing",
+            EngineCommand::GetFieldPower {
+                unit_ids: vec![9_999_999],
+            },
+        ))
+        .is_err());
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    assert!(
+        mock.handle(BridgeRequest::new(
+            "fp-mock",
+            EngineCommand::GetFieldPower { unit_ids: vec![1] },
+        ))
+        .is_err(),
+        "mock without a session rejects"
     );
 }
