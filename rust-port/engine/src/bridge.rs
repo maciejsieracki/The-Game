@@ -242,6 +242,40 @@ impl BridgeRequest {
 pub type EngineState = PlayableState;
 pub type EnginePlayer = PlayablePlayer;
 
+/// R-CLAUDE-KATALOG-PAYLOAD-B-20261220 (K4, ECHO-ABC-20261220-D pkt 3): the wire form of `EngineState` carries
+/// `map` WITHOUT `tiles` and with `tileCount` (+ `width`/`height`, which stay). The tiles reach the frontend
+/// through `render_session`; the save (`save_game`) is a separate full text, so wire != save. In-process
+/// consumers keep the full `EngineState` (the Rust type is unchanged).
+fn serialize_state_wire<S: serde::Serializer>(
+    state: &EngineState,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let mut value = serde_json::to_value(state).map_err(serde::ser::Error::custom)?;
+    if let Some(map) = value.get_mut("map").and_then(Value::as_object_mut) {
+        let tile_count = match map.remove("tiles") {
+            Some(Value::Array(tiles)) if !tiles.is_empty() => tiles.len() as u64,
+            // Light state (catalog answer clears the tiles): the count follows from the dimensions.
+            _ => u64::from(state.map.width) * u64::from(state.map.height),
+        };
+        map.insert("tileCount".to_owned(), Value::from(tile_count));
+    }
+    value.serialize(serializer)
+}
+
+/// Inverse of [`serialize_state_wire`]: a wire `map` without `tiles` loads with an empty tile list
+/// (`tileCount` is derived data and is ignored).
+fn deserialize_state_wire<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<EngineState, D::Error> {
+    let mut value = Value::deserialize(deserializer)?;
+    if let Some(map) = value.get_mut("map").and_then(Value::as_object_mut) {
+        map.entry("tiles")
+            .or_insert_with(|| Value::Array(Vec::new()));
+        map.remove("tileCount");
+    }
+    serde_json::from_value(value).map_err(serde::de::Error::custom)
+}
+
 /// Successful command result.
 // R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: `State` carries the full state DTO by value; boxing it would
 // change the `BridgeResult::State { state }` pattern used by the bridge consumers (root
@@ -252,20 +286,18 @@ pub type EnginePlayer = PlayablePlayer;
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum BridgeResult {
     State {
+        #[serde(
+            serialize_with = "serialize_state_wire",
+            deserialize_with = "deserialize_state_wire"
+        )]
         state: EngineState,
     },
     /// R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: answer to [`EngineCommand::GetRenderLayers`].
-    RenderLayers {
-        layers: RenderLayersPayload,
-    },
+    RenderLayers { layers: RenderLayersPayload },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1: answer to [`EngineCommand::GetRenderMap`].
-    RenderMap {
-        map: RenderMapPayload,
-    },
+    RenderMap { map: RenderMapPayload },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1: answer to [`EngineCommand::GetRenderFrame`].
-    RenderFrame {
-        frame: RenderFramePayload,
-    },
+    RenderFrame { frame: RenderFramePayload },
 }
 
 /// The subset of authoritative Rust data directly needed by the new-game creator.
@@ -697,6 +729,10 @@ pub enum BridgeEvent {
         contract_version: u16,
         #[serde(rename = "requestId")]
         request_id: String,
+        #[serde(
+            serialize_with = "serialize_state_wire",
+            deserialize_with = "deserialize_state_wire"
+        )]
         state: EngineState,
         /// The session instance that produced this snapshot.
         #[serde(
