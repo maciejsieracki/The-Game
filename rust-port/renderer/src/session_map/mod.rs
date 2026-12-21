@@ -34,7 +34,7 @@ use std::ops::Range;
 use civ_view_model as vm;
 
 use crate::terrain::{build_terrain, MapDetailQuality, TerrainScene};
-use crate::view::{terrain_data, TerrainData, ViewAdapterError};
+use crate::view::{terrain_data, FogSets, TerrainData, ViewAdapterError};
 
 /// `C3_CHUNK_MAX_HEXES` (`scene.ts:1466`).
 pub const C3_CHUNK_MAX_HEXES: usize = 1200;
@@ -372,4 +372,24 @@ pub fn build_session_terrain(
         scene,
         chunks,
     })
+}
+
+/// Fog of the compact payload (`frame.fog`, RLE) as the renderer fog sets
+/// ([`FogSets::from_dto`], `refreshFog` of `main.ts:13475-13520`): the input
+/// of `setFog` for the session map (R-CLAUDE-R3D-MGLA-WOJNY-A).
+///
+/// # Errors
+///
+/// [`SessionMapError`] for a defective fog or terrain column.
+pub fn session_fog_sets(
+    map: &CompactSessionMap,
+    fog_active: bool,
+) -> Result<FogSets, SessionMapError> {
+    let view = map_view(map)?;
+    let state = decode_fog(map.width, map.height, &map.fog)?;
+    Ok(FogSets::from_dto(
+        &view,
+        &vm::FogViewDto { state },
+        fog_active,
+    )?)
 }

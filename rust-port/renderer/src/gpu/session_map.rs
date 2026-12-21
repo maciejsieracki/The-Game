@@ -7,6 +7,7 @@
 use super::context::GpuContext;
 use super::draw::render_batches;
 use super::error::GpuError;
+use super::fog_of_war::{apply_fog_of_war, fog_hidden_clear_color, fog_of_war_batches, FogOfWar};
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use super::terrain::{terrain_batches, TerrainBatch};
@@ -64,4 +65,48 @@ pub fn render_session_map(
         clear_color,
     )?;
     Ok((image, stats))
+}
+
+/// [`render_session_map`] under the fog of war (R-CLAUDE-R3D-MGLA-WOJNY-A):
+/// applies `fog` to the prisms of `terrain` (`setFog`), the solids and coast
+/// (`applyTerrainFog`), drops the ocean backdrop while unknown hexes remain
+/// and clears to `FOG_HIDDEN_COLOR` then (else to `backdrop_clear`, the web
+/// `palette.deepOcean` background). Returns the frame, the stats and
+/// `showOceanBackdrop`.
+///
+/// # Errors
+///
+/// As [`super::terrain::render_terrain`].
+pub fn render_session_map_fogged(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    terrain: &mut SessionTerrain,
+    fog: &FogOfWar,
+    camera: &PickCamera,
+    backdrop_clear: [f64; 4],
+) -> Result<(RgbaImage, SessionMapStats, bool), GpuError> {
+    let show = apply_fog_of_war(&mut terrain.scene, fog);
+    let batches = fog_of_war_batches(&terrain.scene, fog, show);
+    let stats = SessionMapStats {
+        hexes: terrain.data.hexes.len(),
+        chunks: terrain.chunks.len(),
+        batches: batches.len(),
+        instances: batches.iter().map(|b| b.matrices.len()).sum(),
+    };
+    let clear = if show {
+        backdrop_clear
+    } else {
+        fog_hidden_clear_color()
+    };
+    let image = render_batches(
+        ctx,
+        width,
+        height,
+        &batches,
+        camera,
+        &SceneLights::web_roblox(),
+        clear,
+    )?;
+    Ok((image, stats, show))
 }
