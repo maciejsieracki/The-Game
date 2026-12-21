@@ -293,12 +293,12 @@ export function startSiegeStorm(cityId: number, unitId: number): Extract<EngineC
   return { kind: 'start_siege_storm', city_id: cityId, unit_id: unitId };
 }
 
-/** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */
 /** Komenda `found_first_city`; bez `position` JSON = `{kind}` (pole `position` pomijane, nie `null`). */
 export function foundFirstCityCommand(position?: PositionDto): Extract<EngineCommand, { kind: 'found_first_city' }> {
   return position === undefined ? { kind: 'found_first_city' } : { kind: 'found_first_city', position };
 }
 
+/** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */
 export function loadGame(save: string): Extract<EngineCommand, { kind: 'load_game' }> {
   return { kind: 'load_game', save };
 }
