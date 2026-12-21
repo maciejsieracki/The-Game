@@ -94,6 +94,7 @@ jobs:
       # i fixture'ach; testy engine (assets_manifest.rs) porównują bajty/nagłówek.
       - name: Disable autocrlf (LF jak na Linuksie)
         shell: bash
+        working-directory: .
         run: git config --global core.autocrlf false
 
       - name: Checkout
