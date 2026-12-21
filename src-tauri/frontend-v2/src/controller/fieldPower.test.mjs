@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  decodeFieldPowerResponse,
+  fetchFieldPower,
+  FieldPowerError,
+  fieldPowerOf,
+} from './fieldPower.ts';
+import { getFieldPower } from './bridgeTypes.ts';
+
+const okResponse = (units) => ({ contractVersion: 1, requestId: 'r', result: { kind: 'state', state: {} }, fieldPower: { units } });
+const entry = (unitId, attack, defense, total) => ({ unitId, power: { attack, defense, total } });
+
+/** Atrapa silnika: odwzorowuje kontrakt `GetFieldPower` (kolejność żądania, nieznane id = engine_rejected). */
+function fakeEngine(known) {
+  const log = [];
+  return {
+    log,
+    send: async (command) => {
+      log.push(command);
+      assert.equal(command.kind, 'get_field_power');
+      const units = command.unit_ids.map((id) => {
+        if (!known.has(id)) throw new Error(`engine_rejected: get_field_power: unit ${id} does not exist`);
+        return { unitId: id, power: known.get(id) };
+      });
+      return okResponse(units);
+    },
+  };
+}
+
+test('komenda: kształt JSON jak w Rust i kopia tablicy', () => {
+  const ids = [3, 5];
+  const cmd = getFieldPower(ids);
+  ids.push(9);
+  assert.deepEqual(cmd, { kind: 'get_field_power', unit_ids: [3, 5] });
+  assert.deepEqual(getFieldPower([]), { kind: 'get_field_power', unit_ids: [] });
+  assert.throws(() => getFieldPower([1.5]), RangeError);
+  assert.throws(() => getFieldPower([-1]), RangeError);
+  assert.throws(() => getFieldPower([Number.NaN]), RangeError);
+});
+
+test('fetch: jedna komenda, kolejność żądania, odczyt per jednostka', async () => {
+  const eng = fakeEngine(new Map([[7, { attack: 12.5, defense: 8, total: 20.5 }], [4, { attack: 3, defense: 4.5, total: 7.5 }]]));
+  const q = await fetchFieldPower(eng, [7, 4]);
+  assert.equal(eng.log.length, 1);
+  assert.deepEqual(eng.log[0], { kind: 'get_field_power', unit_ids: [7, 4] });
+  assert.deepEqual(q.units.map((u) => u.unitId), [7, 4]);
+  assert.deepEqual(fieldPowerOf(q, 4), { attack: 3, defense: 4.5, total: 7.5 });
+  assert.throws(() => fieldPowerOf(q, 99), (e) => e instanceof FieldPowerError && /99/.test(e.message));
+});
+
+test('fetch: nieznane id = czytelny błąd silnika, bez ponowień', async () => {
+  const eng = fakeEngine(new Map());
+  await assert.rejects(fetchFieldPower(eng, [42]), /unit 42 does not exist/);
+  assert.equal(eng.log.length, 1);
+});
+
+test('dekoder: odrzuca brak pola, zły kształt, liczby nieskończone, złą kolejność i długość', () => {
+  const bad = (resp, ids, re) => assert.throws(() => decodeFieldPowerResponse(resp, ids), (e) => e instanceof FieldPowerError && re.test(e.message));
+  bad(null, [1], /nie jest obiektem/);
+  bad({}, [1], /nie zawiera pola fieldPower/);
+  bad({ fieldPower: [] }, [1], /tablicę units/);
+  bad({ fieldPower: { units: [], extra: 1 } }, [], /tablicę units/);
+  bad(okResponse([]), [1], /żądano 1/);
+  bad(okResponse([entry(2, 1, 1, 2)]), [1], /oczekiwano 1/);
+  bad(okResponse([entry(1, 1, 1, 2), entry(2, 1, 1, 2)]), [2, 1], /oczekiwano 2/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1 } }]), [1], /dokładnie pola attack/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2, x: 0 } }]), [1], /dokładnie pola attack/);
+  bad(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1], /attack musi być skończoną/);
+  bad(okResponse([{ unitId: 1, power: { attack: null, defense: 1, total: 2 } }]), [1], /attack musi być skończoną/);
+  bad(okResponse([{ unitId: -1, power: { attack: 1, defense: 1, total: 2 } }]), [-1], /nieujemną/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2 }, extra: 1 }]), [1], /unitId i power/);
+  assert.deepEqual(decodeFieldPowerResponse(okResponse([]), []), { units: [] });
+});
