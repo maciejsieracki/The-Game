@@ -1,5 +1,5 @@
 //! P6.M07C (czesc A): rzeki C - dopływy średnie, finalizacja ścieżek, zawijanie przy ujściu.
-//! Temat wlasciciel: R-CLAUDE-MAPGEN-M07C-A-20261221 (A), M07C-B (reszta zakresu).
+//! Temat wlasciciel: R-RUSTPORT-P6-M07C-RZEKI-C-DOPLYWY-SREDNIE-Q1 (realizacja: R-CLAUDE-MAPGEN-M07C-A-20261221 (A), M07C-B (reszta zakresu)).
 //! Zakres web (P6-25 §6): gen-helpers.ts:7250-8337 (numery linii wg pinu `07d2fbd72`;
 //! nazwy funkcji jednoznacznie wskazuja kod, numery w komentarzach funkcji to linie pinu).
 //!
