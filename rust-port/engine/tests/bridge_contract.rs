@@ -1517,7 +1517,30 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
     assert!(TAURI_SHELL.contains("#[tauri::command]\nfn render_session("));
     assert!(!TAURI_SHELL.contains("pub fn render_session"));
     assert_eq!(TAURI_SHELL.matches("#[tauri::command]").count(), 2);
-    assert!(TAURI_SHELL.contains("generate_handler![engine_command, render_session]"));
+    // The handler list is parsed whitespace-insensitively (rustfmt may wrap the macro over lines).
+    // Engine contract commands come first; the only other allowed entries are the explicit
+    // `settings::` language commands (I18N-JEZYK-A), not part of the engine bridge contract.
+    let handlers_start = TAURI_SHELL
+        .find("generate_handler![")
+        .expect("generate_handler! invocation")
+        + "generate_handler![".len();
+    let handlers_len = TAURI_SHELL[handlers_start..]
+        .find(']')
+        .expect("generate_handler! closing bracket");
+    let handlers: Vec<&str> = TAURI_SHELL[handlers_start..handlers_start + handlers_len]
+        .split(',')
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .collect();
+    assert_eq!(
+        handlers,
+        [
+            "engine_command",
+            "render_session",
+            "settings::get_language_setting",
+            "settings::set_language_setting",
+        ]
+    );
     assert!(TAURI_SHELL.contains("event.channel()"));
     assert!(TAURI_SHELL.contains("app.emit("));
     assert!(TAURI_SHELL.contains(TAURI_COMMAND));
