@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use crate::domain::mapgen::params::river_map_area_scale;
 
 /// JS `Math.round(x)` (polowka w kierunku `+inf`).
-fn js_round(x: f64) -> f64 {
+pub(crate) fn js_round(x: f64) -> f64 {
     if !x.is_finite() || x.fract() == 0.0 {
         return x;
     }
