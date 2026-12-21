@@ -305,6 +305,116 @@ fn render_session(
     render_session_response(state.0.clone(), session_generation, format)
 }
 
+/// Map view state for the frontend switch (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapViewStatus {
+    /// Whether this build has a working 3D window (feature `gpu3d`, setup OK).
+    pub available: bool,
+    /// Stored choice (`null` = none yet).
+    pub stored: Option<settings::MapView>,
+    /// View in effect: 3D by default when available, otherwise 2D.
+    pub view: settings::MapView,
+}
+
+impl MapViewStatus {
+    /// Status for a stored choice and the 3D availability.
+    #[must_use]
+    pub fn new(stored: Option<settings::MapView>, available: bool) -> Self {
+        Self {
+            available,
+            stored,
+            view: settings::MapView::effective(stored, available),
+        }
+    }
+}
+
+fn gpu3d_available<R: Runtime>(app: &AppHandle<R>) -> bool {
+    #[cfg(feature = "gpu3d")]
+    {
+        gpu3d::is_available(app)
+    }
+    #[cfg(not(feature = "gpu3d"))]
+    {
+        let _ = app;
+        false
+    }
+}
+
+/// Shows/hides the 3D window for `view`; a no-op without `gpu3d` or for 2D
+/// when there is no 3D window.
+fn apply_map_view<R: Runtime>(
+    app: &AppHandle<R>,
+    view: settings::MapView,
+    available: bool,
+) -> Result<(), settings::SettingsError> {
+    if !available {
+        return Ok(());
+    }
+    #[cfg(feature = "gpu3d")]
+    {
+        gpu3d::apply_view(app, view).map_err(|message| settings::SettingsError {
+            code: "window",
+            message,
+        })
+    }
+    #[cfg(not(feature = "gpu3d"))]
+    {
+        let _ = (app, view);
+        Ok(())
+    }
+}
+
+/// Stored map view, 3D availability and the view in effect.
+#[tauri::command]
+fn get_map_view<R: Runtime>(app: AppHandle<R>) -> Result<MapViewStatus, settings::SettingsError> {
+    let stored = settings::read_map_view(&settings::config_dir_of(&app)?);
+    Ok(MapViewStatus::new(stored, gpu3d_available(&app)))
+}
+
+/// Stores the player's choice (`"2d"` / `"3d"`) and opens (show + focus) or
+/// closes (hides) the 3D window. Without 3D the choice is stored but 2D stays.
+#[tauri::command]
+fn set_map_view<R: Runtime>(
+    app: AppHandle<R>,
+    view: String,
+) -> Result<MapViewStatus, settings::SettingsError> {
+    let stored = settings::write_map_view(&settings::config_dir_of(&app)?, &view)?;
+    let status = MapViewStatus::new(Some(stored), gpu3d_available(&app));
+    apply_map_view(&app, status.view, status.available)?;
+    Ok(status)
+}
+
+/// Brings the 3D window to the front when 3D is in effect.
+#[tauri::command]
+fn focus_map3d<R: Runtime>(app: AppHandle<R>) -> Result<MapViewStatus, settings::SettingsError> {
+    let stored = settings::read_map_view(&settings::config_dir_of(&app)?);
+    let status = MapViewStatus::new(stored, gpu3d_available(&app));
+    if status.view == settings::MapView::ThreeD {
+        apply_map_view(&app, status.view, status.available)?;
+    }
+    Ok(status)
+}
+
+/// Pointer/wheel/key input of the 3D window. Tauri sets `webview` to the
+/// real sender, so only the `map3d` window steers the camera.
+#[tauri::command]
+fn gpu3d_input<R: Runtime>(
+    app: AppHandle<R>,
+    webview: tauri::Webview<R>,
+    input: serde_json::Value,
+) -> Result<(), String> {
+    #[cfg(feature = "gpu3d")]
+    {
+        gpu3d::accept_input(&app, webview.label(), input)
+    }
+    #[cfg(not(feature = "gpu3d"))]
+    {
+        let _ = (app, webview, input);
+        Err("gpu3d: not built with the 3D window".to_owned())
+    }
+}
+
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
@@ -312,7 +422,11 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             engine_command,
             render_session,
             settings::get_language_setting,
-            settings::set_language_setting
+            settings::set_language_setting,
+            get_map_view,
+            set_map_view,
+            focus_map3d,
+            gpu3d_input
         ])
 }
 
@@ -329,6 +443,17 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building Tauri application")
         .run(|app, event| {
+            // The hidden 3D window must not keep the app alive after `main`.
+            if let tauri::RunEvent::WindowEvent {
+                label,
+                event: tauri::WindowEvent::Destroyed,
+                ..
+            } = &event
+            {
+                if label == "main" {
+                    app.exit(0);
+                }
+            }
             if matches!(event, tauri::RunEvent::Exit) {
                 if let Some(handle) = tauri::Manager::try_state::<gpu3d::Gpu3dHandle>(app) {
                     handle.shutdown();
@@ -565,6 +690,20 @@ mod tests {
         assert!(
             rejected.is_err(),
             "unknown format is refused before any work"
+        );
+    }
+
+    #[test]
+    fn map_view_status_defaults_to_3d_and_falls_back_without_gpu3d() {
+        use settings::MapView::{ThreeD, TwoD};
+        let s = MapViewStatus::new(None, true);
+        assert_eq!((s.view, s.stored, s.available), (ThreeD, None, true));
+        assert_eq!(MapViewStatus::new(Some(TwoD), true).view, TwoD);
+        let s = MapViewStatus::new(Some(ThreeD), false);
+        assert_eq!((s.view, s.stored), (TwoD, Some(ThreeD)));
+        assert_eq!(
+            serde_json::to_value(MapViewStatus::new(None, false)).unwrap(),
+            serde_json::json!({ "available": false, "stored": null, "view": "2d" })
         );
     }
 }

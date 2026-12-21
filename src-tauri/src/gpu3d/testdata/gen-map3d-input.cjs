@@ -24,5 +24,5 @@ const cases = [
   ['click', {}],
 ];
 const out = cases.map(([t, e]) => m.toWindowInput(t, e, dpr)).filter((x) => x !== null);
-if (m.EVENT !== 'gpu3d://input' || m.TARGET.label !== 'map3d') throw new Error('event/target drift');
+if (m.COMMAND !== 'gpu3d_input') throw new Error('command drift');
 process.stdout.write(JSON.stringify(out, null, 1) + '\n');

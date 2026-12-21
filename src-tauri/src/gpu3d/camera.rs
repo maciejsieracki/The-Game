@@ -8,8 +8,8 @@
 //! ([`CameraRig`]). Everything here is pure: no window, no GPU.
 //!
 //! Input sources: Tauri window events (resize, scale factor, focus loss) are
-//! forwarded by `mod.rs`; pointer, wheel and keyboard events arrive as the
-//! app event [`INPUT_EVENT`] whose payload is one serialised [`WindowInput`]
+//! forwarded by `mod.rs`; pointer, wheel and keyboard events arrive through
+//! the sender-checked command `gpu3d_input` with one serialised [`WindowInput`]
 //! (Tauri has no pointer/keyboard window events: they belong to the webview).
 //!
 //! Gate: the native window has no HTML overlays, so nothing blocks the
@@ -22,7 +22,8 @@ use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
-/// App event carrying one [`WindowInput`] as JSON (pointer, wheel, keys).
+/// Former app event of the input (KAMERA-C); now only the name used in
+/// payload error messages (input goes through the command `gpu3d_input`).
 pub const INPUT_EVENT: &str = "gpu3d://input";
 
 /// One native input event of the 3D window. Coordinates are **physical**
@@ -497,8 +498,12 @@ mod tests {
             ]
         );
         let script = include_str!("../../frontend-v2/public/map3d/input.js");
-        assert!(script.contains(&format!("var EVENT = '{INPUT_EVENT}';")));
-        assert!(script.contains("var TARGET = { kind: 'WebviewWindow', label: 'map3d' };"));
+        assert!(script.contains("var COMMAND = 'gpu3d_input';"));
+        assert!(script.contains("tauri.core.invoke(COMMAND, { input: input })"));
+        assert!(
+            !script.contains("emitTo"),
+            "input goes through the sender-checked command"
+        );
     }
 
     impl CameraRig {

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "map3d-capability",
-  "description": "3D map window (gpu3d): may only send its input events (gpu3d://input) to itself",
+  "description": "3D map window (gpu3d): sends its input only through the app command gpu3d_input (sender-checked in Rust); no core permissions",
   "windows": ["map3d"],
-  "permissions": ["core:event:allow-emit-to"]
+  "permissions": []
 }

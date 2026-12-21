@@ -11,18 +11,19 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use civ_i18n::SUPPORTED_LANGS;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager, Runtime};
 
 /// File name inside the app config directory.
 pub const SETTINGS_FILE: &str = "settings.json";
 const LANGUAGE_KEY: &str = "language";
+const MAP_VIEW_KEY: &str = "mapView";
 
 /// Error returned to the frontend by the settings commands.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct SettingsError {
-    /// `unsupported_language` or `io`.
+    /// `unsupported_language`, `unsupported_map_view` or `io`.
     pub code: &'static str,
     pub message: String,
 }
@@ -96,9 +97,15 @@ pub fn write_language(dir: &Path, language: &str) -> Result<String, SettingsErro
         .copied()
         .find(|supported| *supported == language)
         .ok_or_else(|| SettingsError::unsupported(language))?;
+    write_key(dir, LANGUAGE_KEY, Value::String(lang.to_owned()))?;
+    Ok(lang.to_owned())
+}
 
+/// Stores one key atomically (temp file + rename), keeping the other keys of
+/// an existing valid settings file.
+fn write_key(dir: &Path, key: &str, value: Value) -> Result<(), SettingsError> {
     let mut map = read_settings(dir);
-    map.insert(LANGUAGE_KEY.to_owned(), Value::String(lang.to_owned()));
+    map.insert(key.to_owned(), value);
     let mut json = serde_json::to_string_pretty(&Value::Object(map))
         .map_err(|error| SettingsError::io("cannot serialize settings", error))?;
     json.push('\n');
@@ -116,8 +123,75 @@ pub fn write_language(dir: &Path, language: &str) -> Result<String, SettingsErro
     write().map_err(|error| {
         let _ = fs::remove_file(&tmp_path);
         SettingsError::io("cannot write settings", error)
+    })
+}
+
+/// Map view of the `main` window (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221):
+/// the 2D SVG map or the native 3D window `map3d` (feature `gpu3d`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MapView {
+    #[serde(rename = "2d")]
+    TwoD,
+    #[serde(rename = "3d")]
+    ThreeD,
+}
+
+impl MapView {
+    /// Wire/settings value (`"2d"` / `"3d"`).
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::TwoD => "2d",
+            Self::ThreeD => "3d",
+        }
+    }
+
+    /// Parses the wire/settings value; anything else is `None`.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "2d" => Some(Self::TwoD),
+            "3d" => Some(Self::ThreeD),
+            _ => None,
+        }
+    }
+
+    /// View actually shown: 3D needs a working 3D window; with none the game
+    /// falls back to 2D. Without a stored choice 3D is the default when available.
+    #[must_use]
+    pub fn effective(stored: Option<Self>, available: bool) -> Self {
+        if available {
+            stored.unwrap_or(Self::ThreeD)
+        } else {
+            Self::TwoD
+        }
+    }
+}
+
+/// Stored map view, or `None` when missing, corrupt or unknown.
+pub fn read_map_view(dir: &Path) -> Option<MapView> {
+    let map = read_settings(dir);
+    let value = map.get(MAP_VIEW_KEY)?;
+    let parsed = value.as_str().and_then(MapView::parse);
+    if parsed.is_none() {
+        log::warn!("stored map view {value} is not valid; ignoring it");
+    }
+    parsed
+}
+
+/// Validates and stores the map view; returns the stored value.
+pub fn write_map_view(dir: &Path, view: &str) -> Result<MapView, SettingsError> {
+    let parsed = MapView::parse(view).ok_or_else(|| SettingsError {
+        code: "unsupported_map_view",
+        message: format!("unsupported map view {view:?}; available: 2d, 3d"),
     })?;
-    Ok(lang.to_owned())
+    write_key(dir, MAP_VIEW_KEY, Value::String(parsed.as_str().to_owned()))?;
+    Ok(parsed)
+}
+
+/// App config directory (`settings.json` lives here).
+pub fn config_dir_of<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, SettingsError> {
+    config_dir(app)
 }
 
 fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, SettingsError> {
@@ -233,5 +307,34 @@ mod tests {
         let error = write_language(&blocker, "en").unwrap_err();
         assert_eq!(error.code, "io");
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn map_view_round_trips_keeps_language_and_rejects_unknown() {
+        let dir = temp_dir();
+        assert_eq!(read_map_view(&dir), None);
+        write_language(&dir, "pl").unwrap();
+        assert_eq!(write_map_view(&dir, "2d").unwrap(), MapView::TwoD);
+        assert_eq!(read_map_view(&dir), Some(MapView::TwoD));
+        assert_eq!(read_language(&dir), Some("pl".to_owned()));
+        for bad in ["", "3D", "2d ", "svg"] {
+            let error = write_map_view(&dir, bad).unwrap_err();
+            assert_eq!(error.code, "unsupported_map_view", "{bad:?}");
+        }
+        assert_eq!(read_map_view(&dir), Some(MapView::TwoD));
+        fs::write(dir.join(SETTINGS_FILE), r#"{"mapView": "4d"}"#).unwrap();
+        assert_eq!(read_map_view(&dir), None);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn effective_view_defaults_to_3d_and_falls_back_to_2d() {
+        use MapView::{ThreeD, TwoD};
+        assert_eq!(MapView::effective(None, true), ThreeD);
+        assert_eq!(MapView::effective(Some(TwoD), true), TwoD);
+        assert_eq!(MapView::effective(Some(ThreeD), true), ThreeD);
+        assert_eq!(MapView::effective(None, false), TwoD);
+        assert_eq!(MapView::effective(Some(ThreeD), false), TwoD);
+        assert_eq!(serde_json::to_value(ThreeD).unwrap(), Value::from("3d"));
     }
 }
