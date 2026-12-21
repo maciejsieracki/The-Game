@@ -1,7 +1,7 @@
 # RECEPTA-WINDOWS — budowa i test instalatora „Civ The Game” (Tauri 2) na Windows
 
-Temat: R-CLAUDE-WINDOWS-RECEPTA-20261221 (tor CIV4). Stan drzewa: gałąź `rust-port-wip/civ3-claude-20261220`, commit bazowy `2f24af592`.
-Kolejność dróg: **A. instalator z CI (zalecana, nic nie budujesz)** → **B. budowa lokalna** → **C. lista kontrolna testu (zadanie Q25)**.
+Temat: R-CLAUDE-WINDOWS-RECEPTA-20261221 (tor CIV4). Stan drzewa: gałąź `rust-port-wip/civ3-claude-20261220`, commit bazowy dispatchu `2b5aa132b` (recepta dopisana w `6131555f9`; wcześniejszy stan drzewa wip: `2f24af592`).
+Kolejność dróg: **A. instalator z CI (zalecana, nic nie budujesz)** → **B. budowa lokalna** → **C. lista kontrolna testu (zadanie sesji Q25 — numer zadania sesji, nie plik w drzewie)**.
 
 Konwencja: każda wersja i komenda ma odnośnik `plik:linia` w drzewie. Czego nie da się sprawdzić na Linuksie — oznaczone **NIE_ZMIERZONO**
 (nikt dotąd nie uruchomił instalatora ani aplikacji na Windows; potwierdzono tylko, że CI buduje instalatory).
@@ -69,7 +69,7 @@ cargo tauri build --bundles msi,nsis --ci                # tauri-windows.yml:60-
 Wynik: `src-tauri\target\release\bundle\msi\*.msi` oraz `src-tauri\target\release\bundle\nsis\*.exe` (te same ścieżki co upload w `tauri-windows.yml:69-70`).
 Uwagi:
 - `npm ci` trzeba zrobić ręcznie — hook `beforeBuildCommand` go nie wykonuje (`src-tauri/frontend-v2/README.md`, sekcje „Build the frontend…” i „Bare `cargo build`”).
-- Surowe `cargo build` (bez `cargo tauri`) nie uruchamia hooków; potrzebne wtedy `npx vite build` i `cargo build --locked --features tauri/custom-protocol` (`src-tauri/frontend-v2/README.md`, `tools/native-harness/README.md`). Bez `custom-protocol` binarka ładuje `devUrl` `http://127.0.0.1:1420` (`tauri.conf.json:11`) i pokazuje „Could not connect”.
+- Surowe `cargo build` (bez `cargo tauri`) nie uruchamia hooków; potrzebne wtedy `npx vite build` i `cargo build --locked --features tauri/custom-protocol` (`src-tauri/frontend-v2/README.md`, `src-tauri/frontend-v2/tools/native-harness/README.md`). Bez `custom-protocol` binarka ładuje `devUrl` `http://127.0.0.1:1420` (`tauri.conf.json:11`) i pokazuje „Could not connect”.
 - Pierwsza kompilacja jest długa (CI ma limit 30 min, `tauri-windows.yml:23`; limit zadań kompilacji `CARGO_BUILD_JOBS: 2`, linia 27 — lokalnie możesz mieć szybciej). Czasu lokalnego budowania na Windows: **NIE_ZMIERZONO**.
 - Instalatory są **niepodpisane** — SmartScreen może ostrzegać („Nieznany wydawca”); to oczekiwane, nie błąd.
 - Dev-tryb (`cargo tauri dev`) wymaga Vite na `127.0.0.1:1420` (`src-tauri/frontend-v2/README.md`, `tauri.conf.json:7-11`); do testu instalatora niepotrzebny.
@@ -90,13 +90,17 @@ Dlatego punkty 5-6 są oznaczone osobno.
 | 2 | Kliknij „Nowa gra” | Kreator się otwiera (komunikat „Otwieranie kreatora z katalogiem Rust…”, potem kroki kreatora) | `main.ts:195-201` |
 | 3 | **Nowa gra:** zostaw domyślne ustawienia (mapa „Standardowy” = 168×120, cywilizacja np. Rzymianie), zakończ kreator (przycisk startu) | Jedno `create_session`; ekran „Sesja utworzona przez Rust”, `Tura: 1`, linia „RenderClient odebrał mapę 168 × 120 …”, rysunek mapy | `main.ts:222-258`; wymiary Standardowy 168×120: `dyspozycje/autobot/runs/R-CLAUDE-MAPGEN-PODLACZENIE-A-20261220/raport-10-operator-r1.md` (tabela pomiarów). Na Linuksie/WebKitGTK ta ścieżka przeszła (`R-CLAUDE-CIV3-NOWA-GRA-20261220/RAPORT.md`); na Windows **NIE_ZMIERZONO** |
 | 4 | **Duża mapa:** wróć do ekranu głównego (uruchom aplikację ponownie), „Nowa gra”, w kroku ustawień wybierz rozmiar mapy **„Duży”** (etykiety menu: Malenki, Mały, Standardowy, Duży, Ogromny, Super Huge), dokończ start | Sesja powstaje; mapa **240 × 168** (40 320 kafli); zanotuj czas od startu do rysunku i czy okno nie zawiesza się. Jeśli rysowanie jest wolne lub kończy się błędem — zrzut + czas | Etykiety: web `gra/src/map/generator.ts:789-796` (pin `07d2fbd72`); wymiary 240×168: `R-CLAUDE-MAPGEN-PODLACZENIE-A-20261220/raport-10-operator-r1.md` (źródło `generator.ts:786`). Windows i wydajność dużej mapy: **NIE_ZMIERZONO** (na Linuksie sprawdzono 168×120, `harness:mapa-duza`) |
-| 5 | **found_first_city** (założenie pierwszego miasta) | W tym drzewie **brak kontrolki w UI**. Komenda silnika `found_first_city` istnieje (`rust-port/engine/src/bridge.rs:74-75`, obsługa `:1311`), ale front jej nie wywołuje. Wpisz NIE_DOTYCZY („brak kontrolki — oczekiwane do czasu Q48”) i **nie zgłaszaj tego jako błędu instalatora**. Test funkcjonalny tej komendy jest w testach Rust, nie w instalatorze | `src-tauri/frontend-v2/src/main.ts` (brak wywołania); zadanie Q48 „SESJA-AI-B2: front — przycisk założ pierwsze miasto” w planie |
+| 5 | **found_first_city** (założenie pierwszego miasta) | W tym drzewie **brak kontrolki w UI**. Komenda silnika `found_first_city` istnieje (`rust-port/engine/src/bridge.rs:74-75`, obsługa `:1311`), ale front jej nie wywołuje. Wpisz NIE_DOTYCZY („brak kontrolki — oczekiwane do czasu dodania kontrolki w froncie”) i **nie zgłaszaj tego jako błędu instalatora**. Test funkcjonalny tej komendy jest w testach Rust, nie w instalatorze | `src-tauri/frontend-v2/src/main.ts` (brak wywołania); kontrolka jest zaplanowana w torze SESJA-AI-B (`dyspozycje/autobot/runs/R-CLAUDE-SESJA-AI-B-20261220/`); „Q25” i „Q48” to numery zadań sesji, nie pliki w drzewie |
 | 6 | **Zapis / wczytanie** | W tym drzewie **brak kontrolek zapisu/wczytania w UI**. Silnik ma komendy `save_game` / `load_game` (`src-tauri/frontend-v2/src/controller/bridgeTypes.ts:95-98`), front ich nie podpina. Wpisz NIE_DOTYCZY. Gdy w przyszłym buildzie pojawi się UI zapisu: zapisz, zamknij aplikację, uruchom, wczytaj i porównaj turę/mapę | `bridgeTypes.ts:95-98`; `saveLoadDialog.ts` nieużywany w `main.ts` |
 | 7 | Anuluj kreator (przycisk wyjścia) i otwórz ponownie | „Kreator zamknięty. Brak nowej sesji.”, przycisk „Nowa gra” znów aktywny | `main.ts:207-212` |
 | 8 | Odinstaluj (Ustawienia → Aplikacje) | Aplikacja znika bez błędu | zachowanie **NIE_ZMIERZONO** |
 
 Co zebrać do raportu Q25: wersja Windows (`winver`), typ instalatora (MSI/NSIS), czy WebView2 był już w systemie, wynik kroków 1-8, zrzuty ekranu,
 czas startu sesji dla „Standardowy” i „Duży”, SHA-256 użytego instalatora (`Get-FileHash <plik>`) oraz numer przebiegu workflow i commit, z którego pochodzi artefakt.
+
+### Kryterium zaliczenia mapy natywnej
+
+Natywną mapę zalicza wyłącznie okno WebView2 aplikacji Tauri pokazujące mapę wygenerowaną z sesji Rust (ten sam token instancji w odpowiedzi `CreateSession` i na pierwszej mapie/klatce). Nie zalicza jej osobno otwarty Edge/przeglądarka ani samo DTO odpowiedzi `CreateSession`. Źródło: `CIV4-HANDOFF.zip` (`HANDOFF-CIV4.md`, `windows/civ4-r1-windows-exact-entry.md`).
 
 ## D. Znane ograniczenia (żeby nie traktować ich jako błędów instalatora)
 
@@ -108,3 +112,4 @@ czas startu sesji dla „Standardowy” i „Duży”, SHA-256 użytego instalat
 ## Historia
 
 - 2026-12-21: pierwsza recepta Windows w repo (wcześniej: brak pliku — `git grep -il "webview2"` w `dyspozycje`, `src-tauri/*.md` nie dawał żadnej recepty). Oparta o `tauri-windows.yml` po CI-WINDOWS-A/B, README `frontend-v2`, `main.ts` po temacie MAPGEN-B.
+- Uzupełnienie (runda 2): stara recepta CIV4 z handoffu (`windows/civ4-r1-windows-exact-entry.md`) była statyczna — runbook oparty na publicznej bazie `49078c976`, niewykonywany i niezweryfikowany na żadnym Windows; ta recepta jest przeliczona na bieżące drzewo wip, ale również nie była wykonana na Windows (NIE_ZMIERZONO).
