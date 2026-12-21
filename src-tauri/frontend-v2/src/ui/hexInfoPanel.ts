@@ -9,6 +9,17 @@
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { MapCoord } from '../rendering/visibleMap.ts';
+import type { FieldPowerDto } from '../viewmodel/types.ts';
+
+/** Stan Mocy pola jednostek heksa: pobrana z silnika (`GetFieldPower`) albo komunikat błędu (bez crasha). */
+export type HexFieldPowerState =
+  | { status: 'ok'; byUnit: ReadonlyMap<number, FieldPowerDto> }
+  | { status: 'error'; message: string };
+
+/** Prezentacja jak web (`hexContextTooltip.ts:857`): „Atak A · Obrona D · Razem T”. */
+export function formatFieldPower(power: FieldPowerDto): string {
+  return `Atak ${power.attack} · Obrona ${power.defense} · Razem ${power.total}`;
+}
 
 const TERRAIN_LABELS: Record<string, string> = {
   laka: 'Łąka',
@@ -36,6 +47,8 @@ export interface HexInfoOptions {
   hex: MapCoord;
   rendered: RenderSessionSnapshot;
   state?: HexInfoState | null;
+  /** Moc pola jednostek z silnika; brak = jeszcze nie pobrana (panel nie zgaduje wartości). */
+  fieldPower?: HexFieldPowerState | null;
 }
 
 /** Wiersz etykieta/wartość (dt/dd w jednej liście). */
@@ -56,7 +69,7 @@ function ownerText(owners: unknown, ownerId: unknown): string {
 
 /** Zwraca sekcję z danymi kafla albo komunikat, gdy heks jest poza mapą. */
 export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTMLElement {
-  const { hex, rendered, state } = options;
+  const { hex, rendered, state, fieldPower } = options;
   const section = doc.createElement('section');
   section.dataset.role = 'hex-info';
   const title = doc.createElement('h3');
@@ -114,6 +127,15 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
       return `${String(o.typeId)} (${ownerText(frame.owners, o.ownerId)})${hp}`;
     }).join('; ');
     row(doc, list, 'hex-units', 'Jednostki', text);
+    if (fieldPower?.status === 'error') {
+      row(doc, list, 'hex-field-power-error', 'Moc pola', `nie udało się pobrać: ${fieldPower.message}`);
+    } else if (fieldPower?.status === 'ok') {
+      for (const u of units) {
+        const o = u as Obj;
+        const power = typeof o.id === 'number' ? fieldPower.byUnit.get(o.id) : undefined;
+        if (power) row(doc, list, 'hex-field-power', `Moc pola: ${String(o.typeId)}`, formatFieldPower(power));
+      }
+    }
   }
   return section;
 }

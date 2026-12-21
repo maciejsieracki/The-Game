@@ -19,6 +19,7 @@ import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
 import { renderHexInfoPanel } from './ui/hexInfoPanel.ts';
+import { loadHexFieldPower, unitIdsOnHex } from './controller/hexFieldPower.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
@@ -289,6 +290,14 @@ async function boot(): Promise<void> {
       onHexSelected: (hex) => {
         pickedHex = hex;
         hexInfo.replaceChildren(renderHexInfoPanel(document, { hex, rendered, state }));
+        // Moc pola jednostek heksa: jedno `get_field_power` dla wszystkich id; pusty heks = brak wywołania.
+        const unitIds = unitIdsOnHex(rendered.frame, hex);
+        if (unitIds.length > 0) {
+          void loadHexFieldPower({ send: (command) => controller.send(command) }, unitIds).then((fieldPower) => {
+            if (!fieldPower || pickedHex !== hex) return; // zaznaczenie zmienione w trakcie zapytania
+            hexInfo.replaceChildren(renderHexInfoPanel(document, { hex, rendered, state, fieldPower }));
+          });
+        }
         if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position);
       },
     });

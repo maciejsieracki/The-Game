@@ -427,7 +427,7 @@ export const BAD_NO_BATTLE = { ...FRAME_WITHOUT_BATTLE } satisfies RenderLayersD
 
 type Cmd<K extends EngineCommandKind> = Extract<EngineCommand, { kind: K }>;
 
-// 6a. Każdy z 20 wariantów `EngineCommand` (bridge.rs:30-130; pola snake_case).
+// 6a. Każdy z 21 wariantów `EngineCommand` (bridge.rs:30-130; pola snake_case).
 export type _CmdCreateSession = Expect<Equal<Cmd<'create_session'>, { kind: 'create_session'; params?: StartGameParams }>>;
 export type _CmdAddPlayer = Expect<Equal<Cmd<'add_player'>, { kind: 'add_player'; id: number; name: string }>>;
 export type _CmdSelectUnit = Expect<Equal<Cmd<'select_unit'>, { kind: 'select_unit'; unit_id: number }>>;
