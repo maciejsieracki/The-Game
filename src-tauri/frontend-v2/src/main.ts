@@ -17,8 +17,12 @@ import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { createFoundFirstCityAction } from './controller/foundFirstCity.ts';
 import { renderFoundFirstCityPanel } from './ui/foundFirstCityPanel.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
+import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
+import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
+import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
+import type { RivalsState } from './ui/rivalsPanel.ts';
 
-type SessionState = FirstCityState & {
+type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
   turn?: unknown;
   map?: { width?: unknown; height?: unknown; tiles?: unknown[] };
@@ -199,9 +203,110 @@ async function boot(): Promise<void> {
     renderSession: (sessionGeneration) => tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
   });
 
+  // Zapis/wczytanie (SESJA-AI-B2-B): `save_game` raz → tekst zapisu; `load_game` raz → nowa generacja + render_session.
+  let saveStorage: Storage | null = null;
+  try { saveStorage = window.localStorage; } catch { saveStorage = null; }
+  const saveLoad = createSaveLoadActions({
+    send: (command) => controller.send<SessionState>(command),
+    renderSession: (sessionGeneration) => tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
+    store: createSaveStore(saveStorage),
+  });
+  // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
+  const civColors = civColorsFromCatalog(initialCatalog.civs);
+
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
   let latestStartAttempt = 0;
+  let activeGeneration = 0;
+  let activeAttempt = 0;
+
+  // Prezentacja stanu sesji; wołana po CreateSession i po `found_first_city` (ta sama generacja, nowy stan).
+  const presentSession = (state: SessionState, rendered: RenderSessionSnapshot, notice?: string): void => {
+    // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
+    const sessionGeneration = activeGeneration;
+    const attempt = activeAttempt;
+    const unsupported = Array.isArray(state.params?.unsupportedFeatures)
+      ? state.params.unsupportedFeatures.map(String).join('\n')
+      : 'Brak listy unsupportedFeatures w odpowiedzi Rust.';
+    const mapSummary = typeof state.map?.width === 'number' && typeof state.map?.height === 'number'
+      ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${state.map.tiles?.length ?? 'brak liczby'} kafli).`
+      : 'Odpowiedź nie zawierała rozmiaru mapy.';
+    const result = node('section');
+    result.append(node('h1', 'Sesja utworzona przez Rust'));
+    result.append(node('p', `sessionId: ${state.sessionId}`));
+    result.append(node('p', `Cywilizacja ID (odpowiedź Rust): ${typeof state.params?.civId === 'string' ? state.params.civId : 'brak pola civId w odpowiedzi Rust'}`));
+    result.append(node('p', `Cywilizacja (odpowiedź Rust): ${typeof state.params?.civName === 'string' ? state.params.civName : 'brak pola civName w odpowiedzi Rust'}`));
+    result.append(node('p', `Tura: ${typeof state.turn === 'number' ? state.turn : '—'}`));
+    result.append(node('p', mapSummary));
+    // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie startowym z planu Rust.
+    const cityPanel = renderFoundFirstCityPanel(document, {
+      state,
+      sessionGeneration,
+      action: foundFirstCity,
+      // Nowy start gry w trakcie zakładania unieważnia wynik (jak render po CreateSession).
+      isCurrent: () => attempt === latestStartAttempt,
+      onFounded: (outcome) => {
+        if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, outcome.rendered)) return;
+        presentSession(outcome.state, outcome.rendered, 'Miasto założone.');
+      },
+    });
+    if (cityPanel) result.append(cityPanel);
+    // Rywale AI i miasta-państwa z DTO (`startPlan.aiOwners`, `cities`); kolor z katalogu.
+    const rivalsPanel = renderRivalsPanel(document, state, civColors);
+    if (rivalsPanel) result.append(rivalsPanel);
+    result.append(renderSaveLoadPanel<SessionState>(document, {
+      actions: saveLoad,
+      isCurrent: () => attempt === latestStartAttempt,
+      onLoaded: (outcome) => {
+        // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
+        const loadAttempt = ++nextStartAttempt;
+        latestStartAttempt = loadAttempt;
+        if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
+        activeGeneration = outcome.sessionGeneration;
+        activeAttempt = loadAttempt;
+        presentSession(outcome.state, outcome.rendered, 'Gra wczytana.');
+      },
+    }));
+    if (notice) result.append(node('p', notice));
+    result.append(node('p', `RenderClient odebrał mapę ${rendered.map.width} × ${rendered.map.height} i pierwszą ramkę tury ${rendered.frame.turn} dla sessionGeneration ${rendered.sessionGeneration}.`));
+    result.append(node('p', 'Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.'));
+    let projection: ReturnType<typeof projectVisibleMap>;
+    try {
+      projection = projectVisibleMap(rendered.map);
+    } catch (error) {
+      // Sesja już istnieje w Rust (CreateSession potwierdzony, ta sama generacja) — nie udawaj błędu mutacji.
+      result.append(node('p', `Nie można narysować mapy: ${errorText(error)}`));
+      app.replaceChildren(result);
+      return;
+    }
+    const mapFigure = node('figure');
+    mapFigure.style.cssText = 'margin:12px 0;padding:12px;background:#101923;border:1px solid #43505c;border-radius:8px;';
+    const svg = renderVisibleMapSvg(document, projection, {
+      width: rendered.map.width,
+      height: rendered.map.height,
+      sessionGeneration: rendered.sessionGeneration,
+    });
+    mapFigure.append(svg);
+    result.append(mapFigure);
+    const renderData = node('details');
+    renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));
+    const renderJson = node('pre');
+    // Surowe DTO (MB przy dużych mapach) serializujemy dopiero po rozwinięciu — nie blokuje pierwszego rysunku.
+    renderData.addEventListener('toggle', () => {
+      if (!renderData.open || renderJson.textContent) return;
+      renderJson.textContent = JSON.stringify({
+        sessionGeneration: rendered.sessionGeneration,
+        map: rendered.map,
+        frame: rendered.frame,
+      }, null, 2);
+    });
+    renderData.append(renderJson);
+    result.append(renderData);
+    result.append(node('h2', 'Ustawienia oznaczone przez Rust jako niewykonywane'));
+    result.append(node('pre', unsupported));
+    app.replaceChildren(result);
+  };
+
   const startButton = async () => {
     if (flow) return;
     newGame.disabled = true;
@@ -246,73 +351,8 @@ async function boot(): Promise<void> {
             if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, rendered)) {
               throw new Error('RenderClient zwrócił mapę/ramkę z innej lub nieoznaczonej generacji sesji.');
             }
-            // Prezentacja stanu sesji; wołana po CreateSession i po `found_first_city` (ta sama generacja, nowy stan).
-            const presentSession = (state: SessionState, rendered: RenderSessionSnapshot, notice?: string): void => {
-              const unsupported = Array.isArray(state.params?.unsupportedFeatures)
-                ? state.params.unsupportedFeatures.map(String).join('\n')
-                : 'Brak listy unsupportedFeatures w odpowiedzi Rust.';
-              const mapSummary = typeof state.map?.width === 'number' && typeof state.map?.height === 'number'
-                ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${state.map.tiles?.length ?? 'brak liczby'} kafli).`
-                : 'Odpowiedź nie zawierała rozmiaru mapy.';
-              const result = node('section');
-              result.append(node('h1', 'Sesja utworzona przez Rust'));
-              result.append(node('p', `sessionId: ${state.sessionId}`));
-              result.append(node('p', `Cywilizacja ID (odpowiedź Rust): ${typeof state.params?.civId === 'string' ? state.params.civId : 'brak pola civId w odpowiedzi Rust'}`));
-              result.append(node('p', `Cywilizacja (odpowiedź Rust): ${typeof state.params?.civName === 'string' ? state.params.civName : 'brak pola civName w odpowiedzi Rust'}`));
-              result.append(node('p', `Tura: ${typeof state.turn === 'number' ? state.turn : '—'}`));
-              result.append(node('p', mapSummary));
-              // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie startowym z planu Rust.
-              const cityPanel = renderFoundFirstCityPanel(document, {
-                state,
-                sessionGeneration,
-                action: foundFirstCity,
-                // Nowy start gry w trakcie zakładania unieważnia wynik (jak render po CreateSession).
-                isCurrent: () => attempt === latestStartAttempt,
-                onFounded: (outcome) => {
-                  if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, outcome.rendered)) return;
-                  presentSession(outcome.state, outcome.rendered, 'Miasto założone.');
-                },
-              });
-              if (cityPanel) result.append(cityPanel);
-              if (notice) result.append(node('p', notice));
-              result.append(node('p', `RenderClient odebrał mapę ${rendered.map.width} × ${rendered.map.height} i pierwszą ramkę tury ${rendered.frame.turn} dla sessionGeneration ${rendered.sessionGeneration}.`));
-              result.append(node('p', 'Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.'));
-              let projection: ReturnType<typeof projectVisibleMap>;
-              try {
-                projection = projectVisibleMap(rendered.map);
-              } catch (error) {
-                // Sesja już istnieje w Rust (CreateSession potwierdzony, ta sama generacja) — nie udawaj błędu mutacji.
-                result.append(node('p', `Nie można narysować mapy: ${errorText(error)}`));
-                app.replaceChildren(result);
-                return;
-              }
-              const mapFigure = node('figure');
-              mapFigure.style.cssText = 'margin:12px 0;padding:12px;background:#101923;border:1px solid #43505c;border-radius:8px;';
-              const svg = renderVisibleMapSvg(document, projection, {
-                width: rendered.map.width,
-                height: rendered.map.height,
-                sessionGeneration: rendered.sessionGeneration,
-              });
-              mapFigure.append(svg);
-              result.append(mapFigure);
-              const renderData = node('details');
-              renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));
-              const renderJson = node('pre');
-              // Surowe DTO (MB przy dużych mapach) serializujemy dopiero po rozwinięciu — nie blokuje pierwszego rysunku.
-              renderData.addEventListener('toggle', () => {
-                if (!renderData.open || renderJson.textContent) return;
-                renderJson.textContent = JSON.stringify({
-                  sessionGeneration: rendered.sessionGeneration,
-                  map: rendered.map,
-                  frame: rendered.frame,
-                }, null, 2);
-              });
-              renderData.append(renderJson);
-              result.append(renderData);
-              result.append(node('h2', 'Ustawienia oznaczone przez Rust jako niewykonywane'));
-              result.append(node('pre', unsupported));
-              app.replaceChildren(result);
-            };
+            activeGeneration = sessionGeneration;
+            activeAttempt = attempt;
             flow?.hideNewGameFlow();
             presentSession(state, rendered);
           } catch (error) {
