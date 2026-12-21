@@ -1,0 +1,523 @@
+//! Scene shadows and scene fog of the world map (R-CLAUDE-R3D-CIENIE-MGLA-A),
+//! 1:1 with the web `buildScene` (pin `07d2fbd72`, `gra/src/render/scene.ts`)
+//! and the quality presets of `gra/src/render/mapRenderStyle.ts`:
+//!
+//! - `renderer.shadowMap.enabled = preset.shadowsEnabled`,
+//!   `renderer.shadowMap.type = THREE.PCFSoftShadowMap` (`scene.ts:1646-1647`);
+//! - only the sun casts: `sun.castShadow = preset.shadowsEnabled`, map size
+//!   `preset.shadowMapSize` (`:1679-1682`); the fill light does not cast
+//!   (`:1695-1697`);
+//! - sun shadow camera: orthographic, `near = 0.5`, `far = 500`, frustum
+//!   `±sc` with `sc = max(70, max(szerokoscQ, wysokoscR) · R · 0.55)` for the
+//!   roblox style (`:1683-1691`); the light sits at `(60, 100, 40)` and looks
+//!   at its default target, the origin;
+//! - no `shadow.bias` / `shadow.normalBias` anywhere in `gra/src` → three's
+//!   defaults `0` / `0`;
+//! - presets (`mapRenderStyle.ts:129-161`): `low` → shadows off, map 512,
+//!   `fogFarMul 0.72`; `medium` (default) → shadows off, map 1024,
+//!   `fogFarMul 0.9`; `high` → shadows on, map 1024, `fogFarMul 1.0`;
+//! - fog (`scene.ts:1661-1667`, palette `mapRenderStyle.ts:560-566`): roblox
+//!   has no `fogExp`, so `THREE.Fog(0xc8d6e0, 60, 680 · fogFarMul)`; the civ
+//!   palette would use `FogExp2(0x9fcfe6, 0.0075)` (both modes are
+//!   implemented).
+//!
+//! three r169 semantics reproduced by the shader (`terrain.wgsl`) and by the
+//! CPU references here:
+//!
+//! - shadow pass: depth of the casters seen from the light camera; a
+//!   `FrontSide` material renders its back faces, `BackSide` its front faces,
+//!   `DoubleSide` both (`WebGLShadowMap` `shadowSide`);
+//! - `getShadow` with `SHADOWMAP_TYPE_PCF_SOFT`: 4 × 4 texel footprint with
+//!   bilinear edge weights, `texture2DCompare = step(z, depth)` on a
+//!   `NearestFilter`, `ClampToEdge` depth map, outside the light frustum
+//!   (`x`/`y` outside `0..1` or `z > 1`) the factor is 1; the factor scales
+//!   the sun's direct light (diffuse and specular) of receivers only;
+//! - `fog_fragment`: `fogFactor = smoothstep(near, far, depth)` (linear) or
+//!   `1 − exp(−density² · depth²)` (exp2) with `depth = −mvPosition.z`,
+//!   mixed AFTER `colorspace_fragment`, i.e. on sRGB-encoded values, with the
+//!   fog colour in the output colour space (`getUnlitUniformColorSpace`).
+//!
+//! Which batches cast / receive: the web sets `castShadow` /
+//! `receiveShadow` per mesh; the exported batches do not carry the flags
+//! yet, so [`casts_shadow`] / [`receives_shadow`] use the rule "lit, opaque
+//! triangles" (unlit sprites, stat plates, outlines and transparent overlays
+//! neither cast nor receive).
+
+use super::draw::{BatchTopology, MeshBatch};
+use crate::jsmath::js_exp;
+use crate::pick::hex::HEX_R;
+use crate::terrain::color::Color;
+
+/// Render quality setting (web `QualityTier`, `mapRenderStyle.ts:19`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum QualityTier {
+    /// `'low'`.
+    Low,
+    /// `'medium'` (web default).
+    Medium,
+    /// `'high'`.
+    High,
+}
+
+/// The shadow / fog part of the web `ResolvedRenderPreset`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RenderPreset {
+    /// `shadowsEnabled`.
+    pub shadows_enabled: bool,
+    /// `shadowMapSize`.
+    pub shadow_map_size: u32,
+    /// `fogFarMul`.
+    pub fog_far_mul: f64,
+}
+
+impl QualityTier {
+    /// Preset of this tier (`resolveRenderPreset`, `mapRenderStyle.ts:129-161`).
+    #[must_use]
+    pub const fn preset(self) -> RenderPreset {
+        match self {
+            Self::Low => RenderPreset {
+                shadows_enabled: false,
+                shadow_map_size: 512,
+                fog_far_mul: 0.72,
+            },
+            Self::Medium => RenderPreset {
+                shadows_enabled: false,
+                shadow_map_size: 1024,
+                fog_far_mul: 0.9,
+            },
+            Self::High => RenderPreset {
+                shadows_enabled: true,
+                shadow_map_size: 1024,
+                fog_far_mul: 1.0,
+            },
+        }
+    }
+}
+
+/// Sun shadow of a directional light (three `DirectionalLightShadow`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ShadowSettings {
+    /// Light position (`sun.position`).
+    pub light_position: [f64; 3],
+    /// Light target (`sun.target.position`).
+    pub target: [f64; 3],
+    /// Orthographic half extent: `left = −extent`, `right = top = extent`,
+    /// `bottom = −extent`.
+    pub extent: f64,
+    /// `shadow.camera.near`.
+    pub near: f64,
+    /// `shadow.camera.far`.
+    pub far: f64,
+    /// `shadow.mapSize` (square).
+    pub map_size: u32,
+    /// `shadow.bias`.
+    pub bias: f64,
+    /// `shadow.normalBias`.
+    pub normal_bias: f64,
+}
+
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+fn unit(v: [f64; 3]) -> [f64; 3] {
+    let l = dot(v, v).sqrt();
+    v.map(|c| c / l)
+}
+
+/// Column-major product `a · b`.
+fn mul(a: &[f64; 16], b: &[f64; 16]) -> [f64; 16] {
+    std::array::from_fn(|i| {
+        let (c, r) = (i / 4, i % 4);
+        (0..4).map(|k| a[k * 4 + r] * b[c * 4 + k]).sum()
+    })
+}
+
+impl ShadowSettings {
+    /// Sun shadow of the web world map, roblox style, for a map of
+    /// `cols × rows` hexes (`szerokoscQ`, `wysokoscR`) and a square depth map
+    /// of `map_size` texels (see the module docs).
+    #[must_use]
+    pub fn web_roblox(map_size: u32, cols: u32, rows: u32) -> Self {
+        let extent = (f64::from(cols.max(rows)) * HEX_R * 0.55).max(70.0);
+        Self {
+            light_position: [60.0, 100.0, 40.0],
+            target: [0.0; 3],
+            extent,
+            near: 0.5,
+            far: 500.0,
+            map_size,
+            bias: 0.0,
+            normal_bias: 0.0,
+        }
+    }
+
+    /// World → light view (`shadow.camera.matrixWorldInverse`, three
+    /// `lookAt` with up `(0, 1, 0)`), column-major.
+    #[must_use]
+    pub fn view_matrix(&self) -> [f64; 16] {
+        let z = unit(sub(self.light_position, self.target));
+        let mut x = cross([0.0, 1.0, 0.0], z);
+        if dot(x, x) < 1e-12 {
+            // three nudges z when it is parallel to up.
+            x = cross([0.0, 1.0, 0.0], unit([z[0], z[1], z[2] + 1e-4]));
+        }
+        let x = unit(x);
+        let y = cross(z, x);
+        let p = self.light_position;
+        [
+            x[0],
+            y[0],
+            z[0],
+            0.0,
+            x[1],
+            y[1],
+            z[1],
+            0.0,
+            x[2],
+            y[2],
+            z[2],
+            0.0,
+            -dot(x, p),
+            -dot(y, p),
+            -dot(z, p),
+            1.0,
+        ]
+    }
+
+    /// Light view-projection in wgpu clip space (`z` in `0..1`, equal to
+    /// three's `0.5 · ndc.z + 0.5` for an orthographic camera).
+    #[must_use]
+    pub fn view_proj(&self) -> [f64; 16] {
+        let e = self.extent;
+        let (n, f) = (self.near, self.far);
+        let proj = [
+            1.0 / e,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0 / e,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0 / (f - n),
+            0.0,
+            0.0,
+            0.0,
+            -n / (f - n),
+            1.0,
+        ];
+        mul(&proj, &self.view_matrix())
+    }
+
+    /// World → shadow coordinates `(u, v, z)`: `u` / `v` in `0..1` over the
+    /// depth map (`v = 0` is the first texel row, the top of the light
+    /// frustum), `z` the light depth in `0..1`.
+    #[must_use]
+    pub fn shadow_matrix(&self) -> [f64; 16] {
+        let to_uv = [
+            0.5, 0.0, 0.0, 0.0, 0.0, -0.5, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, 0.5, 0.0, 1.0,
+        ];
+        mul(&to_uv, &self.view_proj())
+    }
+
+    /// Shadow coordinates of world point `p` (see [`Self::shadow_matrix`]).
+    #[must_use]
+    pub fn shadow_coord(&self, p: [f64; 3]) -> [f64; 3] {
+        let m = self.shadow_matrix();
+        std::array::from_fn(|r| m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r])
+    }
+}
+
+/// Scene fog (`THREE.Fog` / `THREE.FogExp2`); colours are sRGB-encoded
+/// `0..=1` (the output colour space, see the module docs).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum SceneFog {
+    /// `THREE.Fog(color, near, far)`.
+    Linear {
+        /// Fog colour, sRGB-encoded.
+        color: [f64; 3],
+        /// `near`.
+        near: f64,
+        /// `far`.
+        far: f64,
+    },
+    /// `THREE.FogExp2(color, density)`.
+    Exp2 {
+        /// Fog colour, sRGB-encoded.
+        color: [f64; 3],
+        /// `density`.
+        density: f64,
+    },
+}
+
+fn srgb_hex(hex: u32) -> [f64; 3] {
+    [16, 8, 0].map(|s| f64::from((hex >> s) & 0xff) / 255.0)
+}
+
+fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
+    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+impl SceneFog {
+    /// Fog of the web world map, roblox style, under `preset`.
+    #[must_use]
+    pub fn web_roblox(preset: RenderPreset) -> Self {
+        Self::Linear {
+            color: srgb_hex(0x00c8_d6e0),
+            near: 60.0,
+            far: 680.0 * preset.fog_far_mul,
+        }
+    }
+
+    /// Fog of the web `civ` palette (`FogExp2(0x9fcfe6, 0.0075)`).
+    #[must_use]
+    pub fn web_civ() -> Self {
+        Self::Exp2 {
+            color: srgb_hex(0x009f_cfe6),
+            density: 0.0075,
+        }
+    }
+
+    /// Fog colour (sRGB-encoded).
+    #[must_use]
+    pub const fn color(&self) -> [f64; 3] {
+        match *self {
+            Self::Linear { color, .. } | Self::Exp2 { color, .. } => color,
+        }
+    }
+
+    /// three `fogFactor` at view depth `depth` (`−mvPosition.z`).
+    #[must_use]
+    pub fn factor(&self, depth: f64) -> f64 {
+        match *self {
+            Self::Linear { near, far, .. } => smoothstep(near, far, depth),
+            Self::Exp2 { density, .. } => 1.0 - js_exp(-density * density * depth * depth),
+        }
+    }
+
+    /// Fogged output colour: `mix(srgb, fogColor, fogFactor)`.
+    #[must_use]
+    pub fn apply(&self, srgb: [f64; 3], depth: f64) -> [f64; 3] {
+        let f = self.factor(depth);
+        let c = self.color();
+        [0, 1, 2].map(|k| srgb[k] + (c[k] - srgb[k]) * f)
+    }
+
+    /// Uniform floats: colour + mode (1 linear, 2 exp2), then near, far,
+    /// density, 0.
+    #[allow(clippy::cast_possible_truncation)]
+    fn uniform_floats(&self) -> [f32; 8] {
+        let c = self.color().map(|v| v as f32);
+        match *self {
+            Self::Linear { near, far, .. } => {
+                [c[0], c[1], c[2], 1.0, near as f32, far as f32, 0.0, 0.0]
+            }
+            Self::Exp2 { density, .. } => [c[0], c[1], c[2], 2.0, 0.0, 0.0, density as f32, 0.0],
+        }
+    }
+}
+
+/// Shadows and fog of one frame. [`FrameEffects::NONE`] renders exactly like
+/// before this topic.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FrameEffects {
+    /// Sun shadow; `None` = `renderer.shadowMap.enabled = false`.
+    pub shadow: Option<ShadowSettings>,
+    /// Scene fog; `None` = `scene.fog = null`.
+    pub fog: Option<SceneFog>,
+}
+
+impl FrameEffects {
+    /// No shadows, no fog.
+    pub const NONE: Self = Self {
+        shadow: None,
+        fog: None,
+    };
+
+    /// Shadows and fog of the web world map (roblox style) for render
+    /// quality `quality` and a map of `cols × rows` hexes.
+    #[must_use]
+    pub fn web_roblox(quality: QualityTier, cols: u32, rows: u32) -> Self {
+        let preset = quality.preset();
+        Self {
+            shadow: preset
+                .shadows_enabled
+                .then(|| ShadowSettings::web_roblox(preset.shadow_map_size, cols, rows)),
+            fog: Some(SceneFog::web_roblox(preset)),
+        }
+    }
+
+    /// Uniform floats appended to the scene block of `terrain.wgsl`: shadow
+    /// matrix (16), shadow params (enabled, map size, bias, normal bias), fog
+    /// colour + mode, fog near / far / density.
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+    pub fn uniform_floats(&self) -> Vec<f32> {
+        let mut v = Vec::with_capacity(32);
+        match &self.shadow {
+            Some(s) => {
+                v.extend(s.shadow_matrix().map(|x| x as f32));
+                v.extend_from_slice(&[1.0, s.map_size as f32, s.bias as f32, s.normal_bias as f32]);
+            }
+            None => {
+                v.extend_from_slice(&[0.0; 16]);
+                v.extend_from_slice(&[0.0, 1.0, 0.0, 0.0]);
+            }
+        }
+        match &self.fog {
+            Some(f) => v.extend_from_slice(&f.uniform_floats()),
+            None => v.extend_from_slice(&[0.0; 8]),
+        }
+        v
+    }
+}
+
+/// Whether `b` is drawn into the shadow map (see the module docs).
+#[must_use]
+pub fn casts_shadow(b: &MeshBatch) -> bool {
+    b.topology == BatchTopology::Triangles
+        && !b.material.transparent
+        && !b.material.shading.is_unlit()
+}
+
+/// Whether `b` is darkened by the sun shadow (see the module docs).
+#[must_use]
+pub fn receives_shadow(b: &MeshBatch) -> bool {
+    casts_shadow(b)
+}
+
+/// CPU reference of three r169 `getShadow` for `PCFSoftShadowMap` at shadow
+/// coordinates `coord` (`(u, v, z + bias)`), with `depth_at(column, row)`
+/// the stored light depth of a texel (`1.0` where nothing was drawn) of a
+/// `size × size` map. Indices are clamped to the map (`ClampToEdge`).
+#[must_use]
+#[allow(clippy::cast_possible_truncation)]
+pub fn pcf_soft(depth_at: impl Fn(i64, i64) -> f64, size: u32, coord: [f64; 3]) -> f64 {
+    let [u, v, z] = coord;
+    if !(0.0..=1.0).contains(&u) || !(0.0..=1.0).contains(&v) || z > 1.0 {
+        return 1.0;
+    }
+    let s = f64::from(size);
+    let texel = 1.0 / s;
+    let fx = (u * s + 0.5).fract();
+    let fy = (v * s + 0.5).fract();
+    let bu = u - fx * texel;
+    let bv = v - fy * texel;
+    let max = i64::from(size) - 1;
+    let cmp = |dx: f64, dy: f64| {
+        let i = (((bu + dx * texel) * s).floor() as i64).clamp(0, max);
+        let j = (((bv + dy * texel) * s).floor() as i64).clamp(0, max);
+        if z <= depth_at(i, j) {
+            1.0
+        } else {
+            0.0
+        }
+    };
+    let mix = |a: f64, b: f64, t: f64| a + (b - a) * t;
+    (cmp(0.0, 0.0)
+        + cmp(1.0, 0.0)
+        + cmp(0.0, 1.0)
+        + cmp(1.0, 1.0)
+        + mix(cmp(-1.0, 0.0), cmp(2.0, 0.0), fx)
+        + mix(cmp(-1.0, 1.0), cmp(2.0, 1.0), fx)
+        + mix(cmp(0.0, -1.0), cmp(0.0, 2.0), fy)
+        + mix(cmp(1.0, -1.0), cmp(1.0, 2.0), fy)
+        + mix(
+            mix(cmp(-1.0, -1.0), cmp(2.0, -1.0), fx),
+            mix(cmp(-1.0, 2.0), cmp(2.0, 2.0), fx),
+            fy,
+        ))
+        / 9.0
+}
+
+/// Linear sun colour × intensity used by the shadowed term (convenience for
+/// references): the web roblox sun `0xfffef0 × 1.25`.
+#[must_use]
+pub fn web_roblox_sun_color() -> [f64; 3] {
+    Color::from_hex(0x00ff_fef0).to_array().map(|c| c * 1.25)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn presets_match_web() {
+        assert!(!QualityTier::Low.preset().shadows_enabled);
+        assert!(!QualityTier::Medium.preset().shadows_enabled);
+        assert!(QualityTier::High.preset().shadows_enabled);
+        assert_eq!(QualityTier::Low.preset().shadow_map_size, 512);
+        assert_eq!(QualityTier::High.preset().shadow_map_size, 1024);
+        let fx = FrameEffects::web_roblox(QualityTier::Medium, 40, 30);
+        assert!(fx.shadow.is_none());
+        assert_eq!(
+            fx.fog,
+            Some(SceneFog::Linear {
+                color: srgb_hex(0x00c8_d6e0),
+                near: 60.0,
+                far: 680.0 * 0.9
+            })
+        );
+    }
+
+    #[test]
+    fn shadow_extent_rule() {
+        assert!((ShadowSettings::web_roblox(1024, 40, 30).extent - 70.0).abs() < 1e-12);
+        assert!((ShadowSettings::web_roblox(1024, 168, 120).extent - 92.4).abs() < 1e-9);
+    }
+
+    #[test]
+    fn light_axis_maps_to_centre() {
+        let s = ShadowSettings::web_roblox(1024, 10, 10);
+        // The target projects to the centre; depth grows away from the light.
+        let c = s.shadow_coord([0.0; 3]);
+        assert!((c[0] - 0.5).abs() < 1e-12 && (c[1] - 0.5).abs() < 1e-12);
+        let d = dot(s.light_position, s.light_position).sqrt();
+        assert!((c[2] - (d - 0.5) / 499.5).abs() < 1e-12);
+        // Higher points are closer to the light and higher on the map (v up).
+        let up = s.shadow_coord([0.0, 10.0, 0.0]);
+        assert!(up[2] < c[2] && up[1] < 0.5);
+    }
+
+    #[test]
+    fn pcf_soft_limits() {
+        let lit = pcf_soft(|_, _| 1.0, 64, [0.3, 0.4, 0.5]);
+        let dark = pcf_soft(|_, _| 0.1, 64, [0.3, 0.4, 0.5]);
+        let outside = pcf_soft(|_, _| 0.1, 64, [1.2, 0.4, 0.5]);
+        assert!((lit - 1.0).abs() < 1e-12);
+        assert!(dark.abs() < 1e-12);
+        assert!((outside - 1.0).abs() < 1e-12);
+        // Half-plane occluder: a value strictly between 0 and 1 at the edge.
+        let edge = pcf_soft(|i, _| if i < 32 { 0.1 } else { 1.0 }, 64, [0.5, 0.5, 0.5]);
+        assert!(edge > 0.0 && edge < 1.0);
+    }
+
+    #[test]
+    fn fog_formulas() {
+        let f = SceneFog::web_roblox(QualityTier::High.preset());
+        assert!(f.factor(10.0).abs() < 1e-12);
+        assert!((f.factor(370.0) - 0.5).abs() < 1e-12);
+        assert!((f.factor(1000.0) - 1.0).abs() < 1e-12);
+        let e = SceneFog::web_civ();
+        let k = 0.0075_f64 * 0.0075 * 100.0 * 100.0;
+        assert!((e.factor(100.0) - (1.0 - js_exp(-k))).abs() < 1e-12);
+        let out = f.apply([0.0, 0.0, 0.0], 370.0);
+        assert!((out[0] - 0.5 * 200.0 / 255.0).abs() < 1e-12);
+    }
+}
