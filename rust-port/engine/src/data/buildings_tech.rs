@@ -389,6 +389,11 @@ pub struct TempoGry {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Technologia {
+    /// Stable English snake_case identifier (see `data/entity-ids.json`).
+    /// Optional: files that are byte-pinned to web test vectors (units.json, civs.json) cannot carry it;
+    /// their ids come from `entity-ids.json` only.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     #[serde(rename = "Technologia")]
     pub technologia: String,
     #[serde(rename = "Epoka")]

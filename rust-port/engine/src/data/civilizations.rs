@@ -52,6 +52,11 @@ pub struct BonusyItem {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CywilizacjeItem {
+    /// Stable English snake_case identifier (see `data/entity-ids.json`).
+    /// Optional: files that are byte-pinned to web test vectors (units.json, civs.json) cannot carry it;
+    /// their ids come from `entity-ids.json` only.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     #[serde(rename = "Cywilizacja")]
     pub cywilizacja: String,
     #[serde(rename = "Styl / charakter")]

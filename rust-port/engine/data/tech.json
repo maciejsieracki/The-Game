@@ -9,6 +9,7 @@
   },
   "technologie": [
     {
+      "id": "woodworking",
       "Technologia": "Obróbka drewna",
       "Epoka": "Kamień",
       "Poziom": 1,
@@ -23,6 +24,7 @@
       "Historia": "Umiejętność systematycznego ścinania, ciosania i łączenia drewna należy do najstarszych ludzkich technik i wynaleziono ją niezależnie na wielu kontynentach już w epoce kamienia, gdy proste narzędzia z krzemienia i kości pozwoliły obrabiać pnie na opał, broń i szkielety szałasów. Z czasem powstały topory, dłuta i piły, a drewno stało się materiałem budowlanym numer jeden — z niego stawiano domy, mosty, wozy i pierwsze statki. Drewno miało też przewagę nad kamieniem: było lekkie, elastyczne i stosunkowo łatwe w obróbce nawet prostymi narzędziami, dzięki czemu społeczności mogły szybko rozbudowywać swoje osady. Ciekawostka: niektóre techniki łączenia drewna na tzw. jaskółczy ogon, bez użycia gwoździ, przetrwały w ciesielstwie niemal niezmienione od tysięcy lat."
     },
     {
+      "id": "masonry",
       "Technologia": "Murarstwo",
       "Epoka": "Kamień",
       "Poziom": 2,
@@ -37,6 +39,7 @@
       "Historia": "Układanie kamienia i suszonej lub wypalanej cegły w trwałe, nośne konstrukcje rozwinęło się w starożytnych cywilizacjach Mezopotamii, Egiptu i doliny Indusu, gdzie budowniczowie nauczyli się wiązać materiał zaprawą z gliny, wapna lub gipsu, by ściany wytrzymywały ciężar kolejnych warstw. Dzięki murarstwu ludzie mogli wznosić budowle znacznie wyższe i trwalsze niż drewniane konstrukcje — mury obronne, świątynie i pierwsze wielopiętrowe domy, które przetrwały do dziś jako ruiny liczące tysiące lat. Technika ta zrewolucjonizowała też obronność miast: grube kamienne mury skutecznie chroniły przed najazdami i pożarami, których drewniane palisady nie wytrzymywały. Ciekawostka: niektóre starożytne mury, jak te w Machu Picchu czy mykeńskie Lwia Brama, łączono kamienie tak precyzyjnie dopasowane, że nie potrzebowały żadnej zaprawy, a mimo to stoją do dziś."
     },
     {
+      "id": "agriculture",
       "Technologia": "Rolnictwo",
       "Epoka": "Kamień",
       "Poziom": 1,
@@ -51,6 +54,7 @@
       "Historia": "Udomowienie roślin uprawnych — pszenicy i jęczmienia na Bliskim Wschodzie, ryżu w Chinach, kukurydzy w Mezoameryce — nastąpiło niezależnie w kilku regionach świata około 10-12 tysięcy lat temu i uznawane jest za jedną z największych rewolucji w dziejach ludzkości. Przejście od zbieractwa do systematycznej uprawy pozwoliło społecznościom osiedlać się na stałe zamiast wędrować za pożywieniem, co z kolei umożliwiło powstanie wiosek, miast i pierwszych zorganizowanych państw. Nadwyżki żywności wyprodukowane przez rolników pozwoliły części populacji zająć się rzemiosłem, handlem czy administracją zamiast wyłącznie zdobywaniem pożywienia, co stało się fundamentem podziału pracy. Ciekawostka: badania genetyczne pokazują, że dzisiejsza pszenica jest efektem tysięcy lat selekcji przez rolników, którzy nieświadomie faworyzowali rośliny o większych, łatwiejszych do zbioru ziarnach."
     },
     {
+      "id": "hunting",
       "Technologia": "Łowiectwo",
       "Epoka": "Kamień",
       "Poziom": 1,
@@ -65,6 +69,7 @@
       "Historia": "Polowanie na dziką zwierzynę za pomocą prostych narzędzi — kijów, oszczepów, pułapek — towarzyszy ludziom i ich przodkom od milionów lat i rozwijało się niezależnie na wszystkich zamieszkanych kontynentach, na długo zanim pojawiło się rolnictwo. Mięso zdobyte w ten sposób dostarczało cennych białek i tłuszczów, a skóry, kości i ścięgna zwierząt wykorzystywano do produkcji odzieży, narzędzi i broni, co czyniło łowiectwo podstawą przetrwania społeczności zbieracko-łowieckich. Rozwój technik łowieckich — polowań grupowych, zasadzek czy wykorzystania ognia do spędzania zwierzyny — wymagał współpracy i planowania, co niektórzy badacze łączą z rozwojem języka i myślenia społecznego u ludzi. Ciekawostka: malowidła naskalne sprzed dziesiątek tysięcy lat, jak te w jaskini Lascaux we Francji, w większości przedstawiają właśnie sceny łowieckie, co pokazuje, jak centralne miejsce zajmowało polowanie w życiu i wyobraźni ludzi epoki kamienia."
     },
     {
+      "id": "archery",
       "Technologia": "Łucznictwo",
       "Epoka": "Kamień",
       "Poziom": 3,
@@ -79,6 +84,7 @@
       "Historia": "Łuk i strzała, pozwalające razić cel z bezpiecznej odległości, pojawiły się w epoce kamienia — najstarsze znaleziska grotów strzał datuje się na dziesiątki tysięcy lat, a ich stosowanie potwierdzono na różnych kontynentach niezależnie od siebie. Broń ta zrewolucjonizowała zarówno łowiectwo, umożliwiając polowanie na szybką i płochliwą zwierzynę bez ryzyka bliskiego kontaktu, jak i wojskowość, dając możliwość rażenia przeciwnika z dystansu, zanim ten zdążył się zbliżyć. Wraz z rozwojem metalurgii pojawiły się coraz skuteczniejsze groty, a technika kompozytowa — łączenie drewna, rogu i ścięgien w jednym łuku — pozwoliła koczowniczym ludom stepowym, jak Scytowie czy Mongołowie, budować potężne armie łucznicze konnych. Ciekawostka: legendarny angielski długi łuk, używany choćby pod Azincourt, wymagał lat treningu od dzieciństwa, bo naciągnięcie go wymagało siły porównywalnej z podnoszeniem kilkudziesięciu kilogramów."
     },
     {
+      "id": "animal_domestication",
       "Technologia": "Oswojenie zwierząt",
       "Epoka": "Kamień",
       "Poziom": 1,
@@ -93,6 +99,7 @@
       "Historia": "Udomowienie dzikich zwierząt — psów jako pierwszych towarzyszy łowców, potem owiec, kóz, bydła i świń — zachodziło niezależnie w wielu regionach świata na przestrzeni tysięcy lat, począwszy od schyłku epoki lodowcowej. Zwierzęta hodowlane dostarczały ludziom stałego źródła mięsa, mleka, wełny i skór bez konieczności polowania, a niektóre gatunki, jak woły czy konie, zaprzęgano do pracy przy uprawie roli i transporcie, co znacznie zwiększyło wydajność gospodarki. Bliski kontakt z udomowionymi zwierzętami miał też mroczniejszą stronę — to właśnie od nich ludzie przejęli wiele chorób odzwierzęcych, takich jak odra czy grypa, które później dziesiątkowały populacje niemające wcześniej z nimi kontaktu. Ciekawostka: genetyczne badania psów sugerują, że mogły zostać udomowione nawet kilkanaście tysięcy lat wcześniej niż jakiekolwiek inne zwierzę, prawdopodobnie zanim ludzie w ogóle zaczęli uprawiać ziemię."
     },
     {
+      "id": "pottery",
       "Technologia": "Garncarstwo",
       "Epoka": "Kamień",
       "Poziom": 1,
@@ -107,6 +114,7 @@
       "Historia": "Wypalanie gliny na trwałe naczynia pojawiło się niezależnie w wielu regionach świata w okresie neolitu, gdy osiadłe społeczności rolnicze potrzebowały sposobu na przechowywanie ziarna, wody i oliwy. Najstarsze znane naczynia gliniane datuje się na ponad 20 tysięcy lat wstecz, choć masowa produkcja garncarska rozwinęła się dopiero wraz z uprawą roślin i potrzebą magazynowania nadwyżek żywności. Wynalazek koła garncarskiego, które pojawiło się znacznie później, pozwolił rzemieślnikom formować naczynia symetryczne i w większej liczbie, co uczyniło garncarstwo jednym z pierwszych wyspecjalizowanych zawodów w historii. Skorupy ceramiczne są dziś jednym z najcenniejszych źródeł wiedzy archeologów, bo glina — w przeciwieństwie do drewna czy tkanin — przetrwała tysiąclecia niemal nienaruszona, pozwalając datować i odtwarzać życie dawnych kultur."
     },
     {
+      "id": "mysticism",
       "Technologia": "Mistycyzm",
       "Epoka": "Kamień",
       "Poziom": 2,
@@ -121,6 +129,7 @@
       "Historia": "Wierzenia religijne i praktyki duchowe, w tym rytuały pogrzebowe, kult przodków i wiara w siły nadprzyrodzone, towarzyszą ludziom od dziesiątków tysięcy lat i rozwijały się niezależnie w każdej znanej kulturze, co sugeruje, że potrzeba nadania sensu światu jest głęboko zakorzeniona w naturze ludzkiej. Najstarsze ślady praktyk duchowych — celowe pochówki z darami grobowymi czy monumentalne sanktuaria jak tureckie Göbekli Tepe sprzed niemal 12 tysięcy lat — powstały jeszcze przed rozwojem rolnictwa i miast, co każe podejrzewać, że to właśnie wspólne rytuały mogły skłaniać ludzi do osiedlania się w jednym miejscu. Kapłani i szamani, jako pierwsi wyspecjalizowani „eksperci” społeczności, często pełnili też funkcje lekarzy, doradców i strażników tradycji, wiedzy astronomicznej czy kalendarza. Ciekawostka: budowa Göbekli Tepe wymagała skoordynowanej pracy setek ludzi na długo przed wynalezieniem pisma czy koła, co zmusiło archeologów do przemyślenia, co właściwie było motorem pierwszych wielkich cywilizacji."
     },
     {
+      "id": "exchange",
       "Technologia": "Wymiana",
       "Epoka": "Kamień",
       "Poziom": 2,
@@ -135,6 +144,7 @@
       "Historia": "Handel wymienny, czyli oddawanie jednych dóbr za inne bez pośrednictwa pieniądza, jest praktyką tak starą jak same kontakty między różnymi grupami ludzkimi i towarzyszył społecznościom na całym świecie na długo przed powstaniem pierwszych miast. Dzięki wymianie plemiona i osady mogły zdobywać surowce i wyroby niedostępne na własnym terenie — sól, obsydian, muszle czy metale — co budowało pierwsze sieci kontaktów sięgające setek, a nawet tysięcy kilometrów. Systematyczna wymiana dóbr wymuszała też powstawanie wspólnych „kursów” wartości między różnymi towarami oraz elementarnego zaufania między obcymi sobie grupami, co torowało drogę późniejszemu handlowi dalekosiężnemu i dyplomacji. Ciekawostka: archeolodzy znajdowali bałtycki bursztyn w grobowcach starożytnego Egiptu, a egipskie paciorki w Europie Północnej — dowód, że sieci wymiany towarów istniały na kontynentalną skalę na długo przed jakąkolwiek pisemną wzmianką o handlu."
     },
     {
+      "id": "water_management",
       "Technologia": "Gospodarka wodna",
       "Epoka": "Kamień",
       "Poziom": 2,
@@ -149,6 +159,7 @@
       "Historia": "Kontrolowanie wody za pomocą kanałów, tam i systemów irygacyjnych rozwinęło się niezależnie w wielkich dolinach rzecznych starożytnego świata — nad Nilem, Tygrysem i Eufratem oraz Żółtą Rzeką w Chinach — gdzie regularne, ale nieprzewidywalne wylewy rzek trzeba było okiełznać, by zapewnić stabilne plony. Sztuczne nawadnianie pól pozwoliło uprawiać znacznie większe obszary niż naturalna wilgotność gleby, co dawało nadwyżki żywności zdolne wyżywić rosnące miasta i finansować budowę pierwszych państw. Zarządzanie wspólnymi systemami irygacyjnymi wymagało koordynacji pracy wielu wsi naraz, co niektórzy historycy uważają za jeden z impulsów do powstania scentralizowanej administracji i biurokracji w starożytnych imperiach. Ciekawostka: część starożytnych kanałów irygacyjnych w Mezopotamii i Persji, jak podziemne kanaty, działała jeszcze w czasach współczesnych, ponad dwa tysiące lat po ich budowie."
     },
     {
+      "id": "wheel",
       "Technologia": "Koło",
       "Epoka": "Kamień",
       "Poziom": 3,
@@ -163,6 +174,7 @@
       "Historia": "Koło, choć dziś wydaje się oczywistością, zostało wynalezione stosunkowo późno w dziejach ludzkości — najstarsze ślady kół używanych do transportu pochodzą z Europy Środkowej i Mezopotamii sprzed około 5-6 tysięcy lat, znacznie później niż rolnictwo czy garncarstwo. Pierwotnie koła stosowano w garncarstwie do formowania naczyń, a dopiero potem przystosowano je do wozów i rydwanów, co zrewolucjonizowało transport lądowy, pozwalając przewozić ciężkie ładunki znacznie szybciej niż na grzbietach zwierząt jucznych. Rydwany bojowe, ciągnięte przez konie, stały się na tysiąclecia jednym z najgroźniejszych narzędzi wojny starożytnego świata, od Egiptu po Chiny. Ciekawostka: niektóre zaawansowane cywilizacje przedkolumbijskie w Ameryce, choć znały zasadę koła i stosowały ją w zabawkach dla dzieci, nigdy nie wykorzystały jej do transportu — prawdopodobnie z powodu braku dużych zwierząt jucznych, które mogłyby ciągnąć wozy."
     },
     {
+      "id": "bronze_working",
       "Technologia": "Brązownictwo",
       "Epoka": "Kamień",
       "Poziom": 3,
@@ -178,6 +190,7 @@
       "awansDoEpoki": 2
     },
     {
+      "id": "sailing",
       "Technologia": "Żegluga",
       "Epoka": "Brąz",
       "Poziom": 4,
@@ -193,6 +206,7 @@
       "wymagane ulepszenie": "Tartak"
     },
     {
+      "id": "writing",
       "Technologia": "Pismo",
       "Epoka": "Brąz",
       "Poziom": 4,
@@ -207,6 +221,7 @@
       "Historia": "Najstarsze systemy pisma, sumeryjskie pismo klinowe i egipskie hieroglify, wyłoniły się nie z potrzeby opowiadania historii, lecz z konieczności prowadzenia rachunków — zapisywania ilości zboża, podatków i transakcji handlowych w rozrastających się miastach-państwach. Z prostych piktogramów wyrysowanych rylcem na glinianych tabliczkach stopniowo rozwinęły się znaki oznaczające dźwięki, co pozwoliło zapisać dowolne słowo, a nie tylko konkretny przedmiot. Umiejętność czytania i pisania przez tysiące lat pozostawała w rękach nielicznych skrybów i kapłanów, dając im ogromną władzę nad administracją i wiedzą. Pismo umożliwiło też coś, czego pamięć ludzka nigdy nie mogła zagwarantować: dokładne, niezmienne przekazywanie praw, umów i wiedzy kolejnym pokoleniom."
     },
     {
+      "id": "religion",
       "Technologia": "Religia",
       "Epoka": "Brąz",
       "Poziom": 4,
@@ -221,6 +236,7 @@
       "Historia": "Zorganizowane systemy wierzeń, ze świątyniami, kapłaństwem i wspólnymi obrzędami, wyłoniły się z wcześniejszych praktyk duchowych, gdy osiadłe społeczności rolnicze potrzebowały wspólnych rytuałów tłumaczących cykle natury, śmierć i miejsce człowieka we wszechświecie. Świątynie stawały się nie tylko ośrodkami kultu, ale też pierwszymi instytucjami gromadzącymi nadwyżki żywności, wiedzę astronomiczną i zasoby potrzebne do wielkich budowli. Kapłani, jako strażnicy rytuału i kalendarza, często pełnili też funkcje sędziów i doradców władców, spajając wspólnoty wspólnym systemem wartości i praw. Wiara w siły nadprzyrodzone i życie pozagrobowe kształtowała sztukę, prawo i architekturę niemal każdej starożytnej cywilizacji, od Mezopotamii po Mezoamerykę."
     },
     {
+      "id": "horseback_riding",
       "Technologia": "Jeździectwo",
       "Epoka": "Brąz",
       "Poziom": 4,
@@ -235,6 +251,7 @@
       "Historia": "Udomowienie konia na stepach Eurazji około IV tysiąclecia p.n.e. najpierw służyło do transportu i pociągu, lecz z czasem ludy koczownicze nauczyły się dosiadać wierzchowców bezpośrednio, co dało im niespotykaną wcześniej mobilność. Jeźdźcy mogli przemierzać w ciągu dnia dystanse nieosiągalne dla pieszych, pilnować rozległych stad, a w razie potrzeby błyskawicznie przemieszczać wojowników i wiadomości. Ludy stepowe, takie jak Scytowie czy późniejsi Hunowie i Mongołowie, zbudowały na tej umiejętności potęgi militarne, które wielokrotnie zagrażały osiadłym cywilizacjom rolniczym. Wynalazek siodła i strzemion, choć pojawił się znacznie później, jeszcze bardziej zwiększył stabilność i skuteczność jeźdźca w boju i pracy."
     },
     {
+      "id": "military",
       "Technologia": "Wojskowość",
       "Epoka": "Brąz",
       "Poziom": 4,
@@ -249,6 +266,7 @@
       "Historia": "Przejście od doraźnie zbieranych grup wojowników do zorganizowanych armii z dowództwem, szeregami i podziałem na formacje dokonało się w starożytnych miastach-państwach Mezopotamii i doliny Nilu, gdzie wojna stała się na tyle częsta, że wymagała stałej organizacji. Sumeryjska falanga z włóczniami i tarczami, znana ze steli sępów, jest jednym z najstarszych udokumentowanych przykładów zdyscyplinowanej piechoty walczącej w zwartym szyku. Rozwój taktyki, hierarchii dowodzenia i szkolenia żołnierzy pozwalał mniejszym, lecz zorganizowanym siłom pokonywać liczniejszych, ale chaotycznych przeciwników. Z czasem wojskowość stała się osobną dziedziną wiedzy, przekazywaną w traktatach i szkołach, a nie tylko doświadczeniem zdobywanym na polu bitwy."
     },
     {
+      "id": "mathematics",
       "Technologia": "Matematyka",
       "Epoka": "Brąz",
       "Poziom": 5,
@@ -263,6 +281,7 @@
       "Historia": "Potrzeba mierzenia pól uprawnych, rozliczania podatków i przewidywania wylewów rzek skłoniła pisarzy babilońskich i egipskich do opracowania systemów liczbowych i podstaw geometrii już w III tysiącleciu p.n.e. Babilończycy posługiwali się systemem sześćdziesiątkowym, którego ślady przetrwały do dziś w podziale godziny na 60 minut i koła na 360 stopni, a egipscy mierniczy potrafili precyzyjnie wytyczać kąty proste przy budowie piramid. Matematyka stała się też narzędziem astronomii — pozwoliła przewidywać zaćmienia i układać kalendarze niezbędne rolnictwu. Z czasem greccy myśliciele, tacy jak Pitagoras i Euklides, przekształcili praktyczne rachunki w system dowodów logicznych, kładąc podwaliny pod matematykę jako naukę teoretyczną."
     },
     {
+      "id": "trade",
       "Technologia": "Handel",
       "Epoka": "Brąz",
       "Poziom": 5,
@@ -277,6 +296,7 @@
       "Historia": "Wymiana dóbr między odległymi społecznościami sięga epoki kamienia, gdy obsydian, muszle czy bursztyn wędrowały setki kilometrów od miejsca pochodzenia, lecz dopiero powstanie miast, pisma i standaryzowanych miar przekształciło ją w zorganizowany handel dalekosiężny. Karawany kupieckie przemierzające Mezopotamię, szlaki bursztynowe w Europie czy później Jedwabny Szlak łączący Chiny ze Śródziemnomorzem przenosiły nie tylko towary, ale i idee, technologie oraz choroby. Kupcy tworzyli sieci kontaktów, kredytu i zaufania, które wymagały nowych instytucji — umów, ważenia towaru i w końcu pieniądza. Miasta leżące na skrzyżowaniu szlaków handlowych, jak Ur, Tyr czy później Wenecja, potrafiły dzięki temu zdobyć bogactwo i wpływy niewspółmierne do swojej wielkości."
     },
     {
+      "id": "code_of_laws",
       "Technologia": "Kodeks",
       "Epoka": "Brąz",
       "Poziom": 5,
@@ -291,6 +311,7 @@
       "Historia": "Spisanie praw w jeden, publicznie dostępny zbiór, zamiast pozostawiania ich w gestii arbitralnej woli władcy czy zwyczaju plemiennego, było jednym z przełomowych momentów w dziejach organizacji społecznej. Kodeks Hammurabiego, wyryty na kamiennej steli w Babilonie około 1750 roku p.n.e., ustanawiał kary i zasady odpowiedzialności dla różnych warstw społecznych, jawnie widoczne dla każdego mieszkańca miasta. Podobne zbiory praw powstawały niezależnie w innych cywilizacjach, od starożytnych Chin po wczesny Rzym z jego Prawem XII Tablic, zawsze z podobnym celem: ograniczenia samowoli i wprowadzenia przewidywalności w rozstrzyganiu sporów. Spisane prawo dawało też władcom narzędzie legitymizacji rządów — ogłaszając kodeks, przedstawiali się jako źródło sprawiedliwości nadanej przez bogów lub rozum, a nie tylko siłę."
     },
     {
+      "id": "construction",
       "Technologia": "Budownictwo",
       "Epoka": "Brąz",
       "Poziom": 6,
@@ -305,6 +326,7 @@
       "Historia": "Rozwój technik wznoszenia trwałych, zaplanowanych konstrukcji — od fundamentów po dachy — pozwolił starożytnym cywilizacjom przejść od prostych chat do świątyń, pałaców i całych zaplanowanych miast. Egipscy i mezopotamscy budowniczowie opracowali metody transportu i podnoszenia ciężkich bloków, systemy rusztowań oraz podstawy geometrii stosowanej wprost na placu budowy, bez których niemożliwe byłyby piramidy czy zigguraty. Budownictwo publiczne — mury obronne, drogi, kanały irygacyjne — wymagało też organizacji pracy tysięcy ludzi i zasobów, co samo w sobie napędzało rozwój administracji państwowej. Wielkie inwestycje budowlane stały się jednocześnie manifestacją potęgi władców, którzy przez wieki rywalizowali o pozostawienie po sobie jak najbardziej okazałych budowli."
     },
     {
+      "id": "currency",
       "Technologia": "Waluta",
       "Epoka": "Brąz",
       "Poziom": 6,
@@ -319,6 +341,7 @@
       "Historia": "Zanim powstał pieniądz w dzisiejszym rozumieniu, ludzie posługiwali się wymianą barterową i przedmiotami o uznanej wartości — muszlami kauri, sztabkami metalu czy ziarnem — jako środkiem rozliczeń. Przełomem było wprowadzenie standaryzowanych monet o gwarantowanej wadze i próbie, co po raz pierwszy zrobiono w królestwie Lidii w Azji Mniejszej około VII wieku p.n.e. Monety znacznie ułatwiły handel, bo nie trzeba było już za każdym razem negocjować wartości wymienianych towarów ani sprawdzać jakości metalu. Wprowadzenie waluty dało też władcom nowe narzędzie kontroli gospodarczej — mogli bić monety ze swoim wizerunkiem, pobierać podatki w gotówce i finansować armie oraz budowle na skalę wcześniej nieosiągalną."
     },
     {
+      "id": "astronomy",
       "Technologia": "Astronomia",
       "Epoka": "Brąz",
       "Poziom": 6,
@@ -333,6 +356,7 @@
       "Historia": "Obserwacja nieba towarzyszyła ludzkości od zarania cywilizacji, ale w systematyczną naukę zamieniła się dopiero w Mezopotamii, gdzie babilońscy kapłani-astronomowie prowadzili przez pokolenia zapiski ruchów Księżyca i planet, tworząc podstawy pierwszych kalendarzy. Egipcjanie wykorzystywali heliakalny wschód Syriusza do przewidywania corocznych wylewów Nilu, a greccy myśliciele, tacy jak Hipparchos, przekształcili te obserwacje w matematyczne modele ruchu ciał niebieskich. Wiedza astronomiczna miała ogromne znaczenie praktyczne — pozwalała ustalać pory siewu i żniw, wyznaczać święta religijne oraz orientować budowle według stron świata i cyklu słonecznego. Ciekawostka: budowniczowie Stonehenge, choć nie znali matematyki Babilończyków, ustawili głazy tak precyzyjnie względem przesileń, że monument do dziś służy jako naturalny kalendarz słoneczny."
     },
     {
+      "id": "iron_smelting",
       "Technologia": "Hutnictwo żelaza",
       "Epoka": "Brąz",
       "Poziom": 6,
@@ -348,6 +372,7 @@
       "Historia": "Wytop żelaza z rudy okazał się znacznie trudniejszy niż obróbka brązu, ponieważ wymagał temperatur trudnych do osiągnięcia w prostych piecach, co przez stulecia ograniczało tę technikę do nielicznych ośrodków, takich jak Anatolia w czasach Hetytów. Przełom nastąpił, gdy rzemieślnicy nauczyli się budować wyższe piece z miechami wymuszającymi dopływ powietrza, co pozwoliło uzyskać z rudy niekształtną, gąbczastą bryłę zwaną łupą, wymagającą dalszego przekuwania. Ponieważ złoża żelaza są znacznie powszechniejsze niż cyny potrzebnej do brązu, opanowanie hutnictwa uniezależniło społeczności od dalekosiężnego handlu surowcami i umożliwiło masowe uzbrojenie armii. Upadek imperiów epoki brązu i zerwanie szlaków handlowych cyną przyspieszyły rozpowszechnienie się tej umiejętności w całym basenie Morza Śródziemnego i na Bliskim Wschodzie. Ciekawostka: Hetyci przez długi czas traktowali sekret wytopu żelaza jako tajemnicę państwową i podobno wykorzystywali monopol na ten metal w dyplomacji z sąsiednimi władcami."
     },
     {
+      "id": "engineering",
       "Technologia": "Inżynieria",
       "Epoka": "Żelazo",
       "Poziom": 7,
@@ -362,6 +387,7 @@
       "Historia": "Starożytni budowniczowie wojskowi łączyli wiedzę geometryczną z doświadczeniem praktycznym, tworząc systemy fortyfikacji, które przez wieki decydowały o losach oblężeń — od murów Uruk po rzymskie obozowe kastra budowane według ścisłych, powtarzalnych planów. Rzymscy inżynierowie wojskowi, legioniści z korpusu fabri, potrafili w ciągu jednego dnia marszu wznieść warowny obóz otoczony wałem, fosą i palisadą, co dawało armii bezpieczne oparcie nawet głęboko na terytorium wroga. Rozwój tej dziedziny obejmował także budowę wież obserwacyjnych i strażnic wzdłuż granic, pozwalających wcześnie wykrywać najazdy i błyskawicznie przekazywać sygnały ogniem lub dymem. Wiedza inżynieryjna czerpała z doświadczeń zdobywanych podczas kolejnych kampanii i była pieczołowicie spisywana w traktatach wojskowych, by mogła być przekazywana następnym pokoleniom dowódców. Ciekawostka: rzymski obóz wojskowy był tak zestandaryzowany, że legionista przeniesiony z Brytanii do Syrii odnajdywał swój namiot w tym samym miejscu układu obozu, niezależnie od tego, na jakim krańcu imperium się znajdował."
     },
     {
+      "id": "siegecraft",
       "Technologia": "Oblężnictwo",
       "Epoka": "Żelazo",
       "Poziom": 7,
@@ -376,6 +402,7 @@
       "Historia": "Zdobywanie obwarowanych miast od najdawniejszych czasów wymagało odrębnej wiedzy technicznej, którą starożytni Asyryjczycy rozwinęli do rangi prawdziwej sztuki, budując tarany, ruchome wieże i rampy szturmowe zdolne pokonać nawet potężne mury. Grecy i Macedończycy udoskonalili tę dziedzinę o mechanikę napiętych ścięgien i skręconych lin, co dało początek katapultom i balistom miotającym pociski na duże odległości z siłą niedostępną łucznikom. Machiny oblężnicze były kosztowne w budowie i transporcie, dlatego armie często konstruowały je na miejscu, tuż pod murami wroga, korzystając z drewna pozyskanego z okolicznych lasów. Skuteczność oblężenia zależała nie tylko od samych maszyn, lecz również od inżynierów potrafiących obliczyć kąt rzutu, wytrzymałość konstrukcji i słabe punkty fortyfikacji przeciwnika. Ciekawostka: podczas oblężenia Syrakuz Rzymianie ponoć musieli się mierzyć z maszynami skonstruowanymi przez samego Archimedesa, w tym dźwigami zdolnymi unosić i przewracać okręty wroga wprost z wody."
     },
     {
+      "id": "philosophy",
       "Technologia": "Filozofia",
       "Epoka": "Żelazo",
       "Poziom": 7,
@@ -390,6 +417,7 @@
       "Historia": "W miastach starożytnej Grecji, gdzie wolni obywatele dysponowali czasem na debaty publiczne, narodziła się tradycja systematycznego dociekania prawdy metodą pytań i argumentów, zapoczątkowana przez takich myślicieli jak Sokrates, Platon i Arystoteles. Filozofowie zakładali szkoły — Akademię i Liceum — w których uczniowie ćwiczyli logikę, etykę i dociekania o naturze wszechświata, tworząc fundamenty zachodniej myśli naukowej i politycznej. Podobne tradycje krytycznego namysłu rozwijały się niezależnie w Indiach i Chinach, gdzie konfucjaniści i taoiści spierali się o naturę porządku społecznego i harmonii ze światem. Filozofia dała narzędzia pojęciowe niezbędne do rozwoju prawa, matematyki i medycyny, ponieważ nauczyła oddzielać obserwację od przesądu i wymagać dowodu zamiast autorytetu. Ciekawostka: Sokrates nie zostawił po sobie ani jednego pisma — całą jego myśl znamy wyłącznie z relacji uczniów, przede wszystkim Platona, co samo w sobie stało się przedmiotem sporów filozofów po dziś dzień."
     },
     {
+      "id": "law",
       "Technologia": "Prawo",
       "Epoka": "Żelazo",
       "Poziom": 8,
@@ -404,6 +432,7 @@
       "Historia": "Pierwsze spisane kodeksy prawne, takie jak kodeks Hammurabiego z Babilonu, miały ambicję zastąpienia zwyczajowej samowoli jasnymi, publicznie znanymi zasadami odpowiedzialności i kary, wyrytymi na kamiennych stelach dla wszystkich mieszkańców. Rzymianie posunęli tę ideę znacznie dalej, tworząc rozbudowany system prawa cywilnego oparty na precedensach i interpretacjach jurystów, który do dziś stanowi fundament wielu współczesnych systemów prawnych Europy. Spisane prawo dawało władcom narzędzie do zarządzania rozległymi terytoriami bez konieczności osobistej obecności, ponieważ urzędnicy i sędziowie mogli powoływać się na te same, niezmienne zasady w każdym zakątku państwa. Rozwój sądownictwa szedł w parze z powstawaniem wyspecjalizowanej kadry prawników i pisarzy, zdolnych interpretować coraz bardziej skomplikowane przepisy handlowe, spadkowe i karne. Ciekawostka: kodeks Hammurabiego, choć słynie z zasady „oko za oko”, przewidywał w rzeczywistości bardzo zróżnicowane kary zależne od statusu społecznego sprawcy i ofiary, co czyniło go znacznie bardziej złożonym niż popularne uproszczenie sugeruje."
     },
     {
+      "id": "paved_roads",
       "Technologia": "Drogi brukowane",
       "Epoka": "Żelazo",
       "Poziom": 8,
@@ -418,6 +447,7 @@
       "Historia": "Rzymianie doprowadzili sztukę budowy dróg do perfekcji nieznanej wcześniej żadnej cywilizacji, układając wielowarstwową nawierzchnię ze żwiru, piasku i dopasowanych kamiennych płyt na starannie wyrównanym i odwodnionym podłożu. Sieć dróg takich jak Via Appia liczyła dziesiątki tysięcy kilometrów i łączyła najdalsze prowincje imperium, umożliwiając legionom marsz w tempie niedostępnym wcześniej żadnej armii świata starożytnego. Trwałość rzymskiego brukowania była tak wysoka, że fragmenty tych dróg przetrwały w użyciu przez całe średniowiecze, a niektóre odcinki są widoczne do dziś, ponad dwa tysiące lat po ich budowie. Drogi brukowane miały znaczenie nie tylko militarne, lecz również gospodarcze i administracyjne — przyspieszały handel, pocztę i przepływ informacji między odległymi regionami. Ciekawostka: przy głównych rzymskich traktach ustawiano kamienne słupy milowe, z których część oznaczała odległość dokładnie do samego Forum Romanum w Rzymie, symbolicznego środka całego imperium."
     },
     {
+      "id": "medicine",
       "Technologia": "Medycyna",
       "Epoka": "Żelazo",
       "Poziom": 8,
@@ -432,6 +462,7 @@
       "Historia": "Starożytna medycyna łączyła obserwację objawów z religijnymi rytuałami uzdrawiania, lecz przełom nastąpił wraz z greckim lekarzem Hippokratesem, który odrzucił wyjaśnienia chorób jako kary bogów na rzecz przyczyn naturalnych i systematycznej obserwacji pacjenta. Jego następcy spisywali traktaty opisujące anatomię, dietetykę i przebieg chorób, tworząc korpus wiedzy zwany później Corpus Hippocraticum, z którego korzystano jeszcze wiele stuleci później. W Rzymie lekarz Galen rozwinął tę tradycję o systematyczne badania anatomiczne, a wojskowi medycy legionów opracowali metody leczenia ran, tamowania krwotoków i zapobiegania infekcjom na polu walki. Równolegle w Indiach i Chinach rozwijały się odrębne tradycje medyczne, oparte na ziołolecznictwie i teoriach równowagi organizmu, które przetrwały do czasów współczesnych jako odrębne systemy leczenia. Ciekawostka: przysięga Hippokratesa, choć w swej pierwotnej formie zawierała odniesienia do greckich bóstw, przetrwała w zmienionej postaci do dziś i wciąż bywa składana przez absolwentów medycyny na całym świecie."
     },
     {
+      "id": "ironworking",
       "Technologia": "Obróbka żelaza",
       "Epoka": "Żelazo",
       "Poziom": 9,
@@ -446,6 +477,7 @@
       "Historia": "Samo wytopienie żelaza z rudy dawało jedynie miękką, porowatą bryłę metalu, dlatego prawdziwa wartość tego surowca ujawniała się dopiero w rękach kowala, który wielokrotnym przekuwaniem, fałdowaniem i nagrzewaniem usuwał zanieczyszczenia i nadawał metalowi jednolitą, twardszą strukturę. Kowale odkryli również, że długotrwałe nagrzewanie żelaza w kontakcie z węglem drzewnym wzbogaca jego powierzchnię w węgiel, tworząc twardszą stal — proces zwany cementacją, znany już rzemieślnikom z Indii i Bliskiego Wschodu. Rozwinięte kuźnie potrafiły produkować broń i narzędzia o znacznie lepszych własnościach niż wcześniejsze wyroby z brązu, co wymagało jednak dostępu do dobrych dróg i szlaków handlowych umożliwiających sprowadzanie węgla drzewnego oraz zbywanie gotowych wyrobów. Umiejętności kowalskie przekazywano w zamkniętych cechach rzemieślniczych, a mistrzowie kowalstwa cieszyli się w wielu kulturach niemal magicznym prestiżem, wiązanym z opanowaniem żywiołu ognia. Ciekawostka: legendarna stal damasceńska, wytwarzana z indyjskiego wootzu, zawdzięczała swój charakterystyczny, falisty wzór mikroskopowej strukturze węglików, którą kowale odtwarzali metodą prób i błędów, nie rozumiejąc jeszcze jej naukowego podłoża."
     },
     {
+      "id": "art_of_war",
       "Technologia": "Sztuka wojenna",
       "Epoka": "Żelazo",
       "Poziom": 9,
