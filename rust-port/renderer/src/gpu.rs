@@ -87,7 +87,8 @@ pub use plates::{
     unit_plate_batches,
 };
 pub use session_map::{
-    render_session_map, render_session_map_fogged, session_map_batches, SessionMapStats,
+    fog_of_war_from_sets, render_session_map, render_session_map_fogged,
+    render_session_world_fogged, session_map_batches, session_object_batches, SessionMapStats,
 };
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};

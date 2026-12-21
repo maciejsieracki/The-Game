@@ -1,0 +1,152 @@
+//! Session map objects under the fog of war, CPU state (no GPU needed;
+//! R-CLAUDE-R3D-MGLA-WOJNY-B). Pin `07d2fbd72`:
+//! - units: `unitsVisibleOnMap` (`game/visibility.ts:327-336`);
+//! - cities: `applyFogVisibility` (`render/cities.ts:740-763`) — foreign
+//!   cities hidden outside the visible hexes, outline follows the city;
+//! - wonders: `applyFogVisibility` (`render/wonderRenderer.ts:114-123`);
+//! - villages / deposits / improvements: `syncResourceOverlayFog` /
+//!   `syncImprovementMeshFog` / `syncSettlementMeshFog` (`main.ts:3283-3443`)
+//!   — unexplored hidden, explored dimmed;
+//! - forest: `applyLasFog` (`scene.ts:3307-3328`).
+
+#[path = "fixtures/session_map/mod.rs"]
+mod fixture;
+
+use civ_renderer::models::cities::renderer::SceneObject;
+use civ_renderer::session_map::objects::{units_visible_on_map, SessionObjects};
+use civ_renderer::session_map::session_fog_sets;
+use fixture::objects::{external, frame, placements, Band, Kind};
+
+fn setup(fog_active: bool) -> (SessionObjects, Vec<fixture::objects::Placed>) {
+    let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
+    let compact = fixture::compact(&full).compact;
+    let placed = placements(&full);
+    let fog = session_fog_sets(&compact, fog_active).expect("fog");
+    let mut objects = SessionObjects::new(&compact).expect("objects");
+    objects
+        .sync(&frame(&full, &placed), &external(), &fog)
+        .expect("sync");
+    (objects, placed)
+}
+
+fn unit_present(o: &SessionObjects, id: u64) -> bool {
+    o.units.tokens().any(|t| t.id == id.to_string())
+}
+
+fn city_visible(o: &SessionObjects, id: u64) -> (bool, bool) {
+    let name = format!("c{id}");
+    let mut city = None;
+    let mut outline = None;
+    for ob in o.cities.scene() {
+        match ob {
+            SceneObject::City(c) if c.city_id == name => city = Some(c.visible()),
+            SceneObject::Outline(c) if c.city_id == name => {
+                outline = Some(c.visible());
+            }
+            _ => {}
+        }
+    }
+    (city.expect("city model"), outline.unwrap_or(false))
+}
+
+#[test]
+fn fog_hides_objects_like_web() {
+    let (o, placed) = setup(true);
+    for p in &placed {
+        let hex = (p.q, p.r);
+        match p.kind {
+            Kind::OwnUnit => assert!(unit_present(&o, p.id), "own unit always {p:?}"),
+            Kind::EnemyUnit => assert_eq!(
+                unit_present(&o, p.id),
+                p.band == Band::Visible,
+                "enemy unit only visible {p:?}"
+            ),
+            Kind::GarrisonEnemy => assert!(!unit_present(&o, p.id), "garrison never {p:?}"),
+            Kind::OwnCity => assert!(city_visible(&o, p.id).0, "own city always {p:?}"),
+            Kind::EnemyCity => {
+                let (c, outline) = city_visible(&o, p.id);
+                assert_eq!(c, p.band == Band::Visible, "enemy city {p:?}");
+                assert_eq!(outline, c, "outline follows city {p:?}");
+            }
+            Kind::Wonder => {
+                let w = o
+                    .wonders
+                    .wonders()
+                    .iter()
+                    .find(|w| w.key.ends_with(&format!("@{},{}", p.q, p.r)))
+                    .expect("wonder");
+                assert_eq!(w.visible(), p.band == Band::Visible, "wonder {p:?}");
+            }
+            Kind::Village => {
+                let g = o.map_objects.village_mesh(hex).expect("village");
+                assert_eq!(
+                    g.nodes[0].visible,
+                    p.band != Band::Unexplored,
+                    "village {p:?}"
+                );
+            }
+            Kind::Deposit => {
+                let g = o.map_objects.resource_overlay(hex).expect("deposit");
+                assert_eq!(g.nodes[0].visible, p.band != Band::Unexplored, "{p:?}");
+            }
+            Kind::Farm => {
+                let g = o.map_objects.improvement_mesh(hex).expect("farm");
+                assert_eq!(g.nodes[0].visible, p.band != Band::Unexplored, "{p:?}");
+            }
+            Kind::Forest => {}
+        }
+    }
+}
+
+#[test]
+fn fog_off_shows_everything() {
+    let (o, placed) = setup(false);
+    for p in &placed {
+        match p.kind {
+            Kind::OwnUnit | Kind::EnemyUnit => assert!(unit_present(&o, p.id), "{p:?}"),
+            // Garrisoned foreign units stay off the map without fog too.
+            Kind::GarrisonEnemy => assert!(!unit_present(&o, p.id), "{p:?}"),
+            Kind::OwnCity | Kind::EnemyCity => assert!(city_visible(&o, p.id).0, "{p:?}"),
+            Kind::Wonder => assert!(o.wonders.wonders().iter().all(|w| w.visible())),
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn visible_units_filter_matches_pin() {
+    let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
+    let compact = fixture::compact(&full).compact;
+    let placed = placements(&full);
+    let f = frame(&full, &placed);
+    let fog = session_fog_sets(&compact, true).expect("fog");
+    let list = units_visible_on_map(&f.units, &fog, 0);
+    // own ×3 bands + enemy in visible band.
+    assert_eq!(list.len(), 4);
+}
+
+#[test]
+fn sync_is_idempotent() {
+    let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
+    let compact = fixture::compact(&full).compact;
+    let placed = placements(&full);
+    let fog = session_fog_sets(&compact, true).expect("fog");
+    let mut o = SessionObjects::new(&compact).expect("objects");
+    let f = frame(&full, &placed);
+    o.sync(&f, &external(), &fog).expect("sync");
+    let tokens: Vec<String> = o.units.tokens().map(|t| t.id.clone()).collect();
+    o.sync(&f, &external(), &fog).expect("sync again");
+    let again: Vec<String> = o.units.tokens().map(|t| t.id.clone()).collect();
+    assert_eq!(tokens, again);
+}
+
+#[test]
+fn bad_hex_state_length_is_rejected() {
+    let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
+    let compact = fixture::compact(&full).compact;
+    let fog = session_fog_sets(&compact, true).expect("fog");
+    let mut o = SessionObjects::new(&compact).expect("objects");
+    let mut f = frame(&full, &[]);
+    f.hex_state.pop();
+    assert!(o.sync(&f, &external(), &fog).is_err());
+}
