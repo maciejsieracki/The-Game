@@ -398,6 +398,14 @@ pub fn difficulty_science_bonus(level: u8) -> f64 {
     value.max(0.0)
 }
 
+/// Web `isCityStateOwner` (`main.ts:8310`): `simplifiedDiplomacyOwners.has(id) || typCityCopyOwners.has(id)`.
+fn is_city_state_owner(state: &PlayableState, owner: PlayerId) -> bool {
+    state.start_plan.as_ref().is_some_and(|plan| {
+        plan.simplified_diplomacy_owners.contains(&owner)
+            || plan.typ_city_copy_owners.contains(&owner)
+    })
+}
+
 /// Zrodlo Nauki z ekonomii miast AI na ture (web `aiEcon.nauka`, `main.ts:38975`).
 ///
 /// DECISION (luka calego portu): `advance_turn` nie symuluje ekonomii miast (brak liczenia produkcji/nauki
@@ -508,7 +516,10 @@ pub fn choose_for_owner(
 ///
 /// Znane luki (nie ten temat): `syncOwnerEraFromResearch` (epoka AI z badan - wymaga
 /// `computeMainCivEraFromResearch` i cudow), sprawdzenie wyeliminowanego wlasciciela (port nie ma stanu
-/// eliminacji), wlasciciele miasto-panstwo spoza `ai_owner_list` (bonus 0, dochod 0 - bez efektu).
+/// eliminacji). Bonus trudnosci jest bramkowany jak web `difficultyScienceBonusForOwner`: wlasciciel
+/// miasto-panstwo (`isCityStateOwner` = `simplifiedDiplomacyOwners` lub `typCityCopyOwners`) dostaje 0.
+/// `ai_owner_list` wyklucza tylko kopie typu, wiec bramka dotyczy tez `simplified_diplomacy_owners`
+/// niebedacych kopiami.
 pub fn run_ai_research_selection(state: &mut PlayableState, owners: &[PlayerId]) -> usize {
     let Some((rules, techs)) = research_data() else {
         return 0;
@@ -524,7 +535,12 @@ pub fn run_ai_research_selection(state: &mut PlayableState, owners: &[PlayerId])
             choose_for_owner(state, rules, techs, *owner);
             continue;
         }
-        let income = ai_city_economy_science(state, *owner) + difficulty_science_bonus(level);
+        let bonus = if is_city_state_owner(state, *owner) {
+            0.0
+        } else {
+            difficulty_science_bonus(level)
+        };
+        let income = ai_city_economy_science(state, *owner) + bonus;
         bank_ai_science(state, *owner, income);
         let gate = empire_gate_for_owner(state, *owner);
         let ctx = owner_context(state, rules, techs, &gate, *owner);

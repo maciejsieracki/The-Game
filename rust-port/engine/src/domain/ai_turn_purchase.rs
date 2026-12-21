@@ -23,6 +23,14 @@
 //! - `isBuildAllowed` (availability re-check) is skipped: the planner chose the item from the same state in
 //!   the same phase. Naval units are refused (the planner treats `cityHasCoastOrRiver` as false too).
 //! - `mergeCompletedAiRecruitment` (auto-merge on the birth hex) and the `isGeneral` flag are not ported.
+//! - Unit data drift: `data/units.json` is the byte copy of the older pin `91dc998a`; the web pin `07d2fbd72`
+//!   moved `Konnica` and `Jezdziec chinski` from the Bronze to the Iron era (different base price). The price
+//!   LOGIC (markers incl. the Zulu Impi recruitment discount, pace, difficulty) matches the pin code
+//!   (`tests/p6_tura_ai_d.rs::gold_price_matches_web_vectors`, vectors built on the embedded unit data); the
+//!   base-price drift disappears with the units data repin (not this topic).
+//! - `unit_replace_defs::production_replace_defs_for_civ` (replace-unit table, other topic) still passes only the
+//!   two F-04 markers and so lacks the Zulu Impi recruitment marker; this module builds the full marker set
+//!   itself (`owner_cost_markers`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -35,9 +43,11 @@ use crate::domain::building_costs::p6_7b::{
     can_afford_building_stock, deduct_building_stock_cost_across_cities, unit_stock_cost,
     EpochInput, StockCitySource, StockRecord, UnitStockCostSource,
 };
-use crate::domain::building_costs::repin_b2::civ_production_cost_markers;
+use crate::domain::building_costs::repin_b2::{
+    civ_production_cost_markers, CostMarker, MarkerValue, PARAM_REKRUTACJA_WALKA,
+};
 use crate::domain::city_capture_apply::PlayableCityProduction;
-use crate::domain::civ_matrix::civ_matrix_param;
+use crate::domain::civ_matrix::{civ_matrix_param, resolve_row};
 use crate::domain::playable::{
     base_type_id, replace_difficulty_of, MovementPoints, PlayableReplaceUnit, PlayableState,
     PlayableUnit, PlayableUnitKind,
@@ -150,13 +160,42 @@ fn owner_difficulty(state: &PlayableState, owner: PlayerId) -> Difficulty {
     }
 }
 
+/// Web `civBonusyForOwnerId(owner)` restricted to the markers the price functions read
+/// (`main.ts:9842`): `civMatrixBonusyForCivKey` (`civ-bonuses.ts:284`) contributes the recruitment marker
+/// `walka_koszt_rekrutacji_proc` (`realizuje = 'ekonomia'`; target `Impi` for the Zulu row, `jednostki`
+/// otherwise; present only when the value is not 0), followed by `civProductionCostBonusyForCivKey`
+/// (the two F-04 markers). A civ without a matrix row has no markers (web `civKeyForOwnerId` = '').
+fn owner_cost_markers(matrix: &CivMatrixFile, civ_key: &str) -> Vec<CostMarker<'static>> {
+    let Some(row) = resolve_row(matrix, civ_key) else {
+        return Vec::new();
+    };
+    let mut markers = Vec::new();
+    let recruitment = civ_matrix_param(matrix, civ_key, PARAM_REKRUTACJA_WALKA);
+    if recruitment != 0.0 {
+        markers.push(CostMarker {
+            cel: Some(if row.ikona_id == "zulusi" {
+                "Impi"
+            } else {
+                "jednostki"
+            }),
+            wartosc: MarkerValue::Number(recruitment),
+            realizuje: Some("ekonomia"),
+            matrix_param_id: Some(PARAM_REKRUTACJA_WALKA),
+        });
+    }
+    markers.extend(civ_production_cost_markers(matrix, civ_key));
+    markers
+}
+
 /// Web `unitProductionItem(...).koszt` for the owner: gold price of the unit (era base from the derived
-/// gold table, civ markers, unit-cost pace, owner difficulty). `None` = unknown unit.
+/// gold table, civ markers incl. the Zulu Impi recruitment discount, unit-cost pace, owner difficulty).
+/// `None` = unknown unit. Compared with the web code in `tests/p6_tura_ai_d.rs`
+/// (`gold_price_matches_web_vectors`, vectors `unit_price.json`).
 pub fn unit_gold_cost(state: &PlayableState, owner: PlayerId, unit_id: &str) -> Option<f64> {
     unit_record(unit_id)?;
     let base = production_base_gold(unit_id)?;
     let markers = civ_matrix()
-        .map(|matrix| civ_production_cost_markers(matrix, civ_key_of(state, owner)))
+        .map(|matrix| owner_cost_markers(matrix, civ_key_of(state, owner)))
         .unwrap_or_default();
     Some(replace_money_cost(
         base,
