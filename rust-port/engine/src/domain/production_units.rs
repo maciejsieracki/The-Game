@@ -2611,14 +2611,10 @@ fn replace_passes_gates(
             return false;
         }
     }
-    if u.cost.super_jednostka.as_deref() == Some("TAK")
+    !(u.cost.super_jednostka.as_deref() == Some("TAK")
         && ctx
             .alive_unit_type_names
-            .contains(&u.cost.jednostka.as_str())
-    {
-        return false;
-    }
-    true
+            .contains(&u.cost.jednostka.as_str()))
 }
 
 /// web `costOf(u)` w `availableReplacementsFor` = `unitMoneyCost(itemCost('jednostka', ...))`.

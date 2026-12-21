@@ -594,9 +594,7 @@ pub mod v8math {
             return f64::NAN;
         }
         let s = if neg && yisint == 1 { -1.0 } else { 1.0 };
-        let t1;
-        let t2;
-        if iy > 0x41e0_0000 {
+        let (t1, t2) = if iy > 0x41e0_0000 {
             if iy > 0x43f0_0000 {
                 if ix <= 0x3fef_ffff {
                     return if hy < 0 { HUGE * HUGE } else { TINY * TINY };
@@ -624,8 +622,7 @@ pub mod v8math {
             let u = IVLN2_H * t;
             let v = t * IVLN2_L - w * IVLN2;
             let t1v = with_lo(u + v, 0);
-            t1 = t1v;
-            t2 = v - (t1v - u);
+            (t1v, v - (t1v - u))
         } else {
             let mut n = 0_i32;
             if ix < 0x0010_0000 {
@@ -669,9 +666,8 @@ pub mod v8math {
             let z_l = CP_L * p_h + p_l * CP + DP_L[k];
             let t = f64::from(n);
             let t1v = with_lo(((z_h + z_l) + DP_H[k]) + t, 0);
-            t1 = t1v;
-            t2 = z_l - (((t1v - t) - DP_H[k]) - z_h);
-        }
+            (t1v, z_l - (((t1v - t) - DP_H[k]) - z_h))
+        };
         let y1 = with_lo(y, 0);
         let mut p_l = (y - y1) * t1 + y * t2;
         let mut p_h = y1 * t1;

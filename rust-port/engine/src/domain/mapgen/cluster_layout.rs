@@ -734,10 +734,7 @@ pub fn pick_spawn_hex_with_capital_gates(
                     return false;
                 }
             }
-            if !passes_min_capital_separation_gate(h, opts.prior_capitals, opts.min_capital_sep) {
-                return false;
-            }
-            true
+            passes_min_capital_separation_gate(h, opts.prior_capitals, opts.min_capital_sep)
         };
 
         if let Some(preferred) = opts.preferred {

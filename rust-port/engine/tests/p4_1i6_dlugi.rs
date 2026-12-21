@@ -391,8 +391,8 @@ fn setup_to_rozstawienie_przed_play() {
     // `moraleMax` ciała, `maxHp` jednostki = HP startowe (pełne HP w scenariuszu).
     let body = &s.battle_loop().env.body;
     let mut i = 0;
-    for side in 0..2 {
-        for mm in &body.morale_max[side] {
+    for side_max in body.morale_max.iter().take(2) {
+        for mm in side_max {
             assert_eq!(setup.units[i].morale_max, *mm);
             assert_eq!(setup.units[i].max_hp, setup.units[i].hp);
             i += 1;

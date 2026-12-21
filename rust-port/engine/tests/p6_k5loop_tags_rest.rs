@@ -1936,8 +1936,8 @@ mod battle {
             body.morale_base_plain[1][i] = Some(60.0);
             body.morale_max[1][i] = 100.0;
         }
-        for i in 0..n_atk {
-            body.morale_max[0][i] = 100.0;
+        for mm in body.morale_max[0].iter_mut().take(n_atk) {
+            *mm = 100.0;
         }
         let env = SiegeEnv {
             body,
