@@ -1,21 +1,25 @@
-STATUS: BLOCK
-DOMAIN: GAME (test-only; bez zmian kodu gry)
+STATUS: PASS-WITH-NOTES
+DOMAIN: PROCESS
 TEMAT: R-WEB-INTEG-RIVERS-LEVEL-RIVFIX1-Q1
-GOAL: obrona r2 wobec raportu Evaluatora f5f268ef1 (FAIL, 3 zarzuty dotyczące testu sierot i pinów).
-ZMIANY/COMMIT: baza 6d430f32b (kandydat r2). Zmieniono tylko gra/tools/river-orphan-flags-test.cjs (nagłówek: poprawne nazwy trzech wywołań clearUnreachedRiverFlags; opis wyniku mutacji) oraz runs/.../mutation-proof.md (poprawna nazwa funkcji: enforceRiverTreeParentRatio). Kod gry (gra/src) bez zmian. Szczegóły w commicie obrony (SHA w polu sha).
+GOAL: Obrona r3 wobec zarzutów Evaluatora (b82c2306bd0cb0c9204d688a92af37c9da42e37b): domknięcie pokrycia gałęzi onPath w teście sierot rzek oraz usunięcie martwego kodu trybu --sweep z pliku testu. Bez zmian w kodzie gry (gra/src).
+ZMIANY-COMMIT: gra/tools/river-orphan-flags-test.cjs (jedyna zmieniona ścieżka; gra/src/map/gen-helpers.ts nietknięte, potwierdzone git status). Baza: ad9fd8034.
 
 ODPOWIEDZI NA ZARZUTY:
-1. (mutacja sieroty nie czerwienieje) PRZYJMUJĘ. Dowód: runs/.../mutation-proof.md (sweep 18 konfiguracji po wyłączeniu wszystkich 3 wywołań: sieroty=0) oraz zarzut Evaluatora (11 pass / 0 fail po mutacji). Dowodów dwóch niezależnych przebiegów nie da się podważyć. Nie znaleziono konfiguracji, w której clearUnreachedRiverFlags zmienia stan końcowy przez publiczne generateMap (drugi mechanizm clearStrayWaterRiverMarks zdejmuje te same znaczniki). Test NIE spełnia kryterium „czerwony po mutacji”. Zmiana testu na czerwony wymagałaby albo eksportu funkcji z gen-helpers.ts (zakaz zmian kodu w tej rundzie), albo mutacji dwóch funkcji naraz (poza dispatchem). NIE ROZSTRZYGAM tego sam: decyzja orkiestratora (zostawić test jako strażnika niezmiennika z jawnym opisem, czy wyciąć kryterium mutacji z dispatchu).
-2. (czas 828 s zamiast < 120 s) PRZYJMUJĘ. Nie poprawiono: 10 pełnych generowań map 168×120 to ok. 80 s każde; skrócenie bez zmiany zestawu przypadków nie jest możliwe, a zmniejszenie zestawu osłabiłoby test. Kryterium < 120 s NIESPEŁNIONE; decyzja orkiestratora (akceptacja ~14 min lub zmniejszenie zestawu).
-3. (nazwy/liczba wywołań) PRZYJMUJĘ i POPRAWIONO. W kodzie są 3 wywołania (nie 2, jak w dispatchu): ensureRiverOutlets (gen-helpers.ts:9158), finalizeRiverArraysInPlace (:9179), enforceRiverTreeParentRatio (:13681). Nagłówek testu i mutation-proof.md podawały błędną nazwę („końcówka generateRivers/generateRiverTree”); poprawiono. Opis „test dowodzi zerowych sierot” usunięto: jest to strażnik stanu końcowego (patrz zarzut 1).
+- Zarzut 1 (nit, pokrycie gałęzi onPath): PRZYJMUJĘ. Dodano w fixture trasę bez ujścia pathNoOutlet = [(6,3),(6,2)] (kinds 'main'), oba heksy z rzeka.obecna=true, krawedzie=[]. Dodano asercję fixture: !reached.has('6,3') && !reached.has('6,2') (trasa poza zasięgiem od morza, więc jedynym powodem zachowania flagi jest gałąź onPath). Dodano asercje (d): oba heksy po clearUnreachedRiverFlags nadal obecna=true, krawedzie=[].
+  DOWÓD MUTACJI (M3: usunięcie `|| onPath.has(k)` z clearUnreachedRiverFlags, linia 9194 gen-helpers.ts; po teście przywrócono plik, git status pokazuje tylko test): przed poprawką M3 dawał 9 pass / 0 fail (wg Evaluatora); po poprawce: WYNIK: 10 pass / 2 fail, exit 1 (FAIL (d) 6,3 i FAIL (d) 6,2). Wynik nieuszkodzonego kodu: WYNIK: 12 pass / 0 fail, exit 0.
+- Zarzut 2 (nit, kosmetyka --sweep): PRZYJMUJĘ. Usunięto z pliku stałą SWEEP, tablicę CASES, stałe W/H, funkcję countOrphans, sweepTest i wywołanie `if (SWEEP)`. Zaktualizowano nagłówek (usunięto opis --sweep i linię uruchomienia z flagą). Test uruchamia tylko unitTest(). Grep po pliku: brak sweep/CASES/countOrphans. Dowód: odczyt pliku w worktree po zmianie. Wynik pomiaru czasu sweepu nie jest raportowany (NIE_ZMIERZONO, funkcja usunięta).
 
-BRAMKI r3: nie uruchamiano ponownie (zmiana wyłącznie komentarza nagłówka testu; kod wykonywalny bez zmian). Ostatnie wyniki bramek z raportów r2 (zmierzone przez Operatora i Evaluatora, NIE ZMIERZONO w tej rundzie):
-- river-orphan-flags-test: 11/0 PASS także po mutacji (mutation-proof.md), czas ok. 828 s.
-- map-lakes-end-test: 25/0 po odświeżeniu pinów (pin-refresh-proof.md).
-- tsc --noEmit: 13× TS7006 w newGameFlow.ts (znana czerwień na main).
-Pozostałe bramki (hash-identity 20/20, level-density 231/0) zmierzone przez Evaluatora w f5f268ef1; nie powtarzano.
+ZMIANA WYMAGANA POZA ZARZUTAMI: brak.
 
-BLOKADY: zarzut 1 (kryterium mutacji niespełnialne bez decyzji orkiestratora), zarzut 2 (czas 828 s > 120 s). Oba wymagają decyzji orkiestratora; nie są błędem kodu.
-RUNDY: 3/5 (obrona w r2; zarzut 3 naprawiony w tej rundzie)
-NASTĘPNY KROK: orkiestrator decyduje o zarzutach 1 i 2 (akceptacja testu jako strażnika vs. zmiana kryterium/zakresu); po decyzji ewentualny re-merge i ponowny Evaluator.
+TESTY:
+- node tools/river-orphan-flags-test.cjs (z esbuild z sąsiedniego worktree przez NODE_PATH, bo worktree nie ma node_modules; bez instalacji): WYNIK: 12 pass / 0 fail, exit 0.
+- Mutacja M3 (gen-helpers.ts, usunięty onPath.has(k)): WYNIK: 10 pass / 2 fail, exit 1. Plik gen-helpers.ts przywrócony, git status czysty poza testem.
+- git diff --check: czysto.
+- Uwaga środowiskowa: w worktree brak gra/node_modules; esbuild wzięto z NODE_PATH, bez npm install i bez npm run build w gra/.
+
+BLOKADY: brak w zakresie tematu. Nie uruchamiano npm/vite/pełnych bramek (poza zakresem rundy).
+
+RUNDY: 4/5 (obrona; poprzednie wersje raportu obrony r2 zachowane w historii gita, commit b45175008). Ostatni werdykt Evaluatora (b82c2306): nity, bez blokady kryteriów dispatchu.
+NASTĘPNY KROK: Evaluator r4 na czubku commita obrony (sprawdzić pokrycie M3 i brak sweep); potem Final Control.
 DEPLOY/PUSH: NIE WYKONANO
+UWAGI-DLA-ORKIESTRATORA: brak nowych znalezisk poza zakresem.
