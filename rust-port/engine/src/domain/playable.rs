@@ -214,8 +214,6 @@ impl Default for StartGameParams {
                 "speed:NOT_IMPLEMENTED".to_owned(),
                 "worldType:NOT_IMPLEMENTED".to_owned(),
                 "typSwiata:NOT_IMPLEMENTED".to_owned(),
-                "worldDensity:NOT_IMPLEMENTED".to_owned(),
-                "landFractionPercent:NOT_IMPLEMENTED".to_owned(),
                 "advanced:NOT_IMPLEMENTED".to_owned(),
                 "villageRewardsEnabled:NOT_IMPLEMENTED".to_owned(),
             ],
@@ -1413,6 +1411,7 @@ impl PlayableGame {
                 civ_types_count: params.civ_types_count,
                 city_states_count: params.city_states_count,
                 selected_ai_civ_ids: &params.selected_ai_civ_ids,
+                gen_opts: super::playable_map_gen::session_gen_opts(&params),
             },
         )?;
         Self::from_params_and_plan(params, plan)
