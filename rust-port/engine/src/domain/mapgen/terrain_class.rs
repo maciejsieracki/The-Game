@@ -606,23 +606,21 @@ pub fn classify_terrain_flat(
     let des_th = thresholds
         .and_then(|t| t.desert)
         .unwrap_or(c.prog_pustyni_domyslny.wartosc);
-    let teren_bazowy;
-
-    if elev_continental < c.elev_ponizej_ktorego_woda_lub_laka.wartosc {
-        teren_bazowy = Terrain::Grassland;
+    let teren_bazowy = if elev_continental < c.elev_ponizej_ktorego_woda_lub_laka.wartosc {
+        Terrain::Grassland
     } else if crate::domain::mapgen::prims::can_assign_climate_desert(climate_band)
         && des_noise > des_th
         && elev_continental > c.pustynia_elev_wiekszy_niz.wartosc
         && elev_continental < c.pustynia_elev_mniejszy_niz.wartosc
     {
-        teren_bazowy = Terrain::Desert;
+        Terrain::Desert
     } else if elev_continental + terrain_rown_laka_jitter(for_noise, des_noise, cell_bias)
         > c.rownina_prog_sumy.wartosc
     {
-        teren_bazowy = Terrain::Plains;
+        Terrain::Plains
     } else {
-        teren_bazowy = Terrain::Grassland;
-    }
+        Terrain::Grassland
+    };
 
     TerrainResult {
         teren_bazowy,

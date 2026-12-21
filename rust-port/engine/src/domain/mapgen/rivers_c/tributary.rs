@@ -191,10 +191,7 @@ pub fn medium_ends_orphan_on_flat_land(
     let dist = nearest_river_hex_distance(end.q, end.r, other_river_keys, None);
     // FALA 173 soft sep: stop na plaskim przy ~minPathSep od sieci jest OK.
     let sep = min_path_sep as f64;
-    if dist >= sep && dist <= sep + 1.0 {
-        return false;
-    }
-    true
+    !(dist >= sep && dist <= sep + 1.0)
 }
 
 /// Web `MediumTributaryGrowOpts` (:7824-7843).

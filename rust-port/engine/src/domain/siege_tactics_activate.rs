@@ -294,8 +294,7 @@ pub fn activate_unit<O: ActivateOps + ?Sized>(
     if ru.on_wall_walkway {
         ev.branches.push("U7.1-walkway");
         if ru.can_shoot {
-            let tgt;
-            if ru.is_catapult && !ru.side_atk {
+            let tgt = if ru.is_catapult && !ru.side_atk {
                 ev.branches.push("U7.1-cata");
                 let mut best: Option<usize> = None;
                 let mut best_dist = f64::INFINITY;
@@ -312,14 +311,14 @@ pub fn activate_unit<O: ActivateOps + ?Sized>(
                         best = Some(i);
                     }
                 }
-                tgt = match best {
+                match best {
                     Some(i) => Some(i),
                     None => ops.ranged_target_in_range(),
-                };
+                }
             } else {
                 ev.branches.push("U7.1-shoot-std");
-                tgt = ops.ranged_target_in_range();
-            }
+                ops.ranged_target_in_range()
+            };
             if let Some(t) = tgt {
                 ev.branches.push("U7.1-shoot-attack");
                 ev.events.push(ActivateEvent::Attack { target: t });

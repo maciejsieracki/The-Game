@@ -29,7 +29,7 @@ static NEXT_SESSION_GENERATION: AtomicU64 = AtomicU64::new(1);
 
 fn allocate_session_generation() -> Result<u64, BridgeError> {
     NEXT_SESSION_GENERATION
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |generation| {
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |generation| {
             generation.checked_add(1)
         })
         .map_err(|_| BridgeError::internal("session generation counter is exhausted"))
