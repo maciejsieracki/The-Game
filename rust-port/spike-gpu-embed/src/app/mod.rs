@@ -144,6 +144,33 @@ fn main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
 // Rendering
 // ---------------------------------------------------------------------------
 
+/// Builds the wgpu instance for the Tauri window.
+///
+/// Linux/X11: the instance gets NO display handle. tao 0.35.3
+/// (`platform_impl/linux/event_loop.rs`, `display_handle()`) calls
+/// `XOpenDisplay(NULL)` on every call, so each handle carries a different
+/// `Display*`; wgpu-core 30.0.1 (`Instance::create_surface`) compares the
+/// instance handle with the surface handle and returned
+/// `MismatchingDisplayHandle` (spike RR-T1). Without an instance handle wgpu
+/// uses the one that comes with the window (`(None, Some(hnd)) => hnd`), so
+/// there is nothing to compare. Vulkan needs no instance-level display handle;
+/// only GLES/Wayland would (not used by this spike).
+/// Other platforms keep the display handle exactly as before.
+fn make_instance(ww: &WebviewWindow) -> wgpu::Instance {
+    #[cfg(target_os = "linux")]
+    {
+        let _ = ww;
+        gpu::headless_instance()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        // WebviewWindow implements HasDisplayHandle + Debug + Send + Sync.
+        wgpu::Instance::new(wgpu::InstanceDescriptor::new_with_display_handle_from_env(
+            Box::new(ww.clone()),
+        ))
+    }
+}
+
 fn start_rendering(app: &AppHandle) -> Result<(), String> {
     let ww = main_window(app)?;
     let size = ww.inner_size().map_err(|e| format!("inner_size: {e}"))?;
@@ -155,11 +182,7 @@ fn start_rendering(app: &AppHandle) -> Result<(), String> {
         r.env("window_inner_size_phys", json!([size.width, size.height]));
         r.env("window_scale_factor", scale);
     }
-    // Display handle: needed by some backends (GLES/Wayland); WebviewWindow
-    // implements HasDisplayHandle + Debug + Send + Sync.
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_with_display_handle_from_env(
-        Box::new(ww.clone()),
-    ));
+    let instance = make_instance(&ww);
     // Surface created on the main thread (setup) - required on macOS.
     let surface = instance
         .create_surface(ww.clone())
@@ -472,6 +495,16 @@ async fn spike_answer(answer: WizardAnswer) -> Result<(), String> {
     Ok(())
 }
 
+/// `SPIKE_AUTOPILOT=1`: the wizard passes steps 1-7 without clicking, so a run
+/// can measure the points that need no human (render, IPC, fullscreen, memory).
+/// Visual answers are recorded as `AUTOPILOT` (never `TAK`) and the click/key
+/// steps are skipped, so the report cannot claim a human observation.
+fn autopilot_on() -> bool {
+    std::env::var("SPIKE_AUTOPILOT")
+        .map(|v| v == "1")
+        .unwrap_or(false)
+}
+
 #[tauri::command(rename_all = "snake_case")]
 async fn spike_status() -> Result<Value, String> {
     let first = *st().first_frame_ms.lock().unwrap();
@@ -483,6 +516,7 @@ async fn spike_status() -> Result<Value, String> {
         "native_events": st().native.lock().unwrap().len(),
         "platform": std::env::consts::OS,
         "force_m2": std::env::var("SPIKE_FORCE_M2").map(|v| v == "1").unwrap_or(false),
+        "autopilot": autopilot_on(),
     }))
 }
 
@@ -922,6 +956,7 @@ pub fn run() {
     report.env("tauri_version", tauri::VERSION);
     report.env("wgpu_version", "30.0.1");
     report.env("spike_version", env!("CARGO_PKG_VERSION"));
+    report.env("autopilot", autopilot_on());
     report.env(
         "force_m2",
         std::env::var("SPIKE_FORCE_M2")

@@ -64,8 +64,15 @@ $("ui-button").addEventListener("click", (e) => {
 });
 
 // ---------------------------------------------------------------- helpers
+let AUTOPILOT = false; // SPIKE_AUTOPILOT=1 (set in main from spike_status)
+
 function ask(stepId, question, answers) {
   step(question);
+  if (AUTOPILOT) {
+    // Never "TAK": the report must not claim that a human saw anything.
+    return invoke("spike_answer", { answer: { step: stepId, answer: "AUTOPILOT", note: null } })
+      .then(() => { log(`odpowiedz ${stepId}: AUTOPILOT`); return "AUTOPILOT"; });
+  }
   const box = $("btns");
   box.innerHTML = "";
   return new Promise((resolve) => {
@@ -157,6 +164,11 @@ async function mechanism(name) {
     return { ok: false, unavailable: true };
   }
   await sendRects();
+  if (AUTOPILOT) {
+    await ask(`${name}_visible`, "autopilot", []);
+    if (name === "m1") await invoke("spike_m1_clear").then((m) => log(m)).catch((e) => log("m1 clear: " + e));
+    return { ok: false, unavailable: false };
+  }
   await ask(`${name}_visible`,
     `${name.toUpperCase()} wlaczone. Czy <b>nadal</b> widzisz pomaranczowy trojkat na granatowym tle <b>oraz</b> ten panel i pasek u gory?`,
     ["TAK", "NIE", "MIGA"]);
@@ -226,6 +238,7 @@ async function ipcRustToWebview() {
 // ---------------------------------------------------------------- main
 async function main() {
   const st0 = await invoke("spike_status");
+  AUTOPILOT = !!st0.autopilot;
   $("platform").textContent = st0.platform;
   await sendRects();
   setInterval(async () => {
