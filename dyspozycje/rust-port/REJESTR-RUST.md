@@ -4183,3 +4183,9 @@ Konsekwencje dla kolejki:
 - **E2 Format tłumaczeń: Fluent `.ftl`** (jeden katalog na język: `locales/pl/*.ftl`, `locales/en/*.ftl`), wspólny dla silnika (Rust, crate fluent) i frontu (TS, @fluent). Polskie liczby mnogie/rodzaje przez Fluent.
 - **E3 Teksty:** PL = dosłownie z weba (parytet); EN = szkic tłumaczenia przez Workflow tematami + słownik pojęć, właściciel akceptuje próbki.
 - **E4 Wybór języka:** ekran startowy + ustawienia w każdej chwili; domyślnie język systemu, fallback EN; zapis w ustawieniach (nie w sejwie).
+
+## ECHO F — i18n, odpowiedzi na pytania z rozpoznania (2026-12-21)
+- F1: kopie weba we froncie → codemod deterministyczny + drugi manifest sha po codemodzie (dowód parytetu zostaje).
+- F2: klucze tożsamości (nazwy PL jednostek/technologii/cywilizacji) → NOWE `id` slug w danych + migracja sejwu (osobny temat; świadome odejście od rekomendacji; ryzyko wektorów testowych do zaplanowania).
+- F3: język zapisywany w pliku ustawień Tauri (katalog konfiguracji), nie w localStorage, nie w sejwie.
+- F4: długie opisy EN partiami po akceptacji właściciela; do tego czasu fallback PL.
