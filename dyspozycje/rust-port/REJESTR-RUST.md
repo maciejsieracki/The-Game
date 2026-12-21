@@ -4189,3 +4189,9 @@ Konsekwencje dla kolejki:
 - F2: klucze tożsamości (nazwy PL jednostek/technologii/cywilizacji) → NOWE `id` slug w danych + migracja sejwu (osobny temat; świadome odejście od rekomendacji; ryzyko wektorów testowych do zaplanowania).
 - F3: język zapisywany w pliku ustawień Tauri (katalog konfiguracji), nie w localStorage, nie w sejwie.
 - F4: długie opisy EN partiami po akceptacji właściciela; do tego czasu fallback PL.
+
+## ECHO G — DATA-ID, odpowiedzi właściciela (2026-12-21)
+- G1: id angielskie snake_case dla jednostek, technologii, cywilizacji; istniejące polskie id budynków/cudów zostają (osobny temat później).
+- G2: zakres pierwszej serii SZERSZY niż rekomendacja: także surowce, epoki, ustroje i religie.
+- G3: wektory webowe bez regeneracji — warstwa tłumacząca nazwa PL→id w harnessie testów.
+- G4: `ikonaId` cywilizacji zostaje jako osobne pole.
