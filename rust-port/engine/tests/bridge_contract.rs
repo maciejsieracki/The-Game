@@ -159,6 +159,7 @@ fn every_command() -> Vec<EngineCommand> {
             civ_matrix_civ_key: None,
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
+            civ_availability_batch: None,
         },
         EngineCommand::FoundFirstCity {
             position: Some(civ_engine::PositionDto::new(3, 4)),
@@ -370,6 +371,7 @@ fn new_game_catalog_query_returns_confirmed_city_state_menu_helpers() {
                 civ_matrix_civ_key: None,
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
+                civ_availability_batch: None,
             },
         ))
         .expect("read-only catalog query succeeds");
@@ -433,6 +435,7 @@ fn assert_civ_roster_query_matches_canonical_helpers(map_label: &str, epoch_id: 
                 civ_matrix_civ_key: None,
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
+                civ_availability_batch: None,
             },
         ))
         .expect("read-only roster query succeeds for a supported epoch");
@@ -511,6 +514,7 @@ fn assert_world_queries_match_canonical_helpers(
                 civ_matrix_civ_key: None,
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
+                civ_availability_batch: None,
             },
         ))
         .expect("world query returns canonical helper results");
@@ -593,6 +597,7 @@ fn get_new_game_catalog_omits_absent_optional_world_inputs_on_the_wire() {
             civ_matrix_civ_key: None,
             civ_start_epochs: None,
             civ_selected_epoch_id: None,
+            civ_availability_batch: None,
         },
     );
     let encoded = serde_json::to_value(&request).expect("request serializes");
@@ -618,6 +623,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_matrix_civ_key: None,
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
+                civ_availability_batch: None,
             },
         ))
         .expect("read-only clamp query succeeds");
@@ -652,6 +658,7 @@ fn new_game_catalog_clamps_city_state_count_with_provider_default_and_remains_re
                 civ_matrix_civ_key: None,
                 civ_start_epochs: None,
                 civ_selected_epoch_id: None,
+                civ_availability_batch: None,
             },
         ))
         .expect("default clamp query handles zero input");
@@ -686,6 +693,7 @@ fn new_game_catalog_civ_matrix_profile_matches_canonical_builder_for_known_and_u
                     civ_matrix_civ_key: Some(civ_key.to_owned()),
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
+                    civ_availability_batch: None,
                 },
             ))
             .expect("read-only civ matrix profile query succeeds");
@@ -790,6 +798,7 @@ fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_cano
                     civ_matrix_civ_key: None,
                     civ_start_epochs: Some(epoki_startowe.to_vec()),
                     civ_selected_epoch_id: Some(epoch_id.to_owned()),
+                    civ_availability_batch: None,
                 },
             ))
             .expect("paired availability query succeeds");
@@ -848,6 +857,130 @@ fn new_game_catalog_civ_availability_uses_only_start_epoch_list_and_matches_cano
     ));
 }
 
+/// R-CLAUDE-KATALOG-K2-A-20261221 (K2): the availability batch answers the whole civilization x epoch
+/// matrix in ONE call and equals the single queries (same canonical rule, transport only).
+#[test]
+fn new_game_catalog_civ_availability_batch_equals_single_queries_in_one_call() {
+    use bridge::CivAvailabilityQueryInput;
+    use civ_engine::data::civilizations::{CivsFile, CIVS_JSON};
+
+    fn catalog_command(
+        single: Option<(Vec<String>, String)>,
+        batch: Option<Vec<CivAvailabilityQueryInput>>,
+    ) -> EngineCommand {
+        let (civ_start_epochs, civ_selected_epoch_id) = match single {
+            Some((epochs, epoch)) => (Some(epochs), Some(epoch)),
+            None => (None, None),
+        };
+        EngineCommand::GetNewGameCatalog {
+            map_size_menu_label: None,
+            start_epoch_id: None,
+            world_type_menu_label: None,
+            world_density_labels: None,
+            city_states_count_raw: None,
+            civ_matrix_civ_key: None,
+            civ_start_epochs,
+            civ_selected_epoch_id,
+            civ_availability_batch: batch,
+        }
+    }
+
+    let civs: CivsFile = serde_json::from_str(CIVS_JSON).expect("embedded civ roster parses");
+    let epochs = [
+        "kamien",
+        "braz",
+        "zelazo",
+        "starozytnosc",
+        "unrecognized-epoch",
+    ];
+    let mut queries = Vec::new();
+    for civ in &civs.cywilizacje {
+        for epoch in epochs {
+            queries.push(CivAvailabilityQueryInput {
+                start_epochs: civ.epoki_startowe.clone(),
+                selected_epoch_id: epoch.to_owned(),
+            });
+        }
+    }
+    assert!(queries.len() >= 10, "matrix is non-trivial");
+
+    // Single queries: one bridge call (and one response) per matrix cell.
+    let mut single_bytes = 0usize;
+    let mut singles = Vec::new();
+    for query in &queries {
+        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                "k2-single",
+                catalog_command(
+                    Some((query.start_epochs.clone(), query.selected_epoch_id.clone())),
+                    None,
+                ),
+            ))
+            .expect("single availability query succeeds");
+        let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+        single_bytes += response.to_string().len();
+        singles.push(
+            response["newGameCatalog"]["civAvailableAtEpoch"]
+                .as_bool()
+                .expect("single result is a boolean"),
+        );
+    }
+
+    // Batch: ONE bridge call for the whole matrix.
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let before = bridge.adapter().state().clone();
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "k2-batch",
+            catalog_command(None, Some(queries.clone())),
+        ))
+        .expect("batch availability query succeeds");
+    assert!(dispatch.events.is_empty());
+    assert_eq!(bridge.adapter().state(), &before);
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    let batch_bytes = response.to_string().len();
+    let batch: Vec<bool> = response["newGameCatalog"]["civAvailabilityBatch"]
+        .as_array()
+        .expect("batch result is an array")
+        .iter()
+        .map(|value| value.as_bool().expect("batch item is a boolean"))
+        .collect();
+    assert_eq!(batch, singles, "batch == single results for every cell");
+    assert!(batch.iter().any(|v| *v) && batch.iter().any(|v| !*v));
+    assert!(response["newGameCatalog"]
+        .get("civAvailableAtEpoch")
+        .is_none());
+    eprintln!(
+        "K2 pomiar: single = {} wywolan, {} B lacznie; batch = 1 wywolanie, {} B",
+        queries.len(),
+        single_bytes,
+        batch_bytes
+    );
+
+    // Empty batch is an empty answer; absent batch keeps the field out of the wire shape.
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "k2-empty",
+            catalog_command(None, Some(Vec::new())),
+        ))
+        .expect("empty batch succeeds");
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    assert_eq!(
+        response["newGameCatalog"]["civAvailabilityBatch"],
+        serde_json::json!([])
+    );
+    let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+    let dispatch = bridge
+        .handle(BridgeRequest::new("k2-absent", catalog_command(None, None)))
+        .expect("plain catalog succeeds");
+    let response = serde_json::to_value(&dispatch.response).expect("response serializes");
+    assert!(response["newGameCatalog"]
+        .get("civAvailabilityBatch")
+        .is_none());
+}
+
 #[test]
 fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
     let inputs = [
@@ -868,6 +1001,7 @@ fn new_game_catalog_civ_availability_rejects_unpaired_inputs() {
                     civ_matrix_civ_key: None,
                     civ_start_epochs,
                     civ_selected_epoch_id,
+                    civ_availability_batch: None,
                 },
             ))
             .expect_err("half-present availability inputs are rejected");
@@ -1404,6 +1538,7 @@ fn new_game_catalog_response_is_light_without_map_tiles() {
                 civ_matrix_civ_key: None,
                 civ_start_epochs: with_queries.then(|| vec!["starozytnosc".to_owned()]),
                 civ_selected_epoch_id: with_queries.then(|| "starozytnosc".to_owned()),
+                civ_availability_batch: None,
             },
         )
     };

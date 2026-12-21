@@ -179,6 +179,11 @@ pub enum EngineCommand {
         /// Selected game epoch for the paired availability query.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         civ_selected_epoch_id: Option<String>,
+        /// R-CLAUDE-KATALOG-K2-A-20261221 (K2): batch of availability queries (the same rule as the single
+        /// `civ_start_epochs` + `civ_selected_epoch_id` pair, only one IPC call instead of N). The answer is
+        /// `civAvailabilityBatch`: booleans in the order of the queries. Independent of the single pair.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        civ_availability_batch: Option<Vec<CivAvailabilityQueryInput>>,
     },
 }
 
@@ -323,6 +328,9 @@ pub struct NewGameCatalogDto {
     /// Result of the provider's legacy start-epoch-list availability query.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_available_at_epoch: Option<bool>,
+    /// K2: results of the availability batch, in the order of the queries.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub civ_availability_batch: Option<Vec<bool>>,
 }
 
 #[derive(Debug, Serialize)]
@@ -398,6 +406,15 @@ impl CivMatrixProfileDto {
             blocked_reason_pl: profile.blocked_reason_pl,
         }
     }
+}
+
+/// One availability query of the K2 batch: the legacy start-epoch list of a civilization and the selected
+/// game epoch (same inputs as the single `civAvailableAtEpoch` query).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CivAvailabilityQueryInput {
+    pub start_epochs: Vec<String>,
+    pub selected_epoch_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -690,6 +707,7 @@ impl NewGameCatalogDto {
             city_states_count_clamped: None,
             civ_matrix_profile: None,
             civ_available_at_epoch: None,
+            civ_availability_batch: None,
         })
     }
 }
@@ -1074,6 +1092,7 @@ where
             civ_matrix_civ_key,
             civ_start_epochs,
             civ_selected_epoch_id,
+            civ_availability_batch,
         } = command
         {
             if start_epoch_id.is_some() && map_size_menu_label.is_none() {
@@ -1139,6 +1158,26 @@ where
                     },
                     &selected_epoch_id,
                 ));
+            }
+            if let Some(queries) = civ_availability_batch {
+                use civ_engine::domain::unit_epoch::{is_civ_available_at_game_epoch, CivEntryRow};
+                catalog.civ_availability_batch = Some(
+                    queries
+                        .iter()
+                        .map(|query| {
+                            let epoch_refs: Vec<&str> =
+                                query.start_epochs.iter().map(String::as_str).collect();
+                            is_civ_available_at_game_epoch(
+                                CivEntryRow {
+                                    ikona_id: None,
+                                    epoka_wejscia: None,
+                                    epoki_startowe: Some(&epoch_refs),
+                                },
+                                &query.selected_epoch_id,
+                            )
+                        })
+                        .collect(),
+                );
             }
             // R-CLAUDE-KATALOG-PAYLOAD-A-20261220 (K1): the wizard reads the catalog, not the map tiles, so the
             // `state` of the catalog answer is light (`map.tiles` empty; width/height and the rest stay). The
@@ -1697,6 +1736,7 @@ mod new_game_catalog_bridge_tests {
                     civ_matrix_civ_key: None,
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
+                    civ_availability_batch: None,
                 },
             ))
             .expect("embedded Rust wizard catalog is complete");
@@ -1765,6 +1805,7 @@ mod new_game_catalog_bridge_tests {
                     civ_matrix_civ_key: None,
                     civ_start_epochs: None,
                     civ_selected_epoch_id: None,
+                    civ_availability_batch: None,
                 },
             ))
             .expect("embedded Rust wizard catalog is complete");
