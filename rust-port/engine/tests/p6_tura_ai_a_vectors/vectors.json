@@ -1,0 +1,3183 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "source": "gra/src/game/ai.ts decideAITurn (A:3479), pokoj (canEngageOwner=false)",
+  "vectors": [
+    {
+      "name": "a_jedno_miasto_wojownik_w_miescie",
+      "ai": 2,
+      "turn": 3,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "b_ze_zwiadowca",
+      "ai": 2,
+      "turn": 3,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "c_sasiedni_wrog_tylko_budowa",
+      "ai": 2,
+      "turn": 3,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          1,
+          "Wojownik",
+          6,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "d_trzy_miasta_pop5",
+      "ai": 2,
+      "turn": 3,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          5
+        ],
+        [
+          12,
+          2,
+          2,
+          2,
+          5
+        ],
+        [
+          13,
+          2,
+          8,
+          2,
+          5
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Wojownik"
+        },
+        {
+          "type": "build",
+          "cityId": 12,
+          "buildingId": "Wojownik"
+        },
+        {
+          "type": "build",
+          "cityId": 13,
+          "buildingId": "Wojownik"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "e_bez_wroga_ze_zwiadowca",
+      "ai": 2,
+      "turn": 3,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "f_wojownik_z_dala_od_domu",
+      "ai": 2,
+      "turn": 30,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          9,
+          9
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 8,
+          "toR": 8
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "g_miasto_pop3_tura30",
+      "ai": 2,
+      "turn": 30,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "h_technologie_wczesna_gra",
+      "ai": 2,
+      "turn": 5,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "techs": [
+        "Garncarstwo",
+        "Obróbka drewna",
+        "Gospodarka wodna",
+        "Wymiana"
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ],
+        [
+          4,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "studnia"
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "move",
+          "unitId": 4,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "i_srodkowa_faza_tura50",
+      "ai": 2,
+      "turn": 50,
+      "size": 16,
+      "capitals": [
+        10
+      ],
+      "techs": [
+        "Obróbka drewna",
+        "Murarstwo",
+        "Rolnictwo",
+        "Łowiectwo",
+        "Łucznictwo",
+        "Oswojenie zwierząt",
+        "Garncarstwo",
+        "Mistycyzm",
+        "Wymiana",
+        "Gospodarka wodna",
+        "Koło",
+        "Brązownictwo",
+        "Żegluga",
+        "Pismo",
+        "Religia",
+        "Jeździectwo",
+        "Wojskowość",
+        "Matematyka",
+        "Handel",
+        "Kodeks",
+        "Budownictwo",
+        "Waluta",
+        "Astronomia",
+        "Hutnictwo żelaza",
+        "Inżynieria",
+        "Oblężnictwo",
+        "Filozofia",
+        "Prawo",
+        "Drogi brukowane",
+        "Medycyna",
+        "Obróbka żelaza",
+        "Sztuka wojenna"
+      ],
+      "built": {
+        "10": [
+          "studnia",
+          "garncarnia"
+        ],
+        "12": [
+          "studnia"
+        ],
+        "13": []
+      },
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          2,
+          "Łucznik",
+          6,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          6
+        ],
+        [
+          12,
+          2,
+          2,
+          2,
+          6
+        ],
+        [
+          13,
+          2,
+          9,
+          2,
+          6
+        ],
+        [
+          11,
+          1,
+          14,
+          14,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP"
+      ],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "spichlerz"
+        },
+        {
+          "type": "build",
+          "cityId": 12,
+          "buildingId": "spichlerz"
+        },
+        {
+          "type": "build",
+          "cityId": 13,
+          "buildingId": "spichlerz"
+        },
+        {
+          "type": "move",
+          "unitId": 2,
+          "toQ": 5,
+          "toR": 5
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "j_zagrozenie_obcy_w_zasiegu",
+      "ai": 2,
+      "turn": 3,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "techs": [
+        "Garncarstwo",
+        "Obróbka drewna",
+        "Gospodarka wodna",
+        "Wymiana"
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          1,
+          "Wojownik",
+          9,
+          7
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "k_pierwsze_miasto_bez_miast",
+      "ai": 2,
+      "turn": 1,
+      "size": 12,
+      "praca": 10,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          11,
+          1,
+          10,
+          10,
+          1
+        ]
+      ],
+      "grid": [
+        "PPHPWPPFPHPP",
+        "PWFFPHPPHWPH",
+        "HHFPHWPFFPHF",
+        "HPPPPPPHPPFP",
+        "PWPFFPHHPHPW",
+        "FPFPWPPPHPWP",
+        "PHPPPPPPPWHP",
+        "HHPHWFPPFWHP",
+        "FPPWPPPWFFWF",
+        "PFPWPWPPHPWF",
+        "PHPHHPPFPWPP",
+        "WHFFPPPPPHWH"
+      ],
+      "built": {},
+      "techs": [],
+      "capitals": [],
+      "web": [
+        {
+          "type": "foundCityAt",
+          "q": 0,
+          "r": 0
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 6,
+          "toR": 6
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "l_bez_miast_bez_pracy",
+      "ai": 2,
+      "turn": 1,
+      "size": 12,
+      "praca": 0,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          2,
+          2
+        ]
+      ],
+      "cities": [
+        [
+          11,
+          1,
+          10,
+          10,
+          1
+        ]
+      ],
+      "grid": [
+        "HPHPPPHPHPPP",
+        "HPHPPFPPPFPH",
+        "PFPPHPFWPPHW",
+        "FFPHPPPHPFPP",
+        "PPPPFHPPPPPP",
+        "PWPWPPPPPPHP",
+        "PHPPPFPFPPWP",
+        "PFPHFHPPPPPW",
+        "HPPHHPPWFWHW",
+        "HHHPHPPPFPPP",
+        "PFHPPWFFPFFP",
+        "PPPWWPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "capitals": [],
+      "web": [
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 3,
+          "toR": 2
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "m_teren_mieszany_marsz",
+      "ai": 2,
+      "turn": 30,
+      "size": 14,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          11,
+          11
+        ],
+        [
+          2,
+          2,
+          "Łucznik",
+          3,
+          10
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          6,
+          6
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          6,
+          6,
+          3
+        ],
+        [
+          11,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "grid": [
+        "PWFWPFFHHPHWPF",
+        "PPFPHPPPPWPFPP",
+        "FPHFPWWFPPPPPP",
+        "WFPPFFFPPPPFPP",
+        "FPPPPPPWWPPFPH",
+        "FPPFPHPPPPWFHP",
+        "PPPPPPPPPFPPFP",
+        "HPPHPWPWFPWPWH",
+        "PPHWHPPPPPHHHP",
+        "PPPFPWPHFFFPHP",
+        "WFPPFFPWWHHPPP",
+        "FWFHHHFHWPFPPP",
+        "PHFHHPWHFPFPHP",
+        "PWPFWWFPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 2,
+          "toQ": 5,
+          "toR": 8
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 11,
+          "toR": 9
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 5,
+          "toR": 4
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "n_zbiorka_wielu_jednostek",
+      "ai": 2,
+      "turn": 30,
+      "size": 16,
+      "capitals": [
+        10
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          12,
+          12
+        ],
+        [
+          2,
+          2,
+          "Wojownik",
+          2,
+          9
+        ],
+        [
+          3,
+          2,
+          "Łucznik",
+          6,
+          6
+        ],
+        [
+          4,
+          2,
+          "Wojownik",
+          6,
+          6
+        ],
+        [
+          5,
+          2,
+          "Wojownik",
+          9,
+          3
+        ],
+        [
+          6,
+          2,
+          "Wojownik",
+          6,
+          7
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          6,
+          6,
+          3
+        ],
+        [
+          12,
+          2,
+          12,
+          2,
+          3
+        ],
+        [
+          11,
+          1,
+          14,
+          14,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "build",
+          "cityId": 12,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 6,
+          "toQ": 6,
+          "toR": 6
+        },
+        {
+          "type": "move",
+          "unitId": 5,
+          "toQ": 7,
+          "toR": 5
+        },
+        {
+          "type": "move",
+          "unitId": 2,
+          "toQ": 4,
+          "toR": 7
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 11,
+          "toR": 11
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "o_stolica_nie_pierwsza",
+      "ai": 2,
+      "turn": 30,
+      "size": 16,
+      "capitals": [
+        12
+      ],
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          6,
+          6
+        ],
+        [
+          2,
+          2,
+          "Wojownik",
+          2,
+          2
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          6,
+          6,
+          3
+        ],
+        [
+          12,
+          2,
+          12,
+          2,
+          3
+        ],
+        [
+          11,
+          1,
+          14,
+          14,
+          1
+        ]
+      ],
+      "grid": [
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPP"
+      ],
+      "built": {},
+      "techs": [],
+      "praca": 0,
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "build",
+          "cityId": 12,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 8,
+          "toR": 4
+        },
+        {
+          "type": "move",
+          "unitId": 2,
+          "toQ": 4,
+          "toR": 2
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    }
+  ],
+  "sims": [
+    {
+      "name": "sim_seed_11",
+      "seed": 11,
+      "ai": 2,
+      "turn": 1,
+      "size": 18,
+      "capitals": [
+        10
+      ],
+      "techs": [
+        "Garncarstwo",
+        "Obróbka drewna",
+        "Gospodarka wodna",
+        "Wymiana"
+      ],
+      "built": {},
+      "praca": 0,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          2,
+          "Wojownik",
+          6,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          6
+        ],
+        [
+          4,
+          1,
+          "Wojownik",
+          13,
+          13
+        ],
+        [
+          5,
+          2,
+          "Łucznik",
+          12,
+          12
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          13,
+          12,
+          3
+        ]
+      ],
+      "grid": [
+        "PPPPPPWPPFFPFPPHHH",
+        "FFPHPPFPPPFPHWPPHH",
+        "PFPPPHPPFWWPFPHPPW",
+        "PWFPPFFFWPFPFPFPHW",
+        "PPHFFPPPFPPFFPWPFF",
+        "HWPPPPPPPPPPPFWPPP",
+        "PHHPPPPFPPWHPFPHPF",
+        "WPFHPPPWFPPPPWFFHP",
+        "WWPPPPPPWHPFFPWWFH",
+        "FPFFPFPHFPPFPPWHHP",
+        "HPHPPPPWWPHWFWPPPP",
+        "PPFPHHHPWPPPPPWPPH",
+        "PHPFPPFFFWHWPPPPHP",
+        "WPHWFFHFHPPFPPPPHP",
+        "PFFFHHPWWPHHFPPPPF",
+        "PPFPWHPPWPPHPFPPPP",
+        "FHFPPWPHFPFPPHWHWP",
+        "HPHFPPPPPPPFHPWPFP"
+      ],
+      "turns": 12,
+      "log": [
+        {
+          "turn": 1,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 2,
+              "toQ": 5,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 11,
+              "toR": 11
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 6,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              6,
+              8
+            ],
+            [
+              5,
+              11,
+              11
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 2,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 9,
+              "toR": 11
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 7,
+              "toR": 9
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              7,
+              9
+            ],
+            [
+              5,
+              9,
+              11
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 3,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 9,
+              "toR": 9
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 9,
+              "toR": 9
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              9,
+              9
+            ],
+            [
+              5,
+              9,
+              9
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 4,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 9,
+              "toR": 8
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 10,
+              "toR": 11
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              10,
+              11
+            ],
+            [
+              5,
+              9,
+              8
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 5,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 9,
+              "toR": 6
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 13,
+              "toR": 11
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              13,
+              11
+            ],
+            [
+              5,
+              9,
+              6
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 6,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 8,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 15,
+              "toR": 12
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              15,
+              11
+            ],
+            [
+              5,
+              8,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 7,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 6,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 15,
+              "toR": 14
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              15,
+              14
+            ],
+            [
+              5,
+              6,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 8,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 17,
+              "toR": 15
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              15
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 9,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 17,
+              "toR": 17
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 10,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 11,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 12,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        }
+      ]
+    },
+    {
+      "name": "sim_seed_7",
+      "seed": 7,
+      "ai": 2,
+      "turn": 1,
+      "size": 18,
+      "capitals": [
+        10
+      ],
+      "techs": [
+        "Garncarstwo",
+        "Obróbka drewna",
+        "Gospodarka wodna",
+        "Wymiana"
+      ],
+      "built": {},
+      "praca": 0,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          2,
+          "Wojownik",
+          6,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          6
+        ],
+        [
+          4,
+          1,
+          "Wojownik",
+          13,
+          13
+        ],
+        [
+          5,
+          2,
+          "Łucznik",
+          12,
+          12
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          13,
+          12,
+          3
+        ]
+      ],
+      "grid": [
+        "WWPPPFFHPPHHPPHFHP",
+        "HPHPHHHHPPWPPPPPPP",
+        "PWHFFWWPFFFPPPFFHH",
+        "PFHPFWPPPPPPWPPPPP",
+        "PPPPPWPFPPPPPPFPPP",
+        "FHWWPPPWPPPPHPPPPP",
+        "HPPPHPHPPPPPPPPFHP",
+        "PPHPFPHHFFHWHWWPPW",
+        "HFFPFFPPPPPFPHPPWH",
+        "PPPFFPHFFPFPPFFPHP",
+        "PPPFFPPPPHPFPPFHWP",
+        "PPFHWPPPPPHPHPFPPP",
+        "PPPHPFHPFPPPPPWHPF",
+        "PPPPHFPPPFPPPPHPWW",
+        "PHPHPPWFPWWFPPHFWF",
+        "FPHPFPPWHPPHPPFWWP",
+        "PHPWPFPHPHHHPWWPPF",
+        "PPHPWPPPWPFWPHHHFP"
+      ],
+      "turns": 12,
+      "log": [
+        {
+          "turn": 1,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 2,
+              "toQ": 5,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 10,
+              "toR": 12
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 6,
+              "toR": 7
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              6,
+              7
+            ],
+            [
+              5,
+              10,
+              12
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 2,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 9,
+              "toR": 11
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 8,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              8,
+              8
+            ],
+            [
+              5,
+              9,
+              11
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 3,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 7,
+              "toR": 11
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 10,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              10,
+              8
+            ],
+            [
+              5,
+              7,
+              11
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 4,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 11
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 12,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              12,
+              8
+            ],
+            [
+              5,
+              5,
+              11
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 5,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 9
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 13,
+              "toR": 10
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              13,
+              10
+            ],
+            [
+              5,
+              5,
+              9
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 6,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 8
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 14,
+              "toR": 11
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              14,
+              11
+            ],
+            [
+              5,
+              5,
+              8
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 7,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 6
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 17,
+              "toR": 11
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              11
+            ],
+            [
+              5,
+              5,
+              6
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 8,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 17,
+              "toR": 12
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              12
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 9,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              12
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 10,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              12
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 11,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              12
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 12,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              17,
+              12
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        }
+      ]
+    },
+    {
+      "name": "sim_seed_42",
+      "seed": 42,
+      "ai": 2,
+      "turn": 1,
+      "size": 18,
+      "capitals": [
+        10
+      ],
+      "techs": [
+        "Garncarstwo",
+        "Obróbka drewna",
+        "Gospodarka wodna",
+        "Wymiana"
+      ],
+      "built": {},
+      "praca": 0,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          2,
+          "Wojownik",
+          6,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          6
+        ],
+        [
+          4,
+          1,
+          "Wojownik",
+          13,
+          13
+        ],
+        [
+          5,
+          2,
+          "Łucznik",
+          12,
+          12
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          13,
+          12,
+          3
+        ]
+      ],
+      "grid": [
+        "PFPPHPHPPFHPPFHPPP",
+        "WFPWPWHWHPPWHPFPFF",
+        "WWPPHPHFPPPHHHWPPP",
+        "PWPFPHWWFFPPWPPHPH",
+        "PPHPPPFPFPFPHFPPPP",
+        "FPHWPPPPWFPHPHPPHF",
+        "HPFHPPFPFHPFWPPPPH",
+        "PFHWPPHHFWHPPPHHPH",
+        "FFFPFFPFFPPPHFHFPH",
+        "HPFHFWPHFPPPPFHPPP",
+        "PFHPPHFPPFPPPWWHPP",
+        "PPPPPPPFFPPFPPFPHF",
+        "WWPPPPFPHHHWPPPPPP",
+        "HPPFFFFFFHPHPPPFHW",
+        "HPWPFPWPWFHPPWPPPP",
+        "PPPHWWWHPPPPWFFHPP",
+        "HPPHPPPPPPFFPPPPPP",
+        "PPFPPPFPFPFFPPPPPH"
+      ],
+      "turns": 12,
+      "log": [
+        {
+          "turn": 1,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 2,
+              "toQ": 5,
+              "toR": 5
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 12,
+              "toR": 10
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 4,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              4,
+              8
+            ],
+            [
+              5,
+              12,
+              10
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 2,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 10,
+              "toR": 10
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 3,
+              "toR": 10
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              3,
+              10
+            ],
+            [
+              5,
+              10,
+              10
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 3,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 9,
+              "toR": 10
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 2,
+              "toR": 13
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              2,
+              13
+            ],
+            [
+              5,
+              9,
+              10
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 4,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 7,
+              "toR": 10
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 1,
+              "toR": 16
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              16
+            ],
+            [
+              5,
+              7,
+              10
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 5,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 6,
+              "toR": 10
+            },
+            {
+              "type": "move",
+              "unitId": 3,
+              "toQ": 1,
+              "toR": 17
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              6,
+              10
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 6,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 6,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              6,
+              8
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 7,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 8
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              5,
+              8
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 8,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 6
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              5,
+              6
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 9,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "move",
+              "unitId": 5,
+              "toQ": 5,
+              "toR": 5
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 10,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 11,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        },
+        {
+          "turn": 12,
+          "web": [
+            {
+              "type": "build",
+              "cityId": 10,
+              "buildingId": "Zwiadowca"
+            },
+            {
+              "type": "endTurn"
+            }
+          ],
+          "units": [
+            [
+              1,
+              5,
+              5
+            ],
+            [
+              2,
+              5,
+              5
+            ],
+            [
+              3,
+              1,
+              17
+            ],
+            [
+              5,
+              5,
+              5
+            ]
+          ],
+          "cities": 1,
+          "queues": {}
+        }
+      ]
+    }
+  ]
+}

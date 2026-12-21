@@ -1406,6 +1406,8 @@ pub struct PlayableGame {
     siege_battles_started: u32,
     /// R-RUSTPORT-P6-KAPITULACJA-Q1: raport ostatniego ticka oblezenia (faza Economy), poza `PlayableState`.
     last_siege_tick: crate::domain::siege_surrender::SiegeTickReport,
+    /// R-CLAUDE-TURA-AI-A-20261221: raport ostatniej fazy AI (`advance_turn`); nie jest czescia zapisu.
+    last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport,
 }
 
 impl PlayableGame {
@@ -1629,6 +1631,7 @@ impl PlayableGame {
             siege_battle: None,
             siege_battles_started: 0,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
+            last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
         };
         game.enqueue_turn_phases(1);
         Ok(game)
@@ -1647,6 +1650,7 @@ impl PlayableGame {
             siege_battle: None,
             siege_battles_started: 0,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
+            last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
         };
         game.enqueue_turn_phases(turn);
         game
@@ -1781,6 +1785,11 @@ impl PlayableGame {
     /// R-RUSTPORT-P6-KAPITULACJA-Q1: raport ostatniego ticka oblezenia (`advance_turn`, faza Economy).
     pub fn last_siege_tick(&self) -> &crate::domain::siege_surrender::SiegeTickReport {
         &self.last_siege_tick
+    }
+
+    /// R-CLAUDE-TURA-AI-A-20261221: raport ostatniej fazy AI (komendy planisty i wynik wykonawcy).
+    pub fn last_ai_phase(&self) -> &crate::domain::ai_turn_exec::AiPhaseReport {
+        &self.last_ai_phase
     }
 
     /// R-RUSTPORT-P6-K5LOOP-WIRING-B-Q1: trwajaca bitwa obleznicza (odczyt).
@@ -2124,6 +2133,11 @@ impl PlayableGame {
         let koniec_before = self.state.koniec_gry;
         let flag_before = self.state.gracz_kiedys_mial_miasto;
         let ever_owned_before = self.state.player_ever_owned_city.clone();
+        // R-CLAUDE-TURA-AI-A-20261221: faza AI zmienia jednostki, miasta i kolejki Pracy; niekompletna kolejka
+        // faz cofa tez te zmiany (brak polowicznego przejscia tury).
+        let units_before = self.state.units.clone();
+        let cities_before = self.state.cities.clone();
+        let city_prod_before = self.state.city_prod_by_city.clone();
         let mut phases = Vec::with_capacity(PHASE_COUNT);
         while let Some(entry) = self.phase_queue.peek_next() {
             if entry.turn() != current_turn {
@@ -2177,6 +2191,12 @@ impl PlayableGame {
                     }
                 }
             }
+            // R-CLAUDE-TURA-AI-A-20261221: tura AI (web `runWorldEndTurn`, faza AI `main.ts:40305-43050`):
+            // adapter stanu -> planista -> wykonawca (budowa, ruch, zalozenie miasta, koniec tury).
+            // Zakres i odstepstwa od weba: naglowek `ai_turn_exec.rs` (czesc B: atak, marsz, zakup, badania).
+            if entry.phase() == TurnPhase::Ai {
+                self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase(&mut self.state);
+            }
             // P6-UNIT-REPLACE-L3 (kryterium 3c): PUNKT PODPIECIA AI-zamiany jednostek (`ai_replace_*`)
             // na fazie TurnPhase::Ai. Galaz celowo nie wykonuje nic: stan ekonomii zamiany (skarbiec,
             // pule miast, stan jednostek) jest juz w PlayableState.economy (etap 2), ale brakuje
@@ -2189,6 +2209,9 @@ impl PlayableGame {
             self.state.gracz_kiedys_mial_miasto = flag_before;
             self.state.player_ever_owned_city = ever_owned_before;
             self.state.economy = economy_before;
+            self.state.units = units_before;
+            self.state.cities = cities_before;
+            self.state.city_prod_by_city = city_prod_before;
             return Err(PlayableError::TurnPhaseQueueIncomplete {
                 expected: PHASE_COUNT,
                 actual: phases.len(),
@@ -2505,6 +2528,7 @@ impl PlayableGame {
             siege_battle: None,
             siege_battles_started: body.siege_battles_started,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
+            last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
         };
         Ok((
             game,
@@ -2986,6 +3010,7 @@ mod unit_replace_error_tests {
             siege_battle: None,
             siege_battles_started: 0,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
+            last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
         };
         resumed.advance_turn().expect("tura po wczytaniu");
         let result = resumed.state.koniec_gry.expect("przegrana po wczytaniu");
