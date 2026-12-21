@@ -23,6 +23,8 @@
 //! - `isBuildAllowed` (availability re-check) is skipped: the planner chose the item from the same state in
 //!   the same phase. Naval units are refused (the planner treats `cityHasCoastOrRiver` as false too).
 //! - `mergeCompletedAiRecruitment` (auto-merge on the birth hex) and the `isGeneral` flag are not ported.
+//! - The `stockPaid` bookkeeping on the spawned unit (web `main.ts` ~39870) is not ported: the port keeps no
+//!   per-unit paid-stock record, so a unit disbanded later gets no stock refund.
 //! - Unit data drift: `data/units.json` is the byte copy of the older pin `91dc998a`; the web pin `07d2fbd72`
 //!   moved `Konnica` and `Jezdziec chinski` from the Bronze to the Iron era (different base price). The price
 //!   LOGIC (markers incl. the Zulu Impi recruitment discount, pace, difficulty) matches the pin code
@@ -59,7 +61,7 @@ use crate::domain::production_units::{
 };
 use crate::domain::recruitment::army_merge::UnitCostPace;
 use crate::domain::recruitment::manpower::{
-    can_afford_unit_manpower_empire, civ_manpower_mults, try_deduct_unit_spawn_costs_empire,
+    can_afford_unit_manpower_empire, civ_manpower_matrix_mults, try_deduct_unit_spawn_costs_empire,
     ManpowerCity,
 };
 use crate::domain::save_migrations::ARMY_STACK_LIMIT;
@@ -136,14 +138,17 @@ fn civ_key_of(state: &PlayableState, owner: PlayerId) -> &str {
         .map_or("", |p| p.civilization.as_str())
 }
 
-/// Web `effectiveGameDifficultyForOwner`: a city-state owner has its own difficulty
-/// (`_menuCityStateDifficulty`), every other owner the game difficulty.
+/// Web `effectiveGameDifficultyForOwner` (`main.ts:9557` -> `effectiveGameDifficultyForOwnerPure`,
+/// `effective-difficulty-for-owner.ts:8`): only a city-state TYPE COPY owner (`typCityCopyOwnerIds`) has the
+/// city-state difficulty (`_menuCityStateDifficulty`); every other owner, a simplified-diplomacy owner
+/// included, uses the game difficulty. Type copies are excluded from `ai_owner_list`, so in practice every
+/// buying owner pays by the game difficulty; the branch is kept for parity (and the override).
 fn owner_difficulty(state: &PlayableState, owner: PlayerId) -> Difficulty {
     let game = replace_difficulty_of(&state.params.difficulty).unwrap_or(Difficulty::Normal);
-    let is_city_state = state.start_plan.as_ref().is_some_and(|plan| {
-        plan.simplified_diplomacy_owners.contains(&owner)
-            || plan.pending_same_type_rival_owner_ids.contains(&owner)
-    });
+    let is_city_state = state
+        .start_plan
+        .as_ref()
+        .is_some_and(|plan| plan.typ_city_copy_owners.contains(&owner));
     if is_city_state {
         city_state_difficulty(
             game,
@@ -158,6 +163,15 @@ fn owner_difficulty(state: &PlayableState, owner: PlayerId) -> Difficulty {
     } else {
         game
     }
+}
+
+/// Web `civManpowerMultsForOwner(owner)` = `civManpowerMatrixMults(civKey)`: `(mp_max_proc, mp_koszt_jednostki_proc)`
+/// multipliers from the civ matrix (neutral 1.0 without a matrix row; both fields are 0 for all 15 civs at the
+/// pin, so today the result is (1, 1), but the matrix path is kept so a repin cannot drift silently).
+fn owner_manpower_mults(state: &PlayableState, owner: PlayerId) -> (f64, f64) {
+    let mults =
+        civ_manpower_matrix_mults(None, civ_matrix().map(|m| (m, civ_key_of(state, owner))));
+    (mults.max_mult, mults.cost_mult)
 }
 
 /// Web `civBonusyForOwnerId(owner)` restricted to the markers the price functions read
@@ -343,7 +357,7 @@ pub fn exec_ai_unit_purchase(
     };
     let owner_raw = i64::try_from(owner.get()).unwrap_or(i64::MAX);
     let epoch = owner_epoch(state, owner);
-    let (max_mult, cost_mult) = civ_manpower_mults(None);
+    let (max_mult, cost_mult) = owner_manpower_mults(state, owner);
     let mut mp_cities = manpower_cities(state);
     let recruiting = mp_cities
         .iter()
@@ -476,7 +490,7 @@ pub fn complete_ai_recruitment(state: &mut PlayableState, owners: &[PlayerId]) -
     let mut spawned = 0;
     for &owner in owners {
         let epoch = owner_epoch(state, owner);
-        let (max_mult, cost_mult) = civ_manpower_mults(None);
+        let (max_mult, cost_mult) = owner_manpower_mults(state, owner);
         let speed_bonus = civ_matrix().map_or(0.0, |matrix| {
             civ_matrix_param(
                 matrix,

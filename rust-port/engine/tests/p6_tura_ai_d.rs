@@ -463,6 +463,45 @@ fn zulu_impi_price_includes_the_recruitment_discount() {
     assert_eq!(unit_gold_cost(&state, ai(), "Impi"), Some(12.0));
 }
 
+/// Web `effectiveGameDifficultyForOwnerPure`: only `typCityCopyOwnerIds` gets the city-state difficulty. A
+/// simplified-diplomacy owner (or a pending same-type rival) that is not a type copy pays by the GAME difficulty.
+#[test]
+fn only_type_copy_owner_pays_city_state_difficulty() {
+    for difficulty in ["easy", "normal", "hard"] {
+        let mut plain = base_state();
+        plain.params.difficulty = difficulty.to_owned();
+        let plain_price = unit_gold_cost(&plain, ai(), "Wojownik").unwrap();
+
+        let register = |apply: &dyn Fn(&mut civ_engine::domain::playable::PlayableStartPlan)| {
+            let mut state = plain.clone();
+            let mut plan =
+                civ_engine::domain::playable::PlayableStartPlan::from_cluster_plan(pos(1, 1), None);
+            apply(&mut plan);
+            state.start_plan = Some(plan);
+            unit_gold_cost(&state, ai(), "Wojownik").unwrap()
+        };
+        let simplified = register(&|plan| plan.simplified_diplomacy_owners.push(ai()));
+        let pending = register(&|plan| plan.pending_same_type_rival_owner_ids.push(ai()));
+        let copy = register(&|plan| plan.typ_city_copy_owners.push(ai()));
+        assert_eq!(
+            simplified, plain_price,
+            "simplified-diplomacy owner {difficulty}"
+        );
+        assert_eq!(pending, plain_price, "pending same-type rival {difficulty}");
+        if difficulty == "normal" {
+            assert_eq!(
+                copy, plain_price,
+                "city-state level equals game level on normal"
+            );
+        } else {
+            assert_ne!(
+                copy, plain_price,
+                "type copy must use the inverted level ({difficulty})"
+            );
+        }
+    }
+}
+
 #[test]
 fn gold_price_of_unknown_unit_is_none() {
     let state = buyer_state(0.0, "Wojownik");
