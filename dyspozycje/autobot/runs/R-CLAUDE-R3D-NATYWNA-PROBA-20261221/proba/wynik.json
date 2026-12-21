@@ -1,0 +1,44 @@
+{
+  "points": {},
+  "before": {
+    "toggle": {
+      "disabled": true,
+      "view": "2d",
+      "text": "3D view"
+    },
+    "mapView": {
+      "ok": {
+        "available": false,
+        "view": "2d",
+        "stored": null
+      }
+    },
+    "x": {
+      "map3d": null,
+      "raw": {
+        "windows": [
+          {
+            "id": 2097153,
+            "name": "civ-desktop",
+            "mapped": false,
+            "x": 10,
+            "y": 10,
+            "w": 10,
+            "h": 10
+          },
+          {
+            "id": 2097155,
+            "name": "Civ The Game",
+            "mapped": true,
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 800
+          }
+        ],
+        "focus": null
+      }
+    }
+  },
+  "error": "Error: Command failed: python3 -I /tmp/claude-0/s/652261097068/op-nat-wt/src-tauri/frontend-v2/tools/native-harness/gpu3d-x11.py close Civ The Game - 3D map\nbrak okna: Civ The Game - 3D map\n"
+}

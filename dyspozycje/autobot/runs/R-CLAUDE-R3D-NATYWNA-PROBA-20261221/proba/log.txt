@@ -1,0 +1,19 @@
+2026-12-21T21:20:46.974Z webdriver session 998b464c-8229-4256-acb5-ec35c2a9cd65
+2026-12-21T21:20:49.408Z uchwyty webview: ["page-EC6C05FF-DA57-4049-881E-AD94CFBF5022","page-F75C4967-3853-47D1-8C1C-47F62CA43FC2"] main=page-F75C4967-3853-47D1-8C1C-47F62CA43FC2
+2026-12-21T21:20:49.675Z PRZED: {"disabled":true,"view":"2d","text":"3D view"} get_map_view={"ok":{"available":false,"view":"2d","stored":null}} map3d=null
+2026-12-21T21:20:49.873Z zrzut 00-przed.png md5=b45bca351224cc3545ea8ee27bd3b64c
+2026-12-21T21:20:49.883Z create_session: {"err":"invalid args `request` for command `engine_command`: missing field `contractVersion`"}
+2026-12-21T21:20:55.497Z klik -> 3D (wstępny): przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d=null
+2026-12-21T21:20:57.129Z klik -> 2D: przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d=null
+2026-12-21T21:20:58.765Z klik -> 3D: przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d=null
+2026-12-21T21:20:58.912Z zrzut 01-po-3d.png md5=b45bca351224cc3545ea8ee27bd3b64c
+2026-12-21T21:20:58.990Z BŁĄD: Error: Command failed: python3 -I /tmp/claude-0/s/652261097068/op-nat-wt/src-tauri/frontend-v2/tools/native-harness/gpu3d-x11.py close Civ The Game - 3D map
+brak okna: Civ The Game - 3D map
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at x11 (file:///tmp/claude-0/s/652261097068/op-nat-wt/src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.mjs:17:23)
+    at file:///tmp/claude-0/s/652261097068/op-nat-wt/src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.mjs:55:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
