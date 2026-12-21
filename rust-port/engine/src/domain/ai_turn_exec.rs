@@ -10,52 +10,50 @@
 //! ## Co robi ta czesc (A)
 //! - lista wlascicieli AI w kolejnosci weba, bez miast-kopii typu (`typ_city_copy_owners`: web ma dla nich
 //!   osobna sciezke `decideDefensiveCopyTurn`, czesc B/C);
-//! - adapter: mapa sesji -> `AiMap`, jednostki (typ z `economy.units`), miasta (budynki ze `stores`,
-//!   kolejka z `city_prod_by_city`), katalog produkcji z prawdziwych danych (`buildings.json`,
-//!   `units.json`) zamiast zabawkowej listy planisty;
-//! - wykonawca: `Build` (budynek -> kolejka Pracy miasta jak web `enqueue`; jednostka -> NIE do kolejki
-//!   Pracy, web kupuje ja ze skarbca - to czesc B), `Move` (jeden krok ruchem modelu gracza, koszt terenu
-//!   i limit stosu jak u czlowieka), `FoundCityAt` (afordancja jak `evaluateFoundCityAffordance`:
-//!   Praca + miasto-zrodlo o ludnosci >= 3), `EndTurn` (nic).
+//! - decyzje: [`crate::domain::ai_turn_core::decide_ai_turn_core`] (port `decideAITurnCore`: budowa, zakladanie
+//!   miast, zbiorka armii, zwiadowcy, patrol; parytet z webem na wektorach `p6_tura_ai_a`);
+//! - wykonawca: `Build` (budynek -> kolejka Pracy miasta jak web `enqueue`; jednostka -> NIE do kolejki Pracy, web
+//!   kupuje ja ze skarbca - to czesc B), `Move` (jak `executeAiCityMove`: trasa, przyciecie do budzetu ruchu i do
+//!   limitu stosu, ruch = 0 po marszu), `FoundCityAt` (afordancja jak `evaluateFoundCityAffordance`: Praca +
+//!   miasto-zrodlo o ludnosci >= 3), `EndTurn` (nic).
 //!
 //! ## Jawne odstepstwa od weba (NIE parytet; do czesci B/C)
-//! 1. Planista (`ai_turn.rs`, ~1450 l.) to uproszczony planista v0.1, a nie `decideAITurnCore` (`ai.ts`,
-//!    7847 l.): brak ekspansji klastrowej, ulepszen terenu, kampanii wodza, marszu wojennego, mgly per
-//!    wlasciciel (pelna widocznosc - jawnie), `foundCityAt` wybiera heks wlasna heurystyka.
-//! 2. `Move` planisty to PIERWSZY KROK trasy (kontrakt Spec-AI v0.1), web podaje cel i wykonuje trase do
-//!    wyczerpania budzetu ruchu w jednej komendzie (`truncatePathWithinBudget`).
-//! 3. `Attack` i wejscie na heks obcej jednostki/miasta: poza zakresem (czesc B) - komenda jest liczona jako
+//! 1. Odstepstwa planisty (wojna, `canAfford`, `territoryNodes`, profil cywilizacji, wioski, epoka): naglowek
+//!    `ai_turn_core.rs`. Stary uproszczony planista v0.1 (`ai_turn.rs`) nie jest juz uzywany w fazie AI.
+//! 2. `Attack` i wejscie na heks obcej jednostki/miasta: poza zakresem (czesc B) - komenda jest liczona jako
 //!    `deferred`, stan sie nie zmienia.
-//! 4. Produkcja jednostek (zakup za skarbiec) i badania: czesc B. Stan sesji nie symuluje ekonomii miast,
+//! 3. Produkcja jednostek (zakup za skarbiec) i badania: czesc B. Stan sesji nie symuluje ekonomii miast,
 //!    wiec ludnosc nie rosnie, a kolejki Pracy sie nie koncza (znana luka calego portu, nie tej czesci):
 //!    AI nie zalozy drugiego miasta, dopoki ludnosc miasta-zrodla < 3.
-//! 5. Barbarzyncy i bitwy w trakcie tury AI: poza zakresem.
+//! 4. Barbarzyncy i bitwy w trakcie tury AI: poza zakresem.
 //!
 //! RNG: planista jest deterministyczny, wykonawca nie losuje (web: `Math.random` w fazie AI tylko poza
 //! decyzjami: id rekrutow, rzut klastra PM `hard`, barbarzyncy).
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::OnceLock;
 
 use crate::data::buildings_tech::parse_buildings;
 use crate::data::economy_society::parse_miasto_params;
 use crate::data::units_combat::parse_units;
+use crate::domain::ai_move_range::truncate_path_within_budget;
 use crate::domain::ai_turn::{
-    plan_ai_turn, AiCity, AiCommand, AiMap, AiTurnInput, AiTurnOptions, AiUnit, HexCoord, MapTile,
+    AiCity, AiCommand, AiMap, AiTurnInput, AiTurnOptions, AiUnit, HexCoord, MapTile,
     ProductionItem as AiItem, Terrain, UnitKind,
 };
+use crate::domain::ai_turn_core::decide_ai_turn_core;
 use crate::domain::army_follow_auto_merge::{trim_path_to_stack_room, FollowAutoMergeUnit};
 use crate::domain::city_capture_apply::PlayableCityProduction;
 use crate::domain::city_names::pick_next_city_name;
 use crate::domain::pathfinding::can_unit_occupy_city_hex;
-use crate::domain::pathfinding::ruch_jednostek::{execute_march_step_occ, PlannedMarchDest};
+use crate::domain::pathfinding::ruch_jednostek::{
+    compute_path, end_blocked_keys, terrain_move_cost,
+};
 use crate::domain::playable::{
     PlayableCity, PlayableState, PlayableTerrain, FOUNDING_CITY_POPULATION,
 };
 use crate::domain::playable_map_gen::session_city_name_pools;
-use crate::domain::playable_movement::{
-    city_hex_refs, occupied_for_move, per_turn_move_for_unit, PlayableMoveModel,
-};
+use crate::domain::playable_movement::{city_hex_refs, occupied_for_move, PlayableMoveModel};
 use crate::domain::production_queue::enqueue;
 use crate::domain::production_units::{
     AvailabilityContext, BuildingCostRow, CityProduction, ProductionData, UnitCostRow,
@@ -396,7 +394,9 @@ fn exec_build(state: &mut PlayableState, owner: PlayerId, city_id: CityId, item_
     true
 }
 
-/// Web `move` (`main.ts:42434`) w zakresie czesci A: jeden krok trasy modelem ruchu gracza.
+/// Web `move` (`main.ts:42434`, `executeAiCityMove`): trasa do celu, przyciecie do budzetu ruchu
+/// (`truncatePathWithinBudget`), przyciecie do limitu stosu (`trimPathToStackRoom`), jednostka staje na
+/// ostatnim heksie, a jej ruch spada do 0 (jedna komenda = caly marsz tury).
 fn exec_move(
     state: &mut PlayableState,
     owner: PlayerId,
@@ -422,26 +422,44 @@ fn exec_move(
     let occ = occupied_for_move(state, owner_i64(owner), &[uid]);
     let cities = city_hex_refs(state);
     let owner_raw = owner_i64(owner);
-    let can_occupy = move |q: i32, r: i32| can_unit_occupy_city_hex(owner_raw, q, r, &cities);
-    let dest = PlannedMarchDest {
-        dest_q: f64::from(to_q),
-        dest_r: f64::from(to_r),
-        attack_unit_id: None,
-        general_target_id: None,
-    };
-    let result = execute_march_step_occ(
+    let full = compute_path(
         &mover,
-        &dest,
         &model.mapa,
-        &occ,
-        None,
-        mover.ruch_left,
-        &can_occupy,
-        per_turn_move_for_unit(&mover),
-        None,
+        f64::from(to_q),
+        f64::from(to_r),
+        &occ.blocked,
         None,
     );
-    if !result.ok || result.move_path.is_empty() {
+    let full64: Vec<(i64, i64)> = full
+        .iter()
+        .map(|&(q, r)| (i64::from(q), i64::from(r)))
+        .collect();
+    let costs: HashMap<(i64, i64), f64> = full
+        .iter()
+        .filter_map(|&(q, r)| {
+            model
+                .mapa
+                .get((q, r))
+                .map(|hex| ((i64::from(q), i64::from(r)), terrain_move_cost(hex)))
+        })
+        .collect();
+    if full.is_empty() || !can_unit_occupy_city_hex(owner_raw, to_q, to_r, &cities) {
+        return false;
+    }
+    let mut cut = truncate_path_within_budget(&full64, mover.ruch_left, &costs);
+    // Web `executeAiCityMove`: tylko przy skroceniu trasy budzetem heksy konca na zajetych / przejsciowych
+    // (`endBlockedKeys`) sa odcinane; pelna trasa konczy sie na celu (laczenie ze stosem wlasnych).
+    if cut.len() < full64.len() {
+        let end_blocked = end_blocked_keys(&occ);
+        while let Some(&(q, r)) = cut.last() {
+            if end_blocked.contains(&(q as i32, r as i32)) {
+                cut.pop();
+            } else {
+                break;
+            }
+        }
+    }
+    if cut.is_empty() {
         return false;
     }
     let all_units: Vec<FollowAutoMergeUnit> = model
@@ -464,30 +482,16 @@ fn exec_move(
         follow_general: false,
         is_general: false,
     }];
-    let path = trim_path_to_stack_room(
-        &all_units,
-        &moving,
-        &result.move_path,
-        |key| (i64::from(key.0), i64::from(key.1)),
-        ARMY_STACK_LIMIT,
-    );
+    let path = trim_path_to_stack_room(&all_units, &moving, &cut, |key| *key, ARMY_STACK_LIMIT);
     let Some(last) = path.last().copied() else {
         return false;
     };
-    let cost = if path.len() == result.move_path.len() {
-        result.cost
-    } else {
-        // Przyciecie do limitu stosu: koszt liczony tylko dla pozostalej trasy nie jest tu potrzebny -
-        // jednostka zostaje (web: pusta/przycieta trasa = AI nie wykonuje takiego ruchu).
-        return false;
-    };
-    let Some(to) = position_of(last.0, last.1) else {
+    let Some(to) = position_of(last.0 as i32, last.1 as i32) else {
         return false;
     };
     if let Some(unit) = state.units.iter_mut().find(|unit| unit.id == uid) {
         unit.position = to;
-        let left = (unit.movement.get() - cost).max(0.0);
-        unit.movement = crate::domain::playable::MovementPoints::new(left);
+        unit.movement = crate::domain::playable::MovementPoints::new(0.0);
     }
     true
 }
@@ -612,11 +616,10 @@ pub fn execute_ai_commands(
 pub fn run_ai_phase(state: &mut PlayableState) -> AiPhaseReport {
     let mut phase = AiPhaseReport::default();
     for owner in ai_owner_list(state) {
-        let input = build_ai_turn_input(state, owner);
-        let plan = plan_ai_turn(&input);
+        let commands = decide_ai_turn_core(state, owner);
         phase
             .owners
-            .push(execute_ai_commands(state, owner, plan.commands()));
+            .push(execute_ai_commands(state, owner, &commands));
     }
     phase
 }
