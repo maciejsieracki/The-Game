@@ -2545,8 +2545,8 @@
         "tekst": "Rzadkie połączenie przewagi nad włócznikami i kawalerią — bonus vs Mount 50% dzieli tylko z Włócznikiem sumeryjskim, a vs Spearman 15% z pięcioma innymi jednostkami partii."
       },
       {
-        "tytul": "110 zdrowia — remis z Wojownikiem Sherden",
-        "tekst": "Taką samą wytrzymałość ma Wojownik Sherden — nie jest to unikalna wartość."
+        "tytul": "Bazowe zdrowie 28",
+        "tekst": "Wojownik mykeński ma 28 bazowych punktów zdrowia. Wojownik Sherden ma bazowo tyle samo: 28."
       },
       {
         "tytul": "Awans na mieczownika",
@@ -2618,8 +2618,8 @@
         "tekst": "Rydwan mykeński ma obronę 6, tyle samo co Włócznik sumeryjski; Rydwan egipski i sumeryjski mają po 8."
       },
       {
-        "tytul": "180 zdrowia — remis z Rydwanem egipskim",
-        "tekst": "Tyle samo punktów zdrowia ma Rydwan egipski — nie jest to unikalna wartość."
+        "tytul": "Bazowe zdrowie 104",
+        "tekst": "Rydwan mykeński ma 104 bazowe punkty zdrowia, a Rydwan egipski ma bazowo 112."
       },
       {
         "tytul": "Bonus vs Distance/Slinger 50%",
@@ -2833,8 +2833,8 @@
     "Opis": "Chiński rydwan bojowy dynastii Shang, mobilna jednostka uderzeniowa wspierana silnym uderzeniem.",
     "Top3": [
       {
-        "tytul": "190 zdrowia — remis z Rydwanem sumeryjskim",
-        "tekst": "Najwyższa wytrzymałość w partii, dzielona wyłącznie z Rydwanem sumeryjskim."
+        "tytul": "Bazowe zdrowie 120",
+        "tekst": "Rydwan Shang ma 120 bazowych punktów zdrowia, a Rydwan sumeryjski ma bazowo 112."
       },
       {
         "tytul": "Obrona 10",
