@@ -1,24 +1,15 @@
-# mutation-proof — river-orphan-flags-test (RIVFIX1 r2)
+# Dowód mutacji r3 — river-orphan-flags-test (szybki test jednostkowy)
 
-Cel wg dispatchu: test MA być czerwony, gdy wyłączyć clearUnreachedRiverFlags (gen-helpers.ts).
+Test: gra/tools/river-orphan-flags-test.cjs (syntetyczna mapa 8x6, wywołanie wyeksportowanego `clearUnreachedRiverFlags`).
 
-Mutacja: sed wyłącza wszystkie 3 wywołania clearUnreachedRiverFlags (ensureRiverOutlets, finalizeRiverArraysInPlace,
-enforceRiverTreeParentRatio). Źródło przywracane z kopii i sprawdzane `git diff --stat -- src/` (puste).
+| Wariant | Wynik | Czas |
+|---|---|---|
+| Bez mutacji (kod z `export`) | WYNIK: 9 pass / 0 fail, exit 0 | 0,115 s |
+| MUTACJA: `return;` jako pierwsza instrukcja ciała `clearUnreachedRiverFlags` (kopia pliku w gra/src/map/gen-helpers.ts, oryginał zachowany w scratchpad i przywrócony `cp`) | WYNIK: 6 pass / 3 fail, exit 1; FAIL: (a) pojedyncza sierota 6,4; (a) sierota 1,4; (a) sierota 2,4 | 0,119 s |
+| Po przywróceniu | WYNIK: 9 pass / 0 fail, exit 0 | 0,115 s |
 
-## Wynik: NIE OSIĄGNIĘTO (test NIE jest czerwony po mutacji)
+Po przywróceniu `git diff --stat -- gra/src` = `gra/src/map/gen-helpers.ts | 1 insertion(+), 1 deletion(-)` (wyłącznie słowo `export`).
 
-Wyniki (surowe logi w /tmp/rivfix1/):
-- mutation-orphan.log: stara definicja (zasięg od dowolnej trasy): 9/0 PASS po mutacji.
-- mutation-orphan3.log: zasięg od ujść (buildOceanReachableRiverHexKeys), 8 map: 9/0 PASS po mutacji.
-- mutation-orphan4.log: jw. + Wyspy 123 medium/high (przypadek sierot z 10-operator-claude.md r1): 11/0 PASS po mutacji.
-- sweep-mut.log: 18 konfiguracji (Ziemia, Wyspy, Kontynenty, Pangea, 168×120 i 84×60, ziarna 7/42/123): sieroty=0 wszędzie po mutacji.
-
-Wniosek: po wyłączeniu clearUnreachedRiverFlags stan końcowy mapy nie ma flagi rzeki poza trasą i poza zasięgiem od ujść
-na żadnej z testowanych konfiguracji. Osobna funkcja clearStrayWaterRiverMarks (ta sama faza, czyści znaczniki wodne poza
-trasami) zdejmuje te same wąsy. Instrumentacja (clr-count.log) pokazuje, że wywołania czyszczące usuwają setki znaczników
-na mapach z Wyspami, ale ta liczba obejmuje też clearStrayWaterRiverMarks (instrumentacja nie rozdziela obu funkcji).
-Efekt samego clearUnreachedRiverFlags na stan końcowy nie został wykazany.
-
-Test pozostaje w repo jako strażnik niezmiennika stanu końcowego (zielony na kandydacie po scaleniu), ale NIE spełnia
-kryterium „czerwony po mutacji”. Decyzja (test jako strażnik bez dowodu mutacji vs. szukanie konfiguracji, w której
-clearUnreachedRiverFlags ma efekt) należy do orkiestratora.
+Przypadki (b) heks na trasie i (c) wąs osiągalny z trasy zostają zielone także po mutacji — słusznie (funkcja ich nie rusza);
+chronią przed nadgorliwym czyszczeniem (np. mutacja „czyść wszystko” zaczerwieni (b)/(c)).
+Stary wolny sweep 18/10 konfiguracji: `node tools/river-orphan-flags-test.cjs --sweep` (domyślnie wyłączony, poza bramkami; wg r2 NIE czerwieni się po tej mutacji).
