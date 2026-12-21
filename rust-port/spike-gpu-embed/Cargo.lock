@@ -3221,6 +3221,7 @@ dependencies = [
  "tauri-build",
  "wgpu",
  "windows 0.61.3",
+ "x11-dl",
 ]
 
 [[package]]
