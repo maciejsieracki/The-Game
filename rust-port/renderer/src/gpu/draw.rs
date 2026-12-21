@@ -1019,6 +1019,43 @@ pub fn render_batches_with(
     clear_color: [f64; 4],
     effects: &FrameEffects,
 ) -> Result<RgbaImage, GpuError> {
+    let color = render_batches_with_target(
+        ctx,
+        width,
+        height,
+        batches,
+        camera,
+        lights,
+        clear_color,
+        effects,
+    )?;
+    read_texture_rgba8(ctx, &color, width, height)
+}
+
+/// [`render_batches_with`] without the readback: returns the submitted
+/// `width × height` colour target ([`MESH_TARGET_FORMAT`], sRGB-encoded bytes
+/// in a plain `Rgba8Unorm` texture) so a caller can present it on the GPU
+/// (`copy_texture_to_texture` or sampling). Usages: `RENDER_ATTACHMENT`,
+/// `COPY_SRC`, `TEXTURE_BINDING` (R-CLAUDE-R3D-OKNO-B).
+///
+/// # Errors
+///
+/// As [`render_batches_with`], except [`GpuError::Readback`].
+#[allow(
+    clippy::too_many_lines,
+    clippy::cast_possible_truncation,
+    clippy::too_many_arguments
+)]
+pub fn render_batches_with_target(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    batches: &[MeshBatch],
+    camera: &PickCamera,
+    lights: &SceneLights,
+    clear_color: [f64; 4],
+    effects: &FrameEffects,
+) -> Result<wgpu::Texture, GpuError> {
     check_size(ctx, width, height)?;
     if let Some(s) = &effects.shadow {
         check_size(ctx, s.map_size, s.map_size)?;
@@ -1031,7 +1068,9 @@ pub fn render_batches_with(
         width,
         height,
         MESH_TARGET_FORMAT,
-        wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        wgpu::TextureUsages::RENDER_ATTACHMENT
+            | wgpu::TextureUsages::COPY_SRC
+            | wgpu::TextureUsages::TEXTURE_BINDING,
     );
     let color_view = color.create_view(&wgpu::TextureViewDescriptor::default());
     let depth = target_texture(
@@ -1228,8 +1267,7 @@ pub fn render_batches_with(
         }
     }
     ctx.queue.submit([encoder.finish()]);
-
-    read_texture_rgba8(ctx, &color, width, height)
+    Ok(color)
 }
 
 #[cfg(test)]
