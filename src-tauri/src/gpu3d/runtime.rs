@@ -17,7 +17,7 @@ use civ_renderer::gpu::{wgpu, GpuContext, MeshBatch, RgbaImage};
 use serde::Serialize;
 
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
-use super::present::{PresentOutcome, Presenter};
+use super::present::{PresentOutcome, PresentPath, Presenter};
 use super::scene::{SessionScene, CLEAR_COLOR};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 
@@ -145,6 +145,7 @@ struct World {
     scene: Option<SessionScene>,
     objects: Vec<MeshBatch>,
     image: Option<RgbaImage>,
+    texture: Option<wgpu::Texture>,
 }
 
 impl World {
@@ -159,13 +160,51 @@ impl World {
         Ok(())
     }
 
-    fn render(&mut self, ctx: &GpuContext, size: (u32, u32)) -> Result<(), String> {
-        let image = match &self.scene {
-            Some(scene) => scene.render(ctx, size.0, size.1, &self.objects)?,
-            None => solid_frame(size.0, size.1),
-        };
-        self.image = Some(image);
+    /// Renders the next frame and hands it to `presenter`: on the GPU-copy
+    /// path the offscreen texture stays on the GPU (no readback); on the
+    /// readback path (or before a session exists) RGBA bytes are uploaded.
+    fn render(
+        &mut self,
+        ctx: &GpuContext,
+        size: (u32, u32),
+        presenter: &mut Presenter,
+    ) -> Result<(), String> {
+        match &self.scene {
+            Some(scene) if presenter.path() == PresentPath::GpuCopy => {
+                let texture = scene.render_texture(ctx, size.0, size.1, &self.objects)?;
+                presenter.set_texture(texture.clone());
+                self.texture = Some(texture);
+                self.image = None;
+            }
+            Some(scene) => {
+                let image = scene.render(ctx, size.0, size.1, &self.objects)?;
+                presenter.upload(ctx, &image);
+                self.image = Some(image);
+                self.texture = None;
+            }
+            None => {
+                let image = solid_frame(size.0, size.1);
+                presenter.upload(ctx, &image);
+                self.image = Some(image);
+                self.texture = None;
+            }
+        }
         Ok(())
+    }
+
+    /// The last frame as RGBA bytes (reads the GPU texture back when the
+    /// GPU-copy path rendered it; only the autopilot report needs this).
+    fn last_image(&self, ctx: &GpuContext) -> Option<RgbaImage> {
+        if let Some(texture) = &self.texture {
+            return civ_renderer::gpu::read_texture_rgba8(
+                ctx,
+                texture,
+                texture.width(),
+                texture.height(),
+            )
+            .ok();
+        }
+        self.image.clone()
     }
 }
 
@@ -216,6 +255,7 @@ fn thread_main(args: ThreadArgs) {
         scene: None,
         objects: Vec::new(),
         image: None,
+        texture: None,
     };
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -255,11 +295,8 @@ fn thread_main(args: ThreadArgs) {
                 presenter.resize(&ctx, target.0, target.1);
             }
             let t0 = Instant::now();
-            match world.render(&ctx, target) {
+            match world.render(&ctx, target, &mut presenter) {
                 Ok(()) => {
-                    if let Some(image) = &world.image {
-                        presenter.upload(&ctx, image);
-                    }
                     state.frame_ready();
                     with_stats(&stats, |s| {
                         s.renders += 1;
@@ -294,7 +331,7 @@ fn thread_main(args: ThreadArgs) {
         }
         if let Some(pilot) = &autopilot {
             if autopilot_frames >= pilot.frames {
-                finish_autopilot(pilot, &world, &stats, started);
+                finish_autopilot(pilot, world.last_image(&ctx), &stats, started);
                 break 'frames;
             }
         }
@@ -317,7 +354,7 @@ fn thread_main(args: ThreadArgs) {
 /// Writes the last offscreen frame and the stats of an autopilot run.
 fn finish_autopilot(
     pilot: &Autopilot,
-    world: &World,
+    image: Option<RgbaImage>,
     stats: &Arc<Mutex<LoopStats>>,
     started: Instant,
 ) {
@@ -328,7 +365,7 @@ fn finish_autopilot(
         ));
     }
     let png = pilot.out_dir.join("gpu3d-frame.png");
-    match &world.image {
+    match &image {
         Some(image) => match image.save_png(&png) {
             Ok(()) => log_line(&format!("autopilot: frame saved to {}", png.display())),
             Err(e) => log_line(&format!("autopilot: PNG failed: {e}")),

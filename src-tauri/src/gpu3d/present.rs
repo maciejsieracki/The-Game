@@ -1,11 +1,18 @@
-//! Presentation of a rendered RGBA frame on a window surface.
+//! Presentation of a rendered frame on a window surface.
 //!
-//! The renderer's `render_world` draws offscreen and returns display-ready
-//! (sRGB encoded) RGBA8 bytes. [`Presenter`] uploads those bytes to a texture
-//! and draws them as one full-screen triangle into the swap-chain frame. The
-//! texture format follows the surface format (sRGB view for an sRGB surface),
-//! so the bytes reach the screen unchanged. Rendering straight into the surface
-//! view (no readback) is the follow-up of the renderer topic (OKNO-B).
+//! Default path ([`PresentPath::GpuCopy`], R-CLAUDE-R3D-OKNO-B): the renderer
+//! draws into an offscreen `Rgba8Unorm` texture holding display-ready (sRGB
+//! encoded) bytes and the frame is copied into the swap-chain texture with
+//! `copy_texture_to_texture`, without leaving the GPU. A copy keeps the bytes
+//! as they are, so it is used only for a surface of `Rgba8Unorm` or
+//! `Rgba8UnormSrgb` (the sRGB variant only differs in how a shader would read
+//! the bytes; the display shows the stored bytes either way) that allows
+//! `COPY_DST`.
+//!
+//! Fallback ([`PresentPath::Readback`]): any other surface (e.g. `Bgra8*`,
+//! which no copy can convert to): the frame is read back to RAM, uploaded to a
+//! texture whose format follows the surface format and drawn as one
+//! full-screen triangle ([`Blitter`]).
 
 use civ_renderer::gpu::{wgpu, GpuContext, RgbaImage};
 
@@ -44,6 +51,47 @@ pub enum PresentOutcome {
     Presented,
     /// Not presented (reason); the surface was reconfigured when needed.
     Skipped(&'static str),
+}
+
+/// How a rendered frame reaches the swap chain.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PresentPath {
+    /// GPU-only: `copy_texture_to_texture` from the offscreen frame.
+    GpuCopy,
+    /// Fallback: readback to RAM, upload and blit.
+    Readback,
+}
+
+/// Path for a surface of `format` whose capabilities allow `usages`.
+#[must_use]
+pub fn choose_path(format: wgpu::TextureFormat, usages: wgpu::TextureUsages) -> PresentPath {
+    if usages.contains(wgpu::TextureUsages::COPY_DST)
+        && format.remove_srgb_suffix() == wgpu::TextureFormat::Rgba8Unorm
+    {
+        PresentPath::GpuCopy
+    } else {
+        PresentPath::Readback
+    }
+}
+
+/// Records a copy of the top-left `width` x `height` texels of `src` into
+/// `dst` (copy-compatible formats, see [`choose_path`]).
+pub fn encode_copy(
+    encoder: &mut wgpu::CommandEncoder,
+    src: &wgpu::Texture,
+    dst: &wgpu::Texture,
+    width: u32,
+    height: u32,
+) {
+    encoder.copy_texture_to_texture(
+        src.as_image_copy(),
+        dst.as_image_copy(),
+        wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+    );
 }
 
 /// Texture format that shows RGBA8 display bytes unchanged on `surface`.
@@ -240,11 +288,13 @@ impl Blitter {
     }
 }
 
-/// A configured window surface plus its blit pipeline.
+/// A configured window surface plus its presentation path.
 pub struct Presenter {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
+    path: PresentPath,
     blitter: Blitter,
+    texture: Option<wgpu::Texture>,
 }
 
 impl Presenter {
@@ -270,12 +320,18 @@ impl Presenter {
         if caps.present_modes.contains(&wgpu::PresentMode::Fifo) {
             config.present_mode = wgpu::PresentMode::Fifo;
         }
+        let path = choose_path(config.format, caps.usages);
+        if path == PresentPath::GpuCopy {
+            config.usage |= wgpu::TextureUsages::COPY_DST;
+        }
         surface.configure(&ctx.device, &config);
         let blitter = Blitter::new(&ctx.device, config.format);
         Ok(Self {
             surface,
             config,
+            path,
             blitter,
+            texture: None,
         })
     }
 
@@ -283,12 +339,13 @@ impl Presenter {
     #[must_use]
     pub fn describe(&self) -> String {
         format!(
-            "{}x{} format={:?} present_mode={:?} alpha_mode={:?}",
+            "{}x{} format={:?} present_mode={:?} alpha_mode={:?} path={:?}",
             self.config.width,
             self.config.height,
             self.config.format,
             self.config.present_mode,
-            self.config.alpha_mode
+            self.config.alpha_mode,
+            self.path
         )
     }
 
@@ -308,14 +365,27 @@ impl Presenter {
         (self.config.width, self.config.height)
     }
 
-    /// Uploads a new frame (the next [`Self::present`] shows it).
+    /// The presentation path chosen for this surface.
+    #[must_use]
+    pub const fn path(&self) -> PresentPath {
+        self.path
+    }
+
+    /// Uploads a new frame (readback path; the next [`Self::present`] shows it).
     pub fn upload(&mut self, ctx: &GpuContext, image: &RgbaImage) {
+        self.texture = None;
         self.blitter.upload(ctx, image);
+    }
+
+    /// Sets the offscreen frame texture (GPU-copy path; the next
+    /// [`Self::present`] copies it into the swap chain).
+    pub fn set_texture(&mut self, texture: wgpu::Texture) {
+        self.texture = Some(texture);
     }
 
     /// Draws the uploaded frame into the next swap-chain texture and presents it.
     pub fn present(&mut self, ctx: &GpuContext) -> PresentOutcome {
-        if !self.blitter.has_frame() {
+        if self.texture.is_none() && !self.blitter.has_frame() {
             return PresentOutcome::Skipped("no frame uploaded yet");
         }
         let frame = match self.surface.get_current_texture() {
@@ -329,15 +399,24 @@ impl Presenter {
             wgpu::CurrentSurfaceTexture::Occluded => return PresentOutcome::Skipped("occluded"),
             _ => return PresentOutcome::Skipped("other get_current_texture status"),
         };
-        let view = frame
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
         let mut encoder = ctx
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("gpu3d present"),
             });
-        self.blitter.encode(&mut encoder, &view);
+        match &self.texture {
+            Some(src) if self.path == PresentPath::GpuCopy => {
+                let width = src.width().min(frame.texture.width());
+                let height = src.height().min(frame.texture.height());
+                encode_copy(&mut encoder, src, &frame.texture, width, height);
+            }
+            _ => {
+                let view = frame
+                    .texture
+                    .create_view(&wgpu::TextureViewDescriptor::default());
+                self.blitter.encode(&mut encoder, &view);
+            }
+        }
         ctx.queue.submit(Some(encoder.finish()));
         ctx.queue.present(frame);
         PresentOutcome::Presented
@@ -365,6 +444,96 @@ mod tests {
             width,
             height,
             data,
+        }
+    }
+
+    #[test]
+    fn path_is_gpu_copy_for_rgba8_surfaces_with_copy_dst_only() {
+        let copy = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_DST;
+        for f in [
+            wgpu::TextureFormat::Rgba8Unorm,
+            wgpu::TextureFormat::Rgba8UnormSrgb,
+        ] {
+            assert_eq!(choose_path(f, copy), PresentPath::GpuCopy, "{f:?}");
+            assert_eq!(
+                choose_path(f, wgpu::TextureUsages::RENDER_ATTACHMENT),
+                PresentPath::Readback,
+                "{f:?} without COPY_DST"
+            );
+        }
+        for f in [
+            wgpu::TextureFormat::Bgra8Unorm,
+            wgpu::TextureFormat::Bgra8UnormSrgb,
+            wgpu::TextureFormat::Rgb10a2Unorm,
+            wgpu::TextureFormat::Rgba16Float,
+        ] {
+            assert_eq!(choose_path(f, copy), PresentPath::Readback, "{f:?}");
+        }
+    }
+
+    /// The GPU copy puts the offscreen bytes into a surface-like texture of
+    /// either RGBA8 format unchanged (byte for byte, no sRGB conversion).
+    #[test]
+    fn gpu_copy_reproduces_the_offscreen_bytes() {
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d copy]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let source = gradient(64, 40);
+        let texture = |format, usage| {
+            ctx.device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("gpu3d copy test"),
+                size: wgpu::Extent3d {
+                    width: 64,
+                    height: 40,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format,
+                usage,
+                view_formats: &[],
+            })
+        };
+        let src = texture(
+            wgpu::TextureFormat::Rgba8Unorm,
+            wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::COPY_DST,
+        );
+        ctx.queue.write_texture(
+            src.as_image_copy(),
+            &source.data,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(64 * 4),
+                rows_per_image: Some(40),
+            },
+            src.size(),
+        );
+        for format in [
+            wgpu::TextureFormat::Rgba8Unorm,
+            wgpu::TextureFormat::Rgba8UnormSrgb,
+        ] {
+            let dst = texture(
+                format,
+                wgpu::TextureUsages::RENDER_ATTACHMENT
+                    | wgpu::TextureUsages::COPY_DST
+                    | wgpu::TextureUsages::COPY_SRC,
+            );
+            let mut encoder = ctx
+                .device
+                .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+            encode_copy(&mut encoder, &src, &dst, 64, 40);
+            ctx.queue.submit(Some(encoder.finish()));
+            let back = read_texture_rgba8(&ctx, &dst, 64, 40).expect("readback");
+            assert_eq!(
+                back.data, source.data,
+                "{format:?}: bytes changed by the copy"
+            );
         }
     }
 

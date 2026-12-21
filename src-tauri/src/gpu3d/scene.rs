@@ -13,9 +13,10 @@ use std::sync::{Arc, Mutex};
 
 use civ_client::{MapDetailQuality, MapScene, RenderClient};
 use civ_renderer::camera::CameraController;
+use civ_renderer::gpu::draw::render_batches_with_target;
 use civ_renderer::gpu::{
-    city_batches, city_outline_batches, render_world, unit_batches, GpuContext, MeshBatch,
-    RgbaImage,
+    city_batches, city_outline_batches, render_world, terrain_batches, unit_batches, wgpu,
+    FrameEffects, GpuContext, MeshBatch, RgbaImage, SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
@@ -145,6 +146,38 @@ impl SessionScene {
         )
         .map_err(|e| format!("render_world {width}x{height}: {e}"))
     }
+
+    /// [`Self::render`] without the readback: the frame stays on the GPU as
+    /// an `Rgba8Unorm` texture holding the same sRGB-encoded bytes (the same
+    /// batches, lights and clear colour as `render_world`), ready to be
+    /// copied into the swap-chain texture.
+    ///
+    /// # Errors
+    ///
+    /// The GPU error text (zero or oversized target) or a missing scene.
+    pub fn render_texture(
+        &self,
+        ctx: &GpuContext,
+        width: u32,
+        height: u32,
+        objects: &[MeshBatch],
+    ) -> Result<wgpu::Texture, String> {
+        let scene = self.scene()?;
+        let camera = world_camera(self.map_size, width, height);
+        let mut batches = terrain_batches(scene.terrain());
+        batches.extend_from_slice(objects);
+        render_batches_with_target(
+            ctx,
+            width,
+            height,
+            &batches,
+            &camera,
+            &SceneLights::web_roblox(),
+            CLEAR_COLOR,
+            &FrameEffects::NONE,
+        )
+        .map_err(|e| format!("render_world_texture {width}x{height}: {e}"))
+    }
 }
 
 /// The map camera for a canvas of `width` x `height` pixels (web
@@ -244,5 +277,12 @@ mod tests {
             .render(&ctx, 320, 200, &objects)
             .expect("render again");
         assert_eq!(image, again, "rendering is deterministic");
+        // The GPU path (no readback) holds exactly the same bytes.
+        let texture = scene
+            .render_texture(&ctx, 320, 200, &objects)
+            .expect("render texture");
+        let back = civ_renderer::gpu::read_texture_rgba8(&ctx, &texture, 320, 200)
+            .expect("texture readback");
+        assert_eq!(back, image, "texture frame == render_world frame");
     }
 }
