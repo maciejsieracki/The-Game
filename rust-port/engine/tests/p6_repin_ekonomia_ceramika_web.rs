@@ -2,8 +2,8 @@
 //!
 //! Wektory `p6_repin_ekonomia_ceramika_vectors/web.json` generuje URUCHOMIONY kod weba
 //! (`dyspozycje/autobot/runs/R-RUSTPORT-REPIN-EKONOMIA-CERAMIKA-GARNCARSTWO-Q1/gen-repin-ekonomia-ceramika-vectors.mjs`):
-//! `economy-upkeep.ts buildingResourceUpkeep` (utrzymanie_surowce + model proporcjonalny, 43 budynki x 4 poziomy x 5
-//! wspolczynnikow), `playerState.ts techCost/parsePrereqs/availableTechs/cheapestAvailable` (Garncarstwo 5. po czterech
+//! `economy-upkeep.ts buildingResourceUpkeep` (utrzymanie_surowce + model proporcjonalny, 44 budynki z pinu 07d2fbd72
+//! (w tym mury_kamienne) x 4 poziomy x 5 wspolczynnikow), `playerState.ts techCost/parsePrereqs/availableTechs/cheapestAvailable` (Garncarstwo 5. po czterech
 //! podstawach, 40 PN) oraz `wonders-data.ts sumWonderCityYieldsForOwner/getWonderById` (Ha'amonga bez martwych bonusow
 //! terenowych). Testy NIE asercjonuja na samym JSON, tylko porownuja wynik funkcji Rust z wynikiem funkcji weba.
 

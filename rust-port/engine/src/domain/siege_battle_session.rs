@@ -23,6 +23,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use crate::data::economy_society::parse_miasto_params;
 use crate::data::units_combat::{
     parse_combat_params, parse_terrain_combat, COUNTERS_JSON, TERRAIN_COMBAT_JSON, UNITS_JSON,
 };
@@ -219,6 +220,15 @@ impl SessionData {
         let terrain = parse_terrain_combat().map_err(|e| bad(&e))?;
         let _ = TERRAIN_COMBAT_JSON;
         let no_breach_cap = siege_no_breach_max_rounds_from_data().map_err(|e| bad(&e))?;
+        // Web `battleScene.ts:2750-2754`: `miastoParamsData.bonus_obrona_*_proc.wartosc ?? domyslna`.
+        let miasto = parse_miasto_params().map_err(|e| bad(&e))?;
+        let wall_params = MiastoWallParamValues {
+            mur: Some(miasto.bonus_obrona_mur_proc.wartosc as f64),
+            mur_kamienny: Some(miasto.bonus_obrona_mur_kamienny_proc.wartosc as f64),
+            cytadela: Some(miasto.bonus_obrona_cytadela_proc.wartosc as f64),
+            baszta: Some(miasto.bonus_obrona_baszta_proc.wartosc as f64),
+            palisada: Some(miasto.bonus_obrona_palisada_proc.wartosc as f64),
+        };
         Ok(Self {
             unit_rows,
             tower_units,
@@ -250,7 +260,7 @@ impl SessionData {
                 sufit_proc: cp.morale_przewaga_mocy.sufit_proc as f64,
                 epsilon_ponad_flee: cp.morale_przewaga_mocy.epsilon_ponad_flee as f64,
             },
-            wall_params: MiastoWallParamValues::default(),
+            wall_params,
             combat_opts: ToCombatUnitOpts::default(),
             fallback: UnitDefFallback::PinRecord,
         })

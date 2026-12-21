@@ -850,12 +850,18 @@ pub struct MiastoParams {
     pub praca_udzial_budynki: MiastoParamsPracaUdzialBudynki,
     #[serde(rename = "bonus_obrona_mur_proc")]
     pub bonus_obrona_mur_proc: MiastoParamsMinDystansMiast,
+    #[serde(rename = "bonus_obrona_mur_kamienny_proc")]
+    pub bonus_obrona_mur_kamienny_proc: MiastoParamsMinDystansMiast,
     #[serde(rename = "bonus_obrona_cytadela_proc")]
     pub bonus_obrona_cytadela_proc: MiastoParamsMinDystansMiast,
     #[serde(rename = "bonus_obrona_baszta_proc")]
     pub bonus_obrona_baszta_proc: MiastoParamsMinDystansMiast,
     #[serde(rename = "bonus_obrona_palisada_proc")]
     pub bonus_obrona_palisada_proc: MiastoParamsMinDystansMiast,
+    #[serde(rename = "wieze_strzeleckie_odstep_kafli")]
+    pub wieze_strzeleckie_odstep_kafli: MiastoParamsMinDystansMiast,
+    #[serde(rename = "wieze_strzeleckie_zasieg_min")]
+    pub wieze_strzeleckie_zasieg_min: MiastoParamsMinDystansMiast,
     #[serde(rename = "zasieg_okolicy_baza")]
     pub zasieg_okolicy_baza: MiastoParamsMinDystansMiast,
     #[serde(rename = "zasieg_okolicy_pop5")]
@@ -870,6 +876,8 @@ pub struct MiastoParams {
     pub udzial_output_nauka: MiastoParamsPracaUdzialBudynki,
     #[serde(rename = "udzial_output_rozwoj")]
     pub udzial_output_rozwoj: MiastoParamsPracaUdzialBudynki,
+    #[serde(rename = "capture_pop_loss")]
+    pub capture_pop_loss: MiastoParamsMinDystansMiast,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
