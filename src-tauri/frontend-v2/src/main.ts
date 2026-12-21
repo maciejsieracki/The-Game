@@ -14,6 +14,7 @@ import { projectVisibleMap } from './rendering/visibleMap.ts';
 import { decodeRenderSession } from './rendering/renderPayload.ts';
 import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
+import { attachHexSelection } from './controller/hexSelection.ts';
 import { createFoundFirstCityAction } from './controller/foundFirstCity.ts';
 import { renderFoundFirstCityPanel } from './ui/foundFirstCityPanel.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
@@ -287,6 +288,15 @@ async function boot(): Promise<void> {
       sessionGeneration: rendered.sessionGeneration,
     });
     mapFigure.append(svg);
+    // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
+    const hexInfo = node('p', 'Kliknij mapę, aby wybrać heks.');
+    hexInfo.setAttribute('data-hex-selection', '');
+    attachHexSelection(svg, {
+      width: rendered.map.width,
+      height: rendered.map.height,
+      onHexSelected: (hex) => { hexInfo.textContent = `Wybrany heks: q=${hex.q}, r=${hex.r}.`; },
+    });
+    mapFigure.append(hexInfo);
     result.append(mapFigure);
     const renderData = node('details');
     renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));

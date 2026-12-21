@@ -46,7 +46,9 @@ try {
   writeFileSync(entry, `import { projectVisibleMap } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/visibleMap.ts'))};\n`
     + `import { renderVisibleMapSvg } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/visibleMapSvg.ts'))};\n`
     + `import { decodeRenderSession } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/renderPayload.ts'))};\n`
-    + `(globalThis as any).__mapa = { projectVisibleMap, renderVisibleMapSvg, decodeRenderSession };\n`);
+    + `import { attachHexSelection } from ${JSON.stringify(join(V2_ROOT, 'src/controller/hexSelection.ts'))};\n`
+    + `import { center } from ${JSON.stringify(join(V2_ROOT, 'src/rendering/visibleMap.ts'))};\n`
+    + `(globalThis as any).__mapa = { projectVisibleMap, renderVisibleMapSvg, decodeRenderSession, attachHexSelection, center };\n`);
   const bundle = await esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser', logLevel: 'silent' });
   const script = bundle.outputFiles[0].text;
 
@@ -79,7 +81,7 @@ try {
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ content: script });
     const res = await page.evaluate(async ({ map, mutate, fullResponse, compactResponse }) => {
-      const { projectVisibleMap, renderVisibleMapSvg, decodeRenderSession } = globalThis.__mapa;
+      const { projectVisibleMap, renderVisibleMapSvg, decodeRenderSession, attachHexSelection, center } = globalThis.__mapa;
       const d0 = performance.now();
       const decoded = decodeRenderSession(JSON.parse(JSON.stringify(compactResponse)));
       const decodeMs = performance.now() - d0;
@@ -96,7 +98,41 @@ try {
       await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); // malowanie
       const t2 = performance.now();
       const paths = [...svg.querySelectorAll('path[data-terrain]')];
+      // R-CLAUDE-MAPA-KLIK-A-20261221: klik w środek próbki kafli (brzegi + nieparzyste wiersze) -> hexSelected == ten sam heks; poza mapą -> brak zdarzenia.
+      const picked = [];
+      attachHexSelection(svg, { width: map.width, height: map.height, onHexSelected: (h) => picked.push(h) });
+      const vbp = svg.getAttribute('viewBox').split(' ').map(Number);
+      const rect = svg.getBoundingClientRect();
+      const scale = Math.min(rect.width / vbp[2], rect.height / vbp[3]);
+      const offX = (rect.width - vbp[2] * scale) / 2;
+      const offY = (rect.height - vbp[3] * scale) / 2;
+      const sample = [];
+      for (let r = 0; r < map.height; r += 1) for (let q = 0; q < map.width; q += 1) {
+        if (q === 0 || r === 0 || q === map.width - 1 || r === map.height - 1 || ((q * 31 + r * 17) % 40 === 0)) sample.push({ q, r });
+      }
+      const clickAt = (cx, cy) => {
+        const x = rect.left + offX + (cx - vbp[0]) * scale;
+        const y = rect.top + offY + (cy - vbp[1]) * scale;
+        const target = document.elementFromPoint(x, y) ?? svg;
+        target.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true }));
+      };
+      let clickMismatches = 0;
+      const c0 = performance.now();
+      for (const t of sample) {
+        picked.length = 0;
+        const [cx, cy] = center(t);
+        clickAt(cx, cy);
+        if (picked.length !== 1 || picked[0].q !== t.q || picked[0].r !== t.r) clickMismatches += 1;
+      }
+      const clickTotalMs = performance.now() - c0;
+      picked.length = 0;
+      const [ox, oy] = center({ q: map.width + 3, r: map.height + 3 });
+      clickAt(ox, oy);
+      const outsideEvents = picked.length;
+      const outlineCount = svg.querySelectorAll('path[data-selected-hex]').length;
+      const pathsAfter = svg.querySelectorAll('path[data-terrain]').length;
       return {
+        clickSampleCount: sample.length, clickMismatches, clickTotalMs, clickAvgMs: clickTotalMs / sample.length, outsideEvents, outlineCount, pathsAfter,
         decodeMs, decodeEqualsFull,
         projectMs: t1 - t0, renderMs: t2 - t1, totalMs: t2 - t0,
         pathCount: paths.length,
@@ -116,11 +152,15 @@ try {
       [`data-tile-count == ${WIDTH * HEIGHT}`, res.tileCountAttr === String(WIDTH * HEIGHT)],
       [`odpowiedź kompaktowa format 2 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
       ['decodeRenderSession(format 2) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
+      [`klik w środek ${res.clickSampleCount} kafli (brzegi + próbka) -> hexSelected = ten sam heks (niezgodności: ${res.clickMismatches})`, res.clickMismatches === 0 && res.clickSampleCount >= 500],
+      ['klik poza mapą nie emituje hexSelected', res.outsideEvents === 0],
+      [`jeden obrys zaznaczenia (${res.outlineCount}), liczba <path data-terrain> bez zmian (${res.pathsAfter})`, res.outlineCount === 1 && res.pathsAfter === expectedTerrains],
       [`brak błędów konsoli/strony (${consoleErrors.length})`, consoleErrors.length === 0],
     ];
     for (const [name, ok] of checks) { console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}`); if (!ok) rc = 1; }
     for (const e of consoleErrors) console.log(`  konsola: ${e}`);
     console.log(`ROZMIAR (render_session, mapa ${WIDTH}x${HEIGHT}, wzorzec harnessu = najgorszy przypadek RLE): pełna ${fullBytes} B, kompaktowa ${compactBytes} B (${(fullBytes / compactBytes).toFixed(1)}x mniej); dekodowanie w przeglądarce ${res.decodeMs.toFixed(0)} ms`);
+    console.log(`CZAS KLIKNIĘCIA (mapa ${WIDTH}x${HEIGHT}, ${res.clickSampleCount} kliknięć): łącznie ${res.clickTotalMs.toFixed(1)} ms, średnio ${res.clickAvgMs.toFixed(3)} ms/klik (informacyjnie)`);
     const over = res.totalMs > INFO_THRESHOLD_MS;
     console.log(`CZAS (informacyjnie, bez bramki): projekcja ${res.projectMs.toFixed(0)} ms, SVG+layout+paint ${res.renderMs.toFixed(0)} ms, razem ${res.totalMs.toFixed(0)} ms (próg informacyjny ${INFO_THRESHOLD_MS} ms: ${over ? 'PRZEKROCZONY' : 'w normie'})`);
     console.log(`WYNIK ${JSON.stringify({ map: `${WIDTH}x${HEIGHT}`, mutate, fullBytes, compactBytes, ...res, consoleErrors: consoleErrors.length, rc })}`);
