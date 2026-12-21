@@ -134,7 +134,7 @@ fn empty_resource_cost_is_affordable_without_a_stock_map() {
 #[test]
 fn canonical_catalog_contains_all_buildings_and_preserves_split_values() {
     let catalog = canonical_building_costs();
-    assert_eq!(catalog.len(), 43);
+    assert_eq!(catalog.len(), 44);
     let ids: BTreeSet<_> = catalog
         .iter()
         .map(|cost| cost.building_id.as_str())
@@ -161,6 +161,7 @@ fn canonical_catalog_contains_all_buildings_and_preserves_split_values() {
         "mennica",
         "palisada",
         "mury",
+        "mury_kamienne",
         "koszary",
         "magazyn",
         "stela",

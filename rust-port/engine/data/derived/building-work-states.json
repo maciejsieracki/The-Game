@@ -3,7 +3,7 @@
     "status": "BOOTSTRAP: wartości startowe rozwinięte z reguł weba. Źródłem prawdy do ręcznego balansu jest TA tabela (edytuj liczby, nie mnożniki). Tabela NIE jest porównywana ze wzorem przy buildzie.",
     "zrodlo": "gra/data/buildings.json, civs.json",
     "regula_weba": "production.ts:322-334 itemCost; civ-bonuses.ts:345-370; building-cost-tempo.ts:19-40; production.ts:514-529; difficulty-cost.ts:64-82",
-    "pin_web": "638e90bea",
+    "pin_web": "07d2fbd72",
     "wygenerowano": "R-RUSTPORT-P3-19-FLATTEN-MULTIPLIERS-Q1 runda 4, generator: gen-round4.mjs",
     "uwaga": "Oś (b): pace (niski/normalny/wysoki) x tryb (poziom trudności x gracz/AI) x zniżka cywilizacji (koszt_redukcja budynki)."
   },
@@ -4203,6 +4203,232 @@
           "znizka_cywilizacji": 0,
           "praca": 88,
           "zakup_zloto": 176
+        }
+      ]
+    },
+    {
+      "budynek": "mury_kamienne",
+      "poziom": 1,
+      "epokaWejscia": 1,
+      "koszt_przed_tempem": 35,
+      "wartosci": [
+        {
+          "pace": "niski",
+          "tryb": "normalny",
+          "znizka_cywilizacji": 0,
+          "praca": 35,
+          "zakup_zloto": 70
+        },
+        {
+          "pace": "niski",
+          "tryb": "latwy_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 35,
+          "zakup_zloto": 70
+        },
+        {
+          "pace": "niski",
+          "tryb": "latwy_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 70,
+          "zakup_zloto": 140
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 70,
+          "zakup_zloto": 140
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 35,
+          "zakup_zloto": 70
+        },
+        {
+          "pace": "normalny",
+          "tryb": "normalny",
+          "znizka_cywilizacji": 0,
+          "praca": 70,
+          "zakup_zloto": 140
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 70,
+          "zakup_zloto": 140
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 140,
+          "zakup_zloto": 280
+        },
+        {
+          "pace": "normalny",
+          "tryb": "trudny_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 140,
+          "zakup_zloto": 280
+        },
+        {
+          "pace": "normalny",
+          "tryb": "trudny_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 70,
+          "zakup_zloto": 140
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_cywilizacji": 0,
+          "praca": 140,
+          "zakup_zloto": 280
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 140,
+          "zakup_zloto": 280
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 280,
+          "zakup_zloto": 560
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 280,
+          "zakup_zloto": 560
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 140,
+          "zakup_zloto": 280
+        }
+      ]
+    },
+    {
+      "budynek": "mury_kamienne",
+      "poziom": 2,
+      "epokaWejscia": 1,
+      "koszt_przed_tempem": 47,
+      "wartosci": [
+        {
+          "pace": "niski",
+          "tryb": "normalny",
+          "znizka_cywilizacji": 0,
+          "praca": 47,
+          "zakup_zloto": 94
+        },
+        {
+          "pace": "niski",
+          "tryb": "latwy_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 47,
+          "zakup_zloto": 94
+        },
+        {
+          "pace": "niski",
+          "tryb": "latwy_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 94,
+          "zakup_zloto": 188
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 94,
+          "zakup_zloto": 188
+        },
+        {
+          "pace": "niski",
+          "tryb": "trudny_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 47,
+          "zakup_zloto": 94
+        },
+        {
+          "pace": "normalny",
+          "tryb": "normalny",
+          "znizka_cywilizacji": 0,
+          "praca": 94,
+          "zakup_zloto": 188
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 94,
+          "zakup_zloto": 188
+        },
+        {
+          "pace": "normalny",
+          "tryb": "latwy_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 188,
+          "zakup_zloto": 376
+        },
+        {
+          "pace": "normalny",
+          "tryb": "trudny_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 188,
+          "zakup_zloto": 376
+        },
+        {
+          "pace": "normalny",
+          "tryb": "trudny_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 94,
+          "zakup_zloto": 188
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "normalny",
+          "znizka_cywilizacji": 0,
+          "praca": 188,
+          "zakup_zloto": 376
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 188,
+          "zakup_zloto": 376
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "latwy_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 376,
+          "zakup_zloto": 752
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_gracz",
+          "znizka_cywilizacji": 0,
+          "praca": 376,
+          "zakup_zloto": 752
+        },
+        {
+          "pace": "wysoki",
+          "tryb": "trudny_ai",
+          "znizka_cywilizacji": 0,
+          "praca": 188,
+          "zakup_zloto": 376
         }
       ]
     },
