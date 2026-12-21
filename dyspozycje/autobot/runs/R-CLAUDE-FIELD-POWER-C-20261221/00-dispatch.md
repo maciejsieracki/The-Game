@@ -9,3 +9,7 @@ Test .test.mjs: zaznaczenie heksu z 2 jednostkami → 1 wywołanie get_field_pow
 Allowlista: src-tauri/frontend-v2/src/** i testy. Bez zmian w rust-port/.
 Bramki: npx tsc --noEmit, *.test.mjs, npm run check, harness:newgame, git diff --check. node_modules = symlink.
 Bez pushu, PR, merge, deploy.
+
+## Runda 2 (Obrona) — baza fced1e9d3 (claude-wip/field-power-c)
+Uwaga FC r1: src-tauri/frontend-v2/src/controller/bridgeTypes.ts:214 — komentarz SiegeBattleErrorDto błędnie zmieniony na „21 wariantów”;
+typ ma 20 wariantów `code`. Przywrócić „20 wariantów.” w tej linii. Nic poza tym. Bramki jak wyżej.
