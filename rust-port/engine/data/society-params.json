@@ -609,54 +609,63 @@
   },
   "religie_cywilizacji": [
     {
+      "id": "olympian_polytheism",
       "Cywilizacja": "Grecy",
       "Religia / wyznanie": "Politeizm olimpijski",
       "Główne bóstwo / idea": "Olimpijscy bogowie (Zeus, Atena, Apollo…)",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+2 Kultura/turę w każdym mieście ze Świątynią; +1 Zadowolony mieszkaniec podczas igrzysk/świąt (1 tura co 10 tur); +5 pkt relacji dyplomatycznych z cywilizacjami tej samej grupy kulturowej."
     },
     {
+      "id": "roman_state_cult",
       "Cywilizacja": "Rzymianie",
       "Religia / wyznanie": "Religia rzymska / kult państwa",
       "Główne bóstwo / idea": "Jowisz / deifikacja cesarza",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+1 Zadowolony mieszkaniec w każdym mieście ze Świątynią; +2 pkt jedności (lojalność) we wszystkich miastach; −5% kary korupcji (biurokratyczna pobożność). Strata Stolicy = utrata bonusów religijnych na 5 tur."
     },
     {
+      "id": "confucianism_taoism",
       "Cywilizacja": "Chińczycy",
       "Religia / wyznanie": "Konfucjanizm / Taoizm",
       "Główne bóstwo / idea": "Konfucjusz / Tao (Droga harmonii)",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+1 Nauka/turę w każdym mieście z Biblioteką; −1 kara Zadowolenia za zagęszczenie (porządek społeczny); +2 Zadowolenia z ustroju administracyjnego (harmonia i hierarchia)."
     },
     {
+      "id": "inti_sun_cult",
       "Cywilizacja": "Inkowie",
       "Religia / wyznanie": "Kult Słońca Inti",
       "Główne bóstwo / idea": "Inti — Słońce, syn boga Viracochy",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+2 Żywność/turę w miastach z Farmą/Irygacją (błogosławieństwo rolnicze); +1 Zadowolony mieszkaniec (jedność z bogiem-królem); +5% prędkości wzrostu populacji w stolicy."
     },
     {
+      "id": "ancestor_animism",
       "Cywilizacja": "Zulusi",
       "Religia / wyznanie": "Kult przodków / animizm",
       "Główne bóstwo / idea": "Mzimu — duchy przodków; Unkulunkulu — Stwórca",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+10 Morale jednostek wojskowych (wsparcie duchowe przodków); +1 Zadowolony mieszkaniec per 3 jednostki wojskowe w garnizonie (chwała wojownika); +2 pkt jedności całej cywilizacji."
     },
     {
+      "id": "egyptian_pharaoh_god",
       "Cywilizacja": "Egipt",
       "Religia / wyznanie": "Religia egipska — faraon-bóg",
       "Główne bóstwo / idea": "Ra / Amun-Ra; faraon jako żywy bóg",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+3 Kultura/turę z Pałacu (boski majestat władcy); +1 Zadowolony mieszkaniec w stolicy (kult faraona); −10% kosztu Pracy przy budowie Cudów Świata (błogosławieństwo bogów)."
     },
     {
+      "id": "sumerian_enlil_anu",
       "Cywilizacja": "Sumerowie",
       "Religia / wyznanie": "Religia sumeryjska (mezopotamska) — Enlil/Anu",
       "Główne bóstwo / idea": "Enlil/Anu — bogowie sumeryjscy; Enlil — bóg nieba i wiatru",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+2 Nauka/turę w miastach z Obserwatorium/Biblioteką (astronomia i matematyka kapłanów); +1 Zadowolony mieszkaniec per Świątynia-Zikkurat; +5 pkt relacji dyplomatycznych z cywilizacjami uznającymi Sumerów za lidera cywilizacji."
     },
     {
+      "id": "celtic_druidism",
       "Cywilizacja": "Celtowie",
       "Religia / wyznanie": "Religia celtycka (druidyzm)",
       "Główne bóstwo / idea": "Druidzi — kapłani natury; Matka Ziemia / bogowie leśni",
       "Wpływ na parametry (bonusy) [propozycja, edytowalne]": "+10 Morale piechoty przy szarży (duch wojownika); +1 Zadowolony mieszkaniec w miastach leśnych; +5% prędkości ruchu jednostek w lesie (znajomość terenu)."
     },
     {
+      "id": "germanic_odin",
       "Cywilizacja": "Germanie",
       "Religia / wyznanie": "Religia germańska (Wotan / Odyn)",
       "Główne bóstwo / idea": "Wotan/Odyn — bóg wojny i mądrości; Thór — piorun",

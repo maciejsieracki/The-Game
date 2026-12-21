@@ -588,6 +588,11 @@ pub struct SocietyParamsReligia {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SocietyParamsReligieCywilizacji {
+    /// Stable English snake_case religion identifier (see `data/entity-ids.json`).
+    /// Optional: files that are byte-pinned to web test vectors (units.json, civs.json) cannot carry it;
+    /// their ids come from `entity-ids.json` only.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     #[serde(rename = "Cywilizacja")]
     pub cywilizacja: String,
     #[serde(rename = "Religia / wyznanie")]
@@ -870,6 +875,11 @@ pub struct MiastoParams {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ResourceItem {
+    /// Stable English snake_case identifier (see `data/entity-ids.json`).
+    /// Optional: files that are byte-pinned to web test vectors (units.json, civs.json) cannot carry it;
+    /// their ids come from `entity-ids.json` only.
+    #[serde(rename = "id", default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     #[serde(rename = "Surowiec")]
     pub surowiec: String,
     #[serde(rename = "Typ")]

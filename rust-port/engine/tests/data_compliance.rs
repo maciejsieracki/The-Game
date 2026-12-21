@@ -380,6 +380,8 @@ fn all_29_data_files_parse_with_rust_modules() {
         .expect("rust-port/engine/data")
         .filter_map(|e| e.ok())
         .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+        // `entity-ids.json` is an engine-only mapping table (no web counterpart).
+        .filter(|e| e.file_name() != "entity-ids.json")
         .count();
     assert_eq!(
         on_disk, ok,

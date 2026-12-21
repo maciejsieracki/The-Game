@@ -80,7 +80,8 @@ fn data_files_list_matches_directory_contents() {
                 .to_string_lossy()
                 .into_owned()
         })
-        .filter(|n| n.ends_with(".json"))
+        // `entity-ids.json` is an engine-only mapping table, not a loader data file.
+        .filter(|n| n.ends_with(".json") && n != "entity-ids.json")
         .collect();
     on_disk.sort();
     let mut listed: Vec<String> = DATA_FILES.iter().map(|s| s.to_string()).collect();

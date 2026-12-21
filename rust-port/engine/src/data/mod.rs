@@ -11,6 +11,7 @@ pub mod civilizations;
 pub mod derived;
 pub mod economy_society;
 pub mod economy_society_part2;
+pub mod entity_ids;
 pub mod loader;
 pub mod terrain_map;
 pub mod units_combat;
