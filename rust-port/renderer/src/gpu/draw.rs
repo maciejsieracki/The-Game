@@ -44,7 +44,9 @@
 use std::collections::HashMap;
 
 use super::context::GpuContext;
-use super::effects::{casts_shadow, receives_shadow, FrameEffects, ShadowSettings};
+use super::effects::{
+    casts_shadow, receives_shadow, shadow_scene_key, FrameEffects, ShadowMapCache, ShadowSettings,
+};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
@@ -1056,6 +1058,75 @@ pub fn render_batches_with_target(
     clear_color: [f64; 4],
     effects: &FrameEffects,
 ) -> Result<wgpu::Texture, GpuError> {
+    render_batches_cached_target(
+        ctx,
+        width,
+        height,
+        batches,
+        camera,
+        lights,
+        clear_color,
+        effects,
+        &mut ShadowMapCache::new(),
+    )
+}
+
+/// [`render_batches_with`] with a [`ShadowMapCache`] kept by the caller
+/// (web `shadowMap.autoUpdate = false`): the shadow pass runs only when the
+/// casters / light changed or [`ShadowMapCache::mark_needs_update`] was
+/// called (R-CLAUDE-R3D-CIENIE-MGLA-B).
+///
+/// # Errors
+///
+/// As [`render_batches_with`].
+#[allow(clippy::too_many_arguments)]
+pub fn render_batches_cached(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    batches: &[MeshBatch],
+    camera: &PickCamera,
+    lights: &SceneLights,
+    clear_color: [f64; 4],
+    effects: &FrameEffects,
+    cache: &mut ShadowMapCache,
+) -> Result<RgbaImage, GpuError> {
+    let color = render_batches_cached_target(
+        ctx,
+        width,
+        height,
+        batches,
+        camera,
+        lights,
+        clear_color,
+        effects,
+        cache,
+    )?;
+    read_texture_rgba8(ctx, &color, width, height)
+}
+
+/// [`render_batches_cached`] without the readback (see
+/// [`render_batches_with_target`]).
+///
+/// # Errors
+///
+/// As [`render_batches_with_target`].
+#[allow(
+    clippy::too_many_lines,
+    clippy::cast_possible_truncation,
+    clippy::too_many_arguments
+)]
+pub fn render_batches_cached_target(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    batches: &[MeshBatch],
+    camera: &PickCamera,
+    lights: &SceneLights,
+    clear_color: [f64; 4],
+    effects: &FrameEffects,
+    cache: &mut ShadowMapCache,
+) -> Result<wgpu::Texture, GpuError> {
     check_size(ctx, width, height)?;
     if let Some(s) = &effects.shadow {
         check_size(ctx, s.map_size, s.map_size)?;
@@ -1204,23 +1275,33 @@ pub fn render_batches_with_target(
     });
     // Sun shadow map (a 1 × 1 cleared map when shadows are off: the shader
     // does not read it then, but the binding must exist).
+    // The map is kept in `cache` and redrawn only on a scene change (web
+    // `shadowMap.autoUpdate = false` + `needsUpdate`).
     let shadow_size = effects.shadow.as_ref().map_or(1, |s| s.map_size);
-    let shadow_map = target_texture(
-        device,
-        "sun shadow map",
-        shadow_size,
-        shadow_size,
-        MESH_DEPTH_FORMAT,
-        wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
-    );
-    let shadow_view = shadow_map.create_view(&wgpu::TextureViewDescriptor::default());
-    encode_shadow_pass(
-        ctx,
-        &mut encoder,
-        &shadow_view,
-        effects.shadow.as_ref(),
-        batches,
-    );
+    let key = shadow_scene_key(effects.shadow.as_ref(), batches);
+    let redraw = cache.take_update(key, shadow_size);
+    let tex = match cache.map.take() {
+        Some((t, s)) if s == shadow_size => t,
+        _ => target_texture(
+            device,
+            "sun shadow map",
+            shadow_size,
+            shadow_size,
+            MESH_DEPTH_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        ),
+    };
+    let shadow_view = tex.create_view(&wgpu::TextureViewDescriptor::default());
+    cache.map = Some((tex, shadow_size));
+    if redraw {
+        encode_shadow_pass(
+            ctx,
+            &mut encoder,
+            &shadow_view,
+            effects.shadow.as_ref(),
+            batches,
+        );
+    }
     let shadow_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some("sun shadow bind group"),
         layout: &shadow_bgl,
