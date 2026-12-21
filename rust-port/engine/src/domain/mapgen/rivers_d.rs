@@ -6,10 +6,22 @@
 //! (:8566), `collectPathHexKeysForKinds` (:8575), `buildOceanReachableRiverHexKeys` (:8594),
 //! `collectRiverPathHexKeys` (:9089). Port 1:1; klucz heksa to `"q,r"` (`prims::hex_key`).
 //! Wektory: `tests/p6_m07c_vectors/web-rivers-c-b.json` (test `p6_m07c_b`).
+//!
+//! P6.M07D-A (R-CLAUDE-MAPGEN-M07D-A-20261221): pierwsza polowa zakresu M07D (pin :8493-:9096):
+//! pokrycie komorek siatki (ten plik, :8493-:8564, :8589), walidacja i przycinanie rzek
+//! (`prune`, :8640-:8787 + :8894-:9022) oraz bramki/metryki (`checks`, :8797-:9087).
+//! Druga polowa (M07D-B): `rankNetworkJunctionCandidates` (:9097) .. `topUpMainRiverCoastMouthGaps`
+//! (:9680-:9714). Wektory A: `tests/p6_m07d_vectors/web-rivers-d-a.json` (test `p6_m07d_a`).
 
-use std::collections::HashSet;
+/// Bramki walidacyjne i metryki sieci rzek (:8640, :8797-:8892, :9024-:9087).
+pub mod checks;
+/// Przycinanie sierot, rzek bez ujscia, krotkich i srednich (:8660-:8787, :8894-:9022).
+pub mod prune;
+
+use std::collections::{HashMap, HashSet};
 
 use crate::domain::mapgen::landsea::{key_qr, ocean_connected_water_keys};
+use crate::domain::mapgen::params::{resolve_river_map_params, DensityTier};
 use crate::domain::mapgen::prims::{hex_key, HEX_DIRECTIONS};
 use crate::domain::mapgen::rivers_a::{path_ends_at_sea, RiverCoord};
 use crate::domain::mapgen::terrain_class::HexRecord;
@@ -21,6 +33,98 @@ pub enum RiverPathKind {
     Medium,
     Short,
     Tributary,
+}
+
+/// Web `SHORT_RIVER_MAX_DIST_FROM_MEDIUM` (:8530): etap 3, max odleglosc zrodla od sredniej (hex).
+pub const SHORT_RIVER_MAX_DIST_FROM_MEDIUM: i64 = 5;
+
+/// Web `MAIN_RIVER_GRID_STRIDE` (:8538): glowny nurt w kazdej komorce siatki (stride = 1).
+pub const MAIN_RIVER_GRID_STRIDE: i64 = 1;
+
+/// Web `riverCoverageCellSize(tier, w?, h?)` (:8493): bok komorki pokrycia glownego nurtu.
+/// `dims = Some((w, h))` gdy web dostal oba wymiary (`w != null && h != null`).
+pub fn river_coverage_cell_size(tier: DensityTier, dims: Option<(i64, i64)>) -> i64 {
+    if let Some((w, h)) = dims {
+        return resolve_river_map_params(tier, w, h).main_cell;
+    }
+    match tier {
+        DensityTier::High => 5,
+        DensityTier::Low => 15,
+        DensityTier::Medium => 10,
+    }
+}
+
+/// Web `riverTributaryCellSize(tier, w?, h?)` (:8504): bok komorki dla doplywow / top-upu.
+pub fn river_tributary_cell_size(tier: DensityTier, dims: Option<(i64, i64)>) -> i64 {
+    if let Some((w, h)) = dims {
+        return resolve_river_map_params(tier, w, h).tributary_cell;
+    }
+    match tier {
+        DensityTier::High => 2,
+        DensityTier::Low => 6,
+        DensityTier::Medium => 4,
+    }
+}
+
+/// Web `landHexesByCoverageCell(massSet, cellSize)` (:8511): ladowe heksy pogrupowane w komorki
+/// `floor(q/cellSize),floor(r/cellSize)`. `mass_keys` to kolejnosc iteracji JS `Set`; wynik zachowuje
+/// kolejnosc wstawiania JS `Map` (komorki wg pierwszego wystapienia, heksy wg kolejnosci wejscia).
+pub fn land_hexes_by_coverage_cell(
+    mass_keys: &[String],
+    cell_size: i64,
+) -> Vec<(String, Vec<(i64, i64)>)> {
+    let mut cells: Vec<(String, Vec<(i64, i64)>)> = Vec::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+    let cs = cell_size as f64;
+    for key in mass_keys {
+        let Some((q, r)) = key_qr(key) else {
+            continue;
+        };
+        let ck = format!("{},{}", (q as f64 / cs).floor(), (r as f64 / cs).floor());
+        let i = *index.entry(ck.clone()).or_insert_with(|| {
+            cells.push((ck, Vec::new()));
+            cells.len() - 1
+        });
+        cells[i].1.push((q, r));
+    }
+    cells
+}
+
+/// Web `cellHasRiverHex(cellLand, hexes)` (:8541): komorka ma dowolny heks z `rzeka.obecna`.
+pub fn cell_has_river_hex(cell_land: &[(i64, i64)], hexes: &HexRecord) -> bool {
+    cell_land
+        .iter()
+        .any(|&(q, r)| hexes.get(&hex_key(q, r)).is_some_and(|h| h.river_present))
+}
+
+/// Web `coverageCellIndex(q, r, cellSize)` (:8552): `[floor(q/cell), floor(r/cell)]`.
+pub fn coverage_cell_index(q: i64, r: i64, cell_size: i64) -> (i64, i64) {
+    let cs = cell_size as f64;
+    (
+        (q as f64 / cs).floor() as i64,
+        (r as f64 / cs).floor() as i64,
+    )
+}
+
+/// Web `isSparseMainCoverageCell(land, cellSize, stride)` (:8556): pierwsza komorka siatki wg
+/// `stride` (JS `%`: znak dzielnej; `stride = 0` daje NaN, czyli `false`).
+pub fn is_sparse_main_coverage_cell(land: &[(i64, i64)], cell_size: i64, stride: i64) -> bool {
+    let Some(&(q0, r0)) = land.first() else {
+        return false;
+    };
+    if stride == 0 {
+        return false;
+    }
+    let (cq, cr) = coverage_cell_index(q0, r0, cell_size);
+    cq % stride == 0 && cr % stride == 0
+}
+
+/// Web `isNonMainRiverKind(kind)` (:8589): `medium | short | tributary` (brak wpisu -> false).
+pub fn is_non_main_river_kind(kind: Option<RiverPathKind>) -> bool {
+    matches!(
+        kind,
+        Some(RiverPathKind::Medium | RiverPathKind::Short | RiverPathKind::Tributary)
+    )
 }
 
 /// Web `collectRiverHexKeys(hexes)` (:8566): klucze heksow z `rzeka.obecna`.
