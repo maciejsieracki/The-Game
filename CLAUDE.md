@@ -43,6 +43,11 @@ któregokolwiek → zgłoszenie zgubione. Ta komenda żyje TAKŻE w
 bo `playbook.md` i `README.md` wymagają świadomego `Read` i po kompaktowaniu
 długiej sesji potrafią zniknąć z pola widzenia. Historia incydentu: `playbook.md` → C-031.
 
+## ⚠ ZASADA MODELI 2026-12-21 (właściciel; ZASTĘPUJE tabelę niżej)
+
+- **Praca 3D (wszystko wokół 3D: renderer, okno, kamera, mapa 3D, generator map pod 3D): KAŻDY etap (Operator, Obrona, Evaluator, Final Control) = OPUS 5.5, effort LOW.** Args Workflow: `opModel:"opus", evalModel:"opus", effort:"low"`.
+- **Pozostała praca: effort HIGH** (modele jak w tabeli niżej: Operator/Obrona SONNET, Evaluator/FC SONNET). Args: `effort:"high"`.
+
 ## ⚠ ZASADA MODELI — ZRÓŻNICOWANIE RÓL (właściciel, 2026-11-12; ZMIENIONA 2026-11-27 ~10:05; NIE WYMAGA PRZYPOMINANIA; czytaj przed KAŻDYM uruchomieniem Workflow)
 
 Limit zużycia schodzi szybko, więc role MAJĄ być zróżnicowane. **Obowiązuje wersja z 2026-11-27 (zastępuje tabelę Haiku z 2026-11-12):**
