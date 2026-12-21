@@ -1,4 +1,4 @@
-//! P6.M07E1 (czesc A): rzeki E1 - uzupelnienia Q1.
+//! P6.M07E1 (czesci A i B): rzeki E1 - uzupelnienia Q1.
 //! Temat wlasciciel: R-RUSTPORT-P6-M07E1-RZEKI-E1-UZUPELNIENIA-Q1 (realizacja: R-CLAUDE-MAPGEN-M07E1-A-20261221 (A),
 //! M07E1-B (reszta zakresu)).
 //! Zakres web (P6-25 §6): gen-helpers.ts:9559-10530 (numery linii wg pinu `07d2fbd72`).
@@ -12,19 +12,25 @@
 //!   oraz `expandRiverSourceCandidates` (:10473-:10493) - dolaczone do A wyprzedzajaco, bo wola
 //!   je `tryPlaceMainRiverFromCoast` (:9874). Podzial na pliki: `place` (:9715-:9953 + :10473),
 //!   ten plik (:9955-:10033) i `perf` (:10049-:10194).
-//! - B (M07E1-B): `riverGridCellAvgSeaDist` (:10196) .. `bfsNearestRiverHexOnLowland`
-//!   (:10495-:10530), bez `expandRiverSourceCandidates`. UWAGA dla B: `trySubdivideDryPatch`
-//!   (:10385) wola `tryForceCellRiverConnection` (:10581, zakres M07E2) - wymaga wstrzykniecia
-//!   albo zmiany kolejnosci.
+//! - B (M07E1-B, zrobione): `riverGridCellAvgSeaDist` (:10196) .. `bfsNearestRiverHexOnLowland`
+//!   (:10495-:10530), bez `expandRiverSourceCandidates`. Podzial na pliki: `interior`
+//!   (`ensurePangeaInteriorMainRivers` :10210, `trySubdivideDryPatch` :10385) i `proximity` (reszta:
+//!   :10196, :10284-:10464, :10495). `trySubdivideDryPatch` wola `tryForceCellRiverConnection`
+//!   (:10581, zakres M07E2): DECYZJA - wstrzykniety callback `interior::ForceCellConnectionFn`
+//!   (E2 podaje wlasna implementacje), funkcja NIE jest przenoszona wyprzedzajaco.
 //!
 //! Pola `ctx.pushMain/pushTributary/pushMedium/pushShort` weba (domkniecia nad stanem generatora)
 //! to w Rust jawne callbacki (`place::GridPushers`, `rivers_d::coast_gap::PushMainFn`).
-//! Wektory: `tests/p6_m07e1_vectors/web-rivers-e1-a.json` (test `p6_m07e1_a`).
+//! Wektory: `tests/p6_m07e1_vectors/web-rivers-e1-a.json` (test `p6_m07e1_a`) i `web-rivers-e1-b.json` (test `p6_m07e1_b`).
 
+/// B: `ensurePangeaInteriorMainRivers` (:10210), `trySubdivideDryPatch` (:10385).
+pub mod interior;
 /// Perf: profile rund, limity przebiegow, stale Pangea (:10049-:10194).
 pub mod perf;
 /// `refill`, cele masy, kandydaci ujsc, `tryPlace*` (:9715-:9953) oraz `expandRiverSourceCandidates`.
 pub mod place;
+/// B: bliskosc rzek, pokrycie komorek siatki, BFS po nizinie (:10196-:10209, :10284-:10464, :10495-:10530).
+pub mod proximity;
 
 use std::collections::HashSet;
 
