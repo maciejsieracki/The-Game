@@ -1,0 +1,284 @@
+//! Per-object shadow flags and the shadow map cache of the world map
+//! (feature `gpu` only, R-CLAUDE-R3D-CIENIE-MGLA-B), against the web pin
+//! `07d2fbd72`:
+//!
+//! - table: [`WEB_SHADOW_FLAGS`] equals the `castShadow` / `receiveShadow`
+//!   of `gra/src` per batch family, with the pin lines;
+//! - a `castShadow = false` object (unit) leaves the shadow map untouched:
+//!   the frame differs from the frame without it only where the object
+//!   itself is drawn, while a caster (wonder) also darkens the ground;
+//! - cache (`shadowMap.autoUpdate = false`): a second frame of an unchanged
+//!   scene draws no shadow pass and renders the same bytes; moving a caster
+//!   or `mark_needs_update` redraws it.
+//!
+//! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with `SKIPPED`.
+#![cfg(feature = "gpu")]
+
+use std::io::Write as _;
+
+use civ_renderer::gpu::draw::render_batches_cached;
+use civ_renderer::gpu::effects::{
+    shadow_scene_key, web_shadow_flags, ShadowFlags, ShadowMapCache, WEB_SHADOW_FLAGS,
+};
+use civ_renderer::gpu::{
+    casts_shadow, receives_shadow, render_batches_with, BatchMaterial, BatchTopology, FaceSide,
+    FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage, SceneLights,
+};
+use civ_renderer::pick::camera::PickCamera;
+
+const WIDTH: u32 = 320;
+const HEIGHT: u32 = 240;
+const CLEAR: [f64; 4] = [1.0, 0.0, 1.0, 1.0];
+const IDENTITY: [f32; 16] = [
+    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+];
+
+fn report(line: &str) {
+    let mut err = std::io::stderr().lock();
+    writeln!(err, "{line}").expect("write report to stderr");
+}
+
+fn context_or_skip(test: &str) -> Option<GpuContext> {
+    match GpuContext::new_headless() {
+        Ok(ctx) => {
+            report(&format!(
+                "GPU SHADOW FLAGS [{test}]: adapter {}",
+                ctx.describe()
+            ));
+            Some(ctx)
+        }
+        Err(err @ GpuError::NoAdapter(_)) => {
+            report(&format!("SKIPPED [{test}]: no GPU adapter ({err})"));
+            None
+        }
+        Err(other) => panic!("GPU SHADOW FLAGS [{test}]: unexpected error: {other}"),
+    }
+}
+
+fn camera() -> PickCamera {
+    PickCamera {
+        target_x: 0.0,
+        target_z: 0.0,
+        dist: 20.0,
+        far: 500.0,
+    }
+}
+
+#[allow(clippy::cast_possible_truncation)]
+fn quad(label: &str, half: f64, y: f64, dx: f32) -> MeshBatch {
+    let (h, y) = (half as f32, y as f32);
+    let mut m = IDENTITY;
+    m[12] = dx;
+    MeshBatch {
+        label: label.to_owned(),
+        positions: vec![-h, y, -h, -h, y, h, h, y, h, h, y, -h],
+        vertex_colors: vec![1.0; 12],
+        normals: vec![0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0],
+        uvs: Vec::new(),
+        indices: vec![0, 1, 2, 0, 2, 3],
+        topology: BatchTopology::Triangles,
+        texture: None,
+        matrices: vec![m],
+        colors: vec![[0.5, 0.45, 0.4]],
+        material: BatchMaterial {
+            side: FaceSide::Double,
+            ..BatchMaterial::lambert_flat()
+        },
+        render_order: 0,
+    }
+}
+
+fn ground() -> MeshBatch {
+    quad("prism:Laka", 30.0, 0.0, 0.0)
+}
+
+fn plate(label: &str, dx: f32) -> MeshBatch {
+    quad(label, 2.0, 3.0, dx)
+}
+
+fn high() -> FrameEffects {
+    FrameEffects {
+        fog: None,
+        ..FrameEffects::web_roblox(QualityTier::High, 10, 10)
+    }
+}
+
+fn render(ctx: &GpuContext, batches: &[MeshBatch]) -> RgbaImage {
+    render_batches_with(
+        ctx,
+        WIDTH,
+        HEIGHT,
+        batches,
+        &camera(),
+        &SceneLights::web_roblox(),
+        CLEAR,
+        &high(),
+    )
+    .expect("render")
+}
+
+fn render_cached(ctx: &GpuContext, batches: &[MeshBatch], cache: &mut ShadowMapCache) -> RgbaImage {
+    render_batches_cached(
+        ctx,
+        WIDTH,
+        HEIGHT,
+        batches,
+        &camera(),
+        &SceneLights::web_roblox(),
+        CLEAR,
+        &high(),
+        cache,
+    )
+    .expect("render cached")
+}
+
+/// Pixels (index) where `a` and `b` differ.
+fn diff(a: &RgbaImage, b: &RgbaImage) -> Vec<usize> {
+    a.data
+        .chunks(4)
+        .zip(b.data.chunks(4))
+        .enumerate()
+        .filter(|(_, (p, q))| p != q)
+        .map(|(i, _)| i)
+        .collect()
+}
+
+#[test]
+fn flag_table_matches_web_pin() {
+    // (prefix, castShadow, receiveShadow, gra/src line at 07d2fbd72)
+    let expected: &[(&str, bool, bool, &str)] = &[
+        ("prism:", true, true, "render/scene.ts:1790-1791"),
+        ("solid:gora", true, true, "render/scene.ts:1840-1841"),
+        ("solid:wzgorze", true, true, "render/scene.ts:1849-1850"),
+        ("coast:", false, true, "render/scene.ts:2767-2768"),
+        ("backdrop:ocean", false, false, "render/scene.ts:3039"),
+        ("backdrop:frame", true, true, "render/scene.ts:3056-3057"),
+        ("las:", true, true, "render/scene.ts:1806-1807"),
+        ("djungla:", true, true, "render/scene.ts:1806-1807"),
+        ("improvement:", true, true, "render/mergeDecor.ts:143-144"),
+        ("deposit:", true, true, "render/mergeDecor.ts:143-144"),
+        ("village:", true, true, "render/mergeDecor.ts:143-144"),
+        ("wonder:", true, true, "render/wonderModels.ts:38-39"),
+        (
+            "city:",
+            true,
+            true,
+            "render/robloxCity.ts / bronzeCity.ts:61",
+        ),
+        (
+            "unit:",
+            false,
+            false,
+            "render/units.ts (unset, three default false)",
+        ),
+        ("outline:", false, false, "main.ts outline clones (unset)"),
+    ];
+    assert_eq!(WEB_SHADOW_FLAGS.len(), expected.len());
+    for (row, (p, c, r, web)) in WEB_SHADOW_FLAGS.iter().zip(expected) {
+        assert_eq!(
+            (row.prefix, row.flags.cast, row.flags.receive, row.web),
+            (*p, *c, *r, *web)
+        );
+    }
+    assert_eq!(
+        web_shadow_flags("coast:waterPool"),
+        Some(ShadowFlags {
+            cast: false,
+            receive: true
+        })
+    );
+    assert_eq!(web_shadow_flags("plate:1/0"), None);
+    // Lit opaque batches follow the table; unknown labels keep the old rule.
+    assert!(!casts_shadow(&plate("unit:u1#3", 0.0)));
+    assert!(!receives_shadow(&plate("unit:u1#3", 0.0)));
+    assert!(!casts_shadow(&plate("coast:sand", 0.0)));
+    assert!(receives_shadow(&plate("coast:sand", 0.0)));
+    assert!(casts_shadow(&plate("wonder:w@1,2#0", 0.0)));
+    assert!(casts_shadow(&plate("ground", 0.0)) && receives_shadow(&plate("ground", 0.0)));
+}
+
+#[test]
+fn non_caster_leaves_shadow_map_untouched() {
+    let s = high().shadow;
+    let base = vec![ground()];
+    let with_unit = vec![ground(), plate("unit:u1#0", 0.0)];
+    let with_wonder = vec![ground(), plate("wonder:w@0,0#0", 0.0)];
+    assert_eq!(
+        shadow_scene_key(s.as_ref(), &base),
+        shadow_scene_key(s.as_ref(), &with_unit)
+    );
+    assert_ne!(
+        shadow_scene_key(s.as_ref(), &base),
+        shadow_scene_key(s.as_ref(), &with_wonder)
+    );
+    let Some(ctx) = context_or_skip("non_caster") else {
+        return;
+    };
+    // Footprint of the plate alone on the clear colour.
+    let alone = render(&ctx, &[plate("unit:u1#0", 0.0)]);
+    let clear_px = [255u8, 0, 255, 255];
+    let footprint: std::collections::HashSet<usize> = alone
+        .data
+        .chunks(4)
+        .enumerate()
+        .filter(|(_, p)| *p != clear_px)
+        .map(|(i, _)| i)
+        .collect();
+    assert!(!footprint.is_empty(), "plate visible");
+    let img_base = render(&ctx, &base);
+    let unit_diff = diff(&img_base, &render(&ctx, &with_unit));
+    let wonder_diff = diff(&img_base, &render(&ctx, &with_wonder));
+    let unit_out = unit_diff.iter().filter(|i| !footprint.contains(i)).count();
+    let wonder_out = wonder_diff
+        .iter()
+        .filter(|i| !footprint.contains(i))
+        .count();
+    report(&format!(
+        "non-caster: unit diff {} (outside plate {unit_out}), wonder diff {} (outside plate {wonder_out})",
+        unit_diff.len(),
+        wonder_diff.len()
+    ));
+    assert_eq!(unit_out, 0, "castShadow=false object darkened the ground");
+    assert!(wonder_out > 100, "caster must shadow the ground");
+}
+
+#[test]
+fn shadow_map_redrawn_only_on_scene_change() {
+    let Some(ctx) = context_or_skip("cache") else {
+        return;
+    };
+    let mut cache = ShadowMapCache::new();
+    let scene = vec![ground(), plate("wonder:w@0,0#0", 0.0)];
+    let f1 = render_cached(&ctx, &scene, &mut cache);
+    assert_eq!(cache.passes(), 1);
+    let f2 = render_cached(&ctx, &scene, &mut cache);
+    assert_eq!(
+        cache.passes(),
+        1,
+        "unchanged scene must not redraw the shadow map"
+    );
+    assert_eq!(f1.data, f2.data, "cached shadow map gives the same frame");
+    assert_eq!(f1.data, render(&ctx, &scene).data, "cache = uncached frame");
+    // A non-caster added: no redraw.
+    let mut with_unit = scene.clone();
+    with_unit.push(plate("unit:u1#0", 6.0));
+    render_cached(&ctx, &with_unit, &mut cache);
+    assert_eq!(
+        cache.passes(),
+        1,
+        "non-caster must not redraw the shadow map"
+    );
+    // Caster moved: redraw, frame equals the uncached one.
+    let moved = vec![ground(), plate("wonder:w@0,0#0", 4.0)];
+    let f3 = render_cached(&ctx, &moved, &mut cache);
+    assert_eq!(cache.passes(), 2);
+    assert_eq!(f3.data, render(&ctx, &moved).data);
+    assert_ne!(f3.data, f1.data);
+    // Explicit needsUpdate.
+    cache.mark_needs_update();
+    render_cached(&ctx, &moved, &mut cache);
+    assert_eq!(cache.passes(), 3);
+    render_cached(&ctx, &moved, &mut cache);
+    assert_eq!(cache.passes(), 3);
+    report(&format!("cache: passes {} after 7 frames", cache.passes()));
+}

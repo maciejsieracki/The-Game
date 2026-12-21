@@ -37,11 +37,21 @@
 //!   mixed AFTER `colorspace_fragment`, i.e. on sRGB-encoded values, with the
 //!   fog colour in the output colour space (`getUnlitUniformColorSpace`).
 //!
-//! Which batches cast / receive: the web sets `castShadow` /
-//! `receiveShadow` per mesh; the exported batches do not carry the flags
-//! yet, so [`casts_shadow`] / [`receives_shadow`] use the rule "lit, opaque
-//! triangles" (unlit sprites, stat plates, outlines and transparent overlays
-//! neither cast nor receive).
+//! Which batches cast / receive (R-CLAUDE-R3D-CIENIE-MGLA-B): the web sets
+//! `castShadow` / `receiveShadow` per mesh; [`WEB_SHADOW_FLAGS`] maps every
+//! batch label prefix of the world map (terrain, coast, backdrop, forests,
+//! improvements, deposits, villages, wonders, cities, units, outlines) to the
+//! web flags with the pin line. On top of the flags a batch must be "lit,
+//! opaque triangles" (unlit sprites, stat plates and transparent overlays
+//! neither cast nor receive, as their web materials have no shadow chunk or
+//! are transparent). Labels outside the table keep that rule alone.
+//!
+//! Shadow map cache (web `renderer.shadowMap.autoUpdate = false` +
+//! `needsUpdate = true` on a scene change, `scene.ts:1654-1655`,
+//! `scene.ts:3249`, `scene.ts:3659`, `main.ts:3398/3426/17100`):
+//! [`ShadowMapCache`] keeps the shadow map between frames and redraws it only
+//! when [`ShadowMapCache::mark_needs_update`] was called or the caster set /
+//! the light changed (key over the casters and [`ShadowSettings`]).
 
 use super::draw::{BatchTopology, MeshBatch};
 use crate::jsmath::js_exp;
@@ -388,18 +398,176 @@ impl FrameEffects {
     }
 }
 
-/// Whether `b` is drawn into the shadow map (see the module docs).
+/// Web `castShadow` / `receiveShadow` of a batch family (pin `07d2fbd72`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShadowFlags {
+    /// `castShadow`.
+    pub cast: bool,
+    /// `receiveShadow`.
+    pub receive: bool,
+}
+
+/// One row of [`WEB_SHADOW_FLAGS`].
+#[derive(Clone, Copy, Debug)]
+pub struct ShadowFlagRow {
+    /// Batch label prefix.
+    pub prefix: &'static str,
+    /// Web flags.
+    pub flags: ShadowFlags,
+    /// Source in `gra/src` at pin `07d2fbd72`.
+    pub web: &'static str,
+}
+
+const fn row(prefix: &'static str, cast: bool, receive: bool, web: &'static str) -> ShadowFlagRow {
+    ShadowFlagRow {
+        prefix,
+        flags: ShadowFlags { cast, receive },
+        web,
+    }
+}
+
+/// Web shadow flags per batch label prefix (first match wins). A flag the
+/// web never sets is three's default `false`.
+pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
+    // Terrain hex prisms (InstancedMesh per terrain).
+    row("prism:", true, true, "render/scene.ts:1790-1791"),
+    // Mountain peaks / hill bumps.
+    row("solid:gora", true, true, "render/scene.ts:1840-1841"),
+    row("solid:wzgorze", true, true, "render/scene.ts:1849-1850"),
+    // Coast water / sand instances (flushCoastLayer).
+    row("coast:", false, true, "render/scene.ts:2767-2768"),
+    // Deep ocean plane: receive off, cast never set.
+    row("backdrop:ocean", false, false, "render/scene.ts:3039"),
+    // World frame bars.
+    row("backdrop:frame", true, true, "render/scene.ts:3056-3057"),
+    // Forest / jungle instanced layers.
+    row("las:", true, true, "render/scene.ts:1806-1807"),
+    row("djungla:", true, true, "render/scene.ts:1806-1807"),
+    // Per-hex decor collapsed by collapseToMergedMesh (villages main.ts:3382,
+    // deposits main.ts:3410, improvements main.ts:17091).
+    row("improvement:", true, true, "render/mergeDecor.ts:143-144"),
+    row("deposit:", true, true, "render/mergeDecor.ts:143-144"),
+    row("village:", true, true, "render/mergeDecor.ts:143-144"),
+    // Wonder models.
+    row("wonder:", true, true, "render/wonderModels.ts:38-39"),
+    // City models (bodies cast + receive, roofs cast).
+    row(
+        "city:",
+        true,
+        true,
+        "render/robloxCity.ts / bronzeCity.ts:61",
+    ),
+    // Unit models: no castShadow / receiveShadow in units.ts (three default).
+    row(
+        "unit:",
+        false,
+        false,
+        "render/units.ts (unset, three default false)",
+    ),
+    // Selection outlines: never set (three default).
+    row("outline:", false, false, "main.ts outline clones (unset)"),
+];
+
+/// Web flags of `label` ([`WEB_SHADOW_FLAGS`]), `None` outside the table.
 #[must_use]
-pub fn casts_shadow(b: &MeshBatch) -> bool {
+pub fn web_shadow_flags(label: &str) -> Option<ShadowFlags> {
+    WEB_SHADOW_FLAGS
+        .iter()
+        .find(|r| label.starts_with(r.prefix))
+        .map(|r| r.flags)
+}
+
+fn shadow_capable(b: &MeshBatch) -> bool {
     b.topology == BatchTopology::Triangles
         && !b.material.transparent
         && !b.material.shading.is_unlit()
 }
 
+/// Whether `b` is drawn into the shadow map (see the module docs).
+#[must_use]
+pub fn casts_shadow(b: &MeshBatch) -> bool {
+    shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.cast)
+}
+
 /// Whether `b` is darkened by the sun shadow (see the module docs).
 #[must_use]
 pub fn receives_shadow(b: &MeshBatch) -> bool {
-    casts_shadow(b)
+    shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.receive)
+}
+
+/// Key of the shadow map content: the light and every caster.
+#[must_use]
+pub fn shadow_scene_key(shadow: Option<&ShadowSettings>, batches: &[MeshBatch]) -> u64 {
+    use std::hash::{Hash as _, Hasher as _};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    match shadow {
+        None => 0u8.hash(&mut h),
+        Some(s) => {
+            1u8.hash(&mut h);
+            for v in s.light_position.iter().chain(&s.target) {
+                v.to_bits().hash(&mut h);
+            }
+            for v in [s.extent, s.near, s.far, s.bias, s.normal_bias] {
+                v.to_bits().hash(&mut h);
+            }
+            s.map_size.hash(&mut h);
+            for b in batches.iter().filter(|b| casts_shadow(b)) {
+                b.label.hash(&mut h);
+                format!("{:?}", b.material.side).hash(&mut h);
+                for v in &b.positions {
+                    v.to_bits().hash(&mut h);
+                }
+                b.indices.hash(&mut h);
+                for m in &b.matrices {
+                    for v in m {
+                        v.to_bits().hash(&mut h);
+                    }
+                }
+            }
+        }
+    }
+    h.finish()
+}
+
+/// Shadow map kept between frames (web `shadowMap.autoUpdate = false`).
+#[derive(Debug, Default)]
+pub struct ShadowMapCache {
+    pub(crate) map: Option<(wgpu::Texture, u32)>,
+    key: Option<u64>,
+    needs_update: bool,
+    passes: u64,
+}
+
+impl ShadowMapCache {
+    /// Empty cache: the first frame draws the shadow map.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Web `renderer.shadowMap.needsUpdate = true`.
+    pub fn mark_needs_update(&mut self) {
+        self.needs_update = true;
+    }
+
+    /// Number of shadow passes drawn so far.
+    #[must_use]
+    pub fn passes(&self) -> u64 {
+        self.passes
+    }
+
+    /// Whether the next frame with `key` must redraw the map; records the
+    /// key and counts the pass when it must.
+    pub(crate) fn take_update(&mut self, key: u64, size: u32) -> bool {
+        let size_ok = self.map.as_ref().is_some_and(|(_, s)| *s == size);
+        let must = self.needs_update || self.key != Some(key) || !size_ok;
+        if must {
+            self.needs_update = false;
+            self.key = Some(key);
+            self.passes += 1;
+        }
+        must
+    }
 }
 
 /// CPU reference of three r169 `getShadow` for `PCFSoftShadowMap` at shadow
