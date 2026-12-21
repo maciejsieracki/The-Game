@@ -7,6 +7,7 @@ pub mod ai_move_range;
 pub mod ai_peace_city_offer;
 pub mod ai_resource_needs;
 pub mod ai_turn;
+pub mod ai_turn_attack;
 pub mod ai_turn_core;
 pub mod ai_turn_exec;
 pub mod ai_war_march_plan;
