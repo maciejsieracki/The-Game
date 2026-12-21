@@ -1,0 +1,8 @@
+[     0.000 ms] log: /tmp/claude-0/s/652261097068/scratchpad/spike-rrt1/evid/wyniki/log-linux-1797850161.txt
+[  2578.564 ms] RENDER START BLAD: create_surface(okno Tauri): The display handle used to create this Instance does not match the one used to create a surface on it
+[  2578.798 ms] gtk: sygnaly button/key/focus podpiete na ApplicationWindow
+[  2578.806 ms] haki natywne: sygnaly GTK zaplanowane
+[  2579.080 ms] NATIVE NativeEvent { t_rust: 2579.072566, source: "gtk:toplevel", kind: FocusIn }
+[  2580.044 ms] WindowEvent::Focused(true)
+[  4115.738 ms] UI rects seq=1 n=2 dpr=1
+[  4123.750 ms] UI rects seq=2 n=2 dpr=1

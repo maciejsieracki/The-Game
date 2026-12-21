@@ -1,0 +1,2 @@
+APPEXIT=143 (SIGTERM wyslany przez operatora po ~71 s; aplikacja zyla, kreator czekal na odpowiedz w kroku 1)
+cargo build --release --locked: EXIT=0 (11m10s)
