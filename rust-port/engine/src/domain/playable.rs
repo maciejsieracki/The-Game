@@ -753,6 +753,12 @@ pub struct PlayableState {
     /// zapis sprzed zmiany) - pole pomijane w DTO i zapisie, wiec stan bez pola jest bajt w bajt jak dawniej.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_plan: Option<PlayableStartPlan>,
+    /// R-CLAUDE-PM-DISPLAYNAME-A-20261221: derived display labels of the non-human owners (web `ownerDiploLabel`,
+    /// `main.ts:10500-10538`; city-state = `"<city> · <civilization> · miasto-państwo"`), see
+    /// `playable_owner_labels.rs`. Refreshed on session start, load and first-city founding. Empty => omitted
+    /// in the DTO and the save; a save without the field gets it computed on load (migration).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owner_labels: Vec<super::playable_owner_labels::PlayableOwnerLabel>,
 }
 
 /// Wpis rejestru AI planu startu (web `aiOwnerCivMap` + `ownerDisplayName`, `main.ts:10936-10943`).
@@ -1066,6 +1072,7 @@ impl PlayableState {
                 }),
             }
         }
+        self.refresh_owner_labels();
     }
 
     /// R-RUSTPORT-P4-364-AWAITING-SEAT-R1: web `isAwaitingFirstPlayerCity(ownerId)` (`main.ts:12882-12884`,
@@ -1206,6 +1213,7 @@ impl PlayableState {
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
             start_plan: None,
+            owner_labels: Vec::new(),
         }
     }
 }
@@ -1620,6 +1628,7 @@ impl PlayableGame {
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
             start_plan,
+            owner_labels: Vec::new(),
         };
         state.sync_ai_players_from_plan();
         // R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: nowa gra = swieza mgla sesji (`seedStartingFog`).
