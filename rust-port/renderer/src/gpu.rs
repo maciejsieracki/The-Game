@@ -10,7 +10,10 @@
 //!   software adapter such as Mesa llvmpipe/lavapipe, no window needed);
 //! - [`offscreen`]: render-to-texture of a given size, readback to a tightly
 //!   packed RGBA buffer and PNG export, plus a minimal WGSL pipeline that draws
-//!   a coloured ground quad through the camera of [`crate::pick::camera`].
+//!   a coloured ground quad through the camera of [`crate::pick::camera`];
+//! - [`terrain`] (R-CLAUDE-R3D-TEREN-A): the terrain pipeline that draws the
+//!   CPU terrain build ([`crate::terrain::build_terrain`]: ocean backdrop,
+//!   hex prisms, coast) with web colours, unlit, into an sRGB target.
 //!
 //! The pinned `wgpu` crate is re-exported so that tests and follow-up topics
 //! use exactly the version pinned in `Cargo.toml`.
@@ -19,9 +22,13 @@ pub mod context;
 pub mod error;
 pub mod image;
 pub mod offscreen;
+pub mod terrain;
 
 pub use context::GpuContext;
 pub use error::GpuError;
 pub use image::RgbaImage;
-pub use offscreen::{camera_view_proj_wgpu, render_ground_quad, GroundQuadScene};
+pub use offscreen::{
+    camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
+};
+pub use terrain::{render_terrain, terrain_batches, TerrainBatch};
 pub use wgpu;
