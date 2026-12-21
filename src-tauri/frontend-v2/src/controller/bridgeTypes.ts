@@ -339,3 +339,28 @@ export function getFieldPower(unitIds: readonly number[]): Extract<EngineCommand
 export function loadGame(save: string): Extract<EngineCommand, { kind: 'load_game' }> {
   return { kind: 'load_game', save };
 }
+
+// ─── Ustawienie języka (R-CLAUDE-I18N-JEZYK-A-20261221) ──────────────────────
+// Kontrakt komend Tauri `get_language_setting` / `set_language_setting`
+// (`src-tauri/src/settings.rs`). Tylko typy, bez UI i bez wołania Tauri.
+// Wartość żyje w `settings.json` w katalogu konfiguracji aplikacji (NIE localStorage, NIE sejw).
+
+/** Kody błędu `SettingsError` (`settings.rs`): język spoza `locales/` albo błąd IO. */
+export type SettingsErrorCode = 'unsupported_language' | 'io';
+
+/** Serializacja `SettingsError` (rzucana przez `invoke` jako obiekt, nie `Error`). */
+export interface SettingsError {
+  code: SettingsErrorCode;
+  message: string;
+}
+
+/** Odpowiedź `get_language_setting`: zapisany język (`'pl'` / `'en'`) albo `null` (brak wyboru → język systemu, fallback EN). */
+export type GetLanguageSettingResponse = string | null;
+
+/** Argumenty `set_language_setting` (Tauri mapuje camelCase; pole jednowyrazowe). */
+export interface SetLanguageSettingArgs {
+  language: string;
+}
+
+/** Odpowiedź `set_language_setting`: zapisany (znormalizowany) kod języka. */
+export type SetLanguageSettingResponse = string;

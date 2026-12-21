@@ -8,6 +8,7 @@
 #[path = "../../rust-port/engine/src/bridge.rs"]
 pub mod bridge;
 pub mod render_payload;
+pub mod settings;
 
 use std::sync::{Arc, Mutex};
 
@@ -297,7 +298,12 @@ fn render_session(
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
-        .invoke_handler(tauri::generate_handler![engine_command, render_session])
+        .invoke_handler(tauri::generate_handler![
+            engine_command,
+            render_session,
+            settings::get_language_setting,
+            settings::set_language_setting
+        ])
 }
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.
