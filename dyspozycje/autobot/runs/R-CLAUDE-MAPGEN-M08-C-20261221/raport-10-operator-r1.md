@@ -1,0 +1,16 @@
+STATUS: DECISION_REQUIRED
+DOMAIN: GAME
+TEMAT: R-CLAUDE-MAPGEN-M08-C-20261221
+GOAL: port 1:1 gen-helpers.ts:12479-12680 (pin 07d2fbd72) do rust-port/engine/src/domain/mapgen/coverage.rs z wektorami z uruchomionego weba
+ZMIANY/COMMIT: 1d42588e3779aa4041b35a83779eb4b16846c233 (gałąź claude-wip/m08-c, baza 350670522). Pliki (wszystkie w allowliście): src/domain/mapgen/coverage.rs (nowy), src/domain/mapgen/mod.rs (tylko `pub mod coverage;`), tests/p6_m08_c.rs, tests/p6_m08_c_vectors/{gen_m08_c_vectors.mjs,web-coverage-c.json}. Nie ruszano deposits/villages/starts/gra.
+Zakres linii zweryfikowany na pinie: 6 funkcji w :12479-:12680 zgodnie z dispatchem (web ma 12479 ensureDepositGridCoverage, 12541 forestGridCoverageRatio, 12559 ensureForestGridCoverage, 12603 strip, 12626 relocateForestHorses, 12672 countDepositsOnWater).
+Decyzje: pominięte nieużywane parametry web (_typ, _continentOf, _nContinents); capMountainRangeClusterSize z pustym scratch przez relief::cap_relief_cluster_size_safety_net (limit z danych = 10 jak MAX_MOUNTAIN_RANGE_CLUSTER_SIZE; wektor consts potwierdza 10) + domknięcie meta dla zloze '' (web `delete hex.zloze`).
+TESTY:
+ PRZED: coverage.rs/testu p6_m08_c nie było (0 testów p6_m08_c); p6_m00_skeleton 5/5 ok na bazie (pomiar bazowy log zgubiony -> wartość z raportu M08-A, NIE_ZMIERZONO w tej rundzie).
+ PO: p6_m08_c 4/4 ok (283+ przypadków: 3 klasy ensureDeposit 66, forestRatio 90, ensureForest 99, strip 30, horses 20+; rc() zgodne co do wywołania, floaty bitowo); p6_m08_a 3/3 ok; p6_m13_a 3/3 ok; cargo fmt --check ok; clippy --all-targets -D warnings ok; git diff --check ok.
+ p6_m00_skeleton: 4 ok, 1 FAILED (mapgen_mod_declares_exactly_doc_modules) - patrz BLOKADY.
+ Mutacje ręczne: 18 (M01-M16, M18, M19), skrypt scratchpad/m08-c/mut.py. ZABITE 14: szum lasu 0.15->0.2, kolejność mas rosnąco, wybór najniższego score lasu, domyślny cellSize ratio, strip bez zloze, remis konia ostatni, klucze koni r-first, brak cap safety net, koń dowolne zloze, count bez zloze, filtr mas >8, filtr lasu <=min, min_land+1 w pakiecie, brak dedup (po dodaniu mapy tiny-masses i trybu dupsAll). PRZEŻYŁY 4 - równoważne z konstrukcji: pętla pass 10->9 (zbieżność w 1-3 przebiegach), brak wcześniejszego break (przebieg bez poprawek nie woła rand()), wyłączenie przebiegu domykającego (osiągalny tylko po 10 niezbieżnych przebiegach; nie skonstruowano), zewnętrzna pętla lasu 6->5 (po pierwszym przebiegu las nie tworzy nowych kwalifikacji).
+BLOKADY: p6_m00_skeleton::mapgen_mod_declares_exactly_doc_modules pada, bo test wymaga, by lista modułów mapgen == lista z dokumentu P6-25 §6 (22 liści); nowy wymagany dispatchem moduł `coverage` nie jest w dokumencie. Naprawa wymaga plików POZA allowlistą: dyspozycje/autobot/runs/R-RUSTPORT-P6-M00-MAPGEN-SZKIELET-Q1/p6-25-sec6-m00-row.txt (dopisać `src/domain/mapgen/coverage.rs`) i p6-25-sec6-rows-m00-m18.txt (właściciel M08 dla coverage.rs) oraz tests/p6_m00_skeleton.rs (`assert_eq!(mapgen_leaf, 22)` -> 23, opcjonalnie import `coverage`). Nie zmieniałem ich (allowlista). Decyzja orkiestratora: rozszerzyć allowlistę o te 3 pliki (rekomendowane, to temat PLAN-P6-25 #112) albo przenieść kod do istniejącego modułu.
+RUNDY: 1/5
+NASTĘPNY KROK: decyzja o allowliście skeletonu; po niej Evaluator.
+DEPLOY/PUSH: NIE WYKONANO
