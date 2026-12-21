@@ -6,8 +6,9 @@
 
 use super::context::GpuContext;
 use super::decor::{forest_batches, map_object_batches};
-use super::draw::render_batches;
 use super::draw::MeshBatch;
+use super::draw::{render_batches, render_batches_cached};
+use super::effects::{FrameEffects, ShadowMapCache};
 use super::error::GpuError;
 use super::fog_of_war::{apply_fog_of_war, fog_hidden_clear_color, fog_of_war_batches, FogOfWar};
 use super::image::RgbaImage;
@@ -152,6 +153,32 @@ pub fn fog_of_war_from_sets(fog: &FogSets, land_reveal: bool) -> FogOfWar {
     }
 }
 
+/// Fogged terrain draw list plus the session map objects (see
+/// [`render_session_world_fogged`]): applies the fog to `terrain` and
+/// returns the batches, their stats and `showOceanBackdrop`.
+#[must_use]
+pub fn session_world_batches(
+    terrain: &mut SessionTerrain,
+    objects: &SessionObjects,
+    fog: &FogSets,
+    styled_decor: bool,
+) -> (Vec<MeshBatch>, SessionMapStats, bool) {
+    let fow = fog_of_war_from_sets(fog, false);
+    let show = apply_fog_of_war(&mut terrain.scene, &fow);
+    let mut batches = fog_of_war_batches(&terrain.scene, &fow, show);
+    if !styled_decor {
+        batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
+    }
+    batches.extend(session_object_batches(objects, fog, styled_decor));
+    let stats = SessionMapStats {
+        hexes: terrain.data.hexes.len(),
+        chunks: terrain.chunks.len(),
+        batches: batches.len(),
+        instances: batches.iter().map(|b| b.matrices.len()).sum(),
+    };
+    (batches, stats, show)
+}
+
 /// [`render_session_map_fogged`] plus the session map objects: the fogged
 /// terrain draw list (with `styled_decor = false` the mountain / hill solids
 /// and coast instances are dropped, `zoomLod.ts`, `scene.ts:3373-3392`), then
@@ -173,24 +200,7 @@ pub fn render_session_world_fogged(
     camera: &PickCamera,
     backdrop_clear: [f64; 4],
 ) -> Result<(RgbaImage, SessionMapStats, bool), GpuError> {
-    let fow = fog_of_war_from_sets(fog, false);
-    let show = apply_fog_of_war(&mut terrain.scene, &fow);
-    let mut batches = fog_of_war_batches(&terrain.scene, &fow, show);
-    if !styled_decor {
-        batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
-    }
-    batches.extend(session_object_batches(objects, fog, styled_decor));
-    let stats = SessionMapStats {
-        hexes: terrain.data.hexes.len(),
-        chunks: terrain.chunks.len(),
-        batches: batches.len(),
-        instances: batches.iter().map(|b| b.matrices.len()).sum(),
-    };
-    let clear = if show {
-        backdrop_clear
-    } else {
-        fog_hidden_clear_color()
-    };
+    let (batches, stats, show) = session_world_batches(terrain, objects, fog, styled_decor);
     let image = render_batches(
         ctx,
         width,
@@ -198,7 +208,53 @@ pub fn render_session_world_fogged(
         &batches,
         camera,
         &SceneLights::web_roblox(),
-        clear,
+        world_clear(show, backdrop_clear),
     )?;
     Ok((image, stats, show))
+}
+
+/// [`render_session_world_fogged`] with frame effects (sun shadow, scene fog)
+/// and a [`ShadowMapCache`] kept across frames by the caller
+/// (R-CLAUDE-R3D-CIENIE-MGLA-C, web `shadowMap.autoUpdate = false`): the
+/// shadow pass runs only when the casters / light changed (fog band, objects)
+/// or the cache was marked; an unchanged map reuses the stored shadow map.
+///
+/// # Errors
+///
+/// As [`render_batches_cached`].
+#[allow(clippy::too_many_arguments)]
+pub fn render_session_world_cached(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    terrain: &mut SessionTerrain,
+    objects: &SessionObjects,
+    fog: &FogSets,
+    styled_decor: bool,
+    camera: &PickCamera,
+    backdrop_clear: [f64; 4],
+    effects: &FrameEffects,
+    cache: &mut ShadowMapCache,
+) -> Result<(RgbaImage, SessionMapStats, bool), GpuError> {
+    let (batches, stats, show) = session_world_batches(terrain, objects, fog, styled_decor);
+    let image = render_batches_cached(
+        ctx,
+        width,
+        height,
+        &batches,
+        camera,
+        &SceneLights::web_roblox(),
+        world_clear(show, backdrop_clear),
+        effects,
+        cache,
+    )?;
+    Ok((image, stats, show))
+}
+
+fn world_clear(show: bool, backdrop_clear: [f64; 4]) -> [f64; 4] {
+    if show {
+        backdrop_clear
+    } else {
+        fog_hidden_clear_color()
+    }
 }

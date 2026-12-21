@@ -64,12 +64,12 @@ pub mod wonders;
 pub use context::GpuContext;
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
 pub use draw::{
-    render_batches, render_batches_with, BatchMaterial, BatchTexture, BatchTopology, FaceSide,
-    MeshBatch, Shading,
+    render_batches, render_batches_cached, render_batches_with, BatchMaterial, BatchTexture,
+    BatchTopology, FaceSide, MeshBatch, Shading,
 };
 pub use effects::{
-    casts_shadow, pcf_soft, receives_shadow, FrameEffects, QualityTier, RenderPreset, SceneFog,
-    ShadowSettings,
+    casts_shadow, pcf_soft, receives_shadow, shadow_scene_key, FrameEffects, QualityTier,
+    RenderPreset, SceneFog, ShadowMapCache, ShadowSettings,
 };
 pub use error::GpuError;
 pub use fog_of_war::{
@@ -88,7 +88,8 @@ pub use plates::{
 };
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
-    render_session_world_fogged, session_map_batches, session_object_batches, SessionMapStats,
+    render_session_world_cached, render_session_world_fogged, session_map_batches,
+    session_object_batches, session_world_batches, SessionMapStats,
 };
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
