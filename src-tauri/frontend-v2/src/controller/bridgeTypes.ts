@@ -211,7 +211,7 @@ export interface SiegeBattlePayload {
 
 /**
  * `SiegeBattleErrorDto` (`siege_battle_apply.rs:253`): `tag = "code"`, kody snake_case,
- * pola camelCase (`rename_all_fields`). 21 wariantów.
+ * pola camelCase (`rename_all_fields`). 20 wariantów.
  */
 export type SiegeBattleErrorDto =
   | { code: 'no_active_battle' }
