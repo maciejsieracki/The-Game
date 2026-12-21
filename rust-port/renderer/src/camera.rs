@@ -28,8 +28,8 @@
 //! read UI state at event time.
 
 use crate::pick::camera::{max_zoom_dist, PickCamera, MIN_DIST};
-use crate::pick::hex::{map_center, ClientRect, HEX_R};
-use crate::pick::three::{js_max, js_min, Vec3};
+use crate::pick::hex::{axial_to_world_f, map_center, ClientRect, HEX_R};
+use crate::pick::three::{js_max, js_min, Mat4, Vec3};
 
 /// Click/drag dead zone in CSS px (`camera.ts:25`), shared with the click
 /// handler of `main.ts`.
@@ -467,5 +467,135 @@ impl CameraController {
         if let Some(d) = dist {
             self.dist = self.clamp_dist(d);
         }
+    }
+}
+
+// ── abstract input and frame matrices (R3D-KAMERA-A) ───────────────────────
+
+/// Three.js clip space (`z` in `-1..1`) → wgpu clip space (`z` in `0..1`):
+/// `z' = 0.5 z + 0.5 w`, column-major. Same constant as the one used by
+/// `gpu::camera_view_proj_wgpu` (kept CPU-side so this module needs no `gpu`
+/// feature; `tests/camera_controller.rs` checks both agree bit for bit).
+const GL_TO_WGPU_CLIP: Mat4 = Mat4 {
+    e: [
+        1.0, 0.0, 0.0, 0.0, //
+        0.0, 1.0, 0.0, 0.0, //
+        0.0, 0.0, 0.5, 0.0, //
+        0.0, 0.0, 0.5, 1.0,
+    ],
+};
+
+/// One window-independent input event for [`CameraController::apply`].
+///
+/// Each variant maps 1:1 onto a web listener of `camera.ts:225-234` (or a
+/// public method), so a host (window loop, IPC bridge) only translates its
+/// native events and never re-implements camera logic.
+#[derive(Clone, Debug, PartialEq)]
+pub enum CameraInput {
+    /// `mousedown` on the canvas (`MouseEvent.button`, client px).
+    MouseDown {
+        /// `MouseEvent.button` (0 = left).
+        button: i32,
+        /// `clientX`.
+        x: f64,
+        /// `clientY`.
+        y: f64,
+    },
+    /// `mousemove` on the window (client px).
+    MouseMove {
+        /// `clientX`.
+        x: f64,
+        /// `clientY`.
+        y: f64,
+    },
+    /// `mouseup` on the window (any button).
+    MouseUp,
+    /// Window `blur`.
+    Blur,
+    /// Document `mouseleave`.
+    MouseLeave,
+    /// `wheel` on the canvas: only the sign of `delta_y` matters.
+    Wheel {
+        /// `clientX`.
+        x: f64,
+        /// `clientY`.
+        y: f64,
+        /// `WheelEvent.deltaY`.
+        delta_y: f64,
+    },
+    /// `keydown` (`KeyboardEvent.key`, any case).
+    KeyDown(String),
+    /// `keyup` (`KeyboardEvent.key`, any case).
+    KeyUp(String),
+    /// Canvas moved/resized (`getBoundingClientRect`, `scene.ts:3105-3110`).
+    Resize(ClientRect),
+    /// One rendered frame of `dt` seconds (`update()`).
+    Frame {
+        /// Frame time in seconds.
+        dt: f64,
+    },
+    /// `focusAt(x, z, dist?)`.
+    FocusAt {
+        /// World `x`.
+        x: f64,
+        /// World `z`.
+        z: f64,
+        /// Optional distance (clamped when given).
+        dist: Option<f64>,
+    },
+}
+
+impl CameraController {
+    /// Applies one [`CameraInput`]. Returns `true` only for a wheel event the
+    /// web would consume (`preventDefault()`); `false` otherwise.
+    pub fn apply(&mut self, input: &CameraInput, gate: &dyn InputGate) -> bool {
+        match input {
+            CameraInput::MouseDown { button, x, y } => self.mouse_down(*button, *x, *y, gate),
+            CameraInput::MouseMove { x, y } => self.mouse_move(*x, *y),
+            CameraInput::MouseUp => self.mouse_up(),
+            CameraInput::Blur => self.blur(),
+            CameraInput::MouseLeave => self.mouse_leave(),
+            CameraInput::Wheel { x, y, delta_y } => return self.wheel(*x, *y, *delta_y, gate),
+            CameraInput::KeyDown(k) => self.key_down(k),
+            CameraInput::KeyUp(k) => self.key_up(k),
+            CameraInput::Resize(rect) => self.set_canvas_rect(*rect),
+            CameraInput::Frame { dt } => self.update(*dt, gate),
+            CameraInput::FocusAt { x, z, dist } => self.focus_at(*x, *z, *dist),
+        }
+        false
+    }
+
+    /// `focusAt(axialToWorld(q, r, HEX_R), dist)` — the web pattern for
+    /// focusing a hex, e.g. the start hex at dist 22 (`main.ts:16419-16422`).
+    pub fn focus_on_hex(&mut self, q: i32, r: i32, dist: Option<f64>) {
+        let (x, z) = axial_to_world_f(f64::from(q), f64::from(r), HEX_R);
+        self.focus_at(x, z, dist);
+    }
+
+    /// View matrix (`camera.matrixWorldInverse`) of the current state.
+    #[must_use]
+    pub fn view_matrix(&self, far: f64) -> Mat4 {
+        self.pick_camera(far).matrices(1.0, 1.0).world.invert()
+    }
+
+    /// Three.js projection matrix for a `width × height` viewport
+    /// (`camera.aspect = w / h`, `scene.ts:3109`).
+    #[must_use]
+    pub fn projection_matrix(&self, far: f64, width: u32, height: u32) -> Mat4 {
+        self.pick_camera(far)
+            .matrices(f64::from(width), f64::from(height))
+            .projection
+    }
+
+    /// View-projection in wgpu clip space, column-major `f32`: identical to
+    /// `gpu::camera_view_proj_wgpu(&self.pick_camera(far), width, height)`.
+    #[must_use]
+    pub fn view_proj_wgpu(&self, far: f64, width: u32, height: u32) -> [f32; 16] {
+        let m = self
+            .pick_camera(far)
+            .matrices(f64::from(width), f64::from(height));
+        let view = m.world.invert();
+        let view_proj = Mat4::multiply(&m.projection, &view);
+        Mat4::multiply(&GL_TO_WGPU_CLIP, &view_proj).to_f32()
     }
 }
