@@ -1,0 +1,11 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-MAPGEN-D1-B-20261220
+GOAL: PlayableGame::new woła generator z opcjami z StartGameParams (worldDensity, landFractionPercent); zdjęcie NOT_IMPLEMENTED.
+ZMIANY/COMMIT: bba8db4c76ddb89bfbde0ebfd7cc4ac9355fff33 (gałąź claude-wip/mapgen-d1b). Pliki: engine/src/domain/playable_map_gen.rs (session_gen_opts, GenOpts w SessionClusterSpec i regenerate_session_generated_map), playable.rs (mapowanie + lista unsupported), playable/first_city.rs (ta sama mapa przy zakładaniu miasta), tests/playable_mapgen_d1b.rs (nowy), fixture tests/p6_unit_replace_l3_state_vectors/pre-etap2-state.json (2 wpisy NOT_IMPLEMENTED usunięte).
+TESTY: PRZED: generate_map golden (Standardowy 168x120): kontynenty 12345=8889dbb3889e92ae, 777=4bce15b01808a152; pangea 12345=045fd1da2e76a5cd, 777=e3eac7da426484b8; wyspy 12345=aada635c087a42cf, 777=5dfd52808bb7882c. PO: domyślne params = te same hashe (test). Pełny cargo test --no-fail-fast (przed poprawką domyślnych): 4580 passed, 2 FAILED (fixture pre-etap2 = lista unsupported; playable_map_generation: pangea przy domyślnych 30%). Oba naprawione; ponowne uruchomienie 36 binarek dotkniętych (lib + testy z pangea/wyspy/worldDensity/landFraction/unsupported): 479 passed, 0 failed; playable_mapgen_d1b 7/7. cargo fmt --check OK, clippy --all-targets bez nowych ostrzeżeń w zmienionych plikach, git diff --check OK. Pełnego suite nie powtórzono po poprawce (~45 min).
+BLOKADY: brak
+UWAGI: (1) Front wysyła top-level worldDensity (klucze low/medium/high) i landFractionPercent (śledzi typ świata, dopóki landFractionCustom=false, newGameFlow.ts:514-522) - bez zmian frontu. (2) Reguła udziału lądu: 30 (domyślne DTO) bez flagi landFractionCustom = "nie ustawiono" -> domyślny udział typu; wartość równa domyślnej typu -> None (mapa bazowa, unika 0.21 vs 20%). (3) Luka generatora (D1-A, poza allowlistą): 20% daje tę samą mapę co 30% (brak applyLandFractionByContinent); próg pustyni nie zmienia liczby pustyń na 168x120 - testy sprawdzają kierunek od 30% w górę, pustynię nieostro; las i relief ściśle. (4) Relief: puste/nieznane = poziom rzek (web relief ?? rivers).
+RUNDY: 1/5
+NASTĘPNY KROK: Evaluator
+DEPLOY/PUSH: NIE WYKONANO
