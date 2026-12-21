@@ -4177,3 +4177,9 @@ Konsekwencje dla kolejki:
 - **D1** AI trafiają do `state.players` (`civilization = civ_id`, `name = display_name`, `is_human = false`) — odpowiednik `allAiOwnerIdsOnMap` webu.
 - **D2** `players` = źródło prawdy silnika; `start_plan.ai_owners` = rejestr planu; `sync_ai_players_from_plan` idempotentny (start sesji, po `found_first_city`, po wczytaniu sejwu — migracja starych sejwów z jednym graczem).
 - **D5** AI z planu są w `players` od startu sesji; `advance_turn` bez miast pozostaje Ok (test `p6_sesja_ai_c_players`). Skutek: `power_raw`/wejścia wojny obejmują wszystkich graczy AI także bez miast (jak web). NIE_ZMIERZONO: koszt render_frame przy 35 graczach.
+
+## ECHO E — język kodu i tłumaczenia (właściciel, 2026-12-21; ABC 4×rekomendacja)
+- **E1 Kod po angielsku etapami:** od teraz każdy NOWY kod (nazwy, komentarze, klucze danych) po angielsku; istniejący kod — osobne tematy moduł po module, zachowanie bajt w bajt (testy/wektory), w komentarzach odnośnik do pliku:linii weba (pin 07d2fbd72). Bez big-bang rename; nie kolidować z trwającymi portami.
+- **E2 Format tłumaczeń: Fluent `.ftl`** (jeden katalog na język: `locales/pl/*.ftl`, `locales/en/*.ftl`), wspólny dla silnika (Rust, crate fluent) i frontu (TS, @fluent). Polskie liczby mnogie/rodzaje przez Fluent.
+- **E3 Teksty:** PL = dosłownie z weba (parytet); EN = szkic tłumaczenia przez Workflow tematami + słownik pojęć, właściciel akceptuje próbki.
+- **E4 Wybór języka:** ekran startowy + ustawienia w każdej chwili; domyślnie język systemu, fallback EN; zapis w ustawieniach (nie w sejwie).
