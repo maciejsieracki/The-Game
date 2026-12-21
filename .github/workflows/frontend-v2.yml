@@ -45,6 +45,11 @@ jobs:
       - name: Instalacja zaleznosci frontendu
         run: npm ci
 
+      # Testy i18n (node --test; @fluent/bundle z package-lock) nie wymagaja
+      # przegladarki, wiec leca przed ciezka instalacja Playwright.
+      - name: Testy i18n (npm run test:i18n)
+        run: npm run test:i18n
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:

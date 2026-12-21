@@ -4,10 +4,12 @@ name: Rust engine (Linux + Windows parity)
   pull_request:
     paths:
       - "rust-port/engine/**"
+      - "rust-port/i18n/**"
       - ".github/workflows/rust-engine.yml"
   push:
     paths:
       - "rust-port/engine/**"
+      - "rust-port/i18n/**"
       - ".github/workflows/rust-engine.yml"
   workflow_dispatch:
 
@@ -90,6 +92,38 @@ jobs:
       - name: Deterministic module benchmark smoke
         if: success() || failure()
         run: cargo test --locked --release --bench engine_modules -- --nocapture
+
+  # Samodzielny crate civ-i18n (bez workspace; engine od niego NIE zalezy).
+  i18n:
+    name: civ-i18n (fmt, test, clippy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust-port/i18n
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust with quality tools
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format check (i18n)
+        run: cargo fmt -- --check
+
+      - name: Tests (i18n)
+        run: cargo test --locked --no-fail-fast
+
+      - name: Clippy (i18n)
+        if: success() || failure()
+        run: cargo clippy --all-targets --locked -- -D warnings
 
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
