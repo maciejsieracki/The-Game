@@ -69,13 +69,14 @@ type Expect<T extends true> = T;
 
 // ─── 1. Komplet wariantów EngineCommand ──────────────────────────────────────
 
-/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (19 wariantów), ta sama kolejność. */
+/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (20 wariantów po `found_first_city`), kolejność jak w tablicy poniżej. */
 const RUST_COMMAND_KINDS = [
   'create_session',
   'add_player',
   'select_unit',
   'move_unit',
   'cancel_planned_march',
+  'found_first_city',
   'advance_turn',
   'get_state',
   'declare_war',
@@ -92,7 +93,7 @@ const RUST_COMMAND_KINDS = [
   'set_siege_battle_speed',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _NineteenKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 19>>;
+export type _TwentyKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 20>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -123,6 +124,8 @@ export const COMMAND_FIXTURES = {
     { kind: 'move_unit', unit_id: 1, destination: { x: 3, y: 1 }, attack_unit_id: 50 },
   ],
   cancel_planned_march: [{ kind: 'cancel_planned_march', unit_id: 1, force: false }],
+  // bridge_contract.rs:163 i 1394 (`{"kind":"found_first_city"}`); `position` opcjonalne, klucz pomijany
+  found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -418,7 +421,7 @@ export const BAD_NO_BATTLE = { ...FRAME_WITHOUT_BATTLE } satisfies RenderLayersD
 
 type Cmd<K extends EngineCommandKind> = Extract<EngineCommand, { kind: K }>;
 
-// 6a. Każdy z 19 wariantów `EngineCommand` (bridge.rs:30-130; pola snake_case).
+// 6a. Każdy z 20 wariantów `EngineCommand` (bridge.rs:30-130; pola snake_case).
 export type _CmdCreateSession = Expect<Equal<Cmd<'create_session'>, { kind: 'create_session'; params?: StartGameParams }>>;
 export type _CmdAddPlayer = Expect<Equal<Cmd<'add_player'>, { kind: 'add_player'; id: number; name: string }>>;
 export type _CmdSelectUnit = Expect<Equal<Cmd<'select_unit'>, { kind: 'select_unit'; unit_id: number }>>;
@@ -427,6 +430,9 @@ export type _CmdMoveUnit = Expect<
 >;
 export type _CmdCancelMarch = Expect<
   Equal<Cmd<'cancel_planned_march'>, { kind: 'cancel_planned_march'; unit_id: number; force: boolean }>
+>;
+export type _CmdFoundFirstCity = Expect<
+  Equal<Cmd<'found_first_city'>, { kind: 'found_first_city'; position?: PositionDto }>
 >;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
