@@ -16,9 +16,10 @@ use std::time::Instant;
 use civ_renderer::gpu::{wgpu, GpuContext, MeshBatch, RgbaImage};
 use serde::Serialize;
 
+use super::camera::{CameraRig, WindowInput};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
-use super::scene::{SessionScene, CLEAR_COLOR};
+use super::scene::{world_camera, SessionScene, CLEAR_COLOR};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 
 type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
@@ -168,21 +169,26 @@ impl World {
         ctx: &GpuContext,
         size: (u32, u32),
         presenter: &mut Presenter,
+        rig: &CameraRig,
     ) -> Result<(), String> {
-        match &self.scene {
-            Some(scene) if presenter.path() == PresentPath::GpuCopy => {
-                let texture = scene.render_texture(ctx, size.0, size.1, &self.objects)?;
+        let camera = self.scene.as_ref().map(|scene| {
+            rig.pick_camera()
+                .unwrap_or_else(|| world_camera(scene.map_size(), size.0, size.1))
+        });
+        match (&self.scene, camera) {
+            (Some(scene), Some(camera)) if presenter.path() == PresentPath::GpuCopy => {
+                let texture = scene.render_texture(ctx, size.0, size.1, &self.objects, &camera)?;
                 presenter.set_texture(texture.clone());
                 self.texture = Some(texture);
                 self.image = None;
             }
-            Some(scene) => {
-                let image = scene.render(ctx, size.0, size.1, &self.objects)?;
+            (Some(scene), Some(camera)) => {
+                let image = scene.render(ctx, size.0, size.1, &self.objects, &camera)?;
                 presenter.upload(ctx, &image);
                 self.image = Some(image);
                 self.texture = None;
             }
-            None => {
+            _ => {
                 let image = solid_frame(size.0, size.1);
                 presenter.upload(ctx, &image);
                 self.image = Some(image);
@@ -205,6 +211,31 @@ impl World {
             .ok();
         }
         self.image.clone()
+    }
+}
+
+/// Routes one command: window inputs (and resizes) go to the camera rig,
+/// everything goes to the loop state; a camera move marks a redraw.
+pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd) {
+    let moved = match &cmd {
+        LoopCmd::Input(input) => rig.apply(input),
+        LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
+            width: *width,
+            height: *height,
+        }),
+        LoopCmd::SessionChanged { .. } | LoopCmd::Shutdown => false,
+    };
+    if moved {
+        state.camera_changed();
+    }
+    state.apply(cmd);
+}
+
+/// One frame of continuous camera pan (held keys) lasting `dt` seconds;
+/// a move marks a redraw.
+pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64) {
+    if rig.tick(dt) {
+        state.camera_changed();
     }
 }
 
@@ -257,12 +288,14 @@ fn thread_main(args: ThreadArgs) {
         image: None,
         texture: None,
     };
+    let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
+    let mut last_tick = Instant::now();
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => state.apply(cmd),
+                Ok(cmd) => route_cmd(&mut state, &mut rig, cmd),
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);
@@ -270,12 +303,22 @@ fn thread_main(args: ThreadArgs) {
                 }
             }
         }
+        let now = Instant::now();
+        tick_camera(
+            &mut state,
+            &mut rig,
+            now.duration_since(last_tick).as_secs_f64(),
+        );
+        last_tick = now;
         let plan = state.plan();
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
             FramePlan::Reload { generation } => match world.reload(&engine, generation) {
                 Ok(()) => with_stats(&stats, |s| {
+                    if let Some((w, h)) = world.scene.as_ref().map(SessionScene::map_size) {
+                        rig.set_map(w, h);
+                    }
                     s.reloads += 1;
                     s.generation = Some(generation);
                     s.map_size = world.scene.as_ref().map(SessionScene::map_size);
@@ -295,7 +338,7 @@ fn thread_main(args: ThreadArgs) {
                 presenter.resize(&ctx, target.0, target.1);
             }
             let t0 = Instant::now();
-            match world.render(&ctx, target, &mut presenter) {
+            match world.render(&ctx, target, &mut presenter, &rig) {
                 Ok(()) => {
                     state.frame_ready();
                     with_stats(&stats, |s| {
@@ -400,5 +443,63 @@ mod tests {
         let expected = CLEAR_COLOR.map(|c| (c * 255.0).round() as u8);
         assert_eq!(img.pixel(2, 1), Some(expected));
         assert_eq!(expected[3], 255);
+    }
+
+    #[test]
+    fn camera_inputs_through_the_loop_redraw_with_the_new_view() {
+        let mut state = LoopState::new(640, 400);
+        let mut rig = CameraRig::new(640, 400);
+        rig.set_map(20, 14);
+        let start = rig.view_proj();
+        assert_eq!(state.plan(), FramePlan::Redraw);
+        state.frame_ready();
+        // A mouse move without a press changes nothing.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::MouseMove { x: 10.0, y: 10.0 }),
+        );
+        assert_eq!(state.plan(), FramePlan::Present);
+        // Drag pans (web: the first move past 6 px only arms the drag, the
+        // next one pans): one redraw.
+        for input in [
+            WindowInput::MouseDown {
+                button: 0,
+                x: 100.0,
+                y: 100.0,
+            },
+            WindowInput::MouseMove { x: 120.0, y: 110.0 },
+            WindowInput::MouseMove { x: 180.0, y: 140.0 },
+            WindowInput::MouseUp,
+        ] {
+            route_cmd(&mut state, &mut rig, LoopCmd::Input(input));
+        }
+        assert_eq!(state.plan(), FramePlan::Redraw);
+        state.frame_ready();
+        assert_ne!(rig.view_proj(), start, "view_proj follows the drag");
+        // A held key pans on every tick.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::KeyDown {
+                key: "ArrowLeft".into(),
+            }),
+        );
+        let before = rig.view_proj();
+        tick_camera(&mut state, &mut rig, 1.0 / 60.0);
+        assert_eq!(state.plan(), FramePlan::Redraw);
+        state.frame_ready();
+        assert_ne!(rig.view_proj(), before);
+        // Resize reaches both the loop and the camera aspect.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Resize {
+                width: 800,
+                height: 400,
+            },
+        );
+        assert_eq!(state.size(), (800, 400));
+        assert_eq!(state.plan(), FramePlan::Redraw);
     }
 }

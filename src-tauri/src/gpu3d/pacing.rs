@@ -6,14 +6,20 @@
 
 use std::time::Duration;
 
+use super::camera::WindowInput;
+
 /// Command sent to the render thread.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum LoopCmd {
     /// The window was resized (physical pixels).
     Resize { width: u32, height: u32 },
     /// The engine session changed (new session or new state): rebuild the scene
     /// for this generation.
     SessionChanged { generation: u64 },
+    /// A window input event for the map camera (handled by the render
+    /// thread's `CameraRig`; [`LoopState`] only learns the outcome through
+    /// [`LoopState::camera_changed`]).
+    Input(WindowInput),
     /// Close the loop and drop every GPU resource.
     Shutdown,
 }
@@ -45,6 +51,8 @@ pub struct LoopState {
     /// The last render for the current size failed: do not retry (no busy
     /// loop) until a command changes the size or the session.
     render_failed: bool,
+    /// The camera moved since the last frame: redraw at the same size.
+    camera_dirty: bool,
     shutdown: bool,
 }
 
@@ -58,6 +66,7 @@ impl LoopState {
             pending_generation: None,
             has_frame: false,
             render_failed: false,
+            camera_dirty: false,
             shutdown: false,
         }
     }
@@ -75,6 +84,7 @@ impl LoopState {
                 self.pending_generation = Some(generation);
                 self.render_failed = false;
             }
+            LoopCmd::Input(_) => {}
             LoopCmd::Shutdown => self.shutdown = true,
         }
     }
@@ -107,7 +117,9 @@ impl LoopState {
         if let Some(generation) = self.pending_generation.take() {
             return FramePlan::Reload { generation };
         }
-        if !self.render_failed && (self.size != self.prepared || !self.has_frame) {
+        if !self.render_failed
+            && (self.size != self.prepared || !self.has_frame || self.camera_dirty)
+        {
             return FramePlan::Redraw;
         }
         FramePlan::Present
@@ -117,6 +129,15 @@ impl LoopState {
     pub fn frame_ready(&mut self) {
         self.prepared = self.size;
         self.has_frame = true;
+        self.camera_dirty = false;
+    }
+
+    /// The map camera moved (drag, wheel, keys): the next plan is a
+    /// `Redraw`, once, however many camera changes arrive before it. A view
+    /// change also lifts a render failure (new camera, new attempt).
+    pub fn camera_changed(&mut self) {
+        self.camera_dirty = true;
+        self.render_failed = false;
     }
 
     /// Rendering failed for the current size: stay on `Present` (paced, 16 ms)
@@ -255,6 +276,21 @@ mod tests {
         assert_eq!(s.plan(), FramePlan::Reload { generation: 2 });
         s.render_failed();
         assert_eq!(s.plan(), FramePlan::Present);
+    }
+
+    #[test]
+    fn camera_change_redraws_once_at_the_same_size() {
+        let mut s = LoopState::new(64, 48);
+        assert_eq!(s.plan(), FramePlan::Redraw);
+        s.frame_ready();
+        assert_eq!(s.plan(), FramePlan::Present);
+        s.camera_changed();
+        s.camera_changed();
+        assert_eq!(s.plan(), FramePlan::Redraw, "camera moved: redraw");
+        s.frame_ready();
+        assert_eq!(s.plan(), FramePlan::Present, "one redraw per change batch");
+        s.apply(LoopCmd::Input(WindowInput::MouseUp));
+        assert_eq!(s.plan(), FramePlan::Present, "input alone is not a change");
     }
 
     #[test]

@@ -31,6 +31,7 @@
 //! `CIV_GPU3D_FRAMES` (default 120) frames, writes `gpu3d-frame.png` and
 //! `gpu3d-report.json` to `CIV_GPU3D_OUT` (default `./gpu3d-out`) and exits.
 
+pub mod camera;
 pub mod pacing;
 pub mod present;
 pub mod runtime;
@@ -43,11 +44,13 @@ use std::thread::JoinHandle;
 
 use civ_renderer::gpu::wgpu;
 use tauri::{
-    AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Listener, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    WindowEvent,
 };
 
 use crate::bridge::{BridgeRequest, EngineCommand};
 use crate::EngineStateHandle;
+use camera::{WindowInput, INPUT_EVENT};
 use pacing::LoopCmd;
 use runtime::{Autopilot, LoopStats, ThreadArgs};
 
@@ -253,6 +256,10 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     })
     .map_err(|e| format!("render thread: {e}"))?;
 
+    // Camera (KAMERA-B): DPI first, so the start rect is in CSS pixels.
+    if let Ok(scale) = window.scale_factor() {
+        let _ = tx.send(LoopCmd::Input(WindowInput::ScaleFactor { scale }));
+    }
     let events_tx = tx.clone();
     window.on_window_event(move |event| match event {
         WindowEvent::Resized(s) => {
@@ -261,10 +268,31 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
                 height: s.height,
             });
         }
+        WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+            let _ = events_tx.send(LoopCmd::Input(WindowInput::ScaleFactor {
+                scale: *scale_factor,
+            }));
+        }
+        WindowEvent::Focused(focused) => {
+            let _ = events_tx.send(LoopCmd::Input(WindowInput::Focus { focused: *focused }));
+        }
         WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed => {
             let _ = events_tx.send(LoopCmd::Shutdown);
         }
         _ => {}
+    });
+    // Pointer, wheel and keys: Tauri has no such window events (they belong
+    // to the webview), so they arrive as the app event `gpu3d://input`.
+    let input_tx = Mutex::new(tx.clone());
+    app.listen_any(INPUT_EVENT, move |event| {
+        match serde_json::from_str::<WindowInput>(event.payload()) {
+            Ok(input) => {
+                if let Ok(tx) = input_tx.lock() {
+                    let _ = tx.send(LoopCmd::Input(input));
+                }
+            }
+            Err(e) => log::warn!("gpu3d: bad {INPUT_EVENT} payload: {e}"),
+        }
     });
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
