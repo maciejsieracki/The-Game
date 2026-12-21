@@ -117,6 +117,9 @@ pub enum Terrain {
     Grassland,
     Plains,
     Hills,
+    /// Las: w webie nakladka na teren bazowy (`Nakladka.Las`), tu osobny wariant o koszcie wejscia 2
+    /// (`1 + forestExtra`, `playable_movement::teren_of`); da sie na nim zalozyc miasto.
+    Forest,
     Mountains,
     ShallowWater,
     Ocean,
@@ -135,7 +138,7 @@ impl Terrain {
     pub const fn movement_cost(self) -> Option<u32> {
         match self {
             Self::Grassland | Self::Plains => Some(1),
-            Self::Hills | Self::Desert => Some(2),
+            Self::Hills | Self::Desert | Self::Forest => Some(2),
             Self::Mountains | Self::ShallowWater | Self::Ocean | Self::Tundra => None,
         }
     }
@@ -590,6 +593,14 @@ pub struct AiTurnOptions {
     pub visible_hexes: Option<BTreeSet<HexCoord>>,
     #[serde(default)]
     pub city_score_weights: CityScoreWeights,
+    /// Web `planCityFounding` (krok 1b `decideAITurnCore`): wykonawca stwierdzil, ze stac wlasciciela
+    /// na zalozenie miasta (`evaluateFoundCityAffordance`: Praca + miasto-zrodlo). `false` = brak kroku.
+    #[serde(default)]
+    pub allow_founding: bool,
+    /// Web `withinTerritory` (zalozenie miasta AI tylko w zasiegu wlasnego miasta). `None` = bez
+    /// ograniczenia (pierwsze miasto).
+    #[serde(default)]
+    pub founding_territory: Option<BTreeSet<HexCoord>>,
 }
 
 fn default_min_city_distance() -> u32 {
@@ -629,6 +640,8 @@ impl Default for AiTurnOptions {
             require_village_for_founding: false,
             visible_hexes: None,
             city_score_weights: CityScoreWeights::default(),
+            allow_founding: false,
+            founding_territory: None,
         }
     }
 }
@@ -1051,6 +1064,11 @@ pub fn plan_ai_turn(input: &AiTurnInput) -> AiTurnPlan {
         .collect();
     cities.sort_by_key(|city| city.id);
 
+    // Web krok 1b (`decideAITurnCore`): zalozenie miasta (max 1/ture) PRZED produkcja.
+    if let Some(command) = plan_city_founding(input) {
+        commands.push(command);
+    }
+
     // Production is decided before movement, exactly as the TypeScript turn
     // contract specifies.  The city snapshot remains unchanged, so there is
     // never an accidental "one build consumes another city's budget" effect.
@@ -1081,6 +1099,79 @@ pub fn plan_ai_turn(input: &AiTurnInput) -> AiTurnPlan {
 
     commands.push(AiCommand::EndTurn);
     AiTurnPlan::new(commands)
+}
+
+/// Web `planCityFounding` (`ai.ts:3176`) w zakresie, ktory opisuje port: miasto zakladane z mapy
+/// (`foundCityAt`, bez osadnika), najwyzej jedno na ture. Wykonawca ustawia `allow_founding`, gdy
+/// afordancja (`evaluateFoundCityAffordance`) jest spelniona; planista wybiera heks: miejsce dozwolone
+/// (`is_city_site`, brak obcego wlasciciela, min. dystans do WSZYSTKICH miast jak `canFoundCity`,
+/// w obrebie `founding_territory`, gdy to nie pierwsze miasto), najwyzszy wynik heurystyki
+/// ([`hex_city_score`]), remis: blizej najblizszego wlasnego miasta, potem wspolrzedna.
+/// NIE_ZMIERZONO: zgodnosc wyboru z `findCityFoundingHex` (ai.ts) na wektorach z pinu.
+pub fn plan_city_founding(input: &AiTurnInput) -> Option<AiCommand> {
+    if !input.options.allow_founding {
+        return None;
+    }
+    let own_cities: Vec<&AiCity> = input
+        .cities
+        .iter()
+        .filter(|city| city.owner_id == input.player_id)
+        .collect();
+    let enemy_cities: Vec<AiCity> = input
+        .cities
+        .iter()
+        .filter(|city| city.owner_id != input.player_id)
+        .cloned()
+        .collect();
+    let mut best: Option<(i32, u32, HexCoord)> = None;
+    for (coordinate, tile) in &input.map.tiles {
+        if !tile.is_city_site()
+            || (input.options.require_village_for_founding && !tile.village)
+            || tile.owner_id.is_some_and(|owner| owner != input.player_id)
+        {
+            continue;
+        }
+        if input
+            .cities
+            .iter()
+            .any(|city| coordinate.distance(city.position()) < input.options.min_city_distance)
+        {
+            continue;
+        }
+        if !own_cities.is_empty() {
+            if let Some(territory) = &input.options.founding_territory {
+                if !territory.contains(coordinate) {
+                    continue;
+                }
+            }
+        }
+        let score = hex_city_score(
+            tile,
+            *coordinate,
+            &enemy_cities,
+            input.options.city_score_weights,
+            input.options.threat_range,
+        );
+        let home_distance = own_cities
+            .iter()
+            .map(|city| coordinate.distance(city.position()))
+            .min()
+            .unwrap_or(0);
+        let better = best
+            .map(|current| {
+                score > current.0
+                    || (score == current.0 && home_distance < current.1)
+                    || (score == current.0 && home_distance == current.1 && *coordinate < current.2)
+            })
+            .unwrap_or(true);
+        if better {
+            best = Some((score, home_distance, *coordinate));
+        }
+    }
+    best.map(|(_, _, coordinate)| AiCommand::FoundCityAt {
+        q: coordinate.q,
+        r: coordinate.r,
+    })
 }
 
 /// Compatibility name used by the TypeScript entry point; only the returned

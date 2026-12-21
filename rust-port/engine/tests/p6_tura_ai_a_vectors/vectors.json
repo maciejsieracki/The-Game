@@ -1,0 +1,347 @@
+{
+  "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+  "source": "gra/src/game/ai.ts decideAITurn (A:3479)",
+  "vectors": [
+    {
+      "name": "a_jedno_miasto_wojownik_w_miescie",
+      "size": 14,
+      "ai": 2,
+      "turn": 3,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "b_ze_zwiadowca",
+      "size": 14,
+      "ai": 2,
+      "turn": 3,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "c_sasiedni_wrog",
+      "size": 14,
+      "ai": 2,
+      "turn": 3,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          2,
+          1,
+          "Wojownik",
+          6,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "attack",
+          "unitId": 1,
+          "targetUnitId": 2
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "d_trzy_miasta_pop5",
+      "size": 14,
+      "ai": 2,
+      "turn": 3,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          5
+        ],
+        [
+          12,
+          2,
+          2,
+          2,
+          5
+        ],
+        [
+          13,
+          2,
+          8,
+          2,
+          5
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "spichlerz"
+        },
+        {
+          "type": "build",
+          "cityId": 12,
+          "buildingId": "spichlerz"
+        },
+        {
+          "type": "build",
+          "cityId": 13,
+          "buildingId": "spichlerz"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "e_bez_wroga_ze_zwiadowca",
+      "size": 14,
+      "ai": 2,
+      "turn": 3,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ],
+        [
+          3,
+          2,
+          "Zwiadowca",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          1
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 3,
+          "toQ": 8,
+          "toR": 3
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "f_wojownik_z_dala_od_domu",
+      "size": 14,
+      "ai": 2,
+      "turn": 30,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          9,
+          9
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ],
+        [
+          11,
+          1,
+          12,
+          12,
+          1
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 8,
+          "toR": 8
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    },
+    {
+      "name": "g_miasto_pop3_tura30",
+      "size": 14,
+      "ai": 2,
+      "turn": 30,
+      "units": [
+        [
+          1,
+          2,
+          "Wojownik",
+          5,
+          5
+        ]
+      ],
+      "cities": [
+        [
+          10,
+          2,
+          5,
+          5,
+          3
+        ]
+      ],
+      "web": [
+        {
+          "type": "build",
+          "cityId": 10,
+          "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "endTurn"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 //! Foundational domain API for the staged Rust engine.
 
+// `domain/ai_turn.rs` jest tez wlaczany przez `#[path]` w testach i odwoluje sie do `civ_engine::domain`;
+// ten alias pozwala tej samej sciezce dzialac wewnatrz biblioteki.
+extern crate self as civ_engine;
+
 pub mod data;
 pub mod domain;
 pub mod logging;
