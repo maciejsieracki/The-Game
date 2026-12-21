@@ -1387,6 +1387,66 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
     assert!(TAURI_SHELL.contains(EVENT_STATE_CHANGED));
 }
 
+/// R-CLAUDE-KATALOG-PAYLOAD-A-20261220 (K1): odpowiedz `get_new_game_catalog` niesie lekki stan
+/// (`result.kind == "state"`), bez `map.tiles` (dla mapy 168x120 = 20 160 kafli ~13,6 MB JSON).
+/// Kreator nowej gry czyta katalog, nie kafle mapy.
+#[test]
+fn new_game_catalog_response_is_light_without_map_tiles() {
+    let catalog_request = |request_id: &str, with_queries: bool| {
+        BridgeRequest::new(
+            request_id,
+            EngineCommand::GetNewGameCatalog {
+                map_size_menu_label: with_queries.then(|| "Standardowy".to_owned()),
+                start_epoch_id: None,
+                world_type_menu_label: None,
+                world_density_labels: None,
+                city_states_count_raw: None,
+                civ_matrix_civ_key: None,
+                civ_start_epochs: with_queries.then(|| vec!["starozytnosc".to_owned()]),
+                civ_selected_epoch_id: with_queries.then(|| "starozytnosc".to_owned()),
+            },
+        )
+    };
+
+    for (request_id, with_queries) in [
+        ("catalog-light-start", false),
+        ("catalog-light-epoch", true),
+    ] {
+        let mut bridge = EngineBridge::new(CivEngineAdapter::default());
+        let before = bridge.adapter().state().clone();
+        let dispatch = bridge
+            .handle(catalog_request(request_id, with_queries))
+            .expect("catalog query succeeds");
+        assert_eq!(
+            bridge.adapter().state(),
+            &before,
+            "catalog query does not mutate the session state"
+        );
+        let encoded = serde_json::to_string(&dispatch.response).expect("response serializes");
+        eprintln!("KATALOG-PAYLOAD {request_id}: {} B", encoded.len());
+        assert!(
+            encoded.len() < 200_000,
+            "{request_id}: catalog response is {} B (limit 200 kB)",
+            encoded.len()
+        );
+        let response: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+        assert_eq!(response["result"]["kind"], "state");
+        let state = &response["result"]["state"];
+        assert!(
+            state.is_object(),
+            "{request_id}: state stays in the contract"
+        );
+        assert_eq!(state["map"]["width"], before.map.width);
+        assert_eq!(state["map"]["height"], before.map.height);
+        let tiles = state["map"]["tiles"].as_array();
+        assert!(
+            tiles.is_none_or(|tiles| tiles.is_empty()),
+            "{request_id}: catalog response must not carry map.tiles"
+        );
+        assert!(response["newGameCatalog"].is_object());
+    }
+}
+
 /// R-CLAUDE-SESJA-AI-B-20261220: `found_first_city` (web `tryFoundPlayerCityAt`, `main.ts:16445-16530`) through the
 /// bridge: the wire JSON without `position` stays `{"kind":"found_first_city"}`, the first command founds the
 /// capital and emits one `StateChanged`, the second command is rejected.
