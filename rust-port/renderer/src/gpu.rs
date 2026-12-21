@@ -22,7 +22,10 @@
 //!   the CPU renderers exported and drawn on the terrain;
 //! - R-CLAUDE-R3D-JEDNOSTKI-B: three r169 Standard / Phong shading,
 //!   `polygonOffset`, colour maps and line loops (city outlines) in
-//!   [`draw`] / [`objects`].
+//!   [`draw`] / [`objects`];
+//! - [`sprites`] (R-CLAUDE-R3D-ETYKIETY-A): `THREE.Sprite` billboards with
+//!   their canvas labels (revolt / siege glyphs, city map badge, yield
+//!   labels) drawn through the same mesh pipeline.
 //!
 //! The pinned `wgpu` crate is re-exported so that tests and follow-up topics
 //! use exactly the version pinned in `Cargo.toml`.
@@ -34,6 +37,7 @@ pub mod image;
 pub mod lighting;
 pub mod objects;
 pub mod offscreen;
+pub mod sprites;
 pub mod terrain;
 
 pub use context::GpuContext;
@@ -47,5 +51,6 @@ pub use objects::{city_batches, city_outline_batches, render_world, scene_batche
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };
+pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;

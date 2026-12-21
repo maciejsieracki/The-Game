@@ -171,12 +171,20 @@ pub struct BatchTexture {
     pub srgb: bool,
     /// `texture.flipY` (three default `true`): `uv.y = 0` is the bottom row.
     pub flip_y: bool,
+    /// Minification through a mip chain (three's default
+    /// `LinearMipmapLinearFilter` with `generateMipmaps`); `false` for
+    /// `minFilter = LinearFilter` (only level 0 is uploaded and sampled,
+    /// e.g. the city badge and yield label canvases, R-CLAUDE-R3D-ETYKIETY-A).
+    pub mipmaps: bool,
 }
 
 impl BatchTexture {
     /// Number of mip levels of a full chain down to 1 × 1.
     #[must_use]
     pub fn mip_level_count(&self) -> u32 {
+        if !self.mipmaps {
+            return 1;
+        }
         32 - self.width.max(self.height).max(1).leading_zeros()
     }
 
@@ -207,6 +215,9 @@ impl BatchTexture {
             (g.clamp(0.0, 1.0) * 255.0).round() as u8
         };
         let mut out = vec![(self.width, self.height, self.rgba.clone())];
+        if !self.mipmaps {
+            return out;
+        }
         while let Some((w, h, data)) = out.last() {
             if *w <= 1 && *h <= 1 {
                 break;
@@ -871,6 +882,7 @@ pub fn render_batches(
             rgba: vec![255; 4],
             srgb: false,
             flip_y: false,
+            mipmaps: false,
         },
     );
     let white_group = map_bind_group(&white);

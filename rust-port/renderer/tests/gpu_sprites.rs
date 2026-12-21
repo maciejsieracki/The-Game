@@ -1,0 +1,321 @@
+//! Sprites and canvas labels drawn offscreen (feature `gpu` only,
+//! R-CLAUDE-R3D-ETYKIETY-A).
+//!
+//! Checks:
+//! - billboard: for two camera settings every view-space corner of a sprite
+//!   lies at the depth of its centre (the quad faces the camera), and the
+//!   drawn rectangle keeps the sprite's `scale.x : scale.y` aspect on
+//!   screen (an upright world quad would be foreshortened by the 52°
+//!   camera elevation);
+//! - screen size = three's sprite shader: with `sizeAttenuation` the
+//!   height is `scale.y · P[1][1] / depth · H / 2` (shrinks with distance),
+//!   without it `scale.y · P[1][1] · H / 2` (constant), ±2 px;
+//! - text label: the city map badge canvas (`cityMapStatChip.ts`, CPU port
+//!   `render_city_map_badge`) drawn through its sprite
+//!   (`city_map_badge_sprite`) changes pixels inside the projected sprite
+//!   rectangle and none outside it; the revolt glyph canvas
+//!   (`cities.ts:791-804`) is not empty;
+//! - determinism: two renders are byte-identical.
+//!
+//! The label frame is written to `<CARGO_TARGET_DIR>/gpu_sprites/`.
+//! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
+//! `SKIPPED` line on stderr; any other GPU error fails.
+#![cfg(feature = "gpu")]
+
+use std::io::Write as _;
+use std::path::PathBuf;
+
+use civ_renderer::cities::overlay::stat_chip::{
+    city_map_badge_sprite, legacy_input, render_city_map_badge,
+};
+use civ_renderer::cities::revolt::sprite::REVOLT_GLYPH;
+use civ_renderer::gpu::{
+    glyph_texture, render_batches, GpuContext, GpuError, MeshBatch, RgbaImage, SceneLights,
+    SpriteDraw,
+};
+use civ_renderer::pick::camera::PickCamera;
+use civ_renderer::pick::three::{Mat4, Quat, Vec3};
+
+const WIDTH: u32 = 320;
+const HEIGHT: u32 = 240;
+const BG: [f64; 4] = [20.0 / 255.0, 20.0 / 255.0, 30.0 / 255.0, 1.0];
+
+fn report(line: &str) {
+    let mut err = std::io::stderr().lock();
+    writeln!(err, "{line}").expect("write report to stderr");
+}
+
+fn context_or_skip(test: &str) -> Option<GpuContext> {
+    match GpuContext::new_headless() {
+        Ok(ctx) => {
+            report(&format!("GPU SPRITES [{test}]: adapter {}", ctx.describe()));
+            Some(ctx)
+        }
+        Err(err @ GpuError::NoAdapter(_)) => {
+            report(&format!("SKIPPED [{test}]: no GPU adapter ({err})"));
+            None
+        }
+        Err(other) => panic!("GPU SPRITES [{test}]: unexpected error (not a skip): {other}"),
+    }
+}
+
+fn cameras() -> [PickCamera; 2] {
+    [
+        PickCamera {
+            target_x: 0.0,
+            target_z: 0.0,
+            dist: 20.0,
+            far: 1000.0,
+        },
+        PickCamera {
+            target_x: 5.0,
+            target_z: -3.0,
+            dist: 45.0,
+            far: 1000.0,
+        },
+    ]
+}
+
+fn trs(pos: [f64; 3], scale: [f64; 3]) -> Mat4 {
+    Mat4::compose(
+        Vec3::new(pos[0], pos[1], pos[2]),
+        Quat {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            w: 1.0,
+        },
+        Vec3::new(scale[0], scale[1], scale[2]),
+    )
+}
+
+fn render(ctx: &GpuContext, cam: &PickCamera, batches: &[MeshBatch]) -> RgbaImage {
+    render_batches(
+        ctx,
+        WIDTH,
+        HEIGHT,
+        batches,
+        cam,
+        &SceneLights::web_roblox(),
+        BG,
+    )
+    .expect("render sprites")
+}
+
+fn png_path(name: &str) -> PathBuf {
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"));
+    target.join("gpu_sprites").join(name)
+}
+
+fn bg8() -> [u8; 4] {
+    [20, 20, 30, 255]
+}
+
+/// Bounding box (x0, y0, x1, y1 inclusive) of the pixels that differ from
+/// the background.
+fn changed_bbox(img: &RgbaImage) -> Option<(u32, u32, u32, u32)> {
+    let mut b: Option<(u32, u32, u32, u32)> = None;
+    for y in 0..img.height {
+        for x in 0..img.width {
+            if img.pixel(x, y).expect("in range") != bg8() {
+                b = Some(match b {
+                    None => (x, y, x, y),
+                    Some((x0, y0, x1, y1)) => (x0.min(x), y0.min(y), x1.max(x), y1.max(y)),
+                });
+            }
+        }
+    }
+    b
+}
+
+/// Depth (`-mvPosition.z`) and `P[1][1]` of a world point for `cam`.
+fn depth_and_p11(cam: &PickCamera, p: [f64; 3]) -> (f64, f64) {
+    let m = cam.matrices(f64::from(WIDTH), f64::from(HEIGHT));
+    let mv = Vec3::new(p[0], p[1], p[2]).apply_matrix4(&m.world.invert());
+    (-mv.z, m.projection.e[5])
+}
+
+/// Projected pixel rectangle (x0, y0, x1, y1) of the sprite's quad.
+fn projected_rect(cam: &PickCamera, s: &SpriteDraw) -> (f64, f64, f64, f64) {
+    let m = cam.matrices(f64::from(WIDTH), f64::from(HEIGHT));
+    let view = m.world.invert();
+    let mut r = (
+        f64::INFINITY,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    );
+    for c in s.view_corners(&view) {
+        let e = &m.projection.e;
+        let cx = e[0] * c[0] + e[4] * c[1] + e[8] * c[2] + e[12];
+        let cy = e[1] * c[0] + e[5] * c[1] + e[9] * c[2] + e[13];
+        let cw = e[3] * c[0] + e[7] * c[1] + e[11] * c[2] + e[15];
+        let px = (cx / cw + 1.0) * 0.5 * f64::from(WIDTH);
+        let py = (1.0 - cy / cw) * 0.5 * f64::from(HEIGHT);
+        r = (r.0.min(px), r.1.min(py), r.2.max(px), r.3.max(py));
+    }
+    r
+}
+
+#[test]
+fn sprite_faces_the_camera() {
+    for cam in cameras() {
+        let pos = [cam.target_x + 1.0, 1.0, cam.target_z - 2.0];
+        let s = SpriteDraw::new("probe", trs(pos, [3.0, 2.0, 1.0]), None);
+        let view = cam
+            .matrices(f64::from(WIDTH), f64::from(HEIGHT))
+            .world
+            .invert();
+        let centre = Vec3::new(pos[0], pos[1], pos[2]).apply_matrix4(&view);
+        for c in s.view_corners(&view) {
+            assert!((c[2] - centre.z).abs() < 1e-9, "corner off the view plane");
+        }
+        // World offsets of the batch are perpendicular to the view axis.
+        let b = s.batch(&cam, WIDTH, HEIGHT);
+        let w = cam.matrices(f64::from(WIDTH), f64::from(HEIGHT)).world.e;
+        let fwd = [w[8], w[9], w[10]];
+        for v in b.positions.chunks_exact(3) {
+            let d = f64::from(v[0]) * fwd[0] + f64::from(v[1]) * fwd[1] + f64::from(v[2]) * fwd[2];
+            assert!(d.abs() < 1e-5, "offset along the view axis: {d}");
+        }
+    }
+
+    let Some(ctx) = context_or_skip("billboard") else {
+        return;
+    };
+    for cam in cameras() {
+        let pos = [cam.target_x, 1.0, cam.target_z];
+        // About 80 x 54 px at both distances (rounding stays small).
+        let k = cam.dist / 10.0;
+        let s = SpriteDraw::new("probe", trs(pos, [3.0 * k, 2.0 * k, 1.0]), None);
+        let img = render(&ctx, &cam, &[s.batch(&cam, WIDTH, HEIGHT)]);
+        let (x0, y0, x1, y1) = changed_bbox(&img).expect("sprite drawn");
+        let (w, h) = (f64::from(x1 - x0 + 1), f64::from(y1 - y0 + 1));
+        report(&format!("billboard dist {}: {w} x {h} px", cam.dist));
+        assert!(
+            (w / h - 1.5).abs() < 0.05,
+            "screen aspect {w}/{h} != 3/2 (sprite not facing the camera)"
+        );
+    }
+}
+
+#[test]
+fn sprite_screen_size_matches_three() {
+    let Some(ctx) = context_or_skip("size") else {
+        return;
+    };
+    let mut constant = Vec::new();
+    for cam in cameras() {
+        let pos = [cam.target_x, 0.5, cam.target_z];
+        let (depth, p11) = depth_and_p11(&cam, pos);
+        for attenuation in [true, false] {
+            let world_h = if attenuation { 2.0 } else { 0.05 };
+            let mut s = SpriteDraw::new("probe", trs(pos, [world_h, world_h, 1.0]), None);
+            s.size_attenuation = attenuation;
+            let img = render(&ctx, &cam, &[s.batch(&cam, WIDTH, HEIGHT)]);
+            let (_, y0, _, y1) = changed_bbox(&img).expect("sprite drawn");
+            let got = f64::from(y1 - y0 + 1);
+            let want = civ_renderer::gpu::sprites::projected_height_px(
+                world_h,
+                depth,
+                p11,
+                HEIGHT,
+                attenuation,
+            );
+            report(&format!(
+                "size dist {} attenuation {attenuation}: {got} px (three {want:.2} px)",
+                cam.dist
+            ));
+            assert!((got - want).abs() <= 2.0, "{got} px vs three {want} px");
+            if !attenuation {
+                constant.push(got);
+            }
+        }
+    }
+    assert!(
+        (constant[0] - constant[1]).abs() <= 1.0,
+        "no attenuation: {constant:?}"
+    );
+}
+
+fn label_frame(ctx: &GpuContext, cam: &PickCamera) -> (RgbaImage, SpriteDraw) {
+    let badge = render_city_map_badge(&legacy_input("Kraków", 5.0), None, None).expect("badge");
+    let node = city_map_badge_sprite(&badge.key, badge.texture.width, badge.texture.height);
+    let parent = trs([cam.target_x, 0.0, cam.target_z], [1.0; 3]);
+    let s = SpriteDraw::from_overlay("badge", &node, &parent, &badge.texture);
+    // A sprite of this size occupies a good part of the frame at dist 20.
+    let img = render(ctx, cam, &[s.batch(cam, WIDTH, HEIGHT)]);
+    (img, s)
+}
+
+#[test]
+fn text_label_pixels_inside_sprite_rect() {
+    let glyph = glyph_texture(&REVOLT_GLYPH).expect("glyph canvas");
+    let inked = glyph.rgba.chunks_exact(4).filter(|p| p[3] > 0).count();
+    report(&format!("revolt glyph: {inked} inked texels"));
+    assert!(inked > 100, "revolt glyph canvas is empty");
+
+    let Some(ctx) = context_or_skip("label") else {
+        return;
+    };
+    let cam = PickCamera {
+        target_x: 0.0,
+        target_z: 0.0,
+        dist: 6.0,
+        far: 1000.0,
+    };
+    let (img, s) = label_frame(&ctx, &cam);
+    let path = png_path("badge_label.png");
+    std::fs::create_dir_all(path.parent().expect("dir")).expect("mkdir");
+    img.save_png(&path).expect("png");
+    let (rx0, ry0, rx1, ry1) = projected_rect(&cam, &s);
+    report(&format!(
+        "label rect ({rx0:.1}, {ry0:.1})-({rx1:.1}, {ry1:.1}), png {}",
+        path.display()
+    ));
+    let mut inside = 0usize;
+    let mut colours = std::collections::HashSet::new();
+    for y in 0..HEIGHT {
+        for x in 0..WIDTH {
+            let p = img.pixel(x, y).expect("in range");
+            if p == bg8() {
+                continue;
+            }
+            let (fx, fy) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
+            assert!(
+                fx >= rx0 - 1.0 && fx <= rx1 + 1.0 && fy >= ry0 - 1.0 && fy <= ry1 + 1.0,
+                "pixel ({x}, {y}) changed outside the sprite rect"
+            );
+            inside += 1;
+            colours.insert(p);
+        }
+    }
+    let area = (rx1 - rx0) * (ry1 - ry0);
+    report(&format!(
+        "label: {inside} changed px of {area:.0}, {} colours",
+        colours.len()
+    ));
+    assert!(inside as f64 > area * 0.1, "label almost empty");
+    assert!(
+        colours.len() > 20,
+        "no text detail (only {} colours)",
+        colours.len()
+    );
+}
+
+#[test]
+fn sprites_are_deterministic() {
+    let Some(ctx) = context_or_skip("determinism") else {
+        return;
+    };
+    let cam = cameras()[0];
+    let (a, _) = label_frame(&ctx, &cam);
+    let (b, _) = label_frame(&ctx, &cam);
+    assert_eq!(a.data, b.data, "renders differ");
+    report(&format!(
+        "determinism: fnv {:016x}",
+        civ_renderer::raster::fnv1a64(&a.data)
+    ));
+}
