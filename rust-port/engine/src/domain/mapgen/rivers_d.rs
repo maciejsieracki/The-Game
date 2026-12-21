@@ -12,9 +12,17 @@
 //! (`prune`, :8640-:8787 + :8894-:9022) oraz bramki/metryki (`checks`, :8797-:9087).
 //! Druga polowa (M07D-B): `rankNetworkJunctionCandidates` (:9097) .. `topUpMainRiverCoastMouthGaps`
 //! (:9680-:9714). Wektory A: `tests/p6_m07d_vectors/web-rivers-d-a.json` (test `p6_m07d_a`).
+//!
+//! P6.M07D-B (R-CLAUDE-MAPGEN-M07D-B-20261221): druga polowa (pin :9097-:9714): `grid` (kandydaci tras,
+//! ranking skrzyzowan, `GridSourcePlaceCtx`) i `coast_gap` (luki ujsc wzdluz wybrzeza, top-up).
+//! Wektory B: `tests/p6_m07d_vectors/web-rivers-d-b.json` (test `p6_m07d_b`).
 
 /// Bramki walidacyjne i metryki sieci rzek (:8640, :8797-:8892, :9024-:9087).
 pub mod checks;
+/// Luki ujsc glownych rzek wzdluz wybrzeza (:9417-:9714) + `tryPlaceMainRiverAtMouth` (:9824).
+pub mod coast_gap;
+/// Kandydaci tras przy siatkowym stawianiu zrodel (:9097-:9125, :9214-:9415).
+pub mod grid;
 /// Przycinanie sierot, rzek bez ujscia, krotkich i srednich (:8660-:8787, :8894-:9022).
 pub mod prune;
 
