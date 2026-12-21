@@ -1,0 +1,15 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-TURA-AI-C-20261221
+GOAL: domknac ture AI jak web (pin 07d2fbd72); zakres tej rundy: stan db5111a33 (Attack+zdobycie, wybor badan, r3 domkniecie)
+ZMIANY/COMMIT: oceniono db5111a330e93965b40ca880cf1c483152893e06 (wlasny worktree eval-LAUDE-TURA-AI-C-20261221-r1). Diff vs baza bae6b2b0d = 14 plikow: ai_turn_attack.rs, ai_turn_research.rs (nowe), ai_turn_exec.rs, ai_turn_core.rs, domain/mod.rs, domain/playable.rs (+1 pole magazynu, skip_serializing_if), p6_tura_ai_c.rs + gen + wektory, dispatch/raport. Poza allowlista tylko mod.rs i pole w playable.rs (uzasadnione w raportach). gra/, src-tauri, renderer, engine/data NIETKNIETE. git diff --check czysty, cargo fmt --check czysty.
+TESTY (wlasne): pelny cargo test --locked --no-fail-fast = 4657 passed / 1 failed (jedyny: bridge_contract::tauri_shell_wires_the_same_command_and_event_contract, znany blad bazy, src-tauri nie w diffie); zgodne z raportem Obrony r3. p6_tura_ai_a 13/13, b 6/6, c 12/12. Parytet B bez zmian: afford 34/36, epoch 5/5, war 14/14, warrand 20/30, razem 73/85. cargo +1.100.1 clippy --locked --all-targets -D warnings: 0 ostrzezen.
+KRYTERIA DISPATCHU: (1) Attack + zdobycie pustego miasta: wykonane, odstepstwa jawne (poza pkt A ponizej). (2) badania AI: wybor techu = port 1:1 chooseAIResearch, 32 scenariusze x kroki z wykonanego kodu weba; pula Nauki -> D (jawna DECISION). (5) kolejnosc faz: zgodna, bez zmian. (6) mury_kamienne 34/36: NIE naprawione - zgodnie z DOPISKIEM r3 (decyzja orkiestratora) zalezne od DATA-REPIN-BUDYNKI; warrand 20/30 wyjasnione, naprawa -> D. (3),(4) -> TURA-AI-D (dopuszczone dispatchem).
+NOTATKI / USTALENIA DO OBRONY:
+ A. ai_turn_attack.rs exec_ai_attack: web main.ts:42655-42682 przy defRoster z jednostka czlowieka (ownerId===0) NIE rozstrzyga automatu, tylko odkłada do recznej bitwy (aiTurnAwaitingBattle / launchIncomingMapFieldBattle). Port auto-rozstrzyga takze ataki AI na jednostki czlowieka - to NIEUDOKUMENTOWANE odstepstwo (brak w naglowku "Jawne odstepstwa" ani w raporcie). Oczekiwane: albo wpis w naglowku i raporcie jako odstepstwo (stan nie ma reczne bitwy) albo zwrocenie Deferred dla defRoster z czlowiekiem.
+ B. exec_ai_attack nie sprawdza `attacker.embarked == Some(true)` (web main.ts:42603-42604 `continue`). Planista w ai_turn_core.rs:1298/1361 filtruje embarked, wiec praktycznie nieosiagalne; dodac 1-linijkowa bramke w egzekutorze dla parytetu albo odnotowac.
+ C. NIE_ZMIERZONO: test calosciowy zdobycia miasta z wektorem weba (jawnie w raporcie); stan nie ma pory na konczenie badan (pula Nauki) - wybor jest zapisany, tech sie nie konczy (jawne).
+BLOKADY: brak techniczny. Znany: bridge_contract.rs:1520 (CI-BRIDGE-CONTRACT), mury_kamienne (DATA-REPIN-BUDYNKI).
+RUNDY: Evaluator r1 (oceniany stan = po Obronie r3; wczesniejszy 11-evaluator-r1.md dotyczyl 2f797070d i zostal zastapiony)
+NASTEPNY KROK: Obrona: A (dokumentacja lub Deferred) i B (bramka embarked) + test; potem Final Control. Reszta -> TURA-AI-D.
+DEPLOY/PUSH: NIE WYKONANO
