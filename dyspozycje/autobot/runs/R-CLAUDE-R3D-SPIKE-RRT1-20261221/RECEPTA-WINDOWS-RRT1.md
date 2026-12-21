@@ -1,7 +1,7 @@
 # Recepta Windows: spike RR-T1 (wgpu pod przezroczystym webview Tauri)
 
 Temat: R-CLAUDE-R3D-SPIKE-RRT1-20261221. Kod spike'a: `rust-port/spike-gpu-embed/` (bez zmian).
-Uwaga z pomiaru na Linuksie: wgpu 30.0.1 tworzy tam powierzchnie tylko z instancja zbudowana z uchwytem wyswietlacza; spike go nie przekazuje (blad Linux, patrz raport). Na Windows uchwyt wyswietlacza nie jest potrzebny, wiec ten blad NIE jest oczekiwany, ale tego nie zmierzono.
+Uwaga z pomiaru na Linuksie: `create_surface` zawiodlo bledem `MismatchingDisplayHandle` (wgpu-core-30.0.1 `instance.rs:205-216`); Instance w spike'u jest tworzona z uchwytem (`app/mod.rs:161-163`), a przyczyna to tao-0.35.3 `event_loop.rs:131-134` (kazde `display_handle()` robi `XOpenDisplay(NULL)` i daje inny `Display*`) - patrz 10-operator-r1.md. Na Windows uchwyt wyswietlacza nie jest uzywany przy porownaniu tak jak na X11, wiec ten blad NIE jest oczekiwany, ale tego nie zmierzono.
 
 ## 1. Wymagania
 - Windows 10/11, WebView2 Runtime (zwykle wbudowany).
