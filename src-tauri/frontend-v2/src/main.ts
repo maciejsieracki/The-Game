@@ -5,8 +5,8 @@ import type { NewGameFlowQueryInput } from './ui/newGameFlow';
 import type { NewGameParams } from './ui/newGameFlow';
 import type { NewGameCatalogReader } from './controller/newGameCatalog.ts';
 import { createNewGameCatalogReader } from './controller/newGameCatalog.ts';
-import { createRustNewGameQueriesProvider } from './controller/newGameQueries';
-import type { NewGameCatalogDto } from './controller/newGameCatalog.ts';
+import { availabilityMapFromBatch, createRustNewGameQueriesProvider, planCivAvailabilityBatch } from './controller/newGameQueries';
+import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
 import type { StartGameParams } from './controller/commands';
@@ -141,6 +141,7 @@ async function boot(): Promise<void> {
       civMatrixCivKey?: string;
       civStartEpochs?: readonly string[];
       civSelectedEpochId?: string;
+      civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
     };
   };
   const readCatalog = (
@@ -165,8 +166,10 @@ async function boot(): Promise<void> {
     if (missingEpochs) throw new Error(`Katalog Rust nie zawiera epok startu cywilizacji: ${missingEpochs.id}`);
     const selected = input.civilizations.find((civ) => civ.id === input.civKey);
     if (!selected) throw new Error(`Brak wpisu cywilizacji w katalogu Rust: ${input.civKey}`);
+    // K2: cała macierz cywilizacja×epoka w JEDNYM żądaniu (`civ_availability_batch`), razem z resztą katalogu kreatora.
+    const plan = planCivAvailabilityBatch(input.civilizations, input.epochIds);
     const baseKey = JSON.stringify(['base', input.mapSizeLabel, input.startEpochId, input.worldTypeLabel,
-      input.worldDensityLabels, input.cityStatesCountRaw, input.civKey, selected.startEpochs]);
+      input.worldDensityLabels, input.cityStatesCountRaw, input.civKey, plan.queries]);
     const base = await readCatalog(baseKey, {
       map: input.mapSizeLabel,
       epoch: input.startEpochId,
@@ -175,29 +178,10 @@ async function boot(): Promise<void> {
       extras: {
         cityStatesCountRaw: input.cityStatesCountRaw,
         civMatrixCivKey: input.civKey,
-        civStartEpochs: selected.startEpochs,
-        civSelectedEpochId: input.startEpochId,
+        civAvailabilityBatch: plan.queries,
       },
     });
-    const uniqueAvailability = new Map<string, Promise<NewGameCatalogDto>>();
-    for (const civ of input.civilizations) {
-      for (const epoch of input.epochIds) {
-        const key = `${JSON.stringify(civ.startEpochs)}\u0000${epoch}`;
-        if (key === `${JSON.stringify(selected.startEpochs)}\u0000${input.startEpochId}`) continue;
-        if (!uniqueAvailability.has(key)) {
-          uniqueAvailability.set(key, readCatalog(JSON.stringify(['available', civ.startEpochs, epoch]), {
-            extras: { civStartEpochs: civ.startEpochs, civSelectedEpochId: epoch },
-          }));
-        }
-      }
-    }
-    const availability = new Map<string, boolean>();
-    availability.set(`${JSON.stringify(selected.startEpochs)}\u0000${input.startEpochId}`, base.civAvailableAtEpoch!);
-    for (const [key, promise] of uniqueAvailability) {
-      const result = await promise;
-      if (typeof result.civAvailableAtEpoch !== 'boolean') throw new Error(`Brak odpowiedzi dostępności Rust: ${key}`);
-      availability.set(key, result.civAvailableAtEpoch);
-    }
+    const availability = availabilityMapFromBatch(plan.keys, base.civAvailabilityBatch);
     return createRustNewGameQueriesProvider(base, { ...input, epochId: input.startEpochId }, availability);
   };
 

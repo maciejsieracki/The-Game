@@ -26,6 +26,14 @@ export interface NewGameCatalogDto {
   cityStatesCountClamped?: number;
   civMatrixProfile?: CivMatrixProfileDto;
   civAvailableAtEpoch?: boolean;
+  /** K2: wyniki zapytań dostępności w kolejności `civAvailabilityBatch` z żądania (jedno wywołanie IPC). */
+  civAvailabilityBatch?: readonly boolean[];
+}
+
+/** Jedno zapytanie macierzy cywilizacja×epoka (te same wejścia co pojedyncze `civAvailableAtEpoch`). */
+export interface CivAvailabilityQueryDto {
+  startEpochs: readonly string[];
+  selectedEpochId: string;
 }
 
 export interface NewGameMenuBundleDto {
@@ -114,6 +122,7 @@ type GetNewGameCatalogCommand = {
   civ_matrix_civ_key?: string;
   civ_start_epochs?: readonly string[];
   civ_selected_epoch_id?: string;
+  civ_availability_batch?: readonly CivAvailabilityQueryDto[];
 };
 interface GetNewGameCatalogRequest {
   contractVersion: number;
@@ -285,6 +294,7 @@ function catalogFromResponse(
     civMatrixCivKey?: string;
     civStartEpochs?: readonly string[];
     civSelectedEpochId?: string;
+    civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
   } = {},
 ): NewGameCatalogDto {
   if (!isRecord(response)) throw new Error('get_new_game_catalog: invalid response envelope');
@@ -412,6 +422,16 @@ function catalogFromResponse(
     throw new Error('get_new_game_catalog: invalid civilization availability result');
   }
 
+  const requestedBatch = extraQueries.civAvailabilityBatch;
+  const batchResult = catalog.civAvailabilityBatch;
+  if (requestedBatch === undefined) {
+    if (batchResult !== undefined) throw new Error('get_new_game_catalog: unexpected civilization availability batch result');
+  } else if (!Array.isArray(batchResult)
+    || batchResult.length !== requestedBatch.length
+    || !batchResult.every((value) => typeof value === 'boolean')) {
+    throw new Error('get_new_game_catalog: invalid civilization availability batch result');
+  }
+
   const dto: NewGameCatalogDto = {
     civs: catalog.civs as Readonly<Record<string, unknown>>,
     cityNamesPools: catalog.cityNamesPools as Readonly<Record<string, unknown>>,
@@ -459,6 +479,7 @@ function catalogFromResponse(
   if (extraQueries.cityStatesCountRaw !== undefined) dto.cityStatesCountClamped = clampedCount as number;
   if (extraQueries.civMatrixCivKey !== undefined) dto.civMatrixProfile = validatedMatrixProfile as CivMatrixProfileDto;
   if (hasAvailabilityInput) dto.civAvailableAtEpoch = availableAtEpoch as boolean;
+  if (requestedBatch !== undefined) dto.civAvailabilityBatch = [...(batchResult as boolean[])];
   return dto;
 }
 
@@ -499,6 +520,7 @@ export function createNewGameCatalogReader(
     civMatrixCivKey?: string;
     civStartEpochs?: readonly string[];
     civSelectedEpochId?: string;
+    civAvailabilityBatch?: readonly CivAvailabilityQueryDto[];
   } = {},
 ): NewGameCatalogReader {
   if (startEpochId !== undefined && mapSizeMenuLabel === undefined) {
@@ -523,6 +545,12 @@ export function createNewGameCatalogReader(
   if (extraQueries.civMatrixCivKey !== undefined && typeof extraQueries.civMatrixCivKey !== 'string') {
     throw new Error('get_new_game_catalog: invalid civilization matrix key');
   }
+  if (extraQueries.civAvailabilityBatch !== undefined
+    && !extraQueries.civAvailabilityBatch.every((query) => isRecord(query)
+      && Array.isArray(query.startEpochs) && query.startEpochs.every((epoch) => typeof epoch === 'string')
+      && typeof query.selectedEpochId === 'string')) {
+    throw new Error('get_new_game_catalog: invalid civilization availability batch input');
+  }
   let state: NewGameCatalogLoadState = { status: 'idle' };
   let sharedRead: Promise<NewGameCatalogDto> | null = null;
 
@@ -544,6 +572,12 @@ export function createNewGameCatalogReader(
           ...(extraQueries.civMatrixCivKey === undefined ? {} : { civ_matrix_civ_key: extraQueries.civMatrixCivKey }),
           ...(extraQueries.civStartEpochs === undefined ? {} : { civ_start_epochs: [...extraQueries.civStartEpochs] }),
           ...(extraQueries.civSelectedEpochId === undefined ? {} : { civ_selected_epoch_id: extraQueries.civSelectedEpochId }),
+          ...(extraQueries.civAvailabilityBatch === undefined ? {} : {
+            civ_availability_batch: extraQueries.civAvailabilityBatch.map((query) => ({
+              startEpochs: [...query.startEpochs],
+              selectedEpochId: query.selectedEpochId,
+            })),
+          }),
         },
       };
 

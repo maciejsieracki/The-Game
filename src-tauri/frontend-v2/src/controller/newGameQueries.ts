@@ -23,7 +23,7 @@ import type {
   TypSwiataDto,
   WorldGenerationPresetDto,
 } from '../viewmodel/types';
-import type { NewGameCatalogDto } from './newGameCatalog.ts';
+import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './newGameCatalog.ts';
 
 /** Odczytowy katalog Rust (`readonly`) → mutowalny `NewGameMenuBundleDto` interfejsu kreatora (kopia, bez zmiany wartości). */
 function menuBundle(bundle: { readonly opts: readonly string[]; readonly descs: readonly string[]; readonly domyslny: number }): NewGameMenuBundleDto {
@@ -58,6 +58,44 @@ export interface NewGameQueriesProvider {
    * w epoce `epochId` — reguła pinu `newGameFlow.ts:509-521,580-582` (najwcześniejsza epoka startu ≤ wybrana).
    */
   civAvailableAtEpoch(epokiStartowe: readonly string[], epochId: string): boolean;
+}
+
+/** Klucz komórki macierzy cywilizacja×epoka w mapie dostępności dostawcy (`createRustNewGameQueriesProvider`). */
+export function civAvailabilityKey(epochs: readonly string[], epoch: string): string {
+  return `${JSON.stringify(epochs)}\u0000${epoch}`;
+}
+
+/**
+ * K2: plan JEDNEGO wywołania `get_new_game_catalog` dla całej macierzy cywilizacja×epoka. Zapytania są
+ * unikalne po (startEpochs, epoka); `keys[i]` opisuje `queries[i]`.
+ */
+export function planCivAvailabilityBatch(
+  civilizations: readonly { readonly startEpochs: readonly string[] }[],
+  epochIds: readonly string[],
+): { queries: CivAvailabilityQueryDto[]; keys: string[] } {
+  const queries: CivAvailabilityQueryDto[] = [];
+  const keys: string[] = [];
+  const seen = new Set<string>();
+  for (const civ of civilizations) {
+    for (const epoch of epochIds) {
+      const key = civAvailabilityKey(civ.startEpochs, epoch);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      keys.push(key);
+      queries.push({ startEpochs: [...civ.startEpochs], selectedEpochId: epoch });
+    }
+  }
+  return { queries, keys };
+}
+
+/** K2: odpowiedź `civAvailabilityBatch` (kolejność zapytań) → mapa dla dostawcy; brak/niezgodna długość = jawny błąd. */
+export function availabilityMapFromBatch(keys: readonly string[], results: readonly boolean[] | undefined): Map<string, boolean> {
+  if (!results || results.length !== keys.length) {
+    throw new Error('Rust catalog returned no complete civilization availability batch');
+  }
+  const map = new Map<string, boolean>();
+  keys.forEach((key, index) => map.set(key, results[index]!));
+  return map;
 }
 
 /**
@@ -99,7 +137,6 @@ export function createRustNewGameQueriesProvider(
   if (!matrix || matrix.civilizationId !== expected.civKey) {
     throw new Error('Rust new-game catalog is missing the selected civilization matrix profile');
   }
-  const availabilityKey = (epochs: readonly string[], epoch: string) => `${JSON.stringify(epochs)}\u0000${epoch}`;
   return {
     miastaPanstwaMenuForMapLabel(label) {
       if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);
@@ -153,7 +190,7 @@ export function createRustNewGameQueriesProvider(
       return matrix;
     },
     civAvailableAtEpoch(epochs, epoch) {
-      const value = availability.get(availabilityKey(epochs, epoch));
+      const value = availability.get(civAvailabilityKey(epochs, epoch));
       if (value === undefined) throw new Error(`Rust catalog missing civilization availability for ${epoch}`);
       return value;
     },
