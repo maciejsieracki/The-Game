@@ -159,3 +159,55 @@ test('main.ts: zaznaczenie zasila panel kafla i cel założenia stolicy (jedno �
   assert.match(source, /renderHexInfoPanel\(document, \{ hex, rendered, state \}\)/);
   assert.match(source, /setFoundCityTarget\(cityPanel, hex, foundAvailability\.position\)/);
 });
+
+import { loadHexFieldPower, unitIdsOnHex } from '../controller/hexFieldPower.ts';
+
+const powerEngine = (known, log) => ({
+  send: async (command) => {
+    log.push(command);
+    const units = command.unit_ids.map((id) => {
+      if (!known.has(id)) throw new Error(`engine_rejected: unit ${id} does not exist`);
+      return { unitId: id, power: known.get(id) };
+    });
+    return { contractVersion: 1, requestId: 'r', result: { kind: 'state', state: {} }, fieldPower: { units } };
+  },
+});
+
+test('Moc pola: heks z 2 jednostkami → 1 wywołanie get_field_power z obu id, wynik w DOM panelu', async () => {
+  const r = rendered();
+  r.frame.units.push({ id: 5, ownerId: 1, typeId: 'lucznik', hex: { q: 2, r: 1 }, hp: 4 });
+  const hex = { q: 2, r: 1 };
+  const ids = unitIdsOnHex(r.frame, hex);
+  assert.deepEqual(ids, [1, 5]);
+  const log = [];
+  const fieldPower = await loadHexFieldPower(powerEngine(new Map([[1, { attack: 3, defense: 4, total: 7 }], [5, { attack: 6, defense: 1, total: 7.5 }]]), log), ids);
+  assert.deepEqual(log, [{ kind: 'get_field_power', unit_ids: [1, 5] }]);
+  const panel = renderHexInfoPanel(document, { hex, rendered: r, state, fieldPower });
+  const rows = [...panel.querySelectorAll('[data-role="hex-field-power"]')].map((n) => n.textContent);
+  assert.deepEqual(rows, ['Atak 3 · Obrona 4 · Razem 7', 'Atak 6 · Obrona 1 · Razem 7.5']);
+});
+
+test('Moc pola: pusty heks → brak wywołania; panel bez fieldPower nie zgaduje wartości', async () => {
+  const r = rendered();
+  const log = [];
+  assert.deepEqual(unitIdsOnHex(r.frame, { q: 3, r: 0 }), []);
+  assert.equal(await loadHexFieldPower(powerEngine(new Map(), log), []), null);
+  assert.equal(log.length, 0);
+  assert.equal(text(renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: r, state }), 'hex-field-power'), null);
+});
+
+test('Moc pola: błąd silnika → komunikat w panelu, bez wyjątku i bez zera', async () => {
+  const r = rendered();
+  const fieldPower = await loadHexFieldPower(powerEngine(new Map(), []), [1]);
+  assert.equal(fieldPower.status, 'error');
+  const panel = renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: r, state, fieldPower });
+  assert.match(text(panel, 'hex-field-power-error'), /nie udało się pobrać: .*unit 1 does not exist/);
+  assert.equal(text(panel, 'hex-field-power'), null);
+});
+
+test('main.ts: zaznaczenie heksa pobiera Moc pola przez loadHexFieldPower i odświeża panel', () => {
+  const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+  assert.match(source, /unitIdsOnHex\(rendered\.frame, hex\)/);
+  assert.match(source, /loadHexFieldPower\(/);
+  assert.match(source, /renderHexInfoPanel\(document, \{ hex, rendered, state, fieldPower \}\)/);
+});

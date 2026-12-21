@@ -3,7 +3,7 @@
  *
  * Lustro JSON `rust-port/engine/src/bridge.rs` @ baza `3f98dd284`:
  *  - `EngineCommand` (`#[serde(tag = "kind", rename_all = "snake_case")]`, pola wariantów snake_case,
- *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 20 wariantów (19 + `found_first_city`), lista = `COMMAND_KINDS`
+ *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 21 wariantów (20 + `get_field_power`), lista = `COMMAND_KINDS`
  *    w `rust-port/engine/tests/bridge_contract.rs:34-54`;
  *  - `BridgeResult` (`tag = "kind"`, 4 warianty) i `BridgeResponse` (camelCase) z polami
  *    rodzeństwa `siegeBattle?`, `saveGame?` i `newGameCatalog?` (`skip_serializing_if = Option::is_none`);
