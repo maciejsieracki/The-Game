@@ -270,7 +270,7 @@ fn thread_main(args: ThreadArgs) {
                 Err(e) => {
                     log_line(&format!("render failed: {e}"));
                     with_stats(&stats, |s| s.last_error = Some(e));
-                    state.reload_failed();
+                    state.render_failed();
                 }
             }
         }

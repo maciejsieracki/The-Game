@@ -42,6 +42,9 @@ pub struct LoopState {
     prepared: (u32, u32),
     pending_generation: Option<u64>,
     has_frame: bool,
+    /// The last render for the current size failed: do not retry (no busy
+    /// loop) until a command changes the size or the session.
+    render_failed: bool,
     shutdown: bool,
 }
 
@@ -54,6 +57,7 @@ impl LoopState {
             prepared: (0, 0),
             pending_generation: None,
             has_frame: false,
+            render_failed: false,
             shutdown: false,
         }
     }
@@ -61,8 +65,16 @@ impl LoopState {
     /// Applies one command. Resizes coalesce: only the last size counts.
     pub fn apply(&mut self, cmd: LoopCmd) {
         match cmd {
-            LoopCmd::Resize { width, height } => self.size = (width, height),
-            LoopCmd::SessionChanged { generation } => self.pending_generation = Some(generation),
+            LoopCmd::Resize { width, height } => {
+                if self.size != (width, height) {
+                    self.render_failed = false;
+                }
+                self.size = (width, height);
+            }
+            LoopCmd::SessionChanged { generation } => {
+                self.pending_generation = Some(generation);
+                self.render_failed = false;
+            }
             LoopCmd::Shutdown => self.shutdown = true,
         }
     }
@@ -95,7 +107,7 @@ impl LoopState {
         if let Some(generation) = self.pending_generation.take() {
             return FramePlan::Reload { generation };
         }
-        if self.size != self.prepared || !self.has_frame {
+        if !self.render_failed && (self.size != self.prepared || !self.has_frame) {
             return FramePlan::Redraw;
         }
         FramePlan::Present
@@ -105,6 +117,12 @@ impl LoopState {
     pub fn frame_ready(&mut self) {
         self.prepared = self.size;
         self.has_frame = true;
+    }
+
+    /// Rendering failed for the current size: stay on `Present` (paced, 16 ms)
+    /// until the next resize or session change instead of retrying at once.
+    pub fn render_failed(&mut self) {
+        self.render_failed = true;
     }
 
     /// A reload failed: keep the previous frame, do not retry until the next
@@ -201,6 +219,42 @@ mod tests {
         assert_eq!(s.plan(), FramePlan::Reload { generation: 3 });
         s.reload_failed();
         assert_eq!(s.plan(), FramePlan::Present, "old frame stays, no retry");
+    }
+
+    #[test]
+    fn failed_first_render_does_not_spin() {
+        let mut s = LoopState::new(640, 480);
+        assert_eq!(s.plan(), FramePlan::Redraw);
+        s.render_failed();
+        for _ in 0..3 {
+            let plan = s.plan();
+            assert_eq!(plan, FramePlan::Present);
+            assert!(!pause_for(plan).is_zero());
+        }
+        s.apply(LoopCmd::Resize {
+            width: 800,
+            height: 600,
+        });
+        assert_eq!(s.plan(), FramePlan::Redraw, "new size retries once");
+    }
+
+    #[test]
+    fn failed_render_after_resize_does_not_spin() {
+        let mut s = LoopState::new(640, 480);
+        s.frame_ready();
+        s.apply(LoopCmd::Resize {
+            width: 800,
+            height: 600,
+        });
+        assert_eq!(s.plan(), FramePlan::Redraw);
+        s.render_failed();
+        let plan = s.plan();
+        assert_eq!(plan, FramePlan::Present);
+        assert!(!pause_for(plan).is_zero());
+        s.apply(LoopCmd::SessionChanged { generation: 2 });
+        assert_eq!(s.plan(), FramePlan::Reload { generation: 2 });
+        s.render_failed();
+        assert_eq!(s.plan(), FramePlan::Present);
     }
 
     #[test]
