@@ -164,9 +164,12 @@ pub fn city_has_amfiteatr_line(built_ids: &[&str]) -> bool {
     built_ids.contains(&"teatr") || built_ids.contains(&"akademia")
 }
 
-/// web `cityHasMurLine`: mury, fort lub palisada.
+/// web `cityHasMurLine` (pin `07d2fbd72`): mury, mury kamienne, fort lub palisada.
 pub fn city_has_mur_line(built_ids: &[&str]) -> bool {
-    built_ids.contains(&"mury") || built_ids.contains(&"fort") || built_ids.contains(&"palisada")
+    built_ids.contains(&"mury")
+        || built_ids.contains(&"mury_kamienne")
+        || built_ids.contains(&"fort")
+        || built_ids.contains(&"palisada")
 }
 
 /// web `STRUCTURAL_DEFENSE_PARAM_KEY[buildingId]` (klucz parametru w `miasto-params.json`).
@@ -174,6 +177,7 @@ pub fn structural_defense_param_key(building_id: &str) -> Option<&'static str> {
     match building_id {
         "palisada" => Some("bonus_obrona_palisada_proc"),
         "mury" => Some("bonus_obrona_mur_proc"),
+        "mury_kamienne" => Some("bonus_obrona_mur_kamienny_proc"),
         "fort" => Some("bonus_obrona_cytadela_proc"),
         "baszta" => Some("bonus_obrona_baszta_proc"),
         _ => None,
@@ -203,8 +207,8 @@ pub fn building_structural_defense_bonus_line(
         "palisada" => {
             format!("Obrona (jednostki broniące miasta) +{proc}% — zastąpione przez Mury kamienne")
         }
-        "mury" => {
-            format!("Obrona (jednostki broniące miasta) +{proc}% — zastępuje Palisadę drewnianą")
+        "mury" | "mury_kamienne" => {
+            format!("Obrona (jednostki broniące miasta) +{proc}% — zastępuje słabszą fortyfikację")
         }
         "fort" | "baszta" => format!(
             "Obrona (jednostki broniące miasta) +{proc}% dodatkowo (wymaga Murów w mieście)"
@@ -2324,9 +2328,12 @@ pub fn is_building_superseded_by_upgrade(
     })
 }
 
-/// web `applyCompletedBuildingIds(builtIds, completedBuildingId, buildings)` (ABC-7, T-TECH-8).
-/// Usuwa pierwsze wystapienie poprzednika (`upgradeFrom` po trim, niepusty), dopisuje ukonczony
-/// budynek (jesli go nie ma) i dla `mury` usuwa pierwsza `palisada`.
+/// web `applyCompletedBuildingIds(builtIds, completedBuildingId, buildings)` (ABC-7, T-TECH-8; pin
+/// `07d2fbd72`). Usuwa pierwsze wystapienie poprzednika (`upgradeFrom` po trim, niepusty) i dopisuje
+/// ukonczony budynek (jesli go nie ma). Poziomy muru: ukonczone `mury` usuwa `mury_kamienne` i `palisada`;
+/// `mury_kamienne` usuwa `palisada`, ale przy istniejacych `mury`/`fort` nie obniza muru (zwraca liste bez
+/// `mury_kamienne` i `palisada`); `palisada` przy `mury`/`fort` odpada razem z `mury_kamienne`, a przy
+/// `mury_kamienne` odpada sama.
 pub fn apply_completed_building_ids(
     built_ids: &[&str],
     completed_building_id: &str,
@@ -2346,10 +2353,40 @@ pub fn apply_completed_building_ids(
     if !next.iter().any(|id| id == completed_building_id) {
         next.push(completed_building_id.to_string());
     }
-    if completed_building_id == "mury" {
-        if let Some(pi) = next.iter().position(|id| id == "palisada") {
-            next.remove(pi);
+    let has = |list: &[String], id: &str| list.iter().any(|x| x == id);
+    let remove_first = |list: &mut Vec<String>, id: &str| {
+        if let Some(i) = list.iter().position(|x| x == id) {
+            list.remove(i);
         }
+    };
+    let without = |list: Vec<String>, ids: &[&str]| -> Vec<String> {
+        list.into_iter()
+            .filter(|x| !ids.contains(&x.as_str()))
+            .collect()
+    };
+    match completed_building_id {
+        "mury" => {
+            for replaced in ["mury_kamienne", "palisada"] {
+                remove_first(&mut next, replaced);
+            }
+        }
+        "mury_kamienne" => {
+            // Opozniony element kolejki nie moze obnizyc istniejacego muru ceglanego.
+            if has(&next, "mury") || has(&next, "fort") {
+                return without(next, &["mury_kamienne", "palisada"]);
+            }
+            remove_first(&mut next, "palisada");
+        }
+        "palisada" => {
+            // Straznik ukonczenia dla starych kolejek/zapisow: zostaje tylko najwyzszy poziom.
+            if has(&next, "mury") || has(&next, "fort") {
+                return without(next, &["palisada", "mury_kamienne"]);
+            }
+            if has(&next, "mury_kamienne") {
+                return without(next, &["palisada"]);
+            }
+        }
+        _ => {}
     }
     next
 }
@@ -2374,6 +2411,26 @@ pub fn building_type_queued(building_id: &str, queue: &[ProductionItem]) -> bool
     queue
         .iter()
         .any(|it| it.kind == ProductionKind::Budynek && it.id == building_id)
+}
+
+/// web `isWallTierBlockedByStrongerWall(buildingId, builtIds, queue)` (production.ts, pin `07d2fbd72`):
+/// wybudowany albo zakolejkowany silniejszy poziom muru blokuje slabszy (`palisada` <- `mury_kamienne`,
+/// `mury`, `fort`; `mury_kamienne` <- `mury`, `fort`).
+pub fn is_wall_tier_blocked_by_stronger_wall(
+    building_id: &str,
+    built_ids: &[&str],
+    queue: &[ProductionItem],
+) -> bool {
+    let exists_or_queued = |id: &str| built_ids.contains(&id) || building_type_queued(id, queue);
+    match building_id {
+        "palisada" => {
+            exists_or_queued("mury_kamienne")
+                || exists_or_queued("mury")
+                || exists_or_queued("fort")
+        }
+        "mury_kamienne" => exists_or_queued("mury") || exists_or_queued("fort"),
+        _ => false,
+    }
 }
 
 /// Wartosc `bonusy[].wartosc` (web: `string[]` albo `string`). `None` = brak/`null`
@@ -2928,8 +2985,8 @@ pub fn available_production(
         if is_building_suppressed_from_production(&lite_of(b)) {
             continue;
         }
-        // Palisada drewniana: tylko gdy miasto nie ma kamiennych Murow/Cytadeli.
-        if id == "palisada" && (built.contains(&"mury") || built.contains(&"fort")) {
+        // Silniejszy poziom muru (wybudowany lub w kolejce) blokuje slabszy; ta sama funkcja zasila gracza i AI.
+        if is_wall_tier_blocked_by_stronger_wall(id, built, ctx.production_queue) {
             continue;
         }
         let upgrade_from = js_trim(b.upgrade_from.as_deref().unwrap_or(""));
@@ -3601,7 +3658,7 @@ pub fn era_building_catalog(
         if is_building_suppressed_from_production(&lite_of(&row.avail)) {
             continue;
         }
-        if id == "palisada" && (built.contains(&"mury") || built.contains(&"fort")) {
+        if is_wall_tier_blocked_by_stronger_wall(id, built, ctx.production_queue) {
             continue;
         }
         let koszt = building_work_cost_web(

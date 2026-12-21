@@ -4,6 +4,9 @@
 //! `dyspozycje/autobot/runs/R-RUSTPORT-P6-8B-PRODUKCJA-DOSTEPNOSC-REKRUTACJA-Q1/gen-p6-8b-helpers-vectors.mjs`
 //! (Node 22 + loader TS, bez builda gra/; kod funkcji wycinany z `production.ts` 694-905 @91dc998a).
 //!
+//! Sekcja `applyCompleted` zaktualizowana do pinu `07d2fbd72` (poziomy muru: `mury_kamienne`/`mury`/`palisada`;
+//! `dyspozycje/autobot/runs/R-CLAUDE-DATA-REPIN-BUDYNKI-B-20261221/patch-helpers-apply-completed.mjs`).
+//!
 //! Kodowanie: liczba calkowita = JSON number; niecalkowita = {"$f": "..."}; NaN/Infinity/-0 = {"$n": "..."};
 //! wejscie nieobecne (undefined) = obiekt {"absent": true} (lub brak klucza w `ctx`); null = null.
 

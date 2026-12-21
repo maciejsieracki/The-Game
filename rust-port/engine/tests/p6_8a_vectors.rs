@@ -5,6 +5,9 @@
 //! (Node 22 + loader TS, bez builda gra/) oraz `gen-p6-8a-structural-variants.mjs`
 //! (warianty progu `miasto-params.json`: realny, zero, ujemna, ulamek, napis, null, brak).
 //!
+//! Wektory `building_upgrades`, `pending` i `structural-*` przegenerowane z weba pinu `07d2fbd72`
+//! (generatory w `dyspozycje/autobot/runs/R-CLAUDE-DATA-REPIN-BUDYNKI-B-20261221/gen-p6-8a-*.mjs`).
+//!
 //! Kodowanie liczb: liczba calkowita = JSON number; niecalkowita = {"$f": "..."};
 //! NaN/Infinity/-0 = {"$n": "..."}. Wejscie `suppressed` i `grupa` jest w wektorach jak w webie;
 //! widok typowany Rust: `suppressed` inne niz bool => `None`, `grupa` inne niz napis => `None`
