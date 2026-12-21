@@ -2195,7 +2195,8 @@ impl PlayableGame {
             // adapter stanu -> planista -> wykonawca (budowa, ruch, zalozenie miasta, koniec tury).
             // Zakres i odstepstwa od weba: naglowek `ai_turn_exec.rs` (czesc B: atak, marsz, zakup, badania).
             if entry.phase() == TurnPhase::Ai {
-                self.last_ai_phase = crate::domain::ai_turn_exec::run_ai_phase(&mut self.state);
+                self.last_ai_phase =
+                    crate::domain::ai_turn_exec::run_ai_phase_session(&mut self.state);
             }
             // P6-UNIT-REPLACE-L3 (kryterium 3c): PUNKT PODPIECIA AI-zamiany jednostek (`ai_replace_*`)
             // na fazie TurnPhase::Ai. Galaz celowo nie wykonuje nic: stan ekonomii zamiany (skarbiec,

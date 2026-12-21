@@ -41,7 +41,7 @@ use crate::domain::ai_turn::{
     AiCity, AiCommand, AiMap, AiTurnInput, AiTurnOptions, AiUnit, HexCoord, MapTile,
     ProductionItem as AiItem, Terrain, UnitKind,
 };
-use crate::domain::ai_turn_core::decide_ai_turn_core;
+use crate::domain::ai_turn_core::{decide_ai_turn_core, decide_ai_turn_session};
 use crate::domain::army_follow_auto_merge::{trim_path_to_stack_room, FollowAutoMergeUnit};
 use crate::domain::city_capture_apply::PlayableCityProduction;
 use crate::domain::city_names::pick_next_city_name;
@@ -612,11 +612,25 @@ pub fn execute_ai_commands(
     report
 }
 
-/// Faza `TurnPhase::Ai`: dla kazdego wlasciciela z [`ai_owner_list`] adapter -> planista -> wykonawca.
+/// Faza `TurnPhase::Ai` w wersji harnessu bez `canAfford` (wektory czesci A, pokoj): dla kazdego wlasciciela
+/// z [`ai_owner_list`] adapter -> planista ([`decide_ai_turn_core`]) -> wykonawca.
 pub fn run_ai_phase(state: &mut PlayableState) -> AiPhaseReport {
+    run_phase_with(state, decide_ai_turn_core)
+}
+
+/// Faza `TurnPhase::Ai` jak w grze (`advance_turn`): planista z `canAfford`, epoka wlasciciela i wojna
+/// ([`decide_ai_turn_session`], R-CLAUDE-TURA-AI-B-20261221).
+pub fn run_ai_phase_session(state: &mut PlayableState) -> AiPhaseReport {
+    run_phase_with(state, decide_ai_turn_session)
+}
+
+fn run_phase_with(
+    state: &mut PlayableState,
+    decide: fn(&PlayableState, PlayerId) -> Vec<AiCommand>,
+) -> AiPhaseReport {
     let mut phase = AiPhaseReport::default();
     for owner in ai_owner_list(state) {
-        let commands = decide_ai_turn_core(state, owner);
+        let commands = decide(state, owner);
         phase
             .owners
             .push(execute_ai_commands(state, owner, &commands));
