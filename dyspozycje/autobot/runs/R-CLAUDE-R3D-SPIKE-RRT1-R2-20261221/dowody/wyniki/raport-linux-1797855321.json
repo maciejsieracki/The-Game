@@ -1,0 +1,471 @@
+{
+  "schema": "spike-gpu-embed/2",
+  "temat": "R-RUSTPORT-P4-15-GPU-SPIKE-PREP-Q1",
+  "platform": {
+    "arch": "x86_64",
+    "family": "unix",
+    "os": "linux"
+  },
+  "environment": {
+    "answers": [
+      {
+        "answer": "AUTOPILOT",
+        "note": null,
+        "step": "p1_visible"
+      },
+      {
+        "answer": "AUTOPILOT",
+        "note": null,
+        "step": "m1_visible"
+      }
+    ],
+    "autopilot": true,
+    "clock_offset": {
+      "best_rtt_ms": 0.0,
+      "offset_ms": 1649.8400230000007,
+      "samples_used": 50,
+      "uncertainty_ms": 0.0
+    },
+    "dom_observations": [],
+    "env_vars": {
+      "DISPLAY": ":78",
+      "GDK_BACKEND": null,
+      "WAYLAND_DISPLAY": null,
+      "WEBKIT_DISABLE_COMPOSITING_MODE": null,
+      "WGPU_BACKEND": null,
+      "XDG_SESSION_TYPE": null
+    },
+    "finalize_reason": "przycisk Zakoncz w kreatorze",
+    "force_m2": false,
+    "frame_skip_reasons_first20": [],
+    "frames_presented": 10477,
+    "frames_skipped": 0,
+    "gpu_adapter": {
+      "backend": "Vulkan",
+      "device": 0,
+      "device_type": "Cpu",
+      "driver": "llvmpipe",
+      "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)",
+      "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "vendor": 65541
+    },
+    "gpu_offscreen_selftest": {
+      "corner_rgba": [
+        13,
+        26,
+        76,
+        255
+      ],
+      "ok": true,
+      "size": 64,
+      "triangle_rgba": [
+        255,
+        140,
+        0,
+        255
+      ]
+    },
+    "log_file": "/tmp/claude-0/s/652261097068/op-spr2-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-SPIKE-RRT1-R2-20261221/dowody/wyniki/log-linux-1797855321.txt",
+    "native_events": [
+      {
+        "kind": "FocusIn",
+        "source": "gtk:toplevel",
+        "t_rust": 642.952825
+      }
+    ],
+    "native_hooks": "linux: gtk button-press-event / key-press-event na ApplicationWindow; M1: gdk input_shape_combine_region na GdkWindow web view",
+    "spike_version": "0.1.0",
+    "surface_main": "1280x800 format=Bgra8UnormSrgb present_mode=Fifo alpha_mode=Auto",
+    "tauri_version": "2.11.5",
+    "ui_rects_last": {
+      "device_pixel_ratio": 1.0,
+      "rects": [
+        {
+          "h": 36.0,
+          "id": "topbar",
+          "w": 320.0,
+          "x": 10.0,
+          "y": 10.0
+        },
+        {
+          "h": 800.0,
+          "id": "panel",
+          "w": 380.0,
+          "x": 900.0,
+          "y": 0.0
+        }
+      ],
+      "seq": 3,
+      "viewport_h": 800.0,
+      "viewport_w": 1280.0
+    },
+    "wgpu_version": "30.0.1",
+    "window_inner_size_phys": [
+      1280,
+      800
+    ],
+    "window_scale_factor": 1.0
+  },
+  "checks": [
+    {
+      "id": "P1RenderPodWebview",
+      "title": "(1) Klatka wgpu (kolor + trojkat) pod przezroczystym webview z HTML nad nia",
+      "maps_to": "P4-3 §2.3 'Przezroczystosc'/'Windows'/'Linux'; §9 pkt 4 CZESCIOWO (kolejnosc warstw + przezroczystosc; DPI nie); RR-T1",
+      "status": "FAIL",
+      "evidence": [
+        "wlasciciel: AUTOPILOT; klatek: 10477"
+      ],
+      "data": {
+        "answer": "AUTOPILOT",
+        "frames": 10477,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "P2M1RegionWejscia",
+      "title": "(2) M1: klik w dziure -> okno natywne; klik w prostokat UI -> webview",
+      "maps_to": "P4-5B §15 pkt 1 (M1); §2 M1; T14; P4-3 §9 pkt 4 CZESCIOWO (warstwy)",
+      "status": "NIE_ZMIERZONO",
+      "evidence": [
+        "zastosowano: input_shape_combine_region na GdkWindow web view: 2 prostokatow (px CSS = px GDK, Z-S4)",
+        "niepelna obserwacja: dziura=None UI=None",
+        "wizualnie po M1: Some(\"AUTOPILOT\")"
+      ],
+      "data": {
+        "hole": null,
+        "ui": null,
+        "visible": "AUTOPILOT"
+      }
+    },
+    {
+      "id": "P3M2OdwroconeWarstwy",
+      "title": "(3) M2: odwrocone warstwy (natywne okno-dziecko nad webview)",
+      "maps_to": "P4-5B §15 pkt 1 (M2); P4-3 §2.3 'Ryzyko krytyczne'",
+      "status": "NIE_ZMIERZONO",
+      "evidence": [
+        "M2 niedostepne na tej platformie / blad: NIE_ZAIMPLEMENTOWANO na Linuksie w rundzie 1 (okno-dziecko GTK/X11 nad WebKitGTK); M2 = NIE_ZMIERZONO"
+      ],
+      "data": null
+    },
+    {
+      "id": "P4aIpcWebviewDoRust",
+      "title": "(4a) IPC webview -> Rust: 1000 x PointerMove (min/p50/p95/max)",
+      "maps_to": "P4-5B §15 pkt 3 CZESCIOWO (PointerMove; HitRegions nie); P4-3 §9 pkt 16 CZESCIOWO (IPC bez wejscie->klatka); D-RR-10",
+      "status": "PASS",
+      "evidence": [
+        "n=1000 min=-0.114 p50=0.512 p95=4.885 max=46.222 ms (prog p95 <= 16.7 ms, ZALOZENIE Z-S1); niepewnosc zegara +-0.000 ms"
+      ],
+      "data": {
+        "burst": {
+          "clock": {
+            "best_rtt_ms": 0.0,
+            "offset_ms": 1649.594326,
+            "samples_used": 50,
+            "uncertainty_ms": 0.0
+          },
+          "mode": "burst",
+          "msg": "n=1000 min=8.785 p50=55.157 p95=73.159 max=78.954 ms > prog 16.7 ms (ZALOZENIE Z-S1)",
+          "received": 1000,
+          "stats": {
+            "count": 1000,
+            "max_ms": 78.9543279999998,
+            "mean_ms": 54.50987622400092,
+            "min_ms": 8.784558000003017,
+            "p50_ms": 55.15670900000259,
+            "p95_ms": 73.15857400000095,
+            "rejected_non_finite": 0
+          },
+          "status_rule": "Fail"
+        },
+        "paced": {
+          "clock": {
+            "best_rtt_ms": 0.0,
+            "offset_ms": 1649.594326,
+            "samples_used": 50,
+            "uncertainty_ms": 0.0
+          },
+          "mode": "paced",
+          "msg": "n=1000 min=-0.114 p50=0.512 p95=4.885 max=46.222 ms (prog p95 <= 16.7 ms, ZALOZENIE Z-S1)",
+          "received": 1000,
+          "stats": {
+            "count": 1000,
+            "max_ms": 46.22190599999976,
+            "mean_ms": 1.3039907369998913,
+            "min_ms": -0.11361300000135088,
+            "p50_ms": 0.5118019999999888,
+            "p95_ms": 4.884943000000021,
+            "rejected_non_finite": 0
+          },
+          "status_rule": "Pass"
+        }
+      }
+    },
+    {
+      "id": "P4bIpcRustDoWebview",
+      "title": "(4b) IPC Rust -> webview: 1000 zdarzen (min/p50/p95/max)",
+      "maps_to": "P4-5B §15 pkt 3 CZESCIOWO (ladunek zastepczy HoverChanged/CameraState)",
+      "status": "PASS",
+      "evidence": [
+        "n=1000 min=-0.046 p50=0.524 p95=5.121 max=37.796 ms (prog p95 <= 16.7 ms, ZALOZENIE Z-S1); niepewnosc zegara +-0.000 ms"
+      ],
+      "data": {
+        "clock": {
+          "best_rtt_ms": 0.0,
+          "offset_ms": 1649.8400230000007,
+          "samples_used": 50,
+          "uncertainty_ms": 0.0
+        },
+        "msg": "n=1000 min=-0.046 p50=0.524 p95=5.121 max=37.796 ms (prog p95 <= 16.7 ms, ZALOZENIE Z-S1)",
+        "received": 1000,
+        "stats": {
+          "count": 1000,
+          "max_ms": 37.79619300000195,
+          "mean_ms": 1.3893590240010745,
+          "min_ms": -0.046205999999074265,
+          "p50_ms": 0.5236770000010438,
+          "p95_ms": 5.1208910000023025,
+          "rejected_non_finite": 0
+        }
+      }
+    },
+    {
+      "id": "P5Pamiec60s",
+      "title": "(5) Pamiec procesu po 1 min renderowania (+ procesy webview osobno)",
+      "maps_to": "P4-3 §7 CZESCIOWO: RSS procesu spike'a (status) + procesy webview potomne (informacyjnie; macOS NIE_ZMIERZONO); P4-3 §9 pkt 13 CZESCIOWO (licznik alokatora wgpu, nie caly VRAM)",
+      "status": "PASS",
+      "evidence": [
+        "proces spike'a: RSS t=10.0s: 218.7 MiB; t=65.0s: 236.2 MiB; przyrost 17.6 MiB (prog 32 MiB, ZALOZENIE Z-S2); zrodlo: linux:/proc/self/status VmRSS; VRAM poza procesem NIE_ZMIERZONO",
+        "procesy webview (potomne): RSS t=10.0s: 325.2 MiB (2 proc.); t=65.0s: 338.0 MiB (2 proc.); przyrost 12.8 MiB - informacyjnie, nie zmienia statusu (ZALOZENIE Z-S14); 2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie); zrodlo: linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a",
+        "licznik pamieci GPU wgpu (generate_allocator_report) t=65.0s: przydzielone 0.5 MiB, zarezerwowane 64.0 MiB, blokow 1 - informacyjnie; wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)"
+      ],
+      "data": [
+        {
+          "gpu_alloc": {
+            "allocated_bytes": 524568,
+            "available": true,
+            "blocks": 1,
+            "note": "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)",
+            "reserved_bytes": 67108864
+          },
+          "private_bytes": null,
+          "rss_bytes": 204574720,
+          "source": "linux:/proc/self/status VmRSS",
+          "t_s": 2.91e-7,
+          "webview": {
+            "measured": true,
+            "note": "2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie)",
+            "private_bytes": null,
+            "processes": [
+              {
+                "error": null,
+                "name": "WebKitNetworkPr",
+                "pid": 5150,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 44990464
+              },
+              {
+                "error": null,
+                "name": "WebKitWebProces",
+                "pid": 5182,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 42799104
+              }
+            ],
+            "rss_bytes": 87789568,
+            "source": "linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a"
+          }
+        },
+        {
+          "gpu_alloc": {
+            "allocated_bytes": 524568,
+            "available": true,
+            "blocks": 1,
+            "note": "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)",
+            "reserved_bytes": 67108864
+          },
+          "private_bytes": null,
+          "rss_bytes": 229298176,
+          "source": "linux:/proc/self/status VmRSS",
+          "t_s": 10.000076781,
+          "webview": {
+            "measured": true,
+            "note": "2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie)",
+            "private_bytes": null,
+            "processes": [
+              {
+                "error": null,
+                "name": "WebKitNetworkPr",
+                "pid": 5150,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 47550464
+              },
+              {
+                "error": null,
+                "name": "WebKitWebProces",
+                "pid": 5182,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 293441536
+              }
+            ],
+            "rss_bytes": 340992000,
+            "source": "linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a"
+          }
+        },
+        {
+          "gpu_alloc": {
+            "allocated_bytes": 524568,
+            "available": true,
+            "blocks": 1,
+            "note": "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)",
+            "reserved_bytes": 67108864
+          },
+          "private_bytes": null,
+          "rss_bytes": 248233984,
+          "source": "linux:/proc/self/status VmRSS",
+          "t_s": 30.000623916,
+          "webview": {
+            "measured": true,
+            "note": "2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie)",
+            "private_bytes": null,
+            "processes": [
+              {
+                "error": null,
+                "name": "WebKitNetworkPr",
+                "pid": 5150,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 47673344
+              },
+              {
+                "error": null,
+                "name": "WebKitWebProces",
+                "pid": 5182,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 301613056
+              }
+            ],
+            "rss_bytes": 349286400,
+            "source": "linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a"
+          }
+        },
+        {
+          "gpu_alloc": {
+            "allocated_bytes": 524568,
+            "available": true,
+            "blocks": 1,
+            "note": "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)",
+            "reserved_bytes": 67108864
+          },
+          "private_bytes": null,
+          "rss_bytes": 247721984,
+          "source": "linux:/proc/self/status VmRSS",
+          "t_s": 60.000135484,
+          "webview": {
+            "measured": true,
+            "note": "2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie)",
+            "private_bytes": null,
+            "processes": [
+              {
+                "error": null,
+                "name": "WebKitNetworkPr",
+                "pid": 5150,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 47673344
+              },
+              {
+                "error": null,
+                "name": "WebKitWebProces",
+                "pid": 5182,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 306794496
+              }
+            ],
+            "rss_bytes": 354467840,
+            "source": "linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a"
+          }
+        },
+        {
+          "gpu_alloc": {
+            "allocated_bytes": 524568,
+            "available": true,
+            "blocks": 1,
+            "note": "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)",
+            "reserved_bytes": 67108864
+          },
+          "private_bytes": null,
+          "rss_bytes": 247726080,
+          "source": "linux:/proc/self/status VmRSS",
+          "t_s": 65.000113285,
+          "webview": {
+            "measured": true,
+            "note": "2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie)",
+            "private_bytes": null,
+            "processes": [
+              {
+                "error": null,
+                "name": "WebKitNetworkPr",
+                "pid": 5150,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 47673344
+              },
+              {
+                "error": null,
+                "name": "WebKitWebProces",
+                "pid": 5182,
+                "ppid": 5129,
+                "private_bytes": null,
+                "rss_bytes": 306778112
+              }
+            ],
+            "rss_bytes": 354451456,
+            "source": "linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "P6FokusKlawiatury",
+      "title": "(6) Fokus klawiatury po kliknieciu w okno natywne",
+      "maps_to": "P4-5B §15 pkt 2; Z3; P4-3 §9 pkt 4 CZESCIOWO (fokus)",
+      "status": "NIE_ZMIERZONO",
+      "evidence": [
+        "brak klikniecia, ktore dotarlo do okna natywnego (M1/M2) - test fokusu niewykonalny"
+      ],
+      "data": null
+    },
+    {
+      "id": "P7Fullscreen",
+      "title": "(7) Window::is_fullscreen po set_fullscreen",
+      "maps_to": "P4-5B §15 pkt 8 CZESCIOWO (set_fullscreen; Escape nie); §10; T13",
+      "status": "PASS",
+      "evidence": [
+        "is_fullscreen po set(true): Some(true); po set(false): Some(false)",
+        "przed: is_fullscreen=false",
+        "set_fullscreen(true) + 1.5 s: is_fullscreen=Some(true), Resized od startu testu: 0",
+        "set_fullscreen(false) + 1.5 s: is_fullscreen=Some(false), Resized po wyjsciu: 0"
+      ],
+      "data": {
+        "after_off": false,
+        "after_on": true
+      }
+    }
+  ],
+  "log": [
+    "P1RenderPodWebview: FAIL",
+    "P2M1RegionWejscia: NIE_ZMIERZONO",
+    "P3M2OdwroconeWarstwy: NIE_ZMIERZONO",
+    "P4aIpcWebviewDoRust: PASS",
+    "P4bIpcRustDoWebview: PASS",
+    "P5Pamiec60s: PASS",
+    "P6FokusKlawiatury: NIE_ZMIERZONO",
+    "P7Fullscreen: PASS"
+  ]
+}

@@ -1,0 +1,2 @@
+APPEXIT=124 (timeout 300 s; raport zapisany po ~66,7 s, aplikacja sama sie nie konczy)
+cargo build --release --locked: EXIT=0 (2m06s)

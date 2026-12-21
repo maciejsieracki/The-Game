@@ -1,0 +1,47 @@
+[     0.000 ms] log: /tmp/claude-0/s/652261097068/op-spr2-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-SPIKE-RRT1-R2-20261221/dowody/wyniki/log-linux-1797855321.txt
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+[   527.394 ms] GPU adapter: {"backend":"Vulkan","device":0,"device_type":"Cpu","driver":"llvmpipe","driver_info":"Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)","name":"llvmpipe (LLVM 20.1.2, 256 bits)","vendor":65541}
+[   641.624 ms] GPU offscreen self-test: SelfTest { size: 64, triangle_rgba: [255, 140, 0, 255], corner_rgba: [13, 26, 76, 255], ok: true }
+[   642.545 ms] surface okna glownego: 1280x800 format=Bgra8UnormSrgb present_mode=Fifo alpha_mode=Auto
+[   642.662 ms] gtk: sygnaly button/key/focus podpiete na ApplicationWindow
+[   642.669 ms] haki natywne: sygnaly GTK zaplanowane
+[   642.956 ms] NATIVE NativeEvent { t_rust: 642.952825, source: "gtk:toplevel", kind: FocusIn }
+[   661.549 ms] WindowEvent::Focused(true)
+[   733.913 ms] render: pierwsza klatka przekazana do prezentacji
+[   735.128 ms] PAMIEC t=0.0s rss=204574720 private=None (linux:/proc/self/status VmRSS); webview measured=true rss=Some(87789568) procesow=2 (linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a; 2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie))
+[   735.136 ms] PAMIEC t=0.0s gpu_alloc=GpuAllocSample { available: true, allocated_bytes: Some(524568), reserved_bytes: Some(67108864), blocks: Some(1), note: "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)" }
+[  1880.251 ms] UI rects seq=1 n=2 dpr=1
+[  1912.297 ms] UI rects seq=2 n=2 dpr=1
+[  1918.183 ms] ODPOWIEDZ WizardAnswer { step: "p1_visible", answer: "AUTOPILOT", note: None }
+[  1979.705 ms] M1: okno 1280x800 phys, scale 1, UI phys [PhysRect { x: 10, y: 10, w: 320, h: 36 }, PhysRect { x: 900, y: 0, w: 380, h: 800 }]
+[  1979.769 ms] M1 apply -> Ok("input_shape_combine_region na GdkWindow web view: 2 prostokatow (px CSS = px GDK, Z-S4)")
+[  1989.796 ms] UI rects seq=3 n=2 dpr=1
+[  1990.888 ms] ODPOWIEDZ WizardAnswer { step: "m1_visible", answer: "AUTOPILOT", note: None }
+[  2002.022 ms] M1 clear -> Ok("input shape przywrocony do 1280x800")
+[  2005.482 ms] M2 start -> Err("NIE_ZAIMPLEMENTOWANO na Linuksie w rundzie 1 (okno-dziecko GTK/X11 nad WebKitGTK); M2 = NIE_ZMIERZONO")
+[  2170.676 ms] ZEGAR: ClockOffset { offset_ms: 1649.594326, uncertainty_ms: 0.0, best_rtt_ms: 0.0, samples_used: 50 }
+[ 10735.425 ms] PAMIEC t=10.0s rss=229298176 private=None (linux:/proc/self/status VmRSS); webview measured=true rss=Some(340992000) procesow=2 (linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a; 2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie))
+[ 10735.452 ms] PAMIEC t=10.0s gpu_alloc=GpuAllocSample { available: true, allocated_bytes: Some(524568), reserved_bytes: Some(67108864), blocks: Some(1), note: "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)" }
+[ 20034.673 ms] IPC w2r [paced]: n=1000 min=-0.114 p50=0.512 p95=4.885 max=46.222 ms (prog p95 <= 16.7 ms, ZALOZENIE Z-S1) (zegar +-0.000 ms)
+[ 20577.613 ms] IPC w2r [burst]: n=1000 min=8.785 p50=55.157 p95=73.159 max=78.954 ms > prog 16.7 ms (ZALOZENIE Z-S1) (zegar +-0.000 ms)
+[ 20763.663 ms] ZEGAR: ClockOffset { offset_ms: 1649.8400230000007, uncertainty_ms: 0.0, best_rtt_ms: 0.0, samples_used: 50 }
+[ 30047.169 ms] IPC r2w: n=1000 min=-0.046 p50=0.524 p95=5.121 max=37.796 ms (prog p95 <= 16.7 ms, ZALOZENIE Z-S1) (zegar +-0.000 ms)
+[ 30736.070 ms] PAMIEC t=30.0s rss=248233984 private=None (linux:/proc/self/status VmRSS); webview measured=true rss=Some(349286400) procesow=2 (linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a; 2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie))
+[ 30736.109 ms] PAMIEC t=30.0s gpu_alloc=GpuAllocSample { available: true, allocated_bytes: Some(524568), reserved_bytes: Some(67108864), blocks: Some(1), note: "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)" }
+[ 34557.658 ms] FULLSCREEN przed: is_fullscreen=false
+[ 34557.680 ms] FULLSCREEN set_fullscreen(true) + 1.5 s: is_fullscreen=Some(true), Resized od startu testu: 0
+[ 34557.682 ms] FULLSCREEN set_fullscreen(false) + 1.5 s: is_fullscreen=Some(false), Resized po wyjsciu: 0
+[ 60735.451 ms] PAMIEC t=60.0s rss=247721984 private=None (linux:/proc/self/status VmRSS); webview measured=true rss=Some(354467840) procesow=2 (linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a; 2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie))
+[ 60735.478 ms] PAMIEC t=60.0s gpu_alloc=GpuAllocSample { available: true, allocated_bytes: Some(524568), reserved_bytes: Some(67108864), blocks: Some(1), note: "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)" }
+[ 65735.412 ms] PAMIEC t=65.0s rss=247726080 private=None (linux:/proc/self/status VmRSS); webview measured=true rss=Some(354451456) procesow=2 (linux:/proc/*/stat (ppid) + /proc/<pid>/status VmRSS, potomkowie procesu spike'a; 2 procesow potomnych odczytanych; suma RSS liczy wspoldzielone strony wielokrotnie (gorne oszacowanie))
+[ 65735.438 ms] PAMIEC t=65.0s gpu_alloc=GpuAllocSample { available: true, allocated_bytes: Some(524568), reserved_bytes: Some(67108864), blocks: Some(1), note: "wgpu Device::generate_allocator_report: pamiec przydzielona przez alokator wgpu; NIE caly VRAM (lancuch wymiany i pamiec sterownika poza raportem)" }
+[ 66685.625 ms] WYNIK P1RenderPodWebview: FAIL
+[ 66685.634 ms] WYNIK P2M1RegionWejscia: NIE_ZMIERZONO
+[ 66685.636 ms] WYNIK P3M2OdwroconeWarstwy: NIE_ZMIERZONO
+[ 66685.638 ms] WYNIK P4aIpcWebviewDoRust: PASS
+[ 66685.639 ms] WYNIK P4bIpcRustDoWebview: PASS
+[ 66685.641 ms] WYNIK P5Pamiec60s: PASS
+[ 66685.643 ms] WYNIK P6FokusKlawiatury: NIE_ZMIERZONO
+[ 66685.645 ms] WYNIK P7Fullscreen: PASS
+[ 66685.648 ms] RAPORT zapisany: /tmp/claude-0/s/652261097068/op-spr2-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-SPIKE-RRT1-R2-20261221/dowody/wyniki/raport-linux-1797855321.json (powod: przycisk Zakoncz w kreatorze)
