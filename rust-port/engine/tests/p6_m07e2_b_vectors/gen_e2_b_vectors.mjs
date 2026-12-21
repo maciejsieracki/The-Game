@@ -697,6 +697,183 @@ function perSeed(seed, si) {
 
 SEEDS_B.forEach((s, i) => perSeed(s, i));
 
+
+// ---- Wektory celowane (Obrona R2): zabijaja mutacje stalych A1-A5 (M07E2-A) i B1/B3/B4/B5/B10 (M07E2-B) ----------
+// Mapy recznie budowane (`customMap`) albo wyspy (`islandMap`); parametry znalezione przeszukiwaniem: web z mutacja vs
+// web bez mutacji daje rozny wynik (sciezki/rodzaje/diff/rc). `tg` = etykieta mutacji. `fn: 'tgt'` = wywolanie
+// bezposrednie funkcji (op) z kontekstem `gridCtx` + nadpisaniami (maxLen, allowRelief, placeMode), `pre` = sciezki
+// main oznaczone `markRiverPath` i dopisane do `riverPaths`, `preMark` = tylko oznaczone (bez wpisu w `riverPaths`).
+function customMap(W, H, tf, borderT) {
+  const list = [];
+  for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) {
+    const border = q < 2 || r < 2 || q >= W - 2 || r >= H - 2;
+    list.push({ k: `${q},${r}`, q, r, t: border ? (borderT ? borderT(q, r) : 'plytkie_morze') : tf(q, r) });
+  }
+  maps.push({ type: 'custom', w: W, h: H, list });
+  return maps.length - 1;
+}
+// setup with pre-marked main paths and optional maxLen override
+function tgtSetup(m, seed, tier, basePhase, pre, preMark) {
+  const M = maps[m];
+  let hx; let basePaths = []; let baseKinds = [];
+  if (basePhase) { const g = runGenerate(m, seed ^ 0x55aa, tier, basePhase); hx = g.hx; basePaths = g.res.paths; baseKinds = g.res.kinds; }
+  else hx = hexesObj(M.list);
+  const prePaths = (pre ?? []).map((f) => { const p = []; for (let i = 0; i < f.length; i += 2) p.push({ q: f[i], r: f[i + 1] }); return p; });
+  for (const p of prePaths) web.markRiverPath(hx, p);
+  for (const f of preMark ?? []) { const p = []; for (let i = 0; i < f.length; i += 2) p.push({ q: f[i], r: f[i + 1] }); web.markRiverPath(hx, p); }
+  const base = riverSnapshot(hx, M.list);
+  const rand = mulberryCounted(seed);
+  const params = web.resolveRiverMapParams(tier, M.w, M.h);
+  const S = web.__setupGen(hx, M.w, M.h, rand, params);
+  for (let i = 0; i < basePaths.length; i++) { S.riverPaths.push(basePaths[i]); S.riverKinds.push(baseKinds[i]); }
+  for (const p of prePaths) { S.riverPaths.push(p); S.riverKinds.push('main'); }
+  return { M, hx, base, rand, params, S };
+}
+function runTgt(c) {
+  const P = tgtSetup(c.m, c.seed, c.tier, c.basePhase, c.pre, c.preMark);
+  const mass = P.S.masses[c.mi ?? 0];
+  const massSet = new Set(mass);
+  const ctx = { ...P.S.gridCtx, placeMode: c.mode ?? undefined };
+  if (c.maxLen != null) ctx.maxLen = c.maxLen;
+  if (c.allowRelief != null) ctx.allowReliefTraversal = c.allowRelief;
+  web.setMassRiverTargets(P.hx, massSet, ctx);
+  const land = []; for (let i = 0; i < (c.land ?? []).length; i += 2) land.push([c.land[i], c.land[i + 1]]);
+  let ret;
+  if (c.op === 'force') ret = web.tryForceCellRiverConnection(ctx, land, massSet) ? 1 : 0;
+  else if (c.op === 'drain') ret = web.tryDrainDryPatchFromRelief(ctx, land, massSet) ? 1 : 0;
+  else if (c.op === 'enforce_dry') { web.enforceMaxDryLowlandPatches(massSet, ctx, c.prof ?? 'normal'); ret = web.maxDryLowlandPatchSize(massSet, P.hx); }
+  else if (c.op === 'ensure_prox') ret = c.prof != null ? web.ensureRiverGridAndProximity(P.hx, massSet, c.cell, P.S.seaDist, ctx, c.prox, c.prof) : web.ensureRiverGridAndProximity(P.hx, massSet, c.cell, P.S.seaDist, ctx, c.prox);
+  else throw new Error('op ' + c.op);
+  const out = { ...c, ret };
+  out.paths = P.S.riverPaths.map(flatP); out.kinds = [...P.S.riverKinds]; out.d = packDiff(P.M.list, P.base, P.hx); out.rc = P.rand.count();
+  return out;
+}
+function caseBootstrap(m, cseed, tier, basePhase, maxRivers, soft, mi = 0) {
+  const P = setupFor(m, cseed, tier, basePhase);
+  const mass = P.S.masses[mi]; if (!mass) return null;
+  const massSet = new Set(mass);
+  const ctx = { ...P.S.gridCtx, placeMode: 'main-only' };
+  web.setMassRiverTargets(P.hx, massSet, ctx);
+  let attempts = 0;
+  const placed = web.bootstrapMainRiversFromCoast(massSet, P.S.seaDist, ctx, maxRivers, () => { attempts++; }, soft);
+  return stateOut({ fn: 'bootstrap', m, seed: cseed, tier, basePhase, maxRivers: Number.isFinite(maxRivers) ? maxRivers : null, soft: soft ?? null, placed, attempts }, m, P.base, P.hx, P.S.riverPaths, P.S.riverKinds, P.rand);
+}
+function caseEnforceHard(m, cseed, tier, basePhase, mi, mode, large, a) {
+  const P = setupFor(m, cseed, tier, basePhase);
+  const mass = P.S.masses[mi]; if (!mass) return null;
+  const massSet = new Set(mass);
+  const ctx = { ...P.S.gridCtx, placeMode: mode, largeMapPerf: large };
+  web.setMassRiverTargets(P.hx, massSet, ctx);
+  const placed = web.enforceHardRiverGridStarts(P.hx, massSet, a.cell, P.S.seaDist, P.S.riverPaths, ctx, P.params.maxLen, a.relief, a.expand, a.minInland, a.sep, a.accept);
+  return stateOut({ fn: 'enforce_hard', m, mi, seed: cseed, tier, basePhase, mass: mass.length, mode: mode ?? null, large: large ? 1 : 0, a, placed }, m, P.base, P.hx, P.S.riverPaths, P.S.riverKinds, P.rand);
+}
+function casePhase1(m, cseed, tier) {
+  const P = setupFor(m, cseed, tier, null);
+  const placedAll = []; let attempts = 0;
+  for (const mass of P.S.masses.slice(0, 2)) {
+    const massSet = new Set(mass);
+    web.setMassRiverTargets(P.hx, massSet, P.S.gridCtx);
+    placedAll.push(web.generatePhase1MainRivers(P.hx, massSet, P.S.seaDist, P.S.riverPaths, P.S.riverKinds, P.S.usedSources, P.S.gridCtx, P.params.maxLen, P.params, P.S.riverPerf, () => { attempts++; }));
+  }
+  return stateOut({ fn: 'phase1', m, seed: cseed, tier, placed: placedAll, attempts }, m, P.base, P.hx, P.S.riverPaths, P.S.riverKinds, P.rand);
+}
+function caseEnsureProx(m, cseed, tier, basePhase, mode, cell, prox, prof) {
+  const P = setupFor(m, cseed, tier, basePhase);
+  const mass = P.S.masses[0]; if (!mass) return null;
+  const massSet = new Set(mass);
+  const ctx = { ...P.S.gridCtx, placeMode: mode };
+  web.setMassRiverTargets(P.hx, massSet, ctx);
+  const placed = prof !== undefined
+    ? web.ensureRiverGridAndProximity(P.hx, massSet, cell, P.S.seaDist, ctx, prox, prof)
+    : (prox !== undefined ? web.ensureRiverGridAndProximity(P.hx, massSet, cell, P.S.seaDist, ctx, prox) : web.ensureRiverGridAndProximity(P.hx, massSet, cell, P.S.seaDist, ctx));
+  return stateOut({ fn: 'ensure_prox', m, seed: cseed, tier, basePhase, mode: mode ?? null, cell, prox: prox ?? null, prof: prof ?? null, placed }, m, P.base, P.hx, P.S.riverPaths, P.S.riverKinds, P.rand);
+}
+function islandMap(W, H, pm, seed) {
+  seedRng(seed);
+  const cx = W / 2, cy = H / 2, rad = Math.min(W, H) * 0.42;
+  const ph = rnd() * 6.28;
+  return customMap(W, H, (q, r) => {
+    const d = Math.hypot((q - cx) / (W * 0.45), (r - cy) / (H * 0.45)) + 0.08 * Math.sin(ph + q * 0.3 + r * 0.2);
+    if (d > 1) return d > 1.08 ? 'morze' : 'plytkie_morze';
+    const x = rnd();
+    return x < pm * 0.6 ? 'gory' : x < pm ? 'wzgorza' : x < pm + (1 - pm) * 0.5 ? 'laka' : 'rownina';
+  }, () => 'morze');
+}
+
+function addTgt(tg, c) { const o = runTgt(c); o.tg = tg; cases.push(o); bump('tg_' + tg); console.error(Date.now() - T0, 'tgt', tg, c.op, 'ret', o.ret); }
+function addTgCase(tg, o) { if (!o) throw new Error('brak przypadku ' + tg); o.tg = tg; cases.push(o); bump('tg_' + tg); console.error(Date.now() - T0, 'tg', tg, o.fn); }
+{
+  // A1/A2: tryForceCellRiverConnection — pas nizin 124x7, rzeka przy lewym brzegu, cel w odleglosci D.
+  const m = customMap(124, 7, () => 'laka');
+  const pre = [[5, 3, 4, 3, 3, 3, 2, 3, 1, 3]];
+  addTgt('A1', { fn: 'tgt', op: 'force', m, seed: 0x6e2c0000 + 90, tier: 'medium', basePhase: null, pre, maxLen: 66, mode: 'medium', land: [95, 3] });
+  const seaHexes = maps[m].list.filter((h) => h.t !== 'laka').map((h) => [h.q, h.r]);
+  addTgt('A2', { fn: 'tgt', op: 'force', m, seed: 0x6e2c0000 + 101, tier: 'medium', basePhase: null, pre, maxLen: 200, mode: 'medium', land: [106, 3, ...seaHexes.slice(0, 442).flat()] });
+}
+{
+  // A3: jw., sciana z oznaczonych heksow rzeki (preMark) wymusza objazd A* o dlugosci budzetu.
+  const H = 22;
+  const m = customMap(90, H, () => 'laka', (q, r) => (q < 2 && r === 3 ? 'plytkie_morze' : 'morze'));
+  const wall = []; for (let r = 2; r <= H - 4; r++) wall.push(20, r);
+  addTgt('A3', { fn: 'tgt', op: 'force', m, seed: 0x6e2c1000 + 23, tier: 'medium', basePhase: null, pre: [[5, 3, 4, 3, 3, 3, 2, 3, 1, 3]], preMark: [wall], maxLen: 5, mode: 'medium', land: [28, 3] });
+}
+{
+  // A4: tryDrainDryPatchFromRelief — wzgorze w odleglosci == maxLen od rzeki.
+  const H = 31; const mid = 15;
+  const m = customMap(60, H, (q, r) => (q === 20 && r === mid ? 'wzgorza' : 'laka'), (q, r) => (q < 2 && r === mid ? 'plytkie_morze' : 'morze'));
+  addTgt('A4', { fn: 'tgt', op: 'drain', m, seed: 0x6e2c2000 + 15, tier: 'medium', basePhase: null, pre: [[5, mid, 4, mid, 3, mid, 2, mid, 1, mid]], maxLen: 15, land: [20, mid] });
+}
+{
+  // A5: enforceMaxDryLowlandPatches (profil pangea) — wymaga 6 przebiegow fill.
+  const m = customMap(30, 24, () => 'laka');
+  addTgt('A5', { fn: 'tgt', op: 'enforce_dry', m, seed: 0x6e2c3000 + 30, tier: 'medium', basePhase: null, pre: [], prof: 'pangea' });
+}
+{
+  // B3: ensureRiverGridAndProximity — pasy rzek co 4 rzedy, najwiekszy suchy plat = MAX_DRY_LOWLAND_PATCH_HEXES + 5.
+  const W = 19; const H = 13;
+  const m = customMap(W, H, (q, r) => (q === 3 && (r - 3) % 4 === 1 ? 'wzgorza' : 'laka'));
+  const pre = [];
+  for (let r = 2; r <= H - 3; r += 4) { const f = []; for (let q = W - 3; q >= 1; q--) f.push(q, r); pre.push(f); }
+  addTgt('B3', { fn: 'tgt', op: 'ensure_prox', m, seed: 0x6e2c4000 + W * 100 + 2, tier: 'medium', basePhase: null, pre, cell: 5, prox: 3, prof: 'normal' });
+}
+{
+  // B10: generatePhase1MainRivers na jednej masie (pangea) przy areaScale w [2, 3) (mapa 290x279, wyspa 24x18).
+  const q0 = 120; const r0 = 120; const iw = 24; const ih = 18;
+  const m = customMap(290, 279, (q, r) => {
+    if (q < q0 || q >= q0 + iw || r < r0 || r >= r0 + ih) return 'morze';
+    if (q === q0 || r === r0 || q === q0 + iw - 1 || r === r0 + ih - 1) return 'plytkie_morze';
+    const x = (q * 13 + r * 7) % 17; return x === 0 ? 'wzgorza' : x === 1 ? 'gory' : x < 9 ? 'laka' : 'rownina';
+  }, () => 'morze');
+  addTgCase('B10', casePhase1(m, 0x6e2c5000 + iw, 'medium'));
+}
+{
+  // B5: bootstrapMainRiversFromCoast z maxRivers=2 — pula ujsc maxRivers+12 osiagana na gorzystej wyspie 64x44.
+  const m = islandMap(64, 44, 0.7, 0x6e2c6000 + 64 * 7 + 70);
+  addTgCase('B5', caseBootstrap(m, 0x6e2c7000 + 21 * 17, 'low', null, 2, undefined));
+}
+{
+  // B1: enforceHardRiverGridStarts, bootstrap pierwszej rzeki — pas ladu 3 rzedy (wszystkie heksy przy brzegu),
+  // gory w ukladzie bez sasiadujacych nizin + korytarz nizin; komorka 12 ma >= 24 kandydatow, sukces dopiero na 24.
+  const cell = 12; const s = 12; const r0 = 22; const wd = 3;
+  const m = customMap(70, 44, (q, r) => {
+    if (!(r >= r0 && r < r0 + wd && q >= cell && q < cell * 5)) return 'morze';
+    if (r === r0 && q >= s && q < s + 10) return 'laka';
+    return ((q + 2 * r) % 3 + 3) % 3 === 0 ? 'laka' : 'gory';
+  }, () => 'morze');
+  addTgCase('B1', caseEnforceHard(m, 0x6e2c8000 + s, 'medium', null, 0, undefined, false, { cell, relief: 0, expand: 1, minInland: 1, sep: 2, accept: 3 }));
+}
+{
+  // B4: ensureRiverGridAndProximity — najwieksza masa = wyspa 16x12 w jeziorze bez polaczenia z oceanem (rzeka nie
+  // moze dojsc do morza: force/through zawodza), petla land.slice(0, 10) dochodzi do 10. proby.
+  const W = 30; const H = 24; const iw = 16; const ih = 12; const q0 = 15 - iw / 2; const r0 = 12 - ih / 2;
+  const m = customMap(W, H, (q, r) => {
+    if (q < 3 || q >= W - 3 || r < 3 || r >= H - 3) return 'laka';
+    if (q >= q0 && q < q0 + iw && r >= r0 && r < r0 + ih) return 'laka';
+    return 'plytkie_morze';
+  }, () => 'morze');
+  addTgCase('B4', caseEnsureProx(m, 0x6e2ca000 + iw + 5, 'medium', null, undefined, 5, 3, undefined));
+}
+
 // Duze mapy (168x120) w osobnym pliku `<wyjscie>-big.json` (wlasna lista map, `m` przenumerowane).
 const mapOut = (M) => ({ type: M.type, w: M.w, h: M.h, h_: M.list.flatMap((h) => [h.q, h.r, TCODE[h.t]]) });
 const smallCases = cases.filter((c) => !c.big);

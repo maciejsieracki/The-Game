@@ -17,6 +17,7 @@ use std::time::Instant;
 use civ_engine::domain::map_generator::Terrain;
 use civ_engine::domain::mapgen::params::{resolve_river_map_params, DensityTier, RiverGenPhase};
 use civ_engine::domain::mapgen::rivers_a::RiverCoord;
+use civ_engine::domain::mapgen::rivers_c::path::mark_river_path;
 use civ_engine::domain::mapgen::rivers_d::grid::{GridPlaceMode, GridSourcePlaceCtx};
 use civ_engine::domain::mapgen::rivers_d::RiverPathKind;
 use civ_engine::domain::mapgen::rivers_e1::perf::RiverRoundProfile;
@@ -28,6 +29,10 @@ use civ_engine::domain::mapgen::rivers_e2::generate::{
     ensure_mass_river_grid_coverage, ensure_river_grid_and_proximity, generate_phase1_main_rivers,
     generate_phase3_short_rivers, generate_rivers, list_unfilled_river_grid_cells, EnsureMassOpts,
     GenerateRiversOpts, HardGridStartArgs, RiverGenSetup,
+};
+use civ_engine::domain::mapgen::rivers_e2::{
+    enforce_max_dry_lowland_patches, max_dry_lowland_patch_size, try_drain_dry_patch_from_relief,
+    try_force_cell_river_connection,
 };
 use civ_engine::domain::mapgen::terrain_class::{HexRecord, TerrainHex};
 use serde_json::{json, Value};
@@ -266,6 +271,110 @@ fn setup_for(map_def: &Value, c: &Value) -> (MapDef, Snap, RiverGenSetup) {
     (map, base, s)
 }
 
+/// Targeted case (web `tgtSetup`/`runTgt`): like [`setup_for`], plus `pre` main paths (marked with `markRiverPath`
+/// before the snapshot and appended to the setup as `main`) and `preMark` paths (marked only, not in `riverPaths`).
+fn tgt_setup(map_def: &Value, c: &Value) -> (MapDef, Snap, RiverGenSetup) {
+    let mut map = build_map(map_def);
+    let tier = tier_of(c["tier"].as_str().unwrap());
+    let seed = seed_of(c);
+    let mut base_paths = Vec::new();
+    let mut base_kinds = Vec::new();
+    if let Some(bp) = c["basePhase"].as_str() {
+        let (mut r, _) = counted(seed ^ 0x55aa);
+        let res = generate_rivers(
+            &mut map.rec,
+            map.w,
+            map.h,
+            &mut r,
+            &GenerateRiversOpts {
+                rivers_tier: Some(tier),
+                phase: Some(phase_of(bp)),
+                ..GenerateRiversOpts::default()
+            },
+        );
+        base_paths = res.paths;
+        base_kinds = res.kinds;
+    }
+    let list = |k: &str| -> Vec<Vec<RiverCoord>> {
+        c[k].as_array()
+            .map(|a| a.iter().map(pairs).collect())
+            .unwrap_or_default()
+    };
+    let pre = list("pre");
+    for p in &pre {
+        mark_river_path(&mut map.rec, p);
+    }
+    for p in &list("preMark") {
+        mark_river_path(&mut map.rec, p);
+    }
+    let base = snapshot(&map.keys, &map.rec);
+    let params = resolve_river_map_params(tier, map.w, map.h);
+    let (min_len, max_len) = (params.min_len, params.max_len);
+    let mut s = RiverGenSetup::new(&map.rec, map.w, map.h, params, min_len, max_len);
+    s.river_paths.extend(base_paths);
+    s.river_kinds.extend(base_kinds);
+    for p in pre {
+        s.river_paths.push(p);
+        s.river_kinds.push(RiverPathKind::Main);
+    }
+    (map, base, s)
+}
+
+/// Runs a targeted case (`fn: "tgt"`): `op` = force / drain / enforce_dry / ensure_prox with ctx overrides
+/// (`maxLen`, `allowRelief`, `mode`).
+fn run_tgt(map_def: &Value, c: &Value) -> (Value, Value) {
+    let (mut map, base, mut s) = tgt_setup(map_def, c);
+    let (mut rand, n) = counted(seed_of(c));
+    let mi = c["mi"].as_u64().unwrap_or(0) as usize;
+    let mass = s.masses[mi].clone();
+    let mass_set: HashSet<String> = mass.iter().cloned().collect();
+    let targets = set_mass_river_targets(&map.rec, &mass);
+    let land: Vec<(i64, i64)> = c["land"]
+        .as_array()
+        .map(|a| {
+            a.chunks(2)
+                .map(|p| (p[0].as_i64().unwrap(), p[1].as_i64().unwrap()))
+                .collect()
+        })
+        .unwrap_or_default();
+    let mode = mode_of(&c["mode"]);
+    let op = c["op"].as_str().unwrap();
+    let sea = s.fields.sea_dist.clone();
+    let ret: i64 = s.with_ctx(&mut map.rec, &mut rand, Some(&targets), |ctx, p| {
+        ctx.place_mode = mode;
+        if let Some(ml) = c["maxLen"].as_u64() {
+            ctx.max_len = ml as usize;
+        }
+        if let Some(ar) = c["allowRelief"].as_bool() {
+            ctx.allow_relief_traversal = Some(ar);
+        }
+        match op {
+            "force" => i64::from(try_force_cell_river_connection(ctx, p, &land, &mass_set)),
+            "drain" => i64::from(try_drain_dry_patch_from_relief(ctx, p, &land, &mass_set)),
+            "enforce_dry" => {
+                let prof = profile_of(&c["prof"]).unwrap_or(RiverRoundProfile::Normal);
+                enforce_max_dry_lowland_patches(&mass, ctx, p, prof);
+                max_dry_lowland_patch_size(&mass, &*ctx.hexes) as i64
+            }
+            "ensure_prox" => ensure_river_grid_and_proximity(
+                ctx,
+                p,
+                &mass,
+                c["cell"].as_i64().unwrap(),
+                &sea,
+                opt_i64(&c["prox"]),
+                profile_of(&c["prof"]),
+            ) as i64,
+            other => panic!("unknown tgt op {other}"),
+        }
+    });
+    let mut st = state_json(&map, &base, &s.river_paths, &s.river_kinds, n.get());
+    st["ret"] = json!(ret);
+    let mut w = web_state(c);
+    w["ret"] = c["ret"].clone();
+    (st, w)
+}
+
 fn opt_i64(v: &Value) -> Option<i64> {
     v.as_i64()
 }
@@ -502,6 +611,7 @@ fn run_case(maps: &[Value], c: &Value) -> (Value, Value) {
             w["placed"] = c["placed"].clone();
             (st, w)
         }
+        "tgt" => run_tgt(map_def, c),
         other => panic!("unknown fn {other}"),
     }
 }
@@ -558,6 +668,9 @@ fn check_doc(doc: &Value, label: &str, keep: &dyn Fn(usize, &Value) -> bool) -> 
 /// with the 168x120 set under `P6_M07E2_BIG=1` so the default run stays within the time budget.
 const HEAVY: [usize; 3] = [65, 77, 133];
 
+/// Labels of the targeted mutation-killing vectors (see [`p6_m07e2_b_targeted_mutants_match_web`]).
+const TARGETED: [&str; 10] = ["A1", "A2", "A3", "A4", "A5", "B1", "B3", "B4", "B5", "B10"];
+
 fn small_doc() -> Value {
     let doc: Value = serde_json::from_str(WEB).unwrap();
     assert_eq!(doc["pin"], "07d2fbd72");
@@ -569,6 +682,7 @@ fn check_fns(label: &str, fns: &[&str], part: Option<(usize, usize)>) {
     let doc = small_doc();
     let n = check_doc(&doc, label, &|i, c| {
         !HEAVY.contains(&i)
+            && c["tg"].is_null()
             && fns.contains(&c["fn"].as_str().unwrap())
             && part.is_none_or(|(k, of)| i % of == k)
     });
@@ -651,6 +765,26 @@ fn p6_m07e2_b_big_maps_match_web() {
     );
     let doc: Value = serde_json::from_str(WEB_BIG).unwrap();
     assert_eq!(check_doc(&doc, "big", &|_, _| true), 4);
+}
+
+/// Targeted vectors (`tg` label) that kill the constant mutations that survived the generic sets: A1-A5 from M07E2-A
+/// (`tryForceCellRiverConnection` BFS/trace limits, `tryDrainDryPatchFromRelief` distance cap,
+/// `enforceMaxDryLowlandPatches` fill passes) and B1/B3/B4/B5/B10 of `generate.rs`. Each case was selected so that the
+/// web code with the mutated constant gives a different result than the pin (search in the topic report).
+#[test]
+fn p6_m07e2_b_targeted_mutants_match_web() {
+    let doc = small_doc();
+    let labels: std::collections::BTreeSet<&str> = doc["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c["tg"].as_str())
+        .collect();
+    for l in TARGETED {
+        assert!(labels.contains(l), "missing targeted vector {l}");
+    }
+    let n = check_doc(&doc, "targeted", &|_, c| !c["tg"].is_null());
+    assert!(n >= TARGETED.len());
 }
 
 #[test]
