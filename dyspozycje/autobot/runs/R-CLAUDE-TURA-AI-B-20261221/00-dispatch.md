@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-TURA-AI-B-20261221 (część B; A zintegrowane 5f14be4aa)
+GOAL: tura AI w advance_turn zbliżona do weba (pin 07d2fbd72): planer AI (ai_turn.rs / ai_turn_exec.rs) dostaje kolejne elementy z listy notatek FC A: badania AI, zakup jednostek (canAfford), atak i marsz wojenny (activeMarchGuard), kolejność faz dyplomacja→ruch jak web, epoka zamiast stałej 1, powerRank/profil AI. Najpierw przeczytaj kod webowy AI (git grep na pinie, np. aiTurn/ai*.ts) i odtwórz kolejność 1:1.
+MIARA: parytet pełnej listy komend z webem na wektorach z pinu (część A: 0/7 scenariuszy) — raportuj PRZED/PO; cel: wzrost, każdy brak opisany z linią weba.
+ALLOWLISTA: rust-port/engine/src/**/ai_turn*.rs, moduły AI wywoływane przez planer (tylko gdy niezbędne, wymień w raporcie), rust-port/engine/tests/p6_tura_ai_b*.rs + wektory/generator. Nie ruszać mapgen/, renderer, frontu, gra/.
+TESTY: p6_tura_ai_a, p6_tura_ai_b, pełny cargo test engine (--locked, prywatny CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/tura-b-target, usunąć po bramce), fmt, clippy -D warnings, diff --check.
+KOD: nowy kod po angielsku (ECHO E1). Decyzje techniczne do raportu (orkiestrator wpisze do REJESTR-RUST). ZAKAZY: push, PR, merge, deploy.

@@ -1,0 +1,3 @@
+# DISPATCH R-CLAUDE-CI-ODCZYT-4-20261221 (tylko odczyt)
+GOAL: odczyt przebiegów rust-engine.yml i frontend-v2.yml na gałęzi rust-port-wip/civ3-claude-20261220 po CI-PIN-FETCH-A/B (502d5689c, 5c254f436 i późniejsze). Przez `gh api` (REST): status jobów Linux/Windows, czasy kroków, lista FAILED testów (dzięki --no-fail-fast — pełna), wynik Clippy, Benchmark compile, smoke. Czy krok fetch pinu zadziałał. Jeśli przebieg jeszcze trwa — poczekaj (max 60 min, sprawdzaj co 5 min), potem raport.
+WYNIK: tabela kroków, lista błędów z plikiem:linią, propozycje tematów naprawczych. ZAKAZY: zmiany w repo, rerun, push.
