@@ -23,6 +23,11 @@
 //! 4. Los `upset` (`Math.random` weba): deterministyczny generator splitmix z (tura, atakujacy, cel).
 //! 5. Zdobycie miasta AI<->AI: [`apply_storm_capture`] zwraca blad D-ZMA-7 (nieportowane
 //!    `maybeResolveRegularWarOnCityCapture`); komenda jest odrzucona, stan bez zmian (zdobycie dziala wobec gracza).
+//! 7. Brak bramki `embarked` (web `:42603-42604`): `PlayableUnit`/`PlayableReplaceUnit` nie maja pola `embarked`
+//!    (web-falsy, jak w `playable_movement`); planista odfiltrowuje zaokretowane, wiec bramka bylaby martwa.
+//! 8. Atak AI na jednostki czlowieka (sklad obroncy zawiera jednostke gracza `is_human`): web odklada go do
+//!    recznej bitwy (`aiTurnAwaitingBattle`, `launchIncomingMapFieldBattle`, `main.ts:42655-42682`); port nie ma
+//!    recznej bitwy w fazie AI, wiec komenda zwraca `Deferred` (stan bez zmian, liczona jako `deferred`).
 //! 6. Obroncy miasta liczeni po jednostkach na heksie miasta i w promieniu 1 ([`city_has_defenders`]); milicja
 //!    miasta wchodzi tylko, gdy ma budynek garnizonu (jak adapter oblezenia).
 
@@ -245,6 +250,10 @@ fn seeded_rng(turn: u32, attacker: u64, target: u64) -> impl FnMut() -> f64 {
         z ^= z >> 31;
         (z >> 11) as f64 / (1u64 << 53) as f64
     }
+}
+
+fn owner_is_human(state: &PlayableState, owner: PlayerId) -> bool {
+    state.players.iter().any(|p| p.id == owner && p.is_human)
 }
 
 fn is_war(state: &PlayableState, a: PlayerId, b: PlayerId) -> bool {
@@ -470,6 +479,17 @@ pub fn exec_ai_attack(
     let def_roster = collect_roster(state, target_unit_id, false, def_hex);
     if atk_roster.is_empty() || def_roster.is_empty() {
         return AttackOutcome::Rejected("pusty sklad");
+    }
+    // Web `main.ts:42655-42682`: gdy sklad obroncy zawiera jednostke czlowieka, bitwa NIE jest rozstrzygana
+    // automatem, tylko odkladana do recznej bitwy (`aiTurnAwaitingBattle`).
+    if def_roster.iter().any(|f| {
+        state
+            .units
+            .iter()
+            .find(|u| u.id.get() == f.id)
+            .is_some_and(|u| owner_is_human(state, u.owner_id))
+    }) {
+        return AttackOutcome::Deferred("obronca to jednostka czlowieka (reczna bitwa)");
     }
     let lead_rola = unit_record(&atk_roster[0].type_id)
         .map(|rec| rec.rola_linia.clone())

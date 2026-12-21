@@ -44,7 +44,7 @@ fn base_state() -> PlayableState {
             id: PlayerId::new(id),
             name: format!("Gracz {id}"),
             civilization: "Rzymianie".to_owned(),
-            is_human: id == 1,
+            is_human: false,
         });
     }
     state
@@ -413,4 +413,17 @@ fn ai_phase_records_research_choice_per_owner() {
     );
     // czlowiek (id 1) nie jest objety wyborem AI
     assert!(!state.stores.ai_research_current_by_owner.contains_key(&1));
+}
+
+#[test]
+fn atak_na_jednostke_czlowieka_jest_odroczony_do_recznej_bitwy() {
+    let mut s = base_state();
+    s.players[0].is_human = true;
+    set_war(&mut s, 2, 1);
+    add_unit(&mut s, 10, 2, "Wojownik", 3, 3);
+    add_unit(&mut s, 20, 1, "Wojownik", 4, 3);
+    let before = s.clone();
+    let out = exec_ai_attack(&mut s, PlayerId::new(2), 10, 20);
+    assert!(matches!(out, AttackOutcome::Deferred(_)), "{out:?}");
+    assert_eq!(s, before, "stan bez zmian");
 }
