@@ -1,0 +1,9 @@
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"wyspy","w":"168","h":"120","seed":"42","tier":"medium","riverHexes":2577,"ms":71968}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"kontynenty","w":"168","h":"120","seed":"7","tier":"medium","riverHexes":2522,"ms":72798}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"kontynenty","w":"168","h":"120","seed":"777","tier":"medium","riverHexes":2579,"ms":74504}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"kontynenty","w":"168","h":"120","seed":"42","tier":"medium","riverHexes":2425,"ms":81519}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"pangea","w":"168","h":"120","seed":"42","tier":"medium","riverHexes":2082,"ms":51873}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"pangea","w":"168","h":"120","seed":"7","tier":"medium","riverHexes":2153,"ms":50375}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"wyspy","w":"168","h":"120","seed":"7","tier":"medium","riverHexes":2584,"ms":76159}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"wyspy","w":"168","h":"120","seed":"777","tier":"medium","riverHexes":2445,"ms":86383}
+MF=1.15 MM=7 MS=8 CV=1.0 {"typ":"pangea","w":"168","h":"120","seed":"777","tier":"medium","riverHexes":2302,"ms":59644}

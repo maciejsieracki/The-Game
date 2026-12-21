@@ -1,0 +1,11 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=21 terrain=178 landSea=1457 relief=1870 coast=331 riversMain=48389 riversFill=70932 forest=104 deposits=198 starts=43328 total=166808
+PASS: kontynenty seed 42: 0 main-ów z ogonem wodnym > 5 hex (0)
+PASS: kontynenty seed 42: ujścia main co ≤7 hex wzdłuż brzegu (złe masy 0, worst 7)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=132 landSea=2558 relief=3252 coast=2011 riversMain=73810 riversFill=26479 forest=83 deposits=186 starts=52247 total=160758
+PASS: pangea seed 7: 0 main-ów z ogonem wodnym > 5 hex (0)
+PASS: pangea seed 7: ujścia main co ≤7 hex wzdłuż brzegu (złe masy 0, worst 2)
+
+river-mouth-gap-enforce-test: 4 pass, 0 fail
+EXIT=0

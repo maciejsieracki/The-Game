@@ -1,0 +1,74 @@
+river-tree-proportion-test (drzewo rzek >= 1:4:16 na każdej mapie zestawu)
+
+  84x60 kontynenty s1: main=159 medium=31 tributary=24 short=24 (7127 ms)
+PASS: 84x60 kontynenty s1: >=1 główna rzeka
+  84x60 kontynenty s1: proporcja (cel 1:4:16) mainsBelow4Medium=156 mediumsBelow4Tributary=30 (informacyjnie)
+PASS: 84x60 kontynenty s1: każda gałąź startuje na heksie rodzica (badRoot=0)
+PASS: 84x60 kontynenty s1: brak nieznanych typów ścieżek (0)
+PASS: 84x60 kontynenty s1: short tylko na końcowych masach 8–56 (violations=0)
+PASS: 84x60 kontynenty s1: short ma 2–8 heksów (violations=0)
+PASS: 84x60 kontynenty s1: każdy short dochodzi do morza (violations=0)
+PASS: 84x60 kontynenty s1: kroki tras sąsiednie (nonAdjacentPaths=0)
+PASS: 84x60 kontynenty s1: ujścia small-mass co ≤7 hex (złe masy=0)
+PASS: 84x60 kontynenty s1: mutacja short na pełnej masie odrzucona
+  84x60 kontynenty s7: main=165 medium=30 tributary=29 short=17 (7027 ms)
+PASS: 84x60 kontynenty s7: >=1 główna rzeka
+  84x60 kontynenty s7: proporcja (cel 1:4:16) mainsBelow4Medium=160 mediumsBelow4Tributary=28 (informacyjnie)
+PASS: 84x60 kontynenty s7: każda gałąź startuje na heksie rodzica (badRoot=0)
+PASS: 84x60 kontynenty s7: brak nieznanych typów ścieżek (0)
+PASS: 84x60 kontynenty s7: short tylko na końcowych masach 8–56 (violations=0)
+PASS: 84x60 kontynenty s7: short ma 2–8 heksów (violations=0)
+PASS: 84x60 kontynenty s7: każdy short dochodzi do morza (violations=0)
+PASS: 84x60 kontynenty s7: kroki tras sąsiednie (nonAdjacentPaths=0)
+PASS: 84x60 kontynenty s7: ujścia small-mass co ≤7 hex (złe masy=0)
+  84x60 kontynenty s42: main=124 medium=38 tributary=49 short=20 (8519 ms)
+PASS: 84x60 kontynenty s42: >=1 główna rzeka
+  84x60 kontynenty s42: proporcja (cel 1:4:16) mainsBelow4Medium=120 mediumsBelow4Tributary=31 (informacyjnie)
+PASS: 84x60 kontynenty s42: każda gałąź startuje na heksie rodzica (badRoot=0)
+PASS: 84x60 kontynenty s42: brak nieznanych typów ścieżek (0)
+PASS: 84x60 kontynenty s42: short tylko na końcowych masach 8–56 (violations=0)
+PASS: 84x60 kontynenty s42: short ma 2–8 heksów (violations=0)
+PASS: 84x60 kontynenty s42: każdy short dochodzi do morza (violations=0)
+PASS: 84x60 kontynenty s42: kroki tras sąsiednie (nonAdjacentPaths=0)
+PASS: 84x60 kontynenty s42: ujścia small-mass co ≤7 hex (złe masy=0)
+  84x60 kontynenty s99: main=165 medium=29 tributary=24 short=30 (6032 ms)
+PASS: 84x60 kontynenty s99: >=1 główna rzeka
+  84x60 kontynenty s99: proporcja (cel 1:4:16) mainsBelow4Medium=162 mediumsBelow4Tributary=27 (informacyjnie)
+PASS: 84x60 kontynenty s99: każda gałąź startuje na heksie rodzica (badRoot=0)
+PASS: 84x60 kontynenty s99: brak nieznanych typów ścieżek (0)
+PASS: 84x60 kontynenty s99: short tylko na końcowych masach 8–56 (violations=0)
+PASS: 84x60 kontynenty s99: short ma 2–8 heksów (violations=0)
+PASS: 84x60 kontynenty s99: każdy short dochodzi do morza (violations=0)
+PASS: 84x60 kontynenty s99: kroki tras sąsiednie (nonAdjacentPaths=0)
+PASS: 84x60 kontynenty s99: ujścia small-mass co ≤7 hex (złe masy=0)
+  84x60 kontynenty s2026: main=176 medium=30 tributary=25 short=12 (6711 ms)
+PASS: 84x60 kontynenty s2026: >=1 główna rzeka
+  84x60 kontynenty s2026: proporcja (cel 1:4:16) mainsBelow4Medium=173 mediumsBelow4Tributary=29 (informacyjnie)
+PASS: 84x60 kontynenty s2026: każda gałąź startuje na heksie rodzica (badRoot=0)
+PASS: 84x60 kontynenty s2026: brak nieznanych typów ścieżek (0)
+PASS: 84x60 kontynenty s2026: short tylko na końcowych masach 8–56 (violations=0)
+PASS: 84x60 kontynenty s2026: short ma 2–8 heksów (violations=0)
+PASS: 84x60 kontynenty s2026: każdy short dochodzi do morza (violations=0)
+PASS: 84x60 kontynenty s2026: kroki tras sąsiednie (nonAdjacentPaths=0)
+PASS: 84x60 kontynenty s2026: ujścia small-mass co ≤7 hex (złe masy=0)
+  84x60 pangea s7: main=25 medium=69 tributary=136 short=0 (14480 ms)
+PASS: 84x60 pangea s7: >=1 główna rzeka
+  84x60 pangea s7: proporcja (cel 1:4:16) mainsBelow4Medium=18 mediumsBelow4Tributary=52 (informacyjnie)
+PASS: 84x60 pangea s7: każda gałąź startuje na heksie rodzica (badRoot=0)
+PASS: 84x60 pangea s7: brak nieznanych typów ścieżek (0)
+PASS: 84x60 pangea s7: short tylko na końcowych masach 8–56 (violations=0)
+PASS: 84x60 pangea s7: short ma 2–8 heksów (violations=0)
+PASS: 84x60 pangea s7: każdy short dochodzi do morza (violations=0)
+PASS: 84x60 pangea s7: kroki tras sąsiednie (nonAdjacentPaths=0)
+PASS: 84x60 pangea s7: ujścia small-mass co ≤7 hex (złe masy=0)
+PASS: granica short 8–56 / pełne drzewo od 57: masa=7, zachowany=false
+PASS: granica short 8–56 / pełne drzewo od 57: masa=8, zachowany=true
+PASS: granica short 8–56 / pełne drzewo od 57: masa=56, zachowany=true
+PASS: granica short 8–56 / pełne drzewo od 57: masa=57, zachowany=false
+PASS: granica short 8–56 / pełne drzewo od 57: masa=59, zachowany=false
+PASS: granica short 8–56 / pełne drzewo od 57: masa=60, zachowany=false
+  MUTACJA (tryb drzewa OFF) 84x60 s42: main=40 medium=17 tributary=17
+PASS: mutacja czerwona: stary generator łamie proporcję 1:4:16 (test wykrywa regresję)
+
+56 pass / 0 fail
+EXIT=0

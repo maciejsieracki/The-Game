@@ -1,0 +1,9 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=144 landSea=2757 relief=2773 coast=2980 riversMain=46921 riversFill=956 forest=54 deposits=115 starts=3185 total=59886
+{"typ":"pangea","w":"168","h":"120","seed":"7","tier":"medium","riverHexes":2169,"ms":59889}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=98 landSea=1587 relief=2103 coast=1413 riversMain=44723 riversFill=683 forest=53 deposits=110 starts=1375 total=52145
+{"typ":"pangea","w":"168","h":"120","seed":"42","tier":"medium","riverHexes":2203,"ms":52147}
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=97 landSea=2034 relief=2367 coast=1446 riversMain=49387 riversFill=830 forest=86 deposits=223 starts=1979 total=58450
+{"typ":"pangea","w":"168","h":"120","seed":"42","tier":"medium","riverHexes":2099,"ms":58453}
