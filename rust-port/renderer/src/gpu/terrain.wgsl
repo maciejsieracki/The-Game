@@ -9,10 +9,12 @@
 // with the material opacity in `w`, emissive (rgb) + flags (w), and the
 // normal matrix (inverse transpose of the upper 3x3, three columns).
 //
-// Shading is three.js r169: MeshLambertMaterial (flat: face normal from
-// screen derivatives; smooth: interpolated vertex normal, flipped on back
-// faces) under the web world-map lights (see gpu/lighting.rs), or
-// MeshBasicMaterial (unlit). No tone mapping (roblox style). The output is
+// Shading is three.js r169 (see gpu/draw.rs): MeshLambertMaterial,
+// MeshPhongMaterial (BlinnPhong), MeshStandardMaterial / Physical (GGX),
+// flat (face normal from screen derivatives) or smooth (interpolated vertex
+// normal, flipped on back faces), under the web world-map lights (see
+// gpu/lighting.rs), or MeshBasicMaterial (unlit). A colour map (group 1)
+// multiplies the diffuse colour (a 1x1 white texel when the batch has none). No tone mapping (roblox style). The output is
 // encoded to sRGB in the shader like three's `linearToOutputTexel` (the
 // target is plain `Rgba8Unorm`), so alpha blending of transparent materials
 // happens on encoded values, as in WebGL drawing to the canvas.
@@ -20,6 +22,8 @@
 struct Scene {
     // Camera view-projection, already converted to wgpu clip space (z in 0..1).
     view_proj: mat4x4<f32>,
+    // World -> view (camera.matrixWorldInverse), for view-space normals.
+    view: mat4x4<f32>,
     camera_pos: vec4<f32>,
     ambient: vec4<f32>,
     hemi_sky: vec4<f32>,
@@ -32,16 +36,25 @@ struct Scene {
 };
 
 @group(0) @binding(0) var<uniform> scene: Scene;
+@group(1) @binding(0) var map_tex: texture_2d<f32>;
+@group(1) @binding(1) var map_sampler: sampler;
 
+const PI: f32 = 3.141592653589793;
 const RECIPROCAL_PI: f32 = 0.3183098861837907;
+const EPSILON: f32 = 1e-6;
 // Flag bits of `params.w`.
 const FLAG_UNLIT: u32 = 1u;
 const FLAG_SMOOTH: u32 = 2u;
+const FLAG_OPAQUE: u32 = 4u;
+// Shading models of `pbr.z`.
+const MODEL_PHONG: u32 = 1u;
+const MODEL_STANDARD: u32 = 2u;
 
 struct VertexIn {
     @location(0) position: vec3<f32>,
     @location(1) vcolor: vec3<f32>,
     @location(2) normal: vec3<f32>,
+    @location(14) uv: vec2<f32>,
     @location(3) m0: vec4<f32>,
     @location(4) m1: vec4<f32>,
     @location(5) m2: vec4<f32>,
@@ -51,6 +64,8 @@ struct VertexIn {
     @location(9) n0: vec4<f32>,
     @location(10) n1: vec4<f32>,
     @location(11) n2: vec4<f32>,
+    @location(12) spec: vec4<f32>,
+    @location(13) pbr: vec4<f32>,
 };
 
 struct VertexOut {
@@ -59,6 +74,9 @@ struct VertexOut {
     @location(1) world: vec3<f32>,
     @location(2) normal: vec3<f32>,
     @location(3) @interpolate(flat) params: vec4<f32>,
+    @location(4) @interpolate(flat) spec: vec4<f32>,
+    @location(5) @interpolate(flat) pbr: vec4<f32>,
+    @location(6) uv: vec2<f32>,
 };
 
 @vertex
@@ -72,6 +90,9 @@ fn vs_main(v: VertexIn) -> VertexOut {
     out.world = world.xyz;
     out.normal = normal_matrix * v.normal;
     out.params = v.params;
+    out.spec = v.spec;
+    out.pbr = v.pbr;
+    out.uv = v.uv;
     return out;
 }
 
@@ -82,19 +103,63 @@ fn linear_to_srgb(c: vec3<f32>) -> vec3<f32> {
     return select(hi, lo, c <= vec3<f32>(0.0031308));
 }
 
+// three r169 `F_Schlick` (spherical-gaussian approximation).
+fn f_schlick(f0: vec3<f32>, f90: f32, dot_vh: f32) -> vec3<f32> {
+    let fresnel = exp2((-5.55473 * dot_vh - 6.98316) * dot_vh);
+    return f0 * (1.0 - fresnel) + vec3<f32>(f90 * fresnel);
+}
+
+// three r169 `BRDF_GGX` (V_GGX_SmithCorrelated x D_GGX x F_Schlick).
+fn brdf_ggx(l: vec3<f32>, v: vec3<f32>, n: vec3<f32>, f0: vec3<f32>, roughness: f32) -> vec3<f32> {
+    let alpha = roughness * roughness;
+    let h = normalize(l + v);
+    let dot_nl = saturate(dot(n, l));
+    let dot_nv = saturate(dot(n, v));
+    let dot_nh = saturate(dot(n, h));
+    let dot_vh = saturate(dot(v, h));
+    let f = f_schlick(f0, 1.0, dot_vh);
+    let a2 = alpha * alpha;
+    let gv = dot_nl * sqrt(a2 + (1.0 - a2) * dot_nv * dot_nv);
+    let gl = dot_nv * sqrt(a2 + (1.0 - a2) * dot_nl * dot_nl);
+    let vis = 0.5 / max(gv + gl, EPSILON);
+    let denom = dot_nh * dot_nh * (a2 - 1.0) + 1.0;
+    let d = RECIPROCAL_PI * a2 / (denom * denom);
+    return f * (vis * d);
+}
+
+// three r169 `BRDF_BlinnPhong` (G_BlinnPhong_Implicit = 0.25).
+fn brdf_blinn_phong(l: vec3<f32>, v: vec3<f32>, n: vec3<f32>, spec: vec3<f32>, shininess: f32) -> vec3<f32> {
+    let h = normalize(l + v);
+    let dot_nh = saturate(dot(n, h));
+    let dot_vh = saturate(dot(v, h));
+    let f = f_schlick(spec, 1.0, dot_vh);
+    let d = RECIPROCAL_PI * (shininess * 0.5 + 1.0) * pow(dot_nh, shininess);
+    return f * (0.25 * d);
+}
+
 @fragment
 fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
     let flags = u32(v.params.w + 0.5);
-    // Derivatives are taken in uniform control flow (WGSL rule).
+    let model = u32(v.pbr.z + 0.5);
+    // Derivatives and the implicit-LOD sample are taken in uniform control
+    // flow (WGSL rule).
     let face = cross(dpdx(v.world), dpdy(v.world));
-    var rgb = v.color.rgb;
+    let nview = (scene.view * vec4<f32>(normalize(v.normal), 0.0)).xyz;
+    let dxy = max(abs(dpdx(nview)), abs(dpdy(nview)));
+    let texel = textureSample(map_tex, map_sampler, v.uv);
+    let diffuse = v.color * texel;
+    var rgb = diffuse.rgb;
     if ((flags & FLAG_UNLIT) == 0u) {
         var n: vec3<f32>;
+        // three `geometryRoughness`: 0 for flat shading (the face normal is
+        // constant over the primitive).
+        var geometry_roughness = 0.0;
         if ((flags & FLAG_SMOOTH) != 0u) {
             n = normalize(v.normal);
             if (!front) {
                 n = -n;
             }
+            geometry_roughness = max(max(dxy.x, dxy.y), dxy.z);
         } else {
             // Flat shading: face normal oriented towards the camera.
             n = normalize(face);
@@ -102,11 +167,31 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
                 n = -n;
             }
         }
+        let view_dir = normalize(scene.camera_pos.xyz - v.world);
         let w = 0.5 * dot(n, scene.hemi_dir.xyz) + 0.5;
-        var irradiance = scene.ambient.rgb + mix(scene.hemi_ground.rgb, scene.hemi_sky.rgb, w);
-        irradiance += saturate(dot(n, scene.sun_dir.xyz)) * scene.sun_color.rgb;
-        irradiance += saturate(dot(n, scene.fill_dir.xyz)) * scene.fill_color.rgb;
-        rgb = v.color.rgb * RECIPROCAL_PI * irradiance + v.params.rgb;
+        let indirect = scene.ambient.rgb + mix(scene.hemi_ground.rgb, scene.hemi_sky.rgb, w);
+        let sun = saturate(dot(n, scene.sun_dir.xyz)) * scene.sun_color.rgb;
+        let fill = saturate(dot(n, scene.fill_dir.xyz)) * scene.fill_color.rgb;
+        if (model == MODEL_STANDARD) {
+            let metalness = v.pbr.x;
+            let diffuse_color = diffuse.rgb * (1.0 - metalness);
+            let f0 = mix(vec3<f32>(0.04), diffuse.rgb, metalness);
+            let roughness = min(max(v.pbr.y, 0.0525) + geometry_roughness, 1.0);
+            rgb = diffuse_color * RECIPROCAL_PI * (indirect + sun + fill)
+                + sun * brdf_ggx(scene.sun_dir.xyz, view_dir, n, f0, roughness)
+                + fill * brdf_ggx(scene.fill_dir.xyz, view_dir, n, f0, roughness);
+        } else if (model == MODEL_PHONG) {
+            rgb = diffuse.rgb * RECIPROCAL_PI * (indirect + sun + fill)
+                + sun * brdf_blinn_phong(scene.sun_dir.xyz, view_dir, n, v.spec.rgb, v.spec.w)
+                + fill * brdf_blinn_phong(scene.fill_dir.xyz, view_dir, n, v.spec.rgb, v.spec.w);
+        } else {
+            rgb = diffuse.rgb * RECIPROCAL_PI * (indirect + sun + fill);
+        }
+        rgb += v.params.rgb;
     }
-    return vec4<f32>(linear_to_srgb(saturate(rgb)), v.color.a);
+    var alpha = diffuse.a;
+    if ((flags & FLAG_OPAQUE) != 0u) {
+        alpha = 1.0;
+    }
+    return vec4<f32>(linear_to_srgb(saturate(rgb)), alpha);
 }

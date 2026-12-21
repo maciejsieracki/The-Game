@@ -23,7 +23,8 @@
 
 use super::context::GpuContext;
 use super::draw::{
-    render_batches, BatchMaterial, MeshBatch, MESH_DEPTH_FORMAT, MESH_TARGET_FORMAT, MESH_WGSL,
+    render_batches, BatchMaterial, BatchTopology, MeshBatch, MESH_DEPTH_FORMAT, MESH_TARGET_FORMAT,
+    MESH_WGSL,
 };
 use super::error::GpuError;
 use super::image::RgbaImage;
@@ -59,7 +60,10 @@ fn terrain_batch(
         positions,
         vertex_colors,
         normals: Vec::new(),
+        uvs: Vec::new(),
         indices,
+        topology: BatchTopology::Triangles,
+        texture: None,
         matrices,
         colors,
         material: BatchMaterial::lambert_flat(),

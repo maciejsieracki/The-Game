@@ -17,6 +17,29 @@
 //! `depthTest` (`LessEqual`, three's default `LessEqualDepth`). A world
 //! matrix with a negative determinant flips the front face, as three does
 //! (`object.matrixWorld.determinant() < 0` → `setFlipSided`).
+//!
+//! R-CLAUDE-R3D-JEDNOSTKI-B adds, per batch:
+//! - the shading model ([`Shading`]): `MeshBasicMaterial` (unlit),
+//!   `MeshLambertMaterial`, `MeshPhongMaterial` (three r169
+//!   `RE_Direct_BlinnPhong`: `F_Schlick(specular, 1, v·h) × 0.25 ×
+//!   D_BlinnPhong(shininess, n·h)`) and `MeshStandardMaterial` /
+//!   `MeshPhysicalMaterial` (three r169 `RE_Direct_Physical`: GGX with
+//!   `V_GGX_SmithCorrelated`, `D_GGX`, `F_Schlick`; `diffuseColor = color ×
+//!   (1 − metalness)`, `specularColor = mix(0.04, color, metalness)`,
+//!   `specularF90 = 1`, `roughness = min(max(roughness, 0.0525) +
+//!   geometryRoughness, 1)` with `geometryRoughness` from the screen
+//!   derivatives of the view-space normal). Indirect light (ambient +
+//!   hemisphere) is diffuse only for every lit model: without an
+//!   environment map three's `iblIrradiance` and `radiance` are zero, so
+//!   `RE_IndirectSpecular_Physical` adds nothing;
+//! - `material.polygonOffset` (`gl.polygonOffset(factor, units)`) as the
+//!   pipeline depth bias (`slope_scale = factor`, `constant = units`);
+//! - an optional colour map ([`BatchTexture`]): RGBA8 upload with a mip
+//!   chain, three's default sampler (`LinearFilter` magnification,
+//!   `LinearMipmapLinearFilter` minification, `ClampToEdgeWrapping`), UVs
+//!   with three's default `flipY`, `diffuseColor *= texture(map, uv)`;
+//! - the primitive topology ([`BatchTopology`]): triangles or line segments
+//!   (`THREE.LineLoop` closed into a segment list, 1 px wide like WebGL).
 
 use std::collections::HashMap;
 
@@ -38,17 +61,179 @@ pub const MESH_DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32F
 /// WGSL source of the mesh pipeline.
 pub const MESH_WGSL: &str = include_str!("terrain.wgsl");
 
-/// Floats per instance: matrix (16) + colour/opacity (4) + emissive/flags (4)
-/// + normal matrix columns (3 × 4).
-const INSTANCE_FLOATS: usize = 36;
+/// Floats per instance: matrix (16), colour/opacity (4), emissive/flags (4),
+/// normal matrix columns (3 × 4), specular/shininess (4) and metalness /
+/// roughness / model (4).
+const INSTANCE_FLOATS: usize = 44;
 
-/// Floats per vertex: position (3) + linear vertex colour (3) + normal (3).
-const VERTEX_FLOATS: usize = 9;
+/// `vec4` attributes per instance.
+const INSTANCE_VEC4S: usize = INSTANCE_FLOATS / 4;
+
+/// Floats per vertex: position (3), linear vertex colour (3), normal (3)
+/// and uv (2).
+const VERTEX_FLOATS: usize = 11;
 
 /// Shader flag: `MeshBasicMaterial` (no lighting).
 const FLAG_UNLIT: u32 = 1;
 /// Shader flag: smooth shading with the vertex normals.
 const FLAG_SMOOTH: u32 = 2;
+/// Shader flag: opaque material (three `#define OPAQUE`: alpha written as 1).
+const FLAG_OPAQUE: u32 = 4;
+
+/// Shading model ids of the shader (`pbr.z`).
+const MODEL_LAMBERT: f32 = 0.0;
+const MODEL_PHONG: f32 = 1.0;
+const MODEL_STANDARD: f32 = 2.0;
+
+/// Lighting model of a batch (three material class).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Shading {
+    /// `MeshBasicMaterial` / `LineBasicMaterial`: colour without lighting.
+    Unlit,
+    /// `MeshLambertMaterial`.
+    Lambert,
+    /// `MeshPhongMaterial`: linear `specular` colour and `shininess`.
+    Phong {
+        /// `material.specular` (linear).
+        specular: [f32; 3],
+        /// `material.shininess`.
+        shininess: f32,
+    },
+    /// `MeshStandardMaterial` (and `MeshPhysicalMaterial` with its default
+    /// `ior = 1.5`, `specularIntensity = 1`, which gives the same `F0 = 0.04`).
+    Standard {
+        /// `material.metalness`.
+        metalness: f32,
+        /// `material.roughness`.
+        roughness: f32,
+    },
+}
+
+impl Shading {
+    /// Three r169 defaults of `MeshPhongMaterial`: `specular = 0x111111`
+    /// (linear), `shininess = 30`.
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn phong_default() -> Self {
+        let s = crate::terrain::color::srgb_to_linear(f64::from(0x11u8) / 255.0) as f32;
+        Self::Phong {
+            specular: [s; 3],
+            shininess: 30.0,
+        }
+    }
+
+    /// `true` for [`Shading::Unlit`].
+    #[must_use]
+    pub const fn is_unlit(self) -> bool {
+        matches!(self, Self::Unlit)
+    }
+
+    /// `(specular rgb + shininess, metalness / roughness / model / 0)`.
+    fn instance_params(self) -> ([f32; 4], [f32; 4]) {
+        match self {
+            Self::Unlit | Self::Lambert => ([0.0; 4], [0.0, 1.0, MODEL_LAMBERT, 0.0]),
+            Self::Phong {
+                specular,
+                shininess,
+            } => (
+                [specular[0], specular[1], specular[2], shininess],
+                [0.0, 1.0, MODEL_PHONG, 0.0],
+            ),
+            Self::Standard {
+                metalness,
+                roughness,
+            } => ([0.0; 4], [metalness, roughness, MODEL_STANDARD, 0.0]),
+        }
+    }
+}
+
+/// Primitive topology of a batch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum BatchTopology {
+    /// Triangle list.
+    Triangles,
+    /// Line segment list (index pairs).
+    Lines,
+}
+
+/// A colour map of a batch (`material.map`), uploaded as RGBA8.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BatchTexture {
+    /// Width in texels.
+    pub width: u32,
+    /// Height in texels.
+    pub height: u32,
+    /// RGBA8 texels, row 0 = top row of the image.
+    pub rgba: Vec<u8>,
+    /// `texture.colorSpace === SRGBColorSpace`: texels are decoded from sRGB
+    /// when sampled; otherwise (`NoColorSpace`, three's default for a
+    /// `CanvasTexture`) they are used as they are.
+    pub srgb: bool,
+    /// `texture.flipY` (three default `true`): `uv.y = 0` is the bottom row.
+    pub flip_y: bool,
+}
+
+impl BatchTexture {
+    /// Number of mip levels of a full chain down to 1 × 1.
+    #[must_use]
+    pub fn mip_level_count(&self) -> u32 {
+        32 - self.width.max(self.height).max(1).leading_zeros()
+    }
+
+    /// Mip chain (level 0 first) by 2 × 2 box filtering (in linear space for
+    /// an sRGB texture), like `gl.generateMipmap`.
+    #[must_use]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::many_single_char_names
+    )]
+    pub fn mip_chain(&self) -> Vec<(u32, u32, Vec<u8>)> {
+        use crate::terrain::color::{linear_to_srgb, srgb_to_linear};
+        let decode = |v: u8, c: usize| {
+            let f = f64::from(v) / 255.0;
+            if self.srgb && c < 3 {
+                srgb_to_linear(f)
+            } else {
+                f
+            }
+        };
+        let encode = |f: f64, c: usize| {
+            let g = if self.srgb && c < 3 {
+                linear_to_srgb(f)
+            } else {
+                f
+            };
+            (g.clamp(0.0, 1.0) * 255.0).round() as u8
+        };
+        let mut out = vec![(self.width, self.height, self.rgba.clone())];
+        while let Some((w, h, data)) = out.last() {
+            if *w <= 1 && *h <= 1 {
+                break;
+            }
+            let (w, h) = (*w, *h);
+            let (nw, nh) = ((w / 2).max(1), (h / 2).max(1));
+            let mut next = Vec::with_capacity((nw * nh * 4) as usize);
+            for y in 0..nh {
+                for x in 0..nw {
+                    for c in 0..4 {
+                        let mut sum = 0.0;
+                        let mut n = 0.0;
+                        for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                            let sx = (x * 2 + dx).min(w - 1);
+                            let sy = (y * 2 + dy).min(h - 1);
+                            sum += decode(data[((sy * w + sx) * 4) as usize + c], c);
+                            n += 1.0;
+                        }
+                        next.push(encode(sum / n, c));
+                    }
+                }
+            }
+            out.push((nw, nh, next));
+        }
+        out
+    }
+}
 
 /// Which faces a batch culls (three `material.side`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -64,11 +249,11 @@ pub enum FaceSide {
 /// Shading and fixed-function state of one batch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BatchMaterial {
-    /// `MeshBasicMaterial`: colour written without lighting.
-    pub unlit: bool,
+    /// Lighting model.
+    pub shading: Shading,
     /// Flat shading (face normal); otherwise the vertex normals are used.
     pub flat: bool,
-    /// Linear emissive colour (added after lighting; Lambert only).
+    /// Linear emissive colour (added after lighting; lit models only).
     pub emissive: [f32; 3],
     /// `material.opacity` (used when `transparent`).
     pub opacity: f32,
@@ -80,6 +265,9 @@ pub struct BatchMaterial {
     pub depth_test: bool,
     /// `material.side`.
     pub side: FaceSide,
+    /// `material.polygonOffset` as (`polygonOffsetFactor`,
+    /// `polygonOffsetUnits`); `None` when disabled.
+    pub polygon_offset: Option<(f32, f32)>,
 }
 
 impl BatchMaterial {
@@ -87,7 +275,7 @@ impl BatchMaterial {
     #[must_use]
     pub const fn lambert_flat() -> Self {
         Self {
-            unlit: false,
+            shading: Shading::Lambert,
             flat: true,
             emissive: [0.0; 3],
             opacity: 1.0,
@@ -95,6 +283,7 @@ impl BatchMaterial {
             depth_write: true,
             depth_test: true,
             side: FaceSide::Front,
+            polygon_offset: None,
         }
     }
 }
@@ -111,8 +300,15 @@ pub struct MeshBatch {
     pub vertex_colors: Vec<f32>,
     /// Vertex normals, xyz per vertex (empty: flat shading only).
     pub normals: Vec<f32>,
-    /// Triangle list indices (generated `0..n` for a non-indexed mesh).
+    /// UVs, uv per vertex (empty: no map coordinates).
+    pub uvs: Vec<f32>,
+    /// Triangle list indices (generated `0..n` for a non-indexed mesh), or
+    /// segment index pairs for [`BatchTopology::Lines`].
     pub indices: Vec<u32>,
+    /// Primitive topology.
+    pub topology: BatchTopology,
+    /// Colour map (`material.map`).
+    pub texture: Option<BatchTexture>,
     /// Instance world matrices (column-major).
     pub matrices: Vec<[f32; 16]>,
     /// Instance colours: linear `material.color × instanceColor`.
@@ -177,14 +373,26 @@ impl MeshBatch {
                 Some(c) => floats.extend_from_slice(c),
                 None => floats.extend_from_slice(&[0.0, 1.0, 0.0]),
             }
+            let flip = self.texture.as_ref().is_some_and(|t| t.flip_y);
+            match self.uvs.get(i * 2..i * 2 + 2) {
+                // wgpu `v = 0` is the first uploaded row (top of the image);
+                // three `flipY` puts the top row at `uv.y = 1`.
+                Some(uv) => {
+                    floats.extend_from_slice(&[uv[0], if flip { 1.0 - uv[1] } else { uv[1] }])
+                }
+                None => floats.extend_from_slice(&[0.0, 0.0]),
+            }
         }
         floats.iter().flat_map(|f| f.to_le_bytes()).collect()
     }
 
     fn flags(&self) -> u32 {
         let mut f = 0;
-        if self.material.unlit {
+        if self.material.shading.is_unlit() {
             f |= FLAG_UNLIT;
+        }
+        if !self.material.transparent {
+            f |= FLAG_OPAQUE;
         }
         if !self.material.flat && self.normals.len() == self.positions.len() {
             f |= FLAG_SMOOTH;
@@ -201,6 +409,7 @@ impl MeshBatch {
         };
         let e = self.material.emissive;
         let flags = self.flags() as f32;
+        let (spec, pbr) = self.material.shading.instance_params();
         let mut floats = Vec::with_capacity(self.matrices.len() * INSTANCE_FLOATS);
         for (m, c) in self.matrices.iter().zip(&self.colors) {
             floats.extend_from_slice(m);
@@ -209,6 +418,8 @@ impl MeshBatch {
             for col in normal_matrix(m) {
                 floats.extend_from_slice(&col);
             }
+            floats.extend_from_slice(&spec);
+            floats.extend_from_slice(&pbr);
         }
         floats.iter().flat_map(|f| f.to_le_bytes()).collect()
     }
@@ -222,6 +433,9 @@ impl MeshBatch {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct PipelineKey {
+    topology: BatchTopology,
+    /// Depth bias: (`constant`, `slope_scale` bits), zero when disabled.
+    bias: (i32, u32),
     side: FaceSide,
     flipped: bool,
     transparent: bool,
@@ -231,7 +445,19 @@ struct PipelineKey {
 
 impl PipelineKey {
     fn of(b: &MeshBatch) -> Self {
+        let bias = match (b.topology, b.material.polygon_offset) {
+            // wgpu accepts a depth bias on triangle topologies only (and
+            // WebGL's POLYGON_OFFSET_FILL does not affect lines either).
+            (BatchTopology::Triangles, Some((factor, units))) => {
+                #[allow(clippy::cast_possible_truncation)]
+                let constant = units.round() as i32;
+                (constant, factor.to_bits())
+            }
+            _ => (0, 0.0f32.to_bits()),
+        };
         Self {
+            topology: b.topology,
+            bias,
             side: b.material.side,
             flipped: b.flipped(),
             transparent: b.material.transparent,
@@ -305,18 +531,111 @@ fn bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     })
 }
 
+fn map_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
+    device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+        label: Some("mesh map bind group layout"),
+        entries: &[
+            wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                    multisampled: false,
+                },
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry {
+                binding: 1,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                count: None,
+            },
+        ],
+    })
+}
+
+/// Three's default texture sampler: `LinearFilter` magnification,
+/// `LinearMipmapLinearFilter` minification, `ClampToEdgeWrapping`.
+fn map_sampler(device: &wgpu::Device) -> wgpu::Sampler {
+    device.create_sampler(&wgpu::SamplerDescriptor {
+        label: Some("mesh map sampler"),
+        address_mode_u: wgpu::AddressMode::ClampToEdge,
+        address_mode_v: wgpu::AddressMode::ClampToEdge,
+        address_mode_w: wgpu::AddressMode::ClampToEdge,
+        mag_filter: wgpu::FilterMode::Linear,
+        min_filter: wgpu::FilterMode::Linear,
+        mipmap_filter: wgpu::MipmapFilterMode::Linear,
+        ..Default::default()
+    })
+}
+
+/// Uploads `tex` with its mip chain.
+fn upload_texture(ctx: &GpuContext, tex: &BatchTexture) -> wgpu::Texture {
+    let chain = tex.mip_chain();
+    let texture = ctx.device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("mesh map"),
+        size: wgpu::Extent3d {
+            width: tex.width,
+            height: tex.height,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: u32::try_from(chain.len()).unwrap_or(1),
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: if tex.srgb {
+            wgpu::TextureFormat::Rgba8UnormSrgb
+        } else {
+            wgpu::TextureFormat::Rgba8Unorm
+        },
+        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+        view_formats: &[],
+    });
+    for (level, (w, h, data)) in chain.iter().enumerate() {
+        ctx.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &texture,
+                mip_level: u32::try_from(level).unwrap_or(0),
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            data,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(w * 4),
+                rows_per_image: Some(*h),
+            },
+            wgpu::Extent3d {
+                width: *w,
+                height: *h,
+                depth_or_array_layers: 1,
+            },
+        );
+    }
+    texture
+}
+
 fn create_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
     module: &wgpu::ShaderModule,
     key: PipelineKey,
 ) -> wgpu::RenderPipeline {
-    let vertex_attrs: [wgpu::VertexAttribute; 3] = std::array::from_fn(|i| wgpu::VertexAttribute {
-        format: wgpu::VertexFormat::Float32x3,
+    let vertex_attrs: [wgpu::VertexAttribute; 4] = std::array::from_fn(|i| wgpu::VertexAttribute {
+        format: if i < 3 {
+            wgpu::VertexFormat::Float32x3
+        } else {
+            wgpu::VertexFormat::Float32x2
+        },
         offset: (i * 12) as u64,
-        shader_location: u32::try_from(i).unwrap_or(0),
+        // Locations 0..=2 (position, colour, normal) and 14 (uv).
+        shader_location: if i < 3 {
+            u32::try_from(i).unwrap_or(0)
+        } else {
+            14
+        },
     });
-    let instance_attrs: [wgpu::VertexAttribute; 9] =
+    let instance_attrs: [wgpu::VertexAttribute; INSTANCE_VEC4S] =
         std::array::from_fn(|i| wgpu::VertexAttribute {
             format: wgpu::VertexFormat::Float32x4,
             offset: (i * 16) as u64,
@@ -334,10 +653,10 @@ fn create_pipeline(
             attributes: &instance_attrs,
         }),
     ];
-    let cull_mode = match key.side {
-        FaceSide::Front => Some(wgpu::Face::Back),
-        FaceSide::Back => Some(wgpu::Face::Front),
-        FaceSide::Double => None,
+    let cull_mode = match (key.topology, key.side) {
+        (BatchTopology::Lines, _) | (_, FaceSide::Double) => None,
+        (_, FaceSide::Front) => Some(wgpu::Face::Back),
+        (_, FaceSide::Back) => Some(wgpu::Face::Front),
     };
     let blend = key.transparent.then_some(wgpu::BlendState {
         color: wgpu::BlendComponent {
@@ -361,7 +680,10 @@ fn create_pipeline(
             buffers: &buffers,
         },
         primitive: wgpu::PrimitiveState {
-            topology: wgpu::PrimitiveTopology::TriangleList,
+            topology: match key.topology {
+                BatchTopology::Triangles => wgpu::PrimitiveTopology::TriangleList,
+                BatchTopology::Lines => wgpu::PrimitiveTopology::LineList,
+            },
             front_face: if key.flipped {
                 wgpu::FrontFace::Cw
             } else {
@@ -379,7 +701,11 @@ fn create_pipeline(
                 wgpu::CompareFunction::Always
             }),
             stencil: wgpu::StencilState::default(),
-            bias: wgpu::DepthBiasState::default(),
+            bias: wgpu::DepthBiasState {
+                constant: key.bias.0,
+                slope_scale: f32::from_bits(key.bias.1),
+                clamp: 0.0,
+            },
         }),
         multisample: wgpu::MultisampleState::default(),
         fragment: Some(wgpu::FragmentState {
@@ -479,7 +805,13 @@ pub fn render_batches(
 
     let view_proj = camera_view_proj_wgpu(camera, width, height);
     let eye = camera.position();
+    let view = camera
+        .matrices(f64::from(width), f64::from(height))
+        .world
+        .invert()
+        .to_f32();
     let mut uniform_floats: Vec<f32> = view_proj.to_vec();
+    uniform_floats.extend_from_slice(&view);
     uniform_floats.extend_from_slice(&[eye.x as f32, eye.y as f32, eye.z as f32, 1.0]);
     uniform_floats.extend(lights.uniform_floats());
     let uniform_bytes: Vec<u8> = uniform_floats
@@ -493,9 +825,11 @@ pub fn render_batches(
         wgpu::BufferUsages::UNIFORM,
     );
     let bgl = bind_group_layout(device);
+    let map_bgl = map_bind_group_layout(device);
+    let sampler = map_sampler(device);
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("mesh pipeline layout"),
-        bind_group_layouts: &[Some(&bgl)],
+        bind_group_layouts: &[Some(&bgl), Some(&map_bgl)],
         immediate_size: 0,
     });
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -511,8 +845,39 @@ pub fn render_batches(
         }],
     });
 
+    let map_bind_group = |texture: &wgpu::Texture| {
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("mesh map bind group"),
+            layout: &map_bgl,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::Sampler(&sampler),
+                },
+            ],
+        })
+    };
+    // Batches without a map sample a 1 × 1 white texel (factor 1).
+    let white = upload_texture(
+        ctx,
+        &BatchTexture {
+            width: 1,
+            height: 1,
+            rgba: vec![255; 4],
+            srgb: false,
+            flip_y: false,
+        },
+    );
+    let white_group = map_bind_group(&white);
+
     struct Gpu {
         key: PipelineKey,
+        map: Option<wgpu::BindGroup>,
         vertices: wgpu::Buffer,
         indices: wgpu::Buffer,
         instances: wgpu::Buffer,
@@ -533,6 +898,10 @@ pub fn render_batches(
             let idx: Vec<u8> = b.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
             Gpu {
                 key,
+                map: b
+                    .texture
+                    .as_ref()
+                    .map(|t| map_bind_group(&upload_texture(ctx, t))),
                 vertices: buffer_init(ctx, "mesh vertices", &pos, wgpu::BufferUsages::VERTEX),
                 indices: buffer_init(ctx, "mesh indices", &idx, wgpu::BufferUsages::INDEX),
                 instances: buffer_init(
@@ -578,6 +947,7 @@ pub fn render_batches(
         pass.set_bind_group(0, &bind_group, &[]);
         for gb in &draws {
             pass.set_pipeline(&pipelines[&gb.key]);
+            pass.set_bind_group(1, gb.map.as_ref().unwrap_or(&white_group), &[]);
             pass.set_vertex_buffer(0, gb.vertices.slice(..));
             pass.set_vertex_buffer(1, gb.instances.slice(..));
             pass.set_index_buffer(gb.indices.slice(..), wgpu::IndexFormat::Uint32);
@@ -605,7 +975,10 @@ mod tests {
             positions: vec![0.0; 9],
             vertex_colors: Vec::new(),
             normals: Vec::new(),
+            uvs: Vec::new(),
             indices: vec![0, 1, 2],
+            topology: BatchTopology::Triangles,
+            texture: None,
             matrices: vec![m],
             colors: vec![[1.0; 3]],
             material: BatchMaterial {

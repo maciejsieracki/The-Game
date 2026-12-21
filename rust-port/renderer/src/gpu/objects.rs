@@ -11,23 +11,39 @@
 //! into [`MeshBatch`]es drawn by the shared mesh pipeline together with the
 //! terrain ([`render_world`]).
 //!
-//! Material mapping (three r169 → [`BatchMaterial`]):
-//! - `MeshLambertMaterial` → Lambert (flat or smooth per `flatShading`,
-//!   `emissive` added);
-//! - `MeshBasicMaterial` → unlit colour;
-//! - `MeshStandardMaterial` / `Physical` / `Phong` / `Toon` → shaded with the
-//!   same Lambert model (no specular / PBR term yet — a known deviation,
-//!   NIE_ZMIERZONO against the web);
-//! - `MeshNormalMaterial`, sprites and line loops are not drawn by this pass
-//!   (overlays, labels and outlines belong to later topics);
-//! - `map` textures and `polygonOffset` are not applied yet.
+//! Material mapping (three r169 → [`BatchMaterial`], R-CLAUDE-R3D-JEDNOSTKI-B):
+//! - `MeshLambertMaterial` → [`Shading::Lambert`] (flat or smooth per
+//!   `flatShading`, `emissive` added);
+//! - `MeshStandardMaterial` / `MeshPhysicalMaterial` → [`Shading::Standard`]
+//!   with the material `metalness` / `roughness` (every web unit and city
+//!   builder uses `MeshStandardMaterial`, e.g. `braz-miecznik-opus5.ts:133-134`
+//!   `mat(color, metalness = 0.1, roughness = 0.7, …)`);
+//! - `MeshPhongMaterial` → [`Shading::Phong`] with three's defaults
+//!   (`specular 0x111111`, `shininess 30`; no CPU builder sets other values,
+//!   no web unit/city builder creates a Phong material);
+//! - `MeshToonMaterial` → Lambert (toon gradient not modelled; no web
+//!   unit/city builder uses it);
+//! - `MeshBasicMaterial` and `LineBasicMaterial` → [`Shading::Unlit`];
+//!   `THREE.LineLoop` nodes are drawn as closed segment lists (city map
+//!   outlines, [`city_outline_batches`]);
+//! - `MeshNormalMaterial` and sprites are not drawn by this pass: the
+//!   exported unit and city trees contain no sprite (the revolt sprite and
+//!   stat chips of `cities.ts` live outside the city model, and their glyph
+//!   maps need the text rasteriser — labels are a later topic);
+//! - `polygonOffset` → pipeline depth bias;
+//! - `map`: the only [`crate::scene::Texture`] variant is a canvas glyph,
+//!   used by sprites only; no unit / city / terrain mesh of the web has a
+//!   map (pin `07d2fbd72`: the `map:` parameters of `gra/src/render` are
+//!   the `SpriteMaterial`s of `cities.ts:822`, `cityMapStatChip.ts:1112`,
+//!   `cityOkolicaOverlay.ts:214`), so mesh batches carry no texture; the
+//!   map path of [`super::draw`] is exercised by the tests.
 //!
 //! Colour = `material.color` (linear) × vertex colour (when
 //! `vertexColors`), opacity / `transparent` / `depthWrite` / `depthTest` /
 //! `side` / `renderOrder` as in the material and node.
 
 use super::context::GpuContext;
-use super::draw::{render_batches, BatchMaterial, FaceSide, MeshBatch};
+use super::draw::{render_batches, BatchMaterial, BatchTopology, FaceSide, MeshBatch, Shading};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
@@ -41,20 +57,22 @@ use crate::terrain::TerrainScene;
 /// [`BatchMaterial`] of a three material, `None` when this pass does not
 /// draw it.
 #[must_use]
+#[allow(clippy::cast_possible_truncation)]
 pub fn batch_material(m: &Material) -> Option<BatchMaterial> {
-    let unlit = match m.kind {
-        MaterialKind::Basic => true,
-        MaterialKind::Lambert
-        | MaterialKind::Standard
-        | MaterialKind::Physical
-        | MaterialKind::Phong
-        | MaterialKind::Toon => false,
-        MaterialKind::Normal | MaterialKind::Sprite | MaterialKind::LineBasic => return None,
+    let shading = match m.kind {
+        MaterialKind::Basic | MaterialKind::LineBasic => Shading::Unlit,
+        MaterialKind::Lambert | MaterialKind::Toon => Shading::Lambert,
+        MaterialKind::Standard | MaterialKind::Physical => Shading::Standard {
+            metalness: m.metalness as f32,
+            roughness: m.roughness as f32,
+        },
+        MaterialKind::Phong => Shading::phong_default(),
+        MaterialKind::Normal | MaterialKind::Sprite => return None,
     };
-    #[allow(clippy::cast_possible_truncation)]
     let opacity = m.opacity as f32;
+    let unlit = shading.is_unlit();
     Some(BatchMaterial {
-        unlit,
+        shading,
         flat: m.flat_shading,
         emissive: if unlit { [0.0; 3] } else { m.emissive.to_f32() },
         opacity,
@@ -66,7 +84,22 @@ pub fn batch_material(m: &Material) -> Option<BatchMaterial> {
             Side::Back => FaceSide::Back,
             Side::Double => FaceSide::Double,
         },
+        polygon_offset: m
+            .polygon_offset
+            .map(|(factor, units)| (factor as f32, units as f32)),
     })
+}
+
+/// Segment index pairs of a closed line strip (`THREE.LineLoop`).
+#[must_use]
+pub fn line_loop_segments(loop_indices: &[u32]) -> Vec<u32> {
+    let n = loop_indices.len();
+    if n < 2 {
+        return Vec::new();
+    }
+    (0..n)
+        .flat_map(|i| [loop_indices[i], loop_indices[(i + 1) % n]])
+        .collect()
 }
 
 /// Linear rgb vertex colours of `mesh` when its material reads them, white
@@ -94,9 +127,16 @@ fn mesh_batch(
     mesh: &GpuMesh,
     material: &Material,
     indices: Vec<u32>,
+    topology: BatchTopology,
 ) -> Option<MeshBatch> {
     let bm = batch_material(material)?;
     if indices.is_empty() {
+        return None;
+    }
+    // A line loop only takes a line material (three draws `LineLoop` with any
+    // material, but only `LineBasicMaterial` is used by the ported trees);
+    // a line material on a triangle mesh is not drawn.
+    if (topology == BatchTopology::Lines) != (material.kind == MaterialKind::LineBasic) {
         return None;
     }
     Some(MeshBatch {
@@ -108,7 +148,14 @@ fn mesh_batch(
         } else {
             Vec::new()
         },
+        uvs: if mesh.uvs.len() * 3 == mesh.positions.len() * 2 {
+            mesh.uvs.clone()
+        } else {
+            Vec::new()
+        },
         indices,
+        topology,
+        texture: None,
         matrices: vec![mesh.world],
         colors: vec![material.linear_color().to_f32()],
         material: bm,
@@ -117,16 +164,24 @@ fn mesh_batch(
 }
 
 /// Draw batches of one scene tree: every rendered triangle mesh, split per
-/// geometry group for a material array (three draws one call per group).
+/// geometry group for a material array (three draws one call per group),
+/// and every rendered line loop (closed segment list).
 #[must_use]
 pub fn scene_batches(scene: &Scene, label: &str) -> Vec<MeshBatch> {
     let export = scene.export_gpu(None);
     let mut out = Vec::new();
     for mesh in &export.meshes {
-        if mesh.topology != Topology::Triangles {
+        let name = format!("{label}#{}", mesh.node);
+        if mesh.topology == Topology::LineLoop {
+            out.extend(mesh_batch(
+                name,
+                mesh,
+                &mesh.material,
+                line_loop_segments(&mesh.indices),
+                BatchTopology::Lines,
+            ));
             continue;
         }
-        let name = format!("{label}#{}", mesh.node);
         if mesh.material_array {
             for g in &mesh.groups {
                 let start = usize::try_from(g.start).unwrap_or(usize::MAX);
@@ -138,10 +193,17 @@ pub fn scene_batches(scene: &Scene, label: &str) -> Vec<MeshBatch> {
                     mesh,
                     &g.material,
                     indices,
+                    BatchTopology::Triangles,
                 ));
             }
         } else {
-            out.extend(mesh_batch(name, mesh, &mesh.material, mesh.indices.clone()));
+            out.extend(mesh_batch(
+                name,
+                mesh,
+                &mesh.material,
+                mesh.indices.clone(),
+                BatchTopology::Triangles,
+            ));
         }
     }
     out
@@ -167,6 +229,23 @@ pub fn city_batches(cities: &CityRenderer) -> Vec<MeshBatch> {
         .filter_map(|o| match o {
             SceneObject::City(c) => Some(scene_batches(&c.model, &format!("city:{}", c.city_id))),
             SceneObject::Outline(_) => None,
+        })
+        .flatten()
+        .collect()
+}
+
+/// Draw batches of the city hex outlines of `cities` (`cityMapOutline.ts`:
+/// two transparent `LineLoop`s per city, `renderOrder` 12, scene order).
+#[must_use]
+pub fn city_outline_batches(cities: &CityRenderer) -> Vec<MeshBatch> {
+    cities
+        .scene()
+        .iter()
+        .filter_map(|o| match o {
+            SceneObject::Outline(c) => {
+                Some(scene_batches(&c.model, &format!("outline:{}", c.city_id)))
+            }
+            SceneObject::City(_) => None,
         })
         .flatten()
         .collect()
