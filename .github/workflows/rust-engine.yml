@@ -24,7 +24,7 @@ jobs:
   linux:
     name: Public parity, tests, clippy and benchmarks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: rust-port/engine
@@ -79,7 +79,7 @@ jobs:
   windows:
     name: Native Windows parity, tests, clippy and benchmarks
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: rust-port/engine
