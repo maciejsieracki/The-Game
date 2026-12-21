@@ -71,19 +71,24 @@ jobs:
       - name: Public parity and golden vectors
         run: cargo test --locked --test parity_suite
 
+      # --no-fail-fast: one failing test binary must not hide the results of
+      # the remaining binaries; the step (and the job) still ends red.
       - name: All engine targets
-        run: cargo test --locked --all-targets
+        run: cargo test --locked --all-targets --no-fail-fast
 
       - name: Clippy
+        if: success() || failure()
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Benchmark profile compile
+        if: success() || failure()
         run: cargo bench --bench engine_modules --no-run
 
       # The stable libtest bench mode ignores #[test] functions.  The same
       # target is therefore executed in the optimized release test profile so
       # every deterministic microbenchmark emits its checksum and timing.
       - name: Deterministic module benchmark smoke
+        if: success() || failure()
         run: cargo test --locked --release --bench engine_modules -- --nocapture
 
   windows:
@@ -144,14 +149,19 @@ jobs:
       - name: Public parity and golden vectors
         run: cargo test --locked --test parity_suite
 
+      # --no-fail-fast: one failing test binary must not hide the results of
+      # the remaining binaries; the step (and the job) still ends red.
       - name: All engine targets
-        run: cargo test --locked --all-targets
+        run: cargo test --locked --all-targets --no-fail-fast
 
       - name: Clippy
+        if: success() || failure()
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Benchmark profile compile
+        if: success() || failure()
         run: cargo bench --bench engine_modules --no-run
 
       - name: Deterministic module benchmark smoke
+        if: success() || failure()
         run: cargo test --locked --release --bench engine_modules -- --nocapture
