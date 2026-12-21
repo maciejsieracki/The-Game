@@ -20,8 +20,8 @@
 //! ## Jawne odstepstwa od weba (NIE parytet; do czesci B/C)
 //! 1. Odstepstwa planisty (wojna, `canAfford`, `territoryNodes`, profil cywilizacji, wioski, epoka): naglowek
 //!    `ai_turn_core.rs`. Stary uproszczony planista v0.1 (`ai_turn.rs`) nie jest juz uzywany w fazie AI.
-//! 2. `Attack` i wejscie na heks obcej jednostki/miasta: poza zakresem (czesc B) - komenda jest liczona jako
-//!    `deferred`, stan sie nie zmienia.
+//! 2. `Attack` i zdobycie pustego miasta ruchem: wykonuje `ai_turn_attack` (R-CLAUDE-TURA-AI-C-20261221);
+//!    miasto ufortyfikowane (mury/szturm) nadal `deferred`.
 //! 3. Produkcja jednostek (zakup za skarbiec) i badania: czesc B. Stan sesji nie symuluje ekonomii miast,
 //!    wiec ludnosc nie rosnie, a kolejki Pracy sie nie koncza (znana luka calego portu, nie tej czesci):
 //!    AI nie zalozy drugiego miasta, dopoki ludnosc miasta-zrodla < 3.
@@ -40,6 +40,9 @@ use crate::domain::ai_move_range::truncate_path_within_budget;
 use crate::domain::ai_turn::{
     AiCity, AiCommand, AiMap, AiTurnInput, AiTurnOptions, AiUnit, HexCoord, MapTile,
     ProductionItem as AiItem, Terrain, UnitKind,
+};
+use crate::domain::ai_turn_attack::{
+    exec_ai_attack, try_capture_empty_city, AttackOutcome, CaptureOutcome,
 };
 use crate::domain::ai_turn_core::{decide_ai_turn_core, decide_ai_turn_session};
 use crate::domain::army_follow_auto_merge::{trim_path_to_stack_room, FollowAutoMergeUnit};
@@ -74,6 +77,10 @@ pub struct AiOwnerReport {
     pub built: u32,
     pub moved: u32,
     pub founded: u32,
+    /// Rozstrzygniete bitwy `Attack` (R-CLAUDE-TURA-AI-C-20261221).
+    pub attacked: u32,
+    /// Miasta zdobyte ruchem na puste miasto wroga (web `executeAiCityMove`).
+    pub captured: u32,
     /// Komendy poza zakresem czesci A (`Attack`, zakup jednostki, `FoundCity` osadnika).
     pub deferred: u32,
     /// Komendy odrzucone przez bramki wykonawcy (jak web `continue`).
@@ -593,6 +600,17 @@ pub fn execute_ai_commands(
                 to_q,
                 to_r,
             } => {
+                match try_capture_empty_city(state, owner, *unit_id, *to_q, *to_r) {
+                    CaptureOutcome::Captured => {
+                        report.captured += 1;
+                        continue;
+                    }
+                    CaptureOutcome::Failed(_) => {
+                        report.rejected += 1;
+                        continue;
+                    }
+                    CaptureOutcome::NotApplicable => {}
+                }
                 if exec_move(state, owner, *unit_id, *to_q, *to_r) {
                     report.moved += 1;
                 } else {
@@ -606,7 +624,15 @@ pub fn execute_ai_commands(
                     report.rejected += 1;
                 }
             }
-            AiCommand::FoundCity { .. } | AiCommand::Attack { .. } => report.deferred += 1,
+            AiCommand::Attack {
+                unit_id,
+                target_unit_id,
+            } => match exec_ai_attack(state, owner, *unit_id, *target_unit_id) {
+                AttackOutcome::Resolved(_) => report.attacked += 1,
+                AttackOutcome::Rejected(_) => report.rejected += 1,
+                AttackOutcome::Deferred(_) => report.deferred += 1,
+            },
+            AiCommand::FoundCity { .. } => report.deferred += 1,
         }
     }
     report
@@ -629,7 +655,10 @@ fn run_phase_with(
     decide: fn(&PlayableState, PlayerId) -> Vec<AiCommand>,
 ) -> AiPhaseReport {
     let mut phase = AiPhaseReport::default();
-    for owner in ai_owner_list(state) {
+    let owners = ai_owner_list(state);
+    // Web `main.ts:38990`: badania AI (wybor techu) PRZED petla decyzji.
+    crate::domain::ai_turn_research::run_ai_research_selection(state, &owners);
+    for owner in owners {
         let commands = decide(state, owner);
         phase
             .owners

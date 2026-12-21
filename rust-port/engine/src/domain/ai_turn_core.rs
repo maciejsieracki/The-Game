@@ -71,6 +71,9 @@ const AI_MAJOR_EARLY_ECON_BUILDING_MULT: f64 = 0.70;
 const AI_L3_PEACE_WARRIOR_SCORE_PENALTY: f64 = 40.0;
 const AI_THREAT_MAJOR_UNIT_SCORE_BASE: f64 = 300.0;
 const AI_THREAT_MAJOR_DEV_BOOST: f64 = 120.0;
+/// Web `AI_MAJOR_WALL_THREAT_BONUS` (`ai.ts:1728`) i `MAJOR_FORTIFICATION_IDS` (`ai.ts:1725`).
+const AI_MAJOR_WALL_THREAT_BONUS: f64 = 180.0;
+const MAJOR_FORTIFICATION_IDS: [&str; 4] = ["mury", "mury_kamienne", "fort", "baszta"];
 const AI_MAJOR_GRANARY_PRIORITY_BONUS_WEAK: f64 = 8.0;
 const AI_MAJOR_GRANARY_PRIORITY_BONUS_STRONG: f64 = 110.0;
 const AI_COLONIZATION_AGGRESSIVE_ERA_MAX: u32 = 3;
@@ -797,6 +800,16 @@ impl<'a> Ctx<'a> {
         if dev_boost {
             for entry in &mut buildings {
                 entry.1 += AI_THREAT_MAJOR_DEV_BOOST;
+            }
+        }
+        // R-CLAUDE-TURA-AI-C: web `ai.ts:2132-2143` (major AI, R-AI-PRODUKCJA-Z-DOSTEPNYCH-BUDYNKOW-Q1 r2): miasto
+        // zagrozone podbija score fortyfikacji (`MAJOR_FORTIFICATION_IDS`) o `AI_MAJOR_WALL_THREAT_BONUS`.
+        // Bonus miasta przygranicznego (`isBorderCity`, wymaga `territoryNodes`) - luka D.
+        if under_threat {
+            for entry in &mut buildings {
+                if MAJOR_FORTIFICATION_IDS.contains(&entry.0.as_str()) {
+                    entry.1 += AI_MAJOR_WALL_THREAT_BONUS;
+                }
             }
         }
         if !early_phase {

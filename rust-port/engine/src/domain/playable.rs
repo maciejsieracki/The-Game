@@ -979,6 +979,10 @@ pub struct PlayableStores {
     /// stan miasta wyprowadza `resolveCityReligionState` (religia cywilizacji wlasciciela x populacja).
     #[serde(default)]
     pub religion_by_city: BTreeMap<u64, BTreeMap<String, u32>>,
+    /// Web `aiBadanaByOwner` (main.ts:34917): technologia wybrana do badania przez AI (R-CLAUDE-TURA-AI-C).
+    /// Brak puli Nauki w stanie - AI wybiera, ale nie konczy badania (zob. `ai_turn_research.rs`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ai_research_current_by_owner: BTreeMap<u64, String>,
 }
 
 impl PlayableStores {
