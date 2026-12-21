@@ -36,6 +36,8 @@
 //!   quality tier ([`QualityTier`]), through [`render_batches_with`];
 //! - [`wonders`] (R-CLAUDE-R3D-CUDA-A): world wonder models of the CPU
 //!   `WonderRenderer` drawn through [`draw`];
+//! - [`fog_of_war`] (R-CLAUDE-R3D-MGLA-WOJNY-A): the three fog-of-war states
+//!   of the web on prisms, relief solids, coast and backdrop;
 //! - [`pick`] (R-CLAUDE-R3D-ETYKIETY-B): pixel → unit / city / hex /
 //!   background on the GPU frame, through the CPU raycast of [`crate::pick`].
 //!
@@ -47,6 +49,7 @@ pub mod decor;
 pub mod draw;
 pub mod effects;
 pub mod error;
+pub mod fog_of_war;
 pub mod image;
 pub mod lighting;
 pub mod objects;
@@ -69,6 +72,9 @@ pub use effects::{
     ShadowSettings,
 };
 pub use error::GpuError;
+pub use fog_of_war::{
+    apply_fog_of_war, drawn_instances, fog_hidden_clear_color, fog_of_war_batches, FogOfWar,
+};
 pub use image::RgbaImage;
 pub use lighting::{DirLight, SceneLights};
 pub use objects::{city_batches, city_outline_batches, render_world, scene_batches, unit_batches};
@@ -80,7 +86,9 @@ pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
     unit_plate_batches,
 };
-pub use session_map::{render_session_map, session_map_batches, SessionMapStats};
+pub use session_map::{
+    render_session_map, render_session_map_fogged, session_map_batches, SessionMapStats,
+};
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;
