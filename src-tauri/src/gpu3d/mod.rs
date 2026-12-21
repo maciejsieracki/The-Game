@@ -44,11 +44,12 @@ use std::thread::JoinHandle;
 
 use civ_renderer::gpu::wgpu;
 use tauri::{
-    AppHandle, EventTarget, Listener, Manager, Runtime, WebviewUrl, WebviewWindow,
+    AppHandle, Emitter, EventTarget, Manager, Runtime, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder, WindowEvent,
 };
 
 use crate::bridge::{BridgeRequest, EngineCommand};
+use crate::settings::{self, MapView};
 use crate::EngineStateHandle;
 use camera::{WindowInput, INPUT_EVENT};
 use pacing::LoopCmd;
@@ -61,17 +62,21 @@ pub const WINDOW_LABEL: &str = "map3d";
 /// verbatim into `frontendDist` by Vite).
 pub const PAGE_PATH: &str = "map3d/index.html";
 
-/// Whether the window `label` is the [`input_target`] (its own events only).
+/// Event telling the `main` window that the shown map view changed outside
+/// its own switch (the player closed the 3D window); payload `"2d"`/`"3d"`.
+pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
+
+/// Whether the window `label` is the [`input_target`] (its own input only).
 #[must_use]
 pub fn listens_as_input(label: &str) -> bool {
     matches!(input_target(), EventTarget::WebviewWindow { label: l } if l == label)
 }
 
-/// The only event target whose `gpu3d://input` reaches the camera: the
-/// separate 3D window (`input.js` emits with `emitTo` to itself). Events
-/// sent with `emitTo` to other windows are not delivered here. Note: Tauri
-/// events carry no source, so a global `emit` from another window that has
-/// the emit permission still reaches this listener (filter by target only).
+/// The only window whose input reaches the camera: the separate 3D window.
+/// `input.js` calls the command `gpu3d_input`, whose `Webview` argument is the
+/// real sender (set by Tauri, not by the page), so input from any other
+/// window is rejected ([`accept_input`]); FRONT-PRZELACZNIK-A replaced the
+/// former app event, which carried no sender.
 #[must_use]
 pub fn input_target() -> EventTarget {
     EventTarget::webview_window(WINDOW_LABEL)
@@ -191,10 +196,12 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
             .ok_or_else(|| "window 'main' does not exist".to_owned()),
         Target::SeparateWindow => {
             // Transparent input page (KAMERA-C): DOM listeners -> `gpu3d://input`.
+            // Hidden until the stored map view is applied (FRONT-PRZELACZNIK-A).
             WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
                 .title("Civ The Game - 3D map")
                 .inner_size(1280.0, 800.0)
                 .transparent(true)
+                .visible(false)
                 .build()
                 .map_err(|e| format!("create window {WINDOW_LABEL}: {e}"))
         }
@@ -222,23 +229,75 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
         .ok_or_else(|| "CreateSession returned no generation".to_owned())
 }
 
-/// Listens for [`INPUT_EVENT`] targeted at the 3D window ([`input_target`]);
-/// `listen_any` would also take events `emitTo`-ed at other windows.
-fn listen_input<R: Runtime>(window: &WebviewWindow<R>, input_tx: Mutex<Sender<LoopCmd>>) {
-    if !listens_as_input(window.label()) {
-        log::warn!("gpu3d: {INPUT_EVENT} ignored for window {}", window.label());
-        return;
+/// Input of the command `gpu3d_input`: accepted only from the webview
+/// labelled [`WINDOW_LABEL`] (`sender` is the label Tauri gives the command).
+///
+/// # Errors
+///
+/// Foreign sender, malformed payload, or no running 3D loop.
+pub fn accept_input<R: Runtime>(
+    app: &AppHandle<R>,
+    sender: &str,
+    input: serde_json::Value,
+) -> Result<(), String> {
+    let input = parse_input(sender, input)?;
+    let handle = app
+        .try_state::<Gpu3dHandle>()
+        .ok_or_else(|| "gpu3d: 3D loop is not running".to_owned())?;
+    handle.send(LoopCmd::Input(input));
+    Ok(())
+}
+
+/// Sender filter and payload parsing of [`accept_input`] (no Tauri needed).
+///
+/// # Errors
+///
+/// Foreign sender or malformed payload.
+pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput, String> {
+    if !listens_as_input(sender) {
+        return Err(format!("gpu3d: input from window {sender:?} rejected"));
     }
-    window.listen(INPUT_EVENT, move |event| {
-        match serde_json::from_str::<WindowInput>(event.payload()) {
-            Ok(input) => {
-                if let Ok(tx) = input_tx.lock() {
-                    let _ = tx.send(LoopCmd::Input(input));
-                }
-            }
-            Err(e) => log::warn!("gpu3d: bad {INPUT_EVENT} payload: {e}"),
+    serde_json::from_value(input).map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))
+}
+
+/// Whether the separate 3D window works (loop running, window alive).
+#[must_use]
+pub fn is_available<R: Runtime>(app: &AppHandle<R>) -> bool {
+    app.try_state::<Gpu3dHandle>().is_some() && app.get_webview_window(WINDOW_LABEL).is_some()
+}
+
+/// Shows and focuses (3D) or hides (2D) the 3D window. "Close" is a hide:
+/// destroying the window would end the render loop and its surface.
+///
+/// # Errors
+///
+/// No 3D window, or the window call failed.
+pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), String> {
+    let window = app
+        .get_webview_window(WINDOW_LABEL)
+        .ok_or_else(|| format!("window {WINDOW_LABEL} does not exist"))?;
+    match view {
+        MapView::ThreeD => window
+            .show()
+            .and_then(|()| window.unminimize())
+            .and_then(|()| window.set_focus()),
+        MapView::TwoD => window.hide(),
+    }
+    .map_err(|e| format!("{WINDOW_LABEL}: {e}"))
+}
+
+/// The player closed the 3D window: hide it, store 2D and tell `main`.
+fn on_player_closed<R: Runtime>(window: &WebviewWindow<R>) {
+    if let Err(e) = window.hide() {
+        log::warn!("gpu3d: hide {WINDOW_LABEL}: {e}");
+    }
+    let app = window.app_handle();
+    if let Ok(dir) = settings::config_dir_of(app) {
+        if let Err(e) = settings::write_map_view(&dir, MapView::TwoD.as_str()) {
+            log::warn!("gpu3d: store map view: {}", e.message);
         }
-    });
+    }
+    let _ = app.emit_to("main", VIEW_CHANGED_EVENT, MapView::TwoD.as_str());
 }
 
 /// `setup` hook of the app: window, surface, render thread.
@@ -298,6 +357,8 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         let _ = tx.send(LoopCmd::Input(WindowInput::ScaleFactor { scale }));
     }
     let events_tx = tx.clone();
+    let separate = target == Target::SeparateWindow;
+    let events_window = window.clone();
     window.on_window_event(move |event| match event {
         WindowEvent::Resized(s) => {
             let _ = events_tx.send(LoopCmd::Resize {
@@ -313,23 +374,36 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         WindowEvent::Focused(focused) => {
             let _ = events_tx.send(LoopCmd::Input(WindowInput::Focus { focused: *focused }));
         }
+        // Closing the separate window only hides it (= switch to 2D), so the
+        // 3D view can be shown again; the loop ends with the app.
+        WindowEvent::CloseRequested { api, .. } if separate => {
+            api.prevent_close();
+            on_player_closed(&events_window);
+        }
         WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed => {
             let _ = events_tx.send(LoopCmd::Shutdown);
         }
         _ => {}
     });
     // Pointer, wheel and keys: Tauri has no such window events (they belong
-    // to the webview), so they arrive as the app event `gpu3d://input`.
-    // Only events targeted at the map3d window (KAMERA-C; was `listen_any`,
-    // i.e. from any window). In the main-window mode no page sends them.
-    if target == Target::SeparateWindow {
-        listen_input(&window, Mutex::new(tx.clone()));
-    }
+    // to the webview), so they arrive through the command `gpu3d_input`
+    // ([`accept_input`], sender-checked).
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(Some(join)),
         stats,
     });
+    if target == Target::SeparateWindow {
+        let view = if autopilot.is_some() {
+            MapView::ThreeD
+        } else {
+            let stored = settings::config_dir_of(app.handle())
+                .ok()
+                .and_then(|dir| settings::read_map_view(&dir));
+            MapView::effective(stored, true)
+        };
+        apply_view(app.handle(), view)?;
+    }
     if autopilot.is_some() {
         let generation = create_autopilot_session(app)?;
         let _ = tx.send(LoopCmd::SessionChanged { generation });
@@ -351,11 +425,25 @@ mod tests {
     }
 
     #[test]
+    fn input_command_rejects_foreign_senders_and_bad_payloads() {
+        let ok = serde_json::json!({ "kind": "keyDown", "key": "w" });
+        assert_eq!(
+            parse_input(WINDOW_LABEL, ok.clone()),
+            Ok(WindowInput::KeyDown { key: "w".into() })
+        );
+        for sender in ["main", "", "MAP3D", "map3d "] {
+            let err = parse_input(sender, ok.clone()).unwrap_err();
+            assert!(err.contains("rejected"), "{sender:?}: {err}");
+        }
+        let err = parse_input(WINDOW_LABEL, serde_json::json!({ "kind": "teleport" })).unwrap_err();
+        assert!(err.contains("bad"), "{err}");
+    }
+
+    #[test]
     fn input_is_taken_only_from_the_map3d_window() {
         assert!(listens_as_input(WINDOW_LABEL));
         assert!(!listens_as_input("main"));
         assert!(!listens_as_input(""));
-        // Same shape as `TARGET` in frontend-v2/public/map3d/input.js.
         assert_eq!(
             serde_json::to_value(input_target()).expect("serialises"),
             serde_json::json!({ "kind": "WebviewWindow", "label": "map3d" })

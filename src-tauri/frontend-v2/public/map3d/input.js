@@ -1,13 +1,14 @@
 // Input sender of the native 3D map window "map3d" (R-CLAUDE-R3D-KAMERA-C-20261221).
-// DOM listeners -> app event `gpu3d://input` whose payload is one `WindowInput`
+// DOM listeners -> app command `gpu3d_input` (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221;
+// was the app event `gpu3d://input`); Rust checks the sender webview is `map3d`.
+// The argument `input` is one `WindowInput`
 // (src-tauri/src/gpu3d/camera.rs): physical pixels (CSS px * devicePixelRatio),
 // DOM button numbering, WheelEvent.deltaY sign, KeyboardEvent.key.
 // Resize/scale/focus-gain come from Tauri window events on the Rust side.
 (function (root) {
   'use strict';
 
-  var EVENT = 'gpu3d://input';
-  var TARGET = { kind: 'WebviewWindow', label: 'map3d' };
+  var COMMAND = 'gpu3d_input';
 
   function px(v, dpr) {
     var s = typeof dpr === 'number' && isFinite(dpr) && dpr > 0 ? dpr : 1;
@@ -39,7 +40,7 @@
     }
   }
 
-  var api = { EVENT: EVENT, TARGET: TARGET, toWindowInput: toWindowInput };
+  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
@@ -50,10 +51,10 @@
 
   function send(input) {
     var tauri = root.__TAURI__;
-    if (!input || !tauri || !tauri.event || !tauri.event.emitTo) {
+    if (!input || !tauri || !tauri.core || !tauri.core.invoke) {
       return;
     }
-    tauri.event.emitTo(TARGET, EVENT, input).catch(function () {});
+    tauri.core.invoke(COMMAND, { input: input }).catch(function () {});
   }
 
   function on(target, type, opts) {

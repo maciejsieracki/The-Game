@@ -25,6 +25,9 @@ import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
+import { createMapViewClient, EVENT_MAP_VIEW_CHANGED, isMapView, effectiveMapView } from './controller/mapView.ts';
+import { createMapViewToggle } from './ui/mapViewToggle.ts';
+import { t } from './i18n';
 
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
@@ -130,6 +133,22 @@ async function boot(): Promise<void> {
   newGame.type = 'button';
   shell.append(newGame);
   app.replaceChildren(shell);
+
+  // Map view switch 2D SVG <-> 3D window (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221).
+  // The 2D map below stays rendered in both views; 3D lives in the separate `map3d` window.
+  const mapViewClient = createMapViewClient(tauriTransport);
+  const mapViewToggle = createMapViewToggle(document, mapViewClient, await mapViewClient.load(), {
+    switchTo: (target) => t(target === '3d' ? 'map-view-switch-to-3d' : 'map-view-switch-to-2d'),
+    unavailable: () => t('map-view-3d-unavailable'),
+  });
+  shell.insertBefore(mapViewToggle.element, newGame);
+  void tauriTransport
+    .listen<unknown>(EVENT_MAP_VIEW_CHANGED, (payload) => {
+      if (!isMapView(payload)) return;
+      const available = mapViewToggle.status().available;
+      mapViewToggle.update({ available, stored: payload, view: effectiveMapView(payload, available) });
+    })
+    .catch(() => {});
 
   const catalogReads = new Map<string, Promise<NewGameCatalogDto>>();
   type CatalogReadOptions = {
