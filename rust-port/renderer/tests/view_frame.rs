@@ -171,6 +171,7 @@ fn cities() -> Vec<vm::CityViewDto> {
         id: cid(id),
         owner_id: o,
         hex: hx(q, r),
+        name: String::new(),
         population: 3.0,
         level: 2.0,
         wall_kind: vm::WallKind::None,

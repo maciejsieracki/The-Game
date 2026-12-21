@@ -131,6 +131,7 @@ fn owner_and_city_keys() {
             "id",
             "ownerId",
             "hex",
+            "name",
             "population",
             "level",
             "wallKind",

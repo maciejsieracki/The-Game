@@ -85,6 +85,7 @@ fn city(id: u64, q: i32, r: i32, revolt: bool) -> vm::CityViewDto {
         id: vm::CityId::try_new(id).unwrap(),
         owner_id: me(),
         hex: vm::HexCoord::new(q, r),
+        name: String::new(),
         population: 3.0,
         level: 3.0,
         wall_kind: vm::WallKind::None,

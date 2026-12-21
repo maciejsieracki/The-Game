@@ -142,6 +142,7 @@ fn city(id: u64, hex: vm::HexCoord) -> vm::CityViewDto {
         id: vm::CityId::try_new(id).unwrap(),
         owner_id: player(0),
         hex,
+        name: String::new(),
         population: 3.0,
         level: 1.0,
         wall_kind: vm::WallKind::None,
