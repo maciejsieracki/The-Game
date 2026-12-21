@@ -19,7 +19,10 @@
 //! - [`draw`] (R-CLAUDE-R3D-JEDNOSTKI-A): the shared mesh pipeline (lit /
 //!   unlit, opaque / transparent, three's draw order), used by the terrain;
 //! - [`objects`] (R-CLAUDE-R3D-JEDNOSTKI-A): unit tokens and city models of
-//!   the CPU renderers exported and drawn on the terrain.
+//!   the CPU renderers exported and drawn on the terrain;
+//! - R-CLAUDE-R3D-JEDNOSTKI-B: three r169 Standard / Phong shading,
+//!   `polygonOffset`, colour maps and line loops (city outlines) in
+//!   [`draw`] / [`objects`].
 //!
 //! The pinned `wgpu` crate is re-exported so that tests and follow-up topics
 //! use exactly the version pinned in `Cargo.toml`.
@@ -34,11 +37,13 @@ pub mod offscreen;
 pub mod terrain;
 
 pub use context::GpuContext;
-pub use draw::{render_batches, BatchMaterial, FaceSide, MeshBatch};
+pub use draw::{
+    render_batches, BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading,
+};
 pub use error::GpuError;
 pub use image::RgbaImage;
 pub use lighting::{DirLight, SceneLights};
-pub use objects::{city_batches, render_world, scene_batches, unit_batches};
+pub use objects::{city_batches, city_outline_batches, render_world, scene_batches, unit_batches};
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };

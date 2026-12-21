@@ -14,9 +14,12 @@
 //!   bounding box the frame differs from the terrain-only frame;
 //! - owner colour: the frame is rendered twice, with the web palette and with
 //!   a different palette for both owners; every pixel that changes must be
-//!   explained by an owner-tinted material of the first frame — a Lambert
-//!   colour `sRGB(albedo / π × irradiance(n))` for some normal `n` under the
-//!   reference lights of `gpu_terrain.rs` (±3 per channel), or an unlit
+//!   explained by an owner-tinted material of the first frame — a lit
+//!   colour of its three r169 model (`gpu_reference.rs`, R-CLAUDE-R3D-
+//!   JEDNOSTKI-B: Lambert over all normals; Standard / Phong over all
+//!   normals with the view direction of the pixel's camera ray and, for
+//!   smooth shading, a few `geometryRoughness` values) under the web
+//!   lights (±3 per channel), or an unlit
 //!   transparent ring blended (three `NormalBlending` on sRGB-encoded
 //!   values) over the pixel of the frame drawn without the rings, possibly
 //!   over one other ring (±3) — and both
@@ -24,11 +27,18 @@
 //! - depth: opaque draws are order independent (units before cities and the
 //!   reverse give the same bytes) and the unit on the city hex is in front of
 //!   the city model at its centre;
-//! - determinism: two renders produce byte-identical buffers.
+//! - determinism: two renders produce byte-identical buffers;
+//! - city outlines (R-CLAUDE-R3D-JEDNOSTKI-B): the `cityMapOutline.ts` line
+//!   loops are drawn as segment lists, every changed pixel is an outline
+//!   colour blended over the terrain (±3); the unit and city trees export no
+//!   sprite.
 //!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
+
+#[path = "gpu_reference.rs"]
+mod reference;
 
 use std::collections::HashSet;
 use std::io::Write as _;
@@ -36,19 +46,21 @@ use std::path::PathBuf;
 
 use civ_renderer::camera::CameraController;
 use civ_renderer::gpu::{
-    camera_view_proj_wgpu, city_batches, render_world, unit_batches, GpuContext, GpuError,
-    MeshBatch, RgbaImage,
+    camera_view_proj_wgpu, city_batches, city_outline_batches, render_world, unit_batches,
+    BatchTopology, GpuContext, GpuError, MeshBatch, RgbaImage, Shading,
 };
 use civ_renderer::map_units::MapUnitRenderer;
-use civ_renderer::models::cities::renderer::{City, CityRenderOptions, CityRenderer};
+use civ_renderer::models::cities::outline::CityMapOutlineKind;
+use civ_renderer::models::cities::renderer::{City, CityRenderOptions, CityRenderer, SceneObject};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
 use civ_renderer::pick::terrain::Terrain;
-use civ_renderer::terrain::color::{linear_to_srgb, srgb_to_linear};
+use civ_renderer::terrain::color::linear_to_srgb;
 use civ_renderer::terrain::{
     build_terrain, hash2d, MapDetailQuality, TerrainHex, TerrainInput, TerrainScene,
 };
 use civ_view_model as vm;
+use reference::RefModel;
 
 const MAP_W: u32 = 10;
 const MAP_H: u32 = 8;
@@ -218,6 +230,8 @@ fn unit_dto(id: u64, owner: u64, hex: (i32, i32)) -> vm::UnitViewDto {
 struct Objects {
     units: Vec<MeshBatch>,
     cities: Vec<MeshBatch>,
+    /// City hex outlines (`cityMapOutline.ts` line loops).
+    outlines: Vec<MeshBatch>,
 }
 
 fn objects(hexes: &[TerrainHex], alt: bool) -> Objects {
@@ -250,14 +264,37 @@ fn objects(hexes: &[TerrainHex], alt: bool) -> Objects {
         .collect();
     let col = palette(alt);
     let color_fn = move |owner: i32| col(i64::from(owner));
+    // Outline kinds: the player's own city, and a city of an owner at war
+    // (red outer accent, `cityMapOutline.ts:52-54`).
+    let outline_kind = |owner: i32| {
+        Some(if owner == 0 {
+            CityMapOutlineKind::Player
+        } else {
+            CityMapOutlineKind::War
+        })
+    };
     let opts = CityRenderOptions {
         owner_color_fn: Some(&color_fn),
+        get_map_outline_kind: Some(&outline_kind),
         ..CityRenderOptions::default()
     };
     cities.sync(&list, &opts);
+    // The exported unit and city trees hold no sprite: nothing of them is
+    // left out by the mesh pass.
+    for t in units.tokens() {
+        assert!(t.model.export_gpu(None).sprites.is_empty(), "unit sprite");
+    }
+    for o in cities.scene() {
+        let model = match o {
+            SceneObject::City(c) => &c.model,
+            SceneObject::Outline(c) => &c.model,
+        };
+        assert!(model.export_gpu(None).sprites.is_empty(), "city sprite");
+    }
     Objects {
         units: unit_batches(&units),
         cities: city_batches(&cities),
+        outlines: city_outline_batches(&cities),
     }
 }
 
@@ -346,46 +383,15 @@ fn screen_rect(vp: &[f32; 16], batches: &[MeshBatch], prefix: &str) -> (u32, u32
     (x0, y0, x1, y1)
 }
 
-/// Reference Lambert of `gpu_terrain.rs` (web lights `scene.ts:1670-1697,
-/// 3076`, three r169 Lambert), straight from the web constants.
-fn reference_lambert(albedo: [f64; 3], n: [f64; 3]) -> [f64; 3] {
-    fn lin(hex: u32, i: f64) -> [f64; 3] {
-        [16, 8, 0].map(|s| srgb_to_linear(f64::from((hex >> s) & 255) / 255.0) * i)
-    }
-    fn norm(v: [f64; 3]) -> [f64; 3] {
-        let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-        v.map(|c| c / l)
-    }
-    let ambient = lin(0xffffff, 0.3);
-    let sky = lin(0xffffff, 1.05);
-    let ground = lin(0x88cc88, 1.05);
-    let lights = [
-        (lin(0xfffef0, 1.25), norm([60.0, 100.0, 40.0])),
-        (lin(0xbcd4ff, 0.35), norm([-50.0, 60.0, -30.0])),
-    ];
-    let w = 0.5 * n[1] + 0.5;
-    let mut out = [0.0; 3];
-    for k in 0..3 {
-        let mut irr = ambient[k] + ground[k] + (sky[k] - ground[k]) * w;
-        for (c, d) in &lights {
-            let ndl = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]).clamp(0.0, 1.0);
-            irr += ndl * c[k];
-        }
-        out[k] = albedo[k] / std::f64::consts::PI * irr;
-    }
-    out
-}
-
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn srgb8(linear: f64) -> i32 {
-    (linear_to_srgb(linear).clamp(0.0, 1.0) * 255.0).round() as i32
+    reference::srgb8(linear)
 }
 
 /// Owner-tinted material of the first frame.
 #[derive(Clone, Copy, Debug)]
 enum Tint {
-    /// Lambert albedo (linear) + emissive.
-    Lit([f64; 3], [f64; 3]),
+    /// Lit albedo (linear) + emissive, shading model, smooth shading.
+    Lit([f64; 3], [f64; 3], RefModel, bool),
     /// Unlit transparent colour (sRGB 0..255) and opacity.
     Ring([f64; 3], f64),
 }
@@ -405,10 +411,31 @@ fn owner_tints(web: &Objects, alt: &Objects) -> Vec<(Tint, usize)> {
         }
         let owner = owner_of(&x.label);
         let c = x.colors[0].map(f64::from);
-        if x.material.unlit {
+        let model = match x.material.shading {
+            Shading::Unlit => None,
+            Shading::Lambert => Some(RefModel::Lambert),
+            Shading::Phong {
+                specular,
+                shininess,
+            } => Some(RefModel::Phong(
+                specular.map(f64::from),
+                f64::from(shininess),
+            )),
+            Shading::Standard {
+                metalness,
+                roughness,
+            } => Some(RefModel::Standard(
+                f64::from(metalness),
+                f64::from(roughness),
+            )),
+        };
+        let Some(model) = model else {
             let s = c.map(|v| linear_to_srgb(v).clamp(0.0, 1.0) * 255.0);
             out.push((Tint::Ring(s, f64::from(x.material.opacity)), owner));
-        } else {
+            continue;
+        };
+        let smooth = !x.material.flat && x.normals.len() == x.positions.len();
+        {
             let e = x.material.emissive.map(f64::from);
             let mut seen: Vec<[u32; 3]> = Vec::new();
             for vc in x.vertex_colors.chunks_exact(3) {
@@ -418,11 +445,21 @@ fn owner_tints(web: &Objects, alt: &Objects) -> Vec<(Tint, usize)> {
                 }
                 seen.push(key);
                 let albedo = [0, 1, 2].map(|k| c[k] * f64::from(vc[k]));
-                out.push((Tint::Lit(albedo, e), owner));
+                out.push((Tint::Lit(albedo, e, model, smooth), owner));
             }
         }
     }
     out
+}
+
+/// Unit view direction (surface → camera) of pixel (x, y): minus the camera
+/// ray through the pixel centre.
+fn view_dir(x: u32, y: u32) -> [f64; 3] {
+    let m = camera().matrices(f64::from(WIDTH), f64::from(HEIGHT));
+    let nx = (f64::from(x) + 0.5) / f64::from(WIDTH) * 2.0 - 1.0;
+    let ny = 1.0 - (f64::from(y) + 0.5) / f64::from(HEIGHT) * 2.0;
+    let d = m.ray_from_ndc(nx, ny).direction;
+    [-d.x, -d.y, -d.z]
 }
 
 fn owner_of(label: &str) -> usize {
@@ -518,25 +555,27 @@ fn units_and_cities_drawn_in_owner_colours() {
         .iter()
         .map(|&(t, owner)| {
             let set = match t {
-                Tint::Lit(albedo, e) => {
+                Tint::Lit(albedo, e, RefModel::Lambert, _) => {
                     let mut v: Vec<[i32; 3]> = dirs
                         .iter()
                         .map(|&n| {
-                            let l = reference_lambert(albedo, n);
-                            [0, 1, 2].map(|k| srgb8(l[k] + e[k]))
+                            let l = reference::shade(RefModel::Lambert, albedo, e, n, n);
+                            [0, 1, 2].map(|k| srgb8(l[k]))
                         })
                         .collect();
                     v.sort_unstable();
                     v.dedup();
                     v
                 }
-                Tint::Ring(..) => Vec::new(),
+                // View dependent: searched per pixel below.
+                Tint::Lit(..) | Tint::Ring(..) => Vec::new(),
             };
             (set, t, owner)
         })
         .collect();
     let mut changed = 0usize;
     let mut explained = 0usize;
+    let mut specular_hits = 0usize;
     let mut per_owner = [0usize; 2];
     let mut unexplained: Vec<(u32, u32, [u8; 4])> = Vec::new();
     for y in 0..HEIGHT {
@@ -548,8 +587,9 @@ fn units_and_cities_drawn_in_owner_colours() {
             changed += 1;
             let got = [i32::from(p[0]), i32::from(p[1]), i32::from(p[2])];
             let dst = pixel(&under_rings, x, y);
-            let hit = lit_sets.iter().find(|(set, t, _)| match *t {
-                Tint::Lit(..) => set.iter().any(|&s| close(s, got)),
+            let cheap = lit_sets.iter().find(|(set, t, _)| match *t {
+                Tint::Lit(_, _, RefModel::Lambert, _) => set.iter().any(|&s| close(s, got)),
+                Tint::Lit(..) => false,
                 Tint::Ring(src, a) => {
                     let d = [0, 1, 2].map(|k| f64::from(dst[k]));
                     // One ring over the opaque frame, or over another ring
@@ -565,6 +605,40 @@ fn units_and_cities_drawn_in_owner_colours() {
                         })
                 }
             });
+            // Phong / Standard: view direction = the camera ray of the
+            // pixel, normal searched over the sphere; smooth shading adds
+            // three's `geometryRoughness` (screen derivative of the normal),
+            // searched over a few values.
+            let hit = cheap.or_else(|| {
+                let v = view_dir(x, y);
+                let found = lit_sets.iter().find(|(_, t, _)| match *t {
+                    Tint::Lit(albedo, e, model @ RefModel::Standard(m, r), smooth) => {
+                        let extra: &[f64] = if smooth {
+                            &[0.0, 0.03, 0.06, 0.1, 0.15, 0.25, 0.4]
+                        } else {
+                            &[0.0]
+                        };
+                        let _ = model;
+                        extra.iter().any(|&g| {
+                            reference::best_over_normals(
+                                RefModel::Standard(m, r + g),
+                                albedo,
+                                e,
+                                v,
+                                got,
+                            ) <= TOLERANCE
+                        })
+                    }
+                    Tint::Lit(albedo, e, model @ RefModel::Phong(..), _) => {
+                        reference::best_over_normals(model, albedo, e, v, got) <= TOLERANCE
+                    }
+                    Tint::Lit(..) | Tint::Ring(..) => false,
+                });
+                if found.is_some() {
+                    specular_hits += 1;
+                }
+                found
+            });
             if let Some((_, _, owner)) = hit {
                 explained += 1;
                 per_owner[*owner] += 1;
@@ -575,7 +649,8 @@ fn units_and_cities_drawn_in_owner_colours() {
     }
     report(&format!(
         "GPU UNITS: {changed} owner-tinted pixels, {explained} explained by the reference \
-         (owner 0: {}, owner 1: {}); {} tinted materials; first unexplained: {unexplained:?}",
+         (owner 0: {}, owner 1: {}; {specular_hits} by the Phong / Standard reference); \
+         {} tinted materials; first unexplained: {unexplained:?}",
         per_owner[0],
         per_owner[1],
         tints.len()
@@ -677,4 +752,68 @@ fn objects_render_deterministically() {
     let a = render(&ctx, &terrain, &all);
     let b = render(&ctx, &terrain, &all);
     assert!(a.data == b.data, "two renders must be byte-identical");
+}
+
+#[test]
+fn city_outlines_drawn_as_line_loops() {
+    let Some(ctx) = context_or_skip("outlines") else {
+        return;
+    };
+    let hexes = fixture_hexes();
+    let terrain = terrain_scene(&hexes);
+    let web = objects(&hexes, false);
+    // `buildCityMapOutline`: two transparent line loops per city,
+    // `depthWrite: false`, `renderOrder = 12`.
+    assert_eq!(web.outlines.len(), 2 * CITY_HEXES.len());
+    for b in &web.outlines {
+        assert_eq!(b.topology, BatchTopology::Lines, "{}", b.label);
+        assert!(b.indices.len() >= 12 && b.indices.len() % 2 == 0);
+        assert!(b.material.shading.is_unlit() && b.material.transparent);
+        assert!(!b.material.depth_write);
+        assert_eq!(b.render_order, 12);
+    }
+    let bare = render(&ctx, &terrain, &[]);
+    let frame = render(&ctx, &terrain, &web.outlines);
+    let srcs: Vec<([f64; 3], f64)> = web
+        .outlines
+        .iter()
+        .map(|b| {
+            (
+                b.colors[0].map(|v| linear_to_srgb(f64::from(v)).clamp(0.0, 1.0) * 255.0),
+                f64::from(b.material.opacity),
+            )
+        })
+        .collect();
+    let (mut changed, mut explained) = (0usize, 0usize);
+    let mut unexplained = Vec::new();
+    for y in 0..HEIGHT {
+        for x in 0..WIDTH {
+            let p = pixel(&frame, x, y);
+            let d = pixel(&bare, x, y);
+            if p == d {
+                continue;
+            }
+            changed += 1;
+            let got = [i32::from(p[0]), i32::from(p[1]), i32::from(p[2])];
+            let dst = [0, 1, 2].map(|k| f64::from(d[k]));
+            // One outline over the terrain, or (where the inner and outer
+            // loops of a hex touch) one over the other.
+            let one = |d: [f64; 3]| srcs.iter().any(|&(src, a)| close(blend(src, a, d), got));
+            let two = || {
+                srcs.iter()
+                    .any(|&(s2, a2)| one(blend(s2, a2, dst).map(f64::from)))
+            };
+            if one(dst) || two() {
+                explained += 1;
+            } else if unexplained.len() < 8 {
+                unexplained.push((x, y, p));
+            }
+        }
+    }
+    report(&format!(
+        "GPU UNITS: outlines: {changed} pixels changed, {explained} are an outline colour \
+         blended over the terrain; first unexplained: {unexplained:?}"
+    ));
+    assert!(changed >= 100, "outlines drawn");
+    assert_eq!(explained, changed);
 }
