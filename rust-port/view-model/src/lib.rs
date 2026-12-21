@@ -64,5 +64,7 @@ pub use territory_ranges_view::{
     territory_ranges_dto, BorderEdgeDto, OwnerBorderEdgesDto, TerritoryFogFilter,
     TerritoryNodeInput, TerritoryNodeOrder, TerritoryRangesDto,
 };
-pub use units::{StackViewDto, StackVitalsDto, UnitViewDto};
-pub use validate::{validate_map, ViewError};
+pub use units::{
+    FieldPowerDto, FieldPowerQueryDto, StackViewDto, StackVitalsDto, UnitFieldPowerDto, UnitViewDto,
+};
+pub use validate::{validate_field_power, validate_map, ViewError};

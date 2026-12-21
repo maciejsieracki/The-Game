@@ -91,3 +91,41 @@ pub struct StackViewDto {
     /// Representative → whole-stack vitals.
     pub vitals_by_rep_id: Vec<(UnitId, StackVitalsDto)>,
 }
+
+/// Field power of one unit (web `PowerBreakdown`, `game/unit-power.ts:90-109` @ `07d2fbd72`; frontend
+/// type `FieldPowerDto` in `viewmodel/types.ts`): the three numbers of the "Moc pola" line of the unit
+/// tooltip (`ui/hexContextTooltip.ts:827-857`: "Atak A · Obrona D · Razem T"). Each value is rounded to one
+/// decimal place by the producer (`round1`).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FieldPowerDto {
+    /// Attack part (`attack`).
+    pub attack: f64,
+    /// Defence part (`defense`).
+    pub defense: f64,
+    /// Sum of both parts, rounded once (`total`, not `attack + defense` of the rounded values).
+    pub total: f64,
+}
+
+/// Field power of one unit of a queried stack.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct UnitFieldPowerDto {
+    /// Unit asked for (`RuntimeUnit.id`).
+    pub unit_id: UnitId,
+    /// Its field power.
+    pub power: FieldPowerDto,
+}
+
+/// Answer of the bridge query for the field power of units (a unit or the members of a stack).
+/// `units` keeps the order of the request (D-DTO-5) and has one entry per requested id.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FieldPowerQueryDto {
+    /// One entry per requested unit, in request order.
+    pub units: Vec<UnitFieldPowerDto>,
+}
+
+// Every value is finite (checked by `validate::validate_field_power`), so equality is total; `Eq` lets
+// the bridge response keep its `Eq` derive (same convention as the render payload wrappers).
+impl Eq for FieldPowerQueryDto {}

@@ -184,6 +184,20 @@ fn is_ring_hex(s: &str) -> bool {
             .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(c))
 }
 
+/// Checks a field power answer: every number of every entry is finite.
+///
+/// # Errors
+/// [`ViewError::NonFinite`] with the JSON path of the first offending number.
+pub fn validate_field_power(q: &crate::units::FieldPowerQueryDto) -> Check {
+    for (i, u) in q.units.iter().enumerate() {
+        let p = |name: &str| format!("units[{i}].power.{name}");
+        finite(|| p("attack"), u.power.attack)?;
+        finite(|| p("defense"), u.power.defense)?;
+        finite(|| p("total"), u.power.total)?;
+    }
+    Ok(())
+}
+
 /// Checks the static map.
 ///
 /// # Errors
