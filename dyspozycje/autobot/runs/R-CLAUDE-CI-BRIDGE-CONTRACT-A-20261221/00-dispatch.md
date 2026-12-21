@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-CI-BRIDGE-CONTRACT-A-20261221 (SONNET; mała naprawa testu, część A; B = odczyt CI po pushu)
+BAZA: wip po CI-ODCZYT-5. CI rust-engine.yml czerwone (Linux+Windows) tylko przez 1 test: rust-port/engine/tests/bridge_contract.rs:1520 `tauri_shell_wires_the_same_command_and_event_contract` oczekuje literału `generate_handler![engine_command, render_session]`, a src-tauri/src/lib.rs:301-306 ma 4 komendy po I18N-JEZYK-A (10e5afeb5): + settings::get_language_setting, settings::set_language_setting.
+GOAL: zaktualizować asercję tak, by sprawdzała kontrakt sensownie (komendy engine_command i render_session nadal obecne; komendy ustawień jawnie dozwolone/wyliczone; odporność na formatowanie wielolinijkowe makra), bez osłabiania sensu testu (linia 1519 count==2 dla kontraktu silnika zostaje, jeśli prawdziwa). Nie zmieniaj src-tauri.
+TESTY: przed/po `cargo test --test bridge_contract` (32/32), pełny cargo test engine (CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/bridge-target, usuń po bramce), fmt, clippy -D warnings, diff --check.
+ALLOWLISTA: rust-port/engine/tests/bridge_contract.rs, dyspozycje/autobot/runs/R-CLAUDE-CI-BRIDGE-CONTRACT-A-20261221/**.
+KOD po angielsku. ZAKAZY: push, PR, merge.
