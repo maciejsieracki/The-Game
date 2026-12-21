@@ -1,0 +1,11 @@
+STATUS: PASS-WITH-NOTES
+DOMAIN: GAME
+TEMAT: R-CLAUDE-DATA-ID-A-20261221
+GOAL: pole `id` (angielski snake_case ASCII, unikalne w typie) dla jednostek, technologii, cywilizacji, surowców, epok, ustrojów, religii + entity-ids.json jako jedno źródło; silnik bez zmiany logiki
+ZMIANY/COMMIT: 94a26e88fe5669291e81c66ff2ae153bafffd076 (gałąź claude-wip/data-id-a). Nowe: rust-port/engine/data/entity-ids.json, src/data/entity_ids.rs (+ mod.rs), tests/data_entity_ids.rs. Zmienione: data/tech.json (+32 id), resources.json (+15), society-params.json (+9 religii); struktury Technologia, ResourceItem, SocietyParamsReligieCywilizacji, UnitRecord, CywilizacjeItem przyjmują `id: Option<String>`; tests/data_compliance.rs i tests/data_loader.rs (po 1 filtr pomijający entity-ids.json w liczeniu plików katalogu, poza allowlistą, wymuszone ścieżką entity-ids.json wskazaną w dispatchu).
+TESTY: PRZED: data_compliance 40 ok, data_loader 14 ok. PO: data_compliance 40, data_loader 14, data_entity_ids 10 ok; pełny cargo test engine --locked --no-fail-fast: 4650 passed, 0 failed, 2 ignored; clippy --all-targets -D warnings czysty; fmt --check, diff --check OK; engine/tests/*_vectors bez zmian (git diff pusty, G3).
+BLOKADY: brak techniczny. Pierwsza próba (id w units.json i civs.json) dała 19 FAILED: bajty units.json/civs.json są przypięte skrótami FNV do wektorów weba (p6_1d_city_names, p6_1d_civ_bonuses, p6_1e_civ_matrix: dataFnv) i wektory z wierszami Technologia/UnitRecord bez id nie parsowały się. Dlatego: id w units.json i civs.json NIE ma w pliku (tylko w entity-ids.json: 75 jednostek, 15 cywilizacji; kolizje rozstrzygnięte slinger/slinger_huaraca, javelineer/javelineer_estolica), a pole `id` w strukturach jest Option. Epoki (stone/bronze/iron) tylko w mapowaniu: citizen-resource-upkeep.json nie oznaczono, bo test p6_repin_ekonomia_e_citizen.rs buduje strukturę literałem (poza allowlistą). Ustroje: dane silnika nie mają encji, tabela `governments` pusta. Religie: 15 w mapowaniu, 9 rekordów w society-params niesie id.
+DECYZJA DO WŁAŚCICIELA (G3): wpisanie id do units.json/civs.json wymaga regeneracji skrótów dataFnv w wektorach weba (tych wektorów dispatch zakazuje ruszać). Do czasu decyzji B używa entity-ids.json.
+RUNDY: 1/5
+NASTĘPNY KROK: Evaluator
+DEPLOY/PUSH: NIE WYKONANO
