@@ -1,0 +1,16 @@
+2026-12-21T23:09:48.489Z webdriver session 4f90d559-a602-4b34-bb9a-3c0698ded2a9
+2026-12-21T23:09:49.792Z uchwyty webview: ["page-4807D1A9-9610-4621-8837-88B04E01DA0B","page-0231A11A-7A84-4E60-BD69-FD2C9699473A"] main=page-0231A11A-7A84-4E60-BD69-FD2C9699473A
+2026-12-21T23:09:49.902Z PRZED: {"disabled":true,"view":"2d","text":"3D view"} get_map_view={"ok":{"available":false,"view":"2d","stored":null}} map3d={"mapped":false,"focused":false,"w":1280,"h":800}
+2026-12-21T23:09:49.991Z zrzut 00-przed.png md5=a6d0119372ae3170fb4ff1e1e2a73f19
+2026-12-21T23:09:50.080Z create_session: {"ok":{"contractVersion":1,"requestId":"proba-gpu3d-1","result":{"kind":"state","state":{"params":{"speed":"Normalna","mapDetailQualityLabel":"Średnia","landFractionPercent":30,"mapQuality":"medium","
+2026-12-21T23:09:55.656Z klik -> 3D (wstępny): przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d={"mapped":false,"focused":false,"w":1280,"h":800}
+2026-12-21T23:09:57.235Z klik -> 2D: przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d={"mapped":false,"focused":false,"w":1280,"h":800}
+2026-12-21T23:09:58.816Z klik -> 3D: przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d={"mapped":false,"focused":false,"w":1280,"h":800}
+2026-12-21T23:09:58.900Z zrzut 01-po-3d.png md5=a6d0119372ae3170fb4ff1e1e2a73f19
+2026-12-21T23:09:58.957Z close-sent 2097186
+2026-12-21T23:10:00.600Z po zamknięciu: {"map3d":null,"toggle":{"disabled":true,"view":"2d","text":"3D view"},"events":[],"mapView":{"ok":{"available":false,"view":"2d","stored":null}}}
+2026-12-21T23:10:02.260Z klik -> 3D (do wejścia): przycisk={"disabled":true,"view":"2d","text":"3D view"} map3d=null
+2026-12-21T23:10:02.263Z BŁĄD: Error: /session/4f90d559-a602-4b34-bb9a-3c0698ded2a9/window: {"error":"no such window","message":"","stacktrace":""}
+    at j (file:///tmp/claude-0/s/652261097068/op-nat2-wt/src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.mjs:16:243)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///tmp/claude-0/s/652261097068/op-nat2-wt/src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.mjs:65:3
