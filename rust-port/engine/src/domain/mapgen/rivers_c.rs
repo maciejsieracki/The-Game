@@ -1,3 +1,21 @@
-//! Szkielet P6.M00 (pusty). Temat wlasciciel: R-RUSTPORT-P6-M07C-RZEKI-C-DOPLYWY-SREDNIE-Q1.
-//! Zakres web (P6-25 §6): gen-helpers.ts:7250-8337.
-//! Zadnego kodu w M00; kolejne tematy edytuja wylacznie swoje pliki.
+//! P6.M07C (czesc A): rzeki C - dopływy średnie, finalizacja ścieżek, zawijanie przy ujściu.
+//! Temat wlasciciel: R-CLAUDE-MAPGEN-M07C-A-20261221 (A), M07C-B (reszta zakresu).
+//! Zakres web (P6-25 §6): gen-helpers.ts:7250-8337 (numery linii wg pinu `07d2fbd72`;
+//! nazwy funkcji jednoznacznie wskazuja kod, numery w komentarzach funkcji to linie pinu).
+//!
+//! PODZIAL A/B (odczytany z pinu, wg granic funkcji):
+//! - A (to, co tu): `syncRiverEdgeBonusHexes` (:7405) .. `localMainFlowDirAt` (:7779-7787),
+//!   bez funkcji juz portowanych w M07B (`canReceiveRiverYieldMark`..`markRiverTransitEdgesOnPath`
+//!   :7273-7404 => `rivers_b::edges`) i P4-1B-Q2 (`trimMediumTailAlongMain` :7623,
+//!   `trimMediumRenderPathAtMain` :8194 => `rivers_a::render_trim`).
+//! - B: `finalizeTributaryPath` (:7580; zalezy od `networkDownstreamNeighbor` :8249 z B i od
+//!   `buildOceanReachableRiverHexKeys` :8594 z M07D), `mediumPathEndHasRiverJunction` (:7789)
+//!   i cala reszta az do :8337.
+
+/// Sync bonusu krawedzi, znakowanie sciezki, przycinanie pierscieni, finalizacja nurtu glownego
+/// i dopływu (czesc bez zaleznosci od B/D) - gen-helpers.ts:7405-7621.
+pub mod path;
+/// Wybor kierunku prostopadlego do nurtu i lokalny kierunek nurtu - gen-helpers.ts:7739-7787.
+pub mod perp;
+/// Zawijanie (oxbow 1-heks) przy ujsciu / odgalezieniu sredniej - gen-helpers.ts:7639-7737.
+pub mod wrap;
