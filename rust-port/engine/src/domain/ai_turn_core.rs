@@ -39,6 +39,11 @@ use crate::data::terrain_map::parse_terrain_yields;
 use crate::data::units_combat::parse_units;
 use crate::domain::ai_move_range::farthest_step_within_budget;
 use crate::domain::ai_turn::AiCommand;
+use crate::domain::building_costs::p6_7b::{
+    can_afford_building_stock, scale_cost_by_epoch, unit_stock_cost, BuildingStockSource,
+    EpochInput, StockRecord, UnitStockCostSource,
+};
+use crate::domain::diplomacy::is_relation_at_war;
 use crate::domain::pathfinding::ruch_jednostek::{
     build_move_occupancy, compute_path, compute_reachable_occ, end_blocked_keys, hex_distance,
     terrain_move_cost, Klucz, RuchJednostka, RuchMapa,
@@ -51,6 +56,7 @@ use crate::domain::production_units::{
     UnitRow,
 };
 use crate::domain::territory::{is_in_territory, CityNode};
+use crate::domain::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
 use crate::domain::{CityId, PlayerId};
 
 const SCOUT_TYPE_ID: &str = "Zwiadowca";
@@ -111,6 +117,31 @@ struct CoreData {
     unit_rows: Vec<UnitReplaceRow>,
     /// Kolejnosc `data.buildings`: (id, grupa, kosztBudowy).
     buildings: Vec<(String, String, f64)>,
+    /// Web `buildingStockCost(def)` per id budynku (FALA2 + mnoznik ery wejscia).
+    building_stock: HashMap<String, StockRecord>,
+    /// Web `unitStockCost(def)` per nazwa jednostki.
+    unit_stock: HashMap<String, StockRecord>,
+    /// Web `Object.keys(unitStockCost) + Object.keys(unitRecruitUpkeepReserve)` w kolejnosci wstawiania JS.
+    unit_deficit_keys: HashMap<String, Vec<String>>,
+}
+
+/// Web `stripDiacriticsLower` dla nazw surowcow z `units.json` (Drewno, Brąz, Żelazo): NFD usuwa ogonki
+/// i kropki; `ł` nie ma rozkladu NFD, wiec zostaje (jak w JS).
+fn strip_diacritics_lower(text: &str) -> String {
+    text.trim()
+        .chars()
+        .map(|c| match c {
+            'ą' | 'Ą' => 'a',
+            'ć' | 'Ć' => 'c',
+            'ę' | 'Ę' => 'e',
+            'ń' | 'Ń' => 'n',
+            'ó' | 'Ó' => 'o',
+            'ś' | 'Ś' => 's',
+            'ź' | 'Ź' | 'ż' | 'Ż' => 'z',
+            other => other,
+        })
+        .collect::<String>()
+        .to_lowercase()
 }
 
 fn non_empty(text: &str) -> Option<String> {
@@ -163,6 +194,76 @@ fn core_data() -> &'static CoreData {
                 zastap_specjalnie: Some(u.zastap_specjalnie.clone()),
             })
             .collect();
+        let building_stock = buildings
+            .iter()
+            .map(|b| {
+                let raw = b.koszt_surowce.as_ref().map(|k| {
+                    let mut map: std::collections::BTreeMap<String, Option<f64>> =
+                        std::collections::BTreeMap::new();
+                    for (key, value) in [
+                        ("drewno", k.drewno),
+                        ("kamien", k.kamien),
+                        ("cegla", k.cegla),
+                    ] {
+                        if let Some(v) = value {
+                            map.insert(key.to_owned(), Some(v as f64));
+                        }
+                    }
+                    map
+                });
+                let source = BuildingStockSource {
+                    epoka_wejscia: Some(b.epoka_wejscia as f64),
+                    koszt_surowce: raw,
+                };
+                (
+                    b.id.clone(),
+                    crate::domain::building_costs::p6_7b::building_stock_cost(Some(&source)),
+                )
+            })
+            .collect();
+        let units = parse_units().expect("embedded units.json must parse");
+        let mut unit_stock = HashMap::new();
+        let mut unit_deficit_keys = HashMap::new();
+        for u in &units {
+            let epoch = EpochInput::Text(u.epoka.clone());
+            let source = UnitStockCostSource {
+                jednostka: Some(u.jednostka.clone()),
+                typ: Some(u.typ.clone()),
+                epoka: epoch.clone(),
+                surowiec: u.surowiec.clone(),
+                surowiec_ilosc: Some(u.surowiec_ilosc as f64),
+            };
+            let cost = unit_stock_cost(Some(&source));
+            // Kolejnosc kluczy JS: najpierw surowiec jednostki, potem `kon` (jezdne).
+            let mut keys: Vec<String> = Vec::new();
+            if let Some(name) = u.surowiec.as_deref() {
+                let key = strip_diacritics_lower(name);
+                if cost.contains_key(&key) && !keys.contains(&key) {
+                    keys.push(key);
+                }
+            }
+            for key in cost.keys() {
+                if !keys.contains(key) {
+                    keys.push(key.clone());
+                }
+            }
+            // `unitRecruitUpkeepReserve` (1 tura) = `unitResourceUpkeep`: klucz z nazwy surowca utrzymania.
+            if let Some(name) = u.utrzymanie_surowiec.as_deref() {
+                let trimmed = name.trim();
+                if !trimmed.is_empty()
+                    && trimmed != "-"
+                    && u.utrzymanie_surowiec_ilosc > 0
+                    && scale_cost_by_epoch(u.utrzymanie_surowiec_ilosc as f64, &epoch) > 0.0
+                {
+                    let key = strip_diacritics_lower(trimmed);
+                    if !key.is_empty() && !keys.contains(&key) {
+                        keys.push(key);
+                    }
+                }
+            }
+            unit_stock.insert(u.jednostka.clone(), cost);
+            unit_deficit_keys.insert(u.jednostka.clone(), keys);
+        }
         CoreData {
             building_rows,
             unit_rows,
@@ -170,6 +271,9 @@ fn core_data() -> &'static CoreData {
                 .iter()
                 .map(|b| (b.id.clone(), b.grupa.clone(), b.koszt_budowy as f64))
                 .collect(),
+            building_stock,
+            unit_stock,
+            unit_deficit_keys,
         }
     })
 }
@@ -221,6 +325,12 @@ struct Ctx<'a> {
     /// Web `poziomTrudnosci` (1..=3) z etykiety trudnosci sesji.
     level: u8,
     praca: f64,
+    /// Web `opts.canAfford` podane (`main.ts:41124`): bramka budzetowa surowcow panstwa w `chooseCityProduction`.
+    can_afford_gate: bool,
+    /// Web `empireEpochForOwner(owner)` (numer epoki: kamien 1, braz 2, zelazo 3).
+    epoch: f64,
+    /// Wlasciciele, z ktorymi ten AI jest w stanie `wojna` (web `canEngageOwner`).
+    war_owners: Vec<i64>,
 }
 
 fn difficulty_level(label: &str) -> u8 {
@@ -245,9 +355,29 @@ fn dist(aq: i32, ar: i32, bq: i32, br: i32) -> i64 {
 }
 
 impl<'a> Ctx<'a> {
-    fn new(state: &'a PlayableState, owner: PlayerId) -> Self {
+    fn new(state: &'a PlayableState, owner: PlayerId, can_afford_gate: bool) -> Self {
         let raw = i64::try_from(owner.get()).expect("PlayerId miesci sie w i64");
+        let facts = owner_era_facts(state);
+        let epoch = empire_epoch_for_owner(raw, &facts, game_start_era(&state.params.epoch_id))
+            .map_or_else(|_| game_start_era(&state.params.epoch_id), |(era, _)| era);
+        let mut war_owners: Vec<i64> = Vec::new();
+        for player in &state.players {
+            if player.id == owner {
+                continue;
+            }
+            let at_war = state
+                .war
+                .diplomacy
+                .relation(owner, player.id)
+                .is_some_and(is_relation_at_war);
+            if at_war {
+                war_owners.push(i64::try_from(player.id.get()).expect("PlayerId miesci sie w i64"));
+            }
+        }
         Self {
+            can_afford_gate,
+            epoch,
+            war_owners,
             state,
             owner: raw,
             owner_id: owner,
@@ -358,7 +488,7 @@ impl<'a> Ctx<'a> {
             .map(|c| c.is_capital);
         let data = core_data();
         let ctx = ProductionAvailabilityCtx {
-            epoch: 1.0,
+            epoch: self.epoch,
             building_level: f64::NAN,
             built_building_ids: &built,
             production_queue: &queue,
@@ -382,6 +512,167 @@ impl<'a> Ctx<'a> {
             out.insert(item.nazwa.clone());
         }
         out
+    }
+
+    /// Web `ownerResourceStockAll(cities, owner)`: suma `City.surowce` miast wlasciciela (wartosci skonczone).
+    fn owner_pool(&self) -> StockRecord {
+        let mut pool = StockRecord::new();
+        for city in self.cities.iter().filter(|c| c.owner == self.owner) {
+            let Some(stock) = self.state.economy.city_stock.get(&city.id) else {
+                continue;
+            };
+            for (key, value) in stock {
+                if value.is_finite() {
+                    *pool.entry(key.clone()).or_insert(0.0) += *value;
+                }
+            }
+        }
+        pool
+    }
+
+    /// Web `opts.canAfford(cityId, id)` (`main.ts:41124`): budynek -> `buildingStockCost`, jednostka ->
+    /// `canAffordUnitRecruitFull` (= `unitStockCost`); nieznana pozycja = stac.
+    fn can_afford_item(&self, pool: &StockRecord, id: &str) -> bool {
+        let data = core_data();
+        if let Some(cost) = data.building_stock.get(id) {
+            return cost.is_empty() || can_afford_building_stock(Some(pool), cost);
+        }
+        match data.unit_stock.get(id) {
+            Some(cost) => can_afford_building_stock(Some(pool), cost),
+            None => true,
+        }
+    }
+
+    /// Web `boostCandidatesForResourceDeficits` (`ai.ts:2750`).
+    fn boost_for_deficits(
+        candidates: &mut Vec<(String, f64)>,
+        deficit_keys: &[String],
+        built: &[String],
+        economy: f64,
+    ) {
+        for key in deficit_keys {
+            let ids: &[&str] = match key.as_str() {
+                "drewno" => &["stolarnia"],
+                "glina" => &["garncarnia", "cegielnia"],
+                "kamien" => &["kamieniarski"],
+                "ruda" => &["kuznia"],
+                "cegla" => &["cegielnia"],
+                "braz" => &["odlewnia_brazu"],
+                "zelazo" => &["odlewnia_zelaza"],
+                "stal" => &["wielka_odlewnia"],
+                "ceramika" => &["garncarnia"],
+                _ => &[],
+            };
+            for id in ids {
+                if built.iter().any(|b| b == id) {
+                    continue;
+                }
+                if let Some(entry) = candidates.iter_mut().find(|c| c.0 == *id) {
+                    entry.1 += 85.0;
+                } else {
+                    candidates.push(((*id).to_owned(), 200.0 + economy));
+                }
+            }
+        }
+    }
+
+    /// Web `ai.ts:2335-2377`: priorytet konwerterow (cegla/braz/zelazo/stal) przed konsumentami, gdy brak
+    /// konwertera i brak zapasu.
+    fn converter_priority(
+        &self,
+        candidates: &mut Vec<(String, f64)>,
+        built: &[String],
+        pool: &StockRecord,
+    ) {
+        let data = core_data();
+        let pairs: [(&str, &str, &[&str]); 4] = [
+            ("cegla", "cegielnia", &[]),
+            (
+                "braz",
+                "odlewnia_brazu",
+                &["odlewnia_brazu", "odlewnia_zelaza", "wielka_odlewnia"],
+            ),
+            (
+                "zelazo",
+                "odlewnia_zelaza",
+                &["odlewnia_zelaza", "wielka_odlewnia"],
+            ),
+            ("stal", "wielka_odlewnia", &["wielka_odlewnia"]),
+        ];
+        for (resource, converter, alternatives) in pairs {
+            if alternatives.iter().any(|id| built.iter().any(|b| b == id)) {
+                continue;
+            }
+            let Some(consumer_idx) = candidates.iter().position(|c| {
+                c.0 != converter
+                    && data
+                        .building_stock
+                        .get(&c.0)
+                        .and_then(|cost| cost.get(resource))
+                        .is_some_and(|amount| *amount > 0.0)
+            }) else {
+                continue;
+            };
+            let consumer_id = candidates[consumer_idx].0.clone();
+            let consumer_score = candidates[consumer_idx].1;
+            if self.can_afford_item(pool, &consumer_id) {
+                continue;
+            }
+            if let Some(entry) = candidates.iter_mut().find(|c| c.0 == converter) {
+                entry.1 = entry.1.max(consumer_score + 1.0);
+            } else {
+                candidates.push((converter.to_owned(), consumer_score + 1.0));
+            }
+            candidates[consumer_idx].1 = consumer_score - 1.0;
+        }
+    }
+
+    /// Web `collectMilitaryRecruitStockDeficits` + `expandRecruitResourceKeys` (`ai.ts:2741-2790`).
+    fn recruit_stock_deficits(
+        &self,
+        candidates: &[(String, f64)],
+        allowed: &HashSet<String>,
+        pool: &StockRecord,
+        building_ids: &HashSet<&str>,
+    ) -> Vec<String> {
+        let data = core_data();
+        let mut keys: Vec<String> = Vec::new();
+        for (id, _) in candidates {
+            if building_ids.contains(id.as_str()) || is_civilian_name(id) {
+                continue;
+            }
+            if !allowed.contains(id) {
+                continue;
+            }
+            if self.can_afford_item(pool, id) {
+                continue;
+            }
+            if let Some(unit_keys) = data.unit_deficit_keys.get(id) {
+                for key in unit_keys {
+                    if !keys.contains(key) {
+                        keys.push(key.clone());
+                    }
+                }
+            }
+        }
+        let mut expanded: Vec<String> = Vec::new();
+        for key in keys {
+            if !expanded.contains(&key) {
+                expanded.push(key.clone());
+            }
+            let upstream: &[&str] = match key.as_str() {
+                "braz" => &["ruda", "ruda_cyny"],
+                "zelazo" => &["ruda_zelaza"],
+                "cegla" => &["glina", "drewno"],
+                _ => &[],
+            };
+            for up in upstream {
+                if !expanded.iter().any(|e| e == up) {
+                    expanded.push((*up).to_owned());
+                }
+            }
+        }
+        expanded
     }
 
     /// Web `computeMajorAiEarlyGame`.
@@ -561,6 +852,16 @@ impl<'a> Ctx<'a> {
             }
         }
 
+        // Web `opts.canAfford` (ai.ts:2335-2377, 2380-2390): konwertery przed konsumentami i deficyty rekrutacji.
+        let pool = self.owner_pool();
+        if self.can_afford_gate {
+            self.converter_priority(&mut candidates, &built, &pool);
+            let gap = self.recruit_stock_deficits(&candidates, &allowed, &pool, &building_ids);
+            if !gap.is_empty() {
+                Self::boost_for_deficits(&mut candidates, &gap, &built, economy);
+            }
+        }
+
         // available = bez juz zbudowanych budynkow, tylko dozwolone
         let mut available: Vec<(String, f64)> = candidates
             .into_iter()
@@ -616,6 +917,13 @@ impl<'a> Ctx<'a> {
         }
         // Sortowanie stabilne malejaco (JS `Array.prototype.sort`).
         available.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        if self.can_afford_gate {
+            // Web ai.ts:2461-2465: najlepsza pozycja, na ktora stac panstwo; brak = oszczednosc (None).
+            return available
+                .into_iter()
+                .find(|(id, _)| self.can_afford_item(&pool, id))
+                .map(|(id, _)| id);
+        }
         Some(available[0].0.clone())
     }
 
@@ -627,7 +935,7 @@ impl<'a> Ctx<'a> {
         }
         let min_pop = self.colonization_min_pop();
         let ready = my.iter().any(|c| c.pop >= min_pop);
-        let aggressive = 1 <= AI_COLONIZATION_AGGRESSIVE_ERA_MAX && ready;
+        let aggressive = self.epoch <= f64::from(AI_COLONIZATION_AGGRESSIVE_ERA_MAX) && ready;
         if aggressive || (self.free_city_states() == 0 && ready) {
             return false;
         }
@@ -876,14 +1184,85 @@ impl<'a> Ctx<'a> {
         None
     }
 
+    /// Web `isEnemyNearOwnTerritory(q, r, myCities, map, 8)` (`ai.ts:3283`): wrog (miasto) w promieniu 8 heksow od
+    /// obszaru terytorium wlasnych miast (heksy mapy w promieniu `radius + 8` od miasta, lub samo miasto w 8).
+    fn enemy_near_own_territory(&self, q: i32, r: i32, my: &[&CCity]) -> bool {
+        const MAX_DIST: i64 = 8;
+        for city in my {
+            let node = CityNode::city(city.q, city.r, f64::from(city.pop));
+            let radius = crate::domain::terrain::city_territory_radius(&node) as i64;
+            let reach = radius + MAX_DIST;
+            for dq in -reach..=reach {
+                for dr in (-reach).max(-dq - reach)..=reach.min(-dq + reach) {
+                    let hq = city.q + dq as i32;
+                    let hr = city.r + dr as i32;
+                    if self.mapa.get((hq, hr)).is_none() {
+                        continue;
+                    }
+                    if dist(q, r, hq, hr) <= MAX_DIST {
+                        return true;
+                    }
+                }
+            }
+        }
+        my.iter().any(|c| dist(q, r, c.q, c.r) <= MAX_DIST)
+    }
+
+    /// Web `targetCity` kroku 4c (`ai.ts:4478-4520`): wrogie miasta z promienia 8 od wlasnego terytorium (inaczej
+    /// wszystkie angazowalne); wybor `-dist + celObranie * 100 / max(populacja, 1)` (brak `powerOfOwner`: populacja).
+    fn march_target<'c>(
+        &self,
+        unit: &RuchJednostka,
+        my: &[&CCity],
+        enemy_cities: &[&'c CCity],
+    ) -> Option<&'c CCity> {
+        let near: Vec<&'c CCity> = enemy_cities
+            .iter()
+            .copied()
+            .filter(|ec| self.enemy_near_own_territory(ec.q, ec.r, my))
+            .collect();
+        let pool: &[&'c CCity] = if near.is_empty() { enemy_cities } else { &near };
+        let cel_obranie = ai_param(
+            &format!("trudnosc_poziom{}_cel_obranie", self.level),
+            match self.level {
+                1 => 0.0,
+                2 => 0.5,
+                _ => 1.0,
+            },
+        );
+        let mut best: Option<(&'c CCity, f64)> = None;
+        for ec in pool {
+            let distance = dist(unit.q, unit.r, ec.q, ec.r) as f64;
+            let power = f64::from(ec.pop);
+            let weakness = cel_obranie * (100.0 / power.max(1.0));
+            let score = -distance + weakness;
+            if best.is_none_or(|(_, b)| score > b) {
+                best = Some((ec, score));
+            }
+        }
+        best.map(|(c, _)| c)
+    }
+
     fn plan_units(&self, my: &[&CCity], out: &mut Vec<AiCommand>) {
         let my_units = self.my_units();
         let local = self.local_expansion_phase(my);
         // `isVillageExploreRacePhase`: myCities < 3 (nie defensiveCopy).
         let village_race = local || my.len() < 3;
         let mut deferred: HashSet<String> = HashSet::new();
+        // Web `engageableEnemyUnits/Cities` (`aiCanEngageOwner`: relacja `wojna`) i `atWarWithCiv` (`main.ts:41042`).
+        let at_war = !self.war_owners.is_empty();
+        let enemy_units: Vec<&RuchJednostka> = self
+            .units
+            .iter()
+            .filter(|u| u.owner_id != self.owner && self.war_owners.contains(&u.owner_id))
+            .collect();
+        let enemy_cities: Vec<&CCity> = self
+            .cities
+            .iter()
+            .filter(|c| c.owner != self.owner && self.war_owners.contains(&c.owner))
+            .collect();
 
-        // Zbiorka armii w pokoju (ARMY_CONSOLIDATION_ENABLED = true).
+        // Zbiorka armii w pokoju (ARMY_CONSOLIDATION_ENABLED = true); w wojnie `consolidationPeace` = false.
         let capital = my
             .iter()
             .find(|c| {
@@ -894,7 +1273,7 @@ impl<'a> Ctx<'a> {
             })
             .copied()
             .or_else(|| my.first().copied());
-        if let Some(rally) = capital {
+        if let Some(rally) = capital.filter(|_| !at_war) {
             let candidates: Vec<&RuchJednostka> = my_units
                 .iter()
                 .copied()
@@ -965,6 +1344,91 @@ impl<'a> Ctx<'a> {
                 }
                 continue;
             }
+            // 4b: sasiedni wrog (relacja `wojna`) -> atak; sasiednie wrogie miasto -> wejscie (silnik zdobywa).
+            if unit.embarked != Some(true) {
+                if let Some(enemy) = enemy_units
+                    .iter()
+                    .find(|eu| dist(unit.q, unit.r, eu.q, eu.r) == 1)
+                {
+                    out.push(AiCommand::Attack {
+                        unit_id: id,
+                        target_unit_id: enemy.id.parse().unwrap_or_default(),
+                    });
+                    continue;
+                }
+            }
+            if !is_civilian(unit) {
+                if let Some(city) = enemy_cities
+                    .iter()
+                    .find(|ec| dist(unit.q, unit.r, ec.q, ec.r) == 1)
+                {
+                    out.push(AiCommand::Move {
+                        unit_id: id,
+                        to_q: city.q,
+                        to_r: city.r,
+                    });
+                    continue;
+                }
+            }
+            // 4c: marsz na miasto wroga (`ai.ts:4478-4575`); bez obrony domu, wodzow i `rememberedTargets`.
+            if let Some(target) = self.march_target(unit, my, &enemy_cities) {
+                let nearest_enemy = enemy_units
+                    .iter()
+                    .min_by_key(|eu| dist(unit.q, unit.r, eu.q, eu.r));
+                let dist_city = dist(unit.q, unit.r, target.q, target.r);
+                let dist_unit =
+                    nearest_enemy.map_or(i64::MAX, |eu| dist(unit.q, unit.r, eu.q, eu.r));
+                if matches!(unit.category.as_str(), "lucznik" | "procarz" | "oszczepnik")
+                    && dist_city <= 3
+                    && !my.is_empty()
+                {
+                    let before = out.len();
+                    if let Some(home) = self.nearest_city(my, unit) {
+                        if dist(unit.q, unit.r, home.q, home.r) > 2 {
+                            if let Some((q, r)) = self.first_step(unit, home.q, home.r, false) {
+                                out.push(AiCommand::Move {
+                                    unit_id: id,
+                                    to_q: q,
+                                    to_r: r,
+                                });
+                            }
+                        }
+                    }
+                    if out.len() == before {
+                        if let Some((q, r)) = self.idle_fallback(unit, my) {
+                            out.push(AiCommand::Move {
+                                unit_id: id,
+                                to_q: q,
+                                to_r: r,
+                            });
+                        }
+                    }
+                    continue;
+                }
+                if let Some(enemy) = nearest_enemy {
+                    if dist_unit < dist_city && dist_unit <= 3 {
+                        if let Some((q, r)) = self.first_step(unit, enemy.q, enemy.r, false) {
+                            out.push(AiCommand::Move {
+                                unit_id: id,
+                                to_q: q,
+                                to_r: r,
+                            });
+                            continue;
+                        }
+                    }
+                }
+                if let Some((q, r)) = self.first_step(unit, target.q, target.r, false) {
+                    // Cywil nie wjezdza na heks obcego miasta (4b): tu tylko jednostki bojowe.
+                    if !(q == target.q && r == target.r && is_civilian(unit)) {
+                        out.push(AiCommand::Move {
+                            unit_id: id,
+                            to_q: q,
+                            to_r: r,
+                        });
+                        continue;
+                    }
+                }
+            }
             // Patrol przy wlasnym miescie (pomijany w wyscigu o wioski), potem idle fallback.
             if !village_race && !my.is_empty() {
                 if let Some(home) = self.nearest_city(my, unit) {
@@ -1007,7 +1471,17 @@ fn js_str_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 
 /// Web `decideAITurnCore` dla wlasciciela `owner` (czesc A): lista komend, ostatnia = `EndTurn`.
 pub fn decide_ai_turn_core(state: &PlayableState, owner: PlayerId) -> Vec<AiCommand> {
-    let ctx = Ctx::new(state, owner);
+    decide_with(state, owner, false)
+}
+
+/// Decyzja AI jak w grze: web przekazuje `canAfford` (`main.ts:41124`), wiec bramka budzetowa surowcow jest
+/// wlaczona (zrodlo faktow: `economy.city_stock`). [`decide_ai_turn_core`] = harness bez `canAfford` (wektory A).
+pub fn decide_ai_turn_session(state: &PlayableState, owner: PlayerId) -> Vec<AiCommand> {
+    decide_with(state, owner, true)
+}
+
+fn decide_with(state: &PlayableState, owner: PlayerId, can_afford_gate: bool) -> Vec<AiCommand> {
+    let ctx = Ctx::new(state, owner, can_afford_gate);
     let my: Vec<&CCity> = ctx.my_cities();
     let mut commands: Vec<AiCommand> = Vec::new();
     ctx.plan_founding(&my, &mut commands);
