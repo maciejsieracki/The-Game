@@ -42,6 +42,7 @@ pub mod pick;
 pub mod raster;
 pub mod rivers;
 pub mod scene;
+pub mod session_map;
 pub mod terrain;
 pub mod text;
 pub mod units;

@@ -53,6 +53,7 @@ pub mod objects;
 pub mod offscreen;
 pub mod pick;
 pub mod plates;
+pub mod session_map;
 pub mod sprites;
 pub mod terrain;
 pub mod wonders;
@@ -79,6 +80,7 @@ pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
     unit_plate_batches,
 };
+pub use session_map::{render_session_map, session_map_batches, SessionMapStats};
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;
