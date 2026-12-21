@@ -953,7 +953,6 @@ pub trait EnginePort {
     }
 }
 
-/// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save of a game session (shared by the real and the mock adapter).
 /// R-CLAUDE-FIELD-POWER-DTO-A1-20261221: builder of [`FieldPowerQueryDto`] - web `fieldPower(...)`
 /// (`game/unit-power.ts:113` @ `07d2fbd72`) fed with the stats the unit tooltip reads
 /// (`ui/hexContextTooltip.ts:827-857`). The stats are the definition from `units.json` scaled like the web
@@ -1065,6 +1064,7 @@ fn field_power_for_units(
     Ok(query)
 }
 
+/// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save of a game session (shared by the real and the mock adapter).
 fn save_game_text(game: &PlayableGame) -> Result<String, BridgeError> {
     game.save_json()
         .map_err(|error| BridgeError::engine_rejected(error.to_string()))
@@ -2048,5 +2048,62 @@ mod new_game_catalog_bridge_tests {
         assert!(error
             .message
             .starts_with("new_game_catalog: city-names-pools.json is missing civilization keys:"));
+    }
+}
+
+#[cfg(test)]
+mod field_power_scaling_tests {
+    use super::*;
+
+    /// Vectors computed by hand from web `fieldPower` (`unit-power.ts:113` @ `07d2fbd72`) of the start Wojownik
+    /// (meleeAttack 4, weaponDamage 4, piercing 1, chargeBonus 2/2, melee defence 4, armor 2, health 22/2) with
+    /// `combatPowerFullDisplayDefFor` scaling (`main.ts:33936-33962`): veteran fraction on all seven fields, then
+    /// the AI difficulty multiplier on meleeAttack/meleeDefence/missileAttack only; totals use the unrounded sum.
+    fn power_of(state: &EngineState, id: u64) -> (f64, f64, f64) {
+        let q = field_power_for_units(state, &[id]).expect("field power");
+        let p = &q.units[0].power;
+        (p.attack, p.defense, p.total)
+    }
+
+    fn base_state() -> (EngineState, u64) {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let state = adapter.state().clone();
+        let id = state.units[0].id.get();
+        (state, id)
+    }
+
+    #[test]
+    fn veteran_scaling_and_ai_difficulty_multiplier_match_web_vectors() {
+        let (mut state, id) = base_state();
+        assert_eq!(power_of(&state, id), (10.0, 17.0, 27.0), "human, no stars");
+
+        // 3 battles = 3 stars = +20% on attack/defence/weapon/piercing/charge/health (armor untouched):
+        // attack 4.8+4.8+1.2+1.2 = 12.0, defense 4.8+2+13.2 = 20.0.
+        state.economy.units.entry(id).or_default().battles_survived = Some(3.0);
+        assert_eq!(power_of(&state, id), (12.0, 20.0, 32.0), "human veteran");
+
+        // AI owner (id != human 1): difficulty multiplier on meleeAttack/meleeDefence only.
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        // Hard = +5%: attack 4.8*1.05+4.8+1.2+1.2 = 12.24, defense 4.8*1.05+2+13.2 = 20.24, total 32.48.
+        state.params.difficulty = "hard".to_owned();
+        assert_eq!(power_of(&state, id), (12.2, 20.2, 32.5), "AI hard veteran");
+        // Easy = -5%: attack 4.8*0.95+7.2 = 11.76, defense 4.8*0.95+15.2 = 19.76, total 31.52.
+        state.params.difficulty = "easy".to_owned();
+        assert_eq!(power_of(&state, id), (11.8, 19.8, 31.5), "AI easy veteran");
+        // Normal = +0%.
+        state.params.difficulty = "normal".to_owned();
+        assert_eq!(
+            power_of(&state, id),
+            (12.0, 20.0, 32.0),
+            "AI normal veteran"
+        );
+
+        // No veteran: hard AI Wojownik: attack 4.2+6 = 10.2, defense 4.2+2+11 = 17.2, total 27.4.
+        state.economy.units.entry(id).or_default().battles_survived = None;
+        state.params.difficulty = "hard".to_owned();
+        assert_eq!(power_of(&state, id), (10.2, 17.2, 27.4), "AI hard rookie");
+
+        state.params.difficulty = "bogus".to_owned();
+        assert!(field_power_for_units(&state, &[id]).is_err());
     }
 }
