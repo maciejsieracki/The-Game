@@ -26,3 +26,6 @@ Jeśli potrzebna zmiana w rust-port/renderer → STATUS BLOCK z opisem minimalne
 
 ## Zakazy
 gra/, rust-port/renderer, engine; push/merge/PR; natywny start okna; git add -A.
+
+## Decyzja orkiestratora po BLOCK r1 (2026-12-21)
+BLOCK techniczny: renderer nie udostępnia tekstury klatki. Decyzja techniczna: OKNO-B wstrzymane do zakończenia KAMERA-A i CUDA-A (te same pliki renderera). Kolejna runda r2 z rozszerzoną allowlistą o rust-port/renderer/src/gpu/draw.rs + lib.rs (API render_world_texture / render_batches_with_target wg raportu r1), Operator OPUS (zmiana w rendererze).
