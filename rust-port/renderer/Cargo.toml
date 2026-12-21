@@ -16,12 +16,18 @@ publish = false
 # Enable with `cargo test --features gpu`.
 [features]
 default = []
-gpu = ["dep:wgpu"]
+gpu = ["dep:wgpu", "dep:pollster", "dep:png"]
 
 [dependencies]
 # Engine decision D-RR-1 = A (wgpu directly). Pinned to an exact version;
 # MSRV of wgpu 30.0.1 is 1.87 (hence rust-version above).
 wgpu = { version = "=30.0.1", optional = true }
+# GPU layer only (R-CLAUDE-R3D-OFFSCREEN-A): `pollster` blocks on wgpu's async
+# adapter/device requests in the headless context (no async runtime); `png`
+# writes the offscreen readback (`gpu::RgbaImage::save_png`). `png` is pinned
+# to the version already locked through tiny-skia's `png-format`.
+pollster = { version = "0.4", optional = true }
+png = { version = "=0.18.1", optional = true }
 # CPU 2D rasteriser behind `raster::Canvas2dLite` (owner decision D-TXT-6 = A,
 # R-RUSTPORT-P4-28-RASTER-SHAPES-Q1). Pinned exactly: golden RGBA hashes in
 # tests/raster_*.rs depend on its AA/stroker/gradient arithmetic. Default
