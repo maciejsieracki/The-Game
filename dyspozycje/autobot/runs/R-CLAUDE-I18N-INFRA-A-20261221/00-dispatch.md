@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-I18N-INFRA-A-20261221 (część A; B = front @fluent/bundle)
+GOAL: infrastruktura tłumaczeń w Rust wg PLAN-I18N.md (gałąź claude/rust-sivvrn, `git show origin/claude/rust-sivvrn:dyspozycje/rust-port/PLAN-I18N.md`) i ECHO E2/F3: nowy crate `rust-port/i18n` (civ-i18n) z fluent-bundle 0.16 / fluent-langneg 0.14 / unic-langid 0.9; katalog `locales/pl/*.ftl` i `locales/en/*.ftl` (na start po kilka kluczy próbnych, np. nazwy 3 przycisków głównego menu dosłownie z weba pin 07d2fbd72), zasoby przez include_str!, API `Localizer::new(lang)`, `t(key, args)`, negocjacja języka z fallbackiem EN, brak klucza → klucz w nawiasach + log. Rdzeń silnika (civ-engine) BEZ zależności od i18n.
+TESTY: testy jednostkowe crate (pl, en, fallback, brak klucza, argumenty), test parytetu kluczy pl↔en (każdy klucz w obu), fmt, clippy -D warnings, diff --check; Cargo.lock aktualizowany i `--locked` po dodaniu.
+ALLOWLISTA: rust-port/i18n/** (nowy), locales/** (nowy), wpis w workspace Cargo.toml / Cargo.lock jeśli workspace istnieje (opisz w raporcie). Nie ruszać engine, frontu, gra/.
+KOD: po angielsku (E1). ZAKAZY: push, PR, merge, deploy.
