@@ -623,6 +623,7 @@ pub fn city_views(
             id: vm_city(city.id.get())?,
             owner_id: owner.view.owner_id,
             hex: vm::HexCoord::new(q, r),
+            name: city.name.clone(),
             population,
             // `getLevel` (`main.ts:2956-2959`): `Math.max(1, Math.min(10, population ?? 1))`.
             level: population.clamp(1.0, 10.0),

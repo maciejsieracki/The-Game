@@ -198,6 +198,36 @@ pub fn validate_field_power(q: &crate::units::FieldPowerQueryDto) -> Check {
     Ok(())
 }
 
+/// Checks a hex yield answer: every number is finite.
+///
+/// # Errors
+/// [`ViewError::NonFinite`] with the JSON path of the first offending number.
+pub fn validate_hex_yield(y: &crate::tile_yield::HexYieldDto) -> Check {
+    finite(|| "era".into(), y.era)?;
+    let t = &y.total;
+    for (name, v) in [
+        ("food", t.food),
+        ("labor", t.labor),
+        ("tax", t.tax),
+        ("wood", t.wood),
+        ("stone", t.stone),
+        ("clay", t.clay),
+        ("ore", t.ore),
+        ("ironOre", t.iron_ore),
+    ] {
+        finite(|| format!("total.{name}"), v)?;
+    }
+    for (i, p) in y.parts.iter().enumerate() {
+        finite(|| format!("parts[{i}].delta.food"), p.delta.food)?;
+        finite(|| format!("parts[{i}].delta.labor"), p.delta.labor)?;
+        finite(|| format!("parts[{i}].delta.tax"), p.delta.tax)?;
+    }
+    for (i, p) in y.production.iter().enumerate() {
+        finite(|| format!("production[{i}].amount"), p.amount)?;
+    }
+    Ok(())
+}
+
 /// Checks the static map.
 ///
 /// # Errors

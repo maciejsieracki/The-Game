@@ -1401,7 +1401,7 @@ fn qualifying_wonder_hexes(state: &PlayableState, seat: PlayerId) -> Vec<(i32, i
 }
 
 /// Teren i nakladka kafla stanu dla budowy ulepszen (to samo co [`terrain_labels`]).
-const fn build_terrain(terrain: PlayableTerrain) -> (ImprovementTerrain, Overlay) {
+pub(crate) const fn build_terrain(terrain: PlayableTerrain) -> (ImprovementTerrain, Overlay) {
     match terrain {
         PlayableTerrain::Plains => (ImprovementTerrain::Plains, Overlay::Brak),
         PlayableTerrain::Hills => (ImprovementTerrain::Hills, Overlay::Brak),

@@ -2234,8 +2234,26 @@ fn assert_scenario(name: &str) {
 
     let exp_owners: Vec<OwnerViewDto> =
         serde_json::from_value(sc["expected"]["owners"].clone()).expect("owners z pinu");
+    // R-CLAUDE-TILE-YIELD-DTO-A-20261221: `name` is a port extension (not a key of the pinned badge vectors):
+    // the pin has no such key, so the expected value is the name of the input city with the same id.
+    let mut exp_cities_json = sc["expected"]["cities"].clone();
+    for exp in exp_cities_json.as_array_mut().expect("cities") {
+        let input_city = sc["input"]["cities"]
+            .as_array()
+            .expect("cities")
+            .iter()
+            .find(|c| c["id"] == exp["id"])
+            .unwrap_or_else(|| panic!("{name}: brak miasta {} w wejsciu", exp["id"]));
+        let city_name = input_city["name"].as_str().expect("name");
+        assert!(
+            !city_name.is_empty(),
+            "{name}: miasto {} bez nazwy",
+            exp["id"]
+        );
+        exp["name"] = Value::String(city_name.to_owned());
+    }
     let exp_cities: Vec<CityViewDto> =
-        serde_json::from_value(sc["expected"]["cities"].clone()).expect("cities z pinu");
+        serde_json::from_value(exp_cities_json).expect("cities z pinu");
     assert_eq!(owners.len(), exp_owners.len(), "{name}: liczba wlascicieli");
     for (got, exp) in owners.iter().zip(&exp_owners) {
         assert_eq!(got, exp, "{name}: wlasciciel {:?}", exp.owner_id);
@@ -2258,6 +2276,13 @@ fn assert_scenario(name: &str) {
         "cities",
         &mut got_keys,
     );
+    // The port-only key `name` (see above) is not in the pin.
+    for i in 0..cities.len() {
+        assert!(
+            got_keys.remove(&format!("cities[{i}].name")),
+            "{name}: brak klucza name miasta {i}"
+        );
+    }
     key_paths(&sc["expected"]["owners"], "owners", &mut exp_keys);
     key_paths(&sc["expected"]["cities"], "cities", &mut exp_keys);
     assert_eq!(got_keys, exp_keys, "{name}: klucze JSON");

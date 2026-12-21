@@ -35,6 +35,7 @@ pub mod overlays;
 pub mod owners;
 pub mod root;
 pub mod territory_ranges_view;
+pub mod tile_yield;
 pub mod units;
 pub mod validate;
 
@@ -64,7 +65,11 @@ pub use territory_ranges_view::{
     territory_ranges_dto, BorderEdgeDto, OwnerBorderEdgesDto, TerritoryFogFilter,
     TerritoryNodeInput, TerritoryNodeOrder, TerritoryRangesDto,
 };
+pub use tile_yield::{
+    HexResourceProductionDto, HexYieldDeltaDto, HexYieldDto, HexYieldPartDto, HexYieldPartKind,
+    HexYieldValuesDto,
+};
 pub use units::{
     FieldPowerDto, FieldPowerQueryDto, StackViewDto, StackVitalsDto, UnitFieldPowerDto, UnitViewDto,
 };
-pub use validate::{validate_field_power, validate_map, ViewError};
+pub use validate::{validate_field_power, validate_hex_yield, validate_map, ViewError};

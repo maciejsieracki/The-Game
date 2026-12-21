@@ -119,7 +119,7 @@ pub fn reconcile_city_worked_tiles(
 }
 
 /// Klucz `TerenBazowy` (web `types/hex.ts`) dla wiersza `terrain-yields.json`.
-fn terrain_web_key(t: TerrainType) -> &'static str {
+pub(crate) fn terrain_web_key(t: TerrainType) -> &'static str {
     match t {
         TerrainType::Grassland => "laka",
         TerrainType::Plains => "rownina",

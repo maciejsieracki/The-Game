@@ -170,6 +170,9 @@ pub struct CityViewDto {
     pub owner_id: OwnerRef,
     /// `City.q/r`.
     pub hex: HexCoord,
+    /// `City.name` (R-CLAUDE-TILE-YIELD-DTO-A-20261221: shown by the tile panel). Port extension next to the
+    /// pinned contract keys; a required key like every other one.
+    pub name: String,
     /// `City.population`.
     pub population: f64,
     /// `getLevel`.

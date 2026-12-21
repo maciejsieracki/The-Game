@@ -155,6 +155,7 @@ fn city(
         id: city_id(id),
         owner_id: o,
         hex: vm::HexCoord::new(q, r),
+        name: String::new(),
         population,
         level,
         wall_kind: wall,

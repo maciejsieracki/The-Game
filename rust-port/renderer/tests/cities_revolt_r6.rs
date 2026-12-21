@@ -150,6 +150,7 @@ fn city_dto(c: &FixtureCity) -> vm::CityViewDto {
         id: vm::CityId::try_new(c.id).unwrap(),
         owner_id: me(),
         hex: vm::HexCoord::new(c.q, c.r),
+        name: String::new(),
         population: 3.0,
         level: 3.0,
         wall_kind: vm::WallKind::None,
