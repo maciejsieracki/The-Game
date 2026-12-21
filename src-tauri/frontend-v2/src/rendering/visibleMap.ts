@@ -37,7 +37,7 @@ export type VisibleMapProjection = {
   rivers: Array<{ points: string }>;
 };
 
-const HEX_SIZE = 18;
+export const HEX_SIZE = 18;
 const SQRT_3 = Math.sqrt(3);
 const TERRAIN_COLORS: Record<string, string> = {
   laka: '#78b96b',
@@ -55,7 +55,8 @@ function terrainFill(terrain: unknown): string {
   return (own ? TERRAIN_COLORS[terrain as string] : undefined) ?? '#8b9694';
 }
 
-function center({ q, r }: MapCoord): [number, number] {
+/** Środek heksa w przestrzeni użytkownika SVG (axial, pointy-top); odwrotność: `hexPick.ts`. */
+export function center({ q, r }: MapCoord): [number, number] {
   return [HEX_SIZE * SQRT_3 * (q + r / 2), HEX_SIZE * 1.5 * r];
 }
 
