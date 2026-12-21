@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-CI-I18N-TEST-20261221 (SONNET; temat mały, jedna część — sama konfiguracja CI)
+BAZA: wip 697d4d7bc. I18N-INFRA-B dodało `npm run test:i18n` w src-tauri/frontend-v2 (core.ts/index.ts, @fluent/bundle 0.19), ale nie ma go w CI.
+GOAL: krok `test:i18n` w .github/workflows/frontend-v2.yml (po npm ci, obok istniejących testów), z tym samym cache/środowiskiem; dodatkowo crate rust-port/i18n (civ-i18n) w CI Rust, jeśli nie jest jeszcze testowany przez rust-engine.yml (sprawdź workspace/ścieżki; dodaj cargo test/clippy/fmt dla tego crate'a minimalnie). Lokalnie uruchom `npm run test:i18n` i `cargo test -p`/w katalogu i18n z CARGO_TARGET_DIR=/tmp/claude-0/s/652261097068/i18n-ci-target (usuń po bramce), zapisz wyniki. Walidacja YAML (np. node -e z js-yaml lub python yaml).
+ALLOWLISTA: .github/workflows/frontend-v2.yml, .github/workflows/rust-engine.yml (tylko kroki i18n), dyspozycje/autobot/runs/R-CLAUDE-CI-I18N-TEST-20261221/**. NIE: kod gry, gra/.
+ZAKAZY: push, PR, merge, workflow_dispatch.
