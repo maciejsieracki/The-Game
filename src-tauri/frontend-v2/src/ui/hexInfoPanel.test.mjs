@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { JSDOM } from 'jsdom';
+import { renderHexInfoPanel } from './hexInfoPanel.ts';
+import { renderFoundFirstCityPanel, setFoundCityTarget } from './foundFirstCityPanel.ts';
+import { createFoundFirstCityAction } from '../controller/foundFirstCity.ts';
+import { attachHexSelection } from '../controller/hexSelection.ts';
+
+const GEN = 3;
+const fixture = JSON.parse(readFileSync(new URL('../rendering/fixtures/render-session-full.json', import.meta.url), 'utf8'));
+const W = fixture.map.width;
+const idx = (q, r) => r * W + q;
+
+/** Atrapa DTO: heks (2,1) = wzgórza z rzeką, złożem, terytorium gracza 1, miastem 7 i dwiema jednostkami; (0,0) nieodkryty. */
+function rendered() {
+  const r = structuredClone(fixture);
+  r.sessionGeneration = GEN;
+  r.map.hexes[idx(2, 1)] = { coord: { q: 2, r: 1 }, terenBazowy: 'wzgorza', rzekaKrawedzie: [1, 4] };
+  r.frame.fog.state = r.frame.fog.state.map(() => 2);
+  r.frame.fog.state[idx(0, 0)] = 0;
+  r.frame.fog.state[idx(3, 1)] = 1;
+  r.frame.hexState[idx(2, 1)] = { ...r.frame.hexState[idx(2, 1)], zloze: 'zloze_rudy', ulepszenie: 'kopalnia', villagePresent: true };
+  r.frame.owners = [{ ownerId: 1, displayName: 'Rzym' }];
+  r.frame.territory = { byOwner: [{ ownerId: 1, hexes: [{ q: 2, r: 1 }] }] };
+  r.frame.cities = [{ id: 7, ownerId: 1, hex: { q: 2, r: 1 }, population: 3 }];
+  r.frame.units = [
+    { id: 1, ownerId: 1, typeId: 'wojownik', hex: { q: 2, r: 1 }, hp: 8, hpMax: 10 },
+    { id: 2, ownerId: 1, typeId: 'lucznik', hex: { q: 1, r: 1 }, hp: 5 },
+  ];
+  return r;
+}
+const state = { cities: [{ id: 7, ownerId: 1, name: 'Ateny', position: { x: 2, y: 1 } }] };
+const { document } = new JSDOM('<!doctype html><body></body>').window;
+const text = (root, role) => root.querySelector(`[data-role="${role}"]`)?.textContent ?? null;
+
+test('panel kafla: teren, rzeka, widoczność, złoże, terytorium, miasto i jednostki z atrapy DTO', () => {
+  const panel = renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: rendered(), state });
+  assert.match(panel.querySelector('h3').textContent, /q=2, r=1/);
+  assert.equal(text(panel, 'hex-terrain'), 'Wzgórza');
+  assert.equal(text(panel, 'hex-river'), 'tak (krawędzie: 1, 4)');
+  assert.equal(text(panel, 'hex-visibility'), 'Widoczny');
+  assert.equal(text(panel, 'hex-deposit'), 'zloze_rudy');
+  assert.equal(text(panel, 'hex-improvement'), 'kopalnia');
+  assert.equal(text(panel, 'hex-village'), 'tak');
+  assert.equal(text(panel, 'hex-territory'), 'Rzym (id 1)');
+  assert.equal(text(panel, 'hex-city'), 'Ateny — Rzym (id 1), ludność 3');
+  assert.equal(text(panel, 'hex-units'), 'wojownik (Rzym (id 1)) HP 8/10');
+});
+
+test('panel kafla: pusty kafel bez rzeki i miasta; odkryty-poza-zasięgiem; nieodkryty bez szczegółów', () => {
+  const r = rendered();
+  const empty = renderHexInfoPanel(document, { hex: { q: 3, r: 0 }, rendered: r, state });
+  assert.equal(text(empty, 'hex-river'), 'brak');
+  assert.equal(text(empty, 'hex-territory'), 'niczyje');
+  assert.equal(text(empty, 'hex-city'), null);
+  assert.equal(text(empty, 'hex-units'), null);
+  assert.equal(text(renderHexInfoPanel(document, { hex: { q: 3, r: 1 }, rendered: r, state }), 'hex-visibility'), 'Odkryty (poza zasięgiem wzroku)');
+  const hidden = renderHexInfoPanel(document, { hex: { q: 0, r: 0 }, rendered: r, state });
+  assert.equal(text(hidden, 'hex-visibility'), 'Nieodkryty');
+  assert.equal(text(hidden, 'hex-terrain'), null);
+  assert.match(renderHexInfoPanel(document, { hex: { q: 99, r: 0 }, rendered: r, state }).textContent, /poza mapą/);
+});
+
+test('panel kafla: miasto bez nazwy w stanie dostaje „miasto #id”, brak displayName właściciela = id', () => {
+  const r = rendered();
+  r.frame.owners = [];
+  const panel = renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: r, state: null });
+  assert.equal(text(panel, 'hex-city'), 'miasto #7 — gracz o id 1, ludność 3');
+});
+
+const startPlan = { playerStartHex: { x: 4, y: 3 }, playerStartCityName: 'Ateny' };
+const noCityState = { sessionId: 's', cities: [], startPlan };
+function backendOf({ reject = null } = {}) {
+  const log = [];
+  return {
+    log,
+    send: async (command) => {
+      log.push({ call: 'send', command });
+      if (reject) throw new Error(reject);
+      return { result: { state: { cities: [{ ownerId: 1 }] } }, sessionGeneration: GEN };
+    },
+    renderSession: async (g) => { log.push({ call: 'render_session', g }); return rendered(); },
+  };
+}
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test('„Załóż miasto” z zaznaczonym heksem: jedno found_first_city z position = heks (x=q, y=r)', async () => {
+  const backend = backendOf();
+  let picked = { q: 5, r: 2 };
+  const panel = renderFoundFirstCityPanel(document, {
+    state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
+    isCurrent: () => true, onFounded: () => {}, getSelectedHex: () => picked,
+  });
+  document.body.replaceChildren(panel);
+  assert.match(text(panel, 'found-first-city-target'), /zaznaczony heks \(5, 2\)/);
+  picked = { q: 6, r: 3 };
+  setFoundCityTarget(panel, picked, { x: 4, y: 3 });
+  assert.match(text(panel, 'found-first-city-target'), /zaznaczony heks \(6, 3\)/);
+  const button = panel.querySelector('button');
+  button.click(); button.click();
+  await tick(); await tick();
+  const sends = backend.log.filter((e) => e.call === 'send');
+  assert.equal(sends.length, 1);
+  assert.deepEqual(sends[0].command, { kind: 'found_first_city', position: { x: 6, y: 3 } });
+  assert.deepEqual(backend.log.map((e) => e.call), ['send', 'render_session']);
+});
+
+test('„Załóż miasto” bez zaznaczenia: komenda bez position (pole startowe z planu)', async () => {
+  const backend = backendOf();
+  const panel = renderFoundFirstCityPanel(document, {
+    state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
+    isCurrent: () => true, onFounded: () => {}, getSelectedHex: () => null,
+  });
+  document.body.replaceChildren(panel);
+  assert.match(text(panel, 'found-first-city-target'), /pole startowe \(4, 3\)/);
+  panel.querySelector('button').click();
+  await tick(); await tick();
+  assert.deepEqual(backend.log[0].command, { kind: 'found_first_city' });
+});
+
+test('błąd silnika przy zaznaczonym heksie: komunikat użytkownikowi, bez render_session, przycisk odblokowany', async () => {
+  const backend = backendOf({ reject: 'pole poza kręgiem startu' });
+  const panel = renderFoundFirstCityPanel(document, {
+    state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
+    isCurrent: () => true, onFounded: () => assert.fail('bez onFounded'), getSelectedHex: () => ({ q: 0, r: 0 }),
+  });
+  document.body.replaceChildren(panel);
+  const button = panel.querySelector('button');
+  button.click();
+  await tick();
+  assert.deepEqual(backend.log, [{ call: 'send', command: { kind: 'found_first_city', position: { x: 0, y: 0 } } }]);
+  assert.equal(button.disabled, false);
+  assert.match(text(panel, 'found-first-city-status'), /pole poza kręgiem startu/);
+});
+
+test('zdarzenie zaznaczenia na SVG zasila panel kafla i cel założenia (integracja attachHexSelection)', () => {
+  const dom = new JSDOM('<!doctype html><body><svg viewBox="0 0 100 100"></svg></body>');
+  const doc = dom.window.document;
+  const svg = doc.querySelector('svg');
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+  const r = rendered();
+  let picked = null;
+  const info = doc.createElement('div');
+  const handle = attachHexSelection(svg, {
+    width: r.map.width, height: r.map.height,
+    onHexSelected: (hex) => { picked = hex; info.replaceChildren(renderHexInfoPanel(doc, { hex, rendered: r, state })); },
+  });
+  const [cx, cy] = [Math.sqrt(3) * 18 * (2 + 0.5), 1.5 * 18];
+  svg.dispatchEvent(new dom.window.MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+  assert.deepEqual(picked, { q: 2, r: 1 });
+  assert.equal(text(info, 'hex-terrain'), 'Wzgórza');
+  handle.dispose();
+});
+
+test('main.ts: zaznaczenie zasila panel kafla i cel założenia stolicy (jedno źródło pickedHex)', () => {
+  const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+  assert.match(source, /getSelectedHex: \(\) => pickedHex/);
+  assert.match(source, /renderHexInfoPanel\(document, \{ hex, rendered, state \}\)/);
+  assert.match(source, /setFoundCityTarget\(cityPanel, hex, foundAvailability\.position\)/);
+});

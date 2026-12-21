@@ -11,12 +11,14 @@ import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
 import type { StartGameParams } from './controller/commands';
 import { projectVisibleMap } from './rendering/visibleMap.ts';
+import type { MapCoord } from './rendering/visibleMap.ts';
 import { decodeRenderSession } from './rendering/renderPayload.ts';
 import type { RenderSessionSnapshot } from './rendering/renderPayload.ts';
 import { renderVisibleMapSvg } from './rendering/visibleMapSvg.ts';
 import { attachHexSelection } from './controller/hexSelection.ts';
-import { createFoundFirstCityAction } from './controller/foundFirstCity.ts';
-import { renderFoundFirstCityPanel } from './ui/foundFirstCityPanel.ts';
+import { createFoundFirstCityAction, foundFirstCityAvailability } from './controller/foundFirstCity.ts';
+import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCityPanel.ts';
+import { renderHexInfoPanel } from './ui/hexInfoPanel.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
@@ -239,11 +241,14 @@ async function boot(): Promise<void> {
     result.append(node('p', `Cywilizacja (odpowiedź Rust): ${typeof state.params?.civName === 'string' ? state.params.civName : 'brak pola civName w odpowiedzi Rust'}`));
     result.append(node('p', `Tura: ${typeof state.turn === 'number' ? state.turn : '—'}`));
     result.append(node('p', mapSummary));
-    // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie startowym z planu Rust.
+    // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie zaznaczonym kliknięciem
+    // (R-CLAUDE-MAPA-KLIK-B; web `handleFoundCityMapClick`), a bez zaznaczenia — na heksie startowym z planu Rust.
+    let pickedHex: MapCoord | null = null;
     const cityPanel = renderFoundFirstCityPanel(document, {
       state,
       sessionGeneration,
       action: foundFirstCity,
+      getSelectedHex: () => pickedHex,
       // Nowy start gry w trakcie zakładania unieważnia wynik (jak render po CreateSession).
       isCurrent: () => attempt === latestStartAttempt,
       onFounded: (outcome) => {
@@ -289,12 +294,18 @@ async function boot(): Promise<void> {
     });
     mapFigure.append(svg);
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
-    const hexInfo = node('p', 'Kliknij mapę, aby wybrać heks.');
+    const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
+    hexInfo.append(node('p', 'Kliknij mapę, aby wybrać heks.'));
+    const foundAvailability = foundFirstCityAvailability(state);
     attachHexSelection(svg, {
       width: rendered.map.width,
       height: rendered.map.height,
-      onHexSelected: (hex) => { hexInfo.textContent = `Wybrany heks: q=${hex.q}, r=${hex.r}.`; },
+      onHexSelected: (hex) => {
+        pickedHex = hex;
+        hexInfo.replaceChildren(renderHexInfoPanel(document, { hex, rendered, state }));
+        if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position);
+      },
     });
     mapFigure.append(hexInfo);
     result.append(mapFigure);
