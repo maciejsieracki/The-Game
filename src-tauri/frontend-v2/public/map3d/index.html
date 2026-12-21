@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Civ The Game - 3D map</title>
+<style>
+  /* Transparent page over the native wgpu surface; it must still cover the
+     whole client area so every pointer/wheel event reaches the listeners. */
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+  body { cursor: default; user-select: none; touch-action: none; }
+</style>
+</head>
+<body tabindex="0">
+<script src="./input.js"></script>
+</body>
+</html>

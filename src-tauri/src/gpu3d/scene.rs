@@ -295,7 +295,7 @@ mod tests {
         // frame differs.
         let (mw, mh) = scene.map_size();
         let mut rig = CameraRig::new(320, 200);
-        rig.set_map(mw, mh);
+        rig.set_map(mw, mh, 1);
         let start = rig.pick_camera().expect("rig camera");
         let same = scene
             .render(&ctx, 320, 200, &objects, &start)

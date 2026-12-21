@@ -1,0 +1,40 @@
+[
+ {
+  "kind": "mouseDown",
+  "button": 0,
+  "x": 150,
+  "y": 60
+ },
+ {
+  "kind": "mouseMove",
+  "x": 165.75,
+  "y": 63
+ },
+ {
+  "kind": "mouseUp"
+ },
+ {
+  "kind": "mouseUp"
+ },
+ {
+  "kind": "wheel",
+  "x": 30,
+  "y": 45,
+  "deltaY": -120
+ },
+ {
+  "kind": "keyDown",
+  "key": "w"
+ },
+ {
+  "kind": "keyUp",
+  "key": "ArrowUp"
+ },
+ {
+  "kind": "focus",
+  "focused": false
+ },
+ {
+  "kind": "cursorLeft"
+ }
+]
