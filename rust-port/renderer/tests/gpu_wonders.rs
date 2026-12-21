@@ -7,7 +7,8 @@
 //! `wonders_web_parity.rs`) and one city (`CityRenderer`, the settlement
 //! model; the web pin draws no separate building models on the map). The
 //! frame is written to `<CARGO_TARGET_DIR>/gpu_wonders/wonders_fixture.png`
-//! (with shadows and scene fog of the `medium` tier).
+//! (with shadows and scene fog of the `high` tier; the frame must differ
+//! from the plain one inside the wonder footprint).
 //!
 //! Checks:
 //! - batch count = CPU export (one batch per rendered mesh / material group
@@ -335,8 +336,10 @@ fn every_wonder_is_visible_and_deterministic() {
         );
     }
 
-    // With effects (shadow map + scene fog of the medium tier).
-    let fx = FrameEffects::web_roblox(QualityTier::Medium, MAP_W, MAP_H);
+    // With effects (shadow map + scene fog of the high tier; the medium tier
+    // has shadows disabled and its fog does not reach this camera, so it
+    // would render byte-identical to the plain frame).
+    let fx = FrameEffects::web_roblox(QualityTier::High, MAP_W, MAP_H);
     let mut all = terrain_batches(&w.terrain);
     all.extend(objects.iter().cloned());
     let lights = SceneLights::web_roblox();
@@ -365,6 +368,42 @@ fn every_wonder_is_visible_and_deterministic() {
         "GPU WONDERS: with effects {diff} pixels differ from terrain only"
     ));
     assert!(diff > 1000);
+    // Effects must actually reach the wonders: inside the footprint of all
+    // wonder batches the effects frame differs from the plain frame.
+    let wonder_only: Vec<MeshBatch> = objects
+        .iter()
+        .filter(|b| b.label.starts_with("wonder:"))
+        .cloned()
+        .collect();
+    let mask = render_batches(
+        &ctx,
+        WIDTH,
+        HEIGHT,
+        &wonder_only,
+        &cam,
+        &SceneLights::web_roblox(),
+        clear(),
+    )
+    .expect("wonders alone");
+    let (mut wonder_px, mut fx_changed) = (0usize, 0usize);
+    for y in 0..HEIGHT {
+        for x in 0..WIDTH {
+            if mask.pixel(x, y) != Some(BACKGROUND) {
+                wonder_px += 1;
+                if a.pixel(x, y) != frame.pixel(x, y) {
+                    fx_changed += 1;
+                }
+            }
+        }
+    }
+    report(&format!(
+        "GPU WONDERS: effects change {fx_changed} of {wonder_px} wonder pixels vs the plain frame"
+    ));
+    assert!(a.data != frame.data, "effects frame equals the plain frame");
+    assert!(
+        fx_changed * 10 >= wonder_px,
+        "effects (shadows/fog) do not reach the wonders"
+    );
     let path = png_path("wonders_fixture.png");
     a.save_png(&path).expect("save png");
     report(&format!("GPU WONDERS: frame written to {}", path.display()));
