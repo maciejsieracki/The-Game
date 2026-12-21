@@ -13,7 +13,9 @@
 //!   a coloured ground quad through the camera of [`crate::pick::camera`];
 //! - [`terrain`] (R-CLAUDE-R3D-TEREN-A): the terrain pipeline that draws the
 //!   CPU terrain build ([`crate::terrain::build_terrain`]: ocean backdrop,
-//!   hex prisms, coast) with web colours, unlit, into an sRGB target.
+//!   hex prisms, mountain / hill solids, coast) with web colours, lit like
+//!   the web world map ([`lighting`], R-CLAUDE-R3D-TEREN-B), into an sRGB
+//!   target.
 //!
 //! The pinned `wgpu` crate is re-exported so that tests and follow-up topics
 //! use exactly the version pinned in `Cargo.toml`.
@@ -21,14 +23,16 @@
 pub mod context;
 pub mod error;
 pub mod image;
+pub mod lighting;
 pub mod offscreen;
 pub mod terrain;
 
 pub use context::GpuContext;
 pub use error::GpuError;
 pub use image::RgbaImage;
+pub use lighting::{DirLight, SceneLights};
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };
-pub use terrain::{render_terrain, terrain_batches, TerrainBatch};
+pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;

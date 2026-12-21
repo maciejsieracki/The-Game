@@ -7,22 +7,29 @@
 //!    ([`TerrainScene::backdrop`], `scene.ts:2997-3062`);
 //! 2. the hex prisms, one instanced batch per terrain type
 //!    ([`TerrainScene::prisms`]);
-//! 3. the coast layers ("plaże", [`TerrainScene::coast`]).
+//! 3. the mountain and hill solids, one batch per variant
+//!    ([`TerrainScene::gora`], [`TerrainScene::wzgorze`]; geometry
+//!    [`crate::decor::relief::relief_geometria`] with its vertex colours,
+//!    `TEREN_MATERIAL` = white Lambert, `scene.ts:1856-1880, 2414-2430`);
+//! 4. the coast layers ("plaże", [`TerrainScene::coast`]).
 //!
-//! Colours: three.js multiplies `material.color` by `instanceColor` (both
-//! linear); that product is precomputed per instance on the CPU and written
-//! unlit into an `Rgba8UnormSrgb` target, so the stored byte is the sRGB
-//! encoding of the linear albedo (three `outputColorSpace = SRGBColorSpace`).
-//! Lighting (Lambert, hemisphere + directional), shadows, fog of war and the
-//! mountain / hill solids are not part of this pass yet.
+//! Colours: three.js multiplies `material.color` by `instanceColor` and the
+//! vertex colour (all linear); the first product is precomputed per instance
+//! on the CPU, the vertex colour is a vertex attribute. Shading is flat
+//! `MeshLambertMaterial` under [`SceneLights`] (R-CLAUDE-R3D-TEREN-B); the
+//! linear result is written into an `Rgba8UnormSrgb` target (three
+//! `outputColorSpace = SRGBColorSpace`, `NoToneMapping` for roblox). Shadows,
+//! scene fog and fog of war are not part of this pass yet.
 
 use super::context::GpuContext;
 use super::error::GpuError;
 use super::image::RgbaImage;
+use super::lighting::SceneLights;
 use super::offscreen::{camera_view_proj_wgpu, read_texture_rgba8};
+use crate::decor::relief::{relief_geometria, ReliefKind};
 use crate::geom::Mesh;
 use crate::pick::camera::PickCamera;
-use crate::terrain::{InstanceLayer, PlacedMesh, TerrainScene};
+use crate::terrain::{InstanceLayer, PlacedMesh, SolidLayer, TerrainScene};
 
 /// Colour format of the terrain target: sRGB-encoded RGBA8.
 pub const TERRAIN_TARGET_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
@@ -36,6 +43,9 @@ pub const TERRAIN_WGSL: &str = include_str!("terrain.wgsl");
 /// Floats per instance: column-major matrix (16) + linear RGBA colour (4).
 const INSTANCE_FLOATS: usize = 20;
 
+/// Floats per vertex: position (3) + linear vertex colour (3).
+const VERTEX_FLOATS: usize = 6;
+
 /// One instanced draw: shared geometry and per-instance matrix + colour.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TerrainBatch {
@@ -43,6 +53,8 @@ pub struct TerrainBatch {
     pub label: String,
     /// Vertex positions, xyz per vertex.
     pub positions: Vec<f32>,
+    /// Linear vertex colours, rgb per vertex (white without a `color` attribute).
+    pub vertex_colors: Vec<f32>,
     /// Triangle list indices (generated `0..n` for a non-indexed mesh).
     pub indices: Vec<u32>,
     /// Instance world matrices (column-major).
@@ -52,6 +64,19 @@ pub struct TerrainBatch {
 }
 
 impl TerrainBatch {
+    fn vertex_bytes(&self) -> Vec<u8> {
+        let n = self.positions.len() / 3;
+        let mut floats = Vec::with_capacity(n * VERTEX_FLOATS);
+        for i in 0..n {
+            floats.extend_from_slice(&self.positions[i * 3..i * 3 + 3]);
+            match self.vertex_colors.get(i * 3..i * 3 + 3) {
+                Some(c) => floats.extend_from_slice(c),
+                None => floats.extend_from_slice(&[1.0; 3]),
+            }
+        }
+        floats.iter().flat_map(|f| f.to_le_bytes()).collect()
+    }
+
     fn instance_bytes(&self) -> Vec<u8> {
         let mut floats = Vec::with_capacity(self.matrices.len() * INSTANCE_FLOATS);
         for (m, c) in self.matrices.iter().zip(&self.colors) {
@@ -78,6 +103,10 @@ fn mul_color(material: [f64; 3], instance: [f32; 3]) -> [f32; 3] {
     ]
 }
 
+fn white_vertices(mesh: &Mesh) -> Vec<f32> {
+    vec![1.0; mesh.positions.len()]
+}
+
 fn layer_batch(label: String, layer: &InstanceLayer) -> TerrainBatch {
     let white = [1.0f32; 3];
     let colors = (0..layer.matrices.len())
@@ -86,6 +115,7 @@ fn layer_batch(label: String, layer: &InstanceLayer) -> TerrainBatch {
     TerrainBatch {
         label,
         positions: layer.geometry.positions.clone(),
+        vertex_colors: white_vertices(&layer.geometry),
         indices: mesh_indices(&layer.geometry),
         matrices: layer.matrices.clone(),
         colors,
@@ -96,9 +126,30 @@ fn placed_batch(label: String, mesh: &PlacedMesh, color: [f64; 3]) -> TerrainBat
     TerrainBatch {
         label,
         positions: mesh.geometry.positions.clone(),
+        vertex_colors: white_vertices(&mesh.geometry),
         indices: mesh_indices(&mesh.geometry),
         matrices: vec![mesh.world.to_f32()],
         colors: vec![mul_color(color, [1.0; 3])],
+    }
+}
+
+/// Mountain / hill solid batch: relief geometry with its vertex colours under
+/// the white `TEREN_MATERIAL`, white instance colour.
+fn solid_batch(label: String, kind: ReliefKind, layer: &SolidLayer) -> TerrainBatch {
+    let geo = relief_geometria(kind, i32::try_from(layer.variant).unwrap_or(0));
+    let mesh = &geo.mesh;
+    let vertex_colors = geo
+        .colors
+        .as_ref()
+        .filter(|c| c.len() == mesh.positions.len())
+        .map_or_else(|| white_vertices(mesh), Clone::clone);
+    TerrainBatch {
+        label,
+        positions: mesh.positions.clone(),
+        vertex_colors,
+        indices: mesh_indices(mesh),
+        matrices: layer.matrices.clone(),
+        colors: vec![[1.0; 3]; layer.matrices.len()],
     }
 }
 
@@ -122,6 +173,20 @@ pub fn terrain_batches(scene: &TerrainScene) -> Vec<TerrainBatch> {
     }
     for (t, layer) in &scene.prisms {
         out.push(layer_batch(format!("prism:{t:?}"), layer));
+    }
+    for layer in &scene.gora {
+        out.push(solid_batch(
+            format!("solid:gora{}", layer.variant),
+            ReliefKind::Gora,
+            layer,
+        ));
+    }
+    for layer in &scene.wzgorze {
+        out.push(solid_batch(
+            format!("solid:wzgorze{}", layer.variant),
+            ReliefKind::Wzgorze,
+            layer,
+        ));
     }
     for (kind, layer) in &scene.coast {
         out.push(layer_batch(format!("coast:{}", kind.web_name()), layer));
@@ -184,7 +249,7 @@ fn create_pipeline(device: &wgpu::Device) -> (wgpu::RenderPipeline, wgpu::BindGr
         label: Some("terrain bind group layout"),
         entries: &[wgpu::BindGroupLayoutEntry {
             binding: 0,
-            visibility: wgpu::ShaderStages::VERTEX,
+            visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
             ty: wgpu::BindingType::Buffer {
                 ty: wgpu::BufferBindingType::Uniform,
                 has_dynamic_offset: false,
@@ -202,20 +267,27 @@ fn create_pipeline(device: &wgpu::Device) -> (wgpu::RenderPipeline, wgpu::BindGr
         label: Some("terrain.wgsl"),
         source: wgpu::ShaderSource::Wgsl(TERRAIN_WGSL.into()),
     });
-    let vertex_attrs = [wgpu::VertexAttribute {
-        format: wgpu::VertexFormat::Float32x3,
-        offset: 0,
-        shader_location: 0,
-    }];
+    let vertex_attrs = [
+        wgpu::VertexAttribute {
+            format: wgpu::VertexFormat::Float32x3,
+            offset: 0,
+            shader_location: 0,
+        },
+        wgpu::VertexAttribute {
+            format: wgpu::VertexFormat::Float32x3,
+            offset: 12,
+            shader_location: 1,
+        },
+    ];
     let instance_attrs: [wgpu::VertexAttribute; 5] =
         std::array::from_fn(|i| wgpu::VertexAttribute {
             format: wgpu::VertexFormat::Float32x4,
             offset: (i * 16) as u64,
-            shader_location: u32::try_from(i + 1).unwrap_or(1),
+            shader_location: u32::try_from(i + 2).unwrap_or(2),
         });
     let buffers = [
         Some(wgpu::VertexBufferLayout {
-            array_stride: 12,
+            array_stride: (VERTEX_FLOATS * 4) as u64,
             step_mode: wgpu::VertexStepMode::Vertex,
             attributes: &vertex_attrs,
         }),
@@ -265,21 +337,47 @@ fn create_pipeline(device: &wgpu::Device) -> (wgpu::RenderPipeline, wgpu::BindGr
     (pipeline, bind_group_layout)
 }
 
-/// Renders `scene` seen through `camera` into a new `width × height`
-/// offscreen target cleared to `clear_color` (sRGB-encoded bytes in `0..=1`)
-/// and reads it back (sRGB-encoded RGBA8).
+/// Renders `scene` seen through `camera` under the web world-map lights
+/// ([`SceneLights::web_roblox`]) into a new `width × height` offscreen target
+/// cleared to `clear_color` (sRGB-encoded bytes in `0..=1`) and reads it back
+/// (sRGB-encoded RGBA8).
 ///
 /// # Errors
 ///
 /// [`GpuError::InvalidSize`] for a zero or oversized target and
 /// [`GpuError::Readback`] when the readback fails.
-#[allow(clippy::too_many_lines)]
 pub fn render_terrain(
     ctx: &GpuContext,
     width: u32,
     height: u32,
     scene: &TerrainScene,
     camera: &PickCamera,
+    clear_color: [f64; 4],
+) -> Result<RgbaImage, GpuError> {
+    render_terrain_lit(
+        ctx,
+        width,
+        height,
+        scene,
+        camera,
+        &SceneLights::web_roblox(),
+        clear_color,
+    )
+}
+
+/// [`render_terrain`] with explicit lights.
+///
+/// # Errors
+///
+/// As [`render_terrain`].
+#[allow(clippy::too_many_lines, clippy::cast_possible_truncation)]
+pub fn render_terrain_lit(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    scene: &TerrainScene,
+    camera: &PickCamera,
+    lights: &SceneLights,
     clear_color: [f64; 4],
 ) -> Result<RgbaImage, GpuError> {
     check_size(ctx, width, height)?;
@@ -304,7 +402,11 @@ pub fn render_terrain(
     );
     let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
 
-    let view_proj: Vec<u8> = camera_view_proj_wgpu(camera, width, height)
+    let eye = camera.position();
+    let mut uniform_floats: Vec<f32> = camera_view_proj_wgpu(camera, width, height).to_vec();
+    uniform_floats.extend_from_slice(&[eye.x as f32, eye.y as f32, eye.z as f32, 1.0]);
+    uniform_floats.extend(lights.uniform_floats());
+    let view_proj: Vec<u8> = uniform_floats
         .iter()
         .flat_map(|f| f.to_le_bytes())
         .collect();
@@ -334,7 +436,7 @@ pub fn render_terrain(
     let batches: Vec<Gpu> = terrain_batches(scene)
         .iter()
         .map(|b| {
-            let pos: Vec<u8> = b.positions.iter().flat_map(|f| f.to_le_bytes()).collect();
+            let pos = b.vertex_bytes();
             let idx: Vec<u8> = b.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
             Gpu {
                 vertices: buffer_init(ctx, "terrain vertices", &pos, wgpu::BufferUsages::VERTEX),
