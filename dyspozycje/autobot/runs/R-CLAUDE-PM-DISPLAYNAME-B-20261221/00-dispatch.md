@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-PM-DISPLAYNAME-B-20261221 (SONNET; część B = front)
+BAZA: PM-DISPLAYNAME-A (13e2647ff): silnik wystawia state.ownerLabels [{ownerId, baseName, label, isCityState}] jak web ownerDiploLabel (main.ts:10500, pin 07d2fbd72), np. „Sparta · Grecy · miasto-państwo”; odświeżane po advance_turn i szturmie.
+GOAL (B): front (src-tauri/frontend-v2) używa ownerLabels zamiast „Miasto-państwo <id>” wszędzie, gdzie web używa ownerDiploLabel: lista dyplomacji (diploListHud.ts), panel dyplomacji (diplomacyPanel.ts), sejw/ładowanie (saveLoad.test.mjs:176), panel kafelka/miasta, jeśli dotyczy. Użyj `label` bez doklejania drugiego sufiksu. Typy DTO (TS) + walidacja runtime jak w innych polach. Najpierw web (git grep ownerDiploLabel w gra/src @07d2fbd72) — lista miejsc i linii w raporcie.
+TESTY: zaktualizuj/dodaj testy .mjs (diploListHud, diplomacyPanel, saveLoad), npm run typecheck, npm test (lub odpowiednie skrypty z package.json), test:i18n; git diff --check. Bez npm run build/dev w gra/.
+ALLOWLISTA: src-tauri/frontend-v2/src/**, dyspozycje/autobot/runs/R-CLAUDE-PM-DISPLAYNAME-B-20261221/**. NIE: engine, renderer, gra/.
+KOD po angielsku. ZAKAZY: push, PR, merge, natywne uruchomienie.
