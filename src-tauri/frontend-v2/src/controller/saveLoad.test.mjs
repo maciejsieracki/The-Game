@@ -4,7 +4,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { createSaveLoadActions, createSaveStore, LAST_SAVE_STORAGE_KEY, NoSaveError } from './saveLoad.ts';
 import { renderSaveLoadPanel } from '../ui/saveLoadPanel.ts';
-import { buildRivalRows, civColorsFromCatalog, renderRivalsPanel } from '../ui/rivalsPanel.ts';
+import { buildRivalRows, ownerLabelsFromState, civColorsFromCatalog, renderRivalsPanel } from '../ui/rivalsPanel.ts';
 
 const renderFixture = JSON.parse(readFileSync(new URL('../rendering/fixtures/render-session-full.json', import.meta.url), 'utf8'));
 const payloadFor = (generation) => ({ ...structuredClone(renderFixture), sessionGeneration: generation });
@@ -145,6 +145,14 @@ const stateDto = {
     simplifiedDiplomacyOwners: [3],
     pendingSameTypeRivalOwnerIds: [4],
   },
+  ownerLabels: [
+    { ownerId: 2, baseName: 'Rzym', label: 'Rzym', isCityState: false },
+    { ownerId: 3, baseName: 'Sparta', label: 'Sparta · Grecy · miasto-państwo', isCityState: true },
+    { ownerId: 4, baseName: 'Ondini', label: 'Ondini · Zulusi · miasto-państwo', isCityState: true },
+    { ownerId: 'x', label: 'zły' },
+    { ownerId: 5, label: 7 },
+    null,
+  ],
 };
 const civs = { cywilizacje: [
   { Cywilizacja: 'Rzym', ikonaId: 'rzym', kolorHex: '#aa2222' },
@@ -164,6 +172,24 @@ test('rywale: wiersze z DTO (AI vs miasto-państwo, miasta po właścicielu, kol
   assert.deepEqual(buildRivalRows({ cities: [], startPlan: null }, colors), []);
 });
 
+test('rywale: stan bez ownerLabels (stary sejw) zachowuje zapasową nazwę', () => {
+  const legacy = { ...stateDto, ownerLabels: undefined };
+  const rows = buildRivalRows(legacy, new Map());
+  assert.equal(rows.find((r) => r.ownerId === 4).name, 'Miasto-państwo 4');
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  const items = [...renderRivalsPanel(document, legacy, new Map()).querySelectorAll('li')];
+  assert.match(items[2].textContent, /Miasto-państwo 4 — miasto-państwo, jeszcze bez miast/);
+});
+
+test('rywale: ownerLabels walidowane w runtime (zły typ, duplikat, zbyt długa etykieta)', () => {
+  const map = ownerLabelsFromState([
+    { ownerId: 1, label: ' A ' }, { ownerId: 1, label: 'B' }, { ownerId: 2, label: 'x'.repeat(500) },
+    { ownerId: 1.5, label: 'C' }, { ownerId: 3, label: '' }, 'junk',
+  ]);
+  assert.deepEqual([...map], [[1, { label: 'A', isCityState: false }]]);
+  assert.equal(ownerLabelsFromState('nope').size, 0);
+});
+
 test('rywale: panel DOM renderuje listę z atrapy DTO; brak rywali = brak sekcji', () => {
   const { document } = new JSDOM('<!doctype html><body></body>').window;
   const panel = renderRivalsPanel(document, stateDto, civColorsFromCatalog(civs));
@@ -172,8 +198,10 @@ test('rywale: panel DOM renderuje listę z atrapy DTO; brak rywali = brak sekcji
   const items = [...document.querySelectorAll('li')];
   assert.equal(items.length, 3);
   assert.match(items[0].textContent, /Rzym — rywal AI, miasta: Rzym, Kapua/);
-  assert.match(items[1].textContent, /Sparta — miasto-państwo, miasta: Sparta/);
-  assert.match(items[2].textContent, /Miasto-państwo 4 — miasto-państwo, jeszcze bez miast/);
+  assert.match(items[1].textContent, /Sparta · Grecy · miasto-państwo, miasta: Sparta/);
+  assert.doesNotMatch(items[1].textContent, /miasto-państwo — miasto-państwo/);
+  assert.match(items[2].textContent, /Ondini · Zulusi · miasto-państwo, jeszcze bez miast/);
+  assert.doesNotMatch(items[2].textContent, /Miasto-państwo 4/);
   assert.equal(items[0].querySelector('[data-role="rival-color"]').style.color, 'rgb(170, 34, 34)');
   assert.equal(renderRivalsPanel(document, { cities: [], startPlan: { aiOwners: [] } }, new Map()), null);
 });

@@ -6,11 +6,14 @@
  * proporczyka = `kolorHex` cywilizacji z katalogu (`diploUiSkin.ts`). Rust oddaje to w DTO:
  * `startPlan.aiOwners` (ownerId, civId, displayName), `startPlan.simplifiedDiplomacyOwners`,
  * `startPlan.pendingSameTypeRivalOwnerIds` oraz `cities[]` (ownerId, name, position).
+ * Etykiety właścicieli (`state.ownerLabels`, = web `ownerDiploLabel` `main.ts:10500`, np.
+ * „Sparta · Grecy · miasto-państwo”) liczy silnik; front używa `label` 1:1, bez doklejania sufiksu.
  * Moduł jest wyłącznie widokiem: nic nie liczy poza grupowaniem miast po właścicielu.
  */
 import { safeKolorHex } from './kolorHex.ts';
 
 export interface RivalsState {
+  ownerLabels?: ReadonlyArray<{ ownerId?: unknown; baseName?: unknown; label?: unknown; isCityState?: unknown }> | null;
   cities?: ReadonlyArray<{ ownerId?: unknown; name?: unknown }> | null;
   startPlan?: {
     aiOwners?: ReadonlyArray<{ ownerId?: unknown; civId?: unknown; displayName?: unknown }> | null;
@@ -26,6 +29,33 @@ export interface RivalRow {
   civId: string | null;
   color: string | undefined;
   cityNames: string[];
+  /** True when `name` is the engine-provided label (already contains the city-state suffix). */
+  fromLabel: boolean;
+}
+
+export interface OwnerLabel {
+  label: string;
+  isCityState: boolean;
+}
+
+const MAX_LABEL_LENGTH = 120;
+
+/** Runtime validation of `state.ownerLabels`: drops malformed entries, first entry per owner wins. */
+export function ownerLabelsFromState(raw: unknown): Map<number, OwnerLabel> {
+  const out = new Map<number, OwnerLabel>();
+  if (!Array.isArray(raw)) return out;
+  for (const entry of raw) {
+    if (entry === null || typeof entry !== 'object') continue;
+    const row = entry as Record<string, unknown>;
+    const ownerId = row['ownerId'];
+    const label = row['label'];
+    if (typeof ownerId !== 'number' || !Number.isInteger(ownerId) || out.has(ownerId)) continue;
+    if (typeof label !== 'string') continue;
+    const text = label.trim();
+    if (!text || text.length > MAX_LABEL_LENGTH) continue;
+    out.set(ownerId, { label: text, isCityState: row['isCityState'] === true });
+  }
+  return out;
 }
 
 /** Mapa `ikonaId`/nazwa cywilizacji → bezpieczny `kolorHex` z katalogu Rust (`civs.cywilizacje`). */
@@ -53,14 +83,18 @@ function ownerIds(values: ReadonlyArray<unknown> | null | undefined): number[] {
 export function buildRivalRows(state: RivalsState | null | undefined, colors: ReadonlyMap<string, string>): RivalRow[] {
   const plan = state?.startPlan;
   if (!plan) return [];
+  const labels = ownerLabelsFromState(state?.ownerLabels);
   const cityStates = new Set([...ownerIds(plan.simplifiedDiplomacyOwners), ...ownerIds(plan.pendingSameTypeRivalOwnerIds)]);
+  for (const [ownerId, entry] of labels) if (entry.isCityState) cityStates.add(ownerId);
   const rows = new Map<number, RivalRow>();
   const ensure = (ownerId: number, name: string, civId: string | null): RivalRow => {
     const existing = rows.get(ownerId);
     if (existing) return existing;
+    const labelled = labels.get(ownerId);
     const row: RivalRow = {
       ownerId,
-      name,
+      name: labelled ? labelled.label : name,
+      fromLabel: labelled !== undefined,
       kind: cityStates.has(ownerId) ? 'city-state' : 'ai',
       civId,
       color: civId ? colors.get(civId) : undefined,
@@ -107,9 +141,11 @@ export function renderRivalsPanel(
     swatch.dataset.role = 'rival-color';
     swatch.textContent = '■';
     if (row.color) swatch.style.color = row.color;
-    const kind = row.kind === 'ai' ? 'rywal AI' : 'miasto-państwo';
     const cities = row.cityNames.length > 0 ? `miasta: ${row.cityNames.join(', ')}` : 'jeszcze bez miast';
-    item.append(swatch, doc.createTextNode(` ${row.name} — ${kind}, ${cities}`));
+    // Engine label already carries the city-state suffix; the kind word is added only for AI rows
+    // and for the unlabelled fallback, never twice.
+    const kind = row.kind === 'ai' ? ' — rywal AI' : (row.fromLabel ? '' : ' — miasto-państwo');
+    item.append(swatch, doc.createTextNode(` ${row.name}${kind}, ${cities}`));
     list.append(item);
   }
   section.append(list);
