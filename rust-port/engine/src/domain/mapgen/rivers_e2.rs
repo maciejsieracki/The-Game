@@ -16,6 +16,8 @@
 //!   (`apply_overrides`); nothing the callees do depends on the copy being a distinct object;
 //! - profiler counters (`RIVER_PROFILE_ON`, `forceFillCalls`) are not ported (no effect on results).
 
+pub mod generate;
+
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
