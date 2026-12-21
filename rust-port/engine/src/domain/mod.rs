@@ -89,6 +89,7 @@ pub mod pathfinding;
 pub mod playable;
 pub mod playable_map_gen;
 pub mod playable_movement;
+pub mod playable_owner_labels;
 pub mod player;
 pub mod player_order_attack;
 pub mod player_order_move;

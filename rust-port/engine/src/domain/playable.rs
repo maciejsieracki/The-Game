@@ -753,6 +753,12 @@ pub struct PlayableState {
     /// zapis sprzed zmiany) - pole pomijane w DTO i zapisie, wiec stan bez pola jest bajt w bajt jak dawniej.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_plan: Option<PlayableStartPlan>,
+    /// R-CLAUDE-PM-DISPLAYNAME-A-20261221: derived display labels of the non-human owners (web `ownerDiploLabel`,
+    /// `main.ts:10500-10538`; city-state = `"<city> · <civilization> · miasto-państwo"`), see
+    /// `playable_owner_labels.rs`. Refreshed on session start, load and first-city founding. Empty => omitted
+    /// in the DTO and the save; a save without the field gets it computed on load (migration).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owner_labels: Vec<super::playable_owner_labels::PlayableOwnerLabel>,
 }
 
 /// Wpis rejestru AI planu startu (web `aiOwnerCivMap` + `ownerDisplayName`, `main.ts:10936-10943`).
@@ -1066,6 +1072,7 @@ impl PlayableState {
                 }),
             }
         }
+        self.refresh_owner_labels();
     }
 
     /// R-RUSTPORT-P4-364-AWAITING-SEAT-R1: web `isAwaitingFirstPlayerCity(ownerId)` (`main.ts:12882-12884`,
@@ -1206,6 +1213,7 @@ impl PlayableState {
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
             start_plan: None,
+            owner_labels: Vec::new(),
         }
     }
 }
@@ -1620,6 +1628,7 @@ impl PlayableGame {
             siege_city: BTreeMap::new(),
             oblega_city_by_unit: BTreeMap::new(),
             start_plan,
+            owner_labels: Vec::new(),
         };
         state.sync_ai_players_from_plan();
         // R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: nowa gra = swieza mgla sesji (`seedStartingFog`).
@@ -1864,6 +1873,8 @@ impl PlayableGame {
         match siege_battle_apply::finish(&mut next, battle) {
             Ok(payload) => {
                 self.state = next;
+                // Zdobycie miasta w szturmie zmienia wlasciciela: etykiety wlascicieli (obrona r2).
+                self.state.refresh_owner_labels();
                 self.siege_battle = None;
                 Ok(payload)
             }
@@ -2233,6 +2244,9 @@ impl PlayableGame {
         }
         self.enqueue_turn_phases(self.state.turn);
         self.state.status = format!("Tura {} rozpoczęta.", self.state.turn);
+        // R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): faza AI zaklada miasta, a zdobycie zmienia wlasciciela;
+        // web liczy `ownerDiploLabel` przy kazdym odczycie, wiec cache etykiet odswiezamy po przejsciu tury.
+        self.state.refresh_owner_labels();
         Ok(())
     }
 
@@ -3314,5 +3328,71 @@ mod siege_battle_exit_tests {
             g.finish_siege_battle(),
             Err(SiegeBattleError::NoActiveBattle)
         );
+    }
+}
+
+#[cfg(test)]
+mod owner_labels_refresh_tests {
+    //! R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): etykiety wlascicieli sa odswiezane po `advance_turn`
+    //! (AI zaklada miasta, miasta zmieniaja wlasciciela), nie tylko przy starcie/wczytaniu/pierwszym miescie.
+    use super::*;
+
+    fn founded() -> PlayableGame {
+        let mut game = PlayableGame::new(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("sesja");
+        game.found_first_city(None).expect("pierwsze miasto");
+        game
+    }
+
+    #[test]
+    fn advance_turn_refreshes_labels_after_city_state_city_appears() {
+        let mut game = founded();
+        let owner = game
+            .state
+            .owner_labels
+            .iter()
+            .find(|l| l.is_city_state)
+            .map(|l| l.owner_id)
+            .expect("miasto-panstwo");
+        // Miasto-panstwo traci miasto (stan sprzed zalozenia przez AI): etykieta bez nazwy miasta.
+        let template = game
+            .state
+            .cities
+            .iter()
+            .find(|c| c.owner_id == owner)
+            .expect("miasto PM")
+            .clone();
+        game.state.cities.retain(|c| c.owner_id != owner);
+        game.state.refresh_owner_labels();
+        let stale = game
+            .state
+            .owner_labels
+            .iter()
+            .find(|l| l.owner_id == owner)
+            .expect("etykieta")
+            .label
+            .clone();
+        assert!(!stale.contains("Zalozone przez AI"), "{stale}");
+        // Miasto pojawia sie miedzy odswiezeniami (jak zalozenie AI / zdobycie): cache jest nieaktualny.
+        let mut founded_city = template;
+        founded_city.name = "Zalozone przez AI".to_owned();
+        game.state.cities.push(founded_city);
+        game.advance_turn().expect("tura");
+        let label = game
+            .state
+            .owner_labels
+            .iter()
+            .find(|l| l.owner_id == owner)
+            .expect("etykieta po turze")
+            .label
+            .clone();
+        assert!(
+            label.starts_with("Zalozone przez AI"),
+            "etykieta po turze: {label}"
+        );
+        assert_eq!(game.state.owner_labels, game.state.compute_owner_labels());
     }
 }
