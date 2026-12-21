@@ -9179,7 +9179,7 @@ function finalizeRiverArraysInPlace(
   clearUnreachedRiverFlags(hexes, paths, kinds, width, height);
 }
 
-function clearUnreachedRiverFlags(
+export function clearUnreachedRiverFlags(
   hexes: Record<string, Hex>,
   paths: RiverCoord[][],
   kinds: RiverPathKind[],

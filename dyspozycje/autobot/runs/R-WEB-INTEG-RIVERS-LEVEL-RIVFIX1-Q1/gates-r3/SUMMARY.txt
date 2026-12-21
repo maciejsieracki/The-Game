@@ -1,0 +1,22 @@
+GATE tsc EXIT=2 t=10s :: src/ui/newGameFlow.ts(2219,16): error TS7006: Parameter 'i' implicitly has an 'any' type. src/ui/newGameFlow.ts(2233,16): error TS7006: Parameter 'i' implicitly has an 'any' type. 
+GATE logic-test EXIT=0 t=8s ::  LOGIC OK (213/213) 
+GATE tech-tree-test EXIT=0 t=0s :: tech-tree-test: 20 pass, 0 fail 
+GATE research-test EXIT=0 t=0s :: PASSED: 33 / FAILED: 0 / TOTAL: 33 ALL GREEN 
+GATE unit-replace-test EXIT=0 t=0s ::  [unit-replace-test] WSZYSTKIE TESTY ZIELONE (21/21) 
+GATE combat-test EXIT=0 t=0s :: COMBAT TEST: 6/6 pass All sanity checks passed. 
+GATE orphan EXIT=0 t=0s :: PASS heksy bez rzeki pozostają bez rzeki WYNIK: 9 pass / 0 fail 
+GATE river-always-created-test EXIT=0 t=1s ::  15 pass / 0 fail 
+GATE river-best-effort-no-all-or-nothing-test EXIT=0 t=1747s ::  22 pass / 0 fail 
+GATE river-sea-buffer-test EXIT=0 t=172s ::  river-sea-buffer-test: 9 pass, 0 fail 
+GATE river-mouth-gap-enforce-test EXIT=0 t=127s ::  river-mouth-gap-enforce-test: 4 pass, 0 fail 
+GATE river-path-adjacency-test EXIT=0 t=1784s :: [civ] mapGen ms | prep=14 terrain=100 landSea=2371 relief=3330 coast=596 riversMain=154266 riversFill=99587 forest=91 deposits=172 starts=2992 total=263519 river-path-adjacency-test: 17794 pass, 0 fai
+GATE river-tree-proportion-test EXIT=0 t=113s ::  72 pass / 0 fail 
+GATE map-lakes-no-ships-test EXIT=0 t=0s ::  WYNIK: 40 pass / 0 fail 
+GATE naval-water-access-gate-test EXIT=0 t=0s ::  naval-water-access-gate-test: 40 pass, 0 fail 
+GATE units-battle-rules-data-test EXIT=0 t=0s :: units-battle-rules-data-test: 76 pass / 0 fail 
+GATE medium-river EXIT=0 t=46s ::  medium-river-test: 29 pass, 0 fail 
+GATE river-interior-coverage EXIT=0 t=119s :: PASS C determinizm: kontynenty 84×60 ziarno 42 dwa biegi identyczne (ścieżki 259/259, śr. 0.541/0.541) WYNIK: 99 pass / 0 fail 
+GATE map-lakes-end EXIT=0 t=214s ::  Wynik: 25 PASS / 0 FAIL 
+GATE hash-identity EXIT=0 t=859s :: OK   pangea-Maly-rzNormalnie-s42-wdHigh hash=84a32ec5166c5e8fc7b56a41e4b3a361 ref=84a32ec5166c5e8fc7b56a41e4b3a361 cpuS=8.6 HASH-IDENTITY: PASS 
+GATE level-density EXIT=0 t=599s :: INFO D3 pangea 168x120 ziarno 777 high klasa mała: powód „inny” = 0 (ścieżki „inny” dla gałęzi nie istnieją w kodzie — bez asercji) WYNIK: 231 pass / 0 fail 
+ALL_DONE
