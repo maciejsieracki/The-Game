@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "map3d-capability",
+  "description": "3D map window (gpu3d): may only send its input events (gpu3d://input) to itself",
+  "windows": ["map3d"],
+  "permissions": ["core:event:allow-emit-to"]
+}

@@ -317,7 +317,7 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Reload { generation } => match world.reload(&engine, generation) {
                 Ok(()) => with_stats(&stats, |s| {
                     if let Some((w, h)) = world.scene.as_ref().map(SessionScene::map_size) {
-                        rig.set_map(w, h);
+                        rig.set_map(w, h, generation);
                     }
                     s.reloads += 1;
                     s.generation = Some(generation);
@@ -449,7 +449,7 @@ mod tests {
     fn camera_inputs_through_the_loop_redraw_with_the_new_view() {
         let mut state = LoopState::new(640, 400);
         let mut rig = CameraRig::new(640, 400);
-        rig.set_map(20, 14);
+        rig.set_map(20, 14, 1);
         let start = rig.view_proj();
         assert_eq!(state.plan(), FramePlan::Redraw);
         state.frame_ready();

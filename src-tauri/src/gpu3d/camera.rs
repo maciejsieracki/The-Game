@@ -140,6 +140,7 @@ const PAN_KEYS: [&str; 8] = [
 pub struct CameraRig {
     controller: Option<CameraController>,
     map_size: Option<(u32, u32)>,
+    session: Option<u64>,
     size: (u32, u32),
     scale: f64,
 }
@@ -151,19 +152,26 @@ impl CameraRig {
         Self {
             controller: None,
             map_size: None,
+            session: None,
             size: (width, height),
             scale: 1.0,
         }
     }
 
-    /// Binds the rig to a map. A new map size starts the web start camera
-    /// (`CameraController::for_world_map`); the same size keeps the user's
-    /// camera (a state refresh must not reset the view).
-    pub fn set_map(&mut self, map_w: u32, map_h: u32) {
-        if self.map_size == Some((map_w, map_h)) && self.controller.is_some() {
+    /// Binds the rig to the map of engine session `generation`. A new
+    /// session or a new map size starts the web start camera
+    /// (`CameraController::for_world_map`), even when a new game has the same
+    /// map size (KAMERA-C); a state refresh of the same session keeps the
+    /// user's camera.
+    pub fn set_map(&mut self, map_w: u32, map_h: u32, generation: u64) {
+        if self.map_size == Some((map_w, map_h))
+            && self.session == Some(generation)
+            && self.controller.is_some()
+        {
             return;
         }
         self.map_size = Some((map_w, map_h));
+        self.session = Some(generation);
         self.controller = Some(CameraController::for_world_map(
             map_w,
             map_h,
@@ -245,7 +253,7 @@ mod tests {
 
     fn rig() -> CameraRig {
         let mut rig = CameraRig::new(1280, 800);
-        rig.set_map(40, 30);
+        rig.set_map(40, 30, 1);
         rig
     }
 
@@ -355,7 +363,7 @@ mod tests {
         // Same events straight into the web controller (CSS px = physical / 2).
         let mut rig = CameraRig::new(1280, 800);
         rig.apply(&WindowInput::ScaleFactor { scale: 2.0 });
-        rig.set_map(40, 30);
+        rig.set_map(40, 30, 1);
         let mut web = CameraController::for_world_map(40, 30, client_rect(1280, 800, 2.0));
         let seq = [
             WindowInput::MouseDown {
@@ -433,18 +441,69 @@ mod tests {
             delta_y: 1.0,
         });
         let moved = rig.focus_state();
-        rig.set_map(40, 30);
+        rig.set_map(40, 30, 1);
         assert_eq!(rig.focus_state(), moved);
-        rig.set_map(8, 5);
+        rig.set_map(8, 5, 1);
         assert_eq!(
             rig.focus_state(),
             Some(CameraController::for_world_map(8, 5, client_rect(1280, 800, 1.0)).focus_state())
         );
     }
 
+    #[test]
+    fn new_session_with_the_same_map_size_resets_the_view() {
+        let mut rig = rig();
+        let start = rig.focus_state();
+        rig.apply(&WindowInput::Wheel {
+            x: 1.0,
+            y: 1.0,
+            delta_y: 1.0,
+        });
+        assert_ne!(rig.focus_state(), start, "wheel moved the camera");
+        rig.set_map(40, 30, 1);
+        assert_ne!(rig.focus_state(), start, "same session keeps the view");
+        rig.set_map(40, 30, 2);
+        assert_eq!(rig.focus_state(), start, "new game = web start camera");
+    }
+
+    /// `frontend-v2/public/map3d/input.js` output (regenerate with
+    /// `node src/gpu3d/testdata/gen-map3d-input.cjs`) parses as [`WindowInput`].
+    #[test]
+    fn page_script_events_parse_as_window_input() {
+        let json = include_str!("testdata/map3d-input.json");
+        let inputs: Vec<WindowInput> = serde_json::from_str(json).expect("fixture parses");
+        assert_eq!(
+            inputs,
+            vec![
+                WindowInput::MouseDown {
+                    button: 0,
+                    x: 150.0,
+                    y: 60.0
+                },
+                WindowInput::MouseMove { x: 165.75, y: 63.0 },
+                WindowInput::MouseUp,
+                WindowInput::MouseUp,
+                WindowInput::Wheel {
+                    x: 30.0,
+                    y: 45.0,
+                    delta_y: -120.0
+                },
+                WindowInput::KeyDown { key: "w".into() },
+                WindowInput::KeyUp {
+                    key: "ArrowUp".into()
+                },
+                WindowInput::Focus { focused: false },
+                WindowInput::CursorLeft,
+            ]
+        );
+        let script = include_str!("../../frontend-v2/public/map3d/input.js");
+        assert!(script.contains(&format!("var EVENT = '{INPUT_EVENT}';")));
+        assert!(script.contains("var TARGET = { kind: 'WebviewWindow', label: 'map3d' };"));
+    }
+
     impl CameraRig {
         fn tap_map(mut self, w: u32, h: u32) -> Self {
-            self.set_map(w, h);
+            self.set_map(w, h, 1);
             self
         }
     }

@@ -44,8 +44,8 @@ use std::thread::JoinHandle;
 
 use civ_renderer::gpu::wgpu;
 use tauri::{
-    AppHandle, Listener, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
-    WindowEvent,
+    AppHandle, EventTarget, Listener, Manager, Runtime, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder, WindowEvent,
 };
 
 use crate::bridge::{BridgeRequest, EngineCommand};
@@ -56,6 +56,26 @@ use runtime::{Autopilot, LoopStats, ThreadArgs};
 
 /// Label of the separate 3D window.
 pub const WINDOW_LABEL: &str = "map3d";
+
+/// Input page of the separate window (`frontend-v2/public/map3d/`, copied
+/// verbatim into `frontendDist` by Vite).
+pub const PAGE_PATH: &str = "map3d/index.html";
+
+/// Whether the window `label` is the [`input_target`] (its own events only).
+#[must_use]
+pub fn listens_as_input(label: &str) -> bool {
+    matches!(input_target(), EventTarget::WebviewWindow { label: l } if l == label)
+}
+
+/// The only event target whose `gpu3d://input` reaches the camera: the
+/// separate 3D window (`input.js` emits with `emitTo` to itself). Events
+/// sent with `emitTo` to other windows are not delivered here. Note: Tauri
+/// events carry no source, so a global `emit` from another window that has
+/// the emit permission still reaches this listener (filter by target only).
+#[must_use]
+pub fn input_target() -> EventTarget {
+    EventTarget::webview_window(WINDOW_LABEL)
+}
 
 /// Where the wgpu surface lives.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -170,10 +190,8 @@ fn window_for(app: &tauri::App, target: Target) -> Result<WebviewWindow, String>
             .get_webview_window("main")
             .ok_or_else(|| "window 'main' does not exist".to_owned()),
         Target::SeparateWindow => {
-            let url = "about:blank"
-                .parse()
-                .map_err(|e| format!("blank url: {e}"))?;
-            WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::External(url))
+            // Transparent input page (KAMERA-C): DOM listeners -> `gpu3d://input`.
+            WebviewWindowBuilder::new(app, WINDOW_LABEL, WebviewUrl::App(PAGE_PATH.into()))
                 .title("Civ The Game - 3D map")
                 .inner_size(1280.0, 800.0)
                 .transparent(true)
@@ -202,6 +220,25 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
         .response
         .session_generation
         .ok_or_else(|| "CreateSession returned no generation".to_owned())
+}
+
+/// Listens for [`INPUT_EVENT`] targeted at the 3D window ([`input_target`]);
+/// `listen_any` would also take events `emitTo`-ed at other windows.
+fn listen_input<R: Runtime>(window: &WebviewWindow<R>, input_tx: Mutex<Sender<LoopCmd>>) {
+    if !listens_as_input(window.label()) {
+        log::warn!("gpu3d: {INPUT_EVENT} ignored for window {}", window.label());
+        return;
+    }
+    window.listen(INPUT_EVENT, move |event| {
+        match serde_json::from_str::<WindowInput>(event.payload()) {
+            Ok(input) => {
+                if let Ok(tx) = input_tx.lock() {
+                    let _ = tx.send(LoopCmd::Input(input));
+                }
+            }
+            Err(e) => log::warn!("gpu3d: bad {INPUT_EVENT} payload: {e}"),
+        }
+    });
 }
 
 /// `setup` hook of the app: window, surface, render thread.
@@ -283,17 +320,11 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     });
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive as the app event `gpu3d://input`.
-    let input_tx = Mutex::new(tx.clone());
-    app.listen_any(INPUT_EVENT, move |event| {
-        match serde_json::from_str::<WindowInput>(event.payload()) {
-            Ok(input) => {
-                if let Ok(tx) = input_tx.lock() {
-                    let _ = tx.send(LoopCmd::Input(input));
-                }
-            }
-            Err(e) => log::warn!("gpu3d: bad {INPUT_EVENT} payload: {e}"),
-        }
-    });
+    // Only events targeted at the map3d window (KAMERA-C; was `listen_any`,
+    // i.e. from any window). In the main-window mode no page sends them.
+    if target == Target::SeparateWindow {
+        listen_input(&window, Mutex::new(tx.clone()));
+    }
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(Some(join)),
@@ -317,6 +348,19 @@ mod tests {
         assert_eq!(Target::parse(Some(" MAIN ")), Target::MainWindow);
         assert_eq!(Target::SeparateWindow.label(), "map3d");
         assert_eq!(Target::MainWindow.label(), "main");
+    }
+
+    #[test]
+    fn input_is_taken_only_from_the_map3d_window() {
+        assert!(listens_as_input(WINDOW_LABEL));
+        assert!(!listens_as_input("main"));
+        assert!(!listens_as_input(""));
+        // Same shape as `TARGET` in frontend-v2/public/map3d/input.js.
+        assert_eq!(
+            serde_json::to_value(input_target()).expect("serialises"),
+            serde_json::json!({ "kind": "WebviewWindow", "label": "map3d" })
+        );
+        assert_eq!(PAGE_PATH, "map3d/index.html");
     }
 
     #[test]
