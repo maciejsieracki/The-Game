@@ -655,7 +655,10 @@ fn run_phase_with(
     decide: fn(&PlayableState, PlayerId) -> Vec<AiCommand>,
 ) -> AiPhaseReport {
     let mut phase = AiPhaseReport::default();
-    for owner in ai_owner_list(state) {
+    let owners = ai_owner_list(state);
+    // Web `main.ts:38990`: badania AI (wybor techu) PRZED petla decyzji.
+    crate::domain::ai_turn_research::run_ai_research_selection(state, &owners);
+    for owner in owners {
         let commands = decide(state, owner);
         phase
             .owners

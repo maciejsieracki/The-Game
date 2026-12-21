@@ -305,3 +305,112 @@ fn zdobycie_miasta_ai_przeciw_ai_jest_odrzucone_bez_zmiany_stanu() {
     assert!(matches!(out, CaptureOutcome::Failed(_)), "{out:?}");
     assert_eq!(s, before, "D-ZMA-7: stan bez zmian");
 }
+
+// ---------------------------------------------------------------- badania AI (runda 2)
+
+const RESEARCH_VECTORS: &str = include_str!("p6_tura_ai_c_vectors/research.json");
+
+#[test]
+fn choose_ai_research_replays_web_sequences() {
+    use civ_engine::data::buildings_tech::{parse_buildings, parse_tech};
+    use civ_engine::domain::ai_turn_research::{
+        choose_ai_research, AiResearchOpts, EmpireResearchGate,
+    };
+    use civ_engine::domain::player::PlayerRules;
+    use std::collections::BTreeSet;
+
+    let rules = PlayerRules::load().expect("rules");
+    let techs = parse_tech().expect("tech").technologie;
+    let blds = parse_buildings().expect("buildings");
+    let all_ids: BTreeSet<String> = blds.iter().map(|b| b.id.clone()).collect();
+    let scenarios: Vec<Value> = serde_json::from_str(RESEARCH_VECTORS).expect("research.json");
+    assert_eq!(scenarios.len(), 32);
+    let mut total = 0usize;
+    for sc in &scenarios {
+        let cities = sc["cities"].as_u64().unwrap() as usize;
+        let threat = sc["threat"].as_bool().unwrap();
+        let built_mode = sc["builtMode"].as_str().unwrap();
+        let gate_mode = sc["gateMode"].as_str().unwrap();
+        let built: Vec<String> = if built_mode == "none" {
+            vec![]
+        } else {
+            vec!["spichlerz".to_owned(), "cegielnia".to_owned()]
+        };
+        let gate = (gate_mode != "off").then(|| EmpireResearchGate {
+            built_ids: if gate_mode == "empty" {
+                BTreeSet::new()
+            } else {
+                all_ids.clone()
+            },
+            buildings: blds
+                .iter()
+                .map(|b| (b.id.clone(), b.nazwa.clone()))
+                .collect(),
+            improvement_keys: if gate_mode == "full+impr" {
+                [
+                    "tartak",
+                    "kopalnia_miedzi",
+                    "farma",
+                    "kamieniolom",
+                    "kopalnia",
+                ]
+                .iter()
+                .map(|s| (*s).to_owned())
+                .collect()
+            } else {
+                BTreeSet::new()
+            },
+        });
+        let expected: Vec<&str> = sc["seq"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        let mut done = BTreeSet::new();
+        let mut got = Vec::new();
+        for _ in 0..80 {
+            let opts = AiResearchOpts {
+                my_cities_count: Some(cities),
+                under_threat: threat,
+                all_built_buildings: built.clone(),
+                gate: gate
+                    .as_ref()
+                    .map(|g| g as &dyn civ_engine::domain::player::ResearchGate),
+            };
+            match choose_ai_research(&rules, &techs, &done, &opts) {
+                Some(t) => {
+                    done.insert(t.clone());
+                    got.push(t);
+                }
+                None => break,
+            }
+        }
+        assert_eq!(got, expected, "scenariusz {sc}");
+        total += got.len();
+    }
+    assert!(total > 500);
+}
+
+#[test]
+fn ai_phase_records_research_choice_per_owner() {
+    use civ_engine::domain::ai_turn_exec::run_ai_phase_session;
+    let mut state = base_state();
+    add_city(&mut state, 1, 2, 3, 3);
+    add_unit(&mut state, 10, 2, "Wojownik", 3, 4);
+    let _ = run_ai_phase_session(&mut state);
+    let chosen = state.stores.ai_research_current_by_owner.get(&2).cloned();
+    assert!(
+        chosen.is_some(),
+        "AI owner 2 powinien miec wybrana technologie"
+    );
+    // wybor jest stabilny miedzy turami (web badanaStillValid)
+    let again = run_ai_phase_session(&mut state);
+    let _ = again;
+    assert_eq!(
+        state.stores.ai_research_current_by_owner.get(&2).cloned(),
+        chosen
+    );
+    // czlowiek (id 1) nie jest objety wyborem AI
+    assert!(!state.stores.ai_research_current_by_owner.contains_key(&1));
+}
