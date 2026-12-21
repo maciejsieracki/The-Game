@@ -1,0 +1,237 @@
+//! App settings persisted in the Tauri app config directory (`settings.json`).
+//!
+//! Part A of the language selection (R-CLAUDE-I18N-JEZYK-A-20261221): only the
+//! stored language is handled here.  The file is NOT part of the save game and
+//! NOT frontend `localStorage`.  Absence of the file or of the value means
+//! "no choice yet" (`None`); the frontend then falls back to the system
+//! language and finally to EN.
+
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use civ_i18n::SUPPORTED_LANGS;
+use serde::Serialize;
+use serde_json::{Map, Value};
+use tauri::{AppHandle, Manager, Runtime};
+
+/// File name inside the app config directory.
+pub const SETTINGS_FILE: &str = "settings.json";
+const LANGUAGE_KEY: &str = "language";
+
+/// Error returned to the frontend by the settings commands.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SettingsError {
+    /// `unsupported_language` or `io`.
+    pub code: &'static str,
+    pub message: String,
+}
+
+impl SettingsError {
+    fn unsupported(requested: &str) -> Self {
+        Self {
+            code: "unsupported_language",
+            message: format!(
+                "unsupported language {requested:?}; available: {}",
+                SUPPORTED_LANGS.join(", ")
+            ),
+        }
+    }
+
+    fn io(context: &str, error: impl std::fmt::Display) -> Self {
+        Self {
+            code: "io",
+            message: format!("{context}: {error}"),
+        }
+    }
+}
+
+/// Reads the whole settings object; a missing or corrupt file yields an empty
+/// map (corruption is logged).
+fn read_settings(dir: &Path) -> Map<String, Value> {
+    let path = dir.join(SETTINGS_FILE);
+    let text = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Map::new(),
+        Err(error) => {
+            log::warn!("cannot read {}: {error}", path.display());
+            return Map::new();
+        }
+    };
+    match serde_json::from_str::<Value>(&text) {
+        Ok(Value::Object(map)) => map,
+        Ok(_) => {
+            log::warn!("{} is not a JSON object; ignoring it", path.display());
+            Map::new()
+        }
+        Err(error) => {
+            log::warn!(
+                "{} is not valid JSON ({error}); ignoring it",
+                path.display()
+            );
+            Map::new()
+        }
+    }
+}
+
+/// Stored language, or `None` when the file/value is missing, corrupt or names
+/// a language that is no longer available.
+pub fn read_language(dir: &Path) -> Option<String> {
+    let map = read_settings(dir);
+    let value = map.get(LANGUAGE_KEY)?;
+    match value.as_str() {
+        Some(lang) if SUPPORTED_LANGS.contains(&lang) => Some(lang.to_owned()),
+        _ => {
+            log::warn!("stored language {value} is not available; ignoring it");
+            None
+        }
+    }
+}
+
+/// Validates and stores the language atomically (temp file + rename); other
+/// keys of an existing valid settings file are preserved.
+pub fn write_language(dir: &Path, language: &str) -> Result<String, SettingsError> {
+    let lang = SUPPORTED_LANGS
+        .iter()
+        .copied()
+        .find(|supported| *supported == language)
+        .ok_or_else(|| SettingsError::unsupported(language))?;
+
+    let mut map = read_settings(dir);
+    map.insert(LANGUAGE_KEY.to_owned(), Value::String(lang.to_owned()));
+    let mut json = serde_json::to_string_pretty(&Value::Object(map))
+        .map_err(|error| SettingsError::io("cannot serialize settings", error))?;
+    json.push('\n');
+
+    fs::create_dir_all(dir)
+        .map_err(|error| SettingsError::io("cannot create config dir", error))?;
+    let final_path = dir.join(SETTINGS_FILE);
+    let tmp_path = dir.join(format!("{SETTINGS_FILE}.tmp"));
+    let write = || -> std::io::Result<()> {
+        let mut file = fs::File::create(&tmp_path)?;
+        file.write_all(json.as_bytes())?;
+        file.sync_all()?;
+        fs::rename(&tmp_path, &final_path)
+    };
+    write().map_err(|error| {
+        let _ = fs::remove_file(&tmp_path);
+        SettingsError::io("cannot write settings", error)
+    })?;
+    Ok(lang.to_owned())
+}
+
+fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, SettingsError> {
+    app.path()
+        .app_config_dir()
+        .map_err(|error| SettingsError::io("cannot resolve app config dir", error))
+}
+
+/// Returns the stored language (`"pl"` / `"en"`) or `null` when none was chosen.
+#[tauri::command]
+pub fn get_language_setting<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<Option<String>, SettingsError> {
+    Ok(read_language(&config_dir(&app)?))
+}
+
+/// Stores the language; rejects anything that is not in `locales/`.  Returns the stored value.
+#[tauri::command]
+pub fn set_language_setting<R: Runtime>(
+    app: AppHandle<R>,
+    language: String,
+) -> Result<String, SettingsError> {
+    write_language(&config_dir(&app)?, &language)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    static COUNTER: AtomicU32 = AtomicU32::new(0);
+
+    fn temp_dir() -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "civ-settings-test-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn missing_file_yields_none() {
+        let dir = temp_dir();
+        assert_eq!(read_language(&dir), None);
+        assert_eq!(read_language(&dir.join("does-not-exist")), None);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn write_then_read_round_trips_and_creates_dir() {
+        let dir = temp_dir().join("nested");
+        assert_eq!(write_language(&dir, "pl").unwrap(), "pl");
+        assert_eq!(read_language(&dir), Some("pl".to_owned()));
+        assert!(!dir.join("settings.json.tmp").exists());
+        fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn overwrite_replaces_value_and_keeps_other_keys() {
+        let dir = temp_dir();
+        fs::write(dir.join(SETTINGS_FILE), r#"{"other": 7, "language": "pl"}"#).unwrap();
+        write_language(&dir, "en").unwrap();
+        assert_eq!(read_language(&dir), Some("en".to_owned()));
+        let map = read_settings(&dir);
+        assert_eq!(map.get("other"), Some(&Value::from(7)));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn corrupt_json_yields_none_and_can_be_overwritten() {
+        let dir = temp_dir();
+        fs::write(dir.join(SETTINGS_FILE), "{ not json").unwrap();
+        assert_eq!(read_language(&dir), None);
+        write_language(&dir, "en").unwrap();
+        assert_eq!(read_language(&dir), Some("en".to_owned()));
+        fs::write(dir.join(SETTINGS_FILE), "[1,2]").unwrap();
+        assert_eq!(read_language(&dir), None);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn stored_unknown_or_non_string_language_yields_none() {
+        let dir = temp_dir();
+        fs::write(dir.join(SETTINGS_FILE), r#"{"language": "de"}"#).unwrap();
+        assert_eq!(read_language(&dir), None);
+        fs::write(dir.join(SETTINGS_FILE), r#"{"language": 5}"#).unwrap();
+        assert_eq!(read_language(&dir), None);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unknown_language_is_rejected_without_touching_the_file() {
+        let dir = temp_dir();
+        write_language(&dir, "pl").unwrap();
+        for bad in ["de", "", "PL", "pl-PL", "en "] {
+            let error = write_language(&dir, bad).unwrap_err();
+            assert_eq!(error.code, "unsupported_language", "{bad:?}");
+            assert!(error.message.contains("pl, en"));
+        }
+        assert_eq!(read_language(&dir), Some("pl".to_owned()));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn io_failure_is_reported_and_leaves_no_temp_file() {
+        let dir = temp_dir();
+        // A regular file where the config dir should be: create_dir_all fails.
+        let blocker = dir.join("blocker");
+        fs::write(&blocker, "x").unwrap();
+        let error = write_language(&blocker, "en").unwrap_err();
+        assert_eq!(error.code, "io");
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

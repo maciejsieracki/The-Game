@@ -16,6 +16,9 @@ import type { CityId, HexCoord, PlayerId, ProductionItemKind, SlotId, UnitId, Vi
 export const CONTRACT_VERSION = 1 as const;
 export const TAURI_ENGINE_COMMAND = 'engine_command' as const;
 export const EVENT_STATE_CHANGED = 'engine_state_changed' as const;
+/** Komendy Tauri ustawienia języka (`src-tauri/src/settings.rs`; R-CLAUDE-I18N-JEZYK-A-20261221). */
+export const TAURI_GET_LANGUAGE_SETTING = 'get_language_setting' as const;
+export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;
 
 // ─── 1. Warianty istniejące w silniku ────────────────────────────────────────
 // R-RUSTPORT-P4-411-TS-TYPES-Q1 (#411): pełny `EngineCommand` (19 wariantów `bridge.rs`, w tym
@@ -41,6 +44,13 @@ export type {
   SiegeBattleResultDto,
   StartGameParams,
   UnitFieldPowerDto,
+} from './bridgeTypes';
+export type {
+  GetLanguageSettingResponse,
+  SetLanguageSettingArgs,
+  SetLanguageSettingResponse,
+  SettingsError,
+  SettingsErrorCode,
 } from './bridgeTypes';
 export { getFieldPower, getRenderFrame, loadGame, setSiegeBattleSpeed, startSiegeStorm, stepSiegeBattle } from './bridgeTypes';
 
