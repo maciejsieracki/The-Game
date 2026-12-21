@@ -53,7 +53,14 @@
 //! straight alpha (`premultiplyAlpha` false), `flipY` true, `NoColorSpace`
 //! unless the web sets `SRGBColorSpace`.
 //!
-//! Out of scope (later topics): HP bars, picking of sprites, fog opacity of
+//! `center` of exported sprites (R-CLAUDE-R3D-ETYKIETY-B): the web never
+//! sets `sprite.center` on the scene sprites the CPU export carries (revolt
+//! glyph `cities.ts:791-831`, siege glyph `siegeMarker.ts:35-49`), so
+//! [`SpriteDraw::from_export`] keeps three's default (0.5, 0.5); overlay
+//! sprites that do set it come through [`SpriteDraw::from_overlay`].
+//!
+//! HP bars are tilted meshes, not sprites ([`super::plates`]); sprites are
+//! not pickable on the web ([`super::pick`]). Out of scope: fog opacity of
 //! worker icons.
 
 use super::draw::{BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading};

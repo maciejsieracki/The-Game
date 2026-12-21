@@ -319,3 +319,166 @@ fn sprites_are_deterministic() {
         civ_renderer::raster::fnv1a64(&a.data)
     ));
 }
+
+// ---------------------------------------------------------------------------
+// Unit stat plate: movement / HP bars (R-CLAUDE-R3D-ETYKIETY-B)
+// ---------------------------------------------------------------------------
+
+mod plates {
+    use super::*;
+    use civ_renderer::gpu::{overlay_batches, overlay_world_matrices, plate_texture};
+    use civ_renderer::units::overlay::stat_plate::{
+        bar_fraction, build_stat_plate, HpBand, StatPlateVitals, PLATE_BAR_W,
+    };
+    use civ_renderer::units::overlay::{NodeKind, OverlayTree, TextureRef};
+
+    const HP_MAX: f64 = 10.0;
+    /// HP values of the three cases: full (green), half (amber), low (red).
+    const HP_CASES: [f64; 3] = [10.0, 5.0, 2.0];
+
+    fn plate_camera() -> PickCamera {
+        PickCamera {
+            target_x: 0.0,
+            target_z: 0.0,
+            dist: 2.5,
+            far: 100.0,
+        }
+    }
+
+    fn vitals(hp: f64) -> StatPlateVitals {
+        StatPlateVitals {
+            ruch_left: Some(2.0),
+            ruch_max: Some(2.0),
+            hp: Some(hp),
+            hp_max: Some(HP_MAX),
+            field_power_m: None,
+            owner_color: None,
+        }
+    }
+
+    /// Index of the HP fill node (render order 12, below the plate centre).
+    fn hp_node(tree: &OverlayTree) -> usize {
+        tree.nodes
+            .iter()
+            .position(|n| {
+                matches!(n.kind, NodeKind::Mesh { .. })
+                    && n.render_order == 12
+                    && n.position[1] < 0.0
+            })
+            .expect("HP fill node")
+    }
+
+    /// Projected pixel of a world point.
+    fn project(cam: &PickCamera, p: Vec3) -> (f64, f64) {
+        let px = civ_renderer::gpu::project_to_pixel(p, cam, WIDTH, HEIGHT).expect("on screen");
+        (px[0], px[1])
+    }
+
+    /// sRGB bytes of a web hex colour drawn unlit (linear → sRGB round trip).
+    fn rgb(hex: u32) -> [i32; 3] {
+        [
+            i32::try_from((hex >> 16) & 255).unwrap(),
+            i32::try_from((hex >> 8) & 255).unwrap(),
+            i32::try_from(hex & 255).unwrap(),
+        ]
+    }
+
+    fn close(p: [u8; 4], c: [i32; 3]) -> bool {
+        (0..3).all(|i| (i32::from(p[i]) - c[i]).abs() <= 3)
+    }
+
+    /// Bars only (the background texture is left out so the fills lie on
+    /// the clear colour).
+    fn bars_batches(tree: &OverlayTree) -> Vec<MeshBatch> {
+        overlay_batches(tree, &trs([0.0; 3], [1.0; 3]), "plate", &mut |_| None)
+    }
+
+    #[test]
+    fn hp_band_and_length_cpu_reference() {
+        let expected = [HpBand::Full, HpBand::Mid, HpBand::Low];
+        for (hp, band) in HP_CASES.iter().zip(expected) {
+            let frac = bar_fraction(Some(*hp), Some(HP_MAX));
+            assert_eq!(HpBand::of(frac), band, "band of hp {hp}");
+            let tree = build_stat_plate(None, &vitals(*hp));
+            let i = hp_node(&tree);
+            assert!((tree.nodes[i].scale[0] - PLATE_BAR_W * frac).abs() < 1e-12);
+            let NodeKind::Mesh { material, .. } = &tree.nodes[i].kind else {
+                unreachable!()
+            };
+            let c = civ_renderer::terrain::color::Color::from_hex(band.color());
+            let e = material.emissive.expect("flat material");
+            assert!((e[0] - c.r).abs() < 1e-12 && (e[2] - c.b).abs() < 1e-12);
+        }
+        // The background texture is painted by the CPU port.
+        assert!(plate_texture(&TextureRef::PlateBackground).is_some());
+        assert!(plate_texture(&TextureRef::OwnerEmblem("x".to_owned())).is_none());
+    }
+
+    #[test]
+    fn hp_bar_colour_and_length_on_gpu() {
+        let Some(ctx) = context_or_skip("hp-bars") else {
+            return;
+        };
+        let cam = plate_camera();
+        let mut widths = Vec::new();
+        for hp in HP_CASES {
+            let frac = bar_fraction(Some(hp), Some(HP_MAX));
+            let band = HpBand::of(frac);
+            let tree = build_stat_plate(None, &vitals(hp));
+            let i = hp_node(&tree);
+            let w = overlay_world_matrices(&tree, &trs([0.0; 3], [1.0; 3]))[i];
+            let left = Vec3::new(0.0, 0.0, 0.0).apply_matrix4(&w);
+            let right = Vec3::new(1.0, 0.0, 0.0).apply_matrix4(&w);
+            let (lx, ly) = project(&cam, left);
+            let (rx, _) = project(&cam, right);
+            let img = render(&ctx, &cam, &bars_batches(&tree));
+            if hp == HP_CASES[2] {
+                img.save_png(&png_path("hp_bar_low.png")).expect("png");
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let row = ly.floor() as u32;
+            let colour = rgb(band.color());
+            let xs: Vec<u32> = (0..WIDTH)
+                .filter(|&x| close(img.pixel(x, row).expect("in range"), colour))
+                .collect();
+            assert!(!xs.is_empty(), "hp {hp}: no pixel of the band colour");
+            let (x0, x1) = (f64::from(xs[0]), f64::from(*xs.last().unwrap()) + 1.0);
+            report(&format!(
+                "hp {hp}: band {band:?}, drawn x {x0}..{x1}, expected {lx:.2}..{rx:.2}"
+            ));
+            assert!((x0 - lx).abs() <= 2.0, "left edge {x0} vs {lx}");
+            assert!((x1 - rx).abs() <= 2.0, "right edge {x1} vs {rx}");
+            // No pixel of the other two band colours.
+            for other in [HpBand::Full, HpBand::Mid, HpBand::Low] {
+                if other == band {
+                    continue;
+                }
+                let c = rgb(other.color());
+                assert!(
+                    (0..WIDTH).all(|x| !close(img.pixel(x, row).expect("in range"), c)),
+                    "hp {hp}: colour of {other:?} drawn"
+                );
+            }
+            widths.push(x1 - x0);
+        }
+        assert!(widths[0] > widths[1] && widths[1] > widths[2], "{widths:?}");
+    }
+
+    #[test]
+    fn plate_with_background_is_deterministic() {
+        let Some(ctx) = context_or_skip("plate-determinism") else {
+            return;
+        };
+        let cam = plate_camera();
+        let tree = build_stat_plate(None, &vitals(5.0));
+        let mut tex = civ_renderer::gpu::cached_plate_textures();
+        let batches = overlay_batches(&tree, &trs([0.0; 3], [1.0; 3]), "plate", &mut tex);
+        // background + move + hp + divider
+        assert_eq!(batches.len(), 4);
+        let a = render(&ctx, &cam, &batches);
+        let b = render(&ctx, &cam, &batches);
+        assert_eq!(a.data, b.data, "plate render not deterministic");
+        a.save_png(&png_path("plate_half_hp.png")).expect("png");
+        assert!(changed_bbox(&a).is_some());
+    }
+}
