@@ -5,15 +5,16 @@
  * Po wygenerowaniu mapy KAŻDY heks ze znacznikiem rzeki (rzeka.obecna) musi być albo na trasie rzeki (riverPaths),
  * albo osiągalny od ujścia po krawędziach rzeki (buildOceanReachableRiverHexKeys z gen-helpers.ts).
  * Heks z flagą poza tym zasięgiem to „sierota” — zostaje po generatorze, jeśli brak wywołań clearUnreachedRiverFlags
- * (gen-helpers.ts: ensureRiverOutlets i finalizeRiverArraysInPlace/końcówka generateRivers).
+ * (gen-helpers.ts: ensureRiverOutlets, finalizeRiverArraysInPlace, enforceRiverTreeParentRatio — 3 wywołania).
  *
  * Mapy 168×120: Kontynenty i Pangea (ziarna 42 i 7) oraz Wyspy ziarno 123 — ten ostatni to przypadek, w którym
  * r1 Operatora znalazł 2 sieroty („wąsy” ujścia po ostatniej bramce ujść, zob. R-WEB-MAP-RIVER-LEVEL-REGRESSION-FIX-Q1/10-operator-claude.md).
  * Poziomy Normalnie (medium) i Dużo (high) — najwyższy testowany jako maksimum (zasada testowania właściciela).
  * Czas: ok. 12 min (10 generowań map).
  *
- * Mutacja (dowód, runs/.../mutation-proof.md): wyłączenie wywołań clearUnreachedRiverFlags (3 miejsca w gen-helpers.ts) w tymczasowej kopii
- * musi dać FAIL; bez mutacji PASS.
+ * Mutacja (runs/.../mutation-proof.md): wyłączenie wywołań clearUnreachedRiverFlags (3 miejsca w gen-helpers.ts) w tymczasowej kopii
+ * NIE daje FAIL: stan końcowy po generatorze nie ma sierot także bez tej funkcji (drugi mechanizm: clearStrayWaterRiverMarks).
+ * Test jest więc strażnikiem niezmiennika stanu końcowego, NIE dowodem działania clearUnreachedRiverFlags. Patrz mutation-proof.md.
  *
  * Uruchomienie: node tools/river-orphan-flags-test.cjs   (wynik: „WYNIK: N pass / M fail”, exit 0 = OK)
  */

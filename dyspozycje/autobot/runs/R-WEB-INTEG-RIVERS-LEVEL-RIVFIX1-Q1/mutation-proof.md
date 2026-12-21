@@ -3,7 +3,7 @@
 Cel wg dispatchu: test MA być czerwony, gdy wyłączyć clearUnreachedRiverFlags (gen-helpers.ts).
 
 Mutacja: sed wyłącza wszystkie 3 wywołania clearUnreachedRiverFlags (ensureRiverOutlets, finalizeRiverArraysInPlace,
-końcówka generateRiverTree). Źródło przywracane z kopii i sprawdzane `git diff --stat -- src/` (puste).
+enforceRiverTreeParentRatio). Źródło przywracane z kopii i sprawdzane `git diff --stat -- src/` (puste).
 
 ## Wynik: NIE OSIĄGNIĘTO (test NIE jest czerwony po mutacji)
 
