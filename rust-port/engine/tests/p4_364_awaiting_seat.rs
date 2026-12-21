@@ -251,9 +251,13 @@ fn first_city_of_second_seat_is_recorded_on_turn() {
 /// filtruje foteli ludzkich; `is_human` drugiego wlasciciela nie wplywa na zapis (faza wojny `advance_turn`
 /// wymaga wejsc mocy tylko dla wlascicieli AI, dlatego wlasciciel 2 zostaje AI).
 fn game_with_seat2() -> PlayableGame {
-    let mut game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
-    game.add_player(SEAT2, "wlasciciel-2".to_owned())
-        .expect("wlasciciel 2");
+    let game = PlayableGame::new(StartGameParams::default()).expect("scenariusz");
+    // Wlasciciel 2 jest juz AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    assert!(game
+        .state()
+        .players
+        .iter()
+        .any(|p| p.id.get() == SEAT2 && !p.is_human));
     game
 }
 

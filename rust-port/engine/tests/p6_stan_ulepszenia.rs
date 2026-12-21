@@ -83,7 +83,8 @@ fn base_state() -> PlayableState {
         ..StartGameParams::default()
     })
     .expect("scenario");
-    game.add_player(2, "AI".to_owned()).expect("ai");
+    // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    let _ = game.add_player(2, "AI".to_owned());
     let mut state = game.state().clone();
     state.map = plains_map();
     state.cities = vec![city(1, 1, 4, 4, 5), city(2, 2, 12, 12, 5)];

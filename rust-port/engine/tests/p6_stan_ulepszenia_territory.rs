@@ -36,8 +36,10 @@ fn players_state() -> PlayableState {
         ..StartGameParams::default()
     })
     .expect("scenario");
-    game.add_player(2, "AI".to_owned()).expect("ai2");
-    game.add_player(3, "AI3".to_owned()).expect("ai3");
+    // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    let _ = game.add_player(2, "AI".to_owned());
+    // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    let _ = game.add_player(3, "AI3".to_owned());
     game.state().clone()
 }
 

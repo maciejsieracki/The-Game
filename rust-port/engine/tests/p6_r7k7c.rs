@@ -238,7 +238,8 @@ mod wiring {
             ..StartGameParams::default()
         })
         .expect("scenario");
-        game.add_player(AI, "AI".to_owned()).expect("ai");
+        // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+        let _ = game.add_player(AI, "AI".to_owned());
         let mut state = game.state().clone();
         state.cities.push(PlayableCity {
             id: CityId::new(900),

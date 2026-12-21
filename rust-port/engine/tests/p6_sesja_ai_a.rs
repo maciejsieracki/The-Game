@@ -52,9 +52,10 @@ fn new_nie_zaklada_stolicy_ani_jednostek() {
     let state = game.state();
     assert!(state.cities.is_empty(), "web: gracz startuje bez miasta");
     assert!(state.units.is_empty(), "web: gracz startuje bez jednostek");
-    assert_eq!(state.players.len(), 1);
-    assert!(!state.gracz_kiedys_mial_miasto);
+    // SESJA-AI-C-A (D1): `players` = czlowiek + rejestr AI planu startu (wczesniej tylko czlowiek).
     let plan = plan_of(&game);
+    assert_eq!(state.players.len(), 1 + plan.ai_owners.len());
+    assert!(!state.gracz_kiedys_mial_miasto);
     let hex = plan.player_start_hex;
     assert!(
         state

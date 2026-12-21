@@ -53,7 +53,8 @@ fn state_with(cities: Vec<PlayableCity>) -> PlayableState {
         ..StartGameParams::default()
     })
     .expect("scenario");
-    game.add_player(2, "AI".to_owned()).expect("ai");
+    // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    let _ = game.add_player(2, "AI".to_owned());
     let mut state = game.state().clone();
     state.map = plains_map(40, 40);
     state.cities = cities;
@@ -269,5 +270,8 @@ fn build_war_inputs_carries_shared_border_and_full_power_for_every_owner() {
     ]);
     let inputs = build_war_inputs(&state, &WarTurnState::default()).expect("inputs");
     assert!(inputs.shared_border.contains(&(1, 2)));
-    assert_eq!(inputs.power_raw.len(), 2);
+    // SESJA-AI-C-A: moc dla KAZDEGO gracza (takze AI z planu startu bez miast, jak `allAiOwnerIdsOnMap`
+    // z `aiOwnerCivMap`, web `main.ts:2541-2548`) - wczesniej tylko dla wlascicieli miast.
+    assert_eq!(inputs.power_raw.len(), state.players.len());
+    assert!(inputs.power_raw.contains_key(&1) && inputs.power_raw.contains_key(&2));
 }

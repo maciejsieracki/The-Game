@@ -54,8 +54,10 @@ fn scenario(deals: Vec<ActiveDeal>) -> PlayableGame {
         ..StartGameParams::default()
     })
     .expect("scenario");
-    game.add_player(AI2, "AI2".to_owned()).expect("ai2");
-    game.add_player(AI3, "AI3".to_owned()).expect("ai3");
+    // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    let _ = game.add_player(AI2, "AI2".to_owned());
+    // Wlasciciel moze juz byc AI z planu startu (SESJA-AI-C-A: `players` z `start_plan.ai_owners`).
+    let _ = game.add_player(AI3, "AI3".to_owned());
     let mut state = game.state().clone();
     for (city, owner) in [(900u64, AI2), (901u64, AI3)] {
         state.cities.push(PlayableCity {
