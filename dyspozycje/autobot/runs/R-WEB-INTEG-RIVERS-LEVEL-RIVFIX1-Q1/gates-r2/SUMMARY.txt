@@ -1,0 +1,26 @@
+GATE tsc EXIT=2 :: src/ui/newGameFlow.ts(2219,16): error TS7006: Parameter 'i' implicitly has an 'any' type. src/ui/newGameFlow.ts(2233,16): error TS7006: Parameter 'i' implicitly has an 'any' type. 
+GATE logic-test EXIT=0 :: PASS  [212] cityfix: after 1st city, playerCityNodes has 1 node PASS  [213] cityfix: pop1 territory radius is 5 (B min start) 
+GATE tech-tree-test EXIT=0 :: tech-tree-test: 20 pass, 0 fail 
+GATE research-test EXIT=0 ::   PASS: empty tech list → null (got null, want null) PASSED: 33 / FAILED: 0 / TOTAL: 33 
+GATE unit-replace-test EXIT=0 ::   [OK] cross-type melee matrix passes for all 15 civilizations; no ranged/mount/siege/civilian/naval leak 
+GATE combat-test EXIT=0 :: COMBAT TEST: 6/6 pass All sanity checks passed. 
+GATE newgame-defaults-test EXIT=1 ::   OK  brak błędów strony (pageerror) 
+GATE units-battle-rules-data-test EXIT=0 :: units-battle-rules-data-test: 76 pass / 0 fail 
+GATE map-lakes-no-ships-test EXIT=0 :: WYNIK: 40 pass / 0 fail 
+GATE naval-water-access-gate-test EXIT=0 ::   PASS: isBuildAllowed zawiera cityHasCoastOrRiver: cityHasCoastOrRiverAccess(city) (egzekucja AI -- executeBuild) naval-water-access-gate-test: 40 pass, 0 fail 
+GATE medium-river-test EXIT=0 :: PASS: Standard mini seed 99: 0 medium samotnych do oceanu (0) medium-river-test: 29 pass, 0 fail 
+GATE river-always-created-test EXIT=0 :: PASS: limit prób: drzewo 5 ≤ RIVER_MAX_ATTEMPTS=5 15 pass / 0 fail 
+GATE river-best-effort-no-all-or-nothing-test EXIT=0 :: PASS: determinizm realnego generatora: ten sam ziarno → te same rzeki (różnic=0) 22 pass / 0 fail 
+GATE river-sea-buffer-test EXIT=0 :: PASS: ziemia seed 99: ujścia main co ≤42 hex wzdłuż brzegu (złe masy 0, worst 6) river-sea-buffer-test: 9 pass, 0 fail 
+GATE river-mouth-gap-enforce-test EXIT=0 :: PASS: pangea seed 7: ujścia main co ≤7 hex wzdłuż brzegu (złe masy 0, worst 2) river-mouth-gap-enforce-test: 4 pass, 0 fail 
+GATE river-path-adjacency-test EXIT=0 :: river-path-adjacency-test: 17794 pass, 0 fail 
+GATE river-tree-proportion-test EXIT=0 :: PASS: mutacja czerwona: stary generator łamie proporcję 1:4:16 (test wykrywa regresję) 72 pass / 0 fail 
+GATE river-grid-coverage-test EXIT=1 :: PASS: Ogromny Ziemia: siatka hex ≥50% (4/4 mas) river-grid-coverage-test: 13 pass, 4 fail 
+GATE river-orphan-flags-test EXIT=0 :: PASS łącznie zero sierot na wszystkich mapach (sum=0) WYNIK: 11 pass / 0 fail 
+GATE river-interior-coverage-test EXIT=0 :: PASS C determinizm: kontynenty 84×60 ziarno 42 dwa biegi identyczne (ścieżki 259/259, śr. 0.541/0.541) WYNIK: 99 pass / 0 fail 
+GATE map-lakes-end-test EXIT=0 ::   PASS src/map/generator.ts nie czyta process.env Wynik: 25 PASS / 0 FAIL 
+GATE map-gen-hash-identity-test EXIT=0 :: HASH-IDENTITY: PASS 
+GATE river-level-density-test EXIT=0 :: PASS D3 pangea 168x120 ziarno 777 high klasa mała: kandydaci = utworzone + nieutworzone, nieutworzone = brak rodzica + brak miejsca + inny (24201 = 7689 + 16512; rodzic 256 + miejsce 16256 + inny 0) WYNIK: 231 pass / 0 fail 
+GATE map-gen-regression-test EXIT=124 :: 
+GATE vite-build EXIT=0 :: 
+ALL_DONE

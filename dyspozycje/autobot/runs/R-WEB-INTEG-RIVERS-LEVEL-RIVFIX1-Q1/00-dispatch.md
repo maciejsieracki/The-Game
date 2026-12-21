@@ -23,3 +23,10 @@ ALLOWLISTA r2: wynik scalenia + gra/tools/map-lakes-end-test.cjs + gra/tools/riv
 ZNANA CZERWIEŃ identyczna na main (nie blokuje): tsc 13× TS7006 w newGameFlow.ts, newgame-defaults-test (.adv-lbl), river-grid-coverage 13/4, world-detail-coast-river 48 (przebieg trwa > 3000 s — pomiń lub nohup; w r1 wynik 48=48 zmierzony przez Obronę).
 Pomiar czasu z r1 (mediana +0,6%) zostaje; nie powtarzaj.
 KRYTERIUM r2: komplet bramek zielony poza znaną czerwienią, map-lakes-end 25/0, nowy test czerwony po mutacji, hash-identity 20/20 i level-density 231/0 potwierdzone przez FC własnym pełnym przebiegiem. RUNDA 2/5.
+
+---
+## RUNDA 3/5 (2026-12-21) — dopisek orkiestratora
+BAZA: b45175008fc7391dd704245ed10c33847b60e2ae (czubek r2 = `refs/keep/RIVFIX1-r2-def`; gałąź `autobot-wip/RIVFIX1-r2` = 73d621ef5 z raportem FC). Ta sama gałąź tematu, to samo ID.
+Wynik r2: FC FAIL. Wszystko zielone poza jednym: `river-orphan-flags-test` nie czerwienieje po wyłączeniu `clearUnreachedRiverFlags` (3 wywołania w gen-helpers.ts) i trwa 828 s. Powód: 18 konfiguracji map daje sieroty=0 także po mutacji — naprawa jest siatką bezpieczeństwa, której realne ziarna nie uruchamiają.
+Decyzja inżynierska orkiestratora (bez wpływu na grę): test ma być SZYBKIM testem jednostkowym na syntetycznej mapie. Dopuszczony jest dokładnie JEDEN zabieg w kodzie gry: dopisanie słowa `export` przed `function clearUnreachedRiverFlags` (zero zmian logiki).
+`origin/main` poszedł do 98ae8cec4 (F1011 RC, tylko gra/data/ui-params.json + artefakty gra-robocza) — NIE scalaj go w tej rundzie; scalenie nastąpi przy wydaniu.
