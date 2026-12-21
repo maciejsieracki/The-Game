@@ -1,0 +1,4 @@
+# DISPATCH R-CLAUDE-CI-ODCZYT-5-20261221 (tylko odczyt, SONNET)
+BAZA: wip rust-port-wip/civ3-claude-20261220 po integracji CI-CLIPPY-B (339cd1d33).
+GOAL: odczytać wyniki CI (gh api REST: repos/maciejsieracki/The-Game/actions/runs?branch=rust-port-wip/civ3-claude-20261220, jobs, check-runs) dla najnowszego commita wip, z którego przebieg się zakończył (cancel-in-progress może anulować starsze; jeśli przebieg trwa — czekaj max 60 min, sprawdzając co ~5 min). Raport: każdy workflow i job (Linux/Windows), krok, wynik, czas; dla czerwonych — pierwsze błędy z logów z plikami:liniami. Oczekiwane: rust-engine.yml cały zielony (fmt, clippy, testy, benchmarki), frontend-v2.yml zielony. Wypisz proponowane tematy naprawcze, jeśli coś czerwone.
+ALLOWLISTA: tylko dyspozycje/autobot/runs/R-CLAUDE-CI-ODCZYT-5-20261221/** (raport). Bez zmian kodu, bez push, bez workflow_dispatch, bez cargo.
