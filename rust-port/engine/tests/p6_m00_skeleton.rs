@@ -15,9 +15,9 @@ use civ_engine::domain::{
 
 #[allow(unused_imports)]
 use civ_engine::domain::mapgen::{
-    cluster_compute, cluster_layout, cluster_mass, cluster_rivals, coast, deposits, generate,
-    landsea, masks, params, prims, relief, rivers_a, rivers_b, rivers_c, rivers_d, rivers_e1,
-    rivers_e2, starts, terrain_class, types, villages,
+    cluster_compute, cluster_layout, cluster_mass, cluster_rivals, coast, coverage, deposits,
+    generate, landsea, masks, params, prims, relief, rivers_a, rivers_b, rivers_c, rivers_d,
+    rivers_e1, rivers_e2, starts, terrain_class, types, villages,
 };
 
 fn engine_dir() -> PathBuf {
@@ -43,14 +43,14 @@ fn doc_paths() -> BTreeSet<String> {
 #[test]
 fn doc_row_lists_expected_counts() {
     let paths = doc_paths();
-    // mod.rs domeny + mapgen/mod.rs + 22 modulow mapgen + 5 modulow domeny.
+    // mod.rs domeny + mapgen/mod.rs + 23 modulow mapgen + 5 modulow domeny.
     assert!(paths.contains("src/domain/mod.rs"));
     assert!(paths.contains("src/domain/mapgen/mod.rs"));
     let mapgen_leaf = paths
         .iter()
         .filter(|p| p.starts_with("src/domain/mapgen/") && !p.ends_with("/mod.rs"))
         .count();
-    assert_eq!(mapgen_leaf, 22);
+    assert_eq!(mapgen_leaf, 23);
     let top = paths
         .iter()
         .filter(|p| !p.starts_with("src/domain/mapgen/") && !p.ends_with("/mod.rs"))

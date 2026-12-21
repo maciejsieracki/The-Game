@@ -6,6 +6,7 @@ pub mod cluster_layout;
 pub mod cluster_mass;
 pub mod cluster_rivals;
 pub mod coast;
+pub mod coverage;
 pub mod deposits;
 pub mod generate;
 pub mod landsea;
