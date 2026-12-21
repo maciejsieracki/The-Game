@@ -1,0 +1,5 @@
+# Dispatch — R-CLAUDE-MAPGEN-E1-ROZPOZNANIE-20261221 (rozpoznanie, tylko odczyt) · runda 1/5
+Źródło: plan MAPGEN-C (runs/R-CLAUDE-MAPGEN-*), zadania MAPGEN-D2 (rzeki/złoża w stanie sesji) i MAPGEN-E1 (pełne 8 terenów zamiast rzutowania na 4); uwagi FC MAPGEN-D1-B (20% lądu = 30%, brak applyLandFractionByContinent; próg pustyni nie zmienia liczby pustyń).
+GOAL: plan implementacji D2 + E1 + luk generatora. Web (pin 07d2fbd72, gra/src: generator, tereny, rzeki, złoża, applyLandFractionByContinent — plik:linia) vs port (`map_generator.rs`, `playable_map_gen.rs`, `PlayableTile`/`PlayableMap` w playable.rs, sejw, DTO view-model, render_payload format 2). Dla każdej luki: co web robi, co port robi, gdzie zmienić, wpływ na sejw (migracja), na golden hashe, na ruch/plony. Zaproponuj kolejność i podział na tematy A/B z rozłącznymi allowlistami (uwaga: SESJA-AI-C-A właśnie zmienia playable.rs/first_city.rs/save_load.rs — oznacz, które części muszą czekać).
+ALLOWLISTA: tylko raport `10-rozpoznanie.md`. Zakaz kodu i gra/.
+Kryteria: plik:linia; braki NIE_ZMIERZONO.
