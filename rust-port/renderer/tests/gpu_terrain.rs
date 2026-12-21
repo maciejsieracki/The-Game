@@ -9,10 +9,16 @@
 //! is written to `<CARGO_TARGET_DIR>/gpu_terrain/terrain_fixture.png`.
 //!
 //! Checks:
-//! - the top-face centre of every dry-land hex has the expected colour
-//!   `sRGB(material.color × instanceColor)` of that hex, tolerance ±2 per
-//!   channel (hardware sRGB encode vs three's `LinearToSRGB` with exponent
-//!   0.41666, f32 rounding of the product);
+//! - the top-face centre of every flat dry-land hex (no mountain / hill solid
+//!   on it) has the expected lit colour: `sRGB(Lambert(material.color ×
+//!   instanceColor, n = +Y))` under the web world-map lights, computed by the
+//!   reference function [`reference_lambert`] of this file straight from the
+//!   web constants (`scene.ts:1670-1697, 3076`, three r169 Lambert), tolerance
+//!   ±2 per channel (hardware sRGB encode vs three's `LinearToSRGB`, f32);
+//! - the library lights equal the reference constants;
+//! - mountains and hills are visible: every `Gory` / `Wzgorza` hex changes
+//!   pixels against a render with the solids removed;
+//! - lighting is applied: the lit frame differs from the unlit albedo;
 //! - no pixel of the clear (background) colour at 7 sample points of every
 //!   land hex (centre and 6 points at 0.6 R towards the corners);
 //! - determinism: two renders produce byte-identical buffers.
@@ -27,11 +33,12 @@ use std::path::PathBuf;
 use civ_renderer::camera::CameraController;
 use civ_renderer::gpu::{
     camera_view_proj_wgpu, render_terrain, terrain_batches, GpuContext, GpuError, RgbaImage,
+    SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
 use civ_renderer::pick::terrain::Terrain;
-use civ_renderer::terrain::color::linear_to_srgb;
+use civ_renderer::terrain::color::{linear_to_srgb, srgb_to_linear};
 use civ_renderer::terrain::{
     build_terrain, hash2d, MapDetailQuality, TerrainHex, TerrainInput, TerrainScene,
 };
@@ -174,9 +181,12 @@ fn prism_probes(scene: &TerrainScene) -> Vec<Probe> {
             let c = mul(m, [0.0, top_y, 0.0, 1.0]);
             let inst = layer.colors[i];
             #[allow(clippy::cast_possible_truncation)]
-            let lin: Vec<f32> = (0..3)
-                .map(|k| (layer.material_color[k] * f64::from(inst[k])) as f32)
+            let albedo: Vec<f64> = (0..3)
+                .map(|k| f64::from((layer.material_color[k] * f64::from(inst[k])) as f32))
                 .collect();
+            let lit = reference_lambert([albedo[0], albedo[1], albedo[2]], [0.0, 1.0, 0.0]);
+            #[allow(clippy::cast_possible_truncation)]
+            let lin: Vec<f32> = lit.iter().map(|&v| v as f32).collect();
             out.push(Probe {
                 hex: layer.hexes[i],
                 terrain: *t,
@@ -184,6 +194,37 @@ fn prism_probes(scene: &TerrainScene) -> Vec<Probe> {
                 want: [srgb8(lin[0]), srgb8(lin[1]), srgb8(lin[2]), 255],
             });
         }
+    }
+    out
+}
+
+/// Reference: three r169 `MeshLambertMaterial` under the web world-map lights
+/// (roblox): `albedo / π × (ambient + mix(ground, sky, 0.5·n_y + 0.5) +
+/// Σ saturate(n·l) × light)`, light colour = sRGB→linear(hex) × intensity.
+fn reference_lambert(albedo: [f64; 3], n: [f64; 3]) -> [f64; 3] {
+    fn lin(hex: u32, i: f64) -> [f64; 3] {
+        [16, 8, 0].map(|s| srgb_to_linear(f64::from((hex >> s) & 255) / 255.0) * i)
+    }
+    fn norm(v: [f64; 3]) -> [f64; 3] {
+        let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+        v.map(|c| c / l)
+    }
+    let ambient = lin(0xffffff, 0.3);
+    let sky = lin(0xffffff, 1.05);
+    let ground = lin(0x88cc88, 1.05);
+    let lights = [
+        (lin(0xfffef0, 1.25), norm([60.0, 100.0, 40.0])),
+        (lin(0xbcd4ff, 0.35), norm([-50.0, 60.0, -30.0])),
+    ];
+    let w = 0.5 * n[1] + 0.5;
+    let mut out = [0.0; 3];
+    for k in 0..3 {
+        let mut irr = ambient[k] + ground[k] + (sky[k] - ground[k]) * w;
+        for (c, d) in &lights {
+            let ndl = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]).clamp(0.0, 1.0);
+            irr += ndl * c[k];
+        }
+        out[k] = albedo[k] / std::f64::consts::PI * irr;
     }
     out
 }
@@ -227,7 +268,7 @@ fn terrain_frame_hex_colours_match() {
     let vp = camera_view_proj_wgpu(&default_camera(), WIDTH, HEIGHT);
     let mut checked = 0;
     for p in prism_probes(&scene) {
-        if !p.terrain.is_dry_land() {
+        if !p.terrain.is_dry_land() || has_solid(p.terrain) {
             continue;
         }
         let (x, y) = project(&vp, p.top).expect("land hex centre inside the frame");
@@ -295,4 +336,124 @@ fn terrain_frame_is_deterministic() {
     let b = render(&ctx, &scene);
     assert_eq!(a.data.len(), (WIDTH * HEIGHT * 4) as usize);
     assert!(a == b, "two renders of the same scene differ");
+}
+
+/// Hexes carrying a mountain / hill solid on top (fixture has no terraces).
+fn has_solid(t: Terrain) -> bool {
+    matches!(t, Terrain::Gory | Terrain::Wzgorza)
+}
+
+#[test]
+fn library_lights_match_reference() {
+    let lights = SceneLights::web_roblox();
+    for n in [
+        [0.0, 1.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [0.0, 0.0, -1.0],
+        [0.0, -1.0, 0.0],
+        [0.6, 0.48, 0.64],
+    ] {
+        let albedo = [0.3, 0.5, 0.7];
+        let got = lights.lambert(albedo, n);
+        let want = reference_lambert(albedo, n);
+        for k in 0..3 {
+            assert!(
+                (got[k] - want[k]).abs() < 1e-12,
+                "n={n:?}: {got:?} vs {want:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn mountains_and_hills_are_visible() {
+    let Some(ctx) = context_or_skip("solids") else {
+        return;
+    };
+    let scene = fixture_scene(&fixture_hexes());
+    let solids: usize = scene
+        .gora
+        .iter()
+        .chain(&scene.wzgorze)
+        .map(|l| l.matrices.len())
+        .sum();
+    assert!(solids > 0, "fixture has no mountain / hill solids");
+    let with = render(&ctx, &scene);
+    let mut flat = scene.clone();
+    for l in flat.gora.iter_mut().chain(flat.wzgorze.iter_mut()) {
+        l.matrices.clear();
+        l.hexes.clear();
+    }
+    let without = render(&ctx, &flat);
+    let vp = camera_view_proj_wgpu(&default_camera(), WIDTH, HEIGHT);
+    let mut hexes = 0;
+    for p in prism_probes(&scene) {
+        if !has_solid(p.terrain) {
+            continue;
+        }
+        let mut points = vec![p.top];
+        for k in 0..6 {
+            let a = (30.0f32 + 60.0 * k as f32).to_radians();
+            points.push([p.top[0] + 0.4 * a.cos(), p.top[1], p.top[2] + 0.4 * a.sin()]);
+        }
+        let changed = points
+            .iter()
+            .filter_map(|&pt| project(&vp, pt))
+            .any(|(x, y)| with.pixel(x, y).unwrap() != without.pixel(x, y).unwrap());
+        assert!(
+            changed,
+            "solid on {:?} ({:?}) not visible",
+            p.hex, p.terrain
+        );
+        hexes += 1;
+    }
+    let diff = with
+        .data
+        .chunks(4)
+        .zip(without.data.chunks(4))
+        .filter(|(a, b)| a != b)
+        .count();
+    report(&format!(
+        "GPU TERRAIN: {solids} solids on {hexes} hexes, {diff} pixels changed by solids"
+    ));
+    let path = png_path("terrain_fixture_flat.png");
+    without.save_png(&path).expect("save PNG");
+}
+
+#[test]
+fn lighting_shades_faces_differently() {
+    let Some(ctx) = context_or_skip("lighting") else {
+        return;
+    };
+    let scene = fixture_scene(&fixture_hexes());
+    let img = render(&ctx, &scene);
+    // Lit top colour must differ from the unlit albedo for every flat land hex.
+    let vp = camera_view_proj_wgpu(&default_camera(), WIDTH, HEIGHT);
+    for p in prism_probes(&scene) {
+        if !p.terrain.is_dry_land() || has_solid(p.terrain) {
+            continue;
+        }
+        let layer = scene.prism_layer(p.terrain).unwrap();
+        let i = layer.hexes.iter().position(|h| *h == p.hex).unwrap();
+        #[allow(clippy::cast_possible_truncation)]
+        let unlit: Vec<u8> = (0..3)
+            .map(|k| srgb8((layer.material_color[k] * f64::from(layer.colors[i][k])) as f32))
+            .collect();
+        let (x, y) = project(&vp, p.top).unwrap();
+        let got = img.pixel(x, y).unwrap();
+        assert!(
+            got.iter()
+                .zip(&unlit)
+                .any(|(g, u)| g.abs_diff(*u) > TOLERANCE),
+            "hex {:?} looks unlit: {got:?}",
+            p.hex
+        );
+    }
+    // Distinct colours in the frame: faces of the same material get different
+    // shades (sides vs tops, solids), so there are many more than terrain types.
+    let mut colours: Vec<&[u8]> = img.data.chunks(4).collect();
+    colours.sort_unstable();
+    colours.dedup();
+    report(&format!("GPU TERRAIN: {} distinct colours", colours.len()));
+    assert!(colours.len() > 40, "too few shades: {}", colours.len());
 }
