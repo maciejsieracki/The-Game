@@ -1424,6 +1424,17 @@ impl BattlePlayback {
         &self.projectiles
     }
 
+    /// Whether an animation is still in flight (walk, lunge, projectile,
+    /// ram, catapult stone): the window keeps drawing frames while it is.
+    #[must_use]
+    pub fn animating(&self) -> bool {
+        !(self.moves.is_empty()
+            && self.lunges.is_empty()
+            && self.projectiles.is_empty()
+            && self.rams.is_empty()
+            && self.boulders.is_empty())
+    }
+
     /// Items still queued.
     #[must_use]
     pub fn queued(&self) -> usize {
