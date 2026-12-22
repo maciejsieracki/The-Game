@@ -6,3 +6,8 @@ BRAMKI: run.sh wszystkich scen rc=0, negatyw rc=1, fmt/clippy testu, diff --chec
 
 ## DECYZJA ORKIESTRATORA po r1 (DECISION_REQUIRED, techniczna)
 Wybrano A: najpierw osobny temat R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK-20261222 (naprawa pasków w src/gpu/plates.rs, parytet z webem), potem runda 2 tego ID na bazie po integracji tabliczek. Kod r1: 35411fd5e (ref rust-port-wip/claude-r3d-roi-r1). Progów nie luzujemy, sceny nie wyłączamy.
+
+## RUNDA 2 (orkiestrator, 2026-12-22)
+BAZA: gałąź claude-wip/r3d-roi nie istnieje lokalnie — utwórz ją z ref origin/rust-port-wip/claude-r3d-roi-r1 (35411fd5e), następnie `git merge --no-ff 856dc27e9b7ae9127858370cd70de6204241d038` (wip z R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK 89bbe6169: WebInitialCamera, OBJECT_ZOOM w scenach cities/units). Rozwiąż konflikty: object_rois/instance_boxes mają przyjmować &WebInitialCamera (uwaga Operatora TABLICZKI).
+GOAL r2: kod ROI z r1 + kamera z TABLICZKI; run.sh 6 scen rc=0 z bramką ROI (oczekiwane units 4/4, cities 3/3), negatyw (DROP_OBJECT) rc=1, SKIP = jawny błąd. Progi bez zmian. Bramki jak r1.
+UWAGA: R-CLAUDE-R3D-ANTYALIASING r2 równolegle zmienia te same pliki — zmiany minimalne.
