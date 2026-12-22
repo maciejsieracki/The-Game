@@ -167,7 +167,8 @@ impl World {
             Some(scene) if scene.generation() == generation => scene.refresh()?,
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
-        let scene = self.scene.as_ref().ok_or("scene vanished")?;
+        let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        scene.set_zoom_shadows(self.zoom.shadows);
         self.objects = scene.object_batches(&self.zoom)?;
         Ok(self.battle.sync_or_report(scene.battle()))
     }
@@ -188,7 +189,8 @@ impl World {
             return Ok(());
         }
         self.zoom = zoom;
-        if let Some(scene) = self.scene.as_ref() {
+        if let Some(scene) = self.scene.as_mut() {
+            scene.set_zoom_shadows(self.zoom.shadows);
             self.objects = scene.object_batches(&self.zoom)?;
         }
         Ok(())

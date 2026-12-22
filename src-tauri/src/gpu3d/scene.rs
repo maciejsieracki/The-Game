@@ -11,22 +11,30 @@
 //! (`cityMapStatChip.ts` sprites, billboarded for the frame camera, badge
 //! zoom LOD `setBadgeZoomLod`, hidden with the fog-hidden city group).
 //! Decor is a follow-up topic.
+//!
+//! The graphics quality settings of the session (`renderQuality`,
+//! `mapDetailQuality`, web `main.ts:37473-37475`) are applied like the web
+//! `resolveRenderPreset` (R-CLAUDE-R3D-JAKOSC-PRESETY-20261222, see
+//! `civ_renderer::gpu::quality`): sun shadows, the `robloxLite` terrain and
+//! clouds, the roblox scene fog. A settings change seen on a state refresh
+//! switches the effects of the next frame without reloading the session.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use civ_client::{MapDetailQuality, MapScene, RenderClient};
+use civ_client::{MapScene, RenderClient};
 use civ_renderer::camera::CameraController;
 use civ_renderer::cities::overlay::CanvasTexture;
 use civ_renderer::cities::CityStatChips;
+use civ_renderer::core::map_style::{quality_from_web_id, QualityTier, DEFAULT_MAP_RENDER_OPTIONS};
 use civ_renderer::core::zoom_lod::{
     normalized_zoom_t, resolve_zoom_lod_level, zoom_lod_flags, ZoomLodFlags,
 };
-use civ_renderer::gpu::draw::{render_batches, render_batches_with_target};
+use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, unit_batches, unit_plate_batches, wgpu,
-    FrameEffects, GpuContext, MeshBatch, RgbaImage, SceneLights,
+    FrameEffects, GpuContext, MeshBatch, QualityEffects, RgbaImage, SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
@@ -46,8 +54,16 @@ type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
 /// The renderer scene of one engine session.
 pub struct SessionScene {
+    engine: SharedEngine,
     client: RenderClient<EngineBridgeRenderSource>,
     generation: u64,
+    /// Quality settings of the session resolved for its map.
+    quality: QualityEffects,
+    /// Clouds of `addRobloxSkyDecor(..., robloxLite)` for `quality`.
+    sky: Vec<MeshBatch>,
+    /// `zoomLodFlags(level, true).shadows` of the current camera: the zoom
+    /// level allows shadows (level 0); the preset decides the rest.
+    zoom_shadows: bool,
     map_size: (u32, u32),
     /// River ribbons of the static map (built once, `buildScene`).
     rivers: RiverRibbons,
@@ -60,21 +76,40 @@ pub struct SessionScene {
 }
 
 /// `zoomFlags` of the camera distance `dist` within `(min_dist, max_dist)`
-/// (`setZoomLod`, `scene.ts:3516-3523`, `main.ts:44289`). Shadows are not
-/// read by the window path (the base preset flag is passed as `false`).
+/// (`setZoomLod`, `scene.ts:3516-3523`, `main.ts:44289`). `shadows` is
+/// computed with the base flag `true` = "the zoom level allows shadows";
+/// the quality preset (`preset.shadowsEnabled`) is applied per frame by
+/// [`SessionScene`], so a settings change needs no LOD rebuild.
 #[must_use]
 pub fn zoom_flags_at(dist: f64, min_dist: f64, max_dist: f64) -> ZoomLodFlags {
     zoom_lod_flags(
         resolve_zoom_lod_level(normalized_zoom_t(dist, min_dist, max_dist)),
-        false,
+        true,
     )
+}
+
+/// `renderQuality` / `mapDetailQuality` web strings of the engine session
+/// (`StartGameParams`, stored by USTAW-JAKOSC-A).
+fn session_quality_ids(engine: &SharedEngine) -> Result<(String, String), String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    let params = &engine.adapter().state().params;
+    Ok((
+        params.render_quality.clone(),
+        params.map_detail_quality.clone(),
+    ))
+}
+
+fn tier_or(id: &str, default: QualityTier) -> QualityTier {
+    quality_from_web_id(id).unwrap_or(default)
 }
 
 /// `zoomFlags` before the first `setZoomLod` (`currentZoomLod = 0`,
 /// `scene.ts:3223-3224`).
 #[must_use]
 pub fn initial_zoom_flags() -> ZoomLodFlags {
-    zoom_lod_flags(resolve_zoom_lod_level(0.0), false)
+    zoom_lod_flags(resolve_zoom_lod_level(0.0), true)
 }
 
 impl SessionScene {
@@ -85,8 +120,26 @@ impl SessionScene {
     /// A message when the engine rejects the generation (stale or unknown
     /// session) or the renderer cannot compose the frame.
     pub fn load(engine: SharedEngine, generation: u64) -> Result<Self, String> {
-        let source = EngineBridgeRenderSource::new(engine, generation);
-        let mut client = RenderClient::new(source, MapDetailQuality::High);
+        let (render_id, detail_id) = session_quality_ids(&engine)?;
+        let render = tier_or(&render_id, DEFAULT_MAP_RENDER_OPTIONS.render_quality);
+        let detail = tier_or(&detail_id, DEFAULT_MAP_RENDER_OPTIONS.map_detail_quality);
+        Self::load_with(engine, generation, render, detail)
+    }
+
+    /// [`Self::load`] with explicit quality settings (the terrain is built
+    /// with `detail`).
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::load`].
+    pub fn load_with(
+        engine: SharedEngine,
+        generation: u64,
+        render: QualityTier,
+        detail: QualityTier,
+    ) -> Result<Self, String> {
+        let source = EngineBridgeRenderSource::new(Arc::clone(&engine), generation);
+        let mut client = RenderClient::new(source, detail);
         client
             .on_session_created_for_generation(generation)
             .map_err(|e| format!("render map for session {generation}: {e}"))?;
@@ -108,9 +161,14 @@ impl SessionScene {
         if client.scene().is_none() {
             return Err("RenderClient built no scene".to_owned());
         }
+        let quality = QualityEffects::new(render, detail, map_size.0, map_size.1);
         let mut scene = Self {
+            engine,
             client,
             generation,
+            sky: quality.sky_batches(),
+            quality,
+            zoom_shadows: true,
             map_size,
             rivers,
             hexes,
@@ -204,7 +262,73 @@ impl SessionScene {
         self.client
             .on_state_changed_for_generation(self.generation)
             .map_err(|e| format!("render frame for session {}: {e}", self.generation))?;
+        let (render_id, detail_id) = session_quality_ids(&self.engine)?;
+        let render = tier_or(&render_id, self.quality.render_quality);
+        let detail = tier_or(&detail_id, self.quality.map_detail_quality);
+        self.set_quality(render, detail)?;
+        // Badges after the new frame (and after a terrain rebuild, which
+        // replaces the city models) - ETYKIETY-HUD `CityRenderer.sync`.
         self.sync_badges(false)
+    }
+
+    /// Applies new quality settings without restarting the session: the
+    /// render preset (shadows) and the clouds switch at once; a new
+    /// `mapDetailQuality` also rebuilds the terrain meshes (`robloxLite`),
+    /// like the web `buildScene` after a settings change. Returns `true`
+    /// when anything changed.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::load`] when the terrain is rebuilt.
+    pub fn set_quality(
+        &mut self,
+        render: QualityTier,
+        detail: QualityTier,
+    ) -> Result<bool, String> {
+        if render == self.quality.render_quality && detail == self.quality.map_detail_quality {
+            return Ok(false);
+        }
+        if detail != self.quality.map_detail_quality {
+            let zoom_shadows = self.zoom_shadows;
+            let mut rebuilt =
+                Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
+            rebuilt.zoom_shadows = zoom_shadows;
+            // Keep the badge LOD of the camera and the painted badge cache
+            // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
+            std::mem::swap(&mut rebuilt.chips, &mut self.chips);
+            std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
+            rebuilt.sync_badges(false)?;
+            *self = rebuilt;
+            return Ok(true);
+        }
+        self.quality = QualityEffects::new(render, detail, self.map_size.0, self.map_size.1);
+        self.sky = self.quality.sky_batches();
+        Ok(true)
+    }
+
+    /// Quality settings in use.
+    #[must_use]
+    pub const fn quality(&self) -> &QualityEffects {
+        &self.quality
+    }
+
+    /// `zoomFlags.shadows` of the current camera (`zoomLodFlags(level,
+    /// true).shadows`, see [`zoom_flags_at`]).
+    pub fn set_zoom_shadows(&mut self, allowed: bool) {
+        self.zoom_shadows = allowed;
+    }
+
+    /// Shadow map and fog of the next frame (quality preset, zoom level,
+    /// `scene.fog = showOceanBackdrop ? sceneFog : null`).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn frame_effects(&self) -> Result<FrameEffects, String> {
+        let scene = self.scene()?;
+        Ok(self
+            .quality
+            .frame_effects(self.zoom_shadows, scene.show_ocean_backdrop()))
     }
 
     /// Session generation this scene shows.
@@ -277,6 +401,9 @@ impl SessionScene {
         let scene = self.scene()?;
         let mut batches = map_scene_terrain_batches(scene);
         batches.extend_from_slice(objects);
+        // `addRobloxSkyDecor` puts the clouds straight into the scene: not
+        // under the fog of war, not LOD-gated (`gpu::sky`).
+        batches.extend_from_slice(&self.sky);
         Ok((batches, map_scene_background(scene)))
     }
 
@@ -297,7 +424,7 @@ impl SessionScene {
         camera: &PickCamera,
     ) -> Result<RgbaImage, String> {
         let (batches, clear) = self.world_batches(objects)?;
-        render_batches(
+        render_batches_with(
             ctx,
             width,
             height,
@@ -305,6 +432,7 @@ impl SessionScene {
             camera,
             &SceneLights::web_roblox(),
             clear,
+            &self.frame_effects()?,
         )
         .map_err(|e| format!("render_world {width}x{height}: {e}"))
     }
@@ -334,7 +462,7 @@ impl SessionScene {
             camera,
             &SceneLights::web_roblox(),
             clear,
-            &FrameEffects::NONE,
+            &self.frame_effects()?,
         )
         .map_err(|e| format!("render_world_texture {width}x{height}: {e}"))
     }
@@ -654,6 +782,27 @@ mod tests {
         let far = scene.label_batches(&camera, w, h).expect("labels");
         assert_eq!(far.len(), labels.len());
 
+        // INTEG JAKOSC x ETYKIETY: a mapDetailQuality change rebuilds the
+        // terrain and city models; the badges follow the new models and
+        // keep the camera badge LOD (no reset to level 0).
+        let lod_near = scene.badges().lod_level();
+        let detail = if scene.quality().map_detail_quality == QualityTier::Low {
+            QualityTier::High
+        } else {
+            QualityTier::Low
+        };
+        let render = scene.quality().render_quality;
+        assert!(scene.set_quality(render, detail).expect("detail"));
+        assert_eq!(scene.badges().lod_level(), lod_near, "badge LOD kept");
+        let rebuilt = scene.label_batches(&camera, w, h).expect("labels");
+        assert_eq!(rebuilt.len(), labels.len(), "badges after a rebuild");
+        scene.refresh().expect("refresh");
+        assert_eq!(
+            scene.label_batches(&camera, w, h).expect("labels").len(),
+            labels.len(),
+            "badges after a refresh"
+        );
+
         let ctx = match GpuContext::new_headless() {
             Ok(ctx) => ctx,
             Err(err @ GpuError::NoAdapter(_)) => {
@@ -810,5 +959,149 @@ mod tests {
         if window.1 > 0 {
             assert!(diff > 0, "visible rivers change the frame");
         }
+    }
+
+    /// R-CLAUDE-R3D-JAKOSC-PRESETY-20261222: the quality settings of the
+    /// session drive the window effects (`resolveRenderPreset`); a change
+    /// switches them without reloading the session, and the three presets
+    /// give different frames (offscreen PNGs with `CIV_GPU3D_QUALITY_DIR`).
+    #[test]
+    fn quality_presets_drive_window_effects() {
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        let (engine, generation) = engine_with_session();
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        // Defaults of StartGameParams: render medium, detail medium.
+        assert_eq!(scene.quality().render_quality, QualityTier::Medium);
+        assert_eq!(scene.quality().map_detail_quality, QualityTier::Medium);
+        // 168 x 120 > LARGE_MAP_LITE_HEX_THRESHOLD: robloxLite on every tier.
+        assert!(scene.quality().roblox_lite());
+        let clouds = |s: &SessionScene| {
+            s.world_batches(&[])
+                .expect("batches")
+                .0
+                .iter()
+                .filter(|b| b.label.starts_with(civ_renderer::gpu::SKY_LABEL))
+                .count()
+        };
+        assert_eq!(clouds(&scene), 14 * 5, "robloxLite clouds");
+
+        let tiers = [
+            ("niska", QualityTier::Low),
+            ("srednia", QualityTier::Medium),
+            ("wysoka", QualityTier::High),
+        ];
+        for (_, t) in tiers {
+            scene.set_quality(t, QualityTier::Medium).expect("set");
+            scene.set_zoom_shadows(true);
+            let fx = scene.frame_effects().expect("fx");
+            assert_eq!(fx.shadow.is_some(), t == QualityTier::High, "{t:?}");
+            scene.set_zoom_shadows(false);
+            assert!(scene.frame_effects().expect("fx").shadow.is_none());
+            // Fresh session: unknown hexes remain, scene.fog = null.
+            assert!(scene.frame_effects().expect("fx").fog.is_none());
+        }
+        assert!(!scene
+            .set_quality(QualityTier::High, QualityTier::Medium)
+            .expect("same"));
+        // A detail change rebuilds the terrain of the same session.
+        assert!(scene
+            .set_quality(QualityTier::High, QualityTier::Low)
+            .expect("detail"));
+        assert_eq!(scene.generation(), generation);
+        assert_eq!(scene.quality().map_detail_quality, QualityTier::Low);
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d quality presets]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        // The web sun shadow box is fixed around the world origin
+        // (`sun.target` = (0, 0, 0), half extent `max(70, maxDim * R *
+        // 0.55)`, `scene.ts:1678-1691`), so on 168 x 120 the start area may
+        // lie outside it (as in the web). The frames use the 8 x 5 fixture
+        // session, which lies inside the box, with the bundled web preset
+        // (`bundledMapQualityPreset`: render = detail = the menu tier).
+        let engine: SharedEngine = Arc::new(Mutex::new(EngineBridge::new(
+            CivEngineAdapter::with_fixture_map(),
+        )));
+        let generation = engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-quality",
+                EngineCommand::CreateSession {
+                    params: Default::default(),
+                },
+            ))
+            .expect("CreateSession")
+            .response
+            .session_generation
+            .expect("generation");
+        let mut scene = SessionScene::load(engine, generation).expect("load fixture");
+        let (mw, mh) = scene.map_size();
+        // Close-up (zoom level 0) over the known start area.
+        let map = scene.scene().expect("scene");
+        let (fog, _) = map.last_fog().expect("fog");
+        let known: Vec<_> = fog.visible.iter().copied().collect();
+        assert!(!known.is_empty());
+        let (mut sx, mut sz) = (0.0, 0.0);
+        for h in &known {
+            let (x, z) = axial_to_world(*h, HEX_R);
+            sx += x;
+            sz += z;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let n = known.len() as f64;
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: 960.0,
+            height: 600.0,
+        };
+        // The web start camera of the fixture map (zoom level 0) looks at
+        // the start area from above the clouds.
+        let mut controller = CameraController::for_world_map(mw, mh, rect);
+        let start = controller.focus_state().dist;
+        controller.focus_at(sx / n, sz / n, Some(start));
+        let (dmin, dmax) = controller.dist_limits();
+        let zoom = zoom_flags_at(controller.focus_state().dist, dmin, dmax);
+        assert!(zoom.shadows, "zoom level 0 allows shadows");
+        let camera = controller.pick_camera(far_clip_roblox(mw, mh));
+        let mut frames = Vec::new();
+        for (name, t) in tiers {
+            scene.set_quality(t, t).expect("set");
+            assert_eq!(
+                scene.quality().roblox_lite(),
+                t == QualityTier::Low,
+                "{t:?}"
+            );
+            scene.set_zoom_shadows(zoom.shadows);
+            let objects = scene.object_batches(&zoom).expect("objects");
+            let image = scene
+                .render(&ctx, 960, 600, &objects, &camera)
+                .expect("render");
+            if let Ok(dir) = std::env::var("CIV_GPU3D_QUALITY_DIR") {
+                image
+                    .save_png(&std::path::Path::new(&dir).join(format!("jakosc-{name}.png")))
+                    .expect("png");
+            }
+            frames.push(image);
+        }
+        let diff = |a: &RgbaImage, b: &RgbaImage| {
+            a.data
+                .chunks_exact(4)
+                .zip(b.data.chunks_exact(4))
+                .filter(|(x, y)| x != y)
+                .count()
+        };
+        let low_mid = diff(&frames[0], &frames[1]);
+        let mid_high = diff(&frames[1], &frames[2]);
+        eprintln!("gpu3d quality: px differing low/medium = {low_mid}, medium/high = {mid_high}");
+        // low vs medium: only robloxLite (terrain meshes, 14 vs 36 clouds)
+        // and GPU options the offscreen frame does not use (pixel ratio).
+        assert!(mid_high > 0, "high draws sun shadows");
     }
 }
