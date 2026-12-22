@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-R3D-ETYKIETY-HUD-20261222 (3D: OPUS low wszystkie etapy)
+GOAL: etykiety nad mapą 3D jak web (pin 07d2fbd72): NAJPIERW git grep w gra/src, co web rysuje nad mapą 3D (nazwy miast, populacja, pasek HP/flagi jednostek, CSS2D/sprite, LOD zoomu, mgła wojny). Potem sprawdź, co już jest w porcie (rust-port/renderer etykiety/pick, src-tauri okno map3d, front overlay). Domknij braki 1:1 w oknie gry 3D (pozycja ekranowa z kamery, ukrywanie pod mgłą i przy oddaleniu jak web). Jeśli wszystko już jest — raport z dowodem i PASS bez zmian.
+DOWÓD: testy projekcji/widoczności etykiet (sesja 168x120), zrzut offscreen przed/po w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/**, src-tauri/src/gpu3d/**, src-tauri/frontend-v2/src/map3d/**, src-tauri/frontend-v2/public/map3d/**, runs/<ID>/.
+BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, typecheck + node --test (jeśli front), clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
