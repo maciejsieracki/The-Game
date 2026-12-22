@@ -432,14 +432,47 @@ pub struct ShadowFlagRow {
     pub flags: ShadowFlags,
     /// Source in `gra/src` at pin `07d2fbd72`.
     pub web: &'static str,
+    /// The family keeps the flags of each source mesh: a label ending in a
+    /// node tag ([`NODE_SHADOW_TAG_SEP`] + `cr` / `c-` / `-r` / `--`) takes
+    /// the tag, `flags` is the fallback for untagged labels.
+    pub per_node: bool,
 }
+
+/// Separator of the node shadow tag at the end of a batch label.
+pub const NODE_SHADOW_TAG_SEP: char = '~';
 
 const fn row(prefix: &'static str, cast: bool, receive: bool, web: &'static str) -> ShadowFlagRow {
     ShadowFlagRow {
         prefix,
         flags: ShadowFlags { cast, receive },
         web,
+        per_node: false,
     }
+}
+
+const fn node_row(
+    prefix: &'static str,
+    cast: bool,
+    receive: bool,
+    web: &'static str,
+) -> ShadowFlagRow {
+    ShadowFlagRow {
+        per_node: true,
+        ..row(prefix, cast, receive, web)
+    }
+}
+
+/// Flags of a trailing node tag of `label`, `None` without one.
+fn node_tag_flags(label: &str) -> Option<ShadowFlags> {
+    let (_, tag) = label.rsplit_once(NODE_SHADOW_TAG_SEP)?;
+    let (cast, receive) = match tag {
+        "cr" => (true, true),
+        "c-" => (true, false),
+        "-r" => (false, true),
+        "--" => (false, false),
+        _ => return None,
+    };
+    Some(ShadowFlags { cast, receive })
 }
 
 /// Web shadow flags per batch label prefix (first match wins). A flag the
@@ -466,12 +499,14 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
     row("village:", true, true, "render/mergeDecor.ts:143-144"),
     // Wonder models.
     row("wonder:", true, true, "render/wonderModels.ts:38-39"),
-    // City models (bodies cast + receive, roofs cast).
-    row(
+    // City models (roblox style, cities.ts:241-250): flags of each mesh,
+    // tagged per node by `gpu::objects`; B / CYL / CONE parts (bodies and
+    // roofs) cast only, the `plac` circle neither. Fallback = cast only.
+    node_row(
         "city:",
         true,
-        true,
-        "render/robloxCity.ts / bronzeCity.ts:61",
+        false,
+        "render/miasto-kamien.ts:106,120,133 / miasto-braz.ts:116,130,143 (node flags)",
     ),
     // Unit models: no castShadow / receiveShadow in units.ts (three default).
     row(
@@ -516,7 +551,13 @@ pub fn web_shadow_flags(label: &str) -> Option<ShadowFlags> {
     WEB_SHADOW_FLAGS
         .iter()
         .find(|r| label.starts_with(r.prefix))
-        .map(|r| r.flags)
+        .map(|r| {
+            if r.per_node {
+                node_tag_flags(label).unwrap_or(r.flags)
+            } else {
+                r.flags
+            }
+        })
 }
 
 fn shadow_capable(b: &MeshBatch) -> bool {

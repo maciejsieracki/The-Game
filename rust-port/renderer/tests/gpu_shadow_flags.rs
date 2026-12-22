@@ -162,8 +162,8 @@ fn flag_table_matches_web_pin() {
         (
             "city:",
             true,
-            true,
-            "render/robloxCity.ts / bronzeCity.ts:61",
+            false,
+            "render/miasto-kamien.ts:106,120,133 / miasto-braz.ts:116,130,143 (node flags)",
         ),
         (
             "unit:",
@@ -212,6 +212,18 @@ fn flag_table_matches_web_pin() {
         })
     );
     assert_eq!(web_shadow_flags("plate:1/0"), None);
+    // City rows take the node tag of the source mesh.
+    let city = |label: &str| web_shadow_flags(label).map(|f| (f.cast, f.receive));
+    assert_eq!(city("city:c0#5~c-"), Some((true, false)));
+    assert_eq!(city("city:c0#5/g1~cr"), Some((true, true)));
+    assert_eq!(city("city:c0#7~--"), Some((false, false)));
+    assert_eq!(city("city:c0#7~-r"), Some((false, true)));
+    assert_eq!(city("city:c0#7"), Some((true, false)));
+    assert!(WEB_SHADOW_FLAGS
+        .iter()
+        .filter(|r| r.per_node)
+        .map(|r| r.prefix)
+        .eq(["city:"]));
     // Lit opaque batches follow the table; unknown labels keep the old rule.
     assert!(!casts_shadow(&plate("unit:u1#3", 0.0)));
     assert!(!receives_shadow(&plate("unit:u1#3", 0.0)));

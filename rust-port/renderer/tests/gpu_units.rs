@@ -817,3 +817,124 @@ fn city_outlines_drawn_as_line_loops() {
     assert!(changed >= 100, "outlines drawn");
     assert_eq!(explained, changed);
 }
+
+/// Shadow flags of the city meshes as in the web (R-CLAUDE-R3D-CIENIE-DACHY):
+/// every city batch carries the node tag of its source mesh, the tag equals
+/// `castShadow` / `receiveShadow` of that node, and the frame with the
+/// per-node flags differs from the old "whole city cast + receive" frame only
+/// inside the footprint of the batches whose web flags are not cast + receive
+/// (roblox style, pin `07d2fbd72`: every part of `miasto-kamien.ts` /
+/// `miasto-braz.ts`, bodies and roofs, is `castShadow` only, the `plac`
+/// circle sets neither flag), the rest of the world map is unchanged pixel
+/// for pixel.
+#[test]
+fn city_shadow_flags_per_mesh_as_web() {
+    use civ_renderer::gpu::effects::{web_shadow_flags, ShadowFlags};
+    use civ_renderer::gpu::{casts_shadow, receives_shadow, SceneLights};
+    use civ_renderer::gpu::{render_batches_with, terrain_batches, FrameEffects, QualityTier};
+
+    let hexes = fixture_hexes();
+    let web = objects(&hexes, false);
+    let mut counts = std::collections::BTreeMap::<String, usize>::new();
+    for b in &web.cities {
+        let (_, tag) = b.label.rsplit_once('~').expect("city batch node tag");
+        *counts.entry(tag.to_owned()).or_default() += 1;
+        let flags = web_shadow_flags(&b.label).expect("city row");
+        let expected = match tag {
+            "cr" => (true, true),
+            "c-" => (true, false),
+            "-r" => (false, true),
+            _ => (false, false),
+        };
+        assert_eq!(
+            flags,
+            ShadowFlags {
+                cast: expected.0,
+                receive: expected.1
+            },
+            "{}",
+            b.label
+        );
+        if !b.material.transparent && !b.material.shading.is_unlit() {
+            assert_eq!(
+                (casts_shadow(b), receives_shadow(b)),
+                expected,
+                "{}",
+                b.label
+            );
+        }
+    }
+    report(&format!("GPU UNITS [city shadow tags]: {counts:?}"));
+    assert!(
+        counts.get("c-").copied().unwrap_or(0) > 0,
+        "parts cast only"
+    );
+    assert_eq!(counts.get("cr"), None, "no city mesh receives (web roblox)");
+    assert!(counts.get("--").copied().unwrap_or(0) > 0, "plac: no flags");
+
+    let Some(ctx) = context_or_skip("city shadow tags") else {
+        return;
+    };
+    let terrain = terrain_scene(&hexes);
+    let effects = FrameEffects {
+        fog: None,
+        ..FrameEffects::web_roblox(QualityTier::High, MAP_W, MAP_H)
+    };
+    let draw = |cities: &[MeshBatch]| {
+        let mut batches = terrain_batches(&terrain);
+        batches.extend_from_slice(cities);
+        render_batches_with(
+            &ctx,
+            WIDTH,
+            HEIGHT,
+            &batches,
+            &camera(),
+            &SceneLights::web_roblox(),
+            clear(),
+            &effects,
+        )
+        .expect("render city shadows")
+    };
+    // Old table: the whole city one family (cast + receive).
+    let untagged: Vec<MeshBatch> = web
+        .cities
+        .iter()
+        .cloned()
+        .map(|mut b| {
+            b.label = b
+                .label
+                .replace("~c-", "~cr")
+                .replace("~-r", "~cr")
+                .replace("~--", "~cr");
+            b
+        })
+        .collect();
+    let now = draw(&web.cities);
+    let before = draw(&untagged);
+    // Footprint of the non cast + receive batches (drawn over the terrain).
+    let bare = draw(&[]);
+    let others: Vec<MeshBatch> = web
+        .cities
+        .iter()
+        .filter(|b| !b.label.ends_with("~cr"))
+        .cloned()
+        .collect();
+    let only = draw(&others);
+    let footprint: HashSet<usize> = (0..(WIDTH * HEIGHT) as usize)
+        .filter(|&i| only.data[i * 4..i * 4 + 4] != bare.data[i * 4..i * 4 + 4])
+        .collect();
+    let changed: Vec<usize> = (0..(WIDTH * HEIGHT) as usize)
+        .filter(|&i| now.data[i * 4..i * 4 + 4] != before.data[i * 4..i * 4 + 4])
+        .collect();
+    let outside = changed.iter().filter(|i| !footprint.contains(i)).count();
+    report(&format!(
+        "GPU UNITS [city shadow tags]: changed {} px, footprint {} px, outside {outside}",
+        changed.len(),
+        footprint.len()
+    ));
+    assert!(
+        !changed.is_empty(),
+        "roofs no longer receive the sun shadow"
+    );
+    assert_eq!(outside, 0, "world map unchanged outside the roofs");
+}
