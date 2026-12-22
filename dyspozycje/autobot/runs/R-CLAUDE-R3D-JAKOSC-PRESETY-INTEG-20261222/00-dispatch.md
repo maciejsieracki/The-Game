@@ -5,3 +5,7 @@ Zakres JAKOSC (dla przypomnienia): renderer gpu/quality.rs, SessionScene czyta r
 DOWÓD: wszystkie testy obu tematów zielone po merge'u: src-tauri gpu3d --lib (≥70 + testy etykiet i presetów), renderer z gpu i bez (w tym 5 testów quality, gpu_sprites, cities_sync_stat_chips). Opisz w raporcie każdą rozwiązaną sekcję konfliktu.
 ALLOWLISTA: src-tauri/src/gpu3d/**, rust-port/renderer/** (tylko jeśli wymagane przez merge), runs/<ID>/.
 BRAMKI: jw. + clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
+
+## RUNDA 2 (orkiestrator, 2026-12-22)
+BAZA: gałąź claude-wip/r3d-jakosc-integ @ 733af3230 (FC PASS r1). Integracja na wip a308e20810a5e2e4f14ca34e91d9edc7e401e487 dała ponowny KONFLIKT w src-tauri/src/gpu3d/scene.rs — w międzyczasie zintegrowano R-CLAUDE-R3D-MIASTO-OKNO-20261222 (d25bf76ec: SessionScene::city_alert_batches — ikony buntu/oblężenia, test modelu miasta; runtime.rs dokleja alerty po plakietkach).
+GOAL r2: w worktree tematu Already up to date. i rozwiąż konflikt tak, by działały WSZYSTKIE trzy: presety jakości, plakietki/paski (ETYKIETY), ikony buntu/oblężenia (MIASTO-OKNO). Bramki jak r1; testy wszystkich trzech tematów zielone (src-tauri gpu3d --lib ≥ 73).
