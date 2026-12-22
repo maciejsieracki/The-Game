@@ -23,7 +23,8 @@ use std::path::PathBuf;
 use civ_renderer::camera::CameraController;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::{
-    render_batches, session_map_batches, session_sky_batches, GpuContext, GpuError,
+    receives_fog, render_batches_with, session_map_batches, session_sky_batches, FrameEffects,
+    GpuContext, GpuError, QualityTier,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
@@ -145,7 +146,33 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let (mut batches, stats) = session_map_batches(&terrain);
     batches.extend(session_sky_batches(&terrain));
     let lights = SceneLights::web_roblox();
-    let draw = || render_batches(&ctx, FRAME_W, FRAME_H, &batches, &camera(), &lights, clear);
+    // Scene fog + (no) shadows of the web world map at `renderQuality:
+    // 'medium'` (`scene.ts:3072-3074`, R-CLAUDE-R3D-MGLA-SCENY).
+    let effects = FrameEffects::web_roblox(QualityTier::Medium, MAP_W, MAP_H);
+    assert!(effects.shadow.is_none() && effects.fog.is_some());
+    // Ocean plane + frame bars are `fog: false` in the web (`scene.ts:3029`, `:3043`).
+    let backdrop: Vec<_> = batches
+        .iter()
+        .filter(|b| b.label.starts_with("backdrop:"))
+        .collect();
+    assert_eq!(backdrop.len(), 5, "ocean + 4 frame bars");
+    assert!(backdrop.iter().all(|b| !receives_fog(b)));
+    assert!(batches
+        .iter()
+        .filter(|b| b.label.starts_with("prism:"))
+        .all(receives_fog));
+    let draw = || {
+        render_batches_with(
+            &ctx,
+            FRAME_W,
+            FRAME_H,
+            &batches,
+            &camera(),
+            &lights,
+            clear,
+            &effects,
+        )
+    };
     let img = draw().expect("render");
     let again = draw().expect("render 2");
     assert_eq!(img.data, again.data, "deterministic frame");

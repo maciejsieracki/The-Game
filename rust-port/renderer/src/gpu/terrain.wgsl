@@ -59,6 +59,7 @@ const FLAG_UNLIT: u32 = 1u;
 const FLAG_SMOOTH: u32 = 2u;
 const FLAG_OPAQUE: u32 = 4u;
 const FLAG_RECEIVE_SHADOW: u32 = 8u;
+const FLAG_NO_FOG: u32 = 16u;
 // Shading models of `pbr.z`.
 const MODEL_PHONG: u32 = 1u;
 const MODEL_STANDARD: u32 = 2u;
@@ -299,5 +300,9 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     if (scene.tone.x > 0.5) {
         rgb = aces_filmic(rgb, scene.tone.y);
     }
-    return vec4<f32>(apply_fog(linear_to_srgb(saturate(rgb)), v.world), alpha);
+    var out_rgb = linear_to_srgb(saturate(rgb));
+    if ((flags & FLAG_NO_FOG) == 0u) {
+        out_rgb = apply_fog(out_rgb, v.world);
+    }
+    return vec4<f32>(out_rgb, alpha);
 }

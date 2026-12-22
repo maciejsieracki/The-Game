@@ -75,8 +75,8 @@ pub use draw::{
     BatchTopology, DrawCamera, FaceSide, MeshBatch, Shading,
 };
 pub use effects::{
-    casts_shadow, pcf_soft, receives_shadow, shadow_scene_key, FrameEffects, QualityTier,
-    RenderPreset, SceneFog, ShadowMapCache, ShadowSettings,
+    casts_shadow, pcf_soft, receives_fog, receives_shadow, shadow_scene_key, FrameEffects,
+    QualityTier, RenderPreset, SceneFog, ShadowMapCache, ShadowSettings,
 };
 pub use error::GpuError;
 pub use fog_of_war::{

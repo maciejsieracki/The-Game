@@ -40,6 +40,14 @@ After R-CLAUDE-R3D-CHMURY-20261222 (sky clouds drawn by Rust too):
 | FULL | 0.98 | 7.11 | 0.81 | 0.9517 |
 | MASKED (cloud mask 0.27 %) | 0.87 | 6.54 | 0.72 | 0.9572 |
 
+After R-CLAUDE-R3D-MGLA-SCENY-20261222 (Rust frame with the web roblox scene
+fog of `scene.ts:3072-3074`, ocean plane and frame bars `fog: false`):
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| FULL | 0.96 | 7.10 | 0.81 | 0.9517 |
+| MASKED (cloud mask 0.27 %) | 0.85 | 6.54 | 0.72 | 0.9573 |
+
 Thresholds (masked; from the measurement with a margin): MAE ≤ 8,
 BAD% ≤ 12, SSIM ≥ 0.90.
 
