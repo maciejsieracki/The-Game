@@ -21,6 +21,11 @@
 //!    live treaties authorise a march.
 //! 4. The route cost needs hex coordinates while [`CostFn`] only sees the hex record: blocked hexes are matched by
 //!    the address of their `RuchHex` in the `RuchMapa` the path is computed on (rebuilt per call, never cached).
+//! 5. If the territory nodes cannot be built (`engine_territory_nodes` returns an error) [`AiMarchGuard::for_owner`]
+//!    returns `None`: the guard is silently off for that owner (the web has no such failure path).
+//!
+//! The guard exists only while the owner is at war with another civilization that owns at least one city (web
+//! `atWarWithCivFor`, `main.ts:35014`: barbarians and city-less / eliminated owners do not count).
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -101,8 +106,12 @@ impl AiMarchGuard {
     /// owner (`buildAllTerritoryNodes`), consent = [`has_authorized_border_crossing`] over the live treaties.
     pub fn for_owner(state: &PlayableState, owner: PlayerId) -> Option<Self> {
         let owner_raw = i64::try_from(owner.get()).ok()?;
+        // Web `atWarWithCivFor` (`main.ts:35014`): only owners that HAVE cities count (`cities.map(c => c.ownerId)`);
+        // a player without a city (eliminated, or before the first city) never switches the guard on.
+        let has_city = |id: PlayerId| state.cities.iter().any(|c| c.owner_id == id);
         let at_war = state.players.iter().any(|p| {
             p.id != owner
+                && has_city(p.id)
                 && state
                     .war
                     .diplomacy
@@ -112,6 +121,7 @@ impl AiMarchGuard {
         if !at_war {
             return None;
         }
+        // Deviation 5: a failing territory build silently disables the guard.
         let nodes = engine_territory_nodes(state).ok()?;
         let deals: Vec<ActiveDeal> = state.war.diplomacy.deals.clone();
         let relations: HashMap<i64, bool> = state
@@ -128,11 +138,6 @@ impl AiMarchGuard {
                 Some((id, war))
             })
             .collect();
-        let known: HashSet<i64> = state
-            .players
-            .iter()
-            .filter_map(|p| i64::try_from(p.id.get()).ok())
-            .collect();
         let allowed = move |territory_owner: i64| {
             // Web `isBarbarian(territoryOwnerId) ||`: a negative owner id is the barbarian pseudo-owner.
             if territory_owner < 0 {
@@ -140,7 +145,6 @@ impl AiMarchGuard {
             }
             let at_war_with = relations.get(&territory_owner).copied().unwrap_or(false);
             // An owner outside `players` has no relation record: only treaties can authorise.
-            let _ = &known;
             has_authorized_border_crossing(owner_raw, territory_owner, &deals, true, at_war_with)
         };
         Some(Self::new(owner_raw, nodes, Box::new(allowed)))

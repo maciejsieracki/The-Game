@@ -484,3 +484,71 @@ fn faza_ai_sesji_nie_wprowadza_wojska_na_teren_trzeciej_cywilizacji() {
         "scenariusz nie rozroznia strazy: {plain_hex:?}"
     );
 }
+
+#[test]
+fn straz_marszu_ignoruje_wojne_z_graczem_bez_miast() {
+    // Web `atWarWithCivFor` (main.ts:35014) liczy tylko wlascicieli POSIADAJACYCH miasta.
+    let all = vectors();
+    let sc = all
+        .iter()
+        .find(|v| v["name"] == "g01_objazd_trzecia_cywilizacja_bez_umowy")
+        .unwrap();
+    let owner = PlayerId::new(2);
+    let state = state_of(sc);
+    assert!(AiMarchGuard::for_owner(&state, owner).is_some());
+    // Wszyscy przeciwnicy w stanie wojny tracą miasta (zlikwidowani): straznika nie ma.
+    let at_war: Vec<PlayerId> = state
+        .players
+        .iter()
+        .map(|p| p.id)
+        .filter(|&id| {
+            id != owner
+                && state
+                    .war
+                    .diplomacy
+                    .relation(owner, id)
+                    .is_some_and(civ_engine::domain::diplomacy::is_relation_at_war)
+        })
+        .collect();
+    assert!(!at_war.is_empty());
+    let mut no_cities = state.clone();
+    no_cities.cities.retain(|c| !at_war.contains(&c.owner_id));
+    assert!(AiMarchGuard::for_owner(&no_cities, owner).is_none());
+}
+
+#[test]
+fn faza_sesji_liczy_ranga_moc_i_profil_z_realnego_stanu() {
+    use civ_engine::domain::ai_turn_profile::AiPhaseInputs;
+
+    let all = vectors();
+    let sc = all
+        .iter()
+        .find(|v| v["name"] == "g01_objazd_trzecia_cywilizacja_bez_umowy")
+        .unwrap();
+    let state = state_of(sc);
+    let ai_owners: Vec<PlayerId> = state
+        .players
+        .iter()
+        .filter(|p| !p.is_human)
+        .map(|p| p.id)
+        .collect();
+    assert!(!ai_owners.is_empty());
+    let inputs = AiPhaseInputs::new(&state, &ai_owners);
+    let power = inputs
+        .power
+        .as_ref()
+        .expect("brak mapy mocy z realnego stanu");
+    assert!(!power.is_empty());
+    for &owner in &ai_owners {
+        let rank = inputs.power_rank(owner).expect("brak rangi mocy");
+        assert!((1..=ai_owners.len() as u32).contains(&rank), "ranga {rank}");
+        let opts = inputs.opts_for(&state, owner);
+        assert_eq!(opts.power_rank, Some(rank));
+        assert_eq!(opts.power_of_owner.as_ref(), Some(power));
+        assert!(opts.civ_profile.is_some(), "brak profilu owner {owner:?}");
+        assert_eq!(
+            opts.civ_profile.as_ref().map(|p| p.military_priority),
+            owner_ai_profile(&state, owner).map(|p| p.military_priority)
+        );
+    }
+}
