@@ -228,11 +228,45 @@ pub fn city_batches(cities: &CityRenderer) -> Vec<MeshBatch> {
         .scene()
         .iter()
         .filter_map(|o| match o {
-            SceneObject::City(c) => Some(scene_batches(&c.model, &format!("city:{}", c.city_id))),
+            SceneObject::City(c) => Some(
+                scene_batches(&c.model, &format!("city:{}", c.city_id))
+                    .into_iter()
+                    .map(|mut b| {
+                        tag_node_shadow(&mut b, &c.model);
+                        b
+                    })
+                    .collect::<Vec<_>>(),
+            ),
             SceneObject::Outline(_) => None,
         })
         .flatten()
         .collect()
+}
+
+/// Appends the node shadow tag ([`super::effects::NODE_SHADOW_TAG_SEP`] +
+/// `cr` / `c-` / `-r` / `--`) of the source node to a `scene_batches` label
+/// (`<label>#<node>[/g<slot>]`), so the per-mesh web `castShadow` /
+/// `receiveShadow` survive batching. Roblox map style (pin `07d2fbd72`,
+/// `mapRenderStyle.ts:40`, `cities.ts:241-250`): every `B` / `CYL` / `CONE`
+/// part of `miasto-kamien.ts:106,120,133` / `miasto-braz.ts:116,130,143`
+/// (bodies and roofs alike) is `castShadow` only, the `plac` circle sets
+/// neither flag.
+fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
+    let node = b
+        .label
+        .rsplit_once('#')
+        .and_then(|(_, r)| r.split('/').next())
+        .and_then(|n| n.parse::<usize>().ok());
+    let tag = node.and_then(|n| scene.nodes.get(n)).map_or("--", |n| {
+        match (n.cast_shadow, n.receive_shadow) {
+            (true, true) => "cr",
+            (true, false) => "c-",
+            (false, true) => "-r",
+            (false, false) => "--",
+        }
+    });
+    b.label.push(super::effects::NODE_SHADOW_TAG_SEP);
+    b.label.push_str(tag);
 }
 
 /// Draw batches of the city hex outlines of `cities` (`cityMapOutline.ts`:
