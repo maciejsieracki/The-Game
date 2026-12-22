@@ -77,6 +77,10 @@ pub struct SessionScene {
     chips: CityStatChips,
     /// Painted badge canvases per `cityMapBadgeKey` (`statTexCache`).
     badge_textures: HashMap<String, CanvasTexture>,
+    /// The start hex the web camera focuses on a new game
+    /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
+    /// seat owns a city.
+    start_focus: Option<(i32, i32)>,
 }
 
 /// `zoomFlags` of the camera distance `dist` within `(min_dist, max_dist)`
@@ -113,6 +117,22 @@ fn session_selected_unit(engine: &SharedEngine) -> Result<Option<u64>, String> {
         .lock()
         .map_err(|_| "engine lock poisoned".to_owned())?;
     Ok(engine.adapter().state().selected_unit_id)
+}
+
+/// Web `beginOnboardingFoundCity` (`main.ts:16405-16423`): while the
+/// active seat awaits its first city, `playerStartHexFor(ME())` is the hex
+/// the camera focuses (`camCtrl.focusAt(.., 22)`).
+fn session_start_focus(engine: &SharedEngine) -> Result<Option<(i32, i32)>, String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    let adapter = engine.adapter();
+    let fog = adapter.fog_session();
+    let seat = fog.active_seat;
+    if !adapter.state().is_awaiting_first_city(seat) {
+        return Ok(None);
+    }
+    Ok(fog.player_start_hex_by_owner.get(&seat).copied())
 }
 
 fn tier_or(id: &str, default: QualityTier) -> QualityTier {
@@ -176,6 +196,7 @@ impl SessionScene {
             return Err("RenderClient built no scene".to_owned());
         }
         let quality = QualityEffects::new(render, detail, map_size.0, map_size.1);
+        let start_focus = session_start_focus(&engine)?;
         let mut scene = Self {
             engine,
             client,
@@ -188,6 +209,7 @@ impl SessionScene {
             hexes,
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
+            start_focus,
         };
         scene.sync_selection()?;
         scene.sync_badges(false)?;
@@ -458,6 +480,13 @@ impl SessionScene {
     #[must_use]
     pub const fn map_size(&self) -> (u32, u32) {
         self.map_size
+    }
+
+    /// The start hex the new-game camera focuses (web
+    /// `beginOnboardingFoundCity`), `None` once the seat owns a city.
+    #[must_use]
+    pub const fn start_focus(&self) -> Option<(i32, i32)> {
+        self.start_focus
     }
 
     /// The battle start of the last frame (`RenderLayersDto.battle`;
@@ -1612,5 +1641,124 @@ mod tests {
         assert_eq!(count(&cleared, SELECTION_LABEL), 0);
         assert_eq!(count(&cleared, HIGHLIGHT_LABEL), 0);
         assert_eq!(count(&cleared, ROUTE_LABEL), 0);
+    }
+
+    /// R-CLAUDE-R3D-START-WIDOK: a fresh session (the `create_session`
+    /// path) before the first city: (1) the known area is the web start
+    /// circle `computeVisibleAt(playerStartHex, startRevealRadius = 8)`
+    /// (`main.ts:13035-13038`, `startScoring.ts:17-23`; 217 hexes inland), no
+    /// player unit yet (web: the units come with the first city); (3) the
+    /// window camera starts like `beginOnboardingFoundCity` (`main.ts:16419-
+    /// 16422`): target = start hex, dist 22, and five wheel notches out keep
+    /// the start hex in the frame (`camera.ts:154-161,215-220`: the wheel
+    /// only scales `dist` around the target).
+    #[test]
+    fn window_start_view_focuses_the_start_circle_like_the_web() {
+        use crate::gpu3d::camera::{CameraRig, WindowInput, START_FOCUS_DIST};
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        let (engine, generation) = engine_with_session();
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let start = scene.start_focus().expect("start hex while awaiting city");
+        let map = scene.scene().expect("scene");
+        let (fog, _) = map.last_fog().expect("frame fog");
+        let start_hex = HexCoord::new(start.0, start.1);
+        let disk = |h: &HexCoord| {
+            let dq = h.q - start_hex.q;
+            let dr = h.r - start_hex.r;
+            (dq.abs() + dr.abs() + (dq + dr).abs()) / 2 <= 8
+        };
+        let want: usize = scene.hexes.iter().filter(|h| disk(h)).count();
+        eprintln!(
+            "start view: start={start:?} visible={} explored={} want={want}",
+            fog.visible.len(),
+            fog.explored.len()
+        );
+        assert_eq!(fog.visible.len(), want, "web start circle r = 8");
+        assert!(fog.visible.iter().all(disk));
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let me = frame.viewer.owner_id;
+        assert_eq!(
+            frame.units.iter().filter(|u| u.owner_id == me).count(),
+            0,
+            "web: no player unit before the first city"
+        );
+
+        let (w, h) = (1280_u32, 800_u32);
+        let (mw, mh) = scene.map_size();
+        let mut rig = CameraRig::new(w, h);
+        rig.set_map_focus(mw, mh, generation, scene.start_focus());
+        let (sx, sz) = axial_to_world(start_hex, HEX_R);
+        let st = rig.focus_state().expect("focus");
+        assert!((st.x - sx).abs() < 1e-9 && (st.z - sz).abs() < 1e-9);
+        assert!((st.dist - START_FOCUS_DIST).abs() < 1e-9);
+
+        let on_screen = |rig: &CameraRig| {
+            let m = rig.view_proj().expect("view proj");
+            let (x, y, z) = (sx as f32, 0.0_f32, sz as f32);
+            let cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+            let cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+            let cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+            cw > 0.0 && (cx / cw).abs() < 0.9 && (cy / cw).abs() < 0.9
+        };
+        assert!(on_screen(&rig), "start hex in the frame");
+        for _ in 0..5 {
+            rig.apply(&WindowInput::Wheel {
+                x: 640.0,
+                y: 400.0,
+                delta_y: 1.0,
+            });
+        }
+        let out = rig.focus_state().expect("focus");
+        assert!(out.dist > st.dist, "wheel zoomed out");
+        assert!((out.x - sx).abs() < 1e-9 && (out.z - sz).abs() < 1e-9);
+        assert!(on_screen(&rig), "start hex in the frame after 5 notches");
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d start view]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        let green = |img: &RgbaImage| {
+            img.data
+                .chunks_exact(4)
+                .filter(|p| p[1] > p[0] + 10 && p[1] > p[2] + 10)
+                .count()
+        };
+        let old = scene
+            .render(&ctx, w, h, &objects, &world_camera((mw, mh), w, h))
+            .expect("render old start");
+        let mut rig0 = CameraRig::new(w, h);
+        rig0.set_map_focus(mw, mh, generation, scene.start_focus());
+        let new = scene
+            .render(&ctx, w, h, &objects, &rig0.pick_camera().expect("cam"))
+            .expect("render start");
+        let zoomed = scene
+            .render(&ctx, w, h, &objects, &rig.pick_camera().expect("cam"))
+            .expect("render zoomed out");
+        let (g_old, g_new, g_out) = (green(&old), green(&new), green(&zoomed));
+        eprintln!(
+            "start view green px: map-centre camera {g_old}, start focus {g_new}, +5 wheel {g_out}"
+        );
+        if let Ok(dir) = std::env::var("CIV_GPU3D_START_DIR") {
+            let dir = std::path::Path::new(&dir);
+            old.save_png(&dir.join("start-przed-kamera-srodek-mapy.png"))
+                .expect("png");
+            new.save_png(&dir.join("start-po-kamera-na-starcie.png"))
+                .expect("png");
+            zoomed
+                .save_png(&dir.join("start-po-kolko-5.png"))
+                .expect("png");
+        }
+        assert!(
+            g_new > g_old * 10,
+            "the start circle fills the frame: {g_new} vs {g_old}"
+        );
+        assert!(g_out > 1000, "start circle visible after zoom out: {g_out}");
     }
 }
