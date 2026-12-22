@@ -44,6 +44,7 @@
 //! The pinned `wgpu` crate is re-exported so that tests and follow-up topics
 //! use exactly the version pinned in `Cargo.toml`.
 
+pub mod battle;
 pub mod context;
 pub mod decor;
 pub mod draw;
@@ -61,6 +62,10 @@ pub mod sprites;
 pub mod terrain;
 pub mod wonders;
 
+pub use battle::{
+    battle_batches, battle_clear_color, battle_instanced_batches, battle_overview_camera,
+    render_battle_field,
+};
 pub use context::GpuContext;
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
 pub use draw::{

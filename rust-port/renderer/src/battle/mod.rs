@@ -10,7 +10,9 @@
 //! |---|---|---|---|
 //! | `battle/siegeWall.ts` (1 047 LOC) | [`siege_wall`] | [`siege_wall::SiegeWall`]: the wall group as a [`crate::scene::Scene`] + its `userData` contract | 1 |
 //! | `battle/battleScene.ts` (static field: `_buildBattlefield`, margins, `_carveWallTiles`, city interior, deploy zone, constructor lights/fog/camera) | [`field`] | [`field::BattleField`]: [`crate::scene::Scene`] + side tables (instanced meshes, lights, outlines) + render metadata | 2 (topic …-Q2) |
-//! | `battle/battleScene.ts` (units, dynamics, picking) | — | — | 3–5 (plan in the document) |
+//! | `battle/battleScene.ts` (units, dynamics, picking) | [`units`], [`dynamics`], [`picking`] | units / bars, motion, pick results | 3–5 |
+//! | static battlefield + deployment drawn on the GPU (R-CLAUDE-R3D-BITWA-B B1) | `crate::gpu::battle` (feature `gpu`) | offscreen RGBA frame | BITWA-B |
+//! | `battle/battleSceneOpen.ts` @ `07d2fbd72` (open-overlay registry; `main.ts:6742`, `:44285` world-camera gate) | [`open`] | [`open::OpenBattleScenes`] | R-CLAUDE-R3D-BITWA-B B1 |
 //! | `battle/battleScene.ts` @ `origin/main` (order queue, attack-move, immediate removal of the killed) | [`orders`], [`units::kill_unit`], [`units::PlayerOrder::AttackMove`] | queue state + arrows | REPIN-3D A1 (`dyspozycje/rust-port/p4/P4-REPIN-3D.md`) |
 //! | `battle/siegeWall.ts` + `battle/battleScene.ts` @ `origin/main` (palisade `kind`, `buildPalisade`, `buildWallTower`, `_placeSiegeTowers`, `fortKind`) | [`siege_wall::build_palisade`], [`siege_towers`], [`units::place_siege_wall_fort`] | palisade / tower models + placed towers | REPIN-3D A2 |
 //! | `battle/battleScene.ts` @ `origin/main` (`_destroyTowerAtRow`, `_fireSiegeTowers`, `_fireOneTower`, `_breachWallTile` with towers / palisade, `_breachGate` on the palisade) | [`siege_towers::destroy_tower_at_row`], [`siege_towers::fire_siege_towers`], [`siege_towers::fire_one_tower`], [`dynamics::breach_wall_tile_fort`] | tower break / shot, palisade breach | REPIN-3D A3 |
@@ -28,6 +30,7 @@
 
 pub mod dynamics;
 pub mod field;
+pub mod open;
 pub mod orders;
 pub mod picking;
 pub mod playback;
