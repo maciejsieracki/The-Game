@@ -1,0 +1,22 @@
+2026-12-22T21:16:16.105Z webdriver session b7856d12-2cea-44cc-af47-327a5341bdae
+2026-12-22T21:16:18.902Z uchwyty webview: ["page-C05D248D-83F1-43EB-8FB2-B12D39710B1D","page-63984C4B-67AD-4C53-A3E8-4A77ED5D1A82"] main=page-63984C4B-67AD-4C53-A3E8-4A77ED5D1A82
+2026-12-22T21:16:19.401Z PRZED: {"disabled":false,"view":"3d","text":"2D view"} get_map_view={"ok":{"available":true,"view":"3d","stored":"3d"}} map3d={"mapped":true,"focused":true,"w":1280,"h":800}
+2026-12-22T21:16:19.687Z zrzut 00-przed.png md5=95df11db8b6d0f5520f39cdf5f5e26f1
+2026-12-22T21:16:19.924Z create_session: {"ok":{"contractVersion":1,"requestId":"proba-gpu3d-1","result":{"kind":"state","state":{"params":{"speed":"Normalna","mapDetailQualityLabel":"Średnia","landFractionPercent":30,"mapQuality":"medium","
+2026-12-22T21:16:25.568Z klik -> 2D: przycisk={"disabled":false,"view":"2d","text":"3D view"} map3d={"mapped":false,"focused":false,"w":1280,"h":800}
+2026-12-22T21:16:27.243Z klik -> 3D: przycisk={"disabled":false,"view":"3d","text":"2D view"} map3d={"mapped":true,"focused":true,"w":1280,"h":800}
+2026-12-22T21:16:27.478Z zrzut 01-po-3d.png md5=09e7ef910edd5bf723ab64f1da8fbdb3
+2026-12-22T21:16:27.588Z close-sent 4194338
+2026-12-22T21:16:29.267Z po zamknięciu: {"map3d":{"mapped":false,"focused":false,"w":1280,"h":800},"toggle":{"disabled":false,"view":"2d","text":"3D view"},"events":["2d"],"mapView":{"ok":{"available":true,"view":"2d","stored":"2d"}}}
+2026-12-22T21:16:29.267Z p1: wm=openbox focus=true pass=true
+2026-12-22T21:16:30.915Z klik -> 3D (do wejścia): przycisk={"disabled":false,"view":"3d","text":"2D view"} map3d={"mapped":true,"focused":false,"w":1280,"h":800}
+2026-12-22T21:16:30.977Z webview map3d: tauri://localhost/map3d/index.html __TAURI__=true
+2026-12-22T21:16:30.995Z licznik PRZED: js={"sent":6,"lastError":null,"ok":6,"err":0} rust={"inputs_accepted":6,"inputs_rejected":0,"lines":6,"senders":{"map3d":6}}
+2026-12-22T21:16:31.743Z zrzut 02-przed-wejsciem.png md5=ae106bffcfa7de7d4c4c77c197407b07
+2026-12-22T21:16:33.101Z drag-done 641 595
+2026-12-22T21:16:34.913Z zrzut 03-po-przeciagnieciu.png md5=ca15f2b57d661206a304bdee69c631e0
+2026-12-22T21:16:35.998Z wheel-done 641 595
+2026-12-22T21:16:37.778Z zrzut 04-po-kolku.png md5=eaacb23f2251d61cde3880374f78470a
+2026-12-22T21:16:38.863Z gpu3d_input: js={"sent":29,"ok":29,"err":0} (lastError=null) rust={"inputs_accepted":14,"inputs_rejected":0,"lines":14}; piksele zmienione: przeciągnięcie=14472 kółko=13783; powody=[]; stat [{"md5":"bbce587fa0d42fa0e122e89349b179aa","mean":[11.91,14.07,18.71],"stddev":[11.79,13.35,10.31]},{"md5":"e3aa9746f1bae64a58b7a441e13ac3b2","mean":[11.96,14.17,18.7],"stddev":[11.79,13.76,9.96]},{"md5":"91e1eecd084ae18690212572491f8dd4","mean":[12.11,14.13,19.06],"stddev":[14.42,14.61,13.75]}]
+2026-12-22T21:16:38.981Z p4: map3d keyDown={"ok":null} keyUp={"ok":null} map3d event.listen={"err":"Command plugin:event|listen not allowed by ACL"} main={"err":"gpu3d: input from window \"main\" rejected"}
+2026-12-22T21:16:38.981Z p4: LoopStats po odrzuceniu z main: {"inputs_accepted":20,"inputs_rejected":1,"lines":21,"senders":{"map3d":20,"main":1}}
