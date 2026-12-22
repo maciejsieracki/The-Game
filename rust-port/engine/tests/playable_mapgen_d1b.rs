@@ -4,6 +4,7 @@ use civ_engine::domain::map_generator::{generate_map, GeneratedMap, Terrain};
 use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_engine::domain::playable_map_gen::{
     regenerate_session_generated_map, session_gen_opts, session_map_dimensions, world_type_of,
+    SESSION_MAP_GENERATOR_FAITHFUL, SESSION_MAP_GENERATOR_LEGACY,
 };
 
 fn fnv(map: &GeneratedMap) -> u64 {
@@ -30,9 +31,24 @@ fn params(world: &str, seed: u32) -> StartGameParams {
     }
 }
 
+/// Faithful-generator checks run on the smallest menu size (76x52): the full web pipeline is
+/// several times slower than the legacy core in debug builds.
+fn small(world: &str, seed: u32) -> StartGameParams {
+    StartGameParams {
+        map_size: "Malenki".to_owned(),
+        ..params(world, seed)
+    }
+}
+
 fn session_map(p: &StartGameParams) -> GeneratedMap {
-    regenerate_session_generated_map(&p.map_size, &p.world_type_id, p.seed, &session_gen_opts(p))
-        .expect("map")
+    regenerate_session_generated_map(
+        &p.map_size,
+        &p.world_type_id,
+        p.seed,
+        &session_gen_opts(p),
+        SESSION_MAP_GENERATOR_FAITHFUL,
+    )
+    .expect("map")
 }
 
 fn count(
@@ -48,7 +64,8 @@ fn land(map: &GeneratedMap) -> usize {
 
 #[test]
 fn default_params_give_baseline_map_golden_hashes() {
-    // Hashe zmierzone PRZED zmiana (generate_map bez opcji, Standardowy).
+    // Legacy core (generator marker 0, saves from before R-CLAUDE-SESJA-MAPA-A-20261222): hashes
+    // measured before D1-B; the legacy path must keep regenerating exactly this map.
     let golden = [
         ("kontynenty", 12345_u32, 0x8889_dbb3_889e_92ae_u64),
         ("kontynenty", 777, 0x4bce_15b0_1808_a152),
@@ -64,10 +81,35 @@ fn default_params_give_baseline_map_golden_hashes() {
         assert_eq!(opts.land_fraction_percent, None, "{world}");
         let (w, h) = session_map_dimensions(&p.map_size);
         let base = generate_map(u32::from(w), u32::from(h), seed, world_type_of(world)).unwrap();
-        assert_eq!(session_map(&p), base, "{world} {seed}");
+        let legacy = regenerate_session_generated_map(
+            &p.map_size,
+            world,
+            seed,
+            &opts,
+            SESSION_MAP_GENERATOR_LEGACY,
+        )
+        .unwrap();
+        assert_eq!(legacy, base, "{world} {seed}");
         assert_eq!(fnv(&base), expected, "{world} {seed}");
     }
 }
+
+#[test]
+fn default_params_give_faithful_map_golden_hashes() {
+    // Faithful web generator (marker 1) for default params, measured at R-CLAUDE-SESJA-MAPA-A-20261222.
+    let golden = [
+        ("kontynenty", 12345_u32, FAITHFUL_KONTYNENTY_12345),
+        ("pangea", 777, FAITHFUL_PANGEA_777),
+    ];
+    for (world, seed, expected) in golden {
+        let p = small(world, seed);
+        let map = session_map(&p);
+        assert_eq!(fnv(&map), expected, "{world} {seed}");
+    }
+}
+
+const FAITHFUL_KONTYNENTY_12345: u64 = 0x2a39_0df2_f583_a3a8;
+const FAITHFUL_PANGEA_777: u64 = 0xa7a3_8f55_45dc_75fc;
 
 fn with_density(mut p: StartGameParams, tier: &str) -> StartGameParams {
     p.world_density.desert = tier.to_owned();
@@ -79,7 +121,7 @@ fn with_density(mut p: StartGameParams, tier: &str) -> StartGameParams {
 #[test]
 fn world_density_changes_map_in_web_direction() {
     // Kazdy poziom zmienia tylko swoja os (pustynia / las / relief), zeby progi sie nie przeslanialy.
-    let base = params("kontynenty", 12345);
+    let base = small("kontynenty", 12345);
     let only = |field: &str, tier: &str| {
         let mut p = base.clone();
         match field {
@@ -98,9 +140,11 @@ fn world_density_changes_map_in_web_direction() {
         })
     };
     let (dl, dh) = (only("desert", "low"), only("desert", "high"));
-    // Pustynia: w obecnym generatorze prog szumu pustyni nie zmienia liczby pustyn na mapie 168x120
-    // (klimat wymusza pustynie niezaleznie od progu), wiec sprawdzamy tylko monotonicznosc nieostra.
-    assert!(desert(&dl) <= desert(&mid) && desert(&mid) <= desert(&dh));
+    // Desert: the faithful web pipeline re-balances deserts after classification (climate bands,
+    // `enforceTargetDryLandFraction`, coverage gates), so the tier is not monotone on this map
+    // (measured low/medium/high = 63/64/63 at R-CLAUDE-SESJA-MAPA-A-20261222). Only bounded drift.
+    let spread = desert(&dl).abs_diff(desert(&mid)) + desert(&dh).abs_diff(desert(&mid));
+    assert!(spread <= 8, "desert drift {spread}");
     let (fl, fh) = (only("forest", "low"), only("forest", "high"));
     assert!(forest(&fl) < forest(&mid) && forest(&mid) < forest(&fh));
     let (rl, rh) = (only("relief", "low"), only("relief", "high"));
@@ -112,7 +156,7 @@ fn world_density_changes_map_in_web_direction() {
 
 #[test]
 fn relief_falls_back_to_rivers_like_web() {
-    let mut p = params("kontynenty", 12345);
+    let mut p = small("kontynenty", 12345);
     p.world_density.rivers = "high".to_owned();
     p.world_density.relief = String::new();
     let opts = session_gen_opts(&p);
@@ -128,7 +172,7 @@ fn land_fraction_changes_land_share_in_web_direction() {
     // Uwaga: w obecnym generatorze 20% daje te sama mape co 30% (brak portu `applyLandFractionByContinent`;
     // gałąź "sparse" `land_fraction <= 0.35` jest wspolna), wiec kierunek sprawdzamy od 30% w gore.
     let at = |percent: u8| {
-        let mut p = params("kontynenty", 12345);
+        let mut p = small("kontynenty", 12345);
         p.land_fraction_percent = percent;
         session_map(&p)
     };
@@ -139,7 +183,7 @@ fn land_fraction_changes_land_share_in_web_direction() {
     );
     assert_ne!(fnv(&at(40)), fnv(&at(30)));
     assert_ne!(fnv(&at(60)), fnv(&at(40)));
-    let mut pangea = params("pangea", 12345);
+    let mut pangea = small("pangea", 12345);
     pangea.land_fraction_percent = 40;
     let low = land(&session_map(&pangea));
     pangea.land_fraction_percent = 80;
@@ -149,7 +193,7 @@ fn land_fraction_changes_land_share_in_web_direction() {
 
 #[test]
 fn session_uses_opts_and_first_city_regenerates_same_map() {
-    let mut p = with_density(params("kontynenty", 12345), "high");
+    let mut p = with_density(small("kontynenty", 12345), "high");
     p.land_fraction_percent = 45;
     let game = PlayableGame::new(p.clone()).expect("new");
     assert!(!game
@@ -158,7 +202,7 @@ fn session_uses_opts_and_first_city_regenerates_same_map() {
         .unsupported_features
         .iter()
         .any(|f| f.starts_with("worldDensity") || f.starts_with("landFractionPercent")));
-    let default_game = PlayableGame::new(params("kontynenty", 12345)).expect("new");
+    let default_game = PlayableGame::new(small("kontynenty", 12345)).expect("new");
     assert_ne!(
         serde_json::to_string(&game.state().map).unwrap(),
         serde_json::to_string(&default_game.state().map).unwrap()
@@ -196,4 +240,28 @@ fn dto_default_percent_means_unset_unless_custom_flag() {
     // Wybor rowny domyslnemu typu swiata = brak opcji (mapa identyczna z bazowa).
     p.land_fraction_percent = 60;
     assert_eq!(session_gen_opts(&p).land_fraction_percent, None);
+}
+
+#[test]
+fn save_without_map_generator_marker_loads_as_legacy_core() {
+    // R-CLAUDE-SESJA-MAPA-A-20261222: new sessions record the faithful generator; saves made before
+    // the switch carry no `mapGenerator` and must load as the legacy core (marker 0).
+    let game = PlayableGame::new(small("kontynenty", 12345)).expect("new");
+    let plan = game.state().start_plan.as_ref().expect("start plan");
+    assert_eq!(plan.map_generator, SESSION_MAP_GENERATOR_FAITHFUL);
+    let mut json = serde_json::to_value(game.state()).expect("save");
+    let removed = json["startPlan"]
+        .as_object_mut()
+        .expect("startPlan object")
+        .remove("mapGenerator");
+    assert_eq!(
+        removed,
+        Some(serde_json::json!(SESSION_MAP_GENERATOR_FAITHFUL))
+    );
+    let old: civ_engine::domain::playable::PlayableState =
+        serde_json::from_value(json).expect("load old save");
+    assert_eq!(
+        old.start_plan.expect("start plan").map_generator,
+        SESSION_MAP_GENERATOR_LEGACY
+    );
 }

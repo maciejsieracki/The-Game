@@ -1,11 +1,12 @@
 //! R-CLAUDE-MAPGEN-PODLACZENIE-A-20261220: mapa sesji pochodzi z przeniesionego `generate_map`
 //! (web `generujSwiat`, pin `07d2fbd72`: `gra/src/map/generator.ts:837-851`), nie z placeholdera LCG.
 
-use civ_engine::domain::map_generator::{generate_map, Terrain, WorldType};
+use civ_engine::domain::map_generator::{GenOpts, GeneratedMap, Terrain, WorldType};
 use civ_engine::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use civ_engine::domain::mapgen::params::menu_label_to_dims;
 use civ_engine::domain::playable_map_gen::{
-    generate_session_map, playable_terrain_of, session_map_dimensions, world_type_of,
+    generate_session_map, playable_terrain_of, session_generated_map, session_map_dimensions,
+    world_type_of, SESSION_MAP_GENERATOR_FAITHFUL,
 };
 use civ_engine::{PlayableGame, PlayableTerrain, PositionDto, StartGameParams};
 
@@ -15,6 +16,19 @@ fn params(map_size: &str, seed: u32) -> StartGameParams {
         seed,
         ..StartGameParams::default()
     }
+}
+
+/// Session map source after R-CLAUDE-SESJA-MAPA-A-20261222: the faithful web generator
+/// (`mapgen::generate::generate`), default generator options.
+fn faithful(map_size: &str, world_type_id: &str, seed: u32) -> GeneratedMap {
+    session_generated_map(
+        map_size,
+        world_type_id,
+        seed,
+        &GenOpts::default(),
+        SESSION_MAP_GENERATOR_FAITHFUL,
+    )
+    .expect("session_generated_map")
 }
 
 #[test]
@@ -49,7 +63,7 @@ fn sesja_ma_wymiary_i_teren_z_generatora_dla_tego_samego_seeda() {
     assert_eq!((map.width, map.height), (76, 52));
     assert_eq!(map.tiles.len(), 76 * 52);
 
-    let generated = generate_map(76, 52, 12_345, WorldType::Continents).expect("generate_map");
+    let generated = faithful("Malenki", "kontynenty", 12_345);
     for (tile, source) in map.tiles.iter().zip(&generated.tiles) {
         assert_eq!(
             (i32::from(tile.position.x()), i32::from(tile.position.y())),
@@ -132,9 +146,7 @@ fn stolica_to_wynik_find_best_player_start_hex_weba() {
         ("Malenki", 12_345),
         ("Mały", 7),
     ] {
-        let (w, h) = session_map_dimensions(map_size);
-        let generated = generate_map(u32::from(w), u32::from(h), seed, WorldType::Continents)
-            .expect("generate_map");
+        let generated = faithful(map_size, "kontynenty", seed);
         let best = find_best_player_start_hex(&generated).expect("algorytm weba daje start");
         let plan = generate_session_map(map_size, "kontynenty", seed).expect("plan");
         assert_eq!(
@@ -164,7 +176,7 @@ fn typ_swiata_z_kreatora_trafia_do_generatora() {
         i.state().map.tiles,
         "typ swiata zmienia mape"
     );
-    let expected = generate_map(76, 52, 5, WorldType::Pangea).expect("generate_map");
+    let expected = faithful("Malenki", "pangea", 5);
     assert!(p
         .state()
         .map
