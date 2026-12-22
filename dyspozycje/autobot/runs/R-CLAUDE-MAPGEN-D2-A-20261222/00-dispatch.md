@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-MAPGEN-D2-A-20261222 (3D/generator map pod 3D: OPUS low wszystkie etapy)
+GOAL: część A: rzeki, wioski i złoża z wiernego generatora (mapgen::generate, sesja przełączona w SESJA-MAPA-A c0cddcbb2) trafiają do stanu sesji (PlayableMap/PlayableTile lub osobne pola jak web state), sejw z migracją serde default, oraz DTO render_session.rivers/riverRenderPaths wypełniane z sesji, by okno 3D (RZEKI-GPU e506c0f0b) rysowało rzeki w żywej sesji. Struktura danych 1:1 jak web (pin 07d2fbd72 — sprawdź, gdzie web trzyma rzeki/wioski/złoża w stanie gry). Test: nowa sesja 168x120 ma niepuste rzeki w DTO, zgodne z wynikiem generatora; save/load zachowuje. Część B (wpływ rzek/złóż na plony/ruch, jeśli niezrobione) wypisz w raporcie.
+ALLOWLISTA: rust-port/engine/src/**, rust-port/engine/tests/**, rust-port/view-model/** (DTO), rust-port/renderer/src/session_map/** tylko odczyt DTO, runs/<ID>/.
+ZROBIONE: M07..M18 generator, SESJA-MAPA-A (sesja na mapgen::generate + cache 8 wyników), RZEKI-GPU.
+CARGO_TARGET_DIR prywatny, usuwany po bramce. Nowy kod po angielsku. Uwaga czas: profile opt-level już ustawione.
+BRAMKI: cargo test engine (porównanie z bazą; bridge_contract = stan zastany), renderer testy sesji, clippy -D warnings, fmt, diff --check.
