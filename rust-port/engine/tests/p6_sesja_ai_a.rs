@@ -12,12 +12,13 @@ use std::collections::BTreeSet;
 use civ_engine::data::civilizations::{parse_city_names_pools, parse_civs};
 use civ_engine::domain::diplomacy::{CivilizationPair, RelationStatus};
 use civ_engine::domain::hex::HexCoord;
-use civ_engine::domain::map_generator::generate_map;
 use civ_engine::domain::mapgen::cluster_compute::{
     build_cluster_spawn_plan, BuildClusterSpawnInput,
 };
 use civ_engine::domain::playable::{PlayableGame, PlayableStartPlan, StartGameParams};
-use civ_engine::domain::playable_map_gen::{session_map_dimensions, world_type_of};
+use civ_engine::domain::playable_map_gen::{
+    session_gen_opts, session_generated_map, SESSION_MAP_GENERATOR_FAITHFUL,
+};
 use civ_engine::domain::start_city_names::StartCityNamePicker;
 use civ_engine::domain::start_diplomacy::{
     credibility_trust_modifier_d4, first_contact_trust_d4, major_pair_start_relations,
@@ -96,12 +97,12 @@ fn plan_klastra_jest_deterministyczny_dla_seeda() {
 fn stan_sesji_rowna_sie_planowi_klastra_po_przesunieciu_id() {
     let p = params(11);
     let game = PlayableGame::new(p.clone()).expect("sesja");
-    let (w, h) = session_map_dimensions(&p.map_size);
-    let generated = generate_map(
-        u32::from(w),
-        u32::from(h),
+    let generated = session_generated_map(
+        &p.map_size,
+        &p.world_type_id,
         p.seed,
-        world_type_of(&p.world_type_id),
+        &session_gen_opts(&p),
+        SESSION_MAP_GENERATOR_FAITHFUL,
     )
     .expect("mapa");
     let civs = parse_civs().expect("civs");

@@ -25,7 +25,7 @@
 //! - (MAPGEN-C) seed 0 = web `params.seed > 0 ? seed : Math.floor(Math.random() * 1e9)` (`main.ts:44944`):
 //!   losowanie z jawnego zrodla ([`random_session_seed`]), wynik zapisany w parametrach sesji.
 
-use std::sync::OnceLock;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::data::civilizations::{
     parse_city_names_pools, parse_civs, CityNamesPoolsFile, CivsFile,
@@ -179,16 +179,47 @@ pub fn session_generated_map(
             "generate: empty map {width}x{height}"
         )));
     }
-    let options = session_world_gen_options(map_size, gen_opts);
-    let world = generate(width, height, seed, world_type, Some(&options));
-    Ok(hex_record_to_generated_map(
-        &world.hexes,
-        world.width,
-        world.height,
-        world.seed,
-        world.typ,
-    ))
+    let key = format!("{map_size}|{world_type_id}|{seed}|{gen_opts:?}");
+    let slot = {
+        let cache = FAITHFUL_MAP_CACHE.get_or_init(|| Mutex::new(Vec::new()));
+        let mut entries = cache
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        match entries.iter().find(|(k, _)| *k == key) {
+            Some((_, slot)) => Arc::clone(slot),
+            None => {
+                if entries.len() >= FAITHFUL_MAP_CACHE_CAPACITY {
+                    entries.remove(0);
+                }
+                let slot = Arc::new(OnceLock::new());
+                entries.push((key, Arc::clone(&slot)));
+                slot
+            }
+        }
+    };
+    // Generation runs outside the list lock: different keys generate in parallel, while callers
+    // of the same key wait on one shared run.
+    let map = slot.get_or_init(|| {
+        let options = session_world_gen_options(map_size, gen_opts);
+        let world = generate(width, height, seed, world_type, Some(&options));
+        hex_record_to_generated_map(
+            &world.hexes,
+            world.width,
+            world.height,
+            world.seed,
+            world.typ,
+        )
+    });
+    Ok(map.clone())
 }
+
+/// Bounded memo of faithful-generator results keyed by (map size, world type, seed, genOpts).
+/// `generate` is deterministic for these inputs, so a hit returns exactly the map a fresh run
+/// would produce; it only avoids re-running the full pipeline (seconds per Standard map) when a
+/// session is created and its first city is founded, or when tests build many sessions.
+const FAITHFUL_MAP_CACHE_CAPACITY: usize = 8;
+type FaithfulMapSlot = Arc<OnceLock<GeneratedMap>>;
+static FAITHFUL_MAP_CACHE: OnceLock<Mutex<Vec<(String, FaithfulMapSlot)>>> = OnceLock::new();
 
 /// Odtwarza `GeneratedMap` sesji (ten sam deterministyczny generator co przy `PlayableGame::new`, wskazany
 /// markerem `map_generator` z planu startu). Mapa sesji (`PlayableMap`) gubi gory/polar/trawe, a komenda
