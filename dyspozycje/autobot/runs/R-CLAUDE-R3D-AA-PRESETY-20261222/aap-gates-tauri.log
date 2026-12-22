@@ -1,0 +1,4 @@
+FMT_T_OK
+test gpu3d::runtime::tests::msaa_follows_preset_unless_overridden ... ok
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.65s
+    Finished `dev` profile [unoptimized] target(s) in 1m 27s

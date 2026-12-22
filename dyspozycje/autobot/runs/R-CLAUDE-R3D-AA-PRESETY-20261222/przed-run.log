@@ -1,0 +1,239 @@
+=== scene terrain
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libm v0.2.16
+   Compiling cfg_aliases v0.2.2
+   Compiling log v0.4.34
+   Compiling bitflags v2.13.2
+   Compiling arrayvec v0.7.8
+   Compiling foldhash v0.2.0
+   Compiling smallvec v1.16.3
+   Compiling thiserror v2.0.21
+   Compiling equivalent v1.0.3
+   Compiling autocfg v1.5.1
+   Compiling hashbrown v0.17.1
+   Compiling syn v3.0.9
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling libloading v0.8.9
+   Compiling zerocopy v0.8.63
+   Compiling libc v0.2.191
+   Compiling indexmap v2.14.2
+   Compiling rustc-hash v1.1.0
+   Compiling naga v30.0.1
+   Compiling bit-vec v0.9.1
+   Compiling parking_lot_core v0.9.12
+   Compiling unicode-width v0.2.2
+   Compiling simd-adler32 v0.3.10
+   Compiling pkg-config v0.3.34
+   Compiling ash v0.38.0+1.3.281
+   Compiling once_cell v1.21.4
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling wayland-sys v0.31.11
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.10.0
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling zerocopy-derive v0.8.63
+   Compiling bytemuck v1.25.2
+   Compiling naga-types v30.0.1
+   Compiling adler2 v2.0.1
+   Compiling crc32fast v1.5.3
+   Compiling scopeguard v1.2.0
+   Compiling khronos-egl v6.0.0
+   Compiling raw-window-handle v0.6.2
+   Compiling static_assertions v1.1.0
+   Compiling allocator-api2 v0.2.21
+   Compiling wgpu-types v30.0.1
+   Compiling hashbrown v0.16.1
+   Compiling lock_api v0.4.14
+   Compiling dlib v0.5.3
+   Compiling wgpu-hal v30.0.1
+   Compiling float-cmp v0.9.0
+   Compiling serde_core v1.0.229
+   Compiling presser v0.3.1
+   Compiling strict-num v0.1.1
+   Compiling parking_lot v0.12.5
+   Compiling miniz_oxide v0.9.1
+   Compiling ordered-float v5.4.0
+   Compiling core_maths v0.1.1
+   Compiling polycool v0.4.0
+   Compiling arrayref v0.3.9
+   Compiling renderdoc-sys v1.1.0
+   Compiling profiling v1.0.18
+   Compiling memchr v2.8.3
+   Compiling glow v0.17.0
+   Compiling kurbo v0.13.1
+   Compiling half v2.7.1
+   Compiling tiny-skia-path v0.12.0
+   Compiling ttf-parser v0.25.1
+   Compiling flate2 v1.1.10
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling wgpu-core v30.0.1
+   Compiling serde v1.0.229
+   Compiling litrs v1.0.1
+   Compiling siphasher v1.0.4
+   Compiling svgtypes v0.16.1
+   Compiling document-features v0.2.12
+   Compiling png v0.18.1
+   Compiling roxmltree v0.21.1
+   Compiling serde_derive v1.0.229
+   Compiling simplecss v0.2.2
+   Compiling wgpu v30.0.1
+   Compiling data-url v0.3.2
+   Compiling imagesize v0.15.0
+   Compiling pico-args v0.5.0
+   Compiling zmij v1.0.23
+   Compiling gpu-allocator v0.28.0
+   Compiling usvg v0.48.1
+   Compiling tiny-skia v0.12.0
+   Compiling wgpu-naga-bridge v30.0.1
+   Compiling owned_ttf_parser v0.25.1
+   Compiling rgb v0.8.53
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling unicode-properties v0.1.4
+   Compiling zune-core v0.5.3
+   Compiling unicode-script v0.5.8
+   Compiling serde_json v1.0.154
+   Compiling unicode-ccc v0.4.0
+   Compiling unicode-bidi-mirroring v0.4.0
+   Compiling zune-jpeg v0.5.15
+   Compiling rustybuzz v0.20.1
+   Compiling resvg v0.48.1
+   Compiling ab_glyph v0.2.32
+   Compiling civ-view-model v0.1.0 (/tmp/claude-0/s/652261097068/op-aap-wt/rust-port/view-model)
+   Compiling wgpu-core-deps-windows-linux-android v30.0.1
+   Compiling pollster v0.4.0
+   Compiling itoa v1.0.19
+   Compiling civ-renderer v0.1.0 (/tmp/claude-0/s/652261097068/op-aap-wt/rust-port/renderer)
+    Finished `test` profile [unoptimized] target(s) in 53.25s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "" map 24x16 frame 640x400, river batches 4, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.33 RMSE=3.64 BAD%(>48)=0.28 SSIM=0.9903 (px=256000, windows=4000)
+MASKED MAE=0.32 RMSE=3.54 BAD%(>48)=0.27 SSIM=0.9907 (px=255850, windows=3931) cloud mask=0.06%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/terrain
+=== scene rivers
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "rivers" map 24x16 frame 640x400, river batches 8, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.37 RMSE=4.07 BAD%(>48)=0.41 SSIM=0.9813 (px=256000, windows=4000)
+MASKED MAE=0.36 RMSE=4.02 BAD%(>48)=0.40 SSIM=0.9814 (px=255882, windows=3950) cloud mask=0.05%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/rivers
+=== scene fog
+    Finished `test` profile [unoptimized] target(s) in 0.06s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "fog" map 24x16 frame 640x400, river batches 1, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"0b0d12"}
+frame 640x400
+FULL   MAE=0.28 RMSE=3.45 BAD%(>48)=0.19 SSIM=0.9930 (px=256000, windows=4000)
+MASKED MAE=0.28 RMSE=3.33 BAD%(>48)=0.19 SSIM=0.9932 (px=255920, windows=3953) cloud mask=0.03%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/fog
+=== scene cities
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "cities" map 24x16 frame 640x400, river batches 4, object batches 141, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+web camera {"pos":[26.846787517317598,10.691999999999998,19.815999999999995],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.42 RMSE=5.10 BAD%(>48)=0.63 SSIM=0.9799 (px=256000, windows=4000)
+MASKED MAE=0.42 RMSE=5.05 BAD%(>48)=0.63 SSIM=0.9801 (px=255964, windows=3970) cloud mask=0.01%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI city@10,8 [173,156 107x82] MAE=0.88 RMSE=5.98 BAD%(>48)=0.46 SSIM=0.9882 (px=8772, windows=128) → PASS
+ROI city@12,5 [227,59 85x71] MAE=0.95 RMSE=7.40 BAD%(>48)=0.53 SSIM=0.9849 (px=6031, windows=77) → PASS
+ROI city@13,10 [455,251 100x62] MAE=1.43 RMSE=9.26 BAD%(>48)=0.63 SSIM=0.9849 (px=6197, windows=82) → PASS
+ROI 3 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/cities
+=== scene units
+    Finished `test` profile [unoptimized] target(s) in 0.15s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "units" map 24x16 frame 640x400, river batches 4, object batches 369, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+web camera {"pos":[28.145825622994256,10.691999999999998,19.565999999999995],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.29 RMSE=4.42 BAD%(>48)=0.45 SSIM=0.9841 (px=256000, windows=4000)
+MASKED MAE=0.29 RMSE=4.39 BAD%(>48)=0.45 SSIM=0.9842 (px=255978, windows=3979) cloud mask=0.01%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI unit@10,8 [152,180 72x62] MAE=0.30 RMSE=3.15 BAD%(>48)=0.22 SSIM=0.9872 (px=4464, windows=63) → PASS
+ROI unit@12,5 [206,81 59x52] MAE=0.19 RMSE=2.77 BAD%(>48)=0.20 SSIM=0.9951 (px=3067, windows=41) → PASS
+ROI unit@13,10 [397,264 87x87] MAE=0.81 RMSE=9.16 BAD%(>48)=0.81 SSIM=0.9713 (px=7569, windows=100) → PASS
+ROI unit@15,7 [407,143 73x60] MAE=0.78 RMSE=10.03 BAD%(>48)=0.53 SSIM=0.9673 (px=4380, windows=63) → PASS
+ROI 4 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/units
+=== scene large
+    Finished `test` profile [unoptimized] target(s) in 0.07s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "large" map 168x120 frame 640x400, river batches 2, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+
+web camera {"pos":[196.15475395717533,249.48,283.28999999999996],"fov":50,"near":0.5,"far":1864.8,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.86 RMSE=7.50 BAD%(>48)=1.10 SSIM=0.9800 (px=256000, windows=4000)
+MASKED MAE=0.80 RMSE=7.15 BAD%(>48)=1.04 SSIM=0.9832 (px=255771, windows=3813) cloud mask=0.09%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/large
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/przed/large
+rust-port/renderer/tools/web_compare/run.sh: line 68: syntax error near unexpected token `done'

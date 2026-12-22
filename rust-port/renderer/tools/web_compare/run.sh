@@ -12,6 +12,8 @@
 #      CHROMIUM_PATH (default /usr/bin/google-chrome).
 #      WEB_COMPARE_DROP_OBJECT=1 (negative test: the first city / unit is left
 #      out of the Rust frame only, so its ROI must fail).
+# The object scenes (cities, units) run compare.mjs with --require-roi: a
+# scene.json without `roi` rectangles fails the scene.
 # Exit 1 when any scene breaks the thresholds of compare.mjs, for the whole
 # frame or any object ROI (every scene is still run and reported), or when a
 # scene's Rust output is missing (skipped GPU test).
@@ -47,8 +49,11 @@ for SCENE in $SCENES; do
   mkdir -p "$DEST"
   cp "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$DEST/"
   WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png"
-  # ROI gate: scene.json carries `roi` in the object scenes (cities, units).
-  if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json"; then
+  # ROI gate: scene.json carries `roi` in the object scenes (cities, units);
+  # there a missing / empty `roi` is a FAIL (--require-roi), not a PASS.
+  REQUIRE_ROI=()
+  case "$SCENE" in cities|units) REQUIRE_ROI=(--require-roi) ;; esac
+  if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json" "${REQUIRE_ROI[@]}"; then
     FAILED+=("$SCENE")
   fi
   # Optional: copy the results into a run folder (e.g.
