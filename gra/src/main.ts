@@ -54073,10 +54073,12 @@ async function boot(): Promise<void> {
       movedByPlayerThisTurn.clear();
       marchExecQueue.length = 0;
       pendingMarchHint = null;
-      const loadedMarches = plannedMarchesFromSave(saved.autoMarch, saved.plannedMarches, units, 0);
-      for (const [uid, dest] of loadedMarches) {
-        plannedMarches.set(uid, dest);
-        syncMarchAttackTarget(uid, dest);
+      for (const humanOwnerId of saved.humanOwnerIds) {
+        const loadedMarches = plannedMarchesFromSave(saved.autoMarch, saved.plannedMarches, units, humanOwnerId);
+        for (const [uid, dest] of loadedMarches) {
+          plannedMarches.set(uid, dest);
+          syncMarchAttackTarget(uid, dest);
+        }
       }
       // Handel E3: migracja -- brak pola w starym zapisie normalizuje sie do [].
       tradeRoutes = Array.isArray(saved.tradeRoutes) ? saved.tradeRoutes.slice() : [];

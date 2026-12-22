@@ -497,8 +497,8 @@
     "Opis": "Rozwinięta piechota wręcz, następca Wojownika, lepiej uzbrojona i wytrzymalsza.",
     "Top3": [
       {
-        "tytul": "Uderzenie 6",
-        "tekst": "Wyraźnie mocniejszy cios niż u Wojownika (Uderzenie 4), zadaje więcej obrażeń w starciu wręcz."
+        "tytul": "Bonus szarży 4; legacy Uderzenie 6",
+        "tekst": "Bonus szarży wynosi 4 według silnika; legacy pole `Uderzenie` ma wartość 6."
       },
       {
         "tytul": "Bonus vs Spearman 15%",
@@ -2322,8 +2322,8 @@
     "Opis": "Ciężki sumeryjski rydwan bojowy zadający potężne uderzenie we flance wroga.",
     "Top3": [
       {
-        "tytul": "Najwyższe uderzenie w partii (10)",
-        "tekst": "Uderzenie 10 to unikalne maksimum wśród tych 13 jednostek — najsilniejszy pojedynczy cios."
+        "tytul": "Bonus szarży 18; obrażenia broni 12",
+        "tekst": "Bonus szarży wynosi 18, a obrażenia broni 12."
       },
       {
         "tytul": "112 HP",
@@ -3276,8 +3276,8 @@
         "tekst": "Oba te progi są skrajne w tej partii: Morale bazowe 120 to najwyższa wartość, a próg ucieczki 5 to najniższy — praktycznie nie rejteruje z pola bitwy."
       },
       {
-        "tytul": "Obrona 2 i brak pancerza",
-        "tekst": "Pancerz wynosi 0 (remis z Katapultą, najniższa wartość w tej partii), a Obrona zaledwie 2 — krucha poza chwilą szału ataku."
+        "tytul": "Obrona 2; pancerz silnika 1",
+        "tekst": "Obrona wynosi 2, a pancerz używany przez silnik — 1."
       }
     ]
   },
@@ -4344,8 +4344,8 @@
     "Opis": "Hetycki rydwan bojowy z trzyosobową załogą, najszybsza i najsilniej uderzająca jednostka tej partii, okupiona kruchą obroną.",
     "Top3": [
       {
-        "tytul": "Najwyższe Uderzenie w partii",
-        "tekst": "Uderzenie 9 — jedyna taka wartość spośród 12 jednostek, bez remisu."
+        "tytul": "Bonus szarży 18; legacy Uderzenie",
+        "tekst": "Bonus szarży wynosi 18; silnik odczytuje tę wartość z legacy pola `Uderzenie`."
       },
       {
         "tytul": "Najwyższy Ruch w partii",
