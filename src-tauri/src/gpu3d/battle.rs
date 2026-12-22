@@ -94,6 +94,12 @@ impl BattleOverlay {
         }
     }
 
+    /// [`Self::sync`] for the render loop: a bad setup is returned as the
+    /// error text instead of failing the caller, so the world keeps showing.
+    pub fn sync_or_report(&mut self, battle: Option<&BattleViewDto>) -> Option<String> {
+        self.sync(battle).err()
+    }
+
     /// `dispose()`: unregisters and drops the shown battle.
     fn close(&mut self) -> bool {
         match self.active.take() {
@@ -250,6 +256,20 @@ mod tests {
         b.setup.siege = true; // siege without a wall civ
         assert!(o.sync(Some(&b)).is_err());
         assert!(!o.is_open());
+    }
+
+    #[test]
+    fn reload_reports_a_bad_setup_without_failing() {
+        let mut o = BattleOverlay::new();
+        let mut bad = setup(vm::BattleSide::Atk);
+        bad.setup.siege = true;
+        let err = o.sync_or_report(Some(&bad));
+        assert!(err.is_some_and(|e| e.starts_with("battle setup")));
+        assert!(!o.is_open());
+        assert!(o.world_camera_update_allowed());
+        assert_eq!(o.sync_or_report(Some(&setup(vm::BattleSide::Atk))), None);
+        assert!(o.is_open());
+        assert_eq!(o.sync_or_report(None), None);
     }
 
     #[test]

@@ -152,16 +152,17 @@ struct World {
 }
 
 impl World {
-    /// Loads (or refreshes) the scene for `generation`.
-    fn reload(&mut self, engine: &SharedEngine, generation: u64) -> Result<(), String> {
+    /// Loads (or refreshes) the scene for `generation`. A bad battle setup
+    /// does not fail the reload (the world map stays usable): it is returned
+    /// as `Ok(Some(error))` for the caller to log.
+    fn reload(&mut self, engine: &SharedEngine, generation: u64) -> Result<Option<String>, String> {
         match self.scene.as_mut() {
             Some(scene) if scene.generation() == generation => scene.refresh()?,
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_ref().ok_or("scene vanished")?;
         self.objects = scene.object_batches()?;
-        self.battle.sync(scene.battle())?;
-        Ok(())
+        Ok(self.battle.sync_or_report(scene.battle()))
     }
 
     /// Renders the next frame and hands it to `presenter`: on the GPU-copy
@@ -340,7 +341,11 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
             FramePlan::Reload { generation } => match world.reload(&engine, generation) {
-                Ok(()) => with_stats(&stats, |s| {
+                Ok(battle_error) => with_stats(&stats, |s| {
+                    if let Some(e) = battle_error {
+                        log_line(&format!("battle of session {generation} not shown: {e}"));
+                        s.last_error = Some(e);
+                    }
                     if let Some((w, h)) = world.scene.as_ref().map(SessionScene::map_size) {
                         rig.set_map(w, h, generation);
                     }
