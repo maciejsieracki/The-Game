@@ -14,8 +14,8 @@ use crate::domain::mapgen::landsea::{
 use crate::domain::mapgen::prims::{hex_key, HEX_DIRECTIONS};
 use crate::domain::mapgen::relief::{hex_distance_to_center_square, ContinentCenterSquare};
 use crate::domain::mapgen::rivers_a::{
-    can_river_flow_through, is_river_land_terrain, RiverCoord, RIVER_MIN_INLAND_FROM_SEA,
-    RIVER_MOUTH_TAIL_LEN,
+    can_river_flow_through, is_relief_terrain, is_river_land_terrain, RiverCoord,
+    RIVER_MIN_INLAND_FROM_SEA, RIVER_MOUTH_TAIL_LEN,
 };
 use crate::domain::mapgen::terrain_class::HexRecord;
 
@@ -172,18 +172,42 @@ pub fn estimate_land_centroid_from_seed(
     allow_relief_traversal: bool,
     visit_cap: usize,
 ) -> Option<(f64, f64)> {
-    let mouth_key = hex_key(mq, mr);
+    if let Some(hit) = centroid_cache_lookup(hexes, mq, mr, allow_relief_traversal, visit_cap) {
+        return hit;
+    }
+    let (centroid, seen, completed) =
+        centroid_bfs(hexes, mq, mr, allow_relief_traversal, visit_cap);
+    if completed {
+        centroid_cache_store(hexes, mq, mr, allow_relief_traversal, seen, centroid);
+    }
+    centroid
+}
+
+/// Result of [`centroid_bfs`]: centroid, visited cells, flood finished below the cap.
+type CentroidBfs = (Option<(f64, f64)>, HashSet<(i64, i64)>, bool);
+
+/// The web BFS of `estimateLandCentroidFromSeed`; also returns the visited set and whether the BFS ran
+/// out of cells before reaching `visit_cap`.
+fn centroid_bfs(
+    hexes: &HexRecord,
+    mq: i64,
+    mr: i64,
+    allow_relief_traversal: bool,
+    visit_cap: usize,
+) -> CentroidBfs {
+    // Same BFS as the web (visit order, `seen` cap, flow test) on numeric keys: string keys made this
+    // the hottest spot of map generation (R-CLAUDE-SESJA-MAPA-A-20261222 round 2). `can_river_flow_through`
+    // only compares `cell_key == source_key`, so tuple equality gives the same answer.
     let mut sum_q = 0f64;
     let mut sum_r = 0f64;
     let mut count = 0u64;
-    let mut queue: VecDeque<String> = VecDeque::from([mouth_key.clone()]);
-    let mut seen: HashSet<String> = HashSet::from([mouth_key.clone()]);
+    let mut queue: VecDeque<(i64, i64)> = VecDeque::from([(mq, mr)]);
+    let mut seen: HashSet<(i64, i64)> = HashSet::from([(mq, mr)]);
+    let mut key_buf = String::with_capacity(16);
     while !queue.is_empty() && seen.len() < visit_cap {
-        let k = queue.pop_front().expect("kolejka niepusta");
-        let Some((q, r)) = key_qr(&k) else {
-            continue;
-        };
-        if let Some(h) = hexes.get(&k) {
+        let (q, r) = queue.pop_front().expect("kolejka niepusta");
+        write_hex_key(&mut key_buf, q, r);
+        if let Some(h) = hexes.get(key_buf.as_str()) {
             if is_river_land_terrain(h.terrain) {
                 sum_q += q as f64;
                 sum_r += r as f64;
@@ -191,28 +215,31 @@ pub fn estimate_land_centroid_from_seed(
             }
         }
         for (dq, dr) in HEX_DIRECTIONS {
-            let nk = hex_key(q + dq as i64, r + dr as i64);
-            if seen.contains(&nk) {
+            let n = (q + dq as i64, r + dr as i64);
+            if seen.contains(&n) {
                 continue;
             }
-            if !can_river_flow_through(
-                hexes.get(&nk),
-                &nk,
-                &mouth_key,
-                false,
-                None,
-                allow_relief_traversal,
-            ) {
+            write_hex_key(&mut key_buf, n.0, n.1);
+            let Some(nh) = hexes.get(key_buf.as_str()) else {
+                continue;
+            };
+            if nh.terrain == Terrain::Sea {
                 continue;
             }
-            seen.insert(nk.clone());
-            queue.push_back(nk);
+            if is_relief_terrain(nh.terrain) && !allow_relief_traversal && n != (mq, mr) {
+                continue;
+            }
+            seen.insert(n);
+            queue.push_back(n);
         }
     }
-    if count == 0 {
-        return None;
-    }
-    Some((sum_q / count as f64, sum_r / count as f64))
+    let completed = queue.is_empty() && seen.len() < visit_cap;
+    let centroid = if count == 0 {
+        None
+    } else {
+        Some((sum_q / count as f64, sum_r / count as f64))
+    };
+    (centroid, seen, completed)
 }
 
 /// Web `estimateLandCentroidFromMouth(hexes, mq, mr, allowReliefTraversal, visitCap)` (:6016).
@@ -356,4 +383,132 @@ pub fn audit_map_terrain_data(hexes: &HexRecord, width: i64, height: i64) -> Map
         enclosed_inland_morze_hexes: inland.len(),
         enclosed_inland_morze_components: components,
     }
+}
+
+/// Writes `hex_key(q, r)` into `buf` (reused buffer, no allocation per lookup).
+fn write_hex_key(buf: &mut String, q: i64, r: i64) {
+    use std::fmt::Write as _;
+    buf.clear();
+    let _ = write!(buf, "{q},{r}");
+}
+
+// ---------------------------------------------------------------------------
+// Centroid memo (R-CLAUDE-SESJA-MAPA-A-20261222 round 2, performance only).
+//
+// For a seed that is an existing non-sea hex (and not relief unless relief is traversable) the web BFS
+// floods exactly the connected component of traversable hexes containing it. When that flood ends before
+// `visit_cap`, every other valid seed of the same component floods the same set, and the centroid (sum of
+// integer coordinates, exact in f64, divided by the same count) is bit-identical. The memo is only active
+// inside a [`CentroidMemoScope`], opened by river passes that never change terrain or the set of hexes
+// (they only write river marks), and is keyed by the `HexRecord` address.
+
+struct CentroidComponent {
+    allow_relief: bool,
+    size: usize,
+    centroid: Option<(f64, f64)>,
+}
+
+#[derive(Default)]
+struct CentroidMemo {
+    hexes_addr: usize,
+    components: Vec<CentroidComponent>,
+    by_cell: HashMap<(bool, (i64, i64)), usize>,
+}
+
+thread_local! {
+    static CENTROID_MEMO: std::cell::RefCell<Option<CentroidMemo>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Enables the centroid memo for `hexes` until dropped. Nested scopes keep the outer memo. Open it only
+/// around code that does not change any hex terrain nor add/remove hexes.
+pub struct CentroidMemoScope {
+    owner: bool,
+}
+
+impl CentroidMemoScope {
+    pub fn enter(hexes: &HexRecord) -> Self {
+        let addr = hexes as *const HexRecord as usize;
+        CENTROID_MEMO.with(|m| {
+            let mut m = m.borrow_mut();
+            if m.is_some() {
+                return Self { owner: false };
+            }
+            *m = Some(CentroidMemo {
+                hexes_addr: addr,
+                ..CentroidMemo::default()
+            });
+            Self { owner: true }
+        })
+    }
+}
+
+impl Drop for CentroidMemoScope {
+    fn drop(&mut self) {
+        if self.owner {
+            CENTROID_MEMO.with(|m| *m.borrow_mut() = None);
+        }
+    }
+}
+
+/// Seeds whose BFS is "the component containing the seed".
+fn is_component_seed(hexes: &HexRecord, mq: i64, mr: i64, allow_relief: bool) -> bool {
+    hexes.get(hex_key(mq, mr).as_str()).is_some_and(|h| {
+        h.terrain != Terrain::Sea && (allow_relief || !is_relief_terrain(h.terrain))
+    })
+}
+
+fn centroid_cache_lookup(
+    hexes: &HexRecord,
+    mq: i64,
+    mr: i64,
+    allow_relief: bool,
+    visit_cap: usize,
+) -> Option<Option<(f64, f64)>> {
+    let addr = hexes as *const HexRecord as usize;
+    CENTROID_MEMO.with(|m| {
+        let m = m.borrow();
+        let memo = m.as_ref()?;
+        if memo.hexes_addr != addr {
+            return None;
+        }
+        let &i = memo.by_cell.get(&(allow_relief, (mq, mr)))?;
+        let comp = &memo.components[i];
+        if comp.allow_relief != allow_relief || comp.size >= visit_cap {
+            return None;
+        }
+        if !is_component_seed(hexes, mq, mr, allow_relief) {
+            return None;
+        }
+        Some(comp.centroid)
+    })
+}
+
+fn centroid_cache_store(
+    hexes: &HexRecord,
+    mq: i64,
+    mr: i64,
+    allow_relief: bool,
+    seen: HashSet<(i64, i64)>,
+    centroid: Option<(f64, f64)>,
+) {
+    let addr = hexes as *const HexRecord as usize;
+    CENTROID_MEMO.with(|m| {
+        let mut m = m.borrow_mut();
+        let Some(memo) = m.as_mut() else {
+            return;
+        };
+        if memo.hexes_addr != addr || !is_component_seed(hexes, mq, mr, allow_relief) {
+            return;
+        }
+        let i = memo.components.len();
+        memo.components.push(CentroidComponent {
+            allow_relief,
+            size: seen.len(),
+            centroid,
+        });
+        for cell in seen {
+            memo.by_cell.insert((allow_relief, cell), i);
+        }
+    });
 }

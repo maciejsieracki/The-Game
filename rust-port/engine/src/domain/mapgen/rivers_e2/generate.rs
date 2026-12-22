@@ -1663,6 +1663,8 @@ pub fn generate_rivers(
     rand: &mut dyn FnMut() -> f64,
     opts: &GenerateRiversOpts,
 ) -> GenerateRiversResult {
+    // Terrain is fixed for the whole pass (only river marks change): memoise land centroids.
+    let _centroid_memo = crate::domain::mapgen::rivers_a::walk::CentroidMemoScope::enter(hexes);
     let phase = opts.phase.unwrap_or(RiverGenPhase::MainMedium);
     let tier = opts.rivers_tier.unwrap_or(DensityTier::Medium);
     let river_params = opts
