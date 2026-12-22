@@ -13,7 +13,6 @@ edpl-suma-100-kroki-handel = Total = 100% · steps of { $HANDEL_PCT_STEP }% · a
 edpl-domyslne-wyzywienie = DEFAULT FOOD SUPPLY
 edpl-nowe-miasta-i-te = New cities (and those without their own "Individual") inherit this Ration level.
 edpl-wyzywienie = Food supply
-edpl-poziom = level
 edpl-miasta-z-lokalnym-limitem = Cities whose local Granary limit is below this level will lower it automatically at end of turn anyway (without changing the global setting).
 edpl-wlacza-auto-zywienie-we = Turns on Auto-Feeding in all cities without an individual
 edpl-ustawienia-poziomu-racji-miast = Ration level setting. Cities with their own setting ("Individual") remain

@@ -48,7 +48,6 @@ bbhd-kliknij-wykonaj-aby-przejsc = Kliknij Wykonaj, aby przejść do pierwszej.
 bbhd-kliknij-aby-przejsc-do = Kliknij, aby przejść do pierwszej.
 bbhd-pokaz = Pokaż
 bbhd-blokuja-zakonczenie-tury = Blokują zakończenie tury
-bbhd-wykonaj = wykonaj
 bbhd-wykonaj-2 = Wykonaj
 bbhd-zakoncz-ture = Zakończ turę
 bbhd-tura = Tura

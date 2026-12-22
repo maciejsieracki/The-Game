@@ -7,6 +7,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { convert } from './i18n-codemod.mjs';
+import { keyUses } from './i18n-keys.mjs';
 import { loadMessages, OVERLAY_MARK, pinnedBytes, reverseI18n } from './i18n-overlay.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -107,4 +109,59 @@ test('English UI texts: same variables as Polish and no new markup or attribute 
       }
     }
   }
+});
+
+// A translated text must never become an identifier (R-CLAUDE-I18N-TEKSTY-UI-B-POPRAWKA-20261222).
+test('the key rule reports every identifier position and leaves drawn texts alone', () => {
+  const uses = (code) => keyUses(`import { t as i18nT } from '../i18n';\n${code}`, 'x.ts').length;
+  for (const code of [
+    "extra(unit, t('a'));", "unitExtraField(u, tx('a'));", "data[i18nT('a')];", "const o = { [t('a')]: 1 };",
+    "x === t('a');", "switch (x) { case t('a'): break; }", "map.get(t('a'));", "list.includes(valueLabel(x));",
+    "el.className = t('a');", "el.id = `p-${t('a')}`;", "el.dataset.kind = t('a');", "el.classList.add(t('a'));",
+    "el.setAttribute('data-x', t('a'));", "const s = { key: t('a') };", "const s = { className: x || t('a') };",
+    "const h = `<div class=\"${t('a')}\">`;", "const h = '<div class=\"b ' + esc(t('a')) + '\">';",
+    "const h = `<div id=\"${t('a')}-row\">`;", "const h = `<input name=${t('a')}>`;", "const h = `<i data-racje-key=\"${t('a')}\">`;",
+    "const h = `<i data-${t('a')}=\"1\">`;", "function f() { const k = t('a'); return data[k]; }",
+    "function f() { const c = i18nT('a'); return `<b class=\"${c}\"></b>`; }",
+  ]) assert.ok(uses(code) > 0, code);
+  for (const code of [
+    "el.textContent = t('a');", "const h = `<b class=\"x\" title=\"${t('a')}\">${t('a')}</b>`;",
+    "row(t('a'), extra(unit, 'Klasa'));", "el.setAttribute('aria-label', t('a'));", "map.set('k', t('a'));",
+    "const s = { label: t('a') };", "if (label !== '') draw(t('a'));", "const h = `<i data-lock-hint=\"${t('a')}\">`;",
+    "function f() { const label = t('a'); return `<b class=\"x\">${label}</b>`; }",
+  ]) assert.equal(uses(code), 0, code);
+});
+
+// Reviewed places where a translated text is compared on purpose; each entry has to say why it holds in EN.
+const ALLOWED_KEY_USES = [
+  // formatBuildingUpkeepRowHtml returns valueLabel(BUILDING_UPKEEP_ZERO_LABEL): both sides are translated alike.
+  ['src/ui/cityPanel/k05b-karty.ts', 'comparison: upkeepLine !== valueLabel(BUILDING_UPKEEP_ZERO_LABEL)'],
+];
+
+test('no source uses a translated text as a data key, lookup value, class, id or data-*', () => {
+  const found = walk(join(root, 'src'))
+    .filter((f) => f.endsWith('.ts'))
+    .flatMap((f) => keyUses(readFileSync(f, 'utf8'), f)
+      .map((hit) => [f.slice(root.length).replaceAll('\\', '/'), hit.replace(/^\d+: /, '')]));
+  assert.deepEqual(found, ALLOWED_KEY_USES);
+});
+
+test('the codemod cannot produce a translated identifier', () => {
+  const entries = [['Klasa', 'x-klasa'], ['wykonaj', 'x-wykonaj'], ['poziom', 'x-poziom']];
+  const source = [
+    "import { esc } from './esc';",
+    'export function draw(unit) {',
+    "  const value = extra(unit, 'Klasa');",
+    "  return '<button class=\"wykonaj\">wykonaj</button><i data-racje-key=\"poziom\">poziom</i>' + row('Klasa', value);",
+    '}',
+  ].join('\n');
+  const out = convert(source, entries, 'src/ui/x.ts');
+  assert.ok(out.includes("extra(unit, 'Klasa')"), out);
+  assert.ok(out.includes('class="wykonaj">${t(\'x-wykonaj\')}</button>'), out);
+  assert.ok(out.includes('data-racje-key="poziom">${t(\'x-poziom\')}</i>'), out);
+  assert.ok(out.includes("row(t('x-klasa'), value)"), out);
+  assert.deepEqual(keyUses(out, 'src/ui/x.ts'), []);
+
+  const indirect = "export function draw(data) {\n  const key = 'Klasa';\n  return data[key];\n}";
+  assert.throws(() => convert(indirect, [['Klasa', 'x-klasa']], 'src/ui/x.ts'), /would become an identifier/);
 });

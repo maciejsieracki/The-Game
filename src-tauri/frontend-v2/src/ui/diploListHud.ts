@@ -20,6 +20,7 @@ import { notifyDiploUiVisibilityChange } from './unitCtxDockDiploGate';
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export interface DiploListEntry {
   id: string;
@@ -278,7 +279,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
       body.appendChild(name);
       const subtitleParts: string[] = [];
       if (playerSummary.cultureLabel) subtitleParts.push(playerSummary.cultureLabel);
-      if (playerSummary.epochLabel) subtitleParts.push(playerSummary.epochLabel);
+      if (playerSummary.epochLabel) subtitleParts.push(valueLabel(playerSummary.epochLabel));
       if (subtitleParts.length > 0) {
         const sub = document.createElement('div');
         sub.className = 'dl-meta';

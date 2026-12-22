@@ -138,7 +138,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   const reqRows: EntityCardRow[] = [
     techRow,
     { label: tx('uar-kultura'), value: text(unit.Kultura) },
-    { label: tx('uar-budynek-rekrutujacy'), value: extra(unit, tx('uar-budynek')) },
+    { label: tx('uar-budynek-rekrutujacy'), value: extra(unit, 'Budynek') },
   ].filter((r) => hasValue(r.value));
   if (reqRows.length === 0) reqRows.push({ label: tx('uar-wymagania'), value: tx('uar-brak-dostepna-od-startu') });
   const requirementsSection: EntityCardSection = { key: 'requirements', title: tx('uar-wymagania'), rows: reqRows };
@@ -146,7 +146,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   // --- 3. OPIS — proza, slot ZAWSZE obecny na indeksie 1 (patrz komentarz nad adapterem) —
   // dopóki `Opis` nie istnieje w danych (dziś: 0/75), sekcja jest zawsze niewidoczna
   // (renderer pomija pustą sekcję), zero wymyślonej treści. -----------------------------------
-  const opis = extra(unit, tx('uar-opis'));
+  const opis = extra(unit, 'Opis');
   const descriptionSection: EntityCardSection = {
     key: 'description', title: tx('uar-opis'),
     rows: opis ? [{ label: '', value: opis }] : [],
@@ -170,7 +170,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   }
   const characteristicsRows: EntityCardRow[] = [
     { label: tx('uar-linia'), value: text(unit['Rola (linia)']) },
-    { label: tx('uar-klasa'), value: extra(unit, tx('uar-klasa')) },
+    { label: tx('uar-klasa'), value: extra(unit, 'Klasa') },
     { label: tx('uar-typ'), value: text(unit.Typ) },
     replacesRow,
   ].filter((r) => hasValue(r.value));
@@ -193,15 +193,15 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   const advancedRows: EntityCardRow[] = [
     { label: tx('uar-atak-dystansowy'), value: text(unit['Atak dystansowy']) },
     { label: tx('uar-obrazenia-broni'), value: text(unit.Uderzenie) },
-    { label: tx('uar-bonus-szarzy'), value: extra(unit, tx('uar-bonus-szarzy')) },
+    { label: tx('uar-bonus-szarzy'), value: extra(unit, 'Bonus szarży') },
     { label: tx('uar-ruch-bitwa'), value: hasValue(unit['Ruch w bitwie (heksy)']) ? `${text(unit['Ruch w bitwie (heksy)'])} hex` : '' },
     { label: tx('uar-pociski'), value: text(unit['Ilość pocisków']) },
     { label: tx('uar-widok-pola'), value: hasValue(unit['Widok pola']) ? `${text(unit['Widok pola'])} hex` : '' },
     { label: tx('uar-kara-flanki'), value: hasValue(unit['Kara obrony z flanki (%)']) ? `${text(unit['Kara obrony z flanki (%)'])}%` : '' },
     { label: tx('uar-kara-od-tylu'), value: hasValue(unit['Kara obrony z tyłu (%)']) ? `${text(unit['Kara obrony z tyłu (%)'])}%` : '' },
     { label: tx('uar-prog-dezercji'), value: progDezercji != null ? `${Math.round(Number(progDezercji) * 100)}% HP` : '' },
-    { label: tx('uar-morale-bazowe'), value: extra(unit, tx('uar-morale-bazowe')) },
-    { label: tx('uar-morale-ucieczki'), value: extra(unit, tx('uar-morale-ucieczki')) },
+    { label: tx('uar-morale-bazowe'), value: extra(unit, 'Morale bazowe') },
+    { label: tx('uar-morale-ucieczki'), value: extra(unit, 'Morale ucieczki') },
   ].filter((r) => hasValue(r.value));
   if (advancedRows.length > 0) {
     sections.push({
@@ -287,6 +287,6 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
     // karcie: WSPÓLNY punkt w renderer.ts (indeks 2 tablicy `sections`, patrz komentarz
     // tam), nie stałe miejsce zaraz pod nagłówkiem (P-KARTA-OPIS-PRZED-STATYSTYKAMI-Q1,
     // uchylona w całości przez ABC 2026-09-08).
-    historicalNote: extra(unit, tx('uar-historia')) || undefined,
+    historicalNote: extra(unit, 'Historia') || undefined,
   };
 };

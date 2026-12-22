@@ -48,7 +48,6 @@ bbhd-kliknij-wykonaj-aby-przejsc = Click Execute to go to the first one.
 bbhd-kliknij-aby-przejsc-do = Click to go to the first one.
 bbhd-pokaz = Show
 bbhd-blokuja-zakonczenie-tury = Blocking the end of turn
-bbhd-wykonaj = execute
 bbhd-wykonaj-2 = Execute
 bbhd-zakoncz-ture = End turn
 bbhd-tura = Turn

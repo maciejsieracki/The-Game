@@ -43,3 +43,192 @@ test('English count labels, values and commander cards, and back to Polish', () 
   I.setLanguage('pl');
   assert.equal(stack.armyStackCardLabel({ name: 'X', commanderTitle: 'Generał' }), 'Generał — X');
 });
+
+// Identifiers must not follow the language (R-CLAUDE-I18N-TEKSTY-UI-B-POPRAWKA-20261222): the same views are
+// drawn in Polish and in English and everything but the texts has to be equal. Runs the converted modules,
+// so it also catches a key that reaches the DOM or a data lookup through a variable.
+for (const key of ['HTMLElement', 'HTMLInputElement', 'HTMLButtonElement', 'Element', 'Node', 'Event', 'MouseEvent']) {
+  Object.defineProperty(globalThis, key, { value: W[key], configurable: true, writable: true });
+}
+W.Element.prototype.scrollIntoView = () => {};
+
+const viewsOut = mkdtempSync(join(tmpdir(), 'keys-'));
+test.after(() => rmSync(viewsOut, { recursive: true, force: true }));
+const views = [
+  'i18n/index', 'controller/staticCatalog', 'ui/entityCards/unitAdapter', 'ui/entityCards/renderer',
+  'ui/cityPanel/k05b-jednostki', 'ui/cityPanel/k05b-host', 'ui/bottomBarHud', 'ui/empireDetailPanel',
+  'ui/scienceHubHud', 'ui/diploListHud', 'ui/victoryScreen',
+];
+await bundle(views.map((n) => join(root, `src/${n}.ts`)), viewsOut);
+const load = (n) => import(pathToFileURL(join(viewsOut, `${n}.js`)));
+
+// A unit with every data field the cards read by name.
+const unit = {
+  Jednostka: 'Testowa', Typ: 'Piechota', Epoka: 'Kamień', 'Rola (linia)': 'Piechota', Tech: '-', Klasa: 'Lekka',
+  Budynek: 'Koszary', Opis: 'Opis jednostki.', Historia: 'Rys historyczny.', Atak: 2, Obrona: 1, Health: 10,
+  'Bonus szarży': 3, 'Morale bazowe': 40, 'Morale ucieczki': 15,
+};
+const LABEL_KEYS = ['Lekka', 'Koszary', 'Opis jednostki.', '3', '40', '15'];
+// The panels read catalog constants when their modules are evaluated, so the catalog goes in first.
+(await load('controller/staticCatalog')).installStaticCatalog({
+  units: [unit], counters: [], buildings: [], tech: { technologie: [] }, terrainImprovements: {},
+  wonders: { cuda: [] }, unitCategory: {}, unitCategoryNameOnly: {}, terrainImprovementWorkCost: {}, civs: { cywilizacje: [] }, wiki: {},
+  techTerrainUnlockLabels: {},
+  uiParams: { panel_miasta: { font_scale: [], font_scale_domyslna_px: 14 }, menu: { ustawienia: [] }, nowa_gra: { ustawienia: [] } },
+  labels: { podzialPracyPulaLbl: '', podzialPracyPulaPelna: '', podzialPracyPulaTip: '', improvementPracaUpkeepGroups: [] },
+  constants: {
+    handelPctStep: 10, maxProcentNauka: 60, maxProcentPuliImperium: 50, wyzywienieMin: 0.5, wyzywienieMax: 6,
+    wyzywienieStep: 0.5,
+  },
+});
+const lang = await load('i18n/index');
+const adapter = await load('ui/entityCards/unitAdapter');
+const card = await load('ui/entityCards/renderer');
+const units = await load('ui/cityPanel/k05b-jednostki');
+const host = await load('ui/cityPanel/k05b-host');
+const bottom = await load('ui/bottomBarHud');
+const empire = await load('ui/empireDetailPanel');
+const science = await load('ui/scienceHubHud');
+const diplo = await load('ui/diploListHud');
+const victory = await load('ui/victoryScreen');
+
+/** Every class, id, data-*, for and name of a subtree; `data-lock-hint` holds a tooltip text. */
+const identifiers = (rootEl) => [rootEl, ...rootEl.querySelectorAll('*')].flatMap((el) => [...el.attributes]
+  .filter((a) => /^(class|id|for|name|data-.*)$/.test(a.name) && a.name !== 'data-lock-hint')
+  .map((a) => `${el.tagName} ${a.name}=${a.value}`));
+
+/** Draws in Polish and in English and returns both, leaving the document empty and Polish. */
+function inBothLanguages(draw) {
+  const result = ['pl', 'en'].map((language) => {
+    lang.setLanguage(language);
+    W.document.body.innerHTML = '';
+    return draw(language);
+  });
+  lang.setLanguage('pl');
+  W.document.body.innerHTML = '';
+  return result;
+}
+
+test('unit entity card: same sections, rows and data values in English as in Polish', () => {
+  const [pl, en] = inBothLanguages(() => {
+    const data = adapter.unitAdapter(unit);
+    const el = card.renderEntityCard(data);
+    return {
+      sections: data.sections.map((s) => [s.key, s.rows.map((r) => r.value)]),
+      historicalNote: data.historicalNote,
+      identifiers: identifiers(el),
+      text: el.textContent,
+    };
+  });
+  assert.deepEqual(en.sections, pl.sections);
+  assert.equal(en.historicalNote, unit.Historia);
+  assert.equal(pl.historicalNote, unit.Historia);
+  const values = pl.sections.flatMap(([, rows]) => rows);
+  for (const value of LABEL_KEYS) assert.ok(values.includes(value), value);
+  assert.ok(pl.identifiers.length > 0);
+  assert.deepEqual(en.identifiers, pl.identifiers);
+  assert.notEqual(en.text, pl.text, 'the English card must have English labels');
+});
+
+test('recruit unit detail card: same data fields and identifiers in English as in Polish', () => {
+  host.setK05bHost({ cfg: {}, rules: { unitResourceUpkeep: () => ({}) } });
+  const [pl, en] = inBothLanguages(() => {
+    const el = units._legacyBuildUnitDetailCard(unit, { buildings: [], tech: { technologie: [] } });
+    return { identifiers: identifiers(el), values: [...el.querySelectorAll('.dc-v')].map((v) => v.textContent), rows: el.querySelectorAll('.dc-l').length };
+  });
+  assert.equal(en.rows, pl.rows);
+  assert.deepEqual(en.identifiers, pl.identifiers);
+  for (const value of ['Lekka', '3', '40', '15']) {
+    assert.ok(pl.values.includes(value), `PL ${value}`);
+    assert.ok(en.values.includes(value), `EN ${value}`);
+  }
+});
+
+test('bottom bar: the Execute button keeps its classes in English', () => {
+  const [pl, en] = inBothLanguages(() => {
+    const hud = bottom.createBottomBarHud({ getTurn: () => 3, getBlockingCount: () => 1, getBlockingTitles: () => ['X'] });
+    const result = { identifiers: identifiers(hud.el), styled: hud.el.querySelectorAll('button.wykonaj.on').length };
+    hud.destroy();
+    return result;
+  });
+  assert.equal(en.styled, 1);
+  assert.equal(pl.styled, 1);
+  assert.deepEqual(en.identifiers, pl.identifiers);
+});
+
+const economy = {
+  zloto: 0, praca: 0, nauka: 0, kultura: 0, bogactwo: 0, ludnosc: 0, osiedla: 0, osiedlaMax: 1, tura: 1,
+  epoka: 'Brąz', zywnoscLabel: '0', zywnoscMax: 100,
+};
+const snap = {
+  global: { civName: 'Rzym', religiaPanstwowa: '-', bonusy: [] },
+  economy,
+  kultura: { total: 0, rate: 0, thresholds: [], nextThreshold: null, pctToNext: null, happinessNote: '', cities: [] },
+  power: { power: 0, powerBase: 0, components: [], ranking: [], rekruci: 0, rekruciLabel: '0', rekruciMaxLabel: '0', rekrutEkw: 0, ludnoscAbsLabel: '0' },
+  cityEcon: [], cityPobor: [], resources: [], armiaProdukcja: [],
+  food: { zapasy: 0, maxCap: 0, perCityRows: [], glodWojska: false, wplywMiast: 0, kosztWojska: 0, rate: 0 },
+  trade: { routes: [], activeDeals: [], resourceGrants: [], totalIncome: 0, tradeBaseIncome: 0, wonderBonusLadPct: 0, wonderBonusMorzePct: 0, daninaLabel: 'Danina' },
+  religion: { cities: [], stateReligionLabel: '-' }, research: {}, happiness: { cities: [] },
+  massRecruitment: { stock: {}, queuedCount: 0, completedCount: 0, treasury: 0, manpower: 0, options: [] },
+};
+
+test('empire food slider: keeps its data key and reacts in English', async () => {
+  const changes = [];
+  empire.configureEmpireGlobalDefaults({
+    getOwnerDefaultPoziomRacji: () => 4,
+    onOwnerDefaultPoziomRacjiChange: (owner, poziom) => changes.push(poziom),
+    getActiveOwnerId: () => 0,
+  });
+  empire.mountEmpireDetailPanel(() => snap);
+  const drawn = {};
+  for (const language of ['pl', 'en']) {
+    lang.setLanguage(language);
+    empire.showEmpireDetailPanel('spichlerz');
+    await Promise.resolve(); // the slider is wired in a microtask
+    const body = W.document.querySelector('.civ-emp-body');
+    drawn[language] = identifiers(body);
+    const slider = body.querySelector('input[data-racje-key="poziom"]');
+    assert.ok(slider, language);
+    slider.value = '6';
+    slider.dispatchEvent(new W.Event('input', { bubbles: true }));
+    empire.hideEmpireDetailPanel();
+  }
+  lang.setLanguage('pl');
+  assert.deepEqual(changes, [3, 3]);
+  assert.deepEqual(drawn.en, drawn.pl);
+  W.document.body.innerHTML = '';
+});
+
+test('era names are translated where they are drawn', () => {
+  const drawers = {
+    victory: () => {
+      victory.showVictoryScreen({ rodzaj: 'dominacja', stats: { turn: 5, eraLabel: 'Brąz' } }, () => {});
+      return W.document.body.textContent;
+    },
+    diplomacy: () => {
+      const hud = diplo.createDiploListHud({
+        getEntries: () => [], onSelectEntry: () => {},
+        getPlayerSummary: () => ({ civName: 'Rzym', epochLabel: 'Brąz' }),
+      });
+      hud.show();
+      const text = hud.el.textContent;
+      hud.destroy();
+      return text;
+    },
+    science: () => {
+      const hud = science.createScienceHubHud({
+        getProgress: () => null, getEntries: () => [], onSelectTech: () => {}, onOpenFullTree: () => {}, onShowInTree: () => {},
+        getEraGateInfo: () => ({ blocked: true, nextEraLabel: 'Brąz', eraLabel: 'Kamień', missingTechs: [], allEraTechsResearched: false, eraOwnWonderSatisfied: true }),
+      });
+      hud.show();
+      const text = hud.el.textContent;
+      hud.destroy();
+      return text;
+    },
+  };
+  for (const [name, draw] of Object.entries(drawers)) {
+    const [pl, en] = inBothLanguages(draw);
+    assert.ok(pl.includes('Brąz'), `${name} PL: ${pl.slice(0, 300)}`);
+    assert.ok(!en.includes('Brąz') && en.includes('Bronze'), `${name} EN: ${en.slice(0, 300)}`);
+  }
+});

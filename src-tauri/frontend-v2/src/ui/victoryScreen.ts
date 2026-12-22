@@ -9,6 +9,7 @@ import type { VictoryResultDto as VictoryResult } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
 import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export type VictoryRodzaj = VictoryResult['rodzaj'];
 
@@ -241,7 +242,7 @@ function buildStatCards(data: VictoryScreenData): StatCard[] {
   if (rodzaj === 'przegrana') {
     cards.push({ value: String(stats.turn), label: t('vsc-turns-survived') });
     if (stats.eraLabel) {
-      cards.push({ value: stats.eraLabel, label: t('vsc-last-era') });
+      cards.push({ value: valueLabel(stats.eraLabel), label: t('vsc-last-era') });
     }
     cards.push({
       value: stats.civLabel?.trim() || '—',
@@ -253,7 +254,7 @@ function buildStatCards(data: VictoryScreenData): StatCard[] {
 
   cards.push({ value: String(stats.turn), label: t('vsc-turns') });
   if (stats.eraLabel) {
-    cards.push({ value: stats.eraLabel, label: t('vsc-era') });
+    cards.push({ value: valueLabel(stats.eraLabel), label: t('vsc-era') });
   }
   if (rodzaj === 'dominacja' && stats.powerShare != null) {
     cards.push({

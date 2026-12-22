@@ -240,7 +240,7 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
     // stosem WYKONAJ + Zakończ turę i nigdy go nie zasłaniają/nie nachodzą na niego.
     el.innerHTML = hintHtml
       + tooltipHtml
-      + /*q'*/`<button type="button" class="${t('bbhd-wykonaj')}` + (wykOn ? ' on' : '') + '" data-wykonaj'
+      + '<button type="button" class="wykonaj' + (wykOn ? ' on' : '') + '" data-wykonaj'
       + (wykOn ? '' : ' disabled') + /*q'*/`>${t('bbhd-wykonaj-2')}`
       + (wykOn ? '<span class="wyk-badge">' + blocking + '</span>' : '')
       + '</button>'

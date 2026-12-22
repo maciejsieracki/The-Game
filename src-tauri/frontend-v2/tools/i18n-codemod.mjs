@@ -9,12 +9,15 @@
  * entry to literals that consist of exactly this text (use it for single words). Surrounding spaces and
  * markup stay in the source. Messages are appended to `locales/{pl,en}/<name>.ftl`; an existing key with the
  * same texts is reused. The result is reversible by `i18n-overlay.mjs`, which is checked here for every file.
+ * Identifiers are never converted (`i18n-keys.mjs`): data field keys, lookups, comparisons and the values of
+ * class / id / data-* attributes stay literal even when they are spelled like a text of the spec.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { loadMessages, OVERLAY_MARK, reverseI18n } from './i18n-overlay.mjs';
+import { inKeyAttribute, keyUses, textBefore, valueUse } from './i18n-keys.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const LOCALES = new URL('../../../locales/', import.meta.url);
@@ -37,20 +40,23 @@ export function fluentValue(text, vars = {}) {
   return out;
 }
 
-/** First position of `raw` in `body` that is not glued to a letter on either side. */
-function indexOfWord(body, raw, from = 0) {
+/**
+ * First position of `raw` in `body` that is not glued to a letter on either side and is not (part of) the value
+ * of an identifying attribute; `lead` is the text the literal is appended to.
+ */
+function indexOfWord(body, raw, from = 0, lead = '') {
   for (let at = body.indexOf(raw, from); at >= 0; at = body.indexOf(raw, at + 1)) {
     const before = /^\p{L}/u.test(raw) && /\p{L}-?$/u.test(body.slice(Math.max(0, at - 2), at));
     const after = /\p{L}$/u.test(raw) && /^-?\p{L}/u.test(body.slice(at + raw.length, at + raw.length + 2));
     // An escape such as `\n` right before the text is not part of a word.
-    if ((!before || body[at - 2] === '\\') && !after) return at;
+    if ((!before || body[at - 2] === '\\') && !after && !inKeyAttribute(lead + body.slice(0, at))) return at;
   }
   return -1;
 }
 
-function replaceWord(body, raw, replacement) {
+function replaceWord(body, raw, replacement, lead) {
   let out = body;
-  for (let at = indexOfWord(out, raw); at >= 0; at = indexOfWord(out, raw, at + replacement.length)) {
+  for (let at = indexOfWord(out, raw, 0, lead); at >= 0; at = indexOfWord(out, raw, at + replacement.length, lead)) {
     out = out.slice(0, at) + replacement + out.slice(at + raw.length);
   }
   return out;
@@ -65,7 +71,9 @@ function findLiteral(sf, raw, whole) {
     if (ts.isImportDeclaration(node.parent) || ts.isLiteralTypeNode(node.parent)) return;
     if (ts.isCallExpression(node.parent) && node.parent.expression.getText(sf) === 't') return;
     const body = node.getText(sf).slice(1, -1);
-    if (whole ? body !== raw : indexOfWord(body, raw) < 0) return;
+    const lead = textBefore(node);
+    if (whole ? body !== raw || inKeyAttribute(lead) : indexOfWord(body, raw, 0, lead) < 0) return;
+    if (valueUse(node)) return;
     if (hits.some((h) => h.getStart(sf) >= node.getStart(sf) && h.end <= node.end)) return;
     hits.push(node);
   };
@@ -94,7 +102,7 @@ function shadowed(source) {
     .map((c) => sf.getLineAndCharacterOfPosition(c.getStart(sf)).line + 1);
 }
 
-function convert(source, entries, path) {
+export function convert(source, entries, path) {
   let text = source;
   // Longest first, so that a short word never matches inside a sentence that has its own message.
   for (const [pl, key, , allVars = {}] of [...entries].sort((a, b) => b[0].length - a[0].length)) {
@@ -120,7 +128,7 @@ function convert(source, entries, path) {
         next = names.length ? null : `t(${quote}${key}${quote})`;
       }
       if (next === undefined) {
-        const replaced = replaceWord(body, raw, `\${t('${key}'${args})}`);
+        const replaced = replaceWord(body, raw, `\${t('${key}'${args})}`, textBefore(node));
         if (quote === '`') next = `\`${replaced}\``;
         else {
           if (body.includes('`') || body.includes('${')) throw new Error(`${path}: quoted literal cannot become a template: ${whole}`);
@@ -142,6 +150,11 @@ function convert(source, entries, path) {
     const at = imports.length ? imports[imports.length - 1].end : sf.statements[0].getStart(sf);
     text = imports.length ? `${text.slice(0, at)}\n${line}${text.slice(at)}` : `${text.slice(0, at)}${line}\n${text.slice(at)}`;
   }
+  // What the rules above cannot see (e.g. a converted text kept in a constant and used as a key later).
+  const uses = (s) => keyUses(s, path).map((hit) => hit.replace(/^\d+: /, ''));
+  const old = uses(source);
+  const added = uses(text).filter((hit) => !old.includes(hit));
+  if (added.length) throw new Error(`${path}: a translated text would become an identifier: ${added.join('; ')}`);
   return text;
 }
 

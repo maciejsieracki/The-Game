@@ -105,9 +105,9 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   if (role) gridDetailRow(gChar, t('k05b-jednostki-linia'), role);
   if (u.Epoka) gridDetailRow(gChar, t('k05b-jednostki-epoka'), valueLabel(u.Epoka));
   if (u.Kultura && !isEmptyDataVal(u.Kultura)) gridDetailRow(gChar, t('k05b-jednostki-wymaga-kultura'), String(u.Kultura));
-  const typ = unitExtraField(u, t('k05b-jednostki-typ'));
+  const typ = unitExtraField(u, 'Typ');
   if (typ) gridDetailRow(gChar, t('k05b-jednostki-typ'), String(typ));
-  const klasa = unitExtraField(u, t('k05b-jednostki-klasa'));
+  const klasa = unitExtraField(u, 'Klasa');
   if (klasa) gridDetailRow(gChar, t('k05b-jednostki-klasa'), String(klasa));
   if (u['Super-jednostka'] === 'TAK') gridDetailRow(gChar, t('k05b-jednostki-super-jednostka'), t('k05b-jednostki-tak'));
   const wZa = u['W zamian za'];
@@ -124,7 +124,7 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   fight(t('k05b-jednostki-obrazenia-broni'), u.Uderzenie);
   fight(t('k05b-jednostki-pancerz'), u.Pancerz);
   fight(t('k05b-jednostki-przebicie'), u.Przebicie);
-  fight(t('k05b-jednostki-bonus-szarzy'), unitExtraField(u, t('k05b-jednostki-bonus-szarzy')));
+  fight(t('k05b-jednostki-bonus-szarzy'), unitExtraField(u, 'Bonus szarży'));
   fight(t('k05b-jednostki-atak-dystansowy'), u['Atak dystansowy']);
   fight('HP', u.Health);
   fight(t('k05b-jednostki-ruch-mapa'), u.Ruch, n => `${n} hex`);
@@ -135,8 +135,8 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   fight(t('k05b-jednostki-kara-flanki'), u['Kara obrony z flanki (%)'], n => `${n}%`);
   fight(t('k05b-jednostki-kara-od-tylu'), u['Kara obrony z tyłu (%)'], n => `${n}%`);
   fight(t('k05b-jednostki-prog-dezercji'), u['Próg dezercji (% health)'], n => `${Math.round(n * 100)}% HP`);
-  fight(t('k05b-jednostki-morale-bazowe'), unitExtraField(u, t('k05b-jednostki-morale-bazowe')));
-  fight(t('k05b-jednostki-morale-ucieczki'), unitExtraField(u, t('k05b-jednostki-morale-ucieczki')));
+  fight(t('k05b-jednostki-morale-bazowe'), unitExtraField(u, 'Morale bazowe'));
+  fight(t('k05b-jednostki-morale-ucieczki'), unitExtraField(u, 'Morale ucieczki'));
 
   appendDetailSection(card, t('k05b-jednostki-ekonomia'));
   const gEco = appendDetailGrid(card);

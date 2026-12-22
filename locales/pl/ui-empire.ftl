@@ -13,7 +13,6 @@ edpl-suma-100-kroki-handel = Suma = 100% · kroki { $HANDEL_PCT_STEP }% · dotyc
 edpl-domyslne-wyzywienie = DOMYŚLNE WYŻYWIENIE
 edpl-nowe-miasta-i-te = Nowe miasta (i te bez własnego „Indywidualne") dziedziczą ten poziom Racji.
 edpl-wyzywienie = Wyżywienie
-edpl-poziom = poziom
 edpl-miasta-z-lokalnym-limitem = Miasta z lokalnym limitem Spichlerza poniżej tego poziomu i tak obniżą go automatycznie na koniec tury (bez zmiany globalnego ustawienia).
 edpl-wlacza-auto-zywienie-we = Włącza Auto-Żywienie we wszystkich miastach bez indywidualnego
 edpl-ustawienia-poziomu-racji-miast = ustawienia poziomu Racji. Miasta z własnym ustawieniem („Indywidualne") pozostają

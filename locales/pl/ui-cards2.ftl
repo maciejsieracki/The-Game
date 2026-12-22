@@ -125,7 +125,6 @@ tar-ta-technologia-nie-odblokowuje = Ta technologia nie odblokowuje bezpośredni
 uar-technologia = Technologia
 uar-kultura = Kultura
 uar-budynek-rekrutujacy = Budynek rekrutujący
-uar-budynek = Budynek
 uar-wymagania = Wymagania
 uar-brak-dostepna-od-startu = brak — dostępna od startu
 uar-opis = Opis
@@ -167,7 +166,6 @@ uar-utrzymanie = Utrzymanie
 uar-statusy = Statusy
 uar-wymaga-technologii-z-danych = wymaga technologii z danych
 uar-brak-wymogu = brak wymogu
-uar-historia = Historia
 
 # src/ui/entityCards/wonderAdapter.ts
 war-zywnosc = Żywność

@@ -125,7 +125,6 @@ tar-ta-technologia-nie-odblokowuje = This technology does not unlock any new ele
 uar-technologia = Technology
 uar-kultura = Culture
 uar-budynek-rekrutujacy = Recruiting building
-uar-budynek = Building
 uar-wymagania = Requirements
 uar-brak-dostepna-od-startu = none — available from the start
 uar-opis = Description
@@ -167,7 +166,6 @@ uar-utrzymanie = Upkeep
 uar-statusy = Statuses
 uar-wymaga-technologii-z-danych = requires technology from data
 uar-brak-wymogu = no requirement
-uar-historia = History
 
 # src/ui/entityCards/wonderAdapter.ts
 war-zywnosc = Food

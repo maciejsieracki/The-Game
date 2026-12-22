@@ -361,7 +361,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
 
     const title = document.createElement('div');
     title.className = 'ptitle sh-era-gate-title';
-    title.textContent = /*q'*/`${tx('shhd-awans-do-epoki')} ` + info.nextEraLabel + /*q'*/` — ${tx('shhd-zablokowany')}`;
+    title.textContent = /*q'*/`${tx('shhd-awans-do-epoki')} ` + valueLabel(info.nextEraLabel) + /*q'*/` — ${tx('shhd-zablokowany')}`;
     box.appendChild(title);
 
     // (a) technologie epoki bieżącej

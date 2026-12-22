@@ -11,6 +11,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { loadMessages, OVERLAY_MARK } from './i18n-overlay.mjs';
+import { DATA_KEY_ACCESSORS } from './i18n-keys.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const allowUrl = new URL('./i18n-visible-text.allow.json', import.meta.url);
@@ -39,7 +40,8 @@ const JOINER = /(^|[\s>])[zi]\s/;
 /** Drawn part of a literal: without tags, technical attributes and lower-case ids such as CSS classes. */
 function drawnWords(text) {
   const drawn = text
-    .replace(/\b(class|style|id|type|role|data-[\w-]+)="[^"]*"/g, ' ')
+    // The value may be continued by the next literal (`'class="name' + flag`).
+    .replace(/\b(class|style|id|type|role|data-[\w-]+)="[^"]*("|$)/g, ' ')
     .replace(/<\/?[a-zA-Z][\w-]*/g, ' ')
     .replace(/(^|[\s".#])[a-z0-9]*(?:[-_][a-z0-9{}]+)+(?=$|[\s"\[])/g, '$1 ');
   return drawn.toLowerCase().match(/\p{L}+/gu) ?? [];
@@ -64,6 +66,8 @@ function internal(node) {
     const callee = p.expression.getText();
     if (TRANSLATORS.has(callee) || LOOKUPS.has(callee) || callee.startsWith('console.')) return true;
     const method = callee.split('.').pop();
+    // `extra(unit, 'Klasa')`: the name of a data field, which must stay literal (i18n-keys.mjs).
+    if (DATA_KEY_ACCESSORS.has(method) && p.arguments[1] === node) return true;
     return REPLACE_METHODS.has(method) ? p.arguments[0] === node : SKIP_METHODS.has(method);
   }
   return ts.isNewExpression(p) && /(Error|^Set|^Map)$/.test(p.expression.getText());

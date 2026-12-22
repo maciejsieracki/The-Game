@@ -253,7 +253,7 @@ function renderDefaultPoziomRacjiSection(): string {
     + `<span data-racje-lbl><b>${esc(formatWyzwienieLabel(poziom))}</b></span></div>`
     + `<input type="range" class="civ-emp-slider green" min="${minSteps}" max="${maxSteps}" step="1" `
     + `value="${steps}" style="${sliderFillStyle(fillPct, '#4e9a3f', '#78c95a')}" `
-    + `data-racje-key="${i18nT('edpl-poziom')}" /></div>`
+    + `data-racje-key="poziom" /></div>`
     + `<div class="civ-emp-foot">${i18nT('edpl-miasta-z-lokalnym-limitem')}</div>`;
   const onSetAutoWyzywienieForAll = empireGlobalDefaultsUi.onOwnerSetAutoWyzywienieForAll;
   if (onSetAutoWyzywienieForAll) {
