@@ -14,9 +14,11 @@
 //! * `robloxLite`: the simpler terrain meshes (`MapDetailQuality` of the
 //!   terrain build) and the 14 instead of 36 clouds of `addRobloxSkyDecor`
 //!   (`scene.ts:3075`);
-//! * `antialias` / `pixelRatioMax`: WebGL context options (`scene.ts:1625-1630`),
-//!   exposed here as flags for the window; the GPU layer has no MSAA yet
-//!   (topic R3D-ANTYALIASING);
+//! * `antialias` / `pixelRatioMax`: WebGL context options (`scene.ts:1625-1630`):
+//!   [`QualityEffects::antialias`] drives the mesh-pass MSAA of the window
+//!   (`GpuContext::set_antialias`, R-CLAUDE-R3D-AA-PRESETY-20261222) and
+//!   [`QualityEffects::pixel_ratio`] is `Math.min(devicePixelRatio,
+//!   pixelRatioMax)`;
 //! * `fogFarMul`: only the `palette.fogFar` fog of `:1665`, which the roblox
 //!   style replaces at `:3074` with a fog independent of the preset
 //!   ([`SceneFog::web_roblox`]), so it has no effect on the world map.
@@ -104,6 +106,25 @@ impl QualityEffects {
         self.preset.roblox_lite
     }
 
+    /// `preset.antialias` (`new WebGLRenderer({ antialias })`, `scene.ts:1625`):
+    /// on only for render quality `high` (`mapRenderStyle.ts:129-160`).
+    #[must_use]
+    pub const fn antialias(&self) -> bool {
+        self.preset.antialias
+    }
+
+    /// `renderer.setPixelRatio(Math.min(devicePixelRatio, preset.pixelRatioMax))`
+    /// (`scene.ts:1630`). A non-finite or non-positive device ratio counts as 1.
+    #[must_use]
+    pub fn pixel_ratio(&self, device_pixel_ratio: f64) -> f64 {
+        let dpr = if device_pixel_ratio.is_finite() && device_pixel_ratio > 0.0 {
+            device_pixel_ratio
+        } else {
+            1.0
+        };
+        dpr.min(self.preset.pixel_ratio_max)
+    }
+
     /// Shadows of a frame: the preset flag and the zoom level both allow
     /// them (`zoomFlags.shadows = level 0 && preset.shadowsEnabled`).
     /// `zoom_allows_shadows` is `zoomLodFlags(level, true).shadows`.
@@ -165,6 +186,39 @@ mod tests {
         assert!(high.preset.shadows_enabled);
         assert!(high.preset.antialias);
         assert_eq!(high.preset.shadow_map_size, 1024);
+    }
+
+    #[test]
+    fn antialias_only_on_high_render_quality() {
+        // R-CLAUDE-R3D-AA-PRESETY-20261222: preset.antialias is a function of
+        // renderQuality only (map detail and map size do not change it).
+        for render in ALL {
+            for detail in ALL {
+                for (cols, rows) in [(24, 16), (60, 60), (168, 120)] {
+                    let q = QualityEffects::new(render, detail, cols, rows);
+                    assert_eq!(
+                        q.antialias(),
+                        render == QualityTier::High,
+                        "{render:?} {detail:?} {cols}x{rows}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pixel_ratio_is_min_of_device_and_preset() {
+        let low = QualityEffects::new(QualityTier::Low, QualityTier::High, 24, 16);
+        let mid = QualityEffects::new(QualityTier::Medium, QualityTier::High, 24, 16);
+        let high = QualityEffects::new(QualityTier::High, QualityTier::High, 24, 16);
+        let eq = |a: f64, b: f64| (a - b).abs() < 1e-12;
+        assert!(eq(low.pixel_ratio(2.0), 1.0));
+        assert!(eq(low.pixel_ratio(0.75), 0.75));
+        assert!(eq(mid.pixel_ratio(1.5), 1.5));
+        assert!(eq(mid.pixel_ratio(3.0), 2.0));
+        assert!(eq(high.pixel_ratio(3.0), 2.0));
+        assert!(eq(high.pixel_ratio(f64::NAN), 1.0));
+        assert!(eq(high.pixel_ratio(0.0), 1.0));
     }
 
     #[test]

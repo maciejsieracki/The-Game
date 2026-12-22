@@ -1,0 +1,18 @@
+--- cities bez roi, --require-roi
+ROI required but /tmp/claude-0/s/652261097068/scratchpad/aap-neg/cities-noroi.json has no `roi` rectangles → FAIL
+RESULT frame=PASS roi=FAIL → FAIL
+rc=1
+--- cities bez roi, bez flagi (tryb sceny nieobiektowej)
+rc=0
+--- cities z roi, --require-roi
+RESULT frame=PASS roi=PASS → PASS
+rc=0
+--- units bez roi, --require-roi
+ROI required but /tmp/claude-0/s/652261097068/scratchpad/aap-neg/units-noroi.json has no `roi` rectangles → FAIL
+RESULT frame=PASS roi=FAIL → FAIL
+rc=1
+--- units bez roi, bez flagi (tryb sceny nieobiektowej)
+rc=0
+--- units z roi, --require-roi
+RESULT frame=PASS roi=PASS → PASS
+rc=0

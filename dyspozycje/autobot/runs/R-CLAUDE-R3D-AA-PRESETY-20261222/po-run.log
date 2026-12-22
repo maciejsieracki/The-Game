@@ -1,0 +1,129 @@
+=== scene terrain
+    Finished `test` profile [unoptimized] target(s) in 0.28s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "" map 24x16 frame 640x400, river batches 4, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.33 RMSE=3.64 BAD%(>48)=0.28 SSIM=0.9903 (px=256000, windows=4000)
+MASKED MAE=0.32 RMSE=3.54 BAD%(>48)=0.27 SSIM=0.9907 (px=255850, windows=3931) cloud mask=0.06%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/po/terrain
+=== scene rivers
+    Finished `test` profile [unoptimized] target(s) in 0.07s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "rivers" map 24x16 frame 640x400, river batches 8, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.37 RMSE=4.07 BAD%(>48)=0.41 SSIM=0.9813 (px=256000, windows=4000)
+MASKED MAE=0.36 RMSE=4.02 BAD%(>48)=0.40 SSIM=0.9814 (px=255882, windows=3950) cloud mask=0.05%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/po/rivers
+=== scene fog
+    Finished `test` profile [unoptimized] target(s) in 0.07s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "fog" map 24x16 frame 640x400, river batches 1, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"0b0d12"}
+frame 640x400
+FULL   MAE=0.28 RMSE=3.45 BAD%(>48)=0.19 SSIM=0.9930 (px=256000, windows=4000)
+MASKED MAE=0.28 RMSE=3.33 BAD%(>48)=0.19 SSIM=0.9932 (px=255920, windows=3953) cloud mask=0.03%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/po/fog
+=== scene cities
+    Finished `test` profile [unoptimized] target(s) in 0.08s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "cities" map 24x16 frame 640x400, river batches 4, object batches 141, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+web camera {"pos":[26.846787517317598,10.691999999999998,19.815999999999995],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.42 RMSE=5.10 BAD%(>48)=0.63 SSIM=0.9799 (px=256000, windows=4000)
+MASKED MAE=0.42 RMSE=5.05 BAD%(>48)=0.63 SSIM=0.9801 (px=255964, windows=3970) cloud mask=0.01%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI city@10,8 [173,156 107x82] MAE=0.88 RMSE=5.98 BAD%(>48)=0.46 SSIM=0.9882 (px=8772, windows=128) → PASS
+ROI city@12,5 [227,59 85x71] MAE=0.95 RMSE=7.40 BAD%(>48)=0.53 SSIM=0.9849 (px=6031, windows=77) → PASS
+ROI city@13,10 [455,251 100x62] MAE=1.43 RMSE=9.26 BAD%(>48)=0.63 SSIM=0.9849 (px=6197, windows=82) → PASS
+ROI 3 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/po/cities
+=== scene units
+    Finished `test` profile [unoptimized] target(s) in 0.06s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "units" map 24x16 frame 640x400, river batches 4, object batches 369, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+web camera {"pos":[28.145825622994256,10.691999999999998,19.565999999999995],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.29 RMSE=4.42 BAD%(>48)=0.45 SSIM=0.9841 (px=256000, windows=4000)
+MASKED MAE=0.29 RMSE=4.39 BAD%(>48)=0.45 SSIM=0.9842 (px=255978, windows=3979) cloud mask=0.01%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI unit@10,8 [152,180 72x62] MAE=0.30 RMSE=3.15 BAD%(>48)=0.22 SSIM=0.9872 (px=4464, windows=63) → PASS
+ROI unit@12,5 [206,81 59x52] MAE=0.19 RMSE=2.77 BAD%(>48)=0.20 SSIM=0.9951 (px=3067, windows=41) → PASS
+ROI unit@13,10 [397,264 87x87] MAE=0.81 RMSE=9.16 BAD%(>48)=0.81 SSIM=0.9713 (px=7569, windows=100) → PASS
+ROI unit@15,7 [407,143 73x60] MAE=0.78 RMSE=10.03 BAD%(>48)=0.53 SSIM=0.9673 (px=4380, windows=63) → PASS
+ROI 4 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/po/units
+=== scene large
+    Finished `test` profile [unoptimized] target(s) in 0.12s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-aap-wt/.target/debug/deps/gpu_web_compare-5f6dbdf033032934)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE quality=Medium msaa samples=1
+WEB COMPARE: scene "large" map 168x120 frame 640x400, river batches 2, object batches 0, background px 0, written /tmp/claude-0/s/652261097068/op-aap-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+web camera {"pos":[196.15475395717533,249.48,283.28999999999996],"fov":50,"near":0.5,"far":1864.8,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.86 RMSE=7.50 BAD%(>48)=1.10 SSIM=0.9800 (px=256000, windows=4000)
+MASKED MAE=0.80 RMSE=7.15 BAD%(>48)=1.04 SSIM=0.9832 (px=255771, windows=3813) cloud mask=0.09%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI 0 rectangle(s) → PASS
+RESULT frame=PASS roi=PASS → PASS
+copied results to /tmp/claude-0/s/652261097068/op-aap-wt/dyspozycje/autobot/runs/R-CLAUDE-R3D-AA-PRESETY-20261222/po/large
+all scenes within the thresholds: terrain rivers fog cities units large
+rc=0

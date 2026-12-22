@@ -13,7 +13,10 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Instant;
 
-use civ_renderer::gpu::{msaa_support, wgpu, GpuContext, MeshBatch, RgbaImage};
+use civ_renderer::gpu::{
+    msaa_support, read_texture_rgba8, render_batches_persistent_target, wgpu, GpuContext,
+    GpuFrameCache, MeshBatch, RgbaImage, SceneLights, SKY_LABEL,
+};
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
@@ -136,10 +139,11 @@ fn init_gpu(
         msaa_samples: 1,
     };
     // MSAA of the map pass (web `antialias`, R-CLAUDE-R3D-ANTYALIASING-20261222).
-    // Off by default like the web default render quality (`medium`,
-    // `mapRenderStyle.ts:150`); the quality presets switch it later.
-    // `CIV_GPU3D_MSAA=1` forces it on for checks.
-    let samples = ctx.set_antialias(msaa_env_on());
+    // Off until a scene is loaded, like the web default render quality
+    // (`medium`, `mapRenderStyle.ts:150`); every scene load / quality refresh
+    // then applies `preset.antialias` ([`sync_antialias`]).
+    // `CIV_GPU3D_MSAA` overrides it for checks.
+    let samples = ctx.set_antialias(msaa_wanted(false, msaa_env_override()));
     log_line(&format!(
         "msaa samples={samples} (adapter max {})",
         ctx.msaa_max
@@ -147,11 +151,39 @@ fn init_gpu(
     Ok((ctx, adapter))
 }
 
-/// `CIV_GPU3D_MSAA` set to `1`/`true`/`on`.
-fn msaa_env_on() -> bool {
+/// Diagnostic override `CIV_GPU3D_MSAA`: `1`/`true`/`on` forces MSAA on,
+/// `0`/`false`/`off` forces it off, anything else (or unset) follows the
+/// quality preset.
+fn msaa_env_override() -> Option<bool> {
     std::env::var("CIV_GPU3D_MSAA")
-        .map(|v| matches!(v.trim(), "1" | "true" | "on"))
-        .unwrap_or(false)
+        .ok()
+        .and_then(|v| parse_msaa_override(&v))
+}
+
+fn parse_msaa_override(v: &str) -> Option<bool> {
+    match v.trim() {
+        "1" | "true" | "on" => Some(true),
+        "0" | "false" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+/// MSAA wanted for a frame: the diagnostic override, else `preset.antialias`.
+const fn msaa_wanted(preset_antialias: bool, env_override: Option<bool>) -> bool {
+    match env_override {
+        Some(on) => on,
+        None => preset_antialias,
+    }
+}
+
+/// Applies `preset.antialias` of the shown scene (R-CLAUDE-R3D-AA-PRESETY-20261222)
+/// without restarting the window: the mesh pass reads `ctx.msaa_samples`
+/// on every draw. Returns the new sample count when it changed.
+fn sync_antialias(ctx: &mut GpuContext, scene: Option<&SessionScene>) -> Option<u32> {
+    let preset = scene.is_some_and(|s| s.quality().antialias());
+    let before = ctx.msaa_samples;
+    let after = ctx.set_antialias(msaa_wanted(preset, msaa_env_override()));
+    (after != before).then_some(after)
 }
 
 /// Solid frame in the background colour (shown before a session exists).
@@ -175,6 +207,51 @@ pub(crate) struct World {
     image: Option<RgbaImage>,
     texture: Option<wgpu::Texture>,
     battle: BattleOverlay,
+    /// The world draw list of the current scene / objects (terrain under the
+    /// fog of war, `objects`, sky), built on a scene or LOD change instead of
+    /// every frame (R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222).
+    draw: WorldDrawList,
+    /// GPU buffers / pipelines / shadow map kept between frames (three.js
+    /// keeps them between `renderer.render` calls).
+    gpu_cache: GpuFrameCache,
+}
+
+/// [`SessionScene::world_batches`] kept between frames, with the slot of the
+/// per-frame billboards (they went at the end of the objects, before the sky).
+#[derive(Default)]
+struct WorldDrawList {
+    batches: Vec<MeshBatch>,
+    clear: [f64; 4],
+    /// Index of the first sky batch (= end of the objects).
+    frame_slot: usize,
+}
+
+impl WorldDrawList {
+    fn build(scene: &SessionScene, objects: &[MeshBatch]) -> Result<Self, String> {
+        let (batches, clear) = scene.world_batches(objects)?;
+        let sky = batches
+            .iter()
+            .rev()
+            .take_while(|b| b.label.starts_with(SKY_LABEL))
+            .count();
+        let frame_slot = batches.len() - sky;
+        Ok(Self {
+            batches,
+            clear,
+            frame_slot,
+        })
+    }
+
+    /// Runs `draw` on the list with `extra` (this frame's billboards) in
+    /// the frame slot, then takes them out again.
+    fn with_frame<T>(&mut self, extra: Vec<MeshBatch>, draw: impl FnOnce(&[MeshBatch]) -> T) -> T {
+        let n = extra.len();
+        let at = self.frame_slot;
+        self.batches.splice(at..at, extra);
+        let out = draw(&self.batches);
+        self.batches.drain(at..at + n);
+        out
+    }
 }
 
 impl World {
@@ -189,6 +266,7 @@ impl World {
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
         scene.set_zoom_shadows(self.zoom.shadows);
         self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
         Ok(self.battle.sync_or_report(scene.battle()))
     }
 
@@ -211,6 +289,7 @@ impl World {
         if let Some(scene) = self.scene.as_mut() {
             scene.set_zoom_shadows(self.zoom.shadows);
             self.objects = scene.object_batches(&self.zoom)?;
+            self.draw = WorldDrawList::build(scene, &self.objects)?;
         }
         Ok(())
     }
@@ -245,43 +324,61 @@ impl World {
             rig.pick_camera()
                 .unwrap_or_else(|| world_camera(scene.map_size(), size.0, size.1))
         });
-        // City badges and the revolt / siege icons are billboards of this frame's camera: appended for
-        // the frame only, then dropped (the cached objects stay as built).
-        let base = self.objects.len();
-        if let (Some(scene), Some(camera)) = (self.scene.as_mut(), camera.as_ref()) {
-            let labels = scene.label_batches(camera, size.0, size.1)?;
-            self.objects.extend(labels);
-            let alerts = scene.city_alert_batches(camera, size.0, size.1)?;
-            self.objects.extend(alerts);
-            // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview.
-            let turns = scene.route_label_batches(camera, size.0, size.1)?;
-            self.objects.extend(turns);
-        }
-        let drawn = match (&self.scene, camera) {
-            (Some(scene), Some(camera)) if presenter.path() == PresentPath::GpuCopy => scene
-                .render_texture(ctx, size.0, size.1, &self.objects, &camera)
-                .map(|texture| {
-                    presenter.set_texture(texture.clone());
-                    self.texture = Some(texture);
-                    self.image = None;
-                }),
-            (Some(scene), Some(camera)) => scene
-                .render(ctx, size.0, size.1, &self.objects, &camera)
-                .map(|image| {
-                    presenter.upload(ctx, &image);
-                    self.image = Some(image);
-                    self.texture = None;
-                }),
-            _ => {
+        // City badges and the revolt / siege icons are billboards of this frame's camera: put into
+        // the cached draw list for the frame only, then taken out (the cached objects stay as built).
+        let drawn = match (self.scene.as_mut(), camera) {
+            (Some(scene), Some(camera)) => {
+                let mut extra = scene.label_batches(&camera, size.0, size.1)?;
+                extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
+                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
+                let effects = scene.frame_effects()?;
+                let clear = self.draw.clear;
+                let cache = &mut self.gpu_cache;
+                Some(
+                    self.draw
+                        .with_frame(extra, |batches| {
+                            render_batches_persistent_target(
+                                ctx,
+                                size.0,
+                                size.1,
+                                batches,
+                                &camera,
+                                &SceneLights::web_roblox(),
+                                clear,
+                                &effects,
+                                cache,
+                            )
+                        })
+                        .map_err(|e| format!("render_world {}x{}: {e}", size.0, size.1)),
+                )
+            }
+            _ => None,
+        };
+        match drawn {
+            Some(Ok(texture)) if presenter.path() == PresentPath::GpuCopy => {
+                presenter.set_texture(texture.clone());
+                self.texture = Some(texture);
+                self.image = None;
+                Ok(())
+            }
+            Some(Ok(texture)) => {
+                let image =
+                    read_texture_rgba8(ctx, &texture, size.0, size.1).map_err(|e| e.to_string())?;
+                presenter.upload(ctx, &image);
+                self.image = Some(image);
+                self.texture = None;
+                Ok(())
+            }
+            Some(Err(e)) => Err(e),
+            None => {
                 let image = solid_frame(size.0, size.1);
                 presenter.upload(ctx, &image);
                 self.image = Some(image);
                 self.texture = None;
                 Ok(())
             }
-        };
-        self.objects.truncate(base);
-        drawn
+        }
     }
 
     /// Hover route preview (`canvas` `mousemove`, `main.ts:32239-32340` @
@@ -302,7 +399,7 @@ impl World {
         } else {
             None
         };
-        set_hover(scene, &mut self.objects, &self.zoom, hex)
+        set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)
     }
 
     /// Escape / click off the map (`dismissPlayerUnitSelectionIfAny`,
@@ -328,6 +425,7 @@ impl World {
         scene.refresh()?;
         scene.set_hover_hex(None)?;
         self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
         Ok(true)
     }
 
@@ -348,10 +446,12 @@ impl World {
 }
 
 /// Sets the frame hover of `scene` to `hex` when it differs from the
-/// current one and rebuilds `objects`; `true` when anything changed.
+/// current one and rebuilds `objects` and the cached draw list `draw`;
+/// `true` when anything changed.
 fn set_hover(
     scene: &mut SessionScene,
     objects: &mut Vec<MeshBatch>,
+    draw: &mut WorldDrawList,
     zoom: &ZoomLodFlags,
     hex: Option<HexCoord>,
 ) -> Result<bool, String> {
@@ -360,6 +460,7 @@ fn set_hover(
     }
     scene.set_hover_hex(hex)?;
     *objects = scene.object_batches(zoom)?;
+    *draw = WorldDrawList::build(scene, objects)?;
     Ok(true)
 }
 
@@ -394,8 +495,12 @@ fn map_input(
 #[cfg(test)]
 pub(crate) fn test_world(scene: SessionScene) -> World {
     let zoom = initial_zoom_flags();
+    let objects = scene.object_batches(&zoom).unwrap_or_default();
+    let draw = WorldDrawList::build(&scene, &objects).unwrap_or_default();
     World {
-        objects: scene.object_batches(&zoom).unwrap_or_default(),
+        objects,
+        draw,
+        gpu_cache: GpuFrameCache::new(),
         scene: Some(scene),
         zoom,
         image: None,
@@ -485,7 +590,7 @@ fn thread_main(args: ThreadArgs) {
         autopilot,
         on_done,
     } = args;
-    let (ctx, adapter) = match init_gpu(&instance, &surface) {
+    let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
         Ok(v) => v,
         Err(e) => {
             log_line(&format!("GPU init failed, 3D window stays blank: {e}"));
@@ -523,6 +628,8 @@ fn thread_main(args: ThreadArgs) {
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
+        draw: WorldDrawList::default(),
+        gpu_cache: GpuFrameCache::new(),
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -574,6 +681,9 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Idle | FramePlan::Present => {}
             FramePlan::Reload { generation } => match world.reload(&engine, generation) {
                 Ok(battle_error) => with_stats(&stats, |s| {
+                    if let Some(samples) = sync_antialias(&mut ctx, world.scene.as_ref()) {
+                        log_line(&format!("msaa samples={samples} (quality preset)"));
+                    }
                     if let Some(e) = battle_error {
                         log_line(&format!("battle of session {generation} not shown: {e}"));
                         s.last_error = Some(e);
@@ -697,6 +807,22 @@ fn finish_autopilot(
 mod tests {
     use super::*;
 
+    /// R-CLAUDE-R3D-AA-PRESETY-20261222: the window MSAA follows
+    /// `preset.antialias`; `CIV_GPU3D_MSAA` stays a diagnostic override.
+    #[test]
+    fn msaa_follows_preset_unless_overridden() {
+        assert!(msaa_wanted(true, None));
+        assert!(!msaa_wanted(false, None));
+        assert!(msaa_wanted(false, Some(true)));
+        assert!(!msaa_wanted(true, Some(false)));
+        assert_eq!(parse_msaa_override(" on "), Some(true));
+        assert_eq!(parse_msaa_override("1"), Some(true));
+        assert_eq!(parse_msaa_override("off"), Some(false));
+        assert_eq!(parse_msaa_override("0"), Some(false));
+        assert_eq!(parse_msaa_override(""), None);
+        assert_eq!(parse_msaa_override("auto"), None);
+    }
+
     #[test]
     fn solid_frame_is_the_clear_colour_and_tightly_packed() {
         let img = solid_frame(3, 2);
@@ -809,5 +935,289 @@ mod tests {
         );
         tick_camera(&mut state, &mut rig, 1.0 / 60.0, true);
         assert_eq!(rig.view_proj(), start, "released key still pans");
+    }
+
+    /// Engine with a fresh default (168x120) session after `FoundFirstCity`.
+    fn engine_after_first_city() -> (SharedEngine, u64) {
+        use crate::bridge::{BridgeRequest, EngineCommand};
+        let engine: SharedEngine =
+            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let generation = {
+            let mut e = engine.lock().expect("engine lock");
+            let generation = e
+                .handle(BridgeRequest::new(
+                    "gpu3d-perf",
+                    EngineCommand::CreateSession {
+                        params: Default::default(),
+                    },
+                ))
+                .expect("CreateSession")
+                .response
+                .session_generation
+                .expect("generation");
+            e.handle(BridgeRequest::new(
+                "gpu3d-perf",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+            generation
+        };
+        (engine, generation)
+    }
+
+    /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: the window draw list of a
+    /// 168x120 session after `FoundFirstCity` (regression bound on batches /
+    /// draw calls: 538 at the time of the change), and the cached GPU path
+    /// gives the frame of the uncached one while re-uploading only the
+    /// per-frame billboards.
+    #[test]
+    fn large_map_draw_list_is_cached_and_frames_match() {
+        let (engine, generation) = engine_after_first_city();
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120));
+        let (w, h) = (320_u32, 200_u32);
+        let camera = world_camera(scene.map_size(), w, h);
+        let objects = scene
+            .object_batches(&initial_zoom_flags())
+            .expect("objects");
+        let mut draw = WorldDrawList::build(&scene, &objects).expect("draw");
+        let total = draw.batches.len();
+        let (batches, draws, _) = perf_counts(&draw.batches);
+        assert!(
+            (400..=600).contains(&batches) && draws <= batches,
+            "168x120 draw list: {batches} batches, {draws} draw calls"
+        );
+        assert!(draw.batches[draw.frame_slot..]
+            .iter()
+            .all(|b| b.label.starts_with(SKY_LABEL)));
+        let mut scene_mut = scene;
+        let billboards = scene_extra(&mut scene_mut, &camera, w, h);
+        let n_extra = billboards.len();
+        draw.with_frame(billboards.clone(), |b| assert_eq!(b.len(), total + n_extra));
+        assert_eq!(draw.batches.len(), total, "billboards taken out again");
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d large map cache]: {err}");
+                return;
+            }
+        };
+        let effects = scene_mut.frame_effects().expect("fx");
+        let lights = SceneLights::web_roblox();
+        let legacy = {
+            let mut objs = objects.clone();
+            objs.extend(billboards.clone());
+            scene_mut
+                .render(&ctx, w, h, &objs, &camera)
+                .expect("legacy render")
+        };
+        let mut cache = GpuFrameCache::new();
+        for frame in 0..2 {
+            let clear = draw.clear;
+            let texture = draw
+                .with_frame(billboards.clone(), |b| {
+                    render_batches_persistent_target(
+                        &ctx, w, h, b, &camera, &lights, clear, &effects, &mut cache,
+                    )
+                })
+                .expect("cached render");
+            let image = read_texture_rgba8(&ctx, &texture, w, h).expect("readback");
+            assert!(
+                image.data == legacy.data,
+                "frame {frame}: cached == uncached"
+            );
+            let stats = cache.stats();
+            assert_eq!(stats.draws, draws + perf_counts(&billboards).1);
+            if frame == 1 {
+                assert_eq!(stats.uploads, 0, "unchanged frame uploads nothing");
+            }
+        }
+    }
+
+    fn scene_extra(
+        scene: &mut SessionScene,
+        camera: &civ_renderer::pick::camera::PickCamera,
+        w: u32,
+        h: u32,
+    ) -> Vec<MeshBatch> {
+        let mut v = scene.label_batches(camera, w, h).expect("labels");
+        v.extend(scene.city_alert_batches(camera, w, h).expect("alerts"));
+        v
+    }
+
+    /// Draw paths compared by [`perf_large_map_frame_times`].
+    fn perf_paths() -> &'static [&'static str] {
+        &["legacy", "cached"]
+    }
+
+    #[derive(Default)]
+    struct PerfState {
+        draw: Option<WorldDrawList>,
+        cache: GpuFrameCache,
+    }
+
+    /// Batches, draw calls (non-empty batches) and triangles of a draw list.
+    fn perf_counts(batches: &[MeshBatch]) -> (usize, usize, usize) {
+        use civ_renderer::gpu::draw::BatchTopology;
+        let drawn: Vec<&MeshBatch> = batches
+            .iter()
+            .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
+            .collect();
+        let tris = drawn
+            .iter()
+            .filter(|b| b.topology == BatchTopology::Triangles)
+            .map(|b| b.indices.len() / 3 * b.matrices.len())
+            .sum();
+        (batches.len(), drawn.len(), tris)
+    }
+
+    /// One frame on `path`: (target, CPU ms of the draw list, counts).
+    #[allow(clippy::too_many_arguments)]
+    fn perf_frame(
+        path: &str,
+        state: &mut PerfState,
+        ctx: &GpuContext,
+        scene: &SessionScene,
+        objects: &[MeshBatch],
+        base: usize,
+        camera: &civ_renderer::pick::camera::PickCamera,
+        w: u32,
+        h: u32,
+    ) -> (wgpu::Texture, f64, (usize, usize, usize)) {
+        let t0 = Instant::now();
+        if path == "cached" {
+            // = `World::render`: the draw list is built once per scene / LOD.
+            if state.draw.is_none() {
+                state.draw = Some(WorldDrawList::build(scene, &objects[..base]).expect("draw"));
+            }
+            let draw = state.draw.as_mut().expect("draw");
+            let effects = scene.frame_effects().expect("fx");
+            let clear = draw.clear;
+            let cache = &mut state.cache;
+            let mut counts = (0, 0, 0);
+            let mut t = 0.0;
+            let texture = draw.with_frame(objects[base..].to_vec(), |batches| {
+                t = t0.elapsed().as_secs_f64() * 1e3;
+                counts = perf_counts(batches);
+                render_batches_persistent_target(
+                    ctx,
+                    w,
+                    h,
+                    batches,
+                    camera,
+                    &SceneLights::web_roblox(),
+                    clear,
+                    &effects,
+                    cache,
+                )
+                .expect("render")
+            });
+            return (texture, t, counts);
+        }
+        assert_eq!(path, "legacy");
+        let (batches, clear) = scene.world_batches(objects).expect("world");
+        let t = t0.elapsed().as_secs_f64() * 1e3;
+        let counts = perf_counts(&batches);
+        // = `SessionScene::render_texture` (one `world_batches` per frame).
+        let texture = civ_renderer::gpu::draw::render_batches_with_target(
+            ctx,
+            w,
+            h,
+            &batches,
+            camera,
+            &civ_renderer::gpu::SceneLights::web_roblox(),
+            clear,
+            &scene.frame_effects().expect("fx"),
+        )
+        .expect("render");
+        (texture, t, counts)
+    }
+
+    /// R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222: frame time of the window
+    /// path on a 168x120 session after `FoundFirstCity`, start and max-zoom
+    /// frames, per quality preset (MSAA in `high`). Run with
+    /// `--ignored --nocapture`; prints one table row per case.
+    #[test]
+    #[ignore = "measurement (llvmpipe), run on demand"]
+    fn perf_large_map_frame_times() {
+        use civ_renderer::camera::CameraController;
+        use civ_renderer::core::map_style::QualityTier;
+        use civ_renderer::pick::camera::far_clip_roblox;
+        use civ_renderer::pick::hex::ClientRect;
+
+        let (engine, generation) = engine_after_first_city();
+        let mut ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d perf]: {err}");
+                return;
+            }
+        };
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120));
+        let (w, h) = (1280_u32, 800_u32);
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: f64::from(w),
+            height: f64::from(h),
+        };
+        let start = CameraController::for_world_map(168, 120, rect);
+        let mut far = CameraController::for_world_map(168, 120, rect);
+        let (_, dmax) = far.dist_limits();
+        let f = far.focus_state();
+        far.focus_at(f.x, f.z, Some(dmax));
+        let frames = 5_u32;
+        println!("| kadr | preset | sciezka | CPU batche ms | CPU+GPU klatka ms | batche | draw calle | trojkaty |");
+        for (cam_name, controller) in [("start", &start), ("maxZoom", &far)] {
+            let camera = controller.pick_camera(far_clip_roblox(168, 120));
+            let fs = controller.focus_state();
+            let (dmin, dmax) = controller.dist_limits();
+            let zoom = zoom_flags_at(fs.dist, dmin, dmax);
+            for tier in [QualityTier::Low, QualityTier::Medium, QualityTier::High] {
+                scene
+                    .set_quality(tier, QualityTier::Medium)
+                    .expect("quality");
+                scene.set_zoom_shadows(zoom.shadows);
+                ctx.set_antialias(tier == QualityTier::High);
+                let mut objects = scene.object_batches(&zoom).expect("objects");
+                for path in perf_paths() {
+                    let mut state = PerfState::default();
+                    let (mut cpu, mut total) = (0.0_f64, 0.0_f64);
+                    let mut counts = (0, 0, 0);
+                    for i in 0..=frames {
+                        let t0 = Instant::now();
+                        let base = objects.len();
+                        objects.extend(scene.label_batches(&camera, w, h).expect("labels"));
+                        objects.extend(scene.city_alert_batches(&camera, w, h).expect("alerts"));
+                        let t_labels = t0.elapsed().as_secs_f64() * 1e3;
+                        let (texture, t_world, c) = perf_frame(
+                            path, &mut state, &ctx, &scene, &objects, base, &camera, w, h,
+                        );
+                        let t_cpu = t_labels + t_world;
+                        objects.truncate(base);
+                        let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+                        drop(texture);
+                        let dt = t0.elapsed().as_secs_f64() * 1e3;
+                        // Frame 0 warms caches (first frame of a scene).
+                        if i > 0 {
+                            cpu += t_cpu;
+                            total += dt;
+                        }
+                        counts = c;
+                    }
+                    let n = f64::from(frames);
+                    println!(
+                        "| {cam_name} | {tier:?} | {path} | {:.1} | {:.1} | {} | {} | {} |",
+                        cpu / n,
+                        total / n,
+                        counts.0,
+                        counts.1,
+                        counts.2
+                    );
+                }
+            }
+        }
     }
 }
