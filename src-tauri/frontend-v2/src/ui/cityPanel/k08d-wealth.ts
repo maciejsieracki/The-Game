@@ -20,6 +20,8 @@ import { appendWealthCompactStrip } from './k08d-wealth-pasek';
 import {
   loadWealthParams, wealthCap, wealthMnoznik, wealthProg, wealthRownowaga, wealthZadowolenie, type WealthParams,
 } from './k08d-deps';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── Jednostki K08D, partia k08d-wealth.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
@@ -32,10 +34,10 @@ export function renderWealth(mount: HTMLElement, city: City, data: GameData | nu
     ? loadWealthParams(data.econParams, cfg.difficulty ?? 'normal')
     : null;
 
-  appendSectionTitleWithDetails(mount, '<span>Zamożność</span>', () => {
+  appendSectionTitleWithDetails(mount, /*q'*/`<span>${t('k08d-wealth-zamoznosc')}</span>`, () => {
     if (!wealthParams) {
       const c = el('div', 'detail-card');
-      c.appendChild(el('div', 'dc-note', 'Brak danych parametrów zamożności.'));
+      c.appendChild(el('div', 'dc-note', t('k08d-wealth-brak-danych-parametrow-zamozno')));
       return c;
     }
     return buildWealthDetailCard(city, ws, epoch, wealthParams, view, data);
@@ -51,7 +53,7 @@ export function renderWealth(mount: HTMLElement, city: City, data: GameData | nu
   const pct = atCap ? 100 : (prog > 0
     ? Math.round(Math.min(100, Math.max(0, (ws.pula / prog) * 100)))
     : 0);
-  const daninaLblGen = daninaLabelGenitive(daninaLabelForCity(city));
+  const daninaLblGen = valueLabel(daninaLabelGenitive(daninaLabelForCity(city)));
   const zamIn = view && data ? estimateHandelChips(view, readPodzialHandlu(city, data)).zam : 0;
   const etaW = !atCap && prog > ws.pula && zamIn > 0
     ? Math.max(1, Math.ceil((prog - ws.pula) / zamIn))
@@ -87,8 +89,8 @@ export function buildWealthDetailCard(
   const prog = wealthProg(ws.poziom, epoch, p);
   const mnoz = wealthMnoznik(ws.poziom, p);
   const szcz = wealthZadowolenie(ws.poziom, p, epoch);
-  const daninaLbl = daninaLabelForCity(city);
-  const daninaLblGen = daninaLabelGenitive(daninaLbl);
+  const daninaLbl = valueLabel(daninaLabelForCity(city));
+  const daninaLblGen = valueLabel(daninaLabelGenitive(daninaLbl));
   const rown = wealthRownowaga(ws.poziom, epoch, p);
   const podzial = readPodzialHandlu(city, data);
   const pctSpol = podzial.procentLuksus;
@@ -103,97 +105,97 @@ export function buildWealthDetailCard(
 
   const card = el('div', 'detail-card wealth-detail-card');
   const head = el('div', 'dc-h');
-  head.innerHTML = '<span>Zamożność — ściąga</span>';
+  head.innerHTML = /*q'*/`<span>${t('k08d-wealth-zamoznosc-sciaga')}</span>`;
   card.appendChild(head);
 
   const summary = el('div', 'dc-summary muted');
   summary.style.cssText = 'font-size:0.88em;margin-bottom:0.35em;';
   summary.textContent = ws.poziom >= cap
-    ? `W${ws.poziom} · MAX (epoka ${epoch}) · ×Skarb ${mnoz.toFixed(2)}`
-    : `W${ws.poziom} · pula ${Math.round(ws.pula)} / ${Math.round(prog)} · ×Skarb ${mnoz.toFixed(2)}`;
+    ? `${t('k08d-wealth-w-poziom-max-epoka', { poziom: String(ws.poziom), epoch: String(epoch) })} ${mnoz.toFixed(2)}`
+    : `${t('k08d-wealth-w-poziom-pula-pula', { poziom: String(ws.poziom), pula: String(Math.round(ws.pula)), prog: String(Math.round(prog)) })} ${mnoz.toFixed(2)}`;
   card.appendChild(summary);
 
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Pasek w panelu pokazuje tylko postęp puli do następnego poziomu W — jak spichlerz dla wzrostu ludności. ' +
-    `Część ${daninaLblGen} (suwak Zamożność) trafia do puli; wyższy W mnoży pieniądze do skarbca, ale utrzymanie W też kosztuje.`;
+    /*q'*/`${t('k08d-wealth-pasek-w-panelu-pokazuje')} ` +
+    `${t('k08d-wealth-czesc-daninalblgen-suwak-zamoz', { daninaLblGen: String(daninaLblGen) })}`;
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co oznaczają liczby');
+  appendDetailSection(card, t('k08d-wealth-co-oznaczaja-liczby'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Pasek (główny widok)', ws.poziom >= cap
-    ? 'Pełny — osiągnięto max W w tej epoce'
-    : `${Math.round(ws.pula)} / ${Math.round(prog)} — ile zebrano z puli potrzebnej do W${ws.poziom + 1}`);
-  gridDetailRow(g0, 'W (poziom Wealth)', `W${ws.poziom} — poziom zamożności obywateli (max W${cap} w epoce ${epoch}). Wyższe W = bogatsze miasto i bonus do szczęścia co 10 poziomów.`);
-  gridDetailRow(g0, '×Skarb (mnożnik)', `×${mnoz.toFixed(2)} — ile razy mnożony jest strumień pieniędzy do skarbca przy obecnym W. W1 = ×1,00 (bez bonusu); każdy kolejny poziom W podnosi mnożnik.`);
-  gridDetailRow(g0, 'Próg awansu', ws.poziom >= cap
-    ? 'Brak — cap epoki'
-    : `${Math.round(prog)} 💰 w puli → awans na W${ws.poziom + 1} (zostaje ${Math.round(p.zachowaniePoAwansie * 100)}% puli)`);
+  gridDetailRow(g0, t('k08d-wealth-pasek-glowny-widok'), ws.poziom >= cap
+    ? t('k08d-wealth-pelny-osiagnieto-max-w')
+    : `${Math.round(ws.pula)} ${t('k08d-wealth-prog-ile-zebrano-z', { prog: String(Math.round(prog)) })}${ws.poziom + 1}`);
+  gridDetailRow(g0, t('k08d-wealth-w-poziom-wealth'), `${t('k08d-wealth-w-poziom-poziom-zamoznosci', { poziom: String(ws.poziom), cap: String(cap), epoch: String(epoch) })}`);
+  gridDetailRow(g0, t('k08d-wealth-skarb-mnoznik'), `${t('k08d-wealth-mnoz-ile-razy-mnozony', { mnoz: String(mnoz.toFixed(2)) })}`);
+  gridDetailRow(g0, t('k08d-wealth-prog-awansu'), ws.poziom >= cap
+    ? t('k08d-wealth-brak-cap-epoki')
+    : `${Math.round(prog)} 💰 ${t('k08d-wealth-w-puli-awans-na', { poziom: String(ws.poziom + 1), zachowaniePoAwan: String(Math.round(p.zachowaniePoAwansie * 100)) })}`);
 
-  appendDetailSection(card, 'Stan miasta');
+  appendDetailSection(card, t('k08d-wealth-stan-miasta'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Poziom W', `W${ws.poziom} (max W${cap} w epoce ${epoch})`);
-  gridDetailRow(g1, 'Pula zamożności', `${Math.round(ws.pula)} / ${Math.round(prog)} do W${Math.min(cap, ws.poziom + 1)}`);
-  gridDetailRow(g1, 'Postęp paska', ws.poziom >= cap
-    ? 'Maks. poziom zamożności w tej epoce'
+  gridDetailRow(g1, t('k08d-wealth-poziom-w'), `${t('k08d-wealth-w-poziom-max-w', { poziom: String(ws.poziom), cap: String(cap), epoch: String(epoch) })}`);
+  gridDetailRow(g1, t('k08d-wealth-pula-zamoznosci'), `${Math.round(ws.pula)} ${t('k08d-wealth-prog-do-w', { prog: String(Math.round(prog)) })}${Math.min(cap, ws.poziom + 1)}`);
+  gridDetailRow(g1, t('k08d-wealth-postep-paska'), ws.poziom >= cap
+    ? t('k08d-wealth-maks-poziom-zamoznosci-w')
     : `→ W${ws.poziom + 1}: ${Math.round(ws.pula)} / ${Math.round(prog)} (${Math.round(prog > 0 ? (ws.pula / prog) * 100 : 0)}%)`);
-  gridDetailRow(g1, 'Mnożnik skarbca', `×${mnoz.toFixed(2).replace('.', ',')}`);
-  gridDetailRow(g1, 'Wpływ na szczęście', `${signed(szcz)} zadowolonych`);
-  gridDetailRow(g1, 'Kolejny poziom W', atCap
-    ? 'Maks. poziom w tej epoce'
+  gridDetailRow(g1, t('k08d-wealth-mnoznik-skarbca'), `×${mnoz.toFixed(2).replace('.', ',')}`);
+  gridDetailRow(g1, t('k08d-wealth-wplyw-na-szczescie'), `${signed(szcz)} ${t('k08d-wealth-zadowolonych')}`);
+  gridDetailRow(g1, t('k08d-wealth-kolejny-poziom-w'), atCap
+    ? t('k08d-wealth-maks-poziom-w-tej')
     : (etaW != null
-      ? `W${ws.poziom + 1} za ok. ${etaW} ${tury(etaW)} przy ~${zamIn} 💰/turę do puli (udział „Zamożność” w ${daninaLblGen})`
-      : 'Brak wpływu do puli — zwiększ udział „Zamożność” w podziale handlu'));
+      ? `${t('k08d-wealth-w-poziom-za-ok', { poziom: String(ws.poziom + 1), etaW: String(etaW), etaW2: String(tury(etaW)), zamIn: String(zamIn), daninaLblGen: String(daninaLblGen) })}`
+      : t('k08d-wealth-brak-wplywu-do-puli')));
 
-  appendDetailSection(card, 'Wzory');
-  appendDetailFormula(card, `×Skarb = max(1, 1 + (W−1) × ${p.mnoznikNaPoziom})`);
-  appendDetailFormula(card, `Próg W(L→L+1) = ${p.progNaPoziom} × (L+1) × epoka`);
-  appendDetailFormula(card, `Utrzymanie = rownowaga(W) × pieniądz_miasta`);
-  appendDetailFormula(card, `Równowaga(W) = ${Math.round(p.utrzymanieBaza * 100)}% + (W/cap)×(${Math.round(p.utrzymaniePrzyCap * 100)}%−${Math.round(p.utrzymanieBaza * 100)}%)`);
+  appendDetailSection(card, t('k08d-wealth-wzory'));
+  appendDetailFormula(card, `${t('k08d-wealth-skarb-max-1-1', { mnoznikNaPoziom: String(p.mnoznikNaPoziom) })}`);
+  appendDetailFormula(card, `${t('k08d-wealth-prog-w-l-l', { progNaPoziom: String(p.progNaPoziom) })}`);
+  appendDetailFormula(card, `${t('k08d-wealth-utrzymanie-rownowaga-w-pieniad')}`);
+  appendDetailFormula(card, `${t('k08d-wealth-rownowaga-w-utrzymaniebaza-w', { utrzymanieBaza: String(Math.round(p.utrzymanieBaza * 100)), utrzymaniePrzyCa: String(Math.round(p.utrzymaniePrzyCap * 100)), utrzymanieBaza2: String(Math.round(p.utrzymanieBaza * 100)) })}`);
 
-  appendDetailSection(card, 'Skąd bierze się pula');
+  appendDetailSection(card, t('k08d-wealth-skad-bierze-sie-pula'));
   const g2 = appendDetailGrid(card);
-  gridDetailRow(g2, `Suwak ${HANDEL_ZAMOZNOSC_LABEL}`, `${pctSpol}% udziału ${daninaLblGen}`);
+  gridDetailRow(g2, `${t('k08d-wealth-suwak')} ${valueLabel(HANDEL_ZAMOZNOSC_LABEL)}`, `${pctSpol}${t('k08d-wealth-udzialu')} ${daninaLblGen}`);
   if (miastoMoney !== null) {
-    gridDetailRow(g2, 'Pieniądz miasta', `${signed(miastoMoney)} 💰`);
-    if (spolEst !== null) gridDetailRow(g2, '→ do puli zamożności', `~${signed(spolEst)}`);
-    if (utrzymEst !== null) gridDetailRow(g2, '→ koszt utrzymania W', `~${signed(utrzymEst)}`);
+    gridDetailRow(g2, t('k08d-wealth-pieniadz-miasta'), `${signed(miastoMoney)} 💰`);
+    if (spolEst !== null) gridDetailRow(g2, /*q'*/`→ ${t('k08d-wealth-do-puli-zamoznosci')}`, `~${signed(spolEst)}`);
+    if (utrzymEst !== null) gridDetailRow(g2, /*q'*/`→ ${t('k08d-wealth-koszt-utrzymania-w')}`, `~${signed(utrzymEst)}`);
     if (spolEst !== null && utrzymEst !== null) {
       const net = spolEst - utrzymEst;
-      gridDetailRow(g2, 'Saldo puli', `${signed(net)} (${net >= 0 ? 'rośnie' : 'maleje'})`);
+      gridDetailRow(g2, t('k08d-wealth-saldo-puli'), `${signed(net)} (${net >= 0 ? t('k08d-wealth-rosnie') : t('k08d-wealth-maleje')})`);
     }
   } else {
-    gridDetailRow(g2, 'Pieniądz miasta', '— (brak podglądu tury)');
+    gridDetailRow(g2, t('k08d-wealth-pieniadz-miasta'), /*q'*/`— ${t('k08d-wealth-brak-podgladu-tury')}`);
   }
 
-  appendDetailSection(card, 'Mechanika');
+  appendDetailSection(card, t('k08d-wealth-mechanika'));
   const g3 = appendDetailGrid(card);
-  gridDetailRow(g3, 'Awans', `Pula ≥ próg → W+1, zostaje ${Math.round(p.zachowaniePoAwansie * 100)}% puli`);
-  gridDetailRow(g3, 'Spadek', 'Gdy pula spadnie poniżej 0 → W−1 (bufor wyczerpany)');
-  gridDetailRow(g3, 'Równowaga W', `${Math.round(p.utrzymanieBaza * 100)}%→${Math.round(p.utrzymaniePrzyCap * 100)}% pieniędzy (W0→cap)`);
-  gridDetailRow(g3, 'Szczęście', `W=0: ${p.karaZero}; dalej floor(W × ${p.zadowolenieMax} / cap epoki) — max +${p.zadowolenieMax} w każdej epoce (cap ${cap})`);
+  gridDetailRow(g3, t('k08d-wealth-awans'), `${t('k08d-wealth-pula-prog-w-1', { zachowaniePoAwan: String(Math.round(p.zachowaniePoAwansie * 100)) })}`);
+  gridDetailRow(g3, t('k08d-wealth-spadek'), t('k08d-wealth-gdy-pula-spadnie-ponizej'));
+  gridDetailRow(g3, t('k08d-wealth-rownowaga-w'), `${Math.round(p.utrzymanieBaza * 100)}${t('k08d-wealth-utrzymanieprzyca-pieniedzy-w0', { utrzymaniePrzyCa: String(Math.round(p.utrzymaniePrzyCap * 100)) })}`);
+  gridDetailRow(g3, t('k08d-wealth-szczescie'), `${t('k08d-wealth-w-0-karazero-dalej', { karaZero: String(p.karaZero), zadowolenieMax: String(p.zadowolenieMax), zadowolenieMax2: String(p.zadowolenieMax), cap: String(cap) })}`);
 
-  appendDetailAlgo(card, 'Kolejność ticku zamożności', [
-    `Wejście: strumień z ${daninaLblGen} = floor(handelNetto × %${HANDEL_ZAMOZNOSC_LABEL}) — nie trafia do skarbca.`,
-    'Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.',
-    `Pula += wpływ z ${daninaLblGen} − utrzymanie. Gdy pula < 0 → pula=0 i W−1.`,
-    'Dopóki pula ≥ próg awansu i W < cap: W+1, pula −= próg, pula ×= zachowanie po awansie.',
-    'Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).',
+  appendDetailAlgo(card, t('k08d-wealth-kolejnosc-ticku-zamoznosci'), [
+    `${t('k08d-wealth-wejscie-strumien-z-daninalblge', { daninaLblGen: String(daninaLblGen), HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    t('k08d-wealth-koszt-utrzymania-rownowaga-w'),
+    `${t('k08d-wealth-pula-wplyw-z-daninalblgen', { daninaLblGen: String(daninaLblGen) })} < ${t('k08d-wealth-0-pula-0-i')}`,
+    /*q'*/`${t('k08d-wealth-dopoki-pula-prog-awansu')} < ${t('k08d-wealth-cap-w-1-pula')}`,
+    t('k08d-wealth-mnoznik-skarbca-rosnie-z'),
   ]);
 
-  appendDetailAlgo(card, 'Skąd bierze się wpływ do puli', [
-    `${daninaLbl} brutto z pól i budynków → lokalny podatek netto (po korupcji; ×Mennica, gdy aktywna).`,
-    'Dochód tras z premią Targowiska trafia osobno do skarbca i nie wchodzi do lokalnego podatku ani puli zamożności.',
-    `Podział ${daninaLblGen}: %${HANDEL_ZAMOZNOSC_LABEL} × handelNetto → wpływ do puli zamożności.`,
-    `Więcej % na Skarb = mniej ${HANDEL_ZAMOZNOSC_LABEL} = wolniejszy W, ale więcej 💰 od razu.`,
-    `Więcej % na ${HANDEL_ZAMOZNOSC_LABEL} = szybszy W, ale mniej gotówki — ×Skarb rośnie z opóźnieniem.`,
+  appendDetailAlgo(card, t('k08d-wealth-skad-bierze-sie-wplyw'), [
+    `${daninaLbl} ${t('k08d-wealth-brutto-z-pol-i')}`,
+    t('k08d-wealth-dochod-tras-z-premia'),
+    `${t('k08d-wealth-podzial-daninalblgen-handel-za', { daninaLblGen: String(daninaLblGen), HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    `${t('k08d-wealth-wiecej-na-skarb-mniej', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    `${t('k08d-wealth-wiecej-na-handel-zamoznosc', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
   ]);
 
   const note = el('div', 'dc-note');
   note.textContent =
-    `Trade-off: więcej % na ${HANDEL_ZAMOZNOSC_LABEL} = wolniejszy skarbiec dziś, ale wyższe W jutro mnoży podatki. ` +
-    `Więcej % na Skarb = gotówka teraz, zamożność stoi w miejscu lub spada.`;
+    `${t('k08d-wealth-trade-off-wiecej-na', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })} ` +
+    `${t('k08d-wealth-wiecej-na-skarb-gotowka')}`;
   card.appendChild(note);
   return card;
 }

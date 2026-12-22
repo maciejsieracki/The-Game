@@ -20,6 +20,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -223,14 +224,14 @@ try {
 
   const v2Bundle = join(tmp, 'v2.mjs');
   const pinBundle = join(tmp, 'pin.mjs');
-  await esbuild.build({ entryPoints: [probe], outfile: pinBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [probe], outfile: pinBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
   // Wejście portu: K06A + akcesor reguł K05A (`setK05aRules`, używany przez `improvementKeysForHex`).
   const v2Entry = join(tmp, 'v2-entry.ts');
   writeFileSync(
     v2Entry,
     `export * from ${JSON.stringify(V2_FILE)};\nexport { setK05aRules } from ${JSON.stringify(join(V2_ROOT, 'src/ui/cityPanel/k05a-fundament.ts'))};\n`,
   );
-  await esbuild.build({ entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [uiParamsStub] });
+  await esbuild.build({ entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, uiParamsStub] });
 
   // Fixture przed importem (pin oblicza IMPROVEMENT_KEY_TO_NAME przy ładowaniu modułu).
   globalThis.__K06_FIX = makeFixture(0);

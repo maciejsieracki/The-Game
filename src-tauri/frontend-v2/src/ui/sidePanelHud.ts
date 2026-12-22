@@ -31,6 +31,7 @@ import {
   SIDE_PANEL_TABS,
   type SidePanelTab,
 } from './sidePanelEventTabs';
+import { t } from '../i18n'; // i18n-overlay
 
 export type SidePanelEventKind = 'science' | 'culture' | 'city' | 'unit' | 'enemy' | 'info' | 'diplo';
 
@@ -461,8 +462,8 @@ const PLACEHOLDER_EVENTS: SidePanelEvent[] = [
   {
     id: 'ph-prod',
     icon: '',
-    title: 'Produkcja: Rzym',
-    subtitle: 'Kolejka pusta — wybierz budynek',
+    get title() { return t('sphd-produkcja-rzym'); },
+    get subtitle() { return t('sphd-kolejka-pusta-wybierz-budynek'); },
     kind: 'city',
   },
 ];
@@ -544,7 +545,7 @@ function resolveContextPanel(config: SidePanelHudConfig): ContextPanelData | nul
 }
 
 function contextHeadLabel(kind: ContextPanelKind): string {
-  return kind === 'hex' ? 'Pole mapy — kliknięty heks' : 'Jednostka';
+  return kind === 'hex' ? t('sphd-pole-mapy-klikniety-heks') : t('sphd-jednostka');
 }
 
 function buildContextCardHtml(ctx: ContextPanelData, expanded: boolean, canCycle = false): string {
@@ -558,15 +559,15 @@ function buildContextCardHtml(ctx: ContextPanelData, expanded: boolean, canCycle
     // strzałki cyklowania do sąsiedniej armii gracza — reużywają istniejący cykl HUD ◀▶.
     const disabledAttr = canCycle ? '' : ' disabled';
     headHtml = '<div class="sp-ctx-nav">'
-      + `<button type="button" class="sp-ctx-nav-arr" data-sp-cycle="-1"${disabledAttr} aria-label="Poprzednia jednostka">◀</button>`
-      + `<button type="button" class="sp-ctx-nav-arr" data-sp-cycle="1"${disabledAttr} aria-label="Następna jednostka">▶</button>`
+      + `<button type="button" class="sp-ctx-nav-arr" data-sp-cycle="-1"${disabledAttr} aria-label="${t('sphd-poprzednia-jednostka')}">◀</button>`
+      + `<button type="button" class="sp-ctx-nav-arr" data-sp-cycle="1"${disabledAttr} aria-label="${t('sphd-nastepna-jednostka')}">▶</button>`
       + '</div>';
   }
   let html = `<div class="sp-ctx-card${interactive ? ' sp-ctx-interactive' : ''}">`
     + headHtml
     + `<div class="cp-msg">${ctx.html}</div>`;
   if (ctx.kind === 'unit' && ctx.expandable && !ctx.expandInHtml) {
-    const label = expanded ? 'Mniej szczegółów' : 'Więcej szczegółów';
+    const label = expanded ? t('sphd-mniej-szczegolow') : t('sphd-wiecej-szczegolow');
     html += `<button type="button" class="sp-ctx-expand" data-sp-expand>${label}</button>`;
   }
   html += '</div>';
@@ -741,16 +742,16 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
     const orderedEvents = [...blockingEvents, ...infoEvents];
 
     if (isPlaceholder) {
-      html += '<div class="sp-header">Wydarzenia</div>';
+      html += /*q'*/`<div class="sp-header">${t('sphd-wydarzenia')}</div>`;
     } else {
       const counterParts: string[] = [];
       if (blockingEvents.length > 0) {
-        counterParts.push(blockingEvents.length + ' ' + pluralPl(blockingEvents.length, 'wymaga decyzji', 'wymagają decyzji'));
+        counterParts.push(blockingEvents.length + ' ' + pluralPl(blockingEvents.length, t('sphd-wymaga-decyzji'), t('sphd-wymagaja-decyzji')));
       }
       if (relevantInfo.length > 0) {
-        counterParts.push(relevantInfo.length + ' ' + pluralPl(relevantInfo.length, 'informacyjna', 'informacyjne'));
+        counterParts.push(relevantInfo.length + ' ' + pluralPl(relevantInfo.length, t('sphd-word-informacyjna'), t('sphd-word-informacyjne')));
       }
-      html += '<div class="sp-header">' + (counterParts.length > 0 ? counterParts.join(' · ') : 'Wydarzenia') + '</div>';
+      html += '<div class="sp-header">' + (counterParts.length > 0 ? counterParts.join(' · ') : t('sphd-wydarzenia')) + '</div>';
     }
 
     if (!isPlaceholder) {
@@ -758,10 +759,10 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
       // [data-sp-dismiss-all] niżej, który celowo NIE woła config.onDismissAll.
       if (config.onEventDismiss !== undefined && relevantInfo.length > 0) {
         html += '<div class="sp-toolbar">'
-          + '<button type="button" class="sp-toolbar-dismiss-all" data-sp-dismiss-all>Zamknij wszystkie informacyjne</button>'
+          + /*q'*/`<button type="button" class="sp-toolbar-dismiss-all" data-sp-dismiss-all>${t('sphd-zamknij-wszystkie-informacyjne')}</button>`
           + '</div>';
       }
-      html += '<div class="sp-tabs" role="tablist" aria-label="Kategorie wydarzeń">'
+      html += /*q'*/`<div class="sp-tabs" role="tablist" aria-label="${t('sphd-kategorie-wydarzen')}">`
         + SIDE_PANEL_TABS.map(tab => {
           const on = tab === activeTab;
           return '<button type="button" role="tab" class="sp-tab' + (on ? ' sp-tab-active' : '')
@@ -773,7 +774,7 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
     }
 
     if (orderedEvents.length === 0) {
-      html += '<div class="sp-placeholder">Brak wydarzeń w tej turze.</div>';
+      html += /*q'*/`<div class="sp-placeholder">${t('sphd-brak-wydarzen-w-tej')}</div>`;
     } else {
       let blockingSeen = 0;
       for (const ev of orderedEvents) {
@@ -791,8 +792,8 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
               + '<div class="sp-blk-body">'
               + '<span class="sp-ico">' + icoContent + '</span>'
               + '<div>'
-              + '<div class="sp-blk-kicker-row"><span class="sp-badge-decision">Wymaga decyzji</span>'
-              + (blockingEvents.length > 1 ? '<span class="sp-blk-hint">1 z ' + blockingEvents.length + '</span>' : '')
+              + /*q'*/`<div class="sp-blk-kicker-row"><span class="sp-badge-decision">${t('sphd-wymaga-decyzji-2')}</span>`
+              + (blockingEvents.length > 1 ? /*q'*/`<span class="sp-blk-hint">1 ${t('sphd-word-z')} ` + blockingEvents.length + '</span>' : '')
               + '</div>'
               + '<div class="sp-title">' + ev.title + '</div>'
               + (ev.subtitle !== undefined ? '<div class="sp-sub">' + ev.subtitle + '</div>' : '')
@@ -817,11 +818,11 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
               // byłaby regresem dostępności względem 5cbe910c. Aktywacja Enter/Spacją żyje w
               // listenerze `.sp-close[data-dismiss]` niżej; `:focus-visible` ma już CSS.
               + (config.onEventDismiss !== undefined && hasSoftOneTurnDismissEvent(ev)
-                ? '<span class="sp-close" role="button" tabindex="0" data-dismiss="' + ev.id + '" title="Zamknij" aria-label="Zamknij powiadomienie">✕</span>'
+                ? '<span class="sp-close" role="button" tabindex="0" data-dismiss="' + ev.id + /*q'*/`" title="${t('sphd-zamknij')}" aria-label="${t('sphd-zamknij-powiadomienie')}">✕</span>`
                 : '')
               + '</div>'
               + '<div class="sp-action-bar"><div class="sp-action-row">'
-              + '<button type="button" class="sp-action-btn tg-btn-primary" data-sp-open="' + ev.id + '">Otwórz →</button>'
+              + '<button type="button" class="sp-action-btn tg-btn-primary" data-sp-open="' + ev.id + /*q'*/`">${t('sphd-otworz')} →</button>`
               + '</div>'
               // Link „Zignoruj — bunt potrwa dalej" ZOSTAJE: jego etykieta niesie własną,
               // nieoczywistą informację o skutku (bunt trwa dalej), więc nie jest duplikatem
@@ -829,7 +830,7 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
               // 5cbe910c) został USUNIĘTY — wołał dokładnie ten sam `onEventDismiss` co nowe
               // „✕", a był drugim elementem walczącym o miejsce w tej samej, ciasnej stopce.
               + (ignorable
-                ? '<button type="button" class="sp-action-ignore" data-sp-ignore="' + ev.id + '">Zignoruj — bunt potrwa dalej</button>'
+                ? '<button type="button" class="sp-action-ignore" data-sp-ignore="' + ev.id + /*q'*/`">${t('sphd-zignoruj-bunt-potrwa-dalej')}</button>`
                 : '')
               + '</div>'
               + '</div>';
@@ -838,7 +839,7 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
             html += '<div class="sp-event sp-blocking sp-collapsed" data-id="' + ev.id + '">'
               + '<span class="sp-ico">' + icoContent + '</span>'
               + '<div class="sp-title">' + ev.title + '</div>'
-              + '<span class="sp-collapsed-cta">Rozpatrz →</span>'
+              + /*q'*/`<span class="sp-collapsed-cta">${t('sphd-rozpatrz')} →</span>`
               + '</div>';
           }
           continue;
@@ -886,15 +887,15 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
           + '<span class="sp-ico">' + icoContent + '</span>'
           + '<div>'
           + (hasOwnTitle
-            ? '<span class="sp-kicker">Wydarzenie</span><div class="sp-title">' + ev.title + '</div>'
-            : '<div class="sp-title sp-title-generic">Wydarzenie</div>')
+            ? /*q'*/`<span class="sp-kicker">${t('sphd-wydarzenie')}</span><div class="sp-title">` + ev.title + '</div>'
+            : /*q'*/`<div class="sp-title sp-title-generic">${t('sphd-wydarzenie')}</div>`)
           + (ev.subtitle !== undefined ? '<div class="sp-sub">' + ev.subtitle + '</div>' : '')
           + '</div>';
         if (link !== null) {
           html += '<span class="sp-goto-cta" data-sp-goto="' + ev.id + '">' + link.label + ' →</span>';
         }
         if (!isPlaceholder && config.onEventDismiss !== undefined) {
-          html += '<span class="sp-close" data-dismiss="' + ev.id + '" title="Zamknij" aria-label="Zamknij powiadomienie">✕</span>';
+          html += '<span class="sp-close" data-dismiss="' + ev.id + /*q'*/`" title="${t('sphd-zamknij')}" aria-label="${t('sphd-zamknij-powiadomienie')}">✕</span>`;
         }
         html += '</div>';
       }

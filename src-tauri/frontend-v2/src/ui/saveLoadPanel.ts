@@ -5,6 +5,7 @@
  * Texts are `save-*`/`load-*` keys of `locales/<lang>/session.ftl` through the injected `t()`.
  */
 import type { LoadOutcome, SaveOutcome } from '../controller/saveLoad.ts';
+import { errorMessage } from '../controller/localizedError.ts';
 import type { Translate } from './hexTileYieldSection.ts';
 
 export interface SaveLoadActionsLike {
@@ -23,10 +24,6 @@ export interface SaveLoadPanelOptions<S> {
   t: Translate;
   /** Receives a re-read of the panel texts (language change); state and status are kept. */
   registerRedraw?: (redraw: () => void) => void;
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export function renderSaveLoadPanel<S>(doc: Document, options: SaveLoadPanelOptions<S>): HTMLElement {
@@ -70,7 +67,7 @@ export function renderSaveLoadPanel<S>(doc: Document, options: SaveLoadPanelOpti
       setBusy(false);
     }, (error: unknown) => {
       if (!isCurrent()) return;
-      setStatus(() => ` ${t('save-failed', { message: errorText(error) })}`);
+      setStatus(() => ` ${t('save-failed', { message: errorMessage(error, t) })}`);
       setBusy(false);
     });
   });
@@ -82,7 +79,7 @@ export function renderSaveLoadPanel<S>(doc: Document, options: SaveLoadPanelOpti
       if (isCurrent()) onLoaded(outcome);
     }, (error: unknown) => {
       if (!isCurrent()) return;
-      setStatus(() => ` ${t('load-failed', { message: errorText(error) })}`);
+      setStatus(() => ` ${t('load-failed', { message: errorMessage(error, t) })}`);
       setBusy(false);
     });
   });

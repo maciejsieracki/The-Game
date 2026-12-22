@@ -7,6 +7,8 @@
  */
 
 import { constStr, dep, valueProxy } from './k06b-deps';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K06B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts NIE_ZMIERZONO) ─────────────────────────────
 type AvailabilityContext = any;
@@ -157,7 +159,7 @@ export function appendBuildQueueSection(
   const front = prod.kolejka[0] as ProductionItem;
   const qWrap = el('div');
   qWrap.style.cssText = 'margin-top:0.5em;padding-top:0.35em;border-top:1px solid var(--border);';
-  const qh = el('div', 'gold', 'Kolejka budowy:');
+  const qh = el('div', 'gold', t('k06b-kolejki-kolejka-budowy'));
   qh.style.cssText = 'font-size:0.78em;font-weight:700;margin-bottom:0.22em;';
   qWrap.appendChild(qh);
   {
@@ -173,7 +175,7 @@ export function appendBuildQueueSection(
       if (player) qi.classList.add('qitem-draggable');
       if (player) {
         const grip = el('span', 'qitem-grip', '⋮⋮');
-        grip.title = 'Przeciągnij, aby zmienić kolejność';
+        grip.title = t('k06b-kolejki-przeciagnij-aby-zmienic-kolejn');
         qi.appendChild(grip);
       }
       const queueIcon = productionQueueIconSpan(data, it);
@@ -205,21 +207,21 @@ export function appendBuildQueueSection(
       );
       const etaEl = el('span', 'qitem-eta');
       if (cumEta !== null) {
-        etaEl.textContent = `gotowy za ~${cumEta} ${tury(cumEta)}`;
+        etaEl.textContent = `${t('k06b-kolejki-gotowy-za')}${cumEta} ${tury(cumEta)}`;
         etaEl.title =
-          `Szacunek przy +${pracaBudynki} Pracy/turę do budynków` +
-          (ownEta !== null && ownEta !== cumEta ? ` · sam budynek: ~${ownEta} ${tury(ownEta)}` : '');
+          `${t('k06b-kolejki-szacunek-przy-pracabudynki-pra', { pracaBudynki: String(pracaBudynki) })}` +
+          (ownEta !== null && ownEta !== cumEta ? ` · ${t('k06b-kolejki-sam-budynek')}${ownEta} ${tury(ownEta)}` : '');
       } else if (ownEta !== null) {
         etaEl.textContent = `~${ownEta} ${tury(ownEta)}`;
         etaEl.classList.add('muted-eta');
         etaEl.title =
           prod.wstrzymana === true
-            ? `Budynek: ~${ownEta} ${tury(ownEta)} po wznowieniu (kolejka wstrzymana)`
-            : `Sam budynek: ~${ownEta} ${tury(ownEta)} przy +${pracaBudynki} Pracy/turę`;
+            ? `${t('k06b-kolejki-budynek-owneta-owneta2-po', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)) })}`
+            : `${t('k06b-kolejki-sam-budynek-owneta-owneta2', { ownEta: String(ownEta), ownEta2: String(tury(ownEta)), pracaBudynki: String(pracaBudynki) })}`;
       } else {
-        etaEl.textContent = 'brak Pracy';
+        etaEl.textContent = t('k06b-kolejki-brak-pracy');
         etaEl.classList.add('muted-eta');
-        etaEl.title = 'Brak Pracy skierowanej do budynków — ustaw suwak „Budynki”';
+        etaEl.title = t('k06b-kolejki-brak-pracy-skierowanej-do');
       }
       qi.appendChild(etaEl);
       const idx = i;
@@ -244,16 +246,16 @@ export function appendBuildQueueSection(
       const promote = el('button', 'btn btn-sm', '⇈');
       promote.style.cssText = 'padding:0 0.35em;';
       promote.title =
-        `Ustaw jako aktualnie budowane — zamienia miejscami z „${front.nazwa}" ` +
-        `(zebrana Praca „${front.nazwa}": ${Math.round(prod.postep)}/${front.koszt} — zostanie zachowana i wróci na front, ` +
-        `gdy ten element ponownie stanie się aktualnie budowanym — czy to przez kolejną zamianę, czy przez naturalne dokończenie poprzedzającego elementu)`;
+        `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane')}${front.nazwa}" ` +
+        `${t('k06b-kolejki-zebrana-praca-nazwa-postep', { nazwa: String(front.nazwa), postep: String(Math.round(prod.postep)), koszt: String(front.koszt) })} ` +
+        `${t('k06b-kolejki-gdy-ten-element-ponownie')}`;
       promote.addEventListener('click', () => { setProd(city.id, promoteToFront(getProd(city.id), idx)); rerender(); });
       const up = el('button', 'btn btn-sm', '↑');
       up.style.cssText = 'padding:0 0.35em;';
       (up as HTMLButtonElement).disabled = false;
       up.title = idx === 1
-        ? `Ustaw jako aktualnie budowane — zamienia miejscami z „${front.nazwa}"`
-        : 'Przesuń w górę kolejki oczekujących';
+        ? `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane')}${front.nazwa}"`
+        : t('k06b-kolejki-przesun-w-gore-kolejki');
       up.addEventListener('click', () => {
         if (idx === 1) { setProd(city.id, promoteToFront(getProd(city.id), idx)); }
         else { setProd(city.id, moveQueueItem(getProd(city.id), idx, -1)); }
@@ -265,7 +267,7 @@ export function appendBuildQueueSection(
       down.addEventListener('click', () => { setProd(city.id, moveQueueItem(getProd(city.id), idx, 1)); rerender(); });
       const x = el('button', 'btn btn-sm', '✕');
       x.style.cssText = 'padding:0 0.35em;';
-      x.title = 'Usuń z kolejki (zwrot surowców do puli państwa)';
+      x.title = t('k06b-kolejki-usun-z-kolejki-zwrot');
       x.addEventListener('click', () => { cancelQueueItem(city, idx); });
       if (player) { qi.appendChild(promote); qi.appendChild(up); qi.appendChild(down); qi.appendChild(x); }
       sc.appendChild(qi);
@@ -306,13 +308,13 @@ export function appendCatalogBuildingRow(
   row.appendChild(name);
 
   const actions = el('div', 'bld-compact-actions');
-  appendDisabledBuildActionButtons(actions, 'Buduj', lockHint);
+  appendDisabledBuildActionButtons(actions, t('k06b-kolejki-buduj'), lockHint);
   row.appendChild(actions);
 
   if (!previewLocked && entry.status === 'ready') {
     const tag = el('span', 'bld-catalog-ready-tag');
     tag.style.fontSize = '0.62em';
-    tag.textContent = 'Można budować';
+    tag.textContent = t('k06b-kolejki-mozna-budowac');
     actions.insertBefore(tag, actions.firstChild);
   }
 
@@ -344,23 +346,23 @@ export function renderBuildList(
   mount.innerHTML = '';
   const titleRow = el('div');
   titleRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.35em;flex-wrap:wrap;margin-bottom:0.12em;';
-  titleRow.appendChild(el('div', 'ptitle', '<span>Dostępne do budowy</span>'));
+  titleRow.appendChild(el('div', 'ptitle', /*q'*/`<span>${t('k06b-kolejki-dostepne-do-budowy')}</span>`));
   const previewLbl = el('label');
   previewLbl.style.cssText = 'display:flex;align-items:center;gap:0.28em;font-size:0.68em;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap;';
   const previewChk = document.createElement('input');
   previewChk.type = 'checkbox';
   previewChk.checked = getShowEraBuildingPreview();
-  previewChk.setAttribute('aria-label', 'Podgląd badań — cała epoka na dole listy');
+  previewChk.setAttribute('aria-label', t('k06b-kolejki-podglad-badan-cala-epoka'));
   previewChk.addEventListener('change', () => {
     setShowEraBuildingPreview(previewChk.checked);
     rerender();
   });
   previewLbl.appendChild(previewChk);
-  previewLbl.appendChild(document.createTextNode('Podgląd badań'));
+  previewLbl.appendChild(document.createTextNode(t('k06b-kolejki-podglad-badan')));
   titleRow.appendChild(previewLbl);
   mount.appendChild(titleRow);
-  if (!data) { mount.appendChild(el('div', 'muted', 'Brak danych gry')); return; }
-  if (!isMeCity(city.ownerId)) { mount.appendChild(el('div', 'muted', 'Miasto rywala — budowa niedostępna (podgląd).')); return; }
+  if (!data) { mount.appendChild(el('div', 'muted', t('k06b-kolejki-brak-danych-gry'))); return; }
+  if (!isMeCity(city.ownerId)) { mount.appendChild(el('div', 'muted', t('k06b-kolejki-miasto-rywala-budowa-niedostep'))); return; }
   // SUROW-UI-B1: pasek „ikona + ilość" surowców magazynowanych (Total War-style),
   // nad listą budowy — patrz mockup „Surowce magazyn i formy v1" KLATKA B kontekst 2.
   appendCityResourceStockStrip(mount, city);
@@ -408,20 +410,20 @@ export function renderBuildList(
       if (!item) continue;
       const nazwaPoziom: string = (def.nazwyPoziomow[targetLevel - 1] ?? '');
       const levelLabel = nazwaPoziom.length > 0
-        ? `${def.nazwa} → poz. ${targetLevel} (${nazwaPoziom})`
-        : `${def.nazwa} → poziom ${targetLevel}`;
+        ? `${def.nazwa} → ${t('k06b-kolejki-poz-targetlevel-nazwapoziom', { targetLevel: String(targetLevel), nazwaPoziom: String(nazwaPoziom) })}`
+        : `${def.nazwa} → ${t('k06b-kolejki-poziom')} ${targetLevel}`;
       ups.push({ ...item, nazwa: levelLabel });
     }
   }
 
-  const eraName = EPOCH_NUMBER_TO_NAME[epoch] ?? `Epoka ${epoch}`;
+  const eraName = EPOCH_NUMBER_TO_NAME[epoch] ?? `${t('k06b-kolejki-epoka')} ${epoch}`;
   const fullEraPreview = getShowEraBuildingPreview();
   const previewEntries = collectEraPreviewEntries(data, techs, prodCtx, fullEraPreview);
 
   const sortedUps = sortProductionItemsByBuildability(ups, city, data, prodCtx, techs);
 
   if (items.length === 0 && sortedUps.length === 0 && previewEntries.length === 0) {
-    mount.appendChild(el('div', 'muted', '(brak budynków — zbadaj technologie)'));
+    mount.appendChild(el('div', 'muted', t('k06b-kolejki-brak-budynkow-zbadaj-technolog')));
     return;
   }
 
@@ -439,7 +441,7 @@ export function renderBuildList(
   if (sortedUps.length > 0) {
     const h = el('div', 'muted');
     h.style.cssText = 'font-size:0.72em;margin:0.35em 0 0.2em;padding-top:0.25em;border-top:1px solid var(--border);';
-    h.textContent = 'Ulepsz';
+    h.textContent = t('k06b-kolejki-ulepsz');
     scroll.appendChild(h);
     for (const u of sortedUps) {
       appendBuildableItemRow(scroll, city, u, data, { praca, skarb, buildLabel: 'Ulepsz', upgrade: true });
@@ -454,8 +456,8 @@ export function renderBuildList(
     const h = el('div', 'muted');
     h.style.cssText = 'font-size:0.72em;margin:0.35em 0 0.2em;padding-top:0.25em;border-top:1px solid var(--border);';
     h.textContent = fullEraPreview
-      ? `Podgląd epoki ${eraName} (badania)`
-      : `Jeszcze zablokowane (epoka ${eraName})`;
+      ? `${t('k06b-kolejki-podglad-epoki-eraname-badania', { eraName: String(valueLabel(eraName)) })}`
+      : `${t('k06b-kolejki-jeszcze-zablokowane-epoka-eran', { eraName: String(valueLabel(eraName)) })}`;
     scroll.appendChild(h);
     for (const entry of lockedPreview) {
       const def = findBuildingDef(data, entry.id);
@@ -560,7 +562,7 @@ export function appendOwnedBuildingRow(
     if (!compact && (level > 1 || def.maksPoziom > 1)) {
       const lv = el('span', 'bld-owned-lvl');
       lv.textContent = `L${level}`;
-      lv.title = `Poziom ${level}${def.nazwyPoziomow[level - 1] ? ' · ' + def.nazwyPoziomow[level - 1] : ''}`;
+      lv.title = `${t('k06b-kolejki-poziom-2')} ${level}${def.nazwyPoziomow[level - 1] ? ' · ' + def.nazwyPoziomow[level - 1] : ''}`;
       hd.appendChild(lv);
     } else if (compact && level > 1) {
       bn.textContent = `${def.nazwa} L${level}`;
@@ -570,8 +572,8 @@ export function appendOwnedBuildingRow(
     const upBtn = el('button', 'bld-upg');
     upBtn.type = 'button';
     upBtn.textContent = '↗';
-    upBtn.title = 'Skład bonusów upgrade';
-    upBtn.setAttribute('aria-label', `Skład bonusów ${def.nazwa}`);
+    upBtn.title = t('k06b-kolejki-sklad-bonusow-upgrade');
+    upBtn.setAttribute('aria-label', `${t('k06b-kolejki-sklad-bonusow')} ${def.nazwa}`);
     attachInteractiveDetail(upBtn, () => buildUpgradeBonusDetailCard(def, data, city), { delayMs: 260, sideHint: detailSide });
     hd.appendChild(upBtn);
   }

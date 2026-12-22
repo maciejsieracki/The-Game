@@ -13,6 +13,7 @@
 import { decodeRenderSession } from '../rendering/renderPayload.ts';
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { EngineCommand } from './bridgeTypes.ts';
+import { LocalizedError } from './localizedError.ts';
 
 /** Klucz „ostatniego zapisu” w `localStorage` (tylko wygoda; brak magazynu nie psuje działania). */
 export const LAST_SAVE_STORAGE_KEY = 'civ.frontend-v2.lastSave';
@@ -56,10 +57,10 @@ export interface LoadOutcome<S> {
   sessionGeneration: number;
 }
 
-export class NoSaveError extends Error {
+export class NoSaveError extends LocalizedError {
   readonly code = 'NO_SAVE';
   constructor() {
-    super('Brak zapisu do wczytania.');
+    super('Brak zapisu do wczytania.', 'err-load-no-save');
     this.name = 'NoSaveError';
   }
 }
@@ -87,7 +88,7 @@ export function createSaveLoadActions(deps: SaveLoadDeps) {
         const response = await deps.send({ kind: 'save_game' });
         const text = response.saveGame;
         if (typeof text !== 'string' || text.length === 0) {
-          throw new Error('Rust zwrócił odpowiedź save_game bez tekstu zapisu; nic nie zapisano.');
+          throw new LocalizedError('Rust zwrócił odpowiedź save_game bez tekstu zapisu; nic nie zapisano.', 'err-save-no-text');
         }
         deps.store.set(text);
         return { bytes: text.length };
@@ -100,15 +101,16 @@ export function createSaveLoadActions(deps: SaveLoadDeps) {
         const response = await deps.send({ kind: 'load_game', save });
         const state = response.result?.state;
         if (state === null || typeof state !== 'object') {
-          throw new Error('Rust zwrócił odpowiedź load_game bez stanu; nie ponawiamy komendy.');
+          throw new LocalizedError('Rust zwrócił odpowiedź load_game bez stanu; nie ponawiamy komendy.', 'err-load-no-state');
         }
         const sessionGeneration = response.sessionGeneration;
         if (!isGeneration(sessionGeneration)) {
-          throw new Error('Rust nie zwrócił sessionGeneration po load_game; nie ponawiamy komendy.');
+          throw new LocalizedError('Rust nie zwrócił sessionGeneration po load_game; nie ponawiamy komendy.',
+            'err-load-no-generation');
         }
         const rendered = decodeRenderSession(await deps.renderSession(sessionGeneration));
         if (rendered === null || typeof rendered !== 'object' || rendered.sessionGeneration !== sessionGeneration) {
-          throw new Error('render_session po load_game zwrócił ramkę z innej generacji sesji.');
+          throw new LocalizedError('render_session po load_game zwrócił ramkę z innej generacji sesji.', 'err-load-frame');
         }
         return { state: state as S, rendered, sessionGeneration };
       });

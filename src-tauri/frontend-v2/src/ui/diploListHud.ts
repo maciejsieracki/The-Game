@@ -19,6 +19,8 @@ import { bindHudPanelOutsideDismiss } from './hudPanelDismiss';
 import { notifyDiploUiVisibilityChange } from './unitCtxDockDiploGate';
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export interface DiploListEntry {
   id: string;
@@ -237,14 +239,14 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
     headLeft.className = 'dl-head-left';
     const headIconId = listFilter === 'war' ? 'dip-war' : 'tb-diplomacy';
     const dipIc = dipBrandIconHtml(headIconId, 24, 'dip-ic');
-    const headTitle = listFilter === 'war' ? 'Wojna' : 'Dyplomacja';
-    const headSub = listFilter === 'war' ? 'Wrogowie' : 'THE GAME';
+    const headTitle = listFilter === 'war' ? t('dlhd-wojna') : t('dlhd-dyplomacja');
+    const headSub = listFilter === 'war' ? t('dlhd-wrogowie') : t('dlhd-the-game');
     headLeft.innerHTML =
       (dipIc ? `<div class="dl-head-ic">${dipIc}</div>` : '') +
       `<div class="dl-head-text"><div class="dl-head-title">${headTitle}</div><div class="dl-head-sub">${headSub}</div></div>`;
     head.appendChild(headLeft);
     const closeWrap = document.createElement('div');
-    closeWrap.innerHTML = dipCloseBtnHtml('Zamknij listę (Esc)');
+    closeWrap.innerHTML = dipCloseBtnHtml(t('dlhd-zamknij-liste-esc'));
     closeWrap.querySelector('button')?.addEventListener('click', (ev) => {
       ev.stopPropagation();
       closeList();
@@ -256,7 +258,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
     if (playerSummary) {
       const selfRow = document.createElement('div');
       selfRow.className = 'dl-self';
-      selfRow.setAttribute('aria-label', 'Twoje państwo — ' + playerSummary.name);
+      selfRow.setAttribute('aria-label', /*q'*/`${t('dlhd-twoje-panstwo')} ` + playerSummary.name);
 
       const portrait = document.createElement('div');
       portrait.innerHTML = civLeaderMedallionHtmlById(
@@ -269,7 +271,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
       body.className = 'dl-body';
       const selfLabel = document.createElement('div');
       selfLabel.className = 'dl-self-label';
-      selfLabel.textContent = 'Twoje państwo';
+      selfLabel.textContent = t('dlhd-twoje-panstwo-2');
       body.appendChild(selfLabel);
       const name = document.createElement('div');
       name.className = 'dl-name';
@@ -277,7 +279,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
       body.appendChild(name);
       const subtitleParts: string[] = [];
       if (playerSummary.cultureLabel) subtitleParts.push(playerSummary.cultureLabel);
-      if (playerSummary.epochLabel) subtitleParts.push(playerSummary.epochLabel);
+      if (playerSummary.epochLabel) subtitleParts.push(valueLabel(playerSummary.epochLabel));
       if (subtitleParts.length > 0) {
         const sub = document.createElement('div');
         sub.className = 'dl-meta';
@@ -311,8 +313,8 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
       const empty = document.createElement('div');
       empty.className = 'dl-empty';
       empty.textContent = listFilter === 'war'
-        ? 'Brak aktywnych wojen z odkrytymi cywilizacjami.'
-        : 'Nie spotkałeś jeszcze obcej cywilizacji — zbadaj mapę lub spotkaj posłańców.';
+        ? t('dlhd-brak-aktywnych-wojen-z')
+        : t('dlhd-nie-spotkales-jeszcze-obcej');
       scroll.appendChild(empty);
     } else {
       if (playerSummary) {
@@ -321,7 +323,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
         scroll.appendChild(divider);
         const section = document.createElement('div');
         section.className = 'dl-section';
-        section.textContent = listFilter === 'war' ? 'Wrogowie' : 'Znane cywilizacje';
+        section.textContent = listFilter === 'war' ? t('dlhd-wrogowie') : t('dlhd-znane-cywilizacje');
         scroll.appendChild(section);
       }
       for (const e of entries) {
@@ -329,7 +331,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
         row.className = e.tier === 0 ? 'dl-item dl-war' : 'dl-item';
         row.setAttribute('role', 'button');
         row.tabIndex = 0;
-        row.title = 'Audiencja — ' + e.name;
+        row.title = /*q'*/`${t('dlhd-audiencja')} ` + e.name;
 
         const pennant = document.createElement('div');
         pennant.innerHTML = civPennantHtml(e.name, e.tier);
@@ -372,7 +374,7 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
             line.className = 'dl-meta dl-rel-row';
             const total = relRow.names.length;
             if (total === 0) {
-              line.textContent = relRow.label + ': brak';
+              line.textContent = relRow.label + t('dlhd-brak');
             } else {
               const shown = relRow.names.slice(0, DIPLO_LIST_RELATION_SHOW_MAX).join(', ');
               const more = total > DIPLO_LIST_RELATION_SHOW_MAX ? ` +${total - DIPLO_LIST_RELATION_SHOW_MAX}` : '';
@@ -414,8 +416,8 @@ export function createDiploListHud(config: DiploListHudConfig): DiploListHudApi 
       const hint = document.createElement('div');
       hint.className = 'dl-hint';
       hint.textContent = listFilter === 'war'
-        ? 'Lista wrogów — kliknij państwo, aby otworzyć audiencję. Esc — zamknij.'
-        : 'Kliknij cywilizację, aby otworzyć audiencję. Esc — powrót. Ponowne uścisk dłoni w toolbarze — zamknij listę.';
+        ? t('dlhd-lista-wrogow-kliknij-panstwo')
+        : t('dlhd-kliknij-cywilizacje-aby-otworz');
       scroll.appendChild(hint);
     }
 
@@ -530,9 +532,9 @@ export function diploListEntryFromRelation(rel: {
     kolorHex: rel.kolorHex,
     relationRows: (rel.warPartnerNames !== undefined || rel.alliancePartnerNames !== undefined || rel.dealPartnerNames !== undefined)
       ? [
-          { label: 'Wojny', names: rel.warPartnerNames ?? [] },
-          { label: 'Sojusze', names: rel.alliancePartnerNames ?? [] },
-          { label: 'Handel', names: rel.dealPartnerNames ?? [] },
+          { label: t('dlhd-wojny'), names: rel.warPartnerNames ?? [] },
+          { label: t('dlhd-sojusze'), names: rel.alliancePartnerNames ?? [] },
+          { label: t('dlhd-handel'), names: rel.dealPartnerNames ?? [] },
         ]
       : undefined,
   };

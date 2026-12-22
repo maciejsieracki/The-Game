@@ -11,6 +11,8 @@ import type { WealthParamsDto } from '../../viewmodel/types';
 import { el, appendDetailSection, appendDetailAlgo, gridDetailRow } from './k01b-dom';
 import { appendDetailGrid, appendDetailFormula } from './k03-detail';
 import { HANDEL_ZAMOZNOSC_LABEL, signed, tury } from './k01a-fundament';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Wejscia karty Zamożność (wszystko z silnika, K04C-Z4). */
 export interface ZamoznoscCardInputK {
@@ -52,8 +54,8 @@ export function buildZamoznoscDetailCardK(i: ZamoznoscCardInputK): HTMLDivElemen
   const { poziom, pula, cap, prog, atCap, epoch, zamIn, etaW } = i;
   const mnoz = i.mnoznik;
   const szcz = i.zadowolenie;
-  const daninaLbl = i.daninaLbl;
-  const daninaLblGen = i.daninaLblGen;
+  const daninaLbl = valueLabel(i.daninaLbl);
+  const daninaLblGen = valueLabel(i.daninaLblGen);
   const rown = i.rownowaga;
   const pctSpol = i.procentLuksus;
   const miastoMoney = i.pieniadzMiasta;
@@ -62,96 +64,96 @@ export function buildZamoznoscDetailCardK(i: ZamoznoscCardInputK): HTMLDivElemen
 
   const card = el('div', 'detail-card wealth-detail-card');
   const head = el('div', 'dc-h');
-  head.innerHTML = '<span>Zamożność — ściąga</span>';
+  head.innerHTML = /*q'*/`<span>${t('k04c-zamoznosc-zamoznosc-sciaga')}</span>`;
   card.appendChild(head);
 
   const summary = el('div', 'dc-summary muted');
   summary.style.cssText = 'font-size:0.88em;margin-bottom:0.35em;';
   summary.textContent = atCap
-    ? `W${poziom} · MAX (epoka ${epoch}) · ×Skarb ${mnoz.toFixed(2)}`
-    : `W${poziom} · pula ${Math.round(pula)} / ${Math.round(prog)} · ×Skarb ${mnoz.toFixed(2)}`;
+    ? `${t('k04c-zamoznosc-w-poziom-max-epoka', { poziom: String(poziom), epoch: String(epoch) })} ${mnoz.toFixed(2)}`
+    : `${t('k04c-zamoznosc-w-poziom-pula-pula', { poziom: String(poziom), pula: String(Math.round(pula)), prog: String(Math.round(prog)) })} ${mnoz.toFixed(2)}`;
   card.appendChild(summary);
 
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Pasek w panelu pokazuje tylko postęp puli do następnego poziomu W — jak spichlerz dla wzrostu ludności. ' +
-    `Część ${daninaLblGen} (suwak Zamożność) trafia do puli; wyższy W mnoży pieniądze do skarbca, ale utrzymanie W też kosztuje.`;
+    /*q'*/`${t('k04c-zamoznosc-pasek-w-panelu-pokazuje')} ` +
+    `${t('k04c-zamoznosc-czesc-daninalblgen-suwak-zamoz', { daninaLblGen: String(daninaLblGen) })}`;
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co oznaczają liczby');
+  appendDetailSection(card, t('k04c-zamoznosc-co-oznaczaja-liczby'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Pasek (główny widok)', atCap
-    ? 'Pełny — osiągnięto max W w tej epoce'
-    : `${Math.round(pula)} / ${Math.round(prog)} — ile zebrano z puli potrzebnej do W${poziom + 1}`);
-  gridDetailRow(g0, 'W (poziom Wealth)', `W${poziom} — poziom zamożności obywateli (max W${cap} w epoce ${epoch}). Wyższe W = bogatsze miasto i bonus do szczęścia co 10 poziomów.`);
-  gridDetailRow(g0, '×Skarb (mnożnik)', `×${mnoz.toFixed(2)} — ile razy mnożony jest strumień pieniędzy do skarbca przy obecnym W. W1 = ×1,00 (bez bonusu); każdy kolejny poziom W podnosi mnożnik.`);
-  gridDetailRow(g0, 'Próg awansu', atCap
-    ? 'Brak — cap epoki'
-    : `${Math.round(prog)} 💰 w puli → awans na W${poziom + 1} (zostaje ${Math.round(p.zachowaniePoAwansie * 100)}% puli)`);
+  gridDetailRow(g0, t('k04c-zamoznosc-pasek-glowny-widok'), atCap
+    ? t('k04c-zamoznosc-pelny-osiagnieto-max-w')
+    : `${Math.round(pula)} ${t('k04c-zamoznosc-prog-ile-zebrano-z', { prog: String(Math.round(prog)) })}${poziom + 1}`);
+  gridDetailRow(g0, t('k04c-zamoznosc-w-poziom-wealth'), `${t('k04c-zamoznosc-w-poziom-poziom-zamoznosci', { poziom: String(poziom), cap: String(cap), epoch: String(epoch) })}`);
+  gridDetailRow(g0, t('k04c-zamoznosc-skarb-mnoznik'), `${t('k04c-zamoznosc-mnoz-ile-razy-mnozony', { mnoz: String(mnoz.toFixed(2)) })}`);
+  gridDetailRow(g0, t('k04c-zamoznosc-prog-awansu'), atCap
+    ? t('k04c-zamoznosc-brak-cap-epoki')
+    : `${Math.round(prog)} 💰 ${t('k04c-zamoznosc-w-puli-awans-na', { poziom: String(poziom + 1), zachowaniePoAwan: String(Math.round(p.zachowaniePoAwansie * 100)) })}`);
 
-  appendDetailSection(card, 'Stan miasta');
+  appendDetailSection(card, t('k04c-zamoznosc-stan-miasta'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Poziom W', `W${poziom} (max W${cap} w epoce ${epoch})`);
-  gridDetailRow(g1, 'Pula zamożności', `${Math.round(pula)} / ${Math.round(prog)} do W${Math.min(cap, poziom + 1)}`);
-  gridDetailRow(g1, 'Postęp paska', atCap
-    ? 'Maks. poziom zamożności w tej epoce'
+  gridDetailRow(g1, t('k04c-zamoznosc-poziom-w'), `${t('k04c-zamoznosc-w-poziom-max-w', { poziom: String(poziom), cap: String(cap), epoch: String(epoch) })}`);
+  gridDetailRow(g1, t('k04c-zamoznosc-pula-zamoznosci'), `${Math.round(pula)} ${t('k04c-zamoznosc-prog-do-w', { prog: String(Math.round(prog)) })}${Math.min(cap, poziom + 1)}`);
+  gridDetailRow(g1, t('k04c-zamoznosc-postep-paska'), atCap
+    ? t('k04c-zamoznosc-maks-poziom-zamoznosci-w')
     : `→ W${poziom + 1}: ${Math.round(pula)} / ${Math.round(prog)} (${Math.round(prog > 0 ? (pula / prog) * 100 : 0)}%)`);
-  gridDetailRow(g1, 'Mnożnik skarbca', `×${mnoz.toFixed(2).replace('.', ',')}`);
-  gridDetailRow(g1, 'Wpływ na szczęście', `${signed(szcz)} zadowolonych`);
-  gridDetailRow(g1, 'Kolejny poziom W', atCap
-    ? 'Maks. poziom w tej epoce'
+  gridDetailRow(g1, t('k04c-zamoznosc-mnoznik-skarbca'), `×${mnoz.toFixed(2).replace('.', ',')}`);
+  gridDetailRow(g1, t('k04c-zamoznosc-wplyw-na-szczescie'), `${signed(szcz)} ${t('k04c-zamoznosc-zadowolonych')}`);
+  gridDetailRow(g1, t('k04c-zamoznosc-kolejny-poziom-w'), atCap
+    ? t('k04c-zamoznosc-maks-poziom-w-tej')
     : (etaW != null
-      ? `W${poziom + 1} za ok. ${etaW} ${tury(etaW)} przy ~${zamIn} 💰/turę do puli (udział „Zamożność” w ${daninaLblGen})`
-      : 'Brak wpływu do puli — zwiększ udział „Zamożność” w podziale handlu'));
+      ? `${t('k04c-zamoznosc-w-poziom-za-ok', { poziom: String(poziom + 1), etaW: String(etaW), etaW2: String(tury(etaW)), zamIn: String(zamIn), daninaLblGen: String(daninaLblGen) })}`
+      : t('k04c-zamoznosc-brak-wplywu-do-puli')));
 
-  appendDetailSection(card, 'Wzory');
-  appendDetailFormula(card, `×Skarb = max(1, 1 + (W−1) × ${p.mnoznikNaPoziom})`);
-  appendDetailFormula(card, `Próg W(L→L+1) = ${p.progNaPoziom} × (L+1) × epoka`);
-  appendDetailFormula(card, 'Utrzymanie = rownowaga(W) × pieniądz_miasta');
-  appendDetailFormula(card, `Równowaga(W) = ${Math.round(p.utrzymanieBaza * 100)}% + (W/cap)×(${Math.round(p.utrzymaniePrzyCap * 100)}%−${Math.round(p.utrzymanieBaza * 100)}%)`);
+  appendDetailSection(card, t('k04c-zamoznosc-wzory'));
+  appendDetailFormula(card, `${t('k04c-zamoznosc-skarb-max-1-1', { mnoznikNaPoziom: String(p.mnoznikNaPoziom) })}`);
+  appendDetailFormula(card, `${t('k04c-zamoznosc-prog-w-l-l', { progNaPoziom: String(p.progNaPoziom) })}`);
+  appendDetailFormula(card, t('k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad'));
+  appendDetailFormula(card, `${t('k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w', { utrzymanieBaza: String(Math.round(p.utrzymanieBaza * 100)), utrzymaniePrzyCa: String(Math.round(p.utrzymaniePrzyCap * 100)), utrzymanieBaza2: String(Math.round(p.utrzymanieBaza * 100)) })}`);
 
-  appendDetailSection(card, 'Skąd bierze się pula');
+  appendDetailSection(card, t('k04c-zamoznosc-skad-bierze-sie-pula'));
   const g2 = appendDetailGrid(card);
-  gridDetailRow(g2, `Suwak ${HANDEL_ZAMOZNOSC_LABEL}`, `${pctSpol}% udziału ${daninaLblGen}`);
+  gridDetailRow(g2, `${t('k04c-zamoznosc-suwak')} ${valueLabel(HANDEL_ZAMOZNOSC_LABEL)}`, `${pctSpol}${t('k04c-zamoznosc-udzialu')} ${daninaLblGen}`);
   if (miastoMoney !== null) {
-    gridDetailRow(g2, 'Pieniądz miasta', `${signed(miastoMoney)} 💰`);
-    if (spolEst !== null) gridDetailRow(g2, '→ do puli zamożności', `~${signed(spolEst)}`);
-    if (utrzymEst !== null) gridDetailRow(g2, '→ koszt utrzymania W', `~${signed(utrzymEst)}`);
+    gridDetailRow(g2, t('k04c-zamoznosc-pieniadz-miasta'), `${signed(miastoMoney)} 💰`);
+    if (spolEst !== null) gridDetailRow(g2, /*q'*/`→ ${t('k04c-zamoznosc-do-puli-zamoznosci')}`, `~${signed(spolEst)}`);
+    if (utrzymEst !== null) gridDetailRow(g2, /*q'*/`→ ${t('k04c-zamoznosc-koszt-utrzymania-w')}`, `~${signed(utrzymEst)}`);
     if (spolEst !== null && utrzymEst !== null) {
       const net = spolEst - utrzymEst;
-      gridDetailRow(g2, 'Saldo puli', `${signed(net)} (${net >= 0 ? 'rośnie' : 'maleje'})`);
+      gridDetailRow(g2, t('k04c-zamoznosc-saldo-puli'), `${signed(net)} (${net >= 0 ? t('k04c-zamoznosc-rosnie') : t('k04c-zamoznosc-maleje')})`);
     }
   } else {
-    gridDetailRow(g2, 'Pieniądz miasta', '— (brak podglądu tury)');
+    gridDetailRow(g2, t('k04c-zamoznosc-pieniadz-miasta'), /*q'*/`— ${t('k04c-zamoznosc-brak-podgladu-tury')}`);
   }
 
-  appendDetailSection(card, 'Mechanika');
+  appendDetailSection(card, t('k04c-zamoznosc-mechanika'));
   const g3 = appendDetailGrid(card);
-  gridDetailRow(g3, 'Awans', `Pula ≥ próg → W+1, zostaje ${Math.round(p.zachowaniePoAwansie * 100)}% puli`);
-  gridDetailRow(g3, 'Spadek', 'Gdy pula spadnie poniżej 0 → W−1 (bufor wyczerpany)');
-  gridDetailRow(g3, 'Równowaga W', `${Math.round(p.utrzymanieBaza * 100)}%→${Math.round(p.utrzymaniePrzyCap * 100)}% pieniędzy (W0→cap)`);
-  gridDetailRow(g3, 'Szczęście', `W=0: ${p.karaZero}; dalej floor(W × ${p.zadowolenieMax} / cap epoki) — max +${p.zadowolenieMax} w każdej epoce (cap ${cap})`);
+  gridDetailRow(g3, t('k04c-zamoznosc-awans'), `${t('k04c-zamoznosc-pula-prog-w-1', { zachowaniePoAwan: String(Math.round(p.zachowaniePoAwansie * 100)) })}`);
+  gridDetailRow(g3, t('k04c-zamoznosc-spadek'), t('k04c-zamoznosc-gdy-pula-spadnie-ponizej'));
+  gridDetailRow(g3, t('k04c-zamoznosc-rownowaga-w'), `${Math.round(p.utrzymanieBaza * 100)}${t('k04c-zamoznosc-utrzymanieprzyca-pieniedzy-w0', { utrzymaniePrzyCa: String(Math.round(p.utrzymaniePrzyCap * 100)) })}`);
+  gridDetailRow(g3, t('k04c-zamoznosc-szczescie'), `${t('k04c-zamoznosc-w-0-karazero-dalej', { karaZero: String(p.karaZero), zadowolenieMax: String(p.zadowolenieMax), zadowolenieMax2: String(p.zadowolenieMax), cap: String(cap) })}`);
 
-  appendDetailAlgo(card, 'Kolejność ticku zamożności', [
-    `Wejście: strumień z ${daninaLblGen} = floor(handelNetto × %${HANDEL_ZAMOZNOSC_LABEL}) — nie trafia do skarbca.`,
-    'Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.',
-    `Pula += wpływ z ${daninaLblGen} − utrzymanie. Gdy pula < 0 → pula=0 i W−1.`,
-    'Dopóki pula ≥ próg awansu i W < cap: W+1, pula −= próg, pula ×= zachowanie po awansie.',
-    'Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).',
+  appendDetailAlgo(card, t('k04c-zamoznosc-kolejnosc-ticku-zamoznosci'), [
+    `${t('k04c-zamoznosc-wejscie-strumien-z-daninalblge', { daninaLblGen: String(daninaLblGen), HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    t('k04c-zamoznosc-koszt-utrzymania-rownowaga-w'),
+    `${t('k04c-zamoznosc-pula-wplyw-z-daninalblgen', { daninaLblGen: String(daninaLblGen) })} < ${t('k04c-zamoznosc-0-pula-0-i')}`,
+    /*q'*/`${t('k04c-zamoznosc-dopoki-pula-prog-awansu')} < ${t('k04c-zamoznosc-cap-w-1-pula')}`,
+    t('k04c-zamoznosc-mnoznik-skarbca-rosnie-z'),
   ]);
 
-  appendDetailAlgo(card, 'Skąd bierze się wpływ do puli', [
-    `${daninaLbl} brutto z pól + bonus Targowiska → handelNetto (po korupcji, opcjonalnie ×Waluta).`,
-    `Podział ${daninaLblGen}: %${HANDEL_ZAMOZNOSC_LABEL} × handelNetto → wpływ do puli zamożności.`,
-    `Więcej % na Skarb = mniej ${HANDEL_ZAMOZNOSC_LABEL} = wolniejszy W, ale więcej 💰 od razu.`,
-    `Więcej % na ${HANDEL_ZAMOZNOSC_LABEL} = szybszy W, ale mniej gotówki — ×Skarb rośnie z opóźnieniem.`,
+  appendDetailAlgo(card, t('k04c-zamoznosc-skad-bierze-sie-wplyw'), [
+    `${daninaLbl} ${t('k04c-zamoznosc-brutto-z-pol-bonus')}`,
+    `${t('k04c-zamoznosc-podzial-daninalblgen-handel-za', { daninaLblGen: String(daninaLblGen), HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    `${t('k04c-zamoznosc-wiecej-na-skarb-mniej', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    `${t('k04c-zamoznosc-wiecej-na-handel-zamoznosc', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
   ]);
 
   const note = el('div', 'dc-note');
   note.textContent =
-    `Trade-off: więcej % na ${HANDEL_ZAMOZNOSC_LABEL} = wolniejszy skarbiec dziś, ale wyższe W jutro mnoży podatki. ` +
-    `Więcej % na Skarb = gotówka teraz, zamożność stoi w miejscu lub spada.`;
+    `${t('k04c-zamoznosc-trade-off-wiecej-na', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })} ` +
+    `${t('k04c-zamoznosc-wiecej-na-skarb-gotowka')}`;
   card.appendChild(note);
   return card;
 }

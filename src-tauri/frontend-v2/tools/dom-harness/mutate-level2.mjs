@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, basename } from 'node:path';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const pinDir = args[args.indexOf('--pin-dir') + 1];
@@ -85,14 +86,15 @@ for (const [name, rel, a, b] of MUTS) {
   run++;
   const p = resolve(ROOT, rel);
   const orig = readFileSync(p, 'utf8');
-  const count = orig.split(a).length - 1;
+  const source = pinnedBytes(Buffer.from(orig)).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
+  const count = source.split(a).length - 1;
   if (count !== 1) {
     console.log(`${name}: BŁĄD wzorzec występuje ${count}×`);
     missed++;
     continue;
   }
   try {
-    writeFileSync(p, orig.replace(a, b));
+    writeFileSync(p, source.replace(a, b));
     const r = spawnSync('node', ['tools/dom-harness/run-level2.mjs', '--pin-dir', pinDir, '--only', basename(rel)], { cwd: ROOT, encoding: 'utf8' });
     const summary = r.stdout.split('\n').find((l) => l.startsWith('dom-harness-level2:')) ?? r.stderr.slice(-300);
     const mods = r.stdout.split('\n').filter((l) => /różnice=[1-9]|asercje_v2=(\d+)\/(?!\1\b)\d+/.test(l)).map((l) => l.trim().split(/\s+/)[0]);

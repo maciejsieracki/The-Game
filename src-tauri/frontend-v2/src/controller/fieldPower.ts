@@ -11,12 +11,13 @@
 import type { FieldPowerDto } from '../viewmodel/types.ts';
 import type { EngineCommand, FieldPowerQueryDto, UnitFieldPowerDto } from './bridgeTypes.ts';
 import { getFieldPower } from './bridgeTypes.ts';
+import { LocalizedError } from './localizedError.ts';
 
-/** Błąd kontraktu `GetFieldPower` (zła kształt odpowiedzi, brakujące/obce id) — komunikat po polsku. */
-export class FieldPowerError extends Error {
+/** `GetFieldPower` contract error (wrong response shape, missing or foreign id); texts `err-field-power-*`. */
+export class FieldPowerError extends LocalizedError {
   readonly code = 'FIELD_POWER_INVALID';
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, textKey: string, textArgs: Record<string, string> = {}) {
+    super(message, textKey, textArgs);
     this.name = 'FieldPowerError';
   }
 }
@@ -33,17 +34,18 @@ function hasExactKeys(obj: Record<string, unknown>, keys: readonly string[]): bo
 
 function decodePower(raw: unknown, where: string): FieldPowerDto {
   if (!isRecord(raw) || !hasExactKeys(raw, ['attack', 'defense', 'total'])) {
-    throw new FieldPowerError(`fieldPower: ${where} musi mieć dokładnie pola attack, defense, total.`);
+    throw new FieldPowerError(`fieldPower: ${where} musi mieć dokładnie pola attack, defense, total.`, 'err-field-power-fields', { where });
   }
   const { attack, defense, total } = raw;
   for (const [name, v] of [['attack', attack], ['defense', defense], ['total', total]] as const) {
     if (typeof v !== 'number' || !Number.isFinite(v)) {
-      throw new FieldPowerError(`fieldPower: ${where}.${name} musi być skończoną liczbą, dostałem ${String(v)}.`);
+      throw new FieldPowerError(`fieldPower: ${where}.${name} musi być skończoną liczbą, dostałem ${String(v)}.`,
+        'err-field-power-finite', { where: `${where}.${name}`, value: String(v) });
     }
   }
   // Po pętli TS nie zawęża krotki; zawężenie jawne (bez rzutowania).
   if (typeof attack !== 'number' || typeof defense !== 'number' || typeof total !== 'number') {
-    throw new FieldPowerError(`fieldPower: ${where} ma nieliczbowe pole.`);
+    throw new FieldPowerError(`fieldPower: ${where} ma nieliczbowe pole.`, 'err-field-power-not-number', { where });
   }
   return { attack, defense, total };
 }
@@ -53,32 +55,35 @@ function decodePower(raw: unknown, where: string): FieldPowerDto {
  * (Rust D-DTO-5), bez nadmiarowych kluczy, wartości skończone. Rozbieżność = `FieldPowerError`.
  */
 export function decodeFieldPowerResponse(response: unknown, requestedIds: readonly number[]): FieldPowerQueryDto {
-  if (!isRecord(response)) throw new FieldPowerError('fieldPower: odpowiedź mostu nie jest obiektem.');
+  if (!isRecord(response)) throw new FieldPowerError('fieldPower: odpowiedź mostu nie jest obiektem.', 'err-field-power-not-object');
   const raw = response.fieldPower;
   if (raw === undefined) {
-    throw new FieldPowerError('fieldPower: odpowiedź mostu nie zawiera pola fieldPower (silnik bez GetFieldPower?).');
+    throw new FieldPowerError('fieldPower: odpowiedź mostu nie zawiera pola fieldPower (silnik bez GetFieldPower?).',
+      'err-field-power-missing');
   }
   if (!isRecord(raw) || !hasExactKeys(raw, ['units']) || !Array.isArray(raw.units)) {
-    throw new FieldPowerError('fieldPower: pole fieldPower musi mieć dokładnie tablicę units.');
+    throw new FieldPowerError('fieldPower: pole fieldPower musi mieć dokładnie tablicę units.', 'err-field-power-units');
   }
   const rawUnits: unknown[] = raw.units;
   if (rawUnits.length !== requestedIds.length) {
     throw new FieldPowerError(
       `fieldPower: żądano ${requestedIds.length} jednostek, silnik zwrócił ${rawUnits.length}.`,
+      'err-field-power-count', { asked: String(requestedIds.length), got: String(rawUnits.length) },
     );
   }
   const units: UnitFieldPowerDto[] = rawUnits.map((entry, i) => {
     const where = `units[${i}]`;
     if (!isRecord(entry) || !hasExactKeys(entry, ['unitId', 'power'])) {
-      throw new FieldPowerError(`fieldPower: ${where} musi mieć dokładnie pola unitId i power.`);
+      throw new FieldPowerError(`fieldPower: ${where} musi mieć dokładnie pola unitId i power.`, 'err-field-power-entry', { where });
     }
     const unitId = entry.unitId;
     if (typeof unitId !== 'number' || !Number.isSafeInteger(unitId) || unitId < 0) {
-      throw new FieldPowerError(`fieldPower: ${where}.unitId musi być nieujemną liczbą całkowitą.`);
+      throw new FieldPowerError(`fieldPower: ${where}.unitId musi być nieujemną liczbą całkowitą.`, 'err-field-power-unit-id', { where });
     }
     if (unitId !== requestedIds[i]) {
       throw new FieldPowerError(
         `fieldPower: ${where}.unitId=${unitId}, oczekiwano ${String(requestedIds[i])} (kolejność żądania).`,
+        'err-field-power-order', { where, got: String(unitId), expected: String(requestedIds[i]) },
       );
     }
     return { unitId, power: decodePower(entry.power, `${where}.power`) };
@@ -104,6 +109,8 @@ export async function fetchFieldPower(deps: FieldPowerDeps, unitIds: readonly nu
 /** Moc pola jednej jednostki; brak wpisu = `FieldPowerError` (nie zwracamy zer). */
 export function fieldPowerOf(query: FieldPowerQueryDto, unitId: number): FieldPowerDto {
   const entry = query.units.find((u) => u.unitId === unitId);
-  if (!entry) throw new FieldPowerError(`fieldPower: brak wpisu dla jednostki ${unitId}.`);
+  if (!entry) {
+    throw new FieldPowerError(`fieldPower: brak wpisu dla jednostki ${unitId}.`, 'err-field-power-no-entry', { id: String(unitId) });
+  }
   return entry.power;
 }

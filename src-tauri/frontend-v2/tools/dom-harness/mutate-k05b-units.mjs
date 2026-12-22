@@ -18,6 +18,10 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -148,7 +152,7 @@ let survived = [];
 let errors = [];
 for (const [id, file, from, to] of selected) {
   const src = readFileSync(join(CITY, file), 'utf8');
-  const n = src.split(from).length - 1;
+  const n = asPinned(src, from).split(from).length - 1;
   if (n !== 1) {
     errors.push(`${id}: wzorzec występuje ${n} razy (oczekiwano 1)`);
     console.log(`BLAD ${id}: wzorzec występuje ${n} razy`);

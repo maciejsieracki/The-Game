@@ -10,6 +10,7 @@
  * Wyjście: 0 = zgodne, 1 = niezgodności, 2 = błąd użycia.
  */
 import { readFileSync, readdirSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PIN_TO_PORT_NAMES, codeEndLine } from './k07a-subs.mjs';
@@ -32,7 +33,7 @@ let blocks = 0;
 let mismatches = 0;
 let orphan = 0;
 for (const f of readdirSync(DIR).filter((n) => /^k07b-.*\.ts$/.test(n)).sort()) {
-  const lines = readFileSync(join(DIR, f), 'utf8').split(/\r?\n/);
+  const lines = pinnedBytes(readFileSync(join(DIR, f))).toString('utf8').split(/\r?\n/);
   for (let k = 0; k < lines.length; k++) {
     const m = /^\/\/ pin (?:edb8fb56|86d510c66|9b019a7d8) gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)$/.exec(lines[k]); // REPIN-UI-2-G r2: pin albo web
     if (!m) continue;

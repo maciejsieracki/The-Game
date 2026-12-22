@@ -53,6 +53,8 @@ type ImprovementKey = string;
 import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard } from './entityCards/renderer';
 import { technologyIdFromName } from './entityCards/registry';
 import type { EntityCardData, EntityCardAction } from './entityCards/types';
+import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 type TechRow = {
   Technologia: string;
@@ -97,7 +99,7 @@ const OVERLAY_ID = 'tech-discovery-notice';
 const SIDE_OVERLAY_ID = 'tech-discovery-notice-side';
 
 /** Etykieta epoki po numerze — ten sam wzorzec co EPOCH_LABEL w cityPanel.ts / EPOCH_ORDER w techTreeView.ts. */
-const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+const EPOCH_LABEL: Record<number, string> = { get 1() { return tx('tdne-kamien'); }, get 2() { return tx('tdne-braz'); }, get 3() { return tx('tdne-zelazo'); } };
 
 function esc(value: unknown): string {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -209,19 +211,19 @@ function buildActionItems(args: {
 }): string {
   const rows: string[] = [];
   if (args.resourceUnlocked) {
-    rows.push(actionItemRow('ok', 'Możesz teraz', `Sprawdź dostęp do surowca: ${args.resourceUnlocked}.`));
+    rows.push(actionItemRow('ok', tx('tdne-mozesz-teraz'), `${tx('tdne-sprawdz-dostep-do-surowca', { resourceUnlocked: String(args.resourceUnlocked) })}`));
   }
   if (args.buildingNames.length > 0) {
-    rows.push(actionItemRow('warn', 'Najpierw spełnij', `Zbuduj ${args.buildingNames.join(' lub ')}, jeśli spełniasz ich wymagania.`));
+    rows.push(actionItemRow('warn', tx('tdne-najpierw-spelnij'), `${tx('tdne-zbuduj-buildingnames-jesli-spe', { buildingNames: String(args.buildingNames.join(/*q'*/` ${tx('tdne-lub')} `)) })}`));
   }
   if (args.improvementNames.length > 0) {
-    rows.push(actionItemRow('warn', 'Najpierw spełnij', `Przygotuj ${args.improvementNames.join(', ')} na odpowiednim złożu.`));
+    rows.push(actionItemRow('warn', tx('tdne-najpierw-spelnij'), `${tx('tdne-przygotuj-improvementnames-na', { improvementNames: String(args.improvementNames.join(', ')) })}`));
   }
   if (args.nextTechCount > 0) {
-    rows.push(actionItemRow('ok', 'Możesz teraz', 'Wybierz dalszy kierunek badań, jeśli pozostałe wymagania są spełnione.'));
+    rows.push(actionItemRow('ok', tx('tdne-mozesz-teraz'), tx('tdne-wybierz-dalszy-kierunek-badan')));
   }
   if (rows.length === 0) return '';
-  rows.push(actionItemRow('muted', 'Nie oznacza', 'Odkrycie nie buduje automatycznie budynków ani ulepszeń i nie dodaje zapasu surowców.'));
+  rows.push(actionItemRow('muted', tx('tdne-nie-oznacza'), tx('tdne-odkrycie-nie-buduje-automatycz')));
   return rows.join('');
 }
 
@@ -366,18 +368,18 @@ function buildBody(tech: TechRow): { html: string } {
     nextTechCount: nextTechRows.length,
   });
   const actionsSection = accordionSection({
-    key: 'actions', title: 'Co możesz teraz zrobić', count: actionsHtml === '' ? 0 : 1,
+    key: 'actions', title: tx('tdne-co-mozesz-teraz-zrobic'), count: actionsHtml === '' ? 0 : 1,
     openDefault: true, bodyHtml: actionsHtml, highlighted: true,
   });
 
   const buildingsBody = buildings.map(b => unlockItemRow({
     icon: buildingIconSvg(undefined, b.id),
     title: b.nazwa ?? b.id,
-    meta: [tech.Epoka ? `Epoka ${tech.Epoka === 'Kamień' ? 'Kamienia' : tech.Epoka}` : null, b.wymagania ?? (buildingEffectText(b) || null)]
+    meta: [tech.Epoka ? `${tx('tdne-epoka')} ${tech.Epoka === 'Kamień' ? tx('tdne-kamienia') : valueLabel(tech.Epoka)}` : null, b.wymagania ?? (buildingEffectText(b) || null)]
       .filter(Boolean).join(' · ') || undefined,
   })).join('');
   const buildingsSection = accordionSection({
-    key: 'buildings', title: 'Budynki', count: buildings.length, openDefault: true, bodyHtml: buildingsBody,
+    key: 'buildings', title: tx('tdne-budynki'), count: buildings.length, openDefault: true, bodyHtml: buildingsBody,
   });
 
   const UNIT_PREVIEW = 3;
@@ -390,12 +392,12 @@ function buildBody(tech: TechRow): { html: string } {
   const unitsBody = unitRows.slice(0, UNIT_PREVIEW).join('')
     + (hiddenUnits > 0
       ? `<button type="button" class="tdn-more" data-more="units">`
-        + `<span>Pokaż pozostałe ${hiddenUnits} ${pluralPl(hiddenUnits, 'jednostkę', 'jednostki', 'jednostek')}</span>`
+        + `<span>${tx('tdne-pokaz-pozostale')} ${hiddenUnits} ${pluralPl(hiddenUnits, tx('tdne-jednostke'), tx('tdne-jednostki'), tx('tdne-jednostek'))}</span>`
         + `<span aria-hidden="true">▾</span></button>`
         + `<div class="tdn-more-rest" hidden>${unitRows.slice(UNIT_PREVIEW).join('')}</div>`
       : '');
   const unitsSection = accordionSection({
-    key: 'units', title: 'Jednostki', count: units.length, openDefault: true, bodyHtml: unitsBody,
+    key: 'units', title: tx('tdne-jednostki-2'), count: units.length, openDefault: true, bodyHtml: unitsBody,
   });
 
   const improvementsBody = improvementNames.map(name => unlockItemRow({
@@ -403,15 +405,15 @@ function buildBody(tech: TechRow): { html: string } {
     title: name,
   })).join('');
   const improvementsSection = accordionSection({
-    key: 'improvements', title: 'Ulepszenia terenu', count: improvementNames.length,
+    key: 'improvements', title: tx('tdne-ulepszenia-terenu'), count: improvementNames.length,
     openDefault: false, bodyHtml: improvementsBody,
   });
 
   const nextTechsBody = nextTechRows.map(t => {
     const otherPrereqs = list(t['Wymaga (prereq)']).filter(name => name !== tech.Technologia);
     const sub = otherPrereqs.length === 0
-      ? badge('ok', 'Możesz badać')
-      : `<span class="tdn-next-sub">Wymaga też: ${esc(otherPrereqs.join(', '))}</span>`;
+      ? badge('ok', tx('tdne-mozesz-badac'))
+      : `<span class="tdn-next-sub">${tx('tdne-wymaga-tez')} ${esc(otherPrereqs.join(', '))}</span>`;
     return `<div class="tdn-next">${iconTile(techIconSvg(t.Technologia, 14), 14)}`
       + `<span class="tdn-next-body"><span class="tdn-next-name">${esc(t.Technologia)}</span>`
       + (otherPrereqs.length > 0 ? sub : '')
@@ -420,7 +422,7 @@ function buildBody(tech: TechRow): { html: string } {
       + `</div>`;
   }).join('');
   const nextTechsSection = accordionSection({
-    key: 'next', title: 'Kolejne technologie', count: nextTechRows.length, openDefault: true, bodyHtml: nextTechsBody,
+    key: 'next', title: tx('tdne-kolejne-technologie'), count: nextTechRows.length, openDefault: true, bodyHtml: nextTechsBody,
   });
 
   const econRows: string[] = [];
@@ -430,20 +432,20 @@ function buildBody(tech: TechRow): { html: string } {
     if (b.utrzymanie != null) {
       econRows.push(unlockItemRow({
         icon: buildingIconSvg(undefined, b.id),
-        title: `${b.nazwa ?? b.id} — utrzymanie`,
-        meta: `${b.utrzymanie} złota na turę`,
+        title: `${b.nazwa ?? b.id} — ${tx('tdne-utrzymanie')}`,
+        meta: `${b.utrzymanie} ${tx('tdne-zlota-na-ture')}`,
       }));
     }
   }
   if (resourceUnlocked) {
-    econRows.push(unlockItemRow({ icon: null, title: 'Dostęp do surowca', meta: resourceUnlocked }));
+    econRows.push(unlockItemRow({ icon: null, title: tx('tdne-dostep-do-surowca'), meta: resourceUnlocked }));
   }
   const econSection = accordionSection({
-    key: 'econ', title: 'Zmiany ekonomiczne', count: econRows.length, openDefault: false, bodyHtml: econRows.join(''),
+    key: 'econ', title: tx('tdne-zmiany-ekonomiczne'), count: econRows.length, openDefault: false, bodyHtml: econRows.join(''),
   });
 
   const reqSection = requirements.length === 0 ? '' : `<div class="tdn-req">`
-    + `<div class="tdn-req-head"><span>Wymagania</span><span>${requirements.length} · spełnione</span></div>`
+    + `<div class="tdn-req-head"><span>${tx('tdne-wymagania')}</span><span>${requirements.length} · ${tx('tdne-spelnione')}</span></div>`
     + `<div class="tdn-req-body">${requirements.map(r => `<span class="tdn-req-pill">${esc(r)} <b>✓</b></span>`).join('')}</div>`
     + `</div>`;
 
@@ -451,7 +453,7 @@ function buildBody(tech: TechRow): { html: string } {
     .filter(Boolean).join('');
 
   if (sections === '' && reqSection === '') {
-    return { html: `<div class="tdn-empty">Ta technologia nie odblokowuje bezpośrednio nowych elementów.</div>` };
+    return { html: `<div class="tdn-empty">${tx('tdne-ta-technologia-nie-odblokowuje')}</div>` };
   }
   return { html: sections + reqSection };
 }
@@ -528,11 +530,11 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   const isEraAdvance = kind === 'era';
   const isPreview = kind === 'preview';
   const kick = isPreview
-    ? 'Podgląd technologii'
+    ? tx('tdne-podglad-technologii')
     : isEraAdvance
-    ? `Awans do epoki ${EPOCH_LABEL[opts.eraIndex] ?? opts.eraIndex}`
-    : 'Ukończono badania';
-  const statusWord = isPreview ? 'Informacja' : 'Ukończona';
+    ? `${tx('tdne-awans-do-epoki')} ${EPOCH_LABEL[opts.eraIndex] ?? opts.eraIndex}`
+    : tx('tdne-ukonczono-badania');
+  const statusWord = isPreview ? tx('tdne-informacja') : tx('tdne-ukonczona');
   /* P-TECHDISCOVERY-BADGE-DUPLIKAT-NACHODZENIE-Q1 — dla ZWYKŁEGO odkrycia (kind:'completion',
    * jedyna gałąź, która nie jest ani awansem epoki, ani podglądem) `kick` i `statusWord`
    * mówiły DOKŁADNIE to samo: „Ukończono badania" + „Ukończona" jako dwie osobne odznaki obok
@@ -546,11 +548,11 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   const milestoneEpoch = typeof tech.awansDoEpoki === 'number'
     ? (EPOCH_LABEL[tech.awansDoEpoki] ?? String(tech.awansDoEpoki)) : null;
   const metaParts = [
-    tech.Epoka ? `Epoka ${tech.Epoka}` : null,
-    tech.Poziom != null ? `Poziom ${tech.Poziom}` : null,
+    tech.Epoka ? `${tx('tdne-epoka')} ${valueLabel(tech.Epoka)}` : null,
+    tech.Poziom != null ? `${tx('tdne-poziom')} ${tech.Poziom}` : null,
   ].filter((x): x is string => !!x);
-  if (milestoneEpoch) metaParts.push(`Kamień milowy — awans do epoki ${milestoneEpoch}`);
-  if (isPreview) metaParts.push('Kliknięcie otwiera kartę podglądu — wybór badania jest osobną akcją.');
+  if (milestoneEpoch) metaParts.push(`${tx('tdne-kamien-milowy-awans-do')} ${milestoneEpoch}`);
+  if (isPreview) metaParts.push(tx('tdne-klikniecie-otwiera-karte-podgl'));
   const subtitleText = metaParts.join(' · ');
 
   const id = technologyIdFromName(tech.Technologia);
@@ -595,13 +597,13 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   const actions: EntityCardAction[] = [];
   if (opts.onStartResearch) {
     actions.push({
-      id: 'research', label: 'Rozpocznij badanie', kind: 'primary',
+      id: 'research', label: tx('tdne-rozpocznij-badanie'), kind: 'primary',
       onClick: () => { opts.onStartResearch?.(); close(); },
     });
   }
   if (opts.onOpenTree) {
     actions.push({
-      id: 'tree', label: 'Otwórz drzewo', kind: actions.length > 0 ? 'secondary' : 'primary',
+      id: 'tree', label: tx('tdne-otworz-drzewo'), kind: actions.length > 0 ? 'secondary' : 'primary',
       onClick: () => { opts.onOpenTree?.(); close(); },
     });
   }
@@ -616,7 +618,7 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
 
   const card = renderEntityCard(finalData);
   card.classList.add('tdn-entity-card-v2');
-  addTdnCloseButton(card, 'Zamknij kartę technologii', close);
+  addTdnCloseButton(card, tx('tdne-zamknij-karte-technologii'), close);
 
   host.innerHTML = `<div class="tdn-back"></div><div class="tdn-stage"></div>`;
   host.querySelector('.tdn-back')?.addEventListener('click', close);
@@ -635,7 +637,7 @@ function addTdnCloseButton(card: HTMLElement, ariaLabel: string, onClose: () => 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'tdn-entity-close';
-  closeBtn.title = 'Zamknij (Esc)';
+  closeBtn.title = tx('tdne-zamknij-esc');
   closeBtn.setAttribute('aria-label', ariaLabel);
   closeBtn.textContent = '✕';
   closeBtn.addEventListener('click', (e) => { e.stopPropagation(); onClose(); });
@@ -719,7 +721,7 @@ function openEntityCardBeside(
   const sideCard = renderEntityCard(data);
   sideCard.classList.add('tdn-side-card');
   const closeSide = (): void => { popOverlay(SIDE_OVERLAY_ID); closeTdnSideCard(host); };
-  addTdnCloseButton(sideCard, 'Zamknij kartę: ' + data.title, closeSide);
+  addTdnCloseButton(sideCard, /*q'*/`${tx('tdne-zamknij-karte')} ` + data.title, closeSide);
   stage.appendChild(sideCard);
   host.classList.add('tdn-has-side');
   // Link krzyżowy Z KARTY SATELITY podmienia satelitę (nadal DWIE karty widoczne),
@@ -886,33 +888,33 @@ function _legacyShowTechDiscoveryNotice(tech: TechRow, opts: ShowTechDiscoveryNo
   const isEraAdvance = kind === 'era';
   const isPreview = kind === 'preview';
   const kick = isPreview
-    ? 'Podgląd technologii'
+    ? tx('tdne-podglad-technologii')
     : isEraAdvance
-    ? `Awans do epoki ${esc(EPOCH_LABEL[opts.eraIndex] ?? opts.eraIndex)}`
-    : 'Ukończono badania';
+    ? `${tx('tdne-awans-do-epoki')} ${esc(EPOCH_LABEL[opts.eraIndex] ?? opts.eraIndex)}`
+    : tx('tdne-ukonczono-badania');
   const milestoneEpoch = typeof tech.awansDoEpoki === 'number' ? (EPOCH_LABEL[tech.awansDoEpoki] ?? String(tech.awansDoEpoki)) : null;
   const metaParts = [
-    tech.Epoka ? `Epoka ${tech.Epoka}` : null,
-    tech.Poziom != null ? `Poziom ${tech.Poziom}` : null,
+    tech.Epoka ? `${tx('tdne-epoka')} ${valueLabel(tech.Epoka)}` : null,
+    tech.Poziom != null ? `${tx('tdne-poziom')} ${tech.Poziom}` : null,
   ].filter((x): x is string => !!x).map(x => `<span>${esc(x)}</span>`);
   if (milestoneEpoch) {
-    metaParts.push(`<span class="tdn-milestone">Kamień milowy — awans do epoki ${esc(milestoneEpoch)}</span>`);
+    metaParts.push(`<span class="tdn-milestone">${tx('tdne-kamien-milowy-awans-do')} ${esc(milestoneEpoch)}</span>`);
   }
   const icon = techIconSvg(tech.Technologia, 28);
   const { html: bodyHtml } = buildBody(tech);
   host.innerHTML = `<div class="tdn-back"></div><article class="tdn-card" role="dialog" aria-modal="true"
-    aria-label="Odkryta technologia"><header class="tdn-head">
+    aria-label="${tx('tdne-odkryta-technologia')}"><header class="tdn-head">
     <span class="tdn-medallion">${icon ?? ''}</span>
     <span class="tdn-headtext">
-      <span class="tdn-kickrow"><span class="tdn-kick">${kick}</span><span class="tdn-status-dot"></span><span class="tdn-status">${isPreview ? 'Informacja' : 'Ukończona'}</span></span>
+      <span class="tdn-kickrow"><span class="tdn-kick">${kick}</span><span class="tdn-status-dot"></span><span class="tdn-status">${isPreview ? tx('tdne-informacja') : tx('tdne-ukonczona')}</span></span>
       <h2>${esc(tech.Technologia)}</h2>
       <span class="tdn-meta">${metaParts.join('')}</span>
     </span>
-    <button type="button" class="tdn-close" data-act="close" title="Zamknij (Esc)" aria-label="Zamknij kartę technologii">✕</button>
+    <button type="button" class="tdn-close" data-act="close" title="${tx('tdne-zamknij-esc')}" aria-label="${tx('tdne-zamknij-karte-technologii')}">✕</button>
     </header>
     <div class="tdn-scroll">${bodyHtml}</div>
-    ${isPreview ? `<div class="tdn-preview-hint" style="color:#b7c9df;font-size:.78rem;padding:.55rem .9rem;border-top:1px solid rgba(232,216,138,.18);">Kliknięcie otwiera kartę podglądu. Wybór badania jest osobną akcją.</div>` : ''}
-    ${(opts.onOpenTree || opts.onStartResearch) ? `<footer class="tdn-foot">${opts.onStartResearch ? `<button type="button" class="tdn-tree-btn" data-act="research">Rozpocznij badanie</button>` : ''}${opts.onOpenTree ? `<button type="button" class="tdn-tree-btn" data-act="tree">Otwórz drzewo</button>` : ''}</footer>` : ''}
+    ${isPreview ? `<div class="tdn-preview-hint" style="color:#b7c9df;font-size:.78rem;padding:.55rem .9rem;border-top:1px solid rgba(232,216,138,.18);">${tx('tdne-klikniecie-otwiera-karte-podgl-2')}</div>` : ''}
+    ${(opts.onOpenTree || opts.onStartResearch) ? `<footer class="tdn-foot">${opts.onStartResearch ? `<button type="button" class="tdn-tree-btn" data-act="research">${tx('tdne-rozpocznij-badanie')}</button>` : ''}${opts.onOpenTree ? `<button type="button" class="tdn-tree-btn" data-act="tree">${tx('tdne-otworz-drzewo')}</button>` : ''}</footer>` : ''}
     </article>`;
   host.querySelector('.tdn-back')?.addEventListener('click', close);
   host.querySelector('[data-act="close"]')?.addEventListener('click', close);

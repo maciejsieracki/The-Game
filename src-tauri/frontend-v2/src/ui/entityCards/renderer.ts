@@ -25,6 +25,7 @@ import type {
   EntityCardDismiss,
   OpenEntityCardOptions,
 } from './types';
+import { t } from '../../i18n'; // i18n-overlay
 
 let overlaySeq = 0;
 
@@ -53,7 +54,7 @@ export function buildEntityCardData(kind: EntityKind, id: string, ctx: EntityCar
           medallion: {
             kind: 'unit3d',
             mount: (slot: HTMLElement) =>
-              mountUnitMiniPreview(slot, row, defaultOwnerColor(), 'Render 3D niedostępny w tym środowisku'),
+              mountUnitMiniPreview(slot, row, defaultOwnerColor(), t('rr-render-3d-niedostepny-w')),
           },
         };
       }
@@ -309,7 +310,7 @@ function buildSectionEl(
     });
     moreBtn = el('button', 'entity-card-more');
     moreBtn.type = 'button';
-    moreBtn.textContent = `Pokaż pozostałe ${hiddenRows.length}`;
+    moreBtn.textContent = `${t('rr-pokaz-pozostale')} ${hiddenRows.length}`;
     moreBtn.setAttribute('data-more-section', section.key);
   }
 
@@ -471,7 +472,7 @@ export function renderEntityCard(data: EntityCardData): HTMLElement {
     // wyglądem pasował do reszty sekcji karty mimo że to nie `<section>` z tablicy.
     const heading = el('h3', 'entity-card-section-heading');
     const headingLabel = el('span', 'entity-card-section-heading-label');
-    headingLabel.textContent = 'Rys historyczny';
+    headingLabel.textContent = t('rr-rys-historyczny');
     heading.appendChild(headingLabel);
     historia.appendChild(heading);
     const p = el('p', 'entity-card-historia-text');
@@ -498,7 +499,7 @@ export function renderEntityCard(data: EntityCardData): HTMLElement {
     const footer = el('div', 'entity-card-footer');
     const btn = el('button', 'entity-card-civpedia-link');
     btn.type = 'button';
-    btn.textContent = 'Więcej informacji (Civpedia)';
+    btn.textContent = t('rr-wiecej-informacji-civpedia');
     btn.setAttribute('data-civpedia-folder', link.folder);
     btn.setAttribute('data-civpedia-slug', link.slug);
     // P-ENTITYCARD-CIVPEDIA-KLIK-MARTWY-Q1 — do tego tematu na TYM przycisku kończyła się
@@ -526,8 +527,8 @@ export function renderEntityCard(data: EntityCardData): HTMLElement {
       }
       note.textContent =
         result === 'no-entry'
-          ? `Civpedia nie ma jeszcze hasła „${data.title}". Ten wpis czeka na napisanie.`
-          : 'Civpedia jest w tej chwili niedostępna — otwórz ją przyciskiem księgi na pasku narzędzi.';
+          ? `${t('rr-civpedia-nie-ma-jeszcze', { title: String(data.title) })}`
+          : t('rr-civpedia-jest-w-tej');
       note.hidden = false;
     });
     footer.appendChild(btn);

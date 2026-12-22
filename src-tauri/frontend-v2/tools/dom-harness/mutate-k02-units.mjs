@@ -10,6 +10,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const pinIdx = args.indexOf('--pin-dir');
@@ -72,15 +76,15 @@ const MUTS = [
 let failed = 0;
 try {
   for (const [name, before, after] of MUTS) {
-    const hits = FILES.filter((f) => originals[f].split(before).length - 1 > 0);
-    const n = FILES.reduce((acc, f) => acc + (originals[f].split(before).length - 1), 0);
+    const hits = FILES.filter((f) => asPinned(originals[f], before).split(before).length - 1 > 0);
+    const n = FILES.reduce((acc, f) => acc + (asPinned(originals[f], before).split(before).length - 1), 0);
     if (n !== 1) {
       console.log(`${name}: POMINIETA — wzorzec wystapil ${n}x (oczekiwano 1)`);
       failed++;
       continue;
     }
     const f = hits[0];
-    writeFileSync(resolve(ROOT, f), originals[f].replace(before, after));
+    writeFileSync(resolve(ROOT, f), asPinned(originals[f], before).replace(before, after));
     const r = spawnSync(process.execPath, [resolve(ROOT, 'tools/dom-harness/run-k02-units.mjs'), '--pin-dir', pinDir], { cwd: ROOT, encoding: 'utf8' });
     const detected = r.status === 1;
     console.log(`${name} [${f.split('/').pop()}]: ${detected ? 'WYKRYTA' : 'NIEWYKRYTA'} (EXIT harnessu=${r.status}) ${(r.stdout || '').split('\n')[0]}`);

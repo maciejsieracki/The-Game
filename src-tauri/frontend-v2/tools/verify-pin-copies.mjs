@@ -5,10 +5,13 @@
  * w chwili kopiowania). Bez gita w czasie działania — porównuje drzewo z manifestem.
  * Niezależne porównanie z gitem: tabela w `dyspozycje/rust-port/p5/P5-1-UI-SHELL-SKELETON.md`.
  *
+ * Pliki z tekstami przeniesionymi do Fluent są najpierw rozwijane (`i18n-overlay.mjs`): sha liczone z tekstu weba.
+ *
  * Użycie: node tools/verify-pin-copies.mjs   → EXIT 0 gdy wszystkie zgodne, 1 w p.p.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { pinnedBytes } from './i18n-overlay.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('./pin-manifest.json', import.meta.url), 'utf8'));
 const root = new URL('../', import.meta.url);
@@ -20,7 +23,7 @@ for (const f of manifest.files) {
     console.error(`BRAK ${f.path}`);
     continue;
   }
-  const sha = createHash('sha256').update(readFileSync(url)).digest('hex');
+  const sha = createHash('sha256').update(pinnedBytes(readFileSync(url))).digest('hex');
   if (sha !== f.sha256) {
     bad++;
     console.error(`RÓŻNY ${f.path} oczekiwano ${f.sha256} jest ${sha}`);

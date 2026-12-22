@@ -33,6 +33,7 @@
  * EXIT 2 ⇔ błąd samego harnessu (brak argumentów/plików pinu/pomiaru).
  */
 import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { join, resolve, dirname, relative } from 'node:path';
@@ -75,7 +76,7 @@ if (!existsSync(POMIAR)) {
   process.exit(2);
 }
 
-const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+const sha = (p) => createHash('sha256').update(pinnedBytes(readFileSync(p))).digest('hex');
 const trimBlank = (arr) => {
   const a = [...arr];
   while (a.length && a[0].trim() === '') a.shift();
@@ -101,7 +102,7 @@ const log = (...a) => console.log(...a);
 
 // ─── A, B: bloki i eksporty ─────────────────────────────────────────────────
 const MARK = new RegExp(`^// pin ${K_REV_RX} gra/src/ui/cityPanel\\.ts:(\\d+)-(\\d+)\\s*$`);
-const v2Lines = readFileSync(V2_FILE, 'utf8').split(/\r?\n/);
+const v2Lines = pinnedBytes(readFileSync(V2_FILE)).toString('utf8').split(/\r?\n/);
 /** Rewizja markerów portu (pin albo web po repinie UI-2-G); odniesienie = `--pin-dir`. */
 const PIN_ID = partitionRev([v2Lines.join('\n')]);
 // R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: także web 9b019a7d8 (K_REV_WEB3) — wybór S z pinu edb8fb56 przeniesiony mapą Myersa.
@@ -253,7 +254,7 @@ report.details.I = { v2Imports: v2Imp.size, pinImports: pinImp.size, importMisma
 
 // ─── D: zależności względne vs pin (ADAPTED = dozwolone DIFF z ID) ──────────
 const relImports = [...new Set(importSpecs.filter((s) => s.startsWith('.')))];
-const sha2 = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+const sha2 = (p) => createHash('sha256').update(pinnedBytes(readFileSync(p))).digest('hex');
 report.details.D = relImports.map((spec) => {
   const base = resolve(dirname(V2_FILE), spec);
   const v2p = [base + '.ts', join(base, 'index.ts'), base].find((p) => existsSync(p) && statSync(p).isFile()) ?? null;

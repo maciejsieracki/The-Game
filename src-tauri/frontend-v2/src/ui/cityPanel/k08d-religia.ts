@@ -20,6 +20,7 @@ import type { CityView } from './k01b-t';
 import { cfg, type City, type GameData } from './k05b-host';
 import { appendSectionTitleWithDetails } from './k08b-title';
 import { religiaSzPunkty, religiaXRelTop, resolveEmpireSnap } from './k08d-deps';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08D, partia k08d-religia.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
@@ -62,30 +63,30 @@ export function buildTopBarReligiaDetailCard(
   const share = empire.religionSharePct ?? relSt?.udzialPct ?? 0;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>🛕 Religia — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>🛕 ${t('k08d-religia-religia-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Religia państwowa to tożsamość cywilizacji. Duża liczba to wierni w imperium; dopisek to ile ten gród szerzy wiarę co turę.';
+    t('k08d-religia-religia-panstwowa-to-tozsamosc');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k08d-religia-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 🛕', `${relStock} — wierni „${relName}” w państwie`);
-  gridDetailRow(g0, 'Udział wiary', `${share}% ludności`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityRel)} — ten gród szerzy religię`);
-  gridDetailRow(g0, 'Imperium łącznie', `${signed(relRateEmp)}`);
+  gridDetailRow(g0, /*q'*/`${t('k08d-religia-duza-liczba')} 🛕`, `${relStock} — ${t('k08d-religia-wierni-relname-w-panstwie', { relName: String(relName) })}`);
+  gridDetailRow(g0, t('k08d-religia-udzial-wiary'), `${share}${t('k08d-religia-ludnosci')}`);
+  gridDetailRow(g0, t('k08d-religia-dopisek-x'), `${signed(cityRel)} — ${t('k08d-religia-ten-grod-szerzy-religie')}`);
+  gridDetailRow(g0, t('k08d-religia-imperium-lacznie'), `${signed(relRateEmp)}`);
 
-  appendDetailSection(card, 'Po co religia w grze');
+  appendDetailSection(card, t('k08d-religia-po-co-religia-w'));
   const g1 = appendDetailGrid(card);
   const xRelTop = religiaXRelTop(city.ownerId, data);
-  gridDetailRow(g1, 'Szczęście z wiary', `proporcjonalnie do udziału: 100% własnej +${xRelTop}, 50/50 = 0, 100% obcej −${xRelTop}`);
-  gridDetailRow(g1, 'Szerzenie', 'Sąsiednie miasta + Świątynia przyspieszają konwersję');
+  gridDetailRow(g1, t('k08d-religia-szczescie-z-wiary'), `${t('k08d-religia-proporcjonalnie-do-udzialu-100', { xRelTop: String(xRelTop) })}${xRelTop}`);
+  gridDetailRow(g1, t('k08d-religia-szerzenie'), t('k08d-religia-sasiednie-miasta-swiatynia-prz'));
 
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Prawa kolumna → ikona Religia.',
-    'Buduj Świątynię — więcej presji religijnej.',
-    'Podbój = stopniowa konwersja ku wierze właściciela.',
+  appendDetailAlgo(card, t('k08d-religia-gdzie-zarzadzac'), [
+    t('k08d-religia-prawa-kolumna-ikona-religia'),
+    t('k08d-religia-buduj-swiatynie-wiecej-presji'),
+    t('k08d-religia-podboj-stopniowa-konwersja-ku'),
   ]);
   return card;
 }
@@ -99,19 +100,19 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
 
   appendSectionTitleWithDetails(
     mount,
-    `<span>Religia</span>${relState ? '' : PH()}`,
+    `<span>${t('k08d-religia-religia')}</span>${relState ? '' : PH()}`,
     () => {
       if (view) return buildTopBarReligiaDetailCard(city, view, empire, data);
       const card = el('div', 'detail-card');
-      card.appendChild(el('div', 'dc-h', `<span>${cityPanelChipIconWrap('res-religion', 14)} Religia — szczegóły</span>`));
+      card.appendChild(el('div', 'dc-h', `<span>${cityPanelChipIconWrap('res-religion', 14)} ${t('k08d-religia-religia-szczegoly')}</span>`));
       if (relState) {
         const g = appendDetailGrid(card);
-        gridDetailRow(g, 'Dominująca', relState.dominujaca);
-        gridDetailRow(g, 'Udział', `${relState.udzialPct}%`);
+        gridDetailRow(g, t('k08d-religia-dominujaca'), relState.dominujaca);
+        gridDetailRow(g, t('k08d-religia-udzial'), `${relState.udzialPct}%`);
         const szPkt = religiaSzPunkty(relState.wplywSzczescie, city.ownerId);
-        gridDetailRow(g, 'Wpływ na Sz', `${szPkt >= 0 ? '+' : ''}${szPkt} pkt`);
+        gridDetailRow(g, t('k08d-religia-wplyw-na-sz'), `${szPkt >= 0 ? '+' : ''}${szPkt} ${t('k08d-religia-pkt')}`);
       } else {
-        card.appendChild(el('div', 'dc-note', 'Brak danych silnika (hak getReligionState).'));
+        card.appendChild(el('div', 'dc-note', t('k08d-religia-brak-danych-silnika-hak')));
       }
       return card;
     },
@@ -131,15 +132,15 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
     });
     relChips.push({
       icon: cityPanelChipIcon('chip-happiness', 14),
-      label: 'Sz',
+      label: t('sz-skrot'),
       value: `${relSzPkt >= 0 ? '+' : ''}${relSzPkt}`,
       cls: relSzPkt >= 0 ? 'green' : 'red',
-      title: 'Wpływ na szczęście (pkt tej epoki)',
+      title: t('k08d-religia-wplyw-na-szczescie-pkt'),
     });
     if (relState.przyrostWiernych != null) {
       relChips.push({
         icon: '✦',
-        label: 'Wierni',
+        label: t('k08d-religia-wierni'),
         value: `${signed(Math.round(relState.przyrostWiernych))}`,
         cls: relState.przyrostWiernych > 0 ? 'green' : 'muted',
       });
@@ -147,7 +148,7 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
   } else if (empire.stateReligion) {
     relChips.push({
       icon: cityPanelChipIcon('res-religion', 14),
-      label: 'Państwo',
+      label: t('k08d-religia-panstwo'),
       value: shortIndLabel(empire.stateReligion, 14),
       cls: 'gold',
     });
@@ -158,17 +159,17 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
     const stateNote = document.createElement('di' + 'v');
     stateNote.className = 'rsb';
     stateNote.innerHTML =
-      `<span class="muted">Religia państwa:</span> <span class="gold">${relState.stateReligion}</span>`;
+      `<span class="muted">${t('k08d-religia-religia-panstwa')}</span> <span class="gold">${relState.stateReligion}</span>`;
     mount.appendChild(stateNote);
   }
   if (relState?.sklad && relState.sklad.length > 0) {
     appendCompositionBlock(
       mount,
-      'Skład wyznawców',
+      t('k08d-religia-sklad-wyznawcow'),
       relState.sklad.map(s => ({
         label: s.name,
         pct: s.pct,
-        note: relState.stateReligion && s.name !== relState.stateReligion ? 'obca' : undefined,
+        note: relState.stateReligion && s.name !== relState.stateReligion ? t('k08d-religia-obca') : undefined,
       })),
     );
   }
@@ -176,18 +177,18 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
   const relLines: BreakdownLine[] = relState?.zrodla?.map(z => ({ label: z.nazwa, value: z.wartosc })) ?? [];
   if (relState) {
     if (relSzPkt !== 0 && !relLines.some(l => /szczęście/i.test(l.label))) {
-      relLines.push({ label: 'Wpływ na szczęście', value: relSzPkt });
+      relLines.push({ label: t('k08d-religia-wplyw-na-szczescie'), value: relSzPkt });
     }
     if (relState.przyrostWiernych != null && relState.przyrostWiernych !== 0
         && !relLines.some(l => /szerzenie/i.test(l.label))) {
-      relLines.push({ label: 'Szerzenie wiernych', value: relState.przyrostWiernych });
+      relLines.push({ label: t('k08d-religia-szerzenie-wiernych'), value: relState.przyrostWiernych });
     }
   }
   appendW4SignedBreakdownSections(
     mount,
-    pctSubheadHtml('res-religion', 'Religia — składniki'),
+    pctSubheadHtml('res-religion', t('k08d-religia-religia-skladniki')),
     relLines,
-    'Brak rozpisanych składników religii w tym mieście.',
+    t('k08d-religia-brak-rozpisanych-skladnikow-re'),
   );
 
   if (relState) {
@@ -195,7 +196,7 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
     sum.style.cssText = 'margin-top:0.35em;font-size:0.82em;display:flex;justify-content:space-between;align-items:center;gap:0.35em;flex-wrap:wrap;';
     const szCls = relSzPkt >= 0 ? 'green' : 'red';
     sum.innerHTML =
-      `<span style="color:#e8e0c8;">${relState.dominujaca} / kult państwa</span>` +
+      `<span style="color:#e8e0c8;">${relState.dominujaca} ${t('k08d-religia-kult-panstwa')}</span>` +
       `<span class="${szCls} val">${relState.udzialPct}% · ${relSzPkt >= 0 ? '+' : ''}${relSzPkt}</span>`;
     mount.appendChild(sum);
   }

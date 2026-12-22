@@ -13,6 +13,7 @@ import type {
   SocietyLineDto as SocietyLine,
 } from '../viewmodel/types';
 import { brandIconSvg } from './icons/brandAssets';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface OrderState {
   /** Legacy pkt szczęścia (kompat). */
@@ -117,7 +118,7 @@ const PLACEHOLDER: OrderState = {
   szPct: 58,
   prawPct: 42,
   porPct: 50,
-  bandLabel: 'Napięcie',
+  get bandLabel() { return t('opl-napiecie'); },
   tierUi: 1,
   progT1: 8,
   progT2: 4,
@@ -163,39 +164,39 @@ export function buildOrderSectionHtml(
 
   let html = opts?.skipTitle
     ? ''
-    : '<div class="' + pfx + 't">Porządek' + (isPh ? '<span class="' + pfx + 'ph">szacunek</span>' : '') + '</div>';
+    : '<div class="' + pfx + /*q'*/`t">${t('opl-porzadek')}` + (isPh ? '<span class="' + pfx + /*q'*/`ph">${t('opl-szacunek')}</span>` : '') + '</div>';
 
   if (usePct) {
-    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">Szczęście</span><span><b>' + Math.round(s.szPct ?? 0) + '%</b></span></div>';
+    html += '<div class="' + pfx + 'r"><span class="' + pfx + /*q'*/`l">${t('opl-szczescie')}</span><span><b>` + Math.round(s.szPct ?? 0) + '%</b></span></div>';
     html += orderBarHtml(s.szPct ?? 0, 100, 'var(--gold)', pfx + 'bar', pfx + 'fill');
     if (!opts?.skipLines) html += linesHtml(s.szLines, 6, pfx);
-    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">Prawo</span><span><b>' + Math.round(s.prawPct ?? 0) + '%</b></span></div>';
+    html += '<div class="' + pfx + 'r"><span class="' + pfx + /*q'*/`l">${t('opl-prawo')}</span><span><b>` + Math.round(s.prawPct ?? 0) + '%</b></span></div>';
     html += orderBarHtml(s.prawPct ?? 0, 100, 'var(--green)', pfx + 'bar', pfx + 'fill');
     if (!opts?.skipLines) html += linesHtml(s.prawLines, 6, pfx);
-    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">Porządek łącznie</span><span style="font-weight:700">' + Math.round(s.porPct ?? 0) + '%</span></div>';
+    html += '<div class="' + pfx + 'r"><span class="' + pfx + /*q'*/`l">${t('opl-porzadek-lacznie')}</span><span style="font-weight:700">` + Math.round(s.porPct ?? 0) + '%</span></div>';
     html += orderBarHtml(s.porPct ?? 0, 100, 'var(--gold)', pfx + 'bar', pfx + 'fill');
   } else {
     const scale = Math.max(s.szczescie + s.porzadek, s.progT1, s.progT2, 1);
-    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">' + brandIconSvg('chip-happiness', 16) + ' Szczęście</span><span>' + s.szczescie + '</span></div>';
+    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">' + brandIconSvg('chip-happiness', 16) + /*q'*/` ${t('opl-szczescie')}</span><span>` + s.szczescie + '</span></div>';
     html += orderBarHtml(s.szczescie, scale, 'var(--gold)', pfx + 'bar', pfx + 'fill');
-    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">' + brandIconSvg('cp-order', 16) + ' Prawo</span><span>' + s.porzadek + '</span></div>';
+    html += '<div class="' + pfx + 'r"><span class="' + pfx + 'l">' + brandIconSvg('cp-order', 16) + /*q'*/` ${t('opl-prawo')}</span><span>` + s.porzadek + '</span></div>';
     html += orderBarHtml(s.porzadek, scale, 'var(--green)', pfx + 'bar', pfx + 'fill');
   }
 
   if (s.revoltWarning && s.revoltGraceRemaining != null && s.revoltGraceRemaining > 0) {
-    html += '<div class="' + pfx + 'status crit">' + brandIconSvg('chip-warning', 16) + ' Grozi bunt! ' + s.revoltGraceRemaining + ' tur(y) na reakcję</div>';
+    html += '<div class="' + pfx + 'status crit">' + brandIconSvg('chip-warning', 16) + /*q'*/` ${t('opl-grozi-bunt')} ` + s.revoltGraceRemaining + /*q'*/` ${t('opl-tur-y-na-reakcje')}</div>`;
   } else if (s.rebelState) {
-    html += '<div class="' + pfx + 'status t2">Rebelia — miasto pod kontrolą rebeliantów</div>';
+    html += '<div class="' + pfx + /*q'*/`status t2">${t('opl-rebelia-miasto-pod-kontrola')}</div>`;
   } else if (tn === 0) {
-    html += '<div class="' + pfx + 'status ok">' + brandIconSvg('ui-check', 16) + ' ' + (s.bandLabel ?? 'Spokój') + '</div>';
+    html += '<div class="' + pfx + 'status ok">' + brandIconSvg('ui-check', 16) + ' ' + (s.bandLabel ?? t('opl-spokoj')) + '</div>';
   } else if (tn === 1) {
-    html += '<div class="' + pfx + 'status t1">' + brandIconSvg('chip-warning', 16) + ' ' + (s.bandLabel ?? 'Napięcie') + '</div>';
+    html += '<div class="' + pfx + 'status t1">' + brandIconSvg('chip-warning', 16) + ' ' + (s.bandLabel ?? t('opl-napiecie')) + '</div>';
   } else {
-    html += '<div class="' + pfx + 'status t2">' + brandIconSvg('chip-rebellion', 16) + ' ' + (s.bandLabel ?? 'Bunt') + '</div>';
+    html += '<div class="' + pfx + 'status t2">' + brandIconSvg('chip-rebellion', 16) + ' ' + (s.bandLabel ?? t('opl-bunt')) + '</div>';
   }
 
   if (!opts?.skipNote) {
-    html += '<div class="' + pfx + 'note">Szybkie działania: obniż podatki (Luksus) lub stacjonuj wojsko (Prawo).</div>';
+    html += '<div class="' + pfx + /*q'*/`note">${t('opl-szybkie-dzialania-obniz-podatk')}</div>`;
   }
   return html;
 }

@@ -27,6 +27,7 @@ import {
 } from './diplomacyDealDisplay';
 import { renderPnBalancePanelFromBasket, renderPnBalancePanelForTreaty } from './diplomacyAcceptanceBalance';
 import { proposalActionIdFromPayload } from './diplomacyNegotiationModal';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 // ─── P5.6: adaptery zapytań kontrolera (nazwy jak na pinie; liczy Rust) ──────
 const isCurrencyProposalForbiddenDuringWar = (proposalActionId: string, payload: CurrencyPayloadDto, atWar: boolean): boolean =>
@@ -87,24 +88,24 @@ let overlay: HTMLDivElement | null = null;
 let activeOnCancel: (() => void) | undefined;
 
 const TYP_LABELS: Record<WartoscPozycjaTyp, string> = {
-  zloto: 'Pieniądze (¤)',
-  praca: 'Praca',
-  zywnosc: 'Żywność (spichlerz)',
-  zloze: 'Dostęp do złoża (1 pole)',
-  tech: 'Technologia',
-  jednostka: 'Jednostka',
-  surowiec_boolean: 'Dostęp do surowca',
-  surowiec_ilosc: 'Surowiec (sztuki)',
-  miasto: 'Miasto (tylko pokój)',
+  get zloto() { return tx('dtbt-pieniadze'); },
+  get praca() { return tx('dtbt-praca'); },
+  get zywnosc() { return tx('dtbt-zywnosc-spichlerz'); },
+  get zloze() { return tx('dtbt-dostep-do-zloza-1'); },
+  get tech() { return tx('dtbt-technologia'); },
+  get jednostka() { return tx('dtbt-jednostka'); },
+  get surowiec_boolean() { return tx('dtbt-dostep-do-surowca'); },
+  get surowiec_ilosc() { return tx('dtbt-surowiec-sztuki'); },
+  get miasto() { return tx('dtbt-miasto-tylko-pokoj'); },
 };
 
 /** Krótkie etykiety chipów (te same ikony co HUD / magazyn). */
 const TYP_CHIP_LABELS: Partial<Record<WartoscPozycjaTyp, string>> = {
-  zloto: 'Pieniądze',
-  praca: 'Praca',
-  zywnosc: 'Żywność',
-  tech: 'Technologia',
-  surowiec_ilosc: 'Surowiec',
+  get zloto() { return tx('dtbt-pieniadze-2'); },
+  get praca() { return tx('dtbt-praca'); },
+  get zywnosc() { return tx('dtbt-zywnosc'); },
+  get tech() { return tx('dtbt-technologia'); },
+  get surowiec_ilosc() { return tx('dtbt-surowiec'); },
 };
 
 function cdbIconWrap(svg: string): string {
@@ -234,8 +235,8 @@ function sumBasketPn(
 function renderBasketItemValueHtml(item: DealBasketItemViewDto, fmtCtx: BasketItemFormatCtx): string {
   if (item.typ !== 'miasto') return renderBasketItemValueBaseHtml(item, fmtCtx);
   const name = item.cityLabel ?? item.id;
-  const pn = item.cityPn != null ? ' · ' + Math.round(item.cityPn) + ' PW' : '';
-  return '<span class="da-deal-amt">miasto: ' + esc(name) + pn + '</span><span class="da-deal-once">(pokój)</span>';
+  const pn = item.cityPn != null ? ' · ' + Math.round(item.cityPn) + /*q'*/` ${tx('dtbt-pw')}` : '';
+  return /*q'*/`<span class="da-deal-amt">${tx('dtbt-miasto')} ` + esc(name) + pn + /*q'*/`</span><span class="da-deal-once">${tx('dtbt-pokoj')}</span>`;
 }
 
 function ensureStyles(): void {
@@ -624,27 +625,27 @@ function treatySectionHtml(actionId: string, ctx: NegotiationModalContext, state
         + '" data-turns="' + t + '">' + t + '</button>',
       ).join('');
       const indefiniteSelected = state.turns <= 0 ? ' selected' : '';
-      body = '<label for="cdb-treaty-turns">Czas paktu</label>'
+      body = /*q'*/`<label for="cdb-treaty-turns">${tx('dtbt-czas-paktu')}</label>`
         + '<div class="cdb-chip-row cdb-turn-presets">' + turnChips
         + '<button type="button" class="cdb-chip cdb-chip-turn' + indefiniteSelected
-        + '" data-turns="0">Bezterminowy</button></div>'
+        + /*q'*/`" data-turns="0">${tx('dtbt-bezterminowy')}</button></div>`
         + qtyStepperHtml('cdb-treaty-turns', 'treaty', state.turns <= 0 ? 0 : state.turns, 0, 20)
-        + '<p class="cdb-sub">Ręcznie: 10–20 tur lub 0 = bezterminowy</p>'
+        + /*q'*/`<p class="cdb-sub">${tx('dtbt-recznie-10-20-tur')}</p>`
         + '<div class="cdb-penalty-box">'
-        + '<div class="cdb-penalty-title">Koszty / kary</div>'
-        + '<p class="cdb-sub" style="margin:0">Złamanie paktu: −30 Relacja, −20 Zaufanie</p>'
+        + /*q'*/`<div class="cdb-penalty-title">${tx('dtbt-koszty-kary')}</div>`
+        + /*q'*/`<p class="cdb-sub" style="margin:0">${tx('dtbt-zlamanie-paktu-30-relacja')}</p>`
         + '</div>';
       break;
     }
     case '3':
-      body = '<label>Typ sojuszu</label>'
+      body = /*q'*/`<label>${tx('dtbt-typ-sojuszu')}</label>`
         + '<select id="cdb-treaty-alliance" class="cdb-treaty-alliance">'
-        + '<option value="pelny"' + (state.allianceKind === 'pelny' ? ' selected' : '') + '>Sojusz wojskowy (wojna sojusznika = twoja)</option>'
-        + '<option value="defensywny"' + (state.allianceKind === 'defensywny' ? ' selected' : '') + '>Sojusz obronny (atak na sojusznika)</option>'
+        + '<option value="pelny"' + (state.allianceKind === 'pelny' ? ' selected' : '') + /*q'*/`>${tx('dtbt-sojusz-wojskowy-wojna-sojuszni')}</option>`
+        + '<option value="defensywny"' + (state.allianceKind === 'defensywny' ? ' selected' : '') + /*q'*/`>${tx('dtbt-sojusz-obronny-atak-na')}</option>`
         + '</select>'
         + '<div class="cdb-penalty-box">'
-        + '<div class="cdb-penalty-title">Koszty / kary</div>'
-        + '<p class="cdb-sub" style="margin:0">Zerwanie sojuszu / wojna z sojusznikiem: kary Relacji i Wiarygodności</p>'
+        + /*q'*/`<div class="cdb-penalty-title">${tx('dtbt-koszty-kary')}</div>`
+        + /*q'*/`<p class="cdb-sub" style="margin:0">${tx('dtbt-zerwanie-sojuszu-wojna-z')}</p>`
         + '</div>';
       break;
     case '4': {
@@ -667,45 +668,45 @@ function treatySectionHtml(actionId: string, ctx: NegotiationModalContext, state
       ).join('');
       const barbIndefiniteSelected = state.turns <= 0 ? ' selected' : '';
       const barbDurationSection = state.barbarianCooperation
-        ? '<label for="cdb-treaty-barbturns">Czas współpracy</label>'
+        ? /*q'*/`<label for="cdb-treaty-barbturns">${tx('dtbt-czas-wspolpracy')}</label>`
           + '<div class="cdb-chip-row cdb-turn-presets">' + barbTurnsChips
           + '<button type="button" class="cdb-chip cdb-chip-barbturns' + barbIndefiniteSelected
-          + '" data-turns="0">Bezterminowy</button></div>'
+          + /*q'*/`" data-turns="0">${tx('dtbt-bezterminowy')}</button></div>`
           + '<input type="hidden" id="cdb-treaty-barbturns" class="cdb-treaty-barbturns" value="'
           + (state.turns <= 0 ? 0 : state.turns) + '" />'
         : '';
-      body = '<label>Traktat przemarszu</label>'
+      body = /*q'*/`<label>${tx('dtbt-traktat-przemarszu')}</label>`
         + '<div class="cdb-chip-row">'
         + '<button type="button" id="cdb-treaty-mil" class="cdb-chip cdb-treaty-mil'
-        + (state.borderMilitary ? ' selected' : '') + '">Wariant wojskowy (+ opłata)</button>'
+        + (state.borderMilitary ? ' selected' : '') + /*q'*/`">${tx('dtbt-wariant-wojskowy-oplata')}</button>`
         + '<button type="button" id="cdb-treaty-barb" class="cdb-chip cdb-treaty-barb'
-        + (state.barbarianCooperation ? ' selected' : '') + '">Wspólna walka z barbarzyńcami</button>'
+        + (state.barbarianCooperation ? ' selected' : '') + /*q'*/`">${tx('dtbt-wspolna-walka-z-barbarzyncami')}</button>`
         + '</div>'
         + barbDurationSection
-        + '<p class="cdb-sub">Opłata cywilne: ' + feeC + ' ¤ · wojskowe: ' + feeM + ' ¤ (jednorazowo)</p>';
+        + /*q'*/`<p class="cdb-sub">${tx('dtbt-oplata-cywilne')} ` + feeC + /*q'*/` ${tx('dtbt-wojskowe')} ` + feeM + /*q'*/` ${tx('dtbt-jednorazowo')}</p>`;
       break;
     }
     case '8':
-      body = '<label>Tryb</label>'
+      body = /*q'*/`<label>${tx('dtbt-tryb')}</label>`
         + '<select id="cdb-treaty-trib-mode" class="cdb-treaty-trib-mode">'
-        + '<option value="demand"' + (state.tributeMode === 'demand' ? ' selected' : '') + '>Żądaj trybutu</option>'
-        + '<option value="offer"' + (state.tributeMode === 'offer' ? ' selected' : '') + '>Zaproponuj trybut (uniknij wojny)</option>'
+        + '<option value="demand"' + (state.tributeMode === 'demand' ? ' selected' : '') + /*q'*/`>${tx('dtbt-zadaj-trybutu')}</option>`
+        + '<option value="offer"' + (state.tributeMode === 'offer' ? ' selected' : '') + /*q'*/`>${tx('dtbt-zaproponuj-trybut-uniknij-wojn')}</option>`
         + '</select>'
-        + '<label for="cdb-treaty-gpt">Kwota ¤/turę</label>'
+        + /*q'*/`<label for="cdb-treaty-gpt">${tx('dtbt-kwota-ture')}</label>`
         + '<input type="number" id="cdb-treaty-gpt" class="cdb-treaty-gpt" value="' + state.goldPerTurn + '" min="10" />'
-        + '<label for="cdb-treaty-trib-turns">Czas (tur, 0 = bezterminowy)</label>'
+        + /*q'*/`<label for="cdb-treaty-trib-turns">${tx('dtbt-czas-tur-0-bezterminowy')}</label>`
         + '<input type="number" id="cdb-treaty-trib-turns" class="cdb-treaty-trib-turns" value="' + state.tributeTurns + '" min="0" />';
       break;
     case '12':
-      body = '<label for="cdb-treaty-wasal-gpt">Trybut wasala ¤/turę</label>'
+      body = /*q'*/`<label for="cdb-treaty-wasal-gpt">${tx('dtbt-trybut-wasala-ture')}</label>`
         + '<input type="number" id="cdb-treaty-wasal-gpt" class="cdb-treaty-wasal-gpt" value="' + state.goldPerTurn + '" min="10" />'
-        + '<p class="cdb-sub">Wasal zachowuje terytorium · płaci trybut co turę</p>';
+        + /*q'*/`<p class="cdb-sub">${tx('dtbt-wasal-zachowuje-terytorium-pla')}</p>`;
       break;
     case '15': {
       const minGold = ctx.wchloniecieGoldRequired ?? 200;
-      body = '<label for="cdb-treaty-wchlon-gold">Opłata za wchłonięcie (¤)</label>'
+      body = /*q'*/`<label for="cdb-treaty-wchlon-gold">${tx('dtbt-oplata-za-wchloniecie')}</label>`
         + '<input type="number" id="cdb-treaty-wchlon-gold" class="cdb-treaty-wchlon-gold" value="' + state.goldOnce + '" min="' + minGold + '" />'
-        + '<p class="cdb-sub">Wymagane minimum ' + minGold + ' ¤ · wasal musi wyrazić zgodę (Relacja ≥ 60)</p>';
+        + /*q'*/`<p class="cdb-sub">${tx('dtbt-wymagane-minimum')} ` + minGold + /*q'*/` ${tx('dtbt-wasal-musi-wyrazic-zgode')}</p>`;
       break;
     }
     case '5': {
@@ -720,13 +721,13 @@ function treatySectionHtml(actionId: string, ctx: NegotiationModalContext, state
       // 1 turę, `clampDealTurns` 1–20 — patrz E3) — chip pomija pole `turns` w payloadzie
       // całkowicie (patrz `buildTreatyPayload`, case '5').
       const indefiniteSelected = state.turns <= 0 ? ' selected' : '';
-      body = '<label for="cdb-treaty-turns">Czas traktatu handlowego (tur)</label>'
+      body = /*q'*/`<label for="cdb-treaty-turns">${tx('dtbt-czas-traktatu-handlowego-tur')}</label>`
         + '<div class="cdb-chip-row cdb-turn-presets">' + turnChips
         + '<button type="button" class="cdb-chip cdb-chip-turn' + indefiniteSelected
-        + '" data-turns="0">Bezterminowy</button></div>'
+        + /*q'*/`" data-turns="0">${tx('dtbt-bezterminowy')}</button></div>`
         + qtyStepperHtml('cdb-treaty-turns', 'treaty', state.turns <= 0 ? 0 : state.turns, 0, 20)
-        + '<p class="cdb-sub">Ręcznie: 1–20 tur lub 0 = bezterminowy. Fundament szlaków '
-        + 'handlowych — opcjonalnie dołóż wymianę PW poniżej.</p>';
+        + /*q'*/`<p class="cdb-sub">${tx('dtbt-recznie-1-20-tur')} `
+        + /*q'*/`${tx('dtbt-handlowych-opcjonalnie-doloz-w')}</p>`;
       break;
     }
     case '6': {
@@ -739,48 +740,48 @@ function treatySectionHtml(actionId: string, ctx: NegotiationModalContext, state
       const dirChips = (['sell', 'buy'] as const).map(d =>
         '<button type="button" class="cdb-chip cdb-treaty-tech-dir'
         + (state.techDirection === d ? ' selected' : '') + '" data-value="' + d + '">'
-        + (d === 'sell' ? 'Sprzedaż' : 'Kupno') + '</button>',
+        + (d === 'sell' ? tx('dtbt-sprzedaz') : tx('dtbt-kupno')) + '</button>',
       ).join('');
       const techs = techTradeMainOptions(state.techDirection, ctx);
-      body = '<label>Kierunek</label>'
+      body = /*q'*/`<label>${tx('dtbt-kierunek')}</label>`
         + '<div class="cdb-chip-row">' + dirChips + '</div>';
       if (techs.length === 0) {
         body += '<p class="cdb-sub">' + (state.techDirection === 'buy'
-          ? 'Brak technologii do kupienia (partner nie ma nic, czego jeszcze nie masz).'
-          : 'Brak technologii do sprzedaży.') + '</p>';
+          ? tx('dtbt-brak-technologii-do-kupienia')
+          : tx('dtbt-brak-technologii-do-sprzedazy')) + '</p>';
       } else {
         const sel = techs.map(t =>
           '<option value="' + esc(t.id) + '"' + (t.id === state.techId ? ' selected' : '') + '>'
           + esc(t.label) + (t.suggestedPrice ? ' (~' + t.suggestedPrice + ' ¤)' : '') + '</option>',
         ).join('');
-        body += '<label>Technologia</label>'
+        body += /*q'*/`<label>${tx('dtbt-technologia')}</label>`
           + '<select id="cdb-treaty-tech" class="cdb-treaty-tech">' + sel + '</select>';
 
         const payChips = (['gold', 'tech'] as const).map(pm =>
           '<button type="button" class="cdb-chip cdb-treaty-tech-pay'
           + (state.techPaymentMode === pm ? ' selected' : '') + '" data-value="' + pm + '">'
-          + (pm === 'gold' ? 'Gotówka' : 'Technologia') + '</button>',
+          + (pm === 'gold' ? tx('dtbt-gotowka') : tx('dtbt-technologia')) + '</button>',
         ).join('');
-        body += '<label>Sposób zapłaty</label>'
+        body += /*q'*/`<label>${tx('dtbt-sposob-zaplaty')}</label>`
           + '<div class="cdb-chip-row">' + payChips + '</div>';
 
         if (state.techPaymentMode === 'tech') {
           const offerTechs = techTradeOfferOptions(state.techDirection, ctx);
           if (offerTechs.length === 0) {
             body += '<p class="cdb-sub">' + (state.techDirection === 'buy'
-              ? 'Brak własnej technologii do zaoferowania w zamian.'
-              : 'Partner nie ma czym zapłacić technologią.') + '</p>';
+              ? tx('dtbt-brak-wlasnej-technologii-do')
+              : tx('dtbt-partner-nie-ma-czym')) + '</p>';
           } else {
             const offerSel = offerTechs.map(t =>
               '<option value="' + esc(t.id) + '"' + (t.id === state.techOfferId ? ' selected' : '') + '>'
               + esc(t.label) + '</option>',
             ).join('');
-            body += '<label>Oferowana technologia w zamian</label>'
+            body += /*q'*/`<label>${tx('dtbt-oferowana-technologia-w-zamian')}</label>`
               + '<select id="cdb-treaty-tech-offer" class="cdb-treaty-tech-offer">' + offerSel + '</select>';
           }
         } else {
           const price = state.goldOnce > 0 ? state.goldOnce : (techs.find(t => t.id === state.techId)?.suggestedPrice ?? 50);
-          body += '<label for="cdb-treaty-tech-price">Cena (¤)</label>'
+          body += /*q'*/`<label for="cdb-treaty-tech-price">${tx('dtbt-cena')}</label>`
             + '<input type="number" id="cdb-treaty-tech-price" class="cdb-treaty-tech-price" value="' + price + '" min="1" />';
         }
       }
@@ -789,23 +790,23 @@ function treatySectionHtml(actionId: string, ctx: NegotiationModalContext, state
     case '7': {
       const rivals = ctx.rivalOptions ?? [];
       if (rivals.length === 0) {
-        body = '<p class="cdb-sub">Brak znanych wrogów tej cywilizacji.</p>';
+        body = /*q'*/`<p class="cdb-sub">${tx('dtbt-brak-znanych-wrogow-tej')}</p>`;
       } else {
         const sel = rivals.map(r =>
           '<option value="' + r.ownerId + '"' + (r.ownerId === state.targetOwnerId ? ' selected' : '') + '>'
           + esc(r.label) + '</option>',
         ).join('');
-        body = '<label>Cel wojny</label>'
+        body = /*q'*/`<label>${tx('dtbt-cel-wojny')}</label>`
           + '<select id="cdb-treaty-rival" class="cdb-treaty-rival">' + sel + '</select>'
-          + '<label for="cdb-treaty-bribe">Łapówka (¤)</label>'
+          + /*q'*/`<label for="cdb-treaty-bribe">${tx('dtbt-lapowka')}</label>`
           + '<input type="number" id="cdb-treaty-bribe" class="cdb-treaty-bribe" value="' + state.bribeGold + '" min="0" />';
       }
       break;
     }
     case '9':
-      body = '<label for="cdb-treaty-ult-gold">Reparacje (¤)</label>'
+      body = /*q'*/`<label for="cdb-treaty-ult-gold">${tx('dtbt-reparacje')}</label>`
         + '<input type="number" id="cdb-treaty-ult-gold" class="cdb-treaty-ult-gold" value="' + state.goldOnce + '" min="0" />'
-        + '<p class="cdb-sub">Odmowa partnera = casus belli (zaznacz ultimatum poniżej).</p>';
+        + /*q'*/`<p class="cdb-sub">${tx('dtbt-odmowa-partnera-casus-belli')}</p>`;
       break;
     case '10':
       // R-DYP-STOL-A-KOREKTA (2026-08-09, nota Evaluatora): akcja '10' (pokój) jest teraz
@@ -819,28 +820,28 @@ function treatySectionHtml(actionId: string, ctx: NegotiationModalContext, state
         const isTruce = state.peaceKind === 'rozejm';
         const kindChips = (['pokoj', 'rozejm'] as const).map(k =>
           '<button type="button" class="cdb-chip cdb-chip-peacekind' + (state.peaceKind === k ? ' selected' : '')
-          + '" data-kind="' + k + '">' + (k === 'pokoj' ? 'Pokój' : 'Rozejm') + '</button>',
+          + '" data-kind="' + k + '">' + (k === 'pokoj' ? tx('dtbt-pokoj-2') : tx('dtbt-rozejm')) + '</button>',
         ).join('');
         const truceChips = [5, 10, 15].map(t =>
           '<button type="button" class="cdb-chip cdb-chip-truceturns' + (state.truceTurns === t ? ' selected' : '')
-          + '" data-turns="' + t + '">' + t + ' tur</button>',
+          + '" data-turns="' + t + '">' + t + /*q'*/` ${tx('dtbt-tur')}</button>`,
         ).join('');
-        body = '<label>Rodzaj</label>'
+        body = /*q'*/`<label>${tx('dtbt-rodzaj')}</label>`
           + '<div class="cdb-chip-row">' + kindChips + '</div>'
           + '<input type="hidden" id="cdb-treaty-peacekind" class="cdb-treaty-peacekind" value="' + state.peaceKind + '" />'
           + (isTruce
-            ? '<label>Czas rozejmu</label>'
+            ? /*q'*/`<label>${tx('dtbt-czas-rozejmu')}</label>`
               + '<div class="cdb-chip-row cdb-turn-presets">' + truceChips + '</div>'
               + '<input type="hidden" id="cdb-treaty-truceturns" class="cdb-treaty-truceturns" value="' + state.truceTurns + '" />'
-              + '<p class="cdb-sub">Rozejm: po wygaśnięciu wojna wraca bez kary. Wypowiedzenie wojny w jego trakcie = złamanie (kara jak za pakt). Baza ~200 PW.</p>'
-            : '<p class="cdb-sub">Zakończenie wojny. Wymagane PW traktatu zależą od Relacji (baza ~500 PW, modyfikator ±90%).</p>');
+              + /*q'*/`<p class="cdb-sub">${tx('dtbt-rozejm-po-wygasnieciu-wojna')}</p>`
+            : /*q'*/`<p class="cdb-sub">${tx('dtbt-zakonczenie-wojny-wymagane-pw')}</p>`);
       }
       break;
     default:
-      body = '<p class="cdb-sub">Brak dodatkowych warunków traktatu.</p>';
+      body = /*q'*/`<p class="cdb-sub">${tx('dtbt-brak-dodatkowych-warunkow-trak')}</p>`;
   }
   return '<div class="cdb-treaty">' + sub
-    + '<div class="cdb-treaty-title">Warunki traktatu</div>'
+    + /*q'*/`<div class="cdb-treaty-title">${tx('dtbt-warunki-traktatu')}</div>`
     + body + '</div>';
 }
 
@@ -981,30 +982,30 @@ function validateTreatyForm(actionId: string, state: TreatyFormState, ctx?: Nego
     case '2':
       if (state.turns === 0) break;
       if (state.turns < 10 || state.turns > 20) {
-        return { valid: false, reason: 'Czas paktu: bezterminowy (0) lub 10–20 tur' };
+        return { valid: false, reason: tx('dtbt-czas-paktu-bezterminowy-0') };
       }
       break;
     case '8':
       if (state.goldPerTurn < 10) {
-        return { valid: false, reason: 'Trybut: minimum 10 ¤/turę' };
+        return { valid: false, reason: tx('dtbt-trybut-minimum-10-ture') };
       }
       break;
     case '12':
       if (state.goldPerTurn < 10) {
-        return { valid: false, reason: 'Trybut wasala: minimum 10 ¤/turę' };
+        return { valid: false, reason: tx('dtbt-trybut-wasala-minimum-10') };
       }
       break;
     case '15': {
       const minGold = ctx?.wchloniecieGoldRequired ?? 200;
       if (state.goldOnce < minGold) {
-        return { valid: false, reason: 'Wchłonięcie: minimum ' + minGold + ' ¤' };
+        return { valid: false, reason: /*q'*/`${tx('dtbt-wchloniecie-minimum')} ` + minGold + ' ¤' };
       }
       break;
     }
     case '5':
       if (state.turns === 0) break;
       if (state.turns < 1 || state.turns > 20) {
-        return { valid: false, reason: 'Czas traktatu handlowego: bezterminowy (0) lub 1–20 tur' };
+        return { valid: false, reason: tx('dtbt-czas-traktatu-handlowego-bezte') };
       }
       break;
     case '6':
@@ -1012,8 +1013,8 @@ function validateTreatyForm(actionId: string, state: TreatyFormState, ctx?: Nego
         return {
           valid: false,
           reason: state.techDirection === 'buy'
-            ? 'Brak technologii do kupienia'
-            : 'Wybierz technologię do sprzedaży',
+            ? tx('dtbt-brak-technologii-do-kupienia-2')
+            : tx('dtbt-wybierz-technologie-do-sprzeda'),
         };
       }
       if (state.techPaymentMode === 'tech') {
@@ -1021,17 +1022,17 @@ function validateTreatyForm(actionId: string, state: TreatyFormState, ctx?: Nego
           return {
             valid: false,
             reason: state.techDirection === 'buy'
-              ? 'Wybierz własną technologię do zaoferowania w zamian'
-              : 'Brak technologii partnera do zaoferowania w zamian',
+              ? tx('dtbt-wybierz-wlasna-technologie-do')
+              : tx('dtbt-brak-technologii-partnera-do'),
           };
         }
       } else if (state.goldOnce < 1) {
-        return { valid: false, reason: 'Cena technologii: minimum 1 ¤' };
+        return { valid: false, reason: tx('dtbt-cena-technologii-minimum-1') };
       }
       break;
     case '7':
       if (state.targetOwnerId < 0) {
-        return { valid: false, reason: 'Wybierz cel wojny' };
+        return { valid: false, reason: tx('dtbt-wybierz-cel-wojny') };
       }
       break;
   }
@@ -1065,17 +1066,17 @@ function treatySweetenerEditableRowsHtml(
         '<div class="cdb-deal-row" data-side="' + side + '" data-idx="' + idx + '">'
         + '<div class="da-deal-item">' + renderBasketItemValueHtml(basketItemView(item), fmtCtx) + '</div>'
         + qtyHtml
-        + '<button type="button" class="cdb-rm" data-side="' + side + '" data-idx="' + idx + '" title="Usuń pozycję">×</button>'
+        + '<button type="button" class="cdb-rm" data-side="' + side + '" data-idx="' + idx + /*q'*/`" title="${tx('dtbt-usun-pozycje')}">×</button>`
         + '</div>'
       );
     }).join('');
   let html = '';
   if (giveItems.length > 0) {
-    html += '<div class="da-deal-col-head" style="margin-top:8px">My oddajemy</div>'
+    html += /*q'*/`<div class="da-deal-col-head" style="margin-top:8px">${tx('dtbt-my-oddajemy')}</div>`
       + '<div class="da-deal-col-body" data-list="give">' + rowsHtml(giveItems, 'give') + '</div>';
   }
   if (receiveItems.length > 0) {
-    html += '<div class="da-deal-col-head" style="margin-top:8px">Oni oddają</div>'
+    html += /*q'*/`<div class="da-deal-col-head" style="margin-top:8px">${tx('dtbt-oni-oddaja')}</div>`
       + '<div class="da-deal-col-body" data-list="receive">' + rowsHtml(receiveItems, 'receive') + '</div>';
   }
   return html;
@@ -1121,7 +1122,7 @@ function treatySummaryHtml(
 
   let html = '';
   if (bil != null && bil > 0) {
-    const treatyMetaLabel = cywId === 'pokoj' ? 'Traktat pokoju' : 'Traktat';
+    const treatyMetaLabel = cywId === 'pokoj' ? tx('dtbt-traktat-pokoju') : tx('dtbt-traktat');
     if (sides.treatyPreview) {
       html += renderPnBalancePanelForTreaty(sides.treatyPreview, action.label, treatyMetaLabel);
     }
@@ -1138,12 +1139,12 @@ function treatySummaryHtml(
   const givePn = basketGivePn;
   const receivePn = basketReceivePn;
   const net = Math.max(0, givePn - receivePn);
-  html += '<div class="cdb-summary"><div class="cdb-basket-opt-title">Dołóż do umowy (koszyk PW)</div>';
-  html += '<div>Oddajesz: <b>' + givePn + ' PW</b>';
-  if (receiveItems.length > 0) html += ' · Dostajesz: <b>' + receivePn + ' PW</b>';
+  html += /*q'*/`<div class="cdb-summary"><div class="cdb-basket-opt-title">${tx('dtbt-doloz-do-umowy-koszyk')}</div>`;
+  html += /*q'*/`<div>${tx('dtbt-oddajesz')} <b>` + givePn + /*q'*/` ${tx('dtbt-pw')}</b>`;
+  if (receiveItems.length > 0) html += /*q'*/` · ${tx('dtbt-dostajesz')} <b>` + receivePn + /*q'*/` ${tx('dtbt-pw')}</b>`;
   html += '</div>';
   if (net > 0) {
-    html += '<div>Słodzik netto: <b>' + net + ' PW</b> — zwiększa szansę akceptacji</div>';
+    html += /*q'*/`<div>${tx('dtbt-slodzik-netto')} <b>` + net + /*q'*/` ${tx('dtbt-pw')}</b> — ${tx('dtbt-zwieksza-szanse-akceptacji')}</div>`;
   }
   if (editable) {
     html += treatySweetenerEditableRowsHtml(giveItems, receiveItems, ctx, resourceTradeMode, dealTurns);
@@ -1301,7 +1302,7 @@ function validateBasketForm(
   treatyState?: TreatyFormState,
 ): BasketValidation {
   if (blocked) {
-    return { valid: false, reason: 'Nie spełniasz progu Relacji dla tej akcji' };
+    return { valid: false, reason: tx('dtbt-nie-spelniasz-progu-relacji') };
   }
   const propActionId = actionId === '10' && treatyState?.peaceKind === 'rozejm'
     ? 'rozejm'
@@ -1313,7 +1314,7 @@ function validateBasketForm(
     receiveItems,
   };
   if (isCurrencyProposalForbiddenDuringWar(propActionId, currencyPayload, ctx.atWar ?? false)) {
-    return { valid: false, reason: 'W wojnie pieniądze tylko w ugodzie pokojowej' };
+    return { valid: false, reason: tx('dtbt-w-wojnie-pieniadze-tylko') };
   }
   if (mode === 'treaty') {
     const treatyVal = validateTreatyForm(actionId, treatyState ?? defaultTreatyState(actionId, undefined, ctx), ctx);
@@ -1323,12 +1324,12 @@ function validateBasketForm(
       const givePn = sumBasketPn(giveItems, ctx, 'give', resourceTradeMode, dealTurns);
       const receivePn = sumBasketPn(receiveItems, ctx, 'receive', resourceTradeMode, dealTurns);
       if (givePn == null || receivePn == null) {
-        return { valid: false, reason: 'Nie można wycenić pozycji koszyka — sprawdź typy i ilości' };
+        return { valid: false, reason: tx('dtbt-nie-mozna-wycenic-pozycji') };
       }
     } else {
       const items = giveItems.length > 0 ? giveItems : receiveItems;
       if (sumBasketPn(items, ctx, 'give', resourceTradeMode, dealTurns) == null) {
-        return { valid: false, reason: 'Nie można wycenić pozycji koszyka — sprawdź typy i ilości' };
+        return { valid: false, reason: tx('dtbt-nie-mozna-wycenic-pozycji') };
       }
     }
     const hasResourceAccess = basketHasResourceAccess(giveItems, receiveItems);
@@ -1336,7 +1337,7 @@ function validateBasketForm(
     const needsTurns = hasResourceAccess || (hasQtyRes && resourceTradeMode === 'per_turn');
     const maxTurns = hasResourceAccess ? 20 : 30;
     if (needsTurns && (dealTurns < 1 || dealTurns > maxTurns)) {
-      return { valid: false, reason: `Wybierz czas umowy od 1 do ${maxTurns} tur` };
+      return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns) })}` };
     }
     return { valid: true };
   }
@@ -1354,17 +1355,17 @@ function validateBasketForm(
     ? sumBasketPn(receiveItems, ctx, 'receive', resourceTradeMode, dealTurns)
     : 0;
   if (giveItems.length > 0 && givePn == null) {
-    return { valid: false, reason: 'Nie można wycenić pozycji — sprawdź typy i ilości' };
+    return { valid: false, reason: tx('dtbt-nie-mozna-wycenic-pozycji-2') };
   }
   if (mode === 'trade' && receiveItems.length > 0 && receivePn == null) {
-    return { valid: false, reason: 'Nie można wycenić pozycji — sprawdź typy i ilości' };
+    return { valid: false, reason: tx('dtbt-nie-mozna-wycenic-pozycji-2') };
   }
   const hasResourceAccess = basketHasResourceAccess(giveItems, receiveItems);
   const hasQtyRes = mode === 'trade' && !hasResourceAccess && basketHasQuantityResource(giveItems, receiveItems);
   const needsTurns = mode === 'trade' && (hasResourceAccess || (hasQtyRes && resourceTradeMode === 'per_turn'));
   const maxTurns = hasResourceAccess ? 20 : 30;
   if (needsTurns && (dealTurns < 1 || dealTurns > maxTurns)) {
-    return { valid: false, reason: `Wybierz czas umowy od 1 do ${maxTurns} tur` };
+    return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns) })}` };
   }
   return { valid: true };
 }
@@ -1372,8 +1373,8 @@ function validateBasketForm(
 export function dealDurationHtml(
   turns: number,
   visible: boolean,
-  label = 'Czas umowy (tur, max 20)',
-  sub = 'Dostęp do surowców trwa przez wybrany czas. Po wygaśnięciu umowa wymaga odnowienia (re-negocjacji).',
+  label = tx('dtbt-czas-umowy-tur-max'),
+  sub = tx('dtbt-dostep-do-surowcow-trwa'),
   maxTurns = 20,
   allowIndefinite = false,
 ): string {
@@ -1387,7 +1388,7 @@ export function dealDurationHtml(
       + '<label for="cdb-deal-turns">' + esc(label) + '</label>'
       + '<div class="cdb-chip-row cdb-turn-presets">' + turnChips + '</div>'
       + (allowIndefinite
-        ? qtyStepperHtml('cdb-deal-turns', 'deal', turns, 1, maxTurns, 1, { label: 'Bezterminowo', action: 'indefinite-exchange' })
+        ? qtyStepperHtml('cdb-deal-turns', 'deal', turns, 1, maxTurns, 1, { label: tx('dtbt-bezterminowo'), action: 'indefinite-exchange' })
         : qtyStepperHtml('cdb-deal-turns', 'deal', turns, 1, maxTurns))
       + '<p class="cdb-sub">' + esc(sub) + '</p>'
     + '</div>'
@@ -1418,10 +1419,10 @@ function resourceTradeModeHtml(mode: 'once' | 'per_turn', visible: boolean): str
   const perTurnIc = cdbIconWrap(brandIconSvg('ui-end-turn', 22));
   return (
     '<div class="cdb-duration">'
-      + '<label>Tryb wymiany</label>'
+      + /*q'*/`<label>${tx('dtbt-tryb-wymiany')}</label>`
       + '<div class="cdb-chip-row">'
-      + buildChipBtn('cdb-chip-mode', 'once', 'deal', mode === 'once', onceIc, 'Jednorazowo')
-      + buildChipBtn('cdb-chip-mode', 'per_turn', 'deal', mode === 'per_turn', perTurnIc, 'Co turę')
+      + buildChipBtn('cdb-chip-mode', 'once', 'deal', mode === 'once', onceIc, tx('dtbt-jednorazowo-2'))
+      + buildChipBtn('cdb-chip-mode', 'per_turn', 'deal', mode === 'per_turn', perTurnIc, tx('dtbt-co-ture'))
       + '</div>'
       + '<input type="hidden" class="cdb-res-mode" value="' + mode + '" />'
     + '</div>'
@@ -1441,7 +1442,7 @@ function dealSettingsBlockHtml(
   allowIndefinite = false,
 ): string {
   let html = '<div class="cdb-deal-settings">';
-  html += '<div class="cdb-deal-settings-title">Czas umowy</div>';
+  html += /*q'*/`<div class="cdb-deal-settings-title">${tx('dtbt-czas-umowy')}</div>`;
   if (hintWhenIdle) {
     html += '<p class="cdb-sub">' + esc(hintWhenIdle) + '</p>';
   }
@@ -1623,7 +1624,7 @@ export function buildAddForm(
         t.label,
       ),
     ).join('')
-    : '<span class="cdb-sub">— brak technologii (SILNIK) —</span>';
+    : /*q'*/`<span class="cdb-sub">— ${tx('dtbt-brak-technologii-silnik')}</span>`;
 
   // R-WEB-PEACE-CITY-CESSION-Q1 r3 (N2): wybór miasta do oddania (lista PW). Miasto już dodane
   // do koszyka znika z listy, poza edytowanym (jak technologia wyżej). Pusta lista = placeholder.
@@ -1644,11 +1645,11 @@ export function buildAddForm(
         prefix,
         m.id === defaultMiasto,
         typChipIconHtml('miasto'),
-        m.label + ' · ' + m.pn + ' PW',
-        ' title="' + esc(m.label + ' — wycena ' + m.pn + ' PW') + '"',
+        m.label + ' · ' + m.pn + /*q'*/` ${tx('dtbt-pw')}`,
+        ' title="' + esc(m.label + /*q'*/` — ${tx('dtbt-wycena')} ` + m.pn + /*q'*/` ${tx('dtbt-pw')}`) + '"',
       ),
     ).join('')
-    : '<span class="cdb-sub">— brak miast do oddania (stolica i ostatnie miasto są wyłączone) —</span>';
+    : /*q'*/`<span class="cdb-sub">— ${tx('dtbt-brak-miast-do-oddania')}</span>`;
 
   const qtyResources = side === 'give'
     ? (ctx.giveQuantityResourceOptions ?? defaultQuantityResourceOptions())
@@ -1675,7 +1676,7 @@ export function buildAddForm(
       r.id === defaultResId,
       typChipIconHtml('surowiec_ilosc', r.id),
       short,
-      ' data-max="' + r.maxQty + '" title="' + esc(label) + ' (dost. ' + r.maxQty + ' szt.)"',
+      ' data-max="' + r.maxQty + '" title="' + esc(label) + /*q'*/` ${tx('dtbt-dost')} ` + r.maxQty + /*q'*/` ${tx('dtbt-szt')}"`,
       stockBadge,
     );
   }).join('');
@@ -1693,20 +1694,20 @@ export function buildAddForm(
     : defaultResKrok;
 
   const editAttrs = editItem ? ' data-edit-idx="' + editItem.idx + '"' : '';
-  const submitLabel = editItem ? 'Zapisz zmiany' : '+ Dodaj propozycję';
+  const submitLabel = editItem ? tx('dtbt-zapisz-zmiany') : tx('dtbt-dodaj-propozycje');
   const cancelBtn = editItem
-    ? '<button type="button" class="dip-muted-btn cdb-edit-cancel" data-side="' + prefix + '">Anuluj edycję</button>'
+    ? '<button type="button" class="dip-muted-btn cdb-edit-cancel" data-side="' + prefix + /*q'*/`">${tx('dtbt-anuluj-edycje')}</button>`
     : '';
 
   return (
     '<div class="cdb-add' + (editItem ? ' cdb-add-editing' : '') + '" data-side="' + prefix + '">'
     + '<input type="hidden" class="cdb-typ cdb-typ-hidden" data-side="' + prefix + '" value="' + defaultTyp + '" />'
     + '<div class="cdb-add-section">'
-    + '<div class="cdb-add-section-title">' + (editItem ? 'Edytujesz pozycję' : 'Co dodajesz') + '</div>'
+    + '<div class="cdb-add-section-title">' + (editItem ? tx('dtbt-edytujesz-pozycje') : tx('dtbt-co-dodajesz')) + '</div>'
     + '<div class="cdb-chip-grid cdb-typ-chips">' + typChips + '</div>'
     + '</div>'
     + '<div class="cdb-fields-extra visible" data-extra="' + prefix + '-qty">'
-    + '<label>Ilość</label>'
+    + /*q'*/`<label>${tx('dtbt-ilosc')}</label>`
     + qtyStepperHtml('cdb-qty', prefix, initialQty)
     + '</div>'
     // P-DYPLO-HANDEL-ZYWNOSC-WYBOR-MIASTA-ZBEDNY (Maciej 2026-08-14): usunięty selektor
@@ -1718,25 +1719,25 @@ export function buildAddForm(
     // `data-extra="prefix-city"` (nazwa atrybutu zostaje, patrz updateTypFields) dalej
     // pokazuje/chowa tę sekcję przy wyborze typu "zywnosc", zostaje tylko pole ilości.
     + '<div class="cdb-fields-extra" data-extra="' + prefix + '-city">'
-    + '<label>Ilość żywności <span style="color:#7a8494">(1 PW = ' + zywnHint + ')</span></label>'
+    + /*q'*/`<label>${tx('dtbt-ilosc-zywnosci')} <span style="color:#7a8494">${tx('dtbt-1-pw')} ` + zywnHint + ')</span></label>'
     + qtyStepperHtml('cdb-food-qty', prefix, initialFoodQty)
     + '</div>'
     + '<div class="cdb-fields-extra" data-extra="' + prefix + '-tech">'
-    + '<label>Technologia</label>'
+    + /*q'*/`<label>${tx('dtbt-technologia')}</label>`
     + '<div class="cdb-chip-grid cdb-tech-chips">' + techChips + '</div>'
     + '<input type="hidden" class="cdb-tech" data-side="' + prefix + '" value="' + esc(defaultTech) + '" />'
     + '</div>'
     + '<div class="cdb-fields-extra" data-extra="' + prefix + '-miasto">'
-    + '<label>Miasto do oddania <span style="color:#7a8494">(wycena PW)</span></label>'
+    + /*q'*/`<label>${tx('dtbt-miasto-do-oddania')} <span style="color:#7a8494">${tx('dtbt-wycena-pw')}</span></label>`
     + '<div class="cdb-chip-grid cdb-miasto-chips">' + miastoChips + '</div>'
     + '<input type="hidden" class="cdb-miasto" data-side="' + prefix + '" value="' + esc(defaultMiasto) + '" />'
     + '</div>'
     + '<div class="cdb-fields-extra" data-extra="' + prefix + '-resqty">'
-    + '<label>Surowiec</label>'
+    + /*q'*/`<label>${tx('dtbt-surowiec')}</label>`
     + '<div class="cdb-chip-grid cdb-resqty-chips">' + qtyResChips + '</div>'
     + '<input type="hidden" class="cdb-res-qty-sel" data-side="' + prefix + '" value="' + esc(defaultResId) + '" data-max="' + qtyResFirstMax + '" />'
-    + '<label>Ilość (sztuki) <span class="cdb-res-qty-krok-hint" data-side="' + prefix + '" style="color:#7a8494">'
-    + (defaultResKrok > 1 ? '(krok ' + defaultResKrok + ' szt.)' : '') + '</span></label>'
+    + /*q'*/`<label>${tx('dtbt-ilosc-sztuki')} <span class="cdb-res-qty-krok-hint" data-side="` + prefix + '" style="color:#7a8494">'
+    + (defaultResKrok > 1 ? /*q'*/`${tx('dtbt-krok')} ` + defaultResKrok + /*q'*/` ${tx('dtbt-szt')}` : '') + '</span></label>'
     + qtyStepperHtml('cdb-res-qty-num', prefix, initialResQty, defaultResKrok, qtyResFirstMax, defaultResKrok)
     + '</div>'
     + '<div class="cdb-add-btn-row">'
@@ -1768,14 +1769,14 @@ function miastoPickerHtml(ctx: NegotiationModalContext, actionId: string, giveIt
         'give',
         false,
         typChipIconHtml('miasto'),
-        m.label + ' · ' + m.pn + ' PW',
-        ' title="' + esc(m.label + ' — wycena ' + m.pn + ' PW') + '"',
+        m.label + ' · ' + m.pn + /*q'*/` ${tx('dtbt-pw')}`,
+        ' title="' + esc(m.label + /*q'*/` — ${tx('dtbt-wycena')} ` + m.pn + /*q'*/` ${tx('dtbt-pw')}`) + '"',
       ),
     ).join('')
-    : '<span class="cdb-sub">— wszystkie miasta do oddania są już w propozycji —</span>';
+    : /*q'*/`<span class="cdb-sub">— ${tx('dtbt-wszystkie-miasta-do-oddania')}</span>`;
   return (
     '<div class="cdb-basket-opt cdb-city-pick-block">'
-    + '<div class="cdb-basket-opt-title">Miasto do oddania (wycena PW; tylko w pokoju)</div>'
+    + /*q'*/`<div class="cdb-basket-opt-title">${tx('dtbt-miasto-do-oddania-wycena')}</div>`
     + '<div class="cdb-chip-grid cdb-city-pick-chips">' + chips + '</div>'
     + '</div>'
   );
@@ -1937,9 +1938,9 @@ function basketRowQtyStepperHtml(
   const stepAttr = krok > 1 ? ' step="' + krok + '"' : '';
   return (
     '<div class="cdb-row-qty" data-side="' + side + '" data-idx="' + idx + '">'
-    + '<button type="button" class="cdb-row-qty-step dip-muted-btn" data-delta="-' + krok + '" title="Zmniejsz">−</button>'
+    + '<button type="button" class="cdb-row-qty-step dip-muted-btn" data-delta="-' + krok + /*q'*/`" title="${tx('dtbt-zmniejsz')}">−</button>`
     + '<input type="number" class="cdb-row-qty-inp" value="' + qty + '" min="' + krok + '"' + maxAttr + stepAttr + ' />'
-    + '<button type="button" class="cdb-row-qty-step dip-muted-btn" data-delta="' + krok + '" title="Zwiększ">+</button>'
+    + '<button type="button" class="cdb-row-qty-step dip-muted-btn" data-delta="' + krok + /*q'*/`" title="${tx('dtbt-zwieksz')}">+</button>`
     + '</div>'
   );
 }
@@ -1966,7 +1967,7 @@ function editableDealItemsHtml(
       : '';
     const canEdit = basketItemEditAvailable(item, side, ctx, mode, actionId, tributeMode);
     const editBtn = canEdit
-      ? '<button type="button" class="dip-muted-btn cdb-edit-item" data-side="' + side + '" data-idx="' + idx + '" title="Edytuj pozycję">✎ Edytuj</button>'
+      ? '<button type="button" class="dip-muted-btn cdb-edit-item" data-side="' + side + '" data-idx="' + idx + /*q'*/`" title="${tx('dtbt-edytuj-pozycje')}">${tx('dtbt-edytuj')}</button>`
       : '';
     const rowCls = 'cdb-deal-row' + (editingIdx === idx ? ' cdb-deal-row-editing' : '');
     return (
@@ -1974,7 +1975,7 @@ function editableDealItemsHtml(
         '<div class="da-deal-item">' + renderBasketItemValueHtml(basketItemView(item), fmtCtx) + '</div>' +
         qtyHtml +
         editBtn +
-        '<button type="button" class="cdb-rm" data-side="' + side + '" data-idx="' + idx + '" title="Usuń">×</button>' +
+        '<button type="button" class="cdb-rm" data-side="' + side + '" data-idx="' + idx + /*q'*/`" title="${tx('dtbt-usun')}">×</button>` +
       '</div>'
     );
   }).join('');
@@ -2016,16 +2017,16 @@ function tradeDealPreviewHtml(
 ): string {
   let html = '<div class="cdb-deal-preview"><div class="da-deal-table">';
   html += dealSideColumnHtml(
-    'Oferujemy', 'da-deal-col-we', giveItems, 'give', resourceTradeMode, dealTurns, ctx,
+    tx('dtbt-oferujemy'), 'da-deal-col-we', giveItems, 'give', resourceTradeMode, dealTurns, ctx,
     mode, actionId, tributeMode, editingItem?.side === 'give' ? editingItem.idx : null,
   );
   html += dealSideColumnHtml(
-    'Oferują', 'da-deal-col-they', receiveItems, 'receive', resourceTradeMode, dealTurns, ctx,
+    tx('dtbt-oferuja'), 'da-deal-col-they', receiveItems, 'receive', resourceTradeMode, dealTurns, ctx,
     mode, actionId, tributeMode, editingItem?.side === 'receive' ? editingItem.idx : null,
   );
   html += '</div>';
   if (resourceTradeMode === 'per_turn' && dealTurns > 0) {
-    html += '<div class="da-deal-sched-foot">Wymiana co turę przez ' + dealTurns + ' tur</div>';
+    html += /*q'*/`<div class="da-deal-sched-foot">${tx('dtbt-wymiana-co-ture-przez')} ` + dealTurns + /*q'*/` ${tx('dtbt-tur')}</div>`;
   }
   html += '</div>';
   return html;
@@ -2062,21 +2063,21 @@ function summaryHtml(
   if (mode === 'trade') {
     html += renderPnBalancePanelFromBasket(
       s,
-      'Wymiana',
+      tx('dtbt-wymiana'),
     );
   }
 
   if (mode === 'trade') {
-    html += '<div>SUMA oddaję: <b>' + (givePn ?? '—') + ' PW</b> · SUMA dostaję: <b>' + (receivePn ?? '—') + ' PW</b></div>';
+    html += /*q'*/`<div>${tx('dtbt-suma-oddaje')} <b>` + (givePn ?? '—') + /*q'*/` ${tx('dtbt-pw')}</b> · ${tx('dtbt-suma-dostaje')} <b>` + (receivePn ?? '—') + /*q'*/` ${tx('dtbt-pw')}</b></div>`;
     if (givePn != null && receivePn != null) {
       const fairMin = s.summaryFairMinPn;
-      html += '<div>Fair min (Rel ' + rel + '): <b>' + fairMin + ' PW</b></div>';
+      html += /*q'*/`<div>${tx('dtbt-fair-min-rel')} ` + rel + '): <b>' + fairMin + /*q'*/` ${tx('dtbt-pw')}</b></div>`;
       const preview = { surplusPn: s.trust.surplusPn, deltaZaufanie: s.trust.delta, deltaZaufanieRaw: s.trust.deltaRaw };
-      html += '<div>Nadmiar: <b>' + preview.surplusPn + ' PW</b>';
+      html += /*q'*/`<div>${tx('dtbt-nadmiar')} <b>` + preview.surplusPn + /*q'*/` ${tx('dtbt-pw')}</b>`;
       if (preview.deltaZaufanie > 0) {
-        html += ' → <b>+' + preview.deltaZaufanie + ' Zauf.</b>';
+        html += ' → <b>+' + preview.deltaZaufanie + /*q'*/` ${tx('dtbt-zauf')}</b>`;
         if (preview.deltaZaufanieRaw > preview.deltaZaufanie) {
-          html += ' <span style="color:#9aa6b6">(limit ' + maxTrust + '/turę, już +' + trustGained + ')</span>';
+          html += /*q'*/` <span style="color:#9aa6b6">${tx('dtbt-limit')} ` + maxTrust + tx('dtbt-ture-juz') + trustGained + ')</span>';
         }
       }
       html += '</div>';
@@ -2084,10 +2085,10 @@ function summaryHtml(
         ? { active: true, zaufaniePerTura: s.dobraWola.perTurn, tur: s.dobraWola.turns }
         : { active: false, zaufaniePerTura: 0, tur: 0 };
       if (dobraWola.active) {
-        html += '<div>Dobra wola: <b>+' + dobraWola.zaufaniePerTura + ' Zauf./turę × ' + dobraWola.tur + '</div>';
+        html += /*q'*/`<div>${tx('dtbt-dobra-wola')} <b>+` + dobraWola.zaufaniePerTura + /*q'*/` ${tx('dtbt-zauf-ture')} ` + dobraWola.tur + '</div>';
       }
       if (givePn < fairMin) {
-        html += '<div class="cdb-warn">' + brandIconSvg('chip-warning', 14) + ' Oddajesz mniej niż fair min — partner może odrzucić (W4-A).</div>';
+        html += '<div class="cdb-warn">' + brandIconSvg('chip-warning', 14) + /*q'*/` ${tx('dtbt-oddajesz-mniej-niz-fair')}</div>`;
       }
 
       // FAZA 2 (Makieta DYPLOMACJA v1.1, KROK 3 pkt 7): bilans — pozycje JEDNORAZOWE
@@ -2098,45 +2099,45 @@ function summaryHtml(
       const oneShot: string[] = [];
       const perTurn: string[] = [];
       if (resourceTradeMode === 'per_turn') {
-        if (giveItems.length > 0) perTurn.push('Oddajemy: ' + s.brief.give);
-        if (receiveItems.length > 0) perTurn.push('Dostajemy: ' + s.brief.receive);
+        if (giveItems.length > 0) perTurn.push(/*q'*/`${tx('dtbt-oddajemy')} ` + s.brief.give);
+        if (receiveItems.length > 0) perTurn.push(/*q'*/`${tx('dtbt-dostajemy')} ` + s.brief.receive);
       } else {
-        if (giveItems.length > 0) oneShot.push('Oddajemy: ' + s.brief.give);
-        if (receiveItems.length > 0) oneShot.push('Dostajemy: ' + s.brief.receive);
+        if (giveItems.length > 0) oneShot.push(/*q'*/`${tx('dtbt-oddajemy')} ` + s.brief.give);
+        if (receiveItems.length > 0) oneShot.push(/*q'*/`${tx('dtbt-dostajemy')} ` + s.brief.receive);
       }
-      if (preview.deltaZaufanie > 0) oneShot.push('+' + preview.deltaZaufanie + ' Zaufania');
-      if (dobraWola.active) perTurn.push('+' + dobraWola.zaufaniePerTura + ' Zaufania/turę × ' + dobraWola.tur + ' tur');
+      if (preview.deltaZaufanie > 0) oneShot.push('+' + preview.deltaZaufanie + /*q'*/` ${tx('dtbt-zaufania')}`);
+      if (dobraWola.active) perTurn.push('+' + dobraWola.zaufaniePerTura + /*q'*/` ${tx('dtbt-zaufania-ture')} ` + dobraWola.tur + /*q'*/` ${tx('dtbt-tur')}`);
       if (basketHasResourceAccess(giveItems, receiveItems)) {
-        perTurn.push('+' + diplomacyHandelZaufaniePerTura() + ' Zaufania/turę (trwa umowa handlowa)');
+        perTurn.push('+' + diplomacyHandelZaufaniePerTura() + /*q'*/` ${tx('dtbt-zaufania-ture-trwa-umowa')}`);
       }
       html += '<div class="cdb-split">' +
-        '<div>Jednorazowo: <b>' + (oneShot.length > 0 ? oneShot.join(' · ') : '—') + '</b></div>' +
-        '<div>Co turę: <b>' + (perTurn.length > 0 ? perTurn.join(' · ') : '—') + '</b></div>' +
+        /*q'*/`<div>${tx('dtbt-jednorazowo-3')} <b>` + (oneShot.length > 0 ? oneShot.join(' · ') : '—') + '</b></div>' +
+        /*q'*/`<div>${tx('dtbt-co-ture-2')} <b>` + (perTurn.length > 0 ? perTurn.join(' · ') : '—') + '</b></div>' +
       '</div>';
 
       let verdict: string;
       let verdictCls: string;
       if (givePn < fairMin) {
-        verdict = 'poniżej progu — ryzyko odrzucenia przez partnera';
+        verdict = tx('dtbt-ponizej-progu-ryzyko-odrzuceni');
         verdictCls = 'bad';
       } else if (preview.surplusPn > 0) {
-        verdict = 'korzystna — nadwyżka ' + preview.surplusPn + ' PW przekłada się na Zaufanie';
+        verdict = /*q'*/`${tx('dtbt-korzystna-nadwyzka')} ` + preview.surplusPn + /*q'*/` ${tx('dtbt-pw-przeklada-sie-na')}`;
         verdictCls = 'good';
       } else {
-        verdict = 'zrównoważona — dokładnie fair min przy tej Relacji';
+        verdict = tx('dtbt-zrownowazona-dokladnie-fair-mi');
         verdictCls = 'neutral';
       }
-      html += '<div class="cdb-verdict cdb-verdict-' + verdictCls + '">Szczegóły: ' + esc(verdict) + '</div>';
+      html += '<div class="cdb-verdict cdb-verdict-' + verdictCls + /*q'*/`">${tx('dtbt-szczegoly')} ` + esc(verdict) + '</div>';
     } else {
-      html += '<div class="cdb-warn">' + brandIconSvg('chip-warning', 14) + ' Nieznana wartość PW — sprawdź pozycje.</div>';
+      html += '<div class="cdb-warn">' + brandIconSvg('chip-warning', 14) + /*q'*/` ${tx('dtbt-nieznana-wartosc-pw-sprawdz')}</div>`;
     }
   } else {
-    html += '<div>SUMA daru: <b>' + (givePn ?? '—') + ' PW</b></div>';
+    html += /*q'*/`<div>${tx('dtbt-suma-daru')} <b>` + (givePn ?? '—') + /*q'*/` ${tx('dtbt-pw')}</b></div>`;
     if (givePn != null) {
       const gift = { deltaZaufanie: s.giftTrust?.delta ?? 0, deltaZaufanieRaw: s.giftTrust?.deltaRaw ?? 0 };
-      html += '<div>Przewidywane: <b>+' + gift.deltaZaufanie + ' Zauf.</b>';
+      html += /*q'*/`<div>${tx('dtbt-przewidywane')} <b>+` + gift.deltaZaufanie + /*q'*/` ${tx('dtbt-zauf')}</b>`;
       if (gift.deltaZaufanieRaw > gift.deltaZaufanie) {
-        html += ' <span style="color:#9aa6b6">(limit ' + maxTrust + '/turę, już +' + trustGained + ')</span>';
+        html += /*q'*/` <span style="color:#9aa6b6">${tx('dtbt-limit')} ` + maxTrust + tx('dtbt-ture-juz') + trustGained + ')</span>';
       }
       html += '</div>';
     }
@@ -2266,13 +2267,13 @@ function warThreatBlockHtml(checked: boolean, visible: boolean): string {
     '<div class="cdb-war-threat" style="margin-top:10px;padding:8px;border-radius:8px;border:1px solid rgba(200,64,64,.25);background:rgba(40,20,20,.35)">'
     + '<label style="display:flex;gap:8px;align-items:center;font-size:0.85em;margin:0;cursor:pointer">'
     + '<input type="checkbox" class="cdb-war-threat-cb"' + (checked ? ' checked' : '') + ' />'
-    + 'Ultimatum wojenne — odmowa partnera = wypowiedzenie wojny</label></div>'
+    + /*q'*/`${tx('dtbt-ultimatum-wojenne-odmowa-partn')}</label></div>`
   );
 }
 
 function balanceButtonHtml(visible: boolean): string {
   if (!visible) return '';
-  return '<button type="button" class="dip-muted-btn cdb-balance-btn" style="margin-top:8px">Wyrównaj (fair @ Rel)</button>';
+  return /*q'*/`<button type="button" class="dip-muted-btn cdb-balance-btn" style="margin-top:8px">${tx('dtbt-wyrownaj-fair-rel')}</button>`;
 }
 
 function renderBasket(
@@ -2303,22 +2304,22 @@ function renderBasket(
 
   let blocked = '';
   if (ctx.atWar && mode !== 'treaty' && !uiActionAllowsWarCurrency(action.id, mode, treatyState.tributeMode)) {
-    blocked = '<div class="cdb-blocked">W wojnie zwykły handel i dar są niedostępne — użyj propozycji pokoju</div>';
+    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-w-wojnie-zwykly-handel')}</div>`;
   } else if (mode === 'trade' && rel < progHandel) {
-    blocked = '<div class="cdb-blocked">Handel wymaga Relacji ≥ ' + progHandel + ' (obecnie: ' + rel + ')</div>';
+    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-handel-wymaga-relacji')} ` + progHandel + /*q'*/` ${tx('dtbt-obecnie')} ` + rel + ')</div>';
   } else if (mode === 'gift' && rel < progDar) {
-    blocked = '<div class="cdb-blocked">Dar wymaga Relacji ≥ ' + progDar + ' (obecnie: ' + rel + ')</div>';
+    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-dar-wymaga-relacji')} ` + progDar + /*q'*/` ${tx('dtbt-obecnie')} ` + rel + ')</div>';
   }
 
   const title = modalOpts?.dialogTitle
-    ?? (mode === 'gift' ? 'Prezent / dar' : action.label);
+    ?? (mode === 'gift' ? tx('dtbt-prezent-dar') : action.label);
   const sub = isTreatyOnly
-    ? 'Tylko warunki tej umowy · partner: <strong>' + esc(ctx.civName) + '</strong>'
+    ? /*q'*/`${tx('dtbt-tylko-warunki-tej-umowy')} <strong>` + esc(ctx.civName) + '</strong>'
     : mode === 'treaty'
-      ? 'Ustal warunki traktatu — wymiana PW jest opcjonalna · partner: <strong>' + esc(ctx.civName) + '</strong>'
+      ? /*q'*/`${tx('dtbt-ustal-warunki-traktatu-wymiana')} <strong>` + esc(ctx.civName) + '</strong>'
       : mode === 'gift'
-        ? 'Oddajesz bez towaru w zamian · Rel ≥ ' + progDar
-        : 'Wymiana dwustronna · Rel ≥ ' + progHandel + ' · partner: <strong>' + esc(ctx.civName) + '</strong>';
+        ? /*q'*/`${tx('dtbt-oddajesz-bez-towaru-w')} ` + progDar
+        : /*q'*/`${tx('dtbt-wymiana-dwustronna-rel')} ` + progHandel + /*q'*/` · ${tx('dtbt-partner')} <strong>` + esc(ctx.civName) + '</strong>';
 
   const validation = validateBasketForm(
     mode, action.id, giveItems, receiveItems, ctx, dealTurns, resourceTradeMode, !!blocked, treatyState,
@@ -2338,9 +2339,9 @@ function renderBasket(
     const treatyOnlyFooter = (blocked ? '' : warThreatBlockHtml(warThreat, true))
       + invalidHtml
       + '<div class="cdb-btns cdb-btns-center">'
-      + '<button type="button" class="dip-muted-btn cdb-cancel">Anuluj</button>'
+      + /*q'*/`<button type="button" class="dip-muted-btn cdb-cancel">${tx('dtbt-anuluj')}</button>`
       + '<button type="button" class="dip-gold-btn cdb-submit"' + (blocked || !validation.valid ? ' disabled' : '') + '>'
-      + esc(modalOpts?.submitLabel ?? 'Zaproponuj') + '</button>'
+      + esc(modalOpts?.submitLabel ?? tx('dtbt-zaproponuj')) + '</button>'
       + '</div>';
     // R-WEB-PEACE-CITY-CESSION-Q1 r3 (N2): blok wyboru miasta (tylko pokój/wasal, nie gdy blocked).
     const cityPickHtml = blocked ? '' : miastoPickerHtml(ctx, action.id, giveItems);
@@ -2368,13 +2369,13 @@ function renderBasket(
 
   const giveCol =
     '<div class="cdb-col">' +
-      '<div class="cdb-col-title">' + (mode === 'treaty' ? 'My oddajemy (opcjonalnie)' : 'Dodaj do oferty') + '</div>' +
+      '<div class="cdb-col-title">' + (mode === 'treaty' ? tx('dtbt-my-oddajemy-opcjonalnie') : tx('dtbt-dodaj-do-oferty')) + '</div>' +
       (blocked ? '' : buildAddForm('give', ctx, basketModeForForm, action.id, treatyState.tributeMode, editItemFor('give'), giveItems)) +
     '</div>';
 
   const recvCol = showReceiveCol
     ? '<div class="cdb-col">' +
-        '<div class="cdb-col-title">' + (mode === 'treaty' ? 'Oni oddają (opcjonalnie)' : 'Dodaj do kontrpropozycji') + '</div>' +
+        '<div class="cdb-col-title">' + (mode === 'treaty' ? tx('dtbt-oni-oddaja-opcjonalnie') : tx('dtbt-dodaj-do-kontrpropozycji')) + '</div>' +
         (blocked ? '' : buildAddForm('receive', ctx, basketModeForForm, action.id, treatyState.tributeMode, editItemFor('receive'), receiveItems)) +
       '</div>'
     : '';
@@ -2387,7 +2388,7 @@ function renderBasket(
     : (mode === 'gift' && !blocked
       ? '<div class="cdb-deal-preview"><div class="da-deal-table">' +
         dealSideColumnHtml(
-          'Co oddajesz', 'da-deal-col-we', giveItems, 'give', 'once', dealTurns, ctx,
+          tx('dtbt-co-oddajesz'), 'da-deal-col-we', giveItems, 'give', 'once', dealTurns, ctx,
           mode, action.id, treatyState.tributeMode, editingItem?.side === 'give' ? editingItem.idx : null,
         ) +
         '</div></div>'
@@ -2404,13 +2405,13 @@ function renderBasket(
   );
   const durationMaxTurns = durationOptions.maxTurns;
   const dealDurationLabel = hasResourceAccess
-    ? 'Czas umowy (tur, max 20)'
-    : 'Co ile tur trwa wymiana (tur, max 30)';
+    ? tx('dtbt-czas-umowy-tur-max')
+    : tx('dtbt-co-ile-tur-trwa');
   const dealDurationSub = hasResourceAccess
-    ? 'Dostęp do surowców trwa przez wybrany czas. Po wygaśnięciu umowa wymaga odnowienia (re-negocjacji).'
-    : 'Surowiec i zapłata płyną CO TURĘ przez wybrany czas. Deal znika po wygaśnięciu, zerwaniu traktatu lub wojnie.';
+    ? tx('dtbt-dostep-do-surowcow-trwa')
+    : tx('dtbt-surowiec-i-zaplata-plyna');
   const dealSettingsHint = !hasQtyRes && !hasResourceAccess
-    ? 'Tryb „Co turę" i czas obowiązują po dodaniu surowca (sztuki) do koszyka.'
+    ? /*q'*/`${tx('dtbt-tryb-co-ture')}" ${tx('dtbt-i-czas-obowiazuja-po')}`
     : undefined;
 
   const dealSettings = (blocked || !showReceiveCol)
@@ -2431,8 +2432,8 @@ function renderBasket(
   const basketOptIntro = mode === 'treaty' && !blocked && !wchloniecieOnly
     ? '<div class="cdb-basket-opt"><div class="cdb-basket-opt-title">'
       + (treatyBasketsEmpty
-        ? 'Opcjonalnie — dołóż wymianę PW (nie jest wymagana do zaproponowania traktatu)'
-        : 'Dołóżona wymiana PW')
+        ? tx('dtbt-opcjonalnie-doloz-wymiane-pw')
+        : tx('dtbt-dolozona-wymiana-pw'))
       + '</div>'
     : '';
   const basketOptClose = mode === 'treaty' && !blocked && !wchloniecieOnly ? '</div>' : '';
@@ -2452,9 +2453,9 @@ function renderBasket(
     + (blocked ? '' : warThreatBlockHtml(warThreat, showWarThreat))
     + invalidHtml
     + '<div class="cdb-btns">'
-    + '<button type="button" class="dip-muted-btn cdb-cancel">Anuluj</button>'
+    + /*q'*/`<button type="button" class="dip-muted-btn cdb-cancel">${tx('dtbt-anuluj')}</button>`
     + '<button type="button" class="dip-gold-btn cdb-submit"' + (blocked || !validation.valid ? ' disabled' : '') + '>'
-    + esc(modalOpts?.submitLabel ?? 'Zaproponuj') + '</button>'
+    + esc(modalOpts?.submitLabel ?? tx('dtbt-zaproponuj')) + '</button>'
     + '</div>';
 
   const landMain = mode === 'treaty'
@@ -2585,8 +2586,8 @@ export function showTradeBasketModal(
     const schedule = box.querySelector('.da-deal-sched-foot');
     if (schedule && resourceTradeMode === 'per_turn' && basketHasQuantityResource(giveItems, receiveItems)) {
       schedule.textContent = exchangeDurationTurns === null
-        ? 'Wymiana co turę bezterminowo'
-        : 'Wymiana co turę przez ' + dealTurns + ' tur';
+        ? tx('dtbt-wymiana-co-ture-bezterminowo')
+        : /*q'*/`${tx('dtbt-wymiana-co-ture-przez')} ` + dealTurns + /*q'*/` ${tx('dtbt-tur')}`;
     }
     bindEvents();
   };
@@ -2692,7 +2693,7 @@ export function showTradeBasketModal(
             }
           }
           const hint = box.querySelector('.cdb-res-qty-krok-hint[data-side="' + side + '"]');
-          if (hint) hint.textContent = krok > 1 ? '(krok ' + krok + ' szt.)' : '';
+          if (hint) hint.textContent = krok > 1 ? /*q'*/`${tx('dtbt-krok')} ` + krok + /*q'*/` ${tx('dtbt-szt')}` : '';
         });
       });
     });
@@ -2781,7 +2782,7 @@ export function showTradeBasketModal(
           indefiniteBtn?.classList.remove('selected');
           indefiniteBtn?.setAttribute('aria-pressed', 'false');
           const schedule = box.querySelector('.da-deal-sched-foot');
-          if (schedule && resourceTradeMode === 'per_turn') schedule.textContent = 'Wymiana co turę przez ' + next + ' tur';
+          if (schedule && resourceTradeMode === 'per_turn') schedule.textContent = /*q'*/`${tx('dtbt-wymiana-co-ture-przez')} ` + next + /*q'*/` ${tx('dtbt-tur')}`;
         }
       });
     });

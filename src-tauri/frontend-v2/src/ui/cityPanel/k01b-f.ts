@@ -19,6 +19,8 @@ import {
 import { resourceTextClass } from '../resourceColors';
 import { PULA_LBL_PELNA, type CityView } from './k01b-t';
 import { formatResourceUpkeepText } from './k01b-r';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1035-1060
 export function estimateHandelChips(view: CityView | null, split: PodzialHandluSplit): HandelChipEstimates {
@@ -64,7 +66,7 @@ export function resPracaSplitBar(
     `<span class="civ-v-res-icon">${cityPanelChipIcon('res-work', 20)}</span>` +
     `<span class="civ-v-res-val gold">${mainVal}</span>` +
     `<span class="${deltaWrap}">` +
-    `<span class="civ-v-res-delta ${b.cls}" title="Budynki">${b.html}</span>` +
+    `<span class="civ-v-res-delta ${b.cls}" title="${t('k01b-f-budynki')}">${b.html}</span>` +
     `<span class="civ-v-res-delta blue" title="${PULA_LBL_PELNA}">${u.html}</span>` +
     `</span></span>`;
 }
@@ -78,18 +80,18 @@ export function plonyChipRowHtml(view: CityView): string {
     : view.zywnoscNetto < 0 ? 'red'
     : resourceTextClass('zywnosc');
   return (
-    statChipBrand('res-food', 'Żyw.', signed(view.zywnoscNetto), foodCls) +
-    statChipBrand('res-work', 'Praca', signed(view.praca), resourceTextClass('praca')) +
-    statChipBrand('res-treasury', 'Pieniądz', signed(view.pieniadz), resourceTextClass('skarbiec')) +
-    statChipBrand('res-science', 'Nauka', signed(view.nauka), resourceTextClass('nauka')) +
-    statChipBrand('res-culture', 'Kult.', signed(view.kultura), resourceTextClass('kultura'))
+    statChipBrand('res-food', t('k01b-f-zyw'), signed(view.zywnoscNetto), foodCls) +
+    statChipBrand('res-work', t('k01b-f-praca'), signed(view.praca), resourceTextClass('praca')) +
+    statChipBrand('res-treasury', t('k01b-f-pieniadz'), signed(view.pieniadz), resourceTextClass('skarbiec')) +
+    statChipBrand('res-science', t('k01b-f-nauka'), signed(view.nauka), resourceTextClass('nauka')) +
+    statChipBrand('res-culture', t('k01b-f-kult'), signed(view.kultura), resourceTextClass('kultura'))
   );
 }
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:6773-6784
 export function formatBuildingUpkeepGridValue(display: { gold: number; resources: Record<string, number> }): string {
   if (display.gold === 0 && Object.keys(display.resources).length === 0) {
-    return BUILDING_UPKEEP_ZERO_LABEL;
+    return valueLabel(BUILDING_UPKEEP_ZERO_LABEL);
   }
   const parts: string[] = [];
   if (display.gold > 0) {
@@ -106,7 +108,7 @@ export function formatBuildingUpkeepRowHtml(
   compact: boolean,
 ): string {
   if (display.gold === 0 && Object.keys(display.resources).length === 0) {
-    return BUILDING_UPKEEP_ZERO_LABEL;
+    return valueLabel(BUILDING_UPKEEP_ZERO_LABEL);
   }
   const parts: string[] = [];
   if (display.gold > 0) {
@@ -125,7 +127,7 @@ export function formatBuildingUpkeepTotalHtml(
   totalResources: Record<string, number>,
 ): string {
   if (totalGold === 0 && Object.keys(totalResources).length === 0) {
-    return `Utrzymanie łącznie: <b>${BUILDING_UPKEEP_ZERO_LABEL}</b>`;
+    return `${t('k01b-f-utrzymanie-lacznie')} <b>${valueLabel(BUILDING_UPKEEP_ZERO_LABEL)}</b>`;
   }
   const parts: string[] = [];
   if (totalGold > 0) {
@@ -133,5 +135,5 @@ export function formatBuildingUpkeepTotalHtml(
   }
   const res = formatResourceUpkeepText(totalResources, false).replace(/\/t/g, '');
   if (res) parts.push(res);
-  return `Utrzymanie łącznie: <b>${parts.join(' · ')}</b>/turę`;
+  return `${t('k01b-f-utrzymanie-lacznie')} <b>${parts.join(' · ')}</b>${t('k01b-f-ture')}`;
 }

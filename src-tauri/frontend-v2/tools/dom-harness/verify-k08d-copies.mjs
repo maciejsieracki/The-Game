@@ -16,6 +16,7 @@
  *   node tools/dom-harness/verify-k08d-copies.mjs --pin-dir <PIN_DIR> --batch handel|slider [--port <plik>] [--json <plik>]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LINE_SUBS_K08D, applySubsK08d, batchByNameK08d, codeEndLine, countSubK08d } from './k08d-subs.mjs';
@@ -35,7 +36,7 @@ const BATCH = batchByNameK08d(argOf('--batch'));
 const PORT = resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file));
 const JSON_OUT = argOf('--json');
 const pin = readFileSync(join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts'), 'utf8').split(/\r?\n/);
-const port = readFileSync(PORT, 'utf8').split(/\r?\n/);
+const port = pinnedBytes(readFileSync(PORT)).toString('utf8').split(/\r?\n/);
 
 const fails = [];
 const report = { TEXT: 0, SUBS: 0, COVER: 0, EXPORT: 0, blocks: 0 };

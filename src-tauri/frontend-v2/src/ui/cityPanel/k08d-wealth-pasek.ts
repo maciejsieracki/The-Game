@@ -11,6 +11,7 @@ import { el, gridDetailRow } from './k01b-dom';
 import { appendDetailGrid } from './k03-detail';
 import { cityPanelChipIconWrap, tury } from './k01a-fundament';
 import { attachHoverDetail } from '../hoverDetailDock';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08D, partia k08d-wealth-pasek.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
@@ -48,12 +49,12 @@ export function appendWealthCompactStrip(
     'wealth-mnoz',
   ));
   const szStat = mkStat(cityPanelChipIconWrap('chip-happiness', 14), 'wealth-happy');
-  szStat.setAttribute('aria-label', `Szczęście z zamożności ${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)}`);
+  szStat.setAttribute('aria-label', `${t('k08d-wealth-pasek-szczescie-z-zamoznosci')} ${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)}`);
   badges.appendChild(szStat);
   wrap.appendChild(badges);
 
   const track = el('div', 'food-grow-track wealth-compact-bar');
-  const barLabel = opts.atCap ? `W${opts.poziom} — MAX` : `${Math.round(opts.pula)} / ${Math.round(opts.prog)}`;
+  const barLabel = opts.atCap ? `${t('k08d-wealth-pasek-w-poziom-max', { poziom: String(opts.poziom) })}` : `${Math.round(opts.pula)} / ${Math.round(opts.prog)}`;
   track.innerHTML =
     `<div class="food-grow-fill" style="width:${opts.pct}%"></div>` +
     `<span class="fbtxt">${barLabel}</span>`;
@@ -61,7 +62,7 @@ export function appendWealthCompactStrip(
 
   if (!opts.atCap && opts.etaW != null) {
     const eta = el('div', 'wealth-compact-eta ok');
-    eta.textContent = `Kolejny W${nextW} za ok. ${opts.etaW} ${tury(opts.etaW)}.`;
+    eta.textContent = `${t('k08d-wealth-pasek-kolejny-w-nextw-za', { nextW: String(nextW), etaW: String(opts.etaW), etaW2: String(tury(opts.etaW)) })}`;
     wrap.appendChild(eta);
   }
 
@@ -93,29 +94,29 @@ export function buildWealthCompactTooltipCard(opts: {
   const mnozTxt = opts.mnoz.toFixed(2).replace('.', ',');
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Zamożność — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k08d-wealth-pasek-zamoznosc-szczegoly')}</span>`));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Poziom W', opts.atCap
-    ? `W${opts.poziom} — maksimum w epoce ${opts.epoch} (limit W${opts.cap})`
-    : `W${opts.poziom} (limit W${opts.cap} w epoce ${opts.epoch})`);
-  gridDetailRow(g, 'Pula', opts.atCap
-    ? 'Pełna — brak kolejnego poziomu w tej epoce'
-    : `${Math.round(opts.pula)} / ${Math.round(opts.prog)} 💰 do W${nextW}`);
-  gridDetailRow(g, 'Mnożnik skarbca', `×${mnozTxt}${opts.poziom <= 1 ? ' (W1 = bez bonusu)' : ''}`);
-  gridDetailRow(g, 'Szczęście', `${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)} (co 10 poziomów W +1)`);
+  gridDetailRow(g, t('k08d-wealth-pasek-poziom-w'), opts.atCap
+    ? `${t('k08d-wealth-pasek-w-poziom-maksimum-w', { poziom: String(opts.poziom), epoch: String(opts.epoch), cap: String(opts.cap) })}`
+    : `${t('k08d-wealth-pasek-w-poziom-limit-w', { poziom: String(opts.poziom), cap: String(opts.cap), epoch: String(opts.epoch) })}`);
+  gridDetailRow(g, t('k08d-wealth-pasek-pula'), opts.atCap
+    ? t('k08d-wealth-pasek-pelna-brak-kolejnego-poziomu')
+    : `${Math.round(opts.pula)} ${t('k08d-wealth-pasek-prog-do-w', { prog: String(Math.round(opts.prog)) })}${nextW}`);
+  gridDetailRow(g, t('k08d-wealth-pasek-mnoznik-skarbca'), `×${mnozTxt}${opts.poziom <= 1 ? /*q'*/` ${t('k08d-wealth-pasek-w1-bez-bonusu')}` : ''}`);
+  gridDetailRow(g, t('k08d-wealth-pasek-szczescie'), `${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)} ${t('k08d-wealth-pasek-co-10-poziomow-w')}`);
 
   const note = el('div', 'dc-note');
   if (opts.atCap) {
-    note.textContent = `Osiągnięto najwyższą zamożność W${opts.poziom} w epoce ${opts.epoch}.`;
+    note.textContent = `${t('k08d-wealth-pasek-osiagnieto-najwyzsza-zamoznosc', { poziom: String(opts.poziom), epoch: String(opts.epoch) })}`;
   } else if (opts.zamIn <= 0) {
     note.textContent =
-      `Brak wpływu do puli — przesuń suwak „Zamożność” w podziale ${opts.daninaLblGen}, żeby rosnąć do W${nextW}.`;
+      `${t('k08d-wealth-pasek-brak-wplywu-do-puli', { daninaLblGen: String(opts.daninaLblGen), nextW: String(nextW) })}`;
   } else if (opts.etaW != null) {
     note.textContent =
-      `Postęp do W${nextW}: ≈ +${opts.zamIn} 💰/turę trafia do puli z udziału „Zamożność” w ${opts.daninaLblGen}. ` +
-      'Nadwyżka puli zostaje po awansie.';
+      `${t('k08d-wealth-pasek-postep-do-w-nextw', { nextW: String(nextW), zamIn: String(opts.zamIn), daninaLblGen: String(opts.daninaLblGen) })} ` +
+      t('k08d-wealth-pasek-nadwyzka-puli-zostaje-po');
   } else {
-    note.textContent = `Cel: W${nextW} — potrzeba ${Math.round(opts.prog)} 💰 w puli.`;
+    note.textContent = `${t('k08d-wealth-pasek-cel-w-nextw-potrzeba', { nextW: String(nextW), prog: String(Math.round(opts.prog)) })}`;
   }
   card.appendChild(note);
   return card;

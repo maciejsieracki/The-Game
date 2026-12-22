@@ -19,6 +19,8 @@ import {
   buildEconParams, cityHasBibliotekaLine, computeTradeRouteBuildingBonusByCity, daninaLabelAccusative,
   mennicaGate, mnoznikHandelPieniadzForCivByDifficulty,
 } from './k08d-deps';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── Jednostki K08D, partia k08d-handel.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
@@ -84,9 +86,9 @@ export function buildHandelDetailCard(
   // Waluta+Mennica W STOLICY -- scislejsze niz `mennicaAktywna` powyzej, ktore
   // opisuje REALNY mnoznik ekonomiczny (gdziekolwiek w imperium, patrz komentarz
   // przy `maMennica`) i NIE jest tu zmieniane.
-  const daninaLbl = daninaLabelForCity(city);
-  const daninaLblGen = daninaLabelGenitive(daninaLbl);
-  const daninaLblAcc = daninaLabelAccusative(daninaLbl);
+  const daninaLbl = valueLabel(daninaLabelForCity(city));
+  const daninaLblGen = valueLabel(daninaLabelGenitive(daninaLbl));
+  const daninaLblAcc = valueLabel(daninaLabelAccusative(daninaLbl));
   // DYSPOZYCJA 85 (Maciej 2026-07-26) + T4 (runda 2, naprawa napisu po przebudowie
   // mnoznika): premia za trasy handlowe realnie DOLICZA SIE (addytywnie) do
   // handelBrutto w silniku (economy.ts, ctx.premiaHandluTrasHandlowych -- NIE
@@ -99,20 +101,20 @@ export function buildHandelDetailCard(
 
   const card = el('div', 'detail-card');
   const head = el('div', 'dc-h');
-  head.innerHTML = `<span>Podział ${daninaLblGen} — szczegóły</span>`;
+  head.innerHTML = `<span>${t('k08d-handel-podzial-daninalblgen-szczegoly', { daninaLblGen: String(daninaLblGen) })}</span>`;
   card.appendChild(head);
 
   const intro = el('div', 'dc-note');
   setNoteHtml(intro,
-    `${daninaLbl} z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i ${HANDEL_ZAMOZNOSC_LABEL.toLowerCase()}. Suma suwaków = 100%, kroki 10%.`,
+    `${daninaLbl} ${t('k08d-handel-z-pol-okolicy-to', { toLowerCase: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL).toLowerCase()) })}`,
   );
   card.appendChild(intro);
 
   const todo = el('div', 'dc-note');
   todo.style.cssText = 'font-style:normal;border-left:2px solid var(--gold);padding-left:0.45em;margin-top:0.35em;';
   todo.innerHTML =
-    `<b class="gold">Korupcja:</b> dziś to stały procent <b>${HANDEL_KORUPCJA_PCT_PLACEHOLDER}%</b> ${daninaLblGen} brutto. ` +
-    'W przyszłej aktualizacji ma zależeć też od odległości miasta od stolicy i liczby miast w imperium.';
+    `<b class="gold">${t('k08d-handel-korupcja')}</b> ${t('k08d-handel-dzis-to-staly-procent')} <b>${HANDEL_KORUPCJA_PCT_PLACEHOLDER}%</b> ${daninaLblGen} ${t('k08d-handel-brutto')} ` +
+    t('k08d-handel-w-przyszlej-aktualizacji-ma');
   card.appendChild(todo);
 
   // PYTANIE 83=B: Mennica fizycznie stoi (nie burzymy jej), ale mnoznik SPI bez
@@ -121,85 +123,85 @@ export function buildHandelDetailCard(
     const mennicaWarn = el('div', 'dc-note');
     mennicaWarn.style.cssText = 'font-style:normal;border-left:2px solid #e08a8a;padding-left:0.45em;margin-top:0.35em;color:#f0c8c8;';
     mennicaWarn.textContent =
-      'Mennica nieaktywna: brak Złota w magazynie państwa (Kopalnia złota, szlak handlowy lub zapas). ' +
-      'Uzupełnij magazyn Złotem, żeby mnożnik znów zadziałał — budynek nie jest burzony, tylko czeka.';
+      /*q'*/`${t('k08d-handel-mennica-nieaktywna-brak-zlota')} ` +
+      t('k08d-handel-uzupelnij-magazyn-zlotem-zeby');
     card.appendChild(mennicaWarn);
   }
 
-  appendDetailSection(card, 'Korupcja');
+  appendDetailSection(card, t('k08d-handel-korupcja-2'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, `${daninaLbl} brutto (szac.)`, est.brutto ? `~${est.brutto}` : '—');
-  gridDetailRow(g0, 'Strata korupcji', `−${est.korupcja} (${HANDEL_KORUPCJA_PCT_PLACEHOLDER}% brutto)`);
-  gridDetailRow(g0, `${daninaLbl} netto`, est.netto ? `~${est.netto} → split suwaków` : '—');
+  gridDetailRow(g0, `${daninaLbl} ${t('k08d-handel-brutto-szac')}`, est.brutto ? `~${est.brutto}` : '—');
+  gridDetailRow(g0, t('k08d-handel-strata-korupcji'), `${t('k08d-handel-korupcja-handel-korupcja-brutt', { korupcja: String(est.korupcja), HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}`);
+  gridDetailRow(g0, `${daninaLbl} ${t('k08d-handel-netto')}`, est.netto ? `${t('k08d-handel-netto-split-suwakow', { netto: String(est.netto) })}` : '—');
   if (params) {
-    gridDetailRow(g0, 'Planowane zmiany', `dystans×${params.korupcjaWspolczynnikDystansu} + miasta×${params.korupcjaWspolczynnikMiast}, cap ${Math.round(params.korupcjaCap * 100)}%`);
+    gridDetailRow(g0, t('k08d-handel-planowane-zmiany'), `${t('k08d-handel-dystans-korupcjawspolczy-miast', { korupcjaWspolczy: String(params.korupcjaWspolczynnikDystansu), korupcjaWspolczy2: String(params.korupcjaWspolczynnikMiast), korupcjaCap: String(Math.round(params.korupcjaCap * 100)) })}`);
   }
   gridDetailRow(
     g0,
-    'Premia za trasy handlowe',
+    t('k08d-handel-premia-za-trasy-handlowe'),
     aktywneTrasyCount > 0
-      ? `+${Math.round(premiaTrasHandlowych)} Handlu (${aktywneTrasyCount} z budynkiem) — już w brutto powyżej`
-      : 'brak tras z budynkiem handlowym',
+      ? `${t('k08d-handel-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      : t('k08d-handel-brak-tras-z-budynkiem'),
   );
 
-  appendDetailSection(card, 'Aktualny podział');
+  appendDetailSection(card, t('k08d-handel-aktualny-podzial'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Skarb', `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} z ${daninaLblGen}` : ''}`);
-  gridDetailRow(g1, 'Nauka', `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} z ${daninaLblGen}` : ''}`);
-  gridDetailRow(g1, HANDEL_ZAMOZNOSC_LABEL, `${split.procentLuksus}%${est.zam ? ` · ~+${est.zam} → pula` : ' → pula'}`);
+  gridDetailRow(g1, t('k08d-handel-skarb'), `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} ${t('k08d-handel-word-z')} ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, t('k08d-handel-nauka'), `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} ${t('k08d-handel-word-z')} ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, valueLabel(HANDEL_ZAMOZNOSC_LABEL), `${split.procentLuksus}%${est.zam ? ` · ${t('k08d-handel-zam-pula', { zam: String(est.zam) })}` : /*q'*/` → ${t('k08d-handel-pula')}`}`);
   if (view) {
-    gridDetailRow(g1, 'Uwaga', `* Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z ${daninaLblGen} netto)`);
+    gridDetailRow(g1, t('k08d-handel-uwaga'), `${t('k08d-handel-pieniadz-i-nauka-zawieraja', { daninaLblGen: String(daninaLblGen) })}`);
   }
 
-  appendDetailFormula(card, `handelBrutto = Σ ${daninaLblGen} pól`
-    + (aktywneTrasyCount > 0 ? ' + premia tras handlowych (z budynkiem)' : ''));
-  if (maTargowisko) appendDetailFormula(card, 'Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.');
-  appendDetailFormula(card, `strataKorupcji = handelBrutto × ${HANDEL_KORUPCJA_PCT_PLACEHOLDER}% (dziś: stały %)`);
-  appendDetailFormula(card, 'handelNetto = handelBrutto − strataKorupcji' + (
+  appendDetailFormula(card, `${t('k08d-handel-handelbrutto-daninalblgen-pol', { daninaLblGen: String(daninaLblGen) })}`
+    + (aktywneTrasyCount > 0 ? /*q'*/` ${t('k08d-handel-premia-tras-handlowych-z')}` : ''));
+  if (maTargowisko) appendDetailFormula(card, t('k08d-handel-targowisko-premia-procentowa-z'));
+  appendDetailFormula(card, `${t('k08d-handel-stratakorupcji-handelbrutto-ha', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}`);
+  appendDetailFormula(card, t('k08d-handel-handelnetto-handelbrutto-strat') + (
     mennicaAktywna
-      ? ` × Waluta+Mennica (${mennicaMnoznikTxt})`
+      ? ` ${t('k08d-handel-waluta-mennica-mennicamnoznikt', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`
       : mennicaSpiZBrakuZlota
-        ? ' × ×1 (Mennica śpi — brak Złota w magazynie)'
-        : ' × ×1 (brak Waluty lub Mennicy)'
+        ? /*q'*/` ${t('k08d-handel-1-mennica-spi-brak')}`
+        : /*q'*/` ${t('k08d-handel-1-brak-waluty-lub')}`
   ));
-  appendDetailFormula(card, 'nauka = floor(handelNetto × %Nauka) + budynki  ← już zawiera mnożnik Waluty+Mennicy powyżej');
-  appendDetailFormula(card, 'skarb_z_handlu = floor(handelNetto × %Skarb)  ← już zawiera mnożnik Waluty+Mennicy powyżej');
-  appendDetailFormula(card, `${HANDEL_ZAMOZNOSC_LABEL} = floor(handelNetto × %${HANDEL_ZAMOZNOSC_LABEL}) → pula zamożności  ← też już zawiera mnożnik`);
+  appendDetailFormula(card, t('k08d-handel-nauka-floor-handelnetto-nauka'));
+  appendDetailFormula(card, t('k08d-handel-skarb-z-handlu-floor'));
+  appendDetailFormula(card, `${valueLabel(HANDEL_ZAMOZNOSC_LABEL)} ${t('k08d-handel-floor-handelnetto-handel-zamoz', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`);
 
-  appendDetailAlgo(card, `Algorytm podziału ${daninaLblGen} (cityYieldPerTurn)`, [
-    `Zbierz ${daninaLblAcc} ze wszystkich obrabianych pól + centrum miasta.`,
-    maTargowisko ? 'Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.' : 'Bez Targowiska — szlaki nie otrzymują premii Targowiska.',
+  appendDetailAlgo(card, `${t('k08d-handel-algorytm-podzialu-daninalblgen', { daninaLblGen: String(daninaLblGen) })}`, [
+    `${t('k08d-handel-zbierz-daninalblacc-ze-wszystk', { daninaLblAcc: String(daninaLblAcc) })}`,
+    maTargowisko ? t('k08d-handel-targowisko-zwieksza-dochod-ze') : t('k08d-handel-bez-targowiska-szlaki-nie'),
     aktywneTrasyCount > 0
-      ? `Trasy handlowe z budynkiem: +${Math.round(premiaTrasHandlowych)} do handelBrutto (${aktywneTrasyCount} aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).`
-      : 'Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.',
-    `Odejmij korupcję (dziś: stały ${HANDEL_KORUPCJA_PCT_PLACEHOLDER}% brutto; docelowo: dystans, miasta, cap) → handelNetto.`,
-    `Jeśli bramka Mennica + Waluta + dostęp do Złota jest aktywna, po korupcji mnożnik ${mennicaMnoznikTxt} zwiększa lokalny podatek miejski przed podziałem suwakami; szlaki handlowe są rozliczane osobno i nie podlegają temu mnożnikowi.`,
-    `Podziel handelNetto suwakami: Skarb / Nauka / ${HANDEL_ZAMOZNOSC_LABEL} (suma 100%).`,
+      ? `${t('k08d-handel-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      : t('k08d-handel-bez-aktywnych-tras-handlowych'),
+    `${t('k08d-handel-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}; ${t('k08d-handel-docelowo-dystans-miasta-cap')}`,
+    `${t('k08d-handel-jesli-bramka-mennica-waluta', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`,
+    `${t('k08d-handel-podziel-handelnetto-suwakami-s', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
     mennicaAktywna
-      ? `Mennica + Waluta mnożą lokalny podatek ${daninaLbl} ${mennicaMnoznikTxt} przed podziałem suwakami; wpływy ze szlaków pozostają osobne.`
+      ? `${t('k08d-handel-mennica-waluta-mnoza-lokalny', { daninaLbl: String(daninaLbl), mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`
       : mennicaSpiZBrakuZlota
-        ? `Mennica zbudowana i Waluta odkryta, ale mnożnik ŚPI: brak Złota w magazynie państwa — wraca sam po uzupełnieniu zapasu.`
+        ? `${t('k08d-handel-mennica-zbudowana-i-waluta')}`
         : maMennicaBudynek
-          ? 'Mennica zbudowana, ale bez Waluty jeszcze nic nie mnoży (bramka: budynek + technologia, obie wymagane).'
-          : `Bez Mennicy — ${daninaLbl} netto bez mnożnika, niezależnie od tego czy Waluta jest odkryta.`,
-    maBiblioteka ? `Biblioteka dodaje % bonusu do Nauki (łącznie z Nauką z ${daninaLblGen}).` : `Nauka = wyłącznie udział z ${daninaLblGen} + budynki.`,
-    `${HANDEL_ZAMOZNOSC_LABEL} nie trafia do skarbca — idzie do puli zamożności miasta.`,
-    'Wealth mnoży pieniądz z lokalnego podatku po podziale. Dochód ze szlaków trafia osobno do skarbca i omija Wealth.',
+          ? t('k08d-handel-mennica-zbudowana-ale-bez')
+          : `${t('k08d-handel-bez-mennicy-daninalbl-netto', { daninaLbl: String(daninaLbl) })}`,
+    maBiblioteka ? `${t('k08d-handel-biblioteka-dodaje-bonusu-do', { daninaLblGen: String(daninaLblGen) })}` : `${t('k08d-handel-nauka-wylacznie-udzial-z', { daninaLblGen: String(daninaLblGen) })}`,
+    `${valueLabel(HANDEL_ZAMOZNOSC_LABEL)} ${t('k08d-handel-nie-trafia-do-skarbca')}`,
+    t('k08d-handel-wealth-mnozy-pieniadz-z'),
   ]);
 
-  appendDetailAlgo(card, 'Suwak UI (adjustHandelSplit)', [
-    'Zmieniasz jeden suwak — pozostałe dwa dostosowują się proporcjonalnie.',
-    'Kroki co 10% (HANDEL_PCT_STEP). Suma zawsze 100%.',
-    `Przesunięcie na ${HANDEL_ZAMOZNOSC_LABEL} = mniej 💰 teraz, wyższe W później (×Skarb rośnie z W).`,
-    `Przesunięcie na Skarb = więcej 💰 teraz, wolniejszy W lub spadek W przy zbyt niskim udziale ${HANDEL_ZAMOZNOSC_LABEL}.`,
+  appendDetailAlgo(card, t('k08d-handel-suwak-ui-adjusthandelsplit'), [
+    t('k08d-handel-zmieniasz-jeden-suwak-pozostal'),
+    t('k08d-handel-kroki-co-10-handel'),
+    `${t('k08d-handel-przesuniecie-na-handel-zamozno', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    `${t('k08d-handel-przesuniecie-na-skarb-wiecej', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
   ]);
 
-  appendDetailSection(card, 'Kontekst kolumny');
+  appendDetailSection(card, t('k08d-handel-kontekst-kolumny'));
   const note = el('div', 'dc-note');
   note.style.fontStyle = 'normal';
   note.textContent =
-    `${daninaLbl}, zamożność, racje/wzrost i porządek — ustawienia w tej kolumnie wpływają na każdą turę. ` +
-    `Podział ${daninaLblGen} jest per miasto; racje żywności — per miasto (batony 1/2/3).`;
+    `${daninaLbl}${t('k08d-handel-zamoznosc-racje-wzrost-i')} ` +
+    `${t('k08d-handel-podzial-daninalblgen-jest-per', { daninaLblGen: String(daninaLblGen) })}`;
   card.appendChild(note);
   return card;
 }

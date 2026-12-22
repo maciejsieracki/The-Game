@@ -15,6 +15,7 @@ import type { CultureDetailDto, ReligionDetailDto } from '../../viewmodel/types'
 import { el, appendDetailSection, appendDetailAlgo, gridDetailRow } from './k01b-dom';
 import { appendDetailGrid } from './k03-detail';
 import { signed } from './k01a-fundament';
+import { t } from '../../i18n'; // i18n-overlay
 
 /** Wejscia karty Kultura (pin :5949). */
 export interface KulturaCardInputK {
@@ -31,35 +32,35 @@ export function buildTopBarKulturaDetailCardK(i: KulturaCardInputK): HTMLDivElem
   const cityKult = Math.round(view.kultura);
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>🎭 Kultura — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>🎭 ${t('k04d-kultura-kultura-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Kultura poszerza granice miasta (więcej pól 👤) i wpływa na szczęście. Duża liczba to suma imperium; dopisek to ten gród.';
+    t('k04d-kultura-kultura-poszerza-granice-miast');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k04d-kultura-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 🎭', `${empRate} — suma kultury imperium`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityKult)} — ten gród`);
+  gridDetailRow(g0, /*q'*/`${t('k04d-kultura-duza-liczba')} 🎭`, `${empRate} — ${t('k04d-kultura-suma-kultury-imperium')}`);
+  gridDetailRow(g0, t('k04d-kultura-dopisek-x'), `${signed(cityKult)} — ${t('k04d-kultura-ten-grod')}`);
 
   if (culture) {
-    appendDetailSection(card, 'Stan miasta (silnik)');
+    appendDetailSection(card, t('k04d-kultura-stan-miasta-silnik'));
     const g1 = appendDetailGrid(card);
-    gridDetailRow(g1, 'Suma kultury', String(culture.kulturaSuma));
-    gridDetailRow(g1, 'Przyrost', `+${culture.przyrost}`);
-    gridDetailRow(g1, 'Granice', `+${culture.borderRadius} pierścieni wokół miasta`);
+    gridDetailRow(g1, t('k04d-kultura-suma-kultury'), String(culture.kulturaSuma));
+    gridDetailRow(g1, t('k04d-kultura-przyrost'), `+${culture.przyrost}`);
+    gridDetailRow(g1, t('k04d-kultura-granice'), `${t('k04d-kultura-borderradius-pierscieni-wokol', { borderRadius: String(culture.borderRadius) })}`);
   } else {
-    appendDetailSection(card, 'Skąd bierze się kultura');
+    appendDetailSection(card, t('k04d-kultura-skad-bierze-sie-kultura'));
     const g1 = appendDetailGrid(card);
-    gridDetailRow(g1, 'Plony + budynki', 'Teatr, Świątynia, cuda — patrz karta miasta.');
-    gridDetailRow(g1, 'Efekt', 'Więcej kultury → dalsze granice terytorium na mapie okolicy.');
+    gridDetailRow(g1, t('k04d-kultura-plony-budynki'), t('k04d-kultura-teatr-swiatynia-cuda-patrz'));
+    gridDetailRow(g1, t('k04d-kultura-efekt'), t('k04d-kultura-wiecej-kultury-dalsze-granice'));
   }
 
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Prawa kolumna → „Kultura i Religia”: pasek postępu granic.',
-    'Mapa okolicy — fioletowe pierścienie = zasięg kultury.',
-    'Budynki kulturalne w lewej kolumnie produkcji.',
+  appendDetailAlgo(card, t('k04d-kultura-gdzie-zarzadzac'), [
+    t('k04d-kultura-prawa-kolumna-kultura-i'),
+    t('k04d-kultura-mapa-okolicy-fioletowe-piersci'),
+    t('k04d-kultura-budynki-kulturalne-w-lewej'),
   ]);
   return card;
 }
@@ -84,29 +85,29 @@ export function buildTopBarReligiaDetailCardK(i: ReligiaCardInputK): HTMLDivElem
   const xRelTop = i.skalaSzEpoki;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>🛕 Religia — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>🛕 ${t('k04d-kultura-religia-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Religia państwowa to tożsamość cywilizacji. Duża liczba to wierni w imperium; dopisek to ile ten gród szerzy wiarę co turę.';
+    t('k04d-kultura-religia-panstwowa-to-tozsamosc');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k04d-kultura-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 🛕', `${relStock} — wierni „${relName}” w państwie`);
-  gridDetailRow(g0, 'Udział wiary', `${share}% ludności`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityRel)} — ten gród szerzy religię`);
-  gridDetailRow(g0, 'Imperium łącznie', `${signed(relRateEmp)}`);
+  gridDetailRow(g0, /*q'*/`${t('k04d-kultura-duza-liczba')} 🛕`, `${relStock} — ${t('k04d-kultura-wierni-relname-w-panstwie', { relName: String(relName) })}`);
+  gridDetailRow(g0, t('k04d-kultura-udzial-wiary'), `${share}${t('k04d-kultura-ludnosci')}`);
+  gridDetailRow(g0, t('k04d-kultura-dopisek-x'), `${signed(cityRel)} — ${t('k04d-kultura-ten-grod-szerzy-religie')}`);
+  gridDetailRow(g0, t('k04d-kultura-imperium-lacznie'), `${signed(relRateEmp)}`);
 
-  appendDetailSection(card, 'Po co religia w grze');
+  appendDetailSection(card, t('k04d-kultura-po-co-religia-w'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Szczęście z wiary', `proporcjonalnie do udziału: 100% własnej +${xRelTop}, 50/50 = 0, 100% obcej −${xRelTop}`);
-  gridDetailRow(g1, 'Szerzenie', 'Sąsiednie miasta + Świątynia przyspieszają konwersję');
+  gridDetailRow(g1, t('k04d-kultura-szczescie-z-wiary'), `${t('k04d-kultura-proporcjonalnie-do-udzialu-100', { xRelTop: String(xRelTop) })}${xRelTop}`);
+  gridDetailRow(g1, t('k04d-kultura-szerzenie'), t('k04d-kultura-sasiednie-miasta-swiatynia-prz'));
 
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Prawa kolumna → ikona Religia.',
-    'Buduj Świątynię — więcej presji religijnej.',
-    'Podbój = stopniowa konwersja ku wierze właściciela.',
+  appendDetailAlgo(card, t('k04d-kultura-gdzie-zarzadzac'), [
+    t('k04d-kultura-prawa-kolumna-ikona-religia'),
+    t('k04d-kultura-buduj-swiatynie-wiecej-presji'),
+    t('k04d-kultura-podboj-stopniowa-konwersja-ku'),
   ]);
   return card;
 }

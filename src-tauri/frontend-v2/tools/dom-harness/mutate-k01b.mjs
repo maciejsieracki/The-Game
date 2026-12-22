@@ -16,6 +16,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const V2_DIR = resolve(HERE, '../../src/ui/cityPanel');
@@ -52,13 +56,13 @@ for (const m of MUTANTS) {
   const path = join(V2_DIR, m.file);
   const orig = originals.get(path) ?? readFileSync(path, 'utf8');
   originals.set(path, orig);
-  const n = orig.split(m.from).length - 1;
+  const n = asPinned(orig, m.from).split(m.from).length - 1;
   if (n !== 1) {
     results.push({ ...m, status: 'NIE_ZASTOSOWANO', occurrences: n });
     continue;
   }
   try {
-    writeFileSync(path, orig.replace(m.from, m.to));
+    writeFileSync(path, asPinned(orig, m.from).replace(m.from, m.to));
     const r = runHarness();
     const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
     const status = r.status === null ? 'TIMEOUT' : r.status !== 0 ? 'WYKRYTA' : 'NIEWYKRYTA';

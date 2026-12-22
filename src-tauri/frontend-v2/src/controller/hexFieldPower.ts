@@ -3,7 +3,8 @@
  *
  * Po zaznaczeniu heksa z jednostkami front pyta silnik o Moc pola WSZYSTKICH jednostek heksa jednym wywołaniem
  * `get_field_power` (id ze `frame.units`) i oddaje wynik panelowi kafla. Pusty heks = zero wywołań. Błąd mostu
- * (odrzucenie silnika, zły kontrakt) = stan `error` z komunikatem po polsku, nigdy wyjątek ani ciche zero.
+ * (odrzucenie silnika, zły kontrakt) = stan `error` z komunikatem i błędem źródłowym (panel tłumaczy go przy
+ * rysowaniu), nigdy wyjątek ani ciche zero.
  * Bez logiki gry: moc liczy Rust.
  */
 import type { HexFieldPowerState } from '../ui/hexInfoPanel.ts';
@@ -34,6 +35,6 @@ export async function loadHexFieldPower(deps: FieldPowerDeps, unitIds: readonly 
     for (const id of unitIds) byUnit.set(id, fieldPowerOf(query, id));
     return { status: 'ok', byUnit };
   } catch (error) {
-    return { status: 'error', message: error instanceof Error ? error.message : String(error) };
+    return { status: 'error', message: error instanceof Error ? error.message : String(error), error };
   }
 }

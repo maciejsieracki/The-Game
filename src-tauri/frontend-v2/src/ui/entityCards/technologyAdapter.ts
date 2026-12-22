@@ -38,6 +38,8 @@ import { naukaCostSuffix } from '../naukaLabel';
 import type { RawTech } from './registry';
 import { resolveBuildingRow, resolveUnitRow, technologyIdFromName, unitToSlug } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const PLACEHOLDER_ICON_SVG =
   '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' +
@@ -142,38 +144,38 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
   const actionRows: EntityCardRow[] = [];
   if (resourceUnlocked) {
     actionRows.push({
-      label: 'Możesz teraz', value: `Sprawdź dostęp do surowca: ${resourceUnlocked}.`,
-      badge: { kind: 'ok', label: 'Możesz teraz' },
+      label: tx('tar-mozesz-teraz'), value: `${tx('tar-sprawdz-dostep-do-surowca', { resourceUnlocked: String(resourceUnlocked) })}`,
+      badge: { kind: 'ok', label: tx('tar-mozesz-teraz') },
     });
   }
   const buildingNames = buildings.map((b) => b.nazwa ?? b.id);
   if (buildingNames.length > 0) {
     actionRows.push({
-      label: 'Najpierw spełnij', value: `Zbuduj ${buildingNames.join(' lub ')}, jeśli spełniasz ich wymagania.`,
-      badge: { kind: 'warn', label: 'Najpierw spełnij' },
+      label: tx('tar-najpierw-spelnij'), value: `${tx('tar-zbuduj-buildingnames-jesli-spe', { buildingNames: String(buildingNames.join(/*q'*/` ${tx('tar-lub')} `)) })}`,
+      badge: { kind: 'warn', label: tx('tar-najpierw-spelnij') },
     });
   }
   if (improvementNames.length > 0) {
     actionRows.push({
-      label: 'Najpierw spełnij', value: `Przygotuj ${improvementNames.join(', ')} na odpowiednim złożu.`,
-      badge: { kind: 'warn', label: 'Najpierw spełnij' },
+      label: tx('tar-najpierw-spelnij'), value: `${tx('tar-przygotuj-improvementnames-na', { improvementNames: String(improvementNames.join(', ')) })}`,
+      badge: { kind: 'warn', label: tx('tar-najpierw-spelnij') },
     });
   }
   if (nextTechRows.length > 0) {
     actionRows.push({
-      label: 'Możesz teraz', value: 'Wybierz dalszy kierunek badań, jeśli pozostałe wymagania są spełnione.',
-      badge: { kind: 'ok', label: 'Możesz teraz' },
+      label: tx('tar-mozesz-teraz'), value: tx('tar-wybierz-dalszy-kierunek-badan'),
+      badge: { kind: 'ok', label: tx('tar-mozesz-teraz') },
     });
   }
   if (actionRows.length > 0) {
     actionRows.push({
-      label: 'Nie oznacza',
-      value: 'Odkrycie nie buduje automatycznie budynków ani ulepszeń i nie dodaje zapasu surowców.',
-      badge: { kind: 'muted', label: 'Nie oznacza' },
+      label: tx('tar-nie-oznacza'),
+      value: tx('tar-odkrycie-nie-buduje-automatycz'),
+      badge: { kind: 'muted', label: tx('tar-nie-oznacza') },
     });
   }
   const actionsSection: EntityCardSection = {
-    key: 'actions', title: 'Co możesz teraz zrobić', rows: actionRows,
+    key: 'actions', title: tx('tar-co-mozesz-teraz-zrobic'), rows: actionRows,
     collapsible: true, openDefault: true, highlighted: true,
   };
 
@@ -199,7 +201,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     };
   });
   const buildingsSection: EntityCardSection = {
-    key: 'buildings', title: 'Budynki', rows: buildingsRows, collapsible: true, openDefault: true,
+    key: 'buildings', title: tx('tar-budynki'), rows: buildingsRows, collapsible: true, openDefault: true,
   };
 
   // --- Jednostki (bez paginacji — zawsze wszystkie, P-CIVPEDIA-KARTA-JEDNOSTKI-POKAZ-POZOSTALE-N-Q1) ---
@@ -216,7 +218,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     };
   });
   const unitsSection: EntityCardSection = {
-    key: 'units', title: 'Jednostki', rows: unitsRows, collapsible: true, openDefault: true,
+    key: 'units', title: tx('tar-jednostki'), rows: unitsRows, collapsible: true, openDefault: true,
   };
 
   // --- Ulepszenia terenu -------------------------------------------------------------------
@@ -233,7 +235,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     };
   });
   const improvementsSection: EntityCardSection = {
-    key: 'improvements', title: 'Ulepszenia terenu', rows: improvementsRows,
+    key: 'improvements', title: tx('tar-ulepszenia-terenu'), rows: improvementsRows,
     collapsible: true, openDefault: true,
   };
 
@@ -243,7 +245,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     const nextSlug = technologyIdFromName(t['Technologia']);
     if (otherPrereqs.length === 0) {
       return {
-        label: 'Możesz badać', value: t['Technologia'], badge: { kind: 'ok', label: 'Możesz badać' },
+        label: tx('tar-mozesz-badac'), value: t['Technologia'], badge: { kind: 'ok', label: tx('tar-mozesz-badac') },
         linkTo: { kind: 'technology', id: nextSlug },
       };
     }
@@ -260,7 +262,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     // nietknięty (nie jest celem linku, patrz komentarz wyżej) — `value` dostaje ten sam
     // widoczny przycisk-link co pozostałe trzy typy wierszy w tym zgłoszeniu.
     return {
-      label: t['Technologia'], value: '', trailing: `Wymaga też: ${otherPrereqs.join(', ')}`,
+      label: t['Technologia'], value: '', trailing: `${tx('tar-wymaga-tez')} ${otherPrereqs.join(', ')}`,
       icon: icon ? { kind: 'svg', svg: icon } : undefined,
       linkTo: { kind: 'technology', id: nextSlug },
       // P-CIVPEDIA-KARTY-NAZWA-PRZYCISKIEM-Q1 (GOAL 1): przyciskiem jest nazwa technologii
@@ -271,7 +273,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     };
   });
   const nextTechsSection: EntityCardSection = {
-    key: 'next', title: 'Kolejne technologie', rows: nextTechsRows, collapsible: true, openDefault: true,
+    key: 'next', title: tx('tar-kolejne-technologie'), rows: nextTechsRows, collapsible: true, openDefault: true,
   };
 
   // --- Zmiany ekonomiczne --------------------------------------------------------------------
@@ -302,7 +304,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     }
     if (b.utrzymanie != null) {
       econRows.push({
-        label: `${b.nazwa ?? b.id} — utrzymanie`, value: `${b.utrzymanie} złota na turę`,
+        label: `${b.nazwa ?? b.id} — ${tx('tar-utrzymanie')}`, value: `${b.utrzymanie} ${tx('tar-zlota-na-ture')}`,
         icon: { kind: 'svg', svg: buildingIconSvg(undefined, b.id) },
         linkTo: buildingLinkTo,
         // P-CIVPEDIA-KARTY-NAZWA-PRZYCISKIEM-Q1: jw. — `value` to kwota utrzymania.
@@ -311,21 +313,21 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     }
   }
   if (resourceUnlocked) {
-    econRows.push({ label: 'Dostęp do surowca', value: resourceUnlocked });
+    econRows.push({ label: tx('tar-dostep-do-surowca'), value: resourceUnlocked });
   }
   const econSection: EntityCardSection = {
-    key: 'econ', title: 'Zmiany ekonomiczne', rows: econRows, collapsible: true, openDefault: true,
+    key: 'econ', title: tx('tar-zmiany-ekonomiczne'), rows: econRows, collapsible: true, openDefault: true,
   };
 
   // --- Wymagania (pigułki z checkmarkiem, layout='pills') — sections[0] wg nowego układu
   // (P-KARTA-PRZEBUDOWA-UKLAD-TECH-Q1, 00-dispatch.md GOAL pkt 1). ---------------------------
   const requirementsSection: EntityCardSection = {
-    key: 'requirements', title: 'Wymagania', layout: 'pills',
+    key: 'requirements', title: tx('tar-wymagania'), layout: 'pills',
     rows: requirements.map((r) => {
       const reqSlug = technologyIdFromName(r);
       return { label: r, value: '', linkTo: { kind: 'technology', id: reqSlug } as const };
     }),
-    badges: requirements.length > 0 ? [`${requirements.length} · spełnione`] : undefined,
+    badges: requirements.length > 0 ? [`${requirements.length} · ${tx('tar-spelnione')}`] : undefined,
   };
 
   // --- Charakterystyka (NOWA, P-KARTA-PRZEBUDOWA-UKLAD-TECH-Q1 GOAL pkt 2) — sections[1],
@@ -341,21 +343,21 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
   // ekonomicznych mimo wspólnego rdzenia słownego. -------------------------------------------
   const resourceAccess = resourceAccessOf(tech);
   const charRows: EntityCardRow[] = [
-    { label: 'Koszt nauki', value: `${tech['Koszt nauki']}${naukaCostSuffix()}` },
-    tech['Epoka'] ? { label: 'Epoka', value: tech['Epoka'] } : null,
-    tech['Poziom'] != null ? { label: 'Poziom', value: String(tech['Poziom']) } : null,
-    resourceAccess ? { label: 'Surowiec (wymóg badania)', value: resourceAccess } : null,
+    { label: tx('tar-koszt-nauki'), value: `${tech['Koszt nauki']}${naukaCostSuffix()}` },
+    tech['Epoka'] ? { label: tx('tar-epoka'), value: valueLabel(tech['Epoka']) } : null,
+    tech['Poziom'] != null ? { label: tx('tar-poziom'), value: String(tech['Poziom']) } : null,
+    resourceAccess ? { label: tx('tar-surowiec-wymog-badania'), value: resourceAccess } : null,
   ].filter((r): r is EntityCardRow => r != null);
   const characteristicsSection: EntityCardSection = {
-    key: 'characteristics', title: 'Charakterystyka', rows: charRows,
+    key: 'characteristics', title: tx('tar-charakterystyka'), rows: charRows,
   };
 
   const anyContent = actionRows.length > 0 || buildingsRows.length > 0 || unitsRows.length > 0
     || improvementsRows.length > 0 || nextTechsRows.length > 0 || econRows.length > 0
     || requirements.length > 0;
   const emptySection: EntityCardSection = {
-    key: 'empty', title: 'Informacja',
-    rows: anyContent ? [] : [{ label: '', value: 'Ta technologia nie odblokowuje bezpośrednio nowych elementów.' }],
+    key: 'empty', title: tx('tar-informacja'),
+    rows: anyContent ? [] : [{ label: '', value: tx('tar-ta-technologia-nie-odblokowuje') }],
   };
 
   const iconSvg = techIconSvg(tech['Technologia'], 28) ?? PLACEHOLDER_ICON_SVG;
@@ -364,7 +366,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     kind: 'technology',
     id: technologyIdFromName(tech['Technologia']),
     title: tech['Technologia'],
-    subtitle: tech['Epoka'] ? `Epoka ${tech['Epoka']}` : undefined,
+    subtitle: tech['Epoka'] ? `${tx('tar-epoka')} ${valueLabel(tech['Epoka'])}` : undefined,
     medallion: { kind: 'icon', svg: iconSvg },
     // P-KARTA-PRZEBUDOWA-UKLAD-TECH-Q1 (00-dispatch.md GOAL): sections[0]=Wymagania,
     // sections[1]=Charakterystyka — `renderer.ts::renderEntityCard` wstawia Rys historyczny

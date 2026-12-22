@@ -22,6 +22,7 @@ import {
   type HexLike,
   type OkolicaTryb,
 } from './k05a-fundament';
+import { t as tx } from '../../i18n'; // i18n-overlay
 
 // ─── K06A-Z5: lokalne typy (kopie pól pinu) ──────────────────────────────────────────────────────────────────────────
 
@@ -269,12 +270,12 @@ export function tileYieldLabel(hex: HexK06, ownerEra?: number): string {
 export function headerOrderBadge(city: CityK06): string {
   const st = cfg.getOrderState?.(city.id);
   if (!st || st.szPct == null) {
-    return `<div class="mbadge muted" style="font-size:0.78em;">Porządek — szczegóły poniżej</div>`;
+    return `<div class="mbadge muted" style="font-size:0.78em;">${tx('k06a-fundament-porzadek-szczegoly-ponizej')}</div>`;
   }
   const por = st.porPct ?? 0;
   const cls = por >= 60 ? 'green' : por >= 30 ? 'gold' : 'red';
   const warn = st.revoltWarning ? ' \u26a0\ufe0f' : '';
-  return `<div class="mbadge"><span class="muted">Porządek:</span> <b class="${cls}">${por.toFixed(0)}%</b>${warn}</div>`;
+  return `<div class="mbadge"><span class="muted">${tx('k06a-fundament-porzadek')}</span> <b class="${cls}">${por.toFixed(0)}%</b>${warn}</div>`;
 }
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:10562-10568

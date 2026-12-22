@@ -14,6 +14,8 @@ import type { CityId, PlayerId, ProductionItemDto } from '../../viewmodel/types'
 import type { ProposedCommand } from '../../controller/commands';
 import { applyBuildButtonVisualState, el } from './k01b-dom';
 import type { StockCostMap } from './k04-stock';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /**
  * Komenda dodania budynku/pozycji do kolejki (wykonanie po stronie Rust: pobór surowców, wpis, postęp).
@@ -106,13 +108,13 @@ export function appendBuildActionButtonsK04b(
   const showPurchase = ctx.opts?.showPurchase !== false;
 
   if (showPurchase) {
-    const bBuy = el('button', 'btn btn-sm btn-g', 'Kup') as HTMLButtonElement;
+    const bBuy = el('button', 'btn btn-sm btn-g', t('k04b-queue-kup')) as HTMLButtonElement;
     const canBuy = !!(purchaseHook && stac && canBuild);
     let buyTitle: string;
-    if (!purchaseHook) buyTitle = 'Wymaga wpiecia onPurchaseBuilding przez silnik';
-    else if (!canBuild) buyTitle = 'Najpierw spełnij wymagania budowy';
-    else if (!stac) buyTitle = `Za malo zlota (${ctx.skarb ?? 0}/${goldKoszt})`;
-    else buyTitle = `Kup natychmiast za ${goldKoszt} złota (×2 kosztu Pracy)`;
+    if (!purchaseHook) buyTitle = t('k04b-queue-wymaga-wpiecia-onpurchasebuild');
+    else if (!canBuild) buyTitle = t('k04b-queue-najpierw-spelnij-wymagania-bud');
+    else if (!stac) buyTitle = `${t('k04b-queue-za-malo-zlota-skarb', { skarb: String(ctx.skarb ?? 0), goldKoszt: String(goldKoszt) })}`;
+    else buyTitle = `${t('k04b-queue-kup-natychmiast-za-goldkoszt', { goldKoszt: String(goldKoszt) })}`;
     applyBuildButtonVisualState(bBuy, canBuy, buyTitle);
     bBuy.addEventListener('click', () => {
       if (!canBuy) return;
@@ -121,14 +123,14 @@ export function appendBuildActionButtonsK04b(
     btnWrap.appendChild(bBuy);
   }
 
-  const bBuild = el('button', 'btn btn-sm btn-b', ctx.buildLabel) as HTMLButtonElement;
+  const bBuild = el('button', 'btn btn-sm btn-b', valueLabel(ctx.buildLabel)) as HTMLButtonElement;
   const buildTitle = canBuild
-    ? `Dodaj do kolejki · ${item.koszt} pracy`
+    ? `${t('k04b-queue-dodaj-do-kolejki-koszt', { koszt: String(item.koszt) })}`
     : (!stockOk
-      ? 'Brakuje w magazynie: ' + Object.entries(missing)
+      ? /*q'*/`${t('k04b-queue-brakuje-w-magazynie')} ` + Object.entries(missing)
         .map(([k, v]) => `${v} ${ctx.stockLabels[k] ?? k}`)
         .join(', ')
-      : 'Nie spełniono wymagań budowy — najedź po szczegóły');
+      : t('k04b-queue-nie-spelniono-wymagan-budowy'));
   applyBuildButtonVisualState(bBuild, canBuild, buildTitle);
   bBuild.addEventListener('click', () => {
     if (!canBuild) return;

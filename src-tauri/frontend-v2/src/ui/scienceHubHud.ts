@@ -17,6 +17,8 @@ import { bindHudPanelOutsideDismiss } from './hudPanelDismiss';
 import { techIconSvg } from './techIcons';
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
 import { showTechDiscoveryNotice } from './techDiscoveryNotice';
+import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export interface ScienceHubProgress {
   targetName: string | null;
@@ -323,23 +325,23 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     box.className = 'sh-prog';
     if (!prog || !prog.targetName || prog.kosztCelu <= 0) {
       box.innerHTML = '<div class="sh-prog-target"><span class="sh-owl">' + scienceOwlIconHtml()
-        + '</span> Wybierz technologię z listy poniżej</div>'
-        + '<div class="sh-prog-meta">Brak aktywnego celu badań</div>';
+        + /*q'*/`</span> ${tx('shhd-wybierz-technologie-z-listy')}</div>`
+        + /*q'*/`<div class="sh-prog-meta">${tx('shhd-brak-aktywnego-celu-badan')}</div>`;
       return box;
     }
     const pct = Math.max(0, Math.min(100, Math.round(prog.postepFraction * 100)));
-    const eta = prog.turnsLeft > 0 ? prog.turnsLeft + ' tur' : '<1 tury';
-    const rate = prog.naukaRate !== undefined ? ' · +' + prog.naukaRate + ' PN/t' : '';
+    const eta = prog.turnsLeft > 0 ? prog.turnsLeft + /*q'*/` ${tx('shhd-tur')}` : /*q'*/`<${tx('shhd-1-tury')}`;
+    const rate = prog.naukaRate !== undefined ? ' · +' + prog.naukaRate + /*q'*/` ${tx('shhd-pn-t')}` : '';
     const targetIcon = techIconSvg(prog.targetName, 16) ?? scienceOwlIconHtml();
     box.innerHTML = '<div class="sh-prog-target"><span class="sh-owl">' + targetIcon
       + '</span> ' + esc(prog.targetName) + '</div>'
-      + '<div class="sh-prog-meta">Pula ' + Math.round(prog.pula) + ' / ' + Math.round(prog.kosztCelu) + ' PN'
-      + ' · <b>' + pct + '%</b> · ETA ' + esc(eta) + rate + '</div>'
+      + /*q'*/`<div class="sh-prog-meta">${tx('shhd-pula')} ` + Math.round(prog.pula) + ' / ' + Math.round(prog.kosztCelu) + /*q'*/` ${tx('shhd-pn')}`
+      + ' · <b>' + pct + /*q'*/`%</b> · ${tx('shhd-eta')} ` + esc(eta) + rate + '</div>'
       + '<div class="sh-bar"><div class="sh-bar-fill" style="width:' + pct + '%"></div></div>';
     box.querySelector('.sh-prog-target')?.addEventListener('click', () => showTechDiscoveryNotice({
       techName: prog.targetName!, eraIndex: 1, kind: 'preview', onOpenTree: config.onOpenTreeView,
     }));
-    (box.querySelector('.sh-prog-target') as HTMLElement | null)?.setAttribute('title', 'Kliknij, aby otworzyć kartę technologii');
+    (box.querySelector('.sh-prog-target') as HTMLElement | null)?.setAttribute('title', tx('shhd-kliknij-aby-otworzyc-karte'));
     (box.querySelector('.sh-prog-target') as HTMLElement | null)?.classList.add('sh-clickable');
     return box;
   }
@@ -359,19 +361,19 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
 
     const title = document.createElement('div');
     title.className = 'ptitle sh-era-gate-title';
-    title.textContent = 'Awans do epoki ' + info.nextEraLabel + ' — zablokowany';
+    title.textContent = /*q'*/`${tx('shhd-awans-do-epoki')} ` + valueLabel(info.nextEraLabel) + /*q'*/` — ${tx('shhd-zablokowany')}`;
     box.appendChild(title);
 
     // (a) technologie epoki bieżącej
     const techRow = document.createElement('div');
     techRow.className = 'sh-gate-row' + (info.techsComplete ? ' ok' : ' bad');
     if (info.techsComplete) {
-      techRow.innerHTML = '<span class="sh-gate-mark">✓</span> Technologie epoki '
-        + esc(info.eraLabel) + ': wszystkie odkryte';
+      techRow.innerHTML = /*q'*/`<span class="sh-gate-mark">✓</span> ${tx('shhd-technologie-epoki')} `
+        + esc(valueLabel(info.eraLabel)) + tx('shhd-wszystkie-odkryte');
     } else {
       const names = info.missingTechs.map(t => esc(t.name)).join(', ');
-      techRow.innerHTML = '<span class="sh-gate-mark">✗</span> Technologie epoki '
-        + esc(info.eraLabel) + ': brakuje ' + info.missingTechs.length
+      techRow.innerHTML = /*q'*/`<span class="sh-gate-mark">✗</span> ${tx('shhd-technologie-epoki')} `
+        + esc(valueLabel(info.eraLabel)) + /*q'*/`${tx('shhd-brakuje')} ` + info.missingTechs.length
         + ' — <span class="sh-gate-detail">' + names + '</span>';
     }
     box.appendChild(techRow);
@@ -380,23 +382,23 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     if (!info.wonderRequired) {
       const wonderRow = document.createElement('div');
       wonderRow.className = 'sh-gate-row ok muted';
-      wonderRow.innerHTML = '<span class="sh-gate-mark">–</span> Brak wymogu cudu w tej epoce';
+      wonderRow.innerHTML = /*q'*/`<span class="sh-gate-mark">–</span> ${tx('shhd-brak-wymogu-cudu-w')}`;
       box.appendChild(wonderRow);
     } else {
       for (const w of info.wonders) {
         const wonderRow = document.createElement('div');
         wonderRow.className = 'sh-gate-row' + (w.built ? ' ok' : ' bad');
         const status = w.built
-          ? 'zbudowany'
-          : (w.inProgress ? 'w budowie' : 'jeszcze nie zakolejkowany');
-        wonderRow.innerHTML = '<span class="sh-gate-mark">' + (w.built ? '✓' : '✗') + '</span> Cud epoki: '
+          ? tx('shhd-zbudowany')
+          : (w.inProgress ? tx('shhd-w-budowie') : tx('shhd-jeszcze-nie-zakolejkowany'));
+        wonderRow.innerHTML = '<span class="sh-gate-mark">' + (w.built ? '✓' : '✗') + /*q'*/`</span> ${tx('shhd-cud-epoki')} `
           + '<span class="sh-gate-detail">' + esc(w.name) + '</span> — ' + status;
         box.appendChild(wonderRow);
       }
       if (info.wonders.length > 1) {
         const hint = document.createElement('div');
         hint.className = 'sh-gate-hint';
-        hint.textContent = 'Wystarczy zbudować JEDEN z powyższych cudów.';
+        hint.textContent = tx('shhd-wystarczy-zbudowac-jeden-z');
         box.appendChild(hint);
       }
     }
@@ -411,7 +413,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     const title = document.createElement('div');
     title.className = 'sh-sec' + (plan.length === 0 ? ' sh-sec-muted' : '');
     const titleLabel = document.createElement('span');
-    titleLabel.textContent = 'Plan badań';
+    titleLabel.textContent = tx('shhd-plan-badan');
     const titleCount = document.createElement('span');
     titleCount.className = 'sh-sec-count';
     titleCount.textContent = plan.length + ' / ' + PLAN_MAX;
@@ -427,7 +429,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       plus.innerHTML = PLUS_ICON_SVG;
       const empty = document.createElement('div');
       empty.className = 'sh-plan-empty';
-      empty.textContent = 'Pusty — kliknij technologię na liście lub w drzewku, by dodać do planu.';
+      empty.textContent = tx('shhd-pusty-kliknij-technologie-na');
       emptyWrap.appendChild(plus);
       emptyWrap.appendChild(empty);
       box.appendChild(emptyWrap);
@@ -457,21 +459,21 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       if (entry.isActive) {
         const chip = document.createElement('span');
         chip.className = 'sh-plan-chip';
-        chip.textContent = 'BADA SIĘ';
+        chip.textContent = tx('shhd-bada-sie');
         row.appendChild(chip);
       }
 
       const dropLabel = document.createElement('span');
       dropLabel.className = 'sh-drop-label';
-      dropLabel.textContent = 'TU UPUŚĆ';
+      dropLabel.textContent = tx('shhd-tu-upusc');
       row.appendChild(dropLabel);
 
       if (config.onDequeue) {
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'sh-plan-del';
-        del.title = 'Usuń z planu';
-        del.setAttribute('aria-label', 'Usuń ' + entry.name + ' z planu badań');
+        del.title = tx('shhd-usun-z-planu');
+        del.setAttribute('aria-label', /*q'*/`${tx('shhd-usun')} ` + entry.name + /*q'*/` ${tx('shhd-z-planu-badan')}`);
         del.innerHTML = '<span class="sh-close-ic">' + brandIconSvg('ui-close', 16) + '</span>';
         del.addEventListener('click', (ev) => { ev.stopPropagation(); config.onDequeue?.(entry.id); });
         row.appendChild(del);
@@ -523,7 +525,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       slotNum.textContent = String(slot);
       const slotLabel = document.createElement('span');
       slotLabel.className = 'sh-plan-slot-label';
-      slotLabel.textContent = 'wolne miejsce';
+      slotLabel.textContent = tx('shhd-wolne-miejsce');
       slotRow.appendChild(slotNum);
       slotRow.appendChild(slotLabel);
       box.appendChild(slotRow);
@@ -549,12 +551,12 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     head.className = 'panel';
     const titleRow = document.createElement('div');
     titleRow.className = 'ptitle';
-    titleRow.innerHTML = '<span class="sh-title-owl">' + scienceOwlIconHtml() + ' Badania</span>';
+    titleRow.innerHTML = '<span class="sh-title-owl">' + scienceOwlIconHtml() + /*q'*/` ${tx('shhd-badania')}</span>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'sh-close';
-    closeBtn.title = 'Zamknij (Esc)';
-    closeBtn.setAttribute('aria-label', 'Zamknij hub badań');
+    closeBtn.title = tx('shhd-zamknij-esc');
+    closeBtn.setAttribute('aria-label', tx('shhd-zamknij-hub-badan'));
     closeBtn.innerHTML = '<span class="sh-close-ic">' + brandIconSvg('ui-close', 20) + '</span>';
     closeBtn.addEventListener('click', (ev) => { ev.stopPropagation(); closeHub(); });
     titleRow.appendChild(closeBtn);
@@ -565,7 +567,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       const gridBtn = document.createElement('button');
       gridBtn.type = 'button';
       gridBtn.className = 'sh-tree-btn';
-      gridBtn.innerHTML = '<span class="sh-tree-ic">' + TREE_GRAPH_ICON_SVG + '</span>Drzewo technologii';
+      gridBtn.innerHTML = '<span class="sh-tree-ic">' + TREE_GRAPH_ICON_SVG + /*q'*/`</span>${tx('shhd-drzewo-technologii')}`;
       gridBtn.addEventListener('click', () => config.onOpenTreeView?.());
       head.appendChild(gridBtn);
     }
@@ -586,7 +588,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     const secAvail = document.createElement('div');
     secAvail.className = 'sh-sec';
     const availLabel = document.createElement('span');
-    availLabel.textContent = 'Możesz wybrać';
+    availLabel.textContent = tx('shhd-mozesz-wybrac');
     const availCount = document.createElement('span');
     availCount.className = 'sh-sec-count';
     availCount.textContent = String(available.length);
@@ -597,7 +599,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     if (available.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'sh-empty';
-      empty.textContent = 'Brak dostępnych technologii w tej epoce — zbadaj wymagane tech lub otwórz drzewko.';
+      empty.textContent = tx('shhd-brak-dostepnych-technologii-w');
       listPanel.appendChild(empty);
     } else {
       for (const e of available) {
@@ -609,7 +611,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       const secLock = document.createElement('div');
       secLock.className = 'sh-sec';
       const lockLabel = document.createElement('span');
-      lockLabel.textContent = 'Wkrótce · zablokowane';
+      lockLabel.textContent = tx('shhd-wkrotce-zablokowane');
       secLock.appendChild(lockLabel);
       listPanel.appendChild(secLock);
       for (const e of locked) {
@@ -619,7 +621,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
 
     const hint = document.createElement('div');
     hint.className = 'sh-hint';
-    hint.textContent = 'Klik odblokowanej technologii = dodaj do planu badań. Przycisk „Karta" = podgląd karty technologii. Esc zamyka kartę/hub.';
+    hint.textContent = /*q'*/`${tx('shhd-klik-odblokowanej-technologii')}" ${tx('shhd-podglad-karty-technologii-esc')}`;
 
     listPanel.appendChild(hint);
     scroll.appendChild(listPanel);
@@ -645,7 +647,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       body.appendChild(name);
       const cost = document.createElement('div');
       cost.className = 'sh-cost';
-      cost.textContent = e.koszt + ' PN · ' + e.epoka;
+      cost.textContent = e.koszt + /*q'*/` ${tx('shhd-pn')} · ` + valueLabel(e.epoka);
       body.appendChild(cost);
       if (e.unlockItems && e.unlockItems.length > 0) {
         // Węzły DOM zamiast jednego `textContent` — inaczej ikona SVG per encja nie
@@ -655,7 +657,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
         const ul = document.createElement('div');
         ul.className = 'sh-unlock';
         const lead = document.createElement('span');
-        lead.textContent = 'Odblok.: ';
+        lead.textContent = /*q'*/`${tx('shhd-odblok')} `;
         ul.appendChild(lead);
         e.unlockItems.forEach((item, idx) => {
           if (idx > 0) {
@@ -692,13 +694,13 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       if (planPos !== undefined) {
         const badge = document.createElement('span');
         badge.className = 'sh-num-badge';
-        badge.title = 'Pozycja ' + planPos + ' w planie badań';
+        badge.title = /*q'*/`${tx('shhd-pozycja')} ` + planPos + /*q'*/` ${tx('shhd-w-planie-badan')}`;
         badge.textContent = String(planPos);
         side.appendChild(badge);
       } else if (!lockedRow && canEnqueue) {
         const planAct = document.createElement('span');
         planAct.className = 'sh-plan-act';
-        planAct.textContent = '+ PLAN';
+        planAct.textContent = tx('shhd-plan');
         planAct.setAttribute('aria-hidden', 'true');
         side.appendChild(planAct);
       }
@@ -734,9 +736,9 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       const cardBtn = document.createElement('button');
       cardBtn.type = 'button';
       cardBtn.className = 'sh-card-btn';
-      cardBtn.textContent = 'Karta';
-      cardBtn.title = 'Otwórz kartę technologii';
-      cardBtn.setAttribute('aria-label', 'Otwórz kartę: ' + e.name);
+      cardBtn.textContent = tx('shhd-karta');
+      cardBtn.title = tx('shhd-otworz-karte-technologii');
+      cardBtn.setAttribute('aria-label', /*q'*/`${tx('shhd-otworz-karte')} ` + e.name);
       cardBtn.addEventListener('click', (ev: MouseEvent) => { ev.stopPropagation(); act(); });
       cardBtn.addEventListener('keydown', (ev: KeyboardEvent) => {
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); act(); }

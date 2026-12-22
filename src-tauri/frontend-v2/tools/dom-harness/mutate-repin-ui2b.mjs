@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -71,7 +72,7 @@ const MUTS = [
 if (args.includes("--check")) {
   let bad = 0;
   for (const [n, f, , b] of MUTS) {
-    const c = readFileSync(join(ROOT, f), "utf8").split(b).length - 1;
+    const c = pinnedBytes(readFileSync(join(ROOT, f))).toString("utf8").split(b).length - 1;
     if (c !== 1) { bad++; console.error(`WZORZEC ${n}: ${c}×`); }
   }
   console.log(`mutate-repin-ui2b --check: mutacji=${MUTS.length} złych_wzorców=${bad}`);
@@ -104,7 +105,7 @@ for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
   const file = join(ROOT, rel);
   const orig = readFileSync(file);
   pending = { file, orig };
-  const txt = orig.toString('utf8');
+  const txt = pinnedBytes(orig).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
   const count = txt.split(before).length - 1;
   if (count !== 1) {
     console.error(`MUTACJA ${name}: wzorzec występuje ${count}× w ${rel} (wymagane 1)`);

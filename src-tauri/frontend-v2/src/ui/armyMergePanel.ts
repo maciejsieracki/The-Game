@@ -9,8 +9,9 @@
 
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { unitIconSvg } from './icons/brandAssets';
-import { formatArmiaLabel, formatJednostkiCount, formatLiczbaPl } from './formatPl';
+import { formatArmiaLabel, formatJednostkiCount, formatLiczbaPl } from './formatPlI18n'; // i18n-overlay
 import { armyStackCardLabel, sortArmyStackGeneralsFirst } from './armyStackLabel';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface ArmyMergeUnitRow {
   id: string;
@@ -145,7 +146,7 @@ function esc(s: string): string {
 
 function unitRowHtml(u: ArmyMergeUnitRow, isNew: boolean): string {
   const mv = u.ruchMax !== undefined && u.ruchLeft !== undefined
-    ? formatLiczbaPl(u.ruchLeft, 2) + '/' + formatLiczbaPl(u.ruchMax, 2) + ' ruch'
+    ? formatLiczbaPl(u.ruchLeft, 2) + '/' + formatLiczbaPl(u.ruchMax, 2) + t('amg-moves')
     : '';
   // Generał/wódz: etykieta „Generał — Wojownik” (rola + typ), jak na karcie stosu.
   const label = armyStackCardLabel(u);
@@ -197,7 +198,7 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
 
   const arriveN = opts.arrivingCount ?? 1;
   const total = opts.existing.length + arriveN;
-  const resultLabel = formatArmiaLabel(total) + ' na ' + opts.hexLabel;
+  const resultLabel = formatArmiaLabel(total) + /*q'*/` ${t('amp-on')} ` + opts.hexLabel;
 
   root = document.createElement('div');
   root.className = 'civ-amp-overlay';
@@ -228,25 +229,25 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
   box.innerHTML =
     '<div class="civ-amp-hdr">' +
       '<div class="civ-amp-orn" aria-hidden="true"><i></i><span>\u{1F517}</span><i class="r"></i></div>' +
-      '<div class="civ-amp-title" id="civ-amp-title">Połączenie armii</div>' +
-      '<div class="civ-amp-sub">Heks ' + esc(opts.hexLabel) + '</div>' +
+      /*q'*/`<div class="civ-amp-title" id="civ-amp-title">${t('amg-title')}</div>` +
+      /*q'*/`<div class="civ-amp-sub">${t('amg-hex')}` + esc(opts.hexLabel) + '</div>' +
     '</div>' +
     '<div class="civ-amp-foot">' +
-      '<button type="button" class="civ-amp-btn civ-amp-btn-sep" data-act="sep">Zostaw osobno</button>' +
-      '<button type="button" class="civ-amp-btn civ-amp-btn-merge" data-act="merge">Połącz armie</button>' +
+      /*q'*/`<button type="button" class="civ-amp-btn civ-amp-btn-sep" data-act="sep">${t('amg-separate')}</button>` +
+      /*q'*/`<button type="button" class="civ-amp-btn civ-amp-btn-merge" data-act="merge">${t('amg-merge')}</button>` +
     '</div>' +
     '<div class="civ-amp-result" role="status" aria-live="polite">' +
       '<div class="civ-amp-result-main">' + esc(resultLabel) + '</div>' +
       '<div class="civ-amp-sum" data-total="' + total + '" data-field="' + fieldN + '" data-arrive="' + arriveN + '">' +
-        'Na polu: <b>' + fieldN + '</b> · Dołącza: <b>' + arriveN + '</b> · Razem: <b>' + total + '</b>' +
+        /*q'*/`${t('amg-on-tile-count')}<b>` + fieldN + /*q'*/`</b>${t('amg-joining-count')}<b>` + arriveN + /*q'*/`</b>${t('amg-total')}<b>` + total + '</b>' +
       '</div>' +
     '</div>' +
     '<div class="civ-amp-body" id="civ-amp-roster">' +
       '<div class="civ-amp-sec" data-sec="field">' +
-        '<div class="civ-amp-col-h">Na polu (' + fieldN + ')</div>' +
+        /*q'*/`<div class="civ-amp-col-h">${t('amg-on-tile-head')}` + fieldN + ')</div>' +
         (fieldN > 0
           ? '<div class="civ-amp-wrap">' +
-              '<div class="civ-amp-units" role="list" tabindex="0" aria-label="Jednostki na polu: ' + fieldN + '">' +
+              /*q'*/`<div class="civ-amp-units" role="list" tabindex="0" aria-label="${t('amg-on-tile-aria')}` + fieldN + '">' +
                 sortArmyStackGeneralsFirst(opts.existing).map(u => unitRowHtml(u, false)).join('') +
               '</div>' +
             '</div>' +
@@ -255,11 +256,11 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
       '</div>' +
       '<div class="civ-amp-mid" aria-hidden="true">' +
         '<span class="civ-amp-arrow">▼</span>' +
-        '<span class="civ-amp-mid-lbl">dołącza</span>' +
+        /*q'*/`<span class="civ-amp-mid-lbl">${t('amg-joins')}</span>` +
       '</div>' +
       '<div class="civ-amp-sec" data-sec="arrive">' +
-        '<div class="civ-amp-col-h">Przybywa (' + arriveN + ')</div>' +
-        '<div class="civ-amp-units arr" role="list" aria-label="Jednostki dołączające: ' + arriveN + '">' +
+        /*q'*/`<div class="civ-amp-col-h">${t('amg-arriving-head')}` + arriveN + ')</div>' +
+        /*q'*/`<div class="civ-amp-units arr" role="list" aria-label="${t('amg-arriving-aria')}` + arriveN + '">' +
           unitRowHtml(opts.arriving, true) +
         '</div>' +
       '</div>' +
@@ -292,11 +293,11 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
       const show = grid.scrollHeight - grid.clientHeight > 1 && below > 0;
       more.classList.toggle('on', show);
       wrap.classList.toggle('has-more', show);
-      more.textContent = show ? '▼ jeszcze ' + formatJednostkiCount(below) : '';
+      more.textContent = show ? t('amg-more') + formatJednostkiCount(below) : '';
       more.dataset.below = String(show ? below : 0);
       more.tabIndex = show ? 0 : -1;
       more.setAttribute('aria-hidden', show ? 'false' : 'true');
-      more.setAttribute('aria-label', show ? 'Przewiń w dół: jeszcze ' + formatJednostkiCount(below) : '');
+      more.setAttribute('aria-label', show ? t('amg-scroll-more') + formatJednostkiCount(below) : '');
     };
     grid.addEventListener('scroll', syncMore, { passive: true });
     more.addEventListener('click', () => {

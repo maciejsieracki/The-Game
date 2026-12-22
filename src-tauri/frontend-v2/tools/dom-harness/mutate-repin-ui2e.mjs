@@ -24,6 +24,7 @@
  * 2 ⇔ kontrola nie przeszła albo ≥1 TIMEOUT/BŁĄD (wynik nierozstrzygnięty).
  */
 import { createHash } from 'node:crypto';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -124,7 +125,7 @@ const MUTS = [
 if (args.includes('--list')) {
   let bad = 0;
   MUTS.forEach(([n, f, b], i) => {
-    const c = readFileSync(join(ROOT, f), 'utf8').split(b).length - 1;
+    const c = pinnedBytes(readFileSync(join(ROOT, f))).toString('utf8').split(b).length - 1;
     if (c !== 1) bad++;
     console.log(`${i + 1}. ${n} (${f}) wystąpień=${c}`);
   });
@@ -227,7 +228,7 @@ for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
 for (const [i, [name, rel, before, after]] of sel) {
   const file = join(ROOT, rel);
   const orig = readFileSync(file);
-  const txt = orig.toString('utf8');
+  const txt = pinnedBytes(orig).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
   const count = txt.split(before).length - 1;
   if (count !== 1) {
     console.error(`MUTACJA ${name}: wzorzec występuje ${count}× w ${rel} (wymagane 1)`);

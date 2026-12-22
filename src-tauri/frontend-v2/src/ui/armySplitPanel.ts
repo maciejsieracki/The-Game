@@ -8,6 +8,7 @@ import type { ArmyMergeUnitRow } from './armyMergePanel';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { unitIconSvg } from './icons/brandAssets';
 import { armyStackCardLabel, sortArmyStackGeneralsFirst } from './armyStackLabel';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface SplitDestOption {
   q: number;
@@ -153,7 +154,7 @@ export function showArmySplitPanel(opts: ArmySplitPanelOpts): void {
   box.className = 'civ-asp';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Rozdziel armię');
+  box.setAttribute('aria-label', t('asl-title'));
 
   // Generał/wódz na początku listy i z etykietą roli (wcześniej tylko typ, np. „Wojownik").
   let uHtml = '';
@@ -175,24 +176,24 @@ export function showArmySplitPanel(opts: ArmySplitPanelOpts): void {
   box.innerHTML =
     '<div class="civ-asp-hdr">'
       + '<div class="civ-asp-orn"><i></i><i class="r"></i></div>'
-      + '<div class="civ-asp-title">Rozdziel armię</div>'
-      + '<div class="civ-asp-sub">Heks ' + esc(opts.hexLabel) + '</div>'
+      + /*q'*/`<div class="civ-asp-title">${t('asl-title')}</div>`
+      + /*q'*/`<div class="civ-asp-sub">${t('asl-hex')}` + esc(opts.hexLabel) + '</div>'
     + '</div>'
     + '<div class="civ-asp-body">'
-      + '<div class="civ-asp-lbl">Wybierz jednostki do odłączenia</div>'
-      + '<div class="civ-asp-units" role="group" aria-label="Jednostki do odłączenia">' + uHtml + '</div>'
+      + /*q'*/`<div class="civ-asp-lbl">${t('asl-pick-units')}</div>`
+      + /*q'*/`<div class="civ-asp-units" role="group" aria-label="${t('asl-units-aria')}">` + uHtml + '</div>'
       + '<div class="civ-asp-status" role="status" aria-live="polite" data-status></div>'
-      + '<div class="civ-asp-lbl">Docelowy heks</div>'
-      + '<div class="civ-asp-dests" role="group" aria-label="Docelowy heks">' + dHtml + '</div>'
-      + '<div class="civ-asp-hint">Na heksie Źródłowym musi zostać co najmniej 1 jednostka.'
+      + /*q'*/`<div class="civ-asp-lbl">${t('asl-target')}</div>`
+      + /*q'*/`<div class="civ-asp-dests" role="group" aria-label="${t('asl-target')}">` + dHtml + '</div>'
+      + /*q'*/`<div class="civ-asp-hint">${t('asl-keep-one')}`
       + (opts.destHexes.some(d => d.label?.includes('mieście'))
-        ? ' W mieście możesz odłączyć jednostkę bez wychodzenia poza miasto.'
+        ? t('asl-city-note')
         : '')
       + '</div>'
     + '</div>'
     + '<div class="civ-asp-foot">'
-      + '<button type="button" class="civ-asp-btn civ-asp-btn-cancel" data-cancel>Anuluj</button>'
-      + '<button type="button" class="civ-asp-btn civ-asp-btn-go" data-go>Rozdziel</button>'
+      + /*q'*/`<button type="button" class="civ-asp-btn civ-asp-btn-cancel" data-cancel>${t('asl-cancel')}</button>`
+      + /*q'*/`<button type="button" class="civ-asp-btn civ-asp-btn-go" data-go>${t('asl-split')}</button>`
     + '</div>';
 
   const list = box.querySelector('.civ-asp-units') as HTMLElement;
@@ -220,10 +221,10 @@ export function showArmySplitPanel(opts: ArmySplitPanelOpts): void {
     const stay = opts.units.length - n;
     statusEl.classList.toggle('warn', !canSplit());
     statusEl.textContent = n === 0
-      ? 'Zaznacz co najmniej 1 jednostkę do odłączenia.'
+      ? t('asl-select-one')
       : stay < 1
-        ? 'Na heksie Źródłowym musi zostać co najmniej 1 jednostka.'
-        : 'Zaznaczono ' + n + ' z ' + opts.units.length + ' · zostaje na heksie: ' + stay;
+        ? t('asl-keep-one')
+        : t('asl-selected') + n + t('asl-of') + opts.units.length + t('asl-stays') + stay;
     goBtn.setAttribute('aria-disabled', canSplit() ? 'false' : 'true');
   }
 

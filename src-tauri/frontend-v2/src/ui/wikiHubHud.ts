@@ -12,6 +12,7 @@ import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { slugify } from './entityCards/slug';
 import { setCivpediaEntryOpener, type CivpediaOpenResult } from './entityCards/civpediaOpenGate';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface WikiHubHudConfig {
   onClose?: () => void;
@@ -84,9 +85,9 @@ const PANEL_W = 340;
 const LEFT_INSET = SIDE_PANEL_LEFT;
 
 function depthMetaLabel(d: Depth): string {
-  if (d === 's') return 'Skrót';
-  if (d === 'm') return 'Hasło';
-  return 'Pełny artykuł';
+  if (d === 's') return t('whhd-skrot');
+  if (d === 'm') return t('whhd-haslo');
+  return t('whhd-pelny-artykul');
 }
 
 function ensureStyles(): void {
@@ -275,7 +276,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
   el.className = 'civ-wiki-hub';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'false');
-  el.setAttribute('aria-label', 'Civpedia');
+  el.setAttribute('aria-label', t('whhd-civpedia'));
   document.body.appendChild(el);
 
   let open = false;
@@ -409,7 +410,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
   }
 
   function pickEncyContent(entry: EncyEntry, d: Depth): string {
-    const historiaBlock = entry.historia ? `\n\n## Rys historyczny\n\n${entry.historia}` : '';
+    const historiaBlock = entry.historia ? `\n\n## ${t('wkh-rys-historyczny')}\n\n${entry.historia}` : '';
     if (d === 's') return `## ${entry.title}\n\n${entry.wikiS}`;
     if (d === 'm') return `## ${entry.title}\n\n${entry.wikiM}${historiaBlock}`;
     const fullAlreadyHasHistoria = entry.full.includes('\n## Rys historyczny\n');
@@ -423,7 +424,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'wh-back';
-    back.textContent = '← Lista';
+    back.textContent = /*q'*/`← ${t('whhd-lista')}`;
     back.addEventListener('click', () => {
       detailMode = false;
       render();
@@ -438,9 +439,9 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
       const depthBox = document.createElement('div');
       depthBox.className = 'wh-depth';
       const opts: { k: Depth; label: string }[] = [
-        { k: 's', label: 'Skrót' },
-        { k: 'm', label: 'Hasło' },
-        { k: 'full', label: 'Pełny' },
+        { k: 's', label: t('whhd-skrot') },
+        { k: 'm', label: t('whhd-haslo') },
+        { k: 'full', label: t('whhd-pelny') },
       ];
       for (const o of opts) {
         const b = document.createElement('button');
@@ -472,8 +473,8 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
       });
     });
     metaEl.textContent = tab === 'poradnik'
-      ? 'Poradnik gracza · pełny rozdział'
-      : `Encyklopedia · ${depthMetaLabel(depth)}`;
+      ? t('whhd-poradnik-gracza-pelny-rozdzial')
+      : `${t('whhd-encyklopedia')} · ${depthMetaLabel(depth)}`;
   }
 
   function renderList(): void {
@@ -494,7 +495,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
 
     const groups = groupedEncy();
     if (groups.size === 0) {
-      listWrap.innerHTML = '<div class="wh-item-sub">Brak wyników wyszukiwania.</div>';
+      listWrap.innerHTML = /*q'*/`<div class="wh-item-sub">${t('whhd-brak-wynikow-wyszukiwania')}</div>`;
       return;
     }
     for (const [cat, items] of groups) {
@@ -524,14 +525,14 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     const titleMain = document.createElement('span');
     titleMain.className = 'wh-title-main';
     titleMain.innerHTML = wikiBookIcon(16)
-      + '<span id="civ-wiki-hub-title">Civpedia</span>';
+      + /*q'*/`<span id="civ-wiki-hub-title">${t('whhd-civpedia')}</span>`;
     titleRow.appendChild(titleMain);
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'wh-close';
     closeBtn.textContent = '×';
-    closeBtn.title = 'Zamknij Civpedia (Esc)';
-    closeBtn.setAttribute('aria-label', 'Zamknij Civpedia');
+    closeBtn.title = t('whhd-zamknij-civpedia-esc');
+    closeBtn.setAttribute('aria-label', t('whhd-zamknij-civpedia'));
     closeBtn.addEventListener('click', () => closeHub());
     titleRow.appendChild(closeBtn);
     head.appendChild(titleRow);
@@ -541,8 +542,8 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     const t1 = document.createElement('button');
     t1.type = 'button';
     t1.className = 'wh-tab' + (tab === 'poradnik' ? ' on' : '');
-    t1.textContent = 'Poradnik';
-    t1.setAttribute('aria-label', 'Zakładka Poradnik');
+    t1.textContent = t('whhd-poradnik');
+    t1.setAttribute('aria-label', t('whhd-zakladka-poradnik'));
     t1.addEventListener('click', () => {
       tab = 'poradnik';
       detailMode = false;
@@ -552,8 +553,8 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
     const t2 = document.createElement('button');
     t2.type = 'button';
     t2.className = 'wh-tab' + (tab === 'encyklopedia' ? ' on' : '');
-    t2.textContent = 'Encyklopedia';
-    t2.setAttribute('aria-label', 'Zakładka Encyklopedia');
+    t2.textContent = t('whhd-encyklopedia');
+    t2.setAttribute('aria-label', t('whhd-zakladka-encyklopedia'));
     t2.addEventListener('click', () => {
       tab = 'encyklopedia';
       detailMode = false;
@@ -567,8 +568,8 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
       const search = document.createElement('input');
       search.type = 'search';
       search.className = 'wh-search';
-      search.placeholder = 'Szukaj hasła…';
-      search.setAttribute('aria-label', 'Szukaj w encyklopedii Civpedia');
+      search.placeholder = t('whhd-szukaj-hasla');
+      search.setAttribute('aria-label', t('whhd-szukaj-w-encyklopedii-civpedia'));
       search.value = filter;
       search.addEventListener('input', () => {
         filter = search.value;

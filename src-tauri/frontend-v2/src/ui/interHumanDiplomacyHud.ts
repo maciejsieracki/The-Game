@@ -19,6 +19,7 @@
  */
 
 import { DIPLO_1E_SHARED_CSS, dipBrandIconHtml, dipCloseBtnHtml, ensureDiploBrandScope } from './diploUiSkin';
+import { t } from '../i18n'; // i18n-overlay
 
 /** ABC-Q3: istniejące traktaty 1:1, zero nowych wariantów — te 4 kwalifikują się
  *  do propozycji ADRESOWANEJ do konkretnej osoby (nie jednostronne akcje wrogie). */
@@ -112,10 +113,10 @@ function esc(s: string): string {
 }
 
 function kindLabel(kind: InterHumanProposalKind): string {
-  if (kind === 'zaproponuj_pokoj') return 'Pokój';
-  if (kind === 'zaproponuj_sojusz') return 'Sojusz';
-  if (kind === 'zaproponuj_pakt') return 'Pakt nieagresji';
-  return 'Audiencja';
+  if (kind === 'zaproponuj_pokoj') return t('ihdhd-pokoj');
+  if (kind === 'zaproponuj_sojusz') return t('ihdhd-sojusz');
+  if (kind === 'zaproponuj_pakt') return t('ihdhd-pakt-nieagresji');
+  return t('ihdhd-audiencja');
 }
 
 function kindIconId(kind: InterHumanProposalKind): string {
@@ -127,24 +128,24 @@ function kindIconId(kind: InterHumanProposalKind): string {
 
 /** Renderuje pola formularza właściwe dla `kind`, z prefillem `fields`. */
 function fieldsHtml(kind: InterHumanProposalKind, fields: InterHumanProposalFields): string {
-  let html = `<label class="civ-ihd-field"><span>Powód</span>`
-    + `<input type="text" class="ihd-f-powod" value="${esc(fields.powod ?? '')}" placeholder="np. koniec konfliktu"></label>`;
+  let html = `<label class="civ-ihd-field"><span>${t('ihdhd-powod')}</span>`
+    + `<input type="text" class="ihd-f-powod" value="${esc(fields.powod ?? '')}" placeholder="${t('ihdhd-np-koniec-konfliktu')}"></label>`;
   if (kind === 'zaproponuj_sojusz') {
     const ak = fields.allianceKind ?? 'defensywny';
-    html += `<label class="civ-ihd-field"><span>Rodzaj sojuszu</span>`
+    html += `<label class="civ-ihd-field"><span>${t('ihdhd-rodzaj-sojuszu')}</span>`
       + `<select class="ihd-f-allianceKind">`
-      + `<option value="defensywny"${ak === 'defensywny' ? ' selected' : ''}>Defensywny</option>`
-      + `<option value="pelny"${ak === 'pelny' ? ' selected' : ''}>Pełny</option>`
+      + `<option value="defensywny"${ak === 'defensywny' ? ' selected' : ''}>${t('ihdhd-defensywny')}</option>`
+      + `<option value="pelny"${ak === 'pelny' ? ' selected' : ''}>${t('ihdhd-pelny')}</option>`
       + `</select></label>`;
   }
   if (kind === 'zaproponuj_pakt') {
     const turns = fields.turns ?? 15;
-    html += `<label class="civ-ihd-field"><span>Liczba tur</span>`
+    html += `<label class="civ-ihd-field"><span>${t('ihdhd-liczba-tur')}</span>`
       + `<input type="number" min="1" step="1" class="ihd-f-turns" value="${turns}"></label>`;
   }
   if (kind === 'zaproponuj_audiencje') {
-    html += `<label class="civ-ihd-field"><span>Motyw (opcjonalnie)</span>`
-      + `<input type="text" class="ihd-f-motive" value="${esc(fields.motive ?? '')}" placeholder="np. chcę handlować"></label>`;
+    html += `<label class="civ-ihd-field"><span>${t('ihdhd-motyw-opcjonalnie')}</span>`
+      + `<input type="text" class="ihd-f-motive" value="${esc(fields.motive ?? '')}" placeholder="${t('ihdhd-np-chce-handlowac')}"></label>`;
   }
   return html;
 }
@@ -152,7 +153,7 @@ function fieldsHtml(kind: InterHumanProposalKind, fields: InterHumanProposalFiel
 /** Odczytuje wartości z DOM-u (kontener zawierający pola wyrenderowane przez `fieldsHtml`). */
 function readFields(kind: InterHumanProposalKind, container: ParentNode): InterHumanProposalFields {
   const powodEl = container.querySelector('.ihd-f-powod') as HTMLInputElement | null;
-  const powod = powodEl?.value.trim() || '(bez powodu)';
+  const powod = powodEl?.value.trim() || t('ihdhd-bez-powodu');
   const out: InterHumanProposalFields = { powod };
   if (kind === 'zaproponuj_sojusz') {
     const sel = container.querySelector('.ihd-f-allianceKind') as HTMLSelectElement | null;
@@ -177,13 +178,13 @@ function renderItemHtml(item: InterHumanDiplomacyProposalView): string {
     + `<span class="civ-ihd-kind">${kindLabel(item.kind)}</span></div>`
     + `<p class="civ-ihd-detail">${esc(item.detail)}</p>`
     + `<div class="civ-ihd-item-actions">`
-    + `<button type="button" class="dip-gold-btn ihd-accept">Akceptuj</button>`
-    + `<button type="button" class="dip-muted-btn ihd-counter-toggle">Kontrpropozycja</button>`
-    + `<button type="button" class="dip-muted-btn civ-dip-rej ihd-reject">Odrzuć</button>`
+    + `<button type="button" class="dip-gold-btn ihd-accept">${t('ihdhd-akceptuj')}</button>`
+    + `<button type="button" class="dip-muted-btn ihd-counter-toggle">${t('ihdhd-kontrpropozycja')}</button>`
+    + `<button type="button" class="dip-muted-btn civ-dip-rej ihd-reject">${t('ihdhd-odrzuc')}</button>`
     + `</div>`
     + `<div class="civ-ihd-counter-form" hidden>`
     + fieldsHtml(item.kind, item.fields)
-    + `<button type="button" class="dip-gold-btn ihd-counter-submit">Wyślij kontrpropozycję</button>`
+    + `<button type="button" class="dip-gold-btn ihd-counter-submit">${t('ihdhd-wyslij-kontrpropozycje')}</button>`
     + `</div>`
     + `</li>`;
 }
@@ -192,21 +193,21 @@ function render(cfg: InterHumanDiplomacyHudConfig): void {
   if (root === null) return;
   const dipIc = dipBrandIconHtml('tb-diplomacy', 24, 'dip-ic') ?? '';
   const inboxHtml = cfg.proposals.length === 0
-    ? '<p class="civ-ihd-empty">Brak propozycji oczekujących na odpowiedź.</p>'
+    ? /*q'*/`<p class="civ-ihd-empty">${t('ihdhd-brak-propozycji-oczekujacych-n')}</p>`
     : `<ul class="civ-ihd-list">${cfg.proposals.map(renderItemHtml).join('')}</ul>`;
   const defaultKind = KIND_ORDER[0]!;
   const box = document.createElement('div');
   box.className = 'civ-ihd-box';
-  box.innerHTML = '<div class="civ-ihd-head"><h2>' + dipIc + 'Dyplomacja między fotelami</h2>'
-    + dipCloseBtnHtml('Zamknij') + '</div>'
-    + '<h3>Skrzynka propozycji</h3>'
+  box.innerHTML = '<div class="civ-ihd-head"><h2>' + dipIc + /*q'*/`${t('ihdhd-dyplomacja-miedzy-fotelami')}</h2>`
+    + dipCloseBtnHtml(t('ihdhd-zamknij')) + '</div>'
+    + /*q'*/`<h3>${t('ihdhd-skrzynka-propozycji')}</h3>`
     + `<div class="civ-ihd-inbox">${inboxHtml}</div>`
-    + `<h3>Złóż nową propozycję do ${esc(cfg.otherLabel)}</h3>`
-    + '<label class="civ-ihd-field"><span>Rodzaj propozycji</span>'
+    + `<h3>${t('ihdhd-zloz-nowa-propozycje-do')} ${esc(cfg.otherLabel)}</h3>`
+    + /*q'*/`<label class="civ-ihd-field"><span>${t('ihdhd-rodzaj-propozycji')}</span>`
     + `<select class="ihd-new-type">${KIND_ORDER.map(k => `<option value="${k}">${kindLabel(k)}</option>`).join('')}</select>`
     + '</label>'
     + `<div class="ihd-new-fields">${fieldsHtml(defaultKind, { powod: '' })}</div>`
-    + '<button type="button" class="dip-gold-btn ihd-new-submit">Wyślij propozycję</button>';
+    + /*q'*/`<button type="button" class="dip-gold-btn ihd-new-submit">${t('ihdhd-wyslij-propozycje')}</button>`;
   root.innerHTML = '';
   root.appendChild(box);
 

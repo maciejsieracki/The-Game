@@ -9,6 +9,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const pinDir = args[args.indexOf('--pin-dir') + 1];
@@ -71,14 +75,14 @@ for (const [name, rel, a, b, mod] of MUTS) {
   run++;
   const p = resolve(ROOT, rel);
   const orig = readFileSync(p, 'utf8');
-  const count = orig.split(a).length - 1;
+  const count = asPinned(orig, a).split(a).length - 1;
   if (count !== 1) {
     console.log(`${name}: BŁĄD wzorzec występuje ${count}× EXIT=n/d NIEWYKRYTA`);
     missed++;
     continue;
   }
   try {
-    writeFileSync(p, orig.replace(a, b));
+    writeFileSync(p, asPinned(orig, a).replace(a, b));
     const r = spawnSync('node', ['tools/dom-harness/run-hud-empire.mjs', '--pin-dir', pinDir, '--only', mod, '--stop-on-diff'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     // EXIT=2 = błąd harnessu (nie wykrycie) — liczony jako NIEWYKRYTA; do logu trafia pierwsza linia błędu.
     const summary = r.stdout.split('\n').find((l) => l.startsWith('dom-harness-hud-empire:'))

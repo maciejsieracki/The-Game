@@ -21,6 +21,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -269,11 +270,11 @@ try {
   const probe = join(tmp, 'pin-probe.ts');
   writeFileSync(probe, pinSrc);
   const pinBundle = join(tmp, 'pin.mjs');
-  await esbuild.build({ entryPoints: [probe], outfile: pinBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [rawPlugin, brandStub] });
+  await esbuild.build({ entryPoints: [probe], outfile: pinBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, rawPlugin, brandStub] });
   const v2Entry = join(tmp, 'v2-entry.ts');
   writeFileSync(v2Entry, `import ${JSON.stringify(setup)};\nexport * from ${JSON.stringify(V2_FILE)};\n`);
   const v2Bundle = join(tmp, 'v2.mjs');
-  await esbuild.build({ entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [rawPlugin, brandStub] });
+  await esbuild.build({ entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, rawPlugin, brandStub] });
 
   globalThis.__K07_FIX = makeFixture(0);
   const P = await import(pathToFileURL(pinBundle).href);

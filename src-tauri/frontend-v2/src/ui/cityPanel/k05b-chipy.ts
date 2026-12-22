@@ -25,6 +25,7 @@ import {
 import type { AvailabilityContext, BuildingDef, BuildingReqChip, City, GameData } from './k05b-host';
 // REPIN UI-3-E: web `RIVER_ONLY_BUILDING_IDS` (game/production.ts:172) — kopia w adapterze k-ui3e-web.
 import { RIVER_ONLY_BUILDING_IDS } from './k-ui3e-web';
+import { t as tx } from '../../i18n'; // i18n-overlay
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:6921-6928
 export function buildingLocationRequirementMet(
   lokalizacja: 'stolica' | 'region' | undefined,
@@ -69,7 +70,7 @@ export function buildingRequirementChips(
     const parentName = parentBuildingName(data, parentId) ?? parentId;
     const met = built.includes(parentId)
       || isBuildingSupersededByUpgrade(parentId, built, buildings);
-    chips.push({ label: `Rozbudowa: ${parentName}`, met, kind: 'other' });
+    chips.push({ label: `${tx('k05b-chipy-rozbudowa')} ${parentName}`, met, kind: 'other' });
   }
 
   const cityPrereq = CITY_BUILDING_PREREQ[def.id];
@@ -80,14 +81,14 @@ export function buildingRequirementChips(
       cityPrereq, built, buildings, isBuildingSupersededByUpgrade,
     );
     const label = names.length > 1
-      ? `W mieście: ${names.join(' lub ')}`
-      : `W mieście: ${names[0]}`;
+      ? `${tx('k05b-chipy-w-miescie')} ${names.join(/*q'*/` ${tx('k05b-chipy-lub')} `)}`
+      : `${tx('k05b-chipy-w-miescie')} ${names[0]}`;
     chips.push({ label, met, kind: 'other' });
   }
 
   if (WATER_ACCESS_BUILDING_IDS.has(def.id)) {
     chips.push({
-      label: 'Wybrzeże lub rzeka przy mieście',
+      label: tx('k05b-chipy-wybrzeze-lub-rzeka-przy'),
       met: ctx.cityHasCoastOrRiver === true,
       kind: 'other',
     });
@@ -96,7 +97,7 @@ export function buildingRequirementChips(
   // R-WEB-MILL-RIVER-ONLY-GATE-Q1: młyn — blokada z tekstem „wymaga rzeki" (morze/jezioro nie wystarcza).
   if (RIVER_ONLY_BUILDING_IDS.has(def.id)) {
     chips.push({
-      label: 'Wymaga rzeki przy mieście',
+      label: tx('k05b-chipy-wymaga-rzeki-przy-miescie'),
       met: ctx.cityHasRiver === true,
       kind: 'other',
     });
@@ -104,7 +105,7 @@ export function buildingRequirementChips(
 
   if (def.lokalizacja === 'stolica' || def.lokalizacja === 'region') {
     chips.push({
-      label: def.lokalizacja === 'stolica' ? 'Tylko stolica' : 'Tylko poza stolicą',
+      label: def.lokalizacja === 'stolica' ? tx('k05b-chipy-tylko-stolica') : tx('k05b-chipy-tylko-poza-stolica'),
       met: buildingLocationRequirementMet(def.lokalizacja, ctx.isCapital),
       kind: 'other',
     });
@@ -114,7 +115,7 @@ export function buildingRequirementChips(
   for (const [k, need] of Object.entries(stockCost)) {
     const have = pool[k] ?? 0;
     chips.push({
-      label: `${need} ${stockResourceLabel(k)} w magazynie (masz ${have})`,
+      label: `${need} ${stockResourceLabel(k)} ${tx('k05b-chipy-w-magazynie-masz-have', { have: String(have) })}`,
       met: have >= need,
       kind: 'stock',
     });
@@ -132,7 +133,7 @@ export function buildingRequirementChips(
       label, undefined, ctx.empireBuiltIds ?? built, pool, def.id,
     );
     chips.push({
-      label: `${label} w magazynie państwa (masz ${have})`,
+      label: `${label} ${tx('k05b-chipy-w-magazynie-panstwa-masz', { have: String(have) })}`,
       met,
       kind: 'stock',
     });
@@ -170,7 +171,7 @@ export function buildingStockCostChipsHtml(def: BuildingDef, city: City | undefi
     const met = pool !== undefined && have >= need;
     return {
       label: pool !== undefined
-        ? `${need} ${stockResourceLabel(k)} (masz ${have})`
+        ? `${need} ${stockResourceLabel(k)} ${tx('k05b-chipy-masz-have', { have: String(have) })}`
         : `${need} ${stockResourceLabel(k)}`,
       met,
       kind: 'stock' as const,

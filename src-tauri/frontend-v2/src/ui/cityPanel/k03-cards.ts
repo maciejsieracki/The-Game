@@ -12,6 +12,8 @@ import { reorderRecruitQueueItem, type CityView } from './k01b-t';
 import { getProd, setProd } from './k03-model';
 // REPIN UI-3-E: web 9b019a7d8 karty Wzrost / Rekruci formatują przez formatManpowerCompact (R-WEB-MANPOWER-ABBREV-PANELS-Q1).
 import { formatManpowerCompact } from './k-ui3e-web';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Pin :10845 — wejscia karty handlu (wszystkie bramki/liczby z silnika, K03-Z10). */
 export interface HandelDetailInputK {
@@ -49,11 +51,11 @@ export function techPrereqChainK(techName: string, prereqs: Readonly<Record<stri
 export function formatManpowerK(n: number): string {
   if (n >= 1_000_000) {
     const m = n / 1_000_000;
-    return (m >= 10 ? Math.round(m) : Math.round(m * 10) / 10) + ' mln';
+    return (m >= 10 ? Math.round(m) : Math.round(m * 10) / 10) + /*q'*/` ${tx('kcs-mln')}`;
   }
   if (n >= 1_000) {
     const t = n / 1_000;
-    return (t >= 100 ? Math.round(t) : Math.round(t * 10) / 10) + ' tys.';
+    return (t >= 100 ? Math.round(t) : Math.round(t * 10) / 10) + /*q'*/` ${tx('kcs-tys')}`;
   }
   return String(n);
 }
@@ -71,25 +73,25 @@ export function buildGrowthProgressTooltipCardK(
   const gainPeople = Math.round(gainSlots * osobNaObywatela);
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Wzrost ludności — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${tx('kcs-wzrost-ludnosci-szczegoly')}</span>`));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Postęp (sloty)', `${fmtDecPl(frac)} / 1 obywatela`);
+  gridDetailRow(g, tx('kcs-postep-sloty'), `${fmtDecPl(frac)} ${tx('kcs-1-obywatela')}`);
   gridDetailRow(
     g,
-    'Skala absolutna',
-    `≈ ${formatManpowerCompact(fracPeople)} / ${formatManpowerCompact(osobNaObywatela)} os.`,
+    tx('kcs-skala-absolutna'),
+    `${tx('kcs-fracpeople-osobnaobywatela-os', { fracPeople: String(formatManpowerCompact(fracPeople)), osobNaObywatela: String(formatManpowerCompact(osobNaObywatela)) })}`,
   );
   if (gainSlots > 0) {
     gridDetailRow(
       g,
-      'Tempo',
-      `+${fmtDecPl(gainSlots)} obywatela/t (≈ +${formatManpowerCompact(gainPeople)}/t)`,
+      tx('kcs-tempo'),
+      `${tx('kcs-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
     );
   }
   const note = el('div', 'dc-note');
   note.textContent = fed
-    ? 'Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.'
-    : 'Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.';
+    ? tx('kcs-ulamek-ponizej-1-zostaje')
+    : tx('kcs-brak-wzrostu-przy-glodzie');
   card.appendChild(note);
   return card;
 }
@@ -102,31 +104,31 @@ export function buildZdrowieDetailCardK(
   negSum: number,
 ): HTMLDivElement {
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Zdrowie — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${tx('kcs-zdrowie-szczegoly')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Suma bonusów i kar zdrowotnych — budynki, okolica, choroby. Wpływa na wzrost populacji i szczęście.';
+    tx('kcs-suma-bonusow-i-kar');
   card.appendChild(intro);
-  appendDetailSection(card, 'Podsumowanie');
+  appendDetailSection(card, tx('kcs-podsumowanie'));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Plusy', `${posSum >= 0 ? '+' + posSum : posSum}`);
-  gridDetailRow(g, 'Minusy', String(negSum));
-  gridDetailRow(g, 'Razem', `${total >= 0 ? '+' + total : total}`);
+  gridDetailRow(g, tx('kcs-plusy'), `${posSum >= 0 ? '+' + posSum : posSum}`);
+  gridDetailRow(g, tx('kcs-minusy'), String(negSum));
+  gridDetailRow(g, tx('kcs-razem'), `${total >= 0 ? '+' + total : total}`);
   if (lines.length > 0) {
-    appendDetailSection(card, 'Składniki');
+    appendDetailSection(card, tx('kcs-skladniki'));
     const g2 = appendDetailGrid(card);
     for (const l of lines) {
       gridDetailRow(g2, l.label, `${l.value >= 0 ? '+' : ''}${l.value}`);
     }
   } else {
-    appendDetailSection(card, 'Składniki');
-    card.appendChild(el('div', 'dc-note', 'Brak modyfikatorów zdrowotnych w tym mieście.'));
+    appendDetailSection(card, tx('kcs-skladniki'));
+    card.appendChild(el('div', 'dc-note', tx('kcs-brak-modyfikatorow-zdrowotnych')));
   }
-  appendDetailAlgo(card, 'Wpływ na rozgrywkę', [
-    'Zdrowie dodaje do WZROST%: floor(Zdrowie ÷ 10) × 1 p.p.',
-    'Wyższe zdrowie = szybszy wzrost ludności; ujemne = wolniejszy.',
-    'Część składników pochodzi z budynków, terenu okolicy i stanu wojny/chorób.',
+  appendDetailAlgo(card, tx('kcs-wplyw-na-rozgrywke'), [
+    tx('kcs-zdrowie-dodaje-do-wzrost'),
+    tx('kcs-wyzsze-zdrowie-szybszy-wzrost'),
+    tx('kcs-czesc-skladnikow-pochodzi-z'),
   ]);
   return card;
 }
@@ -134,34 +136,34 @@ export function buildZdrowieDetailCardK(
 /** Pin :3718-3754 `buildSurowceDetailCard`. */
 export function buildSurowceDetailCardK(potential: readonly string[], active: readonly string[], legacy: boolean): HTMLDivElement {
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Surowce — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${tx('kcs-surowce-szczegoly')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent = legacy
-    ? 'Surowce w zasięgu TEGO miasta — podgląd mapy lokalnej (nie warunek budowy w innym mieście). Koszt surowcowy budynku = magazyn całej cywilizacji.'
-    : 'Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa — koszt budowy (`koszt_surowce`) też stamtąd.';
+    ? tx('kcs-surowce-w-zasiegu-tego')
+    : tx('kcs-potencjal-szare-zloze-widoczne');
   card.appendChild(intro);
   if (active.length > 0) {
-    appendDetailSection(card, legacy ? 'Lista' : 'Dostęp aktywny');
+    appendDetailSection(card, legacy ? tx('kcs-lista') : tx('kcs-dostep-aktywny'));
     const g = appendDetailGrid(card);
     for (const n of active) {
       gridDetailRow(g, resourceBrandIconHtml(n), n);
     }
   }
   if (!legacy && potential.length > 0) {
-    appendDetailSection(card, 'Potencjał (złoże)');
+    appendDetailSection(card, tx('kcs-potencjal-zloze'));
     const g2 = appendDetailGrid(card);
     for (const n of potential) gridDetailRow(g2, resourceBrandIconHtml(n), n);
   }
-  appendDetailAlgo(card, 'Mechanika', legacy
+  appendDetailAlgo(card, tx('kcs-mechanika'), legacy
     ? [
-      'Lista pokazuje surowce widoczne z tego miasta — informacja mapowa.',
-      'Budowa wymagająca surowców liczonych: wystarczy zapas w magazynie państwa (dowolne miasto).',
+      tx('kcs-lista-pokazuje-surowce-widoczn'),
+      tx('kcs-budowa-wymagajaca-surowcow-lic'),
     ]
     : [
-      'Złoże w zasięgu tego miasta — podgląd mapy; nie warunek budowy w innym mieście.',
-      'Koszt surowcowy budynku (`koszt_surowce`): tylko magazyn państwa (suma po wszystkich miastach).',
-      'Wyjątki lokalne: Port (wybrzeże/rzeka przy tym mieście), prerekwizyty budynków w tym mieście.',
+      tx('kcs-zloze-w-zasiegu-tego'),
+      tx('kcs-koszt-surowcowy-budynku-koszt'),
+      tx('kcs-wyjatki-lokalne-port-wybrzeze'),
     ]);
   return card;
 }
@@ -209,29 +211,29 @@ export function buildWealthCompactTooltipCardK(opts: WealthCompactOptsK): HTMLDi
   const mnozTxt = opts.mnoz.toFixed(2).replace('.', ',');
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Zamożność — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${tx('kcs-zamoznosc-szczegoly')}</span>`));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Poziom W', opts.atCap
-    ? `W${opts.poziom} — maksimum w epoce ${opts.epoch} (limit W${opts.cap})`
-    : `W${opts.poziom} (limit W${opts.cap} w epoce ${opts.epoch})`);
-  gridDetailRow(g, 'Pula', opts.atCap
-    ? 'Pełna — brak kolejnego poziomu w tej epoce'
-    : `${Math.round(opts.pula)} / ${Math.round(opts.prog)} 💰 do W${nextW}`);
-  gridDetailRow(g, 'Mnożnik skarbca', `×${mnozTxt}${opts.poziom <= 1 ? ' (W1 = bez bonusu)' : ''}`);
-  gridDetailRow(g, 'Szczęście', `${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)} (co 10 poziomów W +1)`);
+  gridDetailRow(g, tx('kcs-poziom-w'), opts.atCap
+    ? `${tx('kcs-w-poziom-maksimum-w', { poziom: String(opts.poziom), epoch: String(opts.epoch), cap: String(opts.cap) })}`
+    : `${tx('kcs-w-poziom-limit-w', { poziom: String(opts.poziom), cap: String(opts.cap), epoch: String(opts.epoch) })}`);
+  gridDetailRow(g, tx('kcs-pula'), opts.atCap
+    ? tx('kcs-pelna-brak-kolejnego-poziomu')
+    : `${Math.round(opts.pula)} ${tx('kcs-prog-do-w', { prog: String(Math.round(opts.prog)) })}${nextW}`);
+  gridDetailRow(g, tx('kcs-mnoznik-skarbca'), `×${mnozTxt}${opts.poziom <= 1 ? /*q'*/` ${tx('kcs-w1-bez-bonusu')}` : ''}`);
+  gridDetailRow(g, tx('kcs-szczescie'), `${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)} ${tx('kcs-co-10-poziomow-w')}`);
 
   const note = el('div', 'dc-note');
   if (opts.atCap) {
-    note.textContent = `Osiągnięto najwyższą zamożność W${opts.poziom} w epoce ${opts.epoch}.`;
+    note.textContent = `${tx('kcs-osiagnieto-najwyzsza-zamoznosc', { poziom: String(opts.poziom), epoch: String(opts.epoch) })}`;
   } else if (opts.zamIn <= 0) {
     note.textContent =
-      `Brak wpływu do puli — przesuń suwak „Zamożność” w podziale ${opts.daninaLblGen}, żeby rosnąć do W${nextW}.`;
+      `${tx('kcs-brak-wplywu-do-puli', { daninaLblGen: String(opts.daninaLblGen), nextW: String(nextW) })}`;
   } else if (opts.etaW != null) {
     note.textContent =
-      `Postęp do W${nextW}: ≈ +${opts.zamIn} 💰/turę trafia do puli z udziału „Zamożność” w ${opts.daninaLblGen}. ` +
-      'Nadwyżka puli zostaje po awansie.';
+      `${tx('kcs-postep-do-w-nextw', { nextW: String(nextW), zamIn: String(opts.zamIn), daninaLblGen: String(opts.daninaLblGen) })} ` +
+      tx('kcs-nadwyzka-puli-zostaje-po');
   } else {
-    note.textContent = `Cel: W${nextW} — potrzeba ${Math.round(opts.prog)} 💰 w puli.`;
+    note.textContent = `${tx('kcs-cel-w-nextw-potrzeba', { nextW: String(nextW), prog: String(Math.round(opts.prog)) })}`;
   }
   card.appendChild(note);
   return card;
@@ -262,12 +264,12 @@ export function appendWealthCompactStripK(
     'wealth-mnoz',
   ));
   const szStat = mkStat(cityPanelChipIconWrap('chip-happiness', 14), 'wealth-happy');
-  szStat.setAttribute('aria-label', `Szczęście z zamożności ${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)}`);
+  szStat.setAttribute('aria-label', `${tx('kcs-szczescie-z-zamoznosci')} ${opts.szBonus >= 0 ? '+' : ''}${Math.round(opts.szBonus)}`);
   badges.appendChild(szStat);
   wrap.appendChild(badges);
 
   const track = el('div', 'food-grow-track wealth-compact-bar');
-  const barLabel = opts.atCap ? `W${opts.poziom} — MAX` : `${Math.round(opts.pula)} / ${Math.round(opts.prog)}`;
+  const barLabel = opts.atCap ? `${tx('kcs-w-poziom-max', { poziom: String(opts.poziom) })}` : `${Math.round(opts.pula)} / ${Math.round(opts.prog)}`;
   track.innerHTML =
     `<div class="food-grow-fill" style="width:${opts.pct}%"></div>` +
     `<span class="fbtxt">${barLabel}</span>`;
@@ -275,7 +277,7 @@ export function appendWealthCompactStripK(
 
   if (!opts.atCap && opts.etaW != null) {
     const eta = el('div', 'wealth-compact-eta ok');
-    eta.textContent = `Kolejny W${nextW} za ok. ${opts.etaW} ${tury(opts.etaW)}.`;
+    eta.textContent = `${tx('kcs-kolejny-w-nextw-za', { nextW: String(nextW), etaW: String(opts.etaW), etaW2: String(tury(opts.etaW)) })}`;
     wrap.appendChild(eta);
   }
 
@@ -290,29 +292,29 @@ export function buildTopBarRekruciDetailCardK(mp: {
   werbMaxPrzyPelnejPuli: number; ludnoscAbsolutna: number; ludki: number; epoka: number;
 }): HTMLDivElement {
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>⚔ Rekruci (pobór wojskowy)</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>⚔ ${tx('kcs-rekruci-pobor-wojskowy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Pula rekrutów tego miasta (składnik sumy imperium). Werb jednostki zużywa rekrutów ' +
-    'z puli całej cywilizacji — ludność miasta nie spada. ' +
-    'Zwiadowca — 0 kosztu Manpower. Co turę pula rośnie (regen), chyba że miasto jest oblężone.';
+    /*q'*/`${tx('kcs-pula-rekrutow-tego-miasta')} ` +
+    /*q'*/`${tx('kcs-z-puli-calej-cywilizacji')} ` +
+    tx('kcs-zwiadowca-0-kosztu-manpower');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Stan puli');
+  appendDetailSection(card, tx('kcs-stan-puli'));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Bieżąca pula', formatManpowerCompact(mp.manpowerBiezacy));
-  gridDetailRow(g, 'Maksimum', formatManpowerCompact(mp.manpowerMax));
-  gridDetailRow(g, 'Odnowa', `+${formatManpowerCompact(mp.regenPerTurn)}`);
-  gridDetailRow(g, 'Koszt 1 jednostki', formatManpowerCompact(mp.kosztJednostki));
-  gridDetailRow(g, 'Werb przy pełnej puli', String(mp.werbMaxPrzyPelnejPuli));
-  gridDetailRow(g, 'Ludność abs.', formatManpowerCompact(mp.ludnoscAbsolutna));
-  gridDetailRow(g, 'Obywatele', `${mp.ludki} · epoka ${mp.epoka}`);
+  gridDetailRow(g, tx('kcs-biezaca-pula'), formatManpowerCompact(mp.manpowerBiezacy));
+  gridDetailRow(g, tx('kcs-maksimum'), formatManpowerCompact(mp.manpowerMax));
+  gridDetailRow(g, tx('kcs-odnowa'), `+${formatManpowerCompact(mp.regenPerTurn)}`);
+  gridDetailRow(g, tx('kcs-koszt-1-jednostki'), formatManpowerCompact(mp.kosztJednostki));
+  gridDetailRow(g, tx('kcs-werb-przy-pelnej-puli'), String(mp.werbMaxPrzyPelnejPuli));
+  gridDetailRow(g, tx('kcs-ludnosc-abs'), formatManpowerCompact(mp.ludnoscAbsolutna));
+  gridDetailRow(g, tx('kcs-obywatele'), `${mp.ludki} · ${tx('kcs-epoka')} ${mp.epoka}`);
 
-  appendDetailAlgo(card, 'Skąd bierze się pula', [
-    'Max ≈ 10% ludności absolutnej miasta (tabela epok).',
-    'Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji.',
-    'Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.',
+  appendDetailAlgo(card, tx('kcs-skad-bierze-sie-pula'), [
+    tx('kcs-max-10-ludnosci-absolutnej'),
+    /*q'*/`${tx('kcs-regen-max-parametr-balansu')}" ${tx('kcs-wyzej-modyfikator-regeneracji')}`,
+    tx('kcs-oblezenie-blokuje-odnowe-do'),
   ]);
   return card;
 }
@@ -393,105 +395,105 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
 
   const card = el('div', 'detail-card');
   const head = el('div', 'dc-h');
-  head.innerHTML = `<span>Podział ${daninaLblGen} — szczegóły</span>`;
+  head.innerHTML = `<span>${tx('kcs-podzial-daninalblgen-szczegoly', { daninaLblGen: String(daninaLblGen) })}</span>`;
   card.appendChild(head);
 
   const intro = el('div', 'dc-note');
   setNoteHtml(intro,
-    `${daninaLbl} z pól okolicy to osobny strumień 💰. Najpierw odejmujemy stratę (korupcję), potem suwaki dzielą resztę między skarbiec, naukę i ${HANDEL_ZAMOZNOSC_LABEL.toLowerCase()}. Suma suwaków = 100%, kroki 10%.`,
+    `${daninaLbl} ${tx('kcs-z-pol-okolicy-to', { toLowerCase: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL).toLowerCase()) })}`,
   );
   card.appendChild(intro);
 
   const todo = el('div', 'dc-note');
   todo.style.cssText = 'font-style:normal;border-left:2px solid var(--gold);padding-left:0.45em;margin-top:0.35em;';
   todo.innerHTML =
-    `<b class="gold">Korupcja:</b> dziś to stały procent <b>${HANDEL_KORUPCJA_PCT_PLACEHOLDER}%</b> ${daninaLblGen} brutto. ` +
-    'W przyszłej aktualizacji ma zależeć też od odległości miasta od stolicy i liczby miast w imperium.';
+    `<b class="gold">${tx('kcs-korupcja')}</b> ${tx('kcs-dzis-to-staly-procent')} <b>${HANDEL_KORUPCJA_PCT_PLACEHOLDER}%</b> ${daninaLblGen} ${tx('kcs-brutto')} ` +
+    tx('kcs-w-przyszlej-aktualizacji-ma');
   card.appendChild(todo);
 
   if (mennicaSpiZBrakuZlota) {
     const mennicaWarn = el('div', 'dc-note');
     mennicaWarn.style.cssText = 'font-style:normal;border-left:2px solid #e08a8a;padding-left:0.45em;margin-top:0.35em;color:#f0c8c8;';
     mennicaWarn.textContent =
-      'Mennica nieaktywna: brak Złota w magazynie państwa (Kopalnia złota, szlak handlowy lub zapas). ' +
-      'Uzupełnij magazyn Złotem, żeby mnożnik znów zadziałał — budynek nie jest burzony, tylko czeka.';
+      /*q'*/`${tx('kcs-mennica-nieaktywna-brak-zlota')} ` +
+      tx('kcs-uzupelnij-magazyn-zlotem-zeby');
     card.appendChild(mennicaWarn);
   }
 
-  appendDetailSection(card, 'Korupcja');
+  appendDetailSection(card, tx('kcs-korupcja-2'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, `${daninaLbl} brutto (szac.)`, est.brutto ? `~${est.brutto}` : '—');
-  gridDetailRow(g0, 'Strata korupcji', `−${est.korupcja} (${HANDEL_KORUPCJA_PCT_PLACEHOLDER}% brutto)`);
-  gridDetailRow(g0, `${daninaLbl} netto`, est.netto ? `~${est.netto} → split suwaków` : '—');
+  gridDetailRow(g0, `${daninaLbl} ${tx('kcs-brutto-szac')}`, est.brutto ? `~${est.brutto}` : '—');
+  gridDetailRow(g0, tx('kcs-strata-korupcji'), `${tx('kcs-korupcja-handel-korupcja-brutt', { korupcja: String(est.korupcja), HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}`);
+  gridDetailRow(g0, `${daninaLbl} ${tx('kcs-netto')}`, est.netto ? `${tx('kcs-netto-split-suwakow', { netto: String(est.netto) })}` : '—');
   if (params) {
-    gridDetailRow(g0, 'Planowane zmiany', `dystans×${params.wspolczynnikDystansu} + miasta×${params.wspolczynnikMiast}, cap ${Math.round(params.cap * 100)}%`);
+    gridDetailRow(g0, tx('kcs-planowane-zmiany'), `${tx('kcs-dystans-wspolczynnikdyst-miast', { wspolczynnikDyst: String(params.wspolczynnikDystansu), wspolczynnikMias: String(params.wspolczynnikMiast), cap: String(Math.round(params.cap * 100)) })}`);
   }
   gridDetailRow(
     g0,
-    'Premia za trasy handlowe',
+    tx('kcs-premia-za-trasy-handlowe'),
     aktywneTrasyCount > 0
-      ? `+${Math.round(premiaTrasHandlowych)} Handlu (${aktywneTrasyCount} z budynkiem) — już w brutto powyżej`
-      : 'brak tras z budynkiem handlowym',
+      ? `${tx('kcs-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      : tx('kcs-brak-tras-z-budynkiem'),
   );
 
-  appendDetailSection(card, 'Aktualny podział');
+  appendDetailSection(card, tx('kcs-aktualny-podzial'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Skarb', `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} z ${daninaLblGen}` : ''}`);
-  gridDetailRow(g1, 'Nauka', `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} z ${daninaLblGen}` : ''}`);
-  gridDetailRow(g1, HANDEL_ZAMOZNOSC_LABEL, `${split.procentLuksus}%${est.zam ? ` · ~+${est.zam} → pula` : ' → pula'}`);
+  gridDetailRow(g1, tx('kcs-skarb'), `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} ${tx('kcs-word-z')} ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, tx('kcs-nauka'), `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} ${tx('kcs-word-z')} ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, valueLabel(HANDEL_ZAMOZNOSC_LABEL), `${split.procentLuksus}%${est.zam ? ` · ${tx('kcs-zam-pula', { zam: String(est.zam) })}` : /*q'*/` → ${tx('kcs-pula-2')}`}`);
   if (view) {
-    gridDetailRow(g1, 'Uwaga', `* Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z ${daninaLblGen} netto)`);
+    gridDetailRow(g1, tx('kcs-uwaga'), `${tx('kcs-pieniadz-i-nauka-zawieraja', { daninaLblGen: String(daninaLblGen) })}`);
   }
 
-  appendDetailFormula(card, `handelBrutto = Σ ${daninaLblGen} pól`
-    + (aktywneTrasyCount > 0 ? ' + premia tras handlowych (z budynkiem)' : ''));
-  if (maTargowisko) appendDetailFormula(card, 'Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.');
-  appendDetailFormula(card, `strataKorupcji = handelBrutto × ${HANDEL_KORUPCJA_PCT_PLACEHOLDER}% (dziś: stały %)`);
-  appendDetailFormula(card, 'handelNetto = handelBrutto − strataKorupcji' + (
+  appendDetailFormula(card, `${tx('kcs-handelbrutto-daninalblgen-pol', { daninaLblGen: String(daninaLblGen) })}`
+    + (aktywneTrasyCount > 0 ? /*q'*/` ${tx('kcs-premia-tras-handlowych-z')}` : ''));
+  if (maTargowisko) appendDetailFormula(card, tx('kcs-targowisko-premia-procentowa-z'));
+  appendDetailFormula(card, `${tx('kcs-stratakorupcji-handelbrutto-ha', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}`);
+  appendDetailFormula(card, tx('kcs-handelnetto-handelbrutto-strat') + (
     mennicaAktywna
-      ? ` × Waluta+Mennica (${mennicaMnoznikTxt})`
+      ? ` ${tx('kcs-waluta-mennica-mennicamnoznikt', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`
       : mennicaSpiZBrakuZlota
-        ? ' × ×1 (Mennica śpi — brak Złota w magazynie)'
-        : ' × ×1 (brak Waluty lub Mennicy)'
+        ? /*q'*/` ${tx('kcs-1-mennica-spi-brak')}`
+        : /*q'*/` ${tx('kcs-1-brak-waluty-lub')}`
   ));
-  appendDetailFormula(card, 'nauka = floor(handelNetto × %Nauka) + budynki  ← już zawiera mnożnik Waluty+Mennicy powyżej');
-  appendDetailFormula(card, 'skarb_z_handlu = floor(handelNetto × %Skarb)  ← już zawiera mnożnik Waluty+Mennicy powyżej');
-  appendDetailFormula(card, `${HANDEL_ZAMOZNOSC_LABEL} = floor(handelNetto × %${HANDEL_ZAMOZNOSC_LABEL}) → pula zamożności  ← też już zawiera mnożnik`);
+  appendDetailFormula(card, tx('kcs-nauka-floor-handelnetto-nauka'));
+  appendDetailFormula(card, tx('kcs-skarb-z-handlu-floor'));
+  appendDetailFormula(card, `${valueLabel(HANDEL_ZAMOZNOSC_LABEL)} ${tx('kcs-floor-handelnetto-handel-zamoz', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`);
 
-  appendDetailAlgo(card, `Algorytm podziału ${daninaLblGen} (cityYieldPerTurn)`, [
-    `Zbierz ${daninaLblAcc} ze wszystkich obrabianych pól + centrum miasta.`,
-    maTargowisko ? 'Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.' : 'Bez Targowiska — szlaki nie otrzymują premii Targowiska.',
+  appendDetailAlgo(card, `${tx('kcs-algorytm-podzialu-daninalblgen', { daninaLblGen: String(daninaLblGen) })}`, [
+    `${tx('kcs-zbierz-daninalblacc-ze-wszystk', { daninaLblAcc: String(daninaLblAcc) })}`,
+    maTargowisko ? tx('kcs-targowisko-zwieksza-dochod-ze') : tx('kcs-bez-targowiska-szlaki-nie'),
     aktywneTrasyCount > 0
-      ? `Trasy handlowe z budynkiem: +${Math.round(premiaTrasHandlowych)} do handelBrutto (${aktywneTrasyCount} aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).`
-      : 'Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.',
-    `Odejmij korupcję (dziś: stały ${HANDEL_KORUPCJA_PCT_PLACEHOLDER}% brutto; docelowo: dystans, miasta, cap) → handelNetto.`,
-    `Jeśli bramka Mennica + Waluta + dostęp do Złota jest aktywna, po korupcji mnożnik ${mennicaMnoznikTxt} zwiększa lokalny podatek miejski przed podziałem suwakami; szlaki handlowe są rozliczane osobno i nie podlegają temu mnożnikowi.`,
-    `Podziel handelNetto suwakami: Skarb / Nauka / ${HANDEL_ZAMOZNOSC_LABEL} (suma 100%).`,
+      ? `${tx('kcs-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      : tx('kcs-bez-aktywnych-tras-handlowych'),
+    `${tx('kcs-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}; ${tx('kcs-docelowo-dystans-miasta-cap')}`,
+    `${tx('kcs-jesli-bramka-mennica-waluta', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`,
+    `${tx('kcs-podziel-handelnetto-suwakami-s', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
     mennicaAktywna
-      ? `Mennica + Waluta mnożą lokalny podatek ${daninaLbl} ${mennicaMnoznikTxt} przed podziałem suwakami; wpływy ze szlaków pozostają osobne.`
+      ? `${tx('kcs-mennica-waluta-mnoza-lokalny', { daninaLbl: String(daninaLbl), mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`
       : mennicaSpiZBrakuZlota
-        ? `Mennica zbudowana i Waluta odkryta, ale mnożnik ŚPI: brak Złota w magazynie państwa — wraca sam po uzupełnieniu zapasu.`
+        ? `${tx('kcs-mennica-zbudowana-i-waluta')}`
         : maMennicaBudynek
-          ? 'Mennica zbudowana, ale bez Waluty jeszcze nic nie mnoży (bramka: budynek + technologia, obie wymagane).'
-          : `Bez Mennicy — ${daninaLbl} netto bez mnożnika, niezależnie od tego czy Waluta jest odkryta.`,
-    maBiblioteka ? `Biblioteka dodaje % bonusu do Nauki (łącznie z Nauką z ${daninaLblGen}).` : `Nauka = wyłącznie udział z ${daninaLblGen} + budynki.`,
-    `${HANDEL_ZAMOZNOSC_LABEL} nie trafia do skarbca — idzie do puli zamożności miasta.`,
-    'Wealth mnoży pieniądz z lokalnego podatku po podziale. Dochód ze szlaków trafia osobno do skarbca i omija Wealth.',
+          ? tx('kcs-mennica-zbudowana-ale-bez')
+          : `${tx('kcs-bez-mennicy-daninalbl-netto', { daninaLbl: String(daninaLbl) })}`,
+    maBiblioteka ? `${tx('kcs-biblioteka-dodaje-bonusu-do', { daninaLblGen: String(daninaLblGen) })}` : `${tx('kcs-nauka-wylacznie-udzial-z', { daninaLblGen: String(daninaLblGen) })}`,
+    `${valueLabel(HANDEL_ZAMOZNOSC_LABEL)} ${tx('kcs-nie-trafia-do-skarbca')}`,
+    tx('kcs-wealth-mnozy-pieniadz-z'),
   ]);
 
-  appendDetailAlgo(card, 'Suwak UI (adjustHandelSplit)', [
-    'Zmieniasz jeden suwak — pozostałe dwa dostosowują się proporcjonalnie.',
-    'Kroki co 10% (HANDEL_PCT_STEP). Suma zawsze 100%.',
-    `Przesunięcie na ${HANDEL_ZAMOZNOSC_LABEL} = mniej 💰 teraz, wyższe W później (×Skarb rośnie z W).`,
-    `Przesunięcie na Skarb = więcej 💰 teraz, wolniejszy W lub spadek W przy zbyt niskim udziale ${HANDEL_ZAMOZNOSC_LABEL}.`,
+  appendDetailAlgo(card, tx('kcs-suwak-ui-adjusthandelsplit'), [
+    tx('kcs-zmieniasz-jeden-suwak-pozostal'),
+    tx('kcs-kroki-co-10-handel'),
+    `${tx('kcs-przesuniecie-na-handel-zamozno', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
+    `${tx('kcs-przesuniecie-na-skarb-wiecej', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
   ]);
 
-  appendDetailSection(card, 'Kontekst kolumny');
+  appendDetailSection(card, tx('kcs-kontekst-kolumny'));
   const note = el('div', 'dc-note');
   note.style.fontStyle = 'normal';
   note.textContent =
-    `${daninaLbl}, zamożność, racje/wzrost i porządek — ustawienia w tej kolumnie wpływają na każdą turę. ` +
-    `Podział ${daninaLblGen} jest per miasto; racje żywności — per miasto (batony 1/2/3).`;
+    `${daninaLbl}${tx('kcs-zamoznosc-racje-wzrost-i')} ` +
+    `${tx('kcs-podzial-daninalblgen-jest-per', { daninaLblGen: String(daninaLblGen) })}`;
   card.appendChild(note);
   return card;
 }

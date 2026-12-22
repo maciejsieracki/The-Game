@@ -15,6 +15,7 @@
  * EXIT 0 ⇔ wszystkie testy zielone; 1 ⇔ przynajmniej jeden błąd; 2 ⇔ błąd uruchomienia.
  */
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
@@ -44,7 +45,7 @@ try {
     `import ${JSON.stringify(setupSrc)};\nexport * from ${JSON.stringify(K06A)};\nexport * from ${JSON.stringify(ENTRY)};\n`,
   );
   const probeBundle = join(tmp, 'probe.mjs');
-  await esbuild.build({ entryPoints: [probeSrc], outfile: probeBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [probeSrc], outfile: probeBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
   const P = await import(pathToFileURL(probeBundle).href);
   const W = P;
 

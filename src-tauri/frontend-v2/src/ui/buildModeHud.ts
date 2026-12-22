@@ -23,6 +23,7 @@ import type {
   UlepszeniaEmpirePolicyDto as UlepszeniaEmpirePolicy,
 } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
+import { t as tx } from '../i18n'; // i18n-overlay
 // REPIN UI-3-C (web `9b019a7d8` `:17`, R-WEB-SETTINGS-AUTOBUILD-TOGGLE-Q1): web importuje stałą tekstu z
 // `game/auto-build-gate` (zakaz `check-no-logic-imports`) — kopia 1:1 (`gra/src/game/auto-build-gate.ts:48`,
 // sprawdzana w `run-repin-ui3c`). Stan opcji podaje hak `isAutoBuildEnabled` (kontroler v2: P6).
@@ -215,17 +216,17 @@ const BUILD_ITEM_ROW_H_PX = 7 + 7 + 18 + 1 + 1;
 const BUILD_PANEL_MIN_H_PX = BUILD_ITEM_ROW_H_PX + 8 + 8 + 1 + 1;
 
 const ULEPSZENIA_FOCUS_LABELS: Record<UlepszeniaFocus, string> = {
-  zywnosc: 'Żywność',
-  surowce: 'Surowce',
-  infrastruktura: 'Infra',
-  zrownowazone: 'Zrówn.',
+  get zywnosc() { return tx('bmhd-zywnosc'); },
+  get surowce() { return tx('bmhd-surowce'); },
+  get infrastruktura() { return tx('bmhd-infra'); },
+  get zrownowazone() { return tx('bmhd-zrown'); },
 };
 
 const ULEPSZENIA_FOCUS_TITLES: Record<UlepszeniaFocus, string> = {
-  zywnosc: 'Żywność — farma, hodowla, irygacja',
-  surowce: 'Surowce — tartak, kamieniołom, kopalnie',
-  infrastruktura: 'Infrastruktura — drogi, fort',
-  zrownowazone: 'Zrównoważone — żywność; przy niedoborze tylko brakujący surowiec; drogi na końcu',
+  get zywnosc() { return tx('bmhd-zywnosc-farma-hodowla-irygacja'); },
+  get surowce() { return tx('bmhd-surowce-tartak-kamieniolom-kop'); },
+  get infrastruktura() { return tx('bmhd-infrastruktura-drogi-fort'); },
+  get zrownowazone() { return tx('bmhd-zrownowazone-zywnosc-przy-nied'); },
 };
 
 const ULEPSZENIA_PROFILES: UlepszeniaFocus[] = [
@@ -358,7 +359,7 @@ function renderUlepszeniaProfileRow(
   }
   const recOn = tryb === 'reczny' ? ' on' : '';
   html += `<button type="button" class="civ-build-auto-btn reczny${recOn}" data-ulepszenia-${scope}-reczny`
-    + ` title="Ręczny — buduj ulepszenia na mapie (🔨)">Ręczny</button>`;
+    + ` title="${tx('bmhd-reczny-buduj-ulepszenia-na')}">${tx('bmhd-reczny')}</button>`;
   html += '</div>';
   return html;
 }
@@ -404,8 +405,8 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
 
   const bannerEl = document.createElement('div');
   bannerEl.className = 'civ-build-banner';
-  bannerEl.innerHTML = '<span id="civ-build-banner-text">🔨 TRYB BUDOWY — wybierz ulepszenie, kliknij hex (ESC = wyjście)</span>'
-    + '<button type="button" data-exit>✕ Wyjdź</button>';
+  bannerEl.innerHTML = /*q'*/`<span id="civ-build-banner-text">🔨 ${tx('bmhd-tryb-budowy-wybierz-ulepszenie')}</span>`
+    + /*q'*/`<button type="button" data-exit>✕ ${tx('bmhd-wyjdz')}</button>`;
   bannerEl.querySelector('[data-exit]')?.addEventListener('click', () => config.onExit());
 
   const el = document.createElement('div');
@@ -515,24 +516,24 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
     const bannerText = bannerEl.querySelector('#civ-build-banner-text');
     if (bannerText) {
       bannerText.textContent = foundActive
-        ? '🏛️ ZAŁÓŻ MIASTO — kliknij podświetlony hex (ESC = wyjście)'
+        ? /*q'*/`🏛️ ${tx('bmhd-zaloz-miasto-kliknij-podswietl')}`
         : activeWonder
-          ? '🏛️ CUD ŚWIATA — kliknij hex w terytorium (ESC = wyjście)'
+          ? /*q'*/`🏛️ ${tx('bmhd-cud-swiata-kliknij-hex')}`
           : foundCityOnly
-            ? '🏛️ ZAŁÓŻ PIERWSZE MIASTO — wybierz «Załóż miasto» w panelu'
+            ? /*q'*/`🏛️ ${tx('bmhd-zaloz-pierwsze-miasto-wybierz')}`
             : active
-              ? '🔨 TRYB BUDOWY — wybierz ulepszenie, kliknij hex (ESC = wyjście)'
-              : '🔨 TRYB BUDOWY — wybierz ulepszenie lub cud, kliknij hex (ESC = wyjście)';
+              ? /*q'*/`🔨 ${tx('bmhd-tryb-budowy-wybierz-ulepszenie')}`
+              : /*q'*/`🔨 ${tx('bmhd-tryb-budowy-wybierz-ulepszenie-2')}`;
     }
     let html = '';
     if (showFound) {
       const fcLabel = config.getFoundCityCostLabel?.() ?? '';
       const fcHint = config.getFoundCityLockHint?.() ?? null;
-      html += '<div class="lbl">Miasto</div>';
+      html += /*q'*/`<div class="lbl">${tx('bmhd-miasto')}</div>`;
       html += '<div class="civ-build-item' + (foundActive ? ' sel' : '') + (fcHint ? ' locked' : '') + '" data-found-city="1"'
         + (fcHint ? ' data-lock-hint="' + fcHint.replace(/"/g, '&quot;') + '"' : '')
-        + ' title="' + (fcHint ? fcHint : 'Załóż nowe miasto') + '">'
-        + '<span class="ic">🏛️</span><span>Załóż miasto</span>'
+        + ' title="' + (fcHint ? fcHint : tx('bmhd-zaloz-nowe-miasto')) + '">'
+        + /*q'*/`<span class="ic">🏛️</span><span>${tx('bmhd-zaloz-miasto')}</span>`
         + (fcLabel ? '<span class="meta">' + fcLabel + '</span>' : '')
         + '</div>';
     }
@@ -541,19 +542,19 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       const wonderTarget = config.getWonderTargetLabel?.() ?? null;
       if (wonders.length > 0) {
         html += '<div class="civ-build-wonders-gap"></div>';
-        html += '<div class="lbl">Cuda świata</div>';
+        html += /*q'*/`<div class="lbl">${tx('bmhd-cuda-swiata')}</div>`;
         if (wonderTarget) {
           html += '<div class="civ-build-wonders-sub">' + wonderTarget + '</div>';
         }
         for (const w of wonders) {
           const locked = w.building === true;
           const sel = w.id === activeWonder ? ' sel' : '';
-          const hint = w.lockHint ?? (locked ? 'Już w budowie na mapie' : null);
-          const tag = w.dostep === 'R' ? ' · wyścig' : '';
+          const hint = w.lockHint ?? (locked ? tx('bmhd-juz-w-budowie-na') : null);
+          const tag = w.dostep === 'R' ? /*q'*/` · ${tx('bmhd-wyscig')}` : '';
           const costLabel = w.kosztPraca + ' P';
           html += '<div class="civ-build-item wonder' + sel + (locked ? ' locked' : '') + '" data-wonder-id="' + w.id + '"'
             + (locked && hint ? ' data-lock-hint="' + hint.replace(/"/g, '&quot;') + '"' : '')
-            + ' title="' + (locked && hint ? hint : (w.label + ' — epoka ' + w.epokaWejscia)) + '">'
+            + ' title="' + (locked && hint ? hint : (w.label + /*q'*/` — ${tx('bmhd-epoka')} ` + w.epokaWejscia)) + '">'
             + '<span class="ic">🏛</span>'
             + '<span>' + w.label + '</span>'
             + '<span class="meta">' + (locked && hint ? hint : ('E' + w.epokaWejscia + ' · ' + costLabel + tag)) + '</span>'
@@ -563,8 +564,8 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
             // kosztu), działa nawet gdy wiersz jest locked (podgląd karty to nie akcja
             // budowy). CSS `.civ-build-info-ic` jest generyczny (linie ~252-255) — brak
             // dodatkowego stylu tutaj.
-            + '<span class="civ-build-info-ic" role="button" tabindex="0" title="Podgląd karty cudu"'
-            + ' aria-label="Podgląd karty: ' + w.label + '">ⓘ</span></div>';
+            + /*q'*/`<span class="civ-build-info-ic" role="button" tabindex="0" title="${tx('bmhd-podglad-karty-cudu')}"`
+            + /*q'*/` aria-label="${tx('bmhd-podglad-karty')} ` + w.label + '">ⓘ</span></div>';
         }
       }
       const playerCities = config.listPlayerCities?.() ?? [];
@@ -576,13 +577,13 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       if (playerCities.length > 0 && empireState && !autoBuildOn) {
         // R-WEB-SETTINGS-AUTOBUILD-TOGGLE-Q1: bez automatyzacji budowy — żadnych profili/suwaków auto, tylko podpowiedź.
         html += '<div class="civ-build-auto" data-auto-build-locked="1">';
-        html += '<div class="lbl">Automatyzacja ulepszeń terenu</div>';
-        html += `<div class="civ-build-city-split-note" data-auto-build-hint>${AUTO_BUILD_DISABLED_HINT}</div>`;
+        html += /*q'*/`<div class="lbl">${tx('bmhd-automatyzacja-ulepszen-terenu')}</div>`;
+        html += `<div class="civ-build-city-split-note" data-auto-build-hint>${/*=AUTO_BUILD_DISABLED_HINT*/tx('bmhd-wlacz-automatyzacje-budowy-w')}</div>`;
         html += '</div>';
       }
       if (playerCities.length > 0 && empireState && autoBuildOn) {
         html += '<div class="civ-build-auto">';
-        html += '<div class="lbl">Automatyzacja ulepszeń terenu</div>';
+        html += /*q'*/`<div class="lbl">${tx('bmhd-automatyzacja-ulepszen-terenu')}</div>`;
         html += renderUlepszeniaProfileRow(
           empireState.focus,
           empireState.tryb,
@@ -600,26 +601,26 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
           html += renderUlepszeniaPercentRow(
             empireState.pracaAutoPercent,
             'empire',
-            'Z puli imperium na pracę automatyczną:',
-            `Ile ze skumulowanej puli Pracy imperium może w jednej turze wydać automat ulepszeń terenu; `
-              + `reszta puli zostaje na prace ręczne (ulepszenia stawiane 🔨, cuda na mapie, zakładanie miast). `
-              + `Zakres 0–${MAX_ULEPSZENIA_PRACA_AUTO_PERCENT}% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, `
-              + `niezależny zakres tego pola — NIE respektuje capu ${MAX_PROCENT_PULI_IMPERIUM}% podziału Pracy `
-              + `między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta). `
-              + `To NIE jest ten podział — to tempo wydawania samego automatu.`,
+            tx('bmhd-z-puli-imperium-na'),
+            `${tx('bmhd-ile-ze-skumulowanej-puli')} `
+              + `${tx('bmhd-reszta-puli-zostaje-na')} `
+              + `${tx('bmhd-zakres-0-max-ulepszenia', { MAX_ULEPSZENIA_P: String(MAX_ULEPSZENIA_PRACA_AUTO_PERCENT) })} `
+              + `${tx('bmhd-niezalezny-zakres-tego-pola', { MAX_PROCENT_PULI: String(MAX_PROCENT_PULI_IMPERIUM) })} `
+              + `${tx('bmhd-miedzy-budynki-a-pule')} `
+              + `${tx('bmhd-to-nie-jest-ten')}`,
             MAX_ULEPSZENIA_PRACA_AUTO_PERCENT,
             {
               disabled: !trybAuto,
               note: trybAuto
                 ? ''
-                : 'Tryb ręczny — cała pula zostaje na pracę ręczną. Suwak zadziała po włączeniu automatyzacji (profil powyżej).',
+                : tx('bmhd-tryb-reczny-cala-pula'),
             },
           );
           // R-WEB-AUTO-IMPROVE-Q3-RIVER-BALANCED-DEFENSECAP-WARNING-Q1: stały wskaźnik niewydanego budżetu (znika, gdy warunek ustąpi).
           const unspent = trybAuto ? (config.getUnspentBudgetWarning?.() ?? null) : null;
           if (unspent && unspent.waitingHexes > 0) {
             html += '<div class="civ-build-unspent" role="status" data-ulepszenia-unspent>'
-              + `<span><b>Budżet niewydany:</b> żywność powstaje tylko na polach z obywatelami (${unspent.waitingHexes} pól czeka na obywatela).</span>`
+              + `<span><b>${tx('bmhd-budzet-niewydany')}</b> ${tx('bmhd-zywnosc-powstaje-tylko-na', { waitingHexes: String(unspent.waitingHexes) })}</span>`
               + '</div>';
           }
         }
@@ -637,21 +638,21 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
         }
         if (effState) {
           const effLabel = effState.tryb === 'reczny'
-            ? 'Ręczny'
-            : `${ULEPSZENIA_FOCUS_LABELS[effState.focus]} · ${effState.pracaAutoPercent}% Pracy`
+            ? tx('bmhd-reczny')
+            : `${ULEPSZENIA_FOCUS_LABELS[effState.focus]} · ${effState.pracaAutoPercent}${tx('bmhd-pracy')}`
               ;
-          html += `<div class="civ-build-auto-eff">Efekt w mieście: ${effLabel}`
-            + (effState.override ? ' (własne)' : ' (państwo)') + '</div>';
+          html += `<div class="civ-build-auto-eff">${tx('bmhd-efekt-w-miescie')} ${effLabel}`
+            + (effState.override ? /*q'*/` ${tx('bmhd-wlasne')}` : /*q'*/` ${tx('bmhd-panstwo')}`) + '</div>';
         }
         const onOv = cityOverride ? ' active' : '';
         html += `<div class="civ-build-auto-override">`
           + `<button type="button" class="civ-build-hbtn${onOv}" data-ulepszenia-city-override`
-          + ` aria-pressed="${cityOverride ? 'true' : 'false'}">Własne ustawienia tego miasta</button>`
+          + ` aria-pressed="${cityOverride ? 'true' : 'false'}">${tx('bmhd-wlasne-ustawienia-tego-miasta')}</button>`
           + '</div>';
         if (cityOverride && uCityId && effState) {
-          html += '<div class="lbl">Ustawienia miasta — lokalny split</div>';
+          html += /*q'*/`<div class="lbl">${tx('bmhd-ustawienia-miasta-lokalny-spli')}</div>`;
           html += '<div class="civ-build-city-split-note">'
-            + 'Lokalny suwak dotyczy tylko wybranego miasta i nie zmienia globalnego podziału całej puli Pracy imperium.'
+            + tx('bmhd-lokalny-suwak-dotyczy-tylko')
             + '</div>';
           html += renderUlepszeniaProfileRow(
             effState.focus,
@@ -665,24 +666,24 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
             html += renderUlepszeniaPercentRow(
               effState.pracaAutoPercent,
               'city',
-              'Z puli imperium na automat tego miasta:',
-              `Lokalny limit tego miasta na wydatek automatu ulepszeń terenu ze skumulowanej puli Pracy `
-                + `imperium; reszta zostaje na prace ręczne. Zakres 0–${MAX_ULEPSZENIA_PRACA_AUTO_PERCENT}% `
-                + `(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie `
-                + `„Indywidualne"). To NIE jest podział Pracy między budynki a pulę imperium.`,
+              tx('bmhd-z-puli-imperium-na-2'),
+              `${tx('bmhd-lokalny-limit-tego-miasta')} `
+                + `${tx('bmhd-imperium-reszta-zostaje-na', { MAX_ULEPSZENIA_P: String(MAX_ULEPSZENIA_PRACA_AUTO_PERCENT) })} `
+                + `${tx('bmhd-p-praca-ulepszenia-reczny')} `
+                + `${tx('bmhd-indywidualne-to-nie-jest')}`,
               MAX_ULEPSZENIA_PRACA_AUTO_PERCENT,
               {
                 disabled: !trybAutoC,
                 note: trybAutoC
                   ? ''
-                  : 'Ręczny w tym mieście — suwak zadziała po wybraniu profilu automatu powyżej.',
+                  : tx('bmhd-reczny-w-tym-miescie'),
               },
             );
           }
         }
         html += '</div>';
       }
-      html += '<div class="lbl">Ulepszenia terenu</div>';
+      html += /*q'*/`<div class="lbl">${tx('bmhd-ulepszenia-terenu')}</div>`;
     }
     const pracaPool = config.getPracaPool?.() ?? Infinity;
     // P-BUDMODE-DOSTEPNE-NA-GORZE-Q1: dostępne pozycje nad zablokowanymi, wzorem
@@ -706,9 +707,9 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       const ic = impIconHtml(t.key);
       const costLabel = t.kosztPraca <= 0 ? 'FREE' : t.kosztPraca + ' P';
       const hint = techLocked
-        ? (t.lockHint ?? (t.techLabel ? 'Technologia: «' + t.techLabel + '»' : 'Zablokowane'))
+        ? (t.lockHint ?? (t.techLabel ? tx('bmhd-technologia') + t.techLabel + '»' : tx('bmhd-zablokowane')))
         : insufficientPraca
-          ? `Za mało Pracy: potrzeba ${t.kosztPraca} P, masz ${Math.floor(pracaPool)} P`
+          ? `${tx('bmhd-za-malo-pracy-potrzeba', { kosztPraca: String(t.kosztPraca), pracaPool: String(Math.floor(pracaPool)) })}`
           : '';
       const techHint = locked ? ' · 🔒' : '';
       const hintTechIc = (locked && t.techLabel) ? (techIconSvg(t.techLabel, 12) ?? '') : '';
@@ -732,8 +733,8 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
         // POZYCJA: na SAMYM KOŃCU wiersza, za etykietą kosztu — zgłoszenie właściciela
         // (P-ULEPSZENIA-INFO-IKONA-POZYCJA-ETYKIETA-KOSZTU-Q1): tuż po nazwie ikonka leżała
         // w zasięgu naturalnego kliku w nazwę ulepszenia i łapała przypadkowe trafienia.
-        + '<span class="civ-build-info-ic" role="button" tabindex="0" title="Podgląd karty ulepszenia"'
-        + ' aria-label="Podgląd karty: ' + t.label + '">ⓘ</span></div>';
+        + /*q'*/`<span class="civ-build-info-ic" role="button" tabindex="0" title="${tx('bmhd-podglad-karty-ulepszenia')}"`
+        + /*q'*/` aria-label="${tx('bmhd-podglad-karty')} ` + t.label + '">ⓘ</span></div>';
     }
 
     el.innerHTML = html;

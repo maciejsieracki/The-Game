@@ -28,6 +28,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 import { applySubsK08e, BATCHES_K08E, codeEndLine } from './k08e-subs.mjs';
 
 const args = process.argv.slice(2);
@@ -245,7 +246,7 @@ try {
     platform: 'neutral',
     outfile: out,
     logLevel: 'silent',
-    plugins: [
+    plugins: [i18nPlugin,
       {
         name: 'raw-svg',
         setup(b) {

@@ -12,11 +12,19 @@ export const MOC_LABEL_PL = 'Moc';
 export const MOC_LABEL_EN = 'Power';
 
 import { staticCatalog } from '../controller/staticCatalog';
+import { tryT } from '../i18n';
+import { dataSlug, dataText } from './dataText';
 
 /** Etykieta HUD — z power-params.json (Panel-B Potega-opcje) lub domyślnie „Moc”.
  * P5.2: wartość rozstrzyga Rust (`StaticCatalogDto.labels.powerHudLabelPl`). */
-export function mocLabel(): string {
+function mocLabelSource(): string {
   return staticCatalog().labels.powerHudLabelPl || MOC_LABEL_PL;
+}
+
+/** Data string (PL) shown in the current language: `data-power-label-<slug>` of locales/<lang>/data.ftl. */
+export function mocLabel(): string {
+  const source = mocLabelSource();
+  return dataText(tryT, `data-power-label-${dataSlug(source)}`, source);
 }
 
 /**

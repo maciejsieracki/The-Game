@@ -8,6 +8,7 @@ import type {
   EmpireMiastaSummaryDto,
   ResourceUsageBreakdownDto as ResourceUsageBreakdown,
 } from '../viewmodel/types';
+import { t } from '../i18n'; // i18n-overlay
 
 /** PYTANIE-84-U23A — uchwała imperium (perk widoczny, gdy ≥1 Spichlerz II płaci Sól). */
 export const UCHWALA_SOL_SPICHLERZ_II_ID = 'uchwala-sol-spichlerz-ii';
@@ -30,15 +31,15 @@ export function buildUchwalaSolSpichlerzII(
 ): EmpireUchwalaRow {
   const count = Math.max(0, spichlerzIISolCount ?? 0);
   const countNote = count > 0
-    ? ` Aktywne Spichlerze Królewskie płacące Sól: ${count}.`
+    ? ` ${t('edts-aktywne-spichlerze-krolewskie', { count: String(count) })}`
     : '';
   return {
     id: UCHWALA_SOL_SPICHLERZ_II_ID,
-    nazwa: 'Solanka zapasowa',
+    nazwa: t('edts-solanka-zapasowa'),
     opis: aktywna
-      ? `Armia poza własnym terytorium zużywa 1 pkt Żywności/turę zamiast 2 (bonus imperium).${countNote}`
-      : 'Nieaktywna — wymaga co najmniej jednego Spichlerza Królewskiego z dostępem do Soli w magazynie państwa (5 Soli/turę).',
-    zrodlo: 'Spichlerz Królewski · Sól',
+      ? `${t('edts-armia-poza-wlasnym-terytorium')}${countNote}`
+      : t('edts-nieaktywna-wymaga-co-najmniej'),
+    zrodlo: t('edts-spichlerz-krolewski-sol'),
     aktywna,
   };
 }
