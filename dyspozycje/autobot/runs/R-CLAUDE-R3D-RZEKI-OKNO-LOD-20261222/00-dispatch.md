@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-R3D-RZEKI-OKNO-LOD-20261222 (3D: OPUS low wszystkie etapy)
+GOAL: okno gry 3D rysuje rzeki żywej sesji jak web: (1) zoomFlags.rivers (LOD zoomu, applyZoomLodDecor w scene.ts pin 07d2fbd72) stosowany w session_object_batches; (2) riverRevealKeys/landReveal z mgły wojny sesji (zamiast None) — rzeki odkrywane jak w webie. Dane rzek są już w sesji (MAPGEN-D2-A, PlayableMap.features → MapViewDto.rivers/riverRenderPaths), renderer rysuje je (RZEKI-GPU e506c0f0b, gpu/rivers.rs, session_map/rivers.rs).
+DOWÓD: test src-tauri/renderer na prawdziwej sesji 168x120 (jak test TEREN-NATYWNY w src-tauri): rzeki widoczne na odkrytych heksach, ukryte pod mgłą, znikają/pojawiają się wg progu zoomu jak web; zrzuty przed/po w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/**, src-tauri/src/** (ścieżka okna), runs/<ID>/. Engine tylko odczyt.
+BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, clippy -D warnings (src-tauri: -A clippy::incompatible_msrv dopuszczalne — znany błąd bridge.rs:34), fmt, diff --check. CARGO_TARGET_DIR prywatny i usuwany. Natywnie nie uruchamiać.
