@@ -153,6 +153,12 @@ function pickBestExploreStep(
     const r = Number(parts[1]);
     if (!Number.isFinite(q) || !Number.isFinite(r)) continue;
 
+    // computeReachable already supplies legal destinations. computePath can
+    // return exactly one hex only when that destination is an immediate
+    // neighbor; skip the costly full path search for all other candidates.
+    const dq = q - unit.q;
+    const dr = r - unit.r;
+    if (Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) !== 1) continue;
     const path = computePath(unit, map, q, r, cloneMoveOccupancy(occupied as Set<string>));
     if (path.length !== 1) continue;
 
