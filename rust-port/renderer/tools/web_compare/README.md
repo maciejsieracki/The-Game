@@ -181,6 +181,17 @@ installed by the pin's own `playwright-core` (`CHROMIUM_PATH` from
 `web.png`, `rust.png`, `diff.png`, `metrics.json`, `scene.json` of each scene (`<scene>/`) and the log are uploaded as
 the artifact `web-compare-<run id>` also when the step fails.
 
+Since R-CLAUDE-R3D-CI-SCENY-HIGH-20261222: the job paths under `RUNNER_TEMP`
+are set via `GITHUB_ENV` (the `runner` context in job-level `env` made GitHub
+reject the whole workflow file, 0 jobs, from 2c84eb604 on). The medium step
+runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
+from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
+yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
+scene whose `scene.json` has `roi`. A second step runs `cities units` at
+`WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+`msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
+keeps the two result sets apart (`web_compare/<out>/<scene>/`).
+
 ## ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222)
 
 In `cities` / `units` the objects cover < 1% of the frame, so the frame
