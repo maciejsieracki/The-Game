@@ -81,3 +81,14 @@ BAD% ≤ 12, SSIM ≥ 0.90.
    one-pixel speckles along every hex edge.
 4. A small offset of the frame/bar line at the bottom edge (camera aspect /
    backdrop bar placement), a few pixel rows.
+
+## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
+
+Job `web-compare` of `.github/workflows/rust-renderer.yml` runs the same
+pipeline on `ubuntu-latest`: Rust 1.97.0, Mesa lavapipe
+(`mesa-vulkan-drivers`) as the wgpu adapter, `build-web.sh`, Chromium
+installed by the pin's own `playwright-core` (`CHROMIUM_PATH` from
+`chromium.executablePath()`), then `run.sh` with the unchanged thresholds of
+`compare.mjs`. A `SKIPPED [web_compare]` line (no adapter) fails the job.
+`web.png`, `rust.png`, `diff.png`, `metrics.json` and the log are uploaded as
+the artifact `web-compare-<run id>` also when the step fails.
