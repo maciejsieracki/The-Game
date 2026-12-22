@@ -309,9 +309,21 @@ pub fn attempt_surface<R: Runtime>(app: &AppHandle<R>) {
             }
         }
     };
+    // Phase trace for native trials (stderr; only with CIV_GPU3D_TRACE set).
+    let trace = std::env::var_os("CIV_GPU3D_TRACE").is_some();
     match outcome {
-        AttemptOutcome::Created => log::info!("gpu3d: surface of {WINDOW_LABEL} created"),
-        AttemptOutcome::Retry => log::info!("gpu3d: surface of {WINDOW_LABEL} not ready yet"),
+        AttemptOutcome::Created => {
+            if trace {
+                eprintln!("gpu3d: trace: surface of {WINDOW_LABEL} created (Ready)");
+            }
+            log::info!("gpu3d: surface of {WINDOW_LABEL} created")
+        }
+        AttemptOutcome::Retry => {
+            if trace {
+                eprintln!("gpu3d: trace: surface of {WINDOW_LABEL} not ready yet (Pending, visible={visible})");
+            }
+            log::info!("gpu3d: surface of {WINDOW_LABEL} not ready yet")
+        }
         AttemptOutcome::GiveUp(reason) => {
             eprintln!("gpu3d: 3D view disabled, back to 2D: {reason}");
             log::error!("gpu3d: 3D view disabled, back to 2D: {reason}");
