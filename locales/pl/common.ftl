@@ -66,3 +66,10 @@ tile-improvement-kopalnia_zelaza = Kopalnia żelaza
 tile-improvement-kopalnia_cyny = Kopalnia cyny
 tile-improvement-kopalnia_zlota = Kopalnia złota
 tile-improvement-posterunek = Posterunek (Strażnica)
+
+# Language selection (R-CLAUDE-I18N-WYBOR-JEZYKA-A-20261222); port-only, no web counterpart.
+# Language names are endonyms (identical in every language).
+language-label = Język
+language-name-pl = Polski
+language-name-en = English
+language-save-error = Nie udało się zapisać wyboru języka: { $message }

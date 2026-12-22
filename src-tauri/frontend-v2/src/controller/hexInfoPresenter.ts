@@ -26,6 +26,8 @@ export interface HexInfoPresentation {
   icon?: TileIcon;
   /** `false` once another hex was selected. */
   isCurrent: () => boolean;
+  /** Receives a redraw of the same data (no new engine query), e.g. after a language change. */
+  registerRedraw?: (redraw: () => void) => void;
 }
 
 export async function presentHexInfo(p: HexInfoPresentation): Promise<void> {
@@ -36,6 +38,9 @@ export async function presentHexInfo(p: HexInfoPresentation): Promise<void> {
     container.replaceChildren(renderHexInfoPanel(doc, { hex, rendered, state, fieldPower, tileYield, t, icon }));
   };
   draw();
+  p.registerRedraw?.(() => {
+    if (p.isCurrent()) draw();
+  });
   if (!isHexExplored(rendered, hex)) return;
   const unitIds = unitIdsOnHex(rendered.frame, hex);
   await Promise.all([
