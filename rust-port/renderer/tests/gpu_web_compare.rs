@@ -27,6 +27,15 @@
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
 //!
+//! ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): in the `cities` /
+//! `units` scenes `scene.json` also carries `roi` — one pixel rectangle per
+//! object, the screen bounding box of that object's batches (every vertex of
+//! every instance projected with the scene camera, `project_to_pixel`), padded
+//! and clamped to the frame. `tools/web_compare/compare.mjs` measures every
+//! ROI with the frame thresholds. `WEB_COMPARE_DROP_OBJECT=1` (negative test)
+//! leaves the first object out of the Rust frame only (the web scene and the
+//! ROI keep it).
+//!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
@@ -43,16 +52,17 @@ use civ_renderer::cities::sync::CityStatChips;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::{
     apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
-    fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, receives_fog,
-    receives_shadow, render_batches_with, river_batches, session_map_batches, session_sky_batches,
-    unit_batches, unit_plate_batches, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog,
+    fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, project_to_pixel,
+    receives_fog, receives_shadow, render_batches_with, river_batches, session_map_batches,
+    session_sky_batches, unit_batches, unit_plate_batches, FrameEffects, GpuContext, GpuError,
+    MeshBatch, QualityTier, RiverFog,
 };
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
-use civ_renderer::pick::hex::HexCoord;
+use civ_renderer::pick::hex::{axial_to_world, HexCoord, HEX_R};
+use civ_renderer::pick::three::Vec3;
 use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
@@ -202,7 +212,8 @@ fn object_scene(
     compact: &civ_renderer::session_map::CompactSessionMap,
     scene: &str,
     cam: &PickCamera,
-) -> (Vec<MeshBatch>, serde_json::Value) {
+    drop: usize,
+) -> (Vec<MeshBatch>, serde_json::Value, Vec<(i32, i32)>) {
     let fog = session_fog_sets(compact, false).expect("fog off");
     let mut objects = SessionObjects::new(compact).expect("objects");
     let mut frame = SessionObjectsFrame {
@@ -215,10 +226,19 @@ fn object_scene(
     };
     let mut dtos = Vec::new();
     let mut json = serde_json::Map::new();
+    let mut hexes: Vec<(i32, i32)> = Vec::new();
     if scene == "cities" {
         let at = flat_hexes(full, CITIES.len());
         let mut web = Vec::new();
-        for ((id, owner, name, pop), (q, r)) in CITIES.iter().zip(at) {
+        hexes.clone_from(&at);
+        for (k, ((id, owner, name, pop), (q, r))) in CITIES.iter().zip(at).enumerate() {
+            web.push(serde_json::json!({
+                "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
+                "name": name, "population": pop
+            }));
+            if k < drop {
+                continue;
+            }
             frame.cities.push(City {
                 id: id.to_string(),
                 owner_id: i32::try_from(*owner).unwrap(),
@@ -227,17 +247,16 @@ fn object_scene(
                 population: *pop,
             });
             dtos.push(city_dto(*id, *owner, name, *pop, q, r));
-            web.push(serde_json::json!({
-                "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
-                "name": name, "population": pop
-            }));
         }
         json.insert("cities".into(), web.into());
     } else {
         let at = flat_hexes(full, UNITS.len());
         let mut web = Vec::new();
-        for ((id, owner, left, max), (q, r)) in UNITS.iter().zip(at) {
-            frame.units.push(unit_dto(*id, *owner, q, r, *left, *max));
+        hexes.clone_from(&at);
+        for (k, ((id, owner, left, max), (q, r))) in UNITS.iter().zip(at).enumerate() {
+            if k >= drop {
+                frame.units.push(unit_dto(*id, *owner, q, r, *left, *max));
+            }
             web.push(serde_json::json!({
                 "id": id.to_string(), "ownerId": owner, "typeId": "Wojownik",
                 "category": "maczuga", "q": q, "r": r, "ruch": max, "ruchLeft": left,
@@ -271,7 +290,109 @@ fn object_scene(
         assert_eq!(sprites.len(), dtos.len(), "one badge per city");
         batches.extend(sprites.iter().map(|s| s.batch(cam, FRAME_W, FRAME_H)));
     }
-    (batches, serde_json::Value::Object(json))
+    (batches, serde_json::Value::Object(json), hexes)
+}
+
+/// Padding of an object ROI (px) and its minimum side (two 8×8 SSIM windows).
+const ROI_PAD: f64 = 6.0;
+const ROI_MIN: f64 = 16.0;
+/// Height of the hex anchor that assigns instance boxes to objects (only the
+/// nearest-anchor choice uses it; objects stand ≥ 3 hexes apart).
+const ANCHOR_Y: f64 = 0.5;
+
+/// Screen bounding boxes `[x0, y0, x1, y1]` of every instance of `batches`
+/// (all vertices projected with the scene camera).
+fn instance_boxes(batches: &[MeshBatch], cam: &PickCamera) -> Vec<[f64; 4]> {
+    let mut out = Vec::new();
+    for b in batches {
+        for m in &b.matrices {
+            let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+            for v in b.positions.chunks_exact(3) {
+                let (x, y, z) = (f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
+                let w = Vec3::new(
+                    f64::from(m[0]) * x
+                        + f64::from(m[4]) * y
+                        + f64::from(m[8]) * z
+                        + f64::from(m[12]),
+                    f64::from(m[1]) * x
+                        + f64::from(m[5]) * y
+                        + f64::from(m[9]) * z
+                        + f64::from(m[13]),
+                    f64::from(m[2]) * x
+                        + f64::from(m[6]) * y
+                        + f64::from(m[10]) * z
+                        + f64::from(m[14]),
+                );
+                if let Some([px, py]) = project_to_pixel(w, cam, FRAME_W, FRAME_H) {
+                    bb = [bb[0].min(px), bb[1].min(py), bb[2].max(px), bb[3].max(py)];
+                }
+            }
+            if bb[0] <= bb[2] {
+                out.push(bb);
+            }
+        }
+    }
+    out
+}
+
+/// One ROI per object hex: the union of the instance boxes whose centre lies
+/// nearest to that hex's projected centre, padded, at least `ROI_MIN` wide
+/// and clamped to the frame (`{label, x, y, w, h}`, integer pixels).
+fn object_rois(
+    batches: &[MeshBatch],
+    hexes: &[(i32, i32)],
+    cam: &PickCamera,
+    kind: &str,
+) -> serde_json::Value {
+    let anchors: Vec<[f64; 2]> = hexes
+        .iter()
+        .map(|&(q, r)| {
+            let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
+            project_to_pixel(Vec3::new(x, ANCHOR_Y, z), cam, FRAME_W, FRAME_H)
+                .expect("object hex in frame")
+        })
+        .collect();
+    let mut boxes = vec![[f64::MAX, f64::MAX, f64::MIN, f64::MIN]; hexes.len()];
+    for bb in instance_boxes(batches, cam) {
+        let c = [(bb[0] + bb[2]) / 2.0, (bb[1] + bb[3]) / 2.0];
+        let k = (0..anchors.len())
+            .min_by(|&i, &j| {
+                let d = |a: [f64; 2]| (a[0] - c[0]).hypot(a[1] - c[1]);
+                d(anchors[i]).total_cmp(&d(anchors[j]))
+            })
+            .expect("objects");
+        let o = &mut boxes[k];
+        *o = [
+            o[0].min(bb[0]),
+            o[1].min(bb[1]),
+            o[2].max(bb[2]),
+            o[3].max(bb[3]),
+        ];
+    }
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let rois: Vec<serde_json::Value> = boxes
+        .iter()
+        .zip(hexes)
+        .map(|(b, &(q, r))| {
+            assert!(b[0] <= b[2], "object {q},{r} drawn");
+            let grow = |lo: f64, hi: f64, max: f64| {
+                let (mut lo, mut hi) = ((lo - ROI_PAD).floor(), (hi + ROI_PAD).ceil());
+                if hi - lo < ROI_MIN {
+                    let c = (lo + hi) / 2.0;
+                    lo = (c - ROI_MIN / 2.0).floor();
+                    hi = lo + ROI_MIN;
+                }
+                (lo.max(0.0), hi.min(max))
+            };
+            let (x0, x1) = grow(b[0], b[2], fw);
+            let (y0, y1) = grow(b[1], b[3], fh);
+            serde_json::json!({
+                "label": format!("{kind}@{q},{r}"),
+                "x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0
+            })
+        })
+        .collect();
+    serde_json::Value::Array(rois)
 }
 
 fn terrain_str(t: vm::Terrain) -> String {
@@ -439,7 +560,17 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .all(receives_fog));
     let mut object_batches = 0;
     if scene == "cities" || scene == "units" {
-        let (objs, json) = object_scene(&full, &compact.compact, &scene, &cam);
+        // ROI from the full object set; the negative test then drops the
+        // first object from the Rust frame only.
+        let (objs, mut json, hexes) = object_scene(&full, &compact.compact, &scene, &cam, 0);
+        let kind = if scene == "cities" { "city" } else { "unit" };
+        json["roi"] = object_rois(&objs, &hexes, &cam, kind);
+        let objs = if std::env::var_os("WEB_COMPARE_DROP_OBJECT").is_some() {
+            report("WEB COMPARE: negative test, first object left out of the Rust frame");
+            object_scene(&full, &compact.compact, &scene, &cam, 1).0
+        } else {
+            objs
+        };
         object_batches = objs.len();
         assert!(object_batches > 0, "objects drawn");
         batches.extend(objs);

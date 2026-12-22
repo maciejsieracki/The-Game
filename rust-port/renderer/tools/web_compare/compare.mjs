@@ -8,7 +8,12 @@
 // masked out: a pixel is "cloud" when the web pixel is a light, unsaturated
 // grey (min channel ≥ 170, max−min ≤ 30) and the Rust pixel is not.
 // Exit 1 when the masked metrics break the thresholds (see README).
-// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json]
+// ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): `--roi scene.json` reads
+// its `roi` list ({label, x, y, w, h} pixel rectangles around the scene
+// objects, projected by tests/gpu_web_compare.rs) and measures every ROI with
+// the same masked metrics and thresholds; any ROI over them → exit 1, even
+// when the whole frame passes (objects are < 1% of the frame).
+// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json]
 // Needs `pngjs` resolvable (NODE_PATH=<work>/gra/node_modules).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -24,7 +29,9 @@ if (!webPath || !rustPath || !diffPath) {
   console.error('usage: compare.mjs <web.png> <rust.png> <diff.png> [--json out.json]');
   process.exit(2);
 }
-const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
+const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+const jsonOut = opt('--json');
+const roiPath = opt('--roi');
 const require = createRequire(process.env.NODE_PATH ? `${process.env.NODE_PATH}/` : import.meta.url);
 const { PNG } = require('pngjs');
 
@@ -47,9 +54,13 @@ for (let p = 0; p < N; p++) mask[p] = isCloud(a.data, p * 4) && !isCloud(b.data,
 
 const luma = (d, p) => 0.299 * d[p * 4] + 0.587 * d[p * 4 + 1] + 0.114 * d[p * 4 + 2];
 
-function metrics(useMask) {
+// `rect` = {x, y, w, h} (default: the whole frame).
+function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
+  const X0 = rect.x, Y0 = rect.y, X1 = rect.x + rect.w, Y1 = rect.y + rect.h;
+  const inRect = (p) => { const x = p % W, y = (p - x) / W; return x >= X0 && x < X1 && y >= Y0 && y < Y1; };
   let sum = 0, sq = 0, bad = 0, n = 0;
   for (let p = 0; p < N; p++) {
+    if (!inRect(p)) continue;
     if (useMask && mask[p]) continue;
     n++;
     let m = 0;
@@ -61,8 +72,8 @@ function metrics(useMask) {
   }
   const C1 = (0.01 * 255) ** 2, C2 = (0.03 * 255) ** 2;
   let ssimSum = 0, windows = 0;
-  for (let y = 0; y + 8 <= H; y += 8) {
-    for (let x = 0; x + 8 <= W; x += 8) {
+  for (let y = Y0; y + 8 <= Y1; y += 8) {
+    for (let x = X0; x + 8 <= X1; x += 8) {
       let skip = false, ma = 0, mb = 0;
       const la = [], lb = [];
       for (let j = 0; j < 8 && !skip; j++) {
@@ -112,8 +123,32 @@ const fmt = (m) =>
 console.log(`frame ${W}x${H}`);
 console.log(`FULL   ${fmt(full)}`);
 console.log(`MASKED ${fmt(masked)} cloud mask=${maskedPct.toFixed(2)}%`);
-const pass =
-  masked.mae <= THRESHOLDS.maeMax && masked.badPct <= THRESHOLDS.badPctMax && masked.ssim >= THRESHOLDS.ssimMin;
-console.log(`THRESHOLDS ${JSON.stringify(THRESHOLDS)} → ${pass ? 'PASS' : 'FAIL'}`);
-if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, pass }, null, 2));
+const within = (m) =>
+  m.pixels > 0 && m.windows > 0 &&
+  m.mae <= THRESHOLDS.maeMax && m.badPct <= THRESHOLDS.badPctMax && m.ssim >= THRESHOLDS.ssimMin;
+const framePass = within(masked);
+console.log(`THRESHOLDS ${JSON.stringify(THRESHOLDS)} → FRAME ${framePass ? 'PASS' : 'FAIL'}`);
+let roi = [];
+if (roiPath) {
+  const rects = JSON.parse(readFileSync(roiPath, 'utf8')).roi ?? [];
+  for (const r of rects) {
+    const ok = Number.isInteger(r.x) && Number.isInteger(r.y) && Number.isInteger(r.w) && Number.isInteger(r.h) &&
+      r.x >= 0 && r.y >= 0 && r.w >= 8 && r.h >= 8 && r.x + r.w <= W && r.y + r.h <= H;
+    if (!ok) {
+      console.error(`bad ROI ${JSON.stringify(r)} (frame ${W}x${H})`);
+      process.exit(2);
+    }
+    const m = metrics(true, r);
+    const p = within(m);
+    roi.push({ ...r, masked: m, pass: p });
+    console.log(`ROI ${r.label} [${r.x},${r.y} ${r.w}x${r.h}] ${fmt(m)} → ${p ? 'PASS' : 'FAIL'}`);
+  }
+  console.log(`ROI ${rects.length} rectangle(s) → ${roi.every((r) => r.pass) ? 'PASS' : 'FAIL'}`);
+}
+const roiPass = roi.every((r) => r.pass);
+const pass = framePass && roiPass;
+console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
+if (jsonOut) {
+  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiPass, pass }, null, 2));
+}
 process.exit(pass ? 0 : 1);

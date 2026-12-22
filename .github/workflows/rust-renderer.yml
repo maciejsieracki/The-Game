@@ -132,6 +132,9 @@ jobs:
       # when masked MAE > 8, BAD% > 12 or SSIM < 0.90).  A skipped GPU test
       # (no adapter) must fail here, not pass silently.  Scenes: every scene
       # measured within the thresholds (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222).
+      # ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): cities / units also
+      # fail when one object rectangle (scene.json `roi`) breaks the same
+      # thresholds; a scene whose Rust output is missing fails too.
       - name: Web compare (run.sh, thresholds of compare.mjs)
         env:
           WEB_COMPARE_SCENES: terrain rivers fog cities units large
