@@ -31,7 +31,12 @@ try {
     `<!doctype html><html><body style="margin:0;overflow:hidden">` +
       `<canvas id="c" style="display:block;width:${w}px;height:${h}px"></canvas></body></html>`,
   );
-  await page.evaluate((m) => { window.__MAP = m; window.__OPTS = undefined; }, JSON.parse(readFileSync(mapPath, 'utf8')));
+  // WEB_COMPARE_QUALITY=high → buildScene({ renderQuality: 'high' }) (antialias, shadows).
+  const quality = process.env.WEB_COMPARE_QUALITY;
+  await page.evaluate(
+    ([m, q]) => { window.__MAP = m; window.__OPTS = q ? { renderQuality: q } : undefined; },
+    [JSON.parse(readFileSync(mapPath, 'utf8')), quality],
+  );
   const scenePath = process.env.WEB_COMPARE_SCENE_JSON;
   const scene = scenePath && existsSync(scenePath) ? JSON.parse(readFileSync(scenePath, 'utf8')) : {};
   await page.evaluate((s) => { window.__SCENE = s; }, scene);

@@ -424,7 +424,7 @@ fn game_map_json(full: &fixture::FullMap) -> String {
 
 #[test]
 fn web_compare_scene_exports_rust_frame_and_map() {
-    let ctx = match GpuContext::new_headless() {
+    let mut ctx = match GpuContext::new_headless() {
         Ok(ctx) => ctx,
         Err(err @ GpuError::NoAdapter(_)) => {
             report(&format!("SKIPPED [web_compare]: no GPU adapter ({err})"));
@@ -462,8 +462,25 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let lights = SceneLights::web_roblox();
     // Scene fog + (no) shadows of the web world map at `renderQuality:
     // 'medium'` (`scene.ts:3072-3074`, R-CLAUDE-R3D-MGLA-SCENY).
-    let mut effects = FrameEffects::web_roblox(QualityTier::Medium, map_w, map_h);
-    assert!(effects.shadow.is_none() && effects.fog.is_some());
+    // `WEB_COMPARE_QUALITY=high` (R-CLAUDE-R3D-ANTYALIASING-20261222): web
+    // `renderQuality: 'high'` (shadows, `antialias: true`,
+    // `mapRenderStyle.ts:139-146`) ↔ `QualityTier::High` + MSAA 4×;
+    // `WEB_COMPARE_MSAA=0` keeps the Rust frame single-sampled (the
+    // measurement before MSAA).
+    let high = std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high");
+    let tier = if high {
+        QualityTier::High
+    } else {
+        QualityTier::Medium
+    };
+    let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
+    assert_eq!(effects.shadow.is_some(), high);
+    assert!(effects.fog.is_some());
+    let msaa_off = std::env::var("WEB_COMPARE_MSAA").is_ok_and(|v| v == "0");
+    let samples = ctx.set_antialias(high && !msaa_off);
+    report(&format!(
+        "WEB COMPARE quality={tier:?} msaa samples={samples}"
+    ));
     let mut scene_json = serde_json::json!({});
     // Terrain (fog of war only in the `fog` scene).
     let fog_sets = session_fog_sets(&compact.compact, scene == "fog").expect("fog sets");

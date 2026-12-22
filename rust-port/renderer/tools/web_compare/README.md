@@ -89,6 +89,32 @@ BAD% ≤ 12, SSIM ≥ 0.90.
 4. A small offset of the frame/bar line at the bottom edge (camera aspect /
    backdrop bar placement), a few pixel rows.
 
+## Antialiasing (R-CLAUDE-R3D-ANTYALIASING-20261222)
+
+The web map renderer uses `WebGLRenderer({ antialias: preset.antialias })`
+(`scene.ts:1625`): `antialias` is `true` only at `renderQuality: 'high'`
+(`mapRenderStyle.ts:139-146`), `false` at the default `medium`. Rust: MSAA 4×
+of the mesh pass (`GpuContext::set_antialias`, resolve into the colour
+target). `WEB_COMPARE_QUALITY=high` renders both sides at `high` (shadows +
+antialias; Rust `QualityTier::High` + MSAA 4×), `WEB_COMPARE_MSAA=0` keeps the
+Rust frame single-sampled.
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| medium (no AA on both sides, unchanged) FULL | 0.96 | 7.10 | 0.81 | 0.9518 |
+| high, Rust without MSAA, FULL | 1.84 | 7.31 | 0.91 | 0.9477 |
+| high, Rust MSAA 4×, FULL | 1.31 | 5.33 | 0.38 | 0.9709 |
+| high, Rust without MSAA, MASKED | 1.78 | 7.16 | 0.89 | 0.9507 |
+| high, Rust MSAA 4×, MASKED | 1.27 | 5.23 | 0.37 | 0.9722 |
+
+Scenes are combined with the quality mode: `WEB_COMPARE_QUALITY` /
+`WEB_COMPARE_MSAA` apply to every scene of `WEB_COMPARE_SCENES`. Scene `units`
+at `high` (masked): Rust without MSAA MAE 1.81, BAD% 0.93, SSIM 0.9493; Rust
+MSAA 4× MAE 1.28, BAD% 0.37, SSIM 0.9718. The sub-pixel unit plate bars
+(finding 1 below) are covered by some of the 4 samples with MSAA and show as
+faint blended strips instead of all-or-nothing rows; they are still not as
+solid as in the web frame (not closed here).
+
 ## Scenes (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222)
 
 `WEB_COMPARE_SCENES` (space separated):
