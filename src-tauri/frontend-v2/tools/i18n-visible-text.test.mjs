@@ -1,7 +1,8 @@
 // Guard: files converted to Fluent must not keep visible Polish literals (EN would show a mix).
 // A literal is Polish when it has Polish diacritics, a word that occurs in `locales/pl/*.ftl` and not in
 // `locales/en/*.ftl`, one of the extra words below, or a bare `z` / `i` glued between values. Comparison
-// values, keys, console/Error messages and `t()` arguments are not visible text. Intentional leftovers
+// values, keys, console/Error messages and `t()` arguments are not visible text; of `replace(a, b)` only the
+// searched `a` is skipped, because `b` is drawn. Intentional leftovers
 // (internal ids, values translated when drawn, data names) are listed in `i18n-visible-text.allow.json`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +30,8 @@ function wordsOf(lang) {
 }
 const english = wordsOf('en');
 // The extra words are Polish texts without diacritics that have no message yet.
-const POLISH_WORDS = new Set([...wordsOf('pl'), 'klamra', 'nastawienie', 'jednorazowo', 'wycofaj', 'zablokowana']
+const POLISH_WORDS = new Set([...wordsOf('pl'), 'klamra', 'nastawienie', 'jednorazowo', 'wycofaj', 'zablokowana',
+  'korekta', 'sz']
   .filter((w) => !english.has(w)));
 // ` z ` / ` i ` between two values (too short for the dictionary).
 const JOINER = /(^|[\s>])[zi]\s/;
@@ -44,7 +46,9 @@ function drawnWords(text) {
 }
 
 const SKIP_METHODS = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'querySelector', 'querySelectorAll',
-  'getAttribute', 'get', 'has', 'set', 'split', 'replace', 'replaceAll', 'warn', 'error', 'log', 'info', 'debug']);
+  'getAttribute', 'get', 'has', 'set', 'split', 'warn', 'error', 'log', 'info', 'debug']);
+// Only the first argument (what is searched for) is internal; the replacement is drawn.
+const REPLACE_METHODS = new Set(['replace', 'replaceAll']);
 const TRANSLATORS = new Set(['t', 'tx', 'i18nT', 'valueLabel']);
 // `dep('name')` / `valueProxy('name')` look a host function up by name.
 const LOOKUPS = new Set(['dep', 'valueProxy']);
@@ -59,7 +63,8 @@ function internal(node) {
   if (ts.isCallExpression(p)) {
     const callee = p.expression.getText();
     if (TRANSLATORS.has(callee) || LOOKUPS.has(callee) || callee.startsWith('console.')) return true;
-    return SKIP_METHODS.has(callee.split('.').pop());
+    const method = callee.split('.').pop();
+    return REPLACE_METHODS.has(method) ? p.arguments[0] === node : SKIP_METHODS.has(method);
   }
   return ts.isNewExpression(p) && /(Error|^Set|^Map)$/.test(p.expression.getText());
 }
@@ -113,6 +118,12 @@ test('dictionary words and joiners are found, ids and lookups are not', () => {
   const found = visiblePolish("a = 'karta'; b = 'maleje'; c = 'stolica'; d = `${n} z ${m}`; e = x + ' i ' + y; "
     + "f.className = 'okolica-info-link gold'; g = dep('tury'); h = '<span class=\\'x\\'></span>';", 'x.ts');
   assert.deepEqual(found, ['i', 'karta', 'maleje', 'stolica', '{} z {}']);
+});
+
+test('replacement texts, "korekta" and "Sz" are visible, the searched text is not', () => {
+  const found = visiblePolish("a = s.replace('Kamień', 'Żelazo'); b = s.replaceAll('tury', '<i title=\\'Sz\\'></i>'); "
+    + "row('Auto-korekta'); c = `${n} Sz`;", 'x.ts');
+  assert.deepEqual(found, ["<i title='Sz'></i>", 'Auto-korekta', '{} Sz', 'Żelazo']);
 });
 
 test('converted files keep no visible Polish literal outside the allow list', () => {

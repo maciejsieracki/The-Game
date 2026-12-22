@@ -17,6 +17,7 @@ import {
   unitInfographicSvg,
 } from './unitInfographic';
 import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 /**
  * CSS wstrzykiwany w cityPanel (scope .civ-cs).
@@ -123,7 +124,7 @@ function formatManpower(n: number): string {
 function unitCompactMeta(u: UnitDef, cat: string): string {
   const label = unitInfographicLabel(cat) || u.Jednostka || '';
   const epoka = typeof u.Epoka === 'string' ? u.Epoka.trim() : '';
-  return epoka ? `${label} · ${epoka}` : label;
+  return epoka ? `${label} · ${valueLabel(epoka)}` : label;
 }
 
 export interface UnitRecruitCardOpts {

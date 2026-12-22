@@ -84,7 +84,6 @@
   "niski"
  ],
  "src/ui/cityPanel/k07a-fundament.ts": [
-  "<div class=\"okolica\">\n          <div id=\"cs-okhead\" class=\"ptitle\"></div>\n          <div id=\"cs-oktoolbar\" class=\"okolic",
   "kultura",
   "miasto",
   "nauka",
@@ -166,7 +165,6 @@
   "Neutralny",
   "Przyjazny",
   "Sojusz",
-  "Sparta · miasto-państwo",
   "Wojna",
   "Wrogi"
  ],

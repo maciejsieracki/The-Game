@@ -2544,7 +2544,7 @@ export function renderObywateleSection(
 
   h += `<div class="civ-emp-hero">${esc(formatObywateleLabel(sumObyw))} · ${esc(formatManpowerCompact(sumAbs))} ${i18nT('edpl-ludzi')}</div>`;
   h += '<div class="civ-emp-hero-sub">'
-    + (zadow != null ? `${i18nT('edpl-zadowolenie')} <b>${signedIntTxt(zadow)} Sz</b> · ` : '')
+    + (zadow != null ? `${i18nT('edpl-zadowolenie')} <b>${signedIntTxt(zadow)} ${i18nT('sz-skrot')}</b> · ` : '')
     + `${i18nT('edpl-przyrost')} <b>${signedIntTxt(przyrost)}</b> ${i18nT('edpl-obyw-ture')} · `
     + `${i18nT('edpl-zuzycie-surowcow')} <b>${zuzyciePerTyp}</b> ${i18nT('edpl-szt-ture-na-kazdy')} <b>${citizenResCount}</b> `
     + /*q'*/`${i18nT('edpl-surowcow-epoki')}</div>`;
@@ -2625,7 +2625,7 @@ export function renderObywateleSection(
       // ze wszystkich miast gracza" niżej. / EN: "Poziom imperium" ("empire level") was misleading
       // — this is the NET SUM of Happiness points (Sz) across all player cities, not a tier.
       + /*q'*/`<span style="flex:1;font-size:13px;color:#e2e6ec">${i18nT('edpl-suma-netto-wszystkie-miasta')}</span>`
-      + `<span style="font-size:15px;font-weight:800;color:${cls}">${signedIntTxt(zadow)} Sz</span></div>`;
+      + `<span style="font-size:15px;font-weight:800;color:${cls}">${signedIntTxt(zadow)} ${i18nT('sz-skrot')}</span></div>`;
   } else {
     h += /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-poziom-zadowolenia-pojawi-sie')}</div>`;
   }
@@ -2642,7 +2642,7 @@ export function renderObywateleSection(
         + `<span class="nm">${esc(src.label)}</span>`
         // Naprawa N4.2 (runda 2): jednostka `Sz` (Zadowolenie/Szczęście) przy każdym źródle —
         // konwencja repo, patrz cityPanel.ts (np. „+X Sz" przy zadowolenieDominujaca) — CLAUDE.md §3.
-        + `<span class="val" style="color:${posSrc ? '#78c95a' : '#e07a7a'}">${signedTxt(src.value)} Sz</span></div>`;
+        + `<span class="val" style="color:${posSrc ? '#78c95a' : '#e07a7a'}">${signedTxt(src.value)} ${i18nT('sz-skrot')}</span></div>`;
     }
     h += '</div>';
   }

@@ -42,6 +42,7 @@ import {
   renderPnBalancePanelHtml,
 } from './diplomacyAcceptanceBalance';
 import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 /** P5.6: web `TRAKTAT_HANDLOWY_LABEL` (`game/diplomacy-display.ts:279`) → `StaticCatalogDto.labels`. */
 const TRAKTAT_HANDLOWY_LABEL = staticCatalog().labels.traktatHandlowyLabel;
@@ -1483,7 +1484,7 @@ export function otherCardHtml(st: DiplomacyAudienceState): string {
         civNameHtml(st.otherCivName, st.otherIkonaId, st.otherIkonaId) +
         otherLeaderHtml(st) +
         '<div class="da-civtitle-row">' +
-          '<div class="da-civtitle">' + esc(st.otherTitle) + (st.otherEpochLabel ? ' · ' + esc(st.otherEpochLabel) : '') + '</div>' +
+          '<div class="da-civtitle">' + esc(st.otherTitle) + (st.otherEpochLabel ? ' · ' + esc(valueLabel(st.otherEpochLabel)) : '') + '</div>' +
           (st.otherWiarygodnosc !== undefined
             ? wiarygodnoscBadgeHtml(st.otherWiarygodnosc, st.otherWiarygodnoscView)
             : '') +

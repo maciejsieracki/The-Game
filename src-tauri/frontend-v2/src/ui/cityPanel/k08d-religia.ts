@@ -132,7 +132,7 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
     });
     relChips.push({
       icon: cityPanelChipIcon('chip-happiness', 14),
-      label: 'Sz',
+      label: t('sz-skrot'),
       value: `${relSzPkt >= 0 ? '+' : ''}${relSzPkt}`,
       cls: relSzPkt >= 0 ? 'green' : 'red',
       title: t('k08d-religia-wplyw-na-szczescie-pkt'),

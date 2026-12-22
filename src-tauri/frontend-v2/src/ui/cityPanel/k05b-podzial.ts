@@ -82,7 +82,7 @@ export function appendPodzialHandlu(
     statChipBrand('chip-happiness', valueLabel(HANDEL_ZAMOZNOSC_LABEL), `+${est.zam} · ${split.procentLuksus}%`, 'happy')
       .replace('<span class="chip">', '<span class="chip handel-card-zam">') +
     statChipBrand('chip-warning', t('k05b-podzial-korupcja'), `−${est.korupcja} · ${HANDEL_KORUPCJA_PCT_PLACEHOLDER}%`, 'red')
-      .replace('<span class="chip">', '<span class="chip handel-korupcja-chip" title="Korupcja — uproszczony model, pełniejszy planowany w przyszłej aktualizacji">');
+      .replace('<span class="chip">', /*q'*/`<span class="chip handel-korupcja-chip" title="${t('k05b-podzial-korupcja-tooltip')}">`);
   mount.appendChild(grid);
 
   const sliders = el('div', 'handel-w4-sliders');

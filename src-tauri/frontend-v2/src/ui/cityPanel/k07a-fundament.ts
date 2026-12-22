@@ -296,7 +296,7 @@ export function skeleton(city: CityK07, view: CityView | null): string {
               <div><span class="sw" style="background:#243a24;"></span>${t('k07a-fundament-laka')}</div>
               <div><span class="sw" style="background:#3f3815;"></span>${t('k07a-fundament-rownina')}</div>
               <div><span class="sw" style="background:#3a2f18;"></span>${t('k07a-fundament-wzgorza')}</div>
-              <div><span class="sw" style="background:#142714;"></span>Las</div>
+              <div><span class="sw" style="background:#142714;"></span>${t('k07a-fundament-las')}</div>
               <div><span class="sw" style="background:#2e2e2e;"></span>${t('k07a-fundament-gory')}</div>
               <div><span class="sw" style="background:#0d2236;"></span>${t('k07a-fundament-woda')}</div>
               <div><span class="sw" style="outline:2px solid #66aaff;"></span>${t('k07a-fundament-centrum-miasta')}</div>

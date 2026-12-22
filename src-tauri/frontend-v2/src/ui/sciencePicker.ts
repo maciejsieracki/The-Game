@@ -1384,7 +1384,7 @@ function render(): void {
     headerHtml += '<div class="cs-epoch-tabs">';
     for (const ep of EPOCH_ORDER) {
       if (!visibleEpochs.includes(ep)) continue;
-      headerHtml += '<button type="button" class="cs-epoch-tab" data-epoch="' + esc(ep) + '">' + esc(ep) + '</button>';
+      headerHtml += '<button type="button" class="cs-epoch-tab" data-epoch="' + esc(ep) + '">' + esc(valueLabel(ep)) + '</button>';
     }
     if (targetId) {
       headerHtml += /*q'*/`<button type="button" class="cs-jump-target" data-jump-target="1">${tx('spr-skocz-do-celu')}</button>`;

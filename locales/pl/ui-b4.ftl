@@ -40,3 +40,9 @@ uic-super-jednostka = Super-jednostka
 uar-super-jednostka = Super-jednostka
 wkh-rys-historyczny = Rys historyczny
 spr-podglad = podgl&#x0105;d
+# Round 5.
+k05b-podzial-korupcja-tooltip = Korupcja — uproszczony model, pełniejszy planowany w przyszłej aktualizacji
+wyz-auto-korekta = Auto-korekta
+sz-skrot = Sz
+k07a-fundament-las = Las
+dpl-sparta-miasto-panstwo = Sparta · miasto-państwo

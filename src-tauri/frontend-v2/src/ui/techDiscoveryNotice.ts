@@ -375,7 +375,7 @@ function buildBody(tech: TechRow): { html: string } {
   const buildingsBody = buildings.map(b => unlockItemRow({
     icon: buildingIconSvg(undefined, b.id),
     title: b.nazwa ?? b.id,
-    meta: [tech.Epoka ? `${tx('tdne-epoka')} ${tech.Epoka === 'Kamień' ? tx('tdne-kamienia') : tech.Epoka}` : null, b.wymagania ?? (buildingEffectText(b) || null)]
+    meta: [tech.Epoka ? `${tx('tdne-epoka')} ${tech.Epoka === 'Kamień' ? tx('tdne-kamienia') : valueLabel(tech.Epoka)}` : null, b.wymagania ?? (buildingEffectText(b) || null)]
       .filter(Boolean).join(' · ') || undefined,
   })).join('');
   const buildingsSection = accordionSection({

@@ -64,7 +64,7 @@ export function buildTopBarZywnoscDetailCard(
   gridDetailRow(g1, t('k08e-karty-a-koszt-wyzywienia'), `${t('k08e-karty-a-racje-t-wyzywienie-bilansdispl', { racje: String(foodSplit.racje), bilansDisplayLev: String(formatWyzwienieLabel(bilansDisplayLevel)) })}`);
   gridDetailRow(g1, t('k08e-karty-a-bilans-lokalny'), `${signed(foodSplit.total)} 🍞/t`);
   if (foodSplit.clamped) {
-    gridDetailRow(g1, 'Auto-korekta', `${t('k08e-karty-a-ustawione-wyzywienie-poziomrac', { poziomRacji: String(formatWyzwienieLabel(view.poziomRacji)), bilansDisplayLev: String(formatWyzwienieLabel(bilansDisplayLevel)) })}`);
+    gridDetailRow(g1, t('wyz-auto-korekta'), `${t('k08e-karty-a-ustawione-wyzywienie-poziomrac', { poziomRacji: String(formatWyzwienieLabel(view.poziomRacji)), bilansDisplayLev: String(formatWyzwienieLabel(bilansDisplayLevel)) })}`);
   }
   if (rationParams) {
     gridDetailRow(g1, t('k08e-karty-a-wyzywienie-aktywne'), wyzwienieSummaryLabel(view.poziomRacji, rationParams, view.ownerEra));

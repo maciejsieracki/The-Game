@@ -71,7 +71,7 @@ export function buildWyzywienieDetailCardK(i: WyzywienieCardInputK): HTMLDivElem
   gridDetailRow(g1, t('k04c-wyzywienie-koszt-wyzywienia'), `${t('k04c-wyzywienie-racje-t-wyzywienie-bilansdispl', { racje: String(foodSplit.racje), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
   gridDetailRow(g1, t('k04c-wyzywienie-bilans'), `${signed(foodSplit.total)} 🍞/t`);
   if (foodSplit.clamped) {
-    gridDetailRow(g1, 'Auto-korekta', `${t('k04c-wyzywienie-ustawione-wyzywienie-poziomrac', { poziomRacji: String(fmtLvl(view.poziomRacji)), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
+    gridDetailRow(g1, t('wyz-auto-korekta'), `${t('k04c-wyzywienie-ustawione-wyzywienie-poziomrac', { poziomRacji: String(fmtLvl(view.poziomRacji)), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
   }
   if (w.wyzwienieSummary !== null) {
     gridDetailRow(g1, t('k04c-wyzywienie-wyzywienie'), w.wyzwienieSummary);

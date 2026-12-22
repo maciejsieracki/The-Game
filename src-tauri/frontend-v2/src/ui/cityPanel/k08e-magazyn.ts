@@ -392,7 +392,7 @@ export function buildRacjeWzrostDetailCard(
   gridDetailRow(g1, t('k08e-magazyn-koszt-wyzywienia'), `${t('k08e-magazyn-racje-t-wyzywienie-bilansdispl', { racje: String(foodSplit.racje), bilansDisplayLev: String(formatWyzwienieLabel(bilansDisplayLevel)) })}`);
   gridDetailRow(g1, t('k08e-magazyn-bilans'), `${signed(foodSplit.total)} 🍞/t`);
   if (foodSplit.clamped) {
-    gridDetailRow(g1, 'Auto-korekta', `${t('k08e-magazyn-ustawione-wyzywienie-poziomrac', { poziomRacji: String(formatWyzwienieLabel(view.poziomRacji)), bilansDisplayLev: String(formatWyzwienieLabel(bilansDisplayLevel)) })}`);
+    gridDetailRow(g1, t('wyz-auto-korekta'), `${t('k08e-magazyn-ustawione-wyzywienie-poziomrac', { poziomRacji: String(formatWyzwienieLabel(view.poziomRacji)), bilansDisplayLev: String(formatWyzwienieLabel(bilansDisplayLevel)) })}`);
   }
   if (rationParams) {
     gridDetailRow(g1, t('k08e-magazyn-wyzywienie'), wyzwienieSummaryLabel(view.poziomRacji, rationParams, view.ownerEra));

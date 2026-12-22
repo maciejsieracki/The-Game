@@ -203,7 +203,7 @@ ${DIPLO_1E_SHARED_CSS}
 // ---------------------------------------------------------------------------
 
 const PLACEHOLDER_RELATIONS: DiploRelation[] = [
-  { civ: 'Sparta · miasto-państwo', isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },
+  { get civ() { return tx('dpl-sparta-miasto-panstwo'); }, isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },
   { civ: 'Hunowie',    tier: 1, zaufanie: 12, respekt: 50 },
   { civ: 'Chińczycy',  tier: 2, zaufanie: 50, respekt: 30 },
   { civ: 'Grecy',      tier: 3, zaufanie: 65, respekt: 40 },

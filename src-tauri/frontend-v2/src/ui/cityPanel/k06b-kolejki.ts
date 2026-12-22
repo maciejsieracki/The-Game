@@ -8,6 +8,7 @@
 
 import { constStr, dep, valueProxy } from './k06b-deps';
 import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K06B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts NIE_ZMIERZONO) ─────────────────────────────
 type AvailabilityContext = any;
@@ -455,8 +456,8 @@ export function renderBuildList(
     const h = el('div', 'muted');
     h.style.cssText = 'font-size:0.72em;margin:0.35em 0 0.2em;padding-top:0.25em;border-top:1px solid var(--border);';
     h.textContent = fullEraPreview
-      ? `${t('k06b-kolejki-podglad-epoki-eraname-badania', { eraName: String(eraName) })}`
-      : `${t('k06b-kolejki-jeszcze-zablokowane-epoka-eran', { eraName: String(eraName) })}`;
+      ? `${t('k06b-kolejki-podglad-epoki-eraname-badania', { eraName: String(valueLabel(eraName)) })}`
+      : `${t('k06b-kolejki-jeszcze-zablokowane-epoka-eran', { eraName: String(valueLabel(eraName)) })}`;
     scroll.appendChild(h);
     for (const entry of lockedPreview) {
       const def = findBuildingDef(data, entry.id);
