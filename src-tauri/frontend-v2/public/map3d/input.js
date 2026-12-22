@@ -5,6 +5,11 @@
 // (src-tauri/src/gpu3d/camera.rs): physical pixels (CSS px * devicePixelRatio),
 // DOM button numbering, WheelEvent.deltaY sign, KeyboardEvent.key.
 // Resize/scale/focus-gain come from Tauri window events on the Rust side.
+// Counted path (R-CLAUDE-R3D-WEJSCIE-DIAG-20261222): every send is counted in
+// `civMap3dInput.stats()` (sent/ok/err). Native trials read this counter, not
+// a wrapper of `__TAURI__.core.invoke`: Tauri freezes that object
+// (`Object.freeze` in tauri 2.11.5 `scripts/bundle.global.js`), so assigning
+// `core.invoke = wrapper` is silently ignored and such a wrapper counts 0.
 (function (root) {
   'use strict';
 
@@ -40,7 +45,14 @@
     }
   }
 
-  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput };
+  var counts = { sent: 0, ok: 0, err: 0, lastError: null };
+
+  /** Copy of the send counters (sent = invoke called; ok/err = settled). */
+  function stats() {
+    return { sent: counts.sent, ok: counts.ok, err: counts.err, lastError: counts.lastError };
+  }
+
+  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput, stats: stats };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
@@ -54,7 +66,16 @@
     if (!input || !tauri || !tauri.core || !tauri.core.invoke) {
       return;
     }
-    tauri.core.invoke(COMMAND, { input: input }).catch(function () {});
+    counts.sent += 1;
+    tauri.core.invoke(COMMAND, { input: input }).then(
+      function () {
+        counts.ok += 1;
+      },
+      function (e) {
+        counts.err += 1;
+        counts.lastError = String((e && e.message) || e);
+      }
+    );
   }
 
   function on(target, type, opts) {

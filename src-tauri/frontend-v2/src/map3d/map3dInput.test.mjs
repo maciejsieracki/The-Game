@@ -1,0 +1,96 @@
+// Integration test of the 3D window input sender (R-CLAUDE-R3D-WEJSCIE-DIAG-20261222):
+// DOM event -> listener of public/map3d/input.js -> __TAURI__.core.invoke('gpu3d_input', {input})
+// with a FROZEN core (as Tauri 2.11.5 ships it). The invoke payloads must equal the
+// fixture src-tauri/src/gpu3d/testdata/map3d-input.json, which the Rust test
+// `gpu3d::camera::tests::page_payloads_reach_camera_input` feeds through
+// `parse_input("map3d", ..)` into `CameraRig` / `CameraInput`.
+// Run: node --test src/map3d/map3dInput.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+const SCRIPT = readFileSync(here('../../public/map3d/input.js'), 'utf8');
+const FIXTURE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map3d-input.json'), 'utf8'));
+
+function target() {
+  const listeners = {};
+  return {
+    listeners,
+    addEventListener(type, fn) {
+      (listeners[type] ||= []).push(fn);
+    },
+    fire(type, e) {
+      for (const fn of listeners[type] || []) fn({ preventDefault() {}, ...e });
+    },
+  };
+}
+
+function load({ fail = false } = {}) {
+  const calls = [];
+  const core = Object.freeze({
+    invoke(cmd, args) {
+      calls.push({ cmd, args });
+      return fail ? Promise.reject(new Error('denied')) : Promise.resolve(null);
+    },
+  });
+  const doc = target();
+  doc.documentElement = target();
+  doc.body = { focus() {} };
+  const win = target();
+  win.document = doc;
+  win.devicePixelRatio = 1.5;
+  win.__TAURI__ = Object.freeze({ core });
+  vm.runInNewContext(SCRIPT, { window: win });
+  return { win, doc, calls };
+}
+
+// Objects from the vm context have foreign prototypes: compare plain copies.
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are counted', async () => {
+  const { win, doc, calls } = load();
+  doc.fire('pointerdown', { button: 0, clientX: 100, clientY: 40 });
+  doc.fire('pointermove', { clientX: 110.5, clientY: 42 });
+  doc.fire('pointerup', {});
+  doc.fire('pointercancel', {});
+  win.fire('wheel', { clientX: 20, clientY: 30, deltaY: -120 });
+  win.fire('keydown', { key: 'w', repeat: false });
+  win.fire('keydown', { key: 'ArrowUp', repeat: true });
+  win.fire('keyup', { key: 'ArrowUp' });
+  win.fire('blur', {});
+  doc.documentElement.fire('pointerleave', {});
+  await tick();
+  assert.ok(calls.every((c) => c.cmd === 'gpu3d_input'));
+  assert.deepEqual(
+    plain(calls.map((c) => c.args.input)),
+    FIXTURE
+  );
+  assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: FIXTURE.length, ok: FIXTURE.length, err: 0, lastError: null });
+});
+
+test('rejected invokes are counted as err with the message', async () => {
+  const { win, doc } = load({ fail: true });
+  doc.fire('pointerup', {});
+  await tick();
+  assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: 1, ok: 0, err: 1, lastError: 'denied' });
+});
+
+test('a wrapper assigned to the frozen core.invoke is ignored (why trial #3 counted 0)', () => {
+  const { win, doc, calls } = load();
+  let wrapped = 0;
+  const core = win.__TAURI__.core;
+  const orig = core.invoke;
+  try {
+    core.invoke = () => wrapped++;
+  } catch {
+    // strict mode would throw; the sloppy WebDriver script ignored it silently
+  }
+  doc.fire('pointerup', {});
+  assert.equal(core.invoke, orig);
+  assert.equal(wrapped, 0);
+  assert.equal(calls.length, 1);
+});
