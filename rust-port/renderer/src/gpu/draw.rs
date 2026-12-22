@@ -1413,6 +1413,520 @@ pub fn render_batches_cached_target(
     Ok(color)
 }
 
+/// FNV-1a style mix of 32-bit words (fast content key of a batch).
+#[derive(Clone, Copy)]
+struct WordHash(u64);
+
+impl WordHash {
+    const fn new() -> Self {
+        Self(0xcbf2_9ce4_8422_2325)
+    }
+    fn word(&mut self, w: u32) {
+        self.0 = (self.0 ^ u64::from(w)).wrapping_mul(0x0000_0100_0000_01b3);
+        self.0 ^= self.0 >> 29;
+    }
+    fn len(&mut self, n: usize) {
+        self.word(u32::try_from(n).unwrap_or(u32::MAX));
+    }
+    fn floats(&mut self, v: &[f32]) {
+        self.len(v.len());
+        for f in v {
+            self.word(f.to_bits());
+        }
+    }
+    fn words(&mut self, v: &[u32]) {
+        self.len(v.len());
+        for w in v {
+            self.word(*w);
+        }
+    }
+    fn bytes(&mut self, v: &[u8]) {
+        self.len(v.len());
+        let mut chunks = v.chunks_exact(4);
+        for c in &mut chunks {
+            self.word(u32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+        }
+        for b in chunks.remainder() {
+            self.word(u32::from(*b));
+        }
+    }
+}
+
+/// Content key of the GPU buffers of `b` (vertices, indices, instances and
+/// map): two batches with the same key upload the same bytes.
+fn mesh_key(b: &MeshBatch) -> u64 {
+    let mut h = WordHash::new();
+    h.floats(&b.positions);
+    h.floats(&b.vertex_colors);
+    h.floats(&b.normals);
+    h.floats(&b.uvs);
+    h.words(&b.indices);
+    h.len(b.matrices.len());
+    for m in &b.matrices {
+        for v in m {
+            h.word(v.to_bits());
+        }
+    }
+    h.len(b.colors.len());
+    for c in &b.colors {
+        for v in c {
+            h.word(v.to_bits());
+        }
+    }
+    // Material inputs of `instance_bytes` (opacity, emissive, flags, shading).
+    h.word(u32::from(b.material.transparent));
+    h.word(b.material.opacity.to_bits());
+    for v in b.material.emissive {
+        h.word(v.to_bits());
+    }
+    h.word(b.flags());
+    let (spec, pbr) = b.material.shading.instance_params();
+    for v in spec.iter().chain(&pbr) {
+        h.word(v.to_bits());
+    }
+    match &b.texture {
+        None => h.word(0),
+        Some(t) => {
+            h.word(1);
+            h.word(t.width);
+            h.word(t.height);
+            h.word(u32::from(t.srgb) | u32::from(t.flip_y) << 1 | u32::from(t.mipmaps) << 2);
+            h.bytes(&t.rgba);
+        }
+    }
+    h.0
+}
+
+/// Device objects of the mesh pass that never change between frames.
+struct MeshPassShared {
+    bgl: wgpu::BindGroupLayout,
+    map_bgl: wgpu::BindGroupLayout,
+    shadow_bgl: wgpu::BindGroupLayout,
+    sampler: wgpu::Sampler,
+    layout: wgpu::PipelineLayout,
+    module: wgpu::ShaderModule,
+    uniform: Option<wgpu::Buffer>,
+    bind_group: Option<wgpu::BindGroup>,
+    white_group: wgpu::BindGroup,
+    pipelines: HashMap<PipelineKey, wgpu::RenderPipeline>,
+    /// Multisampled colour + depth targets of the last size / sample count.
+    targets: Option<PassTargets>,
+}
+
+/// Multisampled colour (MSAA only) + depth targets for `(width, height, samples)`.
+struct PassTargets {
+    key: (u32, u32, u32),
+    msaa: Option<wgpu::Texture>,
+    depth: wgpu::Texture,
+}
+
+/// GPU buffers of one batch kept between frames.
+struct CachedMesh {
+    map: Option<wgpu::BindGroup>,
+    vertices: wgpu::Buffer,
+    indices: wgpu::Buffer,
+    instances: wgpu::Buffer,
+    index_count: u32,
+    instance_count: u32,
+    /// Frame number of the last use (unused meshes are dropped).
+    used: u64,
+}
+
+/// Counters of the last frame drawn with a [`GpuFrameCache`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FrameCacheStats {
+    /// Draw calls of the mesh pass.
+    pub draws: usize,
+    /// Batches whose buffers were uploaded this frame (new content).
+    pub uploads: usize,
+    /// Batches drawn from buffers kept from an earlier frame.
+    pub reused: usize,
+    /// Render pipelines kept by the cache.
+    pub pipelines: usize,
+}
+
+/// GPU state of the mesh pass kept between frames of one [`GpuContext`]
+/// (three.js keeps the geometry buffers, compiled programs and the shadow
+/// map of a mesh between `renderer.render` calls; the uncached
+/// [`render_batches_with_target`] rebuilt all of them every frame):
+/// pipelines, shader, layouts, the scene uniform, the multisampled targets,
+/// the shadow map ([`ShadowMapCache`]) and the vertex / index / instance
+/// buffers of every batch, keyed by content. A batch drawn with the same
+/// content as in an earlier frame is not uploaded again; buffers of batches
+/// missing from a frame are freed after it. Use one cache per device.
+#[derive(Default)]
+pub struct GpuFrameCache {
+    shared: Option<MeshPassShared>,
+    meshes: HashMap<u64, CachedMesh>,
+    shadow: ShadowMapCache,
+    frame: u64,
+    stats: FrameCacheStats,
+}
+
+impl std::fmt::Debug for GpuFrameCache {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GpuFrameCache")
+            .field("meshes", &self.meshes.len())
+            .field("frame", &self.frame)
+            .field("stats", &self.stats)
+            .finish_non_exhaustive()
+    }
+}
+
+impl GpuFrameCache {
+    /// Empty cache (the first frame uploads everything).
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Counters of the last frame.
+    #[must_use]
+    pub const fn stats(&self) -> FrameCacheStats {
+        self.stats
+    }
+
+    /// Batches with GPU buffers kept by the cache.
+    #[must_use]
+    pub fn meshes(&self) -> usize {
+        self.meshes.len()
+    }
+
+    /// The shadow map cache (web `shadowMap.needsUpdate`).
+    pub fn shadow_mut(&mut self) -> &mut ShadowMapCache {
+        &mut self.shadow
+    }
+}
+
+fn mesh_pass_shared(ctx: &GpuContext) -> MeshPassShared {
+    let device = &ctx.device;
+    let bgl = bind_group_layout(device);
+    let map_bgl = map_bind_group_layout(device);
+    let shadow_bgl = shadow_bind_group_layout(device);
+    let sampler = map_sampler(device);
+    let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("mesh pipeline layout"),
+        bind_group_layouts: &[Some(&bgl), Some(&map_bgl), Some(&shadow_bgl)],
+        immediate_size: 0,
+    });
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("terrain.wgsl"),
+        source: wgpu::ShaderSource::Wgsl(MESH_WGSL.into()),
+    });
+    let white = upload_texture(
+        ctx,
+        &BatchTexture {
+            width: 1,
+            height: 1,
+            rgba: vec![255; 4],
+            srgb: false,
+            flip_y: false,
+            mipmaps: false,
+        },
+    );
+    let white_group = map_group(device, &map_bgl, &sampler, &white);
+    MeshPassShared {
+        bgl,
+        map_bgl,
+        shadow_bgl,
+        sampler,
+        layout,
+        module,
+        uniform: None,
+        bind_group: None,
+        white_group,
+        pipelines: HashMap::new(),
+        targets: None,
+    }
+}
+
+fn map_group(
+    device: &wgpu::Device,
+    map_bgl: &wgpu::BindGroupLayout,
+    sampler: &wgpu::Sampler,
+    texture: &wgpu::Texture,
+) -> wgpu::BindGroup {
+    let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+    device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("mesh map bind group"),
+        layout: map_bgl,
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: wgpu::BindingResource::Sampler(sampler),
+            },
+        ],
+    })
+}
+
+/// [`render_batches_cached_target`] with the GPU state kept in `cache`
+/// between frames (R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222): the same
+/// draw order, pipelines, uniforms and shadow pass, so the frame is the same;
+/// only the unchanged buffers are not uploaded again. A new colour target is
+/// returned every frame (a caller may keep the previous one).
+///
+/// # Errors
+///
+/// As [`render_batches_with_target`].
+#[allow(
+    clippy::too_many_lines,
+    clippy::cast_possible_truncation,
+    clippy::too_many_arguments
+)]
+pub fn render_batches_persistent_target(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    batches: &[MeshBatch],
+    camera: &(impl DrawCamera + ?Sized),
+    lights: &SceneLights,
+    clear_color: [f64; 4],
+    effects: &FrameEffects,
+    cache: &mut GpuFrameCache,
+) -> Result<wgpu::Texture, GpuError> {
+    check_size(ctx, width, height)?;
+    if let Some(s) = &effects.shadow {
+        check_size(ctx, s.map_size, s.map_size)?;
+    }
+    let device = &ctx.device;
+    cache.frame += 1;
+    let frame = cache.frame;
+    let shared = cache.shared.get_or_insert_with(|| mesh_pass_shared(ctx));
+
+    let color = target_texture(
+        device,
+        "mesh color target",
+        width,
+        height,
+        MESH_TARGET_FORMAT,
+        wgpu::TextureUsages::RENDER_ATTACHMENT
+            | wgpu::TextureUsages::COPY_SRC
+            | wgpu::TextureUsages::TEXTURE_BINDING,
+    );
+    let color_view = color.create_view(&wgpu::TextureViewDescriptor::default());
+    let samples = ctx.msaa_samples.max(1);
+    let target_key = (width, height, samples);
+    if shared.targets.as_ref().map(|t| t.key) != Some(target_key) {
+        let msaa = (samples > 1).then(|| {
+            target_texture_ms(
+                device,
+                "mesh color msaa",
+                width,
+                height,
+                MESH_TARGET_FORMAT,
+                wgpu::TextureUsages::RENDER_ATTACHMENT,
+                samples,
+            )
+        });
+        let depth = target_texture_ms(
+            device,
+            "mesh depth",
+            width,
+            height,
+            MESH_DEPTH_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT,
+            samples,
+        );
+        shared.targets = Some(PassTargets {
+            key: target_key,
+            msaa,
+            depth,
+        });
+    }
+    let (msaa_view, depth_view) = {
+        let PassTargets { msaa, depth, .. } =
+            shared.targets.as_ref().ok_or(GpuError::InvalidSize {
+                width,
+                height,
+                max: 0,
+            })?;
+        (
+            msaa.as_ref()
+                .map(|t| t.create_view(&wgpu::TextureViewDescriptor::default())),
+            depth.create_view(&wgpu::TextureViewDescriptor::default()),
+        )
+    };
+
+    let (cam_world, cam_projection) = camera.view_matrices(width, height);
+    let view_proj = view_proj_wgpu(&cam_world, &cam_projection);
+    let eye = Vec3::new(cam_world.e[12], cam_world.e[13], cam_world.e[14]);
+    let view = cam_world.invert().to_f32();
+    let mut uniform_floats: Vec<f32> = view_proj.to_vec();
+    uniform_floats.extend_from_slice(&view);
+    uniform_floats.extend_from_slice(&[eye.x as f32, eye.y as f32, eye.z as f32, 1.0]);
+    uniform_floats.extend(lights.uniform_floats());
+    uniform_floats.extend(effects.uniform_floats());
+    let uniform_bytes: Vec<u8> = uniform_floats
+        .iter()
+        .flat_map(|f| f.to_le_bytes())
+        .collect();
+    let uniform_ok = shared
+        .uniform
+        .as_ref()
+        .is_some_and(|u| u.size() == uniform_bytes.len() as u64);
+    if uniform_ok {
+        if let Some(u) = &shared.uniform {
+            ctx.queue.write_buffer(u, 0, &uniform_bytes);
+        }
+    } else {
+        let uniform = buffer_init(
+            ctx,
+            "mesh scene uniform",
+            &uniform_bytes,
+            wgpu::BufferUsages::UNIFORM,
+        );
+        shared.bind_group = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("mesh bind group"),
+            layout: &shared.bgl,
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: uniform.as_entire_binding(),
+            }],
+        }));
+        shared.uniform = Some(uniform);
+    }
+
+    let mut stats = FrameCacheStats::default();
+    let mut draws: Vec<(PipelineKey, u64)> = Vec::new();
+    for i in draw_order(batches, &view_proj) {
+        let b = &batches[i];
+        if b.matrices.is_empty() || b.indices.is_empty() {
+            continue;
+        }
+        let key = PipelineKey::of(b, samples);
+        if !shared.pipelines.contains_key(&key) {
+            let p = create_pipeline(device, &shared.layout, &shared.module, key);
+            shared.pipelines.insert(key, p);
+        }
+        let mk = mesh_key(b);
+        match cache.meshes.get_mut(&mk) {
+            Some(m) => {
+                m.used = frame;
+                stats.reused += 1;
+            }
+            None => {
+                let pos = b.vertex_bytes();
+                let idx: Vec<u8> = b.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
+                let mesh = CachedMesh {
+                    map: b.texture.as_ref().map(|t| {
+                        map_group(
+                            device,
+                            &shared.map_bgl,
+                            &shared.sampler,
+                            &upload_texture(ctx, t),
+                        )
+                    }),
+                    vertices: buffer_init(ctx, "mesh vertices", &pos, wgpu::BufferUsages::VERTEX),
+                    indices: buffer_init(ctx, "mesh indices", &idx, wgpu::BufferUsages::INDEX),
+                    instances: buffer_init(
+                        ctx,
+                        "mesh instances",
+                        &b.instance_bytes(),
+                        wgpu::BufferUsages::VERTEX,
+                    ),
+                    index_count: u32::try_from(b.indices.len()).unwrap_or(u32::MAX),
+                    instance_count: u32::try_from(b.matrices.len()).unwrap_or(u32::MAX),
+                    used: frame,
+                };
+                cache.meshes.insert(mk, mesh);
+                stats.uploads += 1;
+            }
+        }
+        draws.push((key, mk));
+    }
+    stats.draws = draws.len();
+    stats.pipelines = shared.pipelines.len();
+
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("mesh frame"),
+    });
+    let shadow_size = effects.shadow.as_ref().map_or(1, |s| s.map_size);
+    let key = shadow_scene_key(effects.shadow.as_ref(), batches);
+    let redraw = cache.shadow.take_update(key, shadow_size);
+    let tex = match cache.shadow.map.take() {
+        Some((t, s)) if s == shadow_size => t,
+        _ => target_texture(
+            device,
+            "sun shadow map",
+            shadow_size,
+            shadow_size,
+            MESH_DEPTH_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        ),
+    };
+    let shadow_view = tex.create_view(&wgpu::TextureViewDescriptor::default());
+    cache.shadow.map = Some((tex, shadow_size));
+    if redraw {
+        encode_shadow_pass(
+            ctx,
+            &mut encoder,
+            &shadow_view,
+            effects.shadow.as_ref(),
+            batches,
+        );
+    }
+    let shadow_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("sun shadow bind group"),
+        layout: &shared.shadow_bgl,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: wgpu::BindingResource::TextureView(&shadow_view),
+        }],
+    });
+
+    let [r, g, b, a] = clear_color;
+    {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("mesh pass"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: msaa_view.as_ref().unwrap_or(&color_view),
+                depth_slice: None,
+                resolve_target: msaa_view.as_ref().map(|_| &color_view),
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color { r, g, b, a }),
+                    store: if msaa_view.is_some() {
+                        wgpu::StoreOp::Discard
+                    } else {
+                        wgpu::StoreOp::Store
+                    },
+                },
+            })],
+            depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                view: &depth_view,
+                depth_ops: Some(wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(1.0),
+                    store: wgpu::StoreOp::Discard,
+                }),
+                stencil_ops: None,
+            }),
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+        if let Some(bg) = &shared.bind_group {
+            pass.set_bind_group(0, bg, &[]);
+        }
+        pass.set_bind_group(2, &shadow_group, &[]);
+        for (key, mk) in &draws {
+            let m = &cache.meshes[mk];
+            pass.set_pipeline(&shared.pipelines[key]);
+            pass.set_bind_group(1, m.map.as_ref().unwrap_or(&shared.white_group), &[]);
+            pass.set_vertex_buffer(0, m.vertices.slice(..));
+            pass.set_vertex_buffer(1, m.instances.slice(..));
+            pass.set_index_buffer(m.indices.slice(..), wgpu::IndexFormat::Uint32);
+            pass.draw_indexed(0..m.index_count, 0, 0..m.instance_count);
+        }
+    }
+    ctx.queue.submit([encoder.finish()]);
+    cache.meshes.retain(|_, m| m.used == frame);
+    cache.stats = stats;
+    Ok(color)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
