@@ -29,6 +29,7 @@ use std::collections::HashSet;
 use super::terrain::{terrain_batches, TerrainBatch};
 use crate::pick::hex::HexCoord;
 use crate::terrain::{zero_matrix, TerrainScene, FOG_EXPLORED_BRIGHTNESS, FOG_HIDDEN_HEX};
+use crate::view::MapScene;
 
 /// The fog of war of one frame (`setFog(visible, explored, { landReveal })`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -138,6 +139,40 @@ pub fn fog_of_war_batches(
         }
     }
     out
+}
+
+/// Terrain draw list of a [`MapScene`] (the `RenderClient` scene of the
+/// native 3D window, R-CLAUDE-R3D-TEREN-NATYWNY): the prisms already carry
+/// `setFog` from [`MapScene::apply`]; this adds `applyTerrainFog` to the
+/// solids and coast and drops the backdrop while `showOceanBackdrop` is
+/// `false` (`scene.ts:3283-3305, 3373-3386, 3642-3650`). Before the first
+/// frame (no fog yet) it is the plain [`terrain_batches`].
+#[must_use]
+pub fn map_scene_terrain_batches(scene: &MapScene) -> Vec<TerrainBatch> {
+    match scene.last_fog() {
+        Some((sets, land_reveal)) => {
+            let fog = FogOfWar {
+                active: sets.fog_on,
+                visible: sets.visible.clone(),
+                explored: sets.explored.clone(),
+                land_reveal,
+            };
+            fog_of_war_batches(scene.terrain(), &fog, scene.show_ocean_backdrop())
+        }
+        None => terrain_batches(scene.terrain()),
+    }
+}
+
+/// `scene.background` of a [`MapScene`] frame: `backdrop_clear` while the
+/// ocean backdrop is shown, else [`fog_hidden_clear_color`]
+/// (`scene.ts:3642-3650`).
+#[must_use]
+pub fn map_scene_clear_color(scene: &MapScene, backdrop_clear: [f64; 4]) -> [f64; 4] {
+    if scene.show_ocean_backdrop() {
+        backdrop_clear
+    } else {
+        fog_hidden_clear_color()
+    }
 }
 
 /// Number of instances drawn (non-zero matrices) over `batches`.

@@ -13,10 +13,10 @@ use std::sync::{Arc, Mutex};
 
 use civ_client::{MapDetailQuality, MapScene, RenderClient};
 use civ_renderer::camera::CameraController;
-use civ_renderer::gpu::draw::render_batches_with_target;
+use civ_renderer::gpu::draw::{render_batches, render_batches_with_target};
 use civ_renderer::gpu::{
-    city_batches, city_outline_batches, render_world, terrain_batches, unit_batches, wgpu,
-    FrameEffects, GpuContext, MeshBatch, RgbaImage, SceneLights,
+    city_batches, city_outline_batches, map_scene_clear_color, map_scene_terrain_batches,
+    unit_batches, wgpu, FrameEffects, GpuContext, MeshBatch, RgbaImage, SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
@@ -126,6 +126,26 @@ impl SessionScene {
         Ok(self.scene()?.terrain().prisms.len())
     }
 
+    /// The whole draw list of a frame and its clear colour: the terrain under
+    /// the fog of war of the last frame (prisms `setFog`, solids / coast
+    /// `applyTerrainFog`, backdrop only with `showOceanBackdrop`), then
+    /// `objects`. Without the fog pass the solids and the ocean backdrop of
+    /// unknown hexes were drawn over the zeroed land prisms: hills on a sea
+    /// plane where the land should be (R-CLAUDE-R3D-TEREN-NATYWNY).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn world_batches(
+        &self,
+        objects: &[MeshBatch],
+    ) -> Result<(Vec<MeshBatch>, [f64; 4]), String> {
+        let scene = self.scene()?;
+        let mut batches = map_scene_terrain_batches(scene);
+        batches.extend_from_slice(objects);
+        Ok((batches, map_scene_clear_color(scene, CLEAR_COLOR)))
+    }
+
     /// Renders the world offscreen at `width` x `height` with `camera` (the
     /// window's [`super::camera::CameraRig`], or [`world_camera`] = the web
     /// start camera over the whole map).
@@ -142,15 +162,15 @@ impl SessionScene {
         objects: &[MeshBatch],
         camera: &PickCamera,
     ) -> Result<RgbaImage, String> {
-        let scene = self.scene()?;
-        render_world(
+        let (batches, clear) = self.world_batches(objects)?;
+        render_batches(
             ctx,
             width,
             height,
-            scene.terrain(),
-            objects,
+            &batches,
             camera,
-            CLEAR_COLOR,
+            &SceneLights::web_roblox(),
+            clear,
         )
         .map_err(|e| format!("render_world {width}x{height}: {e}"))
     }
@@ -171,9 +191,7 @@ impl SessionScene {
         objects: &[MeshBatch],
         camera: &PickCamera,
     ) -> Result<wgpu::Texture, String> {
-        let scene = self.scene()?;
-        let mut batches = terrain_batches(scene.terrain());
-        batches.extend_from_slice(objects);
+        let (batches, clear) = self.world_batches(objects)?;
         render_batches_with_target(
             ctx,
             width,
@@ -181,7 +199,7 @@ impl SessionScene {
             &batches,
             camera,
             &SceneLights::web_roblox(),
-            CLEAR_COLOR,
+            clear,
             &FrameEffects::NONE,
         )
         .map_err(|e| format!("render_world_texture {width}x{height}: {e}"))
@@ -320,5 +338,67 @@ mod tests {
             .render(&ctx, 320, 200, &objects, &moved)
             .expect("render panned");
         assert_ne!(panned, image, "the frame changes after zoom + pan");
+    }
+
+    /// R-CLAUDE-R3D-TEREN-NATYWNY: the window frame of a fresh 168x120
+    /// session (fog on, only the start area known) follows the web fog of
+    /// war: no relief solid of an unknown hex, no ocean backdrop while
+    /// unknown hexes remain (clear = `FOG_HIDDEN_COLOR`), and the known land
+    /// is drawn with its own colours, not the sea colour.
+    #[test]
+    fn window_frame_hides_unknown_relief_and_shows_known_land() {
+        use civ_renderer::gpu::{drawn_instances, fog_hidden_clear_color};
+        let (engine, generation) = engine_with_session();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let (batches, clear) = scene.world_batches(&[]).expect("batches");
+        let map = scene.scene().expect("scene");
+        let (fog, _) = map.last_fog().expect("frame fog");
+        assert!(fog.fog_on, "a fresh session has the fog of war on");
+        assert!(!map.show_ocean_backdrop(), "unknown hexes remain");
+        assert_eq!(clear, fog_hidden_clear_color());
+        assert!(batches.iter().all(|b| !b.label.starts_with("backdrop:")));
+        let zero = civ_renderer::terrain::zero_matrix();
+        for layer in &map.terrain().wzgorze {
+            let b = batches
+                .iter()
+                .find(|b| b.label == format!("solid:wzgorze{}", layer.variant))
+                .expect("hill batch");
+            for (m, h) in b.matrices.iter().zip(&layer.hexes) {
+                if !fog.visible.contains(h) && !fog.explored.contains(h) {
+                    assert_eq!(*m, zero, "hill of unknown hex {h:?} is hidden");
+                }
+            }
+        }
+        assert!(drawn_instances(&batches) > 0, "the known area is drawn");
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d window frame]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let objects = scene.object_batches().expect("objects");
+        let camera = world_camera(scene.map_size(), 1280, 800);
+        let image = scene
+            .render(&ctx, 1280, 800, &objects, &camera)
+            .expect("render");
+        if let Ok(path) = std::env::var("CIV_GPU3D_FRAME_PNG") {
+            image
+                .save_png(std::path::Path::new(&path))
+                .expect("save png");
+        }
+        // The old frame was ~97 % sea-coloured backdrop (0x3f6b80-ish);
+        // now no pixel has the backdrop colour and the known land shows
+        // green (g > r, g > b).
+        let sea = |px: &[u8]| px[0] < 0x50 && (0x60..0x78).contains(&px[1]) && px[2] > 0x78;
+        let green = |px: &[u8]| px[1] > px[0] + 10 && px[1] > px[2] + 10;
+        let px = image.data.chunks_exact(4);
+        let sea_n = px.clone().filter(|p| sea(p)).count();
+        let green_n = px.filter(|p| green(p)).count();
+        eprintln!("gpu3d window frame: sea-coloured px = {sea_n}, green land px = {green_n}");
+        assert_eq!(sea_n, 0, "no ocean backdrop over unknown hexes");
+        assert!(green_n > 1000, "the known land is drawn: {green_n}");
     }
 }
