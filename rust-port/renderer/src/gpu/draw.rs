@@ -50,8 +50,25 @@ use super::effects::{
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
-use super::offscreen::{camera_view_proj_wgpu, read_texture_rgba8};
+use super::offscreen::{read_texture_rgba8, view_proj_wgpu};
 use crate::pick::camera::PickCamera;
+use crate::pick::three::{Mat4, Vec3};
+
+/// The camera of one mesh pass: three `matrixWorld` + `projectionMatrix`
+/// for a `width × height` target (R-CLAUDE-R3D-BITWA-D). The world map uses
+/// [`PickCamera`]; the battle uses its free `BattleCamera`
+/// ([`super::battle`]).
+pub trait DrawCamera {
+    /// `(matrixWorld, projectionMatrix)` for a `width × height` target.
+    fn view_matrices(&self, width: u32, height: u32) -> (Mat4, Mat4);
+}
+
+impl DrawCamera for PickCamera {
+    fn view_matrices(&self, width: u32, height: u32) -> (Mat4, Mat4) {
+        let m = self.matrices(f64::from(width), f64::from(height));
+        (m.world, m.projection)
+    }
+}
 
 /// Colour format of the world-map target: plain RGBA8; the shader encodes
 /// sRGB itself (three `linearToOutputTexel`), so blending works on encoded
@@ -979,7 +996,7 @@ pub fn render_batches(
     width: u32,
     height: u32,
     batches: &[MeshBatch],
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
 ) -> Result<RgbaImage, GpuError> {
@@ -1016,7 +1033,7 @@ pub fn render_batches_with(
     width: u32,
     height: u32,
     batches: &[MeshBatch],
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
     effects: &FrameEffects,
@@ -1053,7 +1070,7 @@ pub fn render_batches_with_target(
     width: u32,
     height: u32,
     batches: &[MeshBatch],
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
     effects: &FrameEffects,
@@ -1085,7 +1102,7 @@ pub fn render_batches_cached(
     width: u32,
     height: u32,
     batches: &[MeshBatch],
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
     effects: &FrameEffects,
@@ -1121,7 +1138,7 @@ pub fn render_batches_cached_target(
     width: u32,
     height: u32,
     batches: &[MeshBatch],
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
     lights: &SceneLights,
     clear_color: [f64; 4],
     effects: &FrameEffects,
@@ -1154,13 +1171,10 @@ pub fn render_batches_cached_target(
     );
     let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
 
-    let view_proj = camera_view_proj_wgpu(camera, width, height);
-    let eye = camera.position();
-    let view = camera
-        .matrices(f64::from(width), f64::from(height))
-        .world
-        .invert()
-        .to_f32();
+    let (cam_world, cam_projection) = camera.view_matrices(width, height);
+    let view_proj = view_proj_wgpu(&cam_world, &cam_projection);
+    let eye = Vec3::new(cam_world.e[12], cam_world.e[13], cam_world.e[14]);
+    let view = cam_world.invert().to_f32();
     let mut uniform_floats: Vec<f32> = view_proj.to_vec();
     uniform_floats.extend_from_slice(&view);
     uniform_floats.extend_from_slice(&[eye.x as f32, eye.y as f32, eye.z as f32, 1.0]);

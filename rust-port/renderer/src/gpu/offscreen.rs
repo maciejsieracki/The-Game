@@ -49,8 +49,15 @@ const GL_TO_WGPU_CLIP: Mat4 = Mat4 {
 #[must_use]
 pub fn camera_view_proj_wgpu(camera: &PickCamera, width: u32, height: u32) -> [f32; 16] {
     let m = camera.matrices(f64::from(width), f64::from(height));
-    let view = m.world.invert();
-    let view_proj = Mat4::multiply(&m.projection, &view);
+    view_proj_wgpu(&m.world, &m.projection)
+}
+
+/// View-projection of a camera given by its `matrixWorld` and
+/// `projectionMatrix` (three conventions), in wgpu clip space, column-major
+/// `f32`.
+#[must_use]
+pub fn view_proj_wgpu(world: &Mat4, projection: &Mat4) -> [f32; 16] {
+    let view_proj = Mat4::multiply(projection, &world.invert());
     Mat4::multiply(&GL_TO_WGPU_CLIP, &view_proj).to_f32()
 }
 

@@ -19,24 +19,21 @@
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
 //! of the world, and [`world_input_allowed`] keeps world-camera moves out.
 //!
-//! Camera: [`battle_overview_camera`] (the mesh pipeline takes a
-//! [`PickCamera`]); the web's free `BattleCamera` and the battle animation
-//! playback are not drawn here (see the topic report).
+//! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
+//! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
+//! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`. The
+//! battle animation playback is not drawn here (see the topic report).
 
+use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
 use civ_renderer::battle::units::{build_battle_scene_with_units_fort, BattleScene3};
 use civ_renderer::gpu::{
-    battle_overview_camera, render_battle_field, render_battle_field_texture, wgpu, GpuContext,
-    RgbaImage,
+    render_battle_field, render_battle_field_texture, wgpu, GpuContext, RgbaImage,
 };
-use civ_renderer::pick::camera::PickCamera;
 use civ_renderer::view::battle_view_inputs;
 use civ_view_model::{BattleSetupDto, BattleViewDto};
 
 use super::camera::WindowInput;
-
-/// Overview distance of the battle camera (world units).
-pub const BATTLE_CAMERA_DIST: f64 = 30.0;
 
 /// The battle currently drawn.
 pub struct ActiveBattle {
@@ -129,10 +126,10 @@ impl BattleOverlay {
         self.active.as_ref()
     }
 
-    /// The camera the battle is drawn with.
+    /// The camera the shown battle is drawn with (`None` = no battle).
     #[must_use]
-    pub fn camera() -> PickCamera {
-        battle_overview_camera(BATTLE_CAMERA_DIST)
+    pub fn camera(&self) -> Option<&BattleCamera> {
+        self.active.as_ref().map(|a| &a.scene.field.camera)
     }
 
     /// Renders the shown battle as RGBA bytes (`None` = no battle).
@@ -148,7 +145,7 @@ impl BattleOverlay {
     ) -> Option<Result<RgbaImage, String>> {
         let a = self.active.as_ref()?;
         Some(
-            render_battle_field(ctx, width, height, &a.scene.field, &Self::camera())
+            render_battle_field(ctx, width, height, &a.scene.field, &a.scene.field.camera)
                 .map_err(|e| format!("render_battle_field {width}x{height}: {e}")),
         )
     }
@@ -166,7 +163,7 @@ impl BattleOverlay {
     ) -> Option<Result<wgpu::Texture, String>> {
         let a = self.active.as_ref()?;
         Some(
-            render_battle_field_texture(ctx, width, height, &a.scene.field, &Self::camera())
+            render_battle_field_texture(ctx, width, height, &a.scene.field, &a.scene.field.camera)
                 .map_err(|e| format!("render_battle_field_texture {width}x{height}: {e}")),
         )
     }

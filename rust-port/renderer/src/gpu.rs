@@ -63,14 +63,14 @@ pub mod terrain;
 pub mod wonders;
 
 pub use battle::{
-    battle_batches, battle_clear_color, battle_instanced_batches, battle_overview_camera,
-    render_battle_field, render_battle_field_texture,
+    battle_batches, battle_clear_color, battle_effects, battle_instanced_batches,
+    battle_overview_camera, battle_shadow, render_battle_field, render_battle_field_texture,
 };
 pub use context::GpuContext;
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
 pub use draw::{
     render_batches, render_batches_cached, render_batches_with, BatchMaterial, BatchTexture,
-    BatchTopology, FaceSide, MeshBatch, Shading,
+    BatchTopology, DrawCamera, FaceSide, MeshBatch, Shading,
 };
 pub use effects::{
     casts_shadow, pcf_soft, receives_shadow, shadow_scene_key, FrameEffects, QualityTier,

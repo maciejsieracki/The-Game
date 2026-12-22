@@ -171,6 +171,30 @@ fn flag_table_matches_web_pin() {
             false,
             "render/units.ts (unset, three default false)",
         ),
+        (
+            "battle/cr",
+            true,
+            true,
+            "battle/battleScene.ts (node flags)",
+        ),
+        (
+            "battle/c-",
+            true,
+            false,
+            "battle/battleScene.ts (node flags)",
+        ),
+        (
+            "battle/-r",
+            false,
+            true,
+            "battle/battleScene.ts (node flags)",
+        ),
+        (
+            "battle/--",
+            false,
+            false,
+            "battle/battleScene.ts (node flags)",
+        ),
         ("outline:", false, false, "main.ts outline clones (unset)"),
     ];
     assert_eq!(WEB_SHADOW_FLAGS.len(), expected.len());
