@@ -81,3 +81,21 @@ BAD% ≤ 12, SSIM ≥ 0.90.
    one-pixel speckles along every hex edge.
 4. A small offset of the frame/bar line at the bottom edge (camera aspect /
    backdrop bar placement), a few pixel rows.
+
+## Antialiasing (R-CLAUDE-R3D-ANTYALIASING-20261222)
+
+The web map renderer uses `WebGLRenderer({ antialias: preset.antialias })`
+(`scene.ts:1625`): `antialias` is `true` only at `renderQuality: 'high'`
+(`mapRenderStyle.ts:139-146`), `false` at the default `medium`. Rust: MSAA 4×
+of the mesh pass (`GpuContext::set_antialias`, resolve into the colour
+target). `WEB_COMPARE_QUALITY=high` renders both sides at `high` (shadows +
+antialias; Rust `QualityTier::High` + MSAA 4×), `WEB_COMPARE_MSAA=0` keeps the
+Rust frame single-sampled.
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| medium (no AA on both sides, unchanged) FULL | 0.96 | 7.10 | 0.81 | 0.9518 |
+| high, Rust without MSAA, FULL | 1.84 | 7.31 | 0.91 | 0.9477 |
+| high, Rust MSAA 4×, FULL | 1.31 | 5.33 | 0.38 | 0.9709 |
+| high, Rust without MSAA, MASKED | 1.78 | 7.16 | 0.89 | 0.9507 |
+| high, Rust MSAA 4×, MASKED | 1.27 | 5.23 | 0.37 | 0.9722 |

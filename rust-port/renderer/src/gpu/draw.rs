@@ -483,10 +483,12 @@ struct PipelineKey {
     transparent: bool,
     depth_write: bool,
     depth_test: bool,
+    /// MSAA sample count of the mesh pass ([`GpuContext::msaa_samples`]).
+    samples: u32,
 }
 
 impl PipelineKey {
-    fn of(b: &MeshBatch) -> Self {
+    fn of(b: &MeshBatch, samples: u32) -> Self {
         let bias = match (b.topology, b.material.polygon_offset) {
             // wgpu accepts a depth bias on triangle topologies only (and
             // WebGL's POLYGON_OFFSET_FILL does not affect lines either).
@@ -505,6 +507,7 @@ impl PipelineKey {
             transparent: b.material.transparent,
             depth_write: b.material.depth_write,
             depth_test: b.material.depth_test,
+            samples,
         }
     }
 }
@@ -541,6 +544,18 @@ fn target_texture(
     format: wgpu::TextureFormat,
     usage: wgpu::TextureUsages,
 ) -> wgpu::Texture {
+    target_texture_ms(device, label, width, height, format, usage, 1)
+}
+
+fn target_texture_ms(
+    device: &wgpu::Device,
+    label: &str,
+    width: u32,
+    height: u32,
+    format: wgpu::TextureFormat,
+    usage: wgpu::TextureUsages,
+    sample_count: u32,
+) -> wgpu::Texture {
     device.create_texture(&wgpu::TextureDescriptor {
         label: Some(label),
         size: wgpu::Extent3d {
@@ -549,7 +564,7 @@ fn target_texture(
             depth_or_array_layers: 1,
         },
         mip_level_count: 1,
-        sample_count: 1,
+        sample_count,
         dimension: wgpu::TextureDimension::D2,
         format,
         usage,
@@ -749,7 +764,10 @@ fn create_pipeline(
                 clamp: 0.0,
             },
         }),
-        multisample: wgpu::MultisampleState::default(),
+        multisample: wgpu::MultisampleState {
+            count: key.samples,
+            ..Default::default()
+        },
         fragment: Some(wgpu::FragmentState {
             module,
             entry_point: Some("fs_main"),
@@ -1167,13 +1185,32 @@ pub fn render_batches_cached_target(
             | wgpu::TextureUsages::TEXTURE_BINDING,
     );
     let color_view = color.create_view(&wgpu::TextureViewDescriptor::default());
-    let depth = target_texture(
+    // MSAA (web `WebGLRenderer({ antialias: true })`): the pass draws into a
+    // multisampled colour + depth pair and resolves into `color`
+    // (R-CLAUDE-R3D-ANTYALIASING-20261222).
+    let samples = ctx.msaa_samples.max(1);
+    let msaa_color = (samples > 1).then(|| {
+        target_texture_ms(
+            device,
+            "mesh color msaa",
+            width,
+            height,
+            MESH_TARGET_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT,
+            samples,
+        )
+    });
+    let msaa_view = msaa_color
+        .as_ref()
+        .map(|t| t.create_view(&wgpu::TextureViewDescriptor::default()));
+    let depth = target_texture_ms(
         device,
         "mesh depth",
         width,
         height,
         MESH_DEPTH_FORMAT,
         wgpu::TextureUsages::RENDER_ATTACHMENT,
+        samples,
     );
     let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
 
@@ -1264,7 +1301,7 @@ pub fn render_batches_cached_target(
         .map(|i| &batches[i])
         .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
         .map(|b| {
-            let key = PipelineKey::of(b);
+            let key = PipelineKey::of(b, samples);
             pipelines
                 .entry(key)
                 .or_insert_with(|| create_pipeline(device, &layout, &module, key));
@@ -1336,12 +1373,17 @@ pub fn render_batches_cached_target(
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("mesh pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: &color_view,
+                view: msaa_view.as_ref().unwrap_or(&color_view),
                 depth_slice: None,
-                resolve_target: None,
+                resolve_target: msaa_view.as_ref().map(|_| &color_view),
                 ops: wgpu::Operations {
                     load: wgpu::LoadOp::Clear(wgpu::Color { r, g, b, a }),
-                    store: wgpu::StoreOp::Store,
+                    // The multisampled buffer is only needed until resolve.
+                    store: if msaa_view.is_some() {
+                        wgpu::StoreOp::Discard
+                    } else {
+                        wgpu::StoreOp::Store
+                    },
                 },
             })],
             depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {

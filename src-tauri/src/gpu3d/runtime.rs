@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Instant;
 
-use civ_renderer::gpu::{wgpu, GpuContext, MeshBatch, RgbaImage};
+use civ_renderer::gpu::{msaa_support, wgpu, GpuContext, MeshBatch, RgbaImage};
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
@@ -127,12 +127,30 @@ fn init_gpu(
     };
     let (device, queue) = pollster::block_on(adapter.request_device(&descriptor))
         .map_err(|e| format!("request_device: {e}"))?;
-    let ctx = GpuContext {
+    let mut ctx = GpuContext {
         adapter_info: adapter.get_info(),
         device,
         queue,
+        msaa_max: msaa_support(&adapter),
+        msaa_samples: 1,
     };
+    // MSAA of the map pass (web `antialias`, R-CLAUDE-R3D-ANTYALIASING-20261222).
+    // Off by default like the web default render quality (`medium`,
+    // `mapRenderStyle.ts:150`); the quality presets switch it later.
+    // `CIV_GPU3D_MSAA=1` forces it on for checks.
+    let samples = ctx.set_antialias(msaa_env_on());
+    log_line(&format!(
+        "msaa samples={samples} (adapter max {})",
+        ctx.msaa_max
+    ));
     Ok((ctx, adapter))
+}
+
+/// `CIV_GPU3D_MSAA` set to `1`/`true`/`on`.
+fn msaa_env_on() -> bool {
+    std::env::var("CIV_GPU3D_MSAA")
+        .map(|v| matches!(v.trim(), "1" | "true" | "on"))
+        .unwrap_or(false)
 }
 
 /// Solid frame in the background colour (shown before a session exists).
