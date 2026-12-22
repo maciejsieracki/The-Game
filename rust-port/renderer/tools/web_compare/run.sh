@@ -5,38 +5,68 @@
 # Env: CARGO_TARGET_DIR (Rust frame + map.json + scene.json land in
 #      $CARGO_TARGET_DIR/web_compare, each scene's results in
 #      $CARGO_TARGET_DIR/web_compare/<scene>),
-#      WEB_COMPARE_SCENES (space separated, default "terrain"; known:
-#      terrain rivers fog cities units large),
+#      WEB_COMPARE_SCENES (space separated, default "terrain"; `all` = every
+#      scene of `run.sh --list-scenes`, read from the scene list asserted in
+#      tests/gpu_web_compare.rs, so a new scene there needs no edit here),
+#      WEB_COMPARE_OUT (optional subfolder: results land in
+#      $CARGO_TARGET_DIR/web_compare/<out>/<scene> and RUN_DIR/<out>/<scene>,
+#      e.g. `medium` / `high` so the two CI steps do not overwrite each other),
 #      RUN_DIR (optional: copy web/rust/diff png + metrics.json there, into
 #      <scene>/ subfolders),
 #      CHROMIUM_PATH (default /usr/bin/google-chrome).
 #      WEB_COMPARE_DROP_OBJECT=1 (negative test: the first city / unit is left
 #      out of the Rust frame only, so its ROI must fail).
-# The object scenes (cities, units) run compare.mjs with --require-roi: a
+# ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
+# whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
 # scene.json without `roi` rectangles fails the scene.
+# `run.sh --list-scenes` / `--list-roi-scenes` print the lists and exit (no
+# work dir needed; used by the CI job).
 # Exit 1 when any scene breaks the thresholds of compare.mjs, for the whole
 # frame or any object ROI (every scene is still run and reported), or when a
 # scene's Rust output is missing (skipped GPU test).
 set -euo pipefail
-WORK=${1:?work dir}
 HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
+# Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
+# FAIL, never a frame-only PASS).
+ROI_SCENES="cities units"
+# Every scene: the list asserted by `web_compare_scene_exports_rust_frame_and_map`
+# (`["", "rivers", ...].contains(&scene...)`), "" = terrain.
+list_scenes() {
+  local line
+  line=$(grep -E '^\s*\["", *"[a-z_]+"' "$CRATE/tests/gpu_web_compare.rs" | head -n1)
+  if [ -z "$line" ]; then
+    echo "run.sh: scene list not found in tests/gpu_web_compare.rs" >&2
+    return 2
+  fi
+  echo "$line" | grep -oE '"[a-z_]*"' | tr -d '"' | sed 's/^$/terrain/' | tr '\n' ' ' | sed 's/ $//'
+  echo
+}
+case "${1:-}" in
+  --list-scenes) list_scenes; exit ;;
+  --list-roi-scenes) echo "$ROI_SCENES"; exit ;;
+esac
+KNOWN=$(list_scenes)
+WORK=${1:?work dir}
 TARGET=${CARGO_TARGET_DIR:-$CRATE/target}
 SCENES=${WEB_COMPARE_SCENES:-terrain}
+if [ "$SCENES" = all ]; then SCENES=$KNOWN; fi
 OUT="$TARGET/web_compare"
+SUB=${WEB_COMPARE_OUT:+$WEB_COMPARE_OUT/}
 BUNDLE=$("$HERE/build-web.sh" "$WORK")
 export NODE_PATH="$WORK/gra/node_modules"
 FAILED=()
 for SCENE in $SCENES; do
-  case "$SCENE" in
-    terrain) RUST_SCENE="" ;;
-    rivers|fog|cities|units|large) RUST_SCENE="$SCENE" ;;
-    *) echo "unknown scene: $SCENE" >&2; exit 2 ;;
+  case " $KNOWN " in
+    *" $SCENE "*) ;;
+    *) echo "unknown scene: $SCENE (known: $KNOWN)" >&2; exit 2 ;;
   esac
+  RUST_SCENE="$SCENE"
+  if [ "$SCENE" = terrain ]; then RUST_SCENE=""; fi
   echo "=== scene $SCENE"
   # Never reuse the frame of a previous scene: a skipped GPU test (no
   # adapter) writes nothing, which must fail here (R-CLAUDE-R3D-WEB-COMPARE-ROI).
-  DEST="$OUT/$SCENE"
+  DEST="$OUT/$SUB$SCENE"
   rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json"
   rm -rf "$DEST"
   (cd "$CRATE" && WEB_COMPARE_SCENE="$RUST_SCENE" cargo test --features gpu --test gpu_web_compare -- --nocapture)
@@ -49,23 +79,24 @@ for SCENE in $SCENES; do
   mkdir -p "$DEST"
   cp "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$DEST/"
   WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png"
-  # ROI gate: scene.json carries `roi` in the object scenes (cities, units);
-  # there a missing / empty `roi` is a FAIL (--require-roi), not a PASS.
+  # ROI gate: scene.json carries `roi` in the ROI scenes; there a missing /
+  # empty `roi` is a FAIL (--require-roi), not a PASS.
   REQUIRE_ROI=()
-  case "$SCENE" in cities|units) REQUIRE_ROI=(--require-roi) ;; esac
+  case " $ROI_SCENES " in *" $SCENE "*) REQUIRE_ROI=(--require-roi) ;; esac
+  if grep -q '"roi"' "$DEST/scene.json"; then REQUIRE_ROI=(--require-roi); fi
   if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json" "${REQUIRE_ROI[@]}"; then
     FAILED+=("$SCENE")
   fi
   # Optional: copy the results into a run folder (e.g.
   # dyspozycje/autobot/runs/<ID>/web_compare/<scene>) when RUN_DIR is set.
   if [ -n "${RUN_DIR:-}" ]; then
-    mkdir -p "$RUN_DIR/$SCENE"
-    cp "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" "$DEST/metrics.json" "$DEST/scene.json" "$RUN_DIR/$SCENE/"
-    echo "copied results to $RUN_DIR/$SCENE"
+    mkdir -p "$RUN_DIR/$SUB$SCENE"
+    cp "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" "$DEST/metrics.json" "$DEST/scene.json" "$RUN_DIR/$SUB$SCENE/"
+    echo "copied results to $RUN_DIR/$SUB$SCENE"
   fi
 done
 if [ "${#FAILED[@]}" -gt 0 ]; then
   echo "scenes over the thresholds: ${FAILED[*]}"
   exit 1
 fi
-echo "all scenes within the thresholds: $SCENES"
+echo "all scenes within the thresholds: $SCENES${WEB_COMPARE_QUALITY:+ (quality $WEB_COMPARE_QUALITY)}"

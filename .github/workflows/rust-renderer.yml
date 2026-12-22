@@ -98,9 +98,16 @@ jobs:
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
       CARGO_TARGET_DIR: ${{ github.workspace }}/rust-port/renderer/target
-      WEB_COMPARE_WORK: ${{ runner.temp }}/web-compare
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
     steps:
+      # The `runner` context is not available in job-level `env` (the whole
+      # workflow file was rejected by GitHub with 0 jobs since 2c84eb604,
+      # R-CLAUDE-R3D-CI-SCENY-HIGH-20261222); the paths go via GITHUB_ENV.
+      - name: Work paths under RUNNER_TEMP
+        working-directory: .
+        run: |
+          echo "WEB_COMPARE_WORK=$RUNNER_TEMP/web-compare" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/pw-browsers" >> "$GITHUB_ENV"
+
       - name: "Checkout (full history, build-web.sh archives pin 07d2fbd72)"
         uses: actions/checkout@v4
         with:
@@ -130,21 +137,44 @@ jobs:
 
       # Same command and thresholds as tools/web_compare (compare.mjs exits 1
       # when masked MAE > 8, BAD% > 12 or SSIM < 0.90).  A skipped GPU test
-      # (no adapter) must fail here, not pass silently.  Scenes: every scene
-      # measured within the thresholds (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222).
-      # ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): cities / units also
-      # fail when one object rectangle (scene.json `roi`) breaks the same
-      # thresholds; a scene whose Rust output is missing fails too.
+      # (no adapter) must fail here, not pass silently.  Scenes: `all` = the
+      # list run.sh reads from tests/gpu_web_compare.rs (`run.sh
+      # --list-scenes`), so a scene added there (e.g. borders) runs here
+      # without editing this file (R-CLAUDE-R3D-CI-SCENY-HIGH-20261222).
+      # ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): the ROI scenes of
+      # run.sh (`run.sh --list-roi-scenes`) run with --require-roi; a scene
+      # whose Rust output is missing fails too.
       - name: Web compare (run.sh, thresholds of compare.mjs)
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large
+          WEB_COMPARE_SCENES: all
+          WEB_COMPARE_OUT: medium
         run: |
           set -o pipefail
+          echo "scenes: $(tools/web_compare/run.sh --list-scenes)"
           tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare.log"
           if grep -q 'SKIPPED \[web_compare\]' "$RUNNER_TEMP/web-compare.log"; then
             echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
             exit 1
           fi
+
+      # Quality `high` (R-CLAUDE-R3D-ANTYALIASING / AA-PRESETY): web
+      # `renderQuality: 'high'` (antialias, shadows) vs Rust QualityTier::High
+      # + MSAA 4x, the same compare.mjs thresholds and --require-roi as the
+      # medium step (measured: cities/units masked MAE ~1.3, SSIM ~0.97).
+      - name: Web compare at quality high (MSAA, cities + units)
+        if: success() || failure()
+        env:
+          WEB_COMPARE_SCENES: cities units
+          WEB_COMPARE_QUALITY: high
+          WEB_COMPARE_OUT: high
+        run: |
+          set -o pipefail
+          tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare-high.log"
+          if grep -q 'SKIPPED \[web_compare\]' "$RUNNER_TEMP/web-compare-high.log"; then
+            echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
+            exit 1
+          fi
+          grep -q 'msaa samples=4' "$RUNNER_TEMP/web-compare-high.log" || { echo "::error::high step ran without MSAA 4x"; exit 1; }
 
       - name: Upload screenshots, diff and metrics
         if: always()
@@ -152,9 +182,9 @@ jobs:
         with:
           name: web-compare-${{ github.run_id }}
           path: |
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*.png
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/metrics.json
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/scene.json
-            ${{ runner.temp }}/web-compare.log
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*/scene.json
+            ${{ runner.temp }}/web-compare*.log
           if-no-files-found: warn
           retention-days: 14
