@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-CI-SCENY-HIGH-20261222 (3D: OPUS low wszystkie etapy)
+KONTEKST: job web_compare w .github/workflows/rust-renderer.yml (WEB-COMPARE-CI 2c84eb604) uruchamia 6 scen; scena „borders” (GRANICE-STREF aaa021ab8, w integracji) i porównanie w jakości high (MSAA, AA-PRESETY c403b5d91) nie są w CI. Pierwszy przebieg joba w GitHub nie był odczytany (task R3D-CI-ODCZYT).
+GOAL: (1) odczytaj przez `gh api repos/maciejsieracki/the-game/actions/...` ostatnie przebiegi rust-renderer.yml na gałęzi rust-port-wip/civ3-claude-20261220 (wynik joba web_compare, czas, artefakty) — tylko odczyt, bez rerun; (2) dopisz do joba: listę scen wyliczaną z run.sh/katalogu scen (żeby nowe sceny, np. borders, wchodziły automatycznie, z --require-roi tam, gdzie scena ma ROI) oraz wariant high (MSAA) dla scen cities/units jako osobny krok z progami z AA-PRESETY; (3) jeśli przebieg w GitHub był czerwony — przyczyna i poprawka w yml/narzędziu.
+DOWÓD: odczyt przebiegów (run id, conclusion, czas joba) w raporcie; lokalnie run.sh w trybie CI (te same argumenty co yml) rc=0; actionlint lub równoważna walidacja yml.
+ALLOWLISTA: .github/workflows/rust-renderer.yml, rust-port/renderer/tools/web_compare/**, runs/<ID>/. NIE dotykać src-tauri.
+BRAMKI: run.sh lokalnie rc=0 dla wszystkich scen dostępnych w bazie, walidacja yml, diff --check. Bez pushu.
