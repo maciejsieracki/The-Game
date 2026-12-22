@@ -15,6 +15,10 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
@@ -70,9 +74,9 @@ for (const [id, file, from, to, gates] of sel) {
   const p = join(CITY, file);
   const orig = readFileSync(p, 'utf8');
   const h0 = sha(orig);
-  const hits = orig.split(from).length - 1;
+  const hits = asPinned(orig, from).split(from).length - 1;
   if (hits !== 1) { console.log(`${id} BŁĄD: podmiana trafia ${hits}× w ${file}`); errors++; continue; }
-  writeFileSync(p, orig.replace(from, to));
+  writeFileSync(p, asPinned(orig, from).replace(from, to));
   const res = [];
   try { for (const g of gates) res.push([g, run(g)]); } finally { writeFileSync(p, orig); }
   if (sha(readFileSync(p, 'utf8')) !== h0) { console.log(`${id} BŁĄD: plik nie wrócił do oryginału`); process.exit(2); }

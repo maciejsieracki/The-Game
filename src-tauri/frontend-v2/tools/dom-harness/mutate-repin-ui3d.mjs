@@ -14,6 +14,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -90,12 +94,12 @@ for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
   const orig = readFileSync(file);
   pending = { file, orig };
   const txt = orig.toString('utf8');
-  const count = txt.split(before).length - 1;
+  const count = asPinned(txt, before).split(before).length - 1;
   if (count !== 1) {
     console.error(`MUTACJA ${name}: wzorzec występuje ${count}× w ${rel} (wymagane 1)`);
     process.exit(2);
   }
-  writeFileSync(file, txt.replace(before, () => after));
+  writeFileSync(file, asPinned(txt, before).replace(before, () => after));
   let r;
   try {
     const hArgs = ['tools/dom-harness/run-repin-ui3d.mjs', '--web-dir', webDir, '--kinds', kind];

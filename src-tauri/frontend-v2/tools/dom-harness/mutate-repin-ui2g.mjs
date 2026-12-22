@@ -14,6 +14,10 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -75,9 +79,9 @@ try {
       if (ONLY && !ONLY.includes(id)) continue;
       const path = join(base, rel);
       const orig = readFileSync(path, 'utf8');
-      const n = orig.split(from).length - 1;
+      const n = asPinned(orig, from).split(from).length - 1;
       if (n !== 1) { notApplied++; console.log(`${id} NIE_ZASTOSOWANO (wystąpień ${n}) ${desc}`); continue; }
-      writeFileSync(path, orig.replace(from, () => to));
+      writeFileSync(path, asPinned(orig, from).replace(from, () => to));
       const r = run(base);
       writeFileSync(path, orig);
       const detected = r.code === 1;

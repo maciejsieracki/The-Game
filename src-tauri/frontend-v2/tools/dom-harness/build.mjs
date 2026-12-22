@@ -72,6 +72,14 @@ export function expandGlobs(src, file) {
   });
 }
 
+/** Mutation harnesses bundle a copy of `src` in a temp dir: resolve the Fluent packages from the repository. */
+function resolveFluent(b) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  b.onResolve({ filter: /^@fluent\// }, (args) =>
+    args.pluginData === 'i18n' ? undefined : b.resolve(args.path, { resolveDir: here, kind: args.kind, pluginData: 'i18n' }),
+  );
+}
+
 /**
  * For harnesses that call esbuild directly: ported modules import `src/i18n`, which reads `locales/` through
  * `import.meta.glob`. Put it FIRST in `plugins` (the first matching `onLoad` wins). Starts the bundle in PL.
@@ -79,6 +87,7 @@ export function expandGlobs(src, file) {
 export const i18nPlugin = {
   name: 'i18n-glob',
   setup(b) {
+    resolveFluent(b);
     b.onLoad({ filter: /[\\/]i18n[\\/]index\.ts$/ }, (args) => ({
       contents: `${expandGlobs(readFileSync(args.path, 'utf8'), args.path)}\ni18n.setLanguage('pl');\n`,
       loader: 'ts',
@@ -92,6 +101,7 @@ const THREE_STUB = new URL('./three-stub.cjs', import.meta.url).pathname;
 const vitePlugin = {
   name: 'vite-emul',
   setup(b) {
+    resolveFluent(b);
     // Tylko strona pin: `three` → atrapa (frontend-v2 nie importuje `three`, brama check).
     b.onResolve({ filter: /^three(\/.*)?$/ }, () => ({ path: THREE_STUB }));
     // P5.7 r3 (`bundle(..., { alias })`, harness `run-cityux.mjs`): import względny rozwiązany do `from` (ścieżka

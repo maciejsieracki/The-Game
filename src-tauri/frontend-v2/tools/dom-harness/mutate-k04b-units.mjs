@@ -13,6 +13,10 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -87,12 +91,12 @@ for (const [key, label, from, to] of MUTANTS) {
   idx++;
   const src = FILES[key];
   const original = readFileSync(src, 'utf8');
-  const count = original.split(from).length - 1;
+  const count = asPinned(original, from).split(from).length - 1;
   if (count !== 1) {
     console.error(`BLAD: fragment mutanta ${label} wystepuje ${count} razy (oczekiwano 1)`);
     process.exit(2);
   }
-  const mutated = original.replace(from, to);
+  const mutated = asPinned(original, from).replace(from, to);
   // Kopia obok oryginalu (relatywne importy); usuwana po kazdej mutacji.
   const mutFile = join(dirname(src), `${basename(src, '.ts')}.mut-${idx}.ts`);
   writeFileSync(mutFile, mutated);

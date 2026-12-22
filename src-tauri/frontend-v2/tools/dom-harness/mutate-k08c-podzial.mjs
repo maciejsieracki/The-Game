@@ -12,6 +12,10 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -46,14 +50,14 @@ const rows = [];
 let survived = 0;
 let errors = 0;
 for (const [id, from, to] of MUTANTS) {
-  const hits = base.split(from).length - 1;
+  const hits = asPinned(base, from).split(from).length - 1;
   if (hits !== 1) {
     rows.push({ id, status: 'BLAD-MUTANTA', detail: `from wystąpień=${hits}` });
     errors += 1;
     continue;
   }
   const mutantPath = join(dirname(SRC), `.mut-k08cPodzial-${id}.ts`);
-  writeFileSync(mutantPath, base.replace(from, to));
+  writeFileSync(mutantPath, asPinned(base, from).replace(from, to));
   try {
     const r = spawnSync(process.execPath, [
       join(HERE, 'run-k08c-podzial-pin.mjs'), '--pin-dir', resolve(PIN_DIR), '--port', mutantPath,

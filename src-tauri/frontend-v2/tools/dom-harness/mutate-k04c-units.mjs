@@ -11,6 +11,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const CITY = join(ROOT, 'src/ui/cityPanel');
@@ -72,14 +76,14 @@ const results = [];
 let setupError = false;
 for (const [file, from, to, jednostka, opis] of MUTATIONS) {
   const original = readFileSync(file, 'utf8');
-  const n = original.split(from).length - 1;
+  const n = asPinned(original, from).split(from).length - 1;
   if (n !== 1) {
     console.error(`mutate-k04c-units: tekst nieunikalny (${n}) dla: ${jednostka} / ${opis}`);
     setupError = true;
     continue;
   }
   try {
-    writeFileSync(file, original.replace(from, to));
+    writeFileSync(file, asPinned(original, from).replace(from, to));
     const r = spawnSync(process.execPath, [join(ROOT, 'tools/dom-harness/run-k04c-units.mjs')], { cwd: ROOT, encoding: 'utf8' });
     const detected = r.status === 1;
     const blad = r.status !== 0 && r.status !== 1;
