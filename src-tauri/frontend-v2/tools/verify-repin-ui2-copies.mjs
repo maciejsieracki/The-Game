@@ -24,6 +24,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from './i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -36,7 +37,7 @@ const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 if (args[0] === '--gen') {
   const [, pin, ...paths] = args;
   const files = paths.map((p) => {
-    const buf = readFileSync(join(ROOT, p));
+    const buf = pinnedBytes(readFileSync(join(ROOT, p)));
     return { path: p, pin: `${pin}:gra/${p}`, sha256: sha256(buf), bytes: buf.length };
   });
   process.stdout.write(JSON.stringify({ pin, source: 'git show <pin>:<gra/path> (origin/main w chwili kopiowania)', topic: 'R-RUSTPORT-REPIN-UI-2-A-Q1', files }, null, 2) + '\n');
@@ -64,7 +65,7 @@ for (const f of manifest.files) {
     fail(`BRAK ${f.path}`);
     continue;
   }
-  const buf = readFileSync(abs);
+  const buf = pinnedBytes(readFileSync(abs));
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
   if (pinPaths.has(f.path)) fail(`DISJ ${f.path} występuje także w pin-manifest.json`);
   const [obj, srcPath] = [f.pin.slice(0, f.pin.indexOf(':')), f.pin.slice(f.pin.indexOf(':') + 1)];
@@ -220,7 +221,7 @@ if (existsSync(kManPath)) {
       fail(`KBLOK BRAK ${f.path}`);
       continue;
     }
-    const lines = readFileSync(abs, 'utf8').split('\n');
+    const lines = pinnedBytes(readFileSync(abs)).toString('utf8').split('\n');
     const marks = [];
     lines.forEach((l, i) => {
       const m = MARK.exec(l);

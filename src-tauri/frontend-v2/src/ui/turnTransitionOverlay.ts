@@ -3,6 +3,7 @@
  * Decyzja Macieja 2026-07-07.
  */
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
+import { t } from '../i18n'; // i18n-overlay
 
 const STYLE_ID = 'civ-turn-transition-css';
 
@@ -70,9 +71,9 @@ export function beginTurnTransition(nextTurn: number): void {
   root.setAttribute('aria-live', 'polite');
   root.innerHTML = `
     <div class="civ-turn-transition-panel">
-      <p class="civ-turn-transition-turn" id="civ-turn-trans-turn">Przejście · tura ${nextTurn}</p>
-      <p class="civ-turn-transition-actor" id="civ-turn-trans-actor">Teraz gra: Gracz</p>
-      <p class="civ-turn-transition-phase" id="civ-turn-trans-phase">Przygotowanie…</p>
+      <p class="civ-turn-transition-turn" id="civ-turn-trans-turn">${t('ttr-turn', { n: String(nextTurn) })}</p>
+      <p class="civ-turn-transition-actor" id="civ-turn-trans-actor">${t('ttr-actor-player')}</p>
+      <p class="civ-turn-transition-phase" id="civ-turn-trans-phase">${t('ttr-preparing')}</p>
       <div class="civ-turn-transition-bar-wrap">
         <div class="civ-turn-transition-bar" id="civ-turn-trans-bar"></div>
       </div>
@@ -83,7 +84,7 @@ export function beginTurnTransition(nextTurn: number): void {
   phaseEl = root.querySelector('#civ-turn-trans-phase') as HTMLParagraphElement;
   barEl = root.querySelector('#civ-turn-trans-bar') as HTMLDivElement;
   requestAnimationFrame(() => root?.classList.add('on'));
-  setTurnTransition(0, 'Przygotowanie…', 'Gracz', nextTurn);
+  setTurnTransition(0, t('ttr-preparing'), t('ttr-player'), nextTurn);
 }
 
 /** progress 0–100; actorLabel → „Teraz gra: Sparta”. */
@@ -98,10 +99,10 @@ export function setTurnTransition(
   barEl.style.width = `${pct}%`;
   phaseEl.textContent = phase;
   if (turnNum != null && turnEl) {
-    turnEl.textContent = `Przejście · tura ${turnNum}`;
+    turnEl.textContent = `${t('ttr-turn', { n: String(turnNum) })}`;
   }
   if (actorLabel != null) {
-    actorEl.textContent = `Teraz gra: ${actorLabel}`;
+    actorEl.textContent = `${t('ttr-actor', { who: String(actorLabel) })}`;
   }
 }
 

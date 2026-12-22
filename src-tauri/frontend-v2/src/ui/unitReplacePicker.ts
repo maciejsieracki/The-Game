@@ -11,6 +11,7 @@ import {
 } from './mapUnitHudSkin';
 import { unitIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 const OVERLAY_ID = 'unit-replace-picker';
 
@@ -145,9 +146,9 @@ export function showUnitReplacePicker(opts: UnitReplacePickerOptions): void {
   const hdr = document.createElement('div');
   hdr.className = 'civ-urp-hdr';
   hdr.innerHTML =
-    '<div><div class="civ-urp-title">Zastąp — ' + esc(opts.unitName) + '</div>' +
-    '<div class="civ-urp-sub">Dopłata = koszt nowej − koszt starej · zużywa ruch tej tury</div></div>';
-  hdr.appendChild(document.createRange().createContextualFragment(mapUnitCloseBtnHtml('Anuluj')));
+    /*q'*/`<div><div class="civ-urp-title">${t('urp-title')}` + esc(opts.unitName) + '</div>' +
+    /*q'*/`<div class="civ-urp-sub">${t('urp-hint')}</div></div>`;
+  hdr.appendChild(document.createRange().createContextualFragment(mapUnitCloseBtnHtml(t('urp-cancel'))));
   panel.appendChild(hdr);
   hdr.querySelector('.mu-close-btn')?.addEventListener('click', () => {
     hideUnitReplacePicker();
@@ -160,7 +161,7 @@ export function showUnitReplacePicker(opts: UnitReplacePickerOptions): void {
   if (opts.options.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'civ-urp-empty';
-    empty.textContent = 'Brak dostępnych zamienników tego typu.';
+    empty.textContent = t('urp-empty');
     list.appendChild(empty);
   }
 
@@ -185,13 +186,13 @@ export function showUnitReplacePicker(opts: UnitReplacePickerOptions): void {
     body.appendChild(name);
     const stats = document.createElement('div');
     stats.className = 'civ-urp-stats';
-    stats.textContent = `Atak ${o.atk} · Obrona ${o.def} · HP ${o.hpMax}`;
+    stats.textContent = `${t('urp-stats', { atk: String(o.atk), def: String(o.def), hp: String(o.hpMax) })}`;
     body.appendChild(stats);
     item.appendChild(body);
 
     const cost = document.createElement('div');
     cost.className = 'civ-urp-cost' + (o.surcharge === 0 ? ' free' : affordable ? '' : ' short');
-    cost.innerHTML = o.surcharge === 0 ? 'bez dopłaty' : `${o.surcharge} 💰`;
+    cost.innerHTML = o.surcharge === 0 ? t('urp-free') : `${o.surcharge} 💰`;
     if (o.blockedReason) {
       cost.title = o.blockedReason;
       item.title = o.blockedReason;
@@ -200,7 +201,7 @@ export function showUnitReplacePicker(opts: UnitReplacePickerOptions): void {
       why.textContent = o.blockedReason;
       body.appendChild(why);
     } else if (!affordable) {
-      cost.title = `Za mało Pieniądza (${opts.skarb}/${o.surcharge})`;
+      cost.title = `${t('urp-no-money')}${opts.skarb}/${o.surcharge})`;
     }
     item.appendChild(cost);
 

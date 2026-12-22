@@ -6,6 +6,7 @@
 import type { SaveSlotMetaDto as SaveSlotMeta } from '../viewmodel/types';
 import { saveSlotsService } from '../controller/saveSlots';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 // P5.2: odczyt/usuwanie zapisów i nadawanie identyfikatorów slotów wykonuje powłoka (Rust/Tauri,
 // P5-0 §6.15 + §7, komendy P2-5 §2.10) przez `SaveSlotsService` — zamiast `game/save.ts`
@@ -48,7 +49,7 @@ function formatSaveContext(f: {
   const world = TYP_SWIATA_LABEL[f.worldType] ?? (f.worldType || '—');
   const origin = f.saveOrigin === 'playtest' ? ' · PLAYTEST' : '';
   const seedPart = f.seed > 0 ? ` · seed ${f.seed}` : '';
-  return `${f.mapSize} · ${world} · ${f.civId} · ${f.unitsCount} j. / ${f.citiesCount} miast${seedPart}${origin}`;
+  return `${f.mapSize} · ${world} · ${f.civId} · ${f.unitsCount}${t('sld-units-short')}${f.citiesCount}${t('sld-cities-short')}${seedPart}${origin}`;
 }
 
 /** Jedna linia kontekstu: rozmiar · typ · cywilizacja · jednostki/miasta · seed.
@@ -228,7 +229,7 @@ export async function summarizeFsaSaveSlots(): Promise<SaveSlotSummary[]> {
     const baseLabel = meta.label;
     out.push({
       slotId,
-      label: `${baseLabel} (dysk)`,
+      label: `${baseLabel}${t('sld-disk')}`,
       tura: meta.tura,
       savedAt: meta.savedAt,
       context: saveContextLine(meta),
@@ -281,18 +282,18 @@ export async function showSaveGameDialog(opts: SaveDialogOptions): Promise<void>
   root.className = 'civ-sl';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Zapisz grę');
+  root.setAttribute('aria-label', t('sld-save-title'));
 
   const box = document.createElement('div');
   box.className = 'civ-sl-box';
   box.innerHTML =
-    '<h2>Zapisz grę</h2>' +
-    '<p class="civ-sl-sub">Podaj nazwę sejwu. Każda nowa nazwa tworzy <b>osobny</b> zapis — inne gry się nie nadpisują. ' +
-    'Ta sama nazwa co istniejący sejw = nadpisanie wyłącznie tego slotu (potwierdzenie).</p>';
+    /*q'*/`<h2>${t('sld-save-title')}</h2>` +
+    /*q'*/`<p class="civ-sl-sub">${t('sld-save-hint-1')}<b>${t('sld-save-hint-2')}</b>${t('sld-save-hint-3')}` +
+    /*q'*/`${t('sld-save-hint-4')}</p>`;
 
   const field = document.createElement('div');
   field.className = 'civ-sl-field';
-  field.innerHTML = '<label for="civ-sl-name">Nazwa zapisu</label>';
+  field.innerHTML = /*q'*/`<label for="civ-sl-name">${t('sld-name-label')}</label>`;
   const input = document.createElement('input');
   input.id = 'civ-sl-name';
   input.type = 'text';
@@ -306,7 +307,7 @@ export async function showSaveGameDialog(opts: SaveDialogOptions): Promise<void>
     const hint = document.createElement('p');
     hint.className = 'civ-sl-sub';
     hint.style.marginTop = '0';
-    hint.textContent = `Istniejące sejwy (${existing.length}): ${existing.slice(0, 3).map(s => s.label).join(', ')}${existing.length > 3 ? '…' : ''}`;
+    hint.textContent = `${t('sld-existing')}${existing.length}): ${existing.slice(0, 3).map(s => s.label).join(', ')}${existing.length > 3 ? '…' : ''}`;
     box.appendChild(hint);
   }
 
@@ -314,11 +315,11 @@ export async function showSaveGameDialog(opts: SaveDialogOptions): Promise<void>
   btns.className = 'civ-sl-btns';
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
-  cancelBtn.textContent = 'Anuluj';
+  cancelBtn.textContent = t('sld-cancel');
   const saveBtn = document.createElement('button');
   saveBtn.type = 'button';
   saveBtn.className = 'civ-sl-primary';
-  saveBtn.textContent = 'Zapisz';
+  saveBtn.textContent = t('sld-save');
 
   const commit = async () => {
     const label = input.value.trim() || opts.defaultLabel;
@@ -326,7 +327,7 @@ export async function showSaveGameDialog(opts: SaveDialogOptions): Promise<void>
     let slotId: string;
     if (existing) {
       const ok = window.confirm(
-        `Nadpisać istniejący zapis «${existing.label}»?\n${existing.context}\n\nInne sejwy pozostaną bez zmian.`,
+        `${t('sld-overwrite-1')}${existing.label}»?\n${existing.context}\n\n${t('sld-overwrite-2')}`,
       );
       if (!ok) return;
       slotId = existing.slotId;
@@ -406,13 +407,13 @@ export async function showLoadGameDialog(opts: LoadDialogOptions): Promise<void>
   root.className = 'civ-sl';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Wczytaj grę');
+  root.setAttribute('aria-label', t('sld-load-title'));
 
   const box = document.createElement('div');
   box.className = 'civ-sl-box';
   box.innerHTML =
-    '<h2>Wczytaj grę</h2>' +
-    '<p class="civ-sl-sub">Wybierz sejw z listy. Usuń niepotrzebne przyciskiem ✕.</p>';
+    /*q'*/`<h2>${t('sld-load-title')}</h2>` +
+    /*q'*/`<p class="civ-sl-sub">${t('sld-load-hint')}</p>`;
 
   // B3 (Evaluator, migracja IDB runda 2): baner ostrzegawczy -- widoczny,
   // gdy IndexedDB jest niedostępne w tej karcie. Wtedy save.ts (loadFromLocal/
@@ -434,7 +435,7 @@ export async function showLoadGameDialog(opts: LoadDialogOptions): Promise<void>
   const idbWarn = document.createElement('div');
   idbWarn.className = 'civ-sl-idbwarn';
   idbWarn.style.display = 'none';
-  idbWarn.textContent = '⚠ IndexedDB niedostępne w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).';
+  idbWarn.textContent = t('sld-idb-warning');
 
   const list = document.createElement('div');
   list.className = 'civ-sl-list';
@@ -456,7 +457,7 @@ export async function showLoadGameDialog(opts: LoadDialogOptions): Promise<void>
     slots = mergeSaveSlotLists(freshLocal, fsaSlotsCache);
     if (slots.length === 0) {
       selectedId = null;
-      list.innerHTML = '<div class="civ-sl-empty">Brak zapisów na tym urządzeniu.<br>Zapisz grę w menu pauzy (Ctrl+S = szybki zapis).</div>';
+      list.innerHTML = /*q'*/`<div class="civ-sl-empty">${t('sld-empty')}<br>${t('sld-empty-hint')}</div>`;
       return;
     }
     if (!selectedId || !slots.some(s => s.slotId === selectedId)) {
@@ -469,10 +470,10 @@ export async function showLoadGameDialog(opts: LoadDialogOptions): Promise<void>
       row.dataset.slot = s.slotId;
       const main = document.createElement('div');
       main.className = 'civ-sl-row-main';
-      const lastTag = s.isLastPlayed ? ' · <span style="color:#e0b24a">ostatnio grane</span>' : '';
+      const lastTag = s.isLastPlayed ? /*q'*/` · <span style="color:#e0b24a">${t('sld-last-played')}</span>` : '';
       main.innerHTML =
         `<div class="civ-sl-row-title">${escapeHtml(s.label)}</div>` +
-        `<div class="civ-sl-row-meta">Tura ${s.tura} · ${formatSavedAt(s.savedAt)}${lastTag}</div>` +
+        `<div class="civ-sl-row-meta">${t('sld-turn')}${s.tura} · ${formatSavedAt(s.savedAt)}${lastTag}</div>` +
         `<div class="civ-sl-row-meta">${escapeHtml(s.context)}</div>`;
       if (isFsa) {
         // Sejwy z dysku (rotacja FSA) nie mają tu przycisku usuwania --
@@ -486,7 +487,7 @@ export async function showLoadGameDialog(opts: LoadDialogOptions): Promise<void>
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'civ-sl-del';
-        del.title = 'Usuń zapis';
+        del.title = t('sld-delete');
         del.textContent = '✕';
         del.addEventListener('click', (ev) => {
           ev.stopPropagation();
@@ -577,11 +578,11 @@ export async function showLoadGameDialog(opts: LoadDialogOptions): Promise<void>
   btns.className = 'civ-sl-btns';
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
-  cancelBtn.textContent = 'Anuluj';
+  cancelBtn.textContent = t('sld-cancel');
   const loadBtn = document.createElement('button');
   loadBtn.type = 'button';
   loadBtn.className = 'civ-sl-primary';
-  loadBtn.textContent = 'Wczytaj';
+  loadBtn.textContent = t('sld-load');
 
   cancelBtn.addEventListener('click', () => {
     dismissSaveLoadViaEscape();

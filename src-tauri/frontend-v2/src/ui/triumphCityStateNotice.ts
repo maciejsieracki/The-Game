@@ -24,6 +24,7 @@
  */
 
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface TriumphCityStateNoticeOpts {
   civLabel: string;
@@ -79,15 +80,15 @@ function laurelSvg(): string {
  * sprawdzić kontrakt karty bez odtwarzania całego hooka przejęcia miasta.
  */
 export function buildTriumphCityStateNoticeMarkup(civLabel: string, cityName: string): string {
-  const civ = (civLabel ?? '').trim() || 'Twoja cywilizacja';
-  const city = (cityName ?? '').trim() || 'miasto';
+  const civ = (civLabel ?? '').trim() || t('tn-your-civ');
+  const city = (cityName ?? '').trim() || t('tn-city-fallback');
   return `<div class="tn-nh">${laurelSvg()}
-      <div class="tn-kick">Triumf</div>
-      <div class="tn-ttl" id="${TITLE_ID}">TRIUMF!</div>
-      <div class="tn-sub">${esc(civ)} zjednoczeni!</div></div>
+      <div class="tn-kick">${t('tn-kicker')}</div>
+      <div class="tn-ttl" id="${TITLE_ID}">${t('tn-title')}</div>
+      <div class="tn-sub">${t('tn-united', { civ: String(esc(civ)) })}</div></div>
     <div class="tn-nb">
-      <div class="tn-body">Zjednoczyłeś całą kulturę ${esc(civ)}.<br>Ostatnie miasto-państwo — ${esc(city)} — znalazło się pod Twoją władzą.</div>
-      <div class="tn-btnrow"><button type="button" class="tn-btn" data-act="close">Rozumiem</button></div>
+      <div class="tn-body">${t('tn-body-united', { civ: String(esc(civ)) })}<br>${t('tn-body-last', { city: String(esc(city)) })}</div>
+      <div class="tn-btnrow"><button type="button" class="tn-btn" data-act="close">${t('tn-understood')}</button></div>
     </div>`;
 }
 
@@ -98,8 +99,8 @@ export function showTriumphCityStateNotice(opts: TriumphCityStateNoticeOpts): vo
   // potwierdzenie gracza.
   if (document.getElementById(HOST_ID)) return;
 
-  const civ = (opts.civLabel ?? '').trim() || 'Twoja cywilizacja';
-  const city = (opts.cityName ?? '').trim() || 'miasto';
+  const civ = (opts.civLabel ?? '').trim() || t('tn-your-civ');
+  const city = (opts.cityName ?? '').trim() || t('tn-city-fallback');
 
   const host = document.createElement('div');
   host.id = HOST_ID;

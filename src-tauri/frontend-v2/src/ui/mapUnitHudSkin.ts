@@ -3,6 +3,7 @@
  */
 import { brandIconSvg } from './icons/brandAssets';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
+import { t } from '../i18n'; // i18n-overlay
 
 export function ensureMapUnitBrandScope(): void {
   ensureBrandRootTokens();
@@ -14,7 +15,7 @@ export function mapUnitBrandIconHtml(id: string, size: 24 | 40 = 24, cls = 'mu-i
   return svg.replace('<svg ', `<svg class="${cls}" `);
 }
 
-export function mapUnitCloseBtnHtml(title = 'Zamknij'): string {
+export function mapUnitCloseBtnHtml(title = t('muh-close')): string {
   const ic = mapUnitBrandIconHtml('ui-close', 24, 'mu-close-ic');
   return ic
     ? `<button type="button" class="mu-close-btn" title="${title}" aria-label="${title}">${ic}</button>`

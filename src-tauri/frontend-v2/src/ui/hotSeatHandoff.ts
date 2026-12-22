@@ -25,6 +25,7 @@
 
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { civIconSvg } from './icons/brandAssets';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface HotSeatHandoffInfo {
   /** np. "Gracz 1" / nazwa cywilizacji fotela odchodzącego. */
@@ -85,10 +86,10 @@ function buildOverlay(info: HotSeatHandoffInfo, onContinue: () => void): HTMLDiv
     : '';
   el.innerHTML = `
     ${iconHtml}
-    <div class="hsh-from">${escapeHtml(info.fromLabel)} zakończył turę</div>
-    <h1 class="hsh-to">Przekazanie kontroli: ${escapeHtml(info.toLabel)}</h1>
-    <p class="hsh-hint">Odsuń się od ekranu — kliknij, gdy grający ${escapeHtml(info.toLabel)} jest gotowy.</p>
-    <button type="button" class="hsh-btn">Kliknij aby kontynuować</button>
+    <div class="hsh-from">${t('hsh-turn-ended', { from: String(escapeHtml(info.fromLabel)) })}</div>
+    <h1 class="hsh-to">${t('hsh-handover', { to: String(escapeHtml(info.toLabel)) })}</h1>
+    <p class="hsh-hint">${t('hsh-hint', { to: String(escapeHtml(info.toLabel)) })}</p>
+    <button type="button" class="hsh-btn">${t('hsh-continue')}</button>
   `;
   const btn = el.querySelector('.hsh-btn') as HTMLButtonElement | null;
   btn?.addEventListener('click', () => onContinue());

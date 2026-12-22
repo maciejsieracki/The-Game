@@ -11,6 +11,7 @@
 import { formatArmiaLabel } from './formatPl';
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 const OVERLAY_ID = 'city-unit-pick';
 
@@ -171,7 +172,7 @@ export function showCityUnitPick(opts: CityUnitPickOptions): void {
   panel.addEventListener('click', (e) => e.stopPropagation());
 
   const cityStat = opts.cityPopulation != null
-    ? '<span class="civ-cup-act-stat">Ludność ' + Math.round(opts.cityPopulation) + '</span>'
+    ? /*q'*/`<span class="civ-cup-act-stat">${t('cup-population')}` + Math.round(opts.cityPopulation) + '</span>'
     : '';
 
   const stackHint = opts.stackCount && opts.stackCount > 1
@@ -183,7 +184,7 @@ export function showCityUnitPick(opts: CityUnitPickOptions): void {
   }
   if (opts.unitRuchMax != null && opts.unitRuchMax > 0) {
     const left = Math.max(0, Math.round(opts.unitRuchLeft ?? 0));
-    unitStatParts.push('Ruch ' + left + '/' + Math.round(opts.unitRuchMax));
+    unitStatParts.push(t('cup-movement') + left + '/' + Math.round(opts.unitRuchMax));
   }
   const unitStat = unitStatParts.length > 0
     ? '<span class="civ-cup-act-stat">' + unitStatParts.join(' · ') + '</span>'
@@ -191,31 +192,31 @@ export function showCityUnitPick(opts: CityUnitPickOptions): void {
 
   panel.innerHTML = `
     <div class="civ-cup-hdr">
-      <div class="civ-cup-kick">Ten sam heks</div>
-      <div class="civ-cup-title">Co wybierasz?</div>
+      <div class="civ-cup-kick">${t('cup-kicker')}</div>
+      <div class="civ-cup-title">${t('cup-title')}</div>
     </div>
     <div class="civ-cup-body">
-      <div class="civ-cup-prompt">Miasto i wojsko na tym samym polu</div>
+      <div class="civ-cup-prompt">${t('cup-prompt')}</div>
       <div class="civ-cup-actions">
         <button type="button" class="civ-cup-act city" data-act="city">
           <span class="civ-cup-kb">1</span>
           <span class="civ-cup-act-ic">${modalIcon('tb-cities', 26)}</span>
-          <span class="civ-cup-act-lbl">Miasto</span>
+          <span class="civ-cup-act-lbl">${t('cup-city')}</span>
           <span class="civ-cup-act-desc">${esc(opts.cityName)}</span>
           ${cityStat}
         </button>
         <button type="button" class="civ-cup-act unit" data-act="unit">
           <span class="civ-cup-kb">2</span>
           <span class="civ-cup-act-ic">${modalIcon('tb-army', 26)}</span>
-          <span class="civ-cup-act-lbl">Jednostka</span>
+          <span class="civ-cup-act-lbl">${t('cup-unit')}</span>
           <span class="civ-cup-act-desc">${esc(opts.unitLabel)}${stackHint ? '<br>' + esc(stackHint) : ''}</span>
           ${unitStat}
         </button>
       </div>
       <div class="civ-cup-btns">
-        <button type="button" class="civ-cup-cancel" data-act="cancel">${modalIcon('ui-close', 13)}Anuluj</button>
+        <button type="button" class="civ-cup-cancel" data-act="cancel">${modalIcon('ui-close', 13)}${t('cup-cancel')}</button>
       </div>
-      <div class="civ-cup-keys"><b>1</b> = Miasto · <b>2</b> = Jednostka · <b>Esc</b> = Anuluj</div>
+      <div class="civ-cup-keys"><b>1</b> = ${t('cup-city')} · <b>2</b> = ${t('cup-unit')} · <b>Esc</b> = ${t('cup-cancel')}</div>
     </div>
   `;
 

@@ -18,6 +18,7 @@ import {
   menuIconSvg,
 } from './icons/brandAssets';
 import heroMenuUrl from './assets/hero/hero-menu.png?url';
+import { t } from '../i18n'; // i18n-overlay
 
 // ---------------------------------------------------------------------------
 // Config
@@ -261,7 +262,7 @@ function btn(
 
 function soonBtn(label: string, toastMsg: string, iconId: string): HTMLButtonElement {
   const b = btn(
-    label + '<span class="badge-soon">WKRÓTCE</span>',
+    label + /*q'*/`<span class="badge-soon">${t('mm-soon')}</span>`,
     '',
     false,
     true,
@@ -315,13 +316,13 @@ function showFarewellScreen(): void {
     '<div style="max-width:520px">' +
       '<div style="font-size:30px;letter-spacing:.08em;margin-bottom:14px">THE GAME</div>' +
       '<div style="font-size:17px;color:#c8b898;line-height:1.6;margin-bottom:10px">' +
-        'Dziękujemy za grę. Postęp jest zapisany.</div>' +
+        /*q'*/`${t('mm-thanks')}</div>` +
       '<div style="font-family:\'Segoe UI\',Tahoma,sans-serif;font-size:13.5px;color:#8a8070;line-height:1.6">' +
-        'Przeglądarka nie pozwala stronie zamknąć karty, którą otworzyłeś samodzielnie — ' +
-        'zamknij ją klawiszem <b style="color:#c8b898">Ctrl + W</b> albo krzyżykiem karty.</div>' +
+        t('mm-close-1') +
+        /*q'*/`${t('mm-close-2')}<b style="color:#c8b898">Ctrl + W</b>${t('mm-close-3')}</div>` +
       '<button id="civ-farewell-back" type="button" style="margin-top:22px;font-family:\'Segoe UI\',Tahoma,sans-serif;' +
         'font-size:13px;padding:9px 20px;border-radius:6px;background:transparent;color:#e8d88a;' +
-        'border:2px solid #e8d88a;cursor:pointer">Wróć do menu</button>' +
+        /*q'*/`border:2px solid #e8d88a;cursor:pointer">${t('mm-back-to-menu')}</button>` +
     '</div>';
   document.body.appendChild(box);
   const back = box.querySelector('#civ-farewell-back') as HTMLButtonElement | null;
@@ -331,13 +332,13 @@ function showFarewellScreen(): void {
 function closeMore(): void {
   moreOpen = false;
   morePanelEl?.classList.remove('open');
-  if (moreToggleEl) moreToggleEl.innerHTML = menuIconHtml('menu-more') + '<span class="mbtn-lbl">Więcej &#9662;</span>';
+  if (moreToggleEl) moreToggleEl.innerHTML = menuIconHtml('menu-more') + /*q'*/`<span class="mbtn-lbl">${t('mm-more')}&#9662;</span>`;
 }
 
 function toggleMore(): void {
   moreOpen = !moreOpen;
   morePanelEl?.classList.toggle('open', moreOpen);
-  if (moreToggleEl) moreToggleEl.innerHTML = menuIconHtml('menu-more') + '<span class="mbtn-lbl">' + (moreOpen ? 'Więcej &#9652;' : 'Więcej &#9662;') + '</span>';
+  if (moreToggleEl) moreToggleEl.innerHTML = menuIconHtml('menu-more') + '<span class="mbtn-lbl">' + (moreOpen ? /*q'*/`${t('mm-more')}&#9652;` : /*q'*/`${t('mm-more')}&#9662;`) + '</span>';
 }
 
 /** Menu icon for a settings row key (only keys with a matching brand icon). */
@@ -395,10 +396,10 @@ function build(): void {
   shell.innerHTML =
     '<div class="menu-screen active" id="cm-menu">' +
       '<div class="emblem-row"><div class="emblem">' + MENU_EMBLEM_HTML() + '</div>' +
-      '<div class="emblem-tag">Cywilizacja<br>The Game</div></div>' +
+      /*q'*/`<div class="emblem-tag">${t('mm-emblem-tag')}<br>The Game</div></div>` +
       '<div class="title">THE GAME</div>' +
       '<div class="orn"><span class="orn-line"></span><span class="orn-d">◆</span></div>' +
-      '<div class="sub">Wersja ' + ver + '</div>' +
+      /*q'*/`<div class="sub">${t('mm-version')}` + ver + '</div>' +
       '<div class="menu" id="cm-buttons"></div>' +
       '<div class="more-panel" id="cm-more"></div>' +
       // Wersja NIE jest już zahardkodowana (Maciej 2026-07-26: „to już nie jest prototyp 0.1").
@@ -408,9 +409,9 @@ function build(): void {
       '<div class="footer">The Game · ' + etap + ' ' + ver + '</div>' +
     '</div>' +
     '<div class="screen" id="cm-settings">' +
-      '<div class="sh"><h2>Ustawienia</h2></div>' +
+      /*q'*/`<div class="sh"><h2>${t('mm-settings')}</h2></div>` +
       '<div class="sett-grid" id="cm-settgrid"></div>' +
-      '<div class="back-row"><button class="btn-back" id="cm-back">&#8592; Wstecz do menu</button></div>' +
+      /*q'*/`<div class="back-row"><button class="btn-back" id="cm-back">&#8592;${t('mm-back')}</button></div>` +
     '</div>';
   layout.appendChild(shell);
   rootEl.appendChild(layout);
@@ -421,21 +422,21 @@ function build(): void {
   const showMenu = () => { setScreen.classList.remove('active'); menuScreen.classList.add('active'); };
 
   const buttons = shell.querySelector('#cm-buttons') as HTMLElement;
-  buttons.appendChild(btn('<span style="color:#8a6418;">▶</span> Rozpocznij grę', '', true, true, () => cfg.onNewGame?.(), 'primary', 'menu-play'));
+  buttons.appendChild(btn(/*q'*/`<span style="color:#8a6418;">▶</span>${t('mm-start')}`, '', true, true, () => cfg.onNewGame?.(), 'primary', 'menu-play'));
   buttons.appendChild(btn(
-    'Kontynuuj',
-    hasSave ? '' : 'brak zapisów',
+    t('mm-continue'),
+    hasSave ? '' : t('mm-no-saves'),
     false,
     hasSave,
     () => cfg.onContinue?.(),
     '',
     'menu-load',
   ));
-  buttons.appendChild(soonBtn('Kampania', 'Kampania — wkrótce', 'menu-campaign'));
-  buttons.appendChild(soonBtn('Multiplayer', 'Multiplayer — wkrótce', 'menu-multiplayer'));
-  buttons.appendChild(btn('Ustawienia', '', false, true, showSettings, '', 'menu-settings'));
+  buttons.appendChild(soonBtn(t('mm-campaign'), t('mm-campaign-soon'), 'menu-campaign'));
+  buttons.appendChild(soonBtn('Multiplayer', t('mm-multiplayer-soon'), 'menu-multiplayer'));
+  buttons.appendChild(btn(t('mm-settings'), '', false, true, showSettings, '', 'menu-settings'));
 
-  moreToggleEl = btn('Więcej &#9662;', '', false, true, toggleMore, '', 'menu-more');
+  moreToggleEl = btn(/*q'*/`${t('mm-more')}&#9662;`, '', false, true, toggleMore, '', 'menu-more');
   buttons.appendChild(moreToggleEl);
 
   // WYJDŹ — pozycja MENU GŁÓWNEGO (Maciej 2026-07-26), nie podpozycja „Więcej".
@@ -445,7 +446,7 @@ function build(): void {
   // strona nie zamknie — to zabezpieczenie przeglądarki, nie brak implementacji. Dlatego
   // próbujemy zamknąć, a gdy przeglądarka odmówi (okno nadal istnieje po tiku), pokazujemy
   // jednoznaczny ekran pożegnalny zamiast udawać, że przycisk nie zadziałał.
-  buttons.appendChild(btn('Wyjdź', '', false, true, () => {
+  buttons.appendChild(btn(t('mm-quit'), '', false, true, () => {
     closeMore();
     cfg.onQuit?.();
     try { window.close(); } catch { /* przeglądarka odmówiła — obsłużone niżej */ }
@@ -457,22 +458,22 @@ function build(): void {
 
   morePanelEl = shell.querySelector('#cm-more') as HTMLElement;
   morePanelEl.appendChild(btn(
-    'Wczytaj grę',
-    hasSave ? '' : 'brak zapisów',
+    t('mm-load'),
+    hasSave ? '' : t('mm-no-saves'),
     false,
     hasSave,
     () => { closeMore(); cfg.onLoad?.(); },
     '',
     'menu-save',
   ));
-  morePanelEl.appendChild(btn('O grze', '', false, true, () => { closeMore(); cfg.onAbout?.(); }, '', 'menu-info'));
+  morePanelEl.appendChild(btn(t('mm-about'), '', false, true, () => { closeMore(); cfg.onAbout?.(); }, '', 'menu-info'));
   // „Wyjdź" NIE jest już pozycją w „Więcej" (Maciej 2026-07-26): tam zachowywał się jak „wróć",
   // bo jedyne, co realnie robił, to closeMore() — cfg.onQuit było PUSTĄ funkcją
   // (main.ts: „future - na stronie nie ma gdzie wyjść"). Teraz stoi w menu głównym, poniżej.
 
   if (cfg.onPerfTest) {
     morePanelEl.appendChild(btn(
-      '&#9881;&nbsp; Test wydajności',
+      /*q'*/`&#9881;&nbsp;${t('mm-perf')}`,
       'dev',
       false,
       true,

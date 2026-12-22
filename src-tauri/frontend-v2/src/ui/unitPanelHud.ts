@@ -18,6 +18,7 @@ import {
   type UnitCardStatusInput,
   type UnitSufferingStatusFields,
 } from './unitCardStatus';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface UnitPanelAction {
   id: string;
@@ -145,13 +146,13 @@ export function createUnitPanelHud(config: UnitPanelHudConfig): UnitPanelHudApi 
     const showBuildingLabel = u.buildingBonusLabel && !pathStatusRowHasChips(statusInput);
     let html = '<div class="hdr">' + emblem
       + '<div class="info"><h2>' + esc(u.name) + '</h2><div class="sub">' + esc(u.subtitle) + '</div></div>'
-      + mapUnitCloseBtnHtml('Zamknij panel')
+      + mapUnitCloseBtnHtml(t('uph-close'))
       + '</div>'
       + '<div class="body"><div class="stats">'
-      + '<div class="mu-stat"><div class="l">Atak</div><div class="v">' + u.atk + '</div></div>'
-      + '<div class="mu-stat"><div class="l">Obrona</div><div class="v">' + u.def + '</div></div>'
-      + '<div class="mu-stat"><div class="l">Ruch</div><div class="v">' + u.mov + '</div></div>'
-      + '<div class="mu-stat"><div class="l">Zasięg</div><div class="v">' + u.rng + '</div></div>'
+      + /*q'*/`<div class="mu-stat"><div class="l">${t('uph-attack')}</div><div class="v">` + u.atk + '</div></div>'
+      + /*q'*/`<div class="mu-stat"><div class="l">${t('uph-defense')}</div><div class="v">` + u.def + '</div></div>'
+      + /*q'*/`<div class="mu-stat"><div class="l">${t('uph-move')}</div><div class="v">` + u.mov + '</div></div>'
+      + /*q'*/`<div class="mu-stat"><div class="l">${t('uph-range')}</div><div class="v">` + u.rng + '</div></div>'
       + '</div>'
       + '<div class="mu-hp-lbl"><span>HP</span><span>' + u.hp + ' / ' + u.hpMax + '</span></div>'
       + '<div class="mu-hp-bar"><i style="width:' + hpPct + '%"></i></div>'

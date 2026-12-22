@@ -6,6 +6,7 @@
 
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 const OVERLAY_ID = 'unit-foreign-pick';
 
@@ -169,31 +170,31 @@ export function showUnitForeignPick(opts: UnitForeignPickOptions): void {
 
   panel.innerHTML = `
     <div class="civ-ufp-hdr">
-      <div class="civ-ufp-kick">Obca jednostka</div>
+      <div class="civ-ufp-kick">${t('ufp-kicker')}</div>
       <div class="civ-ufp-title">${esc(opts.unitName)}</div>
       <div class="civ-ufp-sub">${esc(opts.civName)}</div>
     </div>
     <div class="civ-ufp-body">
-      <div class="civ-ufp-prompt">Co chcesz zrobić?</div>
+      <div class="civ-ufp-prompt">${t('ufp-prompt')}</div>
       <div class="civ-ufp-actions">
         <button type="button" class="civ-ufp-act info" data-act="info">
           <span class="civ-ufp-kb">1</span>
           <span class="civ-ufp-act-ic">${modalIcon('tb-army', 26)}</span>
-          <span class="civ-ufp-act-lbl">Informacja</span>
-          <span class="civ-ufp-act-desc">Karta jednostki w panelu mapy</span>
+          <span class="civ-ufp-act-lbl">${t('ufp-info')}</span>
+          <span class="civ-ufp-act-desc">${t('ufp-info-desc')}</span>
           ${hpStat}
         </button>
-        <button type="button" class="civ-ufp-act diplo" data-act="diplo" ${diplomacyOk ? '' : 'disabled title="Barbarzyńcy — brak dyplomacji"'}>
+        <button type="button" class="civ-ufp-act diplo" data-act="diplo" ${diplomacyOk ? '' : /*q'*/`disabled title="${t('ufp-no-diplomacy')}"`}>
           <span class="civ-ufp-kb">2</span>
           <span class="civ-ufp-act-ic">${modalIcon('tb-diplomacy', 26)}</span>
-          <span class="civ-ufp-act-lbl">Dyplomacja</span>
-          <span class="civ-ufp-act-desc">${diplomacyOk ? 'Audiencja z ' + esc(opts.civName) : 'Niedostępne'}</span>
+          <span class="civ-ufp-act-lbl">${t('ufp-diplomacy')}</span>
+          <span class="civ-ufp-act-desc">${diplomacyOk ? t('ufp-audience') + esc(opts.civName) : t('ufp-unavailable')}</span>
         </button>
       </div>
       <div class="civ-ufp-btns">
-        <button type="button" class="civ-ufp-cancel" data-act="cancel">${modalIcon('ui-close', 13)}Anuluj</button>
+        <button type="button" class="civ-ufp-cancel" data-act="cancel">${modalIcon('ui-close', 13)}${t('ufp-cancel')}</button>
       </div>
-      <div class="civ-ufp-keys"><b>1</b> = Informacja · <b>2</b> = Dyplomacja · <b>Esc</b> = Anuluj</div>
+      <div class="civ-ufp-keys"><b>1</b> = ${t('ufp-info')} · <b>2</b> = ${t('ufp-diplomacy')} · <b>Esc</b> = ${t('ufp-cancel')}</div>
     </div>
   `;
 

@@ -3,6 +3,7 @@
  */
 
 import { dipBrandIconHtml, ensureDiploBrandScope } from './diploUiSkin';
+import { t } from '../i18n'; // i18n-overlay
 
 const STYLE_ID = 'civ-diplo-prop-banner-css-1e';
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -41,7 +42,7 @@ export function showDiplomacyProposalBanner(accepted: boolean, reason: string): 
   root = document.createElement('div');
   root.className = 'civ-diplo-prop-banner ' + (accepted ? 'ok' : 'no');
   const icon = dipBrandIconHtml(accepted ? 'ui-accepted' : 'ui-denied', 24, 'dip-ic') ?? '';
-  const head = accepted ? 'Przyjęto' : 'Odrzucono';
+  const head = accepted ? t('dpb-accepted') : t('dpb-rejected');
   root.innerHTML = icon
     + '<div><strong>' + head + '</strong><span style="font-size:0.9em;opacity:0.92">'
     + esc(reason) + '</span></div>';

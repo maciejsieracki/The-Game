@@ -13,12 +13,13 @@ import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { MapCoord } from '../rendering/visibleMap.ts';
 import type { FieldPowerDto } from '../viewmodel/types.ts';
 import type { HexTileYieldState } from '../controller/hexTileYield.ts';
+import { errorMessage } from '../controller/localizedError.ts';
 import { renderTileYieldSection, type TileIcon, type Translate } from './hexTileYieldSection.ts';
 
 /** Stan Mocy pola jednostek heksa: pobrana z silnika (`GetFieldPower`) albo komunikat błędu (bez crasha). */
 export type HexFieldPowerState =
   | { status: 'ok'; byUnit: ReadonlyMap<number, FieldPowerDto> }
-  | { status: 'error'; message: string };
+  | { status: 'error'; message: string; error?: unknown };
 
 /** Prezentacja jak web (`hexContextTooltip.ts:857`): „Atak A · Obrona D · Razem T”. */
 export function formatFieldPower(power: FieldPowerDto, t: Translate): string {
@@ -155,7 +156,7 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
     }).join('; ');
     row(doc, list, 'hex-units', t('hex-units'), text);
     if (fieldPower?.status === 'error') {
-      row(doc, list, 'hex-field-power-error', t('hex-field-power'), t('hex-field-power-failed', { message: fieldPower.message }));
+      row(doc, list, 'hex-field-power-error', t('hex-field-power'), t('hex-field-power-failed', { message: errorMessage(fieldPower.error ?? fieldPower.message, t) }));
     } else if (fieldPower?.status === 'ok') {
       for (const u of units) {
         const o = u as Obj;

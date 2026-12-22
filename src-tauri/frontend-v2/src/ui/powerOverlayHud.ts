@@ -4,6 +4,7 @@
 
 import { mocLabel, mocTitle, mocWithValue } from './power-labels';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 // UWAGA: celowo BEZ statycznego `import ... from './icons/brandAssets'` tutaj — ten moduł
 // zawiera `import.meta.glob` (konstrukcja Vite), która wybucha przy esbuild-bundlowaniu do
 // CJS/node (np. tools/power-ranking-view-test.cjs, który re-eksportuje stąd
@@ -164,7 +165,7 @@ export function showPowerOverlay(
   // the title text itself still goes through esc() as before.
   const mocIconHtml = mocIconSvg ? `<span class="civ-pow-h2-ic" aria-hidden="true">${mocIconSvg}</span>` : '';
   let html = '<h2>' + mocIconHtml + esc(mocTitle(data.power)) + '</h2>';
-  html += '<div class="sub">Siła imperium — punkty obiektywne (P-A) · ranking · Respekt %</div>';
+  html += /*q'*/`<div class="sub">${t('pow-subtitle')}</div>`;
   for (const c of data.components) {
     const pct = Math.round(c.normalized * 100);
     html += '<div class="civ-pow-row"><span class="lbl">' + esc(c.label)
@@ -185,19 +186,19 @@ export function showPowerOverlay(
   }
   if (data.absoluteRank) {
     const ar = data.absoluteRank;
-    html += '<div class="civ-pow-rank">Twoja pozycja: <b>' + ar.rank + '. z ' + ar.total
-      + '</b> cywilizacji (uwzględnia nieodkryte)</div>';
+    html += /*q'*/`<div class="civ-pow-rank">${t('pow-your-position')}<b>` + ar.rank + t('pow-of') + ar.total
+      + /*q'*/`</b>${t('pow-civs')}</div>`;
   }
   if (data.respektExample) {
     const ex = data.respektExample;
-    html += '<div class="civ-pow-resp">Respekt wobec <b>' + esc(ex.civ) + '</b>: '
-      + ex.respekt + '% (Twoja moc ' + ex.playerPower + ' vs ' + ex.theirPower + ')</div>';
+    html += /*q'*/`<div class="civ-pow-resp">${t('pow-respect')}<b>` + esc(ex.civ) + '</b>: '
+      + ex.respekt + t('pow-your-power') + ex.playerPower + ' vs ' + ex.theirPower + ')</div>';
   }
   if (data.diagMajorAi && data.diagMajorAi.length > 0) {
     html += '<div class="civ-pow-diag"><b>Diag major AI</b>'
       + '<table><thead><tr>'
-      + '<th>Cyw.</th><th class="num">Moc</th><th class="num">Miast</th>'
-      + '<th class="num">Praca</th><th class="num">Kol.∅</th><th class="num">Kol.▶</th>'
+      + /*q'*/`<th>${t('pow-col-civ')}</th><th class="num">${t('pow-col-power')}</th><th class="num">${t('pow-col-cities')}</th>`
+      + /*q'*/`<th class="num">${t('pow-col-work')}</th><th class="num">${t('pow-col-queue-empty')}</th><th class="num">${t('pow-col-queue-active')}</th>`
       + '</tr></thead><tbody>';
     for (const d of data.diagMajorAi) {
       const cls = isMe(d.ownerId) ? ' class="player"' : '';
@@ -210,7 +211,7 @@ export function showPowerOverlay(
     }
     html += '</tbody></table></div>';
   }
-  html += '<button type="button" class="civ-pow-close">Zamknij</button>';
+  html += /*q'*/`<button type="button" class="civ-pow-close">${t('pow-close')}</button>`;
   box.innerHTML = html;
   root.appendChild(box);
   document.body.appendChild(root);

@@ -11,9 +11,12 @@
  */
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// `locales/` of the repository: used when a copy of `src` in a temp dir (mutation harness) has none next to it.
+const REPO_LOCALES = fileURLToPath(new URL('../../../../locales', import.meta.url));
 
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
@@ -46,11 +49,17 @@ export function expandGlobs(src, file) {
     const raw = /\?raw/.test(opts);
     const base = dirname(file);
     const fixed = pattern.split('*')[0];
-    const root = resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.');
-    const rx = globToRegex(pattern);
+    let root = resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.');
+    let from = base;
+    let rx = globToRegex(pattern);
+    if (!existsSync(root) && /(^|\/)locales\/\*\/\*\.ftl$/.test(pattern)) {
+      root = REPO_LOCALES;
+      from = dirname(REPO_LOCALES);
+      rx = globToRegex('./locales/*/*.ftl');
+    }
     const entries = [];
     for (const abs of walk(root).sort()) {
-      let rel = relative(base, abs).split('\\').join('/');
+      let rel = relative(from, abs).split('\\').join('/');
       if (!rel.startsWith('.')) rel = './' + rel;
       if (!rx.test(rel)) continue;
       const buf = readFileSync(abs);
@@ -102,7 +111,10 @@ const vitePlugin = {
     b.onLoad({ filter: /\.ts$/ }, (args) => {
       const src = readFileSync(args.path, 'utf8');
       if (!src.includes('import.meta.glob')) return undefined;
-      return { contents: expandGlobs(src, args.path), loader: 'ts', resolveDir: dirname(args.path) };
+      let contents = expandGlobs(src, args.path);
+      // UI texts come from locales/*.ftl and the web side of every comparison is Polish, so the bundle starts in PL.
+      if (startLanguage && /[\\/]i18n[\\/]index\.ts$/.test(args.path)) contents += `\ni18n.setLanguage(${JSON.stringify(startLanguage)});\n`;
+      return { contents, loader: 'ts', resolveDir: dirname(args.path) };
     });
   },
 };
@@ -110,9 +122,12 @@ const vitePlugin = {
 /** Pakuje `entries` (ścieżki .ts) do `outdir` jako ESM ze wspólnymi chunkami (jedna instancja stanu modułów). */
 let urlAsHash = false;
 let aliases = [];
-export async function bundle(entries, outdir, { external = [], urlAsHash: hashUrls = false, alias = [], extraPlugins = [] } = {}) {
+let startLanguage = 'pl';
+/** `language: null` keeps the start language of the application (system language, EN fallback). */
+export async function bundle(entries, outdir, { external = [], urlAsHash: hashUrls = false, alias = [], extraPlugins = [], language = 'pl' } = {}) {
   urlAsHash = hashUrls;
   aliases = alias;
+  startLanguage = language;
   await build({
     entryPoints: entries,
     outdir,

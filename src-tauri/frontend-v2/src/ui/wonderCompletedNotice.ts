@@ -12,6 +12,7 @@
  */
 
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface WonderCompletedNoticeOpts {
   variant: 'mine' | 'rival';
@@ -92,13 +93,13 @@ export function showWonderCompletedNotice(opts: WonderCompletedNoticeOpts): void
   card.className = 'wn-card ' + (mine ? 'mine' : 'rival');
   const btns: string[] = [];
   if (mine) {
-    if (opts.onShowOnMap) btns.push('<button type="button" class="wn-btn primary" data-act="map">Pokaż na mapie</button>');
-    btns.push('<button type="button" class="wn-btn" data-act="close">Zamknij</button>');
+    if (opts.onShowOnMap) btns.push(/*q'*/`<button type="button" class="wn-btn primary" data-act="map">${t('wn-show-on-map')}</button>`);
+    btns.push(/*q'*/`<button type="button" class="wn-btn" data-act="close">${t('wn-close')}</button>`);
   } else {
-    btns.push('<button type="button" class="wn-btn" data-act="close">Rozumiem</button>');
+    btns.push(/*q'*/`<button type="button" class="wn-btn" data-act="close">${t('wn-understood')}</button>`);
   }
   card.innerHTML = `<div class="wn-nh">${mine ? laurelSvg() : rivalSvg()}
-      <div class="wn-kick" style="color:${mine ? '#e8d88a' : '#e08a8a'}">${mine ? 'Cud ukończony' : 'Cud rywala'}</div>
+      <div class="wn-kick" style="color:${mine ? '#e8d88a' : '#e08a8a'}">${mine ? t('wn-mine') : t('wn-rival')}</div>
       <div class="wn-ttl" style="color:${mine ? '#f4e6a8' : '#e8c8c8'}">${esc(opts.nazwa)}</div>
       <div class="wn-sub">${esc(opts.locationLabel)}</div></div>
     <div class="wn-nb">

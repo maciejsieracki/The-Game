@@ -7,6 +7,7 @@
  * Liczniki to stan UI sesji (poza zapisem gry) — zamówienia są zwykłymi wpisami kolejek miast.
  */
 
+import { t } from '../i18n'; // i18n-overlay
 export interface EmpireRecruitUnitRow {
   id: string;
   label: string;
@@ -91,24 +92,24 @@ function render(root: HTMLElement, force = true): void {
     const q = getEmpireRecruitDraft(r.id);
     const blocked = r.capableCities <= 0;
     const meta = blocked
-      ? esc(r.blockedReason ?? 'Brak miasta zdolnego do rekrutacji')
-      : `${r.koszt} ¤ · miasta: <b>${r.capableCities}</b>/${r.totalCities}`;
+      ? esc(r.blockedReason ?? t('erp-no-city'))
+      : `${r.koszt}${t('erp-cities')}<b>${r.capableCities}</b>/${r.totalCities}`;
     // „Stan zamówienia” w osobnej linii (zawsze widoczny, także przy blokadzie i długich nazwach/kosztach).
-    const queuedLine = `<span class="erp-queued">w kolejkach: <b data-erp-queued>${r.queued}</b></span>`;
+    const queuedLine = `<span class="erp-queued">${t('erp-queued')}<b data-erp-queued>${r.queued}</b></span>`;
     return `<div class="erp-row${blocked ? ' is-blocked' : ''}" data-unit="${esc(r.id)}">`
       + `<div class="erp-info"><span class="erp-name" title="${esc(r.label)}">${esc(r.label)}</span>`
       + `<span class="erp-meta">${meta}</span>${queuedLine}</div>`
-      + `<div class="erp-qty"><button type="button" data-erp="dec" aria-label="Zmniejsz liczbę ${esc(r.label)}"${q <= 1 ? ' disabled' : ''}>−</button>`
-      + `<input type="number" min="1" max="${MAX_QTY}" step="1" value="${q}" data-erp="qty" aria-label="Liczba ${esc(r.label)}">`
-      + `<button type="button" data-erp="inc" aria-label="Zwiększ liczbę ${esc(r.label)}"${q >= MAX_QTY ? ' disabled' : ''}>+</button></div>`
-      + `<button type="button" class="erp-go" data-erp="go"${blocked ? ' disabled' : ''}>Rekrutuj</button>`
+      + `<div class="erp-qty"><button type="button" data-erp="dec" aria-label="${t('erp-less')}${esc(r.label)}"${q <= 1 ? ' disabled' : ''}>−</button>`
+      + `<input type="number" min="1" max="${MAX_QTY}" step="1" value="${q}" data-erp="qty" aria-label="${t('erp-count')}${esc(r.label)}">`
+      + `<button type="button" data-erp="inc" aria-label="${t('erp-more')}${esc(r.label)}"${q >= MAX_QTY ? ' disabled' : ''}>+</button></div>`
+      + `<button type="button" class="erp-go" data-erp="go"${blocked ? ' disabled' : ''}>${t('erp-go')}</button>`
       + `</div>`;
   }).join('');
-  const html = `<div class="erp-hd"><span class="erp-title">Rekrutacja — cała cywilizacja</span>`
-    + `<button type="button" data-erp="close" aria-label="Zamknij">Zamknij</button></div>`
-    + `<div class="erp-sub">Zamówienie rozkłada się równomiernie na miasta, które mogą produkować dany typ. `
-    + `Liczniki są niezależne i nie zerują się po „Rekrutuj”.</div>`
-    + `<div class="erp-list">${list || '<div class="erp-meta" style="padding:10px 4px">Brak dostępnych jednostek wojskowych.</div>'}</div>`
+  const html = `<div class="erp-hd"><span class="erp-title">${t('erp-title')}</span>`
+    + `<button type="button" data-erp="close" aria-label="${t('erp-close')}">${t('erp-close')}</button></div>`
+    + `<div class="erp-sub">${t('erp-hint-1')}`
+    + `${t('erp-hint-2')}</div>`
+    + `<div class="erp-list">${list || /*q'*/`<div class="erp-meta" style="padding:10px 4px">${t('erp-empty')}</div>`}</div>`
     + `<div class="erp-msg" data-erp-msg role="status">${esc(lastMessage)}</div>`;
   if (!force && html === lastHtml) return; // updateHud woła często — bez zbędnej przebudowy DOM
   lastHtml = html;
@@ -183,7 +184,7 @@ export function toggleEmpireRecruitPanel(cfg: EmpireRecruitPanelCfg): void {
   const root = document.createElement('div');
   root.id = ROOT_ID;
   root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', 'Rekrutacja — cała cywilizacja');
+  root.setAttribute('aria-label', t('erp-title'));
   root.addEventListener('click', onClick);
   root.addEventListener('input', onInput);
   root.addEventListener('change', onChange);

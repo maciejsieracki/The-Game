@@ -59,7 +59,9 @@ jobs:
           node --test
           src/controller/languageSetting.test.mjs
           src/main.language.test.mjs
+          src/controller/localizedError.test.mjs
           tools/i18n-data-coverage.test.mjs
+          tools/i18n-overlay.test.mjs
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}

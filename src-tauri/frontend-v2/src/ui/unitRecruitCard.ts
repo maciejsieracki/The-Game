@@ -16,6 +16,7 @@ import {
   unitInfographicLabel,
   unitInfographicSvg,
 } from './unitInfographic';
+import { t } from '../i18n'; // i18n-overlay
 
 /**
  * CSS wstrzykiwany w cityPanel (scope .civ-cs).
@@ -205,8 +206,8 @@ export function manpowerStatusTitle(available: number, required: number): string
   const a = normalizedManpower(available);
   const r = normalizedManpower(required);
   const missing = Math.max(0, r - a);
-  const base = `Rekruci: dostępne ${formatManpower(a)} / potrzebne ${formatManpower(r)}`;
-  return missing > 0 ? `${base} — brakuje ${formatManpower(missing)}` : base;
+  const base = `${t('urc-manpower', { a: String(formatManpower(a)), r: String(formatManpower(r)) })}`;
+  return missing > 0 ? `${base}${t('urc-short', { n: String(formatManpower(missing)) })}` : base;
 }
 
 /**
@@ -237,7 +238,7 @@ function buildManpowerStatus(opts: {
   status.appendChild(summary);
   if (missing > 0) {
     const shortfall = el('span', 'unit-recruit-manpower-missing');
-    shortfall.textContent = `brak ${formatCompactNumber(missing)}`;
+    shortfall.textContent = `${t('urc-missing', { n: String(formatCompactNumber(missing)) })}`;
     status.appendChild(shortfall);
   }
   return status;
@@ -301,13 +302,13 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
   } else if (mpCostLabel != null && mpCostLabel !== '0') {
     // Pula państwa nieznana: sam koszt rekrutów (ikona SVG zamiast dawnego emoji).
     const mpOnly = el('span', 'unit-recruit-mp-cost');
-    mpOnly.title = 'Koszt rekrutów';
+    mpOnly.title = t('urc-recruit-cost');
     mpOnly.innerHTML = `${MANPOWER_ICON_SVG}${mpCostLabel}`;
     head.appendChild(mpOnly);
   }
   if (resourceUpkeepChipsHtml) {
     const upkeep = el('span', 'bld-infocard-chips unit-recruit-upkeep');
-    upkeep.title = 'Utrzymanie surowcowe na turę';
+    upkeep.title = t('urc-upkeep');
     upkeep.innerHTML = resourceUpkeepChipsHtml;
     cost.appendChild(upkeep);
   }
@@ -316,17 +317,17 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
 
   const actions = el('div', 'bld-compact-actions');
   const quantityWrap = el('div', 'unit-recruit-quantity');
-  quantityWrap.title = 'Wybór liczby nie rezerwuje zasobów przed potwierdzeniem';
+  quantityWrap.title = t('urc-quantity-hint');
   const quantityLabel = el('span', 'unit-recruit-quantity-label');
-  quantityLabel.textContent = 'Ilość';
+  quantityLabel.textContent = t('urc-quantity');
   quantityWrap.appendChild(quantityLabel);
   const quantityControl = el('div', 'unit-recruit-quantity-control');
   const minus = el('button', 'btn btn-sm unit-recruit-quantity-button') as HTMLButtonElement;
   minus.type = 'button';
   minus.dataset.recruitQuantityAction = 'decrease';
   minus.textContent = '−';
-  minus.setAttribute('aria-label', 'Zmniejsz liczbę rekrutowanych jednostek');
-  minus.title = 'Zmniejsz liczbę jednostek';
+  minus.setAttribute('aria-label', t('urc-less-aria'));
+  minus.title = t('urc-less');
   quantityControl.appendChild(minus);
   const quantityInput = el('input', 'unit-recruit-quantity-input') as HTMLInputElement;
   quantityInput.type = 'number';
@@ -335,21 +336,21 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
   quantityInput.step = '1';
   quantityInput.value = '1';
   quantityInput.inputMode = 'numeric';
-  quantityInput.setAttribute('aria-label', 'Liczba rekrutowanych jednostek');
+  quantityInput.setAttribute('aria-label', t('urc-count-aria'));
   quantityControl.appendChild(quantityInput);
   const plus = el('button', 'btn btn-sm unit-recruit-quantity-button') as HTMLButtonElement;
   plus.type = 'button';
   plus.dataset.recruitQuantityAction = 'increase';
   plus.textContent = '+';
-  plus.setAttribute('aria-label', 'Zwiększ liczbę rekrutowanych jednostek');
-  plus.title = 'Zwiększ liczbę jednostek';
+  plus.setAttribute('aria-label', t('urc-more-aria'));
+  plus.title = t('urc-more');
   quantityControl.appendChild(plus);
   quantityWrap.appendChild(quantityControl);
 
   const btn = el('button', 'btn btn-sm btn-g unit-recruit-submit') as HTMLButtonElement;
   btn.type = 'button';
-  btn.setAttribute('aria-label', 'Rekrutuj');
-  btn.innerHTML = `${SUBMIT_ICON_SVG}<span class="unit-recruit-submit-label">Rekrutuj</span>`;
+  btn.setAttribute('aria-label', t('urc-recruit'));
+  btn.innerHTML = `${SUBMIT_ICON_SVG}<span class="unit-recruit-submit-label">${t('urc-recruit')}</span>`;
   actions.appendChild(btn);
   // Submit pozostaje pierwszym przyciskiem w akcji; licznik jest jego sąsiednią kontrolką.
   actions.appendChild(quantityWrap);
@@ -369,10 +370,10 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
       (reason): reason is string => !!reason,
     );
     if (!canPurchase && blockedReasons.length > 0) btn.title = blockedReasons.join('; ');
-    else if (!canPurchase) btn.title = 'Wymaga podpięcia onPurchaseUnit przez silnik';
-    else if (!canBuy && skarb !== undefined) btn.title = `Za mało złota (${skarb}/${item.koszt})`;
-    else if (quantity > 1) btn.title = `Rekrutuj ${quantity} jednostki za ${quantity * item.koszt} ze skarbca`;
-    else btn.title = `Rekrutuj za ${item.koszt} ze skarbca`;
+    else if (!canPurchase) btn.title = t('urc-needs-engine');
+    else if (!canBuy && skarb !== undefined) btn.title = `${t('urc-no-gold')}${skarb}/${item.koszt})`;
+    else if (quantity > 1) btn.title = `${t('urc-buy-many', { q: String(quantity), cost: String(quantity * item.koszt) })}`;
+    else btn.title = `${t('urc-buy', { cost: String(item.koszt) })}`;
   };
   const setQuantity = (next: number): void => {
     quantity = Number.isFinite(next)
