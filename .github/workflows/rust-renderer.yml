@@ -89,7 +89,7 @@ jobs:
   web-compare:
     name: Web vs Rust screenshot comparison (lavapipe + Chromium)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: rust-port/renderer
@@ -130,8 +130,11 @@ jobs:
 
       # Same command and thresholds as tools/web_compare (compare.mjs exits 1
       # when masked MAE > 8, BAD% > 12 or SSIM < 0.90).  A skipped GPU test
-      # (no adapter) must fail here, not pass silently.
+      # (no adapter) must fail here, not pass silently.  Scenes: every scene
+      # measured within the thresholds (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222).
       - name: Web compare (run.sh, thresholds of compare.mjs)
+        env:
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large
         run: |
           set -o pipefail
           tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare.log"
@@ -146,8 +149,9 @@ jobs:
         with:
           name: web-compare-${{ github.run_id }}
           path: |
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*.png
-            ${{ github.workspace }}/rust-port/renderer/target/web_compare/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/scene.json
             ${{ runner.temp }}/web-compare.log
           if-no-files-found: warn
           retention-days: 14

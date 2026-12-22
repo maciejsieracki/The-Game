@@ -1,6 +1,8 @@
 // Renders map.json with the web buildScene (bundle from build-web.sh) in
 // headless Chromium (SwiftShader WebGL) and writes web.png.
 // Usage: node render-web.mjs <bundle.js> <map.json> <out.png> [w h]
+// Env: WEB_COMPARE_SCENE_JSON = scene.json (fog / cities / units) of the
+// Rust test; absent = map only.
 // Needs `playwright-core` resolvable (NODE_PATH=<work>/gra/node_modules) and
 // CHROMIUM_PATH (defaults to /usr/bin/google-chrome).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -30,8 +32,11 @@ try {
       `<canvas id="c" style="display:block;width:${w}px;height:${h}px"></canvas></body></html>`,
   );
   await page.evaluate((m) => { window.__MAP = m; window.__OPTS = undefined; }, JSON.parse(readFileSync(mapPath, 'utf8')));
+  const scenePath = process.env.WEB_COMPARE_SCENE_JSON;
+  const scene = scenePath && existsSync(scenePath) ? JSON.parse(readFileSync(scenePath, 'utf8')) : {};
+  await page.evaluate((s) => { window.__SCENE = s; }, scene);
   await page.addScriptTag({ content: readFileSync(bundle, 'utf8') });
-  await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
   const err = await page.evaluate(() => window.__ERR);
   if (err) throw new Error(err);
   const { png, cam } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM }));

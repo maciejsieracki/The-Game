@@ -9,17 +9,24 @@ Same deterministic scene in both renderers:
 Since R-CLAUDE-R3D-CHMURY-20261222 the Rust frame includes the web sky
 clouds (`addRobloxSkyDecor`, `gpu::sky`, `gpu::session_sky_batches`).
 
-Pipeline (`run.sh <work-dir>`; with `RUN_DIR=<dir>` the PNGs and
-`metrics.json` are also copied into `<dir>`, e.g. `dyspozycje/autobot/runs/<ID>/web_compare`):
-1. `cargo test --features gpu --test gpu_web_compare` → `rust.png` (llvmpipe)
-   and `map.json` (the same map as a web `GameMap`) in
-   `$CARGO_TARGET_DIR/web_compare/`;
+Pipeline (`run.sh <work-dir>`; with `RUN_DIR=<dir>` the PNGs,
+`metrics.json` and `scene.json` of each scene are also copied into
+`<dir>/<scene>`, e.g. `dyspozycje/autobot/runs/<ID>/web_compare`; the scenes
+run are `WEB_COMPARE_SCENES`, default `terrain`, see "Scenes" below):
+1. `cargo test --features gpu --test gpu_web_compare` (with
+   `WEB_COMPARE_SCENE`) → `rust.png` (llvmpipe), `map.json` (the same map as
+   a web `GameMap`) and `scene.json` (fog sets / cities / units, `{}` for a
+   map-only scene) in `$CARGO_TARGET_DIR/web_compare/`, copied to
+   `$CARGO_TARGET_DIR/web_compare/<scene>/`;
 2. `build-web.sh` → `git archive` of pin `07d2fbd72` (`gra/src`, `gra/data`)
    into the work dir OUTSIDE the repo, `npm install`, esbuild of `entry.ts`
    (calls the web `buildScene(map, canvas)` and renders one frame);
-3. `render-web.mjs` → headless Chromium (SwiftShader WebGL) → `web.png`;
+3. `render-web.mjs` (`WEB_COMPARE_SCENE_JSON=<scene.json>`) → headless
+   Chromium (SwiftShader WebGL) → `web.png`; `entry.ts` applies `setFog`,
+   `CityRenderer.sync` and `UnitRenderer.sync` from `scene.json`;
 4. `compare.mjs` → metrics, `diff.png` (grey = |Δ|, red = |Δ| > 96, blue =
-   masked cloud), `metrics.json`, exit 1 when a threshold is broken.
+   masked cloud), `metrics.json`; `run.sh` runs every scene and exits 1 when
+   any scene breaks a threshold.
 
 Metrics: MAE, RMSE, BAD% (max-channel |Δ| > 48), mean 8×8 luminance SSIM —
 for the full frame and with the web sky clouds masked (web pixel light grey,
@@ -82,6 +89,53 @@ BAD% ≤ 12, SSIM ≥ 0.90.
 4. A small offset of the frame/bar line at the bottom edge (camera aspect /
    backdrop bar placement), a few pixel rows.
 
+## Scenes (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222)
+
+`WEB_COMPARE_SCENES` (space separated):
+
+| scene | input (same on both sides) |
+|---|---|
+| `terrain` | base 24 × 16 fixture, fog off (the scene above) |
+| `rivers` | `fixture::river_map` 24 × 16 |
+| `fog` | base map under the fixture fog: `q < 8` visible, else `r < 8` explored, else unexplored (web `setFog(visible, explored ⊇ visible)`; Rust `apply_fog_of_war` + `fog_of_war_batches`, `RiverFog::from_sets`, backdrop hidden → clear `FOG_HIDDEN_COLOR`, no scene fog) |
+| `cities` | base map + 3 cities (owner 0 player outline, owner 1 war outline, owner 2 none; population 4 / 6 / 2) with their stat badges (default `CityRenderOptions` of the web: `civIconId 'grecy'`, `ownerColor(ownerId)`, era 1, no production / growth, not a capital) |
+| `units` | base map + 4 `Wojownik` (`maczuga`) tokens with stat plates: owner 0 ruch 2/2, owner 0 ruch 1/2, owner 1 ruch 2/2, owner 2 ruch 0/2, HP full |
+| `large` | 168 × 120 session fixture, start frame of the world-map camera, fog off |
+
+Measurement 2026-12-22 (llvmpipe Mesa 25.2.8 vs Chromium SwiftShader,
+640 × 400, masked metrics):
+
+| scene | MAE | BAD% | SSIM | result |
+|---|---|---|---|---|
+| terrain | 0.85 | 0.72 | 0.9573 | PASS |
+| rivers | 0.87 | 0.85 | 0.9477 | PASS |
+| fog | 0.85 | 0.52 | 0.9698 | PASS |
+| cities | 0.87 | 0.73 | 0.9571 | PASS |
+| units | 0.86 | 0.73 | 0.9563 | PASS |
+| large | 1.94 | 2.50 | 0.9640 | PASS |
+
+The objects cover < 0.3 % of the frame, so the whole-frame metrics of
+`cities` / `units` are close to `terrain`; on the crop around the objects
+(bounding box of every pixel that changed against `terrain`, + 8 px) the
+same `compare.mjs` gives cities 110 × 86 px: MAE 1.00, BAD% 1.15,
+SSIM 0.9691; units 107 × 87 px: MAE 1.09, BAD% 1.28, SSIM 0.9476 (PASS).
+
+Findings (within the thresholds, not fixed here):
+1. Unit plate fills: the movement / HP bars are `PLATE_BAR_H = 0.056·HEX_R`
+   tall (`unitStatPlate.ts:94`, pin `07d2fbd72`), under one pixel at the
+   start zoom. The web renders with MSAA (`antialias: preset.antialias`,
+   `render/scene.ts:1625`) and always covers a pixel row; the Rust offscreen
+   target has `sample_count: 1` (`src/gpu/draw.rs:552`), so a fill quad that
+   misses every pixel centre is not rasterised (3 of the 4 tokens: only the
+   dark plate background is visible). Same cause as known difference 3; to be
+   closed by the anti-aliasing topic (R3D-ANTYALIASING).
+2. City badge civ icon: the web badge shows the civ icon image, the Rust
+   badge texture is the first paint without image assets
+   (`city_badge_sprites`, `src/gpu/sprites.rs:360-367`: "no image assets: the
+   first paint, as before any `Image` loads"); a few pixels per badge.
+3. Badge / plate text: Chromium font rasterisation vs the Rust canvas port —
+   sub-pixel differences of the glyphs.
+
 ## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
 
 Job `web-compare` of `.github/workflows/rust-renderer.yml` runs the same
@@ -89,6 +143,7 @@ pipeline on `ubuntu-latest`: Rust 1.97.0, Mesa lavapipe
 (`mesa-vulkan-drivers`) as the wgpu adapter, `build-web.sh`, Chromium
 installed by the pin's own `playwright-core` (`CHROMIUM_PATH` from
 `chromium.executablePath()`), then `run.sh` with the unchanged thresholds of
-`compare.mjs`. A `SKIPPED [web_compare]` line (no adapter) fails the job.
-`web.png`, `rust.png`, `diff.png`, `metrics.json` and the log are uploaded as
+`compare.mjs` for every scene within the thresholds
+(`WEB_COMPARE_SCENES: terrain rivers fog cities units large`). A `SKIPPED [web_compare]` line (no adapter) fails the job.
+`web.png`, `rust.png`, `diff.png`, `metrics.json`, `scene.json` of each scene (`<scene>/`) and the log are uploaded as
 the artifact `web-compare-<run id>` also when the step fails.
