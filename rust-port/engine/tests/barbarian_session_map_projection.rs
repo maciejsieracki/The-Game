@@ -12,6 +12,7 @@ fn session_map(tiles: Vec<PlayableTile>) -> PlayableMap {
         height: 16,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     }
 }
 

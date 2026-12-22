@@ -12,6 +12,7 @@ use std::{error::Error, fmt};
 use super::ai_home_war::HomeWarMemory;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
 use super::building_costs::p6_7b::StockRecord;
+use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
 use super::pathfinding::ruch_jednostek::Klucz;
 use super::pathfinding::ruch_jednostek::MoveOccupancy;
@@ -307,6 +308,62 @@ pub struct PlayableMap {
     /// sprzed zmiany laduja sie i zapisuja bajt w bajt.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub improvements: Vec<PlayableHexImprovement>,
+    /// R-CLAUDE-MAPGEN-D2-A-20261222: generator rivers, villages and deposits (web `GameMap.riverPaths`,
+    /// `riverPathKinds`, `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`; pin `07d2fbd72`
+    /// `types/map.ts`). Empty features are skipped on save, so older saves load with no rivers.
+    #[serde(default, skip_serializing_if = "PlayableMapFeatures::is_empty")]
+    pub features: PlayableMapFeatures,
+}
+
+/// Map-level generator output kept in the session state (web `GameMap` fields outside the terrain).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableMapFeatures {
+    /// Web `map.riverPaths`: river courses as `{q, r}` hex chains.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub river_paths: Vec<Vec<RiverPoint>>,
+    /// Web `map.riverPathKinds` (`'main' | 'medium' | 'short' | 'tributary'`), 1:1 with `river_paths`;
+    /// `None` = field absent (web `undefined`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub river_path_kinds: Option<Vec<String>>,
+    /// Sparse per-hex fields; only hexes with a river, a village or a deposit are listed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hexes: Vec<PlayableHexFeatures>,
+}
+
+impl PlayableMapFeatures {
+    pub fn is_empty(&self) -> bool {
+        self.river_paths.is_empty() && self.river_path_kinds.is_none() && self.hexes.is_empty()
+    }
+}
+
+/// Generator fields of one hex (web `hex.rzeka`, `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayableHexFeatures {
+    pub position: PositionDto,
+    /// Web `rzeka.obecna`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub river: bool,
+    /// Web `rzeka.krawedzie`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub river_edges: Vec<u8>,
+    /// Web `wioska.istnieje`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub village: bool,
+    /// Web `wioska.ludnosc` (the generator writes `1`).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub village_population: u32,
+    /// Web `hex.zloze` (deposit id stored in the `zloze` field; overlay deposits live in the terrain).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deposit: Option<String>,
+    /// Web `hex.zlozeMinEra` (era index, `None` = `== null`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deposit_min_era: Option<i32>,
+}
+
+fn is_zero_u32(value: &u32) -> bool {
+    *value == 0
 }
 
 /// P6-STAN-ULEPSZENIA: pola ulepszen jednego heksa (lustro `BuildHex.ulepszenie` / `BuildHex.ulepszenia`).
@@ -367,6 +424,7 @@ impl PlayableMap {
             height: 0,
             tiles: Vec::new(),
             improvements: Vec::new(),
+            features: PlayableMapFeatures::default(),
         }
     }
 }

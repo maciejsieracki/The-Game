@@ -387,9 +387,21 @@ const fn terrain_labels(terrain: PlayableTerrain) -> (&'static str, &'static str
 
 /// Web `GameMap` dla mapy [`PlayableState`] (D-OP-2): kazdy kafel -> heks pod kluczem `"q,r"`
 /// (`PositionDto.x` = `q`, `.y` = `r`), warstwy ulepszen z `map.improvements`. Pol, ktorych stan nie ma,
-/// nie zgaduje: brak rzek, wiosek, zloz i wlasciciela heksa (jak `ruch_hex_of`).
+/// nie zgaduje: brak wlasciciela heksa (jak `ruch_hex_of`). Rzeki, wioski i zloza pochodza z
+/// `map.features` (R-CLAUDE-MAPGEN-D2-A-20261222: web `riverPaths`/`riverPathKinds`, `hex.rzeka`,
+/// `hex.wioska`, `hex.zloze`, `hex.zlozeMinEra`).
 #[must_use]
 pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
+    let features: std::collections::HashMap<
+        PositionDto,
+        &crate::domain::playable::PlayableHexFeatures,
+    > = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| (f.position, f))
+        .collect();
     let hexes = state
         .map
         .tiles
@@ -402,6 +414,7 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
                 .improvements
                 .iter()
                 .find(|entry| entry.position == tile.position);
+            let feature = features.get(&tile.position).copied();
             (
                 hex_key(i64::from(q), i64::from(r)),
                 SnapshotHex {
@@ -413,16 +426,18 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
                         .unwrap_or_else(|| "brak".to_owned()),
                     wlasciciel: None,
                     wioska: SnapshotVillage {
-                        istnieje: false,
-                        ludnosc: 0.0,
+                        istnieje: feature.is_some_and(|f| f.village),
+                        ludnosc: feature.map_or(0.0, |f| f64::from(f.village_population)),
                     },
                     widocznosc: JsKeyedMap::new(),
                     rzeka: SnapshotRiver {
-                        obecna: false,
-                        krawedzie: Vec::new(),
+                        obecna: feature.is_some_and(|f| f.river),
+                        krawedzie: feature.map_or_else(Vec::new, |f| {
+                            f.river_edges.iter().map(|&e| i32::from(e)).collect()
+                        }),
                     },
-                    zloze: None,
-                    zloze_min_era: None,
+                    zloze: feature.and_then(|f| f.deposit.clone()),
+                    zloze_min_era: feature.and_then(|f| f.deposit_min_era).map(f64::from),
                     ulepszenia: layers.and_then(|l| l.ulepszenia.clone()),
                     improvement_key: None,
                 },
@@ -434,8 +449,8 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
         wysokosc_r: f64::from(state.map.height),
         seed: f64::from(state.params.seed),
         hexes,
-        river_paths: Vec::new(),
-        river_path_kinds: None,
+        river_paths: state.map.features.river_paths.clone(),
+        river_path_kinds: state.map.features.river_path_kinds.clone(),
     }
 }
 

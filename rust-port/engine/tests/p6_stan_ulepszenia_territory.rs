@@ -80,6 +80,7 @@ fn state_of(case: &serde_json::Value, drop_order: bool, reverse_seq: bool) -> Pl
         height: h,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.cities = case["cities"]
         .as_array()
@@ -252,6 +253,7 @@ fn foreign_and_contested_forts_do_not_add_territory() {
         height: 12,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     };
     base.cities = vec![PlayableCity {
         id: CityId::new(1),

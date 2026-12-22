@@ -87,6 +87,7 @@ fn state_for(inp: &Value) -> PlayableState {
         height: h,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     };
     st.players.push(PlayablePlayer {
         id: PlayerId::new(101),
