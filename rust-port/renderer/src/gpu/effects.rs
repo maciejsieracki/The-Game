@@ -290,13 +290,20 @@ fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
 }
 
 impl SceneFog {
-    /// Fog of the web world map, roblox style, under `preset`.
+    /// Fog of the web world map, roblox style, for a map of `cols × rows`
+    /// hexes. In the pin the roblox branch of `buildScene` replaces the
+    /// palette fog of `scene.ts:1661-1667` (`near 60`, `far 680 ×
+    /// fogFarMul`) with `scene.ts:3072-3074`: `near = mapSpan × 0.28`,
+    /// `far = max(mapSpan × 2.6, maxZoomDist × 5.5)`, `mapSpan =
+    /// mapSpanForCam` (`scene.ts:3001-3003`); the quality preset does not
+    /// apply.
     #[must_use]
-    pub fn web_roblox(preset: RenderPreset) -> Self {
+    pub fn web_roblox(cols: u32, rows: u32) -> Self {
+        let map_span = crate::gpu::sky_map_span(cols, rows);
         Self::Linear {
             color: srgb_hex(0x00c8_d6e0),
-            near: 60.0,
-            far: 680.0 * preset.fog_far_mul,
+            near: map_span * 0.28,
+            far: (map_span * 2.6).max(crate::pick::camera::max_zoom_dist(cols, rows) * 5.5),
         }
     }
 
@@ -379,7 +386,7 @@ impl FrameEffects {
             shadow: preset
                 .shadows_enabled
                 .then(|| ShadowSettings::web_roblox(preset.shadow_map_size, cols, rows)),
-            fog: Some(SceneFog::web_roblox(preset)),
+            fog: Some(SceneFog::web_roblox(cols, rows)),
             aces_exposure: None,
         }
     }
@@ -578,6 +585,19 @@ pub fn receives_shadow(b: &MeshBatch) -> bool {
     shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.receive)
 }
 
+/// Label prefixes of the web materials created with `fog: false` on the
+/// world map: the deep-ocean plane (`scene.ts:3026-3030`) and the frame bars
+/// (`scene.ts:3043`). River water and deltas (`scene.ts:2016`, `:2028`) are
+/// not drawn by the GPU renderer yet.
+pub const NO_FOG_LABELS: [&str; 1] = ["backdrop:"];
+
+/// Whether `b` is mixed with the scene fog (three `material.fog`, default
+/// `true`).
+#[must_use]
+pub fn receives_fog(b: &MeshBatch) -> bool {
+    !NO_FOG_LABELS.iter().any(|p| b.label.starts_with(p))
+}
+
 /// Key of the shadow map content: the light and every caster.
 #[must_use]
 pub fn shadow_scene_key(shadow: Option<&ShadowSettings>, batches: &[MeshBatch]) -> u64 {
@@ -721,10 +741,27 @@ mod tests {
             fx.fog,
             Some(SceneFog::Linear {
                 color: srgb_hex(0x00c8_d6e0),
-                near: 60.0,
-                far: 680.0 * 0.9
+                near: 74.0 * 0.28,
+                far: 320.0 * 5.5
             })
         );
+    }
+
+    #[test]
+    fn roblox_fog_matches_scene_ts_3074() {
+        // 168 × 120: mapSpan = 168 × 1.85 = 310.8, maxZoomDist = 372.96.
+        let SceneFog::Linear { near, far, .. } = SceneFog::web_roblox(168, 120) else {
+            panic!("linear fog expected");
+        };
+        assert!((near - 310.8 * 0.28).abs() < 1e-9);
+        assert!((far - 310.8 * 1.2 * 5.5).abs() < 1e-9);
+        // Every quality tier gets the same fog (the preset does not apply).
+        for q in [QualityTier::Low, QualityTier::Medium, QualityTier::High] {
+            assert_eq!(
+                FrameEffects::web_roblox(q, 24, 16).fog,
+                Some(SceneFog::web_roblox(24, 16))
+            );
+        }
     }
 
     #[test]
@@ -761,7 +798,11 @@ mod tests {
 
     #[test]
     fn fog_formulas() {
-        let f = SceneFog::web_roblox(QualityTier::High.preset());
+        let f = SceneFog::Linear {
+            color: srgb_hex(0x00c8_d6e0),
+            near: 60.0,
+            far: 680.0,
+        };
         assert!(f.factor(10.0).abs() < 1e-12);
         assert!((f.factor(370.0) - 0.5).abs() < 1e-12);
         assert!((f.factor(1000.0) - 1.0).abs() < 1e-12);

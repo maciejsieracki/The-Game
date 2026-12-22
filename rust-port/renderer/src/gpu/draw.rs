@@ -45,7 +45,8 @@ use std::collections::HashMap;
 
 use super::context::GpuContext;
 use super::effects::{
-    casts_shadow, receives_shadow, shadow_scene_key, FrameEffects, ShadowMapCache, ShadowSettings,
+    casts_shadow, receives_fog, receives_shadow, shadow_scene_key, FrameEffects, ShadowMapCache,
+    ShadowSettings,
 };
 use super::error::GpuError;
 use super::image::RgbaImage;
@@ -101,6 +102,8 @@ const FLAG_SMOOTH: u32 = 2;
 const FLAG_OPAQUE: u32 = 4;
 /// Shader flag: the batch receives the sun shadow (three `receiveShadow`).
 const FLAG_RECEIVE_SHADOW: u32 = 8;
+/// Shader flag: the batch ignores the scene fog (three `material.fog = false`).
+const FLAG_NO_FOG: u32 = 16;
 
 /// Shading model ids of the shader (`pbr.z`).
 const MODEL_LAMBERT: f32 = 0.0;
@@ -432,6 +435,9 @@ impl MeshBatch {
         }
         if receives_shadow(self) {
             f |= FLAG_RECEIVE_SHADOW;
+        }
+        if !receives_fog(self) {
+            f |= FLAG_NO_FOG;
         }
         f
     }
