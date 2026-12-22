@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, fmt};
 
+use super::ai_home_war::HomeWarMemory;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
 use super::building_costs::p6_7b::StockRecord;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
@@ -992,6 +993,11 @@ pub struct PlayableStores {
     /// Brak puli Nauki w stanie - AI wybiera, ale nie konczy badania (zob. `ai_turn_research.rs`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ai_research_current_by_owner: BTreeMap<u64, String>,
+    /// Hysteresis of the AI home war (web module memory in `ai-war-home-defense.ts`, per owner), written by the
+    /// AI phase. The web does not save it; the port keeps it here so that loading a save does not change the
+    /// next AI decision (R-CLAUDE-TURA-AI-D-B2, see `ai_home_war`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ai_home_war_memory_by_owner: BTreeMap<u64, HomeWarMemory>,
 }
 
 impl PlayableStores {

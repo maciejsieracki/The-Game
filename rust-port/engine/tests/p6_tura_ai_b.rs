@@ -275,10 +275,8 @@ fn parytet_wojna_atak_wejscie_marsz() {
 }
 
 #[test]
-fn losowe_wojenne_nie_pogarszaja_zmierzonego_parytetu() {
-    // Klasa mierzona, nieasertowana 1:1: web ma galezie niezportowane w B (obrona domu 4b2,
-    // koncentracja armii, flanking). Prog = zmierzony parytet 20/30.
-    let (ok, total, _) = parity_for("warrand");
-    assert_eq!(total, 30);
-    assert!(ok >= 20, "warrand: parytet spadl do {ok}/{total}");
+fn parytet_losowych_scenariuszy_wojennych() {
+    // R-CLAUDE-TURA-AI-D-B2: 4b2, flank units, concentration and both war overlays are ported, so the
+    // random war scenarios are asserted 1:1.
+    assert_class("warrand", 30);
 }

@@ -8546,6 +8546,12 @@
           "buildingId": "Zwiadowca"
         },
         {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 5,
+          "toR": 7
+        },
+        {
           "type": "endTurn"
         }
       ]
@@ -8670,6 +8676,12 @@
           "type": "build",
           "cityId": 10,
           "buildingId": "Zwiadowca"
+        },
+        {
+          "type": "move",
+          "unitId": 1,
+          "toQ": 6,
+          "toR": 6
         },
         {
           "type": "endTurn"

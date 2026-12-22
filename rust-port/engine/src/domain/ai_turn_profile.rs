@@ -26,8 +26,10 @@
 //! 3. The civilization key is `PlayablePlayer.civilization` (the `ikonaId` of the civ, like web `civKeyForOwnerId`);
 //!    an owner whose key has no matrix row gets no profile (web: `undefined`).
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashSet};
 
+use crate::domain::ai_home_war::HomeWarMemory;
 use crate::domain::ai_march_guard::AiMarchGuard;
 use crate::domain::ai_turn_core::owner_epoch;
 use crate::domain::ai_turn_purchase::owner_difficulty;
@@ -36,8 +38,10 @@ use crate::domain::civ_matrix::ai_data::{
     civ_ai_profile_for, civ_ai_profile_for_typ, embedded_sources, CivGameData,
 };
 use crate::domain::civ_matrix::CivMatrixDifficulty;
+use crate::domain::dto_bridge::engine_territory_nodes;
 use crate::domain::playable::PlayableState;
 use crate::domain::state::p6_6b::display_names::{is_owner_cluster_city_state, OwnerCityStateOpts};
+use crate::domain::territory::TerritoryNode;
 use crate::domain::turn_war_inputs::{power_raw_for_owner, production_config};
 use crate::domain::types::Difficulty;
 use crate::domain::PlayerId;
@@ -226,6 +230,11 @@ pub struct AiTurnOpts {
     pub power_of_owner: Option<BTreeMap<i64, f64>>,
     /// Web `marchGuard` (set only while the owner is at war with a civilization).
     pub march_guard: Option<AiMarchGuard>,
+    /// Web `territoryNodes` (`buildAllTerritoryNodes`); `None` = radius around own cities.
+    pub territory_nodes: Option<Vec<TerritoryNode>>,
+    /// Home-war hysteresis of this owner (web module memory `memoryByOwner`); the planner updates it in
+    /// place and the caller stores it. `None` = stateless (web `currentTurn === undefined`).
+    pub home_war_memory: Option<RefCell<HomeWarMemory>>,
 }
 
 impl AiTurnOpts {
@@ -295,6 +304,15 @@ impl AiPhaseInputs {
             power_rank: self.power_rank(owner),
             power_of_owner: self.power.clone(),
             march_guard: AiMarchGuard::for_owner(state, owner),
+            territory_nodes: engine_territory_nodes(state).ok(),
+            home_war_memory: Some(RefCell::new(
+                state
+                    .stores
+                    .ai_home_war_memory_by_owner
+                    .get(&owner.get())
+                    .cloned()
+                    .unwrap_or_default(),
+            )),
         }
     }
 }

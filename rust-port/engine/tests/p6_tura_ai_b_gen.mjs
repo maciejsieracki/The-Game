@@ -43,6 +43,7 @@ writeFileSync(
   entry,
   [
     `export { decideAITurn } from '${src}/game/ai';`,
+    `export { resetHomeWarMemory } from '${src}/game/ai-war-home-defense';`,
     `export { loadGameData } from '${src}/data/loader';`,
     `export { availableProduction } from '${src}/game/production';`,
     `export { computePath, buildMoveOccupancy, keyOf } from '${src}/units/setup';`,
@@ -273,6 +274,8 @@ const vectors = scenarios.map((sc) => {
   const built = {};
   for (const [id, list] of Object.entries(sc.built ?? {})) built[id] = list;
   const cities = mkCities(sc.cities, sc.stock);
+  // Every scenario is an independent game: the module-level home-war hysteresis must not leak between them.
+  B.resetHomeWarMemory();
   const raw = decide(sc, mkUnits(sc.units), cities, mkMap(grid), built, {});
   return {
     ...sc, grid, built: sc.built ?? {}, techs: sc.techs ?? [], praca: sc.praca ?? 0, capitals: sc.capitals ?? [],
