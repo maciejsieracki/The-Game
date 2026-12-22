@@ -156,7 +156,7 @@ test('zdarzenie zaznaczenia na SVG zasila panel kafla i cel założenia (integra
 test('main.ts: zaznaczenie zasila panel kafla i cel założenia stolicy (jedno źródło pickedHex)', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
   assert.match(source, /getSelectedHex: \(\) => pickedHex/);
-  assert.match(source, /renderHexInfoPanel\(document, \{ hex, rendered, state \}\)/);
+  assert.match(source, /presentHexInfo\(\{/);
   assert.match(source, /setFoundCityTarget\(cityPanel, hex, foundAvailability\.position\)/);
 });
 
@@ -205,9 +205,8 @@ test('Moc pola: błąd silnika → komunikat w panelu, bez wyjątku i bez zera',
   assert.equal(text(panel, 'hex-field-power'), null);
 });
 
-test('main.ts: zaznaczenie heksa pobiera Moc pola przez loadHexFieldPower i odświeża panel', () => {
+test('main.ts: hex selection goes through presentHexInfo with the current pick and the engine', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(source, /unitIdsOnHex\(rendered\.frame, hex\)/);
-  assert.match(source, /loadHexFieldPower\(/);
-  assert.match(source, /renderHexInfoPanel\(document, \{ hex, rendered, state, fieldPower \}\)/);
+  assert.match(source, /presentHexInfo\(\{\s*doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,/);
+  assert.match(source, /send: \(command\) => controller\.send\(command\),\s*isCurrent: \(\) => pickedHex === hex,/);
 });

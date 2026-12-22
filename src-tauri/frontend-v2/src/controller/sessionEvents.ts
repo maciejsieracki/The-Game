@@ -35,7 +35,7 @@ class StaleSessionResponseError extends Error {
 }
 
 const COMMANDS_WITHOUT_STATE_EVENT = new Set([
-  'get_state', 'get_render_layers', 'get_render_map', 'get_render_frame', 'save_game',
+  'get_state', 'get_tile_yield', 'get_render_layers', 'get_render_map', 'get_render_frame', 'save_game',
   'start_siege_storm', 'step_siege_battle', 'skip_siege_battle', 'abort_siege_battle',
   'set_siege_battle_speed',
 ]);
