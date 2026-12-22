@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-R3D-MIASTO-OKNO-20261222 (3D: OPUS low wszystkie etapy)
+GOAL: (1) DIAGNOZA: na zrzucie okno-po.png z ETYKIETY-HUD (c013e1b27, runs/R-CLAUDE-R3D-ETYKIETY-HUD-20261222/) przy plakietce RZYM nie widać modelu miasta, choć plakietka i jednostka są. Ustal przyczynę (czy SessionScene/okno rysuje modele miast sesji — scene.rs, session_object_batches, mgła, LOD, offset wysokości) i napraw tak, by modele miast żywej sesji rysowały się w oknie jak w webie (pin 07d2fbd72). (2) Jeśli czas pozwoli w tej samej rundzie: ikony buntu i oblężenia nad miastem jak web (uwaga FC ETYKIETY-HUD).
+DOWÓD: test na sesji 168x120 po FoundFirstCity: batch modelu miasta obecny dla widocznych miast, piksele modelu w zrzucie offscreen okna; zrzuty przed/po w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/**, src-tauri/src/gpu3d/**, runs/<ID>/.
+BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
