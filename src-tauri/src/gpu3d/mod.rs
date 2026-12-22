@@ -364,12 +364,47 @@ pub fn accept_input<R: Runtime>(
     sender: &str,
     input: serde_json::Value,
 ) -> Result<(), String> {
-    let input = parse_input(sender, input)?;
-    let handle = app
-        .try_state::<Gpu3dHandle>()
-        .ok_or_else(|| "gpu3d: 3D loop is not running".to_owned())?;
+    let handle = app.try_state::<Gpu3dHandle>();
+    let parsed = parse_input(sender, input);
+    let count = handle
+        .as_ref()
+        .map_or(0, |h| count_input(&h.stats, parsed.is_ok()));
+    if std::env::var_os("CIV_GPU3D_TRACE").is_some() && should_trace(count) {
+        eprintln!("gpu3d: trace: {}", input_trace_line(sender, &parsed, count));
+    }
+    let input = parsed?;
+    let handle = handle.ok_or_else(|| "gpu3d: 3D loop is not running".to_owned())?;
     handle.send(LoopCmd::Input(input));
     Ok(())
+}
+
+/// Counts one `gpu3d_input` call in the loop stats; returns the running
+/// total of that kind (accepted or rejected).
+fn count_input(stats: &Mutex<LoopStats>, accepted: bool) -> u64 {
+    stats.lock().map_or(0, |mut s| {
+        if accepted {
+            s.inputs_accepted += 1;
+            s.inputs_accepted
+        } else {
+            s.inputs_rejected += 1;
+            s.inputs_rejected
+        }
+    })
+}
+
+/// Trace only the first 20 inputs, then every 100th (a drag sends many).
+#[must_use]
+pub fn should_trace(count: u64) -> bool {
+    count <= 20 || count % 100 == 0
+}
+
+/// One `CIV_GPU3D_TRACE` line of an input call.
+#[must_use]
+pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, count: u64) -> String {
+    match parsed {
+        Ok(input) => format!("input #{count} from {sender:?} accepted: {input:?}"),
+        Err(e) => format!("input #{count} from {sender:?} rejected: {e}"),
+    }
 }
 
 /// Sender filter and payload parsing of [`accept_input`] (no Tauri needed).
@@ -647,5 +682,43 @@ mod tests {
             p.frames, 120,
             "zero frames would end before the first scene"
         );
+    }
+
+    /// R-CLAUDE-R3D-WEJSCIE-DIAG: the payloads `input.js` hands to
+    /// `invoke('gpu3d_input')` (fixture checked by the node test
+    /// `frontend-v2/src/map3d/map3dInput.test.mjs`) pass the sender filter of
+    /// the `map3d` window and move the camera (`CameraRig` -> `CameraInput`).
+    #[test]
+    fn page_payloads_reach_camera_input() {
+        let payloads: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("testdata/map3d-input.json")).expect("fixture");
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(20, 12, 1);
+        let mut moved = 0;
+        for payload in &payloads {
+            let input = parse_input(WINDOW_LABEL, payload.clone()).expect("map3d input accepted");
+            moved += usize::from(rig.apply(&input));
+            assert!(parse_input("main", payload.clone()).is_err());
+        }
+        assert!(moved > 0, "page input never reached the camera");
+    }
+
+    #[test]
+    fn input_calls_are_counted_and_traced() {
+        let stats = Mutex::new(LoopStats::default());
+        assert_eq!(count_input(&stats, true), 1);
+        assert_eq!(count_input(&stats, true), 2);
+        assert_eq!(count_input(&stats, false), 1);
+        let s = stats.lock().unwrap().clone();
+        assert_eq!((s.inputs_accepted, s.inputs_rejected), (2, 1));
+        assert!(should_trace(1) && should_trace(20) && should_trace(200));
+        assert!(!should_trace(21) && !should_trace(150));
+        let ok = parse_input(WINDOW_LABEL, serde_json::json!({"kind": "mouseUp"}));
+        assert_eq!(
+            input_trace_line(WINDOW_LABEL, &ok, 3),
+            "input #3 from \"map3d\" accepted: MouseUp"
+        );
+        let bad = parse_input("main", serde_json::json!({"kind": "mouseUp"}));
+        assert!(input_trace_line("main", &bad, 1).contains("rejected"));
     }
 }

@@ -56,6 +56,10 @@ pub struct LoopStats {
     pub last_error: Option<String>,
     /// The loop ended cleanly.
     pub finished: bool,
+    /// Inputs of the command `gpu3d_input` handed to the loop (`accept_input`).
+    pub inputs_accepted: u64,
+    /// Inputs of the command `gpu3d_input` refused (foreign sender, bad payload).
+    pub inputs_rejected: u64,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
