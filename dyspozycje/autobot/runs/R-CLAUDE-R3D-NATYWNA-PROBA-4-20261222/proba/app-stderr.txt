@@ -1,0 +1,27 @@
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+gpu3d: trace: surface of map3d created (Ready)
+gpu3d: msaa samples=1 (adapter max 4)
+gpu3d: adapter: name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+gpu3d: surface: 1280x800 format=Bgra8UnormSrgb present_mode=Fifo alpha_mode=Auto path=Readback
+gpu3d: trace: input #1 from "map3d" accepted: MouseMove { x: 799.0, y: 305.0 }
+gpu3d: trace: input #2 from "map3d" accepted: Focus { focused: false }
+gpu3d: trace: input #3 from "map3d" accepted: MouseMove { x: 799.0, y: 305.0 }
+gpu3d: trace: input #4 from "map3d" accepted: MouseMove { x: 799.0, y: 305.0 }
+gpu3d: trace: input #5 from "map3d" accepted: Focus { focused: false }
+gpu3d: trace: input #6 from "map3d" accepted: MouseMove { x: 799.0, y: 305.0 }
+gpu3d: trace: input #7 from "map3d" accepted: MouseMove { x: 640.0, y: 400.0 }
+gpu3d: trace: input #8 from "map3d" accepted: MouseDown { button: 0, x: 640.0, y: 400.0 }
+gpu3d: trace: input #9 from "map3d" accepted: MouseMove { x: 648.0, y: 404.0 }
+gpu3d: trace: input #10 from "map3d" accepted: MouseMove { x: 656.0, y: 408.0 }
+gpu3d: trace: input #11 from "map3d" accepted: MouseMove { x: 664.0, y: 412.0 }
+gpu3d: trace: input #12 from "map3d" accepted: MouseMove { x: 672.0, y: 416.0 }
+gpu3d: trace: input #13 from "map3d" accepted: MouseMove { x: 680.0, y: 420.0 }
+gpu3d: trace: input #14 from "map3d" accepted: MouseMove { x: 688.0, y: 424.0 }
+gpu3d: trace: input #15 from "map3d" accepted: MouseMove { x: 696.0, y: 428.0 }
+gpu3d: trace: input #16 from "map3d" accepted: MouseMove { x: 704.0, y: 432.0 }
+gpu3d: trace: input #17 from "map3d" accepted: MouseMove { x: 712.0, y: 436.0 }
+gpu3d: trace: input #18 from "map3d" accepted: MouseMove { x: 720.0, y: 440.0 }
+gpu3d: trace: input #19 from "map3d" accepted: MouseMove { x: 728.0, y: 444.0 }
+gpu3d: trace: input #20 from "map3d" accepted: MouseMove { x: 736.0, y: 448.0 }
+gpu3d: trace: input #1 from "main" rejected: gpu3d: input from window "main" rejected
