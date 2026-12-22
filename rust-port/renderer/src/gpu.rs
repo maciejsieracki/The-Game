@@ -91,7 +91,10 @@ pub use fog_of_war::{
 };
 pub use image::RgbaImage;
 pub use lighting::{DirLight, SceneLights};
-pub use objects::{city_batches, city_outline_batches, render_world, scene_batches, unit_batches};
+pub use objects::{
+    city_batches, city_outline_batches, render_world, scene_batches, unit_batches,
+    unit_overlay_batches, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+};
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };

@@ -23,6 +23,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use civ_client::{MapScene, RenderClient};
+use civ_engine::domain::types::PositionDto;
 use civ_renderer::camera::CameraController;
 use civ_renderer::cities::overlay::CanvasTexture;
 use civ_renderer::cities::revolt::RevoltCityInput;
@@ -36,8 +37,8 @@ use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, scene_batches, unit_batches,
-    unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch, QualityEffects, RgbaImage,
-    SceneLights,
+    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
+    QualityEffects, RgbaImage, SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
@@ -102,6 +103,16 @@ fn session_quality_ids(engine: &SharedEngine) -> Result<(String, String), String
         params.render_quality.clone(),
         params.map_detail_quality.clone(),
     ))
+}
+
+/// `selectedId` of the session (`EngineCommand::SelectUnit`, set by the
+/// game UI on a map click, MAPA-KLIK): the selection the window frame
+/// shows.
+fn session_selected_unit(engine: &SharedEngine) -> Result<Option<u64>, String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    Ok(engine.adapter().state().selected_unit_id)
 }
 
 fn tier_or(id: &str, default: QualityTier) -> QualityTier {
@@ -178,6 +189,7 @@ impl SessionScene {
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
         };
+        scene.sync_selection()?;
         scene.sync_badges(false)?;
         Ok(scene)
     }
@@ -318,6 +330,7 @@ impl SessionScene {
         self.client
             .on_state_changed_for_generation(self.generation)
             .map_err(|e| format!("render frame for session {}: {e}", self.generation))?;
+        self.sync_selection()?;
         let (render_id, detail_id) = session_quality_ids(&self.engine)?;
         let render = tier_or(&render_id, self.quality.render_quality);
         let detail = tier_or(&detail_id, self.quality.map_detail_quality);
@@ -325,6 +338,54 @@ impl SessionScene {
         // Badges after the new frame (and after a terrain rebuild, which
         // replaces the city models) - ETYKIETY-HUD `CityRenderer.sync`.
         self.sync_badges(false)
+    }
+
+    /// `selectPlayerUnit` / `clearPlayerUnitSelection` (`main.ts:7233-7269`,
+    /// `:7090-7106`) for the window: the selection enters the frame UI of
+    /// the engine (`RenderUiParams.selected_unit_id`) and the new frame
+    /// carries the selection ring, the reachable range and the route
+    /// (`syncPlayerUnitSelectionOnMap`, `main.ts:7115-7135`).
+    ///
+    /// # Errors
+    ///
+    /// When the engine refuses the frame.
+    pub fn select_unit(&mut self, unit_id: Option<u64>) -> Result<(), String> {
+        self.client
+            .select_unit(unit_id)
+            .map_err(|e| format!("select unit {unit_id:?}: {e}"))
+    }
+
+    /// Follows the session selection (`EngineCommand::SelectUnit` of the
+    /// game UI): a changed `selectedId` asks the engine for the frame with
+    /// the selection overlays; an equal one does nothing.
+    fn sync_selection(&mut self) -> Result<(), String> {
+        let selected = session_selected_unit(&self.engine)?;
+        if self.client.ui().frame_ui.selected_unit_id == selected {
+            return Ok(());
+        }
+        self.select_unit(selected)
+    }
+
+    /// The hex under the cursor (`hoverKey`, `refreshHoverPathPreview`,
+    /// `main.ts:31181-31211`): the route preview of the selected unit goes
+    /// to that hex. `None` clears the hover.
+    ///
+    /// # Errors
+    ///
+    /// When the engine refuses the frame.
+    pub fn set_hover_hex(&mut self, hex: Option<HexCoord>) -> Result<(), String> {
+        let hover = match hex {
+            None => None,
+            Some(h) => Some(PositionDto::new(
+                u16::try_from(h.q).map_err(|_| format!("hover hex {h:?} off the map"))?,
+                u16::try_from(h.r).map_err(|_| format!("hover hex {h:?} off the map"))?,
+            )),
+        };
+        let mut ui = self.client.ui().frame_ui.clone();
+        ui.hover = hover;
+        self.client
+            .set_frame_ui(ui)
+            .map_err(|e| format!("hover {hex:?}: {e}"))
     }
 
     /// Applies new quality settings without restarting the session: the
@@ -425,6 +486,11 @@ impl SessionScene {
         let scene = self.scene()?;
         let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
         batches.extend(unit_batches(scene.units()));
+        // R-CLAUDE-R3D-ZAZNACZENIE-3D: selection ring, reachable / build
+        // highlight discs and the movement route of the frame
+        // (`overlays.selection`, `reachable`, `pathRoute`, applied to the
+        // unit renderer by `MapScene`; `units.ts:6524-6684`).
+        batches.extend(unit_overlay_batches(scene.units()));
         batches.extend(unit_plate_batches(scene.units()));
         batches.extend(city_batches(scene.cities()));
         batches.extend(city_outline_batches(scene.cities()));
@@ -1388,5 +1454,163 @@ mod tests {
             .count();
         eprintln!("pixels changed by the revolt / siege icons: {diff}");
         assert!(diff > 500, "the icons are drawn: {diff}");
+    }
+
+    /// R-CLAUDE-R3D-ZAZNACZENIE-3D: on a 168x120 session after the first
+    /// city, a unit selected by the game UI (`EngineCommand::SelectUnit`,
+    /// MAPA-KLIK) reaches the window frame: the selection ring on its hex,
+    /// one highlight disc per hex of the engine reachable range
+    /// (`reachable_overlay`, `main.ts:7119-7132`) and, with the cursor on a
+    /// reachable hex, the route tube to it (`refreshHoverPathPreview`). The
+    /// offscreen frame around the unit changes; with `CIV_GPU3D_SELECTION_DIR`
+    /// the before / after frames are written there.
+    #[test]
+    fn window_frame_shows_selection_reachable_range_and_route() {
+        use civ_engine::domain::overlays_view::reachable_overlay;
+        use civ_renderer::gpu::{HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL};
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120), "default session map");
+        let zoom = super::initial_zoom_flags();
+        let count = |b: &[MeshBatch], p: &str| {
+            b.iter()
+                .filter(|x| x.label.starts_with(p))
+                .map(|x| x.matrices.len().max(1))
+                .sum::<usize>()
+        };
+        let before = scene.object_batches(&zoom).expect("objects");
+        assert_eq!(
+            count(&before, SELECTION_LABEL),
+            0,
+            "no selection at the start"
+        );
+        assert_eq!(count(&before, HIGHLIGHT_LABEL), 0);
+        assert_eq!(count(&before, ROUTE_LABEL), 0);
+
+        // The first player unit with a non-empty reachable range.
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let me = frame.viewer.owner_id;
+        let mut picked = None;
+        for u in frame.units.iter().filter(|u| u.owner_id == me) {
+            let id = u.id.get();
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new(
+                    "gpu3d-test",
+                    EngineCommand::SelectUnit { unit_id: id },
+                ))
+                .expect("SelectUnit");
+            let reach = reachable_overlay(engine.lock().expect("lock").adapter().state());
+            if !reach.is_empty() {
+                picked = Some((id, u.hex, reach));
+                break;
+            }
+        }
+        let (unit_id, unit_hex, reach) = picked.expect("a player unit can move");
+        scene.refresh().expect("refresh after SelectUnit");
+        assert_eq!(scene.client.ui().frame_ui.selected_unit_id, Some(unit_id));
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let sel = frame.overlays.selection.expect("frame selection");
+        assert_eq!(sel.hex, unit_hex, "ring on the unit hex");
+        let mut want: Vec<(i32, i32)> = reach.iter().map(|h| (h.q, h.r)).collect();
+        want.sort_unstable();
+        want.dedup();
+        let units = scene.scene().expect("scene").units();
+        let hl = units.highlight().expect("reachable highlight");
+        let mut got: Vec<(i32, i32)> = hl.hexes.iter().map(|h| (h.q, h.r)).collect();
+        got.sort_unstable();
+        assert_eq!(got, want, "highlight discs == engine reachable range");
+        let selected = scene.object_batches(&zoom).expect("objects");
+        eprintln!(
+            "unit {unit_id} at {unit_hex:?}: reachable {} hexes, discs {}",
+            want.len(),
+            count(&selected, HIGHLIGHT_LABEL)
+        );
+        assert_eq!(count(&selected, HIGHLIGHT_LABEL), want.len());
+        assert_eq!(count(&selected, SELECTION_LABEL), 1);
+
+        // Cursor on the farthest reachable hex: the route preview.
+        let target = reach
+            .iter()
+            .copied()
+            .max_by_key(|h| (h.q - unit_hex.q).abs() + (h.r - unit_hex.r).abs())
+            .expect("target");
+        scene
+            .set_hover_hex(Some(HexCoord::new(target.q, target.r)))
+            .expect("hover");
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let route = frame.overlays.path_route.expect("route to the hover hex");
+        assert_eq!(
+            route.hexes.first(),
+            Some(&unit_hex),
+            "route starts at the unit"
+        );
+        assert_eq!(
+            route.hexes.last().map(|h| (h.q, h.r)),
+            Some((target.q, target.r))
+        );
+        let routed = scene.object_batches(&zoom).expect("objects");
+        let tube_dots_dest = route.hexes.len().saturating_sub(2) + 2;
+        assert_eq!(
+            count(&routed, ROUTE_LABEL),
+            tube_dots_dest,
+            "tube + dots + torus"
+        );
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d selection frame]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let (w, h) = (1280u32, 800u32);
+        let (x, z) = civ_renderer::pick::hex::axial_to_world(
+            HexCoord::new(unit_hex.q, unit_hex.r),
+            civ_renderer::pick::hex::HEX_R,
+        );
+        let camera = PickCamera {
+            target_x: x,
+            target_z: z,
+            dist: 14.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let img_before = scene.render(&ctx, w, h, &before, &camera).expect("before");
+        let img_after = scene.render(&ctx, w, h, &routed, &camera).expect("after");
+        if let Ok(dir) = std::env::var("CIV_GPU3D_SELECTION_DIR") {
+            let dir = std::path::Path::new(&dir);
+            img_before
+                .save_png(&dir.join("selection-before.png"))
+                .expect("png");
+            img_after
+                .save_png(&dir.join("selection-after.png"))
+                .expect("png");
+        }
+        let diff = img_before
+            .data
+            .chunks_exact(4)
+            .zip(img_after.data.chunks_exact(4))
+            .filter(|(a, b)| a != b)
+            .count();
+        eprintln!("pixels changed by selection + range + route: {diff}");
+        assert!(diff > 2000, "the overlays are drawn: {diff}");
+
+        // Clearing the selection (`clearPlayerUnitSelection`) removes every
+        // overlay from the frame.
+        scene.select_unit(None).expect("deselect");
+        let cleared = scene.object_batches(&zoom).expect("objects");
+        assert_eq!(count(&cleared, SELECTION_LABEL), 0);
+        assert_eq!(count(&cleared, HIGHLIGHT_LABEL), 0);
+        assert_eq!(count(&cleared, ROUTE_LABEL), 0);
     }
 }

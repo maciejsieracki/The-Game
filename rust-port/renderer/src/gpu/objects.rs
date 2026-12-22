@@ -220,6 +220,39 @@ pub fn unit_batches(units: &MapUnitRenderer) -> Vec<MeshBatch> {
         .collect()
 }
 
+/// Label prefix of the hex highlight discs ([`unit_overlay_batches`]).
+pub const HIGHLIGHT_LABEL: &str = "highlight";
+/// Label prefix of the selected-army ring ([`unit_overlay_batches`]).
+pub const SELECTION_LABEL: &str = "selection";
+/// Label prefix of the movement route ([`unit_overlay_batches`]).
+pub const ROUTE_LABEL: &str = "route";
+
+/// Draw batches of the three non-token overlays of `units`
+/// (R-CLAUDE-R3D-ZAZNACZENIE-3D, `units.ts` @ `07d2fbd72`): the highlight
+/// discs of `setHighlight` (`:6524-6556`, reachable range or build set),
+/// the selection ring of `setSelectionHex` (`:6571-6591`) and the route of
+/// `setPathRoute` (`:6608-6684`: tube, dots, destination torus), in the
+/// order the pin adds them to the scene (`syncPlayerUnitSelectionOnMap`,
+/// `main.ts:7119-7132`: ring, highlight, route). Every material is a
+/// transparent `MeshBasicMaterial` with `depthWrite = false`, mapped to an
+/// unlit blended batch. The turn-number sprites of the route
+/// ([`crate::map_units::RouteLabel`]) are canvas sprites and are not part of
+/// this pass.
+#[must_use]
+pub fn unit_overlay_batches(units: &MapUnitRenderer) -> Vec<MeshBatch> {
+    let mut out = Vec::new();
+    if let Some(sel) = units.selection() {
+        out.extend(scene_batches(&sel.scene, SELECTION_LABEL));
+    }
+    if let Some(hl) = units.highlight() {
+        out.extend(scene_batches(&hl.scene, HIGHLIGHT_LABEL));
+    }
+    if let Some(route) = units.path_route() {
+        out.extend(scene_batches(&route.scene, ROUTE_LABEL));
+    }
+    out
+}
+
 /// Draw batches of every city model of `cities` (scene order); hex outlines
 /// (line loops) are not drawn by this pass.
 #[must_use]
