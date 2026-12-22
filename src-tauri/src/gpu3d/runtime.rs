@@ -135,10 +135,11 @@ fn init_gpu(
         msaa_samples: 1,
     };
     // MSAA of the map pass (web `antialias`, R-CLAUDE-R3D-ANTYALIASING-20261222).
-    // Off by default like the web default render quality (`medium`,
-    // `mapRenderStyle.ts:150`); the quality presets switch it later.
-    // `CIV_GPU3D_MSAA=1` forces it on for checks.
-    let samples = ctx.set_antialias(msaa_env_on());
+    // Off until a scene is loaded, like the web default render quality
+    // (`medium`, `mapRenderStyle.ts:150`); every scene load / quality refresh
+    // then applies `preset.antialias` ([`sync_antialias`]).
+    // `CIV_GPU3D_MSAA` overrides it for checks.
+    let samples = ctx.set_antialias(msaa_wanted(false, msaa_env_override()));
     log_line(&format!(
         "msaa samples={samples} (adapter max {})",
         ctx.msaa_max
@@ -146,11 +147,39 @@ fn init_gpu(
     Ok((ctx, adapter))
 }
 
-/// `CIV_GPU3D_MSAA` set to `1`/`true`/`on`.
-fn msaa_env_on() -> bool {
+/// Diagnostic override `CIV_GPU3D_MSAA`: `1`/`true`/`on` forces MSAA on,
+/// `0`/`false`/`off` forces it off, anything else (or unset) follows the
+/// quality preset.
+fn msaa_env_override() -> Option<bool> {
     std::env::var("CIV_GPU3D_MSAA")
-        .map(|v| matches!(v.trim(), "1" | "true" | "on"))
-        .unwrap_or(false)
+        .ok()
+        .and_then(|v| parse_msaa_override(&v))
+}
+
+fn parse_msaa_override(v: &str) -> Option<bool> {
+    match v.trim() {
+        "1" | "true" | "on" => Some(true),
+        "0" | "false" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+/// MSAA wanted for a frame: the diagnostic override, else `preset.antialias`.
+const fn msaa_wanted(preset_antialias: bool, env_override: Option<bool>) -> bool {
+    match env_override {
+        Some(on) => on,
+        None => preset_antialias,
+    }
+}
+
+/// Applies `preset.antialias` of the shown scene (R-CLAUDE-R3D-AA-PRESETY-20261222)
+/// without restarting the window: the mesh pass reads `ctx.msaa_samples`
+/// on every draw. Returns the new sample count when it changed.
+fn sync_antialias(ctx: &mut GpuContext, scene: Option<&SessionScene>) -> Option<u32> {
+    let preset = scene.is_some_and(|s| s.quality().antialias());
+    let before = ctx.msaa_samples;
+    let after = ctx.set_antialias(msaa_wanted(preset, msaa_env_override()));
+    (after != before).then_some(after)
 }
 
 /// Solid frame in the background colour (shown before a session exists).
@@ -359,7 +388,7 @@ fn thread_main(args: ThreadArgs) {
         autopilot,
         on_done,
     } = args;
-    let (ctx, adapter) = match init_gpu(&instance, &surface) {
+    let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
         Ok(v) => v,
         Err(e) => {
             log_line(&format!("GPU init failed, 3D window stays blank: {e}"));
@@ -436,6 +465,9 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Idle | FramePlan::Present => {}
             FramePlan::Reload { generation } => match world.reload(&engine, generation) {
                 Ok(battle_error) => with_stats(&stats, |s| {
+                    if let Some(samples) = sync_antialias(&mut ctx, world.scene.as_ref()) {
+                        log_line(&format!("msaa samples={samples} (quality preset)"));
+                    }
                     if let Some(e) = battle_error {
                         log_line(&format!("battle of session {generation} not shown: {e}"));
                         s.last_error = Some(e);
@@ -558,6 +590,22 @@ fn finish_autopilot(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// R-CLAUDE-R3D-AA-PRESETY-20261222: the window MSAA follows
+    /// `preset.antialias`; `CIV_GPU3D_MSAA` stays a diagnostic override.
+    #[test]
+    fn msaa_follows_preset_unless_overridden() {
+        assert!(msaa_wanted(true, None));
+        assert!(!msaa_wanted(false, None));
+        assert!(msaa_wanted(false, Some(true)));
+        assert!(!msaa_wanted(true, Some(false)));
+        assert_eq!(parse_msaa_override(" on "), Some(true));
+        assert_eq!(parse_msaa_override("1"), Some(true));
+        assert_eq!(parse_msaa_override("off"), Some(false));
+        assert_eq!(parse_msaa_override("0"), Some(false));
+        assert_eq!(parse_msaa_override(""), None);
+        assert_eq!(parse_msaa_override("auto"), None);
+    }
 
     #[test]
     fn solid_frame_is_the_clear_colour_and_tightly_packed() {

@@ -192,6 +192,9 @@ object hex), padded by 6 px, at least 16 px wide, clamped to the frame.
 `compare.mjs --roi scene.json` measures each ROI with the same masked
 metrics and the same thresholds; one ROI over them → exit 1 (also when the
 frame passes). `metrics.json` holds `framePass`, `roi[]` and `roiPass`.
+`run.sh` adds `--require-roi` for the object scenes (`cities`, `units`): a
+`scene.json` there without `roi` rectangles is a FAIL (`roiMissing: true`),
+never a frame-only PASS.
 
 `run.sh` deletes `rust.png` / `map.json` / `scene.json` before each scene and
 exits 1 when the GPU test did not write them (skipped test: no adapter), so a

@@ -13,7 +13,10 @@
 // objects, projected by tests/gpu_web_compare.rs) and measures every ROI with
 // the same masked metrics and thresholds; any ROI over them → exit 1, even
 // when the whole frame passes (objects are < 1% of the frame).
-// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json]
+// `--require-roi` (object scenes cities/units, R-CLAUDE-R3D-AA-PRESETY-20261222):
+// a scene.json without a non-empty `roi` list is an explicit FAIL, not a
+// silent frame-only PASS.
+// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi]
 // Needs `pngjs` resolvable (NODE_PATH=<work>/gra/node_modules).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,6 +35,7 @@ if (!webPath || !rustPath || !diffPath) {
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const jsonOut = opt('--json');
 const roiPath = opt('--roi');
+const requireRoi = args.includes('--require-roi');
 const require = createRequire(process.env.NODE_PATH ? `${process.env.NODE_PATH}/` : import.meta.url);
 const { PNG } = require('pngjs');
 
@@ -129,8 +133,17 @@ const within = (m) =>
 const framePass = within(masked);
 console.log(`THRESHOLDS ${JSON.stringify(THRESHOLDS)} → FRAME ${framePass ? 'PASS' : 'FAIL'}`);
 let roi = [];
+let roiMissing = false;
+if (requireRoi && !roiPath) {
+  console.error('--require-roi without --roi scene.json');
+  roiMissing = true;
+}
 if (roiPath) {
   const rects = JSON.parse(readFileSync(roiPath, 'utf8')).roi ?? [];
+  if (requireRoi && (!Array.isArray(rects) || rects.length === 0)) {
+    console.error(`ROI required but ${roiPath} has no \`roi\` rectangles → FAIL`);
+    roiMissing = true;
+  }
   for (const r of rects) {
     const ok = Number.isInteger(r.x) && Number.isInteger(r.y) && Number.isInteger(r.w) && Number.isInteger(r.h) &&
       r.x >= 0 && r.y >= 0 && r.w >= 8 && r.h >= 8 && r.x + r.w <= W && r.y + r.h <= H;
@@ -145,10 +158,10 @@ if (roiPath) {
   }
   console.log(`ROI ${rects.length} rectangle(s) → ${roi.every((r) => r.pass) ? 'PASS' : 'FAIL'}`);
 }
-const roiPass = roi.every((r) => r.pass);
+const roiPass = !roiMissing && roi.every((r) => r.pass);
 const pass = framePass && roiPass;
-console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
+console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath || requireRoi ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
 if (jsonOut) {
-  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiPass, pass }, null, 2));
+  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiMissing, roiPass, pass }, null, 2));
 }
 process.exit(pass ? 0 : 1);
