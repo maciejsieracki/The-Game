@@ -1,0 +1,15 @@
+STATUS: FAIL
+DOMAIN: GAME
+TEMAT: R-CLAUDE-TURA-AI-D-A-20261221
+GOAL: Czesc A tury AI jak web (pin 07d2fbd72): pula Nauki AI + zakup jednostek AI za zloto.
+ZMIANY/COMMIT: oceniony 1291d8cec (baza 35c756a29). Diff = 12 plikow, wszystko w allowliscie (engine/src, engine/tests, runs/<ID>/); gra/, renderer, src-tauri, JSON danych nietkniete.
+TESTY (wlasny swiezy worktree, per-target, CARGO_TARGET_DIR prywatny): fmt OK; git diff --check OK; clippy -D warnings (lib + p6_tura_ai_d/a + p6_r7k7c) OK; lib 221 OK; 23 targetow dotykajacych advance_turn/AI (p4_1h, p4_1i6, p4_364, p4_407, p6_kapitulacja, p6_r7k7c*, p6_sesja_ai_c, p6_tura_ai_a/b/c/d (20), p6_unit_replace_l3_state, p6_victory_wiring, p6_wire_war_*, p6_zdobycie_miasta_*, playable_slice, smoke) wszystkie zielone. bridge_contract pominiety (sparse checkout), pelnego 592-targetowego runu nie powtarzalem.
+USTALENIA:
+1. [WADA, parytet ceny] unit_gold_cost (ai_turn_purchase.rs ~l.148) uzywa tylko civ_production_cost_markers (2 markery F-04). Web civBonusyForOwnerId = civMatrixBonusyForCivKey + civProductionCostBonusyForCivKey (main.ts:9842), a civMatrixBonusyForCivKey dodaje marker walka_koszt_rekrutacji_proc (civ-bonuses.ts:~320; realizuje 'ekonomia', cel 'Impi' dla zulusi) czytany przez civRecruitmentDiscount w unitMoneyCost. Zmierzone: Zulusi, Impi: port 14, web (z markerem 0.1) 12 (baza 16). Odchylenie nieudokumentowane w naglowku modulu.
+2. [BRAK BRAMKI Z DISPATCHU] "testy porownawcze z webem dla obu mechanik": dla zakupu brak wektorow z weba (operator sam: NIE_ZMIERZONO). Test gold_price_matches_replace_unit_price_table (p6_tura_ai_d.rs:346) niczego nie porownuje (price>0 i None dla nieznanej) - nazwa wprowadza w blad. Wymagane: wektory z prawdziwego unitProductionItem/unitMoneyCost (jednostki x civ x tempo kosztow x trudnosc, w tym Zulusi/Impi) uruchamiane na kodzie weba z pinu (jak research_pool.json) i/lub test ceny z konkretnymi wartosciami weba.
+3. [NIT] difficulty_science_bonus stosowany do kazdego wlasciciela z ai_owner_list; web daje 0 dla city-state (simplifiedDiplomacyOwners || typCityCopyOwners). ai_owner_list wyklucza tylko kopie typu, wiec simplified_diplomacy_owners niebedacy kopiami (zbior prawdopodobnie pusty w praktyce) dostalby +1/ture (Normal). Dodac bramke is_city_state analogicznie do owner_difficulty w ai_turn_purchase.rs albo uzasadnic w komentarzu (komentarz run_ai_research_selection "city-state spoza ai_owner_list" jest nieprecyzyjny).
+4. [NOTA] Poprawne i zgodne z webem po lekturze: kolejnosc faz bank->badania->domkniecie rekrutacji->decyzje, lancuch bramek purchaseRecruitmentUnit, limit stosu z kolejka, UNIT_POPULATION_COST=0 (miasto-params pin), wektory Nauki (144 scenariusze, odtworzone z kodu weba). Luki udokumentowane przez operatora (brak ekonomii miast => zakup/badania nieaktywne w realnej grze, syncOwnerEra, mergeCompletedAiRecruitment, rezerwa) uznane za poza zakresem.
+BLOKADY: brak
+RUNDY: 1/5
+NASTEPNY KROK: Obrona (naprawa 1-3), potem Final Control
+DEPLOY/PUSH: NIE WYKONANO
