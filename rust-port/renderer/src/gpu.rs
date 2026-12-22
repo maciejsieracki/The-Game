@@ -60,6 +60,7 @@ pub mod objects;
 pub mod offscreen;
 pub mod pick;
 pub mod plates;
+pub mod quality;
 pub mod rivers;
 pub mod session_map;
 pub mod sky;
@@ -99,6 +100,7 @@ pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
     unit_plate_batches,
 };
+pub use quality::QualityEffects;
 pub use rivers::{map_scene_river_batches, river_batches, river_label, RiverFog, RIVER_LABEL};
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
