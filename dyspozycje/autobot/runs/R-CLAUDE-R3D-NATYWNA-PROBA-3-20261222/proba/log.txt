@@ -1,0 +1,19 @@
+2026-12-22T07:06:26.033Z webdriver session 28beb706-8d78-48a9-b27b-f134e38a7922
+2026-12-22T07:06:29.217Z uchwyty webview: ["page-BE0EA577-1DDA-4316-A7C5-BCAE8F043668","page-5CDACAC0-EC7A-49C7-9608-D408DCAD830C"] main=page-5CDACAC0-EC7A-49C7-9608-D408DCAD830C
+2026-12-22T07:06:29.850Z PRZED: {"disabled":false,"view":"3d","text":"2D view"} get_map_view={"ok":{"available":true,"view":"3d","stored":null}} map3d={"mapped":true,"focused":false,"w":1280,"h":800}
+2026-12-22T07:06:30.352Z zrzut 00-przed.png md5=d573ce953e1856879a50dbb221fff424
+2026-12-22T07:06:30.813Z create_session: {"ok":{"contractVersion":1,"requestId":"proba-gpu3d-1","result":{"kind":"state","state":{"params":{"speed":"Normalna","mapDetailQualityLabel":"Średnia","landFractionPercent":30,"mapQuality":"medium","
+2026-12-22T07:06:36.644Z klik -> 2D: przycisk={"disabled":false,"view":"2d","text":"3D view"} map3d={"mapped":false,"focused":false,"w":1280,"h":800}
+2026-12-22T07:06:38.420Z klik -> 3D: przycisk={"disabled":false,"view":"3d","text":"2D view"} map3d={"mapped":true,"focused":false,"w":1280,"h":800}
+2026-12-22T07:06:38.884Z zrzut 01-po-3d.png md5=a669d463f240746a924a7874ca06532a
+2026-12-22T07:06:39.170Z close-sent 2097186
+2026-12-22T07:06:41.014Z po zamknięciu: {"map3d":{"mapped":false,"focused":false,"w":1280,"h":800},"toggle":{"disabled":false,"view":"2d","text":"3D view"},"events":["2d"],"mapView":{"ok":{"available":true,"view":"2d","stored":"2d"}}}
+2026-12-22T07:06:42.803Z klik -> 3D (do wejścia): przycisk={"disabled":false,"view":"3d","text":"2D view"} map3d={"mapped":true,"focused":false,"w":1280,"h":800}
+2026-12-22T07:06:42.833Z webview map3d: tauri://localhost/map3d/index.html __TAURI__=true
+2026-12-22T07:06:43.771Z zrzut 02-przed-wejsciem.png md5=a669d463f240746a924a7874ca06532a
+2026-12-22T07:06:45.630Z drag-done 640 400
+2026-12-22T07:06:47.691Z zrzut 03-po-przeciagnieciu.png md5=334c4186cef9bce18344a17ebaf81371
+2026-12-22T07:06:49.254Z wheel-done 640 400
+2026-12-22T07:06:51.211Z zrzut 04-po-kolku.png md5=6f89ce2f1b939d5f548ea699f82887f1
+2026-12-22T07:06:52.626Z gpu3d_input z input.js: ok=0 err=[]; piksele zmienione: przeciągnięcie=47380 kółko=66578; stat [{"md5":"fffaac19dec8d8a729cb2169c356e967","mean":[65.49,109.04,129.97],"stddev":[9.73,8.24,7.73]},{"md5":"df569bc947e406ecb39aab526adee5de","mean":[65.27,109.11,130.11],"stddev":[8.94,8.35,7.37]},{"md5":"a775f162b8274c99860c7bd720a07fe3","mean":[66.65,110.28,129.79],"stddev":[13.07,12.17,7.55]}]
+2026-12-22T07:06:52.740Z p4: map3d keyDown={"ok":null} keyUp={"ok":null} map3d event.listen={"err":"Command plugin:event|listen not allowed by ACL"} main={"err":"gpu3d: input from window \"main\" rejected"}
