@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-R3D-ZAZNACZENIE-3D-20261222 (3D: OPUS low wszystkie etapy)
+GOAL: podświetlenie heksa (hover i zaznaczenie), ścieżka ruchu i zasięg ruchu jednostki w oknie 3D jak web (pin 07d2fbd72). NAJPIERW: git grep w gra/src za highlight/selection/path/reachable w renderze 3D (scene.ts, overlay*), ustal geometrię, kolory, kolejność rysowania i warunki. Sprawdź, co renderer już ma (rust-port/renderer: overlay/highlight/pick) i co okno (src-tauri/src/gpu3d/scene.rs, runtime.rs) rysuje; wpnij brakujące tak, by stan zaznaczenia/ścieżki z sesji (MAPA-KLIK: heks z kliknięcia) trafiał do klatki.
+DOWÓD: test na sesji 168x120: zaznaczona jednostka → batch podświetlenia + zasięg (liczba heksów zgodna z silnikiem) + ścieżka do celu; piksele w zrzucie offscreen przed/po w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/**, src-tauri/src/gpu3d/**, runs/<ID>/. Silnik tylko do odczytu (jeśli brakuje danych w DTO — opisz jako blokadę).
+BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
