@@ -3,3 +3,7 @@ GOAL: wygładzanie krawędzi i pixelRatio jak web (pin 07d2fbd72: NAJPIERW git g
 DOWÓD: web_compare (rust-port/renderer/tools/web_compare) przed/po — główna reszta różnic to AA krawędzi heksów; oczekiwana poprawa MAE/SSIM; testy AA on/off. Wyniki w runs/<ID>/.
 ALLOWLISTA: rust-port/renderer/**, src-tauri/src/gpu3d/** (tylko powierzchnia/MSAA, unikaj scene.rs — trwa tam scalanie innego tematu), runs/<ID>/.
 BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
+
+## RUNDA 2 (orkiestrator, 2026-12-22)
+BAZA: claude-wip/r3d-aa @ 5150e8b3f (FC PWN r1; ref rust-port-wip/claude-r3d-aa-fc). Integracja na wip fb47ff5e15afffb0ce5f3445386eb1fc32ae0f93: KONFLIKT w rust-port/renderer/tests/gpu_web_compare.rs, tools/web_compare/README.md, render-web.mjs — w międzyczasie weszło R-CLAUDE-R3D-WEB-COMPARE-SCENY (8f8be6819: 6 scen, WEB_COMPARE_SCENE, scene.json, run.sh po scenach).
+GOAL r2: w worktree tematu `git merge --no-ff fb47ff5e15afffb0ce5f3445386eb1fc32ae0f93`, rozwiąż konflikt łącząc oba: sceny (WEB_COMPARE_SCENE) + tryb jakości/MSAA (WEB_COMPARE_QUALITY, WEB_COMPARE_MSAA). Przy okazji popraw nit Evaluatora (wcięcie render-web.mjs:32-35). DOWÓD: run.sh wszystkich 6 scen w medium rc=0 i progi bez zmian; scena units w high z MSAA — czy paski jednostek są widoczne (ustalenie z WEB-COMPARE-SCENY), metryki do runs/<ID>/. Bramki jak r1.
