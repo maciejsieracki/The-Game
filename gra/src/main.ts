@@ -720,7 +720,7 @@ import {
   resolveMapUnitCursor,
   CURSOR_MAP_DEFAULT,
 } from './ui/mapUnitCursor';
-import { isInTerritory, territoryOwnerAt, isPlayerTerritoryHex, cityTerritoryRadius, territoryNodesContentId, axialDistance, fortRingShield, fortRingHasOwnImprovement, fortRingBuildBlockReason, resolveImprovementOwners, setCivTestFortRingOff } from './map/territory';
+import { isInTerritory, territoryOwnerAt, territoryOwnerLookup, isPlayerTerritoryHex, cityTerritoryRadius, territoryNodesContentId, axialDistance, fortRingShield, fortRingHasOwnImprovement, fortRingBuildBlockReason, resolveImprovementOwners, setCivTestFortRingOff } from './map/territory';
 import { isTerritoryHexOwnedBy, isReczneKeyLegal, cityCenterKeys } from './map/territory-work';
 import type { CityNode, TerritoryNode } from './map/territory';
 import type { GameMap } from './types/map';
@@ -2314,6 +2314,8 @@ async function boot(): Promise<void> {
       points: Waypoint[];
       /** Hex coords per segment (points[1..] = pathHexes[0..]). */
       pathHexes: { q: number; r: number }[];
+      /** Number of committed path hexes already merged into explored for live fog rendering. */
+      fogPathRevealedCount: number;
       seg: number;
       t: number;
       /** R-WEB-ARMY-AMBUSH-ACTION-CORE-Q1: heks zasadzki wroga, w ktora wpada ten ruch (po animacji -> bitwa). */
@@ -7260,6 +7262,25 @@ async function boot(): Promise<void> {
      * Klucz = heks + właściciel: zaznaczenie żyje tylko dla stosu, na którym powstało.
      */
     let stackPickState: { key: string; ids: Set<string> } = { key: '', ids: new Set<string>() };
+    let disbandConfirmDialog: HTMLDialogElement | null = null;
+    let disbandConfirmStylesInstalled = false;
+
+    function isDisbandConfirmOpen(): boolean {
+      return disbandConfirmDialog?.open === true;
+    }
+
+    // Capture at window, before document capture handlers and bubbling game shortcuts.
+    // Preserve native modal defaults for Escape, Tab, and button activation only.
+    window.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (!isDisbandConfirmOpen()) return;
+      const target = event.target as Node | null;
+      const targetInDialog = target !== null && disbandConfirmDialog?.contains(target) === true;
+      const keepNativeDefault = event.key === 'Escape'
+        || event.key === 'Tab'
+        || (targetInDialog && (event.key === 'Enter' || event.key === ' '));
+      if (!keepNativeDefault) event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
 
     /**
      * Decyzja 81=A (2026-07-25): etykieta Danina/Podatek DLA TEGO KONKRETNEGO
@@ -14440,7 +14461,7 @@ async function boot(): Promise<void> {
 
     /** Render-only explored (skrót M) — bez mutacji persistent `explored`. */
     function fogExploredForRender(): Set<string> {
-      return exploredSetForRender(explored, ALL_LAND_KEYS, revealAllLand);
+      return exploredSetForRender(exploredForOwner(ME()), ALL_LAND_KEYS, revealAllLand);
     }
 
     /** Po nowej grze: mgła ON, mapa nieodkryta (czarna) — explored rośnie tylko z widoku jednostek/miast. */
@@ -14549,6 +14570,25 @@ async function boot(): Promise<void> {
         const sight = unitSight(u);
         for (const k of visibleDiskKeys(u.q, u.r, sight)) visible.add(k);
       }
+      addNonUnitPlayerVisibleHexes(visible);
+      return visible;
+    }
+
+    /** Live render-only sight override from completed segments, preserving all other sources. */
+    function ownPlayerVisibleHexesWithUnitPositionOverrides(
+      unitPositionOverrides: ReadonlyMap<string, { q: number; r: number }>,
+    ): Set<string> {
+      const visible = new Set<string>();
+      for (const u of units.filter(u => u.ownerId === ME())) {
+        const position = unitPositionOverrides.get(u.id) ?? u;
+        const sight = unitSight(u);
+        for (const k of visibleDiskKeys(position.q, position.r, sight)) visible.add(k);
+      }
+      addNonUnitPlayerVisibleHexes(visible);
+      return visible;
+    }
+
+    function addNonUnitPlayerVisibleHexes(visible: Set<string>): void {
       for (const c of cities.filter(c => c.ownerId === ME())) {
         const kultura = (c as { kultura?: number }).kultura ?? 0;
         const sight = citySightRadius(c.population, kultura);
@@ -14559,7 +14599,41 @@ async function boot(): Promise<void> {
       for (const fs of fortSightSources(fortNodes, ME())) {
         for (const k of visibleDiskKeys(fs.q, fs.r, fs.radius)) visible.add(k);
       }
-      return visible;
+    }
+
+    /**
+     * Enumerate live territory by canonical ownership, including overlap and fort shields.
+     * Candidate disks are restricted to owner nodes; ownerAt decides the winning owner.
+     */
+    function territoryHexesOwnedBy(
+      ownerId: number,
+      nodes: readonly TerritoryNode[],
+      ownerAt: (q: number, r: number) => number | null,
+    ): Set<string> {
+      const candidates = new Set<string>();
+      for (const node of nodes) {
+        if (node.ownerId !== ownerId) continue;
+        const radius = cityTerritoryRadius(node);
+        for (let dq = -radius; dq <= radius; dq++) {
+          const lo = Math.max(-radius, -dq - radius);
+          const hi = Math.min(radius, -dq + radius);
+          for (let dr = lo; dr <= hi; dr++) {
+            const q = node.q + dq;
+            const r = node.r + dr;
+            const key = keyOf(q, r);
+            if (map.hexes[key] !== undefined) candidates.add(key);
+          }
+        }
+      }
+      const owned = new Set<string>();
+      for (const key of candidates) {
+        const comma = key.indexOf(',');
+        if (comma < 0) continue;
+        const q = Number(key.slice(0, comma));
+        const r = Number(key.slice(comma + 1));
+        if (ownerAt(q, r) === ownerId) owned.add(key);
+      }
+      return owned;
     }
 
     /**
@@ -14583,10 +14657,31 @@ async function boot(): Promise<void> {
      * decyzyjna, która na tej podstawie wybiera cele, jest identyczna jak przed tym tematem.
      */
     function currentVisible(): Set<string> {
-      const visible = ownPlayerVisibleHexes();
-      for (const oid of aiOwnerCivMap.keys()) {
-        if (allianceFormalKindBetween(activeDeals, ME(), oid) === null) continue;
-        for (const k of currentVisibleForOwner(oid)) visible.add(k);
+      return completeCurrentVisible(ownPlayerVisibleHexes());
+    }
+
+    /** Live render-only sight override; positions are supplied only for completed movement segments. */
+    function currentVisibleWithUnitPositionOverrides(
+      unitPositionOverrides: ReadonlyMap<string, { q: number; r: number }>,
+    ): Set<string> {
+      return completeCurrentVisible(ownPlayerVisibleHexesWithUnitPositionOverrides(unitPositionOverrides));
+    }
+
+    /** Keep all non-unit sources and alliance/fallback behavior shared between fog refresh paths. */
+    function completeCurrentVisible(visible: Set<string>): Set<string> {
+      const ownerCandidates = new Set<number>(aiOwnerCivMap.keys());
+      for (const ownerId of humanSeats.humanOwnerIds) ownerCandidates.add(ownerId);
+      const viewerId = ME();
+      const alliedOwners = [...ownerCandidates].filter(
+        ownerId => ownerId !== viewerId && allianceFormalKindBetween(activeDeals, viewerId, ownerId) !== null,
+      );
+      if (alliedOwners.length > 0) {
+        const territoryNodes = buildAllTerritoryNodes();
+        const ownerAt = territoryOwnerLookup(territoryNodes);
+        for (const ownerId of alliedOwners) {
+          for (const k of currentSightForOwner(ownerId)) visible.add(k);
+          for (const k of territoryHexesOwnedBy(ownerId, territoryNodes, ownerAt)) visible.add(k);
+        }
       }
       if (visible.size > 0) return visible;
       /* R-HOTSEAT-ETAP5-SWITCH-HUMAN-Q1 runda 2 (Evaluator runda 1, Zarzut #2): fallback
@@ -14634,16 +14729,23 @@ async function boot(): Promise<void> {
      * wywołaniu, więc zerwanie sojuszu (`activeDeals` przestaje zawierać traktat) natychmiast,
      * bez opóźnienia o turę, cofa dodatkową widoczność.
      */
-    function currentVisibleForOwner(ownerId: number): Set<string> {
-      const visible = computePlayerVisibility({
+    function currentSightForOwner(ownerId: number): Set<string> {
+      return computePlayerVisibility({
         map,
         playerUnits: units.filter(u => u.ownerId === ownerId),
         playerCities: cities.filter(c => c.ownerId === ownerId),
         unitSight,
         extraSightSources: fortSightSources(fortNodes, ownerId), // R-WEB-FORT-VISION-FOG-Q1
       });
+    }
+
+    function currentVisibleForOwner(ownerId: number, territoryNodesOverride?: readonly TerritoryNode[]): Set<string> {
+      const visible = currentSightForOwner(ownerId);
       if (!isMe(ownerId) && allianceFormalKindBetween(activeDeals, ME(), ownerId) !== null) {
         for (const k of ownPlayerVisibleHexes()) visible.add(k);
+        const territoryNodes = territoryNodesOverride ?? buildAllTerritoryNodes();
+        const ownerAt = territoryOwnerLookup(territoryNodes);
+        for (const k of territoryHexesOwnedBy(ME(), territoryNodes, ownerAt)) visible.add(k);
       }
       return visible;
     }
@@ -15457,6 +15559,26 @@ async function boot(): Promise<void> {
       }
     }
 
+    function revealPathForOwner(
+      ownerId: number,
+      stack: ReadonlyArray<RuntimeUnit>,
+      pathHexes: ReadonlyArray<{ q: number; r: number }>,
+    ): boolean {
+      if (pathHexes.length === 0 || !isHuman(ownerId)) return false;
+      if (ownerId === HUMAN_OWNER_PRIMARY) {
+        const before = explored.size;
+        revealAlongPathForStack(stack, pathHexes);
+        return explored.size !== before;
+      }
+      const ownerExplored = exploredForOwner(ownerId);
+      const before = ownerExplored.size;
+      for (const su of stack) {
+        if (su.ownerId !== ownerId) continue;
+        addExplored(ownerExplored, computeVisibleAlongPath(pathHexes, map, unitSight(su)));
+      }
+      return ownerExplored.size !== before;
+    }
+
     /**
      * Re-apply fog and unit visibility after any state change.
      * Must NOT be called while gallery is active (gallery drives its own sync).
@@ -15773,6 +15895,15 @@ async function boot(): Promise<void> {
      *  save/load — poza zakresem tej rundy, patrz raport); pełne odseparowanie
      *  na osobne Sety per fotel to runda 2 tego samego tematu. */
     const exploredByHuman: Map<number, Set<string>> = new Map([[HUMAN_OWNER_PRIMARY, explored]]);
+    /** Return the persistent explored set for an owner, creating a private set for later hot-seat seats. */
+    function exploredForOwner(ownerId: number): Set<string> {
+      let ownerExplored = exploredByHuman.get(ownerId);
+      if (!ownerExplored) {
+        ownerExplored = new Set<string>();
+        exploredByHuman.set(ownerId, ownerExplored);
+      }
+      return ownerExplored;
+    }
     /** R-HOTSEAT-ETAP-3-AKCESORY-EKONOMIA-Q1 (scaffold): per-fotel-człowieka stan
      *  ekonomii/badań. Dziś dokładnie jeden wpis, `HUMAN_OWNER_PRIMARY -> player`
      *  — DOSŁOWNIE ten sam obiekt `PlayerState` co istniejący `player` (nie
@@ -25768,6 +25899,7 @@ async function boot(): Promise<void> {
         if (!stillAllied) next = { ...next, status: 'pokoj' };
       }
       setDiploRelation(a, b, next);
+      if (wasAlliance && (a === ME() || b === ME())) refreshFog();
 
       // R-WEB-DIPLO-ZERO-TRUST (fix obrony): podpowiedź „Zerwano traktat" tylko dla zerwań, w których gracz jest stroną
       // (przycisk gracza). Zerwanie AI↔AI nie pokazuje graczowi podpowiedzi z etykietą złej strony; wywołujący AI
@@ -28558,9 +28690,18 @@ async function boot(): Promise<void> {
           || acceptedKind === RodzajTraktatu.UmowaSzlakow
           || acceptedKind === RodzajTraktatu.UmowaWymiany
         );
+        let fogRefreshedForSigning = false;
         if (revealsTerritoryOnSign && (proposerId === 0 || responderId === 0)) {
           const otherOwnerId = proposerId === 0 ? responderId : proposerId;
           addExplored(explored, currentVisibleForOwner(otherOwnerId));
+          refreshFog();
+          fogRefreshedForSigning = true;
+        }
+        if (
+          !fogRefreshedForSigning
+          && (proposerId === ME() || responderId === ME())
+          && allianceFormalKindBetween(activeDeals, proposerId, responderId) !== null
+        ) {
           refreshFog();
         }
         if (
@@ -29709,6 +29850,119 @@ async function boot(): Promise<void> {
       stackPickState = { key: '', ids: new Set<string>() };
     }
 
+    function openDisbandConfirmDialog(u: RuntimeUnit, picked: readonly RuntimeUnit[]): void {
+      if (isDisbandConfirmOpen()) return;
+      const snapshot = {
+        turn,
+        ownerId: ME(),
+        selectedId,
+        stackKey: armyPickKey(u),
+        ids: picked.map(su => su.id),
+      };
+      const opener = document.activeElement as HTMLElement | null;
+      const dialog = document.createElement('dialog');
+      dialog.className = 'civ-disband-confirm-dialog';
+      dialog.setAttribute('aria-labelledby', 'civ-disband-confirm-title');
+      dialog.setAttribute('aria-describedby', 'civ-disband-confirm-detail');
+      const title = document.createElement('h2');
+      title.id = 'civ-disband-confirm-title';
+      title.textContent = 'Rozwiązać zaznaczone jednostki?';
+      const detail = document.createElement('p');
+      detail.id = 'civ-disband-confirm-detail';
+      detail.textContent = 'Rozwiązać ' + formatJednostkiCount(picked.length) + '?';
+      dialog.append(title, detail);
+      if (picked.some(su => su.isGeneral === true)) {
+        const warning = document.createElement('p');
+        warning.className = 'civ-disband-confirm-warning';
+        warning.textContent = 'W zaznaczeniu jest generał/wódz — jego rozwiązanie jest nieodwracalne.';
+        dialog.appendChild(warning);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'civ-disband-confirm-actions';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.dataset.disbandCancel = '';
+      cancel.textContent = 'Anuluj';
+      const confirm = document.createElement('button');
+      confirm.type = 'button';
+      confirm.dataset.disbandConfirm = '';
+      confirm.textContent = 'Rozwiąż';
+      actions.append(cancel, confirm);
+      dialog.appendChild(actions);
+
+      if (!disbandConfirmStylesInstalled) {
+        disbandConfirmStylesInstalled = true;
+        const style = document.createElement('style');
+        style.textContent = `
+.civ-disband-confirm-dialog{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-width:calc(100vw - 32px);margin:auto;
+  padding:24px;color:#f3ead4;background:#191b22;border:1px solid #9a7a3d;border-radius:12px;box-shadow:0 16px 54px rgba(0,0,0,.68);
+  font:16px/1.45 Arial,sans-serif;}
+.civ-disband-confirm-dialog::backdrop{background:rgba(0,0,0,.72);}
+.civ-disband-confirm-dialog h2{margin:0 0 12px;font-size:20px;}
+.civ-disband-confirm-dialog p{margin:8px 0;}
+.civ-disband-confirm-dialog .civ-disband-confirm-warning{padding:10px 12px;color:#ffe0a6;background:rgba(137,63,29,.28);border-left:3px solid #d88d42;}
+.civ-disband-confirm-dialog .civ-disband-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;}
+.civ-disband-confirm-dialog button{min-width:100px;padding:10px 16px;border:1px solid #9a7a3d;border-radius:7px;color:#f3ead4;background:#30333c;font:inherit;cursor:pointer;}
+.civ-disband-confirm-dialog button[data-disband-confirm]{color:#1a1408;background:#e8c46b;font-weight:700;}
+.civ-disband-confirm-dialog button:focus-visible{outline:3px solid #f5dc8c;outline-offset:3px;}
+`;
+        document.head.appendChild(style);
+      }
+
+      let settled = false;
+      let restoreFocusOnClose = true;
+      dialog.addEventListener('close', () => {
+        if (disbandConfirmDialog === dialog) disbandConfirmDialog = null;
+        dialog.remove();
+        if (restoreFocusOnClose && opener?.isConnected) opener.focus({ preventScroll: true });
+      });
+      cancel.addEventListener('click', () => {
+        if (settled || !dialog.open) return;
+        settled = true;
+        dialog.close('cancel');
+      });
+      confirm.addEventListener('click', () => {
+        if (settled || !dialog.open) return;
+        const activeNow = units.find(x => x.id === selectedId);
+        const pickedNow = activeNow ? pickedUnitsOnStack(playerStackAt(activeNow)) : [];
+        const samePickedIds = pickedNow.length === snapshot.ids.length
+          && pickedNow.every((su, i) => su.id === snapshot.ids[i]);
+        const sameContext = turn === snapshot.turn
+          && ME() === snapshot.ownerId
+          && selectedId === snapshot.selectedId
+          && !endTurnInProgress
+          && activeNow !== undefined
+          && armyPickKey(activeNow) === snapshot.stackKey
+          && samePickedIds
+          && snapshot.ids.every(id => {
+            const current = units.find(x => x.id === id);
+            return current !== undefined && isMe(current.ownerId) && armyPickKey(current) === snapshot.stackKey;
+          });
+        if (!sameContext) {
+          settled = true;
+          dialog.close('stale');
+          showHintMessage('Zaznaczenie lub tura zmieniły się — rozwiązanie anulowane.', 3000);
+          return;
+        }
+        settled = true;
+        confirm.disabled = true;
+        restoreFocusOnClose = false;
+        dialog.close('confirm');
+        const ids = [...snapshot.ids];
+        clearUnitPicks();
+        let done = 0;
+        for (const id of ids) {
+          if (disbandPlayerUnit(id)) done++;
+        }
+        showHintMessage('Rozwiązano ' + formatJednostkiCount(done) + ' — rekruty wróciły do puli imperium', 4000);
+        refreshD1bHud();
+      });
+      document.body.appendChild(dialog);
+      disbandConfirmDialog = dialog;
+      dialog.showModal();
+      cancel.focus({ preventScroll: true });
+    }
+
     /**
      * Akcja „Rozwiąż”: bez zaznaczenia — jak dotąd rozwiązuje wybraną jednostkę;
      * z zaznaczeniem — rozwiązuje cały zaznaczony zbiór po potwierdzeniu „Rozwiązać N jednostek?”.
@@ -29719,19 +29973,7 @@ async function boot(): Promise<void> {
         disbandPlayerUnit(u.id);
         return;
       }
-      let msg = 'Rozwiązać ' + formatJednostkiCount(picked.length) + '?';
-      if (picked.some(su => su.isGeneral === true)) {
-        msg += '\nW zaznaczeniu jest generał/wódz — jego rozwiązanie jest nieodwracalne.';
-      }
-      if (!window.confirm(msg)) return;
-      const ids = picked.map(su => su.id);
-      clearUnitPicks();
-      let done = 0;
-      for (const id of ids) {
-        if (disbandPlayerUnit(id)) done++;
-      }
-      showHintMessage('Rozwiązano ' + formatJednostkiCount(done) + ' — rekruty wróciły do puli imperium', 4000);
-      refreshD1bHud();
+      openDisbandConfirmDialog(u, picked);
     }
 
     function buildArmyStackHudStateInner(): ArmyStackHudState | null {
@@ -37614,6 +37856,7 @@ async function boot(): Promise<void> {
         cost,
         points: [startWP, ...stepWPs],
         pathHexes: movePath.map(h => ({ q: h.q, r: h.r })),
+        fogPathRevealedCount: 0,
         seg: 0,
         t: 0,
         ...(ambushHexHit !== undefined ? { ambushHex: ambushHexHit } : {}),
@@ -37859,8 +38102,12 @@ async function boot(): Promise<void> {
       let campDestroyed = false;
       if (result.movePath.length > 0) {
         // P-MGLA-ODKRYCIE-WZDLUZ-SCIEZKI-Q1: mgla wzdluz calej sciezki (jak w renderLoop).
-        for (const su of stack) {
-          addExplored(explored, computeVisibleAlongPath(result.movePath, map, unitSight(su)));
+        if (humanOwnerId === HUMAN_OWNER_PRIMARY) {
+          for (const su of stack) {
+            addExplored(explored, computeVisibleAlongPath(result.movePath, map, unitSight(su)));
+          }
+        } else {
+          revealPathForOwner(humanOwnerId, stack, result.movePath);
         }
         // R-HOTSEAT-USTAWIENIA-KOPIOWANE-Q1: zakres tego tematu to ownerDefault*/skarbiec-
         // DEFAULTS (podzial pracy/podatkow/handlu/racji + odczyt skarbca w panelach), NIE
@@ -40965,7 +41212,7 @@ async function boot(): Promise<void> {
       // przemieszczenie wieloheksowe -- odkrycie mgly gracza wzdluz drogi (heks bitwy -> cel).
       for (const rid of postBattleRes.retreatedTwoHexIds) {
         const ru = units.find(x => String(x.id) === rid);
-        if (ru && ru.ownerId === ME()) revealAlongPathForStack([ru], [{ q: battleQ, r: battleR }, { q: ru.q, r: ru.r }]);
+        if (ru && ru.ownerId === ME()) revealPathForOwner(ru.ownerId, [ru], [{ q: battleQ, r: battleR }, { q: ru.q, r: ru.r }]);
       }
       // R-WEB-ELIMINATION-SCREEN-SPECTACULAR-Q1: straty obu stron do kronik (atrybucja per
       // właściciel). Polegli = jednostki rosteru, których nie ma już w `units`. Wirtualna
@@ -51269,8 +51516,12 @@ async function boot(): Promise<void> {
             // checkBarbCampDestructionAlongPath ponizej -- mgla odkrywa sciezke, zanim nagrody/
             // zniszczenia wzdluz tej samej sciezki sa liczone.
             if (anim.pathHexes.length > 0) {
-              for (const su of stack) {
-                addExplored(explored, computeVisibleAlongPath(anim.pathHexes, map, unitSight(su)));
+              if (humanOwnerId === HUMAN_OWNER_PRIMARY) {
+                for (const su of stack) {
+                  addExplored(explored, computeVisibleAlongPath(anim.pathHexes, map, unitSight(su)));
+                }
+              } else {
+              revealPathForOwner(humanOwnerId, stack, anim.pathHexes);
               }
             }
             deductStackRuchLeft(stack, anim.cost);
@@ -51306,7 +51557,7 @@ async function boot(): Promise<void> {
           const scoutExplore = runScoutsAutoExplore(
             units,
             map,
-            explored,
+            exploredForOwner(humanOwnerId),
             humanOwnerId,
             unitSight,
             gameStreamRng(_gameSeed, turn, 'scout-auto-explore', humanOwnerId),
@@ -51324,7 +51575,11 @@ async function boot(): Promise<void> {
               // heksu w tym haku jest rownowazne odkryciu wzdluz calej sciezki — i jest
               // jedynym wpieciem osiagalnym z main.ts (scout-auto-explore.ts jest poza
               // allowlista tematu).
-              revealAlongPathForStack([u], [{ q: u.q, r: u.r }]);
+              if (humanOwnerId === HUMAN_OWNER_PRIMARY) {
+                revealAlongPathForStack([u], [{ q: u.q, r: u.r }]);
+              } else {
+                revealPathForOwner(humanOwnerId, [u], [{ q: u.q, r: u.r }]);
+              }
               if (u.ownerId === humanOwnerId) {
                 if (checkVillageRewardAt(u.q, u.r)) scoutHutCollected = true;
               }
@@ -51743,6 +51998,37 @@ async function boot(): Promise<void> {
           anim.seg++;
         }
 
+        // Reveal only path points whose animation segments have completed. A frame may
+        // cross several segments; merge them together and touch the fog renderer once.
+        // The full path is still committed at move completion/end-turn snap below, so
+        // persistent memory never depends on RAF delivery or animation finishing.
+        const completedPathCount = Math.min(anim.seg, anim.pathHexes.length);
+        if (completedPathCount > anim.fogPathRevealedCount) {
+          const movedUnit = units.find(x => x.id === anim!.id);
+          const movedStack = anim.movingStackIds
+            .map(sid => units.find(x => x.id === sid))
+            .filter((su): su is RuntimeUnit => su != null);
+          const newlyTraversed = anim.pathHexes.slice(anim.fogPathRevealedCount, completedPathCount);
+          const ownerId = movedUnit?.ownerId;
+          if (ownerId !== undefined) revealPathForOwner(ownerId, movedStack, newlyTraversed);
+          anim.fogPathRevealedCount = completedPathCount;
+          if (ownerId === ME() && fogOn) {
+            // Replace the moving stack's stale stored positions with its latest
+            // completed path point. All other units, cities, forts, and allied
+            // sources still come from currentVisible; no uncompleted route is read.
+            const livePosition = anim.pathHexes[completedPathCount - 1];
+            if (livePosition) {
+              const livePositions = new Map<string, { q: number; r: number }>();
+              for (const su of movedStack) livePositions.set(su.id, livePosition);
+              const vis = currentVisibleWithUnitPositionOverrides(livePositions);
+              setFog(vis, fogExploredForRender(), {
+                landReveal: revealAllLand,
+                riverRevealKeys: startRevealKeysForRiverFog(),
+              });
+            }
+          }
+        }
+
         const lastSeg = anim.points.length - 2; // index of the final segment
 
         if (anim.seg >= lastSeg && anim.t >= 1) {
@@ -51798,8 +52084,12 @@ async function boot(): Promise<void> {
           if (u) {
             if (pathHexes.length > 0) {
               // P-MGLA-ODKRYCIE-WZDLUZ-SCIEZKI-Q1: mgla wzdluz calej sciezki.
-              for (const su of stack) {
-                addExplored(explored, computeVisibleAlongPath(pathHexes, map, unitSight(su)));
+              if (u.ownerId === HUMAN_OWNER_PRIMARY) {
+                for (const su of stack) {
+                  addExplored(explored, computeVisibleAlongPath(pathHexes, map, unitSight(su)));
+                }
+              } else {
+                revealPathForOwner(u.ownerId, stack, pathHexes);
               }
               if (isMe(u.ownerId)) hutCollected = checkVillageRewardsAlongPath(pathHexes);
               campDestroyed = checkBarbCampDestructionAlongPath(pathHexes);
@@ -54269,6 +54559,25 @@ async function boot(): Promise<void> {
       // Zapis bez wpisu gracza 0 w `gracze[]` nie powinien się zdarzyć (v3 zawsze
       // go pisze), ale broniamy się defensywnie zamiast zakładać poprawność JSON-a.
       if (!playerStateByHuman.has(HUMAN_OWNER_PRIMARY)) playerStateByHuman.set(HUMAN_OWNER_PRIMARY, player);
+      // R-SCOUT-MOVE-DOUBLING-Q1: idempotent migration for persisted Scouts
+      // whose saved world movement is exactly the old units.json value (3) at
+      // the saved world pace. Keep current-turn movement at the same fraction,
+      // including zero. Custom movement and other unit types are untouched.
+      {
+        const pace = player.ruchSwiataPace ?? 'krotki';
+        const oldScoutMove = applyRuchSwiataPace(3, pace);
+        const newScoutMove = applyRuchSwiataPace(normFieldVal(lookupUnitDef('Zwiadowca')['Ruch'], 2), pace);
+        if (Number.isFinite(oldScoutMove) && Number.isFinite(newScoutMove) && newScoutMove > oldScoutMove) {
+          for (const unit of units) {
+            if (unit.typeId !== 'Zwiadowca' || unit.ruch !== oldScoutMove) continue;
+            const oldMoveLeft = unit.ruchLeft;
+            unit.ruch = newScoutMove;
+            if (typeof oldMoveLeft === 'number' && Number.isFinite(oldMoveLeft)) {
+              unit.ruchLeft = Math.round(oldMoveLeft * newScoutMove / oldScoutMove);
+            }
+          }
+        }
+      }
       overlayDepositEra = player.era;
       // R-WEB-DIPLO-TRADE-PRICE-ERA-MULT-Q1: wczytany zapis ustawia epokę handlu od razu (nie dopiero po reconcile).
       syncDiplomacyTradeEra();

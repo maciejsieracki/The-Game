@@ -16,7 +16,8 @@
     "robotnik": "unit-worker",
     "osadnik": "unit-worker",
     "katapulta": "unit-siege",
-    "taran": "unit-siege",
+    "taran": "unit-taran",
+    "taran okuty": "unit-taran",
     "super-jednostka": "unit-elite",
     "gwardia": "unit-elite",
     "_default": "unit-default"

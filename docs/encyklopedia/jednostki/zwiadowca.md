@@ -27,7 +27,8 @@ Zwiadowca to jednostka typu **Wsparcie** z epoki **Kamień**. Dostępna wielu cy
 - **Koszt:** 8 ¤, 1 mieszkańców
 - **Tech:** brak (poza epoką)
 - **Utrzymanie:** 1 ¤/t, 1 żywności/t
-- **Ruch:** 3 (mapa) / 5 (bitwa)
+- **Ruch:** 6 (mapa, wartość bazowa przed tempem świata) / 5 (bitwa)
+- **Widok pola:** 10 heksów
 - **Siła w polu:** 6
 ### Countery i taktyka
 - Słabsza od strony: masowe dystansowce z tyłu
@@ -46,7 +47,7 @@ Zwiadowca to jednostka typu **Wsparcie** z epoki **Kamień**. Dostępna wielu cy
 
 **Siła w polu:** **6** — porównaj z **Wojownikiem (~27)** lub **Wojownikiem z mieczem (~39)** na tym samym terenie.
 
-**Ruch 3** na mapie: z miasta A do B (3 heksy lasu) ≈ **3** tur marszu lub mniej na drodze.
+**Ruch 6** na mapie to wartość bazowa przed globalnym tempem ruchu; rzeczywisty zasięg marszu zależy też od wybranego tempa i kosztów terenu. **Widok pola wynosi 10 heksów.**
 
 **Kiedy opłaca się:** Podstawowa jednostka linii frontu — tania, ale wymaga liczebności.
 

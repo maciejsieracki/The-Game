@@ -83,13 +83,13 @@ Czytaj **rozpiskę plusów i minusów** w panelu — naprawiaj największy minus
 
 ### 8.1. Zasięg wzroku jednostki
 
-Większość jednostek widzi **3 heksy** wokół pozycji. **Zwiadowca** — minimum **5 heksów** (dłuższe odkrywanie). Wzrok liczy się od miejsca, gdzie jednostka **skończyła** ruch w tej turze.
+Większość jednostek widzi **3 heksy** wokół pozycji. **Zwiadowca** — **10 heksów** (dłuższe odkrywanie). Wzrok liczy się od miejsca, gdzie jednostka **skończyła** ruch w tej turze.
 
 ### 8.2. Odkrywanie terenu
 
 Heksy **poza** zasięgiem wzroku są w **mgle** — ciemne lub ukryte. Ruch jednostki **odkrywa** heksy na trasie. Raz odkryte obszary zwykle pozostają widoczne na mapie (bez wroga na polu — szczegóły zależą od buildu v1.0).
 
-**Zasięg mgły ≈ zasięg ruchu** — im dalej dojedziesz, tym więcej świata poznasz.
+Dla większości jednostek zasięg mgły jest zbliżony do ruchu. Zwiadowca widzi **10 heksów**, więcej niż jego bazowy ruch na mapie (**6**).
 
 ### 8.3. Terytorium miasta a widoczność
 

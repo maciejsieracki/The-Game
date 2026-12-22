@@ -306,10 +306,10 @@
     "Atak": 0,
     "Uderzenie": 2,
     "Obrona": 2,
-    "Ruch": 3,
+    "Ruch": 6,
     "Ruch w bitwie (heksy)": 5,
     "Próg dezercji (% health)": 0.6,
-    "Widok pola": 5,
+    "Widok pola": 10,
     "Atak dystansowy": 0,
     "Zasięg ataku (hex)": "—",
     "Ilość pocisków": "—",
@@ -351,12 +351,12 @@
     "Opis": "Szybka jednostka zwiadowcza do eksploracji terenu, bez znaczących zdolności bojowych.",
     "Top3": [
       {
-        "tytul": "Widok pola 5",
-        "tekst": "Najszersze pole widzenia wśród jednostek tej partii, idealne do odkrywania mapy i wykrywania wroga z daleka."
+        "tytul": "Widok pola 10",
+        "tekst": "Najszersze pole widzenia wśród jednostek tej partii (10 hex), idealne do odkrywania mapy i wykrywania wroga z daleka."
       },
       {
-        "tytul": "Ruch 3 (5 w bitwie)",
-        "tekst": "Zwiadowca ma Ruch 3, a jego ruch w bitwie wynosi 5."
+        "tytul": "Ruch 6 (5 w bitwie)",
+        "tekst": "Zwiadowca ma Ruch 6 na mapie świata, a jego ruch w bitwie pozostaje równy 5."
       },
       {
         "tytul": "Brak zdolności bojowych",
@@ -3053,8 +3053,8 @@
         "tekst": "Karta pokazuje bazowy Atak 7, obrażenia broni 5 i Obronę 2; modyfikatory jednostki są odrębne."
       },
       {
-        "tytul": "Niższe Health (44) niż Gaesatae (110)",
-        "tekst": "Mimo identycznych statystyk walki jest znacznie mniej wytrzymała niż bliźniaczo uzbrojona Gaesatae."
+        "tytul": "Soldurii 44 HP; Gaesatae 22 HP",
+        "tekst": "W danych bazowych Soldurii ma 44 HP, a Gaesatae 22 HP."
       },
       {
         "tytul": "Zastępuje podstawowego Wojownika",
@@ -3130,8 +3130,8 @@
         "tekst": "Zadaje o 50% więcej obrażeń jednostkom dystansowym i procarzom — identyczne bonusy ma tylko Konnica lancowa asyryjska."
       },
       {
-        "tytul": "Obrona zaledwie 2",
-        "tekst": "Niska Obrona sprawia, że jest krucha przy kontrataku — sprawdza się w uderzeniu z zaskoczenia, nie w długim starciu."
+        "tytul": "Obrona silnika 6; pancerz 4",
+        "tekst": "Silnikowa statystyka obrony wynosi 6, a pancerz 4; pola legacy Obrona i Pancerz mają odpowiednio 4 i 2."
       }
     ]
   },

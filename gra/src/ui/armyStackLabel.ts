@@ -28,8 +28,17 @@ export function sortArmyStackGeneralsFirst<T extends { commanderTitle?: ArmyComm
     ...cards.filter(c => c.commanderTitle !== undefined),
     ...cards.filter(c => c.commanderTitle === undefined),
   ];
-  return sortNonCombatLast(
+  const withNonCombatLast = sortNonCombatLast(
     ordered,
     c => c.commanderTitle === undefined && c.name !== undefined && isNonCombatTypeName(c.name),
   );
+  const isTaran = (c: T) => {
+    const typeId = c.name?.trim().toLowerCase();
+    return typeId === 'taran' || typeId === 'taran okuty';
+  };
+  // Oba typy tarana są na końcu, zachowując kolejność wzajemną i istniejący wybór kart.
+  return [
+    ...withNonCombatLast.filter(c => !isTaran(c)),
+    ...withNonCombatLast.filter(isTaran),
+  ];
 }

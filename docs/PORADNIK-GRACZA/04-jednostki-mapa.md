@@ -17,7 +17,7 @@ Po kliknięciu jednostki na mapie (lub skrócie **H**, jeśli dostępny w buildz
 |------|------------|
 | **Ruch** | Ile heksów (punktów ruchu) zużyjesz w tej turze |
 | **Atak** | Skrócona siła uderzenia w walce — pełna mechanika w Części X |
-| **Widok** | Zasięg odkrywania mgły (domyślnie 3; zwiadowca min. 5) |
+| **Widok** | Zasięg odkrywania mgły (domyślnie 3; zwiadowca 10) |
 | **Utrzymanie** | Koszt w **złocie** co turę ze skarbca państwa |
 | **Morale** | Wpływ na walkę (jeśli widoczne w v1.0) |
 

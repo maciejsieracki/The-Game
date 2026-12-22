@@ -174,6 +174,10 @@ export function buildingIconSvg(def: BuildingDef | undefined, buildingId?: strin
 
 function unitCategoryKey(u: UnitDef | undefined, id?: string, isSuper?: boolean): string {
   if (isSuper) return 'super-jednostka';
+  const exactName = String(u?.Jednostka ?? id ?? '').trim().toLowerCase();
+  // Taran i Taran okuty mają osobną sylwetkę; sprawdzaj jawny typ przed
+  // kategorią zbiorczą „obleznicza”, żeby nie zmieniać mapowania katapulty.
+  if (exactName === 'taran' || exactName === 'taran okuty' || exactName === 'katapulta') return exactName;
   const cat = categoryOf(u?.Jednostka ?? id ?? '', u?.['Rola (linia)'] ?? '', !!isSuper, u?.['Typ']);
   return cat;
 }

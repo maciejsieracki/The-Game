@@ -171,7 +171,7 @@ Utrzymanie **1** ¤/t × **10** tur = **10** ¤ — uwzględnij w bilansie skarb
 
 ### Zwiadowca
 
-**Zwiadowca** — wsparcie, typ **Civilian**. Rekrutacja: **8** ¤ i **1** mieszkańców. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **3** heksów. Klasa: **Standardowa**. Moc w polu: **3.5**.
+**Zwiadowca** — wsparcie, typ **Civilian**. Rekrutacja: **8** ¤ i **1** mieszkańców. Utrzymanie **1** ¤/turę, **1** żywności/turę. Ruch na mapie: **6** heksów (wartość bazowa przed tempem świata); widok pola: **10** heksów. Klasa: **Standardowa**. Moc w polu: **3.5**.
 
 
 ### Przykład liczbowy
