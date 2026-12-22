@@ -2284,14 +2284,14 @@ impl PlayableGame {
             unit.selected = false;
             unit.movement = unit.movement_max;
         }
-        // Web `main.ts:38147`: units locked on a siege keep zero movement; a lock without a siege is stale
-        // (web `healInconsistentUnits` drops it before the reset).
-        let (locked, besieged) = (&self.state.oblega_city_by_unit, &self.state.oblegane);
+        // Web `main.ts:38141-38147`: `healInconsistentUnits` drops the lock of a siege that is over, then units
+        // locked on a siege keep zero movement.
+        let besieged = &self.state.oblegane;
+        self.state
+            .oblega_city_by_unit
+            .retain(|_, city| besieged.contains(city));
         for unit in &mut self.state.units {
-            if locked
-                .get(&unit.id)
-                .is_some_and(|city| besieged.contains(city))
-            {
+            if self.state.oblega_city_by_unit.contains_key(&unit.id) {
                 unit.movement = MovementPoints::new(0.0);
             }
         }

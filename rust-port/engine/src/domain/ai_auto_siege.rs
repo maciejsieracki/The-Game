@@ -1,20 +1,26 @@
-//! R-CLAUDE-TURA-AI-D-B3-20261222: sieges after the AI loop (web `scanAutoSiegesAfterAiTurn`).
+//! R-CLAUDE-TURA-AI-D-B3-20261222: AI sieges: start after the AI loop (web `scanAutoSiegesAfterAiTurn`) and the
+//! new decision in every turn of a running siege (web `maybeAiAssaultAfterMachines`).
 //!
 //! Web source (pin `07d2fbd72`, `gra/src/main.ts`): `validateActiveSieges` (`:18019`), `scanAutoSiegesAfterAiTurn`
 //! (`:18040`, run after the owner loop), `startMapSiege` / `commitBesiege` (`:17977`, `:17902`),
-//! `buildAiSiegeEngine` (`:18279`, gates of `siege-engine-build.ts`), `executeSilentSiegeStorm` (`:36730`).
+//! `buildAiSiegeEngine` (`:18279`, gates of `siege-engine-build.ts`), `executeSilentSiegeStorm` (`:36730`),
+//! `maybeAiAssaultAfterMachines` (`:18126`, called by the siege tick `:38870-38873`, see
+//! [`crate::domain::siege_surrender::run_siege_turn`]).
 //! An AI never moves onto a foreign walled city (`executeAiCityMove` rejects the move); it takes such a city by
 //! standing next to it, which this scan turns into a siege or a storm.
 //!
 //! ## Deviations (documented, not hidden)
 //! 1. Silent storm with a siege engine against a defended city (`finishSiegeStormBattle`: auto battle, losses,
-//!    retreat, capture) is not ported: the siege is started instead (web falls back the same way when the storm
-//!    fails) and reported as [`AutoSiegeOutcome::StormDeferred`].
+//!    retreat, capture) is not ported: the siege is started (or, in a running siege, goes on) and the result is
+//!    [`AutoSiegeOutcome::StormDeferred`]. Web would fight the battle in that turn; here only starvation can take
+//!    a defended city.
 //! 2. An AI-AI capture without battle returns the D-ZMA-7 error of `apply_storm_capture`; the siege is started
-//!    instead. Starvation capitulation works for both.
+//!    or goes on instead. Starvation capitulation works for both.
 //! 3. A siege without a recorded besieger (imported saves) is left alone: web ends it, but the port cannot tell
 //!    it from a web `siegeBesiegerByCity` entry it never stored.
 //! 4. Barbarians are not units of the session state, so they never besiege here.
+//! 5. `siegeTurnByCity` of an imported web save stays raw in `war.opaque` (web city ids): the typed counter of
+//!    such a siege starts at 1 on its first tick.
 
 use std::collections::BTreeSet;
 
@@ -48,9 +54,10 @@ use crate::domain::siege_battle_apply::{
 };
 use crate::domain::siege_engine_build::{
     is_siege_engine_def, siege_engine_build_option, ArmyUnit, SiegeEngineBuildContext,
-    SiegeEngineUnitDef,
+    SiegeEngineUnitDef, TurnState,
 };
 use crate::domain::siege_nearby_lock::{besiege_lock_targets, LockUnit};
+use crate::domain::siege_surrender::SiegeEngineBuilds;
 use crate::domain::turn_war_inputs::HUMAN_OWNER_ID;
 use crate::domain::unit_health::heal_max_hp;
 use crate::domain::{CityId, PlayerId, UnitId};
@@ -66,8 +73,10 @@ pub enum AutoSiegeOutcome {
     BesiegedWithEngine,
     /// Undefended city taken by the storm.
     Captured,
-    /// Storm against defenders not ported: siege started instead (deviation 1 and 2).
+    /// Storm against defenders not ported: siege started or continued instead (deviation 1 and 2).
     StormDeferred,
+    /// Running siege lifted because the sides are no longer at war (`executeSilentSiegeStorm`).
+    Lifted,
 }
 
 /// One candidate of the scan.
@@ -184,6 +193,7 @@ fn start_map_siege(state: &mut PlayableState, city_id: CityId, besieger: PlayerI
     fields.oblegajacy_owner_id = Some(besieger);
     fields.siege_capitulation_pending = false;
     fields.siege_starve_start_max_hp = None;
+    fields.siege_turn = 1;
     let lock: Vec<LockUnit> = state
         .units
         .iter()
@@ -378,19 +388,48 @@ fn silent_storm(
     }
 }
 
-/// Web `siegeEngineArmy`: the units locked on the siege of `city_id`.
+/// Web `siegeEngineArmy`: the units locked on the siege of `city_id`; without any, every unit of the besieger
+/// next to the city (session units have no stack group).
 fn engine_army(state: &PlayableState, city_id: CityId, besieger: PlayerId) -> Vec<&PlayableUnit> {
-    state
+    let locked: Vec<&PlayableUnit> = state
         .units
         .iter()
         .filter(|u| {
             u.owner_id == besieger && state.oblega_city_by_unit.get(&u.id) == Some(&city_id)
         })
+        .collect();
+    if !locked.is_empty() {
+        return locked;
+    }
+    state
+        .units
+        .iter()
+        .filter(|u| u.owner_id == besieger && is_next_to_city(state, u, city_id))
         .collect()
+}
+
+fn is_next_to_city(state: &PlayableState, unit: &PlayableUnit, city_id: CityId) -> bool {
+    state.cities.iter().any(|c| {
+        c.id == city_id
+            && crate::domain::pathfinding::ruch_jednostek::hex_distance(
+                i32::from(unit.position.x()),
+                i32::from(unit.position.y()),
+                i32::from(c.position.x()),
+                i32::from(c.position.y()),
+            ) == 1
+    })
 }
 
 /// Web `buildAiSiegeEngine` + `buildSiegeEngine`: the first allowed engine is bought and joins the siege.
 fn build_ai_siege_engine(state: &mut PlayableState, city_id: CityId, besieger: PlayerId) -> bool {
+    let Some(city_owner) = state
+        .cities
+        .iter()
+        .find(|c| c.id == city_id)
+        .map(|c| c.owner_id)
+    else {
+        return false;
+    };
     let army = engine_army(state, city_id, besieger);
     let Some(anchor_position) = army.first().map(|u| u.position) else {
         return false;
@@ -410,13 +449,23 @@ fn build_ai_siege_engine(state: &mut PlayableState, city_id: CityId, besieger: P
         .unwrap_or_default();
     let treasury = owner_treasury(state, besieger);
     let stock = owner_stock(state, besieger);
+    let builds = state
+        .siege_city
+        .get(&city_id)
+        .and_then(|f| f.siege_engine_builds_this_turn);
+    let built_this_turn = builds
+        .filter(|b| b.turn == state.turn)
+        .map_or(0, |b| b.count);
     let context = SiegeEngineBuildContext {
         active_siege: state.oblegane.contains(&city_id),
-        at_war: true,
+        at_war: at_war(state, owner_raw(besieger), owner_raw(city_owner)),
         owner_id: owner_raw(besieger),
         turn: i64::from(state.turn),
         army: &members,
-        turn_state: None,
+        turn_state: builds.map(|b| TurnState {
+            turn: i64::from(b.turn),
+            count: f64::from(b.count),
+        }),
         unlocked_techs: &unlocked,
         treasury,
         stock: &stock,
@@ -447,6 +496,15 @@ fn build_ai_siege_engine(state: &mut PlayableState, city_id: CityId, besieger: P
         .ai_treasury_by_owner
         .insert(besieger.get(), treasury - cost_money);
     deduct_owner_stock(state, besieger, &cost_stock);
+    let turn = state.turn;
+    state
+        .siege_city
+        .entry(city_id)
+        .or_default()
+        .siege_engine_builds_this_turn = Some(SiegeEngineBuilds {
+        turn,
+        count: built_this_turn.saturating_add(1),
+    });
     let id = UnitId::new(state.units.iter().map(|u| u.id.get()).max().unwrap_or(0) + 1);
     let movement = MovementPoints::new(recruited_unit_movement(
         &type_id,
@@ -470,6 +528,74 @@ fn build_ai_siege_engine(state: &mut PlayableState, city_id: CityId, besieger: P
     );
     state.oblega_city_by_unit.insert(id, city_id);
     true
+}
+
+/// Web `maybeAiAssaultAfterMachines(city, siegeTurn)` (`main.ts:18126-18152`): an AI besieger decides again in a
+/// running siege. `siege_build` buys one engine, `assault` runs the silent storm, the other stances wait. `None`
+/// when there is no AI besieger with a unit next to the city.
+pub fn ai_siege_turn(
+    state: &mut PlayableState,
+    city_id: CityId,
+    siege_turn: u32,
+) -> Option<AutoSiegeEntry> {
+    if !state.oblegane.contains(&city_id) {
+        return None;
+    }
+    let besieger = state.siege_city.get(&city_id)?.oblegajacy_owner_id?;
+    let city = gate_city(state, city_id)?;
+    if owner_raw(besieger) == HUMAN_OWNER_ID || web_owner(besieger) == city.owner_id {
+        return None;
+    }
+    let anchor_id = state
+        .units
+        .iter()
+        .find(|u| u.owner_id == besieger && is_next_to_city(state, u, city_id))?
+        .id
+        .get();
+    let inputs = siege_inputs_with_deals(state, city_id.get(), None).ok()?;
+    let anchor = inputs
+        .units
+        .iter()
+        .find(|u| u.id == anchor_id.to_string())?;
+    let atk_roster = attack_roster(&inputs, anchor);
+    let army: Vec<SiegeStrengthUnit> = atk_roster
+        .iter()
+        .filter_map(|u| strength_unit(state, &u.id))
+        .collect();
+    let defence = defence_city(state, city_id)?;
+    let machines_ready = state
+        .siege_machines_ready
+        .get(&city_id)
+        .map_or(0, |ready| u32::try_from(ready.len()).unwrap_or(u32::MAX));
+    let stance = decide_ai_siege_stance(&army, &defence, siege_turn, machines_ready).stance;
+    let outcome = match stance {
+        AiSiegeStance::SiegeBuild => {
+            if build_ai_siege_engine(state, city_id, besieger) {
+                AutoSiegeOutcome::BesiegedWithEngine
+            } else {
+                AutoSiegeOutcome::Besieged
+            }
+        }
+        // Web `classifyCityAttack`: only a walled city is a siege.
+        AiSiegeStance::Assault if city.ma_mur => {
+            if at_war(state, owner_raw(besieger), state_owner(city.owner_id)) {
+                silent_storm(state, city_id, anchor_id, &inputs, &atk_roster)
+                    .unwrap_or(AutoSiegeOutcome::StormDeferred)
+            } else {
+                end_map_siege_state(state, city_id);
+                AutoSiegeOutcome::Lifted
+            }
+        }
+        AiSiegeStance::Assault | AiSiegeStance::SiegeStarve | AiSiegeStance::Retreat => {
+            AutoSiegeOutcome::Besieged
+        }
+    };
+    Some(AutoSiegeEntry {
+        city_id: city_id.get(),
+        besieger: besieger.get(),
+        stance,
+        outcome,
+    })
 }
 
 /// Web `scanAutoSiegesAfterAiTurn`: validate active sieges, then every walled city with an enemy unit next to

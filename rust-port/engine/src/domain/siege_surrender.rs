@@ -58,6 +58,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::data::units_combat::parse_units;
+use crate::domain::ai_auto_siege::{ai_siege_turn, AutoSiegeEntry};
 use crate::domain::city_capture_apply::{apply_siege_capitulation, SiegeCapitulation};
 use crate::domain::city_growth::p6_7a::{empire_food::build_empire_food_params, GameDifficulty};
 use crate::domain::playable::PlayableState;
@@ -256,6 +257,24 @@ pub struct PlayableCitySiege {
     /// Web `city.magazynZywnosci` jako liczba (`None` = brak pola; `getCityFood` = `max(0, v)` albo 0).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub magazyn_zywnosci: Option<f64>,
+    /// Web `siegeTurnByCity.get(city.id) ?? 0`: 1 at `startMapSiege`, +1 per siege tick, dropped by `endMapSiege`.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub siege_turn: u32,
+    /// Web `city.siegeEngineBuildsThisTurn` (per-turn engine quota; a city field, so `endMapSiege` keeps it).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub siege_engine_builds_this_turn: Option<SiegeEngineBuilds>,
+}
+
+/// Web `SiegeEngineTurnState` as stored on the city.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SiegeEngineBuilds {
+    pub turn: u32,
+    pub count: u32,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 impl Eq for PlayableCitySiege {}
@@ -272,6 +291,7 @@ impl PlayableCitySiege {
         self.oblegajacy_owner_id = None;
         self.siege_capitulation_pending = false;
         self.siege_starve_start_max_hp = None;
+        self.siege_turn = 0;
     }
 }
 
@@ -297,6 +317,9 @@ pub struct SiegeTickEntry {
     pub destroyed_unit_ids: Vec<u64>,
     /// Wynik `resolveSiegeSurrender`, gdy wywolane.
     pub capitulation: Option<SiegeCapitulation>,
+    /// Decision of the AI besieger in this tick (web `maybeAiAssaultAfterMachines`); `None` when the siege
+    /// ended, the besieger is the human or no besieger unit stands next to the city.
+    pub ai_decision: Option<AutoSiegeEntry>,
 }
 
 /// Raport ticka oblezenia (`advance_turn`, faza Economy).
@@ -463,8 +486,11 @@ fn apply_attrition(
 /// Decyzje (raport `01-operator-r1.md`): D-KAP-2 zapas = `getCityFood` (Rust nie wykonuje ticka ekonomii, wiec
 /// `tick.obleganyGlod` = false i `tick.magazynPoTurze` = `undefined`); D-KAP-5 pola oblezenia miasta, ktore nie jest juz
 /// oblegane (oblezenie zakonczone sciezka bez [`PlayableCitySiege::end_siege`], np. `validate_storm_siege`), sa
-/// gaszone na starcie ticka tak, jak zrobilby to `endMapSiege` pinu. `siegeTurnByCity`, `tickSiegeMachinesForCity`,
-/// `maybeAiAssaultAfterMachines` i panel UI: poza zakresem (raport, dlugi).
+/// gaszone na starcie ticka tak, jak zrobilby to `endMapSiege` pinu. `tickSiegeMachinesForCity` (cancels the unpaid
+/// legacy queue, which the state does not hold) and the UI panel: out of scope.
+///
+/// For every city still besieged after the starvation step the siege counter advances and an AI besieger decides
+/// again (web `main.ts:38870-38873`: `siegeTurnByCity`, [`ai_siege_turn`]).
 ///
 /// Blad kapitulacji (D-KAP-3 r2, semantyka pinu `try/catch` bloku N3, `main.ts:38809-38872`): petla miast konczy sie
 /// na miescie z bledem, miasta przetworzone wczesniej (i atrycja/start glodu tego miasta) ZOSTAJA, a skutki samej
@@ -565,12 +591,22 @@ pub fn run_siege_turn(state: &mut PlayableState) -> SiegeTickReport {
             SurrenderTickAction::CapitulationPhase(CapitulationAction::Hold)
             | SurrenderTickAction::None => None,
         };
+        // Web `main.ts:38870-38873`; a pin exception in the capitulation skips these lines too.
+        let ai_decision = if failed.is_none() && state.oblegane.contains(&cid) {
+            let fields = state.siege_city.entry(cid).or_default();
+            fields.siege_turn = fields.siege_turn.saturating_add(1);
+            let siege_turn = fields.siege_turn;
+            ai_siege_turn(state, cid, siege_turn)
+        } else {
+            None
+        };
         report.entries.push(SiegeTickEntry {
             city_id: cid,
             decision: dec,
             action,
             destroyed_unit_ids: destroyed,
             capitulation,
+            ai_decision,
         });
         if let Some(e) = failed {
             report.error = Some((cid, e.to_string()));

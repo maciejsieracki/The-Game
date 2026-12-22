@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 
 use civ_engine::domain::ai_auto_siege::{
-    scan_auto_sieges_after_ai_turn, validate_active_sieges, AutoSiegeOutcome,
+    ai_siege_turn, scan_auto_sieges_after_ai_turn, validate_active_sieges, AutoSiegeOutcome,
 };
 use civ_engine::domain::ai_home_war::HomeWarMemory;
 use civ_engine::domain::ai_siege::{
@@ -16,14 +16,16 @@ use civ_engine::domain::ai_siege::{
 };
 use civ_engine::domain::ai_turn::AiCommand;
 use civ_engine::domain::ai_turn_core::decide_ai_turn_session_with;
-use civ_engine::domain::ai_turn_exec::run_ai_phase_session;
+use civ_engine::domain::ai_turn_exec::{execute_ai_commands, run_ai_phase_session};
 use civ_engine::domain::ai_turn_profile::AiTurnOpts;
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::dto_bridge::engine_territory_nodes;
 use civ_engine::domain::playable::{
     MovementPoints, PlayableCity, PlayableGame, PlayablePlayer, PlayableReplaceUnit, PlayableState,
-    PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind,
+    PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind, StartGameParams,
 };
+use civ_engine::domain::siege_surrender::{run_siege_turn, SiegeEngineBuilds, SiegeTickReport};
+use civ_engine::domain::turn_war_inputs::web_owner_id;
 use civ_engine::domain::{CityId, PlayerId, PositionDto, UnitId};
 use serde_json::{json, Value};
 
@@ -181,10 +183,17 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
         set_relation(&mut state, ai, enemy.as_u64().unwrap(), RelationStatus::War);
     }
     if !sc["contacts"].is_null() {
-        state.war.opaque.insert(
-            "diplomaticContactEstablished".to_owned(),
-            sc["contacts"].clone(),
-        );
+        // The vectors list port ids; the save meta stays in web ids (web human seat 0).
+        let web_ids: Vec<i64> = sc["contacts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|id| web_owner_id(id.as_i64().unwrap()))
+            .collect();
+        state
+            .war
+            .opaque
+            .insert("diplomaticContactEstablished".to_owned(), json!(web_ids));
     }
     add_players(&mut state, &owners);
     state
@@ -309,7 +318,8 @@ fn vectors_depend_on_founders_and_contacts() {
     assert!(rand_without.len() > 5, "{}/{total}", rand_without.len());
 }
 
-/// The contact rows of a web save (`[[humanId, ids]]`, web human id 0) are read like the flat list.
+/// The contact rows of a web save (`[[humanId, ids]]`, web ids: human 0, the AI with port id 2 is 1) are read
+/// like the flat list.
 #[test]
 fn contact_rows_of_a_web_save_are_read() {
     let root = root();
@@ -323,10 +333,12 @@ fn contact_rows_of_a_web_save_are_read() {
     let mut state = state_of(sc, step);
     let plan = |state: &PlayableState| commands_of(sc, state, &mut HomeWarMemory::default());
     for (rows, known) in [
-        (json!([[0, [2]]]), true),
-        (json!([[1, [3, 2]]]), true),
-        (json!([[0, [3]]]), false),
-        (json!([[5, [2]]]), false),
+        (json!([[0, [1]]]), true),
+        (json!([[5, [1]], [0, [2, 1]]]), true),
+        (json!([1]), true),
+        (json!([[0, [2]]]), false),
+        (json!([[5, [1]]]), false),
+        (json!([2]), false),
         (json!([]), false),
     ] {
         state
@@ -555,8 +567,6 @@ fn undefended_walled_city_falls_to_an_army_with_an_engine() {
     let city = state.cities.iter().find(|c| c.id == WALLED).unwrap();
     assert_eq!(city.owner_id, PlayerId::new(2));
     assert!(state.oblegane.is_empty());
-    // The founder survives the capture, so the human still counts the city as lost.
-    assert_eq!(state.founded_by_city[&WALLED], PlayerId::new(1));
     assert_eq!(state.captured_from_owner_by_city[&WALLED], PlayerId::new(1));
 }
 
@@ -655,4 +665,270 @@ fn founder_map_round_trips_through_the_save() {
         (None, Some(false))
     );
     assert_eq!(restored.city_founder_fields(CityId::new(10)), (None, None));
+}
+
+// ---------------------------------------------------------------- founder written by founding and capture
+
+/// The only besieged city of the tick report.
+fn tick(state: &mut PlayableState) -> SiegeTickReport {
+    let report = run_siege_turn(state);
+    assert_eq!(report.error, None);
+    assert_eq!(report.entries.len(), 1);
+    report
+}
+
+#[test]
+fn storm_capture_records_the_old_owner_as_founder() {
+    let mut state = siege_state(1);
+    state.founded_by_city.clear();
+    add_besiegers(&mut state, 2, "Włócznik", None);
+    add_unit(&mut state, 150, 2, "Taran", 10, 11, None, None);
+    let entries = scan_auto_sieges_after_ai_turn(&mut state);
+    assert_eq!(entries[0].outcome, AutoSiegeOutcome::Captured);
+    assert_eq!(state.founded_by_city.get(&WALLED), Some(&PlayerId::new(1)));
+}
+
+#[test]
+fn starvation_capitulation_records_the_old_owner_as_founder() {
+    for (founder, expected) in [(None, 1), (Some(3), 3)] {
+        let mut state = siege_state(1);
+        state.founded_by_city.clear();
+        if let Some(third) = founder {
+            state.record_city_founder(WALLED, PlayerId::new(third));
+        }
+        add_besiegers(&mut state, 3, "Włócznik", None);
+        scan_auto_sieges_after_ai_turn(&mut state);
+        assert!(state.oblegane.contains(&WALLED));
+        // Empty stock and no garrison: the flag first, the surrender on the next tick.
+        tick(&mut state);
+        let report = tick(&mut state);
+        assert!(report.entries[0].capitulation.is_some());
+        assert_eq!(report.entries[0].ai_decision, None);
+        let city = state.cities.iter().find(|c| c.id == WALLED).unwrap();
+        assert_eq!(city.owner_id, PlayerId::new(2));
+        assert_eq!(
+            state.founded_by_city.get(&WALLED),
+            Some(&PlayerId::new(expected))
+        );
+    }
+}
+
+#[test]
+fn ai_founding_records_the_founder() {
+    let mut state = plain_state(24);
+    add_city(&mut state, 10, 2, 2, 2, 5);
+    add_players(&mut state, &BTreeSet::from([1, 2]));
+    state.economy.praca_pool_by_owner.insert(2, 50.0);
+    let report = execute_ai_commands(
+        &mut state,
+        PlayerId::new(2),
+        &[AiCommand::FoundCityAt { q: 12, r: 12 }],
+    );
+    assert_eq!(report.founded, 1, "{report:?}");
+    let founded = state.cities.iter().max_by_key(|c| c.id).unwrap().id;
+    assert_eq!(state.founded_by_city.get(&founded), Some(&PlayerId::new(2)));
+}
+
+#[test]
+fn first_city_of_the_human_records_the_founder() {
+    let mut game = PlayableGame::new(StartGameParams {
+        seed: 11,
+        ..StartGameParams::default()
+    })
+    .expect("session");
+    game.found_first_city(None).expect("first city");
+    let state = game.state();
+    assert!(!state.cities.is_empty());
+    for city in &state.cities {
+        assert_eq!(
+            state.founded_by_city.get(&city.id),
+            Some(&city.owner_id),
+            "{}",
+            city.name
+        );
+    }
+}
+
+// ---------------------------------------------------------------- the running siege
+
+/// The ratio of `medium_siege_state` with `count` units a side (more units = one engine weighs less), plus the
+/// technology, gold and wood for engines and a city that does not starve.
+fn supplied_siege_state(count: u64) -> PlayableState {
+    let mut state = siege_state(1);
+    for i in 0..count {
+        add_unit(&mut state, 200 + i, 1, "Wojownik", 10, 10, Some(20.0), None);
+    }
+    add_besiegers(&mut state, count, "Wojownik", Some(30.0));
+    state
+        .stores
+        .researched_techs_by_owner
+        .insert(2, BTreeSet::from(["Obróbka drewna".to_owned()]));
+    state.economy.ai_treasury_by_owner.insert(2, 100_000.0);
+    state
+        .economy
+        .city_stock
+        .insert(10, [("drewno".to_owned(), 10_000.0)].into_iter().collect());
+    state.siege_city.entry(WALLED).or_default().magazyn_zywnosci = Some(10_000.0);
+    state
+}
+
+fn engines(state: &PlayableState) -> usize {
+    state
+        .units
+        .iter()
+        .filter(|u| {
+            state.oblega_city_by_unit.contains_key(&u.id)
+                && state.economy.units[&u.id.get()].type_id.as_deref() == Some("Taran")
+        })
+        .count()
+}
+
+#[test]
+fn running_siege_buys_one_engine_a_turn_until_the_assault() {
+    let mut state = supplied_siege_state(48);
+    scan_auto_sieges_after_ai_turn(&mut state);
+    assert_eq!(state.siege_city[&WALLED].siege_turn, 1);
+    assert_eq!(engines(&state), 1);
+    // The quota of a turn is floor(units / 10) = 4: fill it, then the next call buys nothing.
+    state
+        .siege_city
+        .entry(WALLED)
+        .or_default()
+        .siege_engine_builds_this_turn = Some(SiegeEngineBuilds {
+        turn: state.turn,
+        count: 4,
+    });
+    let again = ai_siege_turn(&mut state, WALLED, 2).unwrap();
+    assert_eq!(again.stance, AiSiegeStance::SiegeBuild);
+    assert_eq!(again.outcome, AutoSiegeOutcome::Besieged);
+    assert_eq!(engines(&state), 1);
+    let mut history = Vec::new();
+    for _ in 0..6 {
+        state.turn += 1;
+        let entry = tick(&mut state).entries[0].ai_decision.unwrap();
+        history.push((
+            state.siege_city[&WALLED].siege_turn,
+            entry.stance,
+            entry.outcome,
+            engines(&state),
+        ));
+    }
+    use AiSiegeStance::{Assault, SiegeBuild};
+    use AutoSiegeOutcome::{BesiegedWithEngine, StormDeferred};
+    assert_eq!(
+        history,
+        [
+            (2, SiegeBuild, BesiegedWithEngine, 2),
+            (3, SiegeBuild, BesiegedWithEngine, 3),
+            (4, SiegeBuild, BesiegedWithEngine, 4),
+            // `t2_max_wait_turns` = 5: assault; the battle is not ported, the siege goes on.
+            (5, Assault, StormDeferred, 4),
+            (6, Assault, StormDeferred, 4),
+            (7, Assault, StormDeferred, 4),
+        ]
+    );
+    assert!(state.oblegane.contains(&WALLED));
+    assert_eq!(locked(&state), 52);
+}
+
+#[test]
+fn advance_turn_keeps_deciding_in_the_running_siege() {
+    let mut state = supplied_siege_state(48);
+    scan_auto_sieges_after_ai_turn(&mut state);
+    let mut game = PlayableGame::from_state(state);
+    for turn in 2..=4 {
+        game.advance_turn().expect("advance_turn");
+        assert_eq!(game.state().siege_city[&WALLED].siege_turn, turn);
+        assert_eq!(engines(game.state()), turn as usize);
+    }
+    let state = game.state();
+    assert!(state
+        .units
+        .iter()
+        .filter(|u| state.oblega_city_by_unit.contains_key(&u.id))
+        .all(|u| u.movement == MovementPoints::new(0.0)));
+}
+
+/// Without the gates of the engine the wait ends in an assault that a walled city rejects.
+#[test]
+fn assault_after_the_wait_without_an_engine_keeps_the_siege() {
+    let mut state = medium_siege_state();
+    state.siege_city.entry(WALLED).or_default().magazyn_zywnosci = Some(10_000.0);
+    scan_auto_sieges_after_ai_turn(&mut state);
+    for siege_turn in 2..=5 {
+        let entry = tick(&mut state).entries[0].ai_decision.unwrap();
+        let expected = if siege_turn < 5 {
+            AiSiegeStance::SiegeBuild
+        } else {
+            AiSiegeStance::Assault
+        };
+        assert_eq!(entry.stance, expected, "turn {siege_turn}");
+        assert_eq!(entry.outcome, AutoSiegeOutcome::Besieged);
+    }
+    assert!(state.oblegane.contains(&WALLED));
+}
+
+#[test]
+fn engine_arriving_at_a_running_siege_takes_the_undefended_city() {
+    let mut state = siege_state(1);
+    state.siege_city.entry(WALLED).or_default().magazyn_zywnosci = Some(10_000.0);
+    add_besiegers(&mut state, 2, "Włócznik", None);
+    scan_auto_sieges_after_ai_turn(&mut state);
+    assert!(state.oblegane.contains(&WALLED));
+    add_unit(&mut state, 150, 2, "Taran", 10, 11, None, None);
+    let entry = tick(&mut state).entries[0].ai_decision.unwrap();
+    assert_eq!(entry.outcome, AutoSiegeOutcome::Captured);
+    let city = state.cities.iter().find(|c| c.id == WALLED).unwrap();
+    assert_eq!(city.owner_id, PlayerId::new(2));
+    assert!(state.oblegane.is_empty());
+    assert!(state.oblega_city_by_unit.is_empty());
+    assert_eq!(state.siege_city.get(&WALLED).map_or(0, |f| f.siege_turn), 0);
+}
+
+#[test]
+fn running_siege_without_an_ai_decision_or_without_war() {
+    let besieged = || {
+        let mut state = siege_state(1);
+        state.siege_city.entry(WALLED).or_default().magazyn_zywnosci = Some(10_000.0);
+        add_besiegers(&mut state, 2, "Włócznik", None);
+        scan_auto_sieges_after_ai_turn(&mut state);
+        state
+    };
+    // The human besieger decides for himself; the counter still advances.
+    let mut human = besieged();
+    human
+        .siege_city
+        .entry(WALLED)
+        .or_default()
+        .oblegajacy_owner_id = Some(PlayerId::new(1));
+    assert_eq!(tick(&mut human).entries[0].ai_decision, None);
+    assert_eq!(human.siege_city[&WALLED].siege_turn, 2);
+    // No besieger unit next to the city: no decision.
+    let mut gone = besieged();
+    for unit in &mut gone.units {
+        unit.position = PositionDto::new(2, 3);
+    }
+    assert_eq!(tick(&mut gone).entries[0].ai_decision, None);
+    // Peace: the storm lifts the siege and the counter is dropped.
+    let mut peace = besieged();
+    set_relation(&mut peace, 1, 2, RelationStatus::Peace);
+    let entry = tick(&mut peace).entries[0].ai_decision.unwrap();
+    assert_eq!(entry.outcome, AutoSiegeOutcome::Lifted);
+    assert!(peace.oblegane.is_empty());
+    assert_eq!(peace.siege_city[&WALLED].siege_turn, 0);
+}
+
+/// Web `healInconsistentUnits` drops the lock of a finished siege at the start of the turn.
+#[test]
+fn stale_siege_lock_is_dropped_at_the_turn_start() {
+    let mut state = plain_state(24);
+    add_city(&mut state, 20, 1, 10, 10, 3);
+    add_unit(&mut state, 100, 1, "Wojownik", 11, 10, None, Some(0.0));
+    add_players(&mut state, &BTreeSet::from([1]));
+    state.oblega_city_by_unit.insert(UnitId::new(100), WALLED);
+    let mut game = PlayableGame::from_state(state);
+    game.advance_turn().expect("advance_turn");
+    let state = game.state();
+    assert!(state.oblega_city_by_unit.is_empty());
+    assert_eq!(state.units[0].movement, state.units[0].movement_max);
 }

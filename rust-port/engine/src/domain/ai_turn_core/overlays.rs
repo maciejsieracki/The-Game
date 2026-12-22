@@ -16,6 +16,7 @@ use crate::domain::pathfinding::ruch_jednostek::RuchJednostka;
 use crate::domain::playable::PlayableState;
 use crate::domain::terrain::{city_territory_radius, CityNode};
 use crate::domain::territory::territory_owner_at;
+use crate::domain::turn_war_inputs::web_owner_id;
 use crate::domain::{CityId, PlayerId};
 use serde_json::Value;
 
@@ -25,8 +26,8 @@ const CONTACT_META_KEY: &str = "diplomaticContactEstablished";
 /// Web `tradeContactBetween(owner, target)` for an AI `owner` (`main.ts:10049`): every AI target is known;
 /// the human target only when the human has contact with `owner`. The session port has no discovery producer
 /// yet, so without the meta key (a session that never imported contacts) contact is assumed, as web does when
-/// `hasContactWith` is not provided. Accepted meta shapes: `[id, ..]` (primary human) or
-/// `[[humanId, [id, ..]], ..]`.
+/// `hasContactWith` is not provided. The meta stays in web id space (`main.ts:37307`, read back `:46828`):
+/// `[[humanWebId, [webId, ..]], ..]`, or the older `[webId, ..]` of the primary human (web seat 0).
 fn human_contact_allows(state: &PlayableState, owner: i64, target: PlayerId) -> bool {
     if !state.players.iter().any(|p| p.id == target && p.is_human) {
         return true;
@@ -34,14 +35,14 @@ fn human_contact_allows(state: &PlayableState, owner: i64, target: PlayerId) -> 
     let Some(Value::Array(rows)) = state.war.opaque.get(CONTACT_META_KEY) else {
         return true;
     };
+    let owner = web_owner_id(owner);
+    let human = web_owner_id(i64::try_from(target.get()).unwrap_or(i64::MAX));
     let listed = |ids: &[Value]| ids.iter().any(|id| id.as_i64() == Some(owner));
     if rows.iter().all(|row| !row.is_array()) {
-        return listed(rows);
+        return human == 0 && listed(rows);
     }
-    let human = i64::try_from(target.get()).unwrap_or(i64::MAX);
     rows.iter().any(|row| {
-        let seat = row.get(0).and_then(Value::as_i64);
-        (seat == Some(human) || seat == Some(0))
+        row.get(0).and_then(Value::as_i64) == Some(human)
             && row
                 .get(1)
                 .and_then(Value::as_array)
